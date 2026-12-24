@@ -8,7 +8,7 @@ describe("personal recent results client", () => {
   });
 
   it("uses the authenticated account endpoint with cookies", async () => {
-    const fetcher = vi.fn(
+    const fetcher = vi.fn<typeof fetch>(
       async () =>
         new Response(
           JSON.stringify({
@@ -23,10 +23,21 @@ describe("personal recent results client", () => {
 
     const response = await fetchPersonalRecentGameResults();
 
-    expect(response.results).toEqual([]);
-    expect(fetcher).toHaveBeenCalledWith(
-      "http://127.0.0.1:8787/api/account/recent-results?limit=20",
-      { cache: "no-store", credentials: "include" },
-    );
+    expect(response.results).toHaveLength(0);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const [url, options] = fetcher.mock.calls[0]!;
+    const request = new URL(String(url));
+    expect(request.pathname).toBe("/api/account/recent-results");
+    expect(request.searchParams.get("limit")).toBe("20");
+    expect(options?.credentials).toBe("include");
+    expect(options?.cache).toBe("no-store");
+  });
+  it("does not return a denied account response as a successful result list", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({ error: { message: "Access denied" }, results: [] }, { status: 403 }),
+    ));
+    const response = await fetchPersonalRecentGameResults();
+    expect(response.error?.message).toBe("Access denied");
+    expect(response.results).toBeUndefined();
   });
 });

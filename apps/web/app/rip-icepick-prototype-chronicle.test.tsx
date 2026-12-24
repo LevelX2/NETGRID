@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -39,6 +40,8 @@ it.each([
         a.source === breaker &&
         a.payload?.subroutineIndex === 1,
     )!;
+    expect(action.payload?.breakerReturnsToGripOnBreak).toBe(true);
+    expect(action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(1);
     const label = localizedActionButtonLabel(action, locale, cards);
     expect(label).toMatch(/return|zurück|reprendre/i);
     const broken = apply(
@@ -49,9 +52,25 @@ it.each([
         a.source === breaker &&
         a.payload?.subroutineIndex === 1,
     );
-    const { next: installed } = icepickInstallFixture();
+    expect(broken.runner.credits).toBe(encounter.runner.credits - 1);
+    expect(broken.run?.brokenSubroutineIndexes).toContain(1);
+    expect(broken.runner.grip).toContain(breaker);
+    expect(broken.runner.rig.programs).not.toContain(breaker);
+    expect(broken.runner.heap).not.toContain(breaker);
+    const {
+      state: beforeInstall,
+      source,
+      next: installed,
+    } = icepickInstallFixture();
+    expect(installed.runner.credits).toBe(beforeInstall.runner.credits + 1);
+    expect(installed.runner.rig.programs).toContain(source);
+    expect(installed.runner.grip).not.toContain(source);
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(broken, side).publicEvents.slice(-1);
+      expect(events[0]?.publicPayload).toMatchObject({
+        breakerReturnedToGrip: true,
+        breakerDefinitionId: icepick,
+      });
       expect(
         getPlayerView(installed, side).publicEvents.at(-1)?.publicPayload
           .resolvedEffects,
@@ -59,6 +78,7 @@ it.each([
         expect.objectContaining({
           sourceDefinitionId: icepick,
           kind: "gain_credits",
+          side: "runner",
           amount: 1,
         }),
       );
@@ -77,7 +97,7 @@ it.each([
             />
           </IntlProvider>,
         );
-        const plain = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+        const plain = spacedMarkupText(html);
         expect(plain).toContain(
           t("details.breakerReturnedToGrip", { source: cards[icepick]!.title }),
         );

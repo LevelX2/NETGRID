@@ -1,5 +1,5 @@
 import { testCardTitle } from "../../../tests/fixtures/card-title";
-import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import { buildMatchPlayerOffer, getPlayerView, traceCorpBaseStrength } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -48,6 +48,17 @@ it.each(["de", "en", "fr"] as const)(
       ),
     );
     const gained = apply(repaired, income(repaired, f.sources[0]!));
+    const first = f.sources[0]!, second = f.sources[1]!;
+    expect(traceCorpBaseStrength(paid.trace!)).toBe(traceCorpBaseStrength(f.state.trace!) + 3);
+    expect(traceCorpBaseStrength(declined.trace!)).toBe(traceCorpBaseStrength(f.state.trace!));
+    expect(paid.cardInstances[first]!.maintenance).toBe(true);
+    expect(paid.cardInstances[second]!.maintenance).not.toBe(true);
+    expect(declined.cardInstances[first]!.maintenance).not.toBe(true);
+    expect(repaired.cardInstances[first]!.maintenance).not.toBe(true);
+    expect(repaired.corp.credits).toBe(completed.corp.credits - 1);
+    expect(repaired.corp.clicks).toBe(completed.corp.clicks - 1);
+    expect(gained.corp.credits).toBe(repaired.corp.credits + 2);
+    expect(gained.corp.clicks).toBe(repaired.corp.clicks - 1);
     for (const view of [
       getPlayerView(f.state, "corp"),
       buildMatchPlayerOffer(getPlayerView(f.state, "corp")),

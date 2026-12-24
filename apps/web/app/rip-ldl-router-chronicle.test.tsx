@@ -74,19 +74,39 @@ it.each([
       expect(choicePromptPresentationLabel(choice, locale, cards)).toContain(
         prompt,
       );
+      expect(choice.options).toHaveLength(2);
+      const rezOption = choice.options.find(
+        (option) => option.value === "rez",
+      )!;
+      const passOption = choice.options.find(
+        (option) => option.value === "pass",
+      )!;
+      expect(rezOption.metadata?.creditCost).toBe(1);
       expect(
-        choice.options.map((option) =>
-          choiceOptionPresentationLabel(choice, option, locale, cards),
-        ),
-      ).toEqual([pay, pass]);
+        choiceOptionPresentationLabel(choice, rezOption, locale, cards),
+      ).toContain(pay);
+      expect(
+        choiceOptionPresentationLabel(choice, passOption, locale, cards),
+      ).toContain(pass);
     }
     expect(getPlayerView(offered, "runner").pendingChoice).toBeUndefined();
+    const id = f.ids[0]!;
+    expect(
+      JSON.stringify(getPlayerView(offered, "runner").publicEvents),
+    ).not.toContain(id);
     const declined = applyChoice(offered, "corp", "pass");
+    expect(declined.cardInstances[id]!.rezzed).toBe(false);
+    expect(declined.cardInstances[id]!.counters?.ldl ?? 0).toBe(0);
+    expect(declined.corp.credits).toBe(offered.corp.credits);
     expect(
       JSON.stringify(getPlayerView(declined, "runner").publicEvents),
     ).not.toContain(f.ids[0]);
     const paid = applyChoice(offered, "corp", "rez");
+    expect(paid.cardInstances[id]!.rezzed).toBe(true);
+    expect(paid.corp.credits).toBe(offered.corp.credits - 1);
+    expect(paid.cardInstances[id]!.counters?.ldl).toBe(1);
     const ended = applyChoice(paid, "runner", "end");
+    expect(ended.cardInstances[id]!.counters?.ldl).toBe(1);
     const corpTurn = apply(
       finishQuotaTurn(ended, "runner"),
       "corp",
@@ -94,7 +114,9 @@ it.each([
     );
     const cashAction = (
       a: ReturnType<typeof getPlayerView>["legalActions"][number],
-    ) => a.payload?.cardImplementationSourceCounterType === "ldl";
+    ) =>
+      a.source === id &&
+      a.payload?.cardImplementationSourceCounterType === "ldl";
     const live = getPlayerView(corpTurn, "corp");
     for (const list of [
       live.legalActions,
@@ -106,6 +128,9 @@ it.each([
       expect(actionButtonLabel(candidate, cards, locale)).toContain(cash);
     }
     const cashed = apply(corpTurn, "corp", cashAction);
+    expect(cashed.corp.credits).toBe(corpTurn.corp.credits + 1);
+    expect(cashed.corp.clicks).toBe(corpTurn.corp.clicks);
+    expect(cashed.cardInstances[id]!.counters?.ldl ?? 0).toBe(0);
     for (const side of ["runner", "corp"] as const) {
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -124,15 +149,13 @@ it.each([
             cardPresentationsById={cards}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage={locale === "de" ? "de" : "en"}
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,
       );
       const text = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
-      expect(text).toContain(
-        cards[ldlRouter]!.localizations![locale === "de" ? "de" : "en"].title,
-      );
+      expect(text).toContain(cards[ldlRouter]!.title);
       expect(text).toContain(accrued);
       expect(text).toContain(spent);
       expect(text).toContain(rezzed);

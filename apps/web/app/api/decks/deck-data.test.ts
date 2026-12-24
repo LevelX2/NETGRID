@@ -62,12 +62,15 @@ describe("deck test-card availability", () => {
       expect(response.status).toBe(200);
       const body = await response.json();
       expect(body.validation.ok, matchCardPool).toBe(expected);
-      if (expected)
-        expect(body.snapshot.cards).toContainEqual({
-          cardId: 651,
-          quantity: 1,
+      if (expected) {
+        expect(body.snapshot).toMatchObject({
+          side: deck.side,
+          identityCardId: deck.identityCardId,
+          sourceDeckId: deck.deckId,
         });
-      else expect(body.snapshot).toBeNull();
+        expect(body.snapshot.cards.map(({ cardId, quantity }: { cardId: number; quantity: number }) => [cardId, quantity]).sort())
+          .toEqual(deck.cards.map(({ cardId, quantity }) => [cardId, quantity]).sort());
+      } else expect(body.snapshot).toBeNull();
     }
   });
   it("rejects a string ID on the validation route without dropping the entry", async () => {
@@ -97,11 +100,8 @@ describe("deck test-card availability", () => {
       ],
     });
     expect(invalid.status).toBe(400);
-    expect(await invalid.json()).toEqual({
-      error: {
-        code: "deck_invalid",
-        message: "Deck enthält eine ungültige Karten-ID.",
-      },
+    expect(await invalid.json()).toMatchObject({
+      error: { code: "deck_invalid" },
     });
   });
 

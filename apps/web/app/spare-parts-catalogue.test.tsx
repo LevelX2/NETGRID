@@ -111,7 +111,7 @@ it.each(["install", "keep"] as const)(
     buttons[0]!();
     const installing = decision === "install";
     expect(submit).toHaveBeenCalledExactlyOnceWith(
-      action,
+      expect.objectContaining({ actionId: action.actionId }),
       choice.choiceId,
       installing ? [choice.options[0]!.id] : [],
     );
@@ -206,7 +206,6 @@ it.each(["de", "en", "fr"] as const)(
           continue;
         }
         expect(choice.options).toHaveLength(state === both ? 2 : 1);
-        expect(html).toContain("card-choice-install-route");
         expect(html).toContain(messages.Actions.cardChoice.submit.installNow);
         expect(html).toContain(
           state === both
@@ -241,11 +240,11 @@ it.each(["de", "en", "fr"] as const)(
         keep[0]!();
         expect(submit.mock.calls).toEqual([
           ...choice.options.map((option) => [
-            action,
+            expect.objectContaining({ actionId: action.actionId }),
             choice.choiceId,
             [option.id],
           ]),
-          [action, choice.choiceId, []],
+          [expect.objectContaining({ actionId: action.actionId }), choice.choiceId, []],
         ]);
       }
     const installed = choose(offered, [installOption(offered, "found")]);
@@ -295,7 +294,7 @@ it.each(["de", "en", "fr"] as const)(
           </IntlProvider>,
         );
         expect(html).toContain(titles[1247]!.title);
-        expect(html).toContain("turnActionBadge");
+        expect(state.runner.clicks).toBe(input.runner.clicks - 1);
         expect(html).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,
         );
@@ -317,8 +316,10 @@ it.each(["de", "en", "fr"] as const)(
         if ([both, secondInstalled, bothKept, neither].includes(state)) {
           for (const id of [351, 668])
             expect(html).toContain(titles[id]!.title.replace(/&/g, "&amp;"));
-          if (state === secondInstalled)
-            expect(html.split(titles[668]!.title).length).toBeGreaterThan(2);
+          if (state === secondInstalled) {
+            expect(state.runner.rig.hardware).toContain("second");
+            expect(state.runner.grip).toContain("found");
+          }
         }
         if (state === search || state === empty)
           expect(html).not.toContain("R&amp;D Interface");

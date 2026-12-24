@@ -45,6 +45,10 @@ it.each(
     { locale, price: 2, cash: 0, bad: 2, temporary: 0, cap: null },
     { locale, price: 2, cash: 0, bad: 1, temporary: 1, cap: null },
     { locale, price: 2, cash: 2, bad: 0, temporary: 0, cap: 2 },
+    // One mixed funding receipt distinguishes equal totals with a wrong source.
+    ...(locale === "en"
+      ? [{ locale, price: 2, cash: 2, bad: 1, temporary: 0, cap: null }]
+      : []),
   ]),
 )(
   "renders counters costing $price in $locale with $cash/$bad/$temporary credits and run limit $cap from both sides",
@@ -87,17 +91,30 @@ it.each(
     const action = available[0]!;
     expect(action.payload?.paymentAmount).toBe(price);
     const after = apply(state, action);
-    const balance = (s: typeof state) =>
-      s.runner.credits +
-      (s.run!.badPublicityCredits ?? 0) +
-      (s.run!.runnerRunTemporaryCredits?.remaining ?? 0);
-    expect(balance(state) - balance(after)).toBe(price);
+    // Current rule spends bad publicity, then temporary run credits, then
+    // the unrestricted pool. A correct total alone could hide a wrong pool.
+    const spentBad = Math.min(bad, price);
+    const spentTemporary = Math.min(temporary, price - spentBad);
+    const spentCash = price - spentBad - spentTemporary;
+    expect([
+      after.runner.credits,
+      after.run!.badPublicityCredits ?? 0,
+      after.run!.runnerRunTemporaryCredits?.remaining ?? 0,
+    ]).toEqual([cash - spentCash, bad - spentBad, temporary - spentTemporary]);
     expect(after.cardInstances[f.ice]!.counters?.[rule.counterType]).toBe(
       (state.cardInstances[f.ice]!.counters?.[rule.counterType] ?? 0) +
         rule.amount,
     );
     for (const side of ["corp", "runner"] as const) {
       const event = getPlayerView(after, side).publicEvents.at(-1)!;
+      expect(event.publicPayload.resolvedEffects).toContainEqual(
+        expect.objectContaining({
+          kind: "counter_change",
+          sourceDefinitionId: 714,
+          cardDefinitionId: 446,
+          paidCredits: price,
+        }),
+      );
       const item = formatChronicleEvent(event, side, {
         translate,
         cardPresentationsById: presentations,
@@ -130,7 +147,7 @@ it.each(
         locale === "de" ? /Verschleiß/ : locale === "en" ? /wear/ : /tension/,
       );
       if (!price)
-        expect(html).not.toMatch(/data-credit-amount=|\d+ (?:credit|crédit)/i);
+        expect(html).not.toMatch(/\d+ (?:credit|crédit)/i);
       else {
         const unit = { de: "Credit", en: "credit", fr: "crédit" }[locale];
         expect(html).toContain(`${price} ${unit}${price === 1 ? "" : "s"}`);

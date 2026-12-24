@@ -55,9 +55,9 @@ describe("invitation-owned deck pool", () => {
       fetchJoinCardPool("match/one", "join-token", abort, fetcher),
     ).resolves.toEqual({ cardPool, rulesFormatId: "revised_constructed" });
     const [url, init] = vi.mocked(fetcher).mock.calls[0]!;
-    expect(String(url)).toContain(
-      "/api/matches/match%2Fone/join-info?token=join-token",
-    );
+    const requested = new URL(String(url));
+    expect(requested.pathname).toBe("/api/matches/match%2Fone/join-info");
+    expect(requested.searchParams.get("token")).toBe("join-token");
     expect(init).toMatchObject({
       cache: "no-store",
       credentials: "include",
@@ -208,7 +208,10 @@ describe("invitation pool polling", () => {
       const fetcher = vi
         .fn<typeof fetch>()
         .mockReturnValueOnce(pending)
-        .mockResolvedValueOnce(validResponse());
+        .mockResolvedValueOnce(Response.json({
+          matchId: "one", cardPool: "proteus",
+          rulesFormatId: "revised_constructed", rulesFormatRevision: "classic-2026-12-06",
+        }));
       const publish = vi.fn();
       const stop = beginJoinCardPoolPolling("one", "old", publish, fetcher);
       await vi.advanceTimersByTimeAsync(200);
@@ -217,11 +220,16 @@ describe("invitation pool polling", () => {
       const stopNew = beginJoinCardPoolPolling("one", "new", publish, fetcher);
       await vi.advanceTimersByTimeAsync(200);
       expect(publish).toHaveBeenCalledWith(
-        expect.objectContaining({ token: "new" }),
+        expect.objectContaining({
+          matchId: "one", token: "new", cardPool: "proteus", rulesFormatId: "revised_constructed",
+        }),
       );
       finish(outcome === "success" ? validResponse() : Response.json(null));
       await vi.advanceTimersByTimeAsync(0);
       expect(publish).toHaveBeenCalledOnce();
+      expect(publish).toHaveBeenLastCalledWith({
+        matchId: "one", token: "new", cardPool: "proteus", rulesFormatId: "revised_constructed",
+      });
       stopNew();
     },
   );

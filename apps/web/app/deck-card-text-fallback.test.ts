@@ -1,3 +1,8 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { CardTextPreview } from "../features/cards/CardTextPreview";
+import en from "../messages/en.json";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -13,7 +18,20 @@ describe("deck card image fallback", () => {
     );
     expect(source).toContain("onUnavailable={() => setImageUnavailable(true)}");
     expect(source).toContain("<CardTextPreview");
-    expect(source).not.toContain("title.slice(0, 1)");
+    const markup = renderToStaticMarkup(createElement(IntlProvider, {
+      locale: "en", messages: en, timeZone: "UTC",
+      children: createElement(CardTextPreview, {
+        title: "Synthetic Image-Free Card",
+        cardType: "program", typeLine: "Runner Program", metricLine: "Cost 3",
+        rulesText: "Draw one card.", density: "table",
+      }),
+    }));
+    expect(markup).not.toMatch(/<img\b/);
+    const text = markup.replace(/<[^>]+>/g, "");
+    expect(text).toContain("Synthetic Image-Free Card");
+    expect(text).toContain("Runner Program");
+    expect(text).toContain("Cost 3");
+    expect(text).toContain("Draw one card.");
   });
 
   it("supplies type, metrics and rules in the deck editor and deck table", () => {

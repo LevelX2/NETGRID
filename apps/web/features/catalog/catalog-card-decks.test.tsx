@@ -42,7 +42,7 @@ const messages = { de, en, fr };
 it("uses both libraries, keeps their identities and counts actual copies without changing them", () => {
   const source = structuredClone({ own, standard });
   const decks = catalogDeckLibrary([own], [standard], "de");
-  expect(catalogDecksWithCard(630, decks, "de")).toEqual([
+  expect(catalogDecksWithCard(630, decks, "de").map(({ id, name, kind, quantity }) => ({ id, name, kind, quantity }))).toEqual([
     { id: "own", name: "Eigenes Deck", kind: "own", quantity: 3 },
     {
       id: standard.standardDeckId,
@@ -114,10 +114,13 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
     const html = render("ready");
-    expect(html).toContain("Eigenes Deck");
-    expect(html).toContain(names.standard_runner_umweg_uebers_archiv[locale]);
-    expect(html).toContain("<td>3</td>");
-    expect(html).toContain("<td>2</td>");
+    const rows = [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)]
+      .map(([, row]) => [...row!.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)]
+        .map(([, cell]) => cell!.replace(/<[^>]+>/g, "").trim()))
+      .filter((cells) => cells.length > 0);
+    expect(rows).toHaveLength(2);
+    expect(rows.find((cells) => cells.includes("Eigenes Deck"))).toContain("3");
+    expect(rows.find((cells) => cells.includes(names.standard_runner_umweg_uebers_archiv[locale]))).toContain("2");
     expect(html).toContain("aria-labelledby=");
     expect(html).toContain("Keil");
     expect(render("loading")).toContain('role="status"');

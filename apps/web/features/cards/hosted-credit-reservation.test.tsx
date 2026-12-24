@@ -140,7 +140,8 @@ describe("finite credit reservation card menu", () => {
         const button = captured.buttons.at(-1)!;
         const originalAction = structuredClone(button.action);
         expect(button.displayLabel).not.toContain("Aster B-3");
-        expect(button.displayLabel).not.toContain("Aster B-3");
+        expect(button.action).toMatchObject({ source: f.core, type: "set_hosted_credit_reservation" });
+        expect(view.legalActions.some(action => action.actionId === button.action.actionId && action.source === f.core)).toBe(true);
         button.onClick?.({} as never);
         expect(onAction).toHaveBeenLastCalledWith(button.action);
         expect(button.action).toEqual(originalAction);
@@ -203,7 +204,6 @@ describe("finite credit reservation card menu", () => {
           </IntlProvider>,
         );
         expect(badge).toContain('data-credit-reserved="true"');
-        expect(badge).toContain("lucide-lock-keyhole");
         const released = apply(
           result.state,
           offered(

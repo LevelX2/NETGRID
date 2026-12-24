@@ -46,11 +46,20 @@ it("scores through the native Score plan and presents the actual payout to both 
   expect(action.source).toBe(card);
   expect(decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId).toBe("corp.score_agenda");
   const credits = state.corp.credits;
+  const beforePoints = getPlayerView(state, "corp").own.agendaPoints;
+  // Printed rule: two credits per point after scoring this one-point agenda.
+  const expectedGain = 2 * (beforePoints + 1);
   state = apply(state, "corp", (a) => a.actionId === decision.actionId);
-  expect(state.corp.credits - credits).toBe(8);
+  expect(state.corp.credits - credits).toBe(expectedGain);
+  expect(state.corp.scoreArea).toContain(card);
+  expect(getPlayerView(state, "corp").own.agendaPoints).toBe(beforePoints + 1);
   const messages = { de, en, fr };
   for (const side of ["corp", "runner"] as const) {
     const event = getPlayerView(state, side).publicEvents.at(-1)!;
+    const payout = event.publicPayload.resolvedEffects?.filter(effect =>
+      effect.kind === "gain_credits" && effect.sourceDefinitionId === 688,
+    );
+    expect(payout).toMatchObject([{ side: "corp", amount: expectedGain }]);
     for (const locale of ["de", "en", "fr"] as const) {
       const translate = createTranslator({ locale, messages: messages[locale], namespace: "Chronicle" }) as unknown as ChronicleTranslate;
       const item = formatChronicleEvent(event, side, {
@@ -59,8 +68,8 @@ it("scores through the native Score plan and presents the actual payout to both 
       });
       const rendered = JSON.stringify([item, ...formatChronicleEffectItems(event, side, undefined, translate)]);
       expect(item.title).toContain("The Next Big Contract");
-      expect(item.title).toContain("8");
-      expect(rendered).toContain("8");
+      expect(item.title).toMatch(new RegExp(`\\b${expectedGain}\\b`));
+      expect(rendered).toMatch(new RegExp(`\\b${expectedGain}\\b`));
       expect(rendered).not.toMatch(/unbekannt|unknown|inconnu|missing/i);
     }
   }

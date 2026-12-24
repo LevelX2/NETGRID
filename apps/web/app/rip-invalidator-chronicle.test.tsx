@@ -10,6 +10,7 @@ import {
   openInvalidatorAccess,
 } from "../../../tests/cards/invalidator/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { spacedMarkupText } from "../test-utils/markup";
 import { actionButtonLabel } from "./action-board/action-label";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
@@ -56,14 +57,18 @@ it.each([
       const offer = legalActions.find(
         (a) => a.payload?.agendaTrashProgramDefinitionId === invalidator,
       )!;
-      expect(actionButtonLabel(offer, cards, locale)).toBe(label);
+      expect(actionButtonLabel(offer, cards, locale)).toContain(label);
+      expect(offer.source).toBe(f.agenda);
+      expect(
+        offer.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      ).toBe(0);
       expect(
         actionButtonLabel(
           legalActions.find((a) => a.type === "decline_trash")!,
           cards,
           locale,
         ),
-      ).not.toBe(label);
+      ).not.toContain(label);
     }
     expect(
       getPlayerView(at, "corp").legalActions.some(
@@ -76,27 +81,32 @@ it.each([
       (a) => a.payload?.agendaTrashProgramDefinitionId === invalidator,
     );
     const declined = apply(at, "runner", (a) => a.type === "decline_trash");
+    expect(trashed.corp.archives).toContain(f.agenda);
+    expect(trashed.runner.scoreArea).not.toContain(f.agenda);
+    expect(
+      declined.corp.servers.find((s) => s.id === f.serverId)?.root,
+    ).toContain(f.agenda);
     for (const side of ["runner", "corp"] as const) {
       const markup = (state: typeof at) => {
         const events = getPlayerView(state, side).publicEvents.filter(
           (e) => e.stateVersionAfter > at.stateVersion,
         );
-        return renderToStaticMarkup(
-          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-            <ChroniclePanel
-              events={events}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={cards}
-              displayMode="text-card"
-              detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        )
-          .replace(/<[^>]+>/gu, " ")
-          .replace(/\s+/gu, " ");
+        return spacedMarkupText(
+          renderToStaticMarkup(
+            <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode="full"
+                cardLanguage={locale === "de" ? "de" : "en"}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
       };
       expect(markup(trashed)).toContain(title);
       expect(markup(trashed)).toContain(outcome);

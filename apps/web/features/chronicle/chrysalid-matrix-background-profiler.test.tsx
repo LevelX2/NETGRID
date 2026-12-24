@@ -22,7 +22,7 @@ const presentations = {
     localizations: { de: { title: "Unterschlupf", rulesText: "" } },
   },
 };
-const { after } = exposed();
+const { after, rezzed, b } = exposed();
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) =>
     (["runner", "corp"] as const).map((side) => ({ locale, side })),
@@ -34,7 +34,10 @@ it.each(
     const receipt = events.find(
       (e) => e.publicPayload.concealedRunnerResourceExposed === true,
     );
+    expect(getPlayerView(rezzed, side).publicEvents.some(e => e.publicPayload.concealedRunnerResourceExposed === true)).toBe(false);
+    expect(after.cardInstances[b]!.faceup).toBe(false);
     expect(receipt?.publicPayload).toMatchObject({
+      concealedRunnerResourceExposureSourceDefinitionId: 1007,
       publicRevealDefinitionId: 190,
       hiddenResourceSlotId: "s1",
     });

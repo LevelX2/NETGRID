@@ -1,4 +1,5 @@
-import { getPlayerView } from "../../../../packages/engine/src/index";
+import { markupText } from "../../test-utils/markup";
+import { getLegalActions, getPlayerView } from "../../../../packages/engine/src/index";
 import { findRoll } from "../../../../tests/chrysalid-matrix/hecate/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -16,7 +17,8 @@ const presentations = {
     localizations: { de: { title: "Hekate", rulesText: "" } },
   },
 };
-const { encounter } = findRoll(4);
+const f = findRoll(4);
+const { encounter } = f;
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) =>
     (["corp", "runner"] as const).map((side) => ({ locale, side })),
@@ -24,6 +26,9 @@ it.each(
 )(
   "shows the C020 roll and resulting Wall to $side in $locale",
   ({ locale, side }) => {
+    expect(f.s.cardInstances[f.ice]?.encounterRolledIceSubtype).toBeUndefined();
+    expect(encounter.cardInstances[f.ice]?.encounterRolledIceSubtype).toBe("wall");
+    expect(getLegalActions(encounter, "runner").filter(a => a.type === "break_subroutine").map(a => a.source)).toEqual([f.breakers.wall]);
     const events = getPlayerView(encounter, side).publicEvents;
     const receipt = events.find(
       (e) => e.publicPayload.iceEncounterSubtypeRolled === "wall",
@@ -35,7 +40,7 @@ it.each(
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[receipt!]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -46,8 +51,8 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(locale === "de" ? "Hekate" : "Hecate");
-    expect(html).toContain(
+    expect(markupText(html)).toContain(locale === "de" ? "Hekate" : "Hecate");
+    expect(markupText(html)).toContain(
       {
         de: "Das ICE ist jetzt Wall",
         en: "The ICE is now Wall",

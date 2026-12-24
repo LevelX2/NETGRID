@@ -1,3 +1,4 @@
+import { optionPresentation } from "../lib/presented-player-view";
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -46,12 +47,18 @@ it.each(["de", "en", "fr"] as const)(
       const f = fixture(5, 1, "new_remote", mode === "avoid", true, 373),
         opened = run(f);
       const native = getPlayerView(opened, "runner");
+      expect(opened.pendingChoice?.sourceCardInstanceId).toBe(f.sources[0]);
+      expect(opened.run?.breach).toBeUndefined();
       for (const view of [native, buildMatchPlayerOffer(native)]) {
         const choice = view.pendingChoice!;
         expect(choicePromptPresentationLabel(choice, locale)).toContain("2");
         expect(
-          choiceOptionPresentationLabel(choice, choice.options[0]!, locale),
-        ).toBe(
+          choiceOptionPresentationLabel(
+            choice,
+            choice.options.find((o) => optionPresentation(o) === "pay")!,
+            locale,
+          ),
+        ).toContain(
           locale === "de"
             ? "2 Credits bezahlen"
             : locale === "en"
@@ -59,8 +66,12 @@ it.each(["de", "en", "fr"] as const)(
               : "Payer 2 crédits",
         );
         expect(
-          choiceOptionPresentationLabel(choice, choice.options[1]!, locale),
-        ).toContain("1");
+          choiceOptionPresentationLabel(
+            choice,
+            choice.options.find((o) => optionPresentation(o) === "take_tag")!,
+            locale,
+          ),
+        ).toMatch(/\b1\b/);
       }
       const states = [opened];
       let state = choose(opened, mode === "pay" ? "pay" : "take_tag");
@@ -72,6 +83,14 @@ it.each(["de", "en", "fr"] as const)(
         state = choose(state, o.id);
         states.push(state);
       }
+      expect(state.runner.credits).toBe(
+        opened.runner.credits - (mode === "pay" ? 2 : 0),
+      );
+      expect(state.corp.credits).toBe(opened.corp.credits);
+      expect(state.runner.tags).toBe(
+        opened.runner.tags + (mode === "tag" ? 1 : 0),
+      );
+      expect(state.run?.breach).toBeDefined();
       state = apply(
         state,
         offer(state, "runner", (a) => a.type === "access_card"),

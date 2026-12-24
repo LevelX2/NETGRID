@@ -114,7 +114,7 @@ describe("chronicle card references", () => {
       ]);
       const keeper = triggers.find((trigger) => trigger.title === "Hüter")!;
       expect(keeper.disabled).toBe(false);
-      expect(keeper.card).toBe(details[464]);
+      expect(keeper.card?.catalogCardId).toBe(464);
       expect(keeper.item.cardDetailLines.join(" ")).toContain("ICE");
       expect(keeper.item.cardDetailLines.join(" ")).not.toContain("Program");
       keeper.onClick();
@@ -159,7 +159,7 @@ describe("chronicle card references", () => {
         redactedKind: "installed_card",
       },
     });
-    expect(triggers).toEqual([]);
+    expect(triggers).toHaveLength(0);
     expect(html).not.toContain("Keeper");
     expect(html).not.toContain("Hüter");
   });
@@ -232,6 +232,7 @@ describe("card name segments", () => {
       { cardDefinitionId: 464, title: "Keeper" },
       { cardDefinitionId: 11001, title: "Keeper" },
     ]);
-    expect(segments).toEqual([{ text: "Keeper und Keeper." }]);
+    expect(segments.some(segment => segment.reference !== undefined)).toBe(false);
+    expect(segments.map(segment => segment.text).join("")).toBe("Keeper und Keeper.");
   });
 });

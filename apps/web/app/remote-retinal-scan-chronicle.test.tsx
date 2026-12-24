@@ -23,6 +23,10 @@ it.each(["de", "en", "fr"] as const)(
   (locale) => {
     const f = fixture("hq", "hq"),
       state = accessSource(f);
+    expect(state.run?.accessedCardId).toBe(f.source);
+    expect(state.turnServerRunRestrictions).toContainEqual(
+      expect.objectContaining({ serverId: "hq", sourceCardInstanceId: f.source, turnSerial: state.turnSerial }),
+    );
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -34,10 +38,15 @@ it.each(["de", "en", "fr"] as const)(
     for (const side of ["corp", "runner"] as const) {
       const view = getPlayerView(state, side),
         event = view.publicEvents.at(-1)!;
+      const effect = event.publicPayload.resolvedEffects?.find(e => e.kind === "prohibit_server_run");
+      expect(effect).toMatchObject({ serverId: "hq", reason: "until_turn_end", sourceDefinitionId: 1017 });
+      expect(effect?.sourceCardInstanceId).toBeUndefined();
       for (const surface of [view, buildMatchPlayerOffer(view)]) {
         const status = surface.servers
           .find((s) => s.id === "hq")!
           .statuses!.find((s) => s.kind === "run_prohibited")!;
+        expect(status.reason).toBe("access_prohibition_until_turn_end");
+        expect(surface.servers.filter(s => s.id !== "hq").some(s => s.statuses?.some(status => status.kind === "run_prohibited"))).toBe(false);
         const tooltip = serverStatusTooltip(status, locale);
         expect(tooltip).toContain("Remote Retinal Scan");
         expect(tooltip).toMatch(/Zugende|end of this turn|fin du tour/);

@@ -1,9 +1,11 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   endWith,
   metaframeFixture,
   pay,
   score,
+  strength,
 } from "../../../../tests/chrysalid-matrix/project-metaframe/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -32,6 +34,10 @@ it.each(
 )(
   "shows the C001 Fort price and bounded strength duration to $side in $locale",
   ({ locale, side }) => {
+    expect(started.corp.credits).toBe(selected.corp.credits - 2);
+    expect(strength(started, f.ice[0])).toBe(strength(selected, f.ice[0]) + 1);
+    expect(strength(started, f.ice[1])).toBe(strength(selected, f.ice[1]) + 1);
+    expect(strength(started, f.ice[2])).toBe(strength(selected, f.ice[2]));
     const events = getPlayerView(started, side).publicEvents;
     const receipt = events.find(
       (e) => e.publicPayload.paidFortIceStrengthResolved === true,
@@ -44,7 +50,7 @@ it.each(
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[receipt!]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -55,10 +61,10 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       locale === "de" ? "Projekt Metaframe" : "Project Metaframe",
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       {
         de: "im nächsten Runnerzug",
         en: "on the next Runner turn",

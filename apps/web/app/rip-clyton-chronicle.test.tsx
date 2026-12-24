@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { getPlayerView, getLegalActions } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -45,6 +46,15 @@ it.each([
         ),
       ).toContain(discard);
       const s = apply(f.state, "runner", (a) => a.actionId === offer.actionId);
+      expect(s.runner.heap).toContain(id);
+      expect(s.runner.grip).not.toContain(id);
+      const trashed = id === f.above;
+      expect(s.corp.archives.includes(f.upgrade)).toBe(trashed);
+      expect(
+        s.corp.servers
+          .find((server) => server.id === "r4")
+          ?.root.includes(f.upgrade),
+      ).toBe(!trashed);
       for (const side of ["corp", "runner"] as const) {
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -60,7 +70,11 @@ it.each([
             />
           </IntlProvider>,
         );
-        const plain = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+        expect(
+          getPlayerView(s, side).publicEvents.at(-1)?.publicPayload
+            .runnerRootTrashResult,
+        ).toBe(trashed ? "trashed" : "insufficient");
+        const plain = spacedMarkupText(html);
         expect(plain).toContain(cards[clyton]!.title);
         expect(plain).toContain(target);
         expect(plain).toContain(discard);

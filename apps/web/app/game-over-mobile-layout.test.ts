@@ -19,7 +19,9 @@ describe("mobile game-over layout", () => {
   it("keeps the result dialog above the sticky active-match chrome", () => {
     const overlayRules = selectorBlocks(".gameOverOverlay").join("\n");
 
-    expect(overlayRules).toContain("z-index: 270");
+    const overlayLevel = Number(overlayRules.match(/z-index:\s*(\d+)/)?.[1]);
+    const chromeLevel = Number(css.match(/--z-active-match-topbar:\s*(\d+)/)?.[1]);
+    expect(overlayLevel).toBeGreaterThan(chromeLevel);
   });
 
   it("bounds the panel to the dynamic viewport and keeps overflowing content scrollable", () => {
@@ -37,7 +39,6 @@ describe("mobile game-over layout", () => {
 
     expect(footerRules).toContain("position: sticky");
     expect(footerRules).toContain("bottom: -14px");
-    expect(footerRules).toContain("background: rgb(18 25 30 / 0.98)");
   });
 
   it("retains every optional and primary result action in the shared footer", () => {

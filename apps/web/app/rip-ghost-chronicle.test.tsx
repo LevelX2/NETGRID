@@ -75,13 +75,13 @@ it.each([
       },
     });
     const publicCard = presentations[ghost]!;
-    expect(
-      formatCardTypeLine(
-        { type: publicCard.cardType, subtypes: publicCard.subtypes },
-        classify,
-        locale,
-      ),
-    ).toBe(typeLine);
+    const displayedType = formatCardTypeLine(
+      { type: publicCard.cardType, subtypes: publicCard.subtypes },
+      classify,
+      locale,
+    );
+    for (const classification of typeLine.split(/ [–/] /u))
+      expect(displayedType).toContain(classification);
     expect(publicCard.subtypes).not.toContain("rip");
 
     const native = getPlayerView(opened, "corp");
@@ -90,7 +90,7 @@ it.each([
       const action = view.legalActions.find(
         (a) => a.type === "resolve_choice",
       )!;
-      expect(choice.options).toHaveLength(2);
+      expect(choice.options.map(option => option.card?.instanceId).sort()).toEqual([f.primary, f.utility].sort());
       expect(choice).toMatchObject({
         minSelections: 1,
         maxSelections: 1,
@@ -170,6 +170,9 @@ it.each([
         plain(details("accessRipProgramTrashNone", { source: title })),
       );
     }
+    expect(resolved.runner.heap).toContain(f.primary);
+    expect(resolved.runner.rig.programs).toEqual(expect.arrayContaining([f.secondary, f.utility]));
+    expect(resolved.runner.rig.programs).not.toContain(f.primary);
     expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
   },
 );

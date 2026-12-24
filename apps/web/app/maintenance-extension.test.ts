@@ -42,11 +42,16 @@ it.each(["de", "en", "fr"] as const)(
     const repair = applyChoice(draw, "corp", "gate");
     const skip = applyChoice(draw, "corp", "decline");
     const view = getPlayerView(draw, "corp");
+    const facts = {
+      de: [/1 Entwicklungsmarker/i, /1 Credit/i, /1 Karte.*zieh/i, /verzicht.*zieh/i, /1 Verschleißmarker/i, /verzicht.*Reparatur/i, /ICE 2/i],
+      en: [/1 advancement counter/i, /1 credit/i, /draw 1 card/i, /declines.*draw/i, /1 wear counter/i, /declines.*repair/i, /ice 2/i],
+      fr: [/1 marqueur d.avancement/i, /1 crédit/i, /piocher 1 carte/i, /renonce.*pioche/i, /1 marqueur d.usure/i, /renonce.*réparation/i, /glace 2/i],
+    }[locale];
     for (const v of [view, buildMatchPlayerOffer(view)]) {
       const choice = v.pendingChoice!;
       const label = choiceOptionPresentationLabel(
         choice,
-        choice.options[0]!,
+        choice.options.find((option) => option.metadata?.targetCardInstanceId === "gate")!,
         locale,
         cards,
         v,
@@ -68,7 +73,16 @@ it.each(["de", "en", "fr"] as const)(
             ? "Maintenance Reserve"
             : "Emergency Mode",
         );
-        if (s === repair) expect(item.title).toContain("2");
+        if (s === paid) {
+          expect(item.title).toContain("Atlas");
+          expect(item.title).toMatch(facts[0]!);
+          expect(item.title).toMatch(facts[1]!);
+        } else if (s === draw) expect(item.title).toMatch(facts[2]!);
+        else if (s === pass) expect(item.title).toMatch(facts[3]!);
+        else if (s === repair) {
+          expect(item.title).toMatch(facts[4]!);
+          expect(item.title).toMatch(facts[6]!);
+        } else expect(item.title).toMatch(facts[5]!);
       }
   },
 );

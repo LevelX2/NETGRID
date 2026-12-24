@@ -63,6 +63,10 @@ it.each(
       expect(run.runner.credits).toBe(afterPayment);
       let state = reachSparePartReturn(run);
       expect(state.runner.credits).toBe(afterPayment + amount);
+      expect(state.run?.attackedServerId).toBe("hq");
+      expect(state.run?.successful).toBe(true);
+      expect(state.cardInstances[f.target]!.iceReserve?.sourceCardId).toBe(f.source);
+      expect(state.corp.archives).not.toContain(f.target);
       for (const view of [
         getPlayerView(state, "runner"),
         buildMatchPlayerOffer(getPlayerView(state, "runner")),
@@ -71,7 +75,7 @@ it.each(
         expect(choicePromptPresentationLabel(choice, locale)).not.toMatch(
           /missing|undefined/,
         );
-        const option = choice.options.find((o) => o.value !== "decline")!;
+        const option = choice.options.find((o) => o.value === f.target)!;
         const label = choiceOptionPresentationLabel(
           choice,
           option,
@@ -86,7 +90,7 @@ it.each(
         expect(
           choiceOptionPresentationLabel(
             choice,
-            choice.options.at(-1)!,
+            choice.options.find((o) => o.value === "decline")!,
             locale,
             titles,
             view,
@@ -100,6 +104,15 @@ it.each(
         opened.runner.credits +
           (decline ? 0 : runEffect.successfulRunReturnSparePart.credits),
       );
+      expect(state.corp.archives.includes(f.target)).toBe(!decline);
+      expect(state.cardInstances[f.target]!.iceReserve?.sourceCardId).toBe(decline ? f.source : undefined);
+      expect(state.corp.servers.find((s) => s.id === "hq")!.root).toContain(f.source);
+      expect(state.cardInstances[f.target]!.faceup).toBe(true);
+      expect(state.run?.breach).toBeDefined();
+      for (const side of ["runner", "corp"] as const) {
+        const changes = getPlayerView(state, side).publicEvents.slice(f.state.eventLog.length).flatMap((e) => e.publicPayload.iceReserveChanges ?? []);
+        expect(changes.some((c) => c.status === (decline ? "salvage_declined" : "salvaged"))).toBe(true);
+      }
       for (const snapshot of [opened, state])
         for (const side of ["runner", "corp"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(

@@ -111,6 +111,8 @@ describe("native Unique choice and public chronicle", () => {
       const keep = state.runner.rig.resources.find((id) =>
         old ? id === oldId : id !== oldId,
       )!;
+      const removed = state.runner.rig.resources.find((id) => id !== keep)!;
+      expect(state.runner.heap).not.toContain(removed);
       const result = perform(
         state,
         getLegalActions(state, "runner").find(
@@ -118,6 +120,9 @@ describe("native Unique choice and public chronicle", () => {
         )!,
         keep,
       );
+      expect(result.state.runner.rig.resources).toContain(keep);
+      expect(result.state.runner.rig.resources).not.toContain(removed);
+      expect(result.state.runner.heap).toContain(removed);
       for (const locale of ["de", "en", "fr"] as const) {
         const card = cards.find((card) => card.cardDefinitionId === 204)!;
         const title =

@@ -73,7 +73,7 @@ describe("account match-start preferences client", () => {
     );
     expect(
       (await loadAccountMatchStartPreferences(fetcher)).preferences,
-    ).toEqual(current);
+    ).toMatchObject(current);
   });
 
   it("accepts an account without saved preferences", async () => {
@@ -84,7 +84,7 @@ describe("account match-start preferences client", () => {
           { status: 200 },
         ),
     );
-    await expect(loadAccountMatchStartPreferences(fetcher)).resolves.toEqual({
+    await expect(loadAccountMatchStartPreferences(fetcher)).resolves.toMatchObject({
       preferences: null,
       invalidDeckSlots: [],
     });
@@ -108,11 +108,17 @@ describe("account match-start preferences client", () => {
 
     const calls = (fetcher as unknown as ReturnType<typeof vi.fn>).mock
       .calls as Array<[string, RequestInit]>;
-    expect(calls.map(([url]) => url)).toEqual(
-      Array(3).fill(
-        expect.stringContaining("/api/account/match-start-preferences"),
-      ),
-    );
+    expect(calls.map(([url, init]) => ({
+      path: new URL(url, "http://netgrid.local").pathname,
+      method: init.method,
+    }))).toEqual([
+      { path: "/api/account/match-start-preferences", method: "GET" },
+      { path: "/api/account/match-start-preferences", method: "PUT" },
+      { path: "/api/account/match-start-preferences", method: "DELETE" },
+    ]);
+    expect(JSON.parse(String(calls[1]![1].body))).toMatchObject({ preferences });
+    expect(calls[0]![1].body).toBeUndefined();
+    expect(calls[2]![1].body).toBeUndefined();
     expect(calls.every(([, init]) => init.credentials === "include")).toBe(
       true,
     );

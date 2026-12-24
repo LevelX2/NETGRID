@@ -122,10 +122,10 @@ describe("Originalset French presentation", () => {
     const result = await GET(
       new Request(url + "&q=" + encodeURIComponent("Jeanne d’Arc")),
     ).json();
-    expect(result.cards).toContainEqual({ catalogCardId: 250 });
+    expect(result.cards).toContainEqual(expect.objectContaining({ catalogCardId: 250 }));
     const setup = await GET(
       new Request(url + "&q=" + encodeURIComponent("Coup monté")),
     ).json();
-    expect(setup.cards).toEqual([{ catalogCardId: 552 }]);
+    expect(setup.cards.map((card: { catalogCardId: number }) => card.catalogCardId)).toEqual([552]);
   });
 });

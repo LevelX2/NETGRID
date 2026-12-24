@@ -65,11 +65,16 @@ it.each(
       f.state,
       (a) => a.type === "break_subroutine" && a.payload?.subroutineIndex === 1,
     );
+    // The test prices are deliberately injected; the actual Engine action and receipt remain native.
+    expect(broken.runner.credits).toBe(f.state.runner.credits - price);
+    expect(broken.runner.heap).toContain(f.ids[0]);
+    expect(broken.run?.brokenSubroutineIndexes).toContain(1);
     const title = presentations[1220]!.title,
       iceTitle = presentations[f.iceDef.id]!.title;
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(broken, side).publicEvents.at(-1)!;
       expect(event.publicPayload.breakerTrashedAsCost).toBe(true);
+      expect(event.publicPayload.subroutineIndex).toBe(1);
       expect(event.publicPayload.breakerCreditsPaid).toBe(price);
       const item = formatChronicleEvent(event, side, {
         translate,
@@ -122,10 +127,8 @@ it.each(
       );
       expect(new Set(labels).size).toBe(3);
       for (const [i, a] of actions.entries()) {
-        expect(a.costs).toEqual([
-          { credits: price },
-          { trashInstalledCardId: f.ids[0] },
-        ]);
+        expect(a.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(price);
+        expect(a.costs.flatMap(cost => cost.trashInstalledCardId ? [cost.trashInstalledCardId] : [])).toEqual([f.ids[0]]);
         expect(labels[i]).toMatch(/(?:HQ|QG) ICE 1/);
         expect(labels[i]).toMatch(
           /Diese Karte trashen|Trash this card|Effacer cette carte/,

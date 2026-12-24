@@ -9,6 +9,7 @@ import {
   choose,
   apply,
   offer,
+  strength,
 } from "../../../tests/maintenance-window/sheet-pile/fixture";
 import {
   formatChronicleEvent,
@@ -59,6 +60,9 @@ it.each(["de", "en", "fr"] as const)(
         );
         for (const option of ["use", "decline"]) {
           const s = choose(f.state, option);
+          expect(s.run?.encounteredIceId).toBe(f.ice);
+          expect(strength(s)).toBe(option === "use" ? 6 : 2);
+          expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
           const event = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
           expect(shouldSuppressChronicleEventItem(event)).toBe(false);
           expect(formatChronicleEvent(event, viewer, context).title).toBe(
@@ -76,6 +80,9 @@ it.each(["de", "en", "fr"] as const)(
         }
         let s = choose(f.state, "use");
         s = apply(s, offer(s, "runner", "continue_run"));
+        expect(s.run).toBeUndefined();
+        expect(s.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(temporary ? 0 : 1);
+        if (temporary) expect(s.corp.archives).toContain(f.ice);
         const ended = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
         const effects = formatChronicleEffectItems(
           ended,

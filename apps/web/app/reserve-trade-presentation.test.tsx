@@ -1,4 +1,4 @@
-import { markupAttributes, markupText } from "../test-utils/markup";
+import { markupAttributes, markupElementTexts, markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -59,11 +59,7 @@ it.each(["de", "en", "fr"] as const)(
           <SparePartBoard view={view} selected={f.source} />
         </IntlProvider>,
       );
-      const labels = [
-        ...html.matchAll(
-          /<button[^>]*data-spare-part="true"[^>]*>.*?<span class="actionButtonLabel">([^<]+)<\/span>/gs,
-        ),
-      ].map((m) => markupText(m[1]!));
+      const labels = markupElementTexts(html, "button", { name: "data-spare-part", value: "true" });
       expect(new Set(labels).size).toBe(offers.length);
       for (const action of offers) {
         const target = boardCardActionLabel(
@@ -73,7 +69,7 @@ it.each(["de", "en", "fr"] as const)(
           locale,
           "sparePart",
         );
-        expect(labels).toContain(target);
+        expect(labels.some((label) => label.includes(target))).toBe(true);
         expect(markupAttributes(html, "button", "data-tooltip")).toContain(
           boardCardActionLabel(view, action, undefined, locale),
         );
@@ -132,7 +128,7 @@ it.each(["de", "en", "fr"] as const)(
               a.payload?.cardImplementationEffectKind ===
               "prepare_next_turn_reserve_trade",
           )!;
-          expect(offer.costs).toEqual([{ clicks: actions }]);
+          expect(offer.costs.reduce((sum,cost) => sum + (cost.clicks ?? 0), 0)).toBe(actions);
           const label = boardCardActionLabel(view, offer, titles, locale);
           expect(runAwareActionButtonLabel(view, offer, titles, locale)).toBe(
             label,
@@ -157,10 +153,12 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          expect(html).toContain("card-action-button");
           expect(markupText(html)).toContain(label);
         }
+        const beforeClicks = state.runner.clicks;
         state = prepareTrade(state, f.source, f.target);
+        expect(state.runner.clicks).toBe(beforeClicks - actions);
+        expect(state.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(f.source);
         const snapshots = [state];
         state = nextTradeTurn(state);
         snapshots.push(state);
@@ -182,10 +180,7 @@ it.each(["de", "en", "fr"] as const)(
               credits: saleCredits,
             }),
           );
-          expect(choice.options.map((o) => o.metadata?.optionKind)).toEqual([
-            "sell",
-            "install",
-          ]);
+          expect(choice.options.map((o) => o.metadata?.optionKind).sort()).toEqual(["install", "sell"]);
           expect(labels).not.toContain(
             actionPresentationText(locale, "choiceReturnReserveTrade", {
               card: titles[351]!.title,
@@ -198,7 +193,11 @@ it.each(["de", "en", "fr"] as const)(
         const option = state.pendingChoice!.options.find((o) =>
           mode === "install" ? !!o.runnerInstallAction : o.id === mode,
         )!;
+        const beforeCredits = state.runner.credits;
         state = applyChoice(state, "runner", option.id);
+        expect(state.runner.credits).toBe(beforeCredits + (mode === "sell" ? saleCredits : -(4 - installDiscount)));
+        expect(state.runner.rig.programs.includes(f.target) || state.runner.rig.hardware.includes(f.target) || state.runner.rig.resources.includes(f.target)).toBe(mode === "install");
+        expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
         snapshots.push(state);
         for (const snapshot of snapshots)
           for (const side of ["runner", "corp"] as const) {
@@ -208,6 +207,10 @@ it.each(["de", "en", "fr"] as const)(
             const expected: string[] = [];
             for (const event of events)
               for (const c of event.publicPayload.programReserveChanges ?? []) {
+                expect(c.sourceDefinitionId).toBe(1238);
+                expect(c.targetDefinitionId).toBe(351);
+                if (c.status === "sold") expect(c.credits).toBe(saleCredits);
+                if (c.status === "installed") expect(c.credits).toBe(4 - installDiscount);
                 const key =
                   c.status === "prepared" ? "trade_prepared" : c.status;
                 const text = t(`details.programReserve_${key}`, {

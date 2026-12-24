@@ -13,6 +13,7 @@ import {
   nextRunnerTurn,
   oneHandClappingSetup,
 } from "../../../packages/engine/src/test-fixtures/one-hand-clapping-fixture";
+import { accessibleCreditText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { boardCardActionLabel } from "./action-board-ui";
 import {
@@ -69,6 +70,15 @@ it.each(
       (a) => a.type === "break_subroutine" && a.source === f.breaker,
     );
     const refreshed = nextRunnerTurn(finishRun(broken));
+    const bits = (state: typeof f.state) =>
+      state.cardInstances[f.breaker]!.counters?.bit ?? 0;
+    // Synthetic prices above test the generic payment path, not printed card changes.
+    expect(f.state.runner.credits).toBe(f.before.runner.credits - 9);
+    expect(bits(f.state)).toBe(3);
+    expect(encountered.runner.credits).toBe(broken.runner.credits);
+    expect(bits(encountered) - bits(broken)).toBe(price);
+    expect(bits(refreshed) - bits(broken)).toBe(price);
+    expect(broken.run?.brokenSubroutineIndexes).toContain(0);
     for (const [kind, state, amount] of [
       ["install", f.state, 3],
       ["break", broken, price],
@@ -91,7 +101,8 @@ it.each(
           ).map((i) => i.title),
         ].join(" ");
         expect(title).toContain(presentations[1046]!.title);
-        if (amount > 0) expect(title).toContain(String(amount));
+        if (amount > 0)
+          expect(title).toMatch(new RegExp(`\\b${amount}\\b`, "u"));
         else
           expect(title).toContain(
             { de: "Kostenfrei.", en: "Free of charge.", fr: "Sans frais." }[
@@ -115,8 +126,15 @@ it.each(
               />
             </IntlProvider>,
           );
-          expect(html).toContain(presentations[1046]!.title);
-          if (amount > 0) expect(html).toContain(String(amount));
+          const visible = accessibleCreditText(html);
+          expect(visible).toContain(presentations[1046]!.title);
+          if (amount > 0)
+            expect(visible).toMatch(
+              new RegExp(
+                `\\b${amount}\\s+(?:[\\p{L}-]+\\s+)?(?:credits?|crédits?)\\b`,
+                "iu",
+              ),
+            );
           else
             expect(html).toContain(
               { de: "Kostenfrei.", en: "Free of charge.", fr: "Sans frais." }[
@@ -143,7 +161,9 @@ it.each(
       )!;
       expect(action).toBeDefined();
       expect(action.payload?.breakerCreditsPaid).toBeUndefined();
-      expect(action.costs[0]?.credits).toBe(price);
+      expect(
+        action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      ).toBe(price);
       const label = boardCardActionLabel(view, action, presentations, locale);
       expect(label).not.toContain(presentations[1046]!.title);
       expect(label).toContain(presentations[449]!.title);
@@ -188,6 +208,14 @@ it.each(["de", "en", "fr"] as const)(
         ).split(",").length === 2,
     )!;
     expect(mixed).toBeDefined();
+    const previous = mixed === once ? encounter : once;
+    for (const id of [f.breaker, f.cloak!]) {
+      expect(
+        (previous.cardInstances[id]!.counters?.bit ?? 0) -
+          (mixed.cardInstances[id]!.counters?.bit ?? 0),
+      ).toBe(1);
+    }
+    expect(mixed.runner.credits).toBe(previous.runner.credits);
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(mixed, side).publicEvents.at(-1)!;
       expect(event.publicPayload).toMatchObject({
@@ -195,6 +223,12 @@ it.each(["de", "en", "fr"] as const)(
         breakerCreditSourceAmounts: "1,1",
         breakerPoolCreditsPaid: 0,
       });
+      expect(
+        String(event.publicPayload.breakerCreditSourceDefinitionIds)
+          .split(",")
+          .map(Number)
+          .sort((a, b) => a - b),
+      ).toEqual([223, 1046]);
       for (const detailMode of ["simple", "full"] as const) {
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -210,12 +244,13 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html).toContain(presentations[1046]!.title);
-        expect(html).toContain(presentations[223]!.title);
-        expect(html).toContain(presentations[442]!.title);
-        expect(html).toMatch(/2.*(?:Credits|credits|crédits)/);
-        expect(html).toMatch(new RegExp("1.*" + presentations[1046]!.title));
-        expect(html).toMatch(new RegExp("1.*" + presentations[223]!.title));
+        const visible = accessibleCreditText(html);
+        expect(visible).toContain(presentations[1046]!.title);
+        expect(visible).toContain(presentations[223]!.title);
+        expect(visible).toContain(presentations[442]!.title);
+        expect(visible).toMatch(/2.*(?:Credits|credits|crédits)/);
+        expect(visible).toMatch(new RegExp("1.*" + presentations[1046]!.title));
+        expect(visible).toMatch(new RegExp("1.*" + presentations[223]!.title));
       }
     }
   },

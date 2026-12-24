@@ -9,13 +9,12 @@ import { LobbyBadges, LobbyControls, selectLobbyTag } from "./LobbyControls";
 describe("lobby controls", () => {
   it("replaces a group, removes a selection and limits the total", () => {
     const full = selectLobbyTag(["beginner", "relaxed"], "fast");
-    expect(selectLobbyTag(full, "rules")).toEqual(full);
-    expect(selectLobbyTag(full, "normal")).toEqual([
-      "beginner",
-      "relaxed",
-      "normal",
+    expect([...full].sort()).toEqual(["beginner", "fast", "relaxed"]);
+    expect([...selectLobbyTag(full, "rules")].sort()).toEqual([...full].sort());
+    expect([...selectLobbyTag(full, "normal")].sort()).toEqual([
+      "beginner", "normal", "relaxed",
     ]);
-    expect(selectLobbyTag(full, "beginner")).toEqual(["relaxed", "fast"]);
+    expect([...selectLobbyTag(full, "beginner")].sort()).toEqual(["fast", "relaxed"]);
   });
   it.each(["de", "en", "fr"] as const)(
     "shows localized access choices and a PIN field only when required in %s",
@@ -35,7 +34,15 @@ describe("lobby controls", () => {
         expect(html).toContain(messages.MatchStart.access[access]);
         expect(html).toContain(messages.MatchStart.access.beginner);
         expect(html.includes('type="password"')).toBe(access === "pin");
-        expect(html.match(/aria-pressed="true"/g)).toHaveLength(4);
+        const pressed = [...html.matchAll(/<button\b[^>]*aria-pressed="true"[^>]*>([\s\S]*?)<\/button>/g)]
+          .map(([, content]) => content!.replace(/<[^>]+>/g, "").trim())
+          .sort();
+        expect(pressed).toEqual([
+          messages.MatchStart.access[access],
+          messages.MatchStart.access.beginner,
+          messages.MatchStart.access.fast,
+          messages.MatchStart.access.rules,
+        ].sort());
       }
     },
   );

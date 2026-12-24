@@ -171,7 +171,7 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(html).toContain(cards[1016].title);
-      expect(html).toContain("2");
+      expect(html).toContain('data-credit-amount="2"');
       expect(event.publicPayload.resolvedEffects).toContainEqual(
         expect.objectContaining({ kind: "add_hosted_credits", amount: 2 }),
       );

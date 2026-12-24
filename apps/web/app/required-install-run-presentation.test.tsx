@@ -75,6 +75,8 @@ it.each(
           .filter((e) => e.publicPayload.requiredInstallRun === stage)
           .at(-1)!;
         expect(event).toBeDefined();
+        expect(event.publicPayload.sourceDefinitionId).toBe(cardId);
+        if (stage === "start") expect(event.publicPayload.serverId).toBe(state.run?.attackedServerId);
         const title = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById,
@@ -124,11 +126,16 @@ it.each(
       "runner",
       (a) => a.type === "install_card" && a.source === card,
     );
+    expect(state.runner.rig.programs).toContain(card);
+    expect(state.run).toBeUndefined();
+    expect(state.runnerTurnFlags?.requiredInstallRuns?.[0]?.sourceCardId).toBe(card);
     const native = getLegalActions(state, "runner");
     expect(
       native.every(
         (a) =>
-          a.type === "start_run" && a.payload?.requiredInstallRun === "start",
+          a.type === "start_run" && a.source === card &&
+          a.costs.every((cost) => !cost.clicks) &&
+          a.payload?.requiredInstallRun === "start",
       ),
     ).toBe(true);
     const offer = buildMatchPlayerOffer(getPlayerView(state, "runner"));
@@ -154,7 +161,15 @@ it.each(
       "runner",
       (a) => a.payload?.requiredInstallRun === "unavailable",
     );
+    expect(noRun.run).toBeUndefined();
+    expect(noRun.runnerTurnFlags?.requiredInstallRuns).toBeUndefined();
+    expect(noRun.runner.rig.programs).toContain(card);
     verify(noRun, "unavailable", unavailable);
+    const alternate = apply(state, "runner", (a) => a.payload?.serverId === "rd" && a.payload?.requiredInstallRun === "start");
+    expect(alternate.run?.attackedServerId).toBe("rd");
+    expect(alternate.runner.clicks).toBe(state.runner.clicks);
+    expect(alternate.runnerTurnFlags?.requiredInstallRuns).toBeUndefined();
+    verify(alternate, "start", onRun);
     const selected = offer.legalActions.find(
       (a) => a.payload?.serverId === "hq",
     )!;
@@ -167,8 +182,11 @@ it.each(
       idempotencyKey: "required-install-run-numbered",
     });
     if (!submitted.ok) throw Error(submitted.error.message);
+    const clicksBefore = state.runner.clicks;
     state = submitted.state;
     expect(state.run?.attackedServerId).toBe("hq");
+    expect(state.runner.clicks).toBe(clicksBefore);
+    expect(state.runnerTurnFlags?.requiredInstallRuns).toBeUndefined();
     verify(state, "start", onRun, locale === "fr" ? "QG" : "HQ");
   },
 );

@@ -261,10 +261,14 @@ describe("lobby access requests", () => {
   });
 
   it("leaves the host's side announcement to the lobby", async () => {
-    const { options, setNotice } = setup();
+    const { options, setNotice, sessionState } = setup();
     io.postJson.mockResolvedValue(created);
     await matchEntry(options).createMatch();
-    expect(io.persistSession).toHaveBeenCalled();
+    expect(io.persistSession.mock.calls[0]?.[0]).toMatchObject({
+      matchId: created.matchId, side: created.hostSide,
+      sessionToken: created.hostSessionToken, reconnectToken: created.hostReconnectToken,
+    });
+    expect(sessionState.getSnapshot().session).toMatchObject({ matchId: created.matchId, side: created.hostSide });
     expect(options.onMatchStartNotice).not.toHaveBeenCalled();
     expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
   });
@@ -356,7 +360,7 @@ describe("lobby access requests", () => {
     expect(setPin).toHaveBeenCalledWith("");
   });
   it("keeps a PIN rejection distinct from a closed public match", async () => {
-    const { options, setNotice } = setup();
+    const { options, setNotice, sessionState } = setup();
     options.join.canJoinViaOpenLan = true;
     options.join.joinTokenTrimmed = "";
     options.join.lobbyPin = "0042";
@@ -371,8 +375,13 @@ describe("lobby access requests", () => {
     expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({ lobbyPin: "0042" });
     expect(setNotice).toHaveBeenLastCalledWith("rejected");
     expect(options.join.clearPin).not.toHaveBeenCalled();
+    expect(sessionState.getSnapshot().session).toBeNull();
+    expect(io.persistSession).not.toHaveBeenCalled();
     await matchEntry(options).joinMatch();
     expect(options.join.clearPin).toHaveBeenCalledOnce();
+    expect(sessionState.getSnapshot().session).toMatchObject({
+      matchId: joined.matchId, side: joined.side, sessionToken: joined.sessionToken,
+    });
   });
 });
 
@@ -610,7 +619,10 @@ describe("match entry request ownership", () => {
     decks.resolve(deckPair);
     await request;
     expect(io.postJson).not.toHaveBeenCalled();
-    expect(ui.sessionState.getSnapshot().session).toBe(otherSession);
+    expect(ui.sessionState.getSnapshot().session).toMatchObject({
+      matchId: otherSession.matchId, side: otherSession.side,
+      sessionToken: otherSession.sessionToken, reconnectToken: otherSession.reconnectToken,
+    });
     expect(ui.pending()).toBeNull();
   });
 
@@ -653,7 +665,11 @@ describe("match entry request ownership", () => {
       matchId: joined.matchId,
       status: "countdown",
     });
-    expect(ui.sessionState.getSnapshot().view).toMatchObject({ playerView });
+    expect(ui.sessionState.getSnapshot().view).toMatchObject({
+      matchId: joined.matchId, matchStatus: "active", matchVersion: joined.matchVersion,
+      playerView: { side: playerView.side, stateVersion: playerView.stateVersion, phase: playerView.phase,
+        own: { credits: playerView.own.credits, clicks: playerView.own.clicks } },
+    });
     expect(ui.options.join.setActiveMatchWorkspace).toHaveBeenCalledWith(
       "game",
     );
@@ -669,6 +685,7 @@ describe("match entry request ownership", () => {
     await matchEntry(ui.options).createMatch();
     await matchEntry(ui.options).joinMatch();
     expect(io.rejoin).toHaveBeenCalledOnce();
+    expect(io.rejoin).toHaveBeenCalledWith({ matchId: joined.matchId, csrfToken: "csrf-a" });
     expect(ui.pending()).toEqual({ kind: "rejoin", matchId: joined.matchId });
     expect(io.savePreferences).not.toHaveBeenCalled();
     expect(ui.deckPairPayload).not.toHaveBeenCalled();
@@ -682,7 +699,8 @@ describe("match entry request ownership", () => {
     await request;
     expect(ui.sessionState.getSnapshot().view).toMatchObject({
       matchId: joined.matchId,
-      playerView,
+      playerView: { side: playerView.side, stateVersion: playerView.stateVersion, phase: playerView.phase,
+        own: { credits: playerView.own.credits, clicks: playerView.own.clicks } },
     });
     expect(ui.options.join.closeSocket).toHaveBeenCalledOnce();
     expect(ui.options.join.setActiveMatchWorkspace).toHaveBeenCalledWith(
@@ -700,7 +718,10 @@ describe("match entry request ownership", () => {
     ui.setNotice("Chosen session");
     response.resolve(joined);
     await request;
-    expect(ui.sessionState.getSnapshot().session).toBe(otherSession);
+    expect(ui.sessionState.getSnapshot().session).toMatchObject({
+      matchId: otherSession.matchId, side: otherSession.side,
+      sessionToken: otherSession.sessionToken, reconnectToken: otherSession.reconnectToken,
+    });
     expect(ui.options.join.closeSocket).not.toHaveBeenCalled();
     expect(io.persistSession).not.toHaveBeenCalled();
     expect(ui.setNotice).toHaveBeenLastCalledWith("Chosen session");

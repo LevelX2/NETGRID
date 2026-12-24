@@ -117,15 +117,12 @@ describe("card text lines", () => {
   });
 
   it("keeps the relevant numeric card values in one compact line", () => {
-    expect(
-      cardMetricLine({
-        numeric: {
-          rezCost: 4,
-          strength: 3,
-          trashCost: 2,
-          agendaPoints: undefined,
-        },
-      }),
-    ).toBe("Stärke 3 · Rez 4 · Trashkosten 2");
+    const line = cardMetricLine({
+      numeric: { rezCost: 4, strength: 3, trashCost: 2, agendaPoints: undefined },
+    });
+    expect(line).toMatch(/\bStärke\s+3\b/u);
+    expect(line).toMatch(/\bRez\s+4\b/u);
+    expect(line).toMatch(/\bTrashkosten\s+2\b/u);
+    expect(line).not.toMatch(/\bAgenda\b|\bundefined\b/u);
   });
 });

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -24,7 +25,13 @@ it.each(cases)(
   "waits for the title catalog before rendering a native rez choice in $locale for $side",
   ({ locale, side }) => {
     const events = getPlayerView(state, side).publicEvents.slice(-2);
-    const original = structuredClone(events);
+    const binding = (e: (typeof events)[number]) => ({
+      id: e.eventId,
+      opened: e.publicPayload.rezSubtypeChoiceOpened,
+      selectedSubtype: e.publicPayload.selectedSubtype,
+      source: e.publicPayload.selectedSubtypeCardInstanceId,
+    });
+    const original = events.map(binding);
     function render(status: "loading" | "error" | "ready") {
       return renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
@@ -48,20 +55,25 @@ it.each(cases)(
     const loading = render("loading");
     expect(loading).toContain('role="status"');
     expect(loading).toContain(messages[locale].Chronicle.panel.catalogLoading);
-    expect(loading).not.toContain('class="chronicleEntry ');
+    expect(markupText(loading)).not.toContain("Calibration Station");
+    expect(markupText(loading)).not.toMatch(/gerezzt|rezzed|activée/iu);
     expect(loading).not.toContain(messages[locale].Chronicle.panel.empty);
 
     const failed = render("error");
     expect(failed).toContain('role="alert"');
     expect(failed).toContain(messages[locale].Chronicle.panel.catalogLoadFailed);
-    expect(failed).not.toContain('class="chronicleEntry ');
+    expect(markupText(failed)).not.toContain("Calibration Station");
+    expect(markupText(failed)).not.toMatch(/gerezzt|rezzed|activée/iu);
 
     const ready = render("ready");
-    expect(ready.match(/class="chronicleEntry /g)).toHaveLength(1);
+    const readyText = markupText(ready);
     expect(ready).toContain("Calibration Station");
-    expect(ready).toMatch(/gerezzt|rezzed|activée/iu);
+    expect(readyText).toMatch(/gerezzt|rezzed|activée/iu);
+    const subtype = { de: "Code Gate", en: "Code Gate", fr: "verrou" }[locale];
+    expect(readyText).toContain(subtype);
     expect(ready).not.toMatch(/role="status"|role="alert"/u);
-    expect(events).toEqual(original);
+    expect(events.map(binding)).toEqual(original);
+    expect(events.at(-1)!.publicPayload.selectedSubtypeCardInstanceId).toBe(installed.source);
   },
 );
 

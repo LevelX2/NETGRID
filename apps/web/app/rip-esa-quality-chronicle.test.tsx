@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -50,6 +51,16 @@ it.each([
     const rezzed = rezEsa(installed, f.id);
     const paid = cashEsa(rezzed, f.id);
     const returned = nextEsaCorpTurn(paid);
+    const quality = (state: typeof installed) => state.cardInstances[f.id]?.counters?.quality ?? 0;
+    expect(quality(installed)).toBe(0);
+    expect(quality(rezzed)).toBe(1);
+    expect(quality(paid)).toBe(0);
+    expect(paid.corp.credits).toBe(rezzed.corp.credits + 1);
+    expect(paid.corp.clicks).toBe(rezzed.corp.clicks);
+    expect(quality(returned)).toBe(1);
+    expect(getPlayerView(paid, "corp").legalActions.some(a =>
+      a.source === f.id && a.payload?.cardImplementationSourceCounterType === "quality"
+    )).toBe(false);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -64,7 +75,7 @@ it.each([
       const action = list.find(
         (a) => a.payload?.cardImplementationSourceCounterType === "quality",
       )!;
-      expect(action.costs).toEqual([]);
+      expect(action.costs.reduce((sum,cost) => sum + (cost.credits ?? 0) + (cost.clicks ?? 0), 0)).toBe(0);
       expect(actionButtonLabel(action, cards, locale)).toContain(button);
     }
     const nameless = getPlayerView(installed, "runner")
@@ -101,14 +112,14 @@ it.each([
           />
         </IntlProvider>,
       );
-      const displayText = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+      const displayText = spacedMarkupText(html);
       expect(displayText).toContain(
         cards[esaQuality]!.localizations![locale === "de" ? "de" : "en"].title,
       );
       expect(displayText).toContain(onRez);
       expect(displayText).toContain(cashout);
       expect(displayText).toContain(refill);
-      expect(displayText).not.toContain(f.second);
+      expect(html).not.toContain(f.second);
     }
   },
 );

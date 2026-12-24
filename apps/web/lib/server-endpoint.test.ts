@@ -70,11 +70,17 @@ describe("runtime browser server endpoint", () => {
     await loadStandardDecks();
     await fetchPublicMatches();
     await fetchPublicMatches("1.2.3");
-    expect(fetcher.mock.calls.map((call) => (call as unknown[])[0])).toEqual([
-      "http://127.0.0.1:32142/api/decks/standards",
-      "http://127.0.0.1:32142/api/public/matches?view=versioned",
-      "http://127.0.0.1:32142/api/public/matches?view=versioned&version=1.2.3",
+    const requests = fetcher.mock.calls.map((call) => new URL(String((call as unknown[])[0])));
+    expect(requests.map((url) => url.origin)).toEqual([
+      "http://127.0.0.1:32142", "http://127.0.0.1:32142", "http://127.0.0.1:32142",
     ]);
+    expect(requests.map((url) => url.pathname)).toEqual([
+      "/api/decks/standards", "/api/public/matches", "/api/public/matches",
+    ]);
+    expect(requests[1]!.searchParams.get("view")).toBe("versioned");
+    expect(requests[1]!.searchParams.has("version")).toBe(false);
+    expect(requests[2]!.searchParams.get("view")).toBe("versioned");
+    expect(requests[2]!.searchParams.get("version")).toBe("1.2.3");
   });
 
   it.each([

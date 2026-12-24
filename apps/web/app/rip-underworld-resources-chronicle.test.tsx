@@ -37,16 +37,42 @@ it.each([
           a.payload?.runnerPublicZoneMode === mode &&
           a.payload?.targetCardId === id,
       )!;
-      const target = cards[f.state.cardInstances[id!]!.definitionId]!.title;
+      expect(
+        getLegalActions(f.state, "corp").some(
+          (x) => x.source === f.op && x.payload?.targetCardId === f.hidden,
+        ),
+      ).toBe(false);
+      const targetDefinitionId = f.state.cardInstances[id!]!.definitionId;
+      const target = cards[targetDefinitionId]!.title;
       expect(
         boardCardActionLabel(getPlayerView(f.state, "corp"), a, cards, locale),
       ).toContain(target);
       const s = apply(f.state, "corp", (x) => x.actionId === a.actionId);
+      expect(s.corp.credits).toBe(f.state.corp.credits - 4);
+      expect(s.corp.badPublicity).toBe(f.state.corp.badPublicity + 2);
+      expect(s.runner.rig.resources).toContain(f.hidden);
+      expect(s.runner.heap).toContain(f.otherHeap);
+      if (mode === "remove_heap") {
+        expect(s.specialZones?.removedFromGame).toContain(id);
+        expect(s.runner.heap).not.toContain(id);
+      } else {
+        expect(s.runner.heap).toContain(id);
+        expect(s.runner.rig.resources).not.toContain(id);
+      }
       for (const side of ["corp", "runner"] as const) {
+        const event = getPlayerView(s, side).publicEvents.at(-1)!;
+        expect(event.publicPayload).toMatchObject({
+          sourceDefinitionId: underworldResources,
+          runnerPublicZoneTargetDefinitionId: targetDefinitionId,
+          runnerPublicZoneResult:
+            mode === "remove_heap" ? "removed" : "trashed",
+          runnerPublicZoneBadPublicity: 2,
+        });
+        expect(JSON.stringify(event)).not.toContain(f.hidden);
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <ChroniclePanel
-              events={getPlayerView(s, side).publicEvents.slice(-1)}
+              events={[event]}
               side={side}
               cardDetailsById={{}}
               cardPresentationsById={cards}

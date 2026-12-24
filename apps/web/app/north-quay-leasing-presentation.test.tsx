@@ -39,6 +39,14 @@ it.each(["de", "en", "fr"] as const)(
     const last = fixture();
     last.state.cardInstances[last.source]!.counters = { bit: 2 };
     const final = nextCorpTurn(last.state);
+    expect(f.state.cardInstances[f.source]!.counters?.bit).toBe(9);
+    expect(f.state.corp.credits).toBe(f.before.corp.credits - 3);
+    expect(first.corp.credits).toBe(f.state.corp.credits + 3);
+    expect(first.cardInstances[f.source]!.counters?.bit).toBe(6);
+    expect(first.cardInstances[f.source]!.zone.zone).toBe("serverRoot");
+    expect(final.corp.credits).toBe(last.state.corp.credits + 2);
+    expect(final.cardInstances[last.source]!.zone.zone).toBe("archives");
+    expect(final.cardInstances[last.source]!.counters?.bit ?? 0).toBe(0);
     for (const state of [first, final]) {
       const view = getPlayerView(state, "corp");
       expect(view.pendingChoice).toBeUndefined();
@@ -50,12 +58,17 @@ it.each(["de", "en", "fr"] as const)(
       emptied.state,
       offer(emptied.state, "corp", (a) => a.type === "gain_credit"),
     );
+    expect(checkpoint.cardInstances[emptied.source]!.zone.zone).toBe("archives");
+    expect(checkpoint.corp.credits).toBe(emptied.state.corp.credits + 1);
     for (const side of ["corp", "runner"] as const) {
       for (const state of [f.state, first, final, checkpoint]) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
         expect(event.publicPayload.hostedCreditWithdrawal).toBeUndefined();
         const amount = state === first ? 3 : state === final ? 2 : undefined;
         if (amount !== undefined) {
+          expect(event.publicPayload.resolvedEffects?.filter(effect =>
+            effect.kind === "take_hosted_credits" && effect.sourceDefinitionId === LEASING,
+          )).toMatchObject([{side: "corp", amount, remainingCounters: state === first ? 6 : 0}]);
           const income = formatChronicleEffectItems(
             event,
             side,

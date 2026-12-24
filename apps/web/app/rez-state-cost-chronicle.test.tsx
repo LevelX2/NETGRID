@@ -56,6 +56,15 @@ it.each(["agenda", "mixed", "station", "decline"] as const)(
     }
     const pool = mode === "mixed" || mode === "decline" ? 1 : 0;
     expect(state.corp.credits).toBe(1 - pool);
+    expect(state.cardInstances[f.ice]?.rezzed).toBe(true);
+    expect(state.cardInstances[f.agendas[0]!]?.counters?.bit ?? 0).toBe(
+      (before.cardInstances[f.agendas[0]!]?.counters?.bit ?? 0) - amount,
+    );
+    if (f.station)
+      expect(state.cardInstances[f.station]?.counters?.bit ?? 0).toBe(
+        (before.cardInstances[f.station]?.counters?.bit ?? 0) -
+          (mode === "station" ? 1 : 0),
+      );
     assertReplay(before, state);
     for (const side of ["corp", "runner"] as const) {
       const event = getPlayerView(state, side).publicEvents.at(-1)!;
@@ -63,13 +72,21 @@ it.each(["agenda", "mixed", "station", "decline"] as const)(
         rezCostPaid: 2,
         corpIceRezRegularCreditsPaid: pool,
         corpIceRezHostedCreditsPaid: 2 - pool,
-        corpIceRezContributionsJson: JSON.stringify([
-          { sourceDefinitionId: 656, amount },
-          ...(mode === "station"
-            ? [{ sourceDefinitionId: 657, amount: 1 }]
-            : []),
-        ]),
       });
+      const contributions = JSON.parse(
+        String(event.publicPayload.corpIceRezContributionsJson),
+      ) as { sourceDefinitionId: number; amount: number }[];
+      expect(
+        contributions
+          .map(({ sourceDefinitionId, amount }) => ({
+            sourceDefinitionId,
+            amount,
+          }))
+          .sort((a, b) => a.sourceDefinitionId - b.sourceDefinitionId),
+      ).toEqual([
+        { sourceDefinitionId: 656, amount },
+        ...(mode === "station" ? [{ sourceDefinitionId: 657, amount: 1 }] : []),
+      ]);
       for (const locale of ["de", "en", "fr"] as const) {
         const titles = Object.fromEntries(
           cards.map((c) => [
@@ -178,6 +195,10 @@ it.each([false, true])(
       if (!result.ok) throw Error(result.error.message);
       state = result.state;
     }
+    expect(state.cardInstances[donor]?.rezzed).toBe(false);
+    expect(state.cardInstances[source]?.maintenance).toBe(true);
+    expect(state.corp.credits).toBe(before.corp.credits - (pool ? 1 : 3));
+    if (pool) expect(state.cardInstances[pool]?.counters?.bit).toBe(3);
     assertReplay(before, state);
     for (const locale of ["de", "en", "fr"] as const)
       for (const side of ["corp", "runner"] as const) {

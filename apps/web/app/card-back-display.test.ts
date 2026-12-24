@@ -1,3 +1,8 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { CardView } from "../features/cards/CardView";
+import en from "../messages/en.json";
 import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -27,6 +32,23 @@ describe("NETGRID card back display", () => {
     expect(cardViewSource).toContain(
       "className={`cardBackImage ${cardBackSide}CardBackImage`}",
     );
+    for (const hiddenSide of ["corp", "runner"] as const) {
+      const title = "PRIVATE-SENTINEL-CARD";
+      const rulesText = "PRIVATE-SENTINEL-RULE";
+      const card = { instanceId: "opaque", known: false, title, rulesText };
+      const render = (known: boolean) => renderToStaticMarkup(createElement(IntlProvider, {
+        locale: "en", messages: en, timeZone: "UTC",
+        children: createElement(CardView, { card: { ...card, known }, displayMode: "text-card", hiddenSide }),
+      }));
+      const back = render(false);
+      expect(back).toContain('data-testid="hidden-card"');
+      expect(back).toContain(`${hiddenSide}CardBackImage`);
+      expect(back).not.toContain(title);
+      expect(back).not.toContain(rulesText);
+      const revealed = render(true);
+      expect(revealed).toContain('data-testid="known-card"');
+      expect(revealed).toContain(title);
+    }
   });
 
   it("uses the two bundled NETGRID backs without an imported card-image route", () => {

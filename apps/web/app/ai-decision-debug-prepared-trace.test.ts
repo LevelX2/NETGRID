@@ -30,7 +30,14 @@ describe("prepared AI decision debug trace", () => {
   it("binds the displayed selection label and versions to the prepared action", () => {
     const trace = preparedAiDecisionDebugTrace(prepared);
 
-    expect(trace.selectedActionId).toBe("corp.install_asset");
+    expect(trace).toMatchObject({
+      matchId: "match_debug",
+      matchVersion: 8,
+      stateVersion: 13,
+      side: "corp",
+      selectedActionId: "corp.install_asset",
+      selectedActionType: "install_card",
+    });
     expect(trace.detail).toMatchObject({
       selectedActionId: "corp.install_asset",
       selectedActionType: "install_card",
@@ -54,6 +61,12 @@ describe("prepared AI decision debug trace", () => {
         stateVersion: 13,
       }),
     ).toBe(false);
+    for (const expected of [
+      { matchId: "other_match", matchVersion: 8, stateVersion: 13 },
+      { matchId: "match_debug", matchVersion: 8, stateVersion: 14 },
+    ]) {
+      expect(preparedAiDecisionDebugMatchesState(prepared, expected)).toBe(false);
+    }
     expect(
       preparedAiDecisionDebugMatchesState(null, {
         matchId: "match_debug",

@@ -89,11 +89,10 @@ it.each(
           buildMatchPlayerOffer(getPlayerView(pending, "runner")),
         ]) {
           const choice = view.pendingChoice!;
-          expect(
-            choice.options.map((o) =>
-              choiceOptionPresentationLabel(choice, o, locale, titles, view),
-            ),
-          ).toEqual(labels);
+          for (const amount of [0,1]) {
+            const option = choice.options.find((o) => o.metadata?.amount === amount)!;
+            expect(choiceOptionPresentationLabel(choice, option, locale, titles, view)).toBe(labels[1-amount]);
+          }
           expect(choicePromptPresentationLabel(choice, locale)).toBe(
             {
               de: "Wähle, wie viele Tags du kostenlos entfernen möchtest.",
@@ -102,14 +101,24 @@ it.each(
             }[locale],
           );
         }
-        snapshots.push(
-          applyChoice(
-            pending,
-            "runner",
-            mode === "decline" ? "remove_0" : "remove_1",
-          ),
-        );
+        expect(pending.pendingChoice.sourceCardInstanceId).toBe(sources[0]);
+        const amount = mode === "decline" ? 0 : 1;
+        const chosen = pending.pendingChoice.options.find((o) => o.value === amount)!;
+        const resolved = applyChoice(pending, "runner", chosen.id);
+        expect(resolved.runner.tags).toBe(pending.runner.tags - amount);
+        expect(resolved.runner.grip).toEqual(pending.runner.grip);
+        expect(resolved.runner.credits).toBe(pending.runner.credits);
+        expect(resolved.runner.clicks).toBe(pending.runner.clicks);
+        snapshots.push(resolved);
       }
+      const final = snapshots.at(-1)!;
+      expect(final.runner.heap).toContain(sources[0]);
+      const expectedDrawn = empty ? 0 : 3;
+      if (mode !== "replacement") {
+        expect(final.runner.stack).toEqual(state.runner.stack.slice(expectedDrawn));
+        expect(final.runner.grip).toEqual(expect.arrayContaining(state.runner.stack.slice(0, expectedDrawn)));
+      }
+      expect(final.runner.tags).toBe(mode === "decline" ? 1 : mode === "tax" ? 2 : 0);
       for (const snapshot of snapshots)
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -156,17 +165,13 @@ it.each(
             mode !== "tax" &&
             mode !== "replacement"
           ) {
-            expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-            expect(html.match(/class="chronicleCardName/g)).toHaveLength(1);
-            const drawn =
-              state.runner.stack.length - snapshot.runner.stack.length;
+            const drawn = expectedDrawn;
             const removal = t("details.removalResult", {
               amount: state.runner.tags - snapshot.runner.tags,
               remaining: snapshot.runner.tags,
             });
-            expect(text).toContain(
-              `${t("details.compactDraw", { amount: drawn })} · ${removal}`,
-            );
+            expect(text).toContain(t("details.compactDraw", { amount: drawn }));
+            expect(text).toContain(removal);
             expect(text).not.toContain(
               t("details.onPlayTagsOffered", {
                 source: titles[CARD]!.title,

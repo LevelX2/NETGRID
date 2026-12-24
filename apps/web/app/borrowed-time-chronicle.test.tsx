@@ -81,6 +81,8 @@ it.each(["de", "en", "fr"] as const)(
         (a) => a.payload?.targetCardId === repair.ice,
       )!,
     );
+    expect(repaired.cardInstances[repair.ice]!.counters?.strain ?? 0).toBe(0);
+    expect(repaired.cardInstances[repair.other]!.counters?.strain).toBe(1);
     for (const [kind, state] of [
       ["ordinary", entered],
       ["opened", opened],
@@ -156,11 +158,25 @@ it.each(["de", "en", "fr"] as const)(
       const actions = view.legalActions.filter(
         (a) => a.source === repair.sources[0],
       );
-      const original = structuredClone(actions);
+      const binding = (a: (typeof actions)[number]) => ({
+        actionId: a.actionId,
+        source: a.source,
+        target: a.payload?.targetCardId,
+      });
+      const original = actions.map(binding);
+      expect(new Set(original.map((a) => a.target))).toEqual(
+        new Set([repair.ice, repair.other]),
+      );
       const labels = actions.map((a) =>
         boardCardActionLabel(view, a, presentations, locale),
       );
       expect(new Set(labels).size).toBe(2);
+      for (const [i, a] of actions.entries()) {
+        const fort = a.payload?.targetCardId === repair.ice
+          ? (locale === "fr" ? "QG" : "HQ")
+          : (locale === "de" ? "F&E" : "R&D");
+        expect(labels[i]).toContain(fort);
+      }
       expect(
         labels.every(
           (label) =>
@@ -204,7 +220,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(html.match(/role="menuitem"/g)).toHaveLength(2);
       expect(html).toContain(locale === "fr" ? "QG" : "HQ");
       expect(html).toContain(presentations[691]!.title);
-      expect(actions).toEqual(original);
+      expect(actions.map(binding)).toEqual(original);
     }
   },
 );

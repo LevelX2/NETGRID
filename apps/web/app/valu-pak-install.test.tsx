@@ -103,6 +103,13 @@ describe("Valu-Pak program hosting", () => {
       memoryUsed: 2,
     });
     expect(after.cardInstances[clown]?.hostedOn).toBe(host);
+    expect(plain.runner.credits).toBe(state.runner.credits - 4);
+    expect(plain.runner.clicks).toBe(state.runner.clicks - 1);
+    expect(plain.cardInstances[clown]?.hostedOn).toBeUndefined();
+    expect(plain.runner.memoryUsed).toBeGreaterThan(after.runner.memoryUsed);
+    expect(plain.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(2);
+    expect(stopped.runnerTurnFlags?.valuPakProgramInstallActionsRemaining ?? 0).toBe(0);
+    expect(stopped.runner.grip).toContain(clown);
     expect(after.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
       2,
     );
@@ -171,9 +178,11 @@ describe("Valu-Pak program hosting", () => {
             </IntlProvider>,
           );
         const html = renderEvent(event);
-        const plainHtml = renderEvent(
-          getPlayerView(plain, side).publicEvents.at(-1)!,
-        );
+        const plainEvent = getPlayerView(plain, side).publicEvents.at(-1)!;
+        expect(plainEvent.publicPayload.cardDefinitionId).toBe(224);
+        expect(plainEvent.publicPayload.hostDefinitionId).toBeUndefined();
+        expect(plainEvent.publicPayload.installCostPaid).toBe(4);
+        const plainHtml = renderEvent(plainEvent);
         expect(plainHtml).toContain("Clown");
         expect(plainHtml).not.toContain(hostTitle);
         const stopHtml = renderEvent(

@@ -48,9 +48,15 @@ it.each(["de", "en", "fr"] as const)(
     );
     const s = main("backstop-presentation");
     const target = ice(s, 491, "hq", "inner");
+    const outer = ice(s, 491, "hq", "outer");
+    const foreign = ice(s, 491, "rd", "foreign-inner");
     const source = moveCorpCardToHq(s, BACKSTOP);
     const installed = install(s, source);
     const rezzed = rez(installed, source);
+    expect(installed.corp.servers.find((server) => server.id === "hq")!.root).toContain(source);
+    expect(installed.corp.servers.find((server) => server.id === "hq")!.ice).toEqual([target, outer]);
+    expect(rezzed.cardInstances[source]!.rezzed).toBe(true);
+    expect(rezzed.corp.credits).toBe(installed.corp.credits - 2);
     for (const [state, type] of [
       [s, "install_card"],
       [installed, "rez_card"],
@@ -81,7 +87,10 @@ it.each(["de", "en", "fr"] as const)(
       expect(labels[0]).toEqual(labels[1]);
     }
     for (const side of ["corp", "runner"] as const) {
+      expect(visible(installed, target, side).strength).toBe(2);
       expect(visible(rezzed, target, side).strength).toBe(4);
+      expect(visible(rezzed, outer, side).strength).toBe(2);
+      expect(visible(rezzed, foreign, side).strength).toBe(2);
       for (const [state, type, named] of [
         [installed, "install_card", false],
         [rezzed, "rez_card", true],
@@ -131,12 +140,16 @@ it.each(["de", "en", "fr"] as const)(
     const f = fixture(BACKSTOP, [624]);
     const receiver = ice(f.state, 491, f.server, "exchange-receiver");
     expect(visible(f.state, receiver).strength).toBe(4);
+    const unaffectedReceiver = ice(f.state, 491, f.server, "exchange-outer");
     const replaced = choose(
       apply(f.state, operation(f.state, f.source, f.predecessor)),
       f.targets[0],
     );
     for (const side of ["corp", "runner"] as const) {
       expect(visible(replaced, receiver, side).strength).toBe(2);
+      expect(visible(replaced, unaffectedReceiver, side).strength).toBe(2);
+      expect(replaced.corp.archives).toContain(f.predecessor);
+      expect(replaced.corp.servers.find((server) => server.id === f.server)!.root).toContain(f.targets[0]);
       const events = getPlayerView(replaced, side).publicEvents.slice(
         f.state.eventLog.length,
       );

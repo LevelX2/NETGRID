@@ -11,6 +11,7 @@ import {
   aubreyFixture,
   aubreyLaunch,
   driveAubreyRun,
+  toNextAubreyTurn,
 } from "../../../../tests/chrysalid-matrix/aubrey-apprentice-cowboy/fixture";
 import { localizedActionButtonLabel } from "../../app/action-board/localized-label";
 import { actionPresentationText } from "../../i18n/action-presentation";
@@ -52,6 +53,8 @@ it.each(["de", "en", "fr"] as const)(
         }),
       );
       const begin = aubreyActivate(fixture);
+      expect(fixture.state.runner.credits - begin.runner.credits).toBe(2);
+      expect(begin.runner.clicks).toBe(fixture.state.runner.clicks);
       const first = driveAubreyRun(aubreyLaunch(begin));
       const next = getLegalActions(first, "runner").find(
         (a) =>
@@ -69,12 +72,36 @@ it.each(["de", "en", "fr"] as const)(
         aubreyLaunch(first, secondSuccess ? "archives" : "rd"),
         secondSuccess,
       );
+      expect(done.run).toBeUndefined();
+      expect(done.activeSide).toBe("corp");
+      const debt = secondSuccess ? 1 : 2;
+      const followingTurn = toNextAubreyTurn(done);
+      expect(followingTurn.runner.clicks).toBe(4 - debt);
       const hash = hashState(done);
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(done, side).publicEvents;
         const pair = events.filter(
           (e) => e.publicPayload.runnerEndRunPairSourceDefinitionId === aubrey,
         );
+        const starts = pair.filter(
+          (e) => e.publicPayload.runnerEndRunPairStarted === true,
+        );
+        expect(starts).toHaveLength(2);
+        expect(starts[0]?.publicPayload.runnerEndRunPairLaunchServerId).toBe(
+          "archives",
+        );
+        expect(starts[1]?.publicPayload.runnerEndRunPairLaunchServerId).toBe(
+          secondSuccess ? "archives" : "rd",
+        );
+        expect(starts[0]?.publicPayload.runnerEndRunPairRunId).not.toBe(
+          starts[1]?.publicPayload.runnerEndRunPairRunId,
+        );
+        expect(
+          pair
+            .filter((e) => e.publicPayload.runnerEndRunPairReceipt === "result")
+            .map((e) => e.publicPayload.runnerEndRunPairRunSuccessful),
+        ).toEqual([true, secondSuccess]);
+        expect(pair.at(-1)?.publicPayload.runnerEndRunPairDebtAdded).toBe(debt);
         const sides = chronicleTurnSideByEventId(events);
         expect(pair.every((e) => sides[e.eventId] === "runner")).toBe(true);
         const html = renderToStaticMarkup(

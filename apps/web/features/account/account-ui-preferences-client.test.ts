@@ -10,24 +10,29 @@ describe("account UI preferences client", () => {
     const fetcher = vi.fn<AccountFetch>(
       async () => new Response(JSON.stringify({ chronicleWidth: "off" })),
     );
-    await expect(loadAccountUiPreferences(fetcher)).resolves.toEqual({
+    await expect(loadAccountUiPreferences(fetcher)).resolves.toMatchObject({
       chronicleWidth: "off",
     });
     await expect(
       saveAccountUiPreferences({ chronicleWidth: "off" }, "csrf", fetcher),
-    ).resolves.toEqual({ chronicleWidth: "off" });
+    ).resolves.toMatchObject({ chronicleWidth: "off" });
     expect(fetcher.mock.calls[0]?.[1]).toMatchObject({
       method: "GET",
       credentials: "include",
     });
     const [url, request] = fetcher.mock.calls[1]!;
-    expect(url).toContain("/api/account/ui-preferences");
+    expect(new URL(String(url)).pathname).toBe("/api/account/ui-preferences");
+    expect(new URL(String(url)).searchParams.has("accountId")).toBe(false);
     expect(request).toMatchObject({
       method: "PUT",
       credentials: "include",
-      body: '{"chronicleWidth":"off"}',
+
     });
+    const body = JSON.parse(String(request?.body));
+    expect(body).toMatchObject({ chronicleWidth: "off" });
+    expect(body).not.toHaveProperty("accountId");
     expect(new Headers(request?.headers).get("x-netgrid-csrf")).toBe("csrf");
+    expect(new Headers(fetcher.mock.calls[0]?.[1]?.headers).has("x-netgrid-csrf")).toBe(false);
   });
 
   it("sends a single group without overwriting the width and reads the confirmed profile", async () => {
@@ -42,11 +47,21 @@ describe("account UI preferences client", () => {
         "csrf",
         fetcher,
       ),
-    ).toEqual(data);
-    expect(fetcher.mock.calls[0]?.[1]?.body).toBe(
-      '{"options":{"theme":"white"}}',
+    ).toMatchObject(data);
+    const sent = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+    expect(sent.options.theme).toBe("white");
+    expect(sent).not.toHaveProperty("chronicleWidth");
+    expect(sent.options).not.toHaveProperty("pacing");
+    expect(sent).not.toHaveProperty("accountId");
+    expect(await loadAccountUiPreferences(fetcher)).toMatchObject(data);
+  });
+  it("does not report success for a denied update even carrying a plausible profile", async () => {
+    const fetcher: AccountFetch = async () => Response.json(
+      { chronicleWidth: "wide", error: { code: "synthetic_denied", message: "Denied" } },
+      { status: 403 },
     );
-    expect(await loadAccountUiPreferences(fetcher)).toEqual(data);
+    await expect(saveAccountUiPreferences({ chronicleWidth: "wide" }, "csrf", fetcher))
+      .rejects.toMatchObject({ status: 403, code: "synthetic_denied" });
   });
   it.each([
     { chronicleWidth: "wide", options: { theme: "bad" } },

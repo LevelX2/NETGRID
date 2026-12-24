@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -53,6 +54,12 @@ it.each(["de", "en", "fr"] as const)(
     const hiddenTitle = presentations[491]!.title;
     for (const ids of [[f.ice], [f.ice, f.other]]) {
       const after = apply(f.state, selection(f.state, f.source, ids));
+      for (const id of [f.ice, f.other, f.untouched]) {
+        expect(after.cardInstances[id]?.counters?.strain ?? 0).toBe(
+          ids.includes(id) ? 0 : f.state.cardInstances[id]?.counters?.strain,
+        );
+      }
+      expect(after.cardInstances[f.ice]?.counters?.power).toBe(2);
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(after, side).publicEvents.at(-1)!;
         const item = formatChronicleEvent(event, side, {
@@ -77,9 +84,9 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html).toContain(title);
-        expect(html).toContain("3");
-        expect(html).toContain(locale === "fr" ? "QG" : "HQ");
+        expect(markupText(html)).toContain(title);
+        expect(markupText(html)).toContain("3");
+        expect(markupText(html)).toContain(locale === "fr" ? "QG" : "HQ");
         expect(item.title).toContain(title);
         expect(html).not.toContain(hiddenTitle);
         expect(html).not.toMatch(
@@ -88,8 +95,8 @@ it.each(["de", "en", "fr"] as const)(
         expect(publicChronicleCardDefinitionIds(event)).toContain(708);
         expect(publicChronicleCardDefinitionIds(event)).not.toContain(491);
         if (ids.length === 2) {
-          expect(html).toContain("1");
-          expect(html).toMatch(/F&amp;E|R&amp;D/);
+          expect(markupText(html)).toContain("1");
+          expect(markupText(html)).toMatch(/F&E|R&D/);
           expect(
             event.publicPayload.resolvedEffects?.filter(
               (e) => e.kind === "counter_change",
@@ -103,7 +110,10 @@ it.each(["de", "en", "fr"] as const)(
       const native = getPlayerView(f.state, "corp");
       const view = numbered ? buildMatchPlayerOffer(native) : native;
       const actions = view.legalActions.filter((a) => a.source === f.source);
-      const original = structuredClone(actions);
+      const binding = (a: (typeof actions)[number]) => [
+        a.actionId, a.source, a.payload?.targetCardId, a.payload?.iceCounterSecondTargetId,
+      ];
+      const original = actions.map(binding);
       const labels = actions.map((a) =>
         boardCardActionLabel(view, a, presentations, locale),
       );
@@ -167,7 +177,7 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(html.match(/role="menuitem"/g)).toHaveLength(1);
       expect(html).not.toContain(hiddenTitle);
-      expect(actions).toEqual(original);
+      expect(actions.map(binding)).toEqual(original);
     }
   },
 );

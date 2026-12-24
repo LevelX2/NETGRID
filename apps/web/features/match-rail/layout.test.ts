@@ -27,7 +27,7 @@ describe("local window layout", () => {
       preferred: ["preview"],
       windows: { preview: { left: -1440, top: 0, width: 720, height: 940 } },
     };
-    expect(parseLayout(JSON.stringify(layout))).toEqual(layout);
+    expect(parseLayout(JSON.stringify(layout))).toMatchObject(layout);
     expect(
       windowFeatures("preview", layout.windows.preview, {
         availWidth: 1600,
@@ -41,7 +41,9 @@ describe("local window layout", () => {
       isExtended: false,
     });
     expect(single).not.toContain("left=");
-    expect(single).toContain("width=640,height=800");
+    const features = new URLSearchParams(single.replaceAll(",", "&"));
+    expect(features.get("width")).toBe("640");
+    expect(features.get("height")).toBe("800");
     expect(widthsForViewport(1200).max).toBeLessThan(600);
   });
   it("bounds extreme drag values and leaves all pairs adjustable", () => {

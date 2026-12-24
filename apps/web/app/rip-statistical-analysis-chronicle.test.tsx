@@ -1,3 +1,5 @@
+import { spacedMarkupText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -32,18 +34,46 @@ it.each([
     const view = getPlayerView(s, "corp");
     expect(cardChoiceUsesOrderedSelection(view.pendingChoice!)).toBe(true);
     expect(view.pendingChoice?.deckTopOrderPresentation?.deck).toBe("rd");
-    const finished = applyChoices(s, "corp", [
-      `card_${f.one}`,
-      `card_${f.two}`,
-    ]);
+    expect(s.corp.hq).toEqual(expect.arrayContaining(f.top.slice(0, 3)));
+    expect(s.corp.rd.length).toBe(f.state.corp.rd.length - 3);
+    expect(getPlayerView(s, "runner").pendingChoice).toBeUndefined();
+    const chosen = [f.two, f.one];
+    const finished = applyChoices(
+      s,
+      "corp",
+      chosen.map(
+        (id) => view.pendingChoice!.options.find((o) => o.value === id)!.id,
+      ),
+    );
+    expect(finished.corp.rd.slice(0, 3)).toEqual([...chosen, f.top[3]]);
+    expect(finished.corp.hq.length).toBe(s.corp.hq.length - 2);
+    expect(finished.randomCounter).toBe(s.randomCounter);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
         { ...c, title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
+    const translate = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle.details",
+    });
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(finished, side).publicEvents.slice(-2);
+      expect(events.map((e) => e.publicPayload)).toMatchObject([
+        {
+          sourceDefinitionId: statisticalAnalysis,
+          orderedHqOnRdStatus: "offered",
+          orderedHqOnRdDrawnCount: 3,
+        },
+        {
+          sourceDefinitionId: statisticalAnalysis,
+          orderedHqOnRdStatus: "placed",
+          orderedHqOnRdCount: 2,
+        },
+      ]);
+      for (const id of chosen) expect(JSON.stringify(events)).not.toContain(id);
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
@@ -58,11 +88,21 @@ it.each([
           />
         </IntlProvider>,
       );
-      const plain = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+      const plain = spacedMarkupText(html);
       expect(plain).toContain(cards[statisticalAnalysis]!.title);
       expect(plain).toContain(order);
-      expect(plain).toMatch(/\b2\b/u);
-      expect(plain).toMatch(/\b3\b/u);
+      expect(plain).toContain(
+        translate("orderedHqOnRdOffered", { source: "", drawn: 3 }).replace(
+          /^\s*:\s*/u,
+          "",
+        ),
+      );
+      expect(plain).toContain(
+        translate("orderedHqOnRdPlaced", { source: "", count: 2 }).replace(
+          /^\s*:\s*/u,
+          "",
+        ),
+      );
       expect(plain).not.toContain(cards[1140]!.title);
     }
   },

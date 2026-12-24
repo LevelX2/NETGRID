@@ -11,7 +11,7 @@ describe("successful run outcome presentation", () => {
     (actionType) => {
       expect(
         successfulRunOutcomePresentationFromEvent(event(100, actionType, 4)),
-      ).toEqual({
+      ).toMatchObject({
         eventId: 100,
         sourceDefinitionId: 330,
         sourceTitle: "Weather-to-Finance Pipe",
@@ -39,6 +39,12 @@ describe("successful run outcome presentation", () => {
     expect(successfulRunOutcomePresentationFromEvent(unresolved)).toBeNull();
     expect(successfulRunOutcomePresentationFromEvent(failed)).toBeNull();
     expect(successfulRunOutcomePresentationFromEvent(unrelated)).toBeNull();
+    const wrongServer = event(104, "continue_run", 4);
+    wrongServer.publicPayload.serverId = "rd";
+    const ordinaryAccess = event(104, "continue_run", 4);
+    ordinaryAccess.publicPayload.accessSkipped = false;
+    expect(successfulRunOutcomePresentationFromEvent(wrongServer)).toBeNull();
+    expect(successfulRunOutcomePresentationFromEvent(ordinaryAccess)).toBeNull();
   });
 
   it("retains the latest result until that local event is dismissed", () => {
@@ -64,6 +70,7 @@ describe("successful run outcome presentation", () => {
   });
 });
 
+// Synthetic public receipts test the projection contract independently of play.
 function event(
   eventId: number,
   actionType: string,

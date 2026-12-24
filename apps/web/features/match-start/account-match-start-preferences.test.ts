@@ -32,14 +32,26 @@ describe("account match-start preference projection", () => {
       runnerSnapshots: [],
       corpSnapshots: [
         {
+          deckSnapshotId: "different_corp_snapshot",
+          sourceDeckId: "different_corp",
+          name: "Same deck name",
+        },
+        {
           deckSnapshotId: "standard_corp_snapshot",
           sourceDeckId: "standard_corp",
+          name: "Same deck name",
         },
       ] as never,
+      ...{ seed: "synthetic-legacy", sessionToken: "synthetic-private",
+        testSetupMode: true, participantBRunnerDeckSource: "local" },
     });
 
     expect(preferences).toMatchObject({
+      playMode: "human_vs_ai",
+      humanAiSideSelection: "runner",
       matchFormat: "fixed_pairing_repeat",
+      rulesFormatId: "unlimited",
+      matchCardPool: "originalset_proteus",
       seriesGamesPlanned: 3,
       traceRulesProfile: "modern_open",
       runnerDeck: { kind: "account", cloudDeckId: "cloud_runner" },

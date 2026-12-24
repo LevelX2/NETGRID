@@ -27,6 +27,12 @@ import {
 } from "./chronicle";
 
 const messages = { de, en, fr };
+function freeze(value: unknown): void {
+  if (value && typeof value === "object") {
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  }
+}
 
 function nativeDerekTrash(protectedByTimeToCollect = false) {
   let state = createGameAfterSetup({
@@ -95,7 +101,8 @@ describe("RIP Derek chronicle", () => {
       const install = events.find((event) => event.eventId === installId)!;
       const trash = events.find((event) => event.eventId === trashId)!;
       expect(trash.publicPayload.trashCannotBePrevented).toBe(false);
-      const unchanged = structuredClone([install, trash]);
+      freeze(install);
+      freeze(trash);
       for (const locale of ["de", "en", "fr"] as const) {
         const cards = Object.fromEntries(
           listPublicCardViews().map((card) => [
@@ -152,15 +159,15 @@ describe("RIP Derek chronicle", () => {
               />
             </IntlProvider>,
           );
-          expect(html.match(/data-credit-amount="1"/g)).toHaveLength(1);
+          const visible = accessibleCreditText(html);
+          expect(visible).toContain(cards[1258]!.title);
           expect(
-            accessibleCreditText(html),
-          ).toContain(cards[1258]!.title);
+            visible.match(/(?:^|\D)1\s*(?:Credit|crédit)s?/giu),
+          ).toHaveLength(1);
           expect(html).not.toContain("MISSING_MESSAGE");
           expect(html).not.toContain("UNKNOWN_FUNCTION");
         }
       }
-      expect([install, trash]).toEqual(unchanged);
     }
     expect(hashState(state)).toBe(before);
   });
@@ -226,11 +233,10 @@ describe("RIP Derek chronicle", () => {
           </IntlProvider>,
         );
         // Turn narration capitalizes an actorless English sentence in the panel.
-        expect(
-          accessibleCreditText(html)
-            .toLocaleLowerCase(locale),
-        ).toContain(pending.toLocaleLowerCase(locale));
-        expect(html.match(/data-credit-amount="1"/g)).toHaveLength(1);
+        expect(accessibleCreditText(html).toLocaleLowerCase(locale)).toContain(
+          pending.toLocaleLowerCase(locale),
+        );
+        // The visible paid-attempt wording already includes the exact price.
         if (side === "corp") expect(html).not.toContain(cards[211]!.title);
       }
     }

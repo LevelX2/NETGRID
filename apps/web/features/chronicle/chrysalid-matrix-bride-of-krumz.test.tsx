@@ -1,4 +1,4 @@
-import { markupText } from "../../test-utils/markup";
+import { accessibleCreditText, markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -25,6 +25,10 @@ it.each(
 )(
   "shows the real C012 Rez and one-bit award to $side in $locale",
   ({ locale, side }) => {
+    expect(f.rezzed.cardInstances[f.bride]!.rezzed).toBe(true);
+    expect(f.s.cardInstances[f.bride]!.counters?.bit ?? 0).toBe(0);
+    expect(f.rezzed.cardInstances[f.bride]!.counters?.bit).toBe(1);
+    expect(f.rezzed.corp.credits).toBe(f.s.corp.credits - 2);
     const events = getPlayerView(f.rezzed, side).publicEvents;
     const rez = events.find(
       (e) =>
@@ -42,7 +46,7 @@ it.each(
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[rez!]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -54,6 +58,7 @@ it.each(
       </IntlProvider>,
     );
     const visible = markupText(html).replace(/\s+/gu, " ");
+    expect(accessibleCreditText(html)).toMatch(/1 [Cc]r[eé]dit/u);
     expect(visible).toContain(
       locale === "de" ? "Krumz’ Braut" : "Bride of Krumz",
     );

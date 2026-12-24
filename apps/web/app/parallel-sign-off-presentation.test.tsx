@@ -1,3 +1,4 @@
+import { createTranslator } from "use-intl/core";
 import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
@@ -18,6 +19,7 @@ import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardChoicePanel } from "../features/actions/CardChoicePanel";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
 import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
+import { actionPresentationText } from "../i18n/action-presentation";
 import { choiceOptionPresentationLabel } from "./action-board-ui";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -39,6 +41,7 @@ it.each(["de", "en", "fr"] as const)(
         { ...c, title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
+    const t = createTranslator({ locale, messages: messages[locale], namespace: "Chronicle" });
     for (const publicBank of [false, true]) {
       const f = fixture();
       if (publicBank)
@@ -60,6 +63,22 @@ it.each(["de", "en", "fr"] as const)(
           choiceOptionPresentationLabel(choice, o, locale, cards, view),
         );
         expect(new Set(labels).size).toBe(2);
+        for (const option of choice.options) {
+          const placements = option.metadata?.placements ?? [];
+          const first = placements.find((p) => p.serverId === "r1")!;
+          const second = placements.find((p) => p.serverId === "r2")!;
+          expect(first.definitionId).toBe(AGENDA);
+          expect(second.definitionId).toBe(BANK);
+          expect(first.amount + second.amount).toBe(3);
+          const target = (definitionId: number, position: number) => `${cards[definitionId]!.title} (${locale === "fr" ? "Serveur distant" : "Remote"} ${position} · 1)`;
+          const expected = actionPresentationText(locale, "choicePlaceAdvancementCountersSplit", {
+            firstAmount: first.amount,
+            firstTarget: target(AGENDA,1),
+            secondAmount: second.amount,
+            secondTarget: target(BANK,2),
+          });
+          expect(choiceOptionPresentationLabel(choice, option, locale, cards, view)).toBe(expected);
+        }
         for (const label of labels) {
           expect(label).toContain(cards[AGENDA]!.title);
           expect(label).toContain(cards[BANK]!.title);
@@ -111,6 +130,10 @@ it.each(["de", "en", "fr"] as const)(
       }
       for (const firstAmount of [1, 2]) {
         const done = distribute(opened, f.first, f.second, firstAmount);
+        expect(opened.cardInstances[f.first]!.advancementCounters).toBe(f.state.cardInstances[f.first]!.advancementCounters);
+        expect(opened.cardInstances[f.second]!.advancementCounters).toBe(f.state.cardInstances[f.second]!.advancementCounters);
+        expect(done.cardInstances[f.first]!.advancementCounters - opened.cardInstances[f.first]!.advancementCounters).toBe(firstAmount);
+        expect(done.cardInstances[f.second]!.advancementCounters - opened.cardInstances[f.second]!.advancementCounters).toBe(3 - firstAmount);
         for (const snapshot of [opened, done])
           for (const side of ["corp", "runner"] as const) {
             const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -152,10 +175,12 @@ it.each(["de", "en", "fr"] as const)(
               expect(text).toContain(
                 locale === "fr" ? "Serveur distant 2" : "Remote 2",
               );
-              expect(text).toMatch(new RegExp(firstAmount + " (auf|on|sur)"));
-              expect(text).toMatch(
-                new RegExp(3 - firstAmount + " (auf|on|sur)"),
-              );
+              for (const [amount, position, card] of [
+                [firstAmount, 1, t("details.advancementHiddenTarget")],
+                [3-firstAmount, 2, publicBank ? cards[BANK]!.title : t("details.advancementHiddenTarget")],
+              ] as const) {
+                expect(text).toContain(t("details.advancementPlacement", { amount, card, server: locale === "fr" ? `Serveur distant ${position}` : `Remote ${position}`, position: 1 }));
+              }
               expect(text.includes(cards[BANK]!.title)).toBe(publicBank);
             }
             expect(html).not.toContain(f.first);

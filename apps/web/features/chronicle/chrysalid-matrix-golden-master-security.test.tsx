@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../../test-utils/markup";
 import { choiceOptionPresentationLabel } from "../../app/action-board/choice-option";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
@@ -93,7 +94,7 @@ it.each(
       iceTrashAttemptResult: "rezzed_then_trashed",
       iceTrashAttemptTargetDefinitionId: 491,
     });
-    const html = relevant
+    const rows = relevant
       .map((e) =>
         renderToStaticMarkup(
           <IntlProvider
@@ -113,27 +114,21 @@ it.each(
             />
           </IntlProvider>,
         ),
-      )
-      .join("\n");
-    expect(html).toContain(locale === "fr" ? "QG ICE 1" : "HQ ICE 1");
-    expect(html).toContain(
+      );
+    const html = rows.join("\n");
+    expect(markupText(html)).toContain(locale === "fr" ? "QG ICE 1" : "HQ ICE 1");
+    expect(markupText(html)).toContain(
       locale === "de" ? "Golden-Master-Sicherung" : "Golden Master Security",
     );
-    expect(html).toContain(
+    expect(markupText(rows[2]!)).toContain(
       {
         de: "den Trash von",
         en: "and prevented the trash of",
         fr: "et empêché la destruction de",
       }[locale],
     );
-    expect(html).toContain(
-      {
-        de: 'aria-label="3 Credits"',
-        en: 'aria-label="3 credits"',
-        fr: 'aria-label="3 crédits"',
-      }[locale],
-    );
-    expect(html).toContain(
+    expect(accessibleCreditText(rows[2]!)).toMatch(/3 [Cc]r[eé]dits/);
+    expect(markupText(rows[6]!)).toContain(
       {
         de: "aus dem Archiv ins HQ genommen",
         en: "moved it from Archives to HQ",

@@ -18,12 +18,14 @@ describe("coalesceAiPumpPresentationEvents", () => {
     expect(presentationEvents[0]?.stateVersionAfter).toBe(12);
     expect(presentationEvents[0]?.publicPayload).toMatchObject({
       aiPumpPresentation: true,
+      pumpBreakerId: "breaker_1",
       pumpCount: 3,
       pumpStrengthStart: 0,
       pumpStrengthTotal: 3,
       breakerStrengthAfter: 3,
       pumpCreditCostTotal: 6,
     });
+    expect(presentationEvents[0]?.historyRevision).toBe(3);
     expect(presentationEvents[1]?.eventId).toBe(14);
     expect(events[0]?.publicPayload).not.toHaveProperty("aiPumpPresentation");
   });
@@ -50,13 +52,17 @@ describe("coalesceAiPumpPresentationEvents", () => {
       },
     };
 
-    expect(
-      coalesceAiPumpPresentationEvents([
-        pumpEvent(21, 1, 1),
-        differentBreaker,
-        effectPump,
-      ]),
-    ).toHaveLength(3);
+    const separateSources = coalesceAiPumpPresentationEvents([
+      pumpEvent(21, 1, 1), differentBreaker,
+    ]);
+    expect(separateSources.map(event => [event.eventId, event.publicPayload.pumpBreakerId])).toEqual([
+      [21, "breaker_1"], [22, "other_breaker"],
+    ]);
+    const separateEffect = coalesceAiPumpPresentationEvents([pumpEvent(22, 2, 1), effectPump]);
+    expect(separateEffect.map(event => event.eventId)).toEqual([22, 23]);
+    expect(separateEffect[1]?.publicPayload.resolvedEffects).toContainEqual(
+      expect.objectContaining({ kind: "add_tags", visibility: "public" }),
+    );
   });
 });
 
@@ -81,7 +87,7 @@ function event(
   payload: Record<string, unknown>,
 ): PublicGameEvent {
   return {
-    eventId,
+    eventId, historyRevision: 3,
     type: actionType,
     stateVersionBefore: eventId - 2,
     stateVersionAfter: eventId - 1,

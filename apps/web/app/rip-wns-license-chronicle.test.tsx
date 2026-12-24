@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -61,6 +62,9 @@ it.each([
     );
     const accessed = apply(run, "runner", (a) => a.type === "access_card");
     const scored = apply(accessed, "runner", (a) => a.type === "steal_agenda");
+    expect(accessed.corp.badPublicity).toBe(4);
+    expect(scored.runner.scoreArea).toContain(f.agenda);
+    expect(scored.corp.badPublicity).toBe(accessed.corp.badPublicity + 1);
     scored.runner.tags = 1;
     const turn = toCorpTurnFromRunnerMain(scored);
     const main = getLegalActions(turn, "corp").some(
@@ -73,6 +77,8 @@ it.each([
       "corp",
       (a) => a.type === "trash_resource" && a.payload?.cardId === f.source,
     );
+    expect(trashed.corp.badPublicity).toBe(main.corp.badPublicity - 3);
+    expect(trashed.runner.heap).toContain(f.source);
     const cards = Object.fromEntries(
       listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
     );
@@ -82,6 +88,7 @@ it.each([
         [trashed, false],
       ] as const) {
         const view = getPlayerView(state, side);
+        expect(view.runnerAgendaWinBlocked ?? false).toBe(present);
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <ActiveMatchResourceStrip
@@ -113,11 +120,8 @@ it.each([
               onFocusCard={() => {}}
             />
           </IntlProvider>,
-        )
-          .replace(/<[^>]+>/gu, " ")
-          .replace(/\s+/gu, " ")
-          .replace(/&amp;/gu, "&");
-        expect(html).toContain(expected);
+       );
+        expect(spacedMarkupText(html)).toContain(expected);
       }
     }
   },

@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -35,6 +36,12 @@ const drawn = apply(f.state, redraw);
 for (const locale of ["de", "en", "fr"] as const)
   for (const side of ["corp", "runner"] as const)
     it(`shows only actual public Rusty effects in ${locale} for ${side}`, () => {
+      expect(getPlayerView(banked, "runner").own.maxHandSize).toBe(getPlayerView(f.state, "runner").own.maxHandSize - 2);
+      expect(started.runner.clicks).toBe(f.state.runner.clicks);
+      expect(trashed.corp.archives).toContain(f.first);
+      expect(trashed.corp.rd).toContain(f.second);
+      expect(trashed.runner.credits).toBe(accessed.runner.credits);
+      expect(drawn.runner.grip).toHaveLength(2);
       const title = {
         en: "Rusty, Apprentice Vandal",
         de: "Rusty, angehender Vandale",
@@ -72,30 +79,30 @@ for (const locale of ["de", "en", "fr"] as const)
           ),
         )
         .join("\n");
-      expect(html).toContain(title);
-      expect(html).toContain(
+      expect(markupText(html)).toContain(title);
+      expect(markupText(html)).toContain(
         {
           de: "Handkartenlimit dauerhaft von",
           en: "Permanently reduced hand size from",
           fr: "Taille maximale de la main réduite définitivement",
         }[locale],
       );
-      expect(html).toContain(
+      expect(markupText(html)).toContain(
         {
           de: "Reservierte Aktion für einen Run",
           en: "Used the reserved action for a run",
           fr: "Action réservée utilisée pour un piratage",
         }[locale],
       );
-      expect(html).toContain(
+      expect(markupText(html)).toContain(
         {
           de: "kostenlos getrasht",
           en: "at no cost",
           fr: "effacée gratuitement",
         }[locale],
       );
-      expect(html).toContain("Scorched Earth");
-      expect(html).toContain(
+      expect(markupText(html)).toContain("Scorched Earth");
+      expect(markupText(html)).toContain(
         {
           de: "sofort gezogen",
           en: "drawn immediately",
@@ -124,7 +131,8 @@ for (const locale of ["de", "en", "fr"] as const)
       expect(labels[3]).toContain(
         { de: "kostenlos", en: "for free", fr: "gratuitement" }[locale],
       );
-      expect(JSON.stringify(events[3]?.publicPayload)).not.toContain(
-        drawn.runner.grip[0]!,
-      );
+      for (const id of drawn.runner.grip) {
+        expect(JSON.stringify(events[3]?.publicPayload)).not.toContain(id);
+        expect(html).not.toContain(id);
+      }
     });

@@ -116,7 +116,9 @@ it.each(["de", "en", "fr"] as const)(
         titles,
         translate,
       );
-      expect(effects.length).toBeGreaterThanOrEqual(3);
+      expect(s.runner.credits).toBe(0);
+      expect(s.run).toBeUndefined();
+      expect(s.runner.rig.programs).toHaveLength(0);
       expect(effects.map((i) => i.title).join(" ")).toContain(
         titles[691]!.title,
       );
@@ -162,6 +164,8 @@ it.each(["de", "en", "fr"] as const)(
       protectedState.pendingChoice!.options.find((o) => o.id !== "pass")!.id,
     );
     protectedState = choose(protectedState, protectedTarget);
+    expect(protectedState.runner.rig.programs).toContain(protectedTarget);
+    expect(protectedState.runner.heap).not.toContain(protectedTarget);
     for (const viewer of ["runner", "corp"] as const) {
       const event = toPublicEventForSide(
         protectedState.eventLog.at(-1)!,
@@ -173,9 +177,7 @@ it.each(["de", "en", "fr"] as const)(
           : []),
         ...formatChronicleEffectItems(event, viewer, titles, translate),
       ];
-      expect(rendered.map((i) => i.title).join(" ")).toContain(
-        titles[266]!.title,
-      );
+      expect(rendered.some(i => i.title.includes(titles[266]!.title))).toBe(true);
       expect(rendered.map((i) => i.title).join(" ")).not.toMatch(
         /Aktion ausgeführt|Auswahl aufgelöst/,
       );

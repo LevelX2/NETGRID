@@ -56,10 +56,27 @@ it.each(["de", "en", "fr"] as const)(
           )!,
         );
       if (mode !== "no_run") state = run(state, "aborted");
+      const beforeIncome = state;
+      const lenaSources = f.sources.slice(
+        0,
+        mode === "copies" || mode === "ordered" ? 2 : 1,
+      );
+      const expectedLenaIncome = mode === "no_run" ? 0 : lenaSources.length;
+      expect(
+        lenaSources.map(
+          (id) => beforeIncome.cardInstances[id]!.counters?.bit ?? 0,
+        ),
+      ).toEqual(lenaSources.map(() => (mode === "no_run" ? 0 : 1)));
       state = endTurn(endTurn(state, "runner"), "corp");
       const ordering = state;
       if (mode === "copies") expect(state.pendingChoice).toBeUndefined();
       state = resolveIncomeOrder(state);
+      expect(state.runner.credits - beforeIncome.runner.credits).toBe(
+        expectedLenaIncome + (mode === "ordered" ? 1 : 0),
+      );
+      expect(
+        lenaSources.map((id) => state.cardInstances[id]!.counters?.bit ?? 0),
+      ).toEqual(lenaSources.map(() => 0));
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
         const effects = formatChronicleEffectItems(
@@ -69,8 +86,24 @@ it.each(["de", "en", "fr"] as const)(
           translate,
           { turnSide: "runner", omitTurnActorPrefix: true },
         ).filter((item) => item.cardDefinitionId === CARD);
-        expect(effects).toHaveLength(
-          mode === "paid" ? 1 : mode === "ordered" || mode === "copies" ? 2 : 0,
+        expect(effects).toHaveLength(expectedLenaIncome);
+        const payouts =
+          event.publicPayload.resolvedEffects?.filter(
+            (e) =>
+              e.sourceDefinitionId === CARD && e.kind === "take_hosted_credits",
+          ) ?? [];
+        expect(
+          payouts.map((e) => ({
+            side: e.side,
+            amount: e.amount,
+            remaining: e.remainingCounters,
+          })),
+        ).toEqual(
+          Array.from({ length: expectedLenaIncome }, () => ({
+            side: "runner",
+            amount: 1,
+            remaining: 0,
+          })),
         );
         for (const effect of effects) {
           expect(effect.title).toContain(presentations[CARD]!.title);
@@ -100,6 +133,13 @@ it.each(["de", "en", "fr"] as const)(
                 },
               ).find((item) => item.id.endsWith(":turn-start-order"))
             : undefined;
+        if (mode === "ordered") {
+          expect(opened).toBeDefined();
+          expect(
+            getPlayerView(ordering, side).publicEvents.at(-1)?.publicPayload
+              .turnStartOrderOpened?.side,
+          ).toBe("runner");
+        }
         if (opened) {
           expect(opened.title).toContain(presentations[CARD]!.title);
           expect(opened.title).toMatch(/wählt|chooses|choisit/);

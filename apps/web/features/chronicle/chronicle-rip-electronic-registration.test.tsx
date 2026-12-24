@@ -46,6 +46,9 @@ it.each(["de", "en", "fr"] as const)(
       });
       const before = f.before;
       before.runner.credits = 0;
+      const [target, other] = f.installed.map((c) => c.instanceId);
+      before.cardInstances[target!]!.counters = { rip: 1 };
+      before.cardInstances[other!]!.counters = { rip: 1 };
       const offers = getLegalActions(before, "runner").filter(
         (a) => a.source === f.source && a.type === "play_event",
       );
@@ -55,16 +58,31 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(targetLabels).toHaveLength(2);
       expect(new Set(targetLabels).size).toBe(2);
+      expect(offers.map((a) => a.payload?.targetCardId).sort()).toEqual(
+        [target, other].sort(),
+      );
+      expect(
+        offers.every(
+          (a) => a.payload?.targetCardId === a.payload?.secondTargetCardId,
+        ),
+      ).toBe(true);
       for (const l of targetLabels) {
-        expect(l).toMatch(/· [0-9]+$/);
         expect(l).toContain(program);
         expect(l).not.toContain("→");
       }
+      const choice = offers.find((a) => a.payload?.targetCardId === target)!;
       const after = apply(
         before,
         "runner",
-        (a) => a.actionId === offers[0]!.actionId,
+        (a) => a.actionId === choice.actionId,
       );
+      expect(after.runner.rig.programs).toContain(target);
+      expect(after.runner.rig.programs).toContain(other);
+      expect(after.cardInstances[target!]!.counters?.rip ?? 0).toBe(0);
+      expect(after.cardInstances[other!]!.counters?.rip).toBe(1);
+      expect(after.runner.grip).toContain(f.second);
+      expect(after.runner.credits).toBe(0);
+      expect(after.runner.tags - before.runner.tags).toBe(avoidance ? 0 : 1);
       const digest = hashState(after);
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(after, side).publicEvents.slice(-1);

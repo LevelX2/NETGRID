@@ -97,6 +97,8 @@ describe("synthetic conditional transfer: public chronicle", () => {
     const initial = afterRunnerTurn(visitorFixture());
     const result = submit(initial, operation(initial)!);
     if (!result.ok) throw new Error(result.error.message);
+    expect(result.state.runner.credits).toBe(initial.runner.credits - 2);
+    expect(result.state.corp.credits).toBe(initial.corp.credits + 2);
     verifyDisplay(result.state, initial.eventLog.length, (items, html) => {
       const item = items[0]!;
       expect(item.title).toMatch(/Runner.*2 (?:Credits|credits|crédits?)/u);

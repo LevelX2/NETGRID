@@ -1,3 +1,4 @@
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it, vi } from "vitest";
@@ -55,6 +56,26 @@ function present(
   );
 }
 
+function acceptButton(markup: string) {
+  function text(node: DefaultTreeAdapterTypes.Node): string {
+    if ("value" in node) return node.value;
+    return "childNodes" in node ? node.childNodes.map(text).join("") : "";
+  }
+  function find(node: DefaultTreeAdapterTypes.Node): DefaultTreeAdapterTypes.Element | undefined {
+    if ("tagName" in node && node.tagName === "button" &&
+        text(node).trim() === de.BetaPlayerAccess.accept) return node;
+    if ("childNodes" in node)
+      for (const child of node.childNodes) {
+        const match = find(child);
+        if (match) return match;
+      }
+    return undefined;
+  }
+  const button = find(parseFragment(markup));
+  expect(button).toBeDefined();
+  return button!;
+}
+
 describe("beta access presentation", () => {
   it("reports full AI matches only for a set and reached limit", () => {
     expect(betaAiMatchesFull(undefined)).toBe(false);
@@ -108,9 +129,9 @@ describe("beta access presentation", () => {
     expect(present(offered)).toContain("90 Sekunden");
     const near = present(offered, { now: 90001 });
     expect(near).toContain("1 Sekunde");
-    expect(near).not.toContain("disabled");
+    expect(acceptButton(near).attrs.some((attr) => attr.name === "disabled")).toBe(false);
     const expired = present(offered, { now: 91000 });
-    expect(expired).toMatch(/<button[^>]*disabled[^>]*>Platz annehmen/);
+    expect(acceptButton(expired).attrs.some((attr) => attr.name === "disabled")).toBe(true);
     expect(expired).toContain("Angebot ablehnen");
     expect(expired).not.toContain("opaque");
   });

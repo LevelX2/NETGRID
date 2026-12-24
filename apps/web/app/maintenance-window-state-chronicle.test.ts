@@ -118,12 +118,13 @@ function maintenanceFixture(card: (typeof maintenanceCards)[number]) {
 
 describe("Maintenance Window state-action chronicle", () => {
   it("discovers the maintenance and modal action families from the registry", () => {
-    expect(maintenanceCards.length).toBeGreaterThan(10);
-    expect(modalCards.map((card) => card.title).sort()).toEqual([
-      "Argus",
-      "Hourglass",
-      "Iris",
-    ]);
+    // Known rules-backed representatives keep both discovery paths exercised.
+    // New set cards are welcome; the parameterized native tests below will
+    // cover their behaviors without freezing the current catalog or titles.
+    const maintenanceIds = maintenanceCards.map(card => card.cardDefinitionId);
+    const modalIds = modalCards.map(card => card.cardDefinitionId);
+    expect(maintenanceIds).toEqual(expect.arrayContaining([658, 659, 705, 671, 676, 1219, 733]));
+    expect(modalIds).toEqual(expect.arrayContaining([658, 659, 705]));
   });
 
   it.each(maintenanceCards)(

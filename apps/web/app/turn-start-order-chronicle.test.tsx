@@ -1,4 +1,5 @@
 import { accessibleCreditText } from "../test-utils/markup";
+import { parseFragment, serializeOuter, type DefaultTreeAdapterTypes } from "parse5";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { GameState, PublicGameEvent } from "@netgrid/shared";
@@ -26,6 +27,35 @@ const scenarios = [
   { side: "corp", discard: true, turn: 3 },
   { side: "runner", discard: true, turn: 4 },
 ] as const;
+
+// Group boundaries are the actual accessible headings, not CSS classes or
+// the precise tag nesting of the chronicle's current presentation.
+function semanticGroups(html: string, translate: ChronicleTranslate): string[] {
+  const groups: string[] = [];
+  function visit(node: DefaultTreeAdapterTypes.ChildNode) {
+    if ("tagName" in node) {
+      const label = node.attrs.find(a => a.name === "aria-label")?.value;
+      if (node.tagName === "button" && node.attrs.some(a => a.name === "aria-expanded")) {
+        const heading = accessibleCreditText(serializeOuter(node)).trim();
+        if (label === translate("panel.collapseGroup", { group: heading }) ||
+            label === translate("panel.expandGroup", { group: heading })) {
+          groups.push(heading);
+          return;
+        }
+      }
+      if (node.attrs.some(a => a.name === "data-credit-amount")) {
+        if (groups.length) groups[groups.length - 1] += accessibleCreditText(serializeOuter(node));
+        return;
+      }
+      if (node.tagName === "script" || node.tagName === "style") return;
+      for (const child of node.childNodes) visit(child);
+    } else if ("value" in node && groups.length) {
+      groups[groups.length - 1] += node.value;
+    }
+  }
+  for (const node of parseFragment(html).childNodes) visit(node);
+  return groups;
+}
 
 function corpStart(discard: boolean): GameState {
   const f = cycles.fixture([cycles.CARD, 637]);
@@ -176,12 +206,7 @@ it.each(["de", "en", "fr"] as const)(
           },
         ]);
         for (const events of histories) {
-          const groups = render(events)
-            .split('<div class="chronicleGroupBlock ')
-            .slice(1)
-            .map((html) =>
-              accessibleCreditText(html),
-            );
+          const groups = semanticGroups(render(events), translate);
           const nextGroup = groups.find((group) => group.includes(nextLabel));
           const previousGroup = groups.find((group) =>
             group.includes(previousLabel),

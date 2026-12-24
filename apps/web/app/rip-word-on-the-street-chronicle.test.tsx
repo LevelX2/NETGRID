@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -25,6 +26,8 @@ it.each([
     const resolve = getLegalActions(state, "runner").find(
       (a) => a.type === "resolve_choice",
     )!;
+    const selected = state.pendingChoice!.options.filter(o => o.selectable !== false).slice(0, 3);
+    const picked = selected.map(o => o.value);
     const r = applyAction(state, {
       matchId: state.matchId,
       side: "runner",
@@ -33,13 +36,16 @@ it.each([
       idempotencyKey: "word-chronicle",
       selectedChoices: {
         choiceId: state.pendingChoice!.choiceId,
-        selectedOptionIds: state
-          .pendingChoice!.options.filter((o) => o.selectable !== false)
-          .slice(0, 3)
-          .map((o) => o.id),
+        selectedOptionIds: selected.map(o => o.id),
       },
     });
     if (!r.ok) throw Error(r.error.message);
+    expect(picked).toHaveLength(3);
+    for (const id of f.targets) {
+      expect(r.state.runner.grip.includes(id)).toBe(picked.includes(id));
+      expect(r.state.runner.stack.includes(id)).toBe(!picked.includes(id));
+    }
+    expect(r.state.runner.stack).toContain(f.control);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -48,6 +54,7 @@ it.each([
     );
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(r.state, side).publicEvents.slice(-2);
+      expect(events.at(-1)?.publicPayload).toMatchObject({ movedCardCount: 3, revealedCount: 3, revealedCardDefinitionIds: [derek, derek, derek].join(","), shufflePerformed: true });
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
@@ -62,13 +69,15 @@ it.each([
           />
         </IntlProvider>,
       );
-      const plain = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+      const plain = spacedMarkupText(html);
       expect(plain).toContain(cards[wordOnTheStreet]!.title);
       expect(
         plain.split(cards[derek]!.title).length - 1,
       ).toBeGreaterThanOrEqual(3);
       expect(plain).toContain(shuffle);
-      expect(plain).not.toContain(cards[346]!.title);
+      expect(html).not.toContain(cards[346]!.title);
+      expect(html).not.toContain(f.control);
+      expect(html).not.toMatch(/\/api\/card-images\/346(?:[?"'/]|$)/u);
     }
   },
 );

@@ -1,7 +1,7 @@
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { toPublicEventForSide } from "@netgrid/engine";
+import { getPlayerView, toPublicEventForSide } from "@netgrid/engine";
 import type { GameState, Side } from "@netgrid/shared";
 import {
   fixture,
@@ -63,13 +63,18 @@ it.each(["de", "en", "fr"] as const)(
           rd = f.state.corp.rd.slice(0, reorder.maxLookCount),
           subject = c.translate(viewer === "corp" ? "actor.you" : "actor.corp");
         let state = apply(f.state, activation(f.state, f.source));
+        const order = [...rd].reverse();
+        expect(getPlayerView(state, "corp").pendingChoice?.options.map(o => o.value)).toEqual(rd);
+        expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+        if (viewer === "runner")
+          for (const id of rd) expect(JSON.stringify(event(state, viewer))).not.toContain(id);
         expect(shouldSuppressChronicleEventItem(event(state, viewer))).toBe(
           false,
         );
         expect(
           formatChronicleEvent(event(state, viewer), viewer, c).title,
         ).toBe(c.translate("details.rdReorderStarted", { subject, source }));
-        state = chooseCards(state, [...rd].reverse());
+        state = chooseCards(state, order);
         const afterOrder = event(state, viewer);
         expect(shouldSuppressChronicleEventItem(afterOrder)).toBe(false);
         expect(formatChronicleEvent(afterOrder, viewer, c).title).toBe(
@@ -89,8 +94,18 @@ it.each(["de", "en", "fr"] as const)(
           for (const id of rd)
             expect(JSON.stringify(afterOrder)).not.toContain(id);
         if (replacement) {
-          state = choose(state, state.pendingChoice!.options[0]!.id);
+          expect(state.corp.hq).toEqual(f.state.corp.hq);
+          expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+          expect(state.pendingChoice?.options.map(o => o.value)).toEqual(order.slice(0, 2));
+          const bottom = order[1]!;
+          const selected = state.pendingChoice!.options.find(o => o.value === bottom)!;
+          state = choose(state, selected.id);
+          expect(state.corp.rd.at(-1)).toBe(bottom);
+          expect(state.corp.hq.at(-1)).toBe(order[0]);
+          expect(state.corp.hq).not.toContain(bottom);
           const completed = event(state, viewer);
+          if (viewer === "runner")
+            for (const id of rd) expect(JSON.stringify(completed)).not.toContain(id);
           expect(shouldSuppressChronicleEventItem(completed)).toBe(false);
           expect(formatChronicleEvent(completed, viewer, c).title).toBe(
             c.translate("details.rdReorderDrawResolved", {
@@ -100,7 +115,12 @@ it.each(["de", "en", "fr"] as const)(
               drawn: reorder.drawCount,
             }),
           );
+        } else {
+          expect(state.corp.hq.at(-1)).toBe(order[0]);
+          expect(state.corp.rd.slice(0, order.length - 1)).toEqual(order.slice(1));
         }
+        expect(state.corp.hq).toHaveLength(f.state.corp.hq.length + 1);
+        expect(state.pendingChoice).toBeUndefined();
       }
   },
 );

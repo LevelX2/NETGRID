@@ -1,4 +1,4 @@
-import { markupText } from "../test-utils/markup";
+import { markupText, markupElementTexts } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { createElement, type ReactNode } from "react";
@@ -73,7 +73,7 @@ it.each([
       );
       expect(actions).toHaveLength(1);
       expect(actions[0]!.type).toBe("play_event");
-      expect(actions[0]!.costs).toEqual([
+      expect(actions[0]!.costs.map((c) => ({ clicks: c.clicks, credits: c.credits }))).toEqual([
         {
           clicks: 1 + rule.additionalClicks,
           credits: rigged.engine.characteristics.playCost.credits,
@@ -95,7 +95,7 @@ it.each([
         ),
       );
       for (const label of labels) expect(markupText(menu)).toContain(label);
-      expect(menu.match(/role="menuitem"/g)).toHaveLength(1);
+      expect(markupElementTexts(menu, "button", { name: "role", value: "menuitem" })).toHaveLength(1);
     }
     const opening = apply(
       f.state,
@@ -110,11 +110,16 @@ it.each([
       (o) => o.runnerInstallAction?.payload?.cardId === target,
     );
     expect(selected, "Required installation from Grip").toBeDefined();
+    expect(opening.runner.grip).toContain(target);
+    expect(opening.runner.rig.hardware).not.toContain(target);
+    expect(opening.runner.rig.programs).not.toContain(target);
     const installed = applyChoice(opening, "runner", selected!.id);
-    expect([
-      ...installed.runner.rig.hardware,
-      ...installed.runner.rig.programs,
-    ]).toContain(target);
+    const installedZone = origin === "hardware" ? installed.runner.rig.hardware : installed.runner.rig.programs;
+    expect(installedZone).toContain(target);
+    expect(installed.runner.grip).not.toContain(target);
+    for (const id of opening.runner.grip.filter((id) => id !== target)) {
+      expect(installed.runner.grip).toContain(id);
+    }
     expect(installed.run).toBeUndefined();
     const selection = getPlayerView(installed, "runner");
     for (const view of [selection, buildMatchPlayerOffer(selection)]) {
@@ -123,14 +128,14 @@ it.each([
       expect(choicePromptPresentationLabel(choice, locale)).toContain(
         locale === "fr" ? "QG" : "HQ",
       );
-      expect(choice.options.map((o) => o.value)).toEqual(rule.allowedServers);
+      expect(choice.options.map((o) => o.value).sort()).toEqual([...rule.allowedServers].sort());
       const labels = choice.options.map((o) =>
         choiceOptionPresentationLabel(choice, o, locale, presentations, view),
       );
-      expect(labels).toEqual([
+      expect(labels.sort()).toEqual([
         locale === "fr" ? "QG" : "HQ",
         locale === "de" ? "F&E" : "R&D",
-      ]);
+      ].sort());
     }
     for (const server of ["hq", "rd"])
       for (const side of ["runner", "corp"] as const)
@@ -138,6 +143,7 @@ it.each([
           const state = freshlyRiggedAccess(
             applyChoice(installed, "runner", server),
           );
+          expect(state.run?.attackedServerId).toBe(server);
           const stored =
             1 +
             rule.additionalAccesses +

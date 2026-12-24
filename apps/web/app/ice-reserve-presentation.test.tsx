@@ -53,12 +53,17 @@ it("keeps the reserve mask off hidden faces, forced backs and previews", () => {
         />
       </IntlProvider>,
     );
-  expect(render({})).toContain('data-reserve-card="true"');
+  expect(card.definitionId).toBe(491);
+  expect(card.known).toBe(true);
+  expect(render({})).toContain(de.Cards.sparePart);
   for (const options of [{ known: false }, { back: true }, { preview: true }]) {
     const markup = render(options);
     expect(markup).not.toContain("data-reserve-card");
-    expect(markup).not.toContain("sparePartBadge");
     expect(markup).not.toContain(de.Cards.sparePart);
+    if ("known" in options && options.known === false) {
+      expect(markup).not.toContain(card.title!);
+      expect(markup).not.toMatch(/\/api\/card-images\/491(?:\b|\/)/);
+    }
   }
 });
 
@@ -158,10 +163,11 @@ it.each(["de", "en", "fr"] as const)(
             namespace: "Board.hosted",
           });
           expect(board).toContain(label("spareParts", { count: 1 }));
-          expect(board.match(/class="sparePartBadge"/g)).toHaveLength(1);
+          expect(view.specialZones?.setAside.filter((p) => p.iceReserve?.sourceCardId === f.source).map((p) => p.instanceId)).toEqual([f.target]);
           expect(board).toContain(messages[locale].Cards.sparePart);
         }
       }
+      expect(state.cardInstances[f.target]!.iceReserve?.sourceCardId).toBe(f.source);
       state = approachIceReserve(state);
       for (const v of [
         getPlayerView(state, "corp"),
@@ -197,12 +203,20 @@ it.each(["de", "en", "fr"] as const)(
             ),
           ).toBe(true);
       }
+      expect(state.run?.attackedServerId).toBe("hq");
+      const runnerChoice = getPlayerView(state, "runner").pendingChoice;
+      expect(runnerChoice?.options ?? []).toHaveLength(0);
+      const before = state;
       const snapshots = [state];
       state =
         mode === "decline" || mode === "return"
           ? applyChoice(state, "corp", "decline")
           : deployIceReserve(state, f.target);
       if (mode === "free" || mode === "paid") {
+        expect(state.corp.servers.find((s) => s.id === "hq")!.ice).toContain(f.target);
+        expect(state.cardInstances[f.target]!.iceReserve).toBeUndefined();
+        expect(state.cardInstances[f.target]!.rezzed).toBe(false);
+        expect(state.corp.credits).toBe(before.corp.credits - (mode === "paid" ? 1 : 0));
         for (const side of ["runner", "corp"] as const) {
           const board = renderToStaticMarkup(
             <IntlProvider
@@ -213,8 +227,7 @@ it.each(["de", "en", "fr"] as const)(
               <CorpSparePartBoard view={getPlayerView(state, side)} />
             </IntlProvider>,
           );
-          expect(board).toContain("unrezzedInstalled");
-          expect(board).not.toContain("sparePartBadge");
+          expect(board).not.toContain("data-reserve-card");
           expect(board).not.toContain(messages[locale].Cards.sparePart);
         }
       }

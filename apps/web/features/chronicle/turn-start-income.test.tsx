@@ -1,4 +1,8 @@
-import { accessibleCreditText } from "../../test-utils/markup";
+import {
+  accessibleCreditText,
+  markupElementTexts,
+  markupAttributes,
+} from "../../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -20,6 +24,35 @@ import { ChroniclePanel } from "./ChroniclePanel";
 import { compactTurnStartIncomeEntries } from "./turn-start-income";
 
 const messages = { de, en, fr };
+function freeze(value: unknown): void {
+  if (value && typeof value === "object") {
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  }
+}
+function results(effects: PublicGameEvent["publicPayload"]["resolvedEffects"]) {
+  return effects?.map(
+    ({
+      kind,
+      side,
+      visibility,
+      sourceDefinitionId,
+      sourceCardInstanceId,
+      amount,
+      removedCounterAmount,
+      remainingCounters,
+    }) => ({
+      kind,
+      side,
+      visibility,
+      sourceDefinitionId,
+      sourceCardInstanceId,
+      amount,
+      removedCounterAmount,
+      remainingCounters,
+    }),
+  );
+}
 
 it.each(["de", "en", "fr"] as const)(
   "renders actual independent income as one collapsed group with all individual sources in %s",
@@ -56,6 +89,21 @@ it.each(["de", "en", "fr"] as const)(
       );
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(-2);
+        const receipts = events[0]!.publicPayload.resolvedEffects!.filter(
+          (e) =>
+            e.sourceDefinitionId === cycles.CARD &&
+            e.kind === "take_hosted_credits",
+        );
+        expect(
+          receipts
+            .map((e) => ({ id: e.sourceCardInstanceId, amount: e.amount }))
+            .sort((a, b) => a.id!.localeCompare(b.id!)),
+        ).toEqual(
+          f.sources
+            .slice(blocked ? 1 : 0)
+            .map((id) => ({ id, amount: 2 }))
+            .sort((a, b) => a.id.localeCompare(b.id)),
+        );
         const effects = formatChronicleEffectItems(
           events[0]!,
           side,
@@ -90,36 +138,22 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          expect(
-            html.match(/<details class="chronicleIncomeDetails">/g),
-          ).toHaveLength(1);
-          expect(html).not.toMatch(/<details[^>]*\bopen(?:[ =>])/u);
-          const [summary, details] = html.split(
-            '<details class="chronicleIncomeDetails">',
-          );
-          expect(summary).toContain(`data-credit-amount="${blocked ? 4 : 6}"`);
-          expect(
-            accessibleCreditText(summary!),
-          ).toContain(
-            translate("details.turnStartIncomeSummary", {
-              source: presentations[cycles.CARD]!.title,
-              count: blocked ? 2 : 3,
-              amount: blocked ? 4 : 6,
-            }),
-          );
-          for (const item of effects)
-            expect(
-              accessibleCreditText(details!),
-            ).toContain(item.title);
-          expect(details!.match(/data-credit-amount="2"/g)).toHaveLength(
-            blocked ? 2 : 3,
-          );
+          const details = markupElementTexts(html, "details", undefined, true);
+          expect(details).toHaveLength(1);
+          expect(markupAttributes(html, "details", "open")).toHaveLength(0);
+          const visible = accessibleCreditText(html);
+          const summary = translate("details.turnStartIncomeSummary", {
+            source: presentations[cycles.CARD]!.title,
+            count: blocked ? 2 : 3,
+            amount: blocked ? 4 : 6,
+          });
+          expect(visible.split(summary)).toHaveLength(2);
+          expect(details[0]).not.toContain(summary);
+          for (const item of effects) expect(details[0]).toContain(item.title);
           expect(html).not.toMatch(
             /wählt den nächsten|chooses the next|choisit le prochain/u,
           );
-          expect(
-            accessibleCreditText(summary!),
-          ).toContain(
+          expect(visible).toContain(
             formatChronicleEvent(events[1]!, side, {
               translate,
               turnSide: "corp",
@@ -139,7 +173,7 @@ it("keeps only the currently open ordering and retains every result when it is s
   const complete = cycles.choose(partial, "source_" + f.sources[2]);
   for (const side of ["corp", "runner"] as const) {
     const events = getPlayerView(complete, side).publicEvents.slice(-3);
-    const unchanged = structuredClone(events);
+    freeze(events);
     const partialPlan = chronicleEventProjectionPlan(events.slice(0, 2));
     expect(
       partialPlan.eventOverridesById[events[0]!.eventId]?.publicPayload
@@ -152,9 +186,12 @@ it("keeps only the currently open ordering and retains every result when it is s
         .turnStartOrderOpened,
     ).toBeUndefined();
     expect(
-      completePlan.eventOverridesById[events[1]!.eventId]!.publicPayload
-        .resolvedEffects,
-    ).toEqual(events[1]!.publicPayload.resolvedEffects);
+      results(
+        completePlan.eventOverridesById[events[1]!.eventId]!.publicPayload
+          .resolvedEffects,
+      ),
+    ).toEqual(results(events[1]!.publicPayload.resolvedEffects));
+    // Synthetic mismatched receipt binding.
     const wrongBinding = {
       ...events[1]!,
       publicPayload: {
@@ -169,7 +206,6 @@ it("keeps only the currently open ordering and retains every result when it is s
       chronicleEventProjectionPlan([events[0]!, wrongBinding])
         .eventOverridesById[events[0]!.eventId],
     ).toBeUndefined();
-    expect(events).toEqual(unchanged);
   }
 });
 
@@ -179,6 +215,7 @@ it("does not combine income across a payment, an event gap, another source, priv
     messages: de,
     namespace: "Chronicle",
   }) as unknown as ChronicleTranslate;
+  // Synthetic sequence boundaries, not replay data.
   const event = (
     id: number,
     patch: Partial<PublicGameEvent> = {},

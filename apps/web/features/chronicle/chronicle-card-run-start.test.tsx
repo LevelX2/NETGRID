@@ -1,3 +1,4 @@
+import { markupAttributes, markupText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, getLegalActions, hashState } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -78,6 +79,8 @@ it.each(["de", "en", "fr"] as const)(
         f.state.cardInstances[ice]!.faceup = false;
       }
       const started = activateAllAtOnce(f.state, server);
+      expect(started.run?.attackedServerId).toBe(server);
+      const runId = started.run!.runId;
       let continued = started;
       let continuedByRunner = false;
       for (let step = 0; step < 6; step++) {
@@ -97,6 +100,7 @@ it.each(["de", "en", "fr"] as const)(
         }
       }
       expect(continuedByRunner).toBe(true);
+      expect(continued.run?.runId).toBe(runId);
       const before = hashState(continued);
       const translate = createTranslator({
         locale,
@@ -108,7 +112,13 @@ it.each(["de", "en", "fr"] as const)(
           (event) => event.stateVersionAfter > f.state.stateVersion,
         );
         expect(events.length).toBeGreaterThanOrEqual(2);
-        const original = structuredClone(events);
+        const binding = (e: PublicGameEvent) => ({
+          eventId: e.eventId,
+          stateVersionAfter: e.stateVersionAfter,
+          paymentPending: e.publicPayload.prepaidRunPaymentPending,
+          runStarts: e.publicPayload.resolvedEffects?.filter(effect => effect.kind === "start_run").map(effect => ({ id: effect.effectId, server: effect.serverId })),
+        });
+        const original = events.map(binding);
         const activation = events[0]!;
         expect(activation.publicPayload.prepaidRunPaymentPending).toBe(false);
         expect(chronicleRunGroupLabelFromEvent(activation, translate)).toBe(
@@ -119,6 +129,7 @@ it.each(["de", "en", "fr"] as const)(
         const start = activation.publicPayload.resolvedEffects!.find(
           (effect) => effect.kind === "start_run",
         )!;
+        expect(start.serverId).toBe(server);
         expect(
           formatChronicleEffectItems(
             activation,
@@ -132,28 +143,17 @@ it.each(["de", "en", "fr"] as const)(
         ).toBe(false);
         for (const mode of ["simple", "full"] as const) {
           const initial = render([activation], side, locale, mode);
-          expect(
-            initial.match(/<article class="chronicleEntry /g),
-          ).toHaveLength(1);
-          expect(initial).toContain("Panorama 2.0");
+          expect(markupText(initial)).toContain("Panorama 2.0");
           const html = render(events, side, locale, mode);
-          expect(
-            html.match(/<button class="chronicleGroup run\b/g),
-          ).toHaveLength(1);
-          const articles =
-            html.match(/<article class="chronicleEntry [^"]*"/g) ?? [];
-          expect(articles.length).toBeGreaterThan(1);
-          expect(
-            articles.every((article) => article.includes("group-run")),
-          ).toBe(true);
-          expect(html).toContain(
-            server === "hq" ? "lucide-building-2" : "lucide-flask-conical",
-          );
-          expect(html).toContain("Panorama 2.0");
+          const groupLabel = chronicleRunGroupLabelFromEvent(activation, translate)!;
+          const groupControl = translate("panel.collapseGroup", { group: groupLabel });
+          expect(markupAttributes(initial, "button", "aria-label").filter(label => label === groupControl)).toHaveLength(1);
+          expect(markupAttributes(html, "button", "aria-label").filter(label => label === groupControl)).toHaveLength(1);
+          expect(markupText(html)).toContain("Panorama 2.0");
           for (const id of [...continued.corp.hq, ...continued.corp.rd])
             expect(html).not.toContain('"' + id + '"');
         }
-        expect(events).toEqual(original);
+        expect(events.map(binding)).toEqual(original);
       }
       expect(hashState(continued)).toBe(before);
     }

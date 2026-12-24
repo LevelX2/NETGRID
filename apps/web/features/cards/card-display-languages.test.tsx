@@ -106,12 +106,13 @@ describe("independent interface, card and tooltip languages", () => {
         (match) =>
           new URL(match[1]!.replaceAll("&amp;", "&"), "http://netgrid.local"),
       );
-      expect(urls).toHaveLength(3);
-      for (const url of urls) {
+      const cardUrls = urls.filter(url => url.pathname.startsWith("/api/card-images/"));
+      expect(cardUrls).toHaveLength(3);
+      for (const url of cardUrls) {
         expect(url.pathname).toBe("/api/card-images/650");
         expect(url.searchParams.get("source")).toBe("netgrid");
       }
-      expect(urls.map((url) => url.searchParams.get("skin"))).toEqual([
+      expect(cardUrls.map((url) => url.searchParams.get("skin"))).toEqual([
         "de",
         "de",
         null,

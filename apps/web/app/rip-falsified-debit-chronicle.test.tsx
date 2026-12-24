@@ -22,6 +22,9 @@ it.each([
     const f = debitFixture({ tags: 0, counters: 2, rezzed: true });
     f.state.corp.clicks = 0;
     const s = apply(f.state, "corp", (a) => a.type === "end_turn");
+    expect(s.runner.credits).toBe(f.state.runner.credits - 2);
+    expect(s.corp.credits).toBe(f.state.corp.credits);
+    expect(s.cardInstances[f.debit]?.advancementCounters).toBe(2);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -29,10 +32,13 @@ it.each([
       ]),
     );
     for (const side of ["corp", "runner"] as const) {
+      const event = getPlayerView(s, side).publicEvents.at(-1)!;
+      const debitEffects = event.publicPayload.resolvedEffects?.filter(effect => effect.kind === "lose_credits" && effect.sourceDefinitionId === falsifiedDebit) ?? [];
+      expect(debitEffects.map(effect => ({ side: effect.side, amount: effect.amount }))).toEqual([{ side: "runner", amount: 2 }]);
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
-            events={getPlayerView(s, side).publicEvents.slice(-1)}
+            events={[event]}
             side={side}
             cardDetailsById={{}}
             cardPresentationsById={cards}

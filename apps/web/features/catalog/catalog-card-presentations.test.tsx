@@ -39,7 +39,13 @@ describe("catalog card presentations", () => {
     ];
     const presentations = catalogCardPresentationsFor(sourceRows);
 
-    expect(presentations).toEqual({
+    expect(Object.keys(presentations).sort()).toEqual(["42", "587", "597"]);
+    for (const card of Object.values(presentations)) {
+      expect(card).not.toHaveProperty("rulesText");
+      expect(card).not.toHaveProperty("engine");
+      expect(card).not.toHaveProperty("planningAnnotations");
+    }
+    expect(presentations).toMatchObject({
       587: {
         title: "Runner Identity",
         type: "identity",
@@ -92,7 +98,7 @@ describe("catalog card presentations", () => {
       );
     }
 
-    expect(renderToStaticMarkup(createElement(Probe))).toBe("<span></span>");
+    expect(renderToStaticMarkup(createElement(Probe)).replace(/<[^>]+>/g, "")).toBe("");
     expect(
       renderToStaticMarkup(
         createElement(CatalogCardPresentationsProvider, {
@@ -104,7 +110,7 @@ describe("catalog card presentations", () => {
           },
           children: createElement(Probe),
         }),
-      ),
-    ).toBe("<span>Simple Fracter</span>");
+      ).replace(/<[^>]+>/g, ""),
+    ).toBe("Simple Fracter");
   });
 });

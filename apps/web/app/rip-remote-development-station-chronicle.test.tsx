@@ -55,16 +55,36 @@ it.each([
         a.source === f.replacementId &&
         a.payload?.replacedRootCardId === f.id,
     );
+    expect(overwritten.corp.rd.length).toBe(f.state.corp.rd.length - 6);
+    expect(overwritten.corp.hq).toHaveLength(6);
+    expect(overwritten.corp.archives).toContain(f.id);
+    expect(
+      overwritten.corp.servers.find((s) => s.id === f.server)!.root,
+    ).toContain(f.replacementId);
     const g = stationRunnerAccess();
     const trashed = apply(
       g.access,
       "runner",
       (a) => a.type === "trash_accessed_card",
     );
-    const selected = trashed
-      .pendingChoice!.options.slice(0, 2)
-      .map((o) => o.id);
-    const resolved = applyChoices(trashed, "corp", selected);
+    const ownChoice = getPlayerView(trashed, "corp").pendingChoice!;
+    expect(ownChoice.minSelections).toBe(2);
+    expect(ownChoice.maxSelections).toBe(2);
+    expect(
+      getPlayerView(trashed, "runner").pendingChoice?.options ?? [],
+    ).toEqual([]);
+    const selected = ownChoice.options.slice(0, 2);
+    const resolved = applyChoices(
+      trashed,
+      "corp",
+      selected.map((o) => o.id),
+    );
+    expect(resolved.corp.hq.length).toBe(trashed.corp.hq.length - 2);
+    expect(resolved.corp.rd).toEqual(trashed.corp.rd);
+    for (const option of selected) {
+      expect(resolved.corp.archives).toContain(option.value);
+      expect(resolved.cardInstances[String(option.value)]!.faceup).toBe(false);
+    }
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -73,29 +93,33 @@ it.each([
     );
     for (const side of ["corp", "runner"] as const) {
       const render = (s: typeof overwritten) =>
-        markupText(renderToStaticMarkup(
-          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-            <ChroniclePanel
-              events={getPlayerView(s, side).publicEvents.slice(-1)}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={cards}
-              displayMode="text-card"
-              detailMode="full"
-              cardLanguage={locale}
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        ));
+        markupText(
+          renderToStaticMarkup(
+            <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+              <ChroniclePanel
+                events={getPlayerView(s, side).publicEvents.slice(-1)}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode="full"
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
       expect(render(overwritten)).toContain(cards[station]!.title);
       expect(render(overwritten)).toContain(old);
       expect(render(overwritten)).toContain(draw);
       expect(render(trashed)).toContain(discard);
       expect(render(resolved)).toContain(done);
-      if (side === "runner")
-        expect(render(trashed)).not.toContain(
-          trashed.pendingChoice!.options[0]!.label,
-        );
+      for (const option of selected) {
+        const definitionId =
+          trashed.cardInstances[String(option.value)]!.definitionId;
+        expect(render(trashed)).not.toContain(cards[definitionId]!.title);
+        expect(render(resolved)).not.toContain(cards[definitionId]!.title);
+      }
     }
   },
 );

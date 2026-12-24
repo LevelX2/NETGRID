@@ -1,3 +1,4 @@
+import { accessibleCreditText, spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   buildMatchPlayerOffer,
@@ -69,13 +70,19 @@ it.each([
     const trash = getLegalActions(f.state, "corp").find(
       (a) => a.type === "trigger_ability" && a.source === f.wuIds[0],
     )!;
-    expect(trash.abilityRef?.sourceAbilityId).toBe(1106);
+    expect(trash.costs).toMatchObject([{ clicks: 1, credits: 1 }]);
     const viewed = beginWu(f);
     const privateChoice = getPlayerView(viewed, "runner").pendingChoice!;
     expect(cardChoiceIsReadonlyPrivateLook(privateChoice)).toBe(true);
     expect(choicePromptPresentationLabel(privateChoice, locale)).toContain(
       viewLabel,
     );
+    const inspected = f.rdTop.slice(0, 2);
+    expect(
+      privateChoice.options
+        .filter((o) => o.selectable === false)
+        .map((o) => o.card?.instanceId),
+    ).toEqual(inspected);
     expect(getPlayerView(viewed, "corp").pendingChoice).toBeUndefined();
     const response = applyChoice(viewed, "runner", "done");
     const corpView = getPlayerView(response, "corp");
@@ -83,20 +90,36 @@ it.each([
       corpView.pendingChoice!,
       buildMatchPlayerOffer(corpView).pendingChoice!,
     ]) {
-      expect(choice.presentationKey).toBe(
-        "corp_shuffle_rd_after_runner_inspection",
-      );
+      expect(choice.options).toHaveLength(2);
       expect(choicePromptPresentationLabel(choice, locale)).toContain(
         shuffleLabel,
       );
-      const [pay, decline] = choice.options.map((option) =>
-        choiceOptionPresentationLabel(choice, option, locale),
+      const pay = choice.options.find((o) => o.metadata?.creditCost === 1)!;
+      const decline = choice.options.find((o) => o.id !== pay.id)!;
+      expect(pay.metadata?.creditCost).toBe(1);
+      expect(choiceOptionPresentationLabel(choice, pay, locale)).toContain(
+        payLabel,
       );
-      expect(pay).toContain(payLabel);
-      expect(decline).toContain(declineLabel);
+      expect(choiceOptionPresentationLabel(choice, decline, locale)).toContain(
+        declineLabel,
+      );
+      for (const id of inspected)
+        expect(JSON.stringify(choice.options)).not.toContain(id);
     }
     const yes = applyChoice(response, "corp", "shuffle");
     const no = applyChoice(response, "corp", "decline");
+    expect(response.corp.rd).toEqual(f.state.corp.rd);
+    expect(yes.corp.credits).toBe(response.corp.credits - 1);
+    expect(yes.corp.clicks).toBe(response.corp.clicks);
+    expect(yes.corp.rd.slice().sort()).toEqual(response.corp.rd.slice().sort());
+    expect(yes.randomCounter).toBeGreaterThan(response.randomCounter);
+    expect(getPlayerView(yes, "runner").own.runnerRdPreview).toBeUndefined();
+    expect(no.corp.credits).toBe(response.corp.credits);
+    expect(no.corp.rd).toEqual(response.corp.rd);
+    expect(no.randomCounter).toBe(response.randomCounter);
+    expect(
+      getPlayerView(no, "runner").own.runnerRdPreview?.map((c) => c.instanceId),
+    ).toEqual(inspected);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -116,10 +139,13 @@ it.each([
         [yes, paid],
         [no, passed],
       ] as const) {
+        const events = getPlayerView(result, side).publicEvents.slice(-2);
+        for (const id of f.rdTop)
+          expect(JSON.stringify(events)).not.toContain(id);
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <ChroniclePanel
-              events={getPlayerView(result, side).publicEvents.slice(-2)}
+              events={events}
               side={side}
               cardDetailsById={{}}
               cardPresentationsById={cards}
@@ -130,11 +156,11 @@ it.each([
             />
           </IntlProvider>,
         );
-        if (result === yes) expect(html).toContain('data-credit-amount="1"');
-        const markup = html
-          .replace(/<[^>]+>/gu, " ")
-          .replaceAll("&amp;", "&")
-          .replace(/\s+/gu, " ");
+        if (result === yes)
+          expect(accessibleCreditText(html)).toContain(
+            "1 " + { de: "Credit", en: "credit", fr: "crédit" }[locale],
+          );
+        const markup = spacedMarkupText(html);
         expect(markup).toContain(cards[wu]!.title);
         expect(markup).toContain(peek);
         expect(markup).toContain(expected);

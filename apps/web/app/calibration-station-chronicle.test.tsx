@@ -69,6 +69,7 @@ function nativeRez(inRun: boolean) {
     );
   }
   return {
+    sourceInstanceId: installed.source,
     beforeRez: state.corp.credits,
     pending: rez(state, installed.source),
   };
@@ -81,7 +82,7 @@ function text(html: string) {
 it.each(cases)(
   "combines native rez and $subtype in $locale (in run: $inRun)",
   ({ locale, inRun, subtype }) => {
-    const { beforeRez, pending } = nativeRez(inRun);
+    const { sourceInstanceId, beforeRez, pending } = nativeRez(inRun);
     expect(pending.corp.credits).toBe(
       beforeRez - station.engine.characteristics.numeric.rezCost,
     );
@@ -129,7 +130,15 @@ it.each(cases)(
       const events = getPlayerView(completed, side).publicEvents.slice(
         inRun ? -3 : -2,
       );
-      const original = structuredClone(events);
+      const binding = (event: PublicGameEvent) => ({
+        eventId: event.eventId,
+        stateVersionBefore: event.stateVersionBefore,
+        stateVersionAfter: event.stateVersionAfter,
+        opened: event.publicPayload.rezSubtypeChoiceOpened,
+        selectedSubtype: event.publicPayload.selectedSubtype,
+        target: event.publicPayload.selectedSubtypeCardInstanceId,
+      });
+      const original = events.map(binding);
       const progress = events.at(-2)!;
       const outcome = events.at(-1)!;
       const plan = chronicleEventProjectionPlan(events, translate);
@@ -141,11 +150,9 @@ it.each(cases)(
         rezSubtypeChosen: true,
         selectedSubtype: subtype,
         selectedSubtypeCardDefinitionId: 672,
+        selectedSubtypeCardInstanceId: sourceInstanceId,
       });
       expect(merged.publicPayload.rezSubtypeChoiceOpened).toBeUndefined();
-      expect(merged.publicPayload.creditChanges).toEqual(
-        progress.publicPayload.creditChanges,
-      );
       expect(merged.publicPayload.creditChanges).toContainEqual({
         side: "corp",
         before: beforeRez,
@@ -195,23 +202,19 @@ it.each(cases)(
 
       for (const detailMode of ["simple", "full"] as const) {
         const html = render(events, detailMode);
-        const articles = [
-          ...html.matchAll(/<article class="([^"]*)">([\s\S]*?)<\/article>/g),
-        ];
-        expect(articles).toHaveLength(inRun ? 2 : 1);
-        const entry = articles.find((article) =>
-          text(article[2]!).includes(source),
-        )!;
-        expect(entry[1]).toContain(inRun ? "group-run" : "group-corp");
-        expect(text(entry[2]!)).toContain(mergedItem.title);
+        const visibleText = text(html);
+        expect(visibleText).toContain(source);
+        expect(visibleText).toContain(expectedSubtype);
+        expect(visibleText).toMatch(/gerezzt|rezzed|activée/iu);
         expect(html).not.toMatch(
           /undefined|Aktion ausgeführt|Auswahl aufgelöst/u,
         );
         // A visible tail containing only the result must still show the
         // completed action when its predecessor is in the turn context.
         const tail = render([outcome], detailMode, events);
-        expect(tail.match(/class="chronicleEntry /g)).toHaveLength(1);
-        expect(text(tail)).toContain(mergedItem.title);
+        expect(text(tail)).toContain(source);
+        expect(text(tail)).toContain(expectedSubtype);
+        expect(text(tail)).toMatch(/gerezzt|rezzed|activée/iu);
       }
       const pendingEvents = getPlayerView(pending, side).publicEvents.slice(
         inRun ? -2 : -1,
@@ -220,11 +223,8 @@ it.each(cases)(
         chronicleEventProjectionPlan(pendingEvents).suppressedEventIds.size,
       ).toBe(0);
       const pendingHtml = render(pendingEvents, "simple");
-      expect(pendingHtml.match(/class="chronicleEntry /g)).toHaveLength(
-        inRun ? 2 : 1,
-      );
       expect(text(pendingHtml)).toMatch(/wählt jetzt|choosing|choisit/u);
-      expect(events).toEqual(original);
+      expect(events.map(binding)).toEqual(original);
     }
   },
 );

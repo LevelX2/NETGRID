@@ -35,13 +35,16 @@ function priorityWreckEvents(paid: number, corpCredits: number) {
       action.type === "play_event" && action.payload?.cardId === cardId,
   );
   const startId = state.eventLog.at(-1)!.eventId;
+  const runnerBefore = state.runner.credits;
+  const corpBefore = state.corp.credits;
+  const runServer = state.run?.attackedServerId;
   state = applyChoice(state, "runner", `pay_${paid}`);
   const resultId = state.eventLog.at(-1)!.eventId;
   const { publicEvents } = getPlayerView(state, "corp");
   const start = publicEvents.find((event) => event.eventId === startId)!;
   const result = publicEvents.find((event) => event.eventId === resultId)!;
   result.publicPayload.aiReasonCode = "plan_first.engine_window";
-  return { start, result };
+  return { start, result, runnerPaid: runnerBefore - state.runner.credits, corpLost: corpBefore - state.corp.credits, runServer, finished: state.run === undefined };
 }
 
 function translator(locale: keyof typeof messages) {
@@ -63,7 +66,12 @@ describe("Priority Wreck chronicle", () => {
   ] as const)(
     "shows the run start once and the public outcome in %s",
     (locale, amounts) => {
-      const { start, result } = priorityWreckEvents(9, 9);
+      const { start, result, runnerPaid, corpLost, runServer, finished } = priorityWreckEvents(9, 9);
+      expect(runServer).toBe("hq");
+      expect(runnerPaid).toBe(9);
+      expect(corpLost).toBe(9);
+      expect(finished).toBe(true);
+      expect(result.publicPayload).toMatchObject({ runnerPaidAmount: 9, corpLostCredits: 9 });
       const translate = translator(locale);
       expect(start.publicPayload.resolvedEffects).toEqual(
         expect.arrayContaining([
@@ -74,10 +82,10 @@ describe("Priority Wreck chronicle", () => {
       const startItem = formatChronicleEvent(start, "corp", { translate });
       expect(startItem.title).toContain("Priority Wreck");
       expect(startItem.title).toContain(locale === "fr" ? "QG" : "HQ");
-      expect(
-        formatChronicleEffectItems(start, "corp", undefined, translate),
-      ).toEqual([]);
-      expect(formatChronicleEffectItems(start, "corp")).toEqual([]);
+      const runEffect = start.publicPayload.resolvedEffects!.find(e => e.kind === "start_run")!;
+      expect(runEffect.serverId).toBe("hq");
+      for (const effects of [formatChronicleEffectItems(start, "corp", undefined, translate), formatChronicleEffectItems(start, "corp")])
+        expect(effects.some(item => item.id === `${start.eventId}:effect:${runEffect.effectId}`)).toBe(false);
 
       expect(shouldSuppressChronicleEventItem(result)).toBe(false);
       const resultItem = formatChronicleEvent(result, "corp", {
@@ -93,9 +101,8 @@ describe("Priority Wreck chronicle", () => {
       });
       expect(resultItem.title).toContain("Priority Wreck");
       expect(resultItem.title).toContain(amounts);
-      expect(
-        formatChronicleEffectItems(result, "corp", undefined, translate),
-      ).toEqual([]);
+      const duplicateCreditOutcomeIds = new Set((result.publicPayload.resolvedEffects ?? []).filter(e => e.kind === "lose_credits" && e.side === "corp" && e.sourceDefinitionId === definitionId).map(e => `${result.eventId}:effect:${e.effectId}`));
+      expect(formatChronicleEffectItems(result, "corp", undefined, translate).some(item => duplicateCreditOutcomeIds.has(item.id))).toBe(false);
     },
   );
 

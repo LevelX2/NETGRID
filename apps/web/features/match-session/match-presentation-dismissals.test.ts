@@ -56,6 +56,16 @@ function event(
   };
 }
 
+function accessFacts(events: readonly PublicGameEvent[]) {
+  return events.map(({ eventId, historyRevision, publicPayload }) => ({
+    eventId, historyRevision, cardDefinitionId: publicPayload.cardDefinitionId,
+    actionType: publicPayload.actionType,
+  }));
+}
+function eventBinding(event: PublicGameEvent) {
+  return { eventId: event.eventId, historyRevision: event.historyRevision };
+}
+
 const access = event(10, "access_card", {
   cardDefinitionId: 552,
   title: "Setup!",
@@ -135,7 +145,9 @@ describe("multiaccess continuation", () => {
     update([access, resolved]);
     update([access, resolved]);
     expect(submitAction).toHaveBeenCalledOnce();
-    expect(submitAction).toHaveBeenCalledWith(offer);
+    expect(submitAction).toHaveBeenCalledWith(expect.objectContaining({
+      actionId: offer.actionId, type: offer.type, side: offer.side, expiresAtStateVersion: offer.expiresAtStateVersion,
+    }));
     expect(storage.setItem).not.toHaveBeenCalled();
 
     update([next]);
@@ -150,12 +162,12 @@ describe("multiaccess continuation", () => {
       next,
     ]);
     expect(
-      appendPendingAccessPresentationEvents(
+      accessFacts(appendPendingAccessPresentationEvents(
         [],
         [next],
         dismissedAccessEventIds,
-      ),
-    ).toEqual([next]);
+      )),
+    ).toEqual(accessFacts([next]));
   });
 
   it("cancels the old continuation if Undo has reused its event number", () => {
@@ -185,8 +197,8 @@ describe("presentation acknowledgements after game recovery", () => {
   it("restores confirmed access and reveal windows before deriving the resumed presentation", () => {
     const storage = memoryStorage();
     const original = open(storage);
-    expect(retainedAccessRevealEvent([access], null)).toBe(access);
-    expect(retainedExposeReviewEvent(events, null)).toBe(expose);
+    expect(retainedAccessRevealEvent([access], null)).toMatchObject(eventBinding(access));
+    expect(retainedExposeReviewEvent(events, null)).toMatchObject(eventBinding(expose));
     original.dismissAccess(access);
     original.dismissExpose(expose.eventId, events);
     original.dismissSuccessfulRun(successfulRun.eventId, events);
@@ -229,7 +241,7 @@ describe("presentation acknowledgements after game recovery", () => {
     );
     expect(
       retainedExposeReviewEvent(events, resumed.dismissedExposeReviewEventId),
-    ).toBe(expose);
+    ).toMatchObject(eventBinding(expose));
     expect(
       latestSuccessfulRunOutcomePresentation(
         events,
@@ -241,14 +253,14 @@ describe("presentation acknowledgements after game recovery", () => {
         [access, nextAccess],
         resumed.dismissedAccessEventIds.at(-1) ?? null,
       ),
-    ).toBe(nextAccess);
+    ).toMatchObject(eventBinding(nextAccess));
     expect(
-      appendPendingAccessPresentationEvents(
+      accessFacts(appendPendingAccessPresentationEvents(
         [],
         [access, nextAccess],
         resumed.dismissedAccessEventIds,
-      ),
-    ).toEqual([nextAccess]);
+      )),
+    ).toEqual(accessFacts([nextAccess]));
   });
 
   it("does not write an empty acknowledgement when initially loading or reopening a game", () => {

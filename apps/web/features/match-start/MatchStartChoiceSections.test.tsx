@@ -66,13 +66,13 @@ describe("match start play modes", () => {
     }
   });
 
-  it("uses the human side for a saved AI-vs-AI start when the server closes that mode", () => {
+  it.each(["corp", "runner"] as const)("uses human side %s for a saved AI-vs-AI start when the server closes that mode", (side) => {
     const stored = guestMatchSetupSettings(
       parseMatchStartSettingsFromStorage(
         JSON.stringify({
           v: 1,
           playMode: "ai_vs_ai",
-          humanAiSideSelection: "corp",
+          humanAiSideSelection: side,
         }),
       ),
     );
@@ -81,8 +81,9 @@ describe("match start play modes", () => {
     expect(playMode).toBe("human_vs_ai");
     expect(deriveMatchStart({ ...stored, playMode }).createRequest).toEqual({
       playMode: "human_vs_ai",
-      hostSide: "corp",
-      humanSide: "corp",
+      hostSide: side,
+      humanSide: side,
+      ...(side === "runner" ? { corpAiVariant: "oldboy" } : {}),
     });
     expect(availablePlayMode("human_vs_human", false)).toBe("human_vs_human");
   });

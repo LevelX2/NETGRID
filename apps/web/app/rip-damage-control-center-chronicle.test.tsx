@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -66,7 +67,10 @@ it.each([
       choiceOptionPresentationLabel(choice, option, locale, cards, view),
     ).toContain(label);
     expect(getPlayerView(trashed, "runner").pendingChoice).toBeUndefined();
-    const after = applyChoice(trashed, "corp", "publicity:4");
+    expect(trashed.corp.badPublicity).toBe(5);
+    const after = applyChoice(trashed, "corp", option.id);
+    expect(after.corp.badPublicity).toBe(trashed.corp.badPublicity - 4);
+    expect(after.pendingChoice).toBeUndefined();
     for (const side of ["corp", "runner"] as const) {
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -81,10 +85,8 @@ it.each([
             onFocusCard={() => {}}
           />
         </IntlProvider>,
-      )
-        .replace(/<[^>]+>/gu, " ")
-        .replace(/\s+/gu, " ");
-      expect(html).toContain(event);
+      );
+      expect(spacedMarkupText(html)).toContain(event);
     }
     f.state.purgeableRunnerVirusCounters = { corp: { thought: 1 } };
     const virus = activateDamageControl(

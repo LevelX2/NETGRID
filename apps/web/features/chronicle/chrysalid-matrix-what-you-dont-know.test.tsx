@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import { exposed } from "../../../../tests/chrysalid-matrix/what-you-dont-know/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -30,10 +31,11 @@ it.each(
     );
     expect(receipt?.publicPayload.scopedFortExposureCount).toBe(2);
     expect(receipt?.publicPayload.exposedServerIds).toBe("r1,r1");
+    expect(receipt?.publicPayload.exposedPositionKeys).toBe("ice:0,ice:1");
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[receipt!]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -44,10 +46,10 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       locale === "de" ? "Was du nicht weißt" : "What You Don’t Know",
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       {
         de: "2 Karten wurden exponiert",
         en: "2 cards were exposed",

@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createRef } from "react";
@@ -97,7 +98,7 @@ it.each(["de", "en", "fr"] as const)(
         const action = view.legalActions.find(
           (a) => a.type === "rez_ice" && a.payload?.cardId === f.target,
         )!;
-        expect(action.costs).toEqual([{ credits: Math.max(0, 6 - amount) }]);
+        expect(action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(Math.max(0, 6 - amount));
         const menu = renderToStaticMarkup(
           <IntlProvider
             locale={locale}
@@ -119,15 +120,18 @@ it.each(["de", "en", "fr"] as const)(
           boardCardActionLabel(view, action, presentations, locale),
         );
         if (amount < 6) {
-          expect(menu).toContain('data-testid="cost-chips"');
-          expect(menu).toContain(actionCostChips(action, locale)[0]!.label);
-        } else expect(menu).not.toContain('data-testid="cost-chips"');
+          expect(accessibleCreditText(menu)).toContain(actionCostChips(action, locale).find((chip) => chip.kind === "credit")!.label);
+        } else expect(actionCostChips(action, locale).some((chip) => chip.kind === "credit")).toBe(false);
       }
       const rezzed = apply(
         state,
         offer(state, "corp", "rez_ice", (a) => a.source === f.target),
       );
+      expect(state.corp.credits - rezzed.corp.credits).toBe(Math.max(0, 6 - amount));
+      expect(rezzed.cardInstances[f.target!]!.rezzed).toBe(true);
       const declined = apply(state, offer(state, "corp", "decline_rez"));
+      expect(declined.corp.credits).toBe(state.corp.credits);
+      expect(declined.cardInstances[f.target!]!.rezzed).toBe(false);
       const ended = resolveRelay(f.state, []);
       const noTarget = resolveRelay(encounter(false).state, []);
       const outcomes: Array<
@@ -181,6 +185,10 @@ it.each(["de", "en", "fr"] as const)(
               (c) => c.status === status,
             );
           expect(change, status).toBeDefined();
+          expect(change!.sourceDefinitionId).toBe(1249);
+          expect(change!.serverId).toBe("hq");
+          if (status === "consumed") expect(change!.applied).toBe(Math.min(6, amount));
+          if (status === "prepared") expect(change!.targetDefinitionId).toBeUndefined();
           const title = formatChronicleEvent(event, side, {
             translate,
             cardPresentationsById: presentations,

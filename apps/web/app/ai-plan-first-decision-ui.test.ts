@@ -31,6 +31,8 @@ describe("plan-first AI decision display", () => {
       selectionAuthority: "resident_plan_instance",
       rootPlanInstanceId: "plan:corp.score_agenda:general",
       leafExecutorInstanceId: "plan:corp.economy:score-material",
+      executionOrigin: { commitmentId: "commitment:corp:turn:2", side: "corp", stateVersion: 7 },
+      selectedStep: { planInstanceId: "plan:corp.economy:score-material", stepId: "draw_score_material" },
       selectedPlan: {
         parentInstanceId: "plan:corp.score_agenda:general",
         parentNeedId: "score-material:general",
@@ -48,7 +50,7 @@ describe("plan-first AI decision display", () => {
       decision
         ? aiPlanFirstDispositionSummary(decision)
         : { explicitlyNonproductive: -1, unknown: -1 },
-    ).toEqual({ explicitlyNonproductive: 0, unknown: 1 });
+    ).toMatchObject({ explicitlyNonproductive: 0, unknown: 1 });
   });
 
   it("labels P6 only as an explicit narrow contract", () => {

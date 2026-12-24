@@ -1,4 +1,4 @@
-import { markupText } from "../test-utils/markup";
+import { markupText, accessibleCreditText, markupElementTexts } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -49,7 +49,11 @@ it.each(["de", "en", "fr"] as const)(
     const source = presentations[711]!.title;
     const target = presentations[442]!.title;
     const f = fixture(442);
-    const pumped = apply(f.state, offer(f.state, "pump_breaker"));
+    expect(f.state.run?.encounteredIceId).toBe(f.target);
+    expect(getPlayerView(f.state, "runner").legalActions.some((a) => a.source === f.source && a.type === "break_subroutine")).toBe(false);
+    const pumped = apply(f.state, offer(f.state, "pump_breaker", (a) => a.source === f.source));
+    expect(pumped.runner.credits).toBe(f.state.runner.credits - 2);
+    expect(pumped.run?.brokenSubroutineIndexes).toEqual([]);
     const native = getPlayerView(pumped, "runner");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const actions = view.legalActions.filter((a) => a.source === f.source);
@@ -89,13 +93,20 @@ it.each(["de", "en", "fr"] as const)(
       );
       const rendered = markupText(markup);
       for (const label of labels) expect(rendered).toContain(label);
-      expect(markup.match(/role="menuitem"/g)).toHaveLength(7);
+      expect(markupElementTexts(markup, "button", { name: "role", value: "menuitem" })).toHaveLength(7);
       expect(actions).toEqual(original);
     }
 
     let state = pumped;
-    state = apply(state, breakOffer(state, 1));
-    state = apply(state, breakOffer(state, 2));
+    const single = breakOffer(state, 1);
+    state = apply(state, single);
+    expect(state.runner.credits).toBe(pumped.runner.credits - 1);
+    expect(state.run?.brokenSubroutineIndexes.slice().sort()).toEqual(single.subroutineIndexes!.slice().sort());
+    const pair = breakOffer(state, 2);
+    expect(pair.subroutineIndexes?.some((i) => state.run!.brokenSubroutineIndexes.includes(i))).toBe(false);
+    const beforePair = state;
+    state = apply(state, pair);
+    expect(state.runner.credits).toBe(beforePair.runner.credits - 1);
     expect(state.runner.credits).toBe(f.state.runner.credits - 4);
     expect(state.run?.brokenSubroutineIndexes).toEqual([0, 1, 2]);
     assertReplay(f.beforeRun, state);
@@ -150,11 +161,7 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      const rendered = markupText(html
-        .replace(
-          /<span\b(?=[^>]*\brole="img")(?=[^>]*\bdata-credit-amount=)[^>]*\baria-label="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
-          "$1",
-        ));
+      const rendered = accessibleCreditText(html);
       for (const item of items) expect(rendered).toContain(item.title);
       expect(rendered).not.toMatch(
         /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,

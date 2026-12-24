@@ -11,6 +11,8 @@ describe("recent result UI helpers", () => {
   it("formats single-game match points like the result window contract", () => {
     expect(singleRecentMatchPoints("runner", "runner", 7)).toBe(10);
     expect(singleRecentMatchPoints("runner", "corp", 3)).toBe(3);
+    expect(singleRecentMatchPoints("corp", "corp", 5)).toBe(10);
+    expect(singleRecentMatchPoints("corp", "runner", 6)).toBe(6);
     expect(singleRecentMatchPoints("draw", "corp", 4)).toBe(4);
   });
 
@@ -33,7 +35,10 @@ describe("recent result UI helpers", () => {
       },
     } satisfies Pick<ApiRecentSeriesResult, "outcome" | "players">;
 
-    expect(recentSeriesWinnerLabel(result)).toBe("Ludwig gewinnt die Serie");
+    expect(recentSeriesWinnerLabel(result)).toContain(result.players.player_a.displayName);
+    const otherWinner = recentSeriesWinnerLabel({ ...result, outcome: "player_b" });
+    expect(otherWinner).toContain(result.players.player_b.displayName);
+    expect(otherWinner).not.toContain(result.players.player_a.displayName);
     expect(recentSeriesWinnerLabel({ ...result, outcome: "draw" })).toBe(
       "Serie unentschieden",
     );

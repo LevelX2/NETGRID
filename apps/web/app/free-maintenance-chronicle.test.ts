@@ -22,18 +22,30 @@ it.each(["de", "en", "fr"] as const)("presents the real %s choice, repair and de
   const installed = apply(f.state, "runner", (a) => a.type === "install_card" && a.source === target);
   installed.cardInstances[target]!.maintenance = true;
   const pending = play(installed, f.sources[0]!);
-  expect(choicePromptPresentationLabel(getPlayerView(pending, "runner").pendingChoice!, locale)).toBe(prompts[locale]);
+  const choice = getPlayerView(pending, "runner").pendingChoice!;
+  expect(choicePromptPresentationLabel(choice, locale)).toBe(prompts[locale]);
+  expect(choice.options.some((option) => option.card?.instanceId === target)).toBe(true);
+  expect(pending.cardInstances[target]!.maintenance).toBe(true);
   const source = locale === "de" ? "Nur eine Kleinigkeit" : "Just a Small Favor";
   const targetTitle = locale === "de" ? "Briefkasten Null" : "Mailbox Zero";
   const cards = { 718: { title: source }, 689: { title: targetTitle } };
   for (const [option, key] of [[target, "freeMaintenanceDone"], ["decline", "freeMaintenanceDeclined"]] as const) {
     const final = applyChoice(pending, "runner", option);
+    expect(final.cardInstances[target]!.maintenance === true).toBe(option === "decline");
+    expect(final.runner.credits).toBe(pending.runner.credits);
+    expect(final.runner.clicks).toBe(pending.runner.clicks);
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(final, side).publicEvents.at(-1)!;
       expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+      expect(event.publicPayload).toMatchObject({
+        freeMaintenanceSourceDefinitionId: 718,
+        freeMaintenanceResolved: option !== "decline",
+      });
+      expect(event.publicPayload.freeMaintenanceTargetDefinitionId).toBe(option === "decline" ? undefined : 689);
       const item = formatChronicleEvent(event, side, { translate: t, cardPresentationsById: cards });
       const lines = formatChronicleEffectItems(event, side, cards, t);
-      expect(JSON.stringify({ item, lines })).toContain(t(`details.${key}`, { source, target: targetTitle }));
+      const displayed = [item, ...lines].flatMap((line) => [line.title, line.description ?? ""]);
+      expect(displayed.some((text) => text.includes(t(`details.${key}`, { source, target: targetTitle })))).toBe(true);
     }
   }
 });

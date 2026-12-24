@@ -130,13 +130,12 @@ it.each(
           maxSelections: maxTaken,
           cardSearchPresentation: { costPerTaken },
         });
-        state = applyChoices(
-          state,
-          "runner",
-          mode === "take"
-            ? [top[1], top[3]].slice(0, maxTaken).map((id) => `card_${id}`)
-            : [],
-        );
+        const takenIds = mode === "take" ? [top[1]!, top[3]!].slice(0, maxTaken) : [];
+        const beforeCredits = state.runner.credits;
+        state = applyChoices(state, "runner", takenIds.map((id) => `card_${id}`));
+        expect(state.runner.credits).toBe(beforeCredits - takenIds.length * costPerTaken);
+        for (const id of top) expect(state.runner.grip.includes(id)).toBe(takenIds.includes(id));
+        const orderedIds = state.pendingChoice!.options.slice().reverse().map((option) => String(option.value));
         const orderedOffer = buildMatchPlayerOffer(
           getPlayerView(state, "runner"),
         );
@@ -189,7 +188,7 @@ it.each(
           }),
         );
         for (let index = 0; index < choice.maxSelections; index++) {
-          expect(cardChoiceOrderBadge(choice, index, choiceTranslate)).toEqual({
+          expect(cardChoiceOrderBadge(choice, index, choiceTranslate)).toMatchObject({
             label: String(index + 1),
             ariaLabel: choiceTranslate("order.bottomGroupPosition", {
               position: index + 1,
@@ -214,6 +213,8 @@ it.each(
         });
         if (!ordered.ok) throw Error(ordered.error.message);
         state = ordered.state;
+        expect(state.runner.stack.slice(-orderedIds.length)).toEqual(orderedIds);
+        expect(state.pendingChoice).toBeUndefined();
       }
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(before);
@@ -281,8 +282,7 @@ it.each(
               />
             </IntlProvider>,
           );
-          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+          expect(chronicleEventProjectionPlan(events.slice(0, length)).suppressedEventIds.size).toBe(length - 1);
           const rendered = plain(html);
           for (const id of [591, 227, 381])
             expect(rendered).not.toContain(presentations[id]!.title);
@@ -291,9 +291,10 @@ it.each(
           );
           const title = html.match(/<strong>([\s\S]*?)<\/strong>/)![1]!;
           const taken = mode === "take" && length > 1 ? maxTaken : 0;
-          expect(title.match(/class="chronicleCardName /g)).toHaveLength(
-            1 + taken,
-          );
+          const shownTitle = plain(title);
+          for (const id of [668, 1236].slice(0, taken))
+            expect(shownTitle).toContain(presentations[id]!.title);
+          if (!taken) expect(shownTitle).not.toContain(presentations[668]!.title);
           return plain(title);
         };
         for (const detailMode of ["simple", "full"] as const) {

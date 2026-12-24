@@ -14,12 +14,13 @@ import {
 
 describe("action payload ability compatibility", () => {
   it("prefers stable abilityId over legacy release payload fields", () => {
-    expect(
-      payloadAbilityId({
-        abilityId: "stable_program_install_action_bundle",
-        v1922RunnerEventAbility: "legacy_program_install_action_bundle",
-      }),
-    ).toBe("stable_program_install_action_bundle");
+    const payload = {
+      abilityId: "stable_program_install_action_bundle",
+      v1922RunnerEventAbility: "legacy_program_install_action_bundle",
+    };
+    expect(payloadAbilityId(payload)).toBe("stable_program_install_action_bundle");
+    expect(actionHasAbility({ payload }, payload.abilityId)).toBe(true);
+    expect(actionHasAbility({ payload }, payload.v1922RunnerEventAbility)).toBe(false);
   });
 
   it("keeps legacy payload fields and hidden-zone actions as fallback", () => {

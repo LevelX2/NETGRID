@@ -30,13 +30,9 @@ const CITY_SURVEILLANCE_ID = 525;
 const messages = { de, en, fr };
 
 describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
-  it.each([
-    ["de", "1 Karte gezogen", "2 Karten gezogen"],
-    ["en", "drew 1 card", "drew 2 cards"],
-    ["fr", "1 carte piochées", "2 cartes piochées"],
-  ] as const)(
+  it.each(["de", "en", "fr"] as const)(
     "reports completed draws at the play checkpoint and preserves the tax continuation in %s",
-    (locale, drawText, plannedDrawText) => {
+    (locale) => {
       let state = toRunnerTurn(
         createGameAfterSetup({
           seed: `panzer-city-chronicle-${count}`,
@@ -92,6 +88,8 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
       expect(decisions).toBe(count);
       expect(state.runner.stack).toHaveLength(0);
       expect(state.runner.grip).toHaveLength(gripBefore - 1 + count);
+      for (const id of drawnIds) expect(state.runner.grip).toContain(id);
+      expect(state.runner.heap).toContain(panzerId);
       expect(state.runner.credits).toBe(10 - 1 + 4 - count);
       expect(state.runner.tags).toBe(0);
       expect(state.runnerDrawSequence).toBeUndefined();
@@ -107,6 +105,8 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
           throw error;
         },
       }) as unknown as ChronicleTranslate;
+      const drawText = translate("details.compactDraw", { amount: 1 });
+      const plannedDrawText = translate("details.compactDraw", { amount: 2 });
       const cardPresentationsById = Object.fromEntries(
         listPublicCardViews().map((card) => [
           card.cardDefinitionId,
@@ -126,6 +126,7 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
         expect(play.publicPayload.resolvedEffects).toContainEqual(
           expect.objectContaining({ kind: "draw_cards", amount: 1 }),
         );
+        // Synthetic reason metadata tests independence from AI narration.
         const presentedPlay = {
           ...play,
           publicPayload: {
@@ -133,13 +134,27 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
             aiReasonCode: "plan_first.engine_window",
           },
         };
-        const item = formatChronicleEvent(presentedPlay, side, { translate });
+        const item = formatChronicleEvent(presentedPlay, side, {
+          translate,
+          cardPresentationsById,
+        });
         expect(item.title).toContain(drawText);
         expect(item.title).not.toContain(plannedDrawText);
-        expect(item.title).toContain("Panzer Run");
+        expect(item.title).toContain(
+          cardPresentationsById[PANZER_RUN_ID]!.title,
+        );
         expect(
-          formatChronicleEffectItems(presentedPlay, side, undefined, translate),
-        ).toEqual([]);
+          formatChronicleEffectItems(
+            presentedPlay,
+            side,
+            undefined,
+            translate,
+          ).some(
+            (effect) =>
+              effect.title.includes(drawText) ||
+              effect.title.includes(plannedDrawText),
+          ),
+        ).toBe(false);
 
         const taxEvents = sequence.filter(
           (event) => event.publicPayload.drawTaxDecision === "pay",

@@ -6,6 +6,7 @@ import { autogryndBreakFixture } from "../../../tests/cards/autogrynd/fixture";
 import {
   apply,
   applyChoice,
+  cardCounterAmount,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
@@ -46,6 +47,10 @@ it.each([
         "runner",
         (a) => a.type === "break_subroutine" && a.source === f.breaker,
       );
+      expect(broken.runner.credits).toBe(f.encounter.runner.credits - 1);
+      expect(cardCounterAmount(broken, f.stealth[0]!, "bit")).toBe(
+        copies === 1 ? 1 : 2,
+      );
       for (const side of ["runner", "corp"] as const) {
         const event = getPlayerView(broken, side).publicEvents.at(-1)!;
         const item = formatChronicleEvent(event, side, {
@@ -54,10 +59,23 @@ it.each([
         });
         expect(item.title).toContain(cardPresentationsById[1179]!.title);
         expect(item.description).toContain(copies === 1 ? lost : pending);
+        expect(item.description).toContain(
+          translate(
+            copies === 1
+              ? "event.postBreakStealthLost"
+              : "event.postBreakStealthPending",
+            { amount: 1 },
+          ),
+        );
       }
       if (copies === 2) {
-        const target = broken.pendingChoice!.options[0]!;
+        expect(getPlayerView(broken, "corp").pendingChoice).toBeUndefined();
+        const target = broken.pendingChoice!.options.find(
+          (option) => option.value === f.stealth[1],
+        )!;
         const done = applyChoice(broken, "runner", target.id);
+        expect(cardCounterAmount(done, f.stealth[0]!, "bit")).toBe(2);
+        expect(cardCounterAmount(done, f.stealth[1]!, "bit")).toBe(1);
         for (const side of ["runner", "corp"] as const) {
           const event = getPlayerView(done, side).publicEvents.at(-1)!;
           const item = formatChronicleEvent(event, side, {
@@ -66,6 +84,16 @@ it.each([
           });
           expect(item.title).toContain(cardPresentationsById[1179]!.title);
           expect(item.title).toContain(choice);
+          expect(event.publicPayload.postBreakStealthLoss).toBe(1);
+          expect(item.title).toMatch(/\b1\b/);
+          const chosenDefinition =
+            done.cardInstances[f.stealth[1]!]!.definitionId;
+          expect(item.title).not.toContain(
+            cardPresentationsById[chosenDefinition]!.title,
+          );
+          expect(item.description ?? "").not.toContain(
+            cardPresentationsById[chosenDefinition]!.title,
+          );
           expect(JSON.stringify(item)).not.toContain(target.id);
         }
       }

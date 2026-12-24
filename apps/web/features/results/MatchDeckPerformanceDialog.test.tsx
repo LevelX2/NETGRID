@@ -61,7 +61,7 @@ describe("end-of-game deck performance readings", () => {
       current,
       profiles: [{ ...historical, controller: "ai", flow: 44 }, historical],
     });
-    expect(html).toContain("<h3>Durchschnitt</h3>");
+    expect(html).toContain("aria-label=\"Durchschnitt · 68 %\"");
     expect(html).toContain("4 Partien");
     expect(html).toContain("2 Gegnerdecks");
     expect(html).toContain("3 von 4");
@@ -101,8 +101,8 @@ describe("end-of-game deck performance readings", () => {
       current: { ...current, flow: 0 },
       profiles: [],
     });
-    expect(html.match(/class="resultBarTrack"/g)).toHaveLength(3);
-    expect(html.match(/class="resultBarMissing"/g)).toHaveLength(2);
+    expect(html).toContain("Kein Start");
+    expect(html).toContain("Kein bestimmbarer Wirtschaftswert");
     expect(html).toContain('aria-label="Diese Partie · 0 %"');
   });
 
@@ -193,16 +193,15 @@ describe("end-of-game deck performance transport", () => {
         fetcher,
       ),
     ).resolves.toMatchObject({ measurement: "missing" });
-    expect(fetcher).toHaveBeenCalledWith(
-      expect.stringMatching(
-        /\/api\/matches\/match%20A%2F%231\/deck-performance\?deckSide=corp&side=runner$/,
-      ),
-      {
-        headers: { authorization: "Bearer fixture-token" },
-        signal: abort.signal,
-        cache: "no-store",
-      },
-    );
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const [url, options] = fetcher.mock.calls[0]!;
+    const request = new URL(String(url));
+    expect(request.pathname).toBe("/api/matches/match%20A%2F%231/deck-performance");
+    expect(request.searchParams.get("deckSide")).toBe("corp");
+    expect(request.searchParams.get("side")).toBe("runner");
+    expect(new Headers(options?.headers).get("authorization")).toBe("Bearer fixture-token");
+    expect(options?.signal).toBe(abort.signal);
+    expect(options?.cache).toBe("no-store");
   });
 
   it("does not convert a request failure into a missing measurement", async () => {

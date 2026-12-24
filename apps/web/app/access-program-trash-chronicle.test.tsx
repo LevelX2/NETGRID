@@ -51,7 +51,9 @@ function accessedAmbush(programs: number[], counters: number) {
   );
   state.runner.credits = 20;
   state.corp.credits = 4;
-  for (const id of programs) installRunnerProgramForTest(state, id);
+  const installed = programs.map((id) =>
+    installRunnerProgramForTest(state, id),
+  );
   const source = putCorpRootInRemote(state, 535);
   state.cardInstances[source]!.advancementCounters = counters;
   const initial = structuredClone(state);
@@ -81,7 +83,7 @@ function accessedAmbush(programs: number[], counters: number) {
   }
   const resolved = state;
   state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
-  return { initial, rezzed, opened, resolved, finished: state };
+  return { initial, rezzed, opened, resolved, finished: state, installed };
 }
 
 it.each(["de", "en", "fr"] as const)(
@@ -119,7 +121,16 @@ it.each(["de", "en", "fr"] as const)(
       const trashedIds = f.resolved.runner.heap.map(
         (id) => f.resolved.cardInstances[id]!.definitionId,
       );
-      expect(trashedIds).toHaveLength(Math.min(programs.length, counters));
+      const expectedTrashed = f.installed.slice(0, counters);
+      expect(f.resolved.runner.heap).toHaveLength(expectedTrashed.length);
+      for (const id of f.installed) {
+        expect(f.resolved.runner.heap.includes(id)).toBe(
+          expectedTrashed.includes(id),
+        );
+        expect(f.resolved.runner.rig.programs.includes(id)).toBe(
+          !expectedTrashed.includes(id),
+        );
+      }
       expect(f.rezzed.runner.heap).toHaveLength(0);
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(f.resolved, side).publicEvents.at(-1)!;
@@ -129,10 +140,19 @@ it.each(["de", "en", "fr"] as const)(
           cardPresentationsById: presentations,
         });
         expect(item.title).toContain(source);
-        if (locale === "de" && counters === 1 && programs.length === 2)
-          expect(item.title).toBe(
-            "Experimentelle KI (1 Entwicklungsmarker) beim Zugriff ausgelöst: 1 Programm getrasht (Keil).",
+        if (trashedIds.length > 0) {
+          expect(item.title).toContain(
+            translate("details.accessTrashCounters", { count: counters }),
           );
+          expect(item.title).toContain(
+            translate("details.accessTrashTargets_program", {
+              count: trashedIds.length,
+            }),
+          );
+        }
+        for (const id of programs.filter((id) => !trashedIds.includes(id))) {
+          expect(item.title).not.toContain(presentations[id]!.title);
+        }
         for (const id of trashedIds) {
           expect(publicChronicleCardDefinitionIds(event)).toContain(id);
           expect(item.title).toContain(presentations[id]!.title);
@@ -181,29 +201,17 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const titles = [...html.matchAll(/<strong>(.*?)<\/strong>/gs)].map(
-              (m) => markupText(m[1]!),
-            );
-            const trashTitle = titles.filter(
-              (title) =>
-                trashedIds.length > 0 &&
-                trashedIds.every((id) =>
-                  title.includes(presentations[id]!.title),
-                ),
-            );
+            const visible = markupText(html);
             if (snapshot.pendingChoice) {
               const opening = formatChronicleEvent(events.at(-1)!, side, {
                 translate,
                 cardPresentationsById: presentations,
               });
-              expect(titles).toContain(opening.title);
-              expect(trashTitle).toHaveLength(0);
+              expect(visible).toContain(opening.title);
+              expect(visible).not.toContain(item.title);
             } else if (trashedIds.length) {
-              expect(
-                trashTitle,
-                `${locale}/${side}/${detailMode}/${programs}/${counters}: ${JSON.stringify(titles)}`,
-              ).toHaveLength(1);
-              expect(trashTitle[0]).toContain(source);
+              // Check the rendered semantic entry, not its heading tag.
+              expect(visible.split(item.title).length - 1).toBe(1);
             }
             expect(events).toEqual(original);
           }

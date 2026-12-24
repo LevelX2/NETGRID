@@ -24,6 +24,11 @@ it.each([
   (locale, messages) => {
     const f = softResetFixture();
     const next = apply(f.state, "runner", (a) => a.source === f.resetSource);
+    const stock = (id: string) => next.cardInstances[id]!.counters?.bit ?? 0;
+    for (const id of [f.empty, f.partly, f.full, f.first]) expect(stock(id)).toBe(3);
+    expect(stock(f.nonStealth!)).toBe(0);
+    expect(stock(f.source)).toBe(0);
+    expect(next.runner.credits).toBe(f.state.runner.credits - 2);
     const t = createTranslator({ locale, messages, namespace: "Chronicle" });
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
@@ -33,11 +38,16 @@ it.each([
     );
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(next, side).publicEvents.slice(-1);
-      expect(
-        events[0]?.publicPayload.resolvedEffects?.filter(
-          (e) => e.sourceDefinitionId === softReset,
-        ),
-      ).toHaveLength(3);
+      const replenishments = events[0]?.publicPayload.resolvedEffects?.flatMap(e =>
+        e.sourceDefinitionId === softReset && e.counterMutation?.counterType === "bit" &&
+          e.counterMutation.scope.kind === "public_card"
+          ? [{ target: e.counterMutation.scope.cardInstanceId, amount: e.counterMutation.amount }]
+          : []) ?? [];
+      expect(replenishments.sort((a, b) => a.target.localeCompare(b.target))).toEqual([
+        { target: f.empty, amount: 3 },
+        { target: f.partly, amount: 2 },
+        { target: f.first, amount: 3 },
+      ].sort((a, b) => a.target.localeCompare(b.target)));
       for (const detailMode of ["simple", "medium", "full"] as const) {
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">

@@ -1,4 +1,5 @@
-import { markupText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl/core";
+import { accessibleCreditText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -24,11 +25,13 @@ it.each(
 )(
   "shows original scoring and actual credits despite later point payment to $side in $locale",
   ({ locale, side }) => {
+    expect(f.after.runner.credits - f.runner.runner.credits).toBe(12);
     const events = getPlayerView(f.after, side).publicEvents;
     const event = events.find(
       (e) => e.publicPayload.runnerLastCorpScorePayout === true,
     )!;
     expect(event.publicPayload).toMatchObject({
+      cardDefinitionId: 1067,
       runnerLastCorpScorePayoutCredits: 12,
       runnerLastCorpScoredPoints: 4,
     });
@@ -46,16 +49,19 @@ it.each(
         />
       </IntlProvider>,
     );
-    const text = markupText(html).replace(/\s+/gu, " ");
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+    const text = normalize(accessibleCreditText(html));
+    const details = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    const source = locale === "de" ? "Insiderhandel" : "Insider Trading";
     expect(text).toContain(
-      locale === "de" ? "Insiderhandel" : "Insider Trading",
-    );
-    expect(text).toContain(
-      {
-        de: "Im letzten Korp-Zug erzielte Agendapunkte: 4. Erhaltene Credits: 12",
-        en: "Agenda points scored last Corp turn: 4. Credits gained: 12",
-        fr: "points d’Agenda marqués au dernier tour de la Corpo : 4. Crédits gagnés : 12",
-      }[locale],
+      normalize(
+        details("runnerLastCorpScorePayout", { source, points: 4, gained: 12 }),
+      ),
     );
   },
 );

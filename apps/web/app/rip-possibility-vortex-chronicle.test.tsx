@@ -60,13 +60,13 @@ it.each([
       messages,
       namespace: "Cards.classification",
     });
-    expect(
-      formatCardTypeLine(
-        { type: card.cardType, subtypes: card.subtypes },
-        classify,
-        locale,
-      ),
-    ).toBe(line);
+    const typeLine = formatCardTypeLine(
+      { type: card.cardType, subtypes: card.subtypes },
+      classify,
+      locale,
+    );
+    for (const classification of line.split(/ [–/] /u))
+      expect(typeLine).toContain(classification);
     const view = getPlayerView(opened, "corp");
     for (const offerView of [view, buildMatchPlayerOffer(view)]) {
       const choice = offerView.pendingChoice!;
@@ -111,7 +111,10 @@ it.each([
       messages,
       namespace: "Chronicle.details",
     });
-    const none = advance(vortexEncounter({ amount: 0 }).encounter);
+    const absent = vortexEncounter({ amount: 0 });
+    const none = advance(absent.encounter);
+    expect(none.cardInstances[absent.breaker]!.counters?.rip ?? 0).toBe(absent.encounter.cardInstances[absent.breaker]!.counters?.rip ?? 0);
+    expect(none.cardInstances[absent.secondBreaker]!.counters?.rip ?? 0).toBe(absent.encounter.cardInstances[absent.secondBreaker]!.counters?.rip ?? 0);
     for (const side of ["runner", "corp"] as const) {
       const chronicle = (state: typeof opened, n: number) =>
         plain(
@@ -142,6 +145,9 @@ it.each([
         [pos.secondBreaker, 2],
       ] as const) {
         const resolved = applyChoice(opened, "corp", "card_" + id);
+        const other = id === pos.breaker ? pos.secondBreaker : pos.breaker;
+        expect(resolved.cardInstances[id]!.counters?.rip ?? 0).toBe(total);
+        expect(resolved.cardInstances[other]!.counters?.rip ?? 0).toBe(opened.cardInstances[other]!.counters?.rip ?? 0);
         expect(chronicle(resolved, 1)).toContain(
           expected("breakerRipCounterResult", {
             source: card.title,

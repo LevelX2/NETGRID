@@ -1,36 +1,76 @@
 import { readStylesheet } from "../test-utils/read-stylesheet";
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
+import type { ApiRecentGameResult, ApiRecentSeriesResult } from "@netgrid/shared";
+import de from "../messages/de.json";
+import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
 
-const recentGamesSource = readFileSync(
-  new URL("../features/recent/RecentGamesPanel.tsx", import.meta.url),
-  "utf8",
-);
+const standaloneId = "synthetic-standalone-match-0123456789";
+const seriesGameId = "synthetic-series-game-match-9876543210";
+const date = "2026-07-18T10:00:00Z";
+const standalone: ApiRecentGameResult = {
+  schemaVersion: "netgrid-match-result-v1", matchId: standaloneId,
+  matchStatus: "finished", matchMode: "human_vs_human", matchFormat: "single_game",
+  startedAt: date, finishedAt: date, winner: "runner", reason: "agenda_points",
+  runner: { displayName: "Ada", agendaPoints: 7 }, corp: { displayName: "Grace", agendaPoints: 2 },
+  actionCount: 9, runCount: 1, finalStateHash: "synthetic-hash", isPublic: false,
+};
+const series: ApiRecentSeriesResult = {
+  entryType: "series", resultId: "series-result", seriesId: "series-not-match", isPublic: false,
+  mode: "two_game_side_swap", status: "finished", matchMode: "human_vs_human",
+  matchFormat: "two_game_side_swap", startedAt: date, finishedAt: date, gamesPlayed: 1, gamesPlanned: 2,
+  outcome: "player_a", decision: "match_points",
+  players: {
+    player_a: { displayName: "Ada", matchPoints: 2, agendaPoints: 7, wins: 1 },
+    player_b: { displayName: "Grace", matchPoints: 0, agendaPoints: 2, wins: 0 },
+  },
+  games: [{
+    matchId: seriesGameId, isPublic: false, gameNumber: 1, finishedAt: date, winner: "runner",
+    reason: "agenda_points", runnerPlayer: "player_a", corpPlayer: "player_b",
+    runnerDisplayName: "Ada", corpDisplayName: "Grace", runnerAgendaPoints: 7, corpAgendaPoints: 2,
+    runnerMatchPoints: 2, corpMatchPoints: 0, finalStateHash: "synthetic-hash",
+  }],
+};
+function render(results: (ApiRecentGameResult | ApiRecentSeriesResult)[]) {
+  return parseFragment(renderToStaticMarkup(createElement(IntlProvider, {
+    messages: de, locale: "de", timeZone: "UTC", children: createElement(RecentGamesPanel, {
+      results, loading: false, error: "", updatedAt: null, accountMode: true, onRefresh: () => {},
+    }),
+  })));
+}
+function visibleText(node: DefaultTreeAdapterTypes.Node): string {
+  return "value" in node ? node.value : "childNodes" in node ? node.childNodes.map(visibleText).join(" ") : "";
+}
+function statusText(node: DefaultTreeAdapterTypes.Node): string[] {
+  return [
+    ...("attrs" in node && node.attrs.some((attr) => attr.name === "role" && attr.value === "status") ? [visibleText(node)] : []),
+    ...("childNodes" in node ? node.childNodes.flatMap(statusText) : []),
+  ];
+}
 const globalsCss = readStylesheet(new URL("./globals.css", import.meta.url));
 
 describe("recent game match IDs", () => {
   it("renders the complete standalone and series-game match IDs", () => {
-    expect(recentGamesSource).toContain("<MatchId matchId={result.matchId} />");
-    expect(recentGamesSource).toContain(
-      '<MatchId matchId={game.matchId} className="recentSeriesMatchId" />',
-    );
-    expect(recentGamesSource).toContain("<code>{matchId}</code>");
+    const text = visibleText(render([standalone, series]));
+    expect(text).toContain(standaloneId);
+    expect(text).toContain(seriesGameId);
   });
 
   it("keeps long identifiers readable without horizontal overflow", () => {
-    expect(globalsCss).toMatch(
-      /\.recentMatchId\s*\{[^}]*min-width:\s*0[^}]*flex-wrap:\s*wrap/s,
-    );
-    expect(globalsCss).toMatch(
-      /\.recentMatchId code\s*\{[^}]*max-width:\s*100%[^}]*overflow-wrap:\s*anywhere/s,
-    );
-    expect(globalsCss).toMatch(
-      /\.recentSeriesMatchId\s*\{[^}]*grid-column:\s*1 \/ -1/s,
-    );
+    const field = globalsCss.match(/\.recentMatchId\s*\{([^}]*)\}/s)?.[1];
+    const value = globalsCss.match(/\.recentMatchId code\s*\{([^}]*)\}/s)?.[1];
+    expect(field).toMatch(/min-width:\s*0/);
+    expect(field).toMatch(/flex-wrap:\s*wrap/);
+    expect(value).toMatch(/max-width:\s*100%/);
+    expect(value).toMatch(/overflow-wrap:\s*anywhere/);
   });
 
   it("surfaces missing result data instead of substituting another identifier", () => {
-    expect(recentGamesSource).toContain('t("missingMatchId")');
-    expect(recentGamesSource).toContain('role: "status" as const');
+    const missing = render([{ ...standalone, matchId: "" }]);
+    expect(statusText(missing).some((text) => text.includes(de.Games.recent.missingMatchId))).toBe(true);
+    expect(visibleText(missing)).not.toContain(standaloneId);
   });
 });

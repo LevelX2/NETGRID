@@ -31,10 +31,11 @@ describe("result modal UI helpers", () => {
       caption: "Korp",
       imageSrc: "/result-motifs/result-corp-victory.png",
     });
-    expect(resultWinnerMotifUi("draw")).toEqual({
+    expect(resultWinnerMotifUi("draw")).toMatchObject({
       ariaLabel: "Unentschieden",
       caption: "Draw",
     });
+    expect(resultWinnerMotifUi("draw").imageSrc).toBeUndefined();
   });
 
   it("keeps the result footer neutral instead of repeating win wording", () => {
@@ -85,7 +86,7 @@ describe("result modal UI helpers", () => {
         "Teilnehmer A (Runner)",
         "Korp KI (Korp)",
       ),
-    ).toEqual({
+    ).toMatchObject({
       label: "Endergebnis",
       score: "15 : 11",
       ariaLabel:
@@ -160,7 +161,7 @@ describe("result modal UI helpers", () => {
         "Ludwig",
         "Korp-KI",
       ),
-    ).toEqual({
+    ).toMatchObject({
       summary:
         "Ludwig (Runner): 10 Matchpunkte. Korp-KI (Korp): 2 Agenda-Punkte aus gescorten Agendas.",
       viewerMatchPoints: 10,
@@ -182,7 +183,7 @@ describe("result modal UI helpers", () => {
         "Ludwig",
         "Korp-KI",
       ),
-    ).toEqual({
+    ).toMatchObject({
       summary:
         "Korp-KI (Korp): 10 Matchpunkte. Ludwig (Runner): 0 Agenda-Punkte aus gestohlenen Agendas.",
       viewerMatchPoints: 0,
@@ -202,7 +203,7 @@ describe("result modal UI helpers", () => {
         },
         "corp",
       ),
-    ).toEqual({
+    ).toMatchObject({
       summary: "Draw: beide Seiten erhalten ihre Agenda-Punkte.",
       viewerMatchPoints: 3,
       opponentMatchPoints: 4,

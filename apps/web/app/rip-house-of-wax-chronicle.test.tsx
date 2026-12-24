@@ -1,3 +1,5 @@
+import { accessibleCreditText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -16,21 +18,44 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 it.each([
-  ["de", de, "Stärke 5", "2 Credits", "Stärke 0 beibehalten"],
-  ["en", en, "strength 5", "2 credits", "kept current strength 0"],
-  ["fr", fr, "force 5", "2 crédits", "force actuelle 0 conservée"],
+  ["de", de, "Stärke 5", "2 Credits"],
+  ["en", en, "strength 5", "2 credits"],
+  ["fr", fr, "force 5", "2 crédits"],
 ] as const)(
   "shows the chosen copy, total payment and free refusal in %s",
-  (locale, messages, strength, credits, decline) => {
+  (locale, messages, strength, credits) => {
     const f = waxEncounter();
+    const t = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle.details",
+    });
     const choice = getPlayerView(f.encounter, "corp").pendingChoice!;
     const o = choice.options.find((o) => o.value === f.copyTarget)!;
+    expect(o.metadata).toMatchObject({
+      targetCardInstanceId: f.copyTarget,
+      targetDefinitionId: oldSentry,
+      strength: 5,
+      creditCost: 2,
+    });
     expect(choiceOptionPresentationLabel(choice, o, locale)).toContain(
       strength,
     );
     expect(choiceOptionPresentationLabel(choice, o, locale)).toContain(credits);
     const yes = applyChoice(f.encounter, "corp", o.id);
     const no = applyChoice(f.encounter, "corp", "decline");
+    expect(yes.corp.credits).toBe(f.encounter.corp.credits - 2);
+    expect(no.corp.credits).toBe(f.encounter.corp.credits);
+    expect(getPlayerView(yes, "runner").run?.encounteredIce).toMatchObject({
+      instanceId: f.ice,
+      definitionId: wax,
+      strength: 5,
+    });
+    expect(getPlayerView(no, "runner").run?.encounteredIce).toMatchObject({
+      instanceId: f.ice,
+      definitionId: wax,
+      strength: 0,
+    });
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -53,13 +78,45 @@ it.each([
             />
           </IntlProvider>,
         );
-      expect(render(f.encounter)).toContain(cards[wax]!.title);
-      expect(render(yes)).toContain(cards[oldSentry]!.title);
-      expect(render(yes)).toContain(cards[wax]!.title);
-      expect(render(yes).toLowerCase()).toContain(
-        `aria-label="${credits.toLowerCase()}"`,
+      const source = cards[wax]!.title;
+      const copy = getPlayerView(yes, side)
+        .publicEvents.at(-1)
+        ?.publicPayload.resolvedEffects?.find(
+          (e) => e.reason === "encounter_end" && e.kind === "ice_strength_copy",
+        );
+      expect(copy).toMatchObject({
+        sourceDefinitionId: wax,
+        cardDefinitionId: oldSentry,
+        amount: 5,
+        paidCredits: 2,
+      });
+      const refused = getPlayerView(no, side)
+        .publicEvents.at(-1)
+        ?.publicPayload.resolvedEffects?.find(
+          (e) => e.reason === "copy_declined" && e.kind === "ice_strength_copy",
+        );
+      expect(refused).toMatchObject({ sourceDefinitionId: wax, amount: 0 });
+      expect(refused?.paidCredits).toBeUndefined();
+      expect(accessibleCreditText(render(f.encounter))).toContain(
+        t("encounterStrengthCopyOffered", { source, amount: 2 }).replace(
+          /\.$/u,
+          "",
+        ),
       );
-      expect(render(no)).toContain(decline);
+      expect(accessibleCreditText(render(yes))).toContain(
+        t("encounterStrengthCopied", {
+          source,
+          target: cards[oldSentry]!.title,
+          amount: 5,
+          paid: 2,
+        }).replace(/\.$/u, ""),
+      );
+      expect(accessibleCreditText(render(no))).toContain(
+        t("encounterStrengthCopyDeclined", { source, amount: 0 }).replace(
+          /\.$/u,
+          "",
+        ),
+      );
     }
   },
 );

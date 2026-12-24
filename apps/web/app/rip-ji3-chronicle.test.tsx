@@ -39,6 +39,12 @@ it.each([
       return localizedActionButtonLabel(action, locale, titles);
     });
     expect(new Set(buttons).size).toBe(2);
+    const cardRemoval = apply(state, "corp", a =>
+      a.source === source && a.payload?.singleVirusCounterTargetCardId === second);
+    expect(cardRemoval.corp.credits).toBe(state.corp.credits - 3);
+    expect(cardRemoval.cardInstances[first]!.counters?.virus).toBe(2);
+    expect(cardRemoval.cardInstances[second]!.counters?.virus ?? 0).toBe(0);
+    expect(cardRemoval.cardInstances[second]!.counters?.rip).toBe(1);
     expect(
       buttons.every(
         (label) => label.includes(titles[226]!.title) && label.includes("3"),
@@ -49,6 +55,10 @@ it.each([
       "corp",
       (a) => a.source === source && a.payload?.virusCounterType === "skivviss",
     );
+    expect(next.corp.credits).toBe(state.corp.credits - 3);
+    expect(next.purgeableRunnerVirusCounters?.corp?.skivviss).toBe(1);
+    expect(next.cardInstances[first]!.counters?.virus).toBe(2);
+    expect(next.cardInstances[second]!.counters?.virus).toBe(1);
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(next, side).publicEvents.slice(-1);
       expect(events[0]?.publicPayload.resolvedEffects).toContainEqual(

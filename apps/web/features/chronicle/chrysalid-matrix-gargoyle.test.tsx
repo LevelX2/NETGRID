@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import { moved } from "../../../../tests/chrysalid-matrix/gargoyle/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -24,6 +25,10 @@ it.each(
 )(
   "shows the actual CM-C028 move and reveal without a rez to $side in $locale",
   ({ locale, side }) => {
+    expect(f.after.cardInstances[f.source]?.rezzed).toBe(false);
+    expect(f.after.cardInstances[f.source]?.zone).toMatchObject({
+      serverId: "rd",
+    });
     const events = getPlayerView(f.after, side).publicEvents;
     const receipt = events.find(
       (e) => e.publicPayload.runStartSelfIceMoved === true,
@@ -34,7 +39,7 @@ it.each(
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[receipt!]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -45,8 +50,8 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(locale === "de" ? "Wasserspeier" : "Gargoyle");
-    expect(html).toContain(
+    expect(markupText(html)).toContain(locale === "de" ? "Wasserspeier" : "Gargoyle");
+    expect(markupText(html)).toContain(
       {
         de: "bleibt aber ungerezzt",
         en: "remains unrezzed",

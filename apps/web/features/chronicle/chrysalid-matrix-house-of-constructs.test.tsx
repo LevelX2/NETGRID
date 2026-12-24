@@ -28,6 +28,11 @@ it.each(
   "shows the actual trace roll after bid reveal to $side in $locale",
   ({ locale, side }) => {
     const events = getPlayerView(f.after, side).publicEvents;
+    expect(
+      getPlayerView(f.offered, side).publicEvents.some(
+        (e) => e.publicPayload.traceBaseLinkDieResult !== undefined,
+      ),
+    ).toBe(false);
     const event = events.find(
       (e) => e.publicPayload.traceBaseLinkDieSourceDefinitionId === 1063,
     )!;
@@ -36,7 +41,7 @@ it.each(
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[event]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}

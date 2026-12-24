@@ -10,6 +10,8 @@ import {
 import { choicePromptPresentationLabel } from "../../app/action-board/choice-prompt";
 import { choiceOptionPresentationLabel } from "../../app/action-board/choice-option";
 import { RunnerHostedCardCluster } from "../game-board/RunnerHostedCardCluster";
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl";
 import { ChroniclePanel } from "./ChroniclePanel";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -40,9 +42,19 @@ it.each(
     const f = dualDecks();
     const again = switchDeck(f.state, f.source);
     const end = choose(again, `restore:${f.first}`);
+    expect(f.opened.runner.credits - f.state.runner.credits).toBe(5);
+    expect(end.runner.credits).toBe(again.runner.credits);
+    expect(end.runner.rig.hardware).toContain(f.first);
+    expect(end.specialZones?.setAside).toContain(f.second);
+    expect(end.runner.rig.hardware).not.toContain(f.second);
     const view = getPlayerView(end, side);
     const cards = (side === "runner" ? view.own.rig : view.opponent.rig) ?? [];
     const host = cards.find((c) => c.instanceId === f.source)!;
+    expect(host.deckHost).toMatchObject({
+      capacity: 2,
+      activeDeckCount: 1,
+      parkedDeckCount: 1,
+    });
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
@@ -62,33 +74,54 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
+    const visible = accessibleCreditText(html)
+      .replace(/\s+/gu, " ")
+      .replace(/\s+([.,;:])/gu, "$1");
+    expect(visible).toContain(
       locale === "de" ? "TENEBRUM™ Ringlokschuppen" : "TENEBRUM™ Roundhouse",
     );
-    expect(html).toContain(
+    expect(visible).toContain(
       {
         de: "muss jetzt für",
         en: "has to choose an active Deck",
         fr: "doit maintenant choisir",
       }[locale],
     );
-    expect(html).toContain(
+    expect(visible).toContain(
       {
         de: "kostenlos aufgedeckt",
         en: "face up at no cost",
         fr: "face visible gratuitement",
       }[locale],
     );
-    expect(html).toContain('data-credit-amount="5"');
-    expect(html).toContain('data-testid="deck-host-slots"');
-    expect(html).toContain(
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+    });
+    expect(visible).toContain(
+      t("details.deckHostSwitchInstalled", {
+        source:
+          locale === "de"
+            ? "TENEBRUM™ Ringlokschuppen"
+            : "TENEBRUM™ Roundhouse",
+        deck: locale === "de" ? "TENEBRUM™ Beiwagen" : "TENEBRUM™ Sidecar",
+        paid: 5,
+      })
+        .replace(/\s+([.,;:])/gu, "$1")
+        .replace(/\.$/u, ""),
+    );
+    expect(visible).toContain(
       {
         de: "geparkt (Platz für 2)",
         en: "parked (capacity 2)",
-        fr: "en réserve (capacité : 2)",
+        fr: "en réserve (capacité: 2)",
       }[locale],
     );
     expect(view.specialZones?.setAside[0]?.known).toBe(side === "runner");
+    if (side === "runner")
+      expect(view.specialZones?.setAside[0]?.instanceId).toBe(f.second);
+    else expect(view.specialZones?.setAside[0]?.definitionId).toBeUndefined();
   },
 );
 

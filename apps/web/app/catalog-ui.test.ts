@@ -253,7 +253,7 @@ describe("catalog UI filtering", () => {
       { catalogCardId: 9177, setId: "testset" },
     ];
 
-    expect(catalogSetFilterOptions(cards)).toEqual([
+    expect(catalogSetFilterOptions(cards).map(({ key, label, count }) => ({ key, label, count }))).toEqual([
       { key: "all", label: "Alle Sets", count: 6 },
       { key: "android-custom-alpha", label: "Android: Netrunner", count: 1 },
       { key: "classic-v1", label: "Classic", count: 1 },
@@ -266,7 +266,9 @@ describe("catalog UI filtering", () => {
         (card) => card.catalogCardId,
       ),
     ).toEqual([9173, 9174]);
-    expect(filterCatalogCardsBySetId(cards, "all")).toEqual(cards);
+    expect(filterCatalogCardsBySetId(cards, "all").map((card) => card.catalogCardId)).toEqual(
+      cards.map((card) => card.catalogCardId),
+    );
   });
 
   it("keeps the set name and collector number in detailed labels", () => {

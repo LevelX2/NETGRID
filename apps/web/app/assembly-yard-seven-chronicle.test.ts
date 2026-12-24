@@ -53,6 +53,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(label).not.toContain(presentations[707]!.title);
       let state = apply(f.state, activation(f.state, f.source));
       const first = getPlayerView(state, "corp").pendingChoice!;
+      expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
       expect(choicePromptPresentationLabel(first, locale)).not.toMatch(
         /missing|corp_hq_upgrade/,
       );
@@ -63,12 +64,33 @@ it.each(["de", "en", "fr"] as const)(
         choiceOptionPresentationLabel(first, option, locale, presentations),
       ).toContain(presentations[672]!.title);
       state = chooseInstall(state, f.targets[0]);
+      expect(state.corp.servers.find((s) => s.id === "hq")?.root).toContain(
+        f.targets[0],
+      );
+      expect(state.corp.hq).toContain(f.targets[1]);
       const second = getPlayerView(state, "corp").pendingChoice!;
+      expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+      expect(second.options.some((o) => o.value === f.targets[0])).toBe(false);
+      expect(
+        second.options.some(
+          (o) =>
+            o.value === f.targets[1] && o.metadata?.targetServerId === "hq",
+        ),
+      ).toBe(true);
       expect(choicePromptPresentationLabel(second, locale)).not.toBe(
         choicePromptPresentationLabel(first, locale),
       );
       state =
         count === 2 ? chooseInstall(state, f.targets[1]) : chooseInstall(state);
+      const hq = state.corp.servers.find((s) => s.id === "hq")!;
+      expect(hq.root).toContain(f.targets[0]);
+      expect(hq.root.includes(f.targets[1]!)).toBe(count === 2);
+      expect(state.corp.credits).toBe(f.state.corp.credits);
+      expect(state.pendingChoice).toBeUndefined();
+      const runnerHq = getPlayerView(state, "runner").servers.find(
+        (s) => s.id === "hq",
+      )!;
+      expect(runnerHq.root.filter((c) => !c.known)).toHaveLength(count);
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.filter(
           (e) => e.stateVersionAfter > f.state.stateVersion,

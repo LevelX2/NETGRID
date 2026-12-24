@@ -74,6 +74,10 @@ function items(
   ];
 }
 
+function visibleCopy(item: ReturnType<typeof formatChronicleEvent>) {
+  return [item.title, item.description, item.cardTitle, item.cardText, ...item.cardDetailLines, ...item.chips].filter(Boolean).join(" ");
+}
+
 describe("chronicle names follow the displayed card language", () => {
   it.each(["de", "en", "fr"] as const)(
     "uses the German card name for ability details in a %s interface",
@@ -88,7 +92,7 @@ describe("chronicle names follow the displayed card language", () => {
       );
       expect(item!.title).toContain("Wechselschacht");
       expect(item!.cardTitle).toBe("Wechselschacht");
-      expect(JSON.stringify(item)).not.toContain("Hot-Plug Bay");
+      expect(visibleCopy(item!)).not.toContain("Hot-Plug Bay");
     },
   );
 
@@ -126,7 +130,7 @@ describe("chronicle names follow the displayed card language", () => {
     expect(result[1]!.cardTitle).toBe("Wechselschacht");
     expect(result[2]!.title).toContain("Personalabbau");
     expect(result[2]!.cardTitle).toBe("Personalabbau");
-    expect(JSON.stringify(result)).not.toMatch(
+    expect(result.map(visibleCopy).join(" ")).not.toMatch(
       /Switch It On, Please|Hot-Plug Bay|Corporate Downsizing/,
     );
   });
@@ -153,7 +157,7 @@ describe("chronicle names follow the displayed card language", () => {
       "de",
     );
     expect(item!.title).toContain("Einmal einschalten, bitte");
-    expect(JSON.stringify(item)).not.toContain("Switch It On, Please");
+    expect(visibleCopy(item!)).not.toContain("Switch It On, Please");
   });
 
   it.each([false, true])(
@@ -171,7 +175,7 @@ describe("chronicle names follow the displayed card language", () => {
         "de",
       );
       expect(item!.title).toContain("Schichtwall");
-      expect(JSON.stringify(item)).not.toContain("Layered Wall");
+      expect(visibleCopy(item!)).not.toContain("Layered Wall");
     },
   );
 
@@ -189,7 +193,7 @@ describe("chronicle names follow the displayed card language", () => {
     });
     const [item] = items(entry, "de");
     expect(item!.description).toContain("Für eine bessere Zukunft");
-    expect(JSON.stringify(item)).not.toMatch(
+    expect(visibleCopy(item!)).not.toMatch(
       /Corporate Downsizing|For a Brighter Future/,
     );
     for (const locale of ["de", "en", "fr"] as const) {

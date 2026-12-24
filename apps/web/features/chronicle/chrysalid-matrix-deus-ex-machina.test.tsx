@@ -1,3 +1,6 @@
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl/core";
+import { cardCounterAmount } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   apply,
@@ -39,21 +42,39 @@ it.each(
         offer(ready, "corp", (a) => a.type === "rez_ice"),
       ),
     );
+    expect(ready.corp.credits - state.corp.credits).toBe(2);
+    expect(cardCounterAmount(state, f.ice, "deus")).toBe(1);
     state = settleEncounter(nextEncounter(state, f.ice));
+    expect(cardCounterAmount(state, f.ice, "deus")).toBe(0);
+    expect(state.corp.servers.find((s) => s.id === "hq")?.ice).toContain(f.ice);
     state = settleEncounter(nextEncounter(state, f.ice));
+    expect(state.corp.archives).toContain(f.ice);
+    expect(state.corp.servers.find((s) => s.id === "hq")?.ice).not.toContain(
+      f.ice,
+    );
     const events = getPlayerView(state, side).publicEvents;
+    const roll = events.find(
+      (e) => e.publicPayload.counterReserveDiceResults === "6,2",
+    )?.publicPayload;
+    expect(roll).toMatchObject({
+      counterReserveEncounterDefinitionId: 1019,
+      counterReserveDiceCount: 2,
+      counterReserveDiceEndedRun: true,
+    });
     expect(
       events.some(
         (e) =>
-          e.publicPayload.counterReserveDiceResults === "6,2" &&
-          e.publicPayload.counterReserveDiceEndedRun === true,
+          e.publicPayload.counterReserveDecayDefinitionId === 1019 &&
+          e.publicPayload.counterReserveDecayRemoved === 1 &&
+          e.publicPayload.counterReserveDecayRemaining === 1,
       ),
     ).toBe(true);
     expect(
-      events.some((e) => e.publicPayload.counterReserveDecayRemoved === 1),
-    ).toBe(true);
-    expect(
-      events.some((e) => e.publicPayload.counterReserveDecayTrashed === true),
+      events.some(
+        (e) =>
+          e.publicPayload.counterReserveDecayDefinitionId === 1019 &&
+          e.publicPayload.counterReserveDecayTrashed === true,
+      ),
     ).toBe(true);
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
@@ -69,23 +90,25 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
-      locale === "de" ? "Deus ex Machina" : "Deus Ex Machina",
-    );
-    expect(html).toContain("6,2");
-    expect(html).toContain(
-      {
-        de: "1 Deus-Marker entfernt",
-        en: "Removed 1 Deus counter",
-        fr: "1 pion Deus retiré",
-      }[locale],
-    );
-    expect(html).toContain(
-      {
-        de: "unverhinderbar getrasht",
-        en: "cannot be saved",
-        fr: "sans prévention possible",
-      }[locale],
-    );
+    const text = accessibleCreditText(html)
+      .replace(/\s+/gu, " ")
+      .replace(/\s+([:.;])/gu, "$1");
+    const details = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    const source = locale === "de" ? "Deus ex Machina" : "Deus Ex Machina";
+    for (const expected of [
+      details("iceReserveRollEndsRun", { source, dice: 2, rolls: "6,2" }),
+      details("iceReserveDecayed", { source, count: 1, remaining: 1 }),
+      details("iceReserveExhausted", { source }),
+    ])
+      expect(text).toContain(
+        expected
+          .replace(/\s+/gu, " ")
+          .replace(/\s+([:.;])/gu, "$1")
+          .replace(/\.$/u, ""),
+      );
   },
 );

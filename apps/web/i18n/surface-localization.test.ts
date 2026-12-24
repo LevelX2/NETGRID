@@ -1,5 +1,11 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { LocaleSelect } from "./LocaleSelect";
+import { markupAttributes, markupElementTexts } from "../test-utils/markup";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 import deMessages from "../messages/de.json";
 import enMessages from "../messages/en.json";
@@ -175,6 +181,18 @@ describe("localized app shell, settings, and account surfaces", () => {
     expect(source).toContain('role="menuitemradio"');
     expect(source).toContain("data-locale-flag={locale}");
     expect(source).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
+    for (const [locale, messages] of [["de", deMessages], ["en", enMessages], ["fr", frMessages]] as const) {
+      const html = renderToStaticMarkup(createElement(IntlProvider, { locale, messages, timeZone: "UTC", children: createElement(LocaleSelect, { presentation: "header" }) }));
+      expect(markupAttributes(html, "option", "value").sort()).toEqual(["de", "en", "fr"]);
+      expect(markupElementTexts(html, "option")).toEqual(["Deutsch", "English", "Français"]);
+      expect(markupAttributes(html, "select", "aria-label")).toEqual([messages.LocaleSettings.groupLabel]);
+      const selected = html.match(/<option\b[^>]*selected=""[^>]*>/g) ?? [];
+      expect(selected).toHaveLength(1);
+      expect(selected[0]).toContain(`value="${locale}"`);
+      const menuHtml = renderToStaticMarkup(createElement(IntlProvider, { locale, messages, timeZone: "UTC", children: createElement(LocaleSelect) }));
+      expect(markupAttributes(menuHtml, "svg", "data-locale-flag")).toEqual([locale]);
+      expect(markupAttributes(menuHtml, "button", "aria-haspopup")).toEqual(["menu"]);
+    }
     expect(source).toContain("router.refresh()");
   });
 

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import { getPlayerView } from "../../../../packages/engine/src/index";
-import { earned } from "../../../../tests/chrysalid-matrix/diagnostic-agent/fixture";
+import { choose, earned } from "../../../../tests/chrysalid-matrix/diagnostic-agent/fixture";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -17,7 +17,8 @@ const presentations = {
     localizations: { de: { title: "Diagnoseagent", rulesText: "" } },
   },
 };
-const { after } = earned();
+const f = earned();
+const { after } = f;
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) =>
     (["runner", "corp"] as const).map((side) => ({ locale, side })),
@@ -26,16 +27,22 @@ it.each(
   "shows the actual hardware-only dice receipt to $side in $locale",
   ({ locale, side }) => {
     const events = getPlayerView(after, side).publicEvents;
-    const roll = events.find(
+    const receipt = events.find(
       (e) =>
         e.publicPayload.runnerHardwareReserveRollSourceDefinitionId === 1039,
-    )!.publicPayload;
+    )!;
+    const roll = receipt.publicPayload;
     const amount = Number(roll.runnerHardwareReserveCreditsLoaded);
-    expect(amount).toBeGreaterThanOrEqual(2);
+    expect(f.awaiting.cardInstances[f.source]?.counters?.bit ?? 0).toBe(0);
+    expect(amount).toBe(after.cardInstances[f.source]?.counters?.bit);
+    expect(after.runner.credits).toBe(f.awaiting.runner.credits);
+    const declined = choose(f.awaiting, "decline");
+    expect(declined.cardInstances[f.source]?.counters?.bit ?? 0).toBe(0);
+    expect(getPlayerView(declined, side).publicEvents.some(e => e.publicPayload.runnerHardwareReserveRollSourceDefinitionId === 1039 && Number(e.publicPayload.runnerHardwareReserveCreditsLoaded) > 0)).toBe(false);
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[receipt]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}

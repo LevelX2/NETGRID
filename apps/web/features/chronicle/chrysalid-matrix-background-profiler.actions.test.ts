@@ -1,7 +1,12 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
 import { expect, it } from "vitest";
-import { getPlayerView } from "../../../../packages/engine/src/index";
+import {
+  buildMatchPlayerOffer,
+  getPlayerView,
+} from "../../../../packages/engine/src/index";
 import {
   exposures,
+  apply,
   profile,
   rez,
 } from "../../../../tests/chrysalid-matrix/background-profiler/fixture";
@@ -17,14 +22,52 @@ it("binds each concealed rig card to its own localized action target without usi
   const cards = view.opponent.rig!.filter(
     (c) => c.hiddenRunnerResource === true,
   );
+  expect(cards).toHaveLength(2);
+  const title = listPublicCardViews().find(
+    (card) => card.cardDefinitionId === s.cardInstances[f.a]!.definitionId,
+  )!;
   for (const [i, card] of cards.entries()) {
-    const matched = opponentRunnerRigCardActions(card, actions);
-    expect(matched.map((a) => a.actionId)).toEqual([actions[i]!.actionId]);
-    expect(
-      actionTargetDetail(view, actions[i]!, undefined, "en", ""),
-    ).toContain(String(i + 1));
-    expect(
-      actionTargetDetail(view, actions[i]!, undefined, "en", ""),
-    ).not.toContain("Bolt-Hole");
+    expect(card.known).toBe(false);
+    expect(card.definitionId).toBeUndefined();
+    for (const list of [
+      actions,
+      buildMatchPlayerOffer(view).legalActions.filter(
+        (a) =>
+          a.payload?.cardImplementationEffectKind ===
+          "expose_concealed_runner_resource",
+      ),
+    ]) {
+      const expected = list.find(
+        (a) => a.payload?.hiddenResourceSlotId === card.instanceId,
+      )!;
+      const matched = opponentRunnerRigCardActions(card, list);
+      expect(matched.map((a) => a.actionId)).toEqual([expected.actionId]);
+      for (const [locale, prefix] of [
+        ["de", "Verdeckte Ressource #"],
+        ["en", "Hidden resource #"],
+        ["fr", "Ressource cachée n°"],
+      ] as const) {
+        const detail = actionTargetDetail(
+          view,
+          expected,
+          undefined,
+          locale,
+          "",
+        );
+        expect(detail).toBe(prefix + (i + 1));
+        expect(detail).not.toContain(
+          title.localizations?.[locale]?.title ?? title.title,
+        );
+      }
+    }
+    const selected = actions.find(
+      (a) => a.payload?.hiddenResourceSlotId === card.instanceId,
+    )!;
+    const after = apply(s, selected);
+    const receipt = getPlayerView(after, "corp").publicEvents.at(-1)!;
+    expect(receipt.publicPayload).toMatchObject({
+      hiddenResourceSlotId: card.instanceId,
+      hiddenRunnerResourceRevealed: true,
+    });
   }
 });

@@ -16,7 +16,7 @@ describe("text card display", () => {
     expect(cardSource).toContain("const requiredHeight = element.scrollHeight");
     expect(cardSource).toContain("style={cardStyle}");
     expect(styles).toContain(".card.textCard {");
-    expect(styles).toContain("aspect-ratio: 5 / 7;");
+    expect(styles).toMatch(/\.card\.textCard\s*\{[^}]*aspect-ratio:\s*5\s*\/\s*7;/);
     expect(styles).toContain(".card.textCard .cardRulesPreview {");
     expect(styles).toContain("-webkit-line-clamp: unset;");
   });
@@ -29,10 +29,10 @@ describe("text card display", () => {
     expect(styles).toContain(".card.textCard.program {");
     expect(styles).toContain(".card.textCard.hardware {");
     expect(styles).toContain(".card.textCard.upgrade {");
-    expect(styles).toContain("--text-card-accent: #adb8c7;");
-    expect(styles).toContain(".card.textCard.ice {");
-    expect(styles).toContain("--text-card-accent: #3299cf;");
-    expect(styles).toContain("var(--card-bg) 72%");
+    const typeAccent = (type: string) => styles.match(new RegExp(`\\.card\\.textCard\\.${type}\\s*\\{[^}]*--text-card-accent:\\s*([^;]+);`))?.[1];
+    expect(typeAccent("ice")).toBeTruthy();
+    expect(typeAccent("agenda")).toBeTruthy();
+    expect(typeAccent("ice")).not.toBe(typeAccent("agenda"));
   });
 
   it("keeps rule hints visible in compact cards and makes an unavailable image tooltip informative", () => {
@@ -59,7 +59,7 @@ describe("text card display", () => {
 
     expect(cardSource).toContain("cardTooltipType-${card.type}");
     expect(styles).toContain(".cardTooltip.cardTooltipType-ice {");
-    expect(styles).toContain("--card-tooltip-accent: #3299cf;");
+    expect(styles).toMatch(/\.cardTooltip\.cardTooltipType-ice\s*\{[^}]*--card-tooltip-accent:\s*[^;]+;/);
   });
 
   it("selects card and tooltip text independently", () => {

@@ -86,7 +86,7 @@ it.each(
           presentations[1045]!.title,
         );
         expect(label).not.toContain("+-");
-        expect(action.costs[0]?.credits).toBe(price);
+        expect(action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(price);
       }
     }
     const pumped = apply(
@@ -97,13 +97,19 @@ it.each(
         a.source === f.glass &&
         a.payload?.pumpStrengthAmount === delta,
     );
+    const strength = (state: typeof pumped) => getPlayerView(state, "runner").own.rig!.find(c => c.instanceId === f.glass)!.strength;
+    expect(strength(pumped)).toBe(strength(encounter)! + delta);
     const broken = apply(
       pumped,
       "runner",
       (a) => a.type === "break_subroutine" && a.source === f.glass,
     );
+    expect(broken.run?.brokenSubroutineIndexes).toContain(0);
     const ended = finishRun(broken);
+    expect(ended.run).toBeUndefined();
+    expect(strength(ended)).toBe(strength(encounter));
     const renewed = nextTurn(ended);
+    expect(renewed.cardInstances[f.glass]?.counters?.bit).toBe(2);
     for (const [kind, state] of [
       ["install", f.state],
       ["pump", pumped],

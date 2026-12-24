@@ -41,9 +41,12 @@ describe("Ice and Data’s Guide to the Net presentation", () => {
   it("holds every exposed copy in server order until the event is confirmed", () => {
     const events = [exposure, event(101, { actionType: "gain_credit" })];
     const pending = retainedExposeReviewEvent(events, null);
+    const catalog = { ...details, 9145: catalogCard(9145, "Unrevealed Sentinel", "agenda") };
+    expect(exposeReviewFromLatestEvent(event(99, { actionType: "play_event" }), catalog, "runner")).toBeNull();
+    expect(exposeReviewFromLatestEvent(event(99, { actionType: "play_event" }), catalog, "corp")).toBeNull();
     const review = exposeReviewFromLatestEvent(
       pending ?? undefined,
-      details,
+      catalog,
       "runner",
     );
 
@@ -55,6 +58,10 @@ describe("Ice and Data’s Guide to the Net presentation", () => {
       [601, true],
     ]);
     expect(review?.serverLabels).toEqual(["HQ", "F&E", "Remote 1"]);
+    const corpReview = exposeReviewFromLatestEvent(pending ?? undefined, catalog, "corp");
+    expect(corpReview?.cards).toEqual(review?.cards);
+    expect(corpReview?.serverLabels).toEqual(review?.serverLabels);
+    for (const rendered of [review, corpReview]) expect(JSON.stringify(rendered)).not.toContain("Unrevealed Sentinel");
     expect(retainedExposeReviewEvent(events, exposure.eventId)).toBeNull();
   });
 
@@ -498,7 +505,7 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
 
     const review = gypsyScheduleAnalyzerRevealFromPendingChoice(
       view,
-      {},
+      { 588: catalogCard(588, "Unrevealed Gypsy Sentinel", "agenda") },
       [action],
       "runner",
       [
@@ -530,6 +537,7 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
       "reveal_next",
     ]);
     expect(review?.revealedCards).toEqual([]);
+    expect(JSON.stringify(review)).not.toContain("Unrevealed Gypsy Sentinel");
   });
 
   it("keeps the cumulative revealed R&D list while the finish choice is pending", () => {

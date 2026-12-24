@@ -8,20 +8,19 @@ const globalStyles = readStylesheet(new URL("./globals.css", import.meta.url));
 
 describe("active match details strip", () => {
   it("renders the complete match ID instead of a shortened diagnostic value", () => {
+    // Static binding check, not an actual browser rendering test.
     expect(pageSource).toMatch(
-      /<dt>\{gameT\("match"\)\}<\/dt>\s*<dd>\{payload\.matchId\}<\/dd>/,
+      /<dt(?:\s[^>]*)?>\s*\{\s*gameT\("match"\)\s*\}\s*<\/dt>\s*<dd(?:\s[^>]*)?>\s*\{\s*payload\.matchId\s*\}\s*<\/dd>/,
     );
   });
 
   it("wraps status fields as groups and lets long values break within a field", () => {
-    expect(globalStyles).toMatch(
-      /\.matchDetailsFields\s*\{[^}]*flex-wrap:\s*wrap;/s,
-    );
-    expect(globalStyles).toMatch(
-      /\.matchDetailsFields > div\s*\{[^}]*flex:\s*0 0 auto;[^}]*max-width:\s*100%;[^}]*flex-wrap:\s*wrap;/s,
-    );
-    expect(globalStyles).toMatch(
-      /\.matchDetailsFields dd\s*\{[^}]*overflow-wrap:\s*anywhere;/s,
-    );
+    const fields = globalStyles.match(/\.matchDetailsFields\s*\{([^}]*)\}/s)?.[1];
+    const group = globalStyles.match(/\.matchDetailsFields > div\s*\{([^}]*)\}/s)?.[1];
+    const value = globalStyles.match(/\.matchDetailsFields dd\s*\{([^}]*)\}/s)?.[1];
+    expect(fields).toMatch(/flex-wrap:\s*wrap\s*;/);
+    expect(group).toMatch(/max-width:\s*100%\s*;/);
+    expect(group).toMatch(/flex-wrap:\s*wrap\s*;/);
+    expect(value).toMatch(/overflow-wrap:\s*anywhere\s*;/);
   });
 });

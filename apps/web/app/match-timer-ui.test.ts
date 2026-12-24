@@ -160,6 +160,12 @@ describe("UI-only match timer helpers", () => {
       legalActions: [legalAction("corp", "a1")],
     });
 
+    expect(matchTimerDecisionKey({
+      matchId: "m2", playerView: base, legalActions: [legalAction("corp", "a1")],
+    })).not.toBe(baseKey);
+    expect(matchTimerDecisionKey({
+      matchId: "m1", playerView: base, legalActions: [{ ...legalAction("corp", "a1"), label: "Different display label" }],
+    })).toBe(baseKey);
     expect(
       matchTimerDecisionKey({
         matchId: "m1",

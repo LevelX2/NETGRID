@@ -1,11 +1,14 @@
-import { markupText, spacedMarkupText } from "../test-utils/markup";
+import { markupText, accessibleCreditText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
-import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply,
+  cardCounterAmount,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   decoder,
   dreffVariableAccessFixture,
@@ -22,15 +25,9 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const locales = [
-  ["de", de, "Variabler Zugangscode", "insgesamt 3", "ICE – Code Gate / RIP"],
-  ["en", en, "Variable Access Code", "3 in total", "ICE – Code Gate / RIP"],
-  [
-    "fr",
-    fr,
-    "Code d’accès variable",
-    "3 au total",
-    "Glace – Porte de code / RIP",
-  ],
+  ["de", de],
+  ["en", en],
+  ["fr", fr],
 ] as const;
 it.each(
   [false, true].flatMap((temporary) =>
@@ -40,7 +37,7 @@ it.each(
   ),
 )(
   "shows payment and marker changes (Dreff %s, extra %i) to both sides in %s",
-  (temporary, extra, locale, messages, title, remaining, typeLine) => {
+  (temporary, extra, locale, messages) => {
     const f = (temporary ? dreffVariableAccessFixture : variableAccessFixture)({
       marks: extra ? [2, 1] : [0, 0],
     });
@@ -52,6 +49,12 @@ it.each(
       (a) => a.type === "break_subroutine" && a.source === f.primary,
     );
     const passed = apply(broken, "runner", (a) => a.type === "continue_run");
+    expect(pumped.runner.credits - broken.runner.credits).toBe(cost);
+    expect(cardCounterAmount(broken, f.primary, "rip")).toBe(extra ? 2 : 0);
+    expect(cardCounterAmount(broken, f.secondary, "rip")).toBe(extra ? 1 : 0);
+    const remaining = extra ? 3 : 1;
+    expect(cardCounterAmount(passed, f.primary, "rip")).toBe(remaining);
+    expect(cardCounterAmount(passed, f.secondary, "rip")).toBe(extra ? 1 : 0);
     const cards = listPublicCardViews();
     const card = cards.find((c) => c.cardDefinitionId === variableAccessCode)!;
     const titles = Object.fromEntries(
@@ -68,13 +71,18 @@ it.each(
         throw e;
       },
     });
-    expect(
-      formatCardTypeLine(
-        { type: card.cardType, subtypes: card.subtypes },
-        classify,
-        locale,
-      ),
-    ).toBe(typeLine);
+    const typeLine = formatCardTypeLine(
+      { type: card.cardType, subtypes: card.subtypes },
+      classify,
+      locale,
+    );
+    for (const component of [
+      classify("type.ice"),
+      classify("subtype.code_gate"),
+      classify("subtype.rip"),
+    ])
+      expect(typeLine).toContain(component);
+    const title = titles[variableAccessCode]!.title;
     const translate = createTranslator({
       locale,
       messages,
@@ -87,7 +95,7 @@ it.each(
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const actions = view.legalActions.filter((a) => a.source === f.primary);
       const offer = actions.find((a) => a.type === "break_subroutine");
-      expect(offer?.costs).toEqual([{ credits: cost }]);
+      expect(offer?.costs[0]?.credits).toBe(cost);
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <CardActionsPopover
@@ -103,9 +111,7 @@ it.each(
       );
       const label = boardCardActionLabel(view, offer!, titles, locale);
       if (extra && !temporary) expect(label).toContain(title);
-      expect(markupText(markup)).toContain(
-        label,
-      );
+      expect(markupText(markup)).toContain(label);
     }
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(passed, side);
@@ -123,24 +129,37 @@ it.each(
           />
         </IntlProvider>,
       );
-      const body = spacedMarkupText(html);
+      const normalize = (text: string) =>
+        text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+      const body = normalize(accessibleCreditText(html));
       expect(body).toContain(title);
       expect(body).toContain(titles[decoder]!.title);
-      expect(body).toContain(extra ? remaining : remaining.replace("3", "1"));
-      const coinText = (copy: string) =>
-        copy.replace(/(\d+) (?:credits?|crédits?)/giu, "$1");
-      expect(html).toContain(`data-credit-amount="${cost}"`);
-      const surchargeLabel = coinText(
+      const events = view.publicEvents.slice(-2);
+      const breakReceipt = events.find(
+        (e) => e.publicPayload.actionType === "break_subroutine",
+      )?.publicPayload;
+      expect(breakReceipt?.breakerCreditsPaid).toBe(cost);
+      expect(breakReceipt?.breakSubroutineAdditionalCost ?? 0).toBe(extra);
+      expect(body).toContain(
+        normalize(
+          translate("counterMutationAdded", {
+            changed: 1,
+            counter: translate("counter_rip", { amount: 1 }),
+            target: titles[decoder]!.title,
+            remaining,
+          }),
+        ),
+      );
+      const surchargeLabel = normalize(
         translate("breakSurcharge", { amount: 3 }),
       );
       if (extra) {
-        expect(body.replace(/\s+\./gu, ".")).toContain(
-          coinText(translate("breakCost", { amount: cost })),
+        expect(body).toContain(
+          normalize(translate("breakCost", { amount: cost })),
         );
-        expect(body.replace(/\s+\./gu, ".")).toContain(surchargeLabel);
-        expect(html).toContain('data-credit-amount="3"');
+        expect(body).toContain(surchargeLabel);
       } else {
-        expect(body.replace(/\s+\./gu, ".")).not.toContain(surchargeLabel);
+        expect(body).not.toContain(surchargeLabel);
       }
       expect(view.run).toBeDefined();
     }

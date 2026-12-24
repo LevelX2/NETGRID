@@ -778,6 +778,7 @@ describe("localized action presentation", () => {
       "Zug beenden",
     );
     const runnerView = view("runner");
+    const before = structuredClone(action);
 
     expect(
       runAwareActionButtonLabel(
@@ -787,8 +788,7 @@ describe("localized action presentation", () => {
         "en",
       ),
     ).toBe("End turn");
-    expect(action.actionId).toContain("end_turn");
-    expect(action.type).toBe("end_turn");
+    expect(action).toEqual(before);
   });
 
   it("localizes the complete Lockjaw strength-boost action from structured semantics", () => {
@@ -1489,7 +1489,16 @@ describe("V1.0.5 action board UI helpers", () => {
           label: iceA.title!,
         }),
       ),
-    ).toHaveLength(1);
+    ).toEqual([actions[2]]);
+    expect(
+      split.contextualActions.filter((action) =>
+        actionMatchesContext(action, {
+          kind: "card",
+          id: iceB.instanceId,
+          label: iceB.title!,
+        }),
+      ),
+    ).toEqual([actions[3]]);
     expect(
       split.contextualActions.filter((action) =>
         actionMatchesContext(action, {
@@ -1498,7 +1507,7 @@ describe("V1.0.5 action board UI helpers", () => {
           label: "R&D",
         }),
       ),
-    ).toHaveLength(1);
+    ).toEqual([actions[1]]);
     expect(actionButtonLabel(actions[1]!)).toBe("Run auf F&E");
   });
 
@@ -2959,6 +2968,13 @@ describe("V1.0.5 action board UI helpers", () => {
         label: "Simple Decoder",
       }),
     ).toBe(true);
+    expect(
+      actionMatchesContext(pump, {
+        kind: "card",
+        id: "breaker_2",
+        label: "Simple Decoder",
+      }),
+    ).toBe(false);
     expect(
       actionMatchesContext(pump, {
         kind: "card",
@@ -7810,7 +7826,11 @@ describe("opponent runner rig card actions", () => {
       { cardId: resource.instanceId, resourceId: resource.instanceId },
     );
 
-    expect(opponentRunnerRigCardActions(resource, [trash])).toEqual([trash]);
+    const otherTrash = legalAction(
+      "corp", "trash_resource", "basic_action", "Offene Resource trashen",
+      { cardId: "runner_resource_2", resourceId: "runner_resource_2" },
+    );
+    expect(opponentRunnerRigCardActions(resource, [otherTrash, trash])).toEqual([trash]);
   });
 
   it("keeps a concealed Runner resource selected for its Corp trash action", () => {

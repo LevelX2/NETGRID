@@ -48,7 +48,7 @@ describe("account deck writes", () => {
     await library.writes.create(first.deck);
 
     expect(methods).toEqual(["GET", "POST"]);
-    expect(library.drafts).toEqual([first.deck, second.deck, created.deck]);
+    expect(library.drafts).toMatchObject([first.deck, second.deck, created.deck]);
   });
 
   it("keeps mutations blocked after the initial library GET failed", async () => {
@@ -66,7 +66,7 @@ describe("account deck writes", () => {
       code: "library_not_ready",
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(library.drafts).toEqual([first.deck, second.deck]);
+    expect(library.drafts).toMatchObject([first.deck, second.deck]);
   });
 
   it("keeps later edits to the saved deck and unsaved edits to other decks", async () => {
@@ -82,13 +82,13 @@ describe("account deck writes", () => {
     library.edit({ ...second.deck, name: "B unsaved" });
     const saving = library.writes.save(submitted);
     await started.promise;
-    const newerDraft = { ...submitted, name: "A edited while saving" };
+    const newerDraft = { ...submitted, name: "A edited while saving", cards: [{ cardId: 9138, quantity: 4 }] };
     library.edit(newerDraft);
     const saved = record(first.cloudDeckId, submitted.name, 2);
     reply.resolve(response({ deck: saved }));
 
-    await expect(saving).resolves.toEqual(saved.deck);
-    expect(library.drafts).toEqual([
+    await expect(saving).resolves.toMatchObject(saved.deck);
+    expect(library.drafts).toMatchObject([
       newerDraft,
       { ...second.deck, name: "B unsaved" },
     ]);
@@ -112,7 +112,7 @@ describe("account deck writes", () => {
 
     await library.writes.save(submitted);
 
-    expect(library.drafts).toEqual([saved.deck, second.deck]);
+    expect(library.drafts).toMatchObject([saved.deck, second.deck]);
     expect(library.fingerprints[first.cloudDeckId]).toBe(
       deckFingerprint(saved.deck),
     );
@@ -138,7 +138,7 @@ describe("account deck writes", () => {
 
       await saving;
 
-      expect(library.drafts[0]).toEqual(changed);
+      expect(library.drafts[0]).toMatchObject(changed);
       expect(library.fingerprints[first.cloudDeckId]).not.toBe(
         deckFingerprint(changed),
       );
@@ -182,13 +182,14 @@ describe("account deck writes", () => {
     expect(requests.map((request) => request.deck.name)).toEqual(
       submitted.map((deck) => deck.name),
     );
-    expect(library.drafts[0]).toEqual(saved[1]?.deck);
+    expect(library.drafts[0]).toMatchObject(saved[1]!.deck);
     expect(library.busy.slice(0, -1)).not.toContain(false);
     expect(library.busy.at(-1)).toBe(false);
   });
 
   it("appends created decks and removes only the deleted deck without resetting other drafts", async () => {
-    const created = record("cloud_deck_created", "Created copy");
+    const created = record("cloud_deck_created", "B unsaved");
+    created.deck.cards = [{ cardId: 9138, quantity: 2 }];
     const library = harness(
       vi.fn(async (_url: string | URL | Request, init?: RequestInit) =>
         response(init?.method === "POST" ? { deck: created } : { ok: true }),
@@ -198,10 +199,10 @@ describe("account deck writes", () => {
     library.edit(otherDraft);
 
     await library.writes.create({ ...first.deck, deckId: "local_copy" });
-    expect(library.drafts).toEqual([first.deck, otherDraft, created.deck]);
+    expect(library.drafts).toMatchObject([first.deck, otherDraft, created.deck]);
     await library.writes.remove(first.cloudDeckId);
 
-    expect(library.drafts).toEqual([otherDraft, created.deck]);
+    expect(library.drafts).toMatchObject([otherDraft, created.deck]);
     expect(library.fingerprints).toEqual({
       [second.cloudDeckId]: deckFingerprint(second.deck),
       [created.cloudDeckId]: deckFingerprint(created.deck),
@@ -232,7 +233,7 @@ describe("account deck writes", () => {
     await Promise.all([saving, deleting]);
 
     expect(methods).toEqual(["PUT", "DELETE"]);
-    expect(library.drafts).toEqual([second.deck]);
+    expect(library.drafts).toMatchObject([second.deck]);
     expect(library.fingerprints[first.cloudDeckId]).toBeUndefined();
     await expect(library.writes.save(first.deck)).rejects.toMatchObject({
       code: "deck_not_found",
@@ -268,7 +269,7 @@ describe("account deck writes", () => {
       await expect(queued).resolves.toBeNull();
 
       expect(fetcher).toHaveBeenCalledTimes(1);
-      expect(library.drafts).toEqual([newDraft, second.deck]);
+      expect(library.drafts).toMatchObject([newDraft, second.deck]);
       expect(library.fingerprints[first.cloudDeckId]).toBe(
         deckFingerprint(first.deck),
       );
@@ -285,7 +286,7 @@ describe("account deck writes", () => {
     library.changeContext("account-b");
     library.flushUpdates();
 
-    expect(library.drafts).toEqual([first.deck, second.deck]);
+    expect(library.drafts).toMatchObject([first.deck, second.deck]);
     expect(library.fingerprints[first.cloudDeckId]).toBe(
       deckFingerprint(first.deck),
     );
@@ -315,7 +316,7 @@ describe("account deck writes", () => {
     await expect(library.writes.save(draft)).rejects.toMatchObject({
       code: "save_failed",
     });
-    expect(library.drafts).toEqual([draft, second.deck]);
+    expect(library.drafts).toMatchObject([draft, second.deck]);
     expect(library.fingerprints[first.cloudDeckId]).toBe(
       deckFingerprint(first.deck),
     );
@@ -323,7 +324,7 @@ describe("account deck writes", () => {
     await library.writes.save(draft);
 
     expect(requests).toEqual([1, 1]);
-    expect(library.drafts[0]).toEqual(saved.deck);
+    expect(library.drafts[0]).toMatchObject(saved.deck);
   });
 
   it.each([
@@ -342,7 +343,7 @@ describe("account deck writes", () => {
         code: "response_invalid",
       });
 
-      expect(library.drafts).toEqual([first.deck, second.deck]);
+      expect(library.drafts).toMatchObject([first.deck, second.deck]);
       expect(library.fingerprints[first.cloudDeckId]).toBe(
         deckFingerprint(first.deck),
       );

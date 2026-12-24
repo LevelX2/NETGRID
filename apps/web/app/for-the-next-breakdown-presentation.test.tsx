@@ -43,11 +43,29 @@ it.each(["de", "en", "fr"] as const)(
         throw e;
       },
     }) as unknown as ChronicleTranslate;
-    const installed = install(start(), 715).state;
+    const beforeInstall = start();
+    const loaded = install(beforeInstall, 715);
+    const installed = loaded.state;
+    expect(installed.runner.credits).toBe(beforeInstall.runner.credits);
+    expect(installed.cardInstances[loaded.id]!.counters?.bit).toBe(2);
     const f = fixture();
     f.state.runner.credits = 2;
     const paid = apply(f.state, repair(f.state, f.target, [1]));
     const empty = apply(paid, repair(paid, f.second, [1]));
+    expect(paid.runner.credits).toBe(1);
+    expect(paid.cardInstances[f.sources[0]!]!.counters?.bit).toBe(1);
+    expect(paid.cardInstances[f.target]!.maintenance).not.toBe(true);
+    expect(paid.cardInstances[f.second]!.maintenance).toBe(true);
+    expect(empty.runner.credits).toBe(0);
+    expect(empty.runner.clicks).toBe(f.state.runner.clicks - 2);
+    expect(empty.runner.heap).toContain(f.sources[0]!);
+    expect(empty.cardInstances[f.second]!.maintenance).not.toBe(true);
+    for (const [result, remaining, trashed] of [[paid, 1, false], [empty, 0, true]] as const) {
+      expect(result.eventLog.at(-1)!.publicPayload.normalMaintenancePayment).toMatchObject({
+        poolCredits: 1,
+        sources: [{ sourceCardId: f.sources[0], definitionId: 715, amount: 1, remaining, trashed }],
+      });
+    }
     for (const [kind, state] of [
       ["install", installed],
       ["paid", paid],

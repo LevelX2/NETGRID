@@ -92,6 +92,11 @@ it.each(["de", "en", "fr"] as const)(
             ? translate("details.modeCreditsLost", { amount: 2 })
             : translate("details.modeRunEnded");
         const resolved = state;
+        expect(resolved.runner.clicks).toBe(Math.max(0, clicks - 1));
+        expect(resolved.runner.credits).toBe(opened.runner.credits - (mode === "normal" ? 2 : 0));
+        expect(resolved.cardInstances[f.source]!.maintenance === true).toBe(mode === "maintenance");
+        if (mode === "maintenance") expect(resolved.run).toBeUndefined();
+        else expect(resolved.run?.runId).toBe(opened.run?.runId);
         if (mode === "maintenance") {
           state = repairTurn(state);
           state = apply(
@@ -106,6 +111,16 @@ it.each(["de", "en", "fr"] as const)(
           )!;
           expect(shouldSuppressChronicleEventItem(openedEvent)).toBe(false);
           expect(shouldSuppressChronicleEventItem(chosenEvent)).toBe(false);
+          expect(openedEvent.publicPayload).toMatchObject({
+            sourceDefinitionId: 705, subroutineIndex: 1, subroutineModeChoiceOpened: true,
+          });
+          expect(chosenEvent.publicPayload).toMatchObject({
+            sourceDefinitionId: 705, subroutineIndex: 1, subroutineModeSelected: mode,
+          });
+          expect(chosenEvent.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({
+            sourceDefinitionId: 705, subroutineIndex: 1,
+            ...(mode === "normal" ? { subroutineType: "runner_lose_credits", amount: 2 } : { subroutineType: "end_the_run", endedRun: true }),
+          }));
           const context = {
             translate,
             cardPresentationsById: presentations,
@@ -149,6 +164,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           expect(rendered).toContain(chosen);
           if (mode === "maintenance") {
+            expect(state.cardInstances[f.source]!.maintenance === true).toBe(false);
             const repair = formatChronicleEvent(
               getPlayerView(state, side).publicEvents.at(-1)!,
               side,

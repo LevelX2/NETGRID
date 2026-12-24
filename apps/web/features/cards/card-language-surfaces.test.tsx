@@ -1,4 +1,5 @@
 import { testCardTitle } from "../../../../tests/fixtures/card-title";
+import { markupText, markupAttributes, markupElementTexts } from "../../test-utils/markup";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -111,15 +112,14 @@ describe.each(["de", "en", "fr"] as const)(
 
     it("localizes deck library cards, previews, deck rows and their quantity controls independently of UI and tooltips", () => {
       const shared = { card, detail: card, quantity: 3, onSelect: ignore };
-      const markup = render(
-        <>
+      const surfaces = [
           <DeckLibraryCard
             {...shared}
             selected={false}
             onAdd={ignore}
             onRemove={ignore}
-          />
-          <DeckBuilderPreview {...shared} onAdd={ignore} onRemove={ignore} />
+          />,
+          <DeckBuilderPreview {...shared} onAdd={ignore} onRemove={ignore} />,
           <DeckListCard
             {...shared}
             cardId={650}
@@ -127,21 +127,19 @@ describe.each(["de", "en", "fr"] as const)(
             onIncrement={ignore}
             onDecrement={ignore}
             onRemove={ignore}
-          />
+          />,
           <DeckTableLibraryCard
             {...shared}
             overlapped={false}
             selected={false}
             stackIndex={1}
-          />
-        </>,
-        language,
-      );
-      expect(
-        markup.match(new RegExp(`<strong>${title}</strong>`, "g")),
-      ).toHaveLength(4);
+          />,
+      ];
+      const rendered = surfaces.map(surface => render(surface, language));
+      for (const html of rendered) expect(markupText(html)).toContain(title);
+      const markup = rendered.join("");
       expect(markup).toContain(rules);
-      expect(markup).toContain(`aria-label="Add ${title}"`);
+      expect(markupAttributes(markup, "button", "aria-label")).toContain(`Add ${title}`);
       if (language === "de") {
         expect(markup).not.toContain("Hot-Plug Bay");
         expect(markup).not.toContain("Your maximum hand size");
@@ -192,12 +190,9 @@ describe.each(["de", "en", "fr"] as const)(
         />,
         language,
       );
-      expect(markup).toContain(`<strong>${title}</strong>`);
-      const heading =
-        title === card.title
-          ? title
-          : title + '<span lang="en"> (' + card.title + ")</span>";
-      expect(markup).toContain("<h3>" + heading + "</h3>");
+      expect(markupElementTexts(markup, "strong")).toContain(title);
+      const heading = title === card.title ? title : `${title} (${card.title})`;
+      expect(markupElementTexts(markup, "h3")).toContain(heading);
       expect(markup).toContain(rules);
     });
 

@@ -27,14 +27,27 @@ it.each([
     const offer = getLegalActions(f.state, "runner").find(
       tokyoDrawOffer(f.source),
     )!;
-    expect(offer.abilityRef?.sourceAbilityId).toBe(1105);
+    expect(offer.runnerActivatedDrawQuote).toMatchObject({
+      sourceDefinitionId: tokyoChibaId,
+      cost: { clicks: 1, credits: 0 },
+    });
     expect(
       localizedCardCapabilityLabel(offer.abilityRef!.sourceAbilityId, locale),
     ).toBe(label);
-    const revealed = f.state.runner.stack
-      .slice(0, 3)
-      .map((id) => f.state.cardInstances[id]!.definitionId);
-    const after = apply(f.state, "runner", tokyoDrawOffer(f.source));
+    const drawn = f.state.runner.stack.slice(0, 3);
+    const revealed = drawn.map((id) => f.state.cardInstances[id]!.definitionId);
+    const after = apply(
+      f.state,
+      "runner",
+      (a) => a.actionId === offer.actionId,
+    );
+    expect(after.runner.grip.slice(-3)).toEqual(drawn);
+    expect(after.runner.stack).toEqual(f.state.runner.stack.slice(3));
+    expect(after.runner.clicks).toBe(f.state.runner.clicks - 1);
+    expect(after.runner.credits).toBe(f.state.runner.credits);
+    expect(
+      getLegalActions(after, "runner").some(tokyoDrawOffer(f.source)),
+    ).toBe(false);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -42,10 +55,13 @@ it.each([
       ]),
     );
     for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(after, side).publicEvents.slice(-2);
+      for (const id of drawn)
+        expect(JSON.stringify(events.at(-1))).not.toContain(id);
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
-            events={getPlayerView(after, side).publicEvents.slice(-2)}
+            events={events}
             side={side}
             cardDetailsById={{}}
             cardPresentationsById={cards}

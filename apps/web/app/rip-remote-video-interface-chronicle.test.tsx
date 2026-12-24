@@ -1,3 +1,6 @@
+import { accessibleCreditText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
+import { actionPresentationText } from "../i18n/action-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -16,40 +19,23 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 it.each([
-  [
-    "de",
-    de,
-    "Video-Fernschnittstelle",
-    "Agenda freiwillig nicht stehlen",
-    "Erhalte 5 Credits",
-    "verzichtet freiwillig",
-  ],
-  [
-    "en",
-    en,
-    "Remote Video Interface",
-    "Voluntarily leave the agenda unscored",
-    "Gain 5 credits",
-    "voluntarily leaves the agenda unscored",
-  ],
-  [
-    "fr",
-    fr,
-    "Remote Video Interface",
-    "Renoncer volontairement à marquer le projet",
-    "Gagner 5 crédits",
-    "renonce volontairement",
-  ],
+  ["de", de],
+  ["en", en],
+  ["fr", fr],
 ] as const)(
   "shows the source, optional access decision and paid action from both sides in %s",
-  (locale, messages, title, decline, income, outcome) => {
+  (locale, messages) => {
     const f = remoteVideoFixture({ installed: true });
     const accessed = remoteVideoAccess(f.state);
     const view = getPlayerView(accessed, "runner");
+    const cardLanguage = locale === "de" ? "de" : "en";
     const catalog = Object.fromEntries(
       listPublicCardViews().map((card) => [
         card.cardDefinitionId,
-        { ...card, title: card.localizations?.[locale]?.title ?? card.title },
+        {
+          ...card,
+          title: card.localizations?.[cardLanguage]?.title ?? card.title,
+        },
       ]),
     );
     for (const list of [
@@ -60,13 +46,20 @@ it.each([
         (a) =>
           a.payload?.agendaVoluntaryDeclineSourceDefinitionId === remoteVideo,
       )!;
-      expect(actionButtonLabel(option, catalog, locale)).toContain(decline);
+      expect(option.type).toBe("decline_trash");
+      expect(list.some((a) => a.type === "steal_agenda")).toBe(true);
+      expect(actionButtonLabel(option, catalog, locale)).toContain(
+        actionPresentationText(locale, "actionDeclineAgendaVoluntarily"),
+      );
     }
     const declined = apply(
       accessed,
       "runner",
       (a) => a.type === "decline_trash",
     );
+    expect(declined.runner.credits).toBe(accessed.runner.credits);
+    expect(declined.corp.rd).toContain(f.agenda);
+    expect(declined.runner.scoreArea).not.toContain(f.agenda);
     const current = getPlayerView(declined, "runner");
     for (const list of [
       current.legalActions,
@@ -75,15 +68,45 @@ it.each([
       const option = list.find(
         (a) => a.type === "activated_card_ability" && a.source === f.sources[0],
       )!;
-      expect(actionButtonLabel(option, catalog, locale)).toContain(income);
+      expect(option.costs[0]?.clicks).toBe(1);
+      expect(actionButtonLabel(option, catalog, locale)).toMatch(/\b5\b/u);
     }
     const paid = apply(
       declined,
       "runner",
       (a) => a.type === "activated_card_ability" && a.source === f.sources[0],
     );
+    expect(paid.runner.credits - declined.runner.credits).toBe(5);
+    expect(declined.runner.clicks - paid.runner.clicks).toBe(1);
+    const details = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle.details",
+    });
+    const title = catalog[remoteVideo]!.title;
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
     for (const side of ["runner", "corp"] as const) {
       const events = getPlayerView(paid, side).publicEvents.slice(-2);
+      expect(
+        events[0]?.publicPayload.agendaVoluntaryDeclineSourceDefinitionId,
+      ).toBe(remoteVideo);
+      expect(events[1]?.publicPayload).toMatchObject({
+        sourceDefinitionId: remoteVideo,
+        gainedCredits: 5,
+        actionCostClicks: 1,
+      });
+      if (side === "runner")
+        expect(events[1]?.publicPayload.sourceCardInstanceId).toBe(
+          f.sources[0],
+        );
+      expect(events[1]?.publicPayload.creditChanges).toContainEqual(
+        expect.objectContaining({
+          side: "runner",
+          before: declined.runner.credits,
+          after: paid.runner.credits,
+        }),
+      );
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
@@ -93,15 +116,17 @@ it.each([
             cardPresentationsById={catalog}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage={locale === "de" ? "de" : "en"}
+            cardLanguage={cardLanguage}
             onFocusCard={() => {}}
           />
         </IntlProvider>,
       );
-      const text = markup.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+      const text = normalize(accessibleCreditText(markup));
       expect(text).toContain(title);
-      expect(text).toContain(outcome);
-      expect(text).toMatch(/\b5\b/u);
+      expect(text).toContain(
+        normalize(details("agendaDeclinedVoluntarily", { source: title })),
+      );
+      expect(text).toContain(normalize(details("compactGain", { amount: 5 })));
       expect(markup).not.toContain(f.agenda);
     }
   },

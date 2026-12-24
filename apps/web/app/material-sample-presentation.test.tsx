@@ -1,4 +1,4 @@
-import { markupText } from "../test-utils/markup";
+import { markupText, markupAttributes, markupElementTexts } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -105,9 +105,28 @@ it.each(["de", "en", "fr"] as const)(
         }
       }
     }
-    expect(
-      JSON.stringify(buildMatchPlayerOffer(getPlayerView(selection, "corp"))),
-    ).not.toContain(f.pico);
+    for (const hidden of [offer, selection]) {
+      const corp = getPlayerView(hidden, "corp");
+      for (const visible of [corp, buildMatchPlayerOffer(corp)]) {
+        expect(visible.pendingChoice?.options ?? []).toHaveLength(0);
+        const encoded = JSON.stringify(visible);
+        expect(encoded).not.toContain('"'+f.pico+'"');
+        expect(encoded).not.toContain('"'+f.aster+'"');
+        expect(encoded).not.toContain('"'+f.costly+'"');
+      }
+    }
+    const selectedAster = applyChoice(selection, "runner", f.aster);
+    const selectedPico = applyChoice(selection, "runner", f.pico);
+    for (const [result, selected, other] of [
+      [selectedAster, f.aster, f.pico],
+      [selectedPico, f.pico, f.aster],
+    ] as const) {
+      expect(result.runner.rig.hardware).toContain(selected);
+      expect(result.runner.rig.hardware).not.toContain(other);
+      expect(result.runner.stack).not.toContain(selected);
+      expect(result.runner.stack).toContain(other);
+      expect(result.runner.credits).toBe(selection.runner.credits);
+    }
     for (const [state, statuses] of [
       [offer, ["hardware_opened"]],
       [selection, ["hardware_opened", "hardware_searching"]],
@@ -120,11 +139,11 @@ it.each(["de", "en", "fr"] as const)(
         ["hardware_opened", "hardware_searching", "hardware_not_found"],
       ],
       [
-        applyChoice(selection, "runner", f.aster),
+        selectedAster,
         ["hardware_opened", "hardware_searching", "hardware_installed"],
       ],
       [
-        applyChoice(selection, "runner", f.pico),
+        selectedPico,
         ["hardware_opened", "hardware_searching", "hardware_installed"],
       ],
     ] as const) {
@@ -180,15 +199,14 @@ it.each(["de", "en", "fr"] as const)(
           </IntlProvider>,
         );
         const rendered = markupText(html);
-        expect(html.match(/<button class="chronicleGroup run\b/g)).toHaveLength(
-          1,
-        );
-        const articles =
-          html.match(/<article class="chronicleEntry [^"]*"/g) ?? [];
-        expect(articles.length).toBeGreaterThan(installedAster ? 3 : 0);
-        expect(articles.every((article) => article.includes("group-run"))).toBe(
-          true,
-        );
+        expect(markupAttributes(html, "button", "aria-label").filter((label) => label.includes(t("group.run", { server: t("server.rd") })))).toHaveLength(1);
+        for (const [hidden, def] of [[f.aster, 668], [f.pico, 1236]] as const) {
+          if (!state.runner.rig.hardware.includes(hidden)) {
+            expect(rendered).not.toContain(titles[def]!.title);
+            expect(html).not.toMatch(new RegExp("/api/card-images/" + def + "(?:\\b|/)"));
+            expect(events.some((e) => e.publicPayload.maintenanceCompletionChanges?.some((c) => c.targetDefinitionId === def))).toBe(false);
+          }
+        }
         for (const [index, text] of expected.entries()) {
           const message = text.replace(
             /\s(?:Credits?|credits?|crédits?)\b/g,
@@ -199,9 +217,7 @@ it.each(["de", "en", "fr"] as const)(
           else expect(rendered).not.toContain(message);
         }
         if (installedAster) {
-          const asterEntries = html
-            .split("</article>")
-            .map((part) => markupText(part))
+          const asterEntries = markupElementTexts(html, "article")
             .filter((part) => part.includes(titles[668]!.title));
           expect(asterEntries).toHaveLength(2);
           expect(

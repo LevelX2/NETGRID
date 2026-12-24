@@ -1,3 +1,4 @@
+import { createRuntimeCardsById } from "@netgrid/catalog";
 import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
 import { describe, expect, it } from "vitest";
 import type { AiDeckStrategyProfile } from "@netgrid/ai";
@@ -53,9 +54,8 @@ describe("AI007 DeckDoctrine strategy profile view model", () => {
     expect(viewer.diagnosticNotice).toContain(
       "diagnostische Erklärdaten ohne eigene Planungswirkung",
     );
-    expect(viewer.strategies.length).toBeGreaterThan(3);
-    expect(viewer.strategies[0]?.finalScore).toBeGreaterThanOrEqual(
-      viewer.strategies[1]?.finalScore ?? 0,
+    expect(viewer.strategies.map(({ finalScore }) => finalScore)).toEqual(
+      viewer.strategies.map(({ finalScore }) => finalScore).sort((a, b) => b - a),
     );
     expect(
       viewer.strategies.some((strategy) =>
@@ -98,7 +98,18 @@ describe("AI007 DeckDoctrine strategy profile view model", () => {
         expectAvailable(
           deckStrategyProfileViewerResponse(current),
         ).sideProfileGroups.find((g) => g.key === "deck-tactics");
-      expect(section(deck)?.entries[0]?.label).toBe(label);
+      expect(section(deck)?.entries.some((entry) => entry.label === label)).toBe(true);
+      expect(section({ ...deck, cards: [...deck.cards].reverse() })?.entries.some((entry) => entry.label === label)).toBe(true);
+      const byId = createRuntimeCardsById();
+      const changed = deck.cards.map((entry) => ({ ...entry }));
+      const from = changed.findIndex((entry) => entry.quantity > 1 && byId[entry.cardId]?.type !== "agenda");
+      const to = changed.findIndex((entry, index) => index !== from && entry.quantity < 3 && byId[entry.cardId]?.type !== "agenda");
+      expect(from).toBeGreaterThanOrEqual(0);
+      expect(to).toBeGreaterThanOrEqual(0);
+      changed[from]!.quantity -= 1;
+      changed[to]!.quantity += 1;
+      // Same name, same standard ID, same size, different actual list.
+      expect(section({ ...deck, cards: changed })).toBeUndefined();
       expect(section({ ...deck, deckId: "private-copy" })).toBeUndefined();
       expect(section({ ...deck, name: "Andere Liste" })).toBeUndefined();
     },
@@ -326,7 +337,7 @@ describe("AI007 DeckDoctrine strategy profile view model", () => {
     );
 
     expect(viewer.sideProfileGroups).toEqual([]);
-    expect(viewer.evidenceGroups[0]?.supportGaps).toEqual([
+    expect(viewer.evidenceGroups[0]?.supportGaps).toMatchObject([
       {
         gapName: "weak_sentry_coverage",
         strategyId: "runner.rnd_pressure",

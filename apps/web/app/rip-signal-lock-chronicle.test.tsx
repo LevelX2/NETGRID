@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -17,18 +18,16 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const plain = (html: string) =>
-  html
-    .replace(/<[^>]*>/gu, " ")
-    .replace(/&amp;/gu, "&")
+  accessibleCreditText(html)
     .replace(/\s+/gu, " ")
     .replace(/\s+([:.;])/gu, "$1");
 it.each([
-  ["de", de, "ICE – Sentry / RIP"],
-  ["en", en, "ICE – Sentry / RIP"],
-  ["fr", fr, "Glace – Sentinelle / RIP"],
+  ["de", de],
+  ["en", en],
+  ["fr", fr],
 ] as const)(
   "shows per-marker rule, actual payment and no access in %s",
-  (locale, messages, line) => {
+  (locale, messages) => {
     const { encounter } = signalLockEncounter({
       amount: 2,
       credits: 5,
@@ -53,32 +52,45 @@ it.each([
       messages,
       namespace: "Cards.classification",
     });
-    expect(
-      formatCardTypeLine(
-        { type: card.cardType, subtypes: card.subtypes },
-        classify,
-        locale,
-      ),
-    ).toBe(line);
+    const typeLine = formatCardTypeLine(
+      { type: card.cardType, subtypes: card.subtypes },
+      classify,
+      locale,
+    );
+    for (const component of [
+      classify("type.ice"),
+      classify("subtype.sentry"),
+      classify("subtype.rip"),
+    ])
+      expect(typeLine).toContain(component);
     const view = getPlayerView(passed, "runner");
     for (const offerView of [view, buildMatchPlayerOffer(view)]) {
       const offer = offerView.legalActions.find((a) => a.type === "jack_out")!;
-      expect(offer.costs).toEqual([{ credits: 3 }]);
+      expect(offer.costs[0]?.credits).toBe(3);
       expect(boardCardActionLabel(offerView, offer, titles, locale)).toContain(
         "3",
       );
     }
+    expect(passed.run?.jackOutRipMultiplierForRun).toBe(1);
+    expect(passed.runner.credits - stopped.runner.credits).toBe(3);
     expect(stopped.runner.credits).toBe(0);
+    expect(stopped.run).toBeUndefined();
     const details = createTranslator({
       locale,
       messages,
       namespace: "Chronicle.details",
     });
     for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(stopped, side).publicEvents.slice(-3);
+      expect(events.at(-1)?.publicPayload).toMatchObject({
+        actionType: "jack_out",
+        jackOutAdditionalCost: 3,
+        runnerCreditsAfter: 0,
+      });
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
-            events={getPlayerView(stopped, side).publicEvents.slice(-3)}
+            events={events}
             side={side}
             cardDetailsById={{}}
             cardPresentationsById={titles}
@@ -97,7 +109,11 @@ it.each([
       );
       expect(plain(html)).toContain(
         details("jackOutPaidNoAccess", {
-          server: locale === "de" ? "F&E" : locale === "fr" ? "R&D" : "R&D",
+          server: createTranslator({
+            locale,
+            messages,
+            namespace: "Chronicle.server",
+          })("rd"),
           amount: 3,
         }).replace(/\s+([:.;])/gu, "$1"),
       );

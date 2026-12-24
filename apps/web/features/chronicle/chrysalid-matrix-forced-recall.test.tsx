@@ -1,3 +1,6 @@
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl/core";
+import { actionPresentationText } from "../../i18n/action-presentation";
 import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -42,13 +45,18 @@ it.each(
       (a) => a.payload?.runnerTitleRecallTargetDefinitionId === chosenProgram,
     );
     expect(actionButtonLabel(picked, presentations, locale)).toBe(
-      {
-        de: "Schneeball zurückrufen (2)",
-        en: "Recall Snowball (2)",
-        fr: `Rappeler ${testCardTitle(chosenProgram, "fr")} (2)`,
-      }[locale],
+      actionPresentationText(locale, "actionRunnerTitleRecall", {
+        target: testCardTitle(chosenProgram, locale),
+        count: 2,
+      }),
     );
     const after = apply(f.state, picked);
+    expect(f.state.corp.credits - after.corp.credits).toBe(7);
+    for (const id of f.installed) {
+      expect(after.runner.grip).toContain(id);
+      expect(after.runner.rig.programs).not.toContain(id);
+    }
+    expect(after.runner.rig.hardware).toContain(f.hardware);
     const receipts = getPlayerView(after, side).publicEvents;
     expect(receipts.at(-1)?.publicPayload).toMatchObject({
       runnerTitleRecallTargetDefinitionId: chosenProgram,
@@ -70,14 +78,24 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(locale === "de" ? "Schneeball" : "Snowball");
-    expect(html).toContain('data-credit-amount="7"');
-    expect(html).toContain(
-      {
-        de: "bezahlt, davon 2 für die Kopien.",
-        en: "including 2 for the copies.",
-        fr: "payés, dont 2 pour les exemplaires.",
-      }[locale],
+    const details = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    const cardLanguage = locale === "de" ? "de" : "en";
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+    expect(normalize(accessibleCreditText(html))).toContain(
+      normalize(
+        details("runnerTitleRecallResolved", {
+          source: testCardTitle(recall, cardLanguage),
+          target: testCardTitle(chosenProgram, cardLanguage),
+          count: 2,
+          total: 7,
+          additional: 2,
+        }),
+      ),
     );
   },
 );

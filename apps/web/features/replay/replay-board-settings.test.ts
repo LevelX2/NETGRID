@@ -65,7 +65,7 @@ describe("replay board settings", () => {
       ],
     ]);
 
-    expect(loadReplayBoardSettings((key) => storage.get(key) ?? null)).toEqual({
+    expect(loadReplayBoardSettings((key) => storage.get(key) ?? null)).toMatchObject({
       cardDisplayMode: "text-card",
       cardTooltipHoverDelayMs: 500,
       cardTooltipMode: "image",

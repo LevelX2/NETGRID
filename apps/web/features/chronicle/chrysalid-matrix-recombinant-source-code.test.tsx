@@ -1,4 +1,6 @@
-import { markupText } from "../../test-utils/markup";
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
+import { createTranslator } from "use-intl/core";
+import { accessibleCreditText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -25,11 +27,23 @@ it.each(
 )(
   "shows the bound reserve actually spent on the installed program to $side in $locale",
   ({ locale, side }) => {
+    expect(f.searched.runner.credits - f.after.runner.credits).toBe(3);
+    expect(f.after.runner.rig.programs).toContain(f.expensive);
+    expect(f.after.runner.stack).not.toContain(f.expensive);
+    expect(f.after.runner.stack).toContain(f.other);
+    for (const id of f.programs.slice(0, 2)) {
+      expect(f.after.runner.stack).toContain(id);
+      expect(f.after.runner.rig.programs).not.toContain(id);
+    }
     const events = getPlayerView(f.after, side).publicEvents;
     const event = events.find(
       (e) => e.publicPayload.runnerRecombinedInstallResolved === true,
     )!;
     expect(event.publicPayload).toMatchObject({
+      runnerRecombinedSourceDefinitionId: 1068,
+      publicRevealDefinitionId: 268,
+      runnerRecombinedInstalled: true,
+      installCostPaid: 3,
       runnerRecombinedReserveSpent: 2,
       runnerRecombinedReserveReturned: 0,
     });
@@ -47,16 +61,25 @@ it.each(
         />
       </IntlProvider>,
     );
-    const text = markupText(html).replace(/\s+/gu, " ");
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+    const text = normalize(accessibleCreditText(html));
+    const details = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    const source =
+      locale === "de" ? "Rekombinanter Quellcode" : "Recombinant Source Code";
     expect(text).toContain(
-      locale === "de" ? "Rekombinanter Quellcode" : "Recombinant Source Code",
-    );
-    expect(text).toContain(
-      {
-        de: "Reservierte Credits genutzt: 2. Zurück an die Bank: 0",
-        en: "Reserved credits used: 2. Returned to the bank: 0",
-        fr: "Crédits réservés utilisés : 2. Rendus à la banque : 0",
-      }[locale],
+      normalize(
+        details("runnerRecombinedInstalled", {
+          source,
+          card: testCardTitle(268, locale === "de" ? "de" : "en"),
+          used: 2,
+          returned: 0,
+        }),
+      ).replace(/\.$/u, ""),
     );
   },
 );

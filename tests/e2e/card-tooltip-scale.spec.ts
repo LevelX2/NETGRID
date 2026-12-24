@@ -134,18 +134,17 @@ for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await mountFixture(page);
       const tooltip = page.locator(tooltipSelector!);
-      if (name === "Spielbrett" || name === "Hand") {
-        await expect(page.locator(triggerSelector!)).toHaveCSS(
-          "width",
-          name === "Hand" ? "43px" : "27px",
-        );
-      }
+      const trigger = page.locator(triggerSelector!);
+      const image = tooltip.locator("img");
       for (const percent of [50, 100, 170]) {
         await page
           .getByRole("button", { name: `${percent}%`, exact: true })
           .click();
-        await page.locator(triggerSelector!).hover();
-        await expect(tooltip).toBeVisible();
+        await trigger.hover();
+        await expect(image).toBeVisible();
+        await image.evaluate((img: HTMLImageElement) => img.decode());
+        await expect(tooltip).toBeInViewport({ ratio: 1 });
+        await expect(image).toBeInViewport({ ratio: 1 });
         await expect
           .poll(() =>
             tooltip.evaluate((element) =>
@@ -153,6 +152,13 @@ for (const width of [390, 1280]) {
             ),
           )
           .toBe(Math.min(Math.round((220 * percent) / 100), width - 32));
+        // The tooltip preference must not resize either card surface.
+        if (name === "Spielbrett" || name === "Hand") {
+          await expect(trigger).toHaveCSS(
+            "width",
+            name === "Hand" ? "43px" : "27px",
+          );
+        }
         await page.mouse.move(width - 1, 0);
         await expect(tooltip).toBeHidden();
       }

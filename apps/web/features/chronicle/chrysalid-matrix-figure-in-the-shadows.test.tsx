@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   choose,
@@ -93,7 +94,8 @@ it.each(
       installFigureTarget(f.open, f.target, "hq"),
       side,
     );
-    const install = render(locale, installed, side);
+    const installHtml = render(locale, installed, side);
+    const install = markupText(installHtml);
     expect(install).toContain(
       locale === "de" ? "Gestalt im Schatten" : "Figure in the Shadows",
     );
@@ -105,12 +107,13 @@ it.each(
         fr: "effacée pour installer et rezzer",
       }[locale],
     );
-    expect(install).toContain('data-credit-amount="2"');
+    expect(accessibleCreditText(installHtml)).toMatch(/2 [Cc]r[eé]dits/);
     expect(JSON.stringify(installed.publicEvents)).not.toContain(f.secret);
 
     const fMove = moveFigure(3, "chronicle-move");
     const view = getPlayerView(choose(fMove.moved, "rez"), side);
-    const accepted = render(locale, view, side);
+    const acceptedHtml = render(locale, view, side);
+    const accepted = markupText(acceptedHtml);
     expect(accepted).toContain(
       { de: "derezzt und von HQ", en: "moved it from HQ", fr: "déplacé de QG" }[
         locale
@@ -123,13 +126,13 @@ it.each(
         fr: "a rezzé le Sysop déplacé",
       }[locale],
     );
-    expect(accepted).toContain('data-credit-amount="2"');
-    expect(accepted).toContain('data-credit-amount="1"');
-    const declined = render(
+    expect(accessibleCreditText(acceptedHtml)).toMatch(/2 [Cc]r[eé]dits/);
+    expect(accessibleCreditText(acceptedHtml)).toMatch(/1 [Cc]r[eé]dit/);
+    const declined = markupText(render(
       locale,
       getPlayerView(choose(fMove.moved, "decline"), side),
       side,
-    );
+    ));
     expect(declined).toContain(
       { de: "ungerezzt gelassen", en: "derezzed in R", fr: "non rezzé dans R" }[
         locale

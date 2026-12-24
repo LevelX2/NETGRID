@@ -16,6 +16,8 @@ import { expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
@@ -52,15 +54,44 @@ it.each(
   "shows both actual public targets, cost and independent decisions to $side in $locale",
   ({ locale, side }) => {
     const events = getPlayerView(end, side).publicEvents;
+    expect(played.runner.credits).toBe(f.state.runner.credits - 7);
+    expect(played.cardInstances[f.rd]?.rezzed).toBe(false);
+    expect(played.cardInstances[f.archives]?.rezzed).toBe(false);
+    expect(played.cardInstances[f.other]?.rezzed).toBe(true);
     expect(
-      events.some((e) => e.publicPayload.namedIceDerezAdditionalCredits === 6),
-    ).toBe(true);
+      opened.pendingChoice?.options[0]?.metadata?.targetCardInstanceId,
+    ).toBe(f.rd);
     expect(
-      events.some((e) => e.publicPayload.namedIceRezCreditsPaid === 0),
-    ).toBe(true);
-    expect(
-      events.some((e) => e.publicPayload.namedIceRezResolved === false),
-    ).toBe(true);
+      rezzed.pendingChoice?.options[0]?.metadata?.targetCardInstanceId,
+    ).toBe(f.archives);
+    expect(end.cardInstances[f.rd]?.rezzed).toBe(true);
+    expect(end.cardInstances[f.archives]?.rezzed).toBe(false);
+    expect(end.corp.credits).toBe(opened.corp.credits);
+    const receipts = events.map((e) => e.publicPayload);
+    expect(receipts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          namedIceDerezSourceDefinitionId: 1070,
+          namedIceDerezAdditionalCredits: 6,
+          namedIceDerezCreditsPaidTotal: 7,
+        }),
+        expect.objectContaining({
+          namedIceRezResolvedSourceDefinitionId: 1070,
+          namedIceRezResolvedTargetDefinitionId: 1025,
+          namedIceRezResolvedServerId: "rd",
+          namedIceRezResolvedPosition: 0,
+          namedIceRezResolved: true,
+          namedIceRezCreditsPaid: 0,
+        }),
+        expect.objectContaining({
+          namedIceRezResolvedSourceDefinitionId: 1070,
+          namedIceRezResolvedTargetDefinitionId: 1025,
+          namedIceRezResolvedServerId: "rd",
+          namedIceRezResolvedPosition: 1,
+          namedIceRezResolved: false,
+        }),
+      ]),
+    );
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
@@ -75,25 +106,66 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
-      locale === "de" ? "Resonanzschwingungen" : "Sympathetic Vibrations",
+    const normalize = (text: string) =>
+      text
+        .replace(/\s+/gu, " ")
+        .replace(/\s+([.,;:])/gu, "$1")
+        .toLocaleLowerCase(locale);
+    const visible = normalize(accessibleCreditText(html));
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+    });
+    const source =
+      locale === "de" ? "Resonanzschwingungen" : "Sympathetic Vibrations";
+    const card = locale === "de" ? "Säurewand" : "Acid Wall";
+    const slot = (position: number) =>
+      t("details.namedIcePosition", { card, server: t("server.rd"), position });
+    const slots = [slot(1), slot(2)] as const;
+    expect(visible).toContain(normalize(source));
+    expect(visible).toContain(
+      normalize(
+        t("details.namedIceDerez", {
+          subject: "",
+          source,
+          targets: slots.join("; "),
+          total: 7,
+          amount: 6,
+        }),
+      )
+        .replace(/^:\s*/u, "")
+        .replace(/\.$/u, ""),
     );
-    expect(html).toContain('data-credit-amount="7"');
-    expect(html).toContain('data-credit-amount="6"');
-    expect(html).toContain(
-      { de: "für die ICE", en: "for the ICE", fr: "pour les glaces" }[locale],
+    expect(visible).toContain(
+      normalize(
+        t("details.namedIceRezTaken", {
+          subject: "",
+          target: slots[0],
+          source,
+        }),
+      )
+        .replace(/^:\s*/u, "")
+        .replace(/\.$/u, ""),
     );
-    const opening = {
-      de: "jetzt kostenlos rezzen",
-      en: "for free.",
-      fr: "gratuitement.",
-    }[locale];
-    expect(html.split(opening)).toHaveLength(3);
-    expect(html).toContain(
-      { de: "derezzt gelassen", en: "derezzed after", fr: "reste dérézzée" }[
-        locale
-      ],
+    expect(visible).toContain(
+      normalize(
+        t("details.namedIceRezDeclined", {
+          subject: "",
+          target: slots[1],
+          source,
+        }),
+      )
+        .replace(/^:\s*/u, "")
+        .replace(/\.$/u, ""),
     );
+    for (const target of slots)
+      expect(visible).toContain(
+        normalize(t("details.namedIceRezOpened", { source, target })).replace(
+          /\.$/u,
+          "",
+        ),
+      );
     expect(html).not.toContain(f.concealed);
   },
 );

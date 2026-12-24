@@ -35,6 +35,9 @@ it.each([
         a.payload?.targetCardId === f.ice.rezzed &&
         a.payload?.runnerRootTrashDiscardId === f.hand.equal,
     )!;
+    expect(
+      view.legalActions.some((a) => a.payload?.targetCardId === f.ice.hidden),
+    ).toBe(false);
     const discard = cards[equivalentChuckLie]!.title;
     const target = cards[fatalAttractor]!.title;
     const menu = boardCardActionLabel(view, offer, cards, locale);
@@ -45,8 +48,23 @@ it.each([
       "runner",
       (a) => a.actionId === offer.actionId,
     );
+    expect(after.runner.grip).not.toContain(f.hand.equal);
+    expect(after.corp.servers.find((s) => s.id === "hq")!.ice).not.toContain(
+      f.ice.rezzed,
+    );
+    expect(after.corp.servers.find((s) => s.id === "archives")!.ice).toContain(
+      f.ice.hidden,
+    );
+    expect(after.cardInstances[f.ice.hidden]!.faceup).toBe(false);
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(after, side).publicEvents.at(-1)!;
+      expect(event.publicPayload).toMatchObject({
+        runnerRootTrashTargetDefinitionId: fatalAttractor,
+        runnerRootTrashDiscardDefinitionId: equivalentChuckLie,
+        runnerRootTrashDiscardPrice: 1,
+        runnerRootTrashThreshold: 1,
+        runnerRootTrashResult: "trashed",
+      });
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel

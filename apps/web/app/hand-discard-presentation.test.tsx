@@ -1,4 +1,4 @@
-import { markupText } from "../test-utils/markup";
+import { markupText, markupAttributes } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -130,7 +130,7 @@ it.each(["de", "en", "fr"] as const)(
       ]) {
         const offer = view.legalActions.find(
           (a) =>
-            a.type === "activated_card_ability" &&
+            a.type === "activated_card_ability" && a.source === sourceId &&
             a.payload?.cardImplementationEffectKind === "draw_discard_gain",
         )!;
         const label = localizedCardCapabilityActionLabel(offer, locale);
@@ -154,7 +154,13 @@ it.each(["de", "en", "fr"] as const)(
         );
         snapshots.push(pending);
       }
+      expect(pending.runner.grip).toHaveLength(state.runner.grip.length + (mode === "empty" ? 0 : parameters.draw));
+      for (const id of pending.runner.grip.filter((id) => !state.runner.grip.includes(id))) {
+        expect(state.runner.stack).toContain(id);
+        expect(pending.runner.stack).not.toContain(id);
+      }
       if (pending.pendingChoice) {
+        expect(getPlayerView(pending, "corp").pendingChoice).toBeUndefined();
         for (const view of [
           getPlayerView(pending, "runner"),
           buildMatchPlayerOffer(getPlayerView(pending, "runner")),
@@ -179,13 +185,20 @@ it.each(["de", "en", "fr"] as const)(
             ).not.toMatch(/undefined|card_/);
           }
         }
-        pending = applyChoices(
-          pending,
-          "runner",
-          pending.pendingChoice.options
-            .slice(0, parameters.discard)
-            .map((o) => o.id),
-        );
+        const beforeDiscard = pending;
+        const selected = beforeDiscard.pendingChoice!.options.slice(0, parameters.discard);
+        const chosen = selected.map((o) => String(o.value));
+        for (const id of chosen) expect(beforeDiscard.runner.grip).toContain(id);
+        pending = applyChoices(beforeDiscard, "runner", selected.map((o) => o.id));
+        expect(pending.runner.grip).toHaveLength(beforeDiscard.runner.grip.length - chosen.length);
+        for (const id of chosen) {
+          expect(pending.runner.heap).toContain(id);
+          expect(pending.runner.grip).not.toContain(id);
+          expect(pending.cardInstances[id]!.faceup).toBe(true);
+        }
+        for (const id of beforeDiscard.runner.grip.filter((id) => !chosen.includes(id))) {
+          expect(pending.runner.grip).toContain(id);
+        }
         snapshots.push(pending);
       }
       expect(pending.runner.credits).toBe(
@@ -249,7 +262,7 @@ it.each(["de", "en", "fr"] as const)(
               );
             }
             if (mode === "normal" || mode === "amounts") {
-              expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+              expect(markupAttributes(html, "div", "data-read-key")).toHaveLength(1);
               expect(text).toContain(
                 t("details.discardedGrip", { count: parameters.discard }),
               );

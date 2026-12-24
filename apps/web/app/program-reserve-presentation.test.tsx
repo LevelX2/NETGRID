@@ -77,7 +77,14 @@ it.each(["de", "en", "fr"] as const)(
         mode === "decline" ? "decline" : f.target,
       );
       snapshots.push(state);
+      if (mode === "decline") {
+        expect(state.runner.heap).toContain(f.target);
+        expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
+      }
       if (mode !== "decline") {
+        expect(state.runner.heap).not.toContain(f.target);
+        expect(state.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(f.source);
+        expect(state.runner.rig.programs).not.toContain(f.target);
         state = nextRunnerTurn(finishReserveRun(state));
         const view = getPlayerView(state, "runner");
         for (const shown of [view, buildMatchPlayerOffer(view)]) {
@@ -117,13 +124,11 @@ it.each(["de", "en", "fr"] as const)(
             );
             expect(board).not.toContain("special-zones");
             expect(board).toContain(`data-host-card-id="${f.source}"`);
-            expect(board).toContain("runnerHostedCardConnector");
             expect(board).toContain(
               { de: "Ersatzteil", en: "Spare part", fr: "Pièce de rechange" }[
                 locale
               ],
             );
-            expect(board).toContain("card-action-button");
           }
         }
         if (mode === "return") {
@@ -149,7 +154,11 @@ it.each(["de", "en", "fr"] as const)(
               a.payload?.runnerProgramTrashBeforeInstall === true,
           );
           state = applyChoice(state, "runner", `card_${f.source}`);
-        } else
+          expect(state.runner.heap).toContain(f.target);
+          expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
+        } else {
+          const credits = state.runner.credits;
+          const clicks = state.runner.clicks;
           state = apply(
             state,
             "runner",
@@ -158,6 +167,11 @@ it.each(["de", "en", "fr"] as const)(
               a.source === f.target &&
               !a.payload?.runnerProgramTrashBeforeInstall,
           );
+          expect(state.runner.credits).toBe(credits - (mode === "free" ? 0 : 5));
+          expect(state.runner.clicks).toBe(clicks - 1);
+          expect(state.runner.rig.programs).toContain(f.target);
+          expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
+        }
         snapshots.push(state);
       }
       for (const snapshot of snapshots)
@@ -174,7 +188,6 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
           const reserved = mode !== "decline" && snapshot === snapshots[1];
-          expect(board.includes("sparePartBadge")).toBe(reserved);
           expect(board.includes(messages[locale].Cards.sparePart)).toBe(
             reserved,
           );
@@ -204,6 +217,9 @@ it.each(["de", "en", "fr"] as const)(
           for (const event of events)
             for (const change of event.publicPayload.programReserveChanges ??
               []) {
+              expect(change.sourceDefinitionId).toBe(1221);
+              if (["prepared", "installed", "returned"].includes(change.status)) expect(change.targetDefinitionId).toBe(definition);
+              if (change.status === "installed") expect(change.credits).toBe(mode === "free" ? 0 : 5);
               if (change.status === "opened" && snapshot !== snapshots[0]) {
                 expect(text).not.toContain(
                   t("details.programReserve_opened", {

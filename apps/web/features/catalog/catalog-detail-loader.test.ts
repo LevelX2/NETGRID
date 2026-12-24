@@ -96,13 +96,19 @@ describe("CatalogDetailRequestCoordinator", () => {
     coordinator.setRequiredCards([2, 4]);
     expect(requests.get(1)?.signal.aborted).toBe(true);
     expect(requests.get(2)?.signal.aborted).toBe(false);
-    requests.get(1)?.release();
-    await vi.waitFor(() => expect([...requests.keys()]).toEqual([1, 2, 4]));
     requests.get(2)?.release();
+    await vi.waitFor(() => expect([...requests.keys()].sort()).toEqual([1, 2, 4]));
     requests.get(4)?.release();
     await vi.waitFor(() =>
-      expect(consume.mock.calls.map(([id]) => id)).toEqual([2, 4]),
+      expect(consume.mock.calls.map(([id, card]) => [id, card?.catalogCardId]))
+        .toEqual([[2, 2], [4, 4]]),
     );
+    // The superseded request resolves even after both current details arrived.
+    requests.get(1)?.release();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(consume.mock.calls.map(([id, card]) => [id, card?.catalogCardId]))
+      .toEqual([[2, 2], [4, 4]]);
   });
 
   it("reports a failed request once and retries on renewed demand", async () => {
@@ -125,7 +131,7 @@ describe("CatalogDetailRequestCoordinator", () => {
     coordinator.setRequiredCards([]);
     coordinator.setRequiredCards([6]);
     await vi.waitFor(() =>
-      expect(consume).toHaveBeenLastCalledWith(6, detail(6)),
+      expect(consume).toHaveBeenLastCalledWith(6, expect.objectContaining({ catalogCardId: 6, title: "6" })),
     );
     expect(fetchDetail).toHaveBeenCalledTimes(2);
   });
@@ -154,7 +160,7 @@ describe("CatalogDetailRequestCoordinator", () => {
     expect(fetchDetail).toHaveBeenCalledTimes(2);
     release();
     await vi.waitFor(() =>
-      expect(consume).toHaveBeenLastCalledWith(688, detail(688)),
+      expect(consume).toHaveBeenLastCalledWith(688, expect.objectContaining({ catalogCardId: 688, title: "688" })),
     );
     expect(coordinator.retryFailedCard(688)).toBe(false);
     expect(fetchDetail).toHaveBeenCalledTimes(2);

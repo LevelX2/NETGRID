@@ -79,6 +79,8 @@ function resolveIce(definitionId: number) {
   drawRunnerCardsForTest(state, Math.max(0, 5 - state.runner.grip.length));
   state = encounterIce(state, "rd", definitionId);
   const start = state.eventLog.length;
+  const gripBefore = state.runner.grip.length;
+  const coreBefore = state.runner.coreDamage;
   state = apply(state, "runner", (action) => action.type === "continue_run");
   if (state.pendingChoice) {
     expect(state.pendingChoice).toMatchObject({
@@ -100,7 +102,7 @@ function resolveIce(definitionId: number) {
       );
   }
   expect(state.pendingChoice).toBeUndefined();
-  return { state, start };
+  return { state, start, gripBefore, coreBefore };
 }
 
 describe("RIP unpreventable damage chronicle", () => {
@@ -110,7 +112,9 @@ describe("RIP unpreventable damage chronicle", () => {
   ])(
     "shows the actual damage of $definitionId in DE/EN/FR to both players",
     ({ definitionId, damageTypes }) => {
-      const { state, start } = resolveIce(definitionId);
+      const { state, start, gripBefore, coreBefore } = resolveIce(definitionId);
+      expect(state.runner.grip).toHaveLength(gripBefore - damageTypes.length);
+      expect(state.runner.coreDamage).toBe(coreBefore + damageTypes.filter((type) => type === "core").length);
       const stateHash = hashState(state);
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(start);
@@ -144,6 +148,7 @@ describe("RIP unpreventable damage chronicle", () => {
           }) as unknown as ChronicleTranslate;
           for (const { event, effect } of effects) {
             expect(effect.preventable).toBe(false);
+            expect(effect.cardsTrashed).toBe(1);
             const item = formatChronicleEffectItems(
               event,
               side,

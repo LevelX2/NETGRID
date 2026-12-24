@@ -67,6 +67,8 @@ it.each(["de", "en", "fr"] as const)(
         (id) => opened.cardInstances[id]!.definitionId === 226,
       )!;
       const used = choose(opened, target);
+      const other = opened.runner.rig.programs.find((id) => id !== target)!;
+      expect(used.cardInstances[other]!.counters?.breaker_strength_penalty ?? 0).toBe(opened.cardInstances[other]!.counters?.breaker_strength_penalty ?? 0);
       const ended = apply(used, offer(used, "runner", "continue_run"));
       const emptyFixture = fixture([]);
       const empty = apply(
@@ -83,6 +85,7 @@ it.each(["de", "en", "fr"] as const)(
             { amount },
           ),
         );
+        expect(new Set(choice.options.map((option) => option.card?.instanceId))).toEqual(new Set([target, other]));
         for (const option of choice.options)
           expect(choiceOptionPresentationLabel(choice, option, locale)).toBe(
             titles[option.card!.definitionId!]!.title,
@@ -135,6 +138,18 @@ it.each(["de", "en", "fr"] as const)(
           ],
         ] as const) {
           const event = getPlayerView(state, side).publicEvents.at(-1)!;
+          if (state === used) {
+            expect(event.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({
+              kind: "counter_change",
+              reason: "installed_breaker_counter_result",
+              sourceDefinitionId: 1027,
+              sourceCardInstanceId: f.ice,
+              targetCardInstanceId: target,
+              cardDefinitionId: 226,
+              amount,
+              counterMutation: expect.objectContaining({ operation: "add", amount, after: amount, scope: { kind: "public_card", side: "runner", cardInstanceId: target } }),
+            }));
+          }
           const items = [
             ...(!shouldSuppressChronicleEventItem(event)
               ? [

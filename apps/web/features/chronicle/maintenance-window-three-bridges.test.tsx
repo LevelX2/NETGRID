@@ -24,9 +24,9 @@ const presentations = {
   },
 };
 const { installed } = installThreeBridges("three-bridges-chronicle");
-const after = toCorpTurnFromRunnerMain(
-  finishThreeBridgesRun(fillThreeBridges(installed)),
-);
+const full = fillThreeBridges(installed);
+const paid = finishThreeBridgesRun(full);
+const after = toCorpTurnFromRunnerMain(paid);
 
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) =>
@@ -36,6 +36,27 @@ it.each(
   "zeigt die tatsächlichen Fort-Kreditbewegungen für $side in $locale",
   ({ locale, side }) => {
     const events = getPlayerView(after, side).publicEvents;
+    expect(paid.runner.credits).toBe(full.runner.credits + 2);
+    const fill = events.flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+      .filter((e) => e.reason === "central_run_credit_bank_filled");
+    expect(fill).toMatchObject([
+      { serverId: "hq", amount: 2 },
+      { serverId: "rd", amount: 2 },
+      { serverId: "archives", amount: 2 },
+    ]);
+    const payout = events.find(
+      (e) => typeof e.publicPayload.runnerCentralRunCreditBanksPaidJson === "string",
+    );
+    expect(JSON.parse(String(payout?.publicPayload.runnerCentralRunCreditBanksPaidJson))).toMatchObject([
+      { sourceDefinitionId: bridgeId, serverId: "archives", amount: 2 },
+    ]);
+    const expiry = events.find(
+      (e) => typeof e.publicPayload.runnerCentralRunCreditBanksExpiredJson === "string",
+    );
+    expect(JSON.parse(String(expiry?.publicPayload.runnerCentralRunCreditBanksExpiredJson))).toMatchObject([
+      { sourceDefinitionId: bridgeId, serverId: "hq", amount: 2 },
+      { sourceDefinitionId: bridgeId, serverId: "rd", amount: 2 },
+    ]);
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel

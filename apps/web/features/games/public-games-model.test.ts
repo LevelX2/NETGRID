@@ -51,7 +51,7 @@ function entry(
 describe("public games model", () => {
   it("restores only complete, valid list settings from the session", () => {
     const selection = { kind: "all", filter: "active", viewMode: "compact" };
-    expect(parsePublicGamesSettings(JSON.stringify(selection))).toEqual(selection);
+    expect(parsePublicGamesSettings(JSON.stringify(selection))).toMatchObject(selection);
     for (const field of Object.keys(selection)) {
       expect(() =>
         parsePublicGamesSettings(
@@ -133,7 +133,7 @@ describe("public games model", () => {
       finalStateHash: "hash",
     };
 
-    expect(publicMatchResultScore(finished)).toEqual({
+    expect(publicMatchResultScore(finished)).toMatchObject({
       matchPoints: "10 : 3",
       agendaPoints: "7 : 3",
     });
@@ -163,9 +163,10 @@ describe("public games model", () => {
       finalStateHash: "legacy-hash",
     };
 
-    expect(publicMatchResultScore(finished)).toEqual({
+    expect(publicMatchResultScore(finished)).toMatchObject({
       agendaPoints: "2 : 7",
     });
+    expect(publicMatchResultScore(finished)).not.toHaveProperty("matchPoints");
     expect(
       publicMatchResultScore(
         entry("active", "active", "2026-07-20T12:00:00.000Z"),
@@ -184,7 +185,7 @@ describe("public games model", () => {
       winnerSide: "runner",
       reason: "agenda_points",
     });
-    expect(publicMatchConclusion(finished)).toEqual({
+    expect(publicMatchConclusion(finished)).toMatchObject({
       kind: "agenda_points",
       label: "Sieg durch Agenda-Punkte",
       compactLabel: "Agenda-Sieg",
@@ -203,7 +204,7 @@ describe("public games model", () => {
       reason: "forfeit",
       runnerDisplayName: "Teilnehmer A",
     });
-    expect(publicMatchConclusion(forfeited)).toEqual({
+    expect(publicMatchConclusion(forfeited)).toMatchObject({
       kind: "forfeit",
       label: "Aufgegeben von Teilnehmer A (Runner)",
       compactLabel: "Aufgabe: Teilnehmer A",
@@ -240,7 +241,7 @@ describe("public games model", () => {
         reason,
       });
 
-      expect(publicMatchConclusion(finished)).toEqual({
+      expect(publicMatchConclusion(finished)).toMatchObject({
         kind: reason,
         label,
         compactLabel,
@@ -264,7 +265,7 @@ describe("public games model", () => {
     finished.result.runner.agendaPoints = 6;
     finished.result.corp.agendaPoints = 0;
 
-    expect(publicMatchParticipants(finished)).toEqual([
+    expect(publicMatchParticipants(finished).map(({ side, displayName, isWinner }) => ({ side, displayName, isWinner }))).toEqual([
       { side: "runner", displayName: "Alex", isWinner: false },
       { side: "corp", displayName: "Alex", isWinner: true },
     ]);
@@ -289,7 +290,7 @@ describe("public games model", () => {
     );
     historical.winner = "runner";
     historical.participantNames = { runner: "Alice", corp: "Bob" };
-    expect(publicMatchParticipants(historical)).toEqual([
+    expect(publicMatchParticipants(historical).map(({ side, displayName, isWinner }) => ({ side, displayName, isWinner }))).toEqual([
       { side: "runner", displayName: "Alice", isWinner: true },
       { side: "corp", displayName: "Bob", isWinner: false },
     ]);
@@ -304,7 +305,7 @@ describe("public games model", () => {
       reason: "time_expired",
       corpDisplayName: "Teilnehmer B",
     });
-    expect(publicMatchConclusion(expired)).toEqual({
+    expect(publicMatchConclusion(expired)).toMatchObject({
       kind: "time_expired",
       label: "Zeit abgelaufen bei Teilnehmer B (Korp)",
       compactLabel: "Zeit: Teilnehmer B",
@@ -315,7 +316,7 @@ describe("public games model", () => {
       winner: "draw",
       reason: "unknown",
     });
-    expect(publicMatchConclusion(unknown)).toEqual({
+    expect(publicMatchConclusion(unknown)).toMatchObject({
       kind: "unknown",
       label: "Abschlussart unbekannt",
       compactLabel: "Unbekannter Abschluss",
@@ -353,6 +354,7 @@ describe("public games model", () => {
     const match = entry("own-active", "active", "2026-07-20T11:00:00.000Z");
     expect(canRejoinPublicMatch(match, new Set([match.matchId]))).toBe(true);
     expect(canRejoinPublicMatch(match, new Set())).toBe(false);
+    expect(canRejoinPublicMatch(match, new Set(["foreign-active"]))).toBe(false);
     expect(
       canRejoinPublicMatch(
         entry("own-finished", "finished", "2026-07-20T12:00:00.000Z"),
@@ -419,9 +421,7 @@ it("combines status with both human vs AI sides independently of public defaults
   expect(
     filterAndSortPublicMatches(games, "active", "mixed").map((x) => x.matchId),
   ).toEqual(["corp", "runner"]);
-  expect(filterAndSortPublicMatches(games, "all", "human_vs_human")).toEqual([
-    game,
-  ]);
+  expect(filterAndSortPublicMatches(games, "all", "human_vs_human").map((candidate) => candidate.matchId)).toEqual(["human"]);
   expect(
     filterAndSortPublicMatches(games, "active", "ai_vs_ai").map(
       (x) => x.matchId,

@@ -82,12 +82,27 @@ it.each(["de", "en", "fr"] as const)(
       expect(choicePromptPresentationLabel(shown, locale)).toBe(
         actionPresentationText(locale, "choicePromptTrashPreventionTargets"),
       );
+      const targetOption = shown.options.find(
+        (option) => option.metadata?.targetCardInstanceId === target,
+      )!;
+      expect(targetOption).toBeDefined();
       expect(
-        choiceOptionPresentationLabel(shown, shown.options[0]!, locale),
-      ).toBe(presentations[686]!.title);
+        choiceOptionPresentationLabel(shown, targetOption, locale),
+      ).toContain(presentations[686]!.title);
     }
     const used = protect(opened, source, target),
       declined = choose(opened, "pass");
+    expect(used.runner.credits).toBe(opened.runner.credits - 1);
+    expect(used.cardInstances[source]!.maintenance).toBe(true);
+    expect(used.cardInstances[target]!.zone).toMatchObject({
+      side: "runner",
+      zone: "rig",
+    });
+    expect(declined.cardInstances[target]!.zone).toMatchObject({
+      side: "runner",
+      zone: "heap",
+    });
+    expect(declined.runner.credits).toBe(opened.runner.credits);
     let repaired = used;
     while (repaired.run)
       repaired = apply(repaired, offer(repaired, "runner", "continue_run"));

@@ -29,9 +29,9 @@ describe("catalog list recovery", () => {
     expect(fetchList).toHaveBeenCalledTimes(1);
     expect(resource.retry()).toBe(true);
     await vi.waitFor(() =>
-      expect(resource.getSnapshot()).toEqual({
+      expect(resource.getSnapshot()).toMatchObject({
         status: "ready",
-        data: { cards },
+        data: { cards: [{ catalogCardId: 139 }] },
       }),
     );
     expect(fetchList).toHaveBeenCalledTimes(2);
@@ -57,9 +57,9 @@ describe("catalog list recovery", () => {
     old.resolve(response({ cards: [{ catalogCardId: 1 }] }));
     await old.promise;
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(resource.getSnapshot()).toEqual({
+    expect(resource.getSnapshot()).toMatchObject({
       status: "ready",
-      data: { cards },
+      data: { cards: [{ catalogCardId: 139 }] },
     });
     resource.stop();
   });
@@ -81,7 +81,10 @@ describe("catalog list recovery", () => {
     old.resolve(new Response(null, { status: 500 }));
     await old.promise;
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(resource.getSnapshot().status).toBe("ready");
+    expect(resource.getSnapshot()).toMatchObject({
+      status: "ready",
+      data: { cards: [{ catalogCardId: 139 }] },
+    });
     resource.stop();
   });
 
@@ -106,9 +109,9 @@ describe("catalog list recovery", () => {
     expect(resource.getSnapshot().status).toBe("loading");
     resource.start();
     await vi.waitFor(() =>
-      expect(resource.getSnapshot()).toEqual({
+      expect(resource.getSnapshot()).toMatchObject({
         status: "ready",
-        data: { cards },
+        data: { cards: [{ catalogCardId: 139 }] },
       }),
     );
     resource.stop();

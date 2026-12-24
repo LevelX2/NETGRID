@@ -42,6 +42,7 @@ it.each([
         a.source === f.sourceIds[0] &&
         a.payload?.runnerHackStrengthCounterPlacement === 3,
     );
+    expect(new Set(actions.map(a => a.payload?.targetCardId))).toEqual(new Set([f.first, f.second]));
     expect(
       new Set(actions.map((a) => localizedActionButtonLabel(a, locale, cards)))
         .size,
@@ -51,13 +52,19 @@ it.each([
       "runner",
       (a) => a.source === f.sourceIds[0] && a.payload?.targetCardId === f.first,
     );
+    expect(first.cardInstances[f.first]!.counters?.hack).toBe(3);
+    expect(first.cardInstances[f.second]!.counters?.hack ?? 0).toBe(0);
     const second = apply(
       first,
       "runner",
       (a) =>
         a.source === f.sourceIds[1] && a.payload?.targetCardId === f.second,
     );
+    expect(second.cardInstances[f.first]!.counters?.hack).toBe(3);
+    expect(second.cardInstances[f.second]!.counters?.hack).toBe(3);
     const choice = finishSurveillanceRun(second, true);
+    expect(choice.pendingChoice).toMatchObject({ side: "runner", visibility: "public", source: "run_end.hack_counter_decay" });
+    expect(new Set(choice.pendingChoice!.options.map(o => o.value))).toEqual(new Set([f.first, f.second]));
     expect(
       choicePromptPresentationLabel(
         getPlayerView(choice, "runner").pendingChoice!,
@@ -66,6 +73,8 @@ it.each([
       ),
     ).toBeTruthy();
     const next = applyChoice(choice, "runner", `card_${f.second}`);
+    expect(next.cardInstances[f.first]!.counters?.hack).toBe(3);
+    expect(next.cardInstances[f.second]!.counters?.hack).toBe(2);
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(next, side).publicEvents.slice(
         f.state.eventLog.length,
@@ -75,6 +84,9 @@ it.each([
           sourceDefinitionId: amateurHack,
           remainingCounters: 2,
           removedCounterAmount: 1,
+          counterMutation: expect.objectContaining({
+            scope: expect.objectContaining({ kind: "public_card", cardInstanceId: f.second }),
+          }),
         }),
       );
       for (const detailMode of ["simple", "medium", "full"] as const) {

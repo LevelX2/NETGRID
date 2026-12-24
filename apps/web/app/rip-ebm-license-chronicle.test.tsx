@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
+  adaptekt,
+  wuTech,
   corpTrashEbm,
   ebmCorpTurn,
   prepareEbm,
@@ -30,13 +32,24 @@ it.each([
     const f = prepareEbm();
     const corp = ebmCorpTurn(f.runner, [f.oldDeck, f.chip]);
     const cards = Object.fromEntries(
-      listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        {
+          ...card,
+          title: card.localizations?.[locale]?.title ?? card.title,
+        },
+      ]),
     );
     const mass = chooseRecallTarget(
       playSelectiveRecall(corp, f.recall),
       bufferCore,
     );
+    for (const id of f.installed) {
+      expect(mass.runner.grip).toContain(id);
+      expect(mass.runner.heap).not.toContain(id);
+    }
     const offer = corpTrashEbm(corp, f.source);
+    expect(offer.runner.heap).toContain(f.source);
     const runner = getPlayerView(offer, "runner");
     const choice = runner.pendingChoice!;
     const option = choice.options.find(
@@ -44,9 +57,14 @@ it.each([
     )!;
     expect(
       choiceOptionPresentationLabel(choice, option, locale, cards, runner),
-    ).toContain("2100");
+    ).toContain(cards[adaptekt]!.title);
+    expect(choice.options.some((o) => o.id === `install:${f.chip}`)).toBe(true);
     expect(getPlayerView(offer, "corp").pendingChoice).toBeUndefined();
     const installation = applyChoice(offer, "runner", option.id);
+    expect(installation.runner.rig.hardware).toContain(f.oldDeck);
+    expect(installation.runner.grip).toContain(f.chip);
+    expect(installation.runner.credits).toBe(offer.runner.credits);
+    expect(installation.runner.clicks).toBe(offer.runner.clicks);
 
     function show(events: typeof runner.publicEvents, side: "corp" | "runner") {
       return renderToStaticMarkup(
@@ -72,10 +90,12 @@ it.each([
       );
       const before = show(getPlayerView(offer, side).publicEvents, side);
       expect(before).toContain(offered);
-      expect(before).not.toContain("2100");
+      expect(before).not.toContain(cards[adaptekt]!.title);
+      expect(before).not.toContain(cards[wuTech]!.title);
       const after = show(getPlayerView(installation, side).publicEvents, side);
       expect(after).toContain(installed);
-      expect(after).toContain("2100");
+      expect(after).toContain(cards[adaptekt]!.title);
+      expect(after).not.toContain(cards[wuTech]!.title);
     }
   },
 );

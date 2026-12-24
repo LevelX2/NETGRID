@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -38,14 +39,16 @@ it.each(
         a.payload?.mandatoryRunOnlyAction === true &&
         a.payload?.serverId === "hq",
     );
-    expect(actionButtonLabel(action, presentations, locale)).toBe(
-      {
-        de: "Fest verdrahtet: Pflicht-Run auf HQ",
-        en: "Hardwired Customization: required run on HQ",
-        fr: `${testCardTitle(1050, "fr")} : piratage obligatoire sur QG`,
-      }[locale],
+    const label = actionButtonLabel(action, presentations, locale);
+    expect(label).toContain(
+      { de: "Fest verdrahtet", en: "Hardwired Customization", fr: testCardTitle(1050, "fr") }[locale],
     );
+    expect(label).toContain(
+      { de: "Pflicht-Run", en: "required run", fr: "piratage obligatoire" }[locale],
+    );
+    expect(label).toContain(locale === "fr" ? "QG" : "HQ");
     const after = apply(f.state, action);
+    expect(after.runnerTurnFlags?.runOnlyActionUsedSourceIdsThisTurn).toContain(f.source);
     const events = getPlayerView(after, side).publicEvents;
     expect(events.at(-1)?.publicPayload).toMatchObject({
       mandatoryRunOnlyAction: true,
@@ -54,7 +57,7 @@ it.each(
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[events.at(-1)!]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -65,14 +68,14 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       {
         de: "Pflichtaktion von ",
         en: "Used the required run action from ",
         fr: "Action de piratage obligatoire de ",
       }[locale],
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       locale === "de" ? "Fest verdrahtet" : "Hardwired Customization",
     );
   },

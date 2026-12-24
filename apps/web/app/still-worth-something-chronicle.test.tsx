@@ -49,6 +49,21 @@ it.each(["de", "en", "fr"] as const)(
         mode === "pay_credit" || mode === "take_tag"
           ? applyChoice(opened, "runner", mode)
           : opened;
+      expect(opened.runner.credits).toBe(f.state.runner.credits + 4);
+      expect(completed.runner.credits).toBe(
+        f.state.runner.credits + 4 - (mode === "pay_credit" ? 1 : 0),
+      );
+      expect(completed.runner.tags).toBe(
+        f.state.runner.tags + (mode === "take_tag" ? 1 : 0),
+      );
+      expect(completed.runner.clicks).toBe(f.state.runner.clicks - 1);
+      expect(completed.runner.heap).toEqual(
+        expect.arrayContaining([f.source, f.target]),
+      );
+      expect(completed.runner.stack.length).toBe(
+        f.state.runner.stack.length - (top ? 1 : 0),
+      );
+      if (top) expect(completed.runner.grip).toContain(top);
       for (const snapshot of new Set([opened, completed]))
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -74,7 +89,9 @@ it.each(["de", "en", "fr"] as const)(
           );
           const text = accessibleCreditText(html);
           expect(text).toContain(presentations[1224]!.title);
-          expect(text).toContain("Aster B-3");
+          expect(text).toContain(
+            presentations[f.state.cardInstances[f.target]!.definitionId]!.title,
+          );
           expect(text).toMatch(/4.*(Credit|credit|crédit)/);
           expect(text).toMatch(/(getrasht|trash|effac)/i);
           if (mode === "empty")

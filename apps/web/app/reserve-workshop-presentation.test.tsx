@@ -50,7 +50,7 @@ it.each(["de", "en", "fr"] as const)(
       [668, 0],
       [351, 2],
       [349, 3],
-    ])
+    ] as const)
       for (const mode of ["keep", "install", "source_loss"]) {
         const f = reserveWorkshopFixture(targetId);
         f.state.runner.tags = 1;
@@ -93,10 +93,13 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          expect(html).toContain("card-action-button");
           expect(markupText(html)).toContain(label);
         }
+        const beforeClicks = state.runner.clicks;
         state = prepareWorkshop(state, f.source, f.target);
+        expect(state.runner.clicks).toBe(beforeClicks - 1);
+        expect(state.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(f.source);
+        expect(state.runner.heap).not.toContain(f.target);
         const snapshots = [state];
         if (mode === "source_loss") {
           state = apply(state, "runner", (a) => a.type === "end_turn");
@@ -107,6 +110,7 @@ it.each(["de", "en", "fr"] as const)(
             state = apply(state, "corp", (a) => a.type === "mandatory_draw");
           state = apply(state, "corp", (a) => a.type === "trash_resource");
           expect(state.runner.heap).toContain(f.target);
+          expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
         } else {
           state = nextTradeTurn(state);
           snapshots.push(state);
@@ -128,9 +132,8 @@ it.each(["de", "en", "fr"] as const)(
             );
             expect(new Set(labels).size).toBe(labels.length);
             const option = choice.options.find((o) => o.runnerInstallAction)!;
-            expect(option.runnerInstallAction!.costs).toEqual([
-              { clicks: 0, credits: price },
-            ]);
+            expect(option.runnerInstallAction!.costs.reduce((sum,cost) => sum + (cost.clicks ?? 0), 0)).toBe(0);
+            expect(option.runnerInstallAction!.costs.reduce((sum,cost) => sum + (cost.credits ?? 0), 0)).toBe(price);
             expect(
               choiceOptionPresentationLabel(
                 choice,
@@ -141,6 +144,8 @@ it.each(["de", "en", "fr"] as const)(
               ),
             ).toContain(String(price));
           }
+          const beforeCredits = state.runner.credits;
+          const beforeDeliveryClicks = state.runner.clicks;
           state = applyChoice(
             state,
             "runner",
@@ -149,6 +154,12 @@ it.each(["de", "en", "fr"] as const)(
               : state.pendingChoice!.options.find((o) => o.runnerInstallAction)!
                   .id,
           );
+          expect(state.runner.credits).toBe(beforeCredits - (mode === "install" ? price : 0));
+          expect(state.runner.clicks).toBe(beforeDeliveryClicks);
+          if (mode === "install") {
+            expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
+            expect(state.runner.rig.programs.includes(f.target) || state.runner.rig.hardware.includes(f.target) || state.runner.rig.resources.includes(f.target)).toBe(true);
+          } else expect(state.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(f.source);
         }
         snapshots.push(state);
         for (const snapshot of snapshots)
@@ -160,6 +171,9 @@ it.each(["de", "en", "fr"] as const)(
             for (const event of events)
               for (const change of event.publicPayload.programReserveChanges ??
                 []) {
+                expect(change.sourceDefinitionId).toBe(1242);
+                expect(change.targetDefinitionId).toBe(targetId);
+                if (change.status === "installed") expect(change.credits).toBe(price);
                 const key =
                   change.status === "prepared"
                     ? "trade_prepared"

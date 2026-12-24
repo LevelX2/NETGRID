@@ -57,6 +57,11 @@ it.each(["de", "en", "fr"] as const)(
     for (const count of [0, 1, 5, 6])
       for (const temporary of [false, true]) {
         const f = enterJuniper(juniperSetup(count, { temporary }));
+        expect(f.state.run?.encounterInstalledCardSnapshot).toMatchObject({
+          sourceCardInstanceId: f.ice,
+          installedCount: count,
+          value: Math.floor(count / 2),
+        });
         for (const viewer of ["runner", "corp"] as const) {
           const event = toPublicEventForSide(f.state.eventLog.at(-1)!, viewer);
           expect(shouldSuppressChronicleEventItem(event)).toBe(false);
@@ -72,6 +77,8 @@ it.each(["de", "en", "fr"] as const)(
           for (let i = 0; i < x; i++) {
             s = breakCurrentSubroutine(s, 266, i);
             const broken = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
+            expect(broken.publicPayload.subroutineIndex).toBe(i);
+            expect(s.run?.brokenSubroutineIndexes).toContain(i);
             expect(shouldSuppressChronicleEventItem(broken)).toBe(false);
             const shown = formatChronicleEvent(broken, viewer, context).title;
             expect(shown).toContain(titles[1026]!.title);
@@ -79,7 +86,8 @@ it.each(["de", "en", "fr"] as const)(
             expect(shown).toContain(String(i + 1));
           }
           s = apply(s, "runner", (a) => a.type === "continue_run");
-          expect(s.run).toBeDefined();
+          expect(s.run?.phase).toBe("movement");
+          expect(s.run?.encounterInstalledCardSnapshot).toBeUndefined();
           const passed = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
           expect(shouldSuppressChronicleEventItem(passed)).toBe(false);
           expect(formatChronicleEvent(passed, viewer, context).title).toContain(

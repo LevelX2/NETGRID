@@ -1,3 +1,4 @@
+import { accessibleCreditText, spacedMarkupText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -32,16 +33,22 @@ it.each([
       (a) => a.source === f.source,
     );
     expect(offers).toHaveLength(2);
-    expect(actionButtonLabel(offers[0]!, cards, locale)).not.toEqual(
-      actionButtonLabel(offers[1]!, cards, locale),
+    const first = offers.find(
+      (a) => a.payload?.runRezLockTargetPosition === 1,
+    )!;
+    const second = offers.find(
+      (a) => a.payload?.runRezLockTargetPosition === 2,
+    )!;
+    expect(actionButtonLabel(first, cards, locale)).not.toEqual(
+      actionButtonLabel(second, cards, locale),
     );
-    expect(actionButtonLabel(offers[1]!, cards, locale)).toContain(position);
-    expect(offers[1]!.costs).toEqual([{ clicks: 1, credits: 6 }]);
-    const s = apply(
-      f.state,
-      "runner",
-      (a) => a.actionId === offers[1]!.actionId,
-    );
+    expect(actionButtonLabel(second, cards, locale)).toContain(position);
+    expect(second.costs).toMatchObject([{ clicks: 1, credits: 6 }]);
+    const s = apply(f.state, "runner", (a) => a.actionId === second.actionId);
+    expect(s.runner.credits).toBe(f.state.runner.credits - 6);
+    expect(s.runner.heap).toContain(f.source);
+    expect(s.run?.rezLockedIceId).toBe(f.outer);
+    expect(s.run?.rezLockedIceId).not.toBe(f.first);
     for (const side of ["corp", "runner"] as const) {
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -57,11 +64,14 @@ it.each([
           />
         </IntlProvider>,
       );
-      expect(html).toContain(cards[bypassCode]!.title);
-      expect(html).toContain(position);
-      expect(html).toContain(phrase);
-      expect(html).toContain('data-credit-amount="6"');
-      expect(html).not.toContain("Wall of Static");
+      const text = spacedMarkupText(html);
+      expect(text).toContain(cards[bypassCode]!.title);
+      expect(text).toContain(position);
+      expect(text).toContain(phrase);
+      expect(accessibleCreditText(html)).toContain(
+        "6 " + { de: "Credits", en: "credits", fr: "crédits" }[locale],
+      );
+      expect(text).not.toContain(cards[491]!.title);
       expect(html).not.toContain(f.hqCopy);
     }
   },

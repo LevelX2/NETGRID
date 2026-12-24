@@ -80,19 +80,42 @@ it.each(matrix)(
   ({ side, locale }) => {
     const f = obsolete("hq", "hq");
     f.state.corp.credits = 2;
-    const state = choose(accessSource(f), "pay");
+    const before = accessSource(f);
+    const state = choose(before, "pay");
+    expect(before.corp.credits - state.corp.credits).toBe(2);
     expect(
       state.cardInstances[state.runner.identity]?.counters?.obsolescence,
     ).toBe(1);
     expect(state.corp.credits).toBe(0);
     const { events, viewed } = chronology(state, locale, side);
-    expect(
-      events.some((o) =>
-        o.publicPayload.counterMutations?.some(
-          (m) => m.counterType === "obsolescence" && m.amount === 1,
-        ),
+    const payment = events.find((e) =>
+      e.publicPayload.resolvedEffects?.some(
+        (effect) =>
+          effect.sourceDefinitionId === 1006 &&
+          effect.counterType === "obsolescence",
       ),
-    ).toBe(true);
+    );
+    const counter = payment?.publicPayload.resolvedEffects?.find(
+      (effect) =>
+        effect.sourceDefinitionId === 1006 &&
+        effect.counterType === "obsolescence",
+    );
+    expect(counter).toMatchObject({
+      kind: "counter_change",
+      side: "runner",
+      addedCounterAmount: 1,
+      remainingCounters: 1,
+      counterMutation: {
+        operation: "add",
+        amount: 1,
+        before: 0,
+        after: 1,
+        scope: { kind: "side", side: "runner" },
+      },
+    });
+    expect(viewed).toContain(
+      locale === "de" ? "Gezielte Obsoleszenz" : "Targeted Obsolescence",
+    );
     expect(viewed).toMatch(
       {
         de: /Obsoleszenzmarker/i,

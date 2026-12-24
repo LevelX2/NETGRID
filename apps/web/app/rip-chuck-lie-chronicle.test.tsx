@@ -1,3 +1,5 @@
+import { createTranslator } from "use-intl/core";
+import { spacedMarkupText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -24,12 +26,29 @@ it.each([
     const f = chuckFixture();
     f.state.corp.clicks = 0;
     const on = apply(f.state, "corp", (a) => a.type === "end_turn");
-    const shown = applyChoices(on, "corp", [
-      `card_${f.hiddenAgenda}`,
-      `card_${f.one}`,
-    ]);
+    expect(getPlayerView(on, "runner").pendingChoice).toBeUndefined();
+    const chosen = [f.hiddenAgenda, f.one];
+    const corpChoice = getPlayerView(on, "corp").pendingChoice!;
+    const shown = applyChoices(
+      on,
+      "corp",
+      chosen.map((id) => corpChoice.options.find((o) => o.value === id)!.id),
+    );
+    expect(getPlayerView(shown, "corp").pendingChoice).toBeUndefined();
+    expect(shown.corp.hq).toEqual(f.state.corp.hq);
     const pending = getPlayerView(shown, "runner").pendingChoice!;
     expect(cardChoiceIsReadonlyPrivateLook(pending)).toBe(true);
+    expect(
+      pending.options
+        .filter((o) => o.selectable === false)
+        .map((o) => o.value)
+        .sort(),
+    ).toEqual([...chosen].sort());
+    for (const id of chosen) {
+      expect(
+        pending.options.find((o) => o.value === id)?.card?.definitionId,
+      ).toBe(shown.cardInstances[id]!.definitionId);
+    }
     expect(choicePromptPresentationLabel(pending, locale)).toContain(prompt);
     expect(
       pending.options.find((o) => o.value === f.hiddenAgenda)?.card
@@ -41,11 +60,22 @@ it.each([
         { ...c, title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
+    const translate = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle.details",
+    });
     for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(shown, side).publicEvents.slice(-2);
+      expect(events.at(-1)?.publicPayload).toMatchObject({
+        sourceDefinitionId: chuckLie,
+        runnerInspectionCount: 2,
+        runnerInspectionStatus: "shown",
+      });
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
-            events={getPlayerView(shown, side).publicEvents.slice(-2)}
+            events={events}
             side={side}
             cardDetailsById={{}}
             cardPresentationsById={cards}
@@ -56,11 +86,20 @@ it.each([
           />
         </IntlProvider>,
       );
-      const plain = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+      const plain = spacedMarkupText(html);
       expect(plain).toContain(cards[chuckLie]!.title);
       expect(plain).toContain(hidden);
-      expect(plain).toMatch(/\b2\b/u);
-      expect(plain).not.toContain(cards[599]!.title);
+      expect(plain).toContain(
+        translate("runnerStartPrivateHqInspection", {
+          source: "",
+          count: 2,
+        }).replace(/^\s*:\s*/u, ""),
+      );
+      for (const id of chosen) {
+        expect(plain).not.toContain(
+          cards[shown.cardInstances[id]!.definitionId]!.title,
+        );
+      }
     }
   },
 );

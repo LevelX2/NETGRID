@@ -1,3 +1,4 @@
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { it, expect } from "vitest";
@@ -10,6 +11,18 @@ import {
   sessionStatus,
   menuMusicAllowed,
 } from "../app-shell/session-presentation";
+function buttonStates(markup: string) {
+  function text(node: DefaultTreeAdapterTypes.Node): string {
+    return "value" in node ? node.value : "childNodes" in node ? node.childNodes.map(text).join("") : "";
+  }
+  function collect(node: DefaultTreeAdapterTypes.Node): { text: string; disabled: boolean }[] {
+    return [
+      ...("tagName" in node && node.tagName === "button" ? [{ text: text(node).trim(), disabled: node.attrs.some((a) => a.name === "disabled") }] : []),
+      ...("childNodes" in node ? node.childNodes.flatMap(collect) : []),
+    ];
+  }
+  return collect(parseFragment(markup));
+}
 it("separates a stored session, a visible board and server reachability", () => {
   expect(menuMusicAllowed(false, true)).toBe(true);
   expect(menuMusicAllowed(true, false)).toBe(true);
@@ -43,12 +56,12 @@ it.each(["de", "en", "fr"] as const)(
       updatedAt: "2026-07-0" + day + "T09:00:00Z",
     });
     const matches = [entry("Latest", 2), entry("Earlier", 1)];
-    const render = (start: boolean) =>
+    const render = (start: boolean, pending: string | null = null) =>
       renderToStaticMarkup(
         <IntlProvider messages={messages} locale={locale} timeZone="UTC">
           <ContinueGames
             matches={matches}
-            pending={null}
+            pending={pending}
             onResume={() => {}}
             onAll={start ? () => {} : undefined}
             loading={false}
@@ -63,7 +76,12 @@ it.each(["de", "en", "fr"] as const)(
     expect(all).toContain("Earlier");
     expect(all.indexOf("Latest")).toBeLessThan(all.indexOf("Earlier"));
     expect(start).toContain(messages.MatchStart.access.private);
-    expect(all.match(/class="continueGame"/g)).toHaveLength(2);
+    expect(buttonStates(all).filter((button) => button.text === messages.Games.public.rejoin)).toHaveLength(2);
+    const pending = buttonStates(render(false, "Earlier"));
+    expect(pending.map(({ text, disabled }) => [text, disabled])).toEqual([
+      [messages.Games.public.rejoin, true],
+      [messages.Games.public.rejoining, true],
+    ]);
     for (const status of ["pending", "ready_check", "countdown"] as const) {
       matches[0] = {
         ...entry("Host", 3),

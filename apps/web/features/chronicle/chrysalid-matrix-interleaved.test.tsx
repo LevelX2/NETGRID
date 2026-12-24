@@ -1,3 +1,5 @@
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   apply,
@@ -34,10 +36,22 @@ it.each(
 )(
   "shows a real C009 trash surcharge to $side in $locale",
   ({ locale, side }) => {
+    expect(f.s.runner.credits - paid.runner.credits).toBe(2);
+    expect(paid.corp.archives).toContain(f.source);
+    const events = getPlayerView(paid, side).publicEvents;
+    const receipt = events.find(
+      (e) =>
+        e.publicPayload.actionType === "trash_accessed_card" &&
+        e.publicPayload.accessTrashTotalCost === 2,
+    );
+    expect(receipt?.publicPayload).toMatchObject({
+      accessTrashTotalCost: 2,
+      accessTrashCostModifier: 2,
+    });
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={getPlayerView(paid, side).publicEvents}
+          events={events}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -48,21 +62,24 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+    const text = normalize(accessibleCreditText(html));
+    const details = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    expect(text).toContain(
       locale === "de"
         ? "Verzahnte Datensicherung"
         : "Interleaved Data Integrity",
     );
-    const coins = html.replace(
-      /<span[^>]*data-credit-amount="(\d+)"[^>]*><svg[\s\S]*?<\/svg><\/span>/g,
-      "$1",
-    );
-    expect(coins).toMatch(
-      locale === "de"
-        ? /Trashkosten: 2, einschließlich 2 Zuschlag/
-        : locale === "en"
-          ? /Trash cost: 2, including a 2(?:-credit)? surcharge/
-          : /Coût d.effacement : 2, dont 2 supplémentaires/,
+    expect(text).toContain(
+      normalize(details("fortTrashPrice", { amount: 2, modifier: 2 })).replace(
+        /\.$/u,
+        "",
+      ),
     );
   },
 );

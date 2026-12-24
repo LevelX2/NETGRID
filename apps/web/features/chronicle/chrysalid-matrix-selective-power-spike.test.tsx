@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   apply,
@@ -67,6 +68,11 @@ it.each(
       paidBreakerCountertraceRetryCredits: 4,
     });
     expect(
+      getPlayerView(settled, side).publicEvents.some(
+        (e) => e.publicPayload.paidBreakerCountertraceTrashedIce === true,
+      ),
+    ).toBe(false);
+    expect(
       events.find(
         (e) => e.publicPayload.paidBreakerCountertraceTrashedIce === true,
       )?.publicPayload,
@@ -87,24 +93,18 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       locale === "de" ? "Gezielte Spannungsspitze" : "Selective Power Spike",
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       {
         de: "Ein neuer Versuch kostet zusätzlich",
         en: "Another attempt costs",
         fr: "Une nouvelle tentative coûte",
       }[locale],
     );
-    expect(html).toContain(
-      {
-        de: 'aria-label="4 Credits"',
-        en: 'aria-label="4 additional credits"',
-        fr: 'aria-label="4 crédits"',
-      }[locale],
-    );
-    expect(html).toContain(
+    expect(accessibleCreditText(html)).toMatch(/4 (?:additional )?[Cc]r[eé]dits/);
+    expect(markupText(html)).toContain(
       {
         de: "Die Korp verzichtet auf 1 Aktion",
         en: "Corp forgoes 1 action",

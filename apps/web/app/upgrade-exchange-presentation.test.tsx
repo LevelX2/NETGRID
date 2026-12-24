@@ -9,6 +9,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { markupText, markupAttributes } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
@@ -99,7 +100,7 @@ it.each(["de", "en", "fr"] as const)(
             </CatalogCardPresentationsProvider>
           </IntlProvider>,
         );
-        expect(menu).toContain(cards[old]!.title);
+        expect(markupText(menu)).toContain(cards[old]!.title);
         expect(menu).not.toContain(cards[1230]!.title);
       }
       const selected = numbered.legalActions.find(
@@ -132,6 +133,15 @@ it.each(["de", "en", "fr"] as const)(
       }
       const completed = choose(opened, f.targets[0]),
         declined = choose(opened);
+      expect(opened.activeSide).toBe("corp");
+      expect(completed.corp.servers.find((s) => s.id === f.server)?.root).toContain(f.targets[0]);
+      expect(completed.corp.archives).toContain(f.predecessor);
+      expect(completed.corp.servers.find((s) => s.id === f.server)?.root).not.toContain(f.predecessor);
+      expect(completed.cardInstances[f.targets[0]!]!.rezzed).toBe(credits > 0);
+      expect(completed.corp.credits).toBe(opened.corp.credits - credits);
+      expect(declined.corp.servers.find((s) => s.id === f.server)?.root).toContain(f.predecessor);
+      expect(declined.corp.credits).toBe(opened.corp.credits);
+      expect(completed.pendingChoice).toBeUndefined();
       const choiceOffer = buildMatchPlayerOffer(getPlayerView(opened, "corp"));
       const resolve = choiceOffer.legalActions.find(
         (a) => a.type === "resolve_choice",
@@ -184,13 +194,15 @@ it.each(["de", "en", "fr"] as const)(
           expect(item.title).toContain(cards[1230]!.title);
           expect(item.title).toContain(cards[old]!.title);
           expect(html).toContain(cards[1230]!.title);
-          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-          expect(html).toContain("turnActionBadge");
+          expect(markupAttributes(html, "div", "data-read-key")).toHaveLength(1);
           expect(item.title).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,
           );
           if (state === completed) {
             expect(item.title).toContain(cards[replacement]!.title);
+            expect(event.publicPayload.upgradeExchangeServerId).toBe(f.server);
+            expect(event.publicPayload.upgradeExchangeCreditsPaid).toBe(credits);
+            expect(event.publicPayload.upgradeExchangeReplacementDefinitionId).toBe(replacement);
             if (credits) expect(item.title).toContain(String(credits));
             else expect(html).not.toContain('data-credit-amount="0"');
             expect(item.title).toMatch(/gemischt|shuffled|mélangé/);

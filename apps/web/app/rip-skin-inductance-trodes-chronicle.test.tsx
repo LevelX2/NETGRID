@@ -66,6 +66,11 @@ it.each([
       "runner",
       (a) => a.source === f.source && a.payload?.serverId === "rd",
     );
+    expect(s.run).toMatchObject({ attackedServerId: "rd", encounterIceStrengthDelta: 2, ignoreApSubroutinesAndNetCoreDamage: true });
+    const runId = s.run!.runId;
+    expect(s.runner.heap).toContain(f.source);
+    expect(s.runner.rig.hardware).not.toContain(f.source);
+    const gripBeforeDamage = s.runner.grip.slice();
     for (let i = 0; i < 8 && s.run && !s.run.accessedCardId; i++)
       s = apply(
         s,
@@ -73,11 +78,21 @@ it.each([
         (a) => a.type === "continue_run" || a.type === "access_card",
       );
     expect(s.run?.accessedCardId).toBe(f.fetal);
+    expect(s.run?.runId).toBe(runId);
+    expect(s.runner.grip).toEqual(gripBeforeDamage);
     for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(s, side).publicEvents.slice(-8);
+      expect(events.map(e => e.publicPayload)).toContainEqual(expect.objectContaining({
+        protectedRunSourceDefinitionId: 1279, protectedRunEncounterStrengthIncrease: 2,
+      }));
+      expect(events.map(e => e.publicPayload)).toContainEqual(expect.objectContaining({
+        protectedRunIgnoredApSubroutines: 1,
+      }));
+      expect(events.at(-1)?.publicPayload).toMatchObject({ damageType: "net", ignoredRunDamage: 2, damageAmount: 0 });
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
-            events={getPlayerView(s, side).publicEvents.slice(-8)}
+            events={events}
             side={side}
             cardDetailsById={{}}
             cardPresentationsById={catalog}

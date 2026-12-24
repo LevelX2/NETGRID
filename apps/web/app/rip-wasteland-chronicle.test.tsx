@@ -47,6 +47,9 @@ it.each([
         (a.source === f.solo || a.payload?.cardId === f.solo),
     );
     expect(hit.pendingChoice).toBeUndefined();
+    expect(getPlayerView(f.ready, "runner").own.maxHandSize).toBe(5);
+    expect(getPlayerView(f.installed, "runner").own.maxHandSize).toBe(4);
+    expect(hit.runner.grip).toEqual(f.corp.runner.grip);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -55,12 +58,31 @@ it.each([
     );
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(hit, side);
+      const receipt = view.publicEvents.at(-1)!;
+      expect(receipt.publicPayload.damageAmount).toBe(0);
+      const prevention = receipt.publicPayload.automaticDamagePrevention;
+      expect(typeof prevention).toBe("string");
+      const [source, type, preventedAmount, remaining, residualDamage] =
+        String(prevention).split(":");
+      expect({
+        source: Number(source),
+        type,
+        preventedAmount: Number(preventedAmount),
+        remaining: Number(remaining),
+        residualDamage: Number(residualDamage),
+      }).toEqual({
+        source: wastelandId,
+        type: "meat",
+        preventedAmount: 1,
+        remaining: 1,
+        residualDamage: 0,
+      });
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
             events={[
               getPlayerView(f.installed, side).publicEvents.at(-1)!,
-              view.publicEvents.at(-1)!,
+              receipt,
             ]}
             side={side}
             cardDetailsById={{}}
@@ -78,8 +100,11 @@ it.each([
       expect(markup).toContain(prevented);
       expect(markup).toContain(allowance);
       expect(markup).toContain(residual);
-      expect(markup).toContain("5 → 4");
-      for (const card of hit.runner.grip) expect(markup).not.toContain(card);
+      expect(markup).toMatch(/\b5\s*→\s*4\b/u);
+      for (const card of hit.runner.grip) {
+        expect(markup).not.toContain(card);
+        expect(JSON.stringify(receipt)).not.toContain(card);
+      }
     }
   },
 );

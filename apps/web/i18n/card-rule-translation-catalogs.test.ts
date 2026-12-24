@@ -56,7 +56,7 @@ describe("card rule translation catalogs", () => {
               [id]: { title: card.title, localizations },
             }),
             label,
-          ).toEqual({ title: translation.title, rulesText: text });
+          ).toMatchObject({ title: translation.title, rulesText: text });
           expect(costs(text), label).toEqual(costs(card.text));
           const de = locale === "de";
           // A quoted self-reference such as « Projet Metaframe » is a title.

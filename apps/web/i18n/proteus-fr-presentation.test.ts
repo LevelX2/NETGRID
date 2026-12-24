@@ -131,12 +131,10 @@ describe("Proteus French presentation", () => {
       const url = new URL("http://netgrid.local/api/cards/catalog/presentation");
       url.searchParams.set("view", "browse");
       url.searchParams.set("q", title);
-      return (await GET(new Request(url)).json()).cards;
+      return ((await GET(new Request(url)).json()).cards as { catalogCardId: number }[]).map(card => card.catalogCardId);
     };
-    expect(await search("Fausse accusation")).toEqual([{ catalogCardId: 167 }]);
-    expect(await search("Coup monté")).not.toContainEqual({
-      catalogCardId: 167,
-    });
+    expect(await search("Fausse accusation")).toEqual([167]);
+    expect(await search("Coup monté")).not.toContain(167);
   });
 
   it("indexes the canonical localized title and keeps the English action fallback independent", async () => {
@@ -154,7 +152,7 @@ describe("Proteus French presentation", () => {
     const result = await GET(
       new Request(url + "&q=" + encodeURIComponent("Comptes surveillés")),
     ).json();
-    expect(result.cards).toContainEqual({ catalogCardId: 63 });
+    expect(result.cards).toContainEqual(expect.objectContaining({ catalogCardId: 63 }));
     const { fr, en } = CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS;
     expect(fr[251]).toBe(
       "Porte dérobée des rivaux : utiliser le Link de base 2",

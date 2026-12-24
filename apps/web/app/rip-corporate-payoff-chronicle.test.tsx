@@ -74,6 +74,13 @@ it.each([
     const response = chooseExchangeValue(targeting, f.ownUnrezzed);
     const accepted = chooseExchangeValue(response, "accept");
     const declined = chooseExchangeValue(response, "decline");
+    expect(accepted.corp.credits).toBe(response.corp.credits - 4);
+    expect(accepted.runner.credits).toBe(response.runner.credits + 4);
+    expect(declined.corp.credits).toBe(response.corp.credits);
+    expect(declined.runner.credits).toBe(response.runner.credits);
+    expect(accepted.specialZones?.removedFromGame).toContain(f.ownUnrezzed);
+    expect(accepted.specialZones?.removedFromGame).not.toContain(f.alternate);
+    expect(declined.cardInstances[f.ownUnrezzed]!.zone).toMatchObject({ side: "corp", zone: "serverIce" });
     const cards = Object.fromEntries(
       listPublicCardViews().map((card) => [
         card.cardDefinitionId,
@@ -99,12 +106,16 @@ it.each([
     }
     const targetTitle = cards[635]!.title;
     for (const side of ["corp", "runner"] as const) {
-      for (const [s, expected] of [
-        [response, offeredText],
-        [accepted, paidText],
-        [declined, declineText],
+      for (const [s, expected, stage] of [
+        [response, offeredText, "offered"],
+        [accepted, paidText, "accepted"],
+        [declined, declineText, "declined"],
       ] as const) {
         const view = getPlayerView(s, side);
+        const receipt = view.publicEvents.at(-1)!.publicPayload.resolvedEffects?.find(effect => effect.kind === "negotiated_exchange");
+        expect(receipt).toMatchObject({ sourceDefinitionId: 1286, negotiationStage: stage, amount: 4, negotiationTargetCount: 1 });
+        if (stage === "accepted") expect(receipt?.targetCardDefinitionId).toBe(635);
+        else expect(receipt?.targetCardDefinitionId).toBeUndefined();
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <ChroniclePanel

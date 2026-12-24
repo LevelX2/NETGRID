@@ -1,3 +1,5 @@
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -32,13 +34,22 @@ it.each(
   ({ locale, side }) => {
     const f = mediaWipeFixture();
     const opened = wipe(f.state, f.source);
+    expect(f.state.corp.credits - opened.corp.credits).toBe(6);
+    expect(opened.corp.clicks).toBe(f.state.corp.clicks);
     const choice = opened.pendingChoice!;
     const selected = choice.options
       .filter((o) => o.metadata?.optionKind === "skivviss")
       .map((o) => o.id);
     const after = remove(opened, ...selected);
+    expect(after.corp.credits).toBe(opened.corp.credits);
+    expect(after.corp.clicks).toBe(opened.corp.clicks);
+    expect(after.corp.rd).toEqual(f.state.corp.rd);
+    expect(after.purgeableRunnerVirusCounters?.corp?.skivviss ?? 0).toBe(0);
+    expect(after.purgeableRunnerVirusCounters?.corp?.thought).toBe(1);
+    expect(after.cardInstances[f.ice]?.counters?.virus).toBe(1);
     const events = getPlayerView(after, side).publicEvents;
     expect(events.at(-1)?.publicPayload).toMatchObject({
+      selectiveVirusRemovalDefinitionId: mediaWipe,
       selectiveVirusRemovalPaid: 6,
       selectiveVirusRemovalCount: 2,
     });
@@ -56,20 +67,27 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
-      {
-        de: "vor dem Pflichtzug ohne Aktion gespielt",
-        en: "without using an action",
-        fr: "avant la pioche obligatoire, sans action",
-      }[locale],
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+    const text = normalize(accessibleCreditText(html));
+    const details = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    const source =
+      locale === "de"
+        ? "Medienbereinigung auf die Schnelle"
+        : "Quick and Dirty Media Wipe";
+    expect(text).toContain(
+      normalize(
+        details("selectiveVirusRemovalStart", { source, credits: 6 }),
+      ).replace(/\.$/u, ""),
     );
-    expect(html).toContain(
-      {
-        de: "2 Virusmarker entfernt",
-        en: "removed 2 Virus counters",
-        fr: "2 pions Virus retirés",
-      }[locale],
+    expect(text).toContain(
+      normalize(
+        details("selectiveVirusRemovalComplete", { source, count: 2 }),
+      ).replace(/\.$/u, ""),
     );
-    expect(html).toContain('data-credit-amount="6"');
   },
 );

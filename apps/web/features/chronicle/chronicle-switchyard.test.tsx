@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -49,7 +50,33 @@ it.each(["de", "en", "fr"] as const)(
     const oldRegion = install(regionSetup.state, 572, "new_remote");
     const replaced = install(oldRegion.state, 652, oldRegion.serverId);
     const replacementId = replaced.state.eventLog.at(-1)!.eventId;
-    const moved = choose(f.state, movement(f.state).id);
+    const moved = choose(f.state, movement(f.state, installed.id, f.iceId).id);
+    expect(installed.state.cardInstances[installed.id]).toMatchObject({
+      rezzed: true,
+      faceup: true,
+    });
+    expect(replaced.state.corp.archives).toContain(oldRegion.id);
+    expect(
+      replaced.state.corp.servers.find((s) => s.id === oldRegion.serverId)
+        ?.root,
+    ).toContain(replaced.id);
+    expect(
+      replaced.state.corp.servers.find((s) => s.id === oldRegion.serverId)
+        ?.root,
+    ).not.toContain(oldRegion.id);
+    expect(moved.corp.credits).toBe(f.state.corp.credits - 2);
+    expect(
+      moved.corp.servers.find((s) => s.id === f.originId)?.ice ?? [],
+    ).not.toContain(f.iceId);
+    expect(moved.corp.servers.find((s) => s.id === f.targetId)?.ice).toContain(
+      f.iceId,
+    );
+    expect(
+      declined.corp.servers.find((s) => s.id === f.originId)?.ice,
+    ).toContain(f.iceId);
+    expect(
+      declined.corp.servers.find((s) => s.id === f.targetId)?.ice,
+    ).not.toContain(f.iceId);
     const moveId = moved.eventLog.at(-1)!.eventId;
     const translate = createTranslator({
       locale,
@@ -147,7 +174,10 @@ it.each(["de", "en", "fr"] as const)(
       ];
       const text = moveItems.map((item) => item.title).join(" ");
       expect(text).toContain(sourceName);
-      expect(text).toContain(cardPresentationsById[622]!.title);
+      expect(text).toContain(
+        cardPresentationsById[f.state.cardInstances[f.iceId]!.definitionId]!
+          .title,
+      );
       expect(text).toContain(originLabel);
       expect(text).toContain(targetLabel);
       expect(text).toMatch(/2\s+(?:credits?|crédits?)/iu);
@@ -167,8 +197,12 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      expect(html).toContain(sourceName);
-      expect(html).toContain(cardPresentationsById[622]!.title);
+      const visible = accessibleCreditText(html);
+      expect(visible).toContain(sourceName);
+      expect(visible).toContain(
+        cardPresentationsById[f.state.cardInstances[f.iceId]!.definitionId]!
+          .title,
+      );
     }
   },
 );

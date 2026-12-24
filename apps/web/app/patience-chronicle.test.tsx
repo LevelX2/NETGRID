@@ -12,6 +12,7 @@ import {
   nextPatienceTurn,
   patienceSetup,
 } from "../../../packages/engine/src/test-fixtures/patience-fixture";
+import { accessibleCreditText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { boardCardActionLabel } from "./action-board-ui";
 import {
@@ -97,6 +98,32 @@ it.each(
         a.payload?.subroutineIndex === 1,
     );
     const ended = apply(twice, "runner", (a) => a.type === "continue_run");
+    // The test changes cost/reward and preloads reserve only in the synthetic fixture.
+    const bits = (state: typeof started, id: string) =>
+      state.cardInstances[id]!.counters?.bit ?? 0;
+    const total = (state: typeof started) =>
+      bits(state, f.patience) + bits(state, f.cloak!);
+    for (const [prior, next] of [
+      [encounter, pumped],
+      [pumped, once],
+      [once, twice],
+    ] as const) {
+      expect(total(prior) - total(next)).toBe(price);
+      expect(next.runner.credits).toBe(prior.runner.credits);
+    }
+    expect(pumped.run?.pendingBreakerHostedCredits ?? []).toHaveLength(0);
+    expect(once.run?.brokenSubroutineIndexes).toContain(0);
+    expect(twice.run?.brokenSubroutineIndexes).toEqual([0, 1]);
+    expect(
+      (twice.run?.pendingBreakerHostedCredits ?? []).map((item) => [
+        item.sourceCardId,
+        item.amount,
+      ]),
+    ).toEqual([[f.patience, 2 * reward]]);
+    expect(ended.run).toBeUndefined();
+    expect(bits(ended, f.patience) - bits(twice, f.patience)).toBe(2 * reward);
+    expect(bits(ended, f.cloak!)).toBe(bits(twice, f.cloak!));
+    expect(ended.runner.credits).toBe(twice.runner.credits);
     for (const [kind, state] of [
       ["turn", started],
       ["pump", pumped],
@@ -121,10 +148,16 @@ it.each(
         expect(title).toContain(locale === "de" ? "Geduld" : "Patience");
         if (kind === "break") {
           expect(title).toContain(presentations[442]!.title);
-          expect(title).toContain("1");
+          expect(event.publicPayload.subroutineIndex).toBe(0);
         }
-        if (kind === "pump") expect(title).toContain("3");
-        if (kind === "end") expect(title).toContain(String(2 * reward));
+        if (kind === "pump")
+          expect(
+            getPlayerView(pumped, "runner").own.rig?.find(
+              (c) => c.instanceId === f.patience,
+            )?.strength,
+          ).toBe(3);
+        if (kind === "end")
+          expect(title).toMatch(new RegExp(`\\b${2 * reward}\\b`));
         for (const detailMode of ["simple", "full"] as const) {
           const html = renderToStaticMarkup(
             <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -140,12 +173,13 @@ it.each(
               />
             </IntlProvider>,
           );
-          expect(html).toContain(locale === "de" ? "Geduld" : "Patience");
+          const visible = accessibleCreditText(html);
+          expect(visible).toContain(locale === "de" ? "Geduld" : "Patience");
           expect(html).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined|missing/,
           );
           if (kind === "end")
-            expect(html).toMatch(
+            expect(visible).toMatch(
               new RegExp(String(2 * reward) + ".*(?:Credit|credit|crédit)"),
             );
         }
@@ -167,7 +201,9 @@ it.each(
       );
       expect(actions.length).toBeGreaterThan(0);
       for (const action of actions) {
-        expect(action.costs[0]?.credits).toBe(price);
+        expect(
+          action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+        ).toBe(price);
         const label = boardCardActionLabel(view, action, presentations, locale);
         expect(label).not.toContain(locale === "de" ? "Geduld" : "Patience");
         if (action.type === "break_subroutine") {

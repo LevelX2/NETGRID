@@ -1,4 +1,4 @@
-import { markupText } from "../../test-utils/markup";
+import { accessibleCreditText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -7,6 +7,7 @@ import { paid } from "../../../../tests/chrysalid-matrix/vid-rights/fixture";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { createTranslator } from "use-intl";
 import { ChroniclePanel } from "./ChroniclePanel";
 const messages = { de, en, fr };
 const presentations = {
@@ -24,11 +25,14 @@ it.each(
 )(
   "shows two removed Bad Publicity and six awarded credits to $side in $locale",
   ({ locale, side }) => {
+    expect(f.after.corp.badPublicity).toBe(f.opened.corp.badPublicity - 2);
+    expect(f.after.runner.credits).toBe(f.opened.runner.credits + 6);
     const events = getPlayerView(f.after, side).publicEvents;
     const event = events.find(
       (e) => e.publicPayload.badPublicityTradeResolved === true,
     )!;
     expect(event.publicPayload).toMatchObject({
+      badPublicityTradeSourceDefinitionId: 1069,
       badPublicityTradeCreditsGained: 6,
       badPublicityTradeRemoved: 2,
     });
@@ -46,14 +50,19 @@ it.each(
         />
       </IntlProvider>,
     );
-    const text = markupText(html).replace(/\s+/gu, " ");
-    expect(text).toContain(locale === "de" ? "Videorechte" : "Vid Rights");
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([.,;:])/gu, "$1");
+    const text = normalize(accessibleCreditText(html));
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    const source = locale === "de" ? "Videorechte" : "Vid Rights";
     expect(text).toContain(
-      {
-        de: "Schlechte Publicity entfernt: 2. Erhaltene Credits: 6",
-        en: "Bad Publicity removed: 2. Credits gained: 6",
-        fr: "mauvaise publicité retirée : 2. Crédits gagnés : 6",
-      }[locale],
+      normalize(
+        t("runnerBadPublicityCreditSwap", { source, amount: 2, gained: 6 }),
+      ).replace(/\.$/u, ""),
     );
   },
 );

@@ -94,7 +94,7 @@ describe("standard deck guide selection UI", () => {
         {
           deckSnapshotId: "snapshot_new",
           sourceDeckId: "standard_new",
-          name: "New",
+          name: "Current",
         },
       ],
       [
@@ -106,8 +106,13 @@ describe("standard deck guide selection UI", () => {
         },
       ],
     );
-    expect(attached[0]).toMatchObject({ guideStatus: "available", guide });
-    expect(attached[1]).toMatchObject({ guideStatus: "missing" });
+    expect(attached).toHaveLength(2);
+    expect(attached.find((entry) => entry.deckSnapshotId === "snapshot_current")).toMatchObject({
+      sourceDeckId: "standard_current", guideStatus: "available", guide,
+    });
+    const newDeck = attached.find((entry) => entry.deckSnapshotId === "snapshot_new");
+    expect(newDeck).toMatchObject({ sourceDeckId: "standard_new", guideStatus: "missing" });
+    expect(newDeck?.guide).toBeUndefined();
   });
 });
 

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -30,8 +31,15 @@ it.each(["de", "en", "fr"] as const)(
       o.id.endsWith("__prevent_amount_2"),
     )!;
     const prevented = choice(pending, option.id);
-    const declined = choice(pending, "pass");
-    const actual = receiveTag(fixture(2));
+    const declinedFirst = choice(pending, "pass");
+    const declined = choice(declinedFirst, "pass");
+    const unprotectedBefore = fixture(2);
+    const actual = receiveTag(unprotectedBefore);
+    // The first two-damage packet is preventable; the next packet still lands.
+    expect(prevented.runner.grip).toHaveLength(pending.runner.grip.length - 2);
+    expect(declined.runner.grip).toHaveLength(pending.runner.grip.length - 4);
+    expect(actual.runner.grip).toHaveLength(unprotectedBefore.runner.grip.length - 5);
+    expect(prevented.pendingChoice).toBeUndefined();
     const accessed = fixture(1, true);
     putCorpRootInRemote(accessed, 63);
     const accessPending = accessTag(accessed);
@@ -74,21 +82,22 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html).toContain(presentations[724]!.title);
-        expect(html).toContain("Runner");
-        if (kind === "pending") expect(html).toMatch(/offen|is open|ouverte/);
+        const display = markupText(html);
+        expect(display).toContain(presentations[724]!.title);
+        expect(display).toContain("Runner");
+        if (kind === "pending") expect(display).toMatch(/offen|is open|ouverte/);
         if (kind === "prevented") {
-          expect(html).toMatch(
+          expect(display).toMatch(
             /gesamten Schaden|prevents all damage|prévient tous/,
           );
-          expect(html).toContain(
+          expect(display).toContain(
             `2 ${messages[locale].Chronicle.damageType.net}`,
           );
         }
         if (kind === "replaced")
-          expect(html).toMatch(/wurde ersetzt|was replaced|ont été remplacés/);
-        if (kind === "actual")
-          expect(html).toContain(
+          expect(display).toMatch(/wurde ersetzt|was replaced|ont été remplacés/);
+        if (kind === "actual" || kind === "declined")
+          expect(display).toContain(
             `2 ${messages[locale].Chronicle.damageType.net}`,
           );
         expect(html).not.toMatch(

@@ -40,6 +40,7 @@ it.each([
     const labels = actions.map((a) =>
       localizedActionButtonLabel(a, locale, cards),
     );
+    expect(actions.map(action => action.payload?.targetCardId).sort()).toEqual([f.first, f.second].sort());
     expect(new Set(labels).size).toBe(2);
     expect(labels.every((label) => label.includes("+1"))).toBe(true);
     for (const [type, message, amount, price] of [
@@ -54,6 +55,10 @@ it.each([
           a.payload?.targetCardId === f.first &&
           a.payload?.counterType === type,
       );
+      expect(result.runner.credits).toBe(f.state.runner.credits - price);
+      expect(result.cardInstances[f.first]!.counters?.[type] ?? 0).toBe(1);
+      expect(result.cardInstances[f.second]!.counters?.[type] ?? 0).toBe(f.state.cardInstances[f.second]!.counters?.[type] ?? 0);
+      expect(result.cardInstances[f.nonBreaker]!.counters?.rip).toBe(1);
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(result, side).publicEvents.slice(-1);
         expect(events[0]?.publicPayload.resolvedEffects).toContainEqual(

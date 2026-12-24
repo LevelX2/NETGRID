@@ -10,6 +10,7 @@ import {
   choose,
   apply,
   offer,
+  strength,
 } from "../../../tests/maintenance-window/hot-wire/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
@@ -49,7 +50,15 @@ it.each(["de", "en", "fr"] as const)(
       const f = fixture({ temporary });
       const accepted = choose(f.state, "use");
       const declined = choose(f.state, "decline");
+      expect(accepted.run?.encounteredIceId).toBe(f.ice);
+      expect(declined.run?.encounteredIceId).toBe(f.ice);
+      expect(strength(accepted)).toBe(6);
+      expect(strength(declined)).toBe(3);
       const ended = apply(accepted, offer(accepted, "runner", "continue_run"));
+      expect(ended.runner.grip).toHaveLength(accepted.runner.grip.length - 2);
+      expect(ended.run).toBeUndefined();
+      expect(ended.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(temporary ? 0 : 1);
+      if (temporary) expect(ended.corp.archives).toContain(f.ice);
       for (const side of ["corp", "runner"] as const) {
         for (const [phase, state] of [
           ["opened", f.state],

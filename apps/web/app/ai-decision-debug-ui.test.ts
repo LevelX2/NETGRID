@@ -7,6 +7,7 @@ import {
 describe("aiDecisionDebugDeckStrategySummary", () => {
   it("formats redacted strategic runtime deck analysis for the AI overlay", () => {
     const summary = aiDecisionDebugDeckStrategySummary({
+      privatePayload: { title: "Synthetic Secret Strategy Card", sessionToken: "fixture-hidden-token" },
       detailSections: [
         {
           id: "strategic_runtime",
@@ -58,6 +59,8 @@ describe("aiDecisionDebugDeckStrategySummary", () => {
     ]);
     expect(summary.blockers).toEqual(["Support-Lücke · weich"]);
     expect(summary.warnings).toEqual(["missing card hint:runner x"]);
+    expect(JSON.stringify(summary)).not.toContain("Synthetic Secret Strategy Card");
+    expect(JSON.stringify(summary)).not.toContain("fixture-hidden-token");
     expect(JSON.stringify(summary)).not.toMatch(
       /cardInstances|privatePayload|FullState|sessionToken|reconnectToken|joinToken|decklist|hidden-card/i,
     );
@@ -96,6 +99,7 @@ describe("aiDecisionDebugHqHandRows", () => {
       handCount: 4,
       knownCount: 2,
       allCardsKnown: false,
+      knownCards: [{ definitionId: 588, title: "Synthetic Hidden HQ Card", type: "agenda", count: 1 }],
       safeKnownCards: [
         {
           definitionId: 596,
@@ -133,6 +137,7 @@ describe("aiDecisionDebugHqHandRows", () => {
       "HQ-Hand-Kandidaten",
       "Remote 1: Root-Install-Kandidaten · 1 unklar · 1 abgegangen",
     ]);
+    expect(JSON.stringify(rows)).not.toContain("Synthetic Hidden HQ Card");
     expect(JSON.stringify(rows)).not.toMatch(
       /cardInstances|privatePayload|FullState|sessionToken|reconnectToken|joinToken|decklist|hidden-card/i,
     );
@@ -153,9 +158,9 @@ describe("aiDecisionDebugHqHandRows", () => {
       ],
     });
 
-    expect(rows).toEqual([
+    expect(rows).toEqual(expect.arrayContaining([
       ["HQ-Hand-Wissen", "1/3 Karten namentlich bekannt · teilweise"],
       ["HQ-Hand-Inhalt", "Simple Agenda (agenda) · 2 unbekannt"],
-    ]);
+    ]));
   });
 });

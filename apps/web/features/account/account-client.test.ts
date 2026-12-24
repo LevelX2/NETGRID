@@ -47,11 +47,19 @@ describe("account client", () => {
       { loginName: "runner", password: "lange passphrase" },
       fetcher,
     );
+    expect(payload.account.accountId).toBe("acct_1");
+    expect(payload.session.accountId).toBe("acct_1");
+    expect(payload.session.sessionId).toBe("sess_1");
+    expect(payload.csrfToken).toBe("csrf-only-in-memory");
     expect(payload).not.toHaveProperty("sessionToken");
-    const [, init] = (fetcher as unknown as ReturnType<typeof vi.fn>).mock
+    const [url, init] = (fetcher as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0] as [string, RequestInit];
     expect(init.credentials).toBe("include");
     expect(init.method).toBe("POST");
+    expect(new URL(url).pathname).toBe("/api/account/login");
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      loginName: "runner", password: "lange passphrase",
+    });
   });
 
   it("restores stable CSRF through the cookie session and sends it only as a mutation header", async () => {
@@ -75,7 +83,7 @@ describe("account client", () => {
     expect((await restoreAccountSession(fetcher)).csrfToken).toBe(
       "stable-session-csrf",
     );
-    await changeAccountPassword(
+    const changed = await changeAccountPassword(
       {
         currentPassword: "old",
         newPassword: "new",
@@ -83,11 +91,15 @@ describe("account client", () => {
       },
       fetcher,
     );
-    const [, init] = (fetcher as unknown as ReturnType<typeof vi.fn>).mock
+    expect(changed).toMatchObject({ ok: true, sessionsRevoked: true });
+    const [url, init] = (fetcher as unknown as ReturnType<typeof vi.fn>).mock
       .calls[1] as [string, RequestInit];
     expect(new Headers(init.headers).get("x-netgrid-csrf")).toBe(
       "stable-session-csrf",
     );
+    expect(new URL(url).pathname).toBe("/api/account/password");
+    expect(JSON.parse(String(init.body))).toMatchObject({ currentPassword: "old", newPassword: "new" });
+    expect(JSON.parse(String(init.body))).not.toHaveProperty("csrfToken");
     expect(JSON.stringify(init)).not.toContain("ng_account_session");
   });
 
@@ -150,18 +162,24 @@ describe("account client", () => {
         matches: [{ matchId: "match_own", isPublic: false }],
       }),
     );
-    await rejoinAccountMatch(
+    const rejoined = await rejoinAccountMatch(
       { matchId: "match_own", csrfToken: "account-csrf" },
       fetcher,
     );
+    expect(rejoined).toMatchObject({
+      matchId: "match_own", side: "runner", matchVersion: 4,
+      sessionToken: "new-session-token", reconnectToken: "new-reconnect-token",
+    });
     const [getUrl, getInit] = (fetcher as unknown as ReturnType<typeof vi.fn>)
       .mock.calls[0] as [string, RequestInit];
     const [postUrl, postInit] = (fetcher as unknown as ReturnType<typeof vi.fn>)
       .mock.calls[1] as [string, RequestInit];
-    expect(getUrl).toContain("/api/account/active-matches");
+    expect(new URL(getUrl).pathname).toBe("/api/account/active-matches");
     expect(getInit.method).toBe("GET");
     expect(new Headers(getInit.headers).get("x-netgrid-csrf")).toBeNull();
-    expect(postUrl).toContain("/api/account/matches/match_own/rejoin");
+    expect(new URL(postUrl).pathname).toBe("/api/account/matches/match_own/rejoin");
+    expect(postInit.method).toBe("POST");
+    expect(postInit.credentials).toBe("include");
     expect(new Headers(postInit.headers).get("x-netgrid-csrf")).toBe(
       "account-csrf",
     );
@@ -206,13 +224,11 @@ describe("account client", () => {
     );
 
     const calls = (fetcher as unknown as ReturnType<typeof vi.fn>).mock.calls;
-    expect(calls.map(([url]) => String(url))).toEqual([
-      expect.stringContaining("/api/account/access-policy"),
-      expect.stringContaining("/api/account/profiles"),
-      expect.stringContaining("/api/account/profiles"),
-      expect.stringContaining("/api/account/profiles/select"),
-      expect.stringContaining("/api/account/register"),
+    expect(calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
+      "/api/account/access-policy", "/api/account/profiles", "/api/account/profiles",
+      "/api/account/profiles/select", "/api/account/register",
     ]);
+    expect(JSON.parse(String(calls[3]![1]?.body))).toMatchObject({ accountId: "acct_ada" });
     expect(calls.slice(2).map(([, init]) => init?.method)).toEqual([
       "POST",
       "POST",

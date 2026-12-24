@@ -1,6 +1,11 @@
 import { readStylesheet } from "../test-utils/read-stylesheet";
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createElement, type ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { CatalogPanel } from "../features/catalog/CatalogPanel";
+import en from "../messages/en.json";
 import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
 import { allCatalogProductSets } from "../features/catalog/catalog-model";
 
@@ -25,13 +30,57 @@ const matchStartSource = readFileSync(
 );
 const css = readStylesheet(new URL("./globals.css", import.meta.url));
 
+function renderCatalogSearch(filtersOpen: boolean, search = "Wall") {
+  const props: ComponentProps<typeof CatalogPanel> = {
+    cards: [],
+    deckUsageDecks: [],
+    deckUsageStatus: "ready",
+    detail: null,
+    detailError: false,
+    filters: null,
+    resultStatus: "ready",
+    search,
+    side: "all",
+    setAddons: allCatalogProductSets(),
+    setCounts: {},
+    selectedId: null,
+    filtersOpen,
+    rarityCounts: { all: 0, common: 0, uncommon: 0, rare: 0, vital: 0 },
+    rarityFilter: "all",
+    typeCounts: {},
+    typeFilters: { ice: true, agenda: true, icebreaker: true, asset: true,
+      upgrade: true, operation: true, event: true, hardware: true,
+      resource: true, program: true },
+    onSearch: vi.fn(),
+    onSide: vi.fn(),
+    onSetSelectionChange: vi.fn(),
+    onSelect: vi.fn(),
+    onFiltersOpen: vi.fn(),
+    onRarity: vi.fn(),
+    onTypeFilter: vi.fn(),
+    onSelectAllTypes: vi.fn(),
+    onClearTypeFilters: vi.fn(),
+    onRetry: vi.fn(),
+  };
+  return renderToStaticMarkup(
+    createElement(IntlProvider, {
+      locale: "en",
+      messages: en,
+      timeZone: "UTC",
+      children: createElement(CatalogPanel, props),
+    }),
+  );
+}
+
 describe("catalog quick search", () => {
   it("renders exactly one search control outside the collapsible advanced filters", () => {
-    expect(panelSource.match(/id="catalogSearch"/g)).toHaveLength(1);
-    expect(panelSource.indexOf('id="catalogSearch"')).toBeLessThan(
-      panelSource.indexOf("{filtersOpen ? ("),
-    );
-    expect(panelSource).toContain('className="searchBox catalogQuickSearch"');
+    for (const filtersOpen of [false, true]) {
+      const markup = renderCatalogSearch(filtersOpen);
+      const controls = [...markup.matchAll(/<input\b[^>]*>/g)]
+        .filter(([input]) => input.includes('aria-label="' + en.Catalog.search + '"'));
+      expect(controls).toHaveLength(1);
+      expect(controls[0]![0]).toContain('value="Wall"');
+    }
     expect(panelSource).toContain('onClick={() => onSearch("")}');
   });
 

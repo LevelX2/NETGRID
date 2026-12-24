@@ -35,6 +35,8 @@ describe("ordinary Sibyl payment in the chronicle", () => {
       expect(validateGameState(after).ok).toBe(true);
       expect(after.runner.credits).toBe(branch === "pay" ? 3 : 5);
       expect(Boolean(after.run)).toBe(branch === "pay");
+      expect(after.corp.credits).toBe(before.corp.credits);
+      if (branch === "pay") expect(after.run?.runId).toBe(before.run?.runId);
       for (const locale of ["de", "en", "fr"] as const) {
         const translate = createTranslator({
           locale,
@@ -46,6 +48,16 @@ describe("ordinary Sibyl payment in the chronicle", () => {
         }) as unknown as ChronicleTranslate;
         for (const side of ["runner", "corp"] as const) {
           const event = toPublicEventForSide(after.eventLog.at(-1)!, side);
+          const result = event.publicPayload.resolvedEffects?.find(
+            (effect) => effect.kind === "resolve_subroutine",
+          );
+          expect(result).toMatchObject({
+            sourceDefinitionId: 642,
+            side: "runner",
+            subroutineIndex: 0,
+            paidCredits: branch === "pay" ? 2 : 0,
+            endedRun: branch === "decline",
+          });
           const context = { translate, cardPresentationsById: presentations };
           const primary = shouldSuppressChronicleEventItem(event)
             ? []
@@ -60,7 +72,20 @@ describe("ordinary Sibyl payment in the chronicle", () => {
           const titles = [...primary, ...effects]
             .map((item) => item.title)
             .join("\n");
-          expect(titles).toContain("Sibyl");
+          expect(titles).toContain(
+            translate(
+              branch === "pay"
+                ? "effect.runnerPaidToPassIce"
+                : "effect.runnerDidNotPayToPassIce",
+              {
+                subject: translate(
+                  side === "runner" ? "actor.you" : "actor.runner",
+                ),
+                source: "Sibyl",
+                amount: branch === "pay" ? 2 : 0,
+              },
+            ),
+          );
           expect(titles).not.toMatch(/Chronicle\.|missing|undefined/);
         }
       }

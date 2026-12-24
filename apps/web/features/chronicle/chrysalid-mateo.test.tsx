@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -24,13 +25,26 @@ it.each(
 )("renders actual hardware, restriction and both public damage packets in $locale for $side", ({ locale, side }) => {
   const f = position();
   const paid = bank(f.state, f.hardware);
+  expect(paid.runner.heap).toContain(f.hardware);
+  expect(paid.runner.rig.hardware).not.toContain(f.hardware);
   const started = finishRun(run(paid, "archives"));
-  const ended = trashByCorp(started, f.source).next;
+  expect(started.runnerTurnFlags?.restrictedRunGrants).toBeUndefined();
+  const { before, next: ended } = trashByCorp(started, f.source);
+  expect(ended.runner.heap).toContain(f.source);
+  expect(ended.runner.grip).toHaveLength(before.runner.grip.length - 2);
+  expect(ended.runner.coreDamage).toBe(before.runner.coreDamage + 1);
   const events = getPlayerView(ended, side).publicEvents.filter((event) =>
     event.publicPayload.resolvedEffects?.some((effect) =>
       effect.reason === "restricted_run_hardware_cost" || effect.reason === "restricted_run_nontrace_damage_started" ||
       effect.reason === "runner_own_departure_damage"));
-  expect(events).toHaveLength(3);
+  const timeline = events.flatMap((event) => event.publicPayload.resolvedEffects ?? []);
+  const costIndex = timeline.findIndex((effect) => effect.reason === "restricted_run_hardware_cost");
+  const runIndex = timeline.findIndex((effect) => effect.reason === "restricted_run_nontrace_damage_started");
+  const departureIndex = timeline.findIndex((effect) => effect.reason === "runner_own_departure_damage");
+  expect(costIndex).toBeGreaterThanOrEqual(0);
+  expect(runIndex).toBeGreaterThan(costIndex);
+  expect(departureIndex).toBeGreaterThan(runIndex);
+  expect(timeline[runIndex]?.serverId).toBe("archives");
   const presentations = {
     1064: { title: "Mateo, Apprentice Incompetent" },
     357: { title: "WuTech Mem Chip" },
@@ -42,10 +56,10 @@ it.each(
       /vorbereitet|banked action|action réservée/,
     );
   }
-  const departure = events.at(-1)?.publicPayload.resolvedEffects?.filter(
+  const departure = timeline.filter(
     (effect) => effect.reason === "runner_own_departure_damage",
   );
-  expect(departure?.map(({ damageType }) => damageType)).toEqual(["core", "meat"]);
+  expect(departure.map(({ damageType, amount }) => [damageType, amount])).toEqual([["core", 1], ["meat", 1]]);
   for (const effect of departure ?? []) expect(effect).not.toHaveProperty("sourceCardInstanceId");
   for (const detailMode of ["simple", "full"] as const) {
     const html = renderToStaticMarkup(
@@ -55,9 +69,9 @@ it.each(
           detailMode={detailMode} cardLanguage="en" onFocusCard={() => {}} />
       </IntlProvider>,
     );
-    for (const expected of words[locale].slice(0, 3)) expect(html).toMatch(expected);
-    expect(html).toContain(messages[locale].Chronicle.damageType.core);
-    expect(html).toContain(messages[locale].Chronicle.damageType.meat);
+    for (const expected of words[locale].slice(0, 3)) expect(markupText(html)).toMatch(expected);
+    expect(markupText(html)).toContain(messages[locale].Chronicle.damageType.core);
+    expect(markupText(html)).toContain(messages[locale].Chronicle.damageType.meat);
     expect(html).not.toContain(f.source);
     expect(html).not.toContain(f.hardware);
   }

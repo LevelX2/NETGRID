@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -40,6 +41,23 @@ function renderGuide(guide: StandardDeckGuideEntry, locale: AppLocale) {
   );
 }
 
+type Node = DefaultTreeAdapterTypes.Node;
+function nodeText(node: Node): string {
+  return "value" in node ? node.value : "childNodes" in node
+    ? node.childNodes.map(nodeText).join("") : "";
+}
+function elements(root: Node, predicate: (node: DefaultTreeAdapterTypes.Element) => boolean) {
+  const found: DefaultTreeAdapterTypes.Element[] = [];
+  function visit(node: Node) {
+    if ("tagName" in node && predicate(node)) found.push(node);
+    if ("childNodes" in node) node.childNodes.forEach(visit);
+  }
+  visit(root);
+  return found;
+}
+const lang = (node: DefaultTreeAdapterTypes.Element) =>
+  node.attrs.find((attribute) => attribute.name === "lang")?.value;
+
 describe("standard deck guide dialog localization", () => {
   it.each(APP_LOCALES)(
     "renders all guide references with the %s title, including cross-references",
@@ -51,23 +69,18 @@ describe("standard deck guide dialog localization", () => {
           locale,
         );
         const html = renderGuide(guide, locale);
-        expect(html, id).toContain(
-          'class="standardDeckGuidePanel" lang="' + prose + '"',
-        );
+        const document = parseFragment(html);
+        expect(elements(document, (node) => node.tagName === "section").map(lang), id)
+          .toContain(prose);
         expect(html, id).not.toContain("{deckName");
         const refs = [
           ...JSON.stringify(content).matchAll(/\{deckName(?::([^}]+))?\}/g),
         ];
         const expected = refs.map(([, target]) =>
-          renderToStaticMarkup(
-            createElement(
-              "bdi",
-              { lang: locale },
-              standardDeckName(target ?? id, locale),
-            ),
-          ),
+          [locale, standardDeckName(target ?? id, locale)].join("\u0000"),
         );
-        const rendered = html.match(/<bdi lang="[^"]+">[^<]*<\/bdi>/g) ?? [];
+        const rendered = elements(document, (node) => node.tagName === "bdi")
+          .map((node) => [lang(node), nodeText(node)].join("\u0000"));
         expect(rendered.sort(), id).toEqual(expected.sort());
       }
     },
@@ -78,10 +91,13 @@ describe("standard deck guide dialog localization", () => {
       (g) => g.standardDeckId === "standard_corp_express_shutdown",
     )!;
     const html = renderGuide(guide, "fr");
-    expect(html).toContain(">Coupure express</h2>");
-    expect(html).toContain(
-      '<p lang="en">“<bdi lang="fr">Coupure express</bdi>”',
-    );
+    const document = parseFragment(html);
+    expect(elements(document, (node) => /^h[1-6]$/.test(node.tagName)).map(nodeText))
+      .toContain("Coupure express");
+    const englishProse = elements(document, (node) => node.tagName === "p" && lang(node) === "en");
+    expect(englishProse.some((paragraph) => elements(paragraph, (node) =>
+      node.tagName === "bdi" && lang(node) === "fr" && nodeText(node) === "Coupure express",
+    ).length > 0)).toBe(true);
     expect(html).not.toContain("Express Shutdown");
   });
 

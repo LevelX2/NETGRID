@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -24,12 +25,15 @@ it.each([
   (locale, messages) => {
     const { start } = surveillanceFixture();
     const f = finishSurveillanceRun(finishSurveillanceRun(start, false), true);
+    expect(f.runnerTurnFlags?.runAttemptsThisTurn).toBe(2);
     const next = apply(f, "runner", (a) => a.type === "end_turn");
+    expect(next.runner.credits - f.runner.credits).toBe(2);
+    const cardLanguage = locale === "de" ? "de" : "en";
     const t = createTranslator({ locale, messages, namespace: "Chronicle" });
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
-        { ...c, title: c.localizations?.[locale]?.title ?? c.title },
+        { ...c, title: c.localizations?.[cardLanguage]?.title ?? c.title },
       ]),
     );
     for (const side of ["corp", "runner"] as const) {
@@ -51,18 +55,14 @@ it.each([
               cardPresentationsById={cards}
               displayMode="text-card"
               detailMode={detailMode}
-              cardLanguage={locale === "de" ? "de" : "en"}
+              cardLanguage={cardLanguage}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
         );
         const normalize = (text: string) =>
-          text
-            .replace(/<[^>]+>/gu, " ")
-            .replace(/\s+/gu, " ")
-            .replace(/\s+([:.;])/gu, "$1")
-            .replace(/ (?:credits?|crédits?)\b/giu, "");
-        expect(normalize(html)).toContain(
+          text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+        expect(normalize(accessibleCreditText(html))).toContain(
           normalize(
             t("details.runnerRunHistoryIncome", {
               source: cards[surveillance]!.title,

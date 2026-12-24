@@ -86,16 +86,27 @@ it.each([
       (a) =>
         a.actionId === lifeIsGoodAction(f.state, f.source, "stack")?.actionId,
     );
+    expect(looked.runner.stack.slice().sort()).toEqual(
+      f.state.runner.stack.slice().sort(),
+    );
+    expect(looked.runner.grip).toEqual(f.state.runner.grip);
+    expect(looked.runner.heap).toEqual(f.state.runner.heap);
+    expect(looked.runner.clicks).toBe(f.state.runner.clicks - 1);
     const top = looked.runner.stack[0]!;
     const topDef = looked.cardInstances[top]!.definitionId;
+    const privateChoice = buildMatchPlayerOffer(
+      getPlayerView(looked, "runner"),
+    ).pendingChoice!;
     expect(
-      buildMatchPlayerOffer(getPlayerView(looked, "runner")).pendingChoice
-        ?.options[0]?.card?.definitionId,
+      privateChoice.options.find((option) => option.selectable === false)?.card
+        ?.definitionId,
     ).toBe(topDef);
+    expect(JSON.stringify(getPlayerView(looked, "corp"))).not.toContain(top);
     expect(
       buildMatchPlayerOffer(getPlayerView(looked, "corp")).pendingChoice,
     ).toBeUndefined();
     const acknowledged = applyChoice(looked, "runner", "done");
+    expect(acknowledged.runner.stack).toEqual(looked.runner.stack);
     const heap = apply(
       acknowledged,
       "runner",
@@ -103,6 +114,11 @@ it.each([
         a.actionId ===
         lifeIsGoodAction(acknowledged, f.source, "heap")?.actionId,
     );
+    expect(heap.runner.heap.slice().sort()).toEqual(
+      acknowledged.runner.heap.slice().sort(),
+    );
+    expect(heap.runner.stack).toEqual(acknowledged.runner.stack);
+    expect(heap.runner.grip).toEqual(acknowledged.runner.grip);
     for (const side of ["runner", "corp"] as const) {
       const out = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -113,7 +129,7 @@ it.each([
             cardPresentationsById={catalog}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage={locale === "de" ? "de" : "en"}
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,
@@ -121,9 +137,12 @@ it.each([
       const text = out.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
       expect(text).toContain(stackText);
       expect(text).toContain(heapText);
-      if (side === "runner") expect(text).toContain(privateText);
-      else {
+      if (side === "runner") {
+        expect(text).toContain(privateText);
+        expect(text).toContain(catalog[topDef]!.title);
+      } else {
         expect(text).not.toContain(privateText);
+        expect(text).not.toContain(catalog[topDef]!.title);
         expect(JSON.stringify(getPlayerView(heap, side))).not.toContain(
           "knownRunnerStackTopDefinitionId",
         );

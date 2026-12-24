@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -34,11 +35,13 @@ it.each(
     const during = getPlayerView(f.state, side);
     const marker = during.servers.find((s) => s.id === "r1")!.counterDisplays;
     const chips = serverCounterChipsForDisplays(marker, locale);
-    expect(chips).toMatchObject([{ label: words[locale][2], amount: 1 }]);
-    const status = during.servers.find((s) => s.id === "hq")!.statuses![0]!;
+    expect(chips.find(chip => chip.label === words[locale][2])?.amount).toBe(1);
+    const status = during.servers.find((s) => s.id === "hq")!.statuses!.find(status => status.kind === "run_prohibited")!;
     expect(status.kind).toBe("run_prohibited");
     expect(serverStatusTooltip(status, locale)).toContain("A Fist in the Jar");
     const after = getPlayerView(finishRun(start(f.state)), side);
+    expect(after.servers.find(s => s.id === "hq")?.statuses?.some(status => status.kind === "run_prohibited") ?? false).toBe(false);
+    expect(serverCounterChipsForDisplays(after.servers.find(s => s.id === "r1")?.counterDisplays, locale).some(chip => chip.label === words[locale][2])).toBe(false);
     const events = after.publicEvents.filter((e) =>
       e.publicPayload.resolvedEffects?.some(
         (effect) =>
@@ -72,8 +75,8 @@ it.each(
           />
         </IntlProvider>,
       );
-      expect(html).toMatch(words[locale][0]);
-      expect(html).toMatch(words[locale][1]);
+      expect(markupText(html)).toMatch(words[locale][0]);
+      expect(markupText(html)).toMatch(words[locale][1]);
       expect(html).not.toContain(f.source);
     }
   },

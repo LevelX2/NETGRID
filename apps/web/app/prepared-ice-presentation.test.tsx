@@ -195,12 +195,23 @@ it.each(["de", "en", "fr"] as const)(
     expect(result.ok).toBe(true);
     let state = result.state;
     const prepared = state;
+    expect(prepared.preparedIceEncounters?.[0]?.sourceCardInstanceId).toBe(f.source);
+    expect(prepared.preparedIceEncounters?.[0]?.targetIceId).toBe(other);
+    expect(prepared.preparedIceEncounters?.[0]?.runId).toBeNull();
+    expect(prepared.cardInstances[other]!.rezzed).toBe(false);
     state = finishMeasurementReview(state);
     const review = state;
+    expect(review.preparedIceEncounters?.[0]?.targetIceId).toBe(other);
+    expect(review.runner.credits).toBe(prepared.runner.credits);
     state = measureIce(state);
     const replaced = state;
+    expect(replaced.preparedIceEncounters).toHaveLength(1);
+    expect(replaced.preparedIceEncounters?.[0]?.targetIceId).toBe(f.ice);
     state = encounterMeasuredIce(state);
     const consumed = state;
+    expect(consumed.run?.encounteredIceId).toBe(f.ice);
+    expect(consumed.preparedIceEncounters).toBeUndefined();
+    expect(consumed.run?.encounterIceStrengthBonuses?.find((bonus) => bonus.targetIceId === f.ice)?.amount).toBe(-2);
     let ended = measureIce(f.state);
     ended = apply(
       ended,
@@ -217,6 +228,9 @@ it.each(["de", "en", "fr"] as const)(
       "corp",
       (a) => a.source === trader && a.payload?.targetCardId === f.ice,
     );
+    expect(ended.preparedIceEncounters).toBeUndefined();
+    expect(lost.preparedIceEncounters).toBeUndefined();
+    expect(lost.corp.archives).toContain(f.ice);
     for (const side of ["runner", "corp"] as const)
       for (const current of [
         prepared,
@@ -238,6 +252,12 @@ it.each(["de", "en", "fr"] as const)(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
         );
         if (current !== review) {
+          const status = current === prepared ? "prepared" : current === replaced ? "replaced" : current === consumed ? "consumed" : current === ended ? "run_ended" : "target_left";
+          const receipt = event.publicPayload.iceMeasurementChanges?.find((change) => change.status === status);
+          expect(receipt?.sourceCardInstanceId).toBe(f.source);
+          expect(receipt?.serverId).toBe(current === prepared ? "rd" : "hq");
+          expect(receipt?.iceIndex).toBe(0);
+          expect(receipt?.amount).toBe(-2);
           expect(publicChronicleCardDefinitionIds(event)).toContain(1232);
           expect(item.title).toMatch(/ICE 1|ice 1|glace 1/);
         }
@@ -294,7 +314,7 @@ it.each(["de", "en", "fr"] as const)(
       Object.assign(parameters, { amount, price, exposeUnrezzed: false });
       const f = preparedIceFixture(),
         offer = buildMatchPlayerOffer(getPlayerView(f.state, "runner"));
-      const action = offer.legalActions.find((a) => a.source === f.source)!;
+      const action = offer.legalActions.find((a) => a.source === f.source && a.payload?.targetServerId === "hq" && a.payload?.targetIceIndex === 0)!;
       const label = boardCardActionLabel(offer, action, presentations, locale);
       const signed = amount! > 0 ? "+" + amount : "−" + Math.abs(amount!);
       expect(label).toContain(signed);
@@ -308,7 +328,11 @@ it.each(["de", "en", "fr"] as const)(
       });
       expect(result.ok).toBe(true);
       expect(result.state.runner.credits).toBe(12 - price!);
+      expect(result.state.preparedIceEncounters?.[0]?.targetIceId).toBe(f.ice);
       const state = encounterMeasuredIce(result.state);
+      expect(state.run?.encounteredIceId).toBe(f.ice);
+      expect(state.preparedIceEncounters).toBeUndefined();
+      expect(state.run?.encounterIceStrengthBonuses?.find((bonus) => bonus.targetIceId === f.ice)?.amount).toBe(amount);
       for (const side of ["runner", "corp"] as const) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
         const item = formatChronicleEvent(event, side, {
@@ -316,9 +340,10 @@ it.each(["de", "en", "fr"] as const)(
           cardPresentationsById: presentations,
         });
         expect(item.title).toContain(signed);
-        expect(event.publicPayload.iceMeasurementChanges?.[0]?.amount).toBe(
-          amount,
-        );
+        const measurement = event.publicPayload.iceMeasurementChanges?.find((change) => change.status === "consumed" && change.sourceCardInstanceId === f.source);
+        expect(measurement?.serverId).toBe("hq");
+        expect(measurement?.iceIndex).toBe(0);
+        expect(measurement?.amount).toBe(amount);
       }
     }
   },

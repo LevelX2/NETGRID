@@ -12,7 +12,7 @@ const localDeck: EditableDeck = {
   name: "Local Runner",
   side: "runner",
   identityCardId: 1,
-  cards: [],
+  cards: [{ cardId: 630, quantity: 3 }],
   cardPoolSnapshotId: "pool",
   formatProfileId: "profile",
   createdAt: "2026-12-07",
@@ -38,7 +38,7 @@ const frozenDeck: DeckSnapshot = {
     issues: [],
     errors: [],
     warnings: [],
-    totalCards: 0,
+    totalCards: 3,
     agendaPoints: null,
   },
 };
@@ -80,7 +80,10 @@ function setup(): Parameters<typeof resolveMatchDeckPair>[0] {
         { deckSnapshotId: "c1", formatReports: [report] },
       ],
     },
-    localDecks: [localDeck],
+    localDecks: [
+      { ...localDeck, deckId: "other-r", identityCardId: 587, cards: [{ cardId: 630, quantity: 2 }] },
+      localDeck,
+    ],
     savedFingerprints: { [localDeck.deckId]: deckFingerprint(localDeck) },
     validateLocalDeck: vi.fn(async () => frozenDeck),
     needsAi: (side) => side === "corp",
@@ -106,11 +109,23 @@ describe("host and join deck payloads", () => {
 
   it("submits a validated local Runner deck and the selected Corp snapshot", async () => {
     const input = setup();
-    expect(await resolveMatchDeckPair(input)).toEqual({
-      runnerDeckSnapshot: frozenDeck,
+    const pair = await resolveMatchDeckPair(input);
+    expect(pair).not.toHaveProperty("runnerDeckSnapshotId");
+    expect(pair).not.toHaveProperty("corpDeckSnapshot");
+    expect(pair).toMatchObject({
+      runnerDeckSnapshot: {
+        deckSnapshotId: frozenDeck.deckSnapshotId, sourceDeckId: localDeck.deckId,
+        side: "runner", identityCardId: localDeck.identityCardId,
+        cards: [{ cardId: 630, quantity: 3 }], deckHash: frozenDeck.deckHash,
+        immutable: true, cardPoolSnapshotId: localDeck.cardPoolSnapshotId,
+        formatProfileId: localDeck.formatProfileId, validation: { ok: true, totalCards: 3 },
+      },
       corpDeckSnapshotId: "c2",
     });
-    expect(input.validateLocalDeck).toHaveBeenCalledExactlyOnceWith(localDeck);
+    expect(input.validateLocalDeck).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ deckId: localDeck.deckId, side: "runner",
+        identityCardId: localDeck.identityCardId, cards: [{ cardId: 630, quantity: 3 }] }),
+    );
   });
 
   it("leaves both random human decks to the server", async () => {
@@ -141,7 +156,8 @@ describe("host and join deck payloads", () => {
   it("rejects a changed local deck before validation and refuses a snapshot outside the selected format", async () => {
     const input = setup();
     await expect(
-      resolveMatchDeckPair({ ...input, savedFingerprints: {} }),
+      resolveMatchDeckPair({ ...input, localDecks: input.localDecks.map((deck) =>
+        deck.deckId === localDeck.deckId ? { ...deck, cards: [{ cardId: 630, quantity: 2 }] } : deck) }),
     ).rejects.toThrow("match_start_local_deck_unsaved:runner");
     expect(input.validateLocalDeck).not.toHaveBeenCalled();
     input.slots.corp.selectedSnapshotId = "wrong-format";

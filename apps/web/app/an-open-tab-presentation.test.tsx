@@ -58,12 +58,14 @@ it.each(["de", "en", "fr"] as const)(
     const native = getPlayerView(opened, "runner");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const choice = view.pendingChoice!;
-      const labels = choice.options.map((o) =>
-        choiceOptionPresentationLabel(choice, o, locale, cards, view),
-      );
-      expect(labels[0]).toContain("1");
-      expect(labels[0]).toContain("4");
-      expect(labels[0]).not.toBe(labels[1]);
+      const take = choice.options.find((o) => o.metadata?.tagAmount === 1 && o.metadata?.creditAmount === 4)!;
+      const decline = choice.options.find((o) => o.id !== take.id)!;
+      const takeLabel = choiceOptionPresentationLabel(choice, take, locale, cards, view);
+      const declineLabel = choiceOptionPresentationLabel(choice, decline, locale, cards, view);
+      expect(takeLabel).toMatch(/1.*(Tag|tag|marque)/i);
+      expect(takeLabel).toMatch(/4.*(Credit|credit|crédit)/i);
+      expect(declineLabel).not.toBe(takeLabel);
+      expect(declineLabel).not.toMatch(/4.*(Credit|credit|crédit)/i);
       expect(choicePromptPresentationLabel(choice, locale)).not.toMatch(
         /missing/,
       );
@@ -110,6 +112,15 @@ it.each(["de", "en", "fr"] as const)(
     )!;
     const avoided = choose(pending, prevention.id);
     const received = choose(avoided, "take_tags");
+    for (const unresolved of [opened, declined, pending, avoided]) {
+      expect(unresolved.runner.tags).toBe(before.runner.tags);
+      expect(unresolved.runner.credits).toBe(before.runner.credits);
+    }
+    expect(received.runner.tags).toBe(before.runner.tags + 1);
+    expect(received.runner.credits).toBe(before.runner.credits + 4);
+    expect(opened.pendingChoice?.sourceCardInstanceId).toBeDefined();
+    expect(avoided.pendingChoice?.sourceCardInstanceId).not.toBe(opened.pendingChoice?.sourceCardInstanceId);
+    expect(avoided.pendingChoice?.sourceCardDefinitionId).toBe(734);
     const cases = [opened, declined, pending, avoided, received].map(
       (state) => ({
         before,
@@ -152,6 +163,17 @@ it.each(["de", "en", "fr"] as const)(
           before.eventLog.length,
         );
         const event = events.at(-1)!;
+        const payload = event.publicPayload;
+        expect(payload.tagCreditSourceDefinitionId ?? payload.tagCreditOpenedSourceDefinitionId).toBe(734);
+        if (state === received) {
+          expect(payload.tagCreditStatus).toBe("received");
+          expect(payload.tagCreditReceivedTags).toBe(1);
+          expect(payload.tagCreditGainedCredits).toBe(4);
+        }
+        if (state === avoided) {
+          expect(payload.tagCreditStatus).toBe("avoided");
+          expect(payload.tagCreditGainedCredits).toBe(0);
+        }
         expect(shouldSuppressChronicleEventItem(event)).toBe(false);
         const title = formatChronicleEvent(event, side, {
           translate,

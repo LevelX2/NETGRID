@@ -147,12 +147,24 @@ function stateUpdate(
 
 function chronicleEvent(version: number) {
   return {
-    eventId: version + 1,
+    eventId: version + 1, historyRevision: 0,
     stateVersionBefore: version - 1,
     stateVersionAfter: version,
     type: "gain_credit",
     publicPayload: {},
   };
+}
+
+function chronicleFacts(events: ApiSidePayload["playerView"]["publicEvents"]) {
+  return events.map(({ eventId, historyRevision, stateVersionAfter, type }) => ({ eventId, historyRevision, stateVersionAfter, type }));
+}
+
+function expectBoard(message: ApiServerMessage | undefined, matchVersion: number, stateVersion: number, events: number[]) {
+  expect(message).toMatchObject({ type: "state_update", payload: {
+    matchId: "match-test", side: "runner", matchVersion, playerView: { stateVersion },
+  } });
+  if (message?.type !== "state_update") throw new Error("expected_board_update");
+  expect(chronicleFacts(message.payload.playerView.publicEvents)).toEqual(chronicleFacts(events.map(chronicleEvent)));
 }
 
 function deltaUpdate(
@@ -243,7 +255,13 @@ describe("authenticated match transport", () => {
     const delivered = f.options.onMessage.mock.calls.length;
     f.socket.receive(stateUpdate(4, 7));
     expect(f.options.onMessage).toHaveBeenCalledTimes(delivered);
-    expect(state.getSnapshot().view).toBe(http);
+    expect(state.getSnapshot().view).toMatchObject({
+      matchId: http.matchId, side: http.side, matchVersion: http.matchVersion,
+      playerView: { stateVersion: http.playerView.stateVersion },
+    });
+    const currentView = state.getSnapshot().view;
+    if (!currentView || !("playerView" in currentView)) throw new Error("expected_board_view");
+    expect(chronicleFacts(currentView.playerView.publicEvents)).toEqual(chronicleFacts(http.playerView.publicEvents));
     expect(f.connection.submitAction(submission)).toBe(false);
     const currentAction = {
       ...submission,
@@ -270,16 +288,7 @@ describe("authenticated match transport", () => {
     f.connection.observeView(stateUpdate(6, 9).payload);
     expect(f.connection.isJoined()).toBe(true);
     f.socket.receive(deltaUpdate(7, 10));
-    expect(f.options.onMessage).toHaveBeenLastCalledWith({
-      type: "state_update",
-      payload: {
-        ...stateUpdate(7, 10).payload,
-        playerView: {
-          ...stateUpdate(7, 10).payload.playerView,
-          publicEvents: [chronicleEvent(9), chronicleEvent(10)],
-        },
-      },
-    });
+    expectBoard(f.options.onMessage.mock.lastCall?.[0], 7, 10, [9, 10]);
     f.connection.dispose();
   });
 
@@ -318,7 +327,7 @@ describe("authenticated match transport", () => {
     ]);
     f.socket.receive(stateUpdate(6, 9));
     expect(f.connection.isJoined()).toBe(true);
-    expect(f.options.onMessage).toHaveBeenLastCalledWith(stateUpdate(6, 9));
+    expectBoard(f.options.onMessage.mock.lastCall?.[0], 6, 9, [9]);
     f.connection.dispose();
   });
   it("releases a submitted action after its receipt and reconstructed view, and ignores repeated or older deltas", () => {
@@ -330,16 +339,7 @@ describe("authenticated match transport", () => {
     f.socket.receive({ type: "action_receipt", payload: receipt });
     const delta = deltaUpdate(5, 8);
     f.socket.receive(delta);
-    expect(f.options.onMessage).toHaveBeenLastCalledWith({
-      type: "state_update",
-      payload: {
-        ...delta.payload,
-        playerView: {
-          ...delta.payload.playerView,
-          publicEvents: [chronicleEvent(7), chronicleEvent(8)],
-        },
-      },
-    });
+    expectBoard(f.options.onMessage.mock.lastCall?.[0], 5, 8, [7, 8]);
     expect(f.options.setActionPending).toHaveBeenLastCalledWith(false);
     const delivered = f.options.onMessage.mock.calls.length;
     f.socket.receive(delta);
@@ -375,9 +375,7 @@ describe("authenticated match transport", () => {
       ]);
       f.socket.receive(stateUpdate(9, 3));
       f.socket.receive(deltaUpdate(10, 4));
-      expect(
-        f.options.onMessage.mock.lastCall?.[0].payload.playerView.publicEvents,
-      ).toEqual([chronicleEvent(3), chronicleEvent(4)]);
+      expectBoard(f.options.onMessage.mock.lastCall?.[0], 10, 4, [3, 4]);
       expect(f.connection.isJoined()).toBe(true);
       f.connection.dispose();
     },
@@ -422,8 +420,10 @@ describe("authenticated match transport", () => {
     expect(f.options.setConnection.mock.calls).toEqual([["connecting"]]);
     expect(JSON.parse(f.socket.sent[0]!)).toMatchObject({
       type: "join_match",
-      payload: { matchId: "match-test", side: "runner" },
+      payload: { matchId: "match-test", side: "runner", sessionToken: f.options.session.sessionToken, stateDeltaVersion: 1 },
+
     });
+    expect(JSON.parse(f.socket.sent[0]!).payload).not.toHaveProperty("reconnectToken");
     expect(f.connection.send("submit_action", {})).toBe(false);
     expect(f.socket.sent).toHaveLength(1);
     f.socket.receive(joined);
@@ -622,9 +622,9 @@ describe("session-bound server messages", () => {
     f.socket.receive(stateUpdate(5, 8));
     expect(f.connection.isJoined()).toBe(true);
     f.socket.receive({ type: "card_order_update", payload });
-    expect(f.options.onMessage).toHaveBeenLastCalledWith({
-      type: "card_order_update",
-      payload,
+    expect(f.options.onMessage.mock.lastCall?.[0]).toMatchObject({
+      type: "card_order_update", payload: { matchId: payload.matchId, side: payload.side, matchVersion: 5,
+        zone: "hardware", order: { revision: 1, positions: [1, 0] } },
     });
   });
   it("does not restore an older board or lobby after a newer lobby update", () => {
@@ -652,7 +652,7 @@ describe("session-bound server messages", () => {
     ).toEqual(["lobby_update"]);
     expect(f.connection.submitAction(submission)).toBe(false);
     f.socket.receive(stateUpdate(7, 8));
-    expect(f.options.onMessage).toHaveBeenLastCalledWith(stateUpdate(7, 8));
+    expectBoard(f.options.onMessage.mock.lastCall?.[0], 7, 8, [8]);
   });
   it("keeps receipts for another side or match out of notices", () => {
     const f = fixture();
@@ -668,9 +668,10 @@ describe("session-bound server messages", () => {
     });
     expect(f.options.onMessage).not.toHaveBeenCalled();
     f.socket.receive({ type: "action_receipt", payload: receipt });
-    expect(f.options.onMessage).toHaveBeenCalledWith({
-      type: "action_receipt",
-      payload: receipt,
+    expect(f.options.onMessage).toHaveBeenCalledOnce();
+    expect(f.options.onMessage.mock.lastCall?.[0]).toMatchObject({
+      type: "action_receipt", payload: { matchId: receipt.matchId, side: receipt.side,
+        idempotencyKey: receipt.idempotencyKey, accepted: true, stateVersionAfter: 8 },
     });
   });
 });
@@ -697,8 +698,8 @@ it("applies same-socket view patches and requests one full state for a broken an
 
   const full = { ...stateUpdate(5, 8), payload: applyMatchViewDeltaV1(base.payload, v1)! } as const;
   socket.receive(v1);
-  expect(options.onMessage).toHaveBeenLastCalledWith(full);
-  expect(full.payload.playerView).not.toHaveProperty("gameEndReason");
+  expectBoard(options.onMessage.mock.lastCall?.[0], 5, 8, [7, 8]);
+  expect(options.onMessage.mock.lastCall?.[0].payload.playerView).not.toHaveProperty("gameEndReason");
   const nextLegacy = deltaUpdate(6, 9);
   nextLegacy.payload.playerView.side = "runner";
   nextLegacy.chronicle.previousEventCount = full.payload.playerView.publicEvents.length;
@@ -707,13 +708,13 @@ it("applies same-socket view patches and requests one full state for a broken an
   socket.receive(broken);
   socket.receive(broken);
   expect(socket.sent.map(s => JSON.parse(s).type).filter(t => t === "request_state_update")).toHaveLength(1);
-  expect(options.onMessage).toHaveBeenLastCalledWith(full);
+  expectBoard(options.onMessage.mock.lastCall?.[0], 5, 8, [7, 8]);
   const restored = { type: "state_update", payload: applyMatchViewDeltaV1(full.payload, next)! } as const;
   expect(restored.payload).toBeDefined();
   socket.receive(restored);
-  expect(options.onMessage).toHaveBeenLastCalledWith(restored);
+  expectBoard(options.onMessage.mock.lastCall?.[0], 6, 9, [7, 8, 9]);
   expect(connection.isJoined()).toBe(true);
   socket.receive(next);
-  expect(options.onMessage).toHaveBeenLastCalledWith(restored);
+  expectBoard(options.onMessage.mock.lastCall?.[0], 6, 9, [7, 8, 9]);
   connection.dispose();
 });

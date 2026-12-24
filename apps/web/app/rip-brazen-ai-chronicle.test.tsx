@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -29,6 +30,12 @@ it.each([
     expect(localizedActionButtonLabel(a, locale)).toContain(payout);
     const decline = apply(f.access, "runner", (x) => x.actionId === a.actionId);
     const steal = apply(f.access, "runner", (x) => x.actionId === b.actionId);
+    expect(decline.runner.credits - f.access.runner.credits).toBe(5);
+    expect(steal.runner.credits - f.access.runner.credits).toBe(0);
+    expect(decline.corp.rd).toContain(f.id);
+    expect(decline.runner.scoreArea).not.toContain(f.id);
+    expect(steal.runner.scoreArea).toContain(f.id);
+    expect(steal.corp.rd).not.toContain(f.id);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -51,15 +58,18 @@ it.each([
             />
           </IntlProvider>,
         );
-      expect(markup(f.access)).toContain(cards[brazen]!.title);
-      expect(markup(decline)).toContain(cards[brazen]!.title);
-      expect(markup(decline).toLowerCase()).toContain(
-        `aria-label="${payout.toLowerCase()}"`,
-      );
-      expect(markup(steal)).toContain(cards[brazen]!.title);
-      expect(markup(steal).toLowerCase()).not.toContain(
-        `aria-label="${payout.toLowerCase()}"`,
-      );
+      expect(
+        getPlayerView(f.access, side).publicEvents.at(-1)?.publicPayload
+          .publicRevealDefinitionId,
+      ).toBe(brazen);
+      const accessText = accessibleCreditText(markup(f.access));
+      const declineText = accessibleCreditText(markup(decline));
+      const stealText = accessibleCreditText(markup(steal));
+      expect(accessText).toContain(cards[brazen]!.title);
+      expect(declineText).toContain(cards[brazen]!.title);
+      expect(declineText.toLowerCase()).toContain(payout.toLowerCase());
+      expect(stealText).toContain(cards[brazen]!.title);
+      expect(stealText.toLowerCase()).not.toContain(payout.toLowerCase());
     }
   },
 );

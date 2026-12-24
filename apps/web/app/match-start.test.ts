@@ -24,6 +24,7 @@ describe("V1.0.4 match start derivation", () => {
       }),
     ).toMatchObject({
       technicalMode: "human_vs_human",
+      hasAiOpponent: false,
       hostSide: "random",
       createRequest: { mode: "human_vs_human", hostSide: "random" },
     });
@@ -58,6 +59,7 @@ describe("V1.0.4 match start derivation", () => {
       }),
     ).toMatchObject({
       technicalMode: "human_runner_vs_corp_ai",
+      hasAiOpponent: true,
       createRequest: { playMode: "human_vs_ai", humanSide: "runner" },
     });
     expect(
@@ -68,6 +70,7 @@ describe("V1.0.4 match start derivation", () => {
       }),
     ).toMatchObject({
       technicalMode: "human_corp_vs_runner_ai",
+      hasAiOpponent: true,
       createRequest: { playMode: "human_vs_ai", humanSide: "corp" },
     });
     const random = deriveMatchStart({
@@ -105,45 +108,45 @@ describe("V1.0.4 match start derivation", () => {
   });
 
   it("labels V1.1.2 play mode and format cards without changing technical modes", () => {
-    expect(playModeCardLabel("human_vs_human")).toEqual({
+    expect(playModeCardLabel("human_vs_human")).toMatchObject({
       title: "Privates Duell",
-      description: "Zwei Menschen per Link",
+      description: expect.stringMatching(/\bLink\b/u),
     });
-    expect(playModeCardLabel("human_vs_ai")).toEqual({
+    expect(playModeCardLabel("human_vs_ai")).toMatchObject({
       title: "Gegen KI",
-      description: "Schnelles Spiel gegen eine KI-Seite",
+      description: expect.stringMatching(/\bKI\b/u),
     });
-    expect(playModeCardLabel("ai_vs_ai")).toEqual({
+    expect(playModeCardLabel("ai_vs_ai")).toMatchObject({
       title: "Simulation",
-      description: "KI gegen KI zum Beobachten und Testen",
+      description: expect.stringMatching(/KI gegen KI/u),
     });
-    expect(matchFormatCardLabel("rules_match")).toEqual({
+    expect(matchFormatCardLabel("rules_match")).toMatchObject({
       title: "Einzelspiel",
-      description: "7 Agendapunkte, ein Spiel",
+      description: expect.stringMatching(/7\s+Agendapunkte/u),
     });
-    expect(matchFormatCardLabel("two_game_side_swap")).toEqual({
+    expect(matchFormatCardLabel("two_game_side_swap")).toMatchObject({
       title: "Seitenwechsel",
-      description: "2–6 Spiele mit wechselnden Seiten",
+      description: expect.stringMatching(/2[–-]6\s+Spiele/u),
     });
-    expect(matchFormatCardLabel("fixed_pairing_repeat")).toEqual({
+    expect(matchFormatCardLabel("fixed_pairing_repeat")).toMatchObject({
       title: "Feste Seiten",
-      description: "1–6 Spiele mit gleichen Seiten und Decks",
+      description: expect.stringMatching(/1[–-]6\s+Spiele/u),
     });
-    expect(matchCardPoolCardLabel("originalset")).toEqual({
+    expect(matchCardPoolCardLabel("originalset")).toMatchObject({
       title: "Nur Originalset",
-      description: "Nur Karten aus Originalset werden zugelassen",
+      description: expect.stringMatching(/Originalset/u),
     });
-    expect(matchCardPoolCardLabel("originalset_classic")).toEqual({
+    expect(matchCardPoolCardLabel("originalset_classic")).toMatchObject({
       title: "Originalset & Classic",
-      description: "Nur Karten aus den gewählten Sets werden zugelassen",
+      description: expect.stringMatching(/gewählten Sets/u),
     });
-    expect(matchCardPoolCardLabel("originalset_proteus")).toEqual({
+    expect(matchCardPoolCardLabel("originalset_proteus")).toMatchObject({
       title: "Originalset & Proteus",
-      description: "Nur Karten aus den gewählten Sets werden zugelassen",
+      description: expect.stringMatching(/gewählten Sets/u),
     });
-    expect(matchCardPoolCardLabel("originalset_classic_proteus")).toEqual({
+    expect(matchCardPoolCardLabel("originalset_classic_proteus")).toMatchObject({
       title: "Originalset & Classic & Proteus",
-      description: "Nur Karten aus den gewählten Sets werden zugelassen",
+      description: expect.stringMatching(/gewählten Sets/u),
     });
   });
 

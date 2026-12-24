@@ -1,3 +1,5 @@
+import { createTranslator } from "use-intl/core";
+import { spacedMarkupText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -27,22 +29,47 @@ it.each([
     const pending = getPlayerView(on, "runner").pendingChoice!;
     expect(cardChoiceIsReadonlyPrivateLook(pending)).toBe(true);
     expect(choicePromptPresentationLabel(pending, locale)).toContain(prompt);
-    expect(
-      pending.options.slice(0, 2).map((o) => o.card?.definitionId),
-    ).toEqual([213, 216]);
+    const inspected = [f.top, f.second];
+    const readonly = pending.options.filter((o) => o.selectable === false);
+    expect(readonly.map((o) => o.value)).toEqual(inspected);
+    expect(readonly.map((o) => o.card?.definitionId)).toEqual(
+      inspected.map((id) => on.cardInstances[id]!.definitionId),
+    );
+    expect(on.runner.stack).toEqual(f.state.runner.stack);
     expect(getPlayerView(on, "corp").pendingChoice).toBeUndefined();
     const done = applyChoice(on, "runner", "done");
+    expect(done.runner.stack).toEqual(f.state.runner.stack);
+    expect(done.randomCounter).toBe(f.state.randomCounter);
+    expect(
+      getPlayerView(done, "runner").own.runnerStackPreview?.map(
+        (c) => c.instanceId,
+      ),
+    ).toEqual(inspected);
+    expect(getPlayerView(done, "corp").own.runnerStackPreview).toBeUndefined();
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
         { ...c, title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
+    const translate = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle.details",
+    });
     for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(done, side).publicEvents.slice(-2);
+      expect(events.at(-1)?.publicPayload).toMatchObject({
+        sourceDefinitionId: weasel,
+        runnerInspectionZone: "stack",
+        runnerInspectionCount: 2,
+      });
+      for (const id of inspected)
+        expect(JSON.stringify(events)).not.toContain(id);
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
-            events={getPlayerView(done, side).publicEvents.slice(-2)}
+            events={events}
             side={side}
             cardDetailsById={{}}
             cardPresentationsById={cards}
@@ -53,12 +80,19 @@ it.each([
           />
         </IntlProvider>,
       );
-      const plain = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+      const plain = spacedMarkupText(html);
       expect(plain).toContain(cards[weasel]!.title);
       expect(plain).toContain(hidden);
-      expect(plain).toMatch(/\b2\b/u);
-      expect(plain).not.toContain(cards[213]!.title);
-      expect(plain).not.toContain(cards[216]!.title);
+      expect(plain).toContain(
+        translate("runnerStartPrivateStackInspection", {
+          source: "",
+          count: 2,
+        }).replace(/^\s*:\s*/u, ""),
+      );
+      for (const id of inspected)
+        expect(plain).not.toContain(
+          cards[on.cardInstances[id]!.definitionId]!.title,
+        );
     }
   },
 );

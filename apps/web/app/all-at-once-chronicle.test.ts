@@ -65,6 +65,7 @@ describe.each(["de", "en", "fr"] as const)(
         f.state.runner.credits = 0;
         let state = activateAllAtOnce(f.state);
         expect(state.run).toBeUndefined();
+        expect(state.runner.credits).toBe(0);
         const values = {
           subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
           source: presentations[701]!.title,
@@ -80,7 +81,10 @@ describe.each(["de", "en", "fr"] as const)(
           "runner",
           (a) => a.source === bank && a.costs.every((c) => !c.credits),
         );
+        expect(state.runner.heap).toContain(bank);
+        expect(state.runner.credits).toBe(2); // Swiss Bank Account's free trash payout.
         state = activateAllAtOnce(state);
+        expect(state.runner.credits).toBe(1); // Newsgroup Taunting's run-start tax.
         const started = getPlayerView(state, side).publicEvents.at(-1)!;
         expect(shouldSuppressChronicleEventItem(started)).toBe(false);
         expect(formatChronicleEvent(started, side, context).title).toBe(

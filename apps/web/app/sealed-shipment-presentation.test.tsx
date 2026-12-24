@@ -36,7 +36,8 @@ it.each(["de", "en", "fr"] as const)(
         { title: card.localizations?.[locale]?.title ?? card.title },
       ]),
     );
-    const pending = access(fixture().state);
+    const initial = fixture();
+    const pending = access(initial.state);
     const own = fixture({ rezzed: true, runnerTurn: false, credits: 0 });
     const guarded = fixture();
     installRunnerProgramForTest(guarded.state, 240);
@@ -47,6 +48,20 @@ it.each(["de", "en", "fr"] as const)(
     ).pendingChoice!.options.find((option) => option.value === 2)!;
     const prevented = applyChoice(preventing, "runner", preventTwo.id);
     const paid = applyChoice(pending, "corp", "pay");
+    const declined = applyChoice(pending, "corp", "decline");
+    const drawn = draw(own.state, own.source);
+    expect(pending.corp.credits).toBe(initial.state.corp.credits);
+    expect(paid.corp.credits).toBe(pending.corp.credits - 2);
+    expect(paid.runner.grip).toHaveLength(pending.runner.grip.length - 3);
+    expect(preventing.corp.credits).toBe(guarded.state.corp.credits - 2);
+    expect(preventing.runner.grip).toHaveLength(guarded.state.runner.grip.length);
+    expect(prevented.corp.credits).toBe(preventing.corp.credits);
+    expect(prevented.runner.grip).toHaveLength(preventing.runner.grip.length - 1);
+    expect(declined.corp.credits).toBe(pending.corp.credits);
+    expect(declined.runner.grip).toEqual(pending.runner.grip);
+    expect(drawn.corp.hq.slice(own.state.corp.hq.length)).toEqual(own.state.corp.rd.slice(0, 3));
+    expect(drawn.corp.archives).toContain(own.source);
+    expect(drawn.corp.clicks).toBe(own.state.corp.clicks - 1);
     const empty = fixture({ rezzed: true, runnerTurn: false });
     for (const id of empty.state.corp.rd.splice(0)) {
       empty.state.corp.archives.push(id);
@@ -68,8 +83,8 @@ it.each(["de", "en", "fr"] as const)(
         ),
       ],
       ["empty", draw(empty.state, empty.source)],
-      ["declined", applyChoice(pending, "corp", "decline")],
-      ["draw", draw(own.state, own.source)],
+      ["declined", declined],
+      ["draw", drawn],
     ] as const) {
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(-1);
@@ -94,10 +109,7 @@ it.each(["de", "en", "fr"] as const)(
         const text = accessibleCreditText(html);
         expect(text).toContain(presentations[CARD]!.title);
         if (["opened", "unaffordable", "paid", "preventing"].includes(mode)) {
-          expect(html).toMatch(/data-credit-amount="2"[^>]*><svg/);
-          expect(html).toContain(
-            `aria-label="${{ de: "2 Credits", en: "2 credits", fr: "2 crédits" }[locale]}"`,
-          );
+          expect(text).toContain({ de: "2 Credits", en: "2 credits", fr: "2 crédits" }[locale]);
         }
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,

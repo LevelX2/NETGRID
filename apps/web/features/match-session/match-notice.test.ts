@@ -3,6 +3,7 @@ import {
   noticeAfterActionReceipt,
   noticeAfterServerError,
   noticeAfterStateUpdate,
+  type MatchNotice,
 } from "./match-notice";
 
 const rejected = {
@@ -27,6 +28,21 @@ function rejectedCreditNotice() {
   );
 }
 
+function expectCleared(notice: MatchNotice) {
+  expect(notice.text).toBe("");
+  expect(notice.actionFailure).toBeUndefined();
+  expect(notice.staleRecovery).toBeUndefined();
+}
+function expectPreserved(actual: MatchNotice, expected: MatchNotice) {
+  expect(actual.text).toBe(expected.text);
+  if (expected.staleRecovery) expect(actual.staleRecovery).toMatchObject(expected.staleRecovery);
+  else expect(actual.staleRecovery).toBeUndefined();
+  if (expected.actionFailure) {
+    const { accepted, matchId, side, errorCode, stateVersionAfter } = expected.actionFailure;
+    expect(actual.actionFailure).toMatchObject({ accepted, matchId, side, errorCode, stateVersionAfter });
+  } else expect(actual.actionFailure).toBeUndefined();
+}
+
 describe("action error notice lifecycle", () => {
   const recovery = {
     matchId: "match_credit",
@@ -42,17 +58,11 @@ describe("action error notice lifecycle", () => {
         "Reloaded",
         recovery,
       );
-      expect(noticeAfterStateUpdate(notice, recovery)).toEqual({ text: "" });
-      expect(noticeAfterActionReceipt(notice, accepted)).toEqual({ text: "" });
-      expect(
-        noticeAfterStateUpdate(notice, { ...recovery, stateVersion: 51 }),
-      ).toBe(notice);
-      expect(
-        noticeAfterStateUpdate(notice, { ...recovery, matchId: "other" }),
-      ).toBe(notice);
-      expect(
-        noticeAfterStateUpdate(notice, { ...recovery, side: "runner" }),
-      ).toBe(notice);
+      expectCleared(noticeAfterStateUpdate(notice, recovery));
+      expectCleared(noticeAfterActionReceipt(notice, accepted));
+      expectPreserved(noticeAfterStateUpdate(notice, { ...recovery, stateVersion: 51 }), notice);
+      expectPreserved(noticeAfterStateUpdate(notice, { ...recovery, matchId: "other" }), notice);
+      expectPreserved(noticeAfterStateUpdate(notice, { ...recovery, side: "runner" }), notice);
     },
   );
   it("preserves a newer unrelated error after stale recovery", () => {
@@ -67,13 +77,11 @@ describe("action error notice lifecycle", () => {
       "ai_decision_failed",
       "AI failed",
     );
-    expect(noticeAfterStateUpdate(next, recovery)).toBe(next);
-    expect(noticeAfterActionReceipt(next, accepted)).toBe(next);
+    expectPreserved(noticeAfterStateUpdate(next, recovery), next);
+    expectPreserved(noticeAfterActionReceipt(next, accepted), next);
   });
   it("clears the localized rejection after a confirmed successful action", () => {
-    expect(noticeAfterActionReceipt(rejectedCreditNotice(), accepted)).toEqual({
-      text: "",
-    });
+    expectCleared(noticeAfterActionReceipt(rejectedCreditNotice(), accepted));
   });
 
   it("keeps the error when another action is rejected", () => {
@@ -90,7 +98,7 @@ describe("action error notice lifecycle", () => {
     "does not clear an error for a different or unbound receipt",
     (receipt) => {
       const notice = rejectedCreditNotice();
-      expect(noticeAfterActionReceipt(notice, receipt)).toBe(notice);
+      expectPreserved(noticeAfterActionReceipt(notice, receipt), notice);
     },
   );
 
@@ -100,15 +108,11 @@ describe("action error notice lifecycle", () => {
       "server_operation_failed",
       "Server unavailable",
     );
-    expect(noticeAfterActionReceipt(notice, accepted)).toEqual({
-      text: "Server unavailable",
-    });
+    expectPreserved(noticeAfterActionReceipt(notice, accepted), { text: "Server unavailable" });
   });
 
   it("preserves ordinary notices that replaced the action error", () => {
-    expect(noticeAfterActionReceipt({ text: "Deck saved" }, accepted)).toEqual({
-      text: "Deck saved",
-    });
+    expectPreserved(noticeAfterActionReceipt({ text: "Deck saved" }, accepted), { text: "Deck saved" });
   });
 
   it("does not clear a server error without a rejected action receipt", () => {
@@ -117,6 +121,6 @@ describe("action error notice lifecycle", () => {
       "ai_decision_failed",
       "AI failed",
     );
-    expect(noticeAfterActionReceipt(notice, accepted)).toBe(notice);
+    expectPreserved(noticeAfterActionReceipt(notice, accepted), notice);
   });
 });
