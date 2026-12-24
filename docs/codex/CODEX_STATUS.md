@@ -36,14 +36,32 @@ erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
 
 Ergänzung vom 24.12.: Derselbe auf 04:00 Uhr vorgezogene Job führt ab 25.12. zusätzlich
 [1.000 gemischte Engine-Zufallspartien täglich](../runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks)
-auf dem aktuellen gebundenen `main` aus. Erster Nummernblock 200000–200999,
-danach pro neuem Tagesblock plus 1.000; ein privater dauerhafter Nummernstand
+auf dem aktuellen gebundenen `main` aus. Der erste Nummernblock 200000–200999
+ist durch den zusätzlichen Sofortlauf vom 24.12. vollständig verbraucht;
+am 25.12. nicht erneut spielen, nächster freier Block 201000–201999.
+Danach pro neuem Tagesblock plus 1.000; ein privater dauerhafter Nummernstand
 verhindert doppelte Reservierungen. Ein Testprozess und maschinelle
 JSON-Auswertung begrenzen den KI-Aufwand. Die Fälle zählen nicht zur
 Deckwertung. Fehler gehen nach Ursache gebündelt als P2 an Dot; nach einem
 geprüften Fix nur die offene betroffene Nummer nachspielen und einen
-gezielten Regressionstest ergänzen. Einrichtung ist keine Ausführung;
-der erste neue Tagesblock wurde beim Einrichten nicht gestartet.
+gezielten Regressionstest ergänzen. Der Sofortlauf auf dem isolierten
+Checkout von `226aba792d` ist nach 28 Minuten 46 Sekunden mit **997 grünen
+und drei roten Fällen** abgeschlossen: 200341 überschreitet das 60-Sekunden-
+Zeitlimit, 200589 bricht an einem mehrdeutigen Bonus-Run-Owner ab, 200875
+verletzt nach angebotenem „Ice and Data Special Report“ das Runner-Speicherlimit.
+Vitest meldet korrekt Exitcode 1; alle 1.000 gemischten Fälle wurden genau
+einmal gestartet und beendet, die 1.000 Standarddeckfälle nur übersprungen.
+JSON und Fortschrittsjournal stimmen überein, keine Retries. Ein erneuter
+Starteraufruf wurde vor jedem Teststart mit `DAY_ALREADY_RESERVED_DO_NOT_REPEAT`
+abgelehnt; Nummernstand, Journal und Rohbericht blieben dabei unverändert.
+Keine Deckwertung. Drei getrennte P2-Diagnosepakete sind lokal VORBEREITET.
+Der anschließende Nutzerauftrag gibt Commit und normalen Push des geprüften
+main-Stands samt Dokumentation sowie die Übergabe aller drei Pakete als P2
+an Dot frei. Die Übergabe erfolgt erst nach bestätigter GitHub-Codebasis;
+der Sofortlauf selbst hatte keinen Push ausgeführt. Der Nummernstand
+wurde vor dem Start atomar auf `nextFirst: 201000` erhöht. Bericht,
+Fortschrittsjournal und `Abschlusspruefung.json` liegen unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-24/Random-Play/`.
 
 Die sieben früheren Laborrückgaben einschließlich Z12, gemeinsamer Z17-Fix,
 Korp Master, Musterlabor und Lockdown V4 sind lokal abgenommen und integriert.
