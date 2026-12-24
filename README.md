@@ -16,6 +16,8 @@ You can register even when all player slots are taken. The waiting room shows yo
 
 ## Your first game
 
+**New to Netrunner?** [How to Play Netrunner](https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner) on BoardGameGeek explains the basics of the original card game.
+
 1. Open **Play**, choose **Human vs AI** and play the **Runner**. The Corp goes first. Watch where it installs ICE.
 2. Pick the **Original Set** and **Unlimited**, then use the suggested decks.
 3. Look for an unguarded fort. Break into HQ to see a random card from the Corp’s hand, or try R&D for a look at the top of its deck.

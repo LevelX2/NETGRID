@@ -5166,6 +5166,8 @@
     "position": "Place {position}",
     "next": "C’est bientôt votre tour.",
     "ahead": "{count, plural, one {Encore un joueur devant vous} other {Encore # joueurs devant vous}}",
+    "playGuide": "Comment jouer à Netrunner (en anglais)",
+    "playGuideTarget": "BoardGameGeek (s’ouvre dans un nouvel onglet)",
     "explanation": "Votre position est mise à jour automatiquement. Dès qu’une place se libère, vous pouvez l’accepter ici. Le compte à rebours indique le temps qu’il vous reste pour l’accepter.",
     "free": "{count, plural, one {Une place libre} other {# places libres}}",
     "full": "Toutes les places sont prises",
