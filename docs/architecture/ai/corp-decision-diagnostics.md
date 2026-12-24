@@ -1552,8 +1552,12 @@ hat sie bei offenen Zentralen zwei verschiedene ICE und eine Agenda.
 Mit `--central-defense --early-fort --development-discount 50 --hq-hold --contested-install`
 wählt sie bei 13 Credits nacheinander F&E, ein neues Fort und den Einbau
 der Agenda. Acht Credits decken beide Aktivierungen, fünf die Entwicklung.
-Bei zehn Credits entfällt der Vorsprung von drei Bewertungspunkten. Nach
-F&E gewinnt HQ den Gleichstand mit dem Fort. Mit nur einem Klick oder
+Bei zehn Credits entfällt der Vorsprung von drei Bewertungspunkten.
+Beide Eröffnungen schützen die Zentralen für acht Credits und liegen
+gleichauf. Die Corp behält ihre erste Wahl HQ und schützt danach F&E.
+Auch Maestro wählt in dieser Stellung zuerst HQ. In der Gegenprobe mit
+vorgegebenem F&E-Schutz gewinnt HQ den Gleichstand mit dem Fort.
+Mit nur einem Klick oder
 zwei Agenden bleibt in den entsprechenden Gegenproben der HQ-Schutz.
 Jede Aktion wird neu gewählt. Ein geschätzter Zeitverlust des Runners
 durch erfolglose HQ-Runs fließt nicht ein.

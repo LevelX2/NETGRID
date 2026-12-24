@@ -454,15 +454,47 @@ it.each([13, 10])(
   (credits) => {
     const opening = position(credits, [451, 405], false, 3, false);
     const { action, choice, next, third } = observe(opening, true, 3);
-    expect(action.payload).toMatchObject({ placement: "ice", serverId: "rd" });
+    expect(action.payload).toMatchObject({
+      placement: "ice",
+      serverId: credits === 13 ? "rd" : "hq",
+    });
     expect(choice.options.every((o) => !o.outlook?.limited)).toBe(true);
     expect(
       choice.options.reduce((n, o) => n + (o.outlook?.nodes ?? 0), 0),
     ).toBeLessThanOrEqual(24);
-    expect(next!.choice.hqTransfer).toBe(true);
-    const prices = next!.choice.competition!.rows!;
+    verifyReplay(opening.s, third!.end);
+    let afterRd = next!;
+    if (credits === 10) {
+      const result = choice.competition!;
+      const hq = result.rows!.find((p) => p.centralTarget === "hq")!;
+      const rd = result.rows!.find((p) => p.centralTarget === "rd")!;
+      expect(hq.total).toBeCloseTo(rd.total);
+      for (const row of [hq, rd])
+        expect(row.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
+      expect(result.reason).toBe("tie");
+      expect(choice.reference).toBe(hq.index);
+      expect(choice.selected).toBe(choice.reference);
+      expect(next!.action.payload).toMatchObject({
+        placement: "ice",
+        serverId: "rd",
+      });
+
+      // Exercise the alternate R&D opening separately from the chosen HQ line.
+      const alternative = getLegalActions(opening.s, "corp").find(
+        (a) => a.actionId === choice.bindings[rd.index]!.action,
+      )!;
+      expect(alternative.payload).toMatchObject({
+        placement: "ice",
+        serverId: "rd",
+      });
+      const s = play(opening.s, alternative);
+      afterRd = observe({ ...opening, s }, true);
+      verifyReplay(opening.s, afterRd.end);
+    }
+    expect(afterRd.choice.hqTransfer).toBe(true);
+    const prices = afterRd.choice.competition!.rows!;
     const moved = prices.find((p) => p.hqTransfer === "secured")!;
-    const held = prices.find((p) => p.index === next!.choice.reference)!;
+    const held = prices.find((p) => p.index === afterRd.choice.reference)!;
     expect(moved.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
     if (credits === 13) {
       expect(moved.total - held.total).toBeCloseTo(3);
@@ -494,18 +526,20 @@ it.each([13, 10])(
       });
     } else {
       expect(moved.total).toBeCloseTo(held.total);
-      expect(next!.action.payload?.serverId).toBe("hq");
+      expect(afterRd.action.payload?.serverId).toBe("hq");
     }
-    verifyReplay(opening.s, third!.end);
   },
 );
 it.each([
-  { credits: 10, destination: "new_remote" },
-  { credits: 4, destination: "hq" },
+  { credits: 10, destination: "new_remote", bothOpen: false },
+  { credits: 4, destination: "hq", bothOpen: false },
+  { credits: 10, destination: "hq", bothOpen: true },
 ])(
-  "Maestro agrees with the H comparison on the same legal ICE choices at $credits credits",
-  ({ credits, destination }) => {
-    const fixture = position(credits, [], false);
+  "Maestro agrees with the H comparison at $credits credits (both centrals open: $bothOpen)",
+  ({ credits, destination, bothOpen }) => {
+    const fixture = bothOpen
+      ? position(credits, [451, 405], false, 3, false)
+      : position(credits, [], false);
     const reference = observe(fixture, true, 1, true);
     const { s, snapshot } = fixture;
     const options = simulationEngineRuntimeOptions(s);
