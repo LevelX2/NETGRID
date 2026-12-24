@@ -1,3 +1,5 @@
+import { spacedMarkupText } from "../test-utils/markup";
+import { agendaPoints } from "../../../packages/engine/src/game/win-conditions";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -42,10 +44,12 @@ it.each([
     );
     const view = getPlayerView(offered, "runner");
     const choice = view.pendingChoice!;
+    const passOption = choice.options.find((option)=>option.id==="pass")!;
+    const payOption = choice.options.find((option)=>option.id===`interrupt:${f.source}`)!;
     expect(
       choiceOptionPresentationLabel(
         choice,
-        choice.options[0]!,
+        passOption,
         locale,
         cards,
         view,
@@ -54,14 +58,22 @@ it.each([
     expect(
       choiceOptionPresentationLabel(
         choice,
-        choice.options[1]!,
+        payOption,
         locale,
         cards,
         view,
       ),
     ).toContain(pay);
     expect(getPlayerView(offered, "corp").pendingChoice).toBeUndefined();
-    const after = applyChoice(offered, "runner", `interrupt:${f.source}`);
+    const after = applyChoice(offered, "runner", payOption.id);
+    const declined = applyChoice(offered, "runner", passOption.id);
+    expect(after.corp.scoreArea).toContain(f.agenda);
+    expect(agendaPoints(after,"corp")).toBe(agendaPoints(f.state,"corp") + 1);
+    expect(agendaPoints(declined,"corp")).toBe(agendaPoints(after,"corp"));
+    expect(after.runner.credits).toBe(offered.runner.credits - 6);
+    expect(after.runner.heap).toContain(f.source);
+    expect(after.corp.credits).toBe(offered.corp.credits);
+    expect(declined.corp.credits).toBe(offered.corp.credits + 5);
     for (const side of ["corp", "runner"] as const) {
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -76,10 +88,8 @@ it.each([
             onFocusCard={() => {}}
           />
         </IntlProvider>,
-      )
-        .replace(/<[^>]+>/gu, " ")
-        .replace(/\s+/gu, " ");
-      expect(html).toContain(chronicle);
+      );
+      expect(spacedMarkupText(html)).toContain(chronicle);
     }
   },
 );

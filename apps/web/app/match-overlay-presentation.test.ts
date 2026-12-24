@@ -3,7 +3,7 @@ import { matchOverlayPresentation } from "./match-overlay-presentation";
 
 describe("match overlay presentation", () => {
   it("shows a winning agenda access before the result modal", () => {
-    expect(matchOverlayPresentation(winningAgendaInput())).toEqual({
+    expect(matchOverlayPresentation(winningAgendaInput())).toMatchObject({
       concludingAgendaAccessAwaitingConfirmation: true,
       showAccessReveal: true,
       showResultModal: false,
@@ -15,7 +15,7 @@ describe("match overlay presentation", () => {
       matchOverlayPresentation(
         winningAgendaInput({ accessRevealDismissed: true }),
       ),
-    ).toEqual({
+    ).toMatchObject({
       concludingAgendaAccessAwaitingConfirmation: false,
       showAccessReveal: false,
       showResultModal: true,

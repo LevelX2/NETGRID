@@ -1,4 +1,4 @@
-import { accessibleCreditText } from "../test-utils/markup";
+import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -59,10 +59,16 @@ it.each(["de", "en", "fr"] as const)(
     const initial = fixture();
     add(initial, 714, "cavitation", "stack");
     const offered = play(initial);
-    for (const final of [
-      choose(offered, [installOption(offered, "cavitation")]),
-      choose(offered, []),
-    ]) {
+    expect(initial.runner.stack).toContain("cavitation");
+    expect(offered.runner.grip).toContain("cavitation");
+    expect(offered.runner.stack).not.toContain("cavitation");
+    for (const [final, expectedStatus] of [
+      [choose(offered, [installOption(offered, "cavitation")]), "installed"],
+      [choose(offered, []), "declined"],
+    ] as const) {
+      expect(final.runner.rig.programs.includes("cavitation")).toBe(expectedStatus === "installed");
+      expect(final.runner.grip.includes("cavitation")).toBe(expectedStatus === "declined");
+      expect(final.runner.grip).toContain("draw_filler");
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(final, side).publicEvents.slice(-2);
         const before = structuredClone(events);
@@ -83,12 +89,13 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
         const pending = render([progress!]);
-        expect(pending.match(/class="chronicleEntry /g)).toHaveLength(1);
+        expect(markupAttributes(pending, "div", "data-read-key")).toHaveLength(1);
         const html = render();
-        expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-        expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+        expect(markupAttributes(html, "div", "data-read-key")).toHaveLength(1);
         const plainText = accessibleCreditText(html);
         const status = result!.publicPayload.drawInstallStatus;
+        expect(status).toBe(expectedStatus);
+        if (expectedStatus === "installed") expect(result!.publicPayload.drawInstallTargetDefinitionId).toBe(714);
         if (status === "declined") {
           const drawOnly = {
             de: "2 Karten gezogen.",
@@ -111,9 +118,11 @@ it.each(["de", "en", "fr"] as const)(
         );
         const plan = chronicleEventProjectionPlan(events, translate);
         expect(plan.suppressedEventIds.has(progress!.eventId)).toBe(true);
-        expect(plan.actionUseByEventId[result!.eventId]).toEqual(
-          plan.actionUseByEventId[progress!.eventId],
-        );
+        const use = plan.actionUseByEventId[result!.eventId]!;
+        const originalUse = plan.actionUseByEventId[progress!.eventId]!;
+        expect(use.clicks).toBe(initial.runner.clicks - final.runner.clicks);
+        expect([use.start, use.end]).toEqual([originalUse.start, originalUse.end]);
+        expect(markupAttributes(html, "span", "aria-label").filter((label) => label === use.title)).toHaveLength(1);
         expect(events).toEqual(before);
       }
     }

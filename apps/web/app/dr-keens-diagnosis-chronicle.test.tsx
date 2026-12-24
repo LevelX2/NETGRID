@@ -113,14 +113,23 @@ it.each(["de", "en", "fr"] as const)(
     expect(
       beforeView.servers.find((s) => s.id === "rd")!.ice[0]!.definitionId,
     ).toBeUndefined();
-    for (const event of getPlayerView(ended, "runner").publicEvents) {
-      for (const effect of event.publicPayload.resolvedEffects ?? []) {
-        if (effect.kind !== "icebreaker_strength_change") continue;
-        expect(effect.sourceDefinitionId).toBe(713);
-        expect(effect.cardDefinitionId).toBe(711);
-        expect(effect.targetCardInstanceId).toBe(f.breaker);
+    for (const side of ["corp", "runner"] as const) {
+      const changes = getPlayerView(ended, side).publicEvents
+        .filter((event) => event.stateVersionAfter > f.before.stateVersion)
+        .flatMap((event) => event.publicPayload.resolvedEffects ?? [])
+        .filter((effect) => effect.kind === "icebreaker_strength_change");
+      expect(changes.map((effect) => effect.amount)).toEqual([2, -2]);
+      for (const effect of changes) {
+        expect(effect).toMatchObject({
+          sourceDefinitionId: 713,
+          sourceCardInstanceId: f.sources[0],
+          cardDefinitionId: 711,
+          targetCardInstanceId: f.breaker,
+          side: "runner",
+        });
         expect(JSON.stringify(effect)).not.toContain(f.ice);
       }
     }
+
   },
 );

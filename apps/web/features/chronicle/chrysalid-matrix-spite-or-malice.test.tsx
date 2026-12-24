@@ -67,7 +67,19 @@ it.each(["de", "en", "fr"] as const)(
     let s = chooseSpiteSource(opening, "remove_ice");
     s = choose(s, "add:power");
     s = choose(s, "add:quality");
+    expect(s.cardInstances[f.iceTarget!]!.counters).toMatchObject({
+      power: 3,
+      quality: 2,
+      bug: 1,
+    });
+    expect(s.runner.credits).toBe(2);
     const paidIce = choose(s, "commit");
+    expect(paidIce.runner.credits).toBe(0);
+    expect(paidIce.cardInstances[f.iceTarget!]!.counters).toMatchObject({
+      power: 2,
+      quality: 1,
+      bug: 1,
+    });
     const a = spiteFixture({ alternate: true, credits: 0 });
     const transfer = chooseSpiteSource(
       spiteReach(spitePlay(a)),
@@ -88,7 +100,14 @@ it.each(["de", "en", "fr"] as const)(
         corpView,
       ),
     ).toContain(cards[destinationAgenda]!.title);
-    const moved = choose(transfer, `destination:${a.dest}`);
+    expect(corpView.pendingChoice!.options.map((o) => o.value).sort()).toEqual(
+      [a.dest, a.fork].sort(),
+    );
+    const moved = choose(transfer, destinationOffer.id);
+    expect(moved.cardInstances[a.root]!.advancementCounters).toBe(1);
+    expect(moved.cardInstances[a.dest!]!.advancementCounters).toBe(4);
+    expect(moved.cardInstances[a.fork!]!.advancementCounters).toBe(0);
+    expect(moved.runner.credits).toBe(transfer.runner.credits);
     const b = spiteFixture({ credits: 4 });
     const fallback = chooseSpiteSource(
       spiteReach(spitePlay(b)),
@@ -97,6 +116,10 @@ it.each(["de", "en", "fr"] as const)(
     );
     const paidAdvance = choose(fallback, "pay");
     const passed = choose(fallback, "pass");
+    expect(paidAdvance.runner.credits).toBe(fallback.runner.credits - 4);
+    expect(paidAdvance.cardInstances[b.root]!.advancementCounters).toBe(0);
+    expect(passed.runner.credits).toBe(fallback.runner.credits);
+    expect(passed.cardInstances[b.root]!.advancementCounters).toBe(2);
     const from = t("details.counterSabotageRootSlot", { server, slot: 1 });
     const to = t("details.counterSabotageRootSlot", {
       server: `${t("server.remote")} 2`,
@@ -133,6 +156,14 @@ it.each(["de", "en", "fr"] as const)(
         const events = getPlayerView(state, side).publicEvents.filter(
           (e) => typeof e.publicPayload.counterSabotageStep === "string",
         );
+        if (state === moved) {
+          expect(
+            JSON.stringify(events.map((e) => e.publicPayload)),
+          ).not.toContain(a.dest!);
+          expect(
+            JSON.stringify(events.map((e) => e.publicPayload)),
+          ).not.toContain(a.fork!);
+        }
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}

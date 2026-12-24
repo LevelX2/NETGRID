@@ -43,8 +43,22 @@ it.each(["de", "en", "fr"] as const)(
       seed: `raldo-web-${locale}`,
     });
     const review = reachRaldoOutcome(f);
-    const one = applyChoices(review, "runner", ["hq_review_3"]);
+    const requested = f.targetIds[2]!;
+    const choice = getPlayerView(review, "runner").pendingChoice!;
+    const selected = choice.options.find(
+      (option) =>
+        option.card?.instanceId === requested && option.selectable !== false,
+    )!;
+    expect(selected).toBeDefined();
+    const one = applyChoices(review, "runner", [selected.id]);
     const none = applyChoices(review, "runner", []);
+    expect(one.runner.credits).toBe(review.runner.credits - 1);
+    expect(none.runner.credits).toBe(review.runner.credits);
+    expect(one.corp.archives).toContain(requested);
+    expect(one.cardInstances[requested]?.faceup).toBe(true);
+    for (const id of f.targetIds.filter((id) => id !== requested))
+      expect(one.corp.hq).toContain(id);
+    for (const id of f.targetIds) expect(none.corp.hq).toContain(id);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -73,7 +87,6 @@ it.each(["de", "en", "fr"] as const)(
     ).toContain("Sabotage");
 
     const forbidden = cards[tychoAgenda]!.title;
-    const choice = getPlayerView(review, "runner").pendingChoice!;
     expect(shouldUseCardChoicePanel(choice)).toBe(true);
     expect(cardChoiceUsesReadableCards(choice)).toBe(true);
     expect(
@@ -95,7 +108,16 @@ it.each(["de", "en", "fr"] as const)(
         const events = getPlayerView(state, side).publicEvents.filter(
           (e) => e.publicPayload.hqOperationReviewSource === raldoRequestId,
         );
-        expect(events).toHaveLength(2);
+        expect(
+          events.filter((e) => e.publicPayload.hqOperationReviewCount === 4),
+        ).toHaveLength(1);
+        expect(
+          events.filter(
+            (e) =>
+              e.publicPayload.hqOperationReviewPaid === cost &&
+              e.publicPayload.hqOperationReviewTrashed === cost,
+          ),
+        ).toHaveLength(1);
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}

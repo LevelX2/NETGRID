@@ -1,5 +1,6 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getPlayerView } from "@netgrid/engine";
+import { accessibleCreditText } from "../test-utils/markup";
+import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -16,13 +17,25 @@ it.each([
   ["fr", fr, "Informations privilégiées", "sans la briser"],
 ] as const)("shows prevention distinct from break on both sides in %s", (locale, messages, title, expected) => {
   const f = insideInformationFixture({ copies: 2 });
-  const used = apply(f.encountered, "runner", (a) => a.source === f.resource && a.payload?.runnerAbility === preventSubroutine);
+  const offer = getLegalActions(f.encountered, "runner").find(a => a.source === f.resource && a.payload?.runnerAbility === preventSubroutine)!;
+  const index = Number(offer.payload?.insideInformationSubroutineIndex);
+  const used = apply(f.encountered, "runner", (a) => a.actionId === offer.actionId);
+  expect(used.runner.credits).toBe(f.encountered.runner.credits - 2);
+  expect(used.runner.heap).toContain(f.resource);
+  expect(used.runner.rig.resources).toContain(f.resources[1]);
+  expect(used.cardInstances[f.resources[1]!]?.faceup).toBe(false);
+  expect(used.run?.ignoredSubroutineIndexes).toContain(index);
+  expect(used.run?.brokenSubroutineIndexes ?? []).not.toContain(index);
   const catalog = Object.fromEntries(listPublicCardViews().map((c) => [c.cardDefinitionId, c]));
   for (const side of ["corp", "runner"] as const) {
     const events = getPlayerView(used, side).publicEvents.filter((e) => e.publicPayload.resolvedEffects?.some(
       (effect) => effect.kind === "prevent_ice_subroutine",
     ));
     expect(events).toHaveLength(1);
+    expect(events[0]!.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({
+      kind: "prevent_ice_subroutine", sourceDefinitionId: 1314, targetCardDefinitionId: 1312,
+      subroutineType: "initiate_trace", subroutineIndex: index, paidCredits: 2,
+    }));
     const markup = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages} timeZone="UTC">
         <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
@@ -32,7 +45,7 @@ it.each([
     const html = markup.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
     expect(html).toContain(title);
     expect(html).toContain(expected);
-    expect(markup).toContain('data-credit-amount="2"');
+    expect(accessibleCreditText(markup)).toMatch(/2 [Cc]r[eé]dit[s]?/u);
     expect(markup).not.toContain(f.resources[1]!);
   }
 });

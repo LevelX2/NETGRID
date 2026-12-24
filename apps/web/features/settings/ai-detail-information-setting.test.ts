@@ -24,6 +24,17 @@ describe("local AI analysis display", () => {
       expect(fresh.getSnapshot().value).toBe(enabled);
     }
   });
+  it("keeps diagnostic information hidden for invalid persisted values", () => {
+    const values = new Map<string, string>([[AI_DETAIL_INFORMATION_STORAGE_KEY, "enabled"]]);
+    const store = createAiDetailSetting(() => ({
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => { values.set(key, value); },
+    }));
+    expect(store.load()).toBe(false);
+    expect(store.getSnapshot()).toMatchObject({ value: false, issue: { operation: "parse" } });
+    expect(store.reset()).toBe(true);
+    expect(store.getSnapshot().value).toBe(false);
+  });
   it("keeps the previous value until a failed write succeeds", () => {
     let blocked = true;
     const store = createAiDetailSetting(() => ({

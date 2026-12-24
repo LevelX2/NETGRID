@@ -60,10 +60,25 @@ it.each([
       expect(actionButtonLabel(action, catalog, locale)).toMatch(/F&E|R&D/u);
     }
     const first = boostRun(f.state, f.boosterId);
+    expect(first.run?.attackedServerId).toBe("rd");
+    expect(first.runner.credits).toBe(6);
     const second = applyChoice(first, "runner", "pay");
+    expect(second.run?.runId).toBe(first.run?.runId);
+    expect(second.runner.credits).toBe(4);
     const ended = applyChoice(second, "runner", "end");
+    expect(ended.run).toBeUndefined();
+    expect(ended.runner.credits).toBe(0);
+    expect(ended.runner.grip).toHaveLength(first.runner.grip.length - 1);
     for (const side of ["runner", "corp"] as const) {
       const events = getPlayerView(ended, side).publicEvents.slice(-3);
+      expect(events.at(-1)?.publicPayload).toMatchObject({
+        runRepaymentSourceDefinitionIds: "1197",
+        runRepaymentCreditsDue: 6,
+        runRepaymentCreditsPaid: 4,
+        runRepaymentCreditsShortfall: 2,
+        runRepaymentMeatDamage: 1,
+        damageCannotBePrevented: true,
+      });
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel

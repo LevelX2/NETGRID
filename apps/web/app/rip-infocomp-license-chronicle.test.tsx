@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -74,13 +75,22 @@ it.each([
             a.payload?.selectedSubtype === subtype,
         )!;
         expect(actionButtonLabel(a, catalog, locale)).toContain(label);
-        expect(a.costs).toEqual([{ clicks: 1, credits: 5 }]);
+        expect(a.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(
+          1,
+        );
+        expect(
+          a.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+        ).toBe(5);
       }
     }
     const a = infocompRetarget(f.state, f.source, "research")!;
     expect(actionButtonLabel(a, catalog, locale)).toContain(research);
-    expect(a.costs).toEqual([{ clicks: 2, credits: 5 }]);
+    expect(a.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(2);
+    expect(a.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(5);
     const switched = apply(f.state, "runner", (b) => b.actionId === a.actionId);
+    expect(switched.runner.clicks).toBe(f.state.runner.clicks - 2);
+    expect(switched.runner.credits).toBe(f.state.runner.credits - 5);
+    expect(switched.cardInstances[f.source]?.selectedSubtype).toBe("research");
     const good = apply(
       accessInfocompAgenda(switched, f.target),
       "runner",
@@ -91,24 +101,30 @@ it.each([
       "runner",
       (b) => b.type === "steal_agenda",
     );
+    expect(good.runner.scoreArea).toContain(f.agenda);
+    expect(bad.runner.scoreArea).toContain(f.agenda);
+    expect(
+      getPlayerView(good, "runner").own.agendaPoints -
+        getPlayerView(bad, "runner").own.agendaPoints,
+    ).toBe(1);
     for (const side of ["runner", "corp"] as const) {
       const text = (s: GameState) =>
-        renderToStaticMarkup(
-          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-            <ChroniclePanel
-              events={getPlayerView(s, side).publicEvents.slice(-10)}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={catalog}
-              displayMode="text-card"
-              detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        )
-          .replace(/<[^>]+>/gu, " ")
-          .replace(/\s+/gu, " ");
+        spacedMarkupText(
+          renderToStaticMarkup(
+            <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+              <ChroniclePanel
+                events={getPlayerView(s, side).publicEvents.slice(-10)}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={catalog}
+                displayMode="text-card"
+                detailMode="full"
+                cardLanguage={locale === "de" ? "de" : "en"}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
       for (const word of [title, gray, selected])
         expect(text(f.state)).toContain(word);
       for (const word of [title, research, selected])

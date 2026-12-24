@@ -47,10 +47,32 @@ it.each(["de", "en", "fr"] as const)(
       const start = state.eventLog.length;
       const opened = play(state, sources[0]!);
       expect(opened.runner.credits).toBe(state.runner.credits + 1);
+      expect(opened.runner.clicks).toBe(state.runner.clicks - 1);
+      const taxed = mode === "pay_credit" || mode === "take_tag";
+      if (taxed) {
+        expect(
+          getPlayerView(opened, "runner").pendingChoice?.presentationKey,
+        ).toBe("runner_draw_tax");
+        expect(getPlayerView(opened, "corp").pendingChoice).toBeUndefined();
+      }
       const completed =
         mode === "pay_credit" || mode === "take_tag"
           ? applyChoice(opened, "runner", mode)
           : opened;
+      expect(completed.pendingChoice).toBeUndefined();
+      expect(completed.runner.credits).toBe(
+        state.runner.credits + (mode === "pay_credit" ? 0 : 1),
+      );
+      expect(completed.runner.tags).toBe(
+        state.runner.tags + (mode === "take_tag" ? 1 : 0),
+      );
+      expect(
+        completed.runner.heap.filter((id) => id === sources[0]),
+      ).toHaveLength(1);
+      expect(completed.runner.stack).toHaveLength(
+        state.runner.stack.length - (top ? 1 : 0),
+      );
+      if (top) expect(completed.runner.grip).toContain(top);
       for (const snapshot of new Set([opened, completed])) {
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -89,6 +111,12 @@ it.each(["de", "en", "fr"] as const)(
             expect(text).toMatch(/1 (Karte gezogen|card|carte piochée)/);
           }
           if (snapshot === completed && completed !== opened) {
+            expect(
+              getPlayerView(snapshot, side).publicEvents.at(-1)?.publicPayload,
+            ).toMatchObject({
+              drawTaxCreditsPaid: mode === "pay_credit" ? 1 : 0,
+              drawTaxTagsAdded: mode === "take_tag" ? 1 : 0,
+            });
             expect(text).toContain(presentations[CITY]!.title);
             expect(text).toMatch(
               mode === "pay_credit"

@@ -56,21 +56,17 @@ describe("AI007 deck strategy profile UI helpers", () => {
   });
 
   it("creates stable non-JSON render keys", () => {
-    expect(
-      deckStrategyProfileEntryKey(
-        "runner-coverage",
-        { label: "Wall", value: "2", tone: "info" },
-        0,
-      ),
-    ).toBe("runner-coverage-0-Wall-2");
-    expect(
-      deckStrategyEvidenceKey(
-        "runner.rnd_pressure",
-        "anchor",
-        "R&D Interface",
-        1,
-      ),
-    ).toBe("runner.rnd_pressure-anchor-1-R&D Interface");
+    const entry = { label: "Wall", value: "2", tone: "info" as const };
+    const first = deckStrategyProfileEntryKey("runner-coverage", entry, 0);
+    expect(first).toBe(deckStrategyProfileEntryKey("runner-coverage", { ...entry }, 0));
+    expect(first).not.toBe(deckStrategyProfileEntryKey("runner-coverage", entry, 1));
+    expect(first).not.toBe(deckStrategyProfileEntryKey("runner-pressure", entry, 0));
+    expect(first).not.toMatch(/^\s*[\[{]/);
+    const evidence = deckStrategyEvidenceKey("runner.rnd_pressure", "anchor", "R&D Interface", 1);
+    expect(evidence).toBe(deckStrategyEvidenceKey("runner.rnd_pressure", "anchor", "R&D Interface", 1));
+    expect(evidence).not.toBe(deckStrategyEvidenceKey("runner.rnd_pressure", "support", "R&D Interface", 1));
+    expect(evidence).not.toBe(deckStrategyEvidenceKey("runner.rnd_pressure", "anchor", "R&D Interface", 2));
+    expect(evidence).not.toMatch(/^\s*[\[{]/);
   });
 
   it("detects runtime-only and planner-only field names", () => {

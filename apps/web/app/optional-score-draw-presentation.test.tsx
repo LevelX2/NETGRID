@@ -1,4 +1,8 @@
-import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
+import {
+  getPlayerView,
+  buildMatchPlayerOffer,
+  getLegalActions,
+} from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -14,6 +18,7 @@ import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import { choiceOptionPresentationLabel } from "./action-board-ui";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { markupText, markupAttributes } from "../test-utils/markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -34,10 +39,25 @@ it.each(
         "r20",
         "optional-score-presentation-replacement",
       );
-    const scored = apply(
-      before,
-      offered(before, "corp", (a) => a.type === "score_agenda"),
+    const score = offered(before, "corp", (a) => a.type === "score_agenda");
+    const agenda = before.cardInstances[score.source]!;
+    expect(agenda.definitionId).toBe(648);
+    // Generational Project requires six advancement counters and is worth four points.
+    const short = structuredClone(before);
+    short.cardInstances[score.source]!.advancementCounters = 5;
+    expect(
+      getLegalActions(short, "corp").some(
+        (a) => a.type === "score_agenda" && a.source === score.source,
+      ),
+    ).toBe(false);
+    const scored = apply(before, score);
+    expect(scored.corp.scoreArea).toContain(score.source);
+    expect(getPlayerView(scored, "corp").own.agendaPoints).toBe(
+      getPlayerView(before, "corp").own.agendaPoints + 4,
     );
+    expect(scored.corp.hq).toHaveLength(before.corp.hq.length);
+    expect(scored.corp.rd).toHaveLength(before.corp.rd.length);
+    expect(scored.pendingChoice?.sourceCardInstanceId).toBe(score.source);
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -53,27 +73,45 @@ it.each(
         throw error;
       },
     }) as unknown as ChronicleTranslate;
+    const drawCountText = (amount: number) =>
+      new RegExp(
+        `\\b${amount}\\s+${locale === "de" ? "Karten?" : locale === "fr" ? "cartes?" : "cards?"}\\b`,
+        "i",
+      );
+    const pendingText = {
+      de: /Auswahl.*noch offen/i,
+      en: /choice.*still pending/i,
+      fr: /choix.*en attente/i,
+    }[locale];
     for (const view of [
       getPlayerView(scored, "corp"),
       buildMatchPlayerOffer(getPlayerView(scored, "corp")),
     ]) {
-      expect(view.pendingChoice!.options).toHaveLength(4);
-      for (const [amount, option] of view.pendingChoice!.options.entries())
+      const pending = view.pendingChoice!;
+      expect(pending.options.map((o) => o.value).sort()).toEqual([0, 1, 2, 3]);
+      for (const amount of [0, 1, 2, 3]) {
+        const option = pending.options.find((o) => o.value === amount)!;
         expect(
-          choiceOptionPresentationLabel(
-            view.pendingChoice!,
-            option,
-            locale,
-            presentations,
-          ),
-        ).toContain(String(amount));
+          choiceOptionPresentationLabel(pending, option, locale, presentations),
+        ).toMatch(drawCountText(amount));
+      }
     }
     for (let amount = 0; amount <= 3; amount++) {
-      let state = choice(scored, `draw_${amount}`);
+      const draw = scored.pendingChoice!.options.find(
+        (o) => o.value === amount,
+      )!;
+      let state = choice(scored, draw.id);
       const actual = amount + (replacement && amount > 0 ? 1 : 0);
       const phases = state.pendingChoice ? [{ state, completed: false }] : [];
-      if (state.pendingChoice)
-        state = choice(state, state.pendingChoice.options[0]!.id);
+      if (replacement && amount > 0) {
+        expect(state.pendingCorpDraw?.drawnCardIds).toHaveLength(actual);
+        expect(state.corp.hq).toHaveLength(scored.corp.hq.length);
+        expect(state.pendingChoice).toBeDefined();
+        state = choice(state, state.pendingChoice!.options[0]!.id);
+      }
+      expect(state.pendingCorpDraw).toBeUndefined();
+      expect(state.corp.hq).toHaveLength(scored.corp.hq.length + amount);
+      expect(state.corp.rd).toHaveLength(scored.corp.rd.length - amount);
       phases.push({ state, completed: true });
       for (const phase of phases)
         for (const side of ["corp", "runner"] as const) {
@@ -89,6 +127,7 @@ it.each(
               expect.objectContaining({
                 kind: "draw_cards",
                 sourceDefinitionId: 648,
+                side: "corp",
                 amount: actual,
               }),
             );
@@ -109,7 +148,9 @@ it.each(
             cardPresentationsById: presentations,
           });
           expect(item.title).toContain(name);
-          expect(item.title).toContain(String(actual));
+          expect(item.title).toMatch(drawCountText(actual));
+          if (phase.completed) expect(item.title).not.toMatch(pendingText);
+          else expect(item.title).toMatch(pendingText);
           for (const detailMode of ["simple", "full"] as const) {
             const html = renderToStaticMarkup(
               <IntlProvider
@@ -129,9 +170,14 @@ it.each(
                 />
               </IntlProvider>,
             );
-            expect(html).toContain(name);
-            expect(html).toContain(String(actual));
-            expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+            const visible = markupText(html);
+            expect(visible).toContain(name);
+            expect(visible).toMatch(drawCountText(actual));
+            if (phase.completed) expect(visible).not.toMatch(pendingText);
+            else expect(visible).toMatch(pendingText);
+            expect(markupAttributes(html, "div", "data-read-key")).toEqual([
+              item.id,
+            ]);
           }
         }
     }

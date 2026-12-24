@@ -15,6 +15,7 @@ import {
 const messages = { de, en, fr };
 const source = "Indiscriminate Response Team";
 const cards = { 23: { title: source, type: "asset" } };
+// Synthetic, side-safe choice and receipts; no live play or hidden identities.
 const choice: NonNullable<PlayerView["pendingChoice"]> = {
   choiceId: "classic_indiscriminate_response_team_73",
   source: "classic.indiscriminate_response_team:irt:1:73",
@@ -110,8 +111,12 @@ describe.each([
           const before = structuredClone(event);
           const item = formatChronicleEvent(event, side, context);
           expect(item.title).toContain(source);
-          expect(item.title).toContain(String(count));
-          expect(item.title).toContain(String(drawn));
+          expect(item.title).toContain(translate("details.gripShuffled", {
+            subject: translate(side === "corp" ? "actor.you" : "actor.corp"),
+            source,
+            count,
+            drawn,
+          }));
           expect(item).toMatchObject({
             visibility: "public",
             category: "card",

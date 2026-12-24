@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -25,6 +26,11 @@ it.each([
   const installed = selectRoanokeInstall(f, opened, "agenda");
   const advanced = applyChoice(installed, "corp", "advance");
   const trashed = selectRoanokeInstall(six, startRoanoke(six), "ice");
+  expect(installed.cardInstances[f.agenda]?.advancementCounters).toBe(0);
+  expect(advanced.cardInstances[f.agenda]?.advancementCounters).toBe(1);
+  expect(advanced.corp.servers.find(s => s.id === "r1")?.root).toContain(f.agenda);
+  expect(trashed.corp.archives).toContain(six.source);
+  expect(trashed.corp.servers.find(s => s.id === "r1")?.ice).toContain(six.ice);
   for (const side of ["corp", "runner"] as const) {
     for (const [actual, prefix] of [[installed, roll], [advanced, advancement], [trashed, trash]] as const) {
       const events = getPlayerView(actual, side).publicEvents.filter((e) =>
@@ -37,9 +43,13 @@ it.each([
             cardPresentationsById={catalog} displayMode="text-card" detailMode="full"
             cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
-      ).replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
-      expect(html).toContain(prefix);
-      if (side === "runner") expect(html).not.toContain(f.agenda);
+      );
+      expect(spacedMarkupText(html)).toContain(prefix);
+      if (side === "runner") {
+        expect(html).not.toContain(f.agenda);
+        expect(html).not.toMatch(/\/api\/card-images\/588(?:[?"'/]|$)/u);
+        expect(html).not.toContain(catalog[588]!.localizations?.[locale]?.title ?? catalog[588]!.title);
+      }
     }
   }
 });

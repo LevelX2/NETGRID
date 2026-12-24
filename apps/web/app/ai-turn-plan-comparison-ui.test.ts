@@ -26,7 +26,11 @@ describe("AI turn-plan comparison UI", () => {
       scalarValue: 51,
       stepCount: 2,
     });
-    expect(result?.cards[0]?.selectedPhases).toHaveLength(1);
+    expect(result?.cards[0]?.selectedPhases).toContainEqual(
+      expect.objectContaining({ rootPlanInstanceId: "plan:economy" }),
+    );
+    expect(result?.cards.filter(card => card.selected).map(card => card.lineId)).toEqual(["line:selected"]);
+    expect(result?.cards[1]?.selectedPhases).toHaveLength(0);
     expect(result?.cards[1]).toMatchObject({
       lineId: "line:defense",
       selected: false,
@@ -48,6 +52,18 @@ describe("AI turn-plan comparison UI", () => {
         bluff: 1,
       },
     });
+  });
+
+  it("does not present a higher-valued diagnostic alternative as executed", () => {
+    const decision = planFirstDecision();
+    const planning = decision.turnPlanning!;
+    const result = aiTurnPlanComparison({ ...decision, turnPlanning: {
+      ...planning,
+      consideredLines: planning.consideredLines!.map(line => ({ ...line, scalarValue: 90 })),
+    } }, new Map());
+    expect(result?.selectedLineId).toBe("line:selected");
+    expect(result?.cards[0]).toMatchObject({ lineId: "line:selected", selected: true, actionId: "corp.draw" });
+    expect(result?.cards.find(card => card.lineId === "line:defense")).toMatchObject({ selected: false, scalarValue: 90, actionId: "corp.install" });
   });
 
   it("exposes the planner reason and does not mutate considered lines", () => {

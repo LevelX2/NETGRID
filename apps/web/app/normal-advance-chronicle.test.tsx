@@ -1,4 +1,4 @@
-import { markupElementTexts } from "../test-utils/markup";
+import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -72,11 +72,20 @@ function nativeResult(
     );
   const start = f.state.eventLog.length;
   const creditsBefore = f.state.corp.credits;
+  const clicksBefore = f.state.corp.clicks;
+  const position = server.root.indexOf(f.target) + 1;
   if (deferredCopies) {
     let state = advance(f.state, f.target);
     for (let i = 0; i < deferredCopies; i++)
       state = choose(state, i < paidCopies ? "pay" : "decline");
-    return { state, start, target: f.target, creditsBefore };
+    return {
+      state,
+      start,
+      target: f.target,
+      creditsBefore,
+      clicksBefore,
+      position,
+    };
   }
   const action = offered(
     f.state,
@@ -90,6 +99,8 @@ function nativeResult(
     start,
     target: f.target,
     creditsBefore,
+    clicksBefore,
+    position,
   };
 }
 
@@ -108,22 +119,37 @@ it.each([
   "summarizes %i payments with %i deferred choices, actual totals and a single target",
   (paidCopies, deferredCopies) => {
     for (const publicTarget of [false, true]) {
-      const { state, start, target, creditsBefore } = nativeResult(
-        paidCopies,
-        publicTarget,
-        deferredCopies,
-      );
+      const { state, start, target, creditsBefore, clicksBefore, position } =
+        nativeResult(paidCopies, publicTarget, deferredCopies);
       const journal = structuredClone(state.eventLog);
       expect(state.cardInstances[target]!.advancementCounters).toBe(
         1 + paidCopies,
       );
       const total = 1 + paidCopies * (deferredCopies || 2);
       expect(state.corp.credits).toBe(creditsBefore - total);
+      expect(state.corp.clicks).toBe(clicksBefore - 1);
       for (const locale of ["de", "en", "fr"] as const) {
-        const { cards } = presentation(locale);
+        const { cards, translate } = presentation(locale);
         const amount = 1 + paidCopies;
         for (const side of ["corp", "runner"] as const) {
-          const events = getPlayerView(state, side).publicEvents.slice(start);
+          const fullEvents = getPlayerView(state, side).publicEvents;
+          const events = fullEvents.slice(start);
+          const plan = chronicleEventProjectionPlan(fullEvents, translate);
+          const shownEvents = events.filter(
+            (e) => !plan.suppressedEventIds.has(e.eventId),
+          );
+          expect(shownEvents).toHaveLength(1);
+          const shown = shownEvents[0]!;
+          const actionUse = plan.actionUseByEventId[shown.eventId]!;
+          expect(actionUse?.clicks).toBe(1);
+          const summary = formatChronicleEvent(
+            plan.eventOverridesById[shown.eventId] ?? shown,
+            side,
+            { translate, cardPresentationsById: cards },
+          ).title;
+          expect(
+            summary.match(new RegExp("position " + position, "gi")),
+          ).toHaveLength(1);
           const original = structuredClone(events);
           expect(events).toHaveLength(1 + deferredCopies);
           if (deferredCopies) {
@@ -156,7 +182,7 @@ it.each([
               >
                 <ChroniclePanel
                   events={events}
-                  turnContextEvents={getPlayerView(state, side).publicEvents}
+                  turnContextEvents={fullEvents}
                   side={side}
                   cardDetailsById={{}}
                   cardPresentationsById={cards}
@@ -167,28 +193,18 @@ it.each([
                 />
               </IntlProvider>,
             );
-            expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-            expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
-            const headline = markupElementTexts(
-              html,
-              "strong",
-              undefined,
-              true,
-            )[0]!;
+            expect(
+              markupAttributes(html, "span", "aria-label").filter(
+                (label) => label === actionUse.title,
+              ),
+            ).toHaveLength(1);
+            const headline = accessibleCreditText(html);
             expect(headline).toContain(`+${amount}`);
             expect(headline).toMatch(
               new RegExp(`${total} (Credits?|credits?|crédits?)`),
             );
-            expect(
-              headline.match(
-                new RegExp(
-                  "position " +
-                    (deferredCopies === 1 ? 2 : 3 + (deferredCopies || 2)),
-                  "gi",
-                ),
-              ),
-            ).toHaveLength(1);
-            expect(headline).not.toMatch(/wählt|chooses|choisit/);
+            expect(headline).toMatch(new RegExp("position " + position, "i"));
+            expect(summary).not.toMatch(/wählt|chooses|choisit/);
             expect(headline.includes(cards[BANK]!.title)).toBe(publicTarget);
             expect(headline).not.toContain(target);
             expect(headline).not.toMatch(
@@ -196,13 +212,9 @@ it.each([
             );
             if (paidCopies === (deferredCopies || 2)) {
               expect(
-                headline.match(new RegExp(cards[CARD]!.title, "g")),
+                summary.match(new RegExp(cards[CARD]!.title, "g")),
               ).toHaveLength(1);
-              expect(headline).not.toMatch(/Korp bezahlt|Corp pays|Corpo paie/);
-              if (locale === "de")
-                expect(headline).toContain(
-                  `+${amount} Entwicklungsmarker für 1 Aktion und ${total} Credits (davon ${paidCopies} durch Linie Neun).`,
-                );
+              expect(summary).not.toMatch(/Korp bezahlt|Corp pays|Corpo paie/);
             } else expect(headline).toMatch(/verzichtet|Declined|refusés/);
           }
           expect(events).toEqual(original);

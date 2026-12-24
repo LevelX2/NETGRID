@@ -95,6 +95,16 @@ const active: ApiSidePayload = {
   playerView,
   opponentStatus: { side: "corp", connected: true },
 };
+function sessionBinding(value: SessionInfo) {
+  return { matchId: value.matchId, side: value.side, sessionToken: value.sessionToken, reconnectToken: value.reconnectToken };
+}
+
+function boardBinding(value: ApiSidePayload) {
+  return { matchId: value.matchId, side: value.side, matchVersion: value.matchVersion, matchStatus: value.matchStatus,
+    playerView: { side: value.playerView.side, stateVersion: value.playerView.stateVersion, phase: value.playerView.phase,
+      own: { credits: value.playerView.own.credits, clicks: value.playerView.own.clicks, agendaPoints: value.playerView.own.agendaPoints } } };
+}
+
 const noticeT = createTranslator({
   locale: "de",
   messages: de,
@@ -234,8 +244,8 @@ describe("account-owned startup recovery", () => {
       csrfToken: "fixture-csrf",
     });
     expect(ui.sessionRef.current).toMatchObject({
-      displayName: "Lui",
-      sessionToken: joined.sessionToken,
+      displayName: "Lui", matchId: joined.matchId, side: joined.side,
+      sessionToken: joined.sessionToken, reconnectToken: joined.reconnectToken,
     });
     expect(io.bootstrap).not.toHaveBeenCalled();
     expect(io.postJson).not.toHaveBeenCalled();
@@ -427,10 +437,11 @@ describe("entering a match", () => {
       "participant_b",
       undefined, // The server owns the private seed for a human match.
     );
-    expect(ui.sessionState.getSnapshot().view).toEqual(
-      expect.objectContaining({ playerView, side: "runner" }),
-    );
-    expect(ui.sessionState.getSnapshot().view).toHaveProperty("playerView");
+    expect(ui.sessionState.getSnapshot().view).toMatchObject({
+      matchId: joined.matchId, matchVersion: joined.matchVersion, side: "runner",
+      playerView: { side: "runner", stateVersion: playerView.stateVersion, phase: playerView.phase,
+        own: { credits: playerView.own.credits, clicks: playerView.own.clicks } },
+    });
   });
   it("does not replace the view or store a session after a rejected join", async () => {
     const ui = entry();
@@ -496,7 +507,11 @@ describe("recovering a match", () => {
       await ui.recovery.restoreOnStart(
         new URL("https://example.invalid/" + query),
       );
-      expect(ui.sessionState.getSnapshot().view).toEqual(active);
+      expect(ui.sessionState.getSnapshot().view).toMatchObject({
+        matchId: active.matchId, matchVersion: active.matchVersion, matchStatus: active.matchStatus, side: active.side,
+        playerView: { side: playerView.side, stateVersion: playerView.stateVersion, phase: playerView.phase,
+          own: { credits: playerView.own.credits, clicks: playerView.own.clicks } },
+      });
       expect(io.postJson).not.toHaveBeenCalled();
     },
   );
@@ -574,7 +589,7 @@ describe("ending and continuing a match", () => {
       "/api/matches/example/forfeit",
       expect.objectContaining({ side: "runner" }),
     );
-    expect(ui.sessionState.getSnapshot().view).toEqual(finished);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(finished));
   });
   it("explains final scoring and asks again before conceding the entire series", async () => {
     const ui = setup(session, {
@@ -623,7 +638,8 @@ describe("ending and continuing a match", () => {
     const ui = setup();
     ui.lifecycle.returnToStartFromGame();
     expect(ui.closeSocket).toHaveBeenCalledWith("leave");
-    expect(io.updateSessionRecovery).toHaveBeenCalledWith(session, active);
+    expect(io.updateSessionRecovery.mock.calls.at(-1)?.[0]).toMatchObject(sessionBinding(session));
+    expect(io.updateSessionRecovery.mock.calls.at(-1)?.[1]).toMatchObject(boardBinding(active));
     expect(io.removeRecentSession).not.toHaveBeenCalled();
     expect(ui.selectStartTab).toHaveBeenCalledWith("resume");
   });
@@ -747,7 +763,7 @@ describe("recovery and lobby outcomes", () => {
     const ui = setup();
     io.postJson.mockRejectedValue(new TypeError("fetch failed"));
     await ui.recovery.reconnect();
-    expect(ui.sessionState.getSnapshot().session).toEqual(session);
+    expect(ui.sessionState.getSnapshot().session).toMatchObject(sessionBinding(session));
     expect(io.clearStoredSession).not.toHaveBeenCalled();
   });
   it("keeps a rejected reconnect offline and clears the previous view", async () => {
@@ -785,9 +801,9 @@ describe("recovery and lobby outcomes", () => {
     io.postJson.mockResolvedValue({ ok: false, error: { code: "rejected" } });
     await ui.lifecycle.cancelMatchLifecycle();
     expect(ui.setNotice).toHaveBeenLastCalledWith("rejected");
-    expect(ui.sessionRef.current).toBe(session);
+    expect(ui.sessionRef.current).toMatchObject(sessionBinding(session));
     expect(ui.closeSocket).not.toHaveBeenCalled();
-    expect(ui.sessionState.getSnapshot().view).toBe(active);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(active));
   });
   it("opens a recreated game directly when the server already supplies the board", async () => {
     const ui = setup();
@@ -799,9 +815,10 @@ describe("recovery and lobby outcomes", () => {
     });
     await ui.lifecycle.recreateMatch();
     expect(ui.sessionRef.current?.matchId).toBe(created.matchId);
-    expect(ui.sessionState.getSnapshot().view).toEqual(
-      expect.objectContaining({ playerView }),
-    );
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding({
+      ...active, matchId: created.matchId, matchVersion: created.matchVersion,
+      matchStatus: "active", playerView,
+    }));
     expect(ui.presentMatchStartLogo).toHaveBeenCalledWith(created.matchId);
   });
 });
@@ -941,10 +958,10 @@ describe("incoming match updates", () => {
       messages,
     );
     applyMatchMessage(
-      { type: "state_update", payload: { ...active, matchId: "unrelated" } },
+      { type: "state_update", payload: { ...active, matchId: "unrelated", matchVersion: active.matchVersion + 1 } },
       messages,
     );
-    expect(ui.sessionState.getSnapshot().view).toBe(active);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(active));
     expect(messages.clearAiAdvance).not.toHaveBeenCalled();
     expect(io.updateSessionRecovery).not.toHaveBeenCalled();
   });
@@ -966,7 +983,7 @@ describe("incoming match updates", () => {
     expect(messages.presentMatchStartLogo).toHaveBeenCalledWith(
       session.matchId,
     );
-    expect(ui.sessionState.getSnapshot().view).toBe(next);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject({ ...boardBinding(next), pendingUndo: { undoRequestId: "request", requestedBy: "corp", targetEventId: 1 } });
     expect(messages.clearPayments).toHaveBeenCalledOnce();
     expect(messages.clearAiAdvance).toHaveBeenCalledOnce();
   });
@@ -985,7 +1002,7 @@ describe("incoming match updates", () => {
       { type: "error", payload: { code: "undo_not_available" } },
       previousConnection,
     );
-    expect(ui.sessionState.getSnapshot().view).toBe(current);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(current));
     expect(previousConnection.setMatchNotice).not.toHaveBeenCalled();
     expect(previousConnection.setUndoPanelOpen).not.toHaveBeenCalled();
   });
@@ -1011,7 +1028,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
         kind === "board" ? { ...active, matchVersion: 10 } : lobbyView(10),
       );
       await request;
-      expect(ui.sessionState.getSnapshot().view).toBe(current);
+      expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(current));
       expect(io.persistSession).not.toHaveBeenCalled();
       expect(io.updateSessionRecovery).not.toHaveBeenCalled();
     },
@@ -1028,8 +1045,9 @@ describe("shared HTTP and WebSocket view ordering", () => {
     );
     response.resolve({ ok: true, payload: { ...active, matchVersion: 10 } });
     await request;
-    expect(ui.sessionState.getSnapshot().view).toBe(current);
-    expect(io.updateSessionRecovery).toHaveBeenLastCalledWith(session, current);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(current));
+    expect(io.updateSessionRecovery.mock.calls.at(-1)?.[0]).toMatchObject(sessionBinding(session));
+    expect(io.updateSessionRecovery.mock.calls.at(-1)?.[1]).toMatchObject(boardBinding(current));
     expect(ui.confirmNotice).toHaveBeenLastCalledWith(
       de.Notices.retentionProtected,
     );
@@ -1127,8 +1145,9 @@ describe("shared HTTP and WebSocket view ordering", () => {
       actorPayload: { ...current, matchVersion: 3 },
     });
     await request;
-    expect(ui.sessionState.getSnapshot().view).toBe(current);
-    expect(io.updateSessionRecovery).toHaveBeenLastCalledWith(session, current);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(current));
+    expect(io.updateSessionRecovery.mock.calls.at(-1)?.[0]).toMatchObject(sessionBinding(session));
+    expect(io.updateSessionRecovery.mock.calls.at(-1)?.[1]).toMatchObject(boardBinding(current));
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.common.setConnection).toHaveBeenLastCalledWith("offline");
     expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.matchCancelled);
@@ -1144,7 +1163,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     ui.sessionState.acceptView(current, ui.sessionState.captureSession());
     response.resolve({ ok: true, payload: { ...active, matchVersion: 10 } });
     await request;
-    expect(ui.sessionState.getSnapshot().view).toBe(current);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(current));
     expect(ui.setNotice).not.toHaveBeenCalled();
     expect(io.updateSessionRecovery).not.toHaveBeenCalled();
   });
@@ -1161,11 +1180,9 @@ describe("shared HTTP and WebSocket view ordering", () => {
     response.resolve({ ...joined, matchVersion: 10, playerView });
     await request;
     expect(ui.sessionRef.current?.sessionToken).toBe(joined.sessionToken);
-    expect(ui.sessionState.getSnapshot().view).toBe(current);
-    expect(io.persistSession).toHaveBeenCalledWith(
-      ui.sessionRef.current,
-      current,
-    );
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(boardBinding(current));
+    expect(io.persistSession.mock.calls.at(-1)?.[0]).toMatchObject({ ...sessionBinding(session), sessionToken: joined.sessionToken });
+    expect(io.persistSession.mock.calls.at(-1)?.[1]).toMatchObject(boardBinding(current));
     expect(ui.reconnectSocket).toHaveBeenCalledOnce();
   });
 });

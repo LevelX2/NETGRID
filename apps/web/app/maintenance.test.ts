@@ -26,24 +26,24 @@ import {
 
 describe("Backend 0.5 maintenance UI helpers", () => {
   it("builds match-list queries for the supported filters", () => {
-    expect(buildMaintenanceMatchQuery(EMPTY_MAINTENANCE_FILTERS)).toBe(
-      "?limit=50",
-    );
-    expect(
-      buildMaintenanceMatchQuery({
-        status: "active",
-        terminal: "false",
-        mode: "human_vs_human",
-        olderThanDays: "14",
-        largerThanMiB: "3",
-        limit: "50",
-      }),
-    ).toBe(
-      "?status=active&terminal=false&mode=human_vs_human&olderThanDays=14&largerThanBytes=3145728&limit=50",
-    );
-    expect(
-      buildMaintenanceMatchQuery({ ...EMPTY_MAINTENANCE_FILTERS, limit: "" }),
-    ).toBe("?limit=all");
+    const params = (filters: typeof EMPTY_MAINTENANCE_FILTERS) =>
+      new URLSearchParams(buildMaintenanceMatchQuery(filters));
+    expect(params(EMPTY_MAINTENANCE_FILTERS).get("limit")).toBe("50");
+    for (const key of ["status", "terminal", "mode", "olderThanDays", "largerThanBytes"])
+      expect(params(EMPTY_MAINTENANCE_FILTERS).has(key)).toBe(false);
+    const filtered = params({
+      status: "active",
+      terminal: "false",
+      mode: "human_vs_human",
+      olderThanDays: "14",
+      largerThanMiB: "3",
+      limit: "50",
+    });
+    for (const [key, expected] of Object.entries({
+      status: "active", terminal: "false", mode: "human_vs_human",
+      olderThanDays: "14", largerThanBytes: String(3 * 1024 * 1024), limit: "50",
+    })) expect(filtered.getAll(key)).toEqual([expected]);
+    expect(params({ ...EMPTY_MAINTENANCE_FILTERS, limit: "" }).get("limit")).toBe("all");
   });
 
   it("formats storage metadata compactly", () => {
@@ -80,12 +80,9 @@ describe("Backend 0.5 maintenance UI helpers", () => {
         stateHash: "fnv1a:1234",
       }),
     ).toEqual([]);
-    expect(
-      findForbiddenMaintenanceMarkers({
-        sessionToken: "secret",
-        privatePayload: { value: true },
-      }).length,
-    ).toBeGreaterThan(0);
+    for (const field of ["sessionToken", "privatePayload"]) {
+      expect(findForbiddenMaintenanceMarkers({ matchId: "match_1", nested: { [field]: "synthetic-only" } })).not.toHaveLength(0);
+    }
   });
 
   it("builds bounded cleanup requests with terminal abandoned defaults", () => {
@@ -115,18 +112,16 @@ describe("Backend 0.5 maintenance UI helpers", () => {
   });
 
   it("builds a root reconnect link from local recovery access", () => {
-    expect(
-      buildMaintenanceRecoveryLink(
-        {
-          matchId: "match_abc",
-          side: "runner",
-          access: "recovery_access_secret",
-        },
-        "http://127.0.0.1:3000/maintenance",
-      ),
-    ).toBe(
-      "http://127.0.0.1:3000/?matchId=match_abc&side=runner&reconnectToken=recovery_access_secret&recovery=1",
-    );
+    const url = new URL(buildMaintenanceRecoveryLink(
+      { matchId: "match/abc", side: "runner", access: "synthetic-recovery+/access" },
+      "http://127.0.0.1:3000/maintenance",
+    ));
+    expect(url.origin).toBe("http://127.0.0.1:3000");
+    expect(url.pathname).toBe("/");
+    expect(url.searchParams.get("matchId")).toBe("match/abc");
+    expect(url.searchParams.get("side")).toBe("runner");
+    expect(url.searchParams.get("reconnectToken")).toBe("synthetic-recovery+/access");
+    expect(url.searchParams.get("recovery")).toBe("1");
   });
 
   it("uses the loopback backend for locally opened maintenance pages", () => {
@@ -489,18 +484,11 @@ describe("Backend 0.5 maintenance UI helpers", () => {
         (match) => match.matchId,
       ),
     ).toEqual(["match_new", "match_old"]);
-    expect(
-      mergeMaintenanceAiTraceMatches(
-        [activated],
-        [
-          {
-            ...activated,
-            traceCount: 1,
-            lastTraceAt: "2026-05-22T10:03:00.000Z",
-          },
-        ],
-      )[0]?.traceCount,
-    ).toBe(1);
+    const refreshed = mergeMaintenanceAiTraceMatches(
+      [activated],
+      [{ ...activated, traceCount: 1, lastTraceAt: "2026-05-22T10:03:00.000Z" }],
+    );
+    expect(refreshed.filter((match) => match.matchId === "match_new").map((match) => match.traceCount)).toEqual([1]);
   });
 
   it("exports only redacted AI trace index projections", () => {

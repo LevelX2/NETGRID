@@ -15,6 +15,8 @@ import {
   apply,
   offer,
   SPINDLE,
+  HARDWARE,
+  strength,
 } from "../../../tests/maintenance-window/spindle/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
@@ -89,6 +91,7 @@ it.each(["de", "en", "fr"] as const)(
       sourceCardInstanceId: "spindle-a",
       targetCardInstanceId: "spindle-a",
     };
+    // Synthetic public strength receipts, deliberately distinct physical sources.
     const event: PublicGameEvent = {
       eventId: 1,
       type: "end_turn",
@@ -116,11 +119,12 @@ it.each(["de", "en", "fr"] as const)(
         presentations,
         translate,
       );
-      expect(items.map((item) => item.title.split(card).length - 1)).toEqual([
-        1, 1, 2,
-      ]);
-      expect(items[0]!.title).toContain("+2");
-      expect(items[1]!.title).toContain("−2");
+      expect(items).toHaveLength(3);
+      for (const [effectId, count, amount] of [[0,1,"+2"], [1,1,"−2"], [2,2,"+1"]] as const) {
+        const item = items.find((item) => item.id === `${event.eventId}:effect:${effectId}`)!;
+        expect(item.title.split(card).length - 1).toBe(count);
+        expect(item.title).toContain(amount);
+      }
       if (locale === "de") {
         expect(
           formatChronicleEffectItems(event, side, presentations).map(
@@ -138,8 +142,8 @@ it.each(["de", "en", "fr"] as const)(
   "renders turn-bonus gain/loss, pumps, numbered breaks and native/numbered menus in %s",
   (locale) => {
     const { presentations, translate, render } = chronicleFor(locale);
-    const f = fixture();
-    const installed = install(install(f.state, f.cards[0]!), f.cards[1]!);
+    const f = fixture([SPINDLE, SPINDLE, HARDWARE]);
+    const installed = install(install(install(f.state, f.cards[0]!), f.cards[1]!), f.cards[2]!);
     const encountered = encounter(installed, f.ice);
     const pumped = apply(
       encountered,
@@ -169,6 +173,20 @@ it.each(["de", "en", "fr"] as const)(
       ),
     );
     const ended = nextSideTurn(endRun(allBroken));
+    expect(encountered.run?.encounteredIceId).toBe(f.ice);
+    expect(encountered.run?.attackedServerId).toBe("rd");
+    expect(pumped.run?.encounteredIceId).toBe(f.ice);
+    expect(broken.run?.brokenSubroutineIndexes).toEqual([0]);
+    expect(allBroken.run?.brokenSubroutineIndexes.slice().sort()).toEqual([0,1]);
+    expect(allBroken.runner.credits).toBe(encountered.runner.credits - 3);
+    for (const side of ["corp","runner"] as const) {
+      expect(strength(installed, f.cards[0]!, side)).toBe(4);
+      expect(strength(installed, f.cards[1]!, side)).toBe(4);
+      expect(strength(pumped, f.cards[0]!, side)).toBe(5);
+      expect(strength(pumped, f.cards[1]!, side)).toBe(4);
+      expect(strength(ended, f.cards[0]!, side)).toBe(2);
+      expect(strength(ended, f.cards[1]!, side)).toBe(2);
+    }
     const title = presentations[SPINDLE]!.title,
       iceTitle = presentations[17]!.title;
     for (const side of ["runner", "corp"] as const) {

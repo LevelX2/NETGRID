@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -58,7 +59,9 @@ it.each([
     expect(choicePromptPresentationLabel(pending, locale)).toContain(prompt);
     const option = pending.options.find((o) => o.value === f.targets.ordinary)!;
     const taken = applyChoices(opened, "runner", [option.id]);
-    const afterSearch = taken.eventLog.length;
+    expect(taken.runner.grip).toContain(f.targets.ordinary);
+    expect(taken.runner.stack).not.toContain(f.targets.ordinary);
+    expect(taken.runner.stack).toContain(f.targets.cyberpunk);
     taken.runner.maxHandSize = 20;
     const corp = toCorpTurnFromRunnerMain(taken);
     const due = apply(corp, "corp", (a) => a.type === "end_turn");
@@ -74,26 +77,28 @@ it.each([
       ),
     ).toContain(pay);
     const finished = applyChoices(due, "runner", ["pay"]);
+    expect(finished.runner.credits).toBe(due.runner.credits - 1);
+    expect(finished.runner.rig.resources).toContain(f.source);
     function render(
       events: ReturnType<typeof getPlayerView>["publicEvents"],
       side: "runner" | "corp",
     ) {
-      return renderToStaticMarkup(
-        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-          <ChroniclePanel
-            events={events}
-            side={side}
-            cardDetailsById={{}}
-            cardPresentationsById={cards}
-            displayMode="text-card"
-            detailMode="full"
-            cardLanguage={locale}
-            onFocusCard={() => {}}
-          />
-        </IntlProvider>,
-      )
-        .replace(/<[^>]+>/gu, " ")
-        .replace(/\s+/gu, " ");
+      return accessibleCreditText(
+        renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cards}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage={locale}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        ),
+      );
     }
     for (const side of ["runner", "corp"] as const) {
       const lookup = getPlayerView(taken, side).publicEvents.slice(-2);
@@ -107,8 +112,11 @@ it.each([
         side,
       );
       expect(upkeepText).toContain(cards[euroId]!.title);
-      expect(upkeepText).toContain("1");
+      expect(
+        getPlayerView(finished, side).publicEvents.at(-1)?.publicPayload
+          .territoryUpkeepCreditsPaid,
+      ).toBe(1);
+      expect(upkeepText).toMatch(/\b1\s*(?:credit|crédit)s?\b/i);
     }
-    expect(afterSearch).toBeGreaterThan(0);
   },
 );

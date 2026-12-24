@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
@@ -114,6 +115,10 @@ function nativeBoost() {
     clientKnownStateVersion: state.stateVersion,
   });
   if (!result.ok) throw Error(result.error.message);
+  expect(result.state.run?.encounteredIceId).toBe(f.ice);
+  const oldStrength = getPlayerView(before, "runner").run?.encounteredIce?.strength;
+  expect(typeof oldStrength).toBe("number");
+  expect(getPlayerView(result.state, "runner").run?.encounteredIce?.strength).toBe(oldStrength! + 4);
   expect(result.state.corp.clicks).toBe(before.corp.clicks);
   expect(result.state.corp.credits).toBe(before.corp.credits);
   assertReplay(before, result.state);
@@ -211,9 +216,9 @@ describe.each(["de", "en", "fr"] as const)(
         expect(item.title).toContain(presentations[622]!.title);
         expect(item.title).toContain("4");
         expect(item.actionUse).toBeUndefined();
-        expect(
-          formatChronicleEffectItems(event, viewer, presentations, translate),
-        ).toEqual([]);
+        expect(formatChronicleEffectItems(event, viewer, presentations, translate).some(effect =>
+          effect.title.includes(presentations[624]!.title) && effect.title.includes(presentations[622]!.title) && effect.title.includes("4"),
+        )).toBe(false);
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}
@@ -232,9 +237,10 @@ describe.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-        expect(html).toContain('data-card-id="624"');
-        expect(html).toContain('data-card-id="622"');
+        const visible = markupText(html);
+        expect(visible).toContain(presentations[624]!.title);
+        expect(visible).toContain(presentations[622]!.title);
+        expect(visible.split(item.title).length - 1).toBe(1);
       }
     });
 

@@ -59,6 +59,10 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(menu.match(/data-testid="card-action-button"/g)).toHaveLength(4);
       expect(new Set(actions.map((a) => a.actionId)).size).toBe(4);
+      // Danshi allows any amount from zero through three, bounded by tags held.
+      expect(actions.map(action => Number(action.payload?.removeTagAmount)).sort((a,b) => a-b)).toEqual(
+        [0, 1, 2, 3].filter(amount => amount <= state.runner.tags),
+      );
       for (const action of actions) {
         const n = Number(action.payload?.removeTagAmount);
         const tags = n === 1 ? "tag" : "tags";
@@ -87,9 +91,19 @@ it.each(["de", "en", "fr"] as const)(
         idempotencyKey: `danshi-${amount}`,
       });
       if (!result.ok) throw Error(result.error.code);
-      expect(result.state.runner.tags).toBe(3 - amount);
+      expect(result.state.runner.tags).toBe(state.runner.tags - amount);
+      expect(result.state.runner.credits).toBe(state.runner.credits);
+      expect(result.state.runner.clicks).toBe(state.runner.clicks - 1);
+      expect(result.state.runner.heap).toContain(source);
+      expect(result.state.runner.rig.resources).not.toContain(source);
       for (const side of ["runner", "corp"] as const) {
         const event = getPlayerView(result.state, side).publicEvents.at(-1)!;
+        expect(event.publicPayload).toMatchObject({
+          sourceDefinitionId: 370,
+          sourceTrashed: true,
+          removedTags: amount,
+          runnerTagsAfter: state.runner.tags - amount,
+        });
         for (const detailMode of ["simple", "full"] as const) {
           const html = render(
             <ChroniclePanel

@@ -29,6 +29,9 @@ it.each(["de", "en", "fr"] as const)(
       ]),
     );
     const f = scoreConcession();
+    expect(f.state.corp.scoreArea).toContain(f.source);
+    expect(f.state.corp.credits).toBe(f.before.corp.credits);
+    expect(concessionIncome(f.before)).toHaveLength(0);
     const native = getPlayerView(f.state, "corp");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const actions = view.legalActions.filter(
@@ -67,12 +70,19 @@ it.each(["de", "en", "fr"] as const)(
       expect(menu).toContain(label);
       expect(menu.match(/role="menuitem"/g)).toHaveLength(1);
     }
-    const state = apply(f.state, concessionIncome(f.state)[0]!);
+    const action = concessionIncome(f.state).find(action => action.source === f.source)!;
+    const state = apply(f.state, action);
+    expect(state.corp.credits).toBe(f.state.corp.credits + 2);
+    expect(state.corp.clicks).toBe(f.state.corp.clicks - 1);
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(state, side).publicEvents.slice(
         f.state.eventLog.length,
       );
       expect(events).toHaveLength(1);
+      expect(events[0]!.publicPayload).toMatchObject({
+        sourceDefinitionId: CONCESSION,
+        creditChanges: [{side: "corp", before: f.state.corp.credits, after: f.state.corp.credits + 2}],
+      });
       for (const detailMode of ["simple", "full"] as const) {
         const html = renderToStaticMarkup(
           <IntlProvider

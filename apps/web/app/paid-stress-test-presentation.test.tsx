@@ -1,4 +1,4 @@
-import { accessibleCreditText, markupText } from "../test-utils/markup";
+import { accessibleCreditText, markupElementTexts, markupAttributes } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -91,6 +91,15 @@ it.each(["de", "en", "fr"] as const)(
           mode === "replacement-pass" ? "pass" : option.id,
         );
       }
+      expect(completed.runner.heap).toContain(sources[0]!);
+      expect(Boolean(completed.winner)).toBe(flatline);
+      expect(completed.runner.credits).toBe(flatline ? 0 : 5);
+      if (opened.pendingChoice) expect(opened.runner.credits).toBe(state.runner.credits);
+      const handAfterPlay = state.runner.grip.length - 1;
+      const prevented = mode === "full" ? 2 : mode === "partial" || mode === "paid" ? 1 : 0;
+      expect(completed.runner.grip).toHaveLength(
+        replacement ? 0 : Math.max(0, handAfterPlay - (2 - prevented)),
+      );
       for (const snapshot of new Set([opened, completed])) {
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -123,18 +132,12 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
           );
-          const payouts = [
-            ...html.matchAll(
-              /<span[^>]*data-credit-amount="5"[^>]*><svg[\s\S]*?<\/svg><\/span>/g,
-            ),
-          ].map(([markup]) => markup);
+          const payouts = markupAttributes(html, "span", "data-credit-amount").filter(amount => amount === "5");
           if (snapshot === completed && !flatline) {
             expect(payouts).toHaveLength(1);
-            expect(payouts[0]).toContain('role="img"');
-            expect(payouts[0]).toContain(
-              `aria-label="5 ${locale === "de" ? "Credits" : locale === "en" ? "credits" : "crédits"}"`,
-            );
-            expect(markupText(payouts[0]!)).toBe("5");
+            const label = `5 ${locale === "de" ? "Credits" : locale === "en" ? "credits" : "crédits"}`;
+            expect(html).toMatch(new RegExp(`<span(?=[^>]*data-credit-amount="5")(?=[^>]*role="img")(?=[^>]*aria-label="${label}")[^>]*>`));
+            expect(markupElementTexts(html, "span", {name: "data-credit-amount", value: "5"})).toEqual(["5"]);
             expect(text).toMatch(/5.*(Credit|credit|crédit)/);
           } else {
             expect(payouts).toHaveLength(0);

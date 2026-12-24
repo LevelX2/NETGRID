@@ -12,6 +12,7 @@ import { expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { spacedMarkupText } from "../../test-utils/markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
@@ -23,7 +24,9 @@ const presentations = {
   },
 };
 const f = fixture("rd", "rd");
-let s = finishRun(accessSource(f));
+const accessed = accessSource(f);
+let s = finishRun(accessed);
+const beforeDamage = s;
 s = apply(
   s,
   offer(
@@ -32,6 +35,7 @@ s = apply(
     (a) => a.type === "start_run" && a.payload?.serverId === "archives",
   ),
 );
+const damaged = s;
 s = finishRun(s);
 s = apply(
   s,
@@ -45,19 +49,39 @@ it.each(
 )(
   "renders native Yank access, damage and expiry events for $side in $locale",
   ({ locale, side }) => {
-    const html = renderToStaticMarkup(
-      <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
-        <ChroniclePanel
-          events={getPlayerView(s, side).publicEvents}
-          side={side}
-          cardDetailsById={{}}
-          cardPresentationsById={presentations}
-          cardLanguage={locale === "de" ? "de" : "en"}
-          displayMode="text-card"
-          detailMode="simple"
-          onFocusCard={() => {}}
-        />
-      </IntlProvider>,
+    expect(accessed.run?.accessedCardId).toBe(f.source);
+    expect(
+      accessed.cardInstances[accessed.runner.identity]!.counters?.yank,
+    ).toBe(1);
+    expect(
+      (damaged.runner.coreDamage ?? 0) - (beforeDamage.runner.coreDamage ?? 0),
+    ).toBe(1);
+    expect(damaged.runner.heap.length - beforeDamage.runner.heap.length).toBe(
+      1,
+    );
+    expect(damaged.cardInstances[damaged.runner.identity]!.counters?.yank).toBe(
+      1,
+    );
+    expect(s.cardInstances[s.runner.identity]!.counters?.yank ?? 0).toBe(0);
+    const html = spacedMarkupText(
+      renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <ChroniclePanel
+            events={getPlayerView(s, side).publicEvents}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={presentations}
+            cardLanguage={locale === "de" ? "de" : "en"}
+            displayMode="text-card"
+            detailMode="simple"
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      ),
     );
     expect(html).toContain(locale === "de" ? "Hirnriss" : "Lobe Yank");
     expect(html).toContain(

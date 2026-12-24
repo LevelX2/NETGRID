@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -96,13 +97,23 @@ it.each([
       const zeroWall = binds.find(
         (a) => a.payload?.selectedSubtype === "wall",
       )!;
-      expect(lower.costs).toEqual([{ clicks: 1, credits: 2 }]);
+      expect(
+        lower.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+      ).toBe(1);
+      expect(
+        lower.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      ).toBe(2);
       expect(actionButtonLabel(lower, catalog, locale)).toContain("−1");
       for (const [a, subtype] of [
         [zeroGate, gates],
         [zeroWall, walls],
       ] as const) {
-        expect(a.costs).toEqual([{ clicks: 2, credits: 2 }]);
+        expect(a.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(
+          2,
+        );
+        expect(
+          a.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+        ).toBe(2);
         const label = actionButtonLabel(a, catalog, locale);
         expect(label).toContain(subtype);
         expect(label).toContain(base);
@@ -112,6 +123,10 @@ it.each([
     const zero = arasakaRun(f.state, f.source, "wall")!;
     const d = apply(f.state, "runner", (a) => a.actionId === delta.actionId);
     const z = apply(f.state, "runner", (a) => a.actionId === zero.actionId);
+    expect(d.runner.credits).toBe(f.state.runner.credits - 2);
+    expect(d.runner.clicks).toBe(f.state.runner.clicks - 1);
+    expect(z.runner.credits).toBe(f.state.runner.credits - 2);
+    expect(z.runner.clicks).toBe(f.state.runner.clicks - 2);
     const c = corpTrashArasakaFixture();
     const triggered = apply(
       c.corp,
@@ -122,43 +137,54 @@ it.each([
       (a) => a.id !== "decline",
     )!;
     const visible = getPlayerView(triggered, "corp").pendingChoice!;
-    expect(visible.presentationKey).toBe("runner_license_breaker_trash");
+    expect(visible.sourceCardDefinitionId).toBe(
+      c.corp.cardInstances[c.source]!.definitionId,
+    );
     const word = { de: "kostenlos", en: "for free", fr: "gratuitement" }[
       locale
     ];
     expect(choicePromptPresentationLabel(visible, locale, catalog)).toContain(
       word,
     );
-    const pair = visible.options.find((o) => o.value !== "decline")!;
+    const pair = visible.options.find((o) => o.id === option.id)!;
     expect(
       choiceOptionPresentationLabel(visible, pair, locale, catalog),
     ).toContain(word);
-    expect(
-      choiceOptionPresentationLabel(visible, pair, locale, catalog),
-    ).toContain(" + ");
+    const selected = String(option.value).split(",");
+    expect(selected).toHaveLength(2);
+    for (const id of selected) {
+      expect(
+        choiceOptionPresentationLabel(visible, pair, locale, catalog),
+      ).toContain(catalog[triggered.cardInstances[id]!.definitionId]!.title);
+    }
     expect(
       getPlayerView(triggered, "runner").pendingChoice?.options ?? [],
     ).toHaveLength(0);
     const yes = applyChoice(triggered, "corp", option.id);
     const no = applyChoice(triggered, "corp", "decline");
+    for (const id of c.models) {
+      expect(yes.runner.heap.includes(id)).toBe(selected.includes(id));
+      expect(yes.runner.rig.programs.includes(id)).toBe(!selected.includes(id));
+      expect(no.runner.rig.programs).toContain(id);
+    }
     for (const side of ["runner", "corp"] as const) {
       const chronicle = (s: GameState) =>
-        renderToStaticMarkup(
-          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-            <ChroniclePanel
-              events={getPlayerView(s, side).publicEvents.slice(-7)}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={catalog}
-              displayMode="text-card"
-              detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        )
-          .replace(/<[^>]+>/gu, " ")
-          .replace(/\s+/gu, " ");
+        spacedMarkupText(
+          renderToStaticMarkup(
+            <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+              <ChroniclePanel
+                events={getPlayerView(s, side).publicEvents.slice(-7)}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={catalog}
+                displayMode="text-card"
+                detailMode="full"
+                cardLanguage={locale === "de" ? "de" : "en"}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
       expect(chronicle(d)).toContain(title);
       expect(chronicle(d)).toContain(deltaPhrase);
       expect(chronicle(z)).toContain(walls);

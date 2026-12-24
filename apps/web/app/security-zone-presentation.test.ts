@@ -58,16 +58,23 @@ it.each(["de", "en", "fr"] as const)(
     expect(
       choice.options.map((o) =>
         choiceOptionPresentationLabel(choice, o, locale, titles, view),
-      ),
+      ).sort(),
     ).toEqual([
       actionPresentationText(locale, "choicePayFortTrashDamage", {
         credits: 1,
         amount: 1,
       }),
       actionPresentationText(locale, "choiceDeclineFortTrashDamage"),
-    ]);
+    ].sort());
     const paid = applyChoice(offered, "corp", "pay_damage");
     const declined = applyChoice(offered, "corp", "decline");
+    expect(offered.corp.archives).toContain(f.target);
+    expect(offered.corp.credits).toBe(target.corp.credits);
+    expect(offered.pendingChoice?.sourceCardInstanceId).toBe(f.sources[0]);
+    expect(paid.corp.credits).toBe(offered.corp.credits - 1);
+    expect(paid.runner.grip).toHaveLength(offered.runner.grip.length - 1);
+    expect(declined.corp.credits).toBe(offered.corp.credits);
+    expect(declined.runner.grip).toEqual(offered.runner.grip);
     const source = titles[626]!.title;
     for (const side of ["corp", "runner"] as const) {
       for (const [state, expected] of [
@@ -76,11 +83,12 @@ it.each(["de", "en", "fr"] as const)(
         [declined, "Declined"],
       ] as const) {
         const pub = getPlayerView(state, side).publicEvents.at(-1)!;
-        expect(
-          pub.publicPayload.resolvedEffects?.some(
-            (effect) => effect.kind === "fort_trash_damage",
-          ),
-        ).toBe(true);
+        const effect = pub.publicPayload.resolvedEffects?.find((effect) => effect.kind === "fort_trash_damage");
+        expect(effect?.sourceDefinitionId).toBe(626);
+        expect(effect?.serverId).toBe("r1");
+        expect(effect?.reason).toBe(expected.toLowerCase());
+        expect(effect?.amount).toBe(1);
+        expect(effect?.paidCredits ?? 0).toBe(expected === "Paid" ? 1 : 0);
         expect(
           [
             formatChronicleEvent(pub, side, {

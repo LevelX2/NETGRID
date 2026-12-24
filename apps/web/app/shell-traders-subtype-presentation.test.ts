@@ -47,13 +47,17 @@ it.each(["de", "en", "fr"] as const)(
     const view = getPlayerView(state, "runner");
     const offer = buildMatchPlayerOffer(view);
     const choice = offer.pendingChoice!;
-    const labels = ["Code Gate", "Sentry", "Wall"];
+    const labels = { code_gate: "Code Gate", sentry: "Sentry", wall: "Wall" } as const;
     for (const shown of [view.pendingChoice!, choice]) {
-      expect(
-        shown.options.map((o) =>
-          choiceOptionPresentationLabel(shown, o, locale).split(" · ").at(-1),
-        ),
-      ).toEqual(labels);
+      expect(shown.options.map((o) => o.metadata?.delayedInstallSubtype).sort()).toEqual(Object.keys(labels).sort());
+      for (const option of shown.options) {
+        const mode = option.metadata?.delayedInstallSubtype as keyof typeof labels;
+        const label = choiceOptionPresentationLabel(shown, option, locale);
+        expect(label).toContain(labels[mode]);
+        for (const other of Object.keys(labels) as Array<keyof typeof labels>) {
+          if (other !== mode) expect(label).not.toContain(labels[other]);
+        }
+      }
     }
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
@@ -69,7 +73,8 @@ it.each(["de", "en", "fr"] as const)(
         throw e;
       },
     }) as unknown as ChronicleTranslate;
-    for (const [index, option] of choice.options.entries()) {
+    for (const option of choice.options) {
+      const mode = option.metadata?.delayedInstallSubtype as keyof typeof labels;
       const result = applyMatchActionOffer(state, {
         matchId: state.matchId,
         side: "runner",
@@ -77,13 +82,18 @@ it.each(["de", "en", "fr"] as const)(
           .actionId,
         clientKnownStateVersion: state.stateVersion,
         clientKnownMatchVersion: 0,
-        idempotencyKey: "mode-" + index,
+        idempotencyKey: "mode-" + mode,
         selectedChoices: {
           choiceId: choice.choiceId,
           selectedOptionIds: [option.id],
         },
       });
       if (!result.ok) throw Error(result.error.message);
+      expect(result.state.runner.rig.programs).toContain(target);
+      expect(result.state.cardInstances[target]!.selectedSubtype).toBe(mode);
+      expect(result.state.cardInstances[target]!.counters?.shell ?? 0).toBe(0);
+      expect(result.state.runner.rig.resources).toContain(source);
+      expect(result.state.pendingChoice).toBeUndefined();
       for (const side of ["runner", "corp"] as const) {
         const titles = getPlayerView(result.state, side)
           .publicEvents.slice(-2)
@@ -101,7 +111,8 @@ it.each(["de", "en", "fr"] as const)(
         expect(titles[0]).toMatch(
           /Installationswahl|installation choice|choix d’installation/,
         );
-        expect(titles[1]).toContain(labels[index]!);
+        expect(titles[1]).toContain(labels[mode]);
+        for (const other of Object.keys(labels) as Array<keyof typeof labels>) if (other !== mode) expect(titles[1]).not.toContain(labels[other]);
       }
     }
   },

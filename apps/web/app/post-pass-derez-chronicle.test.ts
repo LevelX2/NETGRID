@@ -5,6 +5,7 @@ import { createTranslator } from "use-intl/core";
 import { afterEach, expect, it, vi } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
+import { spacedMarkupText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { postPassDerezFixture } from "../../../tests/maintenance-window/polymorph/quote-fixture";
 import { apply } from "../../../tests/maintenance-window/repair-reactive-group/fixture";
@@ -36,6 +37,15 @@ it.each(["de", "en", "fr"] as const)(
     for (const definition of [686, 37]) {
       const f = postPassDerezFixture(definition),
         after = apply(f.state, f.action);
+      expect(f.state.cardInstances[f.outer]?.rezzed).toBe(true);
+      expect(after.cardInstances[f.outer]?.rezzed).toBe(false);
+      expect(after.run?.runId).toBe(f.state.run?.runId);
+      expect(after.runner.credits).toBe(
+        f.state.runner.credits - (definition === 686 ? 2 : 0),
+      );
+      if (definition === 686)
+        expect(after.cardInstances[f.source]?.maintenance).toBe(true);
+      else expect(after.runner.heap).toContain(f.source);
       for (const side of ["runner", "corp"] as const) {
         const event = getPlayerView(after, side).publicEvents.at(-1)!;
         expect(event.publicPayload).toMatchObject({
@@ -93,8 +103,9 @@ it.each(["de", "en", "fr"] as const)(
             }),
           }),
         );
-        expect(html).toContain(titles[definition]!.title);
-        expect(html).toContain(titles[446]!.title);
+        const visible = spacedMarkupText(html);
+        expect(visible).toContain(titles[definition]!.title);
+        expect(visible).toContain(titles[446]!.title);
         expect(JSON.stringify(event)).not.toContain("runnerPostPassDerezQuote");
       }
     }
@@ -124,6 +135,11 @@ it.each([0, 5])(
     );
     const f = postPassDerezFixture(686),
       after = apply(f.state, f.action);
+    // Synthetic cost parameter above, actual native source/target unchanged.
+    expect(after.runner.credits).toBe(f.state.runner.credits - amount);
+    expect(after.cardInstances[f.outer]?.rezzed).toBe(false);
+    expect(after.cardInstances[f.source]?.maintenance).toBe(true);
+    expect(after.run?.runId).toBe(f.state.run?.runId);
     for (const locale of ["de", "en", "fr"] as const) {
       const translate = createTranslator({
         locale,
@@ -149,7 +165,7 @@ it.each([0, 5])(
           translate,
           cardPresentationsById: titles,
         });
-        expect(item.title).toContain(String(amount));
+        expect(item.title).toMatch(new RegExp(`\\b${amount}\\b`));
         expect(item.title).toContain(titles[446]!.title);
       }
     }

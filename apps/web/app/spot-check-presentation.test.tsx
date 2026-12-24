@@ -78,11 +78,11 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      for (const [index, action] of actions.entries()) {
+      for (const action of actions) {
         const expected = actionPresentationText(
           locale,
           "actionInstallProtectServerPosition",
-          { server: locale === "fr" ? "QG" : "HQ", position: index + 1 },
+          { server: locale === "fr" ? "QG" : "HQ", position: Number(action.payload?.iceInstallIndex) + 1 },
         );
         expect(menu).toContain(expected);
         for (const label of [
@@ -107,6 +107,7 @@ it.each(["de", "en", "fr"] as const)(
           a.payload?.iceInstallIndex === 1,
       ),
     );
+    expect(installed.corp.servers.find((s) => s.id === "hq")!.ice[1]).toBe(f.source);
     for (const side of ["corp", "runner"] as const) {
       const event = getPlayerView(installed, side).publicEvents.at(-1)!;
       const label = formatChronicleEvent(event, side, {
@@ -147,7 +148,14 @@ it.each(["de", "en", "fr"] as const)(
               ),
             ).toMatch(/2 (Karten|cards|cartes)/);
           }
+        expect(opened.corp.credits).toBe(f.state.corp.credits + (draws ? 0 : creditAmount));
+        expect(opened.corp.hq.slice().sort()).toEqual(f.state.corp.hq.slice().sort());
         const ended = draws ? finishRun(choose(opened, "draw_2")) : opened;
+        expect(ended.corp.hq).toHaveLength(opened.corp.hq.length + (draws ? 2 : 0));
+        for (const id of ended.corp.hq.filter((id) => !opened.corp.hq.includes(id))) {
+          expect(opened.corp.rd).toContain(id);
+          expect(ended.corp.rd).not.toContain(id);
+        }
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(ended, side).publicEvents.slice(
             f.state.eventLog.length,
@@ -157,6 +165,7 @@ it.each(["de", "en", "fr"] as const)(
             .publicPayload.resolvedEffects!.find(
               (e) => e.subroutineType === "roll_die_credit_or_optional_draw",
             )!;
+          expect([2,4,6].includes(effect.dieRoll!)).toBe(!draws);
           for (const detailMode of ["simple", "full"] as const) {
             const html = renderToStaticMarkup(
               <IntlProvider
@@ -196,6 +205,7 @@ it.each(["de", "en", "fr"] as const)(
       const fixture = nativeRewardFixture(kind);
       const ended = roll(fixture.state);
       expect(ended.pendingChoice).toBeUndefined();
+      expect(ended.runner.grip).toHaveLength(fixture.state.runner.grip.length - (kind === "damage" ? 2 : 0));
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(ended, side).publicEvents;
         const rez = events.find((event) => event.type === "rez_ice")!;
@@ -217,6 +227,7 @@ it.each(["de", "en", "fr"] as const)(
             (item) => item.subroutineType === "random_damage",
           )!;
         expect(effect.randomDamageApplied).toBe(kind === "damage");
+        expect(effect.dieRoll! >= 4).toBe(kind === "damage");
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}
@@ -299,6 +310,7 @@ it.each(["de", "en", "fr"] as const)(
               .printedSubroutineDrawDeclined,
           ).toBe(true);
         }
+        expect(after.corp.hq).toHaveLength(opened.corp.hq.length + (kind === "draw" ? amount : 0));
         const ended = finishRun(after);
         for (const side of ["corp", "runner"] as const) {
           const openEvent = getPlayerView(opened, side).publicEvents.at(-1)!;

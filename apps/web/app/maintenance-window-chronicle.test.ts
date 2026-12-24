@@ -162,7 +162,14 @@ describe("Maintenance Window ability chronicle", () => {
           : count === 0
             ? ["overload_zero"]
             : state.corp.hq.slice(0, count === "pending" ? 1 : count);
+      expect(state.pendingChoice?.sourceCardInstanceId).toBe(f.installed[674]![0]);
       const after = chooseCards(state, targets);
+      const moved = typeof count === "number" ? count : count === "pending" ? 1 : 0;
+      for (const target of targets.filter(id => id !== "overload_zero")) {
+        expect(after.corp.hq).not.toContain(target);
+        expect(after.corp.rd.slice(-moved)).toContain(target);
+      }
+      if (moved === 0) expect([...after.corp.hq].sort()).toEqual([...before.corp.hq].sort());
       const key =
         count === "pass"
           ? "hqBottomPassed"
@@ -186,8 +193,15 @@ describe("Maintenance Window ability chronicle", () => {
           expect(opened.title).toBe(
             ctx.translate("details.hqBottomStarted", { subject, source }),
           );
+          const publicResult = getPlayerView(after, side).publicEvents.at(-1)!;
+          expect(publicResult.publicPayload).toMatchObject({
+            sourceDefinitionId: 674,
+            movedCount: moved,
+            corpHqBottomUsed: count !== "pass",
+            corpHqBottomDrawPending: count === "pending",
+          });
           const result = formatChronicleEvent(
-            getPlayerView(after, side).publicEvents.at(-1)!,
+            publicResult,
             side,
             ctx,
           );

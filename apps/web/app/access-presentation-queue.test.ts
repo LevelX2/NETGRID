@@ -17,10 +17,17 @@ describe("access presentation queue", () => {
     ];
 
     expect(
-      appendPendingAccessPresentationEvents([], incoming, []).map(
-        (event) => event.eventId,
-      ),
-    ).toEqual([12, 13, 14, 15]);
+      appendPendingAccessPresentationEvents([], incoming, []).map((event) => ({
+        eventId: event.eventId,
+        cardDefinitionId: event.publicPayload.cardDefinitionId,
+        accessIndex: event.publicPayload.accessIndex,
+      })),
+    ).toEqual([
+      { eventId: 12, cardDefinitionId: 9143, accessIndex: 0 },
+      { eventId: 13, cardDefinitionId: 9144, accessIndex: 1 },
+      { eventId: 14, cardDefinitionId: 9143, accessIndex: 2 },
+      { eventId: 15, cardDefinitionId: 9144, accessIndex: 3 },
+    ]);
   });
 
   it("retains an access when later unrelated events arrive", () => {

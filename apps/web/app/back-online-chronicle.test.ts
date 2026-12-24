@@ -45,6 +45,9 @@ it.each(["de", "en", "fr"] as const)(
     const ice = putCorpIceOnServer(f.state, "hq", 461);
     f.state.cardInstances[ice]!.rezzed = true;
     f.state.cardInstances[ice]!.faceup = true;
+    const other = putCorpIceOnServer(f.state, "rd", 663);
+    f.state.cardInstances[other]!.rezzed = true;
+    f.state.cardInstances[other]!.faceup = true;
     let state = apply(
       f.state,
       "runner",
@@ -55,11 +58,25 @@ it.each(["de", "en", "fr"] as const)(
       actionPresentationText(locale, "choicePromptNormalMaintenanceIceWear"),
     );
     expect(
-      choiceOptionPresentationLabel(choice, choice.options.at(-1)!, locale),
+      choiceOptionPresentationLabel(choice, choice.options.find(option => option.id === "decline")!, locale),
     ).toBe(actionPresentationText(locale, "choiceDecline"));
+    expect(state.pendingChoice?.sourceCardInstanceId).toBe(f.wear[0]);
+    expect(state.pendingChoice?.options.map(option => option.id).sort()).toEqual([ice, other, "decline"].sort());
     state = applyChoice(state, "runner", ice);
+    expect(state.cardInstances[ice]!.counters?.strain).toBe(2);
+    expect(state.cardInstances[other]!.counters?.strain ?? 0).toBe(0);
+    expect(state.runner.heap).toContain(f.wear[0]);
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.runnerTurnFlags?.bonusRunPending).toBe(true);
+    expect(state.runnerTurnFlags?.maintenanceBonusRunSource).toBe(694);
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(state, side).publicEvents.at(-1)!;
+      expect(event.publicPayload).toMatchObject({
+        normalMaintenanceWearSourceDefinitionId: 1257,
+        normalMaintenanceWearTargetDefinitionId: 461,
+        normalMaintenanceWearAccepted: true,
+        normalMaintenanceRunSourceDefinitionId: 694,
+      });
       expect(shouldSuppressChronicleEventItem(event)).toBe(false);
       const title = formatChronicleEvent(event, side, context).title;
       expect(title).toContain(

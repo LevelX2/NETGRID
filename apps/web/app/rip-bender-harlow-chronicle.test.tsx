@@ -1,4 +1,5 @@
-import { getPlayerView } from "@netgrid/engine";
+import { accessibleCreditText } from "../test-utils/markup";
+import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -30,19 +31,37 @@ it.each([
       ]),
     );
     for (const [indexes, tax] of [
-      ["0,3", 2],
-      ["3", 0],
+      [[0, 3], 2],
+      [[3], 0],
     ] as const) {
-      const next = apply(
-        encounter,
-        "runner",
+      const offer = getLegalActions(encounter, "runner").find(
         (a) =>
           a.type === "break_subroutine" &&
           a.source === breaker &&
-          a.subroutineIndexes?.join(",") === indexes,
+          a.subroutineIndexes?.length === indexes.length &&
+          indexes.every((index) => a.subroutineIndexes!.includes(index)),
+      )!;
+      expect(offer.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(
+        1 + tax,
+      );
+      const next = apply(
+        encounter,
+        "runner",
+        (a) => a.actionId === offer.actionId,
+      );
+      expect(next.runner.credits).toBe(encounter.runner.credits - (1 + tax));
+      expect([...next.run!.brokenSubroutineIndexes].sort()).toEqual(
+        [...indexes].sort(),
       );
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(next, side).publicEvents.slice(-1);
+        expect(
+          events[0]!.publicPayload.breakSubroutineSelectedAdditionalCost ?? 0,
+        ).toBe(tax);
+        expect(
+          events[0]!.publicPayload
+            .breakSubroutineSelectedCostSourceDefinitionIds,
+        ).toBe(tax ? String(bender) : undefined);
         for (const detailMode of ["simple", "medium", "full"] as const) {
           const markup = renderToStaticMarkup(
             <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -58,18 +77,13 @@ it.each([
               />
             </IntlProvider>,
           );
-          const text = markup
-            .replace(/<[^>]+>/gu, " ")
-            .replace(/\s+/gu, " ")
-            .replace(/\s+([:.;])/gu, "$1");
+          const text = accessibleCreditText(markup);
           if (tax)
             expect(text).toContain(
               t("details.breakSelectiveSurcharge", {
                 source: cards[bender]!.title,
                 amount: tax,
-              })
-                .replace(/\s+([:.;])/gu, "$1")
-                .replace(/ (?:credits?|crédits?)\b/giu, ""),
+              }),
             );
           else expect(text).not.toContain(cards[bender]!.title);
         }

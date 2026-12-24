@@ -33,9 +33,19 @@ describe("chronicle system and start-turn grouping", () => {
       actor: "runner",
     });
     expect(item ? chronicleItemBelongsToSystemSetup(item) : null).toBe(false);
-    expect(
-      item ? chronicleStartTurnEffectGroupFromEvent(endTurn, 1, item) : null,
-    ).toEqual({ label: "Zug 2 - Runner", kind: "runner" });
+    const group = chronicleStartTurnEffectGroupFromEvent(endTurn, 1, item!);
+    expect(group?.kind).toBe("runner");
+    expect(group?.label).toMatch(/\b2\b/);
+    const notStart = event("end_turn", {
+      ...endTurn.publicPayload,
+      resolvedEffects: [{ effectId: 0, kind: "public_start_effect", visibility: "public",
+        side: "runner", amount: 1, reason: "unrelated_effect",
+        sourceDefinitionId: "public_start_card", sourceTitle: "Public Start Card" }],
+    });
+    expect(chronicleStartTurnEffectGroupFromEvent(notStart, 1, item!)).toBeNull();
+    expect(chronicleStartTurnEffectGroupFromEvent(endTurn, 1, {
+      ...item!, title: "Cosmetic revised text",
+    })?.kind).toBe("runner");
   });
 
   it("keeps mulligan setup decisions in the system group", () => {

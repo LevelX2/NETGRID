@@ -1,7 +1,10 @@
+import { markupAttributes } from "../../test-utils/markup";
+import { createTranslator } from "use-intl/core";
+import * as zone from "../game-board/ZoneFrame";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -76,22 +79,31 @@ describe.each(["de", "en", "fr"] as const)(
     it.each(["runner", "corp"] as const)(
       "keeps all four fort types on a run group for viewer %s",
       (viewer) => {
-        for (const [serverId, serverLabel, icon] of targets) {
+        // Synthetic events deliberately exercise each public fort binding.
+        const t = createTranslator({ locale, messages: messages[locale], namespace: "Chronicle" });
+        const zoneT = createTranslator({ locale, messages: messages[locale], namespace: "Board.zone" });
+        for (const [serverId, serverLabel] of targets) {
           const events = [
             event(1, "gain_credit", { gainedCredits: 1 }),
             event(2, "start_run", { serverId, serverLabel }),
             event(3, "jack_out", { jackOutBeforeAccess: true }),
           ];
-          const original = structuredClone(events);
-          const html = render(events, locale, viewer);
-          const headings = runHeadings(html);
-          expect(headings).toHaveLength(1);
-          expect(headings[0]).toContain("chronicleRunServerIcon");
-          expect(headings[0]).toContain(icon);
-          expect(headings[0]).toContain('aria-expanded="true"');
-          expect(headings[0]).toContain("lucide-chevron-up");
-          expect(html.match(/chronicleRunServerIcon/gu)).toHaveLength(1);
-          expect(events).toEqual(original);
+          const runIdentity = () => ({ id: events[1]!.eventId, serverId: events[1]!.publicPayload.serverId });
+          const original = runIdentity();
+          const spy = vi.spyOn(zone, "ZoneIdentityIcon");
+          try {
+            const html = render(events, locale, viewer);
+            const expectedKind = serverId === "r7" ? "remote" : serverId;
+            const expectedLabel = serverId === "r7" ? `${t("server.remote")} 7` : t(`server.${serverId}`);
+            const group = t("group.run", { server: expectedLabel });
+            const icons = spy.mock.calls.map(([props]) => props).filter(props => props.label === group);
+            expect(icons.map(props => props.kind)).toEqual([expectedKind]);
+            expect(markupAttributes(html, "button", "aria-label").filter(label => label === t("panel.collapseGroup", { group }))).toHaveLength(1);
+            expect(markupAttributes(html, "span", "aria-label").filter(label => label === zoneT("icon", { label: group }))).toHaveLength(1);
+            expect(runIdentity()).toEqual(original);
+          } finally {
+            spy.mockRestore();
+          }
         }
       },
     );

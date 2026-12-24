@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   encounter,
@@ -34,6 +35,7 @@ it.each(
       (a) => a.subroutineIndexes?.length === 2,
     )!;
     const after = apply(f.current, two);
+    expect(after.runner.credits).toBe(f.current.runner.credits - 3);
     const events = getPlayerView(after, side).publicEvents;
     const receipt = events.find(
       (e) => e.publicPayload.breakAbilityUseAdditionalCost === 2,
@@ -46,7 +48,7 @@ it.each(
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[receipt!]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -57,21 +59,16 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain("Zombie");
+    const line = accessibleCreditText(html).replace(/\s+/gu, " ");
+    expect(line).toContain("Zombie");
     const title = locale === "de" ? "Unendlicher Spaß" : "Infinity Jest";
     const payment = {
       de: "2 zusätzliche Credits",
       en: "2 extra credits",
       fr: "2 crédits",
     }[locale];
-    const breakLine = html
-      .split("<strong>")
-      .find((line) =>
-        line.split("</strong>")[0]?.includes('data-credit-amount="3"'),
-      )
-      ?.split("</strong>")[0];
-    expect(breakLine).toContain(`>${title}</button>`);
-    expect(breakLine).toContain(`aria-label="${payment}"`);
-    expect(breakLine).toContain('data-credit-amount="2"');
+    expect(line).toContain(title);
+    expect(line).toContain(payment);
+    expect(line).toMatch(/\b3 (?:Credits?|credits?|crédits?)\b/u);
   },
 );

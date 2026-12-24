@@ -41,16 +41,21 @@ it.each(["de", "en", "fr"] as const)(
       "tag_tax_pay",
       "draw",
     ] as const) {
-      let state, start, source, drawn: string | undefined;
+      let state, start, source;
+      let hiddenDraws: string[] = [];
       const baseDraw = supply.engine.abilities[0]!.effects[0]!.amount;
       if (mode === "draw") {
         state = corpFixture(628, 10);
         start = state.eventLog.length;
         source = 628;
-        drawn = state.corp.rd[0];
+        hiddenDraws = state.corp.rd.slice(0, baseDraw);
         const before = state.corp.rd.length;
         state = apply(state, operation(state, 628)!);
         expect(state.corp.rd).toHaveLength(before - baseDraw);
+        for (const id of hiddenDraws) {
+          expect(state.corp.hq).toContain(id);
+          expect(state.corp.rd).not.toContain(id);
+        }
       } else {
         const damage = mode.startsWith("damage"),
           f = fixture(
@@ -80,12 +85,9 @@ it.each(["de", "en", "fr"] as const)(
         } else {
           state = chooseValue(chooseValue(state, 0), 0);
           expect(state.runner.tags).toBe(1);
-          expect(state.pendingChoice?.presentationKey).toBe(
-            "run_tag_receipt_removal",
-          );
           const remove = mode !== "tag_pass";
           source = 678;
-          drawn = state.runner.stack[0];
+          hiddenDraws = state.runner.stack.slice(0, 1);
           const before = state.runner.stack.slice();
           state = chooseValue(state, remove ? 1 : 0);
           expect(state.runner.tags).toBe(remove ? 0 : 1);
@@ -148,10 +150,9 @@ it.each(["de", "en", "fr"] as const)(
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|resolved a choice|résolu un choix/i,
         );
-        expect(html).not.toContain('"runnerPreventionQuote"');
-        if (drawn) {
-          expect(html).not.toContain(drawn);
-          expect(JSON.stringify(events)).not.toContain(drawn);
+        for (const id of hiddenDraws) {
+          expect(html).not.toContain(id);
+          expect(JSON.stringify(events)).not.toContain(id);
         }
       }
     }

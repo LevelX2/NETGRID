@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
 
+import { createElement, type ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { DeckEditorPanel } from "./DeckEditorPanel";
+import en from "../../messages/en.json";
 import { describe, expect, it, vi } from "vitest";
 
 import { deckEditorControls } from "./deck-editor-controls";
@@ -10,15 +15,41 @@ const panelSource = readFileSync(
   "utf8",
 );
 
+function renderCopyPanel(phase: "loading" | "error", account: boolean) {
+  const props: ComponentProps<typeof DeckEditorPanel> = {
+    ...deckEditorControls("list", vi.fn(), initialDeckLibraryFilters(), vi.fn(), vi.fn(), account, vi.fn(async () => true)),
+    localDecks: [], selectedDeck: null, selectedDeckDirty: false, storagePath: "",
+    validation: null, validatedSnapshot: null, playableCards: [], cardDetailsById: {},
+    catalogStatus: "ready", onRetryCatalog: vi.fn(), importText: "", exportText: "",
+    onCreateEmpty: vi.fn(), onSelectDeck: vi.fn(), onUpdateDeck: vi.fn(), onSave: vi.fn(),
+    onUpdateQuantity: vi.fn(), onDuplicate: vi.fn(), onDelete: vi.fn(), onValidate: vi.fn(),
+    onUseForMatch: vi.fn(), onExport: vi.fn(), onImportText: vi.fn(), onImport: vi.fn(),
+    standardDecks: [], standardDeckCatalogPhase: phase,
+  };
+  return renderToStaticMarkup(createElement(IntlProvider, {
+    locale: "en", messages: en, timeZone: "UTC",
+    children: createElement(DeckEditorPanel, props),
+  }));
+}
+
 describe("standard deck copy UI contract", () => {
   it("keeps the copy entry visible for signed-in players while the catalog loads or fails", () => {
-    expect(panelSource).toContain("{onCopyStandard ? (");
-    expect(panelSource).not.toContain(
-      "{onCopyStandard && standardDecks.length > 0 ? (",
-    );
-    expect(panelSource).toContain("disabled={standardDecks.length === 0}");
-    expect(panelSource).toContain('t("standardLoading")');
-    expect(panelSource).toContain('t("standardErrorSentence")');
+    const labels = en.Decks.editor;
+    const findButton = (html: string, label: string) =>
+      [...html.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)]
+        .filter(([tag]) => tag.replace(/<[^>]+>/g, "").trim() === label);
+    for (const phase of ["loading", "error"] as const) {
+      const label = phase === "loading" ? labels.standardLoading : labels.copyStandard;
+      const markup = renderCopyPanel(phase, true);
+      const copy = findButton(markup, label);
+      expect(copy).toHaveLength(1);
+      expect(copy[0]![0].split(">")[0]).toMatch(/\bdisabled(?:=|\s|$)/);
+      expect(findButton(renderCopyPanel(phase, false), label)).toHaveLength(0);
+      if (phase === "error") {
+        expect(markup.replace(/<[^>]+>/g, "")).toContain(labels.standardErrorSentence);
+        expect(findButton(markup, labels.retry)).toHaveLength(1);
+      }
+    }
     expect(panelSource).toContain("onClick={onReloadStandardDecks}");
   });
 

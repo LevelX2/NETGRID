@@ -1,4 +1,4 @@
-import { markupText } from "../test-utils/markup";
+import { markupText, markupElementTexts } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -110,11 +110,7 @@ it.each(["de", "en", "fr"] as const)(
           onAction={() => {}}
         />,
       );
-      const menus = [
-        ...html.matchAll(
-          /<button\b[^>]*role="menuitem"[^>]*>(.*?)<\/button>/gs,
-        ),
-      ].map((m) => markupText(m[1]!));
+      const menus = markupElementTexts(html, "button", { name: "role", value: "menuitem" });
       expect(menus).toHaveLength(3);
       expect(menus.join(" ")).toContain("ICE 1");
       expect(menus.join(" ")).toContain("4");
@@ -143,7 +139,15 @@ it.each(["de", "en", "fr"] as const)(
       expect(
         getPlayerView(opened, "runner").pendingChoice?.options ?? [],
       ).toHaveLength(0);
+      expect(opened.corp.archives).toContain(sacrifice);
+      expect(opened.corp.credits).toBe(f.state.corp.credits - 4);
+      expect(opened.pendingChoice?.options.some((o) => o.value === f.target + ":1")).toBe(true);
       const done = place(opened, f.target);
+      expect(done.cardInstances[f.target]!.advancementCounters).toBe(
+        opened.cardInstances[f.target]!.advancementCounters + 1,
+      );
+      expect(done.corp.servers.find((s) => s.id === "r1")?.root).toContain(f.target);
+      expect(done.pendingChoice).toBeUndefined();
       for (const snapshot of [opened, done])
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -173,6 +177,8 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).toContain("4");
           if (snapshot === done) expect(text).toMatch(/1 (auf|on|sur)/);
           expect(html).not.toContain(f.target);
+          expect(html).not.toMatch(/\/api\/card-images\/426(?:\b|\/)/);
+          expect(events.some((e) => JSON.stringify(e.publicPayload).includes('"'+f.target+'"'))).toBe(false);
         }
     }
     const install = fixture(false);

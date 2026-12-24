@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import {
   gravekeeper,
   gravekeeperFixture,
@@ -47,7 +48,9 @@ it.each(
       "runner",
       (a) => a.type === "pump_breaker" && a.source === f.breaker,
     );
+    expect(s.cardInstances[f.breaker]?.counters?.rip ?? 0).toBe(0);
     s = apply(s, "runner", (a) => a.type === "continue_run");
+    expect(s.cardInstances[f.breaker]?.counters?.rip).toBe(1);
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -73,6 +76,8 @@ it.each(
       const conditional = event.publicPayload.resolvedEffects!.find(
         (e) => e.subroutineType === "end_the_run_if_runner_icebreaker_counter",
       )!;
+      expect(conditional.endedRun).toBe(false);
+      expect(counter.addedCounterAmount).toBe(1);
       const first = formatSemanticChronicleEffect(
         event,
         conditional,
@@ -144,6 +149,10 @@ it.each(
         a.payload?.runnerAbility === "remove_icebreaker_rip_counter" &&
         a.source === paid.breaker,
     );
+    expect(pumped.cardInstances[f.breaker]?.counters?.rip ?? 0).toBe(0);
+    expect(marked.cardInstances[f.breaker]?.counters?.rip).toBe(1);
+    expect(paid.before.cardInstances[paid.breaker]?.counters?.rip).toBe(1);
+    expect(cleared.cardInstances[paid.breaker]?.counters?.rip ?? 0).toBe(0);
     const titles = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -175,7 +184,7 @@ it.each(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+          const text = spacedMarkupText(html);
           expect(text).toContain(operation);
           expect(text).toContain(total);
           expect(text).toContain(titles[breakerId]!.title);
@@ -228,7 +237,14 @@ it.each(["de", "en", "fr"] as const)(
       ]),
     );
     for (const withBreakers of [false, true]) {
-      const next = startRdAccess(patternDevelopmentSetup(withBreakers).state);
+      const f = patternDevelopmentSetup(withBreakers);
+      const next = startRdAccess(f.state);
+      for (const id of f.breakers)
+        expect(next.cardInstances[id]?.counters?.rip ?? 0).toBe((f.state.cardInstances[id]?.counters?.rip ?? 0) + 1);
+      expect(next.cardInstances[f.nonBreaker]?.counters?.rip ?? 0).toBe(0);
+      expect(getPlayerView(next, "runner").publicEvents.at(-1)?.publicPayload.resolvedEffects?.filter(
+        e => e.sourceDefinitionId === 1107 && (e.addedCounterAmount ?? 0) > 0,
+      ) ?? []).toHaveLength(f.breakers.length);
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(next, side).publicEvents.slice(-1);
         for (const detailMode of ["simple", "medium", "full"] as const) {
@@ -280,7 +296,10 @@ it.each(["de", "en", "fr"] as const)(
       ]),
     );
     for (const rezzed of [false, true]) {
-      const next = startRdAccess(simonGravesSetup(rezzed).state, "r1");
+      const f = simonGravesSetup(rezzed);
+      const next = startRdAccess(f.state, "r1");
+      expect(f.state.cardInstances[f.breaker]?.counters?.rip ?? 0).toBe(0);
+      expect(next.cardInstances[f.breaker]?.counters?.rip ?? 0).toBe(rezzed ? 1 : 0);
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(next, side).publicEvents.slice(-1);
         for (const detailMode of ["simple", "medium", "full"] as const) {
@@ -326,6 +345,9 @@ it.each(["de", "en", "fr"] as const)(
       "corp",
       (a) => a.type === "rez_ice" && a.source === ice,
     );
+    expect(approach.cardInstances[ice]?.rezzed).toBe(false);
+    expect(next.cardInstances[ice]?.rezzed).toBe(true);
+    expect(next.corp.credits).toBe(approach.corp.credits);
     const titles = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -334,6 +356,9 @@ it.each(["de", "en", "fr"] as const)(
     );
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(next, side).publicEvents.slice(-1);
+      const sources = events[0]?.publicPayload.rezCostReductionSourceDefinitionIds;
+      expect(typeof sources === "string" ? sources.split(",").sort() : []).toEqual(["1109", "1173"]);
+
       for (const detailMode of ["simple", "medium", "full"] as const) {
         const html = renderToStaticMarkup(
           <IntlProvider
@@ -371,10 +396,18 @@ it.each(
     const g = gravekeeperFixture();
     const f = simonGravesSetup(true, 1169);
     const access = grave ? g.access() : startRdAccess(f.state, "r1");
+    const selected = grave ? g.targets[1]! : f.breaker;
+    const unselected = grave ? g.targets[0]! : f.second!;
     const next = applyChoice(
       access,
       "corp",
       `card_${grave ? g.targets[1] : f.breaker}`,
+    );
+    expect(next.cardInstances[selected]?.counters?.rip ?? 0).toBe(
+      (access.cardInstances[selected]?.counters?.rip ?? 0) + (grave ? 3 : 1),
+    );
+    expect(next.cardInstances[unselected]?.counters?.rip ?? 0).toBe(
+      access.cardInstances[unselected]?.counters?.rip ?? 0,
     );
     const titles = Object.fromEntries(
       listPublicCardViews().map((c) => [
@@ -440,6 +473,8 @@ it.each(["de", "en", "fr"] as const)(
     );
     for (const bid of [0, 2]) {
       const f = beagleTrace(2, 1, bid);
+      expect(f.runnerBid.runner.tags).toBe(f.encounter.runner.tags);
+      expect(f.result.runner.tags).toBe(f.encounter.runner.tags + (bid > 0 ? 1 : 0));
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(f.result, side).publicEvents.slice(
           f.encounter.eventLog.length,
@@ -508,6 +543,10 @@ it.each(["de", "en", "fr"] as const)(
     for (const delta of [0, 1]) {
       const threshold = baseline.dieRoll + delta;
       const f = electronsFixture(threshold);
+      expect(f.dieRoll).toBe(baseline.dieRoll);
+      expect(f.result.run === undefined).toBe(delta === 1);
+      expect(f.receipt?.endedRun).toBe(delta === 1);
+      expect(f.receipt?.amount).toBe(threshold);
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(f.result, side).publicEvents.slice(-1);
         for (const detailMode of ["simple", "medium", "full"] as const) {
@@ -529,10 +568,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const plain = html
-            .replace(/<[^>]*>/g, " ")
-            .replace(/\s+/g, " ")
-            .replace(/\s+:/g, ":");
+          const plain = spacedMarkupText(html).replace(/\s+:/g, ":");
           const expected = t(
             delta ? "details.ripDieRunEnds" : "details.ripDieRunContinues",
             {

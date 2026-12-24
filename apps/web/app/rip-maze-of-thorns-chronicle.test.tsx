@@ -41,6 +41,8 @@ it.each([
   (locale, messages, activation, target, amount) => {
     const f = thornsRoute();
     const hit = apply(f.inner, "runner", (a) => a.type === "continue_run");
+    expect(f.outerPassed.runner.grip).toHaveLength(f.encounter.runner.grip.length);
+    expect(hit.runner.grip).toHaveLength(f.inner.runner.grip.length - 2);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -63,11 +65,11 @@ it.each([
             />
           </IntlProvider>,
         );
-      expect(render(f.outerPassed)).toContain(cards[thorns]!.title);
-      expect(render(f.outerPassed)).toContain(activation);
-      expect(render(hit)).toContain(cards[thorns]!.title);
+      expect(markupText(render(f.outerPassed))).toContain(cards[thorns]!.title);
+      expect(markupText(render(f.outerPassed))).toContain(activation);
+      expect(markupText(render(hit))).toContain(cards[thorns]!.title);
       expect(markupText(render(hit))).toContain(target);
-      expect(render(hit)).toContain(amount);
+      expect(markupText(render(hit))).toContain(amount);
     }
   },
 );

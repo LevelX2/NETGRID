@@ -51,7 +51,14 @@ it.each(["de", "en", "fr"] as const)(
       );
       if (box) state = applyChoice(state, "runner", "pass");
       const opened = state;
+      expect(opened.runner.credits).toBe(0);
+      const drawn = opened.runner.stack[0]!;
       state = applyChoice(state, "runner", "draw");
+      expect(state.runner.credits).toBe(5);
+      expect(state.runner.grip).toContain(drawn);
+      expect(state.runner.heap).toContain(prep);
+      expect(state.runner.stack).not.toContain(drawn);
+      expect(state.runner.clicks).toBe(f.state.runner.clicks - 1);
       for (const snapshot of [opened, state])
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(-1);
@@ -160,6 +167,11 @@ it.each(["de", "en", "fr"] as const)(
       }
       state = applyChoice(state, "runner", "decline");
       snapshots.push(state);
+      const rewardOpened = snapshots[0]!;
+      expect(state.runner.credits).toBe(rewardOpened.runner.credits - (taxed ? 1 : 0));
+      expect(state.runner.grip).toContain(rewardOpened.runner.stack[0]!);
+      expect(state.runner.stack).toHaveLength(rewardOpened.runner.stack.length - 1);
+      expect(state.runner.grip).toHaveLength(rewardOpened.runner.grip.length + 1);
       for (const snapshot of snapshots)
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -244,6 +256,13 @@ it.each(["de", "en", "fr"] as const)(
       "runner",
       (a) => a.actionId === action.actionId,
     );
+    expect(state.runner.credits).toBe(f.state.runner.credits - 1);
+    expect(state.runner.clicks).toBe(f.state.runner.clicks - 1);
+    expect(state.runner.grip).toHaveLength(f.state.runner.grip.length + 3);
+    for (const drawn of f.state.runner.stack.slice(0, 3)) {
+      expect(state.runner.grip).toContain(drawn);
+      expect(state.runner.stack).not.toContain(drawn);
+    }
     for (const side of ["corp", "runner"] as const) {
       const html = renderToStaticMarkup(
         <IntlProvider

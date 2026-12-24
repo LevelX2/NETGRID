@@ -1,3 +1,4 @@
+import { agendaPoints } from "../../../../packages/engine/src/game/win-conditions";
 import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -24,6 +25,10 @@ it.each(
 )(
   "shows separately the one actual Agenda Point and one removed Bad Publicity to $side in $locale",
   ({ locale, side }) => {
+    expect(agendaPoints(f.opened, "corp")).toBe(agendaPoints(f.state, "corp"));
+    expect(f.opened.corp.badPublicity).toBe(f.state.corp.badPublicity);
+    expect(agendaPoints(f.after, "corp")).toBe(agendaPoints(f.opened, "corp") - 1);
+    expect(f.after.corp.badPublicity).toBe(f.opened.corp.badPublicity - 1);
     const events = getPlayerView(f.after, side).publicEvents;
     const event = events.find(
       (e) => e.publicPayload.badPublicityTradeResolved === true,
@@ -50,12 +55,10 @@ it.each(
     expect(text).toContain(
       locale === "de" ? "Freiwilliger Rückruf" : "Voluntary Recall",
     );
-    expect(text).toContain(
-      {
-        de: "Agendapunkte bezahlt: 1. Schlechte Publicity entfernt: 1",
-        en: "Agenda points paid: 1. Bad Publicity removed: 1",
-        fr: "points d’Agenda payés : 1. Mauvaise publicité retirée : 1",
-      }[locale],
-    );
+    for (const fact of {
+      de: ["Agendapunkte bezahlt: 1", "Schlechte Publicity entfernt: 1"],
+      en: ["Agenda points paid: 1", "Bad Publicity removed: 1"],
+      fr: ["points d’Agenda payés : 1", "Mauvaise publicité retirée : 1"],
+    }[locale]) expect(text).toContain(fact);
   },
 );

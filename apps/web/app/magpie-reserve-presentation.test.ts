@@ -50,19 +50,29 @@ it.each(["de", "en", "fr"] as const)(
     expect(choicePromptPresentationLabel(choice, locale)).toBe(
       actionPresentationText(locale, "choicePromptTrashedProgramReserve"),
     );
-    expect(
-      choice.options.map((o) =>
-        choiceOptionPresentationLabel(choice, o, locale, titles, view),
-      ),
-    ).toEqual([
-      actionPresentationText(locale, "choicePrepareProgramReserve", {
-        card: target,
-      }),
+    const options = new Map(choice.options.map(option => [
+      option.id,
+      choiceOptionPresentationLabel(choice, option, locale, titles, view),
+    ]));
+    expect(options.size).toBe(2);
+    expect(options.get("store:" + f.breaker)).toBe(
+      actionPresentationText(locale, "choicePrepareProgramReserve", { card: target }),
+    );
+    expect(options.get("decline")).toBe(
       actionPresentationText(locale, "choiceDeclineTrashedProgramReserve"),
-    ]);
+    );
     const kept = applyChoice(trashed, "runner", "store:" + f.breaker);
     const declined = applyChoice(trashed, "runner", "decline");
     const source = titles[1324]!.title;
+    expect(kept.cardInstances[f.breaker]!.programReserve?.sourceCardId).toBe(f.nonBreaker);
+    expect(kept.specialZones!.setAside).toContain(f.breaker);
+    expect(kept.runner.heap).not.toContain(f.breaker);
+    expect(declined.runner.heap).toContain(f.breaker);
+    expect(declined.cardInstances[f.breaker]!.programReserve).toBeUndefined();
+    for (const resolved of [kept, declined]) {
+      expect(resolved.runner.credits).toBe(trashed.runner.credits);
+      expect(resolved.runner.clicks).toBe(trashed.runner.clicks);
+    }
     for (const side of ["corp", "runner"] as const) {
       for (const [state, expected] of [
         [trashed, "opened"],
@@ -71,10 +81,12 @@ it.each(["de", "en", "fr"] as const)(
       ] as const) {
         const pub = getPlayerView(state, side).publicEvents.at(-1)!;
         expect(
-          pub.publicPayload.programReserveChanges?.some(
-            (change) => change.status === expected,
-          ),
-        ).toBe(true);
+          pub.publicPayload.programReserveChanges,
+        ).toContainEqual(expect.objectContaining({
+          status: expected,
+          sourceDefinitionId: 1324,
+          ...(expected === "prepared" ? {targetDefinitionId: trashed.cardInstances[f.breaker]!.definitionId} : {}),
+        }));
         expect(
           formatChronicleEvent(pub, side, {
             translate: trad,

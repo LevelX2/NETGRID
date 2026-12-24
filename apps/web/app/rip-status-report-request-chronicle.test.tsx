@@ -7,6 +7,12 @@ import {
   playStatusReport,
   statusReportFixture,
 } from "../../../tests/cards/status-report-request/fixture";
+import {
+  apply,
+  applyChoices,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { currentEffectiveIceStrength } from "../../../packages/engine/src/game/state/current-effective-ice-strength";
+import { spacedMarkupText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { actionButtonLabel } from "./action-board/action-label";
 import { serverStatusChips } from "./action-board/server-status";
@@ -55,17 +61,52 @@ it.each([
       buildMatchPlayerOffer(view).legalActions,
     ]) {
       const prep = offers.find((a) => a.source === f.events[0])!;
+      expect(prep.payload?.serverId).toBe("hq");
       expect(actionButtonLabel(prep, cards, locale)).toMatch(/HQ|QG/u);
     }
     const state = playStatusReport(f.state, f.events[0]!);
+    expect(state.corp.hq).toEqual(f.state.corp.hq);
+    expect(state.runnerTurnFlags?.successfulHqRunThisTurn).toBe(true);
+    expect(state.run).toBeUndefined();
+    const baseStrength = currentEffectiveIceStrength(f.state, f.rd);
+    expect(currentEffectiveIceStrength(state, f.rd)).toBe(baseStrength - 2);
+    expect(currentEffectiveIceStrength(state, f.offsite)).toBe(
+      currentEffectiveIceStrength(f.state, f.offsite),
+    );
+    let ended = apply(state, "runner", (a) => a.type === "end_turn");
+    while (ended.pendingChoice?.source === "discard_phase") {
+      const choice = ended.pendingChoice;
+      ended = applyChoices(
+        ended,
+        "runner",
+        choice.options.slice(0, choice.minSelections).map((o) => o.id),
+      );
+    }
+    expect(currentEffectiveIceStrength(ended, f.rd)).toBe(baseStrength);
     for (const side of ["runner", "corp"] as const) {
       const own = getPlayerView(state, side);
       const rd = own.servers.find((server) => server.id === "rd")!;
-      const chips = serverStatusChips(rd.statuses, locale);
-      expect(chips).toHaveLength(1);
-      expect(chips[0]?.label).toContain("−2");
-      expect(chips[0]?.label.toLowerCase()).toContain(strength.toLowerCase());
-      expect(chips[0]?.tooltip).toContain(duration);
+      const statuses =
+        rd.statuses?.filter(
+          (status) => status.kind === "ice_strength_reduction_for_turn",
+        ) ?? [];
+      expect(statuses.map((status) => status.amount)).toEqual([2]);
+      const chips = serverStatusChips(statuses, locale);
+      expect(
+        chips.some(
+          (chip) =>
+            /[−-]2\b/u.test(chip.label) &&
+            chip.label.toLowerCase().includes(strength.toLowerCase()) &&
+            chip.tooltip.includes(duration),
+        ),
+      ).toBe(true);
+      expect(
+        getPlayerView(ended, side)
+          .servers.find((server) => server.id === "rd")
+          ?.statuses?.some(
+            (status) => status.kind === "ice_strength_reduction_for_turn",
+          ) ?? false,
+      ).toBe(false);
       const events = own.publicEvents.filter(
         (e) => e.publicPayload.fortIceStrengthTurnAmount === 2,
       );
@@ -84,7 +125,7 @@ it.each([
           />
         </IntlProvider>,
       );
-      const text = markup.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+      const text = spacedMarkupText(markup);
       expect(text).toContain(title);
       expect(text).toContain(noAccess);
       expect(text).toContain(duration);

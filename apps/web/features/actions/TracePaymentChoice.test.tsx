@@ -41,7 +41,7 @@ function renderChoice(counterAmount: number): string {
         metadata: {
           traceCorpPaymentSource: {
             kind: "corp_trace_counter_pool",
-            maxAmount: 3,
+            maxAmount: 4,
             recommendedAmount: counterAmount,
           },
         },
@@ -64,7 +64,13 @@ describe("compact Corp Trace payment", () => {
   it("shows one bounded input per source and one confirmation", () => {
     const markup = renderChoice(2);
     expect(markup.match(/type="number"/g)).toHaveLength(2);
-    expect(markup).toContain("Hacker Tracker Central");
+    const fields = markup.match(/<label[^>]*>[\s\S]*?<\/label>/g)!;
+    const bitPool = fields.find((field) => field.includes("Krumz"))!;
+    const counterPool = fields.find((field) => field.includes("Hacker Tracker Central"))!;
+    expect(bitPool).toContain('max="3"');
+    expect(bitPool).toContain('value="3"');
+    expect(counterPool).toContain('max="4"');
+    expect(counterPool).toContain('value="2"');
     expect(markup).toContain("Übrige Zahlungsquellen: 1");
     expect(markup).toContain('type="submit">Zahlung bestätigen');
   });

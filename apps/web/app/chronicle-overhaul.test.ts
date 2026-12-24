@@ -25,10 +25,15 @@ describe("native zero-credit Overhaul chronicle", () => {
       f.state.corp.credits = 0;
       f.state.cardInstances[f.target]!.rezzed = targetPublic;
       f.state.cardInstances[f.target]!.faceup = targetPublic;
+      const fort = f.state.corp.servers.find((server) =>
+        server.root.includes(f.target),
+      )!;
+      const position = fort.root.indexOf(f.target) + 1;
       const action = getLegalActions(f.state, "corp").find(
         (candidate) =>
           candidate.type === "play_operation" && candidate.source === f.source,
       )!;
+      expect(action.payload?.targetCardId).toBe(f.target);
       const result = applyAction(f.state, {
         matchId: f.state.matchId,
         side: "corp",
@@ -48,6 +53,14 @@ describe("native zero-credit Overhaul chronicle", () => {
         expect(event.publicPayload.targetCardDefinitionId).toBe(
           targetPublic ? 674 : undefined,
         );
+        const targets = JSON.parse(
+          String(event.publicPayload.maintenanceRepairTargets),
+        );
+        expect(targets).toMatchObject([
+          { serverId: fort.id, zone: "root", position },
+        ]);
+        if (targetPublic) expect(targets[0].definitionId).toBe(674);
+        else expect(targets[0].definitionId).toBeUndefined();
         for (const locale of ["de", "en", "fr"] as const) {
           const source = testCardTitle(669, locale);
           const target = testCardTitle(674, locale);

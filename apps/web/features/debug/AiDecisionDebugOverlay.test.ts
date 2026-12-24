@@ -17,7 +17,8 @@ describe("AI plan-first decision export", () => {
     });
     expect(parsed.display).toMatchObject({
       contractStatus: "plan_first",
-      selectedLegalAction: { actionId: "corp.draw", actionType: "draw_card" },
+      selectedLegalAction: { actionId: "corp.draw", actionType: "draw_card", label: "Karte ziehen" },
+      whyNot: [expect.objectContaining({ actionId: "corp.install", reason: "not_selected" })],
       planFirstDecision: {
         selectionAuthority: "resident_plan_instance",
         rootPlanInstanceId: "plan:corp.score_agenda:general",
@@ -27,6 +28,8 @@ describe("AI plan-first decision export", () => {
         route: { actionId: "corp.draw" },
       },
     });
+    expect(output).not.toContain("Synthetic Hidden Opponent Card");
+    expect(output).not.toContain("fixture-secret-token");
     expect(output).not.toMatch(
       /actionRanking|semanticActionRanking|Plan-Zuschlag|TacticalPlan|rawScoreWinner/,
     );
@@ -50,6 +53,7 @@ function trace(): AiDecisionDebugTrace {
     schemaVersion: "ai-decision-trace-v1",
     meta: {},
     detail: {
+      privatePayload: { title: "Synthetic Hidden Opponent Card", sessionToken: "fixture-secret-token" },
       selectedActionId: "corp.draw",
       selectedActionType: "draw_card",
       actionAlternatives: [
@@ -60,6 +64,7 @@ function trace(): AiDecisionDebugTrace {
           label: "Karte ziehen",
           selected: true,
         },
+        { actionId: "corp.install", actionType: "install_card", label: "Alternative installieren", selected: false, whyNot: ["not_selected"] },
       ],
       planFirstDecision: {
         schemaVersion: "ai-plan-first-decision-debug-v1",

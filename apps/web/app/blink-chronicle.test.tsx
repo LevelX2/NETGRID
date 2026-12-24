@@ -143,14 +143,24 @@ it.each(["de", "en", "fr"] as const)(
     for (const [roll, { broken, ended }] of outcomes) {
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(broken, side).publicEvents.at(-1)!;
-        const before = structuredClone(event);
+        const originalFacts = {
+          roll: event.publicPayload.randomBreakOutcomeRoll,
+          success: event.publicPayload.randomBreakOutcomeSuccess,
+          damage: event.publicPayload.randomBreakOutcomeDamageAmount,
+          subroutineIndex: event.publicPayload.subroutineIndex,
+        };
         const item = formatChronicleEvent(event, side, {
           translate,
           cardPresentationsById: presentations,
           omitTurnActorPrefix: true,
           turnSide: "runner",
         });
-        expect(event).toEqual(before);
+        expect({
+          roll: event.publicPayload.randomBreakOutcomeRoll,
+          success: event.publicPayload.randomBreakOutcomeSuccess,
+          damage: event.publicPayload.randomBreakOutcomeDamageAmount,
+          subroutineIndex: event.publicPayload.subroutineIndex,
+        }).toEqual(originalFacts);
         expect(item.title).toContain(breaker);
         expect(item.title).toContain("Bastion");
         expect(item.title).toContain(String(roll));
@@ -192,9 +202,14 @@ it.each(["de", "en", "fr"] as const)(
           </IntlProvider>,
         );
         const rendered = markupText(html);
+        expect(rendered).toContain(breaker);
+        expect(rendered).toContain("Bastion");
+        expect(rendered).toContain(String(roll));
         expect(rendered.toLocaleLowerCase()).toContain(
-          item.title.toLocaleLowerCase(),
+          roll >= 4 ? success : failure,
         );
+        if (roll >= 4)
+          expect(rendered.toLocaleLowerCase()).not.toContain(failure);
         const ending = formatChronicleEffectItems(
           events.at(-1)!,
           side,

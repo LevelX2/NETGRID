@@ -53,6 +53,9 @@ describe("Priority Requisition field choice", () => {
         remoteIce,
       ).map((option) => option.id),
     ).toEqual(["card_corp_ice_remote"]);
+    const sameNameForeignIce = card("corp_ice_unoffered", hqIce.title!);
+    const boardWithForeign = view([hqIce, sameNameForeignIce], [remoteIce]);
+    expect(fieldCardChoiceOptionsForCard(priorityRequisitionChoice, boardWithForeign, sameNameForeignIce)).toEqual([]);
     expect(
       fieldCardChoiceAuxiliaryOptions(priorityRequisitionChoice).map(
         (option) => option.id,

@@ -80,7 +80,9 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      for (const [index, action] of actions.entries()) {
+      expect(actions.map((a) => Number(a.payload?.iceInstallIndex)).sort((a,b) => a-b)).toEqual([0,1,2]);
+      for (const action of actions) {
+        const index = Number(action.payload?.iceInstallIndex);
         const expected = actionPresentationText(
           locale,
           "actionInstallProtectServerPosition",
@@ -109,6 +111,7 @@ it.each(["de", "en", "fr"] as const)(
           a.payload?.iceInstallIndex === 1,
       ),
     );
+    expect(installed.corp.servers.find((s) => s.id === "hq")!.ice[1]).toBe(f.source);
     for (const side of ["corp", "runner"] as const) {
       const label = formatChronicleEvent(
         getPlayerView(installed, side).publicEvents.at(-1)!,
@@ -141,7 +144,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(
             choiceOptionPresentationLabel(
               choice,
-              choice.options[0]!,
+              choice.options.find((o) => o.metadata?.amount === 0)!,
               locale,
               presentations,
             ),
@@ -149,13 +152,18 @@ it.each(["de", "en", "fr"] as const)(
           expect(
             choiceOptionPresentationLabel(
               choice,
-              choice.options[1]!,
+              choice.options.find((o) => o.metadata?.amount === amount)!,
               locale,
               presentations,
             ),
           ).toContain(String(amount));
         }
-        const after = continueRun(choose(opened, `draw_${selected}`));
+        expect(opened.pendingChoice?.sourceCardInstanceId).toBe(e.source);
+        const selectedOption = opened.pendingChoice!.options.find((o) => o.value === selected)!;
+        const chosen = choose(opened, selectedOption.id);
+        expect(chosen.corp.hq.slice(opened.corp.hq.length)).toEqual(opened.corp.rd.slice(0, selected));
+        expect(chosen.corp.rd).toEqual(opened.corp.rd.slice(selected));
+        const after = continueRun(chosen);
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(after, side).publicEvents.slice(
             e.state.eventLog.length,

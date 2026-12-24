@@ -34,14 +34,18 @@ it.each([
         action.payload?.cardId === cardId &&
         action.payload.serverId === "rd",
     );
+    expect(state.run?.attackedServerId).toBe("rd");
     const playId = state.eventLog.at(-1)!.eventId;
     state = apply(state, "runner", (action) => action.type === "access_card");
+    expect(state.runnerTurnFlags?.bonusRunPending).toBe(true);
     state = apply(
       state,
       "runner",
       (action) =>
         action.payload?.runnerAbility === "decline_optional_bonus_run",
     );
+    expect(state.runnerTurnFlags?.bonusRunPending).toBe(false);
+    expect(state.run).toBeUndefined();
     const declineId = state.eventLog.at(-1)!.eventId;
     const { publicEvents } = getPlayerView(state, "corp");
     const play = publicEvents.find((event) => event.eventId === playId)!;
@@ -70,10 +74,12 @@ it.each([
     });
     expect(playItem.title).toContain("All-Nighter");
     expect(playItem.title).toContain(locale === "de" ? "F&E" : "R&D");
-    expect(
-      formatChronicleEffectItems(play, "corp", undefined, translate),
-    ).toEqual([]);
-    expect(formatChronicleEffectItems(play, "corp")).toEqual([]);
+    // Suppress only the already rendered native start-run receipt, not unrelated outcomes.
+    const runEffect = play.publicPayload.resolvedEffects!.find(e => e.kind === "start_run" && e.serverId === "rd")!;
+    for (const effects of [formatChronicleEffectItems(play, "corp", undefined, translate), formatChronicleEffectItems(play, "corp")]) {
+      expect(effects.some(item => item.id === `${play.eventId}:effect:${runEffect.effectId}`)).toBe(false);
+    }
+    expect(decline.publicPayload).toMatchObject({ abilityId: "decline_optional_bonus_run" });
 
     const declineItem = formatChronicleEvent(decline, "corp", {
       translate,

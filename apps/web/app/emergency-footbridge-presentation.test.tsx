@@ -40,9 +40,9 @@ it.each(["de", "en", "fr"] as const)(
           a.payload?.serverId === "hq",
       );
       expect(actions).toHaveLength(2);
-      actions.forEach((action, index) => {
+      actions.forEach((action) => {
         const label = boardCardActionLabel(view, action, presentations, locale);
-        expect(label).toContain(String(index + 1));
+        expect(label).toContain(String(Number(action.payload?.iceInstallIndex) + 1));
         expect(label).toContain(locale === "fr" ? "QG" : "HQ");
       });
     }
@@ -54,13 +54,27 @@ it.each(["de", "en", "fr"] as const)(
     ] as const) {
       const f = encounter({ rezzed });
       if (amount !== 3) withCreditAmount(f.state, f.source, amount);
-      const scheduled = resolve(f.state),
-        passed = approachNext(scheduled);
+      expect(f.state.run?.encounteredIceId).toBe(f.source);
+      expect(f.state.run?.nextApproachBypasses).toBeUndefined();
+      const scheduled = resolve(f.state);
+      expect(scheduled.corp.credits).toBe(f.state.corp.credits + amount);
+      expect(scheduled.run?.nextApproachBypasses?.map((b) => [b.sourceCardInstanceId, b.targetIceId, b.serverId])).toEqual([[f.source, f.target, "hq"]]);
+      expect(scheduled.run?.lastIcePassage?.iceId).toBe(f.source);
+      const passed = approachNext(scheduled);
+      expect(passed.run?.nextApproachBypasses).toBeUndefined();
+      expect(passed.run?.lastIcePassage?.iceId).toBe(f.target);
+      expect(passed.run?.lastIcePassage?.kind).toBe("bypassed");
+      expect(passed.run?.lastIcePassage?.executedSubroutineCount).toBe(0);
+      expect(passed.corp.credits).toBe(scheduled.corp.credits);
       for (const side of ["corp", "runner"] as const) {
         for (const detailMode of ["simple", "full"] as const) {
           const events = getPlayerView(passed, side).publicEvents.slice(
             f.state.eventLog.length,
           );
+          const bypass = events.flatMap((e) => e.publicPayload.resolvedEffects ?? []).find((e) => e.kind === "bypass_ice")!;
+          expect(bypass.sourceDefinitionId).toBe(FOOTBRIDGE);
+          expect(bypass.serverId).toBe("hq");
+          expect(bypass.icePosition).toBe(1);
           const html = renderToStaticMarkup(
             <IntlProvider
               locale={locale}
@@ -92,6 +106,9 @@ it.each(["de", "en", "fr"] as const)(
     }
     const f = encounter({ inner: false }),
       after = resolve(f.state);
+    expect(after.corp.credits).toBe(f.state.corp.credits);
+    expect(after.run?.nextApproachBypasses).toBeUndefined();
+    expect(after.run?.lastIcePassage?.kind).not.toBe("bypassed");
     for (const side of ["corp", "runner"] as const) {
       const html = renderToStaticMarkup(
         <IntlProvider

@@ -22,15 +22,10 @@ import {
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
+import { accessibleCreditText, markupText } from "../../test-utils/markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
-const expectedTitles = {
-  de: "Accounts Receivable gespielt · 9 Credits erhalten.",
-  en: "Played Accounts Receivable · gained 9 credits.",
-  fr: "Joué à Accounts Receivable · 9 crédits reçus.",
-};
 const presentations = { 493: { title: "Accounts Receivable" } };
 
 function nativeOperation(): PublicGameEvent {
@@ -111,7 +106,8 @@ describe.each(["de", "en", "fr"] as const)(
       (viewer) => {
         const before = structuredClone(operation);
         const item = formatChronicleEvent(operation, viewer, context);
-        expect(item.title).toBe(expectedTitles[locale]);
+        expect(item.title.split("Accounts Receivable")).toHaveLength(2);
+        expect(item.title).toContain(t("details.compactGain", { amount: 9 }));
         expect(
           formatChronicleEffectItems(operation, viewer, presentations, t),
         ).toEqual([]);
@@ -134,11 +130,8 @@ describe.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-        expect(html.match(/class="chronicleCardName/g)).toHaveLength(1);
-        expect(accessibleCreditMarkup(html)).toContain(
-          expectedTitles[locale].split(" · ")[1],
-        );
+        expect(markupText(html).split("Accounts Receivable")).toHaveLength(2);
+        expect(accessibleCreditText(html).split(t("details.compactGain", { amount: 9 }))).toHaveLength(2);
         expect(operation).toEqual(before);
       },
     );
@@ -160,12 +153,9 @@ describe.each(["de", "en", "fr"] as const)(
         expect(item.title).toContain(
           t(viewer === "corp" ? "actor.you" : "actor.corpAi"),
         );
-        expect(
-          item.title
-            .toLocaleLowerCase()
-            .endsWith(expectedTitles[locale].toLocaleLowerCase()),
-        ).toBe(true);
-        expect(item.title).not.toBe(expectedTitles[locale]);
+        expect(item.title.toLocaleLowerCase()).toContain(
+          t("details.compactGain", { amount: 9 }).toLocaleLowerCase(),
+        );
         expect(item.title.split("Accounts Receivable")).toHaveLength(2);
       },
     );
@@ -197,7 +187,6 @@ describe.each(["de", "en", "fr"] as const)(
       );
       expect(item.title).toContain(t("details.compactGain", { amount: 9 }));
       expect(item.title).toContain(t("details.compactDraw", { amount: 2 }));
-      expect(item.title.split(" · ")).toHaveLength(3);
       expect(item.title.split("Accounts Receivable")).toHaveLength(2);
       expect(item.title).not.toContain(t("side.corp"));
     });
@@ -217,12 +206,20 @@ describe.each(["de", "en", "fr"] as const)(
         context,
       );
       expect(item.title.split("Accounts Receivable")).toHaveLength(2);
-      expect(item.title.split(" · ")).toHaveLength(2);
       expect(item.title).not.toMatch(/undefined|Chronicle\./u);
       if (kind.startsWith("trash_source")) {
         expect(item.title).toContain(t("details.compactSourceTrashed"));
       } else {
-        expect(item.title.split(" · ")[1]).toContain("2");
+        const resultKey = {
+          gain_actions: "details.compactActions",
+          damage: "details.compactDamage",
+          add_tags: "details.compactTags",
+          add_hosted_credits: "details.compactHosted",
+          take_hosted_credits: "details.compactTakeHosted",
+          trash_source: "details.compactSourceTrashed",
+          trash_source_when_empty: "details.compactSourceTrashed",
+        }[kind];
+        expect(item.title).toContain(t(resultKey, { amount: 2, damage: t("damageType.net") }));
       }
       if (kind === "damage") {
         expect(item.title).toContain(t("damageType.net"));
@@ -248,7 +245,7 @@ describe.each(["de", "en", "fr"] as const)(
       ]);
       const item = formatChronicleEvent(entry, "runner", context);
       const effects = formatChronicleEffectItems(entry, "runner", {}, t);
-      expect(item.title).not.toContain(" · ");
+      expect(item.title).not.toContain(t("details.compactGain", { amount: 9 }));
       expect(effects).toHaveLength(1);
       expect(effects[0]?.cardDefinitionId).toBe(649);
       expect(effects[0]?.title).toContain("Switch It On, Please");

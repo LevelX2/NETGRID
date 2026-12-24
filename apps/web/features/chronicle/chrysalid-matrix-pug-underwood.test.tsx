@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   apply,
@@ -45,16 +46,19 @@ it.each(
   "shows R023's actual purchased and spent hardware-only action to $side in $locale",
   ({ locale, side }) => {
     const events = getPlayerView(installed, side).publicEvents;
-    expect(
-      events.some(
-        (e) => e.publicPayload.runnerHardwareInstallGrantBought === true,
-      ),
-    ).toBe(true);
-    expect(
-      events.some(
-        (e) => e.publicPayload.runnerHardwareInstallGrantSpent === true,
-      ),
-    ).toBe(true);
+    expect(bought.runner.credits).toBe(start.runner.credits - 1);
+    expect(bought.runner.clicks).toBe(start.runner.clicks);
+    expect(installed.runner.credits).toBe(bought.runner.credits - 6);
+    expect(installed.runner.clicks).toBe(bought.runner.clicks);
+    expect(installed.runner.rig.hardware).toContain(f.hardware);
+    const purchase = events.find(e => e.publicPayload.runnerHardwareInstallGrantBought === true);
+    const spend = events.find(e => e.publicPayload.runnerHardwareInstallGrantSpent === true);
+    expect(purchase?.publicPayload.runnerHardwareInstallGrantSourceDefinitionId).toBe(1060);
+    expect(spend?.publicPayload).toMatchObject({
+      runnerHardwareInstallGrantSourceDefinitionId: 1060,
+      cardDefinitionId: 1053,
+    });
+    expect(events.indexOf(purchase!)).toBeLessThan(events.indexOf(spend!));
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
@@ -69,14 +73,14 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
+    expect(markupText(html).replace(/\s+/gu, " ")).toContain(
       {
         de: "nur für Hardware gekauft",
         en: "Bought one hardware-only install action",
         fr: "réservée à l’installation de matériel",
       }[locale],
     );
-    expect(html).toContain(
+    expect(markupText(html).replace(/\s+/gu, " ")).toContain(
       {
         de: "Hardware-Zusatzaktion von",
         en: "Used the hardware-only install action",

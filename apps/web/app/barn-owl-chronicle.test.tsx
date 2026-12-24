@@ -57,8 +57,18 @@ it.each(["de", "en", "fr"] as const)(
         breaker: broken.length > 0,
         prevention: variant === "avoid",
       });
-      let state = continueEncounter(breakIndexes(f.state, broken));
+      const brokenState = breakIndexes(f.state, broken);
+      expect([...(brokenState.run?.brokenSubroutineIndexes ?? [])].sort()).toEqual([...broken].sort());
+      let state = continueEncounter(brokenState);
+      expect(Boolean(state.trace)).toBe(!broken.includes(0));
       const started = state.trace ? state : undefined;
+      if (started) expect(started.trace).toMatchObject({
+        sourceCardInstanceId: f.source,
+        sourceDefinitionId: 729,
+        sourceRunId: f.state.run!.runId,
+        subroutineIndex: 0,
+        traceLimit: 4,
+      });
       if (state.trace) {
         state = resolveTrace(state, 0, variant === "tie" ? 4 : 0);
         if (variant === "avoid") {
@@ -69,6 +79,7 @@ it.each(["de", "en", "fr"] as const)(
         }
         state = continueEncounter(state);
       }
+      expect(state.runner.tags).toBe(f.before.runner.tags + (variant === "tag" || variant === "break-stop" ? 1 : 0));
       for (const side of ["corp", "runner"] as const) {
         const view = getPlayerView(state, side);
         const events = view.publicEvents.slice(f.before.eventLog.length);

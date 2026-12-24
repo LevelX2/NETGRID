@@ -1,6 +1,7 @@
-import { markupText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
+import { markupAttributes, markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getPlayerView } from "@netgrid/engine";
+import { getPlayerView, getLegalActions } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -42,7 +43,25 @@ it.each(["de", "en", "fr"] as const)(
       empty.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
     }
     empty.corp.hq = [];
-    const immediate = look(reachWindow(start(empty)));
+    const emptyOpened = reachWindow(start(empty));
+    const immediate = look(emptyOpened);
+    const gain = walls.engine.abilities[0]!.effects.find((effect) => effect.kind === "gain_credits")!.amount;
+    expect(opened.run?.attackedServerId).toBe("archives");
+    expect(opened.run?.hiddenRunnerResourceAccessStartServerId).toBe("archives");
+    expect(opened.run?.breach).toBeUndefined();
+    expect(accepted.pendingChoice?.sourceCardInstanceId).toBe("walls_0");
+    expect(accepted.run?.breach).toBeUndefined();
+    expect(getPlayerView(accepted,"runner").pendingChoice?.options.filter((o) => o.card).map((o) => o.card!.instanceId).sort()).toEqual(opened.corp.hq.slice().sort());
+    expect(getPlayerView(accepted,"corp").pendingChoice).toBeUndefined();
+    expect(completed.run).toBeUndefined();
+    expect(completed.corp.hq).toEqual(opened.corp.hq);
+    expect(completed.runner.credits).toBe(opened.runner.credits + gain);
+    expect(declined.runner.credits).toBe(opened.runner.credits);
+    expect(immediate.runner.credits).toBe(emptyOpened.runner.credits + gain);
+    expect(immediate.run).toBeUndefined();
+    const wrongFort = reachWindow(start(fixture(),"hq"));
+    expect(getLegalActions(wrongFort,"runner").some((a) => a.source === "walls_0")).toBe(false);
+    const t = createTranslator({ locale, messages: { de, en, fr }[locale], namespace: "Chronicle" });
     const expected = {
       de: [
         "HQ-Karten privat angesehen. Auf alle Zugriffe verzichtet.",
@@ -92,19 +111,13 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          expect(html.match(/class="chronicleEntry /g) ?? []).toHaveLength(
-            result ? 1 : 0,
-          );
+          expect(markupAttributes(html, "div", "data-read-key")).toHaveLength(result ? 1 : 0);
           if (!result) continue;
-          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
-          expect(html).toContain('<span aria-hidden="true">2</span>');
+          expect(markupAttributes(html, "span", "aria-label").filter((label) => label === t("actionUse.single", { start: 2 }))).toHaveLength(1);
           const text = markupText(html);
           expect(text).toContain(titles[698]!.title);
           expect(text).toContain(result.replace(/\.$/u, ""));
-          const gain = walls.engine.abilities[0]!.effects.find(
-            (effect) => effect.kind === "gain_credits",
-          )!.amount;
-          expect(html.split(`data-credit-amount="${gain}"`).length - 1).toBe(
+          expect(markupAttributes(html, "span", "data-credit-amount").filter((amount) => amount === String(gain)).length).toBe(
             state === declined ? 0 : 1,
           );
         }

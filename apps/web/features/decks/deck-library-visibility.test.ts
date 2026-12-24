@@ -10,12 +10,15 @@ describe("guest deck library visibility", () => {
     const standard = deck("local_corp_cheap_bag_tricks");
     const internal = deck("local_corp_ki_rush_score_static_mix_2026_06_29");
     const testFixture = deck("local_corp_unused_black_ice_ambush_lab");
-    const own = deck("local_corp_created_after_account_migration");
+    const own = { ...deck("local_corp_created_after_account_migration"), name: standard.name, cards: [{ cardId: 518, quantity: 2 }] };
     expect(
       visibleGuestDecks([standard, internal, testFixture, own]).map(
-        (entry) => entry.deckId,
+        ({ deckId, side, identityCardId, cards }) => ({
+          deckId, side, identityCardId,
+          cards: cards.map(({ cardId, quantity }) => [cardId, quantity]),
+        }),
       ),
-    ).toEqual([own.deckId]);
+    ).toEqual([{ deckId: own.deckId, side: "corp", identityCardId: 3, cards: [[518, 2]] }]);
     expect(isCuratedLegacyDeckId(standard.deckId)).toBe(true);
   });
 

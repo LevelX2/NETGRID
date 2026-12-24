@@ -108,6 +108,9 @@ it.each(["de", "en", "fr"] as const)(
       const f = fixture(known ? 674 : 599, known),
         opened = run(f);
       const choice = getPlayerView(opened, "corp").pendingChoice!;
+      expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
+      expect(opened.run?.successful).toBe(true);
+      expect(opened.run?.breach).toBeUndefined();
       expect(choicePromptPresentationLabel(choice, locale)).toContain("1");
       expect(choicePromptPresentationLabel(choice, locale)).not.toBe(
         choice.prompt,
@@ -115,7 +118,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(
         choiceOptionPresentationLabel(
           choice,
-          choice.options[0]!,
+          choice.options.find((o) => o.value === f.target)!,
           locale,
           titles,
         ),
@@ -132,12 +135,34 @@ it.each(["de", "en", "fr"] as const)(
       ).toBe(choicePromptPresentationLabel(choice, locale));
       for (const use of [false, true]) {
         const completed = chooseCards(opened, use ? [f.target] : []);
+        expect(completed.corp.credits).toBe(
+          opened.corp.credits - (use ? 1 : 0),
+        );
+        expect(completed.corp.hq.includes(f.target)).toBe(use);
+        expect(
+          completed.corp.servers
+            .find((s) => s.id === f.serverId)
+            ?.root.includes(f.target),
+        ).toBe(!use);
+        expect(
+          Boolean(completed.cardInstances[f.sources[0]!]!.maintenance),
+        ).toBe(use);
+        expect(completed.run?.successful).toBe(true);
+        expect(completed.run?.breach).toBeDefined();
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(completed, side).publicEvents.slice(
             getPlayerView(f.state, side).publicEvents.length,
           );
           const current = events.at(-1)!;
           expect(shouldSuppressChronicleEventItem(current)).toBe(false);
+          if (!known)
+            expect(
+              current.publicPayload.corpRootToHqTargetDefinitionId,
+            ).toBeUndefined();
+          else if (use)
+            expect(current.publicPayload.corpRootToHqTargetDefinitionId).toBe(
+              674,
+            );
           const title = formatChronicleEvent(current, side, {
             translate,
             cardPresentationsById: titles,

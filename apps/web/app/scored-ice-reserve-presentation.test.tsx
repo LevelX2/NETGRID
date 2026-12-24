@@ -20,6 +20,7 @@ import {
   nextReserveTurn,
 } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
+import { reservedIceIds } from "../../../packages/engine/src/game/install/corp-ice-reserve";
 import { publicIceReserveChanges } from "../../../packages/engine/src/game/events/public-ice-reserve-context";
 import { CorpSparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -139,6 +140,7 @@ it.each(["de", "en", "fr"] as const)(
         mode === "empty" ? [] : f.targets.slice(0, 2),
       );
       snapshots.push(state);
+      expect(reservedIceIds(state, f.source).slice().sort()).toEqual(mode === "empty" ? [] : f.targets.slice(0, 2).sort());
       if (mode !== "empty") {
         for (const side of ["runner", "corp"] as const) {
           const native = getPlayerView(state, side);
@@ -204,9 +206,16 @@ it.each(["de", "en", "fr"] as const)(
           (o) =>
             o.value === f.targets[0] && o.metadata?.targetServerId === "hq",
         )!;
+        const beforeCredits = state.corp.credits;
         state = applyChoices(state, "corp", [
           mode === "decline" ? "decline" : option.id,
         ]);
+        expect(state.corp.credits).toBe(beforeCredits - (mode === "decline" ? 0 : Math.max(0, count - 2)));
+        if (mode === "decline") expect(reservedIceIds(state, f.source).slice().sort()).toEqual(f.targets.slice(0, 2).sort());
+        else {
+          expect(state.corp.servers.find((s) => s.id === "hq")!.ice.at(-1)).toBe(f.targets[0]);
+          expect(reservedIceIds(state, f.source)).toEqual([f.targets[1]]);
+        }
         snapshots.push(state);
       }
       for (const snapshot of snapshots)
@@ -243,8 +252,16 @@ it.each(["de", "en", "fr"] as const)(
               const key = change.status === "preparation_opened"
                 ? "preparation_opened_hq_or_archives"
                 : change.status;
-              if (change.status === "preparation_opened")
-                expect(change.preparation).toEqual({ sources: "hq_or_archives", capacity: 2 });
+              expect(change.sourceDefinitionId).toBe(1243);
+              if (change.status === "preparation_opened") {
+                expect(change.preparation?.sources).toBe("hq_or_archives");
+                expect(change.preparation?.capacity).toBe(2);
+              }
+              if (change.status === "turn_installed") {
+                expect(change.targetDefinitionId).toBe(491);
+                expect(change.serverId).toBe("hq");
+                expect(change.credits).toBe(Math.max(0, count - 2));
+              }
               const expected = t(`details.iceReserve_${key}`, {
                 capacity: 2,
                 source: titles[1243]!.title,

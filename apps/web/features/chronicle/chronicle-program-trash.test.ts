@@ -56,26 +56,29 @@ function items(locale: keyof typeof messages, effect: Record<string, unknown>) {
 }
 
 describe("program-trash chronicle", () => {
+  // Deliberately synthetic public receipt; native resolution is covered separately.
   it.each([
-    ["de", "Colonel Failure: Subroutine 1 trasht Krash."],
-    ["en", "Colonel Failure: Subroutine 1 trashes Krash."],
-    ["fr", "Colonel Failure : Sous-programme 1 efface Krash."],
+    ["de", /Subroutine\s+1/u, "trasht"],
+    ["en", /Subroutine\s+1/u, "trashes"],
+    ["fr", /Sous-programme\s+1/u, "efface"],
   ] as const)(
     "names the public target and subroutine in %s",
-    (locale, title) => {
-      expect(
-        items(locale, {
-          cardsTrashed: 1,
-          cardDefinitionId: 11038,
-          cardTitle: "Krash",
-        })[0],
-      ).toMatchObject({
-        title,
+    (locale, routine, trashVerb) => {
+      const [item] = items(locale, {
+        cardsTrashed: 1,
+        cardDefinitionId: 11038,
+        cardTitle: "Krash",
+      });
+      expect(item).toMatchObject({
         category: "run",
         visibility: "public",
         cardDefinitionId: 11038,
         cardTitle: "Krash",
       });
+      expect(item!.title).toContain("Colonel Failure");
+      expect(item!.title).toMatch(routine);
+      expect(item!.title).toContain(trashVerb);
+      expect(item!.title).toContain("Krash");
     },
   );
 

@@ -36,6 +36,17 @@ it.each(["install", "decline", "unavailable"] as const)(
       mode === "unavailable"
         ? state
         : choose(state, mode === "install" ? [option!.id] : []);
+    expect(after.corp.scoreArea).toContain(f.agenda);
+    expect(after.corp.credits).toBe(state.corp.credits - (mode === "install" ? 3 : 0));
+    const hqIce = after.corp.servers.find((s) => s.id === "hq")!.ice;
+    if (mode === "install") {
+      expect(hqIce).toEqual([f.installed[0], f.source, ...f.installed.slice(1)]);
+      expect(after.cardInstances[f.source]!.rezzed).toBe(false);
+      expect(after.corp.hq).not.toContain(f.source);
+    } else {
+      expect(hqIce).toEqual(f.installed);
+      expect(after[ "corp" ][mode === "decline" ? "hq" : "archives"]).toContain(f.source);
+    }
     for (const locale of ["de", "en", "fr"] as const) {
       const presentations = {
         1246: {
@@ -63,15 +74,15 @@ it.each(["install", "decline", "unavailable"] as const)(
           expect(choicePromptPresentationLabel(choice, locale)).not.toContain(
             "[missing",
           );
-          const labels = choice.options
-            .filter((o) => o.metadata?.targetServerId === "hq")
-            .map((o) =>
-              choiceOptionPresentationLabel(choice, o, locale, presentations),
-            );
+          const hqOptions = choice.options.filter((o) => o.metadata?.targetServerId === "hq");
+          expect(hqOptions.map((o) => Number(o.metadata?.iceInstallIndex)).sort((a,b) => a-b)).toEqual([0,1,2,3]);
+          const labels = hqOptions.map((o) => choiceOptionPresentationLabel(choice, o, locale, presentations));
           expect(new Set(labels).size).toBe(4);
-          expect(labels[1]).toContain("2");
-          expect(labels[1]).toMatch(/3 Credits|3 credits|3 crédits/);
-          expect(labels[1]).toMatch(/ICE-Position|ICE position|position GLACE/);
+          const chosenOption = hqOptions.find((o) => o.metadata?.iceInstallIndex === 1)!;
+          const chosenLabel = choiceOptionPresentationLabel(choice, chosenOption, locale, presentations);
+          expect(chosenLabel).toContain("2");
+          expect(chosenLabel).toMatch(/3 Credits|3 credits|3 crédits/);
+          expect(chosenLabel).toMatch(/ICE-Position|ICE position|position GLACE/);
         }
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(after, side).publicEvents.slice(

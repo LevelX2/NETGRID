@@ -31,10 +31,16 @@ it.each(["de", "en", "fr"] as const)(
         { title: c.title, ...(c.localizations && { localizations: c.localizations }) },
       ]),
     );
-    const f = fixture();
+    const f = fixture(2);
     const installed = f.state,
       opened = hunter(installed);
     const title = cards[definitionId]!.localizations?.[locale]?.title ?? cards[definitionId]!.title;
+    for (const source of f.sources) {
+      expect(installed.cardInstances[source]!.faceup).toBe(false);
+      expect(getPlayerView(installed, "corp").opponent.rig?.find((c) => c.instanceId === source)?.definitionId).toBeUndefined();
+      expect(getPlayerView(opened, "corp").opponent.rig?.find((c) => c.instanceId === source)?.definitionId).toBeUndefined();
+    }
+    expect(getPlayerView(opened, "corp").pendingChoice).toBeUndefined();
     for (const view of [
       getPlayerView(opened, "runner"),
       buildMatchPlayerOffer(getPlayerView(opened, "runner")),
@@ -63,6 +69,14 @@ it.each(["de", "en", "fr"] as const)(
     const drawn = opened.runner.stack[0]!;
     const used = avoid(opened, f.sources[0]!);
     const passed = choose(opened, "pass");
+    expect(used.runner.tags).toBe(opened.runner.tags);
+    expect(passed.runner.tags).toBe(opened.runner.tags + 1);
+    expect(used.runner.heap).toContain(f.sources[0]);
+    expect(used.cardInstances[f.sources[0]!]!.faceup).toBe(true);
+    expect(used.runner.rig.resources).toContain(f.sources[1]);
+    expect(used.cardInstances[f.sources[1]!]!.faceup).toBe(false);
+    expect(passed.runner.rig.resources).toEqual(expect.arrayContaining(f.sources));
+    expect(used.runner.grip).toHaveLength(opened.runner.grip.length);
     for (const [mode, state] of [
       ["installed", installed],
       ["opened", opened],
@@ -99,10 +113,12 @@ it.each(["de", "en", "fr"] as const)(
             /verdeckte Ressource|hidden resource|ressource installée face cachée/i,
           );
           expect(text).not.toContain(title);
+          expect(html).not.toMatch(new RegExp("/api/card-images/" + definitionId + "(?:\\b|/)"));
         }
         if (mode === "opened") {
           expect(text).toMatch(/Tag|tag|marquage/);
           expect(text).not.toContain(title);
+          expect(html).not.toMatch(new RegExp("/api/card-images/" + definitionId + "(?:\\b|/)"));
           expect(JSON.stringify(events)).not.toContain(String(definitionId));
         }
         if (mode === "used") {

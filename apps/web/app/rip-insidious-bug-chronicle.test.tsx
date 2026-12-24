@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -54,6 +55,14 @@ it.each([
       (a) => a.type === "start_run" && a.payload?.serverId === "archives",
     );
     s = apply(s, "corp", (a) => a.type === "decline_rez");
+    const cards = Object.fromEntries(
+      listPublicCardViews().map((c) => [
+        c.cardDefinitionId,
+        { ...c, title: c.localizations?.[locale]?.title ?? c.title },
+      ]),
+    );
+    expect(s.cardInstances[f.target]!.counters?.bug).toBe(2);
+    expect(s.cardInstances[f.other]!.counters?.bug ?? 0).toBe(0);
     for (const side of ["runner", "corp"] as const) {
       const ice = getPlayerView(s, side).servers.find(
         (server) => server.id === "archives",
@@ -69,25 +78,22 @@ it.each([
           <CardView card={ice} displayMode="text-card" />
         </IntlProvider>,
       );
-      expect(cardHtml).toContain('data-testid="counter-display-badge"');
-      expect(cardHtml).toContain("2 Bug");
-      if (side === "runner") expect(cardHtml).toContain('data-known="false"');
+      expect(spacedMarkupText(cardHtml)).toContain("2 Bug");
+      if (side === "runner") {
+        expect(ice.known).toBe(false);
+        expect(cardHtml).not.toContain(cards[f.iceDefinition]!.title);
+      }
       const previewHtml = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <CardView card={ice} displayMode="text-card" preview />
         </IntlProvider>,
       );
-      expect(previewHtml).not.toContain('data-testid="counter-display-badge"');
+      expect(spacedMarkupText(previewHtml)).not.toContain("2 Bug");
     }
     s = apply(s, "runner", (a) => a.type === "continue_run");
     s = toCorpTurnFromRunnerMain(s);
     s = apply(s, "corp", (a) => a.type === "purge_virus_counters");
-    const cards = Object.fromEntries(
-      listPublicCardViews().map((c) => [
-        c.cardDefinitionId,
-        { ...c, title: c.localizations?.[locale]?.title ?? c.title },
-      ]),
-    );
+    expect(s.cardInstances[f.target]!.counters?.bug ?? 0).toBe(0);
     for (const side of ["runner", "corp"] as const) {
       const events = getPlayerView(s, side).publicEvents.filter((event) =>
         event.publicPayload.counterMutations?.some(
@@ -95,6 +101,21 @@ it.each([
         ),
       );
       expect(events).toHaveLength(2);
+      const mutations = events
+        .flatMap((e) => e.publicPayload.counterMutations ?? [])
+        .filter((x) => x.counterType === "bug");
+      const scope = {
+        kind: "installed_corp_card",
+        serverId: "archives",
+        area: "ice",
+        positionKey: "ice:0",
+      };
+      expect(mutations).toMatchObject([
+        { operation: "add", before: 0, after: 2, amount: 2, scope },
+        { operation: "purge", before: 2, after: 0, amount: 2, scope },
+      ]);
+      for (const mutation of mutations)
+        expect(mutation).not.toHaveProperty("cardDefinitionId");
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
@@ -104,7 +125,7 @@ it.each([
             cardPresentationsById={cards}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage={locale === "de" ? "de" : "en"}
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,

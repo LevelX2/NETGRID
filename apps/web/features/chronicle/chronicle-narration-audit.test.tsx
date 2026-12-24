@@ -78,6 +78,28 @@ describe.each(["de", "en", "fr"] as const)(
                 t,
                 settings,
               );
+        // The corpus explicitly includes concealed install/advance cases
+        // and a private automatic movement. Derive their visibility from the
+        // input contract, not from the rendered item's own visibility flag.
+        const concealedInstall =
+          row.side === "runner" && row.payload.actor === "corp" &&
+          row.payload.redactedKind === "installed_card";
+        const privateMovement = (entry.publicPayload.resolvedEffects ?? []).find(
+          effect => effect.visibility === "hidden_info_barrier" && effect.redactedKind === "region_replacement",
+        );
+        if (concealedInstall || privateMovement) {
+          expect(items.length, `case ${row.id}`).toBeGreaterThan(0);
+          const secrets = [
+            ...(concealedInstall ? [row.context.cardTitle, row.context.cardText, row.payload.title] : []),
+            ...(privateMovement ? [privateMovement.cardTitle, privateMovement.sourceTitle] : []),
+          ].filter((secret): secret is string => typeof secret === "string" && secret.length > 0);
+          for (const item of items) {
+            expect(item.visibility, `case ${row.id}`).toBe("redacted");
+            expect(item.cardDefinitionId).toBeUndefined();
+            const visible = [item.title, item.description, item.cardTitle, item.cardText, ...item.chips, ...item.cardDetailLines].join(" ");
+            for (const secret of secrets) expect(visible, `case ${row.id}`).not.toContain(secret);
+          }
+        }
         for (const item of items) {
           expect(item.title, `case ${row.id}`).not.toMatch(
             /Chronicle\.|undefined|\bNaN\b/u,

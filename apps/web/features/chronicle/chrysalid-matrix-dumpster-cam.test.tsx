@@ -13,6 +13,7 @@ import { expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { spacedMarkupText } from "../../test-utils/markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
@@ -47,6 +48,14 @@ it.each(
     const active = finishCameraRun(startCameraRun(installed));
     const hidden = corpDiscard(corpBeforeDiscard(installed), f.hand[0]);
     const shown = corpDiscard(corpBeforeDiscard(active), f.hand[0]);
+    const target = f.hand[0]!;
+    expect(active.purgeableRunnerVirusCounters?.corp?.cam).toBe(3);
+    for (const result of [hidden, shown]) {
+      expect(result.corp.hq).not.toContain(target);
+      expect(result.corp.archives).toContain(target);
+    }
+    expect(hidden.cardInstances[target]?.faceup).toBe(false);
+    expect(shown.cardInstances[target]?.faceup).toBe(true);
     function render(state: typeof shown) {
       return renderToStaticMarkup(
         <IntlProvider
@@ -73,8 +82,8 @@ it.each(
         </IntlProvider>,
       );
     }
-    const html = render(shown);
+    const html = spacedMarkupText(render(shown));
     for (const phrase of cases[locale]) expect(html).toContain(phrase);
-    expect(render(hidden)).not.toContain(cases[locale][2]);
+    expect(spacedMarkupText(render(hidden))).not.toContain(cases[locale][2]);
   },
 );

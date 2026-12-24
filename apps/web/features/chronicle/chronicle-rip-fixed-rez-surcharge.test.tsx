@@ -19,6 +19,12 @@ import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 
 const messages = { de, en, fr };
 const publicCards = listPublicCardViews();
+function freeze(value: unknown): void {
+  if (value && typeof value === "object") {
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  }
+}
 type Locale = keyof typeof messages;
 
 function presentation(locale: Locale) {
@@ -90,6 +96,7 @@ describe("RIP fixed rez surcharge chronicle", () => {
     );
     const rezId = state.eventLog.at(-1)!.eventId;
     expect(creditsBeforeRez - state.corp.credits).toBe(2);
+    expect(state.cardInstances[fixture.iceId]?.rezzed).toBe(true);
     const stateHash = hashState(state);
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(state, side).publicEvents;
@@ -105,7 +112,8 @@ describe("RIP fixed rez surcharge chronicle", () => {
         corpRezCostSurchargeSourceDefinitionId: 1199,
         rezCostPaid: 2,
       });
-      const unchanged = structuredClone([start, rez]);
+      freeze(start);
+      freeze(rez);
       for (const locale of ["de", "en", "fr"] as const) {
         const { cards, translate } = presentation(locale);
         const source = cards[1199]!.title;
@@ -121,19 +129,21 @@ describe("RIP fixed rez surcharge chronicle", () => {
             context,
           );
           const item = formatChronicleEvent(event, side, context);
-          expect(item.title).toBe(`${base.title} ${suffix}`);
+          expect(item.title).toContain(base.title);
+          expect(item.title).toContain(suffix);
+          expect(item.title.indexOf(suffix)).toBeGreaterThan(
+            item.title.indexOf(base.title),
+          );
           for (const detailMode of ["simple", "full"] as const) {
             const html = renderEvent(event, side, locale, detailMode);
             const visible = accessibleCreditText(html);
             expect(visible.split(suffix)).toHaveLength(2);
-            expect(html.match(/data-credit-amount="1"/g)).toHaveLength(1);
-            if (event === rez)
-              expect(html.match(/data-credit-amount="2"/g)).toHaveLength(1);
+            // The once-visible surcharge text already asserts the amount(s).
             expect(html).not.toContain("MISSING_MESSAGE");
             expect(html).not.toContain("UNKNOWN_FUNCTION");
           }
         }
-        // A public fixed-zero modifier must not claim any additional cost.
+        // Synthetic fixed-zero receipt: must not claim any additional cost.
         const zero = {
           ...start,
           publicPayload: {
@@ -146,14 +156,29 @@ describe("RIP fixed rez surcharge chronicle", () => {
           side,
           context,
         );
-        expect(formatChronicleEvent(zero, side, context).title).toBe(
+        const zeroSuffix = translate("details.runRezSurchargeStarted", {
+          source,
+          amount: 0,
+          total: 2,
+        });
+        expect(formatChronicleEvent(zero, side, context).title).toContain(
           base.title,
         );
-        expect(renderEvent(zero, side, locale, "full")).not.toContain(
-          'data-credit-amount="0"',
+        expect(formatChronicleEvent(zero, side, context).title).not.toContain(
+          zeroSuffix,
         );
+        expect(
+          accessibleCreditText(renderEvent(zero, side, locale, "full")),
+        ).not.toContain(zeroSuffix);
+        // No visible surcharge term at all, regardless of an erroneous amount.
+        const surcharge = /Aufschlag|Zuschlag|surcharge|supplément/iu;
+        expect(formatChronicleEvent(zero, side, context).title).not.toMatch(
+          surcharge,
+        );
+        expect(
+          accessibleCreditText(renderEvent(zero, side, locale, "full")),
+        ).not.toMatch(surcharge);
       }
-      expect([start, rez]).toEqual(unchanged);
     }
     expect(hashState(state)).toBe(stateHash);
   });

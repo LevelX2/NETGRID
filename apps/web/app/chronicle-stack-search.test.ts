@@ -35,11 +35,8 @@ function event(
   };
 }
 
-describe.each([
-  ["de", "Die Runner-KI: {card} gespielt; Stack-Suche begonnen."],
-  ["en", "The Runner AI: played {card}; opened a stack search."],
-  ["fr", "L'IA Runner : {card} joué ; recherche dans la pile commencée."],
-] as const)("stack search chronicle in %s", (locale, playedTitle) => {
+const locales = ["de", "en", "fr"] as const;
+describe.each(locales)("stack search chronicle in %s", (locale) => {
   const translate = createTranslator({
     locale,
     messages: messages[locale],
@@ -67,15 +64,22 @@ describe.each([
       const item = formatChronicleEvent(played, "corp", context);
 
       expect(item).toMatchObject({
-        title: playedTitle.replace("{card}", title),
         category: "card",
         visibility: "public",
         cardDefinitionId: sourceDefinitionId,
         cardTitle: title,
         actionUse: { label: "3" },
       });
-      expect(item.description).toBeUndefined();
-      expect(item.title).not.toMatch(/unbekannt|unknown|inconnu|Krash/);
+      expect(item.title).toContain(
+        translate("details.stackSearchPlayed", {
+          subject: translate("actor.runnerAi"),
+          source: title,
+        }),
+      );
+      expect(JSON.stringify(item)).not.toContain(
+        translate("details.stackShuffled"),
+      );
+      expect(JSON.stringify(item)).not.toContain("Krash");
       expect(played).toEqual(before);
     },
   );
@@ -91,18 +95,17 @@ describe.each([
     });
     const item = formatChronicleEvent(resolved, "corp", context);
 
-    expect(item.title).toBe(
+    expect(item.title).toContain(
       translate("details.privateStackToHand", {
         subject: translate("actor.runnerAi"),
         count: 1,
       }),
     );
-    expect(item.description).toBe(translate("details.stackShuffled"));
+    expect(item.description).toContain(translate("details.stackShuffled"));
     expect(item.visibility).toBe("redacted");
     expect(item.cardDefinitionId).toBeUndefined();
     expect(item.cardTitle).toBeUndefined();
-    expect(item.cardDetailLines).toEqual([]);
-    expect(JSON.stringify(item)).not.toMatch(/Krash|unbekannt|unknown|inconnu/);
+    expect(JSON.stringify(item)).not.toContain("Krash");
   });
 
   it("names Temple's selected program only after the public reveal", () => {
@@ -121,7 +124,7 @@ describe.each([
 
     expect(item.title).toContain("Temple Microcode Outlet");
     expect(item.title).toContain("Krash");
-    expect(item.description).toBe(translate("details.stackShuffled"));
+    expect(item.description).toContain(translate("details.stackShuffled"));
     expect(item).toMatchObject({
       visibility: "public",
       cardDefinitionId: 251,

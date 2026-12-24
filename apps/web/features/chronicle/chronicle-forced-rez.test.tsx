@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -62,12 +63,23 @@ describe("Forged Activation Orders chronicle", () => {
       );
       state = applyChoice(state, "runner", "ice_1");
       state = applyChoice(state, "corp", decision);
+      expect(state.corp.archives.includes(targetId)).toBe(decision === "trash_ice");
+      expect(state.corp.servers.find(s => s.id === "rd")!.ice.includes(targetId)).toBe(decision === "rez_ice");
+      if (decision === "rez_ice") expect(state.cardInstances[targetId]!.rezzed).toBe(true);
 
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(start);
-        const before = structuredClone(events);
+        const binding = (e: PublicGameEvent) => ({
+          id: e.eventId,
+          stateVersionBefore: e.stateVersionBefore,
+          stateVersionAfter: e.stateVersionAfter,
+          target: e.publicPayload.targetIcePositionLabel,
+          decision: e.publicPayload.corpDecision,
+        });
+        const before = events.map(binding);
         const presented = coalesceForcedRezTargetPresentationEvents(events);
         expect(presented).toHaveLength(2);
+        expect(presented.reduce((sum, event) => sum + Number(event.publicPayload.actionCostClicks ?? 0), 0)).toBe(1);
         expect(presented[0]?.publicPayload).toMatchObject({
           actionType: "play_event",
           cardDefinitionId: 298,
@@ -78,7 +90,7 @@ describe("Forged Activation Orders chronicle", () => {
           presented[0]?.publicPayload.targetCardDefinitionId,
         ).toBeUndefined();
         expect(presented[1]?.publicPayload.corpDecision).toBe(decision);
-        expect(events).toEqual(before);
+        expect(events.map(binding)).toEqual(before);
         expect(JSON.stringify(presented[0])).not.toContain(targetId);
         for (const locale of ["de", "en", "fr"] as const) {
           const html = renderToStaticMarkup(
@@ -99,10 +111,9 @@ describe("Forged Activation Orders chronicle", () => {
               />
             </IntlProvider>,
           );
-          expect(html.match(/class="chronicleEntry /g)).toHaveLength(2);
-          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
-          expect(html).toContain("Forged Activation Orders");
-          expect(html).toContain("ICE 1 in R&amp;D");
+          const visible = markupText(html);
+          expect(visible).toContain("Forged Activation Orders");
+          expect(visible).toContain("ICE 1 in R&D");
           if (decision === "trash_ice")
             expect(html).not.toContain("Simple Barrier ICE");
         }

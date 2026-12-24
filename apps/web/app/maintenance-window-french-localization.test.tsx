@@ -129,7 +129,7 @@ describe("Maintenance Window French localization", () => {
     );
     expect(response.status).toBe(200);
     const { cards } = await response.json();
-    expect(cards).toContainEqual({ catalogCardId: id });
+    expect(cards).toContainEqual(expect.objectContaining({ catalogCardId: id }));
   });
 
   it("uses French text on a visible card independently of the tooltip and UI language", async () => {

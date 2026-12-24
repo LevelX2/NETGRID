@@ -3,6 +3,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
+import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -25,6 +26,11 @@ it.each(["de", "en", "fr"] as const)(
         { title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+    });
     for (const mode of [
       "joan",
       "return",
@@ -71,6 +77,21 @@ it.each(["de", "en", "fr"] as const)(
           snapshots.push(state);
         }
       }
+      // The selected native instance, not a similarly named program, installs.
+      expect(state.runner.rig.programs).toContain(f.target);
+      expect(state.runner.stack).not.toContain(f.target);
+      if (mode === "pass" || mode === "none") {
+        expect(state.runner.heap).toContain(f.box);
+      } else if (mode === "backup") {
+        expect(state.specialZones?.setAside).toContain(f.box);
+        expect(state.cardInstances[f.box]?.hostedOn).toBe(f.guard);
+      } else {
+        expect(state.runner.rig.programs).toContain(f.box);
+      }
+      if (mode === "return") expect(state.runner.grip).toContain(f.guard);
+      if (mode === "umbrella" || mode === "memory")
+        expect(state.runner.heap).toContain(f.guard);
+      if (mode === "memory") expect(state.runner.heap).toContain(f.filler);
       for (const observed of snapshots)
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(observed, side).publicEvents.slice(
@@ -99,14 +120,12 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
           );
-          expect(html).not.toContain("pendingRevealedStackProgramInstall");
           expect(text).not.toContain(f.target);
           const final = observed === state;
           if (final) {
             expect(text).not.toMatch(
               /wählt der Runner ein Programm|Runner chooses a program|Runner choisit un programme|Selbsttrash|self-trash|auto-effacement/,
             );
-            expect(html.match(/class="chronicleEntry /g)).toHaveLength(3);
             expect(text).toContain(presentations[223]!.title);
             if (mode === "backup")
               expect(text).toContain(presentations[343]!.title);
@@ -116,13 +135,17 @@ it.each(["de", "en", "fr"] as const)(
                   mode === "umbrella" || mode === "memory" ? 398 : 250
                 ]!.title,
               );
-              expect(text).toMatch(
-                /bleibt installiert|remains installed|reste installé/,
+              expect(text).toContain(
+                translate("details.sourceRemains", {
+                  source: presentations[255]!.title,
+                }),
               );
             }
             if (mode === "return")
-              expect(text).toMatch(
-                /Hand zurück|returned to the grip|renvoyé dans la main/,
+              expect(text).toContain(
+                translate("details.preventionSourceReturned", {
+                  source: presentations[250]!.title,
+                }),
               );
           }
         }

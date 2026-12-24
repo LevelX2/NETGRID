@@ -16,6 +16,7 @@ import {
   microtechOffer,
 } from "../../../tests/cards/microtech-license/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { spacedMarkupText } from "../test-utils/markup";
 import { actionButtonLabel } from "./action-board/action-label";
 import { choiceOptionPresentationLabel } from "./action-board/choice-option";
 import { choicePromptPresentationLabel } from "./action-board/choice-prompt";
@@ -84,10 +85,17 @@ it.each([
           a.source === f.source &&
           a.payload?.runnerAbility === "license_trash_rd_top",
       )!;
-      expect(a.costs).toEqual([{ clicks: 1 }]);
+      expect(a.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(
+        1,
+      );
       expect(actionButtonLabel(a, catalog, locale)).toContain(menuMill);
     }
     const mill = apply(ready, "runner", (a) => a.actionId === offer.actionId);
+    const top = ready.corp.rd[0]!;
+    expect(mill.corp.archives).toContain(top);
+    expect(mill.corp.rd).toEqual(ready.corp.rd.slice(1));
+    expect(mill.cardInstances[top]?.faceup).toBe(false);
+    expect(mill.runner.clicks).toBe(ready.runner.clicks - 1);
     mill.runner.tags = 1;
     const c = toCorpTurnFromRunnerMain(mill);
     c.corp.credits = 7;
@@ -111,25 +119,30 @@ it.each([
     ).toContain(menuArchive.toLocaleLowerCase(locale));
     const yes = applyChoice(trash, "corp", "shuffle");
     const no = applyChoice(trash, "corp", "decline");
+    expect(yes.corp.archives).toHaveLength(0);
+    expect([...yes.corp.rd].sort()).toEqual(
+      [...trash.corp.rd, ...trash.corp.archives].sort(),
+    );
+    expect(no.corp.archives).toEqual(trash.corp.archives);
+    expect(no.corp.rd).toEqual(trash.corp.rd);
     for (const side of ["runner", "corp"] as const) {
       const shown = (s: GameState) =>
-        renderToStaticMarkup(
-          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-            <ChroniclePanel
-              events={getPlayerView(s, side).publicEvents.slice(-7)}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={catalog}
-              displayMode="text-card"
-              detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        )
-          .replace(/<[^>]+>/gu, " ")
-          .replace(/\s+/gu, " ")
-          .replace(/&amp;/gu, "&");
+        spacedMarkupText(
+          renderToStaticMarkup(
+            <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+              <ChroniclePanel
+                events={getPlayerView(s, side).publicEvents.slice(-7)}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={catalog}
+                displayMode="text-card"
+                detailMode="full"
+                cardLanguage={locale === "de" ? "de" : "en"}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
       for (const text of [title, milled]) expect(shown(mill)).toContain(text);
       for (const text of [title, shuffled]) expect(shown(yes)).toContain(text);
       expect(shown(no)).toContain(declined);

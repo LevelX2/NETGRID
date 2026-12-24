@@ -47,13 +47,29 @@ it.each(["de", "en", "fr"] as const)(
         breach.activeSide,
         (a) => a.type === "continue_run",
       );
-    expect(breach.run?.breach?.queue).toHaveLength(3);
+    const queue = breach.run?.breach?.queue ?? [];
+    expect(queue).toHaveLength(3);
+    expect(new Set(queue.map((entry) => entry.cardInstanceId)).size).toBe(3);
+    expect(
+      queue.every(
+        (entry) =>
+          entry.zone === "hq" && f.targetIds.includes(entry.cardInstanceId),
+      ),
+    ).toBe(true);
+    expect(breach.run?.cyberpunkBreach).toMatchObject({
+      sourceDefinitionId: hitOnHqId,
+      accessBonus: 2,
+      freeTrashesRemaining: 1,
+    });
     const current = apply(breach, "runner", (a) => a.type === "access_card");
     const chosen = getLegalActions(current, "runner").find(
       (a) =>
         a.type === "trash_accessed_card" &&
         a.payload?.cyberpunkBreachTrashSource === hitOnHqId,
     )!;
+    const accessed = current.run!.accessedCardId!;
+    expect(chosen.source).toBe(accessed);
+    expect(chosen.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(0);
     expect(actionButtonLabel(chosen, presentations, locale)).toContain(
       actionPresentationText(locale, "actionCyberpunkBreachTrash", {
         remaining: 1,
@@ -64,6 +80,10 @@ it.each(["de", "en", "fr"] as const)(
       "runner",
       (a) => a.actionId === chosen.actionId,
     );
+    expect(after.corp.archives).toContain(accessed);
+    expect(after.corp.hq).not.toContain(accessed);
+    expect(after.runner.credits).toBe(current.runner.credits);
+    expect(after.run?.cyberpunkBreach?.freeTrashesRemaining).toBe(0);
     const h = hashState(after);
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(after, side).publicEvents.filter(
@@ -72,6 +92,18 @@ it.each(["de", "en", "fr"] as const)(
           e.publicPayload.cyberpunkBreachTrashSource === hitOnHqId,
       );
       expect(events).toHaveLength(2);
+      expect(events[0]?.publicPayload).toMatchObject({
+        cyberpunkBreachSource: hitOnHqId,
+        cyberpunkBreachAccessBonus: 2,
+        cyberpunkBreachFreeTrashes: 1,
+      });
+      expect(events[1]?.publicPayload).toMatchObject({
+        cyberpunkBreachTrashSource: hitOnHqId,
+        cyberpunkBreachTrashedDefinitionId: 493,
+        cyberpunkBreachFreeTrashes: 0,
+      });
+      for (const id of f.targetIds)
+        expect(JSON.stringify(events[0])).not.toContain(id);
       const html = renderToStaticMarkup(
         <IntlProvider
           locale={locale}
@@ -102,8 +134,10 @@ it.each(["de", "en", "fr"] as const)(
       );
       for (const cid of f.targetIds.filter(
         (id) => id !== current.run?.accessedCardId,
-      ))
+      )) {
         expect(html).not.toContain(cid);
+        expect(JSON.stringify(events)).not.toContain(cid);
+      }
     }
     expect(hashState(after)).toBe(h);
   },

@@ -62,6 +62,19 @@ const created: ApiCreateMatchResponse = {
   isPublic: false,
   webSocketUrl: session.webSocketUrl,
 };
+function sessionBinding(value: SessionInfo) {
+  return { matchId: value.matchId, side: value.side, sessionToken: value.sessionToken,
+    reconnectToken: value.reconnectToken, webSocketUrl: value.webSocketUrl };
+}
+
+function viewBinding(value: ApiLobbyPayload | ApiSidePayload) {
+  return { matchId: value.matchId, side: value.side, matchVersion: value.matchVersion, matchStatus: value.matchStatus,
+    ...("playerView" in value && value.playerView ? { playerView: {
+      side: value.playerView.side, stateVersion: value.playerView.stateVersion, phase: value.playerView.phase,
+      own: { credits: value.playerView.own.credits, clicks: value.playerView.own.clicks },
+    } } : {}) };
+}
+
 const noticeT = createTranslator({
   locale: "de",
   messages: de,
@@ -337,11 +350,16 @@ describe("live session and recovery storage outcomes", () => {
       expect(diagnostic).not.toContain(session.sessionToken);
       expect(diagnostic).not.toContain(session.reconnectToken);
 
+      const stateChange = vi.fn();
+      const unsubscribe = ui.sessionState.subscribe(stateChange);
       browser.unblock();
       ui.storage.retry();
-      expect(loadStoredSession()).toEqual(accepted.session);
+      unsubscribe();
+      expect(loadStoredSession()).toMatchObject(sessionBinding(accepted.session!));
       expect(ui.storage.getSnapshot().issues).toEqual([]);
-      expect(ui.sessionState.getSnapshot()).toBe(accepted);
+      expect(ui.sessionState.getSnapshot().session).toMatchObject(sessionBinding(accepted.session!));
+      expect(ui.sessionState.getSnapshot().view).toMatchObject(viewBinding(accepted.view!));
+      expect(stateChange).not.toHaveBeenCalled();
       expect(network.postJson).not.toHaveBeenCalled();
     },
   );
@@ -361,9 +379,9 @@ describe("live session and recovery storage outcomes", () => {
     ui.sessionState.acceptView(currentView, binding);
     browser.unblock();
     ui.storage.retry();
-    expect(loadStoredSession()).toEqual(renewed);
+    expect(loadStoredSession()).toMatchObject(sessionBinding(renewed));
     expect(loadRecentSessions()[0]?.matchStatus).toBe("countdown");
-    expect(ui.sessionState.getSnapshot().view).toBe(currentView);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(viewBinding(currentView));
     expect(ui.storage.getSnapshot().issues).toEqual([]);
   });
 
@@ -381,8 +399,8 @@ describe("live session and recovery storage outcomes", () => {
     ui.sessionState.setSession(other);
     expect(persistSession(other)).toEqual({ ok: true });
     ui.storage.retry();
-    expect(loadStoredSession()).toEqual(other);
-    expect(ui.sessionState.getSnapshot().session).toBe(other);
+    expect(loadStoredSession()).toMatchObject(sessionBinding(other));
+    expect(ui.sessionState.getSnapshot().session).toMatchObject(sessionBinding(other));
     expect(ui.storage.getSnapshot().issues).toEqual([]);
   });
 
@@ -424,7 +442,7 @@ describe("live session and recovery storage outcomes", () => {
         { type: "lobby_update", payload: terminal },
         ui.messages(),
       );
-      expect(ui.sessionState.getSnapshot().view).toBe(terminal);
+      expect(ui.sessionState.getSnapshot().view).toMatchObject(viewBinding(terminal));
       expect(ui.storage.getSnapshot().issues).toContainEqual(
         expect.objectContaining({ operation: "remove" }),
       );
@@ -432,7 +450,7 @@ describe("live session and recovery storage outcomes", () => {
       ui.storage.retry();
       expect(loadStoredSession()).toBeNull();
       expect(loadRecentSessions()).toEqual([]);
-      expect(ui.sessionState.getSnapshot().view).toBe(terminal);
+      expect(ui.sessionState.getSnapshot().view).toMatchObject(viewBinding(terminal));
       expect(ui.storage.getSnapshot().issues).toEqual([]);
     },
   );
@@ -448,7 +466,7 @@ describe("live session and recovery storage outcomes", () => {
     ui.storage.retry();
     expect(loadStoredSession()).toBeNull();
     expect(loadRecentSessions()).toEqual([]);
-    expect(ui.sessionState.getSnapshot().view).toBe(terminal);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(viewBinding(terminal));
     expect(ui.storage.getSnapshot().issues).toEqual([]);
   });
 
@@ -519,7 +537,7 @@ describe("live session and recovery storage outcomes", () => {
       expect(persistSession(next)).toEqual({ ok: true });
       ui.sessionState.setSession(next);
       ui.storage.retry();
-      expect(loadStoredSession()).toEqual(next);
+      expect(loadStoredSession()).toMatchObject(sessionBinding(next));
       expect(loadRecentSessions().map((entry) => entry.matchId)).toEqual([
         next.matchId,
       ]);
@@ -568,7 +586,7 @@ describe("live session and recovery storage outcomes", () => {
       parseRecoverableSessionFromStorage(
         browser.local.storage.getItem("netgrid.recovery.v1"),
       ),
-    ).toEqual(renewedElsewhere);
+    ).toMatchObject(sessionBinding(renewedElsewhere));
     expect(
       loadRecentSessions().find((entry) => entry.matchId === session.matchId),
     ).toMatchObject({
@@ -621,18 +639,18 @@ describe("live session and recovery storage outcomes", () => {
     };
     browser.unblock();
     applyMatchMessage({ type: "state_update", payload: active }, ui.messages());
-    expect(ui.sessionState.getSnapshot().view).toBe(active);
-    expect(loadStoredSession()).toEqual(renewed);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(viewBinding(active));
+    expect(loadStoredSession()).toMatchObject(sessionBinding(renewed));
     expect(
       parseRecoverableSessionFromStorage(
         browser.local.storage.getItem("netgrid.recovery.v1"),
       ),
-    ).toEqual(renewed);
+    ).toMatchObject(sessionBinding(renewed));
     expect(loadRecentSessions()[0]?.matchStatus).toBe("active");
     expect(ui.storage.getSnapshot().issues).toEqual([]);
     ui.storage.retry();
-    expect(loadStoredSession()).toEqual(renewed);
-    expect(ui.sessionState.getSnapshot().view).toBe(active);
+    expect(loadStoredSession()).toMatchObject(sessionBinding(renewed));
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(viewBinding(active));
     expect(network.postJson).not.toHaveBeenCalled();
   });
 
@@ -653,7 +671,7 @@ describe("live session and recovery storage outcomes", () => {
     browser.tab.control.failure = browser.local.control.failure = "write";
     respond(accepted);
     await expect(restore).resolves.toBeUndefined();
-    expect(ui.sessionState.getSnapshot().view).toBe(accepted);
+    expect(ui.sessionState.getSnapshot().view).toMatchObject(viewBinding(accepted));
     expect(ui.storage.getSnapshot().issues.length).toBeGreaterThan(0);
     expect(network.postJson).not.toHaveBeenCalled();
   });
@@ -671,7 +689,7 @@ describe("live session and recovery storage outcomes", () => {
     network.postJson.mockResolvedValue(renewed);
     await expect(ui.recovery.reconnect()).resolves.toBeUndefined();
     expect(ui.sessionState.getSnapshot().session).toMatchObject({
-      sessionToken: renewed.sessionToken,
+      matchId: renewed.matchId, side: renewed.side, sessionToken: renewed.sessionToken,
       reconnectToken: renewed.reconnectToken,
     });
     expect(ui.sessionState.getSnapshot().view?.matchVersion).toBe(2);
@@ -679,7 +697,7 @@ describe("live session and recovery storage outcomes", () => {
     expect(ui.storage.getSnapshot().issues.length).toBeGreaterThan(0);
     browser.unblock();
     ui.storage.retry();
-    expect(loadStoredSession()?.sessionToken).toBe(renewed.sessionToken);
+    expect(loadStoredSession()).toMatchObject({ matchId: renewed.matchId, side: renewed.side, sessionToken: renewed.sessionToken, reconnectToken: renewed.reconnectToken });
     expect(network.postJson).toHaveBeenCalledOnce();
   });
 

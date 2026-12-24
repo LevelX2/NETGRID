@@ -13,8 +13,10 @@ it("renders the start page with the current build and the match setup before a s
   );
   expect(html).toContain(NETGRID_APP_STATUS_LABEL);
   expect(html).toContain('data-testid="setup-screen"');
-  expect(html).toContain(de.Board.page.createMatch);
-  expect(html).not.toContain(`>${de.Board.page.join}</button>`);
+  const buttons = [...html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)]
+    .map(([, content]) => content!.replace(/<[^>]+>/g, "").trim());
+  expect(buttons).toContain(de.Board.page.createMatch);
+  expect(buttons).not.toContain(de.Board.page.join);
   expect(html).not.toContain('data-testid="start-lobby"');
   expect(html).not.toContain('data-testid="active-board"');
 });

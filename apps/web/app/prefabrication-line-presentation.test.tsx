@@ -54,6 +54,9 @@ it.each(["de", "en", "fr"] as const)(
           ),
         );
       const start = f.state.eventLog.length;
+      const beforeCredits = f.state.corp.credits;
+      const beforeCounters = f.state.cardInstances[f.target]!.advancementCounters;
+      const beforeClicks = f.state.corp.clicks;
       const opened = advance(f.state, f.target);
       const native = getPlayerView(opened, "corp");
       for (const view of [native, buildMatchPlayerOffer(native)]) {
@@ -112,6 +115,14 @@ it.each(["de", "en", "fr"] as const)(
       }
       const paid = choose(opened, "pay"),
         done = choose(paid, "decline");
+      expect(opened.corp.credits).toBe(beforeCredits - 1);
+      expect(opened.corp.clicks).toBe(beforeClicks - 1);
+      expect(opened.cardInstances[f.target]!.advancementCounters).toBe(beforeCounters + 1);
+      expect(paid.corp.credits).toBe(beforeCredits - 3);
+      expect(paid.cardInstances[f.target]!.advancementCounters).toBe(beforeCounters + 2);
+      expect(done.corp.credits).toBe(paid.corp.credits);
+      expect(done.cardInstances[f.target]!.advancementCounters).toBe(beforeCounters + 2);
+      expect(done.pendingChoice).toBeUndefined();
       for (const snapshot of [opened, paid, done])
         for (const side of ["corp", "runner"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -147,8 +158,11 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
           );
-          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+          const outcomes = events.flatMap((e) => Array.isArray(e.publicPayload.normalAdvanceOutcomes) ? e.publicPayload.normalAdvanceOutcomes : []);
+          const paidOutcomes = outcomes.filter((o) => o.status === "paid");
+          if (snapshot !== opened) {
+            expect(paidOutcomes.some((o) => o.sourceDefinitionId === CARD && o.paidCredits === 2)).toBe(true);
+          } else expect(paidOutcomes).toHaveLength(0);
           if (snapshot !== done) expect(text).toMatch(/wählt|chooses|choisit/);
           if (snapshot !== opened) {
             expect(text).toContain("+2");

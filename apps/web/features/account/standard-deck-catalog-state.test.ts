@@ -24,7 +24,16 @@ afterEach(() => {
 describe("standard deck catalog state", () => {
   it("accepts a catalog only when both sides have a valid snapshot", () => {
     const payload = catalogPayload();
-    expect(validateStandardDeckCatalogPayload(payload)).toBe(payload);
+    const accepted = validateStandardDeckCatalogPayload(payload);
+    expect(accepted.catalog.snapshots
+      .map(({ side, deckSnapshotId, identityCardId }) => ({ side, deckSnapshotId, identityCardId }))
+      .sort((left, right) => left.side.localeCompare(right.side)),
+    ).toEqual([
+      { side: "corp", deckSnapshotId: "corp_snapshot", identityCardId: 3 },
+      { side: "runner", deckSnapshotId: "runner_snapshot", identityCardId: 587 },
+    ]);
+    expect(accepted.catalog.decks.map(({ standardDeckId }) => standardDeckId))
+      .toEqual(["standard_runner"]);
 
     expect(() =>
       validateStandardDeckCatalogPayload({
@@ -123,8 +132,15 @@ describe("standard deck catalog state", () => {
 
   it("turns a hanging request into a timeout and ignores its late result", async () => {
     vi.useFakeTimers();
+    let resolveLate!: (payload: StandardDeckCatalogPayload) => void;
+    let signal!: AbortSignal;
     const pending = requestStandardDeckCatalog(
-      () => new Promise<StandardDeckCatalogPayload>(() => undefined),
+      (requestSignal) => {
+        signal = requestSignal;
+        return new Promise<StandardDeckCatalogPayload>((resolve) => {
+          resolveLate = resolve;
+        });
+      },
       50,
     );
     const rejected = expect(pending).rejects.toMatchObject({
@@ -132,6 +148,11 @@ describe("standard deck catalog state", () => {
     });
     await vi.advanceTimersByTimeAsync(50);
     await rejected;
+    expect(signal.aborted).toBe(true);
+    resolveLate(catalogPayload());
+    await expect(pending).rejects.toMatchObject({
+      name: "StandardDeckCatalogTimeoutError",
+    });
   });
 
   it("recovers from passing failures without user action", async () => {

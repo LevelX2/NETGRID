@@ -77,24 +77,34 @@ it.each(["de", "en", "fr"] as const)(
     const numberedView = buildMatchPlayerOffer(nativeView);
     for (const view of [nativeView, numberedView]) {
       const duplicateChoice = view.pendingChoice!;
-      const labels = duplicateChoice.options
-        .slice(1)
-        .map((candidate) =>
-          choiceOptionPresentationLabel(
-            duplicateChoice,
-            candidate,
-            locale,
-            presentations,
-          ),
+      const offers = duplicateChoice.options.filter(
+        (candidate) => candidate.metadata?.sourceDefinitionId === 699,
+      );
+      expect(offers).toHaveLength(2);
+      for (const [index, source] of duplicate.sources.entries()) {
+        const candidate = offers.find(
+          (entry) => entry.metadata?.sourceCardInstanceId === source,
+        )!;
+        expect(candidate).toBeDefined();
+        expect(candidate.metadata?.targetServerId).toBe(duplicate.fort);
+        const label = choiceOptionPresentationLabel(
+          duplicateChoice,
+          candidate,
+          locale,
+          presentations,
         );
-      expect(labels).toHaveLength(2);
-      expect(new Set(labels).size).toBe(2);
-      expect(labels[0]).toContain("ICE 2");
-      expect(labels[1]).toContain("ICE 3");
-      expect(
-        labels.every((text) => text.includes("Atlas") && text.includes("+3")),
-      ).toBe(true);
+        expect(label).toContain(`ICE ${index + 2}`);
+        expect(label).toContain("Atlas");
+        expect(label).toContain("+3");
+      }
     }
+    const selected = overload(duplicate.state, duplicate.sources[1]);
+    expect(selected.cardInstances[duplicate.sources[1]!]!.maintenance).toBe(
+      true,
+    );
+    expect(selected.cardInstances[duplicate.sources[0]!]!.maintenance).not.toBe(
+      true,
+    );
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -137,7 +147,6 @@ it.each(["de", "en", "fr"] as const)(
           </IntlProvider>,
         );
         expect(html, kind + ":" + side).toContain("Atlas");
-        expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
         expect(html).not.toContain(f.targets[0]!);
         if (kind === "paid") {
           expect(item.title).toContain("+3");

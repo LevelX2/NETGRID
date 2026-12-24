@@ -1,3 +1,5 @@
+import { accessibleCreditText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -16,12 +18,13 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 it.each([
-  ["de", de, "Kernschaden entfernen", "Handkartenlimit"],
-  ["en", en, "remove 1 core damage", "hand size limit"],
-  ["fr", fr, "retirer 1 dégât cérébral", "limite de main"],
+  ["de", de, "Kernschaden entfernen"],
+  ["en", en, "remove 1 core damage"],
+  ["fr", fr, "retirer 1 dégât cérébral"],
 ] as const)(
   "displays payment, recovered capacity and the free Cybernetics install in both views (%s)",
-  (locale, messages, button, hand) => {
+  (locale, messages, button) => {
+    const t = createTranslator({ locale, messages, namespace: "Chronicle" });
     const f = hardwiredFixture(`hardwired-web-${locale}`);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
@@ -36,20 +39,39 @@ it.each([
     expect(boardCardActionLabel(runner, legal, cards, locale)).toContain(
       button,
     );
+    expect(legal.source).toBe(f.source);
+    expect(legal.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(6);
     expect(boardCardActionLabel(runner, legal, cards, locale)).toContain("6");
     const healed = apply(
       f.state,
       "runner",
       (a) => a.actionId === legal.actionId,
     );
+    expect(healed.runner.credits).toBe(f.state.runner.credits - 6);
+    expect(healed.runner.coreDamage).toBe(2);
+    expect(getPlayerView(healed, "runner").own.maxHandSize).toBe(3);
     const installed = apply(
       healed,
       "runner",
       (a) => a.type === "install_card" && a.source === f.hand.cheap,
     );
+    expect(installed.runner.credits).toBe(healed.runner.credits);
+    expect(installed.cardInstances[f.hand.cheap]?.definitionId).toBe(
+      stimulatorId,
+    );
+    expect(installed.cardInstances[f.hand.cheap]?.zone.zone).toBe("rig");
     for (const side of ["runner", "corp"] as const) {
       const events = getPlayerView(installed, side).publicEvents.slice(-2);
+      expect(events[0]?.publicPayload).toMatchObject({
+        sourceDefinitionId: hardwiredId,
+        coreRepairResolved: true,
+        coreRepairCreditsPaid: 6,
+        coreRepairBefore: 3,
+        coreRepairAfter: 2,
+        coreRepairHandLimitAfter: 3,
+      });
       expect(events.at(-1)?.publicPayload).toMatchObject({
+        hardwareInstallDiscountSourceDefinitionIds: String(hardwiredId),
         hardwareInstallDiscountAmount: 1,
         hardwareInstallDiscountPaidCredits: 0,
         hardwareInstallDiscountTargetDefinitionId: stimulatorId,
@@ -68,17 +90,25 @@ it.each([
           />
         </IntlProvider>,
       );
-      const plain = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
-      for (const phrase of [
-        cards[hardwiredId]!.title,
-        cards[stimulatorId]!.title,
-        hand,
-        "6",
-        "3",
-        "2",
-        "0",
-      ])
-        expect(plain).toContain(phrase);
+      const plain = accessibleCreditText(html);
+      expect(plain).toContain(
+        t("details.runnerCoreDamageRepair", {
+          subject: t(side === "runner" ? "actor.you" : "actor.runner"),
+          source: cards[hardwiredId]!.title,
+          cost: 6,
+          before: 3,
+          remaining: 2,
+          limit: 3,
+        }).replace(/\.$/u, ""),
+      );
+      expect(plain).toContain(
+        t("details.hardwareInstallCostDiscount", {
+          sources: cards[hardwiredId]!.title,
+          target: cards[stimulatorId]!.title,
+          amount: 1,
+          credits: 0,
+        }).replace(/\.$/u, ""),
+      );
       for (const hidden of [f.hand.costed, f.hand.plain])
         expect(html).not.toContain(hidden);
     }

@@ -82,7 +82,7 @@ function activate() {
   const paid = s;
   const approaching = getPlayerView(s, "runner");
   s = applyChoice(s, "runner", "bypass");
-  return { allocation, approaching, ice, paid, passed: s };
+  return { allocation, approaching, source, ice, paid, passed: s };
 }
 function exactBreak() {
   let s = toRunnerTurn(onrV1Game("prometheus-chronicle"));
@@ -120,6 +120,11 @@ describe.each(["de", "en", "fr"] as const)(
       localeLabels[locale]!;
     it("shows authentic allocation, paid counters and the hidden ICE bypass to both viewers", () => {
       const f = activate();
+      expect(f.paid.cardInstances[f.source]!.counters?.virus ?? 0).toBe(0);
+      expect(f.paid.run?.runnerRunCounterBypass?.budgets[0]?.remaining).toBe(1);
+      expect(f.passed.run?.runnerRunCounterBypass?.budgets[0]?.remaining).toBe(0);
+      expect(f.passed.cardInstances[f.ice]!.rezzed).toBe(false);
+      expect(f.passed.run?.fullyBrokenIceIds ?? []).not.toContain(f.ice);
       for (const view of [f.allocation, buildMatchPlayerOffer(f.allocation)]) {
         const choice = view.pendingChoice!;
         expect(choice.presentationKey).toBe("run_counter_bypass_allocate");
@@ -139,6 +144,7 @@ describe.each(["de", "en", "fr"] as const)(
         expect(choice.presentationKey).toBe("run_counter_bypass_approach");
         expect(JSON.stringify(choice)).not.toContain(f.ice);
         const use = choice.options.find((option) => option.value === true)!;
+        expect(use.metadata).toMatchObject({ targetServerId: "hq", targetIcePosition: 0 });
         expect(choiceOptionPresentationLabel(choice, use, locale)).toBe(
           bypassAction,
         );
@@ -161,7 +167,17 @@ describe.each(["de", "en", "fr"] as const)(
             presentations,
             translate,
           );
-          const text = JSON.stringify([main, ...effects]);
+          if (state === f.paid) {
+            expect(event.publicPayload.resolvedEffects?.find(effect => effect.kind === "counter_change")).toMatchObject({
+              sourceDefinitionId: 1323,
+              counterMutation: { operation: "remove", counterType: "virus", amount: 2, before: 2, after: 0, scope: { kind: "public_card", side: "runner", cardInstanceId: f.source } }
+            });
+          } else {
+            const bypass = event.publicPayload.resolvedEffects?.find(effect => effect.kind === "bypass_ice");
+            expect(bypass).toMatchObject({ sourceDefinitionId: 1323, serverId: "hq", icePosition: 1 });
+            expect(bypass?.targetCardDefinitionId).toBeUndefined();
+          }
+          const text = [main, ...effects].flatMap(item => [item.title, item.description, item.cardTitle, ...item.chips]).join(" ");
           expect(text).toContain(presentations[1323]!.title);
           expect(text).toContain(needle);
           expect(text).not.toContain(presentations[449]!.title);

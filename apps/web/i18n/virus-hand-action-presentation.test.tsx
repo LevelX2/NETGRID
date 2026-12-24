@@ -1,3 +1,4 @@
+import { markupElementTexts } from "../test-utils/markup";
 import {
   applyMatchActionOffer,
   buildMatchPlayerOffer,
@@ -81,10 +82,9 @@ describe("virus/hand operation action presentation", () => {
           />
         </IntlProvider>,
       );
-      expect(markup).toContain(`class="actionButtonLabel">${drawLabel}</span>`);
-      expect(markup).toContain(
-        `class="actionButtonLabel">${purgeLabel}</span>`,
-      );
+      const labels = markupElementTexts(markup, "button", { name: "role", value: "menuitem" });
+      expect(labels.some(label => label.includes(drawLabel))).toBe(true);
+      expect(labels.some(label => label.includes(purgeLabel))).toBe(true);
       expect(markup).toContain("data-tooltip=");
       expect(markup.match(/role="menuitem"/g)).toHaveLength(actions.length);
       expect(actions).toEqual(before);

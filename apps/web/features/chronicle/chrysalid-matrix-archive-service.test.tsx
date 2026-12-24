@@ -15,6 +15,7 @@ import { expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { accessibleCreditText } from "../../test-utils/markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 import { ArchiveServiceBadge } from "../game-board/ArchiveServiceBadge";
 
@@ -43,9 +44,8 @@ const after = apply(
   ),
 );
 const final = apply(after, removeOffer(after)!);
-const publishedIds = after.eventLog.at(-1)?.publicPayload.archiveServiceTrashedDefinitionIds;
-if (typeof publishedIds !== "string") throw Error("missing public archive service target identities");
-const ids=publishedIds.split(",").map(Number);
+const trashed = corp.corp.rd.slice(0, 2);
+const ids = trashed.map((id) => corp.cardInstances[id]!.definitionId);
 
 for (const locale of ["de", "en", "fr"] as const) {
   const title = {
@@ -64,6 +64,16 @@ for (const locale of ["de", "en", "fr"] as const) {
   };
   for (const side of ["corp", "runner"] as const) {
     it(`renders actual place, no-payoff, Corp trash and removal for ${side} in ${locale}`, () => {
+      expect(started.archiveService?.markers).toBe(1);
+      expect(started.runner.tags - f.state.runner.tags).toBe(1);
+      expect(missed.archiveService?.markers ?? 0).toBe(0);
+      expect(missed.runner.tags).toBe(filled.state.runner.tags);
+      expect(after.corp.archives).toEqual(expect.arrayContaining(trashed));
+      expect(trashed.every((id) => after.cardInstances[id]?.faceup)).toBe(true);
+      expect(after.runner.credits - corp.runner.credits).toBe(2);
+      expect(final.archiveService?.markers ?? 0).toBe(0);
+      expect(final.corp.clicks).toBe(after.corp.clicks - 1);
+      expect(final.corp.credits).toBe(after.corp.credits - 1);
       const visibleEvents = [
         getPlayerView(started, side).publicEvents.find(
           (e) => e.publicPayload.archiveServiceStage === "placed",
@@ -78,6 +88,10 @@ for (const locale of ["de", "en", "fr"] as const) {
           (e) => e.publicPayload.archiveServiceStage === "removed",
         )!,
       ];
+      const reported =
+        visibleEvents[2]!.publicPayload.archiveServiceTrashedDefinitionIds;
+      expect(typeof reported).toBe("string");
+      expect(String(reported).split(",").map(Number)).toEqual(ids);
       const html = visibleEvents
         .map((event) =>
           renderToStaticMarkup(
@@ -96,38 +110,37 @@ for (const locale of ["de", "en", "fr"] as const) {
           ),
         )
         .join("\n");
-      expect(html).toContain(title);
-      for (const id of ids) expect(html).toContain(`PUBLIC-${id}`);
-      expect(html).toContain(
+      const visible = accessibleCreditText(html);
+      expect(visible).toContain(title);
+      for (const id of ids) expect(visible).toContain(`PUBLIC-${id}`);
+      expect(visible).toContain(
         {
-          de: "Der Runner erhält ",
-          en: "Runner gains ",
-          fr: "Le Runner gagne ",
+          de: "Der Runner erhält 2",
+          en: "Runner gains 2",
+          fr: "Le Runner gagne 2",
         }[locale],
       );
-      expect(html).toContain('data-credit-amount="2"');
-      expect(html).not.toContain(
+      expect(visible).not.toContain(
         {
           de: "verdeckt getrasht",
           en: "cards face down from the top of R&D",
-          fr: "cartes du dessus de R&amp;D effacées face cachée",
+          fr: "cartes du dessus de R&D effacées face cachée",
         }[locale],
       );
-      expect(html).toContain(
+      expect(visible).toContain(
         {
           de: "Kein Dienstmarker und kein Tag",
           en: "No Service counter or tag",
           fr: "Aucun pion Service ni tag",
         }[locale],
       );
-      expect(html).toContain(
+      expect(visible).toContain(
         {
-          de: "für 1 Aktion und ",
-          en: "for 1 action and ",
-          fr: "pour 1 action et ",
+          de: "für 1 Aktion und 1",
+          en: "for 1 action and 1",
+          fr: "pour 1 action et 1",
         }[locale],
       );
-      expect(html).toContain('data-credit-amount="1"');
     });
   }
 }

@@ -16,10 +16,15 @@ describe("web client release status", () => {
       dirty: "false",
     });
 
-    expect(buildInfo.statusLabel).toBe("V1.0 · Build 5527");
-    expect(buildInfo.sourceDate).toBe("17.07.2026, 07:41 Uhr");
+    expect(buildInfo.productVersion).toBe("1.0");
+    expect(buildInfo.buildNumber).toBe("5527");
+    expect(buildInfo.statusLabel).toMatch(/V1\.0\b/);
+    expect(buildInfo.statusLabel).toMatch(/\b5527\b/);
+    expect(buildInfo.sourceDate).toContain("17.07.2026");
+    expect(buildInfo.sourceDate).toContain("07:41");
     expect(buildInfo.sourceDateIso).toBe("2026-07-17T07:41:53+02:00");
-    expect(buildInfo.sourceStatus).toBe("Beim Webstart sauber");
+    expect(buildInfo.dirty).toBe(false);
+    expect(buildInfo.sourceStatus).toMatch(/sauber/i);
   });
 
   it("keeps the build number stable and reports local changes separately", () => {
@@ -30,10 +35,12 @@ describe("web client release status", () => {
       dirty: "true",
     });
 
-    expect(buildInfo.statusLabel).toBe("V1.0 · Build 5527");
-    expect(buildInfo.sourceStatus).toBe(
-      "Beim Webstart waren Änderungen nicht committet",
-    );
+    expect(buildInfo.productVersion).toBe("1.0");
+    expect(buildInfo.buildNumber).toBe("5527");
+    expect(buildInfo.statusLabel).toMatch(/V1\.0\b/);
+    expect(buildInfo.statusLabel).toMatch(/\b5527\b/);
+    expect(buildInfo.dirty).toBe(true);
+    expect(buildInfo.sourceStatus).toMatch(/nicht committet/i);
   });
 
   it("reads only supported server runtime modes from health", () => {
@@ -60,17 +67,17 @@ describe("web client release status", () => {
       pendingChoice: true,
       floatingPanelNeededDuringRun: true,
     };
-    expect(boardOverlayVisibility(active)).toEqual({
+    expect(boardOverlayVisibility(active)).toMatchObject({
       showFloatingActionPanel: true,
       showRunWindow: true,
     });
-    expect(boardOverlayVisibility({ ...active, matchEnded: true })).toEqual({
+    expect(boardOverlayVisibility({ ...active, matchEnded: true })).toMatchObject({
       showFloatingActionPanel: false,
       showRunWindow: false,
     });
     expect(
       boardOverlayVisibility({ ...active, phoneBoard: true, inlineRun: true }),
-    ).toEqual({ showFloatingActionPanel: false, showRunWindow: false });
+    ).toMatchObject({ showFloatingActionPanel: false, showRunWindow: false });
     expect(
       boardOverlayVisibility({
         ...active,

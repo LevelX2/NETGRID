@@ -180,15 +180,15 @@ describe("winning agenda access result sequence", () => {
       actions: [],
       hasMoreAccesses: false,
     });
-    const presentation = (confirmed: boolean) =>
+    const presentation = (confirmed: boolean, resultAvailable = true) =>
       matchOverlayPresentation({
         accessRevealAvailable: Boolean(reveal),
         accessRevealDismissed: confirmed,
         accessRevealKind: reveal?.kind ?? null,
         accessOutcomeKind: reveal?.outcome?.kind ?? null,
-        matchEnded: true,
+        matchEnded: resultAvailable,
         damagePresentationPending: false,
-        resultAvailable: true,
+        resultAvailable,
         resultDismissed: false,
         runnerWonByAgendaPoints: true,
         terminalAccessFlatline: false,
@@ -197,6 +197,7 @@ describe("winning agenda access result sequence", () => {
       showAccessReveal: true,
       showResultModal: false,
     });
+    expect(presentation(true, false).showResultModal).toBe(false);
     expect(presentation(true)).toMatchObject({
       showAccessReveal: false,
       showResultModal: true,

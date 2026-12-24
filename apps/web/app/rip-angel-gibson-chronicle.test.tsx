@@ -122,7 +122,15 @@ it.each([
         discardPriceHqValue: 5,
         discardPriceHqCount: count,
       });
-      expect(chronicle([opening], "runner")).toContain(amount);
+      expect(choosing.runner.clicks).toBe(f.before.runner.clicks - 1);
+      expect(choosing.runner.grip).not.toContain(thaneKent.id);
+      for (const side of ["corp", "runner"] as const) {
+        const receipt = getPlayerView(choosing, side).publicEvents.at(-1)!;
+        const text = chronicle([receipt], side);
+        expect(text).toContain(amount);
+        for (const id of targetCards)
+          expect(text).not.toContain(cards[id]!.title);
+      }
       expect(getPlayerView(choosing, "runner").pendingChoice).toBeUndefined();
 
       let finished = choosing;
@@ -146,7 +154,13 @@ it.each([
         const progress = getPlayerView(showing, "runner").publicEvents.slice(
           -2,
         );
-        expect(chronicle(progress, "runner")).toContain(shown);
+        for (const side of ["corp", "runner"] as const) {
+          const receipt = getPlayerView(showing, side).publicEvents.slice(-2);
+          const text = chronicle(receipt, side);
+          expect(text).toContain(shown);
+          for (const id of targetCards)
+            expect(text).not.toContain(cards[id]!.title);
+        }
         expect(
           chronicleEventProjectionPlan(progress).suppressedEventIds.size,
         ).toBe(0);

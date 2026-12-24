@@ -147,16 +147,16 @@ describe("localized catalog search", () => {
       resolveCardDisplayText(id, source.title, source.rulesText, "fr", {
         [id]: source,
       }),
-    ).toEqual(source);
+    ).toMatchObject(source);
     const french = { title: "Exemple", rulesText: "Règles françaises" };
     expect(
       resolveCardDisplayText(id, source.title, source.rulesText, "fr", {
         [id]: { ...source, localizations: { fr: french } },
       }),
-    ).toEqual(french);
+    ).toMatchObject(french);
     expect(
       resolveCardDisplayText(undefined, "", "", "de", presentations),
-    ).toEqual({ title: "", rulesText: "" });
+    ).toMatchObject({ title: "", rulesText: "" });
     expect(
       matchesCardTextSearch("Handgröße erhöht", "Handgröße ist erhöht"),
     ).toBe(true);

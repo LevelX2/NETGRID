@@ -124,11 +124,20 @@ it.each(["de", "en", "fr"] as const)(
             : rule;
         });
       const f = runnerInstallationRewardFixture();
+      expect(f.state.cardInstances[f.target]!.programReserve).toBeDefined();
+      expect(f.state.runner.rig.programs).not.toContain(f.target);
       let state = apply(
         f.state,
         "runner",
         (a) => a.type === "install_card" && a.source === f.target,
       );
+      expect(state.runner.rig.programs).toContain(f.target);
+      expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
+      expect(state.firstRunnerReinstallationThisTurn?.targetCardId).toBe(f.target);
+      expect(state.firstRunnerReinstallationThisTurn?.origin).toBe("spare_parts");
+      const firstSource = state.pendingChoice!.sourceCardInstanceId;
+      expect(f.sources).toContain(firstSource);
+      expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
       for (const view of [
         getPlayerView(state, "runner"),
         buildMatchPlayerOffer(getPlayerView(state, "runner")),
@@ -142,19 +151,28 @@ it.each(["de", "en", "fr"] as const)(
         expect(
           choice.options.map((o) =>
             choiceOptionPresentationLabel(choice, o, locale),
-          ),
+          ).sort(),
         ).toEqual([
           actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
             amount,
           }),
           actionPresentationText(locale, "choiceNormalMaintenanceDecline"),
-        ]);
+        ].sort());
       }
       rendered(
         state,
         t("details.runnerInstallationDraw_opened", { source, target, amount }),
       );
+      const beforeDraw = state;
+      const drawIds = beforeDraw.runner.stack.slice(0, amount);
       state = applyChoice(state, "runner", "draw");
+      expect(state.runner.grip).toHaveLength(beforeDraw.runner.grip.length + amount);
+      for (const id of drawIds) {
+        expect(state.runner.grip).toContain(id);
+        expect(state.runner.stack).not.toContain(id);
+      }
+      expect(state.pendingChoice?.sourceCardInstanceId).not.toBe(firstSource);
+      expect(f.sources).toContain(state.pendingChoice?.sourceCardInstanceId);
       rendered(
         state,
         t("details.runnerInstallationDraw_completed", {
@@ -163,7 +181,11 @@ it.each(["de", "en", "fr"] as const)(
           amount,
         }),
       );
+      const beforeDecline = state;
       state = applyChoice(state, "runner", "decline");
+      expect(state.runner.grip.slice().sort()).toEqual(beforeDecline.runner.grip.slice().sort());
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.runner.rig.programs).toContain(f.target);
       rendered(
         state,
         t("details.runnerInstallationDraw_declined", {

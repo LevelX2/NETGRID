@@ -1,3 +1,4 @@
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -64,6 +65,27 @@ function screen(props: Partial<Props>, locale: keyof typeof messages = "de") {
     </IntlProvider>,
   );
 }
+type Node = DefaultTreeAdapterTypes.Node;
+type Element = DefaultTreeAdapterTypes.Element;
+function textOf(node: Node): string {
+  return "value" in node ? node.value : "childNodes" in node
+    ? node.childNodes.map(textOf).join("") : "";
+}
+const attr = (node: Element, name: string) =>
+  node.attrs.find((attribute) => attribute.name === name)?.value;
+function elements(html: string, predicate: (node: Element) => boolean) {
+  const found: Element[] = [];
+  function visit(node: Node) {
+    if ("tagName" in node && predicate(node)) found.push(node);
+    if ("childNodes" in node) node.childNodes.forEach(visit);
+  }
+  visit(parseFragment(html));
+  return found;
+}
+const buttonsNamed = (html: string, label: string) =>
+  elements(html, (node) => node.tagName === "button" &&
+    (textOf(node).trim() === label || attr(node, "aria-label") === label));
+
 describe("start screen", () => {
   it.each(["de", "en", "fr"] as const)(
     "offers a new invitation only when the private host has no link in %s",
@@ -74,7 +96,7 @@ describe("start screen", () => {
         lobby: { ...lobby.lobby, matchStatus: "pending" as const },
       };
       const missing = screen({ lobbyProps: waiting }, locale);
-      expect(missing).toContain(t.renewJoinLink);
+      expect(buttonsNamed(missing, t.renewJoinLink)).toHaveLength(1);
       expect(missing).toContain(t.renewJoinLinkHint);
       expect(missing).not.toContain('data-testid="join-link"');
       const available = screen(
@@ -83,8 +105,9 @@ describe("start screen", () => {
         },
         locale,
       );
-      expect(available).toContain(t.copyJoinLink);
-      expect(available).not.toContain(t.renewJoinLink);
+      expect(buttonsNamed(available, t.copyJoinLink)).toHaveLength(1);
+      expect(elements(available, (node) => attr(node, "data-testid") === "join-link").map((node) => attr(node, "value"))).toEqual(["https://example.invalid/invite"]);
+      expect(buttonsNamed(available, t.renewJoinLink)).toHaveLength(0);
       expect(
         screen(
           {
@@ -121,10 +144,8 @@ describe("start screen", () => {
         reportCsrf: "test",
         lobbyProps: lobby,
       });
-      expect(html).toContain('class="connection online">Online</span><button');
-      expect(
-        html.match(/<button[^>]*aria-label="Fehler melden oder Feedback geben"/g),
-      ).toHaveLength(1);
+      expect(textOf(parseFragment(html))).toContain("Online");
+      expect(buttonsNamed(html, de.IssueReport.title)).toHaveLength(1);
       expect(html.match(/<dialog/g)).toHaveLength(1);
     }
   });
@@ -144,8 +165,11 @@ describe("start screen", () => {
         defaults.panels,
       ) as (keyof Props["panels"])[]) {
         const html = screen({ entryTab, accountActive: true }, locale);
-        expect(html.match(/\w+-visible/g)).toEqual([defaults.panels[entryTab]]);
-        expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+        const text = textOf(parseFragment(html));
+        for (const [tab, panel] of Object.entries(defaults.panels))
+          expect(text.includes(String(panel)), tab).toBe(tab === entryTab);
+        const current = elements(html, (node) => attr(node, "aria-current") === "page");
+        expect(current).toHaveLength(1);
         expect(html).toContain(messages[locale].AppShell.navigation.profile);
       }
       expect(screen({}, locale)).toContain(
@@ -164,7 +188,8 @@ describe("start screen", () => {
     expect(decks).toContain("decks-visible");
 
     const waiting = screen({ lobbyProps: lobby });
-    expect(waiting).not.toContain("entryContent");
+    for (const panel of Object.values(defaults.panels))
+      expect(textOf(parseFragment(waiting))).not.toContain(String(panel));
     const warning = screen({ lobbyProps: lobby, notice: "save-error" });
     expect(warning).toContain("save-error");
     expect(warning).not.toContain("setup-visible");
@@ -243,10 +268,15 @@ describe("start screen", () => {
       const html = screen({ lobbyProps: joinedLobby }, locale);
       expect(html).not.toContain(t.renewJoinLink);
       expect(html).toContain('data-portrait="corp-1"');
-      expect(html.match(/class="playerPortrait lobbyGuest"/g)).toHaveLength(1);
-      expect(html.match(/class="lobbyReadyBadge"/g)).toHaveLength(2);
-      expect(html).toContain(t.statusReady);
-      expect(html).toContain(t.statusNotReady);
+      const participants = elements(html, (node) => attr(node, "data-ready") !== undefined);
+      expect(participants).toHaveLength(2);
+      expect(participants.find((node) => textOf(node).includes("Host"))).toBeDefined();
+      const host = participants.find((node) => textOf(node).includes("Host"))!;
+      const guest = participants.find((node) => textOf(node).includes("Ada"))!;
+      expect(attr(host, "data-ready")).toBe("true");
+      expect(textOf(host)).toContain(t.statusReady);
+      expect(attr(guest, "data-ready")).toBe("false");
+      expect(textOf(guest)).toContain(t.statusNotReady);
       expect(html).toContain(t.withdrawReady);
       expect(html).not.toContain(t.connection.offline);
       const paused = {

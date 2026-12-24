@@ -31,7 +31,7 @@ it.each(["de", "en", "fr"] as const)(
       const start = f.state.eventLog.length;
       if (mode === "replacement") {
         const choice = getPlayerView(state, "corp").pendingChoice!;
-        expect(choice.options.map((o) => o.metadata?.amount)).toEqual([
+        expect(choice.options.map((o) => o.metadata?.amount).sort()).toEqual([
           0, 1, 2,
         ]);
         const labels = choice.options.map((o) =>
@@ -43,10 +43,31 @@ it.each(["de", "en", "fr"] as const)(
             (label) => label.length > 0 && !/undefined|NaN/.test(label),
           ),
         ).toBe(true);
-        expect(labels[1]).toContain("1");
-        expect(labels[2]).toContain("2");
+        for (const amount of [1, 2]) {
+          const option = choice.options.find(
+            (o) => o.metadata?.amount === amount,
+          )!;
+          expect(
+            choiceOptionPresentationLabel(
+              choice,
+              option,
+              locale,
+              presentations,
+            ),
+          ).toContain(String(amount));
+        }
+        expect(state.corp.credits).toBe(f.state.corp.credits);
         state = choose(state, "redirect_1");
+        expect(state.corp.credits).toBe(f.state.corp.credits + 1);
         state = choose(state, "redirect_0");
+        expect(state.corp.credits).toBe(f.state.corp.credits + 3);
+        expect(state.cardInstances[f.bank!]!.counters?.recurring_credit).toBe(
+          2,
+        );
+      } else {
+        expect(state.corp.credits).toBe(
+          f.state.corp.credits + (mode === "copies" ? 4 : 0),
+        );
       }
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.filter(
@@ -73,12 +94,18 @@ it.each(["de", "en", "fr"] as const)(
           );
         const html = render(events);
         const text = accessibleCreditText(html);
-        if (mode === "hidden")
+        if (mode === "hidden") {
           expect(text).not.toContain(presentations[CARD]!.title);
-        else {
+          expect(html).not.toContain(presentations[CARD]!.title);
+          expect(
+            events
+              .flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+              .some((effect) => effect.sourceDefinitionId === CARD),
+          ).toBe(false);
+        } else {
           expect(text).toContain(presentations[CARD]!.title);
           expect(text).toContain(locale === "fr" ? "QG" : "HQ");
-          expect(html).toContain('data-credit-amount="2"');
+          expect(text).toMatch(/2\s+(?:crédits?|credits?)/iu);
         }
         if (mode === "replacement") {
           const opening = events.find(
@@ -87,9 +114,7 @@ it.each(["de", "en", "fr"] as const)(
               !e.publicPayload.creditGainReplacement.resolved,
           )!;
           expect(opening.publicPayload.actor).toBe("runner");
-          expect(
-            accessibleCreditText(render([opening])),
-          ).toContain(
+          expect(accessibleCreditText(render([opening]))).toContain(
             messages[locale].Chronicle.side.corp +
               (locale === "fr"
                 ? " : Choisit"
@@ -106,8 +131,9 @@ it.each(["de", "en", "fr"] as const)(
               .filter(
                 (e) =>
                   e.kind === "gain_credits" && e.sourceDefinitionId === CARD,
-              ),
-          ).toHaveLength(2);
+              )
+              .map((e) => e.amount),
+          ).toEqual([2, 2]);
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
         );

@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -74,16 +75,13 @@ const details = {
 
 for (const locale of ["de", "en", "fr"] as const) {
   const render = (child: ReactNode) =>
-    renderToStaticMarkup(
+    spacedMarkupText(renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <CatalogCardPresentationsProvider value={{}}>
           {child}
         </CatalogCardPresentationsProvider>
       </IntlProvider>,
-    )
-      .replace(/<[^>]+>/gu, " ")
-      .replaceAll("&amp;", "&")
-      .replace(/\s+/gu, " ");
+    ));
 
   it("renders simulation controls and pacing hints in " + locale, () => {
     const labels = {

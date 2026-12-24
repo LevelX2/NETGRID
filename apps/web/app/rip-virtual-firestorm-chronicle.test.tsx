@@ -59,18 +59,18 @@ it.each([
       messages,
       namespace: "Cards.classification",
     });
-    expect(
-      formatCardTypeLine(
-        { type: card.cardType, subtypes: card.subtypes },
-        classify,
-        locale,
-      ),
-    ).toBe(line);
+    const typeLine = formatCardTypeLine(
+      { type: card.cardType, subtypes: card.subtypes },
+      classify,
+      locale,
+    );
+    for (const classification of line.split(/ [–/] /u))
+      expect(typeLine).toContain(classification);
     const view = getPlayerView(opened, "corp");
     const targets = opened.pendingChoice!.options.filter(
       (o) => o.value !== pos.secondBreaker,
     );
-    expect(targets).toHaveLength(2);
+    expect(targets.map(option => option.value).sort()).toEqual([pos.breaker, pos.nonBreaker].sort());
     const targetTitles = targets.map(
       (o) => titles[opened.cardInstances[String(o.value)]!.definitionId]!.title,
     );
@@ -80,6 +80,7 @@ it.each([
         (a) => a.type === "resolve_choice",
       )!;
       expect(choice).toMatchObject({ minSelections: 2, maxSelections: 2 });
+      expect(choice.options.map(option => option.value).sort()).toEqual([pos.breaker, pos.secondBreaker, pos.nonBreaker].sort());
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <CatalogCardPresentationsProvider value={titles}>
@@ -122,6 +123,10 @@ it.each([
     });
     if (!resolved.ok) throw Error(resolved.error.message);
     const after = resolved.state;
+    expect(after.runner.heap).toEqual(expect.arrayContaining([pos.breaker, pos.nonBreaker]));
+    expect(after.runner.rig.programs).toContain(pos.secondBreaker);
+    expect(after.runner.rig.programs).not.toContain(pos.breaker);
+    expect(after.runner.rig.programs).not.toContain(pos.nonBreaker);
     for (const side of ["runner", "corp"] as const) {
       const content = plain(
         renderToStaticMarkup(

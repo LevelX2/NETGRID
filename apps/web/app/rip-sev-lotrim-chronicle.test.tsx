@@ -3,9 +3,10 @@ import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
-import { sevFixture } from "../../../tests/cards/sev-lotrim/fixture";
+import { sevFixture, sev } from "../../../tests/cards/sev-lotrim/fixture";
 import { reachSampleOffer } from "../../../packages/engine/src/test-fixtures/material-sample-fixture";
 import { actionMatchesContext } from "./action-board/action-context";
+import { spacedMarkupText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
@@ -21,24 +22,33 @@ it.each([
     const f = sevFixture();
     const actual = getLegalActions(f.state, "runner");
     expect(
-      actual.some((a) =>
-        actionMatchesContext(a, {
-          kind: "card",
-          id: f.event,
-          label: "Material Sample",
-        }),
+      actual.some(
+        (a) =>
+          a.type === "play_event" &&
+          a.source === f.event &&
+          a.payload?.runnerHeapTopPlayGrantSourceId === f.source &&
+          actionMatchesContext(a, {
+            kind: "card",
+            id: f.event,
+            label: "Material Sample",
+          }),
       ),
     ).toBe(true);
     expect(
-      actual.some((a) =>
-        actionMatchesContext(a, {
-          kind: "card",
-          id: f.contacts,
-          label: "Livewire",
-        }),
+      actual.some(
+        (a) =>
+          a.type === "play_event" &&
+          actionMatchesContext(a, {
+            kind: "card",
+            id: f.contacts,
+            label: "Livewire",
+          }),
       ),
     ).toBe(false);
     const played = reachSampleOffer(f);
+    expect(played.specialZones?.removedFromGame).toContain(f.event);
+    expect(played.runner.heap).toContain(f.contacts);
+    expect(played.runner.heap).not.toContain(f.event);
     const cards = Object.fromEntries(
       listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
     );
@@ -47,22 +57,25 @@ it.each([
         (e) => e.publicPayload.runnerHeapTopPrepRemoved === true,
       );
       expect(events).toHaveLength(1);
-      const html = renderToStaticMarkup(
-        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-          <ChroniclePanel
-            events={events}
-            side={side}
-            cardDetailsById={{}}
-            cardPresentationsById={cards}
-            displayMode="text-card"
-            detailMode="full"
-            cardLanguage={locale}
-            onFocusCard={() => {}}
-          />
-        </IntlProvider>,
-      )
-        .replace(/<[^>]+>/gu, " ")
-        .replace(/\s+/gu, " ");
+      expect(events[0]?.publicPayload.runnerHeapTopPlayGrantDefinitionId).toBe(
+        sev,
+      );
+      const html = spacedMarkupText(
+        renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cards}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage={locale}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        ),
+      );
       expect(html).toContain("Sev Lotrim");
       expect(html).toContain(removed);
     }

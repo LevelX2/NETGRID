@@ -1,4 +1,4 @@
-import { markupText } from "../test-utils/markup";
+import { markupText, markupAttributes } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -100,6 +100,7 @@ it.each(["de", "en", "fr"] as const)(
               }[locale],
         );
       }
+      const originalStack = state.corp.rd.slice();
       let pending = activateCorpDrawDiscard(state, sourceId);
       if (spg)
         pending = applyChoice(
@@ -118,14 +119,33 @@ it.each(["de", "en", "fr"] as const)(
             fr: "Défausser le nombre requis de cartes du QG",
           }[locale],
         );
+      expect(pending.corp.hq).toHaveLength(old.length + drawn);
+      const newlyDrawn = pending.corp.hq.filter((id) => !old.includes(id));
+      expect(newlyDrawn).toHaveLength(drawn);
+      for (const id of newlyDrawn) {
+        expect(originalStack).toContain(id);
+        expect(pending.corp.rd).not.toContain(id);
+      }
+      expect(getPlayerView(pending, "runner").pendingChoice).toBeUndefined();
       const discarded = [
         ...old.slice(0, iceCount),
         ...old.slice(2, 2 + count - iceCount),
       ];
+      for (const id of discarded) expect(pending.corp.hq).toContain(id);
       const after = applyChoices(pending, "corp", discarded);
+      expect(after.corp.hq).toHaveLength(pending.corp.hq.length - count);
+      for (const id of discarded) {
+        expect(after.corp.hq).not.toContain(id);
+        expect(after.corp.archives).toContain(id);
+        expect(after.cardInstances[id]!.faceup).toBe(false);
+      }
+      for (const id of pending.corp.hq.filter((id) => !discarded.includes(id))) {
+        expect(after.corp.hq).toContain(id);
+      }
       const settled = investmentFirm
         ? applyChoice(after, "corp", "redirect_0")
         : after;
+      expect(settled.corp.credits).toBe(state.corp.credits + gain);
       for (const snapshot of [...new Set([pending, after, settled])])
         for (const side of ["corp", "runner"] as const)
           for (const detailMode of ["simple", "full"] as const) {
@@ -164,7 +184,7 @@ it.each(["de", "en", "fr"] as const)(
                 }).slice(0, -1),
               );
             } else if (!spg) {
-              expect(html.match(/class="chronicleEntry /g)).toHaveLength(
+              expect(markupAttributes(html, "div", "data-read-key")).toHaveLength(
                 investmentFirm && snapshot === settled ? 2 : 1,
               );
               expect(text).toContain(

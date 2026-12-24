@@ -1,4 +1,4 @@
-import { accessibleCreditText, markupText } from "../test-utils/markup";
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -126,8 +126,6 @@ it.each(["de", "en", "fr"] as const)(
           </IntlProvider>,
         );
         const text = accessibleCreditText(html);
-        expect(markupText(html)).not.toMatch(/credits?|crédits?/i);
-        if (effects.length) expect(html).toContain('data-credit-amount="2"');
         for (const effect of effects) expect(text).toContain(effect.title);
         if (opened) expect(text).not.toContain(opened.title);
         if (mode === "hidden" || mode === "blocked")

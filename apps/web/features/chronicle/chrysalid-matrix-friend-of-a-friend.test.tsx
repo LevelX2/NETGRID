@@ -30,17 +30,24 @@ it.each(
 )(
   "shows the exact same public Connection returning to the grip to $side in $locale",
   ({ locale, side }) => {
+    expect(
+      f.opened.pendingChoice?.options.some((o) => o.value === f.target),
+    ).toBe(true);
+    expect(f.after.runner.grip).toContain(f.target);
+    expect(f.after.runner.rig.resources).not.toContain(f.target);
+    expect(f.after.runner.rig.resources).toContain(f.old);
     const events = getPlayerView(f.after, side).publicEvents;
     const event = events.find(
       (e) =>
         typeof e.publicPayload.runnerTemporaryConnectionReturnsJson ===
         "string",
     )!;
+    const receipts = JSON.parse(
+      String(event.publicPayload.runnerTemporaryConnectionReturnsJson),
+    ) as Array<{ sourceDefinitionId: number; connectionDefinitionId: number }>;
     expect(
-      JSON.parse(
-        String(event.publicPayload.runnerTemporaryConnectionReturnsJson),
-      ),
-    ).toEqual([{ sourceDefinitionId: 1073, connectionDefinitionId: 678 }]);
+      receipts.map((r) => [r.sourceDefinitionId, r.connectionDefinitionId]),
+    ).toEqual([[1073, 678]]);
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel

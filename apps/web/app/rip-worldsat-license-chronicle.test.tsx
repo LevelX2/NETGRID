@@ -80,14 +80,26 @@ it.each([
       expect(actionButtonLabel(option, catalog, locale)).toContain(menu);
     }
     const after = apply(enc, "runner", (o) => o.actionId === a.actionId);
-    const c = toCorpTurnFromRunnerMain(worldSatFinish(after));
+    expect(after.run?.brokenSubroutineIndexes).toEqual([0, 1, 2, 3]);
+    expect(after.runner.clicks).toBe(enc.runner.clicks);
+    expect(after.runnerTurnFlags?.forgoNextActionsPending).toBe(1);
+    expect(after.eventLog.at(-1)?.publicPayload).toMatchObject({ licenseEncounterBrokenCount: 4, licenseActionDebtAdded: 1 });
+    const finished = worldSatFinish(after);
+    expect(finished.runner.clicks).toBe(0);
+    expect(finished.runnerTurnFlags?.forgoNextActionsPending).toBe(1);
+    const c = toCorpTurnFromRunnerMain(finished);
     c.corp.credits = 7;
     const trashed = apply(
       c,
       "corp",
       (o) => o.type === "trash_resource" && o.payload?.resourceId === f.source,
     );
+    expect(trashed.runner.heap).toContain(f.source);
+    expect(trashed.runnerTurnFlags?.forgoNextActionsPending).toBe(3);
+    expect(trashed.eventLog.at(-1)?.publicPayload).toMatchObject({ licenseActionDebtAdded: 2, licenseActionDebtPending: 3 });
     const next = toRunnerTurnFromCorpMain(trashed);
+    expect(next.runner.clicks).toBe(1);
+    expect(next.runnerTurnFlags?.forgoNextActionsPending).toBe(0);
     for (const side of ["runner", "corp"] as const) {
       const shown = (s: GameState) =>
         renderToStaticMarkup(

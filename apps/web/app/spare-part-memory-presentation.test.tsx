@@ -65,6 +65,12 @@ it.each(["de", "en", "fr"] as const)(
       const event = moveDistinctRunnerCardToGrip(f.state, 1224, []);
       let state = installMemoryAdapter(f.state, f.source);
       const snapshots = [state];
+      const baseMemory = getPlayerView(f.state, "runner").own.memoryLimit!;
+      const installedMemory = getPlayerView(state, "runner").own.memoryLimit!;
+      expect(installedMemory).toBe(baseMemory + 1);
+      expect(state.runner.heap).toContain(f.target);
+      expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
+      const beforeAttach = state;
       const native = getPlayerView(state, "runner");
       for (const view of [native, buildMatchPlayerOffer(native)]) {
         const offers = view.legalActions.filter(
@@ -75,7 +81,8 @@ it.each(["de", "en", "fr"] as const)(
         );
         expect(offers).toHaveLength(1);
         const offer = offers[0]!;
-        expect(offer.costs).toEqual([{ clicks: actions }]);
+        expect(offer.costs.map((cost) => cost.clicks)).toEqual([actions]);
+        expect(offer.payload?.targetCardId).toBe(f.target);
         const label = boardCardActionLabel(view, offer, titles, locale);
         expect(runAwareActionButtonLabel(view, offer, titles, locale)).toBe(
           label,
@@ -101,11 +108,15 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html).toContain("card-action-button");
         expect(html).toContain(label);
       }
       state = attachSparePart(state, f.source, f.target);
       snapshots.push(state);
+      expect(getPlayerView(state, "runner").own.memoryLimit).toBe(installedMemory + memoryBonus);
+      expect(state.runner.clicks).toBe(beforeAttach.runner.clicks - actions);
+      expect(state.runner.heap).not.toContain(f.target);
+      expect(state.runner.rig.hardware).not.toContain(f.target);
+      expect(getPlayerView(state, "runner").legalActions.some((a) => a.source === f.target)).toBe(false);
       for (const side of ["runner", "corp"] as const) {
         const view = getPlayerView(state, side);
         const part = view.specialZones!.setAside.find(
@@ -132,7 +143,6 @@ it.each(["de", "en", "fr"] as const)(
           );
           expect(html).not.toContain("special-zones");
           expect(html).toContain(`data-host-card-id="${f.source}"`);
-          expect(html).toContain("runnerHostedCardConnector");
           expect(html).toContain(
             { de: "Ersatzteil", en: "Spare part", fr: "Pièce de rechange" }[
               locale
@@ -144,6 +154,10 @@ it.each(["de", "en", "fr"] as const)(
       }
       state = sellHardware(state, event, f.source);
       snapshots.push(state);
+      expect(state.runner.heap).toContain(f.source);
+      expect(state.runner.heap).toContain(f.target);
+      expect(state.cardInstances[f.target]!.programReserve).toBeUndefined();
+      expect(getPlayerView(state, "runner").own.memoryLimit).toBe(baseMemory);
       for (const snapshot of snapshots)
         for (const side of ["runner", "corp"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(

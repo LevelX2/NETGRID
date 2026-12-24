@@ -53,8 +53,20 @@ it.each([
     expect(
       choiceOptionPresentationLabel(choice, option, locale, cards, view),
     ).toContain(privateLabel);
+    expect(option.metadata).toMatchObject({ amount: 2, secondaryAmount: 2 });
     expect(getPlayerView(offered, "runner").pendingChoice).toBeUndefined();
+    const opening = getPlayerView(offered, "runner").publicEvents.at(-1)!;
+    for (const id of f.stackCopies)
+      expect(JSON.stringify(opening)).not.toContain(id);
     const after = chooseRecallTarget(offered, bufferCore);
+    for (const id of [...f.installed, ...f.stackCopies])
+      expect(after.runner.heap).toContain(id);
+    expect(after.runner.stack.slice().sort()).toEqual(
+      offered.runner.stack.filter((id) => !f.stackCopies.includes(id)).sort(),
+    );
+    expect(after.runner.grip).toContain(f.grip);
+    expect(after.runner.rig.hardware).not.toContain(f.installed[0]);
+    expect(after.runner.rig.hardware).not.toContain(f.installed[1]);
     for (const side of ["corp", "runner"] as const) {
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">

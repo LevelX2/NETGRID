@@ -35,17 +35,21 @@ it.each(["de", "en", "fr"] as const)(
         { title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
-    const f = mule(),
+    const f = mule([266, 224]),
       accepted = chooseMule(f.state, "use"),
       declined = chooseMule(f.state, "decline");
     const trashWindow = applyMule(
       accepted,
       muleOffer(accepted, "runner", "continue_run"),
     );
-    const trashed = chooseMule(
-      trashWindow,
-      trashWindow.pendingChoice!.options[0]!.id,
-    );
+    const target = trashWindow.runner.rig.programs.find(id => trashWindow.cardInstances[id]!.definitionId === 266)!;
+    const other = trashWindow.runner.rig.programs.find(id => id !== target)!;
+    const targetOption = trashWindow.pendingChoice!.options.find(option => option.value === target)!;
+    const trashed = chooseMule(trashWindow, targetOption.id);
+    expect(accepted.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(1);
+    expect(declined.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
+    expect(trashed.runner.heap).toContain(target);
+    expect(trashed.runner.rig.programs).toContain(other);
     const p = phantom(461, true),
       trace = beginRun(p);
     const cancelled = chooseTrace(
@@ -54,6 +58,7 @@ it.each(["de", "en", "fr"] as const)(
     );
     const panorama = allAtOnceFixture(),
       running = activateAllAtOnce(panorama.state, "rd");
+    expect(running.run?.attackedServerId).toBe("rd");
     const cases: Array<{
       state: GameState;
       source: number;
@@ -85,6 +90,9 @@ it.each(["de", "en", "fr"] as const)(
         for (const detailMode of ["simple", "full"] as const) {
           const view = getPlayerView(sample.state, side),
             event = view.publicEvents.at(-1)!;
+          if (sample.state === trashed) {
+            expect(event.publicPayload).toMatchObject({ sourceDefinitionId: 691, trashedCardDefinitionId: 266, trashedCount: 1 });
+          }
           const html = renderToStaticMarkup(
             <IntlProvider
               locale={locale}

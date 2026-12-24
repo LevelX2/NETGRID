@@ -14,14 +14,14 @@ describe("server overview", () => {
 
   it("has the same event, control and player status messages in all locales", () => {
     for (const locale of [en, fr]) {
-      expect(Object.keys(locale.ServerOverview)).toEqual(
-        Object.keys(de.ServerOverview),
+      expect(Object.keys(locale.ServerOverview).sort()).toEqual(
+        Object.keys(de.ServerOverview).sort(),
       );
-      expect(Object.keys(locale.ServerOverview.events)).toEqual(
-        Object.keys(de.ServerOverview.events),
+      expect(Object.keys(locale.ServerOverview.events).sort()).toEqual(
+        Object.keys(de.ServerOverview.events).sort(),
       );
-      expect(Object.keys(locale.ServerOverview.status)).toEqual(
-        Object.keys(de.ServerOverview.status),
+      expect(Object.keys(locale.ServerOverview.status).sort()).toEqual(
+        Object.keys(de.ServerOverview.status).sort(),
       );
     }
   });

@@ -4,6 +4,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { IntlProvider } from "use-intl/react";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
+import { markupText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { LegalActionsPanel } from "../features/actions/LegalActionsPanel";
 import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
@@ -46,7 +47,20 @@ it.each(["de", "en", "fr"] as const)(
     const f = fixture([1219, 1219, 644]);
     const start = beginTrace(f);
     const used = useLink(start, f.installed[1219]![0]!);
+    const selectedSource = f.installed[1219]![0]!;
+    const otherSource = f.installed[1219]![1]!;
+    expect(start.run?.attackedServerId).toBe("hq");
+    expect(start.trace?.sourceCardInstanceId).toBe(f.ice);
+    expect(start.trace?.status).toBe("start_reaction");
+    expect(start.cardInstances[selectedSource]!.maintenance).not.toBe(true);
+    expect(used.trace?.traceId).toBe(start.trace?.traceId);
+    expect(used.trace?.sourceCardInstanceId).toBe(f.ice);
+    expect(used.trace?.startLinkBonuses?.map((b) => [b.sourceCardInstanceId, b.amount])).toEqual([[selectedSource, 4]]);
+    expect(used.cardInstances[selectedSource]!.maintenance).toBe(true);
+    expect(used.cardInstances[otherSource]!.maintenance).not.toBe(true);
     const passed = select(used, "pass");
+    expect(passed.trace?.status).toBe("corp_bid");
+    expect(passed.trace?.startLinkBonuses?.map((b) => [b.sourceCardInstanceId, b.amount])).toEqual([[selectedSource, 4]]);
     const ended = finishTraceWithZeroBids(passed);
     let outside = ended;
     while (outside.run)
@@ -62,6 +76,8 @@ it.each(["de", "en", "fr"] as const)(
       outside,
       action(outside, "runner", (a) => a.type === "repair_card"),
     );
+    expect(repaired.cardInstances[selectedSource]!.maintenance).not.toBe(true);
+    expect(ended.trace).toBeUndefined();
     for (const [kind, state] of [
       ["start", start],
       ["used", used],
@@ -97,9 +113,11 @@ it.each(["de", "en", "fr"] as const)(
           /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,
         );
         if (kind === "used") {
+          expect(event.publicPayload.traceReactionTargetDefinitionId).toBe(461);
+          expect(event.publicPayload.traceStartLinkAmount).toBe(4);
           expect(item.title).toContain(cards[1219]!.title);
           expect(item.title).toContain(cards[461]!.title);
-          expect(html).toContain("+4");
+          expect(markupText(html)).toContain("+4");
           if (locale === "de") expect(item.title).toContain("Aufspürversuch");
           expect(html).toMatch(/überlastet|overloaded|surcharge/);
         }
@@ -189,7 +207,7 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(html).toContain(cards[1219]!.title);
-      expect(html).toContain("+4");
+      expect(markupText(html)).toContain("+4");
       expect(html).toMatch(/überlasten|overload|surcharger/);
     }
   },

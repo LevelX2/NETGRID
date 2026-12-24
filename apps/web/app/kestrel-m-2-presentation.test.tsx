@@ -96,7 +96,14 @@ it.each(["de", "en", "fr"] as const)(
       for (const label of labels) expect(plain(html)).toContain(label);
     }
 
+    expect(f.state.runner.rig.programs).toContain(f.returned);
+    expect(f.state.runner.grip).toContain(f.target);
     const complete = swap(f.state, f.source, f.returned, f.target);
+    expect(complete.runner.grip).toContain(f.returned);
+    expect(complete.runner.rig.programs).not.toContain(f.returned);
+    expect(complete.runner.rig.programs).toContain(f.target);
+    expect(complete.runner.grip).not.toContain(f.target);
+    expect(complete.pendingRunnerProgramSwap).toBeUndefined();
     const bank = moveRunnerCardCopyToGrip(f.state, 210);
     f.state = install(f.state, bank);
     f.state.runner.credits = 0;
@@ -108,11 +115,19 @@ it.each(["de", "en", "fr"] as const)(
       f.target,
       (a) => a.payload?.runnerProgramTrashBeforeInstall !== true,
     );
+    expect(pending.runner.grip).toContain(f.returned);
+    expect(pending.runner.grip).toContain(f.target);
+    expect(pending.runner.rig.programs).not.toContain(f.target);
+    expect(pending.pendingRunnerProgramSwap?.programCardId).toBe(f.target);
+    expect(pending.pendingRunnerProgramSwap?.returnedProgramId).toBe(f.returned);
+    expect(pending.pendingRunnerProgramSwap?.sourceCardId).toBe(f.source);
     let continued = apply(
       pending,
       "runner",
       (a) => a.type === "activated_card_ability" && a.source === bank,
     );
+    expect(continued.runner.rig.programs).not.toContain(f.target);
+    expect(continued.pendingRunnerProgramSwap?.programCardId).toBe(f.target);
     continued = apply(
       continued,
       "runner",
@@ -120,6 +135,10 @@ it.each(["de", "en", "fr"] as const)(
         a.type === "install_card" &&
         a.payload?.runnerCostPenaltySupportContinuation === true,
     );
+    expect(continued.runner.grip).toContain(f.returned);
+    expect(continued.runner.rig.programs).toContain(f.target);
+    expect(continued.runner.grip).not.toContain(f.target);
+    expect(continued.pendingRunnerProgramSwap).toBeUndefined();
     for (const side of ["corp", "runner"] as const) {
       for (const [state, status] of [
         [complete, "exchanged"],
@@ -141,6 +160,8 @@ it.each(["de", "en", "fr"] as const)(
           expect(JSON.stringify(event.publicPayload)).not.toContain(f.target);
         } else {
           expect(item.title).toContain(presentations[266]!.title);
+          expect(event.publicPayload.installedProgramDefinitionId).toBe(266);
+          expect(event.publicPayload.programSwapInstallCredits).toBe(1);
           expect(item.title).toContain("1");
         }
         const html = renderToStaticMarkup(

@@ -1,6 +1,6 @@
 import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import { applyAction, buildMatchPlayerOffer, getPlayerView, getLegalActions, hashState } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -114,6 +114,8 @@ describe("pre-encounter program installation presentation", () => {
               actions.some((action) => action.payload?.hostOnCardId === hostId),
             ).toBe(true);
           for (const action of actions) {
+            expect(action.payload?.preEncounterInstallSourceId).toBe(f.bay);
+            expect(action.payload?.iceId).toBe(f.ice);
             const label = runAwareActionButtonLabel(
               view,
               action,
@@ -161,6 +163,27 @@ describe("pre-encounter program installation presentation", () => {
           ).toThrow("card_action_pre_encounter_install_source_missing");
           expect(view).toEqual(before);
         }
+        expect(f.state.run?.preEncounterInstallWindow?.iceId).toBe(f.ice);
+        expect(f.state.timingPoint).toBe("run.approach_ice");
+        const selected = getLegalActions(f.state, "runner").find((action) =>
+          action.type === "install_card" && action.payload?.cardId === f.program &&
+          !action.payload?.runnerProgramTrashBeforeInstall &&
+          action.payload?.hostOnCardId === hostId
+        )!;
+        const installed = apply(f.state, "runner", (action) => action.actionId === selected.actionId);
+        expect(installed.runner.rig.programs).toContain(f.program);
+        expect(installed.cardInstances[f.program]!.hostedOn).toBe(hostId);
+        expect(installed.cardInstances[f.bay]!.maintenance).toBe(true);
+        expect(installed.runner.clicks).toBe(f.state.runner.clicks);
+        expect(installed.run?.runId).toBe(f.state.run?.runId);
+        const closed = apply(f.state, "runner", (action) => action.payload?.preEncounterInstallContinue === true);
+        expect(closed.run?.encounteredIceId).toBe(f.ice);
+        expect(closed.run?.preEncounterInstallWindow).toBeUndefined();
+        expect(closed.runner.grip).toContain(f.program);
+        const beforeHash = hashState(closed);
+        const stale = applyAction(closed, { matchId: closed.matchId, side: "runner", actionId: selected.actionId, clientKnownStateVersion: closed.stateVersion });
+        expect(stale.ok).toBe(false);
+        expect(hashState(closed)).toBe(beforeHash);
       },
     );
 });

@@ -9,6 +9,7 @@ import {
   handDefinitions,
 } from "../../../tests/cards/thane-kent/fixture";
 import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { markupText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { boardCardActionLabel } from "./action-board/card-menu";
 import de from "../messages/de.json";
@@ -41,13 +42,27 @@ it.each([
       const title = cards[handDefinitions[key]]!.title;
       const label = boardCardActionLabel(runner, offer, cards, locale);
       expect(label).toContain(title);
-      expect(label).toContain(String(amount));
+      expect(offer.payload?.salvageDiscardPrintedPrice).toBe(5);
+      expect(offer.payload?.salvageRewardCredits).toBe(amount);
+      expect(label).toMatch(new RegExp(`\\b${amount}\\b`, "u"));
       const next = apply(
         f.state,
         "runner",
         (a) => a.actionId === offer.actionId,
       );
+      expect(next.runner.heap).toContain(id);
+      expect(next.runner.grip).not.toContain(id);
+      expect(next.runner.grip).toContain(f.hand.duplicate);
+      expect(next.runner.credits - f.state.runner.credits).toBe(amount);
       for (const side of ["runner", "corp"] as const) {
+        const publicPayload = getPlayerView(next, side).publicEvents.at(
+          -1,
+        )?.publicPayload;
+        expect(publicPayload?.salvageDiscardDefinitionId).toBe(
+          handDefinitions[key],
+        );
+        expect(publicPayload?.salvageDiscardPrintedPrice).toBe(5);
+        expect(publicPayload?.salvageRewardCredits).toBe(amount);
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <ChroniclePanel
@@ -62,15 +77,15 @@ it.each([
             />
           </IntlProvider>,
         );
-        const plain = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
-        for (const phrase of [
-          cards[thaneId]!.title,
-          title,
-          cost,
-          end,
-          "5",
-          String(amount),
-        ])
+        const plain = markupText(html).replace(/\s+/gu, " ");
+        const template = messages.Chronicle.details.runnerHardwareSalvage;
+        const priceToGain = template.split("{price}")[1]!.split("{gain}")[0]!;
+        const receipt = "5" + priceToGain + amount;
+        expect(plain).toContain(receipt);
+        expect(
+          plain.charAt(plain.indexOf(receipt) + receipt.length),
+        ).not.toMatch(/\d/u);
+        for (const phrase of [cards[thaneId]!.title, title, cost, end])
           expect(plain).toContain(phrase);
         expect(html).not.toContain(f.hand.duplicate);
       }

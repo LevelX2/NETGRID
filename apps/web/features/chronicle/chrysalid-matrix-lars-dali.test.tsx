@@ -27,8 +27,16 @@ it.each(["de", "en", "fr"] as const)(
     const first = putAgenda(f.state, matchingAgenda, "r1");
     const repeat = putAgenda(f.state, matchingAgenda, "r2", requirement + 2);
     const runner = standardEnd(score(score(f.state, first), repeat));
+    expect(runner.corp.scoreArea).toEqual(
+      expect.arrayContaining([first, repeat]),
+    );
+    expect(runner.runner.credits).toBe(f.state.runner.credits - 2);
+    expect(runner.runner.clicks).toBe(3);
+    expect(runner.runner.rig.resources).toContain(f.source);
     runner.runner.tags = 1;
     const final = standardEnd(runner);
+    expect(final.runner.heap).toContain(f.source);
+    expect(final.runner.rig.resources).not.toContain(f.source);
     const hash = hashState(final);
     const catalog = Object.fromEntries(
       listPublicCardViews().map((card) => [
@@ -77,8 +85,8 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      expect(markup).toContain(catalog[lars]!.title);
       const visible = accessibleCreditText(markup);
+      expect(visible).toContain(catalog[lars]!.title);
       expect(visible).toContain(startText[locale]);
       expect(visible).toContain(
         {

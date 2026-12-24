@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import { selectedKiller } from "../../../../tests/chrysalid-matrix/rainmaker/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -21,7 +22,7 @@ const presentations = {
     localizations: { de: { title: "Banpei", rulesText: "" } },
   },
 };
-const { selected } = selectedKiller();
+const { selected, encounter, source } = selectedKiller();
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) =>
     (["corp", "runner"] as const).map((side) => ({ locale, side })),
@@ -33,6 +34,9 @@ it.each(
     const receipt = events.find(
       (e) => e.publicPayload.selectedIceKeywordApplied === true,
     );
+    expect(selected.cardInstances[source]!.selectedSubtype).toBe("killer");
+    expect(selected.runner.credits).toBe(encounter.runner.credits);
+    expect(getPlayerView(encounter, side).publicEvents.some(e => e.publicPayload.selectedIceKeywordApplied === true)).toBe(false);
     expect(receipt?.publicPayload.selectedIceKeywordSourceDefinitionId).toBe(
       1043,
     );
@@ -54,8 +58,8 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(locale === "de" ? "Regenmacher" : "Rainmaker");
-    expect(html).toContain(
+    expect(markupText(html).replace(/\s+/gu, " ")).toContain(locale === "de" ? "Regenmacher" : "Rainmaker");
+    expect(markupText(html).replace(/\s+/gu, " ")).toContain(
       {
         de: "wählt das Schlüsselwort Killer",
         en: "chooses the keyword Killer",

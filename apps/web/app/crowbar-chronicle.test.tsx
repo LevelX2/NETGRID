@@ -63,6 +63,20 @@ it.each(["de", "en", "fr"] as const)(
       ended,
       offer(ended, (a) => a.type === "repair_card"),
     );
+    expect(pumped.runner.credits).toBe(f.state.runner.credits - 4);
+    expect(ordinary.runner.credits).toBe(pumped.runner.credits - 1);
+    expect(ordinary.run?.brokenSubroutineIndexes).toHaveLength(1);
+    expect(ordinary.cardInstances[f.breaker]?.maintenance).toBeUndefined();
+    expect(full.runner.credits).toBe(pumped.runner.credits - 1);
+    expect(partial.runner.credits).toBe(ordinary.runner.credits - 1);
+    for (const result of [full, partial]) {
+      expect(result.run?.encounteredIceId).toBe(f.ice);
+      expect(result.run?.brokenSubroutineIndexes).toEqual([0, 1]);
+      expect(result.cardInstances[f.breaker]?.maintenance).toBe(true);
+    }
+    expect(repaired.runner.credits).toBe(ended.runner.credits - 2);
+    expect(repaired.runner.clicks).toBe(ended.runner.clicks - 1);
+    expect(repaired.cardInstances[f.breaker]?.maintenance).toBeUndefined();
     const title = presentations[710]!.title;
     const ice = presentations[481]!.title;
     for (const [kind, state] of [
@@ -231,7 +245,23 @@ it.each(["de", "en", "fr"] as const)(
       const native = getPlayerView(pumped, "runner");
       const view = numbered ? buildMatchPlayerOffer(native) : native;
       const actions = view.legalActions.filter((a) => a.source === f.breaker);
-      const original = structuredClone(actions);
+      const bindings = () =>
+        actions.map((a) => ({
+          actionId: a.actionId,
+          side: a.side,
+          source: a.source,
+          type: a.type,
+          expiresAtStateVersion: a.expiresAtStateVersion,
+          targetIce: a.payload?.iceId,
+          encounterSubroutineIds: a.encounterSubroutineIds,
+          subroutineIndexes: a.subroutineIndexes,
+          costs: a.costs.map((c) => ({
+            credits: c.credits,
+            maintenanceSourceCardId: c.maintenanceSourceCardId,
+          })),
+        }));
+      expect(actions.every((a) => a.payload?.iceId === f.ice)).toBe(true);
+      const original = structuredClone(bindings());
       const labels = actions.map((a) =>
         boardCardActionLabel(view, a, presentations, locale),
       );
@@ -277,7 +307,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(html).toMatch(
         /Quelle überlasten|Overload source|Surcharger la source/,
       );
-      expect(actions).toEqual(original);
+      expect(bindings()).toEqual(original);
     }
   },
 );

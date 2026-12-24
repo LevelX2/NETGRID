@@ -1,3 +1,5 @@
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   apply,
@@ -51,8 +53,24 @@ it.each(
         (a) => a.source === f.host && a.type === "activated_card_ability",
       ),
     );
+    expect(before.cardInstances[f.host]?.orderedHostedProgramIds).toEqual([
+      f.shield,
+      f.filter,
+    ]);
+    expect(before.runner.credits - paid.runner.credits).toBe(1);
+    expect(paid.cardInstances[f.host]?.orderedHostedProgramIds).toEqual([
+      f.filter,
+      f.shield,
+    ]);
+    expect(paid.runner.rig.programs).toContain(f.filter);
     const start = nextRunnerTurn(paid);
     const after = choose(start, "rotate");
+    expect(start.runner.credits).toBe(after.runner.credits);
+    expect(after.cardInstances[f.host]?.orderedHostedProgramIds).toEqual([
+      f.shield,
+      f.filter,
+    ]);
+    expect(after.runner.rig.programs).toContain(f.shield);
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
@@ -67,14 +85,32 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
-      {
-        de: "wurde oben installiert",
-        en: "was installed on top",
-        fr: "est installé au-dessus",
-      }[locale],
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+    const text = normalize(accessibleCreditText(html));
+    const details = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    const source = locale === "de" ? "TENEBRUM™ Musikbox" : "TENEBRUM™ Jukebox";
+    const shield = locale === "de" ? "Schutzschild" : "Shield";
+    const filter = locale === "de" ? "Newsgroup-Filter" : "Newsgroup Filter";
+    expect(text).toContain(
+      normalize(
+        details("orderedProgramInstalled", { source, program: shield }),
+      ).replace(/\.$/u, ""),
     );
-    expect(html).toContain('data-credit-amount="1"');
+    expect(text).toContain(
+      normalize(
+        details("orderedProgramPaidRotation", {
+          source,
+          credits: 1,
+          prior: shield,
+          program: filter,
+        }),
+      ).replace(/\.$/u, ""),
+    );
     const effects = getPlayerView(after, side).publicEvents.flatMap(
       (e) => e.publicPayload.resolvedEffects ?? [],
     );
@@ -85,12 +121,22 @@ it.each(
         cardDefinitionId: 257,
       }),
     );
-    expect(html).toContain(
-      {
-        de: "rotiert ohne Zahlung",
-        en: "to the bottom without paying",
-        fr: "en dessous sans paiement",
-      }[locale],
+    expect(effects).toContainEqual(
+      expect.objectContaining({
+        reason: "ordered_program_upkeep_rotated",
+        sourceDefinitionId: 1052,
+        cardDefinitionId: 273,
+        targetCardDefinitionId: 257,
+      }),
+    );
+    expect(text).toContain(
+      normalize(
+        details("orderedProgramUpkeepRotated", {
+          source,
+          prior: filter,
+          program: shield,
+        }),
+      ).replace(/\.$/u, ""),
     );
   },
 );

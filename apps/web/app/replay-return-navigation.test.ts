@@ -11,15 +11,31 @@ const recentGamesSource = readFileSync(
   "utf8",
 );
 
+function linkName(source: string): string {
+  const match = /import\s+(\w+)\s+from\s+["']next\/link["']/.exec(source);
+  if (!match?.[1]) throw Error("Next Link import missing");
+  return match[1];
+}
+
 describe("replay return navigation", () => {
   it("keeps replay transitions inside the Next.js router", () => {
-    expect(publicGamesSource).toContain('import Link from "next/link"');
+    // The target binding, not the CSS class or order of JSX props, is relevant.
+    const publicLink = linkName(publicGamesSource);
     expect(publicGamesSource).toMatch(
-      /<Link\s+className="button primary"\s+href=\{target\}/,
+      new RegExp(`<${publicLink}\\b[^>]*\\bhref=\\{target\\}`),
     );
-    expect(recentGamesSource).toContain('import Link from "next/link"');
-    expect(recentGamesSource).toContain("<Link");
-    expect(pageSource).toContain('import { useRouter } from "next/navigation"');
-    expect(pageSource).toContain("router.push(");
+    expect(publicGamesSource).not.toMatch(/<a\b[^>]*\bhref=\{target\}/);
+    const recentLink = linkName(recentGamesSource);
+    const replayTarget = "\\bhref=\\{\`/replays\\?matchId=\\$\\{";
+    expect(recentGamesSource).toMatch(
+      new RegExp(`<${recentLink}\\b[^>]*${replayTarget}`),
+    );
+    expect(recentGamesSource).not.toMatch(
+      new RegExp(`<a\\b[^>]*${replayTarget}`),
+    );
+    expect(pageSource).toMatch(
+      /import\s*\{[^}]*\buseRouter\b[^}]*\}\s*from\s*["']next\/navigation["']/,
+    );
+    expect(pageSource).toMatch(/router\.push\(\s*`\/replays\?matchId=\$\{/);
   });
 });

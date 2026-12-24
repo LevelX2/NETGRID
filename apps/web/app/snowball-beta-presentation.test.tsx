@@ -11,6 +11,7 @@ import {
   endRun,
   apply,
   offer,
+  strength,
 } from "../../../packages/engine/src/test-fixtures/snowball-beta-fixture";
 import * as registry from "../../../packages/engine/src/card-implementations/registry";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -85,12 +86,8 @@ it.each(["de", "en", "fr"] as const)(
         )!;
         expect(pump).toBeDefined();
         expect(breaks).toBeDefined();
-        expect(pump.costs).toEqual(
-          expect.arrayContaining([expect.objectContaining({ credits: price })]),
-        );
-        expect(breaks.costs).toEqual(
-          expect.arrayContaining([expect.objectContaining({ credits: price })]),
-        );
+        expect(pump.costs.reduce((sum,cost) => sum + (cost.credits ?? 0), 0)).toBe(price);
+        expect(breaks.costs.reduce((sum,cost) => sum + (cost.credits ?? 0), 0)).toBe(price);
         expect(boardCardActionLabel(view, pump, titles, locale)).toContain(
           actionPresentationText(locale, "actionStrengthIncrease", {
             amount: "+1",
@@ -118,6 +115,15 @@ it.each(["de", "en", "fr"] as const)(
         ),
       );
       const ended = endRun(broken);
+      expect(strength(pumped, f.breaker)).toBe(1);
+      expect(strength(broken, f.breaker)).toBe(3);
+      expect(broken.run?.brokenSubroutineIndexes.slice().sort()).toEqual([0, 1]);
+      expect(broken.runner.credits).toBe(started.runner.credits);
+      const stealthBalance = (state: typeof started) => f.cloaks.reduce((sum,id) => sum + (state.cardInstances[id]!.counters?.bit ?? 0), 0);
+      expect(stealthBalance(started) - stealthBalance(broken)).toBe(2 * price);
+      expect(broken.cardInstances[f.breaker]!.counters?.bit ?? 0).toBe(0);
+      expect(ended.cardInstances[f.breaker]!.counters?.bit).toBe(price + 1);
+      expect(strength(ended, f.breaker)).toBe(0);
       for (const side of ["runner", "corp"] as const) {
         for (const [state, expected] of [
           [pumped, [source, "1"]],
@@ -142,6 +148,10 @@ it.each(["de", "en", "fr"] as const)(
           ],
         ] as const) {
           const event = getPlayerView(state, side).publicEvents.at(-1)!;
+          if (state === ended) {
+            const award = event.publicPayload.resolvedEffects?.find((effect) => effect.kind === "add_hosted_credits" && effect.sourceDefinitionId === 1044);
+            expect(award?.amount).toBe(price + 1);
+          }
           const items = [
             ...(!shouldSuppressChronicleEventItem(event)
               ? [

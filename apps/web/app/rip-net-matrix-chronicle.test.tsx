@@ -1,3 +1,6 @@
+import { accessibleCreditText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
+import { actionPresentationText } from "../i18n/action-presentation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { IntlProvider } from "use-intl/react";
@@ -19,59 +22,61 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 it.each([
-  [
-    "de",
-    de,
-    "2 Credits zahlen oder den Run beenden",
-    "Run beenden",
-    "2 Credits zahlen",
-    "Bei 2 Tags",
-    "Runner zahlt 2",
-    "Runner beendet den Run",
-  ],
-  [
-    "en",
-    en,
-    "Pay 2 credits or end the run",
-    "End the run",
-    "Pay 2 credits",
-    "2 tags require 2",
-    "Runner pays 2",
-    "Runner ends the run",
-  ],
-  [
-    "fr",
-    fr,
-    "Payer 2 crédits ou terminer le piratage",
-    "Terminer le piratage",
-    "Payer 2 crédits",
-    "2 tags imposent 2",
-    "Runner paie 2",
-    "Runner termine le piratage",
-  ],
+  ["de", de],
+  ["en", en],
+  ["fr", fr],
 ] as const)(
   "renders the scored agenda toll and actual pay/end outcomes for both sides in %s",
-  (locale, messages, prompt, end, pay, offer, paid, aborted) => {
+  (locale, messages) => {
     const f = netMatrixFixture({ credits: 2, tags: 2 });
     const started = apply(
       f.state,
       "runner",
       (a) => a.type === "start_run" && a.payload?.serverId === "rd",
     );
+    expect(started.pendingChoice?.sourceCardInstanceId).toBe(f.sources[0]);
+    expect(started.run?.successful).toBe(false);
+    expect(started.runner.credits).toBe(f.state.runner.credits);
     const runnerView = getPlayerView(started, "runner");
     for (const choice of [
       runnerView.pendingChoice!,
       buildMatchPlayerOffer(runnerView).pendingChoice!,
     ]) {
-      expect(choicePromptPresentationLabel(choice, locale)).toBe(prompt);
-      expect(
-        choice.options.map((option) =>
-          choiceOptionPresentationLabel(choice, option, locale),
-        ),
-      ).toEqual([pay, end]);
+      expect(choicePromptPresentationLabel(choice, locale)).toBe(
+        actionPresentationText(locale, "choiceScoredRunStartTagToll", {
+          credits: 2,
+        }),
+      );
+      expect(choice.options.map((option) => option.value).sort()).toEqual([
+        "end",
+        "pay",
+      ]);
+      for (const option of choice.options) {
+        expect(option.metadata?.creditCost).toBe(2);
+        expect(choiceOptionPresentationLabel(choice, option, locale)).toBe(
+          actionPresentationText(
+            locale,
+            option.value === "pay"
+              ? "choiceScoredRunStartTagTollPay"
+              : "choiceScoredRunStartTagTollEnd",
+            { credits: 2 },
+          ),
+        );
+      }
     }
     const yes = applyChoice(started, "runner", "pay");
     const no = applyChoice(started, "runner", "end");
+    expect(yes.runner.credits).toBe(started.runner.credits - 2);
+    expect(yes.run?.successful).toBe(true);
+    expect(yes.pendingChoice).toBeUndefined();
+    expect(no.runner.credits).toBe(started.runner.credits);
+    expect(no.run).toBeUndefined();
+    expect(no.runner.scoreArea).not.toContain(f.brazenId);
+    const t = createTranslator({
+      locale,
+      messages,
+      namespace: "Chronicle.details",
+    });
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -79,14 +84,32 @@ it.each([
       ]),
     );
     for (const side of ["runner", "corp"] as const)
-      for (const [result, expected] of [
-        [yes, paid],
-        [no, aborted],
+      for (const [result, status] of [
+        [yes, "paid"],
+        [no, "ended"],
       ] as const) {
+        const events = getPlayerView(result, side).publicEvents.slice(-2);
+        const offered = events.find(
+          (e) => e.publicPayload.scoredRunStartTollStatus === "offered",
+        )?.publicPayload;
+        const resolved = events.find(
+          (e) => e.publicPayload.scoredRunStartTollStatus === status,
+        )?.publicPayload;
+        expect(offered).toMatchObject({
+          scoredRunStartTollSourceDefinitionId: netMatrix,
+          scoredRunStartTollCredits: 2,
+          scoredRunStartTollTags: 2,
+          scoredRunStartTollOutstanding: 2,
+        });
+        expect(resolved).toMatchObject({
+          scoredRunStartTollSourceDefinitionId: netMatrix,
+          scoredRunStartTollCredits: 2,
+          scoredRunStartTollCreditsPaid: status === "paid" ? 2 : 0,
+        });
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <ChroniclePanel
-              events={getPlayerView(result, side).publicEvents.slice(-2)}
+              events={events}
               side={side}
               cardDetailsById={{}}
               cardPresentationsById={cards}
@@ -97,12 +120,26 @@ it.each([
             />
           </IntlProvider>,
         );
-        const displayed = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
-        expect(displayed).toContain(cards[netMatrix]!.title);
-        expect(displayed).toContain(expected);
-        expect(displayed).toContain(offer);
-        expect(displayed).not.toContain(f.brazenId);
-        if (result === yes) expect(html).toContain('data-credit-amount="2"');
+        const displayed = accessibleCreditText(html);
+        const source = cards[netMatrix]!.title;
+        expect(displayed).toContain(
+          t("scoredRunStartTagTollOffered", {
+            source,
+            credits: 2,
+            tags: 2,
+          }).replace(/\.$/u, ""),
+        );
+        expect(displayed).toContain(
+          (status === "paid"
+            ? t("scoredRunStartTagTollPaid", {
+                source,
+                credits: 2,
+                remaining: 0,
+              })
+            : t("scoredRunStartTagTollEnded", { source, credits: 2 })
+          ).replace(/\.$/u, ""),
+        );
+        expect(html).not.toContain(f.brazenId);
       }
   },
 );

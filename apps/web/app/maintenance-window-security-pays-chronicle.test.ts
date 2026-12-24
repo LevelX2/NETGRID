@@ -9,6 +9,7 @@ import { createTranslator } from "use-intl/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
+import { accessibleCreditText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { describe, expect, it } from "vitest";
 import {
@@ -48,6 +49,9 @@ function fixture(bonus: boolean, replacement = false) {
     ? addRezzedCorpRootForTest(state, 541, "r1", "investment_firm")
     : undefined;
   return { state, source, firm };
+}
+function creditAmount(amount: number) {
+  return new RegExp(`\\b${amount}\\s+(?:Credits?|credits?|crédits?)\\b`, "iu");
 }
 function verifyDisplay(
   state: GameState,
@@ -122,8 +126,8 @@ describe("Security Pays chronicle", () => {
       verifyDisplay(state, before.eventLog.length, (items, html) => {
         const gain = bonus ? 4 : 2;
         expect(state.corp.credits).toBe(before.corp.credits + gain);
-        expect(items[0]!.title).toContain(String(gain));
-        expect(html).toContain(String(gain));
+        expect(items[0]!.title).toMatch(creditAmount(gain));
+        expect(accessibleCreditText(html)).toMatch(creditAmount(gain));
         expect(items[0]!.title).not.toMatch(/ausgeführt|resolved|résolu/);
       });
     },
@@ -152,7 +156,7 @@ describe("Security Pays chronicle", () => {
       expect(state.corp.credits).toBe(before.corp.credits);
       expect(
         state.eventLog.at(-1)!.publicPayload.creditGainReplacement,
-      ).toEqual({
+      ).toMatchObject({
         opened: {
           choiceId: state.pendingChoice!.choiceId,
           requestedCredits: gain,
@@ -190,13 +194,13 @@ describe("Security Pays chronicle", () => {
             locale
           ];
           expect(items[0]!.title).toMatch(choosing);
-          expect(items[0]!.title).toContain(String(gain));
+          expect(items[0]!.title).toMatch(creditAmount(gain));
           expect(items[0]!.title).toContain("Investment Firm");
           expect(items).toHaveLength(2);
           expect(items[1]!.title).not.toMatch(choosing);
-          expect(items[1]!.title).toContain(String(net));
+          expect(items[1]!.title).toMatch(creditAmount(net));
           if (debt > 0) {
-            expect(items[1]!.title).toContain(String(debt));
+            expect(items[1]!.title).toMatch(creditAmount(debt));
             expect(html).toMatch(/Kreditschuld|credit debt|dette/);
           }
           expect(items.map((item) => item.title).join(" ")).not.toMatch(
@@ -207,7 +211,10 @@ describe("Security Pays chronicle", () => {
           ).toBe(true);
           expect(html).toMatch(choosing);
           expect(html).toContain("Investment Firm");
-          if (redirect) expect(html).toContain(String(redirect * 2));
+          if (redirect)
+            expect(accessibleCreditText(html)).toMatch(
+              creditAmount(redirect * 2),
+            );
         },
       );
     },

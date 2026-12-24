@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { expect, it } from "vitest";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
@@ -50,9 +51,13 @@ it.each(["de", "en", "fr"] as const)(
       (a) => a.type === "activated_card_ability" && a.source === f.source,
     );
     expect(f.state.cardInstances[f.source]!.counters?.bit).toBe(reserve);
+    expect(withdrawals(f.before, f.source)).toHaveLength(0);
+    const noClick = structuredClone(f.state);
+    noClick.runner.clicks = 0;
+    expect(withdrawals(noClick, f.source)).toHaveLength(0);
     for (const actions of [native, numbered]) {
-      expect(actions.map((a) => a.payload?.hostedCreditTakeAmount)).toEqual(
-        amounts,
+      expect(actions.map((a) => Number(a.payload?.hostedCreditTakeAmount)).sort((a,b) => a-b)).toEqual(
+        amounts.slice().sort((a,b) => a-b),
       );
       expect(new Set(actions.map((a) => a.actionId)).size).toBe(amounts.length);
       for (const action of actions) {
@@ -68,13 +73,29 @@ it.each(["de", "en", "fr"] as const)(
       }
     }
     let emptied = f.state;
-    for (const amount of payments)
-      emptied = withdraw(emptied, f.source, amount);
+    for (const amount of payments) {
+      const previous = emptied;
+      const available = previous.cardInstances[f.source]!.counters?.bit!;
+      emptied = withdraw(previous, f.source, amount);
+      expect(emptied.runner.credits).toBe(previous.runner.credits + amount);
+      expect(emptied.runner.clicks).toBe(previous.runner.clicks - 1);
+      expect(emptied.cardInstances[f.source]!.counters?.bit ?? 0).toBe(available - amount);
+      expect(emptied.runner.rig.resources.includes(f.source)).toBe(available > amount);
+      expect(emptied.runner.heap.includes(f.source)).toBe(available === amount);
+    }
     expect(emptied.runner.credits).toBe(f.state.runner.credits + reserve);
     expect(emptied.runner.heap).toContain(f.source);
+    expect(withdrawals(emptied, f.source)).toHaveLength(0);
     const states = [
       f.state,
-      ...amounts.map((n) => withdraw(f.state, f.source, n)),
+      ...amounts.map((n) => {
+        const after = withdraw(f.state, f.source, n);
+        expect(after.runner.credits).toBe(f.state.runner.credits + n);
+        expect(after.cardInstances[f.source]!.counters?.bit).toBe(reserve - n);
+        expect(after.runner.rig.resources).toContain(f.source);
+        expect(after.runner.clicks).toBe(f.state.runner.clicks - 1);
+        return after;
+      }),
       emptied,
     ];
     for (const side of ["corp", "runner"] as const) {
@@ -111,7 +132,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          expect(html).toMatch(/Workers|Belegschaftskasse/);
+          expect(accessibleCreditText(html)).toMatch(/Workers|Belegschaftskasse/);
           const creditEffect = event.publicPayload.resolvedEffects?.find(
             (e) =>
               e.kind === "take_hosted_credits" ||

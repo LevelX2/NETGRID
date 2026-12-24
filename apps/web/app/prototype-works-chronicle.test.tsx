@@ -43,6 +43,19 @@ it.each(["de", "en", "fr"] as const)(
     const advanced = apply(f.state, advance(f.state, f.agenda));
     const open = openNextCorpTurn(advanced);
     const state = place(open, f.agenda);
+    expect(advanced.corp.credits).toBe(f.state.corp.credits);
+    expect(advanced.cardInstances[f.agenda]!.advancementCounters).toBe(
+      f.state.cardInstances[f.agenda]!.advancementCounters + 1,
+    );
+    expect(state.corp.credits).toBe(open.corp.credits - 2);
+    expect(state.corp.clicks).toBe(open.corp.clicks - 1);
+    expect(state.cardInstances[f.source]!.maintenance).toBe(true);
+    expect(state.cardInstances[f.agenda]!.advancementCounters).toBe(
+      open.cardInstances[f.agenda]!.advancementCounters + 2,
+    );
+    expect(state.cardInstances[f.bank]!.advancementCounters).toBe(
+      open.cardInstances[f.bank]!.advancementCounters,
+    );
     for (const side of ["corp", "runner"] as const) {
       const history = getPlayerView(state, side).publicEvents;
       const events = [
@@ -52,9 +65,34 @@ it.each(["de", "en", "fr"] as const)(
         history.at(-1)!,
       ];
       expect(events[1]!.publicPayload.actionType).toBe("resolve_choice");
-      expect(
-        events[1]!.publicPayload.resolvedEffects?.map((e) => e.kind),
-      ).toEqual(expect.arrayContaining(["counter_change", "lose_actions"]));
+      const effects = events[1]!.publicPayload.resolvedEffects;
+      const placement = effects?.find(
+        (e) => e.kind === "counter_change" && e.sourceDefinitionId === 721,
+      );
+      expect(placement).toMatchObject({
+        counterMutation: {
+          counterType: "advancement",
+          operation: "add",
+          amount: 2,
+          scope: {
+            kind: "installed_corp_card",
+            serverId: "r2",
+            area: "root",
+            positionKey: "root:0",
+          },
+        },
+      });
+      expect(placement?.targetCardDefinitionId).toBeUndefined();
+      expect(effects).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            kind: "lose_actions",
+            sourceDefinitionId: 721,
+            side: "corp",
+            amount: 1,
+          }),
+        ]),
+      );
       const items = events.map((event) =>
         formatChronicleEvent(event, side, {
           translate,
@@ -101,9 +139,7 @@ it.each(["de", "en", "fr"] as const)(
     }
     expect(getPlayerView(open, "runner").pendingChoice).toBeUndefined();
     const options = getPlayerView(open, "corp").pendingChoice!.options;
-    const agenda = options.find(
-      (o) => o.metadata?.placements?.[0]?.definitionId === 432,
-    );
+    const agenda = options.find((o) => o.value === f.agenda);
     expect(agenda?.metadata?.placements).toMatchObject([
       { serverId: "r2", rootPosition: 1, amount: 2 },
     ]);

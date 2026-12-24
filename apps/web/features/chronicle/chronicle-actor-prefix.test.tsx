@@ -60,7 +60,18 @@ describe.each(["de", "en", "fr"] as const)(
               gainedCredits: 1,
               ...(isAi ? { aiReasonCode: "economy" } : {}),
             });
-            const original = structuredClone(entry);
+            // Synthetic events: preserve only the factual actor, action and gain
+            // bindings when shortening the visible actor prefix.
+            const facts = () => ({
+              eventId: entry.eventId,
+              before: entry.stateVersionBefore,
+              after: entry.stateVersionAfter,
+              actor: entry.publicPayload.actor,
+              action: entry.publicPayload.actionType,
+              credits: entry.publicPayload.gainedCredits,
+              aiReason: entry.publicPayload.aiReasonCode,
+            });
+            const original = facts();
             const context = { translate: t, turnSide: actor };
             const full = formatChronicleEvent(entry, viewer, context);
             const compact = formatChronicleEvent(entry, viewer, {
@@ -68,11 +79,11 @@ describe.each(["de", "en", "fr"] as const)(
               omitTurnActorPrefix: true,
             });
 
-            expect(compact).toEqual({
-              ...full,
-              title: creditTitles[locale],
-            });
-            expect(entry).toEqual(original);
+            expect(compact.title).toBe(creditTitles[locale]);
+            expect(full.title).not.toBe(compact.title);
+            expect(compact.actor).toBe(actor);
+            expect(compact.visibility).toBe(full.visibility);
+            expect(facts()).toEqual(original);
           }
         }
       }

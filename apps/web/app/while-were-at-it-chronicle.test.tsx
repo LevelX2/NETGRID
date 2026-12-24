@@ -12,6 +12,7 @@ import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { accessibleCreditText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
 const messages = { de, en, fr };
@@ -31,6 +32,12 @@ it.each([1, 2])(
           Boolean(a.payload?.maintenanceRepairSecondTargetId) === (count === 2),
       )!;
       const after = apply(f.state, action);
+      expect(after.corp.credits).toBe(f.state.corp.credits - 2 * count);
+      expect(after.corp.clicks).toBe(f.state.corp.clicks - 1);
+      expect(after.cardInstances[f.first]!.maintenance).toBeUndefined();
+      expect(Boolean(after.cardInstances[f.second]!.maintenance)).toBe(count === 1);
+      expect(after.corp.rd).toEqual(f.state.corp.rd);
+      expect(after.corp.hq).not.toContain(f.source);
       for (const locale of ["de", "en", "fr"] as const) {
         const presentations = {
           696: {
@@ -53,6 +60,7 @@ it.each([1, 2])(
             translate,
             cardPresentationsById: presentations,
           });
+          expect(event.publicPayload).toMatchObject({ repairedCardCount: count, paidRepairCredits: 2 * count });
           const publicIds = publicChronicleCardDefinitionIds(event);
           expect(publicIds.includes(659)).toBe(!hidden);
           expect(publicIds.includes(671)).toBe(!hidden && count === 2);
@@ -96,11 +104,12 @@ it.each([1, 2])(
               />
             </IntlProvider>,
           );
-          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-          expect(html).toContain(
-            locale === "de" ? "F&amp;E ICE 1" : "R&amp;D ICE 1",
-          );
-          if (hidden) expect(html).not.toContain("Iris");
+          const visible = accessibleCreditText(html);
+          expect(visible).toContain(locale === "de" ? "F&E ICE 1" : "R&D ICE 1");
+          if (hidden) {
+            expect(visible).not.toContain("Iris");
+            expect(visible).not.toContain(presentations[671].title);
+          }
         }
       }
     }

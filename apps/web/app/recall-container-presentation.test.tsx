@@ -42,18 +42,40 @@ it.each(["de", "en", "fr"] as const)(
     const f = fixture();
     const pending = access(f.state);
     const paid = applyChoice(pending, "corp", "pay");
-    const resolved = applyChoice(paid, "runner", "target_" + f.hardware[0]);
+    const chosen = paid.pendingChoice!.options.find((o) => o.value === f.hardware[0])!;
+    const alternative = paid.pendingChoice!.options.find((o) => o.value === f.hardware[1])!;
+    const resolved = applyChoice(paid, "runner", chosen.id);
+    const alternateResolved = applyChoice(paid, "runner", alternative.id);
+    expect(pending.pendingChoice?.sourceCardInstanceId).toBe(f.source);
+    expect(paid.corp.credits).toBe(pending.corp.credits - price);
+    for (const [result, target, kept] of [
+      [resolved, f.hardware[0]!, f.hardware[1]!],
+      [alternateResolved, f.hardware[1]!, f.hardware[0]!],
+    ] as const) {
+      expect(result.runner.heap).toContain(target);
+      expect(result.runner.rig.hardware).not.toContain(target);
+      expect(result.runner.rig.hardware).toContain(kept);
+      expect(result.corp.credits).toBe(paid.corp.credits);
+      expect(result.pendingChoice).toBeUndefined();
+    }
+    const declined = applyChoice(pending, "corp", "decline");
+    expect(declined.corp.credits).toBe(pending.corp.credits);
+    expect(declined.runner.rig.hardware).toEqual(pending.runner.rig.hardware);
     const own = fixture({ rezzed: true, runnerTurn: false, credits: 0 });
+    const cashed = cashOut(own.state, own.source);
+    expect(cashed.corp.credits).toBe(own.state.corp.credits + amount);
+    expect(cashed.corp.archives).toContain(own.source);
     for (const [mode, state] of [
       ["opened", pending],
       ["paid", paid],
       ["resolved", resolved],
-      ["declined", applyChoice(pending, "corp", "decline")],
+      ["alternate", alternateResolved],
+      ["declined", declined],
       [
         "trashed",
         apply(resolved, "runner", (a) => a.type === "trash_accessed_card"),
       ],
-      ["cashout", cashOut(own.state, own.source)],
+      ["cashout", cashed],
       ["unaffordable", access(fixture({ credits: price - 1 }).state)],
     ] as const) {
       for (const side of ["corp", "runner"] as const) {
@@ -88,8 +110,9 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).toMatch(/1/);
           expect(text).toMatch(/wählt|chooses|choisit/);
         }
-        if (mode === "resolved") {
-          expect(text).toContain(presentations[668]!.title);
+        if (mode === "resolved" || mode === "alternate") {
+          expect(text).toContain(presentations[mode === "resolved" ? 668 : 644]!.title);
+          expect(text).not.toContain(presentations[mode === "resolved" ? 644 : 668]!.title);
           expect(text).not.toMatch(
             /Entwicklungsmarker|advancement counter|marqueur d.avancement/i,
           );
@@ -113,11 +136,10 @@ it.each(["de", "en", "fr"] as const)(
       expect(
         choicePromptPresentationLabel(payment, locale, presentations),
       ).toMatch(/Zugriff|access|accès/i);
-      const paymentLabels = payment.options.map((o) =>
-        choiceOptionPresentationLabel(payment, o, locale, presentations),
-      );
-      expect(paymentLabels[0]).toMatch(creditLabel(price));
-      expect(paymentLabels[1]).toMatch(/Ablehnen|Decline|Refuser/);
+      const pay = payment.options.find((o) => o.metadata?.creditCost === price)!;
+      const decline = payment.options.find((o) => o.id !== pay.id)!;
+      expect(choiceOptionPresentationLabel(payment, pay, locale, presentations)).toMatch(creditLabel(price));
+      expect(choiceOptionPresentationLabel(payment, decline, locale, presentations)).toMatch(/Ablehnen|Decline|Refuser/);
       const targetView = getPlayerView(paid, "runner");
       const choice = (numbered ? buildMatchPlayerOffer(targetView) : targetView)
         .pendingChoice!;
@@ -127,13 +149,11 @@ it.each(["de", "en", "fr"] as const)(
       expect(
         choicePromptPresentationLabel(choice, locale, presentations),
       ).toMatch(/Trash|trash|effacer/);
-      expect(
-        choice.options
-          .map((o) =>
-            choiceOptionPresentationLabel(choice, o, locale, presentations),
-          )
-          .join(" "),
-      ).toContain(presentations[668]!.title);
+      for (const target of f.hardware) {
+        const option = choice.options.find((o) => o.card?.instanceId === target)!;
+        const id = paid.cardInstances[target]!.definitionId;
+        expect(choiceOptionPresentationLabel(choice, option, locale, presentations)).toContain(presentations[id]!.title);
+      }
       const nativeOwn = getPlayerView(own.state, "corp");
       const ownView = numbered ? buildMatchPlayerOffer(nativeOwn) : nativeOwn;
       const action = ownView.legalActions.find(

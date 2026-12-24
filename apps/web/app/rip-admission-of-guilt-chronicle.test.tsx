@@ -1,4 +1,5 @@
-import { getPlayerView } from "@netgrid/engine";
+import { spacedMarkupText } from "../test-utils/markup";
+import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -34,6 +35,9 @@ it.each([
   (locale, messages, removed, gained) => {
     const { state, id } = admissionPosition();
     const installed = installAdmission(state, id);
+    expect(installed.cardInstances[id]?.faceup).toBe(true);
+    expect(installed.cardInstances[id]?.rezzed).toBe(false);
+    expect(getLegalActions(installed,"corp").some((a)=>a.type==="score_agenda" && a.source===id)).toBe(false);
     installed.corp.badPublicity = 5;
     installed.cardInstances[id]!.advancementCounters = 3;
     const scored = apply(
@@ -43,6 +47,11 @@ it.each([
     );
     const run = runAtAdmission(installed, id);
     const accessed = apply(run, "runner", (a) => a.type === "access_card");
+    expect(scored.corp.scoreArea).toContain(id);
+    expect(scored.corp.badPublicity).toBe(6);
+    expect(run.corp.badPublicity).toBe(5);
+    expect(accessed.corp.badPublicity).toBe(0);
+    expect(accessed.runner.scoreArea).not.toContain(id);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -51,7 +60,7 @@ it.each([
     );
     for (const side of ["corp", "runner"] as const) {
       const markup = (s: typeof state) =>
-        renderToStaticMarkup(
+        spacedMarkupText(renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <ChroniclePanel
               events={getPlayerView(s, side).publicEvents.slice(-1)}
@@ -64,9 +73,7 @@ it.each([
               onFocusCard={() => {}}
             />
           </IntlProvider>,
-        )
-          .replace(/<[^>]+>/gu, " ")
-          .replace(/\s+/gu, " ");
+        ));
       expect(markup(installed)).toContain(cards[admission]!.title);
       expect(markup(accessed)).toContain(removed);
       expect(markup(scored)).toContain(gained);

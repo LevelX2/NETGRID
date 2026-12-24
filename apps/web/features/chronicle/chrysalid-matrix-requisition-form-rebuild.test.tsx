@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   choose,
@@ -41,10 +42,11 @@ it.each(
     );
     expect(receipt?.publicPayload.scopedFortExposureCount).toBe(2);
     expect(receipt?.publicPayload.exposedServerIds).toBe("r1,rd");
+    expect(receipt?.publicPayload.exposedPositionKeys).toBe("root:0,ice:0");
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
-          events={events}
+          events={[receipt!]}
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
@@ -55,12 +57,12 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       locale === "de"
         ? "Rekonstruiertes Anforderungsformular"
         : "Requisition Form Rebuild",
     );
-    expect(html).toContain(
+    expect(markupText(html)).toContain(
       {
         de: "2 Karten wurden exponiert",
         en: "2 cards were exposed",

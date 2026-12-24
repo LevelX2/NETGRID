@@ -46,6 +46,12 @@ it.each(["de", "en", "fr"] as const)(
     const opened = runnerBid(beginTrace(f.state), 2);
     const allocated = amount(opened, 1);
     const paid = amount(allocated, 1);
+    expect(allocated.runner.credits).toBe(opened.runner.credits);
+    expect(paid.runner.credits).toBe(opened.runner.credits);
+    for (const id of f.sources) {
+      expect(allocated.cardInstances[id]?.counters?.bit).toBe(2);
+      expect(paid.cardInstances[id]?.counters?.bit).toBe(1);
+    }
     const zeroBid = runnerBid(beginTrace(f.state), 0);
     const zeroBidIds = publicChronicleCardDefinitionIds(
       getPlayerView(zeroBid, "runner").publicEvents.at(-1)!,
@@ -60,9 +66,14 @@ it.each(["de", "en", "fr"] as const)(
       link.pendingChoice!.options.find((o) => o.value === linkFixture.link)!.id,
     );
     const linkPaid = amount(link, 1);
+    expect(linkPaid.runner.credits).toBe(link.runner.credits);
+    expect(linkPaid.cardInstances[linkFixture.sources[0]!]?.counters?.bit).toBe(
+      1,
+    );
     for (const side of ["corp", "runner"] as const) {
       const render = (state: typeof opened) =>
-        accessibleCreditText(renderToStaticMarkup(
+        accessibleCreditText(
+          renderToStaticMarkup(
             <IntlProvider
               locale={locale}
               messages={messages[locale]}
@@ -85,16 +96,16 @@ it.each(["de", "en", "fr"] as const)(
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
-          ));
+          ),
+        );
       expect(render(zeroBid)).toContain(presentations[1216]!.title);
       const allocationText = render(allocated);
       expect(allocationText).toContain(presentations[1216]!.title);
       expect(allocationText).toMatch(/1.*(Credit|credit|crédit)/);
       expect(allocationText).not.toMatch(/bezahlt|paid|payés/);
       const paidText = render(paid);
-      expect(
-        paidText.split(presentations[1216]!.title).length - 1,
-      ).toBeGreaterThanOrEqual(2);
+      expect(paidText).toContain(presentations[1216]!.title);
+      expect(paidText).toMatch(/bezahlt|paid|payés/);
       const linkText = render(linkPaid);
       expect(render(link)).toContain(presentations[1216]!.title);
       expect(linkText).toContain(presentations[215]!.title);
@@ -134,12 +145,19 @@ it.each(["de", "en", "fr"] as const)(
     }
     for (const contribution of [0, 1, 2]) {
       const paid = amount(opened, contribution);
+      expect(paid.runner.credits).toBe(
+        opened.runner.credits - (2 - contribution),
+      );
+      expect(paid.cardInstances[f.sources[0]!]?.counters?.bit ?? 0).toBe(
+        2 - contribution,
+      );
       const render = (
         state: typeof paid,
         side: "corp" | "runner",
         from: number,
       ) =>
-        accessibleCreditText(renderToStaticMarkup(
+        accessibleCreditText(
+          renderToStaticMarkup(
             <IntlProvider
               locale={locale}
               messages={messages[locale]}
@@ -156,7 +174,8 @@ it.each(["de", "en", "fr"] as const)(
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
-          ));
+          ),
+        );
       for (const side of ["corp", "runner"] as const) {
         const installText = render(f.state, side, f.initial.eventLog.length);
         expect(installText).toContain(presentations[1216]!.title);
@@ -194,6 +213,7 @@ it.each(["de", "en", "fr"] as const)(
       );
       const before = state.eventLog.length;
       state = endTurn(state);
+      expect(state.cardInstances[f.sources[0]!]?.counters?.bit).toBe(2);
       for (const side of ["corp", "runner"] as const) {
         const text = render(state, side, before);
         if (contribution > 0) {

@@ -49,9 +49,18 @@ it.each(["de", "en", "fr"] as const)(
       { credits: 5, broken: [0, 1] },
     ]) {
       const f = fixture(credits, broken.length > 0);
+      expect(f.state.cardInstances[f.ice]?.rezzed).toBe(true);
       let state = f.state;
       for (const index of broken) state = breakSubroutine(state, index);
+      for (const index of broken)
+        expect(state.run?.brokenSubroutineIndexes).toContain(index);
+      const beforeResolution = state;
       state = resolveEncounter(state);
+      const lost = broken.includes(0)
+        ? 0
+        : Math.min(beforeResolution.runner.credits, 1);
+      expect(state.runner.credits).toBe(beforeResolution.runner.credits - lost);
+      expect(Boolean(state.run)).toBe(broken.includes(1));
       for (const side of ["corp", "runner"] as const) {
         const view = getPlayerView(state, side);
         const event = view.publicEvents.at(-1)!;
@@ -68,7 +77,7 @@ it.each(["de", "en", "fr"] as const)(
               source,
               number: 1,
               outcome: translate("details.subroutine_runner_lose_credits", {
-                amount: Math.min(credits, 1),
+                amount: lost,
               }),
             }),
           );
@@ -81,7 +90,24 @@ it.each(["de", "en", "fr"] as const)(
             }),
           );
         }
-        expect(effects.map((effect) => effect.title)).toEqual(expected);
+        const titles = effects.map((effect) => effect.title);
+        for (const title of expected) expect(titles).toContain(title);
+        if (broken.includes(0)) {
+          for (const amount of [0, 1])
+            expect(titles).not.toContain(
+              translate("details.subroutineOutcome", {
+                source,
+                number: 1,
+                outcome: translate("details.subroutine_runner_lose_credits", {
+                  amount,
+                }),
+              }),
+            );
+        }
+        if (broken.includes(1))
+          expect(titles).not.toContain(
+            translate("effect.numberedEndRunSubroutine", { source, number: 2 }),
+          );
         if (expected.length > 0)
           expect(publicChronicleCardDefinitionIds(event)).toContain(TOLLKEEPER);
 

@@ -1,4 +1,4 @@
-import { accessibleCreditText } from "../test-utils/markup";
+import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import assert from "node:assert/strict";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -60,6 +60,8 @@ function fixture(installedCount = 4) {
   );
   return {
     pending,
+    target,
+    installed,
     finish(count: number) {
       return applyChoices(
         pending,
@@ -104,6 +106,14 @@ it.each([1, 2])(
   (count) => {
     const f = fixture();
     const state = f.finish(count);
+    const selected = f.installed.slice(0, count);
+    expect(state.runner.rig.programs).toContain(f.target);
+    for (const id of f.installed) {
+      expect(state.runner.heap.includes(id)).toBe(selected.includes(id));
+      expect(state.runner.rig.programs.includes(id)).toBe(
+        !selected.includes(id),
+      );
+    }
     const journal = structuredClone(state.eventLog);
     for (const locale of ["de", "en", "fr"] as const) {
       const { messages, translate, titles } = presentation(locale);
@@ -112,32 +122,40 @@ it.each([1, 2])(
         .map((id) => titles[id]!.title)
         .join(", ");
       const program = titles[228]!.title;
-      const expected = {
-        de: `${program} im Rig installiert und dafür ${cards} getrasht, um genügend MU freizumachen.`,
-        en: `installed ${program} in the rig and trashed ${cards} to free enough MU.`,
-        fr: `${program} installé dans la station après avoir effacé ${cards} pour libérer suffisamment d’UM.`,
-      }[locale];
+      const expected = translate("details.programInstalledAfterTrash", {
+        subject: "",
+        program,
+        cards,
+      })
+        .replace(/^\s*:\s*/, "")
+        .toLocaleLowerCase(locale);
       for (const side of ["runner", "corp"] as const) {
-        const events = getPlayerView(state, side).publicEvents.slice(-2);
+        const fullEvents = getPlayerView(state, side).publicEvents;
+        const events = fullEvents.slice(-2);
         const original = structuredClone(events);
         const [progress, result] = events as [PublicGameEvent, PublicGameEvent];
-        const plan = chronicleEventProjectionPlan(events, translate);
-        expect(plan.suppressedEventIds).toEqual(new Set([progress.eventId]));
-        expect(plan.actionUseByEventId[result.eventId]).toEqual(
-          plan.actionUseByEventId[progress.eventId],
-        );
+        const plan = chronicleEventProjectionPlan(fullEvents, translate);
+        expect(plan.suppressedEventIds.has(progress.eventId)).toBe(true);
+        expect(plan.suppressedEventIds.has(result.eventId)).toBe(false);
+        const actionUse = plan.actionUseByEventId[result.eventId]!;
+        const originalUse = plan.actionUseByEventId[progress.eventId]!;
+        expect([actionUse.clicks, actionUse.start, actionUse.end]).toEqual([
+          originalUse.clicks,
+          originalUse.start,
+          originalUse.end,
+        ]);
         expect(
           formatChronicleEvent(result, side, {
             translate,
             cardPresentationsById: titles,
-          }).title,
+          }).title.toLocaleLowerCase(locale),
         ).toContain(expected);
         for (const detailMode of ["simple", "full"] as const) {
           const html = renderToStaticMarkup(
             <IntlProvider locale={locale} messages={messages} timeZone="UTC">
               <ChroniclePanel
                 events={events}
-                turnContextEvents={getPlayerView(state, side).publicEvents}
+                turnContextEvents={fullEvents}
                 side={side}
                 cardDetailsById={{}}
                 cardPresentationsById={titles}
@@ -148,13 +166,17 @@ it.each([1, 2])(
               />
             </IntlProvider>,
           );
-          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+          // A single visible complete outcome and its single accessible
+          // action label, independent of style classes and actor capitalization.
+          expect(
+            markupAttributes(html, "span", "aria-label").filter(
+              (label) => label === actionUse.title,
+            ),
+          ).toHaveLength(1);
           const text = htmlText(html);
-          // The turn group omits the actor and capitalizes the English verb.
-          expect(text).toContain(
-            locale === "en" ? `Installed${expected.slice(9)}` : expected,
-          );
+          expect(
+            text.toLocaleLowerCase(locale).split(expected).length - 1,
+          ).toBe(1);
           expect(text).not.toMatch(
             /zur Installation gewählt|MU must be freed first|choisi pour installation|undefined/,
           );

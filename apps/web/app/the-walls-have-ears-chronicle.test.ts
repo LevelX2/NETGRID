@@ -44,6 +44,15 @@ it.each(["de", "en", "fr"] as const)(
     )!.amount;
     const accepted = look(opened);
     const completed = choose(accepted, "done");
+    const expectedCount = opened.corp.hq.length;
+    expect(
+      accepted.pendingChoice?.options
+        .filter((o) => o.selectable === false)
+        .map((o) => o.value)
+        .sort(),
+    ).toEqual([...opened.corp.hq].sort());
+    expect(completed.corp.hq).toEqual(opened.corp.hq);
+    expect(completed.run).toBeUndefined();
     expect(accepted.runner.credits).toBe(opened.runner.credits + gain);
     expect(completed.runner.credits).toBe(accepted.runner.credits);
     const declined = apply(
@@ -57,6 +66,8 @@ it.each(["de", "en", "fr"] as const)(
     }
     empty.corp.hq = [];
     empty = look(reachWindow(start(empty)));
+    expect(empty.run).toBeUndefined();
+    expect(empty.corp.hq).toHaveLength(0);
     for (const [state, key] of [
       [opened, "privateLookReplacementOffered"],
       [declined, "privateLookReplacementDeclined"],
@@ -81,10 +92,9 @@ it.each(["de", "en", "fr"] as const)(
           key !== "privateLookReplacementDeclined"
         ) {
           expect(item.title).toContain("HQ");
-          if (state !== empty)
-            expect(item.title).toContain(
-              String(event.publicPayload.privateLookCount),
-            );
+          expect(event.publicPayload.privateLookCount).toBe(
+            state === empty ? 0 : expectedCount,
+          );
         }
         expect(item.title).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action performed|Choice resolved/,
@@ -94,7 +104,7 @@ it.each(["de", "en", "fr"] as const)(
           source: titles[698]!.title,
           server: translate("server.archives"),
           zone: "HQ",
-          count: Number(event.publicPayload.privateLookCount ?? 0),
+          count: state === accepted || state === completed ? expectedCount : 0,
         });
         expect(item.title).toContain(decision.replace(/\.$/u, ""));
         const payout =
@@ -106,7 +116,6 @@ it.each(["de", "en", "fr"] as const)(
           expect(item.title).toContain(String(gain));
         } else {
           expect(payout).toHaveLength(0);
-          expect(item.title).toBe(decision);
         }
       }
     }

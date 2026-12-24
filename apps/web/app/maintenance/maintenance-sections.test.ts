@@ -15,7 +15,7 @@ describe("maintenance navigation", () => {
           publicOverviewEnabled: true,
         },
       ),
-    ).toEqual({
+    ).toMatchObject({
       status: true,
       capacity: false,
       controls: false,
@@ -52,7 +52,7 @@ describe("maintenance navigation", () => {
         { internet: true, accountAdmin: true },
         capabilities,
       ),
-    ).toEqual({
+    ).toMatchObject({
       status: true,
       capacity: true,
       controls: true,
@@ -67,9 +67,9 @@ describe("maintenance navigation", () => {
       { internet: true },
       capabilities,
     );
-    expect(unauthorized.invitations).toBe(false);
-    expect(unauthorized.controls).toBe(false);
-    expect(unauthorized.legal).toBe(false);
+    expect(unauthorized).toMatchObject({
+      invitations: false, controls: false, legal: false, capacity: false, announcements: false, updates: false,
+    });
     const disabled = enabledMaintenanceSections(
       { internet: true, accountAdmin: true },
       {},

@@ -1,3 +1,5 @@
+import { spacedMarkupText } from "../../test-utils/markup";
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   perpetual,
@@ -17,16 +19,23 @@ const presentations = {
   1030: {
     title: "Perpetual Motion Machine",
     type: "ice",
-    localizations: { de: { title: "Perpetuum mobile", rulesText: "" } },
+    localizations: {
+      de: { title: "Perpetuum mobile", rulesText: "" },
+      fr: { title: testCardTitle(1030, "fr"), rulesText: "" },
+    },
   },
   1001: {
     title: "Project Metaframe",
     type: "agenda",
-    localizations: { de: { title: "Projekt Metaframe", rulesText: "" } },
+    localizations: {
+      de: { title: "Projekt Metaframe", rulesText: "" },
+      fr: { title: testCardTitle(1001, "fr"), rulesText: "" },
+    },
   },
 };
 const f = perpetual();
-const paid = resolve(start(f.s), f.target);
+const opened = start(f.s);
+const paid = resolve(opened, f.target);
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) =>
     (["corp", "runner"] as const).map((side) => ({ locale, side })),
@@ -34,6 +43,19 @@ it.each(
 )(
   "shows the real CM-C030 payment without disclosing the face-down target to $side in $locale",
   ({ locale, side }) => {
+    expect(
+      getPlayerView(opened, "corp")
+        .pendingChoice!.options.map((o) => o.id)
+        .sort(),
+    ).toEqual(["decline", f.target].sort());
+    expect(
+      getPlayerView(opened, "runner").pendingChoice?.options ?? [],
+    ).toHaveLength(0);
+    expect(opened.corp.credits).toBe(f.s.corp.credits);
+    expect(paid.corp.credits).toBe(opened.corp.credits - 1);
+    expect(paid.cardInstances[f.target]!.advancementCounters).toBe(1);
+    expect(paid.cardInstances[f.wrong]!.advancementCounters).toBe(0);
+    expect(paid.timingPoint).toBe("run.jack_out_window");
     const events = getPlayerView(paid, side).publicEvents;
     const receipt = events.find(
       (e) => e.publicPayload.printedFortAdvanceResolved === true,
@@ -42,6 +64,14 @@ it.each(
       1030,
     );
     expect(receipt?.publicPayload.targetCardDefinitionId).toBeUndefined();
+    expect(receipt?.publicPayload.creditChanges).toContainEqual(
+      expect.objectContaining({
+        side: "corp",
+        before: opened.corp.credits,
+        after: paid.corp.credits,
+      }),
+    );
+    expect(JSON.stringify(receipt?.publicPayload)).not.toContain(f.target);
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
@@ -49,16 +79,15 @@ it.each(
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={presentations}
-          cardLanguage={locale === "de" ? "de" : "en"}
+          cardLanguage={locale}
           displayMode="text-card"
           detailMode="simple"
           onFocusCard={() => {}}
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
-      locale === "de" ? "Perpetuum mobile" : "Perpetual Motion Machine",
-    );
+    expect(html).toContain(testCardTitle(1030, locale));
+    expect(spacedMarkupText(html)).not.toContain(testCardTitle(1001, locale));
     expect(html).toContain(
       {
         de: "legt einen Entwicklungsmarker in diesem Fort",

@@ -1,4 +1,4 @@
-import { accessibleCreditText } from "../test-utils/markup";
+import { accessibleCreditText, markupAttributes } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -8,6 +8,7 @@ import {
   CARD,
   ready,
   play,
+  operation,
   choose,
   finishTrace,
 } from "../../../tests/maintenance-window/incident-log/fixture";
@@ -46,7 +47,12 @@ it.each(["de", "en", "fr"] as const)(
     );
     const initial = ready().state,
       start = initial.eventLog.length;
+    const source = operation(initial)!.source;
     const opened = play(initial);
+    expect(opened.corp.credits).toBe(initial.corp.credits + 2);
+    expect(opened.corp.clicks).toBe(initial.corp.clicks - 1);
+    expect(opened.corp.archives).toContain(source);
+    expect(opened.trace).toBeUndefined();
     const native = getPlayerView(opened, "corp");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const choice = view.pendingChoice!;
@@ -115,6 +121,12 @@ it.each(["de", "en", "fr"] as const)(
                   0,
                   mode === "failure" ? strength : 0,
                 );
+      expect(state.corp.credits).toBe(initial.corp.credits + 2);
+      expect(state.runner.tags).toBe(initial.runner.tags + (mode === "success" ? 1 : 0));
+      expect(state.runner.credits).toBe(mode === "failure" ? 0 : input.runner.credits);
+      if (mode === "started") expect(state.trace?.traceLimit).toBe(3);
+      if (mode === "success" || mode === "failure" || mode === "declined")
+        expect(state.trace).toBeUndefined();
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(start);
         const html = renderToStaticMarkup(
@@ -145,9 +157,7 @@ it.each(["de", "en", "fr"] as const)(
           en: `${income} credits`,
           fr: `${income} crédits`,
         }[locale];
-        expect(html).toMatch(
-          new RegExp(`data-credit-amount="${income}"[^>]*><svg`),
-        );
+        expect(markupAttributes(html, "span", "data-credit-amount")).toContain(String(income));
         expect(html).toContain(`aria-label="${incomeLabel}"`);
         expect(text).toContain(
           {

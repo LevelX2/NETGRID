@@ -1,3 +1,4 @@
+import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -8,6 +9,19 @@ import { MatchChatClient } from "../match-session/match-chat-client";
 import { ChatPanel } from "./ChatPanel";
 import { ReadingPosition } from "./reading-position";
 
+function messageTexts(html: string) {
+  function text(node: DefaultTreeAdapterTypes.Node): string {
+    return "value" in node ? node.value : "childNodes" in node ? node.childNodes.map(text).join("") : "";
+  }
+  function collect(node: DefaultTreeAdapterTypes.Node): [string, string][] {
+    const id = "attrs" in node ? node.attrs.find((a) => a.name === "data-read-key")?.value : undefined;
+    return [
+      ...(id ? [[id, text(node).replace(/[\u2068\u2069]/g, "")] as [string, string]] : []),
+      ...("childNodes" in node ? node.childNodes.flatMap(collect) : []),
+    ];
+  }
+  return collect(parseFragment(html));
+}
 it.each(["de", "en", "fr"] as const)(
   "renders localized system messages separately from chat in %s",
   (locale) => {
@@ -59,14 +73,19 @@ it.each(["de", "en", "fr"] as const)(
         />
       </IntlProvider>,
     );
-    expect(html.match(/class="system"/g)).toHaveLength(7);
-    for (const event of events)
-      expect(html.replace(/[\u2068\u2069]/g, "")).toContain(
+    const rows = messageTexts(html);
+    expect(rows.map(([id]) => id)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
+    const byId = new Map(rows);
+    for (const [index, event] of events.entries()) {
+      expect(byId.get(String(index + 1))).toContain(
         messages.MatchRail.system[event].replace("{name}", "Ada"),
       );
-    expect(html).toContain(messages.MatchRail.system.undoUnavailable);
-    expect(html).toContain('class="theirs"');
-    expect(html).toContain("<bdi>Ada</bdi> (" + messages.MatchStart.join.guest + ")");
+    }
+    expect(byId.get("7")).toContain(messages.MatchRail.system.undoUnavailable);
+    expect(byId.get("8")).toContain("Ada");
+    expect(byId.get("8")).toContain(messages.MatchStart.join.guest);
+    expect(byId.get("8")).toContain("ok");
+    expect(byId.get("8")).not.toContain(messages.MatchRail.system.undoUnavailable);
     expect(chat.unread()).toBe(1);
   },
 );

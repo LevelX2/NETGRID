@@ -1,3 +1,4 @@
+import { markupElementTexts } from "../../test-utils/markup";
 import {
   apply,
   MECHANIC_SMOKE_GAMES,
@@ -150,12 +151,9 @@ describe("card language in the run dialog", () => {
     const native = getPlayerView(state, "runner");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const html = renderRun(view, "de", "en");
-      expect(html).toContain("<strong>Priority Wreck</strong>");
-      expect(html).toContain("amountRunChoice");
+      expect(markupElementTexts(html, "strong").filter(text => text === "Priority Wreck")).toHaveLength(1);
       expect(
-        [...html.matchAll(/class="actionButtonLabel">(\d+)<\/span>/g)].map(
-          (m) => Number(m[1]),
-        ),
+        markupElementTexts(html, "button", { name: "data-testid", value: "run-choice-button" }).map(text => Number(text.trim())),
       ).toEqual(view.pendingChoice!.options.map((o) => o.value));
     }
   });

@@ -70,13 +70,14 @@ it.each(
     const trash = getLegalActions(state, "runner").find(
       (a) => a.type === "trash_accessed_card",
     )!;
-    expect(trash.costs).toEqual([{ credits: sourceBaseCost + amount }]);
+    const creditCost = (action: Pick<typeof trash, "costs">) => action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0);
+    expect(creditCost(trash)).toBe(sourceBaseCost + amount);
     const offered = buildMatchPlayerOffer(getPlayerView(state, "runner"));
     const numbered = offered.legalActions.find(
       (a) => a.type === "trash_accessed_card",
     )!;
     expect(typeof numbered.actionId).toBe("number");
-    expect(numbered.costs).toEqual(trash.costs);
+    expect(creditCost(numbered)).toBe(sourceBaseCost + amount);
     expect(actionCostChips(numbered, locale)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -105,9 +106,17 @@ it.each(
     expect(JSON.stringify(offered)).not.toContain(
       "corpTrashProtectionQuoteJson",
     );
+    const beforeSourceTrash = state.runner.credits;
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+    expect(state.runner.credits).toBe(beforeSourceTrash - sourceBaseCost - amount);
+    expect(state.corp.archives).toContain(f.sources[0]);
     state = accessNext(state);
+    const beforeTargetTrash = state.runner.credits;
+    const targetTrash = getLegalActions(state, "runner").find(a => a.type === "trash_accessed_card")!;
+    expect(creditCost(targetTrash)).toBe(targetBaseCost + amount);
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+    expect(state.runner.credits).toBe(beforeTargetTrash - targetBaseCost - amount);
+    expect(state.corp.archives).toContain(f.target);
     for (const side of ["corp", "runner"] as const) {
       const events = getPlayerView(state, side).publicEvents.slice(
         f.initial.eventLog.length,

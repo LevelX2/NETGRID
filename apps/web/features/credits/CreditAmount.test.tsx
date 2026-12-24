@@ -56,8 +56,8 @@ describe("credit amounts", () => {
       expect(html).toContain(`aria-label="${amount} credits"`);
       expect(html).toContain('role="img"');
       expect(html).toContain('aria-hidden="true"');
-      expect(html).toContain('fill="#141719"');
-      expect(html).toContain('fill="#f5f5ee"');
+      expect(accessibleCreditText(html)).toBe(`${amount} credits`);
+      expect(html).toContain(`data-credit-amount="${amount}"`);
     },
   );
 

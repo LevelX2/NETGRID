@@ -35,13 +35,20 @@ it.each(["de", "en", "fr"] as const)("presents the real %s hardware reveal choic
   const source = locale === "de" ? "Unter der Ladentheke" : "Under the Counter";
   const targetTitle = locale === "de" ? "Briefkasten Null" : "Mailbox Zero";
   const cards = { 633: { title: source }, 689: { title: targetTitle } };
+  const corpBefore = getPlayerView(pending, "corp");
+  expect(JSON.stringify(corpBefore)).not.toContain(target);
+  const pendingRow = corpBefore.publicEvents.at(-1)!;
+  expect(JSON.stringify(pendingRow.publicPayload)).not.toContain(targetTitle);
   for (const [option, key] of [[target, "gripHardwareRevealShown"], ["decline", "gripHardwareRevealDeclined"]] as const) {
     const final = applyChoice(pending, "runner", option);
     for (const side of ["runner", "corp"] as const) {
       const row = getPlayerView(final, side).publicEvents.at(-1)!;
       const item = formatChronicleEvent(row, side, { translate: t, cardPresentationsById: cards });
       const lines = formatChronicleEffectItems(row, side, cards, t);
-      expect(JSON.stringify({ item, lines })).toContain(t(`details.${key}`, { source, target: targetTitle }));
+      const rendered = JSON.stringify({ item, lines });
+      expect(rendered).toContain(t(`details.${key}`, { source, target: targetTitle }));
+      if (option === "decline") expect(rendered).not.toContain(targetTitle);
+      else expect(rendered).toContain(targetTitle);
     }
   }
 });

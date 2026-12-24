@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -23,11 +24,18 @@ it.each(["draw", "install"] as const)(
     const f = fixture([671]);
     const option =
       mode === "draw"
-        ? f.state.pendingChoice!.options[0]!
+        ? f.state.pendingChoice!.options.find((o) => o.metadata?.optionKind === "draw")!
         : f.state.pendingChoice!.options.find(
-            (o) => o.metadata?.targetServerId === "new_remote",
+            (o) => o.metadata?.targetServerId === "new_remote" && o.metadata?.sourceCardInstanceId === f.cards[0],
           )!;
     const after = applyChoices(f.state, "corp", [option.id]);
+    expect(after.corp.credits).toBe(f.state.corp.credits);
+    expect(after.corp.clicks).toBe(f.state.corp.clicks);
+    if (mode === "draw") expect(after.corp.hq.length).toBe(f.state.corp.hq.length + 2);
+    else {
+      expect(after.corp.hq).not.toContain(f.cards[0]);
+      expect(after.corp.servers.some((server) => server.root.includes(f.cards[0]!))).toBe(true);
+    }
     for (const locale of ["de", "en", "fr"] as const) {
       const presentations = {
         697: {
@@ -52,14 +60,18 @@ it.each(["draw", "install"] as const)(
         expect(choicePromptPresentationLabel(choice, locale)).not.toMatch(
           /missing|Optional|Facultatif/,
         );
-        const labels = choice.options.map((o) =>
-          choiceOptionPresentationLabel(choice, o, locale, presentations),
-        );
-        expect(labels[0]).toMatch(
+        const draw = choice.options.find((o) => o.metadata?.optionKind === "draw")!;
+        const install = choice.options.find((o) => o.metadata?.optionKind === "install" && o.metadata?.sourceCardInstanceId === f.cards[0] && o.metadata?.targetServerId === "new_remote")!;
+        expect(draw).toBeDefined();
+        expect(install).toBeDefined();
+        expect(draw.metadata?.amount).toBe(2);
+        expect(install.metadata?.creditCost).toBe(0);
+        const labels = choice.options.map((o) => choiceOptionPresentationLabel(choice, o, locale, presentations));
+        expect(choiceOptionPresentationLabel(choice, draw, locale, presentations)).toMatch(
           /2 Karten ziehen|Draw 2 cards|Piocher 2 cartes/,
         );
         expect(
-          labels.some((label) => label.includes(presentations[671].title)),
+          choiceOptionPresentationLabel(choice, install, locale, presentations).includes(presentations[671].title),
         ).toBe(true);
         expect(labels.join(" ")).not.toContain("[missing");
       }
@@ -96,9 +108,17 @@ it.each(["draw", "install"] as const)(
               />
             </IntlProvider>,
           );
-          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-          expect(html).toContain(presentations[697].title);
+          const rendered = accessibleCreditText(html);
+          const displayTitle = formatChronicleEvent(event, side, {
+            translate: t, cardPresentationsById: presentations, omitTurnActorPrefix: true, turnSide: "corp",
+          }).title;
+          expect(rendered.split(displayTitle).length - 1, `${rendered} | ${displayTitle}`).toBe(1);
+          expect(rendered).not.toContain(presentations[671].title);
         }
+        expect(events[1]!.publicPayload).toMatchObject({
+          scoreBuildSourceDefinitionId: 697,
+          ...(mode === "draw" ? { scoreBuildStatus: "drawn", scoreBuildDrawCount: 2 } : { scoreBuildStatus: "installed", scoreBuildCreditsPaid: 0 }),
+        });
         const result = formatChronicleEvent(events[1]!, side, {
           translate: t,
           cardPresentationsById: presentations,

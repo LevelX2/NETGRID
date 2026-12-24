@@ -125,17 +125,17 @@ describe("deck file library", () => {
       vi.stubEnv("NETGRID_DECK_LIBRARY_PATH", "");
       vi.stubEnv("APPDATA", appData);
 
-      expect(await readDeckLibrary()).toEqual({
+      expect(await readDeckLibrary()).toMatchObject({
         decks: [],
         storagePath: join(root, "runtime", "decks"),
       });
       const saved = await saveLibraryDeck(runnerDeck);
       expect(saved.storagePath).toBe(join(root, "runtime", "decks"));
-      expect((await readDeckLibrary()).decks).toEqual([
+      expect((await readDeckLibrary()).decks).toMatchObject([
         runnerDeckNeedsRevalidation,
       ]);
       vi.stubEnv("APPDATA", join(dir, "another-account"));
-      expect((await readDeckLibrary()).decks).toEqual([
+      expect((await readDeckLibrary()).decks).toMatchObject([
         runnerDeckNeedsRevalidation,
       ]);
       expect(await readFile(accountFile, "utf8")).toBe(before);
@@ -196,7 +196,7 @@ describe("deck file library", () => {
       const file = await readFile(join(dir, "local_runner_test.json"), "utf8");
       expect(file).toContain("netgrid-editable-deck-v1");
       const result = await readDeckLibrary(dir);
-      expect(result.decks).toEqual([
+      expect(result.decks).toMatchObject([
         { ...runnerDeckNeedsRevalidation, iconId: "Ghost" },
       ]);
     } finally {
@@ -209,7 +209,7 @@ describe("deck file library", () => {
     try {
       await saveLibraryDeck(runnerDeck, dir);
       await writeFile(join(dir, "broken.json"), "{", "utf8");
-      expect((await readDeckLibrary(dir)).decks).toEqual([
+      expect((await readDeckLibrary(dir)).decks).toMatchObject([
         runnerDeckNeedsRevalidation,
       ]);
       await deleteLibraryDeck(runnerDeck.deckId, dir);
@@ -223,7 +223,7 @@ describe("deck file library", () => {
   it("preserves other drafts and rejects malformed edits before changing files", async () => {
     const dir = await mkdtemp(join(tmpdir(), "netgrid-decks-"));
     try {
-      const second = { ...runnerDeck, deckId: "second_draft", name: "Second" };
+      const second = { ...runnerDeck, deckId: "second_draft", cards: [{ cardId: 9128, quantity: 3 }] };
       await Promise.all([
         saveLibraryDeck(runnerDeck, dir),
         saveLibraryDeck(second, dir),
@@ -248,8 +248,13 @@ describe("deck file library", () => {
       expect(await readFile(target, "utf8")).toBe(previous);
       await saveLibraryDeck({ ...runnerDeck, name: "Updated" }, dir);
       expect(
-        (await readDeckLibrary(dir)).decks.map((deck) => deck.name),
-      ).toEqual(["Second", "Updated"]);
+        (await readDeckLibrary(dir)).decks
+          .map(({ deckId, name, identityCardId, cards }) => ({ deckId, name, identityCardId, cards: cards.map(({ cardId, quantity }) => [cardId, quantity]) }))
+          .sort((left, right) => left.deckId.localeCompare(right.deckId)),
+      ).toEqual([
+        { deckId: runnerDeck.deckId, name: "Updated", identityCardId: 587, cards: [[9128, 2]] },
+        { deckId: second.deckId, name: runnerDeck.name, identityCardId: 587, cards: [[9128, 3]] },
+      ]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

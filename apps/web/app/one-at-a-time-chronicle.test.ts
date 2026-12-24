@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -60,6 +61,14 @@ it.each(["de", "en", "fr"] as const)(
         const f = runnerPosition(server);
         const opened = run(f, "prep");
         expect(opened.pendingChoice).toBeUndefined();
+        expect(opened.run?.storedAccessLimits).toEqual(
+          expect.arrayContaining([expect.objectContaining({
+            runId: opened.run?.runId,
+            sourceCardInstanceId: f.sources[0],
+            serverId: server,
+            maximum,
+          })]),
+        );
         for (const side of ["corp", "runner"] as const) {
           const completed = opened;
           const events = getPlayerView(completed, side).publicEvents.slice(
@@ -106,7 +115,7 @@ it.each(["de", "en", "fr"] as const)(
               }),
             }),
           );
-          expect(html).toContain(titles[1234]!.title);
+          expect(markupText(html)).toContain(titles[1234]!.title);
           expect(html).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
           );

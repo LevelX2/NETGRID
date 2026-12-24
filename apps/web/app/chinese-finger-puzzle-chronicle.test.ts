@@ -80,24 +80,42 @@ describe.each(strengthCounterCards)(
         s = response(target(passed(s)), "forgo");
         expect(s.cardInstances[f.ice]!.zone.zone).toBe("archives");
         const debtStart = s.eventLog.length;
+        const beforeJackOutClicks = s.runner.clicks;
         s = apply(s, offer(s, "runner", "jack_out"));
         if (lastAction) {
+          expect(
+            s.eventLog
+              .slice(debtStart)
+              .flatMap((event) => event.publicPayload.resolvedEffects ?? [])
+              .filter((effect) => effect.kind === "lose_actions"),
+          ).toHaveLength(0);
           expect(s.runnerTurnFlags?.forgoNextActionsPending).toBe(1);
           s = apply(s, offer(s, "runner", "end_turn"));
           s = apply(s, offer(s, "corp", "mandatory_draw"));
           s = toRunnerTurnFromCorpMain(s);
+          expect(s.runner.clicks).toBe(3);
+        } else {
+          expect(s.runner.clicks).toBe(beforeJackOutClicks - 1);
         }
         expect(s.runnerTurnFlags?.futureActionDebtSources).toBeUndefined();
         for (const viewer of ["corp", "runner"] as const) {
-          const items = s.eventLog
+          const events = s.eventLog
             .slice(debtStart)
+            .map((event) => toPublicEventForSide(event, viewer));
+          const effects = events
+            .flatMap((event) => event.publicPayload.resolvedEffects ?? [])
+            .filter((effect) => effect.kind === "lose_actions");
+          expect(effects).toMatchObject([
+            {
+              side: "runner",
+              amount: 1,
+              sourceDefinitionId: definitionId,
+              sourceCardInstanceId: f.ice,
+            },
+          ]);
+          const items = events
             .flatMap((event) =>
-              formatChronicleEffectItems(
-                toPublicEventForSide(event, viewer),
-                viewer,
-                titles,
-                translate,
-              ),
+              formatChronicleEffectItems(event, viewer, titles, translate),
             )
             .filter((item) => item.title.includes(titles[definitionId]!.title));
           expect(items).toHaveLength(1);

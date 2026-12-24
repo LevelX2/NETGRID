@@ -21,17 +21,25 @@ describe("decorated match-start selects", () => {
   });
 
   it("owns the native appearance so WebKit preserves icon and text spacing", () => {
-    expect(css).toMatch(
-      /\.sideSelectionControl select \{[^}]*-webkit-appearance: none;[^}]*appearance: none;[^}]*padding-right: 36px;/u,
-    );
-    expect(css).toMatch(
-      /\.sideSelectionControl::after \{[^}]*right: 14px;[^}]*pointer-events: none;/u,
-    );
-    expect(css).toMatch(
-      /\.sideSelectionControl select \{[^}]*padding-left: 44px;/u,
-    );
-    expect(css).toMatch(
-      /\.deckSlotTrigger \{[^}]*display: flex;[^}]*gap: 8px;/u,
-    );
+    const declarations = (selector: RegExp) => {
+      const matches = [...css.matchAll(selector)];
+      if (!matches.length) throw new Error("Missing required select layout rule");
+      return Object.fromEntries(matches.flatMap(([, body]) =>
+        [...body!.matchAll(/([\w-]+)\s*:\s*([^;]+);/gu)]
+          .map(([, property, value]) => [property, value!.trim()]),
+      ));
+    };
+    expect(declarations(/^\.sideSelectionControl select\s*\{([^}]*)\}/gmu))
+      .toMatchObject({
+        "-webkit-appearance": "none",
+        appearance: "none",
+        "padding-right": "36px",
+        "padding-left": "44px",
+      });
+    expect(declarations(/^\.sideSelectionControl::after\s*\{([^}]*)\}/gmu))
+      .toMatchObject({ right: "14px", "pointer-events": "none" });
+    expect(declarations(/^\.deckSlotTrigger\s*\{([^}]*)\}/gmu))
+      .toMatchObject({ display: "flex", gap: "8px" });
+
   });
 });

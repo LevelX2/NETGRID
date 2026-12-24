@@ -1,4 +1,4 @@
-import { markupText } from "../test-utils/markup";
+import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -43,6 +43,11 @@ it.each([
       ).toLowerCase(),
     ).toContain(total.toLowerCase());
     const paid = applyChoice(f.access, "corp", option.id);
+    expect(paid.corp.credits).toBe(f.access.corp.credits - 8);
+    expect(paid.runner.coreDamage).toBe(f.access.runner.coreDamage + 2);
+    const declined = applyChoice(f.access, "corp", "decline");
+    expect(declined.corp.credits).toBe(f.access.corp.credits);
+    expect(declined.runner.coreDamage).toBe(f.access.runner.coreDamage);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -70,10 +75,8 @@ it.each([
       expect(markupText(opened)).toContain(unit);
       const resolved = render(paid);
       expect(resolved).toContain(cards[brainDeath]!.title);
-      expect(resolved.toLowerCase()).toContain(
-        `aria-label="${total.toLowerCase()}"`,
-      );
-      expect(resolved).toContain(damage);
+      expect(accessibleCreditText(resolved).toLowerCase()).toContain(total.toLowerCase());
+      expect(markupText(resolved)).toContain(damage);
     }
   },
 );

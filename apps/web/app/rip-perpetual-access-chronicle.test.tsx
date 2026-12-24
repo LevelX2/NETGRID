@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import { perpetualAccessPatternTranscript } from "../../../tests/cards/perpetual-access/fixture";
+import { cardCounterAmount } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { spacedMarkupText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
@@ -32,6 +34,13 @@ it.each([
   "shows both actual directions of the RIP receipt on the %s chronicle",
   (locale, messages, mark, trash) => {
     const f = perpetualAccessPatternTranscript();
+    const [target, other] = f.sinks as [string, string];
+    expect(cardCounterAmount(f.marked, target, "rip")).toBe(5);
+    expect(cardCounterAmount(f.marked, other, "rip")).toBe(0);
+    expect(f.marked.runner.rig.programs).toContain(target);
+    expect(f.end.run).toBeUndefined();
+    expect(f.end.runner.heap).toContain(target);
+    expect(f.end.runner.rig.programs).toContain(other);
     const cards = Object.fromEntries(
       listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
     );
@@ -43,23 +52,38 @@ it.each([
             effect.reason === "run_end_rip_counter_threshold",
         ),
       );
-      expect(events.length).toBeGreaterThanOrEqual(2);
-      const html = renderToStaticMarkup(
-        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-          <ChroniclePanel
-            events={events}
-            side={side}
-            cardDetailsById={{}}
-            cardPresentationsById={cards}
-            displayMode="text-card"
-            detailMode="full"
-            cardLanguage={locale}
-            onFocusCard={() => {}}
-          />
-        </IntlProvider>,
-      )
-        .replace(/<[^>]+>/gu, " ")
-        .replace(/\s+/gu, " ");
+      const effects = events.flatMap(
+        (e) => e.publicPayload.resolvedEffects ?? [],
+      );
+      expect(
+        effects
+          .filter((e) => e.redirectedCounterFromDefinitionId !== undefined)
+          .map((e) => e.redirectedCounterFromDefinitionId),
+      ).toEqual([226, 248]);
+      expect(
+        effects.some(
+          (e) =>
+            e.reason === "run_end_rip_counter_threshold" &&
+            e.amount === 5 &&
+            e.sourceTrashed,
+        ),
+      ).toBe(true);
+      const html = spacedMarkupText(
+        renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cards}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage={locale}
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        ),
+      );
       expect(html).toContain(mark);
       expect(html).toContain(trash);
       expect(html).not.toContain(f.sinks[0]);

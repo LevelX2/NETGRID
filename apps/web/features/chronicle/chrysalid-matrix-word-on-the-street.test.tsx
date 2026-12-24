@@ -10,6 +10,8 @@ import { expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
@@ -35,6 +37,8 @@ it.each(
 )(
   "shows the C013 payment surcharge to $side in $locale",
   ({ locale, side }) => {
+    expect(paid.runner.credits).toBe(f.s.runner.credits - 4);
+    expect(paid.runner.rig.resources).toContain(f.resource);
     const events = getPlayerView(paid, side).publicEvents;
     const receipt = events.find(
       (e) => e.publicPayload.runnerResourceInstallSurchargeAmount === 2,
@@ -56,15 +60,21 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain(
-      locale === "de" ? "Stadtgespräch" : "Word on the Street",
-    );
-    expect(html).toContain(
-      {
-        de: "Aufschlag für die Ressourceninstallation",
-        en: "to the resource installation",
-        fr: "à l’installation de la ressource",
-      }[locale],
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([.,;:])/gu, "$1");
+    const visible = normalize(accessibleCreditText(html));
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.details",
+    });
+    expect(visible).toContain(
+      normalize(
+        t("taggedResourceInstallSurcharge", {
+          sources: locale === "de" ? "Stadtgespräch" : "Word on the Street",
+          amount: 2,
+        }),
+      ).replace(/\.$/u, ""),
     );
   },
 );

@@ -1,9 +1,15 @@
+import { accessibleCreditText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
-import { prepareNash } from "../../../tests/cards/negotiated-exchange/installed-resource-shield-fixture";
+import {
+  hollow,
+  nash,
+  prepareNash,
+} from "../../../tests/cards/negotiated-exchange/installed-resource-shield-fixture";
 import {
   apply,
   toCorpTurnFromRunnerMain,
@@ -14,12 +20,12 @@ import de from "../messages/de.json";
 import fr from "../messages/fr.json";
 
 it.each([
-  ["de", de, "für 2 getrasht"],
-  ["en", en, "for 2"],
-  ["fr", fr, "pour 2"],
+  ["de", de],
+  ["en", en],
+  ["fr", fr],
 ] as const)(
   "shows confirmed Nash trash and the actual cost in %s without naming protected cards",
-  (locale, messages, paid) => {
+  (locale, messages) => {
     const f = prepareNash(1);
     const corp = toCorpTurnFromRunnerMain(f.runner);
     corp.corp.credits = 6;
@@ -31,16 +37,30 @@ it.each([
         a.source === f.copies[0] &&
         a.payload?.abilityKind === "corp_trash_installed_runner_resource",
     );
+    const t = createTranslator({ locale, messages, namespace: "Chronicle" });
     const cards = Object.fromEntries(
-      listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { ...card, title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
     );
     expect(after.corp.credits).toBe(corp.corp.credits - 2);
+    expect(after.corp.clicks).toBe(corp.corp.clicks - 1);
+    expect(after.runner.heap).toContain(f.copies[0]);
+    expect(after.runner.rig.resources).not.toContain(f.copies[0]);
+    for (const id of [f.visible, f.returned, f.hidden])
+      expect(after.runner.rig.resources).toContain(id);
+    expect(
+      getPlayerView(after, "corp").opponent.rig?.some(
+        (card) => card.definitionId === hollow,
+      ) ?? false,
+    ).toBe(false);
     for (const side of ["corp", "runner"] as const) {
       const view = getPlayerView(after, side);
       expect(view.publicEvents.at(-1)?.publicPayload).toMatchObject({
         actionCostClicks: 1,
         amounts: { trashCostPaid: 2 },
-        targets: { trashedCardDefinitionId: 1297 },
+        targets: { trashedCardDefinitionId: nash },
       });
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
@@ -55,13 +75,20 @@ it.each([
             onFocusCard={() => {}}
           />
         </IntlProvider>,
-      )
-        .replace(/<[^>]+>/gu, " ")
-        .replace(/\s+/gu, " ");
-      expect(html).toContain("Nash");
-      expect(html).toContain(paid);
-      expect(html).not.toContain("Hollow Victory");
-      expect(html).not.toContain(cards[1293]!.localizations![locale]!.title);
+      );
+      const text = accessibleCreditText(html);
+      expect(text.toLocaleLowerCase(locale)).toContain(
+        t("details.corpResourceTrashed", {
+          subject: "",
+          card: cards[nash]!.title,
+          amount: 2,
+        })
+          .replace(/^\s*:\s*/u, "")
+          .replace(/\.$/u, "")
+          .toLocaleLowerCase(locale),
+      );
+      expect(text).not.toContain("Hollow Victory");
+      expect(text).not.toContain(cards[hollow]!.localizations![locale]!.title);
       expect(html).not.toContain(f.hidden);
     }
   },

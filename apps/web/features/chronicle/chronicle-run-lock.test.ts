@@ -72,27 +72,34 @@ describe("run-lock subroutine chronicle", () => {
   it.each([
     [
       "de",
-      "Haunting Inquisition: Subroutine 1 – der Runner kann während seiner nächsten 6 Aktionen keinen weiteren Run starten.",
+      "nächsten 6 Aktionen keinen weiteren Run starten",
     ],
     [
       "en",
-      "Haunting Inquisition: Subroutine 1 – the Runner cannot start another run during their next 6 actions.",
+      "cannot start another run during their next 6 actions",
     ],
     [
       "fr",
-      "Haunting Inquisition : Sous-programme 1 – le Runner ne peut pas lancer un autre piratage pendant ses 6 prochaines actions.",
+      "ne peut pas lancer un autre piratage pendant ses 6 prochaines actions",
     ],
   ] as const)(
     "renders the real engine effect and separate end-run effect in %s",
-    (locale, title) => {
-      const result = items(hauntingEncounterEvent(), locale);
+    (locale, restriction) => {
+      const native = hauntingEncounterEvent();
+      expect(native.publicPayload.resolvedEffects).toEqual(expect.arrayContaining([
+        expect.objectContaining({ sourceDefinitionId: definitionId, subroutineIndex: 0, subroutineType: "set_runner_run_lock_actions", amount: 6 }),
+        expect.objectContaining({ sourceDefinitionId: definitionId, subroutineIndex: 1, endedRun: true }),
+      ]));
+      const result = items(native, locale);
       expect(result).toHaveLength(2);
       expect(result[0]).toMatchObject({
-        title,
         category: "run",
         visibility: "public",
         cardDefinitionId: definitionId,
       });
+      expect(result[0]?.title).toContain("Haunting Inquisition");
+      expect(result[0]?.title).toMatch(/(?:Subroutine|sous-programme)\s+1/iu);
+      expect(result[0]?.title).toContain(restriction);
       expect(result[1]?.title).toMatch(
         /(?:Subroutine|subroutine|sous-programme) 2/,
       );

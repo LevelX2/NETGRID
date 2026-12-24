@@ -9,6 +9,7 @@ import {
   reachCurrentHqAccess,
 } from "../../../tests/cards/poppy/fixture";
 import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { markupText } from "../test-utils/markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { accessDecisionDisplayLabel } from "../features/actions/access-reveal-ui";
 import de from "../messages/de.json";
@@ -42,9 +43,19 @@ it.each([
     );
     const r = getPlayerView(s, "runner");
     const trash = r.legalActions.find((a) => a.type === "trash_accessed_card")!;
-    expect(accessDecisionDisplayLabel(trash, "HQ", { locale })).toBe(button);
+    expect(accessDecisionDisplayLabel(trash, "HQ", { locale })).toContain(
+      button,
+    );
+    expect(trash.source).toBe(f.targetId);
+    expect(
+      trash.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    ).toBe(0);
     const paid = apply(s, "runner", (a) => a.actionId === trash.actionId);
     const skipped = apply(s, "runner", (a) => a.type === "decline_trash");
+    expect(paid.corp.archives).toContain(f.targetId);
+    expect(paid.runner.credits - s.runner.credits).toBe(2);
+    expect(skipped.corp.hq).toContain(f.targetId);
+    expect(skipped.runner.credits).toBe(s.runner.credits);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -54,27 +65,35 @@ it.each([
     for (const side of ["runner", "corp"] as const) {
       function render(after: typeof paid) {
         const events = getPlayerView(after, side).publicEvents.slice(-1);
-        return renderToStaticMarkup(
-          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-            <ChroniclePanel
-              events={events}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={cards}
-              displayMode="text-card"
-              detailMode="full"
-              cardLanguage={locale}
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        )
-          .replace(/<[^>]+>/gu, " ")
-          .replace(/\s+/gu, " ");
+        return markupText(
+          renderToStaticMarkup(
+            <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+              <ChroniclePanel
+                events={events}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode="full"
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        ).replace(/\s+/gu, " ");
       }
       const actual = render(paid);
       expect(actual).toContain(cards[poppyId]!.title);
       expect(actual).toContain(reward);
-      expect(actual).toContain("2");
+      const prefix = messages.Chronicle.details.runnerTrashReward
+        .split("{credits}")[0]!
+        .replace("{source}", cards[poppyId]!.title)
+        .replace(/\s+/gu, " ");
+      expect(actual).toContain(prefix + "2 ");
+      expect(
+        getPlayerView(paid, side).publicEvents.at(-1)?.publicPayload
+          .runnerTrashRewardCreditsGained,
+      ).toBe(2);
       expect(render(skipped)).not.toContain(reward);
     }
   },

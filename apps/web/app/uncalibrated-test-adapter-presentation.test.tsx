@@ -8,6 +8,8 @@ import * as registry from "../../../packages/engine/src/card-implementations/reg
 import {
   fixture,
   use,
+  strength,
+  boostActions,
 } from "../../../tests/maintenance-window/uncalibrated-test-adapter/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
@@ -68,19 +70,28 @@ it.each(
     const source = presentations[1237]!.title,
       target = presentations[251]!.title;
     const f = fixture();
+    const safeAmount = duration === "current_run" ? 2 : 1;
+    const dieAmount = duration === "current_run" ? 5 : 3;
+    const threshold = duration === "current_run" ? 2 : 4;
     for (const numbered of [false, true]) {
       const native = getPlayerView(f.state, "runner"),
         view = numbered ? buildMatchPlayerOffer(native) : native;
       const actions = view.legalActions.filter(
         (a) => a.payload?.runnerAbility === "boost_icebreaker_for_run",
       );
-      expect(actions).toHaveLength(2);
+      expect(actions.map((a) => a.payload?.strengthBoostMode).sort()).toEqual(["die","safe"]);
       const labels = actions.map((a) =>
         boardCardActionLabel(view, a, presentations, locale),
       );
       expect(new Set(labels).size).toBe(2);
       for (const [i, a] of actions.entries()) {
         expect(a.costs).toEqual([]);
+        expect(a.source).toBe(f.ids[0]);
+        expect(a.payload?.targetCardId).toBe(f.target);
+        expect(a.payload?.strengthBoostDuration).toBe(duration);
+        expect(a.payload?.strengthBoostAmount).toBe(safeAmount);
+        expect(a.payload?.strengthBoostDieThreshold).toBe(threshold);
+        expect(a.payload?.strengthBoostDieAmount).toBe(dieAmount);
         expect(labels[i]).toContain(target);
         expect(labels[i]).not.toContain(source);
         expect(labels[i]).toContain(
@@ -116,9 +127,13 @@ it.each(
       expect(html).toMatch(/W6|D6/);
     }
     const seen = new Set<number>();
-    const outcomes = [
-      use(f.state, (a) => a.payload?.strengthBoostMode === "safe"),
-    ];
+    const safe = use(f.state, (a) => a.payload?.strengthBoostMode === "safe");
+    expect(strength(safe, f.target) - strength(f.state, f.target)).toBe(safeAmount);
+    expect(safe.randomCounter).toBe(f.state.randomCounter);
+    expect(safe.runner.credits).toBe(f.state.runner.credits);
+    expect(safe.runner.clicks).toBe(f.state.runner.clicks);
+    expect(boostActions(safe)).toHaveLength(0);
+    const outcomes: Array<{state: typeof safe; mode: "safe"|"die"; applied: number; roll: number | undefined}> = [ { state: safe, mode: "safe", applied: safeAmount, roll: undefined } ];
     for (let n = 0; n < 80 && seen.size < 6; n++) {
       const current = fixture({ seed: "adapter-roll-" + n });
       const after = use(
@@ -129,11 +144,17 @@ it.each(
         .strengthBoostDieRoll as number;
       if (!seen.has(roll)) {
         seen.add(roll);
-        outcomes.push(after);
+        const applied = roll >= threshold ? dieAmount : 0;
+        expect(strength(after, current.target) - strength(current.state, current.target)).toBe(applied);
+        expect(after.randomCounter).toBe(current.state.randomCounter + 1);
+        expect(after.runner.credits).toBe(current.state.runner.credits);
+        expect(after.runner.clicks).toBe(current.state.runner.clicks);
+        expect(boostActions(after)).toHaveLength(0);
+        outcomes.push({ state: after, mode: "die", applied, roll });
       }
     }
     expect(seen.size).toBe(6);
-    for (const state of outcomes)
+    for (const {state, mode, applied, roll} of outcomes)
       for (const side of ["runner", "corp"] as const) {
         const event = getPlayerView(state, side).publicEvents.at(-1)!;
         const item = formatChronicleEvent(event, side, {
@@ -142,13 +163,17 @@ it.each(
         });
         expect(item.title).toContain(source);
         expect(item.title).toContain(target);
-        expect(item.title).toContain(
-          String(event.publicPayload.strengthBonusApplied),
-        );
-        if (event.publicPayload.strengthBoostMode === "die")
-          expect(item.title).toContain(
-            String(event.publicPayload.strengthBoostDieRoll),
-          );
+        expect(event.publicPayload.sourceCardDefinitionId).toBe(1237);
+        expect(event.publicPayload.targetCardDefinitionId).toBe(251);
+        expect(event.publicPayload.strengthBonusApplied).toBe(applied);
+        expect(event.publicPayload.strengthBoostMode).toBe(mode);
+        expect(event.publicPayload.strengthBoostDuration).toBe(duration);
+        expect(event.publicPayload.strengthBoostDieRoll).toBe(roll);
+        expect(item.title).toContain(translate(mode === "die" ? "details.strengthSupportDie" : "details.strengthSupportSafe", {
+          source, target, amount: applied, roll: roll ?? "",
+          duration: translate(duration === "current_run" ? "details.strengthSupportRun" : "details.strengthSupportEncounter"),
+          subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
+        }));
         for (const detailMode of ["simple", "full"] as const) {
           const html = renderToStaticMarkup(
             <IntlProvider locale={locale} messages={messages} timeZone="UTC">

@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { getPublicCardView } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -53,6 +54,7 @@ it.each(locales)(
       namespace: "Chronicle.details",
     });
     expect(after.corp.archives).toContain(ice);
+    expect(after.runner.grip).toHaveLength(encounter.runner.grip.length - 3);
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(after, side);
       const html = renderToStaticMarkup(
@@ -69,9 +71,7 @@ it.each(locales)(
           />
         </IntlProvider>,
       );
-      const copy = html
-        .replace(/<[^>]*>/gu, " ")
-        .replace(/\s+/gu, " ")
+      const copy = spacedMarkupText(html)
         .replace(/\s+([.:])/gu, "$1");
       const expected = translate("subroutineDamage", {
         source: title,

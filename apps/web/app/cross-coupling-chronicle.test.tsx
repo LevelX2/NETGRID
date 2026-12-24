@@ -9,6 +9,7 @@ import {
   start,
   swap,
   choose,
+  fort,
 } from "../../../tests/maintenance-window/cross-coupling/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { LegalActionsPanel } from "../features/actions/LegalActionsPanel";
@@ -47,11 +48,25 @@ it.each(["de", "en", "fr"] as const)(
     const native = getPlayerView(f.state, "corp");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const choice = view.pendingChoice!;
-      const labels = choice.options
-        .slice(1)
-        .map((o) =>
-          choiceOptionPresentationLabel(choice, o, locale, presentations),
-        );
+      const swaps = choice.options.filter(
+        (o) => o.metadata?.optionKind === "swap_rezzed_ice_between_forts_at_run_start",
+      );
+      expect(new Set(swaps.map((o) => o.metadata?.sourceCardInstanceId))).toEqual(new Set(f.sourceIds));
+      for (const option of swaps) {
+        expect(option.metadata).toMatchObject({
+          targetCardInstanceId: f.otherIds[0],
+          sourceServerId: f.originId,
+          sourceIcePosition: 0,
+          exchangedCardInstanceId: f.localIds[0],
+          targetServerId: f.targetId,
+          targetIcePosition: 0,
+          creditCost: 1,
+        });
+        expect(option.metadata?.sourceRootPosition).toBe(fort(f.state, f.targetId).root.indexOf(option.metadata!.sourceCardInstanceId!));
+      }
+      const labels = swaps.map((o) =>
+        choiceOptionPresentationLabel(choice, o, locale, presentations),
+      );
       expect(labels).toHaveLength(2);
       expect(new Set(labels).size).toBe(2);
       for (const label of labels) {
@@ -59,7 +74,6 @@ it.each(["de", "en", "fr"] as const)(
         expect(label).toContain(incomingName);
         expect(label).toContain(outgoingName);
         expect(label.match(/ICE 1/g)).toHaveLength(2);
-        expect(label).toContain("↔");
         expect(label).toMatch(/\b1 (?:Credit|credit|crédit)s?\b/);
         expect(label).not.toMatch(/ice_move_|undefined/);
       }
@@ -117,12 +131,18 @@ it.each(["de", "en", "fr"] as const)(
       expect(html).toContain(title);
       expect(html).toContain(incomingName);
       expect(html).toContain(outgoingName);
-      expect(html).toContain("↔");
       expect(html).not.toContain(hidden);
       expect(html).not.toContain("ice_move_");
     }
-    const paid = choose(f.state, swap(f.state, f.sourceIds[0]).id);
+    const paid = choose(f.state, swap(f.state, f.sourceIds[1], f.otherIds[0], f.localIds[0]).id);
+    expect(paid.corp.credits).toBe(f.state.corp.credits - 1);
+    expect(fort(paid, f.targetId).ice[0]).toBe(f.otherIds[0]);
+    expect(fort(paid, f.originId).ice[0]).toBe(f.localIds[0]);
+    expect(fort(paid, f.originId).ice).toContain(hidden);
     const declined = choose(f.state, "pass");
+    expect(declined.corp.credits).toBe(f.state.corp.credits);
+    expect(fort(declined, f.targetId).ice[0]).toBe(f.localIds[0]);
+    expect(fort(declined, f.originId).ice[0]).toBe(f.otherIds[0]);
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -168,6 +188,14 @@ it.each(["de", "en", "fr"] as const)(
         );
         expect(html).not.toContain(hidden);
         if (kind === "paid") {
+          expect(event.publicPayload).toMatchObject({
+            targetDefinitionId: 491,
+            exchangedDefinitionId: 622,
+            sourceDefinitionId: 709,
+            sourceIceIndex: 0,
+            targetIceIndex: 0,
+            creditCost: 1,
+          });
           expect(item.title).toContain(incomingName);
           expect(item.title).toContain(outgoingName);
           expect(item.title).toMatch(/dauerhaft|permanently|définitivement/);

@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -49,6 +50,14 @@ const forfeited = apply(
 for (const locale of ["de", "en", "fr"] as const) {
   for (const side of ["corp", "runner"] as const) {
     it(`renders the real programme and resolved Connection upkeep in ${locale} for ${side}`, () => {
+      expect(opened.runner.clicks).toBe(f.state.runner.clicks - 2);
+      expect(opened.runner.credits).toBe(f.state.runner.credits - 1);
+      expect(run.runner.clicks).toBe(opened.runner.clicks);
+      expect(forfeited.runner.clicks).toBe(blocked.runner.clicks);
+      expect(forfeited.runnerTurnFlags?.distinctFortRunSequence).toBeUndefined();
+      expect(pending.runner.rig.resources).toContain(u.connectionIds[0]);
+      expect(upkeep.runner.heap).toContain(u.connectionIds[0]);
+      expect(upkeep.runner.credits).toBe(pending.runner.credits + 1);
       const title = {
         en: "Headmaster, Wilson Memorial Academy",
         de: "Schulleiter der Wilson Memorial Academy",
@@ -73,7 +82,7 @@ for (const locale of ["de", "en", "fr"] as const) {
           (e) => e.publicPayload.runnerConnectionUpkeepIncome === 1,
         )!,
       ];
-      const html = events
+      const rows = events
         .map((event) =>
           renderToStaticMarkup(
             <IntlProvider locale={locale} messages={messages[locale]}>
@@ -90,31 +99,32 @@ for (const locale of ["de", "en", "fr"] as const) {
             </IntlProvider>,
           ),
         )
-        .join("\n");
-      expect(html).toContain(title);
-      expect(html).toContain("Broker");
-      expect(html).toContain(
+        ;
+      const html = rows.join("\n");
+      expect(markupText(html)).toContain(title);
+      expect(markupText(html)).toContain("Broker");
+      expect(markupText(html)).toContain(
         {
           de: "für Runs auf verschiedenen Forts reserviert",
           en: "reserved for runs on different forts",
           fr: "réservées à des piratages sur des forts distincts",
         }[locale],
       );
-      expect(html).toContain(
+      expect(markupText(html)).toContain(
         {
           de: "Run 1 auf Archiv",
           en: "Started run 1 on Archives",
           fr: "piratage 1 lancé sur Archives",
         }[locale],
       );
-      expect(html).toContain(
+      expect(markupText(html)).toContain(
         {
           de: "2 nicht durchführbare Runs verfallen",
           en: "Forfeited 2 impossible runs",
           fr: "2 piratages impossibles abandonnés",
         }[locale],
       );
-      expect(html).toContain('data-credit-amount="1"');
+      expect(accessibleCreditText(rows[3]!)).toMatch(/1 [Cc]r[eé]dit/);
       const prompt = choicePromptPresentationLabel(
         getPlayerView(pending, "runner").pendingChoice!,
         locale,

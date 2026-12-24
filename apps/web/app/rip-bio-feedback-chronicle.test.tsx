@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -65,6 +66,11 @@ it.each([
       buildMatchPlayerOffer(getPlayerView(picked, "runner")).pendingChoice,
     ).toBeUndefined();
     const after = applyChoices(picked, "corp", [`target_${f.targets[0]}`]);
+    expect(after.runner.heap).toContain(f.targets[0]);
+    for (const id of [...f.targets.slice(1), f.ordinary])
+      expect(after.runner.rig.hardware).toContain(id);
+    expect(after.runner.grip).toHaveLength(picked.runner.grip.length - 2);
+    expect(after.pendingChoice).toBeUndefined();
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -87,13 +93,13 @@ it.each([
           />
         </IntlProvider>,
       );
-      const display = html.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
+      const display = spacedMarkupText(html);
       expect(display).toContain(cards[bioFeedback]!.title);
       expect(display).toContain(opened);
       expect(display).toContain(trashed);
       expect(display).toContain(cards[trashedId]!.title);
       expect(display).toContain(damage);
-      expect(display).not.toContain(f.state.runner.grip[0]);
+      expect(html).not.toContain(f.state.runner.grip[0]);
     }
   },
 );

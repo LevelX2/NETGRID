@@ -1,3 +1,5 @@
+import { accessibleCreditText } from "../../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -32,13 +34,32 @@ it.each(
     const f = impending(2);
     const rez = choose(f.after, "rez:" + f.source);
     const state = choose(rez, "prevent:" + f.source + ":" + f.sysop);
+    expect(f.after.corp.credits - rez.corp.credits).toBe(1);
+    expect(rez.cardInstances[f.source]?.rezzed).toBe(true);
+    expect(rez.corp.credits - state.corp.credits).toBe(1);
+    expect(state.corp.archives).toContain(f.sysop);
+    expect(
+      state.corp.servers.every((server) => !server.root.includes(f.sysop)),
+    ).toBe(true);
     const events = getPlayerView(state, side).publicEvents;
     expect(
-      events.some((e) => e.publicPayload.badPublicityResponseRezCredits === 1),
-    ).toBe(true);
+      events.find(
+        (e) => e.publicPayload.badPublicityResponseRezCredits !== undefined,
+      )?.publicPayload,
+    ).toMatchObject({
+      badPublicityResponseRezDefinitionId: 1014,
+      badPublicityResponseRezCredits: 1,
+    });
     expect(
-      events.some((e) => e.publicPayload.badPublicityPreventedByResponse === 1),
-    ).toBe(true);
+      events.find(
+        (e) => e.publicPayload.badPublicityPreventedByResponse !== undefined,
+      )?.publicPayload,
+    ).toMatchObject({
+      badPublicityPreventionDefinitionId: 1014,
+      badPublicityPreventionSysopDefinitionId: 564,
+      badPublicityPreventionCredits: 1,
+      badPublicityPreventedByResponse: 1,
+    });
     const html = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
         <ChroniclePanel
@@ -53,18 +74,33 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html).toContain("Chester Mix");
-    expect(html).toContain(
+    const normalize = (text: string) =>
+      text.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+    const text = normalize(accessibleCreditText(html));
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle.event",
+    });
+    const source =
       locale === "de"
         ? "Abteilung für glaubhafte Dementis"
-        : "Department of Plausible Deniability",
+        : "Department of Plausible Deniability";
+    expect(text).toContain(
+      normalize(t("badPublicityResponseRez", { source, credits: 1 })).replace(
+        /\.$/u,
+        "",
+      ),
     );
-    expect(html).toContain(
-      {
-        de: "verhindert 1 schlechte Publicity",
-        en: "prevents 1 bad publicity",
-        fr: "prévient 1 mauvaise publicité",
-      }[locale],
+    expect(text).toContain(
+      normalize(
+        t("badPublicityResponsePrevent", {
+          source,
+          sysop: "Chester Mix",
+          credits: 1,
+          amount: 1,
+        }),
+      ).replace(/\.$/u, ""),
     );
   },
 );

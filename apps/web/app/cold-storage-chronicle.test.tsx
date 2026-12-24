@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { afterEach, expect, it, vi } from "vitest";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -6,7 +7,7 @@ import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
-import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import { chronicleEventProjectionPlan, shouldSuppressChronicleEventItem, formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import {
   choicePromptPresentationLabel,
   choiceOptionPresentationLabel,
@@ -64,6 +65,11 @@ it.each(["de", "en", "fr"] as const)(
     const price = storage.engine.accessHooks[0]!.cost.credits;
     expect(passed.corp.credits).toBe(f.state.corp.credits);
     expect(used.corp.credits).toBe(f.state.corp.credits - price);
+    expect(f.state.corp.archives).toContain(f.target);
+    expect(passed.corp.archives).toContain(f.target);
+    expect(passed.corp.hq).not.toContain(f.target);
+    expect(used.corp.hq).toContain(f.target);
+    expect(used.cardInstances[f.source]?.maintenance).toBe(true);
     let main = apply(
       used,
       offer(used, "runner", (a) => a.type === "end_turn"),
@@ -80,6 +86,7 @@ it.each(["de", "en", "fr"] as const)(
         (a) => a.type === "repair_card" && a.source === f.source,
       ),
     );
+    expect(repaired.cardInstances[f.source]?.maintenance).not.toBe(true);
     const recycling = apply(
       repaired,
       offer(
@@ -99,6 +106,9 @@ it.each(["de", "en", "fr"] as const)(
         selectedOptionIds: [selected.id],
       },
     );
+    expect(recycled.corp.clicks).toBe(repaired.corp.clicks - 1);
+    expect(recycled.corp.rd).toHaveLength(recycling.corp.rd.length + 1);
+    expect(recycled.cardInstances[recycled.corp.rd.at(-1)!]?.definitionId).toBe(selected.metadata!.targetDefinitionId);
     for (const [kind, state] of [
       ["started", f.state],
       ["used", used],
@@ -121,6 +131,11 @@ it.each(["de", "en", "fr"] as const)(
           expect(formatted.title).toContain(String(price));
         if (kind === "recycled")
           expect(formatted.title).toContain(recycledTarget);
+        const chronicleEvents = getPlayerView(state, side).publicEvents.slice(
+          ["used", "passed", "recycled"].includes(kind) ? -2 : -1,
+        );
+        const plan = chronicleEventProjectionPlan(chronicleEvents, translate);
+        expect(chronicleEvents.filter(e => !shouldSuppressChronicleEventItem(e, plan.suppressedEventIds))).toHaveLength(1);
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}
@@ -128,9 +143,7 @@ it.each(["de", "en", "fr"] as const)(
             timeZone="UTC"
           >
             <ChroniclePanel
-              events={getPlayerView(state, side).publicEvents.slice(
-                ["used", "passed", "recycled"].includes(kind) ? -2 : -1,
-              )}
+              events={chronicleEvents}
               side={side}
               cardDetailsById={{}}
               cardPresentationsById={presentations}
@@ -141,18 +154,16 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html, `${kind}/${side}`).toContain(source);
-        expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+        expect(markupText(html), `${kind}/${side}`).toContain(source);
         if (kind === "used" || kind === "passed")
-          expect(html).toContain('data-credit-amount="3"');
+          expect(accessibleCreditText(html)).toMatch(/3 [Cc]r[eé]dits/);
         if (kind === "used")
-          expect(html).toContain(`data-credit-amount="${price}"`);
-        if (kind === "recycled") expect(html).toContain("turnActionBadge");
+          expect(accessibleCreditText(html)).toMatch(new RegExp(`\\b${price} [Cc]r[eé]dits?`));
         if (["started", "used", "passed"].includes(kind))
-          expect(html, `${kind}/${side}`).toContain(target);
+          expect(markupText(html), `${kind}/${side}`).toContain(target);
         if (kind === "recycled")
-          expect(html, `${kind}/${side}`).toContain(recycledTarget);
-        expect(html).not.toMatch(
+          expect(markupText(html), `${kind}/${side}`).toContain(recycledTarget);
+        expect(markupText(html)).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,
         );
         expect(JSON.stringify(event.publicPayload)).not.toContain(

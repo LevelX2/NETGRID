@@ -27,10 +27,11 @@ it.each(["de", "en", "fr"] as const)(
       "runner",
       (a) => a.type === "play_event" && a.source === f.source,
     );
+    const runnerPicks = played.pendingChoice!.options.slice(0, 2);
     const chosen = applyChoices(
       played,
       "runner",
-      played.pendingChoice!.options.slice(0, 2).map((opt) => opt.id),
+      runnerPicks.map(opt => opt.id),
     );
     const declined = applyChoices(played, "runner", []);
     const corpPicks = chosen.pendingChoice!.options.slice(0, 2);
@@ -39,6 +40,15 @@ it.each(["de", "en", "fr"] as const)(
       "corp",
       corpPicks.map((opt) => opt.id),
     );
+    for (const pick of runnerPicks) {
+      expect(chosen.runner.heap).toContain(pick.value);
+      expect(declined.runner.grip).toContain(pick.value);
+    }
+    for (const pick of corpPicks) {
+      expect(chosen.corp.hq).toContain(pick.value);
+      expect(resolved.corp.hq).not.toContain(pick.value);
+      expect(resolved.corp.archives).toContain(pick.value);
+    }
     const savedHash = hashState(resolved);
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
@@ -106,7 +116,8 @@ it.each(["de", "en", "fr"] as const)(
         for (const pick of corpPicks) {
           expect(html).not.toContain(pick.value);
           const def = chosen.cardInstances[String(pick.value)]!.definitionId;
-          expect(visible).not.toContain(presentations[def]!.title);
+          expect(html).not.toContain(presentations[def]!.title);
+          expect(html).not.toMatch(new RegExp(`/api/card-images/${def}(?:[?"'/]|$)`, "u"));
         }
       }
     }

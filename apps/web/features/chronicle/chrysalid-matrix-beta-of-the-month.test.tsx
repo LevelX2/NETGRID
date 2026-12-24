@@ -30,10 +30,20 @@ it.each(
 )(
   "shows the actual end-roll and returned program to $side in $locale",
   ({ locale, side }) => {
+    const target = f.sample[0]!;
+    expect(f.rolled.runner.rig.programs).toContain(target);
+    expect(
+      f.rolled.pendingChoice?.options.some((o) => o.value === target),
+    ).toBe(true);
+    expect(f.after.runner.rig.programs).not.toContain(target);
+    expect(f.after.runner.grip).toContain(target);
     const events = getPlayerView(f.after, side).publicEvents;
     expect(
       events.some(
-        (e) => e.publicPayload.runnerEndProgramReturnedDefinitionId === 266,
+        (e) =>
+          e.publicPayload.runnerEndProgramReturnedDefinitionId === 266 &&
+          e.publicPayload.runnerEndProgramReturned === true &&
+          e.publicPayload.runnerEndProgramReturnSourceDefinitionId === 1057,
       ),
     ).toBe(true);
     const html = renderToStaticMarkup(

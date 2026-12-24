@@ -14,7 +14,8 @@ import {
   assertReplay,
 } from "../../../tests/maintenance-window/through-the-sparks/fixture";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
-import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { ChroniclePanel, chronicleContextByEventId } from "../features/chronicle/ChroniclePanel";
+import { chronicleEventProjectionPlan, formatChronicleEvent, shouldSuppressChronicleEventItem, type ChronicleTranslate } from "./chronicle";
 import { boardCardActionLabel } from "./action-board-ui";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -31,7 +32,7 @@ it.each(["de", "en", "fr"] as const)(
       onError: (error) => {
         throw error;
       },
-    });
+    }) as unknown as ChronicleTranslate;
     const presentations = Object.fromEntries(
       listPublicCardViews().map((card) => [
         card.cardDefinitionId,
@@ -51,14 +52,11 @@ it.each(["de", "en", "fr"] as const)(
       const labels = actions.map((a) =>
         boardCardActionLabel(view, a, presentations, locale),
       );
-      expect(actions).toHaveLength(2);
+      expect(new Set(actions.map(a => a.payload?.serverId))).toEqual(new Set(["hq", "rd"]));
       expect(new Set(labels).size).toBe(2);
-      expect(
-        labels.some((label) => label.includes(locale === "fr" ? "QG" : "HQ")),
-      ).toBe(true);
-      expect(
-        labels.some((label) => label.includes(locale === "de" ? "F&E" : "R&D")),
-      ).toBe(true);
+      for (const [i, a] of actions.entries()) expect(labels[i]).toContain(
+        a.payload?.serverId === "hq" ? (locale === "fr" ? "QG" : "HQ") : (locale === "de" ? "F&E" : "R&D"),
+      );
       const menu = renderToStaticMarkup(
         provider(
           createElement(CardActionsPopover, {
@@ -81,6 +79,13 @@ it.each(["de", "en", "fr"] as const)(
           ? toAccess(play(before, server))
           : play(before, server);
         assertReplay(before, state);
+        if (hand) {
+          expect(state.run?.attackedServerId).toBe(server);
+          expect(state.runner.grip).toHaveLength(hand - 1);
+        } else {
+          expect(state.winner).toBe("corp");
+          expect(state.run).toBeUndefined();
+        }
         for (const side of ["runner", "corp"] as const)
           for (const detailMode of ["simple", "full"] as const) {
             const events = getPlayerView(state, side).publicEvents.slice(
@@ -107,25 +112,25 @@ it.each(["de", "en", "fr"] as const)(
               ),
             );
             const text = markupText(html);
-            const titles = [...html.matchAll(/<strong>(.*?)<\/strong>/gs)].map(
-              (match) =>
-                markupText(match[1]!),
-            );
-            const damageTitles = titles.filter((title) =>
-              title.includes(`1 ${translate("damageType.net")}`),
-            );
+            const plan = chronicleEventProjectionPlan(events, translate);
+            const projected = events.map(e => plan.eventOverridesById[e.eventId] ?? e);
+            const contexts = chronicleContextByEventId(projected, {}, {
+              cardLanguage: "en", cardPresentationsById: presentations, translate, projectionPlan: plan,
+            });
+            const damageTitles = projected
+              .filter(e => !shouldSuppressChronicleEventItem(e, plan.suppressedEventIds))
+              .map(e => formatChronicleEvent(e, side, {
+                ...contexts[e.eventId], omitTurnActorPrefix: true, translate, cardPresentationsById: presentations,
+              }).title)
+              .filter(title => title.includes(`1 ${translate("damageType.net")}`));
             expect(damageTitles).toHaveLength(1);
             expect(damageTitles[0]).toContain(presentations[731]!.title);
             if (hand) {
               expect(damageTitles[0]).toContain(
                 server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
               );
-              expect(
-                titles.filter((title) =>
-                  title.includes(presentations[731]!.title),
-                ),
-              ).toHaveLength(1);
             }
+            expect(text.split(damageTitles[0]!).length - 1).toBe(1);
             expect(text).toContain(presentations[731]!.title);
             expect(text).toContain(`1 ${translate("damageType.net")}`);
             if (hand) {

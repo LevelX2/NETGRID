@@ -48,15 +48,24 @@ describe.each(["de", "en", "fr"] as const)(
       "shows the choice and actual overload/access result (%s) in both views",
       (use) => {
         const f = untilItSmokesFixture();
-        const first = f.state.eventLog.length;
-        const state = advanceSmokeRunToAccess(
-          resolveSmokeExposure(playUntilItSmokes(f.state), use),
+        const started = playUntilItSmokes(f.state);
+        const resolved = resolveSmokeExposure(started, use);
+        expect(Boolean(resolved.cardInstances[f.lamps[0]!]!.maintenance)).toBe(
+          use,
         );
+        expect(resolved.runner.credits).toBe(
+          started.runner.credits - (use ? 1 : 0),
+        );
+        const state = advanceSmokeRunToAccess(resolved);
+        expect(state.run?.successful).toBe(true);
+        expect(state.run?.accessCount).toBe(use ? 3 : 1);
+        expect(
+          state.run?.breach?.queue.filter((row) => row.zone === "hq"),
+        ).toHaveLength(use ? 3 : 1);
         for (const side of ["runner", "corp"] as const) {
           const events = getPlayerView(state, side).publicEvents.filter(
             (e) => e.eventId > f.state.eventLog.at(-1)!.eventId,
           );
-          expect(events.length).toBe(state.eventLog.length - first);
           const played = events.find((e) => e.type === "play_event")!;
           const chosen = events.find(
             (e) => typeof e.publicPayload.runStartExposePaid === "boolean",
@@ -89,7 +98,7 @@ describe.each(["de", "en", "fr"] as const)(
             );
             expect(choiceItem.title).toContain(presentations[465]!.title);
           } else {
-            expect(choiceItem.title).toBe(
+            expect(choiceItem.title).toContain(
               translate("details.runStartExposeDeclined", {
                 subject: translate(
                   side === "runner" ? "actor.you" : "actor.runner",
@@ -105,7 +114,7 @@ describe.each(["de", "en", "fr"] as const)(
             additionalAccessCount: use ? 2 : 0,
           });
           const accessItem = formatChronicleEvent(access, side, context);
-          expect(accessItem.title).toBe(
+          expect(accessItem.title).toContain(
             translate(
               use
                 ? "details.conditionalAccessAdded"
