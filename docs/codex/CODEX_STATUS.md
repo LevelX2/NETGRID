@@ -54,11 +54,22 @@ einmal gestartet und beendet, die 1.000 Standarddeckfälle nur übersprungen.
 JSON und Fortschrittsjournal stimmen überein, keine Retries. Ein erneuter
 Starteraufruf wurde vor jedem Teststart mit `DAY_ALREADY_RESERVED_DO_NOT_REPEAT`
 abgelehnt; Nummernstand, Journal und Rohbericht blieben dabei unverändert.
-Keine Deckwertung. Drei getrennte P2-Diagnosepakete sind lokal VORBEREITET.
-Der anschließende Nutzerauftrag gibt Commit und normalen Push des geprüften
-main-Stands samt Dokumentation sowie die Übergabe aller drei Pakete als P2
-an Dot frei. Die Übergabe erfolgt erst nach bestätigter GitHub-Codebasis;
-der Sofortlauf selbst hatte keinen Push ausgeführt. Der Nummernstand
+Keine Deckwertung. Nach anschließendem ausdrücklichem Nutzerauftrag sind
+alle drei Diagnosepakete im Netgrid-Space auf Auftragsseite und Liste als
+**BEREIT/P2** bestätigt: [200341 – Zeitlimit](https://chatgpt.com/space/page_b67a2e2e58f081919f1ad432888c0851),
+[200589 – Bonus-Run-Quelle](https://chatgpt.com/space/page_99a61750205481919565717ddc61228a)
+und [200875 – Speicherlimit](https://chatgpt.com/space/page_9ec16918e8008191850e489443d23a31).
+Gemeinsame Auftragsbasis ist der auf GitHub bestätigte Commit
+`4d503f354d09cbd3e585773e41721d9d7a873bcd` / Build 12919; gegenüber dem
+Originalteststand sind ausschließlich die beiden Dokumentationsdateien
+geändert. Je Auftrag ein privater Originalbeleg mit Fehlermeldung, Journal,
+Testquelle, Deckkatalog und Hashbindungen; alle drei Uploads bytegenau
+bestätigt. Keine bestehenden Listeneinträge verändert oder umgeordnet,
+keine neuen Nachspiele, keine lokale Abnahme vorweggenommen. Nach geprüftem
+Fix nur die jeweilige offene Nummer und die ergänzte gezielte Regression;
+die 997 Erfolge bleiben erhalten. Die fremde offene Linux-Dokumentation
+bleibt ausgeschlossen; Prüfung und regulärer Push erfolgen aus einem
+sauberen separaten Checkout des ausgewählten main-Commits. Der Nummernstand
 wurde vor dem Start atomar auf `nextFirst: 201000` erhöht. Bericht,
 Fortschrittsjournal und `Abschlusspruefung.json` liegen unter
 `docs/Berichte/Decklabor/Betreuung/2026-12-24/Random-Play/`.
