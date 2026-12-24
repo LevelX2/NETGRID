@@ -52,6 +52,16 @@ kompakt. Das Labor wird über die CLI bedient.
 
 ## Was im Spiel sichtbar sein soll
 
+Offener Befund vom 24.12.2026: Im synthetischen Fall von
+[TQ-24-F13](https://chatgpt.com/space/page_77dafede443481918325255c52c806ba)
+zählt das allgemeine menschliche Deckprofil dieselbe Partie nach nativem und
+portablem VPS-Import doppelt: vier statt drei eindeutige Spiele. Die
+Sample-Bildung in `packages/ai/src/deck-performance-local.ts` verwendet für
+menschliche Partien die je Repräsentation unterschiedliche Match-ID. Das
+partiespezifische Vergleichsprofil schließt beide Repräsentationen korrekt
+aus. Ein Vorkommen in echten Daten ist nicht nachgewiesen; Produktkorrektur
+und gezielte Nachprüfung bleiben offen.
+
 Im Deckdialog genügt pro Steuerung **eine Zusammenfassung mit Zahl der
 Partien und unterschiedlichen gegnerischen Kartenlisten**. Die Auswahl
 „Mensch“ oder „KI“ gilt für die Seite des betrachteten Decks. Spielt ein

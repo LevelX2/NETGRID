@@ -157,6 +157,7 @@ it("reconstructs the same terminal Punish owner as the real Engine-backed runtim
   const selected = chooseAiAction(reconstructed);
   expect(selected.actionId).toBe(live.actionId);
   expect(selected.fallbackUsed).toBe(false);
+  if (!selected.actionId) throw new Error("Missing selected Punish action");
   const sourceHash = hashState(state);
   // Four damage against three cards must actually finish this branch.
   expect(state.runner.grip).toHaveLength(3);
