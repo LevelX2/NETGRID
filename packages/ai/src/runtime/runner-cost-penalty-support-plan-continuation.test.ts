@@ -17,6 +17,7 @@ import {
 
 import {
   currentBoundRunnerCoveragePaymentDraw,
+  currentBoundRunnerDefensePaymentHandBuffer,
   currentBoundRunnerCoveragePaymentSearch,
   currentBoundRunnerCoveragePaymentInstall,
   currentBoundRunnerCoveragePaymentPreparation,
@@ -43,6 +44,102 @@ const remoteRootId = planInstanceIdForProposal({
 });
 
 describe("Runner cost/penalty support plan continuation", () => {
+  // Synthetic binding counterprobes. The real Bodyweight payment window is
+  // separately verified against its captured native P2-07 journal.
+  it.each([
+    "current",
+    "wrong_step",
+    "wrong_phase",
+    "wrong_action",
+    "wrong_source",
+    "source_missing",
+    "wrong_window",
+    "missing_event",
+    "no_net_draw",
+    "hand_changed",
+    "buffer_already_met",
+  ] as const)(
+    "reoffers only the selected Defense hand buffer: %s",
+    (variant) => {
+      const action = continuedPaymentAction(91, "runner.play.original");
+      action.abilityRef = {
+        sourceCardInstanceId: action.source,
+        sourceAbilityId: 1,
+      };
+      action.payload = {
+        ...action.payload,
+        runnerDrawProjectionSchemaVersion: "runner-draw-projection-v1",
+        projectedGrossDrawCount: 2,
+        projectedPostDrawDispositionCount: variant === "no_net_draw" ? 2 : 0,
+        projectedNetHandDelta: variant === "no_net_draw" ? 0 : 2,
+        visibleDrawTaxSourceCount: 0,
+      };
+      const current = input(91, [action, supportAction(91, action.actionId)]);
+      current.playerView.own.gripOrHq = [
+        { known: true, type: "event", instanceId: action.source },
+      ] as AiDecisionInput["playerView"]["own"]["gripOrHq"];
+      current.eventTail = [
+        {
+          eventId: 91,
+          type: "play_event",
+          stateVersionBefore: 90,
+          stateVersionAfter: 91,
+          publicPayload: {
+            actor: "runner",
+            runnerCostPenaltySupportWindowOpened: true,
+            runnerCostPenaltySupportWindowId: 91,
+            runnerCostPenaltySupportOriginalActionId: action.actionId,
+          },
+        },
+      ] as NonNullable<AiDecisionInput["eventTail"]>;
+      const previous = portfolio(90, "defense-root");
+      const owner = previous.instances[0]!;
+      owner.moduleId = "runner.defense_and_recovery";
+      owner.moduleState = {
+        kind: "defense",
+        phase:
+          variant === "wrong_phase"
+            ? "build_reaction_reserve"
+            : "build_hand_buffer",
+        signals: {
+          handSize: variant === "hand_changed" ? 2 : 1,
+          minimumHandBuffer: variant === "buffer_already_met" ? 1 : 3,
+          handBufferActionIds:
+            variant === "wrong_action"
+              ? ["another-action"]
+              : [action.actionId, "r8"],
+          handBufferPriorityClass: "P3",
+        },
+      };
+      previous.pendingRunnerCostPenaltySupportOrigin = {
+        rootPlanInstanceId: owner.instanceId,
+        executorInstanceId: owner.instanceId,
+        sourceStepId: `${owner.instanceId}:${variant === "wrong_step" ? "build_reaction_reserve" : "build_hand_buffer"}`,
+        originalActionId: action.actionId,
+        selectedAtStateVersion: 90,
+      };
+      if (variant === "wrong_source")
+        action.abilityRef.sourceCardInstanceId = "other";
+      if (variant === "source_missing")
+        current.playerView.own.gripOrHq[0]!.known = false;
+      if (variant === "wrong_window")
+        action.payload.runnerCostPenaltySupportWindowId = 92;
+      if (variant === "missing_event") current.eventTail = [];
+      const result = currentBoundRunnerDefensePaymentHandBuffer(
+        current,
+        previous,
+      );
+      expect(result).toEqual(
+        variant === "current"
+          ? {
+              minimumHandBuffer: 3,
+              handBufferActionIds: [action.actionId],
+              handBufferPriorityClass: "P3",
+            }
+          : undefined,
+      );
+    },
+  );
   it.each(["current", "wrong_action", "wrong_step", "missing_event"] as const)(
     "pins a multi-role installation to its original coverage gap: %s",
     (variant) => {

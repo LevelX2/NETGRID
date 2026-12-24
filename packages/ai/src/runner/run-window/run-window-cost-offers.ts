@@ -8,6 +8,10 @@ import {
   hasCoverageSearchBinding,
   type CoverageState,
 } from "../rig-coverage/coverage-types";
+import type {
+  DefenseState,
+  RunnerDefenseSignals,
+} from "../defense-recovery/defense-types";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -303,6 +307,60 @@ export function currentBoundRunnerEconomyPaymentContinuation(
   );
 }
 
+/** The payment window hides the ordinary run offers used to determine a
+ * required survival buffer. Reoffer only the previously selected Defense draw,
+ * retaining its purpose without inventing a current run or draw alternative. */
+export function currentBoundRunnerDefensePaymentHandBuffer(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+):
+  | Pick<
+      RunnerDefenseSignals,
+      "minimumHandBuffer" | "handBufferActionIds" | "handBufferPriorityClass"
+    >
+  | undefined {
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.defense_and_recovery",
+  );
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (entry) => entry.instanceId === pending?.executorInstanceId,
+  );
+  const state = executor?.moduleState as DefenseState | undefined;
+  const signals = state?.signals;
+  const handSize = input.playerView.own.gripOrHq.length;
+  if (
+    action?.type !== "play_event" ||
+    !pending ||
+    pending.rootPlanInstanceId !== pending.executorInstanceId ||
+    executor?.parentInstanceId !== undefined ||
+    state?.kind !== "defense" ||
+    state.phase !== "build_hand_buffer" ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:build_hand_buffer` ||
+    !signals?.handBufferActionIds?.includes(action.actionId) ||
+    handSize !== signals.handSize ||
+    handSize >= signals.minimumHandBuffer ||
+    input.playerView.own.stackOrRdCount <= 0 ||
+    (runnerDrawProjectionFor(action)?.projectedNetHandDelta ?? 0) <= 0 ||
+    action.abilityRef?.sourceCardInstanceId !== action.source ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.known &&
+        card.type === "event" &&
+        card.instanceId === action.source,
+    )
+  )
+    return undefined;
+  return {
+    minimumHandBuffer: signals.minimumHandBuffer,
+    handBufferActionIds: [action.actionId],
+    handBufferPriorityClass: signals.handBufferPriorityClass,
+  };
+}
+
 /** A cash event selected to fund an exact breaker cannot change owner
  * merely because its optional cost-support window hides normal actions. */
 export function currentBoundRunnerCoveragePaymentPreparation(
@@ -430,9 +488,9 @@ export function currentBoundRunnerCoveragePaymentDraw(
   };
 }
 
-/** Reoffer only the selected, definition-bound Stack search during its
- * own payment window; neither alternate search targets nor stale run offers
- * may be rediscovered from this binding. */
+/** Reoffer only the selected Stack search or exact visible Heap recovery
+ * during its own payment window; neither alternate search targets nor stale
+ * run offers may be rediscovered from this binding. */
 export function currentBoundRunnerCoveragePaymentSearch(
   input: AiDecisionInput,
   previous: ResidentPlanPortfolio | undefined,
@@ -473,7 +531,16 @@ export function currentBoundRunnerCoveragePaymentSearch(
     !gap.directSearchActionIds.includes(action.actionId) ||
     !target ||
     !isCardDefinitionId(target.targetDefinitionId) ||
-    target.targetCardInstanceId !== undefined ||
+    (target.targetCardInstanceId !== undefined &&
+      (action.payload?.cardImplementationEffectKind !==
+        "search_trash_to_grip" ||
+        !input.playerView.own.heapOrArchives.some(
+          (card) =>
+            card.known &&
+            card.type === "program" &&
+            card.instanceId === target.targetCardInstanceId &&
+            card.definitionId === target.targetDefinitionId,
+        ))) ||
     target.sourceCardInstanceId !== action.source ||
     action.abilityRef?.sourceCardInstanceId !== action.source ||
     !input.playerView.own.gripOrHq.some(
@@ -620,6 +687,7 @@ function currentBoundRunnerMainPaymentContinuation(
   previous: ResidentPlanPortfolio | undefined,
   moduleId:
     | "runner.economy"
+    | "runner.defense_and_recovery"
     | "runner.rig_and_coverage"
     | "runner.pressure_central",
 ) {

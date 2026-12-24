@@ -1550,10 +1550,14 @@ freies Fort bringt keinen weiteren Bonus.
 [Eröffnung mit Ivory Bastion](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts)
 hat sie bei offenen Zentralen zwei verschiedene ICE und eine Agenda.
 Mit `--central-defense --early-fort --development-discount 50 --hq-hold --contested-install`
-wählt sie bei 13 Credits nacheinander F&E, ein neues Fort und den Einbau
-der Agenda. Acht Credits decken beide Aktivierungen, fünf die Entwicklung.
-Bei zehn Credits entfällt der Vorsprung von drei Bewertungspunkten. Nach
-F&E gewinnt HQ den Gleichstand mit dem Fort. Mit nur einem Klick oder
+vergleicht sie die Eröffnungen vor HQ und F&E bei zehn und 13 Credits.
+Acht Credits decken beide Aktivierungen, fünf weitere die Entwicklung.
+Der Test prüft die gewählte Aktion anhand der aktuellen Bewertungen.
+Liegt die bisherige Wahl mit an der Spitze, bleibt sie erhalten.
+Der Vergleich mit Maestro verwendet zusätzlich die Wertungsvorschau.
+Eine eigene Probe nach dem Schutz von F&E prüft den Wechsel von HQ
+zum Agenda-Fort bei Gleichstand, bei Vorsprung und bei fehlendem
+Schutznachweis. Mit nur einem Klick oder
 zwei Agenden bleibt in den entsprechenden Gegenproben der HQ-Schutz.
 Jede Aktion wird neu gewählt. Ein geschätzter Zeitverlust des Runners
 durch erfolglose HQ-Runs fließt nicht ein.
