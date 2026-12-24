@@ -304,6 +304,10 @@ Bindungs- und Ergebnisledger auf dem Sicherungsstand wiederhergestellt werden.
   besitzen einen eigenen Read-Rate-Limit-Bucket.
 - Die Statistik beginnt am in der API ausgewiesenen `statisticsSince`.
   Historische Spiele werden nicht über Anzeigenamen nachträglich zugeordnet.
+- Wertungsfreie Mensch-gegen-KI-Abbrüche und Offline-Fristenden sind
+  `cancelled`, ohne Ergebnis-Ledger-Eintrag, Sieg, Niederlage oder
+  zusätzliches Serieneinzelspiel. Bereits gewertete Serienspielergebnisse
+  bleiben bestehen.
 - Spiel- und Serienzeilen sind idempotent. Beim Serverstart gleicht ein
   Reconciliation-Lauf noch vorhandene terminale Matches mit dem Ledger ab.
 - Self-Play desselben Accounts wird gespeichert und gekennzeichnet, aber nicht

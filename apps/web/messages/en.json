@@ -243,6 +243,22 @@
       "save": "Save announcement",
       "remove": "Withdraw announcement",
       "confirmRemove": "Withdraw the current server announcement for all players?"
+    },
+    "interruption": {
+      "title": "Match interruptions",
+      "help": "Changes apply only to new interruptions; existing agreed deadlines remain unchanged. All times are in seconds.",
+      "matchInterruptVisibilityMs": "Hide public listing and spectators after",
+      "humanAiPreparationTimeoutMs": "Human/AI: deadline before the first regular action",
+      "humanAiRegularTimeoutMs": "Human/AI: deadline after the first regular action",
+      "humanHumanAbortAfterMs": "Human/human: unrated abort after",
+      "humanHumanPauseTimeoutMs": "Human/human: resumption deadline",
+      "matchInactivityWarningMs": "Inactivity warning after",
+      "matchInactivityTimeoutMs": "Inactivity interruption after",
+      "maxActiveMatchesPerAccount": "Active matches per account",
+      "maxStoredHumanMatchesPerHost": "Saved human matches per host",
+      "maxStoredAiMatchesPerAccount": "Saved AI matches per account",
+      "order": "Visibility threshold before abort and resumption deadlines; warning before interruption.",
+      "fullStorageReconnectGraceMs": "Reconnect deadline when saved capacity is full"
     }
   },
   "MatchRail": {
@@ -800,6 +816,8 @@
       "forfeitTitle": "Forfeit game",
       "forfeit": "Forfeit",
       "cancelSimulationTitle": "Cancel AI-vs-AI simulation",
+      "abortMatch": "Abort game",
+      "abortMatchTitle": "Abort game without rating",
       "cancelSimulation": "Cancel simulation"
     },
     "undo": {
@@ -1371,6 +1389,8 @@
       "latest": "Resume latest game",
       "latestLobby": "Latest lobby",
       "running": "Lobbies and active games",
+      "interrupted": "Interrupted",
+      "resumeUntil": "Resume by {date}",
       "noneActive": "No open lobbies or active games.",
       "waitingForPlayer": "Waiting for a player",
       "openLobby": "Go to lobby",
@@ -3206,6 +3226,7 @@
       },
       "signedIn": "Signed in",
       "interrupted": "Match connection interrupted",
+      "matchInterrupted": "Game interrupted",
       "serverUnavailable": "Server unreachable"
     }
   },
@@ -3418,6 +3439,13 @@
     "paymentUsing": "{action} will be used for this payment.",
     "paymentNeedsDecision": "The payment requires another decision. Choose in the payment window.",
     "paymentContinued": "The reserved payment ability was used; payment continues.",
+    "abortMatchTitle": "Abort game without rating?",
+    "abortMatchMessage": "The game will end without a win, loss or rating. Do you want to abort it?",
+    "abortMatchConfirm": "Abort without rating",
+    "matchAborted": "The game was aborted without rating.",
+    "matchOfflineTimeout": "The game ended without rating when the resume deadline expired.",
+    "matchAbortFailed": "The game could not be aborted without rating.",
+    "matchAbortUnavailable": "Aborting without rating is no longer available. The game state has changed.",
     "matchCancelFailed": "The match could not be cancelled.",
     "simulationCancelled": "Simulation cancelled. The last real game state remains visible; no winner was created.",
     "aiFailureEnded": "The game ended without a result because of an AI error.",
@@ -3556,6 +3584,8 @@
     "noMatch": "No game selected.",
     "loading": "Loading game …",
     "unavailable": "This game is no longer running, is not public or does not allow spectators.",
+    "interrupted": "Interrupted",
+    "matchInterrupted": "The game is interrupted. Spectating will be available again when the player returns.",
     "connectionLost": "Connection interrupted. The view reloads automatically …",
     "ended": "The game has ended.",
     "handCount": "Hand: {count} of {limit}",
@@ -5102,6 +5132,7 @@
     "lobbyNotAvailable": "This lobby is no longer available.",
     "lobbyNotReady": "The lobby is not ready to start yet.",
     "matchActive": "The match is already active.",
+    "matchAbortUnavailable": "Aborting without rating is no longer available. The game state has changed.",
     "matchNotActive": "The match is not active yet.",
     "matchNotCancellable": "This match cannot be cancelled.",
     "matchNotLeavable": "This match cannot be left.",
@@ -5124,7 +5155,12 @@
     "undoBlocked": "This action cannot be undone because of hidden information.",
     "undoNotAvailable": "Undo is not available for this action.",
     "wrongSession": "This session may not perform this action.",
-    "deckFormatInvalid": "The decks do not meet the selected format or playability requirements. Open the editor for details."
+    "deckFormatInvalid": "The decks do not meet the selected format or playability requirements. Open the editor for details.",
+    "matchPauseUnavailable": "A pause is not available in the current match state.",
+    "matchStorageLimit": "Saved match capacity has been reached.",
+    "matchResumeUnavailable": "This match cannot be resumed now.",
+    "matchResumeBusy": "Your opponent or your account is already occupied by another match.",
+    "matchResumeOffline": "Your opponent has no current confirmed connection."
   },
   "CardSets": {
     "cardCount": "{count, plural, one {# card} other {# cards}}",
@@ -5181,5 +5217,43 @@
     "aiWarning": "Your player slot will be released soon. Play an action to keep it. You can resume this game.",
     "idleWarning": "Your player slot will soon be released due to inactivity.",
     "presence": "I’m still here"
+  },
+  "MatchInterruption": {
+    "partie": "Match",
+    "requestPause": "Request pause",
+    "title": "Match interruption",
+    "disconnectGrace": "Opponent game connection lost",
+    "clockFrozen": "Clocks frozen",
+    "clockRuns": "Game clocks not frozen",
+    "resumeUntil": "Resume by {date}",
+    "activeHold": "Saved capacity is full. The active slot remains occupied until the displayed deadline. If no slot becomes free and you do not resume, the match ends without a rating.",
+    "technicalClock": "Technical interruptions do not stop the time limit. An expired game clock takes precedence.",
+    "abortAfter": "Unrated abort available in",
+    "abort": "Abort without rating",
+    "overview": "Back to overview",
+    "pauseRequested": "You requested a pause for {duration}.",
+    "pauseOffered": "Your opponent proposes a pause for {duration}.",
+    "pauseClockHelp": "Acceptance saves the match and freezes both game clocks. Until then the clocks continue.",
+    "withdraw": "Withdraw",
+    "accept": "Accept",
+    "decline": "Decline",
+    "inactivityWarning": "You have a pending decision. Interruption in",
+    "stillHere": "I am still here",
+    "capacity": "Active {active}/{activeLimit} · Saved as host {human}/{humanLimit} · Against AI {ai}/{aiLimit}",
+    "resuming": "Resuming …",
+    "resume": "Resume",
+    "resumedByOpponent": "{name} resumed the match.",
+    "reason": {
+      "offline": "Connection lost",
+      "agreed_pause": "Agreed pause",
+      "inactivity": "Inactivity"
+    },
+    "opponent": "Your opponent",
+    "resumePending": "Waiting for confirmed game connections. The match stays saved until then.",
+    "fullStorageWarning": "You already have {count} saved matches. If the connection drops, you have {duration} to return. If no saved slot becomes free and you do not resume by then, the match ends without a rating.",
+    "unratedReason": {
+      "match_aborted": "Aborted without rating",
+      "match_offline_timeout": "Resumption deadline expired · unrated"
+    }
   }
 }

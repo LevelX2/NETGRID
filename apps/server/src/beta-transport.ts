@@ -223,7 +223,8 @@ export class BetaTransport {
     if (
       status.matchId &&
       !(matchId && this.admission.hasBinding(accountId, matchId)) &&
-      !(practice && status.area === "lobby")
+      !(practice && status.area === "lobby") &&
+      !(starts && this.admission.activeMatchIds(accountId).length < this.admission.settings().maxActiveMatchesPerAccount)
     )
       throw new BetaAccessError("beta_other_match_active");
     if (starts && (!status.newMatchesOpen || status.maintenance !== "off"))
@@ -236,8 +237,8 @@ export class BetaTransport {
   }
 
   /** Returns the release for the claim; call it once the match is created. */
-  reserveAiMatch(accountId: string): () => void {
-    const release = this.admission.reserveAiMatch(accountId);
+  reserveAiMatch(accountId: string, additional = false): () => void {
+    const release = this.admission.reserveAiMatch(accountId, additional);
     if (!release)
       throw new BetaAccessError(
         "beta_ai_match_limit_reached",

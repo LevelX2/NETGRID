@@ -22,6 +22,12 @@ const sideOptional = new Set([
   "lifecycleResult",
   "retentionProtected",
   "retentionProtectedAt",
+  "humanAiInterruption",
+  "matchInterruption",
+  "matchResumePending",
+  "matchPauseRequest",
+  "matchInactivityWarning",
+  "canAbortWithoutRating",
 ]);
 const viewRequired = new Set([
   "rulesFormatId",

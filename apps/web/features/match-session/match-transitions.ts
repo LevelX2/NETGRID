@@ -65,6 +65,7 @@ export function matchTransitions({
       reconnectToken: joined.reconnectToken,
       webSocketUrl: joined.webSocketUrl,
       displayName,
+      ...(joined.mode ? { mode: joined.mode } : {}),
     };
     const binding = setSession(nextSession);
     showView(view, binding);

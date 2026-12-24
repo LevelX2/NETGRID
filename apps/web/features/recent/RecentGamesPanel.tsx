@@ -94,6 +94,8 @@ export function RecentGamesPanel({
             >
               {result.entryType === "series" ? (
                 <RecentSeriesResultCard result={result} locale={locale} />
+              ) : result.entryType === "unrated" ? (
+                <RecentUnratedResultCard result={result} locale={locale} />
               ) : (
                 <RecentGameResultCard result={result} locale={locale} />
               )}
@@ -107,6 +109,39 @@ export function RecentGamesPanel({
         </p>
       ) : null}
     </section>
+  );
+}
+
+function RecentUnratedResultCard({
+  result,
+  locale,
+}: {
+  result: Extract<ApiRecentResultEntry, { entryType: "unrated" }>;
+  locale: AppLocale;
+}) {
+  const t = useTranslations("Games.recent");
+  const interruption = useTranslations("MatchInterruption");
+  return (
+    <article className="recentGameCard">
+      <div className="recentGamePrimary">
+        <div>
+          <p className="recentGameMatchup">
+            <strong>{result.participantNames.runner ?? t("runner")}</strong>
+            <em>{t("versus")}</em>
+            <strong>{result.participantNames.corp ?? t("corp")}</strong>
+          </p>
+          <p className="recentGameMeta">
+            {formatRecentGameDate(result.finishedAt, locale)} ·{" "}
+            {t(`matchMode.${result.matchMode}`)} ·{" "}
+            {t(`matchFormat.${result.matchFormat}`)}
+          </p>
+        </div>
+      </div>
+      <MatchId matchId={result.matchId} />
+      <div className="recentGameDetails">
+        <span>{interruption(`unratedReason.${result.reason}`)}</span>
+      </div>
+    </article>
   );
 }
 
@@ -307,7 +342,8 @@ function RecentSeriesResultCard({
             · {t(`seriesStatus.${result.status}`)}
             {result.decision === "forfeit" && ` · ${t("seriesForfeit")}`}
             {result.decision === "no_show" && ` · ${t("seriesNoShow")}`}
-            {result.decision === "both_offline" && ` · ${t("seriesBothOffline")}`}
+            {result.decision === "both_offline" &&
+              ` · ${t("seriesBothOffline")}`}
             {result.decision === "inactivity" && ` · ${t("seriesInactivity")}`}
           </p>
         </div>

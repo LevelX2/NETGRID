@@ -3,6 +3,7 @@ import { useTranslations } from "use-intl/react";
 import { useEffect, useRef, useState } from "react";
 import type {
   ApiAccountActiveMatch,
+  ApiAccountActiveMatches,
   ApiRecentResultEntry,
 } from "@netgrid/shared";
 import {
@@ -63,6 +64,7 @@ export function useMatchLists({
   const [owned, setOwned] = useState<{
     accountId: string;
     matches: ApiAccountActiveMatch[];
+    capacity?: ApiAccountActiveMatches["capacity"];
     error?: string;
   }>();
   const accountActiveMatches =
@@ -114,18 +116,24 @@ export function useMatchLists({
       if (id === requestId.current) setOpenLanLoading(false);
     }
   };
-  const refreshOwnActiveMatches = async () => {
+  const refreshOwnActiveMatches = async (forceFull = false) => {
     if (!accountId || accessBlocked) return;
     const id = ++ownRequestId.current;
     try {
       const result = await loadVersionedAccountActiveMatches(
-        ownVersion.current,
+        forceFull ? undefined : ownVersion.current,
       );
       if (id !== ownRequestId.current) return;
       if (!result.unchanged) {
         ownVersion.current = result.version;
-        setOwned({ accountId, matches: result.matches ?? [] });
+        setOwned({
+          accountId,
+          matches: result.matches ?? [],
+          ...(result.capacity ? { capacity: result.capacity } : {}),
+        });
+        return result.capacity;
       }
+      return owned?.accountId === accountId ? owned.capacity : undefined;
     } catch {
       if (id !== ownRequestId.current) return;
       ownVersion.current = undefined;
@@ -264,6 +272,10 @@ export function useMatchLists({
     serverUnavailable,
     activeGamesError,
     accountActiveMatches: accessBlocked ? [] : accountActiveMatches,
+    accountMatchCapacity:
+      !accessBlocked && owned?.accountId === accountId
+        ? owned?.capacity
+        : undefined,
     recentGameResults,
     recentGameResultsLoading,
     recentGameResultsError,

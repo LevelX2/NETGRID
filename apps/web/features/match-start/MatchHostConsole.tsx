@@ -7,6 +7,8 @@ import {
   type CorpAiVariant,
 } from "@netgrid/shared";
 
+import { FullStorageWarning } from "../match-session/MatchInterruptionNotice";
+import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { Bot, Building2, Dices, Play, UserRound, Zap } from "lucide-react";
@@ -68,6 +70,7 @@ export function MatchHostConsole({
   playAccessBlocked,
   aiMatchesFull = false,
   aiVsAiOpen = true,
+  storageCapacity,
   rulesFormatId,
   playMode,
   matchFormat,
@@ -156,6 +159,7 @@ export function MatchHostConsole({
   playAccessBlocked?: boolean;
   aiMatchesFull?: boolean;
   aiVsAiOpen?: boolean;
+  storageCapacity?: ApiAccountMatchCapacity | undefined;
   rulesFormatId: RulesFormatId;
   playMode: PlayMode;
   matchFormat: MatchFormatSelection;
@@ -441,6 +445,9 @@ export function MatchHostConsole({
         <p className="matchStartNote" role="status">
           {t("aiMatchesFull")}
         </p>
+      )}
+      {isHumanVsHuman && identityKind === "account" && !practice && (
+        <FullStorageWarning capacity={storageCapacity} />
       )}
       <button
         className="button primary wide"
