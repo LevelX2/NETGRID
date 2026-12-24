@@ -1,4 +1,5 @@
 import { applyMatchMessage } from "./match-messages";
+import { fromInitialResponse, fromJoinedResponse } from "../../lib/client-api";
 import { isCurrentAiFailure, mergeAiFailure } from "./ai-failure";
 import {
   createGameAfterSetup,
@@ -157,7 +158,12 @@ function setup(
     setRecentSession: vi.fn(),
     setEntryTab: vi.fn(),
     selectStartTab,
-    feedback: { noticeT, setNotice, confirmNotice, localizedUserError: () => "rejected" },
+    feedback: {
+      noticeT,
+      setNotice,
+      confirmNotice,
+      localizedUserError: () => "rejected",
+    },
   };
   const accountBinding = {
     current: {
@@ -231,6 +237,23 @@ describe("account-owned startup recovery", () => {
     expect(io.clearStoredSession).not.toHaveBeenCalled();
   });
 
+  it("routes an interrupted owned old session to My Games without a unilateral reconnect", async () => {
+    const ui = setup(null, active, true, true);
+    io.loadStoredSession.mockReturnValue(session);
+    io.accountMatches.mockResolvedValue({
+      matches: [
+        {
+          matchId: session.matchId,
+          matchInterruption: { status: "interrupted", reason: "offline" },
+        },
+      ],
+    });
+    await ui.recovery.restoreOnStart(new URL("https://example.invalid"));
+    expect(ui.common.setEntryTab).toHaveBeenCalledWith("recent");
+    expect(io.accountRejoin).not.toHaveBeenCalled();
+    expect(io.bootstrap).not.toHaveBeenCalled();
+    expect(ui.sessionRef.current).toBeNull();
+  });
   it("restores an owned game using the account's current name and new server credentials", async () => {
     const ui = setup(null, active, true, true);
     io.loadStoredSession.mockReturnValue(session);
@@ -574,6 +597,131 @@ describe("recovering a match", () => {
   });
 });
 describe("ending and continuing a match", () => {
+  it("preserves only the actual server grant and interruption in create/join transitions", () => {
+    const interruption = {
+      status: "interrupted" as const,
+      offlineSince: "2026-07-02T09:00:00Z",
+      resumeDeadline: "2026-07-03T09:00:00Z",
+    };
+    const fromCreate = fromInitialResponse(
+      {
+        ...created,
+        hostSide: "runner",
+        mode: "human_runner_vs_corp_ai",
+        playerView,
+        canAbortWithoutRating: true,
+      },
+      "runner",
+    );
+    expect(fromCreate.canAbortWithoutRating).toBe(true);
+    const fromJoin = fromJoinedResponse({
+      ...joined,
+      playerView,
+      humanAiInterruption: interruption,
+    });
+    expect(fromJoin.humanAiInterruption?.resumeDeadline).toBe(
+      interruption.resumeDeadline,
+    );
+    expect(fromJoin.canAbortWithoutRating).toBeUndefined();
+    const restored = fromJoinedResponse({
+      ...joined,
+      playerView,
+      canAbortWithoutRating: true,
+    });
+    expect(restored.humanAiInterruption).toBeUndefined();
+    expect(restored.canAbortWithoutRating).toBe(true);
+  });
+  it.each(["runner", "corp"] as const)(
+    "aborts only after explicit unrated confirmation for %s",
+    async (side) => {
+      const seat = { ...session, side };
+      const offer = { ...active, side, canAbortWithoutRating: true as const };
+      const ui = setup(seat, offer);
+      io.postJson.mockResolvedValue({
+        ok: true,
+        actorPayload: {
+          ...active,
+          side,
+          matchStatus: "cancelled",
+          matchVersion: 2,
+          lifecycleResult: {
+            status: "cancelled",
+            reason: "match_aborted",
+            actorSide: side,
+            occurredAt: "2026-07-02T09:00:00Z",
+          },
+        },
+      });
+      ui.lifecycle.requestAbortMatch();
+      expect(io.postJson).not.toHaveBeenCalled();
+      const confirmation = ui.setConfirmationDialog.mock.calls[0]![0];
+      expect(confirmation.message).toBe(de.Notices.abortMatchMessage);
+      await confirmation.onConfirm();
+      expect(io.postJson).toHaveBeenCalledWith("/api/matches/example/abort", {
+        side,
+        sessionToken: session.sessionToken,
+        knownMatchVersion: 1,
+      });
+      expect(ui.sessionRef.current).toBeNull();
+      expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.matchAborted);
+    },
+  );
+
+  it("does not offer an abort without server grant or submit a stale confirmed offer", async () => {
+    const ui = setup();
+    ui.lifecycle.requestAbortMatch();
+    expect(ui.setConfirmationDialog).not.toHaveBeenCalled();
+    const offered = setup(session, { ...active, canAbortWithoutRating: true });
+    offered.lifecycle.requestAbortMatch();
+    offered.sessionState.acceptView(
+      { ...active, matchVersion: 2 },
+      offered.sessionState.captureSession(),
+    );
+    await offered.setConfirmationDialog.mock.calls[0]![0].onConfirm();
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(offered.sessionState.getSnapshot().view?.matchStatus).toBe("active");
+    expect(offered.setNotice).toHaveBeenLastCalledWith(
+      de.Notices.matchAbortUnavailable,
+    );
+  });
+
+  it("uses the current server rejection payload, never forfeits a stale abort", async () => {
+    const ui = setup(session, { ...active, canAbortWithoutRating: true });
+    io.postJson.mockResolvedValue({
+      ok: false,
+      error: { code: "match_abort_unavailable" },
+      payload: { ...active, matchVersion: 2 },
+    });
+    ui.lifecycle.requestAbortMatch();
+    await ui.setConfirmationDialog.mock.calls[0]![0].onConfirm();
+    expect(io.postJson).toHaveBeenCalledTimes(1);
+    expect(ui.sessionRef.current?.matchId).toBe(session.matchId);
+    expect(ui.sessionState.getSnapshot().view?.matchStatus).toBe("active");
+    expect(ui.sessionState.getSnapshot().view?.matchVersion).toBe(2);
+    expect(ui.setNotice).toHaveBeenLastCalledWith("rejected");
+  });
+
+  it("recognizes unattended expiry as an unrated terminal result", () => {
+    const ui = setup();
+    const ended = {
+      ...active,
+      matchVersion: 2,
+      matchStatus: "cancelled" as const,
+      lifecycleResult: {
+        status: "cancelled" as const,
+        reason: "match_offline_timeout" as const,
+        actorSide: "runner" as const,
+        occurredAt: "2026-07-02T09:00:00Z",
+      },
+    };
+    ui.sessionState.acceptView(ended, ui.sessionState.captureSession());
+    ui.lifecycle.completeLobbyCancellation();
+    expect(ui.sessionRef.current).toBeNull();
+    expect(ui.setNotice).toHaveBeenLastCalledWith(
+      de.Notices.matchOfflineTimeout,
+    );
+  });
+
   it("submits a forfeit only after confirmation and applies the actor's view", async () => {
     const ui = setup();
     const finished = { ...active, matchStatus: "forfeited" as const };
@@ -731,9 +879,7 @@ describe("AI failure", () => {
       "/api/matches/example/series-next",
     ]);
     expect(ui.sessionRef.current?.matchId).toBe(created.matchId);
-    expect(ui.setNotice).toHaveBeenLastCalledWith(
-      noticeT("aiFailureReplayed"),
-    );
+    expect(ui.setNotice).toHaveBeenLastCalledWith(noticeT("aiFailureReplayed"));
   });
   it("keeps the board if the replay cannot start yet", async () => {
     const ui = setup();

@@ -34,6 +34,7 @@ const io = vi.hoisted(() => ({
   rememberDisplayName: vi.fn(),
   savePreferences: vi.fn(),
   rejoin: vi.fn(),
+  resume: vi.fn(),
 }));
 vi.mock("../../lib/client-api", async (original) => ({
   ...(await original<typeof import("../../lib/client-api")>()),
@@ -48,8 +49,10 @@ vi.mock("../../app/session-recovery", async (original) => ({
 vi.mock("../account/account-match-start-preferences-client", () => ({
   saveAccountMatchStartPreferences: io.savePreferences,
 }));
-vi.mock("../account/account-client", () => ({
+vi.mock("../account/account-client", async (original) => ({
+  ...(await original<typeof import("../account/account-client")>()),
   rejoinAccountMatch: io.rejoin,
+  resumeAccountMatch: io.resume,
 }));
 
 function deferred<T>() {
@@ -726,5 +729,87 @@ describe("match entry request ownership", () => {
     expect(io.persistSession).not.toHaveBeenCalled();
     expect(ui.setNotice).toHaveBeenLastCalledWith("Chosen session");
     expect(ui.pending()).toBeNull();
+  });
+  it("refreshes the host quote before create and shows newly full or changed storage without preventing a subsequent confirmed start", async () => {
+    const ui = setup(true);
+    const free = {
+      active: { used: 0, limit: 1 },
+      storedHuman: { used: 4, limit: 5 },
+      storedAi: { used: 0, limit: 1 },
+      fullStorageReconnectGraceMs: 300_000,
+    };
+    const full = {
+      ...free,
+      storedHuman: { used: 5, limit: 5 },
+      fullStorageReconnectGraceMs: 420_000,
+    };
+    ui.options.host.storageCapacity = free;
+    ui.options.host.refreshStorageQuote = vi.fn(async () => full);
+    io.savePreferences.mockResolvedValue({ invalidDeckSlots: [] });
+    io.postJson.mockResolvedValue(created);
+    await matchEntry(ui.options).createMatch();
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(ui.pending()).toBeNull();
+    ui.options.host.storageCapacity = full;
+    await matchEntry(ui.options).createMatch();
+    expect(io.postJson).toHaveBeenCalledOnce();
+    expect(io.postJson.mock.calls[0]?.[0]).toBe("/api/matches");
+  });
+
+  it("a stored match uses only the explicit version-bound resume path and retains server pending state/mode", async () => {
+    const ui = setup(true);
+    const interruption = {
+      status: "interrupted",
+      reason: "agreed_pause",
+      startedAt: "2026-12-24T20:00:00Z",
+      resumeDeadline: "2026-12-26T20:00:00Z",
+      storage: "saved",
+      clockFrozen: true,
+      serverTime: "2026-12-24T20:00:00Z",
+    } as const;
+    await matchEntry(ui.options).rejoinAccountGame({
+      matchId: joined.matchId,
+      status: "active",
+      matchInterruption: interruption,
+    });
+    expect(io.resume).not.toHaveBeenCalled();
+    expect(io.rejoin).not.toHaveBeenCalled();
+    await matchEntry(ui.options).rejoinAccountGame({
+      matchId: joined.matchId,
+      status: "active",
+      matchInterruption: interruption,
+      matchVersion: 7,
+    });
+    expect(io.resume).not.toHaveBeenCalled();
+    expect(ui.setNotice).toHaveBeenLastCalledWith("rejected");
+    ui.options.getAccountResumeReadyId = () => "ready-generation";
+    io.resume.mockResolvedValue({
+      ...joined,
+      mode: "human_vs_human",
+      matchVersion: 8,
+      matchStatus: "active",
+      matchResumePending: true,
+      playerView: buildMatchPlayerOffer(
+        getPlayerView(createGameAfterSetup({ seed: "joint-resume" }), "runner"),
+      ),
+    });
+    await matchEntry(ui.options).rejoinAccountGame({
+      matchId: joined.matchId,
+      status: "active",
+      matchInterruption: interruption,
+      matchVersion: 7,
+    });
+    expect(io.resume).toHaveBeenCalledWith({
+      matchId: joined.matchId,
+      csrfToken: "csrf-a",
+      knownMatchVersion: 7,
+      readyId: "ready-generation",
+    });
+    expect(io.rejoin).not.toHaveBeenCalled();
+    expect(ui.sessionState.getSnapshot().session?.mode).toBe("human_vs_human");
+    expect(ui.sessionState.getSnapshot().view).toMatchObject({
+      matchResumePending: true,
+      matchVersion: 8,
+    });
   });
 });

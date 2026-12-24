@@ -54,7 +54,7 @@ export async function inspectUpdateCopy(path: string) {
     try {
       // Exercise the same supported account migrations as a real startup.
       openSqliteAccountDatabase({ dbPath, backupDir: dir }).close();
-      const { activeMatchCount } = inspectSqliteUpdateReadiness(dbPath);
+      inspectSqliteUpdateReadiness(dbPath); // validate offline copy separately from recovery inventory
       const db = new DatabaseSync(dbPath, { readOnly: true });
       try {
         if (db.prepare("PRAGMA foreign_key_check").get())
@@ -80,6 +80,13 @@ export async function inspectUpdateCopy(path: string) {
               record.startLobby,
               record.privateDeckSnapshots,
               record.match.playerClock,
+              record.match.matchInterruption,
+              record.match.matchResumePending,
+              record.match.matchPauseRequest,
+              record.match.matchDecisionActivity,
+              record.match.humanAiOfflineSince,
+              record.match.humanAiHideAt,
+              record.match.humanAiExpireAt,
               record.match.settings,
               record.undoSnapshots,
               record.actionReceipts,
@@ -103,7 +110,8 @@ export async function inspectUpdateCopy(path: string) {
             state: row.hash,
           });
         }
-        if (matches.length !== activeMatchCount)
+        const recoveryCount = (db.prepare("SELECT count(*) AS count FROM matches WHERE status NOT IN ('finished','forfeited','cancelled','abandoned')").get() as {count:number}).count;
+        if (matches.length !== recoveryCount)
           throw Error("update_inventory_invalid");
         return {
           players: fingerprint(db),

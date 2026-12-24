@@ -1,3 +1,7 @@
+import type { ApiMatchInterruptionPolicy, ApiMatchPauseRequest } from "@netgrid/shared";
+import { beginMatchInterruption, canAbortAbsentOpponent, dateAfter, matchInterruptionFor, matchInterruptionHidden, type StoredMatchInterruption, type StoredMatchDecisionActivity } from "./match-interruption";
+import { matchInterruptionPolicy } from "./match-interruption-policy";
+import { hasHumanAiRegularAction, humanAiPlayerSide, humanAiInterruptionFor, humanAiNextDeadline, humanAiResumeDeadline, humanAiOfflineExpired } from "./human-ai-interruption";
 import { CORP_AI_VARIANTS, isCorpAiVariant, type CorpAiVariant, isPortraitId } from "@netgrid/shared";
 import { performanceListHash } from "@netgrid/ai/deck-performance";
 import type { MatchDeckPerformanceBinding } from "./deck-performance-reader";
@@ -349,6 +353,16 @@ export type MatchRecord = {
   seriesJoinDeadline?: string;
   seriesInactivityDeadline?: string;
   hostReturnDeadline?: string;
+  humanAiConnectionEstablished?: true;
+  humanAiOfflineSince?: string;
+  humanAiHideAt?: string;
+  humanAiExpireAt?: string;
+  humanAiInterrupted?: true;
+  humanAiRegularActionStarted?: boolean;
+  matchInterruption?: StoredMatchInterruption;
+  matchPauseRequest?: ApiMatchPauseRequest;
+  matchResumePending?: { deadline: string; expectedSides: Side[] };
+  matchDecisionActivity?: StoredMatchDecisionActivity;
   matchId: string;
   status: MatchStatus;
   mode: MatchMode;
@@ -514,7 +528,7 @@ export type ActionPersistenceLoadInput = {
 
 export type ConnectionPersistenceInput = {
   sessionId: string;
-  kind: "heartbeat" | "time_expired" | "countdown_cancelled" | "lobby_host" | "series_pause";
+  kind: "heartbeat" | "time_expired" | "countdown_cancelled" | "lobby_host" | "series_pause" | "human_ai_presence";
 };
 
 export type StoredMatch = {
@@ -834,6 +848,7 @@ export type MultiplayerStorage = {
   listStartupReconciliationMetadata?(
     matchIds: readonly string[],
   ): Promise<MatchStartupReconciliationMetadata[]>;
+  listHumanAiPresenceMatches?(): Promise<string[]>;
   listSeriesIntermissions?(): Promise<{ matchId: string; deadline: string | null }[]>;
   listLobbyDeadlines?(): Promise<{ matchId: string; deadline: string | null; seriesWait: number }[]>;
   listOpenMatchCandidates?(): Promise<StoredMatch[]>;
@@ -1045,6 +1060,12 @@ export type SafeErrorPayload = {
 };
 
 export type CreateMatchResult = {
+  humanAiInterruption?: ApiSidePayload["humanAiInterruption"];
+  matchInterruption?: ApiSidePayload["matchInterruption"];
+  matchResumePending?: true;
+  matchPauseRequest?: ApiSidePayload["matchPauseRequest"];
+  matchInactivityWarning?: ApiSidePayload["matchInactivityWarning"];
+  canAbortWithoutRating?: true;
   seriesJoinDeadline?: string;
   seriesWaitPaused?: true;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
@@ -1074,6 +1095,13 @@ export type CreateMatchResult = {
 };
 
 export type JoinMatchResult = {
+  mode?: MatchMode;
+  humanAiInterruption?: ApiSidePayload["humanAiInterruption"];
+  matchInterruption?: ApiSidePayload["matchInterruption"];
+  matchResumePending?: true;
+  matchPauseRequest?: ApiSidePayload["matchPauseRequest"];
+  matchInactivityWarning?: ApiSidePayload["matchInactivityWarning"];
+  canAbortWithoutRating?: true;
   seriesJoinDeadline?: string;
   seriesWaitPaused?: true;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
@@ -1284,10 +1312,95 @@ type PrivateDiagnosticSeat = {
 };
 
 export class MultiplayerService {
+  private matchInterruptionPolicyProvider: () => ApiMatchInterruptionPolicy = () => matchInterruptionPolicy();
+
+  configureMatchInterruptionPolicy(provider: () => ApiMatchInterruptionPolicy): void {
+    this.matchInterruptionPolicyProvider = provider;
+  }
+
+  interruptionPolicy(): ApiMatchInterruptionPolicy {
+    return matchInterruptionPolicy(this.matchInterruptionPolicyProvider());
+  }
+
+  private beginHumanAiOffline(record: StoredMatch, now: string): void {
+    const { match } = record;
+    if (match.humanAiOfflineSince) return;
+    this.noteHumanAiProgress(record);
+    const policy = this.interruptionPolicy();
+    const at = Date.parse(now);
+    match.humanAiOfflineSince = now;
+    match.humanAiHideAt = new Date(at + policy.matchInterruptVisibilityMs).toISOString();
+    match.humanAiExpireAt = new Date(at + (match.humanAiRegularActionStarted === false
+      ? policy.humanAiPreparationTimeoutMs : policy.humanAiRegularTimeoutMs)).toISOString();
+    match.matchInterruption = beginMatchInterruption(now, "offline", policy, true, match.humanAiRegularActionStarted !== false);
+    delete match.matchDecisionActivity;
+  }
+
+  private matchStorageQuota: (match: MatchRecord) => Promise<boolean> = async () => true;
+  private storageQuotaTail: Promise<void> = Promise.resolve();
+
+  configureMatchStorageQuota(check: (match: MatchRecord) => Promise<boolean>): void {
+    this.matchStorageQuota = check;
+  }
+
+  private async withStorageQuota<T>(fn: () => Promise<T>): Promise<T> {
+    const previous = this.storageQuotaTail;
+    let release!: () => void;
+    this.storageQuotaTail = new Promise(resolve => { release = resolve; });
+    await previous;
+    try { return await fn(); } finally { release(); }
+  }
+
+  private humanConnectionPresent(record: StoredMatch, side: Side): boolean {
+    const { match } = record;
+    if (match.mode === "human_vs_human")
+      return this.liveHumanConnections.has(match.matchId + ":" + side);
+    return humanAiPlayerSide(match.mode) === side &&
+      this.liveHumanAiConnections.has(match.matchId) && !this.humanAiConnectionClosing(record);
+  }
+
+  private syncMatchDecisionActivity(record: StoredMatch, now = this.now(), reset = false): boolean {
+    const { match, gameState } = record;
+    if (match.status !== "active" || match.mode === "ai_vs_ai" || match.matchInterruption || !gameState) {
+      if (!match.matchDecisionActivity) return false;
+      delete match.matchDecisionActivity;
+      return true;
+    }
+    const previous = match.matchDecisionActivity;
+    if (!reset && previous?.stateVersion === gameState.stateVersion &&
+        this.humanConnectionPresent(record, previous.side)) return false;
+    const owner = this.playerClockDecision(gameState)?.side;
+    if (!owner || !this.humanConnectionPresent(record, owner)) {
+      if (!previous) return false;
+      delete match.matchDecisionActivity;
+      return true;
+    }
+    const policy = this.interruptionPolicy();
+    match.matchDecisionActivity = {
+      side: owner, stateVersion: gameState.stateVersion,
+      warningAt: dateAfter(now, policy.matchInactivityWarningMs),
+      deadline: dateAfter(now, policy.matchInactivityTimeoutMs),
+    };
+    return true;
+  }
+
+  private readonly heldStorageIds = new Set<string>();
+  private readonly savedStorageIds = new Set<string>();
+  private trackStorageAssignment(match:MatchRecord): void {
+    const saved=match.status==="active"&&match.matchInterruption?.storage==="saved";
+    if(saved)this.savedStorageIds.add(match.matchId);
+    const released=!saved&&this.savedStorageIds.delete(match.matchId);
+    if(match.status==="active"&&match.matchInterruption?.hiddenPublished&&match.matchInterruption.storage==="active_hold")this.heldStorageIds.add(match.matchId);
+    else this.heldStorageIds.delete(match.matchId);
+    if(released)for(const id of this.heldStorageIds) void this.advanceHumanAiPresence(id,false,true).catch(error=>console.error("match_storage_recheck_failed",error instanceof Error?error.name:"unknown"));
+  }
   private readonly diagnosticCaptures = new PrivateDiagnosticCaptureStore();
   private readonly updateAdmission = new UpdateAdmission();
   private readonly locks = new Map<string, Promise<void>>();
   // Socket presence belongs to this process. Persist only the joint deadline.
+  private readonly liveHumanConnections = new Map<string, object | string>();
+  private readonly liveHumanAiConnections = new Map<string, object | string>();
+  private readonly closingHumanAiConnections = new WeakSet<object>();
   private readonly liveSeriesSeats = new Map<string, Set<string>>();
   private readonly tokenSalt: string;
   private readonly webBaseUrl: string;
@@ -1418,14 +1531,19 @@ export class MultiplayerService {
     record: StoredMatch,
     options: { rewound?: boolean } = {},
   ): Promise<void> {
+    this.noteHumanAiProgress(record);
+    this.syncMatchDecisionActivity(record);
     ensureMatchResultSnapshot(record);
     await this.storage.save(record);
+    this.trackStorageAssignment(record.match);
     if (options.rewound) this.releaseAiRuntimeFor(record.match.matchId);
     else this.releaseTerminalAiRuntime(record);
     for (const observer of this.persistenceObservers) await observer(record);
   }
 
   private async persistAction(record: StoredMatch): Promise<void> {
+    this.noteHumanAiProgress(record);
+    this.syncMatchDecisionActivity(record);
     ensureMatchResultSnapshot(record);
     if (record.actionPersistenceBaseline && this.storage.saveActionDelta) {
       await this.storage.saveActionDelta(record);
@@ -1446,13 +1564,18 @@ export class MultiplayerService {
     }
     ensureMatchResultSnapshot(record);
     await this.storage.saveConnection(record, input);
+    this.trackStorageAssignment(record.match);
     this.releaseTerminalAiRuntime(record);
     for (const observer of this.persistenceObservers) await observer(record);
   }
 
   private releaseTerminalAiRuntime(record: StoredMatch): void {
-    if (isTerminalStatus(record.match.status))
+    if (isTerminalStatus(record.match.status)) {
+      this.liveHumanAiConnections.delete(record.match.matchId);
+      this.liveHumanConnections.delete(record.match.matchId + ":corp");
+      this.liveHumanConnections.delete(record.match.matchId + ":runner");
       this.releaseAiRuntimeFor(record.match.matchId);
+    }
   }
 
   private releaseAiRuntimeFor(matchId: string): void {
@@ -2796,6 +2919,7 @@ export class MultiplayerService {
       );
       return {
         matchId,
+        mode: record.match.mode,
         isPublic: record.match.isPublic,
         sessionToken,
         reconnectToken,
@@ -2815,6 +2939,7 @@ export class MultiplayerService {
     const payload = this.payloadFor(record, tokenRecord.allowedSide);
     return {
       matchId,
+      mode: record.match.mode,
       isPublic: record.match.isPublic,
       sessionToken,
       reconnectToken,
@@ -2890,6 +3015,8 @@ export class MultiplayerService {
       return {
         error: safeError("invalid_token", "Reconnect ist nicht möglich."),
       };
+    if (await this.expireHumanAiBeforeOperation(record))
+      return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
 
     const now = this.now();
     session.lastSeenAt = now;
@@ -2906,6 +3033,7 @@ export class MultiplayerService {
       : this.payloadFor(record, session.side);
     return {
       matchId,
+      mode: record.match.mode,
       isPublic: record.match.isPublic,
       sessionToken: input.sessionToken,
       reconnectToken: input.reconnectToken,
@@ -2985,10 +3113,13 @@ export class MultiplayerService {
       return {
         error: safeError("invalid_token", "Reconnect ist nicht möglich."),
       };
+    if (await this.expireHumanAiBeforeOperation(record))
+      return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
 
     const now = this.now();
     const sessionToken = generateToken();
     const reconnectToken = generateToken();
+    this.disconnectReplacedHumanAi(record, session.side, now);
     this.revokeTokenByHash(record, "recovery", recoveryToken.tokenHash, now);
     this.revokeTokenByHash(record, "session", session.sessionTokenHash, now);
     this.revokeTokenByHash(
@@ -3044,6 +3175,7 @@ export class MultiplayerService {
       : this.payloadFor(record, session.side);
     return {
       matchId: record.match.matchId,
+      mode: record.match.mode,
       isPublic: record.match.isPublic,
       sessionToken,
       reconnectToken,
@@ -3113,9 +3245,15 @@ export class MultiplayerService {
       return {
         error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
       };
+    if (await this.expireHumanAiBeforeOperation(record))
+      return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+    if (record.match.matchInterruption && (record.match.mode === "human_vs_human" ||
+      record.match.matchInterruption.reason === "inactivity") && matchInterruptionHidden(record.match.matchInterruption, this.now()))
+      return { error: safeError("match_not_active", "Gespeicherte Partie muss gemeinsam fortgesetzt werden.") };
     const side = session.side;
 
     const now = this.now();
+    this.disconnectReplacedHumanAi(record, side, now);
     const sessionToken = generateToken();
     const reconnectToken = generateToken();
     this.revokeTokenByHash(record, "session", session.sessionTokenHash, now);
@@ -3150,6 +3288,18 @@ export class MultiplayerService {
     return this.reconnectResult(record, session, sessionToken, reconnectToken);
   }
 
+  /** Current authenticated match sockets may receive their final result once
+   * after the timer revokes play credentials. This is not a reconnect or a
+   * transport authority for arbitrary revoked tokens; caller must own the
+   * current socket binding and recheck account authentication. */
+  async expiredMatchNotice(matchId:string,side:Side,sessionToken:string):Promise<ServicePayload|undefined> {
+    return this.withMatchLock(matchId,async()=>{
+      const record=await this.mustLoad(matchId);
+      if(!record || (record.lifecycleResult?.reason!=="match_offline_timeout"&&record.lifecycleResult?.reason!=="time_expired") || !this.authenticateForRecreate(record,side,sessionToken))return;
+      return this.safePayloadFor(record,side);
+    });
+  }
+
   async bootstrap(
     matchId: string,
     side: Side,
@@ -3181,6 +3331,8 @@ export class MultiplayerService {
         return {
           error: safeError("unauthorized", "Die Session ist nicht gültig."),
         };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
       const now = this.now();
       session.lastSeenAt = now;
       const timeExpired = this.syncPlayerClock(record, now);
@@ -3383,16 +3535,432 @@ export class MultiplayerService {
     });
   }
 
+  private noteHumanAiProgress(record: StoredMatch): void {
+    if (!humanAiPlayerSide(record.match.mode) || !record.gameState ||
+        record.match.humanAiRegularActionStarted === true) return;
+    if (record.gameState.eventLog.length)
+      record.match.humanAiRegularActionStarted = hasHumanAiRegularAction(record.gameState.eventLog);
+  }
+
+  private disconnectReplacedHumanAi(record: StoredMatch, side: Side, now: string): void {
+    const { match } = record;
+    if (match.status === "active" && match.mode === "human_vs_human") {
+      if (this.liveHumanConnections.delete(match.matchId + ":" + side)) delete match.matchPauseRequest;
+      return;
+    }
+    if (match.status !== "active" || humanAiPlayerSide(match.mode) !== side ||
+        !this.liveHumanAiConnections.delete(match.matchId)) return;
+    this.beginHumanAiOffline(record, now);
+  }
+
+  async listHumanAiPresenceMatches(): Promise<string[]> {
+    if (this.storage.listHumanAiPresenceMatches)
+      return this.storage.listHumanAiPresenceMatches();
+    return (await this.storage.list?.() ?? []).flatMap(({ match }) =>
+      match.status === "active" && match.mode !== "ai_vs_ai" ? [match.matchId] : []);
+  }
+
+  isLiveHumanAiConnection(matchId: string, connection: object): boolean {
+    return (this.liveHumanAiConnections.get(matchId) === connection ||
+      this.liveHumanConnections.get(matchId + ":runner") === connection ||
+      this.liveHumanConnections.get(matchId + ":corp") === connection) &&
+      !this.closingHumanAiConnections.has(connection);
+  }
+
+  private humanAiConnectionClosing(record: StoredMatch): boolean {
+    const connection = this.liveHumanAiConnections.get(record.match.matchId);
+    return typeof connection === "object" && this.closingHumanAiConnections.has(connection);
+  }
+
+  humanAiPresenceDeadline(match: MatchRecord): string | undefined {
+    if (match.status !== "active") return;
+    const now = this.now();
+    const interruption = match.matchInterruption;
+    if (!interruption) {
+      const activity = match.matchDecisionActivity;
+      return activity ? (activity.warned ? activity.deadline : activity.warningAt) : humanAiNextDeadline(match);
+    }
+    const clock = match.playerClock;
+    const clockDeadline = match.mode === "human_vs_human" && !interruption.clockFrozen && clock?.mode === "player_clock" && clock.activity
+      ? new Date(clock.activity.startedAtMs + clock.gracePeriodMs + clock.activity.chargedMs + clock.remainingMs[clock.activity.decisionOwnerSide]).toISOString() : undefined;
+    const deadlines = [interruption.resumeDeadline, ...(clockDeadline ? [clockDeadline] : []), ...(interruption.storageRetryAt ? [interruption.storageRetryAt] : []), ...(match.matchResumePending ? [match.matchResumePending.deadline] : [])];
+    if (!interruption.hiddenPublished) deadlines.push(interruption.hiddenAt);
+    if (interruption.abortAfterMs !== undefined) {
+      for (const side of ["runner", "corp"] as const) {
+        const other = opposite(side);
+        const missing = interruption.missingSince?.[other];
+        if (missing && !interruption.missingSince?.[side] && !interruption.abortPublished?.includes(side) && Date.parse(dateAfter(missing, interruption.abortAfterMs)) < Date.parse(interruption.resumeDeadline))
+          deadlines.push(dateAfter(missing, interruption.abortAfterMs));
+      }
+    }
+    return deadlines.sort()[0];
+  }
+
+  /** Restarts establish the first proven missing interval at startup, never at the last move. */
+  async advanceHumanAiPresence(matchId: string, restore = false, forceQuota = false): Promise<string | undefined> {
+    return this.updateAdmission.runWhenOpen(() => this.withAdmittedMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId);
+      if (!record || record.match.status !== "active" || record.match.mode === "ai_vs_ai") return;
+      const { match } = record;
+      const now = this.now();
+      let changed = false;
+      const human = humanAiPlayerSide(match.mode);
+      if (restore) {
+        if (match.matchResumePending) { delete match.matchResumePending; changed = true; }
+        if (match.matchInterruption?.hiddenPublished) changed = true;
+        if (match.matchInterruption?.reason === "offline" && match.mode === "human_vs_human") {
+          for (const side of ["corp", "runner"] as const) if (!match.matchInterruption.missingSince?.[side]) {
+            (match.matchInterruption.missingSince ??= {})[side] = now; changed = true;
+          }
+        }
+        if (match.matchPauseRequest) { delete match.matchPauseRequest; changed = true; }
+        if (match.matchDecisionActivity) { delete match.matchDecisionActivity; changed = true; }
+        if (human && !this.humanConnectionPresent(record, human)) {
+          if (!match.humanAiOfflineSince) { this.beginHumanAiOffline(record, now); changed = true; }
+          else if (!match.matchInterruption) {
+            const startedAt = match.humanAiOfflineSince;
+            match.matchInterruption = beginMatchInterruption(startedAt, "offline", this.interruptionPolicy(), true, match.humanAiRegularActionStarted !== false);
+            match.matchInterruption.hiddenAt = match.humanAiHideAt ?? dateAfter(startedAt, 30_000);
+            match.matchInterruption.resumeDeadline = humanAiResumeDeadline(match)!;
+            changed = true;
+          }
+        } else if (match.mode === "human_vs_human" && !match.matchInterruption) {
+          const missing = (["runner", "corp"] as const).filter(side => !this.humanConnectionPresent(record, side));
+          if (missing.length) {
+            match.matchInterruption = beginMatchInterruption(now, "offline", this.interruptionPolicy(), false, true, missing[0]);
+            if (!(await this.matchStorageQuota(match))) match.matchInterruption.resumeDeadline = match.matchInterruption.fullStorageDeadline!;
+            for (const side of missing) (match.matchInterruption.missingSince ??= {})[side] = now;
+            changed = true;
+          }
+        }
+      }
+      const interruption = match.matchInterruption;
+      const through = interruption && Date.parse(now) >= Date.parse(interruption.resumeDeadline) ? interruption.resumeDeadline : now;
+      if (this.syncPlayerClock(record, through)) {
+        await this.persist(record);
+        return;
+      }
+      if (interruption && Date.parse(now) >= Date.parse(interruption.resumeDeadline) || humanAiOfflineExpired(match, now)) {
+        this.endInterruptedWithoutRating(record, "match_offline_timeout", human ?? "runner");
+        await this.persist(record);
+        return;
+      }
+      if (!interruption && match.matchDecisionActivity) {
+        const activity = match.matchDecisionActivity;
+        if (!this.humanConnectionPresent(record, activity.side)) {
+          delete match.matchDecisionActivity;
+          changed = true;
+        } else if (Date.parse(now) >= Date.parse(activity.deadline)) {
+          const policy = this.interruptionPolicy();
+          match.matchInterruption = beginMatchInterruption(now, "inactivity", policy, !!human, match.humanAiRegularActionStarted !== false);
+          if (human) {
+            match.humanAiOfflineSince = now;
+            match.humanAiHideAt = now;
+            match.humanAiExpireAt = match.matchInterruption.resumeDeadline;
+          }
+          delete match.matchDecisionActivity;
+          delete match.matchPauseRequest;
+          changed = true;
+        } else if (!activity.warned && Date.parse(now) >= Date.parse(activity.warningAt)) {
+          activity.warned = true;
+          changed = true;
+        }
+      }
+      if (match.matchResumePending && Date.parse(now) >= Date.parse(match.matchResumePending.deadline)) {
+        for(const expected of match.matchResumePending.expectedSides){this.liveHumanConnections.delete(matchId+":"+expected);this.liveHumanAiConnections.delete(matchId);}
+        for(const session of record.sessions)session.connected=false;
+        delete match.matchResumePending;
+        changed = true;
+      }
+      const current = match.matchInterruption;
+      if (current && matchInterruptionHidden(current, now) && !current.hiddenPublished) {
+        return this.withStorageQuota(async () => {
+          current.hiddenPublished = true;
+          if (await this.matchStorageQuota(match)) { current.storage = "saved"; current.resumeDeadline = current.regularResumeDeadline ?? current.resumeDeadline; }
+          else {
+            if (current.fullStorageDeadline) current.resumeDeadline = current.fullStorageDeadline;
+            current.storageRetryAt = dateAfter(now, 1_000);
+          }
+          if (human) match.humanAiInterrupted = true;
+          match.matchVersion += 1;
+          match.updatedAt = now;
+          this.releaseAiRuntimeFor(matchId);
+          await this.persist(record);
+          return this.humanAiPresenceDeadline(match);
+        });
+      }
+      if (current?.storageRetryAt && (forceQuota || Date.parse(now) >= Date.parse(current.storageRetryAt))) {
+        return this.withStorageQuota(async () => {
+          if (await this.matchStorageQuota(match)) {
+            current.storage = "saved";
+            current.resumeDeadline = current.regularResumeDeadline ?? current.resumeDeadline;
+            delete current.storageRetryAt;
+          } else {
+            current.storageRetryAt = dateAfter(now, 1_000);
+            return this.humanAiPresenceDeadline(match);
+          }
+          match.matchVersion += 1;
+          match.updatedAt = now;
+          await this.persist(record);
+          return this.humanAiPresenceDeadline(match);
+        });
+      }
+      if (current?.reason === "offline") {
+        const ready = (["runner", "corp"] as const).filter(side => canAbortAbsentOpponent(current, side, now));
+        if (ready.join(",") !== (current.abortPublished ?? []).join(",")) {
+          current.abortPublished = ready;
+          changed = true;
+        }
+      }
+      if (changed) {
+        match.matchVersion += 1;
+        match.updatedAt = now;
+        await this.persist(record);
+      }
+      return this.humanAiPresenceDeadline(match);
+    }));
+  }
+
+  private endInterruptedWithoutRating(record: StoredMatch, reason: "match_aborted" | "match_offline_timeout", side: Side): void {
+    if (record.match.status !== "active") throw new Error("match_interruption_terminal_not_active");
+    if (record.match.series) record.match.series.status = "abandoned";
+    this.terminalizeLifecycle(record, "cancelled", reason, side);
+    delete record.match.matchInterruption;
+    delete record.match.matchResumePending;
+    delete record.match.matchPauseRequest;
+    delete record.match.matchDecisionActivity;
+    delete record.match.humanAiOfflineSince;
+    delete record.match.humanAiHideAt;
+    delete record.match.humanAiExpireAt;
+    delete record.match.humanAiInterrupted;
+    this.liveHumanAiConnections.delete(record.match.matchId);
+    for (const side of ["corp", "runner"] as const) this.liveHumanConnections.delete(record.match.matchId + ":" + side);
+    for (const seat of record.sessions) seat.connected = false;
+  }
+
+  private endHumanAiWithoutRating(record: StoredMatch, reason: "match_aborted" | "match_offline_timeout"): void {
+    const side = humanAiPlayerSide(record.match.mode);
+    if (!side) throw new Error("not_human_ai_match");
+    this.endInterruptedWithoutRating(record, reason, side);
+  }
+
+  /** Called while the existing match lock is held, before a competing join,
+   * action, undo, or concede can win against an already elapsed deadline.
+   * Full load is required for a lifecycle save; connection loads are bounded.
+   */
+  private async expireHumanAiBeforeOperation(record: StoredMatch): Promise<boolean> {
+    const now = this.now();
+    const deadline = record.match.matchInterruption?.resumeDeadline;
+    if (!(deadline && Date.parse(now) >= Date.parse(deadline)) && !humanAiOfflineExpired(record.match, now))
+      return false;
+    const complete = await this.mustLoad(record.match.matchId);
+    if (!complete || complete.match.status !== "active") return false;
+    const finalDeadline = complete.match.matchInterruption?.resumeDeadline ?? humanAiResumeDeadline(complete.match);
+    if (!finalDeadline || Date.parse(now) < Date.parse(finalDeadline)) return false;
+    if (!this.syncPlayerClock(complete, finalDeadline))
+      this.endInterruptedWithoutRating(complete, "match_offline_timeout", humanAiPlayerSide(complete.match.mode) ?? "runner");
+    await this.persist(complete);
+    return true;
+  }
+
+  async abortHumanAiMatch(input: {
+    matchId: string;
+    side: Side;
+    sessionToken: string;
+    knownMatchVersion: number;
+  }): Promise<LifecycleActionResult> {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.mustLoad(input.matchId);
+      if (!record) return { ok: false, error: safeError("not_found", "Dieses Match ist nicht verfügbar.") };
+      if (!this.authenticate(record, input.side, input.sessionToken))
+        return { ok: false, error: safeError("unauthorized", "Die Session ist nicht gültig.") };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { ok: false, error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      this.noteHumanAiProgress(record);
+      const aiGrant = !record.match.matchResumePending && humanAiPlayerSide(record.match.mode) === input.side && record.match.humanAiRegularActionStarted === false;
+      const humanGrant = !record.match.matchResumePending && record.match.mode === "human_vs_human" &&
+        canAbortAbsentOpponent(record.match.matchInterruption, input.side, this.now()) && this.humanConnectionPresent(record, input.side);
+      if (record.match.status !== "active" || !record.gameState || !(aiGrant || humanGrant))
+        return { ok: false, error: safeError("match_abort_unavailable", "Ein Abbruch ohne Wertung ist nicht mehr möglich."), payload: this.safePayloadFor(record, input.side) };
+      if (input.knownMatchVersion !== record.match.matchVersion)
+        return { ok: false, error: safeError("stale_match", "Der Matchzustand ist veraltet."), payload: this.safePayloadFor(record, input.side) };
+      if (this.syncPlayerClock(record)) { await this.persist(record); return this.lifecycleResultFor(record, input.side); }
+      this.endInterruptedWithoutRating(record, "match_aborted", input.side);
+      await this.persist(record);
+      return this.lifecycleResultFor(record, input.side);
+    });
+  }
+
+  async pauseMatch(input: {
+    matchId: string; side: Side; sessionToken: string; knownMatchVersion: number;
+    action: "request" | "accept" | "decline" | "withdraw"; requestId?: string;
+  }): Promise<LifecycleActionResult> {
+    return this.withMatchLock(input.matchId, () => this.withStorageQuota(async () => {
+      const record = await this.mustLoad(input.matchId);
+      if (!record) return { ok: false, error: safeError("not_found", "Partie nicht verfügbar.") };
+      if (!this.authenticate(record, input.side, input.sessionToken))
+        return { ok: false, error: safeError("unauthorized", "Die Session ist nicht gültig.") };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { ok: false, error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      const { match } = record;
+      const deny = (code: "stale_match" | "match_pause_unavailable" | "match_storage_limit") => ({
+        ok: false as const, error: safeError(code, "Die Pause ist nicht verfügbar."), payload: this.safePayloadFor(record, input.side),
+      });
+      if (input.knownMatchVersion !== match.matchVersion) return deny("stale_match");
+      if (match.mode !== "human_vs_human" || match.status !== "active" || match.matchInterruption || !record.gameState)
+        return deny("match_pause_unavailable");
+      if (this.syncPlayerClock(record)) {
+        await this.persist(record);
+        return this.lifecycleResultFor(record, input.side);
+      }
+      const now = this.now();
+      const request = match.matchPauseRequest;
+      if (input.action === "request") {
+        if (request || !this.humanConnectionPresent(record, "runner") ||
+            !this.humanConnectionPresent(record, "corp"))
+          return deny("match_pause_unavailable");
+        if (!(await this.matchStorageQuota(match))) return deny("match_storage_limit");
+        match.matchPauseRequest = {
+          requestId: randomId("pause"), requestedBy: input.side, requestedAt: now,
+          durationMs: this.interruptionPolicy().humanHumanPauseTimeoutMs,
+        };
+      } else {
+        if (!request || request.requestId !== input.requestId ||
+            (input.action === "withdraw" ? request.requestedBy !== input.side : request.requestedBy === input.side))
+          return deny("stale_match");
+        if (input.action === "accept") {
+          if (!this.humanConnectionPresent(record, "runner") || !this.humanConnectionPresent(record, "corp")) return deny("match_pause_unavailable");
+          if (!(await this.matchStorageQuota(match))) return deny("match_storage_limit");
+          const policy = { ...this.interruptionPolicy(), humanHumanPauseTimeoutMs: request.durationMs };
+          match.matchInterruption = beginMatchInterruption(now, "agreed_pause", policy, false);
+          match.matchInterruption.storage = "saved";
+          match.matchInterruption.hiddenPublished = true;
+          delete match.matchDecisionActivity;
+        }
+        delete match.matchPauseRequest;
+      }
+      match.matchVersion += 1;
+      match.updatedAt = now;
+      await this.persist(record);
+      return this.lifecycleResultFor(record, input.side);
+    }));
+  }
+
+  async acknowledgeMatchInactivity(input: {
+    matchId: string; side: Side; sessionToken: string; knownMatchVersion: number;
+  }): Promise<LifecycleActionResult> {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.mustLoad(input.matchId);
+      if (!record) return { ok: false, error: safeError("not_found", "Partie nicht verfügbar.") };
+      if (!this.authenticate(record, input.side, input.sessionToken))
+        return { ok: false, error: safeError("unauthorized", "Die Session ist nicht gültig.") };
+      const { match } = record;
+      const activity = match.matchDecisionActivity;
+      if (input.knownMatchVersion !== match.matchVersion || !activity?.warned ||
+          activity.side !== input.side || match.matchInterruption ||
+          Date.parse(this.now()) >= Date.parse(activity.deadline) || !this.humanConnectionPresent(record, input.side))
+        return { ok: false, error: safeError("stale_match", "Die Aktivität wurde bereits geändert."), payload: this.safePayloadFor(record, input.side) };
+      if (this.syncPlayerClock(record)) { await this.persist(record); return this.lifecycleResultFor(record, input.side); }
+      this.syncMatchDecisionActivity(record, this.now(), true);
+      match.matchVersion += 1;
+      match.updatedAt = this.now();
+      await this.persist(record);
+      return this.lifecycleResultFor(record, input.side);
+    });
+  }
+
+  private finishMatchResumption(record: StoredMatch, now: string): void {
+    const { match } = record;
+    if (match.matchInterruption?.clockFrozen && match.playerClock?.activity) {
+      match.playerClock.activity.startedAtMs += Math.max(0, Date.parse(now) - Date.parse(match.matchInterruption.startedAt));
+    }
+    delete match.matchResumePending;
+    delete match.matchInterruption;
+    delete match.matchPauseRequest;
+    delete match.humanAiOfflineSince;
+    delete match.humanAiHideAt;
+    delete match.humanAiExpireAt;
+    delete match.humanAiInterrupted;
+    this.syncMatchDecisionActivity(record, now, true);
+  }
+
+  async resumeAccountMatch(input: {
+    matchId: string; knownMatchVersion: number; actorSlot: SeriesPlayerSlot;
+    ready: () => Promise<boolean>;
+  }): Promise<{ actor: ReconnectResult; opponent?: ReconnectResult } | { error: SafeErrorPayload }> {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.mustLoad(input.matchId);
+      if (!record || record.match.status !== "active" || !record.match.matchInterruption ||
+          record.match.matchResumePending || !matchInterruptionHidden(record.match.matchInterruption, this.now()))
+        return { error: safeError("match_resume_unavailable", "Partie kann nicht fortgesetzt werden.") };
+      const { match } = record;
+      if (match.matchVersion !== input.knownMatchVersion)
+        return { error: safeError("stale_match", "Der Matchzustand ist veraltet.") };
+      const actor = accountMatchSession(record, input.actorSlot);
+      if (!actor || match.participantIdentities?.[input.actorSlot] !== "account")
+        return { error: safeError("unauthorized", "Die Session ist nicht gültig.") };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      const humanVsHuman = match.mode === "human_vs_human";
+      const other = humanVsHuman ? record.sessions.find(session => session.side === opposite(actor.side)) : undefined;
+      if (humanVsHuman && !other) return { error: safeError("match_resume_unavailable", "Partie kann nicht fortgesetzt werden.") };
+      if (!(await input.ready()))
+        return { error: safeError("match_resume_unavailable", "Partie kann nicht fortgesetzt werden.") };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      if (this.syncPlayerClock(record)) { await this.persist(record); return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") }; }
+      const now = this.now();
+      match.matchResumePending = {
+        deadline: new Date(Math.min(Date.parse(match.matchInterruption!.resumeDeadline), Date.parse(now) + 10_000)).toISOString(),
+        expectedSides: [actor.side, ...(other ? [other.side] : [])],
+      };
+      const rotate = (session: SessionRecord) => {
+        const sessionToken = generateToken(), reconnectToken = generateToken();
+        this.revokeTokenByHash(record, "session", session.sessionTokenHash, now);
+        this.revokeTokenByHash(record, "reconnect", session.reconnectTokenHash, now);
+        session.connected = false;
+        session.sessionTokenHash = this.hashToken(sessionToken);
+        session.reconnectTokenHash = this.hashToken(reconnectToken);
+        session.lastSeenAt = now;
+        this.liveHumanConnections.delete(match.matchId + ":" + session.side);
+        this.liveHumanAiConnections.delete(match.matchId);
+        record.tokens.push(this.tokenRecord(match.matchId, session.side, "session", sessionToken, now),
+          this.tokenRecord(match.matchId, session.side, "reconnect", reconnectToken, now));
+        return { session, sessionToken, reconnectToken };
+      };
+      const actorTokens = rotate(actor);
+      const otherTokens = other ? rotate(other) : undefined;
+      match.matchVersion += 1;
+      match.updatedAt = now;
+      await this.persist(record);
+      return {
+        actor: this.reconnectResult(record, actorTokens.session, actorTokens.sessionToken, actorTokens.reconnectToken),
+        ...(otherTokens ? { opponent: this.reconnectResult(record, otherTokens.session, otherTokens.sessionToken, otherTokens.reconnectToken) } : {}),
+      };
+    });
+  }
+
   async setConnected(
     matchId: string,
     side: Side,
     sessionToken: string,
     connected: boolean,
     notify?: (change: LifecycleActionResult) => void,
+    connection?: object,
+    isOpen?: () => boolean,
+    remainingConnection?: object,
   ): Promise<
     ServicePayload | { error: SafeErrorPayload; assignedSide?: Side }
   > {
     let pendingId: string | undefined;
+    const observedAt = this.now();
+    // A worker may hold the match lock while the authenticated live socket
+    // closes. Record this process-local signal immediately, then persist the
+    // actual offline timestamp under the lock; no pending AI decision may
+    // commit a new action after the known loss.
+    if (!connected && connection && !remainingConnection &&
+        this.liveHumanAiConnections.get(matchId) === connection)
+      this.closingHumanAiConnections.add(connection);
     const view = await this.withMatchLock(matchId, async () => {
       const record = await this.loadConnection(matchId);
       if (!record)
@@ -3413,6 +3981,12 @@ export class MultiplayerService {
           ...(assigned ? { assignedSide: assigned.side } : {}),
         };
       }
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      if (connected && record.match.matchInterruption && matchInterruptionHidden(record.match.matchInterruption, observedAt) && !record.match.matchResumePending && (record.match.mode === "human_vs_human" || record.match.matchInterruption.reason === "inactivity"))
+        return {error:safeError("match_resume_unavailable","Gespeicherte Partie muss gemeinsam fortgesetzt werden.")};
+      if (connected && record.match.matchResumePending && Date.parse(observedAt)>=Date.parse(record.match.matchResumePending.deadline))
+        return {error:safeError("match_resume_unavailable","Wiederaufnahme ist abgelaufen.")};
       if (this.hostTimedOut(record.match))
         return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
       if (isWaitingSeriesGame(record.match)) {
@@ -3422,8 +3996,102 @@ export class MultiplayerService {
       } else if (record.match.series?.status === "between_games") {
         pendingId = record.match.series.nextMatchId;
       }
+      let humanAiPresenceChanged = false;
+      if (record.match.mode === "human_vs_human" && !isTerminalStatus(record.match.status)) {
+        const { match } = record;
+        const key = matchId + ":" + side;
+        const identity = connection ?? session.sessionId;
+        if (connected) {
+          if (isOpen && !isOpen()) return { error: safeError("unauthorized", "Die Verbindung ist nicht mehr offen.") };
+          this.liveHumanConnections.set(key, identity);
+          if (match.status === "active" && !match.matchResumePending && match.matchInterruption?.reason === "offline") {
+            const interruption = match.matchInterruption;
+            if (interruption.missingSince?.[side]) {
+              delete interruption.missingSince[side];
+              humanAiPresenceChanged = true;
+              if (!matchInterruptionHidden(interruption, observedAt) && !Object.keys(interruption.missingSince).length)
+                delete match.matchInterruption;
+            }
+          }
+        } else if (this.liveHumanConnections.get(key) === identity) {
+          if (remainingConnection) {
+            this.liveHumanConnections.set(key, remainingConnection);
+            return this.safePayloadFor(record, side);
+          }
+          this.liveHumanConnections.delete(key);
+          if (match.status === "active") {
+            if (match.matchPauseRequest) {
+              delete match.matchPauseRequest;
+              humanAiPresenceChanged = true;
+            }
+            if (!match.matchInterruption) {
+              match.matchInterruption = beginMatchInterruption(observedAt, "offline", this.interruptionPolicy(), false, true, side);
+              if (!(await this.matchStorageQuota(match))) match.matchInterruption.resumeDeadline = match.matchInterruption.fullStorageDeadline!;
+              delete match.matchDecisionActivity;
+              humanAiPresenceChanged = true;
+            } else if (match.matchInterruption.reason === "offline" && !match.matchInterruption.missingSince?.[side]) {
+              (match.matchInterruption.missingSince ??= {})[side] = observedAt;
+              humanAiPresenceChanged = true;
+            }
+          }
+        } else if (connection) {
+          return this.safePayloadFor(record, side);
+        }
+      }
+      if (record.match.status === "active" && humanAiPlayerSide(record.match.mode) === side) {
+        const { match } = record;
+        const identity = connection ?? session.sessionId;
+        if (connected) {
+          if (isOpen && !isOpen())
+            return { error: safeError("unauthorized", "Die Verbindung ist nicht mehr offen.") };
+          if (connection) this.closingHumanAiConnections.delete(connection);
+          this.liveHumanAiConnections.set(matchId, identity);
+          humanAiPresenceChanged = !match.humanAiConnectionEstablished || !!match.humanAiOfflineSince;
+          match.humanAiConnectionEstablished = true;
+          if (!match.matchResumePending && match.matchInterruption?.reason !== "inactivity") {
+            delete match.humanAiOfflineSince;
+            delete match.humanAiHideAt;
+            delete match.humanAiExpireAt;
+            delete match.humanAiInterrupted;
+            delete match.matchInterruption;
+          }
+        } else if (this.liveHumanAiConnections.get(matchId) === identity) {
+          if (remainingConnection) {
+            this.closingHumanAiConnections.delete(remainingConnection);
+            this.liveHumanAiConnections.set(matchId, remainingConnection);
+            return this.payloadFor(record, side);
+          }
+          this.liveHumanAiConnections.delete(matchId);
+          if (!match.humanAiOfflineSince) {
+            this.beginHumanAiOffline(record, observedAt);
+            humanAiPresenceChanged = true;
+          }
+        } else {
+          // A replaced socket (or another tab) is not the last valid connection.
+          return this.payloadFor(record, side);
+        }
+      }
+      if (!connected && remainingConnection)
+        return this.safePayloadFor(record, side);
       session.connected = connected;
       session.lastSeenAt = this.now();
+      if (record.match.matchResumePending) {
+        const pending = record.match.matchResumePending;
+        if (Date.parse(session.lastSeenAt) >= Date.parse(pending.deadline) || !connected) {
+          delete record.match.matchResumePending;
+          for(const expected of pending.expectedSides){this.liveHumanConnections.delete(matchId+":"+expected);this.liveHumanAiConnections.delete(matchId);}
+          const complete=await this.mustLoad(matchId);
+          if(!complete)throw new Error("match_resume_state_missing");
+          for(const seat of complete.sessions)seat.connected=false;
+          complete.match=record.match;
+          complete.match.matchVersion+=1;complete.match.updatedAt=session.lastSeenAt;
+          await this.persist(complete);
+          return this.safePayloadFor(complete,side);
+        } else if (pending.expectedSides.every(expected => this.humanConnectionPresent(record, expected))) {
+          this.finishMatchResumption(record, session.lastSeenAt);
+          humanAiPresenceChanged = true;
+        }
+      }
       this.trackSeriesSeat(record, session, connected);
       const seriesPauseChanged = this.updateSeriesPause(record);
       const hostPresenceChanged =
@@ -3463,12 +4131,14 @@ export class MultiplayerService {
       if (countdownCancelled) {
         this.cancelCountdownFor(record, side);
       }
+      if (this.syncMatchDecisionActivity(record, observedAt)) humanAiPresenceChanged = true;
       const persistTransientConnectionState =
         this.storage instanceof InMemoryMatchStorage;
       if (
         timeExpired ||
         seriesPauseChanged ||
         hostPresenceChanged ||
+        humanAiPresenceChanged ||
         countdownCancelled ||
         persistTransientConnectionState ||
         clockVisibilityCleared
@@ -3477,6 +4147,8 @@ export class MultiplayerService {
           ? "time_expired"
           : seriesPauseChanged
             ? "series_pause"
+            : humanAiPresenceChanged
+              ? "human_ai_presence"
             : hostPresenceChanged
               ? "lobby_host"
               : countdownCancelled
@@ -3486,6 +4158,7 @@ export class MultiplayerService {
           !timeExpired &&
           !seriesPauseChanged &&
           (hostPresenceChanged ||
+            humanAiPresenceChanged ||
             countdownCancelled ||
             persistTransientConnectionState)
         )
@@ -3552,7 +4225,7 @@ export class MultiplayerService {
         };
       const clock = record.match.playerClock;
       if (
-        !clock ||
+        !clock || record.match.matchInterruption ||
         record.match.status !== "active" ||
         humanPlayerClockSide(record.match.mode) !== input.side
       )
@@ -4106,6 +4779,10 @@ export class MultiplayerService {
           ok: false,
           error: safeError("unauthorized", "Die Session ist nicht gültig."),
         };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { ok: false, error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      if(record.match.matchResumePending) return {ok:false,error:safeError("match_resume_unavailable","Wiederaufnahme läuft.")};
+      if(record.match.matchInterruption && this.syncPlayerClock(record)){await this.persist(record);return this.lifecycleResultFor(record,input.side);}
       if (record.match.status === "forfeited")
         return {
           ok: true,
@@ -4219,6 +4896,8 @@ export class MultiplayerService {
           ok: false,
           error: safeError("unauthorized", "Die Session ist nicht gültig."),
         };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { ok: false, error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
       const series = record.match.series;
       if (isVoidedAfterAiFailure(record)) {
         // The player kept the seat for the replay but now ends the series.
@@ -4571,6 +5250,10 @@ export class MultiplayerService {
           ok: false,
           error: safeError("unauthorized", "Die Session ist nicht gültig."),
         };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { ok: false, error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      if (record.match.matchInterruption || record.match.humanAiOfflineSince || this.humanAiConnectionClosing(record))
+        return { ok: false, error: safeError("match_not_active", "Die Spielverbindung ist unterbrochen.") };
       if (this.isAiSide(record, input.side)) {
         return {
           ok: false,
@@ -4783,6 +5466,10 @@ export class MultiplayerService {
           ok: false,
           error: safeError("unauthorized", "Die Session ist nicht gültig."),
         };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { ok: false, error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      if (record.match.matchInterruption || record.match.humanAiOfflineSince || this.humanAiConnectionClosing(record))
+        return { ok: false, error: safeError("match_not_active", "Die Spielverbindung ist unterbrochen.") };
       if (this.isAiSide(record, input.side) && record.match.mode !== "ai_vs_ai")
         return {
           ok: false,
@@ -5252,6 +5939,10 @@ export class MultiplayerService {
           ok: false,
           error: safeError("unauthorized", "Die Session ist nicht gültig."),
         };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { ok: false, error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      if (record.match.matchInterruption || record.match.humanAiOfflineSince || this.humanAiConnectionClosing(record))
+        return { ok: false, error: safeError("match_not_active", "Die Spielverbindung ist unterbrochen.") };
       if (record.match.status !== "active" || !record.gameState)
         return {
           ok: false,
@@ -5526,13 +6217,20 @@ export class MultiplayerService {
         !accountMatchSession(record, slot)
       )
         continue;
+      const interruption = humanAiInterruptionFor(match, this.now());
+      const actorSide = accountMatchSession(record, slot)!.side;
+      const genericInterruption = matchInterruptionFor(match.matchInterruption, this.now(), actorSide);
       matches.push({
+        matchVersion: match.matchVersion,
+        ...(genericInterruption && { matchInterruption: genericInterruption }),
+        ...(match.matchResumePending && { matchResumePending: true as const }),
         matchId: match.matchId,
         status: match.status,
         isPublic: match.isPublic,
         matchMode: match.mode,
         participantNames: participantNamesForReplay(record),
         updatedAt: match.updatedAt,
+        ...(interruption && { humanAiInterruption: interruption }),
       });
     }
     return matches.sort(
@@ -5554,7 +6252,7 @@ export class MultiplayerService {
       this.openJoinToken(record)
     )
       return "open";
-    if (record.match.status === "active") return "active";
+    if (record.match.status === "active" && !humanAiInterruptionFor(record.match, this.now()) && !matchInterruptionHidden(record.match.matchInterruption, this.now())) return "active";
     if (isCompletedGameStatus(record.match.status) && record.hasGameState)
       return "finished";
     return undefined;
@@ -5712,6 +6410,7 @@ export class MultiplayerService {
   ): Promise<
     | { ok: true; status: "active"; view: ApiSpectatorView }
     | { ok: true; status: "ended" }
+    | { ok: true; status: "interrupted" }
     | { ok: false; error: SafeErrorPayload }
   > {
     // A spectator needs the current state and the visible event tail only.
@@ -5735,6 +6434,7 @@ export class MultiplayerService {
         ),
       };
     }
+    if (humanAiInterruptionFor(record.match, this.now()) || matchInterruptionHidden(record.match.matchInterruption, this.now())) return { ok: true, status: "interrupted" };
     const openHands = record.match.mode === "ai_vs_ai";
     const participantNames: ApiSpectatorView["participantNames"] = {};
     for (const side of ["runner", "corp"] as const) {
@@ -5794,7 +6494,12 @@ export class MultiplayerService {
             )
           : [];
     const records = await this.ensurePersistedResultSnapshots(candidates);
-    return recentGameResultEntriesFor(records, limit);
+    const unrated: RecentGameResultEntry[] = candidates.flatMap(record => {
+      const reason = record.lifecycleResult?.reason;
+      if (reason !== "match_aborted" && reason !== "match_offline_timeout") return [];
+      return [{entryType:"unrated", resultId: record.match.matchId, matchId:record.match.matchId, matchMode:record.match.mode, matchFormat:record.match.settings.matchFormat, finishedAt:record.lifecycleResult!.occurredAt, reason, participantNames:participantNamesForReplay(record)}];
+    });
+    return [...recentGameResultEntriesFor(records, limit), ...unrated].sort((a,b)=>b.finishedAt.localeCompare(a.finishedAt)).slice(0, Math.max(1, Math.min(50, Math.floor(limit))));
   }
 
   async loadReplayDiagnostics(
@@ -6100,6 +6805,9 @@ export class MultiplayerService {
         status: MatchStatus;
         mode: MatchMode;
         holdUntil?: number;
+        stored?: boolean;
+        resumePending?: boolean;
+        reason?: StoredMatchInterruption["reason"];
       }
     | undefined
   > {
@@ -6121,6 +6829,8 @@ export class MultiplayerService {
     return {
       status: match.status,
       mode: match.mode,
+      ...(match.matchInterruption?.hiddenPublished && {stored: match.matchInterruption.storage === "saved", reason: match.matchInterruption.reason}),
+      ...(match.matchResumePending && {resumePending: true}),
       ...(deadlines.length ? { holdUntil: Math.max(...deadlines) } : {}),
     };
   }
@@ -6150,7 +6860,7 @@ export class MultiplayerService {
   prepareUpdate(owner: string) {
     return this.updateAdmission.prepare(
       owner,
-      async () => (await this.storageMaintenanceSummary())?.nonTerminalCount,
+      async () => { const summary=await this.storageMaintenanceSummary(); return summary?.activeForUpdateCount ?? summary?.nonTerminalCount; },
     );
   }
 
@@ -6159,7 +6869,7 @@ export class MultiplayerService {
   prepareWebUpdate(owner: string) {
     return this.updateAdmission.prepare(
       owner,
-      async () => (await this.storageMaintenanceSummary())?.nonTerminalCount,
+      async () => { const summary=await this.storageMaintenanceSummary(); return summary?.activeForUpdateCount ?? summary?.nonTerminalCount; },
       30_000,
       true,
     );
@@ -6654,7 +7364,10 @@ export class MultiplayerService {
           ),
         };
 
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
       const now = this.now();
+      this.disconnectReplacedHumanAi(record, input.side, now);
       const access = generateToken();
       this.revokeTokenByHash(
         record,
@@ -6777,6 +7490,10 @@ export class MultiplayerService {
           ok: false,
           error: safeError("unauthorized", "Die Session ist nicht gültig."),
         };
+      if (await this.expireHumanAiBeforeOperation(record))
+        return { ok: false, error: safeError("match_terminal", "Die Partie ist abgelaufen.") };
+      if (record.match.matchInterruption || record.match.humanAiOfflineSince || this.humanAiConnectionClosing(record))
+        return { ok: false, error: safeError("match_not_active", "Die Spielverbindung ist unterbrochen.") };
       if (record.match.status !== "active" || !record.gameState)
         return {
           ok: false,
@@ -6935,6 +7652,8 @@ export class MultiplayerService {
     reason:
       | "cancel"
       | "ai_failure"
+      | "match_aborted"
+      | "match_offline_timeout"
       | "host_timeout"
       | "series_abandoned"
       | "series_timeout"
@@ -7157,6 +7876,7 @@ export class MultiplayerService {
       (clock.mode === "player_clock" && clock.expiredSide)
     )
       return false;
+    if (record.match.matchInterruption?.clockFrozen) return false;
     const nowMs = Date.parse(nowIso);
     if (!Number.isFinite(nowMs)) return false;
     const currentDecision = decision ?? this.playerClockDecision(record.gameState);
@@ -7279,7 +7999,8 @@ export class MultiplayerService {
   ): ApiPlayerClockSnapshot | undefined {
     const clock = record.match.playerClock;
     if (!clock) return undefined;
-    const nowMs = Date.parse(nowIso);
+    const nowMs = Date.parse(record.match.matchInterruption?.clockFrozen
+      ? record.match.matchInterruption.startedAt : nowIso);
     const activity = clock.activity;
     const elapsedActivityMs =
       activity && Number.isFinite(nowMs)
@@ -7391,7 +8112,7 @@ export class MultiplayerService {
     const aiOpponentStandardDeckId = this.isAiSide(record, opponent)
       ? assignedStandardDeckRef(record, opponent)?.standardDeckId
       : undefined;
-    return buildSidePayload(record, side, {
+    const payload = buildSidePayload(record, side, {
       isAiSide: (candidateSide) => this.isAiSide(record, candidateSide),
       safeDisplayNameFor: (candidateSide) =>
         this.safeDisplayNameFor(record, candidateSide),
@@ -7404,6 +8125,25 @@ export class MultiplayerService {
       ...(aiOpponentStandardDeckId ? { aiOpponentStandardDeckId } : {}),
       ...(playerClockSnapshot ? { playerClockSnapshot } : {}),
     });
+    this.noteHumanAiProgress(record);
+    if (record.match.status === "active" && (record.match.mode === "human_vs_human" || humanAiPlayerSide(record.match.mode) === side)) {
+      const now = this.now();
+      const interruption = humanAiInterruptionFor(record.match, now);
+      const genericInterruption = matchInterruptionFor(record.match.matchInterruption, now, side);
+      if (record.match.matchInterruption) payload.playerView = {...payload.playerView, legalActions:[]};
+      if (record.match.matchResumePending) payload.matchResumePending = true;
+      else if (genericInterruption) payload.matchInterruption = genericInterruption;
+      if (record.match.matchPauseRequest) payload.matchPauseRequest = record.match.matchPauseRequest;
+      const activity = record.match.matchDecisionActivity;
+      if (activity?.warned && activity.side === side && !record.match.matchInterruption)
+        payload.matchInactivityWarning = { side, deadline: activity.deadline, serverTime: now };
+      if (!record.match.matchResumePending && canAbortAbsentOpponent(record.match.matchInterruption, side, now) && this.humanConnectionPresent(record,side))
+        payload.canAbortWithoutRating = true;
+      if (interruption && !record.match.matchResumePending) payload.humanAiInterruption = interruption;
+      if (!record.match.matchResumePending && humanAiPlayerSide(record.match.mode) === side && record.match.humanAiRegularActionStarted === false)
+        payload.canAbortWithoutRating = true;
+    }
+    return payload;
   }
 
   private lobbyPayloadFor(record: StoredMatch, side: Side): LobbyPayload {
@@ -7840,7 +8580,7 @@ export class MultiplayerService {
 
   private async runAiStep(record: StoredMatch): Promise<AiStepResult> {
     const state = record.gameState;
-    if (!state || record.match.status !== "active" || state.winner)
+    if (!state || record.match.status !== "active" || state.winner || this.humanAiConnectionClosing(record))
       return { ok: false, code: "ai_no_action" };
     const offers = currentSideOffers(state);
     const side = offers.aiDecisionSide;
@@ -7867,9 +8607,17 @@ export class MultiplayerService {
       let input: AiDecisionInputWithDeckCapabilities;
       try {
         input = await this.buildMatchAiInput(record, state, side);
+        if (this.humanAiConnectionClosing(record)) {
+          this.releaseAiRuntimeFor(record.match.matchId);
+          return { ok: false, code: "ai_no_action" };
+        }
         this.restoreResidentPlanPortfolioFor(record, input);
         decisionInput = input;
       } catch (error) {
+        if (this.humanAiConnectionClosing(record)) {
+          this.releaseAiRuntimeFor(record.match.matchId);
+          return { ok: false, code: "ai_no_action" };
+        }
         if (isAiDeckSnapshotRuntimeError(error))
           return { ok: false, code: error.code };
         const diagnosticCode = this.captureAiDecisionFailureAttempt(
@@ -7889,7 +8637,15 @@ export class MultiplayerService {
       }
       try {
         decision = await this.chooseMatchAiAction(record, input, state);
+        if (this.humanAiConnectionClosing(record)) {
+          this.releaseAiRuntimeFor(record.match.matchId);
+          return { ok: false, code: "ai_no_action" };
+        }
       } catch (error) {
+        if (this.humanAiConnectionClosing(record)) {
+          this.releaseAiRuntimeFor(record.match.matchId);
+          return { ok: false, code: "ai_no_action" };
+        }
         const diagnosticCode = this.captureAiDecisionFailureAttempt(
           record,
           state,
@@ -8589,6 +9345,12 @@ function matchResponseIdentity(payload: ServicePayload) {
     ...(!isSidePayload(payload) && payload.seriesWaitPaused && { seriesWaitPaused: true as const }),
     ...(!isSidePayload(payload) && payload.seriesJoinDeadline && { seriesJoinDeadline: payload.seriesJoinDeadline }),
     ...(isSidePayload(payload) && payload.seriesGame && { seriesGame: payload.seriesGame }),
+    ...(isSidePayload(payload) && payload.humanAiInterruption && { humanAiInterruption: payload.humanAiInterruption }),
+    ...(isSidePayload(payload) && payload.matchInterruption && { matchInterruption: payload.matchInterruption }),
+    ...(isSidePayload(payload) && payload.matchResumePending && { matchResumePending: true as const }),
+    ...(isSidePayload(payload) && payload.matchPauseRequest && { matchPauseRequest: payload.matchPauseRequest }),
+    ...(isSidePayload(payload) && payload.matchInactivityWarning && { matchInactivityWarning: payload.matchInactivityWarning }),
+    ...(isSidePayload(payload) && payload.canAbortWithoutRating && { canAbortWithoutRating: true as const }),
     ...(isSidePayload(payload) && payload.cardOrders && { cardOrders: payload.cardOrders }),
     ...(isSidePayload(payload) &&
       payload.deckIcons && { deckIcons: payload.deckIcons }),

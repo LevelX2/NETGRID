@@ -69,6 +69,16 @@ Kopfzeile. Ohne Platz gilt der [Warteraum](../../runbooks/closed-beta-player-acc
   Spielerliste zählt Menschen. Private Übungspartien ändern weder den
   sichtbaren Wartestatus noch den Serververlauf.
 
+## Unterbrochene Mensch-gegen-KI-Partien
+
+Eine nach 30 Sekunden ohne gültige menschliche Spielverbindung unterbrochene
+Partie wird aus öffentlicher Liste und laufender Übersicht entfernt. Auch der
+direkte Zuschaueraufruf erhält einen versionierten Unterbrechungsstatus ohne
+Spielstand. Personen-, Menü- und Sitzplatzpräsenz bleiben von der einzelnen
+Partie getrennt. Nur ein erfolgreicher erneuter Spielbeitritt stellt den
+vorher erlaubten öffentlichen Zugang wieder her. Details und Fristen:
+[Live-Match-Vertrag](README.md#unterbrechung-einer-mensch-gegen-ki-partie).
+
 ## Zuschauer
 
 - Jede Abfrage der Zuschaueransicht hält den Zuschauer 12 Sekunden lang als

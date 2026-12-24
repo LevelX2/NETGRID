@@ -229,6 +229,7 @@ export function loadAccountActiveMatches(
 
 export function loadVersionedAccountActiveMatches(version?: string): Promise<{
   matches?: ApiAccountActiveMatches["matches"];
+  capacity?: ApiAccountActiveMatches["capacity"];
   version?: string;
   unchanged?: boolean;
 }> {
@@ -237,6 +238,28 @@ export function loadVersionedAccountActiveMatches(version?: string): Promise<{
   return accountRequest(fetch, `/api/account/active-matches?${query}`, {
     method: "GET",
   });
+}
+
+export function resumeAccountMatch(
+  input: {
+    matchId: string;
+    csrfToken: string;
+    knownMatchVersion: number;
+    readyId: string;
+  },
+  fetcher: AccountFetch = fetch,
+): Promise<ApiJoinMatchResponse> {
+  return accountRequest(
+    fetcher,
+    `/api/account/matches/${encodeURIComponent(input.matchId)}/resume`,
+    {
+      ...mutation(input.csrfToken),
+      body: JSON.stringify({
+        knownMatchVersion: input.knownMatchVersion,
+        readyId: input.readyId,
+      }),
+    },
+  );
 }
 
 export function rejoinAccountMatch(

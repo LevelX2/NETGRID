@@ -14,7 +14,13 @@ export const SPECTATOR_POLL_MS = 1500;
 const SPECTATOR_RETRY_MS = 5000;
 
 export type SpectatorMatchState = {
-  status: "loading" | "live" | "ended" | "unavailable" | "interrupted";
+  status:
+    | "loading"
+    | "live"
+    | "ended"
+    | "unavailable"
+    | "interrupted"
+    | "matchInterrupted";
   /** The last received position stays on the table when the game ends. */
   view?: ApiSpectatorView;
 };
@@ -31,6 +37,10 @@ export function nextSpectatorState(
     ].slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
     return { status: "live", view: { ...response.view, publicEvents } };
   }
+  // An authoritative suspension is not a local connection failure: discard
+  // the board and its cursor until a new full authorized position arrives.
+  if (response.status === "interrupted") return { status: "matchInterrupted" };
+  if (response.status === "unchanged" && !current.view) return current;
   const status = response.status === "ended" ? "ended" : "live";
   return current.status === status ? current : { ...current, status };
 }
@@ -77,11 +87,14 @@ export function useSpectatorMatch(matchId: string | null): SpectatorMatchState {
         );
         if (response.status === 404) {
           finished = true;
-          update({ ...current, status: "unavailable" });
+          update({ status: "unavailable" });
         } else if (!response.ok) {
           throw new Error("spectator_load_failed");
         } else {
           const next = (await response.json()) as ApiSpectatorResponse;
+          // The server version identifies the interruption too. The cleared
+          // view below makes the event cursor empty; on a new active version
+          // the server must therefore return a complete authorized position.
           version = next.version;
           finished = next.status === "ended";
           update(nextSpectatorState(current, next));
@@ -89,7 +102,8 @@ export function useSpectatorMatch(matchId: string | null): SpectatorMatchState {
       } catch {
         if (abort.signal.aborted) return;
         delay = SPECTATOR_RETRY_MS;
-        update({ ...current, status: "interrupted" });
+        if (current.status !== "matchInterrupted")
+          update({ ...current, status: "interrupted" });
       } finally {
         running = false;
       }

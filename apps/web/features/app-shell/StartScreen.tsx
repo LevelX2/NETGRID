@@ -1,6 +1,13 @@
 "use client";
 import type { ReleaseChannel } from "@netgrid/shared";
-import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import {
+  Fragment,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+} from "react";
 import {
   Play,
   Gamepad2,
@@ -9,6 +16,7 @@ import {
   Award,
   SlidersHorizontal,
   User,
+  LogOut,
 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { AppBrand, ConnectionStatus, type ConnectionState } from "./AppShell";
@@ -37,6 +45,7 @@ export function StartScreen({
   onTab,
   accountActive,
   accountName,
+  menuLogout,
   topbarStickyEnabled,
   topbarRef,
   topbarHeightPx,
@@ -66,6 +75,9 @@ export function StartScreen({
   onTab: (tab: EntryTab) => void;
   accountActive: boolean;
   accountName?: string | undefined;
+  menuLogout?:
+    | { busy: boolean; error: string; perform: () => Promise<boolean> }
+    | undefined;
   topbarStickyEnabled: boolean;
   topbarRef: Ref<HTMLElement>;
   topbarHeightPx: number;
@@ -89,6 +101,26 @@ export function StartScreen({
 }) {
   const serverT = useTranslations("ServerOverview");
   const navigationT = useTranslations("AppShell.navigation");
+  const accountT = useTranslations("Account.panel");
+  const logoutPending = useRef(false);
+  const [logoutAttempted, setLogoutAttempted] = useState(false);
+  const showMenuLogout = accountActive && Boolean(menuLogout) && !lobbyProps;
+  async function logoutFromMenu() {
+    if (
+      !showMenuLogout ||
+      !menuLogout ||
+      menuLogout.busy ||
+      logoutPending.current
+    )
+      return;
+    logoutPending.current = true;
+    setLogoutAttempted(true);
+    try {
+      await menuLogout.perform();
+    } finally {
+      logoutPending.current = false;
+    }
+  }
   const portraitId = useProfilePortrait();
   const blocked =
     entryTab === "play" &&
@@ -146,25 +178,52 @@ export function StartScreen({
             } as CSSProperties
           }
         >
-          {tabs.map(([id, label, Icon]) => (
-            <button
-              key={id}
-              className={`entryTab ${entryTab === id ? "active" : ""}`}
-              onClick={() => onTab(id)}
-              type="button"
-              aria-current={entryTab === id ? "page" : undefined}
-            >
-              {id === "account" && portraitId && accountName ? (
-                <PlayerIdentity portraitId={portraitId} name={accountName} />
-              ) : (
-                <Icon size={16} />
-              )}
-              {navigationT(
-                id === "account" && accountActive ? "profile" : label,
-              )}
-            </button>
-          ))}
+          {tabs.map(([id, label, Icon]) => {
+            const tab = (
+              <button
+                className={`entryTab ${entryTab === id ? "active" : ""}`}
+                onClick={() => onTab(id)}
+                type="button"
+                aria-current={entryTab === id ? "page" : undefined}
+              >
+                {id === "account" && portraitId && accountName ? (
+                  <PlayerIdentity portraitId={portraitId} name={accountName} />
+                ) : (
+                  <Icon size={16} aria-hidden="true" />
+                )}
+                {navigationT(
+                  id === "account" && accountActive ? "profile" : label,
+                )}
+              </button>
+            );
+            if (id !== "account" || !showMenuLogout)
+              return <Fragment key={id}>{tab}</Fragment>;
+            return (
+              <div className="entryAccountActions" key={id}>
+                {tab}
+                <button
+                  className="entryTab entryLogout"
+                  type="button"
+                  aria-label={accountT("logout")}
+                  title={accountT("logout")}
+                  disabled={menuLogout?.busy}
+                  onClick={() => void logoutFromMenu()}
+                >
+                  <LogOut size={18} aria-hidden="true" />
+                  <span className="entryLogoutLabel">{accountT("logout")}</span>
+                </button>
+              </div>
+            );
+          })}
         </nav>
+        {showMenuLogout &&
+        logoutAttempted &&
+        menuLogout?.error &&
+        entryTab !== "account" ? (
+          <div className="notice entryNotice" role="alert">
+            {menuLogout.error}
+          </div>
+        ) : null}
         {lobbyProps ? (
           <LobbyScreen
             key={lobbyProps.lobby.matchId}

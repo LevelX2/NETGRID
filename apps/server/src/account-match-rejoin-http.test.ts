@@ -1,5 +1,7 @@
 import type { ApiSidePayload } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { WebSocket } from "ws";
+import { once } from "node:events";
 
 import {
   AccountAuthService,
@@ -13,6 +15,7 @@ import {
 import { createNetgridHttpServer } from "./http-server";
 import { loadDeploymentConfig } from "./internet-hardening";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
+import { matchInterruptionPolicy } from "./match-interruption-policy";
 
 const ORIGIN = "http://127.0.0.1:3100";
 const PASSWORD = "Eine starke Rejoin-Passphrase 2026";
@@ -26,6 +29,54 @@ const REJOIN_CASES = [
 ] as const;
 
 describe("account-bound active-match rejoin HTTP API", () => {
+  it("authenticates optional local account-ready sockets without requiring local guest login",async()=>{
+    const accountAuth=new AccountAuthService(new InMemoryAccountStorage(),{tokenSalt:"local-ready-auth",passwordKdf:TEST_ACCOUNT_PASSWORD_KDF});
+    const account=await accountAuth.createAccountWithPassword({loginName:"localready",displayName:"Localready",password:PASSWORD});
+    const service=new MultiplayerService(new InMemoryMatchStorage());
+    const handle=createNetgridHttpServer(service,{deploymentConfig:loadDeploymentConfig({} as NodeJS.ProcessEnv),accountAuth});
+    const base=await listen(handle);const wsUrl=base.replace("http:","ws:")+"/ws";
+    const sockets:WebSocket[]=[];
+    try{
+      const connect=async(cookie?:string)=>{const socket=new WebSocket(wsUrl,{headers:{origin:ORIGIN,...(cookie?{cookie}:{})}});sockets.push(socket);await once(socket,"open");return socket;};
+      const valid=await connect(`ng_account_session=${account.session.sessionToken}`);
+      const received=once(valid,"message");valid.send(JSON.stringify({type:"account_ready",payload:{}}));
+      const [raw]=await received;const ready=JSON.parse(raw.toString());expect(ready).toMatchObject({type:"account_ready",payload:{readyId:expect.any(String)}});
+      expect(handle.realtime.actorReady(account.account.accountId,account.session.session.sessionId,ready.payload.readyId)).toBe(true);
+      expect(handle.realtime.actorReady(account.account.accountId,"foreign-session",ready.payload.readyId)).toBe(false);
+      for(const cookie of [undefined,"ng_account_session=invalid-token"]){
+        const guest=await connect(cookie);const response=once(guest,"message");guest.send(JSON.stringify({type:"account_ready",payload:{}}));guest.send(JSON.stringify({type:"ping",payload:{clientTime:42}}));
+        const [message]=await response;expect(JSON.parse(message.toString())).toMatchObject({type:"pong",payload:{clientTime:42}});
+      }
+      const closed=once(valid,"close");await accountAuth.sessions.revokeSessionByToken(account.session.sessionToken);await handle.realtime.closeInvalidAccountSockets();await closed;
+      expect(handle.realtime.actorReady(account.account.accountId,account.session.session.sessionId,ready.payload.readyId)).toBe(false);
+    }finally{for(const socket of sockets)socket.terminate();await handle.close();}
+  });
+  it("limits authenticated local starts and joins without displacing games or limiting anonymous guests",async()=>{
+    const accountAuth=new AccountAuthService(new InMemoryAccountStorage(),{tokenSalt:"local-active-cap",passwordKdf:TEST_ACCOUNT_PASSWORD_KDF});
+    const player=await accountAuth.createAccountWithPassword({loginName:"localcap",displayName:"Localcap",password:PASSWORD});
+    const host=await accountAuth.createAccountWithPassword({loginName:"localhoster",displayName:"Localhoster",password:SECOND_PASSWORD});
+    const accountStatistics=new AccountMatchStatisticsService();const service=new MultiplayerService(new InMemoryMatchStorage());
+    let policy=matchInterruptionPolicy();service.configureMatchInterruptionPolicy(()=>policy);
+    const handle=createNetgridHttpServer(service,{deploymentConfig:loadDeploymentConfig({} as NodeJS.ProcessEnv),accountAuth,accountStatistics});const base=await listen(handle);
+    try{
+      const request=(path:string,body:object,identity?:typeof player)=>fetch(base+"/api/"+path,{method:"POST",headers:{"content-type":"application/json",origin:ORIGIN,...(identity?{cookie:`ng_account_session=${identity.session.sessionToken}`,"x-netgrid-csrf":identity.session.csrfToken}:{})},body:JSON.stringify(body)});
+      const cpu={hostSide:"runner",humanSide:"runner",playMode:"human_vs_ai",isPublic:false};
+      const first=await request("matches",cpu,player);expect(first.status).toBe(201);const a=await first.json();
+      const blocked=await request("matches",cpu,player);expect(blocked.status).toBe(409);expect(await blocked.json()).toMatchObject({error:{code:"match_active"}});
+      const decks={runnerDeckSnapshotId:"standard_standard_runner_bit_denial_lock_1.1.0",corpDeckSnapshotId:"standard_standard_corp_cheap_bag_tricks_1.1.0"};
+      const created=await request("matches",{hostSide:"corp",mode:"human_vs_human",isPublic:false,participantADecks:decks},host);expect(created.status).toBe(201);const lobby=await created.json();const joinToken=new URL(lobby.joinUrl).searchParams.get("joinToken");
+      const denied=await request(`matches/${lobby.matchId}/join`,{token:joinToken,...decks},player);expect(denied.status).toBe(409);expect(await denied.json()).toMatchObject({error:{code:"match_active"}});
+      policy=matchInterruptionPolicy({maxActiveMatchesPerAccount:2});
+      const second=await request("matches",cpu,player);expect(second.status).toBe(201);const b=await second.json();
+      const third=await request("matches",cpu,player);expect(third.status).toBe(409);
+      expect((await service.loadForTest(a.matchId))!.match.status).toBe("active");expect((await service.loadForTest(b.matchId))!.match.status).toBe("active");
+      policy=matchInterruptionPolicy({maxActiveMatchesPerAccount:3});
+      const accepted=await request(`matches/${lobby.matchId}/join`,{token:joinToken,...decks},player);expect(accepted.status).toBe(200);
+      expect((await accepted.json()).mode).toBe("human_vs_human");
+      expect((await request("matches",cpu)).status).toBe(201); // guest without account cookie
+      expect((await service.loadForTest(a.matchId))!.match.status).toBe("active");expect((await service.loadForTest(b.matchId))!.match.status).toBe("active");
+    }finally{await handle.close();accountStatistics.close();}
+  });
   it("releases only the departing lobby seat and lets its new owner resume", async () => {
     const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
       tokenSalt: "lobby-replacement",
