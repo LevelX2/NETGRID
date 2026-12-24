@@ -200,7 +200,6 @@ function event(
     type: actionType,
     stateVersionBefore: eventId,
     stateVersionAfter: eventId + 1,
-    stateHashAfter: `fnv1a:${eventId}`,
     publicPayload: {
       actor: "runner",
       actionType,

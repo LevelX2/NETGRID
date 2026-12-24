@@ -26,20 +26,20 @@ export function runnerExposeInformationSignals(
   const installedChoice = runnerInstalledExposureChoiceSignal(input, previous);
   if (installedChoice) return [installedChoice];
   const currentServerId = input.playerView.run?.attackedServerId;
-  const rememberedTargetIds = new Set(
+  const rememberedInstallations = new Set(
     (previous?.runnerExposeInformationMemory ?? []).flatMap((record) =>
       previous !== undefined &&
       previous.side === "runner" &&
       record.selectedAtStateVersion < input.playerView.stateVersion &&
       record.serverId === currentServerId
-        ? [record.targetIceInstanceId]
+        ? [record.iceInstallation]
         : [],
     ),
   );
   const current = runnerCurrentExposeInformationSignal(
     input,
     previous,
-    rememberedTargetIds,
+    rememberedInstallations,
   );
   return [
     ...(current ? [current] : []),
@@ -249,7 +249,7 @@ function runnerProactiveExposeInformationSignals(
 function runnerCurrentExposeInformationSignal(
   input: AiDecisionInputWithDeckCapabilities,
   previous: ResidentPlanPortfolio | undefined,
-  rememberedTargetIds: ReadonlySet<string>,
+  rememberedInstallations: ReadonlySet<string>,
 ): RunnerExposeInformationSignal | undefined {
   if (
     input.side !== "runner" ||
@@ -282,6 +282,9 @@ function runnerCurrentExposeInformationSignal(
       : typeof decline?.payload?.iceId === "string"
         ? decline.payload.iceId
         : undefined;
+  // The slot in iceId names the current view; only the public installation
+  // recognises the same ICE in a later window.
+  const iceInstallation = expose?.payload?.approachedIceInstallation;
   const sourceCardInstanceId =
     typeof expose?.payload?.cardId === "string"
       ? expose.payload.cardId
@@ -311,6 +314,8 @@ function runnerCurrentExposeInformationSignal(
     decline !== undefined &&
     iceId !== undefined &&
     expose.payload?.iceId === decline.payload?.iceId &&
+    typeof iceInstallation === "string" &&
+    decline.payload?.approachedIceInstallation === iceInstallation &&
     sourceCardInstanceId !== undefined &&
     expose.payload?.cardId === decline.payload?.cardId &&
     expose.expiresAtStateVersion === input.playerView.stateVersion &&
@@ -585,7 +590,7 @@ function runnerCurrentExposeInformationSignal(
   }
   const previousViewing = previous?.runnerExposeInformationMemory?.find(
     (record) =>
-      record.targetIceInstanceId === iceId &&
+      record.iceInstallation === iceInstallation &&
       record.sourceCardInstanceId === sourceCardInstanceId &&
       record.serverId === attackedServerId &&
       record.selectedAtStateVersion < input.playerView.stateVersion,
@@ -600,14 +605,14 @@ function runnerCurrentExposeInformationSignal(
     previousViewing?.previouslyExitedLethalIce === true;
   const exposeUnknownIce =
     approachedIce.known === false &&
-    (!rememberedTargetIds.has(iceId) ||
+    (!rememberedInstallations.has(iceInstallation) ||
       priorRezObservationNeedsReview ||
       previouslyExitedLethalIce);
   const action = exposeUnknownIce ? expose : decline;
   const rejectedAction = exposeUnknownIce ? decline : expose;
   return {
     kind: "run_window",
-    informationId: `ice:${iceId}`,
+    informationId: `ice:${iceInstallation}`,
     rootPlanInstanceId,
     parentPlanInstanceId: boundParentPlanInstanceId,
     serverId: input.playerView.run.attackedServerId,

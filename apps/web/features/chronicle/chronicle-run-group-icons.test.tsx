@@ -26,7 +26,6 @@ function event(
     type: actionType,
     stateVersionBefore: eventId,
     stateVersionAfter: eventId + 1,
-    stateHashAfter: "fnv1a:test",
     publicPayload: {
       actor: "runner",
       chronicleTurnSide: "runner",

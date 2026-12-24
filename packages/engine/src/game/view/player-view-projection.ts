@@ -25,6 +25,7 @@ import { accessProgressForBreach } from "../access/access-progress";
 import { visibleRunnerTagReceiptDamageQuote } from "./runner-tag-receipt-quote";
 import {
   isRemoteServerId,
+  opponentDeckPublicMetadata,
   type GameState,
   type LegalAction,
   type PlayerView,
@@ -56,6 +57,11 @@ import {
 } from "./card-view";
 import { visibleChoice } from "./choice-view";
 import { iceRedistributionBoard } from "./ice-redistribution-board";
+import {
+  concealedReferenceProjection,
+  projectChoiceReferences,
+  projectOfferReferences,
+} from "./concealed-references";
 import {
   visibleEncounterForSide,
   visibleRunnerRig,
@@ -461,6 +467,19 @@ export function buildPlayerViewProjection(
       ]),
     };
   });
+
+  const projectReferences = concealedReferenceProjection(
+    state,
+    side,
+    visibleServers,
+  );
+  if (runnerSide)
+    for (const server of visibleServers)
+      for (const card of server.ice)
+        if (card.effectivePostRezRunQuote)
+          card.effectivePostRezRunQuote = projectReferences(
+            card.effectivePostRezRunQuote,
+          );
 
   const encounter = visibleEncounterForSide(state, side);
   const { ice: encounteredIce, quote: encounteredIceRunQuote } = encounter;
@@ -1106,10 +1125,11 @@ export function buildPlayerViewProjection(
               side === "runner"
                 ? state.deckMetadata.runner
                 : state.deckMetadata.corp,
-            opponent:
+            opponent: opponentDeckPublicMetadata(
               side === "runner"
                 ? state.deckMetadata.corp
                 : state.deckMetadata.runner,
+            ),
           },
         }
       : {}),
@@ -1119,12 +1139,15 @@ export function buildPlayerViewProjection(
         ? []
         : state.eventLog.slice(-limit)
     ).map((event) => toPublicEventForSide(event, side)),
-    legalActions,
+    legalActions: projectOfferReferences(legalActions, projectReferences),
     winner: state.winner,
     agendaPointsToWin: state.agendaPointsToWin,
     ...(state.gameEndReason ? { gameEndReason: state.gameEndReason } : {}),
   };
   if (state.pendingChoice?.side === side)
-    view.pendingChoice = visibleChoice(state, state.pendingChoice, view);
+    view.pendingChoice = projectChoiceReferences(
+      visibleChoice(state, state.pendingChoice, view),
+      projectReferences,
+    );
   return view;
 }

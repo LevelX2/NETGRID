@@ -7895,7 +7895,6 @@ function publicEvent(
     type,
     stateVersionBefore: 0,
     stateVersionAfter: 1,
-    stateHashAfter: `${eventId}_hash`,
     publicPayload,
   };
 }

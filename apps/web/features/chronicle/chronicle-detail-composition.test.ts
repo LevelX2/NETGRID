@@ -29,7 +29,6 @@ function event(payload: PublicGameEvent["publicPayload"]): PublicGameEvent {
     type: "jack_out",
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "fnv1a:composition",
     publicPayload: {
       actor: "runner",
       actionType: "jack_out",

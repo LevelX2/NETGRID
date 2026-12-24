@@ -153,7 +153,6 @@ function appendMutation(
     type: "resolve_choice",
     stateVersionBefore,
     stateVersionAfter,
-    stateHashAfter: "fnv1a:authored-rd-mutation",
     publicPayload: {
       actor: "corp",
       actionType: "resolve_choice",

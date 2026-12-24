@@ -7,6 +7,7 @@ import {
   DEFAULT_RULES_FORMAT,
   RULES_FORMAT_REVISION,
   isRulesFormatId,
+  opponentDeckPublicMetadata,
   DEFAULT_TRACE_RULES_PROFILE,
   ORIGINALSET_DEFAULT_DECKS,
   type CardDefinition,
@@ -21,7 +22,7 @@ import {
 } from "@netgrid/shared";
 import { cardPoolVersionForDecks, metadataForDeck } from "../card-pool";
 import { hashStateSnapshot } from "../state-hash";
-import { cardInstanceIdForCopy } from "./state/card-instance-id";
+import { createCardInstanceNaming } from "./state/card-instance-id";
 
 const STANDARD_AGENDA_POINTS_TO_WIN = 7;
 const INITIAL_HAND_SIZE = 5;
@@ -51,7 +52,14 @@ export function createGame(config: CreateGameConfig = {}): GameState {
     config.corpDeckMetadata ??
     metadataForDeck(corpDeckDefinition, cardPoolVersion);
 
+  const nameCard = createCardInstanceNaming(seed, config.randomAlgorithm, [
+    { side: "runner", definitionId: runnerDeckDefinition.identity, copy: 0 },
+    { side: "corp", definitionId: corpDeckDefinition.identity, copy: 0 },
+    ...deckCopies("runner", runnerDeckDefinition.cards),
+    ...deckCopies("corp", corpDeckDefinition.cards),
+  ]);
   const runnerIdentity = createInstance(
+    nameCard,
     "runner",
     runnerDeckDefinition.identity,
     0,
@@ -60,19 +68,28 @@ export function createGame(config: CreateGameConfig = {}): GameState {
       zone: "rig",
     },
   );
-  const corpIdentity = createInstance("corp", corpDeckDefinition.identity, 0, {
-    side: "corp",
-    zone: "scoreArea",
-  });
+  const corpIdentity = createInstance(
+    nameCard,
+    "corp",
+    corpDeckDefinition.identity,
+    0,
+    { side: "corp", zone: "scoreArea" },
+  );
   instances[runnerIdentity.instanceId] = runnerIdentity;
   instances[corpIdentity.instanceId] = corpIdentity;
 
   const runnerDeck = expandDeck(
+    nameCard,
     "runner",
     runnerDeckDefinition.cards,
     instances,
   );
-  const corpDeck = expandDeck("corp", corpDeckDefinition.cards, instances);
+  const corpDeck = expandDeck(
+    nameCard,
+    "corp",
+    corpDeckDefinition.cards,
+    instances,
+  );
 
   const runnerStack = shuffleIds(runnerDeck, seed, [1], random);
   const corpRd = shuffleIds(corpDeck, seed, [2], random);
@@ -236,10 +253,8 @@ export function createGame(config: CreateGameConfig = {}): GameState {
     publicPayload: {
       baseline: state.baseline,
       traceRulesProfile: state.traceRulesProfile,
-      runnerDeckId: runnerDeckDefinition.id,
-      corpDeckId: corpDeckDefinition.id,
-      runnerDeck: runnerDeckMetadata,
-      corpDeck: corpDeckMetadata,
+      runnerDeck: opponentDeckPublicMetadata(runnerDeckMetadata),
+      corpDeck: opponentDeckPublicMetadata(corpDeckMetadata),
       agendaPointsToWin: state.agendaPointsToWin,
       ...(state.setup ? { setupStatus: state.setup.status } : {}),
     },
@@ -252,15 +267,30 @@ export function createGameAfterSetup(config: CreateGameConfig = {}): GameState {
   return createGame({ ...config, setupMode: "completed" });
 }
 
+type DeckCards = Array<{ id: CardDefinitionId; quantity: number }>;
+type CardNaming = ReturnType<typeof createCardInstanceNaming>;
+
+function deckCopies(side: Side, cards: DeckCards) {
+  return cards.flatMap(({ id, quantity }) =>
+    Array.from({ length: quantity }, (_, index) => ({
+      side,
+      definitionId: id,
+      copy: index + 1,
+    })),
+  );
+}
+
 function expandDeck(
+  nameCard: CardNaming,
   side: Side,
-  cards: Array<{ id: CardDefinitionId; quantity: number }>,
+  cards: DeckCards,
   instances: Record<CardInstanceId, CardInstance>,
 ): CardInstanceId[] {
   const ids: CardInstanceId[] = [];
   for (const card of cards) {
     for (let copy = 1; copy <= card.quantity; copy += 1) {
       const instance = createInstance(
+        nameCard,
         side,
         card.id,
         copy,
@@ -276,13 +306,14 @@ function expandDeck(
 }
 
 function createInstance(
+  nameCard: CardNaming,
   side: Side,
   definitionId: number,
   copy: number,
   zone: CardInstance["zone"],
 ): CardInstance {
   return {
-    instanceId: cardInstanceIdForCopy(side, definitionId, copy),
+    instanceId: nameCard(side, definitionId, copy),
     definitionId,
     owner: side,
     controller: side,

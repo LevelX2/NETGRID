@@ -290,6 +290,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
         (id) => id !== cardId,
       );
     delete instanceBeforeMove.installedAtTurnSerial;
+    delete instanceBeforeMove.publicInstallation;
     delete instanceBeforeMove.runnerCentralRunCreditBanks;
     delete instanceBeforeMove.encounterRolledIceSubtype;
     delete instanceBeforeMove.installedIceSubtypeConversions;

@@ -74,7 +74,6 @@ function event(
     type: actionType,
     stateVersionBefore: 5,
     stateVersionAfter: 6,
-    stateHashAfter: "fnv1a:test",
     publicPayload: {
       actionType,
       actor: "runner",

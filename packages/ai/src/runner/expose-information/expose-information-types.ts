@@ -40,7 +40,8 @@ export type ExposeInformationState = {
 };
 
 export type RunnerExposeInformationMemoryRecord = Readonly<{
-  targetIceInstanceId: string;
+  /** Public installation of the viewed ICE, never a card identity. */
+  iceInstallation: string;
   serverId: string;
   sourceCardInstanceId: string;
   selectedAtStateVersion: number;

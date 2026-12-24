@@ -85,7 +85,6 @@ function event(
     type: actionType,
     stateVersionBefore: eventId - 2,
     stateVersionAfter: eventId - 1,
-    stateHashAfter: `fnv1a:${eventId}`,
     publicPayload: { actionType, ...payload },
   };
 }

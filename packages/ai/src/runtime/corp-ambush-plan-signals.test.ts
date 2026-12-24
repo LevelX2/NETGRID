@@ -1122,7 +1122,6 @@ function installedTrapFixture(options: {
     type: "resolve_choice",
     stateVersionBefore: 0,
     stateVersionAfter: 1,
-    stateHashAfter: "hash-expose-trap",
     visibilityClass: "hidden_info_barrier",
     publicPayload: {
       actor: "runner",

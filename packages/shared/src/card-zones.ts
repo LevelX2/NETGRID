@@ -1,6 +1,10 @@
 import type { ServerId } from "./server-ids";
 import type { Side, CounterType, CardType } from "./game-types";
-import type { CardInstanceId, CardDefinitionId } from "./identifiers";
+import type {
+  CardInstanceId,
+  CardDefinitionId,
+  PublicInstallationRef,
+} from "./identifiers";
 
 export type SpecialZoneKind = "set_aside" | "removed_from_game";
 
@@ -49,6 +53,9 @@ export type CardInstance = {
   scoredAtStateVersion?: number;
   /** Private receipt for scoring restrictions, reset by each actual installation. */
   installedAtTurnSerial?: number;
+  /** Public name of the current Corp installation. It ends with the
+   * installation or with a concealed rearrangement of the board. */
+  publicInstallation?: PublicInstallationRef;
   counters?: Partial<Record<CounterType, number>>;
   /** Public cashable fields tied to this installation, not a payment budget. */
   runnerCentralRunCreditBanks?: Partial<Record<"hq" | "rd" | "archives", number>>;

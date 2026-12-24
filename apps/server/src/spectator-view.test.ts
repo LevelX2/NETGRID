@@ -153,26 +153,26 @@ describe("spectator view of a game with a human player", () => {
 });
 
 describe("spectator updates", () => {
-  const event = (eventId: number, stateHashAfter: string) =>
-    ({ eventId, stateHashAfter }) as PublicGameEvent;
+  const event = (eventId: number, historyRevision = 0) =>
+    ({ eventId, historyRevision }) as PublicGameEvent;
   const view = {
     historyRevision: 0,
-    publicEvents: [event(1, "a"), event(2, "b"), event(3, "c")],
+    publicEvents: [event(1), event(2), event(3)],
   } as ApiSpectatorView;
 
   it("sends only the events after the one a spectator holds", () => {
     const update = spectatorViewAfter(
       view,
-      spectatorEventCursor(0, event(2, "b")),
+      spectatorEventCursor(0, event(2)),
     );
     expect(update.onlyNewEvents).toBe(true);
-    expect(update.view.publicEvents).toEqual([event(3, "c")]);
+    expect(update.view.publicEvents).toEqual([event(3)]);
   });
 
   it("sends everything after an undo, a long pause or to a new spectator", () => {
     for (const cursor of [
-      spectatorEventCursor(0, event(2, "undone")),
-      spectatorEventCursor(0, event(99, "z")),
+      spectatorEventCursor(0, event(2, 1)),
+      spectatorEventCursor(0, event(99)),
       spectatorEventCursor(0, undefined),
       null,
     ])
@@ -201,7 +201,6 @@ describe("spectator events", () => {
     type: "access_card",
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "fnv1a:00000000" as PublicGameEvent["stateHashAfter"],
     publicPayload: {
       actor: "runner",
       actionType: "access_card",

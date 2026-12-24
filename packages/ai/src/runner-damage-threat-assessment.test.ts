@@ -1023,7 +1023,6 @@ function event(
     type: publicPayload.actionType ?? "corp_action",
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${label}`,
     visibilityClass: "public",
     publicPayload: { actor: publicPayload.actor ?? "corp", ...publicPayload },
   };

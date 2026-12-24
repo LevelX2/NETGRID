@@ -117,6 +117,7 @@ import {
 } from "./connection-audit";
 import {
   MultiplayerService,
+  type ActionReceipt,
   type MatchMode,
   type MatchStatus,
   type ReplayPerspective,
@@ -1174,7 +1175,7 @@ export class NetgridRealtimeServer {
       if (result.receipt)
         send(socket, {
           type: "action_receipt",
-          payload: result.receipt,
+          payload: clientActionReceipt(result.receipt),
         });
       sendUserError(socket, result.error, payload.idempotencyKey);
       if (result.payload) this.sendState(socket, result.payload);
@@ -1186,7 +1187,10 @@ export class NetgridRealtimeServer {
       this.beta.admission.activity(betaSession.accountId, "game");
       this.beta.flush();
     }
-    send(socket, { type: "action_receipt", payload: result.receipt });
+    send(socket, {
+      type: "action_receipt",
+      payload: clientActionReceipt(result.receipt),
+    });
     this.broadcastPayload(result.actorPayload, "action");
     this.broadcastPayload(result.opponentPayload, "action");
   }
@@ -8851,6 +8855,14 @@ function isAiDecisionTraceMode(
   Parameters<MultiplayerService["createMatch"]>[0]["aiTraceMode"]
 > {
   return value === "summary" || value === "detailed";
+}
+
+/** The stored receipt also binds the state hash, which stays on the server. */
+function clientActionReceipt(
+  receipt: ActionReceipt,
+): Omit<ActionReceipt, "stateHashAfter"> {
+  const { stateHashAfter: _stateHashAfter, ...clientReceipt } = receipt;
+  return clientReceipt;
 }
 
 function replayPerspectiveFromParam(

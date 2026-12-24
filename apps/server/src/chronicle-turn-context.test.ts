@@ -96,7 +96,6 @@ function event(
     type: actionType,
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${eventId}`,
     visibilityClass: "public",
     publicPayload: { actor, actionType, ...extraPayload },
   };

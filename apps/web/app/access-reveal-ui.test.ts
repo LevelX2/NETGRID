@@ -90,7 +90,7 @@ describe("access reveal UI helpers", () => {
     const access = legalAction("access_card", "Karte accessen");
     access.expiresAtStateVersion = 13;
     const continuation = {
-      access: { eventId: 100, stateHashAfter: "access" },
+      access: { eventId: 100, historyRevision: 0 },
       breachId: "breach_1",
       fromStateVersion: 12,
       nextAccessSubmitted: false,

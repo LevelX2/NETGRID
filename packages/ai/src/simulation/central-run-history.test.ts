@@ -52,7 +52,6 @@ function event(
     type,
     stateVersionBefore: version - 1,
     stateVersionAfter: version,
-    stateHashAfter: "fnv1a:test",
     publicPayload,
   };
 }

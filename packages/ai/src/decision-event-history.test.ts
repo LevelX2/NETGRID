@@ -36,7 +36,7 @@ describe("actor-safe decision chronology", () => {
 function event(eventId: number): PublicGameEvent {
   return {
     eventId, type: "gain_credit", stateVersionBefore: eventId - 1,
-    stateVersionAfter: eventId, stateHashAfter: `fnv1a:${eventId}`,
+    stateVersionAfter: eventId,
     visibilityClass: "public", publicPayload: { actor: "corp" },
   };
 }

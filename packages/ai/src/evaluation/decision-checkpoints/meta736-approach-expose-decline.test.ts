@@ -1,3 +1,4 @@
+import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import type { ExposeInformationState } from "../../runner/expose-information/expose-information-types";
@@ -23,7 +24,7 @@ function loadCheckpoint(decision: keyof typeof checkpoints = 171): {
   input: AiDecisionInputWithDeckCapabilities;
   portfolio: ResidentPlanPortfolio;
 } {
-  const fixture = JSON.parse(
+  const fixture = withApproachedInstallations(JSON.parse(
     readFileSync(
       new URL(
         `../../../../../data/scenarios/ai-decision-checkpoints/${checkpoints[decision]}`,
@@ -31,7 +32,7 @@ function loadCheckpoint(decision: keyof typeof checkpoints = 171): {
       ),
       "utf8",
     ),
-  );
+  ));
   assertReplayFacts(fixture.validation);
   return {
     input: { ...fixture.input, ...buildAiDecisionInputDto(fixture.input) },

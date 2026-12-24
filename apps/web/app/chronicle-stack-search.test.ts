@@ -22,7 +22,6 @@ function event(
     type: actionType,
     stateVersionBefore: 48,
     stateVersionAfter: 49,
-    stateHashAfter: "fnv1a:stack-search",
     publicPayload: {
       actor: "runner",
       actionType,

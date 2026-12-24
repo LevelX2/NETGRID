@@ -4,12 +4,17 @@ import {
   applyRandomizedTraceBidSelection,
   applyRandomizedTurnPlanSelection,
   createGameAfterSetup,
+  getLegalActions,
   hashState,
   quoteCorpPunishRoute,
   quoteRandomizedIceInstallSelection,
   quoteRandomizedTraceBidSelection,
   quoteRandomizedTurnPlanSelection,
 } from "@netgrid/engine";
+import {
+  exchangeReferences,
+  hiddenTwin,
+} from "@netgrid/engine/test-fixtures/hidden-information-twin";
 import {
   aiVariationKey,
   DEMO_DECKS,
@@ -96,7 +101,7 @@ describe("AI input and hidden state", () => {
       runnerDeck: DECKS.runner,
       corpDeck: DECKS.corp,
     });
-    const compared = { runner: 0, corp: 0 };
+    const compared = { runner: 0, corp: 0, installations: 0 };
     for (let step = 0; step < DECISIONS && !state.winner; step += 1) {
       const { side } = selectAiDecisionSideForState(state);
       if (!side) throw new Error("ai_side_missing");
@@ -123,11 +128,57 @@ describe("AI input and hidden state", () => {
       for (const alternative of alternatives)
         expect(alternative.decision, alternative.context).toEqual(decision);
       compared[side] += 1;
+      compared.installations += variants.filter(({ name }) =>
+        name.startsWith("concealed installation"),
+      ).length;
       state = advance(state, side, decision);
     }
     expect(compared.runner).toBeGreaterThan(3);
     expect(compared.corp).toBeGreaterThan(3);
+    expect(compared.installations).toBeGreaterThan(3);
   }, 180_000);
+
+  it("gives the Runner the same input whichever card the Corp installs face down", () => {
+    let state = createGameAfterSetup({
+      matchId: MATCH,
+      seed: SEED,
+      runnerDeck: DECKS.runner,
+      corpDeck: DECKS.corp,
+    });
+    const act = (position: GameState, actionId: string) => {
+      const result = applyAction(position, {
+        matchId: MATCH,
+        side: "corp",
+        actionId,
+        clientKnownStateVersion: position.stateVersion,
+      });
+      if (!result.ok) throw new Error(result.error.message);
+      return result.state;
+    };
+    const offers = (position: GameState) => getLegalActions(position, "corp");
+    state = act(state, offers(state)[0]!.actionId);
+    let compared = 0;
+    for (const install of offers(state)) {
+      const installed = install.payload?.cardId;
+      if (install.type !== "install_card" || typeof installed !== "string")
+        continue;
+      const after = act(state, install.actionId);
+      if (after.cardInstances[installed]!.rezzed) continue;
+      const input = inputFor(after, "runner");
+      for (const other of state.corp.rd) {
+        const twin = hiddenTwin(state, installed, other);
+        const actionId = exchangeReferences(install.actionId, installed, other);
+        const offer = offers(twin).find((a) => a.actionId === actionId);
+        // ICE and root cards are told apart by their public position.
+        if (offer?.payload?.placement !== install.payload?.placement) continue;
+        const next = act(twin, actionId);
+        if (next.cardInstances[other]!.rezzed) continue;
+        expect(inputFor(next, "runner")).toEqual(input);
+        compared += 1;
+      }
+    }
+    expect(compared).toBeGreaterThan(10);
+  }, 60_000);
 
   it("proves that the variants really change the authoritative state", () => {
     const state = createGameAfterSetup({ matchId: MATCH, seed: SEED });

@@ -58,7 +58,6 @@ function exposeEvent(payload: Record<string, unknown> = {}): PublicGameEvent {
     type: "resolve_choice",
     stateVersionBefore: 3,
     stateVersionAfter: 4,
-    stateHashAfter: "fnv1a:test",
     publicPayload: {
       actor: "runner",
       actionType: "resolve_choice",

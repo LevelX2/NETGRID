@@ -161,7 +161,7 @@ describe("runner installed-card expose choice", () => {
         actionType: "score_agenda",
         serverId: "r1",
         installPlacement: "root",
-        installedPositionKey: "installed-position-v1:11111111",
+        installedPositionKey: "installed-position-v2:1",
         cardDefinitionId: 588,
       },
     });
@@ -249,7 +249,6 @@ function exposeEvent(
     type: "resolve_choice",
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `hash-${serverId}-${area}-${index}`,
     publicPayload: {
       actor: "runner",
       actionType: "resolve_choice",
@@ -258,7 +257,7 @@ function exposeEvent(
       exposedArea: area,
       exposedIndex: index,
       exposedCardDefinitionId: area === "root" ? 588 : 457,
-      ...(area === "root" ? { installedPositionKey: "installed-position-v1:11111111" } : {}),
+      ...(area === "root" ? { installedPositionKey: "installed-position-v2:1" } : {}),
     },
   } as AiDecisionInput["eventTail"][number];
 }

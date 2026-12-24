@@ -21,7 +21,6 @@ function event(publicPayload: Record<string, unknown>): PublicGameEvent {
     type: "start_run",
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "test-hash",
     publicPayload,
   };
 }

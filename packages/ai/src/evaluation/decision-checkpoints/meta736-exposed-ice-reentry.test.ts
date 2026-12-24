@@ -1,3 +1,4 @@
+import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -13,7 +14,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 
 function nativeReentryFixture(name: string) {
-  return JSON.parse(
+  return withApproachedInstallations(JSON.parse(
     readFileSync(
       new URL(
         `../../../../../data/scenarios/ai-decision-checkpoints/${name}`,
@@ -21,7 +22,7 @@ function nativeReentryFixture(name: string) {
       ),
       "utf8",
     ),
-  );
+  ));
 }
 
 function replaySelectedExit() {
@@ -104,12 +105,12 @@ describe("SP-523: an immediate repeat after a lethal exposed ICE exit", () => {
     };
     const target = "c312";
     const remembered = portfolio.runnerExposeInformationMemory?.find(
-      (record) => record.targetIceInstanceId === target,
+      (record) => record.iceInstallation === target,
     );
     expect(remembered?.previouslyExitedLethalIce).toBe(true);
     const later: ResidentPlanPortfolio = fixture.previous;
     later.runnerExposeInformationMemory = later.runnerExposeInformationMemory!.map(
-      (record) => record.targetIceInstanceId === target ? remembered! : record,
+      (record) => record.iceInstallation === target ? remembered! : record,
     );
     restoreResidentPlanPortfolioMemorySnapshot(input, later);
     const selected = chooseAiAction(input);
@@ -119,7 +120,7 @@ describe("SP-523: an immediate repeat after a lethal exposed ICE exit", () => {
       )?.actionId,
     );
     const fresh = residentPlanPortfolioSnapshot(input)?.runnerExposeInformationMemory?.find(
-      (record) => record.targetIceInstanceId === target,
+      (record) => record.iceInstallation === target,
     );
     expect(fresh?.selectedAtStateVersion).toBe(input.playerView.stateVersion);
     expect(fresh?.previouslyExitedLethalIce).toBeUndefined();
@@ -148,7 +149,7 @@ describe("SP-523: an old unaffordable ICE needs a current viewing", () => {
   beforeEach(resetResidentPlanPortfolioMemory);
 
   function replayPreviouslyUnaffordableViewing() {
-    const fixture = JSON.parse(
+    const fixture = withApproachedInstallations(JSON.parse(
       readFileSync(
         new URL(
           "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-736-r3-g35-reexpose.json",
@@ -156,7 +157,7 @@ describe("SP-523: an old unaffordable ICE needs a current viewing", () => {
         ),
         "utf8",
       ),
-    );
+    ));
     for (const validation of fixture.validations) {
       expect(Object.values(validation)).toEqual(Array(9).fill(true));
     }
@@ -179,11 +180,11 @@ describe("SP-523: an old unaffordable ICE needs a current viewing", () => {
       viewing.legalActions.find((action) => action.payload?.approachIceExposeViewDecision === "finish")?.actionId,
     );
     const remembered = residentPlanPortfolioSnapshot(viewing)?.runnerExposeInformationMemory?.find(
-      (record) => record.targetIceInstanceId === target,
+      (record) => record.iceInstallation === target,
     );
     expect(remembered?.previouslyUnfundedRezCredits).toBe(13);
     portfolio.runnerExposeInformationMemory = portfolio.runnerExposeInformationMemory!.map(
-      (record) => record.targetIceInstanceId === target ? remembered! : record,
+      (record) => record.iceInstallation === target ? remembered! : record,
     );
     return { reentry, portfolio, target };
   }
@@ -218,20 +219,20 @@ describe("SP-523: an old unaffordable ICE needs a current viewing", () => {
         delete reentry.playerView.servers.find((server) => server.id === "hq")!.statuses;
       } else {
         const old = portfolio.runnerExposeInformationMemory?.find(
-          (record) => record.targetIceInstanceId === target,
+          (record) => record.iceInstallation === target,
         )!;
         portfolio.runnerExposeInformationMemory = [
           ...portfolio.runnerExposeInformationMemory!.map((record) =>
-            record.targetIceInstanceId === target
+            record.iceInstallation === target
               ? {
-                  targetIceInstanceId: record.targetIceInstanceId,
+                  iceInstallation: record.iceInstallation,
                   serverId: record.serverId,
                   sourceCardInstanceId: record.sourceCardInstanceId,
                   selectedAtStateVersion: record.selectedAtStateVersion,
                 }
               : record,
           ),
-          { ...old, targetIceInstanceId: "different-ice" },
+          { ...old, iceInstallation: "different-ice" },
         ];
       }
       restoreResidentPlanPortfolioMemorySnapshot(reentry, portfolio);

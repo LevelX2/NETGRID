@@ -16,7 +16,11 @@ import type { CorpScoreCreditGainQuote } from "./corp-score-credit-gain-quote";
 import type { RunnerPostPassCounterPreparation } from "./runner-post-pass-counter-preparation";
 import type { CorpPunishRouteQuoteSet } from "./corp-punish-route";
 import type { VisibleRun } from "./visible-run";
-import type { DeckPublicMetadata, StandardDeckGuideRef } from "./game-setup";
+import type {
+  DeckPublicMetadata,
+  OpponentDeckPublicMetadata,
+  StandardDeckGuideRef,
+} from "./game-setup";
 import type { VisibleChoiceRequest } from "./visible-choices";
 import type { PublicGameEvent } from "./events";
 import type { LegalAction } from "./legal-actions";
@@ -89,7 +93,7 @@ export type PlayerView = {
   run?: VisibleRun;
   deckMetadata?: {
     own: DeckPublicMetadata;
-    opponent: DeckPublicMetadata;
+    opponent: OpponentDeckPublicMetadata;
   };
   ownDeckGuideRef?: StandardDeckGuideRef;
   /** Only the assigned deck of a visible AI opponent. */

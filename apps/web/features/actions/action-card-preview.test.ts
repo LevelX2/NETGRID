@@ -11,7 +11,6 @@ function event(
     eventId: 3,
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "fnv1a:test",
     publicPayload: { actionType, ...payload },
   };
 }
@@ -63,7 +62,7 @@ describe("active card preview", () => {
 
   it("never derives a source from hidden cards, payment targets or unrelated reveals", () => {
     for (const entry of [
-      event("install_card", { actor: "corp", installedPositionKey: "slot" }),
+      event("install_card", { actor: "corp", installedPositionKey: "installed-position-v2:1" }),
       event("install_card", {
         redactedKind: "hidden_runner_resource",
         cardDefinitionId: 645,

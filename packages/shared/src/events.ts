@@ -2,6 +2,7 @@ import type { EventVisibilityClass } from "./event-windows";
 import type { Side, CounterType, DamageType, Winner } from "./game-types";
 import type {
   CardInstanceId,
+  PublicInstallationRef,
   CardDefinitionId,
   RunId,
   TraceId,
@@ -470,10 +471,11 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   installPlacement?: "ice" | "root";
   /** The installed root card identity was exposed, rather than merely installed. */
   corpRootExposedOnInstall?: true;
-  /** Opaque stable anchor; never a CardInstanceId or card definition. */
-  installedPositionKey?: string;
+  /** Public name of the installation; never derived from the card. */
+  installedPositionKey?: PublicInstallationRef;
   runnerCostPenaltySupportWindowOpened?: boolean;
   runnerCostPenaltySupportWindowId?: RunnerPaymentWindowId;
+  /** Side-private projection for the payer; never part of the public event. */
   runnerCostPenaltySupportOriginalActionId?: string;
   hostedCreditsReserved?: boolean;
   hostedCreditsAfter?: number;
@@ -495,16 +497,20 @@ export type PublicGameEvent = {
   stateVersionBefore: number;
   stateVersionAfter: number;
   turnSerial?: number;
-  stateHashAfter: StateHash;
+  /** Undos accepted before this event. Together with the event ID it tells a
+   * replaced event from its successor. Assigned by the server. */
+  historyRevision?: number;
   visibilityClass?: EventVisibilityClass;
   publicPayload: PublicEventPayload;
 };
 
-/** Public event as the AI planner sees it. The state hash covers the seed and
- * every hidden card, so it stays with the Engine, replay and the chronicle. */
-export type AiPublicEvent = Omit<PublicGameEvent, "stateHashAfter">;
+/** Public event as the AI planner sees it. */
+export type AiPublicEvent = Omit<PublicGameEvent, "historyRevision">;
 
+/** Journal entry of the Engine. The state hash covers the seed and every
+ * hidden card, so it stays with the Engine, storage and replay checks. */
 export type GameEvent = PublicGameEvent & {
+  stateHashAfter: StateHash;
   // Persisted/local replay input is validated structurally at the replay edge;
   // malformed stored data must remain representable so it can be rejected.
   privatePayload?: Partial<Record<Side, Record<string, unknown>>>;

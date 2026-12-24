@@ -20,6 +20,7 @@ export function projectEngineEventToServerRecord(
   matchId: string,
   event: EngineEvent,
   hiddenInfoBarrier: boolean,
+  historyRevision: number,
 ): ServerEventRecord {
   return {
     eventId: event.eventId,
@@ -27,12 +28,17 @@ export function projectEngineEventToServerRecord(
     stateVersionBefore: event.stateVersionBefore,
     stateVersionAfter: event.stateVersionAfter,
     stateHashAfter: event.stateHashAfter,
-    publicPayload: projectEngineEventToPublicEvent(event),
+    publicPayload: {
+      ...projectEngineEventToPublicEvent(event),
+      historyRevision,
+    },
     privatePayloadLocalOnly: Boolean(event.privatePayload),
     hiddenInfoBarrier,
   };
 }
 
+/** The state hash stays in the record: as a checksum over the seed and every
+ * hidden card it would let a client test guesses about them. */
 export function projectEngineEventToPublicEvent(
   event: EngineEvent,
 ): PublicGameEvent {
@@ -44,7 +50,6 @@ export function projectEngineEventToPublicEvent(
     ...(Number.isSafeInteger(event.turnSerial) && (event.turnSerial ?? -1) >= 0
       ? { turnSerial: event.turnSerial }
       : {}),
-    stateHashAfter: event.stateHashAfter,
     ...(event.visibilityClass
       ? { visibilityClass: event.visibilityClass }
       : {}),

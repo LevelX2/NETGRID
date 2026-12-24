@@ -25,7 +25,6 @@ const event: PublicGameEvent = {
   type: "action",
   stateVersionBefore: 1,
   stateVersionAfter: 2,
-  stateHashAfter: "test",
   publicPayload: {
     actionType: "access_card",
     actor: "runner",

@@ -306,7 +306,10 @@ export function makeActionId(
   if (payload?.runnerInstallPaymentHostedCredits !== undefined)
     parts.push(String(payload.runnerInstallPaymentHostedCredits));
   if (payload?.breakerId) parts.push(String(payload.breakerId));
-  if (payload?.iceId) parts.push(String(payload.iceId));
+  // A look at a concealed ICE is offered before its identity is known.
+  if (payload?.approachedIceInstallation)
+    parts.push(String(payload.approachedIceInstallation));
+  else if (payload?.iceId) parts.push(String(payload.iceId));
   if (payload?.subroutineIndex !== undefined)
     parts.push(String(payload.subroutineIndex));
   if (payload?.subroutineId !== undefined)

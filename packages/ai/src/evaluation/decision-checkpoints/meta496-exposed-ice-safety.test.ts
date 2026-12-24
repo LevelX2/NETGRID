@@ -1,3 +1,4 @@
+import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
 import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { readFileSync } from "node:fs";
@@ -11,8 +12,10 @@ import { runnerExposedIceSafetyAssessment } from "../../runner/run-window/run-wi
 import { runnerKnownCardPositionDiagnosticsForMetrics } from "../../simulation/runner-known-card-position-diagnostics";
 
 const read = (name: string) =>
-  JSON.parse(
-    readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"),
+  withApproachedInstallations(
+    JSON.parse(
+      readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"),
+    ),
   );
 function checkpoint() {
   const native = read("meta496-g8-d106");

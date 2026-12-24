@@ -41,7 +41,6 @@ function render(
     type: row.payload.actionType,
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "fnv1a:fixture",
     publicPayload: {
       ...row.payload,
       ...override,

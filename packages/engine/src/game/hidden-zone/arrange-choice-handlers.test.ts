@@ -318,10 +318,11 @@ describe("hidden-zone arrange choice handlers", () => {
 
     startSuccessfulRunFortIceReorderChoice(host, source);
     expect(host.state.pendingChoice?.options[0]).toMatchObject({
+      id: "ice_r1.0",
       label: "ICE Position 1",
       publicLabel: "ICE Position 1",
     });
-    host.playerAction = playerAction([`card_${ice2}`, `card_${ice1}`]);
+    host.playerAction = playerAction(["ice_r1.1", "ice_r1.0"]);
     const result = handleHiddenZoneArrangeChoice(host);
 
     expect(result.handled).toBe(true);
