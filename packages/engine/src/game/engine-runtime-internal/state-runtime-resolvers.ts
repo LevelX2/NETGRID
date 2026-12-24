@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import {
   quoteRunnerStartCreditRefresh,
@@ -1266,8 +1267,8 @@ export function createStateRuntimeResolvers(
       remainingVirusCounters:
         totalCounters(state, "virus") + purgeableRunnerVirusCounterTotal(state),
     };
-    state.activeSide = choice.virusPurgePreservation.returnActiveSide;
     delete state.pendingChoice;
+    returnActingSide(state, choice.virusPurgePreservation.returnActiveSide);
   }
 
   function availableRunnerProgramInstallCredits(state: GameState): number {

@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import type { ChoiceRequest, GameState, LegalAction } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { applyCreditGain } from "./credit-gain";
@@ -58,7 +59,7 @@ export function resolveMaintenanceEntryCreditRewards(
     ];
   }
   if (pending.suspendedChoice) state.pendingChoice = pending.suspendedChoice;
-  state.activeSide = pending.returnActiveSide;
+  returnActingSide(state, pending.returnActiveSide);
   delete state.pendingMaintenanceEntryCreditRewards;
   return pending.suspendedChoice;
 }

@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import {
   canonicalCapabilityId,
@@ -231,10 +232,10 @@ export function resolveCorpProgramInstallMarker(
         : {}),
     },
   ];
-  state.activeSide = frame.resumeSide;
+  delete state.pendingChoice;
+  returnActingSide(state, frame.resumeSide);
   delete frame.resumeSide;
   frame.sources.shift();
-  delete state.pendingChoice;
 }
 
 export function quoteCorpProgramInstallMarkerTrash(

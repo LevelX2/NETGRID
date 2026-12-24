@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import { bindChoiceSource } from "@netgrid/shared";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
@@ -211,7 +212,7 @@ export function resolvePrintedDrawChoice(
     throw Error("printed_draw_selection_invalid");
   const returnSide = choice.printedSubroutineDraw!.returnActiveSide;
   delete state.pendingChoice;
-  state.activeSide = returnSide;
+  returnActingSide(state, returnSide);
   action.payload = {
     ...action.payload,
     sourceDefinitionId: choice.sourceCardDefinitionId!,

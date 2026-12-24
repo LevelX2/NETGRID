@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import type {
   CardInstanceId,
   GameState,
@@ -160,7 +161,7 @@ export function resolveCorpRootDepartureDiscard(
   ids.forEach((id) => discardHandCard(state, "corp", id));
   append(action, receipt, "discard_completed", ids.length);
   delete state.pendingChoice;
-  state.activeSide = receipt.resumeSide;
+  returnActingSide(state, receipt.resumeSide);
   removeReceipt(state);
 }
 
