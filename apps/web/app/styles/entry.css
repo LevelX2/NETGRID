@@ -202,10 +202,41 @@
     overflow-wrap: anywhere;
   }
 }
+/* Only the main-menu profile cell contains the separate session action. */
+.entryAccountActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px;
+  min-width: 0;
+}
+.entryTabs .entryLogout {
+  flex-direction: row;
+  border-color: #48717a;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+.entryTabs .entryLogout:focus-visible {
+  outline: 2px solid #65e9ce;
+  outline-offset: -2px;
+  background: #214554;
+  color: #fff;
+}
+.entryTabs .entryLogout:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 @media (width > 940px) {
   .entryTabs:has(.playerIdentity) {
     width: min(1100px, 100%);
     grid-template-columns: repeat(6, minmax(max-content, 1fr)) minmax(0, 1.65fr);
+  }
+  .entryTabs:has(.entryAccountActions) {
+    width: min(1200px, 100%);
+    grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 2.4fr);
+  }
+  .entryAccountActions .entryTab:first-child {
+    gap: 4px;
   }
   .entryTab:has(.playerIdentity) {
     white-space: nowrap;
@@ -216,6 +247,17 @@
   }
 }
 @media (max-width: 940px) {
+  .entryTabs .entryLogout {
+    padding-inline: 8px;
+    min-width: 36px;
+    flex-direction: row;
+  }
+  .entryLogoutLabel {
+    display: none;
+  }
+  .entryTabs:has(.entryAccountActions) {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.65fr);
+  }
   .entryTab .playerIdentity {
     --portrait-size: 20px;
   }
@@ -252,6 +294,18 @@
   .activeWorkspaceNav:not(.compact):has(> :nth-child(7)) > button:nth-child(5),
   .entryTabs .entryTab:nth-child(5) {
     grid-column: 2 / span 2;
+  }
+  .entryTabs:has(.entryAccountActions) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .entryTabs:has(.entryAccountActions) > .entryTab:nth-child(5) {
+    grid-column: span 2;
+  }
+  .entryTabs .entryAccountActions {
+    grid-column: span 4;
+  }
+  .entryAccountActions > .entryTab {
+    grid-column: auto;
   }
   .workspaceSurface .setupPanel > .tabs .tab {
     font-size: 13px;
