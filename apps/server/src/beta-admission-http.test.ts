@@ -138,6 +138,35 @@ async function fixture(
 }
 
 describe("private beta with isolated accounts and real HTTP/WS ports", () => {
+  it("persists validated interruption policy under admin permission", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-match-policy-"));
+    const f = await fixture(join(dir, "beta.sqlite"));
+    const admin = (settings: object, actor = f.admin) => f.call("/api/account/beta/admin", actor, {
+      action: "configure", settings,
+    });
+    try {
+      const initial = await admin({});
+      expect(initial.status).toBe(200);
+      expect((await initial.json()).settings).toMatchObject({
+        matchInterruptVisibilityMs: 30_000, humanAiPreparationTimeoutMs: 300_000,
+        humanAiRegularTimeoutMs: 86_400_000, humanHumanAbortAfterMs: 300_000,
+        humanHumanPauseTimeoutMs: 172_800_000, fullStorageReconnectGraceMs:300_000, matchInactivityWarningMs: 1_500_000,
+        matchInactivityTimeoutMs: 1_800_000, maxActiveMatchesPerAccount: 1,
+        maxStoredHumanMatchesPerHost: 5, maxStoredAiMatchesPerAccount: 1,
+      });
+      const update = { matchInterruptVisibilityMs: 15_000, humanAiPreparationTimeoutMs: 60_000,
+        humanHumanAbortAfterMs: 120_000, fullStorageReconnectGraceMs:90_000, maxStoredHumanMatchesPerHost: 3 };
+      expect((await admin(update, f.profiles[0]!)).status).toBe(403);
+      expect((await admin(update)).status).toBe(200);
+      for (const invalid of [{ matchInterruptVisibilityMs: 0 }, { humanHumanPauseTimeoutMs: 100_000 }, {fullStorageReconnectGraceMs:15_000}, {fullStorageReconnectGraceMs:172_800_000},
+        { matchInactivityWarningMs: 1_900_000 }, { maxActiveMatchesPerAccount: 101 }, { humanAiRegularTimeoutMs: 604_800_001 }])
+        expect((await admin(invalid)).ok).toBe(false);
+      await f.restart();
+      expect((await (await admin({})).json()).settings).toMatchObject(update);
+      expect((await (await admin({})).json()).settings.maxActiveMatchesPerAccount).toBe(1);
+    } finally { await f.handle.close(); await rm(dir, { recursive: true, force: true }); }
+  });
+
   it("shares update events without control data and distinguishes reconnects, reservations and lost access", async () => {
     let at: number | null = Date.now() + 120000;
     const f = await fixture(undefined, {
@@ -582,6 +611,37 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       await f.handle.close();
     }
   });
+  it("releases the human-AI match binding on unscored abort and expiry, not the existing beta seat", async () => {
+    let now = Date.parse("2026-12-24T12:00:00Z");
+    const f = await fixture(undefined, undefined, { now: () => new Date(now).toISOString() });
+    try {
+      const user = f.profiles[0]!;
+      await f.action(0, { action: "join" });
+      const game = { ...create, mode: "human_runner_vs_corp_ai", hostSide: "runner", aiPacingMode: "manual" };
+      async function start(isPublic: boolean) {
+        const response = await f.call("/api/matches", user, {...game,isPublic});
+        expect(response.status).toBe(201);
+        return response.json();
+      }
+      const first = await start(true);
+      expect(first.canAbortWithoutRating).toBe(true);
+      const aborted = await f.call(`/api/matches/${first.matchId}/abort`,user,{
+        side:"runner",sessionToken:first.hostSessionToken,knownMatchVersion:first.matchVersion,
+      });
+      expect(aborted.status).toBe(200);
+      expect((await aborted.json()).actorPayload.lifecycleResult.reason).toBe("match_aborted");
+      expect(await (await f.call("/api/account/beta",user)).json()).toMatchObject({state:"seated",matchId:null});
+      const second = await start(false);
+      await f.handle.service.setConnected(second.matchId,"runner",second.hostSessionToken,true);
+      await f.handle.service.setConnected(second.matchId,"runner",second.hostSessionToken,false);
+      now += 300_000;
+      await f.handle.service.advanceHumanAiPresence(second.matchId);
+      expect(await (await f.call("/api/account/beta",user)).json()).toMatchObject({state:"seated",matchId:null});
+      expect(await f.accountStatistics.gameResultsForAccount(user.account.accountId)).toEqual([]);
+      expect((await start(true)).matchId).not.toBe(second.matchId);
+    } finally { await f.handle.close(); }
+  });
+
   it("switches new AI-vs-AI games off without touching running ones or games against the AI", async () => {
     const f = await fixture();
     try {

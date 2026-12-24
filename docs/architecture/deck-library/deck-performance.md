@@ -78,6 +78,12 @@ und Serien gehören in die Auswertung außerhalb der Spieloberfläche.
 
 ## Deckleistung nach Spielende
 
+Wertungsfrei abgebrochene Mensch-gegen-KI-Partien werden wie andere
+unterbrochene Verläufe höchstens als technische `interrupted`-Beobachtung
+gesichert; die Deckwertungsstichproben verwenden ausschließlich tatsächlich
+beendete (`finished`) Spiele. Frühere Deck- oder Serienwertungen bleiben
+unverändert.
+
 „Deckleistung“ im Ergebnisdialog öffnet zunächst den bisherigen Durchschnitt.
 „Vergleich mit dieser Partie“ zeigt je Kennzahl zwei Balken übereinander.
 Oben steht der bisherige Durchschnitt (blau schraffiert), unten der Wert

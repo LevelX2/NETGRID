@@ -243,6 +243,22 @@
       "save": "Meldung speichern",
       "remove": "Meldung zurücknehmen",
       "confirmRemove": "Die aktuelle Servermeldung für alle Spieler zurücknehmen?"
+    },
+    "interruption": {
+      "title": "Spielunterbrechungen",
+      "help": "Änderungen gelten nur für neue Unterbrechungen; bereits zugesagte Fristen bleiben unverändert. Alle Zeiten in Sekunden.",
+      "matchInterruptVisibilityMs": "Öffentliche Anzeige und Zuschauen ausblenden nach",
+      "humanAiPreparationTimeoutMs": "Mensch/KI: Frist vor der ersten regulären Aktion",
+      "humanAiRegularTimeoutMs": "Mensch/KI: Frist nach der ersten regulären Aktion",
+      "humanHumanAbortAfterMs": "Mensch/Mensch: wertungsfreier Abbruch nach",
+      "humanHumanPauseTimeoutMs": "Mensch/Mensch: Fortsetzungsfrist",
+      "matchInactivityWarningMs": "Inaktivitätswarnung nach",
+      "matchInactivityTimeoutMs": "Inaktivitätsunterbrechung nach",
+      "maxActiveMatchesPerAccount": "Aktive Partien je Konto",
+      "maxStoredHumanMatchesPerHost": "Gespeicherte Mensch-Partien je Gastgeber",
+      "maxStoredAiMatchesPerAccount": "Gespeicherte KI-Partien je Konto",
+      "order": "Sichtgrenze vor Abbruch- und Fortsetzungsfristen; Warnung vor Unterbrechung.",
+      "fullStorageReconnectGraceMs": "Rückkehrfrist bei vollem Spielspeicher"
     }
   },
   "MatchRail": {
@@ -800,6 +816,8 @@
       "forfeitTitle": "Spiel aufgeben",
       "forfeit": "Aufgeben",
       "cancelSimulationTitle": "KI-gegen-KI-Simulation abbrechen",
+      "abortMatch": "Spiel abbrechen",
+      "abortMatchTitle": "Spiel ohne Wertung abbrechen",
       "cancelSimulation": "Simulation abbrechen"
     },
     "undo": {
@@ -1371,6 +1389,8 @@
       "latest": "Letztes Spiel fortsetzen",
       "latestLobby": "Letzte Lobby",
       "running": "Lobbys und laufende Spiele",
+      "interrupted": "Unterbrochen",
+      "resumeUntil": "Fortsetzbar bis {date}",
       "noneActive": "Keine offenen Lobbys oder laufenden Spiele.",
       "waitingForPlayer": "Wartet auf Mitspieler",
       "openLobby": "Zur Lobby",
@@ -3206,6 +3226,7 @@
       },
       "signedIn": "Angemeldet",
       "interrupted": "Verbindung zur Partie unterbrochen",
+      "matchInterrupted": "Spiel unterbrochen",
       "serverUnavailable": "Server nicht erreichbar"
     }
   },
@@ -3418,6 +3439,13 @@
     "paymentUsing": "{action} wird für diese Zahlung verwendet.",
     "paymentNeedsDecision": "Die Zahlung braucht eine weitere Entscheidung. Bitte wähle im Zahlungsfenster.",
     "paymentContinued": "Die vorgemerkte Bankfähigkeit wurde genutzt; die Zahlung wird fortgesetzt.",
+    "abortMatchTitle": "Spiel ohne Wertung abbrechen?",
+    "abortMatchMessage": "Das Spiel wird ohne Sieg, Niederlage oder Wertung beendet. Möchtest du es abbrechen?",
+    "abortMatchConfirm": "Ohne Wertung abbrechen",
+    "matchAborted": "Das Spiel wurde ohne Wertung abgebrochen.",
+    "matchOfflineTimeout": "Das Spiel wurde nach Ablauf der Fortsetzungsfrist ohne Wertung beendet.",
+    "matchAbortFailed": "Das Spiel konnte nicht ohne Wertung abgebrochen werden.",
+    "matchAbortUnavailable": "Der Abbruch ohne Wertung ist nicht mehr möglich. Der Spielstand hat sich geändert.",
     "matchCancelFailed": "Match konnte nicht abgebrochen werden.",
     "simulationCancelled": "Simulation abgebrochen. Der letzte echte Spielzustand bleibt sichtbar; es wurde kein Sieger erzeugt.",
     "aiFailureEnded": "Das Spiel wurde wegen eines KI-Fehlers ohne Wertung beendet.",
@@ -3556,6 +3584,8 @@
     "noMatch": "Kein Spiel ausgewählt.",
     "loading": "Spiel wird geladen …",
     "unavailable": "Dieses Spiel läuft nicht mehr, ist nicht öffentlich oder lässt keine Zuschauer zu.",
+    "interrupted": "Unterbrochen",
+    "matchInterrupted": "Das Spiel ist unterbrochen. Zuschauen ist erst nach der Rückkehr des Spielers wieder möglich.",
     "connectionLost": "Verbindung unterbrochen. Die Ansicht wird automatisch erneut geladen …",
     "ended": "Das Spiel ist beendet.",
     "handCount": "Hand: {count} von {limit}",
@@ -5102,6 +5132,7 @@
     "lobbyNotAvailable": "Diese Lobby ist nicht mehr verfügbar.",
     "lobbyNotReady": "Die Lobby ist noch nicht startbereit.",
     "matchActive": "Das Match ist bereits aktiv.",
+    "matchAbortUnavailable": "Der Abbruch ohne Wertung ist nicht mehr möglich. Der Spielstand hat sich geändert.",
     "matchNotActive": "Das Match ist noch nicht aktiv.",
     "matchNotCancellable": "Dieses Match kann nicht abgebrochen werden.",
     "matchNotLeavable": "Dieses Match kann nicht verlassen werden.",
@@ -5124,7 +5155,12 @@
     "undoBlocked": "Diese Aktion kann wegen verdeckter Informationen nicht zurückgenommen werden.",
     "undoNotAvailable": "Für diese Aktion ist kein Undo verfügbar.",
     "wrongSession": "Diese Session darf diese Aktion nicht ausführen.",
-    "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe."
+    "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe.",
+    "matchPauseUnavailable": "Eine Pause ist in diesem Spielstand nicht möglich.",
+    "matchStorageLimit": "Das Speicherkontingent für Partien ist voll.",
+    "matchResumeUnavailable": "Die Partie kann nicht mehr fortgesetzt werden.",
+    "matchResumeBusy": "Das Gegenüber oder dein Konto ist bereits in einer anderen Partie beschäftigt.",
+    "matchResumeOffline": "Es fehlt eine aktuelle bestätigte Verbindung des Gegenübers."
   },
   "CardSets": {
     "cardCount": "{count, plural, one {# Karte} other {# Karten}}",
@@ -5181,5 +5217,43 @@
     "aiWarning": "Dein Spielerplatz wird bald freigegeben. Spiele eine Aktion, um ihn zu behalten. Die Partie bleibt fortsetzbar.",
     "idleWarning": "Dein Spielerplatz wird bald wegen Inaktivität freigegeben.",
     "presence": "Ich bin noch da"
+  },
+  "MatchInterruption": {
+    "partie": "Partie",
+    "requestPause": "Pause anfragen",
+    "title": "Spielunterbrechung",
+    "disconnectGrace": "Die Spielverbindung der Gegenseite fehlt",
+    "clockFrozen": "Uhren eingefroren",
+    "clockRuns": "Spieluhren nicht eingefroren",
+    "resumeUntil": "Fortsetzen bis {date}",
+    "activeHold": "Der Spielspeicher ist voll. Bis zum angezeigten Ablauf bleibt der aktive Platz belegt. Wird vorher kein Speicherplatz frei und ihr setzt nicht fort, endet die Partie ohne Wertung.",
+    "technicalClock": "Technische Unterbrechungen halten ein Zeitlimit nicht an. Ein bereits eingetretener Zeitablauf hat Vorrang.",
+    "abortAfter": "Abbruch ohne Wertung möglich in",
+    "abort": "Ohne Wertung abbrechen",
+    "overview": "Zur Übersicht",
+    "pauseRequested": "Du hast eine Pause für {duration} angefragt.",
+    "pauseOffered": "Dein Gegenüber schlägt eine Pause für {duration} vor.",
+    "pauseClockHelp": "Bei Annahme wird die Partie gespeichert und beide Spieluhren eingefroren. Bis dahin laufen die Uhren weiter.",
+    "withdraw": "Zurücknehmen",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "inactivityWarning": "Du hast eine ausstehende Entscheidung. Unterbrechung in",
+    "stillHere": "Ich bin noch da",
+    "capacity": "Aktiv {active}/{activeLimit} · Gespeichert als Gastgeber {human}/{humanLimit} · Gegen KI {ai}/{aiLimit}",
+    "resuming": "Fortsetzung läuft …",
+    "resume": "Fortsetzen",
+    "resumedByOpponent": "{name} hat die Partie fortgesetzt.",
+    "reason": {
+      "offline": "Verbindungsverlust",
+      "agreed_pause": "Vereinbarte Pause",
+      "inactivity": "Inaktivität"
+    },
+    "opponent": "Dein Gegenüber",
+    "resumePending": "Warte auf die bestätigten Spielverbindungen. Die Partie ist bis dahin gespeichert.",
+    "fullStorageWarning": "Du hast bereits {count} Partien gespeichert. Bei einem Verbindungsabbruch bleiben dir {duration} zur Rückkehr. Wird bis dahin kein Speicherplatz frei und ihr setzt die Partie nicht fort, endet sie ohne Wertung.",
+    "unratedReason": {
+      "match_aborted": "Ohne Wertung abgebrochen",
+      "match_offline_timeout": "Fortsetzungsfrist abgelaufen · ohne Wertung"
+    }
   }
 }
