@@ -170,12 +170,16 @@ Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 | nginx          | 127.0.0.1:18443               | VPS-interner Healthcheck und Weiterleitung                          |
 | netgrid-web    | 127.0.0.1:19124               | Next.js, Kartenkatalog, Kartenbilder und Deckeditor                 |
 | netgrid-server | 127.0.0.1:19125               | Spiel, Konten, Standarddecks, Replays und `/ws`                     |
+| Postfix        | 127.0.0.1:25 und 95.111.247.158:25 | Lokaler Systemmailversand und begrenzter öffentlicher Mailempfang |
+| Postfix        | 95.111.247.158:587             | Authentifizierter Kontaktmailversand mit STARTTLS                   |
 
-Die drei Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
+Die Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
 für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://netgrid-game.de`.
 Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
 Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
-Die Firewall erlaubt SSH, HTTP und HTTPS.
+Die Firewall erlaubt SSH, HTTP und HTTPS sowie SMTP auf der öffentlichen
+IPv4-Adresse für den begrenzten Mailempfang. Port 587 ist auf `eth0` für den
+authentifizierten Kontaktmailversand freigegeben.
 
 Für den [Ticketversand](../architecture/live-match/github-bug-reporting-plan.md)
 gilt auf dem VPS zusätzlich die Netzsperre von `netgrid-server.service`.
@@ -899,15 +903,139 @@ Versionswechsel neu starten. Ohne diese Einstellungen bleibt der Versand
 ausgeschaltet. Die [Bedienung und SMTP-Optionen](account-alpha-operations.md#einladungen-per-e-mail)
 gelten auch für andere Betreiber.
 
-Postfix nimmt auf diesem VPS nur lokal über IPv4 an. Er übergibt die Mail
-an OpenDKIM (Selektor `ng202612`) und stellt extern über TLS zu.
+Der SMTP-Zugang für Systemmails nimmt auf diesem VPS nur lokal über IPv4 an.
+Er übergibt die Mail an OpenDKIM (Selektor `ng202612`) und stellt extern über TLS zu.
 Für die Betriebsprüfung `systemctl is-active postfix@- opendkim`,
 `postfix check`, `opendkim-testkey -d netgrid-game.de -s ng202612 -vvv`
 und `postqueue -p` verwenden. Bei Problemen die lokalen Mailprotokolle
 prüfen. Postfix ordnet lokal erzeugte Rückläufer dem Dienstkonto
-`netgrid` zu. Spätere externe Unzustellbarkeitsmeldungen können über den
-rein lokalen SMTP-Port nicht eingehen. Keine öffentlichen SMTP-Ports für
-den Einladungsversand öffnen.
+`netgrid` zu. Der öffentliche Empfang ist ein separat eingeschränkter
+SMTP-Dienst; er erlaubt keinen externen Versand von Einladungen oder
+anderen Nachrichten an beliebige Empfänger.
+
+### Öffentlicher Empfang und Kontaktweiterleitung
+
+`info@netgrid-game.de` ist als reine Weiterleitung an das private Gmail-Konto
+des Betreibers eingerichtet. Das konkrete Ziel steht ausschließlich auf dem
+VPS in `/etc/postfix/contact-aliases`; keine private Zieladresse in das
+Repository übernehmen. Nach Änderungen
+`postmap hash:/etc/postfix/contact-aliases`, `postfix check` und
+`postfix reload` ausführen. `virtual_alias_maps` bindet diese Tabelle ein. Ein
+eigenes IMAP-Postfach ist nicht eingerichtet. Der SMTP-Versand als
+`info@netgrid-game.de` ist über den unten beschriebenen Submission-Zugang
+eingerichtet.
+Weitergeleitete Nachrichten erscheinen im Gmail-Konto und sind damit für
+die bestehende persönliche Mail-Abfrage erreichbar. Antworten aus Gmail
+verwenden ohne gesondert eingerichtete Absenderidentität die private Adresse.
+
+Der DNS-MX zeigt auf `mail.netgrid-game.de`. Der öffentliche IPv4-Listener
+steht in `master.cf` unter `95.111.247.158:smtp`, verwendet das zugehörige
+Let's-Encrypt-Zertifikat und prüft eingehende Nachrichten mit Rspamd.
+`/etc/postfix/beta-recipients` erlaubt die Kontaktadresse, die bestehende
+Adresse `betatest@netgrid-game.de` und gültige SRS-Rückläufer. Die Beta-Adresse
+bleibt auf ausdrücklichen Nutzerwunsch erhalten; ihre bisherige Maildir-
+Zustellung über `beta-mailboxes` und `beta-transport` bleibt bestehen.
+`reject_unauth_destination` verhindert ein offenes Relay.
+`reject_unlisted_recipient` vor der Empfängerfreigabe weist unbekannte
+Empfänger und ungültige SRS-Adressen schon bei `RCPT TO` ab. Seit dem
+ausdrücklichen Folgeauftrag gilt für Empfang und Submission ein Limit von
+**10.000.000 Bytes pro Nachricht** einschließlich Headern und kodierten
+Anhängen. Dazu sind `message_size_limit` in `main.cf` und die Overrides
+beider öffentlichen Dienste in `master.cf` gleich gesetzt. Die maximale
+Größe eines unkodierten Anhangs liegt durch die MIME-/Base64-Kodierung
+darunter. Die sonstigen bisherigen Grenzen bleiben erhalten.
+
+PostSRSd übernimmt die Umschreibung des SMTP-Absenders bei extern eingehenden
+Nachrichten und die Auflösung gültiger Rückläufer. Die Standardkomponente
+lauscht ausschließlich auf `127.0.0.1:10001` und `127.0.0.1:10002`.
+`beta-cleanup` bindet die Sender- und Empfänger-Canonical-Maps nur für den
+externen Empfang ein, mit den Klassen `envelope_sender` und
+`envelope_recipient`. Sichtbare Absender, Empfänger und bestehende
+DKIM-Signaturen bleiben dadurch erhalten; der lokale Systemmailpfad
+verwendet diese Umschreibung nicht. `local_recipient_maps` ergänzt die
+SRS-Rückwärtsprüfung. Dienstkonfiguration und automatisch erzeugtes Secret
+verbleiben unter `/etc/default/postsrsd` und `/etc/postsrsd.secret` auf dem VPS.
+
+Gezielte Betriebsprüfung:
+
+- `postfix check`, `postqueue -p` und
+  `systemctl is-active postfix@- postsrsd rspamd opendkim` prüfen.
+- Von außerhalb STARTTLS mit gültigem Hostnamen-Zertifikat und die Annahme
+  der beiden freigegebenen Adressen prüfen. Unbekannte Empfänger, ungültige
+  SRS-Rückläufer und fremde Relay-Ziele müssen abgewiesen werden.
+- SRS-Vorwärts- und Rückwärtsabbildung mit synthetischen Adressen über
+  `postmap -q` prüfen. Keine echten fremden Rückläufer erzeugen.
+- Eine technische Testmail an `info@netgrid-game.de` senden und sowohl
+  `status=sent` im Postfix-Journal als auch den Eingang im Ziel-Gmail-Konto
+  bestätigen. Spamordner mitprüfen. Die Einrichtung wurde am 24.12.2026
+  über den öffentlichen SMTP-Zugang bis zum Gmail-Posteingang nachgewiesen;
+  anschließend war die Mailwarteschlange leer.
+
+Vor der Einrichtung wurden die betroffenen Postfix-Dateien und die
+PostSRSd-Voreinstellungen unter `/etc/postfix/before-contact.20261224-005200`
+gesichert. Kontaktweiterleitung und öffentlicher Empfang liegen außerhalb
+der Releaseverzeichnisse und benötigen kein NETGRID-Deployment.
+
+### Kontaktmail aus Gmail versenden
+
+Der Submission-Dienst `95.111.247.158:submission` auf Port 587 verlangt
+STARTTLS mit gültigem Zertifikat für `mail.netgrid-game.de` und danach
+SMTP-Authentifizierung. Vor TLS wird AUTH nicht angeboten. Ohne Anmeldung
+wird kein Empfänger zugelassen. `/etc/postfix/contact-sender-logins` bindet
+den SASL-Benutzer `info@netgrid-game.de` an genau diese Envelope-Absenderadresse;
+`reject_authenticated_sender_login_mismatch` weist andere Absender zurück.
+Der lokale Einladungsversand und der öffentliche Empfang auf Port 25
+verwenden weiterhin ihre eigenen Zugriffsregeln.
+
+Cyrus SASL prüft PLAIN/LOGIN innerhalb der TLS-Verbindung über die
+Konfiguration `/etc/postfix/sasl/smtpd.conf` und die Datenbank
+`/etc/postfix/sasl/sasldb2` (`root:postfix`, Modus `0640`). Ein zusätzlicher
+`saslauthd`-Dienst ist dafür nicht erforderlich. Der Submission-Dienst läuft
+ohne chroot und erreicht den vorhandenen OpenDKIM-Socket über seinen
+absoluten Pfad. Die SASL-Makros werden an OpenDKIM übergeben, sodass der
+authentifizierte Kontaktversand mit dem vorhandenen Selektor `ng202612`
+signiert wird. Die SMTP-Zugangsdaten liegen auf dem VPS in
+`/etc/postfix/sasl/contact-gmail.json` (`root:root`, Modus `0600`). Zusätzlich
+ist auf ausdrückliche Nutzerfreigabe eine lokale Einrichtungsdatei mit
+Passwort und Gmail-Anleitung angelegt. Ihre Zugriffsrechte sind auf das
+Windows-Konto des Betreibers und SYSTEM begrenzt; die Vererbung ist
+deaktiviert und die Rechte wurden geprüft. Diese Datei bleibt außerhalb
+des Repositorys. Keine Passwörter in Repository, normale Protokolle oder
+öffentliche Ausgaben übernehmen.
+
+**Gmail-Anbindung noch offen:** Der SMTP-Zugang ist eingerichtet und geprüft.
+Der Gmail-Connector kann Absenderidentitäten nur auflisten; die verfügbare
+Browsersteuerung blockiert Firefox wegen fehlender URL-Policy-Unterstützung.
+Die Identität ist daher im Gmail-Konto noch nicht hinzugefügt oder bestätigt.
+Für die manuelle Einrichtung unter **Einstellungen → Konten und Import →
+Senden als → Weitere E-Mail-Adresse hinzufügen** die folgenden Angaben nutzen:
+
+| Einstellung | Wert |
+| --- | --- |
+| Name | NETGRID |
+| E-Mail-Adresse und Antwortadresse | `info@netgrid-game.de` |
+| SMTP-Server | `mail.netgrid-game.de` |
+| Port und Verbindung | `587`, TLS/STARTTLS |
+| Benutzername | `info@netgrid-game.de` |
+| Passwort | Geschützte Zugangsdaten auf dem VPS; nicht hier dokumentieren |
+
+Die Bestätigungsmail an `info@netgrid-game.de` erreicht das eingerichtete
+Gmail-Ziel. Nach Bestätigung **Von derselben Adresse antworten, an die die
+Nachricht gesendet wurde** auswählen und die Antwortadresse der neuen
+Identität prüfen. Die private Gmail-Adresse bleibt Standard für neue private
+Nachrichten; für neue Kontaktmails die NETGRID-Adresse im Von-Feld wählen.
+Die Verifikation abschließend mit der Gmail-Absenderliste und einer
+Testantwort aus Gmail prüfen.
+
+Am 24.12.2026 wurden von außerhalb TLS-Pflicht, verweigerte Anmeldung mit
+falschem Passwort, verweigerter Versand ohne Anmeldung und die Absenderbindung
+geprüft. Eine authentifiziert eingereichte Testmail kam im Gmail-Posteingang
+mit `spf=pass`, `dkim=pass` und `dmarc=pass` an. Beide öffentlichen Dienste
+melden das neue Größenlimit; die SMTP-Größenangabe von genau 10.000.000 Bytes
+wird angenommen, 10.000.001 Bytes werden mit 552 abgewiesen. Dabei wurde
+keine Nachricht mit voller Grenzgröße übertragen. Die vorherigen
+Postfix-Konfigurationen liegen unter
+`/etc/postfix/before-gmail-submission.20261224-010447`.
 
 ### Aufbewahrung technischer Mailprotokolle auf dem VPS
 
