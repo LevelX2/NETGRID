@@ -236,6 +236,32 @@ describe("complete bilingual card text", () => {
     expect(publicFields).toEqual(originalFields);
   });
 
+  it("keeps independent mechanical price changes visible despite identical editions", () => {
+    const original = finalizeCardSpec(bilingualCardSpec());
+    const changed = bilingualCardSpec();
+    changed.engine.characteristics.playCost = { kind: "fixed", credits: 2 };
+    const revised = finalizeCardSpec(changed);
+    const baseline = cardSectionFingerprints(original);
+    const actual = cardSectionFingerprints(revised);
+    expect(actual.cardRulesFingerprint).not.toBe(baseline.cardRulesFingerprint);
+    expect({
+      ...actual,
+      cardRulesFingerprint: baseline.cardRulesFingerprint,
+    }).toEqual(baseline);
+    expect(projectPublicCard(revised, actual).localizations).toEqual(
+      projectPublicCard(original, baseline).localizations,
+    );
+    for (const projected of [
+      projectEngineCard(revised, actual),
+      projectPlanningCard(revised, actual, resolveCapabilityId),
+    ]) {
+      expect(projected.engine.characteristics.playCost).toEqual({
+        kind: "fixed",
+        credits: 2,
+      });
+    }
+  });
+
   it.each<[string, string]>([
     ["identity.title", "New primary name"],
     ["text.rulesText", "Gain one credit."],

@@ -48,6 +48,44 @@ describe("standard deck guides", () => {
     });
   });
 
+  it("selects only the requested deck's guide even when another deck uses the same key card", () => {
+    const expected = guide();
+    const foreign = guide({ standardDeckId: "standard_runner_other" });
+    const input = {
+      deck,
+      currentAnalysisHash: analysisHash,
+      currentAnalysisInputHash: analysisInputHash,
+    };
+    expect(resolveStandardDeckGuide({ ...input, manifest: manifest([foreign]) }))
+      .toEqual({ status: "missing", reasons: ["standard_deck_guide_missing"] });
+    expect(resolveStandardDeckGuide({
+      ...input,
+      manifest: manifest([foreign, expected]),
+    })).toEqual({ status: "available", guide: expected, reasons: [] });
+  });
+
+  it("detects an actual deck quantity change even if the deck revision was not updated", () => {
+    const changed = structuredClone(deck);
+    changed.cards[0]!.quantity += 1;
+    const input = { manifest: manifest([guide()]), currentAnalysisHash: analysisHash };
+    expect(resolveStandardDeckGuide({ ...input, deck: changed })).toEqual({
+      status: "stale",
+      reasons: ["standard_deck_guide_deck_stale"],
+    });
+    expect(resolveStandardDeckGuide({ ...input, deck }).status).toBe("available");
+  });
+
+  it("rejects a foreign key card on its own rather than relying on malformed prose", () => {
+    const invalid = guide();
+    invalid.contentByLocale.en.keyCards[0]!.cardId = 929;
+    expect(resolveStandardDeckGuide({ deck, manifest: manifest([invalid]) })).toEqual({
+      status: "invalid",
+      reasons: ["standard_deck_guide_key_card_not_in_deck"],
+    });
+    expect(resolveStandardDeckGuide({ deck, manifest: manifest([guide()]) }).status)
+      .toBe("available");
+  });
+
   it("keeps a missing guide as a non-throwing maintenance state", () => {
     expect(resolveStandardDeckGuide({ deck, manifest: manifest([]) })).toEqual({
       status: "missing",

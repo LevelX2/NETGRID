@@ -98,8 +98,28 @@ describe("build-time full-card encoding", () => {
       const file = path.join(dir, "card.webp");
       const webp = await encodeFullCardImage(await sourcePng());
       await writeCardImageAtomically(file, webp);
-      await writeCardImageAtomically(file, webp);
       expect(await readFile(file)).toEqual(webp);
+      const nextPng = await sharp({
+        create: {
+          width: 756,
+          height: 1056,
+          channels: 3,
+          background: "#1584a3",
+        },
+      })
+        .png()
+        .toBuffer();
+      const replacement = await encodeFullCardImage(nextPng);
+      expect(replacement.equals(webp)).toBe(false);
+      await writeCardImageAtomically(file, replacement);
+      const persisted = await readFile(file);
+      expect(persisted.equals(replacement)).toBe(true);
+      await expect(validateFullCardImage(persisted)).resolves.toBeUndefined();
+      expect(
+        (await sharp(persisted).ensureAlpha().raw().toBuffer()).equals(
+          await sharp(nextPng).ensureAlpha().raw().toBuffer(),
+        ),
+      ).toBe(true);
       expect(await readdir(dir)).toEqual(["card.webp"]);
     } finally {
       await rm(dir, { recursive: true, force: true });

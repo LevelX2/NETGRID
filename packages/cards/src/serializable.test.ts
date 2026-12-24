@@ -90,6 +90,12 @@ describe("strict serializable contract", () => {
     expect(() =>
       assertStrictlySerializable({ left: shared, right: shared }),
     ).not.toThrow();
+    expect(
+      JSON.parse(canonicalSerialize({ left: shared, right: shared })),
+    ).toEqual({
+      left: { value: 1 },
+      right: { value: 1 },
+    });
   });
 });
 
@@ -134,5 +140,20 @@ describe("deep freeze", () => {
     expect(() => deepFreezeSerializable(invalid)).toThrow();
     expect(Object.isFrozen(valid)).toBe(false);
     expect(Object.isFrozen(invalid)).toBe(false);
+
+    // A deeply nested invalid field must be diagnosed before freezing any
+    // earlier sibling or ancestor, not just before freezing the invalid leaf.
+    const sibling = { value: 1 };
+    const invalidChild = { value: undefined };
+    const children = [sibling, invalidChild];
+    const nested = { children };
+    expect(() => deepFreezeSerializable(nested)).toThrowError(
+      expect.objectContaining({
+        code: "undefined_value",
+        path: "$.children[1].value",
+      }),
+    );
+    for (const value of [nested, children, sibling, invalidChild])
+      expect(Object.isFrozen(value)).toBe(false);
   });
 });

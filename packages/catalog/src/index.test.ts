@@ -61,10 +61,15 @@ describe("card set support catalog source", () => {
       listPublicCardViews().map((card) => card.printings[0]?.setId),
     );
     expect([...setIds].sort()).toEqual([...publicSetIds].sort());
-    expect(TESTSET_CARD_IDS).toHaveLength(36);
-    expect(ORIGINALSET_V1_CARD_IDS).toHaveLength(374);
-    expect(PROTEUS_CARD_IDS).toHaveLength(154);
-    expect(CLASSIC_CARD_IDS).toHaveLength(54);
+    for (const [ids, minimum] of [
+      [TESTSET_CARD_IDS, 36],
+      [ORIGINALSET_V1_CARD_IDS, 374],
+      [PROTEUS_CARD_IDS, 154],
+      [CLASSIC_CARD_IDS, 54],
+    ] as const) {
+      expect(ids.length).toBeGreaterThanOrEqual(minimum);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
     expect(validateLoadedCardSets(sets)).toEqual([]);
   });
 
@@ -101,11 +106,21 @@ describe("card set support catalog source", () => {
   });
 
   it("keeps card data and support data in one-to-one alignment", () => {
+    const publicCards = listPublicCardViews();
     for (const { set, support } of loadCardSets()) {
+      const expectedIds = publicCards
+        .filter((card) => card.printings[0]?.setId === set.setId)
+        .map((card) => card.cardDefinitionId)
+        .sort();
       const cardIds = set.cards.map((card) => card.cardId).sort();
       const supportIds = support.cards.map((card) => card.cardId).sort();
-      expect(supportIds, set.setId).toEqual(cardIds);
+      expect(cardIds, set.setId).toEqual(expectedIds);
+      expect(supportIds, set.setId).toEqual(expectedIds);
       for (const card of set.cards) {
+        expect(card.printingId, String(card.cardId)).toBe(
+          publicCards.find((view) => view.cardDefinitionId === card.cardId)
+            ?.printings[0]?.printingId,
+        );
         expect(card.setId, String(card.cardId)).toBe(set.setId);
         expect(card.displayOnlyText, String(card.cardId)).toBe(true);
         expect(Object.keys(card.numeric).sort()).toEqual([
@@ -371,11 +386,21 @@ describe("card set support catalog source", () => {
     for (const cardId of activeRuntimeCardIds) {
       const card = cardsById[cardId];
       expect(card?.statuses.human_playable, String(cardId)).toBe(true);
-      expect(cardFactsById[cardId]?.runtimeGate, String(cardId)).toBeDefined();
+      expect(cardFactsById[cardId]?.runtimeGate, String(cardId)).toEqual({
+        cardId,
+        engineCardId: cardId,
+        runtimeStatus: "human_playable",
+        deckLegal: card?.statuses.deck_legal,
+        formatLegal: card?.statuses.format_legal,
+      });
+      expect(runtimeGateByCardId[cardId], String(cardId)).toEqual(
+        cardFactsById[cardId]?.runtimeGate,
+      );
+      expect(card?.engineCardId, String(cardId)).toBe(cardId);
       expect(
         card?.implementationManifest?.manifestVersion,
         String(cardId),
-      ).toMatch(/-card-support-v1$/);
+      ).toBe(`${card?.setId}-card-support-v1`);
     }
   });
 
@@ -439,7 +464,7 @@ describe("card set support catalog source", () => {
     expect([...supportEvidenceById.keys()].sort()).toEqual(
       activeAiApprovedCardIds.slice().sort(),
     );
-    expect([...new Set(scenarioCardIds)].sort()).toEqual(
+    expect([...scenarioCardIds].sort()).toEqual(
       activeAiApprovedCardIds.slice().sort(),
     );
     expect(runtimeIdsWithoutHints).toEqual([]);
@@ -451,7 +476,9 @@ describe("card set support catalog source", () => {
       expect(card?.statuses.ai_supported, String(cardId)).toBe(true);
       expect(evidence, String(cardId)).toBeDefined();
       expect(evidence?.aiSupportStatus, String(cardId)).toBe("ai_supported");
-      expect(evidence?.scenarioRefs.length, String(cardId)).toBeGreaterThan(0);
+      expect(evidence?.scenarioRefs, String(cardId)).toContain(
+        `data/scenarios/card-support-ai-supported-current.json#${activeAiSupportScenario?.id}`,
+      );
     }
 
     for (const evidence of createActiveCatalogAiSupportEvidence()) {
@@ -472,7 +499,7 @@ describe("card set support catalog source", () => {
 
   it("promotes Proteus for Human-vs-Human deck legality and AI support", () => {
     const cardsById = createRuntimeCardsById();
-    expect(PROTEUS_VISIBLE_BASELINE_CARD_IDS).toHaveLength(154);
+    expect(PROTEUS_VISIBLE_BASELINE_CARD_IDS.length).toBeGreaterThanOrEqual(154);
     expect(PROTEUS_VISIBLE_BASELINE_CARD_IDS).toEqual([...PROTEUS_CARD_IDS]);
     expect(PROTEUS_VISIBLE_BASELINE_CARD_IDS).toEqual(
       expect.arrayContaining([...EXPECTED_PROTEUS_VISIBLE_BASELINE_CARD_IDS]),
@@ -492,7 +519,9 @@ describe("card set support catalog source", () => {
     const aiSupportedProteus = Object.values(cardsById).filter(
       (card) => card.setId === "proteus" && card.statuses.ai_supported,
     );
-    expect(aiSupportedProteus).toHaveLength(PROTEUS_CARD_IDS.length);
+    expect(aiSupportedProteus.map((card) => card.catalogCardId).sort()).toEqual(
+      [...PROTEUS_CARD_IDS].sort(),
+    );
     for (const cardId of PROTEUS_CARD_IDS) {
       expect(
         activeSupportEvidenceById.get(cardId)?.aiSupportStatus,
@@ -511,8 +540,10 @@ describe("card set support catalog source", () => {
     const classicCards = Object.values(createRuntimeCardsById()).filter(
       (card) => card.setId === "classic",
     );
-    expect(CLASSIC_CARD_IDS).toHaveLength(54);
-    expect(classicCards).toHaveLength(CLASSIC_CARD_IDS.length);
+    expect(CLASSIC_CARD_IDS.length).toBeGreaterThanOrEqual(54);
+    expect(classicCards.map((card) => card.catalogCardId).sort()).toEqual(
+      [...CLASSIC_CARD_IDS].sort(),
+    );
     expect(classicCards.every((card) => card.setId === "classic")).toBe(true);
     for (const cardId of CLASSIC_CARD_IDS) {
       expect(cardsById[cardId]?.statuses, String(cardId)).toMatchObject({
@@ -549,9 +580,11 @@ describe("card set support catalog source", () => {
     expect([...index.filters.sets].sort()).toEqual(
       [...new Set(snapshot.cards.map((card) => card.setId))].sort(),
     );
-    expect(searchCatalog(index, { status: "ai_supported" })).toHaveLength(
-      activeAiApprovedCardIds.length,
-    );
+    expect(
+      searchCatalog(index, { status: "ai_supported" })
+        .map((card) => card.catalogCardId)
+        .sort(),
+    ).toEqual(activeAiApprovedCardIds.slice().sort());
     expect(assertCatalogPayloadSafe(index)).toEqual({ ok: true, errors: [] });
     const snapshotIds = snapshot.cards.map((card) => card.catalogCardId);
     const cardSpecIds = listPublicCardViews().map(

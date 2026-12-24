@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  getCardSpecSupportSummary,
+  listPublicCardViews,
+} from "@netgrid/cards/server";
+import scenarioData from "../../../data/scenarios/card-support-ai-supported-current.json";
+import {
   activeAiApprovedCardIds,
   activeRuntimeCardIds,
   ACTIVE_CARD_SUPPORT_AI_GROUPS,
@@ -17,12 +22,34 @@ import {
 
 describe("card support evidence projections", () => {
   it("projects runtime and AI batches from active support data", () => {
+    const scenario = scenarioData.scenarios.find(
+      (entry) => entry.id === "active_card_support_ai_supported",
+    );
+    expect(scenarioData.status).toBe("ai_supported");
+    expect(scenario).toBeDefined();
+    const expectedRuntimeIds = listPublicCardViews()
+      .flatMap((card) => {
+        const evidence = getCardSpecSupportSummary(card.cardDefinitionId);
+        return evidence?.validationStatus === "valid" &&
+          evidence.runtimeProjectionStatus === "playable_mvp" &&
+          evidence.releaseEligibilityStatus === "active"
+          ? [card.cardDefinitionId]
+          : [];
+      })
+      .sort();
+    const expectedAiIds = expectedRuntimeIds.filter(
+      (cardId) =>
+        getCardSpecSupportSummary(cardId)?.planningProjectionStatus ===
+          "available" && scenario?.coversCards.includes(cardId),
+    );
+    expect(activeRuntimeCardIds.slice().sort()).toEqual(expectedRuntimeIds);
+    expect(activeAiApprovedCardIds.slice().sort()).toEqual(expectedAiIds);
     expect(
       buildRuntimeCardIds(ACTIVE_CARD_SUPPORT_RUNTIME_GROUPS).slice().sort(),
-    ).toEqual(activeRuntimeCardIds.slice().sort());
+    ).toEqual(expectedRuntimeIds);
     expect(
       buildAiApprovedCardIds(ACTIVE_CARD_SUPPORT_AI_GROUPS).slice().sort(),
-    ).toEqual(activeAiApprovedCardIds.slice().sort());
+    ).toEqual(expectedAiIds);
   });
 
   it("keeps card support projections duplicate-free", () => {
@@ -32,6 +59,31 @@ describe("card support evidence projections", () => {
     expect(findDuplicateAiApprovalCards(ACTIVE_CARD_SUPPORT_AI_GROUPS)).toEqual(
       [],
     );
+    const batch = ACTIVE_CARD_SUPPORT_RUNTIME_GROUPS.find(
+      (entry) => entry.cardIds.length >= 2,
+    )!;
+    const [first, second] = batch.cardIds;
+    const runtimeBatches = [
+      { ...batch, auditReleaseId: "test-first", cardIds: [first!] },
+      { ...batch, auditReleaseId: "test-second", cardIds: [second!] },
+    ];
+    const aiBatches = [
+      { approvalId: "test-first", cardIds: [first!] },
+      { approvalId: "test-second", cardIds: [second!] },
+    ];
+    expect(findDuplicateRuntimeGateCards(runtimeBatches)).toEqual([]);
+    expect(findDuplicateAiApprovalCards(aiBatches)).toEqual([]);
+    const duplicates = [
+      {
+        cardId: first!,
+        firstBatchId: "test-first",
+        duplicateBatchId: "test-second",
+      },
+    ];
+    runtimeBatches[1]!.cardIds = [first!]; // same size, second card lost
+    aiBatches[1]!.cardIds = [first!];
+    expect(findDuplicateRuntimeGateCards(runtimeBatches)).toEqual(duplicates);
+    expect(findDuplicateAiApprovalCards(aiBatches)).toEqual(duplicates);
   });
 
   it("derives CardSpec support only from bound registry and scenario evidence", () => {
@@ -116,7 +168,7 @@ describe("card support evidence projections", () => {
           cardId,
           "originalset-v1",
           evidence,
-          new Set(),
+          new Set([921]), // evidence for another card cannot qualify this one
         ),
       "missing_ai_scenario_evidence",
       cardId,

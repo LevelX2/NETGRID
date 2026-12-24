@@ -25,19 +25,51 @@ import {
 } from "./match-card-pool";
 
 import { SELECTABLE_CARD_SETS } from "./card-sets";
+import { GENERATED_CARD_SET_METADATA } from "./generated/card-set-metadata";
 
 describe("registry-derived card pools", () => {
   it("roundtrips every nonempty selection independently of the Original Set", () => {
-    const ids = SELECTABLE_CARD_SETS.map((set) => set.setId);
+    const selectable = GENERATED_CARD_SET_METADATA.filter(
+      (set) => set.cardPoolRole !== "internal",
+    );
+    const ids = selectable.map((set) => set.setId);
+    expect(SELECTABLE_CARD_SETS.map((set) => set.setId).sort()).toEqual(
+      [...ids].sort(),
+    );
     for (let mask = 1; mask < 2 ** ids.length; mask++) {
       const selected = ids.filter((_, index) => mask & (1 << index));
+      const expectedOrder = [
+        ...(selected.includes("originalset-v1") ? ["originalset-v1"] : []),
+        ...selected.filter((id) => id !== "originalset-v1").sort(),
+      ];
       const pool = matchCardPoolFromSelection(
-        Object.fromEntries(selected.map((id) => [id, true])),
+        Object.fromEntries(
+          [...ids].reverse().map((id) => [id, selected.includes(id)]),
+        ),
       );
       expect(isApiMatchCardPool(pool)).toBe(true);
-      expect(new Set(matchCardPoolSetIds(pool))).toEqual(new Set(selected));
-      for (const id of ids)
-        expect(matchCardPoolIncludes(pool, id)).toBe(selected.includes(id));
+      expect(pool).toBe(
+        expectedOrder
+          .map((id) => (id === "originalset-v1" ? "originalset" : id))
+          .join("_"),
+      );
+      expect(matchCardPoolSetIds(pool)).toEqual(expectedOrder);
+      for (const set of GENERATED_CARD_SET_METADATA)
+        expect(matchCardPoolIncludes(pool, set.setId)).toBe(
+          expectedOrder.includes(set.setId),
+        );
+      for (const locale of ["de", "en", "fr"] as const) {
+        expect(matchCardPoolDisplayName(pool, locale)).toBe(
+          expectedOrder
+            .map(
+              (id) =>
+                selectable.find((set) => set.setId === id)!.displayNames[
+                  locale
+                ],
+            )
+            .join(" + "),
+        );
+      }
     }
   });
 

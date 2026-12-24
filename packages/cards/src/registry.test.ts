@@ -6,6 +6,10 @@ import {
 } from "./capability-identity";
 import type { CardSpec, SetSpec } from "./contracts";
 import {
+  GENERATED_CARD_SPECS,
+  GENERATED_SET_SPECS,
+} from "./generated/card-spec-import-index";
+import {
   assertCardRegistryPlanningContext,
   assertCardRegistryRulesContext,
   fingerprint,
@@ -220,11 +224,54 @@ describe("CardRegistry", () => {
   });
 
   it("allows the same local capabilityKey on different cards", () => {
-    const registry = registryFor([
-      capabilitySpec(905, "gain"),
-      capabilitySpec(906, "gain"),
-    ]);
-    expect(registryEditorSummary(registry).capabilityCount).toBe(2);
+    const cases = [
+      { definitionId: 905, amount: 2 },
+      { definitionId: 906, amount: 4 },
+    ] as const;
+    const cards = cases.map(({ definitionId, amount }) => {
+      const card = capabilitySpec(definitionId, "gain");
+      card.engine.abilities = [
+        {
+          kind: "on_play",
+          costs: "printed",
+          capabilityKey: capabilityKey("gain"),
+          addressability: ["action"],
+          effects: [
+            {
+              kind: "gain_credits",
+              recipient: "controller",
+              amount,
+              visibility: "public",
+            },
+          ],
+        },
+      ];
+      return card;
+    });
+    const registry = registryFor(cards);
+    const canonicalIds = cases.map(({ definitionId }) =>
+      testCapabilityId(definitionId, capabilityKey("gain")),
+    );
+    expect(new Set(canonicalIds).size).toBe(cases.length);
+    expect(registryEditorSummary(registry).capabilityCount).toBe(cases.length);
+    for (const [index, { definitionId, amount }] of cases.entries()) {
+      const canonicalId = canonicalIds[index]!;
+      expect(engineCapabilityViewForId(registry, canonicalId)).toMatchObject({
+        canonicalCapabilityId: canonicalId,
+        cardDefinitionId: definitionId,
+        capabilityKey: "gain",
+        capability: {
+          kind: "on_play",
+          effects: [{ kind: "gain_credits", recipient: "controller", amount }],
+        },
+      });
+    }
+    expect(
+      engineCapabilityViewForId(
+        registry,
+        testCapabilityId(901, capabilityKey("gain")),
+      ),
+    ).toBeUndefined();
   });
 
   it("preserves Original Set 041-060 ability identity, limits and costs", () => {
@@ -546,10 +593,43 @@ describe("CardRegistry", () => {
 
   it("projects the current rules and flavor text for every public card and language", () => {
     const views = publicCardViews(ROOT_REGISTRY);
-    expect(views.length).toBeGreaterThan(0);
+    const declaredCards: readonly CardSpec[] = GENERATED_CARD_SPECS;
+    const declaredSets: readonly SetSpec[] = GENERATED_SET_SPECS;
+    const publicSets = new Set(
+      declaredSets
+        .filter((entry) => entry.publication.status !== "disabled")
+        .map((entry) => entry.setId),
+    );
+    const expectedCards = declaredCards.filter(
+      (entry) =>
+        entry.publication.status !== "disabled" &&
+        entry.printings.some((printing) => publicSets.has(printing.setId)),
+    );
+    const expectedById = new Map(
+      expectedCards.map((entry) => [entry.identity.cardDefinitionId, entry]),
+    );
+    expect(expectedCards.length).toBeGreaterThan(0);
+    expect(
+      views.map((view) => view.cardDefinitionId).sort((a, b) => a - b),
+    ).toEqual(
+      expectedCards
+        .map((entry) => entry.identity.cardDefinitionId)
+        .sort((a, b) => a - b),
+    );
     for (const view of views) {
       const id = view.cardDefinitionId;
-      const { text } = cardSpecForDefinitionId(ROOT_REGISTRY, id)!;
+      const { text, printings } = expectedById.get(id)!;
+      expect(
+        view.printings
+          .map((printing) => [printing.printingId, printing.setId])
+          .sort(),
+        String(id),
+      ).toEqual(
+        printings
+          .filter((printing) => publicSets.has(printing.setId))
+          .map((printing) => [printing.printingId, printing.setId])
+          .sort(),
+      );
       expect(view.rulesText, String(id)).toBe(text.rulesText);
       expect(view.rulesText, String(id)).toMatch(/\S/u);
       expect(view.flavorText, String(id)).toBe(text.flavorText);
@@ -1048,7 +1128,10 @@ describe("CardRegistry", () => {
     );
     expect(PlanningApi.assertCardRegistryRulesContext).toBeTypeOf("function");
     expect(PlanningApi.createPlanningRegistryContext).toBeTypeOf("function");
-    expect(ServerApi.getPublicCardView).toBeTypeOf("function");
-    expect(ServerApi.listPublicCardViews).toBeTypeOf("function");
+    const publicViews = ServerApi.listPublicCardViews();
+    expect(publicViews).toBe(publicCardViews(ROOT_REGISTRY));
+    const first = publicViews[0]!;
+    expect(first).toBeDefined();
+    expect(ServerApi.getPublicCardView(first.cardDefinitionId)).toBe(first);
   });
 });

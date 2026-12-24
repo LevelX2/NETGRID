@@ -4,6 +4,9 @@ import {
   finalizeCardSpec,
 } from "./card-spec-validation";
 import type { CardSpec } from "./contracts";
+import { cardSectionFingerprints } from "./fingerprints";
+import { projectEngineCard } from "./projections";
+import { projectCardSpecImplementation } from "./engine/card-spec-engine-projections";
 import { cardSpec } from "./specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
 
 it("preserves reserved identities and Double event sequence through the canonical contract", () => {
@@ -33,17 +36,29 @@ it("preserves reserved identities and Double event sequence through the canonica
     credits: 1,
   });
   expect(spec.engine.characteristics.subtypes).toEqual(["double"]);
-  expect(spec.engine.runnerEventLongtail).toMatchObject({
+  const engine = projectEngineCard(spec, cardSectionFingerprints(spec));
+  expect(engine.engine.characteristics.playCost).toEqual({ kind: "fixed", credits: 1 });
+  expect(projectCardSpecImplementation(engine, spec).runnerEventLongtail).toMatchObject({
     kind: "install_grip_then_central_run",
     additionalClicks: 1,
+    allowedTypes: ["program", "hardware"],
     allowedServers: ["hq", "rd"],
     additionalAccesses: 2,
     installPayment: "normal",
+    visibility: "hidden_info_barrier",
   });
 });
 
-it("rejects identity-bearing or unsupported parameters on the paid install-and-run sequence", () => {
+it.each([
+  { cardId: "hidden" },
+  { allowedTypes: ["program", "resource"] },
+  { allowedServers: ["hq", "archives"] },
+  { installPayment: "free" },
+  { additionalClicks: 0 },
+  { additionalAccesses: 1 },
+  { visibility: "public" },
+])("rejects identity-bearing or unsupported parameters on the paid install-and-run sequence: %j", (patch) => {
   const spec = JSON.parse(JSON.stringify(cardSpec));
-  spec.engine.runnerEventLongtail.cardId = "hidden";
+  Object.assign(spec.engine.runnerEventLongtail, patch);
   expect(() => assertCardSpecContract(spec as CardSpec)).toThrow();
 });

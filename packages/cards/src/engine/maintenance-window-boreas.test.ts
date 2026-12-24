@@ -23,9 +23,16 @@ describe("Boreas: declarative installed-position strength", () => {
     expect(definition.subroutines?.map((subroutine) => subroutine.type)).toEqual(
       ["runner_lose_credits", "end_the_run", "end_the_run"],
     );
+    expect(definition.subroutines?.[0]).toMatchObject({
+      type: "runner_lose_credits",
+      amount: 2,
+    });
     expect(implementation.modifiers).toEqual([
       expect.objectContaining({
         kind: "ice_strength",
+        operation: "increase",
+        activeWhile: "rezzed",
+        visibility: "public",
         sourceZone: "corp_installed",
         amount: 3,
         appliesTo: {

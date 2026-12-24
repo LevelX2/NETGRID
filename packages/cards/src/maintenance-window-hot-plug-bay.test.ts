@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { finalizeCardSpec } from "./card-spec-validation";
 import type { CardSpec } from "./contracts";
+import { cardSectionFingerprints } from "./fingerprints";
+import { projectEngineCard } from "./projections";
+import { projectCardSpecImplementation } from "./engine/card-spec-engine-projections";
 import { cardSpec } from "./specs/maintenance-window/mw_r15_hot-plug-bay.card-spec";
 
 describe("normal Hot-Plug Bay CardSpec", () => {
@@ -13,19 +16,38 @@ describe("normal Hot-Plug Bay CardSpec", () => {
       cardType: "hardware",
     });
     expect(finalized.text.localizations?.de?.title).toBe("Wechselschacht");
-    expect(finalized.engine.characteristics.numeric.installCost).toBe(5);
-    expect(finalized.engine.fortRunWindows).toMatchObject([
+    const engine = projectEngineCard(finalized, cardSectionFingerprints(finalized));
+    const implementation = projectCardSpecImplementation(engine, finalized);
+    expect(engine.engine.characteristics.numeric.installCost).toBe(5);
+    expect(implementation.fortRunWindows).toMatchObject([
       {
         kind: "install_grip_program_before_encounter",
+        timing: "after_approach_rezzed_ice_before_encounter",
+        cost: { kind: "enter_maintenance" },
+        fromZone: "grip",
+        cardType: "program",
         installCost: "normal",
         creditDiscount: 3,
+        additionalActions: 0,
+        visibility: "public",
       },
     ]);
-    expect(finalized.engine.unique).toEqual({
+    expect(implementation.modifiers).toContainEqual(
+      expect.objectContaining({
+        kind: "hand_size",
+        operation: "increase",
+        amount: 1,
+        activeWhile: "installed",
+        sourceZone: "runner_installed",
+        side: "runner",
+        visibility: "public",
+      }),
+    );
+    expect(implementation.unique).toEqual({
       kind: "unique_by_title",
       controller: "runner",
     });
-    expect(finalized.engine.maintenance).toEqual({
+    expect(implementation.maintenance).toEqual({
       repair: { actions: 1, credits: 1, timing: "owner_main_outside_run" },
     });
     expect(finalized.printings[0]).toMatchObject({

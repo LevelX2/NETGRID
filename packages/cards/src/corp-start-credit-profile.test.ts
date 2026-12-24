@@ -86,6 +86,22 @@ it("keeps the variable Cycles for Lease cashout out of fixed income profiles", (
 });
 
 it("rejects unsupported effects and conditions", () => {
+  const valid = conditionalGrant(2);
+  for (const change of [
+    { recipient: "runner" },
+    { visibility: "hidden_info_barrier" },
+    { condition: { kind: "runner_is_tagged" } },
+    { amount: 0 },
+    { amount: 1.5 },
+  ]) {
+    const changed = { ...valid, effects: [{ ...valid.effects[0], ...change }] };
+    expect(
+      corpStartCreditProfile({
+        lifecycle: { start_of_corp_turn: [valid, changed] },
+      }),
+      JSON.stringify(change),
+    ).toBeUndefined();
+  }
   expect(
     corpStartCreditProfile({
       lifecycle: {

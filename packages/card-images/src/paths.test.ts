@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   NetgridPathConfigError,
   resolveNetgridCardImageRoot,
+  resolveNetgridCardImageImportInboxRoot,
   resolveNetgridCardImagePackBuildRoot,
   resolveNetgridCardImagePackSourceRoot,
   resolveNetgridDataRoot,
@@ -29,21 +30,32 @@ describe("NETGRID path contract", () => {
     await mkdir(nested, { recursive: true });
 
     expect(resolveNetgridRepositoryRoot(nested)).toBe(root);
-    expect(resolveNetgridDataRoot({ startDirectory: nested })).toBe(
+    expect(resolveNetgridDataRoot({ startDirectory: nested, env: {} })).toBe(
       path.join(root, "data"),
     );
-    expect(resolveNetgridCardImageRoot({ startDirectory: nested })).toBe(
-      path.join(root, "data", "local-assets", "card-images"),
-    );
     expect(
-      resolveNetgridCardImagePackSourceRoot({ startDirectory: nested }),
+      resolveNetgridCardImageRoot({ startDirectory: nested, env: {} }),
+    ).toBe(path.join(root, "data", "local-assets", "card-images"));
+    expect(
+      resolveNetgridCardImagePackSourceRoot({
+        startDirectory: nested,
+        env: {},
+      }),
     ).toBe(
       path.join(root, "data", "local-assets", "card-image-packs", "source"),
     );
     expect(
-      resolveNetgridCardImagePackBuildRoot({ startDirectory: nested }),
+      resolveNetgridCardImagePackBuildRoot({ startDirectory: nested, env: {} }),
     ).toBe(
       path.join(root, "data", "local-assets", "card-image-packs", "build"),
+    );
+    expect(
+      resolveNetgridCardImageImportInboxRoot({
+        startDirectory: nested,
+        env: {},
+      }),
+    ).toBe(
+      path.join(root, "data", "local-assets", "card-image-import", "inbox"),
     );
   });
 
@@ -51,22 +63,29 @@ describe("NETGRID path contract", () => {
     const root = await mkdtemp(path.join(tmpdir(), "netgrid-data-root-"));
     temporaryDirectories.push(root);
 
-    expect(resolveNetgridDataRoot({ env: { NETGRID_DATA_ROOT: root } })).toBe(
-      root,
+    const repositoryRoot = await temporaryRoot();
+    const env = {
+      NETGRID_DATA_ROOT: ` ${root}${path.sep}discard${path.sep}.. `,
+    };
+    // A configured data root must win over the valid repository fallback,
+    // including normalized native separators and surrounding whitespace.
+    const options = { env, startDirectory: repositoryRoot };
+    expect(resolveNetgridDataRoot(options)).toBe(root);
+    expect(resolveNetgridCardImageRoot(options)).toBe(
+      path.join(root, "card-images"),
     );
-    expect(
-      resolveNetgridCardImageRoot({ env: { NETGRID_DATA_ROOT: root } }),
-    ).toBe(path.join(root, "card-images"));
-    expect(
-      resolveNetgridManagedCardImageRoot({
-        env: { NETGRID_DATA_ROOT: root },
-      }),
-    ).toBe(path.join(root, "card-images", "managed"));
-    expect(
-      resolveNetgridCardImagePackBuildRoot({
-        env: { NETGRID_DATA_ROOT: root },
-      }),
-    ).toBe(path.join(root, "card-image-packs", "build"));
+    expect(resolveNetgridManagedCardImageRoot(options)).toBe(
+      path.join(root, "card-images", "managed"),
+    );
+    expect(resolveNetgridCardImagePackBuildRoot(options)).toBe(
+      path.join(root, "card-image-packs", "build"),
+    );
+    expect(resolveNetgridCardImagePackSourceRoot(options)).toBe(
+      path.join(root, "card-image-packs", "source"),
+    );
+    expect(resolveNetgridCardImageImportInboxRoot(options)).toBe(
+      path.join(root, "card-image-import", "inbox"),
+    );
   });
 
   it("rejects relative and filesystem-root targets", () => {

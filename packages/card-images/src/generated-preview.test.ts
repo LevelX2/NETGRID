@@ -67,16 +67,22 @@ describe("generated card image preview disk cache", () => {
   it("rejects a wrong key in the same slot and bounds writes during a collision", async () => {
     await withSource(async (root, source) => {
       const cache = path.join(root, "cache");
-      const slot = (version: string, variant: string) =>
+      const other = path.join(root, "other.webp");
+      await sharp({
+        create: { width: 744, height: 1039, channels: 3, background: "#d42" },
+      })
+        .webp({ lossless: true })
+        .toFile(other);
+      const slot = (image: string, version: string, variant: string) =>
         createHash("sha256")
-          .update(JSON.stringify([source, version, variant]))
+          .update(JSON.stringify([image, version, variant]))
           .digest()
           .readUInt16BE() % 512;
-      const thumbSlot = slot("thumb-version", "thumb");
+      const thumbSlot = slot(source, "thumb-version", "thumb");
       const previewVersion = Array.from(
         { length: 10_000 },
         (_, i) => `rev-${i}`,
-      ).find((version) => slot(version, "preview") === thumbSlot)!;
+      ).find((version) => slot(other, version, "preview") === thumbSlot)!;
       expect(previewVersion).toBeDefined();
       const first = await generatedCardImagePreview(
         source,
@@ -85,7 +91,22 @@ describe("generated card image preview disk cache", () => {
         cache,
       );
       let cold = await newProcessCache();
-      const second = await cold(source, previewVersion, "preview", cache);
+      const second = await cold(other, previewVersion, "preview", cache);
+      // A correctly sized preview of another card is still a wrong result.
+      for (const [image, expected] of [
+        [first, [34, 68, 102]],
+        [second, [221, 68, 34]],
+      ] as const) {
+        expect((await sharp(image).metadata()).format).toBe("webp");
+        const rgb = await sharp(image)
+          .resize(1, 1)
+          .removeAlpha()
+          .raw()
+          .toBuffer();
+        for (const [i, channel] of expected.entries()) {
+          expect(Math.abs(rgb[i]! - channel)).toBeLessThanOrEqual(5);
+        }
+      }
       expect((await sharp(first).metadata()).width).toBe(256);
       expect((await sharp(second).metadata()).width).toBe(480);
       expect(await readdir(cache)).toHaveLength(1);
@@ -96,7 +117,7 @@ describe("generated card image preview disk cache", () => {
       cold = await newProcessCache();
       const [thumb, preview] = await Promise.all([
         cold(source, "thumb-version", "thumb", cache),
-        cold(source, previewVersion, "preview", cache),
+        cold(other, previewVersion, "preview", cache),
       ]);
       expect(thumb).toEqual(first);
       expect(preview).toEqual(second);

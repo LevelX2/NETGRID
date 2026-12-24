@@ -13,9 +13,14 @@ import {
 } from "./index";
 
 const cardsById = createRuntimeCardsById();
+const bannedFixtureCardIds = new Set(
+  RULES_FORMAT_IDS.flatMap((format) => classicFormatProfile(format).bannedCardIds ?? []),
+);
 const runnerCards = Object.values(cardsById).filter(
   (card) =>
     card.side === "runner" &&
+    card.setId === "originalset-v1" &&
+    !bannedFixtureCardIds.has(card.catalogCardId) &&
     card.type !== "identity" &&
     card.statuses.human_playable &&
     card.statuses.deck_legal,
@@ -280,24 +285,30 @@ describe("classical format rules", () => {
   });
   it("uses the selected card pool rather than stored pool preferences", () => {
     const deck = runner();
-    const expansion = runnerCards.find((card) => card.setId === "proteus")!;
+    const expansion = Object.values(cardsById).find(
+      (card) => card.side === "runner" && card.setId === "proteus" &&
+        card.statuses.human_playable && card.statuses.deck_legal,
+    )!;
+    const originalCardId = deck.cards[0]!.cardId;
     deck.cards[0]!.cardId = expansion.catalogCardId;
     const context = {
       cardsById,
       profile: classicFormatProfile("unlimited"),
       matchCardPool: "originalset" as const,
     };
-    expect(validateEditableDeck(deck, context).errorCodes).toContain(
-      "card_outside_pool",
-    );
-    expect(
-      validateEditableDeck(deck, {
-        ...context,
-        matchCardPool: "originalset_proteus",
-      })
-        .issues.filter((issue) => issue.code === "card_outside_pool")
-        .map((issue) => issue.params.cardId),
-    ).not.toContain(expansion.catalogCardId);
+    const excluded = validateEditableDeck(deck, context);
+    expect(excluded.ok).toBe(false);
+    expect(excluded.issues).toContainEqual({
+      code: "card_outside_pool",
+      params: { cardId: expansion.catalogCardId },
+      severity: "error",
+    });
+    expect(validateEditableDeck(deck, {
+      ...context,
+      matchCardPool: "originalset_proteus",
+    }).ok).toBe(true);
+    deck.cards[0]!.cardId = originalCardId;
+    expect(validateEditableDeck(deck, context).ok).toBe(true);
   });
   it("rejects inconsistent public metadata even when its altered hash is self-consistent", () => {
     const context = { cardsById, profile: classicFormatProfile("unlimited") };

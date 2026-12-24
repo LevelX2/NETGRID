@@ -271,9 +271,11 @@ describe("compileProspectiveCapabilities", () => {
     expect(descriptorValue(store, ".costs")).toEqual([
       { kind: "action", amount: 1 },
     ]);
-    expect(descriptorValue(store, ".limit")).toEqual(
-      descriptorValue(withdraw, ".limit"),
-    );
+    for (const entry of [store, withdraw])
+      expect(descriptorValue(entry, ".limit")).toEqual({
+        kind: "once_per_turn_per_source",
+        scope: "any_ability_on_source",
+      });
     expect(store.initialConditionEvaluation).toEqual({
       state: "not_applicable",
     });
@@ -584,14 +586,18 @@ describe("compileProspectiveCapabilities", () => {
         appliesTo: { side: "corp", cardType: "ice", subtype: "wall" },
       },
     ];
-    expect(capabilities(dataMasons, "modifiers")).toHaveLength(2);
-    expect(capabilities(dataMasons, "modifiers")[0]?.uncertaintyClass).toBe(
-      "statically_compilable",
+    const modifiers = capabilities(dataMasons, "modifiers");
+    expect(modifiers).toHaveLength(2);
+    for (const entry of modifiers)
+      expect(entry.uncertaintyClass).toBe("statically_compilable");
+    const rezReduction = modifiers.find(
+      (entry) => descriptorValue(entry, ".kind") === "rez_cost",
     );
-    const [rezReduction, strengthIncrease] = capabilities(
-      dataMasons,
-      "modifiers",
+    const strengthIncrease = modifiers.find(
+      (entry) => descriptorValue(entry, ".kind") === "ice_strength",
     );
+    expect(rezReduction).toBeDefined();
+    expect(strengthIncrease).toBeDefined();
     expect(descriptorValue(rezReduction!, ".operation")).toBe("reduce");
     expect(descriptorValue(rezReduction!, ".amount")).toBe(2);
     expect(descriptorValue(rezReduction!, ".activeWhile")).toBe("rezzed");
@@ -980,7 +986,14 @@ describe("compileProspectiveCapabilities", () => {
         kind: "activated",
         timing: "runner_main",
         costs: [],
-        effects: [],
+        effects: [
+          {
+            kind: "gain_credits",
+            recipient: "controller",
+            amount: 2,
+            visibility: "public",
+          },
+        ],
       },
     ];
     annotated.text.capabilityText = [
@@ -1016,11 +1029,69 @@ describe("compileProspectiveCapabilities", () => {
       ...annotationChanged.planningAnnotations!,
       card: [{ kind: "strategy_anchor", strategyKey: "tempo" }],
     };
-    expect(compileProspectiveCapabilities(annotationChanged)).not.toBe(first);
+    const changedAnnotations =
+      compileProspectiveCapabilities(annotationChanged);
+    expect(changedAnnotations).not.toBe(first);
+    expect(changedAnnotations.cardPlanningAnnotations).toEqual([
+      { kind: "strategy_anchor", strategyKey: "tempo" },
+    ]);
+    expect(first.cardPlanningAnnotations).toEqual([
+      { kind: "strategy_anchor", strategyKey: "economy" },
+    ]);
+    expect(changedAnnotations.cardRulesFingerprint).toBe(
+      first.cardRulesFingerprint,
+    );
+
+    const installCostChanged = JSON.parse(
+      JSON.stringify(annotated),
+    ) as CardSpec;
+    installCostChanged.engine.characteristics.numeric.installCost = 1;
+    expect(compileProspectiveCapabilities(installCostChanged)).not.toBe(first);
 
     const mechanicChanged = JSON.parse(JSON.stringify(annotated)) as CardSpec;
-    mechanicChanged.engine.characteristics.numeric.installCost = 1;
-    expect(compileProspectiveCapabilities(mechanicChanged)).not.toBe(first);
+    mechanicChanged.engine.abilities = [
+      {
+        ...keyed("gain"),
+        kind: "activated",
+        timing: "runner_main",
+        costs: [],
+        effects: [
+          {
+            kind: "gain_credits",
+            recipient: "controller",
+            amount: 4,
+            visibility: "public",
+          },
+        ],
+      },
+    ];
+    const changedMechanics = compileProspectiveCapabilities(mechanicChanged);
+    expect(changedMechanics).not.toBe(first);
+    expect(changedMechanics.cardRulesFingerprint).not.toBe(
+      first.cardRulesFingerprint,
+    );
+    expect(changedMechanics.planningAnnotationsFingerprint).toBe(
+      first.planningAnnotationsFingerprint,
+    );
+    const originalGain = byKey(annotated, "gain");
+    const changedGain = byKey(mechanicChanged, "gain");
+    expect(changedGain.identity).toEqual(originalGain.identity);
+    expect(descriptorValue(originalGain, ".effects")).toEqual([
+      {
+        kind: "gain_credits",
+        recipient: "controller",
+        amount: 2,
+        visibility: "public",
+      },
+    ]);
+    expect(descriptorValue(changedGain, ".effects")).toEqual([
+      {
+        kind: "gain_credits",
+        recipient: "controller",
+        amount: 4,
+        visibility: "public",
+      },
+    ]);
 
     const editorialChanged = JSON.parse(JSON.stringify(annotated)) as CardSpec;
     editorialChanged.text.rulesText = "Editor change";
@@ -1036,14 +1107,29 @@ describe("compileProspectiveCapabilities", () => {
 
     const paths = first.capabilities.map((entry) => entry.sourcePath);
     expect(new Set(paths).size).toBe(paths.length);
-    const referencedPaths = first.capabilities.flatMap((entry) => [
-      ...entry.descriptors.map((descriptor) => descriptor.path),
-      ...entry.directOutcomes.flatMap((outcome) => outcome.descriptorPaths),
-      ...entry.liabilities.flatMap((liability) => liability.descriptorPaths),
+    for (const entry of first.capabilities) {
+      const descriptors = new Set(
+        entry.descriptors.map((descriptor) => descriptor.path),
+      );
+      const referencedPaths = [
+        ...entry.directOutcomes.flatMap((outcome) => outcome.descriptorPaths),
+        ...entry.liabilities.flatMap((liability) => liability.descriptorPaths),
+      ];
+      for (const path of referencedPaths)
+        expect(descriptors.has(path), path).toBe(true);
+    }
+    const gainEffectPath = originalGain.descriptors.find(
+      (descriptor) =>
+        descriptor.kind === "effect" && descriptor.path.endsWith(".effects"),
+    )?.path;
+    expect(gainEffectPath).toBeDefined();
+    expect(originalGain.directOutcomes).toEqual([
+      expect.objectContaining({
+        phase: "capability_resolution",
+        resolution: "requires_engine_quote",
+        descriptorPaths: [gainEffectPath],
+      }),
     ]);
-    expect(referencedPaths.every((path) => typeof path === "string")).toBe(
-      true,
-    );
   });
 
   it("fails before derivation for unknown runtime engine fields", () => {

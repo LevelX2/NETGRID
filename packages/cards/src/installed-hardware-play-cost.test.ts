@@ -2,9 +2,29 @@ import { describe, expect, it } from "vitest";
 import {
   assertCardSpecContract,
   CardSpecValidationError,
+  finalizeCardSpec,
 } from "./card-spec-validation";
 import { cardSpec } from "./specs/maintenance-window/mw_r61_still-worth-something.card-spec";
+import { cardSectionFingerprints } from "./fingerprints";
+import { projectEngineCard } from "./projections";
+import { projectCardSpecImplementation } from "./engine/card-spec-engine-projections";
 describe("installed hardware play-cost contract", () => {
+  it("projects the printed one-hardware sacrifice and both distinct rewards", () => {
+    const spec = finalizeCardSpec(cardSpec);
+    const engine = projectEngineCard(spec, cardSectionFingerprints(spec));
+    expect(engine.engine.characteristics.playCost).toEqual({ kind: "fixed", credits: 0 });
+    const ability = projectCardSpecImplementation(engine, spec).abilities?.[0];
+    expect(ability?.costs).toMatchObject({
+      kind: "printed",
+      additionalClicks: 0,
+      additionalInstalledCardTrash: { cardType: "hardware", amount: 1 },
+    });
+    expect(ability?.effects).toEqual([
+      expect.objectContaining({ kind: "gain_credits", recipient: "controller", amount: 4, visibility: "public" }),
+      expect.objectContaining({ kind: "draw_cards", recipient: "controller", amount: 1, visibility: "public" }),
+    ]);
+  });
+
   it("binds the identity, printing and project ruling", () => {
     expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
     expect(cardSpec.identity).toMatchObject({
@@ -42,6 +62,20 @@ describe("installed hardware play-cost contract", () => {
           });
           s.engine.characteristics.playCost.credits = credits;
           expect(() => assertCardSpecContract(s)).not.toThrow();
+          const spec = finalizeCardSpec(s);
+          const engine = projectEngineCard(spec, cardSectionFingerprints(spec));
+          expect(engine.engine.characteristics.playCost).toEqual({ kind: "fixed", credits });
+          const projected = projectCardSpecImplementation(engine, spec).abilities?.[0];
+          expect(projected?.costs).toMatchObject({
+            kind: "printed",
+            additionalClicks,
+            additionalInstalledCardTrash: { cardType: "hardware", amount: 1 },
+          });
+          if (damage) {
+            expect(projected?.costs).toMatchObject({ additionalUnpreventableNetDamage: damage });
+          } else {
+            expect(projected?.costs).not.toHaveProperty("additionalUnpreventableNetDamage");
+          }
         }
     for (const patch of [
       { amount: 0 },

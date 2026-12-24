@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { CARD_IMAGE_VARIANT_LIMITS, normalizeCardImage } from "./normalizer";
@@ -36,10 +37,26 @@ describe("card image normalization", () => {
     expect(normalized.variants.thumb.width).toBeLessThanOrEqual(
       CARD_IMAGE_VARIANT_LIMITS.thumb.width,
     );
-    const metadata = await sharp(normalized.variants.master.content).metadata();
-    expect(metadata.format).toBe("webp");
-    expect(metadata.orientation).toBeUndefined();
-    expect(metadata.exif).toBeUndefined();
+    for (const [kind, variant] of Object.entries(normalized.variants)) {
+      const image = sharp(variant.content, { failOn: "warning" });
+      const metadata = await image.metadata();
+      expect(metadata).toMatchObject({
+        format: "webp",
+        width: variant.width,
+        height: variant.height,
+      });
+      expect(metadata.orientation).toBeUndefined();
+      expect(metadata.exif).toBeUndefined();
+      expect(variant.contentHash).toBe(
+        createHash("sha256").update(variant.content).digest("hex"),
+      );
+      const rgb = await image.resize(1, 1).removeAlpha().raw().toBuffer();
+      for (const [i, channel] of [34, 68, 102].entries()) {
+        expect(Math.abs(rgb[i]! - channel)).toBeLessThanOrEqual(
+          kind === "master" ? 0 : 5,
+        );
+      }
+    }
   });
 
   it("applies EXIF orientation before validating the card shape", async () => {

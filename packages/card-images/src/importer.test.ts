@@ -29,10 +29,18 @@ describe("card image CSV workflow", () => {
     const cards = currentCardImageTemplateCards();
     const allCards = Object.values(createRuntimeCardsById());
     expect(cards).toHaveLength(allCards.length);
+    expect(cards.map((card) => card.printingId).sort()).toEqual(
+      allCards.map((card) => card.printingId).sort(),
+    );
     expect(new Set(cards.map((card) => card.printingId)).size).toBe(
       cards.length,
     );
     const template = createCurrentCardImageMappingTemplate();
+    const rows = parseCardImageMappingCsv(template, allCards);
+    expect(rows.map((row) => row.printingId)).toEqual(
+      cards.map((card) => card.printingId),
+    );
+    expect(rows.every((row) => !row.enabled && row.source === "")).toBe(true);
     expect(template).toMatch(/^\uFEFF# NETGRID-Kartenbild-Zuordnung/);
     expect(template).toContain(
       "# HTTPS-Quelle: direkte https://-URL zu einer PNG-, JPEG- oder WebP-Datei.",
@@ -133,6 +141,11 @@ describe("card image CSV workflow", () => {
       height: 855,
     });
     expect((await store.readCollection("personal")).bindings).toEqual({});
+    await expect(
+      store.readAsset(dryRun.results[0]!.assetHash),
+    ).rejects.toMatchObject({
+      code: "asset_not_found",
+    });
 
     const imported = await importCardImagesFromCsv({
       mappingFile: mapping,
@@ -302,6 +315,9 @@ describe("card image CSV workflow", () => {
       bytes: content.byteLength,
     });
     expect(httpsDownloader).toHaveBeenCalledOnce();
+    expect(httpsDownloader).toHaveBeenCalledWith(
+      "https://images.example/card.png",
+    );
   });
 
   it("binds HTTPS transport failures to the affected printing", async () => {

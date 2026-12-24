@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import sharp from "sharp";
 import { CardImageStore, CardImageStoreError } from "./store";
 
 const temporaryDirectories: string[] = [];
@@ -82,20 +84,54 @@ describe("CardImageStore", () => {
       root: first.root,
       now: () => fixedNow,
     });
-    const blob = (kind: "master" | "thumb" | "preview") => ({
+    // Distinct valid test payloads with equal dimensions identify each submitted variant.
+    const blob = async (
+      kind: "master" | "thumb" | "preview",
+      background: string,
+    ) => ({
       kind,
-      content: Buffer.from(kind),
+      content: await sharp({
+        create: { width: 64, height: 84, channels: 3, background },
+      })
+        .png()
+        .toBuffer(),
       mediaType: "image/png" as const,
       width: 64,
       height: 84,
     });
-    const [asset] = await Promise.all([
-      first.putAssetVariants({ variants: [blob("master"), blob("thumb")] }),
-      second.putAssetVariants({ variants: [blob("master"), blob("preview")] }),
+    const [master, thumb, preview] = await Promise.all([
+      blob("master", "#224466"),
+      blob("thumb", "#dd4422"),
+      blob("preview", "#44dd22"),
     ]);
-    expect(
-      Object.keys((await first.readAsset(asset.assetHash)).variants).sort(),
-    ).toEqual(["master", "preview", "thumb"]);
+    const [asset] = await Promise.all([
+      first.putAssetVariants({ variants: [master, thumb] }),
+      second.putAssetVariants({ variants: [master, preview] }),
+    ]);
+    const merged = await first.readAsset(asset.assetHash);
+    expect(Object.keys(merged.variants).sort()).toEqual([
+      "master",
+      "preview",
+      "thumb",
+    ]);
+    for (const expected of [master, thumb, preview]) {
+      const stored = merged.variants[expected.kind]!;
+      expect(stored).toMatchObject({
+        blobHash: createHash("sha256").update(expected.content).digest("hex"),
+        mediaType: expected.mediaType,
+        width: expected.width,
+        height: expected.height,
+      });
+      const bytes = await readFile(first.absoluteVariantPath(stored));
+      expect(bytes.equals(expected.content)).toBe(true);
+      const image = sharp(bytes, { failOn: "warning" });
+      expect((await image.metadata()).format).toBe("png");
+      const decoded = await image.raw().toBuffer({ resolveWithObject: true });
+      expect(decoded.info).toMatchObject({
+        width: expected.width,
+        height: expected.height,
+      });
+    }
   });
 
   it("applies fail, skip and replace without overwriting blobs", async () => {

@@ -32,7 +32,9 @@ describe("hardened HTTPS image download", () => {
       sourceFileName: "card one.png",
       mediaType: "image/png",
     });
-    expect(result.sourceHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(result.sourceHash).toBe(
+      "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+    );
   });
 
   it("requires HTTPS, forbids credentials and restricts the port", async () => {
@@ -89,6 +91,24 @@ describe("hardened HTTPS image download", () => {
       ),
     ).rejects.toMatchObject({ code: "source_network_target_forbidden" });
     expect(transport).not.toHaveBeenCalled();
+
+    // A public peer not returned by the approved DNS lookup is also forbidden.
+    // These are synthetic transport/DNS fixtures, never network requests.
+    const unpinnedResponse = {
+      ...response({ chunks: [Buffer.from([1, 2, 3, 4])] }),
+      remoteAddress: "8.8.8.8",
+    };
+    await expect(
+      __httpsImportTestOnly.downloadHttpsCardImageWithDependencies(
+        "https://images.example/card.png",
+        TEST_LIMITS,
+        {
+          lookup: async () => [{ address: PUBLIC_IPV4, family: 4 }],
+          transport: async () => unpinnedResponse,
+        },
+      ),
+    ).rejects.toMatchObject({ code: "source_network_target_forbidden" });
+    expect(unpinnedResponse.close).toHaveBeenCalledOnce();
   });
 
   it("revalidates every redirect and rejects a redirect to an internal target", async () => {
