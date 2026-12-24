@@ -72,7 +72,7 @@ export function matchLifecycle({
   canCancelSimulation: boolean;
   isAiVsAiMatch: boolean;
 }) {
-  const { noticeT, setNotice, localizedUserError } = feedback;
+  const { noticeT, setNotice, confirmNotice, localizedUserError } = feedback;
   const { showView, setSession, openHost, sessionState, storage } = transitions;
   const refreshRecentSession = () => {
     const recent = storage.readRecent();
@@ -441,7 +441,7 @@ export function matchLifecycle({
       return;
     }
     if (!applyRemotePayload(result.payload)) return;
-    setNotice(
+    confirmNotice(
       noticeT(protectedValue ? "retentionProtected" : "retentionUnprotected"),
     );
   };
@@ -547,14 +547,16 @@ export function matchLifecycle({
   const copyJoinLink = async (url: string) => {
     if (!isCurrentSession()) return;
     const copied = await copyTextToClipboard(url);
-    if (isCurrentSession())
-      setNotice(noticeT(copied ? "joinLinkCopied" : "copyFailed"));
+    if (!isCurrentSession()) return;
+    if (copied) confirmNotice(noticeT("joinLinkCopied"));
+    else setNotice(noticeT("copyFailed"));
   };
 
   const copyReconnectLink = async () => {
     if (!session?.reconnectToken) return;
     const copied = await copyTextToClipboard(reconnectUrlForSession(session));
-    setNotice(noticeT(copied ? "reconnectLinkCopied" : "copyFailed"));
+    if (copied) confirmNotice(noticeT("reconnectLinkCopied"));
+    else setNotice(noticeT("copyFailed"));
   };
 
   return {

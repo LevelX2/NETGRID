@@ -169,7 +169,12 @@ function setup(useAccount = false) {
   const deckPairPayload = vi.fn(async () => deckPair);
   const options: Parameters<typeof matchEntry>[0] = {
     requests,
-    feedback: { noticeT, setNotice, localizedUserError: () => "rejected" },
+    feedback: {
+      noticeT,
+      setNotice,
+      confirmNotice: vi.fn(),
+      localizedUserError: () => "rejected",
+    },
     onMatchStartNotice: vi.fn(),
     transitions,
     accountSession: {

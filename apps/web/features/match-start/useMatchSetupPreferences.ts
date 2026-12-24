@@ -6,16 +6,11 @@ import { useMatchSetup } from "../match-start/useMatchSetup";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
 
-import type { ApiMatchCardPool } from "@netgrid/shared";
-
 import type { DeckSnapshot } from "../decks/deck-api-types";
 import {
   DEFAULT_CORP_SNAPSHOT_ID,
   DEFAULT_RUNNER_SNAPSHOT_ID,
-  editableDeckAllowedForMatchCardPool,
 } from "../decks/deck-match-filters";
-import { type EditableDeck } from "../decks/deck-table-model";
-
 import { accountMatchStartPreferencesFromUi } from "../match-start/account-match-start-preferences";
 
 import {
@@ -26,19 +21,13 @@ import {
 } from "../account/account-match-start-preferences-client";
 import { useAccountSession } from "../account/useAccountSession";
 
-import type { CardDefinitionId } from "@netgrid/shared";
-
-type MatchCardPool = ApiMatchCardPool;
-
 type MatchSetupPreferencesInput = {
   setup: ReturnType<typeof useMatchSetup>;
   accountSession: ReturnType<typeof useAccountSession>;
   deckSnapshots: DeckSnapshot[];
-  localDecks: EditableDeck[];
   localDecksLoaded: boolean;
   standardDecksLoaded: boolean;
   presentationCardCount: number;
-  cardSetsById: Readonly<Record<CardDefinitionId, { setId: string }>>;
   runnerSnapshots: DeckSnapshot[];
   corpSnapshots: DeckSnapshot[];
   setNotice: (text: string) => void;
@@ -49,11 +38,9 @@ export function useMatchSetupPreferences({
   setup,
   accountSession,
   deckSnapshots,
-  localDecks,
   localDecksLoaded,
   standardDecksLoaded,
   presentationCardCount,
-  cardSetsById,
   runnerSnapshots,
   corpSnapshots,
   setNotice,
@@ -265,55 +252,36 @@ export function useMatchSetupPreferences({
     setSelectedCorpSnapshotId(DEFAULT_CORP_SNAPSHOT_ID);
   }
 
+  // Keep an unusable selection as it is. The deck slot derives its problem
+  // from the current selection, so no notice is stored for it here.
   function applyAccountMatchStartDeckSelection(
     side: "runner" | "corp",
-    cardPool: MatchCardPool,
     selection: AccountMatchStartDeckSelection | undefined,
-  ): boolean {
-    if (!selection) {
-      if (side === "runner") {
-        setRunnerDeckSource("snapshot");
-        setSelectedRunnerSnapshotId("");
-      } else {
-        setCorpDeckSource("snapshot");
-        setSelectedCorpSnapshotId("");
-      }
-      return false;
+  ) {
+    const setSource =
+      side === "runner" ? setRunnerDeckSource : setCorpDeckSource;
+    if (selection?.kind === "random_standard") {
+      setSource("random_standard");
+      return;
     }
-    if (selection.kind === "random_standard") {
-      if (side === "runner") setRunnerDeckSource("random_standard");
-      else setCorpDeckSource("random_standard");
-      return true;
-    }
-    if (selection.kind === "account") {
-      const accountDeck = localDecks.find(
-        (deck) =>
-          deck.deckId === selection.cloudDeckId &&
-          deck.side === side &&
-          editableDeckAllowedForMatchCardPool(deck, cardPool, cardSetsById),
-      );
-      if (side === "runner") {
-        setRunnerDeckSource("local");
+    if (selection?.kind === "account") {
+      setSource("local");
+      if (side === "runner")
         setSelectedRunnerLocalDeckId(selection.cloudDeckId);
-      } else {
-        setCorpDeckSource("local");
-        setSelectedCorpLocalDeckId(selection.cloudDeckId);
-      }
-      return accountDeck !== undefined;
+      else setSelectedCorpLocalDeckId(selection.cloudDeckId);
+      return;
     }
-    const standard = deckSnapshots.find(
-      (snapshot) =>
-        snapshot.sourceDeckId === selection.standardDeckId &&
-        snapshot.side === side,
-    );
-    if (side === "runner") {
-      setRunnerDeckSource("snapshot");
+    const standard =
+      selection &&
+      deckSnapshots.find(
+        (snapshot) =>
+          snapshot.sourceDeckId === selection.standardDeckId &&
+          snapshot.side === side,
+      );
+    setSource("snapshot");
+    if (side === "runner")
       setSelectedRunnerSnapshotId(standard?.deckSnapshotId ?? "");
-    } else {
-      setCorpDeckSource("snapshot");
-      setSelectedCorpSnapshotId(standard?.deckSnapshotId ?? "");
-    }
-    return standard !== undefined;
+    else setSelectedCorpSnapshotId(standard?.deckSnapshotId ?? "");
   }
 
   function applyAccountMatchStartPreferences(
@@ -333,17 +301,8 @@ export function useMatchSetupPreferences({
     setPlayerClockMode(preferences.playerClockMode);
     setPlayerClockMinutes(preferences.playerClockMinutes);
     setPlayerClockGraceSeconds(preferences.playerClockGraceSeconds);
-    const runnerDeckUsable = applyAccountMatchStartDeckSelection(
-      "runner",
-      preferences.matchCardPool,
-      preferences.runnerDeck,
-    );
-    const corpDeckUsable = applyAccountMatchStartDeckSelection(
-      "corp",
-      preferences.matchCardPool,
-      preferences.corpDeck,
-    );
-    return { runnerDeckUsable, corpDeckUsable };
+    applyAccountMatchStartDeckSelection("runner", preferences.runnerDeck);
+    applyAccountMatchStartDeckSelection("corp", preferences.corpDeck);
   }
 
   useEffect(() => {
@@ -369,18 +328,9 @@ export function useMatchSetupPreferences({
       .then((response) => {
         if (cancelled || contextRef.current !== context) return;
         accountMatchStartPreferencesBaselineRef.current = null;
-        if (!response.preferences) {
-          resetAccountMatchStartPreferencesToDefaults();
-        } else {
-          const applied = applyAccountMatchStartPreferences(
-            response.preferences,
-          );
-          const invalidSlots = new Set(response.invalidDeckSlots);
-          if (!applied.runnerDeckUsable) invalidSlots.add("runner");
-          if (!applied.corpDeckUsable) invalidSlots.add("corp");
-          if (invalidSlots.size > 0)
-            setNotice(noticeT("savedDeckSelectionInvalid"));
-        }
+        if (response.preferences)
+          applyAccountMatchStartPreferences(response.preferences);
+        else resetAccountMatchStartPreferencesToDefaults();
         setAccountMatchStartPreferencesLoadedFor(accountId);
       })
       .catch(() => {
@@ -433,8 +383,6 @@ export function useMatchSetupPreferences({
           accountMatchStartPreferencesBaselineRef.current = JSON.stringify(
             response.preferences ?? preferences,
           );
-          if (response.invalidDeckSlots.length > 0)
-            setNotice(noticeT("savedDeckSelectionInvalid"));
         })
         .catch(() => {
           if (contextRef.current === context)

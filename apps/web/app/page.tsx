@@ -130,7 +130,6 @@ import {
 } from "./action-board-ui";
 import { filterActionCues, type ActionCuePresentation } from "./action-cues";
 
-import { isCatalogVisibleCard } from "./catalog-ui";
 import { isHumanVsAiMatchMode } from "./match-deck-details";
 import { boardOverlayVisibility } from "./match-overlay-presentation";
 import { deriveMatchStart } from "./match-start";
@@ -304,7 +303,7 @@ import { type AiPacingMode } from "../features/settings/settings-model";
 import { type AiDecisionDebugOverlayStatus } from "../features/debug/AiDecisionDebugOverlay";
 import { AiPacingControls } from "../features/debug/AiPacingControls";
 import { effectiveAiTurnPresentation } from "../features/match-session/client-payload-helpers";
-import { type MatchNotice } from "../features/match-session/match-notice";
+import { useMatchNotice } from "../features/match-session/useMatchNotice";
 import { useMatchStartNotice } from "../features/match-session/useMatchStartNotice";
 import { useMatchTransport } from "../features/match-session/useMatchTransport";
 import { MatchHostConsole } from "../features/match-start/MatchHostConsole";
@@ -574,32 +573,18 @@ function GamePage({
     useState<LocalMatchClockAnchor | null>(null);
 
   const [connection, setConnection] = useState<ConnectionState>("offline");
-  const [matchNotice, setMatchNotice] = useState<MatchNotice>({ text: "" });
   const genericInvalidRequest = errorT("badRequest");
   const noticeArea = session && payload
     ? `match:${session.matchId}:${activeMatchWorkspace}`
     : `entry:${entryTab}`;
-  const transientNotice = matchNotice.ephemeralArea !== undefined;
-  const notice = transientNotice && matchNotice.ephemeralArea !== noticeArea
-    ? "" : matchNotice.text;
-  const setNotice = useCallback((text: string) => {
-    // Limit this to the generic entry-request feedback. Do not blanket-hide
-    // form errors, security notices or live-game protocol errors.
-    setMatchNotice(text === genericInvalidRequest && noticeArea.startsWith("entry:")
-      ? { text, ephemeralArea: noticeArea }
-      : { text });
-  }, [genericInvalidRequest, noticeArea]);
-  useEffect(() => {
-    if (!transientNotice) return;
-    const dismiss = () => setMatchNotice((current) =>
-      current === matchNotice ? { text: "" } : current);
-    if (matchNotice.ephemeralArea !== noticeArea) {
-      dismiss();
-      return;
-    }
-    const timer = window.setTimeout(dismiss, 8_000);
-    return () => window.clearTimeout(timer);
-  }, [matchNotice, noticeArea, transientNotice]);
+  const {
+    notice,
+    transientNotice,
+    setMatchNotice,
+    setNotice,
+    confirmNotice,
+    dismissNotice,
+  } = useMatchNotice(noticeArea, genericInvalidRequest);
   const [undoNotice, setUndoNotice] = useState("");
   const {
     standardDecks,
@@ -644,8 +629,8 @@ function GamePage({
     rulesFormatId,
     deckTemplates,
     setNotice,
+    confirmNotice,
     onLoadedDecks: initializeDeckSlots,
-    onSelectDeck: selectDeckForSide,
     onDraftChanged: clearDeckValidation,
   });
 
@@ -1242,15 +1227,6 @@ function GamePage({
   });
   const latestEventId = payload?.playerView.publicEvents.at(-1)?.eventId;
   const canReconnect = Boolean(session?.reconnectToken);
-  const cardSetsById = useMemo(
-    () =>
-      Object.fromEntries(
-        presentationCards
-          .filter(isCatalogVisibleCard)
-          .map((card) => [card.catalogCardId, card]),
-      ),
-    [presentationCards],
-  );
   const selectionCardPool =
     lobby?.startLobby?.cardPool ??
     (mode === "join" ? joinCardPool : matchCardPool);
@@ -1292,11 +1268,9 @@ function GamePage({
     setup,
     accountSession,
     deckSnapshots,
-    localDecks,
     localDecksLoaded,
     standardDecksLoaded,
     presentationCardCount: presentationCards.length,
-    cardSetsById,
     runnerSnapshots,
     corpSnapshots,
     setNotice,
@@ -2225,7 +2199,7 @@ function GamePage({
     holdActionCue,
   ]);
 
-  const feedback = { noticeT, setNotice, localizedUserError };
+  const feedback = { noticeT, setNotice, confirmNotice, localizedUserError };
   const transitions = matchTransitions({
     sessionState,
     storage: sessionStorage,
@@ -2729,9 +2703,8 @@ function GamePage({
     }
     setDeckValidation(result.validation);
     setValidatedSnapshot(result.snapshot);
-    setNotice(
-      noticeT(result.validation.ok ? "deckValidated" : "deckNeedsCorrections"),
-    );
+    if (result.validation.ok) confirmNotice(noticeT("deckValidated"));
+    else setNotice(noticeT("deckNeedsCorrections"));
   };
 
   const useValidatedDeckForMatch = async () => {
@@ -2741,7 +2714,7 @@ function GamePage({
       setValidatedSnapshot(snapshot);
       selectDeckForSide(selectedDeck);
       setEntryTab("play");
-      setNotice(noticeT("snapshotForSetup"));
+      confirmNotice(noticeT("snapshotForSetup"));
     } catch (error) {
       setNotice(
         error instanceof Error
@@ -2759,7 +2732,7 @@ function GamePage({
       setCorpLocalSnapshot(validatedSnapshot);
     }
     if (selectedDeck) selectDeckForSide(selectedDeck);
-    setNotice(noticeT("snapshotForNext"));
+    confirmNotice(noticeT("snapshotForNext"));
   };
 
   function clearDeckValidation() {
@@ -3175,6 +3148,12 @@ function GamePage({
       runnerSnapshots: runnerDeckSlotSnapshots,
       corpSnapshots: corpDeckSlotSnapshots,
       localDecks: matchStartLocalDecks,
+      decksLoaded:
+        localDecksLoaded &&
+        standardDecksLoaded &&
+        standardDeckCatalogState.hasUsableCatalog &&
+        !preferencesLoading &&
+        !preferencesLoadFailed,
       participantBRunnerDeckSource,
       participantBCorpDeckSource,
       selectedParticipantBRunnerSnapshotId,
@@ -3226,7 +3205,7 @@ function GamePage({
         badgeState={badge?.state ?? connection}
         audioLab={audioLab}
         notice={notice}
-        onDismissNotice={transientNotice ? () => setMatchNotice({ text: "" }) : undefined}
+        onDismissNotice={transientNotice ? dismissNotice : undefined}
         lobbyProps={
           session && lobby && lobby.matchStatus !== "cancelled"
             ? {
