@@ -3044,7 +3044,12 @@ belegter finanzierter Teilzweig bleibt als eigener Schutzbeleg nutzbar.
 
 Ein vorhandenes ICE allein macht zusätzliche Verteidigung nicht redundant.
 Die Zurückstellung zugunsten einer Wertung oder letzter-Klick-Liquidität
-verlangt aktuell bekannten, finanzierten Schutz der betroffenen Zentrale.
+verlangt einen bereits aktiven, Engine-quotierten Schutzbeitrag oder einen
+aktuell finanzierten Schutznachweis der betroffenen Zentrale. Ein aktiver
+Schutzbeitrag wahrt die bestehende Abwägung gegen bloßen Kapazitätsausbau;
+er behauptet keinen sicheren Runstopp. Ein bereits gebundener Score-Fortschritt
+bleibt damit gegen ungebundenen Zusatzausbau geschützt.
+
 Defense veröffentlicht einen endlichen Finanzierungsbedarf einschließlich
 Einbauklick und Reserven. Mehrere Basis-Credits dürfen denselben Parent
 bedienen, wenn der ganze Präfix passt; ein bestehender Creditverzicht zählt
