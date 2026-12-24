@@ -111,23 +111,6 @@ describe("cooperative AI batches", () => {
     batchMatchId = ai.matchId;
     const initial = await storage.load(ai.matchId);
     if (!initial?.gameState) throw new Error("Missing AI state");
-    const human = await service.createMatch({
-      hostSide: "runner",
-      mode: "human_runner_vs_corp_ai",
-      seed: "cooperative-independent-human",
-      aiPacingMode: "manual",
-    });
-    const humanPayload = await service.bootstrap(
-      human.matchId,
-      "runner",
-      human.hostSessionToken,
-    );
-    if (
-      "error" in humanPayload ||
-      !humanPayload.playerView.pendingChoice ||
-      !humanPayload.playerView.legalActions[0]
-    )
-      throw new Error("Missing human choice");
     const handle = createNetgridHttpServer(service, {
       deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
       maintenanceAuth: new MaintenanceAuthService(
@@ -144,6 +127,24 @@ describe("cooperative AI batches", () => {
     let batchSettled = false;
     try {
       await (await fetch(healthUrl)).json();
+      await handle.realtime.refreshDueHumanAiPresence();
+      const human = await service.createMatch({
+        hostSide: "runner",
+        mode: "human_runner_vs_corp_ai",
+        seed: "cooperative-independent-human",
+        aiPacingMode: "manual",
+      });
+      const humanPayload = await service.bootstrap(
+        human.matchId,
+        "runner",
+        human.hostSessionToken,
+      );
+      if (
+        "error" in humanPayload ||
+        !humanPayload.playerView.pendingChoice ||
+        !humanPayload.playerView.legalActions[0]
+      )
+        throw new Error("Missing human choice");
       const batchStarted = performance.now();
       const batch = service
         .advanceAi({
