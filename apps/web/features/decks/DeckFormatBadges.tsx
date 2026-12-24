@@ -6,6 +6,7 @@ import {
 } from "@netgrid/shared";
 import type { DeckFormatReport } from "@netgrid/decks";
 import { useTranslations } from "use-intl/react";
+import { DeckHelpTooltipArea } from "./DeckHelpTooltipArea";
 import { useDeckValidationIssues } from "./useDeckValidationIssues";
 
 export function DeckFormatBadges({
@@ -21,7 +22,7 @@ export function DeckFormatBadges({
 }) {
   const t = useTranslations("Decks.formats");
   const validationIssues = useDeckValidationIssues();
-  return (
+  const badges = (
     <span
       className={`deckFormatBadges ${detailed ? "detailed" : ""}`}
       aria-label={t("formats")}
@@ -34,6 +35,8 @@ export function DeckFormatBadges({
         const statusText = t(status);
         const reasons = report ? validationIssues(report.validation) : [];
         const title = `${name}: ${statusText}${report?.formatLegal && !report.playable ? ` · ${t("unavailable")}` : ""}${reasons.length ? ` · ${reasons.join(" · ")}` : ""}`;
+        // Compact badges sit inside other controls and keep the native hint.
+        const help = detailed ? { "data-deck-help": "" } : { title };
         const content = (
           <>
             <b aria-hidden="true">{symbol}</b>
@@ -49,7 +52,7 @@ export function DeckFormatBadges({
             type="button"
             className={`deckFormatBadge ${status} ${preferred === id ? "preferred" : ""}`}
             key={id}
-            title={title}
+            {...help}
             aria-label={title}
             aria-pressed={preferred === id}
             onClick={() => onPreferred(id)}
@@ -60,7 +63,7 @@ export function DeckFormatBadges({
           <span
             className={`deckFormatBadge ${status} ${preferred === id ? "preferred" : ""}`}
             key={id}
-            title={title}
+            {...help}
             aria-label={title}
           >
             {content}
@@ -68,5 +71,10 @@ export function DeckFormatBadges({
         );
       })}
     </span>
+  );
+  return detailed ? (
+    <DeckHelpTooltipArea>{badges}</DeckHelpTooltipArea>
+  ) : (
+    badges
   );
 }

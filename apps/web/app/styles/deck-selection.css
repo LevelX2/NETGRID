@@ -337,14 +337,15 @@
   padding: 7px;
 }
 
-.deckSlotTooltip {
+.deckHelpTooltip {
   position: fixed;
   inset: auto;
   margin: 0;
   width: max-content;
   max-width: min(290px, calc(100vw - 24px));
   padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--deck-slot-accent), var(--line) 45%);
+  border: 1px solid
+    color-mix(in srgb, var(--deck-slot-accent, var(--focus)), var(--line) 45%);
   border-radius: 7px;
   color: var(--text);
   background: var(--tooltip-bg);

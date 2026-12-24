@@ -29,6 +29,7 @@ import {
   OptionsPanel,
 } from "../features/app-shell/deferred-workspaces";
 import { deckEditorControls } from "../features/decks/deck-editor-controls";
+import { initialDeckLibraryFilters } from "../features/decks/deck-library-filters";
 import { deckFingerprint } from "../features/decks/deck-table-model";
 import { useDeckFormatReports } from "../features/decks/use-deck-format-reports";
 import { usePersonalDeckLibrary } from "../features/decks/usePersonalDeckLibrary";
@@ -427,6 +428,9 @@ function GamePage({
   const [activeMatchWorkspace, setActiveMatchWorkspace] =
     useState<ActiveMatchWorkspace>("game");
   const [deckEditorMode, setDeckEditorMode] = useState<DeckEditorMode>("list");
+  const [deckLibraryFilters, setDeckLibraryFilters] = useState(
+    initialDeckLibraryFilters,
+  );
   const {
     session,
     sessionRef,
@@ -3003,6 +3007,8 @@ function GamePage({
     ...deckEditorControls(
       deckEditorMode,
       setDeckEditorMode,
+      deckLibraryFilters,
+      setDeckLibraryFilters,
       reloadStandardDeckCatalog,
       Boolean(accountSession.account),
       copyStandardToAccount,

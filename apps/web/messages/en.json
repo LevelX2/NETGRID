@@ -2275,6 +2275,8 @@
       "search": "Search",
       "searchPlaceholder": "Title, rules text, type, subtype",
       "clearSearch": "Clear search",
+      "hiddenByFilters": "{count, plural, one {# more match} other {# more matches}} hidden by filters",
+      "resetFilters": "Reset filters",
       "libraryView": "Library view",
       "cardSize": "Card size",
       "overlap": "Overlap",

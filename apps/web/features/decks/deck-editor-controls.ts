@@ -4,6 +4,8 @@ type Panel = ComponentProps<typeof DeckEditorPanel>;
 export function deckEditorControls(
   mode: Panel["mode"],
   onModeChange: Panel["onModeChange"],
+  filters: Panel["filters"],
+  onFiltersChange: Panel["onFiltersChange"],
   onReloadStandardDecks: () => void,
   accountActive: boolean,
   onCopyStandard: NonNullable<Panel["onCopyStandard"]>,
@@ -11,6 +13,8 @@ export function deckEditorControls(
   return {
     mode,
     onModeChange,
+    filters,
+    onFiltersChange,
     onReloadStandardDecks,
     ...(accountActive ? { onCopyStandard } : {}),
   };

@@ -39,8 +39,10 @@ import { standardDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
   CSSProperties,
+  Dispatch,
   DragEvent as ReactDragEvent,
   MouseEvent as ReactMouseEvent,
+  SetStateAction,
 } from "react";
 import type { DeckPublicMetadata, Side } from "@netgrid/shared";
 
@@ -48,7 +50,6 @@ import { deckAgendaStatusForEditor } from "./deck-editor-model";
 import {
   CATALOG_RARITY_FILTERS,
   CATALOG_TYPE_FILTER_GROUPS,
-  allCatalogProductSets,
   filterCatalogCardsByProductSets,
   filterCatalogCardsByRarity,
   catalogCardMatchesTypeFilters,
@@ -56,10 +57,6 @@ import {
   summarizeCatalogRarityFilters,
   summarizeCatalogProductSets,
   summarizeCatalogTypeFilters,
-  type CatalogRarityFilterKey,
-  type CatalogProductSetSelection,
-  type CatalogTypeFilterKey,
-  type CatalogTypeFilterState,
 } from "../catalog/catalog-model";
 import type {
   CatalogDeckCard,
@@ -91,6 +88,11 @@ import { standardDeckGuideControlState } from "./standard-deck-guide-ui";
 import { editableStandardDeckPreview } from "./standard-deck-table-preview";
 import { DeckStrategyProfilePanel } from "./DeckStrategyProfilePanel";
 import { DeckTableBoard } from "./DeckTableBoard";
+import {
+  unrestrictedCardFilters,
+  type DeckLibraryFilters,
+  type DeckSideFilter,
+} from "./deck-library-filters";
 import { DeckValidationSummary } from "./DeckValidationSummary";
 import {
   DECK_TABLE_CARD_WIDTH_DEFAULT,
@@ -142,8 +144,6 @@ import {
   type EditableDeck,
 } from "./deck-table-model";
 
-type DeckSideFilter = Side | "all";
-
 import type { DeckValidationResult } from "@netgrid/decks";
 
 type DeckSnapshot = {
@@ -165,19 +165,6 @@ type DeckSnapshot = {
   deckHash: string;
 };
 
-const ALL_CATALOG_TYPE_FILTERS: CatalogTypeFilterState = {
-  event: true,
-  hardware: true,
-  resource: true,
-  program: true,
-  icebreaker: true,
-  ice: true,
-  agenda: true,
-  asset: true,
-  upgrade: true,
-  operation: true,
-};
-
 function snapshotAllowedForMatchCardPool(
   snapshot: DeckSnapshot,
   matchCardPool: { kind: "latest" | "snapshot"; snapshotId?: string },
@@ -188,6 +175,8 @@ function snapshotAllowedForMatchCardPool(
 export function DeckEditorPanel({
   mode: deckEditorMode,
   onModeChange: setDeckEditorMode,
+  filters,
+  onFiltersChange,
   localDecks,
   selectedDeck: personalSelectedDeck,
   selectedDeckDirty: personalSelectedDeckDirty,
@@ -229,6 +218,8 @@ export function DeckEditorPanel({
 }: {
   mode: DeckEditorMode;
   onModeChange(mode: DeckEditorMode): void;
+  filters: DeckLibraryFilters;
+  onFiltersChange: Dispatch<SetStateAction<DeckLibraryFilters>>;
   localDecks: EditableDeck[];
   selectedDeck: EditableDeck | null;
   selectedDeckDirty: boolean;
@@ -279,15 +270,20 @@ export function DeckEditorPanel({
   const tableT = useTranslations("Decks.table");
   const catalogT = useTranslations("Catalog");
   const displayText = useCardDisplayTextResolver();
-  const [builderSearch, setBuilderSearch] = useState("");
-  const [builderTypeFilters, setBuilderTypeFilters] =
-    useState<CatalogTypeFilterState>({ ...ALL_CATALOG_TYPE_FILTERS });
-  const [builderSetAddons, setBuilderSetAddons] =
-    useState<CatalogProductSetSelection>(allCatalogProductSets);
-  const [builderRarityFilter, setBuilderRarityFilter] =
-    useState<CatalogRarityFilterKey>("all");
-  const [builderOnlyInDeck, setBuilderOnlyInDeck] = useState(false);
-  const [builderFiltersOpen, setBuilderFiltersOpen] = useState(false);
+  const {
+    search: builderSearch,
+    types: builderTypeFilters,
+    sets: builderSetAddons,
+    rarity: builderRarityFilter,
+    onlyInDeck: builderOnlyInDeck,
+    panelOpen: builderFiltersOpen,
+    deckSide: deckSideFilter,
+  } = filters;
+  const changeFilters = useCallback(
+    (changes: Partial<DeckLibraryFilters>) =>
+      onFiltersChange((current) => ({ ...current, ...changes })),
+    [onFiltersChange],
+  );
   const [deckDetailsOpen, setDeckDetailsOpen] = useState(true);
   const [deckPickerOpen, setDeckPickerOpen] = useState(true);
   const [tableCardMenuKey, setTableCardMenuKey] = useState<string | null>(null);
@@ -330,7 +326,6 @@ export function DeckEditorPanel({
   const [standardCopySide, setStandardCopySide] = useState<Side>("runner");
   const [standardCopyDeckId, setStandardCopyDeckId] = useState("");
   const [editedCopyName, setEditedCopyName] = useState<string>();
-  const [deckSideFilter, setDeckSideFilter] = useState<DeckSideFilter>("all");
   const [previewCardId, setPreviewCardId] = useState<CardDefinitionId | null>(
     null,
   );
@@ -514,32 +509,35 @@ export function DeckEditorPanel({
       card
         ? formatCardTypeLine(card, classification, locale)
         : classification("unknown"),
-    [classification],
+    [classification, locale],
+  );
+  const matchesBuilderSearch = useCallback(
+    (card: CatalogDeckCard) => {
+      if (!builderSearch.trim()) return true;
+      const localized = displayText(card.catalogCardId, card.title, card.text);
+      // The type line carries the displayed terms, the raw fields the English ones.
+      return matchesCardTextSearch(
+        builderSearch,
+        localized.title,
+        localized.rulesText,
+        deckBuilderCardGroup(card),
+        card.title,
+        card.type,
+        card.faction,
+        ...card.subtypes,
+        card.text,
+      );
+    },
+    [builderSearch, deckBuilderCardGroup, displayText],
   );
   const libraryCards = useMemo(() => {
-    const search = builderSearch.trim().toLowerCase();
     return rarityFilteredPlayableCards
       .filter((card) => {
         if (builderOnlyInDeck && !deckQuantities.has(card.catalogCardId))
           return false;
         if (!catalogCardMatchesTypeFilters(card, builderTypeFilters))
           return false;
-        if (!search) return true;
-        const localized = displayText(
-          card.catalogCardId,
-          card.title,
-          card.text,
-        );
-        return matchesCardTextSearch(
-          search,
-          localized.title,
-          localized.rulesText,
-          card.title,
-          card.type,
-          card.faction,
-          ...card.subtypes,
-          card.text,
-        );
+        return matchesBuilderSearch(card);
       })
       .sort(
         (left, right) =>
@@ -552,13 +550,21 @@ export function DeckEditorPanel({
       );
   }, [
     builderOnlyInDeck,
-    builderSearch,
     builderTypeFilters,
     deckBuilderCardGroup,
     deckQuantities,
     displayText,
+    matchesBuilderSearch,
     rarityFilteredPlayableCards,
   ]);
+  const searchMatchesHiddenByFilters = useMemo(
+    () =>
+      builderSearch.trim()
+        ? playableCards.filter(matchesBuilderSearch).length -
+          libraryCards.length
+        : 0,
+    [builderSearch, libraryCards.length, matchesBuilderSearch, playableCards],
+  );
   const deckRows = useMemo(
     () =>
       (selectedDeck?.cards ?? [])
@@ -780,16 +786,16 @@ export function DeckEditorPanel({
       selectedDeck.side === deckSideFilter
     )
       return;
-    setDeckSideFilter(selectedDeck.side);
-  }, [deckSideFilter, selectedDeck?.side]);
+    changeFilters({ deckSide: selectedDeck.side });
+  }, [changeFilters, deckSideFilter, selectedDeck?.side]);
   useEffect(() => {
     if (
       builderRarityFilter === "all" ||
       builderRarityCounts[builderRarityFilter] > 0
     )
       return;
-    setBuilderRarityFilter("all");
-  }, [builderRarityCounts, builderRarityFilter]);
+    changeFilters({ rarity: "all" });
+  }, [builderRarityCounts, builderRarityFilter, changeFilters]);
   useEffect(() => {
     setTableSelectionMode(false);
     setSelectedTableCardKeys([]);
@@ -827,7 +833,7 @@ export function DeckEditorPanel({
     tableLibraryOverlapPercent,
   ]);
   const handleDeckSideFilter = (nextFilter: DeckSideFilter) => {
-    setDeckSideFilter(nextFilter);
+    changeFilters({ deckSide: nextFilter });
     const candidates =
       nextFilter === "all"
         ? localDecks
@@ -840,7 +846,7 @@ export function DeckEditorPanel({
     onSelectDeck(candidates[0]?.deckId ?? "");
   };
   const createBlankDeck = (side: Side) => {
-    setDeckSideFilter(side);
+    changeFilters({ deckSide: side });
     onCreateEmpty(side);
   };
   const toggleStandardCopy = () => {
@@ -893,13 +899,11 @@ export function DeckEditorPanel({
     });
   };
   const setVisibleBuilderTypes = (selected: boolean) => {
-    setBuilderTypeFilters((current) => {
-      const next = { ...current };
-      for (const group of visibleTypeFilterGroups) {
-        for (const type of group.filters) next[type] = selected;
-      }
-      return next;
-    });
+    const next = { ...builderTypeFilters };
+    for (const group of visibleTypeFilterGroups) {
+      for (const type of group.filters) next[type] = selected;
+    }
+    changeFilters({ types: next });
   };
   const clearTableSelection = () => {
     setSelectedTableCardKeys([]);
@@ -1866,7 +1870,7 @@ export function DeckEditorPanel({
                         className={`deckLibraryFilterButton ${builderFiltersOpen ? "active" : ""}`}
                         type="button"
                         onClick={() =>
-                          setBuilderFiltersOpen((current) => !current)
+                          changeFilters({ panelOpen: !builderFiltersOpen })
                         }
                         aria-expanded={builderFiltersOpen}
                       >
@@ -1881,7 +1885,7 @@ export function DeckEditorPanel({
                         selection={builderSetAddons}
                         counts={builderSetCounts}
                         testIdPrefix="deck-editor-card-pool"
-                        onSelectionChange={setBuilderSetAddons}
+                        onSelectionChange={(sets) => changeFilters({ sets })}
                       />
                       <div
                         className="deckSourceFilter deckRarityFilter"
@@ -1895,7 +1899,9 @@ export function DeckEditorPanel({
                             }
                             disabled={builderRarityCounts[filter.key] === 0}
                             key={filter.key}
-                            onClick={() => setBuilderRarityFilter(filter.key)}
+                            onClick={() =>
+                              changeFilters({ rarity: filter.key })
+                            }
                             type="button"
                             aria-pressed={builderRarityFilter === filter.key}
                           >
@@ -1910,7 +1916,7 @@ export function DeckEditorPanel({
                         <input
                           checked={builderOnlyInDeck}
                           onChange={(event) =>
-                            setBuilderOnlyInDeck(event.target.checked)
+                            changeFilters({ onlyInDeck: event.target.checked })
                           }
                           type="checkbox"
                         />
@@ -1944,10 +1950,12 @@ export function DeckEditorPanel({
                                 <input
                                   checked={builderTypeFilters[type]}
                                   onChange={(event) =>
-                                    setBuilderTypeFilters((current) => ({
-                                      ...current,
-                                      [type]: event.target.checked,
-                                    }))
+                                    changeFilters({
+                                      types: {
+                                        ...builderTypeFilters,
+                                        [type]: event.target.checked,
+                                      },
+                                    })
                                   }
                                   type="checkbox"
                                 />
@@ -1966,7 +1974,7 @@ export function DeckEditorPanel({
                       <input
                         value={builderSearch}
                         onChange={(event) =>
-                          setBuilderSearch(event.target.value)
+                          changeFilters({ search: event.target.value })
                         }
                         placeholder={t("searchPlaceholder")}
                       />
@@ -1974,7 +1982,7 @@ export function DeckEditorPanel({
                         <button
                           aria-label={t("clearSearch")}
                           className="deckSearchClearButton"
-                          onClick={() => setBuilderSearch("")}
+                          onClick={() => changeFilters({ search: "" })}
                           type="button"
                         >
                           <X size={14} />
@@ -1982,6 +1990,21 @@ export function DeckEditorPanel({
                       ) : null}
                     </span>
                   </label>
+                  {searchMatchesHiddenByFilters > 0 ? (
+                    <div className="deckHiddenMatches" role="status">
+                      <span>
+                        {t("hiddenByFilters", {
+                          count: searchMatchesHiddenByFilters,
+                        })}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => changeFilters(unrestrictedCardFilters())}
+                      >
+                        {t("resetFilters")}
+                      </button>
+                    </div>
+                  ) : null}
                   {deckEditorMode === "table" && tableLibraryControlsOpen ? (
                     <div
                       className="deckTableLibraryControls"
