@@ -1,3 +1,4 @@
+import { settlePublicInstallations } from "../../../packages/engine/src/game/state/public-installation";
 import {
   createGameAfterSetup,
   getLegalActions,
@@ -41,6 +42,7 @@ export function fixture(sameFort = false) {
   state.cardInstances[ice]!.counters = { strain: 3, power: 2 };
   state.cardInstances[other]!.counters = { strain: 1 };
   state.cardInstances[untouched]!.counters = { strain: 2 };
+  settlePublicInstallations(state);
   return { state, source, ice, other, untouched };
 }
 export function repairs(state: GameState, source: string) {

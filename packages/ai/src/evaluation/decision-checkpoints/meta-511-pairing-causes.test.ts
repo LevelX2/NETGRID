@@ -1,3 +1,4 @@
+import { expectRecordedDraw } from "./recorded-draw.test-support";
 import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
@@ -148,7 +149,7 @@ it("SP-566 preserves the buffer after the original Stakeout draw without resetti
   expect(referencesDefaultDeckCard(first.decision.actionId, 182)).toBe(true);
   const state = applySelected(first);
   const cp = load("g16d29", "native");
-  expect(hashGameState(state)).toBe(cp.stateHash);
+  expectRecordedDraw(state, load("g16d29", "engine-state"), cp.stateHash);
   const current = buildAiDecisionInput(state, cp.actor, {
     ownDeckSnapshot: cp.input.ownDeckSnapshot, difficulty: cp.input.difficulty,
     profileId: cp.input.profileId,

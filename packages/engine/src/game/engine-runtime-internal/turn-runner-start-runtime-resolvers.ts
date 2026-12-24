@@ -1,3 +1,9 @@
+import {
+  delayedAgendaAccessStartSourceIds,
+  delayedAgendaAccessEntryIsDue,
+  delayedAgendaAtSlot,
+} from "../turn/delayed-agenda-access";
+import { hiddenVisibleCardId } from "../view/hidden-card-slot";
 import { startRunnerGripInstallAtTurnStart } from "../install/runner-start-grip-install";
 import { fundCorpInstalledRunIncomeBanks } from "../turn/corp-installed-run-income-bank";
 import { openRunnerConnectionUpkeep } from "../turn/runner-connection-programme";
@@ -407,39 +413,6 @@ export function createTurnRunnerStartRuntimeResolvers(
     ].sort();
   }
 
-  function delayedAgendaAccessStartSourceIds(
-    state: GameState,
-  ): CardInstanceId[] {
-    return (state.delayedAccessEffects ?? [])
-      .filter(
-        (entry) =>
-          entry.kind === "delayed_agenda_access_replacement" &&
-          entry.resolveAt === "runner_start_turn" &&
-          delayedAgendaAccessEntryIsDue(state, entry),
-      )
-      .map((entry) => entry.agendaId)
-      .sort();
-  }
-
-  function delayedAgendaAccessEntryIsDue(
-    state: GameState,
-    entry: NonNullable<GameState["delayedAccessEffects"]>[number],
-  ): boolean {
-    if (entry.kind !== "delayed_agenda_access_replacement") return false;
-    const instance = state.cardInstances[entry.agendaId];
-    const server = state.corp.servers.find(
-      (candidate) => candidate.id === entry.serverId,
-    );
-    return Boolean(
-      instance &&
-      instance.zone.side === "corp" &&
-      instance.zone.zone === "serverRoot" &&
-      instance.zone.serverId === entry.serverId &&
-      server?.root.includes(entry.agendaId) &&
-      CARD_DEFINITIONS_BY_ID[instance.definitionId]?.type === "agenda",
-    );
-  }
-
   function resolveDelayedAgendaAccessStartSource(
     state: GameState,
     agendaId: CardInstanceId,
@@ -492,21 +465,23 @@ export function createTurnRunnerStartRuntimeResolvers(
       presentationKey: "turn_start_order",
       prompt: "Wähle den nächsten Effekt am Beginn deines Zuges.",
       kind: "select_cards",
-      options: sourceIds.map((sourceId) => ({
-        id: `source_${sourceId}`,
-        label: definitionFor(state, sourceId).title,
-        value: sourceId,
-        ...(delayedAgendaIds.has(sourceId)
-          ? {
-              metadata: {
-                runnerStartDelayedAgendaPoints: deps.agendaPointsForScoredCard(
-                  state,
-                  sourceId,
-                ),
-              },
-            }
-          : {}),
-      })),
+      options: sourceIds.map((sourceId) => {
+        const delayed = delayedAgendaIds.has(sourceId);
+        const value = delayed ? hiddenVisibleCardId(state, sourceId) : sourceId;
+        return {
+          id: `source_${value}`,
+          label: definitionFor(state, sourceId).title,
+          value,
+          ...(delayed
+            ? {
+                metadata: {
+                  runnerStartDelayedAgendaPoints:
+                    deps.agendaPointsForScoredCard(state, sourceId),
+                },
+              }
+            : {}),
+        };
+      }),
       minSelections: 1,
       maxSelections: 1,
       stateVersion: nextStateVersion,
@@ -529,9 +504,11 @@ export function createTurnRunnerStartRuntimeResolvers(
       (candidate) => candidate.id === selectedId,
     );
     const sourceId =
-      typeof option?.value === "string"
-        ? (option.value as CardInstanceId)
-        : undefined;
+      option?.metadata?.runnerStartDelayedAgendaPoints !== undefined
+        ? delayedAgendaAtSlot(state, option.value)
+        : typeof option?.value === "string"
+          ? option.value
+          : undefined;
     const flags = ensureRunnerTurnFlags(state);
     const resolved = new Set(flags.runnerStartOfTurnResolvedSourceIds ?? []);
     if (

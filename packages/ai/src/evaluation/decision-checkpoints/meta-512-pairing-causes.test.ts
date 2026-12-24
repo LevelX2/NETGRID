@@ -1,3 +1,4 @@
+import { expectRecordedDraw } from "./recorded-draw.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -258,7 +259,7 @@ it("keeps the mature fort unproven after mandatory draw with a public stack sear
   expect(first.decision.actionId).toBe("ce");
   const state = take(r.state, "corp", first.decision.actionId);
   const next = load("g23d401", "native");
-  expect(hashGameState(state)).toBe(next.stateHash);
+  expectRecordedDraw(state, load("g23d401", "engine-state"), next.stateHash);
   const input = liveInput(state, next);
   const { decision } = decide(input, state);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
@@ -289,7 +290,7 @@ it("revalidates the mature fort after native mandatory draw independently of the
   expect(first.decision.actionId).toBe("ce");
   const state = take(r.state, "corp", first.decision.actionId),
     next = load("g23d401", "native");
-  expect(hashGameState(state)).toBe(next.stateHash);
+  expectRecordedDraw(state, load("g23d401", "engine-state"), next.stateHash);
   RealEngineFixtureBuilder.forState(state).withRunnerCardInGrip(271);
   const input = liveInput(state, next);
   const second = decide(input, state);

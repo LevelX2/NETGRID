@@ -62,6 +62,11 @@ Verdeckte Karten in Ansichten und Angeboten tragen weiterhin ihren aktuellen
 Slot, zum Beispiel `hr1.r0`. Der Slot adressiert ein Ziel. Die
 Installationsreferenz erkennt eine Karte wieder.
 
+Bei der Wahl der Zugbeginnreihenfolge bleibt eine verzögert gewertete
+Agenda im Fort. Der Runner kennt sie durch den Zugriff. Options-ID und
+Wert verwenden denselben Slot, etwa `source_hr1.r1` und `hr1.r1`. Die
+Engine löst den Slot nur unter den in diesem Fenster fälligen Agenden auf.
+
 ## Rechtmäßig erworbenes Wissen
 
 Ein Spieler verliert nichts, was er regelgerecht erfahren hat. Zugriff und
@@ -137,6 +142,14 @@ gleich sein. Zwei Dinge sind dabei wichtig:
 | `ai-decision-input-hidden-state.native.test.ts` | KI-Eingaben und Entscheidungen |
 | `multiplayer.test.ts` („whichever card the Corp installs“) | Spielerdaten, Reconnect und Undo im Server |
 | `random-play.test.ts` | jede verdeckte Installation in Zufallspartien |
+
+## Serverwechsel auf das neue Ereignisformat
+
+Vor dem Einspielen alle laufenden Partien beenden lassen. Gespeicherte
+Ereignisse des alten Formats enthalten noch die früheren Angaben. Die
+neue Engine erzeugt beim vollständigen Replay andere Ereignisse und
+Zustandshashes. Ein laufendes Spiel lässt sich daher nicht über diesen
+Versionswechsel hinweg zuverlässig fortsetzen.
 
 ## Bekannte Grenzen
 
