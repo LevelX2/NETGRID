@@ -5166,6 +5166,8 @@
     "position": "Platz {position}",
     "next": "Du bist als Nächstes dran.",
     "ahead": "{count, plural, one {Noch ein Spieler vor dir} other {Noch # Spieler vor dir}}",
+    "playGuide": "So spielst du Netrunner (Englisch)",
+    "playGuideTarget": "BoardGameGeek (öffnet in einem neuen Tab)",
     "explanation": "Dein Warteplatz wird automatisch aktualisiert. Sobald ein Platz frei wird, kannst du ihn hier annehmen. Die Uhr zeigt dir, wie lange er für dich reserviert ist.",
     "free": "{count, plural, one {Ein Platz frei} other {# Plätze frei}}",
     "full": "Alle Plätze belegt",

@@ -145,6 +145,17 @@ for (const role of ["user", "admin"] as const) {
     await expect(page.getByText("Noch 3 Spieler vor dir")).toBeVisible();
     await expect(page.getByText(de.BetaPlayerAccess.explanation)).toBeVisible();
     await expect(page.getByRole("textbox")).toHaveCount(0);
+    const guide = page.getByRole("link", {
+      name: de.BetaPlayerAccess.playGuide,
+    });
+    await expect(guide).toBeVisible();
+    await expect(guide).toHaveAttribute(
+      "href",
+      "https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner",
+    );
+    await expect(guide).toHaveAttribute("hreflang", "en");
+    await expect(guide).toHaveAttribute("target", "_blank");
+    await expect(guide).toHaveAttribute("rel", "noopener noreferrer");
     const project = page.getByRole("link", { name: de.Account.panel.project });
     await expect(project).toBeVisible();
     await expect(project).toHaveAttribute(
@@ -214,6 +225,7 @@ for (const role of ["user", "admin"] as const) {
     await expect(
       page.getByText("Morgen Wartung", { exact: false }),
     ).toBeVisible();
+    await expect(guide).toHaveCount(0);
     expect(pictures).toHaveLength(1);
     await page
       .getByRole("button", { name: de.BetaPlayerAccess.accept })

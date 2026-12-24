@@ -154,6 +154,11 @@
   align-items: center;
   gap: 2px 22px;
 }
+.queueGuide {
+  margin-top: 0.4rem;
+  font-size: max(0.9em, 0.9375rem);
+}
+.queueGuide,
 .betaGateProject {
   display: inline-flex;
   align-items: center;
@@ -162,6 +167,7 @@
   color: #a5e4ea;
   text-underline-offset: 3px;
 }
+.queueGuide:hover,
 .betaGateProject:hover {
   color: white;
 }

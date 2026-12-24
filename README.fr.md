@@ -16,6 +16,8 @@ Vous pouvez vous inscrire même si toutes les places sont prises. La salle d’a
 
 ## Votre première partie
 
+**Vous découvrez Netrunner ?** Consultez [le guide du jeu de cartes](https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner) sur BoardGameGeek (en anglais).
+
 1. Ouvrez **Jouer**, choisissez **Humain contre IA** et incarnez le **Runner**. La Corp commence. Observez les forts qu’elle protège avec des glaces.
 2. Sélectionnez le **Set original** et le format **Unlimited**, puis gardez les decks proposés.
 3. Repérez un fort sans défense. Si vous réussissez un piratage du QG, vous pourrez voir une carte prise au hasard dans la main de la Corp. En R&D, vous découvrirez la première carte de son deck.

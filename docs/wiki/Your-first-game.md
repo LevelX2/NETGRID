@@ -1,5 +1,7 @@
 # Your first game
 
+**New to Netrunner?** Read Mateui’s [How to Play Netrunner](https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner) on BoardGameGeek for the basics of the original card game. To learn by playing, [start a practice game against the AI](#set-up-a-practice-game).
+
 The Runner steals agendas from the Corp. The Corp installs agendas in remote forts, advances them and scores them. In a standard game, the first side to reach seven agenda points wins. Keep an eye on the cards in your hand as well. If the Runner takes more damage than they have cards to discard, the Corp wins.
 
 **Playing online?** Open the [public beta](https://netgrid-game.de/) and click **Register** to create your account without an invitation code. If you already have an account, choose **Sign in**. If the server is full, [wait for a player slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full).

@@ -168,6 +168,18 @@ nav [data-mode="register"] {
   font-size: 16px;
   font-weight: 650;
 }
+.play-guide {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #39536b;
+  font-size: 14px;
+  text-align: center;
+}
+.play-guide a {
+  display: inline-block;
+  padding: 4px 0;
+  text-wrap: balance;
+}
 footer {
   margin-top: 18px;
   text-align: center;
@@ -230,6 +242,7 @@ footer button {
 #infoBody p {
   white-space: pre-line;
 }
+.play-guide a,
 #info a {
   color: #91dbe7;
   text-underline-offset: 3px;
