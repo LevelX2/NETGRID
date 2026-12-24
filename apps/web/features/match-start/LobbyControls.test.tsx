@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { LobbyControls, selectLobbyTag } from "./LobbyControls";
+import { LobbyBadges, LobbyControls, selectLobbyTag } from "./LobbyControls";
 
 describe("lobby controls", () => {
   it("replaces a group, removes a selection and limits the total", () => {
@@ -39,4 +39,18 @@ describe("lobby controls", () => {
       }
     },
   );
+  it("marks a lobby without spectators even when it shows nothing else", () => {
+    const render = (spectatorsAllowed?: boolean) =>
+      renderToStaticMarkup(
+        <IntlProvider messages={de} locale="de">
+          <LobbyBadges
+            options={{ access: "public", tags: [] }}
+            hideAccess
+            spectatorsAllowed={spectatorsAllowed}
+          />
+        </IntlProvider>,
+      );
+    expect(render()).toBe("");
+    expect(render(false)).toContain(de.MatchStart.access.noSpectators);
+  });
 });

@@ -9,6 +9,7 @@ import {
   Crown,
   Download,
   Eye,
+  EyeOff,
   Gamepad2,
   History,
   LogIn,
@@ -401,7 +402,11 @@ function PublicGameCard({
             </p>
           ) : null}
           {entry.status === "open" && entry.lobbyOptions && (
-            <LobbyBadges options={entry.lobbyOptions} hideAccess={!needsPin} />
+            <LobbyBadges
+              options={entry.lobbyOptions}
+              hideAccess={!needsPin}
+              spectatorsAllowed={entry.spectatorsAllowed}
+            />
           )}
           {resultScore ? (
             <p className="publicGameResult">
@@ -450,6 +455,20 @@ function PublicGameCard({
         <span>
           {t("updated", { date: formatTime(entry.updatedAt, locale) })}
         </span>
+        {entry.status === "active" && entry.spectatorsAllowed === false ? (
+          <button
+            className="button"
+            type="button"
+            disabled
+            aria-label={accessT("noSpectators")}
+            title={accessT("noSpectators")}
+          >
+            <EyeOff size={15} />
+            <span className="publicGameActionLabel">
+              {accessT("noSpectators")}
+            </span>
+          </button>
+        ) : null}
         {entry.status === "open" ? (
           <button
             className="button primary"

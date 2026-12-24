@@ -5887,6 +5887,20 @@ async function routeHttp(
       }
       if (typeof body.isPublic === "boolean")
         createInput.isPublic = body.isPublic;
+      if (body.spectatorsAllowed !== undefined) {
+        if (typeof body.spectatorsAllowed !== "boolean") {
+          sendJson(
+            response,
+            400,
+            apiUserErrorPayload({
+              code: "bad_request",
+              diagnosticCode: "spectators_allowed_invalid",
+            }),
+          );
+          return;
+        }
+        createInput.spectatorsAllowed = body.spectatorsAllowed;
+      }
       if (body.lobbyOptions !== undefined) {
         if (!isLobbyOptions(body.lobbyOptions)) {
           sendJson(response, 400, { error: { code: "invalid_lobby_options" } });
