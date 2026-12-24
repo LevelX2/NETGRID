@@ -17,6 +17,7 @@ export const API_USER_ERROR_CODES = [
   "ai_deck_snapshot_stale",
   "ai_deck_snapshot_unknown_card",
   "ai_engine_action_rejected",
+  "ai_failure_not_current",
   "ai_forfeit_forbidden",
   "ai_match_limit_reached",
   "ai_no_action",

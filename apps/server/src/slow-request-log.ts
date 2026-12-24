@@ -190,6 +190,7 @@ const HTTP_ROUTE_TEMPLATES = [
   "/api/matches/:id/renew-invitation",
   "/api/matches/:id/retention-protection",
   "/api/matches/:id/series-next",
+  "/api/matches/:id/ai-void",
   "/api/public/matches/:id/spectator",
   "/api/replays/:id",
   "/api/replays/:id/export",
