@@ -73,14 +73,23 @@ Tabwechsel erhalten bleiben muss, liegt oberhalb der nachgeladenen Panels.
   Entwürfe, Auswahl, gespeicherte Fingerprints und Schreibaufträge. Die
   Account-Schreibwarteschlange bleibt in `account-deck-writes.ts` an Konto und
   Sitzung gebunden. Speichern aktualisiert nur das betroffene Deck und seinen
-  gespeicherten Stand. Laden und ausdrückliche Deckauswahl melden getrennte
-  Ereignisse an die Spieleinrichtung.
+  gespeicherten Stand. Anlegen, Kopieren und Importieren wählen das Deck nur
+  im Editor aus. Die Decks der Spieleinrichtung ändern sich erst über die
+  Deckfelder oder „Für nächsten Start vormerken“.
 - `features/match-start/useMatchSetup.ts` besitzt Formularwerte und Deckslots.
   Gastwerte werden aus definierten Ausgangswerten und dem gespeicherten
   Datensatz aufgebaut; sie erben keine Felder des zuvor angemeldeten Kontos.
   `useMatchSetupPreferences.ts` führt Laden und Speichern der Gast- und
   Account-Einstellungen. Unbekannte oder ungültige notwendige Einstellungen
   halten die Einrichtung gesperrt und erhalten einen sichtbaren Wiederholenweg.
+  Ob ein gewähltes Deck fehlt oder nicht spielbar ist, leitet das jeweilige
+  Deckfeld aus der aktuellen Auswahl ab. Laden und Speichern der Vorbelegungen
+  erzeugen dafür keine eigene Meldung; der Matchstart prüft weiterhin am Server.
+- `features/match-session/useMatchNotice.ts` besitzt die gemeinsame Meldungszeile.
+  `confirmNotice` zeigt Erfolgsmeldungen im Deckeditor, beim Kopieren von Links
+  und beim Löschschutz für acht Sekunden mit Schließen-Knopf. Über `setNotice`
+  gesetzte Fehler und Statusmeldungen bleiben bis zur nächsten Meldung stehen,
+  ausgenommen der allgemeine Fehler für ungültige Anfragen auf der Startseite.
 - `features/match-session/useMatchPresentation.ts` besitzt Zugriffs- und
   Schadensanzeigen, Ergebnisbestätigungen und deren Reihenfolge. Derselbe
   Zustand liefert die Sperren für automatische Spielaktionen. Er arbeitet

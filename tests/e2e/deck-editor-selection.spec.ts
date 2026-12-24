@@ -57,8 +57,8 @@ test.beforeAll(async () => {
               csrfToken: "",
             },
             matchCardPool: {kind: "latest"}, rulesFormatId: "unlimited",
-            deckTemplates: [], setNotice: ignore, onLoadedDecks: ignore,
-            onSelectDeck: ignore, onDraftChanged: ignore,
+            deckTemplates: [], setNotice: ignore, confirmNotice: ignore,
+            onLoadedDecks: ignore, onDraftChanged: ignore,
           });
           return <>
             <nav aria-label="Teststeuerung">

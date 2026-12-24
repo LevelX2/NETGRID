@@ -2088,6 +2088,7 @@
         "personal": "Eigene Decks"
       },
       "chooseDeck": "Deck auswählen",
+      "noDeckSelected": "Kein verfügbares Deck ausgewählt. Bitte wähle ein Deck.",
       "noPersonalDecks": "Keine passenden Decks",
       "openOnTable": "Im Decktisch ansehen",
       "editOnTable": "Im Decktisch bearbeiten",

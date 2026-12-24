@@ -8,6 +8,8 @@ type ActionReceipt = Extract<
 export type MatchNotice = {
   text: string;
   ephemeralArea?: string;
+  /** A completed user action; expires without a follow-up. */
+  confirmation?: true;
   actionFailure?: ActionReceipt;
   staleRecovery?: {
     matchId: string;

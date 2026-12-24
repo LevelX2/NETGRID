@@ -5,6 +5,10 @@ import {
 } from "parse5";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
+import {
+  createDeckValidationIssue,
+  type DeckFormatReport,
+} from "@netgrid/decks";
 import { describe, expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -52,6 +56,7 @@ describe("personal deck slot display", () => {
             timeZone="Europe/Berlin"
           >
             <DeckSlotSelect
+              loaded
               rulesFormatId="unlimited"
               label="Runner"
               side="runner"
@@ -107,6 +112,7 @@ describe("personal deck slot display", () => {
         renderToStaticMarkup(
           <IntlProvider locale="de" messages={de} timeZone="Europe/Berlin">
             <DeckSlotSelect
+              loaded
               rulesFormatId="unlimited"
               label="Runner"
               side="runner"
@@ -129,5 +135,65 @@ describe("personal deck slot display", () => {
     expect(first).toContain('data-deck-icon="Flame"');
     expect(second).toContain('data-deck-icon="Vault"');
     expect(second).not.toContain('data-deck-icon="Flame"');
+  });
+  it("shows a slot problem only while the current selection is unusable", () => {
+    const report = (playable: boolean): DeckFormatReport => {
+      const issues = playable
+        ? []
+        : [
+            createDeckValidationIssue("minimum_deck_size", {
+              actual: 3,
+              minimum: 45,
+            }),
+          ];
+      return {
+        rulesFormatId: "unlimited",
+        playable,
+        aiPlayable: playable,
+        validation: {
+          ok: playable,
+          issues,
+          errors: issues.map((issue) => issue.code),
+          warnings: [],
+        },
+      } as unknown as DeckFormatReport;
+    };
+    const problem = (props: {
+      selected: string;
+      loaded?: boolean;
+      playable?: boolean;
+    }) =>
+      /class="deckSlotProblem"[^>]*>([^<]*)</.exec(
+        renderToStaticMarkup(
+          <IntlProvider locale="de" messages={de} timeZone="Europe/Berlin">
+            <DeckSlotSelect
+              loaded={props.loaded ?? true}
+              rulesFormatId="unlimited"
+              label="Runner"
+              side="runner"
+              source="local"
+              selectedLocalDeckId={props.selected}
+              selectedSnapshotId=""
+              snapshots={[]}
+              localDecks={[
+                {
+                  deckId: "draft",
+                  name: "Entwurf",
+                  formatReports: [report(props.playable ?? false)],
+                },
+              ]}
+              onSource={noop}
+              onSnapshot={noop}
+              onLocalDeck={noop}
+            />
+          </IntlProvider>,
+        ),
+      )?.[1];
+    expect(problem({ selected: "draft" })).toContain("45");
+    expect(problem({ selected: "draft", playable: true })).toBeUndefined();
+    expect(problem({ selected: "deleted" })).toBe(
+      de.Decks.selection.noDeckSelected,
+    );
+    expect(problem({ selected: "deleted", loaded: false })).toBeUndefined();
   });
 });

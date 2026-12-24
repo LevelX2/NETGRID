@@ -128,6 +128,7 @@ function setup(
   const { sessionRef } = sessionState;
   const presentMatchStartLogo = vi.fn(),
     setNotice = vi.fn(),
+    confirmNotice = vi.fn(),
     reconnectSocket = vi.fn(),
     selectStartTab = vi.fn(),
     setJoinToken = vi.fn(),
@@ -146,7 +147,7 @@ function setup(
     setRecentSession: vi.fn(),
     setEntryTab: vi.fn(),
     selectStartTab,
-    feedback: { noticeT, setNotice, localizedUserError: () => "rejected" },
+    feedback: { noticeT, setNotice, confirmNotice, localizedUserError: () => "rejected" },
   };
   const accountBinding = {
     current: {
@@ -194,6 +195,7 @@ function setup(
     sessionState,
     sessionRef,
     setNotice,
+    confirmNotice,
     reconnectSocket,
     selectStartTab,
     setJoinToken,
@@ -1028,7 +1030,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
     await request;
     expect(ui.sessionState.getSnapshot().view).toBe(current);
     expect(io.updateSessionRecovery).toHaveBeenLastCalledWith(session, current);
-    expect(ui.setNotice).toHaveBeenLastCalledWith(
+    expect(ui.confirmNotice).toHaveBeenLastCalledWith(
       de.Notices.retentionProtected,
     );
     expect(ui.closeSocket).not.toHaveBeenCalled();
