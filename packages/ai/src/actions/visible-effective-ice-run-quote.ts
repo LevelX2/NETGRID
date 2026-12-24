@@ -390,6 +390,23 @@ export function sanitizeVisibleEffectiveSubroutine(
   depth = 0,
 ): VisibleEffectiveSubroutine | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
+  let textSource: VisibleEffectiveSubroutine["textSource"];
+  if (value.textSource !== undefined) {
+    const source = value.textSource;
+    if (
+      !isPlainObjectRecord(source) ||
+      Object.keys(source).some(
+        (key) => key !== "definitionId" && key !== "printedIndex",
+      ) ||
+      !isCardDefinitionId(source.definitionId) ||
+      !isNonNegativeSafeInteger(source.printedIndex)
+    )
+      return undefined;
+    textSource = {
+      definitionId: source.definitionId,
+      printedIndex: source.printedIndex,
+    };
+  }
   const traceSuccessEffect =
     value.traceSuccessEffect === undefined
       ? undefined
@@ -553,6 +570,7 @@ export function sanitizeVisibleEffectiveSubroutine(
     ...(value.sourceTitle !== undefined
       ? { sourceTitle: value.sourceTitle }
       : {}),
+    ...(textSource !== undefined ? { textSource } : {}),
     ...(value.dynamicSourceKind !== undefined
       ? { dynamicSourceKind: value.dynamicSourceKind }
       : {}),

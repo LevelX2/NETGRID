@@ -190,6 +190,7 @@ export function maintenanceEntryFacts(
             "preventable",
             "sourceDefinitionId",
             "sourceTitle",
+            "textSource",
             "unbrokenRunEffect",
           ]) ||
           (s.preventable !== undefined &&
