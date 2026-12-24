@@ -111,6 +111,7 @@ import { runnerRunFundingParentHasCurrentNeed } from "../../plans/runner-funding
 import { runnerDelegatedFundingActionIds } from "./runner-dispositions";
 import {
   currentBoundRunnerCoveragePaymentDraw,
+  currentBoundRunnerDefensePaymentHandBuffer,
   currentBoundRunnerCoveragePaymentSearch,
   currentBoundRunnerCoveragePaymentInstall,
   currentBoundRunnerCoveragePaymentPreparation,
@@ -319,7 +320,7 @@ export function prepareRunnerDomain(
     const recurringEconomyRunDeferralEvidenceCode =
       runnerRecurringEconomyRunDeferral(recurringEconomy);
     const {
-      defense: baseDefense,
+      defense: discoveredDefense,
       forgoUnsafeRunCapacity,
       runOnlyActionCapacity,
       confirmedDamageTaxedDrawActionIdSet,
@@ -340,6 +341,20 @@ export function prepareRunnerDomain(
           runnerRunTargetCanConvertNow(input, economy, target, candidates),
       },
     });
+    const pendingHandBuffer = currentBoundRunnerDefensePaymentHandBuffer(
+      input,
+      previous,
+    );
+    const baseDefense = pendingHandBuffer
+      ? {
+          ...discoveredDefense,
+          ...pendingHandBuffer,
+          minimumHandBuffer: Math.max(
+            discoveredDefense.minimumHandBuffer,
+            pendingHandBuffer.minimumHandBuffer,
+          ),
+        }
+      : discoveredDefense;
     const recentSafetyAbort =
       runnerRecentFutureEncounterDamageSafetyAbort(input);
     // A preparation head and Defense must share the same current Grip

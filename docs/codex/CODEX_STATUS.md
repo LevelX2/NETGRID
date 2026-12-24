@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-23
+Stand: 2026-12-24
 
 ## Deckleistung
 
@@ -136,29 +136,58 @@ Prüf- und Wechselnachweise stehen lokal unter
 und Vorratsrechnung. Die zwei Fehler des alten eingefrorenen Builds sind
 dort separat gesichert, nicht nachgespielt und nicht gewertet.
 
-**Neue Fehlersichtung am 23.12., Stichtag 11:38 MEZ:** Seit dem vorherigen
-formalen Abgleich um 08:16 MEZ sind sieben weitere Fehlstarts vorhanden:
-fünf auf dem tatsächlich neuen Build 12799 und zwei in der geparkten Reihe
-auf Build 12676. Fünf melden `window_origin_missing` beim Runner/continuation,
-einer `unclassified_runtime_failure` bei Corp/Aktion 392 und einer die
-Grenze von 2.000 Aktionen. Gemeinsame Ursachen sind noch ungeprüft.
-Sieben nach Originalserie und Deckpaarung geschnittene **P2-Pakete sind nach
-ausdrücklichem Folgeauftrag als BEREIT · P2 an Dot übergeben**, mit
-vollständigen unveränderten Eingaben, Originalplänen, Datei-/Eingabehashes,
-fokussiertem Auftrag und prüfbarer Rückgabe.
-Bestehende Dot-Liste und relevante Auftragsseiten sind abgeglichen; keine
-bereits beauftragten Starts erneut eingereiht. Die beiden v1-Fälle behalten
-die gesonderte Legacy-Nachspielsperre auf Seite und Listeneintrag. Basis ist
-der vor der Übergabe regulär gepushte und vollständig mit GitHub abgeglichene
-Commit `d825dbc6e1e888e3162a9d901cc6430244a5fb78` / Build 12804. Seit
-dem tatsächlich laufenden Laborbuild betreffen Änderungen nur CSS/Dokumentation.
-Alle sieben Seiten, sieben offenen P2-Listeneinträge und 14 private Anhänge
-sind geprüft; Quellpläne und Spieleingaben bleiben identisch. Keine Simulation
-oder Wiederholung erfolgreicher Partien für Sichtung und Übergabe gestartet.
+**Laborbetreuung am 24.12.:** Die fünf gelieferten Rückgaben P2-03 bis P2-07
+vom 23.12. sind lokal abgenommen. Vier unterschiedliche Patchfamilien sind
+genau einmal in `3ce58fbb6d5f65d893d404df18359fe06ab8638c` / Build 12903
+nach main übernommen und auf GitHub vollständig bestätigt. P2-04+05 wurden
+nur als kumulativer Ersatz angewandt. Gemeinsam 137 gezielte Regressionen
+in sechs Dateien, strikter Typecheck mit acht Wurzeln/null Fehlern,
+KI-Strukturprüfung und generischer Karten-ID-Guard bestanden.
+Die fünf noch offenen v2-Originalstarts wurden anschließend einzeln mit
+unveränderten Eingaben regulär beendet, jeweils mit vollständigen Messungen,
+gültigem Replay und gebundenem Endzustand. Das unveränderte Rohresultat wurde
+vor jeder Validierung gesichert. Alle fünf sind nach SQLite-Sicherung genau
+einmal gewertet; die Registry enthält 12.204 Spiele, Integrität und
+Fremdschlüsselprüfung sind unauffällig. Der normale Etappenabgleich hatte
+keine zusätzlichen ausstehenden Einträge. Keine erfolgreichen Partien
+erneut gespielt. Die beiden Legacy-Pakete P2-01/02 bleiben BLOCKIERT, weil
+Originalstellung beziehungsweise Aktionsjournal fehlen; ihre Sperre und die
+übrigen Legacy-Nachläufe werden nicht automatisch freigegeben.
+
+Zum Sichtungsstichtag 08:02 MEZ bestanden 27 weitere noch nicht beauftragte
+Fehlstarts in 14 Paarungsgruppen. Sie sind mit vollständigen privaten Inputs
+und SHA-Bindungen als **13 neue BEREIT/P2-Aufträge plus eine Ergänzung** im
+bestehenden P2-04-Auftrag eingereiht und auf Seite und Liste zurückgelesen.
+Dessen erster Originalfall ist erfolgreich abgeschlossen; nur b4-r6-c3 und
+b9-r6-c3 sind als neue Zusatzfälle offen. Vier alte Auftragsseiten sind mit
+Haken abgeschlossen. Der einzelne Timeout gilt zunächst als Betriebsbefund.
+Alle 27 neuen Bindungen wurden ohne Spielstart geprüft. Basis der Übergaben
+ist der auf GitHub bestätigte Fixcommit 3ce58fbb6d, Build 12903.
+Ein erst nach dem Stichtag aufgetretener Fehler in Vorrat08/b10-r1-c6
+(`missing_plan_module_coverage`, Runner/scheduler, Aktion 231) ist unverändert
+in `Stand-Ende.json` gesichert und für den nächsten Abgleich vorgemerkt;
+nicht nachgespielt und noch nicht als neuer Auftrag eingereiht.
+
+Zehn neue 360er-Reihen mit frischen Seeds und Normal/Normal sind auf dem
+geprüften Stand eingereiht; 289 von 360 Paarungen waren in der berücksichtigten
+bisherigen und wartenden RC-Planabdeckung noch nicht vertreten. Vor jedem
+Einreihen Plan/Fingerprint und Ressourcen geprüft. Um 08:30 MEZ sind
+50 Reihen ausführbar, eine laufend und 49 wartend: 17.644 offene Starts,
+konservativ **48,23 Stunden** bei 9,841443 Sekunden je Start aus der schnellsten
+vergleichbaren vollständigen Reihe im 48-Stunden-Fenster. Vorrat08 läuft
+unverändert auf Build 12902, Fall b10-r6-c3; Lebenszeichen 08:30:11 MEZ.
+Unbegonnene Folgereihen erhalten vor ihrem Start erneut den aktuellen main.
+Die bewusst geparkte Reihe01 bleibt paused mit 240 gewerteten Erfolgen,
+zwei Fehlern und 118 offenen Starts; die 1.440er-Referenzmatrix bleibt erhalten.
+
 Die [Dot-Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
-enthält die sieben Pakete P2-01 bis P2-07; die lokale Abnahme bleibt offen.
-Nachweise, Seitenlinks, Anhangreferenzen und Hashes stehen unter
-`docs/Berichte/Decklabor/Betreuung/2026-12-23/Fehlerpakete-P2/Uebergabe/Abgeschlossen.json`.
+führt die aktuellen Seiten. Vollständige Prüfungen, Rohresultate,
+Wertungs-/Vorratsnachweise und Übergaben stehen lokal unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-24/Abnahme/`.
+Zwei inzwischen hinzugekommene fremde Maestro-Test-/Dokumentationscommits
+und die fremde offene Linux-Dokumentation gehören nicht zum Laborauftrag.
+Der bestätigte Labor-Fixstand auf GitHub bleibt 3ce58fbb6d; diese fremden
+Arbeiten werden nicht durch die Laborbetreuung zusätzlich veröffentlicht.
 
 ## Lernende Corporation
 
