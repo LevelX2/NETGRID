@@ -39,6 +39,14 @@ function stackPositions(stack: unknown): string[] {
   return stack
     .split("\n")
     .filter((line) => /^\s+at /.test(line))
-    .map((line) => line.trim().replace(/(?:file:\/\/)?[^\s()]*[\\/]/g, ""))
+    .map((line) =>
+      line
+        .trim()
+        .replace(/[^\s()]+/g, (token) =>
+          token.slice(
+            Math.max(token.lastIndexOf("/"), token.lastIndexOf("\\")) + 1,
+          ),
+        ),
+    )
     .slice(0, RELEVANT_FRAMES);
 }
