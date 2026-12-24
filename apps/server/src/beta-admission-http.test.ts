@@ -1238,6 +1238,13 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
           })
         ).ok,
       ).toBe(true);
+      const released = f.profiles[0]!;
+      expect((await f.call("/api/account/session", released)).status).toBe(200);
+      const rejected = await f.call("/api/matches", released, create);
+      expect(rejected.status).toBe(409);
+      expect(await rejected.json()).toMatchObject({
+        error: { diagnosticCode: "beta_play_access_required" },
+      });
       expect(
         await (await f.call("/api/account/beta", f.profiles[1]!)).json(),
       ).toMatchObject({ state: "offered", used: 0 });

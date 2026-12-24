@@ -26,7 +26,13 @@ describe("AccountDeckService", () => {
   );
   const activeStandards = standardDeckCatalogData.decks
     .filter((deck) => deck.status === "active")
-    .map(({ standardDeckId, side }) => ({ standardDeckId, side }));
+    .map(({ standardDeckId, side, identityCardId, cardPoolSnapshotId, cards }) => ({
+      standardDeckId,
+      side,
+      identityCardId,
+      cardPoolSnapshotId,
+      cards,
+    }));
 
   it("assigns a distinct stable icon to every active standard", () => {
     const ids = activeStandards.map((d) => d.standardDeckId);
@@ -39,7 +45,6 @@ describe("AccountDeckService", () => {
 
   it("publishes every active curated standard once with its matching guide", () => {
     const standards = standardService.listStandards();
-    expect(standards.length).toBeGreaterThan(40);
     const publishedIds = standards.map((deck) => deck.standardDeckId);
     expect(new Set(publishedIds).size).toBe(publishedIds.length);
     expect([...publishedIds].sort()).toEqual(
@@ -75,8 +80,16 @@ describe("AccountDeckService", () => {
       expect(snapshot).toMatchObject({
         immutable: true,
         side: standard.side,
+        identityCardId: standard.identityCardId,
+        cardPoolSnapshotId: standard.cardPoolSnapshotId,
         validation: { ok: true },
       });
+      expect(snapshot.cards).toHaveLength(standard.cards.length);
+      expect(
+        new Map(snapshot.cards.map(({ cardId, quantity }) => [cardId, quantity])),
+      ).toEqual(
+        new Map(standard.cards.map(({ cardId, quantity }) => [cardId, quantity])),
+      );
       expect(
         standardService.standardSnapshot(standard.standardDeckId).deckHash,
       ).toBe(snapshot.deckHash);
@@ -111,9 +124,8 @@ describe("AccountDeckService", () => {
   it("keeps standards and snapshots available when guides are missing or damaged", () => {
     const storage = new InMemoryAccountDeckStorage();
     const healthy = new AccountDeckService(storage);
-    const expectedSnapshot = healthy.standardSnapshot(
-      healthy.listStandards()[0]!.standardDeckId,
-    );
+    const expectedIds = activeStandards.map((deck) => deck.standardDeckId).sort();
+    const expectedSnapshot = healthy.standardSnapshot("standard_runner_adb10896");
     const missing = new AccountDeckService(storage, {
       standardDeckGuideManifest: {
         schemaVersion: "netgrid-standard-deck-guides-v2",
@@ -123,7 +135,8 @@ describe("AccountDeckService", () => {
         guides: [],
       },
     });
-    expect(missing.listStandards().length).toBeGreaterThan(40);
+    expect(missing.listStandards().map((deck) => deck.standardDeckId).sort())
+      .toEqual(expectedIds);
     expect(
       missing.listStandards().every((deck) => deck.guideStatus === "missing"),
     ).toBe(true);
@@ -134,7 +147,8 @@ describe("AccountDeckService", () => {
     const damaged = new AccountDeckService(storage, {
       standardDeckGuideManifest: null,
     });
-    expect(damaged.listStandards().length).toBeGreaterThan(40);
+    expect(damaged.listStandards().map((deck) => deck.standardDeckId).sort())
+      .toEqual(expectedIds);
     expect(
       damaged.listStandards().every((deck) => deck.guideStatus === "invalid"),
     ).toBe(true);
@@ -236,9 +250,16 @@ describe("AccountDeckService", () => {
       cards: [],
     });
     expect(draft.validationStatus).toBe("invalid");
+    const savedDraft = await service.get("acct_a", draft.cloudDeckId);
+    expect(savedDraft).toMatchObject({
+      ownerAccountId: "acct_a",
+      validationStatus: "invalid",
+      deck: { side: standard.side, cards: [] },
+    });
     await expect(
       service.snapshot("acct_a", draft.cloudDeckId),
     ).rejects.toMatchObject({ code: "account_deck_invalid" });
+    expect(await service.get("acct_a", draft.cloudDeckId)).toEqual(savedDraft);
   });
 
   it("enforces the quota inside the shared SQLite transaction", async () => {

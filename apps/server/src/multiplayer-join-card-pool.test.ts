@@ -79,6 +79,39 @@ describe("join-info deck-pool provenance", () => {
     },
   );
 
+  it("keeps the offered Corp seat empty when the joiner selects a wrong-side deck", async () => {
+    const { storage, service, created, token } = await invitation(
+      "originalset_classic_proteus",
+    );
+    const matchId = created.matchId;
+    const before = await storage.load(matchId);
+    expect(before).toBeDefined();
+    const pair = {
+      token,
+      runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+      corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
+    };
+    const denied = await service.joinMatch(matchId, {
+      ...pair,
+      corpDeckSnapshotId: pair.runnerDeckSnapshotId,
+    });
+    expect(denied).toMatchObject({ error: { code: "join_deck_invalid" } });
+    expect(await storage.load(matchId)).toEqual(before);
+
+    const accepted = await service.joinMatch(matchId, pair);
+    expect(accepted).toMatchObject({ matchId, side: "corp" });
+    const joined = await storage.load(matchId);
+    expect(joined?.match.settings.cardPool).toBe("originalset_classic_proteus");
+    expect(joined?.match.deckSetup.assignment).toMatchObject({
+      runnerPlayer: "player_a",
+      corpPlayer: "player_b",
+    });
+    expect(joined?.match.deckSetup.corpSnapshotId).toBe(pair.corpDeckSnapshotId);
+    expect(joined?.match.deckSetup.runnerSnapshotId).toBe(
+      pair.runnerDeckSnapshotId,
+    );
+  });
+
   it("uses the same open-LAN authorization as joining without a token", async () => {
     const { service, created } = await invitation(
       "originalset_classic_proteus",

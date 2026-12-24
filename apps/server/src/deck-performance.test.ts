@@ -165,6 +165,8 @@ it("measures the committed SQLite branch without traces, even after a restart", 
     expect(game).toMatchObject({
       status: "interrupted",
       reason: "forfeit",
+      winner: "corp",
+      points: { runner: 0, corp: 0 },
       finalHash: hashState(stored.gameState),
       players: { runner: { controller: "human" }, corp: { controller: "ai" } },
     });

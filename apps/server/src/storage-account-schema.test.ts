@@ -19,6 +19,20 @@ describe("SQLite schema contract", () => {
       const oldDb = new DatabaseSync(oldPath);
       try {
         oldDb.exec("PRAGMA journal_mode = DELETE");
+        oldDb
+          .prepare(
+            "INSERT INTO accounts(account_id,login_name,login_name_normalized,display_name,status,role,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)",
+          )
+          .run(
+            "schema-account",
+            "SchemaUser",
+            "schemauser",
+            "Schema user",
+            "active",
+            "player",
+            "2026-12-01T00:00:00Z",
+            "2026-12-01T00:00:00Z",
+          );
         oldDb.exec(
           "UPDATE storage_meta SET value = '3' WHERE key = 'schema_version'",
         );
@@ -37,8 +51,20 @@ describe("SQLite schema contract", () => {
       });
       try {
         expect(
-          accountDb.prepare("SELECT COUNT(*) AS count FROM accounts").get(),
-        ).toEqual({ count: 0 });
+          accountDb
+            .prepare(
+              "SELECT account_id,login_name,display_name,status,role FROM accounts",
+            )
+            .all(),
+        ).toEqual([
+          {
+            account_id: "schema-account",
+            login_name: "SchemaUser",
+            display_name: "Schema user",
+            status: "active",
+            role: "player",
+          },
+        ]);
         expect(
           accountDb
             .prepare(

@@ -183,6 +183,9 @@ describe("private beta administration persistence", () => {
           accountId: playerId,
         });
         expect(
+          (await auth.authenticateSession(newSession.sessionToken)).ok,
+        ).toBe(true);
+        expect(
           await auth.setBetaAccountBlocked(admin.accountId, playerId, true),
         ).toEqual({ status: "disabled", revokedSessions: 1 });
         expect(

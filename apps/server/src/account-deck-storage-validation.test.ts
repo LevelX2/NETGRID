@@ -26,7 +26,10 @@ describe("stored account deck card identifiers", () => {
         loginName: "deck-identifiers",
         displayName: "DeckIdUser",
       });
-      const standard = service.listStandards()[0]!;
+      const standard = service.getStandard("standard_corp_cheap_bag_tricks");
+      const intendedCards = new Map(
+        standard.cards.map(({ cardId, quantity }) => [cardId, quantity]),
+      );
       const record = await service.create("acct_deck_identifiers", {
         ...standard,
         tableLayout: {
@@ -121,9 +124,27 @@ describe("stored account deck card identifiers", () => {
       expect((await service.list(record.ownerAccountId)).decks).toEqual([
         record,
       ]);
+      const loaded = await service.get("acct_deck_identifiers", record.cloudDeckId);
+      expect(loaded).toEqual(record);
+      expect(loaded).toMatchObject({
+        ownerAccountId: "acct_deck_identifiers",
+        deck: {
+          side: "corp",
+          identityCardId: standard.identityCardId,
+          cardPoolSnapshotId: standard.cardPoolSnapshotId,
+          tableLayout: {
+            showPileNames: true,
+            piles: [{
+              id: "pile-1",
+              entries: [{ ...standard.cards[0]!, order: 0 }],
+            }],
+          },
+        },
+      });
+      expect(loaded.deck.cards).toHaveLength(standard.cards.length);
       expect(
-        await service.get(record.ownerAccountId, record.cloudDeckId),
-      ).toEqual(record);
+        new Map(loaded.deck.cards.map(({ cardId, quantity }) => [cardId, quantity])),
+      ).toEqual(intendedCards);
     } finally {
       db.close();
       service.close();

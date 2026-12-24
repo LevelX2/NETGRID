@@ -10,23 +10,46 @@ import {
 
 describe("chronicle turn context", () => {
   it("continues from a persisted prefix at every boundary, including end-turn discards", () => {
+    // Synthetic public events; the independent timeline follows the active turn,
+    // not the actor of an intervening choice or the size of the retained tail.
     const events = [
       event(1, "corp", "mandatory_draw"),
-      event(2, "corp", "end_turn"),
-      event(3, "corp", "resolve_choice", { discardResolved: true }),
-      event(4, "corp", "resolve_choice", { hiddenZoneAction: "discard_phase" }),
-      event(5, "runner", "gain_credit"),
-      event(6, "runner", "end_turn"),
-      event(7, "corp", "mandatory_draw"),
+      event(2, "runner", "resolve_choice"),
+      event(3, "corp", "end_turn"),
+      event(4, "corp", "resolve_choice", { discardResolved: true }),
+      event(5, "corp", "resolve_choice", { hiddenZoneAction: "discard_phase" }),
+      event(6, "runner", "gain_credit"),
+      event(7, "runner", "end_turn"),
+      event(8, "corp", "mandatory_draw"),
     ];
-    const full = chronicleTurnContextByEventId(events);
+    const expected = {
+      2: { turnNumber: 1, turnSide: "corp" },
+      3: { turnNumber: 1, turnSide: "corp" },
+      4: { turnNumber: 1, turnSide: "corp" },
+      5: { turnNumber: 1, turnSide: "corp" },
+      6: { turnNumber: 1, turnSide: "corp" },
+      7: { turnNumber: 2, turnSide: "runner" },
+      8: { turnNumber: 2, turnSide: "runner" },
+      9: { turnNumber: 3, turnSide: "corp" },
+    };
+    expect(chronicleTurnContextByEventId(events)).toEqual(expected);
     for (let split = 0; split <= events.length; split += 1) {
       let cursor = initialChronicleTurnCursor();
       for (const entry of events.slice(0, split))
         cursor = advanceChronicleTurnContext(cursor, entry).cursor;
       const tail = events.slice(split);
-      const continued = chronicleTurnContextByEventId(tail, JSON.parse(JSON.stringify(cursor)));
-      for (const entry of tail) expect(continued[entry.eventId]).toEqual(full[entry.eventId]);
+      const continued = chronicleTurnContextByEventId(
+        tail,
+        JSON.parse(JSON.stringify(cursor)),
+      );
+      expect(continued).toEqual(
+        Object.fromEntries(
+          tail.map((entry) => [
+            entry.eventId,
+            expected[entry.eventId as keyof typeof expected],
+          ]),
+        ),
+      );
     }
   });
 

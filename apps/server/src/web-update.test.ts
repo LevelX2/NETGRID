@@ -264,16 +264,41 @@ describe("Linux release changes", () => {
         "UPDATE matches SET state_hash='different' WHERE match_id=?",
       ).run(game.id);
       db.close();
-      expect(
-        (await inspectUpdateCopy(dbPath)).matches.find((x) => x.id === game.id)
-          ?.compatible,
-      ).toBe(false);
-      expect(() => cancelIncompatible(dbPath, [game])).toThrow();
-      cancelIncompatible(dbPath, [{ ...game, state: "different" }]);
-      expect((await storage.load(game.id))?.match.status).toBe("cancelled");
-      expect(
-        (await inspectUpdateCopy(dbPath)).matches.map((x) => x.id),
-      ).toEqual([lobby.matchId]);
+      const changedReport = await inspectUpdateCopy(dbPath);
+      const changedGame = changedReport.matches.find((x) => x.id === game.id)!;
+      expect(changedGame).toMatchObject({
+        compatible: false,
+        state: "different",
+      });
+      expect(() => cancelIncompatible(dbPath, [game])).toThrow(
+        "update_match_changed",
+      );
+      expect(await inspectUpdateCopy(dbPath)).toEqual(changedReport);
+      // Even the correct ID and state hash do not authorize a different revision.
+      expect(() =>
+        cancelIncompatible(dbPath, [
+          { ...changedGame, matchVersion: changedGame.matchVersion + 1 },
+        ]),
+      ).toThrow("update_match_changed");
+      expect(await inspectUpdateCopy(dbPath)).toEqual(changedReport);
+      const beforeCancellation = (await storage.load(game.id))!;
+      cancelIncompatible(dbPath, [changedGame]);
+      const cancelled = (await storage.load(game.id))!;
+      expect(cancelled.match.status).toBe("cancelled");
+      expect(cancelled.gameState.winner).toBe(
+        beforeCancellation.gameState.winner,
+      );
+      expect(hashState(cancelled.gameState)).toBe(
+        hashState(beforeCancellation.gameState),
+      );
+      const afterCancellation = await inspectUpdateCopy(dbPath);
+      expect(afterCancellation.matches.map((x) => x.id)).toEqual([
+        lobby.matchId,
+      ]);
+      expect(afterCancellation.matches[0]).toEqual(
+        changedReport.matches.find((x) => x.id === lobby.matchId),
+      );
+      expect(afterCancellation.players).toBe(changedReport.players);
     } finally {
       service.closeStorage();
       rmSync(root, { recursive: true, force: true });

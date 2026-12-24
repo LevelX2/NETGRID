@@ -471,20 +471,29 @@ describe("local account access policy", () => {
     );
     handles.push(handle);
     const baseUrl = await listen(handle);
+    const registration = {
+      loginName: "remote.user",
+      displayName: "RemoteUser",
+      password: FIRST_PASSWORD,
+    };
     const response = await fetch(`${baseUrl}/api/account/register`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
         origin: "https://play.netgrid.example",
       },
-      body: JSON.stringify({
-        loginName: "remote.user",
-        displayName: "Remote User",
-        password: FIRST_PASSWORD,
-      }),
+      body: JSON.stringify(registration),
     });
     expect(response.status).toBe(403);
+    expect(response.headers.has("set-cookie")).toBe(false);
     expect(await accountAuth.listAccountsForMaintenance()).toEqual([]);
+
+    // Prove this exact registration would be valid where self-service is allowed.
+    const control = await accountAuth.registerProtectedAccount(registration);
+    expect(control.account).toMatchObject({
+      loginName: registration.loginName,
+      displayName: registration.displayName,
+    });
   });
 
   it("allows protected self-service in private LAN while Maintenance stays on loopback", async () => {

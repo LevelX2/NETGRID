@@ -50,7 +50,10 @@ describe("read-only historical Engine probes", () => {
   });
   it("requires complete Choice values and preserves the exact RNG checkpoint", () => {
     const state = createGame({ seed: "historical-probe-mulligan" });
-    const action = getLegalActions(state, "runner")[0]!;
+    const action = getLegalActions(state, "runner").find(
+      (candidate) => candidate.type === "resolve_choice",
+    );
+    if (!action) throw new Error("fixture_mulligan_offer_missing");
     const before = hashState(state);
     const request = {
       state,
@@ -75,8 +78,21 @@ describe("read-only historical Engine probes", () => {
         },
       ],
     };
+    const direct = applyAction(structuredClone(state), {
+      ...complete.actions[0]!,
+      matchId: state.matchId,
+      side: "runner",
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!direct.ok) throw new Error(direct.error.code);
     const result = probeHistoricalEngineState(complete);
     expect(result.status).toBe("completed");
+    expect(result.steps).toHaveLength(1);
+    expect(result.steps![0]).toMatchObject({
+      actionId: action.actionId,
+      randomCounter: direct.state.randomCounter,
+      stateHash: hashState(direct.state),
+    });
     // The next setup choice belongs to the opponent, whose offers stay hidden.
     expect(result.nextLegalActions).toEqual([]);
     expect(result.sourceRandomCounter).toBe(state.randomCounter);
@@ -116,10 +132,13 @@ describe("read-only historical Engine probes", () => {
   it("fails closed for a mismatched snapshot, illegal action or an excessive horizon", () => {
     const state = checkpoint(),
       before = hashState(state);
+    const differentSnapshot = structuredClone(state);
+    differentSnapshot.corp.credits += 1;
+    expect(hashState(differentSnapshot)).not.toBe(before);
     expect(
       probeHistoricalEngineState({
         state,
-        expectedStateHash: "wrong",
+        expectedStateHash: hashState(differentSnapshot),
         actor: "corp",
         actions: [{ actionId: "cb" }],
       }),

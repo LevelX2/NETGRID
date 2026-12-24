@@ -6206,9 +6206,9 @@ describe("MVP 0.2 multiplayer service", () => {
     ).rejects.toThrow("deck_snapshot_invalid");
   });
 
-  it("starts private local O:NR matches from the shared runtime card pool when the overlay is present", async () => {
+  it("starts local O:NR matches from the shared runtime pool without exposing the opposing deck", async () => {
     const cardsById = createRuntimeCardsById();
-    if (!cardsById[227]) return;
+    expect(cardsById[227]?.statuses.deck_legal).toBe(true);
     expect(cardsById[291]?.statuses.deck_legal).toBe(true);
     expect(cardsById[218]?.statuses.deck_legal).toBe(true);
     expect(cardsById[230]?.statuses.deck_legal).toBe(true);
@@ -6330,7 +6330,7 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const stored = await service.loadForTest(created.matchId);
 
-    expect(created.baseline.engineSchemaVersion).toBe("0.99.0");
+    expectCurrentRulesBaseline(created);
     expect(created.playerView).toBeUndefined();
     expect(stored?.match.deckSetup.runnerSnapshotId).toBe(
       "local_onr_runner_match_smoke_snapshot",
@@ -6393,9 +6393,8 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(JSON.stringify(aiCreated)).not.toContain("cardInstances");
   });
 
-  it("V1.9.9 card release matchstart", async () => {
+  it("keeps the V1.9.9 release cards human-playable and AI-supported where required", async () => {
     const cardsById = createRuntimeCardsById();
-    if (!cardsById[217]) return;
 
     expect(cardsById[217]?.statuses.human_playable).toBe(true);
     expect(cardsById[219]?.statuses.human_playable).toBe(true);
@@ -8538,7 +8537,7 @@ describe("MVP 0.2 multiplayer service", () => {
   }, 60_000);
 
   it("runs actions only through the server pipeline with idempotency and stale-state rejection", async () => {
-    const { service, corp, matchId } = await joinedMatch();
+    const { service, corp, runner, matchId } = await joinedMatch();
     const before = await bootstrap(service, matchId, corp);
     const offer = buildMatchPlayerOffer(before.playerView);
     const mandatory = offer.legalActions.find(
@@ -8557,6 +8556,13 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     expect(first.ok).toBe(true);
     if (!first.ok) throw new Error(first.error.message);
+    const firstView = first.actorPayload.playerView;
+    expect(firstView.own.gripOrHq).toHaveLength(
+      before.playerView.own.gripOrHq.length + 1,
+    );
+    expect(firstView.own.stackOrRdCount).toBe(
+      before.playerView.own.stackOrRdCount - 1,
+    );
 
     const duplicate = await service.submitActionOffer({
       matchId,
@@ -8572,6 +8578,22 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(duplicate.receipt.stateVersionAfter).toBe(
       first.receipt.stateVersionAfter,
     );
+    const actorAfterRetry = await bootstrap(service, matchId, corp);
+    const peerAfterRetry = await bootstrap(service, matchId, runner);
+    expect(actorAfterRetry.playerView).toMatchObject({
+      stateVersion: first.receipt.stateVersionAfter,
+      own: {
+        gripOrHq: firstView.own.gripOrHq,
+        stackOrRdCount: firstView.own.stackOrRdCount,
+      },
+    });
+    expect(peerAfterRetry.playerView).toMatchObject({
+      stateVersion: first.receipt.stateVersionAfter,
+      opponent: {
+        handCount: firstView.own.gripOrHq.length,
+        deckCount: firstView.own.stackOrRdCount,
+      },
+    });
 
     const stale = await service.submitActionOffer({
       matchId,
@@ -9685,7 +9707,7 @@ describe("MVP 0.2 multiplayer service", () => {
 
   it("starts V1.3.0 private local format snapshots and revalidates invalid or AI-unsupported decks server-side", async () => {
     const cardsById = createRuntimeCardsById();
-    if (!cardsById[233]) return;
+    expect(cardsById[233]?.statuses.deck_legal).toBe(true);
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "mp-v130-format-foundation",
     });
@@ -9706,7 +9728,7 @@ describe("MVP 0.2 multiplayer service", () => {
       settings: { agendaPointsToWin: 7, matchFormat: "rules_match" },
     });
 
-    expect(created.baseline.engineSchemaVersion).toBe("0.99.0");
+    expectCurrentRulesBaseline(created);
     const host = await hostAfterJoin(service, created);
     expect(host.playerView.deckMetadata?.opponent.formatProfileId).toBe(
       "unlimited",

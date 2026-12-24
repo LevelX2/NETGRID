@@ -1,4 +1,5 @@
 import * as ai from "@netgrid/ai";
+import { getPlayerView } from "@netgrid/engine";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   InMemoryMatchStorage,
@@ -76,10 +77,13 @@ it.each(["summary", "detailed"] as const)(
   },
 );
 
-it.each(["match", "side", "version"] as const)(
+it.each(["match", "side", "version", "viewSide"] as const)(
   "rejects a decision input whose %s binding changes before capture",
   async (binding) => {
     let changeBinding = false;
+    let sourceState: NonNullable<
+      Awaited<ReturnType<MultiplayerService["loadForTest"]>>
+    >["gameState"];
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "ai-trace-input-binding",
       chooseAiAction: (input, options) => {
@@ -89,6 +93,13 @@ it.each(["match", "side", "version"] as const)(
           if (binding === "side")
             input.side = input.side === "corp" ? "runner" : "corp";
           if (binding === "version") input.playerView.stateVersion += 1;
+          if (binding === "viewSide") {
+            if (!sourceState) throw new Error("Missing authoritative fixture");
+            input.playerView = getPlayerView(
+              sourceState,
+              input.side === "corp" ? "runner" : "corp",
+            );
+          }
         }
         return decision;
       },
@@ -101,6 +112,7 @@ it.each(["match", "side", "version"] as const)(
       seed: "ai-trace-input-binding",
     });
     const before = (await service.loadForTest(created.matchId))!;
+    sourceState = before.gameState;
     changeBinding = true;
     await expect(
       service.advanceAi({

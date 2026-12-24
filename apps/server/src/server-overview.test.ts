@@ -190,10 +190,24 @@ describe("shared server overview section snapshots", () => {
     }
     expect(overview.cacheMetrics()).toEqual({ players: 1, history: 1 });
     overview.heartbeat({ ...people[0]!, displayName: "Neu" }, "lease");
-    for (const person of people)
-      expect(
-        overview.details(person.identity, cursor).players?.[0]?.displayName,
-      ).toBe("Neu");
+    const expectedNames = people.map((person, i) =>
+      i === 0 ? "Neu" : person.displayName,
+    );
+    for (const [i, person] of people.entries()) {
+      const updated = overview.details(person.identity, cursor);
+      expect(updated.players).toHaveLength(people.length);
+      expect(updated.players?.map((row) => row.displayName).sort()).toEqual(
+        [...expectedNames].sort(),
+      );
+      expect(updated.selfIndex).not.toBeNull();
+      expect(updated.players?.[updated.selfIndex!]).toEqual({
+        displayName: expectedNames[i],
+        guest: false,
+        status: "online",
+      });
+      expect(updated.versions.players).not.toBe(cursor.players);
+      expect(updated.history).toBeUndefined();
+    }
     expect(overview.cacheMetrics()).toEqual({ players: 2, history: 1 });
     const extra = overview.details(undefined, {
       ...initial.versions,

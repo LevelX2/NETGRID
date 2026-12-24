@@ -366,11 +366,19 @@ describe("IMG08 local card image maintenance boundary", () => {
     const inboxRoot = path.join(root, "inbox");
     await mkdir(inboxRoot, { recursive: true });
     await writeFile(path.join(inboxRoot, "mapping.csv"), "synthetic");
+    let admitted = 0;
     const client = await startClient(
       localConfig(),
       new CardImageMaintenanceService({
         inbox: { inboxRoot },
         store: new CardImageStore({ root: path.join(root, "store") }),
+        idFactory: () => {
+          admitted += 1;
+          return "denied-rights-job";
+        },
+        importCards: async () => {
+          throw new Error("Synthetic refused import must never run");
+        },
       }),
     );
     const session = await client.login(LOCAL_ORIGIN);
@@ -396,6 +404,15 @@ describe("IMG08 local card image maintenance boundary", () => {
     await expect(response.json()).resolves.toMatchObject({
       error: { code: "card_image_job_input_invalid" },
     });
+    expect(admitted).toBe(0);
+    const lookup = await fetch(
+      `${client.baseUrl}/api/storage/maintenance/card-images/jobs/denied-rights-job`,
+      { headers: { cookie: session.cookie, origin: LOCAL_ORIGIN } },
+    );
+    expect(lookup.status).toBe(404);
+    await expect(lookup.json()).resolves.toMatchObject({
+      error: { code: "card_image_job_not_found" },
+    });
   });
 
   it("previews, imports and builds private packs without exposing output paths", async () => {
@@ -408,6 +425,11 @@ describe("IMG08 local card image maintenance boundary", () => {
     const importPack = async (
       options: ImportPrivateCardImagePackOptions,
     ): Promise<ImportPrivateCardImagePackResult> => {
+      expect(options).toMatchObject({
+        packDirectory: path.join(inboxRoot, "classic-pack"),
+        dryRun: true,
+        onExisting: "fail",
+      });
       options.onProgress?.({
         phase: "validating",
         completed: 54,
@@ -422,6 +444,11 @@ describe("IMG08 local card image maintenance boundary", () => {
     const buildPack = async (
       options: BuildPrivateCardImagePackOptions,
     ): Promise<BuildPrivateCardImagePackResult> => {
+      expect(options).toMatchObject({
+        mappingFile: path.join(inboxRoot, "classic.csv"),
+        profileId: "classic",
+        replace: false,
+      });
       options.onProgress?.({ phase: "building", completed: 54, total: 54 });
       return {
         outputDirectory: path.join(root, "private-build-output"),
@@ -442,6 +469,11 @@ describe("IMG08 local card image maintenance boundary", () => {
     const importPackZip = async (
       options: ImportPrivateCardImagePackZipOptions,
     ): Promise<ImportPrivateCardImagePackResult> => {
+      expect(options).toMatchObject({
+        archiveFile: path.join(inboxRoot, "archives", "classic.zip"),
+        dryRun: false,
+        onExisting: "replace",
+      });
       options.onProgress?.({
         phase: "extracting",
         completed: 1,
@@ -473,10 +505,6 @@ describe("IMG08 local card image maintenance boundary", () => {
         importPackZip,
         buildPack,
         buildPackZip,
-        idFactory: (() => {
-          let id = 10;
-          return () => `job-${++id}`;
-        })(),
       }),
     );
     const session = await client.login(LOCAL_ORIGIN);
@@ -500,14 +528,32 @@ describe("IMG08 local card image maintenance boundary", () => {
       },
     );
     expect(preview.status).toBe(202);
+    const previewSelection = {
+      kind: "pack_preview",
+      pack: "classic-pack",
+      packTransport: "directory",
+      onExisting: "fail",
+    };
+    const { job: previewAccepted } = await preview.json();
+    expect(previewAccepted).toMatchObject({
+      ...previewSelection,
+      jobId: expect.any(String),
+      status: "queued",
+    });
     const previewJob = await expectJobStatus(
       client.baseUrl,
       session,
-      "job-11",
+      previewAccepted.jobId,
       "succeeded",
     );
+    expect(previewJob).toMatchObject({
+      ...previewSelection,
+      jobId: previewAccepted.jobId,
+      status: "succeeded",
+    });
     expect(previewJob.report).toMatchObject({
       operation: "preview",
+      packId: "netgrid-private-classic-images",
       transport: "directory",
       profileId: "classic",
       cardCount: 54,
@@ -526,14 +572,34 @@ describe("IMG08 local card image maintenance boundary", () => {
       },
     );
     expect(imported.status).toBe(202);
+    const importedSelection = {
+      kind: "pack_import",
+      pack: "archives/classic.zip",
+      packTransport: "zip",
+      onExisting: "replace",
+    };
+    const { job: importedAccepted } = await imported.json();
+    expect(importedAccepted).toMatchObject({
+      ...importedSelection,
+      jobId: expect.any(String),
+      status: "queued",
+    });
     const importedJob = await expectJobStatus(
       client.baseUrl,
       session,
-      "job-12",
+      importedAccepted.jobId,
       "succeeded",
     );
+    expect(importedJob).toMatchObject({
+      ...importedSelection,
+      jobId: importedAccepted.jobId,
+      status: "succeeded",
+    });
     expect(importedJob.report).toMatchObject({
       operation: "import",
+      packId: "netgrid-private-classic-images",
+      profileId: "classic",
+      cardCount: 54,
       transport: "zip",
     });
 
@@ -551,18 +617,44 @@ describe("IMG08 local card image maintenance boundary", () => {
       },
     );
     expect(built.status).toBe(202);
+    const builtSelection = {
+      kind: "pack_build",
+      mapping: "classic.csv",
+      profileId: "classic",
+      replace: false,
+      outputFormat: "zip",
+    };
+    const { job: builtAccepted } = await built.json();
+    expect(builtAccepted).toMatchObject({
+      ...builtSelection,
+      jobId: expect.any(String),
+      status: "queued",
+    });
     const builtJob = await expectJobStatus(
       client.baseUrl,
       session,
-      "job-13",
+      builtAccepted.jobId,
       "succeeded",
     );
+    expect(builtJob).toMatchObject({
+      ...builtSelection,
+      jobId: builtAccepted.jobId,
+      status: "succeeded",
+    });
     expect(builtJob.report).toMatchObject({
       operation: "build",
+      packId: "netgrid-private-classic-images",
       transport: "zip",
       profileId: "classic",
       cardCount: 54,
     });
+    expect(
+      new Set([
+        previewAccepted.jobId,
+        importedAccepted.jobId,
+        builtAccepted.jobId,
+      ]).size,
+    ).toBe(3);
     expect(JSON.stringify(builtJob)).not.toContain(root);
     expect(JSON.stringify(builtJob)).not.toContain("private-build-output");
   });

@@ -42,6 +42,17 @@ describe("storage restore CLI", () => {
     async (separator) => {
       const { root, dbPath, backupDir } = fixture();
       const storage = new SqliteMatchStorage({ dbPath, backupDir });
+      const service = new MultiplayerService(storage, {
+        tokenSalt: "offline-restore-fixture",
+      });
+      const match = await service.createMatch({ hostSide: "runner" });
+      const original = new DatabaseSync(dbPath, { readOnly: true });
+      const expectedRows = original
+        .prepare("SELECT match_id, status, record_json FROM matches")
+        .all();
+      original.close();
+      expect(expectedRows).toHaveLength(1);
+      expect(expectedRows[0]?.match_id).toBe(match.matchId);
       const backup = await storage
         .backup("manual")
         .finally(() => storage.close());
@@ -81,6 +92,11 @@ describe("storage restore CLI", () => {
           restored.prepare("PRAGMA integrity_check").get()?.integrity_check,
         ).toBe("ok");
         expect(restored.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+        expect(
+          restored
+            .prepare("SELECT match_id, status, record_json FROM matches")
+            .all(),
+        ).toEqual(expectedRows);
       } finally {
         restored.close();
       }
@@ -168,6 +184,7 @@ describe("offline installer readiness", () => {
         const summary = await storage.maintenanceSummary();
         const actual = inspectSqliteUpdateReadiness(options.dbPath);
         expect(actual.activeMatchCount).toBe(summary.nonTerminalCount);
+        expect(actual.activeMatchCount, status).toBe(allowed ? 0 : 1);
         expect(actual.updateAllowed).toBe(allowed);
       }
     } finally {
@@ -181,6 +198,7 @@ describe("offline installer readiness", () => {
       const before = readFileSync(options.dbPath);
       const result = inspectSqliteUpdateReadiness(options.dbPath);
       expect(result.updateAllowed, status).toBe(allowed);
+      expect(result.activeMatchCount, status).toBe(allowed ? 0 : 1);
       expect(readFileSync(options.dbPath)).toEqual(before);
     }
     const invalidStatus = new DatabaseSync(options.dbPath);

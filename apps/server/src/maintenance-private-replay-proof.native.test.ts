@@ -50,6 +50,9 @@ it("exports the original private randomized command and replays without storage"
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(proof.finalStateHash);
   expect(replay.state.randomCounter).toBe(proof.randomCounter);
+  const drawIndex = applied.receipt.randomDraw.counter;
+  expect(proof.randomDrawRecords[drawIndex]).toEqual(applied.receipt.randomDraw);
+  expect(proof.finalStateHash).toBe(hashState(applied.state));
   expect(replay.state.randomDrawRecords).toEqual(proof.randomDrawRecords);
   expect(replay.state.aiTurnPlanRandomCounter).toBe(proof.aiTurnPlanRandomCounter);
   expect(replay.state.aiTurnPlanRandomDrawRecords).toEqual(proof.aiTurnPlanRandomDrawRecords);

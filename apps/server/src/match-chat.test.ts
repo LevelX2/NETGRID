@@ -12,6 +12,12 @@ it("bounds history and read cursors separately for each side and match", () => {
     );
   for (let i = 1; i <= MATCH_CHAT_HISTORY_LIMIT + 5; i++) append(i);
   const last = MATCH_CHAT_HISTORY_LIMIT + 5;
+  const other = chat.append(
+    { matchId: "b", text: "different match", clientId: String(last) },
+    "runner",
+    { displayName: "Player", identityKind: "guest" },
+  );
+  expect(other?.peerMessage).toMatchObject({ text: "different match" });
   expect(chat.history("a", "runner").messages).toHaveLength(
     MATCH_CHAT_HISTORY_LIMIT,
   );
@@ -20,9 +26,16 @@ it("bounds history and read cursors separately for each side and match", () => {
   expect(chat.markRead("a", "corp", last)).toBe(true);
   expect(chat.history("a", "runner").readThrough).toBe(0);
   expect(chat.history("a", "corp").readThrough).toBe(last);
-  expect(chat.history("b", "corp").messages).toEqual([]);
+  expect(chat.history("b", "corp")).toEqual({
+    messages: [other?.peerMessage],
+    readThrough: 0,
+  });
   chat.finish("a");
   expect(chat.history("a", "corp")).toEqual({ messages: [], readThrough: 0 });
+  expect(chat.history("b", "corp")).toEqual({
+    messages: [other?.peerMessage],
+    readThrough: 0,
+  });
 });
 
 it("pairs only sustained outages or deliberate departures with a return", () => {
@@ -59,8 +72,15 @@ it("pairs only sustained outages or deliberate departures with a return", () => 
 });
 
 it("keeps a private failure out of the peer history and its sequence", () => {
-  const chat = new MatchChat();
+  const deliver = vi.fn();
+  const chat = new MatchChat(deliver);
   chat.system("a", { event: "undoUnavailable" }, "runner");
+  expect(deliver).toHaveBeenCalledTimes(1);
+  expect(deliver).toHaveBeenCalledWith(
+    "a",
+    "runner",
+    expect.objectContaining({ kind: "system", event: "undoUnavailable" }),
+  );
   const input = { matchId: "a", text: "ok", clientId: "ok" };
   const author = { displayName: "R", identityKind: "guest" } as const;
   const sent = chat.append(input, "runner", author);

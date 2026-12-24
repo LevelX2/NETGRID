@@ -81,11 +81,10 @@ it("returns closed values only for a completed match and uses the participant's 
         measurement: "ready",
         current: {
           economy: null,
-          throughput: expect.toSatisfy(
-            (x) => x === null || typeof x === "number",
-          ),
+          // It was forfeited before submitting any gameplay action.
+          throughput: null,
           tempo: null,
-          flow: expect.toSatisfy((x) => x === null || typeof x === "number"),
+          flow: null,
           effectiveness: null,
         },
         profiles: [],

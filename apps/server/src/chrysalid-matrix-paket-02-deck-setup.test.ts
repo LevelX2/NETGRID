@@ -121,13 +121,23 @@ it("offers all 29 package-2 cards in the live catalog and accepts them in both r
     { corpDeckSnapshot, runnerDeckSnapshot },
     { cardPool: "originalset_chrysalid-matrix", rulesFormatId: "unlimited" },
   );
+  const state = createGameAfterSetup({
+    seed: "chrysalid-package-2-runtime-decks",
+    corpDeck: pair.corpDeck,
+    runnerDeck: pair.runnerDeck,
+  });
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const packageIds = new Set(expected.map(({ id }) => id));
   expect(
-    validateGameState(
-      createGameAfterSetup({
-        seed: "chrysalid-package-2-runtime-decks",
-        corpDeck: pair.corpDeck,
-        runnerDeck: pair.runnerDeck,
-      }),
+    Object.values(state.cardInstances)
+      .filter((card) => packageIds.has(card.definitionId))
+      .map((card) => ({ id: card.definitionId, side: card.owner }))
+      .sort((a, b) => a.id - b.id),
+  ).toEqual(expected.map(({ id, side }) => ({ id, side })));
+  expect(() =>
+    resolveParticipantDeckPair(
+      { corpDeckSnapshot, runnerDeckSnapshot },
+      { cardPool: "originalset", rulesFormatId: "unlimited" },
     ),
-  ).toEqual({ ok: true, errors: [] });
+  ).toThrow("deck_snapshot_card_pool_mismatch");
 });
