@@ -406,7 +406,15 @@ test("32 vollständige Vorschläge benötigen nur eine kurze gehashte Abschlussa
   assert.ok(completed.result.proposal!.body.length > 128000);
   const body = JSON.parse(completed.result.proposal!.body);
   assert.equal(body.kind, "basic_design_integration");
-  assert.equal(body.cards.length, 32);
+  const values = (cards: typeof f.cards) =>
+    Object.fromEntries(
+      cards.map(({ effect, ...card }) => [
+        card.targetId,
+        { ...card, effect: digest(effect.trim()) },
+      ]),
+    );
+  assert.equal(body.cards.length, f.cards.length);
+  assert.deepEqual(values(body.cards), values(f.cards));
   assert.equal(body.next, "ready_for_human");
   assert.equal(completed.result.verdict, "not_evaluated");
 });

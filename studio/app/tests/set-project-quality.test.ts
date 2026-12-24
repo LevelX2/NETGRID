@@ -835,12 +835,13 @@ test("Checkpoint reserviert genau eine Folgerunde und bleibt über Wiederöffnun
   );
   f.reopen();
   const project = f.repo.getProject("maintenance-window");
-  f.tx(() =>
+  const revised = f.tx(() =>
     f.repo.reviseProject(project.id, project.version, {
       ...settings(),
       phase: "cards",
     }),
   );
+  assert.ok(revised.setRevision > project.setRevision);
   const second = f.tx(() =>
     f.repo.recordCheckpoint(project.id, request, {
       roles: [],
@@ -849,6 +850,10 @@ test("Checkpoint reserviert genau eine Folgerunde und bleibt über Wiederöffnun
   );
   assert.equal(second.replayed, true);
   assert.deepEqual(second.checkpoint, first.checkpoint);
+  f.reopen();
+  const current = f.repo.getProject(project.id);
+  assert.deepEqual(current, revised);
+  assert.equal(current.phase, "cards");
   assert.equal(
     (
       f.db

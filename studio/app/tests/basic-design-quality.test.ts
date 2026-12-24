@@ -2992,7 +2992,10 @@ test("Fünf Karten bleiben fünf Einträge: mehrere Auftragsverknüpfungen, ein 
   const remaining = snapshot.basicDesignOrders.find(
     (order) => order.id === original.id,
   )!;
-  assert.equal(remaining.scope.targetIds.length, 4);
+  assert.deepEqual(
+    remaining.scope.targetIds.toSorted(),
+    original.scope.targetIds.filter((id) => id !== sharedId).toSorted(),
+  );
   assert.deepEqual(remaining.linkedTargetIds, original.scope.targetIds);
   assert.throws(
     () =>
@@ -3040,12 +3043,16 @@ test("Fünf Karten bleiben fünf Einträge: mehrere Auftragsverknüpfungen, ein 
   );
   approve(reopened);
   drain(reopened);
-  assert.equal(
-    reopened
-      .snapshot()
-      .basicDesignCards.filter((card) => card.status === "elaborated").length,
-    5,
+  const elaborated = reopened
+    .snapshot()
+    .basicDesignCards.filter((card) => card.status === "elaborated");
+  assert.deepEqual(
+    elaborated.map((card) => card.targetId).toSorted(),
+    original.scope.targetIds.toSorted(),
   );
+  for (const card of elaborated) {
+    assert.equal(card.current!.sketch.targetId, card.targetId);
+  }
 });
 
 test("Ausdrückliche Bestandsbereinigung übernimmt überlappende alte Aufträge ohne Änderung ihrer Eingaben oder Ausgaben", (t) => {

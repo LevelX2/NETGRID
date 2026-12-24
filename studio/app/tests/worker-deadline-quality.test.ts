@@ -96,12 +96,16 @@ test("waiting does not renew consumed work across multiple source acquisitions",
   clock.advance(7 * minute);
   deadline.waitingForSource(true);
   clock.advance(40 * minute);
+  assert.equal(expired, 0, "queued time may not consume work budget");
   deadline.waitingForSource(false);
   clock.advance(6 * minute);
   deadline.waitingForSource(true);
   clock.advance(40 * minute);
+  assert.equal(expired, 0, "queued time may not consume work budget");
   deadline.waitingForSource(false);
-  clock.advance(7 * minute);
+  clock.advance(7 * minute - 1);
+  assert.equal(expired, 0, "the last work millisecond is still available");
+  clock.advance(1);
   assert.equal(expired, 1);
   clock.advance(100 * minute);
   assert.equal(expired, 1);

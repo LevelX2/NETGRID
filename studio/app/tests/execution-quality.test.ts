@@ -868,17 +868,23 @@ test("Drei gepufferte SDK-Quellenstreams lassen den echten 15-Sekunden-Lease rec
     heartbeats = 0,
     pumping = true;
   let heartbeatError: unknown = null;
+  let heartbeatDuringBurst = false;
+  const perTask = new Map<string, number>();
+  let heartbeatHandle: ReturnType<typeof setImmediate>;
   const heartbeat = () => {
     if (!pumping) return;
     try {
       store.heartbeat();
       heartbeats++;
+      if (activities > 0 && activities < claims.length * 70)
+        heartbeatDuringBurst = true;
     } catch (error) {
       heartbeatError = error;
       return;
     }
+    heartbeatHandle = setImmediate(heartbeat);
   };
-  const heartbeatHandle = setInterval(heartbeat, 1);
+  heartbeatHandle = setImmediate(heartbeat);
   let sdkStarts = 0;
   t.mock.method(Codex.prototype, "startThread", () => {
     const id = ids[sdkStarts++]!;
@@ -944,12 +950,7 @@ test("Drei gepufferte SDK-Quellenstreams lassen den echten 15-Sekunden-Lease rec
               if (message === "Aktivität: mcp_tool_call") {
                 clock += 100;
                 activities++;
-                // Scale the observed ~100ms persistence cost down for this test,
-                // while making the real 1ms heartbeat timer due during each callback.
-                const busyUntil = performance.now() + 2;
-                while (performance.now() < busyUntil) {
-                  /* intentional bounded synchronous work */
-                }
+                perTask.set(selected.task.id, (perTask.get(selected.task.id) ?? 0) + 1);
               }
               store.updateWorker(
                 selected.task.id,
@@ -964,7 +965,14 @@ test("Drei gepufferte SDK-Quellenstreams lassen den echten 15-Sekunden-Lease rec
       ),
     );
     assert.ok(outputs.every((output) => output.result.verdict === "pass"));
-    assert.equal(activities, 210, "Keine Aktivität darf verworfen werden.");
+    for (const selected of claims) {
+      assert.equal(perTask.get(selected.task.id), 70);
+    }
+    assert.equal(activities, claims.length * 70, "Keine Aktivität darf verworfen werden.");
+    assert.equal(sdkStarts, claims.length);
+    assert.ok(outputs.every((output) =>
+      output.usage.input === 5 && output.usage.cached === 0 && output.usage.output === 3));
+    assert.equal(heartbeatDuringBurst, true);
     assert.ok(
       heartbeats > 1,
       "Tatsächlich geplanter Heartbeat muss während des Bursts laufen.",
@@ -978,7 +986,7 @@ test("Drei gepufferte SDK-Quellenstreams lassen den echten 15-Sekunden-Lease rec
     );
   } finally {
     pumping = false;
-    clearInterval(heartbeatHandle);
+    clearImmediate(heartbeatHandle);
     store.close();
   }
 });
@@ -1674,7 +1682,13 @@ test("Eine wiederaufgenommene Sitzung darf ihren älteren gleichen Kontext nicht
   assert.throws(() => observeExecution(id, { afterByteOffset: checkpoint }), {
     code: "SESSION_EXECUTION_STALE",
   });
-  t.mock.method(Codex.prototype, "resumeThread", () => fakeThread(id, false));
+  let fresh = false;
+  const attempts: string[] = [];
+  t.mock.method(Codex.prototype, "resumeThread", (session: string) => {
+    attempts.push(session);
+    if (fresh) appendFileSync(file, JSON.stringify(turn("requested-model", "high")) + "\n");
+    return fakeThread(id, false);
+  });
   await assert.rejects(
     new CodexAdapter(f.repository).execute(
       agentInput(),
@@ -1684,9 +1698,18 @@ test("Eine wiederaufgenommene Sitzung darf ihren älteren gleichen Kontext nicht
     ),
     { code: "SESSION_EXECUTION_STALE" },
   );
-  appendFileSync(file, JSON.stringify(turn("requested-model", "high")) + "\n");
-  assert.equal(
-    observeExecution(id, { afterByteOffset: checkpoint }).model,
-    "requested-model",
+  assert.deepEqual(attempts, [id]);
+  fresh = true;
+  const output = await new CodexAdapter(f.repository).execute(
+    agentInput(), id, { session: () => {}, activity: () => {} },
+    new AbortController().signal,
   );
+  assert.deepEqual(attempts, [id, id]);
+  assert.deepEqual(output.execution, {
+    model: "requested-model",
+    reasoningEffort: "high",
+    source: "codex-session-turn-context",
+  });
+  assert.deepEqual(output.usage, { input: 5, cached: 0, output: 3 });
+  assert.equal(observeExecution(id, { afterByteOffset: checkpoint }).model, "requested-model");
 });

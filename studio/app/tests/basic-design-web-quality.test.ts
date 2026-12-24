@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { firefox, expect } from "@playwright/test";
+import { testAudioOptions } from "../../../tests/e2e/helpers/browser-audio.ts";
 import type { AgentAdapter } from "../src/adapter.ts";
 import { basicDesignRoles, type BasicSketch } from "../src/basic-design.ts";
 import type { Role, WorkerResult } from "../src/contracts.ts";
@@ -160,7 +161,7 @@ test(
     await new Promise<void>((resolve) =>
       server.server.listen(port, "127.0.0.1", resolve),
     );
-    const browser = await firefox.launch({ headless: true });
+    const browser = await firefox.launch({ headless: true, ...testAudioOptions("firefox") });
     t.after(async () => {
       clearInterval(heartbeat);
       await browser.close();
@@ -1439,7 +1440,7 @@ test(
       );
       rmSync(repositoryFixture, { recursive: true });
     });
-    const browser = await firefox.launch({ headless: true });
+    const browser = await firefox.launch({ headless: true, ...testAudioOptions("firefox") });
     const page = await browser.newPage();
     try {
       await page.goto(`http://127.0.0.1:${port}/`);
@@ -1520,10 +1521,14 @@ test(
         .getByRole("button", { name: "Zur Umsetzung freigeben", exact: true })
         .click();
       await expect(entry).toHaveCount(0);
+      const tasks = store.snapshot().tasks;
       assert.deepEqual(
-        store.snapshot().tasks.map((task) => task.basicDesign?.kind),
+        tasks.map((task) => task.basicDesign?.kind),
         ["elaboration", "specialist", "specialist", "specialist"],
       );
+      for (const task of tasks) {
+        assert.deepEqual(task.basicDesign?.targetIds, ["card:import-fixture"]);
+      }
     } finally {
       await browser.close();
     }

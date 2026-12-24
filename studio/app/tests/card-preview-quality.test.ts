@@ -105,6 +105,7 @@ test("zusätzliche Karten erweitern 60 vorhandene Kartenproben ohne Verlust frü
       id: `${slot}-${record.locale}`,
       cardId: `card:${slot}`,
       artifactRevisionId: revision,
+      title: `${record.title} ${slot}`,
       file: `${slot}-${record.locale}-${record.artifactHash.slice(0, 12)}.png`,
     }));
   }).flat();
@@ -113,15 +114,23 @@ test("zusätzliche Karten erweitern 60 vorhandene Kartenproben ohne Verlust frü
   f.writeManifest();
   const catalog = cardPreviewCatalog(f.directory);
   assert.equal(catalog.records.length, 122);
-  for (const id of ["mw-r01-de", "mw-r01-en", "mw-r61-de", "mw-r61-en"])
+  assert.deepEqual(
+    catalog.records.map((record) => record.id).toSorted(),
+    f.manifest.records.map((record) => record.id).toSorted(),
+  );
+  for (const expected of f.manifest.records) {
+    const actual = catalog.records.find((record) => record.id === expected.id)!;
+    assert.equal(actual.cardId, expected.cardId);
+    assert.equal(actual.locale, expected.locale);
+    assert.equal(actual.title, expected.title);
+    assert.equal(actual.artifactRevisionId, expected.artifactRevisionId);
+    assert.equal(actual.artifactHash, expected.artifactHash);
+    assert.equal(actual.sha256, expected.sha256);
     assert.deepEqual(
-      cardPreviewBytes(
-        f.directory,
-        id,
-        catalog.records.find((record) => record.id === id)!.sha256,
-      ),
+      cardPreviewBytes(f.directory, expected.id, expected.sha256),
       f.bytes,
     );
+  }
 });
 for (const [label, mutate] of [
   [

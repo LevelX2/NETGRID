@@ -77,7 +77,29 @@ test("Der Vorrat nennt alle freien Ziele genau einmal, bindet Slots und verteilt
   assert.equal(source.content.kind, "set_skeleton");
   if (source.content.kind !== "set_skeleton")
     throw new Error("Expected skeleton");
-  for (const slot of source.content.slots.slice(1))
+  const freeSlots = source.content.slots.filter(
+    (slot) => slot.state === "active" && slot.id !== "s01",
+  );
+  const freeIds = freeSlots.map((slot) => `card:${slot.id}`).sort();
+  assert.deepEqual(
+    program.packages.flatMap((pack) => pack.targetIds).sort(),
+    freeIds,
+  );
+  assert.deepEqual(Object.keys(program.binding.slotHashes).sort(), freeIds);
+  assert.equal(
+    new Set(program.packages.map((pack) => pack.key)).size,
+    program.packages.length,
+  );
+  for (const pack of program.packages) {
+    const slots = pack.targetIds.map(
+      (id) => freeSlots.find((slot) => `card:${slot.id}` === id)!,
+    );
+    assert.equal(
+      new Set(slots.map((slot) => `${slot.side}:${slot.cardType}`)).size,
+      1,
+    );
+  }
+  for (const slot of freeSlots)
     assert.equal(
       program.binding.slotHashes[`card:${slot.id}`],
       hash(JSON.stringify(slot)),
@@ -133,29 +155,27 @@ test("Doppelte/fremde Targets, Auslassungen, gemischte Pakete und fehlende Persp
 });
 test("Jedes Paket expandiert ausschließlich in den Autorenjob und drei explizit abhängige Fachprüfungen", () => {
   const { program } = candidate();
-  const pack = program.packages[0]!;
-  const tasks = reservePackageTasks(pack);
-  assert.equal(tasks.length, 4);
-  assert.equal(tasks[0]!.roleId, pack.roleId);
-  assert.ok(
-    tasks.every(
-      (task) =>
-        JSON.stringify(task.targetIds) === JSON.stringify(pack.targetIds) &&
-        task.kind === "theory",
-    ),
-  );
-  assert.ok(
-    tasks
-      .slice(1)
-      .every(
-        (task) => task.dependsOn.length === 1 && task.dependsOn[0] === "design",
-      ),
-  );
-  assert.deepEqual(
-    tasks.slice(1).map((task) => task.roleId),
-    ["rules-editor", "naming-editor", "balance-reviewer"],
-  );
-  assert.ok(!tasks.some((task) => task.roleId === "review-acceptance"));
+  for (const pack of program.packages) {
+    const tasks = reservePackageTasks(pack);
+    assert.equal(tasks.length, 4);
+    assert.equal(new Set(tasks.map((task) => task.key)).size, tasks.length);
+    const author = tasks.find((task) => task.key === "design")!;
+    assert.equal(author.roleId, pack.roleId);
+    assert.deepEqual(author.dependsOn, []);
+    for (const task of tasks) {
+      assert.deepEqual([...task.targetIds].sort(), [...pack.targetIds].sort());
+      assert.equal(task.kind, "theory");
+    }
+    const reviews = tasks.filter((task) => task.key !== author.key);
+    assert.deepEqual(reviews.map((task) => task.roleId).sort(), [
+      "balance-reviewer",
+      "naming-editor",
+      "rules-editor",
+    ]);
+    for (const review of reviews)
+      assert.deepEqual(review.dependsOn, [author.key]);
+    assert.ok(!tasks.some((task) => task.roleId === "review-acceptance"));
+  }
 });
 test("Bereits belegte und stillgelegte Slots werden nicht erneut als freie Vorratsziele angeboten", () => {
   const source = skeleton();
@@ -171,6 +191,15 @@ test("Bereits belegte und stillgelegte Slots werden nicht erneut als freie Vorra
   )!;
   assert.ok(!Object.hasOwn(program.binding.slotHashes, "card:s01"));
   assert.ok(!Object.hasOwn(program.binding.slotHashes, "card:s02"));
+  const expected = source.content.slots
+    .filter((slot) => slot.state === "active" && slot.id !== "s01")
+    .map((slot) => `card:${slot.id}`)
+    .sort();
+  assert.deepEqual(
+    program.packages.flatMap((pack) => pack.targetIds).sort(),
+    expected,
+  );
+  assert.deepEqual(Object.keys(program.binding.slotHashes).sort(), expected);
   assert.equal(
     reserveCandidate(
       "project",

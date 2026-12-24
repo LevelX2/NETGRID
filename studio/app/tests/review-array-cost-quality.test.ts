@@ -89,6 +89,18 @@ test("Gemeinsame kurze Quellenlabels bleiben ein kleineres Ganzarray ohne verwai
       JSON.stringify(resolveReviewEvidence(current, evidence, target.taskId)),
       JSON.stringify(target.input),
     );
+  const storedBytes = Buffer.byteLength(JSON.stringify(evidence));
+  const fullBytes = Buffer.byteLength(JSON.stringify(targets.map((target) => target.input)));
+  assert.ok(storedBytes < fullBytes, `evidence ${storedBytes} should beat unshared inputs ${fullBytes}`);
+  const incomplete = structuredClone(evidence);
+  delete incomplete.objects[hash(JSON.stringify(labels))];
+  for (const target of targets) {
+    assert.throws(() => resolveReviewEvidence(current, incomplete, target.taskId), {
+      code: "REVIEW_EVIDENCE_SOURCE_MISSING",
+    });
+    assert.equal(JSON.stringify(resolveReviewEvidence(current, evidence, target.taskId)),
+      JSON.stringify(target.input));
+  }
 });
 test("Große gemeinsame Originalobjekte behalten atomare Elementteilung und bleiben aliasfrei", () => {
   const common = {

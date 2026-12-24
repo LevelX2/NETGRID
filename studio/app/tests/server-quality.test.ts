@@ -1248,6 +1248,38 @@ test("Ein korrekt autorisierter Befehl bleibt bei Wiederholung idempotent", asyn
   assert.equal(first.status, 200, first.text);
   assert.equal(second.status, 200, second.text);
   assert.equal(second.text, first.text);
+  const created = f.store.snapshot();
+  assert.equal(JSON.parse(first.text).revision, created.revision);
+  assert.equal(created.run?.name, "Einmalig");
+  const cancelled = await f.request(
+    "/api/commands",
+    headers,
+    [
+      Buffer.from(
+        JSON.stringify({
+          command: "cancel",
+          idempotencyKey: randomUUID(),
+          expectedRevision: created.revision,
+          payload: {},
+        }),
+      ),
+    ],
+    "POST",
+  );
+  assert.equal(cancelled.status, 200, cancelled.text);
+  const confirmed = f.store.snapshot();
+  assert.equal(confirmed.run?.status, "cancelled");
+  assert.ok(confirmed.revision > created.revision);
+  const replay = await f.request("/api/commands", headers, [payload], "POST");
+  assert.equal(replay.status, 200);
+  assert.equal(replay.text, first.text);
+  const currentResponse = await f.request("/api/state", headers);
+  assert.equal(currentResponse.status, 200);
+  const current = JSON.parse(currentResponse.text);
+  assert.equal(current.revision, confirmed.revision);
+  assert.equal(current.run.id, created.run?.id);
+  assert.equal(current.run.status, "cancelled");
+  assert.equal(f.store.snapshot().revision, confirmed.revision);
 });
 
 test("Überdimensionierte Befehle verändern den gespeicherten Stand nicht", async (t) => {

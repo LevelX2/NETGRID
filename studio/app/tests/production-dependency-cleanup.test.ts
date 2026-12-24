@@ -61,6 +61,13 @@ test("cleans actual temporary links after an incomplete package checkout", () =>
       "apps/server/node_modules/local.txt",
     );
     writeFileSync(ownFile, "keep local evidence");
+    const ownPackage = path.join(
+      f.workspace,
+      "apps/server/node_modules/@netgrid/local-package",
+    );
+    mkdirSync(ownPackage);
+    const ownPackageFile = path.join(ownPackage, "local.txt");
+    writeFileSync(ownPackageFile, "keep local package");
     removeTemporaryProductionDependencies(f);
     for (const file of links)
       assert.equal(lstatSync(file, { throwIfNoEntry: false }), undefined);
@@ -69,6 +76,8 @@ test("cleans actual temporary links after an incomplete package checkout", () =>
       "shared source",
     );
     assert.equal(readFileSync(ownFile, "utf8"), "keep local evidence");
+    assert.equal(readFileSync(ownPackageFile, "utf8"), "keep local package");
+    assert.equal(lstatSync(ownPackage).isDirectory(), true);
   } finally {
     f.cleanup();
   }
@@ -92,13 +101,25 @@ test("detaches broken temporary links without requiring their targets", () => {
 test("does not traverse package roots linked into a different checkout", () => {
   const f = fixture();
   try {
-    f.link("apps");
+    const ownTemporaryLink = f.link("node_modules");
+    const foreignPackage = path.join(f.shared, "server");
+    mkdirSync(foreignPackage);
+    const foreignDependency = path.join(foreignPackage, "node_modules");
+    symlinkSync(
+      f.shared,
+      foreignDependency,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    const linkedRoot = f.link("apps");
     assert.throws(
       () => removeTemporaryProductionDependencies(f),
       (error: unknown) =>
         error instanceof StudioError &&
         error.code === "PRODUCTION_DEPENDENCIES_CLEANUP_PATH",
     );
+    assert.equal(lstatSync(linkedRoot).isSymbolicLink(), true);
+    assert.equal(lstatSync(foreignDependency).isSymbolicLink(), true);
+    assert.equal(lstatSync(ownTemporaryLink).isSymbolicLink(), true);
     assert.equal(
       readFileSync(path.join(f.shared, "keep.txt"), "utf8"),
       "shared source",

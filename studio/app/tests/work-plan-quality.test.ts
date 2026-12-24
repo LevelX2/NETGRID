@@ -119,6 +119,31 @@ test("Ein gebundener Folgeplan ergibt eine deterministische DAG-Reihenfolge und 
   const second = assessWorkPlan(plan([...tasks].reverse()), context());
   assert.equal(first.status, "proposal_ready");
   assert.deepEqual(first.order, ["design", "rules", "set-review"]);
+  assert.deepEqual(
+    first.plan.tasks.map((entry) => [
+      entry.key,
+      entry.roleId,
+      entry.targetIds,
+      entry.dependsOn,
+    ]),
+    [
+      ["design", "designer-systems", ["K2"], []],
+      ["rules", "rules-editor", ["K2"], ["design"]],
+      ["set-review", "set-reviewer", [], ["design", "rules"]],
+    ],
+  );
+  const withoutRulesDependency = assessWorkPlan(
+    plan(
+      tasks.map((entry) =>
+        entry.key === "set-review"
+          ? { ...entry, dependsOn: ["design"] }
+          : entry,
+      ),
+    ),
+    context(),
+  );
+  assert.deepEqual(withoutRulesDependency.order, first.order);
+  assert.notEqual(withoutRulesDependency.planHash, first.planHash);
   assert.deepEqual(first.blockers, []);
   assert.equal(first.planHash, second.planHash);
   assert.deepEqual(first, second);
@@ -152,6 +177,10 @@ test("Ein fehlender Bildadapter erzeugt konkrete und fortgepflanzte Blocker ohne
     [
       task("image", { roleId: "art-director", kind: "illustration" }),
       task("image-review", { roleId: "set-reviewer", dependsOn: ["image"] }),
+      task("integration", {
+        roleId: "coordinator",
+        dependsOn: ["image-review", "independent-design"],
+      }),
       task("independent-design"),
     ],
     current,
@@ -159,10 +188,16 @@ test("Ein fehlender Bildadapter erzeugt konkrete und fortgepflanzte Blocker ohne
   const result = assessWorkPlan(proposed, current);
   assert.equal(result.status, "blocked");
   assert.deepEqual(
-    result.blockers.map((entry) => [entry.taskKey, entry.code]),
+    result.blockers.map((entry) => [
+      entry.taskKey,
+      entry.code,
+      entry.capabilityId,
+      entry.dependencyKey,
+    ]),
     [
-      ["image", "CAPABILITY_UNAVAILABLE"],
-      ["image-review", "BLOCKED_DEPENDENCY"],
+      ["image", "CAPABILITY_UNAVAILABLE", "art", null],
+      ["image-review", "BLOCKED_DEPENDENCY", null, "image"],
+      ["integration", "BLOCKED_DEPENDENCY", null, "image-review"],
     ],
   );
   assert.ok(
@@ -175,6 +210,16 @@ test("Ein fehlender Bildadapter erzeugt konkrete und fortgepflanzte Blocker ohne
   assert.ok(
     !result.blockers.some((entry) => entry.taskKey === "independent-design"),
   );
+  const ready = assessWorkPlan(proposed, {
+    ...current,
+    capabilities: current.capabilities.map((capability) =>
+      capability.id === "art" ? { ...capability, available: true } : capability,
+    ),
+  });
+  assert.equal(ready.status, "proposal_ready");
+  assert.deepEqual(ready.blockers, []);
+  assert.equal(ready.planHash, result.planHash);
+  assert.deepEqual(ready.plan, result.plan);
 });
 
 test("Fehlende Spiel- und Codeadapter werden nicht als ausführbare Theorie umgedeutet", () => {

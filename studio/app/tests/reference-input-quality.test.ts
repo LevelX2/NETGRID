@@ -457,6 +457,16 @@ test("Autorenabnahme rekonstruiert mehrere Originalinputs und ihre unterschiedli
     new Set(acceptance.task.reviewOf),
     new Set([first.task.id, second.task.id]),
   );
+  const swapped = structuredClone(acceptance.input.reviewEvidence!);
+  const a = swapped.targets.find((target) => target.taskId === first.task.id)!;
+  const b = swapped.targets.find((target) => target.taskId === second.task.id)!;
+  assert.notDeepEqual(a.sources.referenceCardSelection, b.sources.referenceCardSelection);
+  [a.sources.referenceCardSelection, b.sources.referenceCardSelection] =
+    [b.sources.referenceCardSelection!, a.sources.referenceCardSelection!];
+  for (const { claim } of originals)
+    assert.throws(() => resolveReviewEvidence(
+      acceptance.input as unknown as Record<string, unknown>, swapped, claim.task.id,
+    ), { code: "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH" });
   for (const { claim, bytes } of originals) {
     assert.equal(
       JSON.stringify(

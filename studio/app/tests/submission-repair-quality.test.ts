@@ -20,6 +20,7 @@ import type {
 import { StudioController } from "../src/controller.ts";
 import { StudioStore } from "../src/store.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
+import { resolveReviewEvidence } from "../src/review-evidence.ts";
 import { StudioError, isRepairableSubmissionError } from "../src/validation.ts";
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
@@ -490,6 +491,7 @@ test("Eine tatsächlich neu gebundene Zielfassung macht nur den alten Reader sta
   );
   f.store.finish(nextAuthor.task.id, nextAuthor.task.attemptToken!, output());
   const previousDecision = reviewOutput(old.input);
+  const before = f.store.snapshot().run!.usage;
   let rejection: unknown;
   try {
     f.store.finish(old.task.id, old.task.attemptToken!, previousDecision);
@@ -497,6 +499,7 @@ test("Eine tatsächlich neu gebundene Zielfassung macht nur den alten Reader sta
     rejection = error;
   }
   assert.equal((rejection as StudioError).code, "REVIEW_TARGET_CHANGED");
+  assert.deepEqual(f.store.snapshot().run!.usage, before);
   f.store.fail(
     old.task.id,
     old.task.attemptToken!,
@@ -511,7 +514,17 @@ test("Eine tatsächlich neu gebundene Zielfassung macht nur den alten Reader sta
     f.store.snapshot().tasks.find((entry) => entry.id === old.task.id)!.status,
     "stale",
   );
-  assert.equal(f.store.snapshot().run!.status, "running");
+  const afterOld = f.store.snapshot();
+  assert.equal(afterOld.run!.status, "running");
+  const waiting = afterOld.tasks.find((entry) => entry.id === nextAuthor.task.id)!;
+  assert.equal(waiting.status, "submitted");
+  assert.equal(waiting.inputHash, nextAuthor.task.inputHash);
+  assert.equal(waiting.acceptance, null);
+  assert.deepEqual(afterOld.run!.usage, {
+    input: before.input + usage.input,
+    cached: before.cached + usage.cached,
+    output: before.output + usage.output,
+  });
   const newReview = f.store.claim({})!;
   assert.equal(newReview.task.roleId, "review-acceptance");
   assert.notEqual(newReview.task.id, old.task.id);
@@ -520,22 +533,34 @@ test("Eine tatsächlich neu gebundene Zielfassung macht nur den alten Reader sta
     nextAuthor.task.inputHash,
   );
   assert.notEqual(nextAuthor.task.inputHash, f.author.task.inputHash);
+  assert.deepEqual(resolveReviewEvidence(
+    newReview.input as unknown as Record<string, unknown>,
+    newReview.input.reviewEvidence!,
+    nextAuthor.task.id,
+  ), nextAuthor.input);
+  const reviewerSession = randomUUID();
   f.store.updateWorker(
     newReview.task.id,
     newReview.task.attemptToken!,
     "session",
-    randomUUID(),
+    reviewerSession,
   );
   f.store.finish(
     newReview.task.id,
     newReview.task.attemptToken!,
     reviewOutput(newReview.input),
   );
-  assert.equal(
-    f.store.snapshot().tasks.find((entry) => entry.id === nextAuthor.task.id)!
-      .status,
-    "accepted",
-  );
+  const accepted = f.store.snapshot().tasks.find((entry) => entry.id === nextAuthor.task.id)!;
+  assert.equal(accepted.status, "accepted");
+  assert.equal(accepted.acceptance?.reviewerTaskId, newReview.task.id);
+  assert.equal(accepted.acceptance?.reviewerRoleId, newReview.task.roleId);
+  assert.equal(accepted.acceptance?.reviewerSessionId, reviewerSession);
+  assert.equal(accepted.inputHash, nextAuthor.task.inputHash);
+  assert.deepEqual(f.store.snapshot().run!.usage, {
+    input: before.input + 2 * usage.input,
+    cached: before.cached + 2 * usage.cached,
+    output: before.output + 2 * usage.output,
+  });
   assert.equal(
     f.store.snapshot().tasks.find((entry) => entry.id === old.task.id)!.result,
     null,

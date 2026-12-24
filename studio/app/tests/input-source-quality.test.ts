@@ -284,6 +284,15 @@ test("echter stdio-MCP-Handshake liefert nur die gebundene Quelle und weist frem
       },
     },
     { jsonrpc: "2.0", id: 5, method: "resources/list" },
+    {
+      jsonrpc: "2.0",
+      id: 6,
+      method: "tools/call",
+      params: {
+        name: "read_input",
+        arguments: { scope: "original", originalTaskId: f.original.task.id, path: ["framework"] },
+      },
+    },
   ];
   const server = path.resolve(
     import.meta.dirname,
@@ -310,23 +319,31 @@ test("echter stdio-MCP-Handshake liefert nur die gebundene Quelle und weist frem
     .trim()
     .split(/\r?\n/)
     .map((line) => JSON.parse(line));
+  const byId = new Map(replies.map((reply) => [reply.id, reply]));
+  assert.equal(byId.size, replies.length);
+  assert.deepEqual([...byId.keys()].sort(), [1, 2, 3, 4, 5, 6]);
   assert.deepEqual(
-    replies[1].result.tools.map((tool: { name: string }) => tool.name),
+    byId.get(2).result.tools.map((tool: { name: string }) => tool.name),
     ["describe_input", "read_input"],
   );
   assert.ok(
-    replies[1].result.tools.every(
+    byId.get(2).result.tools.every(
       (tool: {
         annotations: { readOnlyHint: boolean; openWorldHint: boolean };
       }) => tool.annotations.readOnlyHint && !tool.annotations.openWorldHint,
     ),
   );
   assert.deepEqual(
-    JSON.parse(replies[2].result.content[0].text).value,
+    JSON.parse(byId.get(3).result.content[0].text).value,
     f.input.dependencies,
   );
-  assert.equal(replies[3].result.isError, true);
-  assert.equal(replies[4].error.code, -32601);
+  assert.equal(byId.get(4).result.isError, true);
+  assert.equal(byId.get(5).error.code, -32601);
+  const original = JSON.parse(byId.get(6).result.content[0].text);
+  assert.equal(original.sourceTaskId, f.original.task.id);
+  assert.equal(original.sourceInputHash, f.original.task.inputHash);
+  assert.equal(original.inputHash, f.input.task.inputHash);
+  assert.equal(original.value, f.original.framework);
 });
 
 test("der ausführbare Quellenserver gehört zum Runtime-Fingerprint", (t) => {

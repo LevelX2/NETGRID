@@ -178,10 +178,21 @@ for (const roleId of [
     assert.equal(acceptance.task.roleId, "review-acceptance");
     const acceptanceDependency = (
       acceptance.input.dependencies as {
+        id: string;
+        inputHash: string;
         result: WorkerResult;
         submissionRejections: unknown[];
       }[]
     )[0]!;
+    assert.deepEqual(acceptance.task.reviewOf, [author.id]);
+    assert.deepEqual(
+      acceptance.input.reviewEvidence!.targets.map((target) => [
+        target.taskId,
+        target.inputHash,
+      ]),
+      [[author.id, acceptanceDependency.inputHash]],
+    );
+    assert.equal(acceptanceDependency.id, author.id);
     assert.deepEqual(acceptanceDependency.result, result());
     assert.deepEqual(acceptanceDependency.submissionRejections, originals);
     store.updateWorker(
@@ -200,6 +211,23 @@ for (const roleId of [
           "Die unveränderte aktuelle Leistung samt zwei Originalrückweisungen unabhängig geprüft.",
       },
     ];
+    const forged = structuredClone(accepted);
+    forged.reviewDecisions[0]!.taskId = specialist.id;
+    const beforeForeign = store.snapshot();
+    assert.throws(
+      () =>
+        store.finish(
+          acceptance.task.id,
+          acceptance.task.attemptToken!,
+          output(forged),
+        ),
+      { code: "UNBOUND_REVIEW_TARGET", status: 422 },
+    );
+    assert.deepEqual(store.snapshot().tasks, beforeForeign.tasks);
+    assert.deepEqual(store.snapshot().run!.usage, beforeForeign.run!.usage);
+    assert.equal(store.claim({}), null);
+    assert.equal(storedBytes("inputs"), originalInput);
+    assert.equal(storedBytes("outputs"), originalOutput);
     store.finish(
       acceptance.task.id,
       acceptance.task.attemptToken!,

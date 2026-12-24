@@ -648,7 +648,24 @@ test("Eine lokal fehlgeschlagene Abnahme reserviert ihre unveränderten Ziele bi
   const retry = claim(store);
   assert.equal(retry.task.id, review.task.id);
   assert.equal(retry.task.attempt, 2);
-  finish(store, retry);
+  assert.notEqual(retry.task.attemptToken, review.task.attemptToken);
+  store.updateWorker(
+    retry.task.id,
+    retry.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  const retryOutput = fakeOutput(store, retry.input);
+  const retryBefore = store.snapshot();
+  const reserveBefore = structuredClone(store.workflow());
+  assert.throws(
+    () => store.finish(retry.task.id, review.task.attemptToken!, retryOutput),
+    { code: "STALE_ATTEMPT" },
+  );
+  assert.deepEqual(store.snapshot().tasks, retryBefore.tasks);
+  assert.deepEqual(store.snapshot().run!.usage, retryBefore.run!.usage);
+  assert.deepEqual(store.workflow(), reserveBefore);
+  store.finish(retry.task.id, retry.task.attemptToken!, retryOutput);
   assert.equal(
     store.snapshot().tasks.find((task) => task.id === author.task.id)!.status,
     "accepted",
@@ -938,6 +955,41 @@ test("Parallele Abnahmen reservieren disjunkte aktuelle Targets ohne Doppelverga
     ["card:s2"],
     ["card:s3"],
   ]);
+  for (const [index, reviewer] of reviewers.entries()) {
+    const author = authors[index]!;
+    assert.deepEqual(reviewer.task.reviewOf, [author.task.id]);
+    assert.deepEqual(groups[index]![0], author.task.workflow!.targetIds);
+    assert.deepEqual(
+      reviewer.input.reviewEvidence!.targets.map((target) => [
+        target.taskId,
+        target.inputHash,
+      ]),
+      [[author.task.id, author.task.inputHash]],
+    );
+  }
+  const firstReviewer = reviewers[0]!;
+  store.updateWorker(
+    firstReviewer.task.id,
+    firstReviewer.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  const beforeForeignCompletion = store.snapshot();
+  const foreignOutput = fakeOutput(store, firstReviewer.input);
+  assert.throws(
+    () =>
+      store.finish(
+        firstReviewer.task.id,
+        reviewers[1]!.task.attemptToken!,
+        foreignOutput,
+      ),
+    { code: "STALE_ATTEMPT" },
+  );
+  assert.deepEqual(store.snapshot().tasks, beforeForeignCompletion.tasks);
+  assert.deepEqual(
+    store.snapshot().run!.usage,
+    beforeForeignCompletion.run!.usage,
+  );
   for (let i = 0; i < 5; i++) assert.equal(store.claim({}), null);
   const global = selected.find(
     (item) => item.input.project!.taskKind === "review",
@@ -1652,6 +1704,29 @@ test("Ein fertig unabhängig geprüftes Paket gibt den Vorratsplatz vor kanonisc
     store.workflow()!.workReserve!.program!.packages.length,
   );
   assert.ok(store.workflow()!.workReserve!.dispatches.length > 6);
+  const reserve = store.workflow()!.workReserve!;
+  const dispatchKeys = reserve.dispatches.map(
+    (dispatch) => dispatch.packageKey,
+  );
+  assert.deepEqual(
+    [...dispatchKeys].sort(),
+    reserve.program!.packages.map((pack) => pack.key).sort(),
+  );
+  assert.equal(
+    new Set(reserve.dispatches.flatMap((dispatch) => dispatch.taskIds)).size,
+    reserve.dispatches.reduce(
+      (count, dispatch) => count + dispatch.taskIds.length,
+      0,
+    ),
+  );
+  const heldDispatch = reserve.dispatches.find((dispatch) =>
+    dispatch.taskIds.includes(held!.task.id),
+  );
+  assert.ok(heldDispatch);
+  assert.equal(
+    held!.task.workflow!.reservePackageKey,
+    `${reserve.programHash}:${heldDispatch.packageKey}`,
+  );
   assert.equal(
     store.snapshot().setProject!.counts.cards,
     0,
@@ -1680,6 +1755,34 @@ test("Neustart übernimmt den angenommenen Vorrat und seine einmaligen Vergaben 
     .tasks.filter((task) => designerRoles.includes(task.roleId));
   const targets = authors.flatMap((task) => task.workflow!.targetIds);
   assert.equal(new Set(targets).size, targets.length);
+  const reserve = reopened.workflow()!.workReserve!;
+  const tasks = reopened.snapshot().tasks;
+  for (const dispatch of reserve.dispatches) {
+    const pack = reserve.program!.packages.find(
+      (candidate) => candidate.key === dispatch.packageKey,
+    )!;
+    const dispatchTasks = dispatch.taskIds.map(
+      (id) => tasks.find((task) => task.id === id)!,
+    );
+    assert.equal(new Set(dispatch.taskIds).size, 4);
+    assert.equal(dispatchTasks.length, 4);
+    const author = dispatchTasks.find((task) =>
+      designerRoles.includes(task.roleId),
+    )!;
+    assert.equal(author.roleId, pack.roleId);
+    for (const task of dispatchTasks) {
+      assert.equal(task.runId, dispatch.runId);
+      assert.equal(
+        task.workflow!.reservePackageKey,
+        `${reserve.programHash}:${pack.key}`,
+      );
+      assert.deepEqual(
+        [...task.workflow!.targetIds].sort(),
+        [...pack.targetIds].sort(),
+      );
+      if (task.id !== author.id) assert.ok(task.dependsOn.includes(author.id));
+    }
+  }
   assert.equal(
     reopened
       .snapshot()

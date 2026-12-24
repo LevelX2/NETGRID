@@ -77,9 +77,9 @@ test("Isolierte Illustration prüft ein echtes Manifest, lehnt fehlende Metadate
   const workspace = path.join(jobDirectory, "illustration");
   const relative =
     "docs/ui-designsets/maintenance-window-studio/art/manifest.json";
-  const original = JSON.parse(
-    readFileSync(path.join(repository, relative), "utf8"),
-  ).assets[0];
+  const sourceManifest = readFileSync(path.join(repository, relative), "utf8");
+  const sourceAssets = JSON.parse(sourceManifest).assets;
+  const original = sourceAssets[0];
   const p = {
     workspace,
     sourceRepository: repository,
@@ -94,11 +94,20 @@ test("Isolierte Illustration prüft ein echtes Manifest, lehnt fehlende Metadate
       encoding: "utf8",
       stdio: "pipe",
     });
-  assert.ok(run().includes(original.sha256));
+  assert.equal(run().trim(), `${original.id} ${original.sha256}`);
   const manifest = path.join(workspace, relative);
   const value = JSON.parse(readFileSync(manifest, "utf8"));
-  assert.ok(
-    value.assets.every((a: { cardId: string }) => a.cardId === original.cardId),
+  assert.deepEqual(
+    value.assets,
+    sourceAssets.filter(
+      (a: { cardId: string }) => a.cardId === original.cardId,
+    ),
+  );
+  assert.deepEqual(
+    JSON.parse(
+      readFileSync(path.join(jobDirectory, "illustration.json"), "utf8"),
+    ),
+    { hash: original.artifactHash, approvalHash: "approved" },
   );
   const file = path.join(path.dirname(manifest), original.file);
   const bytes = readFileSync(file);
@@ -111,6 +120,22 @@ test("Isolierte Illustration prüft ein echtes Manifest, lehnt fehlende Metadate
   assert.throws(() => prepareIllustration(p, "other"), {
     code: "PRODUCTION_ART_BINDING",
   });
+  assert.throws(
+    () =>
+      prepareIllustration(
+        {
+          ...p,
+          artifact: { ...p.artifact, hash: sourceAssets[1].artifactHash },
+        },
+        "approved",
+      ),
+    { code: "PRODUCTION_ART_BINDING" },
+  );
+  assert.equal(
+    readFileSync(path.join(repository, relative), "utf8"),
+    sourceManifest,
+  );
+  assert.deepEqual(readFileSync(file), bytes);
 });
 
 function gitFixture(t: TestContext) {
@@ -355,22 +380,37 @@ test("Regelverzeichnis verbindet nur getrennte neue Verweise mit echten Dokument
   git(source, "add", ".");
   git(source, "commit", "-m", "first");
   writeFileSync(path.join(workspace, file), second);
-  writeFileSync(path.join(workspace, dir, "second.md"), "Second\n");
   const p = {
     workerSlot: 1,
     sourceRepository: source,
     workspace,
     jobDirectory,
   } as CardProduction;
-  await rebaseProductionCode(p, [file, dir + "/second.md"], {
-    prepare: () => {},
-    remove: () => {},
+  const sourceHead = git(source, "rev-parse", "HEAD");
+  const dependencies = { prepare: () => {}, remove: () => {} };
+  await assert.rejects(rebaseProductionCode(p, [file], dependencies), {
+    code: "PRODUCTION_REBASE_CONFLICT",
   });
+  assert.equal(git(source, "rev-parse", "HEAD"), sourceHead);
+  assert.equal(readFileSync(path.join(workspace, file), "utf8"), second);
+  assert.equal(existsSync(path.join(source, dir, "second.md")), false);
+  writeFileSync(path.join(workspace, dir, "second.md"), "Second\n");
+  await rebaseProductionCode(p, [file, dir + "/second.md"], dependencies);
   assert.equal(
     readFileSync(path.join(workspace, file), "utf8"),
     contents(entry("first") + entry("second")),
   );
   assert.equal(readFileSync(path.join(source, file), "utf8"), first);
+  assert.equal(
+    readFileSync(path.join(workspace, dir, "first.md"), "utf8"),
+    "First\n",
+  );
+  assert.equal(
+    readFileSync(path.join(workspace, dir, "second.md"), "utf8"),
+    "Second\n",
+  );
+  assert.equal(existsSync(path.join(source, dir, "second.md")), false);
+  assert.equal(git(source, "rev-parse", "HEAD"), sourceHead);
 });
 
 test("Konfliktauftrag öffnet ausschließlich den gebundenen Autorenbaum im eigenen Checkout", async (t) => {
@@ -417,7 +457,14 @@ test("Konfliktauftrag öffnet ausschließlich den gebundenen Autorenbaum im eige
   );
   const job = JSON.parse(readFileSync(file, "utf8"));
   assert.equal(job.base, git(source, "rev-parse", "HEAD"));
-  assert.ok(job.resolution.originalTree);
+  assert.equal(
+    git(workspace, "show", job.resolution.originalTree + ":base.txt"),
+    "eigene Karte",
+  );
+  assert.equal(
+    git(workspace, "show", job.resolution.to + ":base.txt"),
+    "integriert",
+  );
   writeFileSync(
     path.join(workspace, "base.txt"),
     "integriert und eigene Karte\n",
@@ -452,6 +499,18 @@ test("Konfliktauftrag öffnet ausschließlich den gebundenen Autorenbaum im eige
   assert.equal(
     reopened.resolution.originalTree,
     pending.headMergeConflict.originalTree,
+  );
+  assert.equal(
+    git(
+      workspace,
+      "show",
+      reopened.previousResolutions[0].originalTree + ":base.txt",
+    ),
+    "eigene Karte",
+  );
+  assert.equal(
+    git(workspace, "show", reopened.resolution.originalTree + ":base.txt"),
+    "integriert und eigene Karte",
   );
   assert.equal(reopened.base, git(source, "rev-parse", "HEAD"));
   assert.equal(git(source, "status", "--porcelain"), "");
@@ -578,11 +637,47 @@ test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand
         files: [file],
       },
     } as WorkerOutput;
-    assert.throws(() => publishWorker(p, output, "invalid"), {
+    const before = git(source, "rev-parse", "HEAD");
+    const wrongTree = git(source, "rev-parse", "HEAD^{tree}");
+    assert.notEqual(wrongTree, tree);
+    assert.throws(() => publishWorker(p, output, wrongTree), {
       code: "PRODUCTION_WORKER_DRIFT",
     });
+    assert.throws(
+      () =>
+        publishWorker(
+          p,
+          {
+            ...output,
+            productionEvidence: {
+              ...output.productionEvidence!,
+              approvalHash: "foreign",
+            },
+          },
+          tree,
+        ),
+      { code: "PRODUCTION_WORKER_DRIFT" },
+    );
+    assert.equal(git(source, "rev-parse", "HEAD"), before);
+    assert.equal(
+      existsSync(path.join(p.jobDirectory, "worker-output.json")),
+      false,
+    );
     publishWorker(p, output, tree);
     const published = git(source, "rev-parse", "HEAD");
+    assert.equal(git(source, "rev-parse", "HEAD^{tree}"), tree);
+    assert.equal(git(source, "rev-parse", "HEAD^"), before);
+    assert.equal(
+      git(
+        source,
+        "diff-tree",
+        "--no-commit-id",
+        "--name-only",
+        "-r",
+        published,
+      ),
+      file,
+    );
     assert.equal(git(p.workspace, "status", "--porcelain"), "");
     assert.equal(git(p.workspace, "rev-parse", "HEAD"), published);
     assert.deepEqual(recoverWorker(p, "user"), output);
@@ -590,6 +685,7 @@ test("Drei Git-Worker erhalten die Arbeiten der anderen, prüfen den neuen Stand
     assert.throws(() => recoverWorker(p, "foreign"), {
       code: "PRODUCTION_WORKER_BINDING",
     });
+    assert.equal(git(source, "rev-parse", "HEAD"), published);
   }
   assert.equal(git(main, "rev-parse", "HEAD"), base);
   for (const p of cards) {

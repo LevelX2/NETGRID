@@ -354,17 +354,30 @@ test("Gedruckter Stimmungstext bleibt zweisprachig und vom Regeltext getrennt", 
 
 test("Anderer ansonsten gültiger Slot darf nicht an dieselbe Spec gehängt werden", (t) => {
   const f = fixture(t);
+  assert.deepEqual(f.read(), f.envelope);
+  const oldReference = `studio:${f.record.cardId}:${f.record.artifactHash}`;
   f.record.cardId = "card:mw-r18";
   f.record.content.slotId = "mw-r18";
+  f.record.artifactHash = hash(JSON.stringify(f.record.content));
+  f.record.artifactRevisionId = randomUUID();
   f.writeEnvelope();
   const independentRevision = {
     ...f.revision,
+    id: f.record.artifactRevisionId,
     artifactId: f.record.cardId,
+    hash: f.record.artifactHash,
     content: structuredClone(f.record.content),
   };
-  assert.throws(() => f.read(() => independentRevision), {
+  const lookup = (id: string) => {
+    assert.equal(id, independentRevision.id);
+    return independentRevision;
+  };
+  assert.throws(() => f.read(lookup), {
     code: "CARD_EVIDENCE_INVALID",
   });
+  f.writeSource(f.body.replace(oldReference,
+    `studio:${f.record.cardId}:${f.record.artifactHash}`));
+  assert.deepEqual(f.read(lookup), f.envelope);
 });
 
 test("Fremde oder fehlende Studio-Provenienz ist auch bei passendem Text und Header kein Nachweis", (t) => {

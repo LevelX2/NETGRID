@@ -1383,6 +1383,7 @@ for (const mode of ["network", "session", "csrf"] as const) {
       );
       await expect.poll(() => f.stats().streamRequests).toBeGreaterThan(0);
       const persisted = f.persistedCommands();
+      const originalRun = f.snapshot().run!;
       await f.page
         .getByRole("button", { name: "Steuerung", exact: true })
         .click();
@@ -1432,6 +1433,14 @@ for (const mode of ["network", "session", "csrf"] as const) {
           includeHidden: true,
         }),
       ).toBeEnabled();
+      const expectedStatus = mode === "network" ? "running" : "ready";
+      assert.equal(f.runStatus(), expectedStatus);
+      const response = await f.page.request.get(f.url + "/api/state");
+      assert.equal(response.status(), 200);
+      const current = await response.json();
+      assert.equal(current.run.id, originalRun.id);
+      assert.equal(current.revision, f.snapshot().revision);
+      assert.equal(current.run.status, expectedStatus);
       assert.equal(
         f.stats().sessionRequests,
         renewedSessions,

@@ -49,6 +49,21 @@ test("LAN is explicit and accepts only the selected subnet and exact hosts", () 
     "localhost:4891.evil.example",
   ])
     assert.equal(access.allowedHost(host), false, host);
+  assert.equal(access.lanUrl, "http://192.168.178.141:4891");
+  const selected = createStudioNetworkAccess(4892, {
+    address: "192.168.179.141",
+    prefixLength: lan.prefixLength,
+  });
+  assert.equal(selected.lanUrl, "http://192.168.179.141:4892");
+  assert.equal(selected.allowedPeer("192.168.178.20"), false);
+  assert.equal(selected.allowedPeer("::ffff:192.168.178.20"), false);
+  assert.equal(selected.allowedHost("192.168.178.141:4891"), false);
+  assert.equal(selected.allowedHost("192.168.179.141:4891"), false);
+  assert.equal(selected.allowedPeer("192.168.179.20"), true);
+  assert.equal(selected.allowedHost("192.168.179.141:4892"), true);
+  // A different access object must not mutate the previously selected binding.
+  assert.equal(access.allowedPeer("192.168.178.20"), true);
+  assert.equal(access.allowedHost("192.168.178.141:4891"), true);
 });
 test("configuration rejects public addresses and invalid prefixes", () => {
   for (const address of [
@@ -68,13 +83,14 @@ test("configuration rejects public addresses and invalid prefixes", () => {
     "192.168.1.999",
   ])
     assert.equal(isPrivateLanAddress(address), false);
-  for (const changed of [
-    { address: "8.8.8.8" },
-    { prefixLength: 0 },
-    { prefixLength: 31 },
-  ])
+  for (const [changed, code] of [
+    [{ address: "8.8.8.8" }, "INVALID_LAN_ADDRESS"],
+    [{ prefixLength: 0 }, "INVALID_LAN_PREFIX"],
+    [{ prefixLength: 31 }, "INVALID_LAN_PREFIX"],
+  ] as const)
     assert.throws(() =>
       createStudioNetworkAccess(4891, { ...lan, ...changed }),
+      { code },
     );
 });
 

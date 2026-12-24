@@ -394,10 +394,19 @@ test("Typselektion liefert sämtliche gedruckten Karten jedes Zieltyps plus voll
       { label: "deckIdea", text: "Use Money Agenda in this deck." },
     ],
   });
-  assert.equal(selected.index.rows.length, 5);
-  assert.equal(selected.cards.length, 4);
+  const expectedType = value.cards.filter((card) =>
+    card.side === "corp" && card.cardType === "ice");
+  const expectedNamed = value.cards.find((card) => card.title === "Money Agenda")!;
+  const expected = [...expectedType, expectedNamed];
+  assert.deepEqual(selected.index.rows.map(([id]) => id).sort(),
+    value.cards.map((card) => card.refId).sort());
+  assert.deepEqual(selected.cards.map((card) => card.refId).sort(),
+    expected.map((card) => card.refId).sort());
+  for (const card of selected.cards) {
+    assert.deepEqual(card, expected.find((entry) => entry.refId === card.refId));
+  }
   assert.deepEqual(selected.coverage.types, [
-    { side: "corp", cardType: "ice", total: 3, selected: 3, complete: true },
+    { side: "corp", cardType: "ice", total: expectedType.length, selected: expectedType.length, complete: true },
   ]);
   assert.deepEqual(selected.criteria.literalTitleMatches, [
     { title: "Money Agenda", labels: ["deckIdea"] },
@@ -406,6 +415,13 @@ test("Typselektion liefert sämtliche gedruckten Karten jedes Zieltyps plus voll
     selected.cards.some((card) => card.title === "Shield"),
     false,
   );
+  const withoutReference = selectCardReferences(value, {
+    targetSlots: [{ id: "c1", side: "corp", cardType: "ice" }],
+    textSources: [{ label: "deckIdea", text: "Use a different card in this deck." }],
+  });
+  assert.deepEqual(withoutReference.cards.map((card) => card.refId).sort(),
+    expectedType.map((card) => card.refId).sort());
+  assert.ok(!withoutReference.cards.some((card) => card.refId === expectedNamed.refId));
   assert.ok(
     selected.cards.every(
       (card) => card.english.rulesText && card.characteristics.source,
