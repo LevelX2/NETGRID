@@ -1,6 +1,27 @@
 import { expect, it } from "vitest";
 import { sanitizeVisibleEffectiveSubroutine } from "./visible-effective-ice-run-quote";
 
+it("preserves only a complete public text source, including printed index zero", () => {
+  const subroutine = { id: "0", type: "end_the_run" };
+  const textSource = { definitionId: 703, printedIndex: 0 };
+  const input = { ...subroutine, textSource };
+  const result = sanitizeVisibleEffectiveSubroutine(input);
+  expect(result).toEqual(input);
+  expect(result?.textSource).not.toBe(textSource);
+  for (const invalid of [
+    null,
+    { definitionId: 703 },
+    { ...textSource, definitionId: 0 },
+    { ...textSource, printedIndex: -1 },
+    { ...textSource, printedIndex: 0.5 },
+    { ...textSource, instanceId: "private" },
+  ]) {
+    expect(
+      sanitizeVisibleEffectiveSubroutine({ ...subroutine, textSource: invalid }),
+    ).toBeUndefined();
+  }
+});
+
 it("keeps the authoritative damage break restriction without accepting it on an unrelated subroutine", () => {
   const netDamage = {
     id: "net",

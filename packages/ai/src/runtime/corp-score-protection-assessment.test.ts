@@ -642,6 +642,30 @@ describe("assessCorpScoreProtection", () => {
     },
   );
 
+  it.each([
+    { alternative: true, spent: [] },
+    { alternative: false, spent: ["rent"] },
+  ])(
+    "counts run-end trash once across both walls and avoids it when possible (alternative: $alternative)",
+    ({ alternative, spent }) => {
+      const runnerRig = [runnerProgram("rent", 35)];
+      if (alternative) runnerRig.push(runnerProgram("worm", 31));
+      expect(
+        assessCorpScoreProtection({
+          serverIce: [ice("inner-wall", 475), ice("outer-wall", 475)],
+          runnerRig,
+          runnerCredits: 8,
+          maximumRunnerAccessSuccessProbability: QUARTER,
+        }),
+      ).toMatchObject({
+        knowledge: "known",
+        runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
+        runnerCreditsRemainingOnBestAccessPath: 0,
+        spentBreakerIds: spent,
+      });
+    },
+  );
+
   it("does not use a general-credit dominance proof for restricted pools", () => {
     const assessment = assessCorpScoreProtection({
       serverIce: [ice("wall", 475)],
