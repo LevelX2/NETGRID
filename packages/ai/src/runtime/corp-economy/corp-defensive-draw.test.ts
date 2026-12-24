@@ -1,3 +1,15 @@
+import { DEMO_DECKS, type DeckDefinition } from "@netgrid/shared";
+import {
+  applyAction,
+  createGameAfterSetup,
+  getLegalActions,
+  hashGameState,
+  replayEvents,
+} from "@netgrid/engine";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { buildAiDecisionInput } from "../ai-decision-input";
+import { conditionalBreakerStrengthsForIce } from "../../actions/conditional-icebreaker-strength-quote";
+import { knownCorpRdDefinitionCounts } from "../../corp/defense/corp-central-defense-facts-adapter";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
@@ -634,8 +646,7 @@ describe("Corp defensive draw context", () => {
 
   it("excludes set-aside and removed ICE from remote defense draw prospects", () => {
     const setup = targetedScoreDefenseDrawSetup();
-    const filter = (id: string) =>
-      corpCard(id, "ice", { definitionId: 456 });
+    const filter = (id: string) => corpCard(id, "ice", { definitionId: 456 });
     setup.input.playerView.specialZones = {
       setAside: [filter("set-aside-filter")],
       removedFromGame: [filter("removed-filter")],
@@ -883,3 +894,145 @@ function knownCentralAllocation(
     hqHold: { status: "ineligible" },
   };
 }
+
+// Controlled native Engine setup. The only synthetic fact passed to the
+// producer is the selected HQ Defense allocation; its cards, draw offer,
+// visible rig, R&D population and current encounter quotes are native.
+function lateHqDrawWithConditionalBreaker(includeSource: boolean) {
+  const extend = (deck: DeckDefinition, additions: number[]) => {
+    const counts = new Map(
+      deck.cards.map(({ id, quantity }) => [id, quantity]),
+    );
+    for (const id of additions) counts.set(id, (counts.get(id) ?? 0) + 1);
+    return {
+      ...deck,
+      cards: [...counts].map(([id, quantity]) => ({ id, quantity })),
+    };
+  };
+  const corpDeck = extend(DEMO_DECKS.demo_corp_001, [473, 473, 573, 62]);
+  const runnerDeck = extend(DEMO_DECKS.demo_runner_001, [711, 713]);
+  let state = createGameAfterSetup({
+    seed: "late-hq-draw-conditional-breaker",
+    corpDeck,
+    runnerDeck,
+  });
+  const mandatory = getLegalActions(state, "corp").find(
+    (a) => a.type === "mandatory_draw",
+  )!;
+  const start = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: mandatory.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!start.ok) throw Error(start.error.message);
+  state = start.state;
+  const f = RealEngineFixtureBuilder.forState(state);
+  f.withCorpHqSize(0)
+    .withCorpCardInHq(62)
+    .withRezzedCorpIceOnServer("hq", 473)
+    .withRunnerProgramInstalled(711)
+    .withRunnerCredits(46)
+    .withCorpCredits(15);
+  if (includeSource) f.withRunnerProgramInstalled(713);
+  state.runner.memoryUsed = includeSource ? 2 : 1;
+  const installed = state.corp.servers.find((s) => s.id === "hq")!.ice[0]!;
+  state.cardInstances[installed]!.counters = {
+    ...state.cardInstances[installed]!.counters,
+    strain: 1,
+  };
+  const remaining = [473, 573].map(
+    (definitionId) =>
+      state.corp.rd.find(
+        (id) => state.cardInstances[id]!.definitionId === definitionId,
+      )!,
+  );
+  expect(remaining.every(Boolean)).toBe(true);
+  const toArchive = state.corp.rd.filter((id) => !remaining.includes(id));
+  state.corp.rd = remaining;
+  state.corp.archives.push(...toArchive);
+  for (const id of toArchive) {
+    const card = state.cardInstances[id]!;
+    card.zone = { side: "corp", zone: "archives" };
+    card.faceup = true;
+    card.rezzed = true;
+  }
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      side: "corp",
+      deckSnapshotId: "late-hq-draw",
+      cards: corpDeck.cards.map((c) => ({
+        cardId: c.id,
+        quantity: c.quantity,
+      })),
+    },
+  });
+  expect([...knownCorpRdDefinitionCounts(input)!].filter(([, n]) => n)).toEqual(
+    expect.arrayContaining([
+      [473, 1],
+      [573, 1],
+    ]),
+  );
+  expect(input.playerView.own.stackOrRdCount).toBe(2);
+  const action = input.legalActions.find(
+    (a) => a.type === "draw_card" && a.source === "basic_action",
+  )!;
+  expect(action.costs).toEqual([{ clicks: 1 }]);
+  const need = () =>
+    corpMissingConcreteDefenseDrawNeed(
+      input,
+      action,
+      undefined,
+      knownCentralAllocation("hq", "terminal"),
+      { knowledge: "known", disposition: "effect_missing" },
+    );
+  return {
+    state,
+    input,
+    action,
+    need,
+    ice: input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!,
+  };
+}
+
+it("does not certify a hypothetical late HQ draw with a missing conditional strength quote", () => {
+  const f = lateHqDrawWithConditionalBreaker(true);
+  const rig = f.input.playerView.opponent.rig!;
+  const source = rig.find((c) => c.definitionId === 713)!;
+  const breaker = rig.find((c) => c.definitionId === 711)!;
+  expect(f.ice.effectiveRunQuote?.conditionalIcebreakerStrength).toMatchObject({
+    sourceCardInstanceIds: [source.instanceId],
+    contributions: [
+      {
+        sourceCardInstanceId: source.instanceId,
+        targetCardInstanceId: breaker.instanceId,
+        amount: 2,
+      },
+    ],
+  });
+  expect(
+    conditionalBreakerStrengthsForIce(f.ice, rig).get(breaker.instanceId),
+  ).toBe(4);
+  const withoutQuote = structuredClone(f.ice);
+  delete withoutQuote.effectiveRunQuote!.conditionalIcebreakerStrength;
+  expect(() => conditionalBreakerStrengthsForIce(withoutQuote, rig)).toThrow(
+    "conditional_icebreaker_strength_quote_missing",
+  );
+  expect(f.need()).toMatchObject({ serverId: "hq" });
+  // The actual draw still uses the real Engine offer, not the hypothetical ICE.
+  const result = applyAction(f.state, {
+    matchId: f.state.matchId,
+    side: "corp",
+    actionId: f.action.actionId,
+    clientKnownStateVersion: f.state.stateVersion,
+  });
+  if (!result.ok) throw Error(result.error.message);
+  expect(result.state.corp.clicks).toBe(f.state.corp.clicks - 1);
+  expect(result.state.corp.rd).toHaveLength(1);
+  const replay = replayEvents(f.state, [result.event]);
+  expect(replay.ok).toBe(true);
+  expect(hashGameState(replay.state)).toBe(hashGameState(result.state));
+  const noSource = lateHqDrawWithConditionalBreaker(false);
+  expect(noSource.need()).toBeUndefined();
+});

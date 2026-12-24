@@ -9,6 +9,7 @@ import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
+import { currentBoundRunnerCoveragePaymentSearch } from "../run-window/run-window-cost-offers";
 import { preserveSelectedRunnerCoverageBindingAcrossPaymentStep } from "./coverage-bindings";
 function original() {
   const cp = JSON.parse(
@@ -107,5 +108,55 @@ it.each([
       expect(leaf.moduleState).toEqual(old.moduleState);
     } else expect(run).toThrow(/invalid_support_graph/);
     expect(JSON.stringify(previous)).toBe(saved);
+  },
+);
+
+// Synthetic guard counterprobes derived from the existing checkpoint: the
+// native Pawnshop regression is independently reproduced on its own journal.
+it.each([
+  "exact_heap",
+  "missing_heap",
+  "unknown_heap",
+  "wrong_definition",
+  "wrong_instance",
+  "wrong_effect",
+  "wrong_selected_version",
+  "definition_only_stack",
+])(
+  "reoffers a bound payment search only for its exact target: %s",
+  (change) => {
+    const { cp, input } = original();
+    const previous = cp.runtime.residentPlanPortfolio;
+    const pending = previous.pendingRunnerCostPenaltySupportOrigin;
+    const state = previous.instances.find(
+      (entry: any) => entry.instanceId === pending.executorInstanceId,
+    ).moduleState;
+    const binding = state.gap.directSearchChoiceBindings[0];
+    const action = input.legalActions.find(
+      (entry: any) => entry.actionId === pending.originalActionId,
+    )!;
+    action.payload = {
+      ...action.payload,
+      cardImplementationEffectKind: "search_trash_to_grip",
+    };
+    if (change === "missing_heap") input.playerView.own.heapOrArchives = [];
+    if (change === "unknown_heap")
+      input.playerView.own.heapOrArchives.find(
+        (card: any) => card.instanceId === binding.targetCardInstanceId,
+      )!.known = false;
+    if (change === "wrong_definition") binding.targetDefinitionId = 9999;
+    if (change === "wrong_instance") binding.targetCardInstanceId = "missing";
+    if (change === "wrong_effect")
+      action.payload.cardImplementationEffectKind = "search_stack_to_grip";
+    if (change === "wrong_selected_version") state.selectedSearchStateVersion--;
+    if (change === "definition_only_stack") {
+      delete binding.targetCardInstanceId;
+      action.payload.cardImplementationEffectKind = "search_stack_to_grip";
+    }
+    const offered = currentBoundRunnerCoveragePaymentSearch(input, previous);
+    if (change === "exact_heap" || change === "definition_only_stack") {
+      expect(offered?.directSearchActionIds).toEqual([action.actionId]);
+      expect(offered?.directSearchChoiceBindings).toEqual([binding]);
+    } else expect(offered).toBeUndefined();
   },
 );
