@@ -219,6 +219,11 @@ für die historischen Hand- und Deckbeobachtungen.
   PublicEvents, Serverprojektionen und KI-Inputs übernommen.
 - Hidden-Info-Felder werden weiterhin durch die bestehenden positiven
   Allowlist-, Redaction- und Event-Visibility-Pfade begrenzt.
+- `stateHashAfter` gehört nur zum internen `GameEvent`. `PublicGameEvent` hat
+  kein solches Feld, weil der Hash verdeckte Karten und den Seed umfasst.
+- `assertNoConcealedCardReference` lehnt ein öffentliches Ereignis ab, das die
+  `CardInstanceId` einer verdeckten Karte nennt. Den Vertrag beschreibt
+  [Verdeckte Spielinformationen](hidden-information-architecture.md).
 - `stateHashAfter`, Eventreihenfolge, `RandomCounter`, `RandomDrawRecords` und
   private Replay-Aktionen werden durch die Normalisierung nicht verändert.
 - Interne Discriminator-Schlüssel bleiben im privaten Replay-Input erhalten,

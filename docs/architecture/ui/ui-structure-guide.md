@@ -1702,10 +1702,10 @@ Bestätigte Zugriffs-, Anzeige-/Expose- und Run-Ergebnisfenster werden über
 Spielerseite gehalten. Die Wiederaufnahme liest diese Bestätigungen vor der
 Ableitung der Fenster; ein erneuter Beitritt oder ein Neuladen setzt sie nicht
 zurück. Gespeichert werden ausschließlich Präsentationsidentitäten und bei
-öffentlichen Ereignissen deren `stateHashAfter`, keine Karten oder Credentials.
-Der Hash unterscheidet neue Ereignisse mit wiederverwendeter Nummer nach Undo.
+öffentlichen Ereignissen deren `historyRevision`, keine Karten oder Credentials.
+Die Revision unterscheidet neue Ereignisse mit wiederverwendeter Nummer nach Undo.
 Bei einem Mehrfachzugriff bindet die Anzeige die Ereignisnummer und
-`stateHashAfter` bereits an die sichtbare Karte. Die automatische Fortsetzung
+`historyRevision` bereits an die sichtbare Karte. Die automatische Fortsetzung
 bestätigt diese Identität erst, wenn die nächste Karte erscheint. So darf das
 erste Ereignis inzwischen aus der übertragenen Chronik herausfallen. Eine
 nach Undo neu belegte Nummer oder ein anderer Breach beendet die alte

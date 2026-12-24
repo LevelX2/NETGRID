@@ -1613,7 +1613,9 @@ unbekannte Positionen bleiben offene Informationsziele; die bestehende
 Run-Zielbewertung und ihre Planowner behalten die Entscheidungsautorität.
 
 Der DTO erhält die von der Engine ausgegebene öffentliche
-`installedPositionKey`. `BeliefState` bindet diese undurchsichtige Identität an
+`installedPositionKey`. Sie ist eine fortlaufende Nummer und enthält keine
+Angabe über die Karte ([Vertrag](../engine/hidden-information-architecture.md)).
+`BeliefState` bindet diese Identität an
 die beobachtete Root-Position. Verlässt eine eindeutig identifizierte Karte
 den Server, wird nur ihre Beobachtung entfernt; höhere Root-Indizes rücken
 nach. Ohne eindeutige Positionsbindung bleibt die Erinnerung unsicher. Der
