@@ -73,7 +73,12 @@ describe("Scoped Corp continuation", () => {
   it("binds only the requested target, protects a narrow margin, releases a better alternative", () => {
     const check = (gap: number, bind = true, known = true) =>
       compareContinuation(prior, input, legal, [gap, 0], 0, bind, known);
-    expect(check(3)).toMatchObject({ selected: 1, reason: "continued" });
+    expect(check(3)).toMatchObject({
+      fresh: 0,
+      offered: 1,
+      selected: 1,
+      reason: "continued",
+    });
     expect(check(0, false)).toMatchObject({
       selected: 0,
       reason: "observation_only",

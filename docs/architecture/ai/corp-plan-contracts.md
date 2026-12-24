@@ -3047,6 +3047,13 @@ wird dadurch nicht zertifiziert. Mit noch ungerezzten Geschwistern bleibt die
 globale Suche offen; globale Mindestpreise werden nicht behauptet. Ein genau
 belegter finanzierter Teilzweig bleibt als eigener Schutzbeleg nutzbar.
 
+Bei mehreren ungerezzten ICE prüft die KI zuerst die gemeinsame Rezfolge.
+Die Einzelzahlung kann einen offenen zusätzlichen Rezpreis
+(`additional_rez_cost_dependency`) für genau die Quellkarte belegen.
+Bei ungeklärten Kartenwirkungen, Spielzuständen oder Abhängigkeiten zwischen
+ICE bleibt die Bewertung der Installation offen. Die KI darf daraus weder
+ein gesichertes Wertungsfenster noch einen neuen Finanzierungsbedarf ableiten.
+
 Ein vorhandenes ICE allein macht zusätzliche Verteidigung nicht redundant.
 Die Zurückstellung zugunsten einer Wertung oder letzter-Klick-Liquidität
 verlangt einen bereits aktiven, Engine-quotierten Schutzbeitrag oder einen

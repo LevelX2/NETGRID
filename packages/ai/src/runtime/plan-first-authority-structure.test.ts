@@ -321,7 +321,11 @@ describe("plan-first live authority structure", () => {
     expect(guardedFundingProjection).toBe(true);
     expect(reserveSource).toContain("stagedInstallFundingActionIds.length > 0");
     expect(reserveSource).toContain(
-      "immediateCorpLiquidCreditGain(candidate) >= requirement.gap",
+      "const gain = immediateCorpLiquidCreditGain(candidate)",
+    );
+    expect(reserveSource).toContain("const fundedGain = repeatableBasicCredit");
+    expect(reserveSource).toContain(
+      "fundedGain >= requirement.gap",
     );
     expect(reserveSource).toContain(
       "corpEconomyCandidateHasExecutablePayload(input, candidate)",
