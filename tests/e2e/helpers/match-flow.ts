@@ -76,9 +76,11 @@ export async function createHumanVsAiGame(
 export async function createHumanVsHumanLobby(
   page: Page,
   side: "runner" | "corp" | "random" = "runner",
+  hostName?: string,
 ): Promise<string> {
   return createHumanVsHumanLobbyWithOptions(page, {
     side,
+    hostName,
     format: "rules_match",
     cardPool: "originalset",
   });
@@ -100,6 +102,7 @@ async function createHumanVsHumanLobbyWithOptions(
   page: Page,
   options: {
     side: "runner" | "corp" | "random";
+    hostName?: string | undefined;
     format: "rules_match" | "two_game_side_swap";
     cardPool: "originalset" | "originalset_classic_proteus";
   },
@@ -136,7 +139,7 @@ async function createHumanVsHumanLobbyWithOptions(
     const name = page.getByLabel("Name");
     if (/^Teilnehmer [AB]$/.test((await name.inputValue()).trim())) {
       await name.fill(
-        options.side === "corp" ? "Host Corp V107" : "Host Runner V107",
+        options.hostName ?? (options.side === "corp" ? "Host Corp V107" : "Host Runner V107"),
       );
     }
   }

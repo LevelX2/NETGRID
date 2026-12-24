@@ -29,7 +29,7 @@ const labels = {
     gain: "Gagner",
     overload: "Surcharger la source",
     servers: [
-      "HQ",
+      "QG",
       "R&D",
       "Archives",
       "Serveur distant 1",

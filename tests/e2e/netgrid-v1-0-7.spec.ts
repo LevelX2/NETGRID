@@ -77,9 +77,9 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       });
     });
     const requests: string[] = [];
-    // Strict Mode aborts the first mount before a catalog response arrives.
-    page.on("response", (response) => {
-      const { pathname, search } = new URL(response.url());
+    // Count completed transfers, excluding aborted Strict Mode requests.
+    page.on("requestfinished", (request) => {
+      const { pathname, search } = new URL(request.url());
       if (pathname.startsWith("/api/cards/catalog")) requests.push(pathname + search);
     });
     const presentation = page.waitForResponse(
@@ -90,7 +90,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await page.goto(BASE_URL);
     await presentation;
     await expect(page.getByTestId("setup-screen")).toBeVisible();
-    expect(requests).toEqual(["/api/cards/catalog/presentation"]);
+    await expect.poll(() => requests).toEqual(["/api/cards/catalog/presentation"]);
 
     const deckCatalog = page.waitForResponse(
       (response) =>
@@ -300,7 +300,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       server.onMessage((frame) => {
         if (
           holdUpdate &&
-          ["state_update", "state_update_delta"].includes(JSON.parse(String(frame)).type)
+          ["state_update", "state_update_delta", "state_update_view_delta_v1"].includes(JSON.parse(String(frame)).type)
         ) {
           releaseUpdate = () => client.send(frame);
           return;
@@ -458,7 +458,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .getByRole("button", { name: "Link kopieren", exact: true })
         .click();
       await expect(
-        fresh.page.getByText("Einladungslink kopiert.", { exact: true }),
+        fresh.page.locator(".entryNotice").filter({ hasText: "Einladungslink kopiert." }),
       ).toBeVisible();
       const copied = await fresh.page.evaluate(() =>
         navigator.clipboard.readText(),
@@ -467,12 +467,14 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await joinHumanVsHumanLobby(page, copied);
       await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
       await mine.click();
+      await fresh.page.getByTestId("refresh-recent-games").click();
       const ready = entries.filter({ hasText: "Startbereitschaft" });
       await expect(ready).toContainText("Joiner V107");
       await fresh.page.goto("about:blank");
       const pause = page.getByText(/Der Gastgeber ist offline/);
       await expect(pause).toBeVisible();
       await fresh.page.goto(BASE_URL);
+      await expect(fresh.page.getByRole("button", { name: /StatsAlpha.*Profil/ })).toBeVisible();
       await mine.click();
       await ready.getByRole("button", { name: "Zur Lobby" }).click();
       await expect(pause).toHaveCount(0);
@@ -531,7 +533,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     const joiner = await newContextPage(browser, "desktop");
     const fresh = await newContextPage(browser, "desktop");
     try {
-      const joinUrl = await createHumanVsHumanLobby(page, "runner");
+      const joinUrl = await createHumanVsHumanLobby(page, "runner", "Privathost");
       await loginStatisticsAdmin(joiner.page);
       await joinHumanVsHumanLobby(joiner.page, joinUrl);
       await readyAndWaitForActive(page, joiner.page);
@@ -543,6 +545,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       const entry = fresh.page
         .getByTestId("recent-games-panel")
         .locator(".continueGame")
+        .filter({ hasText: "Privathost" })
         .filter({ hasText: "StatsAlpha" });
       await expect(entry).toContainText("Privat");
       await entry.getByRole("button", { name: "Spiel fortsetzen" }).click();
@@ -605,7 +608,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       const alphaSecondTab = await alpha.context.newPage();
       await alphaSecondTab.goto(BASE_URL);
       await alphaSecondTab
-        .getByRole("button", { name: "Profil", exact: true })
+        .getByRole("button", { name: /StatsAlpha.*Profil/ })
         .click();
       await expect(
         alphaSecondTab.getByRole("heading", {
@@ -615,7 +618,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       ).toBeVisible();
       await alpha.page.reload();
       await alpha.page
-        .getByRole("button", { name: "Profil", exact: true })
+        .getByRole("button", { name: /StatsAlpha.*Profil/ })
         .click();
       await expect(
         alpha.page.getByRole("heading", {
@@ -1121,6 +1124,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expectNoCriticalLayoutOverflow(page);
     await expect(page.getByTestId("server-run-action").first()).toBeVisible();
     await exerciseCardDisplayModes(page);
+    await page.getByTestId("floating-legal-actions").getByRole("button", { name: "Aktionsfenster andocken" }).click();
     const runAction = page.getByTestId("server-run-action").first();
     const targetId = await runAction.getAttribute("data-server-id");
     const target = page.locator(
@@ -1130,6 +1134,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       .locator(".serverContextButton")
       .first()
       .textContent();
+    await runAction.evaluate((button) => button.scrollIntoView({ block: "center" }));
     await runAction.click();
     await expect(
       page.getByTestId("run-timeline").locator(".runTimelineServerLabel"),
@@ -1350,23 +1355,23 @@ async function createBrowserAccountInvite(
   page: import("@playwright/test").Page,
   note: string,
 ): Promise<string> {
-  const administration = page.locator("details.accountSegment").filter({
-    has: page.getByText("Administration", { exact: true }),
-  });
-  await expect(administration).toBeVisible();
-  if ((await administration.getAttribute("open")) === null)
-    await administration.locator(":scope > summary").click();
-  await expect(administration).toHaveAttribute("open", "");
-
-  const form = administration.locator(".invitationComposer");
-  await expect(form.getByLabel("Anmeldename")).toHaveCount(0);
-  await form.getByLabel("Notiz (optional)").fill(note);
-  await form
-    .getByRole("button", { name: "Einladung erstellen", exact: true })
-    .click();
-  const invite = administration.getByLabel("Einmaliger Link", { exact: true });
-  await expect(invite).toHaveValue(/#invite=/);
-  return invite.inputValue();
+  // The game profile no longer contains the administration form. Set up
+  // the second player through the isolated server's account API.
+  const server = process.env.NETGRID_E2E_SERVER_URL!;
+  return page.evaluate(async ({ server, note }) => {
+    const session = await fetch(server + "/api/account/session", { credentials: "include" });
+    if (!session.ok) throw Error("Missing test admin session");
+    const { csrfToken } = await session.json();
+    const response = await fetch(server + "/api/account/admin/invites", {
+      method: "POST",
+      credentials: "include",
+      headers: { "content-type": "application/json", "x-netgrid-csrf": csrfToken },
+      body: JSON.stringify({ note }),
+    });
+    if (!response.ok) throw Error("Test invitation failed: " + response.status);
+    const { inviteToken } = await response.json();
+    return location.origin + "/#invite=" + encodeURIComponent(inviteToken);
+  }, { server, note });
 }
 
 async function activateBrowserAccount(
@@ -1380,14 +1385,14 @@ async function activateBrowserAccount(
   const form = page
     .locator("form")
     .filter({ has: page.getByLabel("Einladungscode") });
-  await form.getByLabel("Anmeldename", { exact: true }).fill(loginName);
-  await form.getByLabel("Anzeigename", { exact: true }).fill(displayName);
+  await form.getByLabel("Anmeldename").fill(loginName);
+  await form.getByLabel("Anzeigename").fill(displayName);
   await form.getByLabel("Neues Passwort", { exact: true }).fill(password);
   await form.getByLabel("Passwort wiederholen", { exact: true }).fill(password);
   await form
     .getByRole("button", { name: "Konto erstellen", exact: true })
     .click();
-  await page.getByRole("button", { name: "Profil", exact: true }).click();
+  await page.getByRole("button", { name: /Stats(Alpha|Beta).*Profil/ }).click();
   await expect(
     page.getByRole("heading", { name: displayName, exact: true }),
   ).toBeVisible();
@@ -1397,7 +1402,7 @@ async function openAccountStatistics(
   page: import("@playwright/test").Page,
 ): Promise<void> {
   await expect(page.getByTestId("setup-screen")).toBeVisible();
-  await page.getByRole("button", { name: "Profil", exact: true }).click();
+  await page.getByRole("button", { name: /Stats(Alpha|Beta).*Profil/ }).click();
   const statistics = page.locator("details.accountSegment").filter({
     has: page.getByText("Spielstatistik", { exact: true }),
   });

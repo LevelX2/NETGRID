@@ -72,6 +72,10 @@ test("system chat shows departure and return without unread badges", async ({
     await joinHumanVsHumanLobby(runner, join);
     await readyAndWaitForActive(corp, runner);
     await runner.locator('[aria-controls="match-details-strip"]').click();
+    await runner
+      .getByTestId("floating-legal-actions")
+      .getByRole("button", { name: "Aktionsfenster andocken" })
+      .click();
     await runner.getByRole("button", { name: "Partie verlassen" }).click();
     await expect(corp.locator(".opponentOffline")).toHaveText("Offline");
     await expect(title(corp, "chat").locator(".chatUnread")).toHaveCount(0);

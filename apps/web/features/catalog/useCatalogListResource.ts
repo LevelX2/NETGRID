@@ -32,9 +32,17 @@ export function useCatalogListResource<Data extends CatalogCardList<unknown>>(
     resource.getInitialSnapshot,
   );
   useEffect(() => {
-    if (enabled) resource.start();
-    else resource.stop();
-    return resource.stop;
+    if (!enabled) return;
+    // Strict Mode can dispose the first mount in this same turn. Avoid
+    // dispatching a request for a resource that already lost its owner.
+    let mounted = true;
+    queueMicrotask(() => {
+      if (mounted) resource.start();
+    });
+    return () => {
+      mounted = false;
+      resource.stop();
+    };
   }, [enabled, resource]);
   return useMemo(
     () => ({
