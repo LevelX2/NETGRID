@@ -2,7 +2,7 @@ import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
-import { phaseOwner } from "../../mechanics/phase-owner";
+import { returnActingSide } from "../../mechanics/acting-side";
 import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import type { TurnBasicExecutionHost } from "../turn/turn-basic-execution";
@@ -155,7 +155,7 @@ export function resumeFirstDamageRewards(
   }
   if (!pending.remaining.length) {
     // Damage can end the run; its last window no longer decides who acts.
-    state.activeSide = phaseOwner(state) ?? pending.returnActiveSide;
+    returnActingSide(state, pending.returnActiveSide);
     delete state.pendingFirstDamageRewards;
     return;
   }

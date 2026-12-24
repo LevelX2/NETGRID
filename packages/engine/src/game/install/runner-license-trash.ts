@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
@@ -131,7 +132,7 @@ export function resolveRunnerLicenseHardwareInstallChoice(
   )
     throw Error("runner_license_free_hardware_target_unbound");
   delete state.pendingChoice;
-  state.activeSide = resume;
+  returnActingSide(state, resume);
   action.payload = {
     ...action.payload,
     corpTrashedLicenseSourceDefinitionId: choice.sourceCardDefinitionId,
@@ -397,7 +398,7 @@ export function resolveRunnerLicenseTrashChoice(
   if (selected.length !== 1 || !option || !resume)
     throw Error("runner_license_trash_option_unbound");
   delete state.pendingChoice;
-  state.activeSide = resume;
+  returnActingSide(state, resume);
   action.payload = {
     ...action.payload,
     choiceVisibility: "public",

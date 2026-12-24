@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import type {
   CardInstanceId,
   GameState,
@@ -187,7 +188,8 @@ function resumeCompletionRewards(
     return;
   const reward = pending.remaining[0];
   if (!reward) {
-    if (pending.returnActiveSide) state.activeSide = pending.returnActiveSide;
+    if (pending.returnActiveSide)
+      returnActingSide(state, pending.returnActiveSide);
     delete state[c.key];
     return;
   }

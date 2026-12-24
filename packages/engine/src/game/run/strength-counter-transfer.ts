@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import type {
   CardInstanceId,
@@ -312,6 +313,6 @@ export function applyStrengthCounterTransfer(
     futureActionDebtAdded: decision === "forgo" ? 1 : 0,
   };
   delete state.strengthCounterTransfer;
-  state.activeSide = receipt.returnActiveSide;
+  returnActingSide(state, receipt.returnActiveSide);
   return payment;
 }
