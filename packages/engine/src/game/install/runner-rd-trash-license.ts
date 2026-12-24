@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import {
   assertRunnerMayTrashCorpCards,
   runnerMayTrashCorpCards,
@@ -136,7 +137,7 @@ export function resolveLicenseArchivesShuffle(
   )
     throw Error("license_archives_shuffle_option_invalid");
   delete state.pendingChoice;
-  state.activeSide = resume;
+  returnActingSide(state, resume);
   action.payload = {
     ...action.payload,
     choiceVisibility:

@@ -30,10 +30,13 @@
 
 ## Choice, publication and projections
 
-- A choice that temporarily changes the active side stores the original actor
-  before opening and restores that exact actor on completion. Native regression
-  fixtures continue the actual turn, including action debt and cleanup, instead
-  of overwriting phase or active side after the choice.
+- The acting side follows from the state: `actingSide` in
+  `src/mechanics/acting-side.ts` owns that rule and every transition ends with
+  it. An interruption stores the original actor before opening and hands back
+  through `returnActingSide`; the stored side counts only while the state names
+  none. A new window that acts without a pending choice must be added there.
+  Native regression fixtures continue the actual turn, including action debt
+  and cleanup, instead of overwriting phase or active side after the choice.
 - A new public result must survive the explicit public-context projection and Chronicle suppression policy. Test actual opening, each alternative and delayed completion in DE/EN/FR from both views; private reorder contents remain private.
 - Score income shares point and credit-gain derivation between execution and conditional quotes, including intercepted gains and explicit unresolved replacements. Run costs share eligible pools, payment and post-payment projections; consumed restricted funds cannot also fund the continuation.
 - Test fixtures that remove an installed card use the real zone-transition owner so continuous-installation receipts, grants and leave effects cannot outlive that installation.

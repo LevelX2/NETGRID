@@ -557,6 +557,7 @@ function resolveStartRunOtherFortIceMove(
       : {}),
     zone: { side: "corp", zone: "serverIce", serverId: targetServer.id },
   };
+  host.state.activeSide = "corp";
   refreshRunApproachAfterOtherFortIceMove(
     host,
     run,
@@ -569,7 +570,6 @@ function resolveStartRunOtherFortIceMove(
       ...(run.iceRepositionUsedSourceIdsThisRun ?? []),
       sourceCardId,
     ].sort();
-  host.state.activeSide = "corp";
   const revealPayload =
     !wasRevealed && implementation.revealIfUnrezzed
       ? {
