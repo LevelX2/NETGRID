@@ -196,6 +196,7 @@ function setup(useAccount = false) {
       matchStart: deriveMatchStart(preferences),
       aiTraceStartMode: "off",
       isPublic: false,
+      spectatorsAllowed: true,
       lobbySetup: {
         options: { access: "private", tags: [] },
         pin: "",
@@ -338,11 +339,13 @@ describe("lobby access requests", () => {
       setPin,
       setOptions: vi.fn(),
     };
+    options.host.spectatorsAllowed = false;
     io.postJson.mockResolvedValue(created);
     await matchEntry(options).createMatch();
     expect(io.postJson.mock.calls[0]?.[1]).toMatchObject({
       lobbyOptions: { access: "pin", tags: ["fast"] },
       isPublic: true,
+      spectatorsAllowed: false,
       lobbyPin: "0023",
     });
     expect(setPin).toHaveBeenCalledWith("");

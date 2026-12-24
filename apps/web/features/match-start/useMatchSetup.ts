@@ -147,6 +147,7 @@ export function useMatchSetup({
       ? joinCardPoolState.rulesFormatId
       : undefined;
   const [isPublic, setIsPublic] = useState(true);
+  const [spectatorsAllowed, setSpectatorsAllowed] = useState(true);
   const [options, setOptions] = useState<LobbyOptions>({
     access: "public",
     tags: [],
@@ -422,6 +423,8 @@ export function useMatchSetup({
     setJoinToken,
     isPublic: practice ? false : isPublic,
     setIsPublic,
+    spectatorsAllowed,
+    setSpectatorsAllowed,
     lobbySetup: { options, setOptions, pin, setPin },
     joinLobbyOptions,
     joinPin,

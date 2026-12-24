@@ -163,6 +163,16 @@
 .matchStartSwitch input[type="checkbox"]:checked::before {
   transform: translateX(15px);
 }
+.matchStartSwitch:has(input:disabled) {
+  color: var(--muted);
+}
+.matchStartSwitch:has(input:disabled),
+.matchStartSwitch input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+.matchStartSwitch input[type="checkbox"]:disabled {
+  opacity: 0.5;
+}
 @media (forced-colors: active) {
   .matchStartSwitch input[type="checkbox"] {
     appearance: auto;
