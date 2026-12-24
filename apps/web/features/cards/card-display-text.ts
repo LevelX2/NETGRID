@@ -36,8 +36,10 @@ export function matchesCardTextSearch(
       .toLowerCase()
       .normalize("NFKD")
       .replace(/\p{M}/gu, "")
-      .replaceAll("ß", "ss");
-  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+      .replaceAll("ß", "ss")
+      // Subtypes are stored as "black-ops" and "black_ops".
+      .replace(/[-_\s]+/g, " ");
+  const terms = normalize(query).split(" ").filter(Boolean);
   const haystack = normalize(texts.join(" "));
   return terms.every((term) => haystack.includes(term));
 }

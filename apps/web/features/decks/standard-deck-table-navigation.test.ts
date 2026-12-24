@@ -1,5 +1,6 @@
 import { readStylesheet } from "../../test-utils/read-stylesheet";
 import { deckEditorControls } from "./deck-editor-controls";
+import { initialDeckLibraryFilters } from "./deck-library-filters";
 import type { DeckEditorMode } from "./deck-table-model";
 import { readFileSync } from "node:fs";
 
@@ -82,13 +83,18 @@ describe("standard deck table navigation contract", () => {
     expect(editorSource).toContain('setDeckEditorMode("table")');
   });
 
-  it("keeps the chosen editor view when navigating away and back", () => {
+  it("keeps the chosen editor view and filters when navigating away and back", () => {
     let mode: DeckEditorMode = "list";
+    let filters = initialDeckLibraryFilters();
     const openEditor = () =>
       deckEditorControls(
         mode,
         (next) => {
           mode = next;
+        },
+        filters,
+        (next) => {
+          filters = typeof next === "function" ? next(filters) : next;
         },
         () => {},
         false,
@@ -98,6 +104,15 @@ describe("standard deck table navigation contract", () => {
       );
     expect(openEditor().mode).toBe("list");
     openEditor().onModeChange("table");
+    openEditor().onFiltersChange((current) => ({
+      ...current,
+      search: "Forschung",
+      rarity: "rare",
+    }));
+    expect(openEditor().filters).toMatchObject({
+      search: "Forschung",
+      rarity: "rare",
+    });
     expect(openEditor().mode).toBe("table");
     openEditor().onModeChange("list");
     expect(openEditor().mode).toBe("list");

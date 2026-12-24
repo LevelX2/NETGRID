@@ -16,6 +16,7 @@ import {
   DeckTableLibraryCard,
 } from "../decks/DeckBuilderCards";
 import { DeckEditorPanel } from "../decks/DeckEditorPanel";
+import { initialDeckLibraryFilters } from "../decks/deck-library-filters";
 import type { EditableDeck } from "../decks/deck-table-model";
 import type { CardLanguage } from "../settings/settings-model";
 import {
@@ -208,6 +209,8 @@ describe.each(["de", "en", "fr"] as const)(
           <DeckEditorPanel
             mode={mode}
             onModeChange={ignore}
+            filters={initialDeckLibraryFilters()}
+            onFiltersChange={ignore}
             localDecks={[deck]}
             selectedDeck={deck}
             selectedDeckDirty={false}

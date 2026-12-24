@@ -2275,6 +2275,8 @@
       "search": "Rechercher",
       "searchPlaceholder": "Titre, texte des règles, type, sous-type",
       "clearSearch": "Effacer la recherche",
+      "hiddenByFilters": "{count, plural, one {# autre résultat masqué} other {# autres résultats masqués}} par les filtres",
+      "resetFilters": "Réinitialiser les filtres",
       "libraryView": "Vue Bibliothèque",
       "cardSize": "Taille de la carte",
       "overlap": "Chevauchement",

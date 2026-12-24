@@ -1933,6 +1933,12 @@ Hinweise erklären die fehlende Auswahl. Deckfelder, Suche und Kartenaktionen
 bleiben inaktiv. Die Tischansicht behält ihre zwei Spalten. Die Deckverwaltung
 bleibt zur Auswahl, Erstellung und zum Import erreichbar.
 
+Die Kartensuche des Deckeditors vergleicht Titel, Regeltext, Typ und Subtyp
+sowohl mit den angezeigten Begriffen als auch mit den englischen Kartendaten.
+Verbergen Filter weitere Treffer, nennt die Bibliothek deren Anzahl und bietet
+das Zurücksetzen der Filter an. `page.tsx` hält Ansicht, Suche und Filter
+(`deck-library-filters.ts`), damit sie einen Reiterwechsel überstehen.
+
 Kartenbibliothek und Deckliste verwenden dieselbe Tastaturnavigation wie
 die Katalogliste: Pfeil hoch/runter wechseln den fokussierten Karteneintrag,
 Pos1/Ende wählen den ersten/letzten Eintrag der aktuellen Reihenfolge.
