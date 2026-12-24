@@ -76,13 +76,17 @@ export async function createHumanVsAiGame(
 export async function createHumanVsHumanLobby(
   page: Page,
   side: "runner" | "corp" | "random" = "runner",
-  hostName?: string,
+  options: {
+    visibility?: "private" | "public";
+    playerClock?: boolean;
+    hostName?: string;
+  } = {},
 ): Promise<string> {
   return createHumanVsHumanLobbyWithOptions(page, {
     side,
-    hostName,
     format: "rules_match",
     cardPool: "originalset",
+    ...options,
   });
 }
 
@@ -102,14 +106,21 @@ async function createHumanVsHumanLobbyWithOptions(
   page: Page,
   options: {
     side: "runner" | "corp" | "random";
-    hostName?: string | undefined;
+    hostName?: string;
     format: "rules_match" | "two_game_side_swap";
     cardPool: "originalset" | "originalset_classic_proteus";
+    visibility?: "private" | "public";
+    playerClock?: boolean;
   },
 ): Promise<string> {
   await openApp(page);
   await page.getByTestId("play-mode-human-vs-human").click();
-  await page.getByRole("button", { name: "Privat", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: options.visibility === "public" ? "Öffentlich" : "Privat",
+      exact: true,
+    })
+    .click();
   const swap = options.format === "two_game_side_swap";
   await page
     .getByTestId(
@@ -134,15 +145,26 @@ async function createHumanVsHumanLobbyWithOptions(
   await expect(advancedOptions).toHaveAttribute("open", "");
   await page.getByLabel("Deine Startseite").selectOption(options.side);
   await page.getByLabel("Countdown").selectOption("3");
+  if (options.playerClock)
+    await page.getByLabel("Spielerzeit").selectOption("player_clock");
   await expect(page.getByTestId("match-seed")).toHaveCount(0);
   if (!(await hasAccountSession(page))) {
     const name = page.getByLabel("Name");
     if (/^Teilnehmer [AB]$/.test((await name.inputValue()).trim())) {
       await name.fill(
-        options.hostName ?? (options.side === "corp" ? "Host Corp V107" : "Host Runner V107"),
+        options.hostName ??
+          (options.side === "corp" ? "Host Corp V107" : "Host Runner V107"),
       );
     }
   }
+  const publicCreated =
+    options.visibility === "public"
+      ? page.waitForResponse(
+          (response) =>
+            new URL(response.url()).pathname === "/api/matches" &&
+            response.request().method() === "POST",
+        )
+      : null;
   await page.getByTestId("create-match").click();
   await expect(page.getByTestId("start-lobby")).toBeVisible({
     timeout: 20_000,
@@ -154,6 +176,13 @@ async function createHumanVsHumanLobbyWithOptions(
     }),
   ).toBeVisible();
   await expect(page.getByText("Gegenüber: Wartet auf Gegenüber")).toBeVisible();
+  if (publicCreated) {
+    const response = await publicCreated;
+    expect(response.ok()).toBe(true);
+    const created = await response.json();
+    expect(created.matchId).toBeTruthy();
+    return BASE_URL + `/?matchId=${encodeURIComponent(created.matchId)}`;
+  }
   const joinUrl = await page.getByTestId("join-link").inputValue();
   expect(joinUrl).toContain("joinToken=");
   return joinUrl;
@@ -168,7 +197,24 @@ export async function joinHumanVsHumanLobby(
   } = {},
 ): Promise<void> {
   await installE2eMatchStartSettings(page);
-  await page.goto(joinUrl);
+  const joinTarget = new URL(joinUrl, BASE_URL);
+  const token = joinTarget.searchParams.get("joinToken");
+  if (!token && joinTarget.searchParams.has("matchId")) {
+    await page.goto(BASE_URL);
+    await expect(page.getByTestId("setup-screen")).toBeVisible();
+    if (await hasAccountSession(page))
+      await expect(page.locator(".entryTabs .playerIdentity")).toBeVisible();
+    await page.getByRole("button", { name: "Spiele", exact: true }).click();
+    const matchId = joinTarget.searchParams.get("matchId")!;
+    await page
+      .getByTestId("public-games-panel")
+      .locator(".publicGameCard")
+      .filter({ has: page.locator(`code[title="${matchId}"]`) })
+      .getByRole("button", { name: "Beitreten", exact: true })
+      .click();
+  } else {
+    await page.goto(joinUrl);
+  }
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   // The access descriptor changes the join form and can close an already open deck picker.
   await expect(page.locator(".joinConsole .lobbyAccessBadge")).toBeVisible();
@@ -198,7 +244,8 @@ export async function joinHumanVsHumanLobby(
       .first()
       .click();
   }
-  await expect(page.getByTestId("join-link-input")).toHaveValue(/joinToken=/);
+  if (token)
+    await expect(page.getByTestId("join-link-input")).toHaveValue(/joinToken=/);
   await page.getByTestId("join-match").click();
   if (options.expectedDestination === "active") {
     await expect(page.getByTestId("active-game")).toBeVisible({
@@ -612,7 +659,10 @@ async function advanceAiUntilHumanTurn(page: Page): Promise<void> {
     .locator(".phoneBoardBar")
     .getByRole("button", { name: "Aktionen", exact: true });
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    if (await actions.isVisible() && (await actions.getAttribute("aria-expanded")) === "false")
+    if (
+      (await actions.isVisible()) &&
+      (await actions.getAttribute("aria-expanded")) === "false"
+    )
       await actions.click();
     const humanCreditAction = page
       .locator('[data-testid="action-button"][data-action-type="gain_credit"]')

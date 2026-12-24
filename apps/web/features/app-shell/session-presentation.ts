@@ -10,7 +10,10 @@ export function sessionStatus(
   hasActiveSession: boolean,
   connection: "online" | "connecting" | "offline",
   serverUnavailable: boolean,
+  matchInterrupted = false,
 ) {
+  if (matchInterrupted)
+    return { label: "matchInterrupted", state: "interrupted" } as const;
   if (hasActiveSession && connection === "online")
     return { label: "connected", state: "online" } as const;
   if (serverUnavailable)

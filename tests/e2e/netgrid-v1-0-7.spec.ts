@@ -533,7 +533,9 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     const joiner = await newContextPage(browser, "desktop");
     const fresh = await newContextPage(browser, "desktop");
     try {
-      const joinUrl = await createHumanVsHumanLobby(page, "runner", "Privathost");
+      const joinUrl = await createHumanVsHumanLobby(page, "runner", {
+        hostName: "Privathost",
+      });
       await loginStatisticsAdmin(joiner.page);
       await joinHumanVsHumanLobby(joiner.page, joinUrl);
       await readyAndWaitForActive(page, joiner.page);
@@ -654,6 +656,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       const joinUrl = await createHumanVsHumanLobby(alpha.page, "runner");
       await joinHumanVsHumanLobby(beta.page, joinUrl);
       await readyAndWaitForActive(alpha.page, beta.page);
+      await alpha.page.getByRole("button", { name: "Partie", exact: true }).click();
       await forfeitAndReturnToStart(alpha.page);
       await returnToStartAfterOpponentForfeit(beta.page);
 
@@ -679,6 +682,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await expectNoCriticalLayoutOverflow(beta.page);
 
       await alpha.page
+        .getByRole("navigation", { name: "Startbereiche" })
         .getByRole("button", { name: "Abmelden", exact: true })
         .click();
       await expect(

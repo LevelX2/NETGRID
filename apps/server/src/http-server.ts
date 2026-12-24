@@ -298,6 +298,8 @@ type ClientWsMessage =
         mode?: "single_step" | "until_human" | "batch";
       };
     }
+  | { type: "account_ready"; payload: { waitingMatchId?: string } }
+  | { type: "account_resume_probe_ack"; payload: { nonce: string; matchId: string } }
   | { type: "ping"; payload: { clientTime: number } };
 
 export type ServerWsMessage = ApiServerWireMessage;
@@ -361,6 +363,67 @@ export class NetgridRealtimeServer {
     ReturnType<typeof setTimeout>
   >();
   private stopWatchingLobbies?: () => void;
+  private readonly humanAiPresenceTimers = new Map<string, {
+    deadline: string; timer: ReturnType<typeof setTimeout>;
+  }>();
+  private readonly humanAiPresencePending = new Map<string, Promise<void>>();
+  private humanAiPresenceReady = Promise.resolve();
+
+  private scheduleHumanAiPresence(matchId: string, deadline: string | undefined, retryDelay = 0): void {
+    const current = this.humanAiPresenceTimers.get(matchId);
+    if (current?.deadline === deadline) return;
+    if (current) clearTimeout(current.timer);
+    this.humanAiPresenceTimers.delete(matchId);
+    if (!deadline || !this.stopWatchingLobbies) return;
+    const entry = {
+      deadline,
+      timer: setTimeout(() => {
+        if (this.humanAiPresenceTimers.get(matchId) !== entry) return;
+        void this.advanceHumanAiPresenceTimer(matchId).catch(error =>
+          console.error("human_ai_presence_failed", error instanceof Error ? error.name : "unknown"));
+      }, Math.max(retryDelay, this.service.lobbyDeadlineDelay(deadline))),
+    };
+    entry.timer.unref();
+    this.humanAiPresenceTimers.set(matchId, entry);
+  }
+
+  private advanceHumanAiPresenceTimer(matchId: string): Promise<void> {
+    const pending = this.humanAiPresencePending.get(matchId);
+    if (pending) return pending.then(() => {
+      const queued = this.humanAiPresenceTimers.get(matchId);
+      if (queued && this.service.lobbyDeadlineDelay(queued.deadline) === 0)
+        return this.advanceHumanAiPresenceTimer(matchId);
+    });
+    const entry = this.humanAiPresenceTimers.get(matchId);
+    if (entry) clearTimeout(entry.timer);
+    this.humanAiPresenceTimers.delete(matchId);
+    const transition = (async () => {
+      try {
+        const next = await this.service.advanceHumanAiPresence(matchId);
+        await Promise.all([this.refreshSide(matchId, "corp"), this.refreshSide(matchId, "runner")]);
+        if (!this.humanAiPresenceTimers.has(matchId))
+          this.scheduleHumanAiPresence(matchId, next);
+      } catch (error) {
+        if (entry && !this.humanAiPresenceTimers.has(matchId))
+          this.scheduleHumanAiPresence(matchId, entry.deadline, 1000);
+        throw error;
+      } finally {
+        this.humanAiPresencePending.delete(matchId);
+      }
+    })();
+    this.humanAiPresencePending.set(matchId, transition);
+    return transition;
+  }
+
+  /** A delayed timer must never allow a cached pre-interruption spectator
+   * view, even at the exact boundary. Only due timers touch storage. */
+  async refreshDueHumanAiPresence(): Promise<void> {
+    await this.humanAiPresenceReady;
+    const due = [...this.humanAiPresenceTimers]
+      .filter(([, entry]) => this.service.lobbyDeadlineDelay(entry.deadline) === 0)
+      .map(([matchId]) => this.advanceHumanAiPresenceTimer(matchId));
+    await Promise.all([...this.humanAiPresencePending.values(), ...due]);
+  }
   private readonly connections = new Map<string, Map<Side, Connection>>();
   private readonly viewDeltaSockets = new WeakSet<WebSocket>();
   private readonly viewDeltaBases = new WeakMap<WebSocket, ApiSidePayload>();
@@ -392,7 +455,64 @@ export class NetgridRealtimeServer {
     { accountId: string; connectionId: string }
   >();
   private readonly accountSessions = new WeakMap<WebSocket, string>();
+  private readonly accountOwners = new WeakMap<WebSocket, string>();
+  private readonly readyAccounts = new Map<string, { socket: WebSocket; readyId:string; waitingMatchId?: string }>();
+  private readonly readyProbes = new WeakMap<WebSocket, { nonce: string; matchId: string; ack: () => void }>();
+  private readonly resumeAccountOperations = new Set<string>();
+
+  actorReady(accountId:string,sessionId:string,readyId:unknown): boolean {
+    const current=this.readyAccounts.get(accountId);
+    return !!current && current.readyId===readyId && this.accountSessions.get(current.socket)===sessionId && current.socket.readyState===WebSocket.OPEN;
+  }
+  lockResumeAccounts(ids: readonly string[]): (() => void) | undefined {
+    if (ids.some(id => this.resumeAccountOperations.has(id))) return;
+    for (const id of ids) this.resumeAccountOperations.add(id);
+    return () => { for (const id of ids) this.resumeAccountOperations.delete(id); };
+  }
+
+  async readyAccountSocket(accountId: string, matchId: string): Promise<WebSocket | undefined> {
+    const ready = this.readyAccounts.get(accountId);
+    if (!ready || (ready.waitingMatchId !== undefined && ready.waitingMatchId !== matchId) || !await this.checkAccountSocket(ready.socket)) return;
+    return this.readyAccounts.get(accountId) === ready ? ready.socket : undefined;
+  }
+
+  async probeAccountSocket(accountId: string, matchId: string): Promise<WebSocket | undefined> {
+    const socket = await this.readyAccountSocket(accountId, matchId);
+    if (!socket) return;
+    const nonce = randomUUID();
+    const valid = await new Promise<boolean>(resolve => {
+      let application = false, wire = false;
+      const finish = (ok: boolean) => { clearTimeout(timer); socket.off("pong", pong); socket.off("close", close); this.readyProbes.delete(socket); resolve(ok); };
+      const check = () => { if (wire && application) finish(true); };
+      const close = () => finish(false);
+      const pong = (data: Buffer) => { if (data.toString() === nonce) { wire = true; check(); } };
+      const timer = setTimeout(() => finish(false), 2000);
+      socket.on("pong", pong); socket.once("close", close);
+      this.readyProbes.set(socket, { nonce, matchId, ack: () => { application = true; check(); } });
+      try { socket.ping(nonce); send(socket, { type: "account_resume_probe", payload: { nonce, matchId } }); } catch { finish(false); }
+    });
+    if (valid && await this.readyAccountSocket(accountId, matchId) === socket) return socket;
+  }
+
+  notifyAccountResumed(socket: WebSocket, payload: Extract<ServerWsMessage, {type:"account_match_resumed"}>["payload"]): void {
+    send(socket, { type: "account_match_resumed", payload });
+  }
+
   private sessionCheck?: ReturnType<typeof setInterval>;
+  private humanAiSocketCheck?: ReturnType<typeof setInterval>;
+  private readonly pendingHumanAiPong = new WeakSet<WebSocket>();
+
+  private checkHumanAiSockets(): void {
+    for (const [matchId, sides] of this.connections) for (const { socket } of sides.values()) {
+      if (!this.service.isLiveHumanAiConnection(matchId, socket) ||
+          socket.readyState !== WebSocket.OPEN) continue;
+      if (this.pendingHumanAiPong.has(socket)) socket.terminate();
+      else {
+        this.pendingHumanAiPong.add(socket);
+        socket.ping();
+      }
+    }
+  }
 
   constructor(
     private readonly service: MultiplayerService,
@@ -454,6 +574,7 @@ export class NetgridRealtimeServer {
   attach(server: Server): void {
     this.stopWatchingLobbies = this.service.addPersistenceObserver(
       async ({ match }) => {
+        this.scheduleHumanAiPresence(match.matchId, this.service.humanAiPresenceDeadline(match));
         const deadline =
           match.series?.offlineDeadline ??
           match.seriesInactivityDeadline ??
@@ -487,6 +608,15 @@ export class NetgridRealtimeServer {
         else await this.service.checkSeriesPause(matchId);
       }
     });
+    this.humanAiPresenceReady = this.service.listHumanAiPresenceMatches().then(async (matches) => {
+      for (const matchId of matches) {
+        if (!this.stopWatchingLobbies) return;
+        const next = await this.service.advanceHumanAiPresence(matchId, true);
+        this.scheduleHumanAiPresence(matchId, next);
+      }
+    });
+    void this.humanAiPresenceReady.catch(error =>
+      console.error("human_ai_presence_restore_failed", error instanceof Error ? error.name : "unknown"));
     this.wss = new WebSocketServer({
       server,
       path: "/ws",
@@ -528,21 +658,26 @@ export class NetgridRealtimeServer {
           return;
         }
         if (!this.socketAuth) return done(true);
+        const required = this.deploymentConfig.profile === "private_internet";
+        const token = accountSessionToken(info.req);
+        if (!token && !required) return done(true);
         void this.socketAuth
-          .authenticateSession(accountSessionToken(info.req) ?? "")
+          .authenticateSession(token ?? "")
           .then(
             (result) => {
-              if (!result.ok) return done(false, 401, "account_auth_required");
+              if (!result.ok) return required ? done(false, 401, "account_auth_required") : done(true);
               this.upgrades.set(info.req, {
                 sessionId: result.session.sessionId,
                 accountId: result.account.accountId,
               });
               done(true);
             },
-            () => done(false, 503, "account_unavailable"),
+            () => required ? done(false, 503, "account_unavailable") : done(true),
           );
       },
     });
+    this.humanAiSocketCheck = setInterval(() => this.checkHumanAiSockets(), 15_000);
+    this.humanAiSocketCheck.unref();
     if (this.socketAuth) {
       this.sessionCheck = setInterval(
         () => void this.closeInvalidAccountSockets(),
@@ -558,13 +693,12 @@ export class NetgridRealtimeServer {
       }
       if (this.socketAuth) {
         const identity = this.upgrades.get(request);
-        if (!identity) return socket.close(4001, "account_auth_required");
-        this.accountSessions.set(socket, identity.sessionId);
-        if (this.beta)
-          this.betaSockets.set(socket, {
-            accountId: identity.accountId,
-            connectionId: `ws:${randomUUID()}`,
-          });
+        if (!identity && this.deploymentConfig.profile === "private_internet") return socket.close(4001, "account_auth_required");
+        if (identity) {
+          this.accountSessions.set(socket, identity.sessionId);
+          this.accountOwners.set(socket, identity.accountId);
+          if (this.beta) this.betaSockets.set(socket, {accountId:identity.accountId,connectionId:`ws:${randomUUID()}`});
+        }
       } else if (this.beta) {
         return socket.close(4001, "account_auth_required");
       }
@@ -594,6 +728,7 @@ export class NetgridRealtimeServer {
             (error) => this.handleMessageFailure(socket, error),
           ),
       );
+      socket.on("pong", () => this.pendingHumanAiPong.delete(socket));
       socket.on("error", (error) => this.handleSocketError(socket, error));
     });
   }
@@ -602,6 +737,7 @@ export class NetgridRealtimeServer {
     if (!this.socketAuth) return true;
     if (socket.readyState !== WebSocket.OPEN) return false;
     const id = this.accountSessions.get(socket);
+    if(!id && this.deploymentConfig.profile !== "private_internet")return true;
     try {
       if (id && (await this.socketAuth.sessions.isSessionActive(id)))
         return socket.readyState === WebSocket.OPEN;
@@ -656,7 +792,10 @@ export class NetgridRealtimeServer {
     delete this.stopWatchingLobbies;
     for (const timer of this.lobbyTimers.values()) clearTimeout(timer);
     this.lobbyTimers.clear();
+    for (const entry of this.humanAiPresenceTimers.values()) clearTimeout(entry.timer);
+    this.humanAiPresenceTimers.clear();
     if (this.sessionCheck) clearInterval(this.sessionCheck);
+    if (this.humanAiSocketCheck) clearInterval(this.humanAiSocketCheck);
     return new Promise((resolve) => {
       if (this.updates?.held()) {
         for (const timer of this.countdownTimers.values()) clearTimeout(timer);
@@ -702,6 +841,20 @@ export class NetgridRealtimeServer {
       return;
     }
 
+    if (message.type === "account_ready") {
+      const owner = this.accountOwners.get(socket);
+      if (!owner || this.findContext(socket) || (message.payload.waitingMatchId !== undefined && typeof message.payload.waitingMatchId !== "string")) return;
+      const previous=this.readyAccounts.get(owner);
+      const readyId = previous?.socket===socket && previous.waitingMatchId===message.payload.waitingMatchId ? previous.readyId : randomUUID();
+      this.readyAccounts.set(owner, { socket, readyId, ...(message.payload.waitingMatchId !== undefined ? {waitingMatchId: message.payload.waitingMatchId} : {}) });
+      send(socket, {type:"account_ready", payload:{serverTime:new Date().toISOString(),readyId}});
+      return;
+    }
+    if (message.type === "account_resume_probe_ack") {
+      const probe = this.readyProbes.get(socket), owner = this.accountOwners.get(socket);
+      if (probe && owner && this.readyAccounts.get(owner)?.socket === socket && probe.nonce === message.payload.nonce && probe.matchId === message.payload.matchId) probe.ack();
+      return;
+    }
     if (message.type === "ping") {
       send(socket, {
         type: "pong",
@@ -714,6 +867,8 @@ export class NetgridRealtimeServer {
     }
 
     if (message.type === "join_match") {
+      const owner = this.accountOwners.get(socket);
+      if (owner && this.readyAccounts.get(owner)?.socket === socket) this.readyAccounts.delete(owner);
       await this.joinSocket(socket, message.payload);
       return;
     }
@@ -850,14 +1005,16 @@ export class NetgridRealtimeServer {
     }
 
     if (message.type === "set_ready") {
-      await this.handleLobbyOperation(
-        this.service.setLobbyReady({
-          matchId: context.matchId,
-          side: context.side,
-          sessionToken: context.sessionToken,
-          ready: Boolean(message.payload.ready),
-        }),
-      );
+      const owner=this.accountOwners.get(socket);
+      const bindings=await this.betaStatistics?.bindingsForMatch(context.matchId);
+      const ids=[...new Set([...(owner?[owner]:[]),...(bindings??[]).map(b=>b.accountId)])].sort();
+      const release=this.lockResumeAccounts(ids);
+      if(!release){sendUserError(socket,{code:"match_resume_busy"});return;}
+      try {
+        if(!this.beta&&message.payload.ready)for(const id of ids)if(await localAccountActiveLimitReached(this.service,this.betaStatistics,id,context.matchId)){sendUserError(socket,{code:"match_active"});return;}
+        await this.handleLobbyOperation(
+        this.service.setLobbyReady({matchId:context.matchId,side:context.side,sessionToken:context.sessionToken,ready:Boolean(message.payload.ready)}),
+      ); } finally {release();}
       return;
     }
 
@@ -1066,6 +1223,8 @@ export class NetgridRealtimeServer {
       payload.sessionToken,
       true,
       (change) => this.broadcastLifecycle(change),
+      socket,
+      () => socket.readyState === WebSocket.OPEN,
     );
     if ("error" in connected) {
       if (connected.assignedSide) {
@@ -1087,11 +1246,12 @@ export class NetgridRealtimeServer {
     }
 
     if (socket.readyState !== WebSocket.OPEN) {
-      if (!this.connection(payload.matchId, payload.side))
-        await this.service.setConnected(
-          payload.matchId, payload.side, payload.sessionToken, false,
-          (change) => this.broadcastLifecycle(change),
-        );
+      const remaining = this.connection(payload.matchId, payload.side)?.socket;
+      await this.service.setConnected(
+        payload.matchId, payload.side, payload.sessionToken, false,
+        (change) => this.broadcastLifecycle(change), socket, undefined,
+        remaining?.readyState === WebSocket.OPEN ? remaining : undefined,
+      );
       return;
     }
     const bySide =
@@ -1348,7 +1508,13 @@ export class NetgridRealtimeServer {
       sendUserError(connection.socket, { code: "server_update_preparing" });
       return;
     }
-    if ("error" in payload) return payload.error;
+    if ("error" in payload) {
+      if (this.connection(matchId,side)===connection && await this.checkAccountSocket(connection.socket)) {
+        const notice=await this.service.expiredMatchNotice(matchId,side,connection.context.sessionToken);
+        if(notice && this.connection(matchId,side)===connection){this.sendState(connection.socket,notice);return;}
+      }
+      return payload.error;
+    }
     this.sendState(connection.socket, payload);
     this.scheduleCountdownFromPayload(payload);
     return undefined;
@@ -1359,6 +1525,8 @@ export class NetgridRealtimeServer {
     code?: number,
     reason?: string,
   ): Promise<void> {
+    const owner = this.accountOwners.get(socket);
+    if (owner && this.readyAccounts.get(owner)?.socket === socket) this.readyAccounts.delete(owner);
     const context = this.findContext(socket) ?? this.socketContexts.get(socket);
     const betaSession = this.betaSockets.get(socket);
     if (this.beta && betaSession) {
@@ -1418,6 +1586,7 @@ export class NetgridRealtimeServer {
       context.sessionToken,
       false,
       (change) => this.broadcastLifecycle(change),
+      socket,
     );
     if ("error" in disconnected || this.connection(context.matchId, context.side))
       return;
@@ -1709,6 +1878,7 @@ export function createNetgridHttpServer(
     deploymentConfig.profile === "private_internet"
       ? new BetaTransport(betaStore, options.betaNow)
       : undefined;
+  if (beta) activeService.configureMatchInterruptionPolicy(() => beta.admission.settings());
   const build = SERVER_BUILD_INFO.buildNumber;
   const previousBuild = build ? betaStore.rememberBuild(build) : undefined;
   const overview = new ServerOverview({
@@ -1753,6 +1923,16 @@ export function createNetgridHttpServer(
   const accountMatchStartPreferences = options.accountMatchStartPreferences;
   const accountUiPreferences = options.accountUiPreferences;
   const accountStatistics = options.accountStatistics;
+  if (accountStatistics) activeService.configureMatchStorageQuota(async match => {
+    const host = (await accountStatistics.bindingsForMatch(match.matchId)).find(binding => binding.participantSlot === "player_a");
+    if (!host) return true;
+    const hostBindings = await accountStatistics.bindingsForAccount(host.accountId);
+    const hostIds = new Set(hostBindings.filter(b => b.participantSlot === "player_a").map(b=>b.matchId));
+    const list = await activeService.listAccountActiveMatches(hostBindings);
+    const used = list.filter(entry => entry.matchId !== match.matchId && hostIds.has(entry.matchId) && entry.matchInterruption?.storage === "saved" && (entry.matchMode === "human_vs_human") === (match.mode === "human_vs_human")).length;
+    const policy = activeService.interruptionPolicy();
+    return used < (match.mode === "human_vs_human" ? policy.maxStoredHumanMatchesPerHost : policy.maxStoredAiMatchesPerAccount);
+  });
   const publicMatchList = new MatchListCache<Awaited<ReturnType<MultiplayerService["listPublicMatches"]>>[number]>();
   const publicHosts = new Map<string, string>();
   const loadPublicMatches = async () => {
@@ -1793,7 +1973,12 @@ export function createNetgridHttpServer(
   const guestMatchIdentities = new Map<string, string>();
   const publishOverviewMatch = async (record: StoredMatch) => {
     const { match } = record;
-    if (beta && match.status === "active" && match.mode === "human_vs_human") {
+    if (beta && match.matchInterruption?.hiddenPublished && !match.matchResumePending) {
+      const host = (await accountStatistics?.bindingsForMatch(match.matchId))?.find(b=>b.participantSlot === "player_a")?.accountId;
+      for (const row of beta.admission.list()) if (beta.admission.hasBinding(row.accountId, match.matchId) && (match.matchInterruption.storage === "saved" || row.accountId !== host)) beta.admission.endMatch(row.accountId, match.matchId);
+      beta.flush();
+    }
+    if (beta && match.status === "active" && match.mode === "human_vs_human" && !match.matchInterruption) {
       beta.admission.activateLobby(match.matchId);
       beta.flush();
     }
@@ -1993,7 +2178,7 @@ export function createNetgridHttpServer(
     deploymentConfig,
     rateLimiter,
     connectionAudit,
-    deploymentConfig.profile === "private_internet" ? accountAuth : undefined,
+    accountAuth,
     options.issueReporter,
     updates,
     beta,
@@ -2254,6 +2439,18 @@ function runMaintenanceCleanupPolicy(
   });
 }
 
+/** Local authenticated accounts use the same durable participant authority as
+ * internet accounts, without requiring Beta seats for local guests. Countdown
+ * reserves the impending active match; stored/idle guest assignments do not. */
+async function localAccountActiveLimitReached(service:MultiplayerService,statistics:AccountMatchStatisticsService|undefined,accountId:string,exceptMatchId?:string,allowExisting=false):Promise<boolean>{
+  if(!statistics)return false;
+  const bindings=await statistics.bindingsForAccount(accountId);
+  const hosted=new Set(bindings.filter(binding=>binding.participantSlot==="player_a").map(binding=>binding.matchId));
+  const assigned=(await service.listAccountActiveMatches(bindings)).filter(match=>match.status==="countdown"||(match.status==="active"&&(!match.matchInterruption||match.matchResumePending||(match.matchInterruption.storage==="active_hold"&&hosted.has(match.matchId)))));
+  if(allowExisting&&assigned.some(match=>match.matchId===exceptMatchId))return false;
+  return assigned.filter(match=>match.matchId!==exceptMatchId).length>=service.interruptionPolicy().maxActiveMatchesPerAccount;
+}
+
 async function routeHttp(
   service: MultiplayerService,
   realtime: NetgridRealtimeServer,
@@ -2315,6 +2512,7 @@ async function routeHttp(
   }
 
   let releaseBetaOperation: (() => void) | undefined;
+  let releaseAccountOperation: (() => void) | undefined;
   let releaseAiMatch: (() => void) | undefined;
   try {
     if (
@@ -2346,6 +2544,7 @@ async function routeHttp(
       });
     }
     if (url.pathname === "/api/server/overview") {
+      await realtime.refreshDueHumanAiPresence();
       response.setHeader("cache-control", "no-store");
       if (beta && !accountAuth)
         return sendJson(response, 503, accountUnavailablePayload());
@@ -2804,8 +3003,8 @@ async function routeHttp(
       }
       sendJson(response, 200, {
         ok: true,
-        updateAllowed: summary.nonTerminalCount === 0,
-        activeMatchCount: summary.nonTerminalCount,
+        updateAllowed: (summary.activeForUpdateCount ?? summary.nonTerminalCount) === 0,
+        activeMatchCount: summary.activeForUpdateCount ?? summary.nonTerminalCount,
       });
       return;
     }
@@ -3912,9 +4111,19 @@ async function routeHttp(
         accountAuth,
       );
       if (!auth) return;
+      await realtime.refreshDueHumanAiPresence();
       const bindings = await accountStatistics.bindingsForAccount(
         auth.account.accountId,
       );
+      const accountMatches = await service.listAccountActiveMatches(bindings);
+      const policy = service.interruptionPolicy();
+      const hostIds = new Set(bindings.filter(b=>b.participantSlot === "player_a").map(b=>b.matchId));
+      const capacity = {
+        active:{used:accountMatches.filter(m=>m.status === "active" && (!m.matchInterruption || m.matchResumePending || (m.matchInterruption.storage === "active_hold" && hostIds.has(m.matchId)))).length, limit:policy.maxActiveMatchesPerAccount},
+        storedHuman:{used:accountMatches.filter(m=>hostIds.has(m.matchId) && m.matchMode === "human_vs_human" && m.matchInterruption?.storage === "saved").length,limit:policy.maxStoredHumanMatchesPerHost},
+        storedAi:{used:accountMatches.filter(m=>hostIds.has(m.matchId) && m.matchMode !== "human_vs_human" && m.matchInterruption?.storage === "saved").length,limit:policy.maxStoredAiMatchesPerAccount},
+        fullStorageReconnectGraceMs:policy.fullStorageReconnectGraceMs,
+      };
       if (url.searchParams.get("view") === "versioned") {
         if (beta && !beta.admission.isOnline(auth.account.accountId, 10_000))
           return sendJson(response, 403, accountRequestRejectedPayload());
@@ -3927,7 +4136,7 @@ async function routeHttp(
         }
         // Resolve current bindings on every authorized request; never serve a
         // cached match from an earlier account or membership.
-        const key = () => JSON.stringify([matchLists.matchRevisionEpoch(), bindings.map((b) =>
+        const key = () => JSON.stringify([matchLists.matchRevisionEpoch(), capacity, bindings.map((b) =>
           [b.matchId, b.participantSlot, matchLists.matchRevisions.get(b.matchId) ?? 0])]);
         let revision: string;
         let result;
@@ -3936,18 +4145,73 @@ async function routeHttp(
           result = await cache.read(revision, () => service.listAccountActiveMatches(bindings));
         } while (key() !== revision);
         response.setHeader("cache-control", "no-store");
-        return sendJson(response, 200, result.version === url.searchParams.get("version")
-          ? { version: result.version, unchanged: true }
-          : { version: result.version, matches: result.matches });
+        const version = result.version + ":" + [capacity.active.used,capacity.active.limit,capacity.storedHuman.used,capacity.storedHuman.limit,capacity.storedAi.used,capacity.storedAi.limit,capacity.fullStorageReconnectGraceMs].join(".");
+        return sendJson(response, 200, version === url.searchParams.get("version")
+          ? { version, unchanged: true }
+          : { version, matches: result.matches, capacity });
       }
       const payload: ApiAccountActiveMatches = {
         schemaVersion: "netgrid-account-active-matches-v1",
         generatedAt: new Date().toISOString(),
-        matches: await service.listAccountActiveMatches(bindings),
+        matches: accountMatches,
+        capacity,
       };
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, payload);
       return;
+    }
+
+    const accountResumeRoute = /^\/api\/account\/matches\/([^/]+)\/resume$/.exec(url.pathname);
+    if (accountResumeRoute && request.method === "POST") {
+      if (!accountAuth || !accountStatistics) return sendJson(response,503,accountUnavailablePayload());
+      const auth = await ensureAccountMutationAccess(response,request,deploymentConfig,accountAuth);
+      if (!auth) return;
+      const body = await readMatchUpdate(request);
+      const matchId=decodeURIComponent(accountResumeRoute[1] ?? "");
+      const reject = (code:string) => sendJson(response,409,{error:apiUserErrorPayload({code})});
+      if(!checkRateLimit(response,rateLimiter,"lifecycle",request,deploymentConfig,`account-resume:${matchId}`))return;
+      if (typeof body.knownMatchVersion !== "number" || !Number.isSafeInteger(body.knownMatchVersion)) return reject("bad_request");
+      if (!realtime.actorReady(auth.account.accountId,auth.session.sessionId,body.readyId)) return reject("match_resume_offline");
+      const bindings = await accountStatistics.bindingsForMatch(matchId);
+      const actor = bindings.find(b=>b.accountId===auth.account.accountId);
+      const metadata = await service.betaMatchMetadata(matchId);
+      if (!actor || !metadata || metadata.status!=="active") return reject("match_resume_unavailable");
+      const other = metadata.mode === "human_vs_human" ? bindings.find(b=>b.participantSlot!==actor.participantSlot && b.accountId!==actor.accountId) : undefined;
+      if (metadata.mode==="human_vs_human"&&!other) return reject("match_resume_unavailable");
+      const ids=[actor.accountId,...(other?[other.accountId]:[])].sort();
+      const release=realtime.lockResumeAccounts(ids);
+      if(!release) return reject("match_resume_busy");
+      const betaReleases:(()=>void)[]=[];
+      const newBindings:string[]=[];
+      let accepted=false;
+      try {
+        if(beta) for(const id of ids) { try{betaReleases.push(beta.lock(id)); beta.assertSeat(id,matchId);}catch{return reject("match_resume_busy");} }
+        for(const id of ids) {
+          const own=await accountStatistics.bindingsForAccount(id);
+          const ownIds=new Set(own.filter(b=>b.participantSlot==="player_a").map(b=>b.matchId));
+          const active=await service.listAccountActiveMatches(own);
+          if(active.some(m=>m.matchId!==matchId&&(m.status==="countdown"||(m.status==="active"&&(!m.matchInterruption||m.matchResumePending||(m.matchInterruption.storage==="active_hold"&&ownIds.has(m.matchId))))))) return reject("match_resume_busy");
+        }
+        const sockets=await Promise.all(ids.map(id=>realtime.probeAccountSocket(id,matchId)));
+        if(sockets.some(socket=>!socket)) return reject("match_resume_offline");
+        if(beta) {
+          newBindings.push(...ids.filter(id=>!beta.admission.hasBinding(id,matchId)));
+          if(!beta.admission.resumeMatches(ids,matchId,betaMatchKind(metadata.mode,metadata.status))) return reject("match_resume_busy");
+          beta.flush();
+        }
+        const result=await service.resumeAccountMatch({matchId,knownMatchVersion:body.knownMatchVersion,actorSlot:actor.participantSlot,ready:async()=>{
+          const current=await Promise.all(ids.map(id=>realtime.readyAccountSocket(id,matchId)));
+          return realtime.actorReady(auth.account.accountId,auth.session.sessionId,body.readyId) && current.every((socket,index)=>socket===sockets[index]&&!!socket);
+        }});
+        if("error" in result) return reject(result.error.code);
+        accepted=true;
+        realtime.detachSession(matchId,result.actor.side);
+        if(other&&result.opponent){realtime.detachSession(matchId,result.opponent.side);realtime.notifyAccountResumed(sockets[ids.indexOf(other.accountId)]!,localeNeutralServiceResult({...result.opponent,resumedBy:result.actor.side}) as Extract<ServerWsMessage,{type:"account_match_resumed"}>["payload"]);}
+        return sendJson(response,200,localeNeutralServiceResult({...result.actor,resumedBy:result.actor.side}));
+      } finally {
+        if(beta&&!accepted) {for(const id of newBindings) beta.admission.endMatch(id,matchId);beta.flush();}
+        for(const unlock of betaReleases.reverse()) unlock();release();
+      }
     }
 
     const accountRejoinRoute =
@@ -3975,6 +4239,9 @@ async function routeHttp(
         )
       )
         return;
+      releaseAccountOperation = realtime.lockResumeAccounts([auth.account.accountId]);
+      if (!releaseAccountOperation) return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_busy"})});
+      if(!beta&&await localAccountActiveLimitReached(service,accountStatistics,auth.account.accountId,matchId,true))return sendJson(response,409,{error:apiUserErrorPayload({code:"match_active"})});
       if (beta) {
         beta.assertSeat(auth.account.accountId, matchId);
         releaseBetaOperation = beta.lock(auth.account.accountId);
@@ -5721,6 +5988,7 @@ async function routeHttp(
         return;
       if (beta && !(await ensureBetaSeat(response, request, accountAuth, beta)))
         return;
+      await realtime.refreshDueHumanAiPresence();
       response.setHeader("cache-control", "no-store");
       if (url.searchParams.get("view") === "versioned") {
         const result = await matchLists.publicMatchList.read("", matchLists.listPublic);
@@ -5752,6 +6020,7 @@ async function routeHttp(
         )
       )
         return;
+      await realtime.refreshDueHumanAiPresence();
       const { version, response: result } = await matchLists.spectators.read(
         matchId,
         `${matchLists.matchRevisionEpoch()}.${matchLists.matchRevisions.get(matchId) ?? 0}`,
@@ -5770,8 +6039,8 @@ async function routeHttp(
         version,
         ...(url.searchParams.get("version") === version
           ? { status: "unchanged" }
-          : result.status === "ended"
-            ? { status: "ended" }
+          : result.status !== "active"
+            ? { status: result.status }
             : {
                 status: "active",
                 ...spectatorViewAfter(
@@ -5839,8 +6108,11 @@ async function routeHttp(
       const starts =
         !matchId || isJoin || action === "recreate" || action === "series-next";
       beta.assertSeat(betaAccountId, matchId, starts, url.pathname === "/api/matches");
-      if (starts || action === "reconnect")
+      if (starts || action === "reconnect") {
+        releaseAccountOperation = realtime.lockResumeAccounts([betaAccountId]);
+        if(!releaseAccountOperation) return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_busy"})});
         releaseBetaOperation = beta.lock(betaAccountId);
+      }
       if (matchId && !isJoin && action !== "join-pin") {
         betaMatchMode = await authenticateBetaMatch(
           service,
@@ -5850,7 +6122,16 @@ async function routeHttp(
           matchId,
           request.method === "POST" &&
             (action === "series-next" || action === "recreate"),
+          action === "abort" || action === "bootstrap",
         );
+      }
+    }
+    if (!beta && request.method==="POST" && betaGameRoute && ["recreate","series-next","reconnect"].includes(betaGameRoute[2]??"")) {
+      const identity=await optionalAccountIdentity(request,accountAuth,accountUiPreferences);
+      if(identity) {
+        releaseAccountOperation=realtime.lockResumeAccounts([identity.accountId]);
+        if(!releaseAccountOperation)return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_busy"})});
+        if(await localAccountActiveLimitReached(service,accountStatistics,identity.accountId,decodeURIComponent(betaGameRoute[1]!),betaGameRoute[2]==="reconnect"))return sendJson(response,409,{error:apiUserErrorPayload({code:"match_active"})});
       }
     }
     if (request.method === "POST" && url.pathname === "/api/matches") {
@@ -5896,6 +6177,11 @@ async function routeHttp(
         accountAuth,
         accountUiPreferences,
       );
+      if (accountIdentity && !releaseAccountOperation) {
+        releaseAccountOperation=realtime.lockResumeAccounts([accountIdentity.accountId]);
+        if(!releaseAccountOperation)return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_busy"})});
+      }
+      if(!beta&&accountIdentity&&createInput.mode!=="ai_vs_ai"&&await localAccountActiveLimitReached(service,accountStatistics,accountIdentity.accountId))return sendJson(response,409,{error:apiUserErrorPayload({code:"match_active"})});
       if (accountIdentity) {
         createInput.displayName = accountIdentity.displayName;
         if (accountIdentity.portraitId)
@@ -6046,7 +6332,7 @@ async function routeHttp(
             createInput.playMode === "human_vs_ai" ||
             (createInput.mode ?? "human_vs_human") !== "human_vs_human"
           )
-            releaseAiMatch = beta.reserveAiMatch(betaAccountId);
+            releaseAiMatch = beta.reserveAiMatch(betaAccountId, true);
         }
         const created = await service.createMatch(createInput);
         if (
@@ -6420,6 +6706,11 @@ async function routeHttp(
           joinInput.displayName = body.displayName;
           joinInput.identityKind = "guest";
         }
+        if (accountIdentity && !releaseAccountOperation) {
+          releaseAccountOperation=realtime.lockResumeAccounts([accountIdentity.accountId]);
+          if(!releaseAccountOperation)return sendJson(response,409,{error:apiUserErrorPayload({code:"match_resume_busy"})});
+        }
+        if(!beta&&accountIdentity&&await localAccountActiveLimitReached(service,accountStatistics,accountIdentity.accountId,matchId))return sendJson(response,409,{error:apiUserErrorPayload({code:"match_active"})});
         const bindAccount =
           accountIdentity && accountStatistics
             ? () =>
@@ -6567,6 +6858,45 @@ async function routeHttp(
           result.ok ? 200 : 409,
           localeNeutralServiceResult(result),
         );
+        return;
+      }
+      if (request.method === "POST" && (action === "pause" || action === "activity")) {
+        if (!checkRateLimit(response, rateLimiter, "lifecycle", request, deploymentConfig, "match-interruption:" + matchId)) return;
+        const body = await readMatchUpdate(request);
+        if ((body.side !== "corp" && body.side !== "runner") ||
+            typeof body.knownMatchVersion !== "number" || !Number.isSafeInteger(body.knownMatchVersion))
+          return sendJson(response, 400, { error: apiUserErrorPayload({ code: "bad_request" }) });
+        const input = {
+          matchId, side: body.side as Side, knownMatchVersion: body.knownMatchVersion,
+          sessionToken: bearerToken(request) ?? (typeof body.sessionToken === "string" ? body.sessionToken : ""),
+        };
+        let result;
+        if (action === "activity") result = await service.acknowledgeMatchInactivity(input);
+        else {
+          const command = body.action;
+          if (command !== "request" && command !== "accept" && command !== "decline" && command !== "withdraw")
+            return sendJson(response, 400, { error: apiUserErrorPayload({ code: "bad_request" }) });
+          result = await service.pauseMatch({ ...input, action: command, ...(typeof body.requestId === "string" ? { requestId: body.requestId } : {}) });
+        }
+        realtime.broadcastLifecycle(result);
+        return sendJson(response, result.ok ? 200 : 409, localeNeutralServiceResult(result));
+      }
+      if (request.method === "POST" && action === "abort") {
+        if (!checkRateLimit(response, rateLimiter, "lifecycle", request, deploymentConfig, `abort:${matchId}`))
+          return;
+        const body = await readMatchUpdate(request);
+        if ((body.side !== "corp" && body.side !== "runner") ||
+            typeof body.knownMatchVersion !== "number" || !Number.isSafeInteger(body.knownMatchVersion))
+          return sendJson(response, 400, { error: apiUserErrorPayload({ code: "bad_request" }) });
+        const result = await service.abortHumanAiMatch({
+          matchId,
+          side: body.side,
+          sessionToken: bearerToken(request) ??
+            (typeof body.sessionToken === "string" ? body.sessionToken : ""),
+          knownMatchVersion: body.knownMatchVersion,
+        });
+        realtime.broadcastLifecycle(result);
+        sendJson(response, result.ok ? 200 : 409, localeNeutralServiceResult(result));
         return;
       }
       if (request.method === "POST" && action === "ai-void") {
@@ -7047,6 +7377,7 @@ async function routeHttp(
   } finally {
     releaseAiMatch?.();
     releaseBetaOperation?.();
+    releaseAccountOperation?.();
   }
 }
 
@@ -7701,6 +8032,7 @@ async function authenticateBetaMatch(
   accountId: string,
   matchId: string,
   followUp = false,
+  storedControl = false,
 ) {
   const match = await service.betaMatchMetadata(matchId);
   const durablyAdmittedAiOnly =
@@ -7718,6 +8050,10 @@ async function authenticateBetaMatch(
   )
     throw new BetaAccessError("beta_match_membership_required");
   if (betaLiveMatch(match.status)) {
+    if (match.stored && !match.resumePending && (match.mode === "human_vs_human" || match.reason === "inactivity")) {
+      if (storedControl) return match.mode;
+      throw new BetaAccessError("beta_play_access_required");
+    }
     if (
       !beta.admission.resumeMatch(accountId, matchId, betaMatchKind(match.mode, match.status))
     )

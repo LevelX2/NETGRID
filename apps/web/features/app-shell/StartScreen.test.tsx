@@ -177,6 +177,29 @@ describe("start screen", () => {
       );
     },
   );
+  it.each(["de", "en", "fr"] as const)(
+    "exposes a separate session-only logout in the normal authenticated start menu in %s",
+    (locale) => {
+      const logout = messages[locale].Account.panel.logout;
+      const menuLogout = { busy: false, error: "", perform: async () => true };
+      const html = screen({ accountActive: true, menuLogout }, locale);
+      expect(html).toContain(`aria-label="${logout}"`);
+      expect(html).toContain(`title="${logout}"`);
+      expect(html).toContain(messages[locale].AppShell.navigation.profile);
+      expect(screen({ menuLogout }, locale)).not.toContain(
+        `aria-label="${logout}"`,
+      );
+      expect(
+        screen({ accountActive: true, menuLogout, lobbyProps: lobby }, locale),
+      ).not.toContain(`aria-label="${logout}"`);
+      expect(
+        screen(
+          { accountActive: true, menuLogout: { ...menuLogout, busy: true } },
+          locale,
+        ),
+      ).toMatch(new RegExp(`<button[^>]*aria-label="${logout}"[^>]*disabled`));
+    },
+  );
   it("keeps practice in the compact row on other tabs and preserves real notices", () => {
     const lobbyProps = {
       ...lobby,

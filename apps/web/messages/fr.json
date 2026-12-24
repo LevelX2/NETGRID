@@ -243,6 +243,22 @@
       "save": "Enregistrer l’annonce",
       "remove": "Retirer l’annonce",
       "confirmRemove": "Retirer l’annonce actuelle du serveur pour tous les joueurs ?"
+    },
+    "interruption": {
+      "title": "Interruptions de partie",
+      "help": "Les modifications concernent les nouvelles interruptions ; les échéances déjà convenues restent inchangées. Toutes les durées sont en secondes.",
+      "matchInterruptVisibilityMs": "Masquer la liste publique et les spectateurs après",
+      "humanAiPreparationTimeoutMs": "Humain/IA : délai avant la première action normale",
+      "humanAiRegularTimeoutMs": "Humain/IA : délai après la première action normale",
+      "humanHumanAbortAfterMs": "Humain/humain : abandon sans classement après",
+      "humanHumanPauseTimeoutMs": "Humain/humain : délai de reprise",
+      "matchInactivityWarningMs": "Avertissement d’inactivité après",
+      "matchInactivityTimeoutMs": "Interruption pour inactivité après",
+      "maxActiveMatchesPerAccount": "Parties actives par compte",
+      "maxStoredHumanMatchesPerHost": "Parties humaines enregistrées par hôte",
+      "maxStoredAiMatchesPerAccount": "Parties contre l’IA enregistrées par compte",
+      "order": "Seuil de visibilité avant les délais d’abandon et de reprise ; avertissement avant interruption.",
+      "fullStorageReconnectGraceMs": "Délai de reconnexion lorsque le quota est atteint"
     }
   },
   "MatchRail": {
@@ -800,6 +816,8 @@
       "forfeitTitle": "Jeu par forfait",
       "forfeit": "Forfait",
       "cancelSimulationTitle": "Annuler la simulation IA contre IA",
+      "abortMatch": "Annuler la partie",
+      "abortMatchTitle": "Annuler la partie sans classement",
       "cancelSimulation": "Annuler la simulation"
     },
     "undo": {
@@ -1371,6 +1389,8 @@
       "latest": "Reprendre la dernière partie",
       "latestLobby": "Dernier salon",
       "running": "Salons et parties en cours",
+      "interrupted": "Interrompue",
+      "resumeUntil": "Reprise possible jusqu’au {date}",
       "noneActive": "Aucun salon ouvert ni partie en cours.",
       "waitingForPlayer": "En attente d’un adversaire",
       "openLobby": "Rejoindre le salon",
@@ -3206,6 +3226,7 @@
       },
       "signedIn": "Compte connecté",
       "interrupted": "Connexion à la partie interrompue",
+      "matchInterrupted": "Partie interrompue",
       "serverUnavailable": "Serveur inaccessible"
     }
   },
@@ -3418,6 +3439,13 @@
     "paymentUsing": "{action} sera utilisé pour ce paiement.",
     "paymentNeedsDecision": "Le paiement nécessite une autre décision. Choisissez dans la fenêtre de paiement.",
     "paymentContinued": "La capacité de paiement réservée a été utilisée ; le paiement continue.",
+    "abortMatchTitle": "Annuler la partie sans classement ?",
+    "abortMatchMessage": "La partie se terminera sans victoire, défaite ni classement. Voulez-vous l’annuler ?",
+    "abortMatchConfirm": "Annuler sans classement",
+    "matchAborted": "La partie a été annulée sans classement.",
+    "matchOfflineTimeout": "La partie s’est terminée sans classement à l’expiration du délai de reprise.",
+    "matchAbortFailed": "La partie n’a pas pu être annulée sans classement.",
+    "matchAbortUnavailable": "L’annulation sans classement n’est plus possible. L’état de la partie a changé.",
     "matchCancelFailed": "Le match n'a pas pu être annulé.",
     "simulationCancelled": "Simulation annulée. Le dernier état réel du jeu reste visible ; aucun gagnant n'a été créé.",
     "aiFailureEnded": "La partie s’est terminée sans résultat à cause d’une erreur de l’IA.",
@@ -3556,6 +3584,8 @@
     "noMatch": "Aucune partie sélectionnée.",
     "loading": "Chargement de la partie …",
     "unavailable": "Cette partie n’est plus en cours, n’est pas publique ou n’accepte pas de spectateurs.",
+    "interrupted": "Interrompue",
+    "matchInterrupted": "La partie est interrompue. Il sera possible de la regarder à nouveau au retour du joueur.",
     "connectionLost": "Connexion interrompue. La vue se recharge automatiquement …",
     "ended": "La partie est terminée.",
     "handCount": "Main : {count} sur {limit}",
@@ -5102,6 +5132,7 @@
     "lobbyNotAvailable": "Ce lobby n'est plus disponible.",
     "lobbyNotReady": "Le lobby n’est pas encore prêt à démarrer.",
     "matchActive": "Le match est déjà actif.",
+    "matchAbortUnavailable": "L’annulation sans classement n’est plus possible. L’état de la partie a changé.",
     "matchNotActive": "Le match n'est pas encore actif.",
     "matchNotCancellable": "Ce match ne peut pas être annulé.",
     "matchNotLeavable": "Ce match ne peut pas être quitté.",
@@ -5124,7 +5155,12 @@
     "undoBlocked": "Cette action ne peut pas être annulée en raison d'informations cachées.",
     "undoNotAvailable": "L'annulation n'est pas disponible pour cette action.",
     "wrongSession": "Cette session ne peut pas effectuer cette action.",
-    "deckFormatInvalid": "Les decks ne respectent pas le format choisi ou les conditions de jeu. Consulter l’éditeur pour les détails."
+    "deckFormatInvalid": "Les decks ne respectent pas le format choisi ou les conditions de jeu. Consulter l’éditeur pour les détails.",
+    "matchPauseUnavailable": "Une pause est impossible dans l’état actuel de la partie.",
+    "matchStorageLimit": "Le quota de parties enregistrées est atteint.",
+    "matchResumeUnavailable": "Cette partie ne peut pas être reprise maintenant.",
+    "matchResumeBusy": "Ton adversaire ou ton compte est déjà occupé par une autre partie.",
+    "matchResumeOffline": "Ton adversaire n’a pas de connexion confirmée actuellement."
   },
   "CardSets": {
     "cardCount": "{count, plural, one {# carte} other {# cartes}}",
@@ -5181,5 +5217,43 @@
     "aiWarning": "Ta place de jeu va bientôt être libérée. Joue une action pour la conserver. Tu pourras reprendre la partie.",
     "idleWarning": "Ta place de jeu sera bientôt libérée pour cause d’inactivité.",
     "presence": "Je suis toujours là"
+  },
+  "MatchInterruption": {
+    "partie": "Partie",
+    "requestPause": "Demander une pause",
+    "title": "Interruption de partie",
+    "disconnectGrace": "Connexion de jeu adverse perdue",
+    "clockFrozen": "Horloges suspendues",
+    "clockRuns": "Horloges de jeu non suspendues",
+    "resumeUntil": "Reprendre avant le {date}",
+    "activeHold": "Le quota de sauvegarde est atteint. La place active reste occupée jusqu’à l’échéance affichée. Si aucune place ne se libère et que vous ne reprenez pas, la partie se termine sans classement.",
+    "technicalClock": "Les interruptions techniques ne suspendent pas la limite de temps. Une horloge expirée reste prioritaire.",
+    "abortAfter": "Abandon sans classement possible dans",
+    "abort": "Abandonner sans classement",
+    "overview": "Retour à la vue d’ensemble",
+    "pauseRequested": "Tu as demandé une pause de {duration}.",
+    "pauseOffered": "Ton adversaire propose une pause de {duration}.",
+    "pauseClockHelp": "L’acceptation enregistre la partie et suspend les deux horloges. Avant cela, les horloges continuent.",
+    "withdraw": "Retirer",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "inactivityWarning": "Une décision t’attend. Interruption dans",
+    "stillHere": "Je suis toujours là",
+    "capacity": "Actives {active}/{activeLimit} · Enregistrées comme hôte {human}/{humanLimit} · Contre IA {ai}/{aiLimit}",
+    "resuming": "Reprise en cours…",
+    "resume": "Reprendre",
+    "resumedByOpponent": "{name} a repris la partie.",
+    "reason": {
+      "offline": "Connexion perdue",
+      "agreed_pause": "Pause convenue",
+      "inactivity": "Inactivité"
+    },
+    "opponent": "Ton adversaire",
+    "resumePending": "Attente des connexions de jeu confirmées. La partie reste enregistrée entre-temps.",
+    "fullStorageWarning": "Tu as déjà {count} parties enregistrées. En cas de perte de connexion, tu disposes de {duration} pour revenir. Si aucune place ne se libère et que vous ne reprenez pas avant cette échéance, la partie se termine sans classement.",
+    "unratedReason": {
+      "match_aborted": "Abandon sans classement",
+      "match_offline_timeout": "Délai de reprise expiré · sans classement"
+    }
   }
 }

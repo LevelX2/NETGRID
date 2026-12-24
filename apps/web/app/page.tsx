@@ -164,6 +164,11 @@ import {
   observeMatchViewport,
 } from "../features/app-shell/ActiveMatchChrome";
 import { MatchTopbarToggle } from "../features/app-shell/MatchTopbarToggle";
+import {
+  MatchInterruptionNotice,
+  type PauseAction,
+} from "../features/match-session/MatchInterruptionNotice";
+import { useAccountReadySocket } from "../features/match-session/useAccountReadySocket";
 import { ActiveMatchTopbar } from "../features/app-shell/ActiveMatchTopbar";
 import { ActiveMatchWorkspaceArea } from "../features/app-shell/ActiveMatchWorkspaceArea";
 import {
@@ -555,7 +560,11 @@ function GamePage({
   } = setup;
   const entryTab =
     selectedEntryTab ??
-    (accountId && !practice && !session && mode !== "join" && !recoveryTabSelected
+    (accountId &&
+    !practice &&
+    !session &&
+    mode !== "join" &&
+    !recoveryTabSelected
       ? "games"
       : "play");
   const { requests: matchEntryRequests, pending: matchEntryPending } =
@@ -574,9 +583,10 @@ function GamePage({
 
   const [connection, setConnection] = useState<ConnectionState>("offline");
   const genericInvalidRequest = errorT("badRequest");
-  const noticeArea = session && payload
-    ? `match:${session.matchId}:${activeMatchWorkspace}`
-    : `entry:${entryTab}`;
+  const noticeArea =
+    session && payload
+      ? `match:${session.matchId}:${activeMatchWorkspace}`
+      : `entry:${entryTab}`;
   const {
     notice,
     transientNotice,
@@ -990,7 +1000,9 @@ function GamePage({
     betaAccess.seatBlocked ||
     Boolean(payload?.winner) ||
     connection !== "online" ||
-    actionPending;
+    actionPending ||
+    payload?.matchResumePending === true ||
+    Boolean(payload?.matchInterruption);
   const catalogDeckUsageDecks = useMemo(
     () => catalogDeckLibrary(localDecks, standardDecks, locale),
     [localDecks, standardDecks, locale],
@@ -1193,6 +1205,7 @@ function GamePage({
     refreshOwnActiveMatches,
     serverUnavailable,
     accountActiveMatches,
+    accountMatchCapacity,
     recentGameResults,
     recentGameResultsLoading,
     recentGameResultsError,
@@ -1672,13 +1685,14 @@ function GamePage({
   const opponentDisplayName =
     payload && (isAiVsAiMatch || humanOpponentIsAi)
       ? gameT(payload.opponentStatus.side === "corp" ? "corpAi" : "runnerAi")
-      : payload?.opponentStatus.displayName ??
+      : (payload?.opponentStatus.displayName ??
         lobby?.opponentStatus.displayName ??
-        null;
+        null);
   const canForfeit = Boolean(
     payload &&
     payload.matchStatus === "active" &&
     !payload.winner &&
+    !payload.matchResumePending &&
     !isAiVsAiMatch,
   );
   const canCancelSimulation = Boolean(
@@ -2208,6 +2222,7 @@ function GamePage({
   const { createMatch, joinMatch, rejoinAccountGame } = matchEntry({
     feedback,
     onMatchStartNotice,
+    getAccountResumeReadyId: (matchId) => getResumeReadyId(matchId),
     transitions,
     requests: matchEntryRequests,
     accountSession,
@@ -2225,6 +2240,8 @@ function GamePage({
     deckPairPayload,
     host: {
       deckSelectionInvalid,
+      storageCapacity: accountMatchCapacity,
+      refreshStorageQuote: () => refreshOwnActiveMatches(true),
       standardDeckCatalogBlocksStart,
       accountMatchStartPreferencesLoadedFor,
       currentAccountMatchStartPreferences,
@@ -2314,6 +2331,9 @@ function GamePage({
     copyReconnectLink,
     returnToStartFromGame,
     requestForfeitMatch,
+    requestAbortMatch,
+    matchInterruptionAction,
+    returnToSavedGames,
     requestCancelSimulation,
     returnToMatchCreation,
     setRetentionProtection,
@@ -2338,19 +2358,143 @@ function GamePage({
     isAiVsAiMatch,
   });
 
+  const interruptionT = useTranslations("MatchInterruption");
+  const [interruptionBusy, setInterruptionBusy] = useState(false);
+  const interruptionLock = useRef(false);
+  const sendInterruptionAction = async (
+    action: PauseAction | "activity",
+    requestId?: string,
+  ) => {
+    if (interruptionLock.current) return;
+    interruptionLock.current = true;
+    setInterruptionBusy(true);
+    try {
+      await matchInterruptionAction(action, requestId);
+    } finally {
+      interruptionLock.current = false;
+      setInterruptionBusy(false);
+    }
+  };
+  const pendingResumeMatch = useRef<string | null>(null);
+  const previouslyActiveMatch = useRef<string | null>(null);
+  useEffect(() => {
+    if (payload?.matchResumePending) {
+      pendingResumeMatch.current = payload.matchId;
+      return;
+    }
+    const failedHandoff = payload?.matchId === pendingResumeMatch.current;
+    if (
+      !payload?.matchInterruption &&
+      payload?.matchStatus === "active" &&
+      connection === "online"
+    )
+      previouslyActiveMatch.current = payload.matchId;
+    if (!payload) previouslyActiveMatch.current = null;
+    pendingResumeMatch.current = null;
+    if (
+      payload?.matchInterruption?.status === "interrupted" &&
+      (failedHandoff ||
+        previouslyActiveMatch.current !== payload.matchId ||
+        payload.matchInterruption.reason === "agreed_pause" ||
+        payload.matchInterruption.reason === "inactivity")
+    ) {
+      returnToSavedGames();
+      void refreshOwnActiveMatches();
+    }
+  }, [
+    payload?.matchId,
+    payload?.matchInterruption?.status,
+    payload?.matchInterruption?.reason,
+    payload?.matchResumePending,
+    connection,
+    returnToSavedGames,
+  ]);
+  const safeMenu = !session && (entryTab === "games" || entryTab === "recent");
+  const waitingMatch =
+    session &&
+    payload?.matchInterruption?.status === "interrupted" &&
+    payload.matchInterruption.reason === "offline" &&
+    activeMatchWorkspace === "game";
+  const readyAccount =
+    accountSession.account &&
+    accountSession.session &&
+    !betaAccess.seatBlocked &&
+    !practice &&
+    !confirmationDialog &&
+    !optionsDialogOpen &&
+    !selectedDeckDirty &&
+    (!matchEntryPending || matchEntryPending.kind === "rejoin") &&
+    (safeMenu || waitingMatch)
+      ? {
+          accountId: accountSession.account.accountId,
+          sessionId: accountSession.session.sessionId,
+          ...(waitingMatch && session
+            ? { waitingMatchId: session.matchId }
+            : {}),
+          ...(matchEntryPending?.kind === "rejoin"
+            ? { requestedMatchId: matchEntryPending.matchId }
+            : {}),
+        }
+      : null;
+  const getResumeReadyId = useAccountReadySocket(readyAccount, (resumed) => {
+    const account = accountSession.account;
+    if (!account || !readyAccount) return;
+    if (
+      session &&
+      (session.matchId !== resumed.matchId ||
+        !payload?.matchInterruption ||
+        resumed.matchVersion < payload.matchVersion)
+    )
+      return;
+    // A simultaneous local request for this exact match is superseded by the
+    // selected server handoff. Its old HTTP result will lose its binding.
+    const samePending =
+      matchEntryPending?.kind === "rejoin" &&
+      matchEntryPending.matchId === resumed.matchId;
+    const request = samePending
+      ? null
+      : matchEntryRequests.begin(
+          { kind: "rejoin", matchId: resumed.matchId },
+          matchEntryRequests.capture(),
+        );
+    if (!samePending && !request) return;
+    try {
+      closeSocket();
+      transitions.openJoined(resumed, account.displayName);
+      setEntryTab("play");
+      setActiveMatchWorkspace("game");
+      confirmNotice(
+        interruptionT("resumedByOpponent", {
+          name: resumed.opponentStatus.displayName ?? interruptionT("opponent"),
+        }),
+      );
+    } finally {
+      request?.finish();
+      if (samePending) matchEntryRequests.discardStale();
+    }
+  });
+
   useEffect(() => {
     // Only the guest relies exclusively on the host's broadcast.
     if (
       lobby?.matchStatus === "cancelled" &&
       lobby.lifecycleResult &&
       (lobby.lifecycleResult.actorSide !== lobby.side ||
+        lobby.lifecycleResult.reason === "match_aborted" ||
+        lobby.lifecycleResult.reason === "match_offline_timeout" ||
         lobby.lifecycleResult.reason === "ai_failure" ||
         lobby.lifecycleResult.reason === "series_forfeit" ||
         lobby.lifecycleResult.reason === "series_abandoned" ||
         lobby.lifecycleResult.reason === "series_timeout")
     )
       completeLobbyCancellation();
-  }, [lobby, completeLobbyCancellation]);
+    if (
+      payload?.matchStatus === "cancelled" &&
+      (payload.lifecycleResult?.reason === "match_aborted" ||
+        payload.lifecycleResult?.reason === "match_offline_timeout")
+    )
+      completeLobbyCancellation();
+  }, [lobby, payload, completeLobbyCancellation]);
 
   const practiceAction = usePracticeHost(
     lobby,
@@ -2384,7 +2528,10 @@ function GamePage({
     });
   }
 
-  const selectOpenLanMatch = (entry: PublicMatchEntry, verifiedPin?: string) => {
+  const selectOpenLanMatch = (
+    entry: PublicMatchEntry,
+    verifiedPin?: string,
+  ) => {
     if (entry.status !== "open" || session) return;
     setJoinPin(verifiedPin ?? "", entry.matchId);
     setEntryTab("play");
@@ -2421,6 +2568,8 @@ function GamePage({
       actionPending ||
       !session ||
       !payload ||
+      payload.matchResumePending ||
+      payload.matchInterruption ||
       !isMatchOfferId(action.actionId) ||
       !payload.playerView.legalActions.some(
         (candidate) => candidate === action,
@@ -2578,6 +2727,8 @@ function GamePage({
     if (
       !session ||
       !payload ||
+      payload.matchResumePending ||
+      payload.matchInterruption ||
       !isCurrentPlay(session, payload) ||
       !aiTurnPresentation?.canAdvanceAi
     )
@@ -2798,6 +2949,8 @@ function GamePage({
     Boolean(session && (payload || lobby)),
     connection,
     serverUnavailable,
+    payload?.humanAiInterruption !== undefined ||
+      payload?.matchInterruption?.status === "interrupted",
   );
   const statusText = badge ? gameT(badge.label) : "";
 
@@ -3025,11 +3178,16 @@ function GamePage({
     accountSession.account && !practice ? (
       <ContinueGames
         matches={accountActiveMatches}
+        capacity={accountMatchCapacity}
         pending={accountRejoiningMatchId}
         loading={openLanLoading}
         error={activeGamesError}
         onResume={(entry) => {
-          if (entry.matchId === session?.matchId && connection === "online") {
+          if (
+            entry.matchId === session?.matchId &&
+            connection === "online" &&
+            !entry.matchInterruption
+          ) {
             if (lobby) {
               setEntryTab("play");
               return;
@@ -3056,8 +3214,10 @@ function GamePage({
       void refreshOwnActiveMatches();
     },
   } satisfies ComponentProps<typeof RecentGamesPanel>;
-  const publicReporting = accountSession.accessPolicy?.issueReportingEnabled === true;
-  const privateDiagnostics = accountSession.accessPolicy?.privateDiagnosticReportingEnabled === true;
+  const publicReporting =
+    accountSession.accessPolicy?.issueReportingEnabled === true;
+  const privateDiagnostics =
+    accountSession.accessPolicy?.privateDiagnosticReportingEnabled === true;
   const reportCsrf =
     (publicReporting || privateDiagnostics) && accountSession.account
       ? accountSession.csrfToken
@@ -3185,6 +3345,11 @@ function GamePage({
         onTab={setEntryTab}
         accountActive={Boolean(accountSession.account)}
         accountName={accountSession.account?.displayName}
+        menuLogout={
+          accountSession.account && !session && !practice
+            ? { busy: accountSession.busy, error: accountSession.error, perform: accountSession.logout }
+            : undefined
+        }
         topbarStickyEnabled={topbarStickyEnabled}
         topbarRef={topbarRef}
         topbarHeightPx={topbarHeightPx}
@@ -3198,7 +3363,9 @@ function GamePage({
         accessPanel={<BetaPlayerAccess access={betaAccess} area={betaArea} />}
         seatBlocked={betaAccess.seatBlocked}
         overviewSummary={betaAccess.status?.overviewSummary}
-        privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
+        privateInternetBeta={
+          accountSession.accessPolicy?.betaAdmissionEnabled === true
+        }
         releaseChannel={accountSession.accessPolicy?.releaseChannel}
         statusText={statusText}
         connection={connection}
@@ -3271,6 +3438,7 @@ function GamePage({
                   playAccessBlocked={betaAccess.newMatchBlocked}
                   aiMatchesFull={betaAccess.aiMatchesFull}
                   aiVsAiOpen={betaAccess.aiVsAiOpen}
+                  storageCapacity={accountMatchCapacity}
                   rulesFormatId={rulesFormatId}
                   onRulesFormat={setRulesFormatId}
                   playMode={playMode}
@@ -3745,11 +3913,15 @@ function GamePage({
               topbarRef={topbarRef}
               appName={APP_NAME}
               appStatusLabel={APP_STATUS_LABEL}
-              accessPanel={<BetaPlayerAccess access={betaAccess} area={betaArea} />}
+              accessPanel={
+                <BetaPlayerAccess access={betaAccess} area={betaArea} />
+              }
               seatBlocked={betaAccess.seatBlocked}
               overviewSummary={betaAccess.status?.overviewSummary}
               matchId={payload?.matchId}
-              privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
+              privateInternetBeta={
+                accountSession.accessPolicy?.betaAdmissionEnabled === true
+              }
               releaseChannel={accountSession.accessPolicy?.releaseChannel}
               appIconSrc={APP_ICON_SRC}
               appWordmarkSrc={APP_WORDMARK_SRC}
@@ -3767,6 +3939,26 @@ function GamePage({
               seriesTransitioning={seriesTransitioning}
               canReturnToStart={canReturnToStart}
               canForfeit={canForfeit}
+              canRequestPause={Boolean(
+                canForfeit &&
+                !payload.matchInterruption &&
+                !payload.matchPauseRequest &&
+                !interruptionBusy &&
+                connection === "online",
+              )}
+              {...(session?.mode === "human_vs_human" && accountSession.account
+                ? {
+                    onRequestPause: () =>
+                      void sendInterruptionAction("request"),
+                  }
+                : {})}
+              canAbortWithoutRating={
+                payload?.canAbortWithoutRating === true &&
+                !payload.matchInterruption &&
+                !payload.matchResumePending &&
+                payload.matchStatus === "active" &&
+                !payload.winner
+              }
               canCancelSimulation={canCancelSimulation}
               railMenu={
                 <RailMenu
@@ -3795,6 +3987,7 @@ function GamePage({
               onStartNextSeriesGame={startNextSeriesGame}
               onLeaveMatch={returnToStartFromGame}
               onRequestForfeitMatch={requestForfeitMatch}
+              onRequestAbortMatch={requestAbortMatch}
               onRequestCancelSimulation={requestCancelSimulation}
               onToggleRightRail={
                 allDetached
@@ -3809,6 +4002,18 @@ function GamePage({
               }
               onOpenDeckGuide={() => setMatchDeckGuideOpen(true)}
             />
+            {payload.matchStatus === "active" && (
+              <MatchInterruptionNotice
+                payload={payload}
+                pending={interruptionBusy}
+                onPause={(action, id) =>
+                  void sendInterruptionAction(action, id)
+                }
+                onActivity={() => void sendInterruptionAction("activity")}
+                onAbort={requestAbortMatch}
+                onOverview={returnToSavedGames}
+              />
+            )}
             {activeMatchIsGame && (
               <div
                 className={
@@ -3853,7 +4058,11 @@ function GamePage({
               >
                 <div>
                   <dt>{gameT("status")}</dt>
-                  <dd>{payload.matchStatus}</dd>
+                  <dd>
+                    {payload.humanAiInterruption
+                      ? gameT("matchInterrupted")
+                      : payload.matchStatus}
+                  </dd>
                 </div>
                 <div>
                   <dt>{gameT("match")}</dt>

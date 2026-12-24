@@ -74,6 +74,17 @@ export function fromInitialResponse(
     ...(response.deckIcons && { deckIcons: response.deckIcons }),
     ...(response.ownPortrait && { ownPortrait: response.ownPortrait }),
   };
+  if (response.matchResumePending) payload.matchResumePending = true;
+  if (response.matchInterruption)
+    payload.matchInterruption = response.matchInterruption;
+  if (response.matchPauseRequest)
+    payload.matchPauseRequest = response.matchPauseRequest;
+  if (response.matchInactivityWarning)
+    payload.matchInactivityWarning = response.matchInactivityWarning;
+  if (response.humanAiInterruption)
+    payload.humanAiInterruption = response.humanAiInterruption;
+  if (response.canAbortWithoutRating)
+    payload.canAbortWithoutRating = response.canAbortWithoutRating;
   if (response.playerClock) payload.playerClock = response.playerClock;
   if (response.aiTurnPresentation)
     payload.aiTurnPresentation = response.aiTurnPresentation;
@@ -103,6 +114,17 @@ export function fromJoinedResponse(response: JoinMatchResponse): ClientPayload {
     ...(response.deckIcons && { deckIcons: response.deckIcons }),
     ...(response.ownPortrait && { ownPortrait: response.ownPortrait }),
   };
+  if (response.matchResumePending) payload.matchResumePending = true;
+  if (response.matchInterruption)
+    payload.matchInterruption = response.matchInterruption;
+  if (response.matchPauseRequest)
+    payload.matchPauseRequest = response.matchPauseRequest;
+  if (response.matchInactivityWarning)
+    payload.matchInactivityWarning = response.matchInactivityWarning;
+  if (response.humanAiInterruption)
+    payload.humanAiInterruption = response.humanAiInterruption;
+  if (response.canAbortWithoutRating)
+    payload.canAbortWithoutRating = response.canAbortWithoutRating;
   if (response.playerClock) payload.playerClock = response.playerClock;
   if (response.aiTurnPresentation)
     payload.aiTurnPresentation = response.aiTurnPresentation;
@@ -143,7 +165,9 @@ export function lobbyFromInitialResponse(
         }
       : {}),
     ...(response.seriesWaitPaused && { seriesWaitPaused: true as const }),
-    ...(response.seriesJoinDeadline && { seriesJoinDeadline: response.seriesJoinDeadline }),
+    ...(response.seriesJoinDeadline && {
+      seriesJoinDeadline: response.seriesJoinDeadline,
+    }),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };
 }
@@ -161,7 +185,9 @@ export function lobbyFromJoinedResponse(
     opponentStatus: response.opponentStatus,
     ...(response.playerClock ? { playerClock: response.playerClock } : {}),
     ...(response.seriesWaitPaused && { seriesWaitPaused: true as const }),
-    ...(response.seriesJoinDeadline && { seriesJoinDeadline: response.seriesJoinDeadline }),
+    ...(response.seriesJoinDeadline && {
+      seriesJoinDeadline: response.seriesJoinDeadline,
+    }),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };
 }
@@ -192,19 +218,25 @@ export async function bootstrap(
   return (await response.json()) as ClientPayload | LobbyClientPayload;
 }
 
-export async function fetchPublicMatches(version?: string): Promise<PublicMatchesResponse> {
+export async function fetchPublicMatches(
+  version?: string,
+): Promise<PublicMatchesResponse> {
   const params = new URLSearchParams({ view: "versioned" });
   if (version) params.set("version", version);
   let response: Response;
   try {
-    response = await fetch(`${configuredServerHttp()}/api/public/matches?${params}`, {
-      cache: "no-store",
-      credentials: "include",
-    });
+    response = await fetch(
+      `${configuredServerHttp()}/api/public/matches?${params}`,
+      {
+        cache: "no-store",
+        credentials: "include",
+      },
+    );
   } catch {
     throw new ServerConnectionError();
   }
-  if ([502,503,504].includes(response.status)) throw new ServerConnectionError();
+  if ([502, 503, 504].includes(response.status))
+    throw new ServerConnectionError();
   if (!response.ok) {
     let payload: PublicMatchesResponse | undefined;
     try {

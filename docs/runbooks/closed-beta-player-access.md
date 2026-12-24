@@ -133,7 +133,11 @@ Partien und Neuauflagen ab. Partien zwischen Menschen sind nicht betroffen.
 Weitere Spiele einer begonnenen Serie und die Rückkehr in eine laufende Partie
 bleiben immer möglich. Dadurch oder nach dem Senken der Grenze können vorübergehend
 mehr KI-Partien laufen. Angerechnet werden nur Partien von Konten mit Spielerplatz.
-Verlassene Partien geben ihren Anteil deshalb mit dem Platz frei. Der Server
+Verlassene Partien geben ihren Anteil deshalb mit dem Platz frei.
+Die separate 5-Minuten-/24-Stunden-Wiederaufnahmefrist einer unterbrochenen
+Mensch-gegen-KI-Partie reserviert keinen Platz und verlängert weder die
+Inaktivitäts- noch die Sitzplatzfrist. Nach wertungsfreiem Spielende wird
+die Partiebindung wie bei anderen terminalen Matches freigegeben. Der Server
 reserviert den Anteil schon während des Erstellens, damit gleichzeitige Starts
 die Grenze nicht überschreiten. Bei KI gegen KI bleibt die Zuordnung des
 letzten beendeten Spiels zum beobachtenden Konto für Serienspiel und Neuauflage
@@ -184,3 +188,26 @@ Passwort-Administratoren bestimmt; Änderungen erfordern CSRF-Schutz.
 Spielende erhalten weiterhin nur die gefilterte Ankündigung und den
 bestehenden Countdown. Ein vorbereiteter Download ändert weder Platzvergabe
 noch Warteschlange, Inaktivitätsregeln oder laufende Partien.
+
+## Spielunterbrechungen und gespeicherte Partien
+
+Die geschützte Admin-Verwaltung speichert elf positive, validierte Werte
+(von Millisekunden-API zu sichtbaren Sekunden/Minuten/Stunden): 30 s Ausblendung,
+5 min/24 h KI-Fristen, 5 min freiwilliger Mensch/Mensch-Abbruch, 48 h reguläre
+Wiederaufnahme, 5 min eigenständige Rückkehrfrist bei vollem Spielspeicher,
+25/30 min Inaktivitätswarnung/-ablauf und Grenzen 1 aktiv/5 Gastgeberspiele/1
+KI-Spiel. Änderung betrifft neue Intervalle; bereits zugesagte Fristen bleiben.
+Wartezeit zum freiwilligen Abbruch, Speicher-Rückkehrfrist und Platzreservierung
+sind voneinander unabhängig. Zulässigkeit/Einheiten und Reihenfolge werden
+serverseitig geprüft. Eine Kontingentsenkung löscht keine bestehenden Daten.
+
+Die persönliche Liste liefert tatsächliche Belegung (`capacity`) mit den
+Grenzen; der Host-Start erneuert diese Abfrage unmittelbar vor Erstellung.
+Volles Gastgeberkontingent warnt, verbietet den Start aber nicht. Ruhende
+Spielstände entziehen keinen Serverplatz, laufenden KI-Slot oder fremde aktive
+Partie. Update-Sperrzähler unterscheiden vollständig gespeicherte Zustände
+von aktiven Spielen und laufenden Übergaben. Die vollständige Offline-Kopie
+und ihr Wiederherstellungsinventar enthalten weiterhin ALLE nichtterminalen
+Spielstände mitsamt Kontobindungen, Uhr, Fristen, Aktionen und Zustands-Hash;
+kein gespeicherter Zustand wird aus der Sicherung ausgeschlossen. Ein
+laufender Spielstand blockiert weiterhin die normale Launcher-Freigabe.
