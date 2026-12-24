@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ExternalLink } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import type { OverviewSummary } from "../app-shell/ServerOverview";
 import { accountRequest } from "./account-client";
@@ -431,7 +432,20 @@ export function BetaPlayerAccess({
               </>
             )}
           </div>
-          <p className="queueExplanation">{t("explanation")}</p>
+          <div className="queueExplanation">
+            <p>{t("explanation")}</p>
+            <a
+              className="queueGuide"
+              href="https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner"
+              hrefLang="en"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("playGuide")}
+              <ExternalLink size={14} aria-hidden="true" />
+              <span className="srOnly"> {t("playGuideTarget")}</span>
+            </a>
+          </div>
           <button
             className="button"
             type="button"

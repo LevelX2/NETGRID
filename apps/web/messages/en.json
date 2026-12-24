@@ -5166,6 +5166,8 @@
     "position": "Position {position}",
     "next": "You’re next.",
     "ahead": "{count, plural, one {One player ahead of you} other {# players ahead of you}}",
+    "playGuide": "How to play Netrunner",
+    "playGuideTarget": "BoardGameGeek (opens in a new tab)",
     "explanation": "Your position updates automatically. When a slot opens up, you can accept it here. The timer shows how long it’s reserved for you.",
     "free": "{count, plural, one {One slot available} other {# slots available}}",
     "full": "All slots taken",
