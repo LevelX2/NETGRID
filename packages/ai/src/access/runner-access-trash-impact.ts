@@ -349,13 +349,32 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
           card.definitionId === planning.cardDefinitionId,
       ),
     );
+  // Spending the last counter during a run leaves the installed transfer
+  // ability intact. Value the option separately from counters already stored.
+  const refillableTransfer =
+    params.centralZone === undefined &&
+    params.accessed.rezzed === true &&
+    planning.engine.advanceable !== undefined &&
+    planning.engine.abilities?.some(
+      (ability) =>
+        ability.kind === "activated" &&
+        ability.timing === "corp_main" &&
+        ability.costs.every((cost) => cost.kind === "action") &&
+        ability.effects.some(
+          (effect) =>
+            effect.kind === "move_advancement_counters" &&
+            effect.source === "source_card" &&
+            effect.target === "chosen_installed_advanceable_card" &&
+            effect.maxAmount === "all",
+        ),
+    );
   const strategicImpactValue =
     Math.max(
       facts.strategicImpactRating,
       deckRecovery?.strategicImpactRating ?? 0,
       removedRedirect ? 2 : 0,
       activeScoringSupport || deniesStoredAccess || urgentScoringSupport ? 3 : 0,
-      prospectiveScoringSupport ? 2 : 0,
+      prospectiveScoringSupport || refillableTransfer ? 2 : 0,
       tagRisk ? 3 : activeToll ? 2 : toll || limit || loss ? 1 : 0,
       ripExposure ? 1 : 0,
     ) * 400;
@@ -527,6 +546,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       `runner_access_trash_transferable_advancement_counters:${facts.transferableAdvancementCounters}`,
       `runner_access_trash_recurring_economy_per_turn:${facts.recurringEconomyPerTurn}`,
       `runner_access_trash_repeatable_action_credit_profit:${facts.repeatableActionCreditProfit}`,
+      ...(refillableTransfer ? ["runner_access_refillable_advancement_transfer"] : []),
       ...(activeScoringSupport
         ? ["runner_access_recurring_advancement_support"]
         : []),

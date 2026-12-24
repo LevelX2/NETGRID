@@ -5662,6 +5662,11 @@ Chronikreihenfolge und Aktionshash dürfen sich unterscheiden.
 
 Der Adapter `runner-access-trash-impact.ts` bindet die gemeinsame fachliche
 Trashbewertung unter `access/` an die angebotene Action und deren Kostenquote.
+Kann eine gerezzte, entwickelbare Karte in der Hauptphase der Corporation
+alle eigenen Entwicklungsmarker für Aktionen auf eine andere Karte übertragen,
+bewertet der Runner auch bei leerer Karte die Möglichkeit, sie erneut zu
+entwickeln. Bereits vorhandene Marker zählen separat. Die Bewertung setzt
+weder eine verdeckte Agenda noch eine unmittelbar mögliche Wertung voraus.
 Runpfad-Analyse und Fakten bleiben geteilte Dienste. Die Wahl des ursprünglichen
 Central-/Remote-Ziels bleibt beim jeweiligen Root-Owner; Prioritäten,
 Entscheidungsregeln und die 25 registrierten Module bleiben unverändert.

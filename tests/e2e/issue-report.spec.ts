@@ -34,7 +34,7 @@ const client = build({
    <ActiveMatchTopbar {...status} workspace={v===6?"game":"catalog"} activeMatchIsGame={v===6}
      canForfeit canOpenDeckGuide railMenu={<button data-testid="rail-menu">Panels</button>}
      chronicleWidth="wide" appName="NETGRID" appStatusLabel="1234"
-     reportOptions={{csrf,privateDiagnostics:diagnostics,publicReporting:!privateOnly,match:{matchVersion:v,stateVersion:4,sessionToken:"private"},
+     reportOptions={{csrf,privateDiagnostics:diagnostics,publicReporting:!privateOnly,match:{matchId:v===99?"other-match":"fixture-match",matchVersion:v,stateVersion:4,sessionToken:"private"},
        diagnosticSeat:{matchId:v===99?"other-match":"fixture-match",side:"corp",seatToken:"synthetic-seat-secret"}}}/>
    : <StartScreen {...status} accountActive={enabled} entryTab={v===6?(area==="lobby"?"play":area):"catalog"}
      lobbyProps={area==="lobby" || area==="decks" ? lobbyProps : null}
@@ -125,7 +125,9 @@ for (const [locale, messages, width, answer, area] of [
           expect(metadata).toEqual({
             area,
             webBuild: "1234",
-            ...(area === "game" ? { matchVersion: 6, stateVersion: 4 } : {}),
+            ...(area === "game"
+              ? { matchId: "fixture-match", matchVersion: 6, stateVersion: 4 }
+              : {}),
           });
           return route.fulfill({
             json: {
@@ -133,7 +135,10 @@ for (const [locale, messages, width, answer, area] of [
                 "Web build 1234 (vom Client gemeldet)",
                 "Katalogstand (Server): fnv1a:12345678",
                 ...(area === "game"
-                  ? ["match version 6 · state version 4"]
+                  ? [
+                      "Partie: fixture-match",
+                      "match version 6 · state version 4",
+                    ]
                   : []),
               ],
             },
@@ -210,11 +215,13 @@ for (const [locale, messages, width, answer, area] of [
       const publicMetadata = dialog.getByTestId("issue-public-metadata");
       await expect(publicMetadata).toContainText("Web build 1234");
       await expect(publicMetadata).toContainText("fnv1a:12345678");
-      if (area === "game")
+      if (area === "game") {
+        await expect(publicMetadata).toContainText("Partie: fixture-match");
         await expect(publicMetadata).toContainText(
           "match version 6 · state version 4",
         );
-      else await expect(publicMetadata).not.toContainText("match version");
+      } else
+        await expect(publicMetadata).not.toContainText(/Partie:|match version/);
 
       const text = "Beim Ziehen einer Karte bleibt der Zähler unverändert.";
       await dialog.getByRole("textbox").fill(text);
@@ -257,7 +264,9 @@ for (const [locale, messages, width, answer, area] of [
           webBuild: "1234",
           confirmed: true,
           area,
-          ...(area === "game" ? { matchVersion: 6, stateVersion: 4 } : {}),
+          ...(area === "game"
+            ? { matchId: "fixture-match", matchVersion: 6, stateVersion: 4 }
+            : {}),
         },
       ]);
       await expect(submit).toHaveCount(0);
@@ -463,6 +472,7 @@ for (const [locale, messages] of [
           webBuild: "1234",
           confirmed: true,
           area: "game",
+          matchId: "fixture-match",
           matchVersion: 6,
           stateVersion: 4,
           diagnosticReference: "opaque-diagnostic-2",

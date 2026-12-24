@@ -12,13 +12,16 @@ import {
 } from "./PrivateIssueDiagnostics";
 
 type ReportKind = "bug" | "feedback";
-type MatchVersions = { matchVersion: number; stateVersion: number };
+type ReportMatch = Pick<
+  IssueDiagnosticMatch,
+  "matchId" | "matchVersion" | "stateVersion"
+>;
 export type ReportOptions = {
   csrf?: string | undefined;
   area: ApiIssueArea;
   publicReporting?: boolean | undefined;
   privateDiagnostics?: boolean | undefined;
-  match?: MatchVersions | undefined;
+  match?: ReportMatch | undefined;
   diagnosticSeat?: Pick<IssueDiagnosticMatch, "matchId" | "side"> & {
     seatToken: string;
   };
@@ -37,7 +40,7 @@ export function ReportIssue({
   const modal = useRef<HTMLDialogElement>(null);
   const [snapshot, setSnapshot] = useState<{
     area: ApiIssueArea;
-    match: MatchVersions | undefined;
+    match: ReportMatch | undefined;
     diagnosticMatch: IssueDiagnosticMatch | undefined;
     seatToken: string | undefined;
   }>();
@@ -193,6 +196,7 @@ export function ReportIssue({
             seatToken:
               match && diagnosticSeat ? diagnosticSeat.seatToken : undefined,
             match: match && {
+              matchId: match.matchId,
               stateVersion: match.stateVersion,
               matchVersion: match.matchVersion,
             },
