@@ -657,7 +657,8 @@ export function startHqIceSwapChoice(
   const run = mustRun(host.state);
   if (
     host.state.timingPoint !== "run.approach_ice" &&
-    host.state.timingPoint !== "run.jack_out_window"
+    host.state.timingPoint !== "run.jack_out_window" &&
+    host.state.timingPoint !== "run.movement_rez_window"
   )
     throw new Error("HQ Ice Swap ist nur waehrend eines Runs legal.");
   const sourceCardId = String(

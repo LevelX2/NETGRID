@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -13,6 +14,7 @@ import {
   type InstallCardHost,
 } from "../install/install-card";
 import { selectedChoiceIds } from "./choice-validation";
+import { runnerInstallAgendaCostPayable } from "../install/runner-install-agenda-cost";
 import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 
 export const RUNNER_TEMPORARY_CONNECTION_CHOICE =
@@ -29,7 +31,8 @@ function connectionTargets(state: GameState) {
       card.zone.zone === "stack" &&
       definition.type === "resource" &&
       definition.subtypes.includes("connection") &&
-      runnerInstallCapabilitiesMet(state, definition)
+      runnerInstallCapabilitiesMet(state, definition) &&
+      runnerInstallAgendaCostPayable(state, cardId)
     );
   });
 }
@@ -119,7 +122,7 @@ export function resolveRunnerTemporaryConnectionChoice(
     action.side !== "runner" ||
     player.side !== "runner" ||
     state.cardInstances[source]?.definitionId !== definition ||
-    !state.runner.heap.includes(source) ||
+    !isPlayedRunnerPrepSource(state, source) ||
     !cardImplementationForDefinitionId(definition)?.abilities?.some(
       (a) =>
         a.kind === "on_play" &&

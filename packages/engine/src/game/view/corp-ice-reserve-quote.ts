@@ -274,6 +274,9 @@ export function visibleCorpIceReserveQuote(
           rule.availability === "installed" &&
           !projected.cardInstances[sourceId]!.rezzed
         ) {
+          // Installing with the last action already ends the action phase.
+          if (projected.timingPoint !== "corp_action.main")
+            return unknown("no_current_preparation_action");
           const rez = quoteCorpRootRezCost(projected, sourceId);
           if (!rez.canPay) return unknown("source_rez_unfunded");
           if (

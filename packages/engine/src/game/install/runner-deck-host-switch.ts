@@ -26,11 +26,15 @@ import { selectedChoiceIds } from "../choices/choice-validation";
 import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import { definitionFor } from "../state/card-server-lookup";
-import { scoredAgendaPointValue } from "../state/corp-agenda-point-cost";
 import { spendClicks } from "../state/economy-mutation";
 import { runnerProgramUsesMemory } from "../state/runner-program-trash";
 import { ensureSpecialZones, removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction } from "../turn/action-builders";
+import {
+  runnerInstallAgendaCostPayable,
+  runnerInstallAgendaPayment,
+  runnerInstallAgendaPoints,
+} from "./runner-install-agenda-cost";
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { runnerDeckInstallCreditTotal } from "./runner-program-install-payment";
 
@@ -195,27 +199,6 @@ function parkDeck(
   delete departing.maintenance;
 }
 
-function pointsRequired(state: GameState, id: CardInstanceId) {
-  return (
-    cardImplementationForDefinitionId(definitionFor(state, id).id)
-      ?.installAdditionalCosts ?? []
-  )
-    .filter(({ kind }) => kind === "agenda_point")
-    .reduce((total, cost) => total + cost.amount, 0);
-}
-function agendaPoints(state: GameState, id: CardInstanceId) {
-  return scoredAgendaPointValue(state, id);
-}
-function agendaPayer(state: GameState, points: number) {
-  return state.runner.scoreArea
-    .slice()
-    .sort(
-      (a, b) =>
-        agendaPoints(state, a) - agendaPoints(state, b) || a.localeCompare(b),
-    )
-    .find((id) => agendaPoints(state, id) >= points);
-}
-
 function choices(state: GameState, hostId: CardInstanceId): ChoiceOption[] {
   const { parked } = decksInHost(state, hostId);
   const options: ChoiceOption[] = parked.map((id) => {
@@ -246,13 +229,12 @@ function choices(state: GameState, hostId: CardInstanceId): ChoiceOption[] {
       continue;
     const definition = definitionFor(state, id);
     const credits = runnerInstallCreditCost(state, id, definition);
-    const points = pointsRequired(state, id);
     if (
       !runnerInstallCapabilitiesMet(state, definition) ||
       credits >
         state.runner.credits +
           runnerDeckInstallCreditTotal(state, definition) ||
-      (points > 0 && !agendaPayer(state, points))
+      !runnerInstallAgendaCostPayable(state, id)
     )
       continue;
     options.push({
@@ -263,7 +245,7 @@ function choices(state: GameState, hostId: CardInstanceId): ChoiceOption[] {
         creditCost: credits,
         targetCardInstanceId: id,
         targetDefinitionId: definition.id,
-        deckHostInstallAgendaPointCost: points,
+        deckHostInstallAgendaPointCost: runnerInstallAgendaPoints(state, id),
         deckHostNewMemoryBonus: definition.memoryLimitBonus ?? 0,
       },
     });
@@ -401,10 +383,8 @@ export function resolveRunnerDeckHostSwitchChoice(
     enforceDeckHostMemory(state);
     return;
   }
-  const points = pointsRequired(state, id);
-  const agenda = points > 0 ? agendaPayer(state, points) : undefined;
   if (
-    (points > 0 && !agenda) ||
+    !runnerInstallAgendaCostPayable(state, id) ||
     option.metadata?.optionKind !== "install_new_hosted_deck"
   )
     throw Error("deck_host_install_option_invalid");
@@ -419,9 +399,7 @@ export function resolveRunnerDeckHostSwitchChoice(
       cardId: id,
       deckHostId: pending.hostId,
       deckHostPaidSwitchInstall: true,
-      ...(agenda
-        ? { installAgendaPointCost: points, spentAgendaCardId: agenda }
-        : {}),
+      ...runnerInstallAgendaPayment(state, id),
     },
   };
   install(route);

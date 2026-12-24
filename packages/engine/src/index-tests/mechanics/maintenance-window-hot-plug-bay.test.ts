@@ -187,6 +187,21 @@ function fillMemory(f: ReturnType<typeof hotPlugFixture>) {
     throw new Error("MU fixture is not full");
   return { ...f, state };
 }
+it("counts the window's discount before it opens the MU replacement choice", () => {
+  const f = openHotPlug(
+    fillMemory(hotPlugFixture(false, "Hunter", false, "Matador")),
+  );
+  f.state.runner.credits = Math.max(0, f.programDefinition.installCost! - 3);
+  const opened = apply(
+    f.state,
+    "runner",
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.cardId === f.program &&
+      a.payload?.runnerProgramTrashBeforeInstall === true,
+  );
+  expect(opened.pendingChoice).toBeDefined();
+});
 it("uses the ordinary MU replacement choice midrun even with zero remaining actions", () => {
   const f = openHotPlug(fillMemory(hotPlugFixture()));
   f.state.runner.clicks = 0;

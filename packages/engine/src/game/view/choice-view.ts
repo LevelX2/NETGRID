@@ -1,7 +1,7 @@
 import { permanentEncounterInstallQuote } from "./permanent-encounter-install-quote";
 import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
 import { TRASHED_PROGRAM_RESERVE_CHOICE } from "../install/trashed-program-reserve";
-import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import {
   NEGOTIATED_EXCHANGE_TARGETS,
   negotiatedTargetKnownTo,
