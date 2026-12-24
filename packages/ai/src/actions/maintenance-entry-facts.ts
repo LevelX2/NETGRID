@@ -211,6 +211,7 @@ export function validMaintenanceEntryFacts(
                 "preventable",
                 "sourceDefinitionId",
                 "sourceTitle",
+                "textSource",
                 "unbrokenRunEffect",
               ].includes(k),
           ) ||
