@@ -50,7 +50,7 @@ import {
   runnerMemoryLimit,
 } from "../../ability-engine/effective-values";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { phaseOwner } from "../../mechanics/phase-owner";
+import { settleActingSide } from "../../mechanics/acting-side";
 import { isPrintedCostOnPlayAbility } from "../../ability-engine/card-implementation-runtime-shared";
 import type {
   CardHiddenReplacementLongtailImplementation,
@@ -160,7 +160,7 @@ export function createCardRuntimeResolvers(
     const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
     if (selected === "pass") {
       delete state.pendingChoice;
-      state.activeSide = phaseOwner(state) ?? state.activeSide;
+      settleActingSide(state);
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         hiddenResourcePostMeatDamageDecision: "pass",
@@ -190,7 +190,7 @@ export function createCardRuntimeResolvers(
       choice.stateVersion,
     ]);
     delete state.pendingChoice;
-    state.activeSide = phaseOwner(state) ?? state.activeSide;
+    settleActingSide(state);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       hiddenResourcePostMeatDamageDecision: "apply",

@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import type {
   CardInstanceId,
   GameState,
@@ -191,7 +192,7 @@ export function resolveFortTrashDamageChoice(
   )
     throw Error("fort_trash_damage_choice_unbound");
   delete state.pendingChoice;
-  state.activeSide = pending.resumeSide;
+  returnActingSide(state, pending.resumeSide);
   pending.stage = "damage";
   if (option[0] === "decline") {
     annotate(action, pending, "declined");

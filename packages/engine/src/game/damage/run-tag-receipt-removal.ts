@@ -1,4 +1,10 @@
-import type { CardInstanceId, GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import { returnActingSide } from "../../mechanics/acting-side";
+import type {
+  CardInstanceId,
+  GameState,
+  LegalAction,
+  PlayerAction,
+} from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { trashRunnerInstalledCardToHeap } from "./damage-runtime-context";
@@ -24,10 +30,19 @@ export function resumeRunTagReceiptRemoval(state: GameState): boolean {
   const frame = state.pendingRunTagReceiptRemoval;
   if (!frame) return false;
   if (state.pendingChoice || state.eventModificationWindow) return true;
-  while (frame.remaining[0] && !eligible(state, frame.remaining[0])) frame.remaining.shift();
-  const id = frame.remaining[0], source = id ? eligible(state, id) : undefined;
-  if (!id || !source || state.winner || frame.runId !== state.run?.runId || state.runner.tags < 1) {
-    if (frame.returnActiveSide && !state.winner) state.activeSide = frame.returnActiveSide;
+  while (frame.remaining[0] && !eligible(state, frame.remaining[0]))
+    frame.remaining.shift();
+  const id = frame.remaining[0],
+    source = id ? eligible(state, id) : undefined;
+  if (
+    !id ||
+    !source ||
+    state.winner ||
+    frame.runId !== state.run?.runId ||
+    state.runner.tags < 1
+  ) {
+    if (frame.returnActiveSide && !state.winner)
+      returnActingSide(state, frame.returnActiveSide);
     delete state.pendingRunTagReceiptRemoval;
     return false;
   }
