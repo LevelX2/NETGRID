@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -170,7 +170,9 @@ test("Autonome Annahme bindet unabhängige Rolle, Sitzung, Auftrag und Eingabefa
   command(store, "start");
   const author = claim(store);
   session(store, author, "author-session");
-  finish(store, author);
+  const delivered = output();
+  delivered.rawResponse = JSON.stringify(delivered.result);
+  finish(store, author, delivered);
   assert.equal(
     store.snapshot().tasks.find((task) => task.id === author.task.id)?.status,
     "submitted",
@@ -179,10 +181,26 @@ test("Autonome Annahme bindet unabhängige Rolle, Sitzung, Auftrag und Eingabefa
   assert.equal(reviewer.task.roleId, "review-acceptance");
   assert.deepEqual(reviewer.task.reviewOf, [author.task.id]);
   assert.notEqual(reviewer.task.roleId, author.task.roleId);
-  const supplied = JSON.stringify(reviewer.input);
-  assert.ok(supplied.includes(author.task.objective));
-  assert.ok(supplied.includes(author.task.inputHash));
-  assert.ok(supplied.includes(output().result.summary));
+  assert.ok(reviewer.input.reviewEvidence);
+  assert.deepEqual(resolveReviewEvidence(
+    reviewer.input as unknown as Record<string, unknown>,
+    reviewer.input.reviewEvidence,
+    author.task.id,
+  ), author.input);
+  const dependent = (reviewer.input.dependencies as Array<Record<string, unknown>>)
+    .find((entry) => entry.id === author.task.id)!;
+  assert.equal(dependent.objective, author.task.objective);
+  assert.equal(dependent.inputHash, author.task.inputHash);
+  assert.deepEqual(dependent.result, delivered.result);
+  const resultHash = createHash("sha256").update(delivered.rawResponse).digest("hex");
+  assert.deepEqual(dependent.resultEvidence, {
+    kind: "exact_stored_worker_result",
+    taskId: author.task.id,
+    attempt: author.task.attempt,
+    inputHash: author.task.inputHash,
+    resultHash,
+    rawResponse: { status: "recorded_and_matches", hash: resultHash },
+  });
   session(store, reviewer, "independent-reviewer-session");
   const accepted = decision(author, "accept");
   finish(store, reviewer, output([accepted]));
@@ -260,6 +278,24 @@ test("Eine autonome Rückgabe erreicht denselben Autor erneut und anschließend 
   assert.equal(secondReview.task.roleId, "review-acceptance");
   assert.notEqual(secondReview.task.id, firstReview.task.id);
   session(store, secondReview, "second-reviewer");
+  const usageBefore = store.snapshot().run!.usage;
+  assert.throws(
+    () => finish(store, secondReview, output([decision(initial, "accept")])),
+    { code: "REVIEW_DECISION_HASH_MISMATCH" },
+  );
+  const rejected = store.snapshot();
+  const waiting = rejected.tasks.find((task) => task.id === revised.task.id)!;
+  assert.equal(waiting.status, "submitted");
+  assert.equal(waiting.acceptance, null);
+  assert.equal(waiting.inputHash, revised.task.inputHash);
+  assert.equal(rejected.tasks.find((task) => task.id === secondReview.task.id)?.status, "running");
+  assert.deepEqual(rejected.run!.usage, usageBefore);
+  assert.ok(secondReview.input.reviewEvidence);
+  assert.deepEqual(resolveReviewEvidence(
+    secondReview.input as unknown as Record<string, unknown>,
+    secondReview.input.reviewEvidence,
+    revised.task.id,
+  ), revised.input);
   finish(store, secondReview, output([decision(revised, "accept")]));
   const finalAuthor = store
     .snapshot()

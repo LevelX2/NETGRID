@@ -278,23 +278,34 @@ test("Veraltete neue Datensätze und wiederverwendete Turn-IDs werden nicht dies
     () => observeSessionUsage(id, nextTurn, checkpoint, { codexHome: f.home }),
     { code: "SESSION_USAGE_TURN_UNBOUND" },
   );
+  // Same original bound baseline, now with a genuinely new identifier and time.
+  file = f.write(id, metadata(id), context(start, turnId), counter(100, 20, 30));
+  checkpoint = captureUsageCheckpoint(id, { codexHome: f.home });
+  appendFileSync(file, rows(context(nextTurn, randomUUID()), counter(150, 30, 50, nextTurn)));
+  assert.deepEqual(observeSessionUsage(id, nextTurn, checkpoint, { codexHome: f.home }), {
+    usage: { input: 50, cached: 10, output: 20 },
+    source: "session_counters",
+    complete: false,
+  });
 });
 
 test("Negative Deltas, fehlende Pflichtzähler und cached über input scheitern ohne Privattext", (t) => {
   const f = fixture(t);
   const id = randomUUID();
-  for (const bad of [
-    counter(90, 20, 40, nextTurn),
-    counter(110, 40, 40, nextTurn),
-    counter(110, 120, 40, nextTurn),
-  ]) {
+  for (const [bad, code] of [
+    [counter(90, 20, 40, nextTurn), "SESSION_USAGE_COUNTER_RESET"],
+    [counter(110, 40, 40, nextTurn), "SESSION_USAGE_COUNTER_RESET"],
+    [counter(110, 120, 40, nextTurn), "INVALID_SESSION_USAGE"],
+  ] as const) {
     const file = f.write(id, metadata(id), context(), counter(100, 20, 30));
     const checkpoint = captureUsageCheckpoint(id, { codexHome: f.home });
     appendFileSync(file, rows(context(nextTurn), bad));
     assert.throws(
       () =>
         observeSessionUsage(id, nextTurn, checkpoint, { codexHome: f.home }),
-      (error) => error instanceof Error && !error.message.includes("PRIVATE"),
+      (error) => error instanceof Error &&
+        (error as Error & { code?: string }).code === code &&
+        !error.message.includes("PRIVATE"),
     );
   }
   const missing = counter(110, 20, 40);

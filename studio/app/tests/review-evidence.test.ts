@@ -660,6 +660,8 @@ test("Geänderte Teilbäume, vertauschte Fakten und verlorene Einzelbelege entwe
     [original, second],
     ["project", "referenceCardFacts"],
   );
+  for (const target of [original, second])
+    assert.deepEqual(resolveReviewEvidence(current, evidence, target.taskId), target.input);
   const changed = structuredClone(current);
   changed.project.artifacts[0]!.text = "Geändert";
   assert.throws(
@@ -674,9 +676,13 @@ test("Geänderte Teilbäume, vertauschte Fakten und verlorene Einzelbelege entwe
     () => resolveReviewEvidence(current, reordered, original.taskId),
     { code: "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH" },
   );
-  delete evidence.objects[hash(fact)];
-  assert.throws(
-    () => resolveReviewEvidence(current, evidence, original.taskId),
-    { code: "REVIEW_EVIDENCE_SOURCE_MISSING" },
-  );
+  const incomplete = structuredClone(evidence);
+  delete incomplete.objects[hash(fact)];
+  for (const target of [original, second]) {
+    assert.throws(
+      () => resolveReviewEvidence(current, incomplete, target.taskId),
+      { code: "REVIEW_EVIDENCE_SOURCE_MISSING" },
+    );
+    assert.deepEqual(resolveReviewEvidence(current, evidence, target.taskId), target.input);
+  }
 });

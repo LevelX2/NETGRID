@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -48,7 +48,7 @@ test("Produktions-MCP weist Discovery per JSON-RPC zurück und initialisiert dan
     },
     { jsonrpc: "2.0", id: 6, method: "resources/list" },
   ];
-  const processResult = spawnSync(
+  const runServer = () => spawnSync(
     process.execPath,
     [
       path.resolve(import.meta.dirname, "../src/production-tools-server.mjs"),
@@ -64,32 +64,42 @@ test("Produktions-MCP weist Discovery per JSON-RPC zurück und initialisiert dan
       timeout: 15_000,
     },
   );
+  const sourceBytes = readFileSync(binding.sourceFile);
+  // A changed source file must not unlock even the initial RPC operations.
+  writeFileSync(binding.sourceFile, Buffer.concat([sourceBytes, Buffer.from("\n")]));
+  const stale = runServer();
+  assert.notEqual(stale.status, 0);
+  assert.match(stale.stderr, /SDK_INPUT_SOURCE_DRIFT/);
+  assert.equal(stale.stdout, "");
+  writeFileSync(binding.sourceFile, sourceBytes);
+  const processResult = runServer();
   assert.equal(processResult.status, 0, processResult.stderr);
   const replies = processResult.stdout
     .trim()
     .split(/\r?\n/)
     .map((line) => JSON.parse(line));
   assert.deepEqual(
-    replies.map((r) => r.id),
+    replies.map((r) => r.id).sort((a, b) => a - b),
     [1, 2, 3, 4, 5, 6],
   );
-  assert.equal(replies[0].error.code, -32601);
-  assert.equal(Object.hasOwn(replies[0], "result"), false);
-  assert.equal(replies[1].result.protocolVersion, "2025-06-18");
+  const byId = (id: number) => replies.find(reply => reply.id === id);
+  assert.equal(byId(1).error.code, -32601);
+  assert.equal(Object.hasOwn(byId(1), "result"), false);
+  assert.equal(byId(2).result.protocolVersion, "2025-06-18");
   assert.ok(
-    replies[2].result.tools.some(
+    byId(3).result.tools.some(
       (tool: { name: string }) => tool.name === "read_file",
     ),
   );
   assert.equal(
-    JSON.parse(replies[3].result.content[0].text).text,
+    JSON.parse(byId(4).result.content[0].text).text,
     "Gebundener Inhalt.\n",
   );
-  assert.equal(replies[4].result.isError, true);
+  assert.equal(byId(5).result.isError, true);
   assert.equal(
-    JSON.parse(replies[4].result.content[0].text).code,
+    JSON.parse(byId(5).result.content[0].text).code,
     "PRODUCTION_PATH_INVALID",
   );
-  assert.equal(replies[5].error.code, -32601);
-  assert.equal(Object.hasOwn(replies[5], "result"), false);
+  assert.equal(byId(6).error.code, -32601);
+  assert.equal(Object.hasOwn(byId(6), "result"), false);
 });

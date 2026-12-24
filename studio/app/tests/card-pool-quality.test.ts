@@ -164,6 +164,31 @@ test("Der Kartenpool erhält frühere Sets beim Beginn eines neuen Sets und bind
       ["card:ah-r01", "after-hours"],
     ],
   );
+  assert.deepEqual(
+    pool.records.map((record) => ({
+      cardId: record.cardId,
+      revision: record.artifactRevisionId,
+      hash: record.artifactHash,
+      definition: record.cardDefinitionId,
+      printing: record.printingId,
+    })),
+    [
+      {
+        cardId: old.card.artifactId,
+        revision: old.card.id,
+        hash: old.card.hash,
+        definition: 625,
+        printing: "maintenance_window_pilot_005_service-retainer",
+      },
+      {
+        cardId: next.card.artifactId,
+        revision: next.card.id,
+        hash: next.card.hash,
+        definition: 9001,
+        printing: "after_hours_ah-r01",
+      },
+    ],
+  );
   assert.ok(pool.records.every((record) => record.matchesStudioReference));
   assert.deepEqual(
     pool.records.map((record) => record.collectorNumber),

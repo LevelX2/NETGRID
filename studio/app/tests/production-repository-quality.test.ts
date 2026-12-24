@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   basicDesignControlHash,
+  type BasicDesignCard,
   type BasicDesignSession,
   type BasicDesignState,
 } from "../src/basic-design.ts";
@@ -52,10 +53,31 @@ function fixture() {
   completed.id = "completed";
   completed.runId = "completed-run";
   completed.status = "implemented";
+  const card = (order: BasicDesignSession): BasicDesignCard => ({
+    setId: order.set.id,
+    setTitle: order.set.title,
+    targetId: order.id,
+    target: {
+      id: order.id,
+      title: order.id,
+      side: null,
+      cardType: null,
+      seed: "",
+      sourceHash: null,
+    },
+    orderIds: [order.id],
+    currentOrderId: order.id,
+    status: order.status,
+    current: null,
+    history: [],
+    approval: null,
+    elaboration: null,
+    production: structuredClone(order.production!),
+  });
   const data: BasicDesignState = {
     currentId: session.id,
     sessions: [session, completed],
-    cards: [],
+    cards: [card(session), card(completed)],
   };
   const task = {
     id: "task",
@@ -66,7 +88,8 @@ function fixture() {
     attemptToken: null,
     leaseUntil: null,
   } as Task;
-  const tasks = [task];
+  const unrelatedTask = { ...task, id: "other-task", runId: completed.runId };
+  const tasks = [task, unrelatedTask];
   const payload = {
     repository: target,
     reason: "Complete this set in its isolated worktree.",
@@ -84,6 +107,9 @@ test("moves only the bound paused production and requires a newly bound attempt"
   const f = fixture(),
     before = structuredClone(f.session),
     completed = structuredClone(f.completed);
+  const completedCard = structuredClone(f.data.cards![1]);
+  const unrelatedTask = structuredClone(f.tasks[1]);
+  const inputBefore = structuredClone(f.task);
   const result = rebindProductionRepository(
     f.data,
     f.tasks,
@@ -102,22 +128,39 @@ test("moves only the bound paused production and requires a newly bound attempt"
   assert.equal(f.task.error?.code, "PRODUCTION_REPOSITORY_REBOUND");
   assert.equal(f.task.inputHash, "old-input");
   assert.equal(f.task.attempt, 4);
+  assert.deepEqual(result, {
+    orders: [f.session.id],
+    repository: target,
+    reason: f.payload.reason,
+  });
+  assert.deepEqual(f.data.cards![0]!.production, f.session.production);
+  assert.deepEqual(f.data.cards![1], completedCard);
+  assert.deepEqual(f.tasks[1], unrelatedTask);
+  assert.deepEqual(f.task, {
+    ...inputBefore,
+    status: "stale",
+    attemptToken: null,
+    leaseUntil: null,
+    updatedAt: "now",
+    error: { code: "PRODUCTION_REPOSITORY_REBOUND", message: f.payload.reason },
+  });
 });
 test("rejects an active production without changing its target", () => {
   const f = fixture();
   f.task.status = "running";
+  const before = structuredClone({ data: f.data, tasks: f.tasks });
   assert.throws(
     () => rebindProductionRepository(f.data, f.tasks, target, f.payload, "now"),
-    /aktive Arbeit/,
+    { code: "PRODUCTION_REPOSITORY_CHANGE_NOT_READY", status: 409 },
   );
-  assert.equal(f.session.production!.sourceRepository, "C:/main");
+  assert.deepEqual({ data: f.data, tasks: f.tasks }, before);
 });
 test("rejects stale intent and a target outside the started repository", () => {
   const f = fixture();
   f.session.directives = "A changed request";
   assert.throws(
     () => rebindProductionRepository(f.data, f.tasks, target, f.payload, "now"),
-    /Auftrag oder bisheriges/,
+    { code: "PRODUCTION_REPOSITORY_BINDING_CHANGED", status: 409 },
   );
   const fresh = fixture();
   fresh.payload.repository = "C:/different";
@@ -130,7 +173,7 @@ test("rejects stale intent and a target outside the started repository", () => {
         fresh.payload,
         "now",
       ),
-    /ausdrücklich gestarteten/,
+    { code: "PRODUCTION_REPOSITORY_NOT_CONFIGURED", status: 409 },
   );
   assert.equal(fresh.session.production!.sourceRepository, "C:/main");
 });
@@ -141,12 +184,12 @@ test("validates every binding before moving any order", () => {
     expectedOrderHash: basicDesignControlHash(f.completed),
     expectedRepository: "C:/main",
   });
+  const before = structuredClone({ data: f.data, tasks: f.tasks });
   assert.throws(
     () => rebindProductionRepository(f.data, f.tasks, target, f.payload, "now"),
-    /pausierte/,
+    { code: "PRODUCTION_REPOSITORY_CHANGE_NOT_READY", status: 409 },
   );
-  assert.equal(f.session.production!.sourceRepository, "C:/main");
-  assert.equal(f.task.status, "queued");
+  assert.deepEqual({ data: f.data, tasks: f.tasks }, before);
 });
 test("does not reinterpret an already accepted production stage", () => {
   const f = fixture();
@@ -159,7 +202,7 @@ test("does not reinterpret an already accepted production stage", () => {
   });
   assert.throws(
     () => rebindProductionRepository(f.data, f.tasks, target, f.payload, "now"),
-    /noch nicht übernommene/,
+    { code: "PRODUCTION_REPOSITORY_CHANGE_NOT_READY", status: 409 },
   );
   assert.equal(f.session.production!.results[0]!.taskId, "accepted");
 });

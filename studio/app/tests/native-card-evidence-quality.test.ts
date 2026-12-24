@@ -390,10 +390,22 @@ for (const [name, change] of invalidSnapshotCases)
 
 test("Neuer Export erhält keine alte Abnahme", (t) => {
   const f = fixture(t);
+  const old = f.read().records[0]!;
+  const oldPeerBinding = f.peer.snapshotSHA256;
   f.snapshot.record.limitations.push("Neue nicht geprüfte Einschränkung");
   f.record.limitations.push("Neue nicht geprüfte Einschränkung");
   f.seal(false);
+  assert.equal(f.peer.snapshotSHA256, oldPeerBinding);
+  assert.notEqual(f.record.implementation.nativeBinding.snapshotSHA256, oldPeerBinding);
   assert.throws(f.read, { code: "CARD_EVIDENCE_INVALID" });
+  // Synthetic independent peer accepts the exact changed export, not the old one.
+  f.seal(true);
+  assert.notEqual(f.peer.snapshotSHA256, oldPeerBinding);
+  assert.equal(f.peer.snapshotSHA256, f.record.implementation.nativeBinding.snapshotSHA256);
+  const reviewed = f.read().records[0]!;
+  assert.deepEqual(reviewed.limitations, [...old.limitations, "Neue nicht geprüfte Einschränkung"]);
+  assert.deepEqual(reviewed.checks, old.checks);
+  assert.equal(reviewed.games, null);
 });
 test("Geänderte physische Quelle oder Producerdatei scheitert trotz unverändertem Export", (t) => {
   const f = fixture(t);

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
-import type { WorkerOutput } from "../src/adapter.ts";
+import { WorkerFailure, type WorkerOutput } from "../src/adapter.ts";
 import type { Command, Role, WorkerResult } from "../src/contracts.ts";
 import { StudioStore } from "../src/store.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
@@ -63,7 +63,7 @@ function command(
   };
   return { command: value, revision: store.command(value) };
 }
-function fixture(t: TestContext) {
+function fixture(t: TestContext, fixedNow?: number) {
   const directory = mkdtempSync(path.join(tmpdir(), "netgrid-lead-retry-"));
   const file = path.join(directory, "studio.sqlite");
   const source: SourceBundle = {
@@ -82,7 +82,7 @@ function fixture(t: TestContext) {
   };
   const opened: StudioStore[] = [];
   const open = (runtimeRevision = "runtime-one") => {
-    const store = new StudioStore(file, source, roles, { runtimeRevision });
+    const store = new StudioStore(file, source, roles, { runtimeRevision, ...(fixedNow === undefined ? {} : { now: () => fixedNow }) });
     opened.push(store);
     return store;
   };
@@ -277,7 +277,7 @@ test("Öffentlicher Lead-Retry bindet genau den nächsten Input, bleibt idempote
 });
 
 test("Technische Fehlversuche zählen nicht als drei gültige Fassungen und normale Retries bleiben unverändert", (t) => {
-  const f = fixture(t);
+  const f = fixture(t, Date.parse("2026-11-28T09:00:00Z"));
   rejectSubmission(f.store, f.task.id);
   rejectSubmission(f.store, f.task.id);
   const third = claim(f.store);
@@ -293,6 +293,36 @@ test("Technische Fehlversuche zählen nicht als drei gültige Fassungen und norm
   assert.equal(next.task.attempt, 4);
   assert.equal(next.input.leadRetry, undefined);
   assert.equal(f.store.validSubmissionCount(f.task.id), 2);
+  const before = rows(f.store, f.task.id);
+  const oldUsage = f.store.snapshot().run!.usage;
+  const beforeTask = f.store.snapshot().tasks.find((task) => task.id === f.task.id)!;
+  assert.notEqual(third.task.attemptToken, next.task.attemptToken);
+  const lateOutput = output();
+  lateOutput.usage = { input: 999, cached: 99, output: 77 };
+  assert.throws(() => f.store.finish(third.task.id, third.task.attemptToken!, lateOutput), {
+    code: "STALE_ATTEMPT",
+  });
+  assert.throws(() => f.store.updateWorker(third.task.id, third.task.attemptToken!, "session", randomUUID()), {
+    code: "STALE_ATTEMPT",
+  });
+  f.store.fail(third.task.id, third.task.attemptToken!, new WorkerFailure(
+    new StudioError("AGENT_STREAM_ERROR", "Verspäteter technischer Fehler."),
+    { usage: lateOutput.usage, source: "sdk_turn", complete: true },
+  ));
+  const after = f.store.snapshot();
+  assert.deepEqual(rows(f.store, f.task.id), before);
+  assert.deepEqual(after.run!.usage, oldUsage);
+  assert.deepEqual(after.tasks.find((task) => task.id === f.task.id), beforeTask);
+  assert.equal(f.store.validSubmissionCount(f.task.id), 2);
+
+  finish(f.store, next);
+  assert.equal(f.store.validSubmissionCount(f.task.id), 3);
+  assert.deepEqual(f.store.snapshot().run!.usage, {
+    input: oldUsage.input + usage.input,
+    cached: oldUsage.cached + usage.cached,
+    output: oldUsage.output + usage.output,
+  });
+  assert.equal(rows(f.store, f.task.id).outputs.at(-1)!.attempt, next.task.attempt);
 });
 
 for (const mismatch of [

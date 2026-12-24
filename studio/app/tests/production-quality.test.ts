@@ -123,7 +123,9 @@ for (const commitOther of [true, false])
       path.join(source, "scripts/generate-card-spec-import-index.mjs"),
     );
     writeFileSync(path.join(source, "package.json"), '{"type":"module"}');
-    writeFileSync(path.join(source, ".gitignore"), "node_modules/\n");
+    // This fixture links dependencies as a symlink, not a directory.
+    // Keep platform-specific dependency plumbing out of the committed source tree.
+    writeFileSync(path.join(source, ".gitignore"), "node_modules\n");
     symlinkSync(
       new URL("../../../node_modules", import.meta.url),
       path.join(source, "node_modules"),
@@ -1851,6 +1853,24 @@ test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquelle
   );
   for (const relative of paths)
     writeFileSync(path.join(workspace, relative), "Geprüfte Satzkorrektur\n");
+  const foreignTest = "scripts/lib/foreign-rule.test.mjs";
+  writeFileSync(path.join(workspace, foreignTest), "Keine Layoutquelle");
+  const sourceBefore = git("rev-parse", "HEAD");
+  await assert.rejects(() => publishProductionLayout(production, () => {
+    assert.fail("Keine Freigabe mit zusätzlicher Datei");
+  }), {
+    code: "PRODUCTION_LAYOUT_SCOPE",
+  });
+  assert.equal(git("rev-parse", "HEAD"), sourceBefore);
+  assert.equal(git("status", "--porcelain"), "");
+  for (const relative of paths)
+    assert.equal(
+      readFileSync(path.join(source, relative), "utf8"),
+      "Gebundene Quelle\n",
+    );
+  assert.equal(existsSync(path.join(source, foreignTest)), false);
+
+  unlinkSync(path.join(workspace, foreignTest));
   assert.deepEqual(
     (await publishProductionLayout(production, () => {})).sort(),
     paths.sort(),
@@ -1860,7 +1880,6 @@ test("Layout übernimmt den gebundenen Renderer und seine gemeinsamen Satzquelle
       readFileSync(path.join(source, relative), "utf8"),
       "Geprüfte Satzkorrektur\n",
     );
-  const foreignTest = "scripts/lib/foreign-rule.test.mjs";
   writeFileSync(path.join(workspace, foreignTest), "Keine Layoutquelle");
   await assert.rejects(() => publishProductionLayout(production, () => {}), {
     code: "PRODUCTION_LAYOUT_SCOPE",

@@ -242,6 +242,10 @@ test("Gleicher Sourcehash erlaubt keine geänderte konkrete Rolle, auch nicht mi
   const original = f.store
     .snapshot()
     .tasks.find((task) => task.roleId === "rules-editor")!;
+  const unchanged = f.store.snapshot().tasks.find((task) => task.roleId === "naming-editor")!;
+  const before = originals(f.store);
+  assert.equal(f.store.sourceRevisionIsCurrent(original, original.sourceRevision), true);
+  assert.equal(f.store.sourceRevisionIsCurrent(unchanged, unchanged.sourceRevision), true);
   f.store.close();
   const changed = f.open("runtime-a", high(roles(), "rules-editor"));
   const revision = changed.readMeta<{ sourceRevision: string }>(
@@ -256,6 +260,9 @@ test("Gleicher Sourcehash erlaubt keine geänderte konkrete Rolle, auch nicht mi
     state.tasks.find((task) => task.id === original.id)!.status = "accepted";
   });
   assert.equal(changed.sourceRevisionIsCurrent(original, revision), false);
+  assert.equal(changed.sourceRevisionIsCurrent(unchanged, revision), true);
+  assert.deepEqual(changed.snapshot().tasks.find((task) => task.id === unchanged.id), unchanged);
+  assert.deepEqual(originals(changed), before);
   assert.equal(changed.snapshot().cards[0]!.gates.rules, "Offen");
   assert.throws(
     () =>

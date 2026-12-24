@@ -38,7 +38,15 @@ const png = Buffer.concat([
   chunk("IEND", Buffer.alloc(0)),
 ]);
 const webp = await encodeFullCardImage(png);
-const sha256 = createHash("sha256").update(webp).digest("hex");
+const changedPixels = Buffer.alloc((756 * 4 + 1) * 1056);
+changedPixels[1] = 255;
+changedPixels[4] = 255;
+const changedWebp = await encodeFullCardImage(Buffer.concat([
+  Buffer.from("89504e470d0a1a0a", "hex"),
+  chunk("IHDR", header),
+  chunk("IDAT", deflateSync(changedPixels)),
+  chunk("IEND", Buffer.alloc(0)),
+]));
 
 for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
   test(`Kartenbildveröffentlichung verwendet die gemeinsame Aktivierung und erhält andere Familien: ${mode}`, async (t) => {
@@ -79,11 +87,12 @@ for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
         ),
       ),
     );
-    const card = (family: string, id: number) => {
+    const card = (family: string, id: number, bytes = webp) => {
+      const sha256 = createHash("sha256").update(bytes).digest("hex");
       const printingId = `${family}_${id}`;
       const face = (language: string) => {
         const file = `generated-${family}/${printingId}-${language}-${sha256.slice(0, 16)}.webp`;
-        put(`data/local-assets/card-images/${file}`, webp);
+        put(`data/local-assets/card-images/${file}`, bytes);
         return { file, sha256 };
       };
       return {
@@ -137,7 +146,9 @@ for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
     });
     json("data/card-assets/localized/de/cards.de.json", { cards: [] });
     put(imports, "// Existing live imports\n");
-    const added = card("maintenance-window", mode === "replace" ? 1 : 3);
+    const added = card("maintenance-window", mode === "replace" ? 1 : 3, changedWebp);
+    assert.notEqual(added.de.sha256, previous.cards[0]!.de.sha256);
+    const otherManifest = readFileSync(path.join(root, "data/card-assets/existing/cards.images.json"));
     const next = {
       ...previous,
       cards: mode === "replace" ? [added] : [...previous.cards, added],
@@ -170,6 +181,11 @@ for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
     } else {
       await publish();
       assert.equal(assertions, 2);
+      for (const language of ["de", "en"] as const) {
+        const image = readFileSync(path.join(root, "data/local-assets/card-images", added[language].file));
+        assert.deepEqual(image, changedWebp);
+        assert.equal(createHash("sha256").update(image).digest("hex"), added[language].sha256);
+      }
       assert.deepEqual(read(manifestFile), next);
       assert.equal(
         read(configuration).families[0].cardCount,
@@ -181,4 +197,5 @@ for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
       );
     }
     assert.deepEqual(read(configuration).families[1], other);
+    assert.deepEqual(readFileSync(path.join(root, "data/card-assets/existing/cards.images.json")), otherManifest);
   });

@@ -164,18 +164,26 @@ test("eine zusätzliche Karte wird über ihre gespeicherte Studio-ID und den exa
     artifactId: `card:${slot}`,
     content: { ...f.revision.content, slotId: slot },
   };
-  writeFileSync(
-    f.file,
-    f.body
+  const sourceFor = (hash: string) => f.body
       .replace(
         `studio:card:mw-r17:${revision.hash}`,
-        `studio:${revision.artifactId}:${revision.hash}`,
+        `studio:${revision.artifactId}:${hash}`,
       )
-      .replace('collectorNumber: "MW-R17"', 'collectorNumber: "688"'),
-  );
+      .replace('collectorNumber: "MW-R17"', 'collectorNumber: "688"');
+  const staleHash = revision.hash === "a".repeat(64) ? "b".repeat(64) : "a".repeat(64);
+  writeFileSync(f.file, sourceFor(staleHash));
+  const stale = normalCardImplementations(f.repository, [revision]).records[0]!;
+  assert.equal(stale.cardId, revision.artifactId);
+  assert.equal(stale.matchesPrintedDraft, true);
+  assert.equal(stale.matchesStudioReference, false);
+
+  const approvedSource = sourceFor(revision.hash);
+  writeFileSync(f.file, approvedSource);
   const record = normalCardImplementations(f.repository, [revision])
     .records[0]!;
   assert.equal(record.cardId, revision.artifactId);
+  assert.equal(record.artifactHash, revision.hash);
+  assert.equal(record.specSHA256, createHash("sha256").update(approvedSource).digest("hex"));
   assert.equal(record.matchesPrintedDraft, true);
   assert.equal(record.matchesStudioReference, true);
 });

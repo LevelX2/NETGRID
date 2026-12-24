@@ -979,6 +979,9 @@ test("Wiederaufnahme erhält vorgelegte Ergebnisse und markiert unterbrochene Ve
   command(store, "start");
   const first = claim(store);
   store.finish(first.task.id, first.task.attemptToken!, output());
+  const submitted = structuredClone(
+    store.snapshot().tasks.find((task) => task.id === first.task.id)!,
+  );
   const interrupted = claim(store);
   store.updateWorker(
     interrupted.task.id,
@@ -989,15 +992,16 @@ test("Wiederaufnahme erhält vorgelegte Ergebnisse und markiert unterbrochene Ve
   store.close();
   const resumed = open();
   assert.equal(resumed.snapshot().run?.status, "paused");
-  assert.equal(
-    resumed.snapshot().tasks.find((task) => task.id === first.task.id)?.status,
-    "submitted",
+  assert.deepEqual(
+    resumed.snapshot().tasks.find((task) => task.id === first.task.id),
+    submitted,
   );
   const stale = resumed
     .snapshot()
     .tasks.find((task) => task.id === interrupted.task.id);
   assert.equal(stale?.status, "stale");
   assert.equal(stale?.sessionId, "saved-session");
+  const confirmed = resumed.snapshot();
   assert.throws(
     () =>
       resumed.finish(
@@ -1007,6 +1011,8 @@ test("Wiederaufnahme erhält vorgelegte Ergebnisse und markiert unterbrochene Ve
       ),
     { code: "STALE_ATTEMPT" },
   );
+  const current = resumed.snapshot();
+  assert.deepEqual(current, confirmed);
 });
 
 test("Eine geänderte Kartenquelle entwertet vorgelegte Ergebnisse für die alte Fassung", (t) => {

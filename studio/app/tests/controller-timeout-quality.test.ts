@@ -23,7 +23,7 @@ test("Datenbankfehler des Controllers bleiben beim Abbruch des laufenden Auftrag
   };
   let heartbeats = 0,
     claimed = false;
-  let failure: unknown;
+  const failures: { id: string; token: string; error: unknown }[] = [];
   const store = {
     heartbeat() {
       if (++heartbeats === 2) throw databaseError;
@@ -44,8 +44,8 @@ test("Datenbankfehler des Controllers bleiben beim Abbruch des laufenden Auftrag
       claimed = true;
       return { task, input: {} };
     },
-    fail: (_id: string, _token: string, error: unknown) => {
-      failure = error;
+    fail: (id: string, token: string, error: unknown) => {
+      failures.push({ id, token, error });
     },
   } as unknown as StudioStore;
   const adapter = {
@@ -76,6 +76,10 @@ test("Datenbankfehler des Controllers bleiben beim Abbruch des laufenden Auftrag
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(controller.fatal, databaseError);
   assert.equal(controller.stopped, true);
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0]!.id, task.id);
+  assert.equal(failures[0]!.token, task.attemptToken);
+  const failure = failures[0]!.error;
   assert.ok(failure instanceof WorkerFailure);
   assert.ok(failure.cause instanceof StudioError);
   assert.equal(failure.cause.code, "CONTROLLER_FAILED");
@@ -126,7 +130,7 @@ test("der echte Controller lässt 32 Kartenziele über 45 Minuten laufen und bee
   };
   let claimed = false;
   let signal: AbortSignal | undefined;
-  let failure: unknown;
+  const failures: { id: string; token: string; error: unknown }[] = [];
   const store = {
     heartbeat() {},
     advanceProject() {},
@@ -145,8 +149,8 @@ test("der echte Controller lässt 32 Kartenziele über 45 Minuten laufen und bee
       claimed = true;
       return { task, input: {} };
     },
-    fail: (_id: string, _token: string, error: unknown) => {
-      failure = error;
+    fail: (id: string, token: string, error: unknown) => {
+      failures.push({ id, token, error });
     },
   } as unknown as StudioStore;
   const adapter = {
@@ -170,9 +174,14 @@ test("der echte Controller lässt 32 Kartenziele über 45 Minuten laufen und bee
   assert.equal(signal.aborted, false);
   t.mock.timers.tick(75 * 60000 - 1);
   assert.equal(signal.aborted, false);
+  assert.equal(failures.length, 0, "no attempt failure before the bound deadline");
   t.mock.timers.tick(1);
   assert.equal(signal.aborted, true);
   await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0]!.id, task.id);
+  assert.equal(failures[0]!.token, task.attemptToken);
+  const failure = failures[0]!.error;
   assert.equal((failure as { code: string }).code, "TASK_TIMEOUT");
   assert.equal(controller.active.size, 0);
 });
@@ -276,7 +285,7 @@ test("Die Regelprüfung einer Einzelkarte läuft über 15 Minuten und endet erst
   };
   let claimed = false;
   let signal: AbortSignal | undefined;
-  let failure: unknown;
+  const failures: { id: string; token: string; error: unknown }[] = [];
   const store = {
     heartbeat() {},
     advanceProject() {},
@@ -291,8 +300,8 @@ test("Die Regelprüfung einer Einzelkarte läuft über 15 Minuten und endet erst
       claimed = true;
       return { task, input: {} };
     },
-    fail: (_id: string, _token: string, error: unknown) => {
-      failure = error;
+    fail: (id: string, token: string, error: unknown) => {
+      failures.push({ id, token, error });
     },
   } as unknown as StudioStore;
   const adapter = {
@@ -316,9 +325,14 @@ test("Die Regelprüfung einer Einzelkarte läuft über 15 Minuten und endet erst
   assert.equal(signal.aborted, false);
   t.mock.timers.tick(30 * 60000 - 1);
   assert.equal(signal.aborted, false);
+  assert.equal(failures.length, 0, "no attempt failure before the bound deadline");
   t.mock.timers.tick(1);
   assert.equal(signal.aborted, true);
   await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(failures.length, 1);
+  assert.equal(failures[0]!.id, task.id);
+  assert.equal(failures[0]!.token, task.attemptToken);
+  const failure = failures[0]!.error;
   assert.equal((failure as { code: string }).code, "TASK_TIMEOUT");
   assert.match((failure as Error).message, /45 Minuten.*rules-editor/);
   assert.equal(controller.active.size, 0);

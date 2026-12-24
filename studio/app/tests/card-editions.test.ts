@@ -110,7 +110,18 @@ test("Entwicklung enthält offene und neue Entwürfe genau einmal, abgeschlossen
     ["Entwurf"],
   );
   entry.targetId = "card:neue-idee";
-  assert.equal(withDrafts(pool(base), data, "p").cards.length, 2);
+  entry.current = {
+    sketch: { ...sketch, targetId: entry.targetId, workingTitle: "Neue Idee" },
+  };
+  const cards = withDrafts(pool(base), data, "p").cards;
+  assert.equal(cards.length, 2);
+  assert.deepEqual(cards.find((card) => card.id === base.id), base);
+  const added = cards.find((card) => card.id === entry.targetId)!;
+  assert.equal(added.id, entry.targetId);
+  assert.equal(added.setId, base.setId);
+  assert.equal(added.origin, "draft");
+  assert.equal(added.title, entry.current.sketch.workingTitle);
+  assert.deepEqual(added.facts.sketch, entry.current.sketch);
 });
 test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getrennte Perspektiven und eine Zusammenführung", (t) => {
   const store = fixture();

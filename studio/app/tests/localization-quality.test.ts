@@ -57,7 +57,7 @@ test("Die formale Validierung erhält beide Texte und behauptet keine semantisch
         "While Boreas is the outermost ICE, it has +2 strength.\nEnd the run.",
     },
   };
-  const result = validateResult(review(texts));
+  const result = validateResult(review(structuredClone(texts)));
   assert.deepEqual(result.localizations, texts);
   assert.deepEqual(result.reviewDecisions, []);
   assert.equal(result.proposal, null);

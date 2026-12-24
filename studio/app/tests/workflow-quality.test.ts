@@ -2488,6 +2488,7 @@ test("Cancel überlebt Neustart und weder generischer Start noch Tick belebt den
     () => setup.store.snapshot().setProject!.action === "work",
   );
   command(setup.store, "cancel_project");
+  const cancelled = setup.store.snapshot();
   setup.store.close();
   const reopened = new StudioStore(
     setup.file,
@@ -2513,7 +2514,12 @@ test("Cancel überlebt Neustart und weder generischer Start noch Tick belebt den
   controller.tick();
   await settle(controller);
   assert.equal(team.inputs.length, before);
-  assert.equal(reopened.snapshot().setProject!.counts.cards, 0);
+  const current = reopened.snapshot();
+  assert.equal(current.setProject!.status, "cancelled");
+  assert.deepEqual(current.setProject!.project, cancelled.setProject!.project);
+  assert.deepEqual(current.run, cancelled.run);
+  assert.deepEqual(current.tasks, cancelled.tasks);
+  assert.equal(current.setProject!.counts.cards, 0);
 });
 
 test("Teilnamenspass und globaler pass schließen keine offenen Makrobefunde ohne konkrete Lösungsentscheidung", async (t) => {

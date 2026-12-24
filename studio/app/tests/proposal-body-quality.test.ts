@@ -59,7 +59,8 @@ test("SDK-Schema und alle Projekt-Envelopeparser nehmen 12001 bis einschließlic
   for (const length of [12_001, 18_000, 23_999, 24_000]) {
     const value = result(artifacts, length);
     assert.equal(validateResult(value), value);
-    assert.equal(artifactEnvelope(value).artifacts.length, 1);
+    const parsed = artifactEnvelope(value);
+    assert.deepEqual(parsed, artifacts);
     assert.equal(
       workPlanEnvelope(result({ kind: "work_plan", plan: {} }, length)).kind,
       "work_plan",

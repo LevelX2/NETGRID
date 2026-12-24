@@ -145,15 +145,22 @@ test("physical relocation preserves human approval, source and accepted checks",
 
 test("stale storage bindings fail before any state is changed", () => {
   const f = fixture(),
-    before = structuredClone(f.data);
+    before = structuredClone(f.data),
+    tasks = structuredClone([f.task, f.accepted]);
   f.payload.orders[0]!.expectedWorkspace = "C:/other";
   assert.throws(
     () =>
-      relocateStudioStorage(f.data, [f.task], f.configured, f.payload, "now"),
+      relocateStudioStorage(
+        f.data,
+        [f.task, f.accepted],
+        f.configured,
+        f.payload,
+        "now",
+      ),
     /Auftragsstand/,
   );
   assert.deepEqual(f.data, before);
-  assert.equal(f.task.status, "failed");
+  assert.deepEqual([f.task, f.accepted], tasks);
 });
 
 test("active work cannot be relocated", () => {
