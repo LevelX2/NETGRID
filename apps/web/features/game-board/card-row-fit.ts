@@ -75,10 +75,21 @@ export function cardRowCount(
 function lines(row: HTMLElement) {
   const reverse = getComputedStyle(row).flexWrap === "wrap-reverse";
   const bounds = row.getBoundingClientRect();
+  const rig = row.classList.contains("rigGroupCards");
   const edges = new Set<number>();
   for (const child of row.children) {
     const rect = child.getBoundingClientRect();
     if (!rect.width) continue;
+    // A drag and its reorder animation translate the cards in pixels. Measure
+    // their layout slots so the Rig keeps its scale under the player’s finger.
+    if (rig) {
+      const translate = getComputedStyle(child).translate;
+      if (translate !== "none") {
+        const [dx, dy = 0] = translate.split(" ").map(parseFloat);
+        rect.x -= dx!;
+        rect.y -= dy;
+      }
+    }
     // Measure slots, not scrollWidth. An instance marker or action badge
     // can extend beyond its card without taking any space in the row.
     if (

@@ -204,7 +204,7 @@ test("an open game page refreshes mode and profile selection on return", async (
   ).toBeVisible();
   await page.getByRole("button", { name: "Lui", exact: true }).click();
   await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele");
-  await page.getByRole("button", { name: "Profil", exact: true }).click();
+  await page.getByRole("button", { name: /Lui.*Profil/ }).click();
   await expect(
     page
       .locator(".accountPanel")
@@ -213,6 +213,8 @@ test("an open game page refreshes mode and profile selection on return", async (
   mode = "protected";
   signedIn = false; // A mode change revokes the old player session.
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  // Revoking the session returns the player to the games tab.
+  await page.getByRole("button", { name: "Account", exact: true }).click();
   await expect(
     page.getByLabel("Anmeldename", { exact: true }).first(),
   ).toBeVisible();
