@@ -465,7 +465,6 @@ function bankLoadEvent(
     stateVersionBefore: 0,
     stateVersionAfter: 1,
     turnSerial,
-    stateHashAfter: "fnv1a:bank-load",
     publicPayload: {
       actor: "runner",
       actionType: "activated_card_ability",

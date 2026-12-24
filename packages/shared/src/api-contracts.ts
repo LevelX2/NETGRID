@@ -685,7 +685,6 @@ export type ApiServerMessage =
         matchId?: string;
         side?: Side;
         stateVersionBefore?: number;
-        stateHashAfter?: string;
       };
     }
   | { type: "pong"; payload: { clientTime?: number; serverTime: number } };
@@ -697,7 +696,7 @@ export type ApiChronicleDeltaMessage = {
   };
   chronicle: {
     previousEventId: MatchEventId;
-    previousStateHash: StateHash;
+    previousHistoryRevision: number;
     previousEventCount: number;
     event: PublicGameEvent;
   };

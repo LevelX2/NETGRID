@@ -1,3 +1,4 @@
+import { hiddenTwin } from "@netgrid/engine/test-fixtures/hidden-information-twin";
 import type { CardInstanceId, GameState, Side } from "@netgrid/shared";
 
 export type HiddenStateVariant = {
@@ -35,6 +36,7 @@ export function hiddenStateVariants(
         held.definitionId,
       ];
     }),
+    ...concealedInstallationVariants(state, actor),
     variant("opponent deck order", (next) => {
       hiddenZones(next, actor).deck.reverse();
     }),
@@ -55,6 +57,41 @@ export function hiddenStateVariants(
       true,
     ),
   ];
+}
+
+/** Every concealed installation and one other card from the deck change places
+ * completely, instance and history included. A value that an earlier transition
+ * derived from the instance stays in the history, so the installation itself
+ * is compared separately. */
+function concealedInstallationVariants(
+  state: GameState,
+  actor: Side,
+): HiddenStateVariant[] {
+  if (actor === "corp") return [];
+  const published = JSON.stringify(
+    state.eventLog.map((event) => event.publicPayload),
+  );
+  const unnamed = (id: CardInstanceId) => !published.includes(`"${id}"`);
+  return state.corp.servers
+    .flatMap((server) => [...server.ice, ...server.root])
+    .filter((id) => !state.cardInstances[id]!.rezzed && unnamed(id))
+    .flatMap((installed) => {
+      const other = state.corp.rd.find(
+        (id) =>
+          unnamed(id) &&
+          state.cardInstances[id]!.definitionId !==
+            state.cardInstances[installed]!.definitionId,
+      );
+      return other
+        ? [
+            {
+              name: `concealed installation ${installed}`,
+              state: hiddenTwin(state, installed, other),
+              changesSeed: false,
+            },
+          ]
+        : [];
+    });
 }
 
 function hiddenZones(

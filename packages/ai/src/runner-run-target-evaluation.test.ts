@@ -400,7 +400,6 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
       type: "resolve_choice",
       stateVersionBefore: 7,
       stateVersionAfter: 8,
-      stateHashAfter: "hash-protocol-private-look",
       visibilityClass: "hidden_info_barrier",
       publicPayload: {
         actor: "runner",
@@ -417,7 +416,6 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
       type: "trash_accessed_card",
       stateVersionBefore: 8,
       stateVersionAfter: 9,
-      stateHashAfter: "hash-rd-root-trash",
       visibilityClass: "hidden_info_barrier",
       publicPayload: {
         actor: "runner",
@@ -4437,7 +4435,6 @@ function syntheticPublicEvent(
     type,
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${eventLabel}`,
     visibilityClass: "public",
     publicPayload,
   };

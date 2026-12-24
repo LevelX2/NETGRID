@@ -11,7 +11,7 @@ import {
   DEMO_DECKS,
   type GameState,
   type LegalAction,
-  type PublicGameEvent,
+  type GameEvent,
 } from "@netgrid/shared";
 import {
   moveCorpCardCopyToHq,
@@ -158,7 +158,7 @@ function resolveBreach(
   mode: "ai" | "keep-all" | "trash-first",
 ) {
   let state = initial;
-  const events: PublicGameEvent[] = [];
+  const events: GameEvent[] = [];
   const decisions: string[] = [];
   while (state.run) {
     const access = play(
@@ -166,7 +166,7 @@ function resolveBreach(
       offered(state, "runner", (a) => a.type === "access_card"),
     );
     state = access.state;
-    events.push(access.event);
+    events.push(access.state.eventLog.at(-1) as GameEvent);
     const input = nativeInput(state, "runner");
     const quote = input.playerView.run?.agendaImpactQuote;
     if (input.legalActions.some((a) => a.type === "trash_accessed_card"))
@@ -198,7 +198,7 @@ function resolveBreach(
     decisions.push(action.type);
     const resolution = play(state, action);
     state = resolution.state;
-    events.push(resolution.event);
+    events.push(resolution.state.eventLog.at(-1) as GameEvent);
   }
   const replay = replayEvents(initial, events);
   expect(replay.ok).toBe(true);

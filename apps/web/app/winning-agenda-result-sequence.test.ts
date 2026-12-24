@@ -229,7 +229,6 @@ function event(
     type: "action",
     stateVersionBefore: Math.max(0, stateVersionAfter - 1),
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${eventId}`,
     publicPayload: { actionType, ...payload },
   };
 }

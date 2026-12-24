@@ -263,7 +263,6 @@ describe("selfplay cycle 184 decision checkpoints", () => {
       type: "access_card",
       stateVersionBefore: input.playerView.stateVersion - 2,
       stateVersionAfter: input.playerView.stateVersion - 1,
-      stateHashAfter: "fnv1a:12345678",
       visibilityClass: "public" as const,
       publicPayload: {
         actor: "runner",

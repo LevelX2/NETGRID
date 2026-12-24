@@ -2091,7 +2091,7 @@ export class MultiplayerService {
         participants: privateParticipantDeckSetup(participantDecks),
       },
       eventLog: gameState.eventLog.map((event) =>
-        toEventRecord(matchId, event, false),
+        toEventRecord(matchId, event, false, 0),
       ),
       actionReceipts: [],
       undoSnapshots: [],
@@ -4719,7 +4719,14 @@ export class MultiplayerService {
       );
       advanceCardOrders(record, result.state);
       record.gameState = result.state;
-      record.eventLog.push(toEventRecord(input.matchId, result.event, barrier));
+      record.eventLog.push(
+        toEventRecord(
+          input.matchId,
+          result.event,
+          barrier,
+          record.spectatorHistoryRevision ?? 0,
+        ),
+      );
       const receipt = {
         idempotencyKey: input.idempotencyKey,
         matchId: input.matchId,
@@ -5818,9 +5825,10 @@ export class MultiplayerService {
         event,
         index,
         perspective,
+        stateHashAfter: record.eventLog[index]!.stateHashAfter,
         stateHashCheck: checks.byEventId[event.eventId] ?? {
           ok: false,
-          expected: event.stateHashAfter,
+          expected: record.eventLog[index]!.stateHashAfter,
           reason: "state_hash_check_missing",
           randomDrawCounters: [],
         },
@@ -7258,6 +7266,7 @@ export class MultiplayerService {
         winnerSide,
         nowIso,
         finalEngineStateHash,
+        record.spectatorHistoryRevision ?? 0,
       ),
     );
     this.finalizeGameResult(record);
@@ -7701,7 +7710,12 @@ export class MultiplayerService {
       traceRulesProfile: lobby.traceRulesProfile,
     };
     record.eventLog = gameState.eventLog.map((event) =>
-      toEventRecord(record.match.matchId, event, false),
+      toEventRecord(
+        record.match.matchId,
+        event,
+        false,
+        record.spectatorHistoryRevision ?? 0,
+      ),
     );
     record.stateSnapshots = [
       this.snapshotFor(
@@ -8066,7 +8080,14 @@ export class MultiplayerService {
     record.gameState = result.state;
     this.preparedAiDecisions.delete(record.match.matchId);
     this.aiFailures.delete(record.match.matchId);
-    record.eventLog.push(toEventRecord(record.match.matchId, event, barrier));
+    record.eventLog.push(
+      toEventRecord(
+        record.match.matchId,
+        event,
+        barrier,
+        record.spectatorHistoryRevision ?? 0,
+      ),
+    );
     record.match.matchVersion += 1;
     record.match.updatedAt = occurredAt;
     if (result.state.winner) this.finalizeFinishedMatch(record);
@@ -8841,13 +8862,14 @@ function timeExpiredEventRecord(
   winnerSide: Side,
   occurredAt: string,
   finalStateHash: string,
+  historyRevision: number,
 ): EventRecord {
   const event: PublicGameEvent = {
     eventId: stateVersion + 2,
     type: "time_expired",
     stateVersionBefore: stateVersion,
     stateVersionAfter: stateVersion,
-    stateHashAfter: finalStateHash,
+    historyRevision,
     publicPayload: {
       type: "time_expired",
       actionType: "time_expired",
@@ -8914,8 +8936,14 @@ function toEventRecord(
   matchId: string,
   event: GameEvent,
   barrier: boolean,
+  historyRevision: number,
 ): EventRecord {
-  return projectEngineEventToServerRecord(matchId, event, barrier);
+  return projectEngineEventToServerRecord(
+    matchId,
+    event,
+    barrier,
+    historyRevision,
+  );
 }
 
 function replayIndexEntryFor(
@@ -9157,6 +9185,7 @@ function replayTimelineStepFor(input: {
   event: PublicGameEvent;
   index: number;
   perspective: ReplayPerspective;
+  stateHashAfter: string;
   stateHashCheck: ReplayStateHashCheck & { randomDrawCounters: number[] };
 }): ReplayTimelineStep {
   const { event, stateHashCheck } = input;
@@ -9180,7 +9209,7 @@ function replayTimelineStepFor(input: {
       : {}),
     stateVersionBefore: event.stateVersionBefore,
     stateVersionAfter: event.stateVersionAfter,
-    stateHashAfter: event.stateHashAfter,
+    stateHashAfter: input.stateHashAfter,
     stateHashCheck,
     visibilityClass: event.visibilityClass ?? "public",
     hiddenInfoBarrier: event.visibilityClass === "hidden_info_barrier",

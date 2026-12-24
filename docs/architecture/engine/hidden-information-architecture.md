@@ -1,0 +1,152 @@
+# Verdeckte Spielinformationen
+
+Stand: 2026-12-24
+
+NETGRID ist ein Spiel mit verdeckten Informationen. Dieses Dokument legt fest,
+welche Angaben die Engine veröffentlicht, wie öffentliche Bezeichner entstehen
+und verfallen und welche Schicht dafür verantwortlich ist.
+
+## Leitsatz
+
+Zwei Stellungen, die ein Spieler nach den Regeln nicht unterscheiden kann,
+erzeugen für ihn dieselbe Ausgabe. Das gilt für jede Angabe: Ansicht, Angebote,
+Kennungen, Beschriftungen, Prüfsummen, Fehlermeldungen und Ereignisse.
+
+Es genügt nicht, Titel und Definition einer verdeckten Karte auszulassen. Auch
+ein Wert, der aus der Karte berechnet ist, verrät sie. Kartenkennungen und
+Deckinhalte haben einen kleinen, bekannten Wertebereich. Ein Hash darüber lässt
+sich durch Ausprobieren umkehren und ist deshalb keine Verschleierung.
+
+## Fünf Arten von Wissen
+
+| Wissen | Beispiel | Träger |
+| --- | --- | --- |
+| Vollständiger Zustand | Reihenfolge von R&D, Definition jeder Karte, Seed, StateHash | `GameState`, privates Journal, Speicher, Replay |
+| Wissen eines Spielers | eigene Hand, vom Runner angesehene Karte | `PlayerView` und `privatePayload` dieser Seite |
+| Öffentliches Wissen | offene Karte, Creditstand, „eine Karte liegt verdeckt in Remote 1“ | `publicPayload`, beide Ansichten |
+| Öffentliche Wiedererkennung | „dieselbe verdeckte Karte wie vorhin“ | `PublicInstallationRef` |
+| Eigene Schlussfolgerung | „vermutlich eine Agenda“ | Mensch, `BeliefState` der KI |
+
+## Was intern bleibt
+
+- `CardInstanceId` einer Karte, die der Empfänger nicht kennt.
+- `stateHashAfter` und jeder andere Wert über den vollständigen Zustand. Er
+  umfasst Seed und verdeckte Karten. Engine, Speicher, Replay und die
+  serverseitige Chronik verwenden ihn weiter. Der `finalStateHash` erscheint
+  erst nach Partieende.
+- Kennung und Hash des gegnerischen Decks. Ein Hash über eine bekannte
+  Deckliste bestimmt das Deck. Den Namen zeigt der Server nur bei KI-Gegnern.
+- Der Seed. Die KI erhält nur `aiVariationKey(seed)`.
+
+## Öffentliche Referenz einer Installation
+
+Jeder Spieler sieht am Tisch, dass eine bestimmte verdeckte Karte noch dieselbe
+ist. Dafür vergibt die Engine eine `PublicInstallationRef` im Format
+`installed-position-v2:<Nummer>`. Einziger Besitzer ist
+[`game/state/public-installation.ts`](../../../packages/engine/src/game/state/public-installation.ts).
+
+| Vorgang | Wirkung auf die Referenz |
+| --- | --- |
+| Karte wird installiert | Am Ende des Übergangs erhält sie die nächste freie Nummer. Mehrere neue Karten folgen der sichtbaren Brettreihenfolge. |
+| Rez, Derez, Marker, Expose, Zugriff ohne Folgen | bleibt |
+| Offen ausgeführte Umordnung | bleibt, weil beide Spieler zusehen |
+| Karte verlässt die Installation | endet in `removeFromAllZones`; eine neue Installation erhält eine neue Nummer |
+| Umordnung, bei der der Runner wegsieht | endet für alle beteiligten verdeckten Karten (`concealInstallationOrder`). Eine einzelne verdeckte Karte bleibt durch Ausschluss erkennbar und behält ihre Referenz. |
+
+Die Nummer sagt nur, wann eine Installation öffentlich entstand. Sie wird nie
+aus Karte, Definition, früherer Zone oder Zufall berechnet und nicht neu
+vergeben. Der Zähler gehört zum `GameState`. Undo und Replay erzeugen daher
+dieselben Nummern.
+
+Verdeckte Karten in Ansichten und Angeboten tragen weiterhin ihren aktuellen
+Slot, zum Beispiel `hr1.r0`. Der Slot adressiert ein Ziel. Die
+Installationsreferenz erkennt eine Karte wieder.
+
+## Rechtmäßig erworbenes Wissen
+
+Ein Spieler verliert nichts, was er regelgerecht erfahren hat. Zugriff und
+Expose nennen die Karte in einem Ereignis an den berechtigten Spieler. Es
+bindet die Beobachtung an die öffentliche Position. `BeliefState` und
+Chronik lesen das Wissen von dort. Endet die Referenz, gehört das Wissen zu
+keiner bestimmten verdeckten Karte mehr. Ein Ersatz erbt es nicht.
+
+## Kartenkennungen je Partie
+
+In Partien Mensch gegen Mensch ist der Seed geheim. Dort vergibt
+[`card-instance-id.ts`](../../../packages/engine/src/game/state/card-instance-id.ts)
+Rangnummern in einer mit dem Seed verschlüsselten Reihenfolge. Die Kennung einer
+aufgedeckten Karte verrät weder Definition noch Zahl der Kopien. Die Vergabe
+verbraucht keinen Spielzufall.
+
+Partien gegen die KI, Simulationen und Szenarien verwenden einen angegebenen
+Seed. Sie behalten den lesbaren Schlüssel aus Seite, Definition und Kopie. Auch
+dort veröffentlicht die Engine keine Kennung einer verdeckten Karte.
+
+## Verantwortung der Schichten
+
+| Schicht | Aufgabe |
+| --- | --- |
+| Rules Engine | entscheidet als einzige, wer was weiß. Sie erzeugt Referenzen, Ansichten, Angebote und getrennte öffentliche und private Ereignisdaten. |
+| `concealed-references.ts` | ersetzt in Angeboten und Choices eines Spielers jede Kennung einer für ihn verdeckten Karte durch deren Slot |
+| `concealed-reference-guard.ts` | lehnt einen Übergang ab, dessen öffentliches Ereignis eine verdeckte Karte nennt |
+| Server | liefert nur Projektionen der Engine. Ereignisse erkennt er an Nummer und `historyRevision`, nicht am StateHash. |
+| Webclient | zeigt an, was er erhält, und leitet nichts aus Kennungen ab |
+| KI | erhält dieselben Daten wie ein Mensch auf ihrer Seite. `BeliefState` zieht daraus Schlüsse. |
+| Lokale Analyse | `testOnlyGameState`, Checkpoints und Debugansichten dürfen den ganzen Zustand lesen, liefern ihn aber nie an einen Spieler. |
+
+Der Wächter bricht ab und bereinigt nichts. Schlägt er an, ist der Erzeuger
+des Ereignisses zu korrigieren.
+
+## Ereignisse nach einem Undo
+
+Eine bestätigte Rücknahme gibt Ereignisnummern wieder frei. Der Server erhöht
+dabei `historyRevision` und vermerkt sie an jedem neuen Ereignis. Ereignisnummer
+und Revision bestimmen ein Ereignis eindeutig. Chronik-Delta, Zuschauer und
+bestätigte Anzeigen im Browser verwenden dieses Paar.
+
+## Regeln für neue Karten und Mechaniken
+
+1. Nenne im `publicPayload` eine verdeckte Karte nur über Server, Bereich,
+   Position oder `installedPositionKey`. Private Ziele gehören in den
+   `privatePayload` der berechtigten Seite.
+2. Veröffentliche keinen aus einer verdeckten Karte berechneten Wert. Das gilt
+   auch für Hash, Aktionskennung, Anzahl passender Ziele und Beschriftung.
+3. Biete Ziele mit neutralem Text an. „Nicht trashen“ darf nicht nur dann anders
+   heißen, wenn die Karte trashbar ist.
+4. Verlässt eine Karte ihre Installation, benutze `removeFromAllZones`.
+5. Ordnet eine Karte verdeckte Karten um, entscheide am Kartentext, ob der
+   Gegner zusieht. Nur bei verdeckter Umordnung folgt `concealInstallationOrder`.
+6. Ergänze einen Zwillingstest, wenn die Mechanik verdeckte Karten berührt.
+
+## Zwillingstest
+
+`hiddenTwin` tauscht zwei Karten vollständig, einschließlich Kennung und
+Vorgeschichte. Danach folgt in beiden Stellungen dieselbe öffentliche Handlung.
+`playerOutput` liefert alles, was ein Spieler erhält. Beide Ausgaben müssen
+gleich sein. Zwei Dinge sind dabei wichtig:
+
+- Karten vertauschen, nicht nur Definitionen. Sonst bleiben abgeleitete Werte
+  gleich und der Test ist blind.
+- Die Handlung erst nach dem Tausch ausführen. Ein früher berechneter Wert
+  stünde sonst unverändert im Verlauf.
+
+| Test | Umfang |
+| --- | --- |
+| `hidden-information-boundary.test.ts` | Paare, Kopien, Lebenszyklus, Expose, Zugriff, Umordnung, Runner-Ressourcen, Wiederholung |
+| `public-installation.test.ts`, `card-instance-id.test.ts`, `concealed-reference-guard.test.ts` | einzelne Verträge |
+| `ai-decision-input-hidden-state.native.test.ts` | KI-Eingaben und Entscheidungen |
+| `multiplayer.test.ts` („whichever card the Corp installs“) | Spielerdaten, Reconnect und Undo im Server |
+| `random-play.test.ts` | jede verdeckte Installation in Zufallspartien |
+
+## Bekannte Grenzen
+
+- **Ablauf der Fenster.** Die Engine öffnet manche Run-Fenster nur, wenn der
+  Gegner darin handeln kann. Ein Halt verrät dann, dass eine passende verdeckte
+  Karte liegt. Betroffen sind vor allem Rez vor dem Zugriff und Karten wie
+  Dr. Dreff oder Glacier. Umgekehrt erkennt die Corp bei einem Zugriff auf R&D,
+  ob der Runner eine Wahl hat. Der manuelle Fensterhalt ändert das nicht, weil er
+  nur an geöffneten Fenstern hält.
+- **Wiedererkennung einer bekannten Karte.** Eine Karte aus HQ oder R&D, die der
+  Runner gesehen hat, trägt bei jedem späteren Zugriff dieselbe Kennung. Bei
+  mehreren gleichen Kopien erkennt ein veränderter Client damit, ob es dasselbe
+  Exemplar ist. Dagegen helfen nur eigene Kennungen je Betrachter.

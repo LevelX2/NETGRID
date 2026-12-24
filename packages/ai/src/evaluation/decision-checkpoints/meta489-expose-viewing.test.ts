@@ -1,3 +1,4 @@
+import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -26,8 +27,10 @@ import { runnerExposeInformationSignals } from "../../runner/expose-information/
 import { applyPostSetupDeckOrder } from "./post-setup-deck-order.test-support";
 
 const read = (name: string) =>
-  JSON.parse(
-    readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"),
+  withApproachedInstallations(
+    JSON.parse(
+      readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"),
+    ),
   );
 const root = expectedPlanId("runner.pressure_central", "central:hq");
 const SMARTEYE = 277;
@@ -327,7 +330,7 @@ describe("native expose-viewing continuation (SP-472)", () => {
       ];
     if (boundary === "target")
       p.runnerExposeInformationMemory = [
-        { ...remembered, targetIceInstanceId: "different_ice" },
+        { ...remembered, iceInstallation: "different_ice" },
       ];
     if (boundary === "version")
       p.runnerExposeInformationMemory = [

@@ -692,7 +692,6 @@ function event(
     type,
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `hash-${stateVersionAfter}` as StateHash,
     publicPayload,
   };
 }

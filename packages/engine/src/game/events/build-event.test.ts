@@ -272,9 +272,21 @@ describe("game event builder", () => {
         label: "Kostenfenster geöffnet.",
         runnerCostPenaltySupportWindowOpened: true,
         runnerCostPenaltySupportWindowId: 1,
+      });
+      // The action ID may bind a concealed card: only the payer receives it.
+      const originActionId = {
         runnerCostPenaltySupportOriginalActionId:
           next.runnerCostPenaltySupportWindow.originalActionId,
-      });
+      };
+      expect(event.publicPayload).not.toMatchObject(originActionId);
+      const payer = legalAction.side;
+      const opponent = payer === "corp" ? "runner" : "corp";
+      expect(toPublicEventForSide(event, payer).publicPayload).toMatchObject(
+        originActionId,
+      );
+      expect(
+        toPublicEventForSide(event, opponent).publicPayload,
+      ).not.toMatchObject(originActionId);
     },
   );
 

@@ -447,7 +447,7 @@ export function runnerRunExposeViewingBinding(
   const memory = previous?.runnerExposeInformationMemory?.find(
     (record) =>
       record.sourceCardInstanceId === source &&
-      record.targetIceInstanceId === target &&
+      record.iceInstallation === finish.payload?.approachedIceInstallation &&
       record.serverId === run?.attackedServerId &&
       record.selectedAtStateVersion + 1 === input.playerView.stateVersion,
   );

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./test-fixtures/hidden-information-twin": "./src/test-fixtures/hidden-information-twin.ts",
     "./test-fixtures/synthetic-card-definition-id": "./src/test-fixtures/synthetic-card-definition-id.ts",
     "./test-fixtures/rules-scenarios": "./src/game/engine-runtime-internal/test-rules-scenarios.ts"
   },

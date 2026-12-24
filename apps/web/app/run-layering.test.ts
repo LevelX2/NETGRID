@@ -332,7 +332,7 @@ describe("run window layering", () => {
       type: "access_card",
       stateVersionBefore: eventId - 1,
       stateVersionAfter: eventId,
-      stateHashAfter: "test",
+      historyRevision: 0,
       publicPayload: {
         actionType: "access_card",
         actor: "runner" as const,

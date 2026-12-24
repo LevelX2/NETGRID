@@ -187,7 +187,6 @@ it("does not combine income across a payment, an event gap, another source, priv
     type: "resolve_choice",
     stateVersionBefore: id - 1,
     stateVersionAfter: id,
-    stateHashAfter: "test",
     turnSerial: 3,
     publicPayload: {
       actor: "corp",

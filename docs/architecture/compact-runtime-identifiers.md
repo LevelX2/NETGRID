@@ -27,8 +27,10 @@ Schlüsseltyp. Remotes werden als `r1`, `r2` und entsprechend ihrer
 fortlaufenden Nummer adressiert.
 
 Beim Deckaufbau erzeugt die Engine den Instanzschlüssel aus Seite,
-numerischer Kartendefinition und Kopienummer. Aktionen binden Quelle und
-Ziele über diese Referenzen. Der WebSocket überträgt die side-sichere
+numerischer Kartendefinition und Kopienummer. In Partien Mensch gegen Mensch
+ist der Schlüssel stattdessen eine Rangnummer in einer mit dem geheimen Seed
+bestimmten Reihenfolge und verrät keine dieser Angaben. Aktionen binden Quelle
+und Ziele über diese Referenzen. Der WebSocket überträgt die side-sichere
 Projektion.
 [Instanzvergabe](../../packages/engine/src/game/state/card-instance-id.ts)
 
@@ -74,6 +76,7 @@ prüfen die anschließenden Übergänge mit dem aktuellen Engine-Vertrag.
 | `CardDefinitionId`                          | Feste positive Ganzzahl pro Regelkarte. In der CardSpec verankert, über alle Sets einschließlich System-, Katalog- und Testkarten eindeutig. Releasefilter behalten dieselben Nummern.               |
 | `CardInstanceId`                            | Kompakter Base36-Schlüssel pro Kartenexemplar einer Partie. In SQLite referenzieren Kartenlisten die Zeilenposition.                                                                                |
 | Verdeckter Kartenslot                       | Position in der sichtbaren Zone mit eigenem Präfix. Die Engine bindet die Position an das aktuelle Angebot.                                           |
+| `PublicInstallationRef`                     | `installed-position-v2:<n>`, fortlaufend je Partie. Erkennt eine installierte Corp-Karte öffentlich wieder. [Lebenszyklus](engine/hidden-information-architecture.md#öffentliche-referenz-einer-installation) |
 | Adressierbare Fähigkeit                     | Feste positive Nummer im Fähigkeitsregister. Eine Instanzbindung verwendet Quelleninstanz und Fähigkeitsnummer.                                                                                    |
 | `MatchActionId`                             | Laufende positive Nummer im projizierten LegalAction-Satz einer Seite und StateVersion. Die Einreichung beim Server bindet auch Match und MatchVersion.                                             |
 | `ChoiceId`, `ChoiceOptionId`                | Nummer der geöffneten Choice innerhalb der Partie und Nummer einer Option innerhalb dieser Choice. Reihenfolge und fachlicher Wert der Option sind eigene Eigenschaften.                             |

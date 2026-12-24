@@ -16,11 +16,17 @@ import {
   hashState,
   replayEvents,
 } from "../../../packages/engine/src";
+import {
+  exchangeReferences,
+  hiddenTwin,
+  playerOutput,
+} from "../../../packages/engine/src/test-fixtures/hidden-information-twin";
 
 /**
  * Plays random but reproducible games, with the standard decks and with decks
  * mixed from all cards. The engine must always let a side act and must execute
- * what it offers. For a wider search set NETGRID_RANDOM_PLAY_GAMES and, for
+ * what it offers. A face-down installation must look the same to the Runner
+ * whichever card the Corp chose. For a wider search set NETGRID_RANDOM_PLAY_GAMES and, for
  * other games, NETGRID_RANDOM_PLAY_FIRST.
  */
 const GAMES = Number(process.env.NETGRID_RANDOM_PLAY_GAMES ?? 20);
@@ -156,6 +162,63 @@ const hasCombinedSelection = (state: GameState) =>
   state.pendingChoice!.corpIceRezPayment !== undefined ||
   state.pendingChoice!.traceCorpPayment !== undefined;
 
+/** Repeats a face-down installation with another card from the deck in the same
+ * place of the hand and compares everything the Runner receives. */
+function compareConcealedInstall(
+  before: GameState,
+  after: GameState,
+  offer: LegalAction,
+  where: string,
+): number {
+  const installed = offer.payload?.cardId;
+  if (
+    offer.side !== "corp" ||
+    offer.type !== "install_card" ||
+    typeof installed !== "string" ||
+    !before.corp.hq.includes(installed) ||
+    !faceDown(after, installed)
+  )
+    return 0;
+  const known = JSON.stringify(playerOutput(before, "runner"));
+  if (known.includes(`"${installed}"`)) return 0;
+  for (const other of before.corp.rd) {
+    if (
+      known.includes(`"${other}"`) ||
+      installKind(before, other) !== installKind(before, installed) ||
+      before.cardInstances[other]!.definitionId ===
+        before.cardInstances[installed]!.definitionId
+    )
+      continue;
+    const twin = applyAction(hiddenTwin(before, installed, other), {
+      matchId: before.matchId,
+      side: "corp",
+      actionId: exchangeReferences(offer.actionId, installed, other),
+      clientKnownStateVersion: before.stateVersion,
+    });
+    // A region is rezzed at once.
+    if (!twin.ok || !faceDown(twin.state, other)) continue;
+    expect(playerOutput(twin.state, "runner"), where).toEqual(
+      playerOutput(after, "runner"),
+    );
+    return 1;
+  }
+  return 0;
+}
+
+const faceDown = (state: GameState, id: string) =>
+  !state.cardInstances[id]!.rezzed && !state.cardInstances[id]!.faceup;
+const typeOfCard = new Map(
+  playableCards.map((card) => [Number(card.catalogCardId), card.type]),
+);
+/** The rules place these kinds differently: ICE in front of a fort, agendas
+ * and assets instead of each other, upgrades beside them. */
+const installKind = (state: GameState, id: string) => {
+  const type = typeOfCard.get(state.cardInstances[id]!.definitionId);
+  return type === "agenda" ? "asset" : type;
+};
+
+let comparedInstalls = 0;
+
 function act(state: GameState, random: Random, where: string): GameState {
   const offers = (["corp", "runner"] as const).flatMap((side) =>
     getLegalActions(state, side),
@@ -179,7 +242,15 @@ function act(state: GameState, random: Random, where: string): GameState {
       },
       { publicEventsMode: "latest" },
     );
-    if (result.ok) return result.state;
+    if (result.ok) {
+      comparedInstalls += compareConcealedInstall(
+        state,
+        result.state,
+        offer,
+        where,
+      );
+      return result.state;
+    }
     failure = result.error.message;
   }
   throw Error(
@@ -230,3 +301,7 @@ it.each(games)(
   (game) => playGame(game, "mix-play", mixDeck),
   60_000,
 );
+
+it("compared face-down installations in these games", () => {
+  expect(comparedInstalls).toBeGreaterThan(GAMES);
+});

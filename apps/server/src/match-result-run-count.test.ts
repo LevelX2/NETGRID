@@ -13,7 +13,7 @@ import { publicEventHistorySummary } from "./public-event-history";
 
 function successes(state: GameState) {
   const eventLog = state.eventLog.map((event) =>
-    projectEngineEventToServerRecord(state.matchId, event, false),
+    projectEngineEventToServerRecord(state.matchId, event, false, 0),
   );
   return publicEventHistorySummary({ eventLog }).successfulRunCount;
 }

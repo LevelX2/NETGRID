@@ -112,7 +112,6 @@ function event(
     type: "action",
     stateVersionBefore: eventId - 1,
     stateVersionAfter: eventId,
-    stateHashAfter: `hash:${eventId}`,
     publicPayload,
   };
 }

@@ -48,8 +48,13 @@ import {
   validateChoiceAction,
 } from "./choices/choice-validation";
 import { buildEvent } from "./events/build-event";
+import { assertNoConcealedCardReference } from "./events/concealed-reference-guard";
 import { findCurrentLegalAction } from "./legal-actions";
 import { cloneGameStateForAction } from "./apply-action-state";
+import {
+  settlePublicInstallations,
+  withPublicInstallations,
+} from "./state/public-installation";
 import { hashState } from "./hash";
 import { bindMatchActionOffer } from "./player-offer";
 import { withActionRandomHistory } from "./state/draw-random";
@@ -333,6 +338,7 @@ function performLegalActionTransition(
 
   if (!quoteOnly) openTrashedProgramReserveChoice(next, legalAction);
   settleActingSide(next);
+  settlePublicInstallations(next);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;
@@ -362,7 +368,8 @@ function applyLegalAction(
   );
   if (choiceError) return fail(state, "ERR_INVALID_CHOICE", choiceError);
 
-  const next = cloneGameStateForAction(state);
+  const previous = withPublicInstallations(state);
+  const next = cloneGameStateForAction(previous);
   const before = state.stateVersion;
 
   try {
@@ -394,7 +401,7 @@ function applyLegalAction(
     before,
     next.stateVersion,
     stateHash,
-    state,
+    previous,
     next,
     legalAction,
     playerAction,
@@ -402,6 +409,7 @@ function applyLegalAction(
   next.eventLog.push(event);
 
   try {
+    assertNoConcealedCardReference(next, event);
     return {
       ok: true,
       state: next,

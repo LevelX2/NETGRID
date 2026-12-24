@@ -1,3 +1,4 @@
+import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { readFileSync } from "node:fs";
@@ -12,12 +13,12 @@ import {
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
 
 function checkpoint(name: "g10-d129" | "g27-d112") {
-  const fixture = JSON.parse(
+  const fixture = withApproachedInstallations(JSON.parse(
     readFileSync(
       new URL(`./fixtures/meta489-${name}.json`, import.meta.url),
       "utf8",
     ),
-  );
+  ));
   expect(Object.values(fixture.validation)).toEqual(Array(9).fill(true));
   const input = {
     ...fixture.input,

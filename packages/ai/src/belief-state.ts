@@ -1474,7 +1474,7 @@ function positionInvalidatesKey(
     // protecting R&D. Actual board conceal/reorder still invalidates below.
     if (
       event.hiddenZoneMutation?.changesRd === true &&
-      /^rd:(?:installed-position-v1:|ice:|root:)/.test(key)
+      /^rd:(?:installed-position-v\d+:|ice:|root:)/.test(key)
     )
       return false;
     return event.serverId ? key.startsWith(`${event.serverId}:`) : true;

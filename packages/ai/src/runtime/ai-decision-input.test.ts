@@ -32,7 +32,6 @@ function publicEvent(index: number): PublicGameEvent {
     type: "test_event",
     stateVersionBefore: index,
     stateVersionAfter: index + 1,
-    stateHashAfter: `hash-${index}`,
     publicPayload: {},
   };
 }

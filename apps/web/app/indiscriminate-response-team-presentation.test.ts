@@ -44,7 +44,6 @@ function outcome(payload: PublicGameEvent["publicPayload"]): PublicGameEvent {
     type: "resolve_choice",
     stateVersionBefore: 73,
     stateVersionAfter: 74,
-    stateHashAfter: "fnv1a:irt-result",
     publicPayload: {
       actor: "corp",
       actionType: "resolve_choice",

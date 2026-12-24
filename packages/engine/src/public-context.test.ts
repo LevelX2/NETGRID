@@ -396,9 +396,11 @@ describe("publicContextForAction", () => {
       },
       cardInstances: {
         hidden_ice_a: {
+          publicInstallation: "installed-position-v2:4",
           zone: { side: "corp", zone: "serverIce", serverId: "r1" },
         },
         hidden_ice_b: {
+          publicInstallation: "installed-position-v2:5",
           zone: { side: "corp", zone: "serverIce", serverId: "r1" },
         },
       },
@@ -455,7 +457,7 @@ describe("publicContextForAction", () => {
     expect(installed).toMatchObject({
       serverId: "r1",
       installPlacement: "ice",
-      installedPositionKey: expect.stringMatching(/^installed-position-v1:/),
+      installedPositionKey: "installed-position-v2:4",
     });
     expect(rezzed.installedPositionKey).toBe(installed.installedPositionKey);
     expect(trashed.installedPositionKey).toBe(installed.installedPositionKey);

@@ -54,7 +54,6 @@ function checkpoint(
     type: "access_card",
     stateVersionBefore: state.stateVersion - 1,
     stateVersionAfter: state.stateVersion,
-    stateHashAfter: "fnv1a:10f84158",
     turnSerial: priorDamageAtThisRemote ? turnSerial - 6 : turnSerial,
     visibilityClass: "private_to_side",
     publicPayload: {

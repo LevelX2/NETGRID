@@ -1,3 +1,4 @@
+import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
@@ -13,8 +14,10 @@ import { resolvePlanBoundRunnerRunProgramSearchChoice } from "../../runner/run-w
 const sourceId = "c1o9";
 const root = expectedPlanId("runner.contest_remote", "remote:r1");
 const read = (name: string) =>
-  JSON.parse(
-    readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"),
+  withApproachedInstallations(
+    JSON.parse(
+      readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"),
+    ),
   );
 
 function nativeInput() {

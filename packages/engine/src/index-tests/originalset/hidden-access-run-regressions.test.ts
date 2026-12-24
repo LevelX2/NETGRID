@@ -742,9 +742,18 @@ describe("Originalset Spotcheck 2026-05-15 Hidden/Access/Trace Nachtest", () => 
     expect(exposeState.pendingChoice?.source).toContain(
       "hidden_zone.successful_run_fort_ice_reorder",
     );
+    // The Runner is offered positions, never the concealed instances.
+    const offered = JSON.stringify(
+      getPlayerView(exposeState, "runner").pendingChoice,
+    );
+    expect(offered).not.toContain(firstIceId);
+    expect(offered).not.toContain(secondIceId);
+    const positionOf = (iceId: string) =>
+      exposeState.pendingChoice!.options.find(({ value }) => value === iceId)!
+        .id;
     exposeState = applyChoices(exposeState, "runner", [
-      `card_${secondIceId}`,
-      `card_${firstIceId}`,
+      positionOf(secondIceId),
+      positionOf(firstIceId),
     ]);
     expect(exposeState.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenZoneBarrier: true,

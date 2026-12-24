@@ -264,7 +264,6 @@ function publicEvent(
     type: String(publicPayload.actionType ?? "resolve_choice"),
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${String(stateVersionAfter).padStart(8, "0")}`,
     publicPayload,
   };
 }

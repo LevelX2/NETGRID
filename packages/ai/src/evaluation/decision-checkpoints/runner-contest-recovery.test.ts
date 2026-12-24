@@ -474,7 +474,6 @@ describe("Runner contest recovery", () => {
         stateVersionBefore: 177,
         stateVersionAfter: 178,
         turnSerial: 28,
-        stateHashAfter: "fnv1a:d0000000",
         visibilityClass: "public",
         publicPayload: {
           actor: "corp",
@@ -491,7 +490,6 @@ describe("Runner contest recovery", () => {
         stateVersionBefore: 178,
         stateVersionAfter: 179,
         turnSerial: 28,
-        stateHashAfter: "fnv1a:d0000001",
         visibilityClass: "public",
         publicPayload: {
           actor: "corp",
@@ -616,7 +614,6 @@ describe("Runner contest recovery", () => {
           stateVersionBefore: before,
           stateVersionAfter: before + 1,
           turnSerial: beforeTurn,
-          stateHashAfter: "fnv1a:ab000001",
           visibilityClass: "hidden_info_barrier",
           publicPayload: {
             actor: "runner",
@@ -635,7 +632,6 @@ describe("Runner contest recovery", () => {
           stateVersionBefore: before + 1,
           stateVersionAfter: view.stateVersion,
           turnSerial: beforeTurn + 1,
-          stateHashAfter: "fnv1a:ab000002",
           visibilityClass: "public",
           publicPayload: {
             actor: "corp",

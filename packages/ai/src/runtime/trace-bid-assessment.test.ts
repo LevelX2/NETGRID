@@ -530,7 +530,6 @@ function runnerHqLookEvent(
     type: "resolve_choice",
     stateVersionBefore: Math.max(0, stateVersion - 1),
     stateVersionAfter: stateVersion,
-    stateHashAfter: "hash-runner-known-hq-payoff",
     visibilityClass: "hidden_info_barrier",
     publicPayload: {
       actor: "runner",
