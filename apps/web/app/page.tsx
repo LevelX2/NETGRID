@@ -3739,6 +3739,7 @@ function GamePage({
                 publicReporting,
                 privateDiagnostics,
                 match: {
+                  matchId: payload.matchId,
                   matchVersion: payload.matchVersion,
                   stateVersion: payload.playerView.stateVersion,
                 },

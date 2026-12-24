@@ -679,11 +679,22 @@ describe("closed account HTTP API", () => {
       tokenSalt: "issue-http-test-salt",
       passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
     });
-    await accountAuth.bootstrapAdmin({
+    const admin = await accountAuth.bootstrapAdmin({
       loginName: "admin",
       displayName: "Admin",
       password: ADMIN_PASSWORD,
     });
+    const accountStatistics = new AccountMatchStatisticsService();
+    const matchId = "match_0123456789abcdef";
+    const foreignId = "match_abcdef0123456789";
+    for (const id of [matchId, foreignId]) {
+      await accountStatistics.bindAuthenticatedParticipant({
+        accountId: id === matchId ? admin.account.accountId : "other-account",
+        matchId: id,
+        participantSlot: "player_a",
+        bindingSource: "authenticated_create",
+      });
+    }
     const posted: { title: string; body: string }[] = [];
     let now = Date.parse("2026-12-21T12:00:00.000Z");
     const handle = createNetgridHttpServer(
@@ -691,6 +702,7 @@ describe("closed account HTTP API", () => {
       {
         deploymentConfig,
         accountAuth,
+        accountStatistics,
         issueReporter: new IssueReporter(
           ":memory:",
           "123",
@@ -717,6 +729,7 @@ describe("closed account HTTP API", () => {
       );
       const match = {
         area: "game",
+        matchId,
         webBuild: "12469",
         matchVersion: 327,
         stateVersion: 298,
@@ -743,6 +756,12 @@ describe("closed account HTTP API", () => {
       expect(preview.status).toBe(200);
       const { lines } = (await preview.json()) as { lines: string[] };
       expect(lines).toContain("Bereich · Aktives Spiel");
+      expect(lines).toContain("Partie: " + matchId);
+      const foreign = { ...match, matchId: foreignId };
+      const foreignPreview = await request("/preview", foreign);
+      expect(await foreignPreview.json()).toEqual({
+        lines: lines.filter((line) => !line.startsWith("Partie: ")),
+      });
       expect(lines).toContain("Web build 12469 (vom Client gemeldet)");
       expect(lines.join("\n")).toMatch(
         /match version 327 · state version 298 \(vom Client gemeldet/,
@@ -794,7 +813,7 @@ describe("closed account HTTP API", () => {
         lines: string[];
       };
       expect(missingLines.join("\n")).not.toMatch(
-        /Web build|match version|state version/,
+        /Partie:|Web build|match version|state version/,
       );
       now += 11 * 60 * 1000;
       expect(
@@ -807,9 +826,18 @@ describe("closed account HTTP API", () => {
         ).status,
       ).toBe(200);
       expect(posted[1]!.body).not.toMatch(
-        /Web build|match version|state version/,
+        /Partie:|Web build|match version|state version/,
       );
       for (const line of missingLines) expect(posted[1]!.body).toContain(line);
+      now += 11 * 60 * 1000;
+      const response = await request("", {
+        ...foreign,
+        text: "Meldung mit fremder Partie.",
+        confirmed: true,
+      });
+      expect(response.status).toBe(200);
+      expect(posted[2]!.body).not.toContain("Partie:");
+      expect(posted[2]!.body).not.toContain(foreignId);
     } finally {
       await handle.close();
     }

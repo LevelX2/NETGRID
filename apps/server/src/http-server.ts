@@ -1241,6 +1241,7 @@ export class NetgridRealtimeServer {
     const failure = this.service.aiFailure(context.matchId);
     const delivery = this.issueReporter?.automatic(code, {
       ...issue,
+      matchId: context.matchId,
       ...(failure ? { failureSite: failure.site } : {}),
     });
     if (!failure) return;
@@ -2874,18 +2875,25 @@ async function routeHttp(
       } catch {
         return sendJson(response, 400, accountRequestRejectedPayload());
       }
-      const { diagnosticReference, ...publicInput } = input;
+      const { diagnosticReference, matchId, ...publicInput } = input;
+      const participant =
+        typeof matchId === "string" &&
+        (await accountStatistics?.bindingsForMatch(matchId))?.find(
+          (entry) => entry.accountId === auth.account.accountId,
+        );
       const context = privateDiagnostics?.publicContext(diagnosticReference, {
         accountId: auth.account.accountId,
       });
-      const publicContext: IssueContext | undefined =
-        context && isIssueReference(context.reference)
+      const publicContext: IssueContext = {
+        ...(participant ? { matchId: participant.matchId } : {}),
+        ...(context && isIssueReference(context.reference)
           ? {
               reference: context.reference,
               privateReportStatus: context.privateReportStatus,
               ...(context.facts ? { facts: context.facts } : {}),
             }
-          : undefined;
+          : {}),
+      };
       if (issuePreview) {
         const preview = issueReporter.preview(publicInput, publicContext);
         return preview
@@ -6896,6 +6904,7 @@ async function routeHttp(
               )
             )
               void issueReporter?.automatic("ai_exception", {
+                matchId,
                 failureSite: aiFailureSite(error),
               });
             throw error;
@@ -6913,6 +6922,7 @@ async function routeHttp(
         } else {
           const failure = service.aiFailure(matchId);
           void issueReporter?.automatic(advanced.error.code, {
+            matchId,
             ...service.privateDiagnosticFailureContext(
               matchId,
               advanced.error.diagnosticCode,
