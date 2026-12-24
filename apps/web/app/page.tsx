@@ -3345,6 +3345,11 @@ function GamePage({
         onTab={setEntryTab}
         accountActive={Boolean(accountSession.account)}
         accountName={accountSession.account?.displayName}
+        menuLogout={
+          accountSession.account && !session && !practice
+            ? { busy: accountSession.busy, error: accountSession.error, perform: accountSession.logout }
+            : undefined
+        }
         topbarStickyEnabled={topbarStickyEnabled}
         topbarRef={topbarRef}
         topbarHeightPx={topbarHeightPx}
