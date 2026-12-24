@@ -590,6 +590,8 @@ export type {
   ApiMatchChatMessage,
   ApiMatchChatRequest,
   ApiMatchChatUpdate,
+  ApiAiFailureNotice,
+  ApiAiFailureReport,
   ApiLobbyParticipantPayload,
   ApiLobbyPayload,
   ApiMatchCardPool,

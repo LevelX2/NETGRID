@@ -279,6 +279,24 @@
     "disconnected": "En attente de connexion à la discussion…",
     "retry": "Réessayer"
   },
+  "AiFailure": {
+    "title": "L’IA a rencontré une erreur",
+    "message": "Malheureusement, la partie ne peut pas continuer. Si tu la termines, elle n’est pas comptabilisée et ne compte pas comme une défaite.",
+    "seriesMessage": "Malheureusement, cette partie ne peut pas continuer et ne sera pas comptabilisée. Tu peux la recommencer avec les mêmes camps ou terminer la série sans vainqueur. Les parties déjà terminées gardent leur résultat.",
+    "report": {
+      "sending": "Création d’un ticket …",
+      "published": "Le ticket n° {number} a été créé.",
+      "duplicate": "Cette erreur est déjà signalée : ticket n° {number}.",
+      "failed": "Aucun ticket n’a pu être créé.",
+      "unavailable": "Ce serveur ne crée pas de tickets automatiques."
+    },
+    "retry": "Réessayer",
+    "replay": "Recommencer la partie",
+    "end": "Terminer la partie",
+    "endSeries": "Terminer la série",
+    "showBoard": "Voir le plateau",
+    "reopen": "Erreur de l’IA : afficher les options"
+  },
   "IssueReport": {
     "kind": "Type de signalement",
     "bug": "Bug",
@@ -1695,6 +1713,7 @@
         "abandonedMessage": "L'autre joueur a quitté le hall.",
         "forfeitMessage": "Le match s'est terminé par forfait.",
         "timeExpiredMessage": "Le match s'est terminé lorsque le temps de jeu a expiré.",
+        "aiFailureMessage": "La partie s’est terminée sans résultat à cause d’une erreur de l’IA.",
         "inactiveMessage": "Cet état de match ne peut pas être rétabli."
       },
       "reason": {
@@ -3398,6 +3417,9 @@
     "paymentContinued": "La capacité de paiement réservée a été utilisée ; le paiement continue.",
     "matchCancelFailed": "Le match n'a pas pu être annulé.",
     "simulationCancelled": "Simulation annulée. Le dernier état réel du jeu reste visible ; aucun gagnant n'a été créé.",
+    "aiFailureEnded": "La partie s’est terminée sans résultat à cause d’une erreur de l’IA.",
+    "aiFailureReplayed": "La partie recommence avec les mêmes camps. La partie interrompue ne compte pas.",
+    "aiFailureEndFailed": "La partie n’a pas pu être terminée. Réessaie.",
     "lobbyCancelled": "Salon annulé.",
     "betweenGamesConfirm": "Votre adversaire gagne la série. Les résultats acquis restent valables. Les parties non jouées ne comptent pas.",
     "seriesAbandoned": "La série se termine sans vainqueur. Les parties déjà jouées restent comptabilisées.",
@@ -5054,6 +5076,7 @@
     "aiActionForbidden": "La session d'observateur ne peut pas soumettre d'action pour un camp IA.",
     "aiFailed": "La décision de l’IA a échoué.",
     "aiInvalidAction": "L'IA n'a pas pu exécuter l'action sélectionnée.",
+    "aiFailureNotCurrent": "Il n’y a plus d’erreur de l’IA pour cette position. La partie continue.",
     "aiDeckInvalid": "Le deck IA n'est pas valable pour ce match.",
     "aiForfeitForbidden": "Une équipe IA ne peut pas déclarer forfait lors de cette session.",
     "aiMatchLimitReached": "Le serveur a atteint le nombre maximal de parties IA. Veuillez réessayer plus tard.",

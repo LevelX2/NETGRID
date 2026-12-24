@@ -279,6 +279,24 @@
     "disconnected": "Warten auf die Chatverbindung …",
     "retry": "Erneut versuchen"
   },
+  "AiFailure": {
+    "title": "Die KI ist auf einen Fehler gestoßen",
+    "message": "Das Spiel kann leider nicht fortgesetzt werden. Wenn du es beendest, wird es nicht gewertet und zählt nicht als Niederlage.",
+    "seriesMessage": "Dieses Spiel kann leider nicht fortgesetzt werden und wird nicht gewertet. Du kannst es mit denselben Seiten neu beginnen oder die Matchserie ohne Gesamtsieger beenden. Bereits beendete Spiele bleiben gewertet.",
+    "report": {
+      "sending": "Ein Ticket wird erstellt …",
+      "published": "Ticket #{number} wurde erstellt.",
+      "duplicate": "Der Fehler ist bereits gemeldet: Ticket #{number}.",
+      "failed": "Es konnte kein Ticket erstellt werden.",
+      "unavailable": "Dieser Server erstellt keine automatischen Tickets."
+    },
+    "retry": "Noch einmal versuchen",
+    "replay": "Spiel neu beginnen",
+    "end": "Spiel beenden",
+    "endSeries": "Matchserie beenden",
+    "showBoard": "Spielfeld ansehen",
+    "reopen": "KI-Fehler: Optionen anzeigen"
+  },
   "IssueReport": {
     "kind": "Art der Meldung",
     "bug": "Fehler",
@@ -1695,6 +1713,7 @@
         "abandonedMessage": "Die Gegenseite hat die Lobby verlassen.",
         "forfeitMessage": "Das Match wurde durch Aufgabe beendet.",
         "timeExpiredMessage": "Das Match wurde durch abgelaufene Spielerzeit beendet.",
+        "aiFailureMessage": "Das Spiel wurde wegen eines KI-Fehlers ohne Wertung beendet.",
         "inactiveMessage": "Dieser Matchstand kann nicht fortgesetzt werden."
       },
       "reason": {
@@ -3398,6 +3417,9 @@
     "paymentContinued": "Die vorgemerkte Bankfähigkeit wurde genutzt; die Zahlung wird fortgesetzt.",
     "matchCancelFailed": "Match konnte nicht abgebrochen werden.",
     "simulationCancelled": "Simulation abgebrochen. Der letzte echte Spielzustand bleibt sichtbar; es wurde kein Sieger erzeugt.",
+    "aiFailureEnded": "Das Spiel wurde wegen eines KI-Fehlers ohne Wertung beendet.",
+    "aiFailureReplayed": "Das Spiel beginnt mit denselben Seiten neu. Das abgebrochene Spiel zählt nicht.",
+    "aiFailureEndFailed": "Das Spiel konnte nicht beendet werden. Bitte versuche es noch einmal.",
     "lobbyCancelled": "Lobby abgebrochen.",
     "betweenGamesConfirm": "Dein Gegenüber gewinnt die Matchserie. Die bisherigen Spielergebnisse bleiben erhalten. Ungespielte Partien zählen nicht.",
     "seriesAbandoned": "Die Matchserie endet ohne Gesamtsieger. Die bisherigen Spiele bleiben gewertet.",
@@ -5054,6 +5076,7 @@
     "aiActionForbidden": "Die Beobachtersession darf keine Aktion für eine KI-Seite ausführen.",
     "aiFailed": "Die KI-Entscheidung ist fehlgeschlagen.",
     "aiInvalidAction": "Die KI konnte ihre gewählte Aktion nicht ausführen.",
+    "aiFailureNotCurrent": "Für diesen Spielstand liegt kein KI-Fehler mehr vor. Das Spiel läuft weiter.",
     "aiDeckInvalid": "Das KI-Deck ist für dieses Match nicht gültig.",
     "aiForfeitForbidden": "Eine KI-Seite kann über diese Session nicht aufgeben.",
     "aiMatchLimitReached": "Gerade laufen so viele KI-Partien, wie der Server zulässt. Bitte versuche es später noch einmal.",

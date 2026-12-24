@@ -93,6 +93,10 @@ export function matchLifecycle({
       return;
     returnToMatchCreation();
     const reason = view.lifecycleResult?.reason;
+    if (reason === "ai_failure") {
+      setNotice(noticeT("aiFailureEnded"));
+      return view;
+    }
     if (reason === "series_abandoned") {
       setNotice(noticeT("seriesAbandoned"));
       return view;
@@ -161,6 +165,11 @@ export function matchLifecycle({
       seriesTransitioning
     )
       return;
+    await openNextSeriesGame();
+  };
+
+  const openNextSeriesGame = async (replay = false) => {
+    if (!session || !isCurrentSession()) return;
     setSeriesTransitioning(true);
     setNotice("");
     try {
@@ -183,7 +192,11 @@ export function matchLifecycle({
       if ("playerView" in view)
         setNotice(
           noticeT(
-            next.joinUrl ? "nextSeriesCreatedShare" : "nextSeriesCreated",
+            replay
+              ? "aiFailureReplayed"
+              : next.joinUrl
+                ? "nextSeriesCreatedShare"
+                : "nextSeriesCreated",
           ),
         );
     } catch {
@@ -194,8 +207,12 @@ export function matchLifecycle({
   };
 
   async function finish(
-    action: "cancel" | "leave" | "forfeit",
-    failure: "matchCancelFailed" | "lobbyLeaveFailed" | "forfeitFailed",
+    action: "cancel" | "leave" | "forfeit" | "ai-void",
+    failure:
+      | "matchCancelFailed"
+      | "lobbyLeaveFailed"
+      | "forfeitFailed"
+      | "aiFailureEndFailed",
     scope?: "game" | "series" | "between_games",
   ) {
     if (!session || !isCurrentSession()) return;
@@ -211,7 +228,7 @@ export function matchLifecycle({
       );
     } catch {
       // The server broadcasts the committed cancellation before replying over HTTP.
-      if (action === "cancel") {
+      if (action === "cancel" || action === "ai-void") {
         const confirmed = completeLobbyCancellation();
         if (confirmed) return confirmed;
       }
@@ -225,6 +242,41 @@ export function matchLifecycle({
     }
     if (applyRemotePayload(result.actorPayload)) return result.actorPayload;
   }
+  const endAfterAiFailure = async () => {
+    if (!isCurrentSession() || seriesTransitioning) return;
+    setSeriesTransitioning(true);
+    try {
+      const actor = await finish("ai-void", "aiFailureEndFailed");
+      // An observed simulation keeps its board; every other game is closed.
+      if (actor && "playerView" in actor) setNotice(noticeT("aiFailureEnded"));
+    } finally {
+      if (isCurrentSession()) setSeriesTransitioning(false);
+    }
+  };
+  // The server first voids the game. The seat stays valid until its replay.
+  const replayAfterAiFailure = async () => {
+    if (!session || !isCurrentSession() || seriesTransitioning) return;
+    setSeriesTransitioning(true);
+    let replay = false;
+    try {
+      const voided = await postJson<LifecycleActionResponse>(
+        `/api/matches/${encodeURIComponent(session.matchId)}/ai-void`,
+        {
+          side: session.side,
+          sessionToken: session.sessionToken,
+          continueSeries: true,
+        },
+      );
+      if (!isCurrentSession()) return;
+      if (voided.ok) replay = true;
+      else setNotice(localizedUserError(voided.error));
+    } catch {
+      if (isCurrentSession()) setNotice(noticeT("aiFailureEndFailed"));
+    } finally {
+      if (!replay) setSeriesTransitioning(false);
+    }
+    if (replay) await openNextSeriesGame(true);
+  };
   const forfeitBetweenGames = async () => {
     if (!isCurrentSession() || seriesTransitioning) return;
     setSeriesTransitioning(true);
@@ -508,6 +560,8 @@ export function matchLifecycle({
   return {
     startNextSeriesGame,
     forfeitBetweenGames,
+    endAfterAiFailure,
+    replayAfterAiFailure,
     cancelMatchLifecycle,
     completeLobbyCancellation,
     cancelPracticeLobby,
