@@ -420,6 +420,12 @@ Browserregressionen prüfen sichtbare Inhalte, Rollen und Verhalten an
 der Oberfläche. Quelltextvergleiche auf Tag-Namen oder JSX-Form ersetzen
 keine Anzeige- oder Sichtbarkeitsprüfung.
 
+Ereignisprüfungen trennen interne Journaldaten von der öffentlichen Projektion.
+Der interne Serverdatensatz behält den Engine-StateHash; normale Replay-
+Ereignisse beider Spielseiten enthalten weder diesen Hash noch den Seed.
+Die öffentliche Bindung verwendet Ereigniskennung, Zustandsversion und
+Historienrevision. Ältere Testpatches müssen diese aktuelle Grenze erhalten.
+
 Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
 
 - Kompakte Testaufnahmen verwenden den [gemeinsamen Leser](../../packages/ai/src/test-fixtures/compact-input.test-support.ts).
