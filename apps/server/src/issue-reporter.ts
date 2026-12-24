@@ -74,6 +74,8 @@ export type PublicIssueFacts = Readonly<{
 
 /** Callers may reuse the same server-issued reference for the same incident. */
 export type IssueContext = Readonly<{
+  /** Server-side participant binding or the match of a failed AI step. */
+  matchId?: string;
   reference?: IssueReference;
   privateReportStatus?: PrivateIssueReportStatus;
   /** Neutral hash of the failing code position; separates different causes. */
@@ -202,6 +204,11 @@ function publicDetails(
   if (allowed(publicSides, facts?.side)) values.push("Seite: " + facts.side);
   if (version(facts?.turn)) values.push("Zug: " + facts.turn);
   if (allowed(publicPhases, facts?.phase)) values.push("Phase: " + facts.phase);
+  if (
+    typeof context?.matchId === "string" &&
+    /^match_[0-9a-f]{16}$/.test(context.matchId)
+  )
+    values.push("Partie: " + context.matchId);
   if (version(facts?.matchVersion) && version(facts?.stateVersion)) {
     values.push("match version " + facts.matchVersion);
     values.push("state version " + facts.stateVersion);

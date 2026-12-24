@@ -368,6 +368,8 @@ it
       expect(automatic.facts.errorClass).toBe("ai_decision_failed");
       await expect.poll(() => tickets.length).toBe(1);
       expect(tickets[0]!.body).toContain(automatic.reference);
+      expect(tickets[0]!.body).toContain("Partie: " + created.matchId);
+      expect(tickets[0]!.body).not.toContain(created.hostSessionToken);
       expect(tickets[0]!.body).not.toMatch(/PRIVATE_|fixture-player/);
       expect(tickets[0]!.body).not.toContain(privateDisplayName);
       const endpoint = issuePath + "/diagnostics";
@@ -435,6 +437,7 @@ it
           area: "game",
           text: "Synthetische Spielermeldung zum KI-Abbruch.",
           confirmed: true,
+          matchId: created.matchId,
           diagnosticReference: p.reference,
         }),
       });
@@ -451,7 +454,7 @@ it
       );
       expect(tickets[1]!.body).not.toContain(privateDisplayName);
       expect(tickets[1]!.body).not.toContain(created.hostSessionToken);
-      expect(tickets[1]!.body).not.toContain(created.matchId);
+      expect(tickets[1]!.body).toContain("Partie: " + created.matchId);
       let content: string;
       if (receiver) {
         // Analysis starts with ONLY the opaque incident reference printed in the
