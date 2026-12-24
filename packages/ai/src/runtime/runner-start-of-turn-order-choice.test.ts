@@ -477,8 +477,10 @@ describe("Runner start-of-turn order choice", () => {
     });
     const choice = input.playerView.pendingChoice!;
     const action = input.legalActions[0]!;
+    const agendaSlot = "hr1.r1";
+    expect(JSON.stringify(choice)).not.toContain(agendaId);
     const agendaOption = choice.options.find(
-      (option) => option.value === agendaId,
+      (option) => option.value === agendaSlot,
     );
     expect(choice.source).toBe("runner_start.order:" + state.stateVersion);
     expect(input.legalActions).toHaveLength(1);
@@ -489,7 +491,7 @@ describe("Runner start-of-turn order choice", () => {
       choice.choiceId,
     );
     expect(choice.options.map((option) => option.value)).toEqual(
-      expect.arrayContaining([agendaId, resourceId]),
+      expect.arrayContaining([agendaSlot, resourceId]),
     );
     expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(
@@ -513,7 +515,7 @@ describe("Runner start-of-turn order choice", () => {
     });
 
     const unquotedChoice = structuredClone(choice);
-    delete unquotedChoice.options.find((option) => option.value === agendaId)!
+    delete unquotedChoice.options.find((option) => option.value === agendaSlot)!
       .metadata;
     expect(
       selectedRunnerStartOfTurnOrderChoiceOptionId(

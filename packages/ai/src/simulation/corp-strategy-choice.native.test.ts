@@ -2908,12 +2908,23 @@ describe("Corp strategic offer comparison before commitment", () => {
           (s) => s.activation ?? s.type,
         ),
       ).toEqual(["rez_card", "payout", "payout"]);
-      expect(
-        revised.batch.positionReviews!.find((r) => r.index === 97),
-      ).toMatchObject({ reason: "protected", matched: false });
-      expect(revised.game.actionSequence[98]!.actionType).toBe(
+      // The installation must displace one projected payout. Check the
+      // review at the actual installation, whichever click it occupies.
+      const actions = revised.game.actionSequence.slice(97, 99);
+      expect(actions.map((a) => a.actionType).sort()).toEqual([
         "activated_card_ability",
-      );
+        "install_card",
+      ]);
+      const installation = actions.findIndex((a) => a.actionType === "install_card");
+      expect(actions[installation]!.corpNewRemoteCreated).toBe(true);
+      expect(
+        revised.batch.positionReviews!.find((r) => r.index === 97 + installation),
+      ).toMatchObject({
+        origin: 96,
+        type: "activated_card_ability",
+        reason: "protected",
+        matched: false,
+      });
     },
   );
   it(

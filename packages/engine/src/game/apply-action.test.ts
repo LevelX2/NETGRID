@@ -73,12 +73,12 @@ describe("game apply-action core", () => {
     expect(result.event.stateVersionAfter).toBe(state.stateVersion + 1);
     expect(result.event.stateHashAfter).toBe(result.stateHash);
     expect(result.publicEvents).toHaveLength(1);
+    expect(result.publicEvents[0]).not.toHaveProperty("stateHashAfter");
     expect(result.publicEvents[0]).toEqual({
       eventId: result.event.eventId,
       type: result.event.type,
       stateVersionBefore: result.event.stateVersionBefore,
       stateVersionAfter: result.event.stateVersionAfter,
-      stateHashAfter: result.event.stateHashAfter,
       turnSerial: 0,
       visibilityClass: result.event.visibilityClass,
       publicPayload: result.event.publicPayload,

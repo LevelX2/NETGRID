@@ -1,3 +1,5 @@
+import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -20,7 +22,7 @@ function loadCheckpoint(decision: 169 | 171): {
   runtime: AiRuntimeCheckpointV1;
   deckSnapshotId: string;
 } {
-  const fixture = JSON.parse(
+  const recorded = JSON.parse(
     readFileSync(
       new URL(
         `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-736-r2-g16-d${decision}.json`,
@@ -29,6 +31,7 @@ function loadCheckpoint(decision: 169 | 171): {
       "utf8",
     ),
   );
+  const fixture = withApproachedInstallations(currentStoredAiInputs(recorded));
   expect(Object.values(fixture.validation)).toEqual(Array(9).fill(true));
   return {
     input: { ...fixture.input, ...buildAiDecisionInputDto(fixture.input) },

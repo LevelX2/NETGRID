@@ -1,3 +1,4 @@
+import { delayedAgendaAtSlot } from "../turn/delayed-agenda-access";
 import {
   isCardDefinitionId,
   isTraceId,
@@ -28,28 +29,17 @@ export function applyPublicChoiceContext(
     const visibleDefinitions: number[] = [];
     let hiddenSources = 0;
     for (const option of startOrder.options) {
-      const id = typeof option.value === "string" ? option.value : undefined;
-      const source = id ? state.cardInstances[id] : undefined;
-      const delayedAgenda =
-        id &&
-        state.delayedAccessEffects?.some(
-          (entry) =>
-            entry.kind === "delayed_agenda_access_replacement" &&
-            entry.resolveAt === "runner_start_turn" &&
-            entry.agendaId === id &&
-            source?.zone.side === "corp" &&
-            source.zone.zone === "serverRoot" &&
-            source.zone.serverId === entry.serverId &&
-            state.corp.servers.some(
-              (server) =>
-                server.id === entry.serverId && server.root.includes(id),
-            ),
-        );
+      const value = option.value;
+      const delayed =
+        option.metadata?.runnerStartDelayedAgendaPoints !== undefined;
+      const id = delayed ? delayedAgendaAtSlot(state, value) : value;
+      const source =
+        typeof id === "string" ? state.cardInstances[id] : undefined;
       if (
-        !id ||
+        typeof id !== "string" ||
         !source ||
-        option.id !== "source_" + id ||
-        !(installed.has(id) || delayedAgenda)
+        option.id !== "source_" + value ||
+        (!delayed && !installed.has(id))
       )
         throw Error("public_runner_start_order_source_invalid");
       // A private delayed agenda or facedown resource never publishes its identity.
