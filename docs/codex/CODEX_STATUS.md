@@ -24,7 +24,7 @@ Messdatei bestimmen.
 
 Die am 21.12.2026 freigegebene
 [tägliche Laborbetreuung](../runbooks/deck-lab.md#tägliche-laborbetreuung)
-läuft lokal um 08:00 Uhr Europe/Berlin und ergänzt auf geschätzte 48 Stunden
+läuft lokal um 04:00 Uhr Europe/Berlin und ergänzt auf geschätzte 48 Stunden
 Vorrat. Sie darf geprüfte Laborfixes lokal nach `main` übernehmen und neue
 Fehlerpakete im Netgrid-Space einreihen. Nach der Ergänzung vom 23.12. gilt
 für neue Fehlerbeseitigungen P2, solange die Testüberarbeitung noch als P3
@@ -33,6 +33,17 @@ Vor neuen Dot-Übergaben pusht
 sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
 Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
 erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
+
+Ergänzung vom 24.12.: Derselbe auf 04:00 Uhr vorgezogene Job führt ab 25.12. zusätzlich
+[1.000 gemischte Engine-Zufallspartien täglich](../runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks)
+auf dem aktuellen gebundenen `main` aus. Erster Nummernblock 200000–200999,
+danach pro neuem Tagesblock plus 1.000; ein privater dauerhafter Nummernstand
+verhindert doppelte Reservierungen. Ein Testprozess und maschinelle
+JSON-Auswertung begrenzen den KI-Aufwand. Die Fälle zählen nicht zur
+Deckwertung. Fehler gehen nach Ursache gebündelt als P2 an Dot; nach einem
+geprüften Fix nur die offene betroffene Nummer nachspielen und einen
+gezielten Regressionstest ergänzen. Einrichtung ist keine Ausführung;
+der erste neue Tagesblock wurde beim Einrichten nicht gestartet.
 
 Die sieben früheren Laborrückgaben einschließlich Z12, gemeinsamer Z17-Fix,
 Korp Master, Musterlabor und Lockdown V4 sind lokal abgenommen und integriert.

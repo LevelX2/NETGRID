@@ -101,12 +101,14 @@ Ist der Rechner ausgeschaltet oder der Benutzer abgemeldet, wird keine Rechenzei
 Lui hat am 21.12.2026 die tägliche lokale Betreuung mit **48 Stunden
 geschätztem Spielvorrat** freigegeben. Die Codex-Automation
 **NETGRID · Tägliche Decklaborbetreuung**
-(`aab2eb5f-5d02-4e8e-b374-b6e8d523936a`) läuft täglich um **08:00 Uhr
+(`aab2eb5f-5d02-4e8e-b374-b6e8d523936a`) läuft täglich um **04:00 Uhr
 Europe/Berlin** im fortlaufenden Betreuungschat auf diesem Gerät. Sie arbeitet
 im Hauptcheckout `C:\Projekte\NETGRID`; Codeprüfung und Korrekturen erfolgen
 in eigenen Worktrees. Die Automation ist von der Windows-Anmeldeaufgabe für
 den Dispatcher getrennt. Rechner und lokale Codex-Ausführung müssen verfügbar
-sein. Die 48 Stunden sind eine Planung anhand gemessener Laufzeiten, keine
+sein. Die Uhrzeit wurde am 24.12.2026 auf Wunsch von Lui von 08:00 Uhr
+auf 04:00 Uhr vorgezogen, um gleichzeitige Systembenutzung zu verringern.
+Die 48 Stunden sind eine Planung anhand gemessener Laufzeiten, keine
 Laufzeitgarantie. Bei Widerruf wird die Automation pausiert.
 
 Die dauerhafte Freigabe umfasst die lokale Integration **geprüfter Fixes aus
@@ -212,6 +214,81 @@ festhalten. Dauerhafte Erkenntnisse in die aktuellen Fachverträge
 zurückführen. Erfolgreiche Starts, abgearbeitete Rückgaben und bestehende
 Aufträge vor jeder Aktion abgleichen, damit Wiederanläufe keine Dubletten
 erzeugen. Kein routinemäßiger Mailversand.
+
+### Täglich 1.000 Engine-Zufallspartien mit gemischten Decks
+
+Lui hat am 24.12.2026 zusätzlich **1.000 neue gemischte Zufallspartien je
+Tag** auf dem aktuellen lokalen `main` ausdrücklich freigegeben. Der
+bestehende 04-Uhr-Job führt sie nach Prüfung gelieferter Fixes und Auffüllen
+des KI-Spielvorrats, vor der Übergabe neuer Fehlerpakete aus. Erster geplanter
+Termin ist der 25.12.2026, Startnummer **200000**, letzter Fall **200999**.
+Der nächste Tagesblock beginnt bei **201000**. Die Zufallstests ersetzen
+weder den 48-Stunden-Vorrat noch die Referenzmatrix und gelangen **niemals
+in die Messdatenbank oder Deckwertung**.
+
+Die Quelle ist `tests/cards/random-play/random-play.test.ts`. Der Filter
+`mixed decks` wählt ausschließlich die gemischte Variante. Jeder Fall ist
+ein eigener Vitest-Test, sodass normale Testfehler die übrigen Fälle nicht
+abbrechen. Die Aktionen werden deterministisch zufällig gewählt, ohne
+KI-Modellaufruf. Ein Fall prüft höchstens 300 Aktionen beziehungsweise bis
+zum Sieger und anschließend den Replay-Hash; ein grüner Test bedeutet nicht
+notwendig eine vollständig beendete Wettkampfpartie.
+
+Für geringen KI-Aufwand einen einzigen Testprozess mit einem Worker und
+JSON-Bericht verwenden, nicht 1.000 einzelne Modell- oder Testaufrufe:
+
+```powershell
+$env:NETGRID_RANDOM_PLAY_GAMES = '1000'
+$env:NETGRID_RANDOM_PLAY_FIRST = '200000' # aus dem reservierten Tagesblock
+corepack pnpm exec vitest run --dir tests cards/random-play -t "mixed decks" --maxWorkers=1 --no-file-parallelism --bail=0 --reporter=json --outputFile="<absoluter lokaler Berichtspfad>/vitest.json"
+```
+
+Bei vorhandenem lokalem Teststarter denselben Aufruf gemäß
+[Testregeln](testing.md#testläufe-ausführen) über `run-tests.ps1` ausführen.
+Die Umgebungsvariablen nur dem Kindprozess mitgeben oder ihre bisherigen
+Werte in `finally` wiederherstellen. Der Bericht liegt unter
+`docs/Berichte/Decklabor/Betreuung/<Datum>/Random-Play/`, einschließlich
+unveränderter Rohmeldungen, Laufzeit, Exitcode und vollständigem Commit.
+
+Den Nummernstand dauerhaft und unversioniert in
+`data/local/deck-lab/random-play-daily/state.json` führen. Vor dem Start
+exklusiv sperren und den Tagesblock mit Datum Europe/Berlin, 1.000 Nummern,
+Commit und Berichtspfad atomar reservieren; `nextFirst` dabei um 1.000
+erhöhen. Ein Wiederanlauf am selben Tag verwendet denselben Block und legt
+keinen zweiten an. Einen ausgefallenen Tag nicht still nachholen; Lücken
+und unterbrochene Blöcke im Bericht ausweisen. Fehlende oder beschädigte
+bereits benutzte Nummernstände nicht auf 200000 zurücksetzen.
+
+Vor jedem neuen Block den aktuellen `main`-Commit bestimmen und die
+Testquellen, den Standarddeckkatalog und die Kartenquellen an diesen Stand
+binden. Bei fremden offenen Änderungen oder paralleler Integration einen
+sauberen isolierten Checkout desselben Commits verwenden; fremde Änderungen
+bleiben erhalten. Ein Standwechsel während der Vorbereitung sperrt den
+Start. Begonnene Blöcke behalten ihren Stand. Keine Codeänderung während
+ihres Testprozesses zulassen. Fehlende gebundene Quellen sichtbar melden.
+
+Den JSON-Bericht maschinell auf genau die reservierten 1.000 gemischten
+Testnummern prüfen. Bestandene, fehlgeschlagene, nicht ausgeführte und
+unbekannte Fälle getrennt zählen; übersprungene Standarddecktests zählen
+nicht zu den 1.000. Ein Exitcode ungleich null beweist allein weder einen
+Spielfehler noch die vollständige Ausführung. Erfolgreiche Fälle niemals
+erneut ausführen. Nach einer Unterbrechung nur nachweislich unbegonnene
+Nummern auf dem gebundenen Stand fortsetzen; bei unklarer Ausführung die
+Lücke melden, statt den Block erneut zu starten.
+
+Nur Fehlerdetails durch die KI untersuchen. Nach belegter Ursache bündeln,
+vorhandene Dot-Aufträge auf Überschneidungen prüfen und neue Pakete
+ausdrücklich als **P2** im privaten Netgrid-Space übergeben. Jedes Paket
+enthält Partienummern, ursprünglichen vollständigen Commit, unveränderte
+Fehlermeldungen, Reproduktionsbefehl und relevante Quellen. Der normale
+geprüfte Code-Push vor der Übergabe gilt auch hier. Dot soll die Ursache
+beheben und einen gezielten Regressionstest ergänzen. Nach lokal geprüftem
+Fix nur die betroffene offene Nummer mit `NETGRID_RANDOM_PLAY_GAMES=1` und
+`NETGRID_RANDOM_PLAY_FIRST=<Nummer>` sowie dem Filter `mixed decks`
+nachspielen; kein neuer 1.000er-Lauf und keine erfolgreichen Fälle. Die
+ursprüngliche Deck-/Zufallsgeneratorbindung prüfen; geänderte Decks oder
+Kartenpools nicht still als denselben Reproduktionsfall behandeln. Auch
+erfolgreiche Nachspiele bleiben reine Engine-Prüfungen ohne Deckwertung.
 
 ## Auftragsdateien
 
