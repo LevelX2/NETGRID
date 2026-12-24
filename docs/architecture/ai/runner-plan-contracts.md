@@ -47,6 +47,15 @@ Die Startbewertung zählt die aktuellen Rollen `build_rig` und
 die Kartenmetadaten; eine vorhandene Aufbau- oder Speicherkarte wird nicht
 wegen einer älteren Rollenbezeichnung übersehen.
 
+Zweckgebundene Credit-Pools allein zählen nicht als eigenständige
+Startökonomie. Ihre spätere Nutzung setzt einen passenden Verbraucher voraus;
+dessen Einkommen oder Kartenziehen zählt separat. Eine Quelle mit zusätzlichem
+unabhängigem Einkommen oder Kartenziehen behält diesen Nutzen. Die Bewertung
+ändert keine Kartenrolle und keine Kostenregel. Der native Setup-Nachweis in
+`evaluation/runner-opening-economy.native.test.ts` bindet die gewählte
+Mulligan-Option an die aktuelle Engine-Choice und prüft Einkommen und
+Breaker-Abdeckung als Gegenfälle (SP-828).
+
 Der Plan endet, sobald:
 
 - die deckstrategisch notwendige Startfähigkeit vorhanden ist;
