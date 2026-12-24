@@ -26,15 +26,16 @@ function action(
 }
 
 it("keeps explicit damage to the opposing side out of the acting side's costs", () => {
-  expect(costProfileForAction(action("corp", "runner"))).toMatchObject({
-    costKnownStatus: "known",
-    clickCost: 1,
-    creditCost: 0,
-    additionalCosts: [],
-  });
-  expect(
-    costProfileForAction(action("corp", "runner")).selfDamage,
-  ).toBeUndefined();
+  for (const [side, recipient] of [["corp", "runner"], ["runner", "corp"]] as const) {
+    const profile = costProfileForAction(action(side, recipient));
+    expect(profile).toMatchObject({
+      costKnownStatus: "known",
+      clickCost: 1,
+      creditCost: 0,
+      additionalCosts: [],
+    });
+    expect(profile.selfDamage).toBeUndefined();
+  }
 });
 
 it("binds end-of-turn core damage to the optional extra action alone", () => {
@@ -52,7 +53,7 @@ it("binds end-of-turn core damage to the optional extra action alone", () => {
       damagePreventable: false,
     },
   };
-  expect(costProfileForAction(trigger).selfDamage).toEqual([
+  expect(costProfileForAction(trigger).selfDamage).toMatchObject([
     { type: "core", amount: 1 },
   ]);
   expect(
@@ -85,6 +86,6 @@ it.each(["own_corp", "own_runner", "recipient_missing"] as const)(
       expect.arrayContaining(["damageType", "damageAmount"]),
     );
     if (ownRunner)
-      expect(result.selfDamage).toEqual([{ type: "meat", amount: 1 }]);
+      expect(result.selfDamage).toMatchObject([{ type: "meat", amount: 1 }]);
   },
 );

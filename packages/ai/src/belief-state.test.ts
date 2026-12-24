@@ -275,12 +275,11 @@ describe("belief-state R&D top freshness", () => {
         definitionId: 507,
       }),
     ]);
-    expect(belief.runnerOpponentModel?.hqHandMemory.knownDefinitions).toContain(
+    // Exactly one card was drawn into the one-card HQ: the first retained
+    // observed card. Neither a stolen card nor a still-deck-bound card is known there.
+    expect(belief.runnerOpponentModel?.hqHandMemory.knownDefinitions).toEqual([
       596,
-    );
-    expect(
-      belief.runnerOpponentModel?.hqHandMemory.knownDefinitions,
-    ).not.toContain(507);
+    ]);
   });
 
   it("drops an unconfirmed known R&D suffix when a new access contradicts its prefix", () => {
@@ -953,6 +952,13 @@ describe("belief-state HQ hand memory retention", () => {
     expect(model?.hiddenRemoteCandidateMemory).toMatchObject([
       { serverId: "r1", unknownCandidateCount: 0, exhaustive: true },
     ]);
+    // 596 was drawn and later played; the opaque installation must be one
+    // of the two previously observed HQ cards, not an actual known identity.
+    expect(
+      model?.hiddenRemoteCandidateMemory[0]?.candidateDefinitions
+        .map(({ definitionId, count }) => [definitionId, count] as const)
+        .sort((left, right) => left[0] - right[0]),
+    ).toEqual([[588, 1], [606, 1]]);
   });
 
   it("reconciles only the hidden install bound to the revealed position", () => {
@@ -1649,11 +1655,14 @@ describe("belief-state known position memory", () => {
 
     const belief = reconstructBeliefState(runnerInput([remoteAccess]));
 
-    expect(belief.knownPositionMemory?.[0]).toMatchObject({
-      zone: "r1",
-      positionKey: "root:0",
-      definitionId: 606,
-    });
+    expect(belief.knownPositionMemory).toContainEqual(
+      expect.objectContaining({
+        zone: "r1",
+        positionKey: "root:0",
+        definitionId: 606,
+        sourceEventId: remoteAccess.eventId,
+      }),
+    );
   });
 
   it("invalidates accessed remote root memory after the Corp scores from that server", () => {
@@ -2033,7 +2042,17 @@ describe("Corp memory of Runner-known installed cards", () => {
     expect(
       reconstructBeliefState(corpInput([exposed, otherInstall, credit]))
         .corpOpponentModel?.runnerKnownCorpCardMemory,
-    ).toHaveLength(1);
+    ).toEqual([
+      expect.objectContaining({
+        cardInstanceId: "trap-1",
+        definitionId: 557,
+        serverId: "r1",
+        area: "root",
+        positionKey: "root:0",
+        learnedBy: "expose",
+        sourceEventId: exposed.eventId,
+      }),
+    ]);
   });
 
   it("invalidates replacement or installation at the same root area", () => {

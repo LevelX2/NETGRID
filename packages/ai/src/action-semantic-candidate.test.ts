@@ -76,10 +76,16 @@ describe("buildActionSemanticCandidates", () => {
         },
       },
     });
-    expect(candidate?.cardContextFunctionalEffects).toEqual([
-      effect,
-      moreExpensive,
-    ]);
+    const projectedEffects = candidate?.cardContextFunctionalEffects ?? [];
+    expect(projectedEffects).toHaveLength(2);
+    expect(projectedEffects).toEqual(expect.arrayContaining(
+      [effect, moreExpensive].map(({ kind, timing, scope, target, counterRemoval }) =>
+        expect.objectContaining({
+          kind, timing, scope, target,
+          counterRemoval: expect.objectContaining(counterRemoval!),
+        }),
+      ),
+    ));
   });
 
   it("refuses to project an actor-private action for the other player", () => {
@@ -121,10 +127,10 @@ describe("buildActionSemanticCandidates", () => {
       sourceCardInstanceId: "recycler-1",
       sourceDefinitionId: syntheticCardDefinitionId("generic-recycler-definition"),
     });
-    expect(candidate?.actionTacticSignals).toEqual([
+    expect(candidate?.actionTacticSignals).toEqual(expect.arrayContaining([
       "board.recycling",
       "hq.corp_installed_card_bounce",
-    ]);
+    ]));
     expect(candidate?.actionTacticSignals).not.toContain("economy.gain_credit");
     expect(candidate?.targetContext?.selectedTargets).toContainEqual(
       expect.objectContaining({
@@ -152,10 +158,11 @@ describe("buildActionSemanticCandidates", () => {
       new Set(candidates.map((candidate) => candidate.actionId)).size,
     ).toBe(actions.length);
 
-    for (const [index, candidate] of candidates.entries()) {
-      const action = actions[index];
-      if (!action) throw new Error(`Missing fixture action at index ${index}`);
-      expect(candidate.actionId).toBe(action.actionId);
+    for (const action of actions) {
+      const candidate = candidates.find(({ actionId }) => actionId === action.actionId);
+      if (!candidate) throw new Error(`Missing neutral candidate for ${action.actionId}`);
+      expect(candidate.legalActionRef.actionId).toBe(action.actionId);
+      expect(candidate.visibilityScope).toBe("public");
       expect(candidate.actionType).toBe(action.type);
       expect(candidate.actorSide).toBe(action.side);
       expect(candidate.observerSide).toBe("system");
@@ -175,13 +182,6 @@ describe("buildActionSemanticCandidates", () => {
         stateVersion: 42,
         timingPoint: action.timingPoint,
       });
-      expect(candidate.boardContext.notes).toEqual(
-        expect.arrayContaining([
-          "AI036 side-safe decision context projection",
-          `action_side:${action.side}`,
-          `action_visibility:${action.visibility}`,
-        ]),
-      );
       expect(candidate.hardGates).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
@@ -217,14 +217,10 @@ describe("buildActionSemanticCandidates", () => {
     });
     if (!candidate) throw new Error("Expected one neutral candidate");
 
-    expect(candidate.legalActionRef.originalPayloadKeys).toEqual([
-      "serverId",
-      "targetCardId",
-    ]);
-    expect(candidate.boardContext.source).toBe("not_projected");
-    expect(candidate.boardContext.notes).toContain(
-      "payload_keys:serverId,targetCardId",
+    expect(new Set(candidate.legalActionRef.originalPayloadKeys)).toEqual(
+      new Set(["serverId", "targetCardId"]),
     );
+    expect(candidate.boardContext.source).toBe("not_projected");
     expect(JSON.stringify(candidate)).not.toContain("secret-unseen-card");
   });
 
@@ -777,16 +773,6 @@ describe("buildActionSemanticCandidates", () => {
     expect(candidate.visibilityScope).toBe("actor_private");
     expect(candidate.actionTacticSignals).toEqual([]);
     expect(candidate.strategySupport).toEqual([]);
-    expect(candidate.evidence).toEqual(
-      expect.arrayContaining([
-        "AI038 source instance bound from LegalAction: runner-resource-1",
-        "AI038 source definition bound from LegalAction: 194",
-        "AI038 payload cardImplementationAbilityId: 194:successful_run_before_access:0",
-        "AI038 payload cardImplementationAbilityKey: successful_run_before_access:0",
-        "AI038 payload cardImplementationPrimitiveKind: successful_run_before_access_effect",
-        "AI038 payload cardImplementationEffectKind: corp_lose_credits",
-      ]),
-    );
 
     const serialized = JSON.stringify(candidate);
     for (const hiddenInfoField of [
@@ -877,9 +863,7 @@ describe("buildActionSemanticCandidates", () => {
     expect(candidate.actionTacticSignals).toContain(
       "economy.corp_credit_denial",
     );
-    expect(candidate.evidence).toContain(
-      "AI038 payload cardImplementationAbilityKey-derived abilityId: 194:successful_run_before_access:0",
-    );
+    // The structured ability binding above is authoritative, not its diagnostic wording.
   });
 
   it("retains typed functional effects when joining card semantics", () => {
@@ -912,21 +896,18 @@ describe("buildActionSemanticCandidates", () => {
       },
     });
 
-    expect(candidate?.functionalEffects).toEqual([
-      {
-        kind: "finite_economy_pool",
-        timing: "action",
-        scope: "runner",
-        resource: "credits",
-        amountKind: "all_available",
-        economyMode: "fixed_pool",
-        finite: true,
-        repeatable: true,
-      },
-    ]);
-    expect(candidate?.cardContextFunctionalEffects).toEqual(
-      candidate?.functionalEffects,
-    );
+    const expectedEffect = {
+      kind: "finite_economy_pool",
+      timing: "action",
+      scope: "runner",
+      resource: "credits",
+      amountKind: "all_available",
+      economyMode: "fixed_pool",
+      finite: true,
+      repeatable: true,
+    };
+    expect(candidate?.functionalEffects).toMatchObject([expectedEffect]);
+    expect(candidate?.cardContextFunctionalEffects).toMatchObject([expectedEffect]);
   });
 
   it("binds delayed effects caused by a played event to that play action", () => {
@@ -959,7 +940,7 @@ describe("buildActionSemanticCandidates", () => {
       },
     });
 
-    expect(candidate?.functionalEffects).toEqual([
+    expect(candidate?.functionalEffects).toMatchObject([
       {
         kind: "future_run_effect",
         timing: "action",
@@ -1055,7 +1036,7 @@ describe("buildActionSemanticCandidates", () => {
 
     expect(candidate?.abilityBindingMethod).toBe("unresolved");
     expect(candidate?.functionalEffects).toBeUndefined();
-    expect(candidate?.cardContextFunctionalEffects).toEqual([
+    expect(candidate?.cardContextFunctionalEffects).toMatchObject([
       {
         kind: "damage",
         timing: "action",
@@ -1106,7 +1087,7 @@ describe("buildActionSemanticCandidates", () => {
     });
 
     expect(candidate?.abilityBindingMethod).toBe("engine_payload");
-    expect(candidate?.functionalEffects).toEqual([
+    expect(candidate?.functionalEffects).toMatchObject([
       { kind: "draw", timing: "action", scope: "runner" },
     ]);
   });

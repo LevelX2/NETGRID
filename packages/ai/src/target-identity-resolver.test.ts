@@ -20,8 +20,14 @@ describe("target identity resolver", () => {
       resolveCandidateTargetIdentity({
         actionType: "rez_ice",
         targetIdentity: "ice:r1:0:public_ice",
-      }).status,
-    ).toBe("complete");
+      }),
+    ).toMatchObject({
+      status: "complete",
+      kind: "ice",
+      identity: "ice:r1:0:public_ice",
+      playerActionTargetRequired: true,
+      snapshotStable: true,
+    });
     expect(
       resolveCandidateTargetIdentity({
         actionType: "rez_ice",
@@ -36,8 +42,13 @@ describe("target identity resolver", () => {
       targetIdentity: "unknown_hidden_blocked",
     });
 
-    expect(resolution.status).toBe("blocked_hidden_info");
-    expect(resolution.blocker).toBe("hidden_target_identity_blocked");
+    expect(resolution).toMatchObject({
+      status: "blocked_hidden_info",
+      blocker: "hidden_target_identity_blocked",
+      identity: "hidden_blocked",
+      sideSafe: false,
+      snapshotStable: false,
+    });
   });
 
   it("keeps side-safe choice option ids stable", () => {

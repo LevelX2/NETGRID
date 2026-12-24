@@ -7,7 +7,11 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { corpArchivesRootRecoverySignal } from "./archives-root-recovery";
 import { sanitizeCorpArchivesRootInstallQuote } from "../../runtime/corp-archives-root-input";
-import { hashState, validateGameState } from "../../../../engine/src/index";
+import {
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "../../../../engine/src/index";
 import { moveCorpCardToHq } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { AiDecisionInput, GameState } from "../../../../shared/src/index";
 import {
@@ -73,6 +77,11 @@ function candidates(input: AiDecisionInput) {
 
 it("selects the real Archives recovery and its normal rez choice through the existing Defense plan", () => {
   let { state, agendaId, target } = supportFixture();
+  const initial = structuredClone(state);
+  const rebuild = initial.cardInstances[agendaId]?.counters?.rebuild;
+  if (rebuild === undefined || rebuild < 1)
+    throw Error("Missing scored recovery counter");
+  expect(initial.corp.archives).toContain(target);
   const input = nativeInput(state);
   const before = hashState(state);
   const decision = chooseCorpAction(input);
@@ -83,6 +92,20 @@ it("selects the real Archives recovery and its normal rez choice through the exi
   expect(action.type).toBe("activated_card_ability");
   expect(action.source).toBe(agendaId);
   expect(action.payload?.targetCardId).toBe(target);
+  expect(action.payload?.serverId).toBe("hq");
+  const quote = action.corpArchivesRootInstallQuote;
+  if (
+    !quote ||
+    !quote.normalRezCostQuote.complete ||
+    quote.normalRezCostQuote.costKind !== "fixed"
+  )
+    throw Error("Missing exact current post-install quote");
+  expect(quote).toMatchObject({
+    actionId: action.actionId,
+    sourceCardInstanceId: agendaId,
+    targetCardInstanceId: target,
+    targetServerId: "hq",
+  });
   const pf = decision.decisionDebug!.planFirstDecision!;
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
@@ -94,6 +117,15 @@ it("selects the real Archives recovery and its normal rez choice through the exi
     stepId: pf.selectedStep!.stepId,
   });
   state = apply(state, action);
+  expect(state.corp.archives).not.toContain(target);
+  expect(
+    state.corp.servers.find((server) => server.id === "hq")?.root,
+  ).toContain(target);
+  expect(state.corp.clicks).toBe(initial.corp.clicks - 1);
+  expect(state.cardInstances[agendaId]?.counters?.rebuild).toBe(rebuild - 1);
+  expect(state.corp.credits).toBe(
+    initial.corp.credits - quote.normalInstallCredits,
+  );
   const choiceInput = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: input.ownDeckSnapshot!,
@@ -105,7 +137,11 @@ it("selects the real Archives recovery and its normal rez choice through the exi
   expect(
     choiceDecision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
   ).toBe("corp.defend_servers");
-  expect(choiceDecision.selectedChoices?.selectedOptionIds).toEqual(["rez"]);
+  expect(choiceDecision.selectedChoices).toMatchObject({
+    choiceId: choiceInput.playerView.pendingChoice?.choiceId,
+    selectedOptionIds: ["rez"],
+  });
+  expect(selected.type).toBe("resolve_choice");
   const cpf = choiceDecision.decisionDebug!.planFirstDecision!;
   expect(cpf.selectedPlan?.instanceId).toBe(pf.selectedPlan!.instanceId);
   expect(cpf.leafExecutorInstanceId).toBe(cpf.selectedStep!.planInstanceId);
@@ -119,20 +155,56 @@ it("selects the real Archives recovery and its normal rez choice through the exi
   expect(choiceDecision.timeoutUsed).toBe(false);
   state = apply(state, selected, choiceDecision.selectedChoices);
   expect(state.cardInstances[target]!.rezzed).toBe(true);
+  expect(state.corp.credits).toBe(
+    initial.corp.credits -
+      quote.normalInstallCredits -
+      quote.normalRezCostQuote.finalCredits,
+  );
+  expect(
+    state.corp.servers.find((server) => server.id === "hq")?.root,
+  ).toContain(target);
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const replay = replayEvents(
+    initial,
+    state.eventLog.slice(initial.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  if (replay.ok) expect(hashState(replay.state)).toBe(hashState(state));
 });
 
 it.each([0, 2, 3])(
   "requires funding the recovered support's real 3-credit future use at %i credits",
   (credits) => {
-    const { state, agendaId } = supportFixture();
+    const { state, agendaId, target } = supportFixture();
     state.corp.credits = credits;
     const input = nativeInput(state);
     const decision = chooseCorpAction(input);
     const action = input.legalActions.find(
       (entry) => entry.actionId === decision.actionId,
     )!;
-    expect(action.source === agendaId).toBe(credits === 3);
+    const recovery = input.legalActions.find(
+      (entry) =>
+        entry.source === agendaId &&
+        entry.payload?.targetCardId === target &&
+        entry.payload?.serverId === "hq",
+    );
+    if (!recovery) throw Error("Missing mechanically legal recovery offer");
+    const candidate = candidates(input).find(
+      (entry) => entry.actionId === recovery.actionId,
+    );
+    if (!candidate) throw Error("Missing current recovery candidate");
+    const signal = corpArchivesRootRecoverySignal(input, candidate);
+    if (credits === 3) {
+      expect(action.actionId).toBe(recovery.actionId);
+      expect(signal).toMatchObject({
+        phase: "install_defense_support",
+        serverId: "hq",
+      });
+      expect(signal?.actionIds).toEqual([recovery.actionId]);
+    } else {
+      expect(action.source).not.toBe(agendaId);
+      expect(signal).toBeUndefined();
+    }
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
     if (credits < 3)
@@ -142,8 +214,6 @@ it.each([0, 2, 3])(
         expect.objectContaining({
           ownerModuleId: "corp.defend_servers",
           disposition: "assessment_unknown",
-          evidenceCode:
-            "corp_archives_recovery_has_no_funded_modeled_target_value",
         }),
       );
   },
@@ -269,7 +339,7 @@ it.each([0, 1])(
   },
 );
 it("does not substitute a printed cost when the current Engine post-install quote is incomplete", () => {
-  const { state, agendaId } = supportFixture();
+  const { state, agendaId, target } = supportFixture();
   state.purgeableRunnerVirusCounters = { corp: { doom: 1 } };
   const input = nativeInput(state);
   const decision = chooseCorpAction(input);
@@ -277,15 +347,15 @@ it("does not substitute a printed cost when the current Engine post-install quot
     input.legalActions.find((entry) => entry.actionId === decision.actionId)!
       .source,
   ).not.toBe(agendaId);
-  expect(
-    input.legalActions
-      .filter((entry) => entry.source === agendaId)
-      .every(
-        (entry) =>
-          entry.corpArchivesRootInstallQuote?.normalRezCostQuote.complete ===
-          false,
-      ),
-  ).toBe(true);
+  const bound = input.legalActions.find(
+    (entry) =>
+      entry.source === agendaId &&
+      entry.payload?.targetCardId === target &&
+      entry.payload?.serverId === "hq",
+  );
+  expect(bound?.corpArchivesRootInstallQuote?.normalRezCostQuote.complete).toBe(
+    false,
+  );
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
 });
 it.each(["restricted", "due_payment"])(

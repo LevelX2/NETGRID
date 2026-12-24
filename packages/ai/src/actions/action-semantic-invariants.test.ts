@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import ts from "typescript";
 import type {
   ActionCardSemanticProfile,
   StrategySupportPair,
@@ -162,12 +163,11 @@ describe("Action semantic invariants", () => {
       },
     ], { allowFixtureProfiles: true });
 
-    expect(
-      report.issues.filter(
-        (issue) => issue.issueId === "support_only_strategy_id",
-      ),
-    ).toHaveLength(1);
-    expect(report.issues[0]?.evidence).toContain("trace_defense.support-only");
+    const supportOnlyIssues = report.issues.filter(
+      (issue) => issue.issueId === "support_only_strategy_id",
+    );
+    expect(supportOnlyIssues).toHaveLength(1);
+    expect(supportOnlyIssues[0]?.evidence).toContain("trace_defense.support-only");
     expect(JSON.stringify(report.issues)).not.toContain(
       "not_support_only_noise",
     );
@@ -219,7 +219,7 @@ describe("Action semantic invariants", () => {
 
     expect(fixtureIssues).toHaveLength(1);
     expect(fixtureIssues[0]?.path).toBe("profiles[1].cardId");
-    expect(fixtureIssues[0]?.evidence).toEqual([String(syntheticCardDefinitionId("onr_v1_fixture_profile"))]);
+    expect(fixtureIssues[0]?.evidence).toContain(String(syntheticCardDefinitionId("onr_v1_fixture_profile")));
   });
 
   it("reports forbidden static signals and broad primary signals without precise peers", () => {
@@ -330,8 +330,26 @@ describe("Action semantic invariants", () => {
   it("stays out of runtime selection modules", () => {
     for (const sourcePath of ["packages/ai/src/index.ts"]) {
       const source = readFileSync(path.join(repoRoot, sourcePath), "utf8");
-      expect(source).not.toContain("action-semantic-invariants");
-      expect(source).not.toContain("buildActionSemanticInvariantReport");
+      const root = ts.createSourceFile(sourcePath, source, ts.ScriptTarget.Latest, true);
+      const forbidden: string[] = [];
+      const recordModule = (node: ts.Node | undefined) => {
+        if (node && ts.isStringLiteralLike(node) &&
+            /(?:^|\/)action-semantic-invariants(?:\.[cm]?[jt]sx?)?$/.test(node.text))
+          forbidden.push(node.text);
+      };
+      const visit = (node: ts.Node) => {
+        if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
+          recordModule(node.moduleSpecifier);
+        if (ts.isCallExpression(node) &&
+            (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+             (ts.isIdentifier(node.expression) && node.expression.text === "require")))
+          recordModule(node.arguments[0]);
+        if (ts.isIdentifier(node) && node.text === "buildActionSemanticInvariantReport")
+          forbidden.push(node.text);
+        ts.forEachChild(node, visit);
+      };
+      visit(root);
+      expect(forbidden).toEqual([]);
     }
   });
 

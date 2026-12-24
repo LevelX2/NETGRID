@@ -44,9 +44,14 @@ describe("Witness opportunity projection", () => {
         targetRef,
         legalActionWitness,
       });
-    expect(project(witness)).toMatchObject({
+    const projected = project(witness);
+    expect(projected).toMatchObject({
       status: "projected",
       candidatePathBindingFromWitness: true,
+      actionId: witness.actionId,
+      actionType: witness.actionType,
+      stateVersion: witness.stateVersion,
+      targetRef: { kind: "none" },
       legalActionWitness: witness,
     });
 

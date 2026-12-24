@@ -11,11 +11,9 @@ describe("actor-safe decision chronology", () => {
       playerView: { publicEvents: earlier }, eventTail: [updated, event(101)],
     } as unknown as AiDecisionInput;
     const history = decisionEventHistory(input);
-    expect(history).toHaveLength(101);
-    expect(history[0]).toBe(earlier[0]);
-    expect(history[99]).toBe(updated);
-    expect(history.at(-1)?.eventId).toBe(101);
-    expect(input.playerView.publicEvents[99]).toBe(earlier[99]);
+    expect(history.map(({ eventId }) => eventId)).toEqual(Array.from({ length: 101 }, (_, index) => index + 1));
+    expect(history.find(({ eventId }) => eventId === 100)?.publicPayload.marker).toBe("latest");
+    expect(input.playerView.publicEvents.find(({ eventId }) => eventId === 100)?.publicPayload.marker).toBeUndefined();
   });
 
   it("shares a chronology inside one decision and rebuilds it for the next input generation", () => {

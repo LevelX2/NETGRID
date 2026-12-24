@@ -56,18 +56,22 @@ describe("action-capacity hint contracts", () => {
   });
 
   it("marks every concrete restriction with compatible action types", () => {
+    const actionForRestriction = {
+      install_only: "install_card",
+      program_install_only: "install_card",
+      run_only: "start_run",
+      purge_only: "purge_virus_counters",
+    } as const;
     for (const hint of hints) {
       for (const profile of hint.actionCapacityProfiles ?? []) {
-        if (
-          ![
-            "install_only",
-            "program_install_only",
-            "run_only",
-            "purge_only",
-          ].includes(profile.restriction)
-        )
-          continue;
+        const action = actionForRestriction[
+          profile.restriction as keyof typeof actionForRestriction
+        ];
+        if (!action) continue;
         expect(profile.actionTypes?.length, String(hint.cardId)).toBeGreaterThan(0);
+        for (const advertisedType of profile.actionTypes ?? []) {
+          expect(advertisedType, String(hint.cardId)).toBe(action);
+        }
       }
     }
   });

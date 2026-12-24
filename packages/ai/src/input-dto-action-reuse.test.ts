@@ -24,7 +24,12 @@ it("shares sanitization of one native offer set while preserving independent out
   const input = aiInput("corp", [action]);
   expect(input.playerView.legalActions).toBe(input.legalActions);
   const dto = buildAiDecisionInputDto(input);
-  expect(dto.legalActions).toEqual(dto.playerView.legalActions);
+  for (const offers of [dto.legalActions, dto.playerView.legalActions]) {
+    expect(offers.map(({ actionId }) => actionId)).toEqual([action.actionId]);
+    expect(offers[0]!.side).toBe("corp");
+    expect(offers[0]!.executionParameters?.cardId).toBe("known-source");
+    expect(offers[0]!.payload).not.toHaveProperty("privateUnknownField");
+  }
   expect(dto.legalActions).not.toBe(dto.playerView.legalActions);
   expect(dto.legalActions[0]).not.toBe(dto.playerView.legalActions[0]);
   expect(dto.legalActions[0]!.payload).not.toHaveProperty(

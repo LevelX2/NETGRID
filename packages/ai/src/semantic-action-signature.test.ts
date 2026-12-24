@@ -19,8 +19,16 @@ describe("semantic action signatures", () => {
       timingClass: "phase:main,turn:runner",
     };
 
-    expect(buildSemanticActionSignature(input).signatureKey).toBe(
+    const signature = buildSemanticActionSignature(input);
+    expect(signature.sourceDefinitionId).toBe(input.sourceDefinitionId);
+    expect(signature.signatureKey).toBe(
       buildSemanticActionSignature({ ...input }).signatureKey,
+    );
+    // Same semantic kind, cost, target and ability; a different definition
+    // is not the same semantic signature (physical instances bind elsewhere).
+    expect(signature.signatureKey).not.toBe(
+      buildSemanticActionSignature({ ...input, sourceDefinitionId: 214 })
+        .signatureKey,
     );
   });
 
@@ -81,13 +89,16 @@ describe("semantic action signatures", () => {
   });
 
   it("distinguishes different multi-break sets with the same first target", () => {
-    const signatureFor = (subroutineIndexes: readonly number[]) => {
+    const signatureFor = (
+      subroutineIndexes: readonly number[],
+      label = "Break subroutines",
+    ) => {
       const [candidate] = buildActionSemanticCandidates({
         legalActions: [
           {
             actionId: "runner.multi-break",
             type: "break_subroutine",
-            label: "Break subroutines",
+            label,
             source: "runner-visible-breaker",
             side: "runner",
             timingPoint: "run.encounter_ice",
@@ -104,6 +115,7 @@ describe("semantic action signatures", () => {
     };
 
     expect(signatureFor([0, 1])).not.toBe(signatureFor([0, 2]));
+    expect(signatureFor([0, 1])).toBe(signatureFor([0, 1], "Renamed offer"));
   });
 
   it("bounds hidden-info marker detection to exact tokens", () => {

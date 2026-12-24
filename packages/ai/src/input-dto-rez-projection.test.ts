@@ -81,11 +81,24 @@ describe("AI input DTO Corp rez projection contract", () => {
         actionNumber: 1,
         profileId: "rez-projection-dto-test",
       });
-      for (const actions of [input.legalActions, input.playerView.legalActions])
-        expect(
+      const expected = JSON.parse(String(raw));
+      const savings = (quote: typeof expected) =>
+        quote.installs.map((row: { cardInstanceId: string; targetServerId: string; beforeCredits: number; afterCredits: number }) =>
+          JSON.stringify([row.cardInstanceId, row.targetServerId, row.beforeCredits, row.afterCredits]),
+        ).sort();
+      for (const actions of [input.legalActions, input.playerView.legalActions]) {
+        const actual = JSON.parse(String(
           actions.find((a) => a.actionId === rez.actionId)?.payload
             ?.rootRezIceInstallCostQuoteJson,
-        ).toBe(raw);
+        ));
+        expect(actual).toMatchObject({
+          actionId: rez.actionId,
+          sourceCardInstanceId: source.instanceId,
+          sourceServerId,
+          stateVersion: view.stateVersion,
+        });
+        expect(savings(actual)).toEqual(savings(expected));
+      }
       expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
         "rootRezIceInstallCostQuoteJson",
       );

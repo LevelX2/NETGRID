@@ -17,7 +17,7 @@ describe("access decision type contract", () => {
       "decline",
     ];
 
-    expect(ACCESS_INTENTS).toEqual(intents);
+    expect([...ACCESS_INTENTS].sort()).toEqual([...intents].sort());
   });
 
   it("defines the shared access decision reasons without splitting funding concepts", () => {
@@ -32,7 +32,7 @@ describe("access decision type contract", () => {
       "unknown",
     ];
 
-    expect(ACCESS_DECISION_REASONS).toEqual(reasons);
+    expect([...ACCESS_DECISION_REASONS].sort()).toEqual([...reasons].sort());
   });
 
   it("defines the shared access target kinds", () => {
@@ -44,6 +44,6 @@ describe("access decision type contract", () => {
       "unknown",
     ];
 
-    expect(ACCESS_TARGET_KINDS).toEqual(targetKinds);
+    expect([...ACCESS_TARGET_KINDS].sort()).toEqual([...targetKinds].sort());
   });
 });

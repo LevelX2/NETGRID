@@ -109,8 +109,11 @@ it.each([
     const forged = structuredClone(install);
     if (!forged.runnerInstallDiscountQuote?.complete)
       throw Error("missing original quote");
-    forged.runnerInstallDiscountQuote.options[0]!.receivers[0]!.cardId =
-      excluded;
+    const forgedReceiver = forged.runnerInstallDiscountQuote.options
+      .flatMap(option => option.receivers)
+      .find(receiver => receiver.cardId === eligible);
+    expect(forgedReceiver).toBeDefined();
+    forgedReceiver!.cardId = excluded;
     expect(() => currentRunnerInstallDiscountQuote(input, forged)).toThrow(
       "engine_quote_contract_failed",
     );
@@ -130,6 +133,10 @@ it.each([
       (a) => a.actionId === selected.actionId,
     );
     expect(prepared.runner.credits - finished.runner.credits).toBe(discounted);
+    expect(selected.source).toBe(eligible);
+    expect(finished.cardInstances[eligible]?.zone).toMatchObject({ side: "runner", zone: "rig" });
+    expect(finished.runner.grip).not.toContain(eligible);
+    expect(finished.runner.grip).toContain(excluded);
     expect(hashState(state)).toBe(before);
     const replay = replayEvents(
       state,

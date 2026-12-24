@@ -815,6 +815,7 @@ describe("known central access payoff HQ knownness", () => {
 
     expect(payoff).toMatchObject({
       payoff: "agenda",
+      accessFacts: { knownTargetDefinitionIds: [588], trashBudget: "not_applicable" },
       knownNoCurrentPayoff: false,
       score: 520,
       penalty: 0,
@@ -1159,13 +1160,11 @@ describe("known Archives access payoff", () => {
         payoff,
         knownNoCurrentPayoff: knownEmpty,
       });
-      if (knownEmpty) {
-        expect(output.accessFacts).toEqual({
-          knownTargetDefinitionIds: [],
-          trashBudget: "not_applicable",
-        });
-        expect(output.accessNoveltyRatio).toBe(0);
-      }
+      expect(output.accessFacts).toMatchObject({
+        knownTargetDefinitionIds: payoff === "agenda" ? [agenda.definitionId] : [],
+        trashBudget: payoff === "unknown" ? "unknown" : "not_applicable",
+      });
+      if (knownEmpty) expect(output.accessNoveltyRatio).toBe(0);
     },
   );
 });

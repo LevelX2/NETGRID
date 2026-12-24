@@ -9,10 +9,16 @@ describe("ActionCardSemanticProfiles", () => {
     const profiles = buildActionCardSemanticProfilesByDefinitionId();
     const profile = profiles[522];
 
+    const abilityId = canonicalCapabilityId(
+      522, capabilityKey("abilities_activated_corp_main_trace"),
+    );
+    const ability = profile?.abilitySemantics?.find((entry) => entry.abilityId === abilityId);
+    expect(profile?.cardId).toBe(522);
+    expect(ability?.abilityId).toBe(abilityId);
     expect(Object.isFrozen(profiles)).toBe(true);
     expect(Object.isFrozen(profile)).toBe(true);
     expect(Object.isFrozen(profile?.abilitySemantics)).toBe(true);
-    expect(Object.isFrozen(profile?.abilitySemantics?.[0])).toBe(true);
+    expect(Object.isFrozen(ability)).toBe(true);
   });
 
   it("keeps legacy hint role fields as compatibility signals", () => {

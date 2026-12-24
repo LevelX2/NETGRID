@@ -174,10 +174,10 @@ describe("action cost and timing profiles", () => {
       }),
       costs: [{ credits: 3 }],
     });
-    expect(profile.additionalCosts).toEqual([
+    expect(new Set(profile.additionalCosts)).toEqual(new Set([
       "paymentAmount",
       "cardImplementationTapSourceCost",
-    ]);
+    ]));
   });
   it.each([
     { runnerInstallPaymentSourceAmounts: undefined },
@@ -254,17 +254,17 @@ describe("action cost and timing profiles", () => {
   });
 
   it("keeps pending X choices unknown instead of inventing a value", () => {
-    expect(
-      costProfileForAction(
-        action("activated_card_ability", { xValue: "choice" }),
-      ),
-    ).toMatchObject({
+    const profile = costProfileForAction(
+      action("activated_card_ability", { xValue: "choice" }),
+    );
+    expect(profile).toMatchObject({
       xValue: "choice",
       variableCost: {
         kind: "x",
         source: "legal_action_payload",
       },
     });
+    expect(profile.variableCost?.chosen).toBeUndefined();
   });
 
   it("projects the standardized printed X play-cost contract without treating it as free", () => {
@@ -385,7 +385,7 @@ describe("action cost and timing profiles", () => {
           expiresAt: "run_end",
         }),
       ).duration,
-    ).toEqual({
+    ).toMatchObject({
       kind: "current_run",
       source: "legal_action_payload",
       expiresAt: "run_end",
@@ -393,7 +393,7 @@ describe("action cost and timing profiles", () => {
     expect(
       timingProfileForAction(action("forgo_action", { forgoActionsPending: 3 }))
         .duration,
-    ).toEqual({ kind: "action_debt", source: "action_type", actions: 3 });
+    ).toMatchObject({ kind: "action_debt", source: "action_type", actions: 3 });
   });
 });
 

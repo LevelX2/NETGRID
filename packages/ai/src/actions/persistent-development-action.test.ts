@@ -4,37 +4,40 @@ import { persistentDevelopmentActionProjection } from "./persistent-development-
 
 describe("persistentDevelopmentActionProjection", () => {
   it("projects direct and program-displacement installs onto the installed card", () => {
-    expect(
-      persistentDevelopmentActionProjection(
-        action("install_card", "program-hand", {
-          cardId: "program-hand",
-          runnerProgramTrashBeforeInstall: true,
-        }),
-      ),
-    ).toMatchObject({
-      route: "direct_install",
-      targetCardId: "program-hand",
-      developsGripCard: true,
-      appliesInstallFitNow: true,
-    });
+    for (const displacement of [false, true]) {
+      expect(
+        persistentDevelopmentActionProjection(
+          action("install_card", "program-hand", {
+            cardId: "program-hand",
+            ...(displacement ? { runnerProgramTrashBeforeInstall: true } : {}),
+          }),
+        ),
+      ).toMatchObject({
+        route: "direct_install",
+        targetCardId: "program-hand",
+        developsGripCard: true,
+        appliesInstallFitNow: true,
+      });
+    }
   });
 
   it("supports both delayed-install payload names through the shared helper", () => {
-    for (const payload of [
-      { delayedInstallAbility: "set_aside_from_grip" },
-      { delayedInstallAbility: "set_aside_from_grip" },
-    ]) {
+    for (const [ability, route, developsGripCard, appliesInstallFitNow] of [
+      ["set_aside_from_grip", "prepare_delayed_install", true, true],
+      ["remove_shell_counter", "progress_delayed_install", false, false],
+    ] as const) {
       expect(
         persistentDevelopmentActionProjection(
           action("trigger_ability", "shell-traders", {
-            ...payload,
+            delayedInstallAbility: ability,
             targetCardId: "program-hand",
           }),
         ),
       ).toMatchObject({
-        route: "prepare_delayed_install",
+        route,
         targetCardId: "program-hand",
-        appliesInstallFitNow: true,
+        developsGripCard,
+        appliesInstallFitNow,
       });
     }
   });

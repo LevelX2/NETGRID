@@ -13,6 +13,7 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
       evaluateKnownRemoteAccessPayoff(input, "r1", beliefWithInvalidations([])),
     ).toMatchObject({
       payoff: "known_low_value",
+      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "not_applicable" },
       accessDecision: "decline",
       declineReason: "no_current_payoff",
       contestable: false,
@@ -271,7 +272,15 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
       "r1",
       beliefWithInvalidations([]),
     );
-    expect(payoff.payoff).toBe("unknown");
+    expect(payoff).toMatchObject({
+      payoff: "unknown",
+      accessDecision: "unknown",
+      accessFacts: { knownTargetDefinitionIds: [], trashBudget: "unknown" },
+      knownNoCurrentPayoff: false,
+    });
+    expect(payoff).not.toHaveProperty("knownAccessThreatProjection");
+    expect(payoff).not.toHaveProperty("observedAccessDamage");
+    expect(payoff.accessFacts).not.toHaveProperty("knownRootDefinitionId");
     expect(payoff.evidence.join("|")).not.toContain(557);
   });
 

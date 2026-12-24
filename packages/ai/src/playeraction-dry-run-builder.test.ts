@@ -59,10 +59,17 @@ describe("playeraction dry-run builder", () => {
         actionType: "start_run",
         targetIdentity: "server:rd",
       }),
-      legalActionIds: ["rs.rd"],
+      matchId: "bound-test-match",
+      legalActionIds: ["rs.rd", "rs.other.rd"],
     });
 
     expect(result.status).toBe("built");
+    expect(result.playerAction).toMatchObject({
+      matchId: "bound-test-match",
+      side: "runner",
+      actionId: "rs.rd",
+      clientKnownStateVersion: 20,
+    });
     expect(result.playerAction?.selectedTargets).toEqual({ serverId: "rd" });
   });
 
@@ -85,11 +92,11 @@ describe("playeraction dry-run builder", () => {
         actionType: "start_run",
         targetIdentity: "server:hq",
       }),
+      legalActionIds: ["rs.rd"],
     });
-    expect(result).toMatchObject({
-      status: "blocked",
-      blockers: ["target_identity_differs_from_binding"],
-    });
+    expect(result.status).toBe("blocked");
+    expect(result.blockers).toContain("target_identity_differs_from_binding");
+    expect(result.playerAction).toBeUndefined();
   });
 
   it("uses the Engine's choice payload for a bound option", () => {
@@ -112,6 +119,13 @@ describe("playeraction dry-run builder", () => {
         actionType: "resolve_choice",
         targetIdentity,
       }),
+      legalActionIds: ["rn.test"],
+    });
+    expect(result.status).toBe("built");
+    expect(result.playerAction).toMatchObject({
+      actionId: "rn.test",
+      clientKnownStateVersion: 20,
+      side: "runner",
     });
     expect(result.playerAction?.selectedChoices).toEqual({
       choiceId: "choice_1",
@@ -169,6 +183,7 @@ describe("playeraction dry-run builder", () => {
 
     expect(result.status).toBe("blocked");
     expect(result.blockers).toContain("action_not_in_legal_actions");
+    expect(result.playerAction).toBeUndefined();
   });
 
   it("blocks redacted action refs before building a PlayerAction", () => {
@@ -333,6 +348,7 @@ describe("player action builder from LegalActionWitness", () => {
     });
     expect(result.status).toBe("blocked");
     expect(result.blockers).toContain("witness_state_version_mismatch");
+    expect(result.playerAction).toBeUndefined();
   });
 
   it("blocks hidden targets and missing legal action membership", () => {
@@ -352,6 +368,7 @@ describe("player action builder from LegalActionWitness", () => {
 
     expect(result.status).toBe("blocked");
     expect(result.blockers).toContain("action_not_in_legal_actions");
+    expect(result.playerAction).toBeUndefined();
     expect(result.blockers).toContain("witness_hidden_blocked");
   });
 });

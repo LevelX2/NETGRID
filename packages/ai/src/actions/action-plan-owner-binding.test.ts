@@ -108,11 +108,19 @@ describe("capability-bound action plan owners", () => {
           renamed ? [gain, build] : [build, gain],
         );
         input.playerView.own.credits = 3;
-        input.playerView.own.rig = [bank];
+        const otherBank = visibleCard("same-name-other-bank", "runner", "resource", {
+          definitionId: brokerId,
+          title: "Broker",
+        });
+        input.playerView.own.rig = [otherBank, bank];
 
         const decision = chooseRunnerAction(input);
         expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-        expect(decision.actionId).toBe(build.actionId);
+        const selectedOffer = input.legalActions.find(
+          (offer) => offer.actionId === decision.actionId,
+        );
+        expect(selectedOffer?.actionId).toBe(build.actionId);
+        expect(selectedOffer?.source).toBe(bank.instanceId);
         const plan = decision.decisionDebug?.planFirstDecision;
         const leaf = plan?.portfolio?.find(
           (p) => p.instanceId === plan.leafExecutorInstanceId,
@@ -122,12 +130,15 @@ describe("capability-bound action plan owners", () => {
         );
         expect(root?.moduleId).toBe("runner.credit_bank");
         expect(leaf?.moduleId).toBe("runner.credit_bank");
+        expect(root?.target).toMatchObject({ kind: "bank", id: bank.instanceId });
+        expect(leaf?.target).toMatchObject({ kind: "bank", id: bank.instanceId });
         expect(plan?.selectedPlan?.instanceId).toBe(leaf?.instanceId);
         expect(plan?.selectedStep?.stepId).toBeTruthy();
         expect(plan?.route).toMatchObject({
           planInstanceId: leaf!.instanceId,
           stepId: plan!.selectedStep!.stepId,
           capabilityId: "credit_bank_build",
+          target: { kind: "bank", id: bank.instanceId },
           actionId: build.actionId,
           stateVersion: input.playerView.stateVersion,
         });
