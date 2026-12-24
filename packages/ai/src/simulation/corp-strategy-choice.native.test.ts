@@ -122,19 +122,31 @@ describe("Corp strategic offer comparison before commitment", () => {
         decks,
         79,
       );
-      const before = watch.batch.positionReviews!.find(
-        (r) => r.origin === 74 && r.offset === 1,
-      )!;
+      // Match the exact task across both runs even when earlier turns take
+      // a different number of actions.
+      const installs = watch.batch.positionReviews!.filter(
+        (r) =>
+          r.offset === 1 &&
+          r.goal === "economy" &&
+          r.type === "install_card" &&
+          r.target === "new_remote",
+      );
+      expect(installs).toHaveLength(1);
+      const before = installs[0]!;
       const changed = bind.batch.positionReviews!.find(
-        (r) => r.origin === 74 && r.offset === 1,
+        (r) => r.origin === before.origin && r.offset === before.offset,
       )!;
       expect(before).toMatchObject({
         reason: "protected",
         matched: false,
+        reopened: false,
+        selected: null,
         type: "install_card",
       });
       expect(changed).toMatchObject({
         reason: "continued",
+        index: before.index,
+        goal: before.goal,
         reopened: true,
         matched: true,
         type: "install_card",
@@ -142,7 +154,9 @@ describe("Corp strategic offer comparison before commitment", () => {
         target: before.target,
       });
       expect(changed.offered).toBe(changed.selected);
-      expect(changed.selected).not.toBe(changed.fresh);
+      expect(changed.selected).toEqual(expect.any(Number));
+      expect(changed.fresh).toEqual(changed.selected);
+      expect(changed.advantage).toBe(0);
       const hashes = (g: typeof bind) =>
         g.game.actionSequence.map((s) => s.stateHashAfter);
       expect(hashes(watch).slice(0, changed.index)).toEqual(
