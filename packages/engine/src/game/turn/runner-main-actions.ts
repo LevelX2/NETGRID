@@ -29,10 +29,8 @@ import { buildRunnerDeckHostSwitchActions } from "../install/runner-deck-host-sw
 import { namedIceDerezOffers } from "../play/named-ice-derez-event";
 import { runnerCyberPsychosisRemovalActions } from "./runner-cyber-psychosis";
 import { murphyCounterRemovalActions } from "../../mechanics/murphy-program-markers";
-import {
-  runnerHeapTopPlayBinding,
-  isPlayedRunnerPrepSource,
-} from "../play/runner-heap-top-play";
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
+import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import { lastCorpTurnScoring } from "../../mechanics/recent-corp-agenda-score";
 import {
   RESTRICTED_ACTION_GRANT_KEYS,
@@ -1748,10 +1746,11 @@ export function buildRunnerMainActions(
     pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(buildRunnerEndTurnAction(state));
   }
+  // Unpayable extra play costs must be gone before a forced action is checked.
   const eligibleActions = filterActionsForRestrictedExtraActions(
     state,
     "runner",
-    actions,
+    bindOnPlayInstalledCardCostOffers(state, actions),
   );
   const filteredActions = eligibleActions.some(
     (offer) =>
@@ -1764,7 +1763,7 @@ export function buildRunnerMainActions(
     ? eligibleActions.filter((offer) => offer.type !== "end_turn")
     : eligibleActions;
   if (!bodyweightExtraRunPending && !optionalBonusRunPending)
-    return bindOnPlayInstalledCardCostOffers(state, filteredActions);
+    return filteredActions;
 
   if (optionalBonusRunPending) {
     const immediateRunActions = filteredActions.filter(

@@ -7,6 +7,7 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { definitionFor } from "../state/card-server-lookup";
 import { ensureSpecialZones, removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction } from "../turn/action-builders";
+import { findRebuiltOffer } from "../turn/source-bound-action";
 
 export function corpIceReserveRule(state: GameState, sourceId: CardInstanceId) {
   const source = state.cardInstances[sourceId];
@@ -232,9 +233,7 @@ export function executeCorpIceReservePreparation(
     action.expiresAtStateVersion !== state.stateVersion ||
     typeof sourceId !== "string" ||
     typeof targetId !== "string" ||
-    !corpIceReservePrepareActions(state).some(
-      (a) => a.actionId === action.actionId,
-    )
+    !findRebuiltOffer(corpIceReservePrepareActions(state), action)
   )
     throw Error("corp_ice_reserve_action_invalid");
   const rule = activeCorpIceReserve(state, sourceId)!;

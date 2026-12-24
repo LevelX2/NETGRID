@@ -1,3 +1,4 @@
+import { discardRunAtGameEnd } from "../mechanics/discard-run-at-game-end";
 import { runnerAgendaWinBlocked } from "./install/runner-agenda-score-license";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import {
@@ -23,7 +24,7 @@ export function checkWinConditions(
     state.timingPoint = "game.checkpoint";
     clearTerminalChoices(state, action);
     delete state.runnerBadPublicityAttempts;
-    delete state.run;
+    discardRunAtGameEnd(state);
     return state.winner;
   }
   if (state.winner) {

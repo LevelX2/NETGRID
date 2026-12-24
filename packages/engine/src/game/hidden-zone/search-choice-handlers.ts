@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import {
   choiceResolverFor,
@@ -808,7 +809,7 @@ function handleCardImplementationSearchToGripChoice(
     const targetCount = searchStackToGripTargets(host, selection.filter).length;
     if (
       !source ||
-      !state.runner.heap.includes(source.instanceId) ||
+      !isPlayedRunnerPrepSource(state, source.instanceId) ||
       !effect?.selectionCount ||
       effect.optional !== true ||
       effect.revealToCorp !== selection.revealToCorp ||

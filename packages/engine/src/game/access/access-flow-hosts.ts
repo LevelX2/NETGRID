@@ -168,6 +168,7 @@ export type AccessFlowCompositionHost = {
     trashRunnerInstalledCardToHeap: (
       state: GameState,
       cardId: CardInstanceId,
+      legalAction?: LegalAction,
     ) => void;
     shuffleCorpCardIntoRd: (
       state: GameState,
@@ -517,7 +518,7 @@ export function createAccessFlowAdapters(
       },
       trash: {
         trashRunnerInstalledCardToHeap: (cardId) =>
-          host.zones.trashRunnerInstalledCardToHeap(state, cardId),
+          host.zones.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
         trashCorpInstalledCardToArchives: (cardId) => {
           if (!legalAction) throw new Error("Corp-Trash-Aktion fehlt.");
           host.zones.trashCorpInstalledCardToArchives(

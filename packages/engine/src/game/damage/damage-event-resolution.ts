@@ -1,3 +1,4 @@
+import { discardRunAtGameEnd } from "../../mechanics/discard-run-at-game-end";
 import {
   deferResidualRunnerDamage,
   recordDeferredDamageRepayment,
@@ -144,7 +145,7 @@ export function doDamage(
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
     state.activeSide = "corp";
-    delete state.run;
+    discardRunAtGameEnd(state);
     recordFirstRunnerDamage(state, request.damageId);
     return summary;
   }

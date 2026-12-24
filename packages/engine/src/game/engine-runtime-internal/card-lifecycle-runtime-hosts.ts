@@ -1,7 +1,10 @@
 import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { resolveNamedIceDerez } from "../play/named-ice-derez-event";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
-import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
+import {
+  assertRunnerHeapTopPlay,
+  runnerHeapTopPlayBinding,
+} from "../play/runner-heap-top-play";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
@@ -684,7 +687,8 @@ export function createCardLifecycleRuntimeHosts(
   ): void {
     if (
       !state.runner.grip.includes(sourceCardId) &&
-      !programReserveReady(state, sourceCardId)
+      !programReserveReady(state, sourceCardId) &&
+      !assertRunnerHeapTopPlay(state, legalAction, sourceCardId)
     )
       throw new Error(
         "Die Programmquelle liegt nicht in einer verfügbaren Installationszone.",
@@ -695,9 +699,19 @@ export function createCardLifecycleRuntimeHosts(
         "Nur Programme koennen vor der Installation Programmtrash oeffnen.",
       );
 
+    const preEncounterInstall =
+      state.run?.preEncounterInstallWindow?.installation;
+    const boundPreEncounterInstall =
+      preEncounterInstall?.originActionId === legalAction.actionId
+        ? preEncounterInstall
+        : undefined;
     const quotedInstallCost = paidFreeRunnerProgramReinstall(state, legalAction)
       ? 0
-      : runnerInstallCreditCost(state, sourceCardId);
+      : Math.max(
+          0,
+          runnerInstallCreditCost(state, sourceCardId) -
+            (boundPreEncounterInstall?.creditDiscount ?? 0),
+        );
     if (deps.availableRunnerProgramInstallCredits(state) < quotedInstallCost)
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
     const hostOnCardId = legalAction.payload?.hostOnCardId;
@@ -765,8 +779,7 @@ export function createCardLifecycleRuntimeHosts(
                 state.pendingRunnerProgramSwap!.originActionId,
             }
           : {}),
-        ...(state.run?.preEncounterInstallWindow?.installation
-          ?.originActionId === legalAction.actionId
+        ...(boundPreEncounterInstall
           ? { preEncounterInstallOriginActionId: legalAction.actionId }
           : {}),
         originActionId: legalAction.actionId,

@@ -2,7 +2,7 @@ import { validRunnerDistinctFortProgramme } from "./run/runner-distinct-fort-pro
 import { archiveServiceStateValid } from "./state/archive-service";
 import { validateOrderedProgramHosting } from "../mechanics/ordered-program-host";
 import { runnerMemoryDeferredByDeckHostSwitch } from "../mechanics/runner-deck-host-state";
-import { isPlayedRunnerPrepSource } from "./play/runner-heap-top-play";
+import { isPlayedRunnerPrepSource } from "../mechanics/played-runner-prep-source";
 import {
   isRandomHistory,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,

@@ -1826,6 +1826,7 @@ describe("PRO011 hidden resource timing hardening", () => {
       minSelections: 1,
       maxSelections: 2,
     });
+    expect(corpTurn.activeSide).toBe("corp");
     const targetChoice = corpTurn.pendingChoice!;
     resolveEventModificationChoice(corpTurn, corpTurnAction, {
       matchId: corpTurn.matchId,

@@ -9,6 +9,7 @@ import {
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { persistentFortCounterExposureActive } from "../mechanics/fort-counter-exposure";
 import { runnerGripDiscardPrices } from "../payment/runner-grip-discard-price";
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { definitionFor } from "../state/card-server-lookup";
 import { discardHandCard } from "../state/zone-mutation";
 import { runnerRemembersInstalledExposure } from "../view/installed-exposure-memory";
@@ -108,7 +109,9 @@ export function runnerDiscardForRootTrashActions(
   return sources.flatMap(({ id, spec }) => {
     const source = definitionFor(state, id);
     const blackIce = spec.kind === "discard_grip_then_trash_public_black_ice";
-    const targets = blackIce ? eligibleBlackIce(state) : eligibleTargets(state);
+    const targets = (
+      blackIce ? eligibleBlackIce(state) : eligibleTargets(state)
+    ).filter((target) => !runnerTrashBlockedInFort(state, target.id));
     const cap = canonicalCapabilityId(source.id, spec.capabilityKey);
     return targets.flatMap((target) =>
       discards.flatMap((discard) => {

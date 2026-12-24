@@ -7,6 +7,7 @@ import type {
 } from "@netgrid/shared";
 import type { CardCorpUtilityImplementation } from "../../ability-engine/definition-types";
 import { onPlayAbilityBindingForDefinition } from "../../ability-engine/card-capability-binding";
+import { selectableOnPlayBindings } from "../../ability-engine/on-play-ability-selection";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 
 /** Quote only unconditional, single-effect advancement operations in own Archives. */
@@ -37,6 +38,8 @@ export function quoteCorpScoreRecovery(
       definition.playCost?.kind !== "fixed"
     )
       continue;
+    // Operations with a choice of modes are never a plain advancement card.
+    if (selectableOnPlayBindings(definition)) continue;
     const ability = onPlayAbilityBindingForDefinition(definition)?.ability;
     const effect = ability?.effects[0];
     if (
