@@ -120,8 +120,8 @@ export type VisibleCorpIcePostInstallSourceRezReceipt = {
 };
 
 /** Separate bounded future branches: install, then exactly one source rez.
- * Other ICE must already be rezzed. The explicit funding precondition is not
- * an assertion that the Corp can currently afford or has executed that rez. */
+ * A source-only scope can preserve other unrezzed ICE without claiming their
+ * future rez effects. The funding precondition does not assert affordability. */
 export type VisibleCorpIcePostInstallSourceRezBranchesQuote = {
   schemaVersion: 1;
   context: "post_install_source_rez_branches";
@@ -135,7 +135,9 @@ export type VisibleCorpIcePostInstallSourceRezBranchesQuote = {
 } & (
   | {
       complete: true;
-      /** Actual paid install snapshot; only the source remains unrezzed. */
+      /** Exact subset, independent of an uncertified joint-rez composition. */
+      sourceOnlyScope?: "preserve_unrezzed_siblings";
+      /** Actual paid install snapshot; sibling rez states are preserved. */
       installedIce: Array<
         | VisibleCorpIcePostInstallSourceRezFortIce
         | (VisibleCard & {
@@ -155,7 +157,15 @@ export type VisibleCorpIcePostInstallSourceRezBranchesQuote = {
           creditsAfterSourceRez: number;
           creditGainOnSourceRez: number;
         };
-        ice: VisibleCorpIcePostInstallSourceRezFortIce[];
+        ice: Array<
+          | VisibleCorpIcePostInstallSourceRezFortIce
+          | (VisibleCard & {
+              known: true;
+              definitionId: CardDefinitionId;
+              type: "ice";
+              rezzed: false;
+            })
+        >;
       }>;
     }
   | {

@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { exactCreditDelta } from "../../plans/turn-projection";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -89,18 +90,36 @@ export function corpDefenseReserveNeeds(
                 ) < requirement.gap)
             )
               return false;
+            if (!candidate || !requirement) return false;
+            const gain = immediateCorpLiquidCreditGain(candidate);
+            const action = input.legalActions.find(
+              (a) => a.actionId === actionId,
+            );
+            const repeatableBasicCredit =
+              action?.type === "gain_credit" &&
+              action.source === "basic_action" &&
+              candidate.costProfile.creditCost === 0 &&
+              clicks === 1 &&
+              candidate.economyProjection?.cardsDrawn === 0 &&
+              Number.isSafeInteger(gain) &&
+              gain > 0;
+            const debt = input.playerView.own.corpCreditGainDebt ?? 0;
+            const executions = repeatableBasicCredit
+              ? Math.ceil((requirement.gap + debt) / gain)
+              : 1;
+            const fundedGain = repeatableBasicCredit
+              ? settleCorpCreditGainDebt(executions * gain, debt).poolGain
+              : gain;
             return (
-              candidate !== undefined &&
-              requirement !== undefined &&
               candidate.economyProjection?.reliability === "guaranteed" &&
               typeof clicks === "number" &&
               Number.isSafeInteger(clicks) &&
               clicks >= 0 &&
-              clicks +
+              executions * clicks +
                 need.installRoute!.projection.installClicks +
                 need.installRoute!.projection.after.hardClickReserve <=
                 input.playerView.own.clicks &&
-              immediateCorpLiquidCreditGain(candidate) >= requirement.gap &&
+              fundedGain >= requirement.gap &&
               corpEconomyCandidateHasExecutablePayload(input, candidate)
             );
           })

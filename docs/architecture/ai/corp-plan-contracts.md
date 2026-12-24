@@ -3030,6 +3030,29 @@ Kontext. Eine neu projizierte Position oder geänderte Supportbindung erhält
 ihre eigene Bewertung. Zugplanung und Diagnose übernehmen die vom Owner
 zugelassenen Routen sowie belegte offene Finanzierungsbedarfe.
 
+### Finanzierter Einzelzweig bei unbekannter gemeinsamer Rezfolge
+
+Eine private Post-Install-Quote darf den expliziten Teilzweig
+`sourceOnlyScope: preserve_unrezzed_siblings` ausweisen: Nur das neu eingebaute
+ICE wird gerezzt; alle anderen ICE behalten ihren tatsächlichen Rez-Zustand.
+Die Engine bezahlt den Quell-Rez auf einer Kopie und leitet das ganze betroffene
+Brett neu ab. Die KI prüft Quellkarte, Position, StateVersion, Preise und jeden
+unverändert ungerezzten Empfänger. Eine unbekannte gemeinsame Rezkomposition
+wird dadurch nicht zertifiziert. Mit noch ungerezzten Geschwistern bleibt die
+globale Suche offen; globale Mindestpreise werden nicht behauptet. Ein genau
+belegter finanzierter Teilzweig bleibt als eigener Schutzbeleg nutzbar.
+
+Ein vorhandenes ICE allein macht zusätzliche Verteidigung nicht redundant.
+Die Zurückstellung zugunsten einer Wertung oder letzter-Klick-Liquidität
+verlangt aktuell bekannten, finanzierten Schutz der betroffenen Zentrale.
+Defense veröffentlicht einen endlichen Finanzierungsbedarf einschließlich
+Einbauklick und Reserven. Mehrere Basis-Credits dürfen denselben Parent
+bedienen, wenn der ganze Präfix passt; ein bestehender Creditverzicht zählt
+vor dem Poolzufluss. Nach jedem realen Schritt werden Bedarf und Angebote
+neu gebunden. `corp/defense/held-ice-defense.native.test.ts` prüft Finanzierung,
+Einbau, bezahlten Rez und Umleitung sowie Schutz-, Schuld- und Bindungsgegenfälle
+(SP-552). Die Umleitung eines Angriffs behauptet keinen späteren Gesamtsieg.
+
 #### Kontrollmessung
 
 Am 09.12.2026 verglich Node.js 24.22.3 unter Windows denselben Engine-Aufbau

@@ -77,6 +77,7 @@ import {
 } from "./corp-central-defense-facts-adapter";
 import {
   corpGlobalDefenseInstallRoute,
+  assessGlobalDefenseEntrance,
   centralPairBudget,
   corpQualitativeIceStagingSignal,
 } from "./corp-defense-domain-signals";
@@ -553,7 +554,9 @@ export function buildCorpDefenseNeeds({
           if (
             route?.progressKind === "agenda_capacity_defense_conversion" &&
             deferredLastClickScoreProject !== undefined &&
-            exactLastClickLiquidityHeadAvailable
+            exactLastClickLiquidityHeadAvailable &&
+            (serverId === "hq" || serverId === "rd") &&
+            scorePlanPrecedesRedundantCapacityDefense(serverId)
           ) {
             return [];
           }
@@ -1284,11 +1287,23 @@ export function buildCorpDefenseProtectionSignals({
   );
   const scorePlanPrecedesRedundantCapacityDefense = (
     serverId: "hq" | "rd",
-  ): boolean =>
-    (coherentScoreHandConversionAvailable ||
-      exactExecutableScoreProjectAvailable) &&
-    (input.playerView.servers.find((server) => server.id === serverId)?.ice
-      .length ?? 0) > 0;
+  ): boolean => {
+    if (
+      !coherentScoreHandConversionAvailable &&
+      !exactExecutableScoreProjectAvailable
+    )
+      return false;
+    const server = input.playerView.servers.find((s) => s.id === serverId);
+    if (!server?.ice.length) return false;
+    // Installed material alone is not protection: an unaffordable inner ICE
+    // must not erase the current funded Defense route in favor of a score.
+    const protection = assessGlobalDefenseEntrance(input, server);
+    return (
+      protection.knowledge === "known" &&
+      protection.fundedProtection &&
+      protection.protection.runnerAccessSuccessProbability.numerator === 0
+    );
+  };
   const agendaCapacityDefenseConversionAvailable = candidates.some(
     (candidate) => {
       if (!candidateIsVisibleCorpIceInstall(input, candidate)) return false;
