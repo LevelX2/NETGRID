@@ -2088,6 +2088,7 @@
         "personal": "Mes decks"
       },
       "chooseDeck": "Choisir un deck",
+      "noDeckSelected": "Aucun deck disponible sélectionné. Veuillez choisir un deck.",
       "noPersonalDecks": "Aucun deck conforme",
       "openOnTable": "Voir sur la table de deck",
       "editOnTable": "Modifier sur la table de deck",

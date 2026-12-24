@@ -55,6 +55,7 @@ export function MatchJoinConsole({
   runnerSnapshots,
   corpSnapshots,
   localDecks,
+  decksLoaded,
   participantBRunnerDeckSource,
   participantBCorpDeckSource,
   selectedParticipantBRunnerSnapshotId,
@@ -98,6 +99,7 @@ export function MatchJoinConsole({
   runnerSnapshots: DeckSlotSnapshot[];
   corpSnapshots: DeckSlotSnapshot[];
   localDecks: JoinLocalDeck[];
+  decksLoaded: boolean;
   participantBRunnerDeckSource: DeckSlotSource;
   participantBCorpDeckSource: DeckSlotSource;
   selectedParticipantBRunnerSnapshotId: string;
@@ -226,6 +228,7 @@ export function MatchJoinConsole({
                       rulesFormatId={rulesFormatId}
                       label={t("runnerDeck")}
                       side="runner"
+                      loaded={decksLoaded}
                       snapshots={runnerSnapshots}
                       localDecks={localDecks.filter(
                         (deck) => deck.side === "runner",
@@ -245,6 +248,7 @@ export function MatchJoinConsole({
                       rulesFormatId={rulesFormatId}
                       label={t("corpDeck")}
                       side="corp"
+                      loaded={decksLoaded}
                       snapshots={corpSnapshots}
                       localDecks={localDecks.filter(
                         (deck) => deck.side === "corp",

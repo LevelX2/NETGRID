@@ -64,6 +64,7 @@ type MatchStartLocalDeck = {
 export function MatchHostConsole({
   entryPending,
   deckSelectionInvalid,
+  decksLoaded,
   playAccessBlocked,
   aiMatchesFull = false,
   aiVsAiOpen = true,
@@ -151,6 +152,7 @@ export function MatchHostConsole({
 }: {
   entryPending: MatchEntryKind | null;
   deckSelectionInvalid: boolean;
+  decksLoaded: boolean;
   playAccessBlocked?: boolean;
   aiMatchesFull?: boolean;
   aiVsAiOpen?: boolean;
@@ -335,6 +337,7 @@ export function MatchHostConsole({
           <DeckSlotSelect
             rulesFormatId={rulesFormatId}
             requireAiSupported={needsAi("runner")}
+            loaded={decksLoaded}
             label={
               gameMode === "ai_vs_ai"
                 ? t("aiRunnerDeck", {
@@ -359,6 +362,7 @@ export function MatchHostConsole({
           <DeckSlotSelect
             rulesFormatId={rulesFormatId}
             requireAiSupported={needsAi("corp")}
+            loaded={decksLoaded}
             label={
               gameMode === "ai_vs_ai"
                 ? t("aiCorpDeck", {
@@ -402,6 +406,7 @@ export function MatchHostConsole({
                 )}
                 rulesFormatId={rulesFormatId}
                 requireAiSupported
+                loaded={decksLoaded}
                 snapshots={snapshots}
                 localDecks={localDecks.filter((deck) => deck.side === side)}
                 {...secondaryDeckSlots[side]}
@@ -508,6 +513,7 @@ export function MatchHostConsole({
         runnerSnapshots={runnerSnapshots}
         corpSnapshots={corpSnapshots}
         localDecks={localDecks}
+        decksLoaded={decksLoaded}
         participantBRunnerDeckSource={secondaryDeckSlots.runner.source}
         participantBCorpDeckSource={secondaryDeckSlots.corp.source}
         selectedParticipantBRunnerSnapshotId={

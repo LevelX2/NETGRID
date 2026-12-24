@@ -16,6 +16,7 @@ export type { MatchView } from "./match-session-state";
 export type MatchFeedback = {
   noticeT: ReturnType<typeof useTranslations<"Notices">>;
   setNotice: (message: string) => void;
+  confirmNotice: (message: string) => void;
   localizedUserError: (error: { code: string }) => string;
 };
 export function joinedView(response: ApiJoinMatchResponse): MatchView {

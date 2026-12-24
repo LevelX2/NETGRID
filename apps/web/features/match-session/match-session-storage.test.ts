@@ -169,7 +169,12 @@ function setup(initial: SessionInfo | null = null) {
     presentMatchStartLogo,
   });
   const setNotice = vi.fn();
-  const feedback = { noticeT, setNotice, localizedUserError: () => "rejected" };
+  const feedback = {
+    noticeT,
+    setNotice,
+    confirmNotice: vi.fn(),
+    localizedUserError: () => "rejected",
+  };
   const closeSocket = vi.fn();
   const reconnectSocket = vi.fn();
   const setConnection = vi.fn();

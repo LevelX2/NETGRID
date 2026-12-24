@@ -60,6 +60,7 @@ export function MatchStartAdvancedOptions({
   runnerSnapshots,
   corpSnapshots,
   localDecks,
+  decksLoaded,
   participantBRunnerDeckSource,
   participantBCorpDeckSource,
   selectedParticipantBRunnerSnapshotId,
@@ -113,6 +114,7 @@ export function MatchStartAdvancedOptions({
   runnerSnapshots: DeckSlotSnapshot[];
   corpSnapshots: DeckSlotSnapshot[];
   localDecks: MatchStartLocalDeck[];
+  decksLoaded: boolean;
   participantBRunnerDeckSource: DeckSlotSource;
   participantBCorpDeckSource: DeckSlotSource;
   selectedParticipantBRunnerSnapshotId: string;
@@ -388,6 +390,7 @@ export function MatchStartAdvancedOptions({
                   : t("participantBRunnerDeck")
               }
               side="runner"
+              loaded={decksLoaded}
               snapshots={runnerSnapshots}
               localDecks={localDecks.filter((deck) => deck.side === "runner")}
               source={participantBRunnerDeckSource}
@@ -407,6 +410,7 @@ export function MatchStartAdvancedOptions({
                 isAiVsAiSeries ? t("aiBCorpDeck") : t("participantBCorpDeck")
               }
               side="corp"
+              loaded={decksLoaded}
               snapshots={corpSnapshots}
               localDecks={localDecks.filter((deck) => deck.side === "corp")}
               source={participantBCorpDeckSource}
