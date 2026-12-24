@@ -295,7 +295,10 @@ export function StartLobbyPanel({
               {terminal ? t("terminalStatus") : t("readyLobby")}
             </p>
             {!terminal && start?.lobbyOptions && (
-              <LobbyBadges options={start.lobbyOptions} />
+              <LobbyBadges
+                options={start.lobbyOptions}
+                spectatorsAllowed={start.spectatorsAllowed}
+              />
             )}
           </div>
           <h2>

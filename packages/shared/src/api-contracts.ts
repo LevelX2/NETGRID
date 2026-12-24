@@ -34,6 +34,8 @@ export type ApiMatchMode =
 export type ApiPublicMatchStatus = "open" | "active" | "finished";
 
 export type ApiPublicMatchListEntry = {
+  /** Set when the host excludes spectators. The replay stays public. */
+  spectatorsAllowed?: false;
   lobbyRules?: {
     rulesFormatId: import("./rules-format").RulesFormatId;
     playerClock: ApiPlayerClockConfig;
@@ -507,6 +509,8 @@ export type ApiLobbyChatMessage = {
 };
 
 export type ApiMatchStartLobbyPayload = {
+  /** Set when the host of a public match excludes spectators. */
+  spectatorsAllowed?: false;
   lobbyOptions?: import("./lobby-options").LobbyOptions;
   createdAt?: string;
   rulesFormatId: import("./rules-format").RulesFormatId;

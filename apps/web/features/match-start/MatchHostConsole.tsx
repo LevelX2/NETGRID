@@ -96,6 +96,7 @@ export function MatchHostConsole({
   humanSideSelection,
   countdownSeconds,
   isPublic,
+  spectatorsAllowed,
   lobbySetup,
   practice = false,
   playerClockMode,
@@ -133,6 +134,7 @@ export function MatchHostConsole({
   onHumanSideSelection,
   onCountdownSeconds,
   onIsPublic,
+  onSpectatorsAllowed,
   onPlayerClockMode,
   onPlayerClockMinutes,
   onPlayerClockGraceSeconds,
@@ -181,6 +183,7 @@ export function MatchHostConsole({
   humanSideSelection: HumanSideSelection;
   countdownSeconds: 3 | 5 | 10;
   isPublic: boolean;
+  spectatorsAllowed: boolean;
   lobbySetup: LobbySetup;
   practice?: boolean;
   playerClockMode: MatchStartPlayerClockMode;
@@ -218,6 +221,7 @@ export function MatchHostConsole({
   onHumanSideSelection(selection: HumanSideSelection): void;
   onCountdownSeconds(seconds: 3 | 5 | 10): void;
   onIsPublic(isPublic: boolean): void;
+  onSpectatorsAllowed(allowed: boolean): void;
   onPlayerClockMode(mode: MatchStartPlayerClockMode): void;
   onPlayerClockMinutes(minutes: MatchStartPlayerClockMinutes): void;
   onPlayerClockGraceSeconds(seconds: MatchStartPlayerClockGraceSeconds): void;
@@ -489,7 +493,10 @@ export function MatchHostConsole({
         matchCardPool={matchCardPool}
         traceRulesProfile={traceRulesProfile}
         countdownSeconds={countdownSeconds}
-        isPublic={isPublic}
+        isPublic={
+          isHumanVsHuman ? lobbySetup.options.access !== "private" : isPublic
+        }
+        spectatorsAllowed={spectatorsAllowed}
         playerClockMode={playerClockMode}
         playerClockMinutes={playerClockMinutes}
         playerClockGraceSeconds={playerClockGraceSeconds}
@@ -518,6 +525,7 @@ export function MatchHostConsole({
         aiSlotDisabled={aiSlotDisabled}
         onCountdownSeconds={onCountdownSeconds}
         onIsPublic={onIsPublic}
+        onSpectatorsAllowed={onSpectatorsAllowed}
         onTraceRulesProfile={onTraceRulesProfile}
         onPlayerClockMode={onPlayerClockMode}
         onPlayerClockMinutes={onPlayerClockMinutes}
