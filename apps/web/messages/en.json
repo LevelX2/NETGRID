@@ -2088,6 +2088,7 @@
         "personal": "My decks"
       },
       "chooseDeck": "Choose a deck",
+      "noDeckSelected": "No available deck selected. Please choose a deck.",
       "noPersonalDecks": "No matching decks",
       "openOnTable": "View on deck table",
       "editOnTable": "Edit on deck table",

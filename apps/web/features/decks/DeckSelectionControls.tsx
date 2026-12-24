@@ -80,6 +80,7 @@ function DeckSlotPicker({
   standardOptions,
   personalOptions,
   disabled,
+  loaded,
   onSelect,
 }: {
   id: string;
@@ -89,6 +90,7 @@ function DeckSlotPicker({
   standardOptions: DeckSlotOption[];
   personalOptions: DeckSlotOption[];
   disabled: boolean;
+  loaded: boolean;
   onSelect(value: string): void;
 }) {
   const t = useTranslations("Decks.selection");
@@ -117,6 +119,9 @@ function DeckSlotPicker({
     (option) => option.value === value,
   );
   const selected = selectedStandard ?? selectedPersonal;
+  const problem = selected
+    ? selected.disabled && selected.reason
+    : loaded && t("noDeckSelected");
   const SelectedIcon = selected?.random
     ? Dices
     : selectedPersonal
@@ -468,9 +473,9 @@ function DeckSlotPicker({
           })}
         </div>
       </div>
-      {selected?.disabled ? (
+      {problem ? (
         <small className="deckSlotProblem" role="status">
-          {selected.reason}
+          {problem}
         </small>
       ) : null}
     </div>
@@ -488,6 +493,7 @@ export function DeckSlotSelect({
   selectedSnapshotId,
   selectedLocalDeckId,
   disabled = false,
+  loaded,
   onSource,
   onSnapshot,
   onLocalDeck,
@@ -504,6 +510,8 @@ export function DeckSlotSelect({
   selectedSnapshotId: string;
   selectedLocalDeckId: string;
   disabled?: boolean;
+  /** False while decks or the stored selection are still loading. */
+  loaded: boolean;
   onSource(value: DeckSlotSource): void;
   onSnapshot(value: string): void;
   onLocalDeck(value: string): void;
@@ -599,6 +607,7 @@ export function DeckSlotSelect({
                 : (resolvedSelection?.snapshotId ?? "")
           }
           disabled={disabled}
+          loaded={loaded}
           onSelect={(value) => {
             if (value === "random:standard") {
               onSource(RANDOM_STANDARD_DECK_SOURCE);

@@ -44,8 +44,8 @@ type PersonalDeckLibraryOptions = {
   rulesFormatId: RulesFormatId;
   deckTemplates: DeckTemplate[];
   setNotice: (message: string) => void;
+  confirmNotice: (message: string) => void;
   onLoadedDecks: (decks: EditableDeck[]) => void;
-  onSelectDeck: (deck: EditableDeck) => void;
   onDraftChanged: () => void;
 };
 
@@ -56,14 +56,14 @@ export function usePersonalDeckLibrary({
   rulesFormatId,
   deckTemplates,
   setNotice,
+  confirmNotice,
   onLoadedDecks,
-  onSelectDeck,
   onDraftChanged,
 }: PersonalDeckLibraryOptions) {
   const noticeT = useTranslations("Notices");
   const editorT = useTranslations("Decks.editor");
-  const callbacks = useRef({ onLoadedDecks, onSelectDeck, onDraftChanged });
-  callbacks.current = { onLoadedDecks, onSelectDeck, onDraftChanged };
+  const callbacks = useRef({ onLoadedDecks, onDraftChanged });
+  callbacks.current = { onLoadedDecks, onDraftChanged };
   const deckLibraryContextRef = useRef({
     accountId: accountSession.account?.accountId,
     sessionId: accountSession.session?.sessionId,
@@ -291,7 +291,6 @@ export function usePersonalDeckLibrary({
     setLocalDecks((current) => [...current, deck]);
     commitDeckLibrary({ deck }, noticeT("newDeckSaved"));
     setSelectedLocalDeckId(deck.deckId);
-    callbacks.current.onSelectDeck(deck);
     callbacks.current.onDraftChanged();
   };
 
@@ -358,7 +357,6 @@ export function usePersonalDeckLibrary({
     setLocalDecks((current) => [...current, copy]);
     commitDeckLibrary({ deck: copy }, noticeT("deckCopySaved"));
     setSelectedLocalDeckId(copy.deckId);
-    callbacks.current.onSelectDeck(copy);
     callbacks.current.onDraftChanged();
   };
 
@@ -375,7 +373,7 @@ export function usePersonalDeckLibrary({
                 null)
               : current,
           );
-          setNotice(noticeT("personalDeckDeleted"));
+          confirmNotice(noticeT("personalDeckDeleted"));
         })
         .catch(() => {
           if (accountDeckWrites.isCurrent())
@@ -436,7 +434,6 @@ export function usePersonalDeckLibrary({
     ]);
     commitDeckLibrary({ deck: imported }, noticeT("deckImported"));
     setSelectedLocalDeckId(imported.deckId);
-    callbacks.current.onSelectDeck(imported);
     callbacks.current.onDraftChanged();
   };
 
@@ -447,9 +444,8 @@ export function usePersonalDeckLibrary({
     const saved = await accountDeckWrites.create(deck);
     if (!saved || !accountDeckWrites.isCurrent()) return false;
     setSelectedLocalDeckId(saved.deckId);
-    callbacks.current.onSelectDeck(saved);
     callbacks.current.onDraftChanged();
-    setNotice(successNotice);
+    confirmNotice(successNotice);
     return true;
   }
 
@@ -460,7 +456,7 @@ export function usePersonalDeckLibrary({
     try {
       const saved = await accountDeckWrites.save(deck);
       if (!saved || !accountDeckWrites.isCurrent()) return;
-      if (successNotice) setNotice(successNotice);
+      if (successNotice) confirmNotice(successNotice);
     } catch (error) {
       if (!accountDeckWrites.isCurrent()) return;
       setNotice(
@@ -530,7 +526,7 @@ export function usePersonalDeckLibrary({
           );
         }
         setDeckLibraryStoragePath(result.storagePath);
-        setNotice(successNotice);
+        confirmNotice(successNotice);
       } catch {
         if (deckLibraryContextRef.current === deckLibraryContext)
           setNotice(
