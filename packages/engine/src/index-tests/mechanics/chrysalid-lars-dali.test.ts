@@ -49,7 +49,11 @@ it("uses exactly +2 only after an actual same-title Corp score, with no hidden r
   const different = putAgenda(f.state, otherAgenda, "r3");
   expect(corpViewRoot(f.state)?.advancementRequirement).toBe(requirement);
   expect(offeredScore(f.state, second)).toBe(true);
+  expect(f.state.corp.scoreArea).not.toContain(first);
   const after = score(f.state, first);
+  expect(after.corp.scoreArea).toEqual([...f.state.corp.scoreArea, first]);
+  expect(after.cardInstances[first]?.zone).toEqual({ side: "corp", zone: "scoreArea" });
+  expect(after.corp.servers.find((s) => s.id === "r2")?.root).toContain(second);
   expect(after.cardInstances[first]?.scoredAtStateVersion).toBe(
     after.stateVersion,
   );
@@ -74,8 +78,13 @@ it("uses exactly +2 only after an actual same-title Corp score, with no hidden r
         (a.source === second || a.payload?.cardId === second),
     ),
   );
+  expect(advanced.cardInstances[second]?.advancementCounters).toBe(requirement + 2);
+  expect(advanced.corp.credits).toBe(after.corp.credits - 1);
+  expect(advanced.corp.clicks).toBe(after.corp.clicks - 1);
   expect(offeredScore(advanced, second)).toBe(true);
   const both = score(advanced, second);
+  expect(both.corp.scoreArea).toEqual([...after.corp.scoreArea, second]);
+  expect(both.cardInstances[second]?.zone).toEqual({ side: "corp", zone: "scoreArea" });
   expect(
     getPlayerView(both, "corp").own.scoreArea?.find(
       (c) => c.instanceId === first,

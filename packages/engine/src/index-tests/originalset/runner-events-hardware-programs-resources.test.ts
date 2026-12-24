@@ -246,6 +246,7 @@ describe("Originalset Spotcheck 2026-05-16 Runner Event/Hardware Prevention hard
     );
     const mitRemoved = structuredClone(mit);
     removeEverywhere(mitRemoved, mitId);
+    const removedHash = hashState(mitRemoved);
     const mitDrift = applyAction(mitRemoved, {
       matchId: mitRemoved.matchId,
       side: "runner",
@@ -254,6 +255,7 @@ describe("Originalset Spotcheck 2026-05-16 Runner Event/Hardware Prevention hard
       idempotencyKey: "spotcheck-mit-removed-source",
     });
     expect(mitDrift.ok).toBe(false);
+    expect(hashState(mitRemoved)).toBe(removedHash);
     const mitInitial = structuredClone(mit);
     const mitReplayStart = mit.eventLog.length;
     mit = apply(
@@ -263,6 +265,11 @@ describe("Originalset Spotcheck 2026-05-16 Runner Event/Hardware Prevention hard
     );
     expect(mit.specialZones?.removedFromGame).toContain(mitId);
     expect(mit.runner.grip).toHaveLength(5);
+    expect(mit.runner.grip).not.toContain(mitId);
+    expect(new Set(mit.runner.grip).size).toBe(5);
+    for (const id of mit.runner.grip) {
+      expect(mit.cardInstances[id]!.zone).toEqual({ side: "runner", zone: "grip" });
+    }
     expect(mit.eventLog.at(-1)?.publicPayload).toMatchObject({
       cardDefinitionId: 313,
       hiddenZoneAction: "p3_47_shuffle_grip_heap_stack_then_draw",
@@ -305,6 +312,8 @@ describe("Originalset Spotcheck 2026-05-16 Runner Event/Hardware Prevention hard
       (action) => action.actionId === scoreLegal.actionId,
     );
     expect(score.runner.credits).toBe(scoreCreditsBefore + 4);
+    expect(score.runner.heap).toContain(scoreId);
+    expect(score.runner.grip).not.toContain(scoreId);
     expect(score.eventLog.at(-1)?.publicPayload).toMatchObject({
       cardDefinitionId: 320,
       gainedCredits: 9,

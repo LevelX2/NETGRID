@@ -85,7 +85,7 @@ it("offers both Nash copies, and no protected resource, for a real simultaneous 
     clientKnownStateVersion: offered.stateVersion,
     selectedChoices: {
       choiceId: offered.pendingChoice!.choiceId,
-      selectedOptionIds: [`target_${f.hidden}`],
+      selectedOptionIds: [options[0]!.id, `target_${f.hidden}`],
     },
   });
   expect(forged.ok).toBe(false);

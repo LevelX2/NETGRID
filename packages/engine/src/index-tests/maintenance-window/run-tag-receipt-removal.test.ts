@@ -24,7 +24,10 @@ describe("You Were Never Here after actual run tag receipt", () => {
     expect(next.runner.tags).toBe(1);
     expect(next.runnerTurnFlags?.runnerReceivedTagThisTurn).toBe(true);
     expect(next.runner.grip).toEqual(tagged.runner.grip);
-    expect(next.runner.heap).toContain(sources[0]);
+    expect(next.runner.heap).toEqual([...tagged.runner.heap, sources[0]!]);
+    expect(next.runner.rig.resources).not.toContain(sources[0]);
+    expect(next.pendingRunTagReceiptRemoval).toBeUndefined();
+    expect(next.pendingChoice).toBeUndefined();
     expect(next.run?.runId).toBe(tagged.run?.runId);
   });
 
@@ -34,6 +37,15 @@ describe("You Were Never Here after actual run tag receipt", () => {
     expect(next.runner.tags).toBe(1);
     expect(next.runner.rig.resources).toContain(sources[0]);
     expect(next.pendingRunTagReceiptRemoval).toBeUndefined();
+  });
+  it("keeps the native received tag when the source is absent", () => {
+    const { state } = fixture(0, false, 678);
+    const tagged = hunter(state);
+    expect(tagged.runner.tags).toBe(state.runner.tags + 1);
+    expect(tagged.runnerTurnFlags?.runnerReceivedTagThisTurn).toBe(true);
+    expect(tagged.pendingRunTagReceiptRemoval).toBeUndefined();
+    expect(tagged.pendingChoice).toBeUndefined();
+    expect(tagged.run?.runId).toBeDefined();
   });
   it("does not fire when Ripcord prevents the entire tag packet", () => {
     const { state, sources } = fixture();

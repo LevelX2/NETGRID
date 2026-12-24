@@ -78,12 +78,19 @@ describe("All-Night Pharmacy", () => {
       expect(hashState(state)).toBe(before);
     }
     let state = f.state;
-    for (let i = 0; i < 2; i++)
+    for (let i = 0; i < 2; i++) {
+      const before = state;
       state = apply(
         state,
         "runner",
         (a) => a.source === f.sources[0] && a.type === "activated_card_ability",
       );
+      const drawn = before.runner.stack.filter((id) => !state.runner.stack.includes(id));
+      expect(drawn).toHaveLength(3);
+      expect(state.runner.grip).toEqual([...before.runner.grip, ...drawn]);
+      expect(state.runner.credits).toBe(before.runner.credits - 1);
+      expect(state.runner.clicks).toBe(before.runner.clicks - 1);
+    }
     expect(state.runner.grip).toHaveLength(6);
     expect(state.runner.credits).toBe(initial.runner.credits - 2);
     expect(state.runner.clicks).toBe(initial.runner.clicks - 2);

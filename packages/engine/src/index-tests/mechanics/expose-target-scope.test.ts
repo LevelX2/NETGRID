@@ -86,13 +86,14 @@ describe("Expose target scopes", () => {
         "p3_36.expose_installed_card_review:",
       );
       const view = getPlayerView(state, "runner");
-      expect(
-        view.servers.flatMap((server) => server.root).some(
-          (card) =>
-            card.known &&
-            card.definitionId === state.cardInstances[targetId]!.definitionId,
-        ),
-      ).toBe(true);
+      const projectedRoots = view.servers.flatMap((server) => server.root);
+      expect(projectedRoots.find((card) => card.instanceId === targetId)).toMatchObject({
+        known: true,
+        definitionId: state.cardInstances[targetId]!.definitionId,
+      });
+      for (const other of roots.filter((id) => id !== targetId)) {
+        expect(projectedRoots.some((card) => card.instanceId === other)).toBe(false);
+      }
       expect(
         view.servers
           .flatMap((server) => server.ice)
@@ -154,7 +155,7 @@ describe("Expose target scopes", () => {
       getPlayerView(state, "runner").servers.find(
         (server) => server.id === "hq",
       )!.ice[0],
-    ).toMatchObject({ known: true, definitionId: 491 });
+    ).toMatchObject({ known: true, definitionId: 491, instanceId: ice[0] });
     state = applyChoice(state, "runner", "done");
     expectReplay(before, state);
   });

@@ -1,5 +1,6 @@
 import type { ChoiceRequest, LegalAction, PlayerAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { applyAction, createGame, getLegalActions } from "../../index";
 import { validateChoiceAction } from "./choice-validation";
 
 describe("choice validation", () => {
@@ -11,6 +12,50 @@ describe("choice validation", () => {
       validateChoiceAction(choice, resolveChoiceAction(), playerChoiceAction()),
     ).toBeUndefined();
     expect(JSON.stringify(choice)).toBe(before);
+  });
+
+  it("rejects a previous setup choice combined with the current Corp offer without partial effects", () => {
+    const initial = createGame({ seed: "native-choice-binding" });
+    const runnerChoice = initial.pendingChoice;
+    const runnerOffer = getLegalActions(initial, "runner").find(action => action.type === "resolve_choice");
+    if (!runnerChoice || !runnerOffer) throw new Error("Missing Runner setup offer");
+    const runnerKeep = runnerChoice.options.find(option => option.id === "keep");
+    if (!runnerKeep) throw new Error("Missing keep option");
+    const initialSnapshot = structuredClone(initial);
+    const runnerResult = applyAction(initial, {
+      matchId: initial.matchId, side: runnerOffer.side, actionId: runnerOffer.actionId,
+      clientKnownStateVersion: initial.stateVersion,
+      selectedChoices: { choiceId: runnerChoice.choiceId, selectedOptionIds: [runnerKeep.id] },
+    });
+    if (!runnerResult.ok) throw new Error(runnerResult.error.message);
+    expect(initial).toEqual(initialSnapshot);
+    const next = runnerResult.state;
+    const corpChoice = next.pendingChoice;
+    const corpOffer = getLegalActions(next, "corp").find(action => action.type === "resolve_choice");
+    if (!corpChoice || !corpOffer) throw new Error("Missing Corp setup offer");
+    const corpKeep = corpChoice.options.find(option => option.id === "keep");
+    if (!corpKeep) throw new Error("Missing Corp keep option");
+    const valid: PlayerAction = {
+      matchId: next.matchId, side: corpOffer.side, actionId: corpOffer.actionId,
+      clientKnownStateVersion: next.stateVersion,
+      selectedChoices: { choiceId: corpChoice.choiceId, selectedOptionIds: [corpKeep.id] },
+    };
+    const before = structuredClone(next);
+    const stale = applyAction(next, {
+      ...valid,
+      selectedChoices: { choiceId: runnerChoice.choiceId, selectedOptionIds: [runnerKeep.id] },
+    });
+    expect(stale).toMatchObject({ ok: false, error: { code: "ERR_INVALID_CHOICE" } });
+    expect(stale.state).toEqual(before);
+    expect(next).toEqual(before);
+
+    const accepted = applyAction(next, valid);
+    if (!accepted.ok) throw new Error(accepted.error.message);
+    expect(accepted.state.setup?.resolved).toEqual({ runner: "keep", corp: "keep" });
+    expect(accepted.state.corp.hq).toEqual(before.corp.hq);
+    expect(accepted.state.runner.grip).toEqual(before.runner.grip);
+    expect(accepted.state.stateVersion).toBe(before.stateVersion + 1);
+    expect(next).toEqual(before);
   });
 
   it("rejects missing, wrong-side and stale choices with existing messages", () => {

@@ -56,7 +56,9 @@ describe("next-turn reserve trade", () => {
       const before = structuredClone(f.state);
       let state = installMarket(f.state, f.source);
       const clicks = state.runner.clicks;
+      const prepareCredits = state.runner.credits;
       state = prepareTrade(state, f.source, f.target);
+      expect(state.runner.credits).toBe(prepareCredits);
       expect(state.runner.clicks).toBe(clicks - 1);
       expect(state.runner.grip).not.toContain(f.target);
       expect(state.runner.rig.hardware).not.toContain(f.target);

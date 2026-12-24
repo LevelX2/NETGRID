@@ -25,14 +25,16 @@ describe("end-turn tag continuation", () => {
     };
     const sourceIds = ["omniscience_1", "omniscience_2"] as CardInstanceId[];
     const finishEndTurn = vi.fn();
+    const definitionId = vi.fn((_id: CardInstanceId) => 1669393972 as CardDefinitionId);
+    const addRunnerTagsWithPrevention = vi.fn((_action: LegalAction, _amount: number, _definitionId: CardDefinitionId) => true);
     const host: EndTurnTagContinuationHost = {
       state,
       sources: {
         activeSourceIds: () => sourceIds,
-        definitionId: () => 1669393972 as CardDefinitionId,
+        definitionId,
       },
       tags: {
-        addRunnerTagsWithPrevention: () => true,
+        addRunnerTagsWithPrevention,
       },
       finishEndTurn,
     };
@@ -47,6 +49,9 @@ describe("end-turn tag continuation", () => {
       nextSourceIndex: 1,
       accumulatedTagsAddedBeforeCurrentSource: 0,
     });
+    expect(definitionId.mock.calls).toEqual([[sourceIds[0]]]);
+    expect(addRunnerTagsWithPrevention).toHaveBeenCalledTimes(1);
+    expect(finishEndTurn).not.toHaveBeenCalled();
 
     state.runner.tags += 1;
     const firstResumeAction = {
@@ -59,6 +64,9 @@ describe("end-turn tag continuation", () => {
       nextSourceIndex: 2,
       accumulatedTagsAddedBeforeCurrentSource: 1,
     });
+    expect(definitionId.mock.calls).toEqual([[sourceIds[0]], [sourceIds[1]]]);
+    expect(addRunnerTagsWithPrevention).toHaveBeenCalledTimes(2);
+    expect(finishEndTurn).not.toHaveBeenCalled();
 
     state.runner.tags += 1;
     const secondResumeAction = {
@@ -74,6 +82,13 @@ describe("end-turn tag continuation", () => {
       runnerTagsAfter: 2,
     });
     expect(finishEndTurn).toHaveBeenCalledOnce();
+    const settled = structuredClone(state);
+    expect(() => resumeEndTurnTagSequence(host, secondResumeAction)).toThrow(
+      "Es ist keine End-turn-Tag-Fortsetzung offen.",
+    );
+    expect(state).toEqual(settled);
+    expect(finishEndTurn).toHaveBeenCalledOnce();
+    expect(addRunnerTagsWithPrevention).toHaveBeenCalledTimes(2);
   });
 
   it("rejects a corrupt persisted accumulator before continuing", () => {

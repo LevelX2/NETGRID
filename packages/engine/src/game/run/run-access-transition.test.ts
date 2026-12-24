@@ -279,6 +279,10 @@ describe("run access transition", () => {
     expect(
       startSuccessfulRunInterventionChoice(fixture.host, fixture.state.run),
     ).toBe(true);
+    expect(fixture.state.corp.credits).toBe(5);
+    expect(fixture.state.run?.attackedServerId).toBe("r1");
+    expect(fixture.state.cardInstances.hq_ice?.zone).toEqual({ side: "corp", zone: "hq" });
+    expect(fixture.finishedRuns).toEqual([]);
     expect(fixture.state.pendingChoice).toMatchObject({
       sourceCardInstanceId: "remote_agenda",
       sourceCardDefinitionId: 2855245605,

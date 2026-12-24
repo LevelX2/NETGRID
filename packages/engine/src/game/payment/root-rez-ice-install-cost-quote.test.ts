@@ -155,6 +155,11 @@ describe("Engine quote for free root rez and actual ICE installation scope", () 
       expect(rezzed.corp.clicks).toBe(state.corp.clicks);
       expect(rezzed.cardInstances[source]?.rezzed).toBe(true);
       const discounted = apply(rezzed, "corp", install);
+      expect(direct.corp.credits).toBe(10 - depth);
+      expect(discounted.corp.credits).toBe(10 - Math.max(0, depth - 2));
+      expect(direct.corp.clicks).toBe(2);
+      expect(direct.runner.credits).toBe(state.runner.credits);
+      expect(discounted.runner.credits).toBe(state.runner.credits);
       expect(discounted.corp.credits - direct.corp.credits).toBe(
         Math.min(2, depth),
       );

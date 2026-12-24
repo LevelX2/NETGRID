@@ -177,19 +177,22 @@ describe("hidden-zone search choice activations", () => {
   it("builds top-n take matching activation with stable cost and reveal metadata", () => {
     const program = "program" as CardInstanceId;
     const resource = "resource" as CardInstanceId;
+    const outside = "outside_program" as CardInstanceId;
     const host = makeHost({
-      stack: [program, resource],
+      stack: [program, resource, outside],
       definitions: {
         [program]: card("program_def", "program", "Program"),
+        [outside]: card("outside_def", "program", "Outside Program"),
         [resource]: card("resource_def", "resource", "Resource"),
       },
       credits: 1,
     });
 
+    const before = [...host.state.runner.stack];
     const result = startLookTopStackTakeMatchingActivation(host, {
       sourceCardId,
       sourceDefinitionId,
-      count: 5,
+      count: 2,
       allowedTypes: ["program"],
       costPerTaken: 1,
       revealTakenToCorp: true,
@@ -200,6 +203,9 @@ describe("hidden-zone search choice activations", () => {
       "p3_37_look_top_stack_take_matching_11",
     );
     expect(host.state.pendingChoice?.maxSelections).toBe(1);
+    expect(host.state.pendingChoice?.options.map(option => option.value)).toEqual([program, resource]);
+    expect(host.state.pendingChoice?.options.find(option => option.value === program)?.selectable).not.toBe(false);
+    expect(host.state.runner.stack).toEqual(before);
     expect(host.state.pendingChoice?.options[1]).toMatchObject({
       value: resource,
       selectable: false,

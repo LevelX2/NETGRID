@@ -83,6 +83,12 @@ it("borrows before Net Matrix, repays on an immediate abort, and only the second
   expect(ordinary?.payload?.scoredRunStartTollForecastUnpayable).toBe(false);
   const first = basicInjectionRun(f.state);
   expect(first.runner.credits).toBe(3);
+  expect(first.run?.attackedServerId).toBe("rd");
+  expect(first.run?.runnerRunTemporaryCredits).toBeUndefined();
+  expect(first.run?.runnerCreditRepaymentsAtRunEnd).toEqual([{
+    sourceCardInstanceId: f.injectors[0], sourceDefinitionId: celeritineAutoInject,
+    credits: 3, unpreventableMeatDamage: 0,
+  }]);
   expect(first.pendingChoice?.options.map((choice) => choice.id)).toEqual([
     "pay",
     "end",

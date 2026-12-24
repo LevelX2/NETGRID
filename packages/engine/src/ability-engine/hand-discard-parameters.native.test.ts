@@ -187,14 +187,16 @@ it.each(["activated", "on_play"] as const)(
           side: "runner",
           actionId: choiceAction.actionId,
           clientKnownStateVersion: state.stateVersion,
-          selectedChoices: { selectedOptionIds: [] },
+          selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: [] },
         });
         expect(wrong.ok).toBe(false);
-        state = applyChoices(
-          state,
-          "runner",
-          state.pendingChoice!.options.slice(0, discarded).map((o) => o.id),
-        );
+        const choices = state.pendingChoice!.options.slice(0, discarded);
+        const selected = choices.map((option) => option.value);
+        const held = state.runner.grip.slice();
+        const heap = state.runner.heap.slice();
+        state = applyChoices(state, "runner", choices.map((option) => option.id));
+        expect(state.runner.grip).toEqual(held.filter((id) => !selected.includes(id)));
+        expect([...state.runner.heap].sort()).toEqual([...heap, ...selected].sort());
       }
       expect(state.runner.grip).toHaveLength(
         variant.hand + gross - replacement - discarded,

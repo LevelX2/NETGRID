@@ -427,13 +427,12 @@ function expectReplayStable(before: GameState, after: GameState): void {
 
 describe("Proteus PRO015 Bad-Publicity Run/Replacement Suite", () => {
   it("registers exactly the five PRO015 CardImplementation definitions", () => {
-    const implementations = new Set(
-      CARD_IMPLEMENTATIONS.map(
-        (implementation) => implementation.cardDefinitionId,
-      ),
+    const registered = CARD_IMPLEMENTATIONS.filter((implementation) =>
+      PRO015_IDS.some((id) => id === implementation.cardDefinitionId),
+    ).map((implementation) => implementation.cardDefinitionId);
+    expect(registered.sort((a, b) => a - b)).toEqual(
+      [...PRO015_IDS].sort((a, b) => a - b),
     );
-    for (const cardDefinitionId of PRO015_IDS)
-      expect(implementations.has(cardDefinitionId)).toBe(true);
   });
 
   it("keeps Identity Donor out of normal Runner actions", () => {

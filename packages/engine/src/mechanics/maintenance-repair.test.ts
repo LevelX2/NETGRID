@@ -81,10 +81,20 @@ describe("shared printed-price maintenance repair owner", () => {
     const f = fixture(),
       q = quote(f)!;
     expect(q.creditCost).toBe(5);
-    expect(q.targets.map((t) => t.printedCredits)).toEqual([3, 2]);
-    expect(
-      maintenanceRepairSelections(f.state, "runner", f.source, effect),
-    ).toHaveLength(3);
+    expect(q.targets.map((t) => [t.cardInstanceId, t.printedCredits, t.payableCredits])).toEqual([
+      [f.first, 3, 3],
+      [f.second, 2, 2],
+    ]);
+    const selections = maintenanceRepairSelections(f.state, "runner", f.source, effect);
+    expect(selections.map((selection) => ({
+      ids: selection.targets.map((t) => t.cardInstanceId).sort(),
+      price: selection.creditCost,
+    }))).toEqual(expect.arrayContaining([
+      { ids: [f.first], price: 3 },
+      { ids: [f.second], price: 2 },
+      { ids: [f.first, f.second].sort(), price: 5 },
+    ]));
+    expect(selections).toHaveLength(3);
   });
   it("uses the explicit per-target reduction/floor, with no action per target", () => {
     const f = fixture();
@@ -157,6 +167,13 @@ describe("shared printed-price maintenance repair owner", () => {
         creditCost: 0,
       }),
     ).toThrow("maintenance_repair_selection_changed");
+    const swapped = structuredClone(q);
+    swapped.targets[0]!.payableCredits = 2;
+    swapped.targets[1]!.payableCredits = 3;
+    expect(swapped.targets.reduce((sum, t) => sum + t.payableCredits, 0)).toBe(q.creditCost);
+    expect(() => resolveMaintenanceRepairSelection(f.state, effect, swapped)).toThrow("maintenance_repair_selection_changed");
+    expect(f.state.cardInstances[f.first]!.maintenance).toBe(true);
+    expect(f.state.cardInstances[f.second]!.maintenance).toBe(true);
     q.targets[0]!.definitionId = 650;
     expect(() => resolveMaintenanceRepairSelection(f.state, effect, q)).toThrow(
       "maintenance_repair_selection_changed",

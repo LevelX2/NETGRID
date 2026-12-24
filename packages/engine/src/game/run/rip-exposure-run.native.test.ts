@@ -54,7 +54,18 @@ it("offers a zero-credit remote Prep, pays distinct current resources twice, and
   const started = startExposureRun(f);
   expect(started.runner.clicks).toBe(f.state.runner.clicks - 1);
   expect(started.runner.heap).toContain(f.event);
-  const access = resolveExposureToAccess(started);
+  const encounter = payouts(started).length
+    ? started
+    : apply(started, "corp", (a) => a.type === "decline_rez");
+  expect(encounter.run?.attackedServerId).toBe(f.serverId);
+  expect(encounter.run?.encounteredIceId).toBe(f.ice);
+  expect(encounter.run?.accessedCardId).toBeUndefined();
+  expect(encounter.runner.credits).toBe(f.state.runner.credits + 5);
+  expect(payouts(encounter)).toEqual([
+    expect.objectContaining({ reason: "run_crew_ap_encounter", amount: 5 }),
+  ]);
+  const access = resolveExposureToAccess(encounter);
+  expect(access.run?.attackedServerId).toBe(f.serverId);
   expect(access.run?.accessedCardId).toBe(f.root);
   expect(access.runner.credits).toBe(9);
   for (const side of ["runner", "corp"] as const) {

@@ -353,6 +353,21 @@ describe("play-card-execution", () => {
     ).toThrow("nicht zweckgebundene Credits");
     expect(calls).toEqual([]);
     expect(JSON.stringify(targetState)).toBe(before);
+
+    targetState.corp.credits = 6;
+    const paid = handlePlayCardExecution(
+      hostFor(targetState, calls),
+      legalAction("play_operation", OPERATION_ID, 3),
+    );
+    expect(paid.handled).toBe(true);
+    expect(calls).toEqual([
+      "click:corp",
+      "credits:corp:3",
+      `remove:${OPERATION_ID}`,
+      `operationResolver:${CORP_OPERATION_DEFINITION_ID}:play_operation`,
+    ]);
+    expect(targetState.corp.hq).not.toContain(OPERATION_ID);
+    expect(targetState.corp.archives).toContain(OPERATION_ID);
   });
 
   it("does not synthesize card-specific hidden-zone or bad-publicity payloads", () => {

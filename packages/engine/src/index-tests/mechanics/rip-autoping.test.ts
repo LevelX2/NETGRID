@@ -37,13 +37,15 @@ it.each([
     s.runner.clicks = 1;
     s.corp.credits = 12;
     const source = moveRunnerCardCopyToGrip(s, 1180);
-    putCorpIceOnServer(s, "rd", ice);
+    const target = putCorpIceOnServer(s, "rd", ice);
     const installed = apply(
       s,
       "runner",
       (a) => a.type === "install_card" && a.source === source,
     );
     expect(installed.runner).toMatchObject({ credits: 3, clicks: 0 });
+    expect(installed.runner.rig.programs).toContain(source);
+    expect(installed.runner.grip).not.toContain(source);
     expect(
       getLegalActions(installed, "runner")
         .map((a) => a.payload?.serverId)
@@ -59,7 +61,9 @@ it.each([
       (a) => a.type === "start_run" && a.payload?.serverId === "rd",
     );
     expect(next.runner.clicks).toBe(0);
-    next = apply(next, "corp", (a) => a.type === "rez_ice");
+    next = apply(next, "corp", (a) => a.type === "rez_ice" && a.source === target);
+    expect(next.run?.attackedServerId).toBe("rd");
+    expect(next.run?.encounteredIceId).toBe(target);
     const breaks = () =>
       getLegalActions(next, "runner").filter(
         (a) => a.type === "break_subroutine" && a.source === source,
@@ -73,10 +77,12 @@ it.each([
       next = apply(next, "runner", (a) => a.actionId === boost.actionId);
       expect(breaks()).toHaveLength(2);
       expect(breaks().every((a) => a.costs[0]?.credits === 2)).toBe(true);
-      const id = breaks()[0]!.actionId;
+      const selected = breaks().find((a) => a.payload?.iceId === target && a.payload?.subroutineIndex === 0);
+      expect(selected).toBeDefined();
+      const id = selected!.actionId;
       next = apply(next, "runner", (a) => a.actionId === id);
       expect(next.runner.credits).toBe(0);
-      expect(next.run?.brokenSubroutineIndexes).toHaveLength(1);
+      expect(next.run?.brokenSubroutineIndexes).toEqual([0]);
       expect(breaks()).toHaveLength(0);
     }
     const replay = replayEvents(s, next.eventLog.slice(s.eventLog.length));

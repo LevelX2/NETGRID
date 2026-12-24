@@ -30,5 +30,10 @@ describe("typed runtime port contracts", () => {
     expect(() => registry.install(ports)).toThrow(
       "Runtime ports are already installed.",
     );
+    const competing = { marker: "foreign-port" } as unknown as Ports["turnCorpRuntime"];
+    expect(() => registry.install(defineRuntimePortSet({ turnCorpRuntime: competing }))).toThrow(
+      "Runtime ports are already installed.",
+    );
+    expect(registry.require("turnCorpRuntime")).toBe(turnCorpRuntime);
   });
 });

@@ -223,8 +223,8 @@ describe("Originalset Spotcheck 2026-05-15 Tagged/Wall/Breaker hardening", () =>
     );
     state.runner.credits = 10;
     state.corp.credits = 10;
-    installRunnerProgramForTest(state, 226);
-    putCorpIceOnServer(state, "rd", 456);
+    const breaker = installRunnerProgramForTest(state, 226);
+    const ice = putCorpIceOnServer(state, "rd", 456);
     putCorpIceOnServer(state, "hq", 449);
     expect(
       JSON.stringify(getPlayerView(state, "runner").servers),
@@ -244,7 +244,7 @@ describe("Originalset Spotcheck 2026-05-15 Tagged/Wall/Breaker hardening", () =>
       "corp",
       (action) =>
         action.type === "rez_ice" &&
-        sourceDefinition(state, action) === 456,
+        action.source === ice,
     );
     expect(rez.costs[0]?.credits ?? 0).toBe(0);
     state = apply(state, "corp", (action) => action.actionId === rez.actionId);
@@ -256,7 +256,8 @@ describe("Originalset Spotcheck 2026-05-15 Tagged/Wall/Breaker hardening", () =>
       "runner",
       (action) =>
         action.type === "break_subroutine" &&
-        sourceDefinition(state, action) === 226 &&
+        action.payload?.breakerId === breaker &&
+        action.payload?.iceId === ice &&
         action.payload?.subroutineIndex === 0,
     );
     expect(breakAction.costs[0]?.credits ?? 0).toBe(0);
@@ -266,6 +267,8 @@ describe("Originalset Spotcheck 2026-05-15 Tagged/Wall/Breaker hardening", () =>
       (action) => action.actionId === breakAction.actionId,
     );
     expect(state.runner.credits).toBe(creditsBeforeBreak);
+    expect(state.run?.encounteredIceId).toBe(ice);
+    expect(state.run?.brokenSubroutineIndexes).toEqual([0]);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "break_subroutine",
       cardDefinitionId: 226,

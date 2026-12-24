@@ -16,7 +16,7 @@ it("locks the exact public position, not the matching inner ICE name, and only f
     (a) => a.source === f.source,
   );
   expect(offers).toHaveLength(2);
-  expect(offers.map((a) => a.payload?.runRezLockTargetPosition)).toEqual([
+  expect(offers.map((a) => a.payload?.runRezLockTargetPosition).sort()).toEqual([
     1, 2,
   ]);
   for (const offer of offers) {
@@ -24,7 +24,10 @@ it("locks the exact public position, not the matching inner ICE name, and only f
     expect(JSON.stringify(offer)).not.toContain(f.outer);
     expect(JSON.stringify(offer)).not.toContain(f.first);
   }
-  const action = offers[1]!;
+  expect(f.outer).not.toBe(f.first);
+  expect(f.state.cardInstances[f.outer!]!.definitionId).toBe(f.state.cardInstances[f.first!]!.definitionId);
+  const action = offers.find((offer) => offer.payload?.runRezLockTargetPosition === 2)!;
+  expect(action).toBeDefined();
   const started = apply(
     f.state,
     "runner",
@@ -33,6 +36,8 @@ it("locks the exact public position, not the matching inner ICE name, and only f
   expect(started.runner.credits).toBe(0);
   expect(started.runner.heap).toContain(f.source);
   expect(started.run?.rezLockedIceId).toBe(f.outer);
+  expect(started.run?.attackedServerId).toBe("r1");
+  expect(started.run?.approachedIceId).toBe(f.outer);
   expect(started.run?.bypassFirstIceRemaining).toBeUndefined();
   expect(getPlayerView(started, "runner").run?.rezLockedVisibleIceId).toBe(
     getPlayerView(started, "runner").servers.find((s) => s.id === "r1")?.ice[1]
@@ -56,6 +61,7 @@ it("locks the exact public position, not the matching inner ICE name, and only f
       (a) => a.type === "rez_ice" && a.source === f.first,
     ),
   ).toBe(true);
+  expect(atInner.run?.approachedIceId).toBe(f.first);
   const rezzedInner = apply(
     atInner,
     "corp",
@@ -82,6 +88,14 @@ it("locks the exact public position, not the matching inner ICE name, and only f
     idempotencyKey: "bypass-code-expired",
   });
   expect(stale.ok).toBe(false);
+  const laterHash = hashState(next);
+  const expiredWindow = applyAction(next, {
+    matchId: next.matchId, side: "runner", actionId: action.actionId,
+    clientKnownStateVersion: next.stateVersion,
+    idempotencyKey: "bypass-code-expired-current-version",
+  });
+  expect(expiredWindow.ok).toBe(false);
+  expect(hashState(next)).toBe(laterHash);
   expect(
     replayEvents(f.state, next.eventLog.slice(f.state.eventLog.length))
       .actualFinalStateHash,

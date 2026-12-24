@@ -61,6 +61,9 @@ describe("trace orchestration", () => {
       expect(state.pendingChoice?.options.map((option) => option.id)).toEqual(
         Array.from({ length: 4 - spent }, (_, bid) => `bid_${bid}`),
       );
+      expect(state.runner.credits).toBe(22);
+      expect(state.run?.runActionSpendingCap?.spent).toBe(spent);
+      expect(state.corp.credits).toBe(5);
     },
   );
 
@@ -187,6 +190,8 @@ describe("trace orchestration", () => {
       runnerLink: 1,
       traceBaseLinkChoiceOpened: false,
     });
+    expect(state.runner.credits).toBe(5);
+    expect(state.runner.tags).toBe(0);
   });
 
   it("keeps Classic bids hidden until the Runner commits", () => {
@@ -292,6 +297,8 @@ describe("trace orchestration", () => {
       traceSuccessful: false,
     });
     expect(state.trace).toBeUndefined();
+    expect(state.runner.tags).toBe(0);
+    expect(state.pendingChoice).toBeUndefined();
   });
 
   it("keeps a specialized Blind Corp payment pool unchanged until reveal", () => {
@@ -366,6 +373,9 @@ describe("trace orchestration", () => {
 
     expect(state.corp.credits).toBe(1);
     expect(pools.get(poolId)).toBe(0);
+    expect(state.runner.credits).toBe(5);
+    expect(state.trace).toBeUndefined();
+    expect(state.pendingChoice).toBeUndefined();
   });
 
   it("resolves the Runner bid and completes operation trace success without a run", () => {
@@ -405,6 +415,15 @@ describe("trace orchestration", () => {
     });
     expect(state.trace).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
+    expect(state.corp.credits).toBe(5);
+    const settled = structuredClone(state);
+    expect(() => resolveTraceChoice(
+      testHost(state, { [sourceDefinition.id]: sourceDefinition }, calls),
+      actionFor("runner", "resolve_choice"),
+      playerChoice("bid_2"),
+    )).toThrow();
+    expect(state).toEqual(settled);
+    expect(calls.tagRequests).toEqual([{ amount: 1, source: "trace:2680416230:1" }]);
   });
 
   it("routes Crash Space's forced-success extra tag through the shared tag request", () => {
@@ -455,6 +474,10 @@ describe("trace orchestration", () => {
       traceAutoSuccessAdditionalTagAmount: 1,
       tagsAdded: 2,
     });
+    expect(state.runner.credits).toBe(0);
+    expect(state.corp.credits).toBe(5);
+    expect(state.trace).toBeUndefined();
+    expect(state.pendingChoice).toBeUndefined();
   });
 
   it("opens runner cost support when a trace bid exceeds normal credits", () => {
@@ -505,6 +528,9 @@ describe("trace orchestration", () => {
     expect(action.payload).toMatchObject({
       runnerCostPenaltySupportWindowOpened: true,
     });
+    expect(state.runner.credits).toBe(2);
+    expect(state.corp.credits).toBe(5);
+    expect(state.runner.tags).toBe(0);
   });
 
   it("opens post-bid link choices with structured link metadata", () => {
@@ -558,6 +584,9 @@ describe("trace orchestration", () => {
       traceStep: "runner_bid",
       postBidTraceLinkChoiceOpened: true,
     });
+    expect(state.runner.credits).toBe(5);
+    expect(state.corp.credits).toBe(5);
+    expect(state.runner.tags).toBe(0);
   });
 
   it("lets the Runner choose trace-link credit allocation before paying a trace bid", () => {
@@ -660,6 +689,8 @@ describe("trace orchestration", () => {
     expect(state.runner.credits).toBe(1);
     expect(state.trace).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
+    expect(state.corp.credits).toBe(5);
+    expect(state.runner.tags).toBe(0);
   });
 
   it("keeps multi-source trace-link allocation reachable with cost support", () => {
@@ -734,6 +765,10 @@ describe("trace orchestration", () => {
       runnerCreditTarget: 2,
       paymentContext: "runner_trace_bid",
     });
+    expect(state.runner.credits).toBe(0);
+    expect(hostedCredits.get(linkAId)).toBe(1);
+    expect(hostedCredits.get(linkBId)).toBe(1);
+    expect(state.runner.tags).toBe(0);
   });
 
   it("keeps only the selected link allocation while cost support is open", () => {
@@ -861,6 +896,10 @@ describe("trace orchestration", () => {
       traceStep: "runner_bid",
       traceSuccessCancelChoiceOpened: true,
     });
+    expect(state.runner.credits).toBe(5);
+    expect(state.runner.tags).toBe(0);
+    expect(calls.tagRequests).toEqual([]);
+    expect(state.runner.rig.resources).toContain(backDoorId);
   });
 
   it("resolves post-bid link choices through existing runner trace payment", () => {
@@ -940,6 +979,9 @@ describe("trace orchestration", () => {
       runnerStrength: 4,
       postBidTraceLinkChoiceOpened: false,
     });
+    expect(state.corp.credits).toBe(5);
+    expect(state.runner.tags).toBe(0);
+    expect(calls.tagRequests).toEqual([]);
   });
 
   it("records base-link payments against run-action spending cap", () => {
@@ -1005,6 +1047,9 @@ describe("trace orchestration", () => {
       traceBaseLinkCostPaid: 1,
       baseLinkValue: 1,
     });
+    expect(state.corp.credits).toBe(5);
+    expect(state.runner.tags).toBe(0);
+    expect(calls.tagRequests).toEqual([]);
   });
 
   it("does not import from index.ts", () => {

@@ -17,6 +17,7 @@ import {
   applyFundAction,
 } from "../test-fixtures/workers-fund-fixture";
 import {
+  applyAction,
   createGameAfterSetup,
   getLegalActions,
   hashState,
@@ -117,11 +118,23 @@ it.each(
     if (credits) {
       f.state.runner.credits = credits - 1;
       expect(withdrawals(f.state, f.source)).toEqual([]);
+      const before = hashState(f.state);
+      expect(applyAction(f.state, {
+        matchId: f.state.matchId, side: "runner", actionId: options.at(-1)!.actionId,
+        clientKnownStateVersion: f.state.stateVersion,
+      }).ok).toBe(false);
+      expect(hashState(f.state)).toBe(before);
       f.state.runner.credits = balance;
     }
     if (clicks) {
       f.state.runner.clicks = clicks - 1;
       expect(withdrawals(f.state, f.source)).toEqual([]);
+      const before = hashState(f.state);
+      expect(applyAction(f.state, {
+        matchId: f.state.matchId, side: "runner", actionId: options.at(-1)!.actionId,
+        clientKnownStateVersion: f.state.stateVersion,
+      }).ok).toBe(false);
+      expect(hashState(f.state)).toBe(before);
     }
   },
 );

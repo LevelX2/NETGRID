@@ -229,6 +229,9 @@ describe("Proteus Phase 9d data-fort creation lock", () => {
   it("lets the Corp trash the lock source and restores deterministic new-remote installs", () => {
     const initial = proteus9dFixture();
     const before = structuredClone(initial);
+    const removal = getLegalActions(initial, "corp").find(
+      (action) => action.payload?.corpAbility === "trash_new_data_fort_creation_lock_source",
+    )!;
     const next = apply(
       initial,
       "corp",
@@ -243,6 +246,12 @@ describe("Proteus Phase 9d data-fort creation lock", () => {
     expect(next.runner.heap).toContain("proteus_9d_precision_bribery");
     expect(next.corp.credits).toBe(6);
     expect(next.corp.clicks).toBe(2);
+    const removed = structuredClone(next);
+    expect(applyAction(next, {
+      matchId: next.matchId, side: "corp", actionId: removal.actionId,
+      clientKnownStateVersion: next.stateVersion,
+    })).toMatchObject({ ok: false, state: removed });
+    expect(next).toEqual(removed);
     expect(
       getLegalActions(next, "corp").some(
         (action) =>

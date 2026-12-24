@@ -25,6 +25,7 @@ it("loops the existing run to its outermost ICE after the last actual pass on 1,
   expect(after.run!.position).toEqual({ kind: "ice", serverId: "r1", iceIndex: 1 });
   expect(after.run!.approachedIceId).toBe(f.ice[1]);
   expect(after.run!.successful).toBe(false);
+  expect(after.runner.credits).toBe(first.runner.credits);
   expect(after.runnerTurnFlags?.runAttemptsThisTurn).toBe(1);
   expect(dice(after)).toMatchObject([{ dieRoll: 1, serverId: "r1", amount: 4, randomEffectOutcome: "restart_outermost" }]);
   expect(after.randomDrawRecords.at(-1)?.purpose).toEqual([RandomPurposeCode.FortLastIceLoopDie, f.region, started.run!.runId, 2]);

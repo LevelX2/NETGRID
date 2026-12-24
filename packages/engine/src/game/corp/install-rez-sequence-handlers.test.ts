@@ -599,6 +599,8 @@ describe("corp install rez sequence handlers", () => {
   it("starts Data Fort Reclamation with stable HQ install candidates", () => {
     const host = makeHost({
       hq: ["operation_1", "asset_1", "ice_1", "trapdoor"] as CardInstanceId[],
+      scoreArea: ["data_fort_agenda"],
+      scoredKinds: { data_fort_agenda: "score_install_hq_cards_into_new_remote_then_rez" },
       definitions: { trapdoor: definition(18, "ice", "Trapdoor") },
     });
 
@@ -607,6 +609,9 @@ describe("corp install rez sequence handlers", () => {
       "data_fort_agenda" as CardInstanceId,
     );
 
+    expect(host.state.corp.scoreArea).toEqual(["data_fort_agenda"]);
+    expect(host.state.corp.hq).toEqual(["operation_1", "asset_1", "ice_1", "trapdoor"]);
+    expect(host.state.corp.servers).toEqual([]);
     expect(host.state.pendingChoice?.source).toBe(
       "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez:data_fort_agenda:8",
     );
@@ -658,6 +663,8 @@ describe("corp install rez sequence handlers", () => {
     expect(firstResult.installedCardIds).toEqual(["ice_1"]);
     expect(host.state.corp.hq).toEqual(["asset_1", "upgrade_1"]);
     expect(host.state.corp.servers[0]?.ice).toEqual(["ice_1"]);
+    expect(host.state.cardInstances.ice_1!.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "r1" });
+    expect(host.state.cardInstances.asset_1!.zone).toEqual({ side: "corp", zone: "hq" });
     expect(host.state.corp.servers[0]?.root).toEqual([]);
     expect(host.state.pendingChoice?.source).toBe(
       "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez:data_fort_agenda:r1:ice_1:1:8",
@@ -699,6 +706,8 @@ describe("corp install rez sequence handlers", () => {
     expect(secondResult.installedCardIds).toEqual(["asset_1"]);
     expect(host.state.corp.hq).toEqual(["upgrade_1"]);
     expect(host.state.corp.servers[0]?.root).toEqual(["asset_1"]);
+    expect(host.state.cardInstances.asset_1!.zone).toEqual({ side: "corp", zone: "serverRoot", serverId: "r1" });
+    expect(host.state.corp.scoreArea).toEqual(["data_fort_agenda"]);
     expect(host.state.pendingChoice?.source).toBe(
       "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez:data_fort_agenda:r1:asset_1:2:8",
     );
@@ -726,6 +735,8 @@ describe("corp install rez sequence handlers", () => {
     handleCorpInstallRezSequenceChoice(host);
 
     expect(host.state.corp.servers[0]?.ice).toEqual(["ice_1", "ice_2"]);
+    expect(host.state.corp.hq).toEqual([]);
+    expect(host.state.corp.credits).toBe(5);
     expect(host.state.hqInstallRezSequence).toMatchObject({
       nextCardIndex: 2,
       temporaryCreditsProvided: 10,
@@ -761,6 +772,10 @@ describe("corp install rez sequence handlers", () => {
     expect(host.state.pendingChoice).toBeUndefined();
     expect(host.state.corp.hq).toEqual(["asset_1", "ice_1"]);
     expect(host.state.corp.servers).toEqual([]);
+    expect(host.state.corp.credits).toBe(5);
+    expect(host.state.corp.scoreArea).toEqual(["data_fort_agenda"]);
+    expect(host.state.cardInstances.asset_1!.zone).toEqual({ side: "corp", zone: "hq" });
+    expect(host.state.cardInstances.ice_1!.zone).toEqual({ side: "corp", zone: "hq" });
     expect(host.legalAction.payload).toMatchObject({
       hiddenZoneAction: "hq_to_new_remote_install_sequence",
       selectedCount: 0,
@@ -857,9 +872,12 @@ describe("corp install rez sequence handlers", () => {
         "card_extra_2",
       ]),
     });
+    const overBefore = structuredClone(overLimitHost.state);
     expect(() => handleCorpInstallRezSequenceChoice(overLimitHost)).toThrow(
       "Das HQ-to-new-remote-Install-Primitive darf hoechstens vier HQ-Karten waehlen.",
     );
+
+    expect(overLimitHost.state).toEqual(overBefore);
 
     const nonHqHost = makeHost({
       hq: ["asset_1"] as CardInstanceId[],
@@ -874,9 +892,11 @@ describe("corp install rez sequence handlers", () => {
       ),
       playerAction: playerAction(["card_ice_1"]),
     });
+    const nonHqBefore = structuredClone(nonHqHost.state);
     expect(() => handleCorpInstallRezSequenceChoice(nonHqHost)).toThrow(
       "Eine gewaehlte Karte liegt nicht mehr in HQ.",
     );
+    expect(nonHqHost.state).toEqual(nonHqBefore);
   });
 
   it("resolves Data Fort Reclamation required root rez-on-install and region replacement in order", () => {
@@ -929,6 +949,8 @@ describe("corp install rez sequence handlers", () => {
       rezzed: true,
       zone: { side: "corp", zone: "serverRoot", serverId: "r1" },
     });
+    expect(host.state.cardInstances.forced_rez_root).toMatchObject({ rezzed: true, controller: "corp", zone: { side: "corp", zone: "serverRoot", serverId: "r1" } });
+    expect(host.state.corp.scoreArea).toEqual(["data_fort_agenda"]);
     expect(rezRootCalls).toEqual(["region_1", "forced_rez_root", "region_2"]);
     expect(host.state.pendingChoice).toBeUndefined();
     expect(host.legalAction.payload).toMatchObject({
@@ -1044,6 +1066,10 @@ describe("corp install rez sequence handlers", () => {
     expect(finalResult.temporaryCreditsReturned).toBe(7);
     expect(host.state.pendingChoice).toBeUndefined();
     expect(host.state.hqInstallRezSequence).toBeUndefined();
+    expect(host.state.corp.servers[0]?.root).toEqual(["asset_1", "upgrade_1"]);
+    expect(host.state.corp.servers[0]?.ice).toEqual(["ice_1"]);
+    expect(host.state.cardInstances.asset_1?.rezzed).toBe(false);
+    expect(host.state.corp.credits).toBe(5);
     expect(host.state.cardInstances.ice_1).toMatchObject({
       rezzed: true,
       zone: { side: "corp", zone: "serverIce", serverId: "r1" },
@@ -1115,6 +1141,11 @@ describe("corp install rez sequence handlers", () => {
     expect(finalResult.rezzedCardIds).toEqual(["asset_1"]);
     expect(host.state.corp.credits).toBe(5);
     expect(rezRootCalls).toEqual(["asset_1"]);
+    expect(host.state.pendingChoice).toBeUndefined();
+    expect(host.state.hqInstallRezSequence).toBeUndefined();
+    expect(host.state.cardInstances.ice_1).toMatchObject({ rezzed: true, zone: { side: "corp", zone: "serverIce", serverId: "r1" } });
+    expect(host.state.cardInstances.asset_1).toMatchObject({ rezzed: true, zone: { side: "corp", zone: "serverRoot", serverId: "r1" } });
+    expect(host.state.corp.hq).toEqual([]);
     expect(host.legalAction.payload).toMatchObject({
       cardImplementationPrimitiveKind:
         "score_install_hq_cards_into_new_remote_then_rez",
@@ -1166,6 +1197,9 @@ describe("corp install rez sequence handlers", () => {
     );
 
     expect(result.installedCardIds).toBeUndefined();
+    expect(host.state.corp.scoreArea).toEqual(["agenda_purge_agenda"]);
+    expect(host.state.cardInstances.asset_1!.zone).toEqual({ side: "corp", zone: "rd" });
+    expect(host.state.corp.servers.every(({ ice }) => ice.length === 0)).toBe(true);
     expect(host.state.corp.rd).toEqual([
       "ice_1",
       "operation_1",
@@ -1234,6 +1268,8 @@ describe("corp install rez sequence handlers", () => {
       "ice_2|r1|fixed",
       "ice_2|new_remote|fixed",
     ]);
+    expect(host.state.cardInstances.asset_1!.zone).toEqual({ side: "corp", zone: "rd" });
+    expect(host.state.corp.servers.every(({ ice }) => ice.length === 0)).toBe(true);
     expect(host.legalAction.payload).toMatchObject({
       hiddenZoneAction: "agenda_purge_runner_review_completed",
       agendaPurgeRunnerReviewResolved: true,
@@ -1294,6 +1330,9 @@ describe("corp install rez sequence handlers", () => {
     expect(host.state.pendingChoice).toBeUndefined();
     expect(host.state.corp.rd).toEqual(["asset_1"]);
     expect(host.state.corp.archives).toEqual(["operation_1"]);
+    expect(host.state.cardInstances.operation_1!.zone).toEqual({ side: "corp", zone: "archives" });
+    expect(host.state.cardInstances.asset_1!.zone).toEqual({ side: "corp", zone: "rd" });
+    expect(host.state.corp.scoreArea).toEqual(["agenda_purge_agenda"]);
     expect(
       host.state.corp.servers.find((server) => server.id === "rd")?.ice,
     ).toEqual(["ice_1"]);
@@ -1339,6 +1378,7 @@ describe("corp install rez sequence handlers", () => {
       "agenda_purge_agenda" as CardInstanceId,
     );
     expect(host.state.corp.archives).toEqual([]);
+    expect(host.state.corp.rd).toEqual(["operation_1", "asset_1", "upgrade_1"]);
     expect(host.state.pendingChoice?.side).toBe("runner");
 
     host.playerAction = playerAction(["done"]);
@@ -1361,7 +1401,7 @@ describe("corp install rez sequence handlers", () => {
     ]);
     expect(
       host.state.corp.archives.every(
-        (cardId) => host.state.cardInstances[cardId]?.faceup === true,
+        (cardId) => host.state.cardInstances[cardId]?.faceup === true && host.state.cardInstances[cardId]?.zone.zone === "archives",
       ),
     ).toBe(true);
     expect(host.legalAction.payload).toMatchObject({
@@ -1397,6 +1437,8 @@ describe("corp install rez sequence handlers", () => {
     expect(result.trashedCardIds).toEqual(["ice_1", "operation_1"]);
     expect(host.state.corp.rd).toEqual([]);
     expect(host.state.corp.archives).toEqual(["operation_1", "ice_1"]);
+    expect(host.state.cardInstances.ice_1!.zone).toEqual({ side: "corp", zone: "archives" });
+    expect(host.state.corp.servers).toEqual([]);
     expect(host.legalAction.payload).toMatchObject({
       revealedIceCount: 1,
       agendaPurgeUninstallableIceCount: 1,
@@ -1428,10 +1470,25 @@ describe("corp install rez sequence handlers", () => {
     );
 
     host.playerAction = playerAction(["rez_ice_1_fixed"]);
+    const scoredSource = structuredClone(host.state.cardInstances.priority_agenda!);
+    host.state.corp.scoreArea = [];
+    host.state.corp.hq.push("priority_agenda");
+    host.state.cardInstances.priority_agenda = { ...scoredSource, zone: { side: "corp", zone: "hq" } };
+    const beforeWrongSource = structuredClone(host.state);
+    expect(() => handleCorpInstallRezSequenceChoice(host)).toThrow("nicht mehr in der Korp-ScoreArea");
+    expect(host.state).toEqual(beforeWrongSource);
+    expect(host.state.cardInstances.ice_1?.rezzed).toBe(false);
+    host.state.corp.hq = [];
+    host.state.corp.scoreArea = ["priority_agenda"];
+    host.state.cardInstances.priority_agenda = scoredSource;
+
     const result = handleCorpInstallRezSequenceChoice(host);
 
     expect(result.rezzedCardIds).toEqual(["ice_1"]);
     expect(host.state.cardInstances.ice_1?.rezzed).toBe(true);
+    expect(host.state.cardInstances.ice_1!.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "r1" });
+    expect(host.state.corp.scoreArea).toEqual(["priority_agenda"]);
+    expect(host.state.pendingChoice).toBeUndefined();
     expect(host.state.corp.credits).toBe(5);
     expect(host.legalAction.payload).toMatchObject({
       hiddenZoneAction: "scored_agenda_free_rez",
@@ -1465,8 +1522,10 @@ describe("corp install rez sequence handlers", () => {
       playerAction: playerAction(["card_asset_1"]),
     });
 
+    const before = structuredClone(host.state);
     expect(() => handleCorpInstallRezSequenceChoice(host)).toThrow(
       "Das Priority-Requisition-Ziel ist nicht mehr gueltig.",
     );
+    expect(host.state).toEqual(before);
   });
 });

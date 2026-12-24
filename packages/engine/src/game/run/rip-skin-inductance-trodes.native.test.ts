@@ -46,8 +46,12 @@ it("installs, pays exactly one action and trashes the source; its quote reveals 
   });
   expect(active.runner.clicks).toBe(2);
   expect(active.runner.credits).toBe(7);
-  expect(active.runner.heap).toContain(f.source);
-  expect(active.runner.rig.hardware).not.toContain(f.source);
+  expect(active.runner.heap).toEqual([...f.installed.runner.heap, f.source]);
+  expect(active.runner.rig.hardware).toEqual(
+    f.installed.runner.rig.hardware.filter((id) => id !== f.source),
+  );
+  expect(active.run?.attackedServerId).toBe("rd");
+  expect(active.run?.encounteredIceId).toBe(f.ap);
   for (const side of ["runner", "corp"] as const) {
     const known = getPlayerView(active, side)
       .servers.find((s) => s.id === "rd")!

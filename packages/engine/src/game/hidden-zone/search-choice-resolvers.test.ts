@@ -29,7 +29,17 @@ describe("hidden-zone search choice resolvers", () => {
   it("validates search-to-grip selections without mutating inputs", () => {
     const selectedCardId = "stack_program" as CardInstanceId;
     const legalTargetIds = [selectedCardId] as CardInstanceId[];
+    const heapCardId = "heap_program" as CardInstanceId;
+    const heapTargets = [heapCardId];
     const beforeTargets = [...legalTargetIds];
+    const legalTargetIdsFor: Parameters<
+      typeof resolveSearchToGripSelection
+    >[0]["legalTargetIdsFor"] = ({ sourceZone, filter }) =>
+      sourceZone === "stack" && filter === "program"
+        ? legalTargetIds
+        : sourceZone === "heap" && filter === "any_card"
+          ? heapTargets
+          : [];
 
     const result = resolveSearchToGripSelection({
       choice: choice({
@@ -37,7 +47,7 @@ describe("hidden-zone search choice resolvers", () => {
           "p3_37.search_stack_to_grip:source_card:462381168:program:reveal:shuffle:13",
       }),
       selectedCardId,
-      legalTargetIdsFor: () => legalTargetIds,
+      legalTargetIdsFor,
     });
 
     expect(result).toEqual({
@@ -56,10 +66,25 @@ describe("hidden-zone search choice resolvers", () => {
           source:
             "p3_37.search_trash_to_grip:source_card:462381168:any_card:13",
         }),
-        selectedCardId: "other_card" as CardInstanceId,
-        legalTargetIdsFor: () => legalTargetIds,
+        selectedCardId,
+        legalTargetIdsFor,
       }),
     ).toThrow("Die gewaehlte Karte ist fuer diese Suche nicht legal.");
+
+    const heapResult = resolveSearchToGripSelection({
+      choice: choice({
+        source: "p3_37.search_trash_to_grip:source_card:462381168:any_card:13",
+      }),
+      selectedCardId: heapCardId,
+      legalTargetIdsFor,
+    });
+    expect(heapResult).toMatchObject({
+      sourceZone: "heap",
+      selectedCardId: heapCardId,
+      shuffleNeeded: false,
+    });
+    expect(legalTargetIds).toEqual(beforeTargets);
+    expect(heapTargets).toEqual([heapCardId]);
   });
 
   it("validates stack-install and top-N take-matching intents", () => {

@@ -309,7 +309,8 @@ function makeHost(
 
 describe("access flow execution", () => {
   it("does not handle access actions without an active run", () => {
-    const { host } = makeHost({ run: null });
+    const { host, state, effects, finishedRuns } = makeHost({ run: null });
+    const before = structuredClone(state);
 
     expect(
       handleAccessExecution(host, {
@@ -320,6 +321,9 @@ describe("access flow execution", () => {
         source: "run",
       } as LegalAction),
     ).toEqual({ handled: false });
+    expect(state).toEqual(before);
+    expect(effects).toEqual([]);
+    expect(finishedRuns).toEqual([]);
   });
 
   it("accesses the current remote card and delegates access effects", () => {
@@ -341,6 +345,8 @@ describe("access flow execution", () => {
       stateChanged: true,
     });
     expect(state.run?.accessedCardId).toBe("asset");
+    expect(state.cardInstances.asset!.zone).toEqual({ side: "corp", zone: "serverRoot", serverId: "r1" });
+    expect(state.corp.servers[0]!.root).toEqual(["asset"]);
     expect(state.cardInstances.asset!.faceup).toBe(false);
     expect(effects).toEqual(["asset"]);
     expect(legalAction.payload).toMatchObject({
@@ -386,7 +392,7 @@ describe("access flow execution", () => {
       completed: false,
       accessedSummaries: [],
     };
-    const { host, state } = makeHost({
+    const { host, state, effects, finishedRuns } = makeHost({
       run: {
         runId: 709564,
         attackedServerId: "hq",
@@ -408,6 +414,8 @@ describe("access flow execution", () => {
       source: "run",
     } as unknown as LegalAction;
     handleAccessExecution(host, rootAction);
+    expect(state.run?.accessedCardId).toBe("hq_root");
+    expect(effects).toEqual(["hq_root"]);
     expect(state.cardInstances.hq_root!.faceup).toBe(false);
     expect(rootAction.payload).toMatchObject({
       serverId: "hq",
@@ -421,7 +429,6 @@ describe("access flow execution", () => {
       installedUpgradesTotal: 1,
     });
 
-    state.run!.accessedCardId = "hq_root" as CardInstanceId;
     const decline = {
       side: "runner",
       type: "decline_trash",
@@ -443,6 +450,11 @@ describe("access flow execution", () => {
       source: "run",
     } as unknown as LegalAction;
     handleAccessExecution(host, hqAction);
+    expect(state.run).toBeUndefined();
+    expect(finishedRuns).toEqual([true]);
+    expect(effects).toEqual(["hq_root", "hq_card"]);
+    expect(state.corp.hq).toEqual(["hq_card"]);
+    expect(state.corp.servers[0]!.root).toEqual(["hq_root"]);
     expect(hqAction.payload).toMatchObject({
       serverId: "hq",
       accessIndex: 1,
@@ -612,6 +624,8 @@ describe("access flow execution", () => {
       side: "runner",
       zone: "scoreArea",
     });
+    expect(state.corp.servers[0]!.root).toEqual([]);
+    expect(state.corp.archives).toEqual([]);
     expect(finishedRuns).toEqual([true]);
   });
 
@@ -700,6 +714,8 @@ describe("access flow execution", () => {
     expect(trashPayments).toEqual([{ amount: 3, cardId: "asset" }]);
     expect(trashedCards).toEqual(["asset"]);
     expect(state.corp.archives).toEqual(["asset"]);
+    expect(state.corp.servers[0]!.root).toEqual([]);
+    expect(state.cardInstances.asset!.zone).toEqual({ side: "corp", zone: "archives" });
     expect(legalAction.payload).toMatchObject({
       accessTrashBaseCost: 3,
       accessTrashCostModifier: 0,
@@ -826,6 +842,8 @@ describe("access flow execution", () => {
     );
     expect(trashedCards).toEqual(["operation"]);
     expect(state.corp.archives).toEqual(["operation"]);
+    expect(state.corp.rd).toEqual([]);
+    expect(state.cardInstances.operation!.zone).toEqual({ side: "corp", zone: "archives" });
     expect(state.run).toBeUndefined();
 
     const wrongKindAction = structuredClone(legalAction);
@@ -861,9 +879,12 @@ describe("access flow execution", () => {
       corpRd: ["operation"],
     });
     wrongKind.state.runner.rig.resources = ["bolt" as CardInstanceId];
+    const beforeWrongKind = structuredClone(wrongKind.state);
     expect(() =>
       handleAccessExecution(wrongKind.host, wrongKindAction),
     ).toThrow("Die Hidden-Resource-Faehigkeit passt nicht zur Quelle.");
+    expect(wrongKind.state).toEqual(beforeWrongKind);
+    expect(wrongKind.spentRunnerCredits).toEqual([]);
 
     const agendaState = makeHost({
       run: {
@@ -895,6 +916,7 @@ describe("access flow execution", () => {
     agendaState.state.runner.rig.resources = ["mercenary" as CardInstanceId];
     const agendaAction = structuredClone(legalAction);
     agendaAction.payload = { ...agendaAction.payload, cardId: "agenda" };
+    agendaAction.source = "agenda";
     handleAccessExecution(agendaState.host, agendaAction);
     resolveMercenaryCurrentAccessTrashChoice(
       agendaState.host,
@@ -984,6 +1006,14 @@ describe("access flow execution", () => {
             status: "accessed",
             hiddenInfo: true,
           },
+          {
+            entryId: "151144.breach.2",
+            cardInstanceId: "pending_asset",
+            serverId: "rd",
+            zone: "rd",
+            status: "pending",
+            hiddenInfo: true,
+          },
         ],
         currentIndex: 1,
         completed: false,
@@ -996,11 +1026,12 @@ describe("access flow execution", () => {
         ],
       },
     } as unknown as NonNullable<GameState["run"]>;
-    const { host, state, spentRunnerCredits, trashedCards } = makeHost({
+    const { host, state, spentRunnerCredits, trashedCards, effects, finishedRuns } = makeHost({
       run,
       definitions,
       instances: {
         asset: instance("asset", 1151438755, { side: "corp", zone: "rd" }),
+        pending_asset: instance("pending_asset", 1151438755, { side: "corp", zone: "rd" }),
         agenda: instance("agenda", 2855245605, {
           side: "corp",
           zone: "rd",
@@ -1018,7 +1049,7 @@ describe("access flow execution", () => {
           advancementCounters: 0,
         } as unknown as CardInstance,
       },
-      corpRd: ["asset", "agenda"],
+      corpRd: ["asset", "agenda", "pending_asset"],
     });
     state.cardInstances.mercenary = {
       ...state.cardInstances.mercenary!,
@@ -1077,7 +1108,18 @@ describe("access flow execution", () => {
     expect(trashedCards).toEqual(["asset", "agenda"]);
     expect(state.corp.archives).toEqual(["asset", "agenda"]);
     expect(state.runner.heap).toEqual(["mercenary"]);
-    expect(state.run).toBeUndefined();
+    expect(state.run?.breach?.queue.map(({ status }) => status)).toEqual(["trashed", "trashed", "pending"]);
+    expect(state.run?.breach?.currentIndex).toBe(2);
+    expect(state.corp.rd).toEqual(["pending_asset"]);
+    expect(state.cardInstances.pending_asset!.zone).toEqual({ side: "corp", zone: "rd" });
+    expect(finishedRuns).toEqual([]);
+    expect(effects).toEqual([]);
+    const next = {
+      side: "runner", type: "access_card", actionId: "r0", label: "Access", source: "run",
+    } as LegalAction;
+    expect(handleAccessExecution(host, next)).toMatchObject({ handled: true, accessedCardId: "pending_asset" });
+    expect(effects).toEqual(["pending_asset"]);
+    expect(state.run?.accessedCardId).toBe("pending_asset");
     expect(resolution.payload).toMatchObject({
       currentAccessTrashCount: 2,
       currentAccessTrashDefinitionIds: "1151438755,2855245605",
@@ -1119,7 +1161,7 @@ describe("access flow execution", () => {
       completed: false,
       accessedSummaries: [],
     };
-    const { host, state } = makeHost({
+    const { host, state, effects } = makeHost({
       run: {
         runId: 1,
         attackedServerId: "rd",
@@ -1142,6 +1184,9 @@ describe("access flow execution", () => {
     } as unknown as LegalAction;
 
     handleAccessExecution(host, legalAction);
+    expect(state.run?.accessedCardId).toBe("asset_2");
+    expect(effects).toEqual(["asset_2"]);
+    expect(state.run?.breach?.queue[2]?.status).toBe("pending");
 
     expect(legalAction.payload).toMatchObject({
       accessedCardId: "asset_2",
@@ -1214,6 +1259,8 @@ describe("access flow execution", () => {
     });
     expect(trashPayments).toEqual([{ amount: 0, cardId: "operation" }]);
     expect(trashedCards).toEqual(["operation"]);
+    expect(state.corp.rd).toEqual([]);
+    expect(state.corp.archives).toEqual(["operation"]);
     expect(state.purgeableRunnerVirusCounters?.corp?.garbage).toBe(3);
     expect(legalAction.payload).toMatchObject({
       proteusRunnerVirusFreeTrashCounterType: "garbage",
@@ -1250,7 +1297,7 @@ describe("access flow execution", () => {
       completed: false,
       accessedSummaries: [],
     };
-    const { host, state, finishedRuns } = makeHost({
+    const { host, state, finishedRuns, effects } = makeHost({
       run: {
         runId: 1,
         attackedServerId: "r1",
@@ -1259,6 +1306,7 @@ describe("access flow execution", () => {
       } as unknown as NonNullable<GameState["run"]>,
     });
 
+    state.corp.servers[0]!.root.push("agenda");
     const result = handleAccessExecution(host, {
       side: "runner",
       type: "decline_trash",
@@ -1274,6 +1322,10 @@ describe("access flow execution", () => {
     });
     expect(state.run?.breach?.queue[0]?.status).toBe("declined");
     expect(state.run?.breach?.currentIndex).toBe(1);
+    expect(state.run?.breach?.queue[1]).toMatchObject({ cardInstanceId: "agenda", status: "pending" });
+    expect(state.run?.accessedCardId).toBeUndefined();
+    expect(state.corp.servers[0]!.root).toEqual(["asset", "agenda"]);
+    expect(effects).toEqual([]);
     expect(state.timingPoint).toBe("access.resolve_card");
     expect(state.activeSide).toBe("runner");
     expect(finishedRuns).toEqual([]);
@@ -1313,6 +1365,8 @@ describe("access flow execution", () => {
         breach,
       } as unknown as NonNullable<GameState["run"]>,
       corpArchives: ["ice", "agenda"],
+      instances: { ice: instance("ice", 1663273972, { side: "corp", zone: "archives" }), agenda: instance("agenda", 2855245605, { side: "corp", zone: "archives" }) },
+      servers: [{ id: "archives", ice: [], root: [] }] as unknown as CorpServer[],
     });
     const legalAction = {
       side: "runner",
@@ -1326,6 +1380,8 @@ describe("access flow execution", () => {
 
     expect(state.run?.breach?.queue[0]?.status).toBe("accessed");
     expect(state.run?.breach?.currentIndex).toBe(1);
+    expect(state.run?.breach?.queue[1]).toMatchObject({ cardInstanceId: "agenda", status: "pending" });
+    expect(state.corp.archives).toEqual(["ice", "agenda"]);
     expect(state.run?.breach?.accessedSummaries).toEqual([
       {
         entryId: "entry_0",

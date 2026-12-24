@@ -58,19 +58,26 @@ describe("runner action-capacity consumption", () => {
     expect(consumeRunnerFutureActionDebt(current, effects)).toBe(2);
     expect(effects).toHaveLength(2);
     expect(new Set(effects.map((effect) => effect.effectId)).size).toBe(2);
-    expect(effects).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          kind: "lose_actions",
-          amount: 1,
-          sourceDefinitionId: 1029,
-          sourceTitle: "Leech",
-        }),
-      ]),
-    );
+    for (const effect of effects)
+      expect(effect).toMatchObject({
+        kind: "lose_actions",
+        amount: 1,
+        sourceDefinitionId: 1029,
+        sourceTitle: "Leech",
+      });
+    expect(current.runner.clicks).toBe(0);
+    expect(current.runnerTurnFlags).toMatchObject({
+      forgoNextActionsPending: 0,
+      runnerActionOrdinal: 3,
+      currentRunnerActionOrdinal: 3,
+      runLockActionsPending: 3,
+    });
     expect(current.runnerTurnFlags!.futureActionDebtSources).toBeUndefined();
+    const paid = structuredClone(current);
+    const receipts = structuredClone(effects);
     expect(consumeRunnerFutureActionDebt(current, effects)).toBe(0);
-    expect(effects).toHaveLength(2);
+    expect(current).toEqual(paid);
+    expect(effects).toEqual(receipts);
   });
 
   it("counts every consumed future action-debt unit against the same contract", () => {

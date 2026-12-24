@@ -38,6 +38,8 @@ it("permits rez only while tagged and legal advances only while rezzed, with ord
   );
   expect(advanced.cardInstances[g.debit]?.advancementCounters).toBe(1);
   expect(advanced.corp.credits).toBe(5);
+  expect(live.corp.clicks).toBe(g.state.corp.clicks);
+  expect(advanced.corp.clicks).toBe(live.corp.clicks - 1);
   const afterTagCleared = structuredClone(g.state);
   afterTagCleared.runner.tags = 0;
   expect(

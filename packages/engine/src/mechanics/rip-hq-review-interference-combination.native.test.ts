@@ -39,6 +39,7 @@ it("the successful private HQ replacement unlocks R023, whose hidden response us
   );
   expect(runner.pendingChoice?.source).toBe(interferenceCorpChoice);
   expect(runner.pendingChoice?.minSelections).toBe(2);
+  expect(runner.pendingChoice!.options.map((o) => o.value).sort()).toEqual(raldo.corp.hq.slice().sort());
   expect(getPlayerView(runner, "runner").pendingChoice).toBeUndefined();
   const result = applyChoices(
     runner,

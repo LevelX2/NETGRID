@@ -189,9 +189,9 @@ describe("V1.9.16 Program Subtype/Hosting/Stealth WIP", () => {
         "playable_mvp",
       );
       expect(
-        cardImplementationForDefinitionId(definitionId),
+        cardImplementationForDefinitionId(definitionId)?.cardDefinitionId,
         String(definitionId),
-      ).toBeDefined();
+      ).toBe(definitionId);
       expect(definition?.rulesText, String(definitionId)).not.toContain("WIP");
     }
     expect(
@@ -363,17 +363,17 @@ describe("V1.9.16 Program Subtype/Hosting/Stealth WIP", () => {
     );
     state.runner.credits = 12;
     state.corp.credits = 8;
-    moveRunnerCardToGrip(state, 245);
-    moveRunnerCardToGrip(state, 216);
+    const chosenImp = moveRunnerCardToGrip(state, 245);
+    const chosenBakdoor = moveRunnerCardToGrip(state, 216);
     state = apply(
       state,
       "runner",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(state, action) === 245,
+        action.source === chosenImp,
     );
     const impId = state.runner.rig.programs.find(
-      (id) => state.cardInstances[id]?.definitionId === 245,
+      (id) => id === chosenImp,
     );
     expect(impId).toBeDefined();
     if (!impId) throw new Error("Missing installed Imp host");
@@ -383,10 +383,11 @@ describe("V1.9.16 Program Subtype/Hosting/Stealth WIP", () => {
       "runner",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(state, action) === 216 &&
+        action.source === chosenBakdoor &&
         action.payload?.hostOnCardId === impId,
     );
     const bakdoorId = String(hostedInstall.payload?.cardId ?? "");
+    expect(bakdoorId).toBe(chosenBakdoor);
     state = apply(
       state,
       "runner",
@@ -394,6 +395,7 @@ describe("V1.9.16 Program Subtype/Hosting/Stealth WIP", () => {
     );
 
     expect(state.cardInstances[bakdoorId]?.hostedOn).toBe(impId);
+    expect(state.cardInstances[bakdoorId]?.zone).toEqual({ side: "runner", zone: "rig" });
     expect(state.runner.memoryUsed).toBe(1);
     expect(
       getPlayerView(state, "runner").own.rig?.some(
@@ -435,7 +437,7 @@ describe("V1.9.16 Program Subtype/Hosting/Stealth WIP", () => {
       "corp",
       (action) =>
         action.type === "rez_ice" &&
-        sourceDefinition(state, action) === 445,
+        action.source === dArcKnightId,
     );
     state = apply(state, "runner", (action) => action.type === "continue_run");
     state = applyChoice(state, "corp", `card_${bakdoorId}`);
@@ -443,6 +445,7 @@ describe("V1.9.16 Program Subtype/Hosting/Stealth WIP", () => {
     expect(state.runner.rig.programs).toContain(impId);
     expect(state.runner.rig.programs).not.toContain(bakdoorId);
     expect(state.runner.heap).toContain(bakdoorId);
+    expect(state.cardInstances[bakdoorId]?.zone).toEqual({ side: "runner", zone: "heap" });
     expect(state.cardInstances[bakdoorId]?.hostedOn).toBeUndefined();
     expect(state.runner.memoryUsed).toBe(1);
     expect(validateGameState(state).ok).toBe(true);

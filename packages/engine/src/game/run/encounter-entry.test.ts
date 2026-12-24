@@ -445,6 +445,11 @@ describe("encounter entry", () => {
       iceRezzed: false,
       runnerProgramDefinitionId: 277,
     });
+    const otherIce = "same_type_other_fort" as CardInstanceId;
+    state.cardInstances[otherIce] = instance(otherIce, 589, {
+      rezzed: false, zone: { side: "corp", zone: "serverIce", serverId: "hq" },
+    });
+    state.corp.servers.push({ id: "hq", kind: "hq", label: "HQ", ice: [otherIce], root: [] });
     const { host } = hostFor(state);
 
     expect(approachIceExposeCanBeOfferedForCurrentIce(host)).toBe(true);
@@ -480,6 +485,11 @@ describe("encounter entry", () => {
     expect(isApproachIceExposeViewingWindowOpen(host)).toBe(true);
 
     const finishAction = runnerApproachIceExposeViewingActions(host)[0]!;
+    const viewing = structuredClone(state);
+    expect(() => resolveApproachIceExposeViewingDecision(host, {
+      ...finishAction, payload: { ...finishAction.payload, iceId: otherIce },
+    })).toThrow("Das Ansehen passt nicht mehr zum aktuellen ICE.");
+    expect(state).toEqual(viewing);
     resolveApproachIceExposeViewingDecision(host, finishAction);
     expect(state.run?.approachIceExposeViewingIceId).toBeUndefined();
     expect(finishAction.payload).toMatchObject({
@@ -487,5 +497,9 @@ describe("encounter entry", () => {
       hiddenZoneAction: "approach_ice_expose_finish",
     });
     expect(state.activeSide).toBe("corp");
+    const closed = structuredClone(state);
+    expect(() => resolveApproachIceExposeViewingDecision(host, finishAction))
+      .toThrow("Es ist kein Ansehen-Fenster offen.");
+    expect(state).toEqual(closed);
   });
 });

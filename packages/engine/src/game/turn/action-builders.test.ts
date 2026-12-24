@@ -9,6 +9,7 @@ describe("turn action builders", () => {
       setupMode: "completed",
     });
 
+    const before = structuredClone(state);
     expect(
       buildLegalAction(
         state,
@@ -30,6 +31,7 @@ describe("turn action builders", () => {
       visibility: "private_to_actor",
       expiresAtStateVersion: state.stateVersion,
     });
+    expect(state).toEqual(before);
   });
 
   it("keeps payload-bearing action IDs stable", () => {

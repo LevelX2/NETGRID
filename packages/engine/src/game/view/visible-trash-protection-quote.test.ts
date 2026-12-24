@@ -83,6 +83,10 @@ it("recomputes prices after native paid preparation, binds identity, and keeps p
   expect(quoteAccessTrashCost(state, f.target, d, d.trashCost!).totalCost).toBe(
     targetBase + 2,
   );
+  const runnerAfter = getPlayerView(state, "runner");
+  const delivered = JSON.stringify(runnerAfter);
+  expect(delivered).not.toContain(JSON.stringify(f.target));
+  expect(delivered).not.toContain("corpTrashProtectionQuoteJson");
   for (const side of ["corp", "runner"] as const)
     expect(
       JSON.stringify(getPlayerView(state, side).publicEvents),

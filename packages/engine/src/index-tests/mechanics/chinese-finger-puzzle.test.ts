@@ -94,6 +94,9 @@ describe.each(strengthCounterCards)(
           s,
           offer(s, "corp", "rez_ice", (a) => a.source === f.ice),
         );
+        expect(s.run?.attackedServerId).toBe("rd");
+        expect(s.run?.encounteredIceId).toBe(f.ice);
+        expect(s.timingPoint).toBe("run.encounter_ice");
         expect(s.cardInstances[f.ice]!.counters?.[counterType]).toBe(
           countersAfter,
         );
@@ -124,6 +127,7 @@ describe.each(strengthCounterCards)(
               ),
           ),
         );
+        expect(broken.run?.encounteredIceId).toBe(f.ice);
         expect(broken.runner.credits).toBe(s.runner.credits - breakCreditCost);
         expect(broken.run!.brokenSubroutineIndexes).toContain(0);
         assertReplay(s, broken);

@@ -235,8 +235,13 @@ describe("hidden-zone search choice handlers", () => {
     const testHost = host(
       choice({ source: "v098.search_stack:1" }),
       playerAction(`card_${programId}`),
+      { stack: [programId, secondProgramId, hardwareId] },
     );
 
+    const shuffledRemainders: CardInstanceId[][] = [];
+    testHost.shuffleRunnerStack = () => {
+      shuffledRemainders.push([...testHost.state.runner.stack]);
+    };
     const result = handleHiddenZoneSearchChoice(testHost);
 
     expect(result).toMatchObject({
@@ -246,6 +251,9 @@ describe("hidden-zone search choice handlers", () => {
       movedCardIds: [programId],
     });
     expect(testHost.state.runner.grip).toEqual([programId]);
+    expect(shuffledRemainders).toEqual([[secondProgramId, hardwareId]]);
+    expect(testHost.state.runner.heap).toEqual([]);
+    expect(testHost.state.runner.stack).toEqual([secondProgramId, hardwareId]);
     expect(testHost.legalAction.payload).toMatchObject({
       hiddenZoneAction: "search_stack",
       searchDestination: "runner_grip",
@@ -272,10 +280,14 @@ describe("hidden-zone search choice handlers", () => {
       },
       playerAction(`card_${programId}`, `card_${hardwareId}`),
       {
-        stack: [programId, hardwareId],
+        stack: [secondProgramId, programId, hardwareId],
       },
     );
 
+    const shuffledRemainders: CardInstanceId[][] = [];
+    testHost.shuffleRunnerStack = () => {
+      shuffledRemainders.push([...testHost.state.runner.stack]);
+    };
     const result = handleHiddenZoneSearchChoice(testHost);
 
     expect(result).toMatchObject({
@@ -285,6 +297,8 @@ describe("hidden-zone search choice handlers", () => {
       movedCardIds: [programId, hardwareId],
     });
     expect(testHost.state.runner.grip).toEqual([programId, hardwareId]);
+    expect(shuffledRemainders).toEqual([[secondProgramId]]);
+    expect(testHost.state.runner.stack).toEqual([secondProgramId]);
     expect(testHost.legalAction.payload).toMatchObject({
       hiddenZoneAction: "p3_37_search_stack_to_grip",
       selectedCount: 2,
@@ -304,11 +318,13 @@ describe("hidden-zone search choice handlers", () => {
       }),
       playerAction(`card_${programId}`),
       {
-        stack: [],
-        heap: [programId],
+        stack: [secondProgramId],
+        heap: [programId, hardwareId],
       },
     );
 
+    let shuffles = 0;
+    testHost.shuffleRunnerStack = () => { shuffles += 1; };
     const result = handleHiddenZoneSearchChoice(testHost);
 
     expect(result).toMatchObject({
@@ -318,6 +334,9 @@ describe("hidden-zone search choice handlers", () => {
       movedCardIds: [programId],
     });
     expect(testHost.state.runner.grip).toEqual([programId]);
+    expect(testHost.state.runner.heap).toEqual([hardwareId]);
+    expect(testHost.state.runner.stack).toEqual([secondProgramId]);
+    expect(shuffles).toBe(0);
     expect(testHost.legalAction.payload).toMatchObject({
       hiddenZoneAction: "p3_37_search_trash_to_grip",
       searchedZone: "runner_heap",
@@ -340,7 +359,7 @@ describe("hidden-zone search choice handlers", () => {
       }),
       playerAction(`card_${programId}`),
       {
-        stack: [programId, secondProgramId],
+        stack: [programId, secondProgramId, hardwareId],
       },
     );
 
@@ -353,6 +372,8 @@ describe("hidden-zone search choice handlers", () => {
       movedCardIds: [programId],
     });
     expect(testHost.state.runner.credits).toBe(4);
+    expect(testHost.state.runner.grip).toEqual([programId]);
+    expect(testHost.state.runner.stack).toEqual([secondProgramId, hardwareId]);
     expect(testHost.legalAction.payload).toMatchObject({
       hiddenZoneAction: "p3_37_look_top_stack_take_matching",
       paidCredits: 1,
@@ -791,5 +812,26 @@ describe("hidden-zone search choice handlers", () => {
     expect(() => handleHiddenZoneSearchChoice(testHost)).toThrow(
       "Die gewaehlte Kartenoption ist ungueltig.",
     );
+
+    // A real card in the search zone is not selectable unless offered.
+    const unavailable = host(
+      choice({ source: "v098.search_stack:1" }),
+      playerAction(`card_${secondProgramId}`),
+      { stack: [programId, secondProgramId] },
+    );
+    const before = structuredClone(unavailable.state);
+    expect(() => handleHiddenZoneSearchChoice(unavailable)).toThrow(
+      "Die gewaehlte Kartenoption ist ungueltig.",
+    );
+    expect(unavailable.state).toEqual(before);
+    expect(unavailable.legalAction.payload).toEqual({});
+
+    unavailable.playerAction = playerAction(`card_${programId}`);
+    expect(handleHiddenZoneSearchChoice(unavailable)).toMatchObject({
+      handled: true,
+      movedCardIds: [programId],
+    });
+    expect(unavailable.state.runner.grip).toEqual([programId]);
+    expect(unavailable.state.runner.stack).toEqual([secondProgramId]);
   });
 });

@@ -25,6 +25,9 @@ it.each([
   ({ temporary, stealth }) => {
     const f = kamikazeEncounter({ temporary, stealth, other: kamikaze });
     let s = f.encounter;
+    expect(s.run?.encounteredIceId).toBe(f.ice);
+    expect(s.runner.rig.programs).toContain(f.breaker);
+    expect(s.runner.rig.programs).toContain(f.secondBreaker);
     const cardActions = (type: string) =>
       getLegalActions(s, "runner").filter(
         (a) => a.type === type && a.source === f.breaker,
@@ -50,7 +53,9 @@ it.each([
     ]);
     const before = s;
     s = apply(s, "runner", (a) => a.actionId === offer!.actionId);
-    expect(s.runner.heap).toContain(f.breaker);
+    expect(s.runner.heap).toEqual([...before.runner.heap, f.breaker]);
+    expect(s.cardInstances[f.breaker]?.zone).toEqual({ side: "runner", zone: "heap" });
+    expect(s.runner.rig.programs).toEqual(before.runner.rig.programs.filter((id) => id !== f.breaker));
     expect(s.runner.rig.programs).toContain(f.secondBreaker);
     expect(s.run?.brokenSubroutineIndexes).toEqual([0, 1]);
     expect(s.run?.usedNoisyIcebreakerThisRun).toBe(true);
@@ -106,6 +111,7 @@ it("does not pay a second pump with narrow Stealth credits", () => {
   const failed = apply(s, "runner", (a) => a.type === "continue_run");
   expect(failed.run).toBeUndefined();
   expect(failed.runner.rig.programs).toContain(f.breaker);
+  expect(failed.runner.heap).not.toContain(f.breaker);
   expect(
     f.stealthSources.map((id) => cardCounterAmount(failed, id, "bit")),
   ).toEqual([2, 4]);

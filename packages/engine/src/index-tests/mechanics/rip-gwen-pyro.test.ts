@@ -29,6 +29,7 @@ it("quotes and pays exactly two more on a fixed operation, not on install, rez o
   ).toBe(true);
   const s = apply(f.state, "corp", (a) => a.actionId === sale.actionId);
   expect(s.corp.credits).toBe(7);
+  expect(s.corp.clicks).toBe(f.state.corp.clicks - 1);
   expect(s.runner.credits).toBe(f.state.runner.credits);
   for (const side of ["corp", "runner"] as const)
     expect(

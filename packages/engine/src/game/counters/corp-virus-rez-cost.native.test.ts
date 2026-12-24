@@ -39,6 +39,7 @@ import {
 } from "../../../../../tests/maintenance-window/final-support/fixture";
 import { assertReplay } from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { quoteCorpRezCost } from "../payment/corp-rez-cost";
+import { applyAction, hashState } from "../../index";
 
 it.each([
   { group: 3, price: 2, amount: 8 },
@@ -55,7 +56,8 @@ it.each([
     );
     const ice = putCorpIceOnServer(state, "hq", 449);
     state.corp.credits = 50;
-    const base = quoteCorpRezCost(state, ice).finalCredits;
+    const base = 1; // Data Wall printed rez price, CardSpec 449.
+    expect(quoteCorpRezCost(state, ice).finalCredits).toBe(base);
     state.purgeableRunnerVirusCounters = { corp: { chaos: p.amount } };
     const before = state;
     state = toRunnerTurnFromCorpMain(state);
@@ -76,8 +78,18 @@ it.each([
     expect(rez.costs.reduce((n, c) => n + (c.credits ?? 0), 0)).toBe(
       base + expected,
     );
+    const poor = structuredClone(state);
+    poor.corp.credits = base + expected - 1;
+    const poorBefore = hashState(poor);
+    expect(applyAction(poor, {
+      matchId: poor.matchId, side: "corp", actionId: rez.actionId,
+      clientKnownStateVersion: poor.stateVersion,
+    }).ok).toBe(false);
+    expect(hashState(poor)).toBe(poorBefore);
     const credits = state.corp.credits;
     state = apply(state, rez);
+    expect(state.cardInstances[ice]?.rezzed).toBe(true);
+    expect(state.run?.encounteredIceId).toBe(ice);
     expect(state.corp.credits).toBe(credits - base - expected);
     expect(state.purgeableRunnerVirusCounters?.corp?.chaos ?? 0).toBe(
       p.amount % p.group,

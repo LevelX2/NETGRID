@@ -24,6 +24,8 @@ import {
 it("breaks all remaining current subroutines without spending a new click during the run, but gives up the next available click", () => {
   const f = worldSatFixture();
   const e = worldSatEncounter(f.state, f.target);
+  expect(e.run?.encounteredIceId).toBe(f.ice);
+  expect(e.run?.position.serverId).toBe(f.target);
   e.run!.brokenSubroutineIndexes = [0];
   const a = worldSatBreak(e, f.source)!;
   expect(a.costs).toEqual([]);
@@ -37,6 +39,8 @@ it("breaks all remaining current subroutines without spending a new click during
   const b = apply(e, "runner", (x) => x.actionId === a.actionId);
   expect(b.run?.brokenSubroutineIndexes).toEqual([0, 1, 2, 3]);
   expect(b.runner.clicks).toBe(e.runner.clicks);
+  expect(b.runner.credits).toBe(e.runner.credits);
+  expect(b.run?.encounteredIceId).toBe(f.ice);
   expect(b.runnerTurnFlags?.forgoNextActionsPending).toBe(1);
   expect(b.eventLog.at(-1)?.publicPayload).toMatchObject({
     licenseEncounterBrokenCount: 3,
@@ -49,6 +53,16 @@ it("breaks all remaining current subroutines without spending a new click during
   expect(end.runner.scoreArea).toContain(f.agenda);
   const again = worldSatEncounter(end, f.target);
   expect(worldSatBreak(again, f.source)).toBeUndefined();
+  const againHash = hashState(again);
+  expect(
+    applyAction(again, {
+      matchId: again.matchId,
+      side: "runner",
+      actionId: a.actionId,
+      clientKnownStateVersion: again.stateVersion,
+    }).ok,
+  ).toBe(false);
+  expect(hashState(again)).toBe(againHash);
   expect(replayEvents(e, end.eventLog.slice(e.eventLog.length))).toMatchObject({
     ok: true,
     actualFinalStateHash: hashState(end),

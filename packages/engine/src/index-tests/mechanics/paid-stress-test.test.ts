@@ -41,6 +41,10 @@ describe("Paid Stress Test", () => {
       expect(final.runner.heap).toContain(sources[0]);
       expect(final.runner.clicks).toBe(3);
       expect(final.runner.grip).toHaveLength(Math.max(0, handAfterPlay - 2));
+      const lost = initial.runner.grip.filter((id) => id !== sources[0] && !final.runner.grip.includes(id));
+      expect(lost).toHaveLength(Math.min(2, handAfterPlay));
+      expect(final.runner.heap.filter((id) => !initial.runner.heap.includes(id)).sort()).toEqual([sources[0]!, ...lost].sort());
+      for (const id of lost) expect(final.cardInstances[id]?.zone).toEqual({ side: "runner", zone: "heap" });
       expect(final.runner.credits).toBe(handAfterPlay < 2 ? 0 : 5);
       expect(Boolean(final.winner)).toBe(handAfterPlay < 2);
       expect(final.randomCounter - initial.randomCounter).toBe(

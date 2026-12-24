@@ -585,7 +585,7 @@ describe("Originalset Spotcheck 2026-05-15 Modifier/Agenda risk hardening", () =
       "corp",
       (action) => action.actionId === onCallAction.actionId,
     );
-    expect(state.runner.grip.length).toBeLessThan(gripBefore);
+    expect(state.runner.grip.length).toBe(gripBefore - 1);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "activated_card_ability",
       cardDefinitionId: 420,
@@ -1958,6 +1958,12 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
 
     expect(state.runner.heap).toContain(sourceId);
     expect(state.runner.rig.programs).not.toContain(sourceId);
+    expect(applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: ability.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    }).ok).toBe(false);
     expect(
       state.pendingChoice?.options.map((option) => option.value),
     ).toContain(targetId);
@@ -2301,6 +2307,7 @@ describe("Originalset Spotcheck 2026-05-16 Prevention/Interface/Agenda Actions h
     }
 
     expect(state.run?.breach?.queue).toHaveLength(3);
+    expect(state.run?.breach?.queue.map((entry) => entry.cardInstanceId)).toEqual(initial.corp.rd.slice(0, 3));
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "start_run",
       baseAccessCount: 1,

@@ -21,7 +21,10 @@ describe("public counter mutations", () => {
         before: 2,
         after: 1,
       }),
-    ).toMatchObject({ before: 2, amount: 1, after: 1 });
+    ).toMatchObject({
+      operation: "remove", counterType: "spy", scope: { kind: "server", serverId: "r1" },
+      before: 2, amount: 1, after: 1,
+    });
 
     expect(() =>
       publicCounterMutation({

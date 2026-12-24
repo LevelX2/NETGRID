@@ -12,6 +12,7 @@ it("publicly replaces Arena at its exact slot and encounters the replacement wit
   const f = arenaFixture();
   const after = enterArena(approachArena(f.state));
   expect(after.corp.credits).toBe(f.state.corp.credits);
+  expect(after.runner.credits).toBe(f.state.runner.credits);
   expect(after.corp.rd[0]).toBe(f.secret);
   expect(after.cardInstances[f.secret]?.faceup).toBe(false);
   expect(after.corp.archives).toContain(f.source);

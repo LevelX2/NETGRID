@@ -293,10 +293,17 @@ it("combines fort scope and installation age independently for every distributio
             e,
             chosen,
           );
-          for (const [id, n] of chosen)
+          const total = chosen.reduce((sum, [, n]) => sum + n, 0);
+          if (distribution === "up_to_distinct_targets_one_each") {
+            expect(total).toBe(chosen.length);
+            expect(total).toBeLessThanOrEqual(amount);
+          } else expect(total).toBe(amount);
+          for (const id of [f.agenda, f.bank, fresh.id, foreign.id]) {
+            const added = chosen.find(([target]) => target === id)?.[1] ?? 0;
             expect(after.cardInstances[id]!.advancementCounters).toBe(
-              f.state.cardInstances[id]!.advancementCounters + n,
+              f.state.cardInstances[id]!.advancementCounters + added,
             );
+          }
           if (sameFort) {
             expect(() => quoteAdvancementDistribution(f.state, e)).toThrow(
               "source_fort_missing",

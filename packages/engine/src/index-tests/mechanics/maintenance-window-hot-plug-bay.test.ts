@@ -51,6 +51,8 @@ describe("Hot-Plug Bay normal run-window installation", () => {
   it("installs from hand before the same encounter, pays maintenance and normal credits without another action", () => {
     const f = openHotPlug(hotPlugFixture());
     const initial = structuredClone(f.state);
+    expect(f.state.runner.grip).toContain(f.program);
+    expect(f.state.runner.rig.programs).not.toContain(f.program);
     const after = install(f.state, f.program);
     expect(after.runner.clicks).toBe(f.state.runner.clicks);
     expect(after.runner.credits).toBe(
@@ -58,7 +60,9 @@ describe("Hot-Plug Bay normal run-window installation", () => {
         Math.max(0, f.programDefinition.installCost! - 3),
     );
     expect(after.cardInstances[f.bay]!.maintenance).toBe(true);
-    expect(after.runner.rig.programs).toContain(f.program);
+    expect(after.runner.rig.programs).toEqual([...f.state.runner.rig.programs, f.program]);
+    expect(after.runner.grip).toEqual(f.state.runner.grip.filter((id) => id !== f.program));
+    expect(after.cardInstances[f.program]?.zone).toEqual({ side: "runner", zone: "rig" });
     expect(getPlayerView(after, "runner").own.maxHandSize).toBe(
       getPlayerView(f.state, "runner").own.maxHandSize - 1,
     );

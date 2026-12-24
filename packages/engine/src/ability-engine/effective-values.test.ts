@@ -20,8 +20,17 @@ describe("declarative effective values", () => {
       },
     } as unknown as GameState;
 
+    const otherId = "other_breaker" as CardInstanceId;
+    state.cardInstances[otherId] = {
+      ...state.cardInstances[breakerId]!,
+      instanceId: otherId,
+      counters: { militech: 2, pattel: 4 },
+    };
+    const before = structuredClone(state);
     expect(
       icebreakerStrengthModifierFromDeclarativeCounters(state, breakerId),
     ).toBe(1);
+    expect(icebreakerStrengthModifierFromDeclarativeCounters(state, otherId)).toBe(-2);
+    expect(state).toEqual(before);
   });
 });

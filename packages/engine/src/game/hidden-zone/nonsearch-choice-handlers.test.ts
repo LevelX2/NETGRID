@@ -264,7 +264,9 @@ function makeHost(
 describe("hidden-zone nonsearch choice handlers", () => {
   it("starts and resolves Corp Archives-to-HQ without public card identity payload", () => {
     const archived = "archived" as CardInstanceId;
+    const existing = "existing_hq" as CardInstanceId;
     const host = makeHost({
+      corpHq: [existing],
       corpArchives: [sourceId, archived],
       corpUtilities: {
         [sourceId]: {
@@ -279,12 +281,19 @@ describe("hidden-zone nonsearch choice handlers", () => {
       "v1922.corp_archives_to_hq",
     );
 
-    host.playerAction = playerAction([`card_${archived}`]);
+    const pending = structuredClone(host.state);
+    host.playerAction = playerAction([`card_${existing}`]);
+    expect(() => handleHiddenZoneNonSearchChoice(host)).toThrow();
+    expect(host.state).toEqual(pending);
+    const option = host.state.pendingChoice!.options.find(candidate => candidate.value === archived);
+    if (!option) throw new Error("Missing offered archive card");
+    host.playerAction = playerAction([option.id]);
     const result = handleHiddenZoneNonSearchChoice(host);
 
     expect(result.handled).toBe(true);
     expect(host.state.corp.archives).toEqual([sourceId]);
-    expect(host.state.corp.hq).toEqual([archived]);
+    expect(host.state.corp.hq.slice().sort()).toEqual([existing, archived].sort());
+    expect(host.state.cardInstances[archived]?.zone).toEqual({ side: "corp", zone: "hq" });
     expect(host.legalAction.payload).toMatchObject({
       hiddenZoneAction: "v1922_corp_archives_to_hq",
       movedCount: 1,
@@ -323,7 +332,15 @@ describe("hidden-zone nonsearch choice handlers", () => {
     expect(host.state.pendingChoice?.minSelections).toBe(0);
     expect(host.state.pendingChoice?.maxSelections).toBe(2);
 
-    host.playerAction = playerAction([`card_${ice1}`, `card_${ice2}`]);
+    const pending = structuredClone(host.state);
+    host.playerAction = playerAction([`card_${ice1}`, `card_${asset}`]);
+    expect(() => handleHiddenZoneNonSearchChoice(host)).toThrow();
+    expect(host.state).toEqual(pending);
+    host.playerAction = playerAction([ice1, ice2].map(id => {
+      const option = host.state.pendingChoice!.options.find(candidate => candidate.value === id);
+      if (!option) throw new Error("Missing offered ICE");
+      return option.id;
+    }));
     const result = handleHiddenZoneNonSearchChoice(host);
 
     expect(result.handled).toBe(true);

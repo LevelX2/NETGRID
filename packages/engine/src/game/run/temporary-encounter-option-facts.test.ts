@@ -11,7 +11,7 @@ function stateWithRun() {
     runId: 735533,
     attackedServerId: "hq",
     phase: "movement",
-    position: { kind: "ice", serverId: "hq", iceIndex: 0 },
+    position: { kind: "server", serverId: "hq" },
     successful: false,
   } as NonNullable<GameState["run"]>;
   return state;
@@ -34,6 +34,7 @@ it.each([
     state.cardInstances[iceId] = {
       ...state.cardInstances[state.corp.hq[0]!]!,
       definitionId: definition.id,
+      instanceId: iceId,
       zone: { side: "corp", zone: "hq" },
       faceup: false,
       rezzed: false,
@@ -41,12 +42,25 @@ it.each([
     state.corp.hq.push(iceId);
     const source = addRezzedCorpRootForTest(state, 570, "hq", "dreff");
     const before = hashState(state);
-    expect(
-      temporaryEncounterOptionFacts(state, iceId, definition, source),
-    ).toMatchObject({
+    const facts = temporaryEncounterOptionFacts(state, iceId, definition, source);
+    expect(facts).toMatchObject({
       temporaryEncounterSubroutineTypes: types,
       temporaryEncounterHasAdditionalMechanics: id === 93,
     });
+    expect(JSON.parse(facts.temporaryEncounterBreakQuoteJson)).toMatchObject({
+      cardId: iceId,
+      serverId: "hq",
+      runId: state.run!.runId,
+      stateVersion: state.stateVersion + 1,
+    });
+    const moved = structuredClone(state);
+    moved.corp.hq = moved.corp.hq.filter((id) => id !== iceId);
+    moved.corp.archives.push(iceId);
+    moved.cardInstances[iceId]!.zone = { side: "corp", zone: "archives" };
+    const movedHash = hashState(moved);
+    expect(() => temporaryEncounterOptionFacts(moved, iceId, definition, source))
+      .toThrow("own HQ ICE");
+    expect(hashState(moved)).toBe(movedHash);
     expect(hashState(state)).toBe(before);
   },
 );
@@ -81,6 +95,7 @@ it("keeps unprojected entry payments explicitly outside the temporary break comp
   state.cardInstances[iceId] = {
     ...state.cardInstances[state.corp.hq[0]!]!,
     definitionId: definition.id,
+    instanceId: iceId,
     zone: { side: "corp", zone: "hq" },
     faceup: false,
     rezzed: false,

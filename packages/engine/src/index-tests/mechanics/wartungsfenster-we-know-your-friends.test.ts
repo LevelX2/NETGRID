@@ -46,7 +46,11 @@ function setup() {
 }
 
 it("offers private inspection at zero recent runs even without a trash target", () => {
-  const { state, offers } = setup();
+  const { state, source, offers } = setup();
+  const poor = structuredClone(state);
+  poor.corp.credits = 1;
+  expect(getLegalActions(poor, "corp").some((a) => a.type === "play_operation" && a.source === source)).toBe(false);
+  for (const id of state.runner.grip) expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain('"' + id + '"');
   const options = offers();
   expect(options.map((a) => a.payload?.runnerPublicZoneMode)).toEqual(["look_grip"]);
   const initialGrip = state.runner.grip.map((id) => state.cardInstances[id]!.definitionId);
@@ -55,7 +59,8 @@ it("offers private inspection at zero recent runs even without a trash target", 
   expect(opened.corp.clicks).toBe(state.corp.clicks - 1);
   expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
   const ownerChoice = getPlayerView(opened, "corp").pendingChoice!;
-  expect(ownerChoice.options.filter((o) => o.selectable === false)).toHaveLength(initialGrip.length);
+  expect(ownerChoice.options.filter((o) => o.selectable === false).map((o) => o.value)).toEqual(state.runner.grip);
+  expect(opened.corp.archives).toContain(source);
   const next = applyChoice(opened, "corp", "done");
   expect(next.runner.grip).toEqual(state.runner.grip);
   expect(next.pendingChoice).toBeUndefined();
@@ -84,6 +89,8 @@ it("offers only open Contacts and Cyberpunks and does not also inspect the grip"
   expect(actions.some((a) => a.payload?.runnerPublicZoneMode === "look_grip")).toBe(true);
   const next = apply(state, "corp", (a) => a.actionId === trashChoices.find((a) => a.payload?.targetCardId === open)!.actionId);
   expect(next.runner.heap).toContain(open);
+  expect(next.runner.rig.resources).toEqual(state.runner.rig.resources.filter((id) => id !== open));
+  expect(next.cardInstances[open]?.zone).toEqual({ side: "runner", zone: "heap" });
   expect(next.runner.rig.resources).toEqual(expect.arrayContaining([openCyberpunk, hidden.instanceId, other]));
   expect(next.corp.badPublicity).toBe(state.corp.badPublicity);
   expect(next.pendingChoice).toBeUndefined();

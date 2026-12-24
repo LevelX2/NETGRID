@@ -112,11 +112,12 @@ describe("encounter resolution boundary", () => {
     const state = makeState();
     const legalAction = { payload: {} } as LegalAction;
     const definition = CARD_DEFINITIONS_BY_ID[434]!;
-    const subroutine = {
-      id: "ball_tax",
-      type: "set_run_encounter_tax",
-      amount: 2,
-    } as SubroutineDefinition;
+    // Synthetic owner-bound encounter; use the actual printed Ball and Chain routine.
+    state.cardInstances.ice_1!.definitionId = definition.id;
+    const subroutine = definition.subroutines!.find(
+      (routine) => routine.type === "set_run_encounter_tax",
+    )!;
+    const creditsBefore = state.runner.credits;
 
     const result = resolveRunDurationMarkerSubroutine(
       encounterResolutionHost(state),
@@ -133,9 +134,20 @@ describe("encounter resolution boundary", () => {
     });
     expect(state.run?.encounterTaxForFutureIce).toBe(2);
     expect(legalAction.payload).toEqual({});
+    expect(state.runner.credits).toBe(creditsBefore);
 
+    // Advance the synthetic host to a distinct next ICE encounter in the same fort.
+    state.cardInstances.ice_2 = instance("ice_2", 488, {
+      side: "corp", zone: "serverIce", serverId: "rd",
+    });
+    state.corp.servers[0]!.ice.unshift("ice_2");
+    state.run!.encounteredIceId = "ice_2";
     const paymentAction = { payload: {} } as LegalAction;
-    payEncounterTaxForFutureIce(runDurationPaymentHost(state), paymentAction);
+    expect(payEncounterTaxForFutureIce(runDurationPaymentHost(state), paymentAction))
+      .toMatchObject({ handled: true, paid: true, amount: 2 });
+    expect(state.runner.credits).toBe(creditsBefore - 2);
+    expect(state.run?.encounteredIceId).toBe("ice_2");
+    expect(state.run?.attackedServerId).toBe("rd");
     expect(paymentAction.payload).toMatchObject({
       encounterTaxForFutureIce: 2,
       encounterTaxPaid: 2,

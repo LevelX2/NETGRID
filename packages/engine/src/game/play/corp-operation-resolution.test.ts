@@ -272,9 +272,14 @@ describe("corp-operation-resolution", () => {
         returnUnusedAtTurnEnd: true,
       };
       const card = canonicalDefinition(514);
-      expect(canPlayCorpOperation(hostFor(targetState), card)).toBe(
-        total === 6,
-      );
+      targetState.cardInstances[OPERATION_ID] = instance(OPERATION_ID, card.id);
+      const host = hostFor(targetState);
+      // Printed cost is 3; three of the total credits are reserved for install/rez.
+      expect(canPlayCorpOperation(host, card)).toBe(total - 3 >= 3);
+      delete targetState.corpTemporaryInstallRezCredits;
+      expect(canPlayCorpOperation(host, card)).toBe(true);
+      targetState.corp.clicks = 0;
+      expect(canPlayCorpOperation(host, card)).toBe(false);
     },
   );
   it("does not import from index or contain public event wiring", () => {

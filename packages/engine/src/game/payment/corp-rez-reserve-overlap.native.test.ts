@@ -246,6 +246,11 @@ describe("one exact ICE reservation must not also consume unspent score cash", (
         ]),
       ).toBeUndefined();
       expect(
+        corpIceRezPaymentBalance(bound.payment, [
+          { sourceCardInstanceId: agenda, amount: 1 },
+        ]),
+      ).toBeUndefined();
+      expect(
         getPlayerView(forcedWindow, "runner").pendingChoice?.options.some(
           (o) => o.forcedIceRezPayment,
         ),
@@ -268,6 +273,10 @@ describe("one exact ICE reservation must not also consume unspent score cash", (
     ).toMatchObject({ ok: false, error: { code: "ERR_STALE_STATE" } });
     const paid = applyChoice(forcedWindow, "corp", rez!.id);
     expect(paid.cardInstances[target]!.rezzed).toBe(true);
+    expect(forcedWindow.corp.credits - paid.corp.credits).toBe(3 - variant.bits);
+    expect((forcedWindow.cardInstances[bank]!.counters?.bit ?? 0) -
+      (paid.cardInstances[bank]!.counters?.bit ?? 0)).toBe(variant.bits);
+    expect(paid.runner.credits).toBe(forcedWindow.runner.credits);
     expect(paid.corp.credits).toBe(variant.expectedFree);
     expect(paid.cardInstances[bank]!.counters?.bit ?? 0).toBe(0);
     expect(variant.cash - paid.corp.credits + variant.bits).toBe(3);

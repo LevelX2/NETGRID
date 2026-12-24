@@ -75,7 +75,7 @@ describe("agenda difficulty follows declared modifiers", () => {
         remainingAdvancementCounters: remaining,
       });
       expect(
-        getLegalActions(state, "corp").some((a) => a.type === "score_agenda"),
+        getLegalActions(state, "corp").some((a) => a.type === "score_agenda" && a.source === agendaId),
       ).toBe(remaining === 0);
       expect(hashState(state)).toBe(before);
       expect(
@@ -118,8 +118,11 @@ describe("agenda difficulty follows declared modifiers", () => {
       const scored = apply(
         state,
         "corp",
-        (action) => action.type === "score_agenda",
+        (action) => action.type === "score_agenda" && action.source === agendaId,
       );
+      expect(scored.cardInstances[agendaId]!.zone).toEqual({ side: "corp", zone: "scoreArea" });
+      expect(scored.cardInstances[agendaId]!.controller).toBe("corp");
+      expect(scored.corp.servers.find(({ id }) => id === "r1")?.root ?? []).not.toContain(agendaId);
       expect(getPlayerView(scored, "corp").own.scoreArea).toContainEqual(
         expect.objectContaining({ instanceId: agendaId, subtypes }),
       );
@@ -211,10 +214,20 @@ describe("agenda difficulty follows declared modifiers", () => {
       clientKnownStateVersion: state.stateVersion,
       idempotencyKey: "score-at-four",
     };
+    const insufficient = structuredClone(state);
+    insufficient.cardInstances[agendaId]!.advancementCounters = 3;
+    const before = hashState(insufficient);
+    expect(applyAction(insufficient, request).ok).toBe(false);
+    expect(hashState(insufficient)).toBe(before);
+    expect(insufficient.corp.scoreArea).not.toContain(agendaId);
     const result = applyAction(state, request);
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("Expected valid score");
     expect(getPlayerView(result.state, "corp").own.agendaPoints).toBe(4);
+    expect(result.state.corp.scoreArea.filter((id) => id === agendaId)).toHaveLength(1);
+    expect(result.state.cardInstances[agendaId]!.zone).toEqual({ side: "corp", zone: "scoreArea" });
+    expect(result.state.cardInstances[agendaId]!.controller).toBe("corp");
+    expect(result.state.corp.servers.find(({ id }) => id === "r1")?.root ?? []).not.toContain(agendaId);
     const repeated = applyAction(state, request);
     expect(repeated.ok).toBe(true);
     if (repeated.ok)

@@ -217,7 +217,7 @@ describe("corp special damage abilities", () => {
       expect(result.handled).toBe(true);
       expect(result.dieRoll).toBe(roll);
       expect(result.damageAmount).toBe(roll <= 3 ? 10 : 0);
-      expect(calls.damages).toHaveLength(roll <= 3 ? 1 : 0);
+      expect(calls.damages).toEqual(roll <= 3 ? [{ type: "meat", amount: 10, source: 551 }] : []);
       expect(calls.trashedCorp).toEqual(roll <= 3 ? ["dog"] : []);
       expect(host.state.randomCounter).toBe(3);
     },
@@ -295,7 +295,7 @@ describe("corp special damage abilities", () => {
 
     const result = handleCorpSpecialDamageAbilityAction(host);
 
-    expect(result.handled).toBe(true);
+    expect(result).toMatchObject({ handled: true, sourceCardId: "rock", sourceDefinitionId: 539 });
     expect(calls.spentAgendaPointCosts).toEqual([3]);
     expect(calls.damages).toEqual([{ type: "meat", amount: 15, source: 539 }]);
     expect(legalAction.payload).toMatchObject({
@@ -304,6 +304,20 @@ describe("corp special damage abilities", () => {
       spentAgendaDefinitionIds: "2974352677",
     });
     expect(legalAction.payload?.specialZoneReason).toBeUndefined();
+  });
+
+  it("does not spend agenda points or deal damage from a foreign source", () => {
+    const legalAction = makeAction({
+      cardId: "dog",
+      v1920AssetAbility: "tagged_meat_damage",
+    });
+    const { host, calls } = makeHost(legalAction);
+    const before = structuredClone(host.state);
+    expect(() => handleCorpSpecialDamageAbilityAction(host)).toThrow(/passt nicht zur Karte/);
+    expect(calls.spentAgendaPointCosts).toEqual([]);
+    expect(calls.damages).toEqual([]);
+    expect(calls.trashedCorp).toEqual([]);
+    expect(host.state).toEqual(before);
   });
 
   it("executes Schlaghund with stable die purpose, threshold damage, and source trash", () => {

@@ -60,7 +60,16 @@ describe("priority requisition sequence routing", () => {
     const result = resolveScoredAgendaFreeRezChoice(host);
 
     expect(result.rezzedCardIds).toEqual(["ice_1"]);
-    expect(host.state.cardInstances.ice_1?.rezzed).toBe(true);
+    expect(host.state.cardInstances.ice_1).toMatchObject({
+      rezzed: true,
+      faceup: true,
+      zone: { side: "corp", zone: "serverIce", serverId: "r1" },
+    });
+    expect(host.state.corp.scoreArea).toEqual(["priority_agenda"]);
+    expect(host.state.cardInstances.priority_agenda).toMatchObject({
+      controller: "corp", zone: { side: "corp", zone: "scoreArea" },
+    });
+    expect(host.state.pendingChoice).toBeUndefined();
     expect(host.state.corp.credits).toBe(5);
     expect(host.legalAction.payload).toMatchObject({
       hiddenZoneBarrier: true,
@@ -112,7 +121,16 @@ function makeScoredAgendaFreeRezHost(
     rezzed: false,
     zone: { side: "corp", zone: "serverIce", serverId: "r1" },
   } as unknown as CardInstance;
-  const instances: Record<string, CardInstance> = { ice_1: iceInstance };
+  const instances: Record<string, CardInstance> = {
+    ice_1: iceInstance,
+    priority_agenda: {
+      instanceId: "priority_agenda" as CardInstanceId,
+      definitionId: 3265303990 as CardDefinitionId,
+      owner: "corp", controller: "corp", faceup: true, rezzed: true,
+      advancementCounters: 0, strengthModifier: 0,
+      zone: { side: "corp", zone: "scoreArea" },
+    },
+  };
   const state = {
     corp: {
       credits: 5,
@@ -122,7 +140,7 @@ function makeScoredAgendaFreeRezHost(
       scoreArea: ["priority_agenda" as CardInstanceId],
       servers: [server],
     },
-    cardInstances: { ice_1: iceInstance },
+    cardInstances: instances,
     pendingChoice: input.pendingChoice,
     stateVersion: 7,
   };
@@ -176,9 +194,10 @@ function makeScoredAgendaFreeRezHost(
           payload: { cardId: "ice_1" },
         },
       ],
-      rezInstalledIceWaivingBaseCost: (_cardId: CardInstanceId) => {
-        state.cardInstances.ice_1 = {
-          ...state.cardInstances.ice_1,
+      rezInstalledIceWaivingBaseCost: (cardId: CardInstanceId) => {
+        if (cardId !== "ice_1") throw new Error(`unexpected free-rez target ${cardId}`);
+        state.cardInstances[cardId] = {
+          ...state.cardInstances[cardId]!,
           faceup: true,
           rezzed: true,
         };

@@ -50,6 +50,15 @@ it("marks only actual passage, locks the same hidden ICE at two, and clears it t
   let state = install(initial, f.programs[0]!);
   expect(state.runner.credits).toBe(initial.runner.credits - 3);
   let approach = start(state);
+  expect(approach.run?.attackedServerId).toBe("archives");
+  expect(approach.run?.position).toEqual({ kind: "ice", serverId: "archives", iceIndex: 0 });
+  expect(approach.run?.approachedIceId).toBe(f.target);
+  const ownIce = getPlayerView(approach, "corp").servers.find(({ id }) => id === "archives")!.ice[0]!;
+  const hiddenIce = getPlayerView(approach, "runner").servers.find(({ id }) => id === "archives")!.ice[0]!;
+  expect(ownIce).toMatchObject({ instanceId: f.target, definitionId: f.iceDefinition, known: true });
+  expect(hiddenIce.known).toBe(false);
+  expect(hiddenIce.definitionId).toBeUndefined();
+  expect(hiddenIce.instanceId).not.toBe(f.target);
   expect(approach.cardInstances[f.target]?.counters?.bug).toBeUndefined();
   expect(rezOffered(approach, f.target)).toBe(true);
   state = pass(approach);
@@ -94,6 +103,16 @@ it("marks only actual passage, locks the same hidden ICE at two, and clears it t
       expect(card).toMatchObject({ known: false, counters: { bug: 2 } });
       expect(card.definitionId).toBeUndefined();
       expect(card.instanceId).not.toBe(f.target);
+      const other = view.servers.find(({ id }) => id === "hq")!.ice[0]!;
+      expect(other.known).toBe(false);
+      expect(other.definitionId).toBeUndefined();
+      expect(other.instanceId).not.toBe(f.other);
+      expect(other.counters?.bug).toBeUndefined();
+    } else {
+      expect(card).toMatchObject({ instanceId: f.target, definitionId: f.iceDefinition, known: true });
+      const other = view.servers.find(({ id }) => id === "hq")!.ice[0]!;
+      expect(other).toMatchObject({ instanceId: f.other, definitionId: f.iceDefinition, known: true });
+      expect(other.counters?.bug).toBeUndefined();
     }
   }
   expect(quoteCorpRezCost(state, f.target).canPay).toBe(false);
@@ -153,6 +172,7 @@ it("does not credit an ICE that was rezzed rather than passed unrezzed, or apply
   expect(state.cardInstances[f.target]?.counters?.bug).toBeUndefined();
   state = onward(state);
   expect(state.cardInstances[f.target]?.counters?.bug).toBeUndefined();
+  const beforeStale = hashState(state);
   const stale = applyAction(state, {
     matchId: state.matchId,
     side: "corp",
@@ -161,6 +181,7 @@ it("does not credit an ICE that was rezzed rather than passed unrezzed, or apply
     idempotencyKey: "expired-bug-rez",
   });
   expect(stale.ok).toBe(false);
+  expect(hashState(state)).toBe(beforeStale);
 });
 
 it("lets Code Viral Cache preserve visible Bug markers without disclosing the ICE", () => {
@@ -184,6 +205,18 @@ it("lets Code Viral Cache preserve visible Bug markers without disclosing the IC
     "bug_ice:archives:0:2",
   ]);
   expect(JSON.stringify(options)).not.toContain(f.target);
+  expect(getPlayerView(state, "corp").pendingChoice?.options ?? []).toEqual([]);
+  const runnerChoice = getLegalActions(state, "runner").find((a) => a.type === "resolve_choice")!;
+  expect(runnerChoice).toBeDefined();
+  const locked = hashState(state);
+  expect(applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: runnerChoice.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: [options[0]!.id] },
+  }).ok).toBe(false);
+  expect(hashState(state)).toBe(locked);
   const before = state;
   state = applyChoices(
     state,

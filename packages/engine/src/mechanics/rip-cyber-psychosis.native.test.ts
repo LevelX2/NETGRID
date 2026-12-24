@@ -64,6 +64,9 @@ it("removes exactly one marker per click and actually trashed cybernetic item; o
   const first = remove(runner, f.cyber);
   expect(first.runner.clicks).toBe(runner.runner.clicks - 1);
   expect(first.runner.heap).toContain(f.cyber);
+  expect(first.runner.rig.hardware).not.toContain(f.cyber);
+  expect(first.runner.rig.hardware).toContain(f.armored);
+  expect(first.cardInstances[f.cyber!]!.zone).toEqual({ side: "runner", zone: "heap" });
   expect(first.runnerCyberPsychosis?.markers).toBe(1);
   const second = remove(first, f.armored);
   expect(second.runner.heap).toContain(f.armored);

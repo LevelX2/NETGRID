@@ -24,6 +24,9 @@ it.each([1, 3])("rolls once per actual draw and each of two active sources, with
   const expected = previewResourceControlDice(f, remaining);
   const end = runResourceControlDraw(f);
   expect(end.runner.stack).toHaveLength(0);
+  expect(end.runner.grip).toEqual([...f.state.runner.grip.filter((id) => id !== f.event), ...f.state.runner.stack]);
+  expect(end.runner.heap).toContain(f.event);
+  for (const id of f.state.runner.stack) expect(end.cardInstances[id]!.zone).toEqual({ side: "runner", zone: "grip" });
   expect(end.pendingChoice).toBeUndefined();
   expect(dice(end).map((e) => e.dieRoll)).toEqual(expected);
   expect(end.randomCounter - f.state.randomCounter).toBe(remaining * 2);

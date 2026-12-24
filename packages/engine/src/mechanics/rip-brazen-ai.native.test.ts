@@ -49,6 +49,7 @@ describe("RIP-C003 Brazen AI", () => {
       expect(stale.ok).toBe(false);
       const remaining = apply(after, "runner", (x) => x.type === "access_card");
       expect(remaining.corp.badPublicity).toBe(0);
+      expect(remaining.run?.accessedCardId).toBe(f.beforeAccess.corp.rd[1]);
       expect(remaining.runner.credits).toBe(decline ? 5 : 0);
       expect(validateGameState(remaining)).toEqual({ ok: true, errors: [] });
       expect(

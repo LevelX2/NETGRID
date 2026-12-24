@@ -56,6 +56,7 @@ function encounterCreditBlocksAtRunStrength(requestedStrength: number) {
       action.type === "start_run" && action.payload?.serverId === "rd",
   );
   if (!state.run) throw new Error("Run wurde nicht gestartet.");
+  // Synthetic fixed strength isolates the native pump/break legality from RNG.
   state.run.runStartRandomStrengthByBreaker = {
     [breakerId]: requestedStrength,
   };
@@ -151,6 +152,12 @@ describe("AI Boon run strength", () => {
       idempotencyKey: "ai-boon-break-after-pump",
     });
     expect(result.ok).toBe(true);
+    expect(result.state.run?.encounteredIceId).toBe(iceId);
+    expect(breakAction.payload?.subroutineIndex).toBe(0);
+    expect(result.state.run?.brokenSubroutineIndexes).toEqual([0]);
+    expect(result.state.runner.credits).toBe(
+      state.runner.credits - breakAction.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    );
   });
 
   it("accepts the Credit Blocks break from the stored run strength 5", () => {
@@ -173,5 +180,11 @@ describe("AI Boon run strength", () => {
     });
 
     expect(result.ok).toBe(true);
+    expect(result.state.run?.encounteredIceId).toBe(iceId);
+    expect(breakAction.payload?.subroutineIndex).toBe(0);
+    expect(result.state.run?.brokenSubroutineIndexes).toEqual([0]);
+    expect(result.state.runner.credits).toBe(
+      state.runner.credits - breakAction.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    );
   });
 });

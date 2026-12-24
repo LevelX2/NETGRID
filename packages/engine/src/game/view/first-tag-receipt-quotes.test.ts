@@ -163,6 +163,20 @@ it("does not turn a private damage discard or seed into a public forecast", () =
   const text = JSON.stringify(quoteCorpPunishRoute(state, r));
   for (const id of state.runner.grip)
     expect(text).not.toContain('"' + id + '"');
+  const corpView = getPlayerView(state, "corp");
+  const alternateCorpView = getPlayerView(other, "corp");
+  expect(alternateCorpView).toEqual(corpView);
+  for (const id of [grip, stack]) {
+    expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(id));
+    expect(JSON.stringify(alternateCorpView)).not.toContain(JSON.stringify(id));
+  }
+  expect(JSON.stringify(alternateCorpView)).not.toContain(other.seed);
+  expect(
+    getPlayerView(state, "runner").own.gripOrHq.map((card) => card.instanceId),
+  ).toContain(grip);
+  expect(
+    getPlayerView(other, "runner").own.gripOrHq.map((card) => card.instanceId),
+  ).toContain(stack);
   expect(state.randomCounter).toBe(other.randomCounter);
 });
 it("keeps current-rig damage facts actor-private and strips them from numbered offers", () => {

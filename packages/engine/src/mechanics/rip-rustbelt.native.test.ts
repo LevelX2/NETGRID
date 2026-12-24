@@ -93,6 +93,8 @@ it("replaces the prior Territory, then binds the new hardware-only search indepe
   expect(applyAction(look, action).ok).toBe(false);
   const done = applyChoices(look, "runner", [take.id]);
   expect(done.runner.grip).toContain(f.extra);
+  expect(done.runner.stack.slice().sort()).toEqual(look.runner.stack.filter((id) => id !== f.extra).sort());
+  expect(done.cardInstances[f.extra]!.zone).toEqual({ side: "runner", zone: "grip" });
   expect(getLegalActions(done, "runner").some(match(f.rust, "hardware"))).toBe(
     false,
   );

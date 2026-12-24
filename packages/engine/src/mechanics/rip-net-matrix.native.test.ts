@@ -36,6 +36,7 @@ it.each([
   expect(next.pendingChoice).toBeUndefined();
   expect(next.run?.successful).toBe(true);
   expect(next.runner.credits).toBe(0);
+  expect(next.runner.clicks).toBe(f.state.runner.clicks - 1);
   replay(f.state, next);
 });
 

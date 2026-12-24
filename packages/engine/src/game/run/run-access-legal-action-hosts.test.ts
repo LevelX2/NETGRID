@@ -364,7 +364,8 @@ describe("run-access-legal-action-hosts", () => {
     composition.runFlow
       .runMovementHostForState(currentState)
       .cleanup.finishRun(true);
-    composition.accessFlow
+    const beforeOffer = structuredClone(currentState);
+    const buildOffer = () => composition.accessFlow
       .runnerAccessActionHost(currentState)
       .actions.buildLegalAction(
         "runner",
@@ -372,6 +373,19 @@ describe("run-access-legal-action-hosts", () => {
         "Karte accessen",
         "game_rule",
       );
+    const first = buildOffer();
+    expect(first).toMatchObject({
+      side: "runner", type: "access_card", source: "game_rule",
+      expiresAtStateVersion: beforeOffer.stateVersion,
+      timingPoint: beforeOffer.timingPoint, visibility: "private_to_actor",
+    });
+    expect(JSON.stringify(first)).not.toContain(CARD_ID);
+    expect(currentState).toEqual(beforeOffer);
+    currentState.stateVersion += 1;
+    const updated = buildOffer();
+    expect(updated.expiresAtStateVersion).toBe(beforeOffer.stateVersion + 1);
+    expect(first.expiresAtStateVersion).toBe(beforeOffer.stateVersion);
+    expect(updated.actionId).toBe(first.actionId);
 
     expect(calls).toEqual([
       "mustServer:hq",

@@ -48,6 +48,7 @@ describe("credit economy execution", () => {
     });
     state.corp.clicks = 3;
     state.corp.credits = 5;
+    const runnerBefore = structuredClone(state.runner);
     const action = gainCreditAction(state, "corp");
 
     expect(handleCreditEconomyExecution(testHost(state), action)).toMatchObject(
@@ -59,6 +60,7 @@ describe("credit economy execution", () => {
 
     expect(state.corp.clicks).toBe(2);
     expect(state.corp.credits).toBe(6);
+    expect(state.runner).toEqual(runnerBefore);
     expect(action.payload).toBeUndefined();
   });
 
@@ -94,6 +96,8 @@ describe("credit economy execution", () => {
       ...state.cardInstances[identity]!,
       counters: { crying: 1 },
     };
+    const corpBefore = structuredClone(state.corp);
+    const choiceBefore = structuredClone(state.pendingChoice);
     const action = gainCreditAction(state, "runner", {
       runnerAbility: "remove_crying_counter",
       cardId: identity,
@@ -105,6 +109,8 @@ describe("credit economy execution", () => {
 
     expect(state.runner.clicks).toBe(3);
     expect(state.runner.credits).toBe(2);
+    expect(state.corp).toEqual(corpBefore);
+    expect(state.pendingChoice).toEqual(choiceBefore);
     expect(state.cardInstances[identity]?.counters).toBeUndefined();
     expect(action.payload).toMatchObject({
       runnerAbility: "remove_crying_counter",

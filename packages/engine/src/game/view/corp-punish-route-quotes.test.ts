@@ -15,6 +15,7 @@ import { applyAction } from "../apply-action";
 import { createGame } from "../create-game";
 import { addCorpCardToHqForTest } from "../../test-fixtures/index-test-helpers";
 import { getLegalActions } from "../legal-actions";
+import { getPlayerView } from "../player-view";
 import {
   corpPunishRouteRequestFingerprint,
   quoteCorpPunishRoute,
@@ -42,7 +43,8 @@ describe("Corp punish-route quote request", () => {
         step(state, "damage-five", 1, "meat_damage", urban),
       ]);
       const before = structuredClone(state);
-      expect(quoteCorpPunishRoute(state, request)).toMatchObject({
+      const result = quoteCorpPunishRoute(state, request);
+      expect(result).toMatchObject({
         ok: true,
         quote: {
           complete: true,
@@ -57,6 +59,29 @@ describe("Corp punish-route quote request", () => {
           },
         },
       });
+      if (!publicSource)
+        expect(JSON.stringify(result)).not.toContain(JSON.stringify(wilson));
+      // Wilson is not a Hidden resource under the actual card rules. The
+      // nonpublic prevention branch above is synthetic; verify the delivered
+      // views with a genuine face-down Hidden resource on a separate board.
+      const visibilityState = structuredClone(state);
+      visibilityState.cardInstances[wilson]!.faceup = true;
+      visibilityState.cardInstances[wilson]!.rezzed = true;
+      const hidden = addConcealedRunnerResource(
+        visibilityState,
+        198,
+        "actual-hidden",
+      );
+      const corpView = getPlayerView(visibilityState, "corp");
+      const runnerView = getPlayerView(visibilityState, "runner");
+      expect(
+        runnerView.own.rig!.find((card) => card.instanceId === hidden),
+      ).toMatchObject({ known: true, definitionId: 198 });
+      expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(hidden));
+      expect(JSON.stringify(corpView)).not.toContain("Expendable Family Member");
+      expect(
+        corpView.opponent.rig!.find((card) => card.instanceId === wilson),
+      ).toMatchObject({ known: true, definitionId: WILSON });
       expect(state).toEqual(before);
     },
   );
@@ -224,7 +249,7 @@ describe("Corp punish-route quote request", () => {
     },
   );
 
-  it("keeps public prevention bounded and concealed response identity unknown", () => {
+  it("keeps public prevention bounded and concealed response identity unknown", async () => {
     const { state, request } = agendaFundedDamageState();
     const fridge = "runner_fridge_rock_test" as CardInstanceId;
     state.runner.rig.hardware.push(fridge);
@@ -250,7 +275,7 @@ describe("Corp punish-route quote request", () => {
         },
       },
     });
-    addConcealedRunnerResource(state, 200, "rock-hidden");
+    const hidden = addConcealedRunnerResource(state, 200, "rock-hidden");
     const unknown = quoteCorpPunishRoute(state, request);
     expect(unknown).toMatchObject({
       ok: true,
@@ -261,6 +286,14 @@ describe("Corp punish-route quote request", () => {
       },
     });
     expect(JSON.stringify(unknown)).not.toContain("hq-mole");
+    expect(JSON.stringify(unknown)).not.toContain(JSON.stringify(hidden));
+    const { getPlayerView } = await import("../player-view");
+    const view = getPlayerView(state, "corp");
+    const owner = getPlayerView(state, "runner");
+    expect(JSON.stringify(view)).not.toContain(JSON.stringify(hidden));
+    expect(JSON.stringify(view)).not.toContain("HQ Mole");
+    expect(owner.own.rig!.find((card) => card.instanceId === hidden))
+      .toMatchObject({ known: true, definitionId: 200 });
   });
 
   it.each([
@@ -940,6 +973,24 @@ describe("Corp punish-route quote request", () => {
     const rightQuote = quoteCorpPunishRoute(right, request);
 
     expect(leftQuote).toEqual(rightQuote);
+    for (const board of [left, right]) {
+      const corpView = getPlayerView(board, "corp");
+      const runnerView = getPlayerView(board, "runner");
+      for (const hidden of [leftFirst, leftSecond]) {
+        expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(hidden));
+        expect(JSON.stringify(leftQuote)).not.toContain(JSON.stringify(hidden));
+        expect(
+          runnerView.own.rig!.find((card) => card.instanceId === hidden),
+        ).toMatchObject({
+          known: true,
+          definitionId: board.cardInstances[hidden]!.definitionId,
+        });
+      }
+      expect(JSON.stringify(corpView)).not.toContain("HQ Mole");
+      expect(JSON.stringify(corpView)).not.toContain("R&D Mole");
+      expect(JSON.stringify(leftQuote)).not.toContain("HQ Mole");
+      expect(JSON.stringify(leftQuote)).not.toContain("R&D Mole");
+    }
     expect(leftQuote).toMatchObject({
       ok: true,
       quote: {
@@ -1311,6 +1362,26 @@ describe("Corp punish-route quote request", () => {
         ],
       },
     });
+    if (!result.ok) throw new Error(result.error.message);
+    const head = result.quote.steps[0]?.currentLegalAction;
+    if (!head) throw new Error("Missing quoted native action");
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: head.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!applied.ok) throw new Error(applied.error.message);
+    expect(applied.state.corp.credits).toBe(19);
+    expect(applied.state.corp.clicks).toBe(3);
+    expect(applied.state.runner.credits).toBe(0);
+    expect(applied.state.corp.hq).not.toContain(closedAccounts);
+    expect(applied.state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      creditsLost: 9,
+      runnerCreditsAfter: 0,
+    });
+    expect(getPlayerView(applied.state, "corp").opponent.credits).toBe(0);
+    expect(getPlayerView(applied.state, "runner").own.credits).toBe(0);
   });
 
   it("certifies a Closed Accounts funding horizon only when adding the exact fixed gap produces its LegalAction", () => {
@@ -1406,6 +1477,24 @@ describe("Corp punish-route quote request", () => {
     expect(quoteCorpPunishRoute(right, request)).toEqual(
       quoteCorpPunishRoute(left, request),
     );
+
+    expect(left.cardInstances[firstGripId]!.definitionId).not.toBe(
+      left.cardInstances[secondGripId]!.definitionId,
+    );
+    expect(getPlayerView(left, "corp")).toEqual(getPlayerView(right, "corp"));
+    for (const board of [left, right]) {
+      const corpView = getPlayerView(board, "corp");
+      const runnerView = getPlayerView(board, "runner");
+      for (const hidden of [firstGripId, secondGripId]) {
+        expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(hidden));
+        expect(
+          runnerView.own.gripOrHq.find((card) => card.instanceId === hidden),
+        ).toMatchObject({
+          known: true,
+          definitionId: board.cardInstances[hidden]!.definitionId,
+        });
+      }
+    }
 
     const missingProbe = quoteCorpPunishRoute(
       left,

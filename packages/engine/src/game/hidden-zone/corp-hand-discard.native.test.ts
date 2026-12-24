@@ -106,8 +106,15 @@ it.each([0, 1, 2])(
     });
     expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
     const ids = [...old.slice(0, iceCount), ...old.slice(2, 4 - iceCount)];
-    state = applyChoices(state, "corp", ids);
-    expect(state.corp.hq).toHaveLength(5);
+    const offered = state.pendingChoice!.options;
+    const selected = ids.map(id => {
+      const option = offered.find(candidate => candidate.value === id);
+      if (!option) throw new Error("Missing offered hand card");
+      return option.id;
+    });
+    const hqBeforeDiscard = [...state.corp.hq];
+    state = applyChoices(state, "corp", selected);
+    expect(state.corp.hq).toEqual(hqBeforeDiscard.filter(id => !ids.includes(id)));
     expect(state.corp.credits).toBe(
       before.corp.credits + (iceCount > 0 ? 1 : 0),
     );
@@ -307,12 +314,16 @@ it("revalidates timing, source and exact choices without repeating draw or costs
   ).toBe(false);
   let state = activateCorpDrawDiscard(f.state, f.sourceId);
   const hash = hashState(state);
+  const pending = structuredClone(state);
+  const foreign = state.corp.rd[0];
+  if (!foreign) throw new Error("Missing R&D counterexample");
   const a = getLegalActions(state, "corp").find(
     (a) => a.type === "resolve_choice",
   )!;
   for (const ids of [
     [state.corp.hq[0]!, state.corp.hq[0]!],
     ["missing", "missing2"],
+    [state.corp.hq[0]!, foreign],
   ]) {
     const result = applyAction(state, {
       matchId: state.matchId,
@@ -324,7 +335,9 @@ it("revalidates timing, source and exact choices without repeating draw or costs
         selectedOptionIds: ids,
       },
     });
-    expect(result.ok).toBe(false);
+    expect(result).toMatchObject({ ok: false, error: { code: "ERR_INVALID_CHOICE" } });
+    expect(result.state).toEqual(pending);
+    expect(state).toEqual(pending);
     expect(hashState(state)).toBe(hash);
   }
   const stale = applyAction(state, {

@@ -114,9 +114,11 @@ describe("Classic Agenda Implementation Smokes", () => {
       )!;
       expect(pass).toBeDefined();
       expect(getLegalActions(state, "runner")).toEqual([]);
+      const runId = state.run!.runId;
       state = apply(state, "corp", (a) => a.actionId === pass.actionId);
       expect(getLegalActions(state, "corp")).toEqual([]);
-      expect(getLegalActions(state, "runner").length).toBeGreaterThan(0);
+      expect(state.run).toMatchObject({ runId, attackedServerId: "rd" });
+      expect(getLegalActions(state, "runner").some((a) => ["continue_run", "jack_out", "access_card"].includes(a.type))).toBe(true);
       expect(
         getPlayerView(state, "corp").own.scoreArea.find(
           (c) => c.definitionId === DATA_FORT_REMAPPING,

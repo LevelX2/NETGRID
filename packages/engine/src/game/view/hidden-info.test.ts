@@ -86,6 +86,7 @@ describe("HiddenInfo special zone projection", () => {
     expect(
       getPlayerView(state, "runner").specialZones?.setAside[0],
     ).toMatchObject({
+      instanceId: cardId,
       definitionId: 595,
       owner: "runner",
       controller: "runner",
@@ -95,6 +96,11 @@ describe("HiddenInfo special zone projection", () => {
     ).toMatchObject({ known: false });
     expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain(
       "Simple Economy Event",
+    );
+    const corpView = getPlayerView(state, "corp");
+    expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(cardId));
+    expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(
+      JSON.stringify(cardId),
     );
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "move_to_set_aside",
@@ -288,6 +294,14 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
       getPlayerView(scenarios[1]!.state, "corp"),
     );
     for (const { state, cardId, definitionId } of scenarios) {
+      const corpView = getPlayerView(state, "corp");
+      for (const concealed of state.runner.rig.resources)
+        expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(concealed));
+      expect(
+        getPlayerView(state, "runner").own.rig!.find(
+          (card) => card.instanceId === cardId,
+        ),
+      ).toMatchObject({ known: true, definitionId });
       const slotId = firstHiddenResourceSlot(state);
       const result = apply(
         state,
@@ -296,6 +310,13 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
           action.type === "trash_resource" && action.payload?.cardId === slotId,
       );
       expect(result.runner.heap).toContain(cardId);
+      expect(getPlayerView(result, "corp").opponent.discardCards).toContainEqual(
+        expect.objectContaining({ instanceId: cardId, known: true, definitionId }),
+      );
+      for (const concealed of result.runner.rig.resources)
+        expect(JSON.stringify(getPlayerView(result, "corp"))).not.toContain(
+          JSON.stringify(concealed),
+        );
       expect(result.eventLog.at(-1)?.publicPayload).toMatchObject({
         hiddenResourceSlotId: slotId,
         publicRevealDefinitionId: definitionId,
@@ -728,6 +749,18 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
     expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain(
       hiddenActivatedAbilityTitle,
     );
+    const concealedCorpView = getPlayerView(state, "corp");
+    expect(JSON.stringify(concealedCorpView)).not.toContain(
+      JSON.stringify(sourceCardId),
+    );
+    expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(
+      JSON.stringify(sourceCardId),
+    );
+    expect(
+      getPlayerView(state, "runner").own.rig!.find(
+        (card) => card.instanceId === sourceCardId,
+      ),
+    ).toMatchObject({ known: true, definitionId: hiddenActivatedAbilityDefinitionId });
 
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;

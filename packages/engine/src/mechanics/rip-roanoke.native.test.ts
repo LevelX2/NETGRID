@@ -27,6 +27,7 @@ it("only installs in subsidiary roots, pays the install-time rez and trashes the
   // Use a new subsidiary without Long Island's rez discount so the printed credit is paid.
   const newer = apply(f.state, "corp", (a) => a.type === "install_card" && a.source === f.source && a.payload?.serverId === "new_remote");
   expect(newer.corp.credits).toBe(1);
+  expect(newer.corp.clicks).toBe(f.state.corp.clicks - 1);
   expect(newer.cardInstances[f.source]!.rezzed).toBe(true);
   const same = apply(f.state, "corp", (a) => a.type === "install_card" && a.source === f.source && a.payload?.serverId === "r1");
   expect(same.corp.archives).toContain(previous);

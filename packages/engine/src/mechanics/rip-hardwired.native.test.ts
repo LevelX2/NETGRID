@@ -30,6 +30,8 @@ it("pays exactly one action and six to undo only one unit, without drawing or pr
   expect(getPlayerView(f.state, "runner").own.maxHandSize).toBe(2);
   const before = getLegalActions(f.state, "runner").find(coreRepair)!;
   expect(before).toBeDefined();
+  expect(before.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(6);
+  expect(before.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0)).toBe(1);
   const s = apply(f.state, "runner", coreRepair);
   expect(s.runner.coreDamage).toBe(2);
   expect(s.runner.credits).toBe(0);

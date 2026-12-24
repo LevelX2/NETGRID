@@ -127,6 +127,8 @@ it("offers the affordable reserve variants for every due part and installs one w
   const clicks = state.runner.clicks;
   state = applyChoice(state, "runner", install.id);
   expect(state.runner.rig.programs).toContain(target2);
+  expect(state.cardInstances[target2]!.programReserve).toBeUndefined();
+  expect(state.specialZones!.setAside).not.toContain(target2);
   expect(state.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(
     magpie,
   );

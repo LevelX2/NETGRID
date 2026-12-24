@@ -12,8 +12,12 @@ it("pays actual installed hardware, banks the action, and spends it with zero or
   f.state.runner.clicks = 0;
   const before = f.state.runner.credits;
   const ready = bank(f.state, f.hardware);
-  expect(ready.runner.heap).toContain(f.hardware);
-  expect(ready.runner.rig.hardware).not.toContain(f.hardware);
+  expect(ready.runner.heap).toEqual([...f.state.runner.heap, f.hardware]);
+  expect(ready.runner.rig.hardware).toEqual(
+    f.state.runner.rig.hardware.filter((id) => id !== f.hardware),
+  );
+  expect(ready.runner.clicks).toBe(0);
+  expect(ready.run).toBeUndefined();
   expect(ready.runner.credits).toBe(before);
   expect(ready.runnerTurnFlags?.restrictedRunGrants).toMatchObject([{
     sourceCardId: f.source, sourceDefinitionId: mateoId,
@@ -23,11 +27,19 @@ it("pays actual installed hardware, banks the action, and spends it with zero or
   expect(getLegalActions(ready, "runner").filter((a) =>
     a.payload?.runnerAbility === "spend_hardware_trash_restricted_run")
     .map((a) => a.payload?.serverId)).toEqual(["hq", "rd", "archives"]);
-  const done = finishRun(run(ready, "archives"));
+  const launched = run(ready, "archives");
+  // An empty Archives can resolve within the actual start action.
+  expect(launched.eventLog.slice(ready.eventLog.length).flatMap((e) => e.publicPayload.resolvedEffects ?? []))
+    .toContainEqual(expect.objectContaining({ reason: "restricted_run_nontrace_damage_started", serverId: "archives", amount: 1 }));
+  expect(launched.runner.clicks).toBe(0);
+  expect(launched.runner.credits).toBe(before);
+  expect(launched.runnerTurnFlags?.restrictedRunGrants).toBeUndefined();
+  const done = finishRun(launched);
   expect(done.runner.clicks).toBe(0);
   expect(done.runnerTurnFlags?.restrictedRunGrants).toBeUndefined();
-  expect(done.eventLog.flatMap((e) => e.publicPayload.resolvedEffects ?? []))
-    .toContainEqual(expect.objectContaining({ reason: "restricted_run_nontrace_damage_started", serverId: "archives" }));
+  expect(done.eventLog.slice(ready.eventLog.length).flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+    .filter((e) => e.reason === "restricted_run_nontrace_damage_started"))
+    .toEqual([expect.objectContaining({ amount: 1, sourceDefinitionId: mateoId, serverId: "archives" })]);
   assertReplay(f.state, done);
 });
 

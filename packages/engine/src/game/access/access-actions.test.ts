@@ -79,15 +79,17 @@ function makeHost(
       accessedDefinition.id,
       overrides.corpArchives?.includes(cardId)
         ? { side: "corp", zone: "archives" }
-        : ({
-            side: "corp",
-            zone: "serverRoot",
-            serverId,
-          } as CardInstance["zone"]),
+        : serverId === "hq" || serverId === "rd"
+          ? { side: "corp", zone: serverId }
+          : ({
+              side: "corp",
+              zone: "serverRoot",
+              serverId,
+            } as CardInstance["zone"]),
     ),
   };
   const servers: CorpServer[] = [
-    { id: "r1", ice: [], root: [cardId] } as unknown as CorpServer,
+    { id: "r1", ice: [], root: serverId === "r1" && !overrides.corpArchives?.includes(cardId) ? [cardId] : [] } as unknown as CorpServer,
     { id: "rd", ice: [], root: [] } as unknown as CorpServer,
     { id: "hq", ice: [], root: [] } as unknown as CorpServer,
     { id: "archives", ice: [], root: [] } as unknown as CorpServer,
@@ -102,8 +104,8 @@ function makeHost(
       rig: { programs: [], hardware: [], resources: [] },
     },
     corp: {
-      hq: [],
-      rd: [],
+      hq: serverId === "hq" ? [cardId] : [],
+      rd: serverId === "rd" ? [cardId] : [],
       archives: overrides.corpArchives ?? [],
       servers,
     },
@@ -175,11 +177,13 @@ describe("access action generation", () => {
   it("builds no actions without an active access context", () => {
     const host = makeHost();
     delete host.state.run;
+    const before = structuredClone(host.state);
 
     expect(buildRunnerAccessActions(host)).toEqual({
       handled: false,
       legalActions: [],
     });
+    expect(host.state).toEqual(before);
   });
 
   it("builds access or finish actions before a card is accessed", () => {
@@ -420,6 +424,7 @@ describe("access action generation", () => {
 
     expect(actions[0]).toMatchObject({
       type: "trash_accessed_card",
+      source: "agenda",
       costs: [],
       payload: {
         accessTrashCostOverride: 0,
@@ -427,9 +432,9 @@ describe("access action generation", () => {
         proteusRunnerVirusFreeTrashCounterType: "crumble",
       },
     });
-    expect(actions.map((action) => action.type)).toEqual([
-      "trash_accessed_card",
-      "steal_agenda",
+    expect(actions.map(({ type, source }) => ({ type, source }))).toEqual([
+      { type: "trash_accessed_card", source: "agenda" },
+      { type: "steal_agenda", source: "agenda" },
     ]);
   });
 

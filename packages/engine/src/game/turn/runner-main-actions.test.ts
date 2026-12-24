@@ -2,6 +2,9 @@ import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { createGame } from "../create-game";
+import { applyAction, getLegalActions } from "../../index";
+import { apply } from "../../test-fixtures/mechanic-smoke-fixtures";
+import { normalMaintenanceRewardFixture } from "../../test-fixtures/normal-maintenance-reward-fixture";
 import { buildLegalAction } from "./action-builders";
 import {
   buildRunnerEndTurnAction,
@@ -345,6 +348,25 @@ describe("runner main action generation", () => {
         }),
       }),
     );
+    // Native maintenance completion opens the same immediate optional-run window.
+    const { state: native, targets } = normalMaintenanceRewardFixture(2, true);
+    const repaired = apply(native, "runner", (a) => a.type === "repair_card" && a.source === targets[0]);
+    const offered = getLegalActions(repaired, "runner");
+    expect(offered.some((a) => a.type === "gain_credit")).toBe(false);
+    const decline = offered.find((a) => a.payload?.runnerAbility === "decline_optional_bonus_run");
+    if (!decline) throw new Error("Missing native decline");
+    const result = applyAction(repaired, {
+      matchId: repaired.matchId, side: "runner", actionId: decline.actionId,
+      clientKnownStateVersion: repaired.stateVersion,
+    });
+    if (!result.ok) throw new Error(result.error.code);
+    const resumed = result.state;
+    expect(resumed.runner.clicks).toBe(repaired.runner.clicks);
+    expect(resumed.runner.credits).toBe(repaired.runner.credits);
+    expect(resumed.runnerTurnFlags?.bonusRunPending).toBe(false);
+    const resumedOffers = getLegalActions(resumed, "runner");
+    expect(resumedOffers.some((a) => a.type === "gain_credit")).toBe(true);
+    expect(resumedOffers.some((a) => a.payload?.runnerAbility === "decline_optional_bonus_run")).toBe(false);
   });
 
   it("requires two clicks for Classic double prep events", () => {

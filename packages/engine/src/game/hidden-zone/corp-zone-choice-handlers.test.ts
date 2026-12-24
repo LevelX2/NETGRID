@@ -227,7 +227,7 @@ describe("corp zone choice handlers", () => {
 
   it("resolves Corporate Negotiating Center without leaking unselected HQ cards", () => {
     const host = makeHost({
-      hq: ["hq_agenda_1", "hq_agenda_2"] as CardInstanceId[],
+      hq: ["hq_agenda_1", "hq_agenda_2", "hq_operation"] as CardInstanceId[],
       rezzedRoot: ["cnc_source"] as CardInstanceId[],
       playerAction: playerAction(["card_hq_agenda_1"]),
     });
@@ -237,10 +237,19 @@ describe("corp zone choice handlers", () => {
       creditPerAgenda: 1,
     });
 
+    const pending = structuredClone(host.state);
+    host.playerAction = playerAction(["card_hq_operation"]);
+    expect(() => handleCorpZoneChoice(host)).toThrow();
+    expect(host.state).toEqual(pending);
+    const selected = host.state.pendingChoice!.options.find(option => option.value === "hq_agenda_1");
+    if (!selected) throw new Error("Missing offered agenda");
+    host.playerAction = playerAction([selected.id]);
     const result = handleCorpZoneChoice(host);
 
     expect(result.handled).toBe(true);
     expect(host.state.corp.credits).toBe(5);
+    expect(host.state.corp.hq).toEqual(pending.corp.hq);
+    expect(JSON.stringify(host.legalAction.payload)).not.toContain("hq_operation");
     expect(host.state.pendingChoice).toBeUndefined();
     expect(host.legalAction.payload).toMatchObject({
       hiddenZoneAction: "corp_hq_agenda_reveal",

@@ -87,6 +87,11 @@ describe("public next-turn basic run preparation", () => {
         accessServerOverride: "rd",
       });
       expect(view.opponent).not.toHaveProperty("gripOrHq");
+      const hiddenHand = side === "runner" ? state.corp.hq : state.runner.grip;
+      const ownHand = side === "runner" ? state.runner.grip : state.corp.hq;
+      expect(view.own.gripOrHq.map((card) => card.instanceId)).toEqual(ownHand);
+      for (const id of hiddenHand)
+        expect(JSON.stringify(view)).not.toContain(JSON.stringify(id));
     }
     expect(hashState(state)).toBe(before);
   });
@@ -362,6 +367,15 @@ describe("PlayerView projection", () => {
       visibleOpponentBidCapacity: 5,
     });
 
+    const safeCorpView = getPlayerView(state, "corp");
+    expect(JSON.stringify(safeCorpView)).not.toContain(JSON.stringify(hiddenSupportId));
+    expect(JSON.stringify(safeCorpView)).not.toContain("Chiba Bank Account");
+    expect(
+      getPlayerView(state, "runner").own.rig!.find(
+        (card) => card.instanceId === hiddenSupportId,
+      ),
+    ).toMatchObject({ known: true, definitionId: 191 });
+
     state.cardInstances[phoneFreakId]!.counters = { bit: 1 };
     expect(getPlayerView(state, "corp").trace?.visibleOpponentBidCapacity).toBe(
       4,
@@ -412,6 +426,16 @@ describe("PlayerView projection", () => {
     expect(runnerView.trace).not.toHaveProperty("corpStrength");
     expect(runnerView.trace).not.toHaveProperty("corpBidMax");
     expect(corpView.trace?.effectiveTraceLimit).toBe(4);
+
+    const alternateBid = structuredClone(state);
+    alternateBid.trace!.corpBid = 1;
+    alternateBid.trace!.traceValue = 1;
+    const alternateRunnerView = getPlayerView(alternateBid, "runner");
+    expect(alternateRunnerView).toEqual(runnerView);
+    expect(getPlayerView(alternateBid, "corp").trace).toMatchObject({
+      corpBid: 1,
+      corpStrength: 1,
+    });
 
     state.trace = {
       ...state.trace,
@@ -474,6 +498,21 @@ describe("PlayerView projection", () => {
       ownCommittedPayment: {
         amount: 3,
         sources: [{ kind: "runner_credits", amount: 3 }],
+      },
+    });
+    const alternative = structuredClone(state);
+    alternative.trace!.runnerBid = 2;
+    const commitment = alternative.trace!.runnerBidPaymentCommitment!;
+    commitment.amount = 2;
+    commitment.breakdown = [{ kind: "runner_credits", amount: 2 }];
+    commitment.normalCreditsToPay = 2;
+    const alternateCorpView = getPlayerView(alternative, "corp");
+    expect(alternateCorpView).toEqual(corpView);
+    expect(getPlayerView(alternative, "runner").trace).toMatchObject({
+      runnerBid: 2,
+      ownCommittedPayment: {
+        amount: 2,
+        sources: [{ kind: "runner_credits", amount: 2 }],
       },
     });
   });
@@ -659,9 +698,14 @@ describe("PlayerView projection", () => {
     const corpIce = getPlayerView(state, "corp")
       .servers.find((server) => server.id === "rd")
       ?.ice.find((card) => card.instanceId === iceId);
-    const runnerIce = getPlayerView(state, "runner")
-      .servers.find((server) => server.id === "rd")
-      ?.ice.find((card) => card.instanceId === iceId);
+    const safeRunnerView = getPlayerView(state, "runner");
+    const runnerIce = safeRunnerView.servers.find((server) => server.id === "rd")
+      ?.ice[0];
+    expect(runnerIce).toMatchObject({ known: false });
+    expect(runnerIce?.instanceId).not.toBe(iceId);
+    expect(JSON.stringify(safeRunnerView)).not.toContain(JSON.stringify(iceId));
+    expect(JSON.stringify(safeRunnerView)).not.toContain("Simple Barrier ICE");
+    expect(JSON.stringify(safeRunnerView)).not.toContain("effectivePostRezRunQuote");
 
     expect(corpIce?.effectiveRunQuote).toBeUndefined();
     expect(corpIce?.effectivePostRezRunQuote).toMatchObject({
@@ -763,11 +807,16 @@ describe("PlayerView projection", () => {
         },
       },
     });
-    expect(
-      getPlayerView(state, "runner")
-        .servers.find((server) => server.id === "rd")
-        ?.ice.find((ice) => !ice.known),
-    ).not.toHaveProperty("effectiveRezActionResourceExchangeQuotes");
+    const exchangeRunnerView = getPlayerView(state, "runner");
+    const concealedIce = exchangeRunnerView.servers.find((server) => server.id === "rd")
+      ?.ice.find((ice) => !ice.known);
+    expect(concealedIce).toMatchObject({ known: false });
+    expect(concealedIce).not.toHaveProperty("effectiveRezActionResourceExchangeQuotes");
+    const serialized = JSON.stringify(exchangeRunnerView);
+    expect(serialized).not.toContain(JSON.stringify(iceId));
+    expect(serialized).not.toContain("effectiveRezActionResourceExchangeQuotes");
+    expect(serialized).not.toContain(JSON.stringify(wallAction!.actionId));
+    expect(serialized).not.toContain(JSON.stringify(sentryAction!.actionId));
   });
 
   it("matches a deterministic rez with rezzed-only strength and subroutine modifiers", () => {
@@ -946,9 +995,12 @@ describe("PlayerView projection", () => {
       const corpIce = getPlayerView(state, "corp")
         .servers.find((server) => server.id === "rd")
         ?.ice.find((ice) => ice.instanceId === iceId);
-      const runnerIce = getPlayerView(state, "runner")
-        .servers.find((server) => server.id === "rd")
-        ?.ice.find((ice) => ice.instanceId === iceId);
+      const lifecycleRunnerView = getPlayerView(state, "runner");
+      const runnerIce = lifecycleRunnerView.servers.find((server) => server.id === "rd")
+        ?.ice[0];
+      expect(runnerIce).toMatchObject({ known: false });
+      expect(JSON.stringify(lifecycleRunnerView)).not.toContain(JSON.stringify(iceId));
+      expect(JSON.stringify(lifecycleRunnerView)).not.toContain("effectivePostRezRunQuote");
 
       expect(corpIce?.effectivePostRezRunQuote).toMatchObject({
         context: "installed_post_rez",
@@ -1000,6 +1052,13 @@ describe("PlayerView projection", () => {
       expect(state.corp.credits).toBe(
         corpCreditsBeforeRez - rezCreditCost + Number(gain),
       );
+      const afterRunnerView = getPlayerView(state, "runner");
+      expect(afterRunnerView.opponent.credits).toBe(state.corp.credits);
+      expect(
+        afterRunnerView.servers.find((server) => server.id === "rd")
+          ?.ice.find((ice) => ice.instanceId === iceId),
+      ).toMatchObject({ known: true, definitionId, effectiveRunQuote: actualQuote });
+
     },
   );
 
@@ -1626,6 +1685,20 @@ describe("PlayerView projection", () => {
       expect(serialized).not.toContain(hidden.title);
       expect(serialized).not.toContain(hidden.rulesText);
     }
+    const hiddenIds = [
+      ...state.corp.hq,
+      ...state.corp.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ].filter((id) => !state.cardInstances[id]!.faceup);
+    expect(hiddenIds).toContain(advancedAgendaId);
+    for (const hiddenId of hiddenIds) {
+      expect(serialized).not.toContain(JSON.stringify(hiddenId));
+      expect(JSON.stringify(runnerView.publicEvents)).not.toContain(
+        JSON.stringify(hiddenId),
+      );
+    }
+    expect(corpView.own.gripOrHq.map((card) => card.instanceId)).toEqual(
+      state.corp.hq,
+    );
     const runnerHiddenAdvancedRoot = runnerView.servers
       .flatMap((server) => server.root)
       .find((card) => card.advancementCounters === 5);
@@ -1796,18 +1869,23 @@ describe("PlayerView projection", () => {
       (["corp", "runner"] as const).map(
         (side) => rootCard(side).publiclyExposedInRoot,
       );
-    expect(rootCard("corp").known).toBe(true);
+    const hiddenRunnerView = () => getPlayerView(state, "runner");
+    expect(rootCard("corp")).toMatchObject({ known: true, instanceId: id, definitionId: 606 });
     expect(rootCard("runner").known).toBe(false);
+    expect(JSON.stringify(hiddenRunnerView())).not.toContain(JSON.stringify(id));
     expect(exposure()).toEqual([undefined, undefined]);
 
     instance.faceup = true;
     expect(exposure()).toEqual([true, true]);
+    expect(rootCard("runner")).toMatchObject({ known: true, instanceId: id, definitionId: 606 });
     instance.faceup = false;
     state.spyCountersByServer = { r1: 1 };
     expect(exposure()).toEqual([true, true]);
+    expect(rootCard("runner")).toMatchObject({ known: true, instanceId: id, definitionId: 606 });
     state.spyCountersByServer = {};
     expect(exposure()).toEqual([undefined, undefined]);
     expect(rootCard("runner").known).toBe(false);
+    expect(JSON.stringify(hiddenRunnerView())).not.toContain(JSON.stringify(id));
   });
 
   it("keeps mixed remote root order accessible without leaking hidden root types before access", () => {
@@ -1850,9 +1928,22 @@ describe("PlayerView projection", () => {
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;
 
-    const runnerRemoteBefore = getPlayerView(state, "runner").servers.find(
+    const hiddenBeforeView = getPlayerView(state, "runner");
+    const runnerRemoteBefore = hiddenBeforeView.servers.find(
       (server) => server.id === "r1",
     );
+    for (const hidden of [firstUpgradeId, secondUpgradeId]) {
+      expect(JSON.stringify(hiddenBeforeView)).not.toContain(JSON.stringify(hidden));
+      expect(JSON.stringify(hiddenBeforeView.publicEvents)).not.toContain(
+        JSON.stringify(hidden),
+      );
+    }
+    const corpRootBefore = getPlayerView(state, "corp").servers.find(
+      (server) => server.id === "r1",
+    )?.root;
+    expect(corpRootBefore?.map((card) => card.instanceId)).toEqual([
+      firstUpgradeId, rezzedNodeId, secondUpgradeId,
+    ]);
     expect(runnerRemoteBefore?.root).toHaveLength(3);
     expect(runnerRemoteBefore?.root[0]).toMatchObject({
       known: false,
@@ -1923,6 +2014,9 @@ describe("PlayerView projection", () => {
       known: false,
       rezzed: false,
     });
+    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
+      JSON.stringify(secondUpgradeId),
+    );
     const betweenAccessActions = getLegalActions(state, "runner");
     expect(betweenAccessActions.map((action) => action.type)).toEqual([
       "access_card",
@@ -1953,6 +2047,8 @@ describe("PlayerView projection", () => {
       known: false,
       rezzed: false,
     });
+    expect(runnerRemoteAfter?.root[0]?.instanceId).not.toBe(firstUpgradeId);
+    expect(runnerRemoteAfter?.root[2]?.instanceId).not.toBe(secondUpgradeId);
     expect(state.cardInstances[firstUpgradeId]?.faceup).toBe(false);
     expect(state.cardInstances[secondUpgradeId]?.faceup).toBe(false);
     const accessEvents = state.eventLog

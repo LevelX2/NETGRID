@@ -26,10 +26,13 @@ function breakWith(f: ReturnType<typeof wutechEncounter>, source: string) {
       a.payload?.subroutineIndex === 1,
   );
 }
-it("pays one install credit and adds two effective MU without changing the base memory", () => {
+it("installs for zero, gains one credit and adds two effective MU without changing the base memory", () => {
   const f = wutechInstallFixture();
   const next = f.install();
-  expect(next.runner.credits).toBe(1);
+  const offer = getLegalActions(f.state, "runner").find((a) => a.type === "install_card" && a.source === f.prototype)!;
+  expect(offer.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(0);
+  expect(next.runner.clicks).toBe(f.state.runner.clicks - 1);
+  expect(next.runner.credits).toBe(f.state.runner.credits + 1);
   expect(next.runner.memoryLimit).toBe(f.state.runner.memoryLimit);
   expect(runnerMemoryLimit(next)).toBe(runnerMemoryLimit(f.state) + 2);
   expect(next.runner.rig.hardware).toContain(f.prototype);

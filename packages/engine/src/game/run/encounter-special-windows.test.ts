@@ -1,5 +1,5 @@
 import { moveCorpCardToArchivesFaceup } from "../state/zone-mutation";
-import { RandomPurposeCode, type RandomPurpose } from "@netgrid/shared";
+import { DEMO_DECKS, RandomPurposeCode, type RandomPurpose } from "@netgrid/shared";
 import {
   type CardInstance,
   type CardInstanceId,
@@ -9,6 +9,8 @@ import {
   type SubroutineDefinition,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { applyAction, createGameAfterSetup, getLegalActions, getPlayerView, hashState, replayEvents, validateGameState } from "../../index";
+import { apply, applyChoice, encounterIce, moveCorpCardToHq, toRunnerTurnFromCorpMain } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   encounterSpecialWindowHost,
   fullyBrokenPassedIcePostPassActions,
@@ -41,10 +43,10 @@ function instance(
   } as CardInstance;
 }
 
-function playerChoice(optionId: string): PlayerAction {
+function playerChoice(optionId: string, side: "corp" | "runner" = "runner"): PlayerAction {
   return {
     matchId: "match_1",
-    side: "runner",
+    side,
     actionId: "rn",
     clientKnownStateVersion: 9,
     selectedChoices: { selectedOptionIds: [optionId] },
@@ -184,7 +186,7 @@ describe("encounter special windows boundary", () => {
     const corpStep = resolveSecretSpendCompareChoice(
       host,
       legalAction,
-      playerChoice("bid_1"),
+      playerChoice("bid_1", "corp"),
     );
     expect(corpStep).toMatchObject({
       handled: true,
@@ -222,6 +224,67 @@ describe("encounter special windows boundary", () => {
       corpCreditsAfter: 4,
       runnerCreditsAfter: 4,
     });
+  });
+
+  it("keeps Too Many Doors' native bids private until both sides choose", () => {
+    let state = createGameAfterSetup({
+      seed: "native-secret-spend-visibility",
+      corpDeck: {
+        ...DEMO_DECKS.demo_corp_001,
+        cards: [...DEMO_DECKS.demo_corp_001.cards, { id: 484, quantity: 1 }],
+      },
+    });
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+    const ice = moveCorpCardToHq(state, 484);
+    const before = structuredClone(state);
+    state = apply(state, "corp", (a) => a.type === "install_card" && a.source === ice && a.payload?.serverId === "rd");
+    state = toRunnerTurnFromCorpMain(state);
+    state = encounterIce(state, "rd", 484);
+    expect(state.run?.attackedServerId).toBe("rd");
+    expect(state.run?.encounteredIceId).toBe(ice);
+    const corpCredits = state.corp.credits;
+    const runnerCredits = state.runner.credits;
+    state = apply(state, "runner", (a) => a.type === "continue_run");
+    expect(state.secretSpendComparison).toMatchObject({ runId: state.run!.runId, sourceIceId: ice, subroutineIndex: 0 });
+    expect(getPlayerView(state, "corp").pendingChoice?.options.map(({ id }) => id)).toEqual(["bid_0", "bid_1", "bid_2"]);
+    expect(getPlayerView(state, "runner").pendingChoice?.options ?? []).toEqual([]);
+    const offered = getLegalActions(state, "corp").find((a) => a.type === "resolve_choice")!;
+    expect(offered).toBeDefined();
+    const wrongSide = {
+      matchId: state.matchId,
+      side: "runner" as const,
+      actionId: offered.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: ["bid_1"] },
+    };
+    const locked = hashState(state);
+    expect(applyAction(state, wrongSide).ok).toBe(false);
+    expect(hashState(state)).toBe(locked);
+    const alternative = applyChoice(state, "corp", "bid_0");
+    state = applyChoice(state, "corp", "bid_1");
+    expect(state.corp.credits).toBe(corpCredits);
+    expect(state.runner.credits).toBe(runnerCredits);
+    const runnerView = getPlayerView(state, "runner");
+    const otherRunnerView = getPlayerView(alternative, "runner");
+    expect(runnerView.pendingChoice).toEqual(otherRunnerView.pendingChoice);
+    expect(runnerView.publicEvents.at(-1)?.publicPayload).toEqual(otherRunnerView.publicEvents.at(-1)?.publicPayload);
+    expect(runnerView.pendingChoice?.options.map(({ id }) => id)).toEqual(["bid_0", "bid_1", "bid_2"]);
+    expect(getPlayerView(state, "corp").pendingChoice?.options ?? []).toEqual([]);
+    expect(getLegalActions(state, "corp")).toEqual([]);
+    state = applyChoice(state, "runner", "bid_2");
+    expect(state.corp.credits).toBe(corpCredits - 1);
+    expect(state.runner.credits).toBe(runnerCredits - 2);
+    expect(state.run).toBeUndefined();
+    expect(state.pendingChoice).toBeUndefined();
+    for (const side of ["corp", "runner"] as const) {
+      expect(getPlayerView(state, side).publicEvents.at(-1)?.publicPayload).toMatchObject({
+        secretSpendRevealed: true, secretSpendCorp: 1, secretSpendRunner: 2, secretSpendEndRun: true,
+      });
+    }
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    const replay = replayEvents(before, state.eventLog.slice(before.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
   });
 
   it("offers Vacuum Link's explicit Runner choice and resumes from the counted rezzed ICE", () => {

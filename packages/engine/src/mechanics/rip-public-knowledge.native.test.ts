@@ -73,6 +73,18 @@ it.each([0, 1, 5])(
     expect(validateGameState(accepted).ok).toBe(true);
     expect(accepted.corp.servers).toEqual(offer.corp.servers);
     const runner = getPlayerView(accepted, "runner");
+    for (const [index, id] of f.installed.entries()) {
+      const card = accepted.cardInstances[id]!;
+      if (card.zone.side !== "corp" || (card.zone.zone !== "serverRoot" && card.zone.zone !== "serverIce")) throw Error("fixture installation");
+      const serverId = card.zone.serverId;
+      const fort = accepted.corp.servers.find((s) => s.id === serverId)!;
+      const seenFort = runner.servers.find((s) => s.id === fort.id)!;
+      const area = card.zone.zone === "serverIce" ? "ice" : "root";
+      const seen = seenFort[area][fort[area].indexOf(id)]!;
+      expect(seen.known).toBe(index < count);
+      if (index < count) expect(seen.definitionId).toBe(card.definitionId);
+      else expect(seen.definitionId).toBeUndefined();
+    }
     const receipt = runner.publicEvents.at(-1)?.publicPayload;
     expect(receipt?.revealedCount).toBe(count);
     expect(receipt?.resolvedEffects).toContainEqual(

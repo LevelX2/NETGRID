@@ -72,6 +72,10 @@ it("starts empty, fills each fort on the next own turn, pays only once per fort,
   );
   const repeat = finishThreeBridgesRun(paid);
   expect(repeat.runner.credits).toBe(paid.runner.credits);
+  expect(repeat.cardInstances[source]!.runnerCentralRunCreditBanks).toEqual({ hq: 2, rd: 2 });
+  expect(repeat.eventLog.slice(paid.eventLog.length).some(
+    (event) => typeof event.publicPayload.runnerCentralRunCreditBanksPaidJson === "string",
+  )).toBe(false);
   const hq = finishThreeBridgesRun(repeat, "hq");
   expect(hq.runner.credits).toBe(repeat.runner.credits + 2);
   expect(hq.cardInstances[source]!.runnerCentralRunCreditBanks).toEqual({

@@ -277,13 +277,22 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     const runStrength = state.run?.runStartRandomStrengthByBreaker?.[legacy];
     expect(runStrength).toBeGreaterThanOrEqual(1);
     expect(runStrength).toBeLessThanOrEqual(6);
-    expect(state.randomCounter).toBeGreaterThan(before.randomCounter);
+    const draws = state.randomDrawRecords.slice(before.randomDrawRecords.length);
+    // An unprotected HQ also preselects its access card on entry, independently.
+    expect(draws).toHaveLength(2);
+    expect(state.randomCounter).toBe(before.randomCounter + draws.length);
+    const [draw, accessDraw] = draws;
+    expect(accessDraw!.purpose).toEqual([10, state.run!.runId, 0]);
+    expect(accessDraw!.counter).toBe(before.randomCounter + 1);
+    expect(draw!.counter).toBe(before.randomCounter);
+    expect(draw!.purpose).toEqual([29, FORWARDS_LEGACY]);
+    expect(runStrength).toBe(Math.floor(draw!.value * 6) + 1);
     expect(state.eventLog.at(-1)?.publicPayload.sourceDefinitionId).toBe(
       FORWARDS_LEGACY,
     );
     expect(
       payloadNumber(state.eventLog.at(-1)?.publicPayload, "randomCounterAfter"),
-    ).toBeGreaterThan(before.randomCounter);
+    ).toBe(draw!.counter + 1);
     expectReplayStable(before, state);
   });
 
@@ -310,11 +319,14 @@ describe("Proteus PRO016 random dice encounter suite", () => {
         },
       ],
     });
+    const before = structuredClone(state);
     state = encounterIce(state, "r1", roadblock);
     const payload = state.eventLog.at(-1)?.publicPayload;
     const dieRoll = payloadNumber(payload, "dieRoll");
     expect(dieRoll).toBeGreaterThanOrEqual(1);
-    if (dieRoll === 6) return;
+    expect(dieRoll).toBeLessThanOrEqual(5);
+    expect(state.randomCounter).toBe(before.randomCounter + 1);
+    expect(dieRoll).toBe(Math.floor(state.randomDrawRecords.at(-1)!.value * 6) + 1);
     expect(
       state.run?.encounterTemporaryIceStrengthModifiers?.[0],
     ).toMatchObject({
@@ -322,6 +334,7 @@ describe("Proteus PRO016 random dice encounter suite", () => {
       sourceDefinitionId: ROADBLOCK,
       amount: dieRoll,
     });
+    expectReplayStable(before, state);
   });
 
   it("derezzes Roadblock and automatically passes on a 6", () => {
@@ -356,6 +369,11 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     }
     expect(state).toBeDefined();
     expect(roadblock).toBeDefined();
+    const dice = state!.randomDrawRecords
+      .slice(before!.randomDrawRecords.length)
+      .filter((draw) => draw.purpose[0] === 15 && draw.purpose[1] === ROADBLOCK);
+    expect(dice).toHaveLength(1);
+    expect(Math.floor(dice[0]!.value * 6) + 1).toBe(6);
     expect(state!.cardInstances[roadblock!]!.rezzed).toBe(false);
     if (state!.run) {
       expect(state!.run?.phase).toBe("movement");
@@ -402,7 +420,17 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     const before = state;
     state = applyLegal(state, "corp", action.actionId);
     expect(state.randomCounter).toBe(before.randomCounter + 1);
-    expect(state.corp.hq).toHaveLength(before.corp.hq.length - 1);
+    const draw = state.randomDrawRecords.at(-1)!;
+    expect(draw.counter).toBe(before.randomCounter);
+    const discardedId = before.corp.hq[Math.floor(draw.value * before.corp.hq.length)]!;
+    expect(state.corp.hq).toEqual(before.corp.hq.filter((id) => id !== discardedId));
+    expect(state.corp.archives).toEqual([...before.corp.archives, discardedId]);
+    expect(state.cardInstances[discardedId]!.zone).toEqual({
+      side: "corp",
+      zone: "archives",
+    });
+    expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(discardedId);
+    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(discardedId);
     expect(state.run?.corpRunTemporaryCredits?.remaining).toBe(2);
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(
       SCORCHED_EARTH,
@@ -662,6 +690,11 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     expect(
       String(continueAction.encounterSubroutineIds).split(","),
     ).toEqual(effectiveSubroutines.map((subroutine) => subroutine.id));
+    const beforeResolution = structuredClone(state);
+    state = applyLegal(state, "runner", continueAction.actionId);
+    expect(state.runner.tags).toBe(beforeResolution.runner.tags + 2);
+    expect(state.run).toBeUndefined();
+    expectReplayStable(beforeResolution, state);
   });
 
   it("keeps copy targets bound when earlier copies shift their final slots", () => {
@@ -689,6 +722,7 @@ describe("Proteus PRO016 random dice encounter suite", () => {
       action.payload?.subroutineIndex === 2,
     );
     expect(shiftedTarget.payload?.subroutineId).toBe("2");
+    const beforeStale = structuredClone(state);
     const stale = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
@@ -696,6 +730,8 @@ describe("Proteus PRO016 random dice encounter suite", () => {
       clientKnownStateVersion: before.stateVersion,
     });
     expect(stale.ok).toBe(false);
+    expect(state).toEqual(beforeStale);
+    expect(stale.state).toEqual(beforeStale);
     state = applyLegal(state, "corp", shiftedTarget.actionId);
     expect(state.run!.encounterAdditionalSubroutines!.map(
       (record) => record.originalSubroutineProvenance,
@@ -712,7 +748,10 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     expect(quote().map((routine) => routine.type)).toEqual([
       "give_runner_tag", "give_runner_tag", "end_the_run", "end_the_run",
     ]);
-    expect(quote()).toEqual(quote());
+    const beforeQuote = hashState(state);
+    const firstQuote = quote();
+    expect(quote()).toEqual(firstQuote);
+    expect(hashState(state)).toBe(beforeQuote);
     expect(JSON.stringify(quote())).not.toContain("provenance");
     // The first tag has already resolved in this authored encounter continuation.
     state.run!.resolvedSubroutineIndexes = [0];
@@ -770,6 +809,7 @@ describe("Proteus PRO016 random dice encounter suite", () => {
         },
       },
     ];
+    const beforeStale = structuredClone(staleState);
     const staleResult = applyAction(staleState, {
       matchId: staleState.matchId,
       side: "corp",
@@ -778,6 +818,8 @@ describe("Proteus PRO016 random dice encounter suite", () => {
       idempotencyKey: "corp-stale-lisa-duplicate",
     });
     expect(staleResult.ok).toBe(false);
+    expect(staleState).toEqual(beforeStale);
+    expect(staleResult.state).toEqual(beforeStale);
 
     state = applyLegal(state, "corp", firstAction.actionId);
     expect(

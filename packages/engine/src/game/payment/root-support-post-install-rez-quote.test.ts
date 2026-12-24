@@ -44,6 +44,7 @@ describe("global root support installation payment facts", () => {
     state.cardInstances[ice]!.rezzed = true;
     state.cardInstances[ice]!.faceup = true;
     const beforeHash = hashState(state);
+    const runnerCreditsBefore = state.runner.credits;
     const before = getPlayerView(state, "corp").servers.find(
       (s) => s.id === "hq",
     )!.ice[0]!.effectiveRunQuote!;
@@ -64,6 +65,8 @@ describe("global root support installation payment facts", () => {
     });
     expect(hashState(state)).toBe(beforeHash);
     state = apply(state, "corp", (a) => a.actionId === install.actionId);
+    expect(state.corp.credits).toBe(20);
+    expect(state.runner.credits).toBe(runnerCreditsBefore);
     const rez = getLegalActions(state, "corp").find(
       (a) => a.type === "rez_card" && a.source === id,
     )!;
@@ -71,6 +74,9 @@ describe("global root support installation payment facts", () => {
       install.payload!.postInstallRezQuoteFinalCredits,
     );
     state = apply(state, "corp", (a) => a.actionId === rez.actionId);
+    expect(state.corp.credits).toBe(20);
+    expect(state.runner.credits).toBe(runnerCreditsBefore);
+    expect(state.cardInstances[id]!.rezzed).toBe(true);
     const after = getPlayerView(state, "corp").servers.find(
       (s) => s.id === "hq",
     )!.ice[0]!.effectiveRunQuote!;

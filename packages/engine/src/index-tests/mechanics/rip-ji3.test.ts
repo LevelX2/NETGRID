@@ -36,6 +36,9 @@ it("admits only HQ and R&D, with zero rez cost and the ordinary install route", 
       (a) => a.type === "rez_card" && a.source === source,
     );
     expect(rezzed.cardInstances[source]?.rezzed).toBe(true);
+    expect(rezzed.corp.servers.find((s) => s.id === server)?.root).toContain(source);
+    expect(installed.corp.clicks).toBe(state.corp.clicks - 1);
+    expect(rezzed.corp.clicks).toBe(installed.corp.clicks);
     expect(rezzed.corp.credits).toBe(0);
   }
 });

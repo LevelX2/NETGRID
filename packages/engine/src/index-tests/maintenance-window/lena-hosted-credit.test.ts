@@ -58,7 +58,9 @@ it("banks at most one credit per Lena on actual run start and pays only installe
   const firstReplay = replayEvents(beforeFirst, state.eventLog.slice(beforeFirst.eventLog.length));
   expect(firstReplay).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
   state = finishArchivesRun(state);
+  const beforeSecond = state.runner.credits;
   state = start();
+  expect(state.runner.credits).toBe(beforeSecond);
   expect([first, second].map((id) => state.cardInstances[id]!.counters?.bit)).toEqual([1, 1]);
   state = finishArchivesRun(state);
   const late = install();

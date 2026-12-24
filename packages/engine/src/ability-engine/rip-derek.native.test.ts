@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameState } from "@netgrid/shared";
 import {
+  applyAction,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -149,6 +150,8 @@ describe("Derek native trash prices and source lifecycle", () => {
       const offer = getLegalActions(state, "runner").find(
         (a) => a.type === "trash_accessed_card",
       )!;
+      expect(offer.source).toBe(f.targetId);
+      expect(state.run?.accessedCardId).toBe(f.targetId);
       expect(offer.payload).toMatchObject({
         accessTrashBaseCost: 3,
         accessTrashCostModifier: 0 - discount,
@@ -159,6 +162,7 @@ describe("Derek native trash prices and source lifecycle", () => {
       state = act(state, "runner", (a) => a.actionId === offer.actionId);
       expect(state.runner.credits).toBe(credits - 3 + discount);
       expect(state.corp.archives).toContain(f.targetId);
+      expect(state.cardInstances[f.targetId]?.zone).toEqual({ side: "corp", zone: "archives" });
       replay(initial, state);
     },
   );
@@ -271,6 +275,16 @@ describe("Derek native trash prices and source lifecycle", () => {
           a.payload?.corpAbility === "trash_installed_runner_resource_source",
       )!;
       expect(offer.costs).toContainEqual({ clicks: 1, credits: price });
+      if (price > 0) {
+        const poor = structuredClone(state);
+        poor.corp.credits = price - 1;
+        const before = hashState(poor);
+        expect(applyAction(poor, {
+          matchId: poor.matchId, side: "corp", actionId: offer.actionId,
+          clientKnownStateVersion: poor.stateVersion,
+        }).ok).toBe(false);
+        expect(hashState(poor)).toBe(before);
+      }
       state = act(state, "corp", (a) => a.actionId === offer.actionId);
       expect(state.corp.credits).toBe(0);
       expect(state.corp.clicks).toBe(initial.corp.clicks - 1);

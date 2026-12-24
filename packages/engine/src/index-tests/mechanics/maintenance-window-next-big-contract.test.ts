@@ -38,6 +38,9 @@ describe("The Next Big Contract", () => {
     let state = apply(fixture(`contract-${previous.join("-")}`), "corp", (a) => a.type === "mandatory_draw");
     for (const id of previous) scoreCorpAgendaForTest(state, id);
     const card = putCorpRootInRemote(state, CONTRACT);
+    state.cardInstances[card]!.advancementCounters = 2;
+    expect(getLegalActions(state, "corp").some((a) => a.type === "score_agenda" && a.source === card)).toBe(false);
+    expect(state.corp.scoreArea).not.toContain(card);
     state.cardInstances[card]!.advancementCounters = 3;
     const before = state.corp.credits;
     const initial = structuredClone(state);
@@ -45,6 +48,10 @@ describe("The Next Big Contract", () => {
     expect(offer?.payload?.corpScoreCreditOutcomeQuoteNetCreditDelta).toBe(payout);
     state = apply(state, "corp", (a) => a.type === "score_agenda" && a.source === card);
     expect(state.corp.credits).toBe(before + payout);
+    expect(state.corp.scoreArea).toEqual([...initial.corp.scoreArea, card]);
+    expect(state.cardInstances[card]?.zone).toEqual({ side: "corp", zone: "scoreArea" });
+    expect(getPlayerView(state, "corp").own.agendaPoints).toBe(payout / 2);
+    expect(state.winner ?? null).toBe(payout === 14 ? "corp" : null);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "score_agenda", cardDefinitionId: CONTRACT, onScoreGainCredits: payout,
       resolvedEffects: expect.arrayContaining([expect.objectContaining({kind: "gain_credits", amount: payout, sourceDefinitionId: CONTRACT})]),

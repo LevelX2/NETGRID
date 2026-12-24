@@ -91,7 +91,7 @@ it.each([0, 1, 4])(
         "corp",
         privatePicks.map((p) => p.id),
       );
-      expect(after.corp.hq.length).toBe(runner.corp.hq.length - number);
+      expect(after.corp.hq).toEqual(runner.corp.hq.filter((id) => !privatePicks.some((pick) => pick.value === id)));
       for (const pick of privatePicks) {
         expect(after.corp.archives).toContain(pick.value);
         expect(after.cardInstances[String(pick.value)]?.faceup).toBe(false);

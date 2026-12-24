@@ -49,6 +49,13 @@ it("quotes the native paid installation and every receiver without mutating or d
     ]),
   );
   expect(hashState(f.before)).toBe(before);
+  const beforeCorpView = getPlayerView(f.before, "corp");
+  expect(JSON.stringify(beforeCorpView)).not.toContain(JSON.stringify(f.glass));
+  expect(JSON.stringify(beforeCorpView)).not.toContain("runnerInitialPoolInstallQuote");
+  const afterCorpView = getPlayerView(after, "corp");
+  expect(afterCorpView.opponent.rig!.find((card) => card.instanceId === f.glass))
+    .toMatchObject({ known: true, definitionId: 1045 });
+  expect(JSON.stringify(afterCorpView)).not.toContain("runnerInitialPoolInstallQuote");
   const visible = JSON.stringify(q);
   for (const id of f.before.corp.hq) expect(visible).not.toContain(id);
   expect(

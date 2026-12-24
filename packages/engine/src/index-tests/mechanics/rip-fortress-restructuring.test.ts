@@ -76,10 +76,12 @@ it("pays exactly the operation, keeps existing outer order, and conceals the sel
     expect(JSON.stringify(p)).not.toContain("operationInnermostIcePrivate");
     expect(JSON.stringify(p)).not.toContain("fortress-target-second");
   }
-  expect(
-    getPlayerView(r.state, "runner").servers.find((s) => s.id === f.server)!
-      .ice[0]!.known,
-  ).toBe(false);
+  const hidden = getPlayerView(r.state, "runner").servers.find((s) => s.id === f.server)!.ice[0]!;
+  const own = getPlayerView(r.state, "corp").servers.find((s) => s.id === f.server)!.ice[0]!;
+  expect(own.instanceId).toBe(f.two);
+  expect(own.definitionId).toBe(r.state.cardInstances[f.two]!.definitionId);
+  expect(hidden.known).toBe(false);
+  expect(hidden.definitionId).toBeUndefined();
   expect(applyAction(r.state, b.action).ok).toBe(false);
   expect(
     replayEvents(f.state, r.state.eventLog.slice(f.state.eventLog.length))

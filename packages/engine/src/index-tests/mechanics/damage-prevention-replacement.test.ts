@@ -527,6 +527,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     expect(hashState(replay.state)).toBe(hashState(state));
 
     setCardCounterForTest(state, armoredFridgeId, "ablative", 1);
+    const lastGripBefore = state.runner.grip.length;
     moveCorpCardToHq(state, 513);
     state = apply(
       state,
@@ -544,6 +545,8 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     );
     expect(state.runner.rig.hardware).not.toContain(armoredFridgeId);
     expect(state.runner.heap).toContain(armoredFridgeId);
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.runner.grip.length).toBe(lastGripBefore - 1);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       remainingCounters: 0,
       sourceTrashed: true,

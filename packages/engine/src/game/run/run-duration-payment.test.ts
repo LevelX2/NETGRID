@@ -114,13 +114,34 @@ describe("run duration payment", () => {
     (amount, faceup) => {
       const state = makeState();
       state.cardInstances.vewy!.faceup = faceup;
+      const before = {
+        bad: state.run!.badPublicityCredits!,
+        temporary: state.run!.runnerRunTemporaryCredits!.remaining,
+        hosted: state.cardInstances.vewy!.counters!.bit!,
+        pool: state.runner.credits,
+      };
+      const fromBad = Math.min(before.bad, amount);
+      const fromTemporary = Math.min(before.temporary, amount - fromBad);
+      const fromHosted = faceup
+        ? Math.min(before.hosted, amount - fromBad - fromTemporary)
+        : 0;
+      const fromPool = amount - fromBad - fromTemporary - fromHosted;
       const action = { type: "break_subroutine", payload: {} } as LegalAction;
-      spendRunnerRunCredits(
+      const paid = spendRunnerRunCredits(
         runDurationPaymentHost(state),
         amount,
         "breaker",
         action,
       );
+      expect(paid).toMatchObject({
+        amount, badPublicityCreditsSpent: fromBad,
+        temporaryRunCreditsSpent: fromTemporary, hostedCreditsSpent: fromHosted,
+        normalCreditsSpent: fromPool,
+      });
+      expect(state.run?.badPublicityCredits ?? 0).toBe(before.bad - fromBad);
+      expect(state.run?.runnerRunTemporaryCredits?.remaining ?? 0).toBe(before.temporary - fromTemporary);
+      expect(state.cardInstances.vewy?.counters?.bit ?? 0).toBe(before.hosted - fromHosted);
+      expect(state.runner.credits).toBe(before.pool - fromPool);
       expect(action.payload).toMatchObject({
         breakerCreditsPaid: amount,
         breakerBadPublicityCreditsPaid: Math.min(1, amount),

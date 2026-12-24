@@ -24,8 +24,16 @@ import {
 it("keeps the points while canceling Hostile Takeover's printed score effects, with public trash and replay", () => {
   const f = installHidden(hollowVictory, hostileTakeover);
   expect(f.state.cardInstances[f.source]!.faceup).toBe(false);
+  expect(f.state.corp.scoreArea).not.toContain(f.agenda);
+  const insufficient = structuredClone(f.state);
+  insufficient.cardInstances[f.agenda]!.advancementCounters = 0;
+  expect(getLegalActions(insufficient, "corp").some((a) => a.type === "score_agenda" && a.payload?.cardId === f.agenda)).toBe(false);
+  expect(insufficient.corp.scoreArea).not.toContain(f.agenda);
+  expect(agendaPoints(insufficient, "corp")).toBe(agendaPoints(f.state, "corp"));
   const offered = score(f.state, f.agenda);
   expect(offered.corp.scoreArea).toContain(f.agenda);
+  expect(offered.cardInstances[f.agenda]?.zone).toEqual({ side: "corp", zone: "scoreArea" });
+  expect(agendaPoints(offered, "corp")).toBe(agendaPoints(f.state, "corp") + 1);
   expect(offered.corp.credits).toBe(f.state.corp.credits);
   expect(offered.pendingChoice?.side).toBe("runner");
   const result = applyChoice(offered, "runner", `interrupt:${f.source}`);
@@ -37,6 +45,10 @@ it("keeps the points while canceling Hostile Takeover's printed score effects, w
   expect(result.runner.heap).toContain(f.source);
   expect(result.cardInstances[f.source]!.faceup).toBe(true);
   expect(agendaPoints(result, "corp")).toBe(agendaPoints(pass, "corp"));
+  expect(agendaPoints(result, "corp")).toBe(agendaPoints(f.state, "corp") + 1);
+  expect(result.corp.scoreArea).toContain(f.agenda);
+  expect(result.runner.rig.resources).not.toContain(f.source);
+  expect(result.cardInstances[f.source]?.zone).toEqual({ side: "runner", zone: "heap" });
   expect(
     getPlayerView(result, "corp").publicEvents.at(-1)?.publicPayload
       .resolvedEffects,
@@ -71,6 +83,9 @@ it("cancels the extra points from Project Babylon before comparing the victory t
   }
   expect(pass.winner).toBe("corp");
   expect(pay.winner ?? null).toBeNull();
+  expect(pass.phase).toBe("game_over");
+  expect(pass.gameEndReason).toBe("agenda_points");
+  expect(pay.phase).not.toBe("game_over");
 });
 
 it("creates no Corp draw choice after prevention but restores it on pass", () => {

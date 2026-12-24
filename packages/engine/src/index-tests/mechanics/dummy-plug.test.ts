@@ -67,6 +67,9 @@ describe("Dummy Plug's prepaid source consumption", () => {
           (a.subroutineIndexes?.length ?? 1) === count,
       )!;
       expect(action).toBeDefined();
+      expect(action.source).toBe(f.ids[0]);
+      const requestedIndexes = action.subroutineIndexes ?? [Number(action.payload?.subroutineIndex)];
+      expect(requestedIndexes).toHaveLength(count);
       expect(action.costs).toEqual([
         { credits: price },
         { trashInstalledCardId: f.ids[0] },
@@ -79,7 +82,9 @@ describe("Dummy Plug's prepaid source consumption", () => {
       );
       expect(after.runner.credits).toBe(before.runner.credits - price);
       expect(after.runner.heap).toContain(f.ids[0]);
-      expect(after.run!.brokenSubroutineIndexes).toHaveLength(count);
+      expect(after.run!.brokenSubroutineIndexes).toEqual([...requestedIndexes].sort((a, b) => a - b));
+      expect(after.runner.rig.programs).toEqual(before.runner.rig.programs.filter((id) => id !== f.ids[0]));
+      expect(after.cardInstances[f.ids[0]!]?.zone).toEqual({ side: "runner", zone: "heap" });
       if (!q.complete) throw Error(q.reason);
       expect(q.payment.normalCreditsSpent).toBe(price);
       expect(q.after).toEqual(

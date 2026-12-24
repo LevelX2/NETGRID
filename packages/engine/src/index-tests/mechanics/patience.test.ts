@@ -35,6 +35,9 @@ afterEach(() => vi.restoreAllMocks());
 describe("Patience", () => {
   it("installs for zero with 2 MU and accumulates only at own turn starts", () => {
     const f = patienceSetup();
+    expect(f.before.runner.grip).toContain(f.patience);
+    expect(f.state.runner.grip).not.toContain(f.patience);
+    expect(f.state.runner.rig.programs).toContain(f.patience);
     expect(f.state.runner.credits).toBe(f.before.runner.credits);
     expect(bits(f.state, f.patience)).toBe(0);
     expect(

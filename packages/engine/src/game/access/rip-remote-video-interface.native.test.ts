@@ -57,8 +57,13 @@ it("really pays installation, offers a private optional non-score and pays five 
   const source = f.sources[0]!;
   const installed = playRemoteVideo(f.state, source);
   expect(installed.runner.credits).toBe(0);
+  expect(installed.cardInstances[source]!.zone).toEqual({ side: "runner", zone: "rig" });
+  expect(installed.runner.rig.hardware).toContain(source);
   expect(payout(installed, source)).toBeUndefined();
   const accessed = remoteVideoAccess(installed);
+  expect(accessed.run?.attackedServerId).toBe("rd");
+  expect(accessed.run?.accessedCardId).toBe(f.agenda);
+  expect(accessed.cardInstances[f.agenda]!.zone).toEqual({ side: "corp", zone: "rd" });
   const voluntary = offers(accessed).find((a) => a.type === "decline_trash");
   expect(voluntary?.payload?.agendaVoluntaryDeclineSourceDefinitionId).toBe(
     remoteVideo,
@@ -67,6 +72,7 @@ it("really pays installation, offers a private optional non-score and pays five 
   const declined = decline(accessed);
   expect(declined.runner.credits).toBe(0);
   expect(declined.corp.rd[0]).toBe(f.agenda);
+  expect(declined.cardInstances[f.agenda]!.zone).toEqual({ side: "corp", zone: "rd" });
   expect(declined.runner.scoreArea).not.toContain(f.agenda);
   expect(payout(declined, source)?.costs).toEqual([{ clicks: 1 }]);
   for (const side of ["runner", "corp"] as const) {
@@ -156,6 +162,7 @@ it("a later steal of the same agenda prevents activation, and an old activation 
   const old = payout(declined, source)!;
   const rescored = score(remoteVideoAccess(declined));
   expect(payout(rescored, source)).toBeUndefined();
+  const beforeStale = hashState(rescored);
   const stale = applyAction(rescored, {
     matchId: rescored.matchId,
     side: "runner",
@@ -164,6 +171,7 @@ it("a later steal of the same agenda prevents activation, and an old activation 
     idempotencyKey: "stale-video-offer",
   });
   expect(stale.ok).toBe(false);
+  expect(hashState(rescored)).toBe(beforeStale);
   verify(f.state, rescored);
 });
 
@@ -183,8 +191,15 @@ it("counts an actual Archives decision but not Status Report Request's replaced 
 
   const report = statusReportFixture();
   const source = addInstalledRemoteVideo(report.state);
+  const hqBefore = [...report.state.corp.hq];
+  const eventsBefore = report.state.eventLog.length;
   const result = playStatusReport(report.state, report.events[0]!);
   expect(result.runnerTurnFlags?.successfulHqRunThisTurn).toBe(true);
   expect(payout(result, source)).toBeUndefined();
+  expect(result.run).toBeUndefined();
+  expect(result.corp.hq).toEqual(hqBefore);
+  expect(result.runnerTurnFlags?.accessedAgendaIdsThisTurn ?? []).toEqual([]);
+  expect(offers(result).some((a) => a.type === "access_card" || a.type === "steal_agenda")).toBe(false);
+  expect(result.eventLog.slice(eventsBefore).some((e) => e.publicPayload.actionType === "access_card")).toBe(false);
   verify(report.state, result);
 });

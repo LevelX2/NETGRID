@@ -67,12 +67,15 @@ describe("Maintenance Window pilot: Liquidity Release", () => {
         ),
       ).toBe(false);
       const before = state.corp.credits;
+      const clicks = state.corp.clicks;
       state = apply(
         state,
         "corp",
         (action) => action.type === "advance_card" && action.source === agenda,
       );
       expect(state.corp.credits).toBe(before - 1);
+      expect(state.corp.clicks).toBe(clicks - 1);
+      expect(state.cardInstances[agenda]!.advancementCounters).toBe(count + 1);
     }
     const before = state.corp.credits;
     state = apply(

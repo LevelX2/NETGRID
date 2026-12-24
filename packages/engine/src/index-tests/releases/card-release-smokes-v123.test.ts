@@ -1434,7 +1434,7 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
       "runner",
       (action) => action.type === "end_turn",
     );
-    expect(nevinyrralState.corp.clicks).toBeGreaterThanOrEqual(4);
+    expect(nevinyrralState.corp.clicks).toBe(4);
   });
 
   it("resolves P3.59 Field Reporter and Preying Mantis runner-turn windows", () => {

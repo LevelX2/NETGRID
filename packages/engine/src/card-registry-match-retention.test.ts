@@ -26,7 +26,9 @@ import {
 describe("CardSpec registry per-match retention", () => {
   it("retains no registry objects or CardSpec projection graphs in 500 matches", () => {
     const activeCardSpecDefinitionIds = cardSpecRuntimeDefinitionIds();
-    expect(activeCardSpecDefinitionIds.length).toBeGreaterThanOrEqual(618);
+    expect([...activeCardSpecDefinitionIds].sort((a, b) => a - b)).toEqual(
+      CARD_DEFINITIONS.map(({ id }) => id).sort((a, b) => a - b),
+    );
     expect(
       CARD_REGISTRY_RETENTION_STRESS_IDS.every((definitionId) =>
         activeCardSpecDefinitionIds.includes(definitionId),
@@ -79,7 +81,9 @@ describe("CardSpec registry per-match retention", () => {
       authorityShapedClones: [] as string[],
     };
 
-    for (const state of states)
+    for (const state of states) {
+      for (const definitionId of CARD_REGISTRY_RETENTION_STRESS_IDS)
+        expect(Object.values(state.cardInstances).filter((card) => card.definitionId === definitionId), String(definitionId)).toHaveLength(3);
       scanGraph(
         state,
         "state",
@@ -87,6 +91,7 @@ describe("CardSpec registry per-match retention", () => {
         authorityObjects,
         findings,
       );
+    }
 
     expect(findings).toEqual({
       authorityReferences: 0,

@@ -51,7 +51,11 @@ describe("resolved access contributions at run end", () => {
           amount: 4,
         },
       ];
+      const runnerCreditsBefore = fixture.state.runner.credits;
+      // The contribution was already paid during access, never at cleanup.
       handleRunEndCleanup(fixture.host, successful, fixture.legalAction);
+      expect(fixture.state.runner.credits).toBe(runnerCreditsBefore);
+      expect(fixture.state.run).toBeUndefined();
       expect(run.accessTrashContributions).toBeUndefined();
       expect(run.accessProtectionDecisions).toBeUndefined();
     },
@@ -613,6 +617,9 @@ describe("run end cleanup", () => {
       } as unknown as NonNullable<GameState["run"]>,
     });
 
+    const poolBefore = fixture.state.runner.credits;
+    const run = fixture.state.run!;
+    const unused = run.runnerRunTemporaryCredits!.remaining;
     const result = handleRunEndCleanup(
       fixture.host,
       false,
@@ -627,6 +634,9 @@ describe("run end cleanup", () => {
       unpreventableDamage: true,
       stateChanged: true,
     });
+    // The reserve expires to the bank, not into Runner's unrestricted pool.
+    expect(fixture.state.runner.credits).toBe(poolBefore);
+    expect(result.returnedTemporaryCredits).toBe(unused);
     expect(fixture.damageCalls).toEqual([
       { sourceDefinitionId: 932235382, amount: 1 },
     ]);
@@ -955,6 +965,8 @@ describe("run end cleanup", () => {
     expect(fixture.state.purgeableRunnerVirusCounters?.corp).toMatchObject({
       garbage: 1,
     });
+    expect(fixture.state.purgeableRunnerVirusCounters?.corp?.cascade ?? 0).toBe(0);
+    expect(fixture.state.purgeableRunnerVirusCounters?.corp?.highlighter ?? 0).toBe(0);
     expect(fixture.legalAction.payload).toMatchObject({
       virusCounterAvoided: 2,
       runnerVirusCounterPreventionChargesSpent: 2,

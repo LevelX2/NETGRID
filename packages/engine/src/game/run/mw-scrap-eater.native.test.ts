@@ -36,9 +36,19 @@ it("hosts Archives ICE visibly before the encounter, spends one to trash, and re
   expect(state.pendingChoice?.source).toMatch(
     /^subroutine\.corp_burn_hosted_ice:/,
   );
+  expect(state.run?.attackedServerId).toBe("rd");
+  expect(state.pendingChoice?.sourceCardInstanceId).toBe(f.hostId);
+  expect(state.pendingChoice?.options.map(({ id }) => id)).toEqual(
+    expect.arrayContaining(f.iceIds.slice(0, 2).map((id) => `burn_${id}_${f.programId}`)),
+  );
+  expect(state.pendingChoice?.options.map(({ id }) => id)).not.toContain(
+    `burn_${f.iceIds[2]}_${f.programId}`,
+  );
   state = applyChoice(state, "corp", `burn_${f.iceIds[0]}_${f.programId}`);
   expect(state.runner.heap).toContain(f.programId);
   expect(state.specialZones?.removedFromGame).toContain(f.iceIds[0]);
+  expect(state.specialZones?.setAside).toEqual([f.iceIds[1]]);
+  expect(state.corp.archives).toContain(f.iceIds[2]);
   expect(getPlayerView(state, "runner").run?.encounteredIce?.strength).toBe(4);
   state = apply(state, "runner", (a) => a.type === "continue_run");
   expect(state.run).toBeUndefined();

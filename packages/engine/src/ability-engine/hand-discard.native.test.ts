@@ -46,16 +46,21 @@ describe("ordered draw, hand discard and income", () => {
     const choiceAction = getLegalActions(state, "runner").find(
       (a) => a.type === "resolve_choice",
     )!;
+    const target = state.pendingChoice!.options.find((option) => option.value === old)!;
+    const beforeWrong = hashState(state);
     const wrong = applyAction(state, {
       matchId: state.matchId,
       side: "runner",
       actionId: choiceAction.actionId,
       clientKnownStateVersion: state.stateVersion - 1,
-      selectedChoices: { selectedOptionIds: [`card_${old}`] },
+      selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: [target.id] },
     });
     expect(wrong.ok).toBe(false);
-    state = applyChoice(state, "runner", `card_${old}`);
+    expect(hashState(state)).toBe(beforeWrong);
+    state = applyChoice(state, "runner", target.id);
     expect(state.runner.heap).toContain(old);
+    expect(state.runner.grip).not.toContain(old);
+    expect(state.cardInstances[old]?.zone).toEqual({ side: "runner", zone: "heap" });
     expect(state.runner.grip.length).toBe(hand + 1);
     expect(state.runner.credits).toBe(credits + 1);
     expect(state.runner.clicks).toBe(clicks - 1);

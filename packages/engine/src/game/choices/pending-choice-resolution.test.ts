@@ -39,6 +39,22 @@ describe("pending choice resolution", () => {
       const resume = vi.fn();
       const action = choiceAction("runner_domain_choice");
       const player = playerChoice("runner_domain_choice");
+      const offered = getLegalActions(state, "runner").find(candidate => candidate.type === "resolve_choice");
+      if (!offered) throw new Error("Missing Runner choice offer");
+      const before = structuredClone(state);
+      const rejected = applyAction(state, {
+        ...player,
+        matchId: state.matchId,
+        actionId: offered.actionId,
+        clientKnownStateVersion: state.stateVersion,
+        selectedChoices: { choiceId: "other_choice", selectedOptionIds: ["target"] },
+      });
+      expect(rejected).toMatchObject({ ok: false, error: { code: "ERR_INVALID_CHOICE" } });
+      expect(rejected.state).toEqual(before);
+      expect(state).toEqual(before);
+      expect(resolve).not.toHaveBeenCalled();
+      expect(resume).not.toHaveBeenCalled();
+
       resolvePendingChoice(
         pendingChoiceHost(state, {
           runner: { [handler]: resolve },

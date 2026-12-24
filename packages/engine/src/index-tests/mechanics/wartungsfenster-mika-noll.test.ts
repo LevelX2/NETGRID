@@ -59,6 +59,8 @@ it.each([false, true])(
     state = toRunnerTurnFromCorpMain(state);
     state.runner.credits = 3;
     const opened = access(state);
+    expect(opened.run?.attackedServerId).toBe("r1");
+    expect(opened.pendingChoice?.sourceCardInstanceId).toBe(source);
     expect(opened.pendingChoice?.side).toBe("corp");
     expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
     const skipped = applyChoice(opened, "corp", "decline");
@@ -66,6 +68,7 @@ it.each([false, true])(
     expect(skipped.runner.credits).toBe(3);
     const taken = applyChoice(opened, "corp", "pay");
     expect(taken.cardInstances[source]!.advancementCounters).toBe(0);
+    expect(taken.corp.servers.find((s) => s.id === "r1")?.root).toContain(source);
     expect(taken.cardInstances[source]!.rezzed).toBe(rezzed);
     expect(taken.runner.credits).toBe(0);
     expect(taken.corp.credits).toBe(state.corp.credits);

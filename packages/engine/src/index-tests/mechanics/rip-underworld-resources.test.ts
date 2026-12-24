@@ -74,6 +74,7 @@ it.each(["trash_resource", "remove_heap"] as const)(
     );
     expect(s.runner.heap.includes(f.heap!)).toBe(mode === "trash_resource");
     expect(s.runner.heap).toContain(f.otherHeap);
+    expect(s.runner.rig.resources).toContain(f.hidden);
     expect(s.specialZones?.removedFromGame.includes(f.heap!)).toBe(
       mode === "remove_heap",
     );

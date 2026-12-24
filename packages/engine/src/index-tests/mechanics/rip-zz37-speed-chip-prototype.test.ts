@@ -29,7 +29,10 @@ function breakEnd(f: ReturnType<typeof zz37Encounter>) {
 it("installs for zero, grants one general credit and a separate hosted Killer-only bit", () => {
   const f = zz37InstallFixture();
   const next = f.install();
-  expect(next.runner.credits).toBe(1);
+  const offer = getLegalActions(f.state, "runner").find((a) => a.type === "install_card" && a.source === f.prototype)!;
+  expect(offer.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(0);
+  expect(next.runner.clicks).toBe(f.state.runner.clicks - 1);
+  expect(next.runner.credits).toBe(f.state.runner.credits + 1);
   expect(cardCounterAmount(next, f.prototype, "bit")).toBe(1);
   expect(next.runner.rig.hardware).toContain(f.prototype);
   expect(

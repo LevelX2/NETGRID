@@ -145,7 +145,11 @@ describe("Data Fort Technical Readouts native run surcharge", () => {
       const rez = getLegalActions(state, "corp").find(
         (a) => a.type === "rez_ice" && a.source === f.iceId,
       )!;
+      expect(state.run?.attackedServerId).toBe("rd");
+      expect(state.run?.approachedIceId).toBe(f.iceId);
       expect(rez.costs[0]?.credits).toBe(1 + amount);
+      expect(state.corp.credits).toBe(initial.corp.credits);
+      expect(state.cardInstances[f.iceId]?.rezzed).toBe(false);
       state = act(state, "corp", (a) => a.actionId === rez.actionId);
       expect(state.corp.credits).toBe(initial.corp.credits - 1 - amount);
       for (const side of ["runner", "corp"] as const) {

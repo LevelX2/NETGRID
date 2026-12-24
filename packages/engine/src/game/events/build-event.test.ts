@@ -22,11 +22,19 @@ describe("game event builder", () => {
       seed: "public-draw-count",
       setupMode: "completed",
     });
-    const drawnId = state.corp.rd[0];
+    const drawnId = state.corp.rd[0]!;
+    const expectedHq = [...state.corp.hq, drawnId];
+    const expectedRd = state.corp.rd.slice(1);
     const legalAction = mandatoryDrawLegalAction(state);
     const result = applyAction(state, playerActionFor(state, legalAction));
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("Expected a completed draw");
+    expect(result.state.corp.hq).toEqual(expectedHq);
+    expect(result.state.corp.rd).toEqual(expectedRd);
+    expect(result.state.cardInstances[drawnId]!.zone).toEqual({
+      side: "corp",
+      zone: "hq",
+    });
     for (const surface of [
       toPublicEvent(result.event),
       toPublicEventForSide(result.event, "runner"),
@@ -547,6 +555,22 @@ describe("game event builder", () => {
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(result.stateHash);
     expect(hashState(replay.state)).toBe(result.stateHash);
+    expect(replay.state.corp.hq).toEqual(result.state.corp.hq);
+    expect(replay.state.corp.rd).toEqual(result.state.corp.rd);
+
+    // Same seed, version and sizes, but a different initial next draw.
+    const foreign = structuredClone(state);
+    [foreign.corp.rd[0], foreign.corp.rd[1]] = [
+      foreign.corp.rd[1]!,
+      foreign.corp.rd[0]!,
+    ];
+    expect(hashState(foreign)).not.toBe(hashState(state));
+    const mismatchedReplay = replayGameEvents(foreign, [result.event]);
+    expect(mismatchedReplay.ok).toBe(false);
+    expect(mismatchedReplay.errors).toEqual(
+      expect.arrayContaining([expect.stringContaining("StateHash mismatch")]),
+    );
+    expect(mismatchedReplay.actualFinalStateHash).not.toBe(result.stateHash);
   });
 
   it("projects an exact activated source only into the actor-side event view", () => {

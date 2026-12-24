@@ -292,6 +292,9 @@ describe("corp encounter CardImplementation actions", () => {
   it("delegates rezzed corp encountered ICE with corp_encounter timing", () => {
     const iceId = "ice_1" as CardInstanceId;
     const state = makeState();
+    const otherIce = "ice_same_type_other" as CardInstanceId;
+    state.cardInstances[otherIce] = instance(otherIce, 2630481112);
+    state.cardInstances[iceId] = instance(iceId, 2630481112);
     state.run = {
       ...state.run!,
       encounteredIceId: iceId,
@@ -301,7 +304,7 @@ describe("corp encounter CardImplementation actions", () => {
     const host: RunCardImplementationActionHost = {
       state,
       cards: {
-        cardInstanceFor: () => instance(iceId, 2630481112),
+        cardInstanceFor: (id) => state.cardInstances[id],
         definitionFor: () => definition(2630481112, "Encounter ICE"),
         runnerInstalledCardIds: () => [],
       },
@@ -328,6 +331,7 @@ describe("corp encounter CardImplementation actions", () => {
 
     expect(calls).toEqual(["corp:ice_1:2630481112:corp_encounter"]);
     expect(result.legalActions).toHaveLength(2);
+    expect(result.legalActions[0]?.source).toBe(iceId);
     expect(result.legalActions[1]).toMatchObject({
       side: "corp",
       type: "continue_run",

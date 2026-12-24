@@ -550,6 +550,9 @@ describe("successful run interventions", () => {
       "temporary_hq_ice_encounter_after_successful_run",
     );
     const legalAction = { payload: {}, costs: [] } as unknown as LegalAction;
+    const corpBefore = fixture.state.corp.credits;
+    const runnerBefore = fixture.state.runner.credits;
+    const iceOrderBefore = fixture.servers[0]!.ice.slice();
 
     const result = resolveSuccessfulRunInterventionChoice(
       fixture.host,
@@ -566,7 +569,11 @@ describe("successful run interventions", () => {
       encounterStarted: true,
       successFinalizationDelayed: true,
     });
-    expect(fixture.state.corp.credits).toBe(8);
+    expect(fixture.state.corp.credits).toBe(corpBefore - Math.floor(5 / 2));
+    expect(fixture.state.runner.credits).toBe(runnerBefore);
+    expect(fixture.state.run?.attackedServerId).toBe("r1");
+    expect(fixture.servers[0]!.ice).toEqual(iceOrderBefore);
+    expect(fixture.startedAccessCount).toBe(0);
     expect(fixture.state.corp.hq).toEqual([]);
     expect(fixture.servers[0]!.ice).not.toContain("hq_ice");
     expect(fixture.state.specialZones?.setAside).toContain("hq_ice");
@@ -697,6 +704,9 @@ describe("successful run interventions", () => {
       "temporary_hq_ice_encounter_after_successful_run",
     );
     const legalAction = { payload: {}, costs: [] } as unknown as LegalAction;
+    const corpBefore = fixture.state.corp.credits;
+    const runnerBefore = fixture.state.runner.credits;
+    const hqBefore = fixture.state.corp.hq.slice();
 
     const result = resolveSuccessfulRunInterventionChoice(
       fixture.host,
@@ -707,6 +717,10 @@ describe("successful run interventions", () => {
     );
 
     expect(result).toMatchObject({ handled: true, accessShouldStart: true });
+    expect(fixture.state.corp.credits).toBe(corpBefore);
+    expect(fixture.state.runner.credits).toBe(runnerBefore);
+    expect(fixture.state.corp.hq).toEqual(hqBefore);
+    expect(fixture.begunEncounters).toEqual([]);
     expect(legalAction.payload).toMatchObject({
       hiddenZoneAction: "successful_run_intervention_declined",
       interventionDecision: "decline",

@@ -30,6 +30,16 @@ it("requires an actual successful R&D run in this turn and mills one facedown ca
   const n = finishRun(f.state, "rd");
   const first = microtechOffer(n, f.source)!;
   expect(first.costs).toEqual([{ clicks: 1 }]);
+  const wrongHash = hashState(wrong);
+  expect(
+    applyAction(wrong, {
+      matchId: wrong.matchId,
+      side: "runner",
+      actionId: first.actionId,
+      clientKnownStateVersion: wrong.stateVersion,
+    }).ok,
+  ).toBe(false);
+  expect(hashState(wrong)).toBe(wrongHash);
   expect(
     buildMatchPlayerOffer(getPlayerView(n, "runner")).legalActions.some(
       (a) =>
@@ -57,9 +67,19 @@ it("requires an actual successful R&D run in this turn and mills one facedown ca
   expect(JSON.stringify(evt)).not.toContain(top);
   const second = microtechOffer(next, f.source)!;
   expect(second).toBeDefined();
+  expect(second.costs).toEqual([{ clicks: 1 }]);
+  const secondTop = next.corp.rd[0]!;
   const again = apply(next, "runner", (a) => a.actionId === second.actionId);
   expect(again.corp.rd).toEqual(n.corp.rd.slice(2));
   expect(again.runner.clicks).toBe(n.runner.clicks - 2);
+  expect(again.runner.credits).toBe(n.runner.credits);
+  expect(again.corp.archives).toContain(secondTop);
+  expect(again.cardInstances[secondTop]).toMatchObject({
+    faceup: false,
+    rezzed: false,
+    zone: { side: "corp", zone: "archives" },
+  });
+  expect(JSON.stringify(getPlayerView(again, "runner").publicEvents.at(-1))).not.toContain(secondTop);
 
   expect(
     applyAction(next, {

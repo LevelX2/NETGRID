@@ -27,6 +27,20 @@ describe("rez card execution", () => {
     });
     const calls = testCalls();
     const action = rezAction(iceId, { rezCostPaid: 3 });
+    const poor = structuredClone(state);
+    poor.corp.credits = 2;
+    const poorBefore = structuredClone(poor);
+    const poorCalls = testCalls();
+    expect(() =>
+      rezCard(
+        testHost(poor, { [iceDefinition.id]: iceDefinition }, poorCalls),
+        iceId,
+        false,
+        rezAction(iceId, { rezCostPaid: 3 }),
+      ),
+    ).toThrow("Corp kann die Rez-Kosten nicht zahlen.");
+    expect(poor).toEqual(poorBefore);
+    expect(poorCalls).toEqual(testCalls());
 
     rezCard(
       testHost(state, { [iceDefinition.id]: iceDefinition }, calls),
@@ -45,6 +59,20 @@ describe("rez card execution", () => {
     expect(calls.beginEncounter).toEqual([iceId]);
     expect(calls.rootRez).toEqual([]);
     expect(calls.lifecycle).toEqual([iceId]);
+    expect(state.corp.servers[0]?.ice).toEqual([iceId]);
+    expect(state.cardInstances[iceId]?.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "r1" });
+    const after = structuredClone(state);
+    expect(() =>
+      rezCard(
+        testHost(state, { [iceDefinition.id]: iceDefinition }, calls),
+        iceId,
+        false,
+        rezAction(iceId, { rezCostPaid: 3 }),
+      ),
+    ).toThrow("ICE ist bereits gerezzt.");
+    expect(state).toEqual(after);
+    expect(calls.lifecycle).toEqual([iceId]);
+    expect(calls.beginEncounter).toEqual([iceId]);
   });
 
   it("preserves variable ICE rez payload validation and stored variable state", () => {

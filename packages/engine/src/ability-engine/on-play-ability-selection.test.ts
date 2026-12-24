@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   engineCardByDefinitionId,
+  canonicalCapabilityId,
+  capabilityKey,
   type EngineCardView,
 } from "@netgrid/cards/engine";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
@@ -54,6 +56,14 @@ describe("explicit on-play alternatives", () => {
       expect(reverse.map((binding) => binding.sourceAbilityId)).toEqual(
         forward.map((binding) => binding.sourceAbilityId).reverse(),
       );
+      expect(reverse[0]).toMatchObject({
+        capabilityKey: "on_play_tagged_damage",
+        sourceAbilityId: canonicalCapabilityId(definition.id, capabilityKey("on_play_tagged_damage")),
+      });
+      expect(reverse[1]).toMatchObject({
+        capabilityKey: "on_play_income",
+        sourceAbilityId: canonicalCapabilityId(definition.id, capabilityKey("on_play_income")),
+      });
       expect(reverse[0]!.ability.effects[0]).toMatchObject({
         kind: "damage",
         damageType,

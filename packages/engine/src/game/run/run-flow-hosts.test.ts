@@ -88,7 +88,7 @@ function definition(id = "outer_ice"): CardDefinition {
 
 function hostFor(calls: string[]): RunFlowHost {
   const fake = state();
-  const server = fake.corp.servers[0] as CorpServer;
+
 
   return {
     cards: {
@@ -105,8 +105,10 @@ function hostFor(calls: string[]): RunFlowHost {
       canReplaceFortCardsFromHq: () => true,
     },
     servers: {
-      mustServer: (_state, serverId) => {
+      mustServer: (targetState, serverId) => {
         calls.push(`mustServer:${serverId}`);
+        const server = targetState.corp.servers.find(({ id }) => id === serverId);
+        if (!server) throw new Error(`Missing server: ${serverId}`);
         return server;
       },
       publicServerLabel: () => "HQ",
@@ -316,7 +318,12 @@ describe("run-flow-hosts", () => {
     const calls: string[] = [];
     const adapters = createRunFlowAdapters(hostFor(calls));
 
-    adapters.runCoreExecutionHost(targetState).servers.mustServer("hq");
+    targetState.corp.servers.push({
+      id: "rd", kind: "rd", label: "R&D", ice: [], root: [],
+    });
+    expect(adapters.runCoreExecutionHost(targetState).servers.mustServer("rd")).toBe(
+      targetState.corp.servers[1],
+    );
     adapters.runCoreExecutionHost(targetState).turn.ensureRunnerTurnFlags();
     adapters
       .runContinuationExecutionHost(targetState)
@@ -324,7 +331,7 @@ describe("run-flow-hosts", () => {
     adapters.runMovementHostForState(targetState).cleanup.finishRun(true);
 
     expect(calls).toEqual([
-      "mustServer:hq",
+      "mustServer:rd",
       "ensureRunnerTurnFlags",
       "finishRun:false",
       "finishRun:true",

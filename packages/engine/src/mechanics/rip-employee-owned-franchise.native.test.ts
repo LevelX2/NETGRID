@@ -17,6 +17,8 @@ import {
 describe("RIP-C004 Employee-Owned Franchise", () => {
   it("funds six at score and may spend exactly one only before the mandatory draw", () => {
     const f = franchisePosition();
+    expect(f.scored.corp.scoreArea).toContain(f.id);
+    expect(f.scored.cardInstances[f.id]?.zone).toEqual({ side: "corp", zone: "scoreArea" });
     expect(f.scored.cardInstances[f.id]?.counters?.franchise).toBe(6);
     expect(
       getLegalActions(f.scored, "corp").some(
@@ -68,6 +70,10 @@ describe("RIP-C004 Employee-Owned Franchise", () => {
       (a) => a.type === "mandatory_draw",
     );
     expect(normal.corp.rd.length).toBe(f.offered.corp.rd.length - 1);
+    const drawn = f.offered.corp.rd.filter((id) => !normal.corp.rd.includes(id));
+    expect(drawn).toHaveLength(1);
+    expect(normal.corp.hq.filter((id) => !f.offered.corp.hq.includes(id))).toEqual(drawn);
+    expect(normal.cardInstances[drawn[0]!]?.zone).toEqual({ side: "corp", zone: "hq" });
     expect(normal.cardInstances[f.id]?.counters?.franchise).toBe(6);
   });
   it("preserves the independent optional extra draw from Employee Empowerment", () => {
@@ -94,6 +100,7 @@ describe("RIP-C004 Employee-Owned Franchise", () => {
       );
       state = applyChoice(state, "corp", "skip");
       expect(state.corp.rd).toEqual(f.offered.corp.rd);
+      expect(state.cardInstances[f.id]?.counters?.franchise ?? 0).toBe(i - 1);
       state = finishTurn(finishTurn(state));
     }
     expect(state.cardInstances[f.id]?.counters?.franchise ?? 0).toBe(0);

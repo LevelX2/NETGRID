@@ -52,6 +52,7 @@ it.each([0, 1, 2])(
     expect(available.costs).toEqual([{ clicks: 1, credits: 3 }]);
     const pick = play(f);
     expect(pick.corp.credits).toBe(0);
+    expect(pick.corp.clicks).toBe(f.state.corp.clicks - 1);
     expect(pick.runner.grip).toHaveLength(f.state.runner.grip.length);
     expect(pick.pendingChoice).toMatchObject({
       side: "corp",

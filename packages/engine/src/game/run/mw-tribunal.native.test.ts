@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { applyAction, getLegalActions, getPlayerView } from "../../index";
+import { applyAction, getLegalActions, getPlayerView, hashState } from "../../index";
 import { assertCorpDiscardReplay } from "../../test-fixtures/corp-draw-discard-fixture";
 import {
   apply,
@@ -20,10 +20,17 @@ it("lets only the Runner select its own program and hardware, then resolves actu
   const grip = state.runner.grip.length;
   state = cont();
   expect(state.pendingChoice?.source).toMatch(/:0:program$/);
+  expect(state.run?.encounteredIceId).toBe(f.iceId);
+  expect(state.run?.attackedServerId).toBe("rd");
+  expect(state.pendingChoice?.sourceCardInstanceId).toBe(f.iceId);
+  expect(state.pendingChoice!.options.map(({ value }) => String(value)).sort()).toEqual(
+    [f.ids.get(240)!, f.ids.get(266)!].sort(),
+  );
   expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
   const choice = getLegalActions(state, "runner").find(
     (a) => a.type === "resolve_choice",
   )!;
+  const beforeWrongSelection = hashState(state);
   expect(
     applyAction(state, {
       matchId: state.matchId,
@@ -36,11 +43,16 @@ it("lets only the Runner select its own program and hardware, then resolves actu
       },
     }).ok,
   ).toBe(false);
+  expect(hashState(state)).toBe(beforeWrongSelection);
   state = applyChoice(state, "runner", `card_${f.ids.get(266)}`);
   expect(state.runner.heap).toContain(f.ids.get(266));
   expect(state.runner.rig.programs).toContain(f.ids.get(240));
   state = cont();
   expect(state.pendingChoice?.source).toMatch(/:1:hardware$/);
+  expect(state.pendingChoice?.sourceCardInstanceId).toBe(f.iceId);
+  expect(state.pendingChoice!.options.map(({ value }) => String(value)).sort()).toEqual(
+    [f.ids.get(351)!, f.ids.get(357)!].sort(),
+  );
   state = applyChoice(state, "runner", `card_${f.ids.get(357)}`);
   expect(state.runner.heap).toContain(f.ids.get(357));
   expect(state.runner.rig.hardware).toContain(f.ids.get(351));

@@ -19,14 +19,15 @@ it.each(
   "revalidates the run-ending condition at the actual subroutine (%s, %i)",
   (marked, id) => {
     const f = observedDoorwayFixture(marked, id);
+    expect(f.encounter.run?.encounteredIceId).toBe(f.ice);
     const s = apply(f.encounter, "runner", (a) => a.type === "continue_run");
-    const effect = getPlayerView(s, "runner")
-      .publicEvents.flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+    const effect = s.eventLog.slice(f.encounter.eventLog.length)
+      .flatMap((e) => e.publicPayload.resolvedEffects ?? [])
       .find(
-        (e) => e.sourceDefinitionId === id && e.kind === "resolve_subroutine",
+        (e) => e.sourceDefinitionId === id && e.kind === "resolve_subroutine" && e.subroutineIndex === 0,
       );
     expect(effect).toMatchObject({ endedRun: marked });
-    if (marked) expect(s.run).toBeUndefined();
+    expect(Boolean(s.run)).toBe(!marked);
     expect(cardCounterAmount(s, f.breaker, "rip")).toBe(marked ? 1 : 0);
     expect(
       replayEvents(f.before, s.eventLog.slice(f.before.eventLog.length))
@@ -86,7 +87,7 @@ it("marks a used breaker once after encounter, and buys removal without touching
   const credits = s.runner.credits,
     clicks = s.runner.clicks;
   const offer = getLegalActions(s, "runner").find(
-    (a) => a.payload?.runnerAbility === "remove_icebreaker_rip_counter",
+    (a) => a.payload?.runnerAbility === "remove_icebreaker_rip_counter" && a.source === f.breaker,
   )!;
   expect(offer.costs).toEqual([{ clicks: 1, credits: 1 }]);
   s = apply(s, "runner", (a) => a.actionId === offer.actionId);

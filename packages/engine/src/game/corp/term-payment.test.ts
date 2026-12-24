@@ -12,6 +12,14 @@ describe("term payment", () => {
       termAfter: 4,
     });
   });
+  it("uses the last two credits without extending that ICE term", () => {
+    expect(quoteCorpTermPayment(2, 1)).toEqual({
+      due: 2, paid: true, creditsAfter: 0, termAfter: 0,
+    });
+    expect(quoteCorpTermPayment(1, 1)).toEqual({
+      due: 2, paid: false, creditsAfter: 1, termAfter: 2,
+    });
+  });
   it.each([
     [-1, 1],
     [0, 0],

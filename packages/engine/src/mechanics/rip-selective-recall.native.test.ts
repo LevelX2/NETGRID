@@ -29,6 +29,10 @@ it("requires a tag and charges eight, then searches privately, trashes both rig 
     picked.pendingChoice?.options.find((o) => o.value === bufferCore)?.metadata,
   ).toMatchObject({ amount: 2, secondaryAmount: 2 });
   expect(getPlayerView(picked, "runner").pendingChoice).toBeUndefined();
+  const preview = getPlayerView(picked, "runner").publicEvents.at(-1)!;
+  expect(JSON.stringify(preview)).not.toContain(f.stackCopies[0]!);
+  for (const id of f.stackCopies) expect(JSON.stringify(preview)).not.toContain(id);
+  expect(picked.runner.stack).toEqual(f.state.runner.stack);
   expect(
     JSON.stringify(getPlayerView(picked, "runner").publicEvents.at(-1)),
   ).not.toContain("recall:");

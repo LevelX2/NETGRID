@@ -24,13 +24,17 @@ it.each([
   [2, 4, 2],
   [3, 1, 1],
   [2, 0, 0],
+  [0, 4, 0],
 ])(
   "shows %s copy/copies from an HQ capped at %s; only the Runner sees the %s exact chosen cards",
   (copies, limit, count) => {
     const f = chuckFixture({ copies, limit });
+    expect(f.state.pendingChoice).toBeUndefined();
     const next = begin(f);
     if (!count) {
       expect(next.pendingChoice).toBeUndefined();
+      expect(getPlayerView(next, "runner").pendingChoice).toBeUndefined();
+      expect(next.corp.hq).toEqual(f.state.corp.hq);
       return;
     }
     expect(next.pendingChoice).toMatchObject({
@@ -40,6 +44,7 @@ it.each([
     });
     expect(getPlayerView(next, "runner").pendingChoice).toBeUndefined();
     const chosen = f.state.corp.hq.slice(0, count);
+    expect(next.pendingChoice?.options.filter((o) => o.selectable !== false).map((o) => o.value).sort()).toEqual([...f.state.corp.hq].sort());
     const viewing = applyChoices(
       next,
       "corp",

@@ -64,6 +64,9 @@ it("installs for five and is mutually exclusive with another installed License",
   const after = install(f);
   expect(after.runner.credits).toBe(7);
   expect(after.runner.rig.resources).toContain(f.source);
+  expect(after.runner.grip).not.toContain(f.source);
+  expect(after.runner.grip).toContain(f.secondLicense);
+  expect(after.cardInstances[f.source]!.zone).toEqual({ side: "runner", zone: "rig" });
   expect(getPlayerView(after, "runner").runnerAgendaWinBlocked).toBe(true);
   expect(
     getLegalActions(after, "runner").some(

@@ -191,6 +191,13 @@ describe("runner program install memory", () => {
         selectedOptionIds: [`card_${first}`],
       }),
     ).toThrow("nicht genug MU");
+    expect(() =>
+      resolveRunnerProgramInstallMemoryTrashSelection({
+        ...base,
+        installedProgramIds: [second],
+        selectedOptionIds: [`card_${first}`],
+      }),
+    ).toThrow("kein installiertes Programm");
   });
 });
 

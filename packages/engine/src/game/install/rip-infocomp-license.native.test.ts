@@ -44,7 +44,12 @@ it("binds each installation choice without an extra action and blocks another in
         a.source === f.source &&
         a.payload?.selectedSubtype === topic,
     );
-    expect(n.cardInstances[f.source]?.selectedSubtype).toBe(topic);
+    expect(n.runner.rig.resources).toContain(f.source);
+    expect(n.runner.grip).not.toContain(f.source);
+    expect(n.cardInstances[f.source]).toMatchObject({
+      selectedSubtype: topic,
+      zone: { side: "runner", zone: "rig" },
+    });
     expect(n.runner).toMatchObject({ credits: 9, clicks: 3 });
     expect(n.pendingChoice).toBeUndefined();
     expect(
@@ -111,6 +116,16 @@ it("retargets only for 2 clicks and 5 credits; the current type alone determines
   const poor = structuredClone(f.state);
   poor.runner.credits = 4;
   expect(infocompRetarget(poor, f.source, "research")).toBeUndefined();
+  const poorHash = hashState(poor);
+  expect(
+    applyAction(poor, {
+      matchId: poor.matchId,
+      side: "runner",
+      actionId: before.actionId,
+      clientKnownStateVersion: poor.stateVersion,
+    }).ok,
+  ).toBe(false);
+  expect(hashState(poor)).toBe(poorHash);
   expect(
     applyAction(changed, {
       matchId: changed.matchId,

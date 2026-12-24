@@ -15,6 +15,9 @@ it("restarts the same run before sole Möbius, drops the pending ETR, and repeat
     credits = state.runner.credits;
   state = cont(state);
   expect(state.pendingChoice?.source).toBe("subroutine.first_outermost_rewind");
+  expect(state.pendingChoice?.sourceCardInstanceId).toBe(f.iceIds[0]);
+  expect(state.run?.attackedServerId).toBe("rd");
+  expect(state.run?.firstOutermostRewindEncounteredIds).toEqual([f.iceIds[0]]);
   expect(state.runner.credits).toBe(credits - 2);
   state = applyChoice(state, "runner", "restart_outermost");
   expect(state.run?.runId).toBe(runId);

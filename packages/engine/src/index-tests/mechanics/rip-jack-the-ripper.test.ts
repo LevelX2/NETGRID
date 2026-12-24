@@ -23,6 +23,7 @@ it.each(
     const { before, encounter, ice, breaker, secondBreaker, secondCopy } =
       jackEncounter({ amount, temporary });
     expect(encounter.corp.credits).toBe(0);
+    expect(encounter.run?.encounteredIceId).toBe(ice);
     for (const side of ["corp", "runner"] as const) {
       const shown = getPlayerView(encounter, side);
       if (side === "runner")
@@ -39,6 +40,10 @@ it.each(
     expect(after.runner.grip).toHaveLength(
       encounter.runner.grip.length - 2 * amount,
     );
+    const lostCards = encounter.runner.grip.filter((id) => !after.runner.grip.includes(id));
+    expect(lostCards).toHaveLength(2 * amount);
+    expect(after.runner.heap.filter((id) => !encounter.runner.heap.includes(id)).sort()).toEqual([...lostCards].sort());
+    for (const id of lostCards) expect(after.cardInstances[id]?.zone).toEqual({ side: "runner", zone: "heap" });
     expect(after.randomCounter).toBe(encounter.randomCounter + 2 * amount);
     expect(after.runner.coreDamage).toBe(encounter.runner.coreDamage + amount);
     expect(after.run).toBeUndefined();
@@ -102,6 +107,9 @@ it.each([false, true])(
       (a) => a.type === "continue_run",
     );
     expect(after.runner.grip).toHaveLength(state.runner.grip.length - 2);
+    const lostCards = state.runner.grip.filter((id) => !after.runner.grip.includes(id));
+    expect(lostCards).toHaveLength(2);
+    expect(after.runner.heap.filter((id) => !state.runner.heap.includes(id)).sort()).toEqual([...lostCards].sort());
     expect(after.runner.coreDamage).toBe(state.runner.coreDamage);
     expect(cardCounterAmount(after, breaker, "rip")).toBe(2);
     expect(after.run).toBeUndefined();

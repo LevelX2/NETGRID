@@ -50,6 +50,12 @@ it("puts six normal credits in the bank and collects all six even when immediate
 
   const run = boostRun(f.state, f.boosterId);
   expect(run.runner.credits).toBe(6);
+  expect(run.run?.attackedServerId).toBe("rd");
+  expect(run.runner.clicks).toBe(f.state.runner.clicks - 1);
+  expect(run.run?.runnerCreditRepaymentsAtRunEnd).toEqual([{
+    sourceCardInstanceId: f.boosterId, sourceDefinitionId: celeritineBooster,
+    credits: 6, unpreventableMeatDamage: 1,
+  }]);
   expect(run.run?.runnerRunTemporaryCredits).toBeUndefined();
   expect(run.pendingChoice?.options.map((entry) => entry.id)).toEqual([
     "pay",

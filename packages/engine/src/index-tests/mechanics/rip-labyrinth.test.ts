@@ -26,6 +26,7 @@ it.each(
       credits: 4 + 2 * (1 + amount),
     });
     expect(encounter.corp.credits).toBe(0);
+    expect(encounter.run?.encounteredIceId).toBe(ice);
     for (const side of ["corp", "runner"] as const) {
       const shown = getPlayerView(encounter, side);
       if (side === "runner")
@@ -58,7 +59,10 @@ it.each(
       const cuts = buildMatchPlayerOffer(
         getPlayerView(state, "runner"),
       ).legalActions.filter((a) => a.type === "break_subroutine");
-      const cut = cuts[index]!;
+      const cut = cuts.find((action) => action.payload?.iceId === ice &&
+        action.payload?.breakerId === breaker && action.payload?.subroutineIndex === index);
+      expect(cut).toBeDefined();
+      if (!cut) throw Error("Missing exact Labyrinth subroutine offer");
       expect(cut.costs).toEqual([{ credits: 1 + amount }]);
       expect(cut.payload?.breakSubroutinePurpose).toBe(
         amount === 0 ? "unmet_end_run_no_secondary_effect" : undefined,
@@ -74,6 +78,8 @@ it.each(
       if (!("action" in binding)) throw Error(binding.errorCode);
       const played = applyAction(state, binding.action);
       if (!played.ok) throw Error(played.error.message);
+      expect(played.state.run?.encounteredIceId).toBe(ice);
+      expect(played.state.run?.brokenSubroutineIndexes).toContain(index);
       expect(played.state.runner.credits).toBe(
         state.runner.credits - 1 - amount,
       );
@@ -93,7 +99,8 @@ it.each(
         (a) => a.type === "continue_run",
       );
       expect(Boolean(afterOne.run)).toBe(amount === 0);
-      const both = play(brokenOne, 0);
+      const both = play(brokenOne, 1 - first);
+      expect([...both.run!.brokenSubroutineIndexes].sort()).toEqual([0, 1]);
       expect(both.runner.credits).toBe(0);
       expect(cardCounterAmount(both, breaker, "rip")).toBe(
         amount ? amount - 1 : 0,

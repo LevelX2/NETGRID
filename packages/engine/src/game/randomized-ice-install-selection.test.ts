@@ -66,6 +66,32 @@ describe("Engine-randomized ICE install near ties", () => {
         actionId: result.receipt.selectedLegalAction.actionId,
       }),
     );
+    const selected = result.receipt.selectedCandidate;
+    const offered = getLegalActions(state, "corp").find(
+      (action) => action.actionId === selected.actionId,
+    );
+    expect(offered).toBeDefined();
+    const cardId = String(offered!.payload!.cardId);
+    expect(offered!.payload?.serverId).toBe(selected.targetServerId);
+    expect(state.corp.hq).toContain(cardId);
+    expect(result.state.corp.hq).toEqual(
+      state.corp.hq.filter((id) => id !== cardId),
+    );
+    for (const server of state.corp.servers) {
+      const afterServer = result.state.corp.servers.find(
+        (candidate) => candidate.id === server.id,
+      )!;
+      expect(afterServer.ice).toEqual(
+        server.id === selected.targetServerId
+          ? [...server.ice, cardId]
+          : server.ice,
+      );
+    }
+    expect(result.state.cardInstances[cardId]!.zone).toEqual({
+      side: "corp",
+      zone: "serverIce",
+      serverId: selected.targetServerId,
+    });
     expect(result.state.stateVersion).toBe(state.stateVersion + 1);
 
     const publicEventJson = JSON.stringify(result.publicEvents.at(-1));

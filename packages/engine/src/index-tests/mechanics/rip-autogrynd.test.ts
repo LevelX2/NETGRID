@@ -43,7 +43,9 @@ it.each([0, 1, 2])(
       const target = next.pendingChoice!.options.find(
         (o) => o.value === f.stealth[1],
       )!;
+      const poolAfterBreak = next.runner.credits;
       next = applyChoice(next, "runner", target.id);
+      expect(next.runner.credits).toBe(poolAfterBreak);
       expect(cardCounterAmount(next, f.stealth[0]!, "bit")).toBe(2);
       expect(cardCounterAmount(next, f.stealth[1]!, "bit")).toBe(1);
       for (const side of ["corp", "runner"] as const) {

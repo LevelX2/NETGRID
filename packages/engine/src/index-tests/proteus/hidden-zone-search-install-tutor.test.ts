@@ -256,6 +256,10 @@ describe("Proteus PRO018 hidden-zone search/install tutor suite", () => {
     state = applyChoice(state, "runner", String(optionId));
 
     expect(state.runner.rig.hardware).toContain(hardwareId);
+    expect(state.runner.grip).not.toContain(hardwareId);
+    expect(state.runner.grip).toContain(nonCandidateId);
+    expect(state.cardInstances[hardwareId]!.zone).toEqual({ side: "runner", zone: "rig" });
+    expect(state.cardInstances[nonCandidateId]!.zone).toEqual({ side: "runner", zone: "grip" });
     expect(state.runner.credits).toBe(0);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenZoneAction: "pro018_grip_install_temporary_credits",
@@ -437,13 +441,16 @@ describe("Proteus PRO018 hidden-zone search/install tutor suite", () => {
         installCostPenalty: 1,
       });
       expect(state.runner.rig.programs).toContain(programId);
+      expect(state.runner.stack).not.toContain(programId);
+      expect(state.cardInstances[programId]!.zone).toEqual({ side: "runner", zone: "rig" });
     }
 
     state = finishCurrentRun(state);
 
     expect(state.run).toBeUndefined();
     expect(state.runner.rig.programs).not.toContain(programId);
-    expect(state.runner.stack).toContain(programId);
+    expect(state.runner.stack.filter((id) => id === programId)).toHaveLength(1);
+    expect(state.cardInstances[programId]!.zone).toEqual({ side: "runner", zone: "stack" });
     expect(state.cardInstances[programId]?.faceup).toBe(false);
     expect(
       lastPublicPayload(state, "pro018_test_spin_return_to_stack"),

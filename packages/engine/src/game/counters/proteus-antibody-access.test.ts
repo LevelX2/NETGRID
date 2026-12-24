@@ -205,6 +205,16 @@ describe("Proteus Phase 8b Corp Antibody access", () => {
         (action) => action.type === "access_card",
       );
       expect(rezzed.pendingChoice?.source).toContain("p3_35.access_payment");
+      expect(rezzed.pendingChoice).toMatchObject({
+        sourceCardInstanceId: `${definitionId}_installed_test`,
+        sourceCardDefinitionId: definitionId,
+      });
+      expect(rezzed.pendingChoice?.options.find((option) => option.id === "pay")?.metadata?.creditCost).toBe(cost);
+      let poor = installedAccessFixture(definitionId, true);
+      poor.corp.credits = cost - 1;
+      poor = apply(poor, "runner", (action) => action.type === "access_card");
+      expect(poor.pendingChoice).toBeUndefined();
+      expect(poor.corp.credits).toBe(cost - 1);
       expect(rezzed.eventLog.at(-1)?.publicPayload).toMatchObject({
         ambushPaymentChoiceOpened: true,
         ambushPaymentAmount: cost,

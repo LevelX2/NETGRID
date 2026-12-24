@@ -42,7 +42,16 @@ it("pays out the printed reserve and trashes the empty source", () => {
   expect(f.state.runner.credits).toBe(installed);
   expect(f.state.cardInstances[f.source]!.counters?.bit).toBe(reserve);
   let s = f.state;
-  for (const amount of payments) s = withdraw(s, f.source, amount);
+  let remaining = reserve;
+  for (const amount of payments) {
+    const pool = s.runner.credits;
+    const clicks = s.runner.clicks;
+    s = withdraw(s, f.source, amount);
+    remaining -= amount;
+    expect(s.runner.credits).toBe(pool + amount);
+    expect(s.runner.clicks).toBe(clicks - 1);
+    expect(s.cardInstances[f.source]!.counters?.bit ?? 0).toBe(remaining);
+  }
   expect(s.runner.credits).toBe(installed + reserve);
   expect(s.runner.clicks).toBe(f.before.runner.clicks - 1 - payments.length);
   expect(s.runner.heap).toContain(f.source);

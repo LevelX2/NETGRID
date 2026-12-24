@@ -24,17 +24,22 @@ it("offers every installed breaker, including one not used against this sentry, 
   const codecracker = f.state.runner.rig.programs.find(
     (id) => f.state.cardInstances[id]!.definitionId === 226,
   )!;
+  const otherBreaker = f.state.runner.rig.programs.find(
+    (id) => f.state.cardInstances[id]!.definitionId === 266,
+  )!;
+  const nonBreaker = f.state.runner.rig.programs.find(
+    (id) => f.state.cardInstances[id]!.definitionId === 224,
+  )!;
   let s = apply(f.state, offer(f.state, "runner", "continue_run"));
   expect(s.pendingChoice?.side).toBe("corp");
-  expect(
-    s
-      .pendingChoice!.options.map(
-        (o) => s.cardInstances[String(o.value)]!.definitionId,
-      )
-      .sort(),
-  ).toEqual([226, 266]);
+  expect(s.pendingChoice!.options.map((o) => String(o.value)).sort()).toEqual(
+    [codecracker, otherBreaker].sort(),
+  );
+  expect(s.run!.encounteredIceId).toBe(f.ice);
   expect(s.run!.resolvedSubroutineIndexes).toContain(0);
   s = choose(s, codecracker);
+  expect(s.cardInstances[otherBreaker]!.counters?.breaker_strength_penalty ?? 0).toBe(0);
+  expect(s.cardInstances[nonBreaker]!.counters?.breaker_strength_penalty ?? 0).toBe(0);
   expect(s.cardInstances[codecracker]!.counters).toEqual({
     breaker_strength_penalty: 1,
   });

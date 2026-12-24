@@ -111,6 +111,8 @@ it("moves the bonus through a native reorder and revalidates the actual pump and
   expect(visible(s, outer).strength).toBe(4);
   expect(visible(s, inner).strength).toBe(2);
   // The new outer ICE is encountered first and no longer has the bonus.
+  expect(s.run?.attackedServerId).toBe("hq");
+  expect(s.run?.encounteredIceId).toBe(inner);
   expect(s.timingPoint).toBe("run.encounter_ice");
   const pump = () => {
     s = step(
@@ -138,6 +140,7 @@ it("moves the bonus through a native reorder and revalidates the actual pump and
   s = step(s, "runner", (a) => a.type === "continue_run");
   s = step(s, "runner", (a) => a.type === "continue_run");
   expect(s.timingPoint).toBe("run.encounter_ice");
+  expect(s.run?.encounteredIceId).toBe(outer);
   pump();
   pump();
   expect(

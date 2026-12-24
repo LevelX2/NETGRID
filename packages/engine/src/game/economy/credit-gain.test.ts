@@ -12,6 +12,7 @@ describe("authoritative credit gain pipeline", () => {
     installElena(state);
     state.runner.credits = 0;
 
+    const corpBefore = state.corp.credits;
     const first = applyCreditGain(state, {
       side: "runner",
       baseAmount: 10,
@@ -51,7 +52,13 @@ describe("authoritative credit gain pipeline", () => {
       firstPrepCreditGainBonus: 1,
       firstPrepCreditGainBonusSourceDefinitionIds: String(ELENA_LASKOVA),
     });
-    expect(second).toMatchObject({ bonusAmount: 0, creditedAmount: 3 });
+    expect(second).toMatchObject({
+      bonusAmount: 0,
+      creditedAmount: 3,
+      creditsBefore: 11,
+      creditsAfter: 14,
+    });
+    expect(state.corp.credits).toBe(corpBefore);
     expect(state.runner.credits).toBe(14);
   });
 
@@ -60,6 +67,7 @@ describe("authoritative credit gain pipeline", () => {
     installElena(state);
     state.runner.credits = 0;
 
+    const corpBefore = state.corp.credits;
     const ruleGain = applyCreditGain(state, {
       side: "runner",
       baseAmount: 2,
@@ -81,6 +89,8 @@ describe("authoritative credit gain pipeline", () => {
       creditedAmount: 4,
       countsAsStandardGain: false,
     });
+    expect(state.runner.credits).toBe(2);
+    expect(state.corp.credits).toBe(corpBefore + 4);
   });
 
   it("keeps temporary Corp grants outside Investment Firm replacement", () => {
@@ -166,6 +176,7 @@ describe("authoritative credit gain pipeline", () => {
     state.corp.credits = 5;
     state.actionEconomy = { corpCreditForfeitDebt: { remaining: 2 } };
 
+    const runnerBefore = state.runner.credits;
     const result = applyCreditGain(state, {
       side: "corp",
       baseAmount: 5,
@@ -179,6 +190,8 @@ describe("authoritative credit gain pipeline", () => {
       creditsBefore: 5,
       creditsAfter: 8,
     });
+    expect(state.corp.credits).toBe(8);
+    expect(state.runner.credits).toBe(runnerBefore);
     expect(state.actionEconomy?.corpCreditForfeitDebt).toBeUndefined();
     expect(creditGainPublicPayload(result)).toMatchObject({
       gainedCredits: 3,

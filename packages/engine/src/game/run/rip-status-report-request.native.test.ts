@@ -45,7 +45,16 @@ it("charges exactly one credit and counts a real HQ success without any access o
   expect(offer[0]?.costs).toEqual([{ clicks: 1, credits: 1 }]);
   const base = currentEffectiveIceStrength(f.state, f.rd);
   const result = playStatusReport(f.state, f.events[0]!);
-  expect(result.runner.credits).toBe(0);
+  expect(result.runner.credits).toBe(f.state.runner.credits - 1);
+  expect(result.runner.clicks).toBe(f.state.runner.clicks - 1);
+  expect(result.runner.heap).toContain(f.events[0]);
+  const transition = result.eventLog.slice(f.state.eventLog.length);
+  expect(transition.filter((event) =>
+    event.publicPayload.fortIceStrengthTurnSourceDefinitionId === statusReportRequest,
+  )).toHaveLength(1);
+  expect(transition.every((event) =>
+    !Object.hasOwn(event.publicPayload, "breachId"),
+  )).toBe(true);
   expect(result.runnerTurnFlags?.successfulHqRunThisTurn).toBe(true);
   expect(result.run).toBeUndefined();
   expect(result.corp.hq).toEqual(f.state.corp.hq);

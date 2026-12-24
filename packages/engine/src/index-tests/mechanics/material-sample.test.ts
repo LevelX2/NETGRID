@@ -28,7 +28,9 @@ it("offers the same optional search on each fort without looking at the stack", 
   expect(targets).toEqual(["archives", "hq", "r1", "rd"]);
   for (const server of targets) {
     const offer = reachSampleOffer(f, String(server));
+    expect(offer.run?.attackedServerId).toBe(server);
     expect(offer.run?.breach).toBeUndefined();
+    expect(offer.pendingChoice?.source).toBe("successful_run.search_stack_hardware");
     expect(offer.pendingChoice?.options.map((o) => o.id)).toEqual([
       "search",
       "decline",
@@ -38,6 +40,7 @@ it("offers the same optional search on each fort without looking at the stack", 
     if (server !== "hq") expect(done.randomCounter).toBe(offer.randomCounter);
     expect(done.runner.stack).toEqual(offer.runner.stack);
     expect(done.run?.hardwareSearchStage).toBeUndefined();
+    if (done.run?.breach) expect(done.run.breach.serverId).toBe(server);
   }
 });
 

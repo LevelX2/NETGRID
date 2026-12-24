@@ -287,6 +287,12 @@ describe("fort pass window", () => {
       creditCost: 5,
     });
 
+    const beforeWrongFort = structuredClone(state);
+    expect(() => resolveFortPassAdvancementWindow(host, {
+      ...agendaAction!,
+      payload: { ...agendaAction!.payload, serverId: "hq" },
+    })).toThrow("anderen Fort");
+    expect(state).toEqual(beforeWrongFort);
     const result = resolveFortPassAdvancementWindow(host, agendaAction!);
 
     expect(result).toMatchObject({
@@ -373,7 +379,7 @@ describe("fort pass window", () => {
       selectedHqIceId: "hq_ice",
       iceOrderChanged: true,
     });
-    expect(server.ice[0]).toBe("hq_ice");
+    expect(server.ice).toEqual(["hq_ice", "ice_outer"]);
     expect(state.corp.hq).toEqual(["ice_inner"]);
     expect(state.corpDevelopment.continuouslyInstalledCardIds).toEqual([
       "ice_outer",
@@ -520,6 +526,11 @@ describe("fort pass window", () => {
       actions.every((candidate) => candidate.costs[0]?.credits === 1),
     ).toBe(true);
     expect(JSON.stringify(actions)).not.toContain("Simple ICE");
+    resolveStartRunIceRepositionWindow(host, actions[1]!);
+    expect(server.ice).toEqual([iceInner, iceOuter, iceMiddleOne, iceMiddleTwo]);
+    expect(state.run?.approachedIceId).toBe(iceMiddleTwo);
+    delete state.run!.startOfRunIceRepositionOpen;
+    expect(buildStartRunIceRepositionActions(host, state.run!, server)).toEqual([]);
   });
 
   it("moves unrezzed Glacier to the outermost position of another fort at run start", () => {

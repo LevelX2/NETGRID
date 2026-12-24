@@ -99,6 +99,10 @@ it.each([
     });
     expect(quote.postRez.effectiveRunQuote.subroutines).toHaveLength(routines);
     expect(hashState(state)).toBe(before);
+    const beforeRunner = getPlayerView(state, "runner");
+    expect(JSON.stringify(beforeRunner)).not.toContain(JSON.stringify(ice));
+    expect(JSON.stringify(beforeRunner)).not.toContain(JSON.stringify(source));
+    expect(JSON.stringify(beforeRunner)).not.toContain("operationFreeRezRunQuoteJson");
     const result = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
@@ -113,6 +117,14 @@ it.each([
         .servers.find((s) => s.id === "rd")
         ?.ice.find((c) => c.instanceId === ice)?.effectiveRunQuote?.subroutines,
     ).toEqual(quote.postRez.effectiveRunQuote.subroutines);
+    const afterRunner = getPlayerView(state, "runner");
+    const publicIce = afterRunner.servers.find((s) => s.id === "rd")
+      ?.ice.find((c) => c.instanceId === ice);
+    expect(publicIce).toMatchObject({ known: true, definitionId: target });
+    expect(publicIce?.effectiveRunQuote?.subroutines).toEqual(
+      quote.postRez.effectiveRunQuote.subroutines,
+    );
+    expect(JSON.stringify(afterRunner)).not.toContain("operationFreeRezRunQuoteJson");
     if (target === 72) {
       expect(quote.postRez.creditGainOnRez).toMatchObject({
         creditsBefore: 0,

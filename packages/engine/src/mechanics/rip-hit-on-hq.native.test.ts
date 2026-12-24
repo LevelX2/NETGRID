@@ -102,8 +102,11 @@ it.each([
         expect(stale.ok).toBe(false);
         const accessed = n.run!.accessedCardId!;
         expect(n.corp.hq).toContain(accessed);
+        const beforeTrash = n;
         n = apply(n, "runner", (a) => a.actionId === open!.actionId);
         expect(n.corp.archives).toContain(accessed);
+        expect(n.corp.hq).toEqual(beforeTrash.corp.hq.filter((id) => id !== accessed));
+        expect(n.cardInstances[accessed]!.zone).toEqual({ side: "corp", zone: "archives" });
         trashed++;
         const change = getPlayerView(n, "corp").publicEvents.at(
           -1,

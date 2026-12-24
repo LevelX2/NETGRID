@@ -154,6 +154,8 @@ function makeHost(): BreachStateHost {
 describe("breach state builder", () => {
   it("builds R&D queue in current R&D order and marks hidden entries", () => {
     const host = makeHost();
+    host.state.cardInstances.rd_second!.definitionId = host.state.cardInstances.rd_top!.definitionId;
+    const before = structuredClone(host.state);
     const breach = buildBreachState(host, {
       runId: 1,
       attackedServerId: "rd",
@@ -173,6 +175,15 @@ describe("breach state builder", () => {
     ]);
     expect(breach.queue.map((entry) => entry.zone)).toEqual(["rd", "rd"]);
     expect(breach.queue.every((entry) => entry.hiddenInfo)).toBe(true);
+    expect(host.state).toEqual(before);
+    host.state.corp.rd.reverse();
+    const reordered = buildBreachState(host, {
+      runId: 2, attackedServerId: "rd", accessCount: 1,
+    } as NonNullable<GameState["run"]>);
+    expect(reordered.queue.map(({ cardInstanceId, zone, hiddenInfo }) => ({ cardInstanceId, zone, hiddenInfo }))).toEqual([
+      { cardInstanceId: "rd_second", zone: "rd", hiddenInfo: true },
+    ]);
+    expect(host.state.corp.hq).toEqual(["hq_card_a", "hq_card_b"]);
   });
 
   it("queues HQ root upgrades before deterministic HQ stored-card access", () => {

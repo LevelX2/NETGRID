@@ -6,6 +6,8 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGame } from "../create-game";
+import { applyAction, CARD_DEFINITIONS_BY_ID, createGameAfterSetup, getLegalActions } from "../../index";
+import { toRunnerTurn, apply, toRunnerTurnFromCorpMain } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   buildRunnerHardwareInstallAction,
   buildRunnerProgramInstallAction,
@@ -79,22 +81,42 @@ describe("runner install main actions", () => {
   });
 
   it("quotes a canonical on-install credit gain on the resource LegalAction", () => {
-    const game = createGame({
-      seed: "arch-6-runner-resource-install-credit-quote",
-      setupMode: "completed",
-    });
+    const game = toRunnerTurn(createGameAfterSetup({ seed: "arch-6-runner-resource-install-credit-quote" }));
     const cardId = "loan-instance" as CardInstanceId;
     addGripFixture(game, cardId, 380);
     expect(
       buildRunnerResourceInstallAction(
         game,
         cardId,
-        runnerCardDefinition(380, "resource", "Credit Exchange", 0),
+        CARD_DEFINITIONS_BY_ID[380]!,
       ).payload,
     ).toMatchObject({
       cardId: "loan-instance",
       gainCreditsAmount: 12,
     });
+    const offer = getLegalActions(game, "runner").find(
+      (action) => action.type === "install_card" && action.source === cardId,
+    );
+    expect(offer?.payload).toMatchObject({ gainCreditsAmount: 12 });
+    if (!offer) throw new Error("Missing native Loan from Chiba installation");
+    const result = applyAction(game, {
+      matchId: game.matchId, side: "runner", actionId: offer.actionId,
+      clientKnownStateVersion: game.stateVersion,
+    });
+    if (!result.ok) throw new Error(result.error.code);
+    const installed = result.state;
+    expect(installed.runner.clicks).toBe(game.runner.clicks - 1);
+    expect(installed.runner.credits).toBe(game.runner.credits + 12);
+    expect(installed.runner.rig.resources).toContain(cardId);
+    const ended = apply(installed, "runner", (action) =>
+      action.type === "end_turn" && action.payload?.cardImplementationLifecycleAction !== "end_of_runner_turn",
+    );
+    const corpTurn = apply(ended, "corp", (action) => action.type === "mandatory_draw");
+    expect(corpTurn.runner.credits).toBe(installed.runner.credits);
+    expect(corpTurn.runner.rig.resources).toContain(cardId);
+    const runnerTurn = toRunnerTurnFromCorpMain(corpTurn);
+    expect(runnerTurn.runner.credits).toBe(installed.runner.credits - 1);
+    expect(runnerTurn.runner.rig.resources).toContain(cardId);
   });
 
   it("builds a simple Runner hardware install action with stable ID and payload", () => {

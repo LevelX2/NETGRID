@@ -12,7 +12,7 @@ import {
   applyChoice,
   setCardCounterForTest,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
-import { firestormEncounter } from "../../../../../tests/cards/virtual-firestorm/fixture";
+import { firestorm, firestormEncounter } from "../../../../../tests/cards/virtual-firestorm/fixture";
 import { removeFromAllZones } from "../../game/state/zone-mutation";
 
 it.each(
@@ -26,6 +26,8 @@ it.each(
       firestormEncounter({ temporary, amount });
     const quantity = Math.min(amount, 3);
     expect(encounter.corp.credits).toBe(0);
+    expect(encounter.run?.encounteredIceId).toBe(ice);
+    expect(encounter.cardInstances[ice]?.definitionId).toBe(firestorm);
     for (const side of ["corp", "runner"] as const) {
       const shown = getPlayerView(encounter, side);
       if (side === "runner")
@@ -55,6 +57,8 @@ it.each(
       minSelections: quantity,
       maxSelections: quantity,
     });
+    expect(choice.options.map((o) => o.value).sort()).toEqual([...encounter.runner.rig.programs].sort());
+    expect(opening.runner.rig.programs).toEqual(encounter.runner.rig.programs);
     const names = choice.options
       .filter((o) => o.value === breaker || o.value === secondBreaker)
       .map((o) => o.label);
@@ -96,6 +100,9 @@ it.each(
       expect(result.state.runner.rig.programs).toEqual(
         opening.runner.rig.programs.filter((id) => !selectedIds.includes(id)),
       );
+      for (const id of selectedIds) expect(result.state.cardInstances[id]?.zone).toEqual({ side: "runner", zone: "heap" });
+      for (const id of opening.runner.rig.programs.filter((id) => !selectedIds.includes(id)))
+        expect(result.state.cardInstances[id]?.zone).toEqual(opening.cardInstances[id]?.zone);
       const finished = apply(
         result.state,
         "runner",

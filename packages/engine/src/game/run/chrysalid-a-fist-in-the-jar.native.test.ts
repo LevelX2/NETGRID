@@ -35,6 +35,8 @@ describe("CM-C011 A Fist in the Jar", () => {
     (rezzed) => {
       const f = fixture({ rezzed });
       const state = accessSource(f);
+      expect(state.run?.attackedServerId).toBe("r1");
+      expect(state.run?.accessedCardId).toBe(f.source);
       expect(state.runnerRunDestinationLock).toEqual({
         serverId: "r1",
         counterType: "jar",
@@ -47,6 +49,10 @@ describe("CM-C011 A Fist in the Jar", () => {
         expect(
           view.servers.find((s) => s.id === "r1")!.counterDisplays,
         ).toEqual([expect.objectContaining({ counterType: "jar", amount: 1 })]);
+        expect(view.servers.flatMap((server) =>
+          (server.counterDisplays ?? []).filter((counter) => counter.counterType === "jar")
+            .map((counter) => ({ server: server.id, amount: counter.amount })),
+        )).toEqual([{ server: "r1", amount: 1 }]);
         const prohibited = view.servers.find((s) => s.id === "hq")!.statuses;
         expect(prohibited).toEqual([
           expect.objectContaining({

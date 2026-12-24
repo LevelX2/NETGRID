@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  applyAction,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -29,6 +30,8 @@ it("charges four and places three markers once on the selected Icebreaker, not i
   expect(next.runner.credits).toBe(1);
   expect(next.runner.clicks).toBe(f.state.runner.clicks - 1);
   expect(next.runner.heap).toContain(f.sourceIds[0]);
+  expect(next.runner.grip).not.toContain(f.sourceIds[0]);
+  expect(next.cardInstances[f.sourceIds[0]!]?.zone).toEqual({ side: "runner", zone: "heap" });
   expect(cardCounterAmount(next, f.first, "hack")).toBe(3);
   expect(cardCounterAmount(next, f.second, "hack")).toBe(0);
   expect(
@@ -88,6 +91,8 @@ it("queues exactly one public end-of-run choice among two marked copies, then de
   expect(next.pendingChoice?.options.map((o) => o.value).sort()).toEqual(
     [f.first, f.second].sort(),
   );
+  const closingAction = getLegalActions(next, "runner").find((action) => action.type === "resolve_choice")!;
+  const choiceId = next.pendingChoice!.choiceId;
   const primary = applyChoice(next, "runner", `card_${f.first}`);
   const alternative = applyChoice(next, "runner", `card_${f.second}`);
   expect(
@@ -97,6 +102,16 @@ it("queues exactly one public end-of-run choice among two marked copies, then de
     [f.first, f.second].map((id) => cardCounterAmount(alternative, id, "hack")),
   ).toEqual([3, 2]);
   expect(primary.pendingChoice).toBeUndefined();
+  const expiredHash = hashState(primary);
+  const expired = applyAction(primary, {
+    matchId: primary.matchId,
+    side: "runner",
+    actionId: closingAction.actionId,
+    clientKnownStateVersion: primary.stateVersion,
+    selectedChoices: { choiceId, selectedOptionIds: [`card_${f.second}`] },
+  });
+  expect(expired.ok).toBe(false);
+  expect(hashState(primary)).toBe(expiredHash);
   expect(
     replayEvents(f.state, primary.eventLog.slice(f.state.eventLog.length))
       .actualFinalStateHash,

@@ -212,24 +212,32 @@ describe("hidden-zone arrange choice handlers", () => {
     const a = "a" as CardInstanceId;
     const b = "b" as CardInstanceId;
     const c = "c" as CardInstanceId;
+    const d = "d" as CardInstanceId;
+    const e = "e" as CardInstanceId;
+    const tail = "tail" as CardInstanceId;
     const host = makeHost({
-      runnerStack: [a, b, c],
+      runnerStack: [a, b, c, d, e, tail],
       pendingChoice: choice(
         "v1922.runner_stack_top5_choose_one_arrange_rest:source:8",
-        [a, b, c],
+        [a, b, c, d, e],
       ),
-      playerAction: playerAction([`card_${c}`, `card_${b}`, `card_${a}`]),
+      playerAction: playerAction([`card_${c}`, `card_${b}`, `card_${a}`, `card_${d}`, `card_${tail}`]),
     });
 
+    const before = structuredClone(host.state);
+    expect(() => handleHiddenZoneArrangeChoice(host)).toThrow();
+    expect(host.state).toEqual(before);
+    host.playerAction = playerAction([`card_${c}`, `card_${b}`, `card_${a}`, `card_${e}`, `card_${d}`]);
     const result = handleHiddenZoneArrangeChoice(host);
 
     expect(result.handled).toBe(true);
     expect(host.state.runner.grip).toEqual([c]);
-    expect(host.state.runner.stack).toEqual([b, a]);
+    expect(host.state.runner.stack).toEqual([b, a, e, d, tail]);
+    expect(host.state.cardInstances[c]?.zone).toEqual({ side: "runner", zone: "grip" });
     expect(host.legalAction.payload).toMatchObject({
       hiddenZoneAction: "v1922_runner_stack_top5_choose_one_arrange_rest",
       selectedCount: 1,
-      arrangedCount: 2,
+      arrangedCount: 4,
     });
     expect(host.state.pendingChoice).toBeUndefined();
   });

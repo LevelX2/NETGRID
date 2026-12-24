@@ -283,9 +283,10 @@ describe("visible Corp ICE rez resource exchange quote", () => {
       strengthModifier: 0,
     };
 
-    expect(
-      visibleCorpIceRezResourceExchangeQuote(state, FILTER_ID, visibleIce),
-    ).toMatchObject({
+    const quote = visibleCorpIceRezResourceExchangeQuote(
+      state, FILTER_ID, visibleIce,
+    );
+    expect(quote).toMatchObject({
       complete: true,
       runnerBreak: {
         breakerCardId: RENT_I_CON_ID,
@@ -295,6 +296,13 @@ describe("visible Corp ICE rez resource exchange quote", () => {
         canPayFromCurrentCredits: true,
       },
     });
+    // Synthetic alternate concealed identity, same public position and pools.
+    state.cardInstances[CONCEALED_RESOURCE_ID]!.definitionId = 54;
+    const alternate = visibleCorpIceRezResourceExchangeQuote(
+      state, FILTER_ID, visibleIce,
+    );
+    expect(alternate).toEqual(quote);
+    expect(JSON.stringify(alternate)).not.toContain(CONCEALED_RESOURCE_ID);
   });
 
   it("certifies an unaffordable direct break before an unexecuted post-break consequence", () => {

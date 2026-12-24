@@ -114,6 +114,9 @@ describe("runner special trigger execution", () => {
       "runner",
       "grip",
     );
+    const otherId = "same_definition_in_heap" as CardInstanceId;
+    state.cardInstances[otherId] = instance(otherId, 3126340663, "runner", "heap");
+    state.runner.heap = [otherId];
     const host = testHost(state, {
       [SHELL_TRADERS_ID]: definition(SHELL_TRADERS_ID, "resource"),
       3126340663: definition(3126340663, "program", {
@@ -340,6 +343,7 @@ describe("runner special trigger execution", () => {
     });
 
     const unaffordable = makeFixture(false);
+    expect(unaffordable.spentAgendaPoints).toBe(0);
     expect(unaffordable.state.specialZones?.removedFromGame).toContain(
       unaffordable.targetId,
     );
@@ -596,7 +600,7 @@ describe("runner special trigger execution", () => {
       clientKnownStateVersion: state.stateVersion,
       selectedChoices: {
         choiceId: choice.choiceId,
-        selectedOptionIds: [`card_${secondTargetId}`],
+        selectedOptionIds: [choice.options.find((option) => option.value === secondTargetId)!.id],
       },
     };
 

@@ -77,6 +77,9 @@ describe("public access progress by storage origin", () => {
     };
     const initial = structuredClone(state);
     state = apply(state, "runner", (action) => action.type === "access_card");
+    expect(state.run?.accessedCardId).toBe(upgradeId);
+    expect(state.cardInstances[upgradeId]!.zone).toEqual({ side: "corp", zone: "serverRoot", serverId: "rd" });
+    expect(state.run?.breach?.queue.map(({ status }) => status)).toEqual(["accessed", "pending", "pending"]);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       currentAccessGroup: "installed_upgrades",
       serverCardsAccessed: 0,
@@ -86,6 +89,10 @@ describe("public access progress by storage origin", () => {
     });
     state = apply(state, "runner", (action) => action.type === "decline_trash");
     state = apply(state, "runner", (action) => action.type === "access_card");
+    expect(state.run?.accessedCardId).toBe(ids[1]);
+    expect(state.cardInstances[ids[1]!]!.zone).toEqual({ side: "corp", zone: "rd" });
+    expect(state.run?.breach?.queue[2]).toMatchObject({ cardInstanceId: ids[2], status: "pending" });
+    expect(state.corp.rd.slice(0, 2)).toEqual(ids.slice(1));
     const runnerView = getPlayerView(state, "runner");
     const corpView = getPlayerView(state, "corp");
     const progress = runnerView.run?.breach?.accessProgress;
@@ -108,6 +115,8 @@ describe("public access progress by storage origin", () => {
     );
     expect(corpView.run?.accessedCard?.known).toBe(false);
     expect(JSON.stringify(progress)).not.toContain(upgradeId);
+    expect(JSON.stringify(runnerView.publicEvents.at(-1)?.publicPayload)).not.toContain(ids[2]);
+    expect(JSON.stringify(corpView.publicEvents.at(-1)?.publicPayload)).not.toContain(ids[2]);
     const replay = replayEvents(
       initial,
       state.eventLog.slice(initial.eventLog.length),

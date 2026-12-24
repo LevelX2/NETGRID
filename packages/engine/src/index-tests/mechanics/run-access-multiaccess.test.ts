@@ -190,9 +190,9 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
         "playable_mvp",
       );
       expect(
-        cardImplementationForDefinitionId(definitionId),
+        cardImplementationForDefinitionId(definitionId)?.cardDefinitionId,
         String(definitionId),
-      ).toBeDefined();
+      ).toBe(definitionId);
       expect(definition?.rulesText, String(definitionId)).not.toContain("WIP");
     }
     expect(

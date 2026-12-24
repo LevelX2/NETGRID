@@ -407,9 +407,10 @@ describe("access effect handlers", () => {
       const action = accessAction("remains", "r1");
       const { host, state, calls } = makeHost(action);
       state.run!.accessedCardId = "remains";
+      state.run!.attackedServerId = "r1";
       state.cardInstances.remains!.advancementCounters = 1;
       const targetIds = ["daemon", "second"];
-      state.cardInstances.second = { ...state.cardInstances.daemon! };
+      state.cardInstances.second = { ...state.cardInstances.daemon!, instanceId: "second" };
       state.runner.rig.hardware = target === "hardware" ? targetIds : [];
       state.runner.rig.programs = target === "hardware" ? [] : targetIds;
       const originalDefinition = host.cards.definitionFor;
@@ -624,7 +625,7 @@ describe("access effect handlers", () => {
 
   it("revalidates the installed source rez state before resolving payment", () => {
     const action = accessAction("trap", "r1");
-    const { host, state } = makeHost(action);
+    const { host, state, calls } = makeHost(action);
     state.run = {
       ...state.run!,
       accessedCardId: "trap",
@@ -639,6 +640,19 @@ describe("access effect handlers", () => {
 
     handleAccessEffectsForCard(host, "trap" as CardInstanceId);
     expect(state.pendingChoice?.source).toContain("p3_35.access_payment");
+    expect(state.pendingChoice?.source).toContain(":trap:0:installed:");
+    const installed = structuredClone(state.cardInstances.trap!);
+    state.cardInstances.trap = { ...installed, zone: { side: "corp", zone: "hq" } };
+    state.corp.hq.push("trap");
+    const moved = structuredClone(state);
+    expect(() => resolveAccessPaymentChoice(host, "pay")).toThrow(
+      "Der Access-Payment-Kontext ist nicht mehr gueltig.",
+    );
+    expect(state).toEqual(moved);
+    expect(calls.spentCredits).toEqual([]);
+    expect(calls.damages).toEqual([]);
+    state.cardInstances.trap = installed;
+    state.corp.hq = [];
 
     state.cardInstances.trap = {
       ...state.cardInstances.trap!,
@@ -648,6 +662,13 @@ describe("access effect handlers", () => {
     expect(() => resolveAccessPaymentChoice(host, "pay")).toThrow(
       "Der Access-Payment-Kontext ist nicht mehr gueltig.",
     );
+    expect(calls.spentCredits).toEqual([]);
+    expect(calls.damages).toEqual([]);
+    state.cardInstances.trap = installed;
+    resolveAccessPaymentChoice(host, "pay");
+    expect(calls.spentCredits).toEqual([4]);
+    expect(calls.damages).toEqual([{ type: "net", amount: 3, source: 557 }]);
+    expect(state.corp.credits).toBe(2);
   });
 
   it("runs Dedicated Response Team and Dieter through access damage callbacks", () => {

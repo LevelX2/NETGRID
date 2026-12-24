@@ -59,7 +59,7 @@ describe("trace-triggered run end retains the executing action", () => {
       );
       if (!legal || !next.pendingChoice)
         throw Error("Native Corp hardware choice missing");
-      const resolved = applyAction(next, {
+      const choose: PlayerAction = {
         matchId: next.matchId,
         side: "corp",
         actionId: legal.actionId,
@@ -68,7 +68,8 @@ describe("trace-triggered run end retains the executing action", () => {
           choiceId: next.pendingChoice.choiceId,
           selectedOptionIds: ["hardware_" + hardware],
         },
-      });
+      };
+      const resolved = applyAction(next, choose);
       expect(resolved.ok).toBe(true);
       if (!resolved.ok) throw Error(JSON.stringify(resolved.error));
       expect(validateGameState(resolved.state)).toEqual({
@@ -76,6 +77,12 @@ describe("trace-triggered run end retains the executing action", () => {
         errors: [],
       });
       expect(resolved.state.runner.rig.hardware).not.toContain(hardware);
+      const otherHardware = hardware === "c16p" ? "c261" : "c16p";
+      expect(next.runner.rig.hardware).toContain(otherHardware);
+      expect(resolved.state.runner.rig.hardware).toContain(otherHardware);
+      const afterChoice = hashGameState(resolved.state);
+      expect(applyAction(resolved.state, choose).ok).toBe(false);
+      expect(hashGameState(resolved.state)).toBe(afterChoice);
       expect(
         resolved.state.runner.heap.filter((id) => id === hardware),
       ).toHaveLength(1);

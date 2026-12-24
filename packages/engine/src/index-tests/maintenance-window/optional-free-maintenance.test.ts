@@ -28,10 +28,16 @@ it.each(["decline", "repair"] as const)("resolves the proper %s choice after gai
   expect(paid.runner.credits).toBe(state.runner.credits + 1);
   expect(paid.runner.clicks).toBe(state.runner.clicks - 1);
   expect(paid.runner.grip).toHaveLength(state.runner.grip.length);
+  const drawn = state.runner.stack.filter((id) => !paid.runner.stack.includes(id));
+  expect(drawn).toHaveLength(1);
+  expect(paid.runner.grip).toEqual([...state.runner.grip.filter((id) => id !== eventId), ...drawn]);
+  expect(paid.runner.heap).toContain(eventId);
   expect(paid.pendingChoice?.source).toBe("runner.on_play_free_maintenance");
   expect(getPlayerView(paid, "corp").pendingChoice).toBeUndefined();
   const restored = applyChoice(paid, "runner", mode === "repair" ? targetId : "decline");
   expect(Boolean(restored.cardInstances[targetId]!.maintenance)).toBe(mode === "decline");
+  expect(restored.runner.grip).toEqual(paid.runner.grip);
+  expect(restored.runner.stack).toEqual(paid.runner.stack);
   expect(restored.normalMaintenanceThisTurn).toEqual(state.normalMaintenanceThisTurn);
   expect(restored.pendingChoice).toBeUndefined();
   expect(restored.pendingRunnerOnPlay).toBeUndefined();

@@ -93,25 +93,25 @@ function definition(type: CardDefinition["type"] = "agenda"): CardDefinition {
 }
 
 function hostFor(calls: string[]): AccessFlowCompositionHost {
-  const fake = state();
-  const server = fake.corp.servers[0] as CorpServer;
 
   return {
     cards: {
       definitionFor: () => definition(),
-      cardInstanceFor: () => fake.cardInstances[CARD_ID] as CardInstance,
+      cardInstanceFor: (targetState, cardId) => targetState.cardInstances[cardId]!,
       cardHasSubtype: () => false,
       accessEffectsForDefinition: () => [],
       hiddenReplacementLongtailKindForDefinition: () => undefined,
     },
     servers: {
-      mustServer: (_state, serverId) => {
+      mustServer: (targetState, serverId) => {
         calls.push(`mustServer:${serverId}`);
+        const server = targetState.corp.servers.find(({ id }) => id === serverId);
+        if (!server) throw new Error(`Missing server: ${serverId}`);
         return server;
       },
-      randomHqAccess: () => {
+      randomHqAccess: (targetState) => {
         calls.push("randomHqAccess");
-        return CARD_ID;
+        return targetState.corp.hq[0];
       },
     },
     run: {
@@ -247,16 +247,23 @@ describe("access-flow-hosts", () => {
     const targetState = state();
     const legalAction = { type: "access_card", payload: {} } as LegalAction;
 
-    adapters.breachStateHost(targetState).servers.mustServer("hq");
-    adapters.runnerAccessActionHost(targetState).servers.mustServer("hq");
-    adapters.accessFlowHost(targetState).servers.randomHqAccess();
+    const targetCard = "target-only-card" as CardInstanceId;
+    targetState.cardInstances[targetCard] = {
+      ...targetState.cardInstances[CARD_ID]!, instanceId: targetCard,
+    };
+    targetState.corp.hq = [targetCard, CARD_ID];
+    targetState.corp.servers.push({ id: "rd", kind: "rd", label: "R&D", root: [], ice: [] });
+    expect(adapters.breachStateHost(targetState).servers.mustServer("rd")).toBe(targetState.corp.servers[1]);
+    expect(adapters.runnerAccessActionHost(targetState).servers.mustServer("hq")).toBe(targetState.corp.servers[0]);
+    expect(adapters.accessFlowHost(targetState).servers.randomHqAccess()).toBe(targetCard);
+    expect(adapters.accessEffectHandlerHost(targetState, legalAction).cards.mustInstance(targetCard)).toBe(targetState.cardInstances[targetCard]);
     adapters.accessFlowHost(targetState).runner.ensureTurnFlags();
     adapters
       .accessEffectHandlerHost(targetState, legalAction)
       .payment.spendCorpCredits(2);
 
     expect(calls).toEqual([
-      "mustServer:hq",
+      "mustServer:rd",
       "mustServer:hq",
       "randomHqAccess",
       "ensureRunnerTurnFlags",

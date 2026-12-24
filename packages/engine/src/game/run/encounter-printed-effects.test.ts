@@ -279,8 +279,10 @@ describe("encounter printed effects boundary", () => {
       const legalAction = { payload: {} } as LegalAction;
       const summaries: DamageSummary[] = [];
       const openDamageResolutionWindow = vi.fn(() => true);
+      const host = makeHost(state, legalAction, { openDamageResolutionWindow });
+      const finalizeDamage = vi.spyOn(host.callbacks, "resolveDamageImminentEvent");
       const result = resolvePrintedDamageSubroutine(
-        makeHost(state, legalAction, { openDamageResolutionWindow }),
+        host,
         {
           definition: definitionFor("ice_1" as CardInstanceId),
           subroutine: {
@@ -305,6 +307,7 @@ describe("encounter printed effects boundary", () => {
         damageAmount: 3,
         damageType,
       });
+      expect(finalizeDamage).toHaveBeenCalledTimes(preventable ? 0 : 1);
       expect(summaries).toHaveLength(preventable ? 0 : 1);
       expect(state.run?.resolvedSubroutineIndexes).toEqual([0]);
       if (!preventable) {
@@ -378,8 +381,10 @@ describe("encounter printed effects boundary", () => {
     const legalAction = { payload: {} } as LegalAction;
     const summaries: DamageSummary[] = [];
 
+    const host = makeHost(state, legalAction);
+    const requested = vi.spyOn(host.callbacks, "createDamageImminentEvent");
     const result = resolvePrintedDamageSubroutine(
-      makeHost(state, legalAction),
+      host,
       {
         definition: definitionFor("ice_1" as CardInstanceId),
         subroutine: {
@@ -400,6 +405,11 @@ describe("encounter printed effects boundary", () => {
       damageType: "net",
       damageAmount: 2,
     });
+    expect(requested).toHaveBeenCalledOnce();
+    expect(requested).toHaveBeenCalledWith(expect.objectContaining({
+      damageId: "1.ice_1.0", damageType: "net", amount: 2,
+      randomSource: ["s", 1, "ice_1", ["p", 2528423081, 0]],
+    }));
     expect(summaries).toHaveLength(1);
     expect(state.run?.resolvedSubroutineIndexes).toEqual([0]);
     expect(legalAction.payload).toMatchObject({
@@ -426,8 +436,11 @@ describe("encounter printed effects boundary", () => {
     const legalAction = { payload: {} } as LegalAction;
     const summaries: DamageSummary[] = [];
 
+    const rollDie = vi.fn(() => 4);
+    const host = makeHost(state, legalAction, { rollDie });
+    const finalizeDamage = vi.spyOn(host.callbacks, "resolveDamageImminentEvent");
     const result = resolvePrintedRandomDamageSubroutine(
-      makeHost(state, legalAction, { rollDie: () => 4 }),
+      host,
       {
         definition: definitionFor("ice_1" as CardInstanceId),
         subroutine: {
@@ -451,6 +464,8 @@ describe("encounter printed effects boundary", () => {
       damageType: "core",
       damageAmount: 0,
     });
+    expect(rollDie).toHaveBeenCalledOnce();
+    expect(finalizeDamage).toHaveBeenCalledTimes(0);
     expect(summaries).toHaveLength(0);
     expect(state.run?.resolvedSubroutineIndexes).toContain(0);
     expect(legalAction.payload).toMatchObject({
@@ -474,8 +489,11 @@ describe("encounter printed effects boundary", () => {
     const legalAction = { payload: {} } as LegalAction;
     const summaries: DamageSummary[] = [];
 
+    const rollDie = vi.fn(() => 1);
+    const host = makeHost(state, legalAction, { rollDie });
+    const finalizeDamage = vi.spyOn(host.callbacks, "resolveDamageImminentEvent");
     const result = resolvePrintedRandomDamageSubroutine(
-      makeHost(state, legalAction, { rollDie: () => 1 }),
+      host,
       {
         definition: definitionFor("ice_1" as CardInstanceId),
         subroutine: {
@@ -499,6 +517,8 @@ describe("encounter printed effects boundary", () => {
       damageType: "core",
       damageAmount: 3,
     });
+    expect(rollDie).toHaveBeenCalledOnce();
+    expect(finalizeDamage).toHaveBeenCalledTimes(1);
     expect(summaries).toHaveLength(1);
     expect(state.run?.resolvedSubroutineIndexes).toEqual([0]);
     expect(legalAction.payload).toMatchObject({
@@ -588,10 +608,10 @@ describe("encounter printed effects boundary", () => {
   it("opens prevention/replacement windows without resolving printed core damage", () => {
     const state = makeState();
     const legalAction = { payload: {} } as LegalAction;
+    const host = makeHost(state, legalAction, { openDamageResolutionWindow: () => true });
+    const finalizeDamage = vi.spyOn(host.callbacks, "resolveDamageImminentEvent");
     const result = resolvePrintedDamageSubroutine(
-      makeHost(state, legalAction, {
-        openDamageResolutionWindow: () => true,
-      }),
+      host,
       {
         definition: definitionFor("ice_1" as CardInstanceId),
         subroutine: {
@@ -614,6 +634,7 @@ describe("encounter printed effects boundary", () => {
       damageAmount: 1,
     });
     expect(state.run?.resolvedSubroutineIndexes).toEqual([1]);
+    expect(finalizeDamage).not.toHaveBeenCalled();
     expect(legalAction.payload).toEqual({});
   });
 
@@ -685,6 +706,12 @@ describe("encounter printed effects boundary", () => {
       rabbitTraceLimitReduction: 2,
       temporaryTraceCreditsAvailable: 2,
     });
+    expect(state.run?.resolvedSubroutineIndexes).toEqual([2]);
+    expect(state.pendingChoice?.options.map((option) => option.value)).toEqual(
+      Array.from({ length: 9 }, (_, amount) => amount),
+    );
+    expect(state.corp.credits).toBe(4);
+    expect(state.run?.encounterTemporaryTraceCredits?.remaining).toBe(2);
   });
 
   it.each([Number.NaN, Number.POSITIVE_INFINITY, -1, 1.5])(
@@ -701,6 +728,7 @@ describe("encounter printed effects boundary", () => {
         payload: { preserved: true },
       } as unknown as LegalAction;
 
+      const before = structuredClone(state);
       expect(() =>
         startTraceFromPrintedSubroutine(makeHost(state, legalAction), {
           sourceCardInstanceId: "ice_1" as CardInstanceId,
@@ -723,6 +751,7 @@ describe("encounter printed effects boundary", () => {
       expect(state.trace).toBeUndefined();
       expect(state.pendingChoice).toBeUndefined();
       expect(legalAction.payload).toEqual({ preserved: true });
+      expect(state).toEqual(before);
     },
   );
 
@@ -896,6 +925,8 @@ describe("encounter printed effects boundary", () => {
         legalAction,
       });
       expect(state.runner.tags).toBe(tags);
+      expect(state.trace).toBeUndefined();
+      expect(state.run?.traceSuccessBySubroutineIndex).toEqual({0: true});
       expect(legalAction.payload).toMatchObject({
         traceValue: corp,
         runnerStrength: strength,
@@ -951,5 +982,8 @@ describe("encounter printed effects boundary", () => {
       runnerRunEnded: true,
       runnerRunLockCreditCost: 2,
     });
+    expect(state.run).toBeUndefined();
+    expect(state.trace).toBeUndefined();
+    expect(state.runner.tags).toBe(0);
   });
 });

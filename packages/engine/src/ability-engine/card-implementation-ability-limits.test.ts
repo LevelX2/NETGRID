@@ -82,6 +82,13 @@ describe("card-implementation-ability-limits", () => {
         limit,
       ),
     ).toBe(false);
+    expect(
+      canUseCardImplementationAbilityLimit(runnerCardImplementationAbilityLimitHost, current, SOURCE_B, limit),
+    ).toBe(true);
+    markCardImplementationAbilityLimitUsed(runnerCardImplementationAbilityLimitHost, current, SOURCE_B, limit);
+    expect(current.runnerTurnFlags?.abilityUsedSourceIdsByLimitKey).toEqual({
+      [cardImplementationAbilityLimitKey(limit)]: [SOURCE_A, SOURCE_B],
+    });
   });
 
   it("uses run and trace lifecycle state for matching limit scopes", () => {

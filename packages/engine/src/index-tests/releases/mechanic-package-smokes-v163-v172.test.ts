@@ -1820,10 +1820,9 @@ describe("V1.7.2 Mechanikpaket F", () => {
       selectedResourceOptions.map((option) => option.id),
     );
 
-    expect(state.runner.rig.resources).toHaveLength(1);
-    expect(
-      state.runner.heap.filter((cardId) => resourcesBefore.includes(cardId)),
-    ).toHaveLength(2);
+    const selectedIds = selectedResourceOptions.map((option) => option.value);
+    expect(state.runner.rig.resources).toEqual(resourcesBefore.filter((id) => !selectedIds.includes(id)));
+    expect(state.runner.heap.filter((id) => resourcesBefore.includes(id)).sort()).toEqual(selectedIds.slice().sort());
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "resolve_choice",
       trashedResourceCount: 2,

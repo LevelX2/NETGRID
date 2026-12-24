@@ -9,6 +9,8 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents, validateGameState } from "../../index";
+import { apply, applyChoice, installRunnerProgramForTest, putCorpIceOnServer, putCorpRootInRemote, toRunnerTurn, v199CardReleaseGame } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   applyOncePerRunBreakTagAndAllStealthLoss,
   applyPostBreakStealthLoss,
@@ -368,6 +370,66 @@ describe("fort run side families", () => {
       aardvarkRezzed: true,
       aardvarkWormTrashed: true,
     });
+  });
+
+  it("binds the private native Aardvark opportunity to this fort, reveals only on rez, and rejects a foreign choice", () => {
+    // Prepared board fixture; all run and choice transitions use real legal actions.
+    let state = toRunnerTurn(v199CardReleaseGame("aardvark-native-hidden-window"));
+    state.runner.credits = 20;
+    state.corp.credits = 20;
+    const worm = installRunnerProgramForTest(state, 286);
+    const aardvark = putCorpRootInRemote(state, 561);
+    const ice = putCorpIceOnServer(state, "r1", 491);
+    state.cardInstances[ice] = { ...state.cardInstances[ice]!, faceup: true, rezzed: true };
+    const decoy = "aardvark-other-fort" as CardInstanceId;
+    state.cardInstances[decoy] = {
+      ...state.cardInstances[aardvark]!, instanceId: decoy,
+      zone: { side: "corp", zone: "serverRoot", serverId: "r2" },
+    };
+    state.corp.servers.push({ id: "r2", kind: "remote", label: "Remote 2", root: [decoy], ice: [] });
+    const before = structuredClone(state);
+    state = apply(state, "runner", (a) => a.type === "start_run" && a.payload?.serverId === "r1");
+    state = apply(state, "corp", (a) => a.type === "decline_rez" && a.payload?.runRootRezPass !== true);
+    expect(state.run?.encounteredIceId).toBe(ice);
+    state = apply(state, "runner", (a) => a.type === "pump_breaker" && a.payload?.breakerId === worm);
+    expect(state.pendingChoice?.side).toBe("corp");
+    expect(state.pendingAardvarkBreakerContinuation).toMatchObject({
+      aardvarkId: aardvark, breakerId: worm, encounteredIceId: ice,
+    });
+    const rootView = (side: "corp" | "runner", fort: "r1" | "r2") =>
+      getPlayerView(state, side).servers.find(({ id }) => id === fort)!.root[0]!;
+    expect(rootView("corp", "r1")).toMatchObject({ instanceId: aardvark, definitionId: 561, known: true });
+    expect(rootView("corp", "r2")).toMatchObject({ instanceId: decoy, definitionId: 561, known: true });
+    for (const fort of ["r1", "r2"] as const) {
+      expect(rootView("runner", fort).known).toBe(false);
+      expect(rootView("runner", fort).definitionId).toBeUndefined();
+    }
+    const waiting = getPlayerView(state, "runner");
+    expect(waiting.pendingChoice?.options ?? []).toEqual([]);
+    expect(JSON.stringify(waiting)).not.toContain("Aardvark");
+    expect(JSON.stringify(waiting)).not.toContain(aardvark);
+    expect(JSON.stringify(waiting)).not.toContain(decoy);
+    const offered = getLegalActions(state, "corp").find((a) => a.type === "resolve_choice")!;
+    expect(offered).toBeDefined();
+    const locked = hashState(state);
+    expect(applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: offered.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: ["rez_trash_worm"] },
+    }).ok).toBe(false);
+    expect(hashState(state)).toBe(locked);
+    state = applyChoice(state, "corp", "rez_trash_worm");
+    expect(state.runner.heap).toContain(worm);
+    expect(rootView("runner", "r1")).toMatchObject({ known: true, definitionId: 561, instanceId: aardvark });
+    expect(rootView("runner", "r2").known).toBe(false);
+    expect(rootView("runner", "r2").definitionId).toBeUndefined();
+    expect(state.cardInstances[decoy]!.rezzed).toBe(false);
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    const replay = replayEvents(before, state.eventLog.slice(before.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
   });
 
   it("offers Aardvark again on the same ICE after the Corp declines", () => {

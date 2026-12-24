@@ -41,6 +41,8 @@ it.each([697, 667])(
       "corp",
       (a) => a.type === "score_agenda" && a.source === agenda,
     );
+    expect(state.corp.scoreArea).toContain(agenda);
+    expect(state.eventLog.at(-1)?.publicPayload.actionType).toBe("score_agenda");
     expect(state.winner).toBe("corp");
     expect(state.gameEndReason).toBe("agenda_points");
     expect(state.pendingChoice).toBeUndefined();
@@ -83,6 +85,8 @@ it.each([697, 667])(
       "corp",
       (a) => a.type === "score_agenda" && a.source === agenda,
     );
+    expect(state.corp.scoreArea).toContain(agenda);
+    expect(state.eventLog.at(-1)?.publicPayload.actionType).toBe("score_agenda");
     expect(state.winner).toBeNull();
     const view = getPlayerView(state, "corp");
     expect(view.pendingChoice?.choiceId).toBe(state.pendingChoice?.choiceId);

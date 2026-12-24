@@ -20,6 +20,8 @@ import type { RunAccessTransitionHost } from "./run-access-transition";
 
 const INNER_ICE_ID = "ice_inner" as CardInstanceId;
 const OUTER_ICE_ID = "ice_outer" as CardInstanceId;
+const RD_ICE_ID = "ice_rd" as CardInstanceId;
+const REMOTE_ICE_ID = "ice_remote" as CardInstanceId;
 
 function instance(
   id: CardInstanceId,
@@ -67,14 +69,14 @@ function makeState(): GameState {
       id: "rd",
       kind: "rd",
       label: "R&D",
-      ice: [OUTER_ICE_ID],
+      ice: [RD_ICE_ID],
       root: [],
     } as CorpServer,
     {
       id: "r1",
       kind: "remote",
       label: "Data Fort 1",
-      ice: [OUTER_ICE_ID],
+      ice: [REMOTE_ICE_ID],
       root: [],
     } as CorpServer,
   ];
@@ -111,6 +113,12 @@ function makeState(): GameState {
     cardInstances: {
       [INNER_ICE_ID]: instance(INNER_ICE_ID, "inner_ice"),
       [OUTER_ICE_ID]: instance(OUTER_ICE_ID, "outer_ice"),
+      [RD_ICE_ID]: instance(RD_ICE_ID, "outer_ice", {
+        zone: { side: "corp", zone: "serverIce", serverId: "rd" },
+      }),
+      [REMOTE_ICE_ID]: instance(REMOTE_ICE_ID, "outer_ice", {
+        zone: { side: "corp", zone: "serverIce", serverId: "r1" },
+      }),
     },
     eventLog: [],
     randomCounter: 0,
@@ -257,10 +265,10 @@ describe("run-core-execution", () => {
   });
 
   it.each([
-    ["hq" as const, 1],
-    ["rd" as const, 0],
-    ["r1" as Exclude<ServerId, "new_remote">, 0],
-  ])("starts a run against %s at the outermost ICE", (serverId, iceIndex) => {
+    ["hq" as const, 1, OUTER_ICE_ID],
+    ["rd" as const, 0, RD_ICE_ID],
+    ["r1" as Exclude<ServerId, "new_remote">, 0, REMOTE_ICE_ID],
+  ])("starts a run against %s at the outermost ICE", (serverId, iceIndex, expectedIceId) => {
     const state = makeState();
     const { host, calls } = hostFor(state);
     const legalAction = action(state);
@@ -275,8 +283,8 @@ describe("run-core-execution", () => {
       attackedServerId: serverId,
       phase: "encounter_ice",
       position: { kind: "ice", serverId, iceIndex },
-      approachedIceId: OUTER_ICE_ID,
-      encounteredIceId: OUTER_ICE_ID,
+      approachedIceId: expectedIceId,
+      encounteredIceId: expectedIceId,
       brokenSubroutineIndexes: [],
       resolvedSubroutineIndexes: [],
       successful: false,
@@ -292,7 +300,7 @@ describe("run-core-execution", () => {
     expect(calls).toEqual([
       "cardImplementationRunStart",
       "traceCounterRunStart",
-      `beginEncounter:${OUTER_ICE_ID}`,
+      `beginEncounter:${expectedIceId}`,
     ]);
   });
 

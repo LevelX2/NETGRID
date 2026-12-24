@@ -35,9 +35,12 @@ it.each([
       "corp",
       (a) => a.actionId === overwrite.actionId,
     );
-    expect(next.corp.hq.length).toBe(amount);
-    expect(next.corp.rd.length).toBe(f.state.corp.rd.length - amount);
+    expect(next.corp.hq).toEqual(f.state.corp.rd.slice(0, amount));
+    expect(next.corp.rd).toEqual(f.state.corp.rd.slice(amount));
+    for (const id of next.corp.hq)
+      expect(next.cardInstances[id]!.zone).toEqual({ side: "corp", zone: "hq" });
     expect(next.corp.archives).toContain(f.id);
+    expect(next.cardInstances[f.id]!.zone).toEqual({ side: "corp", zone: "archives" });
     expect(next.cardInstances[f.id]?.advancementCounters).toBe(0);
     expect(next.cardInstances[f.id]?.faceup).toBe(rez);
     expect(next.corp.servers.find((s) => s.id === f.server)?.root).toContain(
@@ -65,18 +68,21 @@ it("binds exactly the old markers to a private HQ discard upon Runner trash", ()
   expect(corp.minSelections).toBe(2);
   expect(corp.maxSelections).toBe(2);
   expect(runner?.options ?? []).toEqual([]);
-  const choices = corp.options.slice(0, 2);
+  const selectedIds = trashed.corp.hq.slice(0, 2);
+  const choices = selectedIds.map((id) => corp.options.find((option) => option.value === id)!);
+  expect(choices.every(Boolean)).toBe(true);
   const after = applyChoices(
     trashed,
     "corp",
     choices.map((o) => o.id),
   );
-  expect(after.corp.hq.length).toBe(trashed.corp.hq.length - 2);
+  expect(after.corp.hq).toEqual(trashed.corp.hq.filter((id) => !selectedIds.includes(id)));
   expect(after.corp.rd).toEqual(trashed.corp.rd);
   expect(after.activeSide).toBe("runner");
   for (const o of choices) {
     expect(after.cardInstances[String(o.value)]?.faceup).toBe(false);
     expect(after.corp.archives).toContain(o.value);
+    expect(after.cardInstances[String(o.value)]!.zone).toEqual({ side: "corp", zone: "archives" });
   }
   expect(validateGameState(after)).toEqual({ ok: true, errors: [] });
   const a = getLegalActions(trashed, "corp").find(

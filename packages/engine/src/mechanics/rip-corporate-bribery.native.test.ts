@@ -1,3 +1,4 @@
+import { agendaPoints } from "../game/win-conditions";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -22,6 +23,7 @@ it.each([0, 1, 2])(
   (count) => {
     const f = payoffFixture(corporateBribery);
     const agenda = scoreCorpAgendaForTest(f.start, 588);
+    expect(f.start.corp.scoreArea).toContain(agenda);
     const targets = [f.ownUnrezzed, f.hardware].slice(0, count);
     const opened = playPayoff(f);
     expect(opened.activeSide).toBe("corp");
@@ -33,6 +35,8 @@ it.each([0, 1, 2])(
     expect(offer.cardInstances[agenda]?.agendaPointsSpent ?? 0).toBe(0);
     expect(offer.runnerBonusAgendaPoints ?? 0).toBe(0);
     expect(offer.activeSide).toBe("runner");
+    expect(agendaPoints(offer, "corp")).toBe(agendaPoints(f.start, "corp"));
+    expect(agendaPoints(offer, "runner")).toBe(agendaPoints(f.start, "runner"));
     for (const view of [
       getPlayerView(offer, "runner"),
       buildMatchPlayerOffer(getPlayerView(offer, "runner")),
@@ -50,11 +54,15 @@ it.each([0, 1, 2])(
     expect(declined.cardInstances[agenda]?.agendaPointsSpent ?? 0).toBe(0);
     expect(declined.runnerBonusAgendaPoints ?? 0).toBe(0);
     expect(declined.corp.clicks).toBe(f.start.corp.clicks);
+    expect(agendaPoints(declined, "corp")).toBe(agendaPoints(f.start, "corp"));
+    expect(agendaPoints(declined, "runner")).toBe(agendaPoints(f.start, "runner"));
     expect(declined.specialZones?.removedFromGame ?? []).toEqual([]);
     const accepted = chooseExchangeValue(offer, "accept");
     expect(accepted.cardInstances[agenda]?.agendaPointsSpent).toBe(1);
     expect(accepted.corp.scoreArea).toContain(agenda);
     expect(accepted.runnerBonusAgendaPoints).toBe(1);
+    expect(agendaPoints(accepted, "corp")).toBe(agendaPoints(f.start, "corp") - 1);
+    expect(agendaPoints(accepted, "runner")).toBe(agendaPoints(f.start, "runner") + 1);
     expect(accepted.corp.credits).toBe(6);
     expect(accepted.runner.credits).toBe(2);
     expect(accepted.specialZones?.removedFromGame ?? []).toEqual(
@@ -88,6 +96,11 @@ it("settles both exposures before the winning Runner checkpoint; it never wins o
   f.start.runnerBonusAgendaPoints = f.start.agendaPointsToWin - 1;
   const offer = bindExchangeTargets(playPayoff(f), [f.ownUnrezzed, f.hardware]);
   expect(offer.winner ?? null).toBeNull();
+  expect(agendaPoints(offer, "runner")).toBe(f.start.agendaPointsToWin - 1);
+  const declined = chooseExchangeValue(offer, "decline");
+  expect(declined.winner ?? null).toBeNull();
+  expect(agendaPoints(declined, "runner")).toBe(f.start.agendaPointsToWin - 1);
+  expect(declined.specialZones?.removedFromGame ?? []).toEqual([]);
   const accepted = chooseExchangeValue(offer, "accept");
   expect(accepted).toMatchObject({
     winner: "runner",

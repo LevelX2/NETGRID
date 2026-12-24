@@ -209,21 +209,17 @@ describe("V1.9.7 Mechanikpaket P", () => {
   it("installs Afreet through LegalActions and consumes runner memory", () => {
     let state = toRunnerTurn(v197CardReleaseGame("v197-afreet"));
     state.runner.credits = 20;
-    moveRunnerCardToGrip(state, 213);
+    const afreetId = moveRunnerCardToGrip(state, 213);
+    const memoryBefore = state.runner.memoryUsed;
     state = apply(
       state,
       "runner",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(state, action) === 213,
+        action.payload?.cardId === afreetId,
     );
-    expect(
-      state.runner.rig.programs.some(
-        (programId) =>
-          state.cardInstances[programId]?.definitionId === 213,
-      ),
-    ).toBe(true);
-    expect(state.runner.memoryUsed).toBeGreaterThanOrEqual(1);
+    expect(state.runner.rig.programs).toContain(afreetId);
+    expect(state.runner.memoryUsed).toBe(memoryBefore + 1);
   });
 });
 

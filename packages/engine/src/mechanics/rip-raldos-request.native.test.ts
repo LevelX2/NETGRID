@@ -83,7 +83,7 @@ it.each([
   expect(after.run).toBeUndefined();
   expect(after.pendingChoice).toBeUndefined();
   expect(after.runner.credits).toBe(o.credits - o.paid + o.badPublicity);
-  expect(after.corp.hq).toHaveLength(4 - o.paid);
+  expect(after.corp.hq).toEqual(review.corp.hq.filter((id) => !selected.some((option) => option.card?.instanceId === id)));
   for (const option of selected) {
     expect(after.corp.archives).toContain(option.card!.instanceId);
     expect(after.cardInstances[option.card!.instanceId]?.faceup).toBe(true);

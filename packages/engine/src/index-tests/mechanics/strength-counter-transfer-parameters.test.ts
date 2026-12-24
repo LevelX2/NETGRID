@@ -120,6 +120,11 @@ it.each(combinations)(
     const s = target(passed(f.state)),
       receipt = s.strengthCounterTransfer!,
       id = receipt.targetId!;
+    expect(receipt.sourceCardInstanceId).toBe(f.ice);
+    expect(receipt.serverId).toBe("rd");
+    expect(receipt.usedBreakerIds).toContain(id);
+    expect(s.runner.rig.programs).toContain(id);
+    expect(s.cardInstances[id]?.counters?.puzzle ?? 0).toBe(0);
     expect(s.cardInstances[f.ice]!.counters?.puzzle ?? 0).toBe(2 - remove);
     expect(s.cardInstances[f.ice]!.zone.zone).toBe(
       remove === 2 ? "archives" : "serverIce",
@@ -153,6 +158,11 @@ it.each(combinations)(
     expect(paid.cardInstances[id]!.counters?.puzzle ?? 0).toBe(0);
     assertReplay(before, paid);
     const accepted = response(s, "accept");
+    expect(accepted.runner.credits).toBe(s.runner.credits);
+    expect(accepted.runner.rig.programs).toEqual(s.runner.rig.programs);
+    for (const other of s.runner.rig.programs.filter((programId) => programId !== id)) {
+      expect(accepted.cardInstances[other]?.counters).toEqual(s.cardInstances[other]?.counters);
+    }
     expect(accepted.cardInstances[id]!.counters?.puzzle).toBe(transfer);
     expect(
       getPlayerView(accepted, "runner").own.rig!.find(

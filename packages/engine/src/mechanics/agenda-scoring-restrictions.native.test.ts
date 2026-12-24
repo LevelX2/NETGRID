@@ -124,6 +124,13 @@ describe("installation-turn agenda scoring restriction", () => {
       (action) => action.type === "score_agenda" && action.source === cardId,
     )!;
     expect(score).toBeDefined();
+    expect(state.corp.scoreArea).not.toContain(cardId);
+    expect(getPlayerView(state, "corp").own.agendaPoints).toBe(0);
+    expect(state.corp.servers.find((server) => server.id === serverId)?.root).toContain(cardId);
+    // Controlled missing advancement, not a second native score.
+    const incomplete = structuredClone(state);
+    incomplete.cardInstances[cardId]!.advancementCounters = 1;
+    expect(hasScore(incomplete, cardId)).toBe(false);
     // Even a later valid score ID cannot be replayed against the installation turn.
     const forbidden = applyAction(installed, {
       matchId: installed.matchId,
@@ -139,6 +146,7 @@ describe("installation-turn agenda scoring restriction", () => {
       (action) => action.actionId === score.actionId,
     );
     expect(state.corp.scoreArea).toContain(cardId);
+    expect(state.corp.servers.find((server) => server.id === serverId)?.root ?? []).not.toContain(cardId);
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(2);
     expect(state.cardInstances[cardId]!.installedAtTurnSerial).toBeUndefined();
     expect(validateGameState(state).ok).toBe(true);

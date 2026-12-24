@@ -99,9 +99,15 @@ describe("local first unsuccessful-run income", () => {
       CARD,
     );
     expect(state.corp.credits).toBe(before);
+    const firstSource = state.pendingCorpCreditGainReplacement?.sourceCardId;
+    expect(f.sources).toContain(firstSource);
+    expect(state.pendingCorpCreditGainReplacement?.requestedAmount).toBe(2);
+    const reserveBefore = state.cardInstances[f.bank!]!.counters?.recurring_credit ?? 0;
     state = choose(state, "redirect_1");
     expect(state.corp.credits).toBe(before + 1);
     expect(state.pendingCorpCreditGainReplacement?.requestedAmount).toBe(2);
+    expect(state.pendingCorpCreditGainReplacement?.sourceCardId).toBe(f.sources.find((id) => id !== firstSource));
+    expect(state.cardInstances[f.bank!]!.counters?.recurring_credit).toBe(reserveBefore + 2);
     state = choose(state, "redirect_0");
     expect(state.corp.credits).toBe(before + 3);
     expect(state.cardInstances[f.bank!]!.counters?.recurring_credit).toBe(2);

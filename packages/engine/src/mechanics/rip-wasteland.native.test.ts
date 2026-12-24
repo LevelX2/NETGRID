@@ -56,18 +56,25 @@ it("spends two points across damage packets and refreshes at the next turn bound
       (a) => a.type === "trash_resource" && a.payload?.resourceId === f.source,
     ),
   ).toBe(false);
+  expect(f.corp.runner.rig.resources).toContain(f.source);
   let s = apply(f.corp, "corp", solo(f.solo));
+  expect(s.runner.grip).toEqual(f.corp.runner.grip);
   expect(s.pendingChoice).toBeUndefined();
   expect(receipt(s)).toMatchObject({
     automaticDamagePrevention: "1273:meat:1:1:0",
     damageAmount: 0,
   });
   s = apply(s, "corp", solo(f.solo));
+  expect(s.runner.grip).toEqual(f.corp.runner.grip);
   expect(receipt(s, "corp")).toMatchObject({
     automaticDamagePrevention: "1273:meat:1:0:0",
     damageAmount: 0,
   });
   s = apply(s, "corp", solo(f.solo));
+  expect(s.runner.grip).toHaveLength(f.corp.runner.grip.length - 1);
+  const lost = f.corp.runner.grip.filter((id) => !s.runner.grip.includes(id));
+  expect(lost).toHaveLength(1);
+  expect(s.runner.heap.filter((id) => !f.corp.runner.heap.includes(id))).toEqual(lost);
   expect(receipt(s).automaticDamagePrevention).toBeUndefined();
   expect(receipt(s)).toMatchObject({ damageAmount: 1 });
   sameReplay(f.corp, s);
@@ -76,6 +83,7 @@ it("spends two points across damage packets and refreshes at the next turn bound
   expect(runner.runnerTurnFlags?.damagePreventionUsage).toEqual({});
   const corp = toCorpTurnFromRunnerMain(runner);
   const fresh = apply(corp, "corp", solo(f.solo));
+  expect(fresh.runner.grip).toEqual(corp.runner.grip);
   expect(receipt(fresh)).toMatchObject({
     automaticDamagePrevention: "1273:meat:1:1:0",
     damageAmount: 0,

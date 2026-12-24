@@ -28,6 +28,8 @@ it.each([
     );
     const next = apply(approach, "corp", (a) => a.actionId === action.actionId);
     expect(next.corp.credits).toBe(approach.corp.credits - scenario.price);
+    expect(next.cardInstances[ice]?.rezzed).toBe(true);
+    expect(next.corp.clicks).toBe(approach.corp.clicks);
     for (const side of ["corp", "runner"] as const) {
       const event = getPlayerView(next, side).publicEvents.at(-1)!;
       expect(event.publicPayload.rezCostReductionSourceDefinitionIds).toBe(
