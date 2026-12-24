@@ -124,14 +124,34 @@ describe("board card orders", () => {
         instanceIds: initial,
       }),
     ).toBeDefined();
+    function expectVisibleHand(gameState: typeof state, expected: string[]) {
+      const ownHand = getPlayerView(gameState, "corp").own.gripOrHq;
+      const order = visibleCardOrders(
+        gameState,
+        record.cardOrders,
+        "corp",
+      ).hand!;
+      expect(
+        order.positions.map((position) => ownHand[position]?.instanceId),
+      ).toEqual(expected);
+      expect(visibleCardOrders(gameState, record.cardOrders, "runner")).toEqual(
+        {},
+      );
+    }
+    expectVisibleHand(state, initial);
+
+    // Synthetic departure and return: preserve physical membership as well as display order.
     const next = structuredClone(state);
     next.corp.hq = next.corp.hq.filter((id) => id !== a);
+    next.corp.rd.push(a);
+    next.cardInstances[a]!.zone = { side: "corp", zone: "rd" };
     advanceCardOrders(record, next);
     const kept = initial.filter((id) => id !== a);
     expect(record.cardOrders.corp?.instanceIds).toEqual(kept);
+    expectVisibleHand(next, kept);
     record.gameState = next;
     advanceCardOrders(record, state);
     expect(record.cardOrders.corp?.instanceIds).toEqual([...kept, a]);
-    expect(visibleCardOrders(state, record.cardOrders, "runner")).toEqual({});
+    expectVisibleHand(state, [...kept, a]);
   });
 });

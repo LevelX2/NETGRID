@@ -68,6 +68,7 @@ describe("Engine-owned result run count (SP-760)", () => {
       expect(replay.ok).toBe(true);
       expect(replay.actualFinalStateHash).toBe(hashState(state));
       expect(runCountForResult(replay.state)).toBe(2);
+      expect(successes(replay.state)).toBe(0);
     },
   );
 
@@ -83,11 +84,13 @@ describe("Engine-owned result run count (SP-760)", () => {
         action.payload?.serverId === "archives",
       );
       expect(state.run).toBeUndefined();
+      expect(runCountForResult(state)).toBe(count);
       expect(successes(state)).toBe(count);
     }
     const replay = replayEvents(initial, state.eventLog);
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(state));
+    expect(runCountForResult(replay.state)).toBe(2);
     expect(successes(replay.state)).toBe(2);
   });
 

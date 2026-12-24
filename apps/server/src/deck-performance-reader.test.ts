@@ -472,6 +472,13 @@ it("recomputes the same comparison before and after the current match is counted
   recordPerformance(file, { ...current, version: 2 }, origin);
   expect(read().profiles).toEqual(before.profiles);
   recordPerformance(file, current, origin);
+  expect(
+    readDeckPerformance(file, {
+      id: runner.standardDeckId,
+      list: runner,
+      version: runner.version,
+    }).profiles.find((p) => p.controller === "human")!.games,
+  ).toBe(3); // Two eligible older results and one native result, replacing v2.
   recordPerformance(file, portableGame(current), { ...origin, source: "vps" });
   const after = read();
   expect(after).toEqual(read());

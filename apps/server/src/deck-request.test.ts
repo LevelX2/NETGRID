@@ -9,6 +9,11 @@ describe("deck request parsing", () => {
         participantADecks: {
           runnerDeckSnapshotId: "runner-current",
           corpDeckSnapshotId: "corp-current",
+          ownerAccountId: "forged-owner",
+        },
+        participantBDecks: {
+          runnerDeckSnapshotId: "runner-participant-b",
+          corpDeckSnapshotId: "corp-participant-b",
         },
       }),
     ).toEqual({
@@ -16,6 +21,10 @@ describe("deck request parsing", () => {
       participantADecks: {
         runnerDeckSnapshotId: "runner-current",
         corpDeckSnapshotId: "corp-current",
+      },
+      participantBDecks: {
+        runnerDeckSnapshotId: "runner-participant-b",
+        corpDeckSnapshotId: "corp-participant-b",
       },
     });
   });
@@ -25,6 +34,11 @@ describe("deck request parsing", () => {
       deckSelectionFromBody({
         runnerDeckSnapshotId: "runner-legacy",
         corpDeckSnapshotId: "corp-legacy",
+        participantADecks: {
+          runnerDeckSnapshotId: 7,
+          corpDeckSnapshotId: null,
+        },
+        participantBDecks: { ownerAccountId: "forged-owner" },
       }),
     ).toEqual({});
   });

@@ -101,6 +101,11 @@ it("keeps opening action and run snapshots replay-bound after storage hydration"
     const trace = current.aiDecisionTraces!.at(-1)!;
     if (checked.has(trace.decisionIndex)) continue;
     checked.add(trace.decisionIndex);
+    const snapshotId = preActionStateSnapshotId(trace.decisionIndex);
+    const expected = current.stateSnapshots.find(
+      (snapshot) => snapshot.snapshotId === snapshotId,
+    );
+    if (!expected) throw new Error("fixture_decision_snapshot_missing");
     const analysis = await service.storageMaintenanceDecisionAnalysis(
       matchId,
       trace.decisionIndex,
@@ -110,6 +115,8 @@ it("keeps opening action and run snapshots replay-bound after storage hydration"
       `decision ${trace.decisionIndex}, ${trace.selectedActionType}`,
     ).toMatchObject({
       provenance: "reconstructed_from_persisted_decision_sources",
+      actor: trace.side,
+      stateHash: expected.stateHash,
     });
   }
   expect(checked.size).toBeGreaterThan(5);

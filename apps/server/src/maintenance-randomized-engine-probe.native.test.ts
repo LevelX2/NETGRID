@@ -98,19 +98,29 @@ describe("historical randomized ICE selection probes", () => {
 
   it("keeps the same actor for a following ordinary action", () => {
     const { state, request } = checkpoint();
-    const result = probeHistoricalEngineState({
+    const params = {
       state,
       expectedStateHash: hashState(state),
-      actor: "corp",
-      actions: [
-        { randomizedIceInstallSelection: request },
-        { actionId: "cb" },
-      ],
+      actor: "corp" as const,
+    };
+    const selection = { randomizedIceInstallSelection: request };
+    const first = probeHistoricalEngineState({ ...params, actions: [selection] });
+    expect(first.status).toBe("completed");
+    const credit = first.nextLegalActions?.find(
+      (action) => action.type === "gain_credit",
+    );
+    if (!credit) throw new Error("fixture_credit_offer_missing");
+    const result = probeHistoricalEngineState({
+      ...params,
+      actions: [selection, { actionId: credit.actionId }],
     });
     expect(result.status).toBe("completed");
     expect(result.steps).toHaveLength(2);
+    expect(result.steps![0]).toEqual(first.steps![0]);
     expect(result.steps![1]!.randomCounter).toBe(state.randomCounter + 1);
     expect(result.steps![1]!.own.clicks).toBe(state.corp.clicks - 2);
+    expect(result.steps![1]!.own.credits).toBe(first.steps![0]!.own.credits + 1);
+    expect(hashState(state)).toBe(params.expectedStateHash);
   });
 
   it("rejects a foreign actor, ambiguous invocation or invalid current quote", () => {

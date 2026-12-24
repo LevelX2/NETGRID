@@ -44,7 +44,9 @@ describe("maintenance cleanup startup schedule", () => {
     try {
       await listen(handle);
       expect(cleanup).toHaveBeenCalledTimes(1);
-      await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1000 - 1);
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
       expect(cleanup).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();

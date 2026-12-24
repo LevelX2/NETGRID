@@ -1,3 +1,7 @@
+import {
+  PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
+  PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+} from "@netgrid/runtime-data/product-default-decks";
 import { describe, expect, it } from "vitest";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 
@@ -14,6 +18,11 @@ describe("series participant identity", () => {
       const service = new MultiplayerService(storage, {
         tokenSalt: "series-identity",
       });
+      const humanDecks = {
+        runnerDeckSnapshotId:
+          "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
+        corpDeckSnapshotId: "standard_standard_corp_chrome_rush_bureau_1.1.0",
+      };
       const created = await service.createMatch({
         hostSide: "corp",
         mode: "human_corp_vs_runner_ai",
@@ -21,7 +30,17 @@ describe("series participant identity", () => {
         displayName: "Lui",
         seed: "series-identity",
         isPublic: true,
-        settings: { matchFormat, seriesGamesPlanned: 2 },
+        participantADecks: humanDecks,
+        participantBDecks: {
+          runnerDeckSnapshotId: PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+          corpDeckSnapshotId: PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
+        },
+        aiDeckPolicy: "selected",
+        settings: {
+          matchFormat,
+          seriesGamesPlanned: 2,
+          cardPool: "originalset_classic_proteus",
+        },
       });
       const first = await service.loadForTest(created.matchId);
       if (!first?.gameState) throw new Error("Missing test match");
@@ -38,6 +57,23 @@ describe("series participant identity", () => {
       if ("error" in next) throw new Error(next.error.message);
       const second = await service.loadForTest(next.matchId);
       if (!second?.gameState) throw new Error("Missing next test match");
+      const swapped = matchFormat === "two_game_side_swap";
+      expect(next.hostSide).toBe(swapped ? "runner" : "corp");
+      expect(second.match.settings.cardPool).toBe(
+        "originalset_classic_proteus",
+      );
+      expect(second.match.deckSetup).toMatchObject({
+        runnerSnapshotId: swapped
+          ? humanDecks.runnerDeckSnapshotId
+          : PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+        corpSnapshotId: swapped
+          ? PRODUCT_DEFAULT_CORP_SNAPSHOT_ID
+          : humanDecks.corpDeckSnapshotId,
+        assignment: {
+          runnerPlayer: swapped ? "player_a" : "player_b",
+          corpPlayer: swapped ? "player_b" : "player_a",
+        },
+      });
       expect(second.match.participantIdentities).toEqual(
         first.match.participantIdentities,
       );

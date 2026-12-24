@@ -347,6 +347,19 @@ describe("private PvP diagnostics with real match and account services", () => {
       otherMatch.actor.runner,
     );
     expect(other.reference).not.toBe(a.reference);
+    await expect(
+      f.diagnostics.command(
+        {
+          action: "submit",
+          reference: a.reference,
+          scopes: ["full"],
+          recipientId: f.diagnostics.policy.recipientId,
+          policyVersion: f.diagnostics.policy.policyVersion,
+        },
+        otherMatch.actor.runner,
+      ),
+    ).rejects.toThrow("diagnostic_request_rejected");
+    expect(fullReports()).toHaveLength(0);
     const old = await f.loaded();
     const undoRequest = await f.service.requestUndo({
       matchId: f.matchId,

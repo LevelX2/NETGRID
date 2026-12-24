@@ -368,6 +368,12 @@ describe("AccountMatchStatisticsService participant binding", () => {
       cursor: first.nextCursor!,
     });
     expect(second.entries.map((entry) => entry.resultId)).toEqual(["result_2"]);
+
+    const foreign = await statistics.matchHistoryForAccount("other_account", {
+      limit: 1,
+      cursor: first.nextCursor!,
+    });
+    expect(foreign.entries.map((entry) => entry.resultId)).toEqual(["other"]);
   });
 
   it("aggregates and keyset-paginates a large SQLite ledger without loading the full account history", async () => {

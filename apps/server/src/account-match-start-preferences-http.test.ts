@@ -158,6 +158,16 @@ describe("account match-start preferences HTTP API", () => {
         ).json(),
       ).toMatchObject({ preferences: { countdownSeconds: 5 } });
 
+      const untouchedBeta = await fetch(
+        `${baseUrl}/api/account/match-start-preferences`,
+        { headers: { cookie: beta.cookie } },
+      );
+      expect(untouchedBeta.status).toBe(200);
+      expect(await untouchedBeta.json()).toEqual({
+        preferences: null,
+        invalidDeckSlots: [],
+      });
+
       const betaAttempt = await fetch(
         `${baseUrl}/api/account/match-start-preferences`,
         {

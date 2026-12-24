@@ -60,6 +60,37 @@ describe("server update admission ownership", () => {
     await expect(gate.run(async () => "resumed")).resolves.toBe("resumed");
   });
 
+  it.each([false, true])(
+    "requires explicit permission to suspend active matches (%s)",
+    async (allowSuspension) => {
+      const gate = new UpdateAdmission();
+      const activeMatches = 2;
+      const admission = await gate.prepare(
+        owner,
+        async () => activeMatches,
+        30_000,
+        allowSuspension,
+      );
+      expect(admission).toEqual({
+        updateAllowed: allowSuspension,
+        activeMatchCount: activeMatches,
+      });
+      let executed = false;
+      const work = async () => {
+        executed = true;
+      };
+      if (allowSuspension) {
+        await expect(gate.run(work)).rejects.toMatchObject({
+          code: "update_preparing",
+        });
+        expect(executed).toBe(false);
+        gate.cancel(owner);
+      }
+      await gate.run(work);
+      expect(executed).toBe(true);
+    },
+  );
+
   it("keeps an empty server reserved until its exact owner cancels", async () => {
     const gate = new UpdateAdmission();
     await expect(gate.prepare(owner, async () => 0)).resolves.toEqual({

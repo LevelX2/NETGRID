@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { once } from "node:events";
+import { WebSocket } from "ws";
+import type { ApiServerWireMessage } from "@netgrid/shared";
 import { createNetgridHttpServer } from "./http-server";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 import { SqliteMatchStorage } from "./storage-sqlite";
@@ -587,42 +590,92 @@ describe("series intermission", () => {
     expect(await service.listLobbyDeadlines()).toEqual([]);
   });
 
-  it("lets the waiting player concede, rejects foreign sessions and preserves the first result", async () => {
+  it("lets the waiting player concede and delivers the preserved first result to the other seat", async () => {
     const service = new MultiplayerService(new InMemoryMatchStorage());
     const { next, a, matchId } = await startWait(service);
     expect((await service.forfeitBetweenGames(next.matchId, a)).result.ok).toBe(
       false,
     );
-    expect(
-      await service.forfeitBetweenGames(next.matchId, {
-        side: next.hostSide,
-        sessionToken: next.hostSessionToken,
-      }),
-    ).toMatchObject({
-      result: {
+    const handle = createNetgridHttpServer(service);
+    let watching: WebSocket | undefined;
+    try {
+      await new Promise<void>((resolve) =>
+        handle.server.listen(0, "127.0.0.1", resolve),
+      );
+      const address = handle.server.address();
+      if (!address || typeof address === "string")
+        throw new Error("Missing test server address");
+      const peer = (watching = new WebSocket(
+        `ws://127.0.0.1:${address.port}/ws`,
+      ));
+      let peerView: Extract<ApiServerWireMessage, { type: "state_update" }>["payload"];
+      peer.on("message", (raw) => {
+        const message = JSON.parse(raw.toString()) as ApiServerWireMessage;
+        if (
+          message.type === "state_update" &&
+          message.payload.matchId === matchId &&
+          message.payload.side === a.side
+        )
+          peerView = message.payload;
+      });
+      await once(peer, "open");
+      peer.send(JSON.stringify({
+        type: "join_match",
+        payload: { matchId, ...a },
+      }));
+      await vi.waitFor(() =>
+        expect(peerView).toMatchObject({
+          resultSummary: {
+            winner: "corp",
+            series: { status: "between_games", nextAvailable: true },
+          },
+        }),
+      );
+
+      const response = await fetch(
+        `http://127.0.0.1:${address.port}/api/matches/${next.matchId}/forfeit`,
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${next.hostSessionToken}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ side: next.hostSide, scope: "between_games" }),
+        },
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        ok: true,
         actorPayload: {
+          matchId: next.matchId,
           matchStatus: "cancelled",
           lifecycleResult: {
             reason: "series_forfeit",
             actorSide: next.hostSide,
           },
         },
-      },
-    });
-    expect(
-      await service.bootstrap(matchId, a.side, a.sessionToken),
-    ).toMatchObject({
-      resultSummary: {
-        winner: "corp",
-        series: {
-          seriesDecision: "forfeit",
-          viewerSeriesOutcome: "won",
-          nextAvailable: false,
-        },
-      },
-    });
-    expect(await service.listRecentGameResults()).toMatchObject([
-      { decision: "forfeit", outcome: "player_a", gamesPlayed: 1 },
-    ]);
+      });
+      await vi.waitFor(() =>
+        expect(peerView).toMatchObject({
+          matchId,
+          side: a.side,
+          resultSummary: {
+            winner: "corp",
+            series: {
+              status: "finished",
+              seriesDecision: "forfeit",
+              viewerSeriesOutcome: "won",
+              nextAvailable: false,
+            },
+          },
+        }),
+      );
+      expect(await service.listRecentGameResults()).toMatchObject([
+        { decision: "forfeit", outcome: "player_a", gamesPlayed: 1 },
+      ]);
+    } finally {
+      watching?.terminate();
+      await handle.close();
+    }
   });
 });

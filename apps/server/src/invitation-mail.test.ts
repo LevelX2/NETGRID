@@ -134,14 +134,24 @@ describe("invitation SMTP", () => {
         ["fr", "Activer mon compte"],
       ] as const) {
         const mail = configuredInvitationMailer(cfg, settings)!;
+        const email = `player-${locale}@example.org`;
+        const beforeCommands = commands.length;
+        const beforeCaptures = captures.length;
         await mail({
-          email: "player@example.org",
+          email,
           locale,
           inviteToken: token,
           expiresAt: null,
         });
+        expect(
+          commands
+            .slice(beforeCommands)
+            .filter((line) => line.startsWith("RCPT TO:")),
+        ).toEqual([`RCPT TO:<${email}>`]);
+        expect(captures).toHaveLength(beforeCaptures + 1);
         const msg = captures.at(-1)!.replace(/=\r\n/g, "").replace(/=3D/g, "=");
         expect(msg).toContain("From: NETGRID <einladung@example.org>");
+        expect(msg).toContain(`\r\nTo: ${email}\r\n`);
         expect(msg).toContain("multipart/alternative");
         expect(msg).toContain("text/plain");
         expect(msg).toContain("text/html");

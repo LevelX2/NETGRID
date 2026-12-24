@@ -293,21 +293,43 @@ describe("AccountSessionService", () => {
       seed: "account-session-boundary",
     });
     if (!created.playerView) throw new Error("Missing active player view");
-    const actionId = created.playerView.legalActions[0]?.actionId ?? "draw";
-
-    const denied = await matchService.submitAction({
+    const before = await matchService.loadForTest(created.matchId);
+    const choice = before?.gameState.pendingChoice;
+    const action = created.playerView.legalActions.find(
+      (offer) => offer.type === "resolve_choice",
+    );
+    if (!before || !choice || !action)
+      throw new Error("Missing bound setup action");
+    const request = {
       matchId: created.matchId,
-      side: "runner",
-      sessionToken: accountSession.sessionToken,
-      actionId,
+      side: "runner" as const,
+      actionId: action.actionId,
       clientKnownMatchVersion: created.matchVersion,
       clientKnownStateVersion: created.playerView.stateVersion,
+      selectedChoices: {
+        choiceId: choice.choiceId,
+        selectedOptionIds: ["keep"],
+      },
       idempotencyKey: "account-session-token-is-not-match-session",
+    };
+    const denied = await matchService.submitAction({
+      ...request,
+      sessionToken: accountSession.sessionToken,
     });
 
     expect(denied.ok).toBe(false);
     if (!denied.ok) expect(denied.error.code).toBe("unauthorized");
     expect(JSON.stringify(denied)).not.toContain(accountSession.sessionToken);
+    expect(await matchService.loadForTest(created.matchId)).toEqual(before);
+
+    const accepted = await matchService.submitAction({
+      ...request,
+      sessionToken: created.hostSessionToken,
+    });
+    expect(accepted).toMatchObject({
+      ok: true,
+      receipt: { stateVersionAfter: before.gameState.stateVersion + 1 },
+    });
     expect(JSON.stringify(created)).not.toMatch(
       /acct_boundary|account-session-cannot-play|sessionTokenHash|accountId/,
     );

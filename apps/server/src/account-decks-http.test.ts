@@ -206,12 +206,40 @@ describe("account deck HTTP API", () => {
         ).status,
       ).toBe(409);
 
-      const current = (await (
-        await fetch(
-          `${baseUrl}/api/account/decks/${copiedPayload.deck.cloudDeckId}`,
-          { headers: { cookie: alpha.cookie } },
-        )
-      ).json()) as { deck: { deck: Record<string, unknown> } };
+      const deckUrl = `${baseUrl}/api/account/decks/${copiedPayload.deck.cloudDeckId}`;
+      const readOwnDeck = async () => {
+        const response = await fetch(deckUrl, {
+          headers: { cookie: alpha.cookie },
+        });
+        expect(response.status).toBe(200);
+        return (await response.json()) as {
+          deck: { deckVersion: number; deck: Record<string, unknown> };
+        };
+      };
+      const current = await readOwnDeck();
+      const foreignUpdate = await fetch(deckUrl, {
+        method: "PUT",
+        headers: authHeaders(beta),
+        body: JSON.stringify({
+          expectedVersion: current.deck.deckVersion,
+          deck: { ...current.deck.deck, name: "Fremder Schreibversuch" },
+        }),
+      });
+      expect(foreignUpdate.status).toBe(404);
+      const invalidCardUpdate = await fetch(deckUrl, {
+        method: "PUT",
+        headers: authHeaders(alpha),
+        body: JSON.stringify({
+          expectedVersion: current.deck.deckVersion,
+          deck: {
+            ...current.deck.deck,
+            name: "Ungültige Teilübernahme",
+            cards: [...standard.cards, { cardId: 0, quantity: 1 }],
+          },
+        }),
+      });
+      expect(invalidCardUpdate.status).toBe(400);
+      expect(await readOwnDeck()).toEqual(current);
       const invalid = await fetch(
         `${baseUrl}/api/account/decks/${copiedPayload.deck.cloudDeckId}`,
         {
@@ -242,6 +270,12 @@ describe("account deck HTTP API", () => {
       expect(updated.status).toBe(200);
       expect(await updated.json()).toMatchObject({
         deck: { deck: { iconId: "Vault" } },
+      });
+      expect(await readOwnDeck()).toMatchObject({
+        deck: {
+          deckVersion: current.deck.deckVersion + 1,
+          deck: { name: "Alpha überarbeitet", iconId: "Vault" },
+        },
       });
       expect(
         (

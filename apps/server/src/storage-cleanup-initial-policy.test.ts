@@ -46,7 +46,35 @@ describe("installed-product cleanup initialization", () => {
       });
       const result = await storage.runMaintenanceCleanupPolicy(now);
       expect(result.applyResult?.deletedMatchIds).toEqual(["old"]);
-      expect(db.prepare("SELECT count(*) AS n FROM matches").get()?.n).toBe(3);
+      const remaining = () =>
+        db
+          .prepare(
+            "SELECT match_id,status,updated_at,record_json FROM matches ORDER BY match_id",
+          )
+          .all();
+      const protectedJson = JSON.stringify({
+        match: { retentionProtection: { protected: true } },
+      });
+      expect(remaining()).toEqual([
+        {
+          match_id: "live",
+          status: "active",
+          updated_at: old,
+          record_json: '{"match":{}}',
+        },
+        {
+          match_id: "protected",
+          status: "finished",
+          updated_at: old,
+          record_json: protectedJson,
+        },
+        {
+          match_id: "recent",
+          status: "finished",
+          updated_at: young,
+          record_json: '{"match":{}}',
+        },
+      ]);
       expect(
         Number(db.prepare("PRAGMA freelist_count").get()?.freelist_count),
       ).toBeGreaterThan(0);
@@ -57,6 +85,26 @@ describe("installed-product cleanup initialization", () => {
         (await storage.runMaintenanceCleanupPolicy(now)).skippedReason,
       ).toBe("no_matches");
       expect(db.prepare("PRAGMA freelist_count").get()?.freelist_count).toBe(0);
+      expect(remaining()).toEqual([
+        {
+          match_id: "live",
+          status: "finished",
+          updated_at: young,
+          record_json: '{"match":{}}',
+        },
+        {
+          match_id: "protected",
+          status: "finished",
+          updated_at: old,
+          record_json: protectedJson,
+        },
+        {
+          match_id: "recent",
+          status: "finished",
+          updated_at: young,
+          record_json: '{"match":{}}',
+        },
+      ]);
     } finally {
       db.close();
       storage.close();

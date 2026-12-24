@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { ApiMatchCardPool } from "@netgrid/shared";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { validateClassicFormats } from "@netgrid/decks";
+import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
 import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
 import {
   AccountDeckService,
   InMemoryAccountDeckStorage,
 } from "./account-decks";
+import { resolveParticipantDeckPair } from "./deck-setup";
 
 const cardsById = createRuntimeCardsById();
 const trq = standardDeckCatalogData.decks.filter((deck) =>
@@ -88,6 +90,46 @@ describe("TRQ standard decks", () => {
       true,
       false,
     ]);
+    const runner = service.standardSnapshot("standard_runner_trq16_a6_2");
+    const corp = service.standardSnapshot(panzer.standardDeckId);
+    const matchRules = {
+      cardPool: "originalset_classic_proteus",
+      rulesFormatId: "revised_constructed",
+    } as const;
+    const pair = {
+      runnerDeckSnapshotId: runner.deckSnapshotId,
+      corpDeckSnapshotId: corp.deckSnapshotId,
+    };
+    expect(() =>
+      resolveParticipantDeckPair(
+        { ...pair, corpDeckSnapshotId: runner.deckSnapshotId },
+        matchRules,
+      ),
+    ).toThrow("deck_snapshot_wrong_side");
+    const bound = resolveParticipantDeckPair(pair, matchRules);
+    const state = createGameAfterSetup({
+      seed: "trq16-native-pair",
+      rulesFormatId: matchRules.rulesFormatId,
+      runnerDeck: bound.runnerDeck,
+      corpDeck: bound.corpDeck,
+    });
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    for (const [side, snapshot] of [
+      ["runner", runner],
+      ["corp", corp],
+    ] as const) {
+      const actual = Object.values(state.cardInstances)
+        .filter(
+          (card) => card.owner === side && card.instanceId !== state[side].identity,
+        )
+        .map((card) => card.definitionId)
+        .sort((a, b) => a - b);
+      const expected = snapshot.cards
+        .flatMap(({ cardId, quantity }) => Array<number>(quantity).fill(cardId))
+        .sort((a, b) => a - b);
+      expect(actual).toEqual(expected);
+    }
+
     const wall = trq.find(
       (deck) => deck.standardDeckId === "standard_corp_trq25_p4l_1",
     )!;

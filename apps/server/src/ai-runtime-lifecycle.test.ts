@@ -210,17 +210,28 @@ describe("server-owned AI runtime lifetime", () => {
         (a) => a.type === "gain_credit",
       );
       if (!action) throw new Error("Missing human main action");
-      const result = await f.service.submitAction({
+      const request = {
         ...game.auth,
         actionId: action.actionId,
         clientKnownMatchVersion: payload.matchVersion,
         clientKnownStateVersion: payload.playerView.stateVersion,
         idempotencyKey: "terminal-engine-action",
-      });
-      expect(result.ok).toBe(true);
-      expect((await f.storage.load(game.created.matchId))?.match.status).toBe(
-        "finished",
+      };
+      const result = await f.service.submitAction(request);
+      if (!result.ok) throw new Error(result.error.code);
+      const ended = await f.storage.load(game.created.matchId);
+      expect(ended?.match.status).toBe("finished");
+      expect(ended?.gameState?.stateVersion).toBe(
+        payload.playerView.stateVersion + 1,
       );
+
+      const repeated = await f.service.submitAction(request);
+      expect(repeated).toMatchObject({ ok: true, receipt: result.receipt });
+      const after = await f.storage.load(game.created.matchId);
+      expect(after?.gameState?.stateVersion).toBe(
+        ended?.gameState?.stateVersion,
+      );
+      expect(after?.gameState?.eventLog).toEqual(ended?.gameState?.eventLog);
       expect(
         residentPlanPortfolioSnapshot(f.inputs.get(game.created.matchId)!),
       ).toBeUndefined();

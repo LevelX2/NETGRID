@@ -2,6 +2,7 @@ import { once } from "node:events";
 import type { Socket } from "node:net";
 import { describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
+import { getPlayerView } from "@netgrid/engine";
 import { createNetgridHttpServer } from "./http-server";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 
@@ -107,9 +108,26 @@ describe("WebSocket view compression", () => {
         expect(negotiated.extensions).toBe(enabled ? "permessage-deflate" : "");
         expect(negotiated.compressed).toBe(Boolean(enabled));
         expect(negotiated.json).toEqual(plain.json);
+        const current = getPlayerView(record.gameState!, side, {
+          publicEventLimit: 0,
+        });
         expect(negotiated.view).toMatchObject({
           matchId: host.matchId,
           side,
+          playerView: {
+            side,
+            stateVersion: current.stateVersion,
+            own: {
+              gripOrHq: JSON.parse(JSON.stringify(current.own.gripOrHq)),
+              credits: current.own.credits,
+              clicks: current.own.clicks,
+              stackOrRdCount: current.own.stackOrRdCount,
+            },
+            opponent: {
+              handCount: current.opponent.handCount,
+              deckCount: current.opponent.deckCount,
+            },
+          },
         });
         expect(negotiated.json).not.toContain(hiddenToken);
         if (enabled) expect(negotiated.wireBytes).toBeLessThan(plain.wireBytes);

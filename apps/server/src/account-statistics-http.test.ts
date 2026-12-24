@@ -264,6 +264,16 @@ describe("private account statistics HTTP API", () => {
       expect(
         await accountStatistics.seriesResultsForAccount(auth.account.accountId),
       ).toEqual([]);
+      const survivingHistory = await fetch(
+        `${baseUrl}/api/account/match-history?limit=1`,
+        { headers: { cookie: secondCookie } },
+      );
+      expect(survivingHistory.status).toBe(200);
+      expect(await survivingHistory.json()).toMatchObject({
+        entries: [
+          { matchId: secondCreated.matchId, side: "corp", outcome: "loss" },
+        ],
+      });
     } finally {
       await handle.close();
     }

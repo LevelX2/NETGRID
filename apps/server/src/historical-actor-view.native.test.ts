@@ -44,10 +44,14 @@ it("keeps the accessed copy after an earlier root leaves without exposing a thir
   access();
   const ai = () => nativeInput(s, "runner");
   const snapshot = () => historicalActorView(s, "runner", ai());
+  const accessInput = ai();
   expect(snapshot().run?.agendaImpactQuote?.sourceCardInstanceId).toBe(second);
   expect(getPlayerView(s, "runner").run?.agendaImpactQuote).toBeUndefined();
   decline();
   expect(s.run).toBeUndefined();
+  expect(() => historicalActorView(s, "runner", accessInput)).toThrow(
+    "ai_trace_runner_view_binding_mismatch",
+  );
   const root = () => snapshot().servers.find((v) => v.id === "r1")!.root;
   expect(root()[1]).toMatchObject({
     instanceId: second,

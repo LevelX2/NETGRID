@@ -148,6 +148,38 @@ describe("SQLite maintenance match sizes", () => {
         summary.tableSizes.find((table) => table.key === "ai_decision_traces")!
           .approximatePayloadBytes,
       ).toBe(Buffer.byteLength(largeTracePayload));
+
+      const other = await matches.createMatch({ hostSide: "corp" });
+      const otherEnginePayload = "andere Partie 🃏";
+      database
+        .prepare(
+          "INSERT INTO engine_events (match_id, event_id, event_index, event_json) VALUES (?, ?, ?, ?)",
+        )
+        .run(other.matchId, 2, 1, otherEnginePayload);
+      const entries = await storage.maintenanceMatches();
+      expect(new Set(entries.map((match) => match.matchId))).toEqual(
+        new Set([created.matchId, other.matchId]),
+      );
+      expect(
+        entries.find((match) => match.matchId === created.matchId)!.sizes,
+      ).toEqual(entry!.sizes);
+      const otherEngineBytes = (
+        database
+          .prepare("SELECT event_json FROM engine_events WHERE match_id = ?")
+          .all(other.matchId) as Array<{ event_json: string }>
+      ).reduce((sum, row) => sum + Buffer.byteLength(row.event_json), 0);
+      expect(otherEngineBytes).toBeGreaterThanOrEqual(
+        Buffer.byteLength(otherEnginePayload),
+      );
+      expect(
+        entries.find((match) => match.matchId === other.matchId)!.sizes
+          .engineEventBytes,
+      ).toBe(otherEngineBytes);
+      expect(
+        (await storage.maintenanceSummary()).tableSizes.find(
+          (table) => table.key === "engine_events",
+        )!.approximatePayloadBytes,
+      ).toBe(engineBytes + otherEngineBytes);
     } finally {
       database.close();
       matches.closeStorage();

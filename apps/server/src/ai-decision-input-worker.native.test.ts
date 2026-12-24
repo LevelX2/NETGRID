@@ -55,6 +55,14 @@ async function play(workers?: AiDecisionWorkerPool, maestro = false) {
       if (!result.ok) throw new Error(result.error.code);
       const record = (await service.loadForTest(match.matchId))!;
       const state = record.gameState!;
+      const trace = record.aiDecisionTraces!.at(-1)!;
+      const event = state.eventLog.at(-1)!;
+      expect(trace.eventId).toBe(event.eventId);
+      expect(event.privatePayload?.[trace.side]?.action).toMatchObject({
+        actionId: trace.selectedActionId,
+        side: trace.side,
+        clientKnownStateVersion: event.stateVersionBefore,
+      });
       steps.push({
         // Match identities are random, the game itself is bound to the seed.
         game: { ...state, matchId: "", eventLog: [] },
@@ -62,7 +70,7 @@ async function play(workers?: AiDecisionWorkerPool, maestro = false) {
           event.publicPayload.actor,
           event.publicPayload.actionType,
         ]),
-        trace: record.aiDecisionTraces!.at(-1)!.selectedActionType,
+        trace: trace.selectedActionType,
       });
       expect(record.eventLog.at(-1)?.stateHashAfter).toBe(hashState(state));
     }
@@ -117,7 +125,11 @@ describe("AI input in the decision worker", () => {
       expect(input).toEqual(structuredClone(ai.runAiDecisionInputJob(job)));
       ai.releaseAiMatchRuntime(job.state.matchId);
     }
-    for (const input of workers.planned) {
+    for (const [index, input] of workers.planned.entries()) {
+      const { job, input: builtInput } = workers.built[index]!;
+      expect(input.matchId).toBe(job.state.matchId);
+      expect(input.playerView).toEqual(builtInput.playerView);
+      expect(input.legalActions).toEqual(builtInput.legalActions);
       expect(assertAiInputIsSideSafe(input)).toBe(true);
       const serialized = JSON.stringify(input);
       expect(serialized).not.toContain('"cardInstances"');

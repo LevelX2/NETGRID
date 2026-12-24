@@ -2,9 +2,11 @@ import { expect, it } from "vitest";
 import { createRuntimeCardPool } from "@netgrid/catalog";
 import { validateEditableDeck } from "@netgrid/decks";
 import { toPublicEventForSide } from "@netgrid/engine";
+import type { PlayerView } from "@netgrid/shared";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 import {
   hostOperations,
+  NIGHT,
   playOffers,
   score,
   vaultPosition,
@@ -101,31 +103,54 @@ it("reconnects each side through the multiplayer service without exposing the st
   const record = (await storage.load(created.matchId))!;
   const f = vaultPosition(6, "reconnect");
   f.state.matchId = created.matchId;
-  const sealed = hostOperations(score(f.state, f.vault), [f.archives]);
-  record.match.status = "active";
-  record.gameState = sealed;
-  record.eventLog = sealed.eventLog.map((event) => ({
-    eventId: event.eventId,
-    matchId: created.matchId,
-    stateVersionBefore: event.stateVersionBefore,
-    stateVersionAfter: event.stateVersionAfter,
-    stateHashAfter: event.stateHashAfter,
-    publicPayload: toPublicEventForSide(event, "runner"),
-    privatePayloadLocalOnly: true,
-    hiddenInfoBarrier: true,
-  }));
-  await storage.save(JSON.parse(JSON.stringify(record)));
+  const pending = score(f.state, f.vault);
+  const sealed = hostOperations(pending, [f.archives]);
+  const saveSnapshot = async (state: typeof sealed) => {
+    record.match.status = "active";
+    record.gameState = state;
+    record.eventLog = state.eventLog.map((event) => ({
+      eventId: event.eventId,
+      matchId: created.matchId,
+      stateVersionBefore: event.stateVersionBefore,
+      stateVersionAfter: event.stateVersionAfter,
+      stateHashAfter: event.stateHashAfter,
+      publicPayload: toPublicEventForSide(event, "runner"),
+      privatePayloadLocalOnly: true,
+      hiddenInfoBarrier: true,
+    }));
+    await storage.save(JSON.parse(JSON.stringify(record)));
+  };
+  const runnerSession = {
+    side: "runner" as const,
+    sessionToken: joined.sessionToken,
+    reconnectToken: joined.reconnectToken,
+  };
+  const hostedOperationIds = (view: Pick<PlayerView, "publicEvents">) =>
+    view.publicEvents.flatMap(({ publicPayload }) =>
+      typeof publicPayload.scoredAgendaHostedOperationDefinitionIds === "string"
+        ? publicPayload.scoredAgendaHostedOperationDefinitionIds.split(",")
+        : [],
+    );
+
+  await saveSnapshot(pending);
+  const before = await new MultiplayerService(storage, options).reconnectMatch(
+    created.matchId,
+    runnerSession,
+  );
+  if ("error" in before) throw Error(before.error.message);
+  if (!before.playerView) throw new Error("Missing active player view");
+  expect(before.playerView.stateVersion).toBe(pending.stateVersion);
+  expect(hostedOperationIds(before.playerView)).not.toContain(String(NIGHT));
+  expect(JSON.stringify(before.playerView)).not.toContain(f.archives);
+
+  await saveSnapshot(sealed);
   const service = new MultiplayerService(storage, options);
   const corp = await service.reconnectMatch(created.matchId, {
     side: "corp",
     sessionToken: created.hostSessionToken,
     reconnectToken: created.hostReconnectToken,
   });
-  const runner = await service.reconnectMatch(created.matchId, {
-    side: "runner",
-    sessionToken: joined.sessionToken,
-    reconnectToken: joined.reconnectToken,
-  });
+  const runner = await service.reconnectMatch(created.matchId, runnerSession);
   if ("error" in corp) throw Error(corp.error.message);
   if ("error" in runner) throw Error(runner.error.message);
   if (!corp.playerView) throw new Error("Missing active player view");
@@ -145,10 +170,8 @@ it("reconnects each side through the multiplayer service without exposing the st
   );
   expect(JSON.stringify(runner.playerView)).not.toContain(f.archives);
   expect(JSON.stringify(runner.playerView)).not.toContain(f.hq);
-  expect(
-    runner.playerView.publicEvents.at(-1)?.publicPayload
-      .scoredAgendaHostedOperationDefinitionIds,
-  ).toBe("507");
+  expect(runner.playerView.stateVersion).toBe(sealed.stateVersion);
+  expect(hostedOperationIds(runner.playerView)).toEqual([String(NIGHT)]);
   expect(corp.playerView.legalActions).toContainEqual(
     expect.objectContaining({
       actionId: playOffers(sealed, f.archives)[0]!.actionId,

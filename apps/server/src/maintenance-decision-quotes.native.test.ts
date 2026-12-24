@@ -157,6 +157,21 @@ it("reconstructs the same terminal Punish owner as the real Engine-backed runtim
   const selected = chooseAiAction(reconstructed);
   expect(selected.actionId).toBe(live.actionId);
   expect(selected.fallbackUsed).toBe(false);
+  const sourceHash = hashState(state);
+  // Four damage against three cards must actually finish this branch.
+  expect(state.runner.grip).toHaveLength(3);
+  const terminal = applyAction(structuredClone(state), {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: selected.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!terminal.ok) throw new Error(terminal.error.code);
+  expect(terminal.state).toMatchObject({
+    winner: "corp",
+    gameEndReason: "flatline",
+  });
+  expect(hashState(state)).toBe(sourceHash);
   const plan = selected.decisionDebug?.planFirstDecision;
   expect(plan).toMatchObject({
     rootPlanInstanceId: live.decisionDebug?.planFirstDecision?.rootPlanInstanceId,

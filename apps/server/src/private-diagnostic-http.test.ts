@@ -361,6 +361,12 @@ it
       const failure = (await failed.json()) as {
         error: { diagnosticCode: string };
       };
+      const failureBody = JSON.stringify(failure);
+      expect(failureBody).not.toMatch(
+        /PRIVATE_HIDDEN_SEED|PRIVATE_RAW_ERROR_DO_NOT_EXPORT|PRIVATE_IDEMPOTENCY_MARKER/,
+      );
+      expect(failureBody).not.toContain(privateDisplayName);
+      expect(failureBody).not.toContain(created.hostSessionToken);
       const automatic = service.privateDiagnosticFailureContext(
         created.matchId,
         failure.error.diagnosticCode,
