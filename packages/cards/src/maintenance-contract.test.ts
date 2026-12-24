@@ -164,7 +164,14 @@ describe("ordinary maintenance without access protection", () => {
   it("accepts the shared repair contract for a normal Corp root card", () => {
     const candidate = JSON.parse(JSON.stringify(maintenanceSpec)) as CardSpec;
     delete candidate.engine.maintenance!.accessProtection;
-    expect(() => finalizeCardSpec(candidate)).not.toThrow();
+    const finalized = finalizeCardSpec(candidate);
+    const projected = projectCardSpecImplementation(
+      projectEngineCard(finalized, cardSectionFingerprints(finalized)),
+      finalized,
+    );
+    expect(projected.maintenance).toEqual({
+      repair: { actions: 1, credits: 2, timing: "owner_main_outside_run" },
+    });
   });
   it("accepts an installed Runner hardware contract without inventing a Corp ability", async () => {
     const { cardSpec: hardware } =
@@ -178,8 +185,14 @@ describe("ordinary maintenance without access protection", () => {
         },
       },
     };
-    expect(
-      finalizeCardSpec(candidate).engine.maintenance?.accessProtection,
-    ).toBeUndefined();
+    const finalized = finalizeCardSpec(candidate);
+    expect(finalized.engine.maintenance?.accessProtection).toBeUndefined();
+    const projected = projectCardSpecImplementation(
+      projectEngineCard(finalized, cardSectionFingerprints(finalized)),
+      finalized,
+    );
+    expect(projected.maintenance).toEqual({
+      repair: { actions: 1, credits: 1, timing: "owner_main_outside_run" },
+    });
   });
 });

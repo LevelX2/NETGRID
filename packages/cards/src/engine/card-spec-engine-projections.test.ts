@@ -437,10 +437,18 @@ describe("CardSpec engine projection", () => {
       unconditionalProjection.subroutines?.[0]
         ?.runFutureStrengthCancelPaymentAmount,
     ).toBeUndefined();
+    // Coyote's printed cancellation price is two credits, not just any positive amount.
     expect(
       conditionalProjection.subroutines?.[0]
         ?.runFutureStrengthCancelPaymentAmount,
-    ).toBeGreaterThan(0);
+    ).toBe(2);
+    // A view from the other ICE must not be used to project Coyote's printed rules.
+    expect(() =>
+      projectEngineCardDefinition(unconditional!, conditionalSpec!),
+    ).toThrow("card_spec_projection_definition_mismatch");
+    expect(() =>
+      projectCardSpecImplementation(unconditional!, conditionalSpec!),
+    ).toThrow("card_spec_projection_definition_mismatch");
 
     const strengthSubroutine = conditional!.engine.printedSubroutines?.[0];
     expect(strengthSubroutine?.kind).toBe("run_duration_ice_strength");

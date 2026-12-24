@@ -16,21 +16,43 @@ type Card = {
   title: Partial<Record<Language, string>>;
 } & Partial<Record<Language, Edition>>;
 
+const identity = (card: { cardId: number; printingId: string }) =>
+  `${card.cardId}:${card.printingId}`;
+
 describe("browser display assets", () => {
   it("retains every active collection, card, title and language binding", () => {
-    expect(fullCardImageCollections.map((c) => c.assetDirectory)).toEqual(
-      productionCollections.map((c) => c.assetDirectory),
+    const browserCollectionsByDirectory = new Map(
+      fullCardImageCollections.map((collection) => [
+        collection.assetDirectory,
+        collection,
+      ]),
     );
-    for (const [index, production] of productionCollections.entries()) {
-      const browser = fullCardImageCollections[index]!;
+    expect(
+      fullCardImageCollections.map((c) => c.assetDirectory).sort(),
+    ).toEqual(productionCollections.map((c) => c.assetDirectory).sort());
+    expect(browserCollectionsByDirectory.size).toBe(
+      fullCardImageCollections.length,
+    );
+    for (const production of productionCollections) {
+      const browser = browserCollectionsByDirectory.get(
+        production.assetDirectory,
+      )!;
       expect(browser.data.schemaVersion).toBe(production.data.schemaVersion);
       expect(browser.data.imageFormat).toBe(production.data.imageFormat);
-      expect(browser.data.cards.map((card) => card.cardId)).toEqual(
-        production.data.cards.map((card) => card.cardId),
+      const browserByIdentity = new Map(
+        browser.data.cards.map((card) => [identity(card), card]),
       );
-      for (const [cardIndex, source] of production.data.cards.entries()) {
+      expect(
+        browser.data.cards.map(identity).sort(),
+        production.assetDirectory,
+      ).toEqual(production.data.cards.map(identity).sort());
+      expect(browserByIdentity.size, production.assetDirectory).toBe(
+        browser.data.cards.length,
+      );
+      for (const source of production.data.cards) {
         const card: Card = source;
-        const projected: Card = browser.data.cards[cardIndex]!;
+        const projected: Card = browserByIdentity.get(identity(card))!;
+        expect(projected.cardId).toBe(card.cardId);
         expect(projected.printingId).toBe(card.printingId);
         expect(projected.title).toEqual(card.title);
         for (const language of ["de", "en", "fr"] as const) {
@@ -59,7 +81,16 @@ describe("browser display assets", () => {
   });
 
   it("retains German display lookups without artwork prompts or source rules", () => {
-    expect(localizedDeCardSkinData.cards).toEqual(
+    const localizedByIdentity = (
+      left: { cardId: number; printingId: string },
+      right: { cardId: number; printingId: string },
+    ) => identity(left).localeCompare(identity(right));
+    expect(new Set(localizedDeCardSkinData.cards.map(identity)).size).toBe(
+      localizedDeCardSkinData.cards.length,
+    );
+    expect(
+      [...localizedDeCardSkinData.cards].sort(localizedByIdentity),
+    ).toEqual(
       productionLocalizedCards.cards
         .filter((card) => card.displayOnly)
         .map((card) => ({
@@ -68,7 +99,8 @@ describe("browser display assets", () => {
           displayOnly: card.displayOnly,
           localizedTitle: card.localizedTitle,
           rendered: { full: card.rendered.full },
-        })),
+        }))
+        .sort(localizedByIdentity),
     );
   });
 });

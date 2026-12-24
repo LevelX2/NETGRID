@@ -1,4 +1,5 @@
 import { CLASSIC_FORMAT_PROFILES } from "./index";
+import { isApiMatchCardPool } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import snapshotData from "../../../data/card-import/card-snapshot-0.5.json";
@@ -300,6 +301,20 @@ describe("deck validation and snapshots", () => {
     ).toBe(true);
 
     for (const entry of entries) {
+      // The persisted modern pool tokens describe the actual match choice.
+      // Legacy profile-version strings are not API pool tokens.
+      const matchCardPool = isApiMatchCardPool(entry.cardPoolVersion)
+        ? entry.cardPoolVersion
+        : undefined;
+      if (!entry.source.periodical) {
+        const curated = localCuration.entries.find(
+          (candidate) => candidate.standardDeckId === entry.standardDeckId,
+        );
+        expect(curated).toMatchObject({
+          side: entry.side,
+          classification: "standard",
+        });
+      }
       const profile = profiles.find(
         (candidate) => candidate.profileId === entry.formatProfileId,
       );
@@ -328,6 +343,7 @@ describe("deck validation and snapshots", () => {
       const validation = validateEditableDeck(deck, {
         cardsById: runtimeCardsById,
         profile: profile!,
+        ...(matchCardPool ? { matchCardPool } : {}),
       });
       expect(
         validation.errors,
@@ -343,9 +359,9 @@ describe("deck validation and snapshots", () => {
   it("preserves Panzer Division and trades part of its lease package for mixed ICE and income", () => {
     const decks = standardDeckCatalogData.decks;
     const original = decks.find((deck) =>
-      deck.name.endsWith("Panzer Division"),
+      deck.standardDeckId === "standard_corp_trq16_a6_1",
     )!;
-    const variant = decks.find((deck) => deck.name === "Panzerverbund")!;
+    const variant = decks.find((deck) => deck.standardDeckId === "standard_corp_panzerverbund")!;
     expect(original.source).toHaveProperty("periodical");
     expect(variant.source).not.toHaveProperty("periodical");
     const copies = (deck: typeof original, id: number) =>
@@ -365,6 +381,9 @@ describe("deck validation and snapshots", () => {
     ).toBe(14);
     expect(copies(variant, income)).toBeGreaterThan(0);
     expect(copies(variant, income) + copies(variant, contract)).toBe(14);
+    expect(variant.cards.reduce((sum, card) => sum + card.quantity, 0)).toBe(
+      original.cards.reduce((sum, card) => sum + card.quantity, 0),
+    );
     for (const { cardId, quantity } of original.cards) {
       if (cardId !== colonel && cardId !== contract) {
         expect(copies(variant, cardId)).toBe(quantity);
@@ -387,7 +406,7 @@ describe("deck validation and snapshots", () => {
       cardPoolVersion: "private-local-onr-v1-plus-proteus-playtest",
       formatProfileId: "unlimited",
     });
-    expect(entry?.cards).toEqual([
+    expect(entry?.cards.slice().sort((a, b) => a.cardId - b.cardId)).toEqual([
       { cardId: 426, quantity: 2 },
       { cardId: 66, quantity: 2 },
       { cardId: 65, quantity: 1 },
@@ -411,7 +430,7 @@ describe("deck validation and snapshots", () => {
       { cardId: 457, quantity: 3 },
       { cardId: 491, quantity: 1 },
       { cardId: 475, quantity: 1 },
-    ]);
+    ].sort((a, b) => a.cardId - b.cardId));
     expect(entry?.cards.reduce((total, card) => total + card.quantity, 0)).toBe(
       45,
     );
@@ -442,7 +461,7 @@ describe("deck validation and snapshots", () => {
       cardPoolVersion: "private-local-onr-v1-plus-proteus-playtest",
       formatProfileId: "unlimited",
     });
-    expect(entry?.cards).toEqual([
+    expect(entry?.cards.slice().sort((a, b) => a.cardId - b.cardId)).toEqual([
       { cardId: 62, quantity: 3 },
       { cardId: 424, quantity: 1 },
       { cardId: 408, quantity: 3 },
@@ -460,7 +479,7 @@ describe("deck validation and snapshots", () => {
       { cardId: 473, quantity: 3 },
       { cardId: 75, quantity: 3 },
       { cardId: 457, quantity: 3 },
-    ]);
+    ].sort((a, b) => a.cardId - b.cardId));
     expect(entry?.cards.reduce((total, card) => total + card.quantity, 0)).toBe(
       45,
     );
@@ -489,7 +508,7 @@ describe("deck validation and snapshots", () => {
       side: "runner",
       cardPoolVersion: "private-local-onr-v1",
     });
-    expect(entry?.cards).toEqual([
+    expect(entry?.cards.slice().sort((a, b) => a.cardId - b.cardId)).toEqual([
       { cardId: 223, quantity: 1 },
       { cardId: 226, quantity: 1 },
       { cardId: 228, quantity: 1 },
@@ -520,7 +539,7 @@ describe("deck validation and snapshots", () => {
       { cardId: 361, quantity: 1 },
       { cardId: 373, quantity: 2 },
       { cardId: 390, quantity: 2 },
-    ]);
+    ].sort((a, b) => a.cardId - b.cardId));
     expect(entry?.cards.reduce((total, card) => total + card.quantity, 0)).toBe(
       45,
     );
@@ -552,10 +571,15 @@ describe("deck validation and snapshots", () => {
       templates.find((template) => template.side === "runner")!,
       "2026-05-03T12:00:00.000Z",
     );
+    expect(validateEditableDeck(deck, context).ok).toBe(true);
     deck.cards.push({ cardId: 2, quantity: 1 });
     const validation = validateEditableDeck(deck, context);
     expect(validation.ok).toBe(false);
-    expect(validation.errors.join(" ")).toContain("not playable");
+    expect(validation.issues).toContainEqual({
+      code: "card_missing_required_status",
+      params: { cardId: 2, status: "playable" },
+      severity: "error",
+    });
   });
 
   it("exports and imports local decks without changing validation", () => {
@@ -575,6 +599,12 @@ describe("deck validation and snapshots", () => {
     expect(imported.ok).toBe(true);
     if (!imported.ok) throw new Error("import failed");
     expect(validateEditableDeck(imported.deck, context).ok).toBe(true);
+    expect(imported.deck.side).toBe(deck.side);
+    expect(imported.deck.identityCardId).toBe(deck.identityCardId);
+    expect(imported.deck.cards.slice().sort((a, b) => a.cardId - b.cardId))
+      .toEqual(deck.cards.slice().sort((a, b) => a.cardId - b.cardId));
+    expect(createDeckSnapshot(imported.deck, context).deckHash)
+      .toBe(createDeckSnapshot(deck, context).deckHash);
   });
 
   it("rejects string card IDs before normalizing an otherwise valid deck", () => {
@@ -620,6 +650,10 @@ describe("deck validation and snapshots", () => {
     const first = createDeckSnapshot(deck, context);
     const second = createDeckSnapshot(reversed, context);
     expect(first.deckHash).toBe(second.deckHash);
+    const changed = structuredClone(deck);
+    changed.cards[0]!.quantity += 1;
+    const different = createDeckSnapshot(changed, context);
+    expect(different.deckHash).not.toBe(first.deckHash);
   });
 
   it("validates V0.8 starter snapshots and keeps public metadata decklist-free", () => {
@@ -789,7 +823,19 @@ describe("deck validation and snapshots", () => {
       contextProteus,
       { snapshotId: "all_proteus_runner_probe_snapshot" },
     );
-    expect(allProteusDeck.validation).toMatchObject({ ok: true, errors: [] });
+    expect(allProteusDeck.validation).toMatchObject({ ok: true, errors: [], totalCards: 45 });
+    expect(validateDeckSnapshot(allProteusDeck, {
+      ...contextProteus,
+      matchCardPool: "proteus",
+    }).ok).toBe(true);
+    const excluded = validateDeckSnapshot(allProteusDeck, {
+      ...contextProteus,
+      matchCardPool: "originalset",
+    });
+    expect(excluded.ok).toBe(false);
+    expect(excluded.issues.filter((issue) => issue.code === "card_outside_pool")
+      .map((issue) => issue.params.cardId).sort((a, b) => Number(a) - Number(b)))
+      .toEqual(allProteusDeck.cards.map((entry) => entry.cardId).sort((a, b) => a - b));
     expect(
       allProteusDeck.cards.every(
         (entry) =>
@@ -827,6 +873,20 @@ describe("deck validation and snapshots", () => {
     expect(profileClassicProteus.allowedIdentityCards.corp).toEqual([3]);
     expect(profileClassic.minimumDeckCards).toEqual({ runner: 45, corp: 45 });
     expect(profileClassic.ai?.requireAiSupportedForAiDecks).toBe(true);
+    const runner = snapshots08.find(
+      (candidate) => candidate.deckSnapshotId === "classic_runner_ai_snapshot_v1",
+    )!;
+    const cardsById = createRuntimeCardsById();
+    expect(validateDeckSnapshot(runner, {
+      cardsById, profile: profileClassic, matchCardPool: "originalset_classic",
+    }).ok).toBe(true);
+    const excluded = validateDeckSnapshot(runner, {
+      cardsById, profile: profileClassic, matchCardPool: "originalset",
+    });
+    expect(excluded.ok).toBe(false);
+    expect(excluded.issues.filter((issue) => issue.code === "card_outside_pool")
+      .map((issue) => issue.params.cardId).sort((a, b) => Number(a) - Number(b)))
+      .toEqual(runner.cards.map((entry) => entry.cardId).sort((a, b) => a - b));
   });
 
   it("validates the versioned King of the Road Runner AI snapshot from the local deck shape", () => {
@@ -1132,6 +1192,7 @@ describe("deck validation and snapshots", () => {
         candidate.deckSnapshotId === "demo_runner_130_snapshot_v1_3_0",
     )!;
 
+    expect(validateDeckSnapshot(runner, contextV130).ok).toBe(true);
     const blockedCard = validateDeckSnapshot(
       {
         ...runner,
@@ -1148,7 +1209,11 @@ describe("deck validation and snapshots", () => {
     expect(blockedCard.errorCodes).toContain(
       "format_legal_requires_deck_legal",
     );
-    expect(blockedCard.errors.join(" ")).toContain(blockedCardId);
+    expect(blockedCard.issues).toContainEqual({
+      code: "format_legal_requires_deck_legal",
+      params: { cardId: blockedCardId },
+      severity: "error",
+    });
 
     const tooManyCopies: EditableDeck = {
       deckId: "local_v130_too_many_copies",
@@ -1229,6 +1294,12 @@ describe("deck validation and snapshots", () => {
     if (!imported.ok) throw new Error("import failed");
     expect(imported.deck.validationStatus).toBe("needs_revalidation");
     expect(imported.deck.formatProfileId).toBe("local-demo-v0.6");
+    const validation = validateEditableDeck(imported.deck, {
+      cardsById: createRuntimeCardsById(),
+      profile: profile130,
+    });
+    expect(validation.ok).toBe(false);
+    expect(validation.errorCodes).toContain("minimum_deck_size");
   });
 
   it("validates V1.1.2K O:NR decks through the runtime release gate when the local overlay is present", () => {

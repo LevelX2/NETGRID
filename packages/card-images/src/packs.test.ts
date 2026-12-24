@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -78,6 +79,23 @@ describe("private card image packs", () => {
       cardCount: 2,
     });
     expect(built.manifest.entries).toHaveLength(2);
+    expect(
+      built.manifest.entries.map((entry) => entry.printingId).sort(),
+    ).toEqual(fixture.cards.map((card) => card.printingId).sort());
+    for (const [index, card] of fixture.cards.entries()) {
+      const entry = built.manifest.entries.find(
+        (row) => row.printingId === card.printingId,
+      )!;
+      const source = await readFile(fixture.imageFiles[index]!);
+      expect(entry.bytes).toBe(source.length);
+      expect(entry.sourceSha256).toBe(
+        createHash("sha256").update(source).digest("hex"),
+      );
+      const actual = await readFile(
+        path.join(built.outputDirectory, entry.relativePath),
+      );
+      expect(actual.equals(source)).toBe(true);
+    }
     expect(built.manifest.entries[0]?.cropPixels).toEqual({
       left: 10,
       top: 10,
@@ -161,9 +179,7 @@ describe("private card image packs", () => {
       },
     );
     expect(imported.importReport.summary.bound).toBe(2);
-    expect(
-      Object.keys((await store.readCollection("personal")).bindings),
-    ).toHaveLength(2);
+    await expectExactImportedImages(fixture, store);
     expect(importProgress[0]).toEqual({
       phase: "validating",
       completed: 0,
@@ -210,9 +226,7 @@ describe("private card image packs", () => {
       },
     );
     expect(imported.importReport.summary.bound).toBe(2);
-    expect(
-      Object.keys((await store.readCollection("personal")).bindings),
-    ).toHaveLength(2);
+    await expectExactImportedImages(fixture, store);
     await expect(readdir(stagingRoot)).resolves.toEqual([]);
 
     await expect(
@@ -305,10 +319,15 @@ describe("private card image packs", () => {
     const fixture = await packFixture();
     const built = await buildFixturePack(fixture);
     const first = built.manifest.entries[0]!;
-    await writeFile(
-      path.join(built.outputDirectory, ...first.relativePath.split("/")),
-      Buffer.from("tampered"),
+    const packedFile = path.join(
+      built.outputDirectory,
+      ...first.relativePath.split("/"),
     );
+    const tampered = await readFile(packedFile);
+    // Keep path, byte count and file count identical; change only content.
+    tampered[tampered.length - 1] = tampered[tampered.length - 1]! ^ 1;
+    expect(tampered.byteLength).toBe(first.bytes);
+    await writeFile(packedFile, tampered);
     const store = new CardImageStore({
       root: path.join(fixture.root, "store"),
     });
@@ -438,6 +457,35 @@ async function packFixture() {
     "utf8",
   );
   return { root, cards, profile, imageFiles, mappingFile };
+}
+
+async function expectExactImportedImages(
+  fixture: Awaited<ReturnType<typeof packFixture>>,
+  store: CardImageStore,
+): Promise<void> {
+  const { bindings } = await store.readCollection("personal");
+  expect(Object.keys(bindings).sort()).toEqual(
+    fixture.cards.map((card) => card.printingId).sort(),
+  );
+  for (const [index, card] of fixture.cards.entries()) {
+    const source = sharp(await readFile(fixture.imageFiles[index]!));
+    // The fixture requests a 10-pixel crop on all four sides only for card one.
+    if (index === 0)
+      source.extract({ left: 10, top: 10, width: 280, height: 400 });
+    const expected = await source.raw().toBuffer({ resolveWithObject: true });
+    const asset = await store.readAsset(bindings[card.printingId]!.assetHash);
+    const actual = await sharp(
+      await readFile(store.absoluteVariantPath(asset.variants.master!)),
+    )
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(actual.info).toMatchObject({
+      width: expected.info.width,
+      height: expected.info.height,
+      channels: expected.info.channels,
+    });
+    expect(actual.data.equals(expected.data), card.printingId).toBe(true);
+  }
 }
 
 async function buildFixturePack(

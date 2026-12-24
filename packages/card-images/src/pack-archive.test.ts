@@ -34,6 +34,11 @@ afterEach(async () => {
 describe("private card image ZIP transport", () => {
   it("round-trips the canonical package directory without buffering the archive", async () => {
     const fixture = await archiveFixture();
+    // Distinct fixture images of equal size must not be interchanged.
+    await writeFile(
+      path.join(fixture.packageDirectory, "images", "other.png"),
+      "different-image",
+    );
     const archiveFile = path.join(fixture.root, "classic.zip");
     const buildProgress: string[] = [];
     await createCardImagePackArchive({
@@ -51,17 +56,40 @@ describe("private card image ZIP transport", () => {
       onProgress: (progress) =>
         extractProgress.push(`${progress.completed}/${progress.total}`),
     });
-    expect(extracted.fileNames).toEqual([
-      "images/card.png",
-      "mapping.csv",
-      "netgrid-card-image-pack.json",
-    ]);
-    await expect(
-      readFile(path.join(extracted.directory, "images", "card.png"), "utf8"),
-    ).resolves.toBe("synthetic-image");
-    expect(buildProgress.at(0)).toBe("0/3");
-    expect(buildProgress.at(-1)).toBe("3/3");
-    expect(extractProgress.at(-1)).toBe("3/3");
+    const expectedFiles = {
+      "images/card.png": "synthetic-image",
+      "images/other.png": "different-image",
+      "mapping.csv": "mapping",
+      "netgrid-card-image-pack.json": "{}",
+    };
+    expect(extracted.fileNames).toEqual(Object.keys(expectedFiles));
+    expect(path.dirname(extracted.directory)).toBe(fixture.stagingRoot);
+    const entries = await readdir(extracted.directory, {
+      recursive: true,
+      withFileTypes: true,
+    });
+    const files = entries
+      .filter((entry) => entry.isFile())
+      .map((entry) =>
+        path
+          .relative(
+            extracted.directory,
+            path.join(entry.parentPath, entry.name),
+          )
+          .split(path.sep)
+          .join("/"),
+      )
+      .sort();
+    expect(files).toEqual(Object.keys(expectedFiles));
+    for (const [fileName, content] of Object.entries(expectedFiles)) {
+      await expect(
+        readFile(path.join(extracted.directory, fileName), "utf8"),
+      ).resolves.toBe(content);
+    }
+    const total = Object.keys(expectedFiles).length;
+    expect(buildProgress.at(0)).toBe(`0/${total}`);
+    expect(buildProgress.at(-1)).toBe(`${total}/${total}`);
+    expect(extractProgress.at(-1)).toBe(`${total}/${total}`);
   });
 
   it("rejects duplicate entries and removes partial staging", async () => {

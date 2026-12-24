@@ -2,6 +2,7 @@ import { mkdtemp, mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
+import sharp from "sharp";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { describe, expect, it } from "vitest";
 import {
@@ -227,9 +228,16 @@ describe("IMG08 card image collection inventory", () => {
       );
     }
 
-    const firstPrintingId = empty.sets[0]!.missingPrintingIds[0]!;
+    const selectedSet = empty.sets.find(
+      (entry) => entry.missingPrintingIds.length > 1,
+    )!;
+    const firstPrintingId = selectedSet.missingPrintingIds[0]!;
     const asset = await store.putMasterAsset({
-      content: Buffer.from("synthetic-image"),
+      content: await sharp({
+        create: { width: 10, height: 10, channels: 3, background: "#258" },
+      })
+        .png()
+        .toBuffer(),
       mediaType: "image/png",
       width: 10,
       height: 10,
@@ -240,10 +248,28 @@ describe("IMG08 card image collection inventory", () => {
     ]);
 
     const bound = await inventoryCardImageCollection({ store });
-    expect(bound.sets[0]).toMatchObject({
+    const updatedSet = bound.sets.find(
+      (entry) => entry.setId === selectedSet.setId,
+    );
+    expect(updatedSet).toMatchObject({
       bound: 1,
-      missing: empty.sets[0]!.total - 1,
+      missing: selectedSet.total - 1,
+      missingPrintingIds: cards
+        .filter(
+          (card) =>
+            card.setId === selectedSet.setId &&
+            card.printingId !== firstPrintingId,
+        )
+        .map((card) => card.printingId)
+        .sort((a, b) => a.localeCompare(b)),
     });
+    for (const other of empty.sets.filter(
+      (entry) => entry.setId !== selectedSet.setId,
+    )) {
+      expect(bound.sets.find((entry) => entry.setId === other.setId)).toEqual(
+        other,
+      );
+    }
     expect(bound.totalBindings).toBe(2);
     expect(bound.unknownBindings).toBe(1);
   });

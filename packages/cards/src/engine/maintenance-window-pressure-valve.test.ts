@@ -50,11 +50,18 @@ describe("Load Regulator: canonical active CardSpec", () => {
       effects: [
         {
           kind: "add_current_encounter_ice_strength",
+          target: "encountered_ice_on_source_fort",
           amount: 4,
+          expires: "encounter_end",
+          visibility: "public",
           encounterEndCounter: {
             counterType: "strain",
             amount: 1,
-            counterEffect: { kind: "ice_strength", amountPerCounter: -1 },
+            counterEffect: {
+              kind: "ice_strength",
+              amountPerCounter: -1,
+              minimumStrength: 0,
+            },
           },
         },
       ],

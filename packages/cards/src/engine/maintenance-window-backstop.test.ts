@@ -4,6 +4,12 @@ import {
   finalizeCardSpec,
 } from "../card-spec-validation";
 import { cardSpec } from "../specs/maintenance-window/mw_c66_backstop.card-spec";
+import { cardSectionFingerprints } from "../fingerprints";
+import { projectEngineCard } from "../projections";
+import {
+  projectEngineCardDefinition,
+  projectCardSpecImplementation,
+} from "./card-spec-engine-projections";
 
 it("binds the approved Backstop identity, printing, localized title and generic modifier", () => {
   const spec = finalizeCardSpec(cardSpec);
@@ -26,11 +32,13 @@ it("binds the approved Backstop identity, printing, localized title and generic 
     printingId: "maintenance_window_mw-c66",
     collectorNumber: "MW-C66",
   });
-  expect(spec.engine.characteristics.numeric).toMatchObject({
+  const engine = projectEngineCard(spec, cardSectionFingerprints(spec));
+  expect(projectEngineCardDefinition(engine, spec).numeric).toMatchObject({
     rezCost: 2,
     trashCost: 3,
   });
-  expect(spec.engine.modifiers).toEqual([
+  const implementation = projectCardSpecImplementation(engine, spec);
+  expect(implementation.modifiers).toEqual([
     {
       kind: "ice_strength",
       operation: "increase",
@@ -46,7 +54,7 @@ it("binds the approved Backstop identity, printing, localized title and generic 
       },
     },
   ]);
-  const modifier = spec.engine.modifiers![0]!;
+  const modifier = implementation.modifiers![0]!;
   if (modifier.kind !== "ice_strength")
     throw Error("missing_strength_modifier");
   expect(Object.isFrozen(modifier.appliesTo)).toBe(true);

@@ -50,9 +50,9 @@ describe("CardSpec validation", () => {
     const reward = spec.engine.normalAdvanceReward;
     for (const creditCostBasis of ["fixed", "per_active_copy_in_fort"]) {
       Object.assign(reward, { creditCostBasis, creditCost: 0, amount: 3 });
-      expect(() =>
-        finalizeCardSpec(JSON.parse(JSON.stringify(spec))),
-      ).not.toThrow();
+      expect(finalizeCardSpec(JSON.parse(JSON.stringify(spec))).engine.normalAdvanceReward).toMatchObject({
+        creditCostBasis, creditCost: 0, amount: 3,
+      });
     }
     delete reward.creditCostBasis;
     expect(() => assertCardSpecContract(spec)).toThrow(CardSpecValidationError);
@@ -663,16 +663,16 @@ describe("CardSpec validation", () => {
   });
 
   it("rejects duplicate printing IDs", () => {
-    const spec = untypedSpec();
-    spec.printings = [
-      ...(spec.printings as unknown[]),
-      {
-        schemaVersion: "printing-spec-v1",
-        printingId: "test_card:first",
-        setId: "other",
-      },
-    ];
-    expect(() => validateUntyped(spec)).toThrowError(CardSpecValidationError);
+    const spec = minimalCardSpec();
+    const first = spec.printings[0]!;
+    const second = { ...first, printingId: "test_card:second", setId: "other" };
+    const valid = { ...spec, printings: [first, second] };
+    expect(finalizeCardSpec(valid).printings.map((item) => item.printingId)).toEqual([
+      first.printingId, second.printingId,
+    ]);
+    expect(() => assertCardSpecContract({
+      ...spec, printings: [first, { ...second, printingId: first.printingId }],
+    })).toThrowError(/duplicate_printing_id/);
   });
 
   it("requires keys and addressability for always-addressable capabilities", () => {

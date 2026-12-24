@@ -9,7 +9,23 @@ import {
 it("validates the bounded activated effect and rejects unsupported invocation shapes", () => {
   const ability = cardSpec.engine.abilities[0]!;
   const effect = selectedHostedCreditEffect(ability)!;
-  expect(selectedHostedCreditMaximum(effect, 2)).toBe(2);
+  // Printed Workers' Fund limit is three per action, even with its full bank.
+  expect(effect.amount).toBe(3);
+  for (const [available, maximum] of [
+    [0, 0],
+    [1, 1],
+    [2, 2],
+    [3, 3],
+    [8, 3],
+  ] as const) {
+    expect(selectedHostedCreditMaximum(effect, available)).toBe(maximum);
+    expect(selectedHostedCreditAmount(effect, available, maximum)).toBe(
+      maximum,
+    );
+    expect(() =>
+      selectedHostedCreditAmount(effect, available, maximum + 1),
+    ).toThrow();
+  }
   expect(selectedHostedCreditAmount(effect, 2, 0)).toBe(0);
   expect(selectedHostedCreditAmount(effect, 2, 2)).toBe(2);
   for (const amount of [undefined, 3, -1, 0.5, NaN])
@@ -19,6 +35,8 @@ it("validates the bounded activated effect and rejects unsupported invocation sh
     (s: any) => (s.engine.abilities[0].effects[0].amount = 1.5),
     (s: any) => delete s.engine.abilities[0].effects[0].amount,
     (s: any) => (s.engine.abilities[0].effects[0].recipient = "corp"),
+    (s: any) => (s.engine.abilities[0].effects[0].source = "other"),
+    (s: any) => delete s.engine.abilities[0].condition,
     (s: any) =>
       s.engine.abilities[0].costs.push({ kind: "trash_source", amount: 1 }),
     (s: any) =>

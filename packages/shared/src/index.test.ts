@@ -58,6 +58,16 @@ describe("demo deck fixture registry", () => {
     expect(DEMO_DECK_IDS).toEqual(CORE_DEMO_DECK_IDS);
     expect(Object.keys(DEMO_DECKS).sort()).toEqual([...DEMO_DECK_IDS].sort());
     expect(INDEX_DEMO_DECKS).toBe(DEMO_DECKS);
+    for (const id of CORE_DEMO_DECK_IDS) {
+      const expectedSide = id.startsWith("demo_runner_") ? "runner" : "corp";
+      const deck = INDEX_DEMO_DECKS[id];
+      expect(deck, id).toMatchObject({
+        id,
+        side: expectedSide,
+        identity: expectedSide === "runner" ? 587 : 3,
+      });
+      expect(deck.cards.length, id).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -172,7 +182,7 @@ describe("AI decision debug sanitizing", () => {
     });
 
     expect(sanitized?.detailSections).toHaveLength(16);
-    expect(sanitized?.detailSections?.at(-1)?.id).toBe("section_16");
+    expect(sanitized?.detailSections).toEqual(detailSections);
   });
 
   it("keeps extended detail section items for rich AI plan diagnostics", () => {
@@ -188,7 +198,9 @@ describe("AI decision debug sanitizing", () => {
     });
 
     expect(sanitized?.detailSections?.[0]?.items).toHaveLength(160);
-    expect(sanitized?.detailSections?.[0]?.items.at(-1)).toBe("item_160");
+    expect(sanitized?.detailSections).toEqual([
+      { id: "tactical_plan", title: "Tactical Plan", items },
+    ]);
   });
 
   it("still bounds oversized detail section item payloads", () => {
@@ -204,7 +216,7 @@ describe("AI decision debug sanitizing", () => {
     });
 
     expect(sanitized?.detailSections?.[0]?.items).toHaveLength(256);
-    expect(sanitized?.detailSections?.[0]?.items.at(-1)).toBe("item_256");
+    expect(sanitized?.detailSections?.[0]?.items).toEqual(items.slice(0, 256));
   });
 
   it("keeps action alternative raw scores distinct from display priority", () => {
@@ -244,9 +256,7 @@ describe("AI decision debug sanitizing", () => {
           },
         ],
         rawScoreWinner: { actionId: "cb", score: 700 },
-        priorityCandidates: [
-          { route: "semantic_score", actionId: "cb" },
-        ],
+        priorityCandidates: [{ route: "semantic_score", actionId: "cb" }],
         initialSelection: {
           route: "semantic_score",
           actionId: "cb",
@@ -272,9 +282,16 @@ describe("AI decision debug sanitizing", () => {
         selectedOptionCount: 0,
       },
     });
-    expect(sanitized?.decisionChain?.exclusions[0]?.key).toBe(
-      "[redacted-debug-value]",
-    );
+    expect(sanitized?.decisionChain?.legalActionIds).toEqual([
+      "cb",
+      "corp.install",
+    ]);
+    expect(sanitized?.decisionChain?.priorityCandidates).toEqual([
+      { route: "semantic_score", actionId: "cb" },
+    ]);
+    expect(sanitized?.decisionChain?.exclusions).toEqual([
+      { actionId: "corp.install", key: "[redacted-debug-value]" },
+    ]);
   });
 
   it.each([
