@@ -102,6 +102,41 @@ describe("GitHub issue delivery", () => {
       store.close();
     }
   });
+  it("separates automatic reports by failure site and joins a running delivery", async () => {
+    let time = 900000000;
+    let release!: (number: number) => void;
+    const post = vi
+      .fn(async (_draft: { title: string; body: string }) => 24)
+      .mockImplementationOnce(
+        () => new Promise<number>((resolve) => (release = resolve)),
+      );
+    const store = new IssueReporter(":memory:", "10", post, () => time);
+    const report = (failureSite: string) =>
+      store.automatic("ai_decision_failed", { failureSite });
+    try {
+      const running = report("0123abcd");
+      const retry = report("0123abcd");
+      release(23);
+      expect(await running).toEqual({ status: "published", number: 23 });
+      expect(await retry).toEqual({ status: "published", number: 23 });
+      time += 61000;
+      expect(await report("4567abcd")).toEqual({
+        status: "published",
+        number: 24,
+      });
+      expect(await report("0123abcd")).toEqual({
+        status: "duplicate",
+        number: 23,
+      });
+      expect(post).toHaveBeenCalledTimes(2);
+      expect(post.mock.calls[1]![0].body).toContain("Fehlerstelle: 4567abcd");
+      await store.automatic("action_exception", { failureSite: "PRIVATE" });
+      expect(JSON.stringify(post.mock.calls)).not.toContain("PRIVATE");
+      expect(store.automatic("wrong_session")).toBeUndefined();
+    } finally {
+      store.close();
+    }
+  });
   it("enforces global and per-account budgets, also across different errors", async () => {
     let time = 1000000000;
     const post = vi.fn(async () => 12);

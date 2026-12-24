@@ -43,8 +43,14 @@ umgehen. Die Datenbank enthält Prüfsummen, einen pseudonymen Kontobezug,
 Zeitpunkte, die Ticketnummer und gegebenenfalls die letzte Absturzmarkierung.
 Der eingegebene Text und Zugangsdaten werden dort nicht gespeichert.
 
-- Je Fehlerklasse und Serverbuild wird höchstens eine automatische Meldung
-  versendet. Wiederholte Ursachen derselben Klasse werden zusammengefasst.
+- Je Fehlerstelle, Fehlerklasse und Serverbuild wird höchstens eine
+  automatische Meldung versendet. Die Fehlerstelle ist ein kurzer Hash der
+  Codeposition und stabiler Fehlercodes. Fehlertexte, Kartendaten und
+  Installationspfade fließen nicht ein. Das Ticket nennt diesen Hash.
+- Bei einem KI-Fehler erfährt die betroffene Person im Spiel, ob ein Ticket
+  erstellt wurde oder schon besteht. Ein erneuter Versuch während des Versands
+  gehört zum selben Ticket. Siehe
+  [Spielende nach einem KI-Fehler](README.md#spielende-nach-einem-ki-fehler).
 - Gleicher manueller Text liefert sieben Tage lang die vorhandene Nummer.
   Großschreibung, zusätzliche Leerzeichen und der Wechsel der Meldungsart
   beeinflussen den Vergleich nicht.

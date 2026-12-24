@@ -265,6 +265,29 @@ Platz gewinnt unabhängig vom Punktestand. Ergebnisfenster, letzte Ergebnisse
 und Kontostatistik verwenden dieselbe Entscheidung. Nur tatsächlich gespielte
 Partien zählen. Die Spielaufgabe verändert den letzten Enginezustand nicht.
 
+### Spielende nach einem KI-Fehler
+
+Kann die KI an einem Spielstand nicht ziehen, meldet der Server das der
+menschlichen Seite mit `ai_failure`. Die Nachricht nennt Match, Seite,
+`stateVersion` und den Ticketstatus: `sending`, danach `published` oder
+`duplicate` mit Nummer beziehungsweise `failed`. Ohne eingerichteten
+Meldekanal lautet der Status `unavailable`. Das Fenster gehört genau zu
+diesem Stand und verschwindet, sobald ein erneuter Versuch gelingt.
+
+`POST /api/matches/:id/ai-void` beendet das Spiel ohne Wertung. Der Server
+erlaubt das nur, solange für den aktuellen Stand ein KI-Fehler vorliegt
+(`ai_failure_not_current`). Das Match endet als `cancelled` mit dem Grund
+`ai_failure`, ohne Sieger, Ergebnis und Eintrag in der Kontostatistik. Die
+Aufzeichnung des gescheiterten Versuchs bleibt für die Analyse erhalten.
+
+In einer Matchserie lässt `continueSeries: true` die Serie offen und die
+Sitzung gültig. `series-next` wiederholt dann dasselbe Serienspiel mit
+gleicher Nummer, gleichen Seiten und neuer Zufallsfolge. Sonst endet die
+Serie ohne Gesamtsieger (`abandoned`); bereits beendete Spiele behalten ihre
+Wertung.
+
+### Fortsetzung einer Matchserie
+
 Der Server speichert das abgeschlossene Serienspiel und dessen Ergebnis.
 Stehen nach einer Spielaufgabe oder einem regulären Spielende noch Spiele aus,
 bleibt die Serie im Zustand `between_games`.

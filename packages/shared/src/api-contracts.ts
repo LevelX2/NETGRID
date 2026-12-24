@@ -460,7 +460,7 @@ export type ApiLifecycleResultSummary = {
     ApiMatchStatus,
     "cancelled" | "abandoned" | "forfeited" | "finished"
   >;
-  reason: "cancel" | "host_timeout" | "series_timeout" | "series_abandoned" | "series_forfeit" | "leave" | "forfeit" | "time_expired";
+  reason: "cancel" | "ai_failure" | "host_timeout" | "series_timeout" | "series_abandoned" | "series_forfeit" | "leave" | "forfeit" | "time_expired";
   occurredAt: string;
   actorSide: Side;
   winnerSide?: Side;
@@ -637,7 +637,21 @@ export type ApiLobbyPayload = {
 
 export type ApiServicePayload = ApiSidePayload | ApiLobbyPayload;
 
+/** "failed" also covers the report limit and an unconfirmed delivery. */
+export type ApiAiFailureReport =
+  | { status: "sending" | "failed" | "unavailable" }
+  | { status: "published" | "duplicate"; number: number };
+
+/** The AI cannot move at this state. The player may retry or void the game. */
+export type ApiAiFailureNotice = {
+  matchId: string;
+  side: Side;
+  stateVersion: number;
+  report: ApiAiFailureReport;
+};
+
 export type ApiServerMessage =
+  | { type: "ai_failure"; payload: ApiAiFailureNotice }
   | { type: "match_chat"; payload: ApiMatchChatUpdate }
   | { type: "card_order_rejected"; payload: ApiUserErrorPayload }
   | {

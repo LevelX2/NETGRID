@@ -4,7 +4,7 @@ import {
   usePracticeHost,
   WaitingPractice,
 } from "../features/match-start/WaitingPractice";
-import { isLobbyPin } from "@netgrid/shared";
+import { isLobbyPin, type ApiAiFailureNotice } from "@netgrid/shared";
 import { isCurrentPlay } from "../features/actions/current-play";
 import { useAccessContinuation } from "../features/actions/useAccessContinuation";
 import { useAccessEvents } from "../features/actions/useAccessEvents";
@@ -42,6 +42,8 @@ import { useMatchLists } from "../features/games/useMatchLists";
 import { matchEntry } from "../features/match-session/match-entry";
 import { matchLifecycle } from "../features/match-session/match-lifecycle";
 import { applyMatchMessage } from "../features/match-session/match-messages";
+import { AiFailureDialog } from "../features/match-session/AiFailureDialog";
+import { isCurrentAiFailure } from "../features/match-session/ai-failure";
 import { matchRecovery } from "../features/match-session/match-recovery";
 import type { MatchSessionBinding } from "../features/match-session/match-session-state";
 import { matchTransitions } from "../features/match-session/match-transitions";
@@ -739,6 +741,7 @@ function GamePage({
   }, []);
   const [aiPacingFallbackVisible, setAiPacingFallbackVisible] = useState(false);
   const [seriesTransitioning, setSeriesTransitioning] = useState(false);
+  const [aiFailure, setAiFailure] = useState<ApiAiFailureNotice | null>(null);
   const [optionsDialogOpen, setOptionsDialogOpen] = useState(false);
   const [startupStorageError, setStartupStorageError] = useState(false);
   const startupRecoveryStartedRef = useRef(false);
@@ -2320,6 +2323,8 @@ function GamePage({
   const {
     startNextSeriesGame,
     forfeitBetweenGames,
+    endAfterAiFailure,
+    replayAfterAiFailure,
     cancelMatchLifecycle,
     completeLobbyCancellation,
     cancelPracticeLobby,
@@ -2361,6 +2366,7 @@ function GamePage({
       lobby?.matchStatus === "cancelled" &&
       lobby.lifecycleResult &&
       (lobby.lifecycleResult.actorSide !== lobby.side ||
+        lobby.lifecycleResult.reason === "ai_failure" ||
         lobby.lifecycleResult.reason === "series_forfeit" ||
         lobby.lifecycleResult.reason === "series_abandoned" ||
         lobby.lifecycleResult.reason === "series_timeout")
@@ -2796,6 +2802,7 @@ function GamePage({
       storage: sessionStorage,
       source,
       setMatchNotice,
+      setAiFailure,
       presentMatchStartLogo,
       setRecentSession,
       setUndoNotice,
@@ -4360,6 +4367,25 @@ function GamePage({
               {sessionStorageNotice}
               <OptionsPanel {...matchOptionsPanelProps} modal />
             </OptionsDialog>
+          ) : null}
+          {aiFailure && isCurrentAiFailure(aiFailure, payload) ? (
+            <AiFailureDialog
+              key={`${aiFailure.matchId}:${aiFailure.stateVersion}`}
+              report={aiFailure.report}
+              inSeries={payload.seriesGame !== undefined}
+              busy={seriesTransitioning || connection !== "online"}
+              onRetry={() => {
+                pendingAiAdvanceKeyRef.current = null;
+                if (
+                  advanceAi(
+                    aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch),
+                  )
+                )
+                  setAiFailure(null);
+              }}
+              onReplay={() => void replayAfterAiFailure()}
+              onEnd={() => void endAfterAiFailure()}
+            />
           ) : null}
           {confirmationDialog ? (
             <ConfirmationDialog
