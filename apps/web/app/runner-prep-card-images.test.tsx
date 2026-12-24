@@ -142,7 +142,6 @@ describe("old-set Preps are complete bilingual NETGRID faces", () => {
               type: "play_event",
               stateVersionBefore: 1,
               stateVersionAfter: 2,
-              stateHashAfter: "fnv1a:presentation",
               publicPayload: {
                 actor: "runner",
                 actionType: "play_event",

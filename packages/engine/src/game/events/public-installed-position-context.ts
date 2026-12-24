@@ -1,10 +1,19 @@
-import type { GameState, LegalAction, ServerId } from "@netgrid/shared";
+import type {
+  GameState,
+  LegalAction,
+  PublicEventPayload,
+  ServerId,
+} from "@netgrid/shared";
+import { publicInstallationOf } from "../state/public-installation";
 
 export function publicInstalledPositionContext(
   previousState: GameState,
   state: GameState,
   legalAction: LegalAction,
-): Record<string, unknown> {
+): Pick<
+  PublicEventPayload,
+  "serverId" | "installPlacement" | "installedPositionKey"
+> {
   const candidateIds = [
     legalAction.payload?.cardId,
     legalAction.payload?.accessedCardId,
@@ -19,14 +28,17 @@ export function publicInstalledPositionContext(
     legalAction.source,
   ].filter((value): value is string => typeof value === "string");
   for (const cardId of candidateIds) {
+    const current = installedCorpCardLocation(state, cardId);
     const location =
-      installedCorpCardLocation(state, cardId) ??
-      installedCorpCardLocation(previousState, cardId);
+      current ?? installedCorpCardLocation(previousState, cardId);
     if (!location) continue;
     return {
       serverId: location.serverId,
       installPlacement: location.installPlacement,
-      installedPositionKey: opaqueInstalledPositionKey(cardId),
+      installedPositionKey: publicInstallationOf(
+        current ? state : previousState,
+        cardId,
+      ),
     };
   }
   return {};
@@ -50,14 +62,4 @@ function installedCorpCardLocation(
     return { serverId: instance.zone.serverId, installPlacement: "root" };
   }
   return undefined;
-}
-
-function opaqueInstalledPositionKey(cardId: string): string {
-  let hash = 0x811c9dc5;
-  const input = `netgrid-installed-position-v1:${cardId}`;
-  for (let index = 0; index < input.length; index += 1) {
-    hash ^= input.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return `installed-position-v1:${(hash >>> 0).toString(16).padStart(8, "0")}`;
 }

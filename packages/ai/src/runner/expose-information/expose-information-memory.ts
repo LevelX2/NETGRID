@@ -16,7 +16,7 @@ export function bindSelectedRunnerExposeInformationMemory(
     (action) => action.actionId === result.route.head.actionId,
   );
   if (!actionMatchesCurrentDecision(input, selectedAction)) return;
-  const targetIceInstanceId = selectedAction.payload?.iceId;
+  const iceInstallation = selectedAction.payload?.approachedIceInstallation;
   const sourceCardInstanceId = selectedAction.payload?.cardId;
   const serverId = input.playerView.run?.attackedServerId;
   if (executor?.moduleId === "runner.convert_run_window") {
@@ -42,7 +42,7 @@ export function bindSelectedRunnerExposeInformationMemory(
     const records = result.portfolio.runnerExposeInformationMemory;
     if (observation && records) {
       result.portfolio.runnerExposeInformationMemory = records.map((record) =>
-        record.targetIceInstanceId === targetIceInstanceId &&
+        record.iceInstallation === iceInstallation &&
         record.sourceCardInstanceId === sourceCardInstanceId &&
         record.serverId === serverId &&
         record.selectedAtStateVersion + 1 === input.playerView.stateVersion
@@ -56,7 +56,7 @@ export function bindSelectedRunnerExposeInformationMemory(
     executor?.moduleId !== "runner.expose_information" ||
     selectedAction.type !== "trigger_ability" ||
     selectedAction.payload?.approachIceExposeDecision !== "expose" ||
-    typeof targetIceInstanceId !== "string" ||
+    typeof iceInstallation !== "string" ||
     typeof sourceCardInstanceId !== "string" ||
     typeof serverId !== "string"
   ) {
@@ -65,16 +65,16 @@ export function bindSelectedRunnerExposeInformationMemory(
   const previousRecords = result.portfolio.runnerExposeInformationMemory ?? [];
   result.portfolio.runnerExposeInformationMemory = [
     ...previousRecords.filter(
-      (record) => record.targetIceInstanceId !== targetIceInstanceId,
+      (record) => record.iceInstallation !== iceInstallation,
     ),
     {
-      targetIceInstanceId,
+      iceInstallation,
       serverId,
       sourceCardInstanceId,
       selectedAtStateVersion: input.playerView.stateVersion,
     },
   ].sort((left, right) =>
-    left.targetIceInstanceId.localeCompare(right.targetIceInstanceId),
+    left.iceInstallation.localeCompare(right.iceInstallation),
   );
   result.diagnostics.push({
     stage: "route",

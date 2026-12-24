@@ -94,7 +94,6 @@ it.each(["de", "en", "fr"] as const)(
       type: "end_turn",
       stateVersionBefore: 1,
       stateVersionAfter: 2,
-      stateHashAfter: "fnv1a:test",
       publicPayload: {
         actor: "runner",
         actionType: "end_turn",

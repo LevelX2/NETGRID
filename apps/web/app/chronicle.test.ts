@@ -9122,7 +9122,6 @@ function makeEvent(
     type: actionType,
     stateVersionBefore: 4,
     stateVersionAfter: 5,
-    stateHashAfter: "fnv1a:73fe4ee3",
     publicPayload: {
       actor,
       actionType,

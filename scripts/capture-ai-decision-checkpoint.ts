@@ -14,7 +14,6 @@ import type {
   AiDifficulty,
   CardDefinitionId,
   GameState,
-  PublicGameEvent,
   Side,
 } from "../packages/shared/src/index";
 import {
@@ -33,6 +32,8 @@ import {
 } from "../packages/ai/src/evaluation/decision-checkpoints/runtime-checkpoint";
 import { replayAiDecisionCheckpointWarmup } from "../packages/ai/src/evaluation/decision-checkpoints/checkpoint-warmup";
 import { resetResidentPlanPortfolioMemory } from "../packages/ai/src/plans/resident-plan-portfolio-memory";
+
+type RecordedEvent = AiDecisionCheckpointV1["engine"]["eventPrefix"][number];
 
 type TraceRow = {
   state_version: number;
@@ -170,13 +171,16 @@ function stateAt(stateVersion: number): GameState {
   return decodeStoredGameState(row.game_state_json);
 }
 
-function eventPrefixFor(stateVersion: number, side: Side): PublicGameEvent[] {
+function eventPrefixFor(stateVersion: number, side: Side): RecordedEvent[] {
   return allEvents
     .filter((event) => event.stateVersionAfter <= stateVersion)
-    .map((event) => redactPublicEventForSide(event, side));
+    .map((event) => ({
+      ...redactPublicEventForSide(event, side),
+      stateHashAfter: event.stateHashAfter,
+    }));
 }
 
-function inputFor(state: GameState, eventPrefix: PublicGameEvent[]) {
+function inputFor(state: GameState, eventPrefix: RecordedEvent[]) {
   return buildAiDecisionInput(state, actor, {
     difficulty,
     profileId,
@@ -219,7 +223,7 @@ function deckSnapshotFor(
   };
 }
 
-function loadAllEvents(): PublicGameEvent[] {
+function loadAllEvents(): RecordedEvent[] {
   const rows = db
     .prepare(
       `select event_id as eventId, state_version_before as stateVersionBefore,
@@ -227,7 +231,10 @@ function loadAllEvents(): PublicGameEvent[] {
         public_payload_json as publicPayloadJson from events
        where match_id = ? order by event_index`,
     )
-    .all(args.matchId) as Array<Parameters<typeof decodeStoredPublicEvent>[0]>;
+    .all(args.matchId) as Array<
+    Parameters<typeof decodeStoredPublicEvent>[0] &
+      Pick<RecordedEvent, "stateHashAfter">
+  >;
   return rows.map((row) => {
     const event = decodeStoredPublicEvent(row);
     const {
@@ -237,7 +244,7 @@ function loadAllEvents(): PublicGameEvent[] {
       aiConfidence: _confidence,
       ...publicPayload
     } = event.publicPayload;
-    return { ...event, publicPayload };
+    return { ...event, stateHashAfter: row.stateHashAfter, publicPayload };
   });
 }
 

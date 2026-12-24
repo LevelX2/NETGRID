@@ -57,7 +57,9 @@ export function coalesceAiPumpPresentationEvents(
     coalesced.push({
       ...first,
       stateVersionAfter: last.stateVersionAfter,
-      stateHashAfter: last.stateHashAfter,
+      ...(last.historyRevision !== undefined
+        ? { historyRevision: last.historyRevision }
+        : {}),
       publicPayload: {
         ...first.publicPayload,
         creditChanges: combinedCreditChanges(events.slice(index, nextIndex)),

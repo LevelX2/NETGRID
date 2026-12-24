@@ -1,15 +1,43 @@
 import type { ApiChronicleDeltaMessage, ApiSidePayload } from "./api-contracts";
 import type { PublicGameEvent } from "./events";
-import type { MatchEventId, StateHash } from "./identifiers";
+import type { MatchEventId } from "./identifiers";
 
 export const SIDE_PAYLOAD_EVENT_TAIL_LIMIT = 80;
 
-/** Different histories can reach the same state and event id after an undo. */
+/** An undo frees event numbers for a new history. The revision under which the
+ * server recorded an event tells both apart without a hash over hidden cards. */
+export type PublicEventIdentity = Pick<PublicGameEvent, "eventId"> & {
+  historyRevision: number;
+};
+
+export function publicEventIdentity(
+  event: Pick<PublicGameEvent, "eventId" | "historyRevision">,
+): PublicEventIdentity {
+  return {
+    eventId: event.eventId,
+    historyRevision: event.historyRevision ?? 0,
+  };
+}
+
+export function samePublicEvent(
+  left: Pick<PublicGameEvent, "eventId" | "historyRevision">,
+  right: Pick<PublicGameEvent, "eventId" | "historyRevision">,
+): boolean {
+  return (
+    left.eventId === right.eventId &&
+    (left.historyRevision ?? 0) === (right.historyRevision ?? 0)
+  );
+}
+
+/** The current revision restarts the view after an undo that ends on an
+ * already known event. */
 export function spectatorEventCursor(
   historyRevision: number,
-  event: Pick<PublicGameEvent, "eventId" | "stateHashAfter"> | undefined,
+  event: Pick<PublicGameEvent, "eventId" | "historyRevision"> | undefined,
 ): string {
-  return event ? `${historyRevision}.${event.eventId}.${event.stateHashAfter}` : "";
+  return event
+    ? `${historyRevision}.${event.eventId}.${event.historyRevision ?? 0}`
+    : "";
 }
 
 export type MatchChronicleCursor = Pick<
@@ -18,7 +46,7 @@ export type MatchChronicleCursor = Pick<
 > & {
   stateVersion: number;
   eventId: MatchEventId;
-  stateHash: StateHash;
+  historyRevision: number;
   count: number;
 };
 
@@ -33,8 +61,7 @@ export function matchChronicleCursor(
     side: payload.side,
     matchVersion: payload.matchVersion,
     stateVersion,
-    eventId: last.eventId,
-    stateHash: last.stateHashAfter,
+    ...publicEventIdentity(last),
     count: publicEvents.length,
   };
 }
@@ -44,7 +71,7 @@ function followsCursor(
   payload: ApiChronicleDeltaMessage["payload"],
   {
     previousEventId,
-    previousStateHash,
+    previousHistoryRevision,
     previousEventCount,
     event,
   }: ApiChronicleDeltaMessage["chronicle"],
@@ -54,7 +81,7 @@ function followsCursor(
     payload.side === previous.side &&
     payload.matchVersion === previous.matchVersion + 1 &&
     previousEventId === previous.eventId &&
-    previousStateHash === previous.stateHash &&
+    previousHistoryRevision === previous.historyRevision &&
     previousEventCount === previous.count &&
     event.eventId === previousEventId + 1 &&
     event.stateVersionBefore === previous.stateVersion &&
@@ -79,7 +106,7 @@ export function buildMatchChronicleDelta(
     return undefined;
   const chronicle = {
     previousEventId: anchor.eventId,
-    previousStateHash: anchor.stateHashAfter,
+    previousHistoryRevision: anchor.historyRevision ?? 0,
     previousEventCount: previous.count,
     event,
   };

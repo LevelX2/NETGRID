@@ -172,7 +172,7 @@ zeigt die Sicht je Seite deren offene Hand, wie im Replay.
 
 Der Webclient fragt alle 1,5 Sekunden mit der zuletzt erhaltenen `version` nach
 und erhält ohne Änderung nur `unchanged`. Mit `after` nennt er die Revision
-der Chronik, ID und Zustandshash seines letzten Ereignisses
+der Chronik sowie ID und eigene Revision seines letzten Ereignisses
 (`spectatorEventCursor`). Bei Übereinstimmung erhält er nur die folgenden
 Ereignisse (`onlyNewEvents`), sonst den ganzen Ausschnitt. Jede bestätigte
 Rücknahme erhöht die gespeicherte `historyRevision`, weil eine andere Folge

@@ -1,6 +1,6 @@
 # Engine-Architektur
 
-Stand: 2026-12-09
+Stand: 2026-12-24
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
@@ -30,6 +30,9 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 11. `pending-choice-registry.md`
     - Kennungen, Owner und Kompatibilität offener Auswahlen
+
+12. `hidden-information-architecture.md`
+    - veröffentlichte und interne Angaben, öffentliche Installationsreferenzen, Regeln für neue Karten
 
 `packages/engine/AGENTS.md` enthält die übergeordneten Engine-Invarianten. Der Code und die ausführbaren Struktur-/Typ-/Regressionstests bleiben die letzte Wahrheit über den tatsächlich produktiven Stand.
 

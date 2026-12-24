@@ -17,6 +17,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import { orderedHostedProgramIds } from "../state/microtech-backup";
+import { concealInstallationOrder } from "../state/public-installation";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
 
@@ -444,7 +445,8 @@ export function startSuccessfulRunFortIceReorderChoice(
         fallback,
       );
       return {
-        id: `card_${cardId}`,
+        // The offer names the position; only the Engine binds it to a card.
+        id: `ice_${server.id}.${index.toString(36)}`,
         label: labels.label,
         publicLabel: labels.publicLabel,
         value: cardId,
@@ -800,6 +802,8 @@ function resolveConcealAndReorderInstalledIceChoice(
       zone: { side: "corp", zone: "serverIce", serverId: slot.serverId },
     };
   });
+  // The Runner looks away while the Corp swaps the ICE.
+  concealInstallationOrder(host.state, selectedIds);
   delete host.state.pendingChoice;
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),

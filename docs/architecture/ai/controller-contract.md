@@ -66,12 +66,15 @@ Engine wird daraus nicht abgeleitet.
 Ereignisse der KI-Eingabe haben den Typ `AiPublicEvent` ohne `stateHashAfter`.
 Der Hash umfasst Seed und verdeckte Karten. Er bleibt bei Engine, Replay und der
 serverseitigen Chronik, die damit nach einem Undo den passenden Anfang erkennt.
+Auch Menschen und Zuschauer erhalten ihn nicht. Das Gedächtnis für angesehenes
+ICE verwendet `approachedIceInstallation`, die öffentliche Installationsreferenz.
 
 `assertAiInputIsSideSafe` lehnt `seed` und `stateHashAfter` als Feldnamen ab.
 `ai-decision-input-hidden-state.native.test.ts` und der Worker-Test des Servers
 vergleichen für beide Seiten vollständige Eingaben. Dabei ändern sich
-gegnerische Hand, beide Stapelreihenfolgen, Ereignis-Hashes und Seed. Der
-direkte Test vergleicht zusätzlich die Entscheidungen.
+gegnerische Hand, verdeckte Installationen, beide Stapelreihenfolgen,
+Ereignis-Hashes und Seed. Der direkte Test vergleicht zusätzlich die
+Entscheidungen und jede verdeckte Installation nach dem Austausch der Karte.
 
 Der Simulator erzeugt vor dem Spielstart eine reproduzierbare `matchId` aus
 Seed und Deckkennungen. Enthält eine mitgegebene Kennung den Seed, verwendet

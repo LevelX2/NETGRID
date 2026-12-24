@@ -150,7 +150,6 @@ function chronicleEvent(version: number) {
     eventId: version + 1,
     stateVersionBefore: version - 1,
     stateVersionAfter: version,
-    stateHashAfter: "hash-" + version,
     type: "gain_credit",
     publicPayload: {},
   };
@@ -169,7 +168,7 @@ function deltaUpdate(
     payload: { ...rest, playerView },
     chronicle: {
       previousEventId: version,
-      previousStateHash: "hash-" + (version - 1),
+      previousHistoryRevision: 0,
       previousEventCount: 1,
       event: publicEvents[0]!,
     },
@@ -363,7 +362,7 @@ describe("authenticated match transport", () => {
       f.socket.receive(joined);
       const delta = deltaUpdate(reason === "version gap" ? 6 : 5, 8);
       if (reason === "different history")
-        delta.chronicle.previousStateHash = "another-history";
+        delta.chronicle.previousHistoryRevision = 1;
       if (reason === "incomplete history") delta.chronicle.previousEventCount++;
       const delivered = f.options.onMessage.mock.calls.length;
       f.socket.receive(delta);
@@ -704,7 +703,7 @@ it("applies same-socket view patches and requests one full state for a broken an
   nextLegacy.payload.playerView.side = "runner";
   nextLegacy.chronicle.previousEventCount = full.payload.playerView.publicEvents.length;
   const next = buildMatchViewDeltaV1(full.payload, nextLegacy)!;
-  const broken = { ...next, chronicle: { ...next.chronicle, previousStateHash: "other-hash" } };
+  const broken = { ...next, chronicle: { ...next.chronicle, previousHistoryRevision: 1 } };
   socket.receive(broken);
   socket.receive(broken);
   expect(socket.sent.map(s => JSON.parse(s).type).filter(t => t === "request_state_update")).toHaveLength(1);

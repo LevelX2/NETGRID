@@ -816,7 +816,6 @@ function event(
     type: String(publicPayload.actionType ?? "action"),
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: `${eventId}_hash`,
     publicPayload,
   };
 }

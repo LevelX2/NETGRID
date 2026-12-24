@@ -770,7 +770,6 @@ describe("AI input DTO score-conversion contract", () => {
         type: "automatic_effects_resolved",
         stateVersionBefore: 1,
         stateVersionAfter: 2,
-        stateHashAfter: "fnv1a:turn-start-effects",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           resolvedEffects: [
@@ -1738,7 +1737,6 @@ function publicEvent(
     type: String(publicPayload.actionType ?? "game_event"),
     stateVersionBefore: eventId - 2,
     stateVersionAfter: eventId - 1,
-    stateHashAfter: `hash-${eventId}`,
     publicPayload,
   };
 }

@@ -441,7 +441,7 @@ const wallCoveragePlanId = planInstanceIdForProposal({
 });
 const exposeIcePlanId = planInstanceIdForProposal({
   moduleId: "runner.expose_information",
-  dedupeKey: "ice:corp_private_ice_1",
+  dedupeKey: "ice:installed-position-v2:1",
 });
 const choiceRemotePlanId = planInstanceIdForProposal({
   moduleId: "runner.contest_remote",
@@ -28635,6 +28635,7 @@ describe("plan-bound approach-ICE information continuation", () => {
           payload: {
             cardId: "runner_smarteye_1",
             iceId: "corp_private_ice_1",
+            approachedIceInstallation: "installed-position-v2:1",
             approachIceExposeDecision: "expose",
           },
         },
@@ -28651,6 +28652,7 @@ describe("plan-bound approach-ICE information continuation", () => {
           payload: {
             cardId: "runner_smarteye_1",
             iceId: "corp_private_ice_1",
+            approachedIceInstallation: "installed-position-v2:1",
             approachIceExposeDecision: "decline",
           },
         },
@@ -28852,7 +28854,7 @@ describe("plan-bound approach-ICE information continuation", () => {
           ? {
               runnerExposeInformationMemory: [
                 {
-                  targetIceInstanceId: "corp_private_ice_1",
+                  iceInstallation: "installed-position-v2:1",
                   serverId: "r1",
                   sourceCardInstanceId: "runner_smarteye_1",
                   selectedAtStateVersion: priorStateVersion - 1,
@@ -28914,7 +28916,7 @@ describe("plan-bound approach-ICE information continuation", () => {
       if (!approachedIceKnown && !rememberedIce) {
         expect(informationMemory).toEqual([
           {
-            targetIceInstanceId: "corp_private_ice_1",
+            iceInstallation: "installed-position-v2:1",
             serverId: "r1",
             sourceCardInstanceId: "runner_smarteye_1",
             selectedAtStateVersion: 79,
@@ -28922,7 +28924,7 @@ describe("plan-bound approach-ICE information continuation", () => {
         ]);
       } else if (rememberedIce) {
         expect(informationMemory?.[0]).toMatchObject({
-          targetIceInstanceId: "corp_private_ice_1",
+          iceInstallation: "installed-position-v2:1",
           selectedAtStateVersion: priorStateVersion - 1,
         });
       } else {
@@ -29045,7 +29047,6 @@ describe("plan-bound Corp delayed-success continuation", () => {
         type,
         stateVersionBefore,
         stateVersionAfter,
-        stateHashAfter: "fnv1a:" + eventLabel,
         visibilityClass: "private_to_side",
         publicPayload: { actor, actionType: type, ...payload },
       });

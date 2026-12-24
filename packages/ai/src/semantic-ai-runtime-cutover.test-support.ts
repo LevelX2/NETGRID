@@ -587,7 +587,6 @@ export function rdAccessEvent(
     type: "access_card",
     stateVersionBefore,
     stateVersionAfter: stateVersionBefore + 1,
-    stateHashAfter: `fnv1a:${eventLabel}`,
     visibilityClass: "public",
     publicPayload: {
       actor: "runner",
@@ -609,7 +608,6 @@ export function publicEvent(
     type: actionType,
     stateVersionBefore,
     stateVersionAfter: stateVersionBefore + 1,
-    stateHashAfter: `fnv1a:${eventLabel}`,
     visibilityClass: "public",
     publicPayload,
   };

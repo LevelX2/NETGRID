@@ -254,7 +254,6 @@ describe("Runner Golden Deck strategy and debug", () => {
           stateVersionBefore: 0,
           stateVersionAfter: 1,
           turnSerial: 0,
-          stateHashAfter: "fnv1a:golden-rd-low-value-run",
           visibilityClass: "public",
           publicPayload: {
             actor: "runner",
@@ -657,7 +656,6 @@ function rdAccessEvent(
     type: "access_card",
     stateVersionBefore,
     stateVersionAfter: stateVersionBefore + 1,
-    stateHashAfter: `fnv1a:${label}`,
     visibilityClass: "public",
     publicPayload: {
       actor: "runner",

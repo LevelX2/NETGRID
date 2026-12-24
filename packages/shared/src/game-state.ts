@@ -137,6 +137,8 @@ export type GameState = {
   traceRulesProfile?: TraceRulesProfile;
   stateVersion: number;
   turnSerial?: number;
+  /** Number of public installation references issued so far. */
+  publicInstallationCount?: number;
   seed: string;
   randomAlgorithm?: MatchRandomAlgorithm;
   /** Actual basic advances and uninterrupted installations since the Corp turn began. */

@@ -31,7 +31,6 @@ export function withNewUnknownRemoteRoot(
     stateVersionBefore: input.playerView.stateVersion - 1,
     stateVersionAfter: input.playerView.stateVersion,
     turnSerial: Math.max(0, input.playerView.turnSerial! - 1),
-    stateHashAfter: "fnv1a:00000000",
     visibilityClass: "private_to_side",
     publicPayload: {
       actor: "corp",

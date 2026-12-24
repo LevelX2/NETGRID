@@ -77,6 +77,7 @@ import {
   hashState,
   quoteRandomizedTraceBidSelection,
 } from "@netgrid/engine";
+import { hiddenTwin } from "@netgrid/engine/test-fixtures/hidden-information-twin";
 import type { ConnectionAuditEvent } from "./connection-audit";
 import {
   createConfiguredStorage,
@@ -6158,9 +6159,16 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(host.playerView.deckMetadata?.own.deckHash).toBe(
       matchSnapshotFixture("demo_runner_004_snapshot_v0_6").deckHash,
     );
-    expect(host.playerView.deckMetadata?.opponent.deckHash).toBe(
-      matchSnapshotFixture("demo_corp_004_snapshot_v0_6").deckHash,
+    const opposingDeck = matchSnapshotFixture("demo_corp_004_snapshot_v0_6");
+    expect(host.playerView.deckMetadata?.opponent.identityCardId).toBe(
+      opposingDeck.publicMetadata.identityCardId,
     );
+    for (const secret of [
+      opposingDeck.deckHash,
+      opposingDeck.publicMetadata.deckName,
+      opposingDeck.deckSnapshotId,
+    ])
+      expect(JSON.stringify(host)).not.toContain(secret);
     expect(stored?.match.deckSetup.runnerSnapshotId).toBe(
       "demo_runner_004_snapshot_v0_6",
     );
@@ -6348,8 +6356,8 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in joined).toBe(false);
     if ("error" in joined) throw new Error(joined.error.message);
     assert.ok(joined.playerView);
-    expect(joined.playerView.deckMetadata?.opponent.deckName).toBe(
-      "O:NR Runner Match Smoke",
+    expect(joined.playerView.deckMetadata?.opponent).not.toHaveProperty(
+      "deckName",
     );
     expect(joined.playerView.deckMetadata?.own.deckName).toBe(
       "O:NR Corp Match Smoke",
@@ -6576,7 +6584,7 @@ describe("MVP 0.2 multiplayer service", () => {
       expect(reconnect.cardOrders?.hand?.positions).toEqual(positions);
       const restored = (await storage.load(matchId))!;
       expect(hashState(restored.gameState)).toBe(
-        draw.publicEvent!.stateHashAfter,
+        draw.receipt.stateHashAfter,
       );
       expect(await service.replayMatch(matchId)).toMatchObject({
         ok: true,
@@ -6869,6 +6877,122 @@ describe("MVP 0.2 multiplayer service", () => {
     );
   });
 
+  it("delivers the same data to the Runner whichever card the Corp installs face down", async () => {
+    const seed = vi
+      .spyOn(matchRandom, "newMatchSeed")
+      .mockReturnValue("5e".repeat(32));
+    const definitions: [CardDefinitionId, CardDefinitionId] = [594, 606];
+    const deliveries = [];
+    try {
+      for (const chosen of definitions) {
+        let installed = "";
+        const { service, matchId, corp, runner } = await joinedMatch(
+          "concealed-delivery",
+          undefined,
+          undefined,
+          (state) => {
+            const [first, second] = definitions.map((id) =>
+              findCardForTest(state, id),
+            ) as [CardInstanceId, CardInstanceId];
+            prepareCorpOpeningCard(state, definitions[0]);
+            if (state.corp.hq.includes(second)) {
+              const other = state.corp.rd[0]!;
+              removeEverywhereForTest(state, second);
+              removeEverywhereForTest(state, other);
+              state.corp.hq.push(other);
+              state.corp.rd.unshift(second);
+              state.cardInstances[other]!.zone = { side: "corp", zone: "hq" };
+              state.cardInstances[second]!.zone = { side: "corp", zone: "rd" };
+            }
+            if (chosen === definitions[1])
+              Object.assign(state, hiddenTwin(state, first, second));
+            installed = chosen === definitions[0] ? first : second;
+          },
+        );
+        const received: unknown[] = [];
+        const secrets = new Set<string>([installed]);
+        const receive = async () => {
+          const record = await service.loadForTest(matchId);
+          for (const event of record!.gameState!.eventLog)
+            secrets.add(event.stateHashAfter);
+          const { deckHash, deckName } = record!.gameState!.deckMetadata!.corp;
+          secrets.add(deckHash).add(deckName);
+          const reconnected = await service.reconnectMatch(matchId, {
+            side: "runner",
+            sessionToken: runner.sessionToken,
+            reconnectToken: runner.reconnectToken,
+          });
+          if ("error" in reconnected)
+            throw new Error(reconnected.error.message);
+          received.push(await bootstrap(service, matchId, runner), reconnected);
+        };
+        const play = async (
+          key: string,
+          predicate: (action: LegalAction) => boolean,
+        ) => {
+          const result = await submit(service, matchId, corp, predicate, key);
+          received.push(result.opponentPayload, result.publicEvent);
+          await receive();
+          return result;
+        };
+        await receive();
+        await play("draw", ({ type }) => type === "mandatory_draw");
+        const installation = await play(
+          "install",
+          ({ type, payload }) =>
+            type === "install_card" &&
+            payload?.cardId === installed &&
+            payload.serverId === "new_remote",
+        );
+        const next = await play("credit", ({ type }) => type === "gain_credit");
+        const undo = await service.requestUndo({
+          matchId,
+          side: "corp",
+          sessionToken: corp.sessionToken,
+          clientKnownMatchVersion: next.actorPayload.matchVersion,
+          targetEventId: installation.publicEvent!.eventId,
+        });
+        if (!undo.ok || !undo.undoRequest) throw new Error("Missing undo");
+        await receive();
+        const accepted = await service.acceptUndo({
+          matchId,
+          side: "runner",
+          sessionToken: runner.sessionToken,
+          undoRequestId: undo.undoRequest.undoRequestId,
+        });
+        if (!accepted.ok) throw new Error(accepted.error.message);
+        received.push(accepted.opponentPayload);
+        await receive();
+        await play(
+          "install-again",
+          ({ type, payload }) =>
+            type === "install_card" &&
+            payload?.cardId === installed &&
+            payload.serverId === "new_remote",
+        );
+
+        const text = JSON.stringify(received);
+        expect(text).toContain("installed-position-v2:1");
+        for (const secret of secrets)
+          expect(text, secret).not.toContain(`"${secret}"`);
+        deliveries.push(
+          JSON.parse(
+            text
+              .replaceAll(matchId, "match")
+              .replaceAll(undo.undoRequest.undoRequestId, "undo")
+              .replaceAll(runner.sessionToken, "session")
+              .replaceAll(runner.reconnectToken, "reconnect")
+              .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "time"),
+            (key, value: unknown) => (key === "playerClock" ? "clock" : value),
+          ) as unknown,
+        );
+      }
+    } finally {
+      seed.mockRestore();
+    }
+    expect(deliveries[1]).toEqual(deliveries[0]);
+  });
+
   it("replaces a spectator's chronicle after an accepted undo even if play has resumed", async () => {
     const { service, matchId, corp, runner } =
       await joinedMatch("spectator-undo");
@@ -6932,8 +7056,8 @@ describe("MVP 0.2 multiplayer service", () => {
       await play("draw_card", "replayed-draw");
       const replayed = await play("gain_credit", "replayed-credit");
       expect(replayed.publicEvent!.eventId).toBe(draw.publicEvent!.eventId);
-      expect(replayed.publicEvent!.stateHashAfter).toBe(
-        draw.publicEvent!.stateHashAfter,
+      expect(replayed.receipt.stateHashAfter).toBe(
+        draw.receipt.stateHashAfter,
       );
       const resumed = await watch(delta.version, cursor);
       expect(resumed.onlyNewEvents).toBe(false);
@@ -11959,8 +12083,11 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(nextHost.playerView.deckMetadata?.own.deckHash).toBe(
       firstRecord?.match.deckSetup.participants?.player_a.corp.deckHash,
     );
-    expect(nextHost.playerView.deckMetadata?.opponent.deckHash).toBe(
+    expect(nextRecord?.gameState.deckMetadata?.runner.deckHash).toBe(
       firstRecord?.match.deckSetup.participants?.player_b.runner.deckHash,
+    );
+    expect(nextHost.playerView.deckMetadata?.opponent).not.toHaveProperty(
+      "deckHash",
     );
     expect(nextRecord?.match.deckSetup.assignment).toEqual({
       runnerPlayer: "player_b",
@@ -18220,7 +18347,6 @@ function toPublicEventForTest(event: GameEvent): PublicGameEvent {
     type: event.type,
     stateVersionBefore: event.stateVersionBefore,
     stateVersionAfter: event.stateVersionAfter,
-    stateHashAfter: event.stateHashAfter,
     ...(event.visibilityClass
       ? { visibilityClass: event.visibilityClass }
       : {}),

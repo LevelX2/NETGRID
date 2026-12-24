@@ -178,7 +178,6 @@ function event(
     type,
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "fnv1a:test",
     publicPayload: {
       actionType: type,
       ...(resolvedEffects

@@ -2,7 +2,7 @@ import {
   actionPresentationText,
   normalizeActionPresentationLocale,
 } from "../../i18n/action-presentation";
-import type { MatchEventId, PublicGameEvent } from "@netgrid/shared";
+import type { MatchEventId, PublicEventIdentity } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import {
   localizedServerDisplayLabel,
@@ -37,7 +37,7 @@ export type AccessPresentationId =
   | `gypsy-rd-reveal:${number}:${string}`;
 
 export type AccessPresentationIdentity =
-  | Pick<PublicGameEvent, "eventId" | "stateHashAfter">
+  | PublicEventIdentity
   | { eventId: Exclude<AccessPresentationId, MatchEventId> };
 
 export type PendingAccessContinuation = {

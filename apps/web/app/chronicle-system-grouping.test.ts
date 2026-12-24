@@ -67,7 +67,6 @@ function event(
     type: actionType,
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "fnv1a:test",
     visibilityClass: "public",
     publicPayload: { actionType, ...payload },
   };

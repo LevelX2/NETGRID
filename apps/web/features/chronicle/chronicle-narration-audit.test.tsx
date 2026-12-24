@@ -33,7 +33,6 @@ function event(payload: Record<string, unknown>): PublicGameEvent {
     type: String(payload.actionType),
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "test",
     publicPayload: payload,
   };
 }

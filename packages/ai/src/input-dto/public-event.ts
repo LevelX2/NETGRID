@@ -118,8 +118,6 @@ const PUBLIC_PAYLOAD_PRIMITIVE_KEYS = new Set<string>([
   "successful",
   "setupStatus",
   "agendaPointsToWin",
-  "runnerDeckId",
-  "corpDeckId",
   "corpMandatoryDraw",
   "corpMandatoryDrawCompleted",
   "corpRootToHqReturned",
@@ -278,8 +276,6 @@ const PUBLIC_BASELINE_KEYS = new Set([
 ]);
 
 const PUBLIC_DECK_METADATA_KEYS = new Set([
-  "deckName",
-  "deckHash",
   "side",
   "identityCardId",
   "formatProfileId",

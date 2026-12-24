@@ -187,7 +187,7 @@ describe("AI decision checkpoints", () => {
         type: "unsafe",
         stateVersionBefore: 0,
         stateVersionAfter: 0,
-        stateHashAfter: current.engine.stateHash,
+        stateHashAfter: "fnv1a:unsafe",
         publicPayload: { sessionToken: "must-not-be-captured" },
       },
     ];

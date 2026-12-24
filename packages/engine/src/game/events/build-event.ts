@@ -402,6 +402,12 @@ export function buildEventWithHost(
       [actor]: {
         action: playerAction,
         legalAction,
+        ...(publicPayload.runnerCostPenaltySupportWindowOpened === true
+          ? {
+              paymentOriginActionId:
+                state.runnerCostPenaltySupportWindow?.originalActionId,
+            }
+          : {}),
       },
     },
   };
@@ -467,7 +473,6 @@ function runnerCostPenaltySupportEventContext(
   return {
     runnerCostPenaltySupportWindowOpened: true,
     runnerCostPenaltySupportWindowId: windowId,
-    runnerCostPenaltySupportOriginalActionId: window.originalActionId,
   };
 }
 
@@ -633,6 +638,9 @@ function publicLabel(legalAction: LegalAction): string {
     return "Wartung an einer installierten Karte durchgeführt.";
   if (legalAction.payload?.runnerCostPenaltySupportWindowOpened === true)
     return "Kostenfenster geöffnet.";
+  // The offer distinguishes trashable cards. After a hidden access this must
+  // not tell the Corp which kind of card the Runner has seen.
+  if (legalAction.type === "decline_trash") return "Karte nicht getrasht.";
   if (
     legalAction.type === "install_card" &&
     legalAction.payload?.hiddenRunnerResourceInstall === true

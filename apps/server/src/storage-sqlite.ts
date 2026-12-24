@@ -5700,7 +5700,7 @@ function toJson(value: unknown): string | null {
 type PublicEvent = StoredMatch["eventLog"][number]["publicPayload"];
 type PublicEventRowFields = Pick<
   PublicEvent,
-  "eventId" | "stateVersionBefore" | "stateVersionAfter" | "stateHashAfter"
+  "eventId" | "stateVersionBefore" | "stateVersionAfter"
 >;
 type StoredPublicEventPayload = Omit<PublicEvent, keyof PublicEventRowFields>;
 type StoredEngineEventRow = { eventId: MatchEventId; eventJson: string };
@@ -5710,7 +5710,6 @@ function publicEventForStorage(event: PublicEvent): StoredPublicEventPayload {
     eventId: _eventId,
     stateVersionBefore: _stateVersionBefore,
     stateVersionAfter: _stateVersionAfter,
-    stateHashAfter: _stateHashAfter,
     publicPayload: { aiDecisionDebug: _aiDecisionDebug, ...publicPayload },
     ...rest
   } = event;
@@ -5725,7 +5724,6 @@ export function decodeStoredPublicEvent(
     eventId: row.eventId,
     stateVersionBefore: row.stateVersionBefore,
     stateVersionAfter: row.stateVersionAfter,
-    stateHashAfter: row.stateHashAfter,
   };
 }
 

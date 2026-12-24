@@ -89,7 +89,6 @@ function event(cardId: number, actor: Side): PublicGameEvent {
     type: "activated_card_ability",
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: "test",
     publicPayload: {
       actor,
       actionType: "activated_card_ability",

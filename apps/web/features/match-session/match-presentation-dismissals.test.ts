@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   ApiSidePayload,
   OfferedLegalAction,
+  PublicEventIdentity,
   PublicGameEvent,
   Side,
 } from "@netgrid/shared";
@@ -44,13 +45,13 @@ function event(
   eventId: number,
   actionType: string,
   payload: Record<string, unknown> = {},
-): PublicGameEvent {
+): PublicGameEvent & PublicEventIdentity {
   return {
     eventId,
     type: actionType,
     stateVersionBefore: eventId - 1,
     stateVersionAfter: eventId,
-    stateHashAfter: `hash:${eventId}`,
+    historyRevision: 0,
     publicPayload: { actionType, actor: "runner", ...payload },
   };
 }
@@ -143,7 +144,7 @@ describe("multiaccess continuation", () => {
     expect(storage.setItem).toHaveBeenCalledOnce();
     const saved = open(storage).getSnapshot();
     expect(saved.access).toEqual([
-      { eventId: access.eventId, stateHashAfter: access.stateHashAfter },
+      { eventId: access.eventId, historyRevision: 0 },
     ]);
     const { dismissedAccessEventIds } = presentationDismissalsForEvents(saved, [
       next,
@@ -159,7 +160,7 @@ describe("multiaccess continuation", () => {
 
   it("cancels the old continuation if Undo has reused its event number", () => {
     const { storage, pending, submitAction, update } = start();
-    const replacement = { ...access, stateHashAfter: "replacement" };
+    const replacement = { ...access, historyRevision: 1 };
     update([replacement, resolved]);
     expect(pending.current).toBeNull();
     update([replacement, next]);
@@ -278,7 +279,7 @@ describe("presentation acknowledgements after game recovery", () => {
     original.dismissSuccessfulRun(successfulRun.eventId, events);
     const changed = events.map((item) => ({
       ...item,
-      stateHashAfter: `new:${item.eventId}`,
+      historyRevision: 1,
     }));
     const resumed = presentationDismissalsForEvents(
       open(storage).getSnapshot(),
@@ -409,7 +410,7 @@ describe("presentation acknowledgements after game recovery", () => {
     expect(() => accessPresentationIdentity(99, events)).toThrow(
       "match_presentation_dismissal_public_event_missing",
     );
-    const invalid = { ...access, stateHashAfter: "" };
+    const invalid = { ...access, historyRevision: -1 };
     expect(() =>
       accessPresentationIdentity(invalid.eventId, [invalid]),
     ).toThrow("match_presentation_dismissal_public_event_invalid");

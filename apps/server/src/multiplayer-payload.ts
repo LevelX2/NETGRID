@@ -139,6 +139,22 @@ export function buildSidePayload(
     ...(deps.ownDeckGuideRef
       ? { ownDeckGuideRef: { ...deps.ownDeckGuideRef } }
       : {}),
+    ...(engineView.deckMetadata
+      ? {
+          deckMetadata: {
+            ...engineView.deckMetadata,
+            opponent: {
+              ...engineView.deckMetadata.opponent,
+              ...(opponentIsAi && record.gameState.deckMetadata
+                ? {
+                    deckName:
+                      record.gameState.deckMetadata[opponentSide].deckName,
+                  }
+                : {}),
+            },
+          },
+        }
+      : {}),
     ...(deps.aiOpponentStandardDeckId && opponentIsAi
       ? { aiOpponentStandardDeckId: deps.aiOpponentStandardDeckId }
       : {}),

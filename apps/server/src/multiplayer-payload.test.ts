@@ -556,7 +556,6 @@ function eventRecord(index: number): EventRecord {
     type: "action",
     stateVersionBefore: index,
     stateVersionAfter: index + 1,
-    stateHashAfter: `hash_${index}`,
     publicPayload: {
       actor: index % 2 === 0 ? "runner" : "corp",
       actionType: index % 2 === 0 ? "gain_credit" : "end_turn",
@@ -567,7 +566,7 @@ function eventRecord(index: number): EventRecord {
     matchId: "payload_tail_match",
     stateVersionBefore: publicEvent.stateVersionBefore,
     stateVersionAfter: publicEvent.stateVersionAfter,
-    stateHashAfter: publicEvent.stateHashAfter,
+    stateHashAfter: `hash_${index}`,
     publicPayload: publicEvent,
     privatePayloadLocalOnly: false,
     hiddenInfoBarrier: false,
