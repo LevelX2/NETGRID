@@ -279,6 +279,24 @@
     "disconnected": "Waiting for chat to connect…",
     "retry": "Retry"
   },
+  "AiFailure": {
+    "title": "The AI ran into an error",
+    "message": "Unfortunately, the game cannot continue. If you end it, it is not scored and does not count as a loss.",
+    "seriesMessage": "Unfortunately, this game cannot continue and will not be scored. You can restart it with the same sides or end the series without an overall winner. Games already finished keep their result.",
+    "report": {
+      "sending": "Creating a ticket …",
+      "published": "Ticket #{number} was created.",
+      "duplicate": "This error has already been reported: ticket #{number}.",
+      "failed": "No ticket could be created.",
+      "unavailable": "This server does not create automatic tickets."
+    },
+    "retry": "Try again",
+    "replay": "Restart game",
+    "end": "End game",
+    "endSeries": "End series",
+    "showBoard": "View board",
+    "reopen": "AI error: show options"
+  },
   "IssueReport": {
     "kind": "Report type",
     "bug": "Bug",
@@ -1695,6 +1713,7 @@
         "abandonedMessage": "The other player left the lobby.",
         "forfeitMessage": "The match ended by forfeit.",
         "timeExpiredMessage": "The match ended when player time expired.",
+        "aiFailureMessage": "The game ended without a result because of an AI error.",
         "inactiveMessage": "This match state cannot be resumed."
       },
       "reason": {
@@ -2256,6 +2275,8 @@
       "search": "Search",
       "searchPlaceholder": "Title, rules text, type, subtype",
       "clearSearch": "Clear search",
+      "hiddenByFilters": "{count, plural, one {# more match} other {# more matches}} hidden by filters",
+      "resetFilters": "Reset filters",
       "libraryView": "Library view",
       "cardSize": "Card size",
       "overlap": "Overlap",
@@ -3398,6 +3419,9 @@
     "paymentContinued": "The reserved payment ability was used; payment continues.",
     "matchCancelFailed": "The match could not be cancelled.",
     "simulationCancelled": "Simulation cancelled. The last real game state remains visible; no winner was created.",
+    "aiFailureEnded": "The game ended without a result because of an AI error.",
+    "aiFailureReplayed": "The game restarts with the same sides. The cancelled game does not count.",
+    "aiFailureEndFailed": "The game could not be ended. Please try again.",
     "lobbyCancelled": "Lobby cancelled.",
     "betweenGamesConfirm": "Your opponent wins the series. Previous game results stand. Unplayed games do not count.",
     "seriesAbandoned": "The series ended without a winner. Games already played still count.",
@@ -5054,6 +5078,7 @@
     "aiActionForbidden": "The observer session cannot submit an action for an AI side.",
     "aiFailed": "The AI decision failed.",
     "aiInvalidAction": "The AI could not execute its selected action.",
+    "aiFailureNotCurrent": "There is no longer an AI error at this position. The game continues.",
     "aiDeckInvalid": "The AI deck is not valid for this match.",
     "aiForfeitForbidden": "An AI side cannot forfeit through this session.",
     "aiMatchLimitReached": "The server is already running as many AI matches as it allows. Please try again later.",

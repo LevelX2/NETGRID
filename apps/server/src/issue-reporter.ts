@@ -11,6 +11,7 @@ import {
   type Phase,
   type Side,
 } from "@netgrid/shared";
+import { isAiFailureSite } from "./ai-failure-site";
 import { SERVER_BUILD_INFO } from "./server-build-info";
 
 const repo = "LevelX2/NETGRID";
@@ -73,8 +74,12 @@ export type PublicIssueFacts = Readonly<{
 
 /** Callers may reuse the same server-issued reference for the same incident. */
 export type IssueContext = Readonly<{
+  /** Server-side participant binding or the match of a failed AI step. */
+  matchId?: string;
   reference?: IssueReference;
   privateReportStatus?: PrivateIssueReportStatus;
+  /** Neutral hash of the failing code position; separates different causes. */
+  failureSite?: string;
   facts?: PublicIssueFacts;
 }>;
 
@@ -153,7 +158,7 @@ function utcTime(value: unknown): value is string {
 
 type Draft = { title: string; body: string };
 type Publish = (draft: Draft) => Promise<number>;
-type Result =
+export type IssueResult =
   | { status: "published" | "duplicate"; number: number }
   | { status: "limit" | "unconfirmed" | "invalid" };
 
@@ -199,6 +204,11 @@ function publicDetails(
   if (allowed(publicSides, facts?.side)) values.push("Seite: " + facts.side);
   if (version(facts?.turn)) values.push("Zug: " + facts.turn);
   if (allowed(publicPhases, facts?.phase)) values.push("Phase: " + facts.phase);
+  if (
+    typeof context?.matchId === "string" &&
+    /^match_[0-9a-f]{16}$/.test(context.matchId)
+  )
+    values.push("Partie: " + context.matchId);
   if (version(facts?.matchVersion) && version(facts?.stateVersion)) {
     values.push("match version " + facts.matchVersion);
     values.push("state version " + facts.stateVersion);
@@ -215,6 +225,8 @@ function publicDetails(
     values.push("Letzte öffentliche Aktion: " + facts.lastPublicAction);
   if (allowed(publicErrorClasses, facts?.errorClass))
     values.push("Fehlerklasse: " + facts.errorClass);
+  if (isAiFailureSite(context?.failureSite))
+    values.push("Fehlerstelle: " + context.failureSite);
   if (
     isIssueReference(context?.reference) &&
     allowed(privateReportStatuses, context?.privateReportStatus)
@@ -287,6 +299,7 @@ function runtimeCatalogRevision(): string | undefined {
 export class IssueReporter {
   private db: DatabaseSync;
   private sending = false;
+  private inFlight = new Map<string, Promise<IssueResult>>();
   constructor(
     file: string,
     private build: string,
@@ -365,7 +378,7 @@ export class IssueReporter {
     data: unknown,
     actor: string,
     context?: IssueContext,
-  ): Promise<Result> {
+  ): Promise<IssueResult> {
     const input = manualInput(data);
     if (!input) return { status: "invalid" };
     const verified = this.withRuntimeFacts(context);
@@ -390,7 +403,11 @@ export class IssueReporter {
       verified,
     );
   }
-  automatic(code: string, context?: IssueContext) {
+  /** Resolves with the ticket state. Other error codes are never reported. */
+  automatic(
+    code: string,
+    context?: IssueContext,
+  ): Promise<IssueResult> | undefined {
     if (!allowed(failures, code)) return;
     const safeContext = this.withRuntimeFacts({
       ...context,
@@ -402,8 +419,15 @@ export class IssueReporter {
             : code,
       },
     });
-    void this.submit(
-      digest(this.build + ":" + code),
+    const site = isAiFailureSite(context?.failureSite)
+      ? ":" + context.failureSite
+      : "";
+    const key = digest(this.build + ":" + code + site);
+    // A retry during delivery belongs to the same ticket.
+    const running = this.inFlight.get(key);
+    if (running) return running;
+    const delivery = this.submit(
+      key,
       "auto",
       {
         title: "NETGRID · " + code + " · Build " + this.build,
@@ -414,9 +438,11 @@ export class IssueReporter {
         ].join("\n"),
       },
       safeContext,
-    );
+    ).finally(() => this.inFlight.delete(key));
+    this.inFlight.set(key, delivery);
+    return delivery;
   }
-  private claim(key: string, actor: string): Result | undefined {
+  private claim(key: string, actor: string): IssueResult | undefined {
     const now = this.now();
     this.db.exec("BEGIN IMMEDIATE");
     try {
@@ -461,7 +487,7 @@ export class IssueReporter {
     actor: string,
     issue: Draft,
     context?: IssueContext,
-  ): Promise<Result> {
+  ): Promise<IssueResult> {
     let reserved = false;
     try {
       if (!buildNumber(this.build)) return { status: "invalid" };

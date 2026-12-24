@@ -3,7 +3,7 @@ import {
   bindChoiceSource,
   readCompleteChoiceBindings,
 } from "@netgrid/shared";
-import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
   CardDefinition,

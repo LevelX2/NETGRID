@@ -1,7 +1,5 @@
-import {
-  isPlayedRunnerPrepSource,
-  runnerHeapTopPlayBinding,
-} from "../play/runner-heap-top-play";
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
+import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,

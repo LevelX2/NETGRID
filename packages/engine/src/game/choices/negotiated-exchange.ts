@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -750,7 +751,7 @@ export function resolveNegotiatedExchange(
       throw Error("negotiated_exchange_offer_stale");
   }
   delete state.pendingChoice;
-  state.activeSide = receipt.initiator;
+  returnActingSide(state, receipt.initiator);
   if (answer === "decline") {
     report(state, action, definition.id, receipt, "declined");
     return;

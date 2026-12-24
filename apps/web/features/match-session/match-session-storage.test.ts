@@ -233,6 +233,7 @@ function setup(initial: SessionInfo | null = null) {
         setRecentSession,
         setUndoNotice: vi.fn(),
         setUndoPanelOpen: vi.fn(),
+        setAiFailure: vi.fn(),
         localizedUserError: feedback.localizedUserError,
         clearPayments: vi.fn(),
         clearContinuation: vi.fn(),

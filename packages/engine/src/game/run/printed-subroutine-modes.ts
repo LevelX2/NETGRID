@@ -12,6 +12,7 @@ import {
   isInstalledCorpIce,
   payMaintenanceEntryCost,
 } from "../../mechanics/maintenance-state";
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import {
   subroutineIsUnavailable,
@@ -85,9 +86,12 @@ function receiptSource(
       source.definitionId !== receipt.sourceDefinitionId ||
       source.controller !== "corp" ||
       source.owner !== "corp" ||
-      source.rezzed !== true ||
       source.maintenance ||
-      !isInstalledCorpIce(state, receipt.sourceCardInstanceId) ||
+      !(
+        (source.rezzed === true &&
+          isInstalledCorpIce(state, receipt.sourceCardInstanceId)) ||
+        isCurrentTemporaryIceEncounter(state, receipt.sourceCardInstanceId)
+      ) ||
       run.brokenSubroutineIndexes.includes(receipt.subroutineIndex) ||
       run.resolvedSubroutineIndexes.includes(receipt.subroutineIndex)
     )

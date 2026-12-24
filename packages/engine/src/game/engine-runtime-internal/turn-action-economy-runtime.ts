@@ -13,6 +13,7 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { buildLegalAction as action } from "../turn/action-builders";
+import { bindActionToGrant } from "../turn/source-bound-action";
 import { runnerActionDebtPending } from "../turn/turn-basic-execution";
 import {
   definitionFor,
@@ -394,16 +395,13 @@ export function filterActionsForRestrictedExtraActions(
     ...actions,
     ...actions.flatMap((candidate) =>
       candidate.costs.some((cost) => (cost.clicks ?? 0) > 0)
-        ? sourceBoundGrants.map((grant) => ({
-            ...candidate,
-            actionId: `${candidate.actionId}.source_bound_action.${grant.sourceCardInstanceId}`,
-            label: `${candidate.label} (${publicCardTitle(grant.sourceDefinitionId)}-Aktion)`,
-            payload: {
-              ...(candidate.payload ?? {}),
-              sourceBoundActionGrantCardId: grant.sourceCardInstanceId,
-              sourceBoundActionGrantDefinitionId: grant.sourceDefinitionId,
-            },
-          }))
+        ? sourceBoundGrants.map((grant) =>
+            bindActionToGrant(
+              candidate,
+              grant,
+              `${candidate.label} (${publicCardTitle(grant.sourceDefinitionId)}-Aktion)`,
+            ),
+          )
         : [],
     ),
   ];

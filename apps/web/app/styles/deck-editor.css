@@ -884,6 +884,26 @@
   gap: 6px;
 }
 
+.deckHiddenMatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.deckHiddenMatches button {
+  padding: 0;
+  border: 0;
+  color: var(--focus);
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .deckSearchInputWrap {
   position: relative;
   display: block;

@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { startCorpArchivesIceHostRez } from "../rez/corp-archives-ice-host-rez";
 import { startCorpIceRedistribution } from "../play/corp-ice-redistribution";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
@@ -606,7 +607,7 @@ export function configureCardRuntimeBootstrap() {
       targetDefinitionId,
       targetServerId,
     } = bindings;
-    if (!state.runner.heap.includes(sourceCardId as CardInstanceId))
+    if (!isPlayedRunnerPrepSource(state, sourceCardId as CardInstanceId))
       throw new Error("Die Quelle liegt nicht mehr im Heap.");
     if (
       definitionFor(state, sourceCardId as CardInstanceId).id !==

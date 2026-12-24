@@ -1,4 +1,5 @@
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 import { corpZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
@@ -680,6 +681,18 @@ function corpLateHqDrawCannotImproveAccess(input: AiDecisionInput): boolean {
     });
   }
   if (prospectiveIce.length === 0) return false;
+  // These are hypothetical deck definitions, not installed ICE with an
+  // Engine-bound encounter quote. With a visible conditional breaker source,
+  // the no-improvement proof is unknown: printed strength cannot replace
+  // the missing contribution. Keep the actual ICE consumer strict.
+  if (
+    runnerRig.some(
+      (card) =>
+        card.known && conditionalBreakerStrengthModifier(card.definitionId),
+    )
+  ) {
+    return false;
+  }
   let stealReserve = 0;
   for (const id of agendaIds) {
     const credits = quoteAgendaDefinitionSelfStealCreditCost(id, hq.id);

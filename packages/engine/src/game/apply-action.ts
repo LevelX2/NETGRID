@@ -1,3 +1,4 @@
+import { settleActingSide } from "../mechanics/acting-side";
 import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import {
   beginTrashedProgramReserveJournal,
@@ -331,6 +332,7 @@ function performLegalActionTransition(
   }
 
   if (!quoteOnly) openTrashedProgramReserveChoice(next, legalAction);
+  settleActingSide(next);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;

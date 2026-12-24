@@ -72,17 +72,3 @@ export function removeRunnerHeapPlayedPrep(
     runnerHeapTopPrepRemoved: true,
   };
 }
-
-/** A bound continuation may still name the public Prep it just played. */
-export function isPlayedRunnerPrepSource(
-  state: GameState,
-  cardId: CardInstanceId,
-): boolean {
-  const card = state.cardInstances[cardId];
-  return (
-    state.runner.heap.includes(cardId) ||
-    (card?.zone.zone === "removed_from_game" &&
-      card.playedFromHeapTurnSerial !== undefined &&
-      state.specialZones?.removedFromGame.includes(cardId) === true)
-  );
-}

@@ -557,6 +557,7 @@ function resolveStartRunOtherFortIceMove(
       : {}),
     zone: { side: "corp", zone: "serverIce", serverId: targetServer.id },
   };
+  host.state.activeSide = "corp";
   refreshRunApproachAfterOtherFortIceMove(
     host,
     run,
@@ -569,7 +570,6 @@ function resolveStartRunOtherFortIceMove(
       ...(run.iceRepositionUsedSourceIdsThisRun ?? []),
       sourceCardId,
     ].sort();
-  host.state.activeSide = "corp";
   const revealPayload =
     !wasRevealed && implementation.revealIfUnrezzed
       ? {
@@ -657,7 +657,8 @@ export function startHqIceSwapChoice(
   const run = mustRun(host.state);
   if (
     host.state.timingPoint !== "run.approach_ice" &&
-    host.state.timingPoint !== "run.jack_out_window"
+    host.state.timingPoint !== "run.jack_out_window" &&
+    host.state.timingPoint !== "run.movement_rez_window"
   )
     throw new Error("HQ Ice Swap ist nur waehrend eines Runs legal.");
   const sourceCardId = String(

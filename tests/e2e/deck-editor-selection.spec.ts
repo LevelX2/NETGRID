@@ -42,11 +42,13 @@ test.beforeAll(async () => {
         import {IntlProvider} from "use-intl/react";
         import de from "./messages/de.json";
         import {DeckEditorPanel} from "./features/decks/DeckEditorPanel";
+        import {initialDeckLibraryFilters} from "./features/decks/deck-library-filters";
         import {usePersonalDeckLibrary} from "./features/decks/usePersonalDeckLibrary";
         const ignore = () => {};
         function Editor() {
           const [accountId, setAccountId] = useState(null);
           const [mode, setMode] = useState("list");
+          const [filters, setFilters] = useState(initialDeckLibraryFilters);
           const library = usePersonalDeckLibrary({
             accountSession: {
               status: accountId ? "authenticated" : "guest",
@@ -69,6 +71,7 @@ test.beforeAll(async () => {
             <output data-loaded={library.localDecksLoaded}>{library.selectedLocalDeckId ?? ""}</output>
             <DeckEditorPanel
               mode={mode} onModeChange={setMode}
+              filters={filters} onFiltersChange={setFilters}
               localDecks={library.localDecks} selectedDeck={library.selectedDeck}
               selectedDeckDirty={library.selectedDeckDirty}
               storagePath={library.deckLibraryStoragePath} libraryReady={library.libraryReady}

@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { ownUninstallablePrograms } from "../../mechanics/own-uninstallable-programs";
 import type {
   CardDefinitionId,
@@ -83,7 +84,7 @@ export function resolveRunnerUninstallForStackInstall(
     !source ||
     definition === undefined ||
     state.cardInstances[source]?.definitionId !== definition ||
-    !state.runner.heap.includes(source) ||
+    !isPlayedRunnerPrepSource(state, source) ||
     !cardImplementationForDefinitionId(definition)?.abilities?.some(
       (a) =>
         a.kind === "on_play" &&

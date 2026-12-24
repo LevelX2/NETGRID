@@ -133,3 +133,23 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.aiFailureReopen {
+  position: fixed;
+  z-index: 250;
+  /* Stays above the player bar; phones also show the board navigation. */
+  bottom: calc(56px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 36px);
+  border-color: var(--danger-button-border);
+  background: var(--panel);
+  box-shadow: var(--access-modal-shadow);
+}
+
+@media (max-width: 760px) {
+  .aiFailureReopen {
+    bottom: calc(144px + env(safe-area-inset-bottom));
+  }
+}

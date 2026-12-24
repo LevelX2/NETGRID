@@ -1940,7 +1940,8 @@ LegalAction wird neu materialisiert; alte Suchoptionen werden nicht
 bei der Aufnahme einer Ziehroute über die gemeinsame Economy-Bewertung.
 Eine nützliche Ziehwirkung überstimmt keinen dort abgelehnten Verkauf.
 
-Eine bereits gewählte Coverage-Direktsuche aus dem Stack behält auch dann
+Eine bereits gewählte Coverage-Direktsuche aus dem Stack oder die Rückholung
+einer exakt bekannten Programm-Instanz aus dem eigenen Heap behält auch dann
 ihren ursprünglichen Root und Executor, wenn das Zahlungsfenster neben
 der zahlbaren Fortsetzung noch optionalen Bank-Support enthält. Nur die
 aktuelle Fortsetzungsaktion mit der exakt gebundenen Quelle und
@@ -1948,7 +1949,13 @@ Zieldefinition wird erneut angeboten; anschließend bindet die reguläre
 Engine-Suchwahl den legitimen Treffer. Bei einer für den Defense-Handpuffer
 gebundenen Ziehaktion darf Economy den optionalen Bank-Support ausführen.
 Die Defense-Instanz bleibt dabei als suspendierter Besitzer erhalten, bis
-die exakte Engine-Fortsetzung wieder unter ihr ausgeführt wird.
+die exakte Engine-Fortsetzung wieder unter ihr ausgeführt wird. Blendet das
+Zahlungsfenster die gewöhnlichen Runangebote aus, bleibt der zuvor gewählte
+Defense-Handpuffer erhalten: gleicher Root, Executor und Ziehstep, aktueller
+Payment-Receipt, bekannte Eventquelle, unveränderter Handstand unter dem
+Mindestpuffer, positiver Netto-Draw und nichtleerer Stack sind erforderlich.
+Nur die gebundene Ziehaktion wird erneut angeboten; ein aktuell größerer
+Mindestpuffer wird dadurch nicht abgesenkt.
 
 Die Startzugreihenfolge erkennt Territoriumsunterhalt und private
 F&E-Einsicht an ihren kanonischen Effekten. Garantiertes Einkommen bleibt
@@ -5664,6 +5671,11 @@ Chronikreihenfolge und Aktionshash dürfen sich unterscheiden.
 
 Der Adapter `runner-access-trash-impact.ts` bindet die gemeinsame fachliche
 Trashbewertung unter `access/` an die angebotene Action und deren Kostenquote.
+Kann eine gerezzte, entwickelbare Karte in der Hauptphase der Corporation
+alle eigenen Entwicklungsmarker für Aktionen auf eine andere Karte übertragen,
+bewertet der Runner auch bei leerer Karte die Möglichkeit, sie erneut zu
+entwickeln. Bereits vorhandene Marker zählen separat. Die Bewertung setzt
+weder eine verdeckte Agenda noch eine unmittelbar mögliche Wertung voraus.
 Runpfad-Analyse und Fakten bleiben geteilte Dienste. Die Wahl des ursprünglichen
 Central-/Remote-Ziels bleibt beim jeweiligen Root-Owner; Prioritäten,
 Entscheidungsregeln und die 25 registrierten Module bleiben unverändert.
@@ -6693,6 +6705,12 @@ Root-Platzierung, Server und alle StateVersion-Übergänge bleiben exakt
 geprüft; ein fremder Server oder eine Lücke zertifiziert diese Fortsetzung
 nicht. Die native Regression aus Paarung 489, Spiel 27, D112 erhält den
 HQ-Pressure-Root und dessen Run-Window-Parent über zwei solche Ereignisse.
+Auch genau eine native Corp-Runstartantwort darf zwischen dem gebundenen
+normalen Runstart und dem ersten Approach liegen. Ihre öffentliche oder
+redigierte Choice-Quittung, aktive Lease, lückenlose Versionsfolge, Run-ID,
+Server, Runde und äußerste ICE-Position müssen zusammenpassen. Verdeckte
+Choice-Identitäten und gewählte private Optionen werden dafür nicht gelesen.
+Die Herkunftsprüfung bleibt für andere Übergänge unverändert streng.
 
 Das plan-eigene Informationsgedächtnis ist privilegierter lokaler
 KI-Zustand. Es erweitert weder PlayerViews noch PublicEvents und darf nicht

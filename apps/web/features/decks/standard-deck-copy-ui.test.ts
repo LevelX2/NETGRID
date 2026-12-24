@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { deckEditorControls } from "./deck-editor-controls";
+import { initialDeckLibraryFilters } from "./deck-library-filters";
+
 const panelSource = readFileSync(
   new URL("./DeckEditorPanel.tsx", import.meta.url),
   "utf8",
@@ -22,9 +24,26 @@ describe("standard deck copy UI contract", () => {
 
   it("offers standard copies only with account access while keeping reload available", () => {
     const reload = vi.fn(),
-      copy = vi.fn();
-    const guest = deckEditorControls("list", vi.fn(), reload, false, copy);
-    const personal = deckEditorControls("list", vi.fn(), reload, true, copy);
+      copy = vi.fn(),
+      filters = initialDeckLibraryFilters();
+    const guest = deckEditorControls(
+      "list",
+      vi.fn(),
+      filters,
+      vi.fn(),
+      reload,
+      false,
+      copy,
+    );
+    const personal = deckEditorControls(
+      "list",
+      vi.fn(),
+      filters,
+      vi.fn(),
+      reload,
+      true,
+      copy,
+    );
     expect(guest).not.toHaveProperty("onCopyStandard");
     expect(personal.onCopyStandard).toBe(copy);
     guest.onReloadStandardDecks();

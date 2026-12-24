@@ -4,6 +4,7 @@ import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-av
 import { spendClicks, spendCredits } from "../state/economy-mutation";
 import { definitionFor } from "../state/card-server-lookup";
 import { buildLegalAction } from "../turn/action-builders";
+import { findRebuiltOffer } from "../turn/source-bound-action";
 import {
   type HiddenZoneNonSearchChoiceHandlerHost,
   startCorpArchivesToHqChoice,
@@ -93,8 +94,11 @@ export function executeInstalledArchivesRecovery(
   ) => HiddenZoneNonSearchChoiceHandlerHost,
 ): boolean {
   if (action.payload?.corpAbility !== INSTALLED_ARCHIVES_RECOVERY) return false;
-  const current = installedArchivesRecoveryActions(state).find(
-    (a) => a.actionId === action.actionId && a.source === action.source,
+  const current = findRebuiltOffer(
+    installedArchivesRecoveryActions(state).filter(
+      (offer) => offer.source === action.source,
+    ),
+    action,
   );
   const cost = current?.costs[0];
   if (

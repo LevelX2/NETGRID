@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -106,7 +107,7 @@ export function resolveOptionalTrace(
   )
     throw Error("optional_trace_choice_binding_invalid");
   delete state.pendingChoice;
-  state.activeSide = receipt.returnActiveSide;
+  returnActingSide(state, receipt.returnActiveSide);
   action.payload = {
     ...action.payload,
     cardId: receipt.sourceCardInstanceId,

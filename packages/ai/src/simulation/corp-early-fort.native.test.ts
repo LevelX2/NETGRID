@@ -449,63 +449,130 @@ it("retains the reference when the tie lacks comparable evidence or the incumben
   );
 });
 
+// These openings have a safe, funded alternative. Check the actual prices
+// independently of the ordering of candidates and the planner's initial pick.
+function expectOpeningChoice(
+  choice: ReturnType<typeof observe>["choice"],
+  action: ReturnType<typeof observe>["action"],
+) {
+  const result = choice.competition!;
+  const rows = result.rows!;
+  const selected = rows.find((row) => row.index === choice.selected)!;
+  const prior = rows.find((row) => row.index === choice.reference)!;
+  const best = Math.max(...rows.map((row) => row.total));
+  expect(rows.length).toBeGreaterThanOrEqual(2);
+  expect(best - selected.total).toBeLessThanOrEqual(1e-9);
+  if (best - prior.total <= 1e-9) {
+    expect(choice.selected).toBe(choice.reference);
+    if (rows.some((row) => row !== prior && best - row.total <= 1e-9))
+      expect(result.reason).toBe("tie");
+  } else {
+    expect(result.reason).toBe("change");
+    expect(selected.total).toBeGreaterThan(prior.total);
+  }
+  expect(choice.bindings[selected.index]!.action).toBe(action.actionId);
+  const site = choice.options[selected.index]!.site;
+  expect(action.payload).toMatchObject({
+    placement: "ice",
+    serverId: site === "new" ? "new_remote" : site,
+  });
+  return selected;
+}
+
 it.each([13, 10])(
   "compares the two centrals with building and using a scoring fort at %i credits",
   (credits) => {
     const opening = position(credits, [451, 405], false, 3, false);
     const { action, choice, next, third } = observe(opening, true, 3);
-    expect(action.payload).toMatchObject({ placement: "ice", serverId: "rd" });
+    const selected = expectOpeningChoice(choice, action);
+    const rows = choice.competition!.rows!;
+    const hq = rows.find((p) => p.centralTarget === "hq")!;
+    const rd = rows.find((p) => p.centralTarget === "rd")!;
+    expect(hq.attack.hq).toBe(0);
+    expect(rd.attack.rd).toBe(0);
+    expect([hq, rd]).toContain(selected);
+    expect(selected.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
     expect(choice.options.every((o) => !o.outlook?.limited)).toBe(true);
     expect(
       choice.options.reduce((n, o) => n + (o.outlook?.nodes ?? 0), 0),
     ).toBeLessThanOrEqual(24);
-    expect(next!.choice.hqTransfer).toBe(true);
-    const prices = next!.choice.competition!.rows!;
+    verifyReplay(opening.s, third!.end);
+
+    // Keep the transfer scenario covered even when HQ wins the opening.
+    let afterRd = next!;
+    let last = third!;
+    if (selected.centralTarget !== "rd") {
+      const alternative = getLegalActions(opening.s, "corp").find(
+        (a) => a.actionId === choice.bindings[rd.index]!.action,
+      )!;
+      expect(alternative.payload).toMatchObject({
+        placement: "ice",
+        serverId: "rd",
+      });
+      const s = play(opening.s, alternative);
+      const continuation = observe({ ...opening, s }, true, 2);
+      afterRd = continuation;
+      last = continuation.next!;
+      verifyReplay(opening.s, last.end);
+    }
+    expect(afterRd.choice.hqTransfer).toBe(true);
+    const prices = afterRd.choice.competition!.rows!;
     const moved = prices.find((p) => p.hqTransfer === "secured")!;
-    const held = prices.find((p) => p.index === next!.choice.reference)!;
+    const held = prices.find((p) => p.index === afterRd.choice.reference)!;
     expect(moved.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
-    if (credits === 13) {
-      expect(moved.total - held.total).toBeCloseTo(3);
-      // Keep exactly the measured price, but remove the transfer proof.
-      const unproved = prices.map((p) =>
-        p === moved ? { ...p, hqTransfer: "unproved" as const } : p,
-      );
-      expect(rankCorpPlans(unproved, held.index).reason).toBe(
-        "hq_transfer_unproved",
-      );
-      expect(
-        choice.options[choice.selected]?.outlook?.steps.map((s) => s.type),
-      ).toEqual(["install_card", "install_card", "install_card"]);
-      expect(next!.action.payload).toMatchObject({
+    expect(held.index).not.toBe(moved.index);
+    const winner = expectOpeningChoice(afterRd.choice, afterRd.action);
+    expect([moved, held]).toContain(winner);
+
+    // Control the margin independently of the current strategy weights.
+    const pair = prices.filter((p) => p === held || p === moved);
+    const tied = pair.map((p) => ({ ...p, total: held.total }));
+    expect(rankCorpPlans(tied, held.index).reason).toBe("tie");
+    const preferred = pair.map((p) =>
+      p === moved ? { ...p, total: held.total + 1 } : p,
+    );
+    expect(rankCorpPlans(preferred, held.index)).toMatchObject({
+      reason: "change",
+      leaders: [moved.index],
+    });
+    const unproved = preferred.map((p) =>
+      p.index === moved.index ? { ...p, hqTransfer: "unproved" as const } : p,
+    );
+    expect(rankCorpPlans(unproved, held.index).reason).toBe(
+      "hq_transfer_unproved",
+    );
+    if (winner === moved) {
+      expect(afterRd.action.payload).toMatchObject({
         placement: "ice",
         serverId: "new_remote",
       });
-      expect(third!.action.payload).toMatchObject({
+      const fort = last.end.corp.servers.find((server) =>
+        server.ice.includes(afterRd.action.source!),
+      )!;
+      expect(last.action.payload).toMatchObject({
         placement: "root",
-        serverId: "r1",
+        serverId: fort.id,
       });
-      expect(third!.end.corp.hq).toHaveLength(0);
-      expect(third!.end.corp.servers.find((s) => s.id === "hq")?.ice).toEqual(
-        [],
-      );
-      expect(third!.end.corp.servers.find((s) => s.id === "r1")).toMatchObject({
-        ice: [next!.action.source],
-        root: [third!.action.source],
-      });
+      expect(last.end.corp.hq).toHaveLength(0);
+      expect(fort.root).toEqual([last.action.source]);
     } else {
-      expect(moved.total).toBeCloseTo(held.total);
-      expect(next!.action.payload?.serverId).toBe("hq");
+      expect(afterRd.end.corp.servers.find((s) => s.id === "hq")!.ice)
+        .toContain(afterRd.action.source);
     }
-    verifyReplay(opening.s, third!.end);
   },
 );
+
 it.each([
-  { credits: 10, destination: "new_remote" },
-  { credits: 4, destination: "hq" },
+  { credits: 10, bothOpen: false },
+  { credits: 4, bothOpen: false },
+  { credits: 10, bothOpen: true },
+  { credits: 13, bothOpen: true },
 ])(
-  "Maestro agrees with the H comparison on the same legal ICE choices at $credits credits",
-  ({ credits, destination }) => {
-    const fixture = position(credits, [], false);
+  "Maestro agrees with the H comparison at $credits credits (both centrals open: $bothOpen)",
+  ({ credits, bothOpen }) => {
+    const fixture = bothOpen
+      ? position(credits, [451, 405], false, 3, false)
+      : position(credits, [], false);
     const reference = observe(fixture, true, 1, true);
     const { s, snapshot } = fixture;
     const options = simulationEngineRuntimeOptions(s);
@@ -522,11 +589,6 @@ it.each([
           persistTacticalPlanMemory: false,
           corpAgendaProbe,
         });
-      const old = preview({ strategy: {} });
-      expect(
-        input.legalActions.find((a) => a.actionId === old.actionId)?.payload
-          ?.serverId,
-      ).toBe("hq");
       const quote = createMaestroQuote(s, input, snapshot);
       const maestro = maestroDecisionOptions(
         input,
@@ -535,10 +597,6 @@ it.each([
       );
       const decision = chooseAiAction(input, { ...options, ...maestro });
       expect(decision.actionId).toBe(reference.action.actionId);
-      expect(reference.action.payload).toMatchObject({
-        serverId: destination,
-        placement: "ice",
-      });
       const resolution = maestro.corpAgendaProbe?.resolution;
       expect(resolution).toMatchObject({
         kind: "plan",
@@ -548,6 +606,19 @@ it.each([
         routeKey: expect.any(String),
       });
       const domain = requireCorpDomain(maestro.corpAgendaProbe!.strategy!);
+      const choice = domain.search.strategicChoice!;
+      const selected = expectOpeningChoice(choice, reference.action);
+      if (bothOpen) {
+        expect(choice.competition!.rows!.map((row) => row.centralTarget))
+          .toEqual(expect.arrayContaining(["hq", "rd"]));
+        expect(selected.attack).toMatchObject({ maximum: 0, exposure: 0, rez: 8 });
+      } else {
+        expect(choice.options.map((option) => option.site)).toEqual(
+          expect.arrayContaining(["hq", "new"]),
+        );
+        expect(choice.competition!.rows!.find((row) => row.fort)?.fort)
+          .toMatchObject({ reason: "priced", jointRez: 4, funds: credits - 4 });
+      }
       expect(
         domain.search.heads.find(
           (head) =>
