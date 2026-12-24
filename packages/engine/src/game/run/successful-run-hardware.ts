@@ -13,6 +13,7 @@ import {
   installFreeStackHardware,
   type InstallCardHost,
 } from "../install/install-card";
+import { runnerInstallAgendaCostPayable } from "../install/runner-install-agenda-cost";
 import { successfulRunEffectTargetMatches } from "./run-server-identities";
 
 function binding(state: GameState) {
@@ -74,6 +75,7 @@ function request(state: GameState, version: number): ChoiceRequest {
             def.installCost != null &&
             def.installCost <= limit &&
             runnerInstallCapabilitiesMet(state, def) &&
+            runnerInstallAgendaCostPayable(state, id) &&
             (!isDeckDefinitionId(def.id) || deckDestinationAvailable);
           return {
             selectable,

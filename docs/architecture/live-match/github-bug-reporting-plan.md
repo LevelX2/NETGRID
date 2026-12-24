@@ -8,7 +8,7 @@ Das Käfersymbol sehen angemeldete Spieler, wenn der Spielserver im Profil
 `private_internet` die GitHub App aktiviert hat und die Sitzung den
 Direktversand erlaubt. Im LAN und für Gäste bleibt die Funktion ausgeblendet.
 Der Dialog hält beim Öffnen den sichtbaren Bereich und die Web-Buildnummer
-sowie in der Partie zusätzlich `matchVersion` und `stateVersion` fest.
+sowie in der Partie zusätzlich `matchId`, `matchVersion` und `stateVersion` fest.
 Die geöffnete Lobby im Spiel-Tab zählt als eigener Bereich. Beim Wechsel
 in einen anderen Tab zählt der gewählte Tab. Der Dialog zeigt den Bereich
 vor der Bestätigung an. Der Server akzeptiert für `area` nur die festgelegten
@@ -23,7 +23,12 @@ Origin, CSRF, Bestätigung und die erlaubten Angaben. Der Text umfasst 10 bis
 @-Erwähnungen, HTTP-Links und lange Tokenfolgen. Diese Prüfungen erkennen
 nicht alle privaten Angaben. Spieler müssen ihren Text vorab prüfen.
 Der Server ergänzt Build, UTC-Zeit und eine kurze Referenz für die Zuordnung.
-Er übermittelt keine zusätzlichen Kontoinformationen, Logs oder Karten.
+Für Vorschau und Versand prüft der Server die Teilnahme des angemeldeten
+Kontos anhand der gespeicherten Sitzzuordnung. Nur bei bestätigter Teilnahme
+erscheint die Zeile `Partie: <match_id>`. Ohne Zuordnung entfällt sie.
+Automatische KI-Fehlermeldungen verwenden die Partie des fehlgeschlagenen
+KI-Schritts. Die öffentliche Match-ID gewährt keinen Zugriff auf die Partie.
+Sitzungsschlüssel, Kontodaten, Logs und verdeckte Karten bleiben privat.
 
 Automatische Meldungen enthalten ausschließlich technische Angaben.
 Sie entstehen bei fehlgeschlagenen oder illegalen KI-Entscheidungen und
@@ -43,8 +48,14 @@ umgehen. Die Datenbank enthält Prüfsummen, einen pseudonymen Kontobezug,
 Zeitpunkte, die Ticketnummer und gegebenenfalls die letzte Absturzmarkierung.
 Der eingegebene Text und Zugangsdaten werden dort nicht gespeichert.
 
-- Je Fehlerklasse und Serverbuild wird höchstens eine automatische Meldung
-  versendet. Wiederholte Ursachen derselben Klasse werden zusammengefasst.
+- Je Fehlerstelle, Fehlerklasse und Serverbuild wird höchstens eine
+  automatische Meldung versendet. Die Fehlerstelle ist ein kurzer Hash der
+  Codeposition und stabiler Fehlercodes. Fehlertexte, Kartendaten und
+  Installationspfade fließen nicht ein. Das Ticket nennt diesen Hash.
+- Bei einem KI-Fehler erfährt die betroffene Person im Spiel, ob ein Ticket
+  erstellt wurde oder schon besteht. Ein erneuter Versuch während des Versands
+  gehört zum selben Ticket. Siehe
+  [Spielende nach einem KI-Fehler](README.md#spielende-nach-einem-ki-fehler).
 - Gleicher manueller Text liefert sieben Tage lang die vorhandene Nummer.
   Großschreibung, zusätzliche Leerzeichen und der Wechsel der Meldungsart
   beeinflussen den Vergleich nicht.
@@ -129,7 +140,7 @@ ihren Stand. Der Standardbericht nutzt die Sicht der meldenden Seite für
 bekannte Karten, sichtbare Ereignisse und angebotene Auswahlen. Für den
 Spieler unbekannte Karten und Deckreihenfolgen können mit der beim Start
 erteilten Freigabe hinzukommen. Interne Replay-Rohdaten, Zugangsdaten, rohe
-Event- und Match-IDs, Serverlogs und privilegierte KI-Debugdaten bleiben auf ihren
+Event-IDs, Serverlogs und privilegierte KI-Debugdaten bleiben auf ihren
 bestehenden Diagnosepfaden.
 [Ereignisprojektion und Sichtbarkeit](../engine/public-event-payload-architecture.md)
 [Versions- und Buildvertrag](../../decisions/product-version-and-build-identification-2026-07-17.md)

@@ -11,6 +11,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "@netgrid/ai";
 import type { AiDecision } from "@netgrid/shared";
+import { aiFailureSite } from "./ai-failure-site";
 import { getPriority, setPriority } from "node:os";
 import {
   parentPort,
@@ -107,7 +108,12 @@ export function transferableAiDecisionError(error: unknown): unknown {
   // used by the private plan-resolution diagnostic.
   const details =
     error instanceof Error
-      ? { ...error, name: error.name, message: error.message }
+      ? {
+          ...error,
+          name: error.name,
+          message: error.message,
+          failureSite: aiFailureSite(error),
+        }
       : error;
   try {
     return structuredClone(details);

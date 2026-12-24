@@ -34,6 +34,7 @@ const create = {
 async function fixture(
   betaPath?: string,
   webUpdates?: import("./web-update").UpdateChannel,
+  serviceOptions?: ConstructorParameters<typeof MultiplayerService>[1],
 ) {
   let now = Date.now();
   const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
@@ -65,7 +66,7 @@ async function fixture(
   const accountStatistics = new AccountMatchStatisticsService();
   async function start() {
     const handle = createNetgridHttpServer(
-      new MultiplayerService(matchStorage),
+      new MultiplayerService(matchStorage, serviceOptions),
       {
         accountAuth,
         accountStatistics,
@@ -789,6 +790,85 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       expect(
         await (await f.call("/api/account/beta", player)).json(),
       ).toMatchObject({ aiMatchesInUse: 1 });
+    } finally {
+      await f.handle.close();
+    }
+  }, 30_000);
+
+  it("lets a player leave or replay a game blocked by an AI error despite a full server", async () => {
+    const f = await fixture(undefined, undefined, {
+      chooseAiAction: () => {
+        throw Error("fixture_ai_failure");
+      },
+    });
+    try {
+      const player = f.profiles[0]!;
+      await f.action(0, { action: "join" });
+      const created = await f.call("/api/matches", player, {
+        ...create,
+        mode: "human_corp_vs_runner_ai",
+        aiPacingMode: "manual",
+        settings: { matchFormat: "two_game_side_swap", seriesGamesPlanned: 2 },
+      });
+      expect(created.status).toBe(201);
+      await f.call("/api/account/beta/admin", f.admin, {
+        action: "configure",
+        settings: { aiMatchLimit: 0 },
+      });
+      // The Runner AI decides first about its opening hand.
+      const block = async (game: {
+        matchId: string;
+        hostSide: "runner" | "corp";
+        hostSessionToken: string;
+      }) => {
+        const access = {
+          side: game.hostSide,
+          sessionToken: game.hostSessionToken,
+        };
+        const base = `/api/matches/${game.matchId}`;
+        expect(
+          (await f.call(base + "/ai-advance", player, access)).status,
+        ).toBe(409);
+        return { base, access };
+      };
+      const first = await block(await created.json());
+      expect(
+        (
+          await f.call(first.base + "/ai-void", f.profiles[1]!, first.access)
+        ).ok,
+      ).toBe(false);
+      expect(
+        (
+          await f.call(first.base + "/ai-void", player, {
+            ...first.access,
+            continueSeries: true,
+          })
+        ).status,
+      ).toBe(200);
+      const next = await f.call(
+        first.base + "/series-next",
+        player,
+        first.access,
+      );
+      expect(next.status).toBe(201);
+      const replay = await next.json();
+      expect(replay).toMatchObject({
+        hostSide: first.access.side,
+        seriesGame: { gameNumber: 1 },
+      });
+      const second = await block(replay);
+      expect(
+        (await f.call(second.base + "/ai-void", player, second.access)).status,
+      ).toBe(200);
+      expect(
+        await (await f.call("/api/account/beta", player)).json(),
+      ).toMatchObject({ aiMatchesInUse: 0 });
+      const statistics = await (
+        await f.call("/api/account/statistics", player)
+      ).json();
+      expect(JSON.stringify(statistics)).not.toMatch(
+        /"(?:gamesPlayed|losses|abandoned)":[1-9]/,
+      );
     } finally {
       await f.handle.close();
     }

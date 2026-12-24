@@ -14,6 +14,7 @@ import {
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import { cardCounter } from "../state/turn-flags-counters";
 import { buildLegalAction as action } from "../turn/action-builders";
+import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
 import {
   delayedInstallCompletesPlainBreaker,
   delayedInstallPreparedTargetIds,
@@ -50,7 +51,8 @@ export function createLegalActionRuntimeHosts(
         const instance = mustInstance(state.cardInstances, id);
         if (
           (definition.type !== "asset" && definition.type !== "upgrade") ||
-          instance.rezzed
+          instance.rezzed ||
+          requiresLastIceRezWindow(definition.id)
         )
           continue;
         const rezQuote = quoteCorpRootRezCost(state, id);

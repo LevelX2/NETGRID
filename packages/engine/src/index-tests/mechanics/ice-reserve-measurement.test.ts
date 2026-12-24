@@ -9,7 +9,11 @@ import {
   addRezzedCorpIceForTest,
   addRezzedCorpRootForTest,
 } from "../../test-fixtures/index-test-helpers";
-import { measureIce } from "../../test-fixtures/prepared-ice-fixture";
+import {
+  measureIce,
+  preparedIceFixture,
+} from "../../test-fixtures/prepared-ice-fixture";
+import { doDamage } from "../../game/damage/damage-core";
 import { removeFromAllZones } from "../../game/state/zone-mutation";
 import {
   fixture,
@@ -130,4 +134,29 @@ it("keeps a measurement through reserve return and clears it on the target's nat
   }
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   assertReplay(before, state);
+});
+
+it("drops the measurement of a run that a flatline ends", () => {
+  const f = preparedIceFixture();
+  const state = apply(
+    measureIce(f.state),
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+  );
+  expect(state.preparedIceEncounters).toMatchObject([
+    { targetIceId: f.ice, runId: state.run!.runId },
+  ]);
+
+  doDamage(state, {
+    damageId: "flatline",
+    damageType: "net",
+    amount: 1,
+    source: "test",
+    randomSource: ["g", 0],
+  });
+
+  expect(state.winner).toBe("corp");
+  expect(state.run).toBe(undefined);
+  expect(state.preparedIceEncounters).toBe(undefined);
+  expect(validateGameState(state)).toMatchObject({ ok: true });
 });

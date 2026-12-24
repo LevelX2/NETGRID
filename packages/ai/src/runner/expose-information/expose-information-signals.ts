@@ -376,6 +376,42 @@ function runnerCurrentExposeInformationSignal(
               event.publicPayload?.installPlacement === "root" &&
               event.publicPayload?.serverId === attackedServerId)),
       );
+  // A mandatory Corp run-start response can be private (redacted receipt)
+  // or public (the Engine run-start redirect window's exact choice ID).
+  // Bind only the first approach of the exact selected basic run; neither
+  // the hidden choice identity nor its selected option is needed.
+  const [runStart, corpResponse] = continuationEvents;
+  const run = input.playerView.run;
+  const exactRunStartResponse =
+    exactLeaseAndEventSequence &&
+    origin?.immediateChoicePolicy === "resolve_runner_run_start_order" &&
+    origin.sourceActionType === "start_run" &&
+    origin.selectedAtStateVersion === previous.stateVersion &&
+    origin.continuedThroughStateVersion === previous.stateVersion &&
+    origin.selectedActionId === executionLease.currentBinding.actionId &&
+    executionLease.actionType === "start_run" &&
+    continuationEvents.length === 2 &&
+    runStart?.type === "start_run" &&
+    runStart.turnSerial === input.playerView.turnSerial &&
+    runStart.publicPayload.serverId === attackedServerId &&
+    run.runId === runStart.stateVersionAfter &&
+    run.phase === "approach_ice" &&
+    run.position?.kind === "ice" &&
+    run.position.serverId === attackedServerId &&
+    run.position.iceIndex ===
+      (input.playerView.servers.find((server) => server.id === attackedServerId)
+        ?.ice.length ?? 0) -
+        1 &&
+    corpResponse?.type === "resolve_choice" &&
+    corpResponse.turnSerial === runStart.turnSerial &&
+    corpResponse.publicPayload.actor === "corp" &&
+    corpResponse.publicPayload.actionType === "resolve_choice" &&
+    ((corpResponse.visibilityClass === "private_to_side" &&
+      corpResponse.publicPayload.redactedKind === "choice") ||
+      (corpResponse.visibilityClass === "public" &&
+        corpResponse.publicPayload.choiceId ===
+          `corp_start_of_run_redirect_${corpResponse.stateVersionBefore}` &&
+        corpResponse.publicPayload.targets?.choiceVisibility === "public"));
   const encounterResolution = input.eventTail?.find(
     (event) =>
       event.stateVersionBefore === executionLease?.currentBinding.stateVersion,
@@ -446,6 +482,7 @@ function runnerCurrentExposeInformationSignal(
     executorState.signal?.serverId === input.playerView.run.attackedServerId &&
     (exactSelectedOrigin ||
       exactTurnPlanLease ||
+      exactRunStartResponse ||
       exactEncounterContinuationLease);
   const previousExpose =
     executor?.moduleId === "runner.expose_information"

@@ -16,7 +16,7 @@ import {
   publicCounterMutation,
 } from "../../mechanics/public-counter-mutations";
 import { selectedChoiceIds } from "../choices/choice-validation";
-import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { definitionFor } from "../state/card-server-lookup";
 import { setCardCounter } from "../state/turn-flags-counters";
 import { visibleCorpCard } from "../view/card-view";

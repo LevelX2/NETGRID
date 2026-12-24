@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activeRunnerStartGripInstallRule } from "./runner-start-grip-install";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
@@ -87,7 +88,9 @@ export function runnerDrawInstallBinding(state: GameState) {
     source.definitionId !== pending.sourceDefinitionId ||
     source.owner !== "runner" ||
     source.controller !== "runner" ||
-    (!start && !search && !state.runner.heap.includes(source.instanceId)) ||
+    (!start &&
+      !search &&
+      !isPlayedRunnerPrepSource(state, source.instanceId)) ||
     (search &&
       (!search.targetCardIds.length ||
         new Set(search.targetCardIds).size !== search.targetCardIds.length ||

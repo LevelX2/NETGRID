@@ -272,7 +272,11 @@ export function canResolveActivatedCardImplementationAbility(
     if (effect.kind === "gain_temporary_trace_credits")
       return Boolean(state.trace);
     if (effect.kind === "remove_same_fort_advancement_counters_for_run_credits")
-      return Boolean(state.run);
+      return (
+        Boolean(state.run) &&
+        sourceCardId !== undefined &&
+        fortHasAdvancementCounters(state, sourceCardId)
+      );
     if (effect.kind === "gain_temporary_corp_run_credits")
       return Boolean(state.run);
     if (effect.kind === "copy_same_fort_ice_subroutine_for_run")
@@ -307,6 +311,21 @@ export function canResolveActivatedCardImplementationAbility(
       );
     return true;
   });
+}
+
+function fortHasAdvancementCounters(
+  state: GameState,
+  sourceCardId: CardInstanceId,
+): boolean {
+  const fort = state.corp.servers.find((server) =>
+    server.root.includes(sourceCardId),
+  );
+  return (
+    fort !== undefined &&
+    [...fort.root, ...fort.ice].some(
+      (cardId) => (state.cardInstances[cardId]?.advancementCounters ?? 0) > 0,
+    )
+  );
 }
 
 function activatedEffectLegalityState(

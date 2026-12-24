@@ -397,6 +397,17 @@ export function availableRunnerRunStartCredits(
   );
 }
 
+/** Pool credits left once run credits and then the pool paid a run start. */
+export function runnerPoolCreditsAfterRunStartCost(
+  host: RunDurationPaymentHost,
+  amount: number,
+): number {
+  return (
+    host.state.runner.credits -
+    Math.max(0, amount - runnerRunRecurringCredits(host))
+  );
+}
+
 function availableRunnerRunStartCreditsWithoutSupport(
   host: RunDurationPaymentHost,
 ): number {

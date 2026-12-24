@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import {
   BAD_PUBLICITY_LOSS_THRESHOLD,
   RUNNER_BAD_PUBLICITY_RESPONSE,
@@ -167,7 +168,7 @@ export function resolveRunnerBadPublicityResponse(
     throw Error("runner_bad_publicity_response_terms_changed");
   delete q.response;
   delete state.pendingChoice;
-  state.activeSide = response.resumeSide;
+  returnActingSide(state, response.resumeSide);
   if (id === "decline") {
     applyAttempt(state, action, attempt);
     q.attempts.shift();

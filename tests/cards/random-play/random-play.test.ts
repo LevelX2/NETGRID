@@ -7,6 +7,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import { expect, it } from "vitest";
+import { createRuntimeCardsById } from "../../../packages/catalog/src";
 import {
   applyAction,
   createGame,
@@ -17,9 +18,10 @@ import {
 } from "../../../packages/engine/src";
 
 /**
- * Plays random but reproducible games with the standard decks. The engine must
- * always let a side act and must execute what it offers. For a wider search set
- * NETGRID_RANDOM_PLAY_GAMES and, for other games, NETGRID_RANDOM_PLAY_FIRST.
+ * Plays random but reproducible games, with the standard decks and with decks
+ * mixed from all cards. The engine must always let a side act and must execute
+ * what it offers. For a wider search set NETGRID_RANDOM_PLAY_GAMES and, for
+ * other games, NETGRID_RANDOM_PLAY_FIRST.
  */
 const GAMES = Number(process.env.NETGRID_RANDOM_PLAY_GAMES ?? 20);
 const FIRST_GAME = Number(process.env.NETGRID_RANDOM_PLAY_FIRST ?? 0);
@@ -68,6 +70,35 @@ function seededRandom(seed: number): Random {
     value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
     return Math.floor((value / 2 ** 32) * limit);
   };
+}
+
+const MIXED_DECK_SIZE = 46;
+const standardCardIds = new Set(
+  catalog.decks.flatMap((deck) => deck.cards.map(({ cardId }) => cardId)),
+);
+const playableCards = Object.values(createRuntimeCardsById()).filter(
+  (card) => card.type !== "identity" && card.setId !== "testset",
+);
+const cardIdsFor = (side: Side): { all: number[]; unused: number[] } => {
+  const all = playableCards
+    .filter((card) => card.side === side)
+    .map((card) => Number(card.catalogCardId));
+  return { all, unused: all.filter((id) => !standardCardIds.has(id)) };
+};
+const mixPool = { corp: cardIdsFor("corp"), runner: cardIdsFor("runner") };
+
+/** Swaps about half of a deck, mostly for cards that no standard deck plays. */
+function mixDeck(deck: DeckDefinition, random: Random): DeckDefinition {
+  const cards = deck.cards.filter(() => random(100) < 45);
+  let size = cards.reduce((total, { quantity }) => total + quantity, 0);
+  while (size < MIXED_DECK_SIZE) {
+    const pool = mixPool[deck.side][random(100) < 65 ? "unused" : "all"];
+    const id = pool[random(pool.length)]!;
+    if (cards.some((card) => card.id === id)) continue;
+    cards.push({ id, quantity: 2 });
+    size += 2;
+  }
+  return { ...deck, id: `${deck.id}-mixed`, cards };
 }
 
 /** Prefers board development, so games reach more than credits and passes. */
@@ -157,31 +188,45 @@ function act(state: GameState, random: Random, where: string): GameState {
   );
 }
 
-it.each(Array.from({ length: GAMES }, (_, index) => FIRST_GAME + index))(
+function playGame(
+  game: number,
+  seed: string,
+  deckFor: (deck: DeckDefinition, random: Random) => DeckDefinition,
+): void {
+  const random = seededRandom(game + 1);
+  const corpDeck = deckFor(corpDecks[random(corpDecks.length)]!, random);
+  const runnerDeck = deckFor(runnerDecks[random(runnerDecks.length)]!, random);
+  const initial = createGame({
+    seed: `${seed}-${game}`,
+    setupMode: "completed",
+    corpDeck,
+    runnerDeck,
+  });
+  let state = initial;
+  for (let step = 0; step < MAX_ACTIONS && !state.winner; step += 1) {
+    state = act(
+      state,
+      random,
+      `game ${game}, ${corpDeck.id} vs ${runnerDeck.id}, version ${state.stateVersion}`,
+    );
+    if (step % 25 === 0)
+      for (const side of ["corp", "runner"] as const)
+        getPlayerView(state, side);
+  }
+  const replay = replayEvents(initial, state.eventLog);
+  expect(replay.ok && replay.actualFinalStateHash).toBe(hashState(state));
+}
+
+const games = Array.from({ length: GAMES }, (_, index) => FIRST_GAME + index);
+
+it.each(games)(
   "plays random game %i without a dead end or a failing offer",
-  (game) => {
-    const random = seededRandom(game + 1);
-    const corpDeck = corpDecks[random(corpDecks.length)]!;
-    const runnerDeck = runnerDecks[random(runnerDecks.length)]!;
-    const initial = createGame({
-      seed: `random-play-${game}`,
-      setupMode: "completed",
-      corpDeck,
-      runnerDeck,
-    });
-    let state = initial;
-    for (let step = 0; step < MAX_ACTIONS && !state.winner; step += 1) {
-      state = act(
-        state,
-        random,
-        `game ${game}, ${corpDeck.id} vs ${runnerDeck.id}, version ${state.stateVersion}`,
-      );
-      if (step % 25 === 0)
-        for (const side of ["corp", "runner"] as const)
-          getPlayerView(state, side);
-    }
-    const replay = replayEvents(initial, state.eventLog);
-    expect(replay.ok && replay.actualFinalStateHash).toBe(hashState(state));
-  },
+  (game) => playGame(game, "random-play", (deck) => deck),
+  60_000,
+);
+
+it.each(games)(
+  "plays random game %i with mixed decks without a dead end or a failing offer",
+  (game) => playGame(game, "mix-play", mixDeck),
   60_000,
 );

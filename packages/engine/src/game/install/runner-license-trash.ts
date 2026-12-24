@@ -1,3 +1,4 @@
+import { returnActingSide } from "../../mechanics/acting-side";
 import {
   isChoiceSourceOf,
   bindChoiceSource,
@@ -5,6 +6,7 @@ import {
 } from "@netgrid/shared";
 import { installFreeGripHardwareFromLicense } from "./install-card";
 import type { InstallCardHost } from "./install-card";
+import { runnerInstallAgendaCostPayable } from "./runner-install-agenda-cost";
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { recordLicensedActionDebt } from "../run/runner-license-encounter-break";
 import { offerLicenseArchivesShuffle } from "./runner-rd-trash-license";
@@ -43,7 +45,8 @@ function freeLicenseHardwareTargets(state: GameState) {
     return (
       definition.type === "hardware" &&
       definition.installCost != null &&
-      runnerInstallCapabilitiesMet(state, definition)
+      runnerInstallCapabilitiesMet(state, definition) &&
+      runnerInstallAgendaCostPayable(state, id)
     );
   });
 }
@@ -129,7 +132,7 @@ export function resolveRunnerLicenseHardwareInstallChoice(
   )
     throw Error("runner_license_free_hardware_target_unbound");
   delete state.pendingChoice;
-  state.activeSide = resume;
+  returnActingSide(state, resume);
   action.payload = {
     ...action.payload,
     corpTrashedLicenseSourceDefinitionId: choice.sourceCardDefinitionId,
@@ -395,7 +398,7 @@ export function resolveRunnerLicenseTrashChoice(
   if (selected.length !== 1 || !option || !resume)
     throw Error("runner_license_trash_option_unbound");
   delete state.pendingChoice;
-  state.activeSide = resume;
+  returnActingSide(state, resume);
   action.payload = {
     ...action.payload,
     choiceVisibility: "public",

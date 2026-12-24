@@ -34,6 +34,7 @@ import type { CardImplementationRuntimeDependencies } from "./card-implementatio
 import {
   activatedAbilityLegalActionCosts,
   canPayActivatedCardImplementationCosts,
+  creditCostForActivatedAbility,
 } from "./card-implementation-runtime-activated-costs";
 import {
   activatedAbilityPayload,
@@ -520,7 +521,10 @@ export function pushActivatedCardImplementationActionsForTiming(
         throw Error("activated_signed_run_contract_invalid");
       if (!deps.signedActivatedRunRoutes)
         throw Error("activated_signed_run_route_owner_missing");
-      for (const route of deps.signedActivatedRunRoutes(state)) {
+      for (const route of deps.signedActivatedRunRoutes(
+        state,
+        creditCostForActivatedAbility(ability),
+      )) {
         if (
           signedRun.target.kind === "central_server" &&
           signedRun.target.server !== route.serverId

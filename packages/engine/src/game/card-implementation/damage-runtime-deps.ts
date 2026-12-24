@@ -119,6 +119,9 @@ export function createDamageCardImplementationRuntimeDeps(
     sourceController: Parameters<
       DamageCardImplementationRuntimeDeps["damageRunner"]
     >[5],
+    sourceCardId?: Parameters<
+      DamageCardImplementationRuntimeDeps["damageRunner"]
+    >[6],
   ): CardEffectDamageResult {
     const request: DamageRequestForCardImplementation = {
       damageId: damageResolutionId(state, sourceDefinitionId),
@@ -130,7 +133,13 @@ export function createDamageCardImplementationRuntimeDeps(
     const event = host.damage.createDamageImminentEvent(state, request);
     event.source = { kind: "card", definitionId: sourceDefinitionId };
     event.controller = sourceController;
-    bindCardEffectEventSource(state, legalAction, sourceDefinitionId, event);
+    bindCardEffectEventSource(
+      state,
+      legalAction,
+      sourceDefinitionId,
+      event,
+      sourceCardId,
+    );
     if (host.damage.openDamageResolutionWindow(state, event, legalAction)) {
       return {
         resolved: false,

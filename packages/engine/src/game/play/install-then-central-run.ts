@@ -20,19 +20,27 @@ function centralRunOptions(state: GameState) {
   );
 }
 
+/** The credits left for an effect once its event has been paid. */
+export function stateAfterRunnerEventCost(
+  state: GameState,
+  playCost: number,
+): GameState {
+  const poolCost = Math.max(
+    0,
+    playCost - restrictedHostedCredits(state, "play_events"),
+  );
+  return {
+    ...state,
+    runner: { ...state.runner, credits: state.runner.credits - poolCost },
+  };
+}
+
 export function canPlayInstallThenCentralRun(
   state: GameState,
   playCost: number,
 ) {
   if (!centralRunOptions(state).length) return false;
-  const poolCost = Math.max(
-    0,
-    playCost - restrictedHostedCredits(state, "play_events"),
-  );
-  const projected = {
-    ...state,
-    runner: { ...state.runner, credits: state.runner.credits - poolCost },
-  };
+  const projected = stateAfterRunnerEventCost(state, playCost);
   return (
     projected.runner.credits >= 0 &&
     runnerGripInstallActionsForEffect(projected).length > 0

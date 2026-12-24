@@ -1,4 +1,5 @@
 import { applyMatchMessage } from "./match-messages";
+import { isCurrentAiFailure, mergeAiFailure } from "./ai-failure";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -637,6 +638,97 @@ describe("ending and continuing a match", () => {
   });
 });
 
+describe("AI failure", () => {
+  const failure = {
+    matchId: session.matchId,
+    side: session.side,
+    stateVersion: playerView.stateVersion,
+  };
+  it("accepts only reports for the open game and keeps a known ticket on retry", () => {
+    const ui = setup();
+    const context = messageContext(ui);
+    const report = { status: "published", number: 61 } as const;
+    applyMatchMessage(
+      { type: "ai_failure", payload: { ...failure, matchId: "old", report } },
+      context,
+    );
+    expect(context.setAiFailure).not.toHaveBeenCalled();
+    applyMatchMessage(
+      { type: "ai_failure", payload: { ...failure, report } },
+      context,
+    );
+    const update = context.setAiFailure.mock.calls[0]![0];
+    const known = update(null);
+    expect(known).toEqual({ ...failure, report });
+    expect(
+      mergeAiFailure(known, { ...failure, report: { status: "sending" } }),
+    ).toBe(known);
+  });
+  it("applies only to the blocked position of a running game", () => {
+    const notice = { ...failure, report: { status: "failed" } as const };
+    expect(isCurrentAiFailure(notice, active)).toBe(true);
+    for (const changed of [
+      { matchId: "next" },
+      { matchStatus: "finished" as const },
+      { playerView: { ...playerView, stateVersion: 999 } },
+    ])
+      expect(isCurrentAiFailure(notice, { ...active, ...changed })).toBe(false);
+  });
+  it("returns to the start with the reason after ending without a result", async () => {
+    const ui = setup();
+    io.postJson.mockResolvedValue({
+      ok: true,
+      actorPayload: {
+        ...lobbyView(2),
+        matchStatus: "cancelled",
+        lifecycleResult: {
+          status: "cancelled",
+          reason: "ai_failure",
+          occurredAt: "2026-12-24T07:00:00.000Z",
+          actorSide: session.side,
+        },
+      },
+    });
+    await ui.lifecycle.endAfterAiFailure();
+    expect(io.postJson).toHaveBeenCalledWith(
+      "/api/matches/example/ai-void",
+      expect.not.objectContaining({ continueSeries: true }),
+    );
+    expect(ui.sessionRef.current).toBeNull();
+    expect(ui.setNotice).toHaveBeenLastCalledWith(noticeT("aiFailureEnded"));
+  });
+  it("opens the replay after voiding a series game", async () => {
+    const ui = setup();
+    io.postJson
+      .mockResolvedValueOnce({ ok: true, actorPayload: lobbyView(2) })
+      .mockResolvedValueOnce({
+        ...created,
+        hostSide: "runner",
+        matchStatus: "active",
+        playerView,
+      });
+    await ui.lifecycle.replayAfterAiFailure();
+    expect(io.postJson.mock.calls.map(([path]) => path)).toEqual([
+      "/api/matches/example/ai-void",
+      "/api/matches/example/series-next",
+    ]);
+    expect(ui.sessionRef.current?.matchId).toBe(created.matchId);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(
+      noticeT("aiFailureReplayed"),
+    );
+  });
+  it("keeps the board if the replay cannot start yet", async () => {
+    const ui = setup();
+    io.postJson
+      .mockResolvedValueOnce({ ok: true, actorPayload: lobbyView(2) })
+      .mockResolvedValueOnce({ error: { code: "rejected" } });
+    await ui.lifecycle.replayAfterAiFailure();
+    expect(ui.sessionRef.current).toBe(session);
+    expect(ui.sessionState.getSnapshot().view).toBe(active);
+    expect(ui.setNotice).toHaveBeenLastCalledWith("rejected");
+  });
+});
+
 describe("recovery and lobby outcomes", () => {
   it.each(["invalid_token", "not_found"])(
     "releases only the rejected local session for %s",
@@ -723,6 +815,7 @@ function messageContext(ui: ReturnType<typeof setup>) {
     setRecentSession: vi.fn(),
     setUndoNotice: vi.fn(),
     setUndoPanelOpen: vi.fn(),
+    setAiFailure: vi.fn(),
     localizedUserError: vi.fn(() => "Fehler"),
     clearPayments: vi.fn(),
     clearContinuation: vi.fn(),
