@@ -279,6 +279,29 @@ describe("lobby access", () => {
     expect(joins.filter((result) => !("error" in result))).toHaveLength(1);
     expect(joins[0]).toMatchObject({ lobby: { lobbyOptions } });
   });
+  it("tells the list and the guest that a public lobby excludes spectators", async () => {
+    const { service, storage } = fixture();
+    const { matchId } = await service.createMatch({
+      ...host,
+      lobbyOptions: { access: "public", tags: [] },
+      spectatorsAllowed: false,
+    });
+    expect(await service.listPublicMatches()).toMatchObject([
+      { matchId, status: "open", spectatorsAllowed: false },
+    ]);
+    expect(await service.joinMatch(matchId, decks)).toMatchObject({
+      lobby: { spectatorsAllowed: false },
+    });
+
+    const hidden = await service.createMatch({
+      ...host,
+      lobbyOptions: { access: "private", tags: [] },
+      spectatorsAllowed: false,
+    });
+    expect((await storage.load(hidden.matchId))?.match).not.toHaveProperty(
+      "spectatorsAllowed",
+    );
+  });
   it("requires the private link and never lists the game", async () => {
     const { service } = fixture();
     const created = await service.createMatch({

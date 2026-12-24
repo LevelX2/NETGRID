@@ -36,7 +36,7 @@ oder gelöscht. Verspätete Antworten eines vorherigen Kontos werden verworfen.
 Gäste behalten den tokengebundenen Wiederverbindungsweg.
 
 - `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
-- Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Zuschauen und Replay bleiben öffentlich. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
+- Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Das Replay bleibt öffentlich, ebenso das Zuschauen, solange der Host Zuschauer zulässt. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
 - Solange der zweite Platz einer privaten Lobby frei ist, kann der Gastgeber den Einladungslink kopieren. Fehlt der Link etwa nach der Rückkehr über „Meine Spiele“, erscheint „Neuen Einladungslink erstellen“ mit einem Hinweis auf die Ungültigkeit des bisherigen Links. Erst der Klick ersetzt die Einladung. Der neue Link bleibt beim Wechsel zwischen den Reitern in der offenen Lobby verfügbar.
 - Die Spieleliste zeigt für offene Partien das Regelformat, den Kartenpool, die Spielerzeit mit Kulanz, das Trace-Profil, die Siegbedingung und gegebenenfalls den Countdown sowie vorgegebene Decks. In der kompakten Liste steht das Formatzeichen mit den Einstellungen im Tooltip.
 - Die Spielauswahl oder ein Einladungslink öffnet den Beitritt. Unter „Spiele“ lässt sich ein Link auch einfügen. Bei PIN-Partien prüft der Server die PIN zunächst über `POST /api/matches/:matchId/join-pin` ohne Platzreservierung. Erst nach Erfolg öffnet sich die Deckwahl. Der Beitritt prüft die PIN erneut. Beide Anfragen teilen sich das Limit von fünf Fehlversuchen pro Partie und Minute. Die PIN bleibt im Arbeitsspeicher der Seite und im jeweiligen POST-Inhalt. Gespeichert wird nur der gesalzene Prüfwert. Pro Gruppe ist ein Spielmerkmal möglich, insgesamt bis zu drei. Die Auswahl wird beim Neuerstellen und in der Serie übernommen.
@@ -593,6 +593,14 @@ abgetrennte Fenster. Sie setzt den Tisch aus denselben Bausteinen zusammen
 (`GameScreen`, `BoardField`, `MatchPanels`). Verdeckte Hände erscheinen nur
 als Anzahl. Die Chronik kennt dafür den Betrachter `observer` und schreibt
 durchgehend in der dritten Person.
+
+„Zuschauer zulassen“ in den erweiterten Optionen gilt für öffentliche Partien
+aller Spielarten und ist zunächst aktiv. Der Host legt es beim Erstellen fest.
+Neuerstellung und Serie übernehmen die Wahl. Der Server speichert nur das
+Verbot (`match.spectatorsAllowed: false`) und verweigert dann die
+Zuschaueransicht. Die Partie bleibt mit dem Hinweis „Ohne Zuschauer“ in der
+Spieleliste, die Lobby zeigt ihn auch dem Gast. Das Replay nach dem Ende ist
+davon unabhängig öffentlich. Private Partien haben nie Zuschauer.
 
 ## Spielbare Handkarten
 

@@ -354,6 +354,7 @@ describe("entering a match", () => {
         matchStart: deriveMatchStart(preferences),
         aiTraceStartMode: "off",
         isPublic: false,
+        spectatorsAllowed: true,
         lobbySetup: {
           options: { access: "private", tags: [] },
           pin: "",

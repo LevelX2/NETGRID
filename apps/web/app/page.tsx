@@ -506,6 +506,8 @@ function GamePage({
     setJoinToken,
     isPublic,
     setIsPublic,
+    spectatorsAllowed,
+    setSpectatorsAllowed,
     lobbySetup,
     joinLobbyOptions,
     joinPin,
@@ -2251,6 +2253,7 @@ function GamePage({
       countdownSeconds,
       practice,
       isPublic,
+      spectatorsAllowed,
       effectiveStartMatchFormat,
       lobbySetup,
       seriesGamesPlanned,
@@ -3305,6 +3308,7 @@ function GamePage({
                   humanSideSelection={humanSideSelection}
                   countdownSeconds={countdownSeconds}
                   isPublic={isPublic}
+                  spectatorsAllowed={spectatorsAllowed}
                   lobbySetup={lobbySetup}
                   playerClockMode={playerClockMode}
                   playerClockMinutes={playerClockMinutes}
@@ -3343,6 +3347,7 @@ function GamePage({
                   onHumanSideSelection={setHumanSideSelection}
                   onCountdownSeconds={setCountdownSeconds}
                   onIsPublic={setIsPublic}
+                  onSpectatorsAllowed={setSpectatorsAllowed}
                   onPlayerClockMode={setPlayerClockMode}
                   onPlayerClockMinutes={setPlayerClockMinutes}
                   onPlayerClockGraceSeconds={setPlayerClockGraceSeconds}

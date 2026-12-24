@@ -21,6 +21,7 @@ export function publicMatchParticipantLabel(entry: PublicMatchEntry): string {
 
 export function publicMatchTarget(entry: PublicMatchEntry): string | undefined {
   if (entry.status === "active") {
+    if (entry.spectatorsAllowed === false) return undefined;
     return `/spectate?matchId=${encodeURIComponent(entry.matchId)}`;
   }
   if (entry.status === "finished") {

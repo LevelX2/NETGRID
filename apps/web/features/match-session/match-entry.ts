@@ -73,6 +73,7 @@ type EntryOptions = {
     matchStart: DerivedMatchStart;
     aiTraceStartMode: AiTraceStartMode;
     isPublic: boolean;
+    spectatorsAllowed: boolean;
     practice?: boolean;
     lobbySetup: LobbySetup;
     effectiveStartMatchFormat: MatchFormatSelection;
@@ -256,6 +257,7 @@ export function matchEntry({
                   : {}),
               }
             : { isPublic }),
+          spectatorsAllowed: host.spectatorsAllowed,
           settings: {
             matchFormat: effectiveStartMatchFormat,
             ...(effectiveStartMatchFormat !== "rules_match"
