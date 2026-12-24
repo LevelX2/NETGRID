@@ -22,11 +22,18 @@ it.each([
         traceSuccessEffect: { type: "add_tag", amount: 1 },
       });
     }
+    expect(f.encounter.run?.attackedServerId).toBe("rd");
+    expect(f.encounter.run?.encounteredIceId).toBe(f.ice);
     expect(f.opened.trace).toMatchObject({
+      sourceRunId: f.encounter.run!.runId,
+      sourceCardInstanceId: f.ice,
+      subroutineIndex: 0,
       traceLimit: first + second,
       corpBidMax: first + second,
     });
     expect(getPlayerView(f.opened, "runner").pendingChoice).toBeUndefined();
+    expect(f.result.corp.credits).toBe(f.encounter.corp.credits - bid);
+    expect(f.result.trace).toBeUndefined();
     expect(f.result.runner.tags).toBe(f.before.runner.tags + (success ? 1 : 0));
     expect(f.result.eventLog.at(-1)?.publicPayload.traceSuccessful).toBe(
       success,

@@ -142,6 +142,16 @@ describe("classical Unique installation checkpoint", () => {
         state = perform(state, rez, ["rez"]).state;
         expect(state.cardInstances[newId]!.rezzed).toBe(true);
       } else expect(state.pendingChoice).toBeUndefined();
+      const keptId = keepNew ? newId : oldId;
+      const discardedId = keepNew ? oldId : newId;
+      expect(state.corp.servers.flatMap((server) => server.root)).toEqual([
+        keptId,
+      ]);
+      expect(state.corp.archives).toContain(discardedId);
+      expect(state.cardInstances[discardedId]!.zone).toEqual({
+        side: "corp",
+        zone: "archives",
+      });
       expect(state.cardInstances[source]!.counters?.rebuild).toBe(2);
       expect(state).not.toHaveProperty("choiceContinuationOriginAction");
       expect(state.corp.clicks).toBe(1);
@@ -211,6 +221,9 @@ describe("classical Unique installation checkpoint", () => {
         const keepId = state.runner.rig.resources.find((id) =>
           keepOld ? id === oldId : id !== oldId,
         )!;
+        const discardId = state.runner.rig.resources.find(
+          (id) => id !== keepId,
+        )!;
         const actor = getPlayerView(state, "runner");
         expect(actor.pendingChoice?.options).toHaveLength(2);
         expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
@@ -233,7 +246,11 @@ describe("classical Unique installation checkpoint", () => {
         const result = perform(state, action, [`keep_${keepId}`]);
         state = result.state;
         expect(state.runner.rig.resources).toEqual([keepId]);
-        expect(state.runner.heap).toHaveLength(1);
+        expect(state.runner.heap).toEqual([discardId]);
+        expect(state.cardInstances[discardId]!.zone).toEqual({
+          side: "runner",
+          zone: "heap",
+        });
         expect(state.runner.clicks).toBe(2);
         expect(state.runner.credits).toBe(oldCredits - 0);
         expect(state.cardInstances[keepId]!.counters).toEqual(

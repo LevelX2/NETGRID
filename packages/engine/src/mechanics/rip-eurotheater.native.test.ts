@@ -69,6 +69,8 @@ it("searches any resource once, reveals only the chosen card, and shuffles", () 
   const next = applyChoices(opened, "runner", [picked.id]);
   expect(next.runner.grip).toContain(f.targets.ordinary);
   expect(next.runner.stack).toHaveLength(opened.runner.stack.length - 1);
+  expect(next.runner.stack.slice().sort()).toEqual(opened.runner.stack.filter((id) => id !== f.targets.ordinary).sort());
+  expect(next.cardInstances[f.targets.ordinary]!.zone).toEqual({ side: "runner", zone: "grip" });
   expect(getLegalActions(next, "runner").some(search(f.source))).toBe(false);
   const corpEvent = getPlayerView(next, "corp").publicEvents.at(-1)!;
   expect(corpEvent.publicPayload).toMatchObject({

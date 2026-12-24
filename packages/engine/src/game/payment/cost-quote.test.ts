@@ -17,6 +17,8 @@ describe("cost quote projection", () => {
 
     const costs = costQuoteToLegalActionCosts(quote);
     const payload = costQuotePublicPayload(quote);
+    expect(costs).toEqual([{ credits: 2 }]);
+    expect(payload).toEqual({ cardId: "ice-1", rezCostPaid: 2 });
     costs[0]!.credits = 99;
     payload.rezCostPaid = 99;
 

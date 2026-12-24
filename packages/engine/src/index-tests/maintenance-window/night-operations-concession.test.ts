@@ -64,8 +64,14 @@ describe("Night Operations Concession", () => {
     expect(state.corp.credits).toBe(cash);
     expect(state.corp.clicks).toBe(clicks);
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(1);
+    expect(state.corp.scoreArea).toContain(f.source);
+    expect(state.cardInstances[f.source]?.zone).toEqual({ side: "corp", zone: "scoreArea" });
     expect(concessionIncome(state)).toHaveLength(1);
+    expect(concessionIncome(state)[0]?.source).toBe(f.source);
     state = apply(state, concessionIncome(state)[0]!);
+    expect(state.corp.credits).toBe(cash + 2);
+    expect(state.corp.clicks).toBe(clicks - 1);
+    expect(concessionIncome(state)[0]?.source).toBe(f.source);
     state = apply(state, concessionIncome(state)[0]!);
     expect(state.corp.credits).toBe(cash + 4);
     expect(state.corp.clicks).toBe(clicks - 2);

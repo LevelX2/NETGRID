@@ -93,8 +93,14 @@ describe("generic activated source maintenance cost", () => {
       canPayActivatedCardImplementationCosts(state, "runner", source, ability),
     ).toBe(true);
     expect(() => validateActivatedAbilityCosts(ability, action)).not.toThrow();
-    action.costs[1]!.maintenanceSourceCardId = "foreign-source";
+    const other = Object.values(state.cardInstances).find(
+      (card) => card.definitionId === state.cardInstances[source]!.definitionId && card.instanceId !== source,
+    )!;
+    expect(other).toBeDefined();
+    const before = structuredClone(state);
+    action.costs[1]!.maintenanceSourceCardId = other.instanceId;
     expect(() => validateActivatedAbilityCosts(ability, action)).toThrow();
+    expect(state).toEqual(before);
     expect(state.cardInstances[source]!.maintenance).toBeUndefined();
   });
   it("pays the entire cost before any income or strong effect executes", () => {

@@ -23,14 +23,16 @@ describe("RIP-C023 House of Wax", () => {
       const offer = c.options.find((o) => o.id === `copy_ice_${f.copyTarget}`)!;
       expect(offer.metadata).toMatchObject({ strength: 5, creditCost: 2 });
       expect(c.options.some((o) => o.value === f.secondCopy)).toBe(false);
+      expect(f.encounter.run?.encounteredIceId).toBe(f.ice);
       expect(view.run?.encounteredIce).toMatchObject({
+        instanceId: f.ice,
         definitionId: wax,
         strength: 0,
       });
       const copied = applyChoice(f.encounter, "corp", offer.id);
       expect(copied.corp.credits).toBe(0);
       expect(getPlayerView(copied, "runner").run?.encounteredIce).toMatchObject(
-        { definitionId: wax, strength: 5 },
+        { instanceId: f.ice, definitionId: wax, strength: 5 },
       );
       expect(copied.cardInstances[f.copyTarget]!.strengthModifier).toBe(0);
       const after = apply(copied, "runner", (a) => a.type === "continue_run");
@@ -64,6 +66,7 @@ describe("RIP-C023 House of Wax", () => {
     const stale = structuredClone(f.encounter);
     stale.cardInstances[f.copyTarget]!.rezzed = false;
     stale.cardInstances[f.copyTarget]!.faceup = false;
+    const before = hashState(stale);
     const refused = applyAction(stale, {
       matchId: stale.matchId,
       side: "corp",
@@ -76,6 +79,7 @@ describe("RIP-C023 House of Wax", () => {
       },
     });
     expect(refused.ok).toBe(false);
+    expect(hashState(stale)).toBe(before);
     expect(stale.corp.credits).toBe(2);
   });
 });

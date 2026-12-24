@@ -50,6 +50,9 @@ describe("Until It Smokes: overload during the bound central run", () => {
       ).toEqual(["hq", "rd"]);
       let state = playUntilItSmokes(f.state, server);
       expect(state.runner.credits).toBe(19);
+      expect(state.runner.credits).toBe(before.runner.credits - 1);
+      expect(state.runner.heap).toContain(f.eventId);
+      expect(state.runner.grip).toEqual(before.runner.grip.filter((id) => id !== f.eventId));
       expect(state.runner.clicks).toBe(before.runner.clicks - 1);
       expect(state.run?.accessCount).toBe(1);
       expect(state.pendingChoice?.source).toBe(RUNNER_RUN_START_EXPOSURE_SOURCE);
@@ -69,7 +72,10 @@ describe("Until It Smokes: overload during the bound central run", () => {
           expect(events).not.toContain(`"${id}"`);
         }
       }
+      const beforeExposure = state;
       state = resolveSmokeExposure(state);
+      expect(state.runner.credits).toBe(beforeExposure.runner.credits - 1);
+      expect(state.runner.clicks).toBe(beforeExposure.runner.clicks);
       expect(state.cardInstances[f.lamps[0]!]!.maintenance).toBe(true);
       expect(state.runner.credits).toBe(18);
       state = advanceSmokeRunToAccess(state);
@@ -79,6 +85,8 @@ describe("Until It Smokes: overload during the bound central run", () => {
         runnerMaintenanceEntryAtSuccess: true,
       });
       expect(state.run?.breach?.queue).toHaveLength(4);
+      expect(state.run?.breach?.queue.filter((entry) => entry.zone === server)).toHaveLength(3);
+      expect(state.run?.breach?.queue.filter((entry) => entry.cardInstanceId === root)).toHaveLength(1);
       replay(before, state);
     },
   );

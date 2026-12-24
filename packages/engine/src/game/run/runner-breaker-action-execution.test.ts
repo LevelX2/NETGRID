@@ -529,13 +529,32 @@ describe("runner-breaker-action-execution", () => {
   it("executes a basic break through validation, payment and effects", () => {
     const calls: string[] = [];
 
-    handleRunnerBreakerActionExecution(
-      hostFor(state(), calls),
-      legalAction("break_subroutine", {
-        breakerId: BREAKER_ID,
-        subroutineIndex: 0,
-      }),
-    );
+    const s = state();
+    const action = legalAction("break_subroutine", {
+      breakerId: BREAKER_ID,
+      iceId: ICE_ID,
+      subroutineIndex: 0,
+    });
+    const checkedSources: CardInstanceId[] = [];
+    const host = hostFor(s, calls, {
+      cards: {
+        definitionFor: (cardId) => {
+          checkedSources.push(cardId);
+          return definition(cardId === ICE_ID ? "ice_definition" : "breaker_definition");
+        },
+      },
+      breaker: {
+        assertCurrentSubroutineMatchesLegalAction: (ice, index, checked) => {
+          expect(ice.type).toBe("ice");
+          expect(index).toBe(0);
+          expect(checked).toBe(action);
+          return ice.subroutines![index]!;
+        },
+      },
+    });
+    handleRunnerBreakerActionExecution(host, action);
+    expect(checkedSources).toContain(ICE_ID);
+    expect(s.run?.breakerState?.brokenSubroutineBreakerByIndex).toEqual({ 0: BREAKER_ID });
 
     expect(calls).toEqual([
       "assertCost",

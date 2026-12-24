@@ -41,6 +41,7 @@ it("protects only installed hardware against a Corp sweep and skips redundant pr
     bufferCore,
   );
   expect(result.pendingChoice).toBeUndefined();
+  expect(result.runner.credits).toBe(corp.runner.credits);
   expect(result.runner.rig.hardware).toEqual(
     expect.arrayContaining(f.installed),
   );

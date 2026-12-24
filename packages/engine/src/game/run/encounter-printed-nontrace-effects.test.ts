@@ -419,6 +419,8 @@ describe("encounter printed non-trace effects boundary", () => {
         expect.objectContaining({ id: "card_expensive_program" }),
       ]),
     });
+    expect(state.runner.heap).toEqual([]);
+    expect(state.runner.rig.programs).toEqual(["cheap_program", "expensive_program"]);
     resolveTrashProgramChoice(
       host,
       { payload: {} } as LegalAction,
@@ -433,6 +435,11 @@ describe("encounter printed non-trace effects boundary", () => {
     });
     expect(state.pendingChoice).toBeUndefined();
     expect(state.activeSide).toBe("runner");
+    const settled = structuredClone(state);
+    expect(() => resolveTrashProgramChoice(host, { payload: {} } as LegalAction, {
+      selectedChoices: { optionIds: ["card_cheap_program"] },
+    } as unknown as PlayerAction)).toThrow("Programmtrash-Choice ist nicht offen.");
+    expect(state).toEqual(settled);
   });
 
   it("restricts a temporary program-trash subroutine to face-up programs", () => {
@@ -507,6 +514,16 @@ describe("encounter printed non-trace effects boundary", () => {
       legalAction: { payload: {} } as LegalAction,
     });
 
+    const other = "same_type_set_aside" as CardInstanceId;
+    state.cardInstances[other] = { ...state.cardInstances.ice_1!, instanceId: other };
+    state.specialZones!.setAside.push(other);
+    state.run!.encounteredIceId = other;
+    const mismatched = structuredClone(state);
+    expect(() => resolveTrashProgramChoice(host, { payload: {} } as LegalAction, {
+      selectedChoices: { optionIds: ["card_cheap_program"] },
+    } as unknown as PlayerAction)).toThrow("passt nicht mehr zum Encounter");
+    expect(state).toEqual(mismatched);
+    state.run!.encounteredIceId = "ice_1" as CardInstanceId;
     resolveTrashProgramChoice(
       host,
       { payload: {} } as LegalAction,
@@ -540,6 +557,9 @@ describe("encounter printed non-trace effects boundary", () => {
       subroutineIndex: 0,
       legalAction: openAction,
     });
+    expect(state.pendingChoice).toMatchObject({ side: "corp", kind: "select_cards" });
+    expect(state.runner.heap).toEqual([]);
+    expect(state.runner.rig.programs).toEqual(["cheap_program", "expensive_program"]);
     const resolveAction = { payload: {} } as LegalAction;
     resolveTrashProgramChoice(host, resolveAction, {
       selectedChoices: { optionIds: ["card_expensive_program"] },
@@ -585,6 +605,7 @@ describe("encounter printed non-trace effects boundary", () => {
     });
     state.runner.rig.programs = ["cheap_program"] as CardInstanceId[];
 
+    const before = structuredClone(state);
     expect(() =>
       resolveTrashProgramChoice(
         host,
@@ -594,6 +615,7 @@ describe("encounter printed non-trace effects boundary", () => {
         } as unknown as PlayerAction,
       ),
     ).toThrow("nicht mehr installiert");
+    expect(state).toEqual(before);
   });
 
   it("delegates direct action-forgo markers through the encounter-resolution callback", () => {
@@ -755,7 +777,7 @@ describe("encounter printed non-trace effects boundary", () => {
       "archives_inner",
       3417295354,
       { side: "corp", zone: "serverIce", serverId: "archives" },
-      { rezzed: false, faceup: false },
+      { rezzed: true, faceup: true },
     );
     state.cardInstances.archives_outer = instance(
       "archives_outer",
@@ -894,6 +916,19 @@ describe("encounter printed non-trace effects boundary", () => {
     );
 
     expect(state.corp.credits).toBe(2);
+    const afterRedirect = structuredClone(state);
+    expect(() => resolveClassicDeflectorChoice(
+      host,
+      { payload: {} } as LegalAction,
+      {
+        matchId: "match_1",
+        side: "corp",
+        actionId: "choice",
+        clientKnownStateVersion: 10,
+        selectedChoices: { optionIds: ["server_r1"] },
+      } as PlayerAction,
+    )).toThrow("keine Classic-Deflector-Choice offen");
+    expect(state).toEqual(afterRedirect);
     expect(state.pendingChoice).toBeUndefined();
     expect(state.run).toMatchObject({
       attackedServerId: "r1",

@@ -14,6 +14,9 @@ it.each([1, 4, 5, 6] as const)("uses the actual die %s and drains each Stealth s
   const f = rifleRoll(die);
   const before = f.encounter;
   const success = die <= 4;
+  expect(before.run?.encounteredIceId).toBe(f.ice);
+  expect(before.runner.rig.programs).toContain(f.breaker);
+  expect(f.stealthSources.map((id) => before.cardInstances[id]?.counters?.bit ?? 0)).toEqual([3, 4]);
   const action = getLegalActions(before, "runner").find((a) => a.payload?.runnerAbility === riflePass)!;
   expect(action.costs).toEqual([{ credits: 2 }]);
   expect(getLegalActions(before, "runner").some((a) => a.type === "break_subroutine" && a.source === f.breaker)).toBe(false);
@@ -21,6 +24,8 @@ it.each([1, 4, 5, 6] as const)("uses the actual die %s and drains each Stealth s
   expect(projected.state.run?.strengthBoundPassQuoteBoundary).toBe(true);
   expect(projected.state.randomCounter).toBe(before.randomCounter);
   expect(dieEvents(projected.state)).toHaveLength(0);
+  expect(projected.state.runner.grip).toEqual(before.runner.grip);
+  expect(projected.state.runner.coreDamage).toBe(before.runner.coreDamage);
   const after = apply(before, "runner", (a) => a.actionId === action.actionId);
   expect(after.runner.credits).toBe(before.runner.credits - 2);
   expect(f.stealthSources.map((id) => after.cardInstances[id]?.counters?.bit ?? 0)).toEqual([0, 0]);
@@ -31,10 +36,14 @@ it.each([1, 4, 5, 6] as const)("uses the actual die %s and drains each Stealth s
   expect(dieEvents(after)).toMatchObject([{ dieRoll: die, dieSize: 6, paidCredits: 2, amount: 7, sourceDefinitionId: 1313 }]);
   if (success) {
     expect(after.runner.coreDamage).toBe(before.runner.coreDamage);
+    expect(after.runner.grip).toEqual(before.runner.grip);
     expect(after.run?.lastIcePassage).toMatchObject({ kind: "bypassed", iceId: f.ice, executedSubroutineCount: 0 });
     expect(after.run?.fullyBrokenIceIds ?? []).not.toContain(f.ice);
   } else {
     expect(after.runner.coreDamage).toBe(before.runner.coreDamage + 1);
+    const lost = before.runner.grip.filter((id) => !after.runner.grip.includes(id));
+    expect(lost).toHaveLength(1);
+    expect(after.runner.heap.filter((id) => !before.runner.heap.includes(id))).toEqual(lost);
     expect(after.run?.encounteredIceId).toBe(f.ice);
     expect(after.run?.lastIcePassage).toEqual(before.run?.lastIcePassage);
   }

@@ -8,10 +8,19 @@ import { effectiveSubtypesForCard } from "../ability-engine/card-implementation-
 import { effectiveIceRunSubroutines } from "../game/run/effective-ice-run-subroutines";
 
 it("quotes each public target separately and copies the live ICE profile without copying another card", () => {
-  const f = mirrorsFixture();
+  // Synthetic board modifier distinguishes the same-definition physical target.
+  const f = mirrorsFixture(false, 12, (state) => {
+    const twin = state.corp.servers.find((server) => server.id === "hq")!.ice[0]!;
+    state.cardInstances[twin]!.strengthModifier += 2;
+    return state;
+  });
   const choices = f.offered.pendingChoice!.options;
   const option = choices.find((o) => o.value === f.trace)!;
-  expect(option.label).not.toBe(choices.find((o) => o.value === f.traceTwin)?.label);
+  const twinChoice = choices.find((o) => o.value === f.traceTwin)!;
+  expect(option.label).not.toBe(twinChoice.label);
+  expect(f.trace).not.toBe(f.traceTwin);
+  expect(f.offered.cardInstances[f.trace]!.definitionId).toBe(f.offered.cardInstances[f.traceTwin]!.definitionId);
+  expect(currentEffectiveIceStrength(f.offered, f.trace)).not.toBe(currentEffectiveIceStrength(f.offered, f.traceTwin));
   expect(choices.some((o) => o.value === f.hidden)).toBe(false);
   const cost = Math.floor((definitionFor(f.offered, f.trace).rezCost ?? 0) / 2);
   expect(option.metadata?.creditCost).toBe(cost);
@@ -22,6 +31,10 @@ it("quotes each public target separately and copies the live ICE profile without
   expect(copied.run?.encounterIceProfileCopy?.targetDefinitionId).toBe(440);
   expect(effectiveSubtypesForCard(copied, f.source)).toEqual(effectiveSubtypesForCard(f.offered, f.trace));
   expect(currentEffectiveIceStrength(copied, f.source)).toBe(currentEffectiveIceStrength(f.offered, f.trace));
+  const twinCopied = applyChoice(f.offered, "corp", twinChoice.id);
+  expect(twinCopied.run?.encounteredIceId).toBe(f.source);
+  expect(currentEffectiveIceStrength(twinCopied, f.source)).toBe(currentEffectiveIceStrength(f.offered, f.traceTwin));
+  expect(currentEffectiveIceStrength(twinCopied, f.source)).not.toBe(currentEffectiveIceStrength(copied, f.source));
   expect(effectiveIceRunSubroutines(copied, f.source, definitionFor(copied, f.source)).map((x) => x.type)).toContain("initiate_trace");
   expect(JSON.stringify(getPlayerView(copied, "runner").publicEvents)).not.toContain(f.hidden);
   expect(validateGameState(copied).ok).toBe(true);
@@ -42,7 +55,9 @@ it("shows the copied trace through the real temporary Dr. Dreff encounter withou
   expect(copied.corp.servers.find((s) => s.id === "r1")?.ice).toEqual([]);
   expect(effectiveIceRunSubroutines(copied, f.source, definitionFor(copied, f.source)).map((x) => x.type)).toContain("initiate_trace");
   const enteredTrace = apply(copied, "runner", (a) => a.type === "continue_run");
-  expect(enteredTrace.trace).toBeTruthy();
+  expect(enteredTrace.trace).toMatchObject({
+    sourceRunId: copied.run!.runId, sourceCardInstanceId: f.source, subroutineIndex: 0,
+  });
   expect(JSON.stringify(getPlayerView(enteredTrace, "runner").publicEvents)).not.toContain(f.hidden);
   expect(replayEvents(f.state, enteredTrace.eventLog.slice(f.state.eventLog.length)).actualFinalStateHash).toBe(hashState(enteredTrace));
 });

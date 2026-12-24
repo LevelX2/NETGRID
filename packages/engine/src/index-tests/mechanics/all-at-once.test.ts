@@ -86,6 +86,9 @@ describe("Panorama 2.0: a paid central run survives its source's overload", () =
         successfulRunEffectTargetServerId: server,
       });
       expect(state.run!.breach!.queue).toHaveLength(4);
+      expect(state.run!.breach!.queue.filter((entry) => entry.zone === server)).toHaveLength(3);
+      expect(state.run!.breach!.queue.filter((entry) => entry.cardInstanceId === root)).toHaveLength(1);
+      expect(state.corp[server]).toEqual(before.corp[server]);
       replay(before, state);
     },
   );

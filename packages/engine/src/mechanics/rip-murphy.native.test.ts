@@ -25,6 +25,11 @@ it("reveals the accessed Murphy from R&D and binds a single exact installed prog
   expect(chosen).toEqual(expect.arrayContaining(f.breakers));
   expect(cardCounterAmount(f.after, f.target, "murphy")).toBe(1);
   expect(cardCounterAmount(f.after, f.breakers[0]!, "murphy")).toBe(0);
+  expect(f.state.corp.rd[0]).toBe(f.source);
+  expect(f.after.runner.rig.programs).toEqual(f.offered.runner.rig.programs);
+  expect(f.after.cardInstances[f.target]!.zone).toEqual({ side: "runner", zone: "rig" });
+  expect(chosen.slice().sort()).toEqual(f.offered.runner.rig.programs.slice().sort());
+  expect(cardCounterAmount(f.after, f.nonBreaker, "murphy")).toBe(0);
   for (const side of ["corp", "runner"] as const) {
     expect(receipts(f.after, side)).toEqual(expect.arrayContaining([
       expect.objectContaining({ sourceDefinitionId: murphy, cardDefinitionId: 248, reason: "murphy_program_counter_assigned", remainingCounters: 1 }),

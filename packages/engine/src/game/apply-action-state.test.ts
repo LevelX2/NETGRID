@@ -18,6 +18,14 @@ describe("apply action state clone", () => {
     expect(clone).toEqual(state);
     expect(clone).not.toBe(state);
     expect(clone.stateVersion).toBe(state.stateVersion);
+    // Mutation on the isolated action state must never change its source.
+    const top = clone.corp.hq[0];
+    if (!top) throw new Error("Missing HQ card in clone fixture.");
+    clone.corp.hq.shift();
+    clone.corp.credits += 1;
+    clone.stateVersion += 1;
+    expect(clone.corp.hq).not.toContain(top);
+    expect(JSON.stringify(state)).toBe(before);
   });
 
   it("keeps EventLog as a new array with existing event object references", () => {

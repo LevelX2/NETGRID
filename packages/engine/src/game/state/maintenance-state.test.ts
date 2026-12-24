@@ -103,8 +103,9 @@ describe("shared Runner maintenance state and repair", () => {
     expect(runnerMemoryLimit(state)).toBe(before.mu - 1);
     expect(state.cardInstances[source]!.rezzed).toBe(true);
     expect(
-      getPlayerView(state, "runner").own.rig?.find((c) => c.instanceId === source)
-        ?.maintenance,
+      getPlayerView(state, "runner").own.rig?.find(
+        (c) => c.instanceId === source,
+      )?.maintenance,
     ).toBe(true);
     expect(placementErrors(state)).toEqual([]);
   });
@@ -122,6 +123,8 @@ describe("shared Runner maintenance state and repair", () => {
     expect(maxHandSize(repaired, "runner")).toBe(
       maxHandSize(state, "runner") + 1,
     );
+    expect(runnerMemoryLimit(repaired)).toBe(runnerMemoryLimit(state) + 1);
+    expect(isInstalledRunnerCard(repaired, source)).toBe(true);
     const replay = replayEvents(
       initial,
       repaired.eventLog.slice(initial.eventLog.length),
@@ -145,6 +148,7 @@ describe("shared Runner maintenance state and repair", () => {
     const { state } = marked();
     const action = maintenanceRepairActions(state)[0]!;
     state.runner.credits = 0;
+    const beforeUnfunded = structuredClone(state);
     const result = applyAction(state, {
       matchId: state.matchId,
       actionId: action.actionId,
@@ -153,7 +157,10 @@ describe("shared Runner maintenance state and repair", () => {
     });
     expect(result.ok).toBe(false);
     expect(result.state.runner.clicks).toBe(state.runner.clicks);
+    expect(result.state).toEqual(beforeUnfunded);
+    expect(state).toEqual(beforeUnfunded);
     state.runner.credits = 3;
+    const beforeStale = structuredClone(state);
     const stale = applyAction(state, {
       matchId: state.matchId,
       actionId: action.actionId,
@@ -161,6 +168,8 @@ describe("shared Runner maintenance state and repair", () => {
       clientKnownStateVersion: state.stateVersion - 1,
     });
     expect(stale.ok).toBe(false);
+    expect(stale.state).toEqual(beforeStale);
+    expect(state).toEqual(beforeStale);
   });
   it("cannot pay twice and does not offer a repair for an operational source", () => {
     const { state, source } = fixture();

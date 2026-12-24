@@ -2743,6 +2743,10 @@ describe("PRO012 hidden resource prevention and sabotage", () => {
     );
     expect(state.corp.hq).toHaveLength(hqCountBefore - 2);
     expect(state.corp.archives).toHaveLength(archivesCountBefore + 2);
+    const removedHq = beforeChoice.corp.hq.filter((id) => !state.corp.hq.includes(id));
+    const addedArchives = state.corp.archives.filter((id) => !beforeChoice.corp.archives.includes(id));
+    expect(removedHq).toHaveLength(2);
+    expect([...addedArchives].sort()).toEqual([...removedHq].sort());
     expect(state.randomCounter).toBe(randomBefore + 3);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenResourcePostMeatDamageDecision: "apply",

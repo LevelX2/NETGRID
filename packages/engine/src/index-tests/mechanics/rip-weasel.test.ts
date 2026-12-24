@@ -59,6 +59,9 @@ it.each([
     }
     const drawn = apply(done, "runner", (a) => a.type === "draw_card");
     expect(drawn.runner.grip).toContain(f.top);
+    expect(drawn.runner.stack).toEqual(done.runner.stack.slice(1));
+    expect(drawn.runner.grip).toEqual([...done.runner.grip, f.top]);
+    expect(drawn.cardInstances[f.top]!.zone).toEqual({ side: "runner", zone: "grip" });
     expect(
       getPlayerView(drawn, "runner").own.runnerStackPreview,
     ).toBeUndefined();

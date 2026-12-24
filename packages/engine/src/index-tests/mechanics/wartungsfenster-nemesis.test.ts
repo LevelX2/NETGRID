@@ -15,10 +15,15 @@ it("revalidates strength per copy on the physically attacked central fort", () =
   const f = setupNemesis(1);
   const state = successfulNemesisRun(f.state, f.event);
   expect(state.pendingChoice?.source).toBe("successful_run.corp_ice_strain");
+  expect(state.run?.attackedServerId).toBe("rd");
+  expect(f.sources).toContain(state.pendingChoice?.sourceCardInstanceId);
   expect(state.run?.breach).toBeUndefined();
   expect(state.pendingChoice?.options.map((o) => o.id)).toEqual([
     "decline", `credit:${f.ice}`, `trace:${f.ice}`,
   ]);
+  const before = hashState(state);
+  expect(() => applyChoice(state, "corp", `credit:${f.outside}`)).toThrow();
+  expect(hashState(state)).toBe(before);
   const next = applyChoice(state, "corp", `credit:${f.ice}`);
   expect(next.runner.credits).toBe(Math.max(0, state.runner.credits - 2));
   expect(next.cardInstances[f.ice]!.counters?.strain).toBe(2);

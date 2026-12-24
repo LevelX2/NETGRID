@@ -57,6 +57,10 @@ it("loads four credits at the real one-credit install, but offers them only for 
   const program = interfaceUpgradeHand(f.state, "interface-breaker", 286);
   const installed = interfaceUpgradeInstall(f.state, f.source);
   expect(installed.runner.credits).toBe(0);
+  expect(installed.runner.clicks).toBe(f.state.runner.clicks - 1);
+  expect(installed.runner.rig.hardware).toContain(f.source);
+  expect(installed.runner.grip).not.toContain(f.source);
+  expect(installed.cardInstances[f.source]?.zone).toEqual({ side: "runner", zone: "rig" });
   expect(pool(installed, f.source)).toBe(4);
   expect(offers(installed, chip)).toHaveLength(0);
   expect(offers(installed, program)).toHaveLength(0);
@@ -67,6 +71,8 @@ it("loads four credits at the real one-credit install, but offers them only for 
   ).toEqual([4]);
   const ready = interfaceUpgradeInstall(installed, paidDeck, 4);
   expect(ready.runner.rig.hardware).toContain(paidDeck);
+  expect(ready.runner.grip).not.toContain(paidDeck);
+  expect(ready.runner.clicks).toBe(installed.runner.clicks - 1);
   expect(pool(ready, f.source)).toBe(0);
   expect(ready.runner.credits).toBe(0);
   expect(ready.cardInstances[f.source]?.hostedCreditsSpentSinceRefresh).toBe(4);
@@ -100,6 +106,12 @@ it("can use an exact mixed route and replenishes spending but not an artificiall
   const mixed = interfaceUpgradeInstall(f.state, paidDeck, 2);
   expect(mixed.runner.credits).toBe(2);
   expect(pool(mixed, f.source)).toBe(1);
+  for (const side of ["runner", "corp"] as const)
+    expect(getPlayerView(mixed, side).publicEvents.at(-1)?.publicPayload).toMatchObject({
+      runnerInstallHostedCreditsPaid: 2,
+      runnerInstallNormalCreditsPaid: 1,
+      runnerInstallPaymentSourceDefinitionIds: String(interfaceUpgrade),
+    });
   const saved = interfaceUpgradeInstall(f.state, paidDeck, 0);
   expect(saved.runner.credits).toBe(0);
   expect(pool(saved, f.source)).toBe(3);

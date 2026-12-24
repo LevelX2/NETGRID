@@ -253,5 +253,16 @@ describe("corp install main actions", () => {
       agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances: requirement,
       agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn: 0,
     });
+    state.corp.clicks = requirement;
+    const before = structuredClone(state);
+    const oneShort = buildCorpServerRootInstallAction(
+      state, agendaId, { id: "r1", label: "Remote 1" }, 0,
+    );
+    expect(oneShort.payload).toMatchObject({
+      agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances: requirement - 1,
+      agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn: 1,
+    });
+    expect(state).toEqual(before);
+
   });
 });

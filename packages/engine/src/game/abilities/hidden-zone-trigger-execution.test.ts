@@ -62,6 +62,15 @@ describe("hidden zone trigger execution", () => {
       1272389757,
       "runner",
     );
+    const outside = "sixth_program" as CardInstanceId;
+    state.cardInstances[outside] = instance(outside, 3126340663, "runner");
+    for (let i = 0; i < 3; i++) {
+      const filler = `stack_resource_${i}` as CardInstanceId;
+      state.cardInstances[filler] = instance(filler, 1272389757, "runner");
+      state.runner.stack.push(filler);
+    }
+    state.runner.stack.push(outside);
+    const stackBefore = [...state.runner.stack];
     const action = triggerAction(state, {
       cardId: sourceId,
       v1915RunnerProgramAbility: "top5_program_install",
@@ -88,6 +97,7 @@ describe("hidden zone trigger execution", () => {
     expect(state.pendingChoice?.options.map((option) => option.value)).toEqual([
       programId,
     ]);
+    expect(state.runner.stack).toEqual(stackBefore);
     expect(action.payload).toMatchObject({
       v1915RunnerProgramAbility: "top5_program_install",
       cardId: sourceId,

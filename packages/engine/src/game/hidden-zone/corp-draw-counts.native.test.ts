@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  applyAction,
   getLegalActions,
   createGameAfterSetup,
   hashState,
@@ -60,9 +61,21 @@ it.each([false, true])(
       corpZoneTransitionProjectionGrossDrawCount: 0,
       corpZoneTransitionProjectionPostDrawDispositionCount: 0,
     });
+    const before = structuredClone(state);
+    const stale = applyAction(state, {
+      matchId: state.matchId, side: action.side, actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion - 1,
+    });
+    expect(stale).toMatchObject({ ok: false, error: { code: "ERR_STALE_STATE" } });
+    expect(stale.state).toEqual(before);
+    expect(state).toEqual(before);
     const after = apply(state, "corp", (a) => a.actionId === action.actionId);
     expect(after.corp.hq).toHaveLength(0);
-    expect(after.corp.rd).toHaveLength(state.corp.rd.length);
+    expect(after.corp.rd.slice().sort()).toEqual(before.corp.rd.slice().sort());
+    for (const id of after.corp.rd)
+      expect(after.cardInstances[id]?.zone).toEqual({ side: "corp", zone: "rd" });
+    expect(after.corp.archives).toEqual(before.corp.archives);
+    expect(state).toEqual(before);
     expect(after.pendingChoice).toBeUndefined();
     expect(after.winner).toBeNull();
     const replay = replayGameEvents(

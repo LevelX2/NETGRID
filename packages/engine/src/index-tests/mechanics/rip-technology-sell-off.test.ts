@@ -39,9 +39,9 @@ it.each([0, 1, 2, 3, 4, 5])(
         rezzed: false,
         zone: { zone: "archives" },
       });
-      expect(
-        JSON.stringify(getPlayerView(result, "runner").publicEvents.at(-1)),
-      ).not.toContain(id);
+      for (const side of ["corp", "runner"] as const) {
+        expect(JSON.stringify(getPlayerView(result, side).publicEvents.at(-1))).not.toContain(id);
+      }
     }
     expect(
       getPlayerView(result, "runner").publicEvents.at(-1)?.publicPayload,

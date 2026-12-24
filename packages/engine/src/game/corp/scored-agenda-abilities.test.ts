@@ -256,9 +256,21 @@ describe("scored agenda activated abilities", () => {
       },
     });
 
+    const scoredSource = structuredClone(host.state.cardInstances.retreat!);
+    const previousScoreArea = [...host.state.corp.scoreArea];
+    host.state.corp.scoreArea = previousScoreArea.filter((id) => id !== "retreat");
+    host.state.corp.hq.push("retreat");
+    host.state.cardInstances.retreat = { ...scoredSource, zone: { side: "corp", zone: "hq" } };
+    expect(buildScoredAgendaAbilityActions(host).some((candidate) => candidate.source === "retreat")).toBe(false);
+    const before = structuredClone(host.state);
+    expect(() => handleScoredAgendaActivatedAbilityAction(host)).toThrow("nicht gescort");
+    expect(host.state).toEqual(before);
+    host.state.corp.hq = [];
+    host.state.corp.scoreArea = previousScoreArea;
+    host.state.cardInstances.retreat = scoredSource;
     const result = handleScoredAgendaActivatedAbilityAction(host);
 
-    expect(result.handled).toBe(true);
+    expect(result).toMatchObject({ handled: true, sourceCardId: "retreat", sourceDefinitionId: 407, gainedCredits: 2 });
     expect(host.state.corp.credits).toBe(2);
     expect(action.payload).toMatchObject({
       gainedCredits: 2,

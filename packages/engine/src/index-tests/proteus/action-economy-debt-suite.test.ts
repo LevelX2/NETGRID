@@ -432,12 +432,14 @@ describe("Proteus PRO017 action economy and debt suite", () => {
       expect(declined.actionEconomy?.grants ?? []).toHaveLength(0);
 
       state = aiBoardStateForRoll(testCase.roll);
+      const beforeAcceptClicks = state.corp.clicks;
       state = apply(
         state,
         "corp",
         (action) =>
           action.payload?.actionEconomyAbility === "accept_extra_action_offer",
       );
+      expect(state.corp.clicks).toBe(beforeAcceptClicks + 1);
       state.corp.clicks = 1;
       const filteredTypes = new Set(
         getLegalActions(state, "corp").map((action) => action.type),
@@ -516,6 +518,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
         "tagged_runner_meat_damage_reduce_hand_size_on_success",
     );
     state = applyChoice(state, "corp", `replace_${pdcaId}_0`);
+    expect(state.cardInstances[pdcaId]!.counters?.pdca ?? 0).toBe(0);
     expect(state.runner.grip).toHaveLength(0);
     expect(state.winner).toBe("corp");
     expect(state.gameEndReason).toBe("flatline");
@@ -633,13 +636,14 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     const choiceAction = getLegalActions(state, "corp").find(
       (action) => action.type === "resolve_choice",
     )!;
+    const before = hashState(state);
     const stale = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
       actionId: choiceAction.actionId,
       clientKnownStateVersion: state.stateVersion - 1,
       idempotencyKey: "stale-pdca-choice",
-      selectedChoices: { selectedOptionIds: [`replace_${pdcaId}_0`] },
+      selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: [`replace_${pdcaId}_0`] },
     });
     expect(stale.ok).toBe(false);
     const invalid = applyAction(state, {
@@ -648,9 +652,10 @@ describe("Proteus PRO017 action economy and debt suite", () => {
       actionId: choiceAction.actionId,
       clientKnownStateVersion: state.stateVersion,
       idempotencyKey: "invalid-pdca-choice",
-      selectedChoices: { selectedOptionIds: ["replace_missing_pdca"] },
+      selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: ["replace_missing_pdca"] },
     });
     expect(invalid.ok).toBe(false);
+    expect(hashState(state)).toBe(before);
   });
 
   it("Please Don't Choke Anyone restores Runner encounter context after replacement choices", () => {
@@ -698,6 +703,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(replaceState.phase).toBe("run");
     expect(replaceState.timingPoint).toBe("run.encounter_ice");
     expect(replaceState.activeSide).toBe("runner");
+    expect(replaceState.run?.encounteredIceId).toBe(replaceBefore.run?.encounteredIceId);
     expect(replaceState.run?.encounteredIceId).toBeDefined();
     expectReplayStable(replaceBefore, replaceState);
 
@@ -724,6 +730,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     passState = applyChoice(passState, "runner", "bid_0");
     passState = applyChoice(passState, "corp", `replace_${passPdcaId}_0`);
     expect(passState.runner.grip).toHaveLength(1);
+    expect(passState.cardInstances[passPdcaId]!.counters?.pdca ?? 0).toBe(0);
     expect(passState.phase).toBe("run");
     expect(passState.timingPoint).toBe("run.encounter_ice");
     expect(passState.activeSide).toBe("runner");
@@ -742,6 +749,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     state = applyChoice(state, "corp", "bid_1");
     state = applyChoice(state, "runner", "bid_0");
     state = applyChoice(state, "corp", `replace_${pdcaId}_0`);
+    expect(state.cardInstances[pdcaId]!.counters?.pdca ?? 0).toBe(0);
     expect(state.phase).toBe("game_over");
     expect(state.timingPoint).toBe("game.checkpoint");
     expect(state.activeSide).toBe("corp");
@@ -809,7 +817,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
 
   it("Please Don't Choke Anyone ignores unpreventable core damage", () => {
     let state = baseState("pro017-2-pdca-core-excluded");
-    scoreCorpAgenda(state, PDCA, "pdca_core_excluded");
+    const pdcaId = scoreCorpAgenda(state, PDCA, "pdca_core_excluded");
     const dripId = installRunnerCard(
       state,
       LUCIDRINE_DRIP_FEED,
@@ -825,6 +833,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
     expect(state.pendingChoice?.source ?? "").not.toContain("proteus.pdca");
     expect(state.cardInstances[dripId]?.counters?.drip ?? 0).toBe(0);
     expect(state.runner.coreDamage).toBe(1);
+    expect(state.cardInstances[pdcaId]!.counters?.pdca ?? 0).toBe(0);
   });
 
   it("Project Venice records overadvance at score and grants immediate plus recurring Corp actions", () => {
@@ -920,6 +929,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
 
       const before = structuredClone(state) as GameState;
       const after = applyLegal(state, "runner", actions[0]!);
+      expect(after.runner.clicks).toBe(before.runner.clicks - 1);
       expectReplayStable(before, after);
     }
   });
@@ -942,6 +952,7 @@ describe("Proteus PRO017 action economy and debt suite", () => {
       const before = structuredClone(state) as GameState;
       const after = applyLegal(before, "runner", action);
       expect(after.run?.attackedServerId).toBe(action.payload?.serverId);
+      expect(after.runner.clicks).toBe(before.runner.clicks - 1);
       expectReplayStable(before, after);
     }
   });
@@ -1043,6 +1054,9 @@ describe("Proteus PRO017 action economy and debt suite", () => {
 
     const before = structuredClone(state) as GameState;
     state = applyLegal(state, "runner", actions[0]!);
+    expect(state.runner.clicks).toBe(before.runner.clicks);
+    expect(state.runner.credits).toBe(before.runner.credits);
+    expect(state.runner.grip).toEqual(before.runner.grip);
     expect(state.actionEconomy?.grants ?? []).toHaveLength(0);
     expectReplayStable(before, state);
     const publicViews = [
@@ -1128,7 +1142,10 @@ describe("Proteus PRO017 action economy and debt suite", () => {
         action.payload?.actionEconomyAbility === "accept_extra_action_offer",
     );
     state.corp.clicks = 1;
+    const pool = state.corp.credits;
     state = apply(state, "corp", (action) => action.type === "gain_credit");
+    expect(state.corp.credits).toBe(pool + 1);
+    expect(state.corp.clicks).toBe(0);
     expect(state.actionEconomy?.grants ?? []).toHaveLength(0);
   });
 

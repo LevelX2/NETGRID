@@ -75,6 +75,7 @@ it.each([0, 1])(
     expect(after.runner.credits).toBe(0);
     expect(after.corp.rd).toEqual(solos ? f.targetIds.slice(1) : f.targetIds);
     expect(after.corp.archives.includes(f.targetIds[0]!)).toBe(Boolean(solos));
+    expect(after.cardInstances[f.targetIds[0]!]!.zone).toEqual({ side: "corp", zone: solos ? "archives" : "rd" });
     expect(
       replayEvents(f.before, after.eventLog.slice(f.before.eventLog.length))
         .actualFinalStateHash,

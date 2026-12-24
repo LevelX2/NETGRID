@@ -104,7 +104,8 @@ describe("counter utility trigger execution", () => {
     const iceId = "remote_ice" as CardInstanceId;
     state.corp.clicks = 2;
     state.corp.credits = 6;
-    state.spyCountersByServer = { rd: 1 } as Record<string, number>;
+    state.spyCountersByServer = { rd: 1, hq: 2 } as Record<string, number>;
+    state.corp.servers.push({ id: "hq", kind: "hq", label: "HQ", ice: [], root: [] });
     state.corp.servers[0]!.root = [rootId];
     state.corp.servers[0]!.ice = [iceId];
     state.cardInstances[rootId] = instance(rootId, 2072368119, "corp");
@@ -146,6 +147,7 @@ describe("counter utility trigger execution", () => {
     expect(state.corp.clicks).toBe(1);
     expect(state.corp.credits).toBe(2);
     expect(state.spyCountersByServer?.rd).toBe(0);
+    expect(state.spyCountersByServer?.hq).toBe(2);
     expect(action.payload).toMatchObject({
       serverId: "rd",
       serverLabel: "R&D",

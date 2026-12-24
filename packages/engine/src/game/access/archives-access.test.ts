@@ -66,6 +66,8 @@ describe("V1.1.2 Full Archives Access", () => {
     expect(state.cardInstances[facedownAsset]?.faceup).toBe(true);
     expect(state.cardInstances[facedownAgenda]?.faceup).toBe(true);
     expect(state.run?.breach?.currentIndex).toBe(2);
+    expect(state.run?.breach?.queue.map(({ status }) => status)).toEqual(["accessed", "accessed", "pending"]);
+    expect(state.corp.archives).toEqual([faceupOperation, facedownAsset, facedownAgenda]);
     expect(state.run?.breach?.accessedSummaries).toEqual([
       {
         entryId: `${state.run?.runId}.breach.0`,
@@ -145,8 +147,11 @@ describe("V1.1.2 Full Archives Access", () => {
     ]);
 
     state = apply(state, "runner", (action) => action.type === "access_card");
+    expect(state.run?.accessedCardId).toBe(facedownAgenda);
     expect(state.cardInstances[facedownAgenda]?.faceup).toBe(true);
-    state = apply(state, "runner", (action) => action.type === "steal_agenda");
+    state = apply(state, "runner", (action) => action.type === "steal_agenda" && action.source === facedownAgenda);
+    expect(state.corp.archives).toEqual([faceupOperation, facedownAsset]);
+    expect(state.cardInstances[facedownAgenda]?.zone).toEqual({ side: "runner", zone: "scoreArea" });
 
     expect(state.runner.scoreArea).toContain(facedownAgenda);
     expect(state.run).toBeUndefined();
@@ -274,6 +279,8 @@ describe("V1.1.2 Full Archives Access", () => {
 
     expect(state.run).toBeUndefined();
     expect(state.runner.heap).not.toContain(programId);
+    expect(state.runner.rig.programs).toContain(programId);
+    expect(state.corp.archives).toEqual([programTrashByAdvancementAssetId]);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "start_run",
       hiddenZoneAction: "archives_breach_reveal",

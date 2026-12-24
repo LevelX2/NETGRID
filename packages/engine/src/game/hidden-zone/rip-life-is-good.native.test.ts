@@ -52,7 +52,23 @@ it("shuffles the real stack before a non-selectable private top view; does not d
   ).toBe(looked.cardInstances[top]!.definitionId);
   expect(other.pendingChoice).toBeUndefined();
   expect(JSON.stringify(other)).not.toContain(top);
-  const finished = applyChoice(looked, "runner", "done");
+  const choice = looked.pendingChoice;
+  const resolve = getLegalActions(looked, "runner").find(action => action.type === "resolve_choice");
+  const privateCard = choice?.options.find(option => option.selectable === false);
+  const done = choice?.options.find(option => option.id === "done");
+  if (!choice || !resolve || !privateCard || !done) throw new Error("Missing private top prompt options");
+  const pending = structuredClone(looked);
+  const invalid = applyAction(looked, {
+    matchId: looked.matchId,
+    side: resolve.side,
+    actionId: resolve.actionId,
+    clientKnownStateVersion: looked.stateVersion,
+    selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: [privateCard.id] },
+  });
+  expect(invalid).toMatchObject({ ok: false, error: { code: "ERR_INVALID_CHOICE" } });
+  expect(invalid.state).toEqual(pending);
+  expect(looked).toEqual(pending);
+  const finished = applyChoice(looked, "runner", done.id);
   expect(finished.runner.stack).toEqual(looked.runner.stack);
   expect(finished.runner.grip).toEqual(looked.runner.grip);
   expect(finished.randomCounter).toBe(looked.randomCounter);

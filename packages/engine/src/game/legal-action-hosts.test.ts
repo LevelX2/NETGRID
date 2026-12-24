@@ -213,6 +213,7 @@ describe("legal-action-hosts", () => {
     ];
     const composition = createLegalActionHostComposition(host);
 
+    const before = structuredClone(currentState);
     expect(() =>
       buildLegalActions(
         composition.legalActionGenerationHost(currentState),
@@ -221,6 +222,14 @@ describe("legal-action-hosts", () => {
     ).toThrow(
       "Doppelte LegalAction-ID fuer corp bei StateVersion 4: corp.duplicate_action",
     );
+    expect(currentState).toEqual(before);
+    host.actions.corpRunnerActionPaidWindowActions = () => [duplicateAction];
+    const valid = buildLegalActions(
+      createLegalActionHostComposition(host).legalActionGenerationHost(currentState),
+      "corp",
+    );
+    expect(valid.filter(action => action.actionId === duplicateAction.actionId)).toEqual([duplicateAction]);
+    expect(currentState).toEqual(before);
   });
 
   it("fails clearly when a required host group is missing", () => {

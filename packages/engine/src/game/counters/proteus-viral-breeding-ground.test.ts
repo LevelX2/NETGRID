@@ -127,14 +127,22 @@ describe("Proteus Phase 8c Viral Breeding Ground", () => {
     );
     server.root.push(agendaId, hiddenRootId);
     server.ice.push(publicIceId);
+    const otherIceId = "proteus_8c_other_fort_ice" as CardInstanceId;
+    installRemote(state, "r2");
+    const otherServer = state.corp.servers.find((candidate) => candidate.id === "r2")!;
+    state.cardInstances[otherIceId] = corpCard(otherIceId, 458, { side: "corp", zone: "serverIce", serverId: "r2" }, true);
+    otherServer.ice.push(otherIceId);
     state.activeSide = "corp";
     state.phase = "corp_action_phase";
     state.timingPoint = "corp_action.main";
     const initial = structuredClone(state);
 
-    state = apply(state, "corp", (action) => action.type === "score_agenda");
+    state = apply(state, "corp", (action) => action.type === "score_agenda" && action.source === agendaId);
 
     expect(state.corp.scoreArea).toContain(agendaId);
+    expect(state.corp.servers.find((candidate) => candidate.id === "r2")?.ice).toEqual([otherIceId]);
+    expect(state.corp.archives).not.toContain(otherIceId);
+    expect(state.cardInstances[otherIceId]?.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "r2" });
     expect(state.corp.archives).toEqual(
       expect.arrayContaining([hiddenRootId, publicIceId]),
     );

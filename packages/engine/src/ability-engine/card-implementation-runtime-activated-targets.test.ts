@@ -54,6 +54,7 @@ describe("activatedAbilityPayload advancement semantics", () => {
       const payload = (profile: ActivatedCardAbilityImplementation) =>
         activatedAbilityPayload(source, profile, binding(profile), state);
       expect(payload(ability)).toMatchObject({
+        cardId: source,
         cardImplementationEffectKind: "gain_credits",
         gainCreditsAmount: amount,
       });
@@ -221,6 +222,7 @@ describe("activatedAbilityPayload advancement semantics", () => {
     const state = {
       cardInstances: {
         source: { counters: { bit: 12 } },
+        other: { counters: { bit: 99 } },
       },
     } as unknown as GameState;
 
@@ -311,6 +313,7 @@ describe("activatedAbilityPayload advancement semantics", () => {
     const state = {
       cardInstances: {
         source: { controller: "corp", advancementCounters: 2 },
+        other: { controller: "corp", advancementCounters: 99 },
       },
     } as unknown as GameState;
 
@@ -451,6 +454,7 @@ describe("activatedAbilityPayload advancement semantics", () => {
     expect(
       activatedAbilityPayload("source" as never, ability, binding(ability)),
     ).toMatchObject({
+      cardId: "source",
       cardImplementationScoresSourceAsAgenda: true,
     });
   });

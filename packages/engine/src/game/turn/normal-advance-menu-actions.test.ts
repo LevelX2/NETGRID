@@ -200,6 +200,7 @@ it("rejects stale, newly unaffordable and no longer active bound variants withou
         f.state.stateVersion - (reason === "stale" ? 1 : 0),
     });
     expect(result.ok).toBe(false);
+    expect(hashGameState(result.state)).toBe(before);
     expect(hashGameState(f.state)).toBe(before);
   }
 });
@@ -207,6 +208,7 @@ it("rejects stale, newly unaffordable and no longer active bound variants withou
 it("discards preselection at an intervening choice and retains the actual remaining decisions", () => {
   const f = fixture(2);
   let state = advance(f.state, f.target);
+  expect(state.corp.clicks).toBe(2);
   state.pendingNormalAdvanceRewards!.selectedSourceCardIds = [...f.sources];
   const action = getLegalActions(state, "corp")[0]!;
   resumeNormalAdvanceRewards(state, action);
@@ -215,7 +217,11 @@ it("discards preselection at an intervening choice and retains the actual remain
   ).toBeUndefined();
   expect(state.pendingChoice).toBeDefined();
   state = choose(state, "decline");
+  expect(state.corp.clicks).toBe(2);
   state = choose(state, "pay");
+  expect(state.corp.clicks).toBe(2);
+  expect(state.pendingChoice).toBeUndefined();
+  expect(state.pendingNormalAdvanceRewards).toBeUndefined();
   expect(state.cardInstances[f.target]!.advancementCounters).toBe(2);
   expect(state.corp.credits).toBe(7);
 });

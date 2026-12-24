@@ -78,6 +78,7 @@ describe("Crosswire encounter strength", () => {
       before = structuredClone(f.state);
     let state = play(f.state, f.id, "hq");
     expect(state.run?.phase).toBe("encounter_ice");
+    expect(state.run?.encounteredIceId).toBe(ice);
     expect(state.cardInstances[ice]!.strengthModifier).toBe(0);
     expect(getPlayerView(state, "runner").run?.encounteredIce?.strength).toBe(
       1,
@@ -94,11 +95,14 @@ describe("Crosswire encounter strength", () => {
       state = apply(state, "runner", (a) => a.actionId === end.actionId);
     }
     expect(state.run).toBeUndefined();
+    expect(state.runner.heap).toContain(f.id);
+    expect(state.runner.grip).not.toContain(f.id);
     state = apply(
       state,
       "runner",
       (a) => a.type === "start_run" && a.payload?.serverId === "hq",
     );
+    expect(state.run?.encounteredIceId).toBe(ice);
     expect(state.run?.encounterIceStrengthDelta).toBeUndefined();
     expect(getPlayerView(state, "runner").run?.encounteredIce?.strength).toBe(
       2,

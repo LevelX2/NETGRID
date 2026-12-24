@@ -83,8 +83,8 @@ it("performs five native hardware installations, reserving one discount for a se
   for (const id of [f.targets[0]!, f.targets[3]!, f.targets[4]!])
     next = step(next, id);
   expect(
-    next.runner.rig.hardware.filter((id) => f.targets.includes(id)),
-  ).toHaveLength(5);
+    next.runner.rig.hardware.filter((id) => f.targets.includes(id)).sort(),
+  ).toEqual(f.targets.slice(0, 5).sort());
   expect(next.runner.grip).toContain(f.targets[5]);
   expect(next.pendingChoice).toBeUndefined();
   expect(next.runner.credits).toBe(2);

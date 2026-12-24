@@ -68,6 +68,21 @@ it("offers identical positional views and exposure choices for different conceal
     { id: "card_hrd.i1", label: "R&D ICE 2" },
   ]);
   for (const [index, initial] of choices.entries()) {
+    const privateId = alternatives[index]!.privateId;
+    const runnerView = getPlayerView(initial, "runner");
+    const corpView = getPlayerView(initial, "corp");
+    for (const hidden of initial.corp.servers.find(({ id }) => id === "rd")!.ice)
+      expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(hidden));
+    expect(JSON.stringify(runnerView)).not.toContain("Simple Barrier ICE");
+    expect(JSON.stringify(runnerView)).not.toContain("Simple Code Gate ICE");
+    expect(
+      corpView.servers.find(({ id }) => id === "rd")!.ice.find(
+        (card) => card.instanceId === privateId,
+      ),
+    ).toMatchObject({
+      known: true,
+      definitionId: alternatives[index]!.definitionId,
+    });
     const choiceAction = mustAction(
       initial,
       "runner",

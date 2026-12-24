@@ -231,9 +231,11 @@ describe("run movement execution", () => {
     const state = makeState({ phase: "encounter_ice" });
     const { host } = hostFor(state);
 
+    const before = structuredClone(state);
     const result = handleRunMovementAction(host, action(state, "continue_run"));
 
     expect(result).toEqual({ handled: false });
+    expect(state).toEqual(before);
     expect(state.run?.phase).toBe("encounter_ice");
   });
 
@@ -262,6 +264,8 @@ describe("run movement execution", () => {
 
   it("moves past current ICE into the stable jack-out movement window", () => {
     const state = makeState();
+    state.cardInstances.ice_inner!.definitionId = state.cardInstances.ice_outer!.definitionId;
+    state.cardInstances.ice_inner!.rezzed = true;
     const { host } = hostFor(state);
 
     const result = movePastCurrentIce(host, action(state, "continue_run"));
@@ -276,9 +280,11 @@ describe("run movement execution", () => {
       phase: "movement",
       position: { kind: "ice", serverId: "rd", iceIndex: 0 },
       approachedIceId: "ice_inner",
+      lastPassedIceId: "ice_outer",
       brokenSubroutineIndexes: [],
       resolvedSubroutineIndexes: [],
     });
+    expect(state.run?.encounteredIceId).toBeUndefined();
     expect(state.timingPoint).toBe("run.jack_out_window");
     expect(state.activeSide).toBe("runner");
   });

@@ -38,8 +38,9 @@ describe("Corp central access quotes", () => {
     const state = toRunnerTurn(
       createMechanicFixtureGameAfterSetup({ seed: "central-access-baseline" }),
     );
-    expect(corpQuotes(state)).toEqual([
-      expect.objectContaining({
+    const quotes = corpQuotes(state);
+    expect(quotes).toEqual([
+      {
         serverId: "hq",
         complete: true,
         effectiveAccessCount: 1,
@@ -47,8 +48,8 @@ describe("Corp central access quotes", () => {
         stateVersion: state.stateVersion,
         sourceDefinitionIds: [],
         serverBoundEffects: [],
-      }),
-      expect.objectContaining({
+      },
+      {
         serverId: "rd",
         complete: true,
         effectiveAccessCount: 1,
@@ -56,7 +57,7 @@ describe("Corp central access quotes", () => {
         stateVersion: state.stateVersion,
         sourceDefinitionIds: [],
         serverBoundEffects: [],
-      }),
+      },
     ]);
   });
 

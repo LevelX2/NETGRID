@@ -75,6 +75,12 @@ describe("PublicContext golden payload gate", () => {
       playerActionFor(previous, legalAction),
     );
 
+    expect(event.stateVersionBefore).toBe(previous.stateVersion);
+    expect(event.stateVersionAfter).toBe(next.stateVersion);
+    expect(event.stateHashAfter).toBe("fnv1a:public-context-golden");
+    expect(event.privatePayload?.runner?.legalAction).toMatchObject({
+      actionId: legalAction.actionId,
+    });
     expectGoldenPayload(event.publicPayload, {
       actionCostClicks: 1,
       actionType: "start_run",

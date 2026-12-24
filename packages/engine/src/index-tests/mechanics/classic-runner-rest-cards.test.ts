@@ -208,9 +208,9 @@ describe("Classic Runner Rest Card Implementation Smokes", () => {
   it("registers CLASSIC-09 cards with declarative implementations", () => {
     for (const definitionId of CLASSIC_09_IDS) {
       expect(
-        cardImplementationForDefinitionId(definitionId),
+        cardImplementationForDefinitionId(definitionId)?.cardDefinitionId,
         String(definitionId),
-      ).toBeDefined();
+      ).toBe(definitionId);
       expect(
         cardImplementationCoverageForDefinitionId(definitionId),
       ).toMatchObject({

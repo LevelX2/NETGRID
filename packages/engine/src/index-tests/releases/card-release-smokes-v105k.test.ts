@@ -368,13 +368,9 @@ describe("V1.0.5K Card Release", () => {
       "runner_program_trash_before_install",
     );
     expect(state.pendingChoice?.options).toHaveLength(4);
-    expect(
-      state.pendingChoice?.options.every(
-        (option) =>
-          typeof option.value === "string" &&
-          state.runner.rig.programs.includes(option.value),
-      ),
-    ).toBe(true);
+    expect(state.pendingChoice?.options.map((option) => option.value).sort()).toEqual(
+      [...initial.runner.rig.programs].sort(),
+    );
 
     const trashOptionId = state.pendingChoice?.options.find(
       (option) => option.value === rafflesId,

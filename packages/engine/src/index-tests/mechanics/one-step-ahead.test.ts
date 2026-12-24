@@ -39,6 +39,11 @@ describe("One Step Ahead", () => {
       expect(final.runner.grip.length).toBe(
         state.runner.grip.length - 1 + stackSize,
       );
+      expect(final.runner.grip).toEqual([
+        ...state.runner.grip.filter((id) => id !== sources[0]),
+        ...state.runner.stack,
+      ]);
+      expect(final.runner.stack).toEqual([]);
       expect(final.runner.heap).toContain(sources[0]);
       expect(final.pendingChoice).toBeUndefined();
       expect(final.pendingRunnerOnPlay).toBeUndefined();

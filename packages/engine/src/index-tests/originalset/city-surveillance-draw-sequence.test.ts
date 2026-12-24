@@ -37,7 +37,8 @@ describe("City Surveillance per-draw decisions", () => {
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;
     const stackBefore = state.runner.stack.length;
-    const firstDrawnCardId = state.runner.stack[0];
+    const drawn = [...state.runner.stack.slice(0, 3)];
+    const firstDrawnCardId = drawn[0];
     if (!firstDrawnCardId) throw new Error("Missing Runner stack card");
 
     state = apply(
@@ -47,6 +48,8 @@ describe("City Surveillance per-draw decisions", () => {
         action.type === "play_event" && action.payload?.cardId === jackId,
     );
     expect(state.runner.stack).toHaveLength(stackBefore - 1);
+    expect(state.runner.stack).toEqual(initial.runner.stack.slice(1));
+    expect(state.runner.grip).toEqual([...initial.runner.grip.filter((id) => id !== jackId), ...drawn.slice(0, 1)]);
     expect(state.pendingChoice).toMatchObject({
       side: "runner",
       source: expect.stringContaining("runner_draw.draw_tax"),
@@ -72,6 +75,8 @@ describe("City Surveillance per-draw decisions", () => {
 
     state = applyChoice(state, "runner", "pay_credit");
     expect(state.runner.stack).toHaveLength(stackBefore - 2);
+    expect(state.runner.stack).toEqual(initial.runner.stack.slice(2));
+    expect(state.runner.grip).toEqual([...initial.runner.grip.filter((id) => id !== jackId), ...drawn.slice(0, 2)]);
     expect(state.runner.credits).toBe(2);
     expect(state.runner.tags).toBe(0);
     expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
@@ -81,6 +86,8 @@ describe("City Surveillance per-draw decisions", () => {
 
     state = applyChoice(state, "runner", "take_tag");
     expect(state.runner.stack).toHaveLength(stackBefore - 3);
+    expect(state.runner.stack).toEqual(initial.runner.stack.slice(3));
+    expect(state.runner.grip).toEqual([...initial.runner.grip.filter((id) => id !== jackId), ...drawn.slice(0, 3)]);
     expect(state.runner.credits).toBe(2);
     expect(state.runner.tags).toBe(1);
     expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
@@ -92,6 +99,10 @@ describe("City Surveillance per-draw decisions", () => {
     expect(state.runner.credits).toBe(1);
     expect(state.runner.tags).toBe(1);
     expect(state.pendingChoice).toBeUndefined();
+    for (const id of drawn) {
+      expect(state.cardInstances[id]!.zone).toEqual({ side: "runner", zone: "grip" });
+      expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain(id);
+    }
 
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);

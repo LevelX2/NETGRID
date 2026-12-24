@@ -25,6 +25,9 @@ it.each([
     expect(all.some((a) => a.payload?.targetCardId === f.hidden)).toBe(false);
     expect(all.some((a) => a.payload?.targetCardId === f.first)).toBe(true);
     const discard = f[comparison];
+    expect(f.state.runner.grip).toContain(discard);
+    expect(f.state.corp.archives).not.toContain(f.upgrade);
+    expect(f.state.cardInstances[f.upgrade]?.zone).not.toMatchObject({ zone: "archives" });
     const s = apply(
       f.state,
       "runner",
@@ -35,8 +38,13 @@ it.each([
     );
     expect(s.runner.clicks).toBe(f.state.runner.clicks - 1);
     expect(s.runner.credits).toBe(f.state.runner.credits);
-    expect(s.runner.heap).toContain(discard);
+    expect(s.runner.heap.filter((id) => id === discard)).toHaveLength(1);
+    expect(s.runner.grip).toEqual(f.state.runner.grip.filter((id) => id !== discard));
+    expect(s.cardInstances[discard]?.zone).toEqual({ side: "runner", zone: "heap" });
     expect(s.corp.archives.includes(f.upgrade)).toBe(trashed);
+    expect(s.cardInstances[f.upgrade]?.zone).toEqual(
+      trashed ? { side: "corp", zone: "archives" } : f.state.cardInstances[f.upgrade]?.zone,
+    );
     for (const side of ["corp", "runner"] as const)
       expect(
         getPlayerView(s, side).publicEvents.at(-1)?.publicPayload,

@@ -20,6 +20,8 @@ import {
 
 it("charges exactly two and restores the same stealth capacity as the rules' own turn start", () => {
   const f = softResetFixture();
+  expect(f.state.runner.grip).toContain(f.resetSource);
+  expect([f.empty, f.partly, f.full].map((id) => cardCounterAmount(f.state, id, "bit"))).toEqual([0, 1, 3]);
   const offer = buildMatchPlayerOffer(
     getPlayerView(f.state, "runner"),
   ).legalActions.find((a) => a.source === f.resetSource)!;
@@ -54,6 +56,9 @@ it("charges exactly two and restores the same stealth capacity as the rules' own
   expect(next.runner.credits).toBe(0);
   expect(next.runner.clicks).toBe(f.state.runner.clicks - 1);
   expect(next.runner.heap).toContain(f.resetSource);
+  expect(next.runner.grip).toEqual(f.state.runner.grip.filter((id) => id !== f.resetSource));
+  expect(next.cardInstances[f.resetSource]?.zone).toEqual({ side: "runner", zone: "heap" });
+  expect(next.runner.rig.programs).toEqual(f.state.runner.rig.programs);
   for (const side of ["corp", "runner"] as const) {
     const effects =
       getPlayerView(next, side).publicEvents.at(-1)?.publicPayload

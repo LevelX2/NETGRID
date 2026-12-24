@@ -42,6 +42,8 @@ it("quotes exactly the newly installed copy, then takes two credits but no Corp 
     options: [{ id: "mark", value: f.second }, { id: "pass" }],
   });
   expect(f.offer.activeSide).toBe("corp");
+  expect(f.offer.corp.credits).toBe(f.state.corp.credits);
+  expect(f.offer.corp.clicks).toBe(f.state.corp.clicks);
   expect(getPlayerView(f.offer, "corp").pendingChoice?.options).toHaveLength(2);
   expect(f.marked.activeSide).toBe("runner");
   expect(f.marked.runner.credits).toBe(f.state.runner.credits + 1);

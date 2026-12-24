@@ -58,6 +58,13 @@ it("obeys the real installed Precision Bribery lock while preserving legal exist
   );
   expect(destinations).toContain("hq");
   expect(destinations).not.toContain("new_remote");
+  const restored = apply(state, installation(state, agendaId, target, "hq"));
+  expect(restored.corp.archives).not.toContain(target);
+  expect(restored.corp.servers.find(({ id }) => id === "hq")!.root).toContain(target);
+  expect(restored.cardInstances[target]!.zone).toEqual({ side: "corp", zone: "serverRoot", serverId: "hq" });
+  expect(restored.cardInstances[agendaId]!.counters?.rebuild).toBe(2);
+  expect(validateGameState(restored)).toEqual({ ok: true, errors: [] });
+
 });
 it("never activates the scored source during a real run window", () => {
   const { state: before, agendaId } = scored();
@@ -165,11 +172,16 @@ it("steals the actual agenda through a legal remote run and never awards its sco
     expect(actions).toHaveLength(1);
     state = apply(state, actions[0]!);
   }
+  expect(state.run?.accessedCardId).toBe(agendaId);
   state = apply(
     state,
     offered(state, "runner", (action) => action.type === "steal_agenda"),
   );
-  expect(state.runner.scoreArea).toContain(agendaId);
+  expect(state.runner.scoreArea.filter((id) => id === agendaId)).toHaveLength(1);
+  expect(state.corp.servers.flatMap(({ root }) => root)).not.toContain(agendaId);
+  expect(state.cardInstances[agendaId]).toMatchObject({
+    owner: "corp", zone: { side: "runner", zone: "scoreArea" },
+  });
   expect(state.cardInstances[agendaId]!.counters?.rebuild ?? 0).toBe(0);
   expect(
     getLegalActions(state, "corp").some((action) => action.source === agendaId),
@@ -390,7 +402,12 @@ it("keeps the post-install root, payment quote and hand hidden from the Runner",
   const { state, agendaId } = scored();
   const target = archives(state);
   const after = apply(state, installation(state, agendaId, target));
+  expect(after.corp.archives).not.toContain(target);
+  expect(after.cardInstances[target]!.zone).toEqual({ side: "corp", zone: "serverRoot", serverId: "hq" });
   const corp = getPlayerView(after, "corp");
+  expect(corp.servers.find(({ id }) => id === "hq")!.root[0]).toMatchObject({
+    instanceId: target, definitionId: state.cardInstances[target]!.definitionId, known: true,
+  });
   const runner = getPlayerView(after, "runner");
   expect(corp.pendingChoice?.continuation?.family).toBe(
     "corp_archives_root_install_rez",
@@ -471,6 +488,8 @@ it("offers each scored copy independently and consumes only the chosen source", 
       (action) => action.type === "score_agenda" && action.source === second,
     ),
   );
+  expect(agendaId).not.toBe(second);
+  expect(state.cardInstances[agendaId]!.definitionId).toBe(state.cardInstances[second]!.definitionId);
   const target = archives(state);
   expect(offersTarget(state, agendaId, target).length).toBeGreaterThan(0);
   expect(offersTarget(state, second, target).length).toBeGreaterThan(0);
@@ -478,6 +497,9 @@ it("offers each scored copy independently and consumes only the chosen source", 
     apply(state, installation(state, second, target)),
     "decline",
   );
+  expect(after.corp.archives).not.toContain(target);
+  expect(after.corp.servers.find(({ id }) => id === "hq")!.root).toContain(target);
+  expect(after.corp.scoreArea).toEqual(expect.arrayContaining([agendaId, second]));
   expect(after.cardInstances[agendaId]!.counters?.rebuild).toBe(3);
   expect(after.cardInstances[second]!.counters?.rebuild).toBe(2);
   expect(validateGameState(after)).toEqual({ ok: true, errors: [] });

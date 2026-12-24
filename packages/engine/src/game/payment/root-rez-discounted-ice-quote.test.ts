@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { GameState } from "@netgrid/shared";
-import { getLegalActions, hashGameState, validateGameState } from "../../index";
+import { applyAction, getLegalActions, hashGameState, validateGameState } from "../../index";
 import { quoteCorpRootRezDiscountedIce } from "./root-rez-discounted-ice-quote";
 
 function current() {
@@ -32,6 +32,34 @@ function current() {
 }
 
 describe("current pure root-rez discounted ICE quote boundaries", () => {
+  it("pays only the exact discounted ICE cost through both native actions", () => {
+    const { state, root } = current();
+    const target = state.run!.approachedIceId!;
+    const quote = quoteCorpRootRezDiscountedIce(state, root)!;
+    const sourceApplied = applyAction(state, {
+      matchId: state.matchId, side: "corp", actionId: root.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    assert.ok(sourceApplied.ok);
+    const prepared = sourceApplied.state;
+    expect(prepared.cardInstances[root.source!]!.rezzed).toBe(true);
+    expect(prepared.corp.credits).toBe(5);
+    const rez = getLegalActions(prepared, "corp").find(
+      (action) => action.type === "rez_ice" && action.source === target &&
+        action.payload?.discountedRezSourceCardId === root.source,
+    );
+    assert.ok(rez);
+    expect(rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(3);
+    const paid = applyAction(prepared, {
+      matchId: prepared.matchId, side: "corp", actionId: rez.actionId,
+      clientKnownStateVersion: prepared.stateVersion,
+    });
+    assert.ok(paid.ok);
+    expect(paid.state.cardInstances[target]!.rezzed).toBe(true);
+    expect(paid.state.corp.credits).toBe(2);
+    expect(paid.state.runner.credits).toBe(state.runner.credits);
+    expect(quote.discountedCredits).toBe(3);
+  });
   it.each([
     "paid_source",
     "source_used",

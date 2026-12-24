@@ -40,6 +40,8 @@ it.each([0, 2, 6])(
       badPublicityBefore: 3,
     });
     expect(offer.corp.badPublicity).toBe(3);
+    expect(offer.corp.credits).toBe(amount.corp.credits);
+    expect(offer.runner.credits).toBe(amount.runner.credits);
     const declined = chooseExchangeValue(offer, "decline");
     expect(declined).toMatchObject({
       corp: { credits: 6, badPublicity: 3 },

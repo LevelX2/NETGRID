@@ -52,6 +52,8 @@ it.each([
     const before = s;
     s = apply(s, "runner", (a) => a.actionId === offer.actionId);
     expect(s.runner.heap).toContain(cost);
+    expect(s.runner.credits).toBe(before.runner.credits);
+    expect(s.run?.badPublicityCredits).toBe(before.run?.badPublicityCredits);
     expect(s.runner.rig.programs).toContain(f.stealthSources[0]);
     expect(s.runner.rig.programs).toContain(f.breaker);
     expect(s.corp.archives).toContain(target);

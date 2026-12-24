@@ -62,5 +62,18 @@ describe("Data Fort Reclamation sequence rez payment projection", () => {
       regularCreditsRequired: 0,
       affordable: true,
     });
+    for (const regular of [0, 1]) {
+      state.corp.credits = regular;
+      const before = structuredClone(state);
+      expect(projectInstalledCorpSequenceRezPayment(state, cardId, 2)).toMatchObject({
+        complete: true,
+        finalCredits: 3,
+        temporaryCreditsApplied: 2,
+        regularCreditsRequired: 1,
+        affordable: regular === 1,
+      });
+      expect(state).toEqual(before);
+    }
+
   });
 });

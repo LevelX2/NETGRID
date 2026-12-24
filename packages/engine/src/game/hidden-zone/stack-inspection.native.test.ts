@@ -152,8 +152,16 @@ describe("installation stack inspection", () => {
     const picked = state.pendingChoice!.options.find(
       (o) => o.value === top[1],
     )!;
+    const beforeGrip = [...state.runner.grip];
     state = applyChoices(state, "runner", [picked.id]);
-    expect(state.runner.grip).toContain(top[1]);
+    expect([...state.runner.grip].sort()).toEqual(
+      [...beforeGrip, top[1]!].sort(),
+    );
+    expect(state.cardInstances[top[1]!]!.zone).toEqual({
+      side: "runner",
+      zone: "grip",
+    });
+    expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
     expect(state.pendingChoice?.deckTopOrderPresentation).toMatchObject({
       placement: "bottom",
     });
@@ -182,10 +190,13 @@ describe("installation stack inspection", () => {
       ),
     ).toBe(false);
     expect(events[1]!.publicPayload.publicRevealDefinitionIds).toBe("602");
-    for (const id of ordered)
+    const corpView = getPlayerView(state, "corp");
+    for (const id of ordered) {
       expect(JSON.stringify(events.map((e) => e.publicPayload))).not.toContain(
         id,
       );
+      expect(JSON.stringify(corpView)).not.toContain(id);
+    }
     const replay = replayEvents(initial, events);
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(state));
@@ -254,6 +265,7 @@ describe("installation stack inspection", () => {
     state = applyChoices(state, "runner", []);
     const orderAction = getLegalActions(state, "runner")[0]!;
     const ids = state.pendingChoice!.options.map((o) => o.id);
+    const beforeOrder = hashState(state);
     expect(
       applyAction(state, {
         ...invocation,
@@ -265,6 +277,13 @@ describe("installation stack inspection", () => {
         },
       }).ok,
     ).toBe(false);
+    expect(hashState(state)).toBe(beforeOrder);
+    const ordered = state.pendingChoice!.options.map((o) => o.value).reverse();
+    const inspected = new Set(ordered);
+    const remainder = state.runner.stack.filter((id) => !inspected.has(id));
+    state = applyChoices(state, "runner", [...ids].reverse());
+    expect(state.runner.stack).toEqual([...remainder, ...ordered]);
+    expect(state.pendingChoice).toBeUndefined();
   });
 
   it("opens the same lifecycle after an event installation at the normal price", () => {

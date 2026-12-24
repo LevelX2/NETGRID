@@ -20,6 +20,8 @@ it("shows each insertion at the innermost slot on both boards, including after r
     (a) => a.type === "play_operation" && a.source === f.source,
   );
   const select = state.pendingChoice!;
+  const afterPlayCredits = state.corp.credits;
+  const afterPlayClicks = state.corp.clicks;
   state = applyChoices(
     state,
     "corp",
@@ -67,6 +69,8 @@ it("shows each insertion at the innermost slot on both boards, including after r
         o.metadata.targetIcePosition === 0,
     )!;
     state = applyChoice(restored, "corp", slot.id);
+    expect(state.corp.credits).toBe(afterPlayCredits);
+    expect(state.corp.clicks).toBe(afterPlayClicks);
   }
   expect(state.corp.servers.find((s) => s.id === "rd")!.ice).toEqual([
     barrier,
@@ -74,6 +78,8 @@ it("shows each insertion at the innermost slot on both boards, including after r
     f.mobius,
     f.tribunal,
   ]);
+  for (const id of order)
+    expect(state.cardInstances[id]?.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "rd" });
   for (const side of ["corp", "runner"] as const)
     expect(getPlayerView(state, side).iceRedistribution).toBeUndefined();
   assertCorpDiscardReplay(f.state, state);
@@ -114,7 +120,8 @@ it("moves ICE to any legal position without reinstalling, preserves rez, removes
     "decline",
     `rez_${f.mobius}_0`,
   ]);
-  state = applyChoice(state, "corp", `rez_${f.mobius}_0`);
+  const rez = state.pendingChoice!.options.find((option) => option.id === `rez_${f.mobius}_0`)!;
+  state = applyChoice(state, "corp", rez.id);
   expect(state.cardInstances[f.mobius]!.rezzed).toBe(true);
   expect(state.pendingCorpIceRedistribution).toBeUndefined();
   expect(start.corp.credits - state.corp.credits).toBe(8 + 3);

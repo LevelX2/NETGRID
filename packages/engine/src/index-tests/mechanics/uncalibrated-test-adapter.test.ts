@@ -90,8 +90,10 @@ it.each(
       expect(after.run!.runStrengthBoostUsedSourceIds).toBeUndefined();
       expect(after.randomCounter).toBe(before.randomCounter);
       expect(after.runner.rig.programs).toContain(f.ids[0]);
+      expect(after.runner.heap).not.toContain(f.ids[0]);
     } else {
       expect(after.runner.heap).toContain(f.ids[0]);
+      expect(after.runner.rig.programs).not.toContain(f.ids[0]);
       expect(strength(after, f.target)).toBe(
         strength(before, f.target) + (mode === "safe" ? 4 : 6),
       );

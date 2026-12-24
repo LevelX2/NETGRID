@@ -63,6 +63,14 @@ describe("draw-random", () => {
       RandomPurposeCode.ProgramProbe,
       1,
     ]);
+    expect(die).toBe(Math.floor(current.randomDrawRecords[1]!.value * 6) + 1);
+    const repeated = state();
+    expect(nextRandom(repeated, [RandomPurposeCode.HqAccess])).toBe(value);
+    expect(
+      rollDeterministicDie(repeated, [RandomPurposeCode.ProgramProbe, 1]),
+    ).toBe(die);
+    expect(repeated.randomDrawRecords).toEqual(current.randomDrawRecords);
+    expect(repeated.randomCounter).toBe(current.randomCounter);
   });
 
   it("draws corp cards and preserves deck-empty game-over behavior", () => {
@@ -127,13 +135,23 @@ describe("draw-random", () => {
       [RandomPurposeCode.SetupRunnerDraw],
       [RandomPurposeCode.SetupRunnerDraw],
     ]);
+    const repeated = state();
+    expect(
+      shuffleStateIds(repeated, ids, [RandomPurposeCode.SetupRunnerShuffle]),
+    ).toEqual(shuffled);
+    recordStateRandomMarkers(repeated, [RandomPurposeCode.SetupRunnerDraw], 2);
+    expect(repeated.randomDrawRecords).toEqual(current.randomDrawRecords);
+    expect(repeated.randomCounter).toBe(current.randomCounter);
   });
 
   it("keeps HQ random access purpose stable", () => {
     const current = state();
     const accessed = randomHqAccess(current);
 
-    expect([HQ_A, HQ_B]).toContain(accessed);
+    const draw = current.randomDrawRecords[0]!;
+    expect(accessed).toBe(current.corp.hq[Math.floor(draw.value * 2)]);
+    expect(current.corp.hq).toEqual([HQ_A, HQ_B]);
+    expect(current.randomCounter).toBe(1);
     expect(current.randomDrawRecords[0]?.purpose).toEqual([
       RandomPurposeCode.HqAccess,
     ]);

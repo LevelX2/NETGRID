@@ -17,6 +17,7 @@ it("Gravekeeper's three newly placed RIP markers become Signal Lock's actual pai
     "group_two_raptor",
   );
   const marked = applyChoice(f.access(), "corp", `card_${f.targets[0]}`);
+  expect(marked.cardInstances[f.targets[0]!]!.counters?.rip).toBe((f.state.cardInstances[f.targets[0]!]!.counters?.rip ?? 0) + 3);
   const finished = apply(marked, "runner", (a) => a.type === "decline_trash");
   const approached = apply(
     finished,

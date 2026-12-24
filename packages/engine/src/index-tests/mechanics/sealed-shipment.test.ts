@@ -38,7 +38,10 @@ describe("Sealed Shipment", () => {
       const { state, source } = fixture({ rezzed });
       const initial = structuredClone(state);
       const opened = access(state);
+      expect(opened.run?.attackedServerId).toBe("r1");
+      expect(opened.corp.credits).toBe(2);
       expect(opened.pendingChoice).toMatchObject({
+        sourceCardInstanceId: source,
         side: "corp",
         presentationKey: "access_ability",
       });

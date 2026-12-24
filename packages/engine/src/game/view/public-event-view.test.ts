@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
   createGameAfterSetup,
+  getPlayerView,
   eventVisibilityForAction,
   isHiddenInfoBarrierEvent,
 } from "../../index";
@@ -64,6 +65,23 @@ describe("PublicEvent projection", () => {
     if (!event) throw new Error("Missing access event");
     expect(event.visibilityClass).toBe("hidden_info_barrier");
     expect(isHiddenInfoBarrierEvent(event)).toBe(true);
+    const runnerEvent = getPlayerView(state, "runner").publicEvents.find(
+      (candidate) => candidate.eventId === event.eventId,
+    );
+    const corpEvent = getPlayerView(state, "corp").publicEvents.find(
+      (candidate) => candidate.eventId === event.eventId,
+    );
+    expect(runnerEvent?.publicPayload).toMatchObject({
+      actionType: "access_card",
+      cardDefinitionId: 617,
+      title: "Project Agenda",
+    });
+    expect(corpEvent?.publicPayload).toMatchObject({
+      actionType: "access_card",
+      redactedKind: "accessed_card",
+    });
+    expect(corpEvent?.publicPayload).not.toHaveProperty("cardDefinitionId");
+    expect(JSON.stringify(corpEvent)).not.toContain("Project Agenda");
   });
 
   it("rejects hidden card lists at the public event projection boundary", () => {

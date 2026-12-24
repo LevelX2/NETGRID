@@ -43,13 +43,16 @@ it("binds only the visible active breaker and distinguishes absent from temporar
       iceGeometry: { kind: "temporary" },
     }).currentBreakerEncounter,
   ).toEqual({ iceInstanceId: ice.instanceId, strength: 1 });
-  expect(
-    withCurrentBreakerEncounter(
+  // Synthetic concealed positions must not change the delivered breaker facts.
+  for (const hidden of ["hidden-a", "hidden-b"]) {
+    const view = withCurrentBreakerEncounter(
       breaker,
-      { instanceId: "hidden", known: false },
+      { instanceId: hidden, known: false },
       undefined,
-    ),
-  ).toBe(breaker);
+    );
+    expect(view).toEqual(breaker);
+    expect(JSON.stringify(view)).not.toContain(hidden);
+  }
   expect(
     withCurrentBreakerEncounter({ ...breaker, maintenance: true }, ice, quote)
       .currentBreakerEncounter,

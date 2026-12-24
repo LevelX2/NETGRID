@@ -37,6 +37,8 @@ it.each([
     s.runner.credits = cost;
     const legal = danshiRemove(s, f.danshi, mode)!;
     expect(legal).toBeDefined();
+    expect(legal.costs.reduce((sum, entry) => sum + (entry.credits ?? 0), 0)).toBe(cost);
+    expect(legal.costs.reduce((sum, entry) => sum + (entry.clicks ?? 0), 0)).toBe(1);
     expect(
       buildMatchPlayerOffer(getPlayerView(s, "runner")).legalActions.some(
         (a) =>
@@ -67,6 +69,17 @@ it.each([
       s.runner.credits = 3;
       expect(danshiRemove(s, f.danshi, "all")).toBeUndefined();
       expect(danshiRemove(s, f.danshi, "one")).toBeDefined();
+      const before = hashState(s);
+      expect(
+        applyAction(s, {
+          matchId: s.matchId,
+          side: "runner",
+          actionId: legal.actionId,
+          clientKnownStateVersion: s.stateVersion,
+          idempotencyKey: "danshi-unaffordable-current-version",
+        }).ok,
+      ).toBe(false);
+      expect(hashState(s)).toBe(before);
     }
   },
 );

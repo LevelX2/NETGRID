@@ -655,8 +655,8 @@ describe("Proteus Phase 2d Installed-Connection Bad Publicity Cost", () => {
         action.type === "play_event" && action.payload?.cardId === prep,
     );
     expect(state.runner.credits).toBe(0);
-    expect(state.pendingChoice?.options.map((option) => option.value)).toEqual(
-      expect.arrayContaining(installed),
+    expect(state.pendingChoice?.options.map((option) => option.value).sort()).toEqual(
+      [...installed].sort(),
     );
     const selected = installed.slice(0, 2);
     state = applyChoices(

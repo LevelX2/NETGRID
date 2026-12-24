@@ -332,6 +332,23 @@ describe("scored agenda flow", () => {
     const legalAction = makeLegalAction();
     const host = makeHost({ legalAction });
 
+    host.state.corp.servers = [{ id: "r1", kind: "remote", label: "R1", root: ["agenda_1"], ice: [] }];
+    const scoreEffects: string[] = [];
+    host.zones.removeFromAllZones = (id) => {
+      host.state.corp.servers[0]!.root = host.state.corp.servers[0]!.root.filter((card) => card !== id);
+    };
+    host.effects.executeOnScore = (definition, id) => {
+      expect(definition.id).toBe(1086434461);
+      expect(host.state.corp.scoreArea).toEqual([id]);
+      expect(host.state.cardInstances[id]!.controller).toBe("corp");
+      scoreEffects.push(id);
+    };
+    host.state.cardInstances.agenda_1!.advancementCounters = 2;
+    const before = structuredClone(host.state);
+    expect(() => scoreAgenda(host, "agenda_1")).toThrow("nicht genug Advancements");
+    expect(host.state).toEqual(before);
+    expect(scoreEffects).toEqual([]);
+    host.state.cardInstances.agenda_1!.advancementCounters = 3;
     const result = scoreAgenda(host, "agenda_1" as CardInstanceId);
 
     expect(result.handled).toBe(true);
@@ -342,6 +359,8 @@ describe("scored agenda flow", () => {
     });
     expect(host.state.cardInstances.agenda_1?.faceup).toBe(true);
     expect(host.state.cardInstances.agenda_1?.rezzed).toBe(true);
+    expect(host.state.corp.servers[0]!.root).toEqual([]);
+    expect(scoreEffects).toEqual(["agenda_1"]);
   });
 
   it("keeps Project Babylon overadvance bonus stable", () => {
@@ -395,6 +414,9 @@ describe("scored agenda flow", () => {
     });
 
     scoreAgenda(host, "boon" as CardInstanceId);
+    expect(host.state.corp.scoreArea).toEqual(["boon"]);
+    expect(host.counters.cardCounter("boon", "boon")).toBe(3);
+    expect(host.counters.cardCounter("agenda_1", "boon")).toBe(0);
 
     expect(legalAction.payload).toMatchObject({
       counterType: "boon",

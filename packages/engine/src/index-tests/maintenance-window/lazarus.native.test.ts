@@ -47,9 +47,14 @@ it("pays one marker per prevented program trash, ends the run only after the act
   for (const remaining of [2, 1, 0]) {
     const threatened = threaten(repeatedEncounter(f, state), target);
     expect(amount(threatened, source)).toBe(remaining + 1);
+    expect(threatened.run?.encounteredIceId).toBe(f.ice);
+    expect(threatened.runner.rig.programs).toContain(target);
+    expect(threatened.runner.heap).not.toContain(target);
     state = protect(threatened, source, target);
     expect(amount(state, source)).toBe(remaining);
     expect(state.runner.rig.programs).toContain(target);
+    expect(state.runner.heap).not.toContain(target);
+    expect(state.cardInstances[target]?.zone).toEqual(threatened.cardInstances[target]?.zone);
     expect(state.runner.rig.hardware).toContain(source);
     expect(state.run).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
@@ -57,6 +62,8 @@ it("pays one marker per prevented program trash, ends the run only after the act
   }
   state = threaten(repeatedEncounter(f, state), target);
   expect(state.runner.heap).toContain(target);
+  expect(state.runner.rig.programs).not.toContain(target);
+  expect(state.cardInstances[target]?.zone).toEqual({ side: "runner", zone: "heap" });
   expect(state.pendingChoice).toBeUndefined();
   expect(validateGameState(state).ok).toBe(true);
   assertReplay(before, state);

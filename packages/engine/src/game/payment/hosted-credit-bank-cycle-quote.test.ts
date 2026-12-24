@@ -68,6 +68,8 @@ describe("current normal-turn hosted bank cycle quote", () => {
       expect(rezzed.cardInstances[source]?.rezzed).toBe(true);
       expect(rezzed.corp).toMatchObject({ credits: 1, clicks: 3 });
 
+      expect(rezzed.runner.credits).toBe(state.runner.credits);
+      expect(rezzed.cardInstances[source]!.counters?.bit ?? 0).toBe(0);
       let loaded = rezzed;
       for (let n = 0; n < 2; n++) {
         loaded = apply(
@@ -77,6 +79,9 @@ describe("current normal-turn hosted bank cycle quote", () => {
             action.source === source &&
             action.payload?.cardImplementationAddsHostedCredits === true,
         );
+        expect(loaded.corp).toMatchObject({ credits: 1, clicks: 2 - n });
+        expect(loaded.cardInstances[source]!.counters?.bit).toBe(3 * (n + 1));
+        expect(loaded.actionEconomy?.corpCreditForfeitDebt?.remaining ?? 0).toBe(debt);
       }
       const storedCredits = loaded.cardInstances[source]!.counters?.bit;
       expect(storedCredits).toBe(6);
@@ -92,6 +97,7 @@ describe("current normal-turn hosted bank cycle quote", () => {
         basic = apply(basic, "corp", (action) => action.type === "gain_credit");
 
       expect(bank.corp).toMatchObject({ credits: 7 - debt, clicks: 0 });
+      expect(bank.runner.credits).toBe(state.runner.credits);
       expect(basic.corp).toMatchObject({ credits: 6 - debt, clicks: 0 });
       expect(bank.cardInstances[source]!.counters?.bit ?? 0).toBe(0);
       expect(bank.actionEconomy?.corpCreditForfeitDebt).toBeUndefined();

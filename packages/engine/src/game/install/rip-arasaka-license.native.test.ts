@@ -32,6 +32,7 @@ it("uses one live license, independently prices both printed runs, and sets only
   expect(new Set([delta.actionId, wrong.actionId, zero.actionId]).size).toBe(3);
   expect(delta.costs).toEqual([{ clicks: 1, credits: 2 }]);
   expect(zero.costs).toEqual([{ clicks: 2, credits: 2 }]);
+  expect(wrong.costs).toEqual([{ clicks: 2, credits: 2 }]);
   const ordinary = currentEffectiveIceStrength(f.state, f.wall);
   for (const [a, strength, clicks] of [
     [delta, ordinary - 1, 2],
@@ -53,6 +54,7 @@ it("uses one live license, independently prices both printed runs, and sets only
     const next = apply(f.state, "runner", (l) => l.actionId === a.actionId);
     expect(next.runner.credits).toBe(5);
     expect(next.runner.clicks).toBe(clicks);
+    expect(next.run?.position.serverId).toBe("rd");
     expect(next.run?.encounteredIceId).toBe(f.wall);
     expect(currentEffectiveIceStrength(next, f.wall)).toBe(strength);
     expect(validateGameState(next)).toMatchObject({ ok: true });
@@ -147,6 +149,17 @@ it("rejects the stale activation and offers neither run for one credit", () => {
   noFunds.runner.credits = 1;
   expect(arasakaRun(noFunds, f.source)).toBeUndefined();
   expect(arasakaRun(noFunds, f.source, "wall")).toBeUndefined();
+  const before = hashState(noFunds);
+  expect(
+    applyAction(noFunds, {
+      matchId: noFunds.matchId,
+      side: "runner",
+      actionId: oldRun.actionId,
+      clientKnownStateVersion: noFunds.stateVersion,
+      idempotencyKey: "arasaka-unaffordable-current-version",
+    }).ok,
+  ).toBe(false);
+  expect(hashState(noFunds)).toBe(before);
   const noClick = structuredClone(f.state);
   noClick.runner.clicks = 1;
   expect(arasakaRun(noClick, f.source)).toBeDefined();

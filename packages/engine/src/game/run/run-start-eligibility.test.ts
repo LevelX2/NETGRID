@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGameAfterSetup, getLegalActions } from "../../index";
+import { applyAction, createGameAfterSetup, getLegalActions } from "../../index";
 import {
   ONR_V1_9_19_AGENDA_OVERADVANCE_CORP_DECK,
   ONR_V1_9_19_AGENDA_OVERADVANCE_RUNNER_DECK,
@@ -47,17 +47,29 @@ describe("run-start eligibility", () => {
       ),
     ).toBe(false);
 
+    markFortActivitySinceCorpTurnStart(state, "rd");
+    expect(evaluateRunStartEligibility(state, "r1").allowed).toBe(false);
+    expect(getLegalActions(state, "runner").some((action) =>
+      action.type === "start_run" && action.payload?.serverId === "r1",
+    )).toBe(false);
+
     markFortActivitySinceCorpTurnStart(state, "r1");
 
     expect(serverRunStartRestrictions(state, "r1")).toEqual([]);
     expect(evaluateRunStartEligibility(state, "r1").allowed).toBe(true);
-    expect(
-      getLegalActions(state, "runner").some(
-        (action) =>
-          action.type === "start_run" &&
-          action.payload?.serverId === "r1",
-      ),
-    ).toBe(true);
+    const start = getLegalActions(state, "runner").find((action) =>
+      action.type === "start_run" && action.payload?.serverId === "r1",
+    )!;
+    expect(start).toBeDefined();
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: start.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(JSON.stringify(result.error));
+    expect(result.state.run?.attackedServerId).toBe("r1");
   });
 
   it("keeps global locks distinct from target-server restrictions", () => {

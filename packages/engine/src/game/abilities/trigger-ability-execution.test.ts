@@ -24,13 +24,15 @@ describe("trigger ability execution", () => {
     });
     const sourceCardId = "lockjaw" as CardInstanceId;
     const targetCardId = "breaker" as CardInstanceId;
-    state.runner.rig.programs = [sourceCardId, targetCardId];
+    const otherTargetId = "other_breaker" as CardInstanceId;
+    state.runner.rig.programs = [sourceCardId, targetCardId, otherTargetId];
     state.cardInstances[sourceCardId] = instance(sourceCardId, 149, "runner");
     state.cardInstances[targetCardId] = instance(
       targetCardId,
-      258120186,
+      233,
       "runner",
     );
+    state.cardInstances[otherTargetId] = instance(otherTargetId, 233, "runner");
     state.run = {
       runId: 425334,
       attackedServerId: "rd",
@@ -47,6 +49,10 @@ describe("trigger ability execution", () => {
       duration: "current_run",
       mode: "safe",
     };
+    const paid = structuredClone(state);
+    paid.runner.rig.programs = paid.runner.rig.programs.filter((id) => id !== sourceCardId);
+    paid.runner.heap.push(sourceCardId);
+    paid.cardInstances[sourceCardId]!.zone = { side: "runner", zone: "heap" };
     const action = triggerAction(state, "runner", {});
 
     resumePreventableTrashCostContinuation(state, action);
@@ -59,6 +65,12 @@ describe("trigger ability execution", () => {
       trashCostPrevented: true,
       effectResolved: false,
     });
+    expect(state.pendingPreventableTrashCostContinuation).toBeUndefined();
+    const paidAction = triggerAction(paid, "runner", {});
+    resumePreventableTrashCostContinuation(paid, paidAction);
+    expect(paid.run?.remainderStrengthBonusByBreaker).toEqual({ [targetCardId]: 2 });
+    expect(paid.run?.runStrengthBoostUsedSourceIds).toEqual([sourceCardId]);
+    expect(paidAction.payload).toMatchObject({ trashCostPaid: true, effectResolved: true });
   });
 
   it("returns unhandled for actions outside the trigger ability boundary", () => {

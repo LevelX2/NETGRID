@@ -56,6 +56,9 @@ it.each(["hq", "rd"] as const)(
     let state = play(f.state, f.id);
     expect(state.runner.clicks).toBe(0);
     expect(state.runner.credits).toBe(before.runner.credits - 1);
+    expect(state.runner.heap).toContain(f.id);
+    expect(state.runner.grip).toEqual(before.runner.grip.filter((id) => id !== f.id));
+    expect(state.runner.grip).toContain(target);
     expect(state.pendingChoice).toMatchObject({
       minSelections: 1,
       maxSelections: 1,
@@ -65,7 +68,12 @@ it.each(["hq", "rd"] as const)(
     expect(
       getPlayerView(state, "corp").pendingChoice?.options ?? [],
     ).toHaveLength(0);
+    const beforeInstall = state;
     state = install(state, target);
+    expect(state.runner.credits).toBe(beforeInstall.runner.credits - 4);
+    expect(state.runner.grip).toEqual(beforeInstall.runner.grip.filter((id) => id !== target));
+    expect(state.runner.rig.hardware).toEqual([...beforeInstall.runner.rig.hardware, target]);
+    expect(state.cardInstances[target]?.zone).toEqual({ side: "runner", zone: "rig" });
     expect(state.runner.clicks).toBe(0);
     expect(state.runner.credits).toBe(before.runner.credits - 5);
     expect(state.runner.rig.hardware).toContain(target);

@@ -130,6 +130,14 @@ describe("run fort trigger execution", () => {
       topHostedId,
     ]);
     expect(topHostedProgramOnHardware(host, microtechId)).toBe(topHostedId);
+    const before = structuredClone(state);
+    const wrong = triggerAction(state, {
+      cardId: microtechId,
+      targetProgramId: olderHostedId,
+      v1922RunnerHardwareAbility: "return_top_hosted_program",
+    });
+    expect(() => handleRunFortTriggerExecution(host, wrong)).toThrow("Nur das oberste Microtech-Programm darf genommen werden.");
+    expect(state).toEqual(before);
     handleRunFortTriggerExecution(host, action);
 
     expect(state.runner.clicks).toBe(1);

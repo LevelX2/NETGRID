@@ -94,5 +94,10 @@ it.each(["remote", "hq", "rd"] as const)(
     hidden.cardInstances[f.targetId]!.definitionId = 25;
     if (location === "rd") hidden.corp.rd.reverse();
     expect(quote(hidden, f.sourceIds[0]!)).toEqual(current);
+    const currentRunnerView = getPlayerView(f.state, "runner");
+    const alternateRunnerView = getPlayerView(hidden, "runner");
+    expect(alternateRunnerView).toEqual(currentRunnerView);
+    expect(JSON.stringify(currentRunnerView)).not.toContain(JSON.stringify(f.targetId));
+    expect(JSON.stringify(alternateRunnerView)).not.toContain(JSON.stringify(f.targetId));
   },
 );

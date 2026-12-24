@@ -859,6 +859,8 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
     for (let turns = 0; turns < 3; turns += 1) {
       state = toRunnerTurnFromCorpMain(state);
       state = apply(state, "runner", (action) => action.type === "end_turn");
+      expect(cardCounterAmount(state, spinnId, "bit")).toBe(2 - turns);
+      expect(state.corp.credits).toBe(creditsBeforeLoad + turns + 1);
       if (turns < 2)
         state = apply(
           state,
@@ -869,6 +871,12 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
 
     expect(cardCounterAmount(state, spinnId, "bit")).toBe(0);
     expect(state.corp.credits).toBe(creditsBeforeLoad + 3);
+    expect(state.corp.archives).not.toContain(spinnId);
+    state = apply(state, "corp", (action) => action.type === "mandatory_draw");
+    state = toRunnerTurnFromCorpMain(state);
+    state = apply(state, "runner", (action) => action.type === "end_turn");
+    expect(state.corp.credits).toBe(creditsBeforeLoad + 3);
+    expect(cardCounterAmount(state, spinnId, "bit")).toBe(0);
     expect(state.corp.archives).not.toContain(spinnId);
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);
@@ -1981,6 +1989,10 @@ describe("V1.9.18 Generic Upgrade/Root/Server WIP", () => {
       expect(state.runner.grip.length).toBe(
         Math.max(0, gripBefore - damageAmount),
       );
+      const lost = initial.runner.grip.filter((id) => !state.runner.grip.includes(id));
+      expect(lost).toHaveLength(Math.min(gripBefore, damageAmount));
+      expect(state.runner.heap.filter((id) => !initial.runner.heap.includes(id)).sort()).toEqual([...lost].sort());
+      for (const id of lost) expect(state.cardInstances[id]?.zone).toEqual({ side: "runner", zone: "heap" });
       expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
         hiddenZoneBarrier: true,
         hiddenZoneAction: "v1918_upgrade_access_ambush",
@@ -2030,6 +2042,10 @@ describe("V1.9.18 Generic Upgrade/Root/Server WIP", () => {
 
     expect(state.runner.tags).toBe(0);
     expect(state.runner.grip.length).toBe(gripBefore);
+    expect(state.run?.accessedCardId).toBe(upgradeId);
+    expect(state.runner.grip).toEqual(initial.runner.grip);
+    expect(state.runner.heap).toEqual(initial.runner.heap);
+    expect(state.randomCounter).toBe(initial.randomCounter);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       ambushDefinitionId: 568,
       tagConditionMet: false,

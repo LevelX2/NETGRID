@@ -202,6 +202,8 @@ describe("V1.2.2 Special Zones, Ownership and Control", () => {
       "runner",
       (action) => action.type === "move_to_set_aside",
     );
+    expect(state.specialZones?.setAside).toEqual([setAsideId]);
+    expect(state.runner.grip).not.toContain(setAsideId);
     expect(
       getLegalActions(state, "runner").some(
         (action) => action.type === "return_from_set_aside",
@@ -230,6 +232,7 @@ describe("V1.2.2 Special Zones, Ownership and Control", () => {
       (action) => action.type === "move_to_removed_from_game",
     );
     expect(state.specialZones?.removedFromGame).toEqual([removedId]);
+    expect(state.runner.grip).not.toContain(removedId);
     expect(state.cardInstances[removedId]?.zone).toMatchObject({
       side: "special",
       zone: "removed_from_game",

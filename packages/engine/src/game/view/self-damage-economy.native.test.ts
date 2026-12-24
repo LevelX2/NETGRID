@@ -103,6 +103,9 @@ it.each([
   ({ cost, damage, ...options }) => {
     const { state, sources } = fixture(options);
     const q = quote(state, sources[0]!);
+    const beforeCorpView = getPlayerView(state, "corp");
+    for (const id of state.runner.grip)
+      expect(JSON.stringify(beforeCorpView)).not.toContain(JSON.stringify(id));
     const best = q.outcomes
       .filter((o) => !o.flatline)
       .sort(
@@ -138,6 +141,14 @@ it.each([
     }
     expect(after.runner.credits).toBe(best.creditsAfter);
     expect(after.runner.grip).toHaveLength(best.handAfter);
+    const afterCorpView = getPlayerView(after, "corp");
+    const afterRunnerView = getPlayerView(after, "runner");
+    expect(afterCorpView.opponent.credits).toBe(best.creditsAfter);
+    expect(afterCorpView.opponent.handCount).toBe(best.handAfter);
+    expect(afterRunnerView.own.gripOrHq.map((card) => card.instanceId))
+      .toEqual(after.runner.grip);
+    for (const id of after.runner.grip)
+      expect(JSON.stringify(afterCorpView)).not.toContain(JSON.stringify(id));
   },
 );
 it("does not borrow the later payout to prevent fatal earlier damage", () => {

@@ -35,12 +35,19 @@ it.each([
     );
     const before = structuredClone(f.state);
     let state = advance(f.state, f.target);
+    expect(state.corp.clicks).toBe(2);
     expect(state.pendingChoice!.options[0]!.metadata).toMatchObject({
       creditCost: 2 * price,
       amount,
     });
     state = choose(state, "pay");
+    expect(state.corp.clicks).toBe(2);
+    expect(state.cardInstances[f.target]!.advancementCounters).toBe(1 + amount);
+    expect(state.corp.credits).toBe(9 - 2 * price);
     state = choose(state, "pay");
+    expect(state.corp.clicks).toBe(2);
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.pendingNormalAdvanceRewards).toBeUndefined();
     expect(state.corp.credits).toBe(9 - 4 * price);
     expect(state.cardInstances[f.target]!.advancementCounters).toBe(
       1 + 2 * amount,

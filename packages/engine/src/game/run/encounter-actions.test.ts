@@ -267,6 +267,9 @@ describe("runner encounter action generation", () => {
       const actions = buildRunnerEncounterActions(
         hostFor(state, definitionsFor(state, ice)),
       ).legalActions;
+      expect(actions.filter((a) => a.type === "break_subroutine").map(
+        (a) => [a.payload?.iceId, a.payload?.subroutineIndex],
+      )).toEqual([["ice_1", 0], ["ice_1", 1]]);
       expect(
         actions.find(
           (a) =>
@@ -305,8 +308,11 @@ describe("runner encounter action generation", () => {
       const definitions = definitionsFor(state, ice);
       definitions[definitionId] = CARD_DEFINITIONS_BY_ID[definitionId]!;
       const host = hostFor(state, definitions);
+      const actions = buildRunnerEncounterActions(host).legalActions;
+      expect(actions.some((a) => a.type === "break_subroutine" &&
+        a.payload?.iceId === "ice_1" && a.payload?.subroutineIndex === 0)).toBe(true);
       expect(
-        buildRunnerEncounterActions(host).legalActions.every(
+        actions.every(
           (a) => a.payload?.breakSubroutinePurpose === undefined,
         ),
       ).toBe(true);
@@ -385,6 +391,11 @@ describe("runner encounter action generation", () => {
   it("keeps pump, break and continue action order and payloads stable", () => {
     const state = makeState();
     const ice = iceDefinition();
+    const other = "same_sentry_other_fort" as CardInstanceId;
+    state.cardInstances[other] = instance(other, ice.id, {
+      owner: "corp", controller: "corp", zone: { side: "corp", zone: "serverIce", serverId: "hq" },
+    });
+    state.corp.servers.push({ id: "hq", kind: "hq", label: "HQ", ice: [other], root: [] });
     const before = structuredClone(state);
 
     const result = buildRunnerEncounterActions(
@@ -490,6 +501,10 @@ describe("runner encounter action generation", () => {
       "pump_breaker",
       "continue_run",
     ]);
+    expect(result.legalActions[0]!.payload).toMatchObject({
+      breakerId: "breaker_1", iceId: "ice_1",
+    });
+    expect(result.legalActions[1]!.encounterSubroutineIds).toEqual(["test_sentry_etr"]);
   });
 
   it("builds Proteus PRO004 simple icebreaker pump and break LegalActions from real Proteus definitions", () => {
@@ -724,6 +739,9 @@ describe("runner encounter action generation", () => {
         [0, 1, 2],
       ]),
     );
+    expect(new Set(breakActions.map((action) => action.subroutineIndexes!.join(",")))).toEqual(
+      new Set(["0", "1", "2", "0,1", "0,2", "1,2", "0,1,2"]),
+    );
   });
 
   it("offers paid and unpaid continue actions for pay-or-end-run subroutines", () => {
@@ -814,6 +832,17 @@ describe("runner encounter action generation", () => {
     expect(continueActions[1]).toMatchObject({
       encounterSubroutineIds: ["first_pay_or_end"],
     });
+    const progressed = structuredClone(state);
+    progressed.run!.resolvedSubroutineIndexes = [0];
+    const next = buildRunnerEncounterActions(hostFor(progressed, definitionsFor(progressed, ice)))
+      .legalActions.filter((a) => a.type === "continue_run");
+    expect(next).toHaveLength(2);
+    expect(next[0]).toMatchObject({
+      costs: [{ credits: 2 }],
+      encounterSubroutineIds: ["second_pay_or_end"],
+      payOrEndRunSubroutineIndexes: [1],
+    });
+    expect(next[1]?.encounterSubroutineIds).toEqual(["second_pay_or_end"]);
   });
 
   it("resolves earlier deterministic subroutines before offering payment", () => {
@@ -845,6 +874,15 @@ describe("runner encounter action generation", () => {
     expect(continueActions[0]).not.toHaveProperty(
       "payOrEndRunSubroutineIndexes",
     );
+    state.run!.resolvedSubroutineIndexes = [0];
+    const next = buildRunnerEncounterActions(hostFor(state, definitionsFor(state, ice)))
+      .legalActions.filter((a) => a.type === "continue_run");
+    expect(next).toHaveLength(2);
+    expect(next[0]).toMatchObject({
+      costs: [{ credits: 1 }],
+      encounterSubroutineIds: ["pay_or_end"],
+      payOrEndRunSubroutineIndexes: [1],
+    });
   });
 
   it("keeps movement jack-out and continue actions stable", () => {

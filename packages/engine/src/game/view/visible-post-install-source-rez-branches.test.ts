@@ -564,8 +564,13 @@ describe("exact source-only post-install rez branches", () => {
       expect(state.cardInstances[id]!.faceup).toBe(false);
       const source = moveCorpCardToHq(state, definitionId);
       const before = install(state, source, "new_remote");
+      const beforeView = getPlayerView(state, "corp");
+      // Synthetic alternate concealed identity at the same installed position.
       state.cardInstances[id]!.definitionId = 54;
       const after = install(state, source, "new_remote");
+      const afterView = getPlayerView(state, "corp");
+      expect(afterView).toEqual(beforeView);
+      expect(JSON.stringify(afterView)).not.toContain(JSON.stringify(id));
       expect(after.payload).toEqual(before.payload);
       expect(quote(after)).toMatchObject({
         complete: false,
@@ -833,6 +838,18 @@ describe("exact source-only post-install rez branches", () => {
       state,
       "corp",
       (candidate) => candidate.actionId === action.actionId,
+    );
+    const afterRunnerView = getPlayerView(next, "runner");
+    const concealed = afterRunnerView.servers.find(
+      (server) => server.id === quote(action).projectedServerId,
+    )!.ice;
+    expect(concealed).toHaveLength(1);
+    expect(concealed[0]).toMatchObject({ known: false });
+    expect(concealed[0]?.definitionId).toBeUndefined();
+    const delivered = JSON.stringify(afterRunnerView);
+    expect(delivered).not.toContain(JSON.stringify(source));
+    expect(delivered).not.toMatch(
+      /postInstallSourceRezBranchesQuoteJson|postInstallRezQuoteDomain/,
     );
     expect(
       JSON.stringify(

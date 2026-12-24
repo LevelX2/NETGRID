@@ -260,22 +260,30 @@ describe("perform-action dispatcher", () => {
     "trash_accessed_card",
     "decline_trash",
   ] as const)("preserves invalid access error for %s", (type) => {
-    const { host: performHost } = host({ accessHandled: false });
+    const { host: performHost, calls } = host({ accessHandled: false });
     const action = legalAction(type);
 
     expect(() =>
       performAction(performHost, action, playerAction(action.actionId)),
     ).toThrow("Die Access-Aktion ist nicht gueltig.");
+    expect(calls.access).toHaveBeenCalledTimes(1);
+    expectOnlyCalled(calls, "access");
   });
 
   it("delegates resolve_choice with player action", () => {
     const { host: performHost, calls } = host();
     const action = legalAction("resolve_choice");
-    const player = playerAction(action.actionId);
+    const player = {
+      ...playerAction(action.actionId),
+      selectedChoices: { choiceId: "choice_fixture", selectedOptionIds: ["second"] },
+    };
+    const before = structuredClone(player);
 
     performAction(performHost, action, player);
 
-    expect(calls.choices).toHaveBeenCalledWith(action, player);
+    expect(calls.choices).toHaveBeenCalledExactlyOnceWith(action, before);
+    expectOnlyCalled(calls, "choices");
+    expect(player).toEqual(before);
   });
 
   it("keeps unsupported action behavior as a no-op after turn precheck", () => {

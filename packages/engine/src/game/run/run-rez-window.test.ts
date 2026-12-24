@@ -305,6 +305,14 @@ describe("run rez window", () => {
       timingPoint: "run.approach_ice",
       rootRezzed: false,
     });
+    const otherIce = "ice_other" as CardInstanceId;
+    state.cardInstances[otherIce] = instance(otherIce, 589, {
+      zone: { side: "corp", zone: "serverIce", serverId: "rd" },
+    });
+    state.corp.servers[0]!.ice.push(otherIce);
+    state.run!.position = { kind: "ice", serverId: "rd", iceIndex: 1 };
+    state.run!.approachedIceId = otherIce;
+    state.run!.phase = "approach_ice";
     const { host } = hostFor(state);
 
     const actions = buildCorpApproachActions(host);
@@ -315,7 +323,7 @@ describe("run rez window", () => {
       "rez_card",
     ]);
     expect(actions[0]?.payload).toMatchObject({
-      cardId: "ice_1",
+      cardId: otherIce,
     });
     expect(actions[0]?.costs).toEqual([{ credits: 3 }]);
     expect(actions[1]?.payload).toBeUndefined();
@@ -418,6 +426,10 @@ describe("run rez window", () => {
       cardImplementationFortRunRezSupportQuoteKind:
         "temporary_hq_ice_encounter_after_successful_run",
       cardImplementationFortRunRezSupportQuoteComplete: true,
+      cardImplementationFortRunRezSupportQuoteSourceCardInstanceId: "root_1",
+      cardImplementationFortRunRezSupportQuoteTargetServerId: "rd",
+      cardImplementationFortRunRezSupportQuoteStateVersion: state.stateVersion,
+      cardImplementationFortRunRezSupportQuoteActionId: dreffRez?.actionId,
       cardImplementationFortRunRezSupportQuoteFollowupCredits: 2,
       cardImplementationFortRunRezSupportQuoteInstallCredits: 0,
       cardImplementationFortRunRezSupportQuoteTotalCredits: 2,
@@ -458,6 +470,12 @@ describe("run rez window", () => {
       rootDefinitionId: 571,
     });
     earlyJennyState.run!.phase = "approach_ice";
+    const outer = "outer_ice" as CardInstanceId;
+    earlyJennyState.cardInstances[outer] = instance(outer, 589, {
+      zone: { side: "corp", zone: "serverIce", serverId: "rd" },
+    });
+    earlyJennyState.corp.servers[0]!.ice.push(outer);
+    earlyJennyState.run!.approachedIceId = outer;
     earlyJennyState.run!.position = {
       kind: "ice",
       serverId: "rd",
@@ -557,6 +575,10 @@ describe("run rez window", () => {
     expect(state.activeSide).toBe("corp");
     expect(state.run?.rootRezWindowPassedKeys).toEqual(["1:ice:rd:0"]);
     expect(calls.continued).toEqual([actions[1]]);
+    const afterPass = hashState(state);
+    expect(() => passCorpRunRootRezWindow(host, actions[1]!)).toThrow("bereits geschlossen");
+    expect(hashState(state)).toBe(afterPass);
+    expect(calls.continued).toEqual([actions[1]]);
   });
 
   it("opens a run rez window for an affordable root card in another server", () => {
@@ -614,6 +636,11 @@ describe("run rez window", () => {
     expect(() =>
       assertCorpRootRezCostQuoteValid(state, remoteRootId, actions[0]!),
     ).not.toThrow();
+    const beforeWrongSource = hashState(state);
+    expect(() => assertCorpRootRezCostQuoteValid(
+      state, rezzedRemoteRootId, actions[0]!,
+    )).toThrow();
+    expect(hashState(state)).toBe(beforeWrongSource);
     const manipulatedOutcome = structuredClone(actions[0]!);
     manipulatedOutcome.payload = {
       ...(manipulatedOutcome.payload ?? {}),
@@ -738,8 +765,8 @@ describe("run rez window", () => {
     expect(state.run?.rootRezWindowPassedKeys).toBeUndefined();
     expect(state.run?.rootRezWindowPendingPassKeys).toEqual(["1:ice:rd:0"]);
     expect(
-      buildCorpRunRootRezWindowActions(host).map((entry) => entry.type),
-    ).toEqual(["rez_card", "decline_rez"]);
+      buildCorpRunRootRezWindowActions(host).map((entry) => [entry.type, entry.payload?.cardId]),
+    ).toEqual([["rez_card", secondRootId], ["decline_rez", undefined]]);
     expect(calls.continued).toEqual([action]);
   });
 
@@ -792,6 +819,13 @@ describe("run rez window", () => {
       rezInterruptResolved: true,
       successfulRunWithoutAccess: true,
     });
+    const afterChoice = hashState(state);
+    expect(() => resolveRezInterruptJackOutChoice(
+      host,
+      legalAction(state, "runner", "resolve_choice"),
+      choiceAction("jack_out"),
+    )).toThrow("Choice ist nicht offen");
+    expect(hashState(state)).toBe(afterChoice);
     expect(calls.finish).toHaveLength(1);
     expect(calls.finish[0]?.successful).toBe(true);
     expect(resolveAction.payload).toMatchObject({

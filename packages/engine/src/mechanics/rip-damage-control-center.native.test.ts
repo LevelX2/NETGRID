@@ -28,6 +28,8 @@ import {
 it("charges the Corp two once and leaves the exact public virus counter choice to the Runner", () => {
   const f = damageControlFixture(0);
   f.state.purgeableRunnerVirusCounters = { corp: { thought: 2, pipe: 1 } };
+  expect(f.state.corp.servers.find((s) => s.id === f.remote)?.root).toContain(f.source);
+  expect(f.state.cardInstances[f.source]?.rezzed).toBe(true);
   const offered = activateDamageControl(
     f.state,
     f.source,
@@ -36,6 +38,8 @@ it("charges the Corp two once and leaves the exact public virus counter choice t
   expect(offered.corp.credits).toBe(f.state.corp.credits - 2);
   expect(offered.corp.clicks).toBe(f.state.corp.clicks);
   expect(offered.pendingChoice?.side).toBe("runner");
+  expect(offered.purgeableRunnerVirusCounters?.corp).toEqual({ thought: 2, pipe: 1 });
+  expect(getPlayerView(offered, "corp").pendingChoice).toBeUndefined();
   const choice = offered.pendingChoice!.options.find(
     (o) => o.metadata?.optionKind === "thought",
   )!;
@@ -174,8 +178,14 @@ it("prevents a real paid Startup Immolator ICE trash for four, or lets that same
   const protect = applyChoice(attempt, "corp", `protect:${f.source}`);
   const pass = applyChoice(attempt, "corp", "pass");
   expect(protect.corp.credits).toBe(attempt.corp.credits - 4);
+  expect(protect.corp.archives).not.toContain(ice);
+  expect(protect.cardInstances[ice]?.zone).toEqual(attempt.cardInstances[ice]?.zone);
+  expect(protect.runner.heap).toContain(immolator);
+  expect(pass.runner.heap).toContain(immolator);
   expect(protect.corp.servers.find((s) => s.id === "rd")?.ice).toContain(ice);
   expect(pass.corp.archives).toContain(ice);
+  expect(pass.corp.servers.find((s) => s.id === "rd")?.ice).not.toContain(ice);
+  expect(pass.cardInstances[ice]?.zone).toEqual({ side: "corp", zone: "archives" });
   expect(pass.corp.credits).toBe(attempt.corp.credits);
   expect(
     getLegalActions(protect, "runner").some(

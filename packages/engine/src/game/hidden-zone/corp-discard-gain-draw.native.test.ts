@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { getLegalActions, getPlayerView } from "../../index";
+import { applyAction, getLegalActions, getPlayerView } from "../../index";
 import {
   activateCorpDrawDiscard,
   assertCorpDiscardReplay,
@@ -29,7 +29,24 @@ it("spends one action, discards privately before the gain and actual draw, and l
   expect(state.corp.rd[0]).toBe(drawn);
   expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
 
-  state = applyChoices(state, "corp", [targets[1]!]);
+  const choice = state.pendingChoice;
+  const offered = getLegalActions(state, "corp").find(action => action.type === "resolve_choice");
+  if (!choice || !offered) throw new Error("Missing discard choice");
+  const selected = choice.options.find(option => option.value === targets[1]);
+  if (!selected) throw new Error("Missing offered hand card");
+  const pending = structuredClone(state);
+  const illegal = applyAction(state, {
+    matchId: state.matchId,
+    side: offered.side,
+    actionId: offered.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: [drawn] },
+  });
+  expect(illegal).toMatchObject({ ok: false, error: { code: "ERR_INVALID_CHOICE" } });
+  expect(illegal.state).toEqual(pending);
+  expect(state).toEqual(pending);
+
+  state = applyChoices(state, "corp", [selected.id]);
   expect(state.corp.hq).toEqual([targets[0], drawn]);
   expect(state.cardInstances[targets[1]!]).toMatchObject({
     faceup: false,

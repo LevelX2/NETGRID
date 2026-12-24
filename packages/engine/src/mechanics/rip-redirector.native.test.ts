@@ -26,6 +26,10 @@ it.each([
     const c = redirectorCases[family];
     const f = redirectorEncounter(family, c.strength + c.breakPrice, temporary);
     let s = f.encounter;
+    expect(s.run?.encounteredIceId).toBe(f.ice);
+    expect(s.cardInstances[f.ice]?.definitionId).toBe(c.definitionId);
+    const stealthBalance = () => f.stealthSources.reduce((sum, id) => sum + cardCounterAmount(s, id, "bit"), 0);
+    expect(stealthBalance()).toBe(c.strength + c.breakPrice);
     const matchingBreaks = () =>
       getLegalActions(s, "runner").filter(
         (a) => a.type === "break_subroutine" && a.source === f.breaker,
@@ -37,6 +41,9 @@ it.each([
       )!;
       expect(pump.costs).toEqual([{ credits: 1 }]);
       s = apply(s, "runner", (a) => a.actionId === pump.actionId);
+      expect(stealthBalance()).toBe(c.strength + c.breakPrice - i - 1);
+      expect(s.runner.credits).toBe(12);
+      expect(s.run?.badPublicityCredits).toBe(2);
     }
     const [offer, ...other] = matchingBreaks();
     expect(other).toEqual([]);
@@ -46,6 +53,8 @@ it.each([
         ? "stealth_break_sentry"
         : "stealth_break_code_gate_or_wall",
     );
+    expect(stealthBalance()).toBe(c.breakPrice);
+    expect(s.run?.brokenSubroutineIndexes ?? []).toEqual([]);
     const before = s;
     s = apply(s, "runner", (a) => a.actionId === offer!.actionId);
     expect(s.run?.brokenSubroutineIndexes).toEqual([0]);

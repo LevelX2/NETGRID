@@ -511,13 +511,12 @@ describe("PRO019 rule-contract baseline utilities", () => {
       (action) =>
         action.type === "play_operation" && action.payload?.cardId === "rent_1",
     );
-    expect(selected?.payload?.targetRezCost).toBeGreaterThan(0);
+    expect(selected?.payload?.targetCardId).toBe(iceId);
+    expect(selected?.payload?.targetRezCost).toBe(3);
     state = applySelected(state, "corp", selected!.actionId);
 
     expect(state.cardInstances[iceId]?.rezzed).toBe(true);
-    expect(state.cardInstances[iceId]?.counters?.term).toBe(
-      selected!.payload?.targetRezCost,
-    );
+    expect(state.cardInstances[iceId]?.counters?.term).toBe(3);
   });
 
   it("ticks Rent-to-Own Term counters according to Corp credits", () => {

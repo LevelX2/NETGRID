@@ -22,6 +22,7 @@ describe("install card execution", () => {
     const programId = "program_1" as CardInstanceId;
     const programDefinition = definition(3524801715, "program", {
       memoryCost: 2,
+      installCost: 2,
       mechanics: ["icebreaker"],
     });
     const state = minimalState({
@@ -43,6 +44,8 @@ describe("install card execution", () => {
       action,
     );
 
+    expect(state.runner.credits).toBe(8);
+    expect(state.runner.clicks).toBe(3);
     expect(state.runner.grip).toEqual([]);
     expect(state.runner.rig.programs).toEqual([programId]);
     expect(state.runner.memoryUsed).toBe(2);
@@ -108,6 +111,9 @@ describe("install card execution", () => {
     installCard(testHost(state, { [iceDefinition.id]: iceDefinition }), action);
 
     expect(state.corp.credits).toBe(3);
+    expect(state.corp.clicks).toBe(2);
+    expect(state.corp.hq).toEqual([]);
+    expect(state.corp.servers.find((server) => server.id === "r1")?.ice).toEqual([]);
     expect(state.corp.servers[0]?.ice).toEqual([iceId]);
     expect(state.cardInstances[iceId]).toMatchObject({
       faceup: false,
@@ -162,6 +168,9 @@ describe("install card execution", () => {
       serverId: "archives",
     });
 
+    state.corp.credits = 5;
+    action.costs = [{ credits: 2 }];
+
     expect(() =>
       installCard(
         testHost(state, { [iceDefinition.id]: iceDefinition }),
@@ -169,6 +178,8 @@ describe("install card execution", () => {
       ),
     ).toThrow("corp_ice_install_restriction_violation: 13:archives");
     expect(state.corp.clicks).toBe(3);
+    expect(state.corp.credits).toBe(5);
+    expect(state.corp.servers.find((server) => server.id === "archives")?.ice).toEqual([]);
     expect(state.corp.hq).toEqual([iceId]);
     expect(state.corp.archives).toEqual([]);
     expect(state.cardInstances[iceId]).toMatchObject({

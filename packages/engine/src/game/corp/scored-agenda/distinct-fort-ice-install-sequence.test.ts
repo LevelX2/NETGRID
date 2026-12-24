@@ -95,6 +95,10 @@ it.each([1, 2])(
         };
         resolveDistinctFortIceInstall(host);
         expect(state.corp.credits).toBe(17);
+        expect(state.cardInstances[f.source]!.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "hq" });
+        expect(state.corp.hq).not.toContain(f.source);
+        expect(state.corp.scoreArea).toContain(f.agenda);
+        expect(state.corp.hq).toContain(second);
         expect(
           state.corp.servers.find((s) => s.id === "hq")!.ice[matches ? 0 : 3],
         ).toBe(f.source);
@@ -105,6 +109,7 @@ it.each([1, 2])(
             allowAnyPosition: matches,
             usedServerIds: ["hq"],
           });
+          expect(state.pendingChoice!.options.filter((o) => o.metadata?.targetServerId === "hq")).toEqual([]);
           const remaining = state.pendingChoice!.options.filter(
             (o) => o.value === second && o.metadata?.targetServerId === "rd",
           );
@@ -121,6 +126,10 @@ it.each([1, 2])(
           };
           resolveDistinctFortIceInstall(host);
           expect(state.corp.credits).toBe(16);
+          expect(state.corp.servers.find(({ id }) => id === "rd")!.ice[matches ? 0 : 1]).toBe(second);
+          expect(state.cardInstances[second]!.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "rd" });
+          expect(state.corp.hq).not.toContain(second);
+          expect(state.corp.servers.find(({ id }) => id === "hq")!.ice).toContain(f.source);
           expect(state.pendingChoice).toBeUndefined();
         }
       }

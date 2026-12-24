@@ -44,9 +44,14 @@ describe("Recall Container", () => {
       const initial = structuredClone(state);
       const opened = access(state);
       expect(opened.pendingChoice?.side).toBe("corp");
+      expect(opened.run?.accessedCardId).toBe(source);
+      expect(opened.corp.credits).toBe(state.corp.credits);
       expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
       const paid = applyChoice(opened, "corp", "pay");
       expect(paid.corp.credits).toBe(2);
+      expect(paid.corp.credits).toBe(opened.corp.credits - 2);
+      expect(paid.run?.accessedCardId).toBe(source);
+      expect(paid.runner.rig.hardware).toEqual(opened.runner.rig.hardware);
       expect(paid.pendingChoice).toMatchObject({
         side: "runner",
         minSelections: 1,
@@ -58,6 +63,10 @@ describe("Recall Container", () => {
       expect(getLegalActions(paid, "corp")).toEqual([]);
       const final = applyChoice(paid, "runner", "target_" + hardware[1]);
       expect(final.runner.heap).toContain(hardware[1]);
+      expect(final.runner.rig.hardware).toEqual(paid.runner.rig.hardware.filter((id) => id !== hardware[1]));
+      expect(final.cardInstances[hardware[1]!]?.zone).toEqual({ side: "runner", zone: "heap" });
+      expect(final.run?.accessedCardId).toBe(source);
+      expect(final.corp.credits).toBe(paid.corp.credits);
       expect(final.runner.rig.hardware).toContain(hardware[0]);
       expect(final.cardInstances[source]!.rezzed).toBe(rezzed);
       expect(final.pendingChoice).toBeUndefined();

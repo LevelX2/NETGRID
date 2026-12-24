@@ -240,6 +240,7 @@ describe("board-state-action-execution", () => {
       returnUnusedAtTurnEnd: true,
     };
     const calls: string[] = [];
+    const before = structuredClone(targetState);
     expect(() =>
       handleBoardStateActionExecution(
         hostFor(targetState, calls),
@@ -247,6 +248,7 @@ describe("board-state-action-execution", () => {
       ),
     ).toThrow("basic_advance_target_timing_or_payment_invalid");
     expect(calls).toEqual([]);
+    expect(targetState).toEqual(before);
     expect(targetState.corp.credits).toBe(3);
     expect(
       targetState.cardInstances[ADVANCED_CARD_ID]?.advancementCounters,
@@ -265,6 +267,7 @@ describe("board-state-action-execution", () => {
       serverId: "r1",
     };
 
+    const before = structuredClone(targetState);
     expect(() =>
       handleBoardStateActionExecution(
         hostFor(targetState, calls),
@@ -273,6 +276,7 @@ describe("board-state-action-execution", () => {
     ).toThrow("basic_advance_target_timing_or_payment_invalid");
 
     expect(calls).toEqual([]);
+    expect(targetState).toEqual(before);
     expect(targetState.corpDevelopment.basicAdvanceCount).toBe(0);
   });
 

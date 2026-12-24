@@ -193,7 +193,11 @@ const CARD_SPEC_RUNTIME_DEFINITION_IDS = new Set(
 
 describe("V1.9.19 Agenda/Overadvance WIP", () => {
   it("adds all V1.9.19 WIP runtime definitions without release-promoting the next slice", () => {
-    expect(MECHANIC_SMOKE_CARD_IDS.agendaScoring).toHaveLength(20);
+    // Historical smoke slice is a closed set, not a growing card catalog.
+    expect([...MECHANIC_SMOKE_CARD_IDS.agendaScoring].sort((a, b) => a - b)).toEqual([
+      237, 290, 401, 414, 503, 504, 512, 515, 516, 517, 524, 527, 535, 540, 558,
+      559, 560, 575, 580, 586,
+    ]);
     for (const definitionId of MECHANIC_SMOKE_CARD_IDS.agendaScoring) {
       const definition = CARD_DEFINITIONS_BY_ID[definitionId];
       expect(definition?.implementationStatus, String(definitionId)).toBe(
@@ -300,10 +304,12 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
         action.type === "score_agenda" &&
         String(action.payload?.cardId) === agendaId,
     );
-    putCorpCardOnTopOfRd(state, 588);
+    const hiddenId = putCorpCardOnTopOfRd(state, 588);
+    const before = hashState(state);
     expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
       "Simple Agenda",
     );
+    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(hiddenId);
 
     expect(
       getLegalActions(state, "corp").some(
@@ -315,6 +321,9 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
     expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
       "Simple Agenda",
     );
+    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(hiddenId);
+    expect(hashState(state)).toBe(before);
+    expect(state.corp.rd[0]).toBe(hiddenId);
   });
 
   it("uses V1.9.19 asset counter, economy and access-ambush paths through explicit actions", () => {
@@ -1013,6 +1022,7 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
       rezCostReductionAmount: 2,
     });
 
+    const beforeManipulation = structuredClone(state);
     const manipulatedSourceResult = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
@@ -1021,6 +1031,8 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
       idempotencyKey: "olivia-manipulated-source",
     });
     expect(manipulatedSourceResult.ok).toBe(false);
+    expect(manipulatedSourceResult.state).toEqual(beforeManipulation);
+    expect(state).toEqual(beforeManipulation);
 
     const alreadyUsedThisRun = structuredClone(state);
     alreadyUsedThisRun.run = {
@@ -1040,6 +1052,7 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
       ...sourceDrift.cardInstances[oliviaId]!,
       rezzed: false,
     };
+    const beforeDrift = structuredClone(sourceDrift);
     const driftResult = applyAction(sourceDrift, {
       matchId: sourceDrift.matchId,
       side: "corp",
@@ -1048,8 +1061,11 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
       idempotencyKey: "olivia-source-drift",
     });
     expect(driftResult.ok).toBe(false);
+    expect(driftResult.state).toEqual(beforeDrift);
+    expect(sourceDrift).toEqual(beforeDrift);
     const staleCredits = structuredClone(state);
     staleCredits.corp.credits = 1;
+    const beforeStaleCredits = structuredClone(staleCredits);
     const staleCreditResult = applyAction(staleCredits, {
       matchId: staleCredits.matchId,
       side: "corp",
@@ -1058,6 +1074,8 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
       idempotencyKey: "olivia-stale-cost",
     });
     expect(staleCreditResult.ok).toBe(false);
+    expect(staleCreditResult.state).toEqual(beforeStaleCredits);
+    expect(staleCredits).toEqual(beforeStaleCredits);
 
     state = apply(
       state,
@@ -1294,10 +1312,6 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
     state.runner.credits = 20;
     installRunnerProgramForTest(state, 237);
     putCorpRootInRemote(state, 575);
-    const remoteOne = state.corp.servers.find(
-      (server) => server.id === "r1",
-    );
-    if (!remoteOne) throw new Error("r1 missing");
 
     const makeSuccessfulRemoteRun = (input: GameState): GameState => {
       let next = apply(
@@ -1331,6 +1345,8 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
     state = makeSuccessfulRemoteRun(state);
     expect(state.serverAgendaCostCountersByServer?.r1).toBe(2);
 
+    const remoteOne = state.corp.servers.find((server) => server.id === "r1");
+    if (!remoteOne) throw new Error("r1 missing");
     const agendaId = findCard(state, 588);
     removeEverywhere(state, agendaId);
     remoteOne.root.push(agendaId);
@@ -1350,12 +1366,59 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
       zone: "serverRoot",
       serverId: "r1",
     });
+    // The test arranges the same agenda at the scoring boundary after the real runs.
+    state = apply(state, "runner", (action) => action.type === "end_turn");
+    while (state.pendingChoice?.source === "discard_phase")
+      state = applyChoice(
+        state,
+        state.pendingChoice.side,
+        state.pendingChoice.options[0]!.id,
+      );
+    state = apply(state, "corp", (action) => action.type === "mandatory_draw");
+    const knownAgenda = (input: GameState, serverId: string) =>
+      getPlayerView(input, "corp").servers.find((s) => s.id === serverId)!
+        .root.find((card) => card.instanceId === agendaId);
+    const scoreOffer = (input: GameState) =>
+      getLegalActions(input, "corp").find(
+        (action) =>
+          action.type === "score_agenda" &&
+          action.payload?.cardId === agendaId,
+      );
+    expect(knownAgenda(state, "r1")).toMatchObject({
+      advancementRequirement: 4,
+      agendaDifficultyModifier: 1,
+    });
+    expect(scoreOffer(state)).toBeUndefined();
+
+    const elsewhere = structuredClone(state);
+    const previousFort = elsewhere.corp.servers.find((s) => s.id === "r1")!;
+    previousFort.root = previousFort.root.filter((id) => id !== agendaId);
+    elsewhere.corp.servers.push({
+      id: "r99",
+      kind: "remote",
+      label: "Remote 99",
+      root: [agendaId],
+      ice: [],
+    });
+    elsewhere.cardInstances[agendaId]!.zone = {
+      side: "corp",
+      zone: "serverRoot",
+      serverId: "r99",
+    };
+    expect(knownAgenda(elsewhere, "r99")?.advancementRequirement).toBe(3);
+    const score = scoreOffer(elsewhere);
+    expect(score).toBeDefined();
+    const scored = apply(elsewhere, "corp", (a) => a.actionId === score!.actionId);
+    expect(scored.corp.scoreArea).toContain(agendaId);
   });
 });
 
 describe("V1.9.20 Global Modifier/Special-State WIP", () => {
   it("adds all V1.9.20 WIP runtime definitions without release-promoting V1.9.21", () => {
-    expect(MECHANIC_SMOKE_CARD_IDS.globalModifiers).toHaveLength(26);
+    expect([...MECHANIC_SMOKE_CARD_IDS.globalModifiers].sort((a, b) => a - b)).toEqual([
+      234, 241, 345, 346, 372, 380, 383, 402, 403, 404, 412, 416, 417, 430, 525,
+      534, 536, 537, 539, 543, 544, 546, 547, 550, 555, 572,
+    ]);
     for (const definitionId of MECHANIC_SMOKE_CARD_IDS.globalModifiers) {
       const definition = CARD_DEFINITIONS_BY_ID[definitionId];
       expect(definition?.implementationStatus, String(definitionId)).toBe(
@@ -1628,6 +1691,7 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
 
     state = apply(state, "runner", (action) => action.type === "end_turn");
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
+    const beforeDamage = structuredClone(state);
     state = apply(
       state,
       "corp",
@@ -1639,6 +1703,15 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
     expect(state.winner).toBeNull();
     expect(state.runner.grip).toHaveLength(1);
+    const draws = state.randomDrawRecords.slice(beforeDamage.randomDrawRecords.length);
+    expect(draws).toHaveLength(4);
+    const remaining = [...beforeDamage.runner.grip];
+    const expectedTrashed = draws.map((draw) => {
+      expect(draw.purpose.slice(0, 2)).toEqual([11, 1]);
+      return remaining.splice(Math.floor(draw.value * remaining.length), 1)[0]!;
+    });
+    expect(state.runner.grip).toEqual(remaining);
+    expect(state.runner.heap).toEqual([...beforeDamage.runner.heap, ...expectedTrashed]);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "play_operation",
       damageResolved: true,
@@ -1986,6 +2059,7 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
         String(action.payload?.cardId) === assetId,
     );
 
+    const before = structuredClone(state);
     const wrongSide = applyAction(state, {
       matchId: state.matchId,
       side: "runner",
@@ -1995,6 +2069,8 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     });
     expect(wrongSide.ok).toBe(false);
     if (!wrongSide.ok) expect(wrongSide.error.code).toBe("ERR_WRONG_SIDE");
+    expect(state).toEqual(before);
+    expect(wrongSide.state).toEqual(before);
 
     const stale = applyAction(state, {
       matchId: state.matchId,
@@ -2005,6 +2081,8 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     });
     expect(stale.ok).toBe(false);
     if (!stale.ok) expect(stale.error.code).toBe("ERR_STALE_STATE");
+    expect(state).toEqual(before);
+    expect(stale.state).toEqual(before);
   });
 
   it("applies Fortress Architects as a Corp ICE install-cost modifier", () => {
@@ -2351,6 +2429,16 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
         sourceDefinition(state, action) === 514,
     );
 
+    const removed = initial.runner.grip.filter(
+      (id) => !state.runner.grip.includes(id),
+    );
+    expect(removed).toHaveLength(5);
+    expect(state.runner.grip).toEqual(
+      initial.runner.grip.filter((id) => !removed.includes(id)),
+    );
+    expect([...state.runner.heap].sort()).toEqual(
+      [...initial.runner.heap, ...removed].sort(),
+    );
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "play_operation",
       cardDefinitionId: 514,
@@ -2786,16 +2874,9 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
 
     expect(state.pendingChoice?.side).toBe("corp");
     const expectedCorpBidMax = state.corp.credits;
-    expect(
-      state.pendingChoice?.options.some(
-        (option) => option.id === `bid_${expectedCorpBidMax}`,
-      ),
-    ).toBe(true);
-    expect(
-      state.pendingChoice?.options.some(
-        (option) => option.id === `bid_${state.corp.credits}`,
-      ),
-    ).toBe(true);
+    expect(state.pendingChoice?.options.map((option) => option.id).sort()).toEqual(
+      Array.from({ length: expectedCorpBidMax + 1 }, (_, bid) => `bid_${bid}`).sort(),
+    );
     expect(state.trace).toMatchObject({
       sourceDefinitionId: 433,
       effectiveTraceLimit: 4,
@@ -3148,6 +3229,8 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
       "runner",
       (action) => action.type === "draw_card",
     );
+    expect(unrezzed.runner.grip).toEqual([...state.runner.grip, state.runner.stack[0]]);
+    expect(unrezzed.runner.stack).toEqual(state.runner.stack.slice(1));
     expect(unrezzed.runner.credits).toBe(1);
     expect(unrezzed.runner.tags).toBe(0);
 
@@ -3162,7 +3245,8 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     );
     expect(drawActions).toHaveLength(1);
     expect(drawActions[0]).toMatchObject({
-      actionId: "r8",
+      type: "draw_card",
+      side: "runner",
       costs: [{ clicks: 1 }],
     });
     expect(drawActions[0]?.payload).toEqual({
@@ -3174,7 +3258,9 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     });
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;
-    state = apply(state, "runner", (action) => action.type === "draw_card");
+    state = apply(state, "runner", (action) => action.actionId === drawActions[0]!.actionId);
+    expect(state.runner.grip).toEqual([...initial.runner.grip, initial.runner.stack[0]]);
+    expect(state.runner.stack).toEqual(initial.runner.stack.slice(1));
     expect(state.runner.credits).toBe(1);
     expect(state.runner.tags).toBe(0);
     expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
@@ -3188,6 +3274,8 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
       drawTaxTagsAdded: 0,
     });
     state = applyChoice(state, "runner", "pay_credit");
+    expect(state.runner.grip).toEqual([...initial.runner.grip, initial.runner.stack[0]]);
+    expect(state.runner.stack).toEqual(initial.runner.stack.slice(1));
     expect(state.runner.credits).toBe(0);
     expect(state.runner.tags).toBe(0);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
@@ -3208,11 +3296,16 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
       projectedNetHandDelta: 1,
       visibleDrawTaxSourceCount: 1,
     });
-    state = apply(state, "runner", (action) => action.type === "draw_card");
+    const beforeTagDraw = structuredClone(state);
+    state = apply(state, "runner", (action) => action.actionId === tagOnlyDrawActions[0]!.actionId);
+    expect(state.runner.grip).toEqual([...beforeTagDraw.runner.grip, beforeTagDraw.runner.stack[0]]);
+    expect(state.runner.stack).toEqual(beforeTagDraw.runner.stack.slice(1));
     expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
       "take_tag",
     ]);
     state = applyChoice(state, "runner", "take_tag");
+    expect(state.runner.grip).toEqual([...beforeTagDraw.runner.grip, beforeTagDraw.runner.stack[0]]);
+    expect(state.runner.stack).toEqual(beforeTagDraw.runner.stack.slice(1));
     expect(state.runner.tags).toBe(1);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       drawTaxSourceCount: 1,
@@ -3229,7 +3322,9 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
 
 describe("V1.9.21 Deterministic Random WIP", () => {
   it("adds all V1.9.21 WIP runtime definitions without release-promoting V1.9.22", () => {
-    expect(MECHANIC_SMOKE_CARD_IDS.randomEffects).toHaveLength(6);
+    expect([...MECHANIC_SMOKE_CARD_IDS.randomEffects].sort((a, b) => a - b)).toEqual([
+      214, 220, 316, 384, 551, 579,
+    ]);
     for (const definitionId of MECHANIC_SMOKE_CARD_IDS.randomEffects) {
       const definition = CARD_DEFINITIONS_BY_ID[definitionId];
       expect(definition?.implementationStatus, String(definitionId)).toBe(
@@ -3341,9 +3436,14 @@ describe("V1.9.21 Deterministic Random WIP", () => {
     const publicRoll = Number(
       state.eventLog.at(-1)?.publicPayload.v1921DieRoll ?? 0,
     );
+    expect(publicRoll).toBe(Math.floor(randomRecord!.value * 6) + 1);
     expect(Number.isInteger(publicRoll)).toBe(true);
     expect(publicRoll).toBeGreaterThanOrEqual(1);
     expect(publicRoll).toBeLessThanOrEqual(6);
+    expect(state.runner.grip).toEqual([]);
+    expect([...state.runner.heap].sort()).toEqual(
+      [...initial.runner.heap, ...initial.runner.grip].sort(),
+    );
     expect(state.corp.archives).toContain(assetId);
     expect(
       state.corp.servers.some((server) => server.root.includes(assetId)),
@@ -3427,7 +3527,9 @@ describe("V1.9.21 Deterministic Random WIP", () => {
       );
 
       expect(state.randomDrawRecords).toHaveLength(randomBefore + 1);
-      const rioPurpose = state.randomDrawRecords.at(-1)?.purpose;
+      const rioDraw = state.randomDrawRecords.at(-1)!;
+      expect(Math.floor(rioDraw.value * 6) + 1).toBe(expectedRoll);
+      const rioPurpose = rioDraw.purpose;
       expect(rioPurpose).toEqual([18, 579, initial.run!.runId, iceId, upgradeId]);
       expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
         actionType: "continue_run",
@@ -3518,7 +3620,7 @@ describe("V1.9.21 Deterministic Random WIP", () => {
     state.runner.credits = 20;
     state.runner.clicks = 3;
     state.runner.memoryLimit = 20;
-    installRunnerProgramForTest(state, 214);
+    const aiBoonId = installRunnerProgramForTest(state, 214);
     putCorpCardOnTopOfRd(state, 596);
 
     expect(
@@ -3541,9 +3643,11 @@ describe("V1.9.21 Deterministic Random WIP", () => {
 
     expect(state.randomDrawRecords).toHaveLength(randomBefore + 1);
     expect(state.randomDrawRecords.at(-1)?.purpose).toEqual([29, 214]);
-    expect(state.run?.runStartRandomStrength).toBe(
-      Number(state.eventLog.at(-1)?.publicPayload.runStartRandomStrength),
-    );
+    const roll = Math.floor(state.randomDrawRecords.at(-1)!.value * 6) + 1;
+    expect(state.run?.runStartRandomStrength).toBe(roll);
+    expect(state.run?.runStartRandomStrengthByBreaker?.[aiBoonId]).toBe(roll);
+    expect(state.eventLog.at(-1)?.publicPayload.runStartRandomStrength).toBe(roll);
+    expect(state.eventLog.at(-1)?.publicPayload.v1921DieRoll).toBe(roll);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "start_run",
       abilityId: "run_start_random_strength_bonus",
@@ -3634,6 +3738,7 @@ describe("V1.9.21 Deterministic Random WIP", () => {
     expect(state.runner.heap).toContain(eventId);
     expect(state.randomDrawRecords).toHaveLength(randomBefore + 1);
     expect(state.randomDrawRecords.at(-1)?.purpose).toEqual([21, 316]);
+    expect(Math.floor(state.randomDrawRecords.at(-1)!.value * 6) + 1).toBe(5);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "play_event",
       abilityId: "random_dice_loop",
@@ -3696,6 +3801,7 @@ describe("V1.9.21 Deterministic Random WIP", () => {
         String(action.payload?.cardId) === eventId,
     );
 
+    expect(Math.floor(state.randomDrawRecords.at(-1)!.value * 6) + 1).toBe(3);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "play_event",
       abilityId: "random_dice_loop",
@@ -3712,6 +3818,7 @@ describe("V1.9.21 Deterministic Random WIP", () => {
     ]);
 
     const creditsBeforeChoice = state.runner.credits;
+    const recordsBeforeChoice = state.randomDrawRecords.length;
     state = applyChoice(state, "runner", "2");
     const firstResolvePayload = state.eventLog.at(-1)?.publicPayload;
     const firstFollowupRolls = String(
@@ -3728,6 +3835,12 @@ describe("V1.9.21 Deterministic Random WIP", () => {
       randomDiceSplitSetAsideDice: 2,
       randomDiceLoopQueuedBeforeRolls: 2,
     });
+    expect(firstFollowupRolls).toEqual(
+      state.randomDrawRecords.slice(recordsBeforeChoice).map((draw) => {
+        expect(draw.purpose.slice(0, 2)).toEqual([22, 316]);
+        return Math.floor(draw.value * 6) + 1;
+      }),
+    );
     expect(firstFollowupRolls.length).toBeGreaterThan(0);
     expect(firstFollowupRolls.length).toBeLessThanOrEqual(2);
     expect(firstFollowupRolls.every((roll) => roll >= 1 && roll <= 6)).toBe(
@@ -3756,7 +3869,16 @@ describe("V1.9.21 Deterministic Random WIP", () => {
             left.id.localeCompare(right.id),
         )[0];
       expect(selected).toBeDefined();
+      const recordsBefore = state.randomDrawRecords.length;
       state = applyChoice(state, "runner", selected!.id);
+      const eventRolls = String(state.eventLog.at(-1)?.publicPayload.randomDiceLoopRolls ?? "")
+        .split(",").filter(Boolean).map(Number);
+      expect(eventRolls).toEqual(
+        state.randomDrawRecords.slice(recordsBefore).map((draw) => {
+          expect(draw.purpose.slice(0, 2)).toEqual([22, 316]);
+          return Math.floor(draw.value * 6) + 1;
+        }),
+      );
     }
 
     expect(state.randomDrawRecords.length).toBeGreaterThan(randomBefore + 1);

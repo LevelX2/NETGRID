@@ -31,6 +31,8 @@ it.each(
       runnerApproach.servers.find((f) => f.id === server)?.ice[0]?.definitionId,
     ).toBeUndefined();
     expect(encounter.corp.credits).toBe(0);
+    expect(encounter.run?.encounteredIceId).toBe(ice);
+    expect(encounter.cardInstances[ice]?.definitionId).toBe(gladiator);
     expect(encounter.cardInstances[ice]?.rezzed).toBe(!temporary);
     for (const side of ["corp", "runner"] as const) {
       expect(
@@ -68,6 +70,11 @@ it.each(
       }).ok,
     ).toBe(false);
     expect(finished.runner.grip.length).toBe(grip - amount);
+    const lostCards = encounter.runner.grip.filter((id) => !finished.runner.grip.includes(id));
+    expect(lostCards).toHaveLength(amount);
+    expect(finished.runner.heap.filter((id) => !encounter.runner.heap.includes(id)).sort()).toEqual([...lostCards].sort());
+    for (const id of lostCards) expect(finished.cardInstances[id]?.zone).toEqual({ side: "runner", zone: "heap" });
+    expect(finished.runner.coreDamage).toBe(encounter.runner.coreDamage);
     expect(finished.run).toBeUndefined();
     expect(cardCounterAmount(finished, breaker, "rip")).toBe(
       amount ? amount - 1 : 0,

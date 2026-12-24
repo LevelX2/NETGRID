@@ -833,7 +833,7 @@ describe("Proteus PRO013 agenda suite behavior", () => {
     const creditsBefore = zurich.corp.credits;
     zurich = toRunnerTurnFromCorpMain(zurich);
     zurich = apply(zurich, "runner", (action) => action.type === "end_turn");
-    expect(zurich.corp.credits).toBeGreaterThanOrEqual(creditsBefore + 2);
+    expect(zurich.corp.credits).toBe(creditsBefore + 2);
     expectReplayStable(before, zurich);
 
     let world = baseState("pro013-world-domination");

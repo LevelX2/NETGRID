@@ -43,6 +43,8 @@ it("correctly pays four credits, replaces The Wasteland, then draws three privat
   const first = f.state.runner.stack.slice(0, 3);
   const drawn = apply(f.state, "runner", tokyoDrawOffer(f.source));
   expect(drawn.runner.grip.slice(-3)).toEqual(first);
+  expect(drawn.runner.stack).toEqual(f.state.runner.stack.slice(3));
+  expect(getPlayerView(drawn, "runner").own.gripOrHq.slice(-3).map((card) => card.instanceId)).toEqual(first);
   expect(drawn.runner.stack).toHaveLength(1);
   expect(drawn.runner.credits).toBe(0);
   expect(drawn.runner.clicks).toBe(f.state.runner.clicks - 1);

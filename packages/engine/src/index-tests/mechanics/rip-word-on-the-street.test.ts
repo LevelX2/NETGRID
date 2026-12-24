@@ -60,6 +60,8 @@ it("takes up to three exact cyberpunk copies, publicly reveals only moved result
   if (!("ok" in result) || !result.ok) throw Error(JSON.stringify(result));
   const next = result.state;
   expect(next.runner.grip).toEqual(expect.arrayContaining(picked));
+  expect(next.runner.stack.slice().sort()).toEqual(offered.runner.stack.filter((id) => !picked.includes(id)).sort());
+  for (const id of picked) expect(next.cardInstances[id]!.zone).toEqual({ side: "runner", zone: "grip" });
   expect(next.runner.stack).toContain(f.targets[0]);
   expect(next.runner.grip).not.toContain(f.targets[0]);
   for (const side of ["corp", "runner"] as const) {

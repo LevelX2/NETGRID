@@ -47,8 +47,21 @@ describe("public fixed automatic trace effect", () => {
     state.trace.successEffect = { type: "add_tag", amount: 1 };
     state.cardInstances[id]!.faceup = false;
     expect(visibleTraceBidEffect(state)).toBeUndefined();
+    // Crash Space is a public resource even in the synthetic face-down
+    // state above. Now compare two genuinely concealed resource definitions.
+    state.cardInstances[id]!.definitionId = 50;
+    state.cardInstances[id]!.rezzed = false;
+    const concealedCorpView = getPlayerView(state, "corp");
+    for (const side of ["runner", "corp"] as const) {
+      expect(getPlayerView(state, side).trace?.bidEffect).toBeUndefined();
+    }
+    // Synthetic alternate concealed definition in the same position.
     state.cardInstances[id]!.definitionId = 54;
     expect(visibleTraceBidEffect(state)).toBeUndefined();
+    const alternateCorpView = getPlayerView(state, "corp");
+    expect(alternateCorpView).toEqual(concealedCorpView);
+    expect(JSON.stringify(alternateCorpView)).not.toContain(JSON.stringify(id));
+    expect(getPlayerView(state, "runner").trace?.bidEffect).toBeUndefined();
     state.cardInstances[id]!.faceup = true;
     expect(visibleTraceBidEffect(state)).toBeUndefined();
     delete state.trace;

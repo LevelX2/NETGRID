@@ -86,7 +86,8 @@ function installRezzedRoot(
 describe("Corp ICE rez projection contract", () => {
   it("projects same-server public rez modifiers in the hypothetical post-install position", () => {
     const { state, cardId } = stateWithHandIce();
-    installRezzedRoot(state, JERUSALEM_CITY_GRID, "hq");
+    const grid = installRezzedRoot(state, JERUSALEM_CITY_GRID, "hq");
+    const before = structuredClone(state);
 
     expect(projectCorpIceRezCostAfterInstall(state, cardId, "hq")).toEqual({
       context: "post_install",
@@ -114,6 +115,15 @@ describe("Corp ICE rez projection contract", () => {
       side: "corp",
       zone: "hq",
     });
+    expect(state).toEqual(before);
+    state.cardInstances[grid]!.rezzed = false;
+    const beforeUnrezzed = structuredClone(state);
+    expect(projectCorpIceRezCostAfterInstall(state, cardId, "hq")).toMatchObject({
+      complete: true,
+      baseCredits: 3,
+      finalCredits: 3,
+    });
+    expect(state).toEqual(beforeUnrezzed);
   });
 
   it("binds each install action projection to card, target server and state version", () => {

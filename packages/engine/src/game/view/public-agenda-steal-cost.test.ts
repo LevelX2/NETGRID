@@ -43,8 +43,17 @@ it("quotes only public active server modifiers before any agenda is known", () =
   expect(quote().root[1]).toMatchObject({ known: false });
   expect(quote().root[1]).not.toHaveProperty("definitionId");
   const original = structuredClone(quote().runnerAgendaStealCostQuote);
+  const originalRunnerView = getPlayerView(state, "runner");
+  expect(JSON.stringify(originalRunnerView)).not.toContain(JSON.stringify(agenda));
   state.cardInstances[agenda]!.definitionId = 578;
+  const alternateRunnerView = getPlayerView(state, "runner");
+  expect(alternateRunnerView).toEqual(originalRunnerView);
+  expect(JSON.stringify(alternateRunnerView)).not.toContain(JSON.stringify(agenda));
   expect(quote().runnerAgendaStealCostQuote).toEqual(original);
+  expect(
+    getPlayerView(state, "corp").servers.find((s) => s.id === "r1")!
+      .root.find((card) => card.instanceId === agenda),
+  ).toMatchObject({ known: true, definitionId: 578 });
   expect(
     getPlayerView(state, "corp").servers.find((s) => s.id === "r1"),
   ).not.toHaveProperty("runnerAgendaStealCostQuote");

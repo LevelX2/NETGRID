@@ -20,9 +20,14 @@ function candidate(
 
 describe("Shared Corp and Runner start ordering", () => {
   it("selects the stable first source for safe copies", () => {
-    expect(
-      automaticStartSourceId([candidate("safe_2"), candidate("safe_1")]),
-    ).toBe("safe_1");
+    const safeCopies = [candidate("safe_2"), candidate("safe_1")];
+    const before = structuredClone(safeCopies);
+    expect(automaticStartSourceId(safeCopies)).toBe("safe_1");
+    expect(safeCopies).toEqual(before);
+    expect(automaticStartSourceId([...safeCopies].reverse())).toBe("safe_1");
+    const unsafe = [{ ...safeCopies[0]!, orderIndependentBetweenCopies: false }, safeCopies[1]!];
+    expect(automaticStartSourceId(unsafe)).toBeUndefined();
+    expect(automaticStartSourceId(safeCopies)).toBe("safe_1");
   });
 
   it("keeps mixed definitions as a player choice", () => {

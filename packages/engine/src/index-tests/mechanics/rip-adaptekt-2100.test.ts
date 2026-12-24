@@ -51,6 +51,9 @@ it("discounts only non-cybernetics chips, matching menu, native debit, replay an
   const next = install(prepared, f.targets[1]!);
   expect(next.runner.credits).toBe(3);
   expect(next.runner.rig.hardware).not.toContain(f.targets[0]);
+  expect(next.runner.rig.hardware).toContain(f.targets[1]);
+  expect(next.runner.grip).not.toContain(f.targets[1]);
+  expect(next.runner.clicks).toBe(prepared.runner.clicks - 1);
   for (const side of ["corp", "runner"] as const)
     expect(
       getPlayerView(next, side).publicEvents.at(-1)!.publicPayload,

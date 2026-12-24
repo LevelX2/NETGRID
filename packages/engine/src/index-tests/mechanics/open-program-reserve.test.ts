@@ -75,7 +75,9 @@ describe("open program reserves", () => {
       const stale = getLegalActions(state, "runner").find(
         (a) => a.type === "resolve_choice",
       )!;
+      const prepareCredits = state.runner.credits;
       state = applyChoice(state, "runner", f.target);
+      expect(state.runner.credits).toBe(prepareCredits);
       expect(state.runner.heap).not.toContain(f.target);
       expect(state.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(
         f.source,

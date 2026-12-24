@@ -27,6 +27,7 @@ describe("Corp composite zone transition projection", () => {
         type: "play_operation",
         source,
       };
+      const before = structuredClone(state);
       const quote = quoteCorpOperationDrawZoneTransition(
         state,
         action,
@@ -46,6 +47,7 @@ describe("Corp composite zone transition projection", () => {
         netRdConsumption: amount,
         mandatoryGrossDrawCountAfter: 1,
       });
+      expect(state).toEqual(before);
     },
   );
   it("projects a Rescheduler refresh as hand- and deck-neutral", () => {
@@ -90,6 +92,7 @@ describe("Corp composite zone transition projection", () => {
     state.corp.archives = ids("archives", 1);
     const action = legalAction(state.stateVersion, state.timingPoint);
 
+    const before = structuredClone(state);
     const quote = quoteHqArchivesShuffleDrawZoneTransition(
       state,
       action,
@@ -108,6 +111,16 @@ describe("Corp composite zone transition projection", () => {
       netHqDelta: 4,
       netRdDelta: -3,
       netRdConsumption: 3,
+    });
+    expect(state).toEqual(before);
+    // Exactly sufficient recycled pool changes the outcome, not the source count.
+    state.corp.rd = ids("rd", 3);
+    const sufficient = quoteHqArchivesShuffleDrawZoneTransition(
+      state, action, "ai-cfo" as CardInstanceId, 400 as CardDefinitionId, 5,
+    );
+    expect(sufficient).toMatchObject({
+      complete: true, grossDrawCount: 5, hqCardsRecycledBeforeDrawCount: 1,
+      archivesCardsRecycledBeforeDrawCount: 1, netHqDelta: 4, netRdDelta: -3, netRdConsumption: 3,
     });
   });
 });

@@ -300,6 +300,8 @@ function measure(
     expect(rezzed.cardInstances[card]?.rezzed).toBe(true);
     expect(rezzed.cardInstances[other]?.rezzed).toBe(false);
     expect(rezzed.corp.credits).toBe(0);
+    expect(approach.corp.credits - rezzed.corp.credits).toBe(3);
+    expect(rezzed.runner.credits).toBe(approach.runner.credits);
     let after = rezzed;
     if (breaker) {
       if (after.timingPoint === "run.jack_out_window")
@@ -336,6 +338,8 @@ function measure(
     approach,
     offer(approach, "corp", (x) => x.type === "decline_rez"),
   );
+  expect(declined.corp.credits).toBe(approach.corp.credits);
+  expect(declined.runner.credits).toBe(approach.runner.credits);
   const end = progress(declined);
   expect(end.status).toBe("access");
   expect(end.state.cardInstances[card]?.rezzed).toBe(false);

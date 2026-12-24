@@ -119,6 +119,11 @@ describe("damage core", () => {
       1,
       0,
     ]);
+    expect(left.runner.heap).toHaveLength(1);
+    expect(left.runner.grip).toHaveLength(1);
+    expect(new Set([...left.runner.grip, ...left.runner.heap])).toEqual(
+      new Set([firstCardId, secondCardId]),
+    );
   });
 
   it("binds resolved damage to the runner action that created its event", () => {
@@ -148,6 +153,9 @@ describe("damage core", () => {
     resolveDamageImminentEvent(state, event);
 
     expect(state.runnerTurnFlags.lastDamageRunnerActionOrdinal).toBe(7);
+    expect(state.runner.grip).toEqual([]);
+    expect(state.runner.heap).toEqual([gripCardId]);
+    expect(state.winner).not.toBe("corp");
   });
 
   it("does not attribute damage during a no-action bonus run", () => {
@@ -174,6 +182,9 @@ describe("damage core", () => {
     });
 
     expect(state.runnerTurnFlags.lastDamageRunnerActionOrdinal).toBeUndefined();
+    expect(state.runner.grip).toEqual([]);
+    expect(state.runner.heap).toEqual([gripCardId]);
+    expect(state.winner).not.toBe("corp");
   });
 
   it("attributes damage during an action-initiated run to that action", () => {
@@ -203,6 +214,9 @@ describe("damage core", () => {
     });
 
     expect(state.runnerTurnFlags.lastDamageRunnerActionOrdinal).toBe(7);
+    expect(state.runner.grip).toEqual([]);
+    expect(state.runner.heap).toEqual([gripCardId]);
+    expect(state.winner).not.toBe("corp");
   });
 
   it("does not count fully prevented damage as action damage", () => {
@@ -226,6 +240,9 @@ describe("damage core", () => {
     });
 
     expect(state.runnerTurnFlags.lastDamageRunnerActionOrdinal).toBeUndefined();
+    expect(state.winner).not.toBe("corp");
+    expect(state.runner.heap).toEqual([]);
+    expect(state.randomCounter).toBe(0);
   });
 
   it("keeps flatline timing and state markers stable", () => {
@@ -361,6 +378,15 @@ describe("damage core", () => {
       damageResolved: true,
       damageAmount: 0,
     });
+    expect(state.runner.heap).toEqual([]);
+    expect(state.randomCounter).toBe(0);
+    const settled = structuredClone(state);
+    expect(() => resolveEventModificationChoice(
+      state,
+      actionFor("runner", "resolve_choice"),
+      playerChoice(String(preventOption)),
+    )).toThrow("kein Event-Modification-Fenster offen");
+    expect(state).toEqual(settled);
   });
 
   it("sums meat-damage bonuses from every scored Bioweapons Engineering", () => {
@@ -392,6 +418,13 @@ describe("damage core", () => {
       damageAmountModifier: 2,
       amount: 3,
     });
+    expect(createDamageImminentEvent(state, {
+      damageId: "non_meat",
+      damageType: "net",
+      amount: 1,
+      source: "test",
+      randomSource: ["g", 0] as const,
+    }).payload.amount).toBe(1);
   });
 
   it("offers every simultaneous Umbrella Policy target but allows one", () => {
@@ -487,6 +520,7 @@ describe("damage core", () => {
       runnerInstalledMultiTrashTargetCount: 3,
       runnerInstalledMultiTrashOrdering: "ordered",
     });
+    expect(state.runner.rig.hardware).toEqual([targetIds[0]]);
   });
 
   it("offers every legal partial quantity from a run damage-prevention pool", () => {
@@ -548,6 +582,10 @@ describe("damage core", () => {
       playerChoice("pass"),
     );
     expect(state.runner.grip).toHaveLength(2);
+    expect(state.runner.heap).toHaveLength(1);
+    expect(new Set([...state.runner.grip, ...state.runner.heap])).toEqual(new Set(gripCardIds));
+    expect(state.run?.damagePreventionPool?.remaining).toBe(5);
+    expect(state.pendingChoice).toBeUndefined();
   });
 
   it("keeps differently sized prevention sources in the same priority stage", () => {
@@ -667,7 +705,9 @@ describe("damage core", () => {
       ),
     );
     expect(state.runner.tags).toBe(0);
-    expect(state.runner.heap).toContain(fallGuyId);
+    expect(state.runner.heap).toEqual([fallGuyId]);
+    expect(state.runner.rig.resources).toEqual([nomadId]);
+    expect(state.pendingChoice?.options.some((o) => o.id.includes(String(fallGuyId)))).toBe(false);
     expect(state.pendingChoice).toMatchObject({
       side: "runner",
       prompt: "Tag vermeiden",
@@ -697,6 +737,8 @@ describe("damage core", () => {
     expect(state.pendingChoice).toBeUndefined();
     expect(state.eventModificationWindow).toBeUndefined();
     expect(state.imminentEvent).toBeUndefined();
+    expect(state.runner.rig.resources).toEqual([]);
+    expect(state.runner.heap).toEqual([fallGuyId, nomadId]);
   });
 
   it("continues prevention after an automatic avoid-next-tag credit", () => {
@@ -740,6 +782,9 @@ describe("damage core", () => {
     expect(state.runner.tags).toBe(0);
     expect(state.runner.heap).toContain(fallGuyId);
     expect(state.pendingChoice).toBeUndefined();
+    expect(state.runnerTagAvoidanceCredits).toBe(0);
+    expect(state.runner.rig.resources).toEqual([]);
+    expect(state.runner.heap).toEqual([fallGuyId]);
   });
 
   it("charges Vintage Camaro credits and future-action debt when avoiding a tag", () => {
@@ -784,6 +829,12 @@ describe("damage core", () => {
       runnerForgoNextActions: 1,
       tagsAdded: 0,
     });
+    expect(state.pendingChoice).toBeUndefined();
+    addRunnerTagsWithPrevention(state, actionFor("corp", "play_operation"), 1, "trace:second");
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.runner.tags).toBe(1);
+    expect(state.runner.credits).toBe(0);
+    expect(state.runnerTurnFlags?.forgoNextActionsPending).toBe(1);
   });
 
   it("opens and resolves replacement choices without changing payload markers", () => {
@@ -842,6 +893,8 @@ describe("damage core", () => {
       tagsAdded: 2,
       sourceKind: "test_harness",
     });
+    expect(state.runner.heap).toEqual([]);
+    expect(state.randomCounter).toBe(0);
   });
 
   it("does not import from index.ts", () => {

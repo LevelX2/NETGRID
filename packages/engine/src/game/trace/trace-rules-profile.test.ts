@@ -20,6 +20,8 @@ describe("trace rules profiles", () => {
       tieWinner: "runner",
     });
     expect(traceCorpBaseStrength(trace("modern_open", 3))).toBe(3);
+    expect(traceComparisonIsSuccessful("modern_open", 3, 2)).toBe(true);
+    expect(traceComparisonIsSuccessful("modern_open", 3, 4)).toBe(false);
     expect(traceComparisonIsSuccessful("modern_open", 3, 3)).toBe(false);
   });
 
@@ -32,6 +34,8 @@ describe("trace rules profiles", () => {
       tieWinner: "runner",
     });
     expect(traceCorpBaseStrength(trace("classic_blind", 3))).toBe(0);
+    expect(traceComparisonIsSuccessful("classic_blind", 3, 2)).toBe(true);
+    expect(traceComparisonIsSuccessful("classic_blind", 3, 4)).toBe(false);
     expect(traceComparisonIsSuccessful("classic_blind", 3, 3)).toBe(false);
   });
 
@@ -41,6 +45,8 @@ describe("trace rules profiles", () => {
       profile: "classic_blind_corp_ties",
       tieWinner: "corp",
     });
+    expect(traceComparisonIsSuccessful("classic_blind_corp_ties", 3, 2)).toBe(true);
+    expect(traceComparisonIsSuccessful("classic_blind_corp_ties", 3, 4)).toBe(false);
     expect(traceComparisonIsSuccessful("classic_blind_corp_ties", 3, 3)).toBe(
       true,
     );
@@ -105,6 +111,7 @@ describe("trace state and result projection", () => {
       successEffect: { type: "add_tag", amount: 1 },
     };
 
+    const before = structuredClone(state);
     expect(requireCurrentTrace(state)).toBe(state.trace);
     expect(requireTracePhase(state, "corp_bid")).toBe(state.trace);
     expect(traceIsInPhase(state, "corp_bid")).toBe(true);
@@ -120,6 +127,7 @@ describe("trace state and result projection", () => {
       hasRunnerBid: false,
       postBidLinkSourceIds: [],
     });
+    expect(state).toEqual(before);
   });
 
   it("describes trace results without mutating state", () => {

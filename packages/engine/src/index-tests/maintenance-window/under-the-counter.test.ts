@@ -33,6 +33,10 @@ it.each(["decline", "show"] as const)("only pays and draws a third card on %s wi
   expect(pending.runner.credits).toBe(0);
   expect(pending.runner.stack).toHaveLength(state.runner.stack.length - 2);
   expect(pending.runner.grip).toContain(target);
+  const drawn = state.runner.stack.filter((id) => !pending.runner.stack.includes(id));
+  expect(drawn).toHaveLength(2);
+  expect(pending.runner.grip).toEqual([...state.runner.grip.filter((id) => id !== event), ...drawn]);
+  expect(pending.runner.heap).toContain(event);
   expect(pending.pendingChoice?.source).toBe("runner.on_play_hardware_reveal");
   expect(getPlayerView(pending, "corp").pendingChoice).toBeUndefined();
   expect(pending.eventLog.at(-1)?.publicPayload.publicRevealDefinitionId).toBeUndefined();
@@ -40,6 +44,9 @@ it.each(["decline", "show"] as const)("only pays and draws a third card on %s wi
   expect(after.runner.credits).toBe(mode === "show" ? 1 : 0);
   expect(after.runner.stack).toHaveLength(state.runner.stack.length - (mode === "show" ? 3 : 2));
   expect(after.runner.grip).toContain(target);
+  const extra = pending.runner.stack.filter((id) => !after.runner.stack.includes(id));
+  expect(extra).toHaveLength(mode === "show" ? 1 : 0);
+  expect(after.runner.grip).toEqual([...pending.runner.grip, ...extra]);
   const payload = after.eventLog.at(-1)!.publicPayload;
   expect(payload.publicRevealDefinitionId).toBe(mode === "show" ? HARDWARE : undefined);
   expect(JSON.stringify(payload)).not.toContain(target);

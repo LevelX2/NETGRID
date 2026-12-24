@@ -38,9 +38,10 @@ function stateAtServer(
           label: "Remote 1",
           kind: "remote",
           ice:
-            input.serverIce ?? (["ice_outer", "ice_inner"] as CardInstanceId[]),
+            input.serverIce ?? (["ice_inner", "ice_outer"] as CardInstanceId[]),
           root: [],
         },
+        { id: "r2", label: "Remote 2", kind: "remote", ice: ["ice_other"], root: [] },
       ],
     },
     runner: {
@@ -52,7 +53,14 @@ function stateAtServer(
       scoreArea: [],
       rig: { programs: [], resources: [], hardware: [] },
     },
-    cardInstances: {},
+    cardInstances: {
+      ice_inner: { instanceId: "ice_inner", definitionId: 589,
+        zone: { side: "corp", zone: "serverIce", serverId: "r1" } },
+      ice_outer: { instanceId: "ice_outer", definitionId: 589,
+        zone: { side: "corp", zone: "serverIce", serverId: "r1" } },
+      ice_other: { instanceId: "ice_other", definitionId: 589,
+        zone: { side: "corp", zone: "serverIce", serverId: "r2" } },
+    },
     run: {
       runId: 1,
       attackedServerId,
@@ -61,7 +69,7 @@ function stateAtServer(
         kind: "server",
         serverId: attackedServerId,
       },
-      lastPassedIceId: input.lastPassedIceId ?? ("ice_outer" as CardInstanceId),
+      lastPassedIceId: input.lastPassedIceId ?? ("ice_inner" as CardInstanceId),
       brokenSubroutineIndexes: [],
       resolvedSubroutineIndexes: [],
       successful: false,
@@ -80,7 +88,7 @@ describe("after passing last ice window", () => {
       stateIsAtServerAfterPassingLastIceWindow(state, state.corp.servers[0]!),
     ).toBe(true);
     expect(afterPassingLastIceWindowContext(state)).toMatchObject({
-      passedIceId: "ice_outer",
+      passedIceId: "ice_inner",
       server: { id: "r1" },
     });
   });
@@ -100,7 +108,7 @@ describe("after passing last ice window", () => {
     ).toBe(false);
     expect(
       isAfterPassingLastIceWindowOpen(
-        stateAtServer({ lastPassedIceId: "ice_unknown" as CardInstanceId }),
+        stateAtServer({ lastPassedIceId: "ice_other" as CardInstanceId }),
       ),
     ).toBe(false);
     expect(

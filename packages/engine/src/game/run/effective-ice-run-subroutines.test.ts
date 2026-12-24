@@ -186,11 +186,20 @@ describe("effective ICE run subroutines", () => {
       },
     } as unknown as GameState;
 
-    expect(
-      effectiveIceRunSubroutines(state, targetId, definition).map(
-        (subroutine) => subroutine.id,
-      ),
-    ).toEqual(["0", "1", "2"]);
+    const before = structuredClone(state);
+    const subroutines = effectiveIceRunSubroutines(state, targetId, definition);
+    expect(subroutines.map((subroutine) => subroutine.id)).toEqual(["0", "1", "2"]);
+    expect(subroutines.map((subroutine) => subroutine.type)).toEqual([
+      "end_the_run", "end_the_run", "end_the_run",
+    ]);
+    expect(subroutines.slice(0, 2).some(
+      (subroutine) => dynamicSubroutineAttributionFor(subroutine)?.sourceCardInstanceId === tutorId,
+    )).toBe(false);
+    expect(dynamicSubroutineAttributionFor(subroutines[2]!)).toMatchObject({
+      sourceCardInstanceId: tutorId,
+      sourceDefinitionId: TUTOR,
+    });
+    expect(state).toEqual(before);
   });
 
   it.each([

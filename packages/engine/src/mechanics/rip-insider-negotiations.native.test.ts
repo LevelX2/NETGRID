@@ -80,7 +80,10 @@ it.each([3, 6, 9])(
       }),
     );
     expect(result?.publicRevealDefinitionIds).toBeUndefined();
-    for (const id of ids) expect(JSON.stringify(result)).not.toContain(id);
+    for (const side of ["corp", "runner"] as const) {
+      const publicResult = getPlayerView(accepted, side).publicEvents.at(-1)?.publicPayload;
+      for (const id of ids) expect(JSON.stringify(publicResult)).not.toContain(id);
+    }
     expect(accepted.randomCounter).toBe(f.start.randomCounter);
     expect(validateGameState(accepted).ok).toBe(true);
     expect(

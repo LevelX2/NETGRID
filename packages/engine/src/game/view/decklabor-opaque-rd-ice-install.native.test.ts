@@ -88,10 +88,27 @@ describe("R&D ICE installation under public versus opaque background", () => {
       state.cardInstances[hidden]!.faceup = false;
       const opaque = rdOffer(state, source);
       const corpVisibility = getPlayerView(state, "corp").opponent.rig;
+      const originalCorpView = getPlayerView(state, "corp");
+      expect(JSON.stringify(originalCorpView)).not.toContain(JSON.stringify(hidden));
+      expect(JSON.stringify(originalCorpView)).not.toContain("Executive File Clerk");
+      expect(
+        getPlayerView(state, "runner").own.rig!.find(
+          (card) => card.instanceId === hidden,
+        ),
+      ).toMatchObject({ known: true, definitionId: OPAQUE_RESOURCE });
       state.cardInstances[hidden]!.definitionId = INSIDE_INFORMATION;
       const alternative = rdOffer(state, source);
       expect(alternative).toEqual(opaque);
       expect(getPlayerView(state, "corp").opponent.rig).toEqual(corpVisibility);
+      const swappedCorpView = getPlayerView(state, "corp");
+      expect(swappedCorpView).toEqual(originalCorpView);
+      expect(JSON.stringify(swappedCorpView)).not.toContain(JSON.stringify(hidden));
+      expect(JSON.stringify(swappedCorpView)).not.toContain("Inside Information");
+      expect(
+        getPlayerView(state, "runner").own.rig!.find(
+          (card) => card.instanceId === hidden,
+        ),
+      ).toMatchObject({ known: true, definitionId: INSIDE_INFORMATION });
       expect(fort(opaque)).toMatchObject({
         complete: false,
         reason: "hidden_background_source",
@@ -113,6 +130,12 @@ describe("R&D ICE installation under public versus opaque background", () => {
       );
       expect(after.cardInstances[source]!.rezzed).toBe(false);
       expect(after.corp.hq).not.toContain(source);
+      expect(JSON.stringify(getPlayerView(after, "corp"))).not.toContain(
+        JSON.stringify(hidden),
+      );
+      expect(JSON.stringify(getPlayerView(after, "runner"))).not.toContain(
+        JSON.stringify(source),
+      );
       expect(hashState(once())).toBe(hashState(after));
     },
   );

@@ -104,6 +104,7 @@ describe("Proteus Phase 8a purgeable Runner-virus foundation", () => {
     });
     expect(wrongSide.ok).toBe(false);
     if (!wrongSide.ok) expect(wrongSide.error.code).toBe("ERR_WRONG_SIDE");
+    expect(hashState(state)).toBe(hashState(initial));
 
     const stale = applyAction(state, {
       matchId: state.matchId,
@@ -113,6 +114,7 @@ describe("Proteus Phase 8a purgeable Runner-virus foundation", () => {
     });
     expect(stale.ok).toBe(false);
     if (!stale.ok) expect(stale.error.code).toBe("ERR_STALE_STATE");
+    expect(hashState(state)).toBe(hashState(initial));
 
     const result = applyAction(state, {
       matchId: state.matchId,
@@ -125,6 +127,12 @@ describe("Proteus Phase 8a purgeable Runner-virus foundation", () => {
     const next = result.state;
 
     expect(next.purgeableRunnerVirusCounters).toBeUndefined();
+    const afterHash = hashState(next);
+    expect(applyAction(next, {
+      matchId: next.matchId, side: "corp", actionId: purge.actionId,
+      clientKnownStateVersion: next.stateVersion,
+    }).ok).toBe(false);
+    expect(hashState(next)).toBe(afterHash);
     expect(next.cardInstances[next.corp.identity]?.counters).toMatchObject({
       virus: 4,
       link_reduction_counter: 2,

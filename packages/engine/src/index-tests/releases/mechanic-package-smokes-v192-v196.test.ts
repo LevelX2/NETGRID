@@ -752,6 +752,7 @@ describe("V1.9.4 Mechanikpaket M", () => {
     state.runner.tags = 1;
 
     const gripBeforeOnCall = state.runner.grip.length;
+    const clicksBeforeOnCall = state.corp.clicks;
     state = apply(
       state,
       "corp",
@@ -760,9 +761,11 @@ describe("V1.9.4 Mechanikpaket M", () => {
         sourceDefinition(state, action) === 420 &&
         action.payload?.cardId === onCallAgendaId,
     );
-    expect(state.runner.grip.length).toBeLessThan(gripBeforeOnCall);
+    expect(state.runner.grip.length).toBe(gripBeforeOnCall - 1);
+    expect(state.corp.clicks).toBe(clicksBeforeOnCall - 1);
 
     const gripBeforeKali = state.runner.grip.length;
+    const clicksBeforeKali = state.corp.clicks;
     state = apply(
       state,
       "corp",
@@ -771,7 +774,8 @@ describe("V1.9.4 Mechanikpaket M", () => {
         sourceDefinition(state, action) === 429 &&
         action.payload?.cardId === kaliAgendaId,
     );
-    expect(state.runner.grip.length).toBeLessThan(gripBeforeKali);
+    expect(state.runner.grip.length).toBe(gripBeforeKali - 2);
+    expect(state.corp.clicks).toBe(clicksBeforeKali - 1);
 
     state.runner.tags = 0;
     const actionTypes = getLegalActions(state, "corp")

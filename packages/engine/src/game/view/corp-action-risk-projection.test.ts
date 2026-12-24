@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   createGameAfterSetup,
   getLegalActions,
+  getPlayerView,
   applyAction,
   createCorpTurnForecast,
 } from "../../index";
@@ -78,8 +79,35 @@ describe("Corp forecast", () => {
     if (!paid.known) throw Error(paid.reason);
     expect(paid.view.own.credits).toBe(ready.view.own.credits + 2);
     expect(paid.view.own.clicks).toBe(ready.view.own.clicks - 1);
+    const runnerBefore = getPlayerView(state, "runner");
+    expect(JSON.stringify(runnerBefore)).not.toContain(
+      JSON.stringify(card.instanceId),
+    );
     play(install.actionId);
+    const zone = state.cardInstances[card.instanceId]!.zone;
+    if (zone.side !== "corp" || zone.zone !== "serverRoot")
+      throw Error("expected native root installation");
+    const concealed = getPlayerView(state, "runner").servers.find(
+      (s) => s.id === zone.serverId,
+    )!.root[0]!;
+    expect(concealed.known).toBe(false);
+    expect(concealed.definitionId).toBeUndefined();
+    expect(concealed.instanceId).not.toBe(card.instanceId);
+    expect(concealed).not.toHaveProperty("title");
+    expect(
+      getPlayerView(state, "corp").servers.find((s) => s.id === zone.serverId)!
+        .root[0],
+    ).toMatchObject({ instanceId: card.instanceId, definitionId: 521 });
     play(getLegalActions(state, "corp").find(rez.matches)!.actionId);
+    expect(
+      getPlayerView(state, "runner").servers.find(
+        (s) => s.id === zone.serverId,
+      )!.root[0],
+    ).toMatchObject({
+      known: true,
+      instanceId: card.instanceId,
+      definitionId: 521,
+    });
     const actual = getLegalActions(state, "corp").find(take.matches)!;
     expect(
       take.matches({

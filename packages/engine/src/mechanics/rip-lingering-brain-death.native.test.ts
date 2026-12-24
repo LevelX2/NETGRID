@@ -25,6 +25,7 @@ it.each([0, 3, 4, 7, 8, 12])(
     if (!n) {
       expect(cp.pendingChoice).toBeUndefined();
       expect(f.access.runner.coreDamage).toBe(0);
+      expect(f.access.corp.credits).toBe(credits);
       return;
     }
     expect(cp.pendingChoice?.options.map((o) => o.id)).toEqual([

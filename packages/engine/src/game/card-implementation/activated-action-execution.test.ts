@@ -129,13 +129,15 @@ describe("activated CardImplementation action execution dispatch", () => {
     const calls: string[] = [];
     const legalAction = action("activated_card_ability");
 
-    handleActivatedCardImplementationAction(
+    const result = handleActivatedCardImplementationAction(
       host(state(), legalAction, {
-        handleCorpTraceDamageActivatedAbility: () => {
+        handleCorpTraceDamageActivatedAbility: (receivedAction) => {
+          expect(receivedAction).toBe(legalAction);
           calls.push("corp_trace_damage");
           return false;
         },
-        handleScoredAgendaActivatedAbilityAction: () => {
+        handleScoredAgendaActivatedAbilityAction: (receivedAction) => {
+          expect(receivedAction).toBe(legalAction);
           calls.push("scored_agenda");
           return true;
         },
@@ -147,6 +149,9 @@ describe("activated CardImplementation action execution dispatch", () => {
     );
 
     expect(calls).toEqual(["corp_trace_damage", "scored_agenda"]);
+    expect(result).toMatchObject({ handled: true, pendingChoiceStarted: false,
+      resolvedPayload: legalAction.payload });
+
   });
 
   it("throws the existing invalid activated ability error when runtime rejects", () => {

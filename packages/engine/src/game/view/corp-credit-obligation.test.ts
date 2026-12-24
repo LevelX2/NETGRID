@@ -43,10 +43,14 @@ it("removing one obligation requotes the remaining payment at the new state vers
   if (!result.ok) throw Error(result.error.code);
   const view = getPlayerView(result.state, "corp");
   expect(view.own.credits).toBe(1);
-  expect(view.own.corpEndTurnCreditObligation).toMatchObject({
+  expect(view.own.corpEndTurnCreditObligation).toEqual({
     creditsDue: 1,
     expiresAtStateVersion: result.state.stateVersion,
+    deadline: "end_of_corp_turn",
+    consequence: "lose_game",
   });
+  const runner = getPlayerView(result.state, "runner");
+  expect(JSON.stringify(runner)).not.toContain("corpEndTurnCreditObligation");
 });
 
 it.each([0, 1, 2])(
@@ -66,6 +70,7 @@ it.each([0, 1, 2])(
     const runner = getPlayerView(state, "runner");
     expect(runner.own).not.toHaveProperty("corpEndTurnCreditObligation");
     expect(runner.opponent).not.toHaveProperty("corpEndTurnCreditObligation");
+    expect(JSON.stringify(runner)).not.toContain("corpEndTurnCreditObligation");
     expect(hashState(state)).toBe(hash);
   },
 );

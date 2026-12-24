@@ -14,6 +14,9 @@ it.each([
     const { state, targetId } = conditionalRigProjectionFixture(strain, copies);
     const view = getPlayerView(state, "runner");
     const before = JSON.stringify(view);
+    const corpBefore = getPlayerView(state, "corp");
+    expect(JSON.stringify(corpBefore)).not.toContain(JSON.stringify(targetId));
+    expect(corpBefore.opponent).not.toHaveProperty("gripOrHq");
     const card = view.own.gripOrHq.find((c) => c.instanceId === targetId)!;
     const result = projectVisibleConditionalStrengthForRig(
       view.own.rig!,
@@ -23,14 +26,20 @@ it.each([
     );
     expect(result.status).toBe("complete");
     if (result.status !== "complete") throw Error(result.reason);
-    const after = getPlayerView(
-      apply(
-        state,
-        "runner",
-        (a) => a.type === "install_card" && a.source === targetId,
-      ),
+    const applied = apply(
+      state,
       "runner",
+      (a) => a.type === "install_card" && a.source === targetId,
     );
+    const after = getPlayerView(applied, "runner");
+    const corpAfter = getPlayerView(applied, "corp");
+    expect(
+      corpAfter.opponent.rig!.find((c) => c.instanceId === targetId),
+    ).toMatchObject({ known: true, definitionId: card.definitionId });
+    expect(corpAfter.opponent.handCount).toBe(
+      corpBefore.opponent.handCount - 1,
+    );
+    expect(corpAfter.opponent).not.toHaveProperty("gripOrHq");
     const actual = after.servers.find((s) => s.id === "hq")!.ice[0]!
       .effectiveRunQuote!.conditionalIcebreakerStrength!;
     const quoted =

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { getLegalActions, hashState } from "../../index";
+import { getLegalActions, getPlayerView, hashState } from "../../index";
 import {
   apply,
   applyChoice,
@@ -70,7 +70,21 @@ it.each([1, 3, 5])(
       state.pendingChoice!.options.find((o) => o.id === "draw")
         ?.runnerDrawProjection?.projectedNetHandDelta,
     ).toBe(amount);
+    const expectedDrawIds = state.runner.stack.slice(0, amount);
+    const gripBeforeIds = [...state.runner.grip];
+    const pendingCorpView = getPlayerView(state, "corp");
+    for (const id of expectedDrawIds)
+      expect(JSON.stringify(pendingCorpView)).not.toContain(JSON.stringify(id));
     state = applyChoice(state, "runner", "draw");
     expect(state.runner.grip.length - gripBefore).toBe(amount);
+    expect(state.runner.grip.filter((id) => !gripBeforeIds.includes(id)))
+      .toEqual(expectedDrawIds);
+    const runnerView = getPlayerView(state, "runner");
+    const corpView = getPlayerView(state, "corp");
+    for (const id of expectedDrawIds) {
+      expect(runnerView.own.gripOrHq.find((card) => card.instanceId === id))
+        .toMatchObject({ known: true, definitionId: state.cardInstances[id]!.definitionId });
+      expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(id));
+    }
   },
 );

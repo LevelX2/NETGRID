@@ -50,14 +50,17 @@ it("publishes the complete current steal cost for a public Archives agenda witho
 it("does not reveal a facedown Archives agenda or a Runner-only quote to the Corp", () => {
   const { state, id } = fixture();
   state.cardInstances[id]!.faceup = false;
+  const runnerView = getPlayerView(state, "runner");
+  const corpView = getPlayerView(state, "corp");
   expect(
-    getPlayerView(state, "runner")
-      .servers.find((s) => s.id === "archives")!
+    runnerView.servers.find((s) => s.id === "archives")!
       .root.some((c) => c.instanceId === id),
   ).toBe(false);
-  expect(
-    getPlayerView(state, "corp")
-      .servers.find((s) => s.id === "archives")!
-      .root.find((c) => c.instanceId === id),
-  ).not.toHaveProperty("effectiveStealCostQuote");
+  expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(id));
+  expect(JSON.stringify(runnerView)).not.toContain("Fetal AI");
+  const ownAgenda = corpView.servers.find((s) => s.id === "archives")!
+    .root.find((c) => c.instanceId === id);
+  expect(ownAgenda).toMatchObject({ known: true, definitionId: 62 });
+  expect(ownAgenda).not.toHaveProperty("effectiveStealCostQuote");
+  expect(JSON.stringify(corpView)).not.toContain("effectiveStealCostQuote");
 });

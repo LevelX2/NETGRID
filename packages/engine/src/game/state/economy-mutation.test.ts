@@ -45,22 +45,26 @@ describe("economy-mutation", () => {
     expect(current.runner.credits).toBe(7);
     expect(current.corp.credits).toBe(3);
 
+    const beforeRejectedPayment = structuredClone(current);
     expect(() => spendCredits(current, "runner", 8)).toThrow(
       "Der Runner kann die Kosten nicht bezahlen.",
     );
     expect(() => spendCredits(current, "corp", 4)).toThrow(
       "Die Korp kann die Kosten nicht bezahlen.",
     );
+    expect(current).toEqual(beforeRejectedPayment);
   });
 
   it("rejects non-finite, fractional and negative credit amounts without mutation", () => {
     for (const amount of [Number.NaN, Number.POSITIVE_INFINITY, 1.5, -1]) {
       const current = state();
+      const before = structuredClone(current);
       expect(() => spendCredits(current, "runner", amount)).toThrow(
         "Credit amount ist ungueltig.",
       );
       expect(current.runner.credits).toBe(5);
       expect(current.corp.credits).toBe(4);
+      expect(current).toEqual(before);
     }
   });
 
@@ -144,11 +148,13 @@ describe("economy-mutation", () => {
     spendClick(current, "corp");
     expect(current.corp.clicks).toBe(1);
 
+    const beforeRejectedClick = structuredClone(current);
     expect(() => spendClick(current, "runner")).toThrow(
       "Der Runner hat keine Clicks mehr.",
     );
     expect(() => spendClicks(current, "corp", -1)).toThrow(
       "Click amount ist ungueltig.",
     );
+    expect(current).toEqual(beforeRejectedClick);
   });
 });

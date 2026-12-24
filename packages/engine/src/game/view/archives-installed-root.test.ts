@@ -51,6 +51,33 @@ it("keeps installed Archives upgrades separate from the public and private disca
   ]);
   expect(runner.archivesInstalledRoot![0]!.instanceId).not.toBe(fort.root[0]);
   expect(runner.archivesInstalledRoot![0]!.known).toBe(false);
+  // Exchanging two concealed identities leaves the Runner's public positions,
+  // card facts and offer unchanged; the Corp still sees the new identities.
+  const exchanged = structuredClone(state);
+  const hiddenRoot = exchanged.cardInstances[fort.root[0]!]!;
+  const hiddenDiscard = exchanged.cardInstances[state.corp.archives.at(-1)!]!;
+  [hiddenRoot.definitionId, hiddenDiscard.definitionId] = [
+    hiddenDiscard.definitionId,
+    hiddenRoot.definitionId,
+  ];
+  const exchangedRunner = getPlayerView(exchanged, "runner").servers.find(
+    (s) => s.id === "archives",
+  )!;
+  expect(exchangedRunner).toEqual(runner);
+  const exchangedCorp = getPlayerView(exchanged, "corp").servers.find(
+    (s) => s.id === "archives",
+  )!;
+  expect(exchangedCorp.archivesInstalledRoot![0]!.definitionId).toBe(628);
+  expect(exchangedCorp.root.at(-1)!.definitionId).toBe(624);
+  expect(
+    buildMatchPlayerOffer(getPlayerView(exchanged, "runner")).servers.find(
+      (s) => s.id === "archives",
+    ),
+  ).toEqual(
+    buildMatchPlayerOffer(getPlayerView(state, "runner")).servers.find(
+      (s) => s.id === "archives",
+    ),
+  );
   for (const side of ["corp", "runner"] as const) {
     const offered = buildMatchPlayerOffer(
       getPlayerView(state, side),

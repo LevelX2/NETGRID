@@ -65,6 +65,7 @@ describe("hidden-zone top-N move intents", () => {
     const cardInstances: Record<CardInstanceId, CardInstance> = {
       [selected[0]!.cardId]: instance(selected[0]!.cardId),
       [selected[1]!.cardId]: instance(selected[1]!.cardId),
+      event_card: instance("event_card" as CardInstanceId),
     };
 
     const intent = createTopNTakeMatchingMoveIntent({
@@ -98,9 +99,14 @@ describe("hidden-zone top-N move intents", () => {
       selected[0]!.cardId,
       selected[1]!.cardId,
     ]);
-    expect(cardInstances[selected[0]!.cardId]?.zone).toEqual({
+    for (const move of selected)
+      expect(cardInstances[move.cardId]?.zone).toEqual({
+        side: "runner",
+        zone: "grip",
+      });
+    expect(cardInstances.event_card?.zone).toEqual({
       side: "runner",
-      zone: "grip",
+      zone: "stack",
     });
     expect(
       buildTopNTakeMatchingResolvedPayload(result, {
@@ -119,9 +125,13 @@ describe("hidden-zone top-N move intents", () => {
       shufflePerformed: true,
       shuffled: true,
       publicRevealKind: "reveal",
-      publicRevealDefinitionIds: "3155259737,1991566114",
+      publicRevealDefinitionIds: selected
+        .map((move) => move.definitionId)
+        .join(","),
       publicRevealTitles: "program_a title||program_b title",
-      revealedCardDefinitionIds: "3155259737,1991566114",
+      revealedCardDefinitionIds: selected
+        .map((move) => move.definitionId)
+        .join(","),
     });
   });
 

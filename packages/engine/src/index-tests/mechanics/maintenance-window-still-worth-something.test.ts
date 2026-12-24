@@ -49,6 +49,11 @@ describe("Still Worth Something: installed hardware as an additional play cost",
       expect(after.runner.clicks).toBe(3);
       expect(after.runner.grip.length).toBe(initial.runner.grip.length);
       expect(after.runner.stack.length).toBe(initial.runner.stack.length - 1);
+      const drawn = initial.runner.stack.filter((id) => !after.runner.stack.includes(id));
+      expect(drawn).toHaveLength(1);
+      expect(after.runner.grip).toEqual([...initial.runner.grip.filter((id) => id !== f.source), ...drawn]);
+      expect(after.runner.rig.hardware).toEqual(initial.runner.rig.hardware.filter((id) => id !== f.target));
+      expect(after.cardInstances[f.target]?.zone).toEqual({ side: "runner", zone: "heap" });
       expect(after.runner.heap).toEqual(
         expect.arrayContaining([f.source, f.target]),
       );

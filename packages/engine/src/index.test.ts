@@ -2236,6 +2236,7 @@ describe("MVP 0.1 engine foundation", () => {
       "corp",
       (action) => action.type === "mandatory_draw",
     );
+    const before = structuredClone(state);
     const stale = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
@@ -2244,6 +2245,7 @@ describe("MVP 0.1 engine foundation", () => {
     });
     expect(stale.ok).toBe(false);
     if (!stale.ok) expect(stale.error.code).toBe("ERR_STALE_STATE");
+    expect(state).toEqual(before);
 
     const wrongSide = applyAction(state, {
       matchId: state.matchId,
@@ -2252,9 +2254,12 @@ describe("MVP 0.1 engine foundation", () => {
       clientKnownStateVersion: state.stateVersion,
     });
     expect(wrongSide.ok).toBe(false);
+    expect(state).toEqual(before);
 
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
     expect(state.timingPoint).toBe("corp_action.main");
+    expect(state.eventLog).toHaveLength(before.eventLog.length + 1);
+    expect(state.eventLog.at(-1)?.publicPayload.actionType).toBe("mandatory_draw");
   });
 });
 
@@ -2321,14 +2326,14 @@ describe("MVP 0.1 turns and cards", () => {
     });
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
     state.corp.credits = 5;
-    moveCorpCardToHq(state, 596);
+    const operationId = moveCorpCardToHq(state, 596);
     const before = state.corp.credits;
     state = apply(
       state,
       "corp",
       (action) =>
         action.type === "play_operation" &&
-        sourceDefinition(state, action) === 596,
+        action.source === operationId,
     );
     expect(state.corp.credits).toBe(before + 4);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
@@ -2339,12 +2344,9 @@ describe("MVP 0.1 turns and cards", () => {
       cardDefinitionId: 596,
       title: "Simple Economy Operation",
     });
-    const archivedOperation = state.corp.archives.find(
-      (id) =>
-        state.cardInstances[id]?.definitionId === 596,
-    );
-    expect(archivedOperation).toBeDefined();
-    expect(state.cardInstances[archivedOperation!]).toMatchObject({
+    expect(state.corp.archives).toContain(operationId);
+    expect(state.corp.hq).not.toContain(operationId);
+    expect(state.cardInstances[operationId]).toMatchObject({
       faceup: true,
       rezzed: true,
     });
@@ -3292,7 +3294,7 @@ describe("MVP 0.1 runs, access and scoring", () => {
     state.corp.credits = 10;
     state.corp.clicks = 4;
     scoreTwoAgendasForTest(state);
-    moveCorpCardToHq(state, 588);
+    const agenda = moveCorpCardToHq(state, 588);
 
     state = apply(
       state,
@@ -3304,7 +3306,12 @@ describe("MVP 0.1 runs, access and scoring", () => {
     state = apply(state, "corp", (action) => action.type === "advance_card");
     state = apply(state, "corp", (action) => action.type === "advance_card");
     state = apply(state, "corp", (action) => action.type === "advance_card");
-    state = apply(state, "corp", (action) => action.type === "score_agenda");
+    expect(state.corp.scoreArea).not.toContain(agenda);
+    expect(agendaPoints(state, "corp")).toBe(4);
+    expect(state.winner).toBeNull();
+    state = apply(state, "corp", (action) => action.type === "score_agenda" && action.source === agenda);
+    expect(state.corp.scoreArea).toContain(agenda);
+    expect(state.eventLog.at(-1)?.publicPayload.actionType).toBe("score_agenda");
 
     expect(state.winner).toBe("corp");
     expect(agendaPoints(state, "corp")).toBe(6);

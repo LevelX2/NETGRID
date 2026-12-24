@@ -17,6 +17,7 @@ import { captureInstalledCardEncounterSnapshot } from "./encounter-installed-car
 import { installedCardEncounterProjection } from "../game/view/installed-card-encounter-projection";
 import { projectVisibleIceAfterPassiveRunnerInstall } from "./ice-strength-modifiers";
 import { removeFromAllZones } from "../game/state/zone-mutation";
+import { addCorpCardToHqForTest } from "../test-fixtures/index-test-helpers";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -76,6 +77,8 @@ it.each(variants)(
     }
     const entered = enterJuniper(f);
     expect(entered.state.run!.encounterInstalledCardSnapshot).toMatchObject({
+      sourceCardInstanceId: entered.ice,
+      runId: entered.state.run!.runId,
       installedCount: expectedCount,
       value: expectedValue,
     });
@@ -169,7 +172,8 @@ it("recomputes future entry facts after rig changes, preserves the current recei
     const damaged = structuredClone(active.state);
     const receipt = damaged.run!.encounterInstalledCardSnapshot!;
     if (variant === "run") receipt.runId++;
-    if (variant === "source") receipt.sourceCardInstanceId = "foreign";
+    if (variant === "source")
+      receipt.sourceCardInstanceId = addCorpCardToHqForTest(damaged, 1026, "foreign-same-definition");
     if (variant === "version") receipt.stateVersion = damaged.stateVersion + 1;
     expect(() => getPlayerView(damaged, "runner")).toThrow(
       "encounter_installed_card_snapshot_binding_invalid",

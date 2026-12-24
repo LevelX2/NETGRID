@@ -7,6 +7,7 @@ import type {
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createGame } from "../create-game";
+import { applyAction, createGameAfterSetup, getLegalActions } from "../../index";
 import { buildLegalAction } from "./action-builders";
 import {
   addCorpActionDebt,
@@ -95,6 +96,29 @@ describe("turn basic execution", () => {
     expect(state.corp.rd).toHaveLength(rdBefore - 1);
     expect(state.corp.hq).toHaveLength(hqBefore + 1);
     expect(action.payload).toBeUndefined();
+    const native = createGameAfterSetup({ seed: "arch-64-native-mandatory-then-draw" });
+    const mandatoryOffers = getLegalActions(native, "corp");
+    expect(mandatoryOffers.some((candidate) => candidate.type === "draw_card")).toBe(false);
+    const mandatory = mandatoryOffers.find((candidate) => candidate.type === "mandatory_draw");
+    if (!mandatory) throw new Error("Missing mandatory draw");
+    const first = applyAction(native, {
+      matchId: native.matchId, side: "corp", actionId: mandatory.actionId,
+      clientKnownStateVersion: native.stateVersion,
+    });
+    if (!first.ok) throw new Error(first.error.code);
+    expect(first.state.corp.clicks).toBe(3);
+    expect(first.state.corp.hq).toEqual([...native.corp.hq, native.corp.rd[0]]);
+    const mainOffers = getLegalActions(first.state, "corp");
+    expect(mainOffers.some((candidate) => candidate.type === "mandatory_draw")).toBe(false);
+    const draw = mainOffers.find((candidate) => candidate.type === "draw_card");
+    if (!draw) throw new Error("Missing paid draw");
+    const second = applyAction(first.state, {
+      matchId: first.state.matchId, side: "corp", actionId: draw.actionId,
+      clientKnownStateVersion: first.state.stateVersion,
+    });
+    if (!second.ok) throw new Error(second.error.code);
+    expect(second.state.corp.clicks).toBe(2);
+    expect(second.state.corp.hq).toEqual([...first.state.corp.hq, first.state.corp.rd[0]]);
   });
 
   it("removes one normal Runner tag with delegated tag-removal payment", () => {

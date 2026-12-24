@@ -50,6 +50,24 @@ describe("Engine-randomized TurnPlan selection", () => {
     expect(applied.receipt.selectedCandidate.actionId).toBe(
       applied.receipt.selectedLegalAction.actionId,
     );
+    const selected = getLegalActions(initial, "corp").find(
+      (action) =>
+        action.actionId === applied.receipt.selectedCandidate.actionId,
+    );
+    expect(selected).toBeDefined();
+    const direct = applyAction(initial, {
+      matchId: initial.matchId,
+      side: "corp",
+      actionId: selected!.actionId,
+      clientKnownStateVersion: initial.stateVersion,
+    });
+    expect(direct.ok).toBe(true);
+    if (!direct.ok) throw new Error(direct.error.message);
+    // The chosen legal action must have the same gameplay effect without AI RNG.
+    expect(applied.state.corp).toEqual(direct.state.corp);
+    expect(applied.state.runner).toEqual(direct.state.runner);
+    expect(applied.state.cardInstances).toEqual(direct.state.cardInstances);
+    expect(applied.state.stateVersion).toBe(direct.state.stateVersion);
     expect(JSON.stringify(applied.publicEvents.at(-1))).not.toContain(
       "opening-rush:test",
     );

@@ -31,6 +31,7 @@ it("keeps an undisclosed facedown card private and binds only an exact disclosed
       .servers.flatMap((s) => s.root)
       .find((c) => c.instanceId === source)?.definitionId,
   ).toBeUndefined();
+  const undisclosed = structuredClone(event);
   expect(() =>
     bindCardEffectEventSource(
       state,
@@ -39,6 +40,7 @@ it("keeps an undisclosed facedown card private and binds only an exact disclosed
       event,
     ),
   ).toThrow("card_effect_public_access_source_unbound");
+  expect(event).toEqual(undisclosed);
   const accessed = access(state);
   const payment = getLegalActions(accessed, "corp")[0]!;
   expect(() =>
@@ -49,6 +51,7 @@ it("keeps an undisclosed facedown card private and binds only an exact disclosed
       event,
     ),
   ).toThrow("card_effect_public_access_source_unbound");
+  expect(event).toEqual(undisclosed);
   bindCardEffectEventSource(
     accessed,
     { ...payment, payload: { accessEffectSourceDefinitionId: 723 } },

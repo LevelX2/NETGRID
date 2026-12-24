@@ -65,6 +65,9 @@ describe("CardImplementation coverage and registry invariants", () => {
     expect(paths.size).toBe(activeCardSpecDefinitionIds.length);
 
     for (const definitionId of cardSpecImplementationDefinitionIds()) {
+      const implementation = cardImplementationForDefinitionId(definitionId);
+      expect(implementation?.cardDefinitionId, String(definitionId)).toBe(definitionId);
+      expect(CARD_IMPLEMENTATIONS_BY_DEFINITION_ID[definitionId]).toBe(implementation);
       const coverage = cardImplementationCoverageForDefinitionId(definitionId);
       expect(coverage).toMatchObject({
         cardDefinitionId: definitionId,
@@ -91,6 +94,7 @@ describe("CardImplementation coverage and registry invariants", () => {
       expect.arrayContaining(definitionOnlyRegressionIds),
     );
     for (const definitionId of definitionOnlyIds) {
+      expect(cardImplementationForDefinitionId(definitionId), String(definitionId)).toBeUndefined();
       const engineCard = engineCardByDefinitionId(definitionId);
       expect(engineCard, String(definitionId)).toBeDefined();
       if (engineCard === undefined)
@@ -1373,10 +1377,16 @@ describe("CardImplementation coverage and registry invariants", () => {
       (implementation) => implementation.cardDefinitionId,
     );
     expect(duplicateIds(implementationIds)).toEqual([]);
+    expect([...implementationIds].sort((a, b) => a - b)).toEqual(
+      [...cardSpecImplementationDefinitionIds()].sort((a, b) => a - b),
+    );
     const coverageIds = CARD_IMPLEMENTATION_COVERAGE_ENTRIES.map(
       (entry) => entry.cardDefinitionId,
     );
     expect(duplicateIds(coverageIds)).toEqual([]);
+    expect([...coverageIds].sort((a, b) => a - b)).toEqual(
+      [...runtimeDefinitionIds].sort((a, b) => a - b),
+    );
     expect(
       duplicateIds(
         CARD_IMPLEMENTATION_COVERAGE_OVERRIDES.map(
@@ -1452,8 +1462,14 @@ describe("CardImplementation coverage and registry invariants", () => {
     ).length;
 
     expect(currentReleaseDefinitionIds).toHaveLength(374);
-    expect(outsideScopeDefinitionIds.length).toBeGreaterThanOrEqual(206);
-    expect(CARD_IMPLEMENTATIONS.length).toBeGreaterThanOrEqual(527);
+    expect([...implementationIdSet].sort((a, b) => a - b)).toEqual(
+      [...cardSpecImplementationDefinitionIds()].sort((a, b) => a - b),
+    );
+    expect(CARD_IMPLEMENTATION_COVERAGE_ENTRIES.filter(
+      (entry) => entry.status === "implemented",
+    ).map((entry) => entry.cardDefinitionId).sort((a, b) => a - b)).toEqual(
+      [...implementationIdSet].sort((a, b) => a - b),
+    );
     expect(coverageByStatus.get("implemented")).toBe(
       CARD_IMPLEMENTATIONS.length,
     );

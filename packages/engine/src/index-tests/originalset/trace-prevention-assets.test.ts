@@ -231,10 +231,11 @@ describe("Originalset Spotcheck 2026-05-15 Trace/Prevention/Asset hardening", ()
       "runner",
       (action) =>
         action.type === "install_card" &&
-        sourceDefinition(state, action) === 349,
+        action.source === parralineId,
     );
 
     expect(legal.costs).toEqual([{ clicks: 1, credits: 5 }]);
+    const beforeWrongSide = hashState(state);
     const wrongSide = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
@@ -243,6 +244,7 @@ describe("Originalset Spotcheck 2026-05-15 Trace/Prevention/Asset hardening", ()
       idempotencyKey: "spotcheck-parraline-wrong-side",
     });
     expect(wrongSide.ok).toBe(false);
+    expect(hashState(state)).toBe(beforeWrongSide);
     if (!wrongSide.ok) expect(wrongSide.error.code).toBe("ERR_WRONG_SIDE");
 
     const initial = structuredClone(state);
@@ -255,6 +257,9 @@ describe("Originalset Spotcheck 2026-05-15 Trace/Prevention/Asset hardening", ()
     expect(getPlayerView(state, "runner").own.memoryLimit).toBe(
       memoryBefore + 1,
     );
+    expect(state.runner.rig.hardware).toContain(parralineId);
+    expect(state.runner.credits).toBe(initial.runner.credits - 5);
+    expect(state.runner.clicks).toBe(initial.runner.clicks - 1);
     expect(cardCounterAmount(state, parralineId, "bit")).toBe(1);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "install_card",
@@ -277,6 +282,7 @@ describe("Originalset Spotcheck 2026-05-15 Trace/Prevention/Asset hardening", ()
         String(action.payload?.cardId) === pandoraId,
     );
     expect(state.runner.heap).toContain(parralineId);
+    expect(state.runner.rig.hardware).not.toContain(parralineId);
     expect(state.runner.rig.hardware).toContain(pandoraId);
     expect(getPlayerView(state, "runner").own.memoryLimit).toBe(
       memoryBefore + 2,

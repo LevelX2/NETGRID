@@ -332,9 +332,15 @@ describe("start-run-action-execution", () => {
       ),
     ).toThrow("Diese Run-Aktion wurde diesen Zug bereits genutzt.");
 
+    expect(calls).toEqual([]);
     const taxAction = action({ serverId: "hq", runStartTaxCredits: 2 });
-    handleStartRunActionExecution(hostFor(state(), calls), taxAction);
+    const fresh = state();
+    // The test host's payment callback deliberately records delegation, not a real debit.
+    handleStartRunActionExecution(hostFor(fresh, calls), taxAction);
     expect(taxAction.payload).toMatchObject({ runStartTaxPaid: 2 });
+    expect(calls).toEqual(["pay_tax:2", "spend_click", "start:hq:start_run"]);
+    expect(fresh.runner.clicks).toBe(2);
+    expect(fresh.run?.attackedServerId).toBe("hq");
   });
 
   it("revalidates pending multi-server success sequence runs", () => {

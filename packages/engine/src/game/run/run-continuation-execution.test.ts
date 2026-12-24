@@ -339,7 +339,15 @@ describe("run-continuation-execution", () => {
     continueRun(host, legalAction);
 
     expect(calls).toEqual(["resetBreakerStrength", "finishRun:false"]);
-    expect(legalAction.resolvedEffects).toBeDefined();
+    expect(legalAction.resolvedEffects).toEqual([
+      expect.objectContaining({
+        kind: "resolve_subroutine",
+        sourceDefinitionId: 589,
+        subroutineIndex: 0,
+        subroutineType: "end_the_run",
+        endedRun: true,
+      }),
+    ]);
   });
 
   it("records every unbroken subroutine once in encounter order", () => {
@@ -491,7 +499,9 @@ describe("run-continuation-execution", () => {
     expect(state.run).toMatchObject({
       phase: "movement",
       position: { kind: "server", serverId: "hq" },
+      lastPassedIceId: ICE_ID,
     });
+    expect(state.run?.encounteredIceId).toBeUndefined();
     expect(calls).toEqual([
       "resetBreakerStrength",
       `trashRunnerInstalledProgram:${BARTMOSS_BREAKER_ID}`,

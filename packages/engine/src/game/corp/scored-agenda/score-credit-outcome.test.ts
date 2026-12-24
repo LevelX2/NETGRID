@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyAction, getLegalActions, getPlayerView } from "../../../index";
+import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents, validateGameState } from "../../../index";
 import { currentCorpScoreCreditFixture } from "../../../test-fixtures/score-credit-outcome-fixture";
 
 describe("current score credit outcome", () => {
@@ -29,6 +29,18 @@ describe("current score credit outcome", () => {
         corpScoreCreditOutcomeQuoteCreditsAfter: expected,
         corpScoreCreditOutcomeQuoteNetCreditDelta: expected - credits,
       });
+      const insufficient = structuredClone(state);
+      insufficient.cardInstances[agendaId]!.advancementCounters -= 1;
+      const before = hashState(insufficient);
+      expect(applyAction(insufficient, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: action.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      }).ok).toBe(false);
+      expect(hashState(insufficient)).toBe(before);
+      expect(insufficient.corp.credits).toBe(credits);
+      expect(insufficient.corp.scoreArea).not.toContain(agendaId);
       const applied = applyAction(state, {
         matchId: state.matchId,
         side: "corp",
@@ -39,6 +51,15 @@ describe("current score credit outcome", () => {
       expect(applied.ok).toBe(true);
       expect(applied.state.corp.credits).toBe(expected);
       expect(applied.state.winner).toBe(terminal ? "corp" : null);
+      expect(applied.state.corp.scoreArea.filter((id) => id === agendaId)).toHaveLength(1);
+      expect(applied.state.corp.servers.find(({ id }) => id === "r1")?.root ?? []).not.toContain(agendaId);
+      expect(applied.state.cardInstances[agendaId]).toMatchObject({
+        controller: "corp", zone: { side: "corp", zone: "scoreArea" },
+      });
+      expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
+      const replay = replayEvents(state, applied.state.eventLog.slice(state.eventLog.length));
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(applied.state));
     },
   );
 
@@ -72,6 +93,8 @@ describe("current score credit outcome", () => {
     });
     expect(applied.ok).toBe(true);
     expect(applied.state.corp.credits).toBe(7);
+    expect(applied.state.corp.scoreArea).toContain(agendaId);
+    expect(applied.state.cardInstances[agendaId]!.zone).toEqual({ side: "corp", zone: "scoreArea" });
   });
 
   it("does not certify hosted score credits as liquid income", () => {
@@ -96,5 +119,7 @@ describe("current score credit outcome", () => {
     expect(applied.ok).toBe(true);
     expect(applied.state.corp.credits).toBe(2);
     expect(applied.state.cardInstances[agendaId]!.counters?.bit).toBe(15);
+    expect(applied.state.corp.scoreArea).toContain(agendaId);
+    expect(applied.state.cardInstances[agendaId]!.zone).toEqual({ side: "corp", zone: "scoreArea" });
   });
 });

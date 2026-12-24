@@ -24,10 +24,12 @@ it("requires a complete distribution after a local sacrifice for every distribut
   } as CardImplementationRuntimeDependencies;
   for (const targetCount of [1, 2]) {
     const f = fixture();
+    const expectedTargets = [f.target];
     if (targetCount === 2) {
       f.state.corp.credits = 30;
       for (const definition of [573, 535]) {
         const id = moveCorpCardCopyToHq(f.state, definition);
+        if (definition === 535) expectedTargets.push(id);
         f.state = apply(
           f.state,
           offered(
@@ -69,6 +71,7 @@ it("requires a complete distribution after a local sacrifice for every distribut
           },
         ],
       };
+      const before = structuredClone(f.state);
       const quote = quoteInstalledCardActivationCost(
         deps,
         f.state,
@@ -76,11 +79,18 @@ it("requires a complete distribution after a local sacrifice for every distribut
         ability,
         action,
       )!;
-      expect(quote.targets).toHaveLength(
+      expect(quote.targets.map((target) => target.cardId).sort()).toEqual(
         distribution === "exactly_two_targets" && targetCount === 1
-          ? 0
-          : targetCount,
+          ? []
+          : [...expectedTargets].sort(),
       );
+      expect(quote).toMatchObject({
+        sourceCardId: f.source,
+        sacrificedCardId: f.source,
+        sourceServerId: "r1",
+        actionId: action.actionId,
+      });
+      expect(f.state).toEqual(before);
       expect(f.state.corp.servers.find((s) => s.id === "r1")!.root).toContain(
         f.source,
       );

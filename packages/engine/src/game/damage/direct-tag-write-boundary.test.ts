@@ -23,7 +23,7 @@ describe("direct Add-Tag write boundary", () => {
       },
     );
 
-    expect(directWrites).toEqual([
+    expect(directWrites.sort()).toEqual([
       expect.stringMatching(/game\/damage\/damage-event-resolution\.ts$/),
       expect.stringMatching(/game\/damage\/damage-replacement\.ts$/),
     ]);

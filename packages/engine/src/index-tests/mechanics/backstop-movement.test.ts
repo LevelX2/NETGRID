@@ -33,6 +33,12 @@ it("rederives recipients in both forts after the native paid ICE swap", () => {
   const started = swapStart(f);
   const option = swap(started.state, f.sourceIds[0], incoming, outgoing);
   const s = swapChoose(started.state, option.id);
+  expect(s.corp.credits).toBe(started.state.corp.credits - 1);
+  expect(s.corp.clicks).toBe(started.state.corp.clicks);
+  expect(s.corp.servers.find((fort) => fort.id === f.targetId)?.ice).toEqual([incoming, f.localIds[1]]);
+  expect(s.corp.servers.find((fort) => fort.id === f.originId)?.ice).toEqual([f.otherIds[0], outgoing]);
+  expect(s.cardInstances[incoming]?.zone).toEqual({ side: "corp", zone: "serverIce", serverId: f.targetId });
+  expect(s.cardInstances[outgoing]?.zone).toEqual({ side: "corp", zone: "serverIce", serverId: f.originId });
   expect(visible(s, incoming).strength).toBe(3); // inner Boreas: printed 1 + local 2
   expect(visible(s, outgoing).strength).toBe(2); // outer Wall loses the local bonus
   expect(visible(s, f.otherIds[0]!).strength).toBe(6);

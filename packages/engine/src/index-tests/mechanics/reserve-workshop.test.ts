@@ -59,7 +59,11 @@ it("retains the hand chip, keeps the spare inactive, declines then installs Aste
   expect(
     state.pendingChoice!.options.map((o) => o.metadata?.optionKind),
   ).toEqual(["install", "keep"]);
+  const keepCredits = state.runner.credits;
+  const keepClicks = state.runner.clicks;
   state = applyChoice(state, "runner", "keep");
+  expect(state.runner.credits).toBe(keepCredits);
+  expect(state.runner.clicks).toBe(keepClicks);
   expect(state.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(
     f.source,
   );

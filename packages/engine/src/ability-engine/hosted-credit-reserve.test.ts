@@ -409,6 +409,18 @@ it("marks an unsupported preparatory lifecycle unknown without quoting a guessed
   expect(quote).not.toHaveProperty("reserveQuotePoolAfterSetup");
 });
 
+it("loads only the offered reserve instance when two copies are installed", () => {
+  const f = fixture(10);
+  const second = installSecondReserve(f.state);
+  const pool = second.state.corp.credits;
+  const beforeFirst = second.state.cardInstances[f.source]!.counters?.bit ?? 0;
+  const beforeSecond = second.state.cardInstances[second.second]!.counters?.bit ?? 0;
+  const state = apply(second.state, load(second.state, f.source));
+  expect(state.corp.credits).toBe(pool);
+  expect(state.cardInstances[f.source]!.counters?.bit ?? 0).toBe(beforeFirst + Math.floor(pool / 5));
+  expect(state.cardInstances[second.second]!.counters?.bit ?? 0).toBe(beforeSecond);
+  assertReplay(second.state, state);
+});
 it("recovers the actual loss independently on every active copy", () => {
   const f = fixture(10),
     second = installSecondReserve(f.state);

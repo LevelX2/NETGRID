@@ -740,6 +740,9 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       /"stack"|"grip"|"cardInstances"|"privatePayload"/,
     );
 
+    expect(state.runner.credits).toBe(creditsBeforeEvent);
+    for (const id of trashCandidates) expect(state.runner.grip).toContain(id);
+    const beforeChoice = state;
     const pendingChoice = state.pendingChoice;
     expect(pendingChoice).toBeDefined();
     if (!pendingChoice) throw new Error("Missing Organ Donor choice");
@@ -752,6 +755,9 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     });
     state = applyChoices(state, "runner", selectedOptionIds);
     expect(state.pendingChoice).toBeUndefined();
+    expect(state.runner.grip).toEqual(beforeChoice.runner.grip.filter((id) => !trashCandidates.includes(id)));
+    expect(state.runner.heap.filter((id) => !beforeChoice.runner.heap.includes(id)).sort()).toEqual([...trashCandidates].sort());
+    for (const id of trashCandidates) expect(state.cardInstances[id]?.zone).toEqual({ side: "runner", zone: "heap" });
     for (const cardId of trashCandidates) {
       expect(state.runner.heap).toContain(cardId);
       expect(state.runner.grip).not.toContain(cardId);
@@ -3376,6 +3382,20 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       2,
     );
     expect(firstSourceState.runner.rig.programs).toContain(hammerId);
+    const secondSourceState = apply(
+      state,
+      "runner",
+      (action) => action.actionId === byAmounts.get("0,1")?.actionId,
+    );
+    expect(secondSourceState.runner.credits).toBe(0);
+    expect(cardCounterAmount(secondSourceState, installerIds[0]!, "bit")).toBe(2);
+    expect(cardCounterAmount(secondSourceState, installerIds[1]!, "bit")).toBe(1);
+    expect(secondSourceState.runner.rig.programs).toContain(hammerId);
+    for (const installed of [firstSourceState, secondSourceState]) {
+      expect(installed.runner.grip).toEqual(state.runner.grip.filter((id) => id !== hammerId));
+      expect(installed.cardInstances[hammerId]?.zone).toEqual({ side: "runner", zone: "rig" });
+      expect(replayEvents(state, installed.eventLog.slice(state.eventLog.length)).actualFinalStateHash).toBe(hashState(installed));
+    }
   });
 
   it("installs a program by overwriting Zetatech Software Installer", () => {
@@ -5477,7 +5497,11 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     state.corp.credits = 20;
     state.corp.clicks = 10;
     const agendaId = putCorpRootInRemote(state, 404);
+    expect(getLegalActions(state, "corp").some((action) => action.type === "score_agenda" && action.payload?.cardId === agendaId)).toBe(false);
+    expect(getLegalActions(state, "corp").some((action) => action.type === "activated_card_ability" && action.payload?.cardId === agendaId)).toBe(false);
+    expect(state.cardInstances[agendaId]?.counters?.boon ?? 0).toBe(0);
     state.cardInstances[agendaId]!.advancementCounters = 6;
+    const before = structuredClone(state);
     state = apply(
       state,
       "corp",
@@ -5485,7 +5509,10 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
         action.type === "score_agenda" && action.payload?.cardId === agendaId,
     );
 
+    expect(state.corp.scoreArea).toEqual([...before.corp.scoreArea, agendaId]);
+    expect(state.cardInstances[agendaId]?.zone).toEqual({ side: "corp", zone: "scoreArea" });
     expect(state.cardInstances[agendaId]?.counters?.boon).toBe(4);
+    const creditsBefore = state.corp.credits;
     const clicksBefore = state.corp.clicks;
     state = apply(
       state,
@@ -5497,6 +5524,8 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     );
     expect(state.cardInstances[agendaId]?.counters?.boon).toBe(3);
     expect(state.corp.clicks).toBe(clicksBefore + 1);
+    expect(state.corp.credits).toBe(creditsBefore);
+    expect(replayEvents(before, state.eventLog.slice(before.eventLog.length)).actualFinalStateHash).toBe(hashState(state));
     expect(
       getLegalActions(state, "corp").some(
         (action) =>

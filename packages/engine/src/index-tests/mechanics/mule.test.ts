@@ -50,7 +50,11 @@ describe("Mule native encounter", () => {
       const projected = getPlayerView(state, "runner")
         .servers.find((s) => s.id === "rd")!
         .ice.find((c) => c.instanceId === ice)!.runnerFutureEncounterAugmentation;
+      expect(encounter.run?.attackedServerId).toBe("rd");
+      expect(encounter.run?.encounteredIceId).toBe(ice);
+      expect(encounter.pendingChoice?.source).toBe("ice_encounter.optional_counter_subroutine");
       const actual = choose(encounter, "use");
+      expect(actual.cardInstances[ice]!.counters?.strain).toBe(1);
       expect(projected?.subroutines).toHaveLength(subs(actual).length);
       expect(projected?.effectiveStrength).toBe(
         getPlayerView(actual, "runner").run?.encounteredIce?.strength,

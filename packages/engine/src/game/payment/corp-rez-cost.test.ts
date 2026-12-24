@@ -119,7 +119,8 @@ describe("corp rez costs", () => {
   it("preserves each rezzed modifier copy in the numeric rez projection", () => {
     const state = makeState();
     const wall = state.cardInstances[BASKERVILLE_ID]!;
-    wall.definitionId = 450;
+    // Reinforced Wall: 8 credits before Data Masons (2 per active copy).
+    wall.definitionId = 475;
     for (const [index, serverId] of (["r1", "r2"] as const).entries()) {
       const instanceId = "data-masons-" + index;
       state.corp.servers.push({
@@ -141,9 +142,21 @@ describe("corp rez costs", () => {
     expect(projectInstalledCorpIceRezCost(state, BASKERVILLE_ID)).toMatchObject(
       {
         complete: true,
+        finalCredits: 4,
         reductionSourceDefinitionIds: [529, 529],
       },
     );
+    state.cardInstances["data-masons-1"]!.rezzed = false;
+    expect(projectInstalledCorpIceRezCost(state, BASKERVILLE_ID)).toMatchObject({
+      complete: true,
+      finalCredits: 6,
+      reductionSourceDefinitionIds: [529],
+    });
+    state.cardInstances["data-masons-0"]!.rezzed = false;
+    expect(projectInstalledCorpIceRezCost(state, BASKERVILLE_ID)).toMatchObject({
+      complete: true,
+      finalCredits: 8,
+    });
   });
   it("applies Classic Sleepy self-rez reduction only after noisy breaker use this run", () => {
     const normalState = makeState(false);

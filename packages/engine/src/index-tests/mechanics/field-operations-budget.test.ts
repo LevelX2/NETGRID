@@ -80,6 +80,10 @@ describe("Field Operations Budget", () => {
       expect(after.corp.clicks).toBe(before.corp.clicks - 1);
       expect(after.runner.tags).toBe(1);
       expect(after.runner.grip).toHaveLength(Math.max(0, grip - 3));
+      const lost = before.runner.grip.filter((id) => !after.runner.grip.includes(id));
+      expect(lost).toHaveLength(Math.min(3, grip));
+      expect(after.runner.heap.filter((id) => !before.runner.heap.includes(id)).sort()).toEqual([...lost].sort());
+      for (const id of lost) expect(after.cardInstances[id]?.zone).toEqual({ side: "runner", zone: "heap" });
       expect(after.winner).toBe(grip < 3 ? "corp" : null);
       expect(after.randomCounter - before.randomCounter).toBe(
         Math.min(3, grip),

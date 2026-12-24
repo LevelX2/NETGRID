@@ -216,7 +216,11 @@ describe("Originalset Spotcheck 2026-05-15 Ambush/Hidden/Trace Nachtest", () => 
       (action) => action.type === "access_card",
     );
 
+    expect(remoteState.run?.accessedCardId).toBe(advancementNetDamageAssetId);
     expect(remoteState.runner.grip.length).toBe(gripBefore - 1);
+    const lostCards = initial.runner.grip.filter((id) => !remoteState.runner.grip.includes(id));
+    expect(lostCards).toHaveLength(1);
+    expect(remoteState.runner.heap.slice(initial.runner.heap.length)).toEqual(lostCards);
     expect(remoteState.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenZoneAction: "v1919_access_ambush_damage",
       ambushDefinitionId: 560,
@@ -261,8 +265,7 @@ describe("Originalset Spotcheck 2026-05-15 Ambush/Hidden/Trace Nachtest", () => 
       "corp",
       (action) =>
         action.type === "rez_card" &&
-        sourceDefinition(rezzedRemoteState, action) ===
-          560,
+        action.source === rezzedVirusTestSiteId,
     );
     rezzedRemoteState = passRootRezWindowBeforeAccessIfOpen(rezzedRemoteState);
     rezzedRemoteState = apply(
@@ -270,6 +273,8 @@ describe("Originalset Spotcheck 2026-05-15 Ambush/Hidden/Trace Nachtest", () => 
       "runner",
       (action) => action.type === "access_card",
     );
+    expect(rezzedRemoteState.cardInstances[rezzedVirusTestSiteId]!.rezzed).toBe(true);
+    expect(rezzedRemoteState.run?.accessedCardId).toBe(rezzedVirusTestSiteId);
     expect(rezzedRemoteState.runner.grip.length).toBe(rezzedGripBefore - 6);
     expect(rezzedRemoteState.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenZoneAction: "v1919_access_ambush_damage",

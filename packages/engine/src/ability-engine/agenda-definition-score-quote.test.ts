@@ -14,6 +14,9 @@ describe("public agenda definition score-point quote", () => {
         quoteAgendaDefinitionScorePoints(babylon, 3, counters, 2),
       ).toMatchObject({
         complete: true,
+        definitionId: babylon,
+        advancementCounters: counters,
+        effectiveAdvancementRequirement: 3,
         agendaPoints: points,
         bonusAgendaPoints: points - 1,
         minimumAdvancementCountersForRequestedPoints: 5,
@@ -23,6 +26,9 @@ describe("public agenda definition score-point quote", () => {
   it("uses the visible effective difficulty and reaches more than one bonus group", () => {
     expect(quoteAgendaDefinitionScorePoints(babylon, 5, 7, 4)).toMatchObject({
       complete: true,
+      definitionId: babylon,
+      advancementCounters: 7,
+      effectiveAdvancementRequirement: 5,
       agendaPoints: 2,
       minimumAdvancementCountersForRequestedPoints: 11,
     });

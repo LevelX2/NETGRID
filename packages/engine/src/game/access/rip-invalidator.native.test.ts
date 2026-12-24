@@ -39,6 +39,10 @@ it.each([7, 8])(
     const f = invalidatorFixture({ credits });
     const at = openInvalidatorAccess(f);
     expect(at.runner.credits).toBe(credits - 3);
+    expect(at.run?.accessedCardId).toBe(f.agenda);
+    expect(at.run?.attackedServerId).toBe(f.serverId);
+    expect(at.runner.rig.programs).toContain(f.programs[0]);
+    expect(at.cardInstances[f.agenda]!.zone).toEqual({ side: "corp", zone: "serverRoot", serverId: f.serverId });
     const steal = getLegalActions(at, "runner").find(
       (a) => a.type === "steal_agenda",
     );
@@ -47,6 +51,8 @@ it.each([7, 8])(
       expect(steal?.costs).toEqual([{ credits: 5 }]);
       const stolen = apply(at, "runner", (a) => a.actionId === steal?.actionId);
       expect(stolen.runner.scoreArea).toContain(f.agenda);
+      expect(stolen.cardInstances[f.agenda]!.zone).toEqual({ side: "runner", zone: "scoreArea" });
+      expect(stolen.corp.servers.find(({ id }) => id === f.serverId)?.root ?? []).not.toContain(f.agenda);
       expect(stolen.runner.credits).toBe(0);
       replay(f.state, stolen);
       return;
@@ -69,6 +75,8 @@ it.each([7, 8])(
     expect(decline.runner.credits).toBe(9);
     const trashed = apply(at, "runner", (a) => a.actionId === trash.actionId);
     expect(trashed.corp.archives).toContain(f.agenda);
+    expect(trashed.cardInstances[f.agenda]!.zone).toEqual({ side: "corp", zone: "archives" });
+    expect(trashed.corp.servers.find(({ id }) => id === f.serverId)?.root ?? []).not.toContain(f.agenda);
     expect(trashed.runner.scoreArea).not.toContain(f.agenda);
     expect(trashed.runner.credits).toBe(9); // Brazen AI's printed non-steal reward survives the real trash.
     for (const side of ["runner", "corp"] as const) {
@@ -83,6 +91,7 @@ it.each([7, 8])(
       });
       expect(JSON.stringify(event?.publicPayload)).not.toContain(f.programs[0]);
     }
+    const beforeStale = hashState(trashed);
     const stale = applyAction(trashed, {
       matchId: trashed.matchId,
       side: "runner",
@@ -91,6 +100,7 @@ it.each([7, 8])(
       idempotencyKey: "invalidator-stale",
     });
     expect(stale.ok).toBe(false);
+    expect(hashState(trashed)).toBe(beforeStale);
     replay(f.state, decline);
     replay(f.state, trashed);
   },
@@ -130,6 +140,8 @@ it("does not turn a voluntary refusal or an uninstalled source into a trash perm
 
   const blocked = invalidatorFixture({ credits: 4 });
   const noSource = openInvalidatorAccess(blocked, 0);
+  expect(noSource.runner.grip).toContain(blocked.programs[0]);
+  expect(noSource.runner.rig.programs).not.toContain(blocked.programs[0]);
   expect(offers(noSource)).toHaveLength(0);
   expect(
     getLegalActions(noSource, "runner").some((a) => a.type === "steal_agenda"),

@@ -24,7 +24,9 @@ it("binds two public convoy sources to their actual forts and keeps the inner IC
       .join(","),
   });
   expect(JSON.stringify(payload)).not.toContain(inner);
-  state = applyChoice(state, "corp", "source_" + jorm);
+  const sourceChoice = choices.options.find((option) => option.value === jorm)!;
+  expect(sourceChoice).toBeDefined();
+  state = applyChoice(state, "corp", sourceChoice.id);
   expect(state.pendingChoice?.sourceCardInstanceId).toBe(jorm);
   state = applyChoice(state, "corp", "decline");
   expect(state.pendingChoice?.sourceCardInstanceId).toBe(other);
@@ -35,11 +37,18 @@ it("binds two public convoy sources to their actual forts and keeps the inner IC
 it("moves Jormungand and only the nearest inner ICE, preserves rez, and repairs all strain", () => {
   let { state, start, jorm, inner } = jormungandFixture();
   expect(state.pendingChoice?.source).toBe("corp.start_ice_convoy");
-  state = applyChoice(state, "corp", "convoy_hq_pair");
+  const pair = state.pendingChoice!.options.find((option) => option.id === "convoy_hq_pair")!;
+  expect(pair).toBeDefined();
+  const before = state.corp.credits;
+  state = applyChoice(state, "corp", pair.id);
+  expect(state.corp.credits).toBe(before);
   expect(state.corp.servers.find(({ id }) => id === "hq")!.ice).toEqual([
     inner,
     jorm,
   ]);
+  expect(state.corp.servers.find(({ id }) => id === "rd")!.ice).toEqual([]);
+  expect(state.cardInstances[jorm]?.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "hq" });
+  expect(state.cardInstances[inner]?.zone).toEqual({ side: "corp", zone: "serverIce", serverId: "hq" });
   expect(state.cardInstances[jorm]?.rezzed).toBe(true);
   expect(state.cardInstances[inner]?.rezzed).toBe(false);
   expect(state.cardInstances[jorm]?.counters?.strain).toBe(4);

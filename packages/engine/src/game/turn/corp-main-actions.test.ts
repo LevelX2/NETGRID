@@ -101,6 +101,7 @@ describe("corp main action generation", () => {
     const state = minimalCorpMainState("arch-53-corp-action-debt");
     state.corp.clicks = 3;
 
+    const before = structuredClone(state);
     const actions = buildCorpMainActions(
       testCorpMainHost(state, {
         corpActionDebtPending: () => 2,
@@ -110,6 +111,8 @@ describe("corp main action generation", () => {
     expect(actions.map((candidate) => candidate.actionId)).toEqual([
       "ca",
     ]);
+    expect(actions[0]?.costs).toEqual([{ clicks: 1 }]);
+    expect(state).toEqual(before);
     expect(actions[0]?.payload).toMatchObject({
       actionDebtPaid: 1,
       corpActionDebtTotalBefore: 2,

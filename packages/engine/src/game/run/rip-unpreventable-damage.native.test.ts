@@ -86,6 +86,11 @@ function runnerReady(
 function encounter(state: GameState, definitionId: number): GameState {
   const next = encounterIce(state, "rd", definitionId);
   expect(next.run?.phase).toBe("encounter_ice");
+  const installedIce = state.corp.servers.find(({ id }) => id === "rd")!.ice[0]!;
+  expect(next.run?.attackedServerId).toBe("rd");
+  expect(next.run?.position).toEqual({ kind: "ice", serverId: "rd", iceIndex: 0 });
+  expect(next.run?.encounteredIceId).toBe(installedIce);
+  expect(next.cardInstances[installedIce]!.definitionId).toBe(definitionId);
   expect(validateGameState(next)).toEqual({ ok: true, errors: [] });
   return next;
 }

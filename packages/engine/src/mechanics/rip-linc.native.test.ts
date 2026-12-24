@@ -44,6 +44,8 @@ function replay(before: GameState, after: GameState) {
 
 it("lets exactly one point of a four-point packet through, spends three, then refreshes at the next turn", () => {
   const f = lincCorpFixture();
+  expect(f.corp.runner.rig.resources).toContain(f.source);
+  expect(f.corp.runnerFirstTakenDamagePoints).toBeUndefined();
   const result = apply(f.corp, "corp", operation(f.earth));
   expect(result.runner.grip).toHaveLength(f.corp.runner.grip.length - 1);
   expect(result.pendingChoice).toBeUndefined();
@@ -54,6 +56,7 @@ it("lets exactly one point of a four-point packet through, spends three, then re
     });
   }
   const exhausted = apply(result, "corp", solo(f.solo));
+  expect(exhausted.runner.grip).toHaveLength(result.runner.grip.length - 1);
   expect(receipt(exhausted)?.damageAmount).toBe(1);
   expect(receipt(exhausted)?.automaticDamagePrevention).toBeUndefined();
   let runner = apply(exhausted, "corp", (a) => a.type === "end_turn");
@@ -66,8 +69,10 @@ it("lets exactly one point of a four-point packet through, spends three, then re
     );
   const corp = toCorpTurnFromRunnerMain(runner);
   const first = apply(corp, "corp", solo(f.solo));
+  expect(first.runner.grip).toHaveLength(corp.runner.grip.length - 1);
   expect(receipt(first)?.damageAmount).toBe(1);
   const second = apply(first, "corp", solo(f.solo));
+  expect(second.runner.grip).toEqual(first.runner.grip);
   expect(receipt(second)).toMatchObject({
     automaticDamagePrevention: "1299:meat:1:2:0",
     damageAmount: 0,

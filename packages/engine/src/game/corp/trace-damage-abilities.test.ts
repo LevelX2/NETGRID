@@ -397,6 +397,24 @@ describe("corp trace/damage activated abilities", () => {
     ).toBe(false);
   });
 
+  it("does not execute an agenda ability from the Runner score area", () => {
+    const source = "netwatch" as CardInstanceId;
+    const action = activatedAction(source);
+    const { host, calls } = makeHost({
+      legalAction: action,
+      scoreArea: ["private", "on_call", "kali"] as CardInstanceId[],
+      instances: {
+        netwatch: { ...instance(source, 419, { side: "runner", zone: "scoreArea" }), controller: "runner" },
+      },
+    });
+    const before = structuredClone(host.state);
+    const payload = structuredClone(action.payload);
+    expect(handleCorpTraceDamageActivatedAbility(host)).toEqual({ handled: false });
+    expect(calls.resolved).toBe(0);
+    expect(host.state).toEqual(before);
+    expect(action.payload).toEqual(payload);
+  });
+
   it("rejects stale revalidation when the existing runtime callback fails", () => {
     const action = activatedAction("on_call" as CardInstanceId);
     const { host } = makeHost({ legalAction: action, resolveResult: false });

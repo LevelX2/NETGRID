@@ -63,7 +63,20 @@ it("draws three and puts any two distinct HQ cards on top in selected order with
   const r = choose(s, [f.two, f.one]);
   if (!r.ok) throw Error(r.error.message);
   expect(r.state.corp.rd.slice(0, 3)).toEqual([f.two, f.one, f.top[3]]);
-  expect(r.state.corp.hq).not.toContain(f.one);
+  expect(r.state.corp.hq).toEqual(s.corp.hq.filter((id) => id !== f.one && id !== f.two));
+  const action = getLegalActions(s, "corp").find((a) => a.type === "resolve_choice")!;
+  const before = hashState(s);
+  expect(applyAction(s, {
+    matchId: s.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: s.stateVersion,
+    selectedChoices: {
+      choiceId: s.pendingChoice!.choiceId,
+      selectedOptionIds: [s.pendingChoice!.options.find((o) => o.value === f.one)!.id, `card_${f.top[3]}`],
+    },
+  }).ok).toBe(false);
+  expect(hashState(s)).toBe(before);
   expect(r.state.randomCounter).toBe(f.state.randomCounter);
   for (const side of ["corp", "runner"] as const) {
     const events = getPlayerView(r.state, side).publicEvents.slice(-2);

@@ -37,18 +37,24 @@ describe.each(["real-flow-11", "real-flow-29", "real-flow-47"])(
         actionOfType(corpMainActions, "gain_credit"),
       );
       const creditsBefore = state.corp.credits;
+      const eventsBefore = state.eventLog.length;
       state = applyPlayerAction(state, firstCreditAction);
       expect(state.corp).toMatchObject({
         credits: creditsBefore + 1,
         clicks: 2,
       });
 
+      expect(state.eventLog).toHaveLength(eventsBefore + 1);
+      expect(state.eventLog.at(-1)?.publicPayload.actionType).toBe("gain_credit");
+      expect(state.eventLog.at(-1)?.stateVersionAfter).toBe(state.stateVersion);
       state = applyType(state, "corp", "gain_credit");
+      const beforeRetry = structuredClone(state);
       const staleRetry = applyAction(state, firstCreditAction);
       expect(staleRetry).toMatchObject({
         ok: false,
         error: { code: "ERR_STALE_STATE" },
       });
+      expect(state).toEqual(beforeRetry);
 
       state = applyType(state, "corp", "gain_credit");
       expect(

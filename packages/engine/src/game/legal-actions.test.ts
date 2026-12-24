@@ -14,9 +14,29 @@ describe("game legal-actions facade", () => {
       setupMode: "completed",
     });
 
-    expect(legalActionsFor(state, "corp")).toEqual(
-      engineGetLegalActions(state, "corp"),
-    );
+    const before = structuredClone(state);
+    const offers = legalActionsFor(state, "corp");
+    expect(offers).toEqual(engineGetLegalActions(state, "corp"));
+    expect(legalActionsFor(state, "runner").some(action => action.type === "mandatory_draw")).toBe(false);
+    const offered = offers.find(action => action.type === "mandatory_draw");
+    if (!offered) throw new Error("Missing Corp mandatory draw offer");
+    expect(offered.side).toBe("corp");
+    expect(offered.expiresAtStateVersion).toBe(state.stateVersion);
+    expect(state).toEqual(before);
+    const action = {
+      matchId: state.matchId, side: offered.side, actionId: offered.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    };
+    const wrongSide = applyAction(state, { ...action, side: "runner" });
+    expect(wrongSide).toMatchObject({ ok: false, error: { code: "ERR_WRONG_SIDE" } });
+    expect(wrongSide.state).toEqual(before);
+
+    const result = applyAction(state, action);
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.state.corp.hq).toEqual([...before.corp.hq, before.corp.rd[0]]);
+    expect(result.state.corp.rd).toEqual(before.corp.rd.slice(1));
+    expect(result.state.stateVersion).toBe(before.stateVersion + 1);
+    expect(state).toEqual(before);
   });
 
   it("matches the public Engine API for a Runner main-action window without initializing turn flags", () => {

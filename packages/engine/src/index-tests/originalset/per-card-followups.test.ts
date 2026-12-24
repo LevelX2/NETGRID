@@ -911,8 +911,11 @@ describe("Originalset Spotcheck 2026-05-15 Ramming/Galveston Nachtest", () => {
       (option) => option.value === targetProgramId,
     )?.id;
     expect(optionId).toBeDefined();
+    const beforeChoice = state;
     state = applyChoice(state, "runner", String(optionId));
     expect(state.runner.grip).toContain(targetProgramId);
+    expect(state.runner.stack.slice().sort()).toEqual(beforeChoice.runner.stack.filter((id) => id !== targetProgramId).sort());
+    expect(getLegalActions(state, "runner").some((a) => a.type === "activated_card_ability" && a.source === shortCircuitId)).toBe(true);
     if (shortCircuitId) {
       expect(state.runner.rig.resources).toContain(shortCircuitId);
       expect(state.runner.heap).not.toContain(shortCircuitId);
@@ -1808,6 +1811,7 @@ describe("Originalset spotcheck 2026-05-15 contacts/datapool follow-up", () => {
       );
       expect(state.runner.heap).toContain(eventId);
       expect(state.runner.grip.length).toBe(gripBefore - 1 + expectedDrawn);
+      expect(state.runner.grip).toEqual([...initial.runner.grip.filter((id) => id !== eventId), ...initial.runner.stack]);
       expect(state.runner.stack).toHaveLength(0);
       expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
         actionType: "play_event",
@@ -3107,12 +3111,13 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
     expect(state.corp.scoreArea).toEqual(
       expect.arrayContaining([firstCfo, secondCfo]),
     );
-    state = applyChoice(
-      state,
-      "corp",
-      String(state.pendingChoice?.options[0]?.id),
-    );
+    const drawn = state.pendingCorpDraw!.drawnCardIds.slice();
+    const selected = state.pendingChoice!.options[0]!;
+    const bottomed = String(selected.value);
+    state = applyChoice(state, "corp", String(selected.id));
     expect(state.corp.hq).toHaveLength(5);
+    expect(state.corp.hq.slice().sort()).toEqual(drawn.filter((id) => id !== bottomed).sort());
+    expect(state.corp.rd.at(-1)).toBe(bottomed);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       strategicPlanningGroupBaseDrawCount: 5,
       strategicPlanningGroupAdditionalDrawCount: 1,

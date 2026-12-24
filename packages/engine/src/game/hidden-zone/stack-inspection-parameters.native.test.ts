@@ -119,6 +119,7 @@ it.each(["install", "activated", "on_play"] as const)(
         beforeStack.slice(0, 4),
       );
       const credits = state.runner.credits;
+      const beforeGrip = [...state.runner.grip];
       const random = state.randomCounter;
       const selected = top.slice(0, maximum);
       state = applyChoices(
@@ -129,7 +130,14 @@ it.each(["install", "activated", "on_play"] as const)(
       expect(state.runner.credits).toBe(
         credits - maximum * variant.costPerTaken,
       );
-      expect(state.runner.grip).toEqual(expect.arrayContaining(selected));
+      expect([...state.runner.grip].sort()).toEqual(
+        [...beforeGrip, ...selected].sort(),
+      );
+      for (const id of selected)
+        expect(state.cardInstances[id]!.zone).toEqual({
+          side: "runner",
+          zone: "grip",
+        });
       expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
         takenCardCount: maximum,
         paidCredits: maximum * variant.costPerTaken,
@@ -138,6 +146,9 @@ it.each(["install", "activated", "on_play"] as const)(
       if (variant.shuffleRemainder) {
         expect(state.pendingChoice).toBeUndefined();
         expect(state.randomCounter).toBeGreaterThan(random);
+        expect([...state.runner.stack].sort()).toEqual(
+          beforeStack.filter((id) => !selected.includes(id)).sort(),
+        );
       } else {
         const remaining = beforeStack
           .slice(0, 4)

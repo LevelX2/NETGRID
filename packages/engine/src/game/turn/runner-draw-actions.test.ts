@@ -1,7 +1,8 @@
 import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGame } from "../create-game";
-import { getLegalActions } from "../../index";
+import { createGameAfterSetup, getLegalActions, applyAction } from "../../index";
+import { toRunnerTurn } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { buildRunnerDrawCardActions } from "./runner-draw-actions";
 import { runnerDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
 
@@ -17,10 +18,7 @@ describe("runner draw main actions", () => {
     });
   });
   it("projects a normal Runner draw as gross and net +1", () => {
-    const state = createGame({
-      seed: "arch-5-runner-draw-normal",
-      setupMode: "completed",
-    });
+    const state = toRunnerTurn(createGameAfterSetup({ seed: "arch-5-runner-draw-normal" }));
 
     const actions = buildRunnerDrawCardActions(state, {
       drawTaxSourceCount: 0,
@@ -48,6 +46,18 @@ describe("runner draw main actions", () => {
         visibleDrawTaxSourceCount: 0,
       },
     });
+    const actual = getLegalActions(state, "runner").find((a) => a.type === "draw_card");
+    expect(actual).toEqual(actions[0]);
+    const drawn = state.runner.stack[0]!;
+    if (!actual) throw new Error("Missing native draw");
+    const result = applyAction(state, {
+      matchId: state.matchId, side: "runner", actionId: actual.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!result.ok) throw new Error(result.error.code);
+    expect(result.state.runner.clicks).toBe(state.runner.clicks - 1);
+    expect(result.state.runner.grip).toEqual([...state.runner.grip, drawn]);
+    expect(result.state.runner.stack).toEqual(state.runner.stack.slice(1));
   });
 
   it("defers City Surveillance decisions until each card is drawn", () => {

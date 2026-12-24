@@ -54,6 +54,7 @@ it("keeps native payments fresh even when a caller changes funding without chang
         (action) => action.type === "advance_card",
       ),
     ).toBe(false);
+    const beforeRejected = structuredClone(state);
     expect(
       applyAction(state, {
         matchId: state.matchId,
@@ -62,6 +63,7 @@ it("keeps native payments fresh even when a caller changes funding without chang
         clientKnownStateVersion: state.stateVersion,
       }).ok,
     ).toBe(false);
+    expect(state).toEqual(beforeRejected);
   });
 });
 

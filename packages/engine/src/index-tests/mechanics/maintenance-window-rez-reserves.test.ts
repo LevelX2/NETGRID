@@ -112,6 +112,9 @@ describe("finite hosted ICE rez reserves", () => {
     );
     if (!result.ok) return;
     expect(result.state.cardInstances[f.ice]!.rezzed).toBe(true);
+    expect(result.state.corp.credits).toBe(0);
+    expect(result.state.corp.archives).toContain(f.station);
+    expect(result.state.cardInstances[f.station!]!.counters?.bit ?? 0).toBe(0);
     expect(result.state.activeSide).toBe("runner");
     expect(result.state.run).toBeUndefined();
     expect(getLegalActions(result.state, "runner").length).toBeGreaterThan(0);
@@ -208,6 +211,8 @@ describe("finite hosted ICE rez reserves", () => {
     expect(state.corp.credits).toBe(0);
     expect(state.cardInstances[f.ice]!.rezzed).toBe(true);
     expect(state.corp.archives).toContain(f.station);
+    expect(state.cardInstances[f.agendas[0]!]!.counters?.bit ?? 0).toBe(0);
+    expect(state.cardInstances[f.station!]!.counters?.bit ?? 0).toBe(0);
     const replay = replayEvents(
       initial,
       state.eventLog.slice(initial.eventLog.length),
@@ -294,6 +299,10 @@ describe("finite hosted ICE rez reserves", () => {
     expect(offered).toBeDefined();
     const price = offered.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
       value = offered.payload!.variableRezValue;
+    const variableRule = cardImplementationForDefinitionId(variable.id)!.variableRez!;
+    expect(variableRule.kind).toBe("x_strength");
+    if (variableRule.kind !== "x_strength") throw Error("fixture must use X strength");
+    expect(price).toBe((variable.rezCost ?? 0) + Number(value) * variableRule.additionalCostPerValue);
     const state = apply(
       f.state,
       "corp",

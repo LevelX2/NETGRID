@@ -374,6 +374,20 @@ describe("Corp post-install whole-fort run quote", () => {
       )?.payload,
     ).not.toHaveProperty("postInstallFortRunQuoteJson");
     const installed = applyInstall(state, action);
+    const afterRunnerView = getPlayerView(installed, "runner");
+    const concealedIce = afterRunnerView.servers.find(
+      (server) => server.id === "hq",
+    )!.ice;
+    expect(concealedIce).toHaveLength(2);
+    for (const card of concealedIce) {
+      expect(card.known).toBe(false);
+      expect(card.definitionId).toBeUndefined();
+      expect(card.effectivePostRezRunQuote).toBeUndefined();
+    }
+    const delivered = JSON.stringify(afterRunnerView);
+    expect(delivered).not.toContain(JSON.stringify(inner));
+    expect(delivered).not.toContain(JSON.stringify(source));
+    expect(delivered).not.toContain("postInstallFortRunQuoteJson");
     expect(
       JSON.stringify(
         installed.eventLog

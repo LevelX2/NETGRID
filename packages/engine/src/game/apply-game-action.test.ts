@@ -23,7 +23,19 @@ describe("game apply-game-action facade", () => {
     });
     const action = mandatoryDrawAction(state);
 
-    expect(applyGameAction(state, action)).toEqual(applyAction(state, action));
+    const result = applyGameAction(state, action);
+    expect(result).toEqual(applyAction(state, action));
+    if (!result.ok) throw new Error(result.error.message);
+    const after = structuredClone(result.state);
+    expect(after.corp.hq).toEqual([...state.corp.hq, state.corp.rd[0]]);
+    expect(after.corp.rd).toEqual(state.corp.rd.slice(1));
+    expect(after.stateVersion).toBe(state.stateVersion + 1);
+
+    // Replaying the same previously legal action cannot draw a second card.
+    const rejected = applyGameAction(result.state, action);
+    expect(rejected).toMatchObject({ ok: false, error: { code: "ERR_STALE_STATE" } });
+    expect(rejected.state).toEqual(after);
+    expect(result.state).toEqual(after);
   });
 
   it("delegates to the configured host exactly once", () => {

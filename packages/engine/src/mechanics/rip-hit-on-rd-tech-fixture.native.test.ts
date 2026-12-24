@@ -60,6 +60,8 @@ it("takes two Tech-bonus accesses in actual R&D order and does not regrant the S
       expect(choice).toBeDefined();
       s = apply(s, "runner", (a) => a.actionId === choice!.actionId);
       expect(s.corp.archives).toContain(f.targetIds[0]);
+      expect(s.cardInstances[f.targetIds[0]!]!.zone).toEqual({ side: "corp", zone: "archives" });
+      expect(s.corp.rd).not.toContain(f.targetIds[0]);
     } else expect(choice).toBeUndefined();
   }
   expect(s.run).toBeUndefined();

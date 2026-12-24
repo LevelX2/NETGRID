@@ -19,9 +19,21 @@ describe("game apply-action core", () => {
     });
     const action = playerActionFor(state, mandatoryDrawLegalAction(state));
 
-    expect(applyAction(state, action)).toEqual(
-      engineApplyAction(state, action),
-    );
+    const before = structuredClone(state);
+    const stale = applyAction(state, { ...action, clientKnownStateVersion: state.stateVersion - 1 });
+    expect(stale).toMatchObject({ ok: false, error: { code: "ERR_STALE_STATE" } });
+    expect(stale.state).toEqual(before);
+    expect(state).toEqual(before);
+
+    const result = applyAction(state, action);
+    expect(result).toEqual(engineApplyAction(state, action));
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.state.corp.hq).toEqual([...before.corp.hq, before.corp.rd[0]]);
+    expect(result.state.corp.rd).toEqual(before.corp.rd.slice(1));
+    expect(result.state.stateVersion).toBe(before.stateVersion + 1);
+    expect(result.event.publicPayload).toMatchObject({ actionType: "mandatory_draw", actor: "corp" });
+    expect(result.stateHash).toBe(hashState(result.state));
+    expect(state).toEqual(before);
   });
 
   it("matches the public Engine API for a simple Runner action", () => {
@@ -35,13 +47,21 @@ describe("game apply-action core", () => {
     const legalAction = getLegalActions(state, "runner").find(
       (action) => action.type === "gain_credit",
     );
-    expect(legalAction).toBeDefined();
-    if (!legalAction) return;
+    if (!legalAction) throw new Error("Missing Runner credit action.");
     const action = playerActionFor(state, legalAction);
 
-    expect(applyAction(state, action)).toEqual(
-      engineApplyAction(state, action),
-    );
+    const before = structuredClone(state);
+    const wrongSide = applyAction(state, { ...action, side: "corp" });
+    expect(wrongSide).toMatchObject({ ok: false, error: { code: "ERR_WRONG_SIDE" } });
+    expect(wrongSide.state).toEqual(before);
+    const result = applyAction(state, action);
+    expect(result).toEqual(engineApplyAction(state, action));
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.state.runner.credits).toBe(before.runner.credits + 1);
+    expect(result.state.runner.clicks).toBe(before.runner.clicks - 1);
+    expect(result.state.corp).toEqual(before.corp);
+    expect(result.state.stateVersion).toBe(before.stateVersion + 1);
+    expect(state).toEqual(before);
   });
 
   it("uses the core host once and preserves EventLog, stateVersion and StateHash timing", () => {

@@ -24,6 +24,9 @@ it.each(
       stealth: funded ? [2, 1, 0] : [0, 0, 0],
     });
     expect(f.encounter.corp.credits).toBe(0);
+    expect(f.encounter.run?.encounteredIceId).toBe(f.ice);
+    expect(f.encounter.cardInstances[f.ice]?.definitionId).toBe(poodle);
+    expect(f.stealthSources.map((id) => cardCounterAmount(f.encounter, id, "bit"))).toEqual(funded ? [2, 1, 0] : [0, 0, 0]);
     for (const side of ["corp", "runner"] as const) {
       const shown = getPlayerView(f.encounter, side);
       if (side === "runner")
@@ -41,6 +44,7 @@ it.each(
       (a) => a.type === "continue_run",
     );
     expect(after.runner.credits).toBe(0);
+    expect(after.runner.rig.programs).toEqual(f.encounter.runner.rig.programs);
     expect(
       f.stealthSources.map((id) => cardCounterAmount(after, id, "bit")),
     ).toEqual(funded ? [1, 0, 0] : [0, 0, 0]);

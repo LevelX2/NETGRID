@@ -64,6 +64,8 @@ it("plays only the top Prep, derives its normal server targets, removes it and r
   expect(getPlayerView(selected, "corp").pendingChoice).toBeUndefined();
   const after = applyChoice(selected, "runner", f.aster);
   expect(after.runner.rig.hardware).toContain(f.aster);
+  expect(after.runner.stack).not.toContain(f.aster);
+  expect(after.cardInstances[f.aster]!.zone).toEqual({ side: "runner", zone: "rig" });
   expect(after.runner.credits).toBe(0);
   expect(after.specialZones?.removedFromGame).toContain(f.event);
   const finished = finishFreshlyRiggedRun(after);

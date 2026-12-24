@@ -1,6 +1,8 @@
 import type { GameState, LegalAction, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
+  applyAction,
+  getLegalActions,
   getPlayerView,
   hashGameState,
   replayEvents,
@@ -82,17 +84,33 @@ describe("Bizarre Encryption Scheme activation (SP-745)", () => {
       );
       expect(state.corp.archives).toContain(fixture.sourceId);
       expect(state.run?.runDurationEffects?.length ?? 0).toBe(rezzed ? 1 : 0);
-      state = act(state, "runner", (action) => action.type === "access_card");
+      const agendaAccess = getLegalActions(state, "runner").find((action) => action.type === "access_card")!;
+      expect(agendaAccess).toBeDefined();
+      state = act(state, "runner", (action) => action.actionId === agendaAccess.actionId);
       expect(state.run?.accessedCardId).toBe(fixture.agendaId);
       state = act(state, "runner", (action) => action.type === "steal_agenda");
       if (rezzed) {
         expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
         expect(state.winner).toBeNull();
         expect(state.delayedAccessEffects).toHaveLength(1);
+        expect(state.runner.scoreArea).not.toContain(fixture.agendaId);
+        expect(state.cardInstances[fixture.agendaId]!.zone).toEqual({ side: "corp", zone: "serverRoot", serverId: "r1" });
+        expect(state.run).toBeUndefined();
+        expect(getLegalActions(state, "runner").some((action) => action.type === "access_card" || action.type === "steal_agenda")).toBe(false);
+        const afterReplacement = hashGameState(state);
+        expect(applyAction(state, {
+          matchId: state.matchId,
+          side: "runner",
+          actionId: agendaAccess.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          idempotencyKey: "extra-access-after-replacement",
+        }).ok).toBe(false);
+        expect(hashGameState(state)).toBe(afterReplacement);
         expect(
           state.corp.servers.find((server) => server.id === "r1")?.root,
         ).toContain(fixture.agendaId);
         state = startAccess(state);
+        expect(state.run?.attackedServerId).toBe("r1");
         state = act(state, "runner", (action) => action.type === "access_card");
         expect(state.run?.accessedCardId).toBe(fixture.agendaId);
         expect(state.run?.runDurationEffects?.length ?? 0).toBe(0);
@@ -105,7 +123,9 @@ describe("Bizarre Encryption Scheme activation (SP-745)", () => {
         expect(state.delayedAccessEffects?.length ?? 0).toBe(0);
       }
       expect(getPlayerView(state, "runner").own.agendaPoints).toBe(8);
-      expect(state.runner.scoreArea).toContain(fixture.agendaId);
+      expect(state.runner.scoreArea.filter((id) => id === fixture.agendaId)).toHaveLength(1);
+      expect(state.cardInstances[fixture.agendaId]!.zone).toEqual({ side: "runner", zone: "scoreArea" });
+      expect(state.corp.servers.find(({ id }) => id === "r1")?.root ?? []).not.toContain(fixture.agendaId);
       expect(state.winner).toBe("runner");
       const replay = replayEvents(
         initial,

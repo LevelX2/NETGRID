@@ -81,9 +81,11 @@ it("returns hardware lost to Corp mass trash and WuTech's own leave-play trigger
   expect(prevented.runner.rig.hardware).toEqual(
     expect.arrayContaining(protectedCase.installed),
   );
-  expect(prevented.runner.grip).not.toEqual(
-    expect.arrayContaining(protectedCase.installed),
-  );
+  for (const id of protectedCase.installed) {
+    expect(prevented.runner.grip).not.toContain(id);
+    expect(prevented.runner.heap).not.toContain(id);
+    expect(prevented.cardInstances[id]!.zone).toEqual({ side: "runner", zone: "rig" });
+  }
   expect(
     getPlayerView(prevented, "corp").publicEvents.at(-1)?.publicPayload
       .resolvedEffects,

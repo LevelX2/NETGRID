@@ -51,6 +51,17 @@ it.each([0, 1, 2, 3, 5])(
       expect(after.runner.clicks).toBe(state.runner.clicks - 1);
       expect(after.runner.heap).toContain(source);
       expect(after.runner.rig.resources).not.toContain(source);
+      expect(after.cardInstances[source]?.zone).toEqual({ side: "runner", zone: "heap" });
+      const afterHash = hashState(after);
+      expect(
+        applyAction(after, {
+          matchId: after.matchId,
+          side: "runner",
+          actionId: action.actionId,
+          clientKnownStateVersion: after.stateVersion,
+        }).ok,
+      ).toBe(false);
+      expect(hashState(after)).toBe(afterHash);
       for (const side of ["corp", "runner"] as const) {
         expect(
           getPlayerView(after, side).publicEvents.at(-1)?.publicPayload,

@@ -10,5 +10,7 @@ describe("counter thresholds", () => {
     expect(counterAmountMeetsThreshold(1, 2)).toBe(false);
     expect(counterThresholdDeactivated(3, 2, 2)).toBe(false);
     expect(counterThresholdDeactivated(2, 1, 2)).toBe(true);
+    expect(counterThresholdDeactivated(1, 0, 2)).toBe(false);
+    expect(counterThresholdDeactivated(1, 2, 2)).toBe(false);
   });
 });

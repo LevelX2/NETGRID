@@ -66,6 +66,9 @@ describe("Mailbox Zero", () => {
     expect(state.cardInstances[f.second]!.maintenance).not.toBe(true);
     expect(state.runner.grip).toHaveLength(grip + 3);
     expect(state.runner.stack).toHaveLength(stack - 3);
+    const firstDraw = before.runner.stack.filter((id) => !state.runner.stack.includes(id));
+    expect(firstDraw).toHaveLength(3);
+    expect(state.runner.grip).toEqual([...before.runner.grip, ...firstDraw]);
     expect(getPlayerView(state, "runner").own.maxHandSize).toBe(handSize - 1);
     expect(
       getLegalActions(state, "runner").some(
@@ -90,11 +93,15 @@ describe("Mailbox Zero", () => {
       getPlayerView(state, "corp").publicEvents,
     );
     for (const id of drawn) expect(publicEvents).not.toContain(id);
+    const beforeSecond = state;
     state = apply(
       state,
       "runner",
       (a) => a.type === "activated_card_ability" && a.source === f.first,
     );
+    const secondDraw = beforeSecond.runner.stack.filter((id) => !state.runner.stack.includes(id));
+    expect(secondDraw).toHaveLength(3);
+    expect(state.runner.grip).toEqual([...beforeSecond.runner.grip, ...secondDraw]);
     expect(state.cardInstances[f.first]!.maintenance).toBe(true);
     expect(state.runner.grip).toHaveLength(grip + 6);
     const replay = replayEvents(

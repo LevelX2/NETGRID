@@ -604,6 +604,13 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       591,
     );
     addRezzedCorpRootForTest(state, SHOCK_TREATMENT, "r1", "shock");
+    let belowThreshold = structuredClone(state);
+    belowThreshold.runner.tags = 3;
+    belowThreshold = apply(belowThreshold, "runner", (a) => a.type === "start_run" && a.payload?.serverId === "r1");
+    belowThreshold = passRootRezWindowBeforeAccessIfOpen(belowThreshold);
+    belowThreshold = apply(belowThreshold, "runner", (a) => a.type === "access_card");
+    expect(belowThreshold.runner.rig.hardware).toContain(hardwareId);
+    expect(belowThreshold.runner.rig.programs).toEqual(expect.arrayContaining([firstProgramId, secondProgramId]));
 
     state = apply(
       state,
@@ -805,9 +812,8 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       ),
     ).toBe(true);
     expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
-    expect(state.corp.hq).not.toEqual(
-      expect.arrayContaining([baseDrawId, extraDrawId]),
-    );
+    expect(state.corp.hq).not.toContain(baseDrawId);
+    expect(state.corp.hq).not.toContain(extraDrawId);
     expect(state.corp.hq.length).toBe(hqBefore);
     expect(state.corp.rd.length).toBe(rdBefore - 2);
     expect(state.specialZones?.setAside).toEqual(

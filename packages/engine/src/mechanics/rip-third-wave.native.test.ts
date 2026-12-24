@@ -92,6 +92,8 @@ describe("Repeat Intrusion Patterns third wave", () => {
       (a) => a.source === id && a.abilityRef !== undefined,
     );
     expect(result.corp.hq).toContain(bottom);
+    expect(result.corp.rd).toEqual(rezzed.corp.rd.slice(0, -1));
+    expect(getPlayerView(result, "corp").own.gripOrHq.find((card) => card.instanceId === bottom)?.definitionId).toBe(rezzed.cardInstances[bottom]!.definitionId);
     expect(result.corp.rd[0]).toBe(top);
     expect(result.corp.clicks).toBe(rezzed.corp.clicks - 1);
     expect(

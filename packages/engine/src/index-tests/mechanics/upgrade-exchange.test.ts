@@ -44,11 +44,29 @@ it("exchanges the last card without replacing its fort; ordinary upgrades stay u
   expect(JSON.stringify(state.eventLog.at(-1)!.publicPayload)).not.toContain(
     f.targets[0]!,
   );
-  state = choose(state, f.targets[0]);
+  const target = f.targets[0]!;
+  expect(state.corp.rd).toContain(target);
+  expect(state.corp.servers.find((s) => s.id === f.server)?.root).toEqual([f.predecessor]);
+  const resolving = offered(state, "corp", (a) => a.type === "resolve_choice");
+  const option = state.pendingChoice!.options.find((o) => o.value === target)!;
+  const beforeForeign = hashState(state);
+  const foreign = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId: resolving.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: [option.id] },
+  });
+  expect(foreign.ok).toBe(false);
+  expect(hashState(state)).toBe(beforeForeign);
+  state = choose(state, target);
   expect(state.corp.servers.find((s) => s.id === f.server)?.root).toEqual([
     f.targets[0],
   ]);
   expect(state.corp.archives).toContain(f.predecessor);
+  expect(state.corp.rd).not.toContain(target);
+  expect(state.cardInstances[target]?.zone).toEqual({ side: "corp", zone: "serverRoot", serverId: f.server });
+  expect(state.cardInstances[f.predecessor]?.zone).toEqual({ side: "corp", zone: "archives" });
   expect(state.cardInstances[f.targets[0]!]!.rezzed).toBe(false);
   expect(state.cardInstances[f.targets[0]!]!.selectedSubtype).toBeUndefined();
   expect(

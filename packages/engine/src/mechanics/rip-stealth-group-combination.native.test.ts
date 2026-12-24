@@ -25,17 +25,16 @@ it("uses up Cloak in a real run, refreshes it with Soft Reset, and only then can
   };
   const exhaust = (start: typeof s) => {
     let run = start;
-    for (let i = 0; i < 2; i++)
-      run = apply(
-        run,
-        "runner",
-        (a) => a.type === "pump_breaker" && a.source === f.breaker,
-      );
-    return apply(
-      run,
-      "runner",
-      (a) => a.type === "break_subroutine" && a.source === f.breaker,
-    );
+    for (const type of ["pump_breaker", "pump_breaker", "break_subroutine"] as const) {
+      const bit = cardCounterAmount(run, f.stealthSources[0]!, "bit");
+      const pool = run.runner.credits;
+      const badPublicity = run.run?.badPublicityCredits;
+      run = apply(run, "runner", (a) => a.type === type && a.source === f.breaker);
+      expect(cardCounterAmount(run, f.stealthSources[0]!, "bit")).toBe(bit - 1);
+      expect(run.runner.credits).toBe(pool);
+      expect(run.run?.badPublicityCredits).toBe(badPublicity);
+    }
+    return run;
   };
   const firstBreak = exhaust(s);
   const passed = apply(firstBreak, "runner", (a) => a.type === "continue_run");

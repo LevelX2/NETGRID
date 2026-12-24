@@ -28,6 +28,8 @@ describe("Juniper Samurai encounter snapshot", () => {
       addRigCard(setup.state, 48, "excluded-resource");
       const f = enterJuniper(setup);
       const x = Math.floor(count / 2);
+      expect(f.state.run?.encounteredIceId).toBe(f.ice);
+      expect(f.state.timingPoint).toBe("run.encounter_ice");
       expect(f.state.pendingChoice).toBeUndefined();
       expect(f.state.run!.encounterInstalledCardSnapshot).toMatchObject({
         installedCount: count,

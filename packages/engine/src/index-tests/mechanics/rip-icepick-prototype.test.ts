@@ -15,6 +15,9 @@ import {
 
 it("installs for zero and grants one real credit through the common installed lifecycle", () => {
   const { state, source, next } = icepickInstallFixture();
+  const offer = getLegalActions(state, "runner").find((a) => a.type === "install_card" && a.source === source)!;
+  expect(offer.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(0);
+  expect(next.runner.clicks).toBe(state.runner.clicks - 1);
   expect(next.runner.credits).toBe(1);
   expect(next.runner.memoryUsed).toBe(state.runner.memoryUsed + 1);
   expect(next.runner.rig.programs).toContain(source);
