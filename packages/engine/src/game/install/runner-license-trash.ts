@@ -5,6 +5,7 @@ import {
 } from "@netgrid/shared";
 import { installFreeGripHardwareFromLicense } from "./install-card";
 import type { InstallCardHost } from "./install-card";
+import { runnerInstallAgendaCostPayable } from "./runner-install-agenda-cost";
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
 import { recordLicensedActionDebt } from "../run/runner-license-encounter-break";
 import { offerLicenseArchivesShuffle } from "./runner-rd-trash-license";
@@ -43,7 +44,8 @@ function freeLicenseHardwareTargets(state: GameState) {
     return (
       definition.type === "hardware" &&
       definition.installCost != null &&
-      runnerInstallCapabilitiesMet(state, definition)
+      runnerInstallCapabilitiesMet(state, definition) &&
+      runnerInstallAgendaCostPayable(state, id)
     );
   });
 }

@@ -8,7 +8,7 @@ import { discardHandCard } from "../state/zone-mutation";
 import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
-import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import type {
@@ -31,6 +31,8 @@ import {
   completeRunnerProgramRigInstall,
   type RunnerProgramInstallInstancePatch,
 } from "../install/runner-rig-install-finalization";
+import { runnerInstallAgendaPayment } from "../install/runner-install-agenda-cost";
+import { spendAgendaPointFromScoredCard } from "./runtime-bootstrap-support";
 import * as nonSearchMemory from "../install/nonsearch-program-install-memory";
 
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
@@ -1096,6 +1098,15 @@ export function createHiddenZoneNonSearchRuntime(
       throw new Error(
         "Der Runner kann die Installationskosten nicht bezahlen.",
       );
+    const agendaPayment = runnerInstallAgendaPayment(state, cardId);
+    if (agendaPayment) {
+      spendAgendaPointFromScoredCard(state, agendaPayment.spentAgendaCardId);
+      legalAction.payload = {
+        ...(legalAction.payload ?? {}),
+        ...agendaPayment,
+        agendaPointCostPaid: agendaPayment.installAgendaPointCost,
+      };
+    }
     if (runnerPaid > 0) deps.spendCredits(state, "runner", runnerPaid);
     const origin = captureRunnerInstallationOrigin(state, cardId);
     deps.removeFromAllZones(state, cardId);

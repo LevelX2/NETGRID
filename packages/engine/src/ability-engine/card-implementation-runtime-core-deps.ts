@@ -36,7 +36,10 @@ export type CardImplementationRuntimeCoreDependencies = {
     action: LegalAction,
     amount: number,
   ) => void;
-  signedActivatedRunRoutes?: (state: GameState) => Array<{
+  signedActivatedRunRoutes?: (
+    state: GameState,
+    activationCredits: number,
+  ) => Array<{
     serverId: Exclude<ServerId, "new_remote">;
     serverLabel: string;
     serverKind: "hq" | "rd" | "archives" | "remote";
@@ -147,6 +150,7 @@ export type CardImplementationRuntimeCoreDependencies = {
     damageType: Extract<DamageType, "meat" | "net" | "core">,
     amount: number,
     sourceController: Side,
+    sourceCardId?: CardInstanceId,
   ) => CardEffectDamageResult;
   unpreventableDamageRunner: (
     state: GameState,

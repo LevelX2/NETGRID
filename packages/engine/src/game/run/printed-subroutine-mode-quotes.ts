@@ -6,6 +6,7 @@ import type {
 } from "@netgrid/shared";
 import { loseRunnerActions } from "../state/economy-mutation";
 import { normalMaintenanceRepairCost } from "../../mechanics/maintenance-repair";
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { projectPrintedSubroutineModeCost } from "./printed-subroutine-mode-cost";
 import {
   definitionFor,
@@ -30,10 +31,12 @@ export function printedSubroutineModeOutcomeQuote(
   sourceId: CardInstanceId,
   mode: NonNullable<SubroutineDefinition["modes"]>[number],
 ): VisiblePrintedSubroutineModeOutcomeQuote {
-  const server = state.corp.servers.find((candidate) =>
-    candidate.ice.includes(sourceId),
-  );
-  if (!server || state.run?.encounteredIceId !== sourceId)
+  const serverIce =
+    state.corp.servers.find((candidate) => candidate.ice.includes(sourceId))
+      ?.ice ??
+    // An ICE encountered from HQ comes after the last ICE of the fort.
+    (isCurrentTemporaryIceEncounter(state, sourceId) ? [sourceId] : undefined);
+  if (!serverIce || state.run?.encounteredIceId !== sourceId)
     throw Error("printed_mode_outcome_source_missing");
   // The actual action drains automatic cost income before offering a trace
   // bid. Use that same rule path and a receipt sink, not a fabricated action.
@@ -41,8 +44,8 @@ export function printedSubroutineModeOutcomeQuote(
   const incomeComplete =
     !projected.pendingMaintenanceEntryCreditRewards &&
     !projected.pendingCorpCreditGainReplacement;
-  const followingIce = server.ice
-    .slice(0, server.ice.indexOf(sourceId))
+  const followingIce = serverIce
+    .slice(0, serverIce.indexOf(sourceId))
     .filter(
       (id) =>
         projected.cardInstances[id]?.rezzed &&

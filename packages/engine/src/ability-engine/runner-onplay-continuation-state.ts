@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../mechanics/played-runner-prep-source";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
@@ -19,7 +20,7 @@ export function runnerOnPlayBinding(state: GameState) {
     source.definitionId !== pending.sourceDefinitionId ||
     source.owner !== "runner" ||
     source.controller !== "runner" ||
-    !state.runner.heap.includes(source.instanceId) ||
+    !isPlayedRunnerPrepSource(state, source.instanceId) ||
     pending.turnSerial !== state.turnSerial ||
     pending.originAction.type !== "play_event" ||
     pending.originAction.side !== "runner" ||

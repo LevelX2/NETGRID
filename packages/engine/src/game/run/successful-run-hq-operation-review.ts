@@ -1,5 +1,5 @@
 import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
-import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
+import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import type {
   CardInstanceId,
   ChoiceRequest,

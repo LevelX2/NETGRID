@@ -86,9 +86,12 @@ Tests im betroffenen Bereich auf eine geänderte Ursache prüfen.
 ## Zufallspartien der Engine
 
 `tests/cards/random-play/random-play.test.ts` spielt reproduzierbare
-Zufallspartien mit den Standarddecks. Jede angebotene Aktion muss ausführbar
-sein, eine Seite muss immer handeln können, und das Replay muss denselben
-StateHash liefern. Die Meldung nennt Partienummer, Decks und StateVersion.
+Zufallspartien, jeweils mit den Standarddecks und mit gemischten Decks. Ein
+gemischtes Deck tauscht etwa die Hälfte eines Standarddecks gegen andere
+Karten aus, vor allem gegen solche, die kein Standarddeck enthält. Jede
+angebotene Aktion muss ausführbar sein, eine Seite muss immer handeln können,
+und das Replay muss denselben StateHash liefern. Die Meldung nennt
+Partienummer, Decks und StateVersion; gemischte Decks enden auf `-mixed`.
 Eine einzelne Partie wiederholt `NETGRID_RANDOM_PLAY_FIRST=<Nummer>` mit
 `NETGRID_RANDOM_PLAY_GAMES=1`. Eine größere Zahl erweitert die Suche und ist
 ein breiter Lauf im Sinne der [Prüftiefe](#prüftiefe-wählen).
