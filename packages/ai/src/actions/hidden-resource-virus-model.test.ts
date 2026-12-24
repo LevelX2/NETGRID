@@ -33,16 +33,21 @@ describe("projectHiddenResourceVirusModel", () => {
       action({ hiddenResourceAvailable: 1, hiddenResourceRequired: 9 }),
     );
 
-    expect(first?.hiddenResource).toEqual(second?.hiddenResource);
+    // All supplied differences are opponent-private; no output field may distinguish them.
+    expect(first).toEqual(second);
     expect(first?.hiddenResource).toMatchObject({
       perspective: "hidden_info_blocked",
       sufficiency: "unknown",
       opponentIdentityPreserved: true,
     });
-    const encoded = JSON.stringify(first);
-    expect(encoded).not.toContain("secret-");
-    for (const id of [firstDefinitionId, secondDefinitionId]) {
-      expect(encoded).not.toContain(String(id));
+    for (const model of [first, second]) {
+      expect(model?.hiddenResource?.available).toBeUndefined();
+      expect(model?.hiddenResource?.required).toBeUndefined();
+      const encoded = JSON.stringify(model);
+      expect(encoded).not.toContain("secret-");
+      for (const id of [firstDefinitionId, secondDefinitionId]) {
+        expect(encoded).not.toContain(String(id));
+      }
     }
   });
 

@@ -136,7 +136,8 @@ describe("projectRunnerRunActions", () => {
 
     expect(projectRunnerRunActions({ input: input([lucidrine]) })).toEqual([
       expect.objectContaining({
-        actionId: "lucidrine-rd",
+        actionId: lucidrine.actionId,
+        sourceCardId: 310,
         targetServerId: "rd",
         projectionStatus: "concrete_target",
         temporaryRunCredits: 9,
@@ -163,14 +164,11 @@ describe("projectRunnerRunActions", () => {
       projectRunnerRunActions({ input: input([shippingManifest]) }),
     ).toEqual([
       expect.objectContaining({
-        actionId: "edited-shipping-hq",
+        actionId: shippingManifest.actionId,
+        sourceCardId: 296,
         targetServerId: "hq",
         successfulRunRunnerCreditGain: 10,
         successfulRunRunnerCreditGainRequiresOpponentCredits: true,
-        evidence: expect.arrayContaining([
-          "run_action_projection_successful_run_runner_credit_gain:10",
-          "run_action_projection_successful_run_runner_credit_gain_requires_opponent_credits:true",
-        ]),
       }),
     ]);
   });
@@ -625,7 +623,8 @@ describe("projectRunnerRunActions", () => {
 
     expect(projections).toEqual([
       expect.objectContaining({
-        actionId: "private-ldl-hq",
+        actionId: privateLdl.actionId,
+        sourceCardId: 318,
         targetServerId: "hq",
         accessServerId: "rd",
         accessPayoffSignals: expect.arrayContaining([

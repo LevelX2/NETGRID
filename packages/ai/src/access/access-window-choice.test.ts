@@ -36,6 +36,7 @@ describe("access window choice", () => {
     expect(projection).toMatchObject({
       source: "access_window",
       serverId: "r1",
+      knownRootDefinitionId: 534,
       target: "asset",
       intendedAccessAction: "trash",
       projections: [
@@ -61,13 +62,13 @@ describe("access window choice", () => {
         finitePoolValueRemaining: 0,
       }),
     ).toMatchObject({
+      knownRootDefinitionId: 588,
       target: "agenda",
       intendedAccessAction: "steal",
       projections: ["agenda_steal", "agenda_steal_cost"],
     });
 
-    expect(
-      projectAccessWindowChoice({
+    const decline = projectAccessWindowChoice({
         actionType: "decline_trash",
         serverId: "r1",
         targetType: "asset_node",
@@ -76,8 +77,9 @@ describe("access window choice", () => {
         dedicatedTrashCredits: 4,
         reserveWouldBreak: true,
         finitePoolValueRemaining: 0,
-      }),
-    ).toMatchObject({
+    });
+    expect(decline).not.toHaveProperty("knownRootDefinitionId");
+    expect(decline).toMatchObject({
       target: "asset",
       intendedAccessAction: "decline",
       projections: ["decline_trash", "reserve_would_break"],

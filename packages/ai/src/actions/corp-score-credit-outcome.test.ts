@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getLegalActions, getPlayerView } from "@netgrid/engine";
+import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { CURRENT_RULES_BASELINE, type LegalAction } from "@netgrid/shared";
 import { currentCorpScoreCreditFixture } from "../../../engine/src/test-fixtures/score-credit-outcome-fixture";
 import { buildAiDecisionInputDto } from "../input-dto";
@@ -34,6 +34,9 @@ describe("current score credit facts through the strict AI input", () => {
         stateVersion: state.stateVersion,
         visibleSourceDefinitionsByInstanceId: { [agendaId]: definitionId },
       });
+      expect(candidate?.sourceCardInstanceId).toBe(agendaId);
+      expect(candidate?.legalActionRef.actionId).toBe(action.actionId);
+      expect(action.expiresAtStateVersion).toBe(state.stateVersion);
       expect(candidate!.economyProjection).toMatchObject({
         kind: "immediate_liquid",
         timing: "immediate",
@@ -57,7 +60,22 @@ describe("current score credit facts through the strict AI input", () => {
       });
       expect(
         applyCertifiedTurnProjectionDelta(frame, delta).ownCredits,
-      ).toEqual({ minimum: expected, maximum: expected });
+      ).toMatchObject({ minimum: expected, maximum: expected });
+      const before = structuredClone(state);
+      const applied = applyAction(state, {
+        matchId: state.matchId,
+        side: input.side,
+        actionId: candidate!.legalActionRef.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      expect(applied.ok).toBe(true);
+      if (!applied.ok) throw new Error("Bound score must be legal");
+      expect(applied.state.corp.scoreArea).toContain(agendaId);
+      expect(applied.state.corp.credits).toBe(expected);
+      expect(applied.state.winner).toBe(terminal ? "corp" : null);
+      const replay = replayEvents(before, applied.state.eventLog.slice(before.eventLog.length));
+      expect(replay.ok).toBe(true);
+      if (replay.ok) expect(hashState(replay.state)).toBe(hashState(applied.state));
     },
   );
 
@@ -76,6 +94,22 @@ describe("current score credit facts through the strict AI input", () => {
       },
     });
     expect(candidate!.economyProjection?.netLiquidCreditGain).toBeUndefined();
+    expect(candidate?.sourceCardInstanceId).toBe(agendaId);
+    const before = structuredClone(state);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: candidate!.legalActionRef.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) throw new Error("Bound score must be legal");
+    expect(applied.state.corp.scoreArea).toContain(agendaId);
+    expect(applied.state.corp.credits).toBe(before.corp.credits);
+    expect(applied.state.cardInstances[agendaId]?.counters?.bit).toBe(15);
+    const replay = replayEvents(before, applied.state.eventLog.slice(before.eventLog.length));
+    expect(replay.ok).toBe(true);
+    if (replay.ok) expect(hashState(replay.state)).toBe(hashState(applied.state));
   });
 
   it.each([

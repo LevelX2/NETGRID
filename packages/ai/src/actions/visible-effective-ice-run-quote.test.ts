@@ -29,15 +29,18 @@ it("keeps the authoritative damage break restriction without accepting it on an 
     amount: 1,
     damageType: "net",
   };
-  expect(
-    sanitizeVisibleEffectiveSubroutine({
-      ...netDamage,
-      runnerBreakProhibited: true,
-    }),
-  ).toEqual({
+  const visible = sanitizeVisibleEffectiveSubroutine({
+    ...netDamage,
+    runnerBreakProhibited: true,
+    sourceTitle: "Visible source label",
+    // Synthetic foreign data is not part of the visible subroutine contract.
+    hiddenCardInstanceId: "private-instance-sentinel",
+  });
+  expect(visible).toMatchObject({
     ...netDamage,
     runnerBreakProhibited: true,
   });
+  expect(visible).not.toHaveProperty("hiddenCardInstanceId");
   expect(
     sanitizeVisibleEffectiveSubroutine({
       id: "end",

@@ -22,14 +22,28 @@ it.each([
         "utf8",
       ),
     );
-    expect(Object.values(cp.validation).every((v) => v === true)).toBe(true);
+    expect(cp.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     const input: AiDecisionInput = {
       ...cp.input,
       ...buildAiDecisionInputDto(cp.input),
     };
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
+    const runOffer = input.legalActions.find(
+      a => a.type === "start_run" && a.source === "basic_action" && a.payload?.serverId === server,
+    );
+    expect(runOffer).toBeDefined();
     const target = evaluateRunnerRunTargets({ input }).find(
-      (x) => x.actionId === `rs.${server}`,
+      (x) => x.actionId === runOffer!.actionId,
     )!;
     expect(target.routeQuote!.reachability).toBe("no_access");
     expect(target.pathPassability).not.toBe("reachable");
@@ -41,11 +55,16 @@ it.each([
     const result = chooseAiAction(input);
     expect(result.fallbackUsed).toBe(false);
     expect(result.actionId).not.toBe(target.actionId);
-    expect(input.legalActions.some((a) => a.actionId === result.actionId)).toBe(
-      true,
-    );
-    expect(result.evidence!.some((e) => e.startsWith("plan_step_id:"))).toBe(
-      true,
-    );
+    const selected = input.legalActions.find(a => a.actionId === result.actionId);
+    expect(selected).toBeDefined();
+    const plan = result.decisionDebug?.planFirstDecision;
+    expect(plan?.selectedStep.planInstanceId).toBe(plan?.leafExecutorInstanceId);
+    expect(plan?.selectedStep.stepId).toBeTruthy();
+    expect(plan?.route).toMatchObject({
+      actionId: selected!.actionId,
+      stateVersion: input.playerView.stateVersion,
+      planInstanceId: plan!.leafExecutorInstanceId,
+      stepId: plan!.selectedStep.stepId,
+    });
   },
 );

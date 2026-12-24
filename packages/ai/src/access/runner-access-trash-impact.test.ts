@@ -20,12 +20,14 @@ describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
       economyReserve: 6,
       minimumCreditFloor: 2,
     };
-    expect(assessRunnerAccessTrashImpactFromPlanningCard(params)).toMatchObject(
-      {
-        recommendation: "trash",
-        impactClasses: expect.arrayContaining(["scoring_support"]),
-      },
-    );
+    const impact = assessRunnerAccessTrashImpactFromPlanningCard(params);
+    expect(impact).toMatchObject({
+      targetDefinitionId: definitionId,
+      recommendation: "trash",
+      generalCreditCost: 3,
+      creditsAfterTrash: 9,
+      impactClasses: expect.arrayContaining(["scoring_support"]),
+    });
     for (const change of [{ parentReservedCredits: 10 }, { trashCost: 6 }]) {
       const impact = assessRunnerAccessTrashImpactFromPlanningCard({
         ...params,
@@ -424,8 +426,11 @@ describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
     });
 
     expect(assessment).toMatchObject({
+      targetDefinitionId: 521,
       recommendation: "trash",
       trashCost: 4,
+      generalCreditCost: 4,
+      dedicatedTrashCredits: 0,
       creditsAfterTrash: 1,
       visibleImpactValue: 1960,
       impactClasses: ["stored_economy"],

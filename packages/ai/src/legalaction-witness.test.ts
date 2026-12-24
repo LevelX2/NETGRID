@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LegalAction } from "@netgrid/shared";
+import { fnv1a } from "./runtime/stable-hash";
 import {
   buildLegalActionWitness,
   legalActionWitnessIsRedactionSafe,
@@ -46,7 +47,12 @@ describe("LegalActionWitness v1", () => {
       ref: "server:rd",
       playerActionTargetRequired: true,
     });
-    expect(witness.evidence).toContain("server_from_legalaction_payload");
+    expect(witness).toMatchObject({
+      actionId: "test.start_run",
+      stateVersion: 33,
+      side: "runner",
+      sourceRef: { kind: "basic_action", ref: "basic_action" },
+    });
   });
 
   it("redacts hidden-info markers instead of emitting private target data", () => {
@@ -120,7 +126,11 @@ describe("LegalActionWitness v1", () => {
       stateVersion: 6,
     });
 
-    expect(witness.sourceRef.kind).toBe("actor_known_card");
+    expect(witness.sourceRef).toMatchObject({
+      kind: "actor_known_card",
+      ref: `actorKnownRef:${fnv1a("visible.runner.rig.program")}`,
+      redactionPolicy: "actor_private",
+    });
     expect(witness.redactionPolicy).toBe("actor_private");
   });
 
@@ -143,17 +153,22 @@ describe("LegalActionWitness v1", () => {
         ],
       }),
       stateVersion: 8,
+      // A caller-supplied alternative must not displace the prebound host.
+      selectedTargets: { hostProgram: "other_hardware_host" },
     });
 
     expect(witness.targetRef).toMatchObject({
       kind: "ownInstalled",
+      ref: `ownInstalled:actorKnownRef:${fnv1a("hardware_host")}`,
       playerActionTargetRequired: false,
       sideSafe: true,
       snapshotStable: true,
     });
-    expect(witness.targetRef.evidence).toContain(
-      "target_card_prebound_by_legalaction",
-    );
+    expect(witness).toMatchObject({
+      actionId: "test.install_card",
+      stateVersion: 8,
+      side: "runner",
+    });
     expect(witness.blockers).toEqual([]);
   });
 

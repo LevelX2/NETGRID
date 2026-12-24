@@ -1,5 +1,8 @@
 import {
+  applyAction,
   createGameAfterSetup,
+  hashState,
+  replayEvents,
   getLegalActions,
   getPlayerView,
 } from "@netgrid/engine";
@@ -36,8 +39,9 @@ describe("finite memory-bank semantic metadata", () => {
     state.runner.clicks = 4;
     const source = moveRunnerCardCopyToGrip(state, 668);
     const view = getPlayerView(state, "runner");
+    const offers = getLegalActions(state, "runner");
     const candidates = buildActionSemanticCandidates({
-      legalActions: getLegalActions(state, "runner"),
+      legalActions: offers,
       observerSide: "runner",
       stateVersion: state.stateVersion,
       visibleSourceDefinitionsByInstanceId: Object.fromEntries(
@@ -66,6 +70,30 @@ describe("finite memory-bank semantic metadata", () => {
       creditCost: 2,
       costKnownStatus: "known",
     });
+    const offer = offers.find((action) => action.actionId === install!.actionId);
+    expect(offer?.source).toBe(source);
+    expect(offer?.expiresAtStateVersion).toBe(state.stateVersion);
+    expect(view.own.memoryLimit).toBeDefined();
+    const before = structuredClone(state);
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: offer!.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error("Bound install must be legal");
+    const after = result.state;
+    expect(after.runner.rig.hardware).toContain(source);
+    expect(after.runner.grip).not.toContain(source);
+    expect(after.runner.credits).toBe(before.runner.credits - 2);
+    expect(after.runner.clicks).toBe(before.runner.clicks - 1);
+    expect(after.cardInstances[source]?.counters?.bit).toBe(3);
+    expect(getPlayerView(after, "runner").own.memoryLimit)
+      .toBe(view.own.memoryLimit! + 1);
+    const replay = replayEvents(before, after.eventLog.slice(before.eventLog.length));
+    expect(replay.ok).toBe(true);
+    if (replay.ok) expect(hashState(replay.state)).toBe(hashState(after));
     const hint = AI_HINTS_BY_CARD.get(668)!;
     expect(hint.planRoles).toEqual(
       expect.arrayContaining(["memory_support", "icebreaker_credit_support"]),

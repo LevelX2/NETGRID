@@ -490,6 +490,24 @@ describe("action economy projection", () => {
       },
     ],
     [
+      "wrong target",
+      (action: LegalAction) => {
+        action.payload = {
+          ...action.payload,
+          rootRezCreditOutcomeQuoteTargetServerId: "r2",
+        };
+      },
+    ],
+    [
+      "wrong timing",
+      (action: LegalAction) => {
+        action.payload = {
+          ...action.payload,
+          rootRezCreditOutcomeQuoteTimingPoint: "corp_action.main",
+        };
+      },
+    ],
+    [
       "stale state",
       (action: LegalAction) => {
         action.payload = {

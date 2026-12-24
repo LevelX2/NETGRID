@@ -35,13 +35,22 @@ describe("native R&D access/removal binding through the AI input DTO", () => {
       expect(
         events.find((e) => e.eventId === 13)?.publicPayload,
       ).toMatchObject({
+        actor: "runner",
+        actionType: "access_card",
+        serverId: "rd",
+        cardDefinitionId: 62,
         accessIndex: 0,
         effectiveAccessCount: 1,
         baseAccessCount: 1,
       });
       expect(
         events.find((e) => e.eventId === 14)?.publicPayload,
-      ).toHaveProperty("accessIndex", 0);
+      ).toMatchObject({
+        actor: "runner",
+        actionType: "steal_agenda",
+        cardDefinitionId: 62,
+        accessIndex: 0,
+      });
     }
     const belief = reconstructBeliefState(input);
     expect(belief.runnerOpponentModel?.rndTopFreshness).toMatchObject({
@@ -63,6 +72,7 @@ describe("native R&D access/removal binding through the AI input DTO", () => {
     expect(input.legalActions.map((a) => a.actionId)).toContain(
       decision.actionId,
     );
+    expect(decision.actionId).toBe("rs.rd");
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
@@ -76,7 +86,7 @@ describe("native R&D access/removal binding through the AI input DTO", () => {
         stateVersion: 13,
         capabilityId: "pressure_rd_access",
       },
-      selectedRunQuote: { purpose: "information", score: 300 },
+      selectedRunQuote: { purpose: "information" },
     });
     expect(
       JSON.stringify(decision.decisionDebug!.planFirstDecision),

@@ -44,14 +44,12 @@ describe("applyTargetContextProjection", () => {
     );
 
     expect(projected.targetContext?.selectedTargets).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
+      [expect.objectContaining({
           targetId: "dwarf-1",
           targetKind: "card",
           targetSide: "runner",
           targetDefinitionId: syntheticCardDefinitionId("dwarf-definition"),
-        }),
-      ]),
+      })],
     );
   });
 
@@ -65,6 +63,7 @@ describe("applyTargetContextProjection", () => {
         ...action("install_card"),
         actionId: `rc.program.${hostCardId}`,
         side: "runner",
+        source: "program-to-install",
         payload: {
           cardId: "program-to-install",
           hostOnCardId: hostCardId,
@@ -91,6 +90,9 @@ describe("applyTargetContextProjection", () => {
       expect(hostedInstallAction.actionId).toBe(
         `rc.program.${hostCardId}`,
       );
+      expect(hostedInstallAction.source).toBe("program-to-install");
+      expect(hostedInstallAction.payload.hostOnCardId).toBe(hostCardId);
+      expect(hostedInstallAction.targetRequirements[0]?.targetCardRef).toBe(hostCardId);
       expect(projected.targetContext?.availableTargets).toEqual([
         expect.objectContaining({
           targetId: hostCardId,

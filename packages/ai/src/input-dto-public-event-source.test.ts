@@ -48,15 +48,22 @@ describe("AI input DTO public event source binding", () => {
       actionNumber: 185,
       profileId: "public-trace",
     });
-    expect(input.eventTail[0]?.publicPayload).toMatchObject({
-      traceId: 174,
-      traceSourceRunId: 173,
-      choiceId: "174.runner.bid.184",
-      traceSuccessful: false,
-    });
-    expect(input.eventTail[0]?.publicPayload).not.toHaveProperty(
-      "unapprovedTraceAlias",
-    );
+    for (const events of [input.eventTail, input.playerView.publicEvents]) {
+      const completed = events.find(({ eventId }) => eventId === event.eventId);
+      expect(completed).toMatchObject({
+        type: "resolve_choice",
+        stateVersionBefore: 184,
+        stateVersionAfter: 185,
+        publicPayload: {
+          actor: "runner",
+          traceId: 174,
+          traceSourceRunId: 173,
+          choiceId: "174.runner.bid.184",
+          traceSuccessful: false,
+        },
+      });
+      expect(completed?.publicPayload).not.toHaveProperty("unapprovedTraceAlias");
+    }
   });
 
   it("rejects a player view from the wrong actor side", () => {

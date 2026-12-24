@@ -84,6 +84,14 @@ it.each([
       for (const card of server.root) delete card.effectiveStealCostQuote;
     }
     bindPublicBoardStealQuoteCompanion(companion);
+    const companionRemote = companion.playerView.servers.find(
+      (server) => server.id === "r1",
+    )!;
+    const hiddenRoots = companionRemote.root.filter((card) => !card.known);
+    if (!known) expect(hiddenRoots.length).toBeGreaterThan(0);
+    for (const hidden of hiddenRoots) {
+      expect(hidden.effectiveStealCostQuote).toBeUndefined();
+    }
     expect(
       companion.playerView.servers.map((server) => ({
         id: server.id,

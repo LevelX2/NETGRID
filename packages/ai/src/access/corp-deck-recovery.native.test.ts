@@ -203,9 +203,15 @@ it("uses a known face-up target without learning concealed Archives identities",
     state.cardInstances[id]!.faceup = false;
   const input = inputFor(state),
     visible = input.playerView.servers.find((s) => s.id === "r1")!.root[0]!;
-  expect(
-    input.playerView.servers.find((s) => s.id === "archives")!.root.length,
-  ).toBeLessThan(input.playerView.opponent.discardCount);
+  const archives = input.playerView.servers.find((s) => s.id === "archives")!.root;
+  expect(archives.length).toBeLessThan(input.playerView.opponent.discardCount);
+  const faceup = state.corp.archives[0]!;
+  expect(archives.filter((card) => card.known).map((card) => card.instanceId)).toEqual([faceup]);
+  expect(archives.find((card) => card.instanceId === faceup)?.definitionId).toBe(
+    state.cardInstances[faceup]!.definitionId,
+  );
+  for (const hidden of archives.filter((card) => !card.known))
+    expect(hidden.definitionId).toBeUndefined();
   const fact = currentCorpDeckRecoveryImpact(input, visible);
   expect(fact?.evidenceCodes).toContain(
     "deck_recovery_known_faceup_nonagenda_targets:1",

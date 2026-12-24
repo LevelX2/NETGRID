@@ -815,13 +815,24 @@ describe("AI input DTO score-conversion contract", () => {
         effectId: 1,
         kind: "gain_credits",
         visibility: "public",
+        side: "runner",
+        amount: 2,
         sourceDefinitionId: 396,
       }),
     ]);
-    expect(input.eventTail[0]?.publicPayload.resolvedEffects).toEqual(
-      input.playerView.publicEvents[0]?.publicPayload.resolvedEffects,
-    );
-    expect(JSON.stringify(input)).not.toContain("must-not-cross-dto");
+    expect(input.eventTail[0]?.publicPayload.resolvedEffects).toEqual([
+      expect.objectContaining({
+        effectId: 1,
+        kind: "gain_credits",
+        visibility: "public",
+        side: "runner",
+        amount: 2,
+        sourceDefinitionId: 396,
+      }),
+    ]);
+    const visibleInput = JSON.stringify(input);
+    expect(visibleInput).not.toContain("Must not cross DTO");
+    expect(visibleInput).not.toContain(String(syntheticCardDefinitionId("must-not-cross-dto")));
     const staleEvent = structuredClone(view.publicEvents[0]!);
     Object.assign(staleEvent.publicPayload.resolvedEffects![1]!, {
       effectId: "old-source-effect-id",
@@ -1380,7 +1391,11 @@ describe("AI input DTO score-conversion contract", () => {
       profileId: "suffix-history-dto-test",
     });
 
-    expect(input.eventTail).toEqual(input.playerView.publicEvents.slice(-2));
+    expect(input.playerView.publicEvents.map(({ eventId }) => eventId)).toEqual([2, 3, 4]);
+    expect(input.eventTail.map(({ eventId, type }) => [eventId, type])).toEqual([
+      [3, "click_credit"],
+      [4, "end_turn"],
+    ]);
     expect(input.eventTail[0]).toBe(input.playerView.publicEvents[1]);
     expect(input.eventTail[1]).toBe(input.playerView.publicEvents[2]);
   });

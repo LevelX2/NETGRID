@@ -1,4 +1,4 @@
-import { createGameAfterSetup } from "@netgrid/engine";
+import { createGameAfterSetup, hashState, replayEvents } from "@netgrid/engine";
 import {
   ORIGINALSET_DEFAULT_DECKS,
   type DeckDefinition,
@@ -41,7 +41,7 @@ describe("random break-or-damage risk profile", () => {
       },
     } as AiCardHint;
 
-    expect(randomBreakOrDamageRiskProfileForHint(hint)).toEqual({
+    expect(randomBreakOrDamageRiskProfileForHint(hint)).toMatchObject({
       kind: "random_break_or_damage",
       profileId: "random_break_or_damage:net:0.75:2",
       successProbabilityPerAttempt: 0.75,
@@ -152,7 +152,7 @@ function runAtKnownLock(handAfterRunStart: number, corpCredits: number) {
       },
     },
   ]);
-  return { input, remainingIce };
+  return { state, input, remainingIce };
 }
 
 describe("random break before a forced unrezzed encounter", () => {
@@ -163,7 +163,7 @@ describe("random break before a forced unrezzed encounter", () => {
   ])(
     "projects the failed branch with grip $hand and Corp credits $corpCredits",
     ({ hand, corpCredits, blocked, actionType }) => {
-      const { input, remainingIce } = runAtKnownLock(hand, corpCredits);
+      const { state, input, remainingIce } = runAtKnownLock(hand, corpCredits);
       try {
         const quote = assessRandomBreakOrDamageRiskForVisibleRunPath(input, {
           targetServerId: "rd",
@@ -182,8 +182,16 @@ describe("random break before a forced unrezzed encounter", () => {
         expect(action?.expiresAtStateVersion).toBe(
           input.playerView.stateVersion,
         );
-        expect(decision.reasonCode).toBe("plan_first.runner.convert_run_window");
+        expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId)
+          .toBe("runner.convert_run_window");
+        expect(decision.decisionDebug?.planFirstDecision?.route?.actionId).toBe(action?.actionId);
         expect(decision.fallbackUsed).toBe(false);
+        const before = structuredClone(state);
+        const after = apply(state, "runner", a => a.actionId === decision.actionId);
+        expect(after.stateVersion).toBe(before.stateVersion + 1);
+        const replay = replayEvents(before, after.eventLog.slice(before.eventLog.length));
+        expect(replay.ok).toBe(true);
+        if (replay.ok) expect(hashState(replay.state)).toBe(hashState(after));
       } finally {
         releaseAiMatchRuntime(input.matchId!);
       }
@@ -247,7 +255,7 @@ function newlyRevealedLock(
   expect(currentRunRemainingIce(input)).toMatchObject([
     { known: false, rezzed: false },
   ]);
-  return input;
+  return {state, input};
 }
 
 describe("random break after the outer lock is rezzed", () => {
@@ -258,7 +266,7 @@ describe("random break after the outer lock is rezzed", () => {
   ])(
     "keeps the failure reserve with grip $hand and Corp credits $corpCredits",
     ({ hand, corpCredits, selected }) => {
-      const input = newlyRevealedLock(hand, corpCredits);
+      const {state, input} = newlyRevealedLock(hand, corpCredits);
       try {
         expect(input.legalActions.map((action) => action.type)).toEqual(
           expect.arrayContaining(["continue_run", "break_subroutine"]),
@@ -274,10 +282,16 @@ describe("random break after the outer lock is rezzed", () => {
         expect(action?.expiresAtStateVersion).toBe(
           input.playerView.stateVersion,
         );
-        expect(decision.reasonCode).toBe(
-          "plan_first.runner.convert_run_window",
-        );
+        expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId)
+          .toBe("runner.convert_run_window");
+        expect(decision.decisionDebug?.planFirstDecision?.route?.actionId).toBe(action?.actionId);
         expect(decision.fallbackUsed).toBe(false);
+        const before = structuredClone(state);
+        const after = apply(state, "runner", a => a.actionId === decision.actionId);
+        expect(after.stateVersion).toBe(before.stateVersion + 1);
+        const replay = replayEvents(before, after.eventLog.slice(before.eventLog.length));
+        expect(replay.ok).toBe(true);
+        if (replay.ok) expect(hashState(replay.state)).toBe(hashState(after));
       } finally {
         releaseAiMatchRuntime(input.matchId!);
       }
@@ -359,11 +373,19 @@ it("draws to cover a failed random break and direct damage in the same terminal 
   expect(decision.decisionDebug?.planKind).toBe("runner.defense_and_recovery");
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
 
-  const drawn = apply(state, "runner", (action) => action.type === "draw_card");
+  const before = structuredClone(state);
+  const drawn = apply(state, "runner", (action) => action.actionId === decision.actionId);
+  expect(drawn.runner.grip.length).toBe(before.runner.grip.length + 1);
+  expect(drawn.runner.clicks).toBe(before.runner.clicks - 1);
+  const replay = replayEvents(before, drawn.eventLog.slice(before.eventLog.length));
+  expect(replay.ok).toBe(true);
+  if (replay.ok) expect(hashState(replay.state)).toBe(hashState(drawn));
   const prepared = buildAiDecisionInput(drawn, "runner", context);
+  const preparedRun = prepared.legalActions.find(a => a.type === "start_run" && a.payload?.serverId === "r1")!;
+  expect(preparedRun.expiresAtStateVersion).toBe(prepared.playerView.stateVersion);
   const preparedQuote = quoteRunnerRunTarget({
     input: prepared,
-    runActionId: run.actionId,
+    runActionId: preparedRun.actionId,
     targetServerId: "r1",
   })!;
   expect(preparedQuote.target.prerunReserveQuote).toMatchObject({

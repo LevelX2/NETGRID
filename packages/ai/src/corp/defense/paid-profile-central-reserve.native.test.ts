@@ -52,6 +52,8 @@ function inspect(state: GameState) {
     (action) => action.type === "rez_card" && action.source === "c3va",
   )!;
   expect(action).toBeDefined();
+  expect(action.side).toBe("corp");
+  expect(action.expiresAtStateVersion).toBe(state.stateVersion);
   const candidate = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: "corp",
@@ -62,6 +64,7 @@ function inspect(state: GameState) {
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
   }).find((candidate) => candidate.actionId === action.actionId)!;
+  expect(candidate.sourceCardInstanceId).toBe(action.source);
   return { input, action, candidate };
 }
 
@@ -76,6 +79,7 @@ it("keeps Security Zone's static trash protection separate from Maintenance and 
   const state = stateWith(8, 3);
   const before = hashState(state);
   const { input, action, candidate } = inspect(state);
+  expect(state.cardInstances[action.source]!.definitionId).toBe(626);
   expect(action.costs).toEqual([{ credits: printedRez(626) }]);
   expect(action.payload).not.toHaveProperty(
     "corpMaintenancePreparationQuoteJson",
@@ -84,6 +88,10 @@ it("keeps Security Zone's static trash protection separate from Maintenance and 
     assessMaintenancePreparation(input, candidate, [], allocation),
   ).toBeUndefined();
   const targetId = "c3k5";
+  const hqRoot = state.corp.servers.find((server) => server.id === "hq")!.root;
+  expect(hqRoot).toContain(action.source);
+  expect(hqRoot).toContain(targetId);
+  expect(state.cardInstances[action.source]!.rezzed).toBe(false);
   const target =
     CARD_DEFINITIONS_BY_ID[state.cardInstances[targetId]!.definitionId]!;
   const initialCost = quoteAccessTrashCost(
@@ -100,6 +108,8 @@ it("keeps Security Zone's static trash protection separate from Maintenance and 
   });
   expect(result.ok).toBe(true);
   if (!result.ok) throw Error(result.error.message);
+  expect(result.state.cardInstances[action.source]!.rezzed).toBe(true);
+  expect(result.state.corp.credits).toBe(state.corp.credits - printedRez(626));
   expect(result.state.cardInstances[action.source]!.maintenance).not.toBe(true);
   expect(
     quoteAccessTrashCost(result.state, targetId, target, target.trashCost!)
@@ -108,19 +118,16 @@ it("keeps Security Zone's static trash protection separate from Maintenance and 
   const other = input.playerView.servers
     .find((server) => server.id === "rd")!
     .ice.find((ice) => ice.instanceId === "c2q5")!;
+  expect(other.definitionId).toBe(441);
   expect(other.effectiveRezCostQuote).toMatchObject({
     complete: true,
-    finalCredits: 10,
-    expiresAtStateVersion: 245,
+    cardId: other.instanceId,
+    targetServerId: "rd",
+    finalCredits: printedRez(441),
+    expiresAtStateVersion: state.stateVersion,
   });
-  expect(input.legalActions).toContainEqual(
-    expect.objectContaining({
-      type: "gain_credit",
-      source: "basic_action",
-      costs: [{ clicks: 1 }],
-      payload: expect.objectContaining({ gainCreditsAmount: 1 }),
-    }),
-  );
+  const funding = currentOffer(input, "gain_credit");
+  expect(funding.payload?.gainCreditsAmount).toBe(1);
   expect(corpSpendConsumesKnownCentralRezReserve(input, allocation, 0, 3)).toBe(
     true,
   );
@@ -141,11 +148,20 @@ it.each([
 ] as const)(
   "preserves the independently quoted R&D reserve at Corp%s/clicks%s",
   (credits, clicks) => {
-    const { input } = inspect(stateWith(credits, clicks));
+    const state = stateWith(credits, clicks);
+    const { input } = inspect(state);
     const quote = input.playerView.servers
       .find((s) => s.id === "rd")!
       .ice.find((ice) => ice.instanceId === "c2q5")!.effectiveRezCostQuote;
-    expect(quote).toMatchObject({ complete: true, finalCredits: 10 });
+    expect(quote).toMatchObject({
+      complete: true,
+      cardId: "c2q5",
+      targetServerId: "rd",
+      finalCredits: printedRez(441),
+      expiresAtStateVersion: state.stateVersion,
+    });
+    const funding = currentOffer(input, "gain_credit");
+    expect(funding.payload?.gainCreditsAmount).toBe(1);
     // Basic funding can add one credit per remaining click. Spending down to
     // zero loses that known ten-credit rez exactly when it was fundable before.
     expect(
@@ -156,7 +172,7 @@ it.each([
         clicks,
         paidScope,
       ),
-    ).toBe(credits + clicks >= 10);
+    ).toBe(credits + clicks >= printedRez(441));
     expect(
       corpSpendConsumesKnownCentralRezReserve(
         input,

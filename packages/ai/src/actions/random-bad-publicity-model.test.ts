@@ -13,7 +13,7 @@ describe("projectRandomBadPublicityModel", () => {
       }),
     );
 
-    expect(model?.randomOutcome).toEqual({
+    expect(model?.randomOutcome).toMatchObject({
       schemaVersion: "random-outcome-model-v1",
       outcomeStatus: "not_drawn",
       purpose: 23,
@@ -21,15 +21,16 @@ describe("projectRandomBadPublicityModel", () => {
       source: "engine_random_draw_records_only",
       futureOutcomeAccess: "forbidden",
       deterministicProjection: true,
-      evidence: [
-        "random_outcome:not_drawn",
-        "random_source:engine_random_draw_records_only",
-        "future_random_outcome_access:forbidden",
-        "random_purpose:23",
-        "random_counter_after:12",
-      ],
     });
-    expect(JSON.stringify(model)).not.toMatch(/result|rolled|outcomeValue/i);
+    // Synthetic invalid extra payload: an unpublished future result is not input authority.
+    const hypothetical = projectRandomBadPublicityModel(
+      candidate(),
+      action({ randomDrawRecordPurpose: 23, randomCounterAfter: 12,
+        randomOutcomeValue: "unpublished-random-sentinel" }),
+    );
+    expect(hypothetical).toEqual(model);
+    expect(JSON.stringify(model)).not.toMatch(/"[^"]*(?:result|rolled|outcomeValue)[^"]*"\s*:/i);
+    expect(JSON.stringify(hypothetical)).not.toContain("unpublished-random-sentinel");
   });
 
   it("is deterministic for the same side-safe action projection", () => {

@@ -4,7 +4,10 @@ import {
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
+  hashState,
+  replayEvents,
 } from "@netgrid/engine";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type {
   DeckDefinition,
   GameState,
@@ -35,7 +38,7 @@ function standardDeck(id: string, side: Side): DeckDefinition {
 }
 
 const runnerDeck = standardDeck("standard_runner_adb10896", "runner");
-// Freeze the authored deck population: this control requires two Data Walls,
+// Freeze the authored deck population: this control requires two Deadeyes,
 // an installed node and the original agenda exposure, independent of deck edits.
 const corpDeck: DeckDefinition = {
   id: "current-central-access-control",
@@ -127,15 +130,24 @@ it("stops committed terminal R&D multiaccess while future HQ retains its own for
   const input = corpInput(multiaccess);
   const view = input.playerView;
   const quote = view.corpCurrentCentralAccessQuote;
-  expect(quote).toEqual({
+  expect(quote).toMatchObject({
     runId: multiaccess.run?.runId,
     stateVersion: multiaccess.stateVersion,
     serverId: "rd",
     accessCount: 3,
   });
-  expect(
-    view.corpCentralAccessQuotes?.map((entry) => entry.effectiveAccessCount),
-  ).toEqual([1, 1]);
+  for (const serverId of ["hq", "rd"] as const) {
+    expect(
+      view.corpCentralAccessQuotes?.find(
+        (entry) => entry.serverId === serverId,
+      ),
+    ).toMatchObject({
+      serverId,
+      stateVersion: multiaccess.stateVersion,
+      complete: true,
+      effectiveAccessCount: 1,
+    });
+  }
   expect(getPlayerView(multiaccess, "runner")).not.toHaveProperty(
     "corpCurrentCentralAccessQuote",
   );
@@ -156,27 +168,76 @@ it("stops committed terminal R&D multiaccess while future HQ retains its own for
     ),
   ).toBeUndefined();
 
-  const action = input.legalActions.find((entry) => entry.type === "rez_ice");
-  expect(action).toBeDefined();
+  const rdIce = multiaccess.run?.approachedIceId;
+  const hqIce = multiaccess.corp.servers.find((server) => server.id === "hq")
+    ?.ice[0];
+  if (!rdIce || !hqIce || multiaccess.run?.position.serverId !== "rd")
+    throw Error("Missing bound current R&D/HQ ICE");
+  expect(
+    multiaccess.corp.servers.find((server) => server.id === "rd")?.ice,
+  ).toContain(rdIce);
+  expect(rdIce).not.toBe(hqIce);
+  const printedRez = planningCardByDefinitionId(
+    multiaccess.cardInstances[rdIce]!.definitionId,
+  )?.engine.characteristics.numeric.rezCost;
+  if (typeof printedRez !== "number" || printedRez <= 0)
+    throw Error("Missing positive printed rez price");
+  const action = input.legalActions.find(
+    (entry) => entry.type === "rez_ice" && entry.source === rdIce,
+  );
+  if (!action) throw Error("Missing current legal R&D rez");
+  // No noisy icebreaker has been used in this new run, so Deadeye has no rebate.
+  expect(action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(
+    printedRez,
+  );
+  expect(action.expiresAtStateVersion).toBe(multiaccess.stateVersion);
+  expect(multiaccess.corp.credits).toBeGreaterThanOrEqual(printedRez);
+  // Controlled parallel state: same committed run and threatened Fort, no funds.
+  const unfunded = structuredClone(multiaccess);
+  unfunded.corp.credits = 0;
+  const unfundedInput = corpInput(unfunded);
+  expect(
+    unfundedInput.legalActions.some(
+      (entry) => entry.type === "rez_ice" && entry.source === rdIce,
+    ),
+  ).toBe(false);
+  expect(corpCurrentRunAgendaExposure(unfundedInput, "rd")?.maximumPoints).toBe(
+    7,
+  );
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({
-    actionId: action?.actionId,
+    actionId: action.actionId,
     fallbackUsed: false,
+    timeoutUsed: false,
   });
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.defend_servers");
-  expect(
-    decision.decisionDebug?.planFirstDecision?.selectedStep?.stepId,
-  ).toBeDefined();
+  const pf = decision.decisionDebug?.planFirstDecision;
+  if (!pf?.selectedStep) throw Error("Missing Defense execution step");
+  expect(pf.route).toMatchObject({
+    actionId: action.actionId,
+    stateVersion: multiaccess.stateVersion,
+    planInstanceId: pf.selectedStep.planInstanceId,
+    stepId: pf.selectedStep.stepId,
+  });
   const rezzed = play(
     multiaccess,
     "corp",
     (a) => a.actionId === decision.actionId,
   );
+  expect(rezzed.cardInstances[rdIce]?.rezzed).toBe(true);
+  expect(rezzed.cardInstances[hqIce]?.rezzed).toBe(false);
+  expect(rezzed.corp.credits).toBe(multiaccess.corp.credits - printedRez);
   const stopped = play(rezzed, "runner", (a) => a.type === "continue_run");
   expect(stopped.run).toBeUndefined();
   expect(getPlayerView(stopped, "runner").own.agendaPoints).toBe(0);
+  const replay = replayEvents(
+    multiaccess,
+    stopped.eventLog.slice(multiaccess.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  if (replay.ok) expect(hashState(replay.state)).toBe(hashState(stopped));
 });
 
 it("binds the live access to R&D when an event enters through HQ", () => {

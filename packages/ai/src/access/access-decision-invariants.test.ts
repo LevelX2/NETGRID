@@ -50,7 +50,7 @@ describe("access decision invariants", () => {
         intendedAccessAction: "decline",
         trashCost: 4,
         generalTrashCost: 0,
-      }),
+      }).sort(),
     ).toEqual([
       "free_trash_requires_trash_intent",
       "trash_cost_waiver_requires_trash_intent",
@@ -78,7 +78,7 @@ describe("access decision invariants", () => {
             selectedChoicesCreated: true,
             selectedTargetsCreated: true,
           },
-        }),
+        }).sort(),
       ).toEqual([
         "dry_run_must_not_create_selected_choices",
         "dry_run_must_not_create_selected_targets",
