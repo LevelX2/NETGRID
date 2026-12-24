@@ -22,6 +22,7 @@ import {
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { runnerExposeInformationSignals } from "../../runner/expose-information/expose-information-signals";
 import { applyPostSetupDeckOrder } from "./post-setup-deck-order.test-support";
 
 const read = (name: string) =>
@@ -36,13 +37,7 @@ const runnerDeck: DeckDefinition = {
   id: "current-smarteye-viewing-runner",
   cards: [
     ...DEMO_DECKS.demo_runner_001.cards,
-    ...[
-      242,
-      266,
-      226,
-      SMARTEYE,
-      341,
-    ].map((id) => ({ id, quantity: 1 })),
+    ...[242, 266, 226, SMARTEYE, 341].map((id) => ({ id, quantity: 1 })),
   ],
 };
 const corpDeck: DeckDefinition = {
@@ -50,9 +45,7 @@ const corpDeck: DeckDefinition = {
   id: "current-smarteye-viewing-corp",
   cards: [
     ...DEMO_DECKS.demo_corp_001.cards,
-    ...[BLOCKS, 490, 502].map(
-      (id) => ({ id, quantity: 1 }),
-    ),
+    ...[BLOCKS, 490, 502].map((id) => ({ id, quantity: 1 })),
   ],
 };
 
@@ -67,13 +60,22 @@ function apply(state: GameState, side: "runner" | "corp", actionId: string) {
   return result.state;
 }
 
-function checkpoint() {
+function checkpoint(withCorpRunStartResponse = false) {
   // A fresh Engine prefix replaces the obsolete positive counterline whose
   // unrelated Hunt event predates the complete public expose contract.
   let state = createGameAfterSetup({
     seed: "current-smarteye-viewing",
     runnerDeck,
-    corpDeck,
+    corpDeck: withCorpRunStartResponse
+      ? {
+          ...corpDeck,
+          cards: [
+            ...corpDeck.cards,
+            { id: 1028, quantity: 1 },
+            { id: 1020, quantity: 1 },
+          ],
+        }
+      : corpDeck,
   });
   const runnerGrip = ["c23t", "c3o9", "c1pl", "c3pf", "c3oa"];
   const gripIds = new Set(runnerGrip);
@@ -101,13 +103,17 @@ function checkpoint() {
     .withCorpIceOnServer("hq", BLOCKS)
     .withRezzedCorpIceOnServer("rd", 490)
     .withCorpCredits(6);
+  if (withCorpRunStartResponse) {
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpIceOnServer("r1", 1028)
+      .withRezzedCorpIceOnServer("r2", 1020);
+  }
   state.runner.memoryUsed = 4;
   const interfaceAction = getLegalActions(state, "runner").find(
     (a) =>
       a.type === "install_card" &&
       typeof a.payload?.cardId === "string" &&
-      state.cardInstances[a.payload.cardId]?.definitionId ===
-        341,
+      state.cardInstances[a.payload.cardId]?.definitionId === 341,
   )!;
   state = apply(state, "runner", interfaceAction.actionId);
   const build = (s: GameState) =>
@@ -124,9 +130,102 @@ function checkpoint() {
     });
   const startInput = build(state);
   const start = chooseAiAction(startInput);
-  expect(start.actionId).toBe(currentOffer(startInput, "start_run", "hq").actionId);
+  expect(start.actionId).toBe(
+    currentOffer(startInput, "start_run", "hq").actionId,
+  );
   expect(start.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(root);
   state = apply(state, "runner", start.actionId!);
+  if (withCorpRunStartResponse) {
+    const choice = state.pendingChoice!;
+    expect(choice.source).toMatch(/^corp\.start_of_run_self_ice_move:/);
+    expect(
+      choice.options.some((option) => option.id.startsWith("ice_self_move_")),
+    ).toBe(true);
+    const action = getLegalActions(state, "corp").find(
+      (offer) => offer.type === "resolve_choice",
+    )!;
+    const response = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: {
+        choiceId: choice.choiceId,
+        selectedOptionIds: ["pass"],
+      },
+    });
+    if (!response.ok) throw new Error(response.error.message);
+    state = response.state;
+    const current = build(state);
+    expect(current.eventTail.at(-1)).toMatchObject({
+      type: "resolve_choice",
+      visibilityClass: "private_to_side",
+      publicPayload: { actor: "corp", redactedKind: "choice" },
+    });
+    // Counterprobes modify only the side-safe binding, not the native state.
+    const before = exportAiRuntimeCheckpoint(current, runnerDeck.id);
+    const wrongRun = structuredClone(current);
+    wrongRun.playerView.run!.runId!++;
+    expect(() =>
+      runnerExposeInformationSignals(
+        wrongRun,
+        [],
+        before.residentPlanPortfolio,
+      ),
+    ).toThrow("window_origin_missing");
+    const wrongReceipt = structuredClone(current);
+    wrongReceipt.eventTail.at(-1)!.publicPayload.actor = "runner";
+    expect(() =>
+      runnerExposeInformationSignals(
+        wrongReceipt,
+        [],
+        before.residentPlanPortfolio,
+      ),
+    ).toThrow("window_origin_missing");
+    // Synthetic public-receipt counterprobes on the native private-window
+    // checkpoint; the actual public redirect is independently checked on
+    // its original P2-05 journal, not simulated by editing Engine state.
+    const publicResponse = structuredClone(current);
+    const receipt = publicResponse.eventTail.at(-1)!;
+    receipt.visibilityClass = "public";
+    receipt.publicPayload = {
+      actor: "corp",
+      actionType: "resolve_choice",
+      choiceId: `corp_start_of_run_redirect_${receipt.stateVersionBefore}`,
+      targets: { choiceVisibility: "public" },
+    };
+    expect(
+      runnerExposeInformationSignals(
+        publicResponse,
+        [],
+        before.residentPlanPortfolio,
+      ),
+    ).toHaveLength(1);
+    for (const change of [
+      "run",
+      "actor",
+      "choice_type",
+      "choice_version",
+      "server",
+      "visibility",
+    ]) {
+      const bad = structuredClone(publicResponse);
+      const event = bad.eventTail.at(-1)!;
+      if (change === "run") bad.playerView.run!.runId!++;
+      if (change === "actor") event.publicPayload.actor = "runner";
+      if (change === "choice_type")
+        event.publicPayload.choiceId = `other_choice_${event.stateVersionBefore}`;
+      if (change === "choice_version")
+        event.publicPayload.choiceId = `corp_start_of_run_redirect_${event.stateVersionBefore - 1}`;
+      if (change === "server")
+        bad.eventTail.at(-2)!.publicPayload.serverId = "rd";
+      if (change === "visibility")
+        event.publicPayload.targets = { choiceVisibility: "private_to_side" };
+      expect(() =>
+        runnerExposeInformationSignals(bad, [], before.residentPlanPortfolio),
+      ).toThrow("window_origin_missing");
+    }
+  }
   const expose = chooseAiAction(build(state));
   expect(expose.actionId).toContain(".expose");
   state = apply(state, "runner", expose.actionId!);
@@ -139,7 +238,10 @@ function checkpoint() {
   expect(
     runtime.residentPlanPortfolio?.runnerExposeInformationMemory,
   ).toHaveLength(1);
-  const leaf = planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${input.playerView.run!.runId}` });
+  const leaf = planInstanceIdForProposal({
+    moduleId: "runner.convert_run_window",
+    dedupeKey: `run:${input.playerView.run!.runId}`,
+  });
   resetResidentPlanPortfolioMemory();
   return {
     input,
@@ -151,6 +253,16 @@ function checkpoint() {
 
 describe("native expose-viewing continuation (SP-472)", () => {
   beforeEach(resetResidentPlanPortfolioMemory);
+
+  it("keeps the selected run owner across a native private Corp run-start response", () => {
+    const { input, runtime, leaf } = checkpoint(true);
+    restoreAiRuntimeCheckpoint(input, runnerDeck.id, runtime);
+    const selected = chooseAiAction(input);
+    expect(selected.decisionDebug?.planFirstDecision).toMatchObject({
+      rootPlanInstanceId: root,
+      leafExecutorInstanceId: leaf,
+    });
+  });
 
   it("preserves both actual Engine window facts and drops unrelated payload data", () => {
     const native = read("meta489-g4-d92");
@@ -224,7 +336,8 @@ describe("native expose-viewing continuation (SP-472)", () => {
           selectedAtStateVersion: remembered.selectedAtStateVersion - 1,
         },
       ];
-    if (boundary === "run") input.playerView.run!.runId = input.playerView.stateVersion + 1;
+    if (boundary === "run")
+      input.playerView.run!.runId = input.playerView.stateVersion + 1;
     if (boundary === "root") p.rootForegroundInstanceId = "different_root";
     if (boundary === "event") input.eventTail = input.eventTail!.slice(0, -1);
     if (boundary === "parent") {
