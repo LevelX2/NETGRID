@@ -183,7 +183,10 @@ type CorpOpeningStrategyAssessment = {
 };
 
 function corpOpeningCard(card: VisibleCard): CorpOpeningCard {
-  const hint = card.definitionId === undefined ? undefined : AI_HINTS_BY_CARD.get(card.definitionId);
+  const hint =
+    card.definitionId === undefined
+      ? undefined
+      : AI_HINTS_BY_CARD.get(card.definitionId);
   const roles = rolesForDeckDoctrineCard(card.definitionId);
   const type = card.type ?? hint?.cardType ?? openingTypeFromExactRoles(roles);
   return {
@@ -385,10 +388,9 @@ export function evaluateRunnerOpeningHand(
       card.definitionId !== undefined &&
       capabilityBreakerDefinitionIds.has(card.definitionId),
   ).length;
-  const economyCount = countOpeningCardsWithRole(
-    handRoleGroups,
-    openingRoleIsEconomy,
-  );
+  const economyCount = handCards.filter((card, index) =>
+    runnerOpeningHasIndependentEconomy(card, handRoleGroups[index] ?? []),
+  ).length;
   const setupCount = countOpeningCardsWithRole(
     handRoleGroups,
     (role) =>
@@ -496,11 +498,44 @@ export function evaluateRunnerOpeningHand(
   };
 }
 
+// Restricted credits support a consumer; they are not a stand-alone opening
+// economy line. Count the consumer's income/draw separately instead of granting
+// a second economy card for an otherwise unusable discount pool.
+function runnerOpeningHasIndependentEconomy(
+  card: VisibleCard,
+  roles: readonly string[],
+): boolean {
+  if (!roles.some(openingRoleIsEconomy)) return false;
+  const effects =
+    card.definitionId === undefined
+      ? []
+      : (AI_HINTS_BY_CARD.get(card.definitionId)?.effects ?? []);
+  const restrictedIncome = effects.some(
+    (effect) =>
+      effect.scope === "runner" &&
+      effect.resource === "credits" &&
+      effect.economyMode === "restricted_credit",
+  );
+  const independentIncomeOrDraw = effects.some(
+    (effect) =>
+      effect.scope === "runner" &&
+      ((effect.kind === "draw" && (effect.amount ?? 0) > 0) ||
+        ((effect.kind === "economy" || effect.kind === "recurring_economy") &&
+          effect.resource === "credits" &&
+          effect.economyMode !== "restricted_credit" &&
+          (effect.amount ?? 0) > 0)),
+  );
+  return !restrictedIncome || independentIncomeOrDraw;
+}
+
 function runnerExecutableDrawEconomyOpeningCount(
   input: AiDecisionInput,
 ): number {
   return input.playerView.own.gripOrHq.filter((card) => {
-    const hint = card.definitionId === undefined ? undefined : AI_HINTS_BY_CARD.get(card.definitionId);
+    const hint =
+      card.definitionId === undefined
+        ? undefined
+        : AI_HINTS_BY_CARD.get(card.definitionId);
     if (!hint) return false;
     const immediateCost =
       card.type === "event" ? card.cost : (card.installCost ?? card.cost);

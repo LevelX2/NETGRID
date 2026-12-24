@@ -28,6 +28,32 @@ const corpOpeningIncome = {
 } as const;
 
 describe("deck opening hand role classification", () => {
+  it("retains independent income on a card that also supplies restricted credits", () => {
+    const original = AI_HINTS_BY_CARD.get(56)!;
+    AI_HINTS_BY_CARD.set(56, {
+      ...original,
+      effects: [
+        ...(original.effects ?? []),
+        {
+          kind: "economy",
+          scope: "runner",
+          timing: "start_of_turn",
+          resource: "credits",
+          amount: 2,
+        },
+      ],
+    });
+    try {
+      const opening = input("runner", [50, 37, 54, 56, 51]);
+      opening.playerView.own.credits = 5;
+      expect(evaluateRunnerOpeningHand(opening).evidence).toContain(
+        "opening_economy:1",
+      );
+    } finally {
+      AI_HINTS_BY_CARD.set(56, original);
+    }
+  });
+
   it("mulligans the historical Manhunt hand when its strategy pieces are not opening-executable", () => {
     const historical = corpOpeningInput(
       [
