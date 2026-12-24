@@ -197,7 +197,7 @@ describe("ending a game after an AI failure", () => {
     ).toHaveProperty("error");
   });
 
-  it("tells the player over the connection which ticket was created", async () => {
+  async function startReportingGame() {
     const game = await blockedGame(false);
     const post = vi.fn(async (_draft: { title: string; body: string }) => 61);
     const handle = createNetgridHttpServer(game.service, {
@@ -214,6 +214,33 @@ describe("ending a game after an AI failure", () => {
     await once(handle.server, "listening");
     const address = handle.server.address();
     if (!address || typeof address === "string") throw new Error("address");
+    return { game, post, address };
+  }
+
+  it("includes the failed match in an HTTP AI ticket without private diagnostics", async () => {
+    const { game, post, address } = await startReportingGame();
+    const response = await fetch(
+      `http://127.0.0.1:${address.port}/api/matches/${game.created.matchId}/ai-advance`,
+      {
+        method: "POST",
+        headers: {
+          origin: "http://127.0.0.1:3100",
+          "content-type": "application/json",
+          authorization: "Bearer " + game.created.hostSessionToken,
+        },
+        body: JSON.stringify({ side: "runner", mode: "single_step" }),
+      },
+    );
+    expect(response.status).toBe(409);
+    await expect.poll(() => post.mock.calls.length).toBe(1);
+    const body = post.mock.calls[0]![0].body;
+    expect(body.split("\n")).toContain("Partie: " + game.created.matchId);
+    expect(body).not.toContain(game.created.hostSessionToken);
+    expect(body).not.toContain("PRIVATE_");
+  });
+
+  it("tells the player over the connection which ticket was created", async () => {
+    const { game, post, address } = await startReportingGame();
     const socket = new WebSocket(`ws://127.0.0.1:${address.port}/ws`, {
       origin: "http://127.0.0.1:3100",
     });
@@ -247,6 +274,12 @@ describe("ending a game after an AI failure", () => {
       .poll(() => reports().at(-1))
       .toEqual({ status: "duplicate", number: 61 });
     expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0]![0].body.split("\n")).toContain(
+      "Partie: " + game.created.matchId,
+    );
+    expect(post.mock.calls[0]![0].body).not.toContain(
+      game.created.hostSessionToken,
+    );
     expect(post.mock.calls[0]![0].body).toMatch(/Fehlerstelle: [a-f0-9]{8}/);
     expect(JSON.stringify([post.mock.calls, frames])).not.toContain("PRIVATE_");
 

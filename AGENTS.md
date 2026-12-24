@@ -330,6 +330,18 @@ Bei Karten, Sets, Bildern und Sprachkatalogen dient
 [`corepack pnpm test:impact --list`](docs/runbooks/testing.md#kartentests-vor-der-integration)
 bei Bedarf als Vorschau. Die direkt betroffenen Tests einzeln auswählen.
 
+## NETGRID auf dem VPS
+
+- NETGRID auf dem VPS wird regulär durch Übernahme eines neuen Releases
+  aktualisiert. Direkte Änderungen an der dortigen NETGRID-Installation
+  nur auf ausdrücklichen Nutzerauftrag und im beauftragten Umfang ausführen.
+  Ein Fehlerbehebungsauftrag, eine lokale Übernahme nach `main` oder ein
+  Git-Push erteilen dafür keine Freigabe.
+- Für Servereinstellungen und andere Anwendungen auf dem VPS gilt der
+  jeweilige Auftrag. Eine Performanceprüfung umfasst die Analyse. Eine
+  ausdrücklich beauftragte Servereinstellung darf angepasst werden, ohne
+  dafür ein NETGRID-Release abzuwarten.
+
 ## Lokaler Start- und Serverbetrieb
 
 - Lokale NETGRID-App, Webclient und Multiplayer-Backend werden standardmäßig über `scripts/start-netgrid.ps1` gestartet.
