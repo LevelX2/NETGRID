@@ -14,6 +14,7 @@ import {
   PrivateDiagnosticCaptureStore,
   type DiagnosticCapturedPosition,
 } from "./private-diagnostic-capture";
+import { aiFailureSite } from "./ai-failure-site";
 import { createIssueReference, isIssueReference, type IssueReference } from "./issue-reporter";
 import {
   DEFAULT_RULES_FORMAT,
@@ -1308,6 +1309,11 @@ export class MultiplayerService {
    */
   private readonly preparedAiDecisions = new Map<string, PreparedAiDecision>();
   private readonly aiRuntimeMatchIds = new Set<string>();
+  /** Current unresolved AI failures. A retry after a restart records them anew. */
+  private readonly aiFailures = new Map<
+    string,
+    { stateVersion: number; site: string }
+  >();
   private readonly aiChronicle = new AiDecisionChronicle();
   private readonly aiInputInWorker: boolean;
   private readonly aiDecisionWorkers: AiDecisionWorkerPool | undefined;
@@ -1453,6 +1459,7 @@ export class MultiplayerService {
     releaseAiMatchRuntime(matchId);
     this.aiChronicle.release(matchId);
     this.preparedAiDecisions.delete(matchId);
+    this.aiFailures.delete(matchId);
     this.aiRuntimeMatchIds.delete(matchId);
   }
 
@@ -2191,6 +2198,8 @@ export class MultiplayerService {
           ),
         };
       }
+      // A game voided after an AI failure is replayed with the same sides.
+      const replaysVoidedGame = isVoidedAfterAiFailure(record);
       const requesterPlayer = seriesPlayerForSide(series, input.side);
       if (series.nextMatchId) {
         const nextMatchId = series.nextMatchId;
@@ -2235,14 +2244,17 @@ export class MultiplayerService {
       }
 
       const opponentPlayer = oppositeSeriesPlayer(requesterPlayer);
-      const swapsSides = series.mode === "two_game_side_swap";
+      const swapsSides =
+        series.mode === "two_game_side_swap" && !replaysVoidedGame;
       const nextHostSide =
         record.match.mode === "ai_vs_ai"
           ? "runner"
           : swapsSides
             ? opposite(input.side)
             : input.side;
-      const nextGameNumber = series.gameNumber + 1;
+      const nextGameNumber = replaysVoidedGame
+        ? series.gameNumber
+        : series.gameNumber + 1;
       const nextMode = swapsSides
         ? nextModeForSideSwap(record.match.mode)
         : record.match.mode;
@@ -2279,7 +2291,9 @@ export class MultiplayerService {
           ...(nextMode === "human_vs_human"
             ? {}
             : {
-                seed: `${record.gameState.seed}:series-game-${nextGameNumber}`,
+                seed: replaysVoidedGame
+                  ? `${record.gameState.seed}:ai-failure-replay`
+                  : `${record.gameState.seed}:series-game-${nextGameNumber}`,
               }),
           mode: nextMode,
           ...(record.match.corpAiVariant ? { corpAiVariant: record.match.corpAiVariant } : {}),
@@ -4144,6 +4158,120 @@ export class MultiplayerService {
       };
       delete record.pendingUndo;
       this.finalizeGameResult(record);
+      await this.persist(record);
+      return this.lifecycleResultFor(record, input.side);
+    });
+  }
+
+  aiFailure(matchId: string) {
+    return this.aiFailures.get(matchId);
+  }
+
+  private rememberAiFailure(
+    matchId: string,
+    stateVersion: number,
+    site: string,
+  ): void {
+    // Abandoned games must not accumulate until the next restart.
+    if (!this.aiFailures.has(matchId) && this.aiFailures.size >= 512)
+      this.aiFailures.delete(this.aiFailures.keys().next().value!);
+    this.aiFailures.set(matchId, { stateVersion, site });
+  }
+
+  /** An exception outside the recorded decision attempt blocks the game too. */
+  async recordAiException(matchId: string, error: unknown): Promise<void> {
+    await this.withMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId, {
+        includeStateSnapshots: false,
+      });
+      if (record?.match.status !== "active" || !record.gameState) return;
+      this.rememberAiFailure(
+        matchId,
+        record.gameState.stateVersion,
+        aiFailureSite(error),
+      );
+    });
+  }
+
+  /**
+   * Ends a game without a result because the AI cannot move. Only the server
+   * decides whether such a failure exists for the current state.
+   */
+  async voidAiFailure(input: {
+    matchId: string;
+    side: Side;
+    sessionToken: string;
+    continueSeries: boolean;
+  }): Promise<LifecycleActionResult> {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.mustLoad(input.matchId);
+      if (!record)
+        return {
+          ok: false,
+          error: safeError(
+            "not_found",
+            "Dieses private Match ist nicht verfügbar.",
+          ),
+        };
+      const session = this.authenticate(record, input.side, input.sessionToken);
+      if (!session)
+        return {
+          ok: false,
+          error: safeError("unauthorized", "Die Session ist nicht gültig."),
+        };
+      const series = record.match.series;
+      if (isVoidedAfterAiFailure(record)) {
+        // The player kept the seat for the replay but now ends the series.
+        if (
+          !input.continueSeries &&
+          series?.status === "between_games" &&
+          !series.nextMatchId
+        ) {
+          series.status = "abandoned";
+          this.revokeAllTokens(record, this.now());
+          record.match.matchVersion += 1;
+          record.match.updatedAt = this.now();
+          await this.persist(record);
+        }
+        return this.lifecycleResultFor(record, input.side);
+      }
+      const observes = record.match.mode === "ai_vs_ai";
+      if (
+        observes
+          ? !isHostSession(record, session)
+          : this.isAiSide(record, input.side)
+      )
+        return {
+          ok: false,
+          error: safeError(
+            "ai_session_forbidden",
+            "Nur eine menschliche Session darf das Spiel beenden.",
+          ),
+        };
+      if (record.match.status !== "active" || !record.gameState)
+        return {
+          ok: false,
+          error: safeError("match_not_active", "Das Match ist nicht aktiv."),
+          payload: this.safePayloadFor(record, input.side),
+        };
+      const failure = this.aiFailures.get(input.matchId);
+      if (failure?.stateVersion !== record.gameState.stateVersion)
+        return {
+          ok: false,
+          error: safeError(
+            "ai_failure_not_current",
+            "Für diesen Spielstand liegt kein KI-Fehler vor.",
+          ),
+          payload: this.payloadFor(record, input.side),
+        };
+      if (series)
+        series.status = input.continueSeries ? "between_games" : "abandoned";
+      this.terminalizeLifecycle(
+        record,
+        "cancelled",
+        "ai_failure",
+        input.side,
+      );
       await this.persist(record);
       return this.lifecycleResultFor(record, input.side);
     });
@@ -6798,6 +6926,7 @@ export class MultiplayerService {
     status: "cancelled" | "abandoned",
     reason:
       | "cancel"
+      | "ai_failure"
       | "host_timeout"
       | "series_abandoned"
       | "series_timeout"
@@ -6821,7 +6950,9 @@ export class MultiplayerService {
       occurredAt: now,
       actorSide,
     };
-    this.revokeAllTokens(record, now);
+    // The player still needs this seat to start the replay of a voided game.
+    if (record.match.series?.status !== "between_games" || reason !== "ai_failure")
+      this.revokeAllTokens(record, now);
     record.match.matchVersion += 1;
     record.match.updatedAt = now;
   }
@@ -7934,6 +8065,7 @@ export class MultiplayerService {
     advanceCardOrders(record, result.state);
     record.gameState = result.state;
     this.preparedAiDecisions.delete(record.match.matchId);
+    this.aiFailures.delete(record.match.matchId);
     record.eventLog.push(toEventRecord(record.match.matchId, event, barrier));
     record.match.matchVersion += 1;
     record.match.updatedAt = occurredAt;
@@ -7954,6 +8086,15 @@ export class MultiplayerService {
       selectedAction?: LegalAction;
     },
   ): string | undefined {
+    this.rememberAiFailure(
+      record.match.matchId,
+      state.stateVersion,
+      aiFailureSite(error, [
+        phase,
+        failureContext?.selectedAction?.type ?? "",
+        failureContext?.decision?.selectionKind ?? "",
+      ]),
+    );
     const anchorEvent = record.eventLog.at(-1);
     if (!anchorEvent) return undefined;
     const decisionIndex = nextAiDecisionIndex(record);
@@ -8512,8 +8653,16 @@ function sideForPlayerSlot(
   return participantSlot === "player_a" ? hostSide : opposite(hostSide);
 }
 
+function isVoidedAfterAiFailure(record: StoredMatch): boolean {
+  return (
+    record.match.status === "cancelled" &&
+    record.lifecycleResult?.reason === "ai_failure"
+  );
+}
+
 function isSeriesGameCompleteForNext(record: StoredMatch): boolean {
   if (!record.gameState) return false;
+  if (isVoidedAfterAiFailure(record)) return true;
   if (record.match.status === "finished" && Boolean(record.gameState.winner))
     return true;
   return (

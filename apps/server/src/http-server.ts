@@ -48,7 +48,13 @@ import {
 } from "./deck-performance-reader";
 import { InvalidLobbyOptions } from "./lobby-access";
 import { MatchChat, validChatRequest } from "./match-chat";
-import { configuredIssueReporter, type IssueReporter } from "./issue-reporter";
+import type { ApiAiFailureReport } from "@netgrid/shared";
+import { aiFailureSite } from "./ai-failure-site";
+import {
+  configuredIssueReporter,
+  type IssueReporter,
+  type IssueResult,
+} from "./issue-reporter";
 import {
   configuredInvitationMailer,
   configuredAccountMailer,
@@ -833,8 +839,10 @@ export class NetgridRealtimeServer {
             error instanceof UpdateAdmissionError ||
             error instanceof StorageError
           )
-        )
-          this.issueReporter?.automatic("ai_exception");
+        ) {
+          await this.service.recordAiException(context.matchId, error);
+          this.announceAiFailure(context, "ai_exception");
+        }
         throw error;
       }
       return;
@@ -1206,15 +1214,49 @@ export class NetgridRealtimeServer {
 
     const actor = this.connection(context.matchId, context.side);
     if (!result.ok) {
-      this.issueReporter?.automatic(result.error.code,
-        this.service.privateDiagnosticFailureContext(context.matchId, result.error.diagnosticCode));
       sendUserError(actor?.socket, result.error);
       if (result.payload) this.sendState(actor?.socket, result.payload);
+      if (isAiFailureCode(result.error.code))
+        this.announceAiFailure(
+          context,
+          result.error.code,
+          this.service.privateDiagnosticFailureContext(
+            context.matchId,
+            result.error.diagnosticCode,
+          ),
+        );
       return;
     }
 
     this.broadcastPayload(result.requesterPayload, "action");
     this.broadcastPayload(result.opponentPayload, "action");
+  }
+
+  /** The ticket follows later; the player may already retry or end the game. */
+  private announceAiFailure(
+    context: WsContext,
+    code: string,
+    issue?: IssueContext,
+  ): void {
+    const failure = this.service.aiFailure(context.matchId);
+    const delivery = this.issueReporter?.automatic(code, {
+      ...issue,
+      ...(failure ? { failureSite: failure.site } : {}),
+    });
+    if (!failure) return;
+    const notify = (report: ApiAiFailureReport) =>
+      send(this.connection(context.matchId, context.side)?.socket, {
+        type: "ai_failure",
+        payload: {
+          matchId: context.matchId,
+          side: context.side,
+          stateVersion: failure.stateVersion,
+          report,
+        },
+      });
+    if (!delivery) return notify({ status: "unavailable" });
+    notify({ status: "sending" });
+    void delivery.then((result) => notify(aiFailureReport(result)));
   }
 
   private async handleUndo(
@@ -6515,6 +6557,38 @@ async function routeHttp(
         );
         return;
       }
+      if (request.method === "POST" && action === "ai-void") {
+        if (
+          !checkRateLimit(
+            response,
+            rateLimiter,
+            "lifecycle",
+            request,
+            deploymentConfig,
+            `ai-void:${matchId}`,
+          )
+        )
+          return;
+        const body = await readMatchUpdate(request);
+        const side = body.side === "corp" ? "corp" : "runner";
+        const continueSeries = body.continueSeries === true;
+        const result = await service.voidAiFailure({
+          matchId,
+          side,
+          sessionToken:
+            bearerToken(request) ??
+            (typeof body.sessionToken === "string" ? body.sessionToken : ""),
+          continueSeries,
+        });
+        // While the series continues, the board stays until its replay opens.
+        if (!continueSeries) realtime.broadcastLifecycle(result);
+        sendJson(
+          response,
+          result.ok ? 200 : 409,
+          localeNeutralServiceResult(result),
+        );
+        return;
+      }
       if (request.method === "POST" && action === "leave") {
         if (
           !checkRateLimit(
@@ -6821,7 +6895,9 @@ async function routeHttp(
                 error instanceof StorageError
               )
             )
-              issueReporter?.automatic("ai_exception");
+              void issueReporter?.automatic("ai_exception", {
+                failureSite: aiFailureSite(error),
+              });
             throw error;
           });
         if (advanced.ok) {
@@ -6835,8 +6911,14 @@ async function routeHttp(
               : {}),
           });
         } else {
-          issueReporter?.automatic(advanced.error.code,
-            service.privateDiagnosticFailureContext(matchId, advanced.error.diagnosticCode));
+          const failure = service.aiFailure(matchId);
+          void issueReporter?.automatic(advanced.error.code, {
+            ...service.privateDiagnosticFailureContext(
+              matchId,
+              advanced.error.diagnosticCode,
+            ),
+            ...(failure ? { failureSite: failure.site } : {}),
+          });
           sendJson(response, 409, localeNeutralServiceResult(advanced));
         }
         return;
@@ -7278,6 +7360,20 @@ function sendViewJson(socket: WebSocket, json: string): void {
       socket.extensions === "permessage-deflate" &&
       Buffer.byteLength(json) >= WEBSOCKET_COMPRESSION_THRESHOLD_BYTES,
   });
+}
+
+function isAiFailureCode(code: string): boolean {
+  return (
+    code === "ai_decision_failed" ||
+    code === "ai_decision_action_not_legal" ||
+    code === "ai_engine_action_rejected"
+  );
+}
+
+function aiFailureReport(result: IssueResult): ApiAiFailureReport {
+  return result.status === "published" || result.status === "duplicate"
+    ? result
+    : { status: "failed" };
 }
 
 function sendUserError(

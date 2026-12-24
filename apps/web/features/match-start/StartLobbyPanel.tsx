@@ -117,6 +117,7 @@ export function StartLobbyPanel({
     result: typeof lobby.lifecycleResult,
   ): string => {
     if (result?.reason === "host_timeout") return noticeT("lobbyHostTimedOut");
+    if (result?.reason === "ai_failure") return t("terminal.aiFailureMessage");
     if (result?.reason) {
       return result.reason === "cancel"
         ? t("terminal.cancelledMessage")

@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { ApiServerMessage } from "@netgrid/shared";
+import type { ApiAiFailureNotice, ApiServerMessage } from "@netgrid/shared";
 import { type RecentSessionInfo } from "../../app/session-recovery";
 import {
   noticeAfterActionReceipt,
@@ -7,6 +7,7 @@ import {
   noticeAfterStateUpdate,
   type MatchNotice,
 } from "./match-notice";
+import { mergeAiFailure } from "./ai-failure";
 import type { MatchFeedback } from "./match-transitions";
 import type {
   MatchSessionBinding,
@@ -19,6 +20,7 @@ type MessageContext = Pick<MatchFeedback, "localizedUserError"> & {
   storage: MatchSessionStorage;
   source: MatchSessionBinding;
   setMatchNotice: Dispatch<SetStateAction<MatchNotice>>;
+  setAiFailure: Dispatch<SetStateAction<ApiAiFailureNotice | null>>;
   presentMatchStartLogo: (matchId: string) => void;
   setRecentSession: (recent: RecentSessionInfo | null) => void;
   setUndoNotice: (text: string) => void;
@@ -34,6 +36,7 @@ export function applyMatchMessage(
     storage,
     source,
     setMatchNotice,
+    setAiFailure,
     presentMatchStartLogo,
     setRecentSession,
     setUndoNotice,
@@ -120,6 +123,15 @@ export function applyMatchMessage(
     setMatchNotice((current) =>
       noticeAfterActionReceipt(current, message.payload),
     );
+    return;
+  }
+  if (message.type === "ai_failure") {
+    const failure = message.payload;
+    if (
+      failure.matchId === activeSession.matchId &&
+      failure.side === activeSession.side
+    )
+      setAiFailure((current) => mergeAiFailure(current, failure));
     return;
   }
   if (message.type === "error") {
