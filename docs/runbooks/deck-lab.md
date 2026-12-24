@@ -220,9 +220,13 @@ erzeugen. Kein routinemäßiger Mailversand.
 Lui hat am 24.12.2026 zusätzlich **1.000 neue gemischte Zufallspartien je
 Tag** auf dem aktuellen lokalen `main` ausdrücklich freigegeben. Der
 bestehende 04-Uhr-Job führt sie nach Prüfung gelieferter Fixes und Auffüllen
-des KI-Spielvorrats, vor der Übergabe neuer Fehlerpakete aus. Erster geplanter
-Termin ist der 25.12.2026, Startnummer **200000**, letzter Fall **200999**.
-Der nächste Tagesblock beginnt bei **201000**. Die Zufallstests ersetzen
+des KI-Spielvorrats, vor der Übergabe neuer Fehlerpakete aus. Mit dem
+zusätzlichen Sofortauftrag vom 24.12.2026 wurde der Block **200000–200999**
+bereits exklusiv reserviert und einmal vollständig ausgeführt. Dieser Block
+darf am 25.12. nicht erneut ausgeführt werden, auch nicht bei roten Fällen oder einer
+Unterbrechung. Der erste reguläre 04-Uhr-Termin am 25.12. beginnt mit dem
+nächsten freien Tagesblock, derzeit **201000–201999**. Der vorhandene
+Nummernstand führt gegenüber historischen Angaben. Die Zufallstests ersetzen
 weder den 48-Stunden-Vorrat noch die Referenzmatrix und gelangen **niemals
 in die Messdatenbank oder Deckwertung**.
 
@@ -252,7 +256,8 @@ unveränderter Rohmeldungen, Laufzeit, Exitcode und vollständigem Commit.
 
 Den Nummernstand dauerhaft und unversioniert in
 `data/local/deck-lab/random-play-daily/state.json` führen. Vor dem Start
-exklusiv sperren und den Tagesblock mit Datum Europe/Berlin, 1.000 Nummern,
+über den Windows-Mutex `Local\NETGRID-Decklab-RandomMixedDaily` exklusiv
+sperren und den Tagesblock mit Datum Europe/Berlin, 1.000 Nummern,
 Commit und Berichtspfad atomar reservieren; `nextFirst` dabei um 1.000
 erhöhen. Ein Wiederanlauf am selben Tag verwendet denselben Block und legt
 keinen zweiten an. Einen ausgefallenen Tag nicht still nachholen; Lücken
@@ -274,7 +279,13 @@ nicht zu den 1.000. Ein Exitcode ungleich null beweist allein weder einen
 Spielfehler noch die vollständige Ausführung. Erfolgreiche Fälle niemals
 erneut ausführen. Nach einer Unterbrechung nur nachweislich unbegonnene
 Nummern auf dem gebundenen Stand fortsetzen; bei unklarer Ausführung die
-Lücke melden, statt den Block erneut zu starten.
+Lücke melden, statt den Block erneut zu starten. Start und Abschluss je
+Nummer zusätzlich dauerhaft in einem Fortschrittsjournal sichern. Der
+private Reporter `data/local/deck-lab/random-play-daily/progress-reporter.mjs`
+schreibt dafür nach `NETGRID_MIXED_JOURNAL` im Kindprozess. Er ändert keine
+Testinhalte; JSON-Rohbericht und Journal werden am Ende gegeneinander geprüft.
+Der private `run-once.mjs` des Sofortlaufs ist an dessen isolierten Checkout
+gebunden und kein Starter für neue Tagesblöcke auf einem neueren `main`.
 
 Nur Fehlerdetails durch die KI untersuchen. Nach belegter Ursache bündeln,
 vorhandene Dot-Aufträge auf Überschneidungen prüfen und neue Pakete
