@@ -1,3 +1,6 @@
+import {
+  visibleCorpIceDefenseProfile,
+} from "../../runtime/semantic-runtime-corp-effective-defense";
 import { assessPaidFortIceStrength } from "./paid-fort-ice-strength-plan";
 import { iceRedistributionOperationSignal } from "./ice-redistribution-operation";
 import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
@@ -1295,8 +1298,28 @@ export function buildCorpDefenseProtectionSignals({
       return false;
     const server = input.playerView.servers.find((s) => s.id === serverId);
     if (!server?.ice.length) return false;
-    // Installed material alone is not protection: an unaffordable inner ICE
-    // must not erase the current funded Defense route in favor of a score.
+    // An active, Engine-quoted layer preserves the existing score-versus-
+    // capacity tradeoff. This asserts a paid defense contribution, not a
+    // guaranteed stop. Unrezzed, unfunded material supplies no such fact.
+    const activeDefenseContribution = server.ice.some((ice) => {
+      const quote = ice.effectiveRunQuote;
+      if (
+        !ice.rezzed ||
+        !quote ||
+        quote.iceInstanceId !== ice.instanceId ||
+        quote.iceDefinitionId !== ice.definitionId ||
+        (quote.subroutines.length === 0 &&
+          !quote.conditionalEncounterEffects?.length)
+      )
+        return false;
+      const profile = visibleCorpIceDefenseProfile(ice, quote.subroutines);
+      return (
+        profile.hasImmediateStop ||
+        profile.hasMeaningfulTaxOrDamage ||
+        profile.hasEncounterDisruption
+      );
+    });
+    if (activeDefenseContribution) return true;
     const protection = assessGlobalDefenseEntrance(input, server);
     return (
       protection.knowledge === "known" &&
