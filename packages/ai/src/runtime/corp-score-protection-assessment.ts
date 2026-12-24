@@ -1454,6 +1454,7 @@ function accessPreservingBreakStates(params: {
         !paidSingleBreakerDominatesMixedBreak({
           subroutineCount: params.ice.subroutines.length,
           creditBudget: params.state.creditBudget,
+          spentBreakerIds: params.state.spentBreakerIds,
           partialOptions: partialBreakerOptions,
           fullOptions: breakOptions
             .filter((option) => option.riskProfile === undefined)
@@ -1547,13 +1548,16 @@ function accessPreservingBreakStates(params: {
 }
 
 /** A mixed break uses at least two sources. Their first-use quotes form a
- * lower bound only without persistent strength, effects or distinct pools.
+ * lower bound only without persistent strength, in-run effects or distinct pools.
+ * Run-end trash leaves the source usable throughout this run. A full break
+ * can witness dominance only if it commits no additional source to trash.
  * Retain every full-break state; certify only that no omitted mixed state
  * improves its remaining general credits or prepares a later encounter.
  */
 function paidSingleBreakerDominatesMixedBreak(params: {
   subroutineCount: number;
   creditBudget: MutableRunnerRunPathCreditBudget;
+  spentBreakerIds: readonly string[];
   partialOptions: readonly BreakAssessment[];
   fullOptions: readonly BreakAssessment[];
 }): boolean {
@@ -1577,7 +1581,6 @@ function paidSingleBreakerDominatesMixedBreak(params: {
   const isEncounterLocalPayment = (assessment: BreakAssessment): boolean =>
     !assessment.sourceReturnsToGrip &&
     !assessment.sourceEntersMaintenance &&
-    !assessment.runEndTrashSourceIfUsed &&
     !assessment.carriesStrengthAcrossIce &&
     !assessment.runStrengthGain &&
     !assessment.postBreakStealthLosses?.length &&
@@ -1602,6 +1605,8 @@ function paidSingleBreakerDominatesMixedBreak(params: {
       params.fullOptions.some(
         (assessment) =>
           isEncounterLocalPayment(assessment) &&
+          (!assessment.runEndTrashSourceIfUsed ||
+            params.spentBreakerIds.includes(assessment.breakerInstanceId)) &&
           assessment.wear?.broken !== params.subroutineCount &&
           assessment.cost <= mixedLowerBound,
       ))

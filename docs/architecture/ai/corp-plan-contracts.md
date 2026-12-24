@@ -2697,7 +2697,12 @@ Stärke und ohne zusätzliche Zustands- oder Zufallseffekte darf ein bereits
 gequoteter vollständiger Einzelbreak diese Grenze dominieren. Reicht selbst
 die Untergrenze nicht ins aktuelle Budget, erzeugt die Kombination keinen
 bezahlbaren Pfad. Alle vollständigen Einzelpfade und deren Restcredits bleiben
-erhalten. Persistente Stärke, Spezialpools und ungeklärte Kombinationen bleiben
+erhalten. Ein erst am Run-Ende zu entsorgender Breaker bleibt für weitere
+Begegnungen verfügbar. Sein erster Einsatz zählt zur Kostenuntergrenze.
+Ein vollständiger Einzelbreak belegt die Dominanz nur, wenn er keinen
+zusätzlichen Kartenverlust am Run-Ende auslöst. Die Schutzbewertung zählt
+den Verlust pro Instanz einmal und bevorzugt bei sonst gleichem Ergebnis
+den Weg ohne Verlust. Persistente Stärke, Spezialpools und ungeklärte Kombinationen bleiben
 unbekannt. Paarung 569 G19 D155 sichert den vorherigen Abbruch vor Priority
 Requisition einschließlich exakt gebundener kostenloser Rez-Choice und Replay.
 
