@@ -18,6 +18,7 @@ import {
 import {
   availableRunnerRunStartCredits,
   payRunnerRunStartCreditAmount,
+  runnerPoolCreditsAfterRunStartCost,
   runDurationPaymentHost,
 } from "../run/run-duration-payment";
 import {
@@ -26,10 +27,18 @@ import {
   runStartCreditLossForServer,
 } from "../run/run-start-cost-facts";
 
-export function signedActivatedRunRoutes(state: RuntimeState) {
+/** The run start is paid first, so the pool must still cover the ability. */
+export function signedActivatedRunRoutes(
+  state: RuntimeState,
+  activationCredits: number,
+) {
   const tax = runStartTaxForCorpRootAssets(state);
+  const payment = runDurationPaymentHost(state);
   if (
-    tax.amount > availableRunnerRunStartCredits(runDurationPaymentHost(state))
+    tax.amount > availableRunnerRunStartCredits(payment) ||
+    (activationCredits > 0 &&
+      runnerPoolCreditsAfterRunStartCost(payment, tax.amount) <
+        activationCredits)
   )
     return [];
   return state.corp.servers.flatMap((server) =>

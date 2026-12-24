@@ -876,7 +876,6 @@ export function resolveEventModificationChoice(
         stateVersion: state.stateVersion + 1,
         visibility: candidate.visibility,
       };
-      state.activeSide = "runner";
       legalAction.payload = {
         ...basePayload,
         replacementDecision: "select_targets",
@@ -984,7 +983,6 @@ export function resolveEventModificationChoice(
       stateVersion: state.stateVersion + 1,
       visibility: candidate.visibility,
     };
-    state.activeSide = candidate.controller;
     legalAction.payload = {
       ...basePayload,
       eventModificationDecision: "select_targets",

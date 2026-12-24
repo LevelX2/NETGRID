@@ -1,3 +1,4 @@
+import { findRebuiltOffer } from "../turn/source-bound-action";
 import {
   maintenanceDiscounts,
   payMaintenanceReserve,
@@ -237,9 +238,9 @@ export function executeMaintenanceAction(
     action.type === "repair_card"
       ? maintenanceRepairActions(state)
       : maintenanceAccessProtectionActions(state);
-  const bound = offered?.find(
-    (candidate) =>
-      candidate.type === action.type && candidate.actionId === action.actionId,
+  const bound = findRebuiltOffer(
+    (offered ?? []).filter((candidate) => candidate.type === action.type),
+    action,
   );
   if (
     !bound ||

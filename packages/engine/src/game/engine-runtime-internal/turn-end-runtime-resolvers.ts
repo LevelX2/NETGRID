@@ -1,3 +1,4 @@
+import { discardRunAtGameEnd } from "../../mechanics/discard-run-at-game-end";
 import { resolveTaggedRunnerEndSourceTrash } from "../turn/tagged-runner-end-source-trash";
 import { beginRunnerEndRunPair, resolveRunnerEndRunPairCompletionAction } from "../run/runner-end-run-pair";
 import { advanceTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
@@ -628,7 +629,7 @@ export function createTurnEndRuntimeResolvers(
       state.phase = "game_over";
       state.timingPoint = "game.checkpoint";
       delete state.pendingChoice;
-      delete state.run;
+      discardRunAtGameEnd(state);
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         obligationDebtAbility: "end_of_turn_payment",
@@ -668,7 +669,7 @@ export function createTurnEndRuntimeResolvers(
         state.phase = "game_over";
         state.timingPoint = "game.checkpoint";
         delete state.pendingChoice;
-        delete state.run;
+        discardRunAtGameEnd(state);
         return;
       }
       processDiscardStep(state, "runner", legalAction);

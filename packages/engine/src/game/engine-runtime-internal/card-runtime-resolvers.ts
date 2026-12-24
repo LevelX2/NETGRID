@@ -2,8 +2,11 @@ import { fixedPlayCostCredits } from "../payment/play-cost";
 import {
   canPlayInstallThenCentralRun,
   queueInstallThenCentralRun,
+  stateAfterRunnerEventCost,
 } from "../play/install-then-central-run";
+import { evaluateRunStartEligibility } from "../run/run-start-eligibility";
 import { startRunnerDrawInstall } from "../install/runner-draw-install";
+import { runnerInstallAgendaCostPayable } from "../install/runner-install-agenda-cost";
 import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
 import type { RandomHqDiscardContext } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
@@ -47,6 +50,7 @@ import {
   runnerMemoryLimit,
 } from "../../ability-engine/effective-values";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { phaseOwner } from "../../mechanics/phase-owner";
 import { isPrintedCostOnPlayAbility } from "../../ability-engine/card-implementation-runtime-shared";
 import type {
   CardHiddenReplacementLongtailImplementation,
@@ -156,6 +160,7 @@ export function createCardRuntimeResolvers(
     const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
     if (selected === "pass") {
       delete state.pendingChoice;
+      state.activeSide = phaseOwner(state) ?? state.activeSide;
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         hiddenResourcePostMeatDamageDecision: "pass",
@@ -185,6 +190,7 @@ export function createCardRuntimeResolvers(
       choice.stateVersion,
     ]);
     delete state.pendingChoice;
+    state.activeSide = phaseOwner(state) ?? state.activeSide;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       hiddenResourcePostMeatDamageDecision: "apply",
@@ -280,6 +286,7 @@ export function createCardRuntimeResolvers(
       if (definition.type !== "program" && definition.type !== "hardware")
         return false;
       if (!longtail.allowedTypes.includes(definition.type)) return false;
+      if (!runnerInstallAgendaCostPayable(state, cardId)) return false;
 
       if (definition.type === "program") {
         const trashableMemoryCosts = state.runner.rig.programs
@@ -571,8 +578,14 @@ export function createCardRuntimeResolvers(
           return {
             name: "card_implementation_runner_event_grip_install_program_or_hardware_with_temporary_credits",
             canPlay: (state) =>
-              pro018GripInstallCandidates(state, "" as CardInstanceId, longtail)
-                .length > 0,
+              pro018GripInstallCandidates(
+                stateAfterRunnerEventCost(
+                  state,
+                  fixedPlayCostCredits(definition) ?? 0,
+                ),
+                "" as CardInstanceId,
+                longtail,
+              ).length > 0,
             actionPayload: ({ state, cardId, definition: eventDefinition }) =>
               runnerEventInstallChoiceActionPayload(
                 state,
@@ -597,7 +610,10 @@ export function createCardRuntimeResolvers(
                 "program",
                 "free",
               ).length > 0,
-            canPlayForServer: () => true,
+            // The run belongs to the effect, so a locked run blocks the event.
+            canPlayForServer: (state, serverId) =>
+              serverId !== "new_remote" &&
+              evaluateRunStartEligibility(state, serverId).allowed,
             resolve: (state, legalAction) =>
               startPro018StackInstallRunCleanupChoice(
                 state,
@@ -705,7 +721,13 @@ export function createCardRuntimeResolvers(
     if (hiddenLongtail?.kind === "successful_run_fort_ice_reorder") {
       return {
         name: "card_implementation_runner_event_successful_run_fort_ice_reorder",
-        canPlay: (state) => hasSuccessfulRunThisTurn(state),
+        // The fort can disappear after the run, for example with its last card.
+        canPlay: (state) =>
+          hasSuccessfulRunThisTurn(state) &&
+          state.corp.servers.some(
+            (server) =>
+              server.id === state.runnerTurnFlags?.lastSuccessfulRunServerId,
+          ),
         resolve: (state, legalAction) => {
           if (!hasSuccessfulRunThisTurn(state))
             throw new Error(

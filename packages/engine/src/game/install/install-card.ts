@@ -1,3 +1,4 @@
+import { runnerInstallAgendaPayment } from "./runner-install-agenda-cost";
 import { assertRunnerHeapTopPlay } from "../play/runner-heap-top-play";
 import {
   acceptsOrderedHostedProgram,
@@ -426,6 +427,15 @@ export function installCard(
   installCorpCard(host, legalAction, cardId, definition, corpIceInstallQuote);
 }
 
+function bindInstallAgendaPayment(
+  state: GameState,
+  action: LegalAction,
+  cardId: CardInstanceId,
+): void {
+  const payment = runnerInstallAgendaPayment(state, cardId);
+  if (payment) action.payload = { ...action.payload, ...payment };
+}
+
 /** A successful-run grant pays no click or credit cost. Installation and
  * its on-install effects still use exactly the normal rig lifecycle. */
 export function installFreeStackHardware(
@@ -449,6 +459,7 @@ export function installFreeStackHardware(
     definition.installCost > limit
   )
     throw Error("free_stack_hardware_install_unbound");
+  bindInstallAgendaPayment(state, action, cardId);
   installRunnerCard(
     host,
     action,
@@ -476,6 +487,7 @@ export function installFreeGripHardwareFromLicense(
     definition.installCost == null
   )
     throw Error("free_grip_hardware_install_unbound");
+  bindInstallAgendaPayment(host.state, action, id);
   installRunnerCard(host, action, id, definition, undefined, 0, () => {});
 }
 
@@ -496,6 +508,7 @@ export function installFreeStackConnection(
     !host.cards.cardHasSubtype(definition, "connection")
   )
     throw Error("free_stack_connection_install_unbound");
+  bindInstallAgendaPayment(state, action, cardId);
   installRunnerCard(
     host,
     action,

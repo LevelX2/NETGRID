@@ -157,6 +157,7 @@ export function executeCardImplementationLifecycleEffects(
           damageType,
           amount,
           deps.mustInstance(state.cardInstances, cardId).controller,
+          cardId,
         );
       },
       unpreventableDamageRunner: (damageType, amount) => {

@@ -1,3 +1,4 @@
+import { discardRunAtGameEnd } from "../mechanics/discard-run-at-game-end";
 import type {
   GameEndReason,
   GameState,
@@ -60,7 +61,7 @@ export function loseGame(
   state.timingPoint = "game.checkpoint";
   state.activeSide = winner === "draw" ? state.activeSide : winner;
   delete state.pendingChoice;
-  delete state.run;
+  discardRunAtGameEnd(state);
   return winner;
 }
 
