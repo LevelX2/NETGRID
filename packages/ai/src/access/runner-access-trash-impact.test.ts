@@ -357,20 +357,23 @@ describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
 
   it("values observed transferable advancement counters without a card-name rule", () => {
     const planningCard = lookupPlanningCard(559);
-    const project = (advancementCounters: number) =>
+    const project = (advancementCounters: number, rezzed = true, trashCost = 1) =>
       assessRunnerAccessTrashImpactFromPlanningCard({
         planningCard,
         accessed: {
           known: true,
           definitionId: planningCard.cardDefinitionId,
           advancementCounters,
+          rezzed,
         },
-        trashCost: 1,
+        trashCost,
         runnerCredits: 4,
         economyReserve: 5,
       });
+    expect(project(0, false)?.recommendation).toBe("decline");
+    expect(project(0, true, 3)?.recommendation).toBe("decline");
     expect(project(0)).toMatchObject({
-      recommendation: "decline",
+      recommendation: "trash",
       impactClasses: ["scoring_support"],
     });
     expect(project(2)).toMatchObject({
