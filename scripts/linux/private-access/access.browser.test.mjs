@@ -5,6 +5,8 @@ import { test } from "node:test";
 import { chromium, firefox } from "@playwright/test";
 
 const directory = new URL("./", import.meta.url);
+const guideUrl =
+  "https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner";
 const html = await readFile(new URL("_netgrid_login.html", directory), "utf8");
 const js = await readFile(new URL("access.js", directory), "utf8");
 const css = await readFile(new URL("access.css", directory), "utf8");
@@ -163,6 +165,21 @@ async function exerciseAccess(t, browserType) {
     await page.locator("#submit:enabled").waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     assert.equal(await heading(page), title);
+    const { BetaPlayerAccess } = JSON.parse(
+      await readFile(
+        new URL(`../../../apps/web/messages/${locale}.json`, directory),
+        "utf8",
+      ),
+    );
+    const guide = page.getByRole("link", {
+      name: BetaPlayerAccess.playGuide,
+      exact: true,
+    });
+    assert.ok(await guide.isVisible());
+    assert.equal(await guide.getAttribute("href"), guideUrl);
+    assert.equal(await guide.getAttribute("hreflang"), "en");
+    assert.equal(await guide.getAttribute("target"), "_blank");
+    assert.equal(await guide.getAttribute("rel"), "noopener noreferrer");
     const project = page.locator("footer a");
     assert.ok(await project.isVisible());
     assert.match(await project.textContent(), projectLabel);
@@ -196,6 +213,18 @@ async function exerciseAccess(t, browserType) {
   await page.goto(origin + "/account-access");
   await page.locator("#submit:enabled").waitFor();
   await fill(page, "login", "local-test");
+  await ctx.route(guideUrl, (route) =>
+    route.fulfill({ contentType: "text/html", body: "<p>Guide</p>" }),
+  );
+  const [guideTab] = await Promise.all([
+    ctx.waitForEvent("page"),
+    page.getByRole("link", { name: /Netrunner.*anglais/ }).click(),
+  ]);
+  await guideTab.waitForURL(guideUrl);
+  assert.equal(await guideTab.evaluate(() => window.opener === null), true);
+  assert.equal(await guideTab.evaluate(() => document.referrer), "");
+  await guideTab.close();
+  assert.equal(await page.locator("#login").inputValue(), "local-test");
   await fill(page, "password", "synthetic browser passphrase");
   await page
     .getByRole("button", { name: "Langue de l’interface – Français" })

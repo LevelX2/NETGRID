@@ -32,6 +32,10 @@ Keep the original tab open while the game reconnects. If you need to reopen it, 
 
 ## Playing
 
+### Is there an interactive tutorial?
+
+NETGRID doesn’t have an interactive tutorial yet. [Your first game](Your-first-game.md) shows you how to set up a practice game against the AI and walks you through a run. You can open it in a second tab while you wait for a player slot.
+
 ### Why is the other side deciding on my turn?
 
 Some actions give the other player a choice. For example, during a run the Corp may decide whether to rez ICE. The turn counter still belongs to the Runner. Check the decision indicator and the latest game log entry.

@@ -16,6 +16,16 @@ const messages = {
     "Langue de l’interface",
   ],
   nav: ["Kontozugang", "Account access", "Accès au compte"],
+  playGuide: [
+    "So spielst du Netrunner (Englisch)",
+    "How to play Netrunner",
+    "Comment jouer à Netrunner (en anglais)",
+  ],
+  playGuideTarget: [
+    "BoardGameGeek (öffnet in einem neuen Tab)",
+    "BoardGameGeek (opens in a new tab)",
+    "BoardGameGeek (s’ouvre dans un nouvel onglet)",
+  ],
   project: [
     "NETGRID-Projekt auf GitHub",
     "NETGRID project on GitHub",

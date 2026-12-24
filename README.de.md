@@ -16,6 +16,8 @@ Auch wenn alle Spielerplätze belegt sind, kannst du dich registrieren. Im Warte
 
 ## Deine erste Partie
 
+**Neu bei Netrunner?** Auf BoardGameGeek findest du [eine englische Einführung ins Kartenspiel](https://boardgamegeek.com/thread/736406/guide-how-to-play-netrunner).
+
 1. Öffne **Spiel**, wähle **Mensch gegen KI** und spiele den **Runner**. Die Korp beginnt. Achte darauf, welche Forts sie mit ICE schützt.
 2. Wähle das **Originalset** und das Format **Unlimited**. Übernimm die vorgeschlagenen Decks.
 3. Halte Ausschau nach einem ungeschützten Fort. Bei einem erfolgreichen Run auf das HQ kannst du eine zufällige Handkarte der Korp sehen. Bei F&E ist es die oberste Karte ihres Decks.
