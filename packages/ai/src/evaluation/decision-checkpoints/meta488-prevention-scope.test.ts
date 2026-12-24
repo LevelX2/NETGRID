@@ -149,7 +149,6 @@ function damageObservation(
     type: "damage_resolved",
     stateVersionBefore: 0,
     stateVersionAfter: 1,
-    stateHashAfter: "fnv1a:prevention",
     visibilityClass: "public",
     publicPayload: {
       actor: "corp",

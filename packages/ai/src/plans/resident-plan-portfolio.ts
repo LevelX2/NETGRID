@@ -703,11 +703,11 @@ export function assertResidentPlanPortfolio(
   const exposeMemory = portfolio.runnerExposeInformationMemory ?? [];
   if (
     (portfolio.side !== "runner" && exposeMemory.length > 0) ||
-    new Set(exposeMemory.map((record) => record.targetIceInstanceId)).size !==
+    new Set(exposeMemory.map((record) => record.iceInstallation)).size !==
       exposeMemory.length ||
     exposeMemory.some(
       (record) =>
-        record.targetIceInstanceId.trim().length === 0 ||
+        record.iceInstallation.trim().length === 0 ||
         record.serverId.trim().length === 0 ||
         record.sourceCardInstanceId.trim().length === 0 ||
         !Number.isSafeInteger(record.selectedAtStateVersion) ||

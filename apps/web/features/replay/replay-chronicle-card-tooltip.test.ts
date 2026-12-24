@@ -240,7 +240,6 @@ function replayEvent(payload: Record<string, unknown>): PublicGameEvent {
     type: "play_operation",
     stateVersionBefore: 4,
     stateVersionAfter: 5,
-    stateHashAfter: "fnv1a:73fe4ee3",
     publicPayload: {
       actor: "corp",
       actionType: "play_operation",

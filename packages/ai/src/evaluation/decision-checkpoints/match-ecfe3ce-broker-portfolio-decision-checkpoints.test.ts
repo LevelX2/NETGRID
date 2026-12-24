@@ -126,7 +126,14 @@ describe("match ECFE3CE Broker portfolio checkpoints", () => {
     expectSavingsPreserved(before, after);
 
     checkpoint.engine.testOnlyGameState = after;
-    checkpoint.engine.eventPrefix = applied.publicEvents;
+    checkpoint.engine.eventPrefix = applied.publicEvents.map(
+      (event) => ({
+        ...event,
+        stateHashAfter: after.eventLog.find(
+          ({ eventId }) => eventId === event.eventId,
+        )!.stateHashAfter,
+      }),
+    );
     checkpoint.engine.stateVersion = after.stateVersion;
     checkpoint.engine.stateHash = applied.stateHash;
     checkpoint.source.stateVersion = after.stateVersion;

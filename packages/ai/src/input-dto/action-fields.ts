@@ -192,6 +192,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "serverId",
   "breakerId",
   "iceId",
+  "approachedIceInstallation",
   "approachIceExposeDecision",
   "approachIceExposeViewDecision",
   "approachIceExposeJackOut",

@@ -1,8 +1,11 @@
+import { withApproachedInstallations } from "../../test-fixtures/recorded-approach-window.test-support";
 import { describe, expect, it } from "vitest";
-import capture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g3-exposed-trash.json";
+import recorded from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g3-exposed-trash.json";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActiveRunnerRunRoot } from "../../plans/runner-run-origin-contract";
 import { runnerExposedIceSafetyAssessment } from "./run-window-expose-viewing";
+
+const capture = withApproachedInstallations(recorded);
 
 function checkpoint() {
   const input = structuredClone(capture.input) as unknown as AiDecisionInput;

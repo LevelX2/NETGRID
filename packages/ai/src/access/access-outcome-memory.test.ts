@@ -402,7 +402,6 @@ function publicEvent(
     type,
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${stateVersionAfter}`,
     visibilityClass: "public",
     publicPayload,
   };

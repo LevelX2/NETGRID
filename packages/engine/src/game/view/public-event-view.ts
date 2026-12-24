@@ -22,7 +22,6 @@ export function toPublicEvent(event: GameEvent): PublicGameEvent {
     ...(Number.isSafeInteger(event.turnSerial) && (event.turnSerial ?? -1) >= 0
       ? { turnSerial: event.turnSerial }
       : {}),
-    stateHashAfter: event.stateHashAfter,
     ...(event.visibilityClass
       ? { visibilityClass: event.visibilityClass }
       : {}),
@@ -117,8 +116,14 @@ function sidePrivatePublicPayload(
     legalAction,
     action,
   });
+  // The paying side continues its own offer. For the opponent, the action ID
+  // would name the still concealed card that is being installed or played.
+  const paymentOriginActionId = privatePayload?.paymentOriginActionId;
   const result: Record<string, unknown> = {
     ...(sourceCardInstanceId ? { sourceCardInstanceId } : {}),
+    ...(typeof paymentOriginActionId === "string"
+      ? { runnerCostPenaltySupportOriginalActionId: paymentOriginActionId }
+      : {}),
   };
   const zone = payload?.privateLookZone;
   if (

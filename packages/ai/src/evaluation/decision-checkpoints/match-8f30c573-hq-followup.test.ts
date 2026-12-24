@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { PublicGameEvent } from "@netgrid/shared";
+import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { reconstructBeliefState } from "../../belief-state";
@@ -38,7 +38,7 @@ const file = JSON.parse(
     input: Captured;
     runtime: AiRuntimeCheckpointV1;
   }[];
-  events: PublicGameEvent[];
+  events: AiDecisionCheckpointV1["engine"]["eventPrefix"];
 };
 
 function inputAt(decisionIndex: number): AiDecisionInputWithDeckCapabilities {

@@ -99,7 +99,6 @@ function setupEvent(overrides?: {
     type: overrides?.type ?? "resolve_choice",
     stateVersionBefore: 1,
     stateVersionAfter: overrides?.stateVersionAfter ?? 2,
-    stateHashAfter: "fnv1a:test",
     visibilityClass: "hidden_info_barrier",
     publicPayload: {
       actor: "corp",

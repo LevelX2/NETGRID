@@ -70,7 +70,7 @@ describe("meta 410 current remote identity and access purpose", () => {
           ...asset.publicPayload,
           cardDefinitionId: 578,
           accessedCardPositionKey: "root:1",
-          installedPositionKey: "test-upgrade-position",
+          installedPositionKey: "installed-position-v2:99" as const,
         },
       };
       input.eventTail = [...(knownPrefix ? [asset] : []), upgrade, replacement];

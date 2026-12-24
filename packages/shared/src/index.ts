@@ -310,6 +310,7 @@ export type {
 export type {
   DeckDefinition,
   DeckPublicMetadata,
+  OpponentDeckPublicMetadata,
   StandardDeckGuideRef,
   PlayerController,
   AiDifficulty,
@@ -317,7 +318,11 @@ export type {
   CreateGameConfig,
   SetupState,
 } from "./game-setup";
-export { CORP_AI_VARIANTS, isCorpAiVariant } from "./game-setup";
+export {
+  CORP_AI_VARIANTS,
+  isCorpAiVariant,
+  opponentDeckPublicMetadata,
+} from "./game-setup";
 export type {
   AccessStealCostModifierSnapshot,
   RunTrashCostModifierSnapshot,
@@ -387,6 +392,8 @@ export {
   type CardDefinitionId,
   isCardDefinitionId,
   type CardInstanceId,
+  type PublicInstallationRef,
+  publicInstallationRef,
   type RunId,
   type TraceId,
   isRunId,
@@ -636,6 +643,9 @@ export {
   applyMatchChronicleDelta,
   buildMatchChronicleDelta,
   matchChronicleCursor,
+  publicEventIdentity,
+  samePublicEvent,
+  type PublicEventIdentity,
   type MatchChronicleCursor,
 } from "./match-chronicle";
 export {

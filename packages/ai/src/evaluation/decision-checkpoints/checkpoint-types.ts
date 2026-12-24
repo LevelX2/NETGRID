@@ -3,7 +3,7 @@ import type {
   AiDifficulty,
   AiDecisionSelectionRoute,
   GameState,
-  PublicGameEvent,
+  GameEvent,
   Side,
 } from "@netgrid/shared";
 
@@ -125,7 +125,8 @@ export type AiDecisionCheckpointV1 = {
     stateVersion: number;
     stateHash: string;
     testOnlyGameState: GameState;
-    eventPrefix: PublicGameEvent[];
+    /** Recorded journal without its private payloads. */
+    eventPrefix: Omit<GameEvent, "privatePayload">[];
   };
   runtime: AiRuntimeCheckpointV1;
   expectation: AiDecisionCheckpointExpectationV1;

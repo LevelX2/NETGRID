@@ -39,7 +39,6 @@ function event(
     type: actionType,
     stateVersionBefore: 3,
     stateVersionAfter: 4,
-    stateHashAfter: "fnv1a:test",
     publicPayload: { actor: "runner", actionType, ...payload },
   };
 }

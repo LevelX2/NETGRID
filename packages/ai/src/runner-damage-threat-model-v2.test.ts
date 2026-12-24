@@ -525,7 +525,6 @@ function event(
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
     turnSerial,
-    stateHashAfter: `fnv1a:${label}`,
     visibilityClass: "public",
     publicPayload,
   };

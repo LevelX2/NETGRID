@@ -21,7 +21,6 @@ describe("AI input DTO public event source binding", () => {
     );
     const event: PublicGameEvent = {
       eventId: 186,
-      stateHashAfter: "fnv1a:trace-complete",
       type: "resolve_choice",
       stateVersionBefore: 184,
       stateVersionAfter: 185,
@@ -256,7 +255,6 @@ describe("AI input DTO public event source binding", () => {
       stateVersionBefore: 1,
       stateVersionAfter: 2,
       turnSerial: 4,
-      stateHashAfter: "fnv1a:actor-side-bank-load",
       publicPayload: {
         actor: "runner",
         actionType: "activated_card_ability",
@@ -305,7 +303,6 @@ describe("AI input DTO public event source binding", () => {
       stateVersionBefore: 10,
       stateVersionAfter: 11,
       turnSerial: 4,
-      stateHashAfter: "fnv1a:runner-payment-support-window",
       publicPayload: {
         actor: "runner",
         actionType: "play_event",
@@ -354,7 +351,6 @@ describe("AI input DTO public event source binding", () => {
       stateVersionBefore: 7,
       stateVersionAfter: 8,
       turnSerial: 3,
-      stateHashAfter: "fnv1a:agenda-access-cost",
       publicPayload: {
         actor: "runner",
         actionType: "decline_trash",
@@ -410,7 +406,6 @@ describe("AI input DTO public event source binding", () => {
       stateVersionBefore: 8,
       stateVersionAfter: 9,
       turnSerial: 6,
-      stateHashAfter: "fnv1a:corp-extra-mandatory-draw",
       publicPayload: {
         actor: "corp",
         actionType: "mandatory_draw",

@@ -61,12 +61,11 @@ describe("AI deck snapshot runtime validation", () => {
       expect(after.length).toBeGreaterThan(before.length);
       expect(before.length).toBeGreaterThan(0);
       expect(after[0]).toBe(before[0]);
-      // The planner cannot tell both openings apart by their events. Only the
-      // chronicle keeps the hash that proves which branch it follows.
-      read(mulligan);
-      const branch = chronicle.project(mulligan, side).at(-1)?.stateHashAfter;
-      expect(branch).toBe(mulligan.eventLog.at(-1)!.stateHashAfter);
-      expect(branch).not.toBe(keep.eventLog.at(-1)!.stateHashAfter);
+      // Both openings end with the same version. The chronicle still follows
+      // the other branch and hands the planner no hash that would tell them
+      // apart.
+      expect(mulligan.stateVersion).toBe(keep.stateVersion);
+      expect(read(mulligan).at(-1)).not.toHaveProperty("stateHashAfter");
       chronicle.release(initial.matchId);
       expect(read(keep)[0]).not.toBe(before[0]);
     }

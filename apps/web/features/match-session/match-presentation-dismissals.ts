@@ -1,6 +1,9 @@
 import {
   isMatchEventId,
+  publicEventIdentity,
+  samePublicEvent,
   type MatchEventId,
+  type PublicEventIdentity,
   type PublicGameEvent,
   type Side,
 } from "@netgrid/shared";
@@ -9,7 +12,7 @@ import type {
   AccessPresentationIdentity,
 } from "../../app/access-reveal-ui";
 
-type EventDismissal = Pick<PublicGameEvent, "eventId" | "stateHashAfter">;
+type EventDismissal = PublicEventIdentity;
 
 type PresentationDismissals = {
   access: AccessPresentationIdentity[];
@@ -47,7 +50,7 @@ export class MatchPresentationDismissals {
     binding: { matchId: string; side: Side },
     private readonly storage: () => Pick<Storage, "getItem" | "setItem">,
   ) {
-    this.key = `netgrid.matchPresentationDismissals.${encodeURIComponent(binding.matchId)}.${binding.side}`;
+    this.key = `netgrid.matchPresentationDismissals.v2.${encodeURIComponent(binding.matchId)}.${binding.side}`;
     try {
       const raw = storage().getItem(this.key);
       if (raw === null) this.state = EMPTY_PRESENTATION_DISMISSALS;
@@ -73,8 +76,8 @@ export class MatchPresentationDismissals {
       throw new Error("match_presentation_dismissal_access_identity_invalid");
     // Project explicitly: a public event can structurally satisfy the identity.
     const dismissal =
-      "stateHashAfter" in identity
-        ? { eventId: identity.eventId, stateHashAfter: identity.stateHashAfter }
+      "historyRevision" in identity
+        ? publicEventIdentity(identity)
         : { eventId: identity.eventId };
     this.save({
       ...this.state,
@@ -113,11 +116,11 @@ export function presentationIdentityIsCurrent(
   identity: AccessPresentationIdentity,
   events: PublicGameEvent[],
 ): boolean {
-  if (!("stateHashAfter" in identity)) return true;
+  if (!("historyRevision" in identity)) return true;
   const event = events.find((item) => item.eventId === identity.eventId);
   // An older access can leave the public history tail. A reused number after
-  // Undo belongs to its new state hash instead.
-  return !event || event.stateHashAfter === identity.stateHashAfter;
+  // Undo belongs to a later history revision.
+  return !event || samePublicEvent(event, identity);
 }
 
 export function presentationDismissalsForEvents(
@@ -156,9 +159,10 @@ function eventDismissal(
   const event = events.find((item) => item.eventId === eventId);
   if (!event)
     throw new Error("match_presentation_dismissal_public_event_missing");
-  if (!isEventDismissal(event))
+  const identity = publicEventIdentity(event);
+  if (!isEventDismissal(identity))
     throw new Error("match_presentation_dismissal_public_event_invalid");
-  return { eventId, stateHashAfter: event.stateHashAfter };
+  return identity;
 }
 
 function isEventDismissal(value: unknown): value is EventDismissal {
@@ -167,9 +171,9 @@ function isEventDismissal(value: unknown): value is EventDismissal {
     value !== null &&
     "eventId" in value &&
     isMatchEventId(value.eventId) &&
-    "stateHashAfter" in value &&
-    typeof value.stateHashAfter === "string" &&
-    value.stateHashAfter.length > 0
+    "historyRevision" in value &&
+    Number.isSafeInteger(value.historyRevision) &&
+    Number(value.historyRevision) >= 0
   );
 }
 

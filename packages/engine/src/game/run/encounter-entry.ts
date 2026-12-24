@@ -18,6 +18,7 @@ import type {
   CardInstanceId,
   GameState,
   LegalAction,
+  PublicInstallationRef,
   ServerId,
 } from "@netgrid/shared";
 import type { CardRunEncounterInterventionImplementation } from "../../ability-engine/definition-types";
@@ -28,6 +29,7 @@ import {
 } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { printedSubroutinesForCardImplementation } from "../../ability-engine/printed-subroutine-implementations";
+import { publicInstallationOf } from "../state/public-installation";
 import { buildLegalAction } from "../turn/action-builders";
 import {
   payEncounterTaxForFutureIce,
@@ -469,12 +471,25 @@ export function approachIceExposeCanBeOfferedForCurrentIce(
   return Boolean(ice && !ice.rezzed);
 }
 
+/** The view projection names `iceId` by its slot while the ICE is concealed.
+ * The public installation identifies it beyond this window. */
+function approachedIceReference(
+  state: GameState,
+  iceId: CardInstanceId,
+): { iceId: CardInstanceId; approachedIceInstallation: PublicInstallationRef } {
+  return {
+    iceId,
+    approachedIceInstallation: publicInstallationOf(state, iceId),
+  };
+}
+
 export function runnerApproachIceExposeActions(
   host: EncounterEntryHost,
 ): LegalAction[] {
   const run = mustRun(host.state);
   const approachedIceId = run.approachedIceId;
   if (!approachedIceId) return [];
+  const approached = approachedIceReference(host.state, approachedIceId);
   const sources = installedApproachIceExposeSources(host);
   if (sources.length === 0 && run.eventApproachIceExposeBeforeRez) {
     const sourceCardId = run.successfulRunSourceCardId;
@@ -490,7 +505,7 @@ export function runnerApproachIceExposeActions(
         [],
         {
           cardId: sourceCardId,
-          iceId: approachedIceId,
+          ...approached,
           approachIceExposeDecision: "expose",
           eventApproachIceExpose: true,
         },
@@ -504,7 +519,7 @@ export function runnerApproachIceExposeActions(
         [],
         {
           cardId: sourceCardId,
-          iceId: approachedIceId,
+          ...approached,
           approachIceExposeDecision: "decline",
           eventApproachIceExpose: true,
         },
@@ -526,7 +541,7 @@ export function runnerApproachIceExposeActions(
       [],
       {
         cardId: sourceCardId,
-        iceId: approachedIceId,
+        ...approached,
         cardImplementationCapabilityBindingKind: "card_spec_capability_key",
         cardImplementationAbilityKey: capabilityKey,
         cardImplementationAbilityId: abilityId,
@@ -561,7 +576,7 @@ export function runnerApproachIceExposeActions(
       [],
       {
         cardId: primarySource,
-        iceId: approachedIceId,
+        ...approached,
         approachIceExposeDecision: "decline",
       },
     ),
@@ -576,6 +591,7 @@ export function runnerApproachIceExposeViewingActions(
   const viewedIceId = run.approachIceExposeViewingIceId;
   if (!sourceCardId || !viewedIceId) return [];
   const definition = host.cards.definitionFor(sourceCardId);
+  const viewed = approachedIceReference(host.state, viewedIceId);
   return [
     buildLegalAction(
       host.state,
@@ -586,7 +602,7 @@ export function runnerApproachIceExposeViewingActions(
       [],
       {
         cardId: sourceCardId,
-        iceId: viewedIceId,
+        ...viewed,
         approachIceExposeViewDecision: "finish",
       },
     ),
@@ -599,7 +615,7 @@ export function runnerApproachIceExposeViewingActions(
       [],
       {
         cardId: sourceCardId,
-        iceId: viewedIceId,
+        ...viewed,
         approachIceExposeJackOut: true,
       },
     ),

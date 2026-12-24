@@ -22,6 +22,36 @@ export type DeckPublicMetadata = {
   deckHash: string;
 };
 
+/** What a player may know about the opposing deck: the open identity and the
+ * agreed card pool. Name and hash would identify a known deck list. */
+export type OpponentDeckPublicMetadata = Pick<
+  DeckPublicMetadata,
+  | "side"
+  | "identityCardId"
+  | "cardPoolSnapshotId"
+  | "cardPoolVersion"
+  | "formatProfileId"
+  | "formatProfileVersion"
+> & {
+  /** Added by the server for an assigned AI deck only. */
+  deckName?: string;
+};
+
+export function opponentDeckPublicMetadata(
+  deck: DeckPublicMetadata,
+): OpponentDeckPublicMetadata {
+  return {
+    side: deck.side,
+    identityCardId: deck.identityCardId,
+    cardPoolSnapshotId: deck.cardPoolSnapshotId,
+    ...(deck.cardPoolVersion ? { cardPoolVersion: deck.cardPoolVersion } : {}),
+    formatProfileId: deck.formatProfileId,
+    ...(deck.formatProfileVersion
+      ? { formatProfileVersion: deck.formatProfileVersion }
+      : {}),
+  };
+}
+
 export type StandardDeckGuideRef = {
   standardDeckId: string;
 };

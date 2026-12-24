@@ -8,7 +8,22 @@ export function isCardDefinitionId(value: unknown): value is CardDefinitionId {
   return isPositiveSafeInteger(value);
 }
 
+/** Engine-internal identity of one physical card. It names a hidden card and
+ * must never reach a side that may not know this card. */
 export type CardInstanceId = string;
+
+/**
+ * Public name of one observable Corp installation. The number only counts
+ * publicly observed placements and depends on neither card nor definition.
+ * The Engine owns issue and expiry (`public-installation.ts`).
+ */
+export type PublicInstallationRef = `installed-position-v2:${number}`;
+
+export function publicInstallationRef(serial: number): PublicInstallationRef {
+  if (!isPositiveSafeInteger(serial))
+    throw new Error("public_installation_serial_invalid");
+  return `installed-position-v2:${serial}`;
+}
 
 export type RunId = number;
 

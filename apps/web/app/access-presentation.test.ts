@@ -228,7 +228,6 @@ function event(
     type: actionType,
     stateVersionBefore: 1,
     stateVersionAfter: 2,
-    stateHashAfter: `hash:${eventId}`,
     publicPayload: { actionType, ...payload },
   };
 }

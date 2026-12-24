@@ -185,7 +185,9 @@ function allowedWorkspaceSubpath(file, specifier) {
   if (specifier === "@netgrid/engine/test-fixtures/rules-scenarios")
     return file.startsWith("packages/engine/") && /\.test\.ts$/.test(file);
   if (
-    specifier === "@netgrid/engine/test-fixtures/synthetic-card-definition-id"
+    specifier ===
+      "@netgrid/engine/test-fixtures/synthetic-card-definition-id" ||
+    specifier === "@netgrid/engine/test-fixtures/hidden-information-twin"
   )
     return (
       file.startsWith("packages/ai/") && /\.test(?:-support)?\.tsx?$/.test(file)
