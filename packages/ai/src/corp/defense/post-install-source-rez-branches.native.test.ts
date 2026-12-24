@@ -85,7 +85,8 @@ describe("exact native source-rez branch receipts", () => {
     for (const card of [params.currentIce[0]!, params.source]) {
       if (typeof card.strength !== "number")
         throw new Error("Missing native fixed ICE strength");
-      state.cardInstances[card.instanceId]!.strengthModifier -= card.strength + 1;
+      state.cardInstances[card.instanceId]!.strengthModifier -=
+        card.strength + 1;
     }
     const action = getLegalActions(state, "corp").find(
       (offer) => offer.actionId === params.action.actionId,
@@ -103,7 +104,9 @@ describe("exact native source-rez branch receipts", () => {
     const read = readPostInstallSourceRezBranches(current);
     expect(read.status).toBe("known");
     if (read.status !== "known") throw new Error(JSON.stringify(read));
-    expect(read.quote.installedIce.map((ice) => ice.strength)).toEqual([-1, -1]);
+    expect(read.quote.installedIce.map((ice) => ice.strength)).toEqual([
+      -1, -1,
+    ]);
     expect(
       read.quote.branches[0]!.ice.map(
         (ice) => ice.effectiveRunQuote?.effectiveStrength,
@@ -232,9 +235,10 @@ describe("exact native source-rez branch receipts", () => {
     if (!installed.rezzed) throw new Error("receiver_not_rezzed");
     expect(installed.effectiveRunQuote.effectiveStrength).toBe(0);
     expect(result.quote.branches[0]!.sourceRez.variableRezChoice).toBeNull();
-    expect(
-      result.quote.branches[0]!.ice[0]!.effectiveRunQuote.effectiveStrength,
-    ).toBe(1);
+    const receiver = result.quote.branches[0]!.ice[0]!;
+    if (!receiver.rezzed)
+      throw new Error("receiver_not_rezzed_after_source_rez");
+    expect(receiver.effectiveRunQuote.effectiveStrength).toBe(1);
   });
 
   it.each(["missing", "wrong", "invalid"])(

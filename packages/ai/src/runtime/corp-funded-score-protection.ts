@@ -1275,11 +1275,14 @@ export function projectCorpFundedIceInstallRoute(
   let after: CorpFundedScoreProtectionAssessment;
   let sourceRezCredits: number;
   let certifiedTraceIce: CorpFundedScoreProtectionIceInput | undefined;
-  if (domain.domain === "single_source_rez") {
-    const sourceBranches = readPostInstallSourceRezBranches({
-      ...quoteInput,
-      availableCreditsAfterInstall: creditsAfterInstall,
-    });
+  const sourceBranches = readPostInstallSourceRezBranches({
+    ...quoteInput,
+    availableCreditsAfterInstall: creditsAfterInstall,
+  });
+  const sourceOnlySubset =
+    sourceBranches.status === "known" &&
+    sourceBranches.quote.sourceOnlyScope === "preserve_unrezzed_siblings";
+  if (domain.domain === "single_source_rez" || sourceOnlySubset) {
     if (sourceBranches.status === "unknown")
       return unknownRoute(
         {
@@ -1517,7 +1520,7 @@ export function projectCorpFundedIceInstallRoute(
         ? "installCostSource:engine_choice_agreed_projection"
         : "installCostSource:legal_action_agreed_projection",
       `sourceRezCost:${sourceRezCredits}`,
-      domain.domain === "single_source_rez"
+      domain.domain === "single_source_rez" || sourceOnlySubset
         ? "sourceRezCostSource:engine_source_rez_branch_receipt"
         : "sourceRezCostSource:engine_post_install_fort_rez_quote",
       `creditsAfterDefense:${after.creditsAfterDefense}`,
@@ -1625,11 +1628,13 @@ function assessSourceRezBranches(
           )
         : undefined;
     const protection = assess(
-      branch.ice.map((ice) =>
-        ice.instanceId === quote.cardId && certifiedTraceIce
-          ? certifiedTraceIce
-          : ice,
-      ),
+      branch.ice
+        .filter((ice) => ice.rezzed)
+        .map((ice) =>
+          ice.instanceId === quote.cardId && certifiedTraceIce
+            ? certifiedTraceIce
+            : ice,
+        ),
     );
     if (protection.knowledge === "unknown")
       return { status: "unknown", reason: "after_assessment_unknown" };
@@ -1732,6 +1737,11 @@ function assessSourceRezBranches(
     creditsAfterDefense >= reserve.totalCredits;
   const preservesHardClickReserve =
     clicksAfterInstall >= reserve.hardClickReserve;
+  const unexaminedSiblings =
+    quote.sourceOnlyScope === "preserve_unrezzed_siblings" &&
+    quote.installedIce.some(
+      (ice) => ice.instanceId !== quote.cardId && !ice.rezzed,
+    );
   return {
     status: "known",
     ...(best.certifiedTraceIce
@@ -1764,7 +1774,8 @@ function assessSourceRezBranches(
         best.protection.protectsScore &&
         preservesScoreCreditReserve &&
         preservesHardClickReserve,
-      ...(minimum
+      ...(unexaminedSiblings ? { rezSearchIncomplete: true } : {}),
+      ...(minimum && !unexaminedSiblings
         ? {
             minimumSatisfyingRezCost: minimum.totalRezCost,
             minimumSatisfyingRezCosts: minimum.selectedRezCosts,
@@ -1780,6 +1791,9 @@ function assessSourceRezBranches(
         "fundedScoreProtectionKnown:true",
         "sourceRezBranchFacts:engine",
         "sourceRezPriceCountedOnce:true",
+        ...(unexaminedSiblings
+          ? ["sourceOnlySubset:joint_rez_minimum_unproven"]
+          : []),
         ...(excludesOptionalVariableTrace
           ? ["uncertifiedOptionalSourceRezBranch:variable_trace_lower_bound"]
           : []),
@@ -1932,7 +1946,8 @@ function readCompleteFundedRezQuote(
       alternateSubtypePost.iceDefinitionId !== ice.definitionId ||
       alternateSubtypePost.targetServerId !== input.targetServerId ||
       alternateSubtypePost.projectedServerId !== input.targetServerId ||
-      alternateSubtypePost.expiresAtStateVersion !== input.observedAtStateVersion
+      alternateSubtypePost.expiresAtStateVersion !==
+        input.observedAtStateVersion
     )
       return { status: "unknown", reason: "post_rez_run_quote_drift" };
     return { status: "unknown", reason: "missing_post_rez_run_quote" };

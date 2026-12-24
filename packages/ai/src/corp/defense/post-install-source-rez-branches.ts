@@ -28,7 +28,8 @@ export type SourceRezBranchesRead =
       engineReason?: string;
     };
 
-/** Exact Engine branches, never a fallback for an absent whole-fort quote. */
+/** Exact Engine branches. An explicit source-only subset keeps every sibling
+ * in its observed rez state; it never certifies a joint future rez sequence. */
 export function readPostInstallSourceRezBranches(
   params: PostInstallQuoteBindingInput & {
     availableCreditsAfterInstall: number;
@@ -40,11 +41,6 @@ export function readPostInstallSourceRezBranches(
     params.choiceInstall,
   );
   if (domain.status === "unknown") return domain;
-  if (domain.domain !== "single_source_rez")
-    return {
-      status: "unknown",
-      reason: "post_install_rez_quote_domain_mismatch",
-    };
   const drift: SourceRezBranchesRead = {
     status: "unknown",
     reason: "post_install_source_rez_branches_drift",
@@ -73,6 +69,14 @@ export function readPostInstallSourceRezBranches(
     return drift;
   const expected = expectedPostInstallIce(params);
   if (!expected) return drift;
+  if (
+    domain.domain === "joint_rez_composition" &&
+    parsed.sourceOnlyScope !== "preserve_unrezzed_siblings"
+  )
+    return {
+      status: "unknown",
+      reason: "post_install_rez_quote_domain_mismatch",
+    };
   if (parsed.complete === false) {
     if (
       "branches" in parsed ||
@@ -99,8 +103,14 @@ export function readPostInstallSourceRezBranches(
     "unavailableIceId" in parsed
   )
     return drift;
-  if (params.currentIce.some((ice) => ice.rezzed !== true)) return drift;
-  if (!validLayers(parsed.installedIce, expected, false)) return drift;
+  const sourceOnly = parsed.sourceOnlyScope === "preserve_unrezzed_siblings";
+  if (parsed.sourceOnlyScope !== undefined && !sourceOnly) return drift;
+  if (domain.domain === "joint_rez_composition" && !sourceOnly)
+    return {
+      status: "unknown",
+      reason: "post_install_rez_quote_domain_mismatch",
+    };
+  if (!validLayers(parsed.installedIce, expected, undefined)) return drift;
   const payload = postInstallProjectionPayload(params)!;
   const requiredAgendaPoints =
     payload.postInstallRezQuoteMandatoryAgendaPointCost;
@@ -126,7 +136,7 @@ export function readPostInstallSourceRezBranches(
       !object(branch.sourceRez) ||
       !object(branch.funding) ||
       !Array.isArray(branch.ice) ||
-      !validLayers(branch.ice, expected, true)
+      !validLayers(branch.ice, expected, params.source.instanceId)
     )
       return drift;
     const receipt = branch.sourceRez;
@@ -184,12 +194,13 @@ export function readPostInstallSourceRezBranches(
 function validLayers(
   layers: unknown[],
   expected: PostInstallQuoteBindingInput["currentIce"],
-  sourceRezzed: boolean,
+  rezzedSourceId: string | undefined,
 ): boolean {
   if (layers.length !== expected.length) return false;
   return layers.every((ice, index) => {
     const identity = expected[index]!;
-    const rezzed = identity.rezzed === true || sourceRezzed;
+    const rezzed =
+      identity.rezzed === true || identity.instanceId === rezzedSourceId;
     if (
       !object(ice) ||
       identity.known !== true ||

@@ -38,7 +38,9 @@ import * as agendaPointPayment from "../state/corp-agenda-point-cost";
 afterEach(() => vi.restoreAllMocks());
 
 function fixture(credits: number, glacierCopies = 1) {
-  const required = [94, 75, 83, 456, 79, 622, 491, 90, 11, 72, 15, 401, 1021];
+  const required = [
+    9, 18, 94, 75, 83, 456, 79, 622, 491, 90, 11, 72, 15, 401, 1021,
+  ];
   const runnerRequired = [50, 54, 248, 351];
   let state = createGameAfterSetup({
     seed: "post-install-exact-source-rez",
@@ -178,6 +180,16 @@ function rezBranch(
   return next;
 }
 
+function runQuoteOf(
+  card: Extract<
+    VisibleCorpIcePostInstallSourceRezBranchesQuote,
+    { complete: true }
+  >["branches"][number]["ice"][number],
+) {
+  if (!card.rezzed) throw new Error("expected_rezzed_branch_layer");
+  return card.effectiveRunQuote;
+}
+
 function nativeRunnerInstallation(definitionId: number) {
   let state = toRunnerTurnFromCorpMain(fixture(50));
   state.runner.credits = 100;
@@ -255,7 +267,7 @@ describe("exact source-only post-install rez branches", () => {
       if (!before.rezzed)
         throw new Error("Expected the existing rezzed receiver");
       expect(before.effectiveRunQuote.effectiveStrength).toBe(0);
-      const after = result.branches[0]!.ice[0]!.effectiveRunQuote;
+      const after = runQuoteOf(result.branches[0]!.ice[0]!);
       expect(after.effectiveStrength).toBe(1);
       expect(
         after.subroutines.find((sub) => sub.type === "do_damage")?.amount,
@@ -306,7 +318,42 @@ describe("exact source-only post-install rez branches", () => {
       ).toBeUndefined();
   });
 
-  it("uses the joint domain when another existing ICE still needs rez", () => {
+  it("quotes and natively pays the source-only subset while a conditional-price sibling remains unrezzed", () => {
+    const state = fixture(4);
+    const inner = putCorpIceOnServer(state, "hq", 9);
+    const source = moveCorpCardToHq(state, 18);
+    const action = install(state, source, "hq");
+    const fort = JSON.parse(
+      String(action.payload?.postInstallFortRunQuoteJson),
+    );
+    expect(fort.rezComposition).toMatchObject({
+      status: "not_certified",
+      reason: "additional_rez_cost_dependency",
+    });
+    expect(action.payload?.postInstallRezQuoteDomain).toBe(
+      "joint_rez_composition",
+    );
+    const result = quote(action);
+    expect(result).toMatchObject({
+      complete: true,
+      sourceOnlyScope: "preserve_unrezzed_siblings",
+    });
+    if (!result.complete) throw Error(result.reason);
+    expect(result.branches[0]!.funding).toMatchObject({
+      requiredAdditionalCredits: 0,
+      creditsBeforeSourceRez: 3,
+      creditsAfterSourceRez: 0,
+    });
+    expect(
+      result.branches[0]!.ice.find((c) => c.instanceId === inner)?.rezzed,
+    ).toBe(false);
+    const next = rezBranch(state, action, result.branches[0]!);
+    expect(next.cardInstances[source]!.rezzed).toBe(true);
+    expect(next.cardInstances[inner]!.rezzed).toBe(false);
+    expect(next.corp.credits).toBe(0);
+  });
+
+  it("preserves the joint domain while quoting only the source against an unrezzed sibling", () => {
     const state = fixture(30);
     const inner = putCorpIceOnServer(state, "hq", 622);
     const source = moveCorpCardToHq(state, 491);
@@ -314,11 +361,17 @@ describe("exact source-only post-install rez branches", () => {
     expect(action.payload?.postInstallRezQuoteDomain).toBe(
       "joint_rez_composition",
     );
-    expect(quote(action)).toMatchObject({
-      complete: false,
-      reason: "other_ice_unrezzed",
-      unavailableIceId: inner,
+    const subset = quote(action);
+    expect(subset).toMatchObject({
+      complete: true,
+      sourceOnlyScope: "preserve_unrezzed_siblings",
     });
+    if (!subset.complete) throw Error(subset.reason);
+    expect(
+      subset.branches[0]!.ice.find((c) => c.instanceId === inner)?.rezzed,
+    ).toBe(false);
+    const next = rezBranch(state, action, subset.branches[0]!);
+    expect(next.cardInstances[inner]!.rezzed).toBe(false);
   });
 
   it("retains the install snapshot but refuses a source whose point cost has no current funding", () => {
@@ -380,7 +433,7 @@ describe("exact source-only post-install rez branches", () => {
     },
   );
 
-  it("keeps two unrezzed point-paid layers in the uncertified joint domain even with enough points", () => {
+  it("keeps the joint point-paid combination uncertified and pays only the quoted source subset", () => {
     const state = fixture(30, 2);
     state.corpBonusAgendaPoints = 2;
     const inner = putCorpIceOnServer(state, "hq", 15);
@@ -397,11 +450,17 @@ describe("exact source-only post-install rez branches", () => {
     expect(action.payload?.postInstallRezQuoteDomain).toBe(
       "joint_rez_composition",
     );
-    expect(quote(action)).toMatchObject({
-      complete: false,
-      reason: "other_ice_unrezzed",
-      unavailableIceId: inner,
+    const subset = quote(action);
+    expect(subset).toMatchObject({
+      complete: true,
+      sourceOnlyScope: "preserve_unrezzed_siblings",
     });
+    if (!subset.complete) throw Error(subset.reason);
+    expect(
+      subset.branches[0]!.ice.find((c) => c.instanceId === inner)?.rezzed,
+    ).toBe(false);
+    const next = rezBranch(state, action, subset.branches[0]!);
+    expect(next.cardInstances[inner]!.rezzed).toBe(false);
     expect(
       JSON.parse(action.payload!.postInstallFortRunQuoteJson as string),
     ).toMatchObject({
@@ -424,7 +483,7 @@ describe("exact source-only post-install rez branches", () => {
       const result = quote(action);
       if (!result.complete) throw new Error(result.reason);
       expect(
-        result.branches[0]!.ice[0]!.effectiveRunQuote.subroutines.length,
+        runQuoteOf(result.branches[0]!.ice[0]!).subroutines.length,
       ).toBeGreaterThan(0);
       expect(state).toEqual(original);
       const next = rezBranch(state, action, result.branches[0]!);
@@ -602,7 +661,7 @@ describe("exact source-only post-install rez branches", () => {
       creditsAfterSourceRez: 0,
       creditGainOnSourceRez: 0,
     });
-    expect(branch.ice[1]!.effectiveRunQuote.subroutines).toHaveLength(1);
+    expect(runQuoteOf(branch.ice[1]!).subroutines).toHaveLength(1);
     expect(state).toEqual(original);
     rezBranch(state, action, branch);
   });
@@ -648,14 +707,14 @@ describe("exact source-only post-install rez branches", () => {
       credits: 4,
       variableRezChoice: { kind: "x_strength", value: 0 },
     });
-    expect(branch.ice[0]!.effectiveRunQuote).toMatchObject({
+    expect(runQuoteOf(branch.ice[0]!)).toMatchObject({
       effectiveStrength: 0,
       subroutines: [
         expect.objectContaining({ type: "initiate_trace", traceLimit: 0 }),
       ],
     });
     expect(
-      branch.ice[0]!.effectiveRunQuote.subroutines.some(
+      runQuoteOf(branch.ice[0]!).subroutines.some(
         (routine) => routine.type === "end_the_run",
       ),
     ).toBe(false);
@@ -674,11 +733,9 @@ describe("exact source-only post-install rez branches", () => {
     expect(result.installedIce[0]!.effectiveRunQuote?.effectiveStrength).toBe(
       0,
     );
+    expect(runQuoteOf(result.branches[0]!.ice[0]!).effectiveStrength).toBe(1);
     expect(
-      result.branches[0]!.ice[0]!.effectiveRunQuote.effectiveStrength,
-    ).toBe(1);
-    expect(
-      result.branches[0]!.ice[0]!.effectiveRunQuote.subroutines.find(
+      runQuoteOf(result.branches[0]!.ice[0]!).subroutines.find(
         (routine) => routine.type === "do_damage",
       )?.amount,
     ).toBe(1);

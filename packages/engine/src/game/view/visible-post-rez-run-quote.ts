@@ -13,7 +13,6 @@ import {
   type VisibleCorpIcePostInstallFortIce,
   type VisibleCorpIcePostInstallFortRunQuote,
   type VisibleCorpIcePostInstallSourceRezBranchesQuote,
-  type VisibleCorpIcePostInstallSourceRezFortIce,
   type VisibleCorpIceSourceRezChoice,
   type ServerId,
 } from "@netgrid/shared";
@@ -843,6 +842,8 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
     ...projected.corp,
     credits: state.corp.credits - installCredits,
   };
+  const preserveUnrezzedSiblings =
+    fort.complete && fort.rezComposition.status === "not_certified";
   const installedIce: Extract<
     VisibleCorpIcePostInstallSourceRezBranchesQuote,
     { complete: true }
@@ -854,7 +855,7 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
       CARD_DEFINITIONS_BY_ID[instance.definitionId]?.type !== "ice"
     )
       return incomplete("ice_identity_unavailable", id);
-    if (id !== fort.cardId && !instance.rezzed)
+    if (id !== fort.cardId && !instance.rezzed && !preserveUnrezzedSiblings)
       return incomplete("other_ice_unrezzed", id);
     const card = visibleCorpCard(projected, id, "corp", "ice");
     if (
@@ -869,7 +870,7 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
       type: "ice" as const,
       definitionId: instance.definitionId,
     };
-    if (id === fort.cardId) installedIce.push({ ...identity, rezzed: false });
+    if (!instance.rezzed) installedIce.push({ ...identity, rezzed: false });
     else {
       const effectiveRunQuote = visibleEffectiveIceRunQuote(
         projected,
@@ -982,12 +983,28 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
     if (!sourceProjection.complete)
       return incomplete(sourceProjection.quote.reason, fort.cardId);
     const after = sourceProjection.state;
-    const ice: VisibleCorpIcePostInstallSourceRezFortIce[] = [];
+    const ice: Extract<
+      VisibleCorpIcePostInstallSourceRezBranchesQuote,
+      { complete: true }
+    >["branches"][number]["ice"] = [];
     for (const id of fort.iceOrder) {
       const instance = after.cardInstances[id];
-      if (!instance?.rezzed)
-        return incomplete("effective_run_projection_unavailable", id);
+      if (!instance) return incomplete("ice_identity_unavailable", id);
       const card = visibleCorpCard(after, id, "corp", "ice");
+      if (!card.known || card.type !== "ice")
+        return incomplete("ice_identity_unavailable", id);
+      if (!instance.rezzed && preserveUnrezzedSiblings && id !== fort.cardId) {
+        ice.push({
+          ...card,
+          known: true,
+          type: "ice",
+          definitionId: instance.definitionId,
+          rezzed: false,
+        });
+        continue;
+      }
+      if (!instance.rezzed)
+        return incomplete("effective_run_projection_unavailable", id);
       const effectiveRunQuote = visibleEffectiveIceRunQuote(after, id, card);
       if (!card.known || card.type !== "ice" || !effectiveRunQuote)
         return incomplete("effective_run_projection_unavailable", id);
@@ -1024,7 +1041,15 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
       ice,
     });
   }
-  return { ...binding, complete: true, installedIce, branches };
+  return {
+    ...binding,
+    complete: true,
+    installedIce,
+    branches,
+    ...(preserveUnrezzedSiblings
+      ? { sourceOnlyScope: "preserve_unrezzed_siblings" as const }
+      : {}),
+  };
 }
 
 /** Identity/position binding needs only the own source and installed topology. */
