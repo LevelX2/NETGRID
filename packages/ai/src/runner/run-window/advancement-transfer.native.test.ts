@@ -104,6 +104,7 @@ it.each([
     if (trash) expect(pay.payload?.accessTrashTotalCost).toBe(1);
     try {
       const decision = chooseAiAction(input);
+      if (!decision.actionId) throw Error("AI decision must select an action");
       expect(decision.actionId).toBe((trash ? pay : keep).actionId);
       const plan = decision.decisionDebug!.planFirstDecision!;
       expect(plan.selectedStep?.stepId).toBeTruthy();
