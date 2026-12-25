@@ -1326,6 +1326,17 @@ describe("exact Corp ICE rez route", () => {
       runnerPrograms: [35],
     });
     const sourceQuote = fixture.sourceCard.effectiveRezResourceExchangeQuote;
+    const consumed = fixture.state.runner.rig.programs.filter(
+      (id) => fixture.state.cardInstances[id]!.definitionId === 35,
+    );
+    expect(consumed).toHaveLength(1);
+    expect(consumed[0]).toBe("exact_runner_program_0");
+    const consumedRef = fixture.state.cardInstances[consumed[0]!]!.publicInstallation;
+    expect(consumedRef).toBeDefined();
+    expect(consumedRef).not.toBe(consumed[0]);
+    expect(fixture.input.playerView.opponent.rig).toEqual(expect.arrayContaining([
+      expect.objectContaining({ instanceId: consumedRef, definitionId: 35, known: true }),
+    ]));
     expect(sourceQuote).toMatchObject({
       context: "installed",
       complete: true,
@@ -1375,7 +1386,7 @@ describe("exact Corp ICE rez route", () => {
         runnerNormalCreditsRequired: 1,
         runnerNonNormalRunCreditsApplied: 0,
         runnerBreakerDefinitionId: 35,
-        runnerConsumedCardInstanceIds: ["exact_runner_program_0"],
+        runnerConsumedCardInstanceIds: [consumedRef],
       },
     });
     expect(
@@ -1623,6 +1634,17 @@ describe("exact Corp ICE rez route", () => {
       futureIceRezzed: true,
     });
 
+    const consumed = fixture.state.runner.rig.programs.filter(
+      (id) => fixture.state.cardInstances[id]!.definitionId === 35,
+    );
+    expect(consumed).toHaveLength(1);
+    expect(consumed[0]).toBe("exact_runner_program_0");
+    const consumedRef = fixture.state.cardInstances[consumed[0]!]!.publicInstallation;
+    expect(consumedRef).toBeDefined();
+    expect(consumedRef).not.toBe(consumed[0]);
+    expect(fixture.input.playerView.opponent.rig).toEqual(expect.arrayContaining([
+      expect.objectContaining({ instanceId: consumedRef, definitionId: 35, known: true }),
+    ]));
     expect(fixture.sourceCard.effectiveRezResourceExchangeQuote).toMatchObject({
       complete: true,
       runnerBreak: {
@@ -1645,7 +1667,7 @@ describe("exact Corp ICE rez route", () => {
         runnerNormalCreditsRequired: 0,
         runnerNonNormalRunCreditsApplied: 1,
         runnerNormalCreditsLostOnAccessPath: 1,
-        runnerConsumedCardInstanceIds: ["exact_runner_program_0"],
+        runnerConsumedCardInstanceIds: [consumedRef],
       },
     });
   });
@@ -2106,6 +2128,17 @@ describe("exact Corp ICE rez route", () => {
         [fixture.sourceCard.instanceId]: 456,
       },
     }).find((entry) => entry.semanticActionType === "corp_window.rez")!;
+    const consumed = fixture.state.runner.rig.programs.filter(
+      (id) => fixture.state.cardInstances[id]!.definitionId === 35,
+    );
+    expect(consumed).toHaveLength(1);
+    expect(consumed[0]).toBe("exact_runner_program_0");
+    const consumedRef = fixture.state.cardInstances[consumed[0]!]!.publicInstallation;
+    expect(consumedRef).toBeDefined();
+    expect(consumedRef).not.toBe(consumed[0]);
+    expect(fixture.input.playerView.opponent.rig).toEqual(expect.arrayContaining([
+      expect.objectContaining({ instanceId: consumedRef, definitionId: 35, known: true }),
+    ]));
     expect(
       projectExactCorpIceRezRoute({
         input,
@@ -2123,7 +2156,7 @@ describe("exact Corp ICE rez route", () => {
       totalRezCredits: 0,
       resourceExchange: {
         runnerRequiredCredits: 1,
-        runnerConsumedCardInstanceIds: ["exact_runner_program_0"],
+        runnerConsumedCardInstanceIds: [consumedRef],
       },
     });
     const decision = chooseAiAction(input, {

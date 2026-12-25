@@ -46,15 +46,26 @@ it("resolves the native Cinderella hardware choice from its numeric definition",
     throw new Error("Defense must resolve the active hardware choice");
   }
   const [selectedOptionId] = selected.selectedOptionIds;
-  const option = choice.options.find(
-    (candidate) => candidate.id === selectedOptionId,
+  const visibleChoice = input.playerView.pendingChoice;
+  expect(visibleChoice?.stateVersion).toBe(state.stateVersion);
+  expect(visibleChoice?.choiceId).toBe(choice.choiceId);
+  const visible = visibleChoice?.options.find((candidate) => candidate.id === selectedOptionId);
+  const native = choice.options.filter((candidate) =>
+    typeof candidate.value === "string" &&
+    state.runner.rig.hardware.includes(candidate.value) &&
+    state.cardInstances[candidate.value]!.publicInstallation === visible?.value,
   );
-  if (
-    typeof option?.value !== "string" ||
-    !state.runner.rig.hardware.includes(option.value)
-  ) {
+  expect(native).toHaveLength(1);
+  const option = native[0]!;
+  if (typeof option.value !== "string" || !visible?.card)
     throw new Error("Defense must choose one installed hardware");
-  }
+  expect(visible.card).toMatchObject({
+    instanceId: state.cardInstances[option.value]!.publicInstallation,
+    definitionId: state.cardInstances[option.value]!.definitionId,
+    known: true,
+  });
+  expect(visible.id).toBe(`hardware_${visible.card.instanceId}`);
+  expect(visible.id).not.toBe(option.id);
 
   const resolved = applyAction(state, {
     matchId: state.matchId,
@@ -63,7 +74,7 @@ it("resolves the native Cinderella hardware choice from its numeric definition",
     clientKnownStateVersion: state.stateVersion,
     selectedChoices: {
       choiceId: choice.choiceId,
-      selectedOptionIds: [option.id],
+      selectedOptionIds: [selectedOptionId],
     },
   });
   if (!resolved.ok) throw new Error(resolved.error.message);

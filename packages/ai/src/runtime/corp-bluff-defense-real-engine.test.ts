@@ -334,12 +334,18 @@ it("keeps an unconfigured subtype unknown and quotes a configured matching break
   // opportunity. Defense still owns the rez; the quote remains unknown.
   expect(chooseAndApply(state, "corp").action.type).toBe("rez_ice");
   state.cardInstances[id]!.selectedSubtype = "code_gate";
+  const breakerRef = state.cardInstances[id]!.publicInstallation;
+  expect(breakerRef).toBeDefined();
+  expect(breakerRef).not.toBe(id);
+  expect(input(state).playerView.opponent.rig).toEqual(expect.arrayContaining([
+    expect.objectContaining({ instanceId: breakerRef, definitionId: FUBAR, known: true }),
+  ]));
   expect(read()).toMatchObject({
     complete: true,
     paidEncounterDefense: {
       exchange: {
         complete: true,
-        runnerBreak: { breakerCardId: id, requiredCredits: 3 },
+        runnerBreak: { breakerCardId: breakerRef, requiredCredits: 3 },
       },
     },
   });
