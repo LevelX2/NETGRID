@@ -196,7 +196,11 @@ it.each([1, 2])(
     const actual = getPlayerView(applied.state, "runner").run!.encounteredIce!
       .effectiveRunQuote!;
     if (!q.complete) throw Error("Missing complete native quote");
-    expect(actual.iceInstanceId).toBe(f.ice);
+    const iceRef = applied.state.cardInstances[f.ice]!.publicInstallation;
+    expect(iceRef).toBeDefined();
+    expect(iceRef).not.toBe(f.ice);
+    expect(applied.state.run?.encounteredIceId).toBe(f.ice);
+    expect(actual.iceInstanceId).toBe(iceRef);
     expect(q.after.iceInstanceId).toBe(f.ice);
     expect(actual).toMatchObject({
       iceDefinitionId: q.after.iceDefinitionId,

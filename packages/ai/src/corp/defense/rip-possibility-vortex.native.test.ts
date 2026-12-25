@@ -34,13 +34,22 @@ it.each([false, true])(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("corp.defend_servers");
     const choice = state.pendingChoice!;
-    const targetOption = choice.options.find((o) => o.value === f.breaker)!;
-    const alternativeOption = choice.options.find(
-      (o) => o.value === f.secondBreaker,
-    )!;
+    const publicOptionFor = (physicalId: string) => {
+      expect(choice.options.some((option) => option.value === physicalId)).toBe(true);
+      const ref = state.cardInstances[physicalId]!.publicInstallation;
+      expect(ref).toBeDefined();
+      expect(ref).not.toBe(physicalId);
+      const optionId = `card_${ref}`;
+      expect(input.playerView.pendingChoice?.options.find((o) => o.id === optionId))
+        .toMatchObject({ value: ref });
+      return optionId;
+    };
+    const targetOption = publicOptionFor(f.breaker);
+    const alternativeOption = publicOptionFor(f.secondBreaker);
+    expect(targetOption).not.toBe(alternativeOption);
     expect(decision.selectedChoices).toMatchObject({
       choiceId: choice.choiceId,
-      selectedOptionIds: [targetOption.id],
+      selectedOptionIds: [targetOption],
     });
     const id = decision.actionId!;
     const actual = (option: string) => {
@@ -58,8 +67,8 @@ it.each([false, true])(
       if (!resolved.ok) throw Error(resolved.error.message);
       return apply(resolved.state, "runner", (a) => a.type === "continue_run");
     };
-    const chosen = actual(targetOption.id);
-    const other = actual(alternativeOption.id);
+    const chosen = actual(targetOption);
+    const other = actual(alternativeOption);
     expect(cardCounterAmount(chosen, f.breaker, "rip")).toBe(1);
     expect(cardCounterAmount(chosen, f.secondBreaker, "rip")).toBe(1);
     expect(cardCounterAmount(other, f.breaker, "rip")).toBe(0);
