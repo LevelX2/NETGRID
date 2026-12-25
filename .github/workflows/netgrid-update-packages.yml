@@ -74,8 +74,7 @@ jobs:
           compression-level: 0
           retention-days: 14
 
-  # Step 8b switches the Windows packager to the common checked game selection.
-  # Until then retain its explicit existing Git image input (no second download).
+  # Windows packages use the common verified game selection, without Git WebPs.
   windows:
     runs-on: windows-2025
     timeout-minutes: 60

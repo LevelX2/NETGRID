@@ -46,10 +46,12 @@ function directory(file) {
   file = path.resolve(file);
   const parent = path.dirname(file);
   if (parent !== file) directory(parent);
-  try {
-    mkdirSync(file);
-  } catch (error) {
-    if (error.code !== "EEXIST") throw error;
+  if (!lstatSync(file, { throwIfNoEntry: false })) {
+    try {
+      mkdirSync(file);
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
   }
   const stat = lstatSync(file);
   if (
