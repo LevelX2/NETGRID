@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, it, expect } from "vitest";
-import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
+import { applyAction, getPlayerView } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -18,15 +18,16 @@ function original() {
       "utf8",
     ),
   );
+  const view = getPlayerView(f.state, "runner");
   return {
     ...f,
     input: {
       ...f.native.input,
       playerView: {
         ...f.native.input.playerView,
-        ...getPlayerView(f.state, "runner"),
+        ...view,
       },
-      legalActions: getLegalActions(f.state, "runner"),
+      legalActions: view.legalActions,
     },
   };
 }
@@ -85,7 +86,7 @@ describe("pairing558: inert optional Noisy loss retains the actual payment (SP-6
       ...f.input.playerView,
       ...getPlayerView(f.state, "runner"),
     };
-    f.input.legalActions = getLegalActions(f.state, "runner");
+    f.input.legalActions = f.input.playerView.legalActions;
     f.input.planningStateIdentity = buildPlanningStateIdentity(f.input);
     restoreAiRuntimeCheckpoint(
       f.input,
