@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   getLegalActions,
@@ -135,11 +136,20 @@ describe("Runner run-start redirection", () => {
       (action) => action.actionId === trashDecision.actionId,
     );
     expect(trashed.cardInstances[source]!.zone.zone).toBe("archives");
+    const archiveIndex = trashed.corp.archives
+      .filter((id) => trashed.cardInstances[id]!.faceup)
+      .indexOf(source);
+    expect(archiveIndex).toBeGreaterThanOrEqual(0);
+    const archiveRef = `archives-${archiveIndex + 1}`;
     const view = runnerInput(trashed).playerView;
     expect(
       view.servers.find((server) => server.id === "archives")?.root,
     ).toContainEqual(
-      expect.objectContaining({ instanceId: source, definitionId: 132 }),
+      expect.objectContaining({
+        instanceId: archiveRef,
+        definitionId: 132,
+        known: true,
+      }),
     );
     expect(visibleRunStartRedirects(view, "hq")).toEqual([]);
   });
@@ -150,14 +160,19 @@ describe("Runner run-start redirection", () => {
     const dangerous = addRezzedCorpRootForTest(state, 132, "r2", "dangerous");
     addRezzedCorpIceForTest(state, 490, "r2", "wall");
     const route = hqRoute(state);
+    const safeRef = publicInstallationOf(state, safe);
+    const dangerousRef = publicInstallationOf(state, dangerous);
+    expect(safeRef).not.toBe(safe);
+    expect(dangerousRef).not.toBe(dangerous);
+    expect(safeRef).not.toBe(dangerousRef);
     expect(route.runStartRedirects).toEqual([
       expect.objectContaining({
-        sourceCardInstanceId: safe,
+        sourceCardInstanceId: safeRef,
         targetServerId: "r1",
         reachability: "guaranteed_access",
       }),
       expect.objectContaining({
-        sourceCardInstanceId: dangerous,
+        sourceCardInstanceId: dangerousRef,
         targetServerId: "r2",
         reachability: "no_access",
         openingDamage: 4,
@@ -185,7 +200,7 @@ describe("Runner run-start redirection", () => {
 it("rejects a redirect with unavoidable opening trace damage and no access", () => {
   const state = runnerState("redirect-trace-damage-before-wall", 2);
   state.runner.credits = 0;
-  addRezzedCorpRootForTest(state, 132, "r1", "siren");
+  const siren = addRezzedCorpRootForTest(state, 132, "r1", "siren");
   addRezzedCorpIceForTest(state, 491, "r1", "wall-of-static");
   const outerIce = addRezzedCorpIceForTest(state, 72, "r1", "chihuahua");
 
@@ -196,11 +211,10 @@ it("rejects a redirect with unavoidable opening trace damage and no access", () 
     openingDamage: 1,
     lethal: false,
   });
-  const redirected = applyChoice(
-    startHq(state),
-    "corp",
-    "redirect_" + route.runStartRedirects![0]!.sourceCardInstanceId,
+  expect(route.runStartRedirects![0]!.sourceCardInstanceId).toBe(
+    publicInstallationOf(state, siren),
   );
+  const redirected = applyChoice(startHq(state), "corp", "redirect_" + siren);
   expect(redirected.run?.encounteredIceId).toBe(outerIce);
   const trace = apply(
     redirected,
@@ -283,16 +297,13 @@ it("retains the program-loss consequence of a trace at the landing encounter", (
   state.runner.credits = 0;
   addInstalledRunnerProgramForTest(state, 226, "runner-program");
   state.runner.memoryUsed = 1;
-  addRezzedCorpRootForTest(state, 132, "r1", "siren");
+  const siren = addRezzedCorpRootForTest(state, 132, "r1", "siren");
   addRezzedCorpIceForTest(state, 458, "r1", "program-trace");
   const line = hqRoute(state).runStartRedirects?.[0];
   expect(line?.costCredits).toBe(1);
   expect(line?.consequence?.programLossRisk).toBe(1);
-  const redirected = applyChoice(
-    startHq(state),
-    "corp",
-    "redirect_" + line!.sourceCardInstanceId,
-  );
+  expect(line!.sourceCardInstanceId).toBe(publicInstallationOf(state, siren));
+  const redirected = applyChoice(startHq(state), "corp", "redirect_" + siren);
   expect(redirected.corp.credits).toBe(7);
   expect(redirected.run?.attackedServerId).toBe("r1");
   expect(redirected.run?.encounteredIceId).toBe(
@@ -692,7 +703,7 @@ describe("Runner encounter deflection", () => {
 
 it("records core damage separately even when the redirected run also ends at the ICE", () => {
   const state = runnerState("redirect-core-damage", 1);
-  addRezzedCorpRootForTest(state, 132, "r1", "siren");
+  const siren = addRezzedCorpRootForTest(state, 132, "r1", "siren");
   addRezzedCorpIceForTest(state, 466, "r1", "liche");
   const route = hqRoute(state);
   expect(route.runStartRedirects?.[0]?.consequence).toMatchObject({
@@ -701,11 +712,10 @@ it("records core damage separately even when the redirected run also ends at the
     coreDamage: 3,
   });
   const choice = startHq(state);
-  const redirected = applyChoice(
-    choice,
-    "corp",
-    "redirect_" + route.runStartRedirects![0]!.sourceCardInstanceId,
+  expect(route.runStartRedirects![0]!.sourceCardInstanceId).toBe(
+    publicInstallationOf(state, siren),
   );
+  const redirected = applyChoice(choice, "corp", "redirect_" + siren);
   const ended = apply(
     redirected,
     "runner",

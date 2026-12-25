@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -71,16 +72,21 @@ it.each([0, 1])(
     const breakerId = s.runner.rig.programs.find(
       (id) => s.cardInstances[id]?.definitionId === tuningFork,
     );
+    expect(diagnosisId).toBeDefined();
+    expect(breakerId).toBeDefined();
+    const diagnosisRef = publicInstallationOf(s, diagnosisId!);
+    const breakerRef = publicInstallationOf(s, breakerId!);
+    expect(diagnosisRef).not.toBe(breakerRef);
     expect(quote?.conditionalIcebreakerStrength).toMatchObject({
       stateVersion: s.stateVersion,
       iceInstanceId: ice,
       iceDefinitionId: sandstorm,
-      sourceCardInstanceIds: [diagnosisId],
+      sourceCardInstanceIds: [diagnosisRef],
       contributions: strain
         ? [
             {
-              sourceCardInstanceId: diagnosisId,
-              targetCardInstanceId: breakerId,
+              sourceCardInstanceId: diagnosisRef,
+              targetCardInstanceId: breakerRef,
               amount: 2,
             },
           ]

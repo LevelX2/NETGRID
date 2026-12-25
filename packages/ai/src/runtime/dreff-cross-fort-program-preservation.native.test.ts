@@ -1,3 +1,5 @@
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
+import { hiddenVisibleCardId } from "../../../engine/src/game/view/hidden-card-slot";
 import { expect, it } from "vitest";
 import {
   getLegalActions,
@@ -24,7 +26,7 @@ function fixture(override: boolean) {
   s.corp.credits = 20;
   s.runner.memoryLimit = 8;
   const source = addInstalledRunnerProgramForTest(s, 274, "shredder");
-  addRezzedCorpRootForTest(s, 570, "hq", "dreff");
+  const dreff = addRezzedCorpRootForTest(s, 570, "hq", "dreff");
   const target = addCorpCardToHqForTest(s, 103, "temporary");
   s = apply(s, "runner", (a) =>
     override
@@ -44,7 +46,7 @@ function fixture(override: boolean) {
     position: { kind: "ice", serverId: "hq" },
     encounteredIceId: target,
   });
-  return { s, target };
+  return { s, target, dreff };
 }
 it.each([false, true])(
   "keeps native temporary encounter quote honest across an access override: %s",
@@ -65,12 +67,47 @@ it.each([false, true])(
       else expect(q).toMatchObject({ complete: true });
       expect(q.sourceCardInstanceId).toBe(f.target);
     }
+    expect(f.s.specialZones?.setAside).toContain(f.target);
+    const targetRef = hiddenVisibleCardId(f.s, f.target);
+    const dreffRef = publicInstallationOf(f.s, f.dreff);
     const input = nativeInput(f.s, "runner");
     expect(
       input.legalActions
         .filter((a) => a.runnerProgramPreservationQuote)
         .map((a) => a.runnerProgramPreservationQuote),
-    ).toEqual(actions.map((a) => a.runnerProgramPreservationQuote));
+    ).toEqual(
+      actions.map((a) => {
+        const q = a.runnerProgramPreservationQuote!;
+        if (!q.complete) return { ...q, sourceCardInstanceId: targetRef };
+        return {
+          ...q,
+          sourceCardInstanceId: targetRef,
+          outcomes: q.outcomes.map((outcome) => ({
+            ...outcome,
+            after: {
+              ...outcome.after,
+              servers: outcome.after.servers.map((server) => ({
+                ...server,
+                ice: server.ice.map((card) => ({
+                  ...card,
+                  instanceId:
+                    card.instanceId === f.target ? targetRef : card.instanceId,
+                })),
+                root: server.root.map((card) => ({
+                  ...card,
+                  instanceId:
+                    card.instanceId === f.dreff
+                      ? dreffRef
+                      : card.instanceId === f.target
+                        ? targetRef
+                        : card.instanceId,
+                })),
+              })),
+            },
+          })),
+        };
+      }),
+    );
     expect(getPlayerView(f.s, "runner").run?.accessServerOverride).toBe(
       override ? "hq" : undefined,
     );
