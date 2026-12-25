@@ -36,6 +36,7 @@ function trial() {
   const comparisons: DrawComparison[] = [];
   const blocked = new Map<number, string[]>();
   const game = simulateAiGame({
+    replayPolicy: "always",
     ...start,
     maxActions: 51,
     deckSnapshots: {

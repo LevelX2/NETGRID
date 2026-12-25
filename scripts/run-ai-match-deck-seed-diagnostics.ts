@@ -104,6 +104,7 @@ const corpDeckMetadata =
   match.decks.corp.publicMetadata ?? match.record.match?.deckSetup?.corp;
 
 const summary = simulateAiGame({
+  replayPolicy: "always",
   seed: args.seed,
   maxActions: args.maxActions,
   runnerDeck,

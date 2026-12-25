@@ -514,7 +514,7 @@ lautet `corp-position-v1`. Für das Modell ist ausschließlich
 | Beobachtungen | Aus der [Corp-Erinnerung](../../../packages/ai/src/belief-state.ts) die Anzahl der für die Corp erkennbaren Runstarts, ausgespielten Runner-Events, Installationen, Druckereignisse und dem Runner bekannten installierten Corp-Karten. Starts und Zugriffe zählen beim Druck einzeln. |
 | Einschätzungen | Druck auf HQ, F&E und Außenforts als Werte von 0 bis 1. Der Anteil der Außenfort-Ereignisse an den beobachteten Run- und Zugriffsereignissen bleibt ohne solche Ereignisse `null`. Er ist keine Vorhersage des nächsten Angriffs. |
 
-Der Beobachter prüft die Stichprobe nach dem Replay gegen die angewandten
+Der Beobachter prüft die Stichprobe nach der Simulation gegen die angewandten
 Aktionen. Bei bestätigter Zuordnung liefert er einmalig den lokalen Datensatz
 mit `matchId`, Endhash, Abschlussart, Zahl der beobachteten Corp-Züge ohne
 Hauptfenster und dem gemeinsamen Ziel `corpWin`. Aktionsindex und
@@ -538,8 +538,9 @@ keine Trainingsdatei und erweitert weder öffentliche Replays noch Berichte.
   Stufe, der fachliche Ausschlussgrund und die gebundene Wahl. Eine gekürzte
   Liste aus der Diagnose liefert keinen vollständigen Überblick.
 - Ergebnisse aus der [Simulationszusammenfassung](../../../packages/ai/src/simulation/ai-simulation-summary.ts)
-  nur bei `terminationKind = game_result`, eindeutigem Sieger, fehlerfreiem
-  Replay und passendem Endhash zuordnen. Verwaiste, doppelte und widersprüchliche
+  nur bei `terminationKind = game_result`, eindeutigem Sieger und passendem
+  Endhash zuordnen. Für Trainingspartien gilt die [Replaystichprobe](simulation-test-matrix.md#automatische-replayprüfung).
+  Ein fehlgeschlagenes Replay sperrt die Zuordnung. Verwaiste, doppelte und widersprüchliche
   Zuordnungen im Prüfbericht ausweisen und den betroffenen Datenlauf sperren.
 - In zwei kontrollierten Stellungen unbekannte gegnerische Karten bzw.
   Reihenfolgen variieren und die zulässige Sicht konstant halten. Die

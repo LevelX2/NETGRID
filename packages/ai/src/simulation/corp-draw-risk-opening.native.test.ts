@@ -23,6 +23,7 @@ function opening(centralDefense = false) {
   const seed = "corp-hq-opening-synthetic-001";
   const captured: AiSimulationAppliedActionCapture[] = [];
   const result = simulateAiGame({
+    replayPolicy: "always",
     // Same identity as `corp-decision-report.mts hq-opening`.
     matchId: "hq-opening-control-match",
     seed,
