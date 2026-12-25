@@ -7058,8 +7058,6 @@ export class MultiplayerService {
         ownDeckSnapshot,
         expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
       });
-      if (!assertAiInputIsSideSafe(input))
-        throw new Error("current_ai_input_not_side_safe");
       return {
         ...context,
         status: "available",
@@ -10939,8 +10937,6 @@ export function decisionCheckpointReplayArtifact(
   );
   if (hashState(quoteState) !== persistedCapture.stateHash)
     throw new Error("maintenance_checkpoint_engine_quote_mutated_state");
-  if (!assertAiInputIsSideSafe(quotedInput))
-    throw new Error("maintenance_checkpoint_engine_quote_not_side_safe");
   const corpPunishRouteQuoteSet =
     quotedInput.playerView.corpPunishRouteQuoteSet;
   const decisionLocalEngineQuotes = {

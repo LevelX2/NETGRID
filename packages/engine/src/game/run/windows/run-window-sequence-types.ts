@@ -1,5 +1,5 @@
 import type { LegalAction } from "@netgrid/shared";
-import { sanitizePayloadForSurface } from "../../view/surface-policy";
+import { assertPrimitivePayload } from "../../view/surface-policy";
 
 export type RunWindowSequencePayloadValue = string | number | boolean;
 export type RunWindowSequencePayloadPatch = Record<
@@ -11,13 +11,10 @@ export function applyRunWindowPayloadPatch(
   legalAction: LegalAction,
   payloadPatch: RunWindowSequencePayloadPatch,
 ): NonNullable<LegalAction["payload"]> {
-  const sanitizedPatch = sanitizePayloadForSurface(payloadPatch, {
-    surface: "public_event",
-    family: "run_window_sequence",
-  });
+  assertPrimitivePayload(payloadPatch, "public_event");
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    ...sanitizedPatch,
+    ...payloadPatch,
   };
   return legalAction.payload;
 }

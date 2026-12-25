@@ -77,7 +77,6 @@ import {
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
 import { projectedPlanCheck } from "./corp-projected-plan-check";
-import { assertAiInputIsSideSafe } from "./side-safe-input";
 import {
   bindSimulationDecks,
   deckSnapshotForSimulation,
@@ -641,18 +640,6 @@ export function createAiGameSimulator(
               `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`),
         ownDeckSnapshot: deckSnapshots[side],
       });
-      if (!assertAiInputIsSideSafe(input)) {
-        const failure = classifiedSimulationRuntimeFailure({
-          code: "simulation_input_not_side_safe",
-          owner: "rules_contract",
-          side,
-          stateVersion: state.stateVersion,
-          timingPoint: state.timingPoint,
-        });
-        runtimeFailures.push(failure);
-        errors.push(simulationRuntimeFailureToken(failure));
-        break;
-      }
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;

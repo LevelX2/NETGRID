@@ -526,7 +526,7 @@ keine Trainingsdatei und erweitert weder öffentliche Replays noch Berichte.
 ### 1b. Messpunkt und Gegenproben
 
 - Im [Simulator](../../../packages/ai/src/simulation/ai-game-simulator.ts)
-  zwischen `assertAiInputIsSideSafe` und `chooseDecisionForSimulation`
+  nach dem Aufbau der KI-Eingabe und vor `chooseDecisionForSimulation`
   nur die benötigten Stellungsmerkmale erfassen. Die [bestehenden Diagnosezugänge](../../../packages/ai/src/simulation/ai-simulation-config.ts)
   enthalten auch privilegierte Zustände. Für lokale Gegenprüfungen eignen
   sich einzelne Checkpoints und die bestätigte Anwendung einer Aktion.
