@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  applyAction,
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
@@ -88,7 +89,33 @@ it("offers only open Contacts and Cyberpunks and does not also inspect the grip"
   const trashChoices = actions.filter((a) => a.payload?.runnerPublicZoneMode === "trash_resource");
   expect(trashChoices.map((a) => a.payload?.targetCardId).sort()).toEqual([open, openCyberpunk].sort());
   expect(actions.some((a) => a.payload?.runnerPublicZoneMode === "look_grip")).toBe(true);
-  const next = apply(state, "corp", (a) => a.actionId === trashChoices.find((a) => a.payload?.targetCardId === open)!.actionId);
+  const native = trashChoices.find((a) => a.payload?.targetCardId === open)!;
+  const publicChoices = getPlayerView(state, "corp").legalActions.filter(
+    (a) => a.source === native.source && a.payload?.runnerPublicZoneMode === "trash_resource",
+  );
+  expect(publicChoices).toHaveLength(2);
+  const selected = publicChoices.find((a) => a.actionId === native.actionId);
+  expect(selected).toBeDefined();
+  expect(selected).toMatchObject({ costs: [{ clicks: 1, credits: 2 }], expiresAtStateVersion: state.stateVersion });
+  expect(selected!.payload?.targetCardId).not.toBe(open);
+  expect(JSON.stringify(publicChoices)).not.toContain('"' + open + '"');
+  const initialHash = hashState(state);
+  const marker = ":trash_resource:";
+  expect(selected!.actionId).toContain(marker);
+  const rawId = selected!.actionId.slice(0, selected!.actionId.lastIndexOf(marker)) + marker + open;
+  expect(applyAction(state, {
+    matchId: state.matchId, side: "corp", actionId: rawId,
+    clientKnownStateVersion: state.stateVersion,
+  })).toMatchObject({ ok: false, error: { code: "ERR_UNKNOWN_ACTION" } });
+  expect(hashState(state)).toBe(initialHash);
+  const result = applyAction(state, {
+    matchId: state.matchId, side: "corp", actionId: selected!.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw Error(result.error.message);
+  const next = result.state;
+  expect(next.corp.credits).toBe(state.corp.credits - 2);
+  expect(next.corp.clicks).toBe(state.corp.clicks - 1);
   expect(next.runner.heap).toContain(open);
   expect(next.runner.rig.resources).toEqual(state.runner.rig.resources.filter((id) => id !== open));
   expect(next.cardInstances[open]?.zone).toEqual({ side: "runner", zone: "heap" });

@@ -16,6 +16,7 @@ import {
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { definitionFor } from "../state/card-server-lookup";
+import { publicCardReferences } from "../view/public-card-references";
 import {
   finishRunnerPublicZoneDisruption,
   RUNNER_PUBLIC_ZONE_RESOURCE_TRASH,
@@ -82,6 +83,7 @@ export function runnerPublicZoneDisruptionActions(
   const credits = fixedPlayCostCredits(definition);
   if (state.corp.clicks < 1 || corpGeneralCreditAvailability(state) < credits)
     return [];
+  const references = publicCardReferences(state, "corp");
   const actions = runnerPublicZoneDisruptionTargets(state, rule).map(({ id, mode }) => {
     const target = definitionFor(state, id);
     const a = build(
@@ -100,7 +102,14 @@ export function runnerPublicZoneDisruptionActions(
         corpUtilityAbility: rule.kind,
       },
     );
-    a.actionId += `:${mode}:${id}`;
+    // The base action key already uses current actor-visible references.
+    // Keep the mode suffix in that same namespace, without changing the
+    // authoritative native payload used for the actual zone transition.
+    const targetRef = state.cardInstances[id]!.owner === "corp"
+      ? id
+      : references.get(id);
+    if (!targetRef) throw new Error("runner_public_zone_target_reference_missing");
+    a.actionId += `:${mode}:${targetRef}`;
     a.visibility = "private_to_actor";
     return a;
   });

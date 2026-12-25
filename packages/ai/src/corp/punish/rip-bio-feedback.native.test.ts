@@ -1,6 +1,8 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import {
   applyAction,
   hashState,
+  getPlayerView,
   quoteCorpPunishRoute,
   replayEvents,
 } from "@netgrid/engine";
@@ -91,10 +93,21 @@ it("natively chooses the lethal operation, pays three credits and selects two ex
     throw Error("missing native Cybernetics selection");
   expect(selected).toHaveLength(2);
   expect(targets.choices?.choiceId).toBe(offered.pendingChoice!.choiceId);
-  const pickedOptions = selected.map(id => offered.pendingChoice!.options.find(o => o.id === id)!);
-  const ids = pickedOptions.map(o => o.value);
+  const choice = getPlayerView(offered, "corp").pendingChoice!;
+  expect(choice.choiceId).toBe(offered.pendingChoice!.choiceId);
+  const physicalTarget = (ref: unknown) => {
+    const matches = f.targets.filter(id => publicInstallationOf(offered, id) === ref);
+    expect(matches).toHaveLength(1);
+    expect(offered.pendingChoice!.options.some(o => o.value === matches[0])).toBe(true);
+    return matches[0]!;
+  };
+  const pickedOptions = selected.map(id => {
+    const option = choice.options.find(o => o.id === id);
+    expect(option).toBeDefined();
+    return option!;
+  });
+  const ids = pickedOptions.map(o => physicalTarget(o.value));
   expect(new Set(ids).size).toBe(2);
-  expect(ids.every(id => f.targets.includes(String(id)))).toBe(true);
   const result = play(offered, targets.action, targets.choices);
   expect(result.winner).toBe("corp");
   expect(result.runner.rig.hardware).toContain(f.ordinary);
@@ -104,7 +117,7 @@ it("natively chooses the lethal operation, pays three credits and selects two ex
     corpHardwareDamageTrashedCount: 2,
     unpreventableDamage: true,
   });
-  const almost = offered.pendingChoice!.options.find(
+  const almost = choice.options.find(
     (o) => !Array.isArray(selected) || !selected.includes(o.id),
   )!;
   const alternate = play(offered, targets.action, {
@@ -112,7 +125,7 @@ it("natively chooses the lethal operation, pays three credits and selects two ex
     selectedOptionIds: [pickedOptions[0]!.id, almost.id],
   });
   expect(alternate.winner).toBe("corp");
-  expect(alternate.runner.heap).toContain(almost.value);
+  expect(alternate.runner.heap).toContain(physicalTarget(almost.value));
   const best = opening.alternatives?.find((o) => !o.selected && !o.excluded);
   const instead = opening.legal.find((l) => l.actionId === best?.actionId)!;
   expect(instead).toBeDefined();

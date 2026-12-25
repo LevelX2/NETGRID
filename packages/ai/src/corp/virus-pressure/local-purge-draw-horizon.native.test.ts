@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { printedPlay } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -329,7 +330,10 @@ it.each(["purge_virus_counters", "purge_runner_virus_counters"] as const)(
     expect(input.playerView.own.stackOrRdCount).toBe(1);
     expect(input.playerView.opponent.rig).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ instanceId: cache, known: true }),
+        expect.objectContaining({
+          instanceId: publicInstallationOf(state, cache),
+          definitionId: 367, known: true,
+        }),
       ]),
     );
     expect(validateGameState(state).ok).toBe(true);

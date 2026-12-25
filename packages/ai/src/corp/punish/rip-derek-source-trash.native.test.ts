@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   applyAction,
@@ -175,7 +176,8 @@ it.each([
     const initial = structuredClone(state),
       input = inputFor(state);
     const removal = input.legalActions.find(
-      (a) => a.type === "trigger_ability" && a.source === f.sourceIds[0],
+      (a) => a.type === "trigger_ability" &&
+      a.source === publicInstallationOf(state, f.sourceIds[0]!),
     )!;
     expect(input.playerView.opponent.tags).toBe(0);
     expect(removal).toBeDefined();

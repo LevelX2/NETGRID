@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { applyAction, getLegalActions } from "@netgrid/engine";
 import { DEMO_DECKS, type GameState, type Side } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
@@ -97,7 +98,7 @@ it("uses the current Corp operation and binds both legal Nash copies, never the 
   expect(input.legalActions.some((a) => a.type === "gain_credit")).toBe(true);
   expect(
     corpResourceTrashTargetSlots(input, { min: 0, max: 2 })?.sort(),
-  ).toEqual(f.copies.slice().sort());
+  ).toEqual(f.copies.map(id => publicInstallationOf(corp, id)).sort());
   const opened = take(corp, "corp", "batch");
   expect(opened.action).toMatchObject({
     type: "play_operation",

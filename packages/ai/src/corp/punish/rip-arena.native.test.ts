@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import {
   applyAction,
   getLegalActions,
@@ -227,7 +228,7 @@ it("keeps the productive Arena rez when the visible breaker strength was resolve
     },
   });
   expect(
-    input.playerView.opponent.rig?.find((c) => c.instanceId === boon)
+    input.playerView.opponent.rig?.find((c) => c.instanceId === publicInstallationOf(state, boon))
       ?.randomRunStrengthState,
   ).toMatchObject({ status: "resolved" });
   const rez = input.legalActions.find(
@@ -342,7 +343,7 @@ it("does not reoffer Arena after Defense rejects the exact rez with an unresolve
   )!;
   expect(rez).toBeDefined();
   expect(
-    input.playerView.opponent.rig?.find((card) => card.instanceId === boon),
+    input.playerView.opponent.rig?.find((card) => card.instanceId === publicInstallationOf(state, boon)),
   ).toMatchObject({
     definitionId: 214,
     randomRunStrengthState: { status: "unresolved" },
