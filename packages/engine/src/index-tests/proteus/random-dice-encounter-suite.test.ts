@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import {
   applyAction,
   createGameAfterSetup,
@@ -308,7 +309,7 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     expect(
       getPlayerView(state, "runner")
         .servers.find((server) => server.id === "r1")
-        ?.ice.find((ice) => ice.instanceId === roadblock)?.effectiveRunQuote,
+        ?.ice.find((ice) => ice.instanceId === publicInstallationOf(state, roadblock) && ice.definitionId === ROADBLOCK)?.effectiveRunQuote,
     ).toMatchObject({
       conditionalEncounterEffects: [
         {
@@ -606,7 +607,7 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     const subroutines =
       getPlayerView(state, "runner")
         .servers.find((server) => server.id === "r1")
-        ?.ice.find((ice) => ice.instanceId === wall)?.effectiveRunQuote
+        ?.ice.find((ice) => ice.instanceId === publicInstallationOf(state, wall) && ice.definitionId === WALL)?.effectiveRunQuote
         ?.subroutines ?? [];
     const originalIndex = subroutines.findIndex(
       (subroutine) => subroutine.id === action.payload?.subroutineId,
@@ -677,7 +678,7 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     const effectiveSubroutines =
       getPlayerView(state, "runner")
         .servers.find((server) => server.id === "r1")
-        ?.ice.find((ice) => ice.instanceId === tagIce)?.effectiveRunQuote
+        ?.ice.find((ice) => ice.instanceId === publicInstallationOf(state, tagIce) && ice.definitionId === SIMPLE_TAG_ICE)?.effectiveRunQuote
         ?.subroutines ?? [];
     expect(
       effectiveSubroutines.slice(0, 3).map((subroutine) => subroutine.type),
@@ -743,7 +744,7 @@ describe("Proteus PRO016 random dice encounter suite", () => {
     state.timingPoint = "run.encounter_ice";
     const quote = () => getPlayerView(state, "runner").servers
       .find((server) => server.id === "r1")!.ice
-      .find((card) => card.instanceId === iceId)!.effectiveRunQuote!.subroutines;
+      .find((card) => card.instanceId === publicInstallationOf(state, iceId) && card.definitionId === SIMPLE_TAG_ICE)!.effectiveRunQuote!.subroutines;
     expect(quote().map((routine) => routine.id)).toEqual(["0", "1", "2", "3"]);
     expect(quote().map((routine) => routine.type)).toEqual([
       "give_runner_tag", "give_runner_tag", "end_the_run", "end_the_run",
