@@ -2551,13 +2551,26 @@ describe("Originalset Spotcheck 2026-05-16 Runner Resource Contacts hardening", 
     );
     expect(databroker.cardInstances[agendaId]?.agendaPointsSpent).toBe(1);
     expect(databroker.runner.heap).toContain(brokerId);
+    const position = databroker.runner.scoreArea.indexOf(agendaId);
+    expect(position).toBeGreaterThanOrEqual(0);
+    const scoreRef = `runner-score-${position + 1}`;
+    // This controlled fixture also includes an agenda in the Runner deck.
+    expect(databroker.cardInstances[agendaId]!.owner).toBe("runner");
+    const runnerView = getPlayerView(databroker, "runner");
+    const corpView = getPlayerView(databroker, "corp");
+    expect(runnerView.own.scoreArea[position]).toMatchObject({ instanceId: agendaId, known: true, definitionId: 588 });
+    expect(corpView.opponent.scoreArea[position]).toMatchObject({ instanceId: scoreRef, known: true, definitionId: 588 });
     expect(databroker.eventLog.at(-1)?.publicPayload).toMatchObject({
       cardDefinitionId: 371,
       abilityId: "databroker",
       agendaPointCostPaid: 1,
-      spentAgendaCardId: agendaId,
+      spentAgendaCardId: scoreRef,
+      targets: { spentAgendaCardId: scoreRef },
       gainedCredits: 10,
     });
+    expect(corpView.publicEvents.at(-1)?.publicPayload).toMatchObject({ spentAgendaCardId: scoreRef, targets: { spentAgendaCardId: scoreRef } });
+    expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(agendaId));
+    expect(runnerView.publicEvents.at(-1)?.publicPayload).toMatchObject({ spentAgendaCardId: agendaId, targets: { spentAgendaCardId: agendaId } });
     const dataReplay = replayEvents(
       dataInitial,
       databroker.eventLog.slice(dataReplayStart),

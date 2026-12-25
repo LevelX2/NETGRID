@@ -639,8 +639,11 @@ export function resolveActivatedCardImplementationAbility(
           match.definition.id,
           pile,
         ),
-      startPrivateLook: (zone, count, insteadOfAccess) =>
-        deps.startPrivateLook(
+      startPrivateLook: (zone, count, insteadOfAccess) => {
+        // The continuation needs the actual cost owner's receipt now, before
+        // final event publication, rather than a declaration of a trash cost.
+        legalAction.payload = { ...legalAction.payload, ...costPublicPayload };
+        return deps.startPrivateLook(
           state,
           legalAction,
           match.cardId,
@@ -648,7 +651,8 @@ export function resolveActivatedCardImplementationAbility(
           zone,
           count,
           insteadOfAccess,
-        ),
+        );
+      },
       exposeInstalledCard: (scope) => {
         const targetId = preparedIceEncounterEffect(match.ability)
           ? boundInstalledIceTarget(state, legalAction)

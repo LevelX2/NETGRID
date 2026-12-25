@@ -3608,11 +3608,25 @@ describe("Originalset Spotcheck 2026-05-15 Virus/Link/Archives Nachtest", () => 
       advancementCounters: 0,
     });
     expect(state.cardInstances[vacantId]?.counters).toBeUndefined();
+    const visibleArchives = state.corp.archives.filter(
+      (id) => state.cardInstances[id]?.faceup,
+    );
+    expect(visibleArchives).toContain(vacantId);
+    const vacantRef = `archives-${visibleArchives.indexOf(vacantId) + 1}`;
     const runnerView = getPlayerView(state, "runner");
     const archivedVacant = runnerView.servers
       .find((server) => server.id === "archives")
-      ?.root.find((card) => card.instanceId === vacantId);
-    expect(archivedVacant?.advancementCounters).toBe(0);
+      ?.root.find((card) => card.instanceId === vacantRef);
+    expect(archivedVacant).toMatchObject({
+      definitionId: 558,
+      advancementCounters: 0,
+    });
+    expect(JSON.stringify(runnerView)).not.toContain(`"${vacantId}"`);
+    expect(
+      getPlayerView(state, "corp").servers
+        .find((server) => server.id === "archives")
+        ?.root.find((card) => card.instanceId === vacantId),
+    ).toMatchObject({ definitionId: 558, advancementCounters: 0 });
 
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);
@@ -3856,12 +3870,24 @@ describe("Originalset Spotcheck 2026-05-15 Virus/Link/Archives Nachtest", () => 
       expectedSpendId,
     );
     expect(state.cardInstances[expectedSpendId]?.agendaPointsSpent).toBe(1);
+    const otherAgendaId = [firstAgendaId, secondAgendaId].find((id) => id !== expectedSpendId)!;
+    expect(state.cardInstances[otherAgendaId]?.agendaPointsSpent ?? 0).toBe(0);
+    const position = state.runner.scoreArea.indexOf(expectedSpendId);
+    expect(position).toBeGreaterThanOrEqual(0);
+    const scoreRef = `runner-score-${position + 1}`;
+    const runnerView = getPlayerView(state, "runner");
+    expect(runnerView.own.scoreArea[position]).toMatchObject({ instanceId: scoreRef, known: true, definitionId: 415 });
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "install_card",
       cardDefinitionId: 368,
       agendaPointCostPaid: 1,
-      spentAgendaCardId: expectedSpendId,
+      spentAgendaCardId: scoreRef,
+      targets: { spentAgendaCardId: scoreRef },
     });
+    expect(runnerView.publicEvents.at(-1)?.publicPayload).toMatchObject({ spentAgendaCardId: scoreRef, targets: { spentAgendaCardId: scoreRef } });
+    expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(expectedSpendId));
+    expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(otherAgendaId));
+    expect(getPlayerView(state, "corp").publicEvents.at(-1)?.publicPayload).toMatchObject({ spentAgendaCardId: expectedSpendId, targets: { spentAgendaCardId: expectedSpendId } });
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(
       /"cardInstances"|"privatePayload"|"grip"|"stack"|"hq"|"rd"/,
     );

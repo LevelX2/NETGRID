@@ -56,14 +56,29 @@ export function bindPublicEventCards(
   };
 }
 
+function bindSingleCardFields(
+  payload: Record<string, unknown>,
+  ref: (id: string) => string,
+): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const key of singleCardFields) {
+    const id = payload[key];
+    if (typeof id === "string") fields[key] = ref(id);
+  }
+  return fields;
+}
+
 export function eventCardFields(
   p: PublicEventPayload,
   ref: (id: string) => string,
 ) {
-  const fields: Record<string, unknown> = {};
-  for (const key of singleCardFields) {
-    const id = p[key];
-    if (typeof id === "string") fields[key] = ref(id);
+  const fields: Record<string, unknown> = bindSingleCardFields(p, ref);
+  // The normalized ability schema repeats some card references in targets.
+  // Bind these at the same transition and through the same owner mapping.
+  if (p.targets && typeof p.targets === "object" && !Array.isArray(p.targets)) {
+    const targets = bindSingleCardFields(p.targets, ref);
+    if (Object.keys(targets).length > 0)
+      fields.targets = { ...p.targets, ...targets };
   }
   function sources<
     T extends { sourceCardInstanceId?: string; targetCardInstanceId?: string },

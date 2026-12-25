@@ -186,6 +186,52 @@ import {
   addInstalledRunnerProgramForTest,
 } from "../../test-fixtures/index-test-helpers";
 
+function knownRunnerRootCard(
+  state: GameState,
+  serverId: string,
+  id: string,
+  definitionId: number,
+) {
+  const ref = state.cardInstances[id]!.publicInstallation;
+  expect(ref).toMatch(/^installed-position-v2:\d+$/);
+  expect(
+    state.corp.servers.find((server) => server.id === serverId)?.root,
+  ).toContain(id);
+  const view = getPlayerView(state, "runner");
+  const card = view.servers
+    .find((server) => server.id === serverId)
+    ?.root.find((card) => card.instanceId === ref);
+  expect(card).toMatchObject({ known: true, definitionId });
+  expect(JSON.stringify(view)).not.toContain(JSON.stringify(id));
+  return card;
+}
+
+function expectPublicArchivesCard(
+  state: GameState,
+  id: string,
+  definitionId: number,
+) {
+  const faceup = state.corp.archives.filter(
+    (cardId) => state.cardInstances[cardId]?.faceup,
+  );
+  const position = faceup.indexOf(id);
+  expect(position).toBeGreaterThanOrEqual(0);
+  const view = getPlayerView(state, "runner");
+  expect(
+    view.servers.find((server) => server.id === "archives")?.root[position],
+  ).toMatchObject({
+    instanceId: `archives-${position + 1}`,
+    known: true,
+    definitionId,
+  });
+  expect(
+    getPlayerView(state, "corp")
+      .servers.find((server) => server.id === "archives")
+      ?.root.find((card) => card.instanceId === id),
+  ).toMatchObject({ known: true, definitionId });
+  expect(JSON.stringify(view)).not.toContain(JSON.stringify(id));
+}
+
 describe("V1.9.17 Generic Asset/Node WIP", () => {
   it("adds all V1.9.17 WIP runtime definitions without release-promoting the next slice", () => {
     expect(MECHANIC_SMOKE_CARD_IDS.assetNodeEffects).toHaveLength(18);
@@ -252,11 +298,7 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
     );
     expect(remote?.id).toBe("r1");
     expect(state.cardInstances[assetId]?.rezzed).toBe(true);
-    expect(
-      getPlayerView(state, "runner")
-        .servers.find((server) => server.id === remote?.id)
-        ?.root.find((card) => card.instanceId === assetId)?.definitionId,
-    ).toBe(533);
+    expect(knownRunnerRootCard(state, "r1", assetId, 533)?.rezzed).toBe(true);
 
     putCorpCardOnTopOfRd(state, 588);
     putCorpCardOnTopOfRd(state, 596);
@@ -352,12 +394,7 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
       (action) => action.type === "trash_accessed_card",
     );
     expect(accessState.corp.archives).toContain(accessedAssetId);
-    expect(
-      getPlayerView(accessState, "runner")
-        .servers.find((server) => server.id === "archives")
-        ?.root.find((card) => card.instanceId === accessedAssetId)
-        ?.definitionId,
-    ).toBe(533);
+    expectPublicArchivesCard(accessState, accessedAssetId, 533);
     expect(validateGameState(accessState).ok).toBe(true);
   });
 
@@ -577,12 +614,9 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
     expect(state.corp.credits).toBe(creditsBefore);
     expect(cardCounterAmount(state, firmId, "recurring_credit")).toBe(2);
     expect(state.pendingChoice).toBeUndefined();
-    expect(
-      getPlayerView(state, "runner")
-        .servers.find((server) => server.id === "r1")
-        ?.root.find((card) => card.instanceId === firmId)?.counters
-        ?.recurring_credit,
-    ).toBe(2);
+    const firmRef = state.cardInstances[firmId]!.publicInstallation;
+    expect(firmRef).toMatch(/^installed-position-v2:\d+$/);
+    expect(knownRunnerRootCard(state, "r1", firmId, 541)?.counters?.recurring_credit).toBe(2);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "resolve_choice",
       gainedCredits: 0,
@@ -612,7 +646,7 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
         amount: 1,
         reason: "installed_economy_start_of_corp_turn",
         sourceDefinitionId: 541,
-        sourceCardInstanceId: firmId,
+        sourceCardInstanceId: firmRef,
       }),
     );
     expect(state.eventLog.at(-1)?.publicPayload.resolvedEffects).toContainEqual(
@@ -623,9 +657,10 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
         remainingCounters: 1,
         reason: "installed_economy_start_of_corp_turn",
         sourceDefinitionId: 541,
-        sourceCardInstanceId: firmId,
+        sourceCardInstanceId: firmRef,
       }),
     );
+    expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(JSON.stringify(firmId));
     const startTurnReplay = replayEvents(
       startTurnInitial,
       state.eventLog.slice(startTurnReplayStart),
@@ -1033,11 +1068,8 @@ describe("V1.9.17 Generic Asset/Node WIP", () => {
     );
     expect(state.cardInstances[hostId]?.hostedOn).toBeUndefined();
     expect(state.cardInstances[hostedId]?.hostedOn).toBeUndefined();
-    expect(
-      getPlayerView(state, "runner")
-        .servers.find((server) => server.id === "archives")
-        ?.root.some((card) => card.instanceId === hostedId),
-    ).toBe(true);
+    expectPublicArchivesCard(state, hostId, 521);
+    expectPublicArchivesCard(state, hostedId, 530);
     expect(validateGameState(state).ok).toBe(true);
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);
@@ -1794,11 +1826,7 @@ describe("V1.9.18 Generic Upgrade/Root/Server WIP", () => {
     );
     expect(remote?.id).toBe("r1");
     expect(state.cardInstances[upgradeId]?.rezzed).toBe(true);
-    expect(
-      getPlayerView(state, "runner")
-        .servers.find((server) => server.id === remote?.id)
-        ?.root.find((card) => card.instanceId === upgradeId)?.definitionId,
-    ).toBe(566);
+    expect(knownRunnerRootCard(state, "r1", upgradeId, 566)?.rezzed).toBe(true);
 
     let accessState = toRunnerTurn(
       MECHANIC_SMOKE_GAMES.assetNodeEffects(
@@ -1840,12 +1868,7 @@ describe("V1.9.18 Generic Upgrade/Root/Server WIP", () => {
       (action) => action.type === "trash_accessed_card",
     );
     expect(accessState.corp.archives).toContain(accessedUpgradeId);
-    expect(
-      getPlayerView(accessState, "runner")
-        .servers.find((server) => server.id === "archives")
-        ?.root.find((card) => card.instanceId === accessedUpgradeId)
-        ?.definitionId,
-    ).toBe(566);
+    expectPublicArchivesCard(accessState, accessedUpgradeId, 566);
     expect(validateGameState(accessState).ok).toBe(true);
   });
 
@@ -2385,11 +2408,7 @@ describe("V1.9.18 Generic Upgrade/Root/Server WIP", () => {
     expect(remote?.root).toContain(secondGridId);
     expect(remote?.root).not.toContain(firstGridId);
     expect(state.corp.archives).toContain(firstGridId);
-    expect(
-      getPlayerView(state, "runner")
-        .servers.find((server) => server.id === "archives")
-        ?.root.find((card) => card.instanceId === firstGridId)?.definitionId,
-    ).toBe(567);
+    expectPublicArchivesCard(state, firstGridId, 567);
     const replacementEvent = state.eventLog.at(-1);
     expect(replacementEvent?.publicPayload.resolvedEffects).toEqual(
       expect.arrayContaining([
