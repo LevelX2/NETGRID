@@ -9,6 +9,7 @@ import {
   validateGameState,
 } from "@netgrid/engine";
 import { DEMO_DECKS, type GameState } from "@netgrid/shared";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import {
   addRezzedCorpIceForTest,
   addInstalledRunnerProgramForTest,
@@ -93,10 +94,12 @@ describe("all-set ICE subroutine tooltips", () => {
         "catalog",
       );
       const before = hashState(state);
+      const iceRef = publicInstallationOf(state, id);
       const ice = getPlayerView(state, "runner")
-        .servers.flatMap((server) => server.ice)
-        .find((candidate) => candidate.instanceId === id)!;
-      expect(ice.known).toBe(true);
+        .servers.find((server) => server.id === "hq")!.ice
+        .find((candidate) => candidate.instanceId === iceRef)!;
+      expect(ice).toMatchObject({ known: true, definitionId: card.cardDefinitionId });
+      expect(iceRef).not.toBe(id);
       expect(ice.effectiveRunQuote).toBeDefined();
       const routines = ice.effectiveRunQuote!.subroutines;
       for (const locale of locales) {
@@ -113,7 +116,7 @@ describe("all-set ICE subroutine tooltips", () => {
             visibility: "public" as const,
             expiresAtStateVersion: state.stateVersion,
             payload: {
-              iceId: id,
+              iceId: iceRef,
               subroutineIndex: index,
               subroutineId: routine.id,
             },
@@ -140,9 +143,12 @@ describe("all-set ICE subroutine tooltips", () => {
     (id) => {
       const state = structuredClone(base);
       const source = addRezzedCorpIceForTest(state, id, "hq", "boundary");
+      const iceRef = publicInstallationOf(state, source);
       const ice = getPlayerView(state, "runner")
-        .servers.flatMap((s) => s.ice)
-        .find((c) => c.instanceId === source)!;
+        .servers.find((s) => s.id === "hq")!.ice
+        .find((c) => c.instanceId === iceRef)!;
+      expect(ice).toMatchObject({ known: true, definitionId: id });
+      expect(iceRef).not.toBe(source);
       for (const locale of locales)
         for (const [index, s] of ice.effectiveRunQuote!.subroutines.entries()) {
           const text = breakSubroutineActionTooltip(
@@ -158,7 +164,7 @@ describe("all-set ICE subroutine tooltips", () => {
               visibility: "public",
               expiresAtStateVersion: state.stateVersion,
               payload: {
-                iceId: source,
+                iceId: iceRef,
                 subroutineIndex: index,
                 subroutineId: s.id,
               },
@@ -257,15 +263,29 @@ function checkNativeBreak(f: {
         (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
       );
     }
+  // These native fixtures encounter installed ICE. Temporarily moved ICE
+  // has a different scope and must not be assigned an installation reference.
+  expect(state.run?.encounteredIceId).toBe(f.source);
+  expect(state.corp.servers.find((s) => s.id === state.run?.attackedServerId)?.ice).toContain(f.source);
+  const iceRef = publicInstallationOf(state, f.source);
+  expect(iceRef).not.toBe(f.source);
+  const nativeBreaks = getLegalActions(state, "runner").filter(
+    (a) => a.type === "break_subroutine" && a.payload?.iceId === f.source,
+  );
+  expect(nativeBreaks.length).toBeGreaterThan(0);
   const native = getPlayerView(state, "runner");
   const routines = native.run!.encounteredIce!.effectiveRunQuote!.subroutines;
   expect(routines.length).toBeGreaterThan(0);
   const snapshot = structuredClone(native);
   for (const view of [native, buildMatchPlayerOffer(native)]) {
+    expect(view.run?.encounteredIce).toMatchObject({ instanceId: iceRef, definitionId: state.cardInstances[f.source]!.definitionId, known: true });
     const breaks = view.legalActions.filter(
-      (a) => a.type === "break_subroutine" && a.payload?.iceId === f.source,
+      (a) => a.type === "break_subroutine" && a.payload?.iceId === iceRef,
     );
-    expect(breaks.length).toBeGreaterThan(0);
+    expect(breaks.map((a) => [a.payload?.subroutineIndex, a.payload?.subroutineId, a.subroutineIndexes])).toEqual(
+      nativeBreaks.map((a) => [a.payload?.subroutineIndex, a.payload?.subroutineId, a.subroutineIndexes]),
+    );
+    expect(view.legalActions.some((a) => a.type === "break_subroutine" && a.payload?.iceId === f.source)).toBe(false);
     for (const locale of locales) {
       const markup = renderRun(view, locale);
       for (const action of breaks) {
