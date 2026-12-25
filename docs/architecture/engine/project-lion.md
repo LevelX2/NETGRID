@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-01a läuft.** Wir sichern die [fehlende Auszahlung](#lion-01a--fehlende-auszahlung) als Testfall. Die Korrektur folgt im ersten Stapelpiloten LION-08.
+**LION-01b läuft.** Wir kapseln die [Rückfrage zur Zugplanauswahl](#lion-01b--gegnerische-kartenkennung). Der Auszahlungsfehler bleibt bis LION-08 offen.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -64,8 +64,8 @@ werden gesondert behandelt.
 | LION-00 | Ziel, Ausgangsstand und Reihenfolge festhalten | Projektauftrag | Erledigt | 24.12.2026 · Projektplan und [Ausgangsstand](#ausgangsstand) auf `42765fbe4a` |
 | LION-00a | Beide Reviews auswerten und Plan anpassen | 00 | Erledigt | 26.12.2026 · [Zwei Reviews und Gegenprüfung](#reviewbefunde) auf `e069875ea2`, Codeabgleich mit `7481ec2e92` |
 | LION-01 | Spielerwege, Rückfragen und wartende Abläufe aufnehmen | 00 | Erledigt | 26.12.2026 · [Spielerwege](project-lion-spielerwege.md) auf `268a32d805` statisch geprüft. Review zu Sitzwahl, Routen und Maestro eingearbeitet. |
-| LION-01a | Auszahlungsfehler als Testfall für LION-08 sichern | 00a | In Arbeit | Zwei reproduzierte Abweichungen und drei Kontrollen, keine Änderung der Engine |
-| LION-01b | KI-Rückfrage zur gewichteten Zugplanauswahl kapseln | 00a | Offen | Kopientausch über Direktpfad, Simulation und Worker vor Abnahme in LION-05 |
+| LION-01a | Auszahlungsfehler als Testfall für LION-08 sichern | 00a | Erledigt | 26.12.2026 · `ddbf5eda24` mit [Testvorbereitung](#lion-01a--fehlende-auszahlung). Zwei Fehler, drei Kontrollen und fünf Replays unabhängig reproduziert. Fehler bis 08 offen. |
+| LION-01b | KI-Rückfrage zur gewichteten Zugplanauswahl kapseln | 00a | In Arbeit | Kopientausch über Direktpfad, Simulation und Worker vor Abnahme in LION-05 |
 | LION-02 | Gemeinsamen Spielervertrag festlegen | 01 | Offen | Zulässige Daten, Abfragen und Eingaben mit Zuständigkeiten |
 | LION-03 | Spielerzugriffe und Regelabfragen kapseln | 02 | Offen | Befund je Zugriff und Nachweis der nötigen Korrekturen |
 | LION-04 | Anzeige, menschliche Bedienung und Transport trennen | 02 | Offen | Anzeige ohne Eingaberecht und geprüfter Rückweg der Auswahl |
@@ -251,6 +251,32 @@ sichern. Die Erwartung bleibt in allen fünf Fällen bei fünf Credits.
 Auf dem Ausgangsstand müssen zwei Fälle daran scheitern und drei bestehen.
 Beide fehlerhaften Verläufe waren bereits deterministisch wiederholbar.
 Den dauerhaften Regressionstest zusammen mit der Stapelkorrektur integrieren.
+
+**Eigene Nachstellung vor dem Umbau.** Auf `ddbf5eda24` mit der
+[Testvorbereitung](../../../packages/engine/src/test-fixtures/paid-stress-test.ts)
+und Node 24.22.3 über `node --import tsx` geprüft. Alle drei Ausgangszustände
+waren gültig. Für jede Zeile aus `paidStressTestFixture` mit
+`apply` das Event ausspielen und mit `applyChoice` die Option `draw` nehmen.
+Bei aktiver 541 beide Antworten unabhängig auf denselben Zustand anwenden.
+Bei zwei Apotheken danach jeweils `decline` wählen. Jeder Verlauf hatte genau
+einen Wurf mit Ergebnis 1. Vor der Korp-Antwort standen Ziehbelohnung,
+Credit-Umleitung und Effektfolge offen. Der Runner hatte null Credits.
+
+| Apotheken und 541 | Letzte Antwort | Auszahlung und Zustand | Endhash des Prüflaufs |
+| --- | --- | --- | --- |
+| 1, aktiv | Korp `redirect_0` | 0 statt 5, ungültig | `ff5e8aab` |
+| 1, aktiv | Korp `redirect_1` | 0 statt 5, ungültig | `eace29d4` |
+| 1, inaktiv | Runner `draw` | 5, gültig | `8fd1a99e` |
+| 2, aktiv | Nach `redirect_0` Runner `decline` | 5, gültig | `0f8b74e0` |
+| 2, aktiv | Nach `redirect_1` Runner `decline` | 5, gültig | `2982bc8f` |
+
+Die Prüfung auf fünf Credits schlug zweimal fehl (Exitcode 1).
+In beiden Fällen blieb `pendingOnPlayDamageContinuation` ohne Auswahl
+zurück. `validateGameState` beanstandete die fehlende Schadenswahl oder
+Belohnung, obwohl der Runner schon acht Aktionen erhielt. Die Korp erhielt
+je nach Wahl einen Credit im Pool oder zwei auf 541. Alle fünf Replays ab
+dem vorbereiteten Zustand lieferten denselben jeweiligen Endhash. Die
+Hashwerte dienen hier nur der Zuordnung des Ausgangslaufs.
 
 ### LION-01b – Gegnerische Kartenkennung
 
