@@ -25,6 +25,11 @@ it("uses the compiled breaker role when native affordable-coverage losses tie", 
     encounterState,
     offered(encounterState, "runner", (a) => a.type === "continue_run"),
   );
+  const breakerRef = state.cardInstances[f.ids[0]!]?.publicInstallation;
+  const supportRef = state.cardInstances[f.ids[1]!]?.publicInstallation;
+  expect(breakerRef).toMatch(/^installed-position-v2:\d+$/);
+  expect(supportRef).toMatch(/^installed-position-v2:\d+$/);
+  expect(breakerRef).not.toBe(supportRef);
   const decisions = [0, 1].map(() => {
     resetResidentPlanPortfolioMemory();
     const input = nativeInput(state, "corp");
@@ -32,10 +37,16 @@ it("uses the compiled breaker role when native affordable-coverage losses tie", 
       input,
       input.playerView.opponent.rig!.filter((c) => c.type === "program"),
     );
-    expect([...losses.values()]).toEqual([
-      { status: "complete", lostAffordableIce: 0, additionalCredits: 0 },
-      { status: "complete", lostAffordableIce: 0, additionalCredits: 0 },
-    ]);
+    expect(losses.size).toBe(2);
+    for (const [ref, definitionId] of [[breakerRef, 251], [supportRef, 258]] as const) {
+      expect(input.playerView.opponent.rig?.find(c => c.instanceId === ref))
+        .toMatchObject({ definitionId });
+      expect(losses.get(ref!)).toEqual({
+        status: "complete", lostAffordableIce: 0, additionalCredits: 0,
+      });
+    }
+    for (const id of f.ids)
+      expect(JSON.stringify({view: input.playerView, offers: input.legalActions})).not.toContain(`"${id}"`);
     const before = JSON.stringify(input.playerView);
     const decision = chooseAiAction(input);
     const selected = decision.selectedChoices?.selectedOptionIds;
@@ -50,7 +61,7 @@ it("uses the compiled breaker role when native affordable-coverage losses tie", 
     const option = input.playerView.pendingChoice!.options.find((o) =>
       selected.includes(o.id),
     )!;
-    expect(option.value).toBe(f.ids[0]);
+    expect(option.value).toBe(breakerRef);
     expect(decision).toMatchObject({
       actionId: input.legalActions[0]!.actionId,
       fallbackUsed: false,

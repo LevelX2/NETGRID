@@ -165,9 +165,21 @@ it("keeps the Engine lock through the next damage window and replays the fully p
   paid = advanceToInner(paid);
   for (let i = 0; i < 4; i++)
     paid = act(paid, (a) => a.type === "pump_breaker");
-  const damageRoutine = getPlayerView(paid, "runner").servers
-    .flatMap((server) => server.ice)
-    .find((ice) => ice.instanceId === paid.run?.encounteredIceId)
+  const innerId = paid.run?.encounteredIceId;
+  if (!innerId) throw Error("Missing native inner encounter");
+  expect(paid.cardInstances[innerId]).toMatchObject({
+    definitionId: 470, zone: { zone: "serverIce", serverId: "hq" },
+    rezzed: true,
+  });
+  const innerRef = paid.cardInstances[innerId]?.publicInstallation;
+  expect(innerRef).toMatch(/^installed-position-v2:\d+$/);
+  const runnerView = getPlayerView(paid, "runner");
+  expect(runnerView.run?.encounteredIce).toMatchObject({
+    definitionId: 470, instanceId: innerRef,
+  });
+  expect(JSON.stringify(runnerView)).not.toContain(`"${innerId}"`);
+  const damageRoutine = runnerView.servers.find(s => s.id === "hq")?.ice
+    .find((ice) => ice.instanceId === innerRef)
     ?.effectiveRunQuote?.subroutines.find((routine) => routine.type === "do_damage");
   expect(damageRoutine).toBeDefined();
   paid = act(

@@ -59,6 +59,21 @@ it.each(["classic_blind", "modern_open"] as const)(
     const { state, input } = native(profile);
     expect(input.playerView.run).toBeUndefined();
     expect(input.playerView.trace?.phase).toBe("trace_success_program_trash");
+    const nativeChoice = state.pendingChoice!;
+    const nativeTargets = new Map(
+      nativeChoice.options.map((option) => {
+        if (typeof option.value !== "string" ||
+            !state.runner.rig.programs.includes(option.value))
+          throw Error("Expected native installed program target");
+        const ref = state.cardInstances[option.value]?.publicInstallation;
+        if (!ref) throw Error("Missing public installation reference");
+        expect(option.id).toBe(`card_${option.value}`);
+        return [option.id, { id: option.value, ref }] as const;
+      }),
+    );
+    expect(nativeTargets.size).toBe(2);
+    expect(new Set([...nativeTargets.values()].map(({ ref }) => ref)).size).toBe(2);
+    const ownOffers = getLegalActions(state, "corp");
     expect(
       input.legalActions.map(
         ({ actionId, expiresAtStateVersion, choiceRequirements }) => ({
@@ -68,14 +83,23 @@ it.each(["classic_blind", "modern_open"] as const)(
         }),
       ),
     ).toEqual(
-      getLegalActions(state, "corp").map(
+      ownOffers.map(
         ({ actionId, expiresAtStateVersion, choiceRequirements }) => ({
           actionId,
           expiresAtStateVersion,
-          choiceRequirements,
+          choiceRequirements: choiceRequirements?.map((requirement) => ({
+            ...requirement,
+            optionIds: requirement.optionIds.map((id) => {
+              const target = nativeTargets.get(id);
+              if (!target) throw Error("Missing bound native option");
+              return `card_${target.ref}`;
+            }),
+          })),
         }),
       ),
     );
+    for (const { id } of nativeTargets.values())
+      expect(JSON.stringify({view: input.playerView, offers: input.legalActions})).not.toContain(`"${id}"`);
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
@@ -96,9 +120,16 @@ it.each(["classic_blind", "modern_open"] as const)(
       typeof selectedOptionIds[0] !== "string"
     )
       throw Error("Exactly one bound program target required");
-    const target = input.playerView.pendingChoice!.options.find(
+    const selectedOption = input.playerView.pendingChoice!.options.find(
       (o) => o.id === selectedOptionIds[0],
-    )!.value;
+    );
+    if (!selectedOption) throw Error("Missing selected public target");
+    const mapped = [...nativeTargets.values()].filter(
+      ({ ref }) => ref === selectedOption.value,
+    );
+    expect(mapped).toHaveLength(1);
+    const target = mapped[0]!.id;
+    expect(selectedOption.id).toBe(`card_${mapped[0]!.ref}`);
     const run = () => {
       const result = applyAction(structuredClone(state), {
         matchId: state.matchId,
