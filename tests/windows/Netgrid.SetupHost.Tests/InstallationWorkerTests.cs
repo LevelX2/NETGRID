@@ -75,7 +75,7 @@ internal static class InstallationWorkerTests
         foreach (var args in new object[][]
         {
             [1, 0L, 0L, 0, 0], [2, 25L, 100L, 0, 0], [2, 120L, 100L, 1, 0],
-            [2, -10L, 100L, 2, 0], [3, 0L, 0L, 0, 3010], [4, 0L, 0L, 3, -123],
+            [2, -10L, 100L, 2, 0], [3, 0L, 0L, 0, 3010], [4, 0L, 0L, 3, -123], [5, 0L, 0L, 0, 5],
         })
         {
             var frame = Activator.CreateInstance(frameType, args)!;
@@ -83,7 +83,8 @@ internal static class InstallationWorkerTests
             Assert(bytes.Length == 32 && frame.Equals(decodeFrame.Invoke(null, [bytes])), "fixed_numeric_frame_roundtrip");
         }
         foreach (var args in new object[][] { [0, 0L, 0L, 0, 0], [1, 1L, 0L, 0, 0], [2, 0L, -1L, 0, 0],
-            [2, 0L, 1L, 4, 0], [2, 0L, 1L, 0, 1], [3, 0L, 0L, 0, -1], [4, 0L, 0L, 6, 0] })
+            [2, 0L, 1L, 4, 0], [2, 0L, 1L, 0, 1], [3, 0L, 0L, 0, -1], [4, 0L, 0L, 6, 0],
+            [5, 0L, 0L, 0, 0], [5, 0L, 0L, 0, 7], [5, 0L, 0L, 2, 1] })
         {
             var frame = Activator.CreateInstance(frameType, args)!;
             var bytes = (byte[])frameType.GetMethod("Encode")!.Invoke(frame, null)!;

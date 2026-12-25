@@ -373,16 +373,20 @@ internal sealed class SetupForm : Form
     private readonly Label _status = new() { AutoSize = true, MaximumSize = new Size(660, 0), ForeColor = SystemColors.GrayText };
     private readonly ProgressBar _progress = new() { Dock = DockStyle.Top, Height = 20, Visible = false, MarqueeAnimationSpeed = 0 };
     private readonly Button _install = new() { Text = UiText.Get("setup.install"), AutoSize = true, Padding = new Padding(18, 6, 18, 6) };
-    private readonly IReadOnlyList<string> _privateAddresses = NetworkSelection.PrivateIpv4Addresses();
+    private readonly IReadOnlyList<string> _privateAddresses;
     private readonly ExistingSetupRegistration _registration;
     private ExistingSetupConfiguration? _existingConfiguration;
+    private string? _configurationRoot;
     private bool _configurationInvalid;
 
     public SetupForm() : this(ExistingSetupRegistration.Read()) { }
 
-    internal SetupForm(ExistingSetupRegistration registration)
+    internal SetupForm(ExistingSetupRegistration registration) : this(registration, NetworkSelection.PrivateIpv4Addresses()) { }
+
+    internal SetupForm(ExistingSetupRegistration registration, IReadOnlyList<string> privateAddresses)
     {
         _registration = registration;
+        _privateAddresses = privateAddresses;
         SuspendLayout();
         Text = $"NETGRID Setup {MsiPayload.ProductVersion}";
         Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
@@ -488,7 +492,12 @@ internal sealed class SetupForm : Form
         footer.Controls.Add(actions);
         Controls.Add(footer);
 
-        _recommended.CheckedChanged += (_, _) => UpdateAdvancedState();
+        _recommended.CheckedChanged += (_, _) =>
+        {
+            if (_recommended.Checked && _existingConfiguration is not null)
+                SelectProfile(_existingConfiguration.Profile);
+            UpdateAdvancedState();
+        };
         _custom.CheckedChanged += (_, _) => UpdateAdvancedState();
         _lan.CheckedChanged += (_, _) => UpdateLanState();
         _install.Click += async (_, _) => await InstallAsync();
@@ -528,7 +537,7 @@ internal sealed class SetupForm : Form
     {
         try
         {
-            if (!RefreshExistingConfiguration()) return;
+            if (!RefreshForInstallation()) return;
             ToggleUi(false);
             SetInstallationPhase(InstallationPhase.Validating);
             var settings = ReadSettings();
@@ -538,8 +547,8 @@ internal sealed class SetupForm : Form
             // distinguishes the owned runtime from unrelated port listeners.
             if (!_registration.Installed && !PortPlanner.AreAvailable(settings.Profile, settings.WebPort, settings.ServerPort))
             {
-                if (!_recommended.Checked || _existingConfiguration is not null)
-                    throw new SetupException("ports_busy");
+                if (_existingConfiguration is not null) throw new SetupException("network_in_use");
+                if (!_recommended.Checked) throw new SetupException("ports_busy");
                 var alternative = PortPlanner.FindAlternative(settings.Profile, settings.WebPort, settings.ServerPort);
                 var answer = MessageBox.Show(
                     UiText.Get("setup.port.offer", alternative.WebPort, alternative.ServerPort),
@@ -589,7 +598,10 @@ internal sealed class SetupForm : Form
             StopProgress();
             _status.Text = SetupFailure.Message(exception);
             MessageBox.Show(_status.Text, "NETGRID Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            ToggleUi(true);
+            // After MSI commit the old dialog can no longer authorize folder
+            // choices. Reopening setup reads the new installation registration.
+            if (exception is SetupException { Code: "network_change_failed" }) Close();
+            else ToggleUi(true);
         }
     }
 
@@ -597,8 +609,9 @@ internal sealed class SetupForm : Form
     {
         var retention = (RetentionChoice?)_retention.SelectedItem ?? throw new SetupException("retention_missing");
         var accountMode = (AccountModeChoice?)_accountMode.SelectedItem ?? throw new SetupException("account_mode_missing");
+        var profile = _lan.Checked ? "private_lan" : "local";
         return new SetupSettings(
-            _lan.Checked ? "private_lan" : "local",
+            profile,
             _lan.Checked ? _existingConfiguration?.LanAddress ?? _privateAddresses.FirstOrDefault() : null,
             SetupSettings.ReadRoot(_programRoot.Text.Trim(), UiText.Get("setup.program")),
             SetupSettings.ReadRoot(_dataRoot.Text.Trim(), UiText.Get("setup.data")),
@@ -607,7 +620,11 @@ internal sealed class SetupForm : Form
             retention.Value,
             accountMode.Value,
             _desktop.Checked
-        );
+        )
+        {
+            NetworkChangeFrom = _custom.Checked && _existingConfiguration?.Profile != profile
+                ? _existingConfiguration : null
+        };
     }
 
     private void ToggleUi(bool enabled)
@@ -666,27 +683,44 @@ internal sealed class SetupForm : Form
     {
         var editablePaths = _custom.Checked && !_registration.Installed;
         var editableConfiguration = _existingConfiguration is null && !_configurationInvalid;
-        _recommended.Enabled = !_registration.Installed;
-        _custom.Enabled = !_registration.Installed;
+        _recommended.Enabled = _custom.Enabled = !_registration.Installed || !_configurationInvalid;
         _programRoot.Enabled = editablePaths;
         _dataRoot.Enabled = editablePaths;
-        _local.Enabled = editableConfiguration;
-        _lan.Enabled = editableConfiguration;
+        _local.Enabled = _lan.Enabled = !_configurationInvalid && (_custom.Checked || _existingConfiguration is null);
         _webPort.Enabled = _custom.Checked && editableConfiguration;
         _serverPort.Enabled = _custom.Checked && editableConfiguration;
         _retention.Enabled = _custom.Checked && editableConfiguration;
         _accountMode.Enabled = _custom.Checked && editableConfiguration;
     }
 
+    private void SelectProfile(string profile)
+    {
+        _local.Checked = profile == "local";
+        _lan.Checked = profile == "private_lan";
+    }
+
+    private bool RefreshForInstallation()
+    {
+        var previous = _existingConfiguration;
+        var previousRoot = _configurationRoot;
+        if (!RefreshExistingConfiguration()) return false;
+        if (previous == _existingConfiguration &&
+            string.Equals(previousRoot, _configurationRoot, StringComparison.OrdinalIgnoreCase)) return true;
+        _status.Text = UiText.Get("setup.failure.configuration_changed");
+        return false;
+    }
+
     private bool RefreshExistingConfiguration()
     {
         try
         {
-            var existing = ExistingSetupConfiguration.Read(_dataRoot.Text, _registration.Installed);
+            var root = ExistingSetupRegistration.Root(_dataRoot.Text.Trim());
+            var existing = ExistingSetupConfiguration.Read(root, _registration.Installed);
+            var sameConfiguration = !_configurationInvalid && existing == _existingConfiguration &&
+                string.Equals(root, _configurationRoot, StringComparison.OrdinalIgnoreCase);
             if (existing is not null)
             {
-                _local.Checked = existing.Profile == "local";
-                _lan.Checked = existing.Profile == "private_lan";
+                if (!sameConfiguration || !_custom.Checked) SelectProfile(existing.Profile);
                 _webPort.Value = existing.WebPort;
                 _serverPort.Value = existing.ServerPort;
                 _retention.SelectedIndex = Array.FindIndex(SetupContract.RetentionChoices, choice => choice.Value == existing.RetentionDays);
@@ -702,6 +736,7 @@ internal sealed class SetupForm : Form
                 _retention.SelectedIndex = 1;
                 _accountMode.SelectedIndex = 0;
             }
+            _configurationRoot = root;
             _existingConfiguration = existing;
             if (_configurationInvalid) _status.Text = string.Empty;
             _configurationInvalid = false;
@@ -734,7 +769,7 @@ internal sealed class SetupForm : Form
         _lanAddress.Text = _existingConfiguration?.LanAddress is string address
             ? UiText.Get("setup.lan.found", address)
             : _privateAddresses.Count > 0 ? UiText.Get("setup.lan.found", _privateAddresses[0]) : UiText.Get("setup.lan.missing");
-        if (_lan.Checked && _existingConfiguration is null && _privateAddresses.Count == 0)
+        if (_lan.Checked && _existingConfiguration?.LanAddress is null && _privateAddresses.Count == 0)
             _status.Text = UiText.Get("setup.failure.lan_address_missing");
         else if (_status.Text == UiText.Get("setup.failure.lan_address_missing"))
             _status.Text = string.Empty;
@@ -844,21 +879,38 @@ internal sealed record SetupSettings(
     bool DesktopShortcut
 )
 {
+    // Only an explicit change in the interactive dialog carries the public
+    // values the user saw. An ordinary repair never requests a profile change.
+    public ExistingSetupConfiguration? NetworkChangeFrom { get; init; }
+
     public void Validate()
     {
-        if (Profile is not ("local" or "private_lan") || AccountAccessMode is not ("simple" or "protected") ||
-            RetentionDays is not ("7" or "30" or "90" or "180" or "365" or "never") ||
-            (Profile == "local" && LanAddress is not null))
+        if (NetworkChangeFrom is { } previous)
+        {
+            if (previous.Profile == Profile || previous.WebPort != WebPort || previous.ServerPort != ServerPort ||
+                previous.RetentionDays != RetentionDays || previous.AccountAccessMode != AccountAccessMode)
+                throw new SetupException("setup_arguments_invalid");
+            ValidateNetwork(previous.Profile, previous.LanAddress);
+        }
+        ValidateNetwork(Profile, LanAddress);
+        if (AccountAccessMode is not ("simple" or "protected") ||
+            RetentionDays is not ("7" or "30" or "90" or "180" or "365" or "never"))
             throw new SetupException("setup_arguments_invalid");
-        if (Profile == "private_lan" && LanAddress is null) throw new SetupException("lan_address_missing");
-        if (LanAddress is not null && (!IPAddress.TryParse(LanAddress, out var address) || !NetworkSelection.IsPrivate(address)))
-            throw new SetupException("lan_address_missing");
         if (WebPort is < 1 or > 65535 || ServerPort is < 1 or > 65535) throw new SetupException("port_invalid");
         if (WebPort == ServerPort) throw new SetupException("ports_conflict");
         ValidateRoot(ProgramRoot, UiText.Get("setup.program"));
         ValidateRoot(DataRoot, UiText.Get("setup.data"));
         if (Contains(ProgramRoot, DataRoot) || Contains(DataRoot, ProgramRoot))
             throw new SetupException("path_overlap");
+    }
+
+    private static void ValidateNetwork(string profile, string? lanAddress)
+    {
+        if (profile is not ("local" or "private_lan") || (profile == "local" && lanAddress is not null))
+            throw new SetupException("setup_arguments_invalid");
+        if (profile == "private_lan" && (!IPAddress.TryParse(lanAddress, out var address) ||
+            !NetworkSelection.IsPrivate(address) || address.ToString() != lanAddress))
+            throw new SetupException("lan_address_missing");
     }
 
     public static string ReadRoot(string path, string label)
@@ -911,12 +963,15 @@ internal static class Installer
     internal static string Properties(SetupSettings settings)
     {
         settings.Validate();
+        // Keep MSI verification and rollback bound to the original configuration.
+        // The worker applies the requested switch only after MSI has committed.
+        var original = settings.NetworkChangeFrom;
         return string.Join(" ", new[]
         {
                 Property("INSTALLFOLDER", settings.ProgramRoot),
                 Property("NETGRID_DATA_ROOT", settings.DataRoot),
-                Property("NETGRID_DEPLOYMENT_PROFILE", settings.Profile),
-                Property("NETGRID_LAN_ADDRESS", settings.LanAddress ?? string.Empty),
+                Property("NETGRID_DEPLOYMENT_PROFILE", original?.Profile ?? settings.Profile),
+                Property("NETGRID_LAN_ADDRESS", (original is null ? settings.LanAddress : original.LanAddress) ?? string.Empty),
                 Property("NETGRID_WEB_PORT", settings.WebPort.ToString()),
                 Property("NETGRID_SERVER_PORT", settings.ServerPort.ToString()),
                 Property("NETGRID_RETENTION_DAYS", settings.RetentionDays),
@@ -1102,6 +1157,7 @@ internal static class NetworkSelection
     public static IReadOnlyList<string> PrivateIpv4Addresses() => NetworkInterface.GetAllNetworkInterfaces()
         .Where(adapter => adapter.OperationalStatus == OperationalStatus.Up && adapter.NetworkInterfaceType is not (NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel))
         .SelectMany(adapter => adapter.GetIPProperties().UnicastAddresses)
+        .Where(entry => !entry.IsTransient && entry.DuplicateAddressDetectionState == DuplicateAddressDetectionState.Preferred)
         .Select(entry => entry.Address)
         .Where(address => address.AddressFamily == AddressFamily.InterNetwork && IsPrivate(address))
         .Select(address => address.ToString())
