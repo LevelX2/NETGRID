@@ -141,12 +141,17 @@ it("requires a real successful HQ run in the current turn and inspects every sto
   expect(opened.runner.clicks).toBe(won.runner.clicks - 1);
   expect(opened.runner.credits).toBe(won.runner.credits - 2);
   expect(getPlayerView(opened, "corp").pendingChoice).toBeUndefined();
-  expect(
-    getPlayerView(opened, "runner")
-      .pendingChoice?.options.filter((o) => o.selectable === false)
-      .map((o) => o.value)
-      .sort(),
-  ).toEqual([...f.hq].sort());
+  const nativeInspections = opened.pendingChoice!.options.filter((o) => o.selectable === false);
+  expect(nativeInspections.map((o) => o.value).sort()).toEqual([...f.hq].sort());
+  const runnerChoice = getPlayerView(opened, "runner").pendingChoice!;
+  const shown = runnerChoice.options.filter((o) => o.selectable === false);
+  expect(shown.map((o) => [o.value, o.card?.instanceId, o.card?.known, o.card?.definitionId])).toEqual(
+    nativeInspections.map((o, index) => {
+      const slot = `inspection-${index + 1}`;
+      return [slot, slot, true, opened.cardInstances[String(o.value)]!.definitionId];
+    }),
+  );
+  for (const id of f.hq) expect(JSON.stringify(runnerChoice)).not.toContain(id);
   expect(opened.corp.hq).toEqual(won.corp.hq);
   const done = choose(opened, "done");
   const privateEvent = getPlayerView(done, "runner").publicEvents.at(-1)!;

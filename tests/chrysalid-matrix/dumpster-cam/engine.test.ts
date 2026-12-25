@@ -120,12 +120,16 @@ it.each([2, 3, 4])(
       JSON.parse(JSON.stringify(after)),
       "runner",
     );
-    const publicCard = replayedView.servers
-      .find(({ id }) => id === "archives")
-      ?.root.find((visible) => visible.instanceId === card);
+    const archives = replayedView.servers.find(({ id }) => id === "archives")!.root;
+    // The prepared Archives contains only the unrelated face-down card.
+    // A public card gets the next visible position; hidden cards do not count.
     if (counters >= 3)
-      expect(publicCard).toMatchObject({ known: true, definitionId });
-    else expect(publicCard?.definitionId).toBeUndefined();
+      expect(archives.map(({ instanceId, known, definitionId }) => ({ instanceId, known, definitionId }))).toEqual([
+        { instanceId: "archives-1", known: true, definitionId },
+      ]);
+    else expect(archives).toHaveLength(0);
+    expect(JSON.stringify(archives)).not.toContain(JSON.stringify(card));
+    expect(JSON.stringify(archives)).not.toContain(JSON.stringify(unrelated));
     for (const side of ["corp", "runner"] as const) {
       const payload = getPlayerView(after, side).publicEvents.at(
         -1,

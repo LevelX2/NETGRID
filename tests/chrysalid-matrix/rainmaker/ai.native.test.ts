@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
 import {
@@ -32,12 +33,13 @@ it("chooses the matching visible keyword and a legal off-target choice still can
   expect(ai.fallbackUsed).toBe(false);
   expect(a?.payload?.runnerAbility).toBe("change_icebreaker_subtype");
   expect(a?.payload?.selectedSubtype).toBe("killer");
-  expect(a?.payload?.targetCardId).toBe(f.ice);
-  const matching = apply(
-    encounter,
-    offer(encounter, "runner", (a) => a.actionId === ai.actionId),
-    ai.selectedChoices,
-  );
+  const encounteredRef = publicInstallationOf(encounter, f.ice);
+  expect(a?.source).toBe(f.source);
+  expect(a?.payload?.targetCardId).toBe(encounteredRef);
+  expect(input.playerView.run?.encounteredIce).toMatchObject({ instanceId: encounteredRef, definitionId: 435 });
+  const nativeOffer = offer(encounter, "runner", (a) => a.actionId === ai.actionId);
+  expect(nativeOffer.payload?.targetCardId).toBe(f.ice);
+  const matching = apply(encounter, nativeOffer, ai.selectedChoices);
   expect(breaks(matching, f.source)).toHaveLength(2);
   const alternative = apply(
     encounter,

@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import {
   applyAction,
   getLegalActions,
@@ -74,11 +75,12 @@ it("parks one Deck, completes a mandatory paid switch, retains both slots and re
   expect(
     getPlayerView(f.state, "corp").specialZones?.setAside[0]?.definitionId,
   ).toBeUndefined();
-  expect(
-    getPlayerView(f.state, "corp").opponent.rig?.find(
-      (c) => c.instanceId === f.source,
-    )?.deckHost,
-  ).toEqual({ capacity: 2, activeDeckCount: 1, parkedDeckCount: 1 });
+  const corpView = getPlayerView(f.state, "corp");
+  const hostRef = publicInstallationOf(f.state, f.source);
+  const host = corpView.opponent.rig?.find((c) => c.instanceId === hostRef);
+  expect(host?.definitionId).toBe(1051);
+  expect(host?.deckHost).toEqual({ capacity: 2, activeDeckCount: 1, parkedDeckCount: 1 });
+  expect(JSON.stringify(corpView.opponent.rig)).not.toContain(JSON.stringify(f.source));
   expect(
     getLegalActions(f.state, "runner").some(
       (a) => a.type === "install_card" && a.source === f.third,
