@@ -1,4 +1,5 @@
 import path from "node:path";
+import { readCardAssetWorkspace } from "../../../scripts/lib/card-asset-workspace.mjs";
 import {
   resolveNetgridDataRoot,
   resolveNetgridCardImageRoot,
@@ -30,3 +31,38 @@ export const GENERATED_PREVIEW_CACHE_DIR =
   process.env.NETGRID_RUNTIME_PROFILE === "release"
     ? path.join(resolveNetgridDataRoot(), "runtime", "card-image-previews")
     : undefined;
+
+export class CardImageSelectionError extends Error {
+  constructor() {
+    super(
+      "Die ausgewählten Kartenbilddaten sind nicht verfügbar oder ungültig.",
+    );
+    this.name = "CardImageSelectionError";
+  }
+}
+
+/** Only a developer workspace uses explicit package/draft selection. The
+ * installed product has its own existing image root and no workspace receipt. */
+export function resolveSelectedCardImage(query: {
+  logicalPath: string;
+  printingId: string;
+  language: "en" | "de" | "fr" | "identity";
+  sha256: string | undefined;
+  byteSize: number | undefined;
+}) {
+  if (process.env.NETGRID_RUNTIME_PROFILE === "release") return undefined;
+  try {
+    const selection = readCardAssetWorkspace({
+      root: resolveNetgridRepositoryRoot(),
+    });
+    if (selection.mode === "git") return undefined;
+    if (!query.sha256 || !query.byteSize) throw new CardImageSelectionError();
+    return selection.resolveGameImage({
+      ...query,
+      sha256: query.sha256,
+      byteSize: query.byteSize,
+    });
+  } catch {
+    throw new CardImageSelectionError();
+  }
+}

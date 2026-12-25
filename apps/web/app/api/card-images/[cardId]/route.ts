@@ -3,7 +3,10 @@ import { readFile, stat } from "node:fs/promises";
 import { generatedCardImagePreview } from "@netgrid/card-images/generated-preview";
 import { ManagedCardImageRuntimeError } from "@netgrid/card-images/runtime";
 import { NextResponse } from "next/server";
-import { GENERATED_PREVIEW_CACHE_DIR } from "../../../../server/card-image-runtime";
+import {
+  CardImageSelectionError,
+  GENERATED_PREVIEW_CACHE_DIR,
+} from "../../../../server/card-image-runtime";
 import { GENERATED_CARD_IMAGE_PREVIEW_VERSION } from "../../../card-image-manifest";
 import {
   lookupCardImage,
@@ -25,6 +28,8 @@ export async function GET(
   } catch (error) {
     if (error instanceof InvalidCardImageSourcePreferenceError)
       return safeImageError("card_image_source_invalid", error.message, 400);
+    if (error instanceof CardImageSelectionError)
+      return safeImageError("card_image_selection_invalid", error.message, 404);
     if (error instanceof ManagedCardImageRuntimeError) {
       if (error.code === "invalid_variant")
         return safeImageError("card_image_variant_invalid", error.message, 400);
@@ -39,15 +44,17 @@ export async function GET(
       404,
     );
 
-  let fileStat: Awaited<ReturnType<typeof stat>>;
+  let fileStat: Awaited<ReturnType<typeof stat>> | undefined;
   try {
-    fileStat = await stat(image.absolutePath);
-    if (!fileStat.isFile())
-      return safeImageError(
-        "card_image_missing",
-        "Kartenbilddatei fehlt lokal.",
-        404,
-      );
+    if (!image.verifiedAsset) {
+      fileStat = await stat(image.absolutePath);
+      if (!fileStat.isFile())
+        return safeImageError(
+          "card_image_missing",
+          "Kartenbilddatei fehlt lokal.",
+          404,
+        );
+    }
   } catch {
     return safeImageError(
       "card_image_missing",
@@ -73,8 +80,11 @@ export async function GET(
           validators.etag,
           previewVariant,
           GENERATED_PREVIEW_CACHE_DIR,
+          image.verifiedAsset?.bytes,
         )
-      : await readFile(image.absolutePath);
+      : image.verifiedAsset
+        ? Uint8Array.from(image.verifiedAsset.bytes)
+        : await readFile(image.absolutePath);
     headers.set("Content-Length", String(body.byteLength));
     return new NextResponse(body, { status: 200, headers });
   } catch {
@@ -94,24 +104,27 @@ export async function GET(
 
 function imageResponseHeaders(
   image: CardImageLookupResult,
-  validators: { etag: string; lastModified: string },
+  validators: { etag: string; lastModified?: string },
 ): Headers {
   const headers = new Headers({
     "Cache-Control": cacheControlForCardImage(image),
     "Content-Type": image.mediaType,
     ETag: validators.etag,
-    "Last-Modified": validators.lastModified,
     "X-Content-Type-Options": "nosniff",
   });
+  if (validators.lastModified)
+    headers.set("Last-Modified", validators.lastModified);
   return headers;
 }
 
 function imageValidators(
   image: CardImageLookupResult,
-  fileStat: Awaited<ReturnType<typeof stat>>,
+  fileStat: Awaited<ReturnType<typeof stat>> | undefined,
   previewVariant: "thumb" | "preview" | null,
-): { etag: string; lastModified: string } {
-  const fingerprint = `${image.kind}:${image.printingId}:${fileStat.size}:${fileStat.mtimeMs}`;
+): { etag: string; lastModified?: string } {
+  const fingerprint = image.verifiedAsset
+    ? `${image.kind}:${image.printingId}:${image.verifiedAsset.versionKey}:${image.contentHash}`
+    : `${image.kind}:${image.printingId}:${fileStat?.size}:${fileStat?.mtimeMs}`;
   const hash = createHash("sha256");
   if (previewVariant) {
     hash.update(
@@ -123,7 +136,8 @@ function imageValidators(
   const etag = hash.digest("base64url").slice(0, 24);
   return {
     etag: `"${etag}"`,
-    lastModified: fileStat.mtime.toUTCString(),
+    // A selected package is content-bound, not timestamp-bound.
+    ...(fileStat ? { lastModified: fileStat.mtime.toUTCString() } : {}),
   };
 }
 
@@ -135,7 +149,7 @@ export function cacheControlForCardImage(
 
 export function clientHasFreshImage(
   request: Request,
-  validators: { etag: string; lastModified: string },
+  validators: { etag: string; lastModified?: string },
 ): boolean {
   const ifNoneMatch = request.headers.get("if-none-match");
   if (ifNoneMatch)
@@ -145,7 +159,7 @@ export function clientHasFreshImage(
       .some((value) => value === "*" || value === validators.etag);
 
   const ifModifiedSince = request.headers.get("if-modified-since");
-  if (!ifModifiedSince) return false;
+  if (!ifModifiedSince || !validators.lastModified) return false;
   const sinceMs = Date.parse(ifModifiedSince);
   const lastModifiedMs = Date.parse(validators.lastModified);
   return (

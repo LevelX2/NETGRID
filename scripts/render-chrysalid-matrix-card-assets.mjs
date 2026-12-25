@@ -1,7 +1,8 @@
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
@@ -12,10 +13,15 @@ import {
 } from "../studio/app/src/normal-card-implementations.ts";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
+const access = cardAssetRenderAccess(repository, {
+  write: !process.argv.includes("--check"),
+});
 const setId = "chrysalid-matrix";
 const assets = path.join(repository, "data/card-assets", setId);
 const artDirectory = path.join(assets, "art");
-const outputManifest = path.join(assets, "cards.images.json");
+const outputManifest = access.textOutput(
+  "data/card-assets/" + setId + "/cards.images.json",
+);
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJson = async (file) => JSON.parse(await readFile(file, "utf8"));
 const publication = await readJson(path.join(artDirectory, "manifest.json"));
@@ -24,7 +30,11 @@ const identified = new Set(publication.publishedPrintings);
 assert.equal(identified.size, publication.publishedPrintings.length);
 assert.deepEqual(
   identified,
-  new Set(registeredSetPrintings(repository, setId).map(({ printingId }) => printingId)),
+  new Set(
+    registeredSetPrintings(repository, setId).map(
+      ({ printingId }) => printingId,
+    ),
+  ),
   "Every registered Chrysalid Matrix printing needs a published illustration.",
 );
 const selected = publication.assets.filter((asset) =>
@@ -69,7 +79,15 @@ for (const binding of registrations) {
   assert.equal(asset?.printingId, binding.printingId);
   assert.equal(asset.file, `${binding.printingId}.png`);
   assert.equal(
-    hash(await readFile(path.join(artDirectory, asset.file))),
+    hash(
+      await access.readArt(
+        path.join(artDirectory, asset.file),
+        asset.sha256,
+        asset.byteSize,
+        asset.printingId,
+        "art",
+      ),
+    ),
     asset.sha256,
   );
 }
@@ -102,21 +120,28 @@ if (process.argv.includes("--check")) {
       );
       assert.equal(
         hash(
-          await readFile(
+          await access.readGame(
             path.join(
               repository,
               "data/local-assets/card-images",
               edition.file,
             ),
+            edition.sha256,
+            edition.byteSize,
+            card.printingId,
+            language,
           ),
         ),
         edition.sha256,
       );
     }
 } else {
-  const temporary = await mkdtemp(
-  path.join(jobParent("ImageProcessing") ?? tmpdir(), "netgrid-chrysalid-"),
-);
+  const parent =
+    access.workspace.mode === "draft"
+      ? access.output("studio/app/produced-faces")
+      : (jobParent("ImageProcessing") ?? tmpdir());
+  await mkdir(parent, { recursive: true });
+  const temporary = await mkdtemp(path.join(parent, "netgrid-chrysalid-"));
   try {
     const snapshot = path.join(temporary, "snapshot.json");
     await writeFile(

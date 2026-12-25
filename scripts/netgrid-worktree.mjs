@@ -7,9 +7,10 @@ import { fileURLToPath } from "node:url";
 const scripts = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(scripts);
 const owner = process.env.CODEX_THREAD_ID;
-const [mode, requested, name, base] = process.argv.slice(2);
+const [mode, requested, name, base, requestedAssets] = process.argv.slice(2);
 const profile = requested?.toLowerCase();
 const marker = "netgrid.worktreeProfile";
+const assetMarker = "netgrid.worktreeAssetSource";
 
 function git(cwd, ...args) {
   return execFileSync("git", args, {
@@ -20,7 +21,30 @@ function git(cwd, ...args) {
   }).trimEnd();
 }
 
-function rules(kind) {
+function rules(kind, assets = "git") {
+  if (assets === "packages" && ["web", "full"].includes(kind)) {
+    const result = ["/*"];
+    if (kind === "web")
+      result.push("!/data/scenarios/ai-decision-checkpoints/");
+    // Sparse path classes are independent of materialized manifests so
+    // this pure bootstrap still runs from stdin before checkout. They are
+    // not a binding/packaging allowlist. Separate UI set covers remain.
+    if (kind === "web")
+      for (const dir of ["data/card-assets", "docs/ui-designsets"])
+        for (const ext of ["webp", "png", "jpg", "jpeg"])
+          result.push(`!/${dir}/**/*.${ext}`);
+    result.push(
+      "!/data/local-assets/card-images/generated-*/**",
+      "!/data/card-assets/*/art/*.png",
+      "!/data/card-assets/localized/de/rendered/full/*.webp",
+      "!/data/card-assets/localized/de/art/*.png",
+      "!/data/card-assets/french-card-shells/maintenance-window/art/*.png",
+      "!/docs/ui-designsets/maintenance-window-studio/art/**/*.png",
+      "!/docs/ui-designsets/french-card-shells/**/*.webp",
+      "/data/card-assets/set-covers/art/*.png",
+    );
+    return result;
+  }
   const result = ["/*"];
   if (kind !== "ai") result.push("!/data/scenarios/ai-decision-checkpoints/");
   const dirs = ["data/card-assets", "docs/ui-designsets"];
@@ -33,8 +57,9 @@ function rules(kind) {
   return result;
 }
 
-function apply(dir, kind) {
-  if (kind === "full") git(dir, "sparse-checkout", "disable");
+function apply(dir, kind, assets = "git") {
+  if (kind === "full" && assets === "git")
+    git(dir, "sparse-checkout", "disable");
   else
     git(
       dir,
@@ -42,11 +67,14 @@ function apply(dir, kind) {
       "set",
       "--no-cone",
       "--no-sparse-index",
-      ...rules(kind),
+      ...rules(kind, assets),
     );
 }
 
-function create() {
+async function create() {
+  const assets = requestedAssets ?? "git";
+  if (!["git", "packages"].includes(assets))
+    throw new Error("NETGRID_WORKTREE_ASSET_SOURCE_INVALID");
   if (
     !/^[a-z0-9][a-z0-9_-]*$/i.test(name ?? "") ||
     /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i.test(name)
@@ -82,15 +110,23 @@ function create() {
     [path.join(scripts, "register-netgrid-worktree.mjs")],
     { cwd: dir, stdio: "inherit" },
   );
-  if (profile === "full")
+  if (profile === "full" && assets === "git")
     git(dir, "config", "--worktree", "core.sparseCheckout", "false");
-  else apply(dir, profile);
+  else apply(dir, profile, assets);
   git(dir, "read-tree", "-mu", "HEAD");
   git(dir, "config", "--worktree", marker, profile);
+  git(dir, "config", "--worktree", assetMarker, assets);
+  // An explicitly package-mode worktree starts unbound. Logic remains
+  // usable; image access fails visibly until the owner configures a selection.
+  if (assets === "packages") {
+    const { writeCardAssetWorkspaceConfig } =
+      await import("./lib/card-asset-workspace.mjs");
+    writeCardAssetWorkspaceConfig({ root: dir, mode: "packages", profile });
+  }
   console.log(dir);
 }
 
-function expand() {
+async function expand() {
   const dir = git(process.cwd(), "rev-parse", "--show-toplevel");
   const admin = git(dir, "rev-parse", "--absolute-git-dir");
   const common = git(
@@ -110,21 +146,43 @@ function expand() {
   )
     throw new Error("NETGRID_WORKTREE_OWNER_CONFLICT");
   const current = git(dir, "config", "--worktree", "--get", marker);
+  let assets = "git";
+  try {
+    assets = git(dir, "config", "--worktree", "--get", assetMarker);
+  } catch (error) {
+    if (error.status !== 1) throw error;
+  }
+  if (!["git", "packages"].includes(assets))
+    throw new Error("NETGRID_WORKTREE_ASSET_SOURCE_INVALID");
   if (!["standard", "ai", "web", "full"].includes(current))
     throw new Error("NETGRID_WORKTREE_UNMANAGED");
   if (current === profile || current === "full" || profile === "standard")
     return;
   if (
     git(dir, "sparse-checkout", "list").split(/\r?\n/).join("\n") !==
-    rules(current).join("\n")
+    rules(current, assets).join("\n")
   )
     throw new Error("NETGRID_WORKTREE_CUSTOM_RULES");
   if (git(dir, "status", "--porcelain", "--untracked-files=normal"))
     throw new Error("NETGRID_WORKTREE_DIRTY");
   // Combining AI and Web requires both sets. Never narrow a checkout.
   const next = current === "standard" ? profile : "full";
-  apply(dir, next);
+  apply(dir, next, assets);
   git(dir, "config", "--worktree", marker, next);
+  if (assets === "packages") {
+    const { writeCardAssetWorkspaceConfig, workspaceConfigPath } =
+      await import("./lib/card-asset-workspace.mjs");
+    const currentConfig = JSON.parse(
+      fs.readFileSync(path.join(dir, workspaceConfigPath), "utf8"),
+    );
+    writeCardAssetWorkspaceConfig({
+      root: dir,
+      mode: currentConfig.mode,
+      profile: next,
+      game: currentConfig.game,
+      production: currentConfig.production,
+    });
+  }
   console.log(next);
 }
 
@@ -137,10 +195,16 @@ if (
 if (mode === "rules") {
   if (!["standard", "ai", "web", "full"].includes(profile))
     throw new Error("NETGRID_WORKTREE_PROFILE_INVALID");
-  if (profile === "full" || name !== undefined || base !== undefined)
+  const assets = name ?? "git";
+  if (
+    (profile === "full" && assets === "git") ||
+    !["git", "packages"].includes(assets) ||
+    base !== undefined ||
+    requestedAssets !== undefined
+  )
     throw new Error("NETGRID_WORKTREE_SPARSE_RULES_INVALID");
   // Read-only bootstrap before any checkout or owner registration.
-  console.log(rules(profile).join("\n"));
+  console.log(rules(profile, assets).join("\n"));
 } else {
   if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(owner ?? ""))
     throw new Error("NETGRID_WORKTREE_THREAD_ID_INVALID");
@@ -158,7 +222,7 @@ if (mode === "rules") {
     ) !== "true"
   )
     throw new Error("NETGRID_WORKTREE_CONFIG_REQUIRED");
-  if (mode === "new") create();
-  else if (mode === "expand") expand();
+  if (mode === "new") await create();
+  else if (mode === "expand") await expand();
   else throw new Error("NETGRID_WORKTREE_MODE_INVALID");
 }

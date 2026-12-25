@@ -11,6 +11,7 @@ import {
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
+import { studioAssetWorkspace } from "./asset-workspace.ts";
 import { ensure } from "./validation.ts";
 import { assertSharedProductionRepository } from "./shared-production.ts";
 import type { CardProduction } from "./production-contract.ts";
@@ -281,6 +282,7 @@ export function prepareIllustration(p: CardProduction, approvalHash: string) {
     return;
   }
   const source = p.sourceRepository;
+  const assetWorkspace = studioAssetWorkspace(source);
   const catalog = readAuthoringCatalog(source);
   const copy = (file: string) => {
     const dest = path.join(root, file);
@@ -297,7 +299,18 @@ export function prepareIllustration(p: CardProduction, approvalHash: string) {
   for (const suffix of ["", "type-variants"]) {
     const dir = path.join(catalog.rendering.artworkDirectory, suffix);
     const file = path.join(dir, "manifest.json");
-    const manifest = JSON.parse(readFileSync(path.join(source, file), "utf8"));
+    const localManifest =
+      assetWorkspace.mode === "draft"
+        ? assetWorkspace.draftOutputPath(file.split(path.sep).join("/"))
+        : null;
+    const manifest = JSON.parse(
+      readFileSync(
+        localManifest && existsSync(localManifest)
+          ? localManifest
+          : path.join(source, file),
+        "utf8",
+      ),
+    );
     manifest.assets = manifest.assets.filter(
       (a: { cardId: string }) => a.cardId === p.artifact.artifactId,
     );
@@ -310,7 +323,23 @@ export function prepareIllustration(p: CardProduction, approvalHash: string) {
           "Ungültige Bilddatei.",
           422,
         );
-        copy(path.join(dir, name));
+        if (name === entry.file && assetWorkspace.mode !== "git") {
+          const image = assetWorkspace.resolveProductionImage({
+            sourcePath: path.posix.join(dir.split(path.sep).join("/"), name),
+            sha256: entry.sha256,
+            role: "art",
+          });
+          writeFileSync(path.join(root, dir, name), image.bytes);
+        } else if (
+          assetWorkspace.mode === "draft" &&
+          localManifest &&
+          existsSync(localManifest)
+        ) {
+          copyFileSync(
+            path.join(path.dirname(localManifest), name),
+            path.join(root, dir, name),
+          );
+        } else copy(path.join(dir, name));
       }
     write(path.join(root, file), manifest);
   }

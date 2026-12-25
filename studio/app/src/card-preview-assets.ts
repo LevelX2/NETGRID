@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
-import { validateArtworkPng } from "./art-assets.ts";
-import { ensure, StudioError } from "./validation.ts";
+import { validateArtworkPng } from "./png-validation.ts";
+import { ensure, StudioError } from "./studio-error.ts";
 
 const schemaVersion = "netgrid.set-design-card-previews.v1";
 const digest = /^[0-9a-f]{64}$/;
@@ -53,7 +53,15 @@ function manifest(
 ): { setRevision: number; records: Preview[] } | null {
   const file = path.join(directory, "manifest.json");
   // A study has an explicit unrendered state until the renderer creates it.
-  if (!existsSync(file)) return null;
+  // Do not mistake a dangling/redirected manifest for an unrendered study.
+  const stat = lstatSync(file, { throwIfNoEntry: false });
+  if (!stat) return null;
+  valid(
+    stat.isFile() &&
+      !stat.isSymbolicLink() &&
+      path.dirname(realpathSync(file)) === realpathSync(directory),
+    "Kartenprobenmanifest muss eine reguläre Datei im gebundenen Probenverzeichnis sein.",
+  );
   let value: unknown;
   try {
     value = JSON.parse(

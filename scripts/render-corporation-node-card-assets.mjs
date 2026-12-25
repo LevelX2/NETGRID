@@ -1,3 +1,4 @@
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
 import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 // English Node faces reuse the exact existing German artwork and common frames.
 import assert from "node:assert/strict";
@@ -21,6 +22,11 @@ import {
 } from "../studio/app/src/authoring-sources.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const access = cardAssetRenderAccess(root, {
+  write:
+    !process.argv.includes("--check") &&
+    !process.argv.includes("--measure-only"),
+});
 const sourceSets = ["originalset-v1", "proteus", "classic"];
 const setLabels = {
   "originalset-v1": "ORIGINALSET",
@@ -28,9 +34,8 @@ const setLabels = {
   classic: "CLASSIC",
 };
 const assetDirectory = "generated-corporation-nodes";
-const imageRoot = path.join(root, "data/local-assets/card-images");
-const manifestFile = path.join(
-  root,
+
+const manifestFile = access.textOutput(
   "data/card-assets/corporation-nodes/cards.images.json",
 );
 const legacyRoot = "data/card-assets/localized/de";
@@ -103,12 +108,26 @@ for (const card of catalog) {
     sha256: german.artGeneration.sha256,
   };
   assert.match(artwork.sha256, /^[a-f0-9]{64}$/);
-  const artBytes = await readFile(path.join(root, artwork.file));
+  const artBytes = await access.readArt(
+    path.join(root, artwork.file),
+    artwork.sha256,
+    undefined,
+    card.printingId,
+    "art",
+  );
   assert.equal(hash(artBytes), artwork.sha256);
   const germanFile = `${legacyRoot}/${german.rendered.full}`;
   const existingGermanFace = {
     file: germanFile,
-    sha256: hash(await readFile(path.join(root, germanFile))),
+    sha256: hash(
+      await access.readGame(
+        path.join(root, germanFile),
+        german.rendered.fullSha256,
+        german.rendered.fullByteSize,
+        card.printingId,
+        "de",
+      ),
+    ),
   };
   const spec = await readFile(
     path.join(
@@ -183,7 +202,13 @@ if (process.argv.includes("--check")) {
       en.file,
       `${assetDirectory}/${actual.printingId}-en-${en.sha256.slice(0, 16)}.webp`,
     );
-    const png = await readFile(path.join(imageRoot, en.file));
+    const png = await access.readGame(
+      path.join(root, "data/local-assets/card-images", en.file),
+      en.sha256,
+      en.byteSize,
+      actual.printingId,
+      "en",
+    );
     assert.equal(hash(png), en.sha256);
     await validateFullCardImage(png);
     assert.ok(en.layout.ruleFont >= 28 && en.layout.titleFont >= 38);
@@ -227,18 +252,29 @@ try {
       lineCount: lines.length,
     });
     if (measureOnly) continue;
-    await mkdir(path.join(imageRoot, assetDirectory), { recursive: true });
-    const temporary = path.join(
-      imageRoot,
-      `${assetDirectory}/${presentation.id}.webp`,
+    await mkdir(
+      access.output("data/local-assets/card-images/" + assetDirectory),
+      { recursive: true },
+    );
+    const temporary = access.output(
+      "data/local-assets/card-images/" +
+        assetDirectory +
+        "/" +
+        presentation.id +
+        ".webp",
     );
     await writeCardFace(page, face, temporary);
-    const sha256 = hash(await readFile(temporary));
+    const bytes = await readFile(temporary);
+    const sha256 = hash(bytes);
     const file = `${assetDirectory}/${presentation.id}-${sha256.slice(0, 16)}.webp`;
-    await rename(temporary, path.join(imageRoot, file));
+    await rename(
+      temporary,
+      access.output("data/local-assets/card-images/" + file),
+    );
     record.en = {
       file,
       sha256,
+      byteSize: bytes.length,
       layout: {
         ruleFont,
         titleFont,

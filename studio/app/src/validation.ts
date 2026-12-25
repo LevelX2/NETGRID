@@ -5,15 +5,8 @@ import {
   MAX_BASIC_DESIGN_BODY_CHARACTERS,
 } from "./contracts.ts";
 
-export class StudioError extends Error {
-  code: string;
-  status: number;
-  constructor(code: string, message: string, status = 400) {
-    super(message);
-    this.code = code;
-    this.status = status;
-  }
-}
+import { StudioError, ensure } from "./studio-error.ts";
+export { StudioError, ensure } from "./studio-error.ts";
 /** Only errors in an agent-authored submission; never source, execution or independence failures. */
 export function isRepairableSubmissionError(
   error: unknown,
@@ -61,14 +54,6 @@ export function submissionRepairPrompt(
     "project.issueResolutionScope nennt ausschließlich die in diesem Auftrag auflösbaren IssueIDs. Kontextuelle/globale Issues bleiben offen; auch ihre Umbenennung zum lokalen Befund ist unzulässig. Wenn deine begrenzte Prüfung keine zulässige Lösungsentscheidung benötigt, entscheide selbst über proposal=null und erläutere den begrenzten Geltungsbereich. Bewahre fachliche Schwächen und Unsicherheiten; pass wird nicht verlangt.",
     JSON.stringify({ submissionRepair: repair }),
   ].join("\n\n");
-}
-export function ensure(
-  condition: unknown,
-  code: string,
-  message: string,
-  status = 400,
-): asserts condition {
-  if (!condition) throw new StudioError(code, message, status);
 }
 export function textValue(value: unknown, name: string, max = 12000): string {
   ensure(

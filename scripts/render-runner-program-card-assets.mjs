@@ -1,3 +1,4 @@
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
 import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 // Old-set Programs use the same normal frame, symbols and measured text as new cards.
 import assert from "node:assert/strict";
@@ -27,8 +28,13 @@ import {
 } from "../studio/app/src/authoring-sources.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const access = cardAssetRenderAccess(root, {
+  write:
+    !process.argv.includes("--check") &&
+    !process.argv.includes("--measure-only"),
+});
 const assetRoot = path.join(root, "data/card-assets/runner-programs");
-const imageRoot = path.join(root, "data/local-assets/card-images");
+
 const sourceSets = ["originalset-v1", "proteus", "classic"];
 const setLabels = {
   "originalset-v1": "ORIGINALSET",
@@ -263,7 +269,13 @@ if (checkOnly) {
       expected.artwork,
       `Stale illustration binding: ${expected.printingId}`,
     );
-    const art = await readFile(path.join(assetRoot, expected.artwork.file));
+    const art = await access.readArt(
+      path.join(assetRoot, expected.artwork.file),
+      expected.artwork.sha256,
+      undefined,
+      expected.printingId,
+      "art",
+    );
     assert.equal(hash(art), expected.artwork.sha256);
     for (const locale of ["de", "en"]) {
       const face = actual[locale];
@@ -271,7 +283,13 @@ if (checkOnly) {
         face.file,
         `generated-runner-programs/${actual.printingId}-${locale}-${face.sha256.slice(0, 16)}.webp`,
       );
-      const bytes = await readFile(path.join(imageRoot, face.file));
+      const bytes = await access.readGame(
+        path.join(root, "data/local-assets/card-images", face.file),
+        face.sha256,
+        face.byteSize,
+        actual.printingId,
+        locale,
+      );
       assert.equal(hash(bytes), face.sha256);
       await validateFullCardImage(bytes);
       assert.ok(face.layout.ruleFont >= 28);
@@ -324,9 +342,10 @@ try {
     );
     process.exitCode = 0;
   } else {
-    await mkdir(path.join(imageRoot, "generated-runner-programs"), {
-      recursive: true,
-    });
+    await mkdir(
+      access.output("data/local-assets/card-images/generated-runner-programs"),
+      { recursive: true },
+    );
     for (const record of printed) {
       const art = artManifest.assets.find((a) => a.cardId === record.cardId);
       assert.equal(
@@ -334,8 +353,12 @@ try {
         "complete",
         `Illustration pending: ${record.printingId}`,
       );
-      const artBytes = await readFile(
+      const artBytes = await access.readArt(
         path.join(assetRoot, record.artwork.file),
+        art.sha256,
+        undefined,
+        record.printingId,
+        "art",
       );
       assert.equal(hash(artBytes), art.sha256);
       for (const locale of ["de", "en"]) {
@@ -348,9 +371,10 @@ try {
           artDataUrl: `data:image/png;base64,${artBytes.toString("base64")}`,
           artFit: "xMidYMid slice",
         });
-        const temporary = path.join(
-          imageRoot,
-          `generated-runner-programs/${card.id}.webp`,
+        const temporary = access.output(
+          "data/local-assets/card-images/generated-runner-programs/" +
+            card.id +
+            ".webp",
         );
         await writeCardFace(
           page,
@@ -360,10 +384,14 @@ try {
         const bytes = await readFile(temporary),
           sha256 = hash(bytes),
           file = `generated-runner-programs/${card.id}-${sha256.slice(0, 16)}.webp`;
-        await rename(temporary, path.join(imageRoot, file));
+        await rename(
+          temporary,
+          access.output("data/local-assets/card-images/" + file),
+        );
         record[locale] = {
           file,
           sha256,
+          byteSize: bytes.length,
           layout: {
             ruleFont: layout.ruleFont,
             titleFont: layout.titleFont,
@@ -377,7 +405,9 @@ try {
       console.log(`Rendered ${record.printingId} DE/EN`);
     }
     if (requestedCard === null) {
-      const manifestFile = path.join(assetRoot, "cards.images.json");
+      const manifestFile = access.textOutput(
+        "data/card-assets/runner-program/cards.images.json",
+      );
       await writeFile(
         `${manifestFile}.next`,
         await format(

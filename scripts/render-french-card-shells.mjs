@@ -1,3 +1,5 @@
+import { collectProductionBindings } from "./lib/card-production-bindings.mjs";
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -37,25 +39,56 @@ assert.ok(
     process.argv.length === 4,
   "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check|--finish (maintenance-window only: --render-argus|--check-argus|--finish-argus)",
 );
-const out = path.join(
-  root,
-  "docs/ui-designsets/french-card-shells",
-  argusOnly ? "maintenance-window-argus" : setId,
-);
+const access = cardAssetRenderAccess(root, { write: true });
+const currentProduction =
+  access.workspace.mode === "git"
+    ? null
+    : await collectProductionBindings({
+        root,
+        verifyFiles: false,
+        requireComplete: true,
+      });
+const shellRoot =
+  "docs/ui-designsets/french-card-shells/" +
+  (argusOnly ? "maintenance-window-argus" : setId);
+const out = access.output(shellRoot);
+const outputFile = (name) => access.output(shellRoot + "/" + name);
+const boundFrench =
+  access.workspace.mode !== "git"
+    ? JSON.parse(
+        await readFile(path.join(root, shellRoot, "manifest.json"), "utf8"),
+      )
+    : null;
 const maintenanceWindowFrench = setId === "maintenance-window";
-const reviewedFrenchTypography = maintenanceWindowFrench || ["originalset-v1", "proteus", "classic", "chrysalid-matrix", "repeat-intrusion-patterns"].includes(setId);
+const reviewedFrenchTypography =
+  maintenanceWindowFrench ||
+  [
+    "originalset-v1",
+    "proteus",
+    "classic",
+    "chrysalid-matrix",
+    "repeat-intrusion-patterns",
+  ].includes(setId);
 const maintenanceWindowReferenceTypes = (collectorNumber, side) => {
   if (side === "runner") return ["icebreaker"];
   if (["MW-C04", "MW-C22", "MW-C40", "MW-C65"].includes(collectorNumber)) {
-    return ["node", "upgrade", ...(["MW-C40", "MW-C65"].includes(collectorNumber) ? ["agenda"] : [])];
+    return [
+      "node",
+      "upgrade",
+      ...(["MW-C40", "MW-C65"].includes(collectorNumber) ? ["agenda"] : []),
+    ];
   }
   if (collectorNumber === "MW-C23") return ["ice", "region"];
-  if (["MW-C18", "MW-C21", "MW-C24", "MW-C48", "MW-C62", "MW-C66"].includes(collectorNumber)) {
+  if (
+    ["MW-C18", "MW-C21", "MW-C24", "MW-C48", "MW-C62", "MW-C66"].includes(
+      collectorNumber,
+    )
+  ) {
     return ["ice"];
   }
   return false;
 };
-const manifestFile = path.join(out, "manifest.json");
+const manifestFile = outputFile("manifest.json");
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJson = async (relative) =>
   JSON.parse(await readFile(path.join(root, relative), "utf8"));
@@ -84,19 +117,22 @@ const profiles = await readJson(
   throw e;
 });
 const unusedProfiles = new Set(argusOnly ? [] : Object.keys(profiles));
-const artPaths = execFileSync(
-  "git",
-  [
-    "ls-files",
-    "-z",
-    "--",
-    "data/card-assets",
-    "docs/ui-designsets/maintenance-window-studio/art",
-  ],
-  { cwd: root, encoding: "utf8" },
-)
-  .split("\0")
-  .filter((file) => file.endsWith(".png") && file.includes("/art/"));
+const artPaths =
+  access.workspace.mode === "git"
+    ? execFileSync(
+        "git",
+        [
+          "ls-files",
+          "-z",
+          "--",
+          "data/card-assets",
+          "docs/ui-designsets/maintenance-window-studio/art",
+        ],
+        { cwd: root, encoding: "utf8" },
+      )
+        .split("\0")
+        .filter((file) => file.endsWith(".png") && file.includes("/art/"))
+    : [];
 const workingSpecDir = path.join(root, "packages/cards/src/specs", setId);
 const targets = [];
 for (const name of (await readdir(workingSpecDir))
@@ -108,7 +144,11 @@ for (const name of (await readdir(workingSpecDir))
   assert.equal(printings.length, 1, `Invalid printing binding: ${name}`);
   const [{ printingId, collectorNumber }] = printings;
   assert.match(printingId, /^[a-z0-9_-]+$/u);
-  if (argusOnly ? !alreadyPublished.has(printingId) : alreadyPublished.has(printingId))
+  if (
+    argusOnly
+      ? !alreadyPublished.has(printingId)
+      : alreadyPublished.has(printingId)
+  )
     continue;
   const { cardDefinitionId, cardType, title } = spec.identity;
   const localized = spec.text.localizations?.fr;
@@ -196,11 +236,11 @@ for (const name of (await readdir(workingSpecDir))
   if (formatReminder)
     assert.deepEqual(uniqueFormats, ["revised_constructed"], printingId);
   const unique =
-    !formatReminder && (
-    spec.engine.unique?.kind === "unique_by_title" ||
-    subtypes.includes("unique") ||
-    numeric.unique === true ||
-    spec.engine.characteristics.unique === true);
+    !formatReminder &&
+    (spec.engine.unique?.kind === "unique_by_title" ||
+      subtypes.includes("unique") ||
+      numeric.unique === true ||
+      spec.engine.characteristics.unique === true);
   const subtypeNames = subtypes
     .filter(
       (s) =>
@@ -265,18 +305,63 @@ for (const name of (await readdir(workingSpecDir))
     undefined,
     `Unbound printed strength: ${printingId}`,
   );
-  const candidates = argusOnly
-    ? artPaths.filter((file) => file.endsWith("/maintenance-window-studio/art/mw-c11-1996.png"))
-    : profile?.art
-    ? [profile.art]
-    : artPaths.filter((file) => path.basename(file) === `${printingId}.png`);
-  assert.equal(
-    candidates.length,
-    1,
-    `Missing or ambiguous original art: ${printingId}`,
-  );
-  const artPath = candidates[0];
-  const artSHA256 = hash(await readFile(path.join(root, artPath)));
+  let artPath, artSHA256;
+  if (access.workspace.mode === "git") {
+    const candidates = argusOnly
+      ? artPaths.filter((file) =>
+          file.endsWith("/maintenance-window-studio/art/mw-c11-1996.png"),
+        )
+      : profile?.art
+        ? [profile.art]
+        : artPaths.filter(
+            (file) => path.basename(file) === `${printingId}.png`,
+          );
+    assert.equal(
+      candidates.length,
+      1,
+      `Missing or ambiguous original art: ${printingId}`,
+    );
+    artPath = candidates[0];
+    artSHA256 = hash(await readFile(path.join(root, artPath)));
+  } else {
+    const rows = boundFrench.cards.filter(
+      (row) => row.printingId === printingId,
+    );
+    assert.equal(rows.length, 1, "FR_PRODUCTION_BINDING:" + printingId);
+    const bound = rows[0];
+    const current = currentProduction.bindings.filter(
+      (b) => b.printingId === printingId && b.role === "art",
+    );
+    assert.equal(
+      current.length,
+      1,
+      "FR_CURRENT_PRODUCTION_BINDING:" + printingId,
+    );
+    assert.equal(
+      bound.art,
+      current[0].sourcePath,
+      "FR_CURRENT_PRODUCTION_PATH:" + printingId,
+    );
+    assert.equal(
+      bound.artSHA256,
+      current[0].sha256,
+      "FR_CURRENT_PRODUCTION_HASH:" + printingId,
+    );
+    if (profile?.art)
+      assert.equal(profile.art, bound.art, "FR_PRODUCTION_PATH:" + printingId);
+    artPath = bound.art;
+    artSHA256 = bound.artSHA256;
+    // The existing explicit French manifest binds the exact required source.
+    // The selected production index or explicitly changed local draft must
+    // supply those exact bytes; no old basename scan is used.
+    await access.readArt(
+      path.join(root, artPath),
+      artSHA256,
+      undefined,
+      printingId,
+      "art",
+    );
+  }
   // Older published French catalogues use inline asterisks for ICE routines.
   // Break before each marker for the shared symbol renderer, without editing the catalogue.
   let printedRules =
@@ -311,9 +396,15 @@ for (const name of (await readdir(workingSpecDir))
   // an explicit self-trash cost and a credit-denominated threshold.
   const maintenanceGlyphs = {
     "MW-C67": ["1 action + effacer cette carte :", "A + T :"],
-    "MW-R76": ["coût d’installation est de 2 ou moins", "coût d’installation est de [2] ou moins"],
+    "MW-R76": [
+      "coût d’installation est de 2 ou moins",
+      "coût d’installation est de [2] ou moins",
+    ],
   };
-  if (maintenanceWindowFrench && Object.hasOwn(maintenanceGlyphs, collectorNumber)) {
+  if (
+    maintenanceWindowFrench &&
+    Object.hasOwn(maintenanceGlyphs, collectorNumber)
+  ) {
     const [before, after] = maintenanceGlyphs[collectorNumber];
     assert.equal(printedRules.split(before).length, 2, printingId);
     printedRules = printedRules.replace(before, after);
@@ -344,15 +435,30 @@ for (const name of (await readdir(workingSpecDir))
       cardType,
       frenchPrintedTerms: reviewedFrenchTypography,
       frenchMaintenanceWindowTerms: maintenanceWindowFrench,
-      ...(setId === "repeat-intrusion-patterns" ? {frenchInfinitiveCost:true} : {}),
-      ...(cardDefinitionId === 1050 && setId === "chrysalid-matrix" ? {frenchLiteralExtraAction:true} : {}),
-      ...(cardDefinitionId === 1037 && setId === "chrysalid-matrix" ? {frenchTraceFormula:true} : {}),
-      cardTypeReferences: !reviewedFrenchTypography ? false
+      ...(setId === "repeat-intrusion-patterns"
+        ? { frenchInfinitiveCost: true }
+        : {}),
+      ...(cardDefinitionId === 1050 && setId === "chrysalid-matrix"
+        ? { frenchLiteralExtraAction: true }
+        : {}),
+      ...(cardDefinitionId === 1037 && setId === "chrysalid-matrix"
+        ? { frenchTraceFormula: true }
+        : {}),
+      cardTypeReferences: !reviewedFrenchTypography
+        ? false
         : maintenanceWindowFrench
           ? maintenanceWindowReferenceTypes(collectorNumber, spec.identity.side)
-        : setId === "repeat-intrusion-patterns" || (spec.identity.side === "runner" && setId !== "chrysalid-matrix") || family === "upgrade" ? true
-        : family === "agenda" ? ["node", "upgrade"]
-        : setId === "chrysalid-matrix" && (family === "ice" || [1037,1059].includes(cardDefinitionId)) ? ["icebreaker"] : false,
+          : setId === "repeat-intrusion-patterns" ||
+              (spec.identity.side === "runner" &&
+                setId !== "chrysalid-matrix") ||
+              family === "upgrade"
+            ? true
+            : family === "agenda"
+              ? ["node", "upgrade"]
+              : setId === "chrysalid-matrix" &&
+                  (family === "ice" || [1037, 1059].includes(cardDefinitionId))
+                ? ["icebreaker"]
+                : false,
     }),
   );
   if (printingId === "maintenance_window_mw-c19") {
@@ -367,7 +473,9 @@ for (const name of (await readdir(workingSpecDir))
       raw: formatReminder,
       forceLineBefore: true,
       // Derived print note, not a change to the canonical French rule text.
-      items: [{ kind: "text", raw: formatReminder, text: formatReminder, bold: true }],
+      items: [
+        { kind: "text", raw: formatReminder, text: formatReminder, bold: true },
+      ],
     });
   }
   const record = {
@@ -386,7 +494,9 @@ for (const name of (await readdir(workingSpecDir))
     card: {
       id: printingId,
       title: "",
-      rulesText: formatReminder ? `${printedRules}\n${formatReminder}` : printedRules,
+      rulesText: formatReminder
+        ? `${printedRules}\n${formatReminder}`
+        : printedRules,
       locale: "fr",
       ...(reviewedFrenchTypography ? { frenchTypography: true } : {}),
       family,
@@ -461,9 +571,10 @@ if (mode !== "--render") {
       ruleFont >= card.geometry.rules.min,
       `Unreadable rule text: ${record.printingId}`,
     );
-    const bytes = await readFile(path.join(out, record.file));
+    const bytes = await readFile(outputFile(record.file));
     assert.equal(hash(bytes), sha256);
     await validateFullCardImage(bytes, record.file);
+    if (mode === "--finish") record.shellSHA256 = sha256;
   }
   console.log(
     `Verified ${targets.length} ${setId} FR titleless lossless WebP files and source bindings.`,
@@ -500,7 +611,13 @@ if (mode !== "--render") {
     );
     const rows = [];
     for (const { record, card } of targets) {
-      const art = await readFile(path.join(root, record.art));
+      const art = await access.readArt(
+        path.join(root, record.art),
+        record.artSHA256,
+        undefined,
+        record.printingId,
+        "art",
+      );
       assert.equal(hash(art), record.artSHA256);
       const layout = layouts[card.id];
       let svg = cardSvg(card, layout, {
@@ -532,7 +649,7 @@ if (mode !== "--render") {
           svg.includes(`-field-${field}"`),
           `Missing ${field}: ${record.printingId}`,
         );
-      const file = path.join(out, record.file);
+      const file = outputFile(record.file);
       await writeCardFace(page, { svg, width: WIDTH, height: HEIGHT }, file);
       const overlaps = await page.evaluate(() => {
         const group = document.querySelector('g[id$="-field-rules"]');

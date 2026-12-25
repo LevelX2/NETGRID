@@ -327,6 +327,10 @@ Bestände null Archivbytes gelesen. Der lokale Bericht liegt unter
 
 ### 6. Webclient, Arbeitsprofile und Produktion anbinden
 
+Für die ausdrücklich lokale Auswahl, Befehle und die native Gegenprobe
+siehe [Kartenbilder je Arbeitsbereich](card-asset-workspaces.md). Der
+Produktwechsel bleibt eine spätere separate Freigabe.
+
 1. Pfadauflösung für Bildroute, Manifestprüfer, Studio und Renderer
    vereinheitlichen. Die lokale Vorschau erhält eine ausdrücklich gewählte
    Arbeitsfassung. Bestehende `assets:render`- und `assets:activate`-Abläufe

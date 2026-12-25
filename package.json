@@ -65,6 +65,8 @@
     "check:i18n": "node scripts/check-web-i18n.mjs",
     "check:release-boundary": "node scripts/check-release-product-boundary.mjs",
     "assets:package": "node scripts/package-card-assets.mjs",
+    "test:asset-workspace": "node --test scripts/lib/card-asset-workspace.test.mjs",
+    "assets:workspace": "node scripts/card-asset-workspace.mjs",
     "assets:sync": "node scripts/sync-card-assets.mjs sync",
     "assets:verify": "node scripts/sync-card-assets.mjs verify",
     "test:asset-sync": "node --test scripts/sync-card-assets.test.mjs scripts/lib/card-production-bindings.test.mjs",
