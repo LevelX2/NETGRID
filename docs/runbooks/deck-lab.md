@@ -224,9 +224,10 @@ des KI-Spielvorrats, vor der Übergabe neuer Fehlerpakete aus. Mit dem
 zusätzlichen Sofortauftrag vom 24.12.2026 wurde der Block **200000–200999**
 bereits exklusiv reserviert und einmal vollständig ausgeführt. Dieser Block
 darf am 25.12. nicht erneut ausgeführt werden, auch nicht bei roten Fällen oder einer
-Unterbrechung. Der erste reguläre 04-Uhr-Termin am 25.12. beginnt mit dem
-nächsten freien Tagesblock, derzeit **201000–201999**. Der vorhandene
-Nummernstand führt gegenüber historischen Angaben. Die Zufallstests ersetzen
+Unterbrechung. Der erste reguläre 04-Uhr-Termin am 25.12. hat anschließend
+den Block **201000–201999** vollständig verbraucht. Neue Tagesblöcke immer
+aus `nextFirst` des vorhandenen Nummernstands reservieren; historische
+Bereiche sind keine Startervorgabe. Die Zufallstests ersetzen
 weder den 48-Stunden-Vorrat noch die Referenzmatrix und gelangen **niemals
 in die Messdatenbank oder Deckwertung**.
 
@@ -300,6 +301,32 @@ nachspielen; kein neuer 1.000er-Lauf und keine erfolgreichen Fälle. Die
 ursprüngliche Deck-/Zufallsgeneratorbindung prüfen; geänderte Decks oder
 Kartenpools nicht still als denselben Reproduktionsfall behandeln. Auch
 erfolgreiche Nachspiele bleiben reine Engine-Prüfungen ohne Deckwertung.
+
+**Vorrangige Einzelsperre:** Für die drei Originalfälle 200341, 200589 und
+200875 hat Lui am 24.12. ausdrücklich noch keine Nachspiele erlaubt, auch
+nicht nach einem vorbereiteten Fix. Bis zu seiner späteren ausdrücklichen
+Freigabe sind dort nur statische Analyse und Quellen-/Importprüfung mit
+null Spielstarts zulässig. Die täglich freigegebenen neuen Nummernblöcke
+bleiben davon unabhängig. Die Sperre steht auch auf allen drei privaten
+Auftragsseiten und im gespeicherten Betreuungsauftrag.
+
+### Quellenzugriff für Dot
+
+Ein unvollständiger lokaler Cloud-Cache beweist keinen GitHub-Zugriffsfehler.
+Connectorzugriff und ausführbaren Cloud-Checkout getrennt prüfen. Dot hat
+am 24.12. den regulären HTTPS-Git-Fetch einer exakten SHA sowie einen
+vollständigen schlanken sparse Checkout mit passenden Quelltrees,
+Dateihashes und Importen erfolgreich nachgewiesen. Große Bildbestände
+nicht mitklonen; keine manuellen Blob-/Base64-Transfers als Dauerlösung.
+Nach einem Cloud-Reset denselben regulären Git-Weg verwenden. Keine
+Zugangsdaten auslesen und keine Repository-/Netzwerkgrenze umgehen.
+
+Vor neuen Übergaben bleibt der geprüfte GitHub-main-Stand verbindlich.
+Liegen davor fremde, nicht zur Laborveröffentlichung freigegebene Commits,
+keinen stillen Sammelpush ausführen. Fehlerpakete vollständig lokal als
+VORBEREITET mit genauem Veröffentlichungsblocker erhalten und später an
+derselben Vorbereitung anknüpfen. Erst nach freigegebenem normalem Push
+und vollständigem SHA-Abgleich im Space als BEREIT/P2 einreihen.
 
 ## Auftragsdateien
 

@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-24
+Stand: 2026-12-25
 
 ## Deckleistung
 
@@ -38,7 +38,8 @@ Ergänzung vom 24.12.: Derselbe auf 04:00 Uhr vorgezogene Job führt ab 25.12. z
 [1.000 gemischte Engine-Zufallspartien täglich](../runbooks/deck-lab.md#täglich-1000-engine-zufallspartien-mit-gemischten-decks)
 auf dem aktuellen gebundenen `main` aus. Der erste Nummernblock 200000–200999
 ist durch den zusätzlichen Sofortlauf vom 24.12. vollständig verbraucht;
-am 25.12. nicht erneut spielen, nächster freier Block 201000–201999.
+am 25.12. nicht erneut gespielt; auch 201000–201999 ist inzwischen verbraucht.
+Nächster freier Block laut dauerhaftem Nummernstand: 202000–202999.
 Danach pro neuem Tagesblock plus 1.000; ein privater dauerhafter Nummernstand
 verhindert doppelte Reservierungen. Ein Testprozess und maschinelle
 JSON-Auswertung begrenzen den KI-Aufwand. Die Fälle zählen nicht zur
@@ -54,9 +55,9 @@ einmal gestartet und beendet, die 1.000 Standarddeckfälle nur übersprungen.
 JSON und Fortschrittsjournal stimmen überein, keine Retries. Ein erneuter
 Starteraufruf wurde vor jedem Teststart mit `DAY_ALREADY_RESERVED_DO_NOT_REPEAT`
 abgelehnt; Nummernstand, Journal und Rohbericht blieben dabei unverändert.
-Keine Deckwertung. Nach anschließendem ausdrücklichem Nutzerauftrag sind
+Keine Deckwertung. Nach anschließendem ausdrücklichem Nutzerauftrag wurden
 alle drei Diagnosepakete im Netgrid-Space auf Auftragsseite und Liste als
-**BEREIT/P2** bestätigt: [200341 – Zeitlimit](https://chatgpt.com/space/page_b67a2e2e58f081919f1ad432888c0851),
+**BEREIT/P2** übergeben und zurückgelesen: [200341 – Zeitlimit](https://chatgpt.com/space/page_b67a2e2e58f081919f1ad432888c0851),
 [200589 – Bonus-Run-Quelle](https://chatgpt.com/space/page_99a61750205481919565717ddc61228a)
 und [200875 – Speicherlimit](https://chatgpt.com/space/page_9ec16918e8008191850e489443d23a31).
 Gemeinsame Auftragsbasis ist der auf GitHub bestätigte Commit
@@ -73,6 +74,17 @@ sauberen separaten Checkout des ausgewählten main-Commits. Der Nummernstand
 wurde vor dem Start atomar auf `nextFirst: 201000` erhöht. Bericht,
 Fortschrittsjournal und `Abschlusspruefung.json` liegen unter
 `docs/Berichte/Decklabor/Betreuung/2026-12-24/Random-Play/`.
+
+**GitHub-/Cloud-Zugriff bei Dot geklärt:** Dots Rückgabe vom 24.12. um 12:19 MEZ
+belegt regulären HTTPS-Git-Fetch exakter Commits und vollständigen schlanken
+sparse Checkout mit Git-/Dateihashes und Importprüfung, null Spielstarts.
+Kein aktueller GitHub-Zugriffsfehler; der frühere lokale Cache war unvollständig,
+eine damalige Zugriffsverweigerung bleibt unbelegt. Die manuelle Quellen-/
+Base64-Übergabe ist pausiert und als Dauerlösung unnötig. Alle drei privaten
+Seiten sind nachgeprüft. Für 200341, 200589 und 200875 gilt weiterhin Luis
+ausdrückliche Nachspielsperre, auch nach vorbereitetem Fix: zunächst nur
+statische Analyse beziehungsweise 0-Start-Quellen-/Importprüfung. Diese
+neuere Grenze steht im Runbook und im gespeicherten täglichen Auftrag.
 
 Die sieben früheren Laborrückgaben einschließlich Z12, gemeinsamer Z17-Fix,
 Korp Master, Musterlabor und Lockdown V4 sind lokal abgenommen und integriert.
@@ -228,6 +240,36 @@ Zwei inzwischen hinzugekommene fremde Maestro-Test-/Dokumentationscommits
 und die fremde offene Linux-Dokumentation gehören nicht zum Laborauftrag.
 Der bestätigte Labor-Fixstand auf GitHub bleibt 3ce58fbb6d; diese fremden
 Arbeiten werden nicht durch die Laborbetreuung zusätzlich veröffentlicht.
+
+**Laborbetreuung am 25.12.:** Fünf neue Patchfamilien einmal lokal in
+`d17a457366dac2c1df3f322ed39b7bb88fc44988` / Build 12957 integriert; P2-12/P2-13
+teilen denselben Fix. 114 gezielte native Tests in 14 Dateien, fokussierter
+strikter Typecheck mit 14 Wurzeln/3773 Quelldateien ohne Fehler und
+KI-/Engine-Strukturgates bestanden. Fünf bereits von Dot erfolgreiche
+Originale ohne neues Spiel importiert; nur 17 weitere offene Originale
+unverändert nachgespielt, alle regulär und einmal gewertet. Zusammen 22 neue
+Wertungen, Registry 13685, Integrität/Fremdschlüssel unauffällig.
+Elf Seiten/Listeneinträge nach lokaler Abnahme geschlossen und zurückgelesen.
+Vier frische 360er-Reihen ergänzen 1440 Starts; Abschlussvorrat
+17675 offene Starts, geschätzt 48,32 Stunden bei 9,841443 s/Start
+aus der schnellsten vollständigen Vergleichsreihe im 48-Stunden-Fenster. Laufende
+Serie und Erfolge bleiben eingefroren, Referenzmatrix mit 1.440 Partien bleibt erhalten.
+
+Tagesblock 201000–201999 auf derselben gebundenen Revision einmal vollständig:
+983 grün/17 rot, Exit 1, 1.170,17 s, JSON/Journal
+und Quelle gültig, null Retries. Keine Deckwertung; nextFirst: 202000.
+Die roten Installationszwilling-Befunde benötigen zuerst Prüfung ihrer
+Verdecktheitsvoraussetzung; noch kein gemeinsamer Produktfehler belegt.
+
+Neue Übergaben sind **VORBEREITET, nicht BEREIT**: fünf Laborpakete plus
+eine gemeinsame Vorprüfung des Zufallstest-Prüfvertrags mit getrennten
+Einzelbelegen. Kein Push, weil davor zwei fremde, nicht für den Laborpush
+freigegebene Bildmigrationscommits liegen; GitHub-main bleibt 87c6c7e5ec.
+Nach Freigabe/Veröffentlichung an denselben privaten Vorbereitungen
+anknüpfen. Zwei fachliche Ownerentscheidungen und ein historischer Timeout
+bleiben blockiert; Legacy-/alte Zufallstest-Nachspielsperren erhalten.
+Vollständiger Bericht und Fortsetzung:
+`docs/Berichte/Decklabor/Betreuung/2026-12-25/Bericht.md`.
 
 ## Lernende Corporation
 
