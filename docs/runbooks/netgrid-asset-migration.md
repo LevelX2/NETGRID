@@ -392,6 +392,9 @@ zu bestätigen. Der Auftrag für Dot umfasst Werkzeuge, Dokumentation
 und synthetische Prüfungen der Vorbereitung. Die tatsächliche Anlage,
 der Upload und die Veröffentlichung sind noch nicht freigegeben.
 
+Der konkrete lokal prüfbare Kandidaten-/Abrufablauf steht im
+[Veröffentlichungs-Runbook](card-asset-publication.md).
+
 1. Erst nach Bestätigung von Eigentümer, Name und Sichtbarkeit das
    Repository `LevelX2/NETGRID-Assets` anlegen oder ein vorhandenes prüfen.
    Für allgemein lesbare, freigegebene Spielbilder ist ein öffentliches

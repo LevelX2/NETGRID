@@ -1,5 +1,9 @@
 # Kartenbilder lokal synchronisieren und unabhängig prüfen (Schritt 5)
 
+Der ausdrückliche [anonyme Abruf fester Veröffentlichungskandidaten](card-asset-publication.md)
+ist ein separater vorbereiteter Schritt. Die lokale Offline-Prüfung bleibt
+ohne Netzaufruf möglich.
+
 Spielbilder und Produktionsillustrationen sind zwei getrennte Bestände.
 Das Spiel benötigt ausschließlich das **Spielbildpaket**; die lokale
 Kartenproduktion kann separat die motivgebundenen Originale beziehen.
