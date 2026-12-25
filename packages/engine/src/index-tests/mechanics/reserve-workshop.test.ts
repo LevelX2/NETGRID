@@ -37,14 +37,26 @@ it("retains the hand chip, keeps the spare inactive, declines then installs Aste
   expect(state.cardInstances[f.target]!.counters?.bit ?? 0).toBe(0);
   expect(runnerMemoryLimit(state)).toBe(memory);
   expect(state.pendingChoice).toBeUndefined();
+  const reservePosition = state.specialZones!.setAside.indexOf(f.target);
+  expect(reservePosition).toBeGreaterThanOrEqual(0);
+  const sourceRef = state.cardInstances[f.source]!.publicInstallation;
+  expect(sourceRef).toMatch(/^installed-position-v2:\d+$/);
   for (const side of ["corp", "runner"] as const) {
     const view = getPlayerView(state, side);
     expect(
-      view.specialZones?.setAside.find((c) => c.instanceId === f.target),
+      view.specialZones?.setAside.find(
+        (c) =>
+          c.instanceId ===
+          (side === "corp" ? `hs${reservePosition.toString(36)}` : f.target),
+      ),
     ).toMatchObject({
       known: true,
-      programReserve: { sourceCardId: f.source },
+      definitionId: 668,
+      rezzed: false,
+      programReserve: { sourceCardId: side === "corp" ? sourceRef : f.source },
     });
+    if (side === "corp")
+      expect(JSON.stringify(view)).not.toContain(JSON.stringify(f.target));
     expect(
       view.publicEvents.at(-1)?.publicPayload.programReserveChanges,
     ).toContainEqual(

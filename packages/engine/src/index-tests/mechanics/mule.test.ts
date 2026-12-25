@@ -47,9 +47,15 @@ describe("Mule native encounter", () => {
         };
       }
       const before = structuredClone(state);
-      const projected = getPlayerView(state, "runner")
-        .servers.find((s) => s.id === "rd")!
-        .ice.find((c) => c.instanceId === ice)!.runnerFutureEncounterAugmentation;
+      const iceRef = state.cardInstances[ice]!.publicInstallation;
+      expect(iceRef).toMatch(/^installed-position-v2:\d+$/);
+      const runnerView = getPlayerView(state, "runner");
+      const visibleIce = runnerView.servers
+        .find((s) => s.id === "rd")!
+        .ice.find((c) => c.instanceId === iceRef)!;
+      expect(visibleIce).toMatchObject({ known: true, definitionId: 691 });
+      expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(ice));
+      const projected = visibleIce.runnerFutureEncounterAugmentation;
       expect(encounter.run?.attackedServerId).toBe("rd");
       expect(encounter.run?.encounteredIceId).toBe(ice);
       expect(encounter.pendingChoice?.source).toBe("ice_encounter.optional_counter_subroutine");

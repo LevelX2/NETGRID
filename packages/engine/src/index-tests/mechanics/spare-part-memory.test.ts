@@ -65,16 +65,29 @@ it.each([358, 1231])(
     expect(
       getLegalActions(state, "runner").some((a) => a.source === f.target),
     ).toBe(false);
+    const reservePosition = state.specialZones!.setAside.indexOf(f.target);
+    expect(reservePosition).toBeGreaterThanOrEqual(0);
+    const sourceRef = state.cardInstances[f.source]!.publicInstallation;
+    expect(sourceRef).toMatch(/^installed-position-v2:\d+$/);
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(state, side);
       expect(
-        view.specialZones?.setAside.find((c) => c.instanceId === f.target),
+        view.specialZones?.setAside.find(
+          (c) =>
+            c.instanceId ===
+            (side === "corp" ? `hs${reservePosition.toString(36)}` : f.target),
+        ),
       ).toMatchObject({
         known: true,
+        definitionId: targetDefinitionId,
         faceup: true,
         rezzed: false,
-        programReserve: { sourceCardId: f.source },
+        programReserve: {
+          sourceCardId: side === "corp" ? sourceRef : f.source,
+        },
       });
+      if (side === "corp")
+        expect(JSON.stringify(view)).not.toContain(JSON.stringify(f.target));
       expect(
         view.publicEvents.at(-1)?.publicPayload.programReserveChanges,
       ).toEqual([
