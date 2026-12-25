@@ -120,6 +120,7 @@ function step(
     action = value.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   return {
+    nativePassedIceId: state.run?.lastPassedIceId,
     state: apply(state, action, decision.selectedChoices),
     input: value,
     decision,
@@ -289,9 +290,10 @@ it.each([686, 37])(
     if (sourceDefinitionId === 686)
       expect(state.cardInstances[use!.action.source]!.maintenance).toBe(true);
     else expect(state.runner.heap).toContain(use!.action.source);
-    expect(
-      state.cardInstances[String(use!.action.payload!.targetIceId)]!.rezzed,
-    ).toBe(false);
+    const target = use!.nativePassedIceId!;
+    expect(target).toBeDefined();
+    expect(use!.action.payload!.targetIceId).toBe(state.cardInstances[target]!.publicInstallation);
+    expect(state.cardInstances[target]!.rezzed).toBe(false);
     const plan = use!.decision.decisionDebug!.planFirstDecision!;
     expect(plan.route).toMatchObject({
       stepId: plan.selectedStep!.stepId,

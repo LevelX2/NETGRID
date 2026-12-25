@@ -289,7 +289,9 @@ it.each([
     );
     const accessed = state.run!.accessedCardId!;
     expect(state.cardInstances[accessed]!.definitionId).toBe(570);
-    expect(trash).toMatchObject({ source: accessed, costs: [{ credits: 3 }] });
+    expect(trash).toMatchObject({ source: "current-access", costs: [{ credits: 3 }] });
+    expect(state.corp.hq).toContain(accessed);
+    expect(window.playerView.run?.accessedCard?.definitionId).toBe(570);
     const selected = chooseAiAction(window);
     const action = window.legalActions.find(
       ({ actionId }) => actionId === selected.actionId,
