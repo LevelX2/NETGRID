@@ -59,10 +59,18 @@ export function completeRunnerProgramRigInstall(
     instancePatch,
   } = input;
 
+  const instance = mustInstance(cardId);
+  if (state.runner.rig.programs.includes(cardId))
+    throw new Error("runner_program_already_installed");
+  if (usesMemory) {
+    const cost = definition.memoryCost ?? 0;
+    if (!Number.isSafeInteger(cost) || cost < 0)
+      throw new Error("runner_program_memory_cost_invalid");
+    state.runner.memoryUsed += cost;
+  }
   state.runner.rig.programs.push(cardId);
-  if (usesMemory) state.runner.memoryUsed += definition.memoryCost ?? 0;
   state.cardInstances[cardId] = {
-    ...mustInstance(cardId),
+    ...instance,
     faceup: true,
     rezzed: true,
     zone: { side: "runner", zone: "rig" },
