@@ -1,9 +1,10 @@
+import { assertSafeEventPayloadForSurface } from "../../view/surface-policy";
 import type { LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { applyRunWindowPayloadPatch } from "./run-window-sequence-types";
 
 describe("run window sequence payload patches", () => {
-  it("merges sanitized primitive run-window payload patches", () => {
+  it("merges primitive run-window payload patches", () => {
     const legalAction = {
       side: "corp",
       costs: [],
@@ -31,18 +32,18 @@ describe("run window sequence payload patches", () => {
     expect(legalAction.payload).toEqual(payload);
   });
 
-  it("rejects hidden card-list fields before mutating the legal action", () => {
+  it("detects hidden card lists when auditing the merged payload", () => {
     const legalAction = {
       side: "corp",
       costs: [],
       payload: { existing: true },
     } as unknown as LegalAction;
 
+    const payload = applyRunWindowPayloadPatch(legalAction, {
+      hqReplacementCardIds: "secret_card",
+    });
     expect(() =>
-      applyRunWindowPayloadPatch(legalAction, {
-        hqReplacementCardIds: "secret_card",
-      }),
+      assertSafeEventPayloadForSurface(payload, "public_event"),
     ).toThrow(/hidden card data/i);
-    expect(legalAction.payload).toEqual({ existing: true });
   });
 });

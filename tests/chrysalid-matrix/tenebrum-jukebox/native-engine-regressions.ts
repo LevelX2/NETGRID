@@ -88,6 +88,18 @@ export function registerTenebrumJukeboxEngineRegressions() {
     assertReplay(f.state, final);
   });
 
+  it("rejects a memory underflow while parking a program without charging the install", () => {
+    const f = jukeboxFixture();
+    const state = pile(f.state, f.host, f.filter);
+    state.runner.memoryUsed = 0;
+    const before = structuredClone(state);
+
+    expect(() => pile(state, f.host, f.shield)).toThrow(
+      "runner_program_memory_release_invalid",
+    );
+    expect(state).toEqual(before);
+  });
+
   it("rotates a three-card order from top to bottom at the printed action and credit price", () => {
     const f = jukeboxFixture();
     const installed = pile(f.state, f.host, f.filter, f.shield);

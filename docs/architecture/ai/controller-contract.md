@@ -69,12 +69,22 @@ serverseitigen Chronik, die damit nach einem Undo den passenden Anfang erkennt.
 Auch Menschen und Zuschauer erhalten ihn nicht. Das Gedächtnis für angesehenes
 ICE verwendet `approachedIceInstallation`, die öffentliche Installationsreferenz.
 
-`assertAiInputIsSideSafe` lehnt `seed` und `stateHashAfter` als Feldnamen ab.
+Tests nutzen `assertAiInputIsSideSafe` für unzulässige Felder wie `seed` und
+`stateHashAfter`. Bei der Rekonstruktion historischer Checkpoints prüft der
+Server die Bindung an Partie, Spielseite, Zustand, Zeitpunkt, Angebote und
+Deckdaten. Die rekursive Markersuche entfällt dort wie bei der Erzeugung
+von KI-Eingaben und in Simulationen.
 `ai-decision-input-hidden-state.native.test.ts` und der Worker-Test des Servers
 vergleichen für beide Seiten vollständige Eingaben. Dabei ändern sich
 gegnerische Hand, verdeckte Installationen, beide Stapelreihenfolgen,
 Ereignis-Hashes und Seed. Der direkte Test vergleicht zusätzlich die
 Entscheidungen und jede verdeckte Installation nach dem Austausch der Karte.
+
+Die KI prüft die statische Zusammensetzung ihrer Planmodule in den
+Coverage-Tests beider Seiten. Die aktuelle Bindung der gewählten Route an
+Spielseite, Zustand und erlaubte Aktion prüft der Scheduler zur Laufzeit.
+Strategieprofile und taktische Zielbewertungen werden bei der Erzeugung
+nicht noch einmal rekursiv nach verdächtigen Begriffen durchsucht.
 
 Der Simulator erzeugt vor dem Spielstart eine reproduzierbare `matchId` aus
 Seed und Deckkennungen. Enthält eine mitgegebene Kennung den Seed, verwendet

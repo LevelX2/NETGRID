@@ -122,12 +122,29 @@ bestätigte Anzeigen im Browser verwenden dieses Paar.
    Gegner zusieht. Nur bei verdeckter Umordnung folgt `concealInstallationOrder`.
 6. Ergänze einen Zwillingstest, wenn die Mechanik verdeckte Karten berührt.
 
+## Interne Projektionen
+
+Wenn eine interne Berechnung nur den Folgezustand braucht, genügt bei
+`applyAction` die Option `publicEventsMode: "latest"`. Für Spielersichten
+ohne Chronikbedarf gilt `publicEventLimit: 0`. So werden frühere Ereignisse
+nicht bei jedem simulierten Schritt erneut projiziert und geprüft.
+Das vollständige Ereignisprotokoll im Zustand bleibt für Replay und
+Folgeentscheidungen erhalten.
+
 ## Audit der Spielersichten
 
 Bei regelmäßigen Audits die Erzeuger und die tatsächlich übertragenen Daten
 für beide Seiten, KI und Zuschauer vergleichen, auch nach Reconnect und Undo.
 Neben Kartenkennungen auch abgeleitete Werte, Angebote und beobachtbare
 Spielpausen berücksichtigen. Gefundene Fehler am Erzeuger korrigieren.
+
+Die Erzeuger wählen die öffentlichen Felder aus. Die Projektion kopiert die
+öffentlichen Daten und ergänzt nur die für den Empfänger vorgesehenen Angaben.
+Die rekursive Prüfung auf verdächtige Feldnamen erfolgt in Tests.
+Das Replay prüft die Aktionsfolge und die resultierenden Zustandshashes.
+Ein erfolgreiches Replay belegt deshalb keine vertrauliche Behandlung
+der Ereignisdaten. Fehler am Erzeuger können bis zum nächsten Test oder
+Audit unentdeckt bleiben.
 
 Die bestehenden Zwillingstests prüfen beim Vergleich beider Stellungen
 auch das jeweils letzte Ereignis mit `assertNoConcealedCardReference`.

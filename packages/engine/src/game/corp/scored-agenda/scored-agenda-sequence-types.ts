@@ -1,5 +1,5 @@
 import type { CardInstanceId, LegalAction } from "@netgrid/shared";
-import { sanitizeCardImplementationSurfacePayload } from "../../view/surface-policy";
+import { assertPrimitivePayload } from "../../view/surface-policy";
 import type { CorpInstallRezSequenceHandlerResult } from "./scored-agenda-sequence-host";
 
 export type CorpSequencePayloadValue = string | number | boolean;
@@ -57,17 +57,17 @@ export function corpSequenceContextPayload(
       typeof entry[1] === "number" ||
       typeof entry[1] === "boolean",
   );
-  return sanitizeCardImplementationSurfacePayload(Object.fromEntries(entries));
+  return Object.fromEntries(entries);
 }
 
 export function applySequencePayloadPatch(
   legalAction: LegalAction,
   payloadPatch: SequencePayloadPatch,
 ): NonNullable<LegalAction["payload"]> {
-  const sanitizedPatch = sanitizeCardImplementationSurfacePayload(payloadPatch);
+  assertPrimitivePayload(payloadPatch, "public_event");
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    ...sanitizedPatch,
+    ...payloadPatch,
   };
   return legalAction.payload;
 }

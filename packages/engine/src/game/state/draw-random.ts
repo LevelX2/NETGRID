@@ -2,7 +2,7 @@ import {
   MATCH_RANDOM_ALGORITHM,
   keyedRandomFraction,
   isRandomPurpose,
-  isRandomHistory,
+  isRandomCursor,
   type AiTurnPlanRandomDrawRecord,
   type RandomPurpose,
   type RandomDrawRecord,
@@ -16,23 +16,6 @@ import {
 import { applyCorpDrawReplacementAfterDraw } from "../choices/strategic-planning-group-draw-choice";
 import { mustInstance } from "./card-server-lookup";
 import { DIE_FACES } from "./die";
-
-// The engine owns the cloned history while an action resolves. The scope is
-// discarded before the result goes back to callers that can mutate GameState.
-const actionRandomPrefixes = new WeakMap<RandomDrawRecord[], number>();
-
-export function withActionRandomHistory<T>(
-  state: GameState,
-  perform: () => T,
-): T {
-  const records = state.randomDrawRecords;
-  actionRandomPrefixes.set(records, -1);
-  try {
-    return perform();
-  } finally {
-    actionRandomPrefixes.delete(records);
-  }
-}
 
 export function mustArrayValue<T>(
   values: T[],
@@ -158,7 +141,7 @@ export function randomHqAccess(state: GameState): CardInstanceId | undefined {
 
 export function nextRandom(state: GameState, purpose: RandomPurpose): number {
   const record = engineRandomDraw(state, purpose);
-  appendRandomRecord(state.randomDrawRecords, record);
+  state.randomDrawRecords.push(record);
   state.randomCounter += 1;
   return record.value;
 }
@@ -204,7 +187,7 @@ export function prepareAiSelectionDraw(
   if (
     counter === undefined ||
     !history ||
-    !isRandomHistory(counter, history, "ai_turn_plan_selection")
+    !isRandomCursor(counter, history, "ai_turn_plan_selection")
   )
     return undefined;
   const record: AiTurnPlanRandomDrawRecord = {
@@ -305,7 +288,7 @@ export function shuffleIds(
       "engine",
       random.algorithm,
     );
-    appendRandomRecord(random.records, record);
+    random.records.push(record);
     random.counter += 1;
     const swapIndex = Math.floor(record.value * (index + 1));
     const current = mustArrayValue(shuffled, index, "Shuffle index missing.");
@@ -356,7 +339,7 @@ export function recordRandomMarkers(
       "engine",
       random.algorithm,
     );
-    appendRandomRecord(random.records, record);
+    random.records.push(record);
     random.counter += 1;
   }
 }
@@ -370,28 +353,8 @@ function assertRandomCursor(
   counter: number,
   records: GameState["randomDrawRecords"],
 ): void {
-  if (
-    !Number.isSafeInteger(counter) ||
-    counter < 0 ||
-    counter >= Number.MAX_SAFE_INTEGER ||
-    !Array.isArray(records) ||
-    records.length !== counter
-  )
+  if (!isRandomCursor(counter, records, "engine"))
     throw new Error("Der Zufallszustand ist nicht replay-konsistent.");
-  if (actionRandomPrefixes.get(records) === counter) return;
-  if (!isRandomHistory(counter, records, "engine"))
-    throw new Error("Der Zufallsverlauf ist nicht replay-konsistent.");
-  if (actionRandomPrefixes.has(records))
-    actionRandomPrefixes.set(records, counter);
-}
-
-function appendRandomRecord(
-  records: RandomDrawRecord[],
-  record: RandomDrawRecord,
-): void {
-  records.push(record);
-  if (actionRandomPrefixes.has(records))
-    actionRandomPrefixes.set(records, records.length);
 }
 
 export function recordStateRandomMarkers(

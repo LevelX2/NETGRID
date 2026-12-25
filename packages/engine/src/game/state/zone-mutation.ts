@@ -5,10 +5,7 @@ import {
   detachOrderedProgramHost,
   removeOrderedProgramFromHost,
 } from "../../mechanics/ordered-program-host";
-import {
-  runnerInstalledProgramMemoryCost,
-  runnerProgramUsesMemory,
-} from "../../mechanics/runner-program-memory-state";
+import { releaseRunnerProgramMemory } from "../../mechanics/runner-program-memory-state";
 import { decksInHost } from "../../mechanics/runner-deck-host-state";
 import { trashRunnerInstalledCardToHeap } from "../damage/damage-runtime-context";
 import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
@@ -160,11 +157,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   }
   retireScoredAgendaHostedOperations(state, cardId);
   for (const id of detachOrderedProgramHost(state, cardId)) {
-    if (
-      state.runner.rig.programs.includes(id) &&
-      runnerProgramUsesMemory(state, id)
-    )
-      state.runner.memoryUsed -= runnerInstalledProgramMemoryCost(state, id);
+    if (state.runner.rig.programs.includes(id)) releaseRunnerProgramMemory(state, id);
     removeFromAllZones(state, id);
     const child = mustInstance(state.cardInstances, id);
     delete child.hostedOn;
@@ -397,11 +390,12 @@ export function setHostedOn(
   if (cardId === hostId)
     throw new Error("Eine Karte kann nicht auf sich selbst gehostet werden.");
   if (!state.cardInstances[hostId]) throw new Error("Host-Karte fehlt.");
+  const seen = new Set<CardInstanceId>([cardId]);
   let current: CardInstanceId | undefined = hostId;
-  while (current) {
-    if (current === cardId)
-      throw new Error("Hosting-Zyklus ist nicht erlaubt.");
-    current = state.cardInstances[current]?.hostedOn;
+  while (current !== undefined) {
+    if (seen.has(current)) throw new Error("Hosting-Zyklus ist nicht erlaubt.");
+    seen.add(current);
+    current = mustInstance(state.cardInstances, current).hostedOn;
   }
   state.cardInstances[cardId] = {
     ...mustInstance(state.cardInstances, cardId),
