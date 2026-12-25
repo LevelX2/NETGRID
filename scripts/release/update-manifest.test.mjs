@@ -151,26 +151,154 @@ test("changed manifest bytes or package hash invalidate release preparation", as
 });
 
 test("package identity is verified from Linux and Windows build output", async (t) => {
-  const { packageDir, specs } = await fixture(t);
+  const { root, packageDir, specs } = await fixture(t);
+  const sourceRoot = join(root, "source");
+  await mkdir(join(sourceRoot, "data/card-assets/localized/de"), {
+    recursive: true,
+  });
+  await mkdir(join(sourceRoot, "packages/catalog/src"), { recursive: true });
+  await mkdir(join(sourceRoot, "scripts"), { recursive: true });
+  await mkdir(join(packageDir, "data/card-assets"), { recursive: true });
+  await mkdir(join(packageDir, "game-assets"), { recursive: true });
+  const { browserDisplayAssetsSource } =
+    await import("../lib/browser-display-assets.mjs");
+  const { normalizeGameBindings, buildSourceMap } =
+    await import("../package-card-assets.mjs");
+  const repository = "LevelX2/NETGRID-Assets",
+    releaseTag = "assets-game-fixture",
+    imageBasis = "b".repeat(40);
+  const sha256 = "c".repeat(64),
+    logicalPath = "generated-identities/identity_test.webp",
+    byteSize = 21;
+  const identity = {
+    cardId: 1,
+    printingId: "identity_test",
+    file: logicalPath,
+    sha256,
+    byteSize,
+  };
+  const bindings = normalizeGameBindings([
+    {
+      catalogCardId: 1,
+      printingId: identity.printingId,
+      language: "identity",
+      family: "system",
+      logicalPath,
+      sourcePath: "data/local-assets/card-images/" + logicalPath,
+      sha256,
+      byteSize,
+    },
+  ]);
+  const archives = [
+    {
+      repository,
+      releaseTag,
+      name: releaseTag + "-part-0001.zip",
+      byteSize: 240,
+      sha256: "d".repeat(64),
+      containedHashes: [sha256],
+    },
+  ];
+  const rawIndex = Buffer.from(
+    JSON.stringify({
+      schemaVersion: "netgrid-card-asset-package-index-v1",
+      status: "release-candidate",
+      mode: "publication",
+      basisCommit: imageBasis,
+      releaseTag,
+      previousIndex: null,
+      bindings,
+      archives,
+      sources: buildSourceMap(bindings, archives, "game").sources,
+    }),
+  );
+  const game = {
+    repository,
+    releaseTag,
+    indexName: releaseTag + ".index.json",
+    indexByteSize: rawIndex.length,
+    indexSha256: createHash("sha256").update(rawIndex).digest("hex"),
+    imageBasis,
+  };
+  const record = JSON.stringify({
+    schemaVersion: "netgrid-card-asset-delivery-selection-v1",
+    game,
+    production: {
+      ...game,
+      releaseTag: "assets-production-fixture",
+      indexName: "assets-production-fixture.index.json",
+    },
+  });
+  await writeFile(join(sourceRoot, "package.json"), '{"type":"module"}');
+  await writeFile(
+    join(sourceRoot, "scripts/card-image-manifests.json"),
+    JSON.stringify({ families: [], systemIdentities: [identity] }),
+  );
+  await writeFile(
+    join(sourceRoot, "scripts/release-product-boundary.json"),
+    '{"classifications":[]}',
+  );
+  await writeFile(
+    join(sourceRoot, "data/card-assets/localized/de/cards.de.json"),
+    '{"cards":[]}',
+  );
+  await writeFile(
+    join(sourceRoot, "data/card-assets/browser-display-assets.json"),
+    browserDisplayAssetsSource({
+      localizedDeCardSkinData: { cards: [] },
+      systemIdentities: [identity],
+      fullCardImageCollections: [],
+    }),
+  );
+  await writeFile(
+    join(sourceRoot, "packages/catalog/src/index.ts"),
+    'export const createRuntimeCardsById=()=>({1:{catalogCardId:1,printingId:"identity_test",setId:"system",type:"identity"}})',
+  );
+  for (const dir of [sourceRoot, packageDir])
+    await writeFile(
+      join(dir, "data/card-assets/delivery-selection.json"),
+      record,
+    );
+  const packagedIndex = join(packageDir, "game-assets", game.indexName);
+  await writeFile(packagedIndex, rawIndex);
+  const buildMeta = {
+    buildNumber: String(exact.build),
+    productVersion: exact.version,
+    commit: exact.commit.slice(0, 9),
+    revision: exact.commit,
+    dirty: false,
+    updateProtocol: 3,
+    gameAssets: { ...game, bindingCount: 1 },
+  };
+  await writeFile(join(packageDir, "build.json"), JSON.stringify(buildMeta));
+  await assertBuiltIdentity("linux", packageDir, exact, packageDir, sourceRoot);
+  await assert.rejects(
+    assertBuiltIdentity(
+      "linux",
+      packageDir,
+      { ...exact, build: exact.build + 1 },
+      packageDir,
+      sourceRoot,
+    ),
+    /linux_identity_invalid/,
+  );
   await writeFile(
     join(packageDir, "build.json"),
     JSON.stringify({
-      buildNumber: String(exact.build),
-      productVersion: exact.version,
-      commit: exact.commit.slice(0, 9),
-      revision: exact.commit,
-      dirty: false,
-      updateProtocol: 2,
+      ...buildMeta,
+      gameAssets: { ...buildMeta.gameAssets, bindingCount: 2 },
     }),
   );
-  await assertBuiltIdentity("linux", packageDir, exact);
   await assert.rejects(
-    assertBuiltIdentity("linux", packageDir, {
-      ...exact,
-      build: exact.build + 1,
-    }),
-    /linux_identity_invalid/,
+    assertBuiltIdentity("linux", packageDir, exact, packageDir, sourceRoot),
+    /linux_game_assets_invalid/,
   );
+  await writeFile(join(packageDir, "build.json"), JSON.stringify(buildMeta));
+  await writeFile(packagedIndex, Buffer.alloc(rawIndex.length, 2));
+  await assert.rejects(
+    assertBuiltIdentity("linux", packageDir, exact, packageDir, sourceRoot),
+  );
+  await writeFile(packagedIndex, rawIndex);
   const product = {
     commit: exact.commit,
     buildNumber: exact.build,

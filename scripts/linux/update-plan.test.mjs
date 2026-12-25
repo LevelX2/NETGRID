@@ -443,3 +443,25 @@ test("fixed dates that expire during preflight fail without a switch", async (t)
   assert.equal(plan.data.failure, "schedule_expired");
   assert.ok(!calls.includes("hold"));
 });
+
+test("corrupt selected game assets block planning and deadline before stopping the running release", async (t) => {
+  const { host, plan, run, state, calls } = setup(t);
+  let bad = true;
+  host.checkAccess = (release) => {
+    if (bad && release.commit === "new") throw Error("linux_game_asset_digest");
+  };
+  await run("schedule");
+  assert.equal(plan.data.phase, "failed");
+  assert.equal(plan.data.failure, "linux_game_asset_digest");
+  assert.deepEqual(calls, []);
+  bad = false;
+  await run("schedule");
+  assert.equal(plan.data.phase, "scheduled");
+  bad = true;
+  state.now += 900000;
+  await plan.tick();
+  assert.equal(plan.data.phase, "failed");
+  assert.equal(plan.data.history[0].failure, "linux_game_asset_digest");
+  assert.equal(state.current.commit, "old");
+  assert.ok(!calls.includes("hold") && !calls.includes("stop"));
+});
