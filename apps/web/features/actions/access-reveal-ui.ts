@@ -33,7 +33,7 @@ export type AccessDecisionContext = {
 
 export type AccessPresentationId =
   | MatchEventId
-  | `current-access:${number}:${string}`
+  | `current-access:${number}`
   | `gypsy-rd-reveal:${number}:${string}`;
 
 export type AccessPresentationIdentity =

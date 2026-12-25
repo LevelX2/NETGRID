@@ -1,3 +1,5 @@
+import { applyPublicHiddenZoneContext } from "../events/public-hidden-zone-context";
+import { settlePublicInstallations } from "../state/public-installation";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -40,7 +42,7 @@ function instance(
   zone: CardInstance["zone"],
 ): CardInstance {
   return {
-    id: id as CardInstanceId,
+    instanceId: id as CardInstanceId,
     definitionId: definitionId as CardDefinitionId,
     owner: "corp",
     controller: "corp",
@@ -564,7 +566,10 @@ describe("access flow execution", () => {
       /"cardInstances"|"privatePayload"|"hq"\s*:/,
     );
     // The actual producer must leave a complete observation after the review.
-    state.eventLog = [{ publicPayload: legalAction.payload } as GameEvent];
+    settlePublicInstallations(state);
+    const publicPayload = {};
+    applyPublicHiddenZoneContext(legalAction, publicPayload, state);
+    state.eventLog = [{ publicPayload } as GameEvent];
     expect(
       runnerRemembersInstalledExposure(
         state,
@@ -580,6 +585,7 @@ describe("access flow execution", () => {
       ...state.cardInstances.asset!,
       instanceId: replacementId,
     };
+    delete state.cardInstances[replacementId].publicInstallation;
     state.corp.servers.find((server) => server.id === "r1")!.root = [
       replacementId,
     ];

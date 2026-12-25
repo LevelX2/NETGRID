@@ -604,10 +604,13 @@ describe("publicContextForAction", () => {
     expect(eventVisibilityForAction(action)).toBe("public");
   });
 
-  it("forwards approved public expose ids without a singular private target id", () => {
+  it("names exposed installations without any physical target id", () => {
     const state = {
       corp: { servers: [] },
-      cardInstances: {},
+      cardInstances: {
+        public_upgrade_instance: { publicInstallation: "installed-position-v2:7" },
+        public_ice_instance: { publicInstallation: "installed-position-v2:8" },
+      },
     } as unknown as GameState;
     const action = {
       side: "runner",
@@ -651,7 +654,7 @@ describe("publicContextForAction", () => {
       exposedServerLabel: "Remote 2",
       exposedArea: "root",
       exposedIndex: 1,
-      exposedCardInstanceIds: "public_upgrade_instance,public_ice_instance",
+      exposedCardInstanceIds: "installed-position-v2:7,installed-position-v2:8",
     });
     expect(context).not.toHaveProperty("exposedPositionKey");
     expect(context).not.toHaveProperty("exposedCardInstanceId");

@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../state/public-installation";
 import { bindChoiceSource } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
@@ -96,6 +97,7 @@ export function applyPublicHandArchiveChoiceContext(
 export function applyPublicHiddenZoneContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
+  state: GameState,
 ): void {
   const pile = legalAction.payload?.runnerPileShuffled;
   if (
@@ -323,7 +325,6 @@ export function applyPublicHiddenZoneContext(
         "upgradeExchangeStatus",
         "upgradeExchangeCreditsPaid",
         "upgradeExchangeReplacementDefinitionId",
-        "revealedInstalledCardInstanceId",
         "revealedInstalledCardDefinitionId",
         "revealedInstalledServerId",
       ]) {
@@ -332,6 +333,9 @@ export function applyPublicHiddenZoneContext(
           context[key] = value;
       }
     }
+    const revealed = legalAction.payload.revealedInstalledCardInstanceId;
+    if (typeof revealed === "string")
+      context.revealedInstalledCardInstanceId = publicInstallationOf(state, revealed);
     if (legalAction.payload.hiddenZoneAction === "hq_upgrade_install") {
       for (const key of [
         "upgradeBuildSourceDefinitionId",
@@ -755,7 +759,8 @@ export function applyPublicHiddenZoneContext(
         legalAction.payload.publicRevealDefinitionIds;
     if (typeof legalAction.payload.exposedCardInstanceIds === "string")
       context.exposedCardInstanceIds =
-        legalAction.payload.exposedCardInstanceIds;
+        legalAction.payload.exposedCardInstanceIds.split(",")
+          .filter(Boolean).map((id) => publicInstallationOf(state, id)).join(",");
     if (typeof legalAction.payload.shownCardDefinitionIds === "string")
       context.shownCardDefinitionIds =
         legalAction.payload.shownCardDefinitionIds;

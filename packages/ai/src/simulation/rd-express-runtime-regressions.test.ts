@@ -262,8 +262,9 @@ describe("R&D Express selfplay runtime regressions", () => {
         ownDeckSnapshot: { ...runner, side: "runner" },
       });
       expect(input.playerView.run?.runId).toBe(runId);
+      expect(JSON.stringify(input)).not.toContain(asset.instanceId);
       expect(input.playerView.run?.accessedCard?.instanceId).toBe(
-        actionType === "decline_trash" ? asset.instanceId : undefined,
+        actionType === "decline_trash" ? "current-access" : undefined,
       );
       const decision = chooseAiAction(input);
       const action = input.legalActions.find(

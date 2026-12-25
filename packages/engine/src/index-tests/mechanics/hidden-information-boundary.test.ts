@@ -284,6 +284,23 @@ describe("life cycle of a public installation", () => {
     expect(lastEvent(pair[0]).installedPositionKey).not.toBe(first);
   });
 
+  it.each(["hq", "rd"])("keeps the physical copy out of %s access and its offers", (serverId) => {
+    let state = toRunner(game([HOSTILE_TAKEOVER]));
+    arrangeHand(state, "corp", [HOSTILE_TAKEOVER]);
+    state = apply(state, "runner", a => a.type === "start_run" && a.payload?.serverId === serverId);
+    while (!state.run?.accessedCardId)
+      state = apply(state, state.activeSide, a => ["continue_run", "decline_rez", "access_card"].includes(a.type));
+    const id = state.run.accessedCardId;
+    const output = playerOutput(state, "runner");
+    expect(output.view.run?.accessedCard).toMatchObject({
+      known: true, definitionId: state.cardInstances[id]!.definitionId, instanceId: "current-access",
+    });
+    expect(JSON.stringify(output)).not.toContain(id);
+    const steal = output.view.legalActions.find(a => a.type === "steal_agenda")!;
+    expect(steal.source).toBe("current-access");
+    expect(apply(state, "runner", a => a.actionId === steal.actionId).runner.scoreArea).toContain(id);
+  });
+
   it("does not hand an accessed identity to a replacement", () => {
     let state = game([VAPOR_OPS, BBS_WHISPERING_CAMPAIGN]);
     const [seen, replacement] = state.corp.hq as [string, string];

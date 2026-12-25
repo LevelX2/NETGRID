@@ -54,7 +54,8 @@ it.each([
     const opts = getPlayerView(viewing, "runner").pendingChoice?.options;
     expect(
       opts?.filter((o) => o.selectable === false).map((o) => o.value),
-    ).toEqual(chosen);
+    ).toEqual(chosen.map((_, i) => "inspection-" + (i + 1)));
+    for (const id of chosen) expect(JSON.stringify(opts)).not.toContain(id);
     expect(opts?.find((o) => o.id === "done")).toBeDefined();
     expect(viewing.corp.hq).toEqual(f.state.corp.hq);
     expect(viewing.randomCounter).toBe(f.state.randomCounter);
