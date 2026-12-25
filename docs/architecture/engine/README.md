@@ -64,10 +64,7 @@ gilt bei Projektionen und beim Nachspielen von Aktionen.
   Die Regelprüfung für Unique und die Auflösung von Speichermangel bleiben
   eigene Schritte der Aktion. Eine vorübergehende Überschreitung kann eine
   Auswahl zum Entfernen von Programmen erfordern.
-- Bei Zufallsziehungen prüft der zuständige Erzeuger den Verlauf der
-  betroffenen Domäne. Bei mehreren Engine-Ziehungen im selben Aktionskontext
-  genügt die einmalige Prüfung des bisherigen Verlaufs. Die SQLite-Speicherung
-  und das Einlesen prüfen weiterhin die Zufallsdaten.
+- Für Engine und KI gelten die [Regeln für Zufallsnachweise](#zufallsnachweise).
 
 [validateGameState](../../../packages/engine/src/game/validation.ts) dient
 gezielten Tests, Diagnosen und der Prüfung von Snapshots beim lokalen
@@ -186,8 +183,13 @@ gespeicherten Zustand und bleibt bei Wiederaufnahme, Undo und Replay erhalten.
 Ohne Verfahrenskennung läuft die bisherige deterministische Berechnung über
 `[seed, purpose, counter]` weiter. Das gilt auch für KI-Partien und bestehende
 Spielstände. Der getrennte KI-Zufallsstrom verwendet `[seed, 1, purpose, counter]`.
-Beide Verläufe verlangen lückenlose Zähler,
-gültige Tupel ihrer Domäne und endliche Werte im halboffenen Intervall `[0, 1)`.
+Beide Verläufe verlangen lückenlose Zähler, gültige Tupel ihrer Domäne und
+endliche Werte im halboffenen Intervall `[0, 1)`. Vor dem Fortschreiben
+und beim Speichern prüft `isRandomCursor` den Zähler, die Länge und bei
+nicht leerem Verlauf den letzten Eintrag einschließlich seiner Nummer.
+Beim Einlesen aus SQLite und bei der vollständigen Zustandsdiagnose prüft
+`isRandomHistory` zusätzlich alle früheren Einträge. Fehler in älteren
+Einträgen können daher bis zum nächsten Einlesen oder Audit unentdeckt bleiben.
 Shuffle, Markerdraws, Würfel und zufällige Auswahl verwenden denselben
 zentralen Producer in `game/state/draw-random.ts`. Schaden zieht erst nach den
 Replacement- und Prevention-Fenstern und enthält seine typisierte Quelle im

@@ -1,7 +1,7 @@
 import {
   randomContextFingerprint,
   serializeRandomPurpose,
-  isRandomHistory,
+  isRandomCursor,
   type RandomPurpose,
   readChoiceBindings,
 } from "@netgrid/shared";
@@ -139,7 +139,7 @@ export function quoteRandomizedTraceBidSelection(
           candidate.weight !== 1 ||
           candidate.utility !== 1,
       ) ||
-      !isRandomHistory(
+      !isRandomCursor(
         state.aiTurnPlanRandomCounter,
         state.aiTurnPlanRandomDrawRecords,
         "ai_turn_plan_selection",
