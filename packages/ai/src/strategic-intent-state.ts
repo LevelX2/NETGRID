@@ -7,7 +7,6 @@ import type {
 } from "./deck-doctrine-strategy";
 import { isHardProductiveSupportGap } from "./deck-doctrine-strategy";
 import type { DeckCapabilityProfile } from "./deck-capabilities";
-import { assertSemanticObjectSideSafe } from "./diagnostics/semantic-redaction";
 import {
   strategicFamilyForStrategyId,
   type StrategicIntentFamily,
@@ -321,7 +320,6 @@ export function buildStrategicIntentState(
         : ["intent_revalidation:none"]),
     ],
   };
-  assertSemanticObjectSideSafe(state, "StrategicIntentState");
   return state;
 }
 

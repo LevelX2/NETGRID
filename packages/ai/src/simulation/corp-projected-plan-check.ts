@@ -45,7 +45,7 @@ function project(state: GameState, actionId: string) {
     side: "corp",
     clientKnownStateVersion: state.stateVersion,
     actionId,
-  });
+  }, { publicEventsMode: "latest" });
   if (
     !result.ok ||
     result.state.timingPoint !== "corp_action.main" ||

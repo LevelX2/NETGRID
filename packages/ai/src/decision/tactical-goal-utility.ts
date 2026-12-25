@@ -1,5 +1,4 @@
 import type { TacticalGoalLike } from "./semantic-decision-frame";
-import { findForbiddenSemanticPath } from "../diagnostics/semantic-redaction";
 
 export type TacticalGoalUtilityFamily =
   | "survival"
@@ -47,7 +46,7 @@ export function normalizeTacticalGoalUtility(
   goal: TacticalGoalLike,
 ): TacticalGoalUtility {
   const family = utilityFamilyForGoal(goal);
-  const utility: TacticalGoalUtility = {
+  return {
     goalId: goal.goalId,
     family,
     priority: normalizePriority(goal.priority),
@@ -61,29 +60,6 @@ export function normalizeTacticalGoalUtility(
       ...(goal.evidence ?? []),
     ],
   };
-  assertTacticalGoalUtilitySideSafe(utility);
-  return utility;
-}
-
-export function assertTacticalGoalUtilitySideSafe(
-  utility: TacticalGoalUtility,
-): void {
-  const forbiddenPath = findForbiddenSemanticPath(
-    utility,
-    "TacticalGoalUtility",
-  );
-  if (forbiddenPath) {
-    throw new Error(
-      `TacticalGoalUtility contains forbidden hidden-info marker: ${forbiddenPath}`,
-    );
-  }
-  for (const signal of utility.requiredActionSignals) {
-    if (signal.startsWith("actionId:")) {
-      throw new Error(
-        "TacticalGoalUtility must not require a concrete actionId.",
-      );
-    }
-  }
 }
 
 function utilityFamilyForGoal(

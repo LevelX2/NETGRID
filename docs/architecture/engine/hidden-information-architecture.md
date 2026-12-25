@@ -122,6 +122,15 @@ bestätigte Anzeigen im Browser verwenden dieses Paar.
    Gegner zusieht. Nur bei verdeckter Umordnung folgt `concealInstallationOrder`.
 6. Ergänze einen Zwillingstest, wenn die Mechanik verdeckte Karten berührt.
 
+## Interne Projektionen
+
+Wenn eine interne Berechnung nur den Folgezustand braucht, genügt bei
+`applyAction` die Option `publicEventsMode: "latest"`. Für Spielersichten
+ohne Chronikbedarf gilt `publicEventLimit: 0`. So werden frühere Ereignisse
+nicht bei jedem simulierten Schritt erneut projiziert und geprüft.
+Das vollständige Ereignisprotokoll im Zustand bleibt für Replay und
+Folgeentscheidungen erhalten.
+
 ## Audit der Spielersichten
 
 Bei regelmäßigen Audits die Erzeuger und die tatsächlich übertragenen Daten
