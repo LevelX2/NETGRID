@@ -37,12 +37,28 @@ it.each([false, true])(
       !selected.every((id): id is string => typeof id === "string")
     )
       throw Error("missing the exact native grouped selection");
+    const publicOptionFor = (physicalId: string) => {
+      expect(choice.options.some((option) => option.value === physicalId)).toBe(true);
+      const ref = state.cardInstances[physicalId]!.publicInstallation;
+      expect(ref).toBeDefined();
+      expect(ref).not.toBe(physicalId);
+      const optionId = `card_${ref}`;
+      expect(input.playerView.pendingChoice?.options.find((o) => o.id === optionId))
+        .toMatchObject({ value: ref });
+      return optionId;
+    };
+    const targets = [f.breaker, f.secondBreaker].map((id) => ({
+      id, optionId: publicOptionFor(id),
+    }));
+    expect(new Set(targets.map((target) => target.optionId)).size).toBe(2);
     expect([...selected].sort()).toEqual(
-      [f.breaker, f.secondBreaker].map((id) => "card_" + id).sort(),
+      targets.map((target) => target.optionId).sort(),
     );
     const otherOption = choice.options.find(
       (o) => o.value !== f.breaker && o.value !== f.secondBreaker,
     )!;
+    if (typeof otherOption.value !== "string") throw Error("Missing native alternative program");
+    const otherPublicOption = publicOptionFor(otherOption.value);
     const resolve = (optionIds: string[]) => {
       const result = applyAction(state, {
         matchId: state.matchId,
@@ -59,11 +75,11 @@ it.each([false, true])(
       return apply(result.state, "runner", (a) => a.type === "continue_run");
     };
     const actual = resolve(selected);
-    const alternative = resolve([selected[0]!, otherOption.id]);
+    const alternative = resolve([selected[0]!, otherPublicOption]);
     expect(actual.runner.rig.programs).toEqual([otherOption.value]);
     for (const id of [f.breaker, f.secondBreaker])
       expect(actual.runner.heap).toContain(id);
-    const first = choice.options.find((o) => o.id === selected[0])!.value;
+    const first = targets.find((target) => target.optionId === selected[0])!.id;
     const retained = [f.breaker, f.secondBreaker].find((id) => id !== first)!;
     expect(alternative.runner.rig.programs).toEqual([retained]);
     expect(alternative.runner.heap).toContain(first);

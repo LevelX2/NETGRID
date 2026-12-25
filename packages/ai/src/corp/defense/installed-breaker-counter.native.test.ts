@@ -69,8 +69,16 @@ it.each([false, true])(
     const other = inactive ? raptor : codecracker;
     const option = s.pendingChoice!.options.find((entry) => entry.value === target);
     expect(option).toBeDefined();
+    const targetRef = s.cardInstances[target]!.publicInstallation;
+    expect(targetRef).toBeDefined();
+    expect(targetRef).not.toBe(target);
+    const expectedOptionId = `card_${targetRef}`;
+    const publicOption = result.input.playerView.pendingChoice?.options.find(
+      (entry) => entry.id === expectedOptionId,
+    );
+    expect(publicOption).toMatchObject({ value: targetRef });
     expect(result.decision.selectedChoices?.selectedOptionIds).toEqual([
-      option!.id,
+      expectedOptionId,
     ]);
     expect(
       result.state.cardInstances[target]!.counters?.breaker_strength_penalty,

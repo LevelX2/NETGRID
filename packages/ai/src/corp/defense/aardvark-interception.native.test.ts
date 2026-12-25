@@ -119,13 +119,18 @@ it.each([true, false])(
     const q = view.pendingChoice!.options.find(
       (o) => o.id === "rez_trash_worm",
     )!.corpAardvarkInterceptionQuote!;
+    const wormRef = state.cardInstances[worm]!.publicInstallation;
+    expect(wormRef).toBeDefined();
+    expect(wormRef).not.toBe(worm);
+    expect(view.opponent.rig?.find((card) => card.instanceId === wormRef))
+      .toMatchObject({ definitionId: 286 });
     expect(q).toMatchObject({
       stateVersion: state.stateVersion,
       runId: state.run!.runId,
       serverId: "r1",
       sourceId: aardvark,
       iceId: wall,
-      breakerId: worm,
+      breakerId: wormRef,
       payableWithCredits: true,
       interruptsStopBreak: shouldRez,
       rezCredits: 0,

@@ -138,9 +138,14 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
   state = step(state, (action) => action.actionId === rez.actionId);
   expect(state.cardInstances[selected.source]!.rezzed).toBe(true);
   expect(state.corp.credits).toBe(beforeRezCredits - printedRez(622));
+  const iceRef = state.cardInstances[selected.source]!.publicInstallation;
+  expect(iceRef).toBeDefined();
+  expect(iceRef).not.toBe(selected.source);
   const actual = getPlayerView(state, "runner")
-    .servers.flatMap((server) => server.ice)
-    .find((ice) => ice.instanceId === selected.source)!;
+    .servers.find((server) => server.id === fortified.id)
+    ?.ice.find((ice) => ice.instanceId === iceRef);
+  expect(actual).toMatchObject({ instanceId: iceRef, definitionId: 622, rezzed: true });
+  if (!actual) throw Error("Missing visible Boreas on the fortified server");
   expect(actual.effectiveRunQuote?.effectiveStrength).toBe(4);
   expect(actual.effectiveRunQuote?.subroutines).toContainEqual(
     expect.objectContaining({ type: "end_the_run" }),
