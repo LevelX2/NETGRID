@@ -4,6 +4,7 @@ import { build } from "esbuild";
 import { aiTestImports } from "./ai-test-imports.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { availableParallelism, totalmem } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,14 +31,27 @@ if (args.length > 0 && !selectedShard) {
 }
 const shards = selectedShard ? [selectedShard] : localShards;
 const shardValues = shards.map(({ value }) => value).join(", ");
+// Pilot: only the first CI shard reuses workers and runs them in parallel.
+const reuseWorkers = selectedShard?.value === "1/5";
+// A reused worker can grow beyond two GiB. Three on eight GiB lost a worker.
+const workers = reuseWorkers
+  ? Math.max(
+      1,
+      Math.min(
+        4,
+        availableParallelism(),
+        Math.floor(totalmem() / 3.5 / 2 ** 30),
+      ),
+    )
+  : 1;
 const startedAt = performance.now();
 
 process.stdout.write(
-  `Starting AI test shards [${shardValues}] (one Vitest worker per shard${shards.length > 1 ? ", running in parallel" : ""}).\n`,
+  `Starting AI test shards [${shardValues}] (${workers} Vitest worker${workers > 1 ? "s" : ""} per shard${shards.length > 1 ? ", running in parallel" : ""}).\n`,
 );
 
 // One fresh dependency graph per invocation. Keep AI sources, test doubles
-// and fixtures in Vitest and evaluate the shared chunks in isolated forks.
+// and fixtures in Vitest and evaluate the shared chunks in forks.
 const directory = mkdtempSync(
   path.join(
     jobParent("Builds") ?? path.join(aiPackageRoot, "node_modules"),
@@ -49,7 +63,7 @@ try {
   const { bundled, imports } = aiTestImports(aiPackageRoot);
   const aliases = await bundleDependencies(directory, imports);
   const manifest = path.join(directory, "manifest.json");
-  writeFileSync(manifest, JSON.stringify({ aliases, bundled }));
+  writeFileSync(manifest, JSON.stringify({ aliases, bundled, reuseWorkers }));
   results = await Promise.all(shards.map((shard) => runShard(shard, manifest)));
 } finally {
   rmSync(directory, { recursive: true, maxRetries: 3 });
@@ -101,7 +115,7 @@ function runShard({ label, value }, manifest) {
         vitestCli,
         "run",
         "--config=vitest.shards.mjs",
-        "--maxWorkers=1",
+        `--maxWorkers=${workers}`,
         "--testTimeout=30000",
         `--shard=${value}`,
       ],
