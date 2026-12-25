@@ -18,7 +18,7 @@ einen ausdrücklichen Nutzerauftrag.
 | Full Gate | `corepack pnpm typecheck`, `corepack pnpm test`, `corepack pnpm build` | Ausdrücklich beauftragte Gesamtprüfung                   |
 
 Der Sammelbefehl startet die drei festen AI-Shards im lokalen Normalfall
-parallel. Jeder Shard bleibt intern auf genau einen Vitest-Worker begrenzt.
+parallel. Jeder lokale Shard bleibt intern auf genau einen Vitest-Worker begrenzt.
 Damit nutzt der vollständige AI-Lauf mehrere CPU-Kerne, ohne die
 Determinismus-, Speicher- und Zustandsrisiken einer beliebig hohen
 Worker-Anzahl innerhalb eines Testprozesses einzugehen. Der Sammelbefehl wartet
@@ -28,8 +28,8 @@ Für den parallelen Lauf bündelt `scripts/run-ai-test-shards.mjs` die
 benötigten KI-Module und Paketimporte einmal mit esbuild. Öffentliche und
 interne Zugriffe auf dasselbe Modul verwenden gemeinsame Codeabschnitte.
 Jeder Lauf hat ein eigenes temporäres Verzeichnis. Vitest lädt Tests und
-Testhilfen an ihren ursprünglichen Pfaden und isoliert jede Testdatei in
-einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
+Testhilfen an ihren ursprünglichen Pfaden und isoliert lokal jede Testdatei
+in einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
 der serielle Diagnosebefehl verwenden weiterhin die Originalquellen.
 
 Der gebündelte Runner akzeptiert optional genau einen Shard aus der lokalen
@@ -86,16 +86,16 @@ Mit dieser Messbasis sinkt die geschätzte längste Dateiarbeit von
 Planung; Checkout, Installation, Bündelung und die Geschwindigkeit des
 zugeteilten Runners kommen hinzu.
 
-Pilot seit dem 25.12.2026: Nur `--shard=1/5` und `--shard=2/5` nutzen bis zu vier Worker, je
+Seit dem 25.12.2026 nutzen die fünf CI-Shards bis zu vier Worker, je
 nach Kernen und 3,5 GiB Arbeitsspeicher pro Worker, und
 verwenden sie für kurze gebündelte Dateien weiter (Projekt `shared`,
 `isolate: false`). Dateien mit Modul-Mocks, Spies oder Quellimporten und Dateien ab
 zehn Sekunden Messzeit behalten einen eigenen Prozess und laufen zuerst.
 `shared-worker-setup.test-support.ts` leert vor jeder Datei das
 Plan-Gedächtnis. Neuer Modulzustand in KI oder Engine kann dort Dateien
-gegenseitig beeinflussen: Ist ein Test nur in diesen Gruppen rot, ihn einzeln
+gegenseitig beeinflussen: Ist ein Test nur in einem CI-Shard rot, ihn einzeln
 mit `corepack pnpm --filter @netgrid/ai exec vitest run <Datei>` gegenprüfen
-und den Zustand zurücksetzen. Alle anderen Shards bleiben unverändert.
+und den Zustand zurücksetzen. Die drei lokalen Shards bleiben unverändert.
 
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
 einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.
