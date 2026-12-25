@@ -13,6 +13,7 @@ import {
   vortex,
   vortexEncounter,
 } from "../../../tests/cards/possibility-vortex/fixture";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { CardChoicePanel } from "../features/actions/CardChoicePanel";
 import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { formatCardTypeLine } from "../features/cards/card-text-lines";
@@ -68,13 +69,16 @@ it.each([
     for (const classification of line.split(/ [–/] /u))
       expect(typeLine).toContain(classification);
     const view = getPlayerView(opened, "corp");
+    const targets = [pos.breaker, pos.secondBreaker];
+    expect(opened.pendingChoice!.options.map(o => o.value).sort()).toEqual([...targets].sort());
+
     for (const offerView of [view, buildMatchPlayerOffer(view)]) {
       const choice = offerView.pendingChoice!;
       const action = offerView.legalActions.find(
         (a) => a.type === "resolve_choice",
       )!;
       expect(choice.options.map((o) => o.value).sort()).toEqual(
-        [pos.breaker, pos.secondBreaker].sort(),
+        targets.map(id => publicInstallationOf(opened, id)).sort(),
       );
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">

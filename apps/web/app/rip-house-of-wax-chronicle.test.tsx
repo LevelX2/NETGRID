@@ -10,6 +10,7 @@ import {
   wax,
   waxEncounter,
 } from "../../../tests/cards/house-of-wax/fixture";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { choiceOptionPresentationLabel } from "./action-board/choice-option";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -46,13 +47,16 @@ it.each([
     const no = applyChoice(f.encounter, "corp", "decline");
     expect(yes.corp.credits).toBe(f.encounter.corp.credits - 2);
     expect(no.corp.credits).toBe(f.encounter.corp.credits);
+    const encounterRef = publicInstallationOf(f.encounter, f.ice);
+    expect(f.encounter.run?.encounteredIceId).toBe(f.ice);
+    expect(getPlayerView(f.encounter, "runner").run?.encounteredIce?.instanceId).toBe(encounterRef);
     expect(getPlayerView(yes, "runner").run?.encounteredIce).toMatchObject({
-      instanceId: f.ice,
+      instanceId: encounterRef,
       definitionId: wax,
       strength: 5,
     });
     expect(getPlayerView(no, "runner").run?.encounteredIce).toMatchObject({
-      instanceId: f.ice,
+      instanceId: encounterRef,
       definitionId: wax,
       strength: 0,
     });

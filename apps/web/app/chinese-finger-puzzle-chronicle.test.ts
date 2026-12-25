@@ -79,6 +79,10 @@ describe.each(strengthCounterCards)(
         const before = structuredClone(s);
         s = response(target(passed(s)), "forgo");
         expect(s.cardInstances[f.ice]!.zone.zone).toBe("archives");
+        const archiveIndex = s.corp.archives
+          .filter((id) => s.cardInstances[id]!.faceup)
+          .indexOf(f.ice);
+        expect(archiveIndex).toBeGreaterThanOrEqual(0);
         const debtStart = s.eventLog.length;
         const beforeJackOutClicks = s.runner.clicks;
         s = apply(s, offer(s, "runner", "jack_out"));
@@ -98,6 +102,11 @@ describe.each(strengthCounterCards)(
           expect(s.runner.clicks).toBe(beforeJackOutClicks - 1);
         }
         expect(s.runnerTurnFlags?.futureActionDebtSources).toBeUndefined();
+        expect(
+          s.corp.archives
+            .filter((id) => s.cardInstances[id]!.faceup)
+            .indexOf(f.ice),
+        ).toBe(archiveIndex);
         for (const viewer of ["corp", "runner"] as const) {
           const events = s.eventLog
             .slice(debtStart)
@@ -110,7 +119,8 @@ describe.each(strengthCounterCards)(
               side: "runner",
               amount: 1,
               sourceDefinitionId: definitionId,
-              sourceCardInstanceId: f.ice,
+              sourceCardInstanceId:
+                viewer === "corp" ? f.ice : `archives-${archiveIndex + 1}`,
             },
           ]);
           const items = events

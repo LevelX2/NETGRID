@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
@@ -113,23 +114,32 @@ it.each(["de", "en", "fr"] as const)(
     expect(
       beforeView.servers.find((s) => s.id === "rd")!.ice[0]!.definitionId,
     ).toBeUndefined();
+    expect(ended.runner.rig.programs).toEqual(
+      expect.arrayContaining([f.sources[0], f.breaker]),
+    );
+    const sourceRef = publicInstallationOf(ended, f.sources[0]!);
+    const breakerRef = publicInstallationOf(ended, f.breaker);
+    expect(sourceRef).not.toBe(breakerRef);
+    expect(publicInstallationOf(f.state, f.sources[0]!)).toBe(sourceRef);
+    expect(publicInstallationOf(f.state, f.breaker)).toBe(breakerRef);
     for (const side of ["corp", "runner"] as const) {
-      const changes = getPlayerView(ended, side).publicEvents
-        .filter((event) => event.stateVersionAfter > f.before.stateVersion)
+      const changes = getPlayerView(ended, side)
+        .publicEvents.filter(
+          (event) => event.stateVersionAfter > f.before.stateVersion,
+        )
         .flatMap((event) => event.publicPayload.resolvedEffects ?? [])
         .filter((effect) => effect.kind === "icebreaker_strength_change");
       expect(changes.map((effect) => effect.amount)).toEqual([2, -2]);
       for (const effect of changes) {
         expect(effect).toMatchObject({
           sourceDefinitionId: 713,
-          sourceCardInstanceId: f.sources[0],
+          sourceCardInstanceId: side === "runner" ? f.sources[0] : sourceRef,
           cardDefinitionId: 711,
-          targetCardInstanceId: f.breaker,
+          targetCardInstanceId: side === "runner" ? f.breaker : breakerRef,
           side: "runner",
         });
         expect(JSON.stringify(effect)).not.toContain(f.ice);
       }
     }
-
   },
 );
