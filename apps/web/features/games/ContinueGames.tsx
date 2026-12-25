@@ -72,6 +72,7 @@ export function ContinueGames({
         (onAll ? visibleMatches.slice(0, 1) : visibleMatches).map((entry) => (
           <div key={entry.matchId} className="continueGame">
             <div>
+              {entry.recoveryError && <p role="status">{t("recoveryUnavailable")}</p>}
               {entry.matchResumePending && (
                 <div role="status">{interruptionT("resumePending")}</div>
               )}
@@ -131,7 +132,7 @@ export function ContinueGames({
             <button
               type="button"
               className="button primary"
-              disabled={pending !== null || entry.matchResumePending === true}
+              disabled={pending !== null || entry.matchResumePending === true || !!entry.recoveryError}
               onClick={() => onResume(entry)}
             >
               {entry.status === "active" ? (

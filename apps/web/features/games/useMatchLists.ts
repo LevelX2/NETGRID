@@ -97,7 +97,6 @@ export function useMatchLists({
         publicVersion.current = undefined;
         setOpenLanMatches([]);
         setOpenLanError(noticeT("publicGamesLoadFailed"));
-        setOpenLanUpdatedAt(new Date().toISOString());
         return;
       }
       if (!response.unchanged) {
@@ -111,7 +110,6 @@ export function useMatchLists({
       setServerUnavailable(error instanceof ServerConnectionError);
       setOpenLanMatches([]);
       setOpenLanError(noticeT("publicGamesLoadFailed"));
-      setOpenLanUpdatedAt(new Date().toISOString());
     } finally {
       if (id === requestId.current) setOpenLanLoading(false);
     }
@@ -140,7 +138,7 @@ export function useMatchLists({
       setOwned({
         accountId,
         matches: [],
-        error: noticeT("recentGamesLoadFailed"),
+        error: noticeT("activeGamesLoadFailed"),
       });
     }
   };
@@ -160,8 +158,7 @@ export function useMatchLists({
       if (id !== resultsRequest.current) return;
       if (response.error) {
         setRecentGameResults([]);
-        setRecentGameResultsError(noticeT("recentGamesLoadFailed"));
-        setRecentGameResultsUpdatedAt(new Date().toISOString());
+        setRecentGameResultsError(noticeT("recentGameResultsLoadFailed"));
         return;
       }
       setRecentGameResults(response.results ?? []);
@@ -169,8 +166,7 @@ export function useMatchLists({
     } catch {
       if (id !== resultsRequest.current) return;
       setRecentGameResults([]);
-      setRecentGameResultsError(noticeT("recentGamesLoadFailed"));
-      setRecentGameResultsUpdatedAt(new Date().toISOString());
+      setRecentGameResultsError(noticeT("recentGameResultsLoadFailed"));
     } finally {
       if (id === resultsRequest.current) setRecentGameResultsLoading(false);
     }

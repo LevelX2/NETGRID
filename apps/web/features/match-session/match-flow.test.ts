@@ -282,7 +282,8 @@ describe("account-owned startup recovery", () => {
     await ui.recovery.restoreOnStart(new URL("https://example.invalid"));
     expect(ui.sessionRef.current).toBeNull();
     expect(io.accountRejoin).not.toHaveBeenCalled();
-    expect(ui.setNotice).toHaveBeenCalledWith(de.Notices.recentGamesLoadFailed);
+    expect(ui.setNotice).toHaveBeenCalledWith("");
+    expect(ui.common.setEntryTab).toHaveBeenCalledWith("recent");
     expect(io.clearStoredSession).not.toHaveBeenCalled();
   });
 
