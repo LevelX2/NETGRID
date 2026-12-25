@@ -1054,6 +1054,11 @@ export function createTurnRunnerStartRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `p3_49_virus_private_look_${zone}_${state.stateVersion + 1}`,
       side: "runner",
+      runnerPrivateLookOrigin: {
+        kind: "definition",
+        sourceDefinitionId,
+        openedAtStateVersion: state.stateVersion + 1,
+      },
       source: bindChoiceSource("p3_33.private_look", {
         reason: "ability",
         originId: String(sourceDefinitionId),

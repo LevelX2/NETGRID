@@ -284,6 +284,7 @@ export type {
   ChoiceRequest,
   CardEffectDiscardContinuation,
   ChoiceContinuation,
+  RunnerPrivateLookOrigin,
   PendingChoice,
 } from "./pending-choices";
 export {

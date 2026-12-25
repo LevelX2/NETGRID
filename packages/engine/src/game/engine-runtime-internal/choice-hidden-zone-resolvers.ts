@@ -11,6 +11,10 @@ import {
   readChoiceBindings,
 } from "@netgrid/shared";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
+import {
+  bindRunnerPrivateLookOrigin,
+  validateRunnerPrivateLookOrigin,
+} from "../hidden-zone/private-look-source";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { ActiveRun, RuntimeDeps } from "./runtime-shared";
 
@@ -76,6 +80,13 @@ export function createChoiceHiddenZoneResolvers(
     state.pendingChoice = {
       choiceId: `p3_33_private_look_${zone}_${state.stateVersion + 1}`,
       side: "runner",
+      runnerPrivateLookOrigin: bindRunnerPrivateLookOrigin(
+        state,
+        sourceCardId,
+        sourceDefinitionId,
+        insteadOfAccess ? "access_replacement" : reason,
+        legalAction,
+      ),
       source: bindChoiceSource("p3_33.private_look", {
         reason: insteadOfAccess ? "access_replacement" : reason,
         originId: sourceCardId,
@@ -146,11 +157,18 @@ export function createChoiceHiddenZoneResolvers(
         !state.corp.archives.includes(currentSource.instanceId) ||
         choice.sourceCardInstanceId !== currentSource.instanceId ||
         choice.sourceCardDefinitionId !== currentSource.definitionId ||
-        choice.options.filter((option) => option.selectable === false).some((option) =>
-          typeof option.value !== "string" || !state.runner.grip.includes(option.value)))
+        choice.options
+          .filter((option) => option.selectable === false)
+          .some(
+            (option) =>
+              typeof option.value !== "string" ||
+              !state.runner.grip.includes(option.value),
+          )
+      )
         throw Error("operation_private_grip_look_stale");
     } else if (zone !== "rd" && zone !== "hq" && zone !== "runner_stack")
       throw new Error("Die private Look-Zone ist ungueltig.");
+    else validateRunnerPrivateLookOrigin(state, choice, legalAction);
     const privateLookCount = choice.options.filter((option) =>
       option.id.startsWith("card_"),
     ).length;

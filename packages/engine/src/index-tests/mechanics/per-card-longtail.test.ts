@@ -3713,13 +3713,28 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       spentAgendaId,
     );
     expect(state.cardInstances[spentAgendaId]?.agendaPointsSpent).toBe(1);
+    const spentPosition = state.runner.scoreArea.indexOf(spentAgendaId);
+    expect(spentPosition).toBeGreaterThanOrEqual(0);
+    const spentRef = `runner-score-${spentPosition + 1}`;
+    const runnerView = getPlayerView(state, "runner");
+    expect(runnerView.own.scoreArea[spentPosition]).toMatchObject({ instanceId: spentRef, known: true, definitionId: 588 });
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       cardDefinitionId: 331,
       deckUniqueReplacement: true,
       agendaPointCostPaid: 1,
-      spentAgendaCardId: spentAgendaId,
+      spentAgendaCardId: spentRef,
+      targets: { spentAgendaCardId: spentRef },
       hostedCreditsAdded: 3,
       counterType: "bit",
+    });
+    expect(runnerView.publicEvents.at(-1)?.publicPayload).toMatchObject({
+      spentAgendaCardId: spentRef,
+      targets: { spentAgendaCardId: spentRef },
+    });
+    expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(spentAgendaId));
+    expect(getPlayerView(state, "corp").publicEvents.at(-1)?.publicPayload).toMatchObject({
+      spentAgendaCardId: spentAgendaId,
+      targets: { spentAgendaCardId: spentAgendaId },
     });
 
     let followUpState = toRunnerTurn(

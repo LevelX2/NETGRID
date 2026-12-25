@@ -138,13 +138,19 @@ describe("Classic Agenda Implementation Smokes", () => {
       state = scored.state;
 
       expect(cardCounterAmount(state, scored.agendaId, "remap")).toBe(1);
+      const position = state.corp.scoreArea.indexOf(scored.agendaId);
+      expect(position).toBeGreaterThanOrEqual(0);
+      const scoreRef = `corp-score-${position + 1}`;
       for (const side of ["corp", "runner"] as const) {
         const view = getPlayerView(state, side);
         const scoreArea =
           side === "corp" ? view.own.scoreArea : view.opponent.scoreArea;
+        const card = scoreArea[position];
+        expect(card).toMatchObject({ instanceId: side === "corp" ? scored.agendaId : scoreRef, known: true, definitionId: DATA_FORT_REMAPPING });
+        if (side === "runner")
+          expect(JSON.stringify(view)).not.toContain(JSON.stringify(scored.agendaId));
         expect(
-          scoreArea.find((card) => card.instanceId === scored.agendaId)
-            ?.counterDisplays,
+          card?.counterDisplays,
         ).toEqual(
           expect.arrayContaining([
             expect.objectContaining({
@@ -204,9 +210,12 @@ describe("Classic Agenda Implementation Smokes", () => {
         const view = getPlayerView(state, side);
         const scoreArea =
           side === "corp" ? view.own.scoreArea : view.opponent.scoreArea;
+        const card = scoreArea[position];
+        expect(card).toMatchObject({ instanceId: side === "corp" ? scored.agendaId : scoreRef, known: true, definitionId: DATA_FORT_REMAPPING });
+        if (side === "runner")
+          expect(JSON.stringify(view)).not.toContain(JSON.stringify(scored.agendaId));
         expect(
-          scoreArea.find((card) => card.instanceId === scored.agendaId)
-            ?.counterDisplays ?? [],
+          card?.counterDisplays ?? [],
         ).not.toEqual(
           expect.arrayContaining([
             expect.objectContaining({ counterType: "remap" }),
@@ -337,16 +346,22 @@ describe("Classic Agenda Implementation Smokes", () => {
         agendaAccessReplacement: "install_as_runner_program",
         installedRunnerProgramMemoryCost: 2,
       });
+    const theoremRef = state.cardInstances[theoremId]!.publicInstallation;
+    expect(theoremRef).toMatch(/^installed-position-v2:\d+$/);
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(state, side);
       const rig = side === "runner" ? view.own.rig : view.opponent.rig;
-      expect(rig?.find((card) => card.instanceId === theoremId)).toMatchObject({
+      const ref = side === "corp" ? theoremId : theoremRef;
+      expect(rig?.find((card) => card.instanceId === ref)).toMatchObject({
         known: true,
+        definitionId: THEOREM_PROOF,
         type: "agenda",
         owner: "corp",
         controller: "runner",
         installedAsRunnerProgram: { memoryCost: 2, scoreAsAgendaAction: true },
       });
+      if (side === "runner")
+        expect(JSON.stringify(view)).not.toContain(JSON.stringify(theoremId));
     }
     expect(
       state.cardInstances[theoremId]?.installedAsRunnerProgram,

@@ -10,6 +10,7 @@ import type {
   CardDefinitionId,
   RunId,
   CanonicalCapabilityId,
+  PublicInstallationRef,
 } from "./identifiers";
 import type { ServerId } from "./server-ids";
 import type {
@@ -731,6 +732,8 @@ export type ChoiceRequest = {
   sourceCardInstanceId?: CardInstanceId;
   sourceCardDefinitionId?: CardDefinitionId;
   continuation?: ChoiceContinuation;
+  /** Server-only authority captured by the private-look producer, never a view quote. */
+  runnerPrivateLookOrigin?: RunnerPrivateLookOrigin;
   prompt: string;
   presentationKey?: ChoicePresentationKey;
   resolutionKind?: "corp_credit_gain_allocation";
@@ -759,6 +762,26 @@ export type ChoiceRequest = {
     franchiseCounters?: number;
   };
 };
+
+export type RunnerPrivateLookOrigin = {
+  openedAtStateVersion: number;
+  runId?: RunId;
+} & (
+  | {
+      kind: "installed";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      installation: PublicInstallationRef;
+    }
+  | {
+      kind: "paid_source_trash";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      paidByActionId: string;
+      sourceAbilityId: CanonicalCapabilityId;
+    }
+  | { kind: "definition"; sourceDefinitionId: CardDefinitionId }
+);
 
 export type CardEffectDiscardContinuation = {
   kind: "card_effect_on_play" | "card_effect_activated";
