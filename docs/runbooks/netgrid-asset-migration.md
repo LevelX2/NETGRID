@@ -377,6 +377,14 @@ freigegeben. Der neue Ordner unter dem privaten Sicherungsstamm heißt
 Rücksicherungsnachweis werden getrennt geführt. Ein lokaler Dateibestand
 allein bestätigt keinen abgeschlossenen Cloud-Upload.
 
+Am 25.12.2026 um 11:28 MEZ bestätigte der Windows-Cloudstatus alle neun
+Dateien als synchronisiert. Die anschließende unabhängige Rücksicherung
+aus dem bestätigten OneDrive-Verzeichnis stellte alle 3.913 Bilddateien
+mit zusammen 4.329.035.562 Byte ohne Abweichung wieder her. Dabei wurde
+kein erneuter Cloud-Download durch Freigabe der lokalen Cachekopien erzwungen.
+Der Hash der neuen Sicherungsliste lautet
+`5ba3e67a4d4ce0fc25b23944015a5150d48d132d661e7d79594a9bbe2c76bdce`.
+
 Der GitHub-Metadatenabruf von `LevelX2/NETGRID-Assets` meldete am
 25.12.2026 404. Daraus folgt keine gesicherte Aussage über Existenz
 oder Zugriffsrechte. Eigentümer, Name und Sichtbarkeit sind vor Anlage
