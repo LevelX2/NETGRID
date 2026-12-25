@@ -1,3 +1,4 @@
+import { isAssetPublicationHeader } from "./card-asset-publication-contract.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import {
   existsSync,
@@ -158,7 +159,8 @@ function loadIndex(selection, kind) {
       : "netgrid-card-production-package-index-v1";
   if (
     index.schemaVersion !== expected ||
-    index.status !== "draft-local" ||
+    (index.status !== "draft-local" &&
+      !isAssetPublicationHeader(index, kind)) ||
     index.basisCommit !== selection.basis ||
     typeof index.releaseTag !== "string" ||
     path.basename(selection.indexFile) !== index.releaseTag + ".index.json" ||
