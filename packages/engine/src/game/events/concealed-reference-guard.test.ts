@@ -2,7 +2,7 @@ import type { GameEvent } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGameAfterSetup } from "../../index";
 import { UnsafeEventPayloadError } from "../view/surface-policy";
-import { assertNoConcealedCardReference } from "./concealed-reference-guard";
+import { assertNoConcealedCardReference } from "../../test-fixtures/concealed-reference-guard.test-support";
 
 const state = createGameAfterSetup({ seed: "concealed-reference-guard" });
 const hidden = state.corp.hq[0]!;
