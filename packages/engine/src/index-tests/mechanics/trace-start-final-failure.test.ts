@@ -274,8 +274,13 @@ it("keeps the current source quote Runner-private and publishes only the real in
       state.pendingChoice!.options.find((o) => o.value === f.transmitter)!.id,
     ),
     payload = after.eventLog.at(-1)!.publicPayload;
-  expect(payload.traceFinalFailureSourceCardId).toBe(f.transmitter);
+  expect(state.runner.rig.hardware).toContain(f.transmitter);
+  expect(after.runner.rig.hardware).not.toContain(f.transmitter);
+  const heapPosition = after.runner.heap.indexOf(f.transmitter);
+  expect(heapPosition).toBeGreaterThanOrEqual(0);
+  expect(payload.traceFinalFailureSourceCardId).toBe(`heap-${heapPosition + 1}`);
   expect(payload.traceFinalFailureSourceDefinitionId).toBe(644);
+  expect(JSON.stringify(payload)).not.toContain(JSON.stringify(f.transmitter));
   expect(JSON.stringify(payload)).not.toContain(hidden);
   replayMatches(f.initial, after);
 });

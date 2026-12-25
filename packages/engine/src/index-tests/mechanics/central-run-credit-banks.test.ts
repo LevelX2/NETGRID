@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import {
   hashState,
   replayEvents,
@@ -33,8 +34,9 @@ it("starts empty, fills each fort on the next own turn, pays only once per fort,
   for (const side of ["runner", "corp"] as const) {
     const view = getPlayerView(full, side);
     const card = (side === "runner" ? view.own : view.opponent).rig?.find(
-      (c) => c.instanceId === source,
+      (c) => c.instanceId === (side === "runner" ? source : publicInstallationOf(full, source)),
     );
+    expect(card?.definitionId).toBe(bridgeId);
     expect(card?.runnerCentralRunCreditBanks).toEqual({
       hq: 2,
       rd: 2,
