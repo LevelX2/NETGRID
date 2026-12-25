@@ -16,7 +16,11 @@ import { fileURLToPath } from "node:url";
 
 import { build } from "esbuild";
 import { activateCardImageManifests } from "./activate-card-image-manifests.mjs";
-import { windowsCardImages } from "./lib/windows-card-images.mjs";
+import {
+  prepareWindowsCardImages,
+  resolveWindowsCardImageSelection,
+  windowsManifestBinding,
+} from "./lib/windows-card-images.mjs";
 import { generateReleaseCardSpecImportIndex } from "./generate-card-spec-import-index.mjs";
 
 const scriptsRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -43,6 +47,27 @@ const releaseDeckFixtures = path.join(
   "release-deck-fixtures.ts",
 );
 
+const imagePolicy = JSON.parse(
+  readFileSync(path.join(scriptsRoot, "release-product-boundary.json"), "utf8"),
+);
+const { workspace: imageWorkspace } =
+  await resolveWindowsCardImageSelection(imagePolicy);
+for (const protectedPath of [
+  imageWorkspace.gameSelection.target,
+  imageWorkspace.gameSelection.indexFile,
+]) {
+  const relative = path.relative(outputRoot, protectedPath);
+  const reverse = path.relative(protectedPath, outputRoot);
+  if (
+    [relative, reverse].some(
+      (p) =>
+        p === "" ||
+        (!path.isAbsolute(p) && p !== ".." && !p.startsWith(".." + path.sep)),
+    )
+  )
+    throw Error("release_output_overlaps_card_image_selection");
+}
+await activateCardImageManifests({ check: true });
 try {
   rmSync(outputRoot, { recursive: true, force: true });
   rmSync(temporaryRoot, { recursive: true, force: true });
@@ -207,12 +232,17 @@ try {
     path.join(repositoryRoot, "config", "windows-release.env.example"),
     path.join(outputRoot, "config", "runtime.env.example"),
   );
+  const { images, selection } = await prepareWindowsCardImages(
+    imagePolicy,
+    outputRoot,
+  );
   writeFileSync(
     path.join(outputRoot, "product-layout.json"),
     `${JSON.stringify(
       {
         schemaVersion: "netgrid-product-layout-v2",
         product: releaseIdentity,
+        cardImages: selection,
         platform: "windows-x64",
         runtime: { node: ">=24 <25" },
         entrypoints: {
@@ -230,13 +260,8 @@ try {
     )}\n`,
     "utf8",
   );
-  await activateCardImageManifests({ check: true });
-  const images = await windowsCardImages(
-    JSON.parse(readFileSync(path.join(scriptsRoot, "release-product-boundary.json"), "utf8")),
-    outputRoot,
-  );
   process.stdout.write(`WINDOWS_CARD_IMAGES_OK files=${images.size}\n`);
-  writeProductManifest(outputRoot);
+  writeProductManifest(outputRoot, images);
   writeFileSync(
     path.join(temporaryRoot, "server-metafile.json"),
     `${JSON.stringify(serverResult.metafile, null, 2)}\n`,
@@ -530,14 +555,17 @@ function packageRootFor(resolvedEntry, expectedName) {
   }
 }
 
-function writeProductManifest(root) {
+function writeProductManifest(root, images) {
   const manifestPath = path.join(root, "product-manifest.json");
   const files = collectFiles(root)
     .filter((file) => file !== manifestPath)
     .map((file) => {
       const content = readFileSync(file);
+      const relative = slash(path.relative(root, file));
+      const image = images.get(relative);
       return {
-        path: slash(path.relative(root, file)),
+        path: relative,
+        ...(image ? { cardImage: windowsManifestBinding(image) } : {}),
         bytes: content.byteLength,
         sha256: createHash("sha256").update(content).digest("hex"),
       };

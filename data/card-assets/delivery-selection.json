@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "netgrid-card-asset-delivery-selection-v1",
+  "game": {
+    "repository": "LevelX2/NETGRID-Assets",
+    "releaseTag": "assets-game-v1",
+    "indexName": "assets-game-v1.index.json",
+    "indexByteSize": 2343591,
+    "indexSha256": "928eeef4fc28e1bd7655dc5a504ae8954425b0cad51af8e5f6e62af428ce30e9",
+    "imageBasis": "9e36c702f846df0cdb8b4364aad30bc89360915c"
+  },
+  "production": {
+    "repository": "LevelX2/NETGRID-Assets",
+    "releaseTag": "assets-production-v1",
+    "indexName": "assets-production-v1.index.json",
+    "indexByteSize": 1096932,
+    "indexSha256": "8aa28581ca80902d9b2e2e658578acb469852d0f2a04ed1d9021e287820be8c0",
+    "imageBasis": "9e36c702f846df0cdb8b4364aad30bc89360915c"
+  }
+}

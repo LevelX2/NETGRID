@@ -9,6 +9,7 @@ Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 - [Lokale NETGRID-Daten übertragen](netgrid-local-transfer.md)
 - [NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen](netgrid-asset-migration.md) – aktiver Plan mit Arbeitsteilung und Abnahmekriterien.
 - [Kartenbild-Veröffentlichung vorbereiten und unabhängig abrufen](card-asset-publication.md) – lokale Kandidaten und getrennte, freigabepflichtige Kontoschritte.
+- [Gebundene Bildauswahl und CI vorbereiten](card-asset-delivery.md) – inkrementeller Bezug und getrennte Bildbasen.
 - [KI-Selbstspiel-Evidenzregistrierung](ai-selfplay-evidence-registry.md)
 - [KI-Paarungsmatrix aus vorhandener Evidence](ai-pairing-matrix.md)
 - [Windows-Releaseoutput erzeugen und prüfen](windows-release-output.md)

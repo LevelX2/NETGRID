@@ -3,7 +3,10 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectCardAssetBindings } from "./lib/card-asset-bindings.mjs";
-import { windowsCardImages, imagePrefix } from "./lib/windows-card-images.mjs";
+import {
+  windowsSourceInventory,
+  imagePrefix,
+} from "./lib/windows-card-images.mjs";
 import { activateCardImageManifests } from "./activate-card-image-manifests.mjs";
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const json = (root, file) =>
@@ -108,7 +111,7 @@ export async function generateCardAssetBindings({
   // their committed Git blobs; generated paths still use their full SHA-256.
   let legacyExact = null;
   if (!wasVerified) {
-    const legacy = await windowsCardImages(policy, undefined, {
+    const legacy = await windowsSourceInventory(policy, {
       root,
       bindingMode: "legacy",
     });
@@ -125,7 +128,7 @@ export async function generateCardAssetBindings({
   };
   if (!write) {
     if (wasVerified) {
-      compare(bindings, await windowsCardImages(policy, undefined, { root }));
+      compare(bindings, await windowsSourceInventory(policy, { root }));
       summary.verifiedExact = true;
     }
     return summary;
@@ -166,7 +169,7 @@ export async function generateCardAssetBindings({
   outputs.push([configPath, config]);
   await writeJsonBatch(root, outputs);
   await activateCardImageManifests({ root });
-  const verified = await windowsCardImages(policy, undefined, {
+  const verified = await windowsSourceInventory(policy, {
     root,
     bindingMode: "verified",
   });

@@ -2,7 +2,6 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ManagedCardImageRuntimeError } from "@netgrid/card-images";
-import { resolveNetgridCardImageRoot } from "@netgrid/card-images/runtime";
 import {
   afterAll,
   beforeAll,
@@ -155,24 +154,27 @@ describe("card image route cache contract", () => {
 
   it("serves a smaller generated preview with its own ETag and revalidates it without a body", async () => {
     const asset = fullCardImageAsset(674, "de")!;
-    const absolutePath = path.join(resolveNetgridCardImageRoot(), asset.file);
     const context = { params: Promise.resolve({ cardId: "674" }) };
     const source = `http://netgrid.local/api/card-images/674?skin=de&v=${asset.sha256}`;
-    const resolved = {
-      cardId: 674,
-      printingId: asset.printingId,
+    // Use the real bound lookup, including the configured package selection
+    // when CI has no materialized Git image files. No alternate source lookup.
+    const realLookup = await vi.importActual<
+      typeof import("../card-image-lookup")
+    >("../card-image-lookup");
+    const resolved = await realLookup.lookupCardImage("674", source);
+    expect(resolved).toMatchObject({
       kind: "generated",
+      printingId: asset.printingId,
       relativePath: asset.file,
-      absolutePath,
-      mediaType: "image/webp",
       contentHash: asset.sha256,
       versioned: true,
-    };
+    });
+    if (!resolved) throw Error("Missing bound card image 674");
     lookupCardImage.mockResolvedValueOnce({ ...resolved, variant: "full" });
     const full = await GET(new Request(`${source}&variant=full`), context);
     expect(full.status).toBe(200);
     const fullBytes = Buffer.from(await full.arrayBuffer());
-    const sourceBytes = await readFile(absolutePath);
+    const sourceBytes = await readFile(resolved.absolutePath);
     // Compare the entire WebP without Vitest traversing each byte as an object entry.
     expect(
       fullBytes.equals(sourceBytes),

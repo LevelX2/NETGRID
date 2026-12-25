@@ -6,12 +6,15 @@ export async function verifyWindowsCardImages(webUrl, images) {
   let checked = 0;
   let previews = 0;
   const sampled = new Set();
-  for (const [file, { id, language, sha256 }] of images) {
+  for (const [file, { id, language, sha256, byteSize }] of images) {
     const url = new URL("/api/card-images/" + id, webUrl);
     url.searchParams.set("source", "netgrid");
     if (language !== "en") url.searchParams.set("skin", language);
     const bytes = await fetchWebp(url);
-    if (createHash("sha256").update(bytes).digest("hex") !== sha256)
+    if (
+      bytes.length !== byteSize ||
+      createHash("sha256").update(bytes).digest("hex") !== sha256
+    )
       throw new Error("release_card_image_content_mismatch:" + file);
     checked++;
     const family = file.split("/")[2] + "/" + language;
@@ -35,6 +38,7 @@ async function fetchWebp(url) {
     );
   const bytes = Buffer.from(await response.arrayBuffer());
   if (
+    bytes.length < 12 ||
     bytes.toString("ascii", 0, 4) !== "RIFF" ||
     bytes.toString("ascii", 8, 12) !== "WEBP" ||
     bytes.readUInt32LE(4) + 8 !== bytes.length

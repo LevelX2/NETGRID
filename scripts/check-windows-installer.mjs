@@ -14,6 +14,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { checkWindowsReleaseAsset } from "./check-windows-release-asset-size.mjs";
 import { checkLifecycleBinary, checkLifecycleAuthoring } from "./check-windows-installer-lifecycle.mjs";
 
 const releaseRoot = requiredPath("--release");
@@ -28,6 +29,8 @@ const scratch = mkdtempSync(path.join(tmpdir(), "ngi-"));
 try {
   assertFile(msiPath, "installer_msi_missing");
   assertFile(setupPath, "installer_setup_missing");
+  checkWindowsReleaseAsset(msiPath);
+  checkWindowsReleaseAsset(setupPath);
   run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(import.meta.dirname, "check-windows-msi-lifecycle.ps1"), "-MsiPath", msiPath]);
   run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(import.meta.dirname, "check-windows-msi-framework.ps1"), "-MsiPath", msiPath]);
   const administrativeRoot = path.join(scratch, "a");

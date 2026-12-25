@@ -24,6 +24,12 @@ export type AssetWorkspace = {
   mode: WorkspaceMode;
   profile: "standard" | "ai" | "web" | "full";
   gameVersion: string | null;
+  gameSelection: Readonly<{
+    indexFile: string;
+    indexSha: string;
+    basis: string;
+    target: string;
+  }> | null;
   productionVersion: string | null;
   draftRoot: string | null;
   resolveGameImage(request: GameImageRequest): ImageResolution;

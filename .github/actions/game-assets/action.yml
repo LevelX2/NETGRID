@@ -1,0 +1,39 @@
+name: NETGRID verified game assets
+description: Restore and verify the explicitly bound public game-image selection
+runs:
+  using: composite
+  steps:
+    # The cache key is only a hint. assets:delivery independently verifies the
+    # index binding, current manifests, cached content and final selection.
+    - name: Read game index cache identity
+      id: game-binding
+      shell: bash
+      run: |
+        set -euo pipefail
+        node --input-type=module -e '
+          import { readFileSync } from "node:fs";
+          const binding = JSON.parse(readFileSync("data/card-assets/delivery-selection.json", "utf8"));
+          if (binding.schemaVersion !== "netgrid-card-asset-delivery-selection-v1" ||
+              !/^[a-f0-9]{64}$/.test(binding.game?.indexSha256 ?? "")) {
+            throw Error("NETGRID_GAME_ASSET_CACHE_BINDING_INVALID");
+          }
+          console.log("index_sha256=" + binding.game.indexSha256);
+        ' >> "$GITHUB_OUTPUT"
+    - name: Restore public game image content
+      uses: actions/cache@v4
+      with:
+        path: |
+          ${{ runner.temp }}/netgrid-card-assets-game/store/sha256
+          ${{ runner.temp }}/netgrid-card-assets-game/packages/*.index.json
+        key: netgrid-game-assets-v1-${{ runner.os }}-${{ steps.game-binding.outputs.index_sha256 }}
+        restore-keys: |
+          netgrid-game-assets-v1-${{ runner.os }}-
+    - name: Verify and prepare the selected game images
+      shell: bash
+      run: |
+        set -euo pipefail
+        pnpm assets:delivery --root "$GITHUB_WORKSPACE" --kind game \
+          --store "$RUNNER_TEMP/netgrid-card-assets-game/store" \
+          --packages "$RUNNER_TEMP/netgrid-card-assets-game/packages" \
+          --target "$GITHUB_WORKSPACE/output/card-asset-selection" \
+          --configure-workspace web
