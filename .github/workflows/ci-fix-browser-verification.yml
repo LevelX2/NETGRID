@@ -26,7 +26,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/local-assets/
+            !/data/card-assets/**/*.png
+            !/data/card-assets/**/*.webp
+            !/docs/ui-designsets/
       - uses: ./.github/actions/setup
+      - name: Prepare bound game images for browser verification
+        uses: ./.github/actions/game-assets
 
       # Firefox is the UI project. Multiplayer launches Chromium; iPhone layout tests launch WebKit.
       - name: Install Playwright browsers

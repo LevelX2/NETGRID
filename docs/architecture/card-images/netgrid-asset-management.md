@@ -18,7 +18,16 @@ unveränderliche Releases im öffentlichen Repository
 [LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets)
 veröffentlicht. Der getrennte anonyme Abruf mit leeren Speichern und die
 anschließende Offline-Prüfung aller 3.913 Bindungen sind bestanden.
-Die Auslieferungsumschaltung ab Schritt 8 steht aus.
+Die CI- und Windows-Anbindung aus 8a/8b ist nach lokaler Abnahme in `main`
+integriert. Die Linux-Anbindung aus 8c bleibt bis zu ihrer getrennten
+Abnahme außerhalb von `main`. Den Plattformstand führt der
+[Umstellungsplan](../../runbooks/netgrid-asset-migration.md#8-auslieferungswege-umstellen).
+
+Der [Schritt-8a-Vertrag](../../runbooks/card-asset-delivery.md) bindet
+die Softwaretextstände unabhängig an je einen festen Spiel-/Produktionsindex.
+Ältere unveränderliche Quellen bleiben für neue Deltas erhalten; der
+Normalbezug liest nur Archive fehlender aktueller Inhalts-Hashes. Die
+lokale Abnahme und Plattformumschaltung bleiben getrennt.
 
 Der [Veröffentlichungsnachweis](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
 bindet beide Bestände an feste Repo-/Release-Tags, unabhängig bestätigte

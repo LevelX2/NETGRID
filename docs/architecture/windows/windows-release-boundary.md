@@ -1,6 +1,6 @@
 # Windows-Releasegrenze
 
-Stand: 2026-12-22
+Stand: 2026-12-25
 
 ## Zweck
 
@@ -56,6 +56,15 @@ Die beiden Systemidentitäten haben je ein sprachunabhängiges Bild. Die
 deutschen Korp-Karten mit separatem Display-Skin gehören zur deutschen
 Abdeckung. Persönliche Bilder, Quelldateien und ungenutzte Renderstände
 bleiben ausgeschlossen.
+
+Der Build bezieht diese Dateien aus der vollständig geprüften
+Paket-Verbraucherauswahl. Der versionierte Bezug bindet den festen
+Spielindex mit Bytezahl, SHA-256 und eigenständiger Bildbasis; die aktuellen
+Kartenbindungen werden vollständig dagegen geprüft. Auch deutsche
+Sonderpfade und Systemidentitäten besitzen eigene SHA-256-/Größenbindungen.
+Git-Bilddateien sind keine Quelle für Paketbau, Audit oder Smoke. Der
+[Bezugsablauf](../../runbooks/card-asset-delivery.md) bereitet die Auswahl
+vor; fehlende oder beschädigte Inhalte sperren die Auslieferung.
 
 Das MSI verwaltet `app/netgrid-images/` einschließlich `de/rendered/full/`.
 Das eigenständige Webprogramm läuft in `app/apps/web` und liest unter

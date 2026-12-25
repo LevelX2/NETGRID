@@ -242,8 +242,13 @@ try {
     installer/product/Product.wxs
   if ($LASTEXITCODE -ne 0) { throw "NETGRID-MSI konnte nicht gebaut werden." }
 
+  & node scripts/check-windows-release-asset-size.mjs $msiPath
+  if ($LASTEXITCODE -ne 0) { throw "NETGRID-MSI überschreitet die Releasegrenze." }
+
   & $dotnet run --project tools/windows/Netgrid.SetupBundleTool/Netgrid.SetupBundleTool.csproj -c Release -- $setupStubExecutable $msiPath $setupPath
   if ($LASTEXITCODE -ne 0) { throw "Das geführte NETGRID-Setup konnte nicht zusammengesetzt werden." }
+  & node scripts/check-windows-release-asset-size.mjs $msiPath $setupPath
+  if ($LASTEXITCODE -ne 0) { throw "NETGRID-Setup überschreitet die Releasegrenze." }
   New-Item -ItemType Directory -Path $setupHostRoot | Out-Null
   $setupHostExecutable = Join-Path $setupHostRoot "NETGRID.Setup.exe"
   Copy-Item -LiteralPath $setupPath -Destination $setupHostExecutable
@@ -272,6 +277,7 @@ try {
   $releaseMetadata = [ordered]@{
     schemaVersion = "netgrid-windows-installer-release-v1"
     product = $layout.product
+    cardImages = $layout.cardImages
     platform = "windows-x64"
     unsignedPrivateAlpha = $true
     runtime = [ordered]@{
@@ -292,8 +298,8 @@ try {
       retainOnUninstall = $true
     }
     artifacts = @(
-      [ordered]@{ name = [System.IO.Path]::GetFileName($setupPath); sha256 = (Get-FileHash -LiteralPath $setupPath -Algorithm SHA256).Hash.ToLowerInvariant() },
-      [ordered]@{ name = [System.IO.Path]::GetFileName($msiPath); sha256 = (Get-FileHash -LiteralPath $msiPath -Algorithm SHA256).Hash.ToLowerInvariant() }
+      [ordered]@{ name = [System.IO.Path]::GetFileName($setupPath); byteSize = (Get-Item -LiteralPath $setupPath).Length; sha256 = (Get-FileHash -LiteralPath $setupPath -Algorithm SHA256).Hash.ToLowerInvariant() },
+      [ordered]@{ name = [System.IO.Path]::GetFileName($msiPath); byteSize = (Get-Item -LiteralPath $msiPath).Length; sha256 = (Get-FileHash -LiteralPath $msiPath -Algorithm SHA256).Hash.ToLowerInvariant() }
     )
   }
   $metadataPath = Join-Path $OutputRoot "release-metadata.json"

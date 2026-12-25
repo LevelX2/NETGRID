@@ -3,13 +3,52 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { CardImageStore } from "@netgrid/card-images/runtime";
 import { createRuntimeCardsById } from "@netgrid/catalog";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import {
   lookupCardImage,
   imageDir,
   InvalidCardImageSourcePreferenceError,
 } from "./card-image-lookup";
 import { fullCardImageAsset } from "../../card-image-manifest";
+import { writeCardAssetWorkspaceConfig } from "../../../../../scripts/lib/card-asset-workspace.mjs";
+
+// These are lookup/source-priority unit fixtures, including deliberately
+// non-published demo printings. Run them in their own explicit Git-mode
+// workspace even when the real CI process is configured for package images.
+// Actual package resolution is exercised separately by package-selection and
+// the real full-card image suites.
+const lookupWorkspace = vi.hoisted(() => ({ root: "" }));
+vi.mock("@netgrid/card-images/paths", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@netgrid/card-images/paths")>();
+  return {
+    ...actual,
+    resolveNetgridRepositoryRoot: () =>
+      lookupWorkspace.root || actual.resolveNetgridRepositoryRoot(),
+  };
+});
+beforeAll(async () => {
+  lookupWorkspace.root = await mkdtemp(
+    path.join(tmpdir(), "netgrid-card-lookup-workspace-"),
+  );
+  writeCardAssetWorkspaceConfig({
+    root: lookupWorkspace.root,
+    mode: "git",
+    profile: "web",
+  });
+});
+afterAll(async () => {
+  await rm(lookupWorkspace.root, { recursive: true, force: true });
+  lookupWorkspace.root = "";
+});
 
 const imageFixtures = vi.hoisted(() => {
   const assetDirectory = "generated-lookup-fixtures";

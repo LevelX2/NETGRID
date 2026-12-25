@@ -27,6 +27,7 @@ import {
   assetPublicationStatus,
   assetReleaseLimit,
   isAssetPublicationHeader,
+  isAssetPublicationTag,
 } from "./lib/card-asset-publication-contract.mjs";
 import {
   assertLosslessGameWebp,
@@ -356,8 +357,9 @@ export function verifyPackageIndex(
   validateBasis(index.basisCommit);
   if (!candidate) validateTag(index.releaseTag);
   if (candidate) {
-    // All parts belong to the single, fixed per-kind release. No local
-    // predecessor must be downloaded to reconstruct a published selection.
+    // A public index owns its current release and can name immutable,
+    // individually bound archive sources from earlier releases of this kind.
+    // No earlier index is needed to reconstruct the current selection.
   } else if (index.mode === "basis") {
     if (index.previousIndex !== null) fail("basis_has_previous");
   } else {
@@ -370,14 +372,20 @@ export function verifyPackageIndex(
       !sha.test(sha256)
     )
       fail("previous_index");
-    validateTag(name.slice(0, -".index.json".length));
+    const previousTag = name.slice(0, -".index.json".length);
+    if (!isAssetPublicationTag(previousTag, kind)) validateTag(previousTag);
     if (name === indexName(index.releaseTag)) fail("previous_self");
   }
   const bindings = normalizeBindings(index.bindings, kind);
   if (!same(bindings, index.bindings)) fail("binding_order");
   if (!Array.isArray(index.archives) || !index.archives.length)
     fail("archive_list");
-  if (candidate && index.archives.length + 1 > assetReleaseLimit)
+  if (
+    candidate &&
+    index.archives.filter((a) => a?.releaseTag === index.releaseTag).length +
+      1 >
+      assetReleaseLimit
+  )
     fail("release_asset_limit");
   const selectedGame =
     kind === "game" && (candidate || requirePublicationGameContent)
@@ -400,9 +408,11 @@ export function verifyPackageIndex(
       ],
       "archive",
     );
-    if (candidate) {
-      if (a.releaseTag !== index.releaseTag) fail("publication_archive_tag");
-    } else validateTag(a.releaseTag);
+    const publishedArchive = isAssetPublicationTag(a.releaseTag, kind);
+    if (candidate && !publishedArchive) fail("publication_archive_tag");
+    if (!candidate && !publishedArchive) validateTag(a.releaseTag);
+    if (!candidate && publishedArchive && index.mode !== "delta")
+      fail("publication_archive_in_draft_basis");
     const prefix = a.releaseTag + "-part-";
     const part =
       typeof a.name === "string" &&
@@ -411,12 +421,14 @@ export function verifyPackageIndex(
         ? a.name.slice(prefix.length, -4)
         : "";
     if (
-      a.repository !== (candidate ? assetPublicationRepository : repository) ||
+      a.repository !==
+        (publishedArchive ? assetPublicationRepository : repository) ||
       typeof a.name !== "string" ||
       !/^\d{4,}$/.test(part) ||
       partName(a.releaseTag, Number(part)) !== a.name ||
       !Number.isSafeInteger(Number(part)) ||
       Number(part) < 1 ||
+      (publishedArchive && Number(part) >= assetReleaseLimit) ||
       (index.mode === "basis" && a.releaseTag !== index.releaseTag) ||
       !Number.isSafeInteger(a.byteSize) ||
       a.byteSize <= 0 ||
@@ -475,7 +487,13 @@ export function verifyPackageIndex(
   }
   for (const [tag, numbers] of partCounts) {
     numbers.sort((a, b) => a - b);
-    if (numbers.some((n, i) => n !== i + 1)) fail("archive_part_gap:" + tag);
+    // Only the newly owned release or a complete local draft chain must be
+    // gapless. Retained old immutable releases may omit obsolete-only parts.
+    if (
+      (!isAssetPublicationTag(tag, kind) || tag === index.releaseTag) &&
+      numbers.some((n, i) => n !== i + 1)
+    )
+      fail("archive_part_gap:" + tag);
   }
   const { all, sources } = buildSourceMap(bindings, index.archives, kind);
   if (!same(sources, index.sources)) fail("source_map");
@@ -488,8 +506,17 @@ export function verifyPackageIndex(
     const neededArchives = new Set(
       Object.values(sources).map((source) => source.archive),
     );
-    if (neededArchives.size !== index.archives.length)
+    if (
+      index.archives.some(
+        (archive) =>
+          archive.releaseTag === index.releaseTag &&
+          !neededArchives.has(archive.name),
+      )
+    )
       fail("publication_unneeded_archive");
+    // Previously published archive bytes remain a reusable hash catalog even
+    // when no current binding needs a particular part. Normal acquisition
+    // reads only the archives named by missing, current sources.
   } else if (index.mode === "basis") {
     if (all.size !== Object.keys(sources).length)
       fail("basis_unneeded_content");
@@ -501,7 +528,8 @@ export function verifyPackageIndex(
     const old = readLocalIndex(path.join(directory, name));
     if (
       old.sha256 !== sha256 ||
-      old.index.status !== "draft-local" ||
+      (old.index.status !== "draft-local" &&
+        !isAssetPublicationHeader(old.index, kind)) ||
       indexName(old.index.releaseTag) !== name ||
       packageKind(old.index) !== kind
     )
@@ -547,6 +575,7 @@ export async function packageCardAssets({
   tag,
   out,
   previous,
+  previousSha,
   limit = archiveLimit,
   inventory,
   readAsset,
@@ -582,13 +611,26 @@ export async function packageCardAssets({
   const inherited = [];
   let previousName = null;
   let prior = new Map();
+  if (previous === undefined && previousSha !== undefined)
+    fail("previous_hash_without_index");
   if (previous !== undefined) {
     const file = path.resolve(previous);
     if (path.dirname(file) !== output) fail("previous_not_in_output_directory");
     const old = readLocalIndex(file);
     const idx = old.index;
-    if (packageKind(idx) !== kind || idx.status !== "draft-local")
+    const previousPublic = isAssetPublicationHeader(idx, kind);
+    if (
+      packageKind(idx) !== kind ||
+      (idx.status !== "draft-local" && !previousPublic)
+    )
       fail("previous_package_kind_or_status");
+    if (
+      (previousPublic || previousSha !== undefined) &&
+      (typeof previousSha !== "string" ||
+        !sha.test(previousSha) ||
+        previousSha !== old.sha256)
+    )
+      fail("previous_index_sha");
     const proof = verifyPackageIndex(idx, output);
     if (path.basename(file) !== indexName(idx.releaseTag))
       fail("previous_name");
@@ -701,6 +743,7 @@ function parseArgs(args) {
         "--tag",
         "--out",
         "--previous",
+        "--previous-index-sha256",
         "--max-archive-bytes",
       ].includes(key) ||
       !value ||
@@ -763,6 +806,7 @@ export async function main(args) {
     tag: opts.get("--tag"),
     out: opts.get("--out"),
     previous: opts.get("--previous"),
+    previousSha: opts.get("--previous-index-sha256"),
     limit,
     inventory,
     kind,

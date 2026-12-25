@@ -22,6 +22,8 @@ export async function main(args) {
         "--mode",
         "--profile",
         "--basis",
+        "--game-basis",
+        "--production-basis",
         "--store",
         "--target",
         "--game-index",
@@ -64,13 +66,22 @@ export async function main(args) {
       error("full-draft-production");
     if (profile !== "full" && option["--production-index"])
       error("production-requires-full");
+    if (
+      option["--basis"] &&
+      (option["--game-basis"] || option["--production-basis"])
+    )
+      error("conflicting_shared_and_kind_basis");
     for (const kind of ["game", "production"]) {
       if (!option["--" + kind + "-index"]) {
-        if (option["--" + kind + "-index-sha256"]) error("index-without-path");
+        if (
+          option["--" + kind + "-index-sha256"] ||
+          option["--" + kind + "-basis"]
+        )
+          error("index-without-path");
         continue;
       }
       if (
-        !option["--basis"] ||
+        !(option["--" + kind + "-basis"] ?? option["--basis"]) ||
         !option["--store"] ||
         !option["--target"] ||
         !option["--" + kind + "-index-sha256"]
@@ -79,7 +90,7 @@ export async function main(args) {
       const selection = {
         indexFile: path.resolve(option["--" + kind + "-index"]),
         indexSha: option["--" + kind + "-index-sha256"],
-        basis: option["--basis"],
+        basis: option["--" + kind + "-basis"] ?? option["--basis"],
         target: path.resolve(option["--target"]),
       };
       const current = await (kind === "game"

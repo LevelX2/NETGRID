@@ -86,7 +86,11 @@ async function hashPackage(dir, spec) {
   const file = join(dir, spec.filename);
   const info = await lstat(file);
   requireFact(
-    info.isFile() && info.size > 0 && info.size <= packageLimit,
+    info.isFile() &&
+      info.size > 0 &&
+      (spec.platform === "windows"
+        ? info.size < packageLimit
+        : info.size <= packageLimit),
     "update_manifest_package_invalid",
   );
   const digest = createHash("sha256");

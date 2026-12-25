@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { build } from "esbuild";
+import { readCardAssetWorkspace } from "../../scripts/lib/card-asset-workspace.mjs";
 import images from "../../data/card-assets/maintenance-window/cards.images.json" with { type: "json" };
 
 test("ICE set symbols follow the printed face for both viewers at every scale", async ({
@@ -63,18 +64,33 @@ test("ICE set symbols follow the printed face for both viewers at every scale", 
     define: { "process.env.NODE_ENV": '"production"' },
   });
   await page.setViewportSize({ width: 1560, height: 920 });
+  const workspace = readCardAssetWorkspace({
+    root: fileURLToPath(new URL("../../", import.meta.url)),
+  });
   await page.route("**/api/card-images/**", (route) => {
     const url = new URL(route.request().url());
     const face = images.cards.find(
       (card) => card.de.sha256 === url.searchParams.get("v"),
     )!;
     return route.fulfill({
-      path: fileURLToPath(
-        new URL(
-          "../../data/local-assets/card-images/" + face.de.file,
-          import.meta.url,
-        ),
-      ),
+      ...(workspace.mode === "git"
+        ? {
+            path: fileURLToPath(
+              new URL(
+                "../../data/local-assets/card-images/" + face.de.file,
+                import.meta.url,
+              ),
+            ),
+          }
+        : {
+            body: workspace.resolveGameImage({
+              logicalPath: face.de.file,
+              printingId: face.printingId,
+              language: "de",
+              sha256: face.de.sha256,
+              byteSize: face.de.byteSize,
+            }).bytes,
+          }),
       contentType: "image/webp",
     });
   });

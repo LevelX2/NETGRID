@@ -238,6 +238,111 @@ async function releaseAssets(fetcher, id) {
   }
   fail("asset_page_limit");
 }
+// Shared anonymous preparation reader: lazy repository proof and one immutable
+// metadata lookup per fixed source release, with no global/current tag lookup.
+export function createPublicAssetReader(fetcher = globalThis.fetch) {
+  let repoChecked = false;
+  const releases = new Map();
+  async function getRelease(tag, kind) {
+    validateTag(tag, kind);
+    if (releases.has(tag)) return releases.get(tag);
+    if (!repoChecked) {
+      const repo = await json(fetcher, apiBase, "repository");
+      if (
+        repo?.full_name !== repository ||
+        repo.private !== false ||
+        repo.visibility !== "public"
+      )
+        fail("public_repository_required");
+      repoChecked = true;
+    }
+    const release = await json(
+      fetcher,
+      apiBase + "/releases/tags/" + encodeURIComponent(tag),
+      "release",
+    );
+    if (
+      release?.tag_name !== tag ||
+      release.draft !== false ||
+      release.immutable !== true ||
+      typeof release.published_at !== "string" ||
+      !Number.isFinite(Date.parse(release.published_at)) ||
+      !Number.isSafeInteger(release.id) ||
+      release.id < 1
+    )
+      fail("published_immutable_release_required");
+    const ref = await json(
+      fetcher,
+      apiBase + "/git/ref/tags/" + encodeURIComponent(tag),
+      "tag_ref",
+    );
+    if (
+      ref?.ref !== "refs/tags/" + tag ||
+      !basisPattern.test(ref.object?.sha ?? "") ||
+      !["commit", "tag"].includes(ref.object?.type)
+    )
+      fail("fixed_tag_ref");
+    const assets = await releaseAssets(fetcher, release.id);
+    const info = { release, ref, assets };
+    releases.set(tag, info);
+    return info;
+  }
+  async function getAsset(tag, kind, expected, directory) {
+    const { assets } = await getRelease(tag, kind);
+    if (!assets.has(expected.name))
+      fail("missing_release_asset:" + expected.name);
+    return download(
+      fetcher,
+      tag,
+      assets.get(expected.name),
+      expected,
+      directory,
+    );
+  }
+  return { getRelease, getAsset };
+}
+
+// The new release owns only its index and new archive parts. Historical
+// immutable releases may contain parts no longer needed by this selection.
+// Their declared own release inventory still must have canonical names.
+export function assertCurrentReleaseAssets(index, assets) {
+  const expected = new Set([
+    index.releaseTag + ".index.json",
+    ...index.archives
+      .filter((a) => a.releaseTag === index.releaseTag)
+      .map((a) => a.name),
+  ]);
+  if (
+    expected.size !== assets.size ||
+    [...expected].some((name) => !assets.has(name))
+  )
+    fail("release_asset_list_mismatch");
+}
+
+export function assertHistoricalReleaseAssets(tag, assets) {
+  if (!assets.has(tag + ".index.json"))
+    fail("historical_release_missing_index");
+  const prefix = tag + "-part-";
+  const parts = [];
+  for (const name of assets.keys()) {
+    if (name === tag + ".index.json") continue;
+    const number =
+      name.startsWith(prefix) && name.endsWith(".zip")
+        ? name.slice(prefix.length, -4)
+        : "";
+    if (
+      !/^\d{4,}$/.test(number) ||
+      Number(number) < 1 ||
+      Number(number) >= assetReleaseLimit ||
+      name !== prefix + String(Number(number)).padStart(4, "0") + ".zip"
+    )
+      fail("historical_release_asset_list");
+    parts.push(Number(number));
+  }
+  parts.sort((a, b) => a - b);
+  if (parts.some((n, i) => n !== i + 1)) fail("historical_release_asset_list");
+}
+
 function validateOutputRoots({ root, store, target, downloadDir }) {
   root = regularDirectory(root);
   store = path.resolve(store);
@@ -285,40 +390,8 @@ export async function fetchCardAssets({
     target,
     downloadDir,
   }));
-  const repo = await json(fetcher, apiBase, "repository");
-  if (
-    repo?.full_name !== repository ||
-    repo.private !== false ||
-    repo.visibility !== "public"
-  )
-    fail("public_repository_required");
-  const release = await json(
-    fetcher,
-    apiBase + "/releases/tags/" + encodeURIComponent(tag),
-    "release",
-  );
-  if (
-    release?.tag_name !== tag ||
-    release.draft !== false ||
-    release.immutable !== true ||
-    typeof release.published_at !== "string" ||
-    !Number.isFinite(Date.parse(release.published_at)) ||
-    !Number.isSafeInteger(release.id) ||
-    release.id < 1
-  )
-    fail("published_immutable_release_required");
-  const ref = await json(
-    fetcher,
-    apiBase + "/git/ref/tags/" + encodeURIComponent(tag),
-    "tag_ref",
-  );
-  if (
-    ref?.ref !== "refs/tags/" + tag ||
-    !basisPattern.test(ref.object?.sha ?? "") ||
-    !["commit", "tag"].includes(ref.object?.type)
-  )
-    fail("fixed_tag_ref");
-  const assets = await releaseAssets(fetcher, release.id);
+  const reader = createPublicAssetReader(fetcher);
+  const { release, ref, assets } = await reader.getRelease(tag, kind);
   const indexName = tag + ".index.json";
   if (!assets.has(indexName)) fail("missing_index");
   const stage = mkdtempSync(
@@ -327,10 +400,9 @@ export async function fetchCardAssets({
   try {
     const downloads = [];
     downloads.push(
-      await download(
-        fetcher,
+      await reader.getAsset(
         tag,
-        assets.get(indexName),
+        kind,
         {
           name: indexName,
           sha256: indexSha,
@@ -351,20 +423,14 @@ export async function fetchCardAssets({
       selection.index.releaseTag !== tag
     )
       fail("publication_index_required");
-    const expected = new Set([
-      indexName,
-      ...selection.index.archives.map((a) => a.name),
-    ]);
-    if (
-      expected.size !== assets.size ||
-      [...expected].some((name) => !assets.has(name))
-    )
-      fail("release_asset_list_mismatch");
+    assertCurrentReleaseAssets(selection.index, assets);
     for (const archive of selection.index.archives) {
-      if (archive.repository !== repository || archive.releaseTag !== tag)
-        fail("archive_release_binding");
+      if (archive.repository !== repository) fail("archive_release_binding");
+      const source = await reader.getRelease(archive.releaseTag, kind);
+      if (archive.releaseTag !== tag)
+        assertHistoricalReleaseAssets(archive.releaseTag, source.assets);
       downloads.push(
-        await download(fetcher, tag, assets.get(archive.name), archive, stage),
+        await reader.getAsset(archive.releaseTag, kind, archive, stage),
       );
     }
     // Even a full shared store must not bypass fresh-byte verification of any
