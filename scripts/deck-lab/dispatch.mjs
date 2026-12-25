@@ -117,7 +117,7 @@ export function save(j, { x, id }, m) {
   const problem = errorInfo(m);
   const fatal =
     m.replayErrors > 0 ||
-    (!problem && (!m.replayOk || m.errors || m.measurements?.length !== 1));
+    (!problem && (m.replayOk === false || m.errors || m.measurements?.length !== 1));
   const issue = fatal
     ? {
         error:
@@ -321,7 +321,7 @@ export async function inspectFailures(j, play = simulate) {
       "lab_runtime_changed",
     );
     const x = slot(p, row.n);
-    const result = await play(file, config(p, x), p.cfg.timeoutSeconds);
+    const result = await play(file, { ...config(p, x), replayPolicy: "always" }, p.cfg.timeoutSeconds);
     const after = errorInfo(result);
     if (!after) verify(p, x, result);
     const same =

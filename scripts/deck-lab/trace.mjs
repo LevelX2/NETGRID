@@ -21,7 +21,11 @@ export function verifyReplay(j, game, m) {
     );
   const fresh = verify(j.p, game.x, m);
   check(
-    isDeepStrictEqual(JSON.parse(JSON.stringify(fresh)), game.g),
+    fresh.replayOk === true &&
+      isDeepStrictEqual(JSON.parse(JSON.stringify(fresh)), {
+        ...game.g,
+        replayOk: true,
+      }),
     "lab_diagnostic_mismatch",
   );
 }
@@ -148,7 +152,7 @@ export async function capture(j, game, out) {
     j.p.node === process.version && digest(readFileSync(file)) === j.package,
     "lab_runtime_changed",
   );
-  const settings = config(j.p, game.x);
+  const settings = { ...config(j.p, game.x), replayPolicy: "always" };
   const header = {
     kind: "deck-lab-trace-1",
     id: j.id,

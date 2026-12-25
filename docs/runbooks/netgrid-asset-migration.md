@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–4 lokal in `main` · Schritt 5 lokal abgenommen · Auslieferung weiterhin aus Git
+Stand 25.12.2026 · Schritte 1–7 lokal in `main` · Schritt 8 als P2 bei Dot in Arbeit · Auslieferung weiterhin aus Git
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -13,7 +13,11 @@ weiteres ZIP. Vier historische Bildkorrekturen ergaben ein Delta von
 OneDrive-Rücksicherung bleibt auf den Ausgangsstand `75aaca6038` bezogen.
 Die [lokale Synchronisierung und Prüfung](card-asset-sync-local.md)
 wurde auf Basis `3b709bb055` unter Windows auf NTFS abgenommen.
-Der nächste fachliche Schritt ist die Anbindung der Verbraucher in Schritt 6.
+Die [Verbraucheranbindung](card-asset-workspaces.md) ist unter Windows lokal abgenommen,
+einschließlich automatischer Illustrationsentwürfe. Schritt 6 wurde mit
+`9e36c702f8` konfliktfrei nach `main` übernommen. Schritt 7 ist mit
+`c32a7470e8` integriert. Beide Bildbestände sind getrennt veröffentlicht
+und ohne Anmeldung aus leeren Bildspeichern vollständig geprüft.
 
 Für den Spielbetrieb wird ausschließlich die aktuelle Fassung bereitgestellt.
 Die [Regel für Basis und Deltas](../architecture/card-images/netgrid-asset-management.md#größe-und-aufbewahrung)
@@ -327,6 +331,10 @@ Bestände null Archivbytes gelesen. Der lokale Bericht liegt unter
 
 ### 6. Webclient, Arbeitsprofile und Produktion anbinden
 
+Für die ausdrücklich lokale Auswahl, Befehle und die native Gegenprobe
+siehe [Kartenbilder je Arbeitsbereich](card-asset-workspaces.md). Der
+Produktwechsel bleibt eine spätere separate Freigabe.
+
 1. Pfadauflösung für Bildroute, Manifestprüfer, Studio und Renderer
    vereinheitlichen. Die lokale Vorschau erhält eine ausdrücklich gewählte
    Arbeitsfassung. Bestehende `assets:render`- und `assets:activate`-Abläufe
@@ -344,6 +352,62 @@ nicht. Der neue Pfad funktioniert in einem isolierten Checkout ohne lokale
 Altbilder. Änderungen lassen sich vor jeder Veröffentlichung prüfen.
 
 ### 7. Veröffentlichung getrennt vorbereiten
+
+**Abgeschlossen am 25.12.2026.** Mit ausdrücklicher Betreiberfreigabe wurde
+`LevelX2/NETGRID-Assets` öffentlich angelegt. Die unveränderlichen Releases
+`assets-game-v1` und `assets-production-v1` enthalten die drei unveränderten
+ZIPs und die beiden geprüften Indizes. Alle fünf Dateien wurden vor dem
+Publish aus den Drafts zurückgelesen und vollständig geprüft. Anschließend
+wurden ohne Anmeldung 4.333.370.281 Byte in neue Speicher geladen,
+2.930 Spielbilder und 983 Produktionsbindungen rekonstruiert und offline
+bestätigt. Der Text-Checkout enthielt keine materialisierten Git-Bilder.
+Neue Indizes und Plan sind zusätzlich im privaten OneDrive gesichert und
+cloudbestätigt. Die festen Tags, Index-SHA und Bytezahlen stehen im
+[Veröffentlichungsnachweis](card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand).
+Schritt 8 zur Auslieferungsanbindung steht aus.
+
+**Lokale Vorbereitung vom 25.12.2026.** Auf dem integrierten Stand
+`9e36c702f846df0cdb8b4364aad30bc89360915c` wurden beide Bestände erneut
+mit dem Paketgenerator geprüft. Die 2.930 Spielbindungen und 983
+Produktionsbindungen enthalten keine neuen Bildhashes. Beide neuen
+Draft-Indizes verwenden die vorhandenen drei ZIP-Dateien weiter und
+erzeugen null neue Archive. Der lokale Stand liegt unter
+`output/asset-pilot-dot/publication-prep-9e36c702f8/`.
+
+Das Spiel-ZIP umfasst 1.599.264.444 Byte. Die Produktions-ZIPs umfassen
+2.147.385.605 und 583.279.709 Byte. Alle Dateien bleiben strikt unter
+2 GiB. Ein neuer Softwarecommit allein begründet keinen Archiv-Neubau.
+Die Draft-Indizes enthalten weiterhin die bisherigen lokalen
+Repository-/Tag-Platzhalter. Der Übergang zu echten, geprüften
+Release-Bezügen ist Teil des
+[P2-Auftrags für Dot](https://chatgpt.com/space/page_3720dcdb3d908191b4b9fcd2fdc7caba).
+
+Die bestehende geprüfte OneDrive-Sicherung deckt die unveränderten
+3.913 Bildbindungen ab. Für die zusätzliche private Kopie der drei ZIPs,
+vier Indizes, Vorbereitungsliste und Sicherungsliste hat der Betreiber
+am 25.12.2026 neun Dateien mit insgesamt 4.336.806.824 Byte ausdrücklich
+freigegeben. Der neue Ordner unter dem privaten Sicherungsstamm heißt
+`2026-12-25_9e36c702f8-asset-packages`. Hashabgleich, Cloudstatus und
+Rücksicherungsnachweis werden getrennt geführt. Ein lokaler Dateibestand
+allein bestätigt keinen abgeschlossenen Cloud-Upload.
+
+Am 25.12.2026 um 11:28 MEZ bestätigte der Windows-Cloudstatus alle neun
+Dateien als synchronisiert. Die anschließende unabhängige Rücksicherung
+aus dem bestätigten OneDrive-Verzeichnis stellte alle 3.913 Bilddateien
+mit zusammen 4.329.035.562 Byte ohne Abweichung wieder her. Dabei wurde
+kein erneuter Cloud-Download durch Freigabe der lokalen Cachekopien erzwungen.
+Der Hash der neuen Sicherungsliste lautet
+`5ba3e67a4d4ce0fc25b23944015a5150d48d132d661e7d79594a9bbe2c76bdce`.
+
+Vor der Betreiberfreigabe meldete der GitHub-Metadatenabruf von
+`LevelX2/NETGRID-Assets` am 25.12.2026 404. Nach der ausdrücklichen
+Freigabe wurden öffentliches Repository, Kontoeinstellung und konkrete
+Veröffentlichungen tatsächlich angelegt und unabhängig nachgeprüft.
+Die folgenden Arbeitsschritte bleiben die Vorlage für spätere gesondert
+freigegebene Veröffentlichungen.
+
+Der konkrete lokal prüfbare Kandidaten-/Abrufablauf steht im
+[Veröffentlichungs-Runbook](card-asset-publication.md).
 
 1. Erst nach Bestätigung von Eigentümer, Name und Sichtbarkeit das
    Repository `LevelX2/NETGRID-Assets` anlegen oder ein vorhandenes prüfen.
@@ -366,6 +430,35 @@ Pfade beziehen. Kein ungeprüfter Stand wird in das Software-Manifest
 übernommen. Archivkopie und Rücksicherungsnachweis liegen vor.
 
 ### 8. Auslieferungswege umstellen
+
+Der [P2-Auftrag für Schritt 8 im Netgrid-Space](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d)
+ist seit 13:17 MEZ **AKTIV** in Etappe 8a. Drei getrennt lieferbare Etappen halten notwendige
+Abhängigkeiten zusammen. Zuerst 8a mit gemeinsamer Bildbindung,
+inkrementellem Bezug und CI, danach 8b Windows und 8c Linux auf demselben
+eindeutig gebundenen Arbeitsstand. Nach jeder Etappe die Prioritätenliste
+prüfen. Lieferung, lokale Abnahme und Übernahme nach `main` bleiben getrennt.
+
+Die Bildbasis darf bei unveränderten fachlichen Bindungen älter als der
+Softwarecommit sein. Feste Tags, Indexnamen, Bytezahlen, SHA-256 und die
+Bildbasis je Bestand bleiben ausdrücklich gebunden. Spiel und Produktion
+werden unabhängig gewählt. Der Schritt-7-Erstabruf verlangt bisher alle
+Archive im selben Release und lädt sie für die Frischprüfung vollständig.
+Für den normalen Bezug unveränderte feste Archivquellen beibehalten und
+nur fehlende Inhalte übertragen. Kein neues Vollarchiv je Korrektur oder
+Softwarecommit. Neue Basen erst nach vielen Deltas und bewusster Entscheidung.
+
+Die lokale Vorbereitung auf `cfaf14b720` ist bestanden. Ein isolierter
+Textcheckout enthält null der 3.913 verwalteten Git-Bilddateien. Alle
+2.930 Spiel- und 983 Produktionsbindungen stimmen mit den veröffentlichten
+Indizes überein und wurden aus dem vorhandenen geprüften Inhaltspeicher
+bereitgestellt. Dabei wurden weder ZIP-Archive gelesen noch Netzwerkbytes
+übertragen. Die Windows-Gegenprobe zeigt den noch offenen Anschluss
+ursächlich. `windowsCardImages` liest auch im Modus `verified` weiter
+direkt aus `binding.sourcePath` und scheitert im bildfreien Checkout mit
+`CARD_ASSET_FILE_MISSING`. Diesen Zugriff in 8b auf die geprüfte Auswahl
+umstellen. Ein Release- oder MSI-Build wurde nicht ausgeführt. Lokale
+Nachweise stehen unter `output/asset-pilot-dot/step8-local-readiness.json`
+und `docs/Berichte/NETGRID-Bildverwaltung-Schritt8-20261225/Vorbereitung.md`.
 
 1. **CI.** [CI](../../.github/workflows/ci.yml),
    [Nachtlauf](../../.github/workflows/nightly.yml) und
@@ -459,9 +552,10 @@ Historie und kein Überschreiben bereits veröffentlichter Archive.
 
 ## Arbeitsteilung mit Dot
 
-Die Einheiten A bis C sind lokal in `main` integriert. Einheit D ist ein
-eigener P2-Auftrag für beide Bildbestände. Die Schritte ab 6 bleiben
-außerhalb dieses Auftrags. Vor jeder Übergabe
+Die Einheiten A bis E und die Veröffentlichung aus Schritt 7 sind lokal
+abgeschlossen. Einheit F ist als P2-Auftrag mit drei getrennt lieferbaren
+Etappen für die Build-Anbindung eingereiht. Die Releaseprobe aus Schritt 9
+und die Entfernung aus Schritt 10 bleiben gesonderte Schritte. Vor jeder Übergabe
 die aktuelle Liste und betroffene Seiten im Space **Netgrid** prüfen.
 Bestehende Testarbeiten an Kartenbildern, Manifest und Auslieferung abgleichen.
 Für jede Einheit den erreichbaren GitHub-Commit, die betroffenen Dateien,
@@ -476,7 +570,7 @@ steht Dot nicht automatisch zur Verfügung.
 | C · Paketbau, Schritt 4                        | Format, reproduzierbarer Paketbau, synthetische Basis und Deltas                                  | Erstes vollständiges lokales Paket und Größenvergleich                             |
 | D · Synchronisierung, Schritt 5                | Basisillustrationen separat paketieren, beide Bestände synchronisieren und offline prüfen         | Echte Motivbindungen, Windows-Pfade, Parallelbetrieb und Unterbrechungen prüfen    |
 | E · Verbraucher, Schritt 6                     | Auflösung für Web und Studio, Nachweise für getrennte Arbeitsstände                               | Echte Renderer, Worktrees, Firefox und Sonderfälle                                 |
-| F · Build-Anbindung, Schritt 8                 | Getrennt prüfbare Änderungen an CI, Windows und Linux mit Tests je Plattform                      | Schritte 7, 9 und 10 einschließlich Veröffentlichung nur im bestätigten Umfang     |
+| F · Build-Anbindung, Schritt 8                 | Gemeinsame Bindung und Delta-Bezug mit CI, danach Windows und Linux mit gezielten Prüfungen       | Echte Bildbestände, Windows-Gegenprobe und Plattformnachweise; Releasepilot separat |
 
 Dot prüft zu Beginn, ob zugewiesener Commit, relevante Manifeste und
 benötigte Dateien tatsächlich lesbar sind. Mit synthetischen Daten

@@ -38,16 +38,16 @@ export function applySimulationEngineSelection(
     return applyRandomizedIceInstallSelection(state, {
       ...decision.engineCommand,
       idempotencyKey,
-    });
+    }, { publicEventsMode: "latest" });
   if (decision.selectionKind === "engine_randomized_turn_plan_selection")
     return applyRandomizedTurnPlanSelection(state, {
       ...decision.engineCommand,
       idempotencyKey,
-    });
+    }, { publicEventsMode: "latest" });
   if (decision.selectionKind === "engine_randomized_trace_bid_selection")
     return applyRandomizedTraceBidSelection(state, {
       ...decision.engineCommand,
       idempotencyKey,
-    });
+    }, { publicEventsMode: "latest" });
   return undefined;
 }

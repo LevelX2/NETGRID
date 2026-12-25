@@ -103,10 +103,10 @@ export function quoteAgendaPurgeArchivesProtection(
         choiceId: choice.choiceId,
         selectedOptionIds: optionIds,
       },
-    });
+    }, { publicEventsMode: "latest" });
     if (!result.ok || result.state.pendingChoice || result.state.winner)
       return undefined;
-    const projected = getPlayerView(result.state, "corp");
+    const projected = getPlayerView(result.state, "corp", { publicEventLimit: 0 });
     const fort = projected.servers.find((server) => server.id === "archives");
     const expectedIceIds = new Set(
       options

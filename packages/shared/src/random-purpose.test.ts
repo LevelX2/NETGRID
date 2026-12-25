@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   RandomPurposeCode,
   isRandomDrawRecord,
+  isRandomCursor,
   isRandomHistory,
   isRandomPurpose,
   randomContextFingerprint,
@@ -170,6 +171,11 @@ describe("compact random purposes", () => {
     };
     expect(isRandomDrawRecord(draw, "ai_turn_plan_selection")).toBe(true);
     expect(isRandomDrawRecord(draw, "engine")).toBe(false);
+    expect(isRandomCursor(0, [], "engine")).toBe(true);
+    expect(isRandomCursor(1, [draw], "ai_turn_plan_selection")).toBe(true);
+    expect(isRandomCursor(1, [draw], "engine")).toBe(false);
+    expect(isRandomCursor(2, [draw], "ai_turn_plan_selection")).toBe(false);
+    expect(isRandomCursor(1, [{ ...draw, value: 1 }], "ai_turn_plan_selection")).toBe(false);
     expect(isRandomHistory(1, [draw], "ai_turn_plan_selection")).toBe(true);
     expect(isRandomHistory(1, [draw], "engine")).toBe(false);
     const engineDraw = {
@@ -240,6 +246,7 @@ describe("compact random purposes", () => {
       }));
       expect(isRandomHistory(3, records, domain)).toBe(true);
       delete records[missingIndex];
+      expect(isRandomCursor(3, records, domain)).toBe(missingIndex !== 2);
       expect(isRandomHistory(3, records, domain)).toBe(false);
     },
   );

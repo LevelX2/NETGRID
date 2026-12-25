@@ -265,6 +265,17 @@ Der Planer darf ausschließlich verwenden:
 - side-sicheres Plan-, Access- und Belief-Memory;
 - deterministische Match-, Turn- und StateVersion-Kontexte.
 
+Bei einer Live-Entscheidung prüft `buildAiDecisionInput` das eigene Deck
+gegen die Spielerseite und die erwarteten Matchdaten. Das gilt auch im
+Worker. Bei einem eigenen Eingabe-Builder übernimmt der Server die Prüfung.
+In `simulateAiGame` prüft `createSimulationInputBuilder` die beiden festen
+Decks einmal vor der Aktionsschleife. Die Deckstrategie verwendet in beiden
+Fällen das bereits geprüfte Deck.
+
+Der Planer berechnet die Fingerabdrücke von Regelkontext und kanonischem
+Aktionsaufruf beim Aufbau jeweils einmal. Beim Prüfen eines vorgelegten
+Plans oder eines Zugabschlusses kann er die Bindungen erneut abgleichen.
+
 Die Eingabe entsteht in `packages/ai/src/input-dto.ts`. Dort werden die
 Spielerseite geprüft und die beiden Aktionslisten aufgebaut. Bei identischen
 Quelllisten wird das geprüfte Ergebnis unabhängig kopiert. Unterschiedliche

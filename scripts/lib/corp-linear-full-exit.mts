@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 export function classifyFullExit(summary: {
   terminationKind: "game_result" | "runtime_failure" | "action_limit";
   winner: string;
-  replayOk: boolean;
+  replayOk: boolean | null;
   replayErrors: readonly unknown[];
   errors: readonly unknown[];
   runtimeFailures?: readonly { code: string }[];
 }) {
-  const replay = summary.replayOk && summary.replayErrors.length === 0;
+  const replay = summary.replayOk === true && summary.replayErrors.length === 0;
   if (!replay)
     return {
       termination: "replay_failure",

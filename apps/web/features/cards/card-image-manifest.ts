@@ -3,6 +3,7 @@ import type { CardLanguage } from "../settings/settings-model";
 import {
   localizedDeCardSkinData as localizedDeCardSkin,
   fullCardImageCollections,
+  systemIdentities,
 } from "@netgrid/runtime-data/browser-display-assets";
 
 export const LOCAL_CARD_IMAGE_VERSION = "2026-12-06-lossless-webp-assets-4";
@@ -109,7 +110,7 @@ export const GENERATED_CARD_IMAGES: Readonly<Record<string, string>> =
     ),
   ]);
 
-type FullCardImageEdition = { file: string; sha256: string };
+type FullCardImageEdition = { file: string; sha256: string; byteSize?: number };
 type FullCardImageDefinition = {
   cardId: CardDefinitionId;
   printingId: string;
@@ -182,10 +183,12 @@ export function hasFullCardImageEdition(
 }
 
 /** Complete faces already contain their frame, title, values and rules. */
-export function fullCardImageAsset(
+export function fullCardImageBinding(
   cardId: CardDefinitionId | undefined | null,
   language: CardLanguage,
-): { printingId: string; file: string; sha256: string } | undefined {
+):
+  | { printingId: string; file: string; sha256: string; byteSize?: number }
+  | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
   const registration = FULL_CARD_IMAGES_BY_ID.get(cardId),
     card = registration?.definition,
@@ -204,7 +207,19 @@ export function fullCardImageAsset(
     printingId: card.printingId,
     file: asset.file,
     sha256: asset.sha256,
+    ...(positiveSize(asset.byteSize) ? { byteSize: asset.byteSize } : {}),
   };
+}
+
+/** Client-facing identity and URL metadata retains its existing shape. */
+export function fullCardImageAsset(
+  cardId: CardDefinitionId | undefined | null,
+  language: CardLanguage,
+): { printingId: string; file: string; sha256: string } | undefined {
+  const binding = fullCardImageBinding(cardId, language);
+  if (!binding) return undefined;
+  const { printingId, file, sha256 } = binding;
+  return { printingId, file, sha256 };
 }
 
 /** Missing editions use English; invalid registered editions still fail closed. */
@@ -264,6 +279,65 @@ export function localizedDeCardImagePath(
   return LOCALIZED_DE_CARD_IMAGES[cardId];
 }
 
+function positiveSize(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+}
+
+type FixedCardImageAsset = {
+  printingId: string;
+  file: string;
+  sha256?: string;
+  byteSize?: number;
+};
+
+export function localizedDeCardImageAsset(
+  cardId: CardDefinitionId,
+): FixedCardImageAsset | undefined {
+  const card = (localizedDeCardSkin as LocalizedDeCardSkin).cards?.find(
+    (entry) => entry.cardId === cardId && entry.displayOnly === true,
+  );
+  if (
+    !card ||
+    typeof card.printingId !== "string" ||
+    !/^[a-z0-9_-]+$/.test(card.printingId) ||
+    card.rendered?.full !== `rendered/full/${card.printingId}.webp`
+  )
+    return undefined;
+  const { full, fullSha256, fullByteSize } = card.rendered;
+  return {
+    printingId: card.printingId,
+    file: full,
+    ...(typeof fullSha256 === "string" && /^[a-f0-9]{64}$/.test(fullSha256)
+      ? { sha256: fullSha256 }
+      : {}),
+    ...(positiveSize(fullByteSize) ? { byteSize: fullByteSize } : {}),
+  };
+}
+
+export function systemIdentityAsset(
+  cardId: CardDefinitionId,
+): FixedCardImageAsset | undefined {
+  const entry = GENERATED_CARD_IMAGE_ENTRIES.find(
+    ([id, , file]) => id === cardId && file.startsWith("generated-identities/"),
+  );
+  if (!entry) return undefined;
+  const identity = systemIdentities.find((item) => item.cardId === cardId);
+  if (
+    !identity ||
+    identity.printingId !== entry[1] ||
+    identity.file !== entry[2] ||
+    !/^[a-f0-9]{64}$/.test(identity.sha256) ||
+    !positiveSize(identity.byteSize)
+  )
+    return undefined;
+  return {
+    printingId: identity.printingId,
+    file: identity.file,
+    sha256: identity.sha256,
+    byteSize: identity.byteSize,
+  };
+}
+
 export function localizedDeCardTitle(
   cardId: CardDefinitionId | undefined | null,
 ): string | undefined {
@@ -282,6 +356,8 @@ type LocalizedDeCardSkin = {
     localizedTitle?: unknown;
     rendered?: {
       full?: unknown;
+      fullSha256?: unknown;
+      fullByteSize?: unknown;
     };
   }>;
 };

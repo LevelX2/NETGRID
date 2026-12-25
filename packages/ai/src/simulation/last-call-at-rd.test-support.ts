@@ -43,6 +43,7 @@ export function simulateStandardGame(params: {
   const corp = standardDeck(params.corpDeckId);
   const maxActions = params.maxActions ?? 480;
   return simulateAiGame({
+    replayPolicy: "always",
     seed: params.seed,
     ...(params.onApplied
       ? { diagnosticAppliedActionCapture: params.onApplied }

@@ -40,9 +40,10 @@ describe("SQLite game state codec", () => {
         state.stateVersion,
         123456,
       ];
-      state.aiTurnPlanRandomCounter = 1;
+      state.aiTurnPlanRandomCounter = 2;
       state.aiTurnPlanRandomDrawRecords = [
         { domain: "ai_turn_plan_selection", counter: 0, purpose: aiPurpose, value: 0.25 },
+        { domain: "ai_turn_plan_selection", counter: 1, purpose: aiPurpose, value: 0.75 },
       ];
       await storage.save(record);
       storage.close();
@@ -90,7 +91,7 @@ describe("SQLite game state codec", () => {
         purpose,
         state.randomDrawRecords[0]!.value,
       ]);
-      expect(stored.aiTurnPlanRandomDrawRecords).toEqual([[0, aiPurpose, 0.25]]);
+      expect(stored.aiTurnPlanRandomDrawRecords).toEqual([[0, aiPurpose, 0.25], [1, aiPurpose, 0.75]]);
       expect(stored).not.toHaveProperty("randomPurposes");
       const corruptionCases = [
         [
@@ -218,9 +219,9 @@ describe("SQLite game state codec", () => {
       );
 
       const sparseEngineState = structuredClone(state);
-      delete sparseEngineState.randomDrawRecords[0];
+      delete sparseEngineState.randomDrawRecords[state.randomCounter - 1];
       const sparseAiState = structuredClone(state);
-      delete sparseAiState.aiTurnPlanRandomDrawRecords![0];
+      delete sparseAiState.aiTurnPlanRandomDrawRecords![1];
       const invalidStates = [
         sparseEngineState,
         sparseAiState,
@@ -228,7 +229,7 @@ describe("SQLite game state codec", () => {
         {
           ...state,
           randomDrawRecords: state.randomDrawRecords.map((draw, index) =>
-            index === 0 ? { ...draw, purpose: aiPurpose } : draw,
+            index === state.randomCounter - 1 ? { ...draw, purpose: aiPurpose } : draw,
           ),
         },
       ];

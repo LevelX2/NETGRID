@@ -164,7 +164,7 @@ export function probeHistoricalEngineState(params: {
       const applied = applyRandomizedIceInstallSelection(branch, {
         kind: "engine_randomized_ice_install_selection",
         quote: quoted.quote,
-      });
+      }, { publicEventsMode: "latest" });
       if (!applied.ok)
         return {
           ...result,
@@ -198,7 +198,7 @@ export function probeHistoricalEngineState(params: {
         matchId: branch.matchId,
         side: params.actor,
         clientKnownStateVersion: branch.stateVersion,
-      });
+      }, { publicEventsMode: "latest" });
       if (!applied.ok)
         return {
           ...result,
@@ -209,7 +209,7 @@ export function probeHistoricalEngineState(params: {
       branch = applied.state;
       actionId = invocation.actionId;
     }
-    const view = getPlayerView(branch, params.actor);
+    const view = getPlayerView(branch, params.actor, { publicEventLimit: 0 });
     result.steps!.push({
       actionId,
       stateVersion: branch.stateVersion,

@@ -3,7 +3,6 @@ import type {
   AiDeckStrategyProfile,
   DeckStrategyScore,
 } from "./deck-doctrine-strategy";
-import { assertSemanticObjectSideSafe } from "./diagnostics/semantic-redaction";
 import type { StrategicIntentState } from "./strategic-intent-state";
 
 export const REMOTE_DOCTRINE_PROFILE_SCHEMA_VERSION =
@@ -154,7 +153,6 @@ export function buildRemoteDoctrineProfile(
         : []),
     ]),
   };
-  assertSemanticObjectSideSafe(result, "RemoteDoctrineProfile");
   return result;
 }
 

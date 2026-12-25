@@ -8,7 +8,6 @@ import {
   deckTemplates08Data as templatesData,
 } from "@netgrid/runtime-data/legacy-demo-decks";
 import {
-  assertDeckPayloadSafe,
   createDeckValidationIssue,
   createDeckSnapshot,
   validateDeckSnapshot,
@@ -51,7 +50,7 @@ const templates = templatesData.templates as DeckTemplate[];
 const snapshots = snapshotsData.snapshots as DeckSnapshot[];
 
 export function deckTemplatesResponse() {
-  return safeDeckPayload({
+  return deckSuccess({
     schemaVersion: templatesData.schemaVersion,
     cardPoolSnapshotId: templatesData.cardPoolSnapshotId,
     formatProfileId: templatesData.formatProfileId,
@@ -60,7 +59,7 @@ export function deckTemplatesResponse() {
 }
 
 export function deckSnapshotsResponse() {
-  return safeDeckPayload({
+  return deckSuccess({
     schemaVersion: snapshotsData.schemaVersion,
     cardPoolSnapshotId: snapshotsData.cardPoolSnapshotId,
     formatProfileId: snapshotsData.formatProfileId,
@@ -91,7 +90,7 @@ export function deckValidationResponse(
       (options.rulesFormatId ?? deckForValidation.formatProfileId),
   );
   if (!selectedProfile) {
-    return safeDeckPayload({
+    return deckSuccess({
       validation: {
         ok: false,
         errors: ["Deck format profile is not supported."],
@@ -111,7 +110,7 @@ export function deckValidationResponse(
   }
   const context = contextForProfile(selectedProfile, options.matchCardPool);
   const validation = validateEditableDeck(deckForValidation, context);
-  return safeDeckPayload({
+  return deckSuccess({
     validation,
     formats: validateClassicFormats(deck, {
       cardsById: availableCardsById(),
@@ -128,18 +127,7 @@ export function deckValidationResponse(
   });
 }
 
-function safeDeckPayload(payload: unknown) {
-  const safety = assertDeckPayloadSafe(payload);
-  if (!safety.ok)
-    return {
-      status: 500,
-      body: {
-        error: {
-          code: "deck_payload_unsafe",
-          message: "Deckantwort wurde aus Sicherheitsgründen blockiert.",
-        },
-      },
-    };
+function deckSuccess(payload: unknown) {
   return { status: 200, body: payload };
 }
 

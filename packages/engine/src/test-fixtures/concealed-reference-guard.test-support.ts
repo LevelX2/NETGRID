@@ -1,13 +1,8 @@
 import type { CardInstance, GameEvent, GameState } from "@netgrid/shared";
-import { UnsafeEventPayloadError } from "../view/surface-policy";
+import { UnsafeEventPayloadError } from "../game/view/surface-policy";
 
-/**
- * Last check before an event is published. Producers name concealed cards by
- * slot or public installation. A CardInstanceId of a card that one player
- * cannot identify would be a private reference, so the transition is refused
- * instead of repairing the payload. An event that publicly names the card's
- * definition, such as an expose, may bind that card.
- */
+/** Audit an event against the state immediately after its action.
+ * A later reveal or zone change would give the wrong visibility. */
 export function assertNoConcealedCardReference(
   state: GameState,
   event: GameEvent,

@@ -47,6 +47,7 @@ describe("full opening turn comparison", () => {
       proofs: Parameters<CorpTurnTrial["capture"]>[0][] = [],
       actions: string[] = [];
     const game = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       diagnosticAppliedActionCapture: (s) => actions.push(s.legalAction.type),
       corpTurnTrial: {
@@ -96,8 +97,9 @@ describe("full opening turn comparison", () => {
     );
   });
   it("keeps the original plan on a tie, even after an opposing trial", () => {
-    const baseline = simulateAiGame(config);
+    const baseline = simulateAiGame({ ...config, replayPolicy: "always" });
     const trial = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       corpTurnTrial: {
         evaluate: () => ({ score: 0, central: 0 }),
@@ -112,6 +114,7 @@ describe("full opening turn comparison", () => {
   it("keeps the scoring bill separate from the conditional ICE bill", () => {
     const receipts: CorpTurnInput[] = [];
     const game = simulateAiGame({
+      replayPolicy: "always",
       ...setup("55abe697b4dd9de286872ffe4378b5f8"),
       deckSnapshots: {
         corp: deck("standard_corp_universal_fast_advance"),
@@ -159,6 +162,7 @@ describe("full opening turn comparison", () => {
   ])("stops before using an uncertain continuation for %s", (seed, reason) => {
     expect(() =>
       simulateAiGame({
+        replayPolicy: "always",
         ...setup(seed!),
         corpTurnTrial: {
           evaluate() {
@@ -174,6 +178,7 @@ describe("full opening turn comparison", () => {
   it("requires a complete preview horizon", () => {
     expect(() =>
       simulateAiGame({
+        replayPolicy: "always",
         ...config,
         maxActions: 6,
         corpTurnTrial: {

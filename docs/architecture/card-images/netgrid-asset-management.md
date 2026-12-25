@@ -8,7 +8,22 @@ maßgeblich. Die private Bildsicherung ist eingerichtet. Der lokale
 [Paketgenerator für Spielbilder](../../runbooks/card-asset-packages.md)
 ist in `main` integriert. Die [lokale Synchronisierung](../../runbooks/card-asset-sync-local.md)
 und die Offline-Prüfung beider Bestände sind separat abgenommen.
-Die Einbindung in Anwendung und Auslieferung steht noch aus.
+Die lokale, ausdrücklich selektierte Einbindung der Entwicklungsverbraucher
+beschreibt das [Worktree-Runbook](../../runbooks/card-asset-workspaces.md).
+Die native Windows-Abnahme der Verbraucher ist am 25.12.2026 erfolgt
+und mit `9e36c702f8` lokal in `main` integriert. Dazu gehören zwei reale
+Next-Anwendungen in Firefox und automatische lokale Illustrationsentwürfe.
+Schritt 7 ist mit `c32a7470e8` integriert. Beide Bildbestände sind als
+unveränderliche Releases im öffentlichen Repository
+[LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets)
+veröffentlicht. Der getrennte anonyme Abruf mit leeren Speichern und die
+anschließende Offline-Prüfung aller 3.913 Bindungen sind bestanden.
+Die Auslieferungsumschaltung ab Schritt 8 steht aus.
+
+Der [Veröffentlichungsnachweis](../../runbooks/card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand)
+bindet beide Bestände an feste Repo-/Release-Tags, unabhängig bestätigte
+Index-SHA und geprüfte Archivbytes. Die privaten OneDrive-Sicherungen
+bleiben vom öffentlichen Abruf getrennt.
 
 ## Entscheidung und Umfang
 

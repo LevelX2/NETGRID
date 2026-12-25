@@ -862,17 +862,15 @@ function assertActionDispositions(
   registry: SidePlanRegistry,
   context: PlanSchedulerContext,
 ): void {
-  const dispositions = context.actionDispositions ?? [];
-  const knownActionIds = new Set(
-    context.actionCandidates.map((candidate) => candidate.actionId),
-  );
+  const dispositions = context.actionDispositions;
+  if (!dispositions?.length) return;
   const seen = new Set<string>();
   for (const entry of dispositions) {
     const dispositionCandidate = context.actionCandidates.find(
       (candidate) => candidate.actionId === entry.actionId,
     );
     const invalidReasons = [
-      ...(!knownActionIds.has(entry.actionId) ? ["unknown_action"] : []),
+      ...(!dispositionCandidate ? ["unknown_action"] : []),
       ...(seen.has(entry.actionId) ? ["duplicate_action"] : []),
       ...(!registry.modules.some(
         (module) => module.moduleId === entry.ownerModuleId,

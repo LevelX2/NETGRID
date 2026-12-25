@@ -460,29 +460,46 @@ export function randomContextFingerprint(
   return value >>> 0;
 }
 
+function validDrawAt(
+  record: unknown,
+  index: number,
+  domain: RandomDomain,
+): boolean {
+  return (
+    isRandomDrawRecord(record, domain) &&
+    record.counter === index &&
+    (domain !== "ai_turn_plan_selection" ||
+      ("domain" in record && record.domain === domain))
+  );
+}
+
+/** During play only the last draw binds the next counter. */
+export function isRandomCursor(
+  counter: unknown,
+  records: unknown,
+  domain: RandomDomain,
+): boolean {
+  return (
+    typeof counter === "number" &&
+    Number.isSafeInteger(counter) &&
+    counter >= 0 &&
+    counter < Number.MAX_SAFE_INTEGER &&
+    Array.isArray(records) &&
+    records.length === counter &&
+    (counter === 0 || validDrawAt(records[counter - 1], counter - 1, domain))
+  );
+}
+
+/** Loading and explicit diagnostics also validate the entire prefix. */
 export function isRandomHistory(
   counter: unknown,
   records: unknown,
   domain: RandomDomain,
 ): records is RandomDrawRecord[] {
-  if (
-    typeof counter !== "number" ||
-    !Number.isSafeInteger(counter) ||
-    counter < 0 ||
-    counter >= Number.MAX_SAFE_INTEGER ||
-    !Array.isArray(records) ||
-    records.length !== counter
-  )
+  if (!Array.isArray(records) || !isRandomCursor(counter, records, domain))
     return false;
-  for (let index = 0; index < records.length; index += 1) {
-    const record: unknown = records[index];
-    if (
-      !isRandomDrawRecord(record, domain) ||
-      record.counter !== index ||
-      (domain === "ai_turn_plan_selection" &&
-        (!("domain" in record) || record.domain !== "ai_turn_plan_selection"))
-    )
-      return false;
+  for (let index = 0; index < records.length - 1; index += 1) {
+    if (!validDrawAt(records[index], index, domain)) return false;
   }
   return true;
 }

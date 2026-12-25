@@ -18,6 +18,8 @@ import {
   LOCALIZED_DE_CARD_IMAGE_VERSION,
   fullCardImageAsset,
   hasFullCardImageEdition,
+  localizedDeCardImageAsset,
+  systemIdentityAsset,
 } from "./card-image-manifest";
 import type {
   CardImageSourcePreference,
@@ -74,8 +76,8 @@ export function localCardImageUrl(
       : undefined;
   }
   if (language === "de")
-    return `/api/card-images/${encodedCardId}?skin=de&v=${LOCALIZED_DE_CARD_IMAGE_VERSION}&source=${source}`;
-  return `/api/card-images/${encodedCardId}?v=${LOCAL_CARD_IMAGE_VERSION}&source=${source}`;
+    return `/api/card-images/${encodedCardId}?skin=de&v=${localizedDeCardImageAsset(cardId)?.sha256 ?? LOCALIZED_DE_CARD_IMAGE_VERSION}&source=${source}`;
+  return `/api/card-images/${encodedCardId}?v=${systemIdentityAsset(cardId)?.sha256 ?? LOCAL_CARD_IMAGE_VERSION}&source=${source}`;
 }
 
 export function withCardImageVariant(

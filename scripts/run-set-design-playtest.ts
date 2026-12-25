@@ -401,6 +401,7 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
         let summary: AiSimulationSummary;
         try {
           summary = simulate({
+            replayPolicy: "always",
             seed,
             matchId: binding.matchId,
             maxActions: assignment.maxActions,

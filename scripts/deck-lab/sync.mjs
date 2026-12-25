@@ -172,6 +172,10 @@ export function releaseSelection(db) {
       digest([result, players, turns]) === row.checksum,
       "lab_measurement_changed",
     );
+    if (row.purpose === "selfplay" && result.replayOk === null) {
+      skipped++;
+      continue;
+    }
     check(
       result.status === "finished" &&
         result.replayOk === true &&

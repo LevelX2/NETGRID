@@ -234,6 +234,10 @@ describe("zone-mutation", () => {
     expect(() =>
       setHostedOn(current, RUNNER_PROGRAM, "missing" as CardInstanceId),
     ).toThrow("Host-Karte fehlt.");
+    current.cardInstances[RUNNER_PROGRAM]!.hostedOn = RUNNER_PROGRAM;
+    expect(() => setHostedOn(current, CORP_ASSET, RUNNER_PROGRAM)).toThrow(
+      "Hosting-Zyklus ist nicht erlaubt.",
+    );
   });
 
   it("creates remotes and removes only empty inactive remotes", () => {

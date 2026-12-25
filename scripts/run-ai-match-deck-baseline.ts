@@ -326,7 +326,7 @@ function aggregateSummaries(summaries: AiSimulationSummary[]) {
     medianCorpAgendaPoints: median(corpAgendaPoints),
     averageActions: round(average(summaries.map((summary) => summary.actions))),
     averageTurns: round(average(summaries.map((summary) => summary.turns))),
-    replayFailures: summaries.filter((summary) => !summary.replayOk).length,
+    replayFailures: summaries.filter((summary) => summary.replayOk === false).length,
     gamesWithErrors: summaries.filter((summary) => summary.errors.length > 0)
       .length,
   };

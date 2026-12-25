@@ -186,7 +186,7 @@ function primitiveOnlyPayloadFamily(family: PayloadFamily): boolean {
   );
 }
 
-function assertPrimitivePayload(
+export function assertPrimitivePayload(
   payload: Record<string, unknown>,
   surfaceKind: SurfaceKind,
 ): void {

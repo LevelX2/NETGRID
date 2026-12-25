@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
+import { writeCardImageAtomically } from "../packages/card-images/src/full-card-encoding.ts";
 import { chromium } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -23,6 +26,8 @@ const repoRoot = path.resolve(
   "..",
 );
 const skinRoot = path.join(repoRoot, "data", "card-assets", "localized", "de");
+const access = cardAssetRenderAccess(repoRoot, { write: true });
+
 const cardsData = JSON.parse(
   await readFile(path.join(skinRoot, "cards.de.json"), "utf8"),
 );
@@ -79,7 +84,9 @@ for (const card of cards) {
   )
     throw Error(`Invalid localized card image paths: ${card.printingId}`);
 }
-await mkdir(path.join(skinRoot, "rendered", "full"), { recursive: true });
+await mkdir(access.output("data/card-assets/localized/de/rendered/full"), {
+  recursive: true,
+});
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({
@@ -87,7 +94,13 @@ try {
     deviceScaleFactor: 1,
   });
   for (const card of cards) {
-    const art = await readFile(path.join(skinRoot, card.art));
+    const art = await access.readArt(
+      path.join(skinRoot, card.art),
+      card.artGeneration.sha256,
+      undefined,
+      card.printingId,
+      "art",
+    );
     const render = {
       agenda: renderAgendaCardSvg,
       upgrade: renderUpgradeCardSvg,
@@ -116,11 +129,26 @@ try {
       },
       art,
     );
-    await writeCardFace(page, face, path.join(skinRoot, card.rendered.full));
+    const destination = access.output(
+      "data/card-assets/localized/de/" + card.rendered.full,
+    );
+    await writeCardFace(page, face, destination);
+    if (access.workspace.mode === "draft") {
+      const bytes = await readFile(destination);
+      card.rendered.fullSha256 = createHash("sha256")
+        .update(bytes)
+        .digest("hex");
+      card.rendered.fullByteSize = bytes.length;
+    }
     console.log(
       `${card.cardId}: ${face.layout.ruleFont}px, complete German ${card.type} text`,
     );
   }
+  if (access.workspace.mode === "draft")
+    await writeCardImageAtomically(
+      access.textOutput("data/card-assets/localized/de/cards.de.json"),
+      Buffer.from(JSON.stringify(cardsData, null, 2) + "\n"),
+    );
 } finally {
   await browser.close();
 }
