@@ -3,15 +3,8 @@
   "status": "complete",
   "imageFormat": "full_card",
   "assetDirectory": "generated-corporation-nodes",
-  "languages": [
-    "en",
-    "fr"
-  ],
-  "sourceSetIds": [
-    "originalset-v1",
-    "proteus",
-    "classic"
-  ],
+  "languages": ["en", "fr"],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "35299e20958b8121223a07adfa3a24d8899a0abc61ea7860294ae0cac89ced77",
@@ -28,9 +21,7 @@
       },
       "printedSpecSHA256": "a0ba1f32a1732d06d4cd9632b7eadf2c45cf4d2011868eaf93adca2d00374ba5",
       "rulesTextSHA256": "4f1d33ddbaebc22e6576c52a61de03b9e95cb9bb948db008684fbf9ee2b1e93e",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -58,11 +49,13 @@
           "bottom": 939.93,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 518074
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-fr-f4b9a8d13f46361f.webp",
-        "sha256": "f4b9a8d13f46361f76a7797a7b63697e22b249e6f80816846f9d2d3f3cfdabf2"
+        "sha256": "f4b9a8d13f46361f76a7797a7b63697e22b249e6f80816846f9d2d3f3cfdabf2",
+        "byteSize": 512448
       }
     },
     {
@@ -77,9 +70,7 @@
       },
       "printedSpecSHA256": "a3d3ec1ccb99e6129d97608c9d2e19bec24926af313644e01e2c137bc5a03e5f",
       "rulesTextSHA256": "999f0c7aa7866c99881185055a96543e43ccaf82c1a8c6d69aa2497e21d19b03",
-      "subtypes": [
-        "advertisement"
-      ],
+      "subtypes": ["advertisement"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -107,11 +98,13 @@
           "bottom": 968.3199999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 328504
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_309_bbs-whispering-campaign-fr-d8abb6e2e04f3d5c.webp",
-        "sha256": "d8abb6e2e04f3d5ccc095ef941113745974df25bd279aae9eb08a9c09a3d2ed9"
+        "sha256": "d8abb6e2e04f3d5ccc095ef941113745974df25bd279aae9eb08a9c09a3d2ed9",
+        "byteSize": 340816
       }
     },
     {
@@ -126,9 +119,7 @@
       },
       "printedSpecSHA256": "8989fac9010dec8d4b63ab1799e68b95bba6d8925d5901dc57b1a4c5b543db48",
       "rulesTextSHA256": "2575473b933cef7109ec022efbd766fba78aa7eab6757b402f9c878c8cb938d6",
-      "subtypes": [
-        "ai"
-      ],
+      "subtypes": ["ai"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -156,11 +147,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 431252
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_310_blood-cat-fr-b6b8a1d3aa7b64d2.webp",
-        "sha256": "b6b8a1d3aa7b64d2822bc1941f9b9f87b02834f74a3fe264961d61201c27304b"
+        "sha256": "b6b8a1d3aa7b64d2822bc1941f9b9f87b02834f74a3fe264961d61201c27304b",
+        "byteSize": 433276
       }
     },
     {
@@ -175,10 +168,7 @@
       },
       "printedSpecSHA256": "6c7e8bcb241a95a972a92e00bef3e4db3cd9fe560860f7453712b5ff9bd71b8d",
       "rulesTextSHA256": "e6d44a9859a546c535c0e7d0a7fe095e4614eca3f0ebb94a7f91792a07f578e1",
-      "subtypes": [
-        "advertisement",
-        "gray ops"
-      ],
+      "subtypes": ["advertisement", "gray ops"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -206,11 +196,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 580498
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_311_braindance-campaign-fr-22f6e04fce93e77b.webp",
-        "sha256": "22f6e04fce93e77bf78b6b868c4649e992e119449db7bc54fe88b21a6c5e163e"
+        "sha256": "22f6e04fce93e77bf78b6b868c4649e992e119449db7bc54fe88b21a6c5e163e",
+        "byteSize": 578842
       }
     },
     {
@@ -225,9 +217,7 @@
       },
       "printedSpecSHA256": "85b9f4ae491ffb9390a1e1b699096a01ecb7e7970bd63a095fa9a7efa28306f1",
       "rulesTextSHA256": "2be9e34bdfcfa6ef1b36061afd1173aa5d3376a7f5349a5729b4a9fb7d13286f",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -255,11 +245,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 471174
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_312_chicago-branch-fr-70e2efbda496d639.webp",
-        "sha256": "70e2efbda496d639af578b00a884624fa69363483d340bc9637c97848cc73e3d"
+        "sha256": "70e2efbda496d639af578b00a884624fa69363483d340bc9637c97848cc73e3d",
+        "byteSize": 470764
       }
     },
     {
@@ -274,9 +266,7 @@
       },
       "printedSpecSHA256": "ba34b59153bfa76d42cc39dfa5748470326ad5cc75d4d874b988d2b01af3fb48",
       "rulesTextSHA256": "e2426568fc844fdd22750086307038e0fb045b70b1b5cc0c3245c04a21d4c6a0",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -304,11 +294,13 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 634430
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-fr-53199af0739a2767.webp",
-        "sha256": "53199af0739a2767c599d699bca01cb236a077a1d2cdeb014c41a0ac223ed388"
+        "sha256": "53199af0739a2767c599d699bca01cb236a077a1d2cdeb014c41a0ac223ed388",
+        "byteSize": 629416
       }
     },
     {
@@ -323,9 +315,7 @@
       },
       "printedSpecSHA256": "beb36153d65cfee9444fc347fc77c38e867cc337fc1169437356dbc2d1be4b00",
       "rulesTextSHA256": "a321510b4aecec31fa5847d7f0ffc2c11f64a200dc5723099580bcfb683e7b6a",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -353,11 +343,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 423288
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_314_corporate-negotiating-center-fr-da025d551b60f7cd.webp",
-        "sha256": "da025d551b60f7cde5fa7df1abe4f381c432904cea1498de03b45f8260bae8a3"
+        "sha256": "da025d551b60f7cde5fa7df1abe4f381c432904cea1498de03b45f8260bae8a3",
+        "byteSize": 421680
       }
     },
     {
@@ -372,9 +364,7 @@
       },
       "printedSpecSHA256": "36bc613cf050097c281d9c738973096a6a4130dde7f34ed2de75802c64978810",
       "rulesTextSHA256": "6b4a4913481bbae5b5a59a5137a3c2e0b15efa201c38d0fc699c25e2d204500e",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -402,11 +392,13 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 534444
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-fr-becdad32d229564e.webp",
-        "sha256": "becdad32d229564e83566f8cd1dc4e930d6b69313db9b5ecf7706793980fe836"
+        "sha256": "becdad32d229564e83566f8cd1dc4e930d6b69313db9b5ecf7706793980fe836",
+        "byteSize": 528474
       }
     },
     {
@@ -449,11 +441,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 494752
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_316_cowboy-sysop-fr-0ed2b927fa0beb2d.webp",
-        "sha256": "0ed2b927fa0beb2df1757a8936674645bba1aad26d9b9d343759422a3ee95b31"
+        "sha256": "0ed2b927fa0beb2df1757a8936674645bba1aad26d9b9d343759422a3ee95b31",
+        "byteSize": 493846
       }
     },
     {
@@ -496,11 +490,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 507280
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_317_data-masons-fr-572e1be1a48f2a44.webp",
-        "sha256": "572e1be1a48f2a44aea31b6d288c18edfb57a0443a4b4222fb8ec1fc2b5646e8"
+        "sha256": "572e1be1a48f2a44aea31b6d288c18edfb57a0443a4b4222fb8ec1fc2b5646e8",
+        "byteSize": 500666
       }
     },
     {
@@ -515,9 +511,7 @@
       },
       "printedSpecSHA256": "118193b264824304133b9cf1ac74dd7d0e77aa207fd622a41fc4625a4bfae048",
       "rulesTextSHA256": "989a74878187d54280443d96182d1861fd8d7417929a2ddb40efc76c0034250c",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -545,11 +539,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 539198
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-2dab9d7f5f0390ab.webp",
-        "sha256": "2dab9d7f5f0390abd420648602630d6f57b706a4c636bcde8727971836c1fb18"
+        "sha256": "2dab9d7f5f0390abd420648602630d6f57b706a4c636bcde8727971836c1fb18",
+        "byteSize": 534566
       }
     },
     {
@@ -592,11 +588,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 279170
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_319_disinfectant-inc-fr-384d3c0654476fb9.webp",
-        "sha256": "384d3c0654476fb904b15671b093a4f8b728445a4017954f189b443163ea6072"
+        "sha256": "384d3c0654476fb904b15671b093a4f8b728445a4017954f189b443163ea6072",
+        "byteSize": 280766
       }
     },
     {
@@ -639,11 +637,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 287222
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_320_encoder-inc-fr-65c57021a269ef56.webp",
-        "sha256": "65c57021a269ef56a2d4520f130c312789b17d5fd08aad8d6960fc375d6ebb6f"
+        "sha256": "65c57021a269ef56a2d4520f130c312789b17d5fd08aad8d6960fc375d6ebb6f",
+        "byteSize": 301696
       }
     },
     {
@@ -686,11 +686,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 468590
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_321_esa-contract-fr-1f95c64f06e77b82.webp",
-        "sha256": "1f95c64f06e77b825314df80b4462297261a985f93f883862e67462e4ac8722f"
+        "sha256": "1f95c64f06e77b825314df80b4462297261a985f93f883862e67462e4ac8722f",
+        "byteSize": 468494
       }
     },
     {
@@ -733,11 +735,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 515702
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-fr-4a94b404f89f281b.webp",
-        "sha256": "4a94b404f89f281b5a2bafdce74e26fbec56580ef52e0e1b3cdce907b518bb83"
+        "sha256": "4a94b404f89f281b5a2bafdce74e26fbec56580ef52e0e1b3cdce907b518bb83",
+        "byteSize": 511742
       }
     },
     {
@@ -752,10 +756,7 @@
       },
       "printedSpecSHA256": "616b579dcd67628968c232b62aa8032aecb58339521c73afd962d576a05b8148",
       "rulesTextSHA256": "863040cd7be8a8423eefc198c99c0c012502c1361579cf2f5fea0ddbe9c9b14d",
-      "subtypes": [
-        "ai",
-        "ambush"
-      ],
+      "subtypes": ["ai", "ambush"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -783,11 +784,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 449816
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_323_experimental-ai-fr-b2ce4174234fee4f.webp",
-        "sha256": "b2ce4174234fee4f1651c40d9d2dc0fa775b3cc9fe38cfbb84be5bc841411db7"
+        "sha256": "b2ce4174234fee4f1651c40d9d2dc0fa775b3cc9fe38cfbb84be5bc841411db7",
+        "byteSize": 453014
       }
     },
     {
@@ -830,11 +833,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 518986
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_324_fortress-architects-fr-277407992caf8dfa.webp",
-        "sha256": "277407992caf8dfa376a2e17efcce82fed0e146883a1294283dd46cc0d99d14b"
+        "sha256": "277407992caf8dfa376a2e17efcce82fed0e146883a1294283dd46cc0d99d14b",
+        "byteSize": 523074
       }
     },
     {
@@ -849,9 +854,7 @@
       },
       "printedSpecSHA256": "5995242522e1b02fccc4ba271222ea9d26ea5254450a704ff327daab14be4575",
       "rulesTextSHA256": "a70d88f39ca6b5beedc78364d12b8107377c059192ccbaaf1e8b9bdbefc72644",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -879,11 +882,13 @@
           "bottom": 968.3199999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 530368
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_325_hacker-tracker-central-fr-c54baac85c3e7e29.webp",
-        "sha256": "c54baac85c3e7e29d6428e68a13c4f28a2f4d3a96129953ede1010f39d7b7b52"
+        "sha256": "c54baac85c3e7e29d6428e68a13c4f28a2f4d3a96129953ede1010f39d7b7b52",
+        "byteSize": 530210
       }
     },
     {
@@ -898,9 +903,7 @@
       },
       "printedSpecSHA256": "58a836b018ad0718a0640ab21c431f7ffa00289720232cbc8a8659ed4926075c",
       "rulesTextSHA256": "f28c4326eecdc791a3209e368ecb2971aa5a5d7c249904ec3d06d4f09465c8f6",
-      "subtypes": [
-        "advertisement"
-      ],
+      "subtypes": ["advertisement"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -928,11 +931,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 483418
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_326_holovid-campaign-fr-e1ea1ff735cb048d.webp",
-        "sha256": "e1ea1ff735cb048df045e14fd8168b462f7c842c927678912117a93e0263ce49"
+        "sha256": "e1ea1ff735cb048df045e14fd8168b462f7c842c927678912117a93e0263ce49",
+        "byteSize": 479912
       }
     },
     {
@@ -947,9 +952,7 @@
       },
       "printedSpecSHA256": "4d3b1a277e22268f5b2b019f3fc25189fa41816b510108c1580528eac94f77ae",
       "rulesTextSHA256": "f7b568873e01e857e2a2e032d95907c81584ba65e2d2d8270049972a74079c40",
-      "subtypes": [
-        "black ops"
-      ],
+      "subtypes": ["black ops"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -977,11 +980,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 558010
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_327_i-got-a-rock-fr-5d36ad3092db6b3b.webp",
-        "sha256": "5d36ad3092db6b3b2bac468e9af88733d957b9acd654df914933536e02d49815"
+        "sha256": "5d36ad3092db6b3b2bac468e9af88733d957b9acd654df914933536e02d49815",
+        "byteSize": 561450
       }
     },
     {
@@ -996,9 +1001,7 @@
       },
       "printedSpecSHA256": "c3206905ce6cb8e45fd74fcf7ef45affbb1bcbff3b4c1ceb0a0f44c8f8bd409e",
       "rulesTextSHA256": "9aec9d57f409078f6838ec90daab3d1fb26523c52e511b34049129b58c2cbcef",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1026,11 +1029,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 460078
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_328_information-laundering-fr-d00a01c99b7e3f26.webp",
-        "sha256": "d00a01c99b7e3f26a30a1d3840ae12e4cc12601968d7fc8a0f4e6a97d13c1b7a"
+        "sha256": "d00a01c99b7e3f26a30a1d3840ae12e4cc12601968d7fc8a0f4e6a97d13c1b7a",
+        "byteSize": 458104
       }
     },
     {
@@ -1045,9 +1050,7 @@
       },
       "printedSpecSHA256": "7b09aeb746ec497b4b974cf9fe735cfba18ba09904446009d84af64617dd7a5b",
       "rulesTextSHA256": "3372f7f04353b91ae177fbb5250072ed6ac23c4f1465e1d34e200e316d78b27d",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1075,11 +1078,13 @@
           "bottom": 973.2,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 451222
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_329_investment-firm-fr-c4102fbeb4ad06ee.webp",
-        "sha256": "c4102fbeb4ad06ee9c7871a9248d8c485de38e8660af58d2a6eb99100719e9e0"
+        "sha256": "c4102fbeb4ad06ee9c7871a9248d8c485de38e8660af58d2a6eb99100719e9e0",
+        "byteSize": 455682
       }
     },
     {
@@ -1094,9 +1099,7 @@
       },
       "printedSpecSHA256": "7b7b9145fd531bc342484ea1eadc8d0f32372f44d83479c7e5a98a673bd6a0f6",
       "rulesTextSHA256": "9660e2cb9a957c7d3dd7bfdd824c577906a32461a4d10f50036df543acd84eed",
-      "subtypes": [
-        "ai"
-      ],
+      "subtypes": ["ai"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1124,11 +1127,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 484836
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_330_krumz-fr-83b69e863a810328.webp",
-        "sha256": "83b69e863a810328021f776dfbcd41e5925430dd657fac3cd29c402ed4cc44b7"
+        "sha256": "83b69e863a810328021f776dfbcd41e5925430dd657fac3cd29c402ed4cc44b7",
+        "byteSize": 500624
       }
     },
     {
@@ -1143,10 +1148,7 @@
       },
       "printedSpecSHA256": "4002031243535c25ed3ff2519e9105384a7573ac4c21d96336ecf5be9d0b222b",
       "rulesTextSHA256": "7b5925c2415f35ceb0cdb0bbe35fb433d1a2ae11f3964ae99a98d546f8c1c433",
-      "subtypes": [
-        "ai",
-        "unique"
-      ],
+      "subtypes": ["ai", "unique"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1174,11 +1176,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 311820
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_331_nevinyrral-fr-606adef96605f7f4.webp",
-        "sha256": "606adef96605f7f4f62ef9070ee2217b3d5cf8d254d707647c91220fc070bcac"
+        "sha256": "606adef96605f7f4f62ef9070ee2217b3d5cf8d254d707647c91220fc070bcac",
+        "byteSize": 313266
       }
     },
     {
@@ -1221,11 +1225,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 444246
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_332_newsgroup-taunting-fr-cb24a3cc3a29ffd3.webp",
-        "sha256": "cb24a3cc3a29ffd3c9b1915a532e3bd44480d89d7db3bc3be5f1cbeea4ddcaed"
+        "sha256": "cb24a3cc3a29ffd3c9b1915a532e3bd44480d89d7db3bc3be5f1cbeea4ddcaed",
+        "byteSize": 445820
       }
     },
     {
@@ -1240,9 +1246,7 @@
       },
       "printedSpecSHA256": "bd1d36f2d9539902a14905ab48a3d741a871f689de1d4519646b186701de03aa",
       "rulesTextSHA256": "21ca11b5a886eeee27a2e0e37e959ae0b5677da1b29e421c67e48b4a1245ba54",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1270,11 +1274,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 194860
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_333_omniscience-foundation-fr-9d4a8fdcb444a696.webp",
-        "sha256": "9d4a8fdcb444a696b87923a0ea0ceacba5a21ba3db19f3379e33ff1f8d31f2ec"
+        "sha256": "9d4a8fdcb444a696b87923a0ea0ceacba5a21ba3db19f3379e33ff1f8d31f2ec",
+        "byteSize": 193942
       }
     },
     {
@@ -1289,9 +1295,7 @@
       },
       "printedSpecSHA256": "6e5006461c3370e85a6fa53d6de31d3dec6ef32f39d3d48b7a2d0d271c8fc445",
       "rulesTextSHA256": "5bf275c4c8f6e633f8b8857508ab4ab14cbb53c4460cdb2ed33d49b96286d0f1",
-      "subtypes": [
-        "ai"
-      ],
+      "subtypes": ["ai"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1319,11 +1323,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 493750
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_334_pacifica-regional-ai-fr-02779d03da5aee1c.webp",
-        "sha256": "02779d03da5aee1cebf9ace9eea90fe122d620c42835d736b8b36bc15d599540"
+        "sha256": "02779d03da5aee1cebf9ace9eea90fe122d620c42835d736b8b36bc15d599540",
+        "byteSize": 489258
       }
     },
     {
@@ -1338,9 +1344,7 @@
       },
       "printedSpecSHA256": "ee6d03a1453c31595c0fc995d0a93557a78315759b29be9b8fde90f36dbb9c5f",
       "rulesTextSHA256": "5c70137601a7e5a003b264e306ffbc11ff020977722b99b04f6cf94280e1949e",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1368,11 +1372,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 439846
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_335_remote-facility-fr-d1ef59f93685badc.webp",
-        "sha256": "d1ef59f93685badc432647a7116f675672e36f176c2e52294bc1333a083743c2"
+        "sha256": "d1ef59f93685badc432647a7116f675672e36f176c2e52294bc1333a083743c2",
+        "byteSize": 434580
       }
     },
     {
@@ -1387,9 +1393,7 @@
       },
       "printedSpecSHA256": "c913eba6e8cc898c1e1615ce4428c39ba1bdcbeeafff14430b398d095d6a0cba",
       "rulesTextSHA256": "bd82a5f29d30c6c2529c6edfd158be4aa74a0a714ee9b7cbcc36537678e76f86",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1417,11 +1421,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 524922
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_336_rescheduler-fr-2feffa787c332c64.webp",
-        "sha256": "2feffa787c332c64f229bb943a958ca6285c3ff9d1fb2944c380dcd0be52f33f"
+        "sha256": "2feffa787c332c64f229bb943a958ca6285c3ff9d1fb2944c380dcd0be52f33f",
+        "byteSize": 525900
       }
     },
     {
@@ -1436,9 +1442,7 @@
       },
       "printedSpecSHA256": "c7b7e3fe74eb056fd411780a386748dcf2104888fd2f2dc83aa53ee5d3cb4ac4",
       "rulesTextSHA256": "62612dd9803366b54630a813395da8856fd7960fffcd9b51220e6852ee9db41e",
-      "subtypes": [
-        "advertisement"
-      ],
+      "subtypes": ["advertisement"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1466,11 +1470,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 535856
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_337_rockerboy-promotion-fr-84934171020616d6.webp",
-        "sha256": "84934171020616d685699842f59190794ee8d649b1c27dd5d319ec88d415421a"
+        "sha256": "84934171020616d685699842f59190794ee8d649b1c27dd5d319ec88d415421a",
+        "byteSize": 531158
       }
     },
     {
@@ -1485,9 +1491,7 @@
       },
       "printedSpecSHA256": "80eb6ed19ef7f7ca3029420e02019fcc1205224db2dba32c48f53cbff6c3445f",
       "rulesTextSHA256": "8cc89c260b6444965bc72f6b3ee4210409b16bff3cc36fd1ab209a5f19ecdb53",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1515,11 +1519,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 500620
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_338_rustbelt-hq-branch-fr-29f13a72d1b73a23.webp",
-        "sha256": "29f13a72d1b73a23d1ff1ed572f983568026ad5a851a072850989fe40c1f5e99"
+        "sha256": "29f13a72d1b73a23d1ff1ed572f983568026ad5a851a072850989fe40c1f5e99",
+        "byteSize": 501462
       }
     },
     {
@@ -1534,10 +1540,7 @@
       },
       "printedSpecSHA256": "c42b2be9301b98e9df59506ec1ad4691d76779b4db9c01d74dfd6c4190fcce01",
       "rulesTextSHA256": "f18d4ff8c9aee92a02e0b9d64b53fa6fcffa62d82cdc447aa2b4208700c7c58c",
-      "subtypes": [
-        "black ops",
-        "random"
-      ],
+      "subtypes": ["black ops", "random"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1565,11 +1568,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 461620
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_339_schlaghund-fr-99fa84fbc3980cef.webp",
-        "sha256": "99fa84fbc3980cef8d8c66d4eb1807120da42a894121f2f76723e1370179ba53"
+        "sha256": "99fa84fbc3980cef8d8c66d4eb1807120da42a894121f2f76723e1370179ba53",
+        "byteSize": 463172
       }
     },
     {
@@ -1584,9 +1589,7 @@
       },
       "printedSpecSHA256": "47230d56c7ddd21c5d164f743aa11f60f7f65700b914fc7dc9942ecc1125bf32",
       "rulesTextSHA256": "4630ae5956b3cc39d3a07bc45bd27408e5f0be66310aa32b34e88905fcda082c",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1614,11 +1617,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 467920
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_340_setup-fr-084598741ea5f89b.webp",
-        "sha256": "084598741ea5f89b116f4cddfff0e80ca93b8f740f3a39b7428d94dc450fd08a"
+        "sha256": "084598741ea5f89b116f4cddfff0e80ca93b8f740f3a39b7428d94dc450fd08a",
+        "byteSize": 471028
       }
     },
     {
@@ -1661,11 +1666,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 491442
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_341_skalderviken-sa-beta-test-site-fr-2b0019c79d62b575.webp",
-        "sha256": "2b0019c79d62b575a812d652de089e9f2a978c9983ed7415fcd93dde8c71847b"
+        "sha256": "2b0019c79d62b575a812d652de089e9f2a978c9983ed7415fcd93dde8c71847b",
+        "byteSize": 493440
       }
     },
     {
@@ -1708,11 +1715,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 448266
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_342_solo-squad-fr-1cf80af799b9c197.webp",
-        "sha256": "1cf80af799b9c197ebba2606b46f35de42990fce21f294d0ee7e598e9a3f8eae"
+        "sha256": "1cf80af799b9c197ebba2606b46f35de42990fce21f294d0ee7e598e9a3f8eae",
+        "byteSize": 450718
       }
     },
     {
@@ -1727,9 +1736,7 @@
       },
       "printedSpecSHA256": "744ca8623ff2b1ce75a65fd3a8999ecb64d9dfe27d8c02a41c699f9b7385c423",
       "rulesTextSHA256": "0840a256fe4911d8d059786c3015929edabcea6aa05ae63d1be4605cd8a8ce00",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1757,11 +1764,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 527968
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_343_south-african-mining-corp-fr-943cc308354abd6d.webp",
-        "sha256": "943cc308354abd6dac800d3bd9d3c281673b7ca945b048f1fa266782508e2ff5"
+        "sha256": "943cc308354abd6dac800d3bd9d3c281673b7ca945b048f1fa266782508e2ff5",
+        "byteSize": 528876
       }
     },
     {
@@ -1776,9 +1785,7 @@
       },
       "printedSpecSHA256": "62442484b03113d453ac26fde223788f0f121f67662180f5a5f5d89286f2f8ea",
       "rulesTextSHA256": "c0057deeb73c612457a2ecf8ed64ce356f61ad37ea37b956d73b266bcb798acf",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1806,11 +1813,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 537650
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-a87121c827d8b1b5.webp",
-        "sha256": "a87121c827d8b1b5a50713db55b4de3f42ffa97b5a3793d156dc3b54854dc37b"
+        "sha256": "a87121c827d8b1b5a50713db55b4de3f42ffa97b5a3793d156dc3b54854dc37b",
+        "byteSize": 531356
       }
     },
     {
@@ -1825,9 +1834,7 @@
       },
       "printedSpecSHA256": "ef38877d3657bb77f486a0df94143212e9267436357400f34605306571f12b97",
       "rulesTextSHA256": "188b08b96f5738d3f029fd9cfd19c46fbd8970d9aa7aabda3a7d6a17bf1683c5",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1855,11 +1862,13 @@
           "bottom": 954.8899999999996,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 264280
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_345_trap-fr-d6deb139ebbd789e.webp",
-        "sha256": "d6deb139ebbd789efc75d67f200b596b578bea853f87c5a5a92280d4c3498be6"
+        "sha256": "d6deb139ebbd789efc75d67f200b596b578bea853f87c5a5a92280d4c3498be6",
+        "byteSize": 276930
       }
     },
     {
@@ -1874,9 +1883,7 @@
       },
       "printedSpecSHA256": "c237893227ebc3c0761d5c9df7045c748174704a35d87595c46b697200757ead",
       "rulesTextSHA256": "a7472a3feeae123af5ca82fca0888e8f164d73398917b3488f34178232a84076",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -1904,11 +1911,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 433214
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_346_vacant-soulkiller-fr-90ab6baa2c881615.webp",
-        "sha256": "90ab6baa2c8816159e18eba2eeaf756981560d0a7a1c3e097eb627360c7c9136"
+        "sha256": "90ab6baa2c8816159e18eba2eeaf756981560d0a7a1c3e097eb627360c7c9136",
+        "byteSize": 435046
       }
     },
     {
@@ -1951,11 +1960,13 @@
           "bottom": 942.4600000000002,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 491968
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-fr-52b377eed303dfc7.webp",
-        "sha256": "52b377eed303dfc776581b42e6967294ebe5f9e99eee8878953e33d9bf0b8f1a"
+        "sha256": "52b377eed303dfc776581b42e6967294ebe5f9e99eee8878953e33d9bf0b8f1a",
+        "byteSize": 487522
       }
     },
     {
@@ -1970,9 +1981,7 @@
       },
       "printedSpecSHA256": "68c8c3267ca43c7e7d5bc7f093151fdcd711fd5ac0f2fcd49a0a03ee9c5902c2",
       "rulesTextSHA256": "12fc00a583ff0d447393a29a3dc57040c2882127be4db2054ad8c5f50b94b72a",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2000,11 +2009,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 317802
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_v1_348_virus-test-site-fr-53520a6fdbcf95cf.webp",
-        "sha256": "53520a6fdbcf95cfe1b22c24df0d1cf6fc84a46dbcce009c328f4ecaa315379d"
+        "sha256": "53520a6fdbcf95cfe1b22c24df0d1cf6fc84a46dbcce009c328f4ecaa315379d",
+        "byteSize": 328748
       }
     },
     {
@@ -2019,11 +2030,7 @@
       },
       "printedSpecSHA256": "5f6f96d0d063002406902d7fccd95314712bfc26b13bd15325f4ddddae755b24",
       "rulesTextSHA256": "1d3c3805b8c598e0390d5490bd52ef14fbd5123ef8e16c1411cb9cea7d6eeb0c",
-      "subtypes": [
-        "ambush",
-        "node",
-        "virus"
-      ],
+      "subtypes": ["ambush", "node", "virus"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2051,11 +2058,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 214416
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-fr-11567cbe4c8fb9a9.webp",
-        "sha256": "11567cbe4c8fb9a9e7db56c2dbd8ca58488af45d7e4a5d71e8404318e84d0cd0"
+        "sha256": "11567cbe4c8fb9a9e7db56c2dbd8ca58488af45d7e4a5d71e8404318e84d0cd0",
+        "byteSize": 213018
       }
     },
     {
@@ -2070,10 +2079,7 @@
       },
       "printedSpecSHA256": "b78fd777e813cc320e496305c1edcb8b4ea2ac090e49ee034d701d1f531cf8d4",
       "rulesTextSHA256": "6a33c45b5ef91060eed512343f9634329328c46ceda802e05da64b851e4918da",
-      "subtypes": [
-        "asset",
-        "node"
-      ],
+      "subtypes": ["asset", "node"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2101,11 +2107,13 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 494146
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-fr-c1f46471a7f6c6e1.webp",
-        "sha256": "c1f46471a7f6c6e1fe273c885a410aa5501cfbee7effdbbf260ae9165eace44a"
+        "sha256": "c1f46471a7f6c6e1fe273c885a410aa5501cfbee7effdbbf260ae9165eace44a",
+        "byteSize": 488814
       }
     },
     {
@@ -2120,10 +2128,7 @@
       },
       "printedSpecSHA256": "5e5237b39e5c2c9c8502e661c3745f6bf4d8f1067b4725b76b7dfe64a721a98f",
       "rulesTextSHA256": "cddf99c043c30ee297a2e01a257276161e865ccb7500db63621082d31d2c1843",
-      "subtypes": [
-        "asset",
-        "node"
-      ],
+      "subtypes": ["asset", "node"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2151,11 +2156,13 @@
           "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 524094
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-fr-3e6ba6d77b72a3fd.webp",
-        "sha256": "3e6ba6d77b72a3fd624ba2f01fe38bd4daaedbfa6036ee26c0b03ddcad01dca7"
+        "sha256": "3e6ba6d77b72a3fd624ba2f01fe38bd4daaedbfa6036ee26c0b03ddcad01dca7",
+        "byteSize": 516408
       }
     },
     {
@@ -2170,11 +2177,7 @@
       },
       "printedSpecSHA256": "7dbe1822dd9787edac8751c22ff28632d1716135aa634efb9b0e5222f29eb348",
       "rulesTextSHA256": "6186a712a2d6f153de7a1370af6965224ce388c3975915005ae127831fb82603",
-      "subtypes": [
-        "ambush",
-        "node",
-        "virus"
-      ],
+      "subtypes": ["ambush", "node", "virus"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2202,11 +2205,13 @@
           "bottom": 937.9299999999997,
           "limit": 977,
           "lineCount": 11
-        }
+        },
+        "byteSize": 378178
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-fr-0122a75d58129a3c.webp",
-        "sha256": "0122a75d58129a3ce080fbd4e7c4634404bbfcd7a50796e3182b6b8467fb1838"
+        "sha256": "0122a75d58129a3ce080fbd4e7c4634404bbfcd7a50796e3182b6b8467fb1838",
+        "byteSize": 478878
       }
     },
     {
@@ -2221,9 +2226,7 @@
       },
       "printedSpecSHA256": "4cf30f727be953df0aeea8d226b8ab5ad1da17a8e385a0a838eae6eaac51603a",
       "rulesTextSHA256": "f7b2e9980daaf488be3b92f61b5fc5ed58af2df2b223eeba02d62606c12ea695",
-      "subtypes": [
-        "node"
-      ],
+      "subtypes": ["node"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2251,11 +2254,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 560288
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-fr-39b405543c2fe1dc.webp",
-        "sha256": "39b405543c2fe1dcd0ecae3189780b9cc7dc00c9c989fbfbaacd12a0b8a16bfb"
+        "sha256": "39b405543c2fe1dcd0ecae3189780b9cc7dc00c9c989fbfbaacd12a0b8a16bfb",
+        "byteSize": 564450
       }
     },
     {
@@ -2270,10 +2275,7 @@
       },
       "printedSpecSHA256": "c8508ad27ca2f40d93f64d0f3c1a5749c19e634ece2d36d4376ce39eee966006",
       "rulesTextSHA256": "182cdb4adaa730b6de9be5c7ae738c1d404b20853f0c9268fdae60b884a062b0",
-      "subtypes": [
-        "asset",
-        "node"
-      ],
+      "subtypes": ["asset", "node"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2301,11 +2303,13 @@
           "bottom": 952.6000000000001,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 455348
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_059_government-contract-fr-92bf34f5996fbfaa.webp",
-        "sha256": "92bf34f5996fbfaaf040e9f1ea22f95e78aa959a975c33e0737d7bf07c4061af"
+        "sha256": "92bf34f5996fbfaaf040e9f1ea22f95e78aa959a975c33e0737d7bf07c4061af",
+        "byteSize": 450448
       }
     },
     {
@@ -2320,10 +2324,7 @@
       },
       "printedSpecSHA256": "fda48fa545563557870b9c475cfb4d37a9569bdf17813eae11026982e1997341",
       "rulesTextSHA256": "dbd4d8df595990260dceb025c228618ab6654cc2a738334251d54a0b8576bbdf",
-      "subtypes": [
-        "asset",
-        "node"
-      ],
+      "subtypes": ["asset", "node"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2351,11 +2352,13 @@
           "bottom": 972.9549999999999,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 645332
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-fr-5efebd6090ad7747.webp",
-        "sha256": "5efebd6090ad7747a9f1bdd94d6b5f20dce803d8c415bc5e8ba7be5d2e32c9d6"
+        "sha256": "5efebd6090ad7747a9f1bdd94d6b5f20dce803d8c415bc5e8ba7be5d2e32c9d6",
+        "byteSize": 649540
       }
     },
     {
@@ -2370,11 +2373,7 @@
       },
       "printedSpecSHA256": "639d7719d5a8204dccf1f3c4bffd8b18c21e656004f2bf3d51e3a83828380227",
       "rulesTextSHA256": "a70bb56377373a01b1f4ff2d34133f577f0930f84cc2bc90a784551a64f54fd2",
-      "subtypes": [
-        "ambush",
-        "node",
-        "virus"
-      ],
+      "subtypes": ["ambush", "node", "virus"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2402,11 +2401,13 @@
           "bottom": 974.2799999999996,
           "limit": 977,
           "lineCount": 9
-        }
+        },
+        "byteSize": 523228
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-fr-0d43929c00f712a4.webp",
-        "sha256": "0d43929c00f712a42495a56ba3e1cddb5b05ae591307cc74afb3f77a875e3494"
+        "sha256": "0d43929c00f712a42495a56ba3e1cddb5b05ae591307cc74afb3f77a875e3494",
+        "byteSize": 520720
       }
     },
     {
@@ -2421,9 +2422,7 @@
       },
       "printedSpecSHA256": "a59b025695368d994657853d8bb913f3b0008375555ef79bba93b7e7b1285cae",
       "rulesTextSHA256": "3109780b65afe60a5f11b67345b8548d7e88ca3fd087b80d688620dc31f16b4e",
-      "subtypes": [
-        "node"
-      ],
+      "subtypes": ["node"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2451,11 +2450,13 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 404320
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_074_siren-fr-a0ea5a698a3315c4.webp",
-        "sha256": "a0ea5a698a3315c4fdcbe935578fda8a25709674d86af5fb46500cfa2902d401"
+        "sha256": "a0ea5a698a3315c4fdcbe935578fda8a25709674d86af5fb46500cfa2902d401",
+        "byteSize": 405858
       }
     },
     {
@@ -2470,11 +2471,7 @@
       },
       "printedSpecSHA256": "16f10c3e1f19401d58c68b6799ea921539f2aec0f23f35f75e62c120837b7be4",
       "rulesTextSHA256": "afc0f4e2c5d5a1cf24958ec646828f496116607b3eefee548f314b330142e0a0",
-      "subtypes": [
-        "ambush",
-        "node",
-        "virus"
-      ],
+      "subtypes": ["ambush", "node", "virus"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2502,11 +2499,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 487636
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-fr-d21c7d7fc06ac69f.webp",
-        "sha256": "d21c7d7fc06ac69fc3b70013ab9b2671373251bc30eb963b7ba8b18814ac1378"
+        "sha256": "d21c7d7fc06ac69fc3b70013ab9b2671373251bc30eb963b7ba8b18814ac1378",
+        "byteSize": 489884
       }
     },
     {
@@ -2521,10 +2520,7 @@
       },
       "printedSpecSHA256": "9a73f9fc2b2b444a0adcb5b30346e0c85688ee94c2c4301e083f9ebdac786ad9",
       "rulesTextSHA256": "578f3e45a9ea340ea5271f038bc0315f9d8c4446000f80b309cb65581eabb990",
-      "subtypes": [
-        "asset",
-        "node"
-      ],
+      "subtypes": ["asset", "node"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2552,11 +2548,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 479144
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-fr-7264fccc9b1c3123.webp",
-        "sha256": "7264fccc9b1c3123f402bc316289566b9cf8f2e05a1012501d246bd65d5aadec"
+        "sha256": "7264fccc9b1c3123f402bc316289566b9cf8f2e05a1012501d246bd65d5aadec",
+        "byteSize": 477840
       }
     },
     {
@@ -2571,10 +2569,7 @@
       },
       "printedSpecSHA256": "051a625a40d795b167eb4ea5d2b77e93300a66ea97d71a5f1cf8ca589e8f95b1",
       "rulesTextSHA256": "be33140be3bf4c3e03b7eea31564ba8462e7f8dfe9fe1e8a01b7f10626f2fdfe",
-      "subtypes": [
-        "node",
-        "black_ops"
-      ],
+      "subtypes": ["node", "black_ops"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2602,11 +2597,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 638430
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-fr-84824260d53e2453.webp",
-        "sha256": "84824260d53e2453536854311797484fd9e43454f0566bc8f0235c0e6f43d955"
+        "sha256": "84824260d53e2453536854311797484fd9e43454f0566bc8f0235c0e6f43d955",
+        "byteSize": 640372
       }
     },
     {
@@ -2621,9 +2618,7 @@
       },
       "printedSpecSHA256": "39c369313b0d823233c57164edbbd7222481f46a6d3ab5511e5cef564ee39d06",
       "rulesTextSHA256": "f90b9851001f19d123fa3cc9ead1f3f59baed258761e9b27ce58af497a967d8f",
-      "subtypes": [
-        "node"
-      ],
+      "subtypes": ["node"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2651,11 +2646,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 398104
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-fr-9cbc72eee059b0b7.webp",
-        "sha256": "9cbc72eee059b0b78df39b00c99337eb9d6c67d2627ede919dfc7cc936de4ec3"
+        "sha256": "9cbc72eee059b0b78df39b00c99337eb9d6c67d2627ede919dfc7cc936de4ec3",
+        "byteSize": 402910
       }
     },
     {
@@ -2670,10 +2667,7 @@
       },
       "printedSpecSHA256": "2683b5e99b55f05921ff4180d2f215cfbde4b820d57df56f289752816ac332f8",
       "rulesTextSHA256": "4a797975424741212b5149a31acdcc4b6a8b4861f325bbd422d6bdf77594961f",
-      "subtypes": [
-        "node",
-        "unique"
-      ],
+      "subtypes": ["node", "unique"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2701,11 +2695,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 508654
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-fr-6abdc991e9e1787c.webp",
-        "sha256": "6abdc991e9e1787c195289d0a57aff13fa79c34eb273a18c7dcc625af01b3d91"
+        "sha256": "6abdc991e9e1787c195289d0a57aff13fa79c34eb273a18c7dcc625af01b3d91",
+        "byteSize": 508180
       }
     },
     {
@@ -2720,9 +2716,7 @@
       },
       "printedSpecSHA256": "ba05f718275bed10338229baf1b26a3176e1518d705037270442943868fa46c0",
       "rulesTextSHA256": "5ddf23b6bb98ffd8700f647778db05678838b795de3b2d2aa5c45729e779d485",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-node-v1"
       },
@@ -2750,11 +2744,13 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 601928
       },
       "fr": {
         "file": "generated-corporation-nodes/onr_classic_053_protected-resources-fr-a0eb2547cee1f198.webp",
-        "sha256": "a0eb2547cee1f198e98775aadbb1b7ff75bbac4a79e00a585260bace39bf0a09"
+        "sha256": "a0eb2547cee1f198e98775aadbb1b7ff75bbac4a79e00a585260bace39bf0a09",
+        "byteSize": 591378
       }
     }
   ]

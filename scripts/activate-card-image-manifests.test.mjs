@@ -201,6 +201,71 @@ test("a complete manifest with an absent image cannot be activated", async (t) =
   await remainsLive(f, "CARD_IMAGE_FILE_UNAVAILABLE");
 });
 
+test("bound byte lengths and fixed-file hashes must match before publishing browser metadata", async (t) => {
+  const f = await fixture(t);
+  const data = await f.manifest(f.pending, 2);
+  data.cards[0].en.byteSize = webp.length + 1;
+  await f.json("data/card-assets/pending/cards.images.json", data);
+  await remainsLive(f, "CARD_IMAGE_SIZE_MISMATCH");
+  data.cards[0].en.byteSize = webp.length;
+  await f.json("data/card-assets/pending/cards.images.json", data);
+  const sha256 = createHash("sha256").update(webp).digest("hex");
+  const fixed = {
+    cardId: 3,
+    printingId: "fixed",
+    localizedTitle: "Fest",
+    displayOnly: true,
+    rendered: {
+      full: "rendered/full/fixed.webp",
+      fullByteSize: webp.length,
+      fullSha256: sha256,
+    },
+  };
+  await f.json("data/card-assets/localized/de/cards.de.json", {
+    cards: [fixed],
+  });
+  await f.put("data/card-assets/localized/de/rendered/full/fixed.webp", webp);
+  f.config.systemIdentities = [
+    {
+      cardId: 4,
+      printingId: "identity",
+      file: "generated-identities/identity.webp",
+      byteSize: webp.length,
+      sha256,
+    },
+  ];
+  await f.json("scripts/card-image-manifests.json", f.config);
+  await f.put(
+    "data/local-assets/card-images/generated-identities/identity.webp",
+    webp,
+  );
+  await activateCardImageManifests({ root: f.root });
+  const browser = JSON.parse(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+  );
+  assert.equal(
+    browser.localizedDeCardSkinData.cards[0].rendered.fullSha256,
+    sha256,
+  );
+  assert.equal(browser.systemIdentities[0].byteSize, webp.length);
+  assert.equal(
+    browser.fullCardImageCollections[1].data.cards[0].en.byteSize,
+    webp.length,
+  );
+  const before = await readFile(path.join(f.root, browserOutput), "utf8");
+  await f.put(
+    "data/local-assets/card-images/generated-identities/identity.webp",
+    Buffer.alloc(webp.length),
+  );
+  await assert.rejects(activateCardImageManifests({ root: f.root }), {
+    code: "CARD_IMAGE_WEBP_INVALID",
+  });
+  assert.equal(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+    before,
+  );
+});
+
 test("a verified decode is reused only after reading and hashing every edition again", async (t) => {
   const f = await fixture(t);
   const data = await f.manifest(f.pending, 2);

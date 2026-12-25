@@ -16,15 +16,18 @@
       "printedSpecSHA256": "b31e9687d4b9da3146825711ef1f10e9d5e8fdfd5a401ec39e853c9215a9bb6f",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-de-67c2f50cbe49a532.webp",
-        "sha256": "67c2f50cbe49a53204cd9344063c1562ec2d25c66856149e1feedd3173efa8ff"
+        "sha256": "67c2f50cbe49a53204cd9344063c1562ec2d25c66856149e1feedd3173efa8ff",
+        "byteSize": 509524
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-en-5acc8aff6a627e4f.webp",
-        "sha256": "5acc8aff6a627e4f953500daa5be9ea66e0dd992cf7de79bbdee788eeac00df9"
+        "sha256": "5acc8aff6a627e4f953500daa5be9ea66e0dd992cf7de79bbdee788eeac00df9",
+        "byteSize": 510064
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-fr-18687a18bf61c23d.webp",
-        "sha256": "18687a18bf61c23d6d13503e40f5386e98ffc07f89a36ebb0c57396571f3d275"
+        "sha256": "18687a18bf61c23d6d13503e40f5386e98ffc07f89a36ebb0c57396571f3d275",
+        "byteSize": 510980
       }
     },
     {
@@ -39,15 +42,18 @@
       "printedSpecSHA256": "f44885b8a88dc40b3cfba579f825aa9756e0a85e5e9dd301fcee2a97f3199335",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c002-de-56b6405d765ef8d0.webp",
-        "sha256": "56b6405d765ef8d00a7750f34255e7d94c1e9b805add6a52269fde7f256f4ea6"
+        "sha256": "56b6405d765ef8d00a7750f34255e7d94c1e9b805add6a52269fde7f256f4ea6",
+        "byteSize": 569516
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c002-en-bb3e9ce272b787c5.webp",
-        "sha256": "bb3e9ce272b787c59a7868f2e841329602ef046f84055a707b91b36a373ccfdd"
+        "sha256": "bb3e9ce272b787c59a7868f2e841329602ef046f84055a707b91b36a373ccfdd",
+        "byteSize": 568262
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c002-fr-71aea2096beeb359.webp",
-        "sha256": "71aea2096beeb3592571013a424ebddfa36d08e4fe290cb6ab50b28ce050cca2"
+        "sha256": "71aea2096beeb3592571013a424ebddfa36d08e4fe290cb6ab50b28ce050cca2",
+        "byteSize": 559842
       }
     },
     {
@@ -62,15 +68,18 @@
       "printedSpecSHA256": "9582b41a40c8df5a95a8e039eec4517a6944970d9b10a5de592849658f40b48f",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-de-feff33e9bc6bd7a3.webp",
-        "sha256": "feff33e9bc6bd7a3ae711fb4c59a34e0d31ce43c96ea208afc18c1ae89541a9a"
+        "sha256": "feff33e9bc6bd7a3ae711fb4c59a34e0d31ce43c96ea208afc18c1ae89541a9a",
+        "byteSize": 603582
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-en-6f1af8f3199595a3.webp",
-        "sha256": "6f1af8f3199595a3420c1539d4d8d2af4bed959c55d5293712f73be76b3cf0b1"
+        "sha256": "6f1af8f3199595a3420c1539d4d8d2af4bed959c55d5293712f73be76b3cf0b1",
+        "byteSize": 610158
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-fr-e7217774f96daaac.webp",
-        "sha256": "e7217774f96daaac3a22b407687944c4c55dd0826b1e36347c692049883a38ef"
+        "sha256": "e7217774f96daaac3a22b407687944c4c55dd0826b1e36347c692049883a38ef",
+        "byteSize": 593010
       }
     },
     {
@@ -85,15 +94,18 @@
       "printedSpecSHA256": "135efa4b1c6c878daf566b92dd819268ceb3658a18a75a5c325d3c6f05965408",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-de-cd1d25ea5f883ce0.webp",
-        "sha256": "cd1d25ea5f883ce0a45f714328ad6d360ed931dbdedbdec5ba12307539915fac"
+        "sha256": "cd1d25ea5f883ce0a45f714328ad6d360ed931dbdedbdec5ba12307539915fac",
+        "byteSize": 464590
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-en-a9cf21363920326a.webp",
-        "sha256": "a9cf21363920326a159af29f74a8b8c0ec9402d3e3658b68889fed27d41c3b4c"
+        "sha256": "a9cf21363920326a159af29f74a8b8c0ec9402d3e3658b68889fed27d41c3b4c",
+        "byteSize": 468714
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-fr-7d96b8003808b2c4.webp",
-        "sha256": "7d96b8003808b2c498e14a0f98735b7d9f128cf60f50bb3dfa468ae10c0bcd1a"
+        "sha256": "7d96b8003808b2c498e14a0f98735b7d9f128cf60f50bb3dfa468ae10c0bcd1a",
+        "byteSize": 471424
       }
     },
     {
@@ -108,15 +120,18 @@
       "printedSpecSHA256": "62a3b0e82af1d8765e9e810e96dc6bbf3a022df837c20d30a1e65cc26a8117d8",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-de-d1be9b9a0a6bf536.webp",
-        "sha256": "d1be9b9a0a6bf5363e81ae21240ca715cc1a834154fcacb3aeed18ac631826c7"
+        "sha256": "d1be9b9a0a6bf5363e81ae21240ca715cc1a834154fcacb3aeed18ac631826c7",
+        "byteSize": 588286
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-en-cb708391b9777ffe.webp",
-        "sha256": "cb708391b9777ffec43e7e0d015a8338900c1d9a0c7519548292dac7e3904ece"
+        "sha256": "cb708391b9777ffec43e7e0d015a8338900c1d9a0c7519548292dac7e3904ece",
+        "byteSize": 590022
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-fr-e1939778062bd3ca.webp",
-        "sha256": "e1939778062bd3ca2215a57b60bdf6e69aac850866de18a98a40136077aaff31"
+        "sha256": "e1939778062bd3ca2215a57b60bdf6e69aac850866de18a98a40136077aaff31",
+        "byteSize": 590882
       }
     },
     {
@@ -131,15 +146,18 @@
       "printedSpecSHA256": "d79695b67685347648a772c030b9981d3312af214d72395bf952ac33ffebf486",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-de-6b50a6d17512f439.webp",
-        "sha256": "6b50a6d17512f43932eab76647a0f22a9a0e0b05bea79e3483380b0728c93730"
+        "sha256": "6b50a6d17512f43932eab76647a0f22a9a0e0b05bea79e3483380b0728c93730",
+        "byteSize": 484732
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-en-53cf9d3bac55173a.webp",
-        "sha256": "53cf9d3bac55173a8f8795295a21930a29932260664c942b1b3f68c9779ad330"
+        "sha256": "53cf9d3bac55173a8f8795295a21930a29932260664c942b1b3f68c9779ad330",
+        "byteSize": 486388
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-fr-cfd1b287956982cf.webp",
-        "sha256": "cfd1b287956982cf2e30db6612e849f777cf1dd1cf0f40e00fd0922e1483e033"
+        "sha256": "cfd1b287956982cf2e30db6612e849f777cf1dd1cf0f40e00fd0922e1483e033",
+        "byteSize": 487856
       }
     },
     {
@@ -154,15 +172,18 @@
       "printedSpecSHA256": "649f86398118431133a8b1581646d892be0d7c34a0952bb0a109dfbf99acaeae",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-de-bd4a1c8937bb9b50.webp",
-        "sha256": "bd4a1c8937bb9b50ba93cf55c280a1b774c5e6bba91970ccf90445863c540669"
+        "sha256": "bd4a1c8937bb9b50ba93cf55c280a1b774c5e6bba91970ccf90445863c540669",
+        "byteSize": 495926
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-en-0a37bb5b863b799d.webp",
-        "sha256": "0a37bb5b863b799d99352e3fc54cd10466d08927d547b2ddaeb6304d5158d28f"
+        "sha256": "0a37bb5b863b799d99352e3fc54cd10466d08927d547b2ddaeb6304d5158d28f",
+        "byteSize": 496372
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-fr-fb495108a9d839c9.webp",
-        "sha256": "fb495108a9d839c9bf0ba11ba9f7c1a5aa69635acfb91b11a3478b85122f85bb"
+        "sha256": "fb495108a9d839c9bf0ba11ba9f7c1a5aa69635acfb91b11a3478b85122f85bb",
+        "byteSize": 497016
       }
     },
     {
@@ -177,15 +198,18 @@
       "printedSpecSHA256": "bdf3f71a0e2c937343b88255c3fd9650bc540f9275e080f654cad93e29e1227b",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-de-d5bac3f18e95a82f.webp",
-        "sha256": "d5bac3f18e95a82f53c402cf41a9614353f966c550ef96da43e66936f66481bf"
+        "sha256": "d5bac3f18e95a82f53c402cf41a9614353f966c550ef96da43e66936f66481bf",
+        "byteSize": 669696
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-en-6dd2cab55cc3ea05.webp",
-        "sha256": "6dd2cab55cc3ea05e3ed6c76785d7ecdf2c8e96b07ff4ed2da052ca2689195f9"
+        "sha256": "6dd2cab55cc3ea05e3ed6c76785d7ecdf2c8e96b07ff4ed2da052ca2689195f9",
+        "byteSize": 672320
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-fr-d914e8b7e6e2d619.webp",
-        "sha256": "d914e8b7e6e2d6197af85cba42a7483cba09ae41d5525c3ef85e9c0dd0a019dc"
+        "sha256": "d914e8b7e6e2d6197af85cba42a7483cba09ae41d5525c3ef85e9c0dd0a019dc",
+        "byteSize": 669112
       }
     },
     {
@@ -200,15 +224,18 @@
       "printedSpecSHA256": "352363282d63191aae6da609f528615d6fe7af882151f46150b3f97ff45233c2",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-de-7c7302d0fa568c8c.webp",
-        "sha256": "7c7302d0fa568c8cfb41ad12fb29effc9429d839ad58a281e9b528ff77b973ee"
+        "sha256": "7c7302d0fa568c8cfb41ad12fb29effc9429d839ad58a281e9b528ff77b973ee",
+        "byteSize": 534886
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-en-43f7271bf242d2b5.webp",
-        "sha256": "43f7271bf242d2b58fda6381d6524c42ed085d332713d688ba68b9ac21166f11"
+        "sha256": "43f7271bf242d2b58fda6381d6524c42ed085d332713d688ba68b9ac21166f11",
+        "byteSize": 532986
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-fr-f188742b3c637a1a.webp",
-        "sha256": "f188742b3c637a1a7dbf6f15e7770892d5cbe2f705b2647edbb06c259a1ef191"
+        "sha256": "f188742b3c637a1a7dbf6f15e7770892d5cbe2f705b2647edbb06c259a1ef191",
+        "byteSize": 531992
       }
     },
     {
@@ -223,15 +250,18 @@
       "printedSpecSHA256": "b2cfc6e609981bef07d9e56c21c4e121ea24936db8ea2d29dfa2b5844ef2d0ff",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-de-b35b151c6d92ea75.webp",
-        "sha256": "b35b151c6d92ea753f9d1c73ca5fb0c893f3cb84ef08df5436d3bca16c75ff6b"
+        "sha256": "b35b151c6d92ea753f9d1c73ca5fb0c893f3cb84ef08df5436d3bca16c75ff6b",
+        "byteSize": 495846
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-en-36bffb78c5b1d460.webp",
-        "sha256": "36bffb78c5b1d4600588e1f1f92f4bf4df3e5fe697cffb671968aaeb574a36d0"
+        "sha256": "36bffb78c5b1d4600588e1f1f92f4bf4df3e5fe697cffb671968aaeb574a36d0",
+        "byteSize": 497856
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-fr-e139a1555e019bf9.webp",
-        "sha256": "e139a1555e019bf978fecd7329b212a722f77b846dd7e86e071b1b232494e0cc"
+        "sha256": "e139a1555e019bf978fecd7329b212a722f77b846dd7e86e071b1b232494e0cc",
+        "byteSize": 499704
       }
     },
     {
@@ -246,15 +276,18 @@
       "printedSpecSHA256": "f2f5bc567a48d93afa8f586538c4b39b572ab95183e9cd3c318315c166aed107",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-de-1dd9e38c57cd44b2.webp",
-        "sha256": "1dd9e38c57cd44b2986f4958b780ddaefecfd845406854a4bf393359035a1b3b"
+        "sha256": "1dd9e38c57cd44b2986f4958b780ddaefecfd845406854a4bf393359035a1b3b",
+        "byteSize": 464760
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-en-27e7b749be856d9f.webp",
-        "sha256": "27e7b749be856d9f5797449972048575c7b540033ebafdc626179a3a688c58f9"
+        "sha256": "27e7b749be856d9f5797449972048575c7b540033ebafdc626179a3a688c58f9",
+        "byteSize": 462116
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-fr-f3a0420b2b029e67.webp",
-        "sha256": "f3a0420b2b029e6772e1a430c7e098ad61196a3d147b55dd34b214bbc1de5ec8"
+        "sha256": "f3a0420b2b029e6772e1a430c7e098ad61196a3d147b55dd34b214bbc1de5ec8",
+        "byteSize": 464856
       }
     },
     {
@@ -269,15 +302,18 @@
       "printedSpecSHA256": "d144c43b2bdcb9d97446b612d1ba5135d3089d8f642761f21e3767ebb4bab20f",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-de-c8befa7c03150284.webp",
-        "sha256": "c8befa7c031502847c3cf72b104837c639b1c83ad6c7ca108c9b30ee40fd9398"
+        "sha256": "c8befa7c031502847c3cf72b104837c639b1c83ad6c7ca108c9b30ee40fd9398",
+        "byteSize": 563946
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-en-919c588baeded39e.webp",
-        "sha256": "919c588baeded39e30b96917771e818c973b183f54f48e6f759959edb4dd87a0"
+        "sha256": "919c588baeded39e30b96917771e818c973b183f54f48e6f759959edb4dd87a0",
+        "byteSize": 567162
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-fr-45b58e139c515172.webp",
-        "sha256": "45b58e139c5151724ef8fa14f5431180617a16b65e9b5b54a98d1c52097b1a5e"
+        "sha256": "45b58e139c5151724ef8fa14f5431180617a16b65e9b5b54a98d1c52097b1a5e",
+        "byteSize": 564086
       }
     },
     {
@@ -292,15 +328,18 @@
       "printedSpecSHA256": "4d7c5ceabdf54422708f9e701713e3e71a582f944c0d6cc29335b5a86a39e135",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-de-f6cfdcabdf768ed3.webp",
-        "sha256": "f6cfdcabdf768ed3686cba7eed7b4027a1c92038527f307fce69f01096557559"
+        "sha256": "f6cfdcabdf768ed3686cba7eed7b4027a1c92038527f307fce69f01096557559",
+        "byteSize": 662026
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-en-4a71935da80f5019.webp",
-        "sha256": "4a71935da80f50199a91fb48ca7e18addb65a2e062f3af98935ff3de09d16895"
+        "sha256": "4a71935da80f50199a91fb48ca7e18addb65a2e062f3af98935ff3de09d16895",
+        "byteSize": 663588
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-fr-8a5d561ff0929807.webp",
-        "sha256": "8a5d561ff09298073f998ef6789a7537f5760edc62f854d0e1369a11305c4cde"
+        "sha256": "8a5d561ff09298073f998ef6789a7537f5760edc62f854d0e1369a11305c4cde",
+        "byteSize": 661984
       }
     },
     {
@@ -315,15 +354,18 @@
       "printedSpecSHA256": "8b7221db68f63a60fa018768b5c049b5aedb9792d255caceab05e88314fc5155",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-de-6ffa34ff4bc131bc.webp",
-        "sha256": "6ffa34ff4bc131bc83b2d3dc511b366f26aa923a65a4b62ec05bfe8b79c3a875"
+        "sha256": "6ffa34ff4bc131bc83b2d3dc511b366f26aa923a65a4b62ec05bfe8b79c3a875",
+        "byteSize": 591164
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-en-316c2ade7101c962.webp",
-        "sha256": "316c2ade7101c962070a70adc361a2b5ff2fa608e3e6512057b822ba980027e3"
+        "sha256": "316c2ade7101c962070a70adc361a2b5ff2fa608e3e6512057b822ba980027e3",
+        "byteSize": 587280
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-fr-6fc940899f408517.webp",
-        "sha256": "6fc940899f40851796c29c7532e897aede84373b3e42d71c61af0e9dcab097f7"
+        "sha256": "6fc940899f40851796c29c7532e897aede84373b3e42d71c61af0e9dcab097f7",
+        "byteSize": 592642
       }
     },
     {
@@ -338,15 +380,18 @@
       "printedSpecSHA256": "83ae433089e1fad1a013c2b39f88fa3167a5406edd7f0e3afa391ef51c53c580",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c015-de-ae12302b5bcdac26.webp",
-        "sha256": "ae12302b5bcdac26fb76f0204952cc48254478490260fe1e61f793fd53489d9d"
+        "sha256": "ae12302b5bcdac26fb76f0204952cc48254478490260fe1e61f793fd53489d9d",
+        "byteSize": 598056
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c015-en-6117c6e91e377b4f.webp",
-        "sha256": "6117c6e91e377b4f0d779b7fbb6ff7e11889c409791b174e0bd0d27007a64bd9"
+        "sha256": "6117c6e91e377b4f0d779b7fbb6ff7e11889c409791b174e0bd0d27007a64bd9",
+        "byteSize": 593926
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c015-fr-a3da2043a059db28.webp",
-        "sha256": "a3da2043a059db281b4537efa447a31c02f3416bc100860ff7d07f5d94f8253c"
+        "sha256": "a3da2043a059db281b4537efa447a31c02f3416bc100860ff7d07f5d94f8253c",
+        "byteSize": 589176
       }
     },
     {
@@ -361,15 +406,18 @@
       "printedSpecSHA256": "59cefb6794f54813bf5b853d2a3fa3b8c1c292058a0c85bba3d0371fee89cc17",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-de-3cff1d0750b93dac.webp",
-        "sha256": "3cff1d0750b93dac61afb1f70207eca8cbf272d207a55eb77823b3ddfb9c53c0"
+        "sha256": "3cff1d0750b93dac61afb1f70207eca8cbf272d207a55eb77823b3ddfb9c53c0",
+        "byteSize": 524708
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-en-4cbff368232e428a.webp",
-        "sha256": "4cbff368232e428a002567b15ecf10db5cce8bc866c8cf6538a9af1a68d4f97f"
+        "sha256": "4cbff368232e428a002567b15ecf10db5cce8bc866c8cf6538a9af1a68d4f97f",
+        "byteSize": 522450
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-fr-67ad2b55fcea438a.webp",
-        "sha256": "67ad2b55fcea438a54917acb9e54f27b22be7286e613e0e3940ea838930dfa24"
+        "sha256": "67ad2b55fcea438a54917acb9e54f27b22be7286e613e0e3940ea838930dfa24",
+        "byteSize": 531912
       }
     },
     {
@@ -384,15 +432,18 @@
       "printedSpecSHA256": "2dc29d4af045f874131e195574bac765681aa5b1f7d72074b2a4d95ccdea05ca",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-de-fe82d45c9140ca34.webp",
-        "sha256": "fe82d45c9140ca340482e78214c676e9523560009a9198a6a8bf714fd6e61d3c"
+        "sha256": "fe82d45c9140ca340482e78214c676e9523560009a9198a6a8bf714fd6e61d3c",
+        "byteSize": 511336
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-en-6a4e83cf3947a556.webp",
-        "sha256": "6a4e83cf3947a556dc5cd91b0505f03e8484f9290d04652b18bb13faac39e131"
+        "sha256": "6a4e83cf3947a556dc5cd91b0505f03e8484f9290d04652b18bb13faac39e131",
+        "byteSize": 506650
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-fr-5badec464b90d3d5.webp",
-        "sha256": "5badec464b90d3d5c8e7170b1871cbb2a5ef260458ec60d94af4b85b472765c2"
+        "sha256": "5badec464b90d3d5c8e7170b1871cbb2a5ef260458ec60d94af4b85b472765c2",
+        "byteSize": 510198
       }
     },
     {
@@ -407,15 +458,18 @@
       "printedSpecSHA256": "7b7805f0b248fd8c32a6727b8064bbdf66d5c1e9093f95b93428da75cb4b7f15",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-de-49ad1ae9d4187692.webp",
-        "sha256": "49ad1ae9d4187692e75bbbc87a657906fabb55b0f18284d2840fdf6de34e32e5"
+        "sha256": "49ad1ae9d4187692e75bbbc87a657906fabb55b0f18284d2840fdf6de34e32e5",
+        "byteSize": 631812
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-en-e506bdf93e2a9f31.webp",
-        "sha256": "e506bdf93e2a9f31938d848503fe4f9ab4279a320a3b5d259c7c8d6581ac7344"
+        "sha256": "e506bdf93e2a9f31938d848503fe4f9ab4279a320a3b5d259c7c8d6581ac7344",
+        "byteSize": 631522
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-fr-b1e842c0041e0521.webp",
-        "sha256": "b1e842c0041e0521d773e527d640262e1b90b92a742e721b055cec7874367bf1"
+        "sha256": "b1e842c0041e0521d773e527d640262e1b90b92a742e721b055cec7874367bf1",
+        "byteSize": 626774
       }
     },
     {
@@ -430,15 +484,18 @@
       "printedSpecSHA256": "8d29e97e9b50586d1a25e546ddc2d196b148c97ad04c876dc6efb09488e05d18",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-de-496b658241bf0a1f.webp",
-        "sha256": "496b658241bf0a1f19c5a3607db6794507603c27004298f5c29b7e6d2291fea0"
+        "sha256": "496b658241bf0a1f19c5a3607db6794507603c27004298f5c29b7e6d2291fea0",
+        "byteSize": 605868
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-en-1a9805ee71976b20.webp",
-        "sha256": "1a9805ee71976b207d5293dba7870a2b9395986ec5763644a135a07f22a9a1d4"
+        "sha256": "1a9805ee71976b207d5293dba7870a2b9395986ec5763644a135a07f22a9a1d4",
+        "byteSize": 604560
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-fr-515070f62d81a3c7.webp",
-        "sha256": "515070f62d81a3c76e6efb0b9485671a90ec8014e2f9c36aedda320191476d64"
+        "sha256": "515070f62d81a3c76e6efb0b9485671a90ec8014e2f9c36aedda320191476d64",
+        "byteSize": 601116
       }
     },
     {
@@ -453,15 +510,18 @@
       "printedSpecSHA256": "19c2ae74689f81f878c3022242ced76ce4560d546993d2c02e634ad2b09a7a71",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-de-4ced870d43365e0a.webp",
-        "sha256": "4ced870d43365e0aa6b8f902b162320b27a50ea9a911e18ee20290f51780b351"
+        "sha256": "4ced870d43365e0aa6b8f902b162320b27a50ea9a911e18ee20290f51780b351",
+        "byteSize": 630050
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-en-25b19c56c11d118d.webp",
-        "sha256": "25b19c56c11d118d63bd987e59a27515e998a08546027de2b52145af78833c28"
+        "sha256": "25b19c56c11d118d63bd987e59a27515e998a08546027de2b52145af78833c28",
+        "byteSize": 627984
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-fr-aac650a1cd6dad1d.webp",
-        "sha256": "aac650a1cd6dad1d294d5837d1e08219c76282f68344c09fc708f70948917a28"
+        "sha256": "aac650a1cd6dad1d294d5837d1e08219c76282f68344c09fc708f70948917a28",
+        "byteSize": 623856
       }
     },
     {
@@ -476,15 +536,18 @@
       "printedSpecSHA256": "0e9bcb7744568c5278d6e78dbaa2ec85e24673460a3c0f1110ad03c8a30cf1c1",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-de-bcb549ad7a9bfbe6.webp",
-        "sha256": "bcb549ad7a9bfbe6bb6c3e824b51ac13fbc64a1785dd35c6be55d977ca88c5eb"
+        "sha256": "bcb549ad7a9bfbe6bb6c3e824b51ac13fbc64a1785dd35c6be55d977ca88c5eb",
+        "byteSize": 554214
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-en-f54fbf3b23b50386.webp",
-        "sha256": "f54fbf3b23b503869b2dfe534ca954315079dbc3f861c585911575c46359f094"
+        "sha256": "f54fbf3b23b503869b2dfe534ca954315079dbc3f861c585911575c46359f094",
+        "byteSize": 552798
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-fr-592e6b50d2d4e658.webp",
-        "sha256": "592e6b50d2d4e6585248aecb12e975b63a0dae1be5fe615a1d40aaf4f3b39bbd"
+        "sha256": "592e6b50d2d4e6585248aecb12e975b63a0dae1be5fe615a1d40aaf4f3b39bbd",
+        "byteSize": 552214
       }
     },
     {
@@ -499,15 +562,18 @@
       "printedSpecSHA256": "e4cd6385a265c4e215955520615ff75733d59dee86a3d71bdb7f68a1fd70398b",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-de-b48979ec6914c06f.webp",
-        "sha256": "b48979ec6914c06fdf5984389d053c7c1b303a416cab089278310dff54c3f856"
+        "sha256": "b48979ec6914c06fdf5984389d053c7c1b303a416cab089278310dff54c3f856",
+        "byteSize": 615224
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-en-c02a7a2cf2ecb246.webp",
-        "sha256": "c02a7a2cf2ecb2461bc2b06ed6399969154d6f26b5830b12348252d20d37436f"
+        "sha256": "c02a7a2cf2ecb2461bc2b06ed6399969154d6f26b5830b12348252d20d37436f",
+        "byteSize": 612522
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-fr-cf4236cfe6af35bc.webp",
-        "sha256": "cf4236cfe6af35bcacf9178e5f14576e3f6a844c75f9a8547e15e433459d9305"
+        "sha256": "cf4236cfe6af35bcacf9178e5f14576e3f6a844c75f9a8547e15e433459d9305",
+        "byteSize": 610132
       }
     },
     {
@@ -522,15 +588,18 @@
       "printedSpecSHA256": "d2a1136eaf57ff62d9b680fc3908dfb533d165c60345bdf2ccb225b578931e27",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-de-57e7f70ab52949ad.webp",
-        "sha256": "57e7f70ab52949ad3b76e2e9ced43803ec0bdcf328e43d60aab32a14bf1adabe"
+        "sha256": "57e7f70ab52949ad3b76e2e9ced43803ec0bdcf328e43d60aab32a14bf1adabe",
+        "byteSize": 539686
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-en-b10f4b62c7be9cb6.webp",
-        "sha256": "b10f4b62c7be9cb6fca8ed3b5d2e47f95b761bed017ee85036b54b5d24b29286"
+        "sha256": "b10f4b62c7be9cb6fca8ed3b5d2e47f95b761bed017ee85036b54b5d24b29286",
+        "byteSize": 539604
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-fr-54637f4195c4683d.webp",
-        "sha256": "54637f4195c4683db7e832db9d7f04960acb5381b76942fa0f5a3e48289ee0af"
+        "sha256": "54637f4195c4683db7e832db9d7f04960acb5381b76942fa0f5a3e48289ee0af",
+        "byteSize": 540538
       }
     },
     {
@@ -545,15 +614,18 @@
       "printedSpecSHA256": "0793358cb5a6c9331bc953f7709c6a913fea81d705f6344f15d4ff8b9f212be5",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-de-47fa3fe22774c891.webp",
-        "sha256": "47fa3fe22774c891692492174108c685a8bb9f81859048bff8c37420da2fad59"
+        "sha256": "47fa3fe22774c891692492174108c685a8bb9f81859048bff8c37420da2fad59",
+        "byteSize": 571622
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-en-00aab0e8d2992270.webp",
-        "sha256": "00aab0e8d299227005b90ff69b96d52614fce2fa66c9473d3c7935a6d7d6c6e2"
+        "sha256": "00aab0e8d299227005b90ff69b96d52614fce2fa66c9473d3c7935a6d7d6c6e2",
+        "byteSize": 570008
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-fr-4b6a3a86d0a7ebed.webp",
-        "sha256": "4b6a3a86d0a7ebed7027ac0ad28b2a6fab7a6d607b2c9409e283229c3ec0b57d"
+        "sha256": "4b6a3a86d0a7ebed7027ac0ad28b2a6fab7a6d607b2c9409e283229c3ec0b57d",
+        "byteSize": 580048
       }
     },
     {
@@ -568,15 +640,18 @@
       "printedSpecSHA256": "c04bcb0f23b723d89d31275ae3695d4ac3666765db7bf039d0157b85a2e48582",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-de-c9fbc872331ab280.webp",
-        "sha256": "c9fbc872331ab280bb8234aa7fcb9d5da375faa52855fdecdd56a32f880ff214"
+        "sha256": "c9fbc872331ab280bb8234aa7fcb9d5da375faa52855fdecdd56a32f880ff214",
+        "byteSize": 619204
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-en-3e700cbf75b8aa89.webp",
-        "sha256": "3e700cbf75b8aa890953369b98a6e92fc6935312b8441cc40ca84b8937dfbf70"
+        "sha256": "3e700cbf75b8aa890953369b98a6e92fc6935312b8441cc40ca84b8937dfbf70",
+        "byteSize": 616114
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-fr-19feadce84cf2458.webp",
-        "sha256": "19feadce84cf2458975741c110061b052d67b56fbc69d6d827aa345bc3f4c02e"
+        "sha256": "19feadce84cf2458975741c110061b052d67b56fbc69d6d827aa345bc3f4c02e",
+        "byteSize": 617232
       }
     },
     {
@@ -591,15 +666,18 @@
       "printedSpecSHA256": "4a5daee4bd47d06c59d908a4ffa0cf3df8a7c4c10a6e0d4675a1cdcbf6a033b9",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-de-70458d90113b0460.webp",
-        "sha256": "70458d90113b0460af1024728e4b2bc84dff0f9ad5c373242bc5cc087b6a1df5"
+        "sha256": "70458d90113b0460af1024728e4b2bc84dff0f9ad5c373242bc5cc087b6a1df5",
+        "byteSize": 534278
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-en-10195805186e11a6.webp",
-        "sha256": "10195805186e11a601b444dfecce950d6698c6374831c12f786f632fea470189"
+        "sha256": "10195805186e11a601b444dfecce950d6698c6374831c12f786f632fea470189",
+        "byteSize": 532714
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-fr-0dccdddaae117251.webp",
-        "sha256": "0dccdddaae11725125ecb63433d90323382c016ff9252cc3f9916209a4c299bd"
+        "sha256": "0dccdddaae11725125ecb63433d90323382c016ff9252cc3f9916209a4c299bd",
+        "byteSize": 529966
       }
     },
     {
@@ -614,15 +692,18 @@
       "printedSpecSHA256": "6af4de8f206931141c58c9bb1480305ef8cabeee03fca0421a64a329b7b7b48c",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-de-2207083b39e91b1c.webp",
-        "sha256": "2207083b39e91b1c29d661a00d37a7b21f1161f715fe379e8cbd2512beeb945d"
+        "sha256": "2207083b39e91b1c29d661a00d37a7b21f1161f715fe379e8cbd2512beeb945d",
+        "byteSize": 487776
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-en-dc15a4f4867f2d27.webp",
-        "sha256": "dc15a4f4867f2d27dbacc6eca25499c4f2dc9b98a5d963a81c758a1db310d7ab"
+        "sha256": "dc15a4f4867f2d27dbacc6eca25499c4f2dc9b98a5d963a81c758a1db310d7ab",
+        "byteSize": 484708
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-fr-3fd57a77f03f77bf.webp",
-        "sha256": "3fd57a77f03f77bf649750bbdb1f5e3915da6558ff9e469fe9d980cd27c89ba9"
+        "sha256": "3fd57a77f03f77bf649750bbdb1f5e3915da6558ff9e469fe9d980cd27c89ba9",
+        "byteSize": 481750
       }
     },
     {
@@ -637,15 +718,18 @@
       "printedSpecSHA256": "d24836aa2bfd52a6937c5093028ef198f19f337188194bed1633cc00a2c081f6",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-de-1d4e4fa6c9d8ed83.webp",
-        "sha256": "1d4e4fa6c9d8ed831942ea71b2bfccf4b6ee23371dc7e56b15554718f4155c76"
+        "sha256": "1d4e4fa6c9d8ed831942ea71b2bfccf4b6ee23371dc7e56b15554718f4155c76",
+        "byteSize": 569012
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-en-161ca60a77c32b26.webp",
-        "sha256": "161ca60a77c32b26fb27eeda615026b5c82fd9e784267b0b6d5f57ba12329c0f"
+        "sha256": "161ca60a77c32b26fb27eeda615026b5c82fd9e784267b0b6d5f57ba12329c0f",
+        "byteSize": 558460
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-fr-dddcf059896ff7d5.webp",
-        "sha256": "dddcf059896ff7d5543ffbc4b834e240282568e07540dc1749a5ca560f51d767"
+        "sha256": "dddcf059896ff7d5543ffbc4b834e240282568e07540dc1749a5ca560f51d767",
+        "byteSize": 623328
       }
     },
     {
@@ -660,15 +744,18 @@
       "printedSpecSHA256": "4d6496a676297bc9466ec7eebcd05def977e553621118178c2937106017207fc",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-de-585d2dae58787ff3.webp",
-        "sha256": "585d2dae58787ff38600c9fbd8ef6d772e38cfca8a6f075998d40700846f9974"
+        "sha256": "585d2dae58787ff38600c9fbd8ef6d772e38cfca8a6f075998d40700846f9974",
+        "byteSize": 577122
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-en-9e3c63f809e06a47.webp",
-        "sha256": "9e3c63f809e06a4787ae8192da75ad411b05d60268816a5e6e882410faf5326a"
+        "sha256": "9e3c63f809e06a4787ae8192da75ad411b05d60268816a5e6e882410faf5326a",
+        "byteSize": 572868
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-fr-95bffc1f61d19da5.webp",
-        "sha256": "95bffc1f61d19da5f82889ac29be8491c79ea9f5d6ed45dafa48b05cecdfa7e9"
+        "sha256": "95bffc1f61d19da5f82889ac29be8491c79ea9f5d6ed45dafa48b05cecdfa7e9",
+        "byteSize": 573122
       }
     },
     {
@@ -683,15 +770,18 @@
       "printedSpecSHA256": "af2bc366cdeeffa06a6f1298d57a90f75d0b924224561334bc83bbcce52f936f",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-de-bf1616af83363040.webp",
-        "sha256": "bf1616af83363040d4f3399006f68a1fe803cace50cc0a56ef372e9c74a3f06a"
+        "sha256": "bf1616af83363040d4f3399006f68a1fe803cace50cc0a56ef372e9c74a3f06a",
+        "byteSize": 595570
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-en-6480df5081cc3804.webp",
-        "sha256": "6480df5081cc3804061948432161f496bae8da60d9e783523509ef9941c7d68f"
+        "sha256": "6480df5081cc3804061948432161f496bae8da60d9e783523509ef9941c7d68f",
+        "byteSize": 583060
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-fr-22eb3a47f83a1fda.webp",
-        "sha256": "22eb3a47f83a1fdae333a5fb8f49e0f6df254ff5d95460684374ce40d7dfa8e0"
+        "sha256": "22eb3a47f83a1fdae333a5fb8f49e0f6df254ff5d95460684374ce40d7dfa8e0",
+        "byteSize": 595744
       }
     },
     {
@@ -706,15 +796,18 @@
       "printedSpecSHA256": "02fd64719b588c6b585763278d63b632146d7781ea7352376317fc9a5c90ba0f",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c031-de-e5277735cdc7efbc.webp",
-        "sha256": "e5277735cdc7efbc3cf577f2890cb096272f1fffd405de75826127cb1c91e8a7"
+        "sha256": "e5277735cdc7efbc3cf577f2890cb096272f1fffd405de75826127cb1c91e8a7",
+        "byteSize": 712326
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c031-en-ea7afea60c9410f1.webp",
-        "sha256": "ea7afea60c9410f16afd1b7b17ff1d1512a417b5ba6fe3cfccfbdba28778c499"
+        "sha256": "ea7afea60c9410f16afd1b7b17ff1d1512a417b5ba6fe3cfccfbdba28778c499",
+        "byteSize": 714700
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c031-fr-013eb0f013860cf6.webp",
-        "sha256": "013eb0f013860cf6ae54391b9dcbadfbe3a940523fcc6c799c12bdddcf1deac0"
+        "sha256": "013eb0f013860cf6ae54391b9dcbadfbe3a940523fcc6c799c12bdddcf1deac0",
+        "byteSize": 709772
       }
     },
     {
@@ -729,15 +822,18 @@
       "printedSpecSHA256": "2fa3bad9baaeb0c648db92b1cb67132e530520aee61812c36dd55ae5f9011e24",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c032-de-40431deb55a251ca.webp",
-        "sha256": "40431deb55a251cabfee9f4629fdad1dac9a445c7d4893ca1cf6bb7f8105ba67"
+        "sha256": "40431deb55a251cabfee9f4629fdad1dac9a445c7d4893ca1cf6bb7f8105ba67",
+        "byteSize": 533214
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c032-en-6a0afbace52cfe23.webp",
-        "sha256": "6a0afbace52cfe2378f5fa35385294b7bc85d535f3a4937c7472f0617d793ea1"
+        "sha256": "6a0afbace52cfe2378f5fa35385294b7bc85d535f3a4937c7472f0617d793ea1",
+        "byteSize": 536658
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c032-fr-85b6e19e7a6b73e3.webp",
-        "sha256": "85b6e19e7a6b73e38b187a2d93295794230ddfcef808e441113ed3a24ff48c8c"
+        "sha256": "85b6e19e7a6b73e38b187a2d93295794230ddfcef808e441113ed3a24ff48c8c",
+        "byteSize": 517980
       }
     },
     {
@@ -752,15 +848,18 @@
       "printedSpecSHA256": "9910249dea7249a12d7ac22a97ebe8fc197fbab7bdcaac1ad26c7301f86a35b8",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-de-804387a184bc4310.webp",
-        "sha256": "804387a184bc4310a9c5ac1a1419f2f60b484afdfa0d220423f2d3abaab4c077"
+        "sha256": "804387a184bc4310a9c5ac1a1419f2f60b484afdfa0d220423f2d3abaab4c077",
+        "byteSize": 498134
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-c2b61c50afe428a8.webp",
-        "sha256": "c2b61c50afe428a80b9f7fd58d815a465cbe2967d88dd56e59042feba9f2c852"
+        "sha256": "c2b61c50afe428a80b9f7fd58d815a465cbe2967d88dd56e59042feba9f2c852",
+        "byteSize": 490496
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-fr-3576ba2e28530e12.webp",
-        "sha256": "3576ba2e28530e12508fccdc3a01a9038cb321c6bf79a86b83fe5fd34733d054"
+        "sha256": "3576ba2e28530e12508fccdc3a01a9038cb321c6bf79a86b83fe5fd34733d054",
+        "byteSize": 495162
       }
     },
     {
@@ -775,15 +874,18 @@
       "printedSpecSHA256": "16762264b18240ca7dc4249939d6591b416752e292ed68e80d019b7b1be49983",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c034-de-78e4ed6fb6475554.webp",
-        "sha256": "78e4ed6fb64755544bafdba7e961287c84f8ebf67c485a73498d4a2b3fec3b6c"
+        "sha256": "78e4ed6fb64755544bafdba7e961287c84f8ebf67c485a73498d4a2b3fec3b6c",
+        "byteSize": 596682
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c034-en-245405b57ea73102.webp",
-        "sha256": "245405b57ea73102e0c7714a776d2b60b70f2f7818d33868773f809a90e770e1"
+        "sha256": "245405b57ea73102e0c7714a776d2b60b70f2f7818d33868773f809a90e770e1",
+        "byteSize": 592226
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c034-fr-5c6593a304b7f850.webp",
-        "sha256": "5c6593a304b7f85087302debd85f8670696c4a06f6e40b0be3fd638119769b46"
+        "sha256": "5c6593a304b7f85087302debd85f8670696c4a06f6e40b0be3fd638119769b46",
+        "byteSize": 599622
       }
     },
     {
@@ -798,15 +900,18 @@
       "printedSpecSHA256": "6b9e084fa90422ace54f8ad2c55e1ad3a1a05dd6fd624aed4032f32362803476",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c035-de-43a8e5b2d4fc1719.webp",
-        "sha256": "43a8e5b2d4fc1719c3dc58344fbd8168db5bcb95cc7537f2aa5b9be1dd7785b0"
+        "sha256": "43a8e5b2d4fc1719c3dc58344fbd8168db5bcb95cc7537f2aa5b9be1dd7785b0",
+        "byteSize": 643264
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c035-en-9847c5dcc1d4e5ba.webp",
-        "sha256": "9847c5dcc1d4e5bae00fca1ad401adfb9141656afbff41936db9619e3b288f3f"
+        "sha256": "9847c5dcc1d4e5bae00fca1ad401adfb9141656afbff41936db9619e3b288f3f",
+        "byteSize": 638838
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c035-fr-b78aad1ab008b9c0.webp",
-        "sha256": "b78aad1ab008b9c055fccff0aa0538bd50af56df970059bb9fcaab9318a18362"
+        "sha256": "b78aad1ab008b9c055fccff0aa0538bd50af56df970059bb9fcaab9318a18362",
+        "byteSize": 644644
       }
     },
     {
@@ -821,15 +926,18 @@
       "printedSpecSHA256": "378df975fd721f50a91acb10bdd1d84ced5feaa1f9dcad6f2e18a51742543a37",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c036-de-8cbc18734f2b6b4d.webp",
-        "sha256": "8cbc18734f2b6b4d316f435e4237958b9bcbf73fa6a8984fc76501e2ecbbcbcf"
+        "sha256": "8cbc18734f2b6b4d316f435e4237958b9bcbf73fa6a8984fc76501e2ecbbcbcf",
+        "byteSize": 663756
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c036-en-b8449c1bbf8a0a2c.webp",
-        "sha256": "b8449c1bbf8a0a2c004273e41d9458f0e2c33ee39479db212f434254a839193e"
+        "sha256": "b8449c1bbf8a0a2c004273e41d9458f0e2c33ee39479db212f434254a839193e",
+        "byteSize": 658934
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c036-fr-a73ca97d4199cffa.webp",
-        "sha256": "a73ca97d4199cffa6ac1e5b03f0d1abbc9b25fd9b5e3bd28096b839a7591c1a4"
+        "sha256": "a73ca97d4199cffa6ac1e5b03f0d1abbc9b25fd9b5e3bd28096b839a7591c1a4",
+        "byteSize": 645340
       }
     },
     {
@@ -844,15 +952,18 @@
       "printedSpecSHA256": "8330abe914af5851ee115377039ea63c6a0d599810a571c7365e54ea5cd676d5",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-de-1098138c90544024.webp",
-        "sha256": "1098138c90544024ae057f9a3ddf894ffb259ac8f8f744296968d42dadbe1b73"
+        "sha256": "1098138c90544024ae057f9a3ddf894ffb259ac8f8f744296968d42dadbe1b73",
+        "byteSize": 689504
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-en-b2859d88c13ae1a3.webp",
-        "sha256": "b2859d88c13ae1a30484676ac01d8ffd3eb7c02c0eea246645430cd20e57ba3e"
+        "sha256": "b2859d88c13ae1a30484676ac01d8ffd3eb7c02c0eea246645430cd20e57ba3e",
+        "byteSize": 688600
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-fr-f0f15c61bea15897.webp",
-        "sha256": "f0f15c61bea1589767ba4697ca78b347de9ed16e28733e204324ca451ed8a314"
+        "sha256": "f0f15c61bea1589767ba4697ca78b347de9ed16e28733e204324ca451ed8a314",
+        "byteSize": 672996
       }
     },
     {
@@ -867,15 +978,18 @@
       "printedSpecSHA256": "d67722ef1d7c1bf1194e3d897c5d344197e8ca92ab52a0996fda3db981b812b3",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-de-8c756786090b17e1.webp",
-        "sha256": "8c756786090b17e1a7de250b8f440ce42e7e1eada9a92786ee0ae71f63ef6314"
+        "sha256": "8c756786090b17e1a7de250b8f440ce42e7e1eada9a92786ee0ae71f63ef6314",
+        "byteSize": 439074
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-en-e34b316573806af6.webp",
-        "sha256": "e34b316573806af6998a5bf50f28aed458647c57394aed7f35e4e021e5f76647"
+        "sha256": "e34b316573806af6998a5bf50f28aed458647c57394aed7f35e4e021e5f76647",
+        "byteSize": 435618
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-fr-4fe37724443fa270.webp",
-        "sha256": "4fe37724443fa2709b078c2e6a2da93ede9b3a16c2aff3bd50cc176aac79f682"
+        "sha256": "4fe37724443fa2709b078c2e6a2da93ede9b3a16c2aff3bd50cc176aac79f682",
+        "byteSize": 438254
       }
     },
     {
@@ -890,15 +1004,18 @@
       "printedSpecSHA256": "d2df25834dd6ab23ce7d07cdc7efd8e72b40c914f523b623a611ac49d483999b",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-de-a2efbef20ac334b7.webp",
-        "sha256": "a2efbef20ac334b711336edb841d117a85033e00688e3eca48325e2b1af3db81"
+        "sha256": "a2efbef20ac334b711336edb841d117a85033e00688e3eca48325e2b1af3db81",
+        "byteSize": 640732
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-en-55bda9a036b4b69a.webp",
-        "sha256": "55bda9a036b4b69aac2ba832fbe8b1a7203ea0842ec914f5edd628c7752dcd4a"
+        "sha256": "55bda9a036b4b69aac2ba832fbe8b1a7203ea0842ec914f5edd628c7752dcd4a",
+        "byteSize": 638552
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-fr-6a074333128df1e7.webp",
-        "sha256": "6a074333128df1e78b374e5fed23d9744a0b599fb03fc8dcb8a81f57bc54796e"
+        "sha256": "6a074333128df1e78b374e5fed23d9744a0b599fb03fc8dcb8a81f57bc54796e",
+        "byteSize": 648068
       }
     },
     {
@@ -913,15 +1030,18 @@
       "printedSpecSHA256": "4bdcdda52118b312d58a87aa0588718d736b1d5d06c32019f169b70f937e21d3",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-de-09eae9e84b9ace17.webp",
-        "sha256": "09eae9e84b9ace17d616ce3b081fbedc11c96e63def1987f3e11645cac4f82f0"
+        "sha256": "09eae9e84b9ace17d616ce3b081fbedc11c96e63def1987f3e11645cac4f82f0",
+        "byteSize": 762548
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-en-0f94d59ec49bfe3e.webp",
-        "sha256": "0f94d59ec49bfe3e9c2725f1995ccf734325138c1bf2053df9c06bc61987e27a"
+        "sha256": "0f94d59ec49bfe3e9c2725f1995ccf734325138c1bf2053df9c06bc61987e27a",
+        "byteSize": 760566
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-fr-42dec05994e8448b.webp",
-        "sha256": "42dec05994e8448b319ba9737dc7a92bada8d5ba4c36b2e204e8554036efd21f"
+        "sha256": "42dec05994e8448b319ba9737dc7a92bada8d5ba4c36b2e204e8554036efd21f",
+        "byteSize": 763506
       }
     },
     {
@@ -936,15 +1056,18 @@
       "printedSpecSHA256": "243d1920b99aaba3df5685c0de74cc2e57e130d1e9e378127f785fbcdb6d5c87",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-de-9d5c593dd392b9ee.webp",
-        "sha256": "9d5c593dd392b9ee7315ce6a9668265a394e30a69e96d06286c0ec8ee04ee1b5"
+        "sha256": "9d5c593dd392b9ee7315ce6a9668265a394e30a69e96d06286c0ec8ee04ee1b5",
+        "byteSize": 486966
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-en-9fbd2922e59cd747.webp",
-        "sha256": "9fbd2922e59cd747f91bdda1e7c0599707fbbb0ec35ed282b03f9eae5d9035ab"
+        "sha256": "9fbd2922e59cd747f91bdda1e7c0599707fbbb0ec35ed282b03f9eae5d9035ab",
+        "byteSize": 488884
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-fr-31e712710678d3f7.webp",
-        "sha256": "31e712710678d3f7132603927f2026bc44ca034d0a3b1acf8becaea5df3ecf81"
+        "sha256": "31e712710678d3f7132603927f2026bc44ca034d0a3b1acf8becaea5df3ecf81",
+        "byteSize": 482812
       }
     },
     {
@@ -959,15 +1082,18 @@
       "printedSpecSHA256": "4ccdeb39ee8ee57dfcb6567d0a6d6dd2e3a35646f9d9cb86551bb5bfea47d2f4",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-de-82c2d3138a95c61f.webp",
-        "sha256": "82c2d3138a95c61f742ce01285ddd5ef2b0c161a181ebf66165df2d25566f776"
+        "sha256": "82c2d3138a95c61f742ce01285ddd5ef2b0c161a181ebf66165df2d25566f776",
+        "byteSize": 504208
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-en-68b9c1c0c1c98c72.webp",
-        "sha256": "68b9c1c0c1c98c72237da576c7045362af18cf0ec2bad91c78e6959a615fac42"
+        "sha256": "68b9c1c0c1c98c72237da576c7045362af18cf0ec2bad91c78e6959a615fac42",
+        "byteSize": 499398
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-fr-a61a6980ff995b2c.webp",
-        "sha256": "a61a6980ff995b2cfd473a85ee631698895ac5d54fc120b38d53e8c1023da5e4"
+        "sha256": "a61a6980ff995b2cfd473a85ee631698895ac5d54fc120b38d53e8c1023da5e4",
+        "byteSize": 495774
       }
     },
     {
@@ -982,15 +1108,18 @@
       "printedSpecSHA256": "8e0155f5a2153b8eb752f44adc7204383f66eadb841915b2eefe0e0118a72a74",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-de-297df019b139fda7.webp",
-        "sha256": "297df019b139fda72b7391e944af93c6a8c9122e1eb4e5d6acc41a7616d79423"
+        "sha256": "297df019b139fda72b7391e944af93c6a8c9122e1eb4e5d6acc41a7616d79423",
+        "byteSize": 500336
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-en-c108b201260beef7.webp",
-        "sha256": "c108b201260beef77310c4d0f243bb2c50969db2bbe50541346f2456ac5619c1"
+        "sha256": "c108b201260beef77310c4d0f243bb2c50969db2bbe50541346f2456ac5619c1",
+        "byteSize": 499276
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-fr-25ede44f85b918b3.webp",
-        "sha256": "25ede44f85b918b3224ddd8255d51a34b7a9cd568ca8e4b63c159a80d0dfb5d3"
+        "sha256": "25ede44f85b918b3224ddd8255d51a34b7a9cd568ca8e4b63c159a80d0dfb5d3",
+        "byteSize": 492058
       }
     },
     {
@@ -1005,15 +1134,18 @@
       "printedSpecSHA256": "de529606ee3cfb0d6c04eefecd41dc10577ed329df717c213f053db9a388713c",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-de-cce0ce21bb083439.webp",
-        "sha256": "cce0ce21bb08343959c14bdfd9e9ceffaae075214e1b82d2bdeda730febd5238"
+        "sha256": "cce0ce21bb08343959c14bdfd9e9ceffaae075214e1b82d2bdeda730febd5238",
+        "byteSize": 539548
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-en-18506c064e064795.webp",
-        "sha256": "18506c064e0647954410a362c2df43e8f61bdb9abb46e4301019626545e471b6"
+        "sha256": "18506c064e0647954410a362c2df43e8f61bdb9abb46e4301019626545e471b6",
+        "byteSize": 537546
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-fr-eede919915c8b07b.webp",
-        "sha256": "eede919915c8b07b0c088f62038d56d00049bec23527dc3a723b7ec89e941357"
+        "sha256": "eede919915c8b07b0c088f62038d56d00049bec23527dc3a723b7ec89e941357",
+        "byteSize": 529734
       }
     },
     {
@@ -1028,15 +1160,18 @@
       "printedSpecSHA256": "782e8706c843bb539b8040c562c7176e64215bf021b3caa925d6abe44de2e1a6",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-de-a2a8887a66b0f7bd.webp",
-        "sha256": "a2a8887a66b0f7bd00db7905744fd5cec37b6beb6e8323a3df28afa42ebe61c1"
+        "sha256": "a2a8887a66b0f7bd00db7905744fd5cec37b6beb6e8323a3df28afa42ebe61c1",
+        "byteSize": 453144
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-en-09cf988523fba8c0.webp",
-        "sha256": "09cf988523fba8c0882611fb1401b1ffd0e0df75ea7a63ed43f6a55169f3fcef"
+        "sha256": "09cf988523fba8c0882611fb1401b1ffd0e0df75ea7a63ed43f6a55169f3fcef",
+        "byteSize": 455964
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-fr-c8adf998e02d199d.webp",
-        "sha256": "c8adf998e02d199d6085463156d2fce77459da807d1988148d3d2792eddbe606"
+        "sha256": "c8adf998e02d199d6085463156d2fce77459da807d1988148d3d2792eddbe606",
+        "byteSize": 450372
       }
     },
     {
@@ -1051,15 +1186,18 @@
       "printedSpecSHA256": "630fdc15405a14afa6375853ae87d8bf03b2603b66dd4d80a6b782cd4875662c",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-de-3b82f61ee8073901.webp",
-        "sha256": "3b82f61ee807390116da91f550fe65c1ab5fe6b2c2a134378384ef318ce35a1b"
+        "sha256": "3b82f61ee807390116da91f550fe65c1ab5fe6b2c2a134378384ef318ce35a1b",
+        "byteSize": 483626
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-en-c1d82887a5076e76.webp",
-        "sha256": "c1d82887a5076e76a1a993d55c620b109b557fd29238f2a6d46cc18fc2e8f303"
+        "sha256": "c1d82887a5076e76a1a993d55c620b109b557fd29238f2a6d46cc18fc2e8f303",
+        "byteSize": 483320
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-fr-930f6db48923eae4.webp",
-        "sha256": "930f6db48923eae4a574c8620023a54b26c4d887349184ccc2946b81b6294d37"
+        "sha256": "930f6db48923eae4a574c8620023a54b26c4d887349184ccc2946b81b6294d37",
+        "byteSize": 479562
       }
     },
     {
@@ -1074,15 +1212,18 @@
       "printedSpecSHA256": "0fdc825138e32b0af420e9ad79c7602ee5ba5e61c573f20a0d024d7087086fe9",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-de-e66003f6f19e8a27.webp",
-        "sha256": "e66003f6f19e8a27a3c6e5e0b300cf70103d3580d4d93ecf49ace3dbc7e98d1b"
+        "sha256": "e66003f6f19e8a27a3c6e5e0b300cf70103d3580d4d93ecf49ace3dbc7e98d1b",
+        "byteSize": 578118
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-en-4f22500b38e8c347.webp",
-        "sha256": "4f22500b38e8c347fd7eab7b875e1b60cd7b7cbe42bf4347e3dd463c9e533d6d"
+        "sha256": "4f22500b38e8c347fd7eab7b875e1b60cd7b7cbe42bf4347e3dd463c9e533d6d",
+        "byteSize": 576980
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-fr-f93499a8bedad296.webp",
-        "sha256": "f93499a8bedad29635e36031cfb864ad0cff5354f2b146c5f2424bab7d587110"
+        "sha256": "f93499a8bedad29635e36031cfb864ad0cff5354f2b146c5f2424bab7d587110",
+        "byteSize": 565972
       }
     },
     {
@@ -1097,15 +1238,18 @@
       "printedSpecSHA256": "a2d4b3bb88b27e353df919a8490cede8d9b47478b91b04da67bf08da4cd5c281",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-de-ea5890af7e47c6da.webp",
-        "sha256": "ea5890af7e47c6dac585aabf5399de65a0049de6bd6348586dfc691ea86d09c4"
+        "sha256": "ea5890af7e47c6dac585aabf5399de65a0049de6bd6348586dfc691ea86d09c4",
+        "byteSize": 569488
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-en-014b18c3b1bf595a.webp",
-        "sha256": "014b18c3b1bf595aa048c1a8a2669f261b5c31fb3385905ff53a69a05deb7368"
+        "sha256": "014b18c3b1bf595aa048c1a8a2669f261b5c31fb3385905ff53a69a05deb7368",
+        "byteSize": 565320
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-fr-fdabccbc336361b3.webp",
-        "sha256": "fdabccbc336361b3c57b26944334fbec9abdcf5de90c4b211c1fd5fa67900bec"
+        "sha256": "fdabccbc336361b3c57b26944334fbec9abdcf5de90c4b211c1fd5fa67900bec",
+        "byteSize": 549138
       }
     },
     {
@@ -1120,15 +1264,18 @@
       "printedSpecSHA256": "73c1fe8e2e05580d70e97b7f8027fa49c0b5e6f3f9cef64c30ecbe049fb97a68",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-de-dc63f972671ff520.webp",
-        "sha256": "dc63f972671ff52093dedcce28fc65a31c5686329bb1b5d0844d45c54a194a5e"
+        "sha256": "dc63f972671ff52093dedcce28fc65a31c5686329bb1b5d0844d45c54a194a5e",
+        "byteSize": 550372
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-en-8db0d66889903ab0.webp",
-        "sha256": "8db0d66889903ab0186d3b7cd08f27c3ab851345dae1208a39eefdba7b946e00"
+        "sha256": "8db0d66889903ab0186d3b7cd08f27c3ab851345dae1208a39eefdba7b946e00",
+        "byteSize": 553656
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-fr-641927d5184a5c36.webp",
-        "sha256": "641927d5184a5c362dadc32850c64c32716fb288fb0f91d991d4f1084036d262"
+        "sha256": "641927d5184a5c362dadc32850c64c32716fb288fb0f91d991d4f1084036d262",
+        "byteSize": 553794
       }
     },
     {
@@ -1143,15 +1290,18 @@
       "printedSpecSHA256": "341c7d50fae3f59975c6777a4eab5f4d0944a39f869bb7fec88c421b4d8db12d",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-de-399edcea53e9d805.webp",
-        "sha256": "399edcea53e9d805e17acfeedb0347a0f798ead53b51a923a3e73c099c272f8b"
+        "sha256": "399edcea53e9d805e17acfeedb0347a0f798ead53b51a923a3e73c099c272f8b",
+        "byteSize": 618928
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-en-9ad4c4d6f93a63c9.webp",
-        "sha256": "9ad4c4d6f93a63c9454c1f7c8e75c9015609222b3ce1413fc3ae2f07908a0f22"
+        "sha256": "9ad4c4d6f93a63c9454c1f7c8e75c9015609222b3ce1413fc3ae2f07908a0f22",
+        "byteSize": 617718
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-fr-bc7b6299ad9008f1.webp",
-        "sha256": "bc7b6299ad9008f1d6f9f0e6fa4e2c52a3d6d2fcf6becd4c054dda5ccc69b21e"
+        "sha256": "bc7b6299ad9008f1d6f9f0e6fa4e2c52a3d6d2fcf6becd4c054dda5ccc69b21e",
+        "byteSize": 624916
       }
     },
     {
@@ -1166,15 +1316,18 @@
       "printedSpecSHA256": "908d8f9fa7129760c322da76d4f309c2e678cc58f13110ab96f6e6b1eb72d358",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-de-31b57cd5886f001a.webp",
-        "sha256": "31b57cd5886f001a5d677ba1aebc90e43ce97e389321d26d69cb8b94f0427ad6"
+        "sha256": "31b57cd5886f001a5d677ba1aebc90e43ce97e389321d26d69cb8b94f0427ad6",
+        "byteSize": 504026
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-en-bcd501f66e385741.webp",
-        "sha256": "bcd501f66e3857412c3d953abefb804934e7bbd919a3eb9669035e906f90016c"
+        "sha256": "bcd501f66e3857412c3d953abefb804934e7bbd919a3eb9669035e906f90016c",
+        "byteSize": 501390
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-fr-e40133a15a3419e6.webp",
-        "sha256": "e40133a15a3419e653fd6cbcdbf7bdc6b534418288df4ed988877c518e32f969"
+        "sha256": "e40133a15a3419e653fd6cbcdbf7bdc6b534418288df4ed988877c518e32f969",
+        "byteSize": 492732
       }
     },
     {
@@ -1189,15 +1342,18 @@
       "printedSpecSHA256": "474a413c6594158bec2747fa1da4d4a7bca58c33852a3259e1c034feb0aee51d",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-de-70fd8b30f68d2218.webp",
-        "sha256": "70fd8b30f68d22185983d5f05314919a8e41a04410b71db632a3b7d40e6e1de9"
+        "sha256": "70fd8b30f68d22185983d5f05314919a8e41a04410b71db632a3b7d40e6e1de9",
+        "byteSize": 617172
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-en-7fc0c272957b5b9e.webp",
-        "sha256": "7fc0c272957b5b9ecc0c8a1f83576bd9ea20d7fd058f3aa126ef9ec21d23021a"
+        "sha256": "7fc0c272957b5b9ecc0c8a1f83576bd9ea20d7fd058f3aa126ef9ec21d23021a",
+        "byteSize": 614540
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-fr-2b552519127d1f5f.webp",
-        "sha256": "2b552519127d1f5fd61d5778e53e50c5edabd429aff9431a3cfce8ccf05ead11"
+        "sha256": "2b552519127d1f5fd61d5778e53e50c5edabd429aff9431a3cfce8ccf05ead11",
+        "byteSize": 605456
       }
     },
     {
@@ -1212,15 +1368,18 @@
       "printedSpecSHA256": "a272df8ec20a85ff09191193ec69d993f75abc6783ab49729bc5a5f5156000dd",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-de-50441aa1355867e2.webp",
-        "sha256": "50441aa1355867e252161ccadeeef213b32c998525811c5aa872f9d673fadc22"
+        "sha256": "50441aa1355867e252161ccadeeef213b32c998525811c5aa872f9d673fadc22",
+        "byteSize": 493530
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-en-a1ce3341f553f43c.webp",
-        "sha256": "a1ce3341f553f43c3ed1c37a018e0ae79be7b8a05092f8cca67da7ab35345ffb"
+        "sha256": "a1ce3341f553f43c3ed1c37a018e0ae79be7b8a05092f8cca67da7ab35345ffb",
+        "byteSize": 489972
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-fr-adfadd3087852533.webp",
-        "sha256": "adfadd308785253397a463cf96c28cfcb4004fe10e53ee87b11f5be8d186af84"
+        "sha256": "adfadd308785253397a463cf96c28cfcb4004fe10e53ee87b11f5be8d186af84",
+        "byteSize": 482636
       }
     },
     {
@@ -1235,15 +1394,18 @@
       "printedSpecSHA256": "bee7dc85411797cb40325a7b5f8c87143573341a56e690e66062f0c8afc2ba34",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-de-f56792b3f60bb488.webp",
-        "sha256": "f56792b3f60bb488dcb2ced840664c508582ca46097d60078144657168ca1c88"
+        "sha256": "f56792b3f60bb488dcb2ced840664c508582ca46097d60078144657168ca1c88",
+        "byteSize": 630144
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-en-72bab83e40f204d3.webp",
-        "sha256": "72bab83e40f204d3f72ae170353fdfddf7ec02da65ecbcdbb79763ef2080f4ff"
+        "sha256": "72bab83e40f204d3f72ae170353fdfddf7ec02da65ecbcdbb79763ef2080f4ff",
+        "byteSize": 629800
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-fr-b9bc0eebeef053b9.webp",
-        "sha256": "b9bc0eebeef053b930ba588e3fd717d64fadb966bd5787c01c97871c0eefb630"
+        "sha256": "b9bc0eebeef053b930ba588e3fd717d64fadb966bd5787c01c97871c0eefb630",
+        "byteSize": 613460
       }
     },
     {
@@ -1258,15 +1420,18 @@
       "printedSpecSHA256": "7ab134a92246fbdd794de4509e0a3acd612483c2fe2e4c117eea331171361ac0",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-de-855f8365b27083f0.webp",
-        "sha256": "855f8365b27083f0f82337cccf218df0b043129a36bb01d70694ed7365753a5f"
+        "sha256": "855f8365b27083f0f82337cccf218df0b043129a36bb01d70694ed7365753a5f",
+        "byteSize": 555260
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-en-40c53f15b21358ea.webp",
-        "sha256": "40c53f15b21358ea59850f0aaa961fd4f4d87788b905907d5caa19cb3ca3b653"
+        "sha256": "40c53f15b21358ea59850f0aaa961fd4f4d87788b905907d5caa19cb3ca3b653",
+        "byteSize": 556222
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-fr-a98237c1ae28a211.webp",
-        "sha256": "a98237c1ae28a211fcf306c11de4e5a91165d68a811122831fdc1f6895d88a5f"
+        "sha256": "a98237c1ae28a211fcf306c11de4e5a91165d68a811122831fdc1f6895d88a5f",
+        "byteSize": 539698
       }
     },
     {
@@ -1281,15 +1446,18 @@
       "printedSpecSHA256": "d7d614f3372772a12baca38971010b91fb1025add38dbb3fad5cc7e85107fde1",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-de-6ec53a0d86eb6d09.webp",
-        "sha256": "6ec53a0d86eb6d094ac6b7298cc0181d68af1d767bdbac3de1eaf2c2805e963d"
+        "sha256": "6ec53a0d86eb6d094ac6b7298cc0181d68af1d767bdbac3de1eaf2c2805e963d",
+        "byteSize": 584974
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-en-62285e0cd681cfb5.webp",
-        "sha256": "62285e0cd681cfb57109414d185e1d3c348e886ab75615c140033a72eff983f3"
+        "sha256": "62285e0cd681cfb57109414d185e1d3c348e886ab75615c140033a72eff983f3",
+        "byteSize": 584852
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-fr-7365d9e36a83e3e6.webp",
-        "sha256": "7365d9e36a83e3e683143d44f611a4c4e41ed5a8ffdebbcd2d2a46626b7b32ae"
+        "sha256": "7365d9e36a83e3e683143d44f611a4c4e41ed5a8ffdebbcd2d2a46626b7b32ae",
+        "byteSize": 575764
       }
     },
     {
@@ -1304,15 +1472,18 @@
       "printedSpecSHA256": "6b8c3e78b4a566f92df128efe5e39e7a5f335045fab52235457c3f73d7208539",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-de-1ac73e57c448804c.webp",
-        "sha256": "1ac73e57c448804cf2832a2d49ec5a40434a6de3ace3ea7fe66fd5ffc4c9a5ed"
+        "sha256": "1ac73e57c448804cf2832a2d49ec5a40434a6de3ace3ea7fe66fd5ffc4c9a5ed",
+        "byteSize": 791238
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-en-5276d841281ba7fd.webp",
-        "sha256": "5276d841281ba7fd999c8bc26dc04e4a8e8efca2c41482bf7fe7d89c0c9ca5d9"
+        "sha256": "5276d841281ba7fd999c8bc26dc04e4a8e8efca2c41482bf7fe7d89c0c9ca5d9",
+        "byteSize": 789458
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-fr-c15d3989d831f2ea.webp",
-        "sha256": "c15d3989d831f2ea25bc3231ed19d28fd61db81cadef33850c0bdf347407e908"
+        "sha256": "c15d3989d831f2ea25bc3231ed19d28fd61db81cadef33850c0bdf347407e908",
+        "byteSize": 791538
       }
     },
     {
@@ -1327,15 +1498,18 @@
       "printedSpecSHA256": "52ffc2c2eacd205b547f6fff2c21027dcc21c2b36904d39403b1e395ad548777",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-de-cc304ca072de0044.webp",
-        "sha256": "cc304ca072de00440356dfa2d0865c69ea1770caad16e7ab7e9192b63874928f"
+        "sha256": "cc304ca072de00440356dfa2d0865c69ea1770caad16e7ab7e9192b63874928f",
+        "byteSize": 610674
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-en-dcadad708b0811a5.webp",
-        "sha256": "dcadad708b0811a57e74a4bad1e8da504faacadcf083b64e5fbdbb0d40318a00"
+        "sha256": "dcadad708b0811a57e74a4bad1e8da504faacadcf083b64e5fbdbb0d40318a00",
+        "byteSize": 609956
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-fr-d42a570141aea560.webp",
-        "sha256": "d42a570141aea560efa80dbe505b8cc2061e43cca403d19b4269f3200ed1d502"
+        "sha256": "d42a570141aea560efa80dbe505b8cc2061e43cca403d19b4269f3200ed1d502",
+        "byteSize": 612768
       }
     },
     {
@@ -1350,15 +1524,18 @@
       "printedSpecSHA256": "681cf7f02dde5915c02f426d270f72540c3bb924b1aaee34a2e6e4de13b49ec7",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-de-044dd81ec3394c1a.webp",
-        "sha256": "044dd81ec3394c1a9bafa8b9e399193415cf31f3a10d22cace864f7c345c6708"
+        "sha256": "044dd81ec3394c1a9bafa8b9e399193415cf31f3a10d22cace864f7c345c6708",
+        "byteSize": 612322
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-en-035b9289b45eb3d3.webp",
-        "sha256": "035b9289b45eb3d3475fd0ce71ec69f107c8d3fec67b3bc95790939644c370bd"
+        "sha256": "035b9289b45eb3d3475fd0ce71ec69f107c8d3fec67b3bc95790939644c370bd",
+        "byteSize": 611672
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-fr-15bbdd5db204c875.webp",
-        "sha256": "15bbdd5db204c8758300addf636c012b9b6b834846f411280718b4c623844e1c"
+        "sha256": "15bbdd5db204c8758300addf636c012b9b6b834846f411280718b4c623844e1c",
+        "byteSize": 604048
       }
     },
     {
@@ -1373,15 +1550,18 @@
       "printedSpecSHA256": "6c837aa09f6a5dcb39b3df851b490ac18398c45533efae7176a6301a4c9a2942",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-de-9899fa8a22c47cee.webp",
-        "sha256": "9899fa8a22c47cee4fa4393a9b9f06893d4f6a0095d699abd73ef00c5167b387"
+        "sha256": "9899fa8a22c47cee4fa4393a9b9f06893d4f6a0095d699abd73ef00c5167b387",
+        "byteSize": 641816
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-en-7b9b5e2f89231214.webp",
-        "sha256": "7b9b5e2f8923121440eb2d3249dbf28becc02b4e1ed13d0689bfa3fbc6588352"
+        "sha256": "7b9b5e2f8923121440eb2d3249dbf28becc02b4e1ed13d0689bfa3fbc6588352",
+        "byteSize": 640912
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-fr-16e303ef5cab5ebc.webp",
-        "sha256": "16e303ef5cab5ebc0159e1ee8e30962946f3d5cc16ff39a53f614bbd8a24cf46"
+        "sha256": "16e303ef5cab5ebc0159e1ee8e30962946f3d5cc16ff39a53f614bbd8a24cf46",
+        "byteSize": 626532
       }
     },
     {
@@ -1396,15 +1576,18 @@
       "printedSpecSHA256": "7f7fb96ebe056ba8f32d7b8b10741dfaeaaf130ca4e2ed9e4aa91c84268afadd",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-de-b04872553a030fd9.webp",
-        "sha256": "b04872553a030fd98af36a01491623ee3914a51ab76f901fd7e0cb0db68ae3e2"
+        "sha256": "b04872553a030fd98af36a01491623ee3914a51ab76f901fd7e0cb0db68ae3e2",
+        "byteSize": 576186
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-en-0c1d9db8f4f96fc8.webp",
-        "sha256": "0c1d9db8f4f96fc86c802fa7009cb232fced6f7290c62af8b05dbacb89e070d3"
+        "sha256": "0c1d9db8f4f96fc86c802fa7009cb232fced6f7290c62af8b05dbacb89e070d3",
+        "byteSize": 574876
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-fr-93da7569fcfeb3cd.webp",
-        "sha256": "93da7569fcfeb3cdab3f405751565eb7224d0bc2ba27e9b9755e494a41d423d8"
+        "sha256": "93da7569fcfeb3cdab3f405751565eb7224d0bc2ba27e9b9755e494a41d423d8",
+        "byteSize": 564542
       }
     },
     {
@@ -1419,15 +1602,18 @@
       "printedSpecSHA256": "9e3eda6138372446b34ca0c2e8472cacc3c4841e79d48d4e5661294dabe91e35",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-de-33fa86a07b1322d8.webp",
-        "sha256": "33fa86a07b1322d89ab457a51619393e2e603c57d9485e9d588ad3faed498bd2"
+        "sha256": "33fa86a07b1322d89ab457a51619393e2e603c57d9485e9d588ad3faed498bd2",
+        "byteSize": 605492
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-en-a2e3e3910ee0550a.webp",
-        "sha256": "a2e3e3910ee0550a6ff35a68f9836868b13d2ea75913d5f9e97317b2ac2a5a00"
+        "sha256": "a2e3e3910ee0550a6ff35a68f9836868b13d2ea75913d5f9e97317b2ac2a5a00",
+        "byteSize": 606602
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-fr-b8876ccccd6bf78c.webp",
-        "sha256": "b8876ccccd6bf78ce00ec851d90d1803788b67769864a5274472162cb81e9217"
+        "sha256": "b8876ccccd6bf78ce00ec851d90d1803788b67769864a5274472162cb81e9217",
+        "byteSize": 597132
       }
     },
     {
@@ -1442,15 +1628,18 @@
       "printedSpecSHA256": "7d4d77575fb99fe53bd382dac9240888620a35504eb0c6e6e35c0d0475815272",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-de-f57aff3c5aacf6f8.webp",
-        "sha256": "f57aff3c5aacf6f82e96ba479671b8449c2bb4bd26eca87c3cab4da86b1920e3"
+        "sha256": "f57aff3c5aacf6f82e96ba479671b8449c2bb4bd26eca87c3cab4da86b1920e3",
+        "byteSize": 723672
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-en-9644f5979cb48f5f.webp",
-        "sha256": "9644f5979cb48f5f572b0530c4eb02e3a783154b749a24d2a8f092a1712cdde2"
+        "sha256": "9644f5979cb48f5f572b0530c4eb02e3a783154b749a24d2a8f092a1712cdde2",
+        "byteSize": 723944
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-fr-8bc360b270cc7b13.webp",
-        "sha256": "8bc360b270cc7b130fdafd30a8f17f80bd209169da89d5620d4ddcc45f005716"
+        "sha256": "8bc360b270cc7b130fdafd30a8f17f80bd209169da89d5620d4ddcc45f005716",
+        "byteSize": 711764
       }
     },
     {
@@ -1465,15 +1654,18 @@
       "printedSpecSHA256": "a02a9998d3bcd2186fe3f37ac697f664b3820a354be4e01c8778668397b7d911",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-de-a00a9d487b66fe65.webp",
-        "sha256": "a00a9d487b66fe65783323e233df1c5e4a9f472b1db07f699c94767dfc193a1d"
+        "sha256": "a00a9d487b66fe65783323e233df1c5e4a9f472b1db07f699c94767dfc193a1d",
+        "byteSize": 762858
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-en-e43841aa7aaef9bc.webp",
-        "sha256": "e43841aa7aaef9bcbee5db8cbc3c5db0fcb5df70bc9029d5dfd858214214bea2"
+        "sha256": "e43841aa7aaef9bcbee5db8cbc3c5db0fcb5df70bc9029d5dfd858214214bea2",
+        "byteSize": 762360
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-fr-e45b6e738c27b46e.webp",
-        "sha256": "e45b6e738c27b46e1f1203426fff1d3505be60965fe6a8e34d156c556d14832e"
+        "sha256": "e45b6e738c27b46e1f1203426fff1d3505be60965fe6a8e34d156c556d14832e",
+        "byteSize": 749960
       }
     },
     {
@@ -1488,15 +1680,18 @@
       "printedSpecSHA256": "3e29a03c2e1825d7b331915f3f53c5d2a1cd15c7a7ee5be374fc4681fb864a66",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-de-37c7a60358dee783.webp",
-        "sha256": "37c7a60358dee783fa5409983fd7704054f9ef233c9de91b7f4d0251dec2ea58"
+        "sha256": "37c7a60358dee783fa5409983fd7704054f9ef233c9de91b7f4d0251dec2ea58",
+        "byteSize": 619740
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-en-b22ac7c96a2c378e.webp",
-        "sha256": "b22ac7c96a2c378e1e4e066784beff3792d233d14d1c78f274b451a960ca3027"
+        "sha256": "b22ac7c96a2c378e1e4e066784beff3792d233d14d1c78f274b451a960ca3027",
+        "byteSize": 617172
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-fr-21ac3aba3dd468be.webp",
-        "sha256": "21ac3aba3dd468be7e1791dedb037f5a4921bb586689f82de93be627c0a706b1"
+        "sha256": "21ac3aba3dd468be7e1791dedb037f5a4921bb586689f82de93be627c0a706b1",
+        "byteSize": 609446
       }
     },
     {
@@ -1511,15 +1706,18 @@
       "printedSpecSHA256": "ab02f5f08be45d9f1f0e447db6e0983c2804d8710f919dd4484b271ee5601d1d",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-de-681ee5bb1d07c62c.webp",
-        "sha256": "681ee5bb1d07c62c6855a9b0c6e018791e787c859e052921dce65b98fd646913"
+        "sha256": "681ee5bb1d07c62c6855a9b0c6e018791e787c859e052921dce65b98fd646913",
+        "byteSize": 718684
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-en-4f686e37adb8c0d7.webp",
-        "sha256": "4f686e37adb8c0d7773c98c1d9764bcb6dd1abdef40361d607987d6909a3d121"
+        "sha256": "4f686e37adb8c0d7773c98c1d9764bcb6dd1abdef40361d607987d6909a3d121",
+        "byteSize": 719070
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-fr-e62dbc155e17db1d.webp",
-        "sha256": "e62dbc155e17db1d4cb79221a7b8e6e94d6372f5fb4d02412def0c7df865bec4"
+        "sha256": "e62dbc155e17db1d4cb79221a7b8e6e94d6372f5fb4d02412def0c7df865bec4",
+        "byteSize": 708884
       }
     },
     {
@@ -1534,15 +1732,18 @@
       "printedSpecSHA256": "4afd06bf8bee46f4c036af4fc505504207050ba69c21d756669de63b9ec9f035",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-de-baecfdfdeaeb6a6b.webp",
-        "sha256": "baecfdfdeaeb6a6b26f939fbbcbeafd6235b0c4085bce1428e3ab9298569aea2"
+        "sha256": "baecfdfdeaeb6a6b26f939fbbcbeafd6235b0c4085bce1428e3ab9298569aea2",
+        "byteSize": 638848
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-en-5187bf5cd69435dd.webp",
-        "sha256": "5187bf5cd69435dd8260f731af8eff1177f160942d3e4be2841a9cbcfa721464"
+        "sha256": "5187bf5cd69435dd8260f731af8eff1177f160942d3e4be2841a9cbcfa721464",
+        "byteSize": 635750
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-fr-5dce415d5d9ac1cf.webp",
-        "sha256": "5dce415d5d9ac1cfca05efa1aeb62fc2868ff4fa922c9da9851f212be1b757bc"
+        "sha256": "5dce415d5d9ac1cfca05efa1aeb62fc2868ff4fa922c9da9851f212be1b757bc",
+        "byteSize": 636798
       }
     },
     {
@@ -1557,15 +1758,18 @@
       "printedSpecSHA256": "f2e8febe77cdeb561f07fcb367a54162f6db928bdbfb5c667436ae89239f8984",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-de-2c12c0e5bcadc85a.webp",
-        "sha256": "2c12c0e5bcadc85a5dd01f97ff541bb4623fcb3f7bb9c5bcead8f63f909ce875"
+        "sha256": "2c12c0e5bcadc85a5dd01f97ff541bb4623fcb3f7bb9c5bcead8f63f909ce875",
+        "byteSize": 480098
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-en-f481f1dba4d0c850.webp",
-        "sha256": "f481f1dba4d0c850ee1f54167311b129387a5fbcdba603bb454d50b202bede3b"
+        "sha256": "f481f1dba4d0c850ee1f54167311b129387a5fbcdba603bb454d50b202bede3b",
+        "byteSize": 487058
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-fr-7c76e35732d2c886.webp",
-        "sha256": "7c76e35732d2c8869ac421d2b7ffc28a0bfbca66f132f0b94ba958cea68ea94d"
+        "sha256": "7c76e35732d2c8869ac421d2b7ffc28a0bfbca66f132f0b94ba958cea68ea94d",
+        "byteSize": 484106
       }
     },
     {
@@ -1580,15 +1784,18 @@
       "printedSpecSHA256": "858f696939af6155e41274e830462eb14e89f3a427fe1732438f3ce20dc20e70",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-de-de8bce91c15deb61.webp",
-        "sha256": "de8bce91c15deb61de82286bfebaa556eaddb97a538df1378f1f958321c41d40"
+        "sha256": "de8bce91c15deb61de82286bfebaa556eaddb97a538df1378f1f958321c41d40",
+        "byteSize": 619506
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-en-d066306a543fa604.webp",
-        "sha256": "d066306a543fa604077685016400318db18b293d4a4ddeb7897dc8e676435706"
+        "sha256": "d066306a543fa604077685016400318db18b293d4a4ddeb7897dc8e676435706",
+        "byteSize": 628534
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-fr-18b32270e8dfb310.webp",
-        "sha256": "18b32270e8dfb310d3a0d0e874964999b611fa28f57f27d6e68c05b6ce9ac0d9"
+        "sha256": "18b32270e8dfb310d3a0d0e874964999b611fa28f57f27d6e68c05b6ce9ac0d9",
+        "byteSize": 627122
       }
     },
     {
@@ -1603,15 +1810,18 @@
       "printedSpecSHA256": "465740448bdc4c6ed8201ef15a513a2505ad7137884a6bdbf7d8aeca3018f66f",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-de-8b28ac4d243e4dcd.webp",
-        "sha256": "8b28ac4d243e4dcda2b5e3eb627ec325cb86a645104caab3ae3995cc21989dda"
+        "sha256": "8b28ac4d243e4dcda2b5e3eb627ec325cb86a645104caab3ae3995cc21989dda",
+        "byteSize": 553156
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-en-7e99b2f73744f012.webp",
-        "sha256": "7e99b2f73744f012fa791436239c8dea30663a90a689632e98111eedbb090787"
+        "sha256": "7e99b2f73744f012fa791436239c8dea30663a90a689632e98111eedbb090787",
+        "byteSize": 550576
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-fr-963f15acf727e084.webp",
-        "sha256": "963f15acf727e08434b77459c1c5d6bbdcbe37efb4c502468d1f31d1fb6ec09d"
+        "sha256": "963f15acf727e08434b77459c1c5d6bbdcbe37efb4c502468d1f31d1fb6ec09d",
+        "byteSize": 549836
       }
     },
     {
@@ -1626,15 +1836,18 @@
       "printedSpecSHA256": "d886e8050d17f0c9b2fe00bab1e99702abba94737101ad64c7ebd2c8fdbfd106",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-de-969603f8af6ae0e1.webp",
-        "sha256": "969603f8af6ae0e16f8fce39a0b8071edd2efed069884618b7ffe02ea8ebb51b"
+        "sha256": "969603f8af6ae0e16f8fce39a0b8071edd2efed069884618b7ffe02ea8ebb51b",
+        "byteSize": 422970
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-en-9e78efba493f6e02.webp",
-        "sha256": "9e78efba493f6e02aa3253849cc9beaba39ce7b16655a1b8efffcf026d1be078"
+        "sha256": "9e78efba493f6e02aa3253849cc9beaba39ce7b16655a1b8efffcf026d1be078",
+        "byteSize": 423022
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-fr-3247ad74fbc3e01e.webp",
-        "sha256": "3247ad74fbc3e01ebcca7f0708c6d28cd01cef4f9acdf38e03683dc89acbbf26"
+        "sha256": "3247ad74fbc3e01ebcca7f0708c6d28cd01cef4f9acdf38e03683dc89acbbf26",
+        "byteSize": 425328
       }
     },
     {
@@ -1649,15 +1862,18 @@
       "printedSpecSHA256": "0be7fc03b17b78b2ade932a4496fcf362c6467c3dc9f5350a5e4387373846503",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-de-1f0a659d1c900c2e.webp",
-        "sha256": "1f0a659d1c900c2ed8dbcd05821c8654cac596415b3c37bcc34cef11e6efb41b"
+        "sha256": "1f0a659d1c900c2ed8dbcd05821c8654cac596415b3c37bcc34cef11e6efb41b",
+        "byteSize": 507464
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-en-cd15e6f6dbcf2cec.webp",
-        "sha256": "cd15e6f6dbcf2cecd46e2de0fedf6167fa960d8bad680a3eda5bb2c74db70578"
+        "sha256": "cd15e6f6dbcf2cecd46e2de0fedf6167fa960d8bad680a3eda5bb2c74db70578",
+        "byteSize": 502200
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-fr-4de161c2b638034d.webp",
-        "sha256": "4de161c2b638034dde206d66e3c9d9e38850a31607c4c45735dbd50910445783"
+        "sha256": "4de161c2b638034dde206d66e3c9d9e38850a31607c4c45735dbd50910445783",
+        "byteSize": 505096
       }
     },
     {
@@ -1672,15 +1888,18 @@
       "printedSpecSHA256": "a448e175a894ca6f995806d386b9a59258e804f29d9975084891cda0bd127aa5",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-de-885d4f2c58364aff.webp",
-        "sha256": "885d4f2c58364aff130f4151cacefd1e85653e9113b12afd639817592ee71cee"
+        "sha256": "885d4f2c58364aff130f4151cacefd1e85653e9113b12afd639817592ee71cee",
+        "byteSize": 408410
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-en-5b7ac1e831f1dc0b.webp",
-        "sha256": "5b7ac1e831f1dc0b7c2247ffd3a5d9fb4688ce08040e53b4f740947809216a1f"
+        "sha256": "5b7ac1e831f1dc0b7c2247ffd3a5d9fb4688ce08040e53b4f740947809216a1f",
+        "byteSize": 406284
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-fr-a92e09c4e70e0265.webp",
-        "sha256": "a92e09c4e70e02656fb80f5605daabbcc65ec587be548207676dad98b8ab15c9"
+        "sha256": "a92e09c4e70e02656fb80f5605daabbcc65ec587be548207676dad98b8ab15c9",
+        "byteSize": 394056
       }
     },
     {
@@ -1695,15 +1914,18 @@
       "printedSpecSHA256": "50761c4048265df194bfdd6c2d603bfd9e268acc30ec38fb47f785c51bf5f3fd",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-de-5dfc932c75946c6d.webp",
-        "sha256": "5dfc932c75946c6dc6631d5fbe8bf306eb03d80d978c65b948dc98b3ac602ec3"
+        "sha256": "5dfc932c75946c6dc6631d5fbe8bf306eb03d80d978c65b948dc98b3ac602ec3",
+        "byteSize": 732720
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-en-3c707adca47dc7fb.webp",
-        "sha256": "3c707adca47dc7fb64516d6c48dddbd199a162855848612fd62ed75f97b9e75a"
+        "sha256": "3c707adca47dc7fb64516d6c48dddbd199a162855848612fd62ed75f97b9e75a",
+        "byteSize": 732796
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-fr-b36e0ee3a3fb093f.webp",
-        "sha256": "b36e0ee3a3fb093f1ae15f245af8703d4ec7a2c3906b574ac4ab8ebc1f0b4b1a"
+        "sha256": "b36e0ee3a3fb093f1ae15f245af8703d4ec7a2c3906b574ac4ab8ebc1f0b4b1a",
+        "byteSize": 724824
       }
     }
   ]

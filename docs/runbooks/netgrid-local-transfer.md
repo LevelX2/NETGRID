@@ -51,7 +51,12 @@ Dieses Archiv ist privat zu behandeln. Es kann Decks, private Scans, SQLite-Back
 
 ## Import auf dem Zielrechner
 
-Zuerst das Repository aus GitHub herstellen und Abhängigkeiten installieren:
+Zuerst das Repository aus GitHub herstellen und Abhängigkeiten installieren.
+Für den vollständigen Rechnerwechsel gilt weiterhin der vollständige Checkout;
+für einen neuen Arbeitsrechner mit gezieltem Datenbedarf steht zusätzlich der
+[Partial Clone mit Profilen](#neuer-partial-clone-mit-profilen) zur Verfügung.
+Ein Partial Clone ersetzt weder dieses private Transferarchiv noch eine
+Offline-Sicherung von Git-Objekten.
 
 ```powershell
 git clone https://github.com/LevelX2/NETGRID.git C:\Projekte\NETGRID
@@ -73,6 +78,154 @@ corepack pnpm storage:inspect
 corepack pnpm typecheck
 powershell -ExecutionPolicy Bypass -File .\scripts\start-netgrid.ps1
 ```
+
+## Neuer Partial Clone mit Profilen
+
+Nur in einem **neuen, noch nicht vorhandenen Zielverzeichnis** beginnen.
+Dieser Weg ändert weder den bisherigen Hauptcheckout noch vorhandene Worktrees.
+Vorher Node und Git (mit Partial Clone und Sparse Checkout) bereitstellen.
+Die führende Profilauswahl ist `scripts/netgrid-worktree.mjs`: der lesende
+Modus `rules` gibt exakt dieselben Muster wie die Worktree-Anlage aus. Er
+braucht keine Codex-Thread-ID, schreibt nichts und setzt keine Git-Konfiguration.
+Er steht ab dem Commit zur Verfügung, der diese Anleitung einführt. Für
+ältere Stände die Profilquelle von diesem eingeführten Commit ausdrücklich
+binden; keine eigenen Musterlisten nachbauen.
+
+In PowerShell (für die Erstübertragung aus einem erreichbaren Repository):
+
+```powershell
+$Ziel = 'C:\Projekte\NETGRID-partial'
+if (Test-Path -LiteralPath $Ziel) { throw 'Ziel existiert bereits' }
+git clone --filter=blob:none --no-checkout --single-branch --branch main --no-tags https://github.com/LevelX2/NETGRID.git $Ziel
+if ($LASTEXITCODE -ne 0) { throw 'Partial Clone fehlgeschlagen' }
+Set-Location -LiteralPath $Ziel
+$Basis = git rev-parse HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Basis fehlt' }
+$ProfilBasis = $Basis
+function Get-ProfileRules([string] $Profil) {
+    $Quelle = git show "${ProfilBasis}:scripts/netgrid-worktree.mjs"
+    if ($LASTEXITCODE -ne 0) { throw 'Profilquelle fehlt' }
+    $Regeln = $Quelle | node --input-type=module - rules $Profil
+    if ($LASTEXITCODE -ne 0 -or -not $Regeln) { throw 'Profilregeln fehlen' }
+    $Regeln
+}
+$Regeln = Get-ProfileRules standard
+$Regeln | git sparse-checkout set --no-cone --no-sparse-index --stdin
+if ($LASTEXITCODE -ne 0) { throw 'Standard-Profil nicht gesetzt' }
+# Jetzt erst die ausgewählten Dateien des bereits gebundenen HEAD auschecken.
+git read-tree -mu HEAD
+if ($LASTEXITCODE -ne 0) { throw 'Checkout fehlgeschlagen' }
+git rev-parse HEAD
+git rev-parse --is-shallow-repository
+git rev-list --count HEAD
+git status --short
+git sparse-checkout list
+```
+
+Das Ergebnis muss dieselbe Commitkennung und dieselbe Commitanzahl wie der
+vollständige Referenzcheckout an **diesem Commit** liefern und
+`is-shallow-repository=false` zeigen. `--single-branch --no-tags` spart
+weitere Referenzen, aber nicht die für die Buildnummer maßgebliche
+`main`-Abstammung. Nicht mit `--depth` oder `--shallow-since` kombinieren.
+Bei einem alten Vergleichscommit die Basis der Referenz und des neuen Klons
+explizit gleichsetzen; eine andere HEAD-Kennung ist kein Größenvergleich.
+Für einen normalen neuen Main-Checkout ist `git read-tree -mu HEAD` der
+erste Checkout im gewählten Profil. Bei einem älteren Vergleichscommit
+nach dem Setzen des Profils stattdessen `git switch --detach <Commit>`
+verwenden. Vor dem Lesen der Regeln `$ProfilBasis` auf den ausdrücklich
+gebundenen Commit mit der gemeinsamen `rules`-Schnittstelle setzen, falls der
+Vergleichscommit diese noch nicht kennt. Keine historische oder fremde
+Arbeitskopie umstellen.
+
+### Profile ergänzen
+
+`Standard` enthält Code, die Manifeste und Dokumentation; Bilder und
+KI-Checkpoints gemäß [Worktree-Profilvertrag](netgrid-cleanup.md#worktree-profile)
+fehlen bewusst. Vor jeder Erweiterung die Commitkennung, das bestehende
+Profil (`git sparse-checkout list`) und `git status --short` prüfen.
+Nur in einer sauberen Arbeitskopie ohne ausstehende Änderungen fortfahren.
+Keine Auswahl verkleinern; `AI` und `Web` zusammen benötigen `Full`.
+Im neuen Partial Clone von `Standard` zu `Web`:
+
+```powershell
+$Regeln = Get-ProfileRules web
+$Regeln | git sparse-checkout set --no-cone --no-sparse-index --stdin
+if ($LASTEXITCODE -ne 0) { throw 'Web-Profil fehlgeschlagen' }
+git sparse-checkout list
+git rev-parse --is-shallow-repository
+git rev-list --count HEAD
+git status --short
+```
+
+Für KI-Checkpoint-Arbeit statt Web aus Standard `Get-ProfileRules ai`
+verwenden. Für Bildproduktion, Studio, Prüfungen aller Originaldateien oder
+kombinierten AI-/Web-Bedarf aus der sauberen Arbeitskopie auf Full ergänzen:
+
+```powershell
+git sparse-checkout disable
+if ($LASTEXITCODE -ne 0) { throw 'Full-Profil fehlgeschlagen' }
+git rev-parse --is-shallow-repository
+git rev-list --count HEAD
+git status --short
+```
+
+Erst danach alle für die konkrete Arbeit benötigten Paketabhängigkeiten und
+Werkzeuge bereitstellen und die betroffenen Prüfungen starten. Die Auswahl
+nennt vorhandene Dateien, nicht erlaubte Änderungen an Regeln, Bildern oder
+externen Daten. **Verknüpfte Codex-Worktrees** erweitern weiterhin über den
+bestehenden eigentümergebundenen `new-netgrid-worktree.ps1`-Weg und nicht
+über diese manuelle Anleitung für einen eigenständigen Klon.
+
+### Messung und Offline-Bedarf
+
+Die Größe der gespeicherten `*.pack`-Dateien nach jedem Schritt erfassen:
+
+```powershell
+$PackBytes = (Get-ChildItem -LiteralPath .git/objects/pack -Filter '*.pack' -File | Measure-Object Length -Sum).Sum
+$Materialisiert = @(git ls-files -t | Where-Object { $_ -like 'H *' }).Count
+[pscustomobject]@{ PackBytes = $PackBytes; Materialisiert = $Materialisiert }
+```
+
+Diese Messung direkt nach `git clone` (vor dem Lesen des Profilskripts),
+nach dem Lesen der Profilquelle, nach Setzen der Regeln und nach jeder
+Materialisierung ausführen. Für vorhandene Dateien zusätzlich einen
+Existenzabgleich mit `git ls-files -t` vornehmen, damit ein manuell
+gelöschter Arbeitsdateipfad nicht fälschlich mitgezählt wird. Die Differenz der
+Packgrößen ist weder die exakte Netzwerkübertragung noch die gesamte
+Datenträgerbelegung (Indexdateien, Arbeitsdateien und ältere Pakete zählen
+separat). Bei einem stabilen Profil nicht unterstellen, dass alle Git-Blobs
+vor Ort vorhanden sind. `Full` materialisiert alle _aktuellen_ Git-Dateien;
+ältere Dateiobjekte, andere Referenzen, private Quellen, pnpm-Pakete und
+externe Werkzeuge werden dadurch nicht vollständig offline verfügbar.
+Der Promisor-Remote (`git config --get remote.origin.promisor`) lädt
+fehlende Objekte bei Bedarf; für Offline-Arbeit die konkret benötigten
+aktuellen und historischen Inhalte **vor** dem Trennen der Verbindung
+nachladen und die tatsächlichen lokalen Prüfungen durchführen. Eine
+fehlende historische Datei lässt sich in neuerem Git ohne Nachladen z. B.
+mit `git --no-lazy-fetch cat-file -e <Commit>:<Datei>` erkennen. Vollständige
+Offline-Historienarbeit erfordert einen vollständig materialisierten
+Git-Objektbestand bzw. eine dafür geprüfte separate Sicherung, nicht nur
+`Full`. Lokale Secrets, private Originalscans und nicht versionierte Daten
+bleiben im separaten Transfer-/Sicherungsweg. Keine Bereinigung ableiten.
+
+**Gemessene Profilprobe (Referenz 24.12.2026, `75aaca6038014f7778385c1ba960843a106392d9`):**
+Codex meldete bei einem anonymen GitHub-Klon mit den obigen Klonoptionen
+Paketzuwächse je Schritt: Anfang 16.850.830 B, Standard 188.262.394 B,
+Web 3.306.960.236 B, Full 3.417.966.527 B. Standard 10.439, Web 16.352,
+Full 19.584 Dateien. Web enthielt 5.913 zusätzliche Bilder, deren SHA-256
+mit der lokalen Referenz übereinstimmten. Alle Profile hatten 12.937 Commits
+und `is-shallow-repository=false`. Das sind lokale Vergleichswerte, keine
+Testkonstanten; Git-Packformat, vorhandene Objekte und Serverantworten
+beeinflussen die Größen. Eine unabhängige Cloud-Probe am gleichen Commit
+mit neuem Standard-Bootstrap ergab 16.852.094 B Initialpakete, 1.930 B
+zusätzliche Profilquelle, 0 B zusätzlich beim bloßen Setzen der Regeln,
+205.114.520 B kumuliert nach Standard; 10.439 tatsächlich vorhandene
+Dateien (532.403.186 logische Arbeitsdateibytes ohne Git), 9.145 ausgelassene
+Pfade ohne lokale Datei, 12.937 Commits, nicht shallow. Keine vollständigen
+Web-/Full-Bilddownloads in dieser Cloud-Probe, wegen begrenztem Platz;
+die native kleine Partial-Clone-Gegenprobe prüft alle drei Profilwechsel,
+die unveränderte Historie und weiterhin fehlende historische Blobs mit
+`node --test scripts/test-netgrid-partial-clone.mjs`.
 
 ## IP-Wechsel beim lokalen Entwicklungsstart
 

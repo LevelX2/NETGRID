@@ -177,15 +177,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-de-376ed1a6df1a4a93.webp",
-        "sha256": "376ed1a6df1a4a9355b7e1d4fa2b1bead63ddd46389e9ebb55349e77597dec18"
+        "sha256": "376ed1a6df1a4a9355b7e1d4fa2b1bead63ddd46389e9ebb55349e77597dec18",
+        "byteSize": 629406
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-en-6e29e7719d55c150.webp",
-        "sha256": "6e29e7719d55c1505a952a94edbecf648a97135d52d7d89420ac2a12c8fb389f"
+        "sha256": "6e29e7719d55c1505a952a94edbecf648a97135d52d7d89420ac2a12c8fb389f",
+        "byteSize": 637406
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-fr-ade17aa4946798ee.webp",
-        "sha256": "ade17aa4946798ee061a339401cd0a736598ff009ebf2b8df1ef4c006f6ade58"
+        "sha256": "ade17aa4946798ee061a339401cd0a736598ff009ebf2b8df1ef4c006f6ade58",
+        "byteSize": 624782
       }
     },
     {
@@ -199,15 +202,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-de-0669dcdfa5bce045.webp",
-        "sha256": "0669dcdfa5bce04551b28f704df5b3aff7e12e8dfe8fd0aa1f3f46fe5af493c4"
+        "sha256": "0669dcdfa5bce04551b28f704df5b3aff7e12e8dfe8fd0aa1f3f46fe5af493c4",
+        "byteSize": 496772
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-en-cce190531fa41b7a.webp",
-        "sha256": "cce190531fa41b7a7131c0c2b1c298c3ad8855306f95a98821a2a8ef0db997a2"
+        "sha256": "cce190531fa41b7a7131c0c2b1c298c3ad8855306f95a98821a2a8ef0db997a2",
+        "byteSize": 496668
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-fr-ab044a274c35e209.webp",
-        "sha256": "ab044a274c35e20939be8c8c09a0c4ed4dbdc9473e7d048f305d46684f3f20f4"
+        "sha256": "ab044a274c35e20939be8c8c09a0c4ed4dbdc9473e7d048f305d46684f3f20f4",
+        "byteSize": 484370
       }
     },
     {
@@ -221,15 +227,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-de-687b3faee6f989f2.webp",
-        "sha256": "687b3faee6f989f27fc2d82dfbbb7816eec5e443e4145002933130b7d1e4fc92"
+        "sha256": "687b3faee6f989f27fc2d82dfbbb7816eec5e443e4145002933130b7d1e4fc92",
+        "byteSize": 490822
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-en-c8659c32ec278228.webp",
-        "sha256": "c8659c32ec27822886eda2a626947b50c6fea8fb572b83b3462521c5b1f02194"
+        "sha256": "c8659c32ec27822886eda2a626947b50c6fea8fb572b83b3462521c5b1f02194",
+        "byteSize": 494368
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-fr-0a36e39874e73869.webp",
-        "sha256": "0a36e39874e73869d8ab28a2017381be802724d1fafbbe9dc3eb1b6a8aa4d7f6"
+        "sha256": "0a36e39874e73869d8ab28a2017381be802724d1fafbbe9dc3eb1b6a8aa4d7f6",
+        "byteSize": 488964
       }
     },
     {
@@ -243,15 +252,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-de-a9bcc8244e5b7da8.webp",
-        "sha256": "a9bcc8244e5b7da843cf913f15c67901905bfa214c54d97729a2c6a454b740cb"
+        "sha256": "a9bcc8244e5b7da843cf913f15c67901905bfa214c54d97729a2c6a454b740cb",
+        "byteSize": 559046
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-en-b2e102f65546837f.webp",
-        "sha256": "b2e102f65546837fee5f03be0d200449b32110db1ca2f415e50ba04a067c74e8"
+        "sha256": "b2e102f65546837fee5f03be0d200449b32110db1ca2f415e50ba04a067c74e8",
+        "byteSize": 561578
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-fr-89b1a797ce0a4671.webp",
-        "sha256": "89b1a797ce0a4671aaddc94abedfded6538132a67b36f19b7ba86f89e76413c6"
+        "sha256": "89b1a797ce0a4671aaddc94abedfded6538132a67b36f19b7ba86f89e76413c6",
+        "byteSize": 558868
       }
     },
     {
@@ -265,15 +277,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-de-12b500019e4b3e2e.webp",
-        "sha256": "12b500019e4b3e2e6dbbb500002bd6c5320e59a5101c0ff92aa3012eac3f80e7"
+        "sha256": "12b500019e4b3e2e6dbbb500002bd6c5320e59a5101c0ff92aa3012eac3f80e7",
+        "byteSize": 577004
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-en-bd45cbe0d0549e14.webp",
-        "sha256": "bd45cbe0d0549e14d2e5af67f0287b196b1d56ad0415c9127acbf01602bec3b5"
+        "sha256": "bd45cbe0d0549e14d2e5af67f0287b196b1d56ad0415c9127acbf01602bec3b5",
+        "byteSize": 570510
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-fr-a36d4af4c6ec4e6f.webp",
-        "sha256": "a36d4af4c6ec4e6f24deb44027d1bec1f5f9757acf7119a8e6ecf94ba018465a"
+        "sha256": "a36d4af4c6ec4e6f24deb44027d1bec1f5f9757acf7119a8e6ecf94ba018465a",
+        "byteSize": 568930
       }
     },
     {
@@ -287,15 +302,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-de-2259edf1098048bf.webp",
-        "sha256": "2259edf1098048bfaaa95830454655c49d5bbcf5f5a888a8c4bb3a5a85179657"
+        "sha256": "2259edf1098048bfaaa95830454655c49d5bbcf5f5a888a8c4bb3a5a85179657",
+        "byteSize": 488922
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-en-eb770a388a09795d.webp",
-        "sha256": "eb770a388a09795dd868b770fdd596db593a926aa8992bb4f4c5b884347097a6"
+        "sha256": "eb770a388a09795dd868b770fdd596db593a926aa8992bb4f4c5b884347097a6",
+        "byteSize": 492554
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-fr-70bfbeaa8846f200.webp",
-        "sha256": "70bfbeaa8846f200714032aa22401c7d8532e16349b694e4ecda61a7c096fbc6"
+        "sha256": "70bfbeaa8846f200714032aa22401c7d8532e16349b694e4ecda61a7c096fbc6",
+        "byteSize": 493712
       }
     },
     {
@@ -309,15 +327,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-de-51e98851db42781d.webp",
-        "sha256": "51e98851db42781d903622ea4f171124360b57f2406d294ee7061969c2aab559"
+        "sha256": "51e98851db42781d903622ea4f171124360b57f2406d294ee7061969c2aab559",
+        "byteSize": 685480
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-en-0177f6bcfc8db41b.webp",
-        "sha256": "0177f6bcfc8db41b79e64e9be8dafe71a06462509f20d6e3c12e4130b3400f00"
+        "sha256": "0177f6bcfc8db41b79e64e9be8dafe71a06462509f20d6e3c12e4130b3400f00",
+        "byteSize": 685784
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-fr-f284487b5313bb36.webp",
-        "sha256": "f284487b5313bb36fd1e4211c60b80efde96587dda63f6c632a777a21ce3a641"
+        "sha256": "f284487b5313bb36fd1e4211c60b80efde96587dda63f6c632a777a21ce3a641",
+        "byteSize": 668754
       }
     },
     {
@@ -331,15 +352,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-de-e438868cbfe88e80.webp",
-        "sha256": "e438868cbfe88e80c61c0b09d7d2cf442ba28499abc0b231b0263755651535f6"
+        "sha256": "e438868cbfe88e80c61c0b09d7d2cf442ba28499abc0b231b0263755651535f6",
+        "byteSize": 554418
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-en-34ab65f4f98a9acd.webp",
-        "sha256": "34ab65f4f98a9acd184d9526a77726332236520e9bb064489f61d4d6de52cd31"
+        "sha256": "34ab65f4f98a9acd184d9526a77726332236520e9bb064489f61d4d6de52cd31",
+        "byteSize": 555906
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-fr-2fab3a93741765d6.webp",
-        "sha256": "2fab3a93741765d65c687376234547dbc5f5e41dec4dd692db363812fdab59e2"
+        "sha256": "2fab3a93741765d65c687376234547dbc5f5e41dec4dd692db363812fdab59e2",
+        "byteSize": 540822
       }
     },
     {
@@ -353,15 +377,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-de-6b84c9d26c06f5bf.webp",
-        "sha256": "6b84c9d26c06f5bf393fa8a85c021d9dc1959e1252623846f94d87e013732159"
+        "sha256": "6b84c9d26c06f5bf393fa8a85c021d9dc1959e1252623846f94d87e013732159",
+        "byteSize": 570344
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-en-929768c12a1d15d8.webp",
-        "sha256": "929768c12a1d15d8d41bcdf0298b6a52ff93cd64eb95e0c4f134256c351d9689"
+        "sha256": "929768c12a1d15d8d41bcdf0298b6a52ff93cd64eb95e0c4f134256c351d9689",
+        "byteSize": 570240
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-fr-92e7631449431a87.webp",
-        "sha256": "92e7631449431a87c983ac5ce3caa09e9917a8648f44561534fc4467d746b601"
+        "sha256": "92e7631449431a87c983ac5ce3caa09e9917a8648f44561534fc4467d746b601",
+        "byteSize": 555530
       }
     },
     {
@@ -375,15 +402,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-de-29e2dca42c9e4122.webp",
-        "sha256": "29e2dca42c9e4122504b21300c67324d8c656e7f13013cf9d77fb39e4107b199"
+        "sha256": "29e2dca42c9e4122504b21300c67324d8c656e7f13013cf9d77fb39e4107b199",
+        "byteSize": 551254
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-en-ff0261fedd74b34c.webp",
-        "sha256": "ff0261fedd74b34c5d942fc3cc60011838648348578b9d8bedd0ef1f5abbd664"
+        "sha256": "ff0261fedd74b34c5d942fc3cc60011838648348578b9d8bedd0ef1f5abbd664",
+        "byteSize": 548548
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-fr-f79fdae3201e78a2.webp",
-        "sha256": "f79fdae3201e78a2f6977d349b4a7e9b4409a5ae220a9cbcdf5b2a4dbb765d99"
+        "sha256": "f79fdae3201e78a2f6977d349b4a7e9b4409a5ae220a9cbcdf5b2a4dbb765d99",
+        "byteSize": 551954
       }
     },
     {
@@ -397,15 +427,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-de-b5c4806a5444903d.webp",
-        "sha256": "b5c4806a5444903d10a2072aad71518b4722b915d5e61905b572430661eb371b"
+        "sha256": "b5c4806a5444903d10a2072aad71518b4722b915d5e61905b572430661eb371b",
+        "byteSize": 415976
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-en-11b4473304af5f52.webp",
-        "sha256": "11b4473304af5f52c939a9ed81496e21d1d30a3ed7e97602cf5832e06faf8ca0"
+        "sha256": "11b4473304af5f52c939a9ed81496e21d1d30a3ed7e97602cf5832e06faf8ca0",
+        "byteSize": 418842
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-fr-6cee9ba6df3c930e.webp",
-        "sha256": "6cee9ba6df3c930eb05eb33aba3dce8cbf0e1f74056b5d9cb7b4ef62e420f645"
+        "sha256": "6cee9ba6df3c930eb05eb33aba3dce8cbf0e1f74056b5d9cb7b4ef62e420f645",
+        "byteSize": 419362
       }
     },
     {
@@ -419,15 +452,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-de-10a1f6cad741ed0f.webp",
-        "sha256": "10a1f6cad741ed0f463b3cd5f2371b6074707ff1511a67882421f445075d216c"
+        "sha256": "10a1f6cad741ed0f463b3cd5f2371b6074707ff1511a67882421f445075d216c",
+        "byteSize": 545490
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-en-bc96e4cd33afe603.webp",
-        "sha256": "bc96e4cd33afe6036d95b6e5355cfcc01844499f918cb23c9db5f6f9dc7757b6"
+        "sha256": "bc96e4cd33afe6036d95b6e5355cfcc01844499f918cb23c9db5f6f9dc7757b6",
+        "byteSize": 538598
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-fr-3ec3f9024f27f213.webp",
-        "sha256": "3ec3f9024f27f213e82890f0b0162b85bddf534a0cabf54115ffdacdf0bde998"
+        "sha256": "3ec3f9024f27f213e82890f0b0162b85bddf534a0cabf54115ffdacdf0bde998",
+        "byteSize": 540936
       }
     },
     {
@@ -441,15 +477,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-de-7c218dd730b582cd.webp",
-        "sha256": "7c218dd730b582cdeebe2697f270696dd21b422df0f07316b9a48e4ac49e2a49"
+        "sha256": "7c218dd730b582cdeebe2697f270696dd21b422df0f07316b9a48e4ac49e2a49",
+        "byteSize": 603694
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-en-d52b3adba0209c29.webp",
-        "sha256": "d52b3adba0209c291abad3c20f5dfa1e11e5d3df98c7144f63768ccc4d688f1d"
+        "sha256": "d52b3adba0209c291abad3c20f5dfa1e11e5d3df98c7144f63768ccc4d688f1d",
+        "byteSize": 601410
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-fr-fa4d9979593c84a1.webp",
-        "sha256": "fa4d9979593c84a15efa547e68712145a2ec04d5502f2805cf80678b2224b6ce"
+        "sha256": "fa4d9979593c84a15efa547e68712145a2ec04d5502f2805cf80678b2224b6ce",
+        "byteSize": 600734
       }
     },
     {
@@ -463,15 +502,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c015-de-c63fcc61458398cd.webp",
-        "sha256": "c63fcc61458398cdce2b8172f6dfd8e115d0ae994619fdf1aa947e1d87a8db16"
+        "sha256": "c63fcc61458398cdce2b8172f6dfd8e115d0ae994619fdf1aa947e1d87a8db16",
+        "byteSize": 782966
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c015-en-f8988169fd831e97.webp",
-        "sha256": "f8988169fd831e97e6258b775757cb5b239cf239f7d44c1a0dc591b2dd22549c"
+        "sha256": "f8988169fd831e97e6258b775757cb5b239cf239f7d44c1a0dc591b2dd22549c",
+        "byteSize": 780360
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c015-fr-42ce266cc42469b3.webp",
-        "sha256": "42ce266cc42469b3b69453438f89fa9b37f75f8bbd84104d79eaeff8dc7d4ec3"
+        "sha256": "42ce266cc42469b3b69453438f89fa9b37f75f8bbd84104d79eaeff8dc7d4ec3",
+        "byteSize": 773564
       }
     },
     {
@@ -485,15 +527,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-de-4414cedbf8081850.webp",
-        "sha256": "4414cedbf8081850bb8ca6d43dcdd815eb37c0018b31965f0d396ed366e6b9f8"
+        "sha256": "4414cedbf8081850bb8ca6d43dcdd815eb37c0018b31965f0d396ed366e6b9f8",
+        "byteSize": 570476
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-en-35fd20cef4d5b80f.webp",
-        "sha256": "35fd20cef4d5b80fb8d84bd5c9b7c69124b66486cfa3f8b8a049a71b68c05fd5"
+        "sha256": "35fd20cef4d5b80fb8d84bd5c9b7c69124b66486cfa3f8b8a049a71b68c05fd5",
+        "byteSize": 570224
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-fr-99b954c017b12a5e.webp",
-        "sha256": "99b954c017b12a5e96c78cac7a881fe08d28e7e0cfecc70f4a6679d61290e8c5"
+        "sha256": "99b954c017b12a5e96c78cac7a881fe08d28e7e0cfecc70f4a6679d61290e8c5",
+        "byteSize": 562578
       }
     },
     {
@@ -507,15 +552,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-de-a684147967d5cf1e.webp",
-        "sha256": "a684147967d5cf1e22ed8f99273883438aa45121a6af074ff6f0fbb13a37a792"
+        "sha256": "a684147967d5cf1e22ed8f99273883438aa45121a6af074ff6f0fbb13a37a792",
+        "byteSize": 666180
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-en-6d41dd8a368a5e76.webp",
-        "sha256": "6d41dd8a368a5e76baa43c559ddb6773fb3595d3d4ae0b811b09e85ef1b47b4b"
+        "sha256": "6d41dd8a368a5e76baa43c559ddb6773fb3595d3d4ae0b811b09e85ef1b47b4b",
+        "byteSize": 663046
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-fr-ddfd576d84b11b09.webp",
-        "sha256": "ddfd576d84b11b099c4631204cf4326e5da803c2e3b51754a8c619eeca44ced5"
+        "sha256": "ddfd576d84b11b099c4631204cf4326e5da803c2e3b51754a8c619eeca44ced5",
+        "byteSize": 660256
       }
     },
     {
@@ -529,15 +577,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c018-de-aaada60574686859.webp",
-        "sha256": "aaada6057468685990671f78d43c74ca0ff95136ed21e95d612b25d116fd3e3b"
+        "sha256": "aaada6057468685990671f78d43c74ca0ff95136ed21e95d612b25d116fd3e3b",
+        "byteSize": 658996
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c018-en-e84f0eb02b360ca9.webp",
-        "sha256": "e84f0eb02b360ca953b6ecacc02e1ba1e699acca2f694441ac03c10d28f358f1"
+        "sha256": "e84f0eb02b360ca953b6ecacc02e1ba1e699acca2f694441ac03c10d28f358f1",
+        "byteSize": 656292
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c018-fr-7e5dd94ac673fdc0.webp",
-        "sha256": "7e5dd94ac673fdc077c7d6167ed9f81e480eeffff5c81ed72d7d125019dcff6a"
+        "sha256": "7e5dd94ac673fdc077c7d6167ed9f81e480eeffff5c81ed72d7d125019dcff6a",
+        "byteSize": 650390
       }
     },
     {
@@ -551,15 +602,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-de-054630cbe45f2619.webp",
-        "sha256": "054630cbe45f26194fd123bf8193e6f29b1495134b8fdf487c6debc6e08b2485"
+        "sha256": "054630cbe45f26194fd123bf8193e6f29b1495134b8fdf487c6debc6e08b2485",
+        "byteSize": 516690
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-en-efa6de7ae7387acb.webp",
-        "sha256": "efa6de7ae7387acb1d05045b554cfb45c4d417d5f01bc03e636bc6d100caf214"
+        "sha256": "efa6de7ae7387acb1d05045b554cfb45c4d417d5f01bc03e636bc6d100caf214",
+        "byteSize": 508686
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-fr-89df6deffc3f5a34.webp",
-        "sha256": "89df6deffc3f5a348f871a3795fef590106df00d0f6748d95bfc393244183b81"
+        "sha256": "89df6deffc3f5a348f871a3795fef590106df00d0f6748d95bfc393244183b81",
+        "byteSize": 512938
       }
     },
     {
@@ -573,15 +627,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-de-7442b9d77fab35c9.webp",
-        "sha256": "7442b9d77fab35c911f44c88edae566fea33fdec90ac512ff22f557f343cc379"
+        "sha256": "7442b9d77fab35c911f44c88edae566fea33fdec90ac512ff22f557f343cc379",
+        "byteSize": 714252
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-en-92b4dbde7a8914e8.webp",
-        "sha256": "92b4dbde7a8914e8406d7da3d409ffb6d77a5e001a813331d91633c492735d96"
+        "sha256": "92b4dbde7a8914e8406d7da3d409ffb6d77a5e001a813331d91633c492735d96",
+        "byteSize": 708346
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-fr-8907be01ce1dcda0.webp",
-        "sha256": "8907be01ce1dcda09735bef2e2002966dccc2e3a97c5c136b7d3a3898e5849b3"
+        "sha256": "8907be01ce1dcda09735bef2e2002966dccc2e3a97c5c136b7d3a3898e5849b3",
+        "byteSize": 706404
       }
     },
     {
@@ -595,15 +652,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-de-71ebbeb861aa9503.webp",
-        "sha256": "71ebbeb861aa9503a99c5457e1773edb356a0bfe887cfc78a408a411e65e1f59"
+        "sha256": "71ebbeb861aa9503a99c5457e1773edb356a0bfe887cfc78a408a411e65e1f59",
+        "byteSize": 570490
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-en-b28ce958c4b04eaa.webp",
-        "sha256": "b28ce958c4b04eaa92c612b834eb26cc093e1ca26cb568035dba5835def5ab00"
+        "sha256": "b28ce958c4b04eaa92c612b834eb26cc093e1ca26cb568035dba5835def5ab00",
+        "byteSize": 566036
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-fr-8437203d30929442.webp",
-        "sha256": "8437203d3092944202689612d98c85c82bc7fcbe209bff1b65d7a32a0531f791"
+        "sha256": "8437203d3092944202689612d98c85c82bc7fcbe209bff1b65d7a32a0531f791",
+        "byteSize": 560776
       }
     },
     {
@@ -617,15 +677,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-de-ca42c34696b2e095.webp",
-        "sha256": "ca42c34696b2e0957e6635aadbd42f1993c4cebd65aff358487c2e41475b9968"
+        "sha256": "ca42c34696b2e0957e6635aadbd42f1993c4cebd65aff358487c2e41475b9968",
+        "byteSize": 615308
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-en-3abf605f0ac78b72.webp",
-        "sha256": "3abf605f0ac78b72124b66a3da81684d8a70471c8f2d01eb4ad27ff64163538d"
+        "sha256": "3abf605f0ac78b72124b66a3da81684d8a70471c8f2d01eb4ad27ff64163538d",
+        "byteSize": 611460
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-fr-0a5cb6f62b9f9e18.webp",
-        "sha256": "0a5cb6f62b9f9e18b6f71f0bf94c8c04332c3e95f255894fc3ff8434de28690e"
+        "sha256": "0a5cb6f62b9f9e18b6f71f0bf94c8c04332c3e95f255894fc3ff8434de28690e",
+        "byteSize": 599336
       }
     },
     {
@@ -639,15 +702,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-de-410bc81e8cba571d.webp",
-        "sha256": "410bc81e8cba571de8a980c800a24cf5dd4a216390690f1152ef91560b78837d"
+        "sha256": "410bc81e8cba571de8a980c800a24cf5dd4a216390690f1152ef91560b78837d",
+        "byteSize": 633478
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-en-d4916241387f2ce1.webp",
-        "sha256": "d4916241387f2ce1864995357d0cf57ebe615da5db38f9be15cda9a9ba61145d"
+        "sha256": "d4916241387f2ce1864995357d0cf57ebe615da5db38f9be15cda9a9ba61145d",
+        "byteSize": 628750
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-fr-61e663ade8ab820e.webp",
-        "sha256": "61e663ade8ab820e0b291e588f84d96db4c98ea89153add3dd9dd89399ac71f5"
+        "sha256": "61e663ade8ab820e0b291e588f84d96db4c98ea89153add3dd9dd89399ac71f5",
+        "byteSize": 626516
       }
     },
     {
@@ -661,15 +727,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c025-de-26fb08afc7169928.webp",
-        "sha256": "26fb08afc716992804eb4cd5813d955cceff44fa2b1d258593f80f5673fe3249"
+        "sha256": "26fb08afc716992804eb4cd5813d955cceff44fa2b1d258593f80f5673fe3249",
+        "byteSize": 685206
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c025-en-5665a49e4e561d33.webp",
-        "sha256": "5665a49e4e561d3301b8537a1c9148d182d1b5351282543519cccd5c9f99a828"
+        "sha256": "5665a49e4e561d3301b8537a1c9148d182d1b5351282543519cccd5c9f99a828",
+        "byteSize": 680942
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c025-fr-36afa012736081ff.webp",
-        "sha256": "36afa012736081ff011d94d313225b1a3c81634db88e581a74a719c5af03f156"
+        "sha256": "36afa012736081ff011d94d313225b1a3c81634db88e581a74a719c5af03f156",
+        "byteSize": 675912
       }
     },
     {
@@ -683,15 +752,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-de-6b39960fa924d900.webp",
-        "sha256": "6b39960fa924d9009fb73cd2d1f100ecb6ee10fe1faa6b729f9d4dcbcb3e02da"
+        "sha256": "6b39960fa924d9009fb73cd2d1f100ecb6ee10fe1faa6b729f9d4dcbcb3e02da",
+        "byteSize": 540786
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-en-595c85dc217a2d69.webp",
-        "sha256": "595c85dc217a2d6949356dcda14cd603bf565c0f18e28c7884de47fcc6c98edd"
+        "sha256": "595c85dc217a2d6949356dcda14cd603bf565c0f18e28c7884de47fcc6c98edd",
+        "byteSize": 533146
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-fr-79a22622f7b5cfdb.webp",
-        "sha256": "79a22622f7b5cfdb841b22a7a333cd80a8595a6142a5a142e32282757e18130c"
+        "sha256": "79a22622f7b5cfdb841b22a7a333cd80a8595a6142a5a142e32282757e18130c",
+        "byteSize": 544986
       }
     },
     {
@@ -705,15 +777,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-de-532bb597eaf8ac6c.webp",
-        "sha256": "532bb597eaf8ac6cb0a3ef67357be41c2646aa092cc2dc08f795b2c63c0e7d1e"
+        "sha256": "532bb597eaf8ac6cb0a3ef67357be41c2646aa092cc2dc08f795b2c63c0e7d1e",
+        "byteSize": 554760
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-en-563e5fa29a0f417c.webp",
-        "sha256": "563e5fa29a0f417c9887b4c4108bd2dc4b5d4035d97a46c48a60f520bce264fd"
+        "sha256": "563e5fa29a0f417c9887b4c4108bd2dc4b5d4035d97a46c48a60f520bce264fd",
+        "byteSize": 549310
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-fr-b814c8114ddaf565.webp",
-        "sha256": "b814c8114ddaf5651ec354d3b1e65cd31adde79d1a170e2297ec3497a48a63a3"
+        "sha256": "b814c8114ddaf5651ec354d3b1e65cd31adde79d1a170e2297ec3497a48a63a3",
+        "byteSize": 554798
       }
     },
     {
@@ -727,15 +802,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-de-d0e5588e0d789f7c.webp",
-        "sha256": "d0e5588e0d789f7c60beadf21e57839eb90ddad3857831ebc5cb66a6d17c613b"
+        "sha256": "d0e5588e0d789f7c60beadf21e57839eb90ddad3857831ebc5cb66a6d17c613b",
+        "byteSize": 558884
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-en-d72448f104beb697.webp",
-        "sha256": "d72448f104beb697f6c0aecd0114194f96cff91c3284839b8eeb7222dbd55497"
+        "sha256": "d72448f104beb697f6c0aecd0114194f96cff91c3284839b8eeb7222dbd55497",
+        "byteSize": 558202
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-fr-df1bb399c114f217.webp",
-        "sha256": "df1bb399c114f217ef697fd97d0b83c3b164eb61d5edaebb86575b1f8cd46715"
+        "sha256": "df1bb399c114f217ef697fd97d0b83c3b164eb61d5edaebb86575b1f8cd46715",
+        "byteSize": 566626
       }
     },
     {
@@ -749,15 +827,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-de-8bd5d5ec89a741a0.webp",
-        "sha256": "8bd5d5ec89a741a09ed061321f5667ab6e2fed8f56c9b3d0036325abf0d82aa4"
+        "sha256": "8bd5d5ec89a741a09ed061321f5667ab6e2fed8f56c9b3d0036325abf0d82aa4",
+        "byteSize": 539128
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-en-595355a48fb6598d.webp",
-        "sha256": "595355a48fb6598dc04cf914c2ca863339383c35d14ba3bc7bc11e2b0f37f4d4"
+        "sha256": "595355a48fb6598dc04cf914c2ca863339383c35d14ba3bc7bc11e2b0f37f4d4",
+        "byteSize": 538162
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-fr-fdc7f2a80fdb15a5.webp",
-        "sha256": "fdc7f2a80fdb15a5fdbb29e5dd2364d87f71b7a898ed9aa1c843577e5e7cb648"
+        "sha256": "fdc7f2a80fdb15a5fdbb29e5dd2364d87f71b7a898ed9aa1c843577e5e7cb648",
+        "byteSize": 531154
       }
     },
     {
@@ -771,15 +852,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c030-de-b7598abb63c9ca7c.webp",
-        "sha256": "b7598abb63c9ca7cfdd3928889bbb51d57876da40b8c28978e3f2f669d4cf061"
+        "sha256": "b7598abb63c9ca7cfdd3928889bbb51d57876da40b8c28978e3f2f669d4cf061",
+        "byteSize": 601804
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c030-en-e1902e2bb5d7446a.webp",
-        "sha256": "e1902e2bb5d7446a6c282ab3e676cad2dd6b8be4cd1caf5d1305cd673d62f153"
+        "sha256": "e1902e2bb5d7446a6c282ab3e676cad2dd6b8be4cd1caf5d1305cd673d62f153",
+        "byteSize": 597168
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c030-fr-556974d50d090389.webp",
-        "sha256": "556974d50d0903890fe8e5196e068e1999258ad858879d995db02425f5525f5d"
+        "sha256": "556974d50d0903890fe8e5196e068e1999258ad858879d995db02425f5525f5d",
+        "byteSize": 589268
       }
     },
     {
@@ -793,15 +877,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-de-138705be2cf9b859.webp",
-        "sha256": "138705be2cf9b8591972fa78dba5e8cf5ddca182fdb51b7d08635b3c6a5a3895"
+        "sha256": "138705be2cf9b8591972fa78dba5e8cf5ddca182fdb51b7d08635b3c6a5a3895",
+        "byteSize": 610370
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-en-9700abeba184fa8e.webp",
-        "sha256": "9700abeba184fa8e87e6ed97b1553e38104a3447d77995d093043ccd904b0f9a"
+        "sha256": "9700abeba184fa8e87e6ed97b1553e38104a3447d77995d093043ccd904b0f9a",
+        "byteSize": 607072
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-fr-64f81250d4294b49.webp",
-        "sha256": "64f81250d4294b494254f27f4a71bae9923c82bd173bd255565796ceaea58a5e"
+        "sha256": "64f81250d4294b494254f27f4a71bae9923c82bd173bd255565796ceaea58a5e",
+        "byteSize": 595964
       }
     },
     {
@@ -815,15 +902,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-de-a373b59343c3b78a.webp",
-        "sha256": "a373b59343c3b78ab253b75a4bad0b17a005cfe073e907d51cc2159b8810799a"
+        "sha256": "a373b59343c3b78ab253b75a4bad0b17a005cfe073e907d51cc2159b8810799a",
+        "byteSize": 589316
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-en-c460c1739eb0d50b.webp",
-        "sha256": "c460c1739eb0d50ba4108ac49610e5a204ddb775d872afbbaaf7541b820b6aca"
+        "sha256": "c460c1739eb0d50ba4108ac49610e5a204ddb775d872afbbaaf7541b820b6aca",
+        "byteSize": 584854
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-fr-897c814267f3dbc6.webp",
-        "sha256": "897c814267f3dbc6447bbddeb71e9ccda7d6ea7d81eec9b0e76c347b2fdaf2d0"
+        "sha256": "897c814267f3dbc6447bbddeb71e9ccda7d6ea7d81eec9b0e76c347b2fdaf2d0",
+        "byteSize": 578684
       }
     },
     {
@@ -837,15 +927,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-de-8a57509e294965dd.webp",
-        "sha256": "8a57509e294965dd5d1f7225c5001ed9b92e763244ac24e1d1c5ca46fa71f9f7"
+        "sha256": "8a57509e294965dd5d1f7225c5001ed9b92e763244ac24e1d1c5ca46fa71f9f7",
+        "byteSize": 479888
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-7785b39cf52dce4a.webp",
-        "sha256": "7785b39cf52dce4a6c0111aafc964473918d63c75f4d3a6c326e1263fad27b2f"
+        "sha256": "7785b39cf52dce4a6c0111aafc964473918d63c75f4d3a6c326e1263fad27b2f",
+        "byteSize": 475812
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-fr-a12e5648d0a6bd56.webp",
-        "sha256": "a12e5648d0a6bd560a29601280cbbf6b456157c3d12de251f0f73f45af5451b0"
+        "sha256": "a12e5648d0a6bd560a29601280cbbf6b456157c3d12de251f0f73f45af5451b0",
+        "byteSize": 479828
       }
     },
     {
@@ -859,15 +952,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-de-b2a1d16fade9d5cd.webp",
-        "sha256": "b2a1d16fade9d5cd8bc4850272f5773d2e86ca7999335ece35ad61a6a2708b61"
+        "sha256": "b2a1d16fade9d5cd8bc4850272f5773d2e86ca7999335ece35ad61a6a2708b61",
+        "byteSize": 665452
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-en-6f7def0b1cb6a035.webp",
-        "sha256": "6f7def0b1cb6a0358569d5217635f527236993b38dc80ea224290a1a17314e19"
+        "sha256": "6f7def0b1cb6a0358569d5217635f527236993b38dc80ea224290a1a17314e19",
+        "byteSize": 664930
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-fr-9f3720e9f282a7c1.webp",
-        "sha256": "9f3720e9f282a7c16bb951c4d404ab5737026d23196f652f8f7b83540f446ed6"
+        "sha256": "9f3720e9f282a7c16bb951c4d404ab5737026d23196f652f8f7b83540f446ed6",
+        "byteSize": 661918
       }
     },
     {
@@ -881,15 +977,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-de-ab40d73633b8dbc3.webp",
-        "sha256": "ab40d73633b8dbc33edb4f84a0814a970e449190f064064118ec7b18cff6b762"
+        "sha256": "ab40d73633b8dbc33edb4f84a0814a970e449190f064064118ec7b18cff6b762",
+        "byteSize": 503784
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-en-f5be8069c786d955.webp",
-        "sha256": "f5be8069c786d9554b54f14e7359fb604ef92a54c31b6e3da681d158d32fb03e"
+        "sha256": "f5be8069c786d9554b54f14e7359fb604ef92a54c31b6e3da681d158d32fb03e",
+        "byteSize": 501616
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-fr-7cdba66ab9c380bd.webp",
-        "sha256": "7cdba66ab9c380bda3e118d6f348b1e3e00fa053fe1db1df43f0dd8e8b34646a"
+        "sha256": "7cdba66ab9c380bda3e118d6f348b1e3e00fa053fe1db1df43f0dd8e8b34646a",
+        "byteSize": 497564
       }
     },
     {
@@ -903,15 +1002,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c036-de-fdeed48f1f49f336.webp",
-        "sha256": "fdeed48f1f49f3366c2b76fc9fbe099ea1958eb647c77295a110d5055185d2d4"
+        "sha256": "fdeed48f1f49f3366c2b76fc9fbe099ea1958eb647c77295a110d5055185d2d4",
+        "byteSize": 575216
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c036-en-19cd3443c895f2bc.webp",
-        "sha256": "19cd3443c895f2bc827b430d5eb6d76b7f6c21d2f9262df0166aedc53ae1a71e"
+        "sha256": "19cd3443c895f2bc827b430d5eb6d76b7f6c21d2f9262df0166aedc53ae1a71e",
+        "byteSize": 574356
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c036-fr-5357105666063a36.webp",
-        "sha256": "5357105666063a36e45ff286583f23d58b5a084858ffea66e315c5c01f758adf"
+        "sha256": "5357105666063a36e45ff286583f23d58b5a084858ffea66e315c5c01f758adf",
+        "byteSize": 570952
       }
     },
     {
@@ -925,15 +1027,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-de-d3b6c5379737949a.webp",
-        "sha256": "d3b6c5379737949a5e9bad3ca898d26ce55e74a08f449d26aa8c85010987f7c2"
+        "sha256": "d3b6c5379737949a5e9bad3ca898d26ce55e74a08f449d26aa8c85010987f7c2",
+        "byteSize": 748628
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-en-9a2e4e0b2b5714bb.webp",
-        "sha256": "9a2e4e0b2b5714bbf3b698ec3250cbce1644c9e02bb13bbc079422e2a0506c96"
+        "sha256": "9a2e4e0b2b5714bbf3b698ec3250cbce1644c9e02bb13bbc079422e2a0506c96",
+        "byteSize": 742226
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-fr-9dfcc18b0b6f592d.webp",
-        "sha256": "9dfcc18b0b6f592d90dc6f3a18c4fbc21881bc6a3c8edd5d7c8e16bbe9e83776"
+        "sha256": "9dfcc18b0b6f592d90dc6f3a18c4fbc21881bc6a3c8edd5d7c8e16bbe9e83776",
+        "byteSize": 734852
       }
     },
     {
@@ -947,15 +1052,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c038-de-93eecefb3e3c437b.webp",
-        "sha256": "93eecefb3e3c437bb7d3a73c923e2955e3624068e5a91cf2d0d53ca43094f253"
+        "sha256": "93eecefb3e3c437bb7d3a73c923e2955e3624068e5a91cf2d0d53ca43094f253",
+        "byteSize": 650980
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c038-en-2ac56ba267a0aea6.webp",
-        "sha256": "2ac56ba267a0aea66cd41839db55b1f810ad66f6511bc71b28865e66aea6c513"
+        "sha256": "2ac56ba267a0aea66cd41839db55b1f810ad66f6511bc71b28865e66aea6c513",
+        "byteSize": 646880
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c038-fr-02f95ecece66405c.webp",
-        "sha256": "02f95ecece66405cfa3c2e22997e6014c058db223ee358472f0a03e9bba4be94"
+        "sha256": "02f95ecece66405cfa3c2e22997e6014c058db223ee358472f0a03e9bba4be94",
+        "byteSize": 640200
       }
     },
     {
@@ -969,15 +1077,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-de-8c5a63a4486e3266.webp",
-        "sha256": "8c5a63a4486e3266db0fbd00f81a98a666bf8f994f3b3d0e8807ffb1612eee80"
+        "sha256": "8c5a63a4486e3266db0fbd00f81a98a666bf8f994f3b3d0e8807ffb1612eee80",
+        "byteSize": 597972
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-en-96499e3b64577e64.webp",
-        "sha256": "96499e3b64577e64ad39ac7a32e4d3e1ac38d9268bbd5afae20e3ab92b6b998f"
+        "sha256": "96499e3b64577e64ad39ac7a32e4d3e1ac38d9268bbd5afae20e3ab92b6b998f",
+        "byteSize": 592604
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-fr-3e5fce1d2d0d1158.webp",
-        "sha256": "3e5fce1d2d0d11584b9945f4e4021bfd06ac0cad226ab3540bd2f90d7d6b27c8"
+        "sha256": "3e5fce1d2d0d11584b9945f4e4021bfd06ac0cad226ab3540bd2f90d7d6b27c8",
+        "byteSize": 598308
       }
     },
     {
@@ -991,15 +1102,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-de-fffbb8117d89685e.webp",
-        "sha256": "fffbb8117d89685ed764ea0043819584dcdd52d3bc474e7f767261b57826cca7"
+        "sha256": "fffbb8117d89685ed764ea0043819584dcdd52d3bc474e7f767261b57826cca7",
+        "byteSize": 609310
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-en-30f2852fd6e47374.webp",
-        "sha256": "30f2852fd6e473742fb93cadd5bcd485b33ccfc759fe64e0bb79ac74e5738102"
+        "sha256": "30f2852fd6e473742fb93cadd5bcd485b33ccfc759fe64e0bb79ac74e5738102",
+        "byteSize": 604966
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-fr-0a637f04e8743229.webp",
-        "sha256": "0a637f04e87432296f221c45646be8ed8a43834f74e3c498e5f8eb9da4293fb7"
+        "sha256": "0a637f04e87432296f221c45646be8ed8a43834f74e3c498e5f8eb9da4293fb7",
+        "byteSize": 604104
       }
     },
     {
@@ -1013,15 +1127,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-de-71c760c57ead42cc.webp",
-        "sha256": "71c760c57ead42ccaa6b29d4ed2a1e74e832d8600049a16d66b34c650a3079e3"
+        "sha256": "71c760c57ead42ccaa6b29d4ed2a1e74e832d8600049a16d66b34c650a3079e3",
+        "byteSize": 595492
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-en-4d49d336d9a0bb32.webp",
-        "sha256": "4d49d336d9a0bb32ee6ebc7c1d88cd5e21a2213b9fbfd92d2a02c9a9ad2db0c4"
+        "sha256": "4d49d336d9a0bb32ee6ebc7c1d88cd5e21a2213b9fbfd92d2a02c9a9ad2db0c4",
+        "byteSize": 589838
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-fr-20b2cb1ccc35b969.webp",
-        "sha256": "20b2cb1ccc35b96909c5e61170de9f5f430143957e7349167bdc4f7c9c00156b"
+        "sha256": "20b2cb1ccc35b96909c5e61170de9f5f430143957e7349167bdc4f7c9c00156b",
+        "byteSize": 588232
       }
     },
     {
@@ -1035,15 +1152,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-de-ce06128c77075003.webp",
-        "sha256": "ce06128c77075003789ac95b15916d9781ab97cb9da01b8df5fe75b0c0325641"
+        "sha256": "ce06128c77075003789ac95b15916d9781ab97cb9da01b8df5fe75b0c0325641",
+        "byteSize": 618726
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-en-ff9ac6eaa78a50c4.webp",
-        "sha256": "ff9ac6eaa78a50c476ab3262eb72db2ff6a036934443d9fa511885ad970e7a78"
+        "sha256": "ff9ac6eaa78a50c476ab3262eb72db2ff6a036934443d9fa511885ad970e7a78",
+        "byteSize": 617374
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-fr-1a499e1577bf703b.webp",
-        "sha256": "1a499e1577bf703ba1962457589a4b623687996622ca7e1b55b73236b5d53a40"
+        "sha256": "1a499e1577bf703ba1962457589a4b623687996622ca7e1b55b73236b5d53a40",
+        "byteSize": 596752
       }
     },
     {
@@ -1057,15 +1177,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c043-de-1e66ffa7be51030b.webp",
-        "sha256": "1e66ffa7be51030b9f1ec78b438d3f3e06bb63a8ece2e35afffc63c4556f5e31"
+        "sha256": "1e66ffa7be51030b9f1ec78b438d3f3e06bb63a8ece2e35afffc63c4556f5e31",
+        "byteSize": 694282
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c043-en-337376d990230b86.webp",
-        "sha256": "337376d990230b86df81d6dd8ab4f90354d69b886a9f712041542fd2fcd51742"
+        "sha256": "337376d990230b86df81d6dd8ab4f90354d69b886a9f712041542fd2fcd51742",
+        "byteSize": 690218
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c043-fr-f58ce1b6a543f596.webp",
-        "sha256": "f58ce1b6a543f596ed6955f9d32eff0662c0878ec4888a9ed4b5c24da85b565c"
+        "sha256": "f58ce1b6a543f596ed6955f9d32eff0662c0878ec4888a9ed4b5c24da85b565c",
+        "byteSize": 682646
       }
     },
     {
@@ -1079,15 +1202,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-de-d7f86f9aad694c64.webp",
-        "sha256": "d7f86f9aad694c646556d6ab19a965e6d7939b18b089a2de16f78316252aedb3"
+        "sha256": "d7f86f9aad694c646556d6ab19a965e6d7939b18b089a2de16f78316252aedb3",
+        "byteSize": 537864
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-en-39d109959a0b863b.webp",
-        "sha256": "39d109959a0b863bcaf947097312c0752c2f78ea26e58815e948fbbc44892f9d"
+        "sha256": "39d109959a0b863bcaf947097312c0752c2f78ea26e58815e948fbbc44892f9d",
+        "byteSize": 538822
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-fr-a93129e8203de911.webp",
-        "sha256": "a93129e8203de911369d2c9db763adebedb93ccdf0db3e3de82fdebec6fe08fb"
+        "sha256": "a93129e8203de911369d2c9db763adebedb93ccdf0db3e3de82fdebec6fe08fb",
+        "byteSize": 537100
       }
     },
     {
@@ -1101,15 +1227,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-de-3e15ec98d1557bcb.webp",
-        "sha256": "3e15ec98d1557bcb184ae2ffd740ea4875d051fa775f187d24a0b19b3b2c0ce2"
+        "sha256": "3e15ec98d1557bcb184ae2ffd740ea4875d051fa775f187d24a0b19b3b2c0ce2",
+        "byteSize": 698082
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-en-6cba71e054801834.webp",
-        "sha256": "6cba71e0548018342cf8544b3cce073b01967aefd8c7a92597132968d7af3613"
+        "sha256": "6cba71e0548018342cf8544b3cce073b01967aefd8c7a92597132968d7af3613",
+        "byteSize": 683836
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-fr-00ee0ee6b95a13fb.webp",
-        "sha256": "00ee0ee6b95a13fbfca14514688760c8d8176566654fc7e3c373b40ec01f3933"
+        "sha256": "00ee0ee6b95a13fbfca14514688760c8d8176566654fc7e3c373b40ec01f3933",
+        "byteSize": 693222
       }
     },
     {
@@ -1123,15 +1252,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-de-d3c8ddebce0684e7.webp",
-        "sha256": "d3c8ddebce0684e7c422e54ea801088313930656be722e0ee3d79dcfc51d826d"
+        "sha256": "d3c8ddebce0684e7c422e54ea801088313930656be722e0ee3d79dcfc51d826d",
+        "byteSize": 594192
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-en-eb455b333f1eec69.webp",
-        "sha256": "eb455b333f1eec69c5a7266f79a671f6e7d70677a6afbbdb86ab31f70a1ce690"
+        "sha256": "eb455b333f1eec69c5a7266f79a671f6e7d70677a6afbbdb86ab31f70a1ce690",
+        "byteSize": 594992
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-fr-2919350f225a96cc.webp",
-        "sha256": "2919350f225a96cc0afb63e822e43340c441e875016895d7c0951b434334a77e"
+        "sha256": "2919350f225a96cc0afb63e822e43340c441e875016895d7c0951b434334a77e",
+        "byteSize": 570832
       }
     },
     {
@@ -1145,15 +1277,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-de-ff4a0ba0d385080f.webp",
-        "sha256": "ff4a0ba0d385080f9ca3b412717f9d10ea06511d002a301455cdfbbced772dbc"
+        "sha256": "ff4a0ba0d385080f9ca3b412717f9d10ea06511d002a301455cdfbbced772dbc",
+        "byteSize": 738140
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-en-1718f33ccc81a273.webp",
-        "sha256": "1718f33ccc81a2731b33aa776cb1599cd3e2b2754ba91c6e1c759962c633eb66"
+        "sha256": "1718f33ccc81a2731b33aa776cb1599cd3e2b2754ba91c6e1c759962c633eb66",
+        "byteSize": 729198
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-fr-b4fc8ce050e88cd2.webp",
-        "sha256": "b4fc8ce050e88cd2da4792d37c22dbc1c92ec4ef95905ff0ecee4b74ef3a15ec"
+        "sha256": "b4fc8ce050e88cd2da4792d37c22dbc1c92ec4ef95905ff0ecee4b74ef3a15ec",
+        "byteSize": 714468
       }
     },
     {
@@ -1167,15 +1302,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-de-2e4d95b10a5397fe.webp",
-        "sha256": "2e4d95b10a5397fe3b03e0b9004a4e6dfa2b46c1b856a530ad35dbf7b0a3562c"
+        "sha256": "2e4d95b10a5397fe3b03e0b9004a4e6dfa2b46c1b856a530ad35dbf7b0a3562c",
+        "byteSize": 508544
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-en-4eabec9263650443.webp",
-        "sha256": "4eabec9263650443efaa7635a9a98559a57feaca06a7d1cd41aec4783d6dc54c"
+        "sha256": "4eabec9263650443efaa7635a9a98559a57feaca06a7d1cd41aec4783d6dc54c",
+        "byteSize": 506572
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-fr-2b82eef43eb07cbd.webp",
-        "sha256": "2b82eef43eb07cbd7438f4c7b19293f20028c6876ae14183f6b2e2cc79a4aa99"
+        "sha256": "2b82eef43eb07cbd7438f4c7b19293f20028c6876ae14183f6b2e2cc79a4aa99",
+        "byteSize": 485852
       }
     },
     {
@@ -1189,15 +1327,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-de-131ad796362601c2.webp",
-        "sha256": "131ad796362601c2bef9c482a095a318a2ac3c587317c7bc7c87881128ec1c7a"
+        "sha256": "131ad796362601c2bef9c482a095a318a2ac3c587317c7bc7c87881128ec1c7a",
+        "byteSize": 589042
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-en-a99e916b787051e6.webp",
-        "sha256": "a99e916b787051e60b64339d1a33b0cbfb7966d393bf651cc73834d009fd9398"
+        "sha256": "a99e916b787051e60b64339d1a33b0cbfb7966d393bf651cc73834d009fd9398",
+        "byteSize": 586138
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-fr-b9ccd6c2abf3ebdb.webp",
-        "sha256": "b9ccd6c2abf3ebdbf02945721ff4441ae01c179e069ec5d71df0313dba518af1"
+        "sha256": "b9ccd6c2abf3ebdbf02945721ff4441ae01c179e069ec5d71df0313dba518af1",
+        "byteSize": 588468
       }
     },
     {
@@ -1211,15 +1352,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-de-abc0d3b1ac323632.webp",
-        "sha256": "abc0d3b1ac32363299b4e041cfee2a13ea2c0b4f2c64ed03d3e4aa92a561fcee"
+        "sha256": "abc0d3b1ac32363299b4e041cfee2a13ea2c0b4f2c64ed03d3e4aa92a561fcee",
+        "byteSize": 659372
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-en-eda4c3e294daa473.webp",
-        "sha256": "eda4c3e294daa4733851300ba48b4cc6dbd656425a0dc90ef7b8b5f49e6b8f9a"
+        "sha256": "eda4c3e294daa4733851300ba48b4cc6dbd656425a0dc90ef7b8b5f49e6b8f9a",
+        "byteSize": 659242
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-fr-418a69c840449560.webp",
-        "sha256": "418a69c840449560db141eaa36efd1fcfe8671ac80cee6235c06894a962dbbc3"
+        "sha256": "418a69c840449560db141eaa36efd1fcfe8671ac80cee6235c06894a962dbbc3",
+        "byteSize": 656426
       }
     },
     {
@@ -1233,15 +1377,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-de-c9f83faf6374d422.webp",
-        "sha256": "c9f83faf6374d4222d7668cbe3c11008de343dbef57c7faddfb5192a1971d892"
+        "sha256": "c9f83faf6374d4222d7668cbe3c11008de343dbef57c7faddfb5192a1971d892",
+        "byteSize": 592278
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-en-bfaece76120de926.webp",
-        "sha256": "bfaece76120de92604ab1c96f01439fe1de5ac05f65665df4c46d646d8403b7e"
+        "sha256": "bfaece76120de92604ab1c96f01439fe1de5ac05f65665df4c46d646d8403b7e",
+        "byteSize": 586958
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-fr-48f238a0e34572a7.webp",
-        "sha256": "48f238a0e34572a77ed33a3a3c5e2a8561fc704f510a27a85b92bf81007fe032"
+        "sha256": "48f238a0e34572a77ed33a3a3c5e2a8561fc704f510a27a85b92bf81007fe032",
+        "byteSize": 624460
       }
     },
     {
@@ -1255,15 +1402,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-de-87d7e46b54e29acd.webp",
-        "sha256": "87d7e46b54e29acd61a749cbb0d57ca338aa425408675eb07d79d1994dab23ec"
+        "sha256": "87d7e46b54e29acd61a749cbb0d57ca338aa425408675eb07d79d1994dab23ec",
+        "byteSize": 592986
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-en-9f6a16b2403413fe.webp",
-        "sha256": "9f6a16b2403413fe3cccc71406d11041391a2d98799a2ad6667f95de9661c397"
+        "sha256": "9f6a16b2403413fe3cccc71406d11041391a2d98799a2ad6667f95de9661c397",
+        "byteSize": 590986
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-fr-ef493dc650dcf9c2.webp",
-        "sha256": "ef493dc650dcf9c262b4bd2cf020d4d8326e205f77e21754e2661ef5ab46f594"
+        "sha256": "ef493dc650dcf9c262b4bd2cf020d4d8326e205f77e21754e2661ef5ab46f594",
+        "byteSize": 582350
       }
     },
     {
@@ -1277,15 +1427,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-de-bb897261735e38d5.webp",
-        "sha256": "bb897261735e38d526d63a9aa2e94af4b5e56d00617b379e8cba6f991e089781"
+        "sha256": "bb897261735e38d526d63a9aa2e94af4b5e56d00617b379e8cba6f991e089781",
+        "byteSize": 509692
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-en-45c1e1c5755cffe5.webp",
-        "sha256": "45c1e1c5755cffe58b0d6b4ce315ee74976c02165556d0de14a8cc7a26ec72a2"
+        "sha256": "45c1e1c5755cffe58b0d6b4ce315ee74976c02165556d0de14a8cc7a26ec72a2",
+        "byteSize": 489742
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-fr-1b6a551c12443e3f.webp",
-        "sha256": "1b6a551c12443e3f7dfa119c3cd9caf7f590a7963e69a72fdc67dce173eac63c"
+        "sha256": "1b6a551c12443e3f7dfa119c3cd9caf7f590a7963e69a72fdc67dce173eac63c",
+        "byteSize": 548032
       }
     },
     {
@@ -1299,15 +1452,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-de-dec7ea9c22b781a6.webp",
-        "sha256": "dec7ea9c22b781a61efce200933f8643f844227b7208c5f93da3d2dea3dc1d6e"
+        "sha256": "dec7ea9c22b781a61efce200933f8643f844227b7208c5f93da3d2dea3dc1d6e",
+        "byteSize": 521330
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-en-c812858207096a5b.webp",
-        "sha256": "c812858207096a5bc362df7216e0d6d07ef96b6f46240abf97b26ba055f91990"
+        "sha256": "c812858207096a5bc362df7216e0d6d07ef96b6f46240abf97b26ba055f91990",
+        "byteSize": 519062
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-fr-65817ec02a2bf85e.webp",
-        "sha256": "65817ec02a2bf85e00fa7fb8dd3de696d79623bd0a8fdb10eefd88184a068a01"
+        "sha256": "65817ec02a2bf85e00fa7fb8dd3de696d79623bd0a8fdb10eefd88184a068a01",
+        "byteSize": 516584
       }
     },
     {
@@ -1321,15 +1477,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-de-277b1e9e139ee049.webp",
-        "sha256": "277b1e9e139ee04916a5b49ab3583b0a9a7b3df0dbc2b774d0407b8847a64748"
+        "sha256": "277b1e9e139ee04916a5b49ab3583b0a9a7b3df0dbc2b774d0407b8847a64748",
+        "byteSize": 295046
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-en-67bb9caf3b6f5f26.webp",
-        "sha256": "67bb9caf3b6f5f26c41d41193fbe3dc9321711573870b80dc0fb5d2cde466785"
+        "sha256": "67bb9caf3b6f5f26c41d41193fbe3dc9321711573870b80dc0fb5d2cde466785",
+        "byteSize": 289508
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-fr-2905ed70781754e0.webp",
-        "sha256": "2905ed70781754e0c2bb179c4c591760bc784ba9b1c48e71ed21af34a43557fe"
+        "sha256": "2905ed70781754e0c2bb179c4c591760bc784ba9b1c48e71ed21af34a43557fe",
+        "byteSize": 301540
       }
     },
     {
@@ -1343,15 +1502,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-de-72845bd2fa75ce28.webp",
-        "sha256": "72845bd2fa75ce28a9c13bd22f2b5df15f6b6a892568890262877f46e6504d6c"
+        "sha256": "72845bd2fa75ce28a9c13bd22f2b5df15f6b6a892568890262877f46e6504d6c",
+        "byteSize": 697000
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-en-872848825be64f34.webp",
-        "sha256": "872848825be64f34cfce72d961df026e28b66c0cb2477fdc4d376be25370b636"
+        "sha256": "872848825be64f34cfce72d961df026e28b66c0cb2477fdc4d376be25370b636",
+        "byteSize": 701268
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-fr-c893b620906bcc89.webp",
-        "sha256": "c893b620906bcc89964e992438c0c3fa64cb54c00462f680ec6a1622d6ac2c73"
+        "sha256": "c893b620906bcc89964e992438c0c3fa64cb54c00462f680ec6a1622d6ac2c73",
+        "byteSize": 703272
       }
     },
     {
@@ -1365,15 +1527,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-de-8c5551202eea4a8d.webp",
-        "sha256": "8c5551202eea4a8d4359bd2da1adb122543069f379f2066bfceb8f0e9fa9a168"
+        "sha256": "8c5551202eea4a8d4359bd2da1adb122543069f379f2066bfceb8f0e9fa9a168",
+        "byteSize": 501948
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-en-4becac6b25fe91ab.webp",
-        "sha256": "4becac6b25fe91ab0dec44111a1ee8ec117409c3453ba5525afb80bc10f890c4"
+        "sha256": "4becac6b25fe91ab0dec44111a1ee8ec117409c3453ba5525afb80bc10f890c4",
+        "byteSize": 502682
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-fr-33224efa12ac980b.webp",
-        "sha256": "33224efa12ac980bf1ae0a84d697bb1ad08a48f203c72419711be900a3f6efeb"
+        "sha256": "33224efa12ac980bf1ae0a84d697bb1ad08a48f203c72419711be900a3f6efeb",
+        "byteSize": 502612
       }
     },
     {
@@ -1387,15 +1552,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c066-de-245ac35778973d92.webp",
-        "sha256": "245ac35778973d92a4aab369169add836f9de4475ecd07fcbcd77046e1e86d43"
+        "sha256": "245ac35778973d92a4aab369169add836f9de4475ecd07fcbcd77046e1e86d43",
+        "byteSize": 516106
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c066-en-979bee13331168d5.webp",
-        "sha256": "979bee13331168d57a9bf05b0735a3a30047ca1a7ffda54c28807f077444ad00"
+        "sha256": "979bee13331168d57a9bf05b0735a3a30047ca1a7ffda54c28807f077444ad00",
+        "byteSize": 517752
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c066-fr-323aa75463865565.webp",
-        "sha256": "323aa754638655659f620472f9cf9b9da7d5871a48006809ae32738ab60d12e0"
+        "sha256": "323aa754638655659f620472f9cf9b9da7d5871a48006809ae32738ab60d12e0",
+        "byteSize": 512416
       }
     },
     {
@@ -1409,15 +1577,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-de-8284bd9fdcb2e654.webp",
-        "sha256": "8284bd9fdcb2e654aeefc205bb125c6af010c88fd0fb9c2184aa8912298715a8"
+        "sha256": "8284bd9fdcb2e654aeefc205bb125c6af010c88fd0fb9c2184aa8912298715a8",
+        "byteSize": 508890
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-en-e53b63502783e943.webp",
-        "sha256": "e53b63502783e9434eb15241624e59614f120c352817421a04b75cdb7d721002"
+        "sha256": "e53b63502783e9434eb15241624e59614f120c352817421a04b75cdb7d721002",
+        "byteSize": 510144
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-fr-0afd2cf001336ab8.webp",
-        "sha256": "0afd2cf001336ab80497ff63bb75432b775596687f86d210d48628345f2c33a8"
+        "sha256": "0afd2cf001336ab80497ff63bb75432b775596687f86d210d48628345f2c33a8",
+        "byteSize": 509588
       }
     },
     {
@@ -1431,15 +1602,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-de-0da217dba6c322d1.webp",
-        "sha256": "0da217dba6c322d1923dad09de5b51191e6de4385d0f0ec4d4030e7a164e6257"
+        "sha256": "0da217dba6c322d1923dad09de5b51191e6de4385d0f0ec4d4030e7a164e6257",
+        "byteSize": 481216
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-en-dff32ee52d393cde.webp",
-        "sha256": "dff32ee52d393cde10dba9c7c7c66014534c46e356c71465c32ce3af4b214d70"
+        "sha256": "dff32ee52d393cde10dba9c7c7c66014534c46e356c71465c32ce3af4b214d70",
+        "byteSize": 481702
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-fr-3b4b1ebbf5ffc59e.webp",
-        "sha256": "3b4b1ebbf5ffc59ee49d5200dc7711a01521635658a0bfca96e3d220a8f204de"
+        "sha256": "3b4b1ebbf5ffc59ee49d5200dc7711a01521635658a0bfca96e3d220a8f204de",
+        "byteSize": 478154
       }
     },
     {
@@ -1453,15 +1627,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-de-005e0383de29e80a.webp",
-        "sha256": "005e0383de29e80a5ff7aa3fc6144cf681e998040783aafd6da66005f99d1a3d"
+        "sha256": "005e0383de29e80a5ff7aa3fc6144cf681e998040783aafd6da66005f99d1a3d",
+        "byteSize": 571536
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-en-69b7db774bd84b07.webp",
-        "sha256": "69b7db774bd84b07e09d3ff5959da1157f3f60f35d4c856de5b331026ebc872d"
+        "sha256": "69b7db774bd84b07e09d3ff5959da1157f3f60f35d4c856de5b331026ebc872d",
+        "byteSize": 569410
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-fr-7fd983c71f84f531.webp",
-        "sha256": "7fd983c71f84f531dc60be37aa65a8b9328a0843fe11cad820ad571c8462866b"
+        "sha256": "7fd983c71f84f531dc60be37aa65a8b9328a0843fe11cad820ad571c8462866b",
+        "byteSize": 570042
       }
     },
     {
@@ -1475,15 +1652,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-de-8789691bc7eaa5d6.webp",
-        "sha256": "8789691bc7eaa5d6c315ff3dc40fded15cd2ca5adda83df9a19d3e857998c549"
+        "sha256": "8789691bc7eaa5d6c315ff3dc40fded15cd2ca5adda83df9a19d3e857998c549",
+        "byteSize": 578464
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-en-f71270ca9d14b50d.webp",
-        "sha256": "f71270ca9d14b50df74ebe4d13cc2c5d1d4413092714bb3d45a6941337b8cb7f"
+        "sha256": "f71270ca9d14b50df74ebe4d13cc2c5d1d4413092714bb3d45a6941337b8cb7f",
+        "byteSize": 581180
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-fr-9f27379cd498cc9e.webp",
-        "sha256": "9f27379cd498cc9ef64b2504021fe649b2aa0c33b8dec892496e7f065c250bf9"
+        "sha256": "9f27379cd498cc9ef64b2504021fe649b2aa0c33b8dec892496e7f065c250bf9",
+        "byteSize": 570230
       }
     },
     {
@@ -1497,15 +1677,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c072-de-e9cc5c129bb130cc.webp",
-        "sha256": "e9cc5c129bb130cc2410037a1284b2adf57cd223c206d25a20d542089857d50b"
+        "sha256": "e9cc5c129bb130cc2410037a1284b2adf57cd223c206d25a20d542089857d50b",
+        "byteSize": 572078
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c072-en-97a25c9c80718034.webp",
-        "sha256": "97a25c9c80718034aacba0e1bacd05e1dfcb7b9a6550e5d3bd36053e36525df9"
+        "sha256": "97a25c9c80718034aacba0e1bacd05e1dfcb7b9a6550e5d3bd36053e36525df9",
+        "byteSize": 570642
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c072-fr-4c6d37b8e5826de7.webp",
-        "sha256": "4c6d37b8e5826de71587f5636b7cbd5695a18a44b4f330e36643fc77e4c23d37"
+        "sha256": "4c6d37b8e5826de71587f5636b7cbd5695a18a44b4f330e36643fc77e4c23d37",
+        "byteSize": 573126
       }
     },
     {
@@ -1519,15 +1702,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-de-d11d86e7dff28ed4.webp",
-        "sha256": "d11d86e7dff28ed4757555e9c714494c330c2a66786e3fd5eeb75b3cb9a63b9a"
+        "sha256": "d11d86e7dff28ed4757555e9c714494c330c2a66786e3fd5eeb75b3cb9a63b9a",
+        "byteSize": 668770
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-en-b7dcf4956f694b18.webp",
-        "sha256": "b7dcf4956f694b181724c7b5aefe88550947514a89e7e6f790a07e8f79fcc022"
+        "sha256": "b7dcf4956f694b181724c7b5aefe88550947514a89e7e6f790a07e8f79fcc022",
+        "byteSize": 657680
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-fr-7ec7221a3a641f1c.webp",
-        "sha256": "7ec7221a3a641f1c21f56b03fe83b576d5fa6f43fc4eb55803abb3f8efffc9db"
+        "sha256": "7ec7221a3a641f1c21f56b03fe83b576d5fa6f43fc4eb55803abb3f8efffc9db",
+        "byteSize": 651628
       }
     },
     {
@@ -1541,15 +1727,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c077-de-04a11caf7bd65b40.webp",
-        "sha256": "04a11caf7bd65b402f6ee93b49edeea8f845a7f2bd391e068c3a025581a8b533"
+        "sha256": "04a11caf7bd65b402f6ee93b49edeea8f845a7f2bd391e068c3a025581a8b533",
+        "byteSize": 521002
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c077-en-038b04bee5c98437.webp",
-        "sha256": "038b04bee5c984371abbdecdebebde00e5b50b060155808e123f376e932c7517"
+        "sha256": "038b04bee5c984371abbdecdebebde00e5b50b060155808e123f376e932c7517",
+        "byteSize": 523150
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c077-fr-726b7762a87b0564.webp",
-        "sha256": "726b7762a87b0564588ca00a1afe21cb5ee9269bcb586df243302b57c146c579"
+        "sha256": "726b7762a87b0564588ca00a1afe21cb5ee9269bcb586df243302b57c146c579",
+        "byteSize": 509702
       }
     },
     {
@@ -1563,15 +1752,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-de-0efdcc963f3d10e1.webp",
-        "sha256": "0efdcc963f3d10e1a986b12abd5029a213b51f7c409a83e9a2622d4c2e578286"
+        "sha256": "0efdcc963f3d10e1a986b12abd5029a213b51f7c409a83e9a2622d4c2e578286",
+        "byteSize": 577600
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-en-8b5b08f1e255c64f.webp",
-        "sha256": "8b5b08f1e255c64f60e4e415712ed859b2e8862ea92c83d642e09bf786975a5a"
+        "sha256": "8b5b08f1e255c64f60e4e415712ed859b2e8862ea92c83d642e09bf786975a5a",
+        "byteSize": 577074
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-fr-0718407e95b0b4a7.webp",
-        "sha256": "0718407e95b0b4a7ff551c90e293d9dc972c33d3a2a6e71e3b31809c79699d29"
+        "sha256": "0718407e95b0b4a7ff551c90e293d9dc972c33d3a2a6e71e3b31809c79699d29",
+        "byteSize": 570798
       }
     },
     {
@@ -1585,15 +1777,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-de-068c53ebdfeb8351.webp",
-        "sha256": "068c53ebdfeb8351639b920caa6e7f9fd278b11f0e8407f10d614fe71f5550f8"
+        "sha256": "068c53ebdfeb8351639b920caa6e7f9fd278b11f0e8407f10d614fe71f5550f8",
+        "byteSize": 621612
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-en-ab4f0d631a8cb1ec.webp",
-        "sha256": "ab4f0d631a8cb1ec009c5db248b7e16041da0ae455700ef329406de70f7cbc0a"
+        "sha256": "ab4f0d631a8cb1ec009c5db248b7e16041da0ae455700ef329406de70f7cbc0a",
+        "byteSize": 622504
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-fr-f07aa18a0228a315.webp",
-        "sha256": "f07aa18a0228a315cb876eb68430735faa3bc1ab5da5da1f44eec2ef08ba2b97"
+        "sha256": "f07aa18a0228a315cb876eb68430735faa3bc1ab5da5da1f44eec2ef08ba2b97",
+        "byteSize": 603578
       }
     },
     {
@@ -1607,15 +1802,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-de-bc20214719dd177d.webp",
-        "sha256": "bc20214719dd177d6f1c5ec8f45a3307ae77be1decebb65c42d1f19052e2a8cf"
+        "sha256": "bc20214719dd177d6f1c5ec8f45a3307ae77be1decebb65c42d1f19052e2a8cf",
+        "byteSize": 636108
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-en-2d1bdfd88788b372.webp",
-        "sha256": "2d1bdfd88788b372748a1850cf6fbc15f956865302b2652025d03bc32822fc16"
+        "sha256": "2d1bdfd88788b372748a1850cf6fbc15f956865302b2652025d03bc32822fc16",
+        "byteSize": 633928
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-fr-2844d65400cfcec5.webp",
-        "sha256": "2844d65400cfcec59d90abec1ef1d9bf8fcdcc2b746ea305a4d67f6263c9c2a6"
+        "sha256": "2844d65400cfcec59d90abec1ef1d9bf8fcdcc2b746ea305a4d67f6263c9c2a6",
+        "byteSize": 629428
       }
     },
     {
@@ -1629,15 +1827,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-de-8e5a516ad50c4586.webp",
-        "sha256": "8e5a516ad50c45869f879dec6f8c29f7be45ee40dcd4853b8ef887dd5064d9fa"
+        "sha256": "8e5a516ad50c45869f879dec6f8c29f7be45ee40dcd4853b8ef887dd5064d9fa",
+        "byteSize": 677734
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-en-42a25dc83c3a5376.webp",
-        "sha256": "42a25dc83c3a5376fb7eea7a9a6305b8b0cdfedbbec9a4e2ba43ecc2444ba397"
+        "sha256": "42a25dc83c3a5376fb7eea7a9a6305b8b0cdfedbbec9a4e2ba43ecc2444ba397",
+        "byteSize": 678388
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-fr-951dffeb08d83261.webp",
-        "sha256": "951dffeb08d83261f770c4c387ecc2dd72052134872bcd42a0c57f5b46842b5d"
+        "sha256": "951dffeb08d83261f770c4c387ecc2dd72052134872bcd42a0c57f5b46842b5d",
+        "byteSize": 670132
       }
     },
     {
@@ -1651,15 +1852,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-de-bfedefd0c6e5049b.webp",
-        "sha256": "bfedefd0c6e5049bdd9700b8f98f34b91ee88693096905ae3316ed5b0cae4242"
+        "sha256": "bfedefd0c6e5049bdd9700b8f98f34b91ee88693096905ae3316ed5b0cae4242",
+        "byteSize": 496380
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-en-2416fd3444047d33.webp",
-        "sha256": "2416fd3444047d33590889c6a2699f317d41c1016bdcd1bc191186ce475cee00"
+        "sha256": "2416fd3444047d33590889c6a2699f317d41c1016bdcd1bc191186ce475cee00",
+        "byteSize": 495214
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-fr-854db919dbfc3ea8.webp",
-        "sha256": "854db919dbfc3ea85a9f26fbe08b2e41ab26a4f5467545475678b73788bee9ba"
+        "sha256": "854db919dbfc3ea85a9f26fbe08b2e41ab26a4f5467545475678b73788bee9ba",
+        "byteSize": 495822
       }
     },
     {
@@ -1673,15 +1877,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-de-244be56e53b86cf1.webp",
-        "sha256": "244be56e53b86cf1018dcfe9ab3e309d77e8930bfcc6f91aa007db9ee2d6a135"
+        "sha256": "244be56e53b86cf1018dcfe9ab3e309d77e8930bfcc6f91aa007db9ee2d6a135",
+        "byteSize": 533354
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-en-6c4476f63ab0af51.webp",
-        "sha256": "6c4476f63ab0af51c9a730682f51fc450fd3cec1a7d3aafe87b36abb52f45cd2"
+        "sha256": "6c4476f63ab0af51c9a730682f51fc450fd3cec1a7d3aafe87b36abb52f45cd2",
+        "byteSize": 529200
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-fr-a941fd5035d8868a.webp",
-        "sha256": "a941fd5035d8868a4aa58aa107a36ed5e8cc1d610864ffc70577e790c2480f8d"
+        "sha256": "a941fd5035d8868a4aa58aa107a36ed5e8cc1d610864ffc70577e790c2480f8d",
+        "byteSize": 525760
       }
     },
     {
@@ -1695,15 +1902,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-de-0f43bb6c5813f8f5.webp",
-        "sha256": "0f43bb6c5813f8f5ab4746e41f501a8f37e7848a42f371f3faf518323c85885b"
+        "sha256": "0f43bb6c5813f8f5ab4746e41f501a8f37e7848a42f371f3faf518323c85885b",
+        "byteSize": 605844
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-en-525f963d53484b93.webp",
-        "sha256": "525f963d53484b93acec955493febd3a5a06a23a28f4e484afe930e16222dd97"
+        "sha256": "525f963d53484b93acec955493febd3a5a06a23a28f4e484afe930e16222dd97",
+        "byteSize": 604466
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-fr-536cadb15fe233ea.webp",
-        "sha256": "536cadb15fe233ea7bb2464486e88787ba59bb3179cd48ebf53b33dcd7c56335"
+        "sha256": "536cadb15fe233ea7bb2464486e88787ba59bb3179cd48ebf53b33dcd7c56335",
+        "byteSize": 606732
       }
     },
     {
@@ -1717,15 +1927,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r008-de-e639e7b82d69b2e0.webp",
-        "sha256": "e639e7b82d69b2e0c0aa1b6b41e4f53408c176d65a7656abac69249f57030d86"
+        "sha256": "e639e7b82d69b2e0c0aa1b6b41e4f53408c176d65a7656abac69249f57030d86",
+        "byteSize": 479652
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r008-en-61e1c531fd6f984c.webp",
-        "sha256": "61e1c531fd6f984c3a1326673b4e7a323be9a93fbe3d9a2668268ecf35a2a25c"
+        "sha256": "61e1c531fd6f984c3a1326673b4e7a323be9a93fbe3d9a2668268ecf35a2a25c",
+        "byteSize": 476842
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r008-fr-10a6994447782294.webp",
-        "sha256": "10a6994447782294f0dce701862355359d23ac54a514013db0cf115434d50f8e"
+        "sha256": "10a6994447782294f0dce701862355359d23ac54a514013db0cf115434d50f8e",
+        "byteSize": 466578
       }
     },
     {
@@ -1739,15 +1952,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r009-de-b4e60c4a97a517f9.webp",
-        "sha256": "b4e60c4a97a517f9d3f8ddae2cfa6c89b3547475c2e35aaa5fcda5b35b18263a"
+        "sha256": "b4e60c4a97a517f9d3f8ddae2cfa6c89b3547475c2e35aaa5fcda5b35b18263a",
+        "byteSize": 628672
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r009-en-0b5c21efd1adaede.webp",
-        "sha256": "0b5c21efd1adaedef36d5c893dcc395a7d95d2368b633ba529a57f125b3287f0"
+        "sha256": "0b5c21efd1adaedef36d5c893dcc395a7d95d2368b633ba529a57f125b3287f0",
+        "byteSize": 626300
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r009-fr-f71118020e599eca.webp",
-        "sha256": "f71118020e599ecadda0036a381306ec455d04ae683cf4b3e68e8febf0e5a090"
+        "sha256": "f71118020e599ecadda0036a381306ec455d04ae683cf4b3e68e8febf0e5a090",
+        "byteSize": 620690
       }
     },
     {
@@ -1761,15 +1977,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r010-de-a04f20e194b84897.webp",
-        "sha256": "a04f20e194b84897af3881893419f05ae781f993886672708bf610b4bdaf1bd6"
+        "sha256": "a04f20e194b84897af3881893419f05ae781f993886672708bf610b4bdaf1bd6",
+        "byteSize": 556610
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r010-en-00968c9a23e1e9d3.webp",
-        "sha256": "00968c9a23e1e9d31e97b38a6d3ed740c3d6ab6a4b37f8190ac5e4ed6fadb7d1"
+        "sha256": "00968c9a23e1e9d31e97b38a6d3ed740c3d6ab6a4b37f8190ac5e4ed6fadb7d1",
+        "byteSize": 553102
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r010-fr-1aa43b18fcad7684.webp",
-        "sha256": "1aa43b18fcad768491f0fc5baf1a33ac040a851e8c016c03b20e146992f979ed"
+        "sha256": "1aa43b18fcad768491f0fc5baf1a33ac040a851e8c016c03b20e146992f979ed",
+        "byteSize": 544722
       }
     },
     {
@@ -1783,15 +2002,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-de-2f9851ed9e6425d9.webp",
-        "sha256": "2f9851ed9e6425d983e52b93492c9c2bb900cb431e59a7d72f51a86acb02fd79"
+        "sha256": "2f9851ed9e6425d983e52b93492c9c2bb900cb431e59a7d72f51a86acb02fd79",
+        "byteSize": 569782
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-en-04dba7dbdb5e018e.webp",
-        "sha256": "04dba7dbdb5e018ed70c656ff4a290613c277d6efa53c5a5b9091271b34b572f"
+        "sha256": "04dba7dbdb5e018ed70c656ff4a290613c277d6efa53c5a5b9091271b34b572f",
+        "byteSize": 562088
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-fr-7773bab85da89271.webp",
-        "sha256": "7773bab85da892718753d5fc0fa32aaf4a44a2621af47089fa5df03b4be77662"
+        "sha256": "7773bab85da892718753d5fc0fa32aaf4a44a2621af47089fa5df03b4be77662",
+        "byteSize": 558028
       }
     },
     {
@@ -1805,15 +2027,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-de-7aad0b061f34fa8b.webp",
-        "sha256": "7aad0b061f34fa8bb3ec6ec7018febeffd4087b3df32b6b15b5be05c515b396e"
+        "sha256": "7aad0b061f34fa8bb3ec6ec7018febeffd4087b3df32b6b15b5be05c515b396e",
+        "byteSize": 479074
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-en-380843c99dc6eb50.webp",
-        "sha256": "380843c99dc6eb50f0bf9f7c84167f4fa3a5779c07f9b4c9c2d117f309bdf162"
+        "sha256": "380843c99dc6eb50f0bf9f7c84167f4fa3a5779c07f9b4c9c2d117f309bdf162",
+        "byteSize": 474706
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-fr-03bdb68d37625b2f.webp",
-        "sha256": "03bdb68d37625b2f7e4d1bed323879e6c0a1ef0cbb355480f09d66c6e9f94ca5"
+        "sha256": "03bdb68d37625b2f7e4d1bed323879e6c0a1ef0cbb355480f09d66c6e9f94ca5",
+        "byteSize": 468350
       }
     },
     {
@@ -1827,15 +2052,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-de-121f551e73785414.webp",
-        "sha256": "121f551e73785414a25d48d9bbea11e0221ed7230b14b5f23ca71154f471bc00"
+        "sha256": "121f551e73785414a25d48d9bbea11e0221ed7230b14b5f23ca71154f471bc00",
+        "byteSize": 598890
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-en-b1dc54e10342e42f.webp",
-        "sha256": "b1dc54e10342e42f066f1c7c67e3382b758249f3ca27ca678b6e3e29ce0c4da7"
+        "sha256": "b1dc54e10342e42f066f1c7c67e3382b758249f3ca27ca678b6e3e29ce0c4da7",
+        "byteSize": 595982
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-fr-b31c2789ac31d11e.webp",
-        "sha256": "b31c2789ac31d11efa61be5cc9ff2074efaaad4fc1419f30ccffc84835736f8e"
+        "sha256": "b31c2789ac31d11efa61be5cc9ff2074efaaad4fc1419f30ccffc84835736f8e",
+        "byteSize": 588186
       }
     },
     {
@@ -1849,15 +2077,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-de-e1ed2e084b1dd0d2.webp",
-        "sha256": "e1ed2e084b1dd0d2af509df75a9fd02e277a9c7d497b39781bb1a129173bd1ca"
+        "sha256": "e1ed2e084b1dd0d2af509df75a9fd02e277a9c7d497b39781bb1a129173bd1ca",
+        "byteSize": 225326
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-en-c1529aaaa816bbed.webp",
-        "sha256": "c1529aaaa816bbedd6053241b93a2bd9af0e93a028e01e86ed32ac10d05ec8b7"
+        "sha256": "c1529aaaa816bbedd6053241b93a2bd9af0e93a028e01e86ed32ac10d05ec8b7",
+        "byteSize": 224344
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-fr-610eacd0fe25e924.webp",
-        "sha256": "610eacd0fe25e924987244c7d17d5055adfc8b21397f39aa12517764ac6ceed2"
+        "sha256": "610eacd0fe25e924987244c7d17d5055adfc8b21397f39aa12517764ac6ceed2",
+        "byteSize": 240214
       }
     },
     {
@@ -1871,15 +2102,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-de-a630baf07cd7f886.webp",
-        "sha256": "a630baf07cd7f8861ed5a5a9eef7f2bc8ee4ea34a7e0e35ee4d173cbb0716405"
+        "sha256": "a630baf07cd7f8861ed5a5a9eef7f2bc8ee4ea34a7e0e35ee4d173cbb0716405",
+        "byteSize": 586380
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-en-dfdb00abf3a3fcc2.webp",
-        "sha256": "dfdb00abf3a3fcc27d39efd31cc24c4fb704d58ba548b8f4a0ea46bdd99c5fc9"
+        "sha256": "dfdb00abf3a3fcc27d39efd31cc24c4fb704d58ba548b8f4a0ea46bdd99c5fc9",
+        "byteSize": 583680
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-fr-5d43360634b40c40.webp",
-        "sha256": "5d43360634b40c40969fb8a8ecbe6f98b849fee3df896311d6bc8f6392a04fda"
+        "sha256": "5d43360634b40c40969fb8a8ecbe6f98b849fee3df896311d6bc8f6392a04fda",
+        "byteSize": 584402
       }
     },
     {
@@ -1893,15 +2127,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-de-42e0fee8707596ec.webp",
-        "sha256": "42e0fee8707596ec4cbec62b774c6bc842621cbc14fc77250672bd90618a6a67"
+        "sha256": "42e0fee8707596ec4cbec62b774c6bc842621cbc14fc77250672bd90618a6a67",
+        "byteSize": 584640
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-en-947fcf8d4546eb58.webp",
-        "sha256": "947fcf8d4546eb58d0bacc901fa137a9d58ce70c9e65a54308ca3f0fb83d4e2b"
+        "sha256": "947fcf8d4546eb58d0bacc901fa137a9d58ce70c9e65a54308ca3f0fb83d4e2b",
+        "byteSize": 585874
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-fr-028ce785000e395e.webp",
-        "sha256": "028ce785000e395e3539bcc320021c575948838fb389d29f48ff4c8db533053f"
+        "sha256": "028ce785000e395e3539bcc320021c575948838fb389d29f48ff4c8db533053f",
+        "byteSize": 574264
       }
     },
     {
@@ -1915,15 +2152,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-de-d38a0a64807f5d33.webp",
-        "sha256": "d38a0a64807f5d33765dd70e25bc876a048a57bb3d330147b70200e6280d0675"
+        "sha256": "d38a0a64807f5d33765dd70e25bc876a048a57bb3d330147b70200e6280d0675",
+        "byteSize": 568186
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-en-be2c5df23c8290d0.webp",
-        "sha256": "be2c5df23c8290d008f22ebcd1d16f23d8c311824d7b2de0387fdb4593eb4772"
+        "sha256": "be2c5df23c8290d008f22ebcd1d16f23d8c311824d7b2de0387fdb4593eb4772",
+        "byteSize": 564448
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-fr-fec9c53b33c1e5a6.webp",
-        "sha256": "fec9c53b33c1e5a661138d7c67c06fb6a2e225fb9f037a1fbd5d7fdf1cc481c9"
+        "sha256": "fec9c53b33c1e5a661138d7c67c06fb6a2e225fb9f037a1fbd5d7fdf1cc481c9",
+        "byteSize": 558056
       }
     },
     {
@@ -1937,15 +2177,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-de-3bca7c17ac07d706.webp",
-        "sha256": "3bca7c17ac07d70642fc0eabcaa42c978543492573fbcaf8a6df09fdfe1587f5"
+        "sha256": "3bca7c17ac07d70642fc0eabcaa42c978543492573fbcaf8a6df09fdfe1587f5",
+        "byteSize": 567148
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-en-9490cbc2de766372.webp",
-        "sha256": "9490cbc2de76637251d8b36dd847e27af2bdd70d7894a31cdd2e4c2608fe6a1f"
+        "sha256": "9490cbc2de76637251d8b36dd847e27af2bdd70d7894a31cdd2e4c2608fe6a1f",
+        "byteSize": 564016
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-fr-608e4a9a42cd20b7.webp",
-        "sha256": "608e4a9a42cd20b74b3158ef8499e1a1043e2add54709babeb32eb40b289825c"
+        "sha256": "608e4a9a42cd20b74b3158ef8499e1a1043e2add54709babeb32eb40b289825c",
+        "byteSize": 554518
       }
     },
     {
@@ -1959,15 +2202,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-de-13985c32696a4cce.webp",
-        "sha256": "13985c32696a4ccebcec489280d6c058454c986ebbf98c8d2dd05df487461975"
+        "sha256": "13985c32696a4ccebcec489280d6c058454c986ebbf98c8d2dd05df487461975",
+        "byteSize": 526632
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-en-2f9c13a91215a0c7.webp",
-        "sha256": "2f9c13a91215a0c7ba06a4f2a3288ac7c231a333a65b46785f256598b07615b8"
+        "sha256": "2f9c13a91215a0c7ba06a4f2a3288ac7c231a333a65b46785f256598b07615b8",
+        "byteSize": 524510
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-fr-a311fc43140193f3.webp",
-        "sha256": "a311fc43140193f3b19bfd90ac5702d995835dee5288fa0b9f6277334defd48d"
+        "sha256": "a311fc43140193f3b19bfd90ac5702d995835dee5288fa0b9f6277334defd48d",
+        "byteSize": 525190
       }
     },
     {
@@ -1981,15 +2227,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-de-6b56f8243b2d32cf.webp",
-        "sha256": "6b56f8243b2d32cf942ff67e191aa2d6bcb8e832779dda683b925b8bdfb468dc"
+        "sha256": "6b56f8243b2d32cf942ff67e191aa2d6bcb8e832779dda683b925b8bdfb468dc",
+        "byteSize": 548038
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-en-33377dbbdf97efce.webp",
-        "sha256": "33377dbbdf97efce4c4c6fbab0b7e94113eacb5faf0e848887ba7b7295ce3325"
+        "sha256": "33377dbbdf97efce4c4c6fbab0b7e94113eacb5faf0e848887ba7b7295ce3325",
+        "byteSize": 545034
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-fr-95325a140e5f2c63.webp",
-        "sha256": "95325a140e5f2c63813091099ce49d06c8953956311cf4f4c2e25d013dec6fd8"
+        "sha256": "95325a140e5f2c63813091099ce49d06c8953956311cf4f4c2e25d013dec6fd8",
+        "byteSize": 536014
       }
     },
     {
@@ -2003,15 +2252,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-de-77433ac08457ac3c.webp",
-        "sha256": "77433ac08457ac3ce1b8eb46c5965c16a577b389324cddec8db66b63b8586c45"
+        "sha256": "77433ac08457ac3ce1b8eb46c5965c16a577b389324cddec8db66b63b8586c45",
+        "byteSize": 629420
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-en-399bda6f1264d278.webp",
-        "sha256": "399bda6f1264d2784c28da48ab89ca3c60fcd462b07726938553cafaeb58a0e5"
+        "sha256": "399bda6f1264d2784c28da48ab89ca3c60fcd462b07726938553cafaeb58a0e5",
+        "byteSize": 623046
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-fr-5e28b26a65212ab6.webp",
-        "sha256": "5e28b26a65212ab6eccb1c993eae89d4919259e5f45333005c2c4c51748f8541"
+        "sha256": "5e28b26a65212ab6eccb1c993eae89d4919259e5f45333005c2c4c51748f8541",
+        "byteSize": 627718
       }
     },
     {
@@ -2025,15 +2277,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-de-7424da3a64fe2baa.webp",
-        "sha256": "7424da3a64fe2baad5cbee38cef235197e1e166d66e29dacdcb29fbcc4ba9652"
+        "sha256": "7424da3a64fe2baad5cbee38cef235197e1e166d66e29dacdcb29fbcc4ba9652",
+        "byteSize": 579742
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-1ac8592e61c8bc6d.webp",
-        "sha256": "1ac8592e61c8bc6d485d8b2b42da9f4352ff584bb1e991c1aafda661621ec049"
+        "sha256": "1ac8592e61c8bc6d485d8b2b42da9f4352ff584bb1e991c1aafda661621ec049",
+        "byteSize": 579012
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-fr-ee1f7686a007a56c.webp",
-        "sha256": "ee1f7686a007a56cfc8bbb85ca5606cff77bae7b8a14f8cd744dd40da0f565a3"
+        "sha256": "ee1f7686a007a56cfc8bbb85ca5606cff77bae7b8a14f8cd744dd40da0f565a3",
+        "byteSize": 578112
       }
     },
     {
@@ -2047,15 +2302,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r025-de-06ad1b7f3c72d043.webp",
-        "sha256": "06ad1b7f3c72d04323d4c9bd921b8000b52271ae455a2caee269d395e8e4e105"
+        "sha256": "06ad1b7f3c72d04323d4c9bd921b8000b52271ae455a2caee269d395e8e4e105",
+        "byteSize": 657534
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r025-en-80754becf035a6bb.webp",
-        "sha256": "80754becf035a6bbbe1dfe7c27a6296d0781b2604a25ff986fbc73a7be46d4e1"
+        "sha256": "80754becf035a6bbbe1dfe7c27a6296d0781b2604a25ff986fbc73a7be46d4e1",
+        "byteSize": 654068
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r025-fr-4d9ee788b1b62638.webp",
-        "sha256": "4d9ee788b1b62638493052a5f1ed7730b35cf60feff5c55cb6b507f8a8a50144"
+        "sha256": "4d9ee788b1b62638493052a5f1ed7730b35cf60feff5c55cb6b507f8a8a50144",
+        "byteSize": 645382
       }
     },
     {
@@ -2069,15 +2327,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-de-4b4bf382a4784d8e.webp",
-        "sha256": "4b4bf382a4784d8e90510e877fe0ffc9dc96939039f36451346621f72252a79d"
+        "sha256": "4b4bf382a4784d8e90510e877fe0ffc9dc96939039f36451346621f72252a79d",
+        "byteSize": 601188
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-en-dca4cabd4d37083d.webp",
-        "sha256": "dca4cabd4d37083d2b08a30fc19c312cefe6800080acbd336c9fe8b3d891fabc"
+        "sha256": "dca4cabd4d37083d2b08a30fc19c312cefe6800080acbd336c9fe8b3d891fabc",
+        "byteSize": 596916
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-fr-4c05b4d5522ba1ca.webp",
-        "sha256": "4c05b4d5522ba1cae3bf972f6494c8f96eecf57139f7a1dd755a855129598372"
+        "sha256": "4c05b4d5522ba1cae3bf972f6494c8f96eecf57139f7a1dd755a855129598372",
+        "byteSize": 589924
       }
     },
     {
@@ -2091,15 +2352,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-de-df97c1a5939ed47e.webp",
-        "sha256": "df97c1a5939ed47eb8971b6044424ee740fd6911c71d7cd08a0d5e3d24c6c08d"
+        "sha256": "df97c1a5939ed47eb8971b6044424ee740fd6911c71d7cd08a0d5e3d24c6c08d",
+        "byteSize": 583340
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-en-caaaa5d53d41da36.webp",
-        "sha256": "caaaa5d53d41da364001bc5b8599dc28c1b0f6daff625233334fadd496ca89e7"
+        "sha256": "caaaa5d53d41da364001bc5b8599dc28c1b0f6daff625233334fadd496ca89e7",
+        "byteSize": 581916
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-fr-5c446cbbe5787ada.webp",
-        "sha256": "5c446cbbe5787ada0c1ee6652a64ad0ad6c8c086dc2e5ec818d3440daed3d6a2"
+        "sha256": "5c446cbbe5787ada0c1ee6652a64ad0ad6c8c086dc2e5ec818d3440daed3d6a2",
+        "byteSize": 573148
       }
     },
     {
@@ -2113,15 +2377,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-de-7833e81ecbba6512.webp",
-        "sha256": "7833e81ecbba65129fb5d01d71cf8f32f634c34051a385fbd2adac4110f20d7b"
+        "sha256": "7833e81ecbba65129fb5d01d71cf8f32f634c34051a385fbd2adac4110f20d7b",
+        "byteSize": 533504
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-en-d107a484bc7e1e03.webp",
-        "sha256": "d107a484bc7e1e0364468261a7cf2fae9950744cf22fd9c53c9e541b91ec5fc3"
+        "sha256": "d107a484bc7e1e0364468261a7cf2fae9950744cf22fd9c53c9e541b91ec5fc3",
+        "byteSize": 532680
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-fr-eab189d7eecb8eb9.webp",
-        "sha256": "eab189d7eecb8eb9644bf39e98a9faa274061616d62990ac7fb36bf8cc10f605"
+        "sha256": "eab189d7eecb8eb9644bf39e98a9faa274061616d62990ac7fb36bf8cc10f605",
+        "byteSize": 535600
       }
     },
     {
@@ -2135,15 +2402,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-de-4ff7fb93ea5fc1e2.webp",
-        "sha256": "4ff7fb93ea5fc1e2e441888fecf60e8db944901c91224532d67708e756d97fb8"
+        "sha256": "4ff7fb93ea5fc1e2e441888fecf60e8db944901c91224532d67708e756d97fb8",
+        "byteSize": 574594
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-en-417267d3bed50ad2.webp",
-        "sha256": "417267d3bed50ad284a0fd1eb1804b18850fd9fee42b6136f3c12b27d85cb883"
+        "sha256": "417267d3bed50ad284a0fd1eb1804b18850fd9fee42b6136f3c12b27d85cb883",
+        "byteSize": 570584
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-fr-66497096f1f06c29.webp",
-        "sha256": "66497096f1f06c29b3d1d292436080e3dc2c591ced500f6782a9d48b11f6625e"
+        "sha256": "66497096f1f06c29b3d1d292436080e3dc2c591ced500f6782a9d48b11f6625e",
+        "byteSize": 564984
       }
     },
     {
@@ -2157,15 +2427,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r033-de-3bf061dfeda2e6da.webp",
-        "sha256": "3bf061dfeda2e6da8ec7b31db647b957d56c57da451f0b212146fba6eeb6e4dd"
+        "sha256": "3bf061dfeda2e6da8ec7b31db647b957d56c57da451f0b212146fba6eeb6e4dd",
+        "byteSize": 497894
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r033-en-25494d6e0b139d10.webp",
-        "sha256": "25494d6e0b139d1062725b3193580d3bbe0953528548863e73e3bd3645990c58"
+        "sha256": "25494d6e0b139d1062725b3193580d3bbe0953528548863e73e3bd3645990c58",
+        "byteSize": 498742
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r033-fr-3ca2933d71b573c4.webp",
-        "sha256": "3ca2933d71b573c4e0e15c25cfc1133a582ae9b4b2a4e5e167edbc079d87a28d"
+        "sha256": "3ca2933d71b573c4e0e15c25cfc1133a582ae9b4b2a4e5e167edbc079d87a28d",
+        "byteSize": 489074
       }
     },
     {
@@ -2179,15 +2452,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-de-970873c869da397a.webp",
-        "sha256": "970873c869da397ae4fa2b152725770db0401c760662ed53af6f1734e0472313"
+        "sha256": "970873c869da397ae4fa2b152725770db0401c760662ed53af6f1734e0472313",
+        "byteSize": 599344
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-en-5a5858044b6ce431.webp",
-        "sha256": "5a5858044b6ce4311a0e22739af210b8d1d7237e65f026c68a24395a13b52dc0"
+        "sha256": "5a5858044b6ce4311a0e22739af210b8d1d7237e65f026c68a24395a13b52dc0",
+        "byteSize": 599724
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-fr-49cd0a74eb550896.webp",
-        "sha256": "49cd0a74eb5508965b393126a91d9ec99032cd4bfaa8b8b5f970fbe24e54e4e4"
+        "sha256": "49cd0a74eb5508965b393126a91d9ec99032cd4bfaa8b8b5f970fbe24e54e4e4",
+        "byteSize": 602070
       }
     },
     {
@@ -2201,15 +2477,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-de-516e3f8f1e61c84c.webp",
-        "sha256": "516e3f8f1e61c84c3e5018ca3375dd893c09257d7d1f1715fd707d332a0810cf"
+        "sha256": "516e3f8f1e61c84c3e5018ca3375dd893c09257d7d1f1715fd707d332a0810cf",
+        "byteSize": 553896
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-en-d8966b48df8d2818.webp",
-        "sha256": "d8966b48df8d2818e8e11092a746f8ade297443ed0af971e5153269db17ebc63"
+        "sha256": "d8966b48df8d2818e8e11092a746f8ade297443ed0af971e5153269db17ebc63",
+        "byteSize": 553514
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-fr-3e7268edefd51b3e.webp",
-        "sha256": "3e7268edefd51b3ee33e9936e767eb66e600d300e0a9fcf77f73934f892a34fa"
+        "sha256": "3e7268edefd51b3ee33e9936e767eb66e600d300e0a9fcf77f73934f892a34fa",
+        "byteSize": 552858
       }
     },
     {
@@ -2223,15 +2502,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-de-b7c573cb5140cade.webp",
-        "sha256": "b7c573cb5140cade7aaf4332be91f9793561a552fc76f38433c4b4b05685417f"
+        "sha256": "b7c573cb5140cade7aaf4332be91f9793561a552fc76f38433c4b4b05685417f",
+        "byteSize": 621686
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-en-aba83b690b9b928c.webp",
-        "sha256": "aba83b690b9b928c5ae1a53570f1a0da9be69ac82c5d3a13a6f73883a051f31a"
+        "sha256": "aba83b690b9b928c5ae1a53570f1a0da9be69ac82c5d3a13a6f73883a051f31a",
+        "byteSize": 624236
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-fr-634a9ca654496aec.webp",
-        "sha256": "634a9ca654496aec1c3daba46564b8283b150bc34269f3d9dbd24dede1d76168"
+        "sha256": "634a9ca654496aec1c3daba46564b8283b150bc34269f3d9dbd24dede1d76168",
+        "byteSize": 618468
       }
     },
     {
@@ -2245,15 +2527,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r037-de-a7dbc88842fa0e20.webp",
-        "sha256": "a7dbc88842fa0e2059febefaecd023f3d1ddd193e33ad8a65a51389825dcedf8"
+        "sha256": "a7dbc88842fa0e2059febefaecd023f3d1ddd193e33ad8a65a51389825dcedf8",
+        "byteSize": 515674
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r037-en-95f41082a0a989f8.webp",
-        "sha256": "95f41082a0a989f884f32d6b069ca160d70b52185737c7127c5dc02a8a0e89f7"
+        "sha256": "95f41082a0a989f884f32d6b069ca160d70b52185737c7127c5dc02a8a0e89f7",
+        "byteSize": 496734
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r037-fr-759c72bcc75479dd.webp",
-        "sha256": "759c72bcc75479ddb236655c680e513bd59ddc2df0b6cbcaa6e9847fd03d77bc"
+        "sha256": "759c72bcc75479ddb236655c680e513bd59ddc2df0b6cbcaa6e9847fd03d77bc",
+        "byteSize": 515460
       }
     },
     {
@@ -2267,15 +2552,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-de-e243cc90ceafd136.webp",
-        "sha256": "e243cc90ceafd13626a2ddeb568fef15a5d08e742837306086e9799c6812ce5c"
+        "sha256": "e243cc90ceafd13626a2ddeb568fef15a5d08e742837306086e9799c6812ce5c",
+        "byteSize": 492280
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-en-3d1a94aef420e97e.webp",
-        "sha256": "3d1a94aef420e97e18c39630179c96d37ecba18a57bcb2eba97e3d67b195fbfa"
+        "sha256": "3d1a94aef420e97e18c39630179c96d37ecba18a57bcb2eba97e3d67b195fbfa",
+        "byteSize": 494786
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-fr-111c0828a2ff6c0f.webp",
-        "sha256": "111c0828a2ff6c0f77459444ed316b87585dc52b90bffd562a01750e0e4a1885"
+        "sha256": "111c0828a2ff6c0f77459444ed316b87585dc52b90bffd562a01750e0e4a1885",
+        "byteSize": 494864
       }
     },
     {
@@ -2289,15 +2577,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-de-0e7c95ef9a14e28b.webp",
-        "sha256": "0e7c95ef9a14e28b354b041c5a8136416db07ef0bcf214a022314190ae2a1a44"
+        "sha256": "0e7c95ef9a14e28b354b041c5a8136416db07ef0bcf214a022314190ae2a1a44",
+        "byteSize": 613544
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-en-6632130cd2353bb0.webp",
-        "sha256": "6632130cd2353bb05ef02deae8570c3252333da1d3098343a20920d7950d4f15"
+        "sha256": "6632130cd2353bb05ef02deae8570c3252333da1d3098343a20920d7950d4f15",
+        "byteSize": 610620
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-fr-0f0868d4affb0ffc.webp",
-        "sha256": "0f0868d4affb0ffc51e366fb31e1a8f2259d6258cf77c90ab565432cd3aa23e7"
+        "sha256": "0f0868d4affb0ffc51e366fb31e1a8f2259d6258cf77c90ab565432cd3aa23e7",
+        "byteSize": 598068
       }
     },
     {
@@ -2311,15 +2602,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-de-29ba249a5d99d6b1.webp",
-        "sha256": "29ba249a5d99d6b159ff2bdec6a7cc2df48f6411d1437ec62a6c68b743ceda4a"
+        "sha256": "29ba249a5d99d6b159ff2bdec6a7cc2df48f6411d1437ec62a6c68b743ceda4a",
+        "byteSize": 594108
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-en-89a001b3ade101ee.webp",
-        "sha256": "89a001b3ade101eede44e09c2403046d4920f49fcd0f94faf2adf1fb1894a1e3"
+        "sha256": "89a001b3ade101eede44e09c2403046d4920f49fcd0f94faf2adf1fb1894a1e3",
+        "byteSize": 592358
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-fr-d459afffcbd23bd6.webp",
-        "sha256": "d459afffcbd23bd67036500ea8ea201c8e58b3e1be982c158337258a841a2716"
+        "sha256": "d459afffcbd23bd67036500ea8ea201c8e58b3e1be982c158337258a841a2716",
+        "byteSize": 581294
       }
     },
     {
@@ -2333,15 +2627,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-de-2e7a55929567ddf0.webp",
-        "sha256": "2e7a55929567ddf00a2c5234e287bf70b81711ab1271c0ba6d8f80b21509311b"
+        "sha256": "2e7a55929567ddf00a2c5234e287bf70b81711ab1271c0ba6d8f80b21509311b",
+        "byteSize": 608438
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-en-ad720887b20b7483.webp",
-        "sha256": "ad720887b20b7483b0533647cbbd71f2b2dd78ebb17e0ad369746d6f14632dbb"
+        "sha256": "ad720887b20b7483b0533647cbbd71f2b2dd78ebb17e0ad369746d6f14632dbb",
+        "byteSize": 610454
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-fr-63d8843ee8cab861.webp",
-        "sha256": "63d8843ee8cab861959f6f552794a1e243cc4ee51dd342886e5d05b49cd09353"
+        "sha256": "63d8843ee8cab861959f6f552794a1e243cc4ee51dd342886e5d05b49cd09353",
+        "byteSize": 598872
       }
     },
     {
@@ -2355,15 +2652,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-de-76b419979796a232.webp",
-        "sha256": "76b419979796a2322de7d29fe17027c739a4b73a04ecaad1bbfbd81d9abf1530"
+        "sha256": "76b419979796a2322de7d29fe17027c739a4b73a04ecaad1bbfbd81d9abf1530",
+        "byteSize": 582670
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-en-e20c70996530d8cb.webp",
-        "sha256": "e20c70996530d8cbc8c48db0357c354a0d247d4804ede45bc4a7958c61b29a09"
+        "sha256": "e20c70996530d8cbc8c48db0357c354a0d247d4804ede45bc4a7958c61b29a09",
+        "byteSize": 580482
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-fr-a62105b27e473332.webp",
-        "sha256": "a62105b27e473332daa13f85cf3dc05a5b3db4de5d3b8b0c939920ca8b956c9e"
+        "sha256": "a62105b27e473332daa13f85cf3dc05a5b3db4de5d3b8b0c939920ca8b956c9e",
+        "byteSize": 631046
       }
     },
     {
@@ -2377,15 +2677,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-de-f46ccb9105553a73.webp",
-        "sha256": "f46ccb9105553a73e323194ba4a99082aaa4b62c8981e239c9f871dccaead0fc"
+        "sha256": "f46ccb9105553a73e323194ba4a99082aaa4b62c8981e239c9f871dccaead0fc",
+        "byteSize": 490346
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-en-796351451143e8ae.webp",
-        "sha256": "796351451143e8aed7a4df42949e44e94dfaaa2ae33a89ca5da73cb0d54c24b0"
+        "sha256": "796351451143e8aed7a4df42949e44e94dfaaa2ae33a89ca5da73cb0d54c24b0",
+        "byteSize": 487206
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-fr-07ebc58725c0ee6a.webp",
-        "sha256": "07ebc58725c0ee6a830a43b8ce87fc2407f310079a23a0903a322e5d0e534a9d"
+        "sha256": "07ebc58725c0ee6a830a43b8ce87fc2407f310079a23a0903a322e5d0e534a9d",
+        "byteSize": 544968
       }
     },
     {
@@ -2399,15 +2702,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-de-d3c2dcae55b0f2b7.webp",
-        "sha256": "d3c2dcae55b0f2b75c6fe7be9eaf3128cc630d1a4ba3f2fa2d95418e88be97a8"
+        "sha256": "d3c2dcae55b0f2b75c6fe7be9eaf3128cc630d1a4ba3f2fa2d95418e88be97a8",
+        "byteSize": 561644
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-en-9fbdeedcf8fa5ced.webp",
-        "sha256": "9fbdeedcf8fa5cede2bb0163c88f5cdff86cb0e16ef856c448af24f8501cdfab"
+        "sha256": "9fbdeedcf8fa5cede2bb0163c88f5cdff86cb0e16ef856c448af24f8501cdfab",
+        "byteSize": 560668
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-fr-a06b44a4604173fc.webp",
-        "sha256": "a06b44a4604173fc38abb2298552bba61bfee9741de587a10ada75c005cd6c24"
+        "sha256": "a06b44a4604173fc38abb2298552bba61bfee9741de587a10ada75c005cd6c24",
+        "byteSize": 617904
       }
     },
     {
@@ -2421,15 +2727,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-de-fe86b7c4470e0c83.webp",
-        "sha256": "fe86b7c4470e0c8377b36369ad0ff85bc9a83b61a1d9da783ccc7f03abc1edcc"
+        "sha256": "fe86b7c4470e0c8377b36369ad0ff85bc9a83b61a1d9da783ccc7f03abc1edcc",
+        "byteSize": 590644
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-en-d634ab4568ba7859.webp",
-        "sha256": "d634ab4568ba7859ae66206506f5e250afd3662924ce808554b71519570ee794"
+        "sha256": "d634ab4568ba7859ae66206506f5e250afd3662924ce808554b71519570ee794",
+        "byteSize": 587900
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-fr-c4946c93a056dbaf.webp",
-        "sha256": "c4946c93a056dbaf299c151fa15d1c045ac793d70b6c569aa5d3f97586c92bd5"
+        "sha256": "c4946c93a056dbaf299c151fa15d1c045ac793d70b6c569aa5d3f97586c92bd5",
+        "byteSize": 639204
       }
     },
     {
@@ -2443,15 +2752,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-de-1b2038770d4aab73.webp",
-        "sha256": "1b2038770d4aab7305068f66f4a0b5e827f732e58c6f682a93948798c235ee78"
+        "sha256": "1b2038770d4aab7305068f66f4a0b5e827f732e58c6f682a93948798c235ee78",
+        "byteSize": 608170
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-en-31d0192bea034e80.webp",
-        "sha256": "31d0192bea034e805984871d09d26854fcc64bd582539c784a3ede128dc09087"
+        "sha256": "31d0192bea034e805984871d09d26854fcc64bd582539c784a3ede128dc09087",
+        "byteSize": 604956
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-fr-5e155ed1d768a1d0.webp",
-        "sha256": "5e155ed1d768a1d0e5b583189d1c2918b196ac2010f819fcb785cd7190866922"
+        "sha256": "5e155ed1d768a1d0e5b583189d1c2918b196ac2010f819fcb785cd7190866922",
+        "byteSize": 654196
       }
     },
     {
@@ -2465,15 +2777,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-de-e2af1a1996ff82b5.webp",
-        "sha256": "e2af1a1996ff82b59b02ea7479b2f34e038f2c23ec85b125d64fb265d2215057"
+        "sha256": "e2af1a1996ff82b59b02ea7479b2f34e038f2c23ec85b125d64fb265d2215057",
+        "byteSize": 613368
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-en-79616930a0e88937.webp",
-        "sha256": "79616930a0e889376f97134cdf83c180440dd6548210db3e163dee64506d3e35"
+        "sha256": "79616930a0e889376f97134cdf83c180440dd6548210db3e163dee64506d3e35",
+        "byteSize": 611796
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-fr-14cd2cf27beb5ea7.webp",
-        "sha256": "14cd2cf27beb5ea76bee38c938b2c9f379a8a1f2db122639750da5aa2358101c"
+        "sha256": "14cd2cf27beb5ea76bee38c938b2c9f379a8a1f2db122639750da5aa2358101c",
+        "byteSize": 608608
       }
     },
     {
@@ -2487,15 +2802,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-de-6131d369da3deb34.webp",
-        "sha256": "6131d369da3deb34a998a63573edb1cf8aa8d2430917a85089e39eb5a38d31be"
+        "sha256": "6131d369da3deb34a998a63573edb1cf8aa8d2430917a85089e39eb5a38d31be",
+        "byteSize": 605030
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-en-ff63aed181f8446a.webp",
-        "sha256": "ff63aed181f8446aaf822a1def28b1517e47bd3c95bdfb5191fd0c8eb59c77a1"
+        "sha256": "ff63aed181f8446aaf822a1def28b1517e47bd3c95bdfb5191fd0c8eb59c77a1",
+        "byteSize": 600714
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-fr-18c08ed5588981f0.webp",
-        "sha256": "18c08ed5588981f0322f02d17d2b5894574368e9366783bde4f65e2257fea2d2"
+        "sha256": "18c08ed5588981f0322f02d17d2b5894574368e9366783bde4f65e2257fea2d2",
+        "byteSize": 585384
       }
     },
     {
@@ -2509,15 +2827,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-de-b8bf6bfa2ceae251.webp",
-        "sha256": "b8bf6bfa2ceae25137ec5e0cc3ecbe3ecfe48489a336d19749c932976104c6bc"
+        "sha256": "b8bf6bfa2ceae25137ec5e0cc3ecbe3ecfe48489a336d19749c932976104c6bc",
+        "byteSize": 508936
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-en-b68f4f132702a5b0.webp",
-        "sha256": "b68f4f132702a5b0c3bd20373f7ae01e35a9bcadcad20904f765a3849d5861d5"
+        "sha256": "b68f4f132702a5b0c3bd20373f7ae01e35a9bcadcad20904f765a3849d5861d5",
+        "byteSize": 510310
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-fr-d9eed01f6c9d6978.webp",
-        "sha256": "d9eed01f6c9d697891163bba73464b670a012da5fe45f35b2a0dfc1d2f5e2b5e"
+        "sha256": "d9eed01f6c9d697891163bba73464b670a012da5fe45f35b2a0dfc1d2f5e2b5e",
+        "byteSize": 493854
       }
     },
     {
@@ -2531,15 +2852,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-de-6513c930cbb4e436.webp",
-        "sha256": "6513c930cbb4e43615dcf427cfb103649c95658ce852ffe08b647f82999899f7"
+        "sha256": "6513c930cbb4e43615dcf427cfb103649c95658ce852ffe08b647f82999899f7",
+        "byteSize": 692418
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-en-a9ea4d4b99d09487.webp",
-        "sha256": "a9ea4d4b99d094875a2d4cf3c7319d79aed39b5b7b3d0eb4e4f28f1bfa1d2c5a"
+        "sha256": "a9ea4d4b99d094875a2d4cf3c7319d79aed39b5b7b3d0eb4e4f28f1bfa1d2c5a",
+        "byteSize": 691474
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-fr-58903c5189aa3e21.webp",
-        "sha256": "58903c5189aa3e21def70c2cf0f0e15679cdf38fd61c8f60167e82188d805c53"
+        "sha256": "58903c5189aa3e21def70c2cf0f0e15679cdf38fd61c8f60167e82188d805c53",
+        "byteSize": 683254
       }
     },
     {
@@ -2553,15 +2877,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-de-254ae247e69e9ab0.webp",
-        "sha256": "254ae247e69e9ab07bdb85feb222e2698fa52be9698cd8aa59d30121ae280b5c"
+        "sha256": "254ae247e69e9ab07bdb85feb222e2698fa52be9698cd8aa59d30121ae280b5c",
+        "byteSize": 654974
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-en-0e96c73219be0b06.webp",
-        "sha256": "0e96c73219be0b06e2e06bb2eff46f8ac804c850f04ab0b3447de7fead40017b"
+        "sha256": "0e96c73219be0b06e2e06bb2eff46f8ac804c850f04ab0b3447de7fead40017b",
+        "byteSize": 655082
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-fr-eab561ef7fe22f31.webp",
-        "sha256": "eab561ef7fe22f31dce5cba10191e7c6aeac4f1fdcee521f1f8d257a55d9b3cf"
+        "sha256": "eab561ef7fe22f31dce5cba10191e7c6aeac4f1fdcee521f1f8d257a55d9b3cf",
+        "byteSize": 654182
       }
     },
     {
@@ -2575,15 +2902,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-de-1e2d9ecdc6e65040.webp",
-        "sha256": "1e2d9ecdc6e6504071cf5dcdf62cef2affe168a2d911976d5fb17d0f61cc1dbd"
+        "sha256": "1e2d9ecdc6e6504071cf5dcdf62cef2affe168a2d911976d5fb17d0f61cc1dbd",
+        "byteSize": 560062
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-en-851464ed0bc01de5.webp",
-        "sha256": "851464ed0bc01de58deee138b0c9bcccc1cdc4be6945f50521580005bc6f2ed1"
+        "sha256": "851464ed0bc01de58deee138b0c9bcccc1cdc4be6945f50521580005bc6f2ed1",
+        "byteSize": 556448
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-fr-27bb61e7dfdb6776.webp",
-        "sha256": "27bb61e7dfdb6776ea612803c6c0e52bb666a73f529a6a64bf0491cae25797a0"
+        "sha256": "27bb61e7dfdb6776ea612803c6c0e52bb666a73f529a6a64bf0491cae25797a0",
+        "byteSize": 546140
       }
     },
     {
@@ -2597,15 +2927,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-de-3f9a3bd23e8b9bcf.webp",
-        "sha256": "3f9a3bd23e8b9bcf824439ed21ce8fcf76435fa29ffd29919c31b52da8b7004a"
+        "sha256": "3f9a3bd23e8b9bcf824439ed21ce8fcf76435fa29ffd29919c31b52da8b7004a",
+        "byteSize": 599594
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-en-599e72636e1e8258.webp",
-        "sha256": "599e72636e1e8258e0148d212c29731e89952e24a9ccf5ea61b9333257e5567c"
+        "sha256": "599e72636e1e8258e0148d212c29731e89952e24a9ccf5ea61b9333257e5567c",
+        "byteSize": 597580
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-fr-eccaf258aa4ae407.webp",
-        "sha256": "eccaf258aa4ae4072a91b9d2dc945baf880b80ca47ac000b04482bc232068172"
+        "sha256": "eccaf258aa4ae4072a91b9d2dc945baf880b80ca47ac000b04482bc232068172",
+        "byteSize": 590426
       }
     },
     {
@@ -2619,15 +2952,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-de-d026aca7662cce7b.webp",
-        "sha256": "d026aca7662cce7b473dc4b4c89ab927c5b14cf357d785fc001b6de48ee1c3b6"
+        "sha256": "d026aca7662cce7b473dc4b4c89ab927c5b14cf357d785fc001b6de48ee1c3b6",
+        "byteSize": 484464
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-en-037fe5b3d872d31f.webp",
-        "sha256": "037fe5b3d872d31ff46adceab3ebb8a7d4acfcefc32722075e5980c5cfb8a50a"
+        "sha256": "037fe5b3d872d31ff46adceab3ebb8a7d4acfcefc32722075e5980c5cfb8a50a",
+        "byteSize": 484910
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-fr-2721e54bd69e4993.webp",
-        "sha256": "2721e54bd69e4993dacf8932444a57ba481132ab85e8ba9bf887d613fad4de14"
+        "sha256": "2721e54bd69e4993dacf8932444a57ba481132ab85e8ba9bf887d613fad4de14",
+        "byteSize": 475012
       }
     },
     {
@@ -2641,15 +2977,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-de-61433947ce75194c.webp",
-        "sha256": "61433947ce75194c33431508623d2500ef99f20e680fc94f186525b11390a7f3"
+        "sha256": "61433947ce75194c33431508623d2500ef99f20e680fc94f186525b11390a7f3",
+        "byteSize": 583046
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-en-4b4a39c2b310e758.webp",
-        "sha256": "4b4a39c2b310e758d109c7d380dc5f79edbb997377c9ad248554ac4b44818c8e"
+        "sha256": "4b4a39c2b310e758d109c7d380dc5f79edbb997377c9ad248554ac4b44818c8e",
+        "byteSize": 582324
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-fr-3531929c240ce2c6.webp",
-        "sha256": "3531929c240ce2c619f1562bde3b634fcac1ee9dd26cbd8f4c6a18935181f8a6"
+        "sha256": "3531929c240ce2c619f1562bde3b634fcac1ee9dd26cbd8f4c6a18935181f8a6",
+        "byteSize": 583570
       }
     },
     {
@@ -2663,15 +3002,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-de-1da33a6c4b86cb04.webp",
-        "sha256": "1da33a6c4b86cb0410ac281b175016778cd54bb978d9ac425579b96ba69fa75b"
+        "sha256": "1da33a6c4b86cb0410ac281b175016778cd54bb978d9ac425579b96ba69fa75b",
+        "byteSize": 617788
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-en-0f6f42e6ac2f8194.webp",
-        "sha256": "0f6f42e6ac2f81945776935522913e69a12d0b07c6830653a7e258831dfb778c"
+        "sha256": "0f6f42e6ac2f81945776935522913e69a12d0b07c6830653a7e258831dfb778c",
+        "byteSize": 614164
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-fr-9ac0627c13703ecb.webp",
-        "sha256": "9ac0627c13703ecb372bbe35da748aa9199f9241dd228aecc0982eec5874da6d"
+        "sha256": "9ac0627c13703ecb372bbe35da748aa9199f9241dd228aecc0982eec5874da6d",
+        "byteSize": 607600
       }
     },
     {
@@ -2685,15 +3027,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-de-92111b19538f6133.webp",
-        "sha256": "92111b19538f613303a0ed1227139cac55af5013f756c6a3aa2c040b0260205a"
+        "sha256": "92111b19538f613303a0ed1227139cac55af5013f756c6a3aa2c040b0260205a",
+        "byteSize": 627068
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-en-67323fb2a5855365.webp",
-        "sha256": "67323fb2a585536501cfc37b0b88da5c2fa01a570b3a454116ae1f13a5ab5e26"
+        "sha256": "67323fb2a585536501cfc37b0b88da5c2fa01a570b3a454116ae1f13a5ab5e26",
+        "byteSize": 626244
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-fr-0b9d963e403f916c.webp",
-        "sha256": "0b9d963e403f916c201289d6c69f7ce3c31f8caf248dc9e8fe95c65f3b4a4020"
+        "sha256": "0b9d963e403f916c201289d6c69f7ce3c31f8caf248dc9e8fe95c65f3b4a4020",
+        "byteSize": 610280
       }
     },
     {
@@ -2707,15 +3052,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-de-31539ca0c66b1110.webp",
-        "sha256": "31539ca0c66b1110893a42dfcb5b3a15ff0ac882dd47aaf4c8dd2851b4142d6b"
+        "sha256": "31539ca0c66b1110893a42dfcb5b3a15ff0ac882dd47aaf4c8dd2851b4142d6b",
+        "byteSize": 308938
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-en-d01052f027ff0f8b.webp",
-        "sha256": "d01052f027ff0f8b50779ef8b19aeb9951360d9d165b75445689b65be74ae692"
+        "sha256": "d01052f027ff0f8b50779ef8b19aeb9951360d9d165b75445689b65be74ae692",
+        "byteSize": 307994
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-fr-8ec6e74b66fb2294.webp",
-        "sha256": "8ec6e74b66fb22948af145a018470b1d4386f4efd1b24ffbebb5566da19487b7"
+        "sha256": "8ec6e74b66fb22948af145a018470b1d4386f4efd1b24ffbebb5566da19487b7",
+        "byteSize": 304918
       }
     },
     {
@@ -2729,15 +3077,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-de-0fa289c0e0e45cc7.webp",
-        "sha256": "0fa289c0e0e45cc75a6eef4c1f98495ec6573f1e390cf95489b23579d63ef712"
+        "sha256": "0fa289c0e0e45cc75a6eef4c1f98495ec6573f1e390cf95489b23579d63ef712",
+        "byteSize": 608622
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-en-b63383af26384844.webp",
-        "sha256": "b63383af26384844636952622c68594ee97b98dea46b8e409fabef416ec5e894"
+        "sha256": "b63383af26384844636952622c68594ee97b98dea46b8e409fabef416ec5e894",
+        "byteSize": 605004
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-fr-9af21d5e95c1f667.webp",
-        "sha256": "9af21d5e95c1f6678cfe0030bcc72a1149cb4cc654368fa2b06710b4b2da6286"
+        "sha256": "9af21d5e95c1f6678cfe0030bcc72a1149cb4cc654368fa2b06710b4b2da6286",
+        "byteSize": 593050
       }
     },
     {
@@ -2751,15 +3102,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-de-8badfe9c44b5743e.webp",
-        "sha256": "8badfe9c44b5743e42bd1c6c56fdd577b4e847fa841e1ef5b52fdf2d34261223"
+        "sha256": "8badfe9c44b5743e42bd1c6c56fdd577b4e847fa841e1ef5b52fdf2d34261223",
+        "byteSize": 457136
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-en-812b19844388cb12.webp",
-        "sha256": "812b19844388cb12eb2f8fdb08d7481a7acc0a78e0ba0fc4c48d9ea875750fc6"
+        "sha256": "812b19844388cb12eb2f8fdb08d7481a7acc0a78e0ba0fc4c48d9ea875750fc6",
+        "byteSize": 452726
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-fr-552a6309539d5cfd.webp",
-        "sha256": "552a6309539d5cfdb2bd9404cfb4f87c83c937332726a33a1e0df6fd493ffef5"
+        "sha256": "552a6309539d5cfdb2bd9404cfb4f87c83c937332726a33a1e0df6fd493ffef5",
+        "byteSize": 443802
       }
     },
     {
@@ -2773,15 +3127,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-de-5362511fb95f773c.webp",
-        "sha256": "5362511fb95f773cf42ee14771a282f44aa1ac69488a29477784a429d97a6adc"
+        "sha256": "5362511fb95f773cf42ee14771a282f44aa1ac69488a29477784a429d97a6adc",
+        "byteSize": 542238
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-en-2562a43509cba013.webp",
-        "sha256": "2562a43509cba0134d50d72199bb86915a262b24416c12691a90bd3a60f3f848"
+        "sha256": "2562a43509cba0134d50d72199bb86915a262b24416c12691a90bd3a60f3f848",
+        "byteSize": 538496
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-fr-bb99fba29a493a42.webp",
-        "sha256": "bb99fba29a493a4248b67dc537b3782f3d38ef42287e172b6af54da9dc347e1b"
+        "sha256": "bb99fba29a493a4248b67dc537b3782f3d38ef42287e172b6af54da9dc347e1b",
+        "byteSize": 538192
       }
     },
     {
@@ -2795,15 +3152,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-de-c2ae015b18b3c261.webp",
-        "sha256": "c2ae015b18b3c261ff6595d7351859e7f925500d1a0a4ea56e86959f951c300b"
+        "sha256": "c2ae015b18b3c261ff6595d7351859e7f925500d1a0a4ea56e86959f951c300b",
+        "byteSize": 583520
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-en-838ecf6b8bc861a1.webp",
-        "sha256": "838ecf6b8bc861a13954d7a4cf8305201152aa843d9338d4f6767bcd63d3ec09"
+        "sha256": "838ecf6b8bc861a13954d7a4cf8305201152aa843d9338d4f6767bcd63d3ec09",
+        "byteSize": 582280
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-fr-e0b364b8f5f55b7f.webp",
-        "sha256": "e0b364b8f5f55b7f5e6f56a3b7afb69aaf39dddfdc5df86bb8bc44fd81a0bf10"
+        "sha256": "e0b364b8f5f55b7f5e6f56a3b7afb69aaf39dddfdc5df86bb8bc44fd81a0bf10",
+        "byteSize": 571522
       }
     },
     {
@@ -2817,15 +3177,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-de-b241752f5940223c.webp",
-        "sha256": "b241752f5940223cdba6983c27d1d09d594a1664f99b964a2a65c1e2dd8ad9e3"
+        "sha256": "b241752f5940223cdba6983c27d1d09d594a1664f99b964a2a65c1e2dd8ad9e3",
+        "byteSize": 566066
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-en-a2f547d1f88130d7.webp",
-        "sha256": "a2f547d1f88130d77efcdb05a643057c8d1bea6cbeb9d4cd75c54834503c080c"
+        "sha256": "a2f547d1f88130d77efcdb05a643057c8d1bea6cbeb9d4cd75c54834503c080c",
+        "byteSize": 568926
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-fr-8cda6c3275e91e08.webp",
-        "sha256": "8cda6c3275e91e08109ba0066c484b43c1996e06d5402963f35c597b265b06f3"
+        "sha256": "8cda6c3275e91e08109ba0066c484b43c1996e06d5402963f35c597b265b06f3",
+        "byteSize": 553326
       }
     },
     {
@@ -2839,15 +3202,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-de-62669826e47a5179.webp",
-        "sha256": "62669826e47a51798be3f5f0de867d2fdb293d33ab4d66f745179503353c68a7"
+        "sha256": "62669826e47a51798be3f5f0de867d2fdb293d33ab4d66f745179503353c68a7",
+        "byteSize": 563716
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-en-bcd73d4a33fbf743.webp",
-        "sha256": "bcd73d4a33fbf74362f32b5fbf1e969e8fb3d9a818d301cc8a8eb2ce8d274e08"
+        "sha256": "bcd73d4a33fbf74362f32b5fbf1e969e8fb3d9a818d301cc8a8eb2ce8d274e08",
+        "byteSize": 566082
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-fr-163bb40c6bc047e0.webp",
-        "sha256": "163bb40c6bc047e0dc14397e7938928a288a1def1e4829649f9bb8135bce2cfd"
+        "sha256": "163bb40c6bc047e0dc14397e7938928a288a1def1e4829649f9bb8135bce2cfd",
+        "byteSize": 556046
       }
     },
     {
@@ -2861,15 +3227,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-de-3bb806e542e2cf1b.webp",
-        "sha256": "3bb806e542e2cf1b4ee92549aedfa7b1e72a42fab0cc25b59a67d07d3e511960"
+        "sha256": "3bb806e542e2cf1b4ee92549aedfa7b1e72a42fab0cc25b59a67d07d3e511960",
+        "byteSize": 701282
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-en-4abf37f824d6700b.webp",
-        "sha256": "4abf37f824d6700bb97cda651fd0672cd51de75bf462a81d5374f2a5a58cee94"
+        "sha256": "4abf37f824d6700bb97cda651fd0672cd51de75bf462a81d5374f2a5a58cee94",
+        "byteSize": 702606
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-fr-8b8b714947b3b7a7.webp",
-        "sha256": "8b8b714947b3b7a767b2932f479a6b11e92ec1f812eca8ae2941372de022ebe4"
+        "sha256": "8b8b714947b3b7a767b2932f479a6b11e92ec1f812eca8ae2941372de022ebe4",
+        "byteSize": 702788
       }
     },
     {
@@ -2883,15 +3252,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-de-93c7dcf2dbc53f0d.webp",
-        "sha256": "93c7dcf2dbc53f0d7c2a24a15fdffd93b9af762d4c15c8e52de6392c82cefc0f"
+        "sha256": "93c7dcf2dbc53f0d7c2a24a15fdffd93b9af762d4c15c8e52de6392c82cefc0f",
+        "byteSize": 729018
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-en-66b4f9740897f450.webp",
-        "sha256": "66b4f9740897f45053e6c013be8591b531b5098e95f9807187cc55cd0f3f037e"
+        "sha256": "66b4f9740897f45053e6c013be8591b531b5098e95f9807187cc55cd0f3f037e",
+        "byteSize": 726588
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-fr-d70a1d997b47fd92.webp",
-        "sha256": "d70a1d997b47fd92d71f3ff49e4fb9615f250818df9e457794e5a6eee3184d53"
+        "sha256": "d70a1d997b47fd92d71f3ff49e4fb9615f250818df9e457794e5a6eee3184d53",
+        "byteSize": 716438
       }
     },
     {
@@ -2905,15 +3277,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-de-47bed33d2023c3d5.webp",
-        "sha256": "47bed33d2023c3d576b9fb9661acdc85ac0c4e6ef9ce4f074839d52c2533cf1a"
+        "sha256": "47bed33d2023c3d576b9fb9661acdc85ac0c4e6ef9ce4f074839d52c2533cf1a",
+        "byteSize": 723020
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-en-d7ccab7154a07eac.webp",
-        "sha256": "d7ccab7154a07eacda04dfdc8be52e97a210f7f2d0a5f6e0e6334daff24965c3"
+        "sha256": "d7ccab7154a07eacda04dfdc8be52e97a210f7f2d0a5f6e0e6334daff24965c3",
+        "byteSize": 721342
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-fr-6e1f1e09d6461b27.webp",
-        "sha256": "6e1f1e09d6461b27dd1ef65d95fa5da1cb1eae287c740fa8d6efab15a1328488"
+        "sha256": "6e1f1e09d6461b27dd1ef65d95fa5da1cb1eae287c740fa8d6efab15a1328488",
+        "byteSize": 694008
       }
     },
     {
@@ -2927,15 +3302,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-de-94dc66ff15725a93.webp",
-        "sha256": "94dc66ff15725a937c6e2eefb4e1a647dd4a9f683c4036879416bf905b05cfd4"
+        "sha256": "94dc66ff15725a937c6e2eefb4e1a647dd4a9f683c4036879416bf905b05cfd4",
+        "byteSize": 518630
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-en-163b605d93514c97.webp",
-        "sha256": "163b605d93514c97a43c6cc1089f2a23fa7ed3ebf0922523a7f098e9c2b3d65f"
+        "sha256": "163b605d93514c97a43c6cc1089f2a23fa7ed3ebf0922523a7f098e9c2b3d65f",
+        "byteSize": 514198
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-fr-99dd4e3b3a21727b.webp",
-        "sha256": "99dd4e3b3a21727b9127b4d5b2a777531951ad08149395bac386d5c30c2e0a36"
+        "sha256": "99dd4e3b3a21727b9127b4d5b2a777531951ad08149395bac386d5c30c2e0a36",
+        "byteSize": 504610
       }
     },
     {
@@ -2949,15 +3327,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c051-de-5463b799d0d4d904.webp",
-        "sha256": "5463b799d0d4d90497836ea60ca1e8c267e2b5824676ec394a96e4c62a9d3b2b"
+        "sha256": "5463b799d0d4d90497836ea60ca1e8c267e2b5824676ec394a96e4c62a9d3b2b",
+        "byteSize": 772424
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c051-en-90cd459c5c32a1c3.webp",
-        "sha256": "90cd459c5c32a1c3fbda38ba73c43a465fc7ceffeb8d62169e5130652cdb0512"
+        "sha256": "90cd459c5c32a1c3fbda38ba73c43a465fc7ceffeb8d62169e5130652cdb0512",
+        "byteSize": 772956
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c051-fr-f6791b0b2491de0e.webp",
-        "sha256": "f6791b0b2491de0e8f953da8a65268e67c29a9fd518cc743026e0a586d6d8de9"
+        "sha256": "f6791b0b2491de0e8f953da8a65268e67c29a9fd518cc743026e0a586d6d8de9",
+        "byteSize": 735712
       }
     },
     {
@@ -2971,15 +3352,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-de-3905292852d5c231.webp",
-        "sha256": "3905292852d5c2314dcd6834c80f402e6e7c3bb28a540ed555f7f3aa15c44026"
+        "sha256": "3905292852d5c2314dcd6834c80f402e6e7c3bb28a540ed555f7f3aa15c44026",
+        "byteSize": 519434
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-en-f3e427fbf6aeee9b.webp",
-        "sha256": "f3e427fbf6aeee9bb0f6fa3b84ccc4117a0b92a8f1f08e0e67aa316998c73004"
+        "sha256": "f3e427fbf6aeee9bb0f6fa3b84ccc4117a0b92a8f1f08e0e67aa316998c73004",
+        "byteSize": 516888
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-fr-f3ab0fd95087ada7.webp",
-        "sha256": "f3ab0fd95087ada708283919c236595945a9332a3ecbbc8c02908a9d5beeee6b"
+        "sha256": "f3ab0fd95087ada708283919c236595945a9332a3ecbbc8c02908a9d5beeee6b",
+        "byteSize": 504248
       }
     },
     {
@@ -2993,15 +3377,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-de-f59c37603c3c3c8e.webp",
-        "sha256": "f59c37603c3c3c8ec3edbde3ac180d0a495d627a741154e0ab5e3aadc4e5e656"
+        "sha256": "f59c37603c3c3c8ec3edbde3ac180d0a495d627a741154e0ab5e3aadc4e5e656",
+        "byteSize": 583794
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-en-5cb76e2c7803ee7d.webp",
-        "sha256": "5cb76e2c7803ee7d933fc7fd4a8919cb47259ce2947ce50591951ed4100fd14c"
+        "sha256": "5cb76e2c7803ee7d933fc7fd4a8919cb47259ce2947ce50591951ed4100fd14c",
+        "byteSize": 583990
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-fr-29d1ee055429a61d.webp",
-        "sha256": "29d1ee055429a61d93098af1dd9675315cd4ae6c770ec7d6beed068cf25607b4"
+        "sha256": "29d1ee055429a61d93098af1dd9675315cd4ae6c770ec7d6beed068cf25607b4",
+        "byteSize": 567688
       }
     },
     {
@@ -3015,15 +3402,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-de-3c7ca8177d2717b5.webp",
-        "sha256": "3c7ca8177d2717b50ab8e87085f4fca882a75eeecbc6ddd9bbf974b7da6515f2"
+        "sha256": "3c7ca8177d2717b50ab8e87085f4fca882a75eeecbc6ddd9bbf974b7da6515f2",
+        "byteSize": 498902
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-en-3793f0af1d684aff.webp",
-        "sha256": "3793f0af1d684aff9bd43ed4f59049d5252c0d6368c2e98f4abca8b1145a8d3f"
+        "sha256": "3793f0af1d684aff9bd43ed4f59049d5252c0d6368c2e98f4abca8b1145a8d3f",
+        "byteSize": 501938
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-fr-0fba7d7a3d3f1381.webp",
-        "sha256": "0fba7d7a3d3f13815c7c8bce2ac168ea40caf8c43baf1d28e3e203e01e0dfd76"
+        "sha256": "0fba7d7a3d3f13815c7c8bce2ac168ea40caf8c43baf1d28e3e203e01e0dfd76",
+        "byteSize": 491832
       }
     },
     {
@@ -3037,15 +3427,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-de-7c27fb82a0ba21a3.webp",
-        "sha256": "7c27fb82a0ba21a32cf00b964a138af4903b1f7f37d3990f0ba4b8e016932da8"
+        "sha256": "7c27fb82a0ba21a32cf00b964a138af4903b1f7f37d3990f0ba4b8e016932da8",
+        "byteSize": 488042
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-en-971e5646aa95863d.webp",
-        "sha256": "971e5646aa95863d9149a64e6bb0a3fe6b0f7858cc41f36f123ae89459aeffe1"
+        "sha256": "971e5646aa95863d9149a64e6bb0a3fe6b0f7858cc41f36f123ae89459aeffe1",
+        "byteSize": 487614
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-fr-bf9d06f60131d509.webp",
-        "sha256": "bf9d06f60131d5093a6c21596f906b2517bc7312ca347327dfba4a2d9f724327"
+        "sha256": "bf9d06f60131d5093a6c21596f906b2517bc7312ca347327dfba4a2d9f724327",
+        "byteSize": 482140
       }
     },
     {
@@ -3059,15 +3452,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-de-8b52fa07ce1bb379.webp",
-        "sha256": "8b52fa07ce1bb3791eff2d155ba36ba7fc9b130b0c5dcc4ec0f89d52c221b392"
+        "sha256": "8b52fa07ce1bb3791eff2d155ba36ba7fc9b130b0c5dcc4ec0f89d52c221b392",
+        "byteSize": 570280
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-en-c8e355bbbd626a73.webp",
-        "sha256": "c8e355bbbd626a731c12b246a13424a51882ab4926c363ba912e4e4a14c1677a"
+        "sha256": "c8e355bbbd626a731c12b246a13424a51882ab4926c363ba912e4e4a14c1677a",
+        "byteSize": 567768
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-fr-fb50daf791a1d58b.webp",
-        "sha256": "fb50daf791a1d58bdc9c8c5a982780a2581b644ad8f9151b5c13ebc3a7182fd9"
+        "sha256": "fb50daf791a1d58bdc9c8c5a982780a2581b644ad8f9151b5c13ebc3a7182fd9",
+        "byteSize": 556386
       }
     },
     {
@@ -3081,15 +3477,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-de-3ad8026049bca79d.webp",
-        "sha256": "3ad8026049bca79d04e1d326fc6a862e47fbacea5110a2f3c585687cec705582"
+        "sha256": "3ad8026049bca79d04e1d326fc6a862e47fbacea5110a2f3c585687cec705582",
+        "byteSize": 872118
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-en-913a900c6b04d05b.webp",
-        "sha256": "913a900c6b04d05b506dd96d632da29e10e06835f809051a3f213634b8f72f5b"
+        "sha256": "913a900c6b04d05b506dd96d632da29e10e06835f809051a3f213634b8f72f5b",
+        "byteSize": 868320
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-fr-c9790cfbfbcc923e.webp",
-        "sha256": "c9790cfbfbcc923ed5b6fe3a5bc811efb5c38185ffc62459b839b0bbaaee3413"
+        "sha256": "c9790cfbfbcc923ed5b6fe3a5bc811efb5c38185ffc62459b839b0bbaaee3413",
+        "byteSize": 879182
       }
     },
     {
@@ -3103,15 +3502,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-de-eb0c8e2d28d3f10b.webp",
-        "sha256": "eb0c8e2d28d3f10ba177b906e1e7a85f71f9f8022a4a68e0619d2854423840c1"
+        "sha256": "eb0c8e2d28d3f10ba177b906e1e7a85f71f9f8022a4a68e0619d2854423840c1",
+        "byteSize": 494816
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-en-7a7fd77c9d3cdc01.webp",
-        "sha256": "7a7fd77c9d3cdc01957d33631de6640771d12e77ec4a32b7e6c5fe1b30b5a587"
+        "sha256": "7a7fd77c9d3cdc01957d33631de6640771d12e77ec4a32b7e6c5fe1b30b5a587",
+        "byteSize": 508274
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-fr-5f7e0fdf2bb1a8b1.webp",
-        "sha256": "5f7e0fdf2bb1a8b12c689afade12d8b8a26cba08d4f3adb9c9e03d8dd073f392"
+        "sha256": "5f7e0fdf2bb1a8b12c689afade12d8b8a26cba08d4f3adb9c9e03d8dd073f392",
+        "byteSize": 503020
       }
     },
     {
@@ -3125,15 +3527,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-de-ba24ece1ae258f8e.webp",
-        "sha256": "ba24ece1ae258f8e4284605128f5e45da08fcaae738b0ce5779dab135c4ed2db"
+        "sha256": "ba24ece1ae258f8e4284605128f5e45da08fcaae738b0ce5779dab135c4ed2db",
+        "byteSize": 548440
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-en-138848a3e0e4ebf5.webp",
-        "sha256": "138848a3e0e4ebf5b1a981ad30f72a71cd66ca27b71618eaf64a424a8980f94b"
+        "sha256": "138848a3e0e4ebf5b1a981ad30f72a71cd66ca27b71618eaf64a424a8980f94b",
+        "byteSize": 546404
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-fr-0b3d6727dc047f03.webp",
-        "sha256": "0b3d6727dc047f03b3e23239f048f09394365ad22dc090aa2d6bb5150cb0db0c"
+        "sha256": "0b3d6727dc047f03b3e23239f048f09394365ad22dc090aa2d6bb5150cb0db0c",
+        "byteSize": 533454
       }
     },
     {
@@ -3147,15 +3552,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-de-746e992d6022cffe.webp",
-        "sha256": "746e992d6022cffe1245ae5f2bc71629e7403462ae90918d4a26a949ca71a378"
+        "sha256": "746e992d6022cffe1245ae5f2bc71629e7403462ae90918d4a26a949ca71a378",
+        "byteSize": 549322
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-en-95b6bbeb73d1865b.webp",
-        "sha256": "95b6bbeb73d1865beedcd07b9bf450b69fe3841bf2973c588062cb75310ce959"
+        "sha256": "95b6bbeb73d1865beedcd07b9bf450b69fe3841bf2973c588062cb75310ce959",
+        "byteSize": 546856
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-fr-00fa4afbeb07a9b7.webp",
-        "sha256": "00fa4afbeb07a9b79ce91828d58b4feda72cae69ccfde0941ebf6cd25925a92b"
+        "sha256": "00fa4afbeb07a9b79ce91828d58b4feda72cae69ccfde0941ebf6cd25925a92b",
+        "byteSize": 534102
       }
     },
     {
@@ -3169,15 +3577,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-de-ad81c12e63fc3c29.webp",
-        "sha256": "ad81c12e63fc3c29b46d017e49774834c6bebcc6f4886c726ed5f3c7b7d433d6"
+        "sha256": "ad81c12e63fc3c29b46d017e49774834c6bebcc6f4886c726ed5f3c7b7d433d6",
+        "byteSize": 571344
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-en-baefbe108eb0f7b5.webp",
-        "sha256": "baefbe108eb0f7b54e0e453716a9409508f23206d144d1f72b98ec9d71769bd8"
+        "sha256": "baefbe108eb0f7b54e0e453716a9409508f23206d144d1f72b98ec9d71769bd8",
+        "byteSize": 573574
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-fr-a3ddfaacdea9fdab.webp",
-        "sha256": "a3ddfaacdea9fdab4b76bd89575de9cbf6a927a0d38793983bd9952e067787f3"
+        "sha256": "a3ddfaacdea9fdab4b76bd89575de9cbf6a927a0d38793983bd9952e067787f3",
+        "byteSize": 572460
       }
     },
     {
@@ -3191,15 +3602,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-de-6f040f549cb4e375.webp",
-        "sha256": "6f040f549cb4e375cd9b29ed9b72817e9338c0a82115860abbc6af17f1453ff7"
+        "sha256": "6f040f549cb4e375cd9b29ed9b72817e9338c0a82115860abbc6af17f1453ff7",
+        "byteSize": 691366
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-en-8d20e948324c11ce.webp",
-        "sha256": "8d20e948324c11cebc90f67c67226fbb04c52480a91a43ca52b698ade4add992"
+        "sha256": "8d20e948324c11cebc90f67c67226fbb04c52480a91a43ca52b698ade4add992",
+        "byteSize": 685916
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-fr-2f998035e3e06040.webp",
-        "sha256": "2f998035e3e060403c2454db6ba1e5c46107686395ba6eb37be12df40816f7e5"
+        "sha256": "2f998035e3e060403c2454db6ba1e5c46107686395ba6eb37be12df40816f7e5",
+        "byteSize": 677448
       }
     },
     {
@@ -3213,15 +3627,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-de-21a407c03acdc5c6.webp",
-        "sha256": "21a407c03acdc5c61303f806bc45c3be3996254f3161cca9acc905bde2d3aefe"
+        "sha256": "21a407c03acdc5c61303f806bc45c3be3996254f3161cca9acc905bde2d3aefe",
+        "byteSize": 682846
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-en-956cd604d8181963.webp",
-        "sha256": "956cd604d8181963addf20b95ca25c3c26b3a6075e19f686440bd96fb32e033a"
+        "sha256": "956cd604d8181963addf20b95ca25c3c26b3a6075e19f686440bd96fb32e033a",
+        "byteSize": 680084
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-fr-b481f42ea9b26c96.webp",
-        "sha256": "b481f42ea9b26c96b6787409a8c8c9f3165ca9e878d512d4a1c3c108aea6ecc1"
+        "sha256": "b481f42ea9b26c96b6787409a8c8c9f3165ca9e878d512d4a1c3c108aea6ecc1",
+        "byteSize": 661582
       }
     },
     {
@@ -3235,15 +3652,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r014-de-8d2ee53d25b2c432.webp",
-        "sha256": "8d2ee53d25b2c432d20be46b41e283fd7b5b9c02440e78dd2cbc3a61fd5cbc4c"
+        "sha256": "8d2ee53d25b2c432d20be46b41e283fd7b5b9c02440e78dd2cbc3a61fd5cbc4c",
+        "byteSize": 625068
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r014-en-a8cc33d7d529ecf5.webp",
-        "sha256": "a8cc33d7d529ecf515fa1e6f122afa3e713a52a0192fd34371399fa4eba103cf"
+        "sha256": "a8cc33d7d529ecf515fa1e6f122afa3e713a52a0192fd34371399fa4eba103cf",
+        "byteSize": 629474
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r014-fr-85627e7c5ac3f95b.webp",
-        "sha256": "85627e7c5ac3f95bd7b8521882882f9fa4d79e6f66782318bfcec0954f7b3f4d"
+        "sha256": "85627e7c5ac3f95bd7b8521882882f9fa4d79e6f66782318bfcec0954f7b3f4d",
+        "byteSize": 621380
       }
     },
     {
@@ -3257,15 +3677,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-de-d90e969737eae349.webp",
-        "sha256": "d90e969737eae3497bdef9f3e3c12c16fb09cedb70fc2834ed4d1811c79e3782"
+        "sha256": "d90e969737eae3497bdef9f3e3c12c16fb09cedb70fc2834ed4d1811c79e3782",
+        "byteSize": 521880
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-en-f5614d7dd9ba46b3.webp",
-        "sha256": "f5614d7dd9ba46b3a347a5f2a3c9b056b28e4c743e840d29d9cf90f38abd035f"
+        "sha256": "f5614d7dd9ba46b3a347a5f2a3c9b056b28e4c743e840d29d9cf90f38abd035f",
+        "byteSize": 519976
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-fr-bba2f17ec2fde083.webp",
-        "sha256": "bba2f17ec2fde083978f4b5e44259001dce321594a216201506ff78f01a6a0ed"
+        "sha256": "bba2f17ec2fde083978f4b5e44259001dce321594a216201506ff78f01a6a0ed",
+        "byteSize": 513096
       }
     },
     {
@@ -3279,15 +3702,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-de-f3888340be46dd76.webp",
-        "sha256": "f3888340be46dd7639269925f759ffca32a3717a77cb493241442b4390040fb7"
+        "sha256": "f3888340be46dd7639269925f759ffca32a3717a77cb493241442b4390040fb7",
+        "byteSize": 477902
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-en-07c1792a0261eee3.webp",
-        "sha256": "07c1792a0261eee39c4499690e1d589a13cd6048bab8b8376fb706e41098e553"
+        "sha256": "07c1792a0261eee39c4499690e1d589a13cd6048bab8b8376fb706e41098e553",
+        "byteSize": 478354
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-fr-8a16cc3793030a53.webp",
-        "sha256": "8a16cc3793030a531a9ae249cdbcf30e3f474dcdbc326bb5da52462082cf1660"
+        "sha256": "8a16cc3793030a531a9ae249cdbcf30e3f474dcdbc326bb5da52462082cf1660",
+        "byteSize": 480410
       }
     },
     {
@@ -3301,15 +3727,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-de-23fb20fd56fdfba7.webp",
-        "sha256": "23fb20fd56fdfba7b37a65139faab477327477be4f40c81c1355c0aa883253d1"
+        "sha256": "23fb20fd56fdfba7b37a65139faab477327477be4f40c81c1355c0aa883253d1",
+        "byteSize": 550888
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-en-9681543bf4c1f799.webp",
-        "sha256": "9681543bf4c1f799943e2cab8cfdc5a1753482d32f48184084550e81c9d8e594"
+        "sha256": "9681543bf4c1f799943e2cab8cfdc5a1753482d32f48184084550e81c9d8e594",
+        "byteSize": 546064
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-fr-61d743a9835d316f.webp",
-        "sha256": "61d743a9835d316fd2e0254652a8fea59fa62944086a9e69ae5b6439d8c89ab2"
+        "sha256": "61d743a9835d316fd2e0254652a8fea59fa62944086a9e69ae5b6439d8c89ab2",
+        "byteSize": 551364
       }
     },
     {
@@ -3323,15 +3752,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-de-0e9a9836b3836677.webp",
-        "sha256": "0e9a9836b3836677210b3fd464e0f88115750ca2d2a2b3465c32aedff65a2331"
+        "sha256": "0e9a9836b3836677210b3fd464e0f88115750ca2d2a2b3465c32aedff65a2331",
+        "byteSize": 590298
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-en-da20b8be39b8c880.webp",
-        "sha256": "da20b8be39b8c880c92d2b7f4864360cc007dfdb364cd10a97e889b735edacc4"
+        "sha256": "da20b8be39b8c880c92d2b7f4864360cc007dfdb364cd10a97e889b735edacc4",
+        "byteSize": 584444
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-fr-7d6ee290dae81264.webp",
-        "sha256": "7d6ee290dae81264f520d7f9a7dced8486a6714fbba3619a7b656a32312eb0e9"
+        "sha256": "7d6ee290dae81264f520d7f9a7dced8486a6714fbba3619a7b656a32312eb0e9",
+        "byteSize": 573980
       }
     },
     {
@@ -3345,15 +3777,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-de-035e7e0a1ec483f4.webp",
-        "sha256": "035e7e0a1ec483f4113b0d1f3e37e9ebc320bdb160bd66d0a2a302f12e083098"
+        "sha256": "035e7e0a1ec483f4113b0d1f3e37e9ebc320bdb160bd66d0a2a302f12e083098",
+        "byteSize": 503346
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-en-a46e2e89ab0bb721.webp",
-        "sha256": "a46e2e89ab0bb72173c43816acf273f78ecc8dc0a48ef639fb3b358d4cb9f744"
+        "sha256": "a46e2e89ab0bb72173c43816acf273f78ecc8dc0a48ef639fb3b358d4cb9f744",
+        "byteSize": 497382
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-fr-688485674836ddce.webp",
-        "sha256": "688485674836ddcefc0909e2a733edab587f33560eed9009185c38ee1da81e74"
+        "sha256": "688485674836ddcefc0909e2a733edab587f33560eed9009185c38ee1da81e74",
+        "byteSize": 505586
       }
     },
     {
@@ -3367,15 +3802,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-de-7d25c7c7fca3118e.webp",
-        "sha256": "7d25c7c7fca3118e618376c1725ff772654e5466340fa572c966023c2e76657c"
+        "sha256": "7d25c7c7fca3118e618376c1725ff772654e5466340fa572c966023c2e76657c",
+        "byteSize": 810080
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-en-f7723c6b01ede114.webp",
-        "sha256": "f7723c6b01ede114a30b7a5e9aa188152003c22ba576e3c3665c3f3b3ad5505d"
+        "sha256": "f7723c6b01ede114a30b7a5e9aa188152003c22ba576e3c3665c3f3b3ad5505d",
+        "byteSize": 805528
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-fr-5ad0e7fc1de10de8.webp",
-        "sha256": "5ad0e7fc1de10de8fb1a2972c601e3e0ffcaa913ddfdd6cd6330babf0c725dd4"
+        "sha256": "5ad0e7fc1de10de8fb1a2972c601e3e0ffcaa913ddfdd6cd6330babf0c725dd4",
+        "byteSize": 811704
       }
     },
     {
@@ -3389,15 +3827,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-de-78f4ae1858db5bca.webp",
-        "sha256": "78f4ae1858db5bcad99c858999861bc97d145c9c1bbba33892186a136dee4a34"
+        "sha256": "78f4ae1858db5bcad99c858999861bc97d145c9c1bbba33892186a136dee4a34",
+        "byteSize": 579032
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-en-b0e264fd7486f5cb.webp",
-        "sha256": "b0e264fd7486f5cbdd3148e21de879350d8611b409844b228c36e9ef79676459"
+        "sha256": "b0e264fd7486f5cbdd3148e21de879350d8611b409844b228c36e9ef79676459",
+        "byteSize": 573808
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-fr-8aa844e886f18a07.webp",
-        "sha256": "8aa844e886f18a078bb0a01725dfed33c229e6cc7716dbf64f65f4d3f4e68177"
+        "sha256": "8aa844e886f18a078bb0a01725dfed33c229e6cc7716dbf64f65f4d3f4e68177",
+        "byteSize": 556866
       }
     },
     {
@@ -3411,15 +3852,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-de-9e40399f5ee47478.webp",
-        "sha256": "9e40399f5ee4747848f31f293e2439cdb68fa42b12e3d29fbbaaf4807ed57df5"
+        "sha256": "9e40399f5ee4747848f31f293e2439cdb68fa42b12e3d29fbbaaf4807ed57df5",
+        "byteSize": 510092
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-en-0fb25e0c5bb92038.webp",
-        "sha256": "0fb25e0c5bb92038e7ded096c457211bb93d394521613c15fc3b468712ecc6fc"
+        "sha256": "0fb25e0c5bb92038e7ded096c457211bb93d394521613c15fc3b468712ecc6fc",
+        "byteSize": 502976
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-fr-8a258f45ce0d881b.webp",
-        "sha256": "8a258f45ce0d881baa3724d4ce874d8949282ac296feca9c57dbd6eeb7841914"
+        "sha256": "8a258f45ce0d881baa3724d4ce874d8949282ac296feca9c57dbd6eeb7841914",
+        "byteSize": 496850
       }
     },
     {
@@ -3433,15 +3877,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-de-856cffe92f64cf21.webp",
-        "sha256": "856cffe92f64cf21cafd9b3c590cef3f3fd4326f83897808e19d9e08af50c5dd"
+        "sha256": "856cffe92f64cf21cafd9b3c590cef3f3fd4326f83897808e19d9e08af50c5dd",
+        "byteSize": 498766
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-en-3b558a4b97160873.webp",
-        "sha256": "3b558a4b97160873dddbbafb1f257873781d1ac52c06f21b594d214f69515dd6"
+        "sha256": "3b558a4b97160873dddbbafb1f257873781d1ac52c06f21b594d214f69515dd6",
+        "byteSize": 497938
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-fr-429ea3dd57c1fccb.webp",
-        "sha256": "429ea3dd57c1fccb784743dc46341b72542b4ca1875b4022d3c159e2f6ba4a05"
+        "sha256": "429ea3dd57c1fccb784743dc46341b72542b4ca1875b4022d3c159e2f6ba4a05",
+        "byteSize": 485040
       }
     },
     {
@@ -3455,15 +3902,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-de-91ef2bdb455da7de.webp",
-        "sha256": "91ef2bdb455da7de0f688b41af35ab2f7967f9fad3651771da20587ebf4baee4"
+        "sha256": "91ef2bdb455da7de0f688b41af35ab2f7967f9fad3651771da20587ebf4baee4",
+        "byteSize": 658244
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-en-e326a147ad244fe6.webp",
-        "sha256": "e326a147ad244fe66d41b6c2ef6eb9256db724a35b1bb0387113f4354348fad0"
+        "sha256": "e326a147ad244fe66d41b6c2ef6eb9256db724a35b1bb0387113f4354348fad0",
+        "byteSize": 657076
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-fr-dfc6374fc6dee83e.webp",
-        "sha256": "dfc6374fc6dee83e88dffa0c62340cd8899601471c49873c3f813b7fbfe70e7e"
+        "sha256": "dfc6374fc6dee83e88dffa0c62340cd8899601471c49873c3f813b7fbfe70e7e",
+        "byteSize": 653514
       }
     },
     {
@@ -3477,15 +3927,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-de-c1edc6df0a3d425c.webp",
-        "sha256": "c1edc6df0a3d425cdcde9aba65d182c89257f9708f68648a85ba445135afb522"
+        "sha256": "c1edc6df0a3d425cdcde9aba65d182c89257f9708f68648a85ba445135afb522",
+        "byteSize": 492796
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-en-cae199cc2328de34.webp",
-        "sha256": "cae199cc2328de340d5191b223eaeea5e8c42f61b6a0667c502d2e8fac827348"
+        "sha256": "cae199cc2328de340d5191b223eaeea5e8c42f61b6a0667c502d2e8fac827348",
+        "byteSize": 487822
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-fr-89f3ffb34862090c.webp",
-        "sha256": "89f3ffb34862090c8fbe190e46d9db8d274f1e1c8dcf05d54ecac76a5d32518e"
+        "sha256": "89f3ffb34862090c8fbe190e46d9db8d274f1e1c8dcf05d54ecac76a5d32518e",
+        "byteSize": 489792
       }
     },
     {
@@ -3499,15 +3952,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-de-b6c3ddc45fec58a1.webp",
-        "sha256": "b6c3ddc45fec58a1c172d5bea8b8044ec3dc6ecc2795d85dda86bc3d2ddfca3f"
+        "sha256": "b6c3ddc45fec58a1c172d5bea8b8044ec3dc6ecc2795d85dda86bc3d2ddfca3f",
+        "byteSize": 557636
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-en-ccb114662671cc01.webp",
-        "sha256": "ccb114662671cc011a70fec7742ef82db681cbaf3829cf8c022f9aa1309c7580"
+        "sha256": "ccb114662671cc011a70fec7742ef82db681cbaf3829cf8c022f9aa1309c7580",
+        "byteSize": 553028
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-fr-d2afd2919efcdd9e.webp",
-        "sha256": "d2afd2919efcdd9e78ee192dc06f95fc9bde59c0e5b1e2e9a6b1964f02b03378"
+        "sha256": "d2afd2919efcdd9e78ee192dc06f95fc9bde59c0e5b1e2e9a6b1964f02b03378",
+        "byteSize": 549032
       }
     },
     {
@@ -3521,15 +3977,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-de-d51839b557bd24b0.webp",
-        "sha256": "d51839b557bd24b06367f9bb47bf2233f2e54413d6e7facbbbb8ef39a69d0554"
+        "sha256": "d51839b557bd24b06367f9bb47bf2233f2e54413d6e7facbbbb8ef39a69d0554",
+        "byteSize": 606188
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-en-c693650c0e67d46e.webp",
-        "sha256": "c693650c0e67d46e3ca6f2112f483241d56ec3e174b0c51753bcf868a2e2e10e"
+        "sha256": "c693650c0e67d46e3ca6f2112f483241d56ec3e174b0c51753bcf868a2e2e10e",
+        "byteSize": 604248
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-fr-d266b072422762cb.webp",
-        "sha256": "d266b072422762cb50613ceb57ab106105bd5ff223cded8578f79f9300a03ffa"
+        "sha256": "d266b072422762cb50613ceb57ab106105bd5ff223cded8578f79f9300a03ffa",
+        "byteSize": 597376
       }
     },
     {
@@ -3543,15 +4002,18 @@
       },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-de-c2d3241936c2a039.webp",
-        "sha256": "c2d3241936c2a039f15a145b9fdf87e32444fe2a001c035a817a5328932c28aa"
+        "sha256": "c2d3241936c2a039f15a145b9fdf87e32444fe2a001c035a817a5328932c28aa",
+        "byteSize": 750372
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-en-c770cb0ad24fd3e1.webp",
-        "sha256": "c770cb0ad24fd3e17c4c191f24c0630bb535c468d4f55677ab6444149cc866ee"
+        "sha256": "c770cb0ad24fd3e17c4c191f24c0630bb535c468d4f55677ab6444149cc866ee",
+        "byteSize": 753600
       },
       "fr": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-fr-3672b8858d199176.webp",
-        "sha256": "3672b8858d19917616893d6a672b2e5f2b0d5be07cfe80af85647d5c08c94b2c"
+        "sha256": "3672b8858d19917616893d6a672b2e5f2b0d5be07cfe80af85647d5c08c94b2c",
+        "byteSize": 736166
       }
     }
   ]

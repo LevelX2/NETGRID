@@ -2,11 +2,7 @@
   "schemaVersion": "generated-card-images-v1",
   "status": "complete",
   "imageFormat": "full_card",
-  "sourceSetIds": [
-    "originalset-v1",
-    "proteus",
-    "classic"
-  ],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-preps",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
@@ -37,7 +33,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 522640
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_076_all-nighter-en-45affc57627b989b.webp",
@@ -49,11 +46,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 516432
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_076_all-nighter-fr-8b6ab57497d238ff.webp",
-        "sha256": "8b6ab57497d238ff272df7c8af503d09e2ebc72c63317641538b8a939308a6ce"
+        "sha256": "8b6ab57497d238ff272df7c8af503d09e2ebc72c63317641538b8a939308a6ce",
+        "byteSize": 517590
       }
     },
     {
@@ -81,7 +80,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 506486
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_077_anonymous-tip-en-725eb2c1410eae8f.webp",
@@ -93,11 +93,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 506584
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_077_anonymous-tip-fr-42c80b7ba3beefba.webp",
-        "sha256": "42c80b7ba3beefba96d172dfd85ff85e3f866f298b5861bec4bc0bda1853ac37"
+        "sha256": "42c80b7ba3beefba96d172dfd85ff85e3f866f298b5861bec4bc0bda1853ac37",
+        "byteSize": 497236
       }
     },
     {
@@ -125,7 +127,8 @@
           "bottom": 976.1200000000001,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 543362
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-en-0e5493905776d13f.webp",
@@ -137,11 +140,13 @@
           "bottom": 976.1200000000001,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 546592
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-fr-4b2a618747341cac.webp",
-        "sha256": "4b2a618747341cac05bb8756f7a0fc9a655d59e80bb8b25c0e7d8bc600a74241"
+        "sha256": "4b2a618747341cac05bb8756f7a0fc9a655d59e80bb8b25c0e7d8bc600a74241",
+        "byteSize": 537816
       }
     },
     {
@@ -169,7 +174,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 457072
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_079_bodyweight-synthetic-blood-en-7b9ed7f7edd53114.webp",
@@ -181,11 +187,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 457882
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_079_bodyweight-synthetic-blood-fr-793e2545f60c04f9.webp",
-        "sha256": "793e2545f60c04f99f2fe17be7610357d305a083e45253490f15b4d953d3c183"
+        "sha256": "793e2545f60c04f99f2fe17be7610357d305a083e45253490f15b4d953d3c183",
+        "byteSize": 459380
       }
     },
     {
@@ -213,7 +221,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 752218
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-en-689846739ca7b28d.webp",
@@ -225,11 +234,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 744716
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-fr-60df9f0806546494.webp",
-        "sha256": "60df9f08065464942a20d807570eb38c2df6cd96f95125066697a25e8eab2d12"
+        "sha256": "60df9f08065464942a20d807570eb38c2df6cd96f95125066697a25e8eab2d12",
+        "byteSize": 740150
       }
     },
     {
@@ -257,7 +268,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 589704
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_081_custodial-position-en-80a384c39bbf0cd5.webp",
@@ -269,11 +281,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 588246
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_081_custodial-position-fr-0e4cd3b4fe1c953f.webp",
-        "sha256": "0e4cd3b4fe1c953fbf939594005580a2664a26a0530f37e9a444f4545932a329"
+        "sha256": "0e4cd3b4fe1c953fbf939594005580a2664a26a0530f37e9a444f4545932a329",
+        "byteSize": 581628
       }
     },
     {
@@ -301,7 +315,8 @@
           "bottom": 944.9599999999997,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 553158
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_082_deal-with-militech-en-acc8a3a17eee0afa.webp",
@@ -313,11 +328,13 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 548170
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_082_deal-with-militech-fr-77472e8105bb443f.webp",
-        "sha256": "77472e8105bb443f49bf80adb03e4873f8c43c5b457d5505b33dc00d590a3af4"
+        "sha256": "77472e8105bb443f49bf80adb03e4873f8c43c5b457d5505b33dc00d590a3af4",
+        "byteSize": 541522
       }
     },
     {
@@ -345,7 +362,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 488194
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_083_desperate-competitor-en-e5f86682b1a84d16.webp",
@@ -357,11 +375,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 486060
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_083_desperate-competitor-fr-7615a04cc82293fd.webp",
-        "sha256": "7615a04cc82293fd2dff9da98088a3db60c1df5c0c013befa2718015b68a9d1d"
+        "sha256": "7615a04cc82293fd2dff9da98088a3db60c1df5c0c013befa2718015b68a9d1d",
+        "byteSize": 479368
       }
     },
     {
@@ -389,7 +409,8 @@
           "bottom": 961.8400000000003,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 555470
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-en-0bd3f26db9ea4208.webp",
@@ -401,11 +422,13 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 553708
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-fr-0946fd30a09cf50c.webp",
-        "sha256": "0946fd30a09cf50cfe493042d25685c30fbeea4b4b7bd1f16fe9a4052e2ca2ac"
+        "sha256": "0946fd30a09cf50cfe493042d25685c30fbeea4b4b7bd1f16fe9a4052e2ca2ac",
+        "byteSize": 543670
       }
     },
     {
@@ -433,7 +456,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 547016
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-9d322795fc6c0b3f.webp",
@@ -445,11 +469,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 544576
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-f26217be01a76d5b.webp",
-        "sha256": "f26217be01a76d5bebc45807fa70f1bd38f70e8dcd02086aa27791a0350e448a"
+        "sha256": "f26217be01a76d5bebc45807fa70f1bd38f70e8dcd02086aa27791a0350e448a",
+        "byteSize": 537300
       }
     },
     {
@@ -477,7 +503,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 290964
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-en-b52030c313caeb50.webp",
@@ -489,11 +516,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 290232
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-fr-9f8f225427d876eb.webp",
-        "sha256": "9f8f225427d876eb05c2b9abc0b5662be441ff7baa1ebfc2963404137c05c9c5"
+        "sha256": "9f8f225427d876eb05c2b9abc0b5662be441ff7baa1ebfc2963404137c05c9c5",
+        "byteSize": 301134
       }
     },
     {
@@ -521,7 +550,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 528272
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_087_forgotten-backup-chip-en-4451bac78687fdbb.webp",
@@ -533,11 +563,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 525940
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_087_forgotten-backup-chip-fr-b625c3d8dbe4daf0.webp",
-        "sha256": "b625c3d8dbe4daf0e1cad4b19836fdd42d68d2337fdadc526e9b992b76adf109"
+        "sha256": "b625c3d8dbe4daf0e1cad4b19836fdd42d68d2337fdadc526e9b992b76adf109",
+        "byteSize": 527710
       }
     },
     {
@@ -565,7 +597,8 @@
           "bottom": 961.8400000000003,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 290556
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_088_fortress-respecification-en-e9786d6208a22c8a.webp",
@@ -577,11 +610,13 @@
           "bottom": 961.8400000000003,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 289054
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_088_fortress-respecification-fr-28ca60e8a2e2cb03.webp",
-        "sha256": "28ca60e8a2e2cb03c11df0914a991d3faec5d5f5c1e516a81825f2583792d0a2"
+        "sha256": "28ca60e8a2e2cb03c11df0914a991d3faec5d5f5c1e516a81825f2583792d0a2",
+        "byteSize": 298722
       }
     },
     {
@@ -609,7 +644,8 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 459200
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-en-6f21489587d73c60.webp",
@@ -621,11 +657,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 457788
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-fr-0e29e90c3f29185a.webp",
-        "sha256": "0e29e90c3f29185aea9ad430a882efacb3b1d566f03a11956a742b754e161859"
+        "sha256": "0e29e90c3f29185aea9ad430a882efacb3b1d566f03a11956a742b754e161859",
+        "byteSize": 459830
       }
     },
     {
@@ -653,7 +691,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 516590
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_090_hot-tip-for-wns-en-57f6056209077ada.webp",
@@ -665,11 +704,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 513920
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_090_hot-tip-for-wns-fr-81aae94e5481cad4.webp",
-        "sha256": "81aae94e5481cad4e0103dd1dbee3f5f94efa8818824e22c5411d587c1835379"
+        "sha256": "81aae94e5481cad4e0103dd1dbee3f5f94efa8818824e22c5411d587c1835379",
+        "byteSize": 516870
       }
     },
     {
@@ -697,7 +738,8 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 413160
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_091_hunt-club-bbs-en-ecf75d0bd2d7daa8.webp",
@@ -709,11 +751,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 410292
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_091_hunt-club-bbs-fr-070e54fc3756dff1.webp",
-        "sha256": "070e54fc3756dff1dc6e5491c4327870d553749de60166ffb72ad9d373d47ea8"
+        "sha256": "070e54fc3756dff1dc6e5491c4327870d553749de60166ffb72ad9d373d47ea8",
+        "byteSize": 415046
       }
     },
     {
@@ -741,7 +785,8 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 449994
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_092_ice-and-datas-guide-to-the-net-en-fc13fedb87931b48.webp",
@@ -753,11 +798,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 449124
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_092_ice-and-datas-guide-to-the-net-fr-8f2e2be8e6e34de7.webp",
-        "sha256": "8f2e2be8e6e34de7c27e465ba6055de53964ac74252ad9a7876c0691d90a6403"
+        "sha256": "8f2e2be8e6e34de7c27e465ba6055de53964ac74252ad9a7876c0691d90a6403",
+        "byteSize": 448672
       }
     },
     {
@@ -785,7 +832,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 586420
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-en-36f6c578a9932311.webp",
@@ -797,11 +845,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 584854
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-fr-900fdfe7f02786b3.webp",
-        "sha256": "900fdfe7f02786b3e63a002540fc4551644a5bb8529f7a247cd6a095fadc2810"
+        "sha256": "900fdfe7f02786b3e63a002540fc4551644a5bb8529f7a247cd6a095fadc2810",
+        "byteSize": 572780
       }
     },
     {
@@ -829,7 +879,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 462024
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_094_inside-job-en-6730f4efd2b751c3.webp",
@@ -841,11 +892,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 460210
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_094_inside-job-fr-96409af87d81fc5f.webp",
-        "sha256": "96409af87d81fc5f32c4856c7170325a97fcf0e79836ddab0fe17faac0f6a69e"
+        "sha256": "96409af87d81fc5f32c4856c7170325a97fcf0e79836ddab0fe17faac0f6a69e",
+        "byteSize": 455256
       }
     },
     {
@@ -873,7 +926,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 530678
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_095_jack-n-joe-en-9bf7b525c05e5591.webp",
@@ -885,11 +939,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 531954
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_095_jack-n-joe-fr-3e3a5e1d3fbf95b3.webp",
-        "sha256": "3e3a5e1d3fbf95b39f8c658a3ed1e8d932215a5ed24ec6da8b00a7e49a215272"
+        "sha256": "3e3a5e1d3fbf95b39f8c658a3ed1e8d932215a5ed24ec6da8b00a7e49a215272",
+        "byteSize": 533232
       }
     },
     {
@@ -917,7 +973,8 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 657144
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_096_kilroy-was-here-en-4f33c66711f92561.webp",
@@ -929,11 +986,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 654624
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_096_kilroy-was-here-fr-86e158ea91cea449.webp",
-        "sha256": "86e158ea91cea44970f0f74638e9efca77de62b6a935cf303a2e3ac69c3143f7"
+        "sha256": "86e158ea91cea44970f0f74638e9efca77de62b6a935cf303a2e3ac69c3143f7",
+        "byteSize": 661112
       }
     },
     {
@@ -961,7 +1020,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 622534
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_097_livewires-contacts-en-9560b23d7d7e8c2a.webp",
@@ -973,11 +1033,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 622728
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_097_livewires-contacts-fr-680393b2becb1811.webp",
-        "sha256": "680393b2becb18116aa664e0c99134d17a49392a7a5dc318117881955b1d6fff"
+        "sha256": "680393b2becb18116aa664e0c99134d17a49392a7a5dc318117881955b1d6fff",
+        "byteSize": 625244
       }
     },
     {
@@ -1005,7 +1067,8 @@
           "bottom": 976.1200000000001,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 519538
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-en-3e33a89b7f8b433d.webp",
@@ -1017,11 +1080,13 @@
           "bottom": 961.8400000000003,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 518342
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-fr-9a49921152ef9323.webp",
-        "sha256": "9a49921152ef93236fb20583a203a595e12fe1611fdcea6e875878872d759584"
+        "sha256": "9a49921152ef93236fb20583a203a595e12fe1611fdcea6e875878872d759584",
+        "byteSize": 506360
       }
     },
     {
@@ -1049,7 +1114,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 485402
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-en-42ad059e824df990.webp",
@@ -1061,11 +1127,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 487902
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-fr-85de8dc810c39464.webp",
-        "sha256": "85de8dc810c39464fbf498b7ed25cd79627fb8b406d76f94806d370e1857bc66"
+        "sha256": "85de8dc810c39464fbf498b7ed25cd79627fb8b406d76f94806d370e1857bc66",
+        "byteSize": 476394
       }
     },
     {
@@ -1093,7 +1161,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 589798
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_100_misc-for-sale-en-5515e9814f8610f8.webp",
@@ -1105,11 +1174,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 588114
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_100_misc-for-sale-fr-011508068a45ca0f.webp",
-        "sha256": "011508068a45ca0f0f84020bbad8eb30979066be6f7417dd810f850a5d1431a2"
+        "sha256": "011508068a45ca0f0f84020bbad8eb30979066be6f7417dd810f850a5d1431a2",
+        "byteSize": 578982
       }
     },
     {
@@ -1137,7 +1208,8 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 313358
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_101_mit-west-tier-en-733bae994c86ad13.webp",
@@ -1149,11 +1221,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 312204
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_101_mit-west-tier-fr-6410e81edd6ebba6.webp",
-        "sha256": "6410e81edd6ebba6425659551c94488cc68827edafd566b90cfcfae9b96fdcc1"
+        "sha256": "6410e81edd6ebba6425659551c94488cc68827edafd566b90cfcfae9b96fdcc1",
+        "byteSize": 320290
       }
     },
     {
@@ -1181,7 +1255,8 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 581026
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_102_open-ended-mileage-program-en-4a343c9db2193d07.webp",
@@ -1193,11 +1268,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 580096
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_102_open-ended-mileage-program-fr-2910fe131ff7938c.webp",
-        "sha256": "2910fe131ff7938cacc39854c5604a4c794732fbc197489247f9cc647744aabb"
+        "sha256": "2910fe131ff7938cacc39854c5604a4c794732fbc197489247f9cc647744aabb",
+        "byteSize": 580492
       }
     },
     {
@@ -1225,7 +1302,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 512290
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_103_organ-donor-en-df31bdaa485fd2b9.webp",
@@ -1237,11 +1315,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 510478
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_103_organ-donor-fr-f0c951aa1be4e24d.webp",
-        "sha256": "f0c951aa1be4e24dc0c71412c3f3bd427b5af8c770d9781a9655f6f9fbb95d35"
+        "sha256": "f0c951aa1be4e24dc0c71412c3f3bd427b5af8c770d9781a9655f6f9fbb95d35",
+        "byteSize": 501268
       }
     },
     {
@@ -1269,7 +1349,8 @@
           "bottom": 953.4,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 450452
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_104_playful-ai-en-73c4ca37be0faae6.webp",
@@ -1281,11 +1362,13 @@
           "bottom": 961.8400000000003,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 447776
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_104_playful-ai-fr-409c7171cd93644c.webp",
-        "sha256": "409c7171cd93644c65fb5fd037e4d08763110b4f54216af9ce4348e62d1cdc60"
+        "sha256": "409c7171cd93644c65fb5fd037e4d08763110b4f54216af9ce4348e62d1cdc60",
+        "byteSize": 439708
       }
     },
     {
@@ -1313,7 +1396,8 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 309380
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_105_priority-wreck-en-b04249ca77234aca.webp",
@@ -1325,11 +1409,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 304114
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_105_priority-wreck-fr-f817b84cdcb554cd.webp",
-        "sha256": "f817b84cdcb554cdbf336fc2c3e109d022cba06aa739832d0ca5527bf945bed0"
+        "sha256": "f817b84cdcb554cdbf336fc2c3e109d022cba06aa739832d0ca5527bf945bed0",
+        "byteSize": 315384
       }
     },
     {
@@ -1357,7 +1443,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 427306
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_106_private-ldl-access-en-3a9dd8ae3156fc49.webp",
@@ -1369,11 +1456,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 424586
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_106_private-ldl-access-fr-3d1de4a84afa0754.webp",
-        "sha256": "3d1de4a84afa0754ecd617aa0eff5982c909f4987d46e90f29dce0886d8e9544"
+        "sha256": "3d1de4a84afa0754ecd617aa0eff5982c909f4987d46e90f29dce0886d8e9544",
+        "byteSize": 418412
       }
     },
     {
@@ -1401,7 +1490,8 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 539242
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_107_romp-through-hq-en-8a65336a80635008.webp",
@@ -1413,11 +1503,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 535240
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_107_romp-through-hq-fr-2b81a251eb5853d8.webp",
-        "sha256": "2b81a251eb5853d85fc0435b6a1fd2f36ba10d939b817c3720b4e48633d1e21c"
+        "sha256": "2b81a251eb5853d85fc0435b6a1fd2f36ba10d939b817c3720b4e48633d1e21c",
+        "byteSize": 540606
       }
     },
     {
@@ -1445,7 +1537,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 589734
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_108_score-en-c466245dd44d0d45.webp",
@@ -1457,11 +1550,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 589592
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_108_score-fr-d5fd2eb993d2e282.webp",
-        "sha256": "d5fd2eb993d2e2822a6c397daa61bd23c9120b5ef1618027a7e78e9a7728e5e9"
+        "sha256": "d5fd2eb993d2e2822a6c397daa61bd23c9120b5ef1618027a7e78e9a7728e5e9",
+        "byteSize": 591904
       }
     },
     {
@@ -1489,7 +1584,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 503806
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-en-d46868f511d94f03.webp",
@@ -1501,11 +1597,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 500132
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-fr-d661445145185802.webp",
-        "sha256": "d661445145185802b93e6307e7e44788d63aab4a32455091e4e15fefdf35ea20"
+        "sha256": "d661445145185802b93e6307e7e44788d63aab4a32455091e4e15fefdf35ea20",
+        "byteSize": 492444
       }
     },
     {
@@ -1533,7 +1631,8 @@
           "bottom": 953.4,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 538524
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_110_sneak-preview-en-a2423ff0d1e35bf3.webp",
@@ -1545,11 +1644,13 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 541800
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_110_sneak-preview-fr-1fa9723108516159.webp",
-        "sha256": "1fa972310851615933da515991a032f64678733eae32c1c17dee9a82886be743"
+        "sha256": "1fa972310851615933da515991a032f64678733eae32c1c17dee9a82886be743",
+        "byteSize": 527886
       }
     },
     {
@@ -1577,7 +1678,8 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 461242
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_111_social-engineering-en-67342f45f0555d05.webp",
@@ -1589,11 +1691,13 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 460206
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_111_social-engineering-fr-7605ea15a49a8df4.webp",
-        "sha256": "7605ea15a49a8df4faf8168ef79c8e8bda50e5dabfd76efdf7e74a512e29c953"
+        "sha256": "7605ea15a49a8df4faf8168ef79c8e8bda50e5dabfd76efdf7e74a512e29c953",
+        "byteSize": 451826
       }
     },
     {
@@ -1621,7 +1725,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 525368
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_112_stumble-through-wilderspace-en-40e62099e4bfa615.webp",
@@ -1633,11 +1738,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 523628
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_112_stumble-through-wilderspace-fr-37e70f2d62489231.webp",
-        "sha256": "37e70f2d62489231ea40926488b4f100aa474575163dad3fd30f19e71be8fea1"
+        "sha256": "37e70f2d62489231ea40926488b4f100aa474575163dad3fd30f19e71be8fea1",
+        "byteSize": 526232
       }
     },
     {
@@ -1665,7 +1772,8 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 310320
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-en-5e8777649be290c1.webp",
@@ -1677,11 +1785,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 306390
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-fr-8380a5491b154385.webp",
-        "sha256": "8380a5491b15438500712e5addcdf7306d64e9d6f1aac96d542024244941ad99"
+        "sha256": "8380a5491b15438500712e5addcdf7306d64e9d6f1aac96d542024244941ad99",
+        "byteSize": 317648
       }
     },
     {
@@ -1709,7 +1819,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 557048
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-en-c0993ea32731a842.webp",
@@ -1721,11 +1832,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 558174
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-fr-e7804a6aa308af0a.webp",
-        "sha256": "e7804a6aa308af0a550f52fbadc568aafec006ad77fcfa14eadafc5527a48a43"
+        "sha256": "e7804a6aa308af0a550f52fbadc568aafec006ad77fcfa14eadafc5527a48a43",
+        "byteSize": 535170
       }
     },
     {
@@ -1753,7 +1866,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 471936
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-en-59077e5bcbb9dddb.webp",
@@ -1765,11 +1879,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 470382
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-fr-45658c53951eecb5.webp",
-        "sha256": "45658c53951eecb5a0b004744c509a0d36e14be055fd4cdea7f5935ab32fcf84"
+        "sha256": "45658c53951eecb5a0b004744c509a0d36e14be055fd4cdea7f5935ab32fcf84",
+        "byteSize": 462118
       }
     },
     {
@@ -1797,7 +1913,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 507372
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-en-f27030a4214734fc.webp",
@@ -1809,11 +1926,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 507372
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-fr-1f1cb4b2105dd4e9.webp",
-        "sha256": "1f1cb4b2105dd4e91cff9ec888cdd4297c05c1ccba357151fe700222cbd234b9"
+        "sha256": "1f1cb4b2105dd4e91cff9ec888cdd4297c05c1ccba357151fe700222cbd234b9",
+        "byteSize": 510020
       }
     },
     {
@@ -1841,7 +1960,8 @@
           "bottom": 961.8400000000003,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 624446
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-en-32ff3a61caf2e219.webp",
@@ -1853,11 +1973,13 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 618536
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-fr-5e145c790b49b702.webp",
-        "sha256": "5e145c790b49b7020e6b8b33a91130bd8d6fc588797d90974c9fd7f32502bbb2"
+        "sha256": "5e145c790b49b7020e6b8b33a91130bd8d6fc588797d90974c9fd7f32502bbb2",
+        "byteSize": 608330
       }
     },
     {
@@ -1885,7 +2007,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 487186
       },
       "en": {
         "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-en-0f210ff472193aac.webp",
@@ -1897,11 +2020,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 485424
       },
       "fr": {
         "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-fr-65e35cd69b26a8e4.webp",
-        "sha256": "65e35cd69b26a8e4b551e6d29e1e9fc9b399950417f63ffd417820ee1aaadfe8"
+        "sha256": "65e35cd69b26a8e4b551e6d29e1e9fc9b399950417f63ffd417820ee1aaadfe8",
+        "byteSize": 477314
       }
     },
     {
@@ -1929,7 +2054,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 519818
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_101_all-hands-en-5f898594c6dc5386.webp",
@@ -1941,11 +2067,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 516816
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_101_all-hands-fr-094f97f61966c3d6.webp",
-        "sha256": "094f97f61966c3d6f515a2afdadce2ed951dc3efe947658ba2ab60d8977975f3"
+        "sha256": "094f97f61966c3d6f515a2afdadce2ed951dc3efe947658ba2ab60d8977975f3",
+        "byteSize": 512116
       }
     },
     {
@@ -1973,7 +2101,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 546690
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_102_blackmail-en-a519c72c024e2f39.webp",
@@ -1985,11 +2114,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 548410
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_102_blackmail-fr-034be6ba1850ba28.webp",
-        "sha256": "034be6ba1850ba2840a1d88121b34979d281f612df1a65dd7941aff6e286f1fd"
+        "sha256": "034be6ba1850ba2840a1d88121b34979d281f612df1a65dd7941aff6e286f1fd",
+        "byteSize": 538864
       }
     },
     {
@@ -2017,7 +2148,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 536752
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-en-d7a13762ef49ceb1.webp",
@@ -2029,11 +2161,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 537318
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-fr-1a9069ce5cf5a934.webp",
-        "sha256": "1a9069ce5cf5a934663dfadb17e7cb863917a76fcb1f2fe5ce5dcc3c8a2145a2"
+        "sha256": "1a9069ce5cf5a934663dfadb17e7cb863917a76fcb1f2fe5ce5dcc3c8a2145a2",
+        "byteSize": 540714
       }
     },
     {
@@ -2061,7 +2195,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 529530
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_104_decoy-signal-en-cae6079194a4d938.webp",
@@ -2073,11 +2208,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 537480
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_104_decoy-signal-fr-c6f74c76299b7ca2.webp",
-        "sha256": "c6f74c76299b7ca20edc7bf0b7846a688a1460d15499de36d17d3cf020763f41"
+        "sha256": "c6f74c76299b7ca20edc7bf0b7846a688a1460d15499de36d17d3cf020763f41",
+        "byteSize": 522518
       }
     },
     {
@@ -2105,7 +2242,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 287932
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_105_demolition-run-en-b7c9e05a5de5ec7b.webp",
@@ -2117,11 +2255,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 292038
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_105_demolition-run-fr-1daf15e0d3ed2528.webp",
-        "sha256": "1daf15e0d3ed2528a47c5563d715af10d91b20101fadaec80d83485c1c0d0273"
+        "sha256": "1daf15e0d3ed2528a47c5563d715af10d91b20101fadaec80d83485c1c0d0273",
+        "byteSize": 307790
       }
     },
     {
@@ -2149,7 +2289,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 524598
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-en-0ab927ca91411f5d.webp",
@@ -2161,11 +2302,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 525362
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-fr-5c90388db61877d0.webp",
-        "sha256": "5c90388db61877d0a53b459aaa951bdd9b50a78db83f99b0635d579096864817"
+        "sha256": "5c90388db61877d0a53b459aaa951bdd9b50a78db83f99b0635d579096864817",
+        "byteSize": 521346
       }
     },
     {
@@ -2193,7 +2336,8 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 562938
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-en-4b852066fc671f70.webp",
@@ -2205,11 +2349,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 564066
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-fr-3cbbf7c17cb1b8e3.webp",
-        "sha256": "3cbbf7c17cb1b8e3e36ea2a608544ade230d9116876f2e597cbfe56e9ff536df"
+        "sha256": "3cbbf7c17cb1b8e3e36ea2a608544ade230d9116876f2e597cbfe56e9ff536df",
+        "byteSize": 564826
       }
     },
     {
@@ -2237,7 +2383,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 548222
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_108_faked-hit-en-95deadde65f008c6.webp",
@@ -2249,11 +2396,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 543560
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_108_faked-hit-fr-2a54b930862387a6.webp",
-        "sha256": "2a54b930862387a605bff5cdacd2563fbc16d2f373762754fd757e49278b3ff3"
+        "sha256": "2a54b930862387a605bff5cdacd2563fbc16d2f373762754fd757e49278b3ff3",
+        "byteSize": 550952
       }
     },
     {
@@ -2281,7 +2430,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 600988
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_109_frame-up-en-10717cf637f2ae87.webp",
@@ -2293,11 +2443,13 @@
           "bottom": 900.0400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 600058
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-62218ae6670e8e72.webp",
-        "sha256": "62218ae6670e8e727e624bc4f1d2f47441d714051c1e51628067d9b6912c6125"
+        "sha256": "62218ae6670e8e727e624bc4f1d2f47441d714051c1e51628067d9b6912c6125",
+        "byteSize": 591634
       }
     },
     {
@@ -2325,7 +2477,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 544246
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_110_hijack-en-77fe71e8f710c925.webp",
@@ -2337,11 +2490,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 548596
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_110_hijack-fr-cbac8b175904cf66.webp",
-        "sha256": "cbac8b175904cf66940f766b302414916d25bc548695c55cf27e1d644c93e967"
+        "sha256": "cbac8b175904cf66940f766b302414916d25bc548695c55cf27e1d644c93e967",
+        "byteSize": 552302
       }
     },
     {
@@ -2369,7 +2524,8 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 685914
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-en-db6228a5cecd522f.webp",
@@ -2381,11 +2537,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 683872
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-fr-a6b02259ac0c2062.webp",
-        "sha256": "a6b02259ac0c206260ca9f112b915e4665ffbe0f18a24fafdc3abd88f122eb7c"
+        "sha256": "a6b02259ac0c206260ca9f112b915e4665ffbe0f18a24fafdc3abd88f122eb7c",
+        "byteSize": 686856
       }
     },
     {
@@ -2413,7 +2571,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 508994
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-6e981e79d35e92ef.webp",
@@ -2425,11 +2584,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 509230
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_112_identity-donor-fr-306f9d32b0935898.webp",
-        "sha256": "306f9d32b0935898401f5cbe6a502ab23394af96bc48cd9d53ee3cf54fb2f7be"
+        "sha256": "306f9d32b0935898401f5cbe6a502ab23394af96bc48cd9d53ee3cf54fb2f7be",
+        "byteSize": 501704
       }
     },
     {
@@ -2457,7 +2618,8 @@
           "bottom": 900.0400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 591432
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_113_live-news-feed-en-ec2992d5ca8c181d.webp",
@@ -2469,11 +2631,13 @@
           "bottom": 865.8799999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 591478
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_113_live-news-feed-fr-cd77a11df4c4643d.webp",
-        "sha256": "cd77a11df4c4643d67b129d0aad293db1dafd70e4059157c9314171b441e977a"
+        "sha256": "cd77a11df4c4643d67b129d0aad293db1dafd70e4059157c9314171b441e977a",
+        "byteSize": 581360
       }
     },
     {
@@ -2501,7 +2665,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 314422
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-en-e0648d033258503d.webp",
@@ -2513,11 +2678,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 311640
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-fr-d5558493ae3dcd7c.webp",
-        "sha256": "d5558493ae3dcd7c2d0872b5d1d0e65e9384cfb8acbf52858249c6c0f44a7eca"
+        "sha256": "d5558493ae3dcd7c2d0872b5d1d0e65e9384cfb8acbf52858249c6c0f44a7eca",
+        "byteSize": 313238
       }
     },
     {
@@ -2545,7 +2712,8 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 545146
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-en-86993674d2fa893e.webp",
@@ -2557,11 +2725,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 544382
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-fr-d05b09e4db0118c9.webp",
-        "sha256": "d05b09e4db0118c93961f206ffbb93fd9174fc90f707d3d2086340bd672fd54a"
+        "sha256": "d05b09e4db0118c93961f206ffbb93fd9174fc90f707d3d2086340bd672fd54a",
+        "byteSize": 536746
       }
     },
     {
@@ -2589,7 +2759,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 557020
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-en-25347e471c8ede5b.webp",
@@ -2601,11 +2772,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 556074
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-fr-3171b20b88f501b3.webp",
-        "sha256": "3171b20b88f501b305f3224a2d18bd9a0ac4bf2902a4a75e38bacd1236abbdf4"
+        "sha256": "3171b20b88f501b305f3224a2d18bd9a0ac4bf2902a4a75e38bacd1236abbdf4",
+        "byteSize": 549150
       }
     },
     {
@@ -2633,7 +2806,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 562642
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-en-19cc5a158e0b0532.webp",
@@ -2645,11 +2819,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 560820
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-fr-41b0193309f213a4.webp",
-        "sha256": "41b0193309f213a4aa3944eed0f69b655e5c7bfbee8b11af68df4d32ac9a254b"
+        "sha256": "41b0193309f213a4aa3944eed0f69b655e5c7bfbee8b11af68df4d32ac9a254b",
+        "byteSize": 554502
       }
     },
     {
@@ -2677,7 +2853,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 528934
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-en-2f245c0341a0ea2a.webp",
@@ -2689,11 +2866,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 523654
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-fr-43d1227765cff547.webp",
-        "sha256": "43d1227765cff547c0caf0da04f79ea2d6633f44ff395292bd51fde94e37c33a"
+        "sha256": "43d1227765cff547c0caf0da04f79ea2d6633f44ff395292bd51fde94e37c33a",
+        "byteSize": 515566
       }
     },
     {
@@ -2721,7 +2900,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 360950
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_119_promises-promises-en-57850ca510030d03.webp",
@@ -2733,11 +2913,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 355910
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_119_promises-promises-fr-bfb339a2297cfad0.webp",
-        "sha256": "bfb339a2297cfad0cb5cf29d546c450609796489f84e589440eaed5c492c852a"
+        "sha256": "bfb339a2297cfad0cb5cf29d546c450609796489f84e589440eaed5c492c852a",
+        "byteSize": 370962
       }
     },
     {
@@ -2765,7 +2947,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 504734
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_120_reconnaissance-en-f50063f18e8e53d9.webp",
@@ -2777,11 +2960,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 504906
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_120_reconnaissance-fr-3ba99e8c4fe646dd.webp",
-        "sha256": "3ba99e8c4fe646dd8adfc589567163f8fa6e152ed21e3259a94e1e574454cee0"
+        "sha256": "3ba99e8c4fe646dd8adfc589567163f8fa6e152ed21e3259a94e1e574454cee0",
+        "byteSize": 520798
       }
     },
     {
@@ -2809,7 +2994,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 301170
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_121_remote-detonator-en-1e888aff4cc24d85.webp",
@@ -2821,11 +3007,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 285542
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_121_remote-detonator-fr-0a9da03890f2f29b.webp",
-        "sha256": "0a9da03890f2f29bd824f619346a96e1b62231de56a6bbe794e030799d160cdb"
+        "sha256": "0a9da03890f2f29bd824f619346a96e1b62231de56a6bbe794e030799d160cdb",
+        "byteSize": 294006
       }
     },
     {
@@ -2853,7 +3041,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 509520
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_122_rush-hour-en-398771fc5f449e01.webp",
@@ -2865,11 +3054,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 507840
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_122_rush-hour-fr-07fc3e50a98322a7.webp",
-        "sha256": "07fc3e50a98322a769c3839d25432c963531d720c52b8ed3d0de372b3b4e59ef"
+        "sha256": "07fc3e50a98322a769c3839d25432c963531d720c52b8ed3d0de372b3b4e59ef",
+        "byteSize": 507134
       }
     },
     {
@@ -2897,7 +3088,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 627002
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-en-e597cfd91b8c7216.webp",
@@ -2909,11 +3101,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 624368
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-fr-83df2ca1eda9ba07.webp",
-        "sha256": "83df2ca1eda9ba07c78a40fab4df540a42e2bc4610ab080d46c0c25266b52612"
+        "sha256": "83df2ca1eda9ba07c78a40fab4df540a42e2bc4610ab080d46c0c25266b52612",
+        "byteSize": 614922
       }
     },
     {
@@ -2941,7 +3135,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 510148
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_124_stakeout-en-fbadb01e4e743ca0.webp",
@@ -2953,11 +3148,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 509356
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_124_stakeout-fr-8802200d70f1f2c5.webp",
-        "sha256": "8802200d70f1f2c529a997813551dc14547c7860d4accd25d3700c772b166eaa"
+        "sha256": "8802200d70f1f2c529a997813551dc14547c7860d4accd25d3700c772b166eaa",
+        "byteSize": 510022
       }
     },
     {
@@ -2985,7 +3182,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 587738
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-en-9c40615650942909.webp",
@@ -2997,11 +3195,13 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 584624
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-fr-cc52285b1cfa35ed.webp",
-        "sha256": "cc52285b1cfa35eda39c890bcd4011023bb7507f956c14b7dfdf7b8511dc3d62"
+        "sha256": "cc52285b1cfa35eda39c890bcd4011023bb7507f956c14b7dfdf7b8511dc3d62",
+        "byteSize": 589178
       }
     },
     {
@@ -3029,7 +3229,8 @@
           "bottom": 976.1200000000001,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 350226
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_126_test-spin-en-a26a7397947812e8.webp",
@@ -3041,11 +3242,13 @@
           "bottom": 961.8400000000003,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 347210
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_126_test-spin-fr-343f56ebf2ff68e1.webp",
-        "sha256": "343f56ebf2ff68e173b183afcb0857c0779bc66a7f6628a5038be7434e854774"
+        "sha256": "343f56ebf2ff68e173b183afcb0857c0779bc66a7f6628a5038be7434e854774",
+        "byteSize": 358312
       }
     },
     {
@@ -3073,7 +3276,8 @@
           "bottom": 789.0400000000001,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 581084
       },
       "en": {
         "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-en-9607b69e1bd77965.webp",
@@ -3085,11 +3289,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 579204
       },
       "fr": {
         "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-fr-7c213601359f3006.webp",
-        "sha256": "7c213601359f3006400303b37ef6a284c57cd8350acf3079342fadb1af77b1cb"
+        "sha256": "7c213601359f3006400303b37ef6a284c57cd8350acf3079342fadb1af77b1cb",
+        "byteSize": 584242
       }
     },
     {
@@ -3117,7 +3323,8 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 664946
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_034_boostergang-connections-en-0bd8cda449f8490f.webp",
@@ -3129,11 +3336,13 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 669826
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_034_boostergang-connections-fr-98e2c75d22bfed7a.webp",
-        "sha256": "98e2c75d22bfed7ad92bda5ea8d2d37d8f4ff79195db163869eaa137c9814fe7"
+        "sha256": "98e2c75d22bfed7ad92bda5ea8d2d37d8f4ff79195db163869eaa137c9814fe7",
+        "byteSize": 669694
       }
     },
     {
@@ -3161,7 +3370,8 @@
           "bottom": 964.5499999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 482242
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_035_corruption-en-c6f019f7ed9226d1.webp",
@@ -3173,11 +3383,13 @@
           "bottom": 935.2000000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 475586
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_035_corruption-fr-927c78479d187ea7.webp",
-        "sha256": "927c78479d187ea75923994a545f6051664dc8971628d138e21210311626d077"
+        "sha256": "927c78479d187ea75923994a545f6051664dc8971628d138e21210311626d077",
+        "byteSize": 469318
       }
     },
     {
@@ -3205,7 +3417,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 655598
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_036_do-the-drine-en-76ced355398e3e14.webp",
@@ -3217,11 +3430,13 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 663620
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_036_do-the-drine-fr-a7cb5f45d404cf35.webp",
-        "sha256": "a7cb5f45d404cf353ffbc18271efb6c42ee930f9169331c098ee93d729bfdf62"
+        "sha256": "a7cb5f45d404cf353ffbc18271efb6c42ee930f9169331c098ee93d729bfdf62",
+        "byteSize": 666886
       }
     },
     {
@@ -3249,7 +3464,8 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 677234
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-65adb1da49b58653.webp",
@@ -3261,11 +3477,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 678834
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_037_finders-keepers-fr-50f032aaf70c5cb9.webp",
-        "sha256": "50f032aaf70c5cb9d5a52f4f95f069e12a55131125e6f850c00f4898b0a28473"
+        "sha256": "50f032aaf70c5cb9d5a52f4f95f069e12a55131125e6f850c00f4898b0a28473",
+        "byteSize": 682314
       }
     },
     {
@@ -3293,7 +3511,8 @@
           "bottom": 961.8400000000003,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 298550
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-en-38987db325337fa5.webp",
@@ -3305,11 +3524,13 @@
           "bottom": 944.9599999999997,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 302866
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-fr-3245367eba3ba0fa.webp",
-        "sha256": "3245367eba3ba0fae5b23b1244556c8e97a1e0afe0c5bfbc411f9f5bb9d67eb9"
+        "sha256": "3245367eba3ba0fae5b23b1244556c8e97a1e0afe0c5bfbc411f9f5bb9d67eb9",
+        "byteSize": 312274
       }
     },
     {
@@ -3337,7 +3558,8 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 585864
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_039_library-search-en-c99d0d0052da7601.webp",
@@ -3349,11 +3571,13 @@
           "bottom": 918.6400000000002,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 583340
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_039_library-search-fr-198881f7f27dcc70.webp",
-        "sha256": "198881f7f27dcc706c8914f235bc7e3ef47eb09ba561dcf960d7f4b42a1b80e0"
+        "sha256": "198881f7f27dcc706c8914f235bc7e3ef47eb09ba561dcf960d7f4b42a1b80e0",
+        "byteSize": 575592
       }
     },
     {
@@ -3381,7 +3605,8 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 537638
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_040_meat-upgrade-en-f673074088ba7a6b.webp",
@@ -3393,11 +3618,13 @@
           "bottom": 745.84,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 535742
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_040_meat-upgrade-fr-f3fa9344b3d10745.webp",
-        "sha256": "f3fa9344b3d10745ac3ca7b2c55baddd899a80bd608a95ff945c8db10b210536"
+        "sha256": "f3fa9344b3d10745ac3ca7b2c55baddd899a80bd608a95ff945c8db10b210536",
+        "byteSize": 539580
       }
     },
     {
@@ -3425,7 +3652,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 664592
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_041_networking-en-3b7b27a82407b175.webp",
@@ -3437,11 +3665,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 660942
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_041_networking-fr-3baa5efe9bedde5c.webp",
-        "sha256": "3baa5efe9bedde5c0f956e7e6072bf78a0ef446cce8873a1b6371b3f77b50a13"
+        "sha256": "3baa5efe9bedde5c0f956e7e6072bf78a0ef446cce8873a1b6371b3f77b50a13",
+        "byteSize": 664764
       }
     },
     {
@@ -3469,7 +3699,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 586068
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_042_panzer-run-en-e0f7514ebc651904.webp",
@@ -3481,11 +3712,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 584406
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_042_panzer-run-fr-2cb13a5f214104a7.webp",
-        "sha256": "2cb13a5f214104a7623936b590d1c1212f7948eb6c84ab7e76ca59e10afec87d"
+        "sha256": "2cb13a5f214104a7623936b590d1c1212f7948eb6c84ab7e76ca59e10afec87d",
+        "byteSize": 588608
       }
     },
     {
@@ -3513,7 +3746,8 @@
           "bottom": 875.4400000000002,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 438034
       },
       "en": {
         "file": "generated-runner-preps/onr_classic_043_running-interference-en-d1a9591ee08d8885.webp",
@@ -3525,11 +3759,13 @@
           "bottom": 832.2400000000001,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 440054
       },
       "fr": {
         "file": "generated-runner-preps/onr_classic_043_running-interference-fr-400f4902f2237a4d.webp",
-        "sha256": "400f4902f2237a4d909e6e016f5bb5678e267685afe4a2d1e11b22d46f3c06c0"
+        "sha256": "400f4902f2237a4d909e6e016f5bb5678e267685afe4a2d1e11b22d46f3c06c0",
+        "byteSize": 449170
       }
     }
   ]

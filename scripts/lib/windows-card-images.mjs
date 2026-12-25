@@ -8,6 +8,11 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
+import {
+  collectCardAssetBindings,
+  readVerifiedCardAsset,
+} from "./card-asset-bindings.mjs";
 import { tsImport } from "tsx/esm/api";
 import { classifyPath } from "../check-release-product-boundary.mjs";
 
@@ -18,7 +23,7 @@ export const imagePrefix = "app/netgrid-images/";
 
 // The German display skins and the two system identities predate the
 // per-edition SHA-256 fields. Bind these files to the release checkout.
-function committedImages() {
+function committedImages(root) {
   const tree = execFileSync(
     "git",
     [
@@ -43,9 +48,52 @@ function committedImages() {
 
 // Use the same card and printing bindings as the web route. Never scan
 // personal data or ship the entire local-assets directory.
-export async function windowsCardImages(policy, outputRoot) {
+export async function windowsCardImages(
+  policy,
+  outputRoot,
+  { root: assetRoot = root, bindingMode } = {},
+) {
+  const root = path.resolve(assetRoot);
+  const config = JSON.parse(
+    readFileSync(path.join(root, "scripts/card-image-manifests.json"), "utf8"),
+  );
+  const mode =
+    bindingMode === undefined ? config.windowsBindingMode : bindingMode;
+  if (mode !== "legacy" && mode !== "verified")
+    throw new Error("windows_card_image_binding_mode_invalid:" + mode);
+  if (mode === "verified") {
+    const { bindings } = await collectCardAssetBindings({
+      root,
+      verifyFiles: false,
+      requireComplete: true,
+    });
+    const images = new Map();
+    for (const binding of bindings) {
+      const bytes = readVerifiedCardAsset(root, binding, policy);
+      const destination = imagePrefix + binding.logicalPath;
+      if (images.has(destination))
+        throw new Error(
+          "windows_card_image_binding_invalid:" + binding.sourcePath,
+        );
+      if (outputRoot) {
+        const out = path.join(outputRoot, destination);
+        mkdirSync(path.dirname(out), { recursive: true });
+        writeFileSync(out, bytes, { flag: "wx" });
+      }
+      images.set(destination, {
+        id: binding.catalogCardId,
+        language: binding.language === "identity" ? "en" : binding.language,
+        sha256: binding.sha256,
+      });
+    }
+    if (!images.size) throw new Error("windows_card_images_empty");
+    return images;
+  }
+  // Explicit legacy path, retained until the local equality gate approves the
+  // verified mode. The verified branch never invokes Git or falls back here.
+
   const { createRuntimeCardsById } = await tsImport(
-    "../../packages/catalog/src/index.ts",
+    pathToFileURL(path.join(root, "packages/catalog/src/index.ts")).href,
     import.meta.url,
   );
   const {
@@ -53,10 +101,12 @@ export async function windowsCardImages(policy, outputRoot) {
     localizedDeCardImagePath,
     GENERATED_CARD_IMAGES,
   } = await tsImport(
-    "../../apps/web/features/cards/card-image-manifest.ts",
+    pathToFileURL(
+      path.join(root, "apps/web/features/cards/card-image-manifest.ts"),
+    ).href,
     import.meta.url,
   );
-  const committed = committedImages();
+  const committed = committedImages(root);
   const images = new Map();
   function add(card, language, file, target, digest) {
     const source = path.join(root, file);
