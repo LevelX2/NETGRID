@@ -49,7 +49,7 @@ export function confirmCorpStudyGame(
   summary: AiSimulationSummary,
 ): CorpStudyRecord {
   requireStudy(
-    summary.replayOk &&
+    summary.replayOk !== false &&
       !summary.errors.length &&
       !summary.replayErrors.length &&
       !summary.runtimeFailures?.length &&

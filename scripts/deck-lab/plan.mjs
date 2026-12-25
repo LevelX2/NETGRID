@@ -218,6 +218,7 @@ export function config(p, x) {
     maxActions,
   } = p.cfg;
   return {
+    replayPolicy: p.cfg.purpose === "selfplay" ? "sample" : "always",
     runnerDifficulty,
     corpDifficulty,
     agendaPointsToWin,

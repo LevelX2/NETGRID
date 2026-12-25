@@ -62,12 +62,12 @@ describe("current simulation quality gate", () => {
       illegalAction: true,
       owner: "scheduler",
     });
-    expect(metricsFor([], [runtimeFailure], true, false)).toMatchObject({
+    expect(metricsFor([], [runtimeFailure], false)).toMatchObject({
       illegalActions: 0,
       runtimeFailures: 1,
       timeoutRate: 0,
     });
-    const metrics = metricsFor(actionSequence, [runtimeFailure, illegalAction], true, false);
+    const metrics = metricsFor(actionSequence, [runtimeFailure, illegalAction], false);
     expect(metrics).toMatchObject({ illegalActions: 1, runtimeFailures: 1, timeoutRate: 0.5 });
     const { runSimulationProfile } = createSimulationProfileRunner({
       simulateAiGame: (config) =>
@@ -109,8 +109,9 @@ describe("current simulation quality gate", () => {
     expect(zero.summaries[0]).toMatchObject({
       actions: 0,
       winner: "action_limit_reached",
-      replayOk: true,
+      replayOk: null,
     });
+    expect(zero.replayFailures).toBe(0);
     expect(zero.averageActions).toBe(0);
     expect(zero.fallbackRate).toBe(0);
     expect(one.averageActions).toBe(1);

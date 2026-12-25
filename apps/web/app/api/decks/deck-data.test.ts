@@ -38,6 +38,7 @@ describe("deck test-card availability", () => {
       ...base,
       side: "runner",
       deckId: "new-set-selection",
+      name: "GameState", // A field name in user text is harmless.
       deckVersion: "test",
       cards,
       createdAt: "2026-11-29",
@@ -56,14 +57,19 @@ describe("deck test-card availability", () => {
       const response = await POST(
         new Request("http://localhost/api/decks/validate", {
           method: "POST",
-          body: JSON.stringify({ deck, matchCardPool }),
+          body: JSON.stringify({
+            deck: { ...deck, privatePayload: "not a deck field" },
+            matchCardPool,
+          }),
         }),
       );
       expect(response.status).toBe(200);
       const body = await response.json();
       expect(body.validation.ok, matchCardPool).toBe(expected);
       if (expected) {
+        expect(body.snapshot).not.toHaveProperty("privatePayload");
         expect(body.snapshot).toMatchObject({
+          name: deck.name,
           side: deck.side,
           identityCardId: deck.identityCardId,
           sourceDeckId: deck.deckId,

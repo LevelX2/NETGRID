@@ -52,14 +52,11 @@ it("keeps an agenda private and runs both the chosen disclosure and an agenda-re
     hiddenOption.id,
     selections[0]!,
   ]);
-  expect(
-    getPlayerView(selected, "runner").pendingChoice?.options.map(
-      (x) => x.value,
-    ),
-  ).not.toContain(f.hiddenAgenda);
-  expect(
-    getPlayerView(alt, "runner").pendingChoice?.options.map((x) => x.value),
-  ).toContain(f.hiddenAgenda);
+  const agenda = next.cardInstances[f.hiddenAgenda]!.definitionId;
+  const shown = (state: typeof selected) => getPlayerView(state, "runner").pendingChoice!.options.map(o => o.card?.definitionId);
+  expect(shown(selected)).not.toContain(agenda);
+  expect(shown(alt)).toContain(agenda);
+  expect(JSON.stringify(getPlayerView(alt, "runner"))).not.toContain(f.hiddenAgenda);
   const runner = chooseAiAction(
     buildAiDecisionInput(selected, "runner", {
       difficulty: "hard",

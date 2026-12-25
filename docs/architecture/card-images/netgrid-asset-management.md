@@ -18,8 +18,9 @@ unveränderliche Releases im öffentlichen Repository
 [LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets)
 veröffentlicht. Der getrennte anonyme Abruf mit leeren Speichern und die
 anschließende Offline-Prüfung aller 3.913 Bindungen sind bestanden.
-Die Auslieferungsumschaltung in `main` steht noch aus. Den getrennten
-lokalen Abnahmestand der Plattformetappen führt der
+Die CI- und Windows-Anbindung aus 8a/8b ist nach lokaler Abnahme in `main`
+integriert. Die Linux-Anbindung aus 8c bleibt bis zu ihrer getrennten
+Abnahme außerhalb von `main`. Den Plattformstand führt der
 [Umstellungsplan](../../runbooks/netgrid-asset-migration.md#8-auslieferungswege-umstellen).
 
 Der [Schritt-8a-Vertrag](../../runbooks/card-asset-delivery.md) bindet

@@ -35,7 +35,7 @@ import {
 import { buildDeckCapabilityProfile } from "../deck-capabilities";
 import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input-types";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
-import { buildDeckDoctrineRuntimeContext } from "../deck-doctrine-runtime-context";
+import { buildDoctrineForValidatedDeck } from "../deck-doctrine-runtime-context";
 import {
   assertValidAiDeckSnapshotForRuntime,
   type AiDeckSnapshotRuntimeExpectation,
@@ -125,6 +125,39 @@ export function buildAiDecisionInput(
   side: Side,
   options: AiDecisionInputOptions,
 ): AiDecisionInputWithDeckCapabilities {
+  assertValidAiDeckSnapshotForRuntime(options?.ownDeckSnapshot, {
+    ...options?.expectedDeckSnapshot,
+    side,
+  });
+  return buildWithValidatedDeck(state, side, options);
+}
+
+// A simulation owns both fixed decks for its entire action loop.
+export function createSimulationInputBuilder(
+  decks: Record<Side, AiDeckStrategyDeckSnapshot>,
+) {
+  for (const side of ["runner", "corp"] as const) {
+    assertValidAiDeckSnapshotForRuntime(decks[side], { side });
+  }
+  return (
+    state: GameState,
+    side: Side,
+    options: Omit<
+      AiDecisionInputOptions,
+      "ownDeckSnapshot" | "expectedDeckSnapshot"
+    >,
+  ) =>
+    buildWithValidatedDeck(state, side, {
+      ...options,
+      ownDeckSnapshot: decks[side],
+    });
+}
+
+function buildWithValidatedDeck(
+  state: GameState,
+  side: Side,
+  options: AiDecisionInputOptions,
+): AiDecisionInputWithDeckCapabilities {
   const build = (source: GameState) =>
     buildAiDecisionInputInFrame(source, side, options);
   // Corp main-action quotes can project many successive states sharing the journal.
@@ -138,14 +171,7 @@ function buildAiDecisionInputInFrame(
   side: Side,
   options: AiDecisionInputOptions,
 ): AiDecisionInputWithDeckCapabilities {
-  const expectedDeckSnapshot = options?.expectedDeckSnapshot;
-  const ownDeckSnapshot = assertValidAiDeckSnapshotForRuntime(
-    options?.ownDeckSnapshot,
-    {
-      side,
-      ...expectedDeckSnapshot,
-    },
-  );
+  const { ownDeckSnapshot } = options;
   const playerView = getPlayerView(state, side, {
     ...(options.chronicle ? { publicEventLimit: 0 } : {}),
     ...(side === "corp"
@@ -204,11 +230,8 @@ function buildAiDecisionInputInFrame(
     options?.decisionId ?? `${state.matchId}:${state.stateVersion}:${side}`;
   const actionNumber = options?.actionNumber ?? state.stateVersion;
   const profileId = options?.profileId ?? `${side}-ai-v0.9-${difficulty}`;
-  const deckDoctrineRuntimeContext = buildDeckDoctrineRuntimeContext({
-    side,
-    deckSnapshot: ownDeckSnapshot,
-    ...(expectedDeckSnapshot ? { expectedDeckSnapshot } : {}),
-  });
+  const deckDoctrineRuntimeContext =
+    buildDoctrineForValidatedDeck(ownDeckSnapshot);
   const reserveFrame = (view: PlayerView) =>
     buildAiDecisionInputDto({
       matchId: state.matchId,

@@ -5637,6 +5637,8 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     });
     expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
     const runnerChoice = getPlayerView(state, "runner").pendingChoice;
+    for (const id of [installedBarrierId, installedCodeGateId, trashedOperationId])
+      expect(JSON.stringify(runnerChoice)).not.toContain(id);
     expect(
       runnerChoice?.options.filter((option) => option.selectable === false),
     ).toHaveLength(3);

@@ -523,7 +523,7 @@ export function publicContextForAction(
   )
     context.scoredAgendaFreeRezTargetDefinitionId =
       legalAction.payload.scoredAgendaFreeRezTargetDefinitionId;
-  applyPublicHiddenZoneContext(legalAction, context);
+  applyPublicHiddenZoneContext(legalAction, context, state);
   if (typeof legalAction.payload?.archivesAutoAccessedCount === "number")
     context.archivesAutoAccessedCount =
       legalAction.payload.archivesAutoAccessedCount;

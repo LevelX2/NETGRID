@@ -80,6 +80,7 @@ describe("AI game simulator Engine-randomized decisions", () => {
     });
     const capturedIndices: number[] = [];
     const result = simulator.simulateAiGame({
+      replayPolicy: "always",
       seed: "turn-plan-simulation",
       maxActions: 12,
       corpPositionCapture(batch) {
@@ -163,6 +164,7 @@ describe("AI game simulator Engine-randomized decisions", () => {
     });
 
     const summary = simulator.simulateAiGame({
+      replayPolicy: "always",
       seed: "punish-state-bound-callback",
       maxActions: 12,
       aiDecisionRuntimeOptions: {
@@ -252,6 +254,7 @@ describe("AI game simulator Engine-randomized decisions", () => {
     });
 
     const summary = simulator.simulateAiGame({
+      replayPolicy: "always",
       seed: "near-0",
       maxActions: 12,
     });

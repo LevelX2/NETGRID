@@ -49,13 +49,15 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Default: deterministic 1% sample. Use always for explicit replay evidence. */
+  replayPolicy?: "sample" | "always";
   /** Private post-HQ decision trial, scoped to this match. */
   corpScoreTrial?: import("./corp-score-continuation").CorpScoreTrial;
   /** Private local sink. Never copied into the public simulation summary. */
   deckPerformance?: false | ((game: import("../deck-performance").PerformanceGame) => void);
   /** Opt-in Corp trial with a shared defense budget for the next Runner turn. */
   corpDefenseTrial?: import("../plans/corp-defense-turn-evaluation").CorpDefenseTrial;
-  /** Opt-in, full first Corp turn, confirmed after replay only. */
+  /** Opt-in, full first Corp turn, confirmed after simulation. */
   corpTurnTrial?: import("../plans/corp-turn-evaluation").CorpTurnTrial;
   /** Compare plan purposes at every free Corp main window, or at one bound index. */
   corpStrategyExperiment?: import("../plans/corp-strategy-choice").CorpStrategyExperiment;
@@ -90,7 +92,7 @@ export type AiSimulationConfig = {
   corpStrategyCapture?: (
     batch: import("./corp-strategy-recorder").CorpStrategyBatch,
   ) => void;
-  /** Private study only. Prepared before setup, delivered once after replay. */
+  /** Private study only. Prepared before setup, delivered once after simulation. */
   corpDeckPreparationCapture?: (record: {
     matchId: string;
     finalStateHash: string;

@@ -130,7 +130,7 @@ export function createSimulationProfileRunner(
         ),
       },
       averageActions: round(totalActions / gameDenominator),
-      replayFailures: summaries.filter((summary) => !summary.replayOk).length,
+      replayFailures: summaries.filter((summary) => summary.replayOk === false).length,
       notableExploitRefs: sortedUnique(exploitRefs),
       summaries,
     };

@@ -43,7 +43,7 @@ it.each([
     expect(cardCounterAmount(window, program, "rip")).toBe(marks);
     const input = nativeInput(window, "runner");
     const offered = input.legalActions.find(
-      (a) => a.type === "trash_accessed_card" && a.source === f.source,
+      (a) => a.type === "trash_accessed_card" && a.source === input.playerView.run!.accessedCard!.instanceId,
     );
     expect(offered?.payload?.accessTrashTotalCost).toBe(0);
     const decline = input.legalActions.find((a) => a.type === "decline_trash");
@@ -91,7 +91,7 @@ it.each([
     const window = option ? applyChoice(access, "corp", option.id) : access;
     const input = nativeInput(window, "runner");
     const offer = input.legalActions.find(
-      (a) => a.type === "trash_accessed_card" && a.source === source,
+      (a) => a.type === "trash_accessed_card" && a.source === input.playerView.run!.accessedCard!.instanceId,
     )!;
     expect(offer.payload?.accessTrashTotalCost).toBe(cost);
     const impact = assessRunnerAccessTrashImpact({

@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–7 in `main` · 8a/8b lokal abgenommen, noch nicht in `main` · 8c geliefert, lokale Abnahme offen
+Stand 25.12.2026 · Schritte 1–7 sowie 8a/8b in `main` · 8c geliefert, lokale Abnahme läuft getrennt
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -436,8 +436,10 @@ aus 8a sowie die Windows-Anbindung aus 8b sind am 25.12.2026 auf dem
 Codekandidaten `9e3e90041d` vollständig lokal abgenommen. Drei konkrete
 Windows-Ursachen im Cachebezug, CLI-Test und Typmodell des neuen
 Windows-Routentests sind korrigiert. Der eigene Zweig ist
-`codex/bildabnahme-8`. Eine Übernahme nach `main` ist noch nicht erfolgt.
-Die dortige Auslieferung bleibt bis zur freigegebenen Integration unverändert.
+`codex/bildabnahme-8`. Der vollständig abgenommene Stand bis `cd10fdb83f`
+ist nach ausdrücklichem Nutzerauftrag in `main` übernommen. Die
+Linux-Änderungen aus 8c bleiben außerhalb dieser Integration. Die laufende
+Hauptinstanz, veröffentlichte Software und der VPS wurden nicht umgestellt.
 
 Der echte normale Bezug hat alle 2.930 Spiel- und 983 Produktionsbindungen
 aus getrennten leeren Speichern mit null Git-Bilddateien bereitgestellt.
@@ -557,9 +559,10 @@ Historie und kein Überschreiben bereits veröffentlichter Archive.
 
 ## Arbeitsteilung mit Dot
 
-Die Einheiten A bis C sind lokal in `main` integriert. Einheit D ist ein
-eigener P2-Auftrag für beide Bildbestände. Die Schritte ab 6 bleiben
-außerhalb dieses Auftrags. Vor jeder Übergabe
+Die Einheiten A bis E und die Veröffentlichung aus Schritt 7 sind lokal
+abgeschlossen. Einheit F ist als P2-Auftrag mit drei getrennt lieferbaren
+Etappen für die Build-Anbindung eingereiht. Die Releaseprobe aus Schritt 9
+und die Entfernung aus Schritt 10 bleiben gesonderte Schritte. Vor jeder Übergabe
 die aktuelle Liste und betroffene Seiten im Space **Netgrid** prüfen.
 Bestehende Testarbeiten an Kartenbildern, Manifest und Auslieferung abgleichen.
 Für jede Einheit den erreichbaren GitHub-Commit, die betroffenen Dateien,
@@ -574,7 +577,7 @@ steht Dot nicht automatisch zur Verfügung.
 | C · Paketbau, Schritt 4                        | Format, reproduzierbarer Paketbau, synthetische Basis und Deltas                                  | Erstes vollständiges lokales Paket und Größenvergleich                             |
 | D · Synchronisierung, Schritt 5                | Basisillustrationen separat paketieren, beide Bestände synchronisieren und offline prüfen         | Echte Motivbindungen, Windows-Pfade, Parallelbetrieb und Unterbrechungen prüfen    |
 | E · Verbraucher, Schritt 6                     | Auflösung für Web und Studio, Nachweise für getrennte Arbeitsstände                               | Echte Renderer, Worktrees, Firefox und Sonderfälle                                 |
-| F · Build-Anbindung, Schritt 8                 | Getrennt prüfbare Änderungen an CI, Windows und Linux mit Tests je Plattform                      | Schritte 7, 9 und 10 einschließlich Veröffentlichung nur im bestätigten Umfang     |
+| F · Build-Anbindung, Schritt 8                 | Gemeinsame Bindung und Delta-Bezug mit CI, danach Windows und Linux mit gezielten Prüfungen       | Echte Bildbestände, Windows-Gegenprobe und Plattformnachweise; Releasepilot separat |
 
 Dot prüft zu Beginn, ob zugewiesener Commit, relevante Manifeste und
 benötigte Dateien tatsächlich lesbar sind. Mit synthetischen Daten

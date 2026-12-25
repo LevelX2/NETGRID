@@ -60,11 +60,13 @@ it("natively acknowledges the private view and pays one credit to erase a real t
   expect(opening.action.type).toBe("end_turn");
   const view = play(f.state, opening.action, opening.choice);
   const runnerInput = input(view, "runner");
+  for (const id of f.rdTop.slice(0, 2))
+    expect(JSON.stringify(runnerInput)).not.toContain(id);
   expect(
     runnerInput.playerView.pendingChoice?.options
       .filter((o) => o.selectable === false)
       .map((o) => o.card?.instanceId),
-  ).toEqual(f.rdTop.slice(0, 2));
+  ).toEqual(["inspection-1", "inspection-2"]);
   expect(input(view, "corp").playerView.pendingChoice).toBeUndefined();
   const ack = choose(view, "runner");
   expect(ack.choice).toMatchObject({ selectedOptionIds: ["done"] });
@@ -87,7 +89,7 @@ it("natively acknowledges the private view and pays one credit to erase a real t
     input(alternative, "runner").playerView.own.runnerRdPreview?.map(
       (c) => c.instanceId,
     ),
-  ).toEqual(f.rdTop.slice(0, 2));
+  ).toEqual(["inspection-1", "inspection-2"]);
   expect(
     input(alternative, "corp").playerView.own.runnerRdPreview,
   ).toBeUndefined();
@@ -115,7 +117,7 @@ it("natively declines a useless single-card shuffle and the paid alternative can
   expect(paid.randomCounter).toBe(declined.randomCounter);
   expect(
     input(paid, "runner").playerView.own.runnerRdPreview?.[0]?.instanceId,
-  ).toBe(f.rdTop[0]);
+  ).toBe("inspection-1");
   replay(f.state, declined);
   replay(f.state, paid);
 });
