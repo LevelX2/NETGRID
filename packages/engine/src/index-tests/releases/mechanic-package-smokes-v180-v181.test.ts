@@ -928,10 +928,12 @@ describe("V1.8.1 Mechanikpaket H", () => {
   });
 
   it.each([
-    { scenario: "ordinary access", agenda: false, matchPoint: false },
-    { scenario: "non-winning steal", agenda: true, matchPoint: false },
-    { scenario: "winning steal", agenda: true, matchPoint: true },
-  ])("Pattel: $scenario", ({ agenda, matchPoint }) => {
+    { scenario: "ordinary access", agenda: false, matchPoint: false, removed: 0 },
+    { scenario: "non-winning steal", agenda: true, matchPoint: false, removed: 0 },
+    { scenario: "winning steal", agenda: true, matchPoint: true, removed: 0 },
+    { scenario: "one broken ICE left play before non-winning steal", agenda: true, matchPoint: false, removed: 1 },
+    { scenario: "both broken ICE left play before non-winning steal", agenda: true, matchPoint: false, removed: 2 },
+  ])("Pattel: $scenario", ({ agenda, matchPoint, removed }) => {
     let state = toRunnerTurn(v181CardReleaseGame("v181-pattel-choice"));
     state.runner.credits = 40;
     moveRunnerCardToGrip(state, 258);
@@ -978,8 +980,8 @@ describe("V1.8.1 Mechanikpaket H", () => {
     }
     const accessedCardId = putCorpCardOnTopOfRd(state, agenda ? 415 : 596);
     if (matchPoint) state.runnerBonusAgendaPoints = 6;
-    const initial = structuredClone(state);
-    const replayStart = state.eventLog.length;
+    let initial = structuredClone(state);
+    let replayStart = state.eventLog.length;
     expect(validateGameState(initial).ok).toBe(true);
     const dwarfId = state.runner.rig.programs.find(
       (id) => state.cardInstances[id]?.definitionId === 233,
@@ -1054,6 +1056,28 @@ describe("V1.8.1 Mechanikpaket H", () => {
       expect(state.run?.fullyBrokenIceIds).toEqual(
         expect.arrayContaining([outerIceId, innerIceId]),
       );
+      if (removed > 0) {
+        // Controlled checkpoint: the real run broke both physical ICE.
+        // Declare the prior leave-play effects in the fixture, retaining
+        // historical broken IDs, then replay only the real access-resolution
+        // transition from this explicitly constructed checkpoint.
+        for (const id of [outerIceId, innerIceId].slice(0, removed)) {
+          removeEverywhere(state, id);
+          state.corp.archives.unshift(id);
+          state.cardInstances[id] = {
+            ...state.cardInstances[id]!,
+            zone: { side: "corp", zone: "archives" },
+            faceup: true,
+            rezzed: true,
+          };
+        }
+        expect(state.run?.fullyBrokenIceIds).toEqual(
+          expect.arrayContaining([outerIceId, innerIceId]),
+        );
+        initial = structuredClone(state);
+        replayStart = state.eventLog.length;
+        expect(validateGameState(initial).errors).toEqual([]);
+      }
       state = apply(
         state,
         "runner",
@@ -1085,6 +1109,27 @@ describe("V1.8.1 Mechanikpaket H", () => {
       return;
     }
     expect(state.winner).toBeNull();
+    if (removed > 0) {
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.pendingBrokenIceVirusCounterChoice).toBeUndefined();
+      expect(state.corp.archives).toContain(outerIceId);
+      expect(state.cardInstances[outerIceId]?.counters?.pattel ?? 0).toBe(0);
+      if (removed === 1) {
+        expect(state.cardInstances[innerIceId]?.counters?.pattel).toBe(1);
+        expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+          brokenIceVirusCounterAdded: 1,
+          targetCardDefinitionId: 491,
+        });
+      } else {
+        expect(state.corp.archives).toContain(innerIceId);
+        expect(state.cardInstances[innerIceId]?.counters?.pattel ?? 0).toBe(0);
+        expect(state.eventLog.at(-1)?.publicPayload.brokenIceVirusCounterChoiceOpened).toBeUndefined();
+        expect(state.eventLog.at(-1)?.publicPayload.brokenIceVirusCounterAdded).toBeUndefined();
+      }
+      expect(getLegalActions(state, "runner").some(a => a.type === "end_turn")).toBe(true);
+      assertReplay();
+      return;
+    }
     expect(state.pendingChoice?.source).toContain("broken_ice.virus_counter");
     expect(state.pendingChoice?.options).toHaveLength(2);
     const innerIceOptionId = state.pendingChoice?.options.find(

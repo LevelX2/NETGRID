@@ -1,4 +1,10 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { corpAgendaSafekeepingCreditReserve } from "../defense/agenda-safekeeping-reserve";
+import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
+import type { AiDecisionInput } from "@netgrid/shared";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
   candidateTargets,
@@ -48,6 +54,129 @@ export function corpPunishCampaignOwnsCandidate(
     (sourceDefinitionId !== undefined &&
       signal.sourceDefinitionIds.includes(sourceDefinitionId))
   );
+}
+
+/** Optional zero-click preparation is not a productive head when its exact
+ * native payment would spend already proven agenda custody funding. */
+export function corpPunishPreparationCustodyRejection(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  signal: CorpPunishCampaignSignal,
+  projects: readonly CorpScoreProjectSignal[],
+): string | undefined {
+  if (
+    input.side !== "corp" ||
+    input.playerView.activeSide !== "corp" ||
+    input.playerView.timingPoint !== "corp_action.main" ||
+    input.playerView.own.clicks !== 0 ||
+    input.playerView.pendingChoice ||
+    input.playerView.run ||
+    signal.phase !== "prepare" ||
+    signal.routeContract ||
+    signal.visibleTerminalProjection ||
+    candidate.actionType !== "rez_card" ||
+    candidate.semanticActionType !== "corp_window.rez" ||
+    !corpPunishCampaignOwnsCandidate(signal, candidate)
+  )
+    return undefined;
+  const priority = signal.priorityClass ?? "P4";
+  const reserve = corpAgendaSafekeepingCreditReserve(input, projects, priority);
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  const cost = candidate.costProfile;
+  const credits = input.playerView.own.credits;
+  if (
+    reserve === undefined ||
+    reserve <= 0 ||
+    !action ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action.timingPoint !== "corp_action.main" ||
+    action.type !== "rez_card" ||
+    action.payload?.rootRez !== true ||
+    action.source !== candidate.sourceCardInstanceId ||
+    action.payload.cardId !== action.source ||
+    typeof action.payload.serverId !== "string" ||
+    cost.costKnownStatus !== "known" ||
+    cost.clickCost !== 0 ||
+    cost.additionalCosts.length !== 0 ||
+    !Number.isSafeInteger(cost.creditCost) ||
+    (cost.creditCost ?? 0) <= 0 ||
+    action.costs.some((c) => Object.keys(c).some((k) => k !== "credits")) ||
+    action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) !==
+      cost.creditCost ||
+    credits - cost.creditCost! >= Math.min(credits, reserve)
+  )
+    return undefined;
+  const server = input.playerView.servers.find(
+    (s) => s.id === action.payload?.serverId,
+  );
+  const source = server?.root.find(
+    (c) => c.instanceId === action.source && c.known && !c.rezzed,
+  );
+  if (!source || source.definitionId !== candidate.sourceDefinitionId)
+    return undefined;
+  const held = projects.filter(
+    (p) => p.phase === "hold_safekept_agenda" && p.safekeeping,
+  );
+  // A preparation on the protected fort or a changed receiver quote needs a
+  // new Defense assessment, not an ordinary independent payment rejection.
+  if (!held.length || held.some((p) => p.serverId === server?.id))
+    return undefined;
+  const quote = readCorpActionRiskProjection(input, action);
+  if (
+    !quote.complete ||
+    quote.projectedView.own.credits !== credits - cost.creditCost! ||
+    quote.projectedView.own.clicks !== 0 ||
+    quote.projectedView.pendingChoice ||
+    !quote.projectedView.servers
+      .find((s) => s.id === server?.id)
+      ?.root.some(
+        (c) =>
+          c.instanceId === source.instanceId &&
+          c.definitionId === source.definitionId &&
+          c.rezzed,
+      )
+  )
+    return undefined;
+  for (const project of held) {
+    const before = input.playerView.servers.find(
+      (s) => s.id === project.serverId,
+    );
+    const after = quote.projectedView.servers.find(
+      (s) => s.id === project.serverId,
+    );
+    if (
+      !before?.root.some((c) => c.instanceId === project.agendaInstanceId) ||
+      !after?.root.some((c) => c.instanceId === project.agendaInstanceId)
+    )
+      return undefined;
+    for (const selected of project.safekeeping!.protection.selectedRezCosts) {
+      const current = before.ice.find(
+        (c) => c.instanceId === selected.iceInstanceId,
+      )?.effectiveRezCostQuote;
+      const next = after.ice.find(
+        (c) => c.instanceId === selected.iceInstanceId,
+      )?.effectiveRezCostQuote;
+      if (
+        !current?.complete ||
+        !next?.complete ||
+        current.expiresAtStateVersion !== input.playerView.stateVersion ||
+        next.expiresAtStateVersion !== quote.projectedView.stateVersion ||
+        current.cardId !== selected.iceInstanceId ||
+        next.cardId !== selected.iceInstanceId ||
+        current.targetServerId !== project.serverId ||
+        next.targetServerId !== project.serverId ||
+        current.finalCredits !== selected.credits ||
+        next.finalCredits !== selected.credits ||
+        current.mandatoryAdditionalCosts.agendaPoints !==
+          selected.agendaPoints ||
+        next.mandatoryAdditionalCosts.agendaPoints !== selected.agendaPoints
+      )
+        return undefined;
+    }
+  }
+  return "corp_punish_preparation_spends_agenda_custody_reserve";
 }
 
 export function punishMaterialization(
@@ -168,7 +297,16 @@ export function punishCandidates(
   signal: CorpPunishCampaignSignal,
 ): PlanMaterialization["candidates"] {
   return context.actionCandidates
-    .filter((candidate) => corpPunishCampaignOwnsCandidate(signal, candidate))
+    .filter(
+      (candidate) =>
+        corpPunishCampaignOwnsCandidate(signal, candidate) &&
+        !corpPunishPreparationCustodyRejection(
+          context.input,
+          candidate,
+          signal,
+          (context.domain as CorpPlanDomain | undefined)?.scoreProjects ?? [],
+        ),
+    )
     .map((candidate) => ({
       candidate,
       stepValue:

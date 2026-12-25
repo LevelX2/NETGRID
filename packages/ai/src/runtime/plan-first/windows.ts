@@ -1,3 +1,4 @@
+import { needsRunWindowOwnerAfterExposeDecline } from "../../runner/run-window/run-window-expose-trace-handoff";
 import { isCorpHandArchiveChoiceSource } from "../../actions/corp-hand-archive-facts";
 import { fortCapacityCleanupSource } from "../../corp/hand-management/fort-capacity-cleanup";
 import { mandatoryRunOnlyAction } from "../../runner/run-window/mandatory-run-only-action";
@@ -44,6 +45,7 @@ import type {
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { projectRunnerEncounterCashCost } from "../../actions/runner-encounter-cost-projection";
 import { isRunnerRunWindowCandidate } from "../../runner/run-window/run-window-action-facts";
+import { currentRedirectedAccessStart } from "../../runner/run-window/redirected-access-start";
 
 export function resolveEngineWindow(
   context: PlanSchedulerContext,
@@ -428,6 +430,8 @@ export function resolveEngineWindow(
   );
   const onlyActionId = onlyLegalAction?.actionId;
   if (!onlyActionId) return undefined;
+  if (needsRunWindowOwnerAfterExposeDecline(context.input, previous))
+    return undefined;
   const candidate = context.actionCandidates.find(
     (current) =>
       current.actionId === onlyActionId &&
@@ -466,8 +470,9 @@ export function attachActiveRunContext(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): ActionSemanticCandidate[] {
-  const serverId = input.playerView.run?.attackedServerId;
-  if (!serverId) return [...candidates];
+  const physicalServerId = input.playerView.run?.attackedServerId;
+  if (!physicalServerId) return [...candidates];
+  const accessStart = currentRedirectedAccessStart(input);
   return candidates.map((rawCandidate) => {
     const candidate = projectRunnerEncounterCashCost(input, rawCandidate);
     if (
@@ -476,6 +481,13 @@ export function attachActiveRunContext(
     ) {
       return candidate;
     }
+    const redirected = accessStart && accessStart.abilities.some(
+      (action) => action.actionId === candidate.actionId,
+    );
+    const serverId = redirected ? accessStart.serverId : physicalServerId;
+    const evidenceCode = redirected
+      ? "bound_redirected_access_start_server"
+      : "active_run_server_from_player_view";
     return {
       ...candidate,
       runProjectionSummary: {
@@ -485,9 +497,9 @@ export function attachActiveRunContext(
             ? serverId
             : "remote",
         source: "target_context",
-        evidence: ["active_run_server_from_player_view"],
+        evidence: [evidenceCode],
       },
-      evidence: [...candidate.evidence, "active_run_server_from_player_view"],
+      evidence: [...candidate.evidence, evidenceCode],
     };
   });
 }

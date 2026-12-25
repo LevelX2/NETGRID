@@ -5148,6 +5148,14 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Eine aktuelle kostenfreie Guthabenreservierung erfüllt keinen verpflichtenden
+Installations-Run. Der vorhandene Run-Owner erkennt diese Abgrenzung nur
+bei vollständig gebundener installierter Quelle, aktuellem No-click-Grant
+und ausschließlich zugehörigen Pflicht-Run-Angeboten plus unverbindlichen
+Zahlungsanweisungen. Freiwillige Bonus-Runs und echte Alternativaktionen
+behalten ihre bisherige Bewertung. Die native Required-install-run-Regression
+prüft Quellbindung, Pflichtabbau und erhaltene Klicks/Credits.
+
 Zusätzlicher Netzwerkschaden je offener Subroutine kann auch einen Teilbruch
 rechtfertigen. Die Engine kennzeichnet den gleichmäßigen Schaden eines
 vollständig angebotenen Pakets mit `encounterUnbrokenNetDamageEach`.
@@ -5382,6 +5390,21 @@ Action-, StateVersion- und Choice-Bindung. Die native Regression unter
 `tests/maintenance-window/the-walls-have-ears/ai.native.test.ts` prüft beide
 Entscheidungswege, die tatsächliche Engine-Anwendung und unveränderte
 Entscheidungen bei abweichenden verdeckten HQ-Identitäten.
+
+Bei einer sichtbaren Access-Umleitung bleibt der physische Run-Server im
+Run-Root, in der ICE-Begegnung und in der Bewegungsbindung unverändert.
+Nur im echten Engine-`access_start`-Checkpoint (Position am physischen
+Server, aktuelle freie Rules-Fortsetzung auf den sichtbaren Access-Server
+und exakt gebundene installierte Access-Start-Angebote) erhält der
+Run-Window-Step denselben tatsächlichen Access-Zielserver wie seine
+angebotenen Kandidaten. Der Engine-Pfad ohne ICE kann dabei noch
+`approach_ice` melden, jedoch nicht an einer ICE-Position. Die vorhandene
+Mehrfachzugriffsprüfung bewertet ihren Scope am gebundenen Access-Ziel statt
+am physischen Fort. Die native Regression
+`redirected-access-start.native.test.ts` prüft Archives→HQ, den gewöhnlichen
+HQ-Zugriff, reale Zahlung, Verbrauch der Quelle, gelenkte Queue, Replay
+sowie falsche oder veraltete Ziel-/Quellenbindung; eine echte Archives-ICE-
+Annäherung bleibt physisch gebunden.
 
 Ein erfolgreicher Vorzugriffs-Roottrash konsumiert die aktuelle Zielzahl aus
 dem kanonischen Engine-Angebot. Der Produzent zählt nur die tatsächlich vom
@@ -6711,6 +6734,21 @@ redigierte Choice-Quittung, aktive Lease, lückenlose Versionsfolge, Run-ID,
 Server, Runde und äußerste ICE-Position müssen zusammenpassen. Verdeckte
 Choice-Identitäten und gewählte private Optionen werden dafür nicht gelesen.
 Die Herkunftsprüfung bleibt für andere Übergänge unverändert streng.
+
+Wird nach dem gebundenen Verzicht auf bekanntes ICE genau dieses ICE im
+angegriffenen Fort rezzed, kann sein einziges aktuelles
+Subroutinen-Fortsetzungsangebot eine Trace eröffnen. Die automatische
+Rules-Einzelaktion darf den erledigten Informations-Child dann nicht als
+späteren Trace-Executor zurücklassen. Nur bei exakt passender Root-/Child-
+Bindung, aktiver Ausführungs-Lease, gleicher Run-/ICE-/Quellenidentität,
+lückenloser Verzicht-/Rez-Quittung und aktueller sichtbarer Trace-Subroutine
+ermittelt der vorhandene Run-Window-Owner die unveränderte LegalAction und
+bindet seinen eigenen Executor unter demselben Root. Die anschließende
+Trace-Choice verwendet unverändert die vorhandene Base-Link-/Kostenquote.
+Andere Rules-Einzelaktionen, fehlende oder fremde Quittungen sowie
+Informationsgrenzen bleiben unverändert. Die native Regression
+`run-window-expose-trace-handoff.native.test.ts` prüft den realen
+Folgeschritt, Zahlung, Replay und ablehnende Gegenfälle.
 
 Das plan-eigene Informationsgedächtnis ist privilegierter lokaler
 KI-Zustand. Es erweitert weder PlayerViews noch PublicEvents und darf nicht

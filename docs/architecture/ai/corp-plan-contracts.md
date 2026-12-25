@@ -6559,6 +6559,17 @@ blockierten Vordergrundplan oder fehlenden Provider verdecken.
 
 ## 7. `corp.punish_campaign`
 
+Eine optionale Root-Rez-Vorbereitung bei null Klicks ist ausdrücklich nicht
+produktiv, wenn ihre aktuelle native Zahlung die bereits belegte
+Agenda-Schutzreserve verbraucht. Der Punish-Owner liefert denselben
+quellen-, fort- und versionsgebundenen Ablehnungsbeleg für Materialisierung
+und Action-Disposition. Schutzfort, Agenda und Schutzkosten müssen in der
+nativen Nachherquote erhalten sein; unbekannte oder veränderte Folgen
+belegen keine sichere Ablehnung. Andere produktive Owner behalten die
+Action. Die native Agenda-Safekeeping-Regression variiert das Budget am
+weiterhin legalen Rez und prüft tatsächliche Zahlung beziehungsweise
+Zugabschluss ohne vorzeitiges Verfallen normaler Klicks.
+
 Ein angebotener Encounter-Tausch von ICE aus R&D darf keinen für dieselbe
 Action-ID, dasselbe Fort und dasselbe Rez-Fenster ausdrücklich
 nichtproduktiven Defense-Befund erneut als Punish-Route anbieten. Das gilt

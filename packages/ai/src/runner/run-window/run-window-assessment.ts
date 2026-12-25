@@ -1,3 +1,4 @@
+import { currentRedirectedAccessStart } from "./redirected-access-start";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { assessResourceSacrificePass } from "./resource-sacrifice-pass-assessment";
 import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
@@ -155,6 +156,7 @@ import {
   runnerPostPassDerezContinuingAction,
   runnerPostPassTrashAction,
   runnerRestrictedRunSequenceAction,
+  runnerRequiredInstallRunWithOnlyReservationAlternatives,
   runnerRunPaymentSupportAction,
   runnerRunPaymentContinuationAction,
   runnerRunRemainderStrengthBoostAction,
@@ -938,10 +940,15 @@ function runnerRunWindowActionAssessment(
       "preserve_continuation",
   );
   if (programSearch) return programSearch;
+  const redirectedAccess = currentRedirectedAccessStart(input);
   const additionalAccessAssessment =
     assessRunnerAdditionalAccessRunWindowAction({
       candidate,
-      activeServerId: input.playerView.run?.attackedServerId,
+      activeServerId: redirectedAccess?.abilities.some(
+        (offer) => offer.actionId === action.actionId,
+      )
+        ? redirectedAccess.serverId
+        : input.playerView.run?.attackedServerId,
       runOriginPurpose: runOrigin?.purpose,
     });
   if (additionalAccessAssessment) return additionalAccessAssessment;
@@ -993,10 +1000,19 @@ function runnerRunWindowActionAssessment(
       const optionalBonusRunHasValue =
         !optionalBonusRun ||
         runnerRunTargetHasOptionalBonusRunValue(targetEvaluation);
+      const compulsoryInstallRun =
+        runnerRequiredInstallRunWithOnlyReservationAlternatives(
+          input,
+          restrictedRunSequenceAction,
+        );
       const hasOrdinaryActionAlternative = input.legalActions.some(
         (legalAction) =>
           legalAction.actionId !== restrictedRunSequenceAction.actionId &&
-          legalAction.type !== "start_run",
+          legalAction.type !== "start_run" &&
+          !(
+            compulsoryInstallRun &&
+            legalAction.type === "set_hosted_credit_reservation"
+          ),
       );
       const optionalRestrictedRunIsSafe =
         !hasOrdinaryActionAlternative ||
@@ -1971,12 +1987,14 @@ export function runnerExactRunWindowPhaseActionIds(
       return directEncounterActionIds;
     }
   }
-  const accessStartAvailable = input.legalActions.some(
-    (action) =>
-      action.type === "continue_run" &&
-      action.payload?.serverId === run.attackedServerId &&
-      action.payload?.encounterContinue !== true,
-  );
+  const accessStartAvailable =
+    currentRedirectedAccessStart(input) !== undefined ||
+    input.legalActions.some(
+      (action) =>
+        action.type === "continue_run" &&
+        action.payload?.serverId === run.attackedServerId &&
+        action.payload?.encounterContinue !== true,
+    );
   if (accessStartAvailable) {
     const privateLookRoutes = admissibleRunWindowCandidates.filter(
       (candidate) =>
