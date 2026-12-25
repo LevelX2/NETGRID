@@ -408,7 +408,7 @@ describe("runner encounter action generation", () => {
       "continue_run",
     ]);
     const pump = result.legalActions[0]!;
-    expect(pump.actionId).toBe("rj.breaker_1.breaker_1.breaker_1.ice_1.701");
+    expect(pump.actionId).toBe("rj.breaker_1.breaker_1.breaker_1.installed-position-v2:1.701");
     expect(pump.payload).toMatchObject({
       cardId: "breaker_1",
       breakerId: "breaker_1",
@@ -428,7 +428,7 @@ describe("runner encounter action generation", () => {
     });
     const breaker = result.legalActions[1]!;
     expect(breaker.actionId).toBe(
-      "r3.breaker_1.breaker_1.breaker_1.ice_1.0.test_sentry_etr.700",
+      "r3.breaker_1.breaker_1.breaker_1.installed-position-v2:1.0.test_sentry_etr.700",
     );
     expect(breaker.costs).toEqual([{ credits: 1 }]);
     expect(breaker.payload).toMatchObject({

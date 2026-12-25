@@ -99,6 +99,15 @@ bindet die Beobachtung an die öffentliche Position. `BeliefState` und
 Chronik lesen das Wissen von dort. Endet die Referenz, gehört das Wissen zu
 keiner bestimmten verdeckten Karte mehr. Ein Ersatz erbt es nicht.
 
+Bei einer vollständigen Suche in Stack oder F&E ist die Reihenfolge der
+Optionen unabhängig von der Stapelreihenfolge. Das gilt auch für gesperrte
+Optionen und gleiche Exemplare. Die Engine sortiert nur das Suchangebot.
+Die tatsächliche Reihenfolge bleibt bis zur regelgerechten Veränderung erhalten.
+
+Bei Effekten wie Mystery Box darf erst die Ausführung die obersten Karten
+und die Zahl der Treffer offenlegen. Wenn ein Effekt die Einsicht oder
+Neuordnung der obersten Karten erlaubt, bleibt ihre Reihenfolge sichtbar.
+
 ## Kartenkennungen je Partie
 
 In Partien Mensch gegen Mensch ist der Seed geheim. Dort vergibt

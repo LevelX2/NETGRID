@@ -1,3 +1,4 @@
+import { playerOutput } from "../../test-fixtures/hidden-information-twin";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
 import {
@@ -1790,6 +1791,16 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
       (action) =>
         action.type === "start_run" && action.payload?.serverId === "rd",
     );
+    const reversed = structuredClone(state);
+    reversed.runner.stack.reverse();
+    const output = playerOutput(state, "runner");
+    expect(playerOutput(reversed, "runner")).toEqual(output);
+    const trigger = output.offer.legalActions.find(
+      (a) => a.type === "trigger_ability" && a.source === mysteryId,
+    );
+    expect(trigger?.payload).toMatchObject({ cardId: mysteryId });
+    expect(trigger?.payload).not.toHaveProperty("revealedCardDefinitionIds");
+    expect(trigger?.payload).not.toHaveProperty("revealedProgramCount");
     const mysteryAction = mustAction(
       state,
       "runner",

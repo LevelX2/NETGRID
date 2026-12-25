@@ -1,3 +1,4 @@
+import { deckSearchOrder } from "./deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import {
@@ -676,7 +677,7 @@ function startTemporaryProgramInstallChoice(
   const sourceCards =
     input.sourceZone === "heap"
       ? host.state.runner.heap
-      : host.state.runner.stack;
+      : deckSearchOrder(host.state, host.state.runner.stack);
   const targets = host.install.temporaryProgramInstallableProgramIds(
     input.sourceZone,
   );
