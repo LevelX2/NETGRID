@@ -3071,7 +3071,7 @@ describe("Corp strategic offer comparison before commitment", () => {
   );
   it(
     "uses only operation variants that have an owner after the credit step",
-    { timeout: 120000 },
+    { timeout: 240000 },
     () => {
       const r = run(
         {

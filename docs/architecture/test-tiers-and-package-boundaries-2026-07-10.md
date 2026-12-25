@@ -89,7 +89,7 @@ zugeteilten Runners kommen hinzu.
 Pilot seit dem 25.12.2026: Nur `--shard=1/5` nutzt bis zu vier Worker, je
 nach Kernen und 3,5 GiB Arbeitsspeicher pro Worker, und
 verwendet sie für kurze gebündelte Dateien weiter (Projekt `shared`,
-`isolate: false`). Dateien mit `vi`, Spies oder Quellimporten und Dateien ab
+`isolate: false`). Dateien mit Modul-Mocks, Spies oder Quellimporten und Dateien ab
 zehn Sekunden Messzeit behalten einen eigenen Prozess und laufen zuerst.
 `shared-worker-setup.test-support.ts` leert vor jeder Datei das
 Plan-Gedächtnis. Neuer Modulzustand in KI oder Engine kann dort Dateien
@@ -100,7 +100,8 @@ und den Zustand zurücksetzen. Alle anderen Shards bleiben unverändert.
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
 einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.
 Die Zuordnung zum Quellpfad vererbt sich über die Importkette, etwa bei
-`vi`, Spies und nicht aufgelösten Modulpfaden. So ersetzen Mocks die
+`vi.mock`, Spies und nicht aufgelösten Modulpfaden; `vi.fn` und
+`vi.restoreAllMocks` allein ersetzen kein Modul. So ersetzen Mocks die
 Registry, die der geprüfte Code tatsächlich verwendet.
 `packages/ai/vitest.shards.mjs` ordnet geeignete Tests dem Projekt
 `bundled` zu. Das Projekt `source` führt die übrige reguläre Auswahl aus.
