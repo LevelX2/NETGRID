@@ -158,8 +158,21 @@ it("admits the real denial goal and natively trashes its active source with actu
       (a) => a.actionId === selected.actionId,
     )!;
     const credits = state.runner.credits;
+    const accessed = state.run?.accessedCardId;
+    const breach = state.run?.breach;
+    const deniesSource = next.type === "trash_accessed_card" && accessed === source;
+    if (deniesSource) {
+      const sourceRef = state.cardInstances[source]!.publicInstallation;
+      expect(sourceRef).toBeDefined();
+      expect(sourceRef).not.toBe(source);
+      expect(next.source).toBe(sourceRef);
+      expect(breach?.queue[breach.currentIndex]).toMatchObject({
+        cardInstanceId: source,
+        status: "accessed",
+      });
+    }
     state = apply(state, next, selected.selectedChoices);
-    if (next.type === "trash_accessed_card" && next.source === source) {
+    if (deniesSource) {
       expect(state.runner.credits).toBe(credits - 3);
       expect(state.corp.archives).toContain(source);
       trashed = true;
@@ -206,10 +219,14 @@ it("uses a known face-up target without learning concealed Archives identities",
   const archives = input.playerView.servers.find((s) => s.id === "archives")!.root;
   expect(archives.length).toBeLessThan(input.playerView.opponent.discardCount);
   const faceup = state.corp.archives[0]!;
-  expect(archives.filter((card) => card.known).map((card) => card.instanceId)).toEqual([faceup]);
-  expect(archives.find((card) => card.instanceId === faceup)?.definitionId).toBe(
-    state.cardInstances[faceup]!.definitionId,
-  );
+  // Only the single face-up Archives card has a public position; the
+  // concealed physical cards must not supply identifiers for this view.
+  const known = archives.filter((card) => card.known);
+  expect(known).toMatchObject([
+    { instanceId: "archives-1", definitionId: state.cardInstances[faceup]!.definitionId },
+  ]);
+  for (const id of state.corp.archives)
+    expect(archives.some((card) => card.instanceId === id)).toBe(false);
   for (const hidden of archives.filter((card) => !card.known))
     expect(hidden.definitionId).toBeUndefined();
   const fact = currentCorpDeckRecoveryImpact(input, visible);

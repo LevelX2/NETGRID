@@ -22,6 +22,7 @@ import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { simulationEngineRuntimeOptions } from "../../simulation/engine-selection";
 import { assertAiInputIsSideSafe } from "../../simulation/side-safe-input";
 import type { EconomyState } from "./economy-types";
+import { applyRecordedMeta846Action } from "../meta846-recorded-access.test-support";
 
 const fixture = JSON.parse(
   readFileSync(
@@ -55,22 +56,9 @@ function stateAt(scenario: (typeof fixture.scenarios)[number]) {
   };
   let state = createGame(options);
   let repeated = createGame(options);
-  for (const [side, actionId, selectedChoices] of scenario.commands) {
-    const action = {
-      matchId: state.matchId,
-      clientKnownStateVersion: state.stateVersion,
-      side,
-      actionId,
-      ...(selectedChoices ? { selectedChoices } : {}),
-    };
-    const result = applyAction(state, action, { publicEventsMode: "latest" });
-    const repeatedResult = applyAction(repeated, action, {
-      publicEventsMode: "latest",
-    });
-    if (!result.ok) throw Error(result.error.code);
-    if (!repeatedResult.ok) throw Error(repeatedResult.error.code);
-    state = result.state;
-    repeated = repeatedResult.state;
+  for (const [index, command] of scenario.commands.entries()) {
+    state = applyRecordedMeta846Action(state, command, "campaign", scenario, index);
+    repeated = applyRecordedMeta846Action(repeated, command, "campaign", scenario, index);
     expect(hashState(state)).toBe(hashState(repeated));
   }
   return state;

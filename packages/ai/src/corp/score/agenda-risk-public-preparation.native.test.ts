@@ -58,13 +58,18 @@ it.each([false, true])(
     const prepared = visibleRunnerHeapBreakerPreparations(input);
     const heapBreakerId = game.state.runner.heap.at(-1)!;
     expect(prepared.length > 0).toBe(recoveryInstalled);
-    if (recoveryInstalled)
-      expect(prepared.find((candidate) => candidate.card.instanceId === heapBreakerId)).toMatchObject({
-        card: { instanceId: heapBreakerId, definitionId: 233 },
+    if (recoveryInstalled) {
+      const heapRef = `heap-${game.state.runner.heap.indexOf(heapBreakerId) + 1}`;
+      expect(heapRef).not.toBe(heapBreakerId);
+      expect(input.playerView.opponent.discardCards?.find((card) => card.instanceId === heapRef))
+        .toMatchObject({ definitionId: 233, known: true });
+      expect(prepared.find((candidate) => candidate.card.instanceId === heapRef)).toMatchObject({
+        card: { instanceId: heapRef, definitionId: 233 },
         preparationClicks: 2,
         preparationCreditCost: 7,
         recoveryCount: 1,
       });
+    }
     const install = input.legalActions.find(
       (action) =>
         action.payload?.placement === "root" &&

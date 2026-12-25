@@ -153,9 +153,22 @@ it("targets the spent Interface for its visible collateral rather than paying fo
   const choice = enterInterfaceTrap(f.state, serverId);
   const selected = native(choice, "collateral");
   const options = choice.pendingChoice!.options;
+  const publicOptionFor = (physicalId: string) => {
+    expect(options.some((option) => option.value === physicalId)).toBe(true);
+    const ref = choice.cardInstances[physicalId]!.publicInstallation;
+    expect(ref).toBeDefined();
+    expect(ref).not.toBe(physicalId);
+    const optionId = `target_${ref}`;
+    expect(selected.input.playerView.pendingChoice?.options.find((option) => option.id === optionId))
+      .toMatchObject({ value: ref });
+    return optionId;
+  };
+  const interfaceOption = publicOptionFor(f.source);
+  const singleOption = publicOptionFor(deck);
+  expect(interfaceOption).not.toBe(singleOption);
   expect(selected.decision.selectedChoices).toMatchObject({
     choiceId: choice.pendingChoice!.choiceId,
-    selectedOptionIds: [options.find((o) => o.value === f.source)!.id],
+    selectedOptionIds: [interfaceOption],
   });
   const resolved = play(
     choice,
@@ -168,7 +181,7 @@ it("targets the spent Interface for its visible collateral rather than paying fo
   expect(resolved.runner.rig.hardware).toContain(survivor);
   const single = play(choice, selected.action, "single-trash", {
     choiceId: choice.pendingChoice!.choiceId,
-    selectedOptionIds: [options.find((o) => o.value === deck)!.id],
+    selectedOptionIds: [singleOption],
   });
   expect(single.runner.heap.filter((id) => !choice.runner.heap.includes(id))).toEqual([deck]);
   expect(single.runner.rig.hardware).toEqual(

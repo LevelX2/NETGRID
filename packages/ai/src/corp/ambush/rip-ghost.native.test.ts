@@ -38,8 +38,18 @@ it.each([false, true])(
       installedProgramTrash: 1,
       relevantVisibleTargetCount: targets.length,
     });
+    const targetRef = (physicalId: string) => {
+      const ref = state.cardInstances[physicalId]!.publicInstallation;
+      expect(ref).toBeDefined();
+      expect(ref).not.toBe(physicalId);
+      expect(input.playerView.opponent.rig?.find((card) => card.instanceId === ref))
+        .toMatchObject({ definitionId: state.cardInstances[physicalId]!.definitionId });
+      return ref!;
+    };
+    const refs = targets.map(targetRef);
+    expect(new Set(refs).size).toBe(targets.length);
     expect([...projection.counterQualifiedProgramTargetIds!].sort()).toEqual(
-      [...targets].sort(),
+      [...refs].sort(),
     );
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
@@ -55,10 +65,18 @@ it.each([false, true])(
     );
     expect(action?.type).toBe("resolve_choice");
     const target = multiple ? f.primary : f.utility;
-    const selectedOption = choice.options.find((o) => o.value === target)!;
+    const publicOptionFor = (physicalId: string) => {
+      expect(choice.options.some((option) => option.value === physicalId)).toBe(true);
+      const ref = targetRef(physicalId);
+      const optionId = `target_${ref}`;
+      expect(input.playerView.pendingChoice?.options.find((o) => o.id === optionId))
+        .toMatchObject({ value: ref });
+      return optionId;
+    };
+    const selectedOption = publicOptionFor(target);
     expect(decision.selectedChoices).toMatchObject({
       choiceId: choice.choiceId,
-      selectedOptionIds: [selectedOption.id],
+      selectedOptionIds: [selectedOption],
     });
     const transition = (selectedOptionIds: string[]) => {
       const result = applyAction(state, {
@@ -86,8 +104,9 @@ it.each([false, true])(
       state.runner.rig.programs.filter((id) => id !== target).sort(),
     );
     if (multiple) {
-      const alternativeOption = choice.options.find((o) => o.value === f.secondary)!;
-      const alternative = transition([alternativeOption.id]);
+      const alternativeOption = publicOptionFor(f.secondary);
+      expect(alternativeOption).not.toBe(selectedOption);
+      const alternative = transition([alternativeOption]);
       expect(alternative.runner.heap.filter((id) => !state.runner.heap.includes(id))).toEqual([f.secondary]);
       expect(alternative.runner.rig.programs).toContain(f.primary);
       expect(applied.runner.rig.programs).toContain(f.secondary);
