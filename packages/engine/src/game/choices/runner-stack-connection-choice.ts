@@ -1,3 +1,4 @@
+import { deckSearchOrder } from "../hidden-zone/deck-search-order";
 import { isPlayedRunnerPrepSource } from "../../mechanics/played-runner-prep-source";
 import type {
   CardDefinitionId,
@@ -75,7 +76,7 @@ export function startRunnerTemporaryConnectionChoice(
     kind: "select_cards",
     presentationKey: "runner_temporary_connection_search",
     prompt: "Kontakt aus dem Stack für diesen Zug wählen",
-    options: ids.map((id) => ({
+    options: deckSearchOrder(state, ids).map((id) => ({
       id: `card_${id}`,
       value: id,
       label: definitionFor(state, id).title,

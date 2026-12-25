@@ -1,3 +1,4 @@
+import { playerOutput } from "../../test-fixtures/hidden-information-twin";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -1047,15 +1048,23 @@ describe("V1.7.1 Mechanikpaket E", () => {
     const templeId = moveRunnerCardToGrip(state, 326);
     const selectedProgram = putRunnerCardOnTopOfStack(state, 248);
     const randomBefore = state.randomDrawRecords.length;
-
-    state = apply(
-      state,
+    const original = [...state.runner.stack];
+    const reversed = structuredClone(state);
+    reversed.runner.stack.reverse();
+    const search = (position: typeof state) => apply(
+      position,
       "runner",
       (action) =>
         action.type === "play_event" &&
         String(action.payload?.cardId) === templeId &&
-        sourceDefinition(state, action) === 326,
+        sourceDefinition(position, action) === 326,
     );
+    state = search(state);
+    const other = search(reversed);
+    expect(state.runner.stack).toEqual(original);
+    expect(other.runner.stack).toEqual([...original].reverse());
+    expect(playerOutput(other, "runner")).toEqual(playerOutput(state, "runner"));
+    expect(state.pendingChoice?.options.map((o) => o.value).sort()).toEqual([...original].sort());
     expect(
       state.pendingChoice?.source.startsWith("p3_37.search_stack_to_grip"),
     ).toBe(true);
