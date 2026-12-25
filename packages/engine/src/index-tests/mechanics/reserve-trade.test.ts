@@ -66,11 +66,31 @@ describe("next-turn reserve trade", () => {
         f.source,
       );
       expect(state.cardInstances[f.target]!.rezzed).toBe(false);
+      const reservePosition = state.specialZones!.setAside.indexOf(f.target);
+      expect(reservePosition).toBeGreaterThanOrEqual(0);
+      const sourceRef = state.cardInstances[f.source]!.publicInstallation;
+      expect(sourceRef).toMatch(/^installed-position-v2:\d+$/);
+      const corpView = getPlayerView(state, "corp");
       expect(
-        getPlayerView(state, "corp").specialZones?.setAside.find(
+        corpView.specialZones?.setAside.find(
+          (c) => c.instanceId === `hs${reservePosition.toString(36)}`,
+        ),
+      ).toMatchObject({
+        known: true,
+        definitionId: 351,
+        rezzed: false,
+        programReserve: { sourceCardId: sourceRef },
+      });
+      expect(
+        getPlayerView(state, "runner").specialZones?.setAside.find(
           (c) => c.instanceId === f.target,
-        )?.known,
-      ).toBe(true);
+        ),
+      ).toMatchObject({
+        known: true,
+        definitionId: 351,
+        programReserve: { sourceCardId: f.source },
+      });
+      expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(f.target));
       expect(
         getLegalActions(state, "runner").filter((a) => a.source === f.source),
       ).toHaveLength(0);

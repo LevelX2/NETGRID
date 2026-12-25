@@ -51,11 +51,18 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
     expect(f.installedState.runner.memoryUsed).toBe(2);
     let state = f.state;
     for (const outside of [0, 1, 2]) {
+      const encounteredId = state.run!.encounteredIceId!;
+      const iceRef = state.cardInstances[encounteredId]!.publicInstallation;
+      expect(iceRef).toMatch(/^installed-position-v2:\d+$/);
       const view = getPlayerView(state, "runner"),
         ice = view.servers
           .find((s) => s.id === "hq")!
-          .ice.find((c) => c.instanceId === state.run!.encounteredIceId)!,
+          .ice.find((c) => c.instanceId === iceRef)!,
         program = view.own.rig!.find((c) => c.instanceId === breaker)!;
+      expect(view.run?.encounteredIce?.instanceId).toBe(iceRef);
+      expect(ice).toMatchObject({ known: true, definitionId: 491 });
+      expect(ice.effectiveRunQuote?.iceInstanceId).toBe(iceRef);
+      expect(JSON.stringify(view)).not.toContain(JSON.stringify(encounteredId));
       expect(ice.effectiveRunQuote?.iceGeometry).toEqual({
         kind: "installed",
         outerIceCount: outside,
