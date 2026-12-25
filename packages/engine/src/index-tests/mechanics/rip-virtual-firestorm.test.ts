@@ -14,6 +14,7 @@ import {
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { firestorm, firestormEncounter } from "../../../../../tests/cards/virtual-firestorm/fixture";
 import { removeFromAllZones } from "../../game/state/zone-mutation";
+import { publicInstallationOf } from "../../game/state/public-installation";
 
 it.each(
   [false, true].flatMap((temporary) =>
@@ -57,10 +58,21 @@ it.each(
       minSelections: quantity,
       maxSelections: quantity,
     });
-    expect(choice.options.map((o) => o.value).sort()).toEqual([...encounter.runner.rig.programs].sort());
-    expect(opening.runner.rig.programs).toEqual(encounter.runner.rig.programs);
+    const nativeTargets = encounter.runner.rig.programs;
+    expect(opening.pendingChoice!.options.map((o) => o.value).sort()).toEqual([...nativeTargets].sort());
+    expect(opening.runner.rig.programs).toEqual(nativeTargets);
+    const targetByReference = new Map<string, string>(
+      nativeTargets.map((id) => [publicInstallationOf(opening, id), id] as const),
+    );
+    expect(targetByReference.size).toBe(nativeTargets.length);
+    for (const reference of targetByReference.keys())
+      expect(nativeTargets).not.toContain(reference);
+    expect(choice.options.map((o) => o.value).sort()).toEqual([...targetByReference.keys()].sort());
+    const breakerReferences = [breaker, secondBreaker].map((id) =>
+      publicInstallationOf(opening, id),
+    );
     const names = choice.options
-      .filter((o) => o.value === breaker || o.value === secondBreaker)
+      .filter((o) => breakerReferences.some((reference) => o.value === reference))
       .map((o) => o.label);
     expect(names).toHaveLength(2);
     expect(new Set(names).size).toBe(1);
@@ -83,7 +95,14 @@ it.each(
         },
       });
       if (!("action" in binding)) throw Error(binding.errorCode);
-      const selectedIds = selected.map((option) => String(option.value));
+      const selectedIds = selected.map((option) => {
+        if (typeof option.value !== "string")
+          throw Error("Selected public installation must be a string");
+        const target = targetByReference.get(option.value);
+        if (!target)
+          throw Error("Missing native target for selected public installation");
+        return target;
+      });
       const removed = structuredClone(opening);
       removeFromAllZones(removed, selectedIds[0]!);
       expect(applyAction(removed, binding.action).ok).toBe(false);
