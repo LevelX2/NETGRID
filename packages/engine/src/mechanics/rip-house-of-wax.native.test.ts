@@ -29,10 +29,24 @@ describe("RIP-C023 House of Wax", () => {
         definitionId: wax,
         strength: 0,
       });
+      let encounterRef: string | undefined;
+      if (temporary) {
+        const slot = f.encounter.specialZones!.setAside.indexOf(f.ice);
+        expect(slot).toBeGreaterThanOrEqual(0);
+        encounterRef = `hs${slot.toString(36)}`;
+      } else {
+        encounterRef = f.encounter.cardInstances[f.ice]!.publicInstallation;
+      }
+      expect(encounterRef).toBeDefined();
+      expect(encounterRef).not.toBe(f.ice);
+      expect(getPlayerView(f.encounter, "runner").run?.encounteredIce).toMatchObject(
+        { instanceId: encounterRef, definitionId: wax, strength: 0 },
+      );
       const copied = applyChoice(f.encounter, "corp", offer.id);
       expect(copied.corp.credits).toBe(0);
+      expect(copied.run?.encounteredIceId).toBe(f.ice);
       expect(getPlayerView(copied, "runner").run?.encounteredIce).toMatchObject(
-        { instanceId: f.ice, definitionId: wax, strength: 5 },
+        { instanceId: encounterRef, definitionId: wax, strength: 5 },
       );
       expect(copied.cardInstances[f.copyTarget]!.strengthModifier).toBe(0);
       const after = apply(copied, "runner", (a) => a.type === "continue_run");

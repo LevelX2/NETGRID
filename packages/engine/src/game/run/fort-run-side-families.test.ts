@@ -420,9 +420,13 @@ describe("fort run side families", () => {
       selectedChoices: { choiceId: state.pendingChoice!.choiceId, selectedOptionIds: ["rez_trash_worm"] },
     }).ok).toBe(false);
     expect(hashState(state)).toBe(locked);
+    const revealedRef = state.cardInstances[aardvark]!.publicInstallation;
+    expect(revealedRef).toBeDefined();
+    expect(revealedRef).not.toBe(state.cardInstances[decoy]!.publicInstallation);
     state = applyChoice(state, "corp", "rez_trash_worm");
     expect(state.runner.heap).toContain(worm);
-    expect(rootView("runner", "r1")).toMatchObject({ known: true, definitionId: 561, instanceId: aardvark });
+    expect(rootView("runner", "r1")).toMatchObject({ known: true, definitionId: 561, instanceId: revealedRef });
+    expect(rootView("runner", "r1").instanceId).not.toBe(aardvark);
     expect(rootView("runner", "r2").known).toBe(false);
     expect(rootView("runner", "r2").definitionId).toBeUndefined();
     expect(state.cardInstances[decoy]!.rezzed).toBe(false);

@@ -119,6 +119,10 @@ it("follows the current fort, including ice moved into or out of R&D without rev
   expect(currentEffectiveIceStrength(state, f.concealed)).toBe(
     baseConcealed - 2,
   );
+  const enteringRef = state.cardInstances[f.offsite]!.publicInstallation;
+  expect(enteringRef).toBeDefined();
+  expect(enteringRef).not.toBe(f.offsite);
+  expect(enteringRef).not.toBe(state.cardInstances[f.rd]!.publicInstallation);
   rd.ice = rd.ice.filter((id) => id !== f.rd).concat(f.offsite);
   remote.ice = remote.ice.filter((id) => id !== f.offsite).concat(f.rd);
   state.cardInstances[f.rd]!.zone = {
@@ -134,7 +138,7 @@ it("follows the current fort, including ice moved into or out of R&D without rev
   expect(currentEffectiveIceStrength(state, f.rd)).toBe(baseRd);
   expect(currentEffectiveIceStrength(state, f.offsite)).toBe(baseOther - 2);
   expect(
-    rdView(state, "runner").ice.find((card) => card.instanceId === f.offsite)
+    rdView(state, "runner").ice.find((card) => card.instanceId === enteringRef)
       ?.effectiveRunQuote?.effectiveStrength,
   ).toBe(baseOther - 2);
   expect(

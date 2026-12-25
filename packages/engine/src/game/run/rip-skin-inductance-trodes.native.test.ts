@@ -52,10 +52,13 @@ it("installs, pays exactly one action and trashes the source; its quote reveals 
   );
   expect(active.run?.attackedServerId).toBe("rd");
   expect(active.run?.encounteredIceId).toBe(f.ap);
+  const apRef = active.cardInstances[f.ap]!.publicInstallation;
+  expect(apRef).toBeDefined();
+  expect(apRef).not.toBe(f.ap);
   for (const side of ["runner", "corp"] as const) {
     const known = getPlayerView(active, side)
       .servers.find((s) => s.id === "rd")!
-      .ice.find((i) => i.instanceId === f.ap)!;
+      .ice.find((i) => i.instanceId === (side === "runner" ? apRef : f.ap))!;
     expect(known.effectiveRunQuote?.subroutines).toEqual([]);
     expect(known.strength).toBe(5);
   }
