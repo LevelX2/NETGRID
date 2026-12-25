@@ -66,6 +66,9 @@ test("existing players can confirm an address in their own session", async ({
   ]);
 });
 
+// The standalone login page chooses its language from the browser.
+test.use({ locale: "de-DE" });
+
 const assets = new URL("../../scripts/linux/private-access/", import.meta.url);
 
 for (const mode of ["optional", "required", "off"]) {

@@ -124,6 +124,12 @@ Nur für eine ausdrücklich beauftragte Hörprüfung kann der einzelne Lauf
 mit `NETGRID_E2E_AUDIO=1` gestartet werden. Systemlautstärke und persönliche
 Spieleinstellungen bleiben unverändert.
 
+Der Audio-Optionstest beobachtet die an echte Ausgangsknoten übergebenen
+Befehle zur Pegeleinstellung und führt sie unverändert aus. Er prüft dieselben
+Regler und Stummschaltungen zusätzlich bei angehaltenem AudioContext.
+Ein punktueller Wert von `AudioParam.value` hängt vom Fortschritt der
+Audioverarbeitung ab und ist für diesen stummen CI-Nachweis ungeeignet.
+
 ## Temporäre SQLite- und Testpfade
 
 Mit lokaler [Arbeitsverzeichnis-Konfiguration](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)

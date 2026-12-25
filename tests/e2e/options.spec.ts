@@ -193,12 +193,26 @@ test("Nur Admins sehen beide KI-Diagnoseoptionen auf demselben Gerät", async ({
 test("Tonspuren, Probehören, Stummschaltung und gespeicherte Pegel", async ({
   page,
 }) => {
-  // Observe the actual Web Audio output buses in the muted test browser.
+  // Observe automation on the actual output buses. AudioParam.value depends on
+  // the audio rendering clock, which can stop on a headless CI audio backend.
   await page.addInitScript(() => {
     const buses: GainNode[] = [];
+    const scheduled = new Map<AudioParam, number>();
     const original = AudioContext.prototype.createGain;
     AudioContext.prototype.createGain = function () {
       const node = original.call(this);
+      const observe = <Args extends number[]>(
+        method: (...args: Args) => AudioParam,
+      ) =>
+        new Proxy(method, {
+          apply(target, receiver, args) {
+            const result = Reflect.apply(target, receiver, args);
+            scheduled.set(node.gain, args[0]);
+            return result;
+          },
+        });
+      node.gain.setValueAtTime = observe(node.gain.setValueAtTime);
+      node.gain.setTargetAtTime = observe(node.gain.setTargetAtTime);
       const connect = node.connect.bind(node);
       node.connect = new Proxy(connect, {
         apply(target, receiver, args) {
@@ -208,10 +222,24 @@ test("Tonspuren, Probehören, Stummschaltung und gespeicherte Pegel", async ({
       });
       return node;
     };
+    Object.defineProperty(window, "suspendOptionAudio", {
+      value: async () => {
+        const contexts = [...new Set(buses.map((node) => node.context))];
+        if (!contexts.every((context) => context instanceof AudioContext))
+          throw new Error("Output bus is not using a live AudioContext");
+        await Promise.all(contexts.map((context) => context.suspend()));
+        return contexts.map((context) => context.state);
+      },
+    });
     Object.defineProperty(window, "optionGains", {
       get: () =>
         buses
-          .map((node) => Math.round(node.gain.value * 1000))
+          .map((node) => {
+            const value = scheduled.get(node.gain);
+            if (value === undefined)
+              throw new Error("Output bus has no gain automation");
+            return Math.round(value * 1000);
+          })
           .sort((a, b) => a - b),
     });
   });
@@ -235,6 +263,14 @@ test("Tonspuren, Probehören, Stummschaltung und gespeicherte Pegel", async ({
   const previews = area.locator(".previewAudio");
   for (const button of await previews.all()) await button.click();
   await expect.poll(gains).toEqual([100, 150, 200, 350]);
+  // Controls must also schedule the right levels while the render clock is stopped.
+  expect(
+    await page.evaluate(() =>
+      (window as unknown as {
+        suspendOptionAudio(): Promise<string[]>;
+      }).suspendOptionAudio(),
+    ),
+  ).toEqual(["suspended"]);
   await sliders.first().fill("100");
   await expect.poll(gains).toEqual([200, 300, 400, 700]);
   await sliders.nth(2).press("Home");
