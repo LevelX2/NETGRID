@@ -1,6 +1,7 @@
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import type { CardInstance } from "@netgrid/shared";
 import { expect, it } from "vitest";
+import { settlePublicInstallations } from "../../engine/src/game/state/public-installation";
 import { aiInput } from "./semantic-ai-runtime-cutover.test-support";
 import { bindPublicBoardStealQuoteCompanion } from "./public-board-steal-quotes.test-support";
 
@@ -41,8 +42,9 @@ it.each([
       rezzed,
       rezzed,
     );
-    state.cardInstances["agenda"] = instance(
-      "agenda",
+    const agendaId = "fixture-public-agenda-id";
+    state.cardInstances[agendaId] = instance(
+      agendaId,
       62,
       known,
       false,
@@ -52,11 +54,11 @@ it.each([
       kind: "remote",
       label: "Remote 1",
       ice: [],
-      root: ["public-tax", "agenda"],
+      root: ["public-tax", agendaId],
     });
     if (archived) {
       state.corp.servers.find((server) => server.id === "r1")!.root = [
-        "agenda",
+        agendaId,
       ];
       state.corp.archives.push("public-tax");
       state.cardInstances["public-tax"]!.zone = {
@@ -64,6 +66,10 @@ it.each([
         zone: "archives",
       };
     }
+    settlePublicInstallations(state);
+    const agendaRef = state.cardInstances[agendaId]!.publicInstallation;
+    expect(agendaRef).toBeDefined();
+    expect(agendaRef).not.toBe(agendaId);
     const view = getPlayerView(state, "runner");
     const native = {
       ...aiInput("runner", view.legalActions),
@@ -74,10 +80,17 @@ it.each([
       (server) => server.id === "r1",
     )!;
     expect(before.runnerAgendaStealCostQuote?.minimumCreditCost).toBe(minimum);
-    expect(
-      before.root.find((card) => card.instanceId === "agenda")
-        ?.effectiveStealCostQuote?.creditCost,
-    ).toBe(agenda);
+    const agendaIndex = state.corp.servers.find((server) => server.id === "r1")!.root.indexOf(agendaId);
+    const projectedAgenda = before.root[agendaIndex];
+    expect(projectedAgenda).toMatchObject({ known });
+    expect(projectedAgenda?.instanceId).not.toBe(agendaId);
+    if (known) {
+      expect(projectedAgenda).toMatchObject({ instanceId: agendaRef, definitionId: 62 });
+      expect(projectedAgenda?.effectiveStealCostQuote).toMatchObject({ agendaInstanceId: agendaRef, creditCost: agenda });
+    } else {
+      expect(projectedAgenda?.definitionId).toBeUndefined();
+      expect(projectedAgenda?.effectiveStealCostQuote).toBeUndefined();
+    }
     const companion = structuredClone(native);
     for (const server of companion.playerView.servers) {
       delete server.runnerAgendaStealCostQuote;

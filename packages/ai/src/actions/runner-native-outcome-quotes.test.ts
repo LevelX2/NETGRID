@@ -81,8 +81,14 @@ it.each([
   "shares current native program-preservation binding: %s",
   (variant) => {
     const state = encounter([224]);
-    const p = params(state),
+    const encountered = state.run!.encounteredIceId!;
+    const publicRef = state.cardInstances[encountered]!.publicInstallation;
+    expect(publicRef).toBeDefined();
+    expect(publicRef).not.toBe(encountered);
+    // AI receives the actor-side projection, not the native internal offers.
+    const p = params(state, getPlayerView(state, "runner").legalActions),
       input = buildAiDecisionInputDto(p);
+    expect(input.playerView.run?.encounteredIce?.instanceId).toBe(publicRef);
     const action = structuredClone(
       input.legalActions.find(
         (a) => a.runnerProgramPreservationQuote?.payment === 0,
@@ -90,6 +96,7 @@ it.each([
     );
     const q = action.runnerProgramPreservationQuote!;
     if (!q.complete) throw Error(q.reason);
+    expect(q.sourceCardInstanceId).toBe(publicRef);
     if (variant === "state") q.stateVersion++;
     if (variant === "action") q.actionId += "_foreign";
     if (variant === "source") q.sourceCardInstanceId += "_foreign";
