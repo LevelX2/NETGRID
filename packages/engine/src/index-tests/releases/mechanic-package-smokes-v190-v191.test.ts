@@ -310,10 +310,16 @@ describe("V1.9.0 Mechanikpaket I", () => {
           state.cardInstances[id]?.definitionId ===
           217,
       );
-      expect(bartmossId).toBeDefined();
-      expect(getPlayerView(state, "runner").run).not.toHaveProperty(
-        "postPassTrashCheckUsedBreakerIdsThisEncounter",
-      );
+      if (!bartmossId) throw new Error("Missing installed Bartmoss");
+      const bartmossRef = state.cardInstances[bartmossId]?.publicInstallation;
+      const encounterBefore = structuredClone(state);
+      const replayStart = state.eventLog.length;
+      expect(bartmossRef).toMatch(/^installed-position-v2:\d+$/);
+      for (const side of ["runner", "corp"] as const) {
+        expect(getPlayerView(state, side).run).not.toHaveProperty(
+          "postPassTrashCheckUsedBreakerIdsThisEncounter",
+        );
+      }
       state = apply(
         state,
         "runner",
@@ -335,13 +341,46 @@ describe("V1.9.0 Mechanikpaket I", () => {
           action.type === "break_subroutine" &&
           String(action.payload?.breakerId) === bartmossId,
       );
+      const pumpReceipts = state.eventLog.filter(
+        (event) => event.publicPayload.actionType === "pump_breaker",
+      );
+      expect(pumpReceipts).toHaveLength(2);
+      for (const [index, receipt] of pumpReceipts.entries()) {
+        expect(receipt.publicPayload).toMatchObject({
+          pumpBreakerId: bartmossRef,
+          pumpStrengthAmount: 1,
+          pumpBreakerCreditCost: 1,
+          breakerStrengthAfter: index + 1,
+        });
+      }
       const beforeProjection = hashState(state);
       for (const side of ["runner", "corp"] as const) {
         const view = getPlayerView(state, side);
+        const breakerRef = side === "runner" ? bartmossId : bartmossRef;
+        const rig = side === "runner" ? view.own.rig : view.opponent.rig;
+        expect(rig?.find((card) => card.instanceId === breakerRef)).toMatchObject({
+          definitionId: 217,
+        });
         expect(view.run).toHaveProperty(
           "postPassTrashCheckUsedBreakerIdsThisEncounter",
-          [bartmossId],
+          [breakerRef],
         );
+        const projectedPumps = view.publicEvents.filter(
+          (event) => event.publicPayload.actionType === "pump_breaker",
+        );
+        expect(projectedPumps.map((event) => event.eventId)).toEqual(
+          pumpReceipts.map((event) => event.eventId),
+        );
+        for (const [index, receipt] of projectedPumps.entries()) {
+          expect(receipt.publicPayload).toMatchObject({
+            pumpBreakerId: breakerRef,
+            pumpStrengthAmount: 1,
+            pumpBreakerCreditCost: 1,
+            breakerStrengthAfter: index + 1,
+          });
+        }
+        if (side === "corp")
+          expect(JSON.stringify(view)).not.toContain(`"${bartmossId}"`);
         expect(view.opponent).not.toHaveProperty("gripOrHq");
       }
       expect(hashState(state)).toBe(beforeProjection);
@@ -350,18 +389,21 @@ describe("V1.9.0 Mechanikpaket I", () => {
         "runner",
         (action) => action.type === "continue_run",
       );
-      expect(getPlayerView(state, "runner").run).not.toHaveProperty(
-        "postPassTrashCheckUsedBreakerIdsThisEncounter",
-      );
+      for (const side of ["runner", "corp"] as const) {
+        expect(getPlayerView(state, side).run).not.toHaveProperty(
+          "postPassTrashCheckUsedBreakerIdsThisEncounter",
+        );
+      }
       const dieRecord = state.randomDrawRecords.find((record) =>
         record.purpose[0] === RandomPurposeCode.PostEncounterDie &&
         record.purpose[1] === 217,
       );
       expect(dieRecord).toBeDefined();
       const die = dieRecord ? Math.floor(dieRecord.value * 6) + 1 : 0;
-      const stillInstalled = bartmossId
-        ? state.runner.rig.programs.includes(bartmossId)
-        : false;
+      const stillInstalled = state.runner.rig.programs.includes(bartmossId);
+      const replay = replayEvents(encounterBefore, state.eventLog.slice(replayStart));
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(state));
       if (die === 1) {
         expect(stillInstalled).toBe(false);
         foundTrash = true;

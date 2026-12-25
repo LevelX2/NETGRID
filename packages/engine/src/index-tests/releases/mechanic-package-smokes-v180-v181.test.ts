@@ -885,16 +885,26 @@ describe("V1.8.1 Mechanikpaket H", () => {
     );
     state = apply(state, "runner", (action) => action.type === "continue_run");
     state = continueRunThroughMovementWindow(state);
+    const iceRef = state.cardInstances[iceId]?.publicInstallation;
+    expect(iceRef).toMatch(/^installed-position-v2:\d+$/);
     const strengthBeforePattelCounter = getPlayerView(state, "runner")
       .servers.find((server) => server.id === "rd")
-      ?.ice.find((ice) => ice.instanceId === iceId)?.strength;
+      ?.ice.find((ice) => ice.instanceId === iceRef)?.strength;
+    expect(strengthBeforePattelCounter).toBeTypeOf("number");
     state = apply(state, "runner", (action) => action.type === "access_card");
     expect(state.cardInstances[iceId]?.counters?.pattel).toBe(1);
     expect(state.cardInstances[iceId]?.counters?.virus).toBeUndefined();
     expect(state.poxCountersByServer?.rd).toBe(1);
     const visibleIce = getPlayerView(state, "runner")
       .servers.find((server) => server.id === "rd")
-      ?.ice.find((ice) => ice.instanceId === iceId);
+      ?.ice.find((ice) => ice.instanceId === iceRef);
+    expect(visibleIce).toMatchObject({ definitionId: 491, rezzed: true });
+    expect(state.cardInstances[iceId]?.publicInstallation).toBe(iceRef);
+    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(`"${iceId}"`);
+    expect(
+      getPlayerView(state, "corp").servers.find((server) => server.id === "rd")
+        ?.ice.find((ice) => ice.instanceId === iceId),
+    ).toMatchObject({ definitionId: 491, strength: visibleIce?.strength });
     expect(visibleIce?.counterDisplays).toContainEqual({
       id: "pattel",
       amount: 1,
@@ -905,7 +915,7 @@ describe("V1.8.1 Mechanikpaket H", () => {
       usageHint: "status_marker",
     });
     expect(visibleIce?.strength).toBe(
-      Math.max(0, (strengthBeforePattelCounter ?? 0) - 1),
+      Math.max(0, strengthBeforePattelCounter! - 1),
     );
 
     state = apply(state, "runner", (action) => action.type === "end_turn");
@@ -922,6 +932,10 @@ describe("V1.8.1 Mechanikpaket H", () => {
     );
     expect(state.cardInstances[iceId]?.counters?.pattel ?? 0).toBe(0);
     expect(state.poxCountersByServer?.rd ?? 0).toBe(0);
+    const purgedIce = getPlayerView(state, "runner").servers
+      .find((server) => server.id === "rd")?.ice.find((ice) => ice.instanceId === iceRef);
+    expect(purgedIce).toMatchObject({ definitionId: 491, strength: strengthBeforePattelCounter });
+    expect(purgedIce?.counterDisplays?.some((counter) => counter.id === "pattel") ?? false).toBe(false);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       purgedCounterType: "virus",
     });
@@ -1255,16 +1269,20 @@ describe("V1.8.1 Mechanikpaket H", () => {
         action.payload?.selectedServerId === "rd",
     );
     expect(state.cardInstances[restrictiveCardId]?.selectedServerId).toBe("rd");
+    const restrictiveRef = state.cardInstances[restrictiveCardId]?.publicInstallation;
+    expect(restrictiveRef).toMatch(/^installed-position-v2:\d+$/);
+    const corpView = getPlayerView(state, "corp");
+    expect(JSON.stringify(corpView)).not.toContain(`"${restrictiveCardId}"`);
     expect(
       getPlayerView(state, "runner").own.rig?.find(
         (card) => card.instanceId === restrictiveCardId,
       ),
     ).toMatchObject({ selectedServerId: "rd", selectedServerLabel: "R&D" });
     expect(
-      getPlayerView(state, "corp").opponent.rig?.find(
-        (card) => card.instanceId === restrictiveCardId,
+      corpView.opponent.rig?.find(
+        (card) => card.instanceId === restrictiveRef,
       ),
-    ).toMatchObject({ selectedServerId: "rd", selectedServerLabel: "R&D" });
+    ).toMatchObject({ definitionId: 385, selectedServerId: "rd", selectedServerLabel: "R&D" });
     expect(
       getPlayerView(state, "runner").servers.find(
         (server) => server.id === "rd",
@@ -1291,7 +1309,7 @@ describe("V1.8.1 Mechanikpaket H", () => {
         operation: "increase",
         amount: 2,
         targetServerId: "rd",
-        sourceCardInstanceId: restrictiveCardId,
+        sourceCardInstanceId: restrictiveRef,
         sourceTitle: "Restrictive Net Zoning",
         sourceSide: "runner",
       }),

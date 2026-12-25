@@ -1628,7 +1628,20 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
         }),
       ],
     });
-    const runnerSpyServerView = getPlayerView(state, "runner").servers.find(
+    const iceRef = state.cardInstances[iceId]?.publicInstallation;
+    const rootRef = state.cardInstances[rootId]?.publicInstallation;
+    expect(iceRef).toMatch(/^installed-position-v2:\d+$/);
+    expect(rootRef).toMatch(/^installed-position-v2:\d+$/);
+    expect(iceRef).not.toBe(rootRef);
+    const runnerSpyView = getPlayerView(state, "runner");
+    expect(JSON.stringify(runnerSpyView)).not.toContain(`"${iceId}"`);
+    expect(JSON.stringify(runnerSpyView)).not.toContain(`"${rootId}"`);
+    const ownerServer = getPlayerView(state, "corp").servers.find(
+      (server) => server.id === "r1",
+    );
+    expect(ownerServer?.ice[0]?.instanceId).toBe(iceId);
+    expect(ownerServer?.root[0]?.instanceId).toBe(rootId);
+    const runnerSpyServerView = runnerSpyView.servers.find(
       (server) => server.id === "r1",
     );
     expect(runnerSpyServerView?.counterDisplays).toContainEqual({
@@ -1641,18 +1654,20 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
       usageHint: "status_marker",
     });
     expect(
-      runnerSpyServerView?.ice.find((card) => card.instanceId === iceId),
+      runnerSpyServerView?.ice.find((card) => card.instanceId === iceRef),
     ).toMatchObject({
       known: true,
       rezzed: false,
       title: "Simple Barrier ICE",
+      definitionId: 589,
     });
     expect(
-      runnerSpyServerView?.root.find((card) => card.instanceId === rootId),
+      runnerSpyServerView?.root.find((card) => card.instanceId === rootRef),
     ).toMatchObject({
       known: true,
       rezzed: false,
       title: "Simple Economy Asset",
+      definitionId: 594,
     });
 
     state = apply(state, "runner", (action) => action.type === "access_card");
@@ -1708,9 +1723,20 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
       "runner",
     ).servers.find((server) => server.id === "r1");
     expect(runnerAfterRemovalServerView?.counterDisplays).toBeUndefined();
+    const fortAfter = state.corp.servers.find((server) => server.id === "r1");
+    expect(fortAfter?.ice[0]).toBe(iceId);
+    expect(fortAfter?.root[0]).toBe(rootId);
+    expect(state.cardInstances[iceId]?.publicInstallation).toBe(iceRef);
+    expect(state.cardInstances[rootId]?.publicInstallation).toBe(rootRef);
+    const hiddenIce = runnerAfterRemovalServerView?.ice.find((card) => card.instanceId === "hr1.i0");
+    const hiddenRoot = runnerAfterRemovalServerView?.root.find((card) => card.instanceId === "hr1.r0");
+    expect(hiddenIce?.definitionId).toBeUndefined();
+    expect(hiddenRoot?.definitionId).toBeUndefined();
+    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(`"${iceId}"`);
+    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(`"${rootId}"`);
     expect(
       runnerAfterRemovalServerView?.ice.find(
-        (card) => card.instanceId !== undefined,
+        (card) => card.instanceId === "hr1.i0",
       ),
     ).toMatchObject({
       known: false,
@@ -1718,7 +1744,7 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
     });
     expect(
       runnerAfterRemovalServerView?.root.find(
-        (card) => card.instanceId !== undefined,
+        (card) => card.instanceId === "hr1.r0",
       ),
     ).toMatchObject({
       known: false,
