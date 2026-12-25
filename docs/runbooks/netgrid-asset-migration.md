@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–5 lokal in `main` · Schritt 6 lokal abgenommen im eigenen Worktree · Auslieferung weiterhin aus Git
+Stand 25.12.2026 · Schritte 1–6 lokal in `main` · Schritt 7 in Vorbereitung · Auslieferung weiterhin aus Git
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -14,8 +14,9 @@ OneDrive-Rücksicherung bleibt auf den Ausgangsstand `75aaca6038` bezogen.
 Die [lokale Synchronisierung und Prüfung](card-asset-sync-local.md)
 wurde auf Basis `3b709bb055` unter Windows auf NTFS abgenommen.
 Die [Verbraucheranbindung](card-asset-workspaces.md) ist unter Windows lokal abgenommen,
-einschließlich automatischer Illustrationsentwürfe. Die lokale Integration
-von Schritt 6 nach `main` und die Veröffentlichung in Schritt 7 stehen aus.
+einschließlich automatischer Illustrationsentwürfe. Schritt 6 wurde mit
+`9e36c702f8` konfliktfrei nach `main` übernommen. Schritt 7 bereitet die
+getrennte Veröffentlichung vor.
 
 Für den Spielbetrieb wird ausschließlich die aktuelle Fassung bereitgestellt.
 Die [Regel für Basis und Deltas](../architecture/card-images/netgrid-asset-management.md#größe-und-aufbewahrung)
@@ -350,6 +351,38 @@ nicht. Der neue Pfad funktioniert in einem isolierten Checkout ohne lokale
 Altbilder. Änderungen lassen sich vor jeder Veröffentlichung prüfen.
 
 ### 7. Veröffentlichung getrennt vorbereiten
+
+**Lokale Vorbereitung vom 25.12.2026.** Auf dem integrierten Stand
+`9e36c702f846df0cdb8b4364aad30bc89360915c` wurden beide Bestände erneut
+mit dem Paketgenerator geprüft. Die 2.930 Spielbindungen und 983
+Produktionsbindungen enthalten keine neuen Bildhashes. Beide neuen
+Draft-Indizes verwenden die vorhandenen drei ZIP-Dateien weiter und
+erzeugen null neue Archive. Der lokale Stand liegt unter
+`output/asset-pilot-dot/publication-prep-9e36c702f8/`.
+
+Das Spiel-ZIP umfasst 1.599.264.444 Byte. Die Produktions-ZIPs umfassen
+2.147.385.605 und 583.279.709 Byte. Alle Dateien bleiben strikt unter
+2 GiB. Ein neuer Softwarecommit allein begründet keinen Archiv-Neubau.
+Die Draft-Indizes enthalten weiterhin die bisherigen lokalen
+Repository-/Tag-Platzhalter. Der Übergang zu echten, geprüften
+Release-Bezügen ist Teil des
+[P2-Auftrags für Dot](https://chatgpt.com/space/page_3720dcdb3d908191b4b9fcd2fdc7caba).
+
+Die bestehende geprüfte OneDrive-Sicherung deckt die unveränderten
+3.913 Bildbindungen ab. Für die zusätzliche private Kopie der drei ZIPs,
+vier Indizes, Vorbereitungsliste und Sicherungsliste hat der Betreiber
+am 25.12.2026 neun Dateien mit insgesamt 4.336.806.824 Byte ausdrücklich
+freigegeben. Der neue Ordner unter dem privaten Sicherungsstamm heißt
+`2026-12-25_9e36c702f8-asset-packages`. Hashabgleich, Cloudstatus und
+Rücksicherungsnachweis werden getrennt geführt. Ein lokaler Dateibestand
+allein bestätigt keinen abgeschlossenen Cloud-Upload.
+
+Der GitHub-Metadatenabruf von `LevelX2/NETGRID-Assets` meldete am
+25.12.2026 404. Daraus folgt keine gesicherte Aussage über Existenz
+oder Zugriffsrechte. Eigentümer, Name und Sichtbarkeit sind vor Anlage
+zu bestätigen. Der Auftrag für Dot umfasst Werkzeuge, Dokumentation
+und synthetische Prüfungen der Vorbereitung. Die tatsächliche Anlage,
+der Upload und die Veröffentlichung sind noch nicht freigegeben.
 
 1. Erst nach Bestätigung von Eigentümer, Name und Sichtbarkeit das
    Repository `LevelX2/NETGRID-Assets` anlegen oder ein vorhandenes prüfen.
