@@ -49,6 +49,7 @@ function isAuthorizationError(reason: unknown) {
 export function githubUpdateReasonKey(code: string | undefined) {
   switch (code) {
     case "missing":
+    case "linux_game_asset_missing":
     case "package_missing":
     case "incomplete":
     case "update_no_verified_packages":
@@ -68,6 +69,11 @@ export function githubUpdateReasonKey(code: string | undefined) {
       return "incompatible";
     case "integrity":
     case "signature":
+    case "linux_game_asset_digest":
+    case "linux_game_index_digest":
+    case "linux_game_asset_file_invalid":
+    case "linux_game_binding_invalid":
+    case "linux_game_assets_unprotected":
     case "checksum":
     case "update_archive_sha256_mismatch":
     case "update_archive_size_mismatch":
@@ -97,6 +103,7 @@ export function githubUpdateReasonKey(code: string | undefined) {
     case "update_trust_unconfigured":
       return "notConfigured";
     case "update_prepare_rejected":
+    case "linux_game_preparation_failed":
     case "preparation_failed":
     case "preparation_interrupted":
       return "prepareRejected";
@@ -161,10 +168,9 @@ export function GithubServerUpdate({
   const release = catalog?.releases.find((item) => item.id === selection);
   const newest = catalog?.releases
     .filter((item) => item.compatible)
-    .reduce<Release | undefined>(
-      (best, item) => (!best || item.build > best.build ? item : best),
-      undefined,
-    );
+    .reduce<
+      Release | undefined
+    >((best, item) => (!best || item.build > best.build ? item : best), undefined);
   const time = githubUpdateTime(timing, date);
   const canAct =
     visible &&

@@ -255,6 +255,21 @@ test("requires every updater component and only relocatable package links", asyn
     "updater/update-service.mjs",
     "updater/update-plan.mjs",
     "updater/update-stage.mjs",
+    "updater/update-game-assets.mjs",
+    "update-game-assets.mjs",
+    "scripts/linux/update-game-assets.mjs",
+    "scripts/linux/prepare-game-assets.mjs",
+    "scripts/card-asset-delivery.mjs",
+    "scripts/fetch-card-assets.mjs",
+    "scripts/package-card-assets.mjs",
+    "scripts/sync-card-assets.mjs",
+    "scripts/lib/card-asset-delivery-selection.mjs",
+    "scripts/lib/card-asset-publication-contract.mjs",
+    "scripts/lib/card-asset-zip.mjs",
+    "scripts/lib/card-asset-image-validation.mjs",
+    "scripts/lib/card-production-bindings.mjs",
+    "scripts/lib/card-asset-workspace.mjs",
+    "data/card-assets/delivery-selection.json",
     "updater/update-pin.mjs",
     "updater/update-archive.mjs",
     "updater/update-archive.py",
@@ -271,6 +286,8 @@ test("requires every updater component and only relocatable package links", asyn
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, "");
   }
+  const { bindFixture } = await import("./game-assets-test-fixture.mjs");
+  bindFixture(root, Buffer.from("synthetic fixture bytes"));
   assert.throws(() => checkTree(root), /release\/update-trust\.mjs/);
   await mkdir(path.join(root, "release"));
   await writeFile(path.join(root, "release", "update-trust.mjs"), "");

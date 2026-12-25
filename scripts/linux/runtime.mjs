@@ -8,6 +8,11 @@ import {
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
+import {
+  readLinuxGameBinding,
+  verifySealedLinuxGameSelection,
+  prepareAndSealLinuxGameAssets,
+} from "./update-game-assets.mjs";
 
 export function checkPlatform() {
   if (
@@ -26,6 +31,21 @@ export function checkTree(root) {
     "updater/update-service.mjs",
     "updater/update-plan.mjs",
     "updater/update-stage.mjs",
+    "updater/update-game-assets.mjs",
+    "update-game-assets.mjs",
+    "scripts/linux/update-game-assets.mjs",
+    "scripts/linux/prepare-game-assets.mjs",
+    "scripts/card-asset-delivery.mjs",
+    "scripts/fetch-card-assets.mjs",
+    "scripts/package-card-assets.mjs",
+    "scripts/sync-card-assets.mjs",
+    "scripts/lib/card-asset-delivery-selection.mjs",
+    "scripts/lib/card-asset-publication-contract.mjs",
+    "scripts/lib/card-asset-zip.mjs",
+    "scripts/lib/card-asset-image-validation.mjs",
+    "scripts/lib/card-production-bindings.mjs",
+    "scripts/lib/card-asset-workspace.mjs",
+    "data/card-assets/delivery-selection.json",
     "updater/update-pin.mjs",
     "updater/update-archive.mjs",
     "updater/update-archive.py",
@@ -46,6 +66,7 @@ export function checkTree(root) {
   ])
     if (!statSync(path.join(base, p), { throwIfNoEntry: false })?.isFile())
       throw Error("linux_missing:" + p);
+  readLinuxGameBinding(base); // code-only package check; no network or selected images
   for (const item of readdirSync(base, {
     recursive: true,
     withFileTypes: true,
@@ -205,7 +226,17 @@ if (
   const root = fileURLToPath(new URL(".", import.meta.url));
   const [role, ...args] = process.argv.slice(2);
   if (role === "check") checkTree(root);
-  else {
+  else if (role === "prepare-images") {
+    if (args.length !== 1 || process.getuid() === 0)
+      throw Error("linux_game_prepare_requires_unprivileged_cache");
+    const consumer = await prepareAndSealLinuxGameAssets({
+      releaseDir: root,
+      cache: path.resolve(args[0]),
+      uid: process.getuid(),
+      gid: process.getgid(),
+    });
+    console.log("LINUX_GAME_IMAGES_OK", consumer);
+  } else {
     const env = configuration(role, process.env);
     const data = realpathSync(env.NETGRID_DATA_ROOT);
     if (
@@ -217,6 +248,14 @@ if (
       throw Error("linux_external_data_required");
     if (!statSync(data).isDirectory())
       throw Error("linux_external_data_required");
+    if (role === "web") {
+      const binding = readLinuxGameBinding(root);
+      env.NETGRID_LINUX_GAME_ASSET_ROOT = verifySealedLinuxGameSelection({
+        releaseDir: root,
+        binding,
+      });
+      env.NETGRID_LINUX_GAME_ASSET_INDEX_SHA = binding.gameAssets.indexSha256;
+    }
     const child = spawn(
       process.execPath,
       [role === "web" ? "server.js" : role + ".mjs", ...args],

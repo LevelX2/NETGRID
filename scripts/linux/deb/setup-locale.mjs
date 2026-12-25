@@ -233,6 +233,11 @@ export const setupMessages = {
     "sudo netgrid setup requires an interactive terminal.",
     "sudo netgrid setup nécessite un terminal interactif.",
   ],
+  gameAssetsUnavailable: [
+    "Die freigegebene Kartenbildauswahl konnte nicht geprüft oder vorbereitet werden. Keine Einrichtung gestartet. Prüfe Verbindung, Speicher und Paketstand.",
+    "The approved card image selection could not be verified or prepared. Setup was not started. Check connectivity, storage and package identity.",
+    "La sélection d’images de cartes approuvée n’a pas pu être vérifiée ou préparée. Configuration non démarrée. Vérifiez la connexion, l’espace disque et la version du paquet.",
+  ],
   incompleteInstall: [
     "Installation nicht vollständig. sudo dpkg --configure -a prüfen.",
     "Installation is incomplete. Check sudo dpkg --configure -a.",

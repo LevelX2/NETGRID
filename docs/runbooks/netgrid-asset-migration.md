@@ -437,8 +437,10 @@ Codekandidaten `9e3e90041d` vollständig lokal abgenommen. Drei konkrete
 Windows-Ursachen im Cachebezug, CLI-Test und Typmodell des neuen
 Windows-Routentests sind korrigiert. Der eigene Zweig ist
 `codex/bildabnahme-8`. Der vollständig abgenommene Stand bis `cd10fdb83f`
-ist nach ausdrücklichem Nutzerauftrag in `main` übernommen. Die
-Linux-Änderungen aus 8c bleiben außerhalb dieser Integration. Die laufende
+ist nach ausdrücklichem Nutzerauftrag in `main` übernommen. Für die
+Linux-Anbindung aus 8c hat der Nutzer ebenfalls die Integration nach `main`
+und anschließend einen vollständigen regulären GitHub-CI-Lauf freigegeben.
+Integration und vollständige Plattformabnahme bleiben getrennt. Die laufende
 Hauptinstanz, veröffentlichte Software und der VPS wurden nicht umgestellt.
 
 Der echte normale Bezug hat alle 2.930 Spiel- und 983 Produktionsbindungen
@@ -463,7 +465,23 @@ der maschinenlesbare Nachweis unter
 `output/asset-pilot-dot/step8-final-acceptance.json`. Rückgabe, geprüfter
 lokaler Korrekturpatch und Stand von 8c sind im
 [P2-Auftrag im Netgrid-Space](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d)
-gebunden. Dot hat 8c geliefert; dessen lokale Abnahme ist separat offen.
+gebunden. Dot hat 8c geliefert; dessen vollständige Plattformabnahme ist offen.
+Die native Rückgabe vom 25.12. hat einen echten Exportfehler aufgedeckt:
+Das nur über ein Muster klassifizierte deutsche Textmanifest fehlte im
+Quellarchiv. Der eigene 8c-Zweig ergänzt es explizit und bindet die
+Git-Attribute an den Quellcommit, ohne ausgeschlossene Bildblobs für den
+Attribute-Index nachzuladen. Die gezielte Exportregression verwendet die
+reale Produktklassifikation und einen echten Partial Clone. Die vollständige
+native Build-/HTTP-/DEB-Abnahme bleibt erforderlich. Die korrigierte native
+Rückgabe auf `91badd3a50` bestätigt 5.169 exakte Quellblobs, 2.930
+Bildbindungen und 77 Node- plus zwei Bildroutentests ohne Skip. Der Quell-Tar
+ist byteidentisch mit dem lokal geprüften Export. Zwei echte Produktbuilds
+kompilieren Webpack erfolgreich und enden danach während TypeScript mit
+SIGKILL; ein TypeScript-Quellfehler oder Kernel-OOM ist dadurch nicht belegt.
+Ein fertiges Software-Tar, echte Bild-HTTP-/Offline-Proben und das DEB fehlen
+weiterhin. Der freigegebene CI-Lauf prüft den integrierten Gesamtstand;
+verbleibende Plattformnachweise werden daraus beziehungsweise separat
+abgenommen. Kein grünes Gesamtgate aus Teilprüfungen ableiten.
 Die Installations-/Updateprobe aus Schritt 9 und die Git-Bildbereinigung aus
 Schritt 10 bleiben gesonderte Schritte.
 

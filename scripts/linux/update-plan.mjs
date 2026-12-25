@@ -21,6 +21,13 @@ const preparationFailures = new Set([
   "update_archive_python3_unavailable",
   "update_manifest_signature_invalid",
   "invalid_update_manifest",
+  "linux_game_asset_missing",
+  "linux_game_asset_digest",
+  "linux_game_index_digest",
+  "linux_game_asset_file_invalid",
+  "linux_game_binding_invalid",
+  "linux_game_preparation_failed",
+  "linux_game_assets_unprotected",
 ]);
 function preparationFailure(error) {
   const code = error?.code ?? error?.message;
@@ -28,7 +35,8 @@ function preparationFailure(error) {
 }
 
 function stepFailure(error, reason) {
-  if (!(error instanceof AccessError)) return reason;
+  if (!(error instanceof AccessError))
+    return preparationFailures.has(error?.message) ? error.message : reason;
   console.error("web_update_access_failed", error.message);
   return error.code;
 }

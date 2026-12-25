@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  # Existing Linux output is code-only; Step 8c binds the separate game image
-  # preparation and activation. No managed image package is used by this job yet.
+  # The Linux software archive binds only the public text index. Image bytes
+  # are prepared and verified separately before activation.
   linux:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -38,7 +38,25 @@ jobs:
           test ! -e data/local/deck-lab/index.sqlite
           pnpm check:release-boundary
           pnpm check:release-card-index
-          node --test scripts/linux/{runtime,update-access,update-plan,update-stage,update-archive}.test.mjs scripts/release/update-manifest.test.mjs
+          node --test scripts/linux/{runtime,update-access,update-plan,update-stage,update-archive,prepare-game-index,update-game-assets}.test.mjs scripts/release/update-manifest.test.mjs
+      - name: Read image-cache identity for Linux HTTP smoke
+        id: linux-game-binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import {readDeliverySelection} from "./scripts/lib/card-asset-delivery-selection.mjs";
+            console.log("index_sha256=" + readDeliverySelection(process.cwd()).game.indexSha256);
+          ' >> "$GITHUB_OUTPUT"
+      - name: Restore public game image content for Linux smoke
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/netgrid-card-assets-game/store/sha256
+            ${{ runner.temp }}/netgrid-card-assets-game/packages/*.index.json
+          key: netgrid-game-assets-v1-${{ runner.os }}-${{ steps.linux-game-binding.outputs.index_sha256 }}
+          restore-keys: |
+            netgrid-game-assets-v1-${{ runner.os }}-
       - name: Build, unpack and start Linux x64 package
         shell: bash
         env:
@@ -52,6 +70,9 @@ jobs:
           tar -xzf "$work/source.tar.gz" -C "$work/src"
           cd "$work/src"
           pnpm install --frozen-lockfile
+          node scripts/linux/prepare-game-index.mjs --root "$PWD" --out "$work/game-index"
+          export NETGRID_BUILD_GAME_INDEX="$(find "$work/game-index" -maxdepth 1 -type f -name '*.index.json' -print)"
+          test -f "$NETGRID_BUILD_GAME_INDEX"
           pnpm build:linux-release-output
           shopt -s nullglob
           packages=(output/netgrid-linux-x64-*.tar.gz)
@@ -61,6 +82,7 @@ jobs:
           test "${#directs[@]}" -eq 1
           test -z "$(find "${directs[0]}" -type l -lname '/*' -print -quit)"
           node "${directs[0]}/runtime.mjs" check
+          node "${directs[0]}/runtime.mjs" prepare-images "$RUNNER_TEMP/netgrid-card-assets-game"
           pnpm smoke:linux-release-output "${directs[0]}"
           cd "$GITHUB_WORKSPACE"
           node scripts/release/update-build-identity.mjs linux "${directs[0]}" "$GITHUB_SHA"
