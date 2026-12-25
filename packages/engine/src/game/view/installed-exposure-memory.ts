@@ -56,7 +56,8 @@ export function runnerRemembersInstalledExposure(
       observed = false;
     if (
       p.publicRevealKind === "reveal" &&
-      p.revealedInstalledCardInstanceId === cardId &&
+      instance.publicInstallation !== undefined &&
+      p.revealedInstalledCardInstanceId === instance.publicInstallation &&
       p.revealedInstalledCardDefinitionId === instance.definitionId &&
       p.revealedInstalledServerId === server.id
     )
@@ -108,7 +109,7 @@ export function runnerRemembersInstalledExposure(
     );
     if (
       index >= 0 &&
-      (!ids || ids[index] === cardId) &&
+      (!ids || ids[index] === instance.publicInstallation) &&
       Number(definitions[index]) === instance.definitionId
     )
       observed = true;

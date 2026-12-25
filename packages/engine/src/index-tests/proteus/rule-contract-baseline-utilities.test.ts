@@ -1432,7 +1432,7 @@ describe("PRO019 rule-contract baseline utilities", () => {
       hiddenZoneAction: "expose_installed_cards_single_fort",
       publicRevealKind: "expose",
       publicRevealDefinitionIds: String(WALL),
-      exposedCardInstanceIds: "wall_3",
+      exposedCardInstanceIds: state.cardInstances.wall_3!.publicInstallation,
       exposedServerLabels: "Remote 1 ICE 1",
     });
     expect(hashState(state)).toMatch(/^fnv1a:/);

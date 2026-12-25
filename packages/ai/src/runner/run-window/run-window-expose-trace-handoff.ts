@@ -76,7 +76,7 @@ export function needsRunWindowOwnerAfterExposeDecline(
     signal.parentPlanInstanceId !== root.instanceId ||
     signal.serverId !== run.attackedServerId ||
     signal.runId !== run.runId ||
-    signal.targetIceInstanceId !== ice.instanceId ||
+    !signal.targetIceInstanceId ||
     !input.playerView.own.rig?.some(
       (card) => card.known && card.instanceId === signal.sourceCardInstanceId,
     ) ||
@@ -126,6 +126,7 @@ export function needsRunWindowOwnerAfterExposeDecline(
     rez.publicPayload.actor === "corp" &&
     rez.publicPayload.serverId === run.attackedServerId &&
     rez.publicPayload.installPlacement === "ice" &&
+    rez.publicPayload.installedPositionKey === signal.targetIceInstanceId &&
     rez.publicPayload.cardDefinitionId === ice.definitionId
   );
 }

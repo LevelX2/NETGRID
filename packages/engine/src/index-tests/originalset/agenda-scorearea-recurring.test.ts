@@ -1816,6 +1816,8 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
     expect(state.pendingChoice?.source).toContain(
       "p3_38.revealed_stack_program_install_corp_review",
     );
+    for (const id of [selectedProgram, secondProgram, bottomReveal])
+      expect(JSON.stringify(getPlayerView(state, "corp").pendingChoice)).not.toContain(id);
     expect(state.pendingChoice?.options.map((option) => option.value)).toEqual(
       expect.arrayContaining([selectedProgram, secondProgram, "done"]),
     );
