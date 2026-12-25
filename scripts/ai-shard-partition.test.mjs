@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BaseSequencer, createVitest } from "vitest/node";
-import { aiTestImports } from "./ai-test-imports.mjs";
+import { aiTestImports, replacesModules } from "./ai-test-imports.mjs";
 import { orderAiTests, splitSharedAiTests } from "./lib/ai-shared-tests.mjs";
 import {
   aiTestPath,
@@ -160,6 +160,23 @@ test("preserves every measured file and total work in three- and five-way plans"
     );
     assert.deepEqual(plan.estimatedFiles, []);
   }
+});
+
+test("keeps original sources for module mocks and spies, not for plain test doubles", () => {
+  const head = 'import { it, vi } from "vitest";\n';
+  for (const code of [
+    "vi.fn();",
+    "afterEach(() => { vi.restoreAllMocks(); });",
+  ])
+    assert.equal(replacesModules(head + code), false);
+  for (const code of [
+    'vi.mock("./a");',
+    'vi.spyOn(a, "b");',
+    "vi.fn(); vi.hoisted(() => 1);",
+    "const { mock } = vi;",
+    "vi.useFakeTimers();",
+  ])
+    assert.equal(replacesModules(head + code), true);
 });
 
 test("shares workers only for short files and only when requested", () => {
