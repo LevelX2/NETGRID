@@ -2,11 +2,7 @@
   "schemaVersion": "generated-card-images-v1",
   "status": "complete",
   "imageFormat": "full_card",
-  "sourceSetIds": [
-    "originalset-v1",
-    "proteus",
-    "classic"
-  ],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-resources",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
@@ -23,9 +19,7 @@
         "en": "Access through Alpha",
         "fr": "Accès par Alpha"
       },
-      "subtypes": [
-        "base link"
-      ],
+      "subtypes": ["base link"],
       "unique": false,
       "header": {
         "installCost": 9
@@ -44,7 +38,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 676596
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_148_access-through-alpha-en-ffc694c33e04eacf.webp",
@@ -56,11 +51,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 677442
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_148_access-through-alpha-fr-05ba6ddf0dc4c72e.webp",
-        "sha256": "05ba6ddf0dc4c72e206cc613a73630f68672d28080841636de882ff929e6c5cf"
+        "sha256": "05ba6ddf0dc4c72e206cc613a73630f68672d28080841636de882ff929e6c5cf",
+        "byteSize": 677350
       }
     },
     {
@@ -74,9 +71,7 @@
         "en": "Access to Arasaka",
         "fr": "Accès à Arasaka"
       },
-      "subtypes": [
-        "base link"
-      ],
+      "subtypes": ["base link"],
       "unique": false,
       "header": {
         "installCost": 2
@@ -95,7 +90,8 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 398056
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_149_access-to-arasaka-en-d990231a1f31c3cc.webp",
@@ -107,11 +103,13 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 398366
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_149_access-to-arasaka-fr-f1b98ea84b68dcb0.webp",
-        "sha256": "f1b98ea84b68dcb0f229e4651b82f242cbfe5cd90e450c1f6f59cd22209e440c"
+        "sha256": "f1b98ea84b68dcb0f229e4651b82f242cbfe5cd90e450c1f6f59cd22209e440c",
+        "byteSize": 398716
       }
     },
     {
@@ -125,9 +123,7 @@
         "en": "Access to Kiribati",
         "fr": "Accès aux Kiribati"
       },
-      "subtypes": [
-        "base link"
-      ],
+      "subtypes": ["base link"],
       "unique": false,
       "header": {
         "installCost": 1
@@ -146,7 +142,8 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 567810
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_150_access-to-kiribati-en-95495654c253c7d4.webp",
@@ -158,11 +155,13 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 567564
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_150_access-to-kiribati-fr-de3085b66a6c0c45.webp",
-        "sha256": "de3085b66a6c0c45238f4b1c911984e7d4341453ed431814ef10ddefe391424b"
+        "sha256": "de3085b66a6c0c45238f4b1c911984e7d4341453ed431814ef10ddefe391424b",
+        "byteSize": 569176
       }
     },
     {
@@ -176,9 +175,7 @@
         "en": "Aujourd’Oui",
         "fr": "Aujourd’Oui"
       },
-      "subtypes": [
-        "bbs"
-      ],
+      "subtypes": ["bbs"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -197,7 +194,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 682040
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_151_aujourdoui-en-c99edb3f2a16e880.webp",
@@ -209,11 +207,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 685748
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_151_aujourdoui-fr-85b783707a770927.webp",
-        "sha256": "85b783707a770927ae9e661477f0a376950d3cee976d0dd985aef0237488de44"
+        "sha256": "85b783707a770927ae9e661477f0a376950d3cee976d0dd985aef0237488de44",
+        "byteSize": 684600
       }
     },
     {
@@ -227,9 +227,7 @@
         "en": "Back Door to Hilliard",
         "fr": "Accès dérobé à Hilliard"
       },
-      "subtypes": [
-        "base link"
-      ],
+      "subtypes": ["base link"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -248,7 +246,8 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 565212
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_152_back-door-to-hilliard-en-b6dfde3c7b04e018.webp",
@@ -260,11 +259,13 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 565566
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_152_back-door-to-hilliard-fr-a67a59692f0defe7.webp",
-        "sha256": "a67a59692f0defe74a23402595733e922fecc17e68f559db0afccefc32b8c8dd"
+        "sha256": "a67a59692f0defe74a23402595733e922fecc17e68f559db0afccefc32b8c8dd",
+        "byteSize": 568154
       }
     },
     {
@@ -278,9 +279,7 @@
         "en": "Back Door to Orbital Air",
         "fr": "Accès dérobé à Orbital Air"
       },
-      "subtypes": [
-        "base link"
-      ],
+      "subtypes": ["base link"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -299,7 +298,8 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 401974
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-en-720a14c6f846517b.webp",
@@ -311,11 +311,13 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 402824
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-fr-7b0628a5ff7fdd24.webp",
-        "sha256": "7b0628a5ff7fdd2421891a70b7fd428c538bd63bda9a043a31fa3ec7d6c91e6e"
+        "sha256": "7b0628a5ff7fdd2421891a70b7fd428c538bd63bda9a043a31fa3ec7d6c91e6e",
+        "byteSize": 404616
       }
     },
     {
@@ -329,9 +331,7 @@
         "en": "Broker",
         "fr": "Courtier"
       },
-      "subtypes": [
-        "connection"
-      ],
+      "subtypes": ["connection"],
       "unique": false,
       "header": {
         "installCost": 3
@@ -350,7 +350,8 @@
           "bottom": 912.8799999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 593858
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_154_broker-en-32d6ccc88ea973c7.webp",
@@ -362,11 +363,13 @@
           "bottom": 868.5999999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 590340
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_154_broker-fr-0b3459ff4e40cdb0.webp",
-        "sha256": "0b3459ff4e40cdb00fcca0f85c8c24a5f0b0e0eb234c539fc2f8cccfcc43eeea"
+        "sha256": "0b3459ff4e40cdb00fcca0f85c8c24a5f0b0e0eb234c539fc2f8cccfcc43eeea",
+        "byteSize": 593276
       }
     },
     {
@@ -399,7 +402,8 @@
           "bottom": 976.2149999999999,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 581416
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_155_code-viral-cache-en-4b8d238e4850c07d.webp",
@@ -411,11 +415,13 @@
           "bottom": 944.1999999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 579224
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_155_code-viral-cache-fr-76a0741d34512eb9.webp",
-        "sha256": "76a0741d34512eb9cf74149e81419f9a5cc75a3c2f702abc72457226c3462d03"
+        "sha256": "76a0741d34512eb9cf74149e81419f9a5cc75a3c2f702abc72457226c3462d03",
+        "byteSize": 568322
       }
     },
     {
@@ -429,10 +435,7 @@
         "en": "Corporate Ally",
         "fr": "Allié de la Corpo"
       },
-      "subtypes": [
-        "connection",
-        "unique"
-      ],
+      "subtypes": ["connection", "unique"],
       "unique": true,
       "header": {
         "installCost": 3
@@ -451,7 +454,8 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 540464
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_156_corporate-ally-en-53100fec6cc583d3.webp",
@@ -463,11 +467,13 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 542010
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_156_corporate-ally-fr-e65a626f28494dec.webp",
-        "sha256": "e65a626f28494dec4aab492189e8642f7150520afa0351ac610a625ae2f291a4"
+        "sha256": "e65a626f28494dec4aab492189e8642f7150520afa0351ac610a625ae2f291a4",
+        "byteSize": 528844
       }
     },
     {
@@ -481,10 +487,7 @@
         "en": "Crash Everett, Inventive Fixer",
         "fr": "Crash Everett, arrangeur inventif"
       },
-      "subtypes": [
-        "connection",
-        "unique"
-      ],
+      "subtypes": ["connection", "unique"],
       "unique": true,
       "header": {
         "installCost": 2
@@ -503,7 +506,8 @@
           "bottom": 873.5999999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 685644
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-en-3c1e39166d529b09.webp",
@@ -515,11 +519,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 682282
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-fr-e684d5f9ca7a421f.webp",
-        "sha256": "e684d5f9ca7a421fb0949364a6bef0722f6af311be59966d6155171e5fc89f03"
+        "sha256": "e684d5f9ca7a421fb0949364a6bef0722f6af311be59966d6155171e5fc89f03",
+        "byteSize": 670646
       }
     },
     {
@@ -552,7 +558,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 596142
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_158_danshis-second-id-en-540f406452b6b03a.webp",
@@ -564,11 +571,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 595870
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_158_danshis-second-id-fr-abc339545d47e39d.webp",
-        "sha256": "abc339545d47e39dc5d2f28ed5ff19ec9bd303938e823a8e8741e23b2e537601"
+        "sha256": "abc339545d47e39dc5d2f28ed5ff19ec9bd303938e823a8e8741e23b2e537601",
+        "byteSize": 596144
       }
     },
     {
@@ -582,9 +591,7 @@
         "en": "Databroker",
         "fr": "Courtier en données"
       },
-      "subtypes": [
-        "connection"
-      ],
+      "subtypes": ["connection"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -603,7 +610,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 537586
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_159_databroker-en-1bb2c31f2c3346d1.webp",
@@ -615,11 +623,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 536758
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_159_databroker-fr-cbaee92f4bc4f94d.webp",
-        "sha256": "cbaee92f4bc4f94d2b6f601ec05c094e3941dbfde37b10f737eec380f282fbe8"
+        "sha256": "cbaee92f4bc4f94d2b6f601ec05c094e3941dbfde37b10f737eec380f282fbe8",
+        "byteSize": 535048
       }
     },
     {
@@ -633,9 +643,7 @@
         "en": "Diplomatic Immunity",
         "fr": "Immunité diplomatique"
       },
-      "subtypes": [
-        "unique"
-      ],
+      "subtypes": ["unique"],
       "unique": true,
       "header": {
         "installCost": 1
@@ -654,7 +662,8 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 389404
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-en-8f69840767904791.webp",
@@ -666,11 +675,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 380246
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-fr-0c87a6c00a93acda.webp",
-        "sha256": "0c87a6c00a93acdac8ca4713032b3d3fa8b11c1140f2b75220b85fdb54875d76"
+        "sha256": "0c87a6c00a93acdac8ca4713032b3d3fa8b11c1140f2b75220b85fdb54875d76",
+        "byteSize": 384562
       }
     },
     {
@@ -703,7 +714,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 632806
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_161_fall-guy-en-6b7ee2a38f69e173.webp",
@@ -715,11 +727,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 632062
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_161_fall-guy-fr-90b239410f91aaba.webp",
-        "sha256": "90b239410f91aabae4a278bdb856dac421f819454906a101d78a73a93c66dbeb"
+        "sha256": "90b239410f91aabae4a278bdb856dac421f819454906a101d78a73a93c66dbeb",
+        "byteSize": 634752
       }
     },
     {
@@ -733,9 +747,7 @@
         "en": "Field Reporter for Ice and Data",
         "fr": "Reporter de terrain, glaces et données"
       },
-      "subtypes": [
-        "position"
-      ],
+      "subtypes": ["position"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -754,7 +766,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 627586
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-en-16dafdb4abb86191.webp",
@@ -766,11 +779,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 628772
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-fr-29e367f2f32260eb.webp",
-        "sha256": "29e367f2f32260eb75b5fcdacbc4cd8794b349951f190dd5a4b860530063118f"
+        "sha256": "29e367f2f32260eb75b5fcdacbc4cd8794b349951f190dd5a4b860530063118f",
+        "byteSize": 612982
       }
     },
     {
@@ -784,10 +799,7 @@
         "en": "Floating Runner BBS",
         "fr": "BBS itinérant des Runners"
       },
-      "subtypes": [
-        "bbs",
-        "position"
-      ],
+      "subtypes": ["bbs", "position"],
       "unique": false,
       "header": {
         "installCost": 6
@@ -806,7 +818,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 604594
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_163_floating-runner-bbs-en-47cadf3ccb88caf2.webp",
@@ -818,11 +831,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 604810
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_163_floating-runner-bbs-fr-5b8877f3ec0f8e5f.webp",
-        "sha256": "5b8877f3ec0f8e5fb5c4358a0c3fed2da77fa25f137577c443873158cba0a2c4"
+        "sha256": "5b8877f3ec0f8e5fb5c4358a0c3fed2da77fa25f137577c443873158cba0a2c4",
+        "byteSize": 606602
       }
     },
     {
@@ -855,7 +870,8 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 575298
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_164_hells-run-en-ff61cf1067622e5e.webp",
@@ -867,11 +883,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 574374
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_164_hells-run-fr-7511ab94d09e14c4.webp",
-        "sha256": "7511ab94d09e14c400dc9871c53090859b00e80422c7cb44fe134ac4cc67d4ed"
+        "sha256": "7511ab94d09e14c400dc9871c53090859b00e80422c7cb44fe134ac4cc67d4ed",
+        "byteSize": 578890
       }
     },
     {
@@ -885,9 +903,7 @@
         "en": "Junkyard BBS",
         "fr": "BBS de la casse"
       },
-      "subtypes": [
-        "bbs"
-      ],
+      "subtypes": ["bbs"],
       "unique": false,
       "header": {
         "installCost": 1
@@ -906,7 +922,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 687242
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-en-a9c426d93dc6669a.webp",
@@ -918,11 +935,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 685284
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-fr-58308931dcc52e5e.webp",
-        "sha256": "58308931dcc52e5e14a9d6a81323adbf48c8d4a0e0ffe902e143d915f74d42f7"
+        "sha256": "58308931dcc52e5e14a9d6a81323adbf48c8d4a0e0ffe902e143d915f74d42f7",
+        "byteSize": 686502
       }
     },
     {
@@ -936,10 +955,7 @@
         "en": "Karl de Veres, Corporate Stooge",
         "fr": "Karl de Veres, homme de paille de la Corpo"
       },
-      "subtypes": [
-        "connection",
-        "unique"
-      ],
+      "subtypes": ["connection", "unique"],
       "unique": true,
       "header": {
         "installCost": 2
@@ -958,7 +974,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 587508
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-en-af943d172940d6ce.webp",
@@ -970,11 +987,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 585490
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-fr-63fb4c5cf85f4cc8.webp",
-        "sha256": "63fb4c5cf85f4cc8fca0d0893600daa04757e5fbb603522ff990e8a5b8919e70"
+        "sha256": "63fb4c5cf85f4cc8fca0d0893600daa04757e5fbb603522ff990e8a5b8919e70",
+        "byteSize": 587754
       }
     },
     {
@@ -1007,7 +1026,8 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 580152
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-en-62ad91af31eff54e.webp",
@@ -1019,11 +1039,13 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 582910
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-fr-1bc2552410bca0d1.webp",
-        "sha256": "1bc2552410bca0d1e4f2fdd0b0d65fab6a39a42e1368093c9c36389557507c15"
+        "sha256": "1bc2552410bca0d1e4f2fdd0b0d65fab6a39a42e1368093c9c36389557507c15",
+        "byteSize": 584648
       }
     },
     {
@@ -1056,7 +1078,8 @@
           "bottom": 951.2950000000001,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 524234
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-en-98d49b68e28bfc72.webp",
@@ -1068,11 +1091,13 @@
           "bottom": 938.6400000000001,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 523224
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-fr-df0f8b72482ef313.webp",
-        "sha256": "df0f8b72482ef313c8ddccc0bdc042f0a9bb7fdccf204ca29a943fb64c297fcb"
+        "sha256": "df0f8b72482ef313c8ddccc0bdc042f0a9bb7fdccf204ca29a943fb64c297fcb",
+        "byteSize": 515436
       }
     },
     {
@@ -1086,9 +1111,7 @@
         "en": "N.E.T.O.",
         "fr": "N.E.T.O."
       },
-      "subtypes": [
-        "bbs"
-      ],
+      "subtypes": ["bbs"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1107,7 +1130,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 636266
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_169_n-e-t-o-en-700ab5847ddc9e0d.webp",
@@ -1119,11 +1143,13 @@
           "bottom": 968.3199999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 640494
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_169_n-e-t-o-fr-52f3af082c32076f.webp",
-        "sha256": "52f3af082c32076fcd0d1798736ebfcd844b7dd26200aa6d20f53eb2cb33e7fe"
+        "sha256": "52f3af082c32076fcd0d1798736ebfcd844b7dd26200aa6d20f53eb2cb33e7fe",
+        "byteSize": 638940
       }
     },
     {
@@ -1137,9 +1163,7 @@
         "en": "Nomad Allies",
         "fr": "Alliés nomades"
       },
-      "subtypes": [
-        "connection"
-      ],
+      "subtypes": ["connection"],
       "unique": false,
       "header": {
         "installCost": 2
@@ -1158,7 +1182,8 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 570856
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_170_nomad-allies-en-54cce6f88ce0914c.webp",
@@ -1170,11 +1195,13 @@
           "bottom": 763.4799999999999,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 569594
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_170_nomad-allies-fr-af3c82e5d9c3b776.webp",
-        "sha256": "af3c82e5d9c3b7760f9a20bf88e97997ca18871b639d2785f48cf366828fc668"
+        "sha256": "af3c82e5d9c3b7760f9a20bf88e97997ca18871b639d2785f48cf366828fc668",
+        "byteSize": 570174
       }
     },
     {
@@ -1188,9 +1215,7 @@
         "en": "Preying Mantis",
         "fr": "Mante à l’affût"
       },
-      "subtypes": [
-        "connection"
-      ],
+      "subtypes": ["connection"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1209,7 +1234,8 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 524042
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_171_preying-mantis-en-c6d7897b1f7e6f88.webp",
@@ -1221,11 +1247,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 526838
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_171_preying-mantis-fr-2008b15819291968.webp",
-        "sha256": "2008b15819291968ec320a97da04d4ecffcc23797fb7b82bc50eef1785d4c20f"
+        "sha256": "2008b15819291968ec320a97da04d4ecffcc23797fb7b82bc50eef1785d4c20f",
+        "byteSize": 516564
       }
     },
     {
@@ -1239,9 +1267,7 @@
         "en": "Quest for Cattekin",
         "fr": "À la recherche de Cattekin"
       },
-      "subtypes": [
-        "random"
-      ],
+      "subtypes": ["random"],
       "unique": false,
       "header": {
         "installCost": 4
@@ -1260,7 +1286,8 @@
           "bottom": 973.2,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 615862
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-en-a987e6bf2130fb77.webp",
@@ -1272,11 +1299,13 @@
           "bottom": 973.2,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 616826
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-fr-8695df5099d5cdbf.webp",
-        "sha256": "8695df5099d5cdbf1457ba248c28328150d2f7330f57cb006fe4d391f77c641d"
+        "sha256": "8695df5099d5cdbf1457ba248c28328150d2f7330f57cb006fe4d391f77c641d",
+        "byteSize": 616188
       }
     },
     {
@@ -1309,7 +1338,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 375302
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-en-b78b606183fb5f86.webp",
@@ -1321,11 +1351,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 380218
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-fr-d2fedb336b432ec6.webp",
-        "sha256": "d2fedb336b432ec670f763bd963ba685ad89c7ffd44e4d2bee3f293c56956e0c"
+        "sha256": "d2fedb336b432ec670f763bd963ba685ad89c7ffd44e4d2bee3f293c56956e0c",
+        "byteSize": 387394
       }
     },
     {
@@ -1358,7 +1390,8 @@
           "bottom": 957.1599999999997,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 648960
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_174_rigged-investments-en-fe8ede14694531d9.webp",
@@ -1370,11 +1403,13 @@
           "bottom": 957.1599999999997,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 652912
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_174_rigged-investments-fr-aebe1b3b032fd18c.webp",
-        "sha256": "aebe1b3b032fd18ce4ff9477881126680ed9f9390d7eed7afefa0b40575643da"
+        "sha256": "aebe1b3b032fd18ce4ff9477881126680ed9f9390d7eed7afefa0b40575643da",
+        "byteSize": 653242
       }
     },
     {
@@ -1388,9 +1423,7 @@
         "en": "Ronin Around",
         "fr": "Un rōnin en vadrouille"
       },
-      "subtypes": [
-        "bbs"
-      ],
+      "subtypes": ["bbs"],
       "unique": false,
       "header": {
         "installCost": 3
@@ -1409,7 +1442,8 @@
           "bottom": 970.7599999999996,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 625008
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_175_ronin-around-en-f8c50cc53d019f47.webp",
@@ -1421,11 +1455,13 @@
           "bottom": 975.7999999999997,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 628648
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_175_ronin-around-fr-eeefeaaf06a40974.webp",
-        "sha256": "eeefeaaf06a4097426e6fc52b5707cc968c863a821fc33febed7d48dc07681f7"
+        "sha256": "eeefeaaf06a4097426e6fc52b5707cc968c863a821fc33febed7d48dc07681f7",
+        "byteSize": 626350
       }
     },
     {
@@ -1458,7 +1494,8 @@
           "bottom": 974.2799999999996,
           "limit": 977,
           "lineCount": 9
-        }
+        },
+        "byteSize": 693378
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_176_the-shell-traders-en-f2195fc5a6805456.webp",
@@ -1470,11 +1507,13 @@
           "bottom": 976.2149999999999,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 692352
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_176_the-shell-traders-fr-cf2df8481f494fcf.webp",
-        "sha256": "cf2df8481f494fcf2267605eeee2dec58e9449ef8ecdeff72fe255d57bfeb48d"
+        "sha256": "cf2df8481f494fcf2267605eeee2dec58e9449ef8ecdeff72fe255d57bfeb48d",
+        "byteSize": 695430
       }
     },
     {
@@ -1488,9 +1527,7 @@
         "en": "The Short Circuit",
         "fr": "Le Court-circuit"
       },
-      "subtypes": [
-        "bbs"
-      ],
+      "subtypes": ["bbs"],
       "unique": false,
       "header": {
         "installCost": 1
@@ -1509,7 +1546,8 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 636678
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_177_the-short-circuit-en-e2926e3cf9be32b2.webp",
@@ -1521,11 +1559,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 639320
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_177_the-short-circuit-fr-2beb2115b74d5641.webp",
-        "sha256": "2beb2115b74d5641b754e2c7be7429f417f3af64855213cb054cdbc690201748"
+        "sha256": "2beb2115b74d5641b754e2c7be7429f417f3af64855213cb054cdbc690201748",
+        "byteSize": 634846
       }
     },
     {
@@ -1539,9 +1579,7 @@
         "en": "Short-Term Contract",
         "fr": "Contrat à court terme"
       },
-      "subtypes": [
-        "position"
-      ],
+      "subtypes": ["position"],
       "unique": false,
       "header": {
         "installCost": 1
@@ -1560,7 +1598,8 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 622196
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_178_short-term-contract-en-ae682e8749d649cc.webp",
@@ -1572,11 +1611,13 @@
           "bottom": 912.8799999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 628674
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_178_short-term-contract-fr-5d3f6d6bc418368b.webp",
-        "sha256": "5d3f6d6bc418368b9b30e779db6bbb9d7009fb5b01f942d2c996f3979ebd22c1"
+        "sha256": "5d3f6d6bc418368b9b30e779db6bbb9d7009fb5b01f942d2c996f3979ebd22c1",
+        "byteSize": 628706
       }
     },
     {
@@ -1590,9 +1631,7 @@
         "en": "Silicon Saloon Franchise",
         "fr": "Franchise du Silicon Saloon"
       },
-      "subtypes": [
-        "position"
-      ],
+      "subtypes": ["position"],
       "unique": false,
       "header": {
         "installCost": 8
@@ -1611,7 +1650,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 617744
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_179_silicon-saloon-franchise-en-8b5df7cc7f168cd8.webp",
@@ -1623,11 +1663,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 618174
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_179_silicon-saloon-franchise-fr-7a2e49f5b7500dd5.webp",
-        "sha256": "7a2e49f5b7500dd5caf8e8133a9ebcabc065db413b9aa79a9b733fc1c1763995"
+        "sha256": "7a2e49f5b7500dd5caf8e8133a9ebcabc065db413b9aa79a9b733fc1c1763995",
+        "byteSize": 618200
       }
     },
     {
@@ -1641,10 +1683,7 @@
         "en": "Smith's Pawnshop",
         "fr": "Mont-de-piété de Smith"
       },
-      "subtypes": [
-        "connection",
-        "unique"
-      ],
+      "subtypes": ["connection", "unique"],
       "unique": true,
       "header": {
         "installCost": 0
@@ -1663,7 +1702,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 654678
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_180_smiths-pawnshop-en-8b1654df17baf3c9.webp",
@@ -1675,11 +1715,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 654320
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_180_smiths-pawnshop-fr-ca388433cc1f5b36.webp",
-        "sha256": "ca388433cc1f5b3644d70eba0053b319cefc3134b444d6f9ecd225c8843c533b"
+        "sha256": "ca388433cc1f5b3644d70eba0053b319cefc3134b444d6f9ecd225c8843c533b",
+        "byteSize": 655834
       }
     },
     {
@@ -1693,9 +1735,7 @@
         "en": "The Springboard",
         "fr": "Le Tremplin"
       },
-      "subtypes": [
-        "bbs"
-      ],
+      "subtypes": ["bbs"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1714,7 +1754,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 301928
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_181_the-springboard-en-e4680f74ab5e8f68.webp",
@@ -1726,11 +1767,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 306806
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_181_the-springboard-fr-d66dd2cf187d405a.webp",
-        "sha256": "d66dd2cf187d405a37276d8e70b0a985cc6e36055c18fe896893512719646d43"
+        "sha256": "d66dd2cf187d405a37276d8e70b0a985cc6e36055c18fe896893512719646d43",
+        "byteSize": 305858
       }
     },
     {
@@ -1744,9 +1787,7 @@
         "en": "Submarine Uplink",
         "fr": "Liaison sous-marine"
       },
-      "subtypes": [
-        "base-link"
-      ],
+      "subtypes": ["base-link"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1765,7 +1806,8 @@
           "bottom": 898.7200000000001,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 530540
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_182_submarine-uplink-en-72ca37a822e8411f.webp",
@@ -1777,11 +1819,13 @@
           "bottom": 881.52,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 531814
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_182_submarine-uplink-fr-3ef427f9cf156463.webp",
-        "sha256": "3ef427f9cf1564630597d0e5f5906dcb9a6eef897615463b1f17fed6a3ce6093"
+        "sha256": "3ef427f9cf1564630597d0e5f5906dcb9a6eef897615463b1f17fed6a3ce6093",
+        "byteSize": 532088
       }
     },
     {
@@ -1814,7 +1858,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 516614
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_183_technician-lover-en-d2c729c69545563b.webp",
@@ -1826,11 +1871,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 514470
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_183_technician-lover-fr-166471ec9bdf9381.webp",
-        "sha256": "166471ec9bdf93812bcf1aaf6eca4e36b9573f05ed725297e01228ecd8ef3464"
+        "sha256": "166471ec9bdf93812bcf1aaf6eca4e36b9573f05ed725297e01228ecd8ef3464",
+        "byteSize": 515976
       }
     },
     {
@@ -1863,7 +1910,8 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 574768
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_184_top-runners-conference-en-0b32e30302dd28a1.webp",
@@ -1875,11 +1923,13 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 577440
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_184_top-runners-conference-fr-0a4938883cab4bc0.webp",
-        "sha256": "0a4938883cab4bc0814d4d1ec550770b813e08755d9107fb6e27465ca4e0fd4d"
+        "sha256": "0a4938883cab4bc0814d4d1ec550770b813e08755d9107fb6e27465ca4e0fd4d",
+        "byteSize": 578938
       }
     },
     {
@@ -1912,7 +1962,8 @@
           "bottom": 957.1599999999997,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 452954
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_185_trauma-team-en-76818c5d59aa6ca2.webp",
@@ -1924,11 +1975,13 @@
           "bottom": 957.1599999999997,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 453282
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_185_trauma-team-fr-e473b0b7430e6ad1.webp",
-        "sha256": "e473b0b7430e6ad16a4e5f98f876ce83094ba0ce65f425f8a4c7ff0563db6c73"
+        "sha256": "e473b0b7430e6ad16a4e5f98f876ce83094ba0ce65f425f8a4c7ff0563db6c73",
+        "byteSize": 454758
       }
     },
     {
@@ -1961,7 +2014,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 577226
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_186_umbrella-policy-en-38e142ad1959b804.webp",
@@ -1973,11 +2027,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 573484
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_186_umbrella-policy-fr-c5f1693a12300155.webp",
-        "sha256": "c5f1693a12300155a1aa2501f1cb94f0adeda4d6c4626831e9706eed8aaa75aa"
+        "sha256": "c5f1693a12300155a1aa2501f1cb94f0adeda4d6c4626831e9706eed8aaa75aa",
+        "byteSize": 574038
       }
     },
     {
@@ -2010,7 +2066,8 @@
           "bottom": 953.74,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 655268
       },
       "en": {
         "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-en-103ca1f79b928e9a.webp",
@@ -2022,11 +2079,13 @@
           "bottom": 932.23,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 661132
       },
       "fr": {
         "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-fr-04d65bce7bdd5352.webp",
-        "sha256": "04d65bce7bdd53529d97fa9b96a8a198fab6cd82b2eb0ca8c9d164fffc96efb9"
+        "sha256": "04d65bce7bdd53529d97fa9b96a8a198fab6cd82b2eb0ca8c9d164fffc96efb9",
+        "byteSize": 651226
       }
     },
     {
@@ -2040,9 +2099,7 @@
         "en": "Airport Locker",
         "fr": "Consigne d’aéroport"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2061,7 +2118,8 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 553952
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_128_airport-locker-en-3ab867b5a219edff.webp",
@@ -2073,11 +2131,13 @@
           "bottom": 873.5999999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 552756
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_128_airport-locker-fr-83434cbe9e20c68c.webp",
-        "sha256": "83434cbe9e20c68c6925b3c8c719f530777f0a95c2cf1bae5ec5954401c50774"
+        "sha256": "83434cbe9e20c68c6925b3c8c719f530777f0a95c2cf1bae5ec5954401c50774",
+        "byteSize": 540634
       }
     },
     {
@@ -2091,10 +2151,7 @@
         "en": "Back Door to Netwatch",
         "fr": "Porte dérobée de Netwatch"
       },
-      "subtypes": [
-        "bad_publicity",
-        "hidden"
-      ],
+      "subtypes": ["bad_publicity", "hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2113,7 +2170,8 @@
           "bottom": 820.69,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 829206
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-en-bcee93ba88bbd866.webp",
@@ -2125,11 +2183,13 @@
           "bottom": 832.5149999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 830678
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-fr-e8d02d018a2d0d19.webp",
-        "sha256": "e8d02d018a2d0d197a161da1974e78472cdfece082fb41b3b38ed76fa6f3c1eb"
+        "sha256": "e8d02d018a2d0d197a161da1974e78472cdfece082fb41b3b38ed76fa6f3c1eb",
+        "byteSize": 829528
       }
     },
     {
@@ -2143,9 +2203,7 @@
         "en": "Back Door to Rivals",
         "fr": "Porte dérobée des rivaux"
       },
-      "subtypes": [
-        "base_link"
-      ],
+      "subtypes": ["base_link"],
       "unique": false,
       "header": {
         "installCost": 2
@@ -2164,7 +2222,8 @@
           "bottom": 868.5999999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 608722
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-7da6311e24992bdc.webp",
@@ -2176,11 +2235,13 @@
           "bottom": 859.325,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 610650
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-1779d15e0a75a12a.webp",
-        "sha256": "1779d15e0a75a12ab1c21166e303e45b10be2237b1860950648cfc710f3364e0"
+        "sha256": "1779d15e0a75a12ab1c21166e303e45b10be2237b1860950648cfc710f3364e0",
+        "byteSize": 601012
       }
     },
     {
@@ -2194,9 +2255,7 @@
         "en": "Bargain with Viacox",
         "fr": "Pacte avec Viacox"
       },
-      "subtypes": [
-        "random"
-      ],
+      "subtypes": ["random"],
       "unique": false,
       "header": {
         "installCost": 3
@@ -2215,7 +2274,8 @@
           "bottom": 939.2249999999997,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 597350
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-en-792e500bd6620260.webp",
@@ -2227,11 +2287,13 @@
           "bottom": 973.2,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 602912
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-fr-997472d36c03fe21.webp",
-        "sha256": "997472d36c03fe216f57b72668c362e8f7b0bb46b8f85541b3cbff99509d4b09"
+        "sha256": "997472d36c03fe216f57b72668c362e8f7b0bb46b8f85541b3cbff99509d4b09",
+        "byteSize": 590642
       }
     },
     {
@@ -2245,9 +2307,7 @@
         "en": "Bolt-Hole",
         "fr": "Refuge discret"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2266,7 +2326,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 585860
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_132_bolt-hole-en-3c9d50fb2015cb42.webp",
@@ -2278,11 +2339,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 581724
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_132_bolt-hole-fr-7d5630252883cec0.webp",
-        "sha256": "7d5630252883cec0977bee23800224bcb1366a1baa03c95d0e082a7ead9eab29"
+        "sha256": "7d5630252883cec0977bee23800224bcb1366a1baa03c95d0e082a7ead9eab29",
+        "byteSize": 587392
       }
     },
     {
@@ -2296,9 +2359,7 @@
         "en": "Chiba Bank Account",
         "fr": "Compte bancaire de Chiba"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2317,7 +2378,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 511110
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-en-1d92d05bd4dd5e52.webp",
@@ -2329,11 +2391,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 509274
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-fr-87193910d63a9ef5.webp",
-        "sha256": "87193910d63a9ef52a0c36af5591204f2e926f96df293e9369c72f653fd92445"
+        "sha256": "87193910d63a9ef52a0c36af5591204f2e926f96df293e9369c72f653fd92445",
+        "byteSize": 511636
       }
     },
     {
@@ -2347,10 +2411,7 @@
         "en": "Credit Subversion",
         "fr": "Sabotage des crédits"
       },
-      "subtypes": [
-        "hidden",
-        "sabotage"
-      ],
+      "subtypes": ["hidden", "sabotage"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2369,7 +2430,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 524648
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_136_credit-subversion-en-af0c2d1f2469c708.webp",
@@ -2381,11 +2443,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 522268
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_136_credit-subversion-fr-ebd98f43d7257a8f.webp",
-        "sha256": "ebd98f43d7257a8f5b33d35cfe71110dbbe669b81f248db7db1d236e33f89b8f"
+        "sha256": "ebd98f43d7257a8f5b33d35cfe71110dbbe669b81f248db7db1d236e33f89b8f",
+        "byteSize": 524692
       }
     },
     {
@@ -2399,10 +2463,7 @@
         "en": "Death from Above",
         "fr": "La mort venue d’en haut"
       },
-      "subtypes": [
-        "hidden",
-        "sabotage"
-      ],
+      "subtypes": ["hidden", "sabotage"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2421,7 +2482,8 @@
           "bottom": 870.0199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 734938
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_137_death-from-above-en-c32080a0583bfa80.webp",
@@ -2433,11 +2495,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 731882
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_137_death-from-above-fr-580a882c7f27cead.webp",
-        "sha256": "580a882c7f27cead23afbd1c3e1068c902c890a9c6da365296dccfd0f0623219"
+        "sha256": "580a882c7f27cead23afbd1c3e1068c902c890a9c6da365296dccfd0f0623219",
+        "byteSize": 738464
       }
     },
     {
@@ -2451,9 +2515,7 @@
         "en": "Expendable Family Member",
         "fr": "Parent sacrifiable"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2472,7 +2534,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 507284
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-en-b04383aeb58a4674.webp",
@@ -2484,11 +2547,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 506200
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-fr-2f6dc2abf85071a5.webp",
-        "sha256": "2f6dc2abf85071a5d3f6a2c21776c2872264db3ad8795c960114d7445190ec63"
+        "sha256": "2f6dc2abf85071a5d3f6a2c21776c2872264db3ad8795c960114d7445190ec63",
+        "byteSize": 506248
       }
     },
     {
@@ -2502,10 +2567,7 @@
         "en": "Get Ready to Rumble",
         "fr": "Place à la bagarre !"
       },
-      "subtypes": [
-        "connection",
-        "hidden"
-      ],
+      "subtypes": ["connection", "hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2524,7 +2586,8 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 659114
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-en-e9dd96a9b309f738.webp",
@@ -2536,11 +2599,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 657552
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-fr-43f8f6ce2890d728.webp",
-        "sha256": "43f8f6ce2890d7288ccffe56906d600ca5cf45740810a994bd493fa4aae1d908"
+        "sha256": "43f8f6ce2890d7288ccffe56906d600ca5cf45740810a994bd493fa4aae1d908",
+        "byteSize": 658998
       }
     },
     {
@@ -2554,9 +2619,7 @@
         "en": "HQ Mole",
         "fr": "Taupe du HQ"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2575,7 +2638,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 609642
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_142_hq-mole-en-b8def3fe5ea833ef.webp",
@@ -2587,11 +2651,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 611060
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_142_hq-mole-fr-57c7b340347517f9.webp",
-        "sha256": "57c7b340347517f953f0417350ce964730067963c09fc8a0e3907778e08566ce"
+        "sha256": "57c7b340347517f953f0417350ce964730067963c09fc8a0e3907778e08566ce",
+        "byteSize": 612134
       }
     },
     {
@@ -2605,9 +2671,7 @@
         "en": "Liberated Savings Account",
         "fr": "Épargne libérée"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2626,7 +2690,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 363176
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-en-07b0f54ff2cb7b0e.webp",
@@ -2638,11 +2703,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 360870
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-fr-66651c7d3e394477.webp",
-        "sha256": "66651c7d3e3944779d9a8b7ab0b5a8f3d6aa11e2eddc9b2dc170f7c3bfaccd7b"
+        "sha256": "66651c7d3e3944779d9a8b7ab0b5a8f3d6aa11e2eddc9b2dc170f7c3bfaccd7b",
+        "byteSize": 363578
       }
     },
     {
@@ -2656,10 +2723,7 @@
         "en": "Mercenary Subcontract",
         "fr": "Contrat de mercenaires"
       },
-      "subtypes": [
-        "hidden",
-        "sabotage"
-      ],
+      "subtypes": ["hidden", "sabotage"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2678,7 +2742,8 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 596706
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-en-4ece4bd440607c37.webp",
@@ -2690,11 +2755,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 595442
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-fr-c6c5549357dbae33.webp",
-        "sha256": "c6c5549357dbae337887bbbdcf3a4a78a5e6dc3c1191da83b15ca8b645705fe4"
+        "sha256": "c6c5549357dbae337887bbbdcf3a4a78a5e6dc3c1191da83b15ca8b645705fe4",
+        "byteSize": 595344
       }
     },
     {
@@ -2708,9 +2775,7 @@
         "en": "Precision Bribery",
         "fr": "Pot-de-vin ciblé"
       },
-      "subtypes": [
-        "unique"
-      ],
+      "subtypes": ["unique"],
       "unique": true,
       "header": {
         "installCost": 0
@@ -2729,7 +2794,8 @@
           "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 629854
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_146_precision-bribery-en-546e70ff1384844a.webp",
@@ -2741,11 +2807,13 @@
           "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 641190
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_146_precision-bribery-fr-e777c1a0da0fe861.webp",
-        "sha256": "e777c1a0da0fe861b27ed615f1ffdf6b3fe815e86cdd014ac7d293afc4d6499f"
+        "sha256": "e777c1a0da0fe861b27ed615f1ffdf6b3fe815e86cdd014ac7d293afc4d6499f",
+        "byteSize": 619216
       }
     },
     {
@@ -2759,9 +2827,7 @@
         "en": "R&D Mole",
         "fr": "Taupe de la R&D"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2780,7 +2846,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 559502
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-en-6b96c23f256322dc.webp",
@@ -2792,11 +2859,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 560590
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-fr-4b2875b2765c4f8f.webp",
-        "sha256": "4b2875b2765c4f8fe6d83b6e29eca2676d7c5cc9b9090871e1453fc2ffbe3788"
+        "sha256": "4b2875b2765c4f8fe6d83b6e29eca2676d7c5cc9b9090871e1453fc2ffbe3788",
+        "byteSize": 563142
       }
     },
     {
@@ -2810,10 +2879,7 @@
         "en": "Runner Sensei",
         "fr": "Sensei des Runners"
       },
-      "subtypes": [
-        "base_link",
-        "position"
-      ],
+      "subtypes": ["base_link", "position"],
       "unique": false,
       "header": {
         "installCost": 4
@@ -2832,7 +2898,8 @@
           "bottom": 868.5999999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 589486
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_148_runner-sensei-en-f898a7be3983218f.webp",
@@ -2844,11 +2911,13 @@
           "bottom": 868.5999999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 588356
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_148_runner-sensei-fr-c62b0dbf17aabcc8.webp",
-        "sha256": "c62b0dbf17aabcc804ad9db9a23d76ddf78b35b86db40cb8f705edb6cf69858c"
+        "sha256": "c62b0dbf17aabcc804ad9db9a23d76ddf78b35b86db40cb8f705edb6cf69858c",
+        "byteSize": 579772
       }
     },
     {
@@ -2862,10 +2931,7 @@
         "en": "Simulacrum",
         "fr": "Simulacre"
       },
-      "subtypes": [
-        "connection",
-        "hidden"
-      ],
+      "subtypes": ["connection", "hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2884,7 +2950,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 440306
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_149_simulacrum-en-40c75df6da0a52f2.webp",
@@ -2896,11 +2963,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 440738
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_149_simulacrum-fr-c4156052f3bfd9b5.webp",
-        "sha256": "c4156052f3bfd9b5e67897a020fceab311b28e26451325bbd20d29b5e54d580d"
+        "sha256": "c4156052f3bfd9b5e67897a020fceab311b28e26451325bbd20d29b5e54d580d",
+        "byteSize": 440670
       }
     },
     {
@@ -2914,10 +2983,7 @@
         "en": "Streetware Distributor",
         "fr": "Distributeur de streetware"
       },
-      "subtypes": [
-        "bbs",
-        "position"
-      ],
+      "subtypes": ["bbs", "position"],
       "unique": false,
       "header": {
         "installCost": 1
@@ -2936,7 +3002,8 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 682964
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-en-f772383e45800fc0.webp",
@@ -2948,11 +3015,13 @@
           "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 686296
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-fr-65cfc3fa5eae3bde.webp",
-        "sha256": "65cfc3fa5eae3bde9b8754a4bf7855b52196d4325ac2e8a9c032d07d5916e60a"
+        "sha256": "65cfc3fa5eae3bde9b8754a4bf7855b52196d4325ac2e8a9c032d07d5916e60a",
+        "byteSize": 683414
       }
     },
     {
@@ -2966,9 +3035,7 @@
         "en": "Swiss Bank Account",
         "fr": "Compte bancaire suisse"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2987,7 +3054,8 @@
           "bottom": 868.5999999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 541434
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-en-d5020dc0d1d4b078.webp",
@@ -2999,11 +3067,13 @@
           "bottom": 865.175,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 543682
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-fr-68785c05f4164d45.webp",
-        "sha256": "68785c05f4164d4507a65f686bd6f4f5cc443b048e30028855e56604c0064b66"
+        "sha256": "68785c05f4164d4507a65f686bd6f4f5cc443b048e30028855e56604c0064b66",
+        "byteSize": 542686
       }
     },
     {
@@ -3017,9 +3087,7 @@
         "en": "Time to Collect",
         "fr": "L’heure d’encaisser"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -3038,7 +3106,8 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 637598
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_153_time-to-collect-en-1c70ca676ac332f5.webp",
@@ -3050,11 +3119,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 632548
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_153_time-to-collect-fr-3f625c631b6372da.webp",
-        "sha256": "3f625c631b6372dae9d5cae3d96280dd657914b8532903263ecd1bc2a47cca41"
+        "sha256": "3f625c631b6372dae9d5cae3d96280dd657914b8532903263ecd1bc2a47cca41",
+        "byteSize": 635818
       }
     },
     {
@@ -3068,9 +3139,7 @@
         "en": "Wired Switchboard",
         "fr": "Standard câblé"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -3089,7 +3158,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 609628
       },
       "en": {
         "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-en-8c448638ac5959b6.webp",
@@ -3101,11 +3171,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 610364
       },
       "fr": {
         "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-fr-af598679e1daec60.webp",
-        "sha256": "af598679e1daec607dd718b9b32ad97f3eef0eb5ca25e9c99eca92ae5fd20407"
+        "sha256": "af598679e1daec607dd718b9b32ad97f3eef0eb5ca25e9c99eca92ae5fd20407",
+        "byteSize": 611486
       }
     },
     {
@@ -3119,9 +3191,7 @@
         "en": "Crash Space",
         "fr": "Piaule de secours"
       },
-      "subtypes": [
-        "unique"
-      ],
+      "subtypes": ["unique"],
       "unique": true,
       "header": {
         "installCost": 2
@@ -3140,7 +3210,8 @@
           "bottom": 908.4449999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 653830
       },
       "en": {
         "file": "generated-runner-resources/onr_classic_044_crash-space-en-f045f53f824986e7.webp",
@@ -3152,11 +3223,13 @@
           "bottom": 880.9300000000001,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 652690
       },
       "fr": {
         "file": "generated-runner-resources/onr_classic_044_crash-space-fr-ba5d315e4e42792c.webp",
-        "sha256": "ba5d315e4e42792cdc28d534a06fbe49b20221fc957c3149d812a06e1ff8179e"
+        "sha256": "ba5d315e4e42792cdc28d534a06fbe49b20221fc957c3149d812a06e1ff8179e",
+        "byteSize": 654588
       }
     },
     {
@@ -3170,10 +3243,7 @@
         "en": "Elena Laskova",
         "fr": "Elena Laskova"
       },
-      "subtypes": [
-        "connection",
-        "unique"
-      ],
+      "subtypes": ["connection", "unique"],
       "unique": true,
       "header": {
         "installCost": 3
@@ -3192,7 +3262,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 448930
       },
       "en": {
         "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-1d0f3d9d1e4b3e26.webp",
@@ -3204,11 +3275,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 446756
       },
       "fr": {
         "file": "generated-runner-resources/onr_classic_045_elena-laskova-fr-8539bce5a367d07b.webp",
-        "sha256": "8539bce5a367d07bc91fb71927fd74effd5f9e73025fd93e1f5f6f4a7b31a713"
+        "sha256": "8539bce5a367d07bc91fb71927fd74effd5f9e73025fd93e1f5f6f4a7b31a713",
+        "byteSize": 450520
       }
     },
     {
@@ -3222,10 +3295,7 @@
         "en": "Executive File Clerk",
         "fr": "Archiviste de direction"
       },
-      "subtypes": [
-        "connection",
-        "hidden"
-      ],
+      "subtypes": ["connection", "hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -3244,7 +3314,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 665802
       },
       "en": {
         "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-74cc6a171590c346.webp",
@@ -3256,11 +3327,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 664324
       },
       "fr": {
         "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-fr-5c36c311a96ec8a8.webp",
-        "sha256": "5c36c311a96ec8a85dea0f89fec28d3d74fafd1615fac2d5f5e70a62cb7ab80d"
+        "sha256": "5c36c311a96ec8a85dea0f89fec28d3d74fafd1615fac2d5f5e70a62cb7ab80d",
+        "byteSize": 667990
       }
     },
     {
@@ -3274,9 +3347,7 @@
         "en": "Sandbox Dig",
         "fr": "Fouille en bac à sable"
       },
-      "subtypes": [
-        "hidden"
-      ],
+      "subtypes": ["hidden"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -3295,7 +3366,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 646576
       },
       "en": {
         "file": "generated-runner-resources/onr_classic_050_sandbox-dig-en-c326232b5dbe4a81.webp",
@@ -3307,11 +3379,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 642030
       },
       "fr": {
         "file": "generated-runner-resources/onr_classic_050_sandbox-dig-fr-ee9af1e911c54ae7.webp",
-        "sha256": "ee9af1e911c54ae790da755b0dafdff4d829f531e04154594108aebb39b94ca5"
+        "sha256": "ee9af1e911c54ae790da755b0dafdff4d829f531e04154594108aebb39b94ca5",
+        "byteSize": 642954
       }
     },
     {
@@ -3325,9 +3399,7 @@
         "en": "Phone Freak",
         "fr": "Pirate téléphonique"
       },
-      "subtypes": [
-        "connection"
-      ],
+      "subtypes": ["connection"],
       "unique": false,
       "header": {
         "installCost": 0
@@ -3346,7 +3418,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 713136
       },
       "en": {
         "file": "generated-runner-resources/onr_classic_054_phone-freak-en-f1233f0d4cd3c31b.webp",
@@ -3358,11 +3431,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 714080
       },
       "fr": {
         "file": "generated-runner-resources/onr_classic_054_phone-freak-fr-dd26ed444a89bd62.webp",
-        "sha256": "dd26ed444a89bd62daa2a81637c27118de58de3f032357cf8d7ab60a1e8ac41e"
+        "sha256": "dd26ed444a89bd62daa2a81637c27118de58de3f032357cf8d7ab60a1e8ac41e",
+        "byteSize": 717174
       }
     }
   ]

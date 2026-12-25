@@ -647,28 +647,29 @@ test("every card and shortcut remains reachable in a densely overlapped hand", a
       name: `Action ${index}`,
       exact: true,
     });
-    expect(
-      await marker.evaluate((element) => {
-        const button = element as HTMLButtonElement;
-        const slot = button.offsetParent as HTMLElement;
-        const shift = new DOMMatrixReadOnly(getComputedStyle(button).transform)
-          .m41;
-        return {
-          centerOffset:
-            button.offsetLeft +
-            shift +
-            (button.offsetWidth - slot.clientWidth) / 2,
-          gap: -(button.offsetTop + button.offsetHeight),
-        };
-      }),
-    ).toEqual({ centerOffset: 0, gap: 6 });
+    const placement = await marker.evaluate((element) => {
+      const button = element as HTMLButtonElement;
+      const slot = button.offsetParent as HTMLElement;
+      const shift = new DOMMatrixReadOnly(getComputedStyle(button).transform)
+        .m41;
+      return {
+        centerOffset:
+          button.offsetLeft +
+          shift +
+          (button.offsetWidth - slot.clientWidth) / 2,
+        gap: -(button.offsetTop + button.offsetHeight),
+      };
+    });
+    expect(placement.gap).toBe(6);
+    // offsetLeft rounds half pixels when the widths differ by an odd number.
+    expect(Math.abs(placement.centerOffset)).toBeLessThanOrEqual(0.5);
     await marker.click({ timeout: 2_000 });
     await expect(selected).toHaveText(`action ${index}`);
     const face = page.getByRole("button", {
       name: `Card ${index}`,
       exact: true,
     });
-    await face.click({ position: { x: 18, y: 120 }, timeout: 2_000 });
+    await face.click({ position: { x: 16, y: 40 }, timeout: 2_000 });
     await expect(selected).toHaveText(`card ${index}`);
   }
   expect(

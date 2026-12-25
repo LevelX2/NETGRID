@@ -33,6 +33,59 @@ export type ApiMatchMode =
 
 export type ApiPublicMatchStatus = "open" | "active" | "finished";
 
+export type ApiHumanAiInterruption = {
+  status: "interrupted";
+  offlineSince: string;
+  resumeDeadline: string;
+};
+
+export type ApiMatchInterruptionPolicy = {
+  matchInterruptVisibilityMs: number;
+  humanAiPreparationTimeoutMs: number;
+  humanAiRegularTimeoutMs: number;
+  humanHumanAbortAfterMs: number;
+  fullStorageReconnectGraceMs: number;
+  humanHumanPauseTimeoutMs: number;
+  matchInactivityWarningMs: number;
+  matchInactivityTimeoutMs: number;
+  maxActiveMatchesPerAccount: number;
+  maxStoredHumanMatchesPerHost: number;
+  maxStoredAiMatchesPerAccount: number;
+};
+
+export type ApiMatchInterruption = {
+  status: "disconnect_grace" | "interrupted";
+  reason: "offline" | "agreed_pause" | "inactivity";
+  startedAt: string;
+  resumeDeadline: string;
+  abortAvailableAt?: string;
+  missingSides?: Side[];
+  storage: "saved" | "active_hold";
+  fullStorage?: true;
+  clockFrozen: boolean;
+  serverTime: string;
+};
+
+export type ApiMatchPauseRequest = {
+  requestId: string;
+  requestedBy: Side;
+  requestedAt: string;
+  durationMs: number;
+};
+
+export type ApiMatchInactivityWarning = {
+  side: Side;
+  deadline: string;
+  serverTime: string;
+};
+
+export type ApiAccountMatchCapacity = {
+  active: { used: number; limit: number };
+  storedHuman: { used: number; limit: number };
+  storedAi: { used: number; limit: number };
+  fullStorageReconnectGraceMs: number;
+};
+
 export type ApiPublicMatchListEntry = {
   /** Set when the host excludes spectators. The replay stays public. */
   spectatorsAllowed?: false;
@@ -95,6 +148,7 @@ export type ApiSpectatorView = {
 export type ApiSpectatorResponse = { version: string } & (
   | { status: "unchanged" }
   | { status: "ended" }
+  | { status: "interrupted" }
   | {
       status: "active";
       view: ApiSpectatorView;
@@ -337,6 +391,12 @@ export type ApiAccountActiveMatch = Pick<
   "matchId" | "matchMode" | "participantNames" | "updatedAt"
 > & {
   status: (typeof ACCOUNT_MATCH_STATUSES)[number];
+  matchVersion?: number;
+  humanAiInterruption?: ApiHumanAiInterruption;
+  matchInterruption?: ApiMatchInterruption;
+  matchResumePending?: true;
+  matchPauseRequest?: ApiMatchPauseRequest;
+  matchInactivityWarning?: ApiMatchInactivityWarning;
   isPublic: boolean;
 };
 
@@ -344,6 +404,7 @@ export type ApiAccountActiveMatches = {
   schemaVersion: "netgrid-account-active-matches-v1";
   generatedAt: string;
   matches: ApiAccountActiveMatch[];
+  capacity?: ApiAccountMatchCapacity;
 };
 
 export type ApiMatchResultSnapshot = {
@@ -447,7 +508,17 @@ export type ApiRecentSeriesResult = {
   games: ApiRecentSeriesGameResult[];
 };
 
-export type ApiRecentResultEntry = ApiRecentGameResult | ApiRecentSeriesResult;
+export type ApiRecentUnratedResult = {
+  entryType: "unrated";
+  resultId: string;
+  matchId: string;
+  matchMode: ApiMatchMode;
+  matchFormat: ApiMatchFormat;
+  finishedAt: string;
+  reason: "match_aborted" | "match_offline_timeout";
+  participantNames: Partial<Record<Side, string>>;
+};
+export type ApiRecentResultEntry = ApiRecentGameResult | ApiRecentSeriesResult | ApiRecentUnratedResult;
 
 export type ApiPersonalRecentResults = {
   schemaVersion: "netgrid-personal-recent-results-v1";
@@ -460,7 +531,7 @@ export type ApiLifecycleResultSummary = {
     ApiMatchStatus,
     "cancelled" | "abandoned" | "forfeited" | "finished"
   >;
-  reason: "cancel" | "ai_failure" | "host_timeout" | "series_timeout" | "series_abandoned" | "series_forfeit" | "leave" | "forfeit" | "time_expired";
+  reason: "cancel" | "match_aborted" | "match_offline_timeout" | "ai_failure" | "host_timeout" | "series_timeout" | "series_abandoned" | "series_forfeit" | "leave" | "forfeit" | "time_expired";
   occurredAt: string;
   actorSide: Side;
   winnerSide?: Side;
@@ -590,6 +661,12 @@ export type BoardCardOrderSubmission = {
 };
 
 export type ApiSidePayload = {
+  humanAiInterruption?: ApiHumanAiInterruption;
+  matchInterruption?: ApiMatchInterruption;
+  matchResumePending?: true;
+  matchPauseRequest?: ApiMatchPauseRequest;
+  matchInactivityWarning?: ApiMatchInactivityWarning;
+  canAbortWithoutRating?: true;
   seriesGame?: Pick<ApiSeriesResultSummary, "gameNumber" | "gamesPlanned">;
   matchChatAvailable?: true;
   cardOrders?: BoardCardOrders;
@@ -651,6 +728,9 @@ export type ApiAiFailureNotice = {
 };
 
 export type ApiServerMessage =
+  | { type: "account_ready"; payload: { serverTime: string; readyId: string } }
+  | { type: "account_resume_probe"; payload: { nonce: string; matchId: string } }
+  | { type: "account_match_resumed"; payload: ApiJoinMatchResponse & { resumedBy: Side } }
   | { type: "ai_failure"; payload: ApiAiFailureNotice }
   | { type: "match_chat"; payload: ApiMatchChatUpdate }
   | { type: "card_order_rejected"; payload: ApiUserErrorPayload }
@@ -729,6 +809,12 @@ export type ApiPlayerClockUpdate = {
 };
 
 export type ApiCreateMatchResponse = {
+  humanAiInterruption?: ApiHumanAiInterruption;
+  matchInterruption?: ApiMatchInterruption;
+  matchResumePending?: true;
+  matchPauseRequest?: ApiMatchPauseRequest;
+  matchInactivityWarning?: ApiMatchInactivityWarning;
+  canAbortWithoutRating?: true;
   seriesJoinDeadline?: string;
   seriesWaitPaused?: true;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
@@ -760,6 +846,13 @@ export type ApiCreateMatchResponse = {
 };
 
 export type ApiJoinMatchResponse = {
+  mode?: ApiMatchMode;
+  humanAiInterruption?: ApiHumanAiInterruption;
+  matchInterruption?: ApiMatchInterruption;
+  matchResumePending?: true;
+  matchPauseRequest?: ApiMatchPauseRequest;
+  matchInactivityWarning?: ApiMatchInactivityWarning;
+  canAbortWithoutRating?: true;
   seriesJoinDeadline?: string;
   seriesWaitPaused?: true;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;

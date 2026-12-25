@@ -3047,6 +3047,13 @@ wird dadurch nicht zertifiziert. Mit noch ungerezzten Geschwistern bleibt die
 globale Suche offen; globale Mindestpreise werden nicht behauptet. Ein genau
 belegter finanzierter Teilzweig bleibt als eigener Schutzbeleg nutzbar.
 
+Bei mehreren ungerezzten ICE prüft die KI zuerst die gemeinsame Rezfolge.
+Die Einzelzahlung kann einen offenen zusätzlichen Rezpreis
+(`additional_rez_cost_dependency`) für genau die Quellkarte belegen.
+Bei ungeklärten Kartenwirkungen, Spielzuständen oder Abhängigkeiten zwischen
+ICE bleibt die Bewertung der Installation offen. Die KI darf daraus weder
+ein gesichertes Wertungsfenster noch einen neuen Finanzierungsbedarf ableiten.
+
 Ein vorhandenes ICE allein macht zusätzliche Verteidigung nicht redundant.
 Die Zurückstellung zugunsten einer Wertung oder letzter-Klick-Liquidität
 verlangt einen bereits aktiven, Engine-quotierten Schutzbeitrag oder einen
@@ -6551,6 +6558,17 @@ behauptet keinen Fortschritt für Score, Remote oder Defense und darf keinen
 blockierten Vordergrundplan oder fehlenden Provider verdecken.
 
 ## 7. `corp.punish_campaign`
+
+Eine optionale Root-Rez-Vorbereitung bei null Klicks ist ausdrücklich nicht
+produktiv, wenn ihre aktuelle native Zahlung die bereits belegte
+Agenda-Schutzreserve verbraucht. Der Punish-Owner liefert denselben
+quellen-, fort- und versionsgebundenen Ablehnungsbeleg für Materialisierung
+und Action-Disposition. Schutzfort, Agenda und Schutzkosten müssen in der
+nativen Nachherquote erhalten sein; unbekannte oder veränderte Folgen
+belegen keine sichere Ablehnung. Andere produktive Owner behalten die
+Action. Die native Agenda-Safekeeping-Regression variiert das Budget am
+weiterhin legalen Rez und prüft tatsächliche Zahlung beziehungsweise
+Zugabschluss ohne vorzeitiges Verfallen normaler Klicks.
 
 Ein angebotener Encounter-Tausch von ICE aus R&D darf keinen für dieselbe
 Action-ID, dasselbe Fort und dasselbe Rez-Fenster ausdrücklich

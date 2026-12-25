@@ -39,7 +39,21 @@ describe("baseline Seed 02 effect-activation checkpoint", () => {
     );
     expect(
       JSON.parse(String(action.payload?.postInstallSourceRezBranchesQuoteJson)),
-    ).toMatchObject({ complete: false, reason: "other_ice_unrezzed" });
+    ).toMatchObject({
+      complete: true,
+      actionId: action.actionId,
+      cardId: action.source,
+      expiresAtStateVersion: action.expiresAtStateVersion,
+      sourceOnlyScope: "preserve_unrezzed_siblings",
+      branches: expect.arrayContaining([
+        expect.objectContaining({
+          ice: expect.arrayContaining([
+            expect.objectContaining({ instanceId: action.source, rezzed: true }),
+            expect.objectContaining({ rezzed: false }),
+          ]),
+        }),
+      ]),
+    });
     expect(
       JSON.parse(String(action.payload?.postInstallFortRunQuoteJson)),
     ).toMatchObject({

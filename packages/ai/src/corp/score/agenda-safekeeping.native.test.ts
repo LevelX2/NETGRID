@@ -17,6 +17,10 @@ import { corpAgendaSafekeepingCreditReserve } from "../defense/agenda-safekeepin
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { candidatePreservesMandatoryCreditObligation } from "../../plans/turn-remainder-search";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
+import { corpPunishPreparationCustodyRejection } from "../punish/punish-plan-support";
+import type { PunishState } from "../punish/punish-types";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -341,6 +345,90 @@ it.each([2, 4])(
     game.apply(selected.action, selected.decision.selectedChoices);
     expect(game.state.corp.credits).toBe(2);
     expect(game.state.cardInstances[source]!.rezzed).toBe(credits === 4);
+    const replay = replayEvents(before, game.state.eventLog.filter(e =>
+      e.stateVersionAfter > before.stateVersion,
+    ));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(game.state));
+  },
+);
+
+it.each([4, 5])(
+  "keeps the native safekeeping reserve ahead of an optional Punish preparation rez with %s credits",
+  (credits) => {
+    const game = agendaRiskFixture({
+      name: `agenda-safekeeping-punish-preparation-${credits}`,
+      credits: 2,
+      agendaCount: 1,
+      agendasInHq: 1,
+      handIceCount: 1,
+      agendaDefinitionId: 411,
+      additionalCorpCards: [{ definitionId: 25, zone: "hq" }],
+    });
+    // Declared initial support; agenda placement and every tested action below
+    // use real native offers. The two tails vary only their available budget.
+    RealEngineFixtureBuilder.forState(game.state).withCorpRemoteRoot("rd", 25);
+    game.installIce("rd");
+    game.installIce();
+    const install = game.decide();
+    expect(install.action).toMatchObject({
+      type: "install_card", payload: { placement: "root", serverId: "r1" },
+    });
+    game.apply(install.action, install.decision.selectedChoices);
+    game.nextCorpTurn();
+    // Controlled tail after native agenda installation: a declared installed
+    // tag source competes with the current custody reserve at zero clicks.
+    const source = game.state.corp.servers.find(s => s.id === "rd")!.root.find(
+      id => game.state.cardInstances[id]!.definitionId === 25,
+    )!;
+    game.state.corp.clicks = 0;
+    game.state.corp.credits = credits;
+    const before = structuredClone(game.state);
+    const offeredRez = game.input().legalActions.find(a =>
+      a.type === "rez_card" && a.source === source,
+    );
+    expect(offeredRez).toBeDefined();
+    const selected = game.decide();
+    const portfolio = residentPlanPortfolioSnapshot(game.input())!;
+    const held = portfolio.instances
+      .filter(p => p.moduleId === "corp.score_agenda")
+      .map(p => p.moduleState as ScoreState)
+      .find(s => s.signal.agendaInstanceId === install.action.source)!;
+    expect(corpAgendaSafekeepingCreditReserve(game.input(), [held.signal], "P5")).toBe(2);
+    expect(selected.action.type).toBe(credits === 4 ? "end_turn" : "rez_card");
+    expect(selected.trace.selectedPlan?.moduleId).toBe(
+      credits === 4 ? "corp.complete_turn" : "corp.punish_campaign",
+    );
+    if (credits === 5) expect(selected.action.actionId).toBe(offeredRez!.actionId);
+    const input = game.input();
+    const candidate = buildActionSemanticCandidates({
+      legalActions: [offeredRez!],
+      observerSide: "corp",
+      stateVersion: input.playerView.stateVersion,
+      visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(input.playerView),
+      cardSemanticProfilesByDefinitionId: buildActionCardSemanticProfilesByDefinitionId(),
+    })[0]!;
+    const campaign = portfolio.instances.filter(p => p.moduleId === "corp.punish_campaign")
+      .map(p => (p.moduleState as PunishState).signal)
+      .find(s => s.actionIds?.includes(offeredRez!.actionId))!;
+    const rejection = (i = input, c = candidate, projects = [held.signal]) =>
+      corpPunishPreparationCustodyRejection(i, c, campaign, projects);
+    expect(rejection()).toBe(credits === 4
+      ? "corp_punish_preparation_spends_agenda_custody_reserve" : undefined);
+    expect(rejection(input, candidate, [])).toBeUndefined();
+    expect(rejection(input, {...candidate, sourceCardInstanceId: "foreign"})).toBeUndefined();
+    expect(rejection(input, candidate, [{...held.signal, serverId: "rd"}])).toBeUndefined();
+    if (credits === 4) {
+      const bad = structuredClone(input);
+      const action = bad.legalActions.find(a => a.actionId === offeredRez!.actionId)!;
+      const quote = JSON.parse(String(action.payload!.corpActionRiskProjectionJson));
+      quote.stateVersion -= 1;
+      action.payload!.corpActionRiskProjectionJson = JSON.stringify(quote);
+      expect(() => rejection(bad)).toThrow(/engine_quote_contract_failed/);
+    }
+    game.apply(selected.action, selected.decision.selectedChoices);
+    expect(game.state.corp.credits).toBe(credits === 4 ? 4 : 2);
+    expect(game.state.cardInstances[source]!.rezzed).toBe(credits === 5);
     const replay = replayEvents(before, game.state.eventLog.filter(e =>
       e.stateVersionAfter > before.stateVersion,
     ));

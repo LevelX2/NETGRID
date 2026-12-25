@@ -2455,9 +2455,6 @@ describe("Backend 0.5 private storage maintenance", () => {
       mode: "single_step",
     });
     expect(advanced.ok).toBe(true);
-    const before = await service.loadForTest(active.matchId);
-    if (!before) throw new Error("Missing active analysis match");
-
     const finished = await service.createMatch({
       hostSide: "runner",
       playMode: "human_vs_ai",
@@ -2470,6 +2467,10 @@ describe("Backend 0.5 private storage maintenance", () => {
 
     const maintenance = await authenticatedMaintenanceServer(service);
     try {
+      // Startup records any missing game connection before the read-only request.
+      await maintenance.handle.realtime.refreshDueHumanAiPresence();
+      const before = await service.loadForTest(active.matchId);
+      if (!before) throw new Error("Missing active analysis match");
       const activeResponse = await maintenance.request(
         `/api/storage/maintenance/analysis/matches/${encodeURIComponent(active.matchId)}/bundle?turn=1&side=corp&fromDecision=1&toDecision=1&includeBeliefState=true&includeOwnDeckSnapshot=true`,
       );
@@ -3706,40 +3707,42 @@ describe("Backend 0.5 private storage maintenance", () => {
     const service = new MultiplayerService(storage, {
       tokenSalt: "backend-05-cleanup-preview",
     });
-    const oldActive = await service.createMatch({
-      hostSide: "runner",
-      playMode: "human_vs_ai",
-      displayName: "Alt Aktiv",
-      seed: "backend-05-old-active",
-    });
-    const freshActive = await service.createMatch({
-      hostSide: "runner",
-      playMode: "human_vs_ai",
-      displayName: "Frisch Aktiv",
-      seed: "backend-05-fresh-active",
-    });
-    const oldFinished = await service.createMatch({
-      hostSide: "runner",
-      playMode: "human_vs_ai",
-      displayName: "Archiv",
-      seed: "backend-05-old-finished",
-    });
-    const oldActiveRecord = await service.loadForTest(oldActive.matchId);
-    const oldFinishedRecord = await service.loadForTest(oldFinished.matchId);
-    if (!oldActiveRecord || !oldFinishedRecord)
-      throw new Error("Missing cleanup fixtures");
-    oldActiveRecord.match.updatedAt = new Date(
-      Date.now() - 2 * 60 * 60 * 1000,
-    ).toISOString();
-    oldFinishedRecord.match.status = "finished";
-    oldFinishedRecord.match.updatedAt = new Date(
-      Date.now() - 3 * 60 * 60 * 1000,
-    ).toISOString();
-    await storage.save(oldActiveRecord);
-    await storage.save(oldFinishedRecord);
-
     const maintenance = await authenticatedMaintenanceServer(service);
     try {
+      // Create the aged rows after startup so restart recovery cannot refresh them.
+      await maintenance.handle.realtime.refreshDueHumanAiPresence();
+      const oldActive = await service.createMatch({
+        hostSide: "runner",
+        playMode: "human_vs_ai",
+        displayName: "Alt Aktiv",
+        seed: "backend-05-old-active",
+      });
+      const freshActive = await service.createMatch({
+        hostSide: "runner",
+        playMode: "human_vs_ai",
+        displayName: "Frisch Aktiv",
+        seed: "backend-05-fresh-active",
+      });
+      const oldFinished = await service.createMatch({
+        hostSide: "runner",
+        playMode: "human_vs_ai",
+        displayName: "Archiv",
+        seed: "backend-05-old-finished",
+      });
+      const oldActiveRecord = await service.loadForTest(oldActive.matchId);
+      const oldFinishedRecord = await service.loadForTest(oldFinished.matchId);
+      if (!oldActiveRecord || !oldFinishedRecord)
+        throw new Error("Missing cleanup fixtures");
+      oldActiveRecord.match.updatedAt = new Date(
+        Date.now() - 2 * 60 * 60 * 1000,
+      ).toISOString();
+      oldFinishedRecord.match.status = "finished";
+      oldFinishedRecord.match.updatedAt = new Date(
+        Date.now() - 3 * 60 * 60 * 1000,
+      ).toISOString();
+      await storage.save(oldActiveRecord);
+      await storage.save(oldFinishedRecord);
+
       const response = await maintenance.request(
         "/api/storage/maintenance/cleanup/preview",
         {
@@ -3792,27 +3795,29 @@ describe("Backend 0.5 private storage maintenance", () => {
     const service = new MultiplayerService(storage, {
       tokenSalt: "backend-05-cleanup-apply",
     });
-    const oldActive = await service.createMatch({
-      hostSide: "runner",
-      playMode: "human_vs_ai",
-      displayName: "Alt Aktiv",
-      seed: "backend-05-delete-old-active",
-    });
-    const freshActive = await service.createMatch({
-      hostSide: "runner",
-      playMode: "human_vs_ai",
-      displayName: "Frisch Aktiv",
-      seed: "backend-05-keep-fresh-active",
-    });
-    const oldRecord = await service.loadForTest(oldActive.matchId);
-    if (!oldRecord) throw new Error("Missing old cleanup record");
-    oldRecord.match.updatedAt = new Date(
-      Date.now() - 2 * 60 * 60 * 1000,
-    ).toISOString();
-    await storage.save(oldRecord);
-
     const maintenance = await authenticatedMaintenanceServer(service);
     try {
+      // Create the aged rows after startup so restart recovery cannot refresh them.
+      await maintenance.handle.realtime.refreshDueHumanAiPresence();
+      const oldActive = await service.createMatch({
+        hostSide: "runner",
+        playMode: "human_vs_ai",
+        displayName: "Alt Aktiv",
+        seed: "backend-05-delete-old-active",
+      });
+      const freshActive = await service.createMatch({
+        hostSide: "runner",
+        playMode: "human_vs_ai",
+        displayName: "Frisch Aktiv",
+        seed: "backend-05-keep-fresh-active",
+      });
+      const oldRecord = await service.loadForTest(oldActive.matchId);
+      if (!oldRecord) throw new Error("Missing old cleanup record");
+      oldRecord.match.updatedAt = new Date(
+        Date.now() - 2 * 60 * 60 * 1000,
+      ).toISOString();
+      await storage.save(oldRecord);
+
       const previewResponse = await maintenance.request(
         "/api/storage/maintenance/cleanup/preview",
         {
@@ -5330,36 +5335,42 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
 
     service.closeStorage();
 
-    const db = new DatabaseSync(dbPath);
-    let snapshotCount: number;
-    try {
-      for (const [table, column] of [
-        ["matches", "record_json"],
-        ["game_states", "game_state_json"],
-        ["state_snapshots", "game_state_json"],
-      ] as const) {
-        db.prepare(
-          `UPDATE ${table} SET ${column} = json_pretty(${column}) WHERE match_id = ?`,
-        ).run(created.matchId);
-      }
-      snapshotCount = Number(
-        db
-          .prepare(
-            "SELECT COUNT(*) AS count FROM state_snapshots WHERE match_id = ?",
-          )
-          .get(created.matchId)?.count,
-      );
-      expect(snapshotCount).toBeGreaterThan(0);
-    } finally {
-      db.close();
-    }
-
     const reopenedStorage = new SqliteMatchStorage({ dbPath, backupDir });
     const reopenedService = new MultiplayerService(reopenedStorage, {
       tokenSalt: "v108-sqlite-legacy-compaction",
     });
     const maintenance = await authenticatedMaintenanceServer(reopenedService);
     try {
+      // Restore both seats before injecting the uncompressed legacy rows.
+      await maintenance.handle.realtime.refreshDueHumanAiPresence();
+      await connectPlayer(reopenedService, created.matchId, "corp", created.hostSessionToken);
+      await connectPlayer(reopenedService, created.matchId, "runner", joined.sessionToken);
+      const restored = await reopenedStorage.load(created.matchId);
+      if (!restored) throw new Error("Missing resumed match");
+      const db = new DatabaseSync(dbPath);
+      let snapshotCount: number;
+      try {
+        for (const [table, column] of [
+          ["matches", "record_json"],
+          ["game_states", "game_state_json"],
+          ["state_snapshots", "game_state_json"],
+        ] as const) {
+          db.prepare(
+            `UPDATE ${table} SET ${column} = json_pretty(${column}) WHERE match_id = ?`,
+          ).run(created.matchId);
+        }
+        snapshotCount = Number(
+          db
+            .prepare(
+              "SELECT COUNT(*) AS count FROM state_snapshots WHERE match_id = ?",
+            )
+            .get(created.matchId)?.count,
+        );
+        expect(snapshotCount).toBeGreaterThan(0);
+      } finally {
+        db.close();
+      }
+
       const response = await maintenance.request(
         "/api/storage/maintenance/snapshot-compaction/apply",
         { method: "POST" },
@@ -5452,7 +5463,7 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
         matchId: created.matchId,
         side: "corp",
         sessionToken: created.hostSessionToken,
-        clientKnownMatchVersion: mandatory.actorPayload.matchVersion,
+        clientKnownMatchVersion: restored.match.matchVersion,
         targetEventId: mandatory.receipt.stateVersionAfter + 1,
         reason: "Compaction undo",
       });
@@ -7010,6 +7021,10 @@ describe("MVP 0.2 multiplayer service", () => {
     const play = (type: LegalAction["type"], key: string) =>
       submit(service, matchId, corp, (action) => action.type === type, key);
     try {
+      await handle.realtime.refreshDueHumanAiPresence();
+      for (const seat of [corp, runner]) {
+        await connectPlayer(service, matchId, seat.side, seat.sessionToken);
+      }
       await play("mandatory_draw", "mandatory");
       const initial = await watch();
       const credit = await play("gain_credit", "credit");
@@ -8118,6 +8133,23 @@ describe("MVP 0.2 multiplayer service", () => {
       sessionToken: created.hostSessionToken,
     };
     await forceSetupComplete(service, created.matchId);
+    await connectPlayer(service, input.matchId, input.side, input.sessionToken);
+    // A one-hour absence is within the regular game deadline only after play begins.
+    const corp = { ...input, reconnectToken: created.hostReconnectToken };
+    await submit(
+      service,
+      input.matchId,
+      corp,
+      (a) => a.type === "mandatory_draw",
+      "clock-draw",
+    );
+    await submit(
+      service,
+      input.matchId,
+      corp,
+      (a) => a.type === "gain_credit",
+      "clock-credit",
+    );
     await service.setPlayerClockPresence({ ...input, visible: true });
     elapsed += 3_000;
     const disconnected = await service.setConnected(
@@ -16427,6 +16459,8 @@ describe("MVP 0.2 multiplayer service", () => {
       throw new Error("Missing server address");
 
     try {
+      await handle.realtime.refreshDueHumanAiPresence();
+      await connectPlayer(service, created.matchId, "runner", created.hostSessionToken);
       const retired = await fetch(
         `http://127.0.0.1:${address.port}/api/matches/${encodeURIComponent(created.matchId)}/ai-preview`,
         { method: "POST" },
@@ -16820,6 +16854,16 @@ type PlayerSession = {
   sessionToken: string;
   reconnectToken: string;
 };
+
+async function connectPlayer(
+  service: MultiplayerService,
+  matchId: string,
+  side: Side,
+  sessionToken: string,
+) {
+  const result = await service.setConnected(matchId, side, sessionToken, true);
+  if ("error" in result) throw new Error(result.error.code);
+}
 
 const CORPORATE_SHUFFLE_CORP_DECK: DeckDefinition = {
   id: "server_corporate_shuffle_corp",

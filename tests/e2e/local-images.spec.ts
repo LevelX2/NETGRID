@@ -164,6 +164,7 @@ test("Firefox imports a local IMG07 pack, keeps it after reload and removes it w
     }),
   );
   await other.goto(BASE_URL);
+  await expect(other.getByRole("button", { name: /Second.*Profil/ })).toBeVisible();
   await other.getByRole("button", { name: "Spiel", exact: true }).click();
   await expect(other.getByTestId("match-start-account-name")).toHaveText(
     "Second",

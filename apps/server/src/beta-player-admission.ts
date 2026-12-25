@@ -1,9 +1,11 @@
+import type { ApiMatchInterruptionPolicy } from "@netgrid/shared";
+import { DEFAULT_MATCH_INTERRUPTION_POLICY, validateMatchInterruptionPolicy } from "./match-interruption-policy";
 export type BetaMatchKind = "ai" | "human" | "lobby";
 export type BetaArea = "menu" | "collection" | "deck_editor";
 export type BetaActivity = "input" | "confirm" | "game";
 export type BetaMaintenance = "off" | "drain" | "closed";
 
-export interface BetaAdmissionSettings {
+export interface BetaAdmissionSettings extends ApiMatchInterruptionPolicy {
   limit: number;
   selfRegistrationOpen: boolean;
   /** Off demands a verified address; it needs a configured mail service. */
@@ -26,6 +28,7 @@ export interface BetaAdmissionSettings {
 const minute = 60_000;
 export const DEFAULT_BETA_ADMISSION_SETTINGS: Readonly<BetaAdmissionSettings> =
   Object.freeze({
+    ...DEFAULT_MATCH_INTERRUPTION_POLICY,
     limit: 20,
     registrationOpen: true,
     selfRegistrationOpen: false,
@@ -57,6 +60,7 @@ interface Row {
     holdUntil: number | null;
   };
   match?: { id: string; kind: BetaMatchKind };
+  additionalMatches?: Array<{ id: string; kind: BetaMatchKind }>;
   lobbyId?: string;
   // Observers have no player binding in match statistics. Keep the completed
   // game for the host's next series/recreate request, outside live capacity.
@@ -145,6 +149,7 @@ export function validateBetaAdmissionSettings(
     settings.aiWarningMs >= settings.aiIdleMs
   )
     throw new RangeError("Beta inactivity warning must precede expiry");
+  validateMatchInterruptionPolicy(settings);
 }
 
 /**
@@ -168,6 +173,7 @@ export class BetaPlayerAdmission {
     // Older beta installations must remain invitation-only until explicitly opened.
     this.policy = Object.assign(
       {
+        ...DEFAULT_MATCH_INTERRUPTION_POLICY,
         aiVsAiOpen: DEFAULT_BETA_ADMISSION_SETTINGS.aiVsAiOpen,
         aiMatchLimit: DEFAULT_BETA_ADMISSION_SETTINGS.aiMatchLimit,
         selfRegistrationOpen: false,
@@ -402,9 +408,13 @@ export class BetaPlayerAdmission {
     });
   }
 
+  activeMatchIds(accountId: string): string[] {
+    const row = this.rows.get(accountId);
+    return row ? [...(row.match ? [row.match.id] : []), ...(row.additionalMatches ?? []).map(m=>m.id)] : [];
+  }
   hasBinding(accountId: string, matchId: string): boolean {
     const row = this.rows.get(accountId);
-    return row?.match?.id === matchId || row?.lobbyId === matchId;
+    return row?.match?.id === matchId || row?.lobbyId === matchId || !!row?.additionalMatches?.some(m=>m.id===matchId);
   }
 
   // A waiting player can practise in a private AI game. The actual lobby
@@ -413,6 +423,7 @@ export class BetaPlayerAdmission {
     for (const row of this.rows.values()) {
       if (row.lobbyId !== matchId) continue;
       delete row.lobbyId;
+      if (row.match && this.policy.maxActiveMatchesPerAccount > 1) (row.additionalMatches ??= []).push(row.match);
       row.match = { id: matchId, kind: "human" };
       row.lastActivityAt = this.clock();
     }
@@ -425,12 +436,13 @@ export class BetaPlayerAdmission {
    * release the claim afterwards; beginMatch then keeps the place. Resumed
    * games and running series do not need a claim.
    */
-  reserveAiMatch(accountId: string): (() => void) | undefined {
+  reserveAiMatch(accountId: string, additional = false): (() => void) | undefined {
     this.tick();
     const { aiMatchLimit } = this.policy;
-    const inUse = this.accountsUsingAi();
-    inUse.delete(accountId);
-    if (aiMatchLimit !== null && inUse.size >= aiMatchLimit) return undefined;
+    const row = this.rows.get(accountId);
+    if (!additional && row?.seat && (row.match?.kind === "ai" || row.additionalMatches?.some(m=>m.kind === "ai"))) return () => {};
+    const inUse = this.aiMatchesInUse();
+    if (aiMatchLimit !== null && inUse >= aiMatchLimit) return undefined;
     this.startingAiMatches.add(accountId);
     return () => this.startingAiMatches.delete(accountId);
   }
@@ -481,9 +493,8 @@ export class BetaPlayerAdmission {
         (row): row is LiveRow =>
           Boolean(row?.seat) &&
           (kind === "lobby"
-            ? row?.lobbyId === matchId || (!row?.lobbyId && !row?.match)
-            : (!row?.match ||
-                (row.match.id === matchId && row.match.kind === kind)) &&
+            ? row?.lobbyId === matchId || (!row?.lobbyId && this.activeMatchIds(row!.accountId).length < this.policy.maxActiveMatchesPerAccount)
+            : (this.hasBinding(row!.accountId, matchId) || this.activeMatchIds(row!.accountId).length < this.policy.maxActiveMatchesPerAccount) &&
               (!row?.lobbyId || kind === "ai")),
       )
     ) {
@@ -498,6 +509,7 @@ export class BetaPlayerAdmission {
     for (const row of players) {
       if (this.hasBinding(row.accountId, matchId)) continue;
       if (kind === "lobby") row.lobbyId = matchId;
+      else if (row.match) (row.additionalMatches ??= []).push({id:matchId,kind});
       else row.match = { id: matchId, kind };
       row.lastActivityAt = now;
     }
@@ -518,9 +530,14 @@ export class BetaPlayerAdmission {
         delete row.lobbyId;
         return;
       }
-      if (row.match?.id !== matchId) return;
+      if (row.match?.id !== matchId) {
+        if (row.additionalMatches) row.additionalMatches = row.additionalMatches.filter(m=>m.id!==matchId);
+        return;
+      }
       if (observed && row.match.kind === "ai") row.completedObservation = matchId;
       delete row.match;
+      const remaining = row.additionalMatches?.shift();
+      if (remaining) row.match = remaining;
       if (row.seat) row.lastActivityAt = now;
     });
   }
@@ -658,11 +675,10 @@ export class BetaPlayerAdmission {
 
   // An abandoned game stays active in storage. It only counts while its player
   // still holds a seat, otherwise such games would block the limit for good.
-  private accountsUsingAi(): Set<string> {
-    const accounts = new Set(this.startingAiMatches);
-    for (const row of this.rows.values())
-      if (row.seat && row.match?.kind === "ai") accounts.add(row.accountId);
-    return accounts;
+  private aiMatchesInUse(): number {
+    const matches = new Set<string>();
+    for (const row of this.rows.values()) if (row.seat) for (const match of [...(row.match ? [row.match] : []), ...(row.additionalMatches ?? [])]) if (match.kind === "ai") matches.add(match.id);
+    return matches.size + this.startingAiMatches.size;
   }
 
   private capacityWithoutTick(): BetaCapacity {
@@ -686,7 +702,7 @@ export class BetaPlayerAdmission {
       newMatchesOpen: this.policy.newMatchesOpen && maintenance === "off",
       aiVsAiOpen: this.policy.aiVsAiOpen,
       aiMatchLimit: this.policy.aiMatchLimit,
-      aiMatchesInUse: this.accountsUsingAi().size,
+      aiMatchesInUse: this.aiMatchesInUse(),
     };
   }
 

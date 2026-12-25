@@ -182,6 +182,55 @@ Abfrage. Der Server baut die Antwort je Revision einer Partie einmal für alle
 Zuschauer und lädt dafür keine früheren Spielstände. Nach dem Ende liefert er
 `ended`; die Ansicht behält die letzte Stellung und verweist auf das Replay.
 
+## Unterbrechung einer Mensch-gegen-KI-Partie
+
+Nur der authentifizierte Spiel-WebSocket der menschlichen Seite zählt als
+Spielverbindung. Der laufende Enginezustand bleibt `active`; die serverseitige
+`humanAiInterruption` ist ein eigener, gespeicherter Lifecycle-Zustand.
+Ersetzte Sockets und gültige andere Verbindungen desselben Platzes halten die
+Partie verbunden. Menü-Präsenz, HTTP-Bootstrap, Kontoverbindung und Zuschauer
+verlängern den Termin nicht. Native WebSocket Ping/Pong erkennt auch stumme
+Transportabbrüche; maßgeblich ist der festgestellte Verbindungsverlust.
+
+30 Sekunden nach Verlust der letzten gültigen Spielverbindung fehlen die
+Partie und ihre laufende Zählung in der öffentlichen Liste/Übersicht.
+`GET /api/public/matches/:id/spectator` liefert dann versioniert nur
+`interrupted`, keine Spielersicht. Schon offene Zuschaueransichten erhalten
+keine weiteren Spielstände. Die private Liste enthält `humanAiInterruption` mit
+`offlineSince` und `resumeDeadline`. Der Timer invalidiert die relevanten
+Versions-/Cache-Stände auch ohne Client. Cache-Abfragen bei einer fälligen
+Frist warten auf den Übergang. Ein bestätigter Spiel-WebSocket-Beitritt
+hebt die Frist auf und stellt nur den vorher erlaubten öffentlichen Zugang
+wieder her. Eine erneute Trennung beginnt ihre eigene Frist.
+
+Die Fristen laufen vom selben gespeicherten Zeitpunkt: 5 Minuten ohne
+reguläre Aktion, andernfalls 24 Stunden. Starthandentscheidungen einschließlich
+Mulligan und erstes Korp-Pflichtziehen zählen als Vorbereitung. Der Server
+prüft die tatsächlich akzeptierten nativen LegalActions beider Seiten; der
+Fortschrittsmarker bleibt nach einer Zurücknahme gesetzt. Die Spieleransicht
+gewährt nur davor `canAbortWithoutRating: true` und
+`POST /api/matches/:id/abort` prüft zusätzlich Token, Seite, aktuelle
+MatchVersion (`knownMatchVersion`) und Frist unter der Match-Sperre.
+Eine inzwischen reguläre Aktion oder eine veraltete Anfrage wird abgewiesen.
+Eine bereits fällige Frist gewinnt gegen eine verspätete Rückkehr oder
+Aufgabe. Nach dem erkannten Verbindungsverlust wird eine noch nicht
+ausgeführte KI-Entscheidung nicht mehr angewandt.
+
+Abbruch ohne Wertung und Fristende erzeugen `cancelled` mit
+`match_aborted` bzw. `match_offline_timeout`, weder Sieger noch
+Ergebnis-Snapshot und keine zusätzliche Engine-Aktion. Die vorherige
+Engine-Historie und ihr StateHash bleiben unverändert. Kontostatistik,
+Serienpunkte und Deckwertung erhalten keinen neuen gewerteten Fall. Eine
+laufende Serie endet ohne Gesamtsieger; ihre früheren abgeschlossenen
+Spiele behalten ihre Wertung. Aufgeben und der gesonderte KI-Fehler-Abbruch
+bleiben unverändert.
+
+SQLite bewahrt den gespeicherten Offline-Zeitpunkt über Neustarts. War
+bereits eine gültige Spielverbindung dokumentiert und wurde noch kein
+Offline-Zeitpunkt gespeichert, beginnt die Frist beim Neustart, nicht
+beim historischen Spielstart. Ohne dokumentierte Spielverbindung wird
+keine alte Partie allein anhand ihres Alters beendet.
+
 ## Privater Chat während einer Partie
 
 Bei einer aktiven Partie mit zwei menschlichen Spielern setzt der Server
@@ -422,3 +471,41 @@ dem Schließen nicht als gesichert darstellen.
 ## Regel
 
 Diese Konzepte beschreiben UI-/Server-Verträge und geben keine zusätzlichen Multiplayer-, Replay- oder KI-Funktionen frei.
+
+### Unterbrechungen B (Mensch/Mensch und Mensch/KI)
+
+`matchInterruption`, `matchPauseRequest`, `matchInactivityWarning` und
+`matchResumePending` ergänzen den bestehenden A-Vertrag. Zeitpunkte werden
+serverseitig als absolute UTC-Werte im Match gespeichert; die Anzeige erhält
+`serverTime`. Der Anfang einer Unterbrechung wird weder durch Listenabfragen
+noch weitere verlorene Sockets verlängert. Veraltete Altpartien ohne Marker
+beginnen ihre erste belegbare Frist bei Prozessstart. `canAbortWithoutRating`
+ist nur beim tatsächlichen serverseitigen Recht vorhanden; nach Wegfall muss
+auch die kompakte View-Differenz dieses Feld entfernen.
+
+Nur die Gegenseite darf die aktuelle Pause-Anfrage mit ihrer Request-ID und
+Matchversion annehmen; erst dann werden die Uhren eingefroren. Technische
+Unterbrechung und Inaktivität sind keine Zustimmung. Eine Warnung gilt allein
+dem aktuell durch native Angebote bestätigten Entscheidungsinhaber. Ablauf
+oder bestehendes Zeitende gewinnt unter der Match-Sperre. Wertungsfreie Enden
+erscheinen lediglich in der persönlichen Historie als `entryType: unrated`,
+ohne Gegnerwertung, Ergebnis-Snapshot oder neue Serienpunkte.
+
+Ein gespeicherter Spielstand ist nicht zugleich eine aktive Spielzuordnung.
+Gastgeberplätze werden über die unveränderte Kontobindung `player_a` gezählt.
+Bei voller Mensch/Mensch-Belegung ist die unabhängige kurze Rückkehrfrist ab
+dem tatsächlichen Ausfall bindend; bei freiem Platz vor Ablauf zählt danach
+wieder die normale gespeicherte Frist ab demselben Ausfallzeitpunkt. Der
+Server liefert Belegung und Grenzen in der persönlichen Liste, auch versioniert.
+
+`POST /api/account/matches/:id/resume` bindet die aktuelle Matchversion und
+die vom ausgewählten Account-WebSocket bestätigte `readyId` an dieselbe
+HTTP-Accountsitzung. Der Server prüft beide Konten, eine eindeutige aktuelle
+Verbindung, nativen Ping/Pong und automatisch bestätigten App-Nonce. Ein
+anderes aktives Spiel verhindert die gemeinsame Übergabe; es gibt kein
+späteres Aufwecken eines abgelehnten Versuchs. Der Match-Lock persistiert die
+befristete Übergabe und rotiert beide Sitzungsschlüssel gemeinsam. Erst beide
+neuen gültigen Spiel-Sockets heben den Zustand auf. Alte Links, Doppelklicks,
+Verbindungsverluste und abgelaufene Übergaben können nicht einzeln aktivieren
+oder die ursprüngliche Frist erneuern. Zulässige öffentliche Anzeige und
+Uhren werden erst nach erfolgreicher Übergabe wiederhergestellt.

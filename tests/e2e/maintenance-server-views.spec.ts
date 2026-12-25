@@ -89,6 +89,17 @@ function snapshot(): BetaAdminSnapshot {
       menuIdleMs: 900000,
       aiWarningMs: 1200000,
       aiIdleMs: 1500000,
+      matchInterruptVisibilityMs: 30_000,
+      humanAiPreparationTimeoutMs: 300_000,
+      humanAiRegularTimeoutMs: 86_400_000,
+      humanHumanAbortAfterMs: 300_000,
+      humanHumanPauseTimeoutMs: 172_800_000,
+      fullStorageReconnectGraceMs: 300_000,
+      matchInactivityWarningMs: 1_500_000,
+      matchInactivityTimeoutMs: 1_800_000,
+      maxActiveMatchesPerAccount: 1,
+      maxStoredHumanMatchesPerHost: 5,
+      maxStoredAiMatchesPerAccount: 1,
     },
     accounts: [
       {

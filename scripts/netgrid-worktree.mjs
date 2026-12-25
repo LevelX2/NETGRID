@@ -134,22 +134,31 @@ if (
   )
 )
   throw new Error("NETGRID_WORKTREE_GIT_OVERRIDE");
-if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(owner ?? ""))
-  throw new Error("NETGRID_WORKTREE_THREAD_ID_INVALID");
-if (!["standard", "ai", "web", "full"].includes(profile))
-  throw new Error("NETGRID_WORKTREE_PROFILE_INVALID");
-// Git must already isolate settings. Never migrate existing checkouts implicitly.
-if (
-  git(
-    root,
-    "config",
-    "--local",
-    "--bool",
-    "--get",
-    "extensions.worktreeConfig",
-  ) !== "true"
-)
-  throw new Error("NETGRID_WORKTREE_CONFIG_REQUIRED");
-if (mode === "new") create();
-else if (mode === "expand") expand();
-else throw new Error("NETGRID_WORKTREE_MODE_INVALID");
+if (mode === "rules") {
+  if (!["standard", "ai", "web", "full"].includes(profile))
+    throw new Error("NETGRID_WORKTREE_PROFILE_INVALID");
+  if (profile === "full" || name !== undefined || base !== undefined)
+    throw new Error("NETGRID_WORKTREE_SPARSE_RULES_INVALID");
+  // Read-only bootstrap before any checkout or owner registration.
+  console.log(rules(profile).join("\n"));
+} else {
+  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(owner ?? ""))
+    throw new Error("NETGRID_WORKTREE_THREAD_ID_INVALID");
+  if (!["standard", "ai", "web", "full"].includes(profile))
+    throw new Error("NETGRID_WORKTREE_PROFILE_INVALID");
+  // Git must already isolate settings. Never migrate existing checkouts implicitly.
+  if (
+    git(
+      root,
+      "config",
+      "--local",
+      "--bool",
+      "--get",
+      "extensions.worktreeConfig",
+    ) !== "true"
+  )
+    throw new Error("NETGRID_WORKTREE_CONFIG_REQUIRED");
+  if (mode === "new") create();
+  else if (mode === "expand") expand();
+  else throw new Error("NETGRID_WORKTREE_MODE_INVALID");
+}

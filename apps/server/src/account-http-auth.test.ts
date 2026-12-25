@@ -11,7 +11,11 @@ import {
 import { InMemoryAccountStorage } from "./account-session";
 import { createNetgridHttpServer } from "./http-server";
 import { loadDeploymentConfig } from "./internet-hardening";
-import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
+import {
+  type CreateMatchResult,
+  InMemoryMatchStorage,
+  MultiplayerService,
+} from "./multiplayer";
 import {
   AccountMatchStatisticsService,
   InMemoryAccountStatisticsStorage,
@@ -1095,6 +1099,22 @@ describe("closed account HTTP API", () => {
       expect(JSON.stringify(storedMatch)).not.toContain(
         signedInPayload.account.accountId,
       );
+
+      // Free the account’s active seat before joining the other host.
+      const created = (await createdMatch.json()) as CreateMatchResult;
+      const aborted = await fetch(
+        `${baseUrl}/api/matches/${encodeURIComponent(created.matchId)}/abort`,
+        {
+          method: "POST",
+          headers: authHeaders(cookie, signedInPayload.csrfToken),
+          body: JSON.stringify({
+            side: created.hostSide,
+            sessionToken: created.hostSessionToken,
+            knownMatchVersion: created.matchVersion,
+          }),
+        },
+      );
+      expect(aborted.status).toBe(200);
 
       const guestLobby = await fetch(`${baseUrl}/api/matches`, {
         method: "POST",

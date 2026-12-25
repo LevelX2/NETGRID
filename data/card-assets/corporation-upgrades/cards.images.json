@@ -3,15 +3,8 @@
   "status": "complete",
   "imageFormat": "full_card",
   "assetDirectory": "generated-corporation-upgrades",
-  "languages": [
-    "en",
-    "fr"
-  ],
-  "sourceSetIds": [
-    "originalset-v1",
-    "proteus",
-    "classic"
-  ],
+  "languages": ["en", "fr"],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "19f5f61f9fdb498d028a65c60fef41d352f8df0472d5a58d0f97272097ee919e",
@@ -56,11 +49,13 @@
           "bottom": 972.6800000000003,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 578112
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_349_aardvark-fr-d72a4f278dba08a9.webp",
-        "sha256": "d72a4f278dba08a9bd8b6e8c95e728f4fb37635510880b9470a9ce8367529a88"
+        "sha256": "d72a4f278dba08a9bd8b6e8c95e728f4fb37635510880b9470a9ce8367529a88",
+        "byteSize": 557112
       }
     },
     {
@@ -103,11 +98,13 @@
           "bottom": 772.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 604560
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-3d8a1c09e03df5bb.webp",
-        "sha256": "3d8a1c09e03df5bbd4f3c1fcd2d0dd13fa70773cf5a1b0417334a47a640b50a1"
+        "sha256": "3d8a1c09e03df5bbd4f3c1fcd2d0dd13fa70773cf5a1b0417334a47a640b50a1",
+        "byteSize": 596552
       }
     },
     {
@@ -150,11 +147,13 @@
           "bottom": 938.2400000000002,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 589842
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_351_bizarre-encryption-scheme-fr-20e4e893ea3fc6f4.webp",
-        "sha256": "20e4e893ea3fc6f44e38d0814863cb4c22e7f1611a5da0018065c3ee859bcf6c"
+        "sha256": "20e4e893ea3fc6f44e38d0814863cb4c22e7f1611a5da0018065c3ee859bcf6c",
+        "byteSize": 578420
       }
     },
     {
@@ -169,9 +168,7 @@
       },
       "printedSpecSHA256": "bfe49b29b71e3805aa289fa577f081df101326183920be2ad78e0f687a4f20a8",
       "rulesTextSHA256": "fba94b39a0accc89d06e20674e2dd8470e38d000468d25f679b063532fa56d12",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -199,11 +196,13 @@
           "bottom": 772.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 576976
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_352_chester-mix-fr-189061f4031c02dc.webp",
-        "sha256": "189061f4031c02dc110bccee158cf60d400a08d7a75b438bc623fde746ad85b4"
+        "sha256": "189061f4031c02dc110bccee158cf60d400a08d7a75b438bc623fde746ad85b4",
+        "byteSize": 558806
       }
     },
     {
@@ -218,9 +217,7 @@
       },
       "printedSpecSHA256": "47244119e0e257e0649b3ef24fdc34b5b314263471a863f75b1d7b8d080c9319",
       "rulesTextSHA256": "aeac0f042bfb18c356b85045e181a49f38beac93bd842dff7efd8007e0a2013f",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -248,11 +245,13 @@
           "bottom": 772.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 525442
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_353_chimera-fr-7aa74f5c7909ff6b.webp",
-        "sha256": "7aa74f5c7909ff6b6041f98b8e728f774c5ae8c0a8b7faa4d7fc70814766aa9b"
+        "sha256": "7aa74f5c7909ff6b6041f98b8e728f774c5ae8c0a8b7faa4d7fc70814766aa9b",
+        "byteSize": 517048
       }
     },
     {
@@ -267,9 +266,7 @@
       },
       "printedSpecSHA256": "2e10f5c03af59a4c45a42bf2880032601687f77571c354580210efc9a4555702",
       "rulesTextSHA256": "1b9278f47a64ad8ca174a66a41aa81466d3206a8a447ecb36da6c635fab8766f",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -297,11 +294,13 @@
           "bottom": 974.5600000000001,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 501338
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_354_crybaby-fr-0b8913f229a25ced.webp",
-        "sha256": "0b8913f229a25cedb195c0a51fbb71b752d2309ff1c3c57e3751ad8e70e08428"
+        "sha256": "0b8913f229a25cedb195c0a51fbb71b752d2309ff1c3c57e3751ad8e70e08428",
+        "byteSize": 485460
       }
     },
     {
@@ -316,9 +315,7 @@
       },
       "printedSpecSHA256": "06531807203168c6571cbb57974c5f9b62b96636a15c4f339567f523a46b2a73",
       "rulesTextSHA256": "140e2fbb7f198d2fcb5fe31f01c7eaf16af6141edd8c5ea45d52c42581c2d4b6",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -346,11 +343,13 @@
           "bottom": 841.76,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 373040
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_355_crystal-palace-station-grid-fr-ea92232824f8fce3.webp",
-        "sha256": "ea92232824f8fce3c21f777554724638b41e408e1b51e1aed344c048f1442759"
+        "sha256": "ea92232824f8fce3c21f777554724638b41e408e1b51e1aed344c048f1442759",
+        "byteSize": 383198
       }
     },
     {
@@ -365,9 +364,7 @@
       },
       "printedSpecSHA256": "daa35dbf0ab27ab0c544097fa0ce2c6ce45d1310a70e1ba017305d168b468c3a",
       "rulesTextSHA256": "5085f7e8ac5026437001f0361168296b0b68f8d36592f504d7df4304d18fa5ac",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -395,11 +392,13 @@
           "bottom": 905.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 531406
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_356_dedicated-response-team-fr-4113d6dd1734bea9.webp",
-        "sha256": "4113d6dd1734bea9fad9420938379537dd2c28492a30859735e85de7f3794bbd"
+        "sha256": "4113d6dd1734bea9fad9420938379537dd2c28492a30859735e85de7f3794bbd",
+        "byteSize": 534376
       }
     },
     {
@@ -414,10 +413,7 @@
       },
       "printedSpecSHA256": "e243c56325e0769a6250742e8a3dcd2d3fd2de0709bd96bee96a4f8fb1822f24",
       "rulesTextSHA256": "c97d5aef86b02f15fb4130419284e04cbbfb7f0cf03e0b512f06b74a826007f6",
-      "subtypes": [
-        "ambush",
-        "sysop"
-      ],
+      "subtypes": ["ambush", "sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -445,11 +441,13 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 467590
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_357_dieter-esslin-fr-7a0182302aa336fa.webp",
-        "sha256": "7a0182302aa336fa31d15e42ad92b3e42f19ab53df29205a9479b42587472111"
+        "sha256": "7a0182302aa336fa31d15e42ad92b3e42f19ab53df29205a9479b42587472111",
+        "byteSize": 469254
       }
     },
     {
@@ -464,9 +462,7 @@
       },
       "printedSpecSHA256": "983fe0cf262c661977fa6dc72d095b7af4d7784aedfaa58780da5142509bbc7f",
       "rulesTextSHA256": "125323c75b68812bb9236006b7c5ffc3b24c537cb2f2e640f6a67d03c4a285ca",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -494,11 +490,13 @@
           "bottom": 938.2400000000002,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 634876
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-fr-000de44bc399a61e.webp",
-        "sha256": "000de44bc399a61e6e7db01f032cad44fee77b1d05558434fdca5b11a43b93be"
+        "sha256": "000de44bc399a61e6e7db01f032cad44fee77b1d05558434fdca5b11a43b93be",
+        "byteSize": 622048
       }
     },
     {
@@ -513,9 +511,7 @@
       },
       "printedSpecSHA256": "8e800149832a0cbecccd64f9c51971756d3c15d70626e8149d609e756d357359",
       "rulesTextSHA256": "abba3c7b21e0bb66fb08da766adbdddc336c16a9844af2a0e9d66859636ea45e",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -543,11 +539,13 @@
           "bottom": 947.3199999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 665266
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_359_jenny-jett-fr-7fed1b5ae751b6d9.webp",
-        "sha256": "7fed1b5ae751b6d96d076dc11a52e87abe5292c4083730e69aac403527531ea6"
+        "sha256": "7fed1b5ae751b6d96d076dc11a52e87abe5292c4083730e69aac403527531ea6",
+        "byteSize": 657228
       }
     },
     {
@@ -562,9 +560,7 @@
       },
       "printedSpecSHA256": "eb33c6da3511219f77ff445ae6e51fb3c2b5099b45a37a963a57d7ddfc0d4632",
       "rulesTextSHA256": "dfaf55299bc88950334c523d5dc084651db68b2acfb6cbfa900240947d877354",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -592,11 +588,13 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 639944
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_360_jerusalem-city-grid-fr-0f16f803320261b0.webp",
-        "sha256": "0f16f803320261b0cadce4cc2c196e1c5fb4fc9bd3a411615f561f2870b52f71"
+        "sha256": "0f16f803320261b0cadce4cc2c196e1c5fb4fc9bd3a411615f561f2870b52f71",
+        "byteSize": 635932
       }
     },
     {
@@ -639,11 +637,13 @@
           "bottom": 972.6800000000003,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 552292
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_361_namatoki-plaza-fr-b42c46e9751cc760.webp",
-        "sha256": "b42c46e9751cc760e8cbf0d97a9eb78f3217cfbfd326afc62710f72aa09ce987"
+        "sha256": "b42c46e9751cc760e8cbf0d97a9eb78f3217cfbfd326afc62710f72aa09ce987",
+        "byteSize": 540792
       }
     },
     {
@@ -658,9 +658,7 @@
       },
       "printedSpecSHA256": "845874148498849fb1db2b32ba95832854553c34905f8a1961d662ef973b704c",
       "rulesTextSHA256": "2b36f8154183e1d7134f11ce9bba18601bdf82b8ac59039cee0a599da59afb12",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -688,11 +686,13 @@
           "bottom": 806.1,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 574550
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_362_new-galveston-city-grid-fr-5e87db6643d38ac5.webp",
-        "sha256": "5e87db6643d38ac5e495a6513f541563eac7e77c041aee668c2787156eb9a6d0"
+        "sha256": "5e87db6643d38ac5e495a6513f541563eac7e77c041aee668c2787156eb9a6d0",
+        "byteSize": 568332
       }
     },
     {
@@ -707,9 +707,7 @@
       },
       "printedSpecSHA256": "d7b8e365c638c5e6fd6e62a669ebfec1f8ae98e6cacd3ec7fe83780110b0fbc4",
       "rulesTextSHA256": "8667fe12466ce570ba732fe7d50bdc5601b3842eef2c34af113bda86bc0ae027",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -737,11 +735,13 @@
           "bottom": 902.46,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 529962
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-fr-6eb09ed717895e5b.webp",
-        "sha256": "6eb09ed717895e5bcd085673adc9fffb53bee450311b47ed851dd721726bca23"
+        "sha256": "6eb09ed717895e5bcd085673adc9fffb53bee450311b47ed851dd721726bca23",
+        "byteSize": 520708
       }
     },
     {
@@ -756,9 +756,7 @@
       },
       "printedSpecSHA256": "da86939f385e616b74e935fb0ad2a95f937b358762e35d1059a08008a2cdfc76",
       "rulesTextSHA256": "5ede517929f17da89b36cef066023f71631024f1644fe869d5b7066a6fdbb99b",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -786,11 +784,13 @@
           "bottom": 950.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 505558
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_364_omni-kismet-ph-d-fr-b6c8dabf9e20cfb7.webp",
-        "sha256": "b6c8dabf9e20cfb754d089dd2564fbe0ca7be581f80c6d83292b3d8a6b82bd29"
+        "sha256": "b6c8dabf9e20cfb754d089dd2564fbe0ca7be581f80c6d83292b3d8a6b82bd29",
+        "byteSize": 495118
       }
     },
     {
@@ -805,9 +805,7 @@
       },
       "printedSpecSHA256": "c1df6f6651753231653a080419730e213ed8b85960e266f5b98235b6546f3ff6",
       "rulesTextSHA256": "33f8cab8f72a1a6c01e27fe666ac3f65a7906df1010567c4417a26dbd7062e96",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -835,11 +833,13 @@
           "bottom": 866.2199999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 612862
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_365_paris-city-grid-fr-cd49a98fa36a15af.webp",
-        "sha256": "cd49a98fa36a15af690ac0f4d2873acf3f5dab3b41dd4fc7caeb3bbdb71ef26d"
+        "sha256": "cd49a98fa36a15af690ac0f4d2873acf3f5dab3b41dd4fc7caeb3bbdb71ef26d",
+        "byteSize": 593804
       }
     },
     {
@@ -882,11 +882,13 @@
           "bottom": 950.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 339016
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_366_red-herrings-fr-df762466b479d8ee.webp",
-        "sha256": "df762466b479d8eed913e23a72564deae504608ebc21038a98bf9f9de245687a"
+        "sha256": "df762466b479d8eed913e23a72564deae504608ebc21038a98bf9f9de245687a",
+        "byteSize": 346766
       }
     },
     {
@@ -901,10 +903,7 @@
       },
       "printedSpecSHA256": "269d1f708cd74b203e86070b798a72fe98b9bdd7c4759e61f759ed09bbc12140",
       "rulesTextSHA256": "e09db4593681b979ca02a9b37923cdf108c17a5ebf41808c974b77d12b0fe954",
-      "subtypes": [
-        "random",
-        "region"
-      ],
+      "subtypes": ["random", "region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -932,11 +931,13 @@
           "bottom": 806.1,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 616454
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_367_rio-de-janeiro-city-grid-fr-5b4bd2757902fed7.webp",
-        "sha256": "5b4bd2757902fed7fb2d73df77447c684c06aaa183fd9f458fc1d08c27f61864"
+        "sha256": "5b4bd2757902fed7fb2d73df77447c684c06aaa183fd9f458fc1d08c27f61864",
+        "byteSize": 610018
       }
     },
     {
@@ -951,9 +952,7 @@
       },
       "printedSpecSHA256": "7479343c786e94df77b005a88aaee5b38027718f2206571d50e431c03ed84580",
       "rulesTextSHA256": "93c0bda7f0e5eb46d9e4afdcdbc611d3152d46acc6466f1996a1644a6ff97568",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -981,11 +980,13 @@
           "bottom": 841.76,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 565154
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_368_roving-submarine-fr-5afa099ef0d93daf.webp",
-        "sha256": "5afa099ef0d93dafe02d46386cd519859f56f26ba4c35d446a17cadd92004c0f"
+        "sha256": "5afa099ef0d93dafe02d46386cd519859f56f26ba4c35d446a17cadd92004c0f",
+        "byteSize": 556200
       }
     },
     {
@@ -1000,9 +1001,7 @@
       },
       "printedSpecSHA256": "f07741e19cb3b8da8923c2dfd50885cd7ae32b68c35b392a78e75c5cc72405d3",
       "rulesTextSHA256": "c40aec69878259212fc784f12751502dbd18ca9a8fd90784082db13be8e61d9f",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1030,11 +1029,13 @@
           "bottom": 872.38,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 766606
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_369_singapore-city-grid-fr-47429cd7c63414b4.webp",
-        "sha256": "47429cd7c63414b45e3c7971fb7bcbd7f9b92159e205ab96aa6de033e30648ba"
+        "sha256": "47429cd7c63414b45e3c7971fb7bcbd7f9b92159e205ab96aa6de033e30648ba",
+        "byteSize": 756242
       }
     },
     {
@@ -1077,11 +1078,13 @@
           "bottom": 922.3199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 374914
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_370_tesseract-fort-construction-fr-657fc40a97da7442.webp",
-        "sha256": "657fc40a97da7442eddff64d7b40f7005186f0afc3fa6f311aa8019bd599135e"
+        "sha256": "657fc40a97da7442eddff64d7b40f7005186f0afc3fa6f311aa8019bd599135e",
+        "byteSize": 383136
       }
     },
     {
@@ -1096,9 +1099,7 @@
       },
       "printedSpecSHA256": "87ba305aeae12c70e94a871f5281361a6744b78b44a151e2fec1875621ea04f6",
       "rulesTextSHA256": "abab99baab1a8f3a9092f9e6c85536b3133f9161c8e4ba9025286b8737c439c4",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1126,11 +1127,13 @@
           "bottom": 772.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 566650
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_371_tokyo-chiba-infighting-fr-fbbaa5dd41200026.webp",
-        "sha256": "fbbaa5dd4120002631f92d83ea747fe2356be08a1f3a775d12521da6404a81b0"
+        "sha256": "fbbaa5dd4120002631f92d83ea747fe2356be08a1f3a775d12521da6404a81b0",
+        "byteSize": 563546
       }
     },
     {
@@ -1145,10 +1148,7 @@
       },
       "printedSpecSHA256": "6a5ec7d67ef970add3e54cd3afafe79f0044fe361c1e5cf806b2630a2bf8244d",
       "rulesTextSHA256": "8521a8a7b5afc99a8c8fb721198be9e3b33da8e5b7eebe0fb29a7b8f30a8005e",
-      "subtypes": [
-        "ambush",
-        "sysop"
-      ],
+      "subtypes": ["ambush", "sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1176,11 +1176,13 @@
           "bottom": 922.3199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 471820
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-fr-c9f4a9f23ee2b040.webp",
-        "sha256": "c9f4a9f23ee2b040991325fa51614b34852c3fed84382cdf2acf68fc8ad4ea4f"
+        "sha256": "c9f4a9f23ee2b040991325fa51614b34852c3fed84382cdf2acf68fc8ad4ea4f",
+        "byteSize": 463938
       }
     },
     {
@@ -1223,11 +1225,13 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 331312
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-fr-99a7929b6aae21ff.webp",
-        "sha256": "99a7929b6aae21ff22ca47e42a584cddbf7e2c65fbca3aba9e532c0eab309481"
+        "sha256": "99a7929b6aae21ff22ca47e42a584cddbf7e2c65fbca3aba9e532c0eab309481",
+        "byteSize": 349488
       }
     },
     {
@@ -1242,9 +1246,7 @@
       },
       "printedSpecSHA256": "34067cae75255ff497945ee9f3eace73a6d1fbce45e1d4cda904917f3eab634d",
       "rulesTextSHA256": "adc62fa4f0b924daaf3b0e2856222c2102fa884050471c1b49f37263c191bc6d",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1272,11 +1274,13 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 314442
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_v1_374_washington-d-c-city-grid-fr-ab0e62e357171729.webp",
-        "sha256": "ab0e62e357171729dbd66883b7dc538e1643aa8d859e94162594e68f851df746"
+        "sha256": "ab0e62e357171729dbd66883b7dc538e1643aa8d859e94162594e68f851df746",
+        "byteSize": 327034
       }
     },
     {
@@ -1291,9 +1295,7 @@
       },
       "printedSpecSHA256": "e555b6a6c34587d59971267c8674a79064223de00a673ca4af6837fda749ede7",
       "rulesTextSHA256": "77b38cad7a502d610529eb4694e4416fff108624df3eea1b59b46dcd3d4b4a9e",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1321,11 +1323,13 @@
           "bottom": 861.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 566382
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-fr-73bb2f3d9f630407.webp",
-        "sha256": "73bb2f3d9f630407d36d4d6a7ee07dcebe63206544a73ecc0ca18d6d7d50481c"
+        "sha256": "73bb2f3d9f630407d36d4d6a7ee07dcebe63206544a73ecc0ca18d6d7d50481c",
+        "byteSize": 556704
       }
     },
     {
@@ -1340,9 +1344,7 @@
       },
       "printedSpecSHA256": "5cb0d87ecdab7ca83e17a176dfe56b93e1e33393886272623d9f7e23546fa7e9",
       "rulesTextSHA256": "c3e31b6e722fe577a48c85b105c36392f5df368c1b4301bc2a1ee7277bbdee41",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1370,11 +1372,13 @@
           "bottom": 965.48,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 501336
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-0102a4749406c035.webp",
-        "sha256": "0102a4749406c035ddd13cb332d01d0e9fc4f7295fb7328575e0276d50d89b19"
+        "sha256": "0102a4749406c035ddd13cb332d01d0e9fc4f7295fb7328575e0276d50d89b19",
+        "byteSize": 490918
       }
     },
     {
@@ -1389,9 +1393,7 @@
       },
       "printedSpecSHA256": "4cc0da485c281190d6421a91f20c31eb1b3d55d79b2c73bd30aa5c997299a4a0",
       "rulesTextSHA256": "ba88917aaf0b0eed22553674fcff74ccf476613cb08a67f1489efbc72fc46c22",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1419,11 +1421,13 @@
           "bottom": 963.6500000000001,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 592116
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-fr-276ea867bc7f6492.webp",
-        "sha256": "276ea867bc7f64926e7b92f0ea9181c298527c573ba12b68ab6513b57a68a644"
+        "sha256": "276ea867bc7f64926e7b92f0ea9181c298527c573ba12b68ab6513b57a68a644",
+        "byteSize": 580642
       }
     },
     {
@@ -1438,9 +1442,7 @@
       },
       "printedSpecSHA256": "483f5389178989c7dfcba7b3b608e3d2234d095599e9ca407fb710cba6255fd9",
       "rulesTextSHA256": "61190641a82b00a3f9537648061f825d8bc748ec824982dc921a35418c6d55c5",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1468,11 +1470,13 @@
           "bottom": 938.7899999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 620868
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-fr-399fcccd4fbb1555.webp",
-        "sha256": "399fcccd4fbb155500e391aabe957c468a7c84b7523239fb25cb528755944165"
+        "sha256": "399fcccd4fbb155500e391aabe957c468a7c84b7523239fb25cb528755944165",
+        "byteSize": 610572
       }
     },
     {
@@ -1487,10 +1491,7 @@
       },
       "printedSpecSHA256": "dce5ba31a446fd9e22977f5a26ad76e172a2f96053cec6e1be445db344ba1b6d",
       "rulesTextSHA256": "2060338c535aabdb2fbdc44d59ab9243b304c0315bd05dc85cb63edb236dae4f",
-      "subtypes": [
-        "asset",
-        "region"
-      ],
+      "subtypes": ["asset", "region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1518,11 +1519,13 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 292314
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-1d0ebc534e44693b.webp",
-        "sha256": "1d0ebc534e44693b50dc938e69ccfbd29921a79fff70f9d10a1114da6496d97c"
+        "sha256": "1d0ebc534e44693b50dc938e69ccfbd29921a79fff70f9d10a1114da6496d97c",
+        "byteSize": 308158
       }
     },
     {
@@ -1565,11 +1568,13 @@
           "bottom": 947.3199999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 438896
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-fr-a84d5eacb6a571a9.webp",
-        "sha256": "a84d5eacb6a571a933bef6de363118b0bfb8a6e6289b26861374fa38f73a4ad8"
+        "sha256": "a84d5eacb6a571a933bef6de363118b0bfb8a6e6289b26861374fa38f73a4ad8",
+        "byteSize": 443382
       }
     },
     {
@@ -1612,11 +1617,13 @@
           "bottom": 833.7599999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 526826
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_067_panic-button-fr-836cd1e6dfc5620d.webp",
-        "sha256": "836cd1e6dfc5620d85e42776a7db08d123da1dae8ce01984b5fdeb0d79a74da2"
+        "sha256": "836cd1e6dfc5620d85e42776a7db08d123da1dae8ce01984b5fdeb0d79a74da2",
+        "byteSize": 532536
       }
     },
     {
@@ -1631,9 +1638,7 @@
       },
       "printedSpecSHA256": "34c60f44cf42b337f19595eef1d42d388e5c969cae7fc61ec03f15de535b07cb",
       "rulesTextSHA256": "e552c7d2b39e181d16bc3fd39d1144909bfbe6052c68b5196fd1de9f291aefb9",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1661,11 +1666,13 @@
           "bottom": 938.2400000000002,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 520852
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-393214d72c3729dc.webp",
-        "sha256": "393214d72c3729dcf40003d96c4fda2b7eb09d87585d72207cf2713f8164ad68"
+        "sha256": "393214d72c3729dcf40003d96c4fda2b7eb09d87585d72207cf2713f8164ad68",
+        "byteSize": 497032
       }
     },
     {
@@ -1680,9 +1687,7 @@
       },
       "printedSpecSHA256": "e98fadf1f5c0a98852675ed7896d5eca8e2dc9f109b5142569ba9ce578f746e5",
       "rulesTextSHA256": "6fa592ba40fbc61bcdfdea134a04be0a8bdf17fae49ccc7ad7360b6ee8de0449",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1710,11 +1715,13 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 505234
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-fr-4b9feefabbebf233.webp",
-        "sha256": "4b9feefabbebf2336eb299b62737e132c4a72c7d858e419b789a19b40671bbd1"
+        "sha256": "4b9feefabbebf2336eb299b62737e132c4a72c7d858e419b789a19b40671bbd1",
+        "byteSize": 497554
       }
     },
     {
@@ -1729,9 +1736,7 @@
       },
       "printedSpecSHA256": "ca169ac730cd4292ead76493e40f27aacc0a7e76a0054cdb8959395b2a7b7ba8",
       "rulesTextSHA256": "b5075c1b61ec1b182c798b92c7678ab46d2e9ad283bded77082697ee5491d76e",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1759,11 +1764,13 @@
           "bottom": 943.2799999999997,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 507856
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_071_raymond-ellison-fr-8a4069c4bb96ec22.webp",
-        "sha256": "8a4069c4bb96ec22fdf502e8076a5a2bf2accf1b4b18690369ced81919bfb5d7"
+        "sha256": "8a4069c4bb96ec22fdf502e8076a5a2bf2accf1b4b18690369ced81919bfb5d7",
+        "byteSize": 510332
       }
     },
     {
@@ -1778,10 +1785,7 @@
       },
       "printedSpecSHA256": "59ea76241bfa4c81a8bd88ec767ebcebe550e1a29bd9c8ada3b989166c3c858f",
       "rulesTextSHA256": "3eebcc2808d18434f7e742fc48d3c1f51be5d101a85709d927f47c04b174f1b7",
-      "subtypes": [
-        "asset",
-        "region"
-      ],
+      "subtypes": ["asset", "region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1809,11 +1813,13 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 564554
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-fr-c775cde803d2b64d.webp",
-        "sha256": "c775cde803d2b64dec3a94733e546906bc5e8f9a6403c14fc6c9fd5557b62195"
+        "sha256": "c775cde803d2b64dec3a94733e546906bc5e8f9a6403c14fc6c9fd5557b62195",
+        "byteSize": 557120
       }
     },
     {
@@ -1828,9 +1834,7 @@
       },
       "printedSpecSHA256": "1ec6179dbd164cec57c7933acf73d77d68d40b19f29a20edd9af985d4f83e084",
       "rulesTextSHA256": "ae215c8363eab974a6568e9fdec86525c067d771f8e1286f64a6312b3d4e3c4b",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1858,11 +1862,13 @@
           "bottom": 905.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 539964
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-fr-faee50cba02b78e3.webp",
-        "sha256": "faee50cba02b78e33122e5e0160a8c4eb34e860502800cfea172635f4c249e56"
+        "sha256": "faee50cba02b78e33122e5e0160a8c4eb34e860502800cfea172635f4c249e56",
+        "byteSize": 547076
       }
     },
     {
@@ -1877,10 +1883,7 @@
       },
       "printedSpecSHA256": "0a5377c56b85969f2d1648a9e1e6bbb7dfed5d5fb6d421fe3f04fc681adb3712",
       "rulesTextSHA256": "5afb019cef5f0d3e3dc1cbfe7ce1f8d28dd1ccef62767c65e0d9519aa9d3e8f4",
-      "subtypes": [
-        "asset",
-        "region"
-      ],
+      "subtypes": ["asset", "region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1908,11 +1911,13 @@
           "bottom": 817.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 475910
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-69f1fc1c20ff89f8.webp",
-        "sha256": "69f1fc1c20ff89f8a35f0f8625d11b4b69755dc70d7322f4453944505e6f1489"
+        "sha256": "69f1fc1c20ff89f8a35f0f8625d11b4b69755dc70d7322f4453944505e6f1489",
+        "byteSize": 468294
       }
     },
     {
@@ -1927,9 +1932,7 @@
       },
       "printedSpecSHA256": "6311be71c1889e8b77647a821e46876c938409df4b1f63782027f0f9dc3edf21",
       "rulesTextSHA256": "7a3e20a2b07d5e4b832e3c8ab822b60f2e95a7d4790f416ae703dd3d4a0be502",
-      "subtypes": [
-        "region"
-      ],
+      "subtypes": ["region"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -1957,11 +1960,13 @@
           "bottom": 841.76,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 645196
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-fr-a704559e1f594f18.webp",
-        "sha256": "a704559e1f594f188a53701e2d0473f19df68d7114ea00340b8a80b18a410a84"
+        "sha256": "a704559e1f594f188a53701e2d0473f19df68d7114ea00340b8a80b18a410a84",
+        "byteSize": 635772
       }
     },
     {
@@ -1976,9 +1981,7 @@
       },
       "printedSpecSHA256": "328116743ddf65b8871837216ef5dc83ffdecd4cbf8ab24af3044ae703056107",
       "rulesTextSHA256": "eb1d55c2d1b7533ddb31df6f153480eb267974092421987cd32a4b86dd55fa93",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -2006,11 +2009,13 @@
           "bottom": 970.52,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 662796
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-fr-8bbde2a34d4d89f5.webp",
-        "sha256": "8bbde2a34d4d89f5a6ad1d9e0dc6d50571d2be75bf8d94eace91fb3e7eb6aec7"
+        "sha256": "8bbde2a34d4d89f5a6ad1d9e0dc6d50571d2be75bf8d94eace91fb3e7eb6aec7",
+        "byteSize": 665448
       }
     },
     {
@@ -2025,9 +2030,7 @@
       },
       "printedSpecSHA256": "c12737aa7044bb8cfcd72d463040a022dcf7cd1046625a287fbd12446ef9c2e3",
       "rulesTextSHA256": "ad55d9d65359e9fdc15842f465bddea7811fb8decfc99abbc38d59d19d44c74f",
-      "subtypes": [
-        "ambush"
-      ],
+      "subtypes": ["ambush"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -2055,11 +2058,13 @@
           "bottom": 905.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 626942
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-fr-c1076b0f37862daa.webp",
-        "sha256": "c1076b0f37862daa8b71d985d53bc401437a4f64087ab18d10a6466ab1384ec9"
+        "sha256": "c1076b0f37862daa8b71d985d53bc401437a4f64087ab18d10a6466ab1384ec9",
+        "byteSize": 627970
       }
     },
     {
@@ -2102,11 +2107,13 @@
           "bottom": 905.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 342140
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-fr-6cad9632a7748cd0.webp",
-        "sha256": "6cad9632a7748cd08a60c882d8888569d52480e4aadd852d4edf1f5c3ada8642"
+        "sha256": "6cad9632a7748cd08a60c882d8888569d52480e4aadd852d4edf1f5c3ada8642",
+        "byteSize": 333930
       }
     },
     {
@@ -2121,9 +2128,7 @@
       },
       "printedSpecSHA256": "5b5a58f5271d7200e0275ec2ab2f3aaa7147e9789d1a2e1cb2d9a8976be356ee",
       "rulesTextSHA256": "522cebe82978795e17d0b7344197fd7f47c5559470cd2958f8cc4fb2ffcfc062",
-      "subtypes": [
-        "sysop"
-      ],
+      "subtypes": ["sysop"],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
       },
@@ -2151,11 +2156,13 @@
           "bottom": 861.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 553254
       },
       "fr": {
         "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-fr-bf92819f5e43a215.webp",
-        "sha256": "bf92819f5e43a2159a6ac663e33f2d406555098d39512bce19db3e0381efa803"
+        "sha256": "bf92819f5e43a2159a6ac663e33f2d406555098d39512bce19db3e0381efa803",
+        "byteSize": 554402
       }
     }
   ]

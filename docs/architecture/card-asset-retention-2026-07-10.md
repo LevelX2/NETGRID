@@ -1,6 +1,20 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-19
+Stand: 2026-12-25
+
+## Geplante Umstellung der eigenen Vollkarten
+
+Die [künftige Bildverwaltung](card-images/netgrid-asset-management.md)
+trennt die fertigen Spielbilder von den Produktionsquellen. Der
+[Umstellungsplan](../runbooks/netgrid-asset-migration.md) beschreibt die
+Reihenfolge, die Arbeitsteilung mit Dot und die Abnahme. Bis zur geprüften
+Umschaltung gelten die folgenden Git- und Renderpfade. Die Planung ändert
+weder die laufende Anwendung noch den privaten Bildimport.
+
+Für den eigenen NETGRID-Bildbestand gilt bereits die
+[Bildsicherung im privaten OneDrive](../runbooks/netgrid-asset-migration.md#bildsicherung-im-privaten-onedrive).
+Vor einer Bereinigung die Abdeckung und Wiederherstellbarkeit des betroffenen
+Stands nachweisen. Eine Löschung erfordert eine gesonderte Freigabe.
 
 ## Current-State-Vertrag
 
@@ -73,7 +87,6 @@ bei der Bildausgabe verfügbar sein. Der mit `frenchTypography` gebundene
 Messpfad berücksichtigt den linken und rechten Überhang der Glyphen, damit
 fette Begriffe vor Satzzeichen und nach Apostrophen freistehen. Diese
 Messung ist auf die französische Fassung begrenzt.
-
 
 Für **Reservehalle Delta (MW-C69)** führt die CardSpec alle drei Sprachfassungen.
 Der französische Rohling verwendet den belegten Ausschnitt der ursprünglichen

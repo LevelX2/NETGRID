@@ -45,7 +45,7 @@ export function matchRecovery({
   reconnectSocket: () => void;
   setRecoveryTabSelected: (selected: boolean) => void;
   selectStartTab: (tab: "join" | "host") => void;
-  setEntryTab: (tab: "play") => void;
+  setEntryTab: (tab: "play" | "recent") => void;
   setJoinLinkInput: (link: string) => void;
   setJoinMatchId: (id: string) => void;
   setJoinToken: (token: string) => void;
@@ -86,6 +86,18 @@ export function matchRecovery({
       }
       if (!sessionState.isCurrent(previous)) return false;
       if (reconnected.error) {
+        if (
+          accountRecovery &&
+          reconnected.error.code === "match_resume_unavailable"
+        ) {
+          setSession(null);
+          setRecentSession(null);
+          setRecoveryTabSelected(false);
+          setConnection("offline");
+          setEntryTab("recent");
+          setNotice(localizedUserError(reconnected.error));
+          return false;
+        }
         if (
           previous.session === baseSession &&
           !recovery &&
@@ -128,6 +140,7 @@ export function matchRecovery({
         sessionToken: reconnected.sessionToken,
         reconnectToken: reconnected.reconnectToken,
         webSocketUrl: reconnected.webSocketUrl,
+        ...(reconnected.mode ? { mode: reconnected.mode } : {}),
       };
       const view = joinedView(reconnected);
       const binding = setSession(nextSession);
@@ -164,9 +177,23 @@ export function matchRecovery({
       try {
         const owned = await loadAccountActiveMatches();
         if (!request.isCurrent()) return;
-        if (!owned.matches.some((match) => match.matchId === stored.matchId)) {
+        const listed = owned.matches.find(
+          (match) => match.matchId === stored.matchId,
+        );
+        if (!listed) {
           setRecentSession(null);
           setRecoveryTabSelected(false);
+          return;
+        }
+        // Long/saved interruptions require explicit, version-bound joint resume
+        // from My Games. Short native reconnects remain automatic.
+        if (
+          listed.matchInterruption?.status === "interrupted" ||
+          listed.matchResumePending
+        ) {
+          setRecentSession(null);
+          setRecoveryTabSelected(false);
+          setEntryTab("recent");
           return;
         }
         const joined = await rejoinAccountMatch({
@@ -175,6 +202,11 @@ export function matchRecovery({
         });
         if (!request.isCurrent()) return;
         if (joined.error) {
+          if (joined.error.code === "match_resume_unavailable") {
+            setRecentSession(null);
+            setRecoveryTabSelected(false);
+            setEntryTab("recent");
+          }
           setNotice(localizedUserError(joined.error));
           return;
         }
