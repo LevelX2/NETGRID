@@ -115,6 +115,8 @@ export function chronicleResolveChoiceBelongsToRunPayload(
   payload: Record<string, unknown>,
 ): boolean {
   if (
+    payload.startOfRunRedirectDecision === "apply" ||
+    payload.startOfRunRedirectDecision === "pass" ||
     payload.socialEngineeringRun === true ||
     chroniclePayloadTargetBoolean(payload, "autoPassChosenIce") === true ||
     typeof payload.traceStep === "string" ||

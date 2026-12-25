@@ -160,6 +160,11 @@ export function shouldSuppressChronicleEventItem(
   if (typeof payload.territoryUpkeepResult === "string") return false;
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   if (
+    payload.startOfRunRedirectDecision === "apply" ||
+    payload.startOfRunRedirectDecision === "pass"
+  )
+    return false;
+  if (
     resolvedEffectsFromPayload(payload.resolvedEffects).some(
       (effect) =>
         effect.kind === "counter_change" &&

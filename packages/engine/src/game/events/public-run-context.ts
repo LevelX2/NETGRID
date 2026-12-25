@@ -18,6 +18,28 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (
+    p?.startOfRunRedirectDecision === "apply" ||
+    ((p?.startOfRunRedirectWindowOpened === true ||
+      p?.startOfRunRedirectDecision === "pass") &&
+      typeof p.redirectSourceDefinitionIds === "string" &&
+      p.redirectSourceDefinitionIds.length > 0)
+  ) {
+    context.originalServerId = p.originalServerId;
+    context.originalServerLabel = publicServerLabel(state, p.originalServerId);
+    for (const key of [
+      "startOfRunRedirectWindowOpened",
+      "startOfRunRedirectDecision",
+      "redirectSourceDefinitionIds",
+    ])
+      if (p[key] !== undefined) context[key] = p[key];
+    if (p.startOfRunRedirectDecision === "apply") {
+      context.sourceDefinitionId = p.sourceDefinitionId;
+      context.selectedServerId = p.redirectedServerId;
+      context.selectedServerLabel = publicServerLabel(state, p.redirectedServerId);
+      context.paidCredits = p.paidCredits;
+    }
+  }
   if (p?.runnerEndRunPairReceipt !== undefined || p?.runnerEndRunPairCompleted === true) {
     if (!isCardDefinitionId(p.runnerEndRunPairSourceDefinitionId))
       throw Error("public_runner_end_run_pair_source_unbound");
