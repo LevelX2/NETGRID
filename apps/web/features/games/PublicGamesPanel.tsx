@@ -180,7 +180,7 @@ export function PublicGamesPanel({
           {error}
         </p>
       ) : null}
-      {visibleMatches.length === 0 ? (
+      {visibleMatches.length === 0 ? !error && (
         <p className="publicGamesEmpty">
           {loading ? t("loading") : t(`empty.${filter}`)}
         </p>
@@ -217,7 +217,7 @@ export function PublicGamesPanel({
           ))}
         </ol>
       )}
-      {updatedAt ? (
+      {updatedAt && !error ? (
         <p className="publicGamesTimestamp">
           {t("lastUpdated", { date: formatTime(updatedAt, locale) })}
         </p>
@@ -296,6 +296,15 @@ function PublicGameCard({
       : entry.status === "active"
         ? Eye
         : History;
+  if (entry.recoveryError) return (
+    <article className={`publicGameCard ${viewMode}`}>
+      <div className="publicGameMain">
+        <strong>{[names.runner, names.corp].filter(Boolean).join(` ${t("versus")} `)}</strong>
+        <p role="status">{t("recoveryUnavailable")}</p>
+        <code>{entry.matchId}</code>
+      </div>
+    </article>
+  );
   return (
     <article
       className={`publicGameCard ${entry.status} ${viewMode}`}

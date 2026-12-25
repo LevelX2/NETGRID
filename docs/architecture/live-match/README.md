@@ -509,3 +509,24 @@ neuen gültigen Spiel-Sockets heben den Zustand auf. Alte Links, Doppelklicks,
 Verbindungsverluste und abgelaufene Übergaben können nicht einzeln aktivieren
 oder die ursprüngliche Frist erneuern. Zulässige öffentliche Anzeige und
 Uhren werden erst nach erfolgreicher Übergabe wiederhergestellt.
+
+### Speicherfehler bei der Wiederherstellung
+
+Die Startwiederherstellung behandelt jede Partie als eigene Einheit.
+Ein `StorageError` bleibt für diese Partie als
+`recoveryError: stored_match_unavailable` in der öffentlichen beziehungsweise
+kontogebundenen Liste sichtbar. Die Liste enthält weiterhin die übrigen
+Partien. Bei der betroffenen Partie bietet die UI weder Öffnen noch
+Wiederaufnahme an. Speicherprüfung und Datenbestand bleiben unverändert;
+der Server protokolliert Match-ID, Fehlercode und Phase als
+`match_presence_restore_failed`. Andere Fehler sowie ein Scheitern der
+initialen Matchinventur brechen weiterhin den gemeinsamen Startpfad ab.
+Ein Serverneustart nach einer ausdrücklichen Datenreparatur prüft die Partie
+erneut. Es gibt keine automatische Reparatur beim Lesen.
+
+Fehler der kontogebundenen Startwiederaufnahme führen zur Ansicht „Meine
+Spiele“. Dort gehören Ladefehler und erneutes Aktualisieren zur jeweiligen
+Liste. Eine öffentliche fehlgeschlagene Abfrage zeigt weder den Leerzustand
+noch eine erfolgreiche Aktualisierungszeit. Zeitstempel werden nur nach
+erfolgreichen Antworten fortgeschrieben. Meldungen für laufende/gespeicherte
+Partien und abgeschlossene Ergebnisse sind getrennt.

@@ -369,6 +369,13 @@ export class NetgridRealtimeServer {
   }>();
   private readonly humanAiPresencePending = new Map<string, Promise<void>>();
   private humanAiPresenceReady = Promise.resolve();
+  private readonly matchRestoreErrors = new Map<string, StorageError>();
+
+  matchRecoveryStatus<T extends { matchId: string }>(matches: readonly T[]) {
+    return matches.map(match => this.matchRestoreErrors.has(match.matchId)
+      ? { ...match, recoveryError: "stored_match_unavailable" as const }
+      : match);
+  }
 
   private scheduleHumanAiPresence(matchId: string, deadline: string | undefined, retryDelay = 0): void {
     const current = this.humanAiPresenceTimers.get(matchId);
@@ -612,8 +619,21 @@ export class NetgridRealtimeServer {
     this.humanAiPresenceReady = this.service.listHumanAiPresenceMatches().then(async (matches) => {
       for (const matchId of matches) {
         if (!this.stopWatchingLobbies) return;
-        const next = await this.service.advanceHumanAiPresence(matchId, true);
-        this.scheduleHumanAiPresence(matchId, next);
+        try {
+          const next = await this.service.advanceHumanAiPresence(matchId, true);
+          this.scheduleHumanAiPresence(matchId, next);
+        } catch (error) {
+          if (!(error instanceof StorageError)) throw error;
+          // A failed match remains explicitly unavailable. Its stored data and
+          // validation stay intact; other matches have independent lifecycles.
+          this.matchRestoreErrors.set(matchId, error);
+          console.error(JSON.stringify({
+            event: "match_presence_restore_failed",
+            matchId,
+            code: error.code,
+            stage: "startup",
+          }));
+        }
       }
     });
     void this.humanAiPresenceReady.catch(error =>
@@ -1955,7 +1975,7 @@ export function createNetgridHttpServer(
   const publicMatchList = new MatchListCache<Awaited<ReturnType<MultiplayerService["listPublicMatches"]>>[number]>();
   const publicHosts = new Map<string, string>();
   const loadPublicMatches = async () => {
-    const matches = await activeService.listPublicMatches();
+    const matches = realtime.matchRecoveryStatus(await activeService.listPublicMatches());
     return matches.map((row) => {
       const accountId = publicHosts.get(row.matchId);
       if (row.status !== "open" || !accountId || !overview.hasPresence(accountId))
@@ -4134,7 +4154,7 @@ async function routeHttp(
       const bindings = await accountStatistics.bindingsForAccount(
         auth.account.accountId,
       );
-      const accountMatches = await service.listAccountActiveMatches(bindings);
+      const accountMatches = realtime.matchRecoveryStatus(await service.listAccountActiveMatches(bindings));
       const policy = service.interruptionPolicy();
       const hostIds = new Set(bindings.filter(b=>b.participantSlot === "player_a").map(b=>b.matchId));
       const capacity = {
@@ -4161,7 +4181,7 @@ async function routeHttp(
         let result;
         do {
           revision = key();
-          result = await cache.read(revision, () => service.listAccountActiveMatches(bindings));
+          result = await cache.read(revision, async () => realtime.matchRecoveryStatus(await service.listAccountActiveMatches(bindings)));
         } while (key() !== revision);
         response.setHeader("cache-control", "no-store");
         const version = result.version + ":" + [capacity.active.used,capacity.active.limit,capacity.storedHuman.used,capacity.storedHuman.limit,capacity.storedAi.used,capacity.storedAi.limit,capacity.fullStorageReconnectGraceMs].join(".");

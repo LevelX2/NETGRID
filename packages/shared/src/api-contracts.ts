@@ -87,6 +87,8 @@ export type ApiAccountMatchCapacity = {
 };
 
 export type ApiPublicMatchListEntry = {
+  /** This match failed server-side restoration; opening it remains blocked. */
+  recoveryError?: "stored_match_unavailable";
   /** Set when the host excludes spectators. The replay stays public. */
   spectatorsAllowed?: false;
   lobbyRules?: {
@@ -388,7 +390,7 @@ export function isAccountMatchStatus(
 
 export type ApiAccountActiveMatch = Pick<
   ApiPublicMatchListEntry,
-  "matchId" | "matchMode" | "participantNames" | "updatedAt"
+  "matchId" | "matchMode" | "participantNames" | "updatedAt" | "recoveryError"
 > & {
   status: (typeof ACCOUNT_MATCH_STATUSES)[number];
   matchVersion?: number;

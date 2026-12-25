@@ -1194,6 +1194,7 @@
   },
   "Games": {
     "public": {
+      "recoveryUnavailable": "Cette partie n’a pas pu être restaurée. Son état reste enregistré ; l’administrateur du serveur doit examiner l’erreur de stockage.",
       "title": "Jeux publics",
       "subtitle": "Jeux ouverts, actifs et terminés",
       "refresh": "Actualiser",
@@ -3518,6 +3519,8 @@
     "localDeckSaveFailed": "Le deck n'a pas pu être enregistré dans la bibliothèque de decks locale basée sur des fichiers.",
     "publicGamesLoadFailed": "Les jeux publics n'ont pas pu être chargés.",
     "recentGamesLoadFailed": "Mes parties n’ont pas pu être chargées.",
+    "activeGamesLoadFailed": "Les parties actives et enregistrées n’ont pas pu être chargées. Veuillez actualiser pour réessayer.",
+    "recentGameResultsLoadFailed": "Les résultats des parties terminées n’ont pas pu être chargés. Veuillez actualiser pour réessayer.",
     "randomStandardDeck": "Deck standard aléatoire",
     "participantA": "Participant A",
     "participantB": "Participant B",
