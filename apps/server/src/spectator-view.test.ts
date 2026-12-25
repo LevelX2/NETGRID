@@ -86,8 +86,8 @@ describe("spectator view of a game with a human player", () => {
     let opened = 0;
     for (const state of states) {
       const known = {
-        runner: openCards(getPlayerView(state, "runner")),
-        corp: openCards(getPlayerView(state, "corp")),
+        runner: openCards(getPlayerView(state, "runner", { publicTable: true })),
+        corp: openCards(getPlayerView(state, "corp", { publicTable: true })),
       };
       const views = buildSpectatorPlayerViews(state);
       const serialized = JSON.stringify(views);
@@ -96,10 +96,9 @@ describe("spectator view of a game with a human player", () => {
         expect(known.runner.get(id)).toBe(definitionId);
         expect(known.corp.get(id)).toBe(definitionId);
       }
-      // The real id of a concealed card would link it to a later reveal.
+      // Even open cards must not disclose a permanent physical identity.
       for (const id of Object.keys(state.cardInstances))
-        if (!known.runner.has(id) || !known.corp.has(id))
-          expect(serialized).not.toContain(`"${id}"`);
+        expect(serialized).not.toContain(`"${id}"`);
     }
     expect(opened).toBeGreaterThan(0);
   });

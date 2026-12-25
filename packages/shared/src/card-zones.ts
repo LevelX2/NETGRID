@@ -53,7 +53,7 @@ export type CardInstance = {
   scoredAtStateVersion?: number;
   /** Private receipt for scoring restrictions, reset by each actual installation. */
   installedAtTurnSerial?: number;
-  /** Public name of the current Corp installation. It ends with the
+  /** Public name of the current installation. It ends with the
    * installation or with a concealed rearrangement of the board. */
   publicInstallation?: PublicInstallationRef;
   counters?: Partial<Record<CounterType, number>>;

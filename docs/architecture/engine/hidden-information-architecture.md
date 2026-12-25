@@ -29,7 +29,7 @@ sich durch Ausprobieren umkehren und ist deshalb keine Verschleierung.
 
 ## Was intern bleibt
 
-- Die physische `CardInstanceId` einer verdeckten oder nur vorübergehend angesehenen gegnerischen Karte.
+- Die physische `CardInstanceId` jeder gegnerischen Karte, auch nach einer Aufdeckung.
 - `stateHashAfter` und jeder andere Wert über den vollständigen Zustand. Er
   umfasst Seed und verdeckte Karten. Engine, Speicher, Replay und die
   serverseitige Chronik verwenden ihn weiter. Der `finalStateHash` erscheint
@@ -67,9 +67,9 @@ Agenda im Fort. Der Runner kennt sie durch den Zugriff. Options-ID und
 Wert verwenden denselben Slot, etwa `source_hr1.r1` und `hr1.r1`. Die
 Engine löst den Slot nur unter den in diesem Fenster fälligen Agenden auf.
 
-## Vorübergehend sichtbare gegnerische Karten
+## Referenzen auf gegnerische Karten
 
-Beim Zugriff auf HQ, F&E oder das Archiv bezeichnet `current-access` die
+Beim Zugriff auf HQ, F&E oder eine verdeckte Archivkarte bezeichnet `current-access` die
 gerade bearbeitete Karte. Der Webclient ordnet die Anzeige der Ereignisnummer
 oder der aktuellen Zustandsversion zu. Bei einer Einsicht bezeichnen
 `inspection-1`, `inspection-2` usw. die Reihenfolge im Angebot. Eine reine
@@ -78,8 +78,12 @@ sind bei jeder neuen Auswahl wiederverwendbar. Sie identifizieren keine Kopie.
 
 Für eine angesehene, weiterhin verdeckt installierte Karte gilt die
 Installationsnummer. Sie verbindet auch die Beobachtung eines ICE mit dem
-späteren Rez-Ereignis. Eigene und dauerhaft offen liegende Karten behalten
-ihre bisherigen Kennungen.
+späteren Rez-Ereignis. Auch offene Installationen beider Seiten tragen für den
+Gegner diese Nummer. Eine Neuinstallation erhält eine neue Nummer. Identitäten,
+offene Ablagen und Punktezonen verwenden Rollen und sichtbare Positionen.
+Die Eigentümerseite behält ihre Kennungen, auch bei gestohlenen Agenden.
+Zuschauer erhalten für beide Seiten öffentliche Referenzen. Ereignisse binden
+die Referenzen beim Erzeugen, damit spätere Zonenwechsel die Chronik nicht ändern.
 
 Die Projektion umfasst Quellen, Aktions- und Optionskennungen, Werte und
 eingebettete Karten und Berechnungen. Der Browser antwortet mit den Nummern
@@ -112,7 +116,8 @@ dort veröffentlicht die Engine keine Kennung einer verdeckten Karte.
 | Schicht | Aufgabe |
 | --- | --- |
 | Rules Engine | entscheidet als einzige, wer was weiß. Sie erzeugt Referenzen, Ansichten, Angebote und getrennte öffentliche und private Ereignisdaten. |
-| `concealed-references.ts` | ersetzt in Angeboten und Choices eines Spielers jede Kennung einer für ihn verdeckten Karte durch deren Slot |
+| `public-card-references.ts` und `concealed-references.ts` | ordnen gegnerischen Karten und allen Verweisen in der Sicht die jeweils erlaubte Referenz zu |
+| `public-card-bindings.ts` | bindet Kartenverweise im Ereignis an die damals sichtbare Position oder eine ereignislokale Rolle |
 | Server | liefert nur Projektionen der Engine. Ereignisse erkennt er an Nummer und `historyRevision`, nicht am StateHash. |
 | Webclient | zeigt an, was er erhält, und leitet nichts aus Kennungen ab |
 | KI | erhält dieselben Daten wie ein Mensch auf ihrer Seite. `BeliefState` zieht daraus Schlüsse. |
@@ -215,7 +220,3 @@ Versionswechsel hinweg zuverlässig fortsetzen.
   Dr. Dreff oder Glacier. Umgekehrt erkennt die Corp bei einem Zugriff auf R&D,
   ob der Runner eine Wahl hat. Der manuelle Fensterhalt ändert das nicht, weil er
   nur an geöffneten Fenstern hält.
-- **Wiedererkennung einer bekannten Karte.** Eine Karte aus HQ oder R&D, die der
-  Runner gesehen hat, trägt bei jedem späteren Zugriff dieselbe Kennung. Bei
-  mehreren gleichen Kopien erkennt ein veränderter Client damit, ob es dasselbe
-  Exemplar ist. Dagegen helfen nur eigene Kennungen je Betrachter.

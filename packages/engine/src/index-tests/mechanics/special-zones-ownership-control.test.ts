@@ -210,7 +210,8 @@ describe("V1.2.2 Special Zones, Ownership and Control", () => {
     const seen = getPlayerView(privateLook, "corp").specialZones!.setAside[0]!;
     expect(seen).toMatchObject({ known: true, definitionId: 595 });
     expect(seen.instanceId).not.toBe(setAsideId);
-    expect(getPlayerView(state, "corp").specialZones!.setAside[0]!.instanceId).toBe(setAsideId);
+    expect(getPlayerView(state, "corp").specialZones!.setAside[0]!.instanceId).toBe("hs0");
+    expect(getPlayerView(state, "runner").specialZones!.setAside[0]!.instanceId).toBe(setAsideId);
     expect(state.runner.grip).not.toContain(setAsideId);
     expect(
       getLegalActions(state, "runner").some(
