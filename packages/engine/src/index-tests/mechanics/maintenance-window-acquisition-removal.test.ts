@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as registry from "../../card-implementations/registry";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import { cardSpec as friends } from "../../../../cards/src/specs/maintenance-window/mw_c30_forced-divestment.card-spec";
 import {
   fixture,
@@ -294,12 +295,21 @@ describe("generic resource removal gated by the previous Runner turn", () => {
         played.state.pendingRunnerInstalledMultiTrash!.eligibleTargets.find(
           (entry) => entry.cardInstanceId === target,
         )!;
+      const concealed = resourceDefinitionId === 191;
+      const slot = played.state.runner.rig.resources.indexOf(target);
+      expect(slot).toBeGreaterThanOrEqual(0);
+      const reference = concealed
+        ? `s${slot.toString(36)}`
+        : publicInstallationOf(played.state, target);
+      expect(binding.choiceValue).toBe(concealed ? reference : target);
+      expect(reference).not.toBe(target);
       const option = getPlayerView(
         played.state,
         "corp",
       ).pendingChoice!.options.find(
-        (entry) => entry.value === binding.choiceValue,
+        (entry) => entry.value === reference,
       )!;
+      expect(option.id).toBe(`target_${reference}`);
       state = applyChoices(played.state, "corp", [option.id]);
       expect(
         state.eventModificationWindow?.candidates.some((c) =>

@@ -21,6 +21,7 @@ import {
   toRunnerTurnFromCorpMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { maintenanceEntryFacts } from "../../game/view/maintenance-entry-facts";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import { patienceCorpDeck } from "../../test-fixtures/patience-fixture";
 import type { GameState } from "@netgrid/shared";
 
@@ -221,13 +222,18 @@ describe("MW-R78 Prometheus", () => {
       "runner",
       (a) => a.type === "pump_breaker" && a.source === f.primary,
     );
+    expect(s.runner.rig.programs).toContain(f.primary);
+    const publicRef = publicInstallationOf(s, f.primary);
+    expect(publicRef).not.toBe(f.primary);
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(s, side);
       expect(view.publicEvents.at(-1)?.publicPayload.breakerStrengthAfter).toBe(
         3,
       );
       const rig = side === "runner" ? view.own.rig : view.opponent.rig;
-      expect(rig?.find((c) => c.instanceId === f.primary)).toMatchObject({
+      const reference = side === "runner" ? f.primary : publicRef;
+      expect(rig?.find((c) => c.instanceId === reference)).toMatchObject({
+        definitionId: prometheus,
         strength: 3,
         strengthAfterEncounter: 1,
       });
@@ -325,10 +331,15 @@ describe("MW-R78 Prometheus", () => {
       s = apply(s, "runner", (a) => a.type === "continue_run");
       expect(strain(s, f.ice)).toBe(1);
       expect(strain(s, f.primary)).toBe(1);
+      expect(s.runner.rig.programs).toContain(f.primary);
+      const publicRef = publicInstallationOf(s, f.primary);
+      expect(publicRef).not.toBe(f.primary);
       for (const side of ["runner", "corp"] as const) {
         const view = getPlayerView(s, side);
         const rig = side === "runner" ? view.own.rig : view.opponent.rig;
-        expect(rig?.find((c) => c.instanceId === f.primary)).toMatchObject({
+        const reference = side === "runner" ? f.primary : publicRef;
+        expect(rig?.find((c) => c.instanceId === reference)).toMatchObject({
+          definitionId: prometheus,
           strength: 4,
           counters: { strain: 1 },
         });
@@ -343,7 +354,7 @@ describe("MW-R78 Prometheus", () => {
             scope: {
               kind: "public_card",
               side: "runner",
-              cardInstanceId: f.primary,
+              cardInstanceId: reference,
             },
           }),
         );
