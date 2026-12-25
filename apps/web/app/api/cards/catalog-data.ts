@@ -19,7 +19,7 @@ import {
   createCatalogRuntime,
   invalidCatalog,
   safeCatalogError,
-  safeCatalogPayload,
+  catalogSuccess,
 } from "./catalog-runtime";
 
 type CatalogAiInspectorListSummary = {
@@ -45,7 +45,7 @@ export function catalogListResponse(searchParams: URLSearchParams) {
   if (isType(type) || type === "all") query.type = type;
   if (isStatus(status) || status === "all") query.status = status;
 
-  return safeCatalogPayload({
+  return catalogSuccess({
     snapshotId: snapshot.snapshotId,
     snapshotHash,
     cards: searchCatalog(catalogIndex, query).map(catalogSummaryWithAiInspector),
@@ -68,7 +68,7 @@ export function catalogDetailResponse(cardId: unknown) {
       "Karte wurde im Katalog nicht gefunden.",
     );
   const aiHintReadModel = catalogAiHintReadModelForCardId(card.catalogCardId);
-  return safeCatalogPayload({
+  return catalogSuccess({
     snapshotId: snapshot.snapshotId,
     snapshotHash,
     card: {
@@ -84,7 +84,7 @@ export function catalogStatusSummaryResponse() {
   const { snapshot, snapshotHash, catalogIndex, validation } =
     createCatalogRuntime();
   if (!validation.ok) return invalidCatalog();
-  return safeCatalogPayload({
+  return catalogSuccess({
     snapshotId: snapshot.snapshotId,
     snapshotHash,
     summary: catalogIndex.statusSummary,

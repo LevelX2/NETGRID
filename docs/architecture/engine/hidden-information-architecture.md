@@ -141,6 +141,10 @@ Spielpausen berücksichtigen. Gefundene Fehler am Erzeuger korrigieren.
 Die Erzeuger wählen die öffentlichen Felder aus. Die Projektion kopiert die
 öffentlichen Daten und ergänzt nur die für den Empfänger vorgesehenen Angaben.
 Die rekursive Prüfung auf verdächtige Feldnamen erfolgt in Tests.
+Auch die Web-APIs für Katalog, Decks und Strategieprofile geben die dafür
+vorgesehenen Daten direkt aus. Sie serialisieren die fertigen Antworten
+nicht zusätzlich für eine Suche nach gesperrten Begriffen.
+
 Das Replay prüft die Aktionsfolge und die resultierenden Zustandshashes.
 Ein erfolgreiches Replay belegt deshalb keine vertrauliche Behandlung
 der Ereignisdaten. Fehler am Erzeuger können bis zum nächsten Test oder
