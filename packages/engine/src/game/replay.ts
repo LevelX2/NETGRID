@@ -184,9 +184,10 @@ export function buildReplayEvents(
       continue;
     }
     const actor = event.publicPayload.actor;
-    const action = actor === "corp" || actor === "runner"
-      ? replayActionFromPayload(event.privatePayload?.[actor]?.action)
-      : undefined;
+    const action =
+      actor === "corp" || actor === "runner"
+        ? replayActionFromPayload(event.privatePayload?.[actor]?.action)
+        : undefined;
     if (!action) {
       rejectEvent(
         event,
@@ -203,7 +204,12 @@ export function buildReplayEvents(
       );
       break;
     }
-    const result = applyReplayAction(host, current, action, event.reinforcedWindowHold);
+    const result = applyReplayAction(
+      host,
+      current,
+      action,
+      event.reinforcedWindowHold,
+    );
     if (!result) {
       rejectEvent(
         event,
@@ -272,16 +278,21 @@ function applyReplayAction(
   action: ReplayableEngineAction,
   reinforcedWindowHold?: GameState["reinforcedWindowHold"],
 ): EngineResult | undefined {
-  const options = reinforcedWindowHold === undefined
-    ? replayActionOptions
-    : { ...replayActionOptions, reinforcedWindowHold };
+  const options =
+    reinforcedWindowHold === undefined
+      ? replayActionOptions
+      : { ...replayActionOptions, reinforcedWindowHold };
   if (!("kind" in action)) return actions.applyAction(state, action, options);
   switch (action.kind) {
     case "engine_randomized_ice_install_selection":
-      return actions.applyRandomizedIceInstallSelection?.(state, action, replayActionOptions);
+      return actions.applyRandomizedIceInstallSelection?.(
+        state,
+        action,
+        options,
+      );
     case "engine_randomized_turn_plan_selection":
-      return actions.applyRandomizedTurnPlanSelection?.(state, action, replayActionOptions);
+      return actions.applyRandomizedTurnPlanSelection?.(state, action, options);
     case "engine_randomized_trace_bid_selection":
-      return actions.applyRandomizedTraceBidSelection?.(state, action, replayActionOptions);
+      return actions.applyRandomizedTraceBidSelection?.(state, action, options);
   }
 }

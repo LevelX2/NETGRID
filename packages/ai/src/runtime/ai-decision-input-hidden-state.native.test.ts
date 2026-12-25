@@ -203,3 +203,17 @@ describe("AI input and hidden state", () => {
     }
   });
 });
+it("keeps personal human window holds out of AI facts and simulation quotes", () => {
+  const state = createGameAfterSetup({
+    seed: "ai-window-hold-policy",
+    runnerDeck: DECKS.runner,
+    corpDeck: DECKS.corp,
+  });
+  const originalHash = hashState(state);
+  const baseline = inputFor(state, "corp");
+  const held = { ...state, reinforcedWindowHold: { corp: true, runner: true } };
+  const heldHash = hashState(held);
+  expect(inputFor(held, "corp")).toEqual(baseline);
+  expect(hashState(state)).toBe(originalHash);
+  expect(hashState(held)).toBe(heldHash);
+});

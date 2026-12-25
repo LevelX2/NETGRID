@@ -13,7 +13,12 @@ import {
   hashState,
   replayEvents,
 } from "../../index";
-import { eventModificationChoice } from "./prevention-window";
+import {
+  eventModificationChoice,
+  openEventModificationWindow,
+} from "./prevention-window";
+import { buildLegalAction } from "../turn/action-builders";
+import { createDamageImminentEvent } from "./damage-event-resolution";
 
 function tagCandidate(
   candidateId: string,
@@ -118,6 +123,69 @@ function verifyFinalTagReceipt(initial: GameState, state: GameState) {
 }
 
 describe("event modification tag-prevention pass", () => {
+  it.each(["add_tag", "damage"] as const)(
+    "reinforced hold offers only a legal pass for public %s without prevention",
+    (eventType) => {
+      const state = createGame({
+        seed: "empty-tag-hold",
+        setupMode: "completed",
+      });
+      state.reinforcedWindowHold = { runner: true };
+      const event: ImminentEvent =
+        eventType === "damage"
+          ? createDamageImminentEvent(state, {
+              damageId: "window-hold-damage",
+              damageType: "net",
+              amount: 1,
+              source: "window-hold-test",
+              randomSource: ["g", 0],
+            })
+          : {
+              eventId: "tag_event",
+              eventType,
+              source: { kind: "game_rule" },
+              controller: "corp",
+              affectedSide: "runner",
+              payload: { amount: 1, damageType: "net" },
+              visibility: "public",
+              createdAtStateVersion: state.stateVersion,
+            };
+      const action = buildLegalAction(
+        state,
+        "corp",
+        "gain_credit",
+        "Tag receipt test",
+        "game_rule",
+        [],
+      );
+      expect(openEventModificationWindow(state, event, action)).toBe(true);
+      expect(state.eventModificationWindow?.kind).toBe(eventType === "add_tag" ? "avoid" : "prevent");
+      expect(state.pendingChoice?.options.map((o) => o.id)).toEqual(["pass"]);
+      state.pendingChoice!.stateVersion = state.stateVersion;
+      const choice = state.pendingChoice!;
+      const offered = getLegalActions(state, "runner")[0]!;
+      const result = applyAction(state, {
+        matchId: state.matchId,
+        side: "runner",
+        actionId: offered.actionId,
+        clientKnownStateVersion: state.stateVersion,
+        selectedChoices: {
+          choiceId: choice.choiceId,
+          selectedOptionIds: ["pass"],
+        },
+      });
+      expect(result.ok, !result.ok ? result.error.message : "").toBe(true);
+      if (!result.ok) throw Error(result.error.message);
+      if (eventType === "add_tag")
+        expect(result.state.runner.tags).toBe(state.runner.tags + 1);
+      else
+        expect(result.state.runner.grip).toHaveLength(
+          state.runner.grip.length - 1,
+        );
+      expect(result.state.pendingChoice).toBeUndefined();
+      expect(result.state.eventModificationWindow).toBeUndefined();
+    },
+  );
   it("opens only the next lower-priority stage of the same event before adding tags", () => {
     const initial = setupWindow([
       tagCandidate("first", 10),

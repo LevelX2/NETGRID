@@ -158,6 +158,12 @@ function buildWithValidatedDeck(
   side: Side,
   options: AiDecisionInputOptions,
 ): AiDecisionInputWithDeckCapabilities {
+  // Human pacing is not part of strategic simulation. The server selects the
+  // real decision owner before building an AI job; materialized choices remain.
+  if (state.reinforcedWindowHold !== undefined) {
+    const { reinforcedWindowHold: _humanPacing, ...automaticState } = state;
+    state = automaticState;
+  }
   const build = (source: GameState) =>
     buildAiDecisionInputInFrame(source, side, options);
   // Corp main-action quotes can project many successive states sharing the journal.

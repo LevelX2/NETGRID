@@ -23,6 +23,15 @@ gewährt keinen zusätzlichen Zugriff auf den vollständigen `GameState`.
 
 ## AI-Input
 
+Persönlicher Fensterhalt ist eine menschliche Taktungspräferenz. Der Server
+aktiviert ihn nicht für KI-Controller. Die gemeinsame Aufbereitung
+`buildWithValidatedDeck` entfernt die private Taktungsregel vor ihren Fakten
+und Gegenprojektionen, ohne den übergebenen Zustand zu verändern oder bereits
+materialisierte Choices zu entfernen. Simulationsinputs verwenden denselben
+Weg. Ein Vergleich vollständiger Eingaben mit und ohne menschliche Präferenz
+sichert unveränderte KI-Fakten; Strategien und Planowner bleiben unverändert.
+Details: [Fensterhalt](../engine/hidden-information-architecture.md#persönlicher-fensterhalt).
+
 Erlaubt sind insbesondere:
 
 - `side`;

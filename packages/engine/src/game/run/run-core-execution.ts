@@ -224,7 +224,11 @@ export function startRun(
       ? { storedAccessTrashRunGrant: { ...options.storedAccessTrashRunGrant } }
       : {}),
     ...(options?.nontraceDamageBreakRestriction
-      ? { nontraceDamageBreakRestriction: { ...options.nontraceDamageBreakRestriction } }
+      ? {
+          nontraceDamageBreakRestriction: {
+            ...options.nontraceDamageBreakRestriction,
+          },
+        }
       : {}),
     ...(options?.accessedIceInstallation
       ? { accessedIceInstallation: { ...options.accessedIceInstallation } }
@@ -528,7 +532,10 @@ export function enterRunStartApproach(
       approachedIceId,
       legalAction,
     );
-  } else if (holdsEmptyWindows(state, "corp") || host.run.startRunIceRepositionActionsAvailable()) {
+  } else if (
+    holdsEmptyWindows(state, "corp") ||
+    host.run.startRunIceRepositionActionsAvailable()
+  ) {
     run.startOfRunIceRepositionOpen = true;
     state.activeSide = "corp";
     return;

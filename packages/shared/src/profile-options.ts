@@ -104,8 +104,8 @@ const validators = {
       }),
     }),
   ),
-  gameplay: json(
-    shape({
+  gameplay: json((value) => {
+    const validate = shape({
       autoEndTurnEnabled: bool,
       autoCorpMandatoryDrawEnabled: bool,
       autoDiscardEnabled: bool,
@@ -120,8 +120,22 @@ const validators = {
       actionPanelMode: choice("docked", "floating"),
       exposedCardHighlightEnabled: bool,
       playableHandHighlightEnabled: bool,
-    }),
-  ),
+    });
+    // The next ordinary profile write replaces the immediately preceding
+    // personal preference format with the three-level setting.
+    if (
+      record(value) &&
+      !Object.hasOwn(value, "windowHoldMode") &&
+      typeof value.priorityWindowHoldEnabled === "boolean"
+    ) {
+      const { priorityWindowHoldEnabled, ...fields } = value;
+      return validate({
+        ...fields,
+        windowHoldMode: priorityWindowHoldEnabled ? "normal" : "off",
+      });
+    }
+    return validate(value);
+  }),
   sizes: json(
     (v) =>
       record(v) &&

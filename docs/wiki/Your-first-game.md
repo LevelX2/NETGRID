@@ -30,11 +30,11 @@ Open the host’s game link in your browser. For a game hosted on a PC at home, 
 
 ## Read the board
 
-| Target | What you can find there |
-| --- | --- |
-| HQ | Cards in the Corp’s hand. |
-| R&D | Cards on top of the Corp’s deck. |
-| Archives | Cards the Corp has discarded. |
+| Target        | What you can find there                                       |
+| ------------- | ------------------------------------------------------------- |
+| HQ            | Cards in the Corp’s hand.                                     |
+| R&D           | Cards on top of the Corp’s deck.                              |
+| Archives      | Cards the Corp has discarded.                                 |
 | A remote fort | A facedown card might be an agenda, a useful asset or a trap. |
 
 ICE guards the approach to a fort. The Corp can install it facedown and pay to **rez** it, turning it face up and activating it. A fort with no ICE is an opportunity to learn how access works, though the cards inside can still be dangerous.
@@ -46,9 +46,37 @@ ICE guards the approach to a fort. The Corp can install it facedown and pay to *
 3. If you encounter active ICE, read its effects, called **subroutines**. Check whether an installed icebreaker can handle that type of ICE, how much strength it needs and what it costs to break each subroutine. Unbroken subroutines can end the run or cause damage.
 4. If you reach the cards inside, follow the access prompts. Check the game log to see what you accessed and whether you stole an agenda.
 
-On turn 12 below, the Corp has just rezzed *Fang* at HQ. The Runner has four credits. Compare the strength of *Krash* with *Fang* before spending credits to boost the breaker. The highlighted step on the left shows when you can break subroutines.
+On turn 12 below, the Corp has just rezzed _Fang_ at HQ. The Runner has four credits. Compare the strength of _Krash_ with _Fang_ before spending credits to boost the breaker. The highlighted step on the left shows when you can break subroutines.
 
 ![Fang at HQ, the Break step highlighted and the option to increase strength on the left](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-runner.jpg)
+
+## Window hold and hidden responses
+
+The pause button in your player bar cycles through **Off → Normal → Reinforced → Off**.
+Its tooltip explains the current level and the next click. Your choice is saved
+in your personal preferences; guests keep it in their browser. There is no
+second copy of this control in Options.
+
+| Level         | What happens                                                                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Off (default) | Play follows the usual automatic flow. Windows with no available action can be skipped.                                                                           |
+| Normal        | Automatic AI advancement pauses. This is the previous window-hold behaviour; it does not conceal whether a response is available.                                 |
+| Reinforced    | You also explicitly pass or continue at protected reaction windows when there is no other legal action. This helps conceal which hidden responses you could make. |
+
+Reinforced hold applies to your side independently. Your opponent is not sent
+your setting. They see the same waiting step whether you can act or only pass;
+only legal actions appear on your screen. Runs, rez opportunities, reactions
+before access, card access completion and ordinary prevention windows use their
+public timing to determine when to stop. There is no artificial waiting time.
+Real actions and revealed effects still disclose the information required by
+the rules; human response time can still invite guesses.
+
+**Auto-pass the rest of the run** is disabled while Reinforced is active.
+Enabling Reinforced also cancels an already selected run auto-pass. Switching
+back does not restart it. Reloading or reconnecting preserves your setting and
+open decisions. Undo restores game actions, while your current preference stays
+in place. Replays use the settings recorded when the actions were played.
+AI-controlled sides and simulations continue using automatic passing.
 
 ## Try the Corp
 
@@ -60,11 +88,11 @@ On your next game, switch sides. Try protecting a central fort and saving enough
 
 Open **Play → Human vs human**. Under **Access**, choose who can join before you click **Create lobby**.
 
-| Access | Who can join? | Who can watch? |
-| --- | --- | --- |
-| **Public** (default) | Anyone who can play on the server can join from **Games**. | The game and replay are public. |
-| **PIN required** | Share your four-digit PIN with the other player. | Spectators and replay viewers do not need the PIN. |
-| **Private** | Use **Copy link** in the lobby and send the link to your friend. | The game stays off public lists and has no public replay. |
+| Access               | Who can join?                                                    | Who can watch?                                            |
+| -------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
+| **Public** (default) | Anyone who can play on the server can join from **Games**.       | The game and replay are public.                           |
+| **PIN required**     | Share your four-digit PIN with the other player.                 | Spectators and replay viewers do not need the PIN.        |
+| **Private**          | Use **Copy link** in the lobby and send the link to your friend. | The game stays off public lists and has no public replay. |
 
 ![Human vs human setup with Private selected under Access and Create lobby below the deck choices](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-private.jpg)
 

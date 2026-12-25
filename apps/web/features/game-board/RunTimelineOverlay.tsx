@@ -475,7 +475,8 @@ export function RunTimelineOverlay({
                 : baseFullLabel;
               const tone = actionButtonTone(view, action);
               const pumpAmount =
-                action.payload?.pumpAmount ?? action.payload?.pumpStrengthAmount;
+                action.payload?.pumpAmount ??
+                action.payload?.pumpStrengthAmount;
               const pumpBreakerId =
                 action.type === "pump_breaker" &&
                 typeof pumpAmount === "number" &&
@@ -572,8 +573,12 @@ export function RunTimelineOverlay({
                 className="button runAutoPassButton"
                 type="button"
                 onClick={() => onCorpRunAutoPassEnabled(true)}
-                disabled={actionDisabled || reinforcedHold || !canEnableCorpRunAutoPass}
-                title={reinforcedHold ? t("autoPassBlockedByWindowHold") : undefined}
+                disabled={
+                  actionDisabled || reinforcedHold || !canEnableCorpRunAutoPass
+                }
+                title={
+                  reinforcedHold ? t("autoPassBlockedByWindowHold") : undefined
+                }
               >
                 <FastForward size={15} aria-hidden="true" />
                 <span>{t("autoPassRest")}</span>

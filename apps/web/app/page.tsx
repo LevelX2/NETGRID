@@ -815,6 +815,9 @@ function GamePage({
   const [corpRunAutoPassKey, setCorpRunAutoPassKey] = useState<string | null>(
     null,
   );
+  useEffect(() => {
+    if (windowHoldMode === "reinforced") setCorpRunAutoPassKey(null);
+  }, [windowHoldMode]);
 
   const phone = usePhoneBoard();
 
@@ -1339,6 +1342,7 @@ function GamePage({
       ? `${session.matchId}:${payload.playerView.run.runId}`
       : null;
   const corpRunAutoPassActive = Boolean(
+    windowHoldMode !== "reinforced" &&
     currentCorpRunAutoPassKey &&
     corpRunAutoPassKey === currentCorpRunAutoPassKey,
   );
@@ -2773,6 +2777,7 @@ function GamePage({
     canAdvance:
       aiPacingSettingsReady &&
       gameplaySettingsLoaded &&
+      windowHoldReady &&
       aiTurnPresentation?.canAdvanceAi === true,
     priorityWindowHoldEnabled,
     humanCorpRunServerActionBlocksAiPacing,
@@ -2988,50 +2993,56 @@ function GamePage({
   ) : null;
   const provideBoardLayout = (children: ReactNode) => {
     const content = (
-      <WindowHoldControls mode={windowHoldMode} setMode={setWindowHoldMode}>
-      <CardScaleSettingsContext.Provider
-        value={{
-          minimums,
-          setMinimum,
-          tooltipPercent: cardTooltipScalePercent,
-          handPercent: cardHandScalePercent,
-          archivePercent: cardArchiveScalePercent,
-          zonePercent: cardZoneScalePercent,
-          boardPercent: cardBoardScalePercent,
-          rigPercent: cardRigScalePercent,
-          specialZonePercent: cardSpecialZoneScalePercent,
-        }}
+      <WindowHoldControls
+        mode={windowHoldMode}
+        setMode={setWindowHoldMode}
+        pending={Boolean(session) && !windowHoldReady}
       >
-        <CatalogCardPresentationsProvider value={catalogCardPresentationsById}>
-          <CardImagePreferenceContext.Provider
-            value={{ cardLanguage, cardImageSourcePreference, showSetBadges }}
+        <CardScaleSettingsContext.Provider
+          value={{
+            minimums,
+            setMinimum,
+            tooltipPercent: cardTooltipScalePercent,
+            handPercent: cardHandScalePercent,
+            archivePercent: cardArchiveScalePercent,
+            zonePercent: cardZoneScalePercent,
+            boardPercent: cardBoardScalePercent,
+            rigPercent: cardRigScalePercent,
+            specialZonePercent: cardSpecialZoneScalePercent,
+          }}
+        >
+          <CatalogCardPresentationsProvider
+            value={catalogCardPresentationsById}
           >
-            <CardTooltipSettingsContext.Provider
-              value={{
-                hoverOpenDelayMs: cardTooltipHoverDelayMs,
-                mode: cardTooltipMode,
-                language: cardTooltipLanguage,
-              }}
+            <CardImagePreferenceContext.Provider
+              value={{ cardLanguage, cardImageSourcePreference, showSetBadges }}
             >
-              <DeckPerformanceContext.Provider
+              <CardTooltipSettingsContext.Provider
                 value={{
-                  standards: standardDecks,
-                  personal: localDecks,
-                  saved: savedDeckFingerprints,
-                  account: Boolean(accountSession.account),
-                  session: accountSession.session?.sessionId,
+                  hoverOpenDelayMs: cardTooltipHoverDelayMs,
+                  mode: cardTooltipMode,
+                  language: cardTooltipLanguage,
                 }}
               >
-                <ActionCardPreviewContext.Provider
-                  value={actionCardId !== undefined}
+                <DeckPerformanceContext.Provider
+                  value={{
+                    standards: standardDecks,
+                    personal: localDecks,
+                    saved: savedDeckFingerprints,
+                    account: Boolean(accountSession.account),
+                    session: accountSession.session?.sessionId,
+                  }}
                 >
-                  {children}
-                </ActionCardPreviewContext.Provider>
-              </DeckPerformanceContext.Provider>
-            </CardTooltipSettingsContext.Provider>
-          </CardImagePreferenceContext.Provider>
-        </CatalogCardPresentationsProvider>
-      </CardScaleSettingsContext.Provider>
+                  <ActionCardPreviewContext.Provider
+                    value={actionCardId !== undefined}
+                  >
+                    {children}
+                  </ActionCardPreviewContext.Provider>
+                </DeckPerformanceContext.Provider>
+              </CardTooltipSettingsContext.Provider>
+            </CardImagePreferenceContext.Provider>
+          </CatalogCardPresentationsProvider>
+        </CardScaleSettingsContext.Provider>
       </WindowHoldControls>
     );
     return (
@@ -3356,7 +3367,11 @@ function GamePage({
         accountName={accountSession.account?.displayName}
         menuLogout={
           accountSession.account && !session && !practice
-            ? { busy: accountSession.busy, error: accountSession.error, perform: accountSession.logout }
+            ? {
+                busy: accountSession.busy,
+                error: accountSession.error,
+                perform: accountSession.logout,
+              }
             : undefined
         }
         topbarStickyEnabled={topbarStickyEnabled}

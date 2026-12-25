@@ -2057,6 +2057,11 @@ describe("V1.0.5 action board UI helpers", () => {
       submitChoiceOptions: vi.fn(),
     };
     const last = { current: null };
+    submitAutomaticAction(
+      { ...input, reinforcedWindowHoldEnabled: true },
+      last,
+    );
+    expect(submitAction).not.toHaveBeenCalled();
     submitAutomaticAction({ ...input, corpRunAutoPassKey: "example:6" }, last);
     submitAutomaticAction(
       { ...input, session: { ...session, matchId: "another" } },
@@ -2826,7 +2831,12 @@ describe("V1.0.5 action board UI helpers", () => {
     (side) => {
       const board = view(side, { own: { ...view(side).own, clicks: 1 } });
       const endTurn = legalAction(side, "end_turn", "game_rule", "Zug beenden");
-      const credit = legalAction(side, "gain_credit", "game_rule", "Credit nehmen");
+      const credit = legalAction(
+        side,
+        "gain_credit",
+        "game_rule",
+        "Credit nehmen",
+      );
       const draw = legalAction(side, "draw_card", "game_rule", "Karte ziehen");
 
       expect(actionButtonTone(board, endTurn)).toBe("danger");
@@ -3132,9 +3142,7 @@ describe("V1.0.5 action board UI helpers", () => {
     });
 
     expect(defaultGroups).toEqual([]);
-    expect(visibleProgramGroups).toEqual([
-      { key: "program", cards: [] },
-    ]);
+    expect(visibleProgramGroups).toEqual([{ key: "program", cards: [] }]);
   });
 
   it("summarizes public Runner MU for the Corp rig view", () => {
@@ -5245,7 +5253,9 @@ describe("V1.0.6 resource and card-display helpers", () => {
       amount: 1,
       ariaLabel: "1 Thought-Counter",
     });
-    expect(chip?.tooltip).toContain(locale === "fr" ? "Pensée profonde" : "Deep Thought");
+    expect(chip?.tooltip).toContain(
+      locale === "fr" ? "Pensée profonde" : "Deep Thought",
+    );
     expect(chip?.tooltip).toContain(effect);
     expect(chip?.tooltip).toContain(purge);
   });
@@ -7827,10 +7837,15 @@ describe("opponent runner rig card actions", () => {
     );
 
     const otherTrash = legalAction(
-      "corp", "trash_resource", "basic_action", "Offene Resource trashen",
+      "corp",
+      "trash_resource",
+      "basic_action",
+      "Offene Resource trashen",
       { cardId: "runner_resource_2", resourceId: "runner_resource_2" },
     );
-    expect(opponentRunnerRigCardActions(resource, [otherTrash, trash])).toEqual([trash]);
+    expect(opponentRunnerRigCardActions(resource, [otherTrash, trash])).toEqual(
+      [trash],
+    );
   });
 
   it("keeps a concealed Runner resource selected for its Corp trash action", () => {

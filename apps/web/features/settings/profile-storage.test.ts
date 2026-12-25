@@ -22,6 +22,31 @@ const config = {
   serialize: JSON.stringify,
 };
 describe("profile preferences", () => {
+  it("stores the three window hold levels and preserves the previous personal pause choice", () => {
+    for (const windowHoldMode of ["off", "normal", "reinforced"] as const) {
+      const raw = JSON.stringify({
+        ...DEFAULT_GAMEPLAY_PREFERENCES,
+        windowHoldMode,
+      });
+      expect(isProfileOptions({ gameplay: raw })).toBe(true);
+      expect(parseGameplayPreferences(raw).windowHoldMode).toBe(windowHoldMode);
+    }
+    const { windowHoldMode: _, ...fields } = DEFAULT_GAMEPLAY_PREFERENCES;
+    const previous = JSON.stringify({
+      ...fields,
+      priorityWindowHoldEnabled: true,
+    });
+    expect(isProfileOptions({ gameplay: previous })).toBe(true);
+    expect(parseGameplayPreferences(previous).windowHoldMode).toBe("normal");
+    expect(
+      isProfileOptions({
+        gameplay: JSON.stringify({ ...fields, windowHoldMode: "unknown" }),
+      }),
+    ).toBe(false);
+    expect(DEFAULT_GAMEPLAY_PREFERENCES.windowHoldMode).toBe("off");
+    expect(() => parseGameplayPreferences(JSON.stringify({ windowHoldMode: "unknown" })))
+      .toThrow("invalid_window_hold_mode");
+  });
   it("accepts only explicit switches for following the active card", () => {
     expect(profileGroup(ACTION_CARD_PREVIEW_STORAGE_KEY)).toBe(
       "actionCardPreview",
@@ -142,7 +167,7 @@ describe("profile preferences", () => {
       const raw = JSON.stringify({ ...sizes, ...invalid });
       expect(isProfileOptions({ sizes: raw })).toBe(false);
       const normalized = parseScaleSettings(raw);
-      expect(isProfileOptions({ sizes: JSON.stringify(normalized) })).toBe(true);
+      expect(isProfileOptions({ sizes: JSON.stringify(normalized) })).toBe(true,);
     }
   });
   it("serializes edits during a pending save and isolates a different profile", async () => {

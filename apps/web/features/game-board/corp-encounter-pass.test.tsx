@@ -31,6 +31,7 @@ import fr from "../../messages/fr.json";
 import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
 import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { RunTimelineOverlay } from "./RunTimelineOverlay";
+import { WindowHoldControls } from "../settings/WindowHoldControls";
 
 vi.mock("react-dom", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-dom")>()),
@@ -44,7 +45,7 @@ const presentations = Object.fromEntries(
     .map((card) => [card.cardDefinitionId, card]),
 );
 
-function encounter() {
+function encounter(approach = false) {
   let state = createGameAfterSetup({
     seed: "corp-encounter-pass-presentation",
     corpDeck: {
@@ -91,13 +92,19 @@ function encounter() {
     (action) =>
       action.type === "start_run" && action.payload?.serverId === "hq",
   );
+  if (approach) return { state, ice, regulator };
   state = apply(state, "corp", (action) => action.type === "rez_ice");
   if (state.timingPoint === "run.approach_ice")
     state = apply(state, "corp", (action) => action.type === "decline_rez");
   return { state, ice, regulator };
 }
 
-function renderRun(view: PlayerView, locale: AppLocale, disabled = false) {
+function renderRun(
+  view: PlayerView,
+  locale: AppLocale,
+  disabled = false,
+  hold: "off" | "normal" | "reinforced" = "off",
+) {
   return renderToStaticMarkup(
     <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
       <CatalogCardPresentationsProvider value={presentations}>
@@ -108,17 +115,19 @@ function renderRun(view: PlayerView, locale: AppLocale, disabled = false) {
             showSetBadges: false,
           }}
         >
-          <RunTimelineOverlay
-            view={view}
-            legalActions={view.legalActions}
-            runActions={view.legalActions}
-            cardDetailsById={{}}
-            actionDisabled={disabled}
-            corpRunAutoPassActive={false}
-            onAction={() => undefined}
-            onChoiceOption={() => undefined}
-            onCorpRunAutoPassEnabled={() => undefined}
-          />
+          <WindowHoldControls mode={hold} setMode={() => undefined}>
+            <RunTimelineOverlay
+              view={view}
+              legalActions={view.legalActions}
+              runActions={view.legalActions}
+              cardDetailsById={{}}
+              actionDisabled={disabled}
+              corpRunAutoPassActive={false}
+              onAction={() => undefined}
+              onChoiceOption={() => undefined}
+              onCorpRunAutoPassEnabled={() => undefined}
+            />
+          </WindowHoldControls>
         </CardImagePreferenceContext.Provider>
       </CatalogCardPresentationsProvider>
     </IntlProvider>,
@@ -128,6 +137,23 @@ function renderRun(view: PlayerView, locale: AppLocale, disabled = false) {
 describe("Corp encounter pass presentation", () => {
   beforeEach(() => vi.stubGlobal("document", { body: {} }));
   afterEach(() => vi.unstubAllGlobals());
+
+  it("disables run auto-pass during reinforced window hold in every language", () => {
+    const { state } = encounter(true);
+    const view = getPlayerView(state, "corp");
+    for (const locale of ["de", "en", "fr"] as const) {
+      const markup = renderRun(view, locale, false, "reinforced");
+      const button = markup.match(
+        /<button[^>]*class="button runAutoPassButton"[^>]*>/,
+      )?.[0];
+      expect(button).toContain('disabled=""');
+      expect(button).toContain("title=");
+      const normal = renderRun(view, locale, false, "normal").match(
+        /<button[^>]*class="button runAutoPassButton"[^>]*>/,
+      )?.[0];
+      expect(normal).not.toContain('disabled=""');
+    }
+  });
 
   it.each([
     [

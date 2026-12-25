@@ -686,6 +686,7 @@ function closeEmptyMovementRootRezWindowAfterRez(host: RunRezWindowHost): void {
   if (
     host.state.timingPoint !== "run.movement_rez_window" ||
     !run ||
+    holdsEmptyWindows(host.state, "corp") ||
     buildCorpRunRootRezActions(host).length > 0
   )
     return;

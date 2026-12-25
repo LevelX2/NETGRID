@@ -8748,7 +8748,7 @@ export class MultiplayerService {
             decision.engineCommand.idempotencyKey ??
             `ai-${side}-${state.stateVersion}`,
         },
-        { publicEventsMode: "latest" },
+        { publicEventsMode: "latest", reinforcedWindowHold: this.windowHoldPolicy(record) },
       );
       if (!randomizedResult.ok) {
         return rejectedActionResult(randomizedResult.error);
@@ -8766,7 +8766,7 @@ export class MultiplayerService {
             decision.engineCommand.idempotencyKey ??
             `ai-${side}-${state.stateVersion}`,
         },
-        { publicEventsMode: "latest" },
+        { publicEventsMode: "latest", reinforcedWindowHold: this.windowHoldPolicy(record) },
       );
       if (!randomizedResult.ok) {
         return rejectedActionResult(randomizedResult.error);
@@ -8784,7 +8784,7 @@ export class MultiplayerService {
             decision.engineCommand.idempotencyKey ??
             `ai-${side}-${state.stateVersion}`,
         },
-        { publicEventsMode: "latest" },
+        { publicEventsMode: "latest", reinforcedWindowHold: this.windowHoldPolicy(record) },
       );
       if (!randomizedResult.ok) {
         return rejectedActionResult(randomizedResult.error);
@@ -8804,7 +8804,7 @@ export class MultiplayerService {
             : {}),
           idempotencyKey: `ai-${side}-${state.stateVersion}`,
         },
-        { publicEventsMode: "latest" },
+        { publicEventsMode: "latest", reinforcedWindowHold: this.windowHoldPolicy(record) },
       );
       if (!directResult.ok) {
         return rejectedActionResult(directResult.error, directLegalAction);
@@ -9065,25 +9065,36 @@ export class MultiplayerService {
     return this.storage.load(matchId, { includeStateSnapshots: false });
   }
 
-  private windowHoldPolicy(record: StoredMatch): NonNullable<GameState["reinforcedWindowHold"]> {
+  private windowHoldPolicy(
+    record: StoredMatch,
+  ): NonNullable<GameState["reinforcedWindowHold"]> {
     return {
-      corp: !this.isAiSide(record, "corp") && record.windowHoldModes?.corp === "reinforced",
-      runner: !this.isAiSide(record, "runner") && record.windowHoldModes?.runner === "reinforced",
+      corp:
+        !this.isAiSide(record, "corp") &&
+        record.windowHoldModes?.corp === "reinforced",
+      runner:
+        !this.isAiSide(record, "runner") &&
+        record.windowHoldModes?.runner === "reinforced",
     };
   }
 
   async setWindowHoldMode(
-    { matchId, side, sessionToken }: { matchId: string; side: Side; sessionToken: string },
+    {
+      matchId,
+      side,
+      sessionToken,
+    }: { matchId: string; side: Side; sessionToken: string },
     mode: WindowHoldMode,
     isCurrentConnection: () => boolean = () => true,
   ) {
     return this.withMatchLock(matchId, async () => {
-      const partial = this.storage.loadForConnection && this.storage.saveWindowHoldModes;
+      const partial =
+        this.storage.loadForConnection && this.storage.saveWindowHoldModes;
       const record = partial
         ? await this.storage.loadForConnection!(matchId)
         : await this.storage.load(matchId);
       if (!isCurrentConnection()) return;
-      if (!record || !this.authenticate(record, side, sessionToken) || this.isAiSide(record, side))
+      if (!record || !this.authenticate(record, side, sessionToken))
         return { error: "unauthorized" as const };
       if (!isWindowHoldMode(mode)) return { error: "bad_request" as const };
       record.windowHoldModes = { ...record.windowHoldModes, [side]: mode };
