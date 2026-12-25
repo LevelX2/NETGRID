@@ -1,5 +1,6 @@
-import { applyAction, getPlayerView, validateGameState } from "@netgrid/engine";
+import { applyAction, getLegalActions, getPlayerView, validateGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { describe, expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-f450-10311-followup-theorem-proof-167.json";
 import { buildAiDecisionInput, chooseAiAction } from "../../index";
@@ -56,6 +57,17 @@ function score(state: GameState, selected = decide(state)) {
   expect(head.moduleId).toBe(scoreModule);
   expect(head.assessment?.effectivePriorityClass).toBe("P1");
   expect(action.payload?.cardImplementationScoresSourceAsAgenda).toBe(true);
+  const native = getLegalActions(state, "runner").filter(
+    (offer) => offer.actionId === action.actionId,
+  );
+  expect(native).toHaveLength(1);
+  const source = native[0]!.source;
+  expect(state.runner.rig.programs).toContain(source);
+  expect(state.cardInstances[source]!.installedAsRunnerProgram?.scoreAsAgendaAction).toBeTruthy();
+  expect(state.cardInstances[source]!.owner).toBe("corp");
+  expect(action.source).toBe(publicInstallationOf(state, source));
+  expect(action.source).not.toBe(source);
+  expect(native[0]!.expiresAtStateVersion).toBe(state.stateVersion);
   const result = applyAction(state, {
     matchId: state.matchId,
     side: "runner",
@@ -64,7 +76,8 @@ function score(state: GameState, selected = decide(state)) {
     ...(decision.selectedChoices ? { selectedChoices: decision.selectedChoices } : {}),
   });
   if (!result.ok) throw Error(result.error.message);
-  expect(result.state.runner.scoreArea).toContain(action.source);
+  expect(result.state.runner.scoreArea).toContain(source);
+  expect(result.state.runner.rig.programs).not.toContain(source);
   return result.state;
 }
 
@@ -83,11 +96,14 @@ describe("installed agenda scoring through the Runner turn planner", () => {
     const selected = decide(start);
     const quotes = selected.input.runnerInstalledAgendaScoreQuotes!;
     expect(quotes).toHaveLength(2);
+    const publicRefs = ids.map((id) => publicInstallationOf(start, id));
+    expect(new Set(publicRefs).size).toBe(2);
+    expect(new Set(quotes.map((quote) => quote.sourceCardInstanceId))).toEqual(new Set(publicRefs));
     for (const quote of quotes) {
       expect(quote.stateVersion).toBe(start.stateVersion);
       expect(quote.winningSources).toEqual([
         quote.sourceCardInstanceId,
-        ids.find((id) => id !== quote.sourceCardInstanceId),
+        publicRefs.find((id) => id !== quote.sourceCardInstanceId),
       ]);
     }
     const first = score(start, selected);
@@ -95,6 +111,9 @@ describe("installed agenda scoring through the Runner turn planner", () => {
     expect(first.runner.clicks).toBe(1);
     expect(first.runner.memoryUsed).toBe(start.runner.memoryUsed - 2);
     const final = decide(first);
+    const remaining = ids.filter((id) => first.runner.rig.programs.includes(id));
+    expect(remaining).toHaveLength(1);
+    expect(final.action.source).toBe(publicInstallationOf(first, remaining[0]!));
     expect(final.input.runnerInstalledAgendaScoreQuotes).toEqual([
       expect.objectContaining({
         stateVersion: first.stateVersion,

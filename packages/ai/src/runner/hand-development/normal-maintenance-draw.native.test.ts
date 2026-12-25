@@ -42,6 +42,10 @@ it("binds the current normal-maintenance ICE wear decision to Development and th
       })),
     },
   });
+  const targetRef = state.cardInstances[target]!.publicInstallation;
+  expect(targetRef).toBeDefined();
+  expect(targetRef).not.toBe(target);
+  expect(state.pendingChoice!.options.some((option) => option.id === target)).toBe(true);
   const action = getLegalActions(state, "runner")[0]!;
   const decision = chooseAiAction(input);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
@@ -52,7 +56,7 @@ it("binds the current normal-maintenance ICE wear decision to Development and th
   expect(decision.actionId).toBe(action.actionId);
   expect(decision.selectedChoices).toMatchObject({
     choiceId: state.pendingChoice!.choiceId,
-    selectedOptionIds: [target],
+    selectedOptionIds: [targetRef],
   });
   expect(executor.moduleId).toBe("runner.develop_board_and_hand");
   expect(executor.moduleState).toMatchObject({
@@ -62,7 +66,7 @@ it("binds the current normal-maintenance ICE wear decision to Development and th
         choiceId: state.pendingChoice!.choiceId,
         stateVersion: state.stateVersion,
         actionId: action.actionId,
-        selectedOptionId: target,
+        selectedOptionId: targetRef,
       },
     },
   });

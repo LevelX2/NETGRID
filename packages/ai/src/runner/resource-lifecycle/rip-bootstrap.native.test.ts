@@ -1,4 +1,4 @@
-import { getLegalActions, hashState, replayEvents } from "@netgrid/engine";
+import { applyAction, getLegalActions, hashState, replayEvents } from "@netgrid/engine";
 import { expect, it } from "vitest";
 import { apply } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
@@ -54,17 +54,43 @@ it("pays the least printed discard value that removes the visible dangerous Blac
   });
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  const legal = getLegalActions(f.state, "runner");
+  const targetRef = f.state.cardInstances[f.ice.rezzed]!.publicInstallation;
+  expect(targetRef).toBeDefined();
+  expect(targetRef).not.toBe(f.ice.rezzed);
+  const legal = input.legalActions;
   const chosen = legal.find((a) => a.actionId === decision.actionId)!;
   expect(chosen.payload).toMatchObject({
-    targetCardId: f.ice.rezzed,
+    targetCardId: targetRef,
     runnerRootTrashDiscardId: f.hand.equal,
     runnerRootTrashDiscardPrice: 7,
     runnerRootTrashThreshold: 7,
   });
+  const native = getLegalActions(f.state, "runner").filter(
+    (offer) => offer.actionId === chosen.actionId,
+  );
+  expect(native).toHaveLength(1);
+  expect(native[0]).toMatchObject({
+    source: chosen.source,
+    costs: chosen.costs,
+    payload: {
+      targetCardId: f.ice.rezzed,
+      runnerRootTrashDiscardId: chosen.payload?.runnerRootTrashDiscardId,
+    },
+  });
+  const before = hashState(f.state);
+  const oldId = chosen.actionId.slice(0, -targetRef!.length) + f.ice.rezzed;
+  expect(oldId).not.toBe(chosen.actionId);
+  const rejected = applyAction(f.state, {
+    matchId: f.state.matchId,
+    side: "runner",
+    actionId: oldId,
+    clientKnownStateVersion: f.state.stateVersion,
+  });
+  expect(rejected.ok).toBe(false);
+  expect(hashState(f.state)).toBe(before);
   const compare = legal.find(
     (a) =>
-      a.payload?.targetCardId === f.ice.rezzed &&
+      a.payload?.targetCardId === targetRef &&
       a.payload?.runnerRootTrashDiscardId === f.hand.above,
   )!;
   const alternative = legal.find(
@@ -74,17 +100,28 @@ it("pays the least printed discard value that removes the visible dangerous Blac
         (a) => !a.selected && !a.excluded,
       )?.actionId,
   );
+  expect(compare).toBeDefined();
+  expect(compare.actionId).not.toBe(chosen.actionId);
   expect(alternative).toBeDefined();
   for (const a of [chosen, compare, alternative].filter(
     (a) => a !== undefined,
   )) {
-    const next = apply(
-      f.state,
-      "runner",
-      (entry) => entry.actionId === a.actionId,
-    );
+    const result = applyAction(f.state, {
+      matchId: f.state.matchId,
+      side: "runner",
+      actionId: a.actionId,
+      clientKnownStateVersion: f.state.stateVersion,
+    });
+    if (!result.ok) throw Error(result.error.message);
+    const next = result.state;
     if (a.payload?.runnerDiscardForBlackIce) {
-      expect(next.corp.archives).toContain(a.payload?.targetCardId);
+      const current = getLegalActions(f.state, "runner").filter(
+        (offer) => offer.actionId === a.actionId,
+      );
+      expect(current).toHaveLength(1);
+      const target = String(current[0]!.payload!.targetCardId);
+      expect(a.payload?.targetCardId).toBe(f.state.cardInstances[target]!.publicInstallation);
+      expect(next.corp.archives).toContain(target);
       expect(next.runner.heap).toContain(a.payload?.runnerRootTrashDiscardId);
     }
     expect(

@@ -250,9 +250,12 @@ it("copies only positive quote data into the AI input DTO", () => {
   ) as RunnerTrashCostReductionQuote;
   expect(positive.complete).toBe(true);
   if (!positive.complete) throw Error("complete public quote missing");
+  const targetRef = f.state.cardInstances[f.targetId]!.publicInstallation;
+  expect(targetRef).toBeDefined();
+  expect(targetRef).not.toBe(f.targetId);
   const receiver = (q as Extract<RunnerTrashCostReductionQuote, { complete: true }>).receivers
-    .find((entry) => entry.cardId === f.targetId);
+    .find((entry) => entry.cardId === targetRef);
   if (!receiver) throw Error("native public receiver missing");
-  expect(positive.receivers.find((entry) => entry.cardId === f.targetId))
+  expect(positive.receivers.find((entry) => entry.cardId === targetRef))
     .toMatchObject({ beforeCredits: receiver.beforeCredits, afterCredits: receiver.afterCredits });
 });

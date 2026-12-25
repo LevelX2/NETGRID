@@ -11,6 +11,7 @@ import { persistentFortCounterExposureActive } from "../mechanics/fort-counter-e
 import { runnerGripDiscardPrices } from "../payment/runner-grip-discard-price";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { definitionFor } from "../state/card-server-lookup";
+import { publicInstallationOf } from "../state/public-installation";
 import { discardHandCard } from "../state/zone-mutation";
 import { runnerRemembersInstalledExposure } from "../view/installed-exposure-memory";
 import type { buildLegalAction } from "./action-builders";
@@ -142,7 +143,11 @@ export function runnerDiscardForRootTrashActions(
           },
           { abilityRef: { sourceCardInstanceId: id, sourceAbilityId: cap } },
         );
-        a.actionId += `:${discard.id}:${target.id}`;
+        const targetRef =
+          state.cardInstances[target.id]!.owner === "runner"
+            ? target.id
+            : publicInstallationOf(state, target.id);
+        a.actionId += `:${discard.id}:${targetRef}`;
         a.visibility = "private_to_actor";
         return a;
       }),
