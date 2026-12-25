@@ -1,5 +1,6 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { afterEach, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import type { GameState, LegalAction } from "@netgrid/shared";
@@ -245,7 +246,7 @@ it("binds the one-sentry model's rez costs and mandatory ETR minimum, retains bo
           instanceId: "c2q5",
           breakers: expect.arrayContaining([
             {
-              instanceId: "cuh",
+              instanceId: publicInstallationOf(state, "cuh"),
               definitionId: 137,
               effectiveStrength: 7,
               subtypes: ["icebreaker", "killer"],
@@ -359,7 +360,7 @@ it("matches the separately named refill frame to an actual paid group break and 
   expect(state.cardInstances[f.quiet]!.counters?.bit).toBeUndefined();
   expect(
     getPlayerView(state, "corp")
-      .opponent.rig!.find((c) => c.instanceId === f.quiet)!
+      .opponent.rig!.find((c) => c.instanceId === publicInstallationOf(state, f.quiet))!
       .counterDisplays!.find((d) => d.id === "restricted_pool")!.amount,
   ).toBe(0);
   expect(state.run?.brokenSubroutineIndexes).toEqual([0, 1, 2]);
@@ -773,7 +774,7 @@ it("keeps pending counter penalties unavailable and preserves the actual signed 
   state.cardInstances.cuh!.counters = { breaker_strength_penalty: 10 };
   const p = inspect(state);
   expect(
-    p.input.playerView.opponent.rig!.find((c) => c.instanceId === "cuh")!
+    p.input.playerView.opponent.rig!.find((c) => c.instanceId === publicInstallationOf(state, "cuh"))!
       .strength,
   ).toBe(-3);
   expect(p.action.corpMaintenancePreparationQuote).toMatchObject({
@@ -912,7 +913,7 @@ const driftCases: Array<[string, (q: any) => void, boolean]> = [
   [
     "breaker cost",
     (q: any) =>
-      q.entryFacts.ice[0].breakers.find((b: any) => b.instanceId === "cuh")
+      q.entryFacts.ice[0].breakers.find((b: any) => b.instanceId === publicInstallationOf(original.state, "cuh"))
         .breaks[0].creditCost--,
     false,
   ],

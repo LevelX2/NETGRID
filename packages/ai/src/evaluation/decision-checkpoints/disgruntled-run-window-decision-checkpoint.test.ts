@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   parseCanonicalCapabilityId,
@@ -101,6 +102,9 @@ describe("Disgruntled Ice Technician run-window checkpoint", () => {
     state.eventLog = structuredClone(checkpoint.engine.eventPrefix);
     const target = state.run!.lastPassedIceId!;
     expect(state.cardInstances[target]!.rezzed).toBe(true);
+    const targetRef = publicInstallationOf(state, target);
+    expect(targetRef).toBeDefined();
+    expect(targetRef).not.toBe(target);
     expect(result.selectedAction).toMatchObject({
       actionId: offered.actionId,
       source: offered.source,
@@ -111,7 +115,7 @@ describe("Disgruntled Ice Technician run-window checkpoint", () => {
         cardImplementationCapabilityBindingKind: "card_spec_capability_key",
         cardImplementationAbilityKey:
           "post_pass_derez_fully_broken_ice_end_run",
-        targetIceId: target,
+        targetIceId: targetRef,
         targetIceDefinitionId: state.cardInstances[target]!.definitionId,
         paymentAmount: 0,
       },
@@ -147,7 +151,7 @@ describe("Disgruntled Ice Technician run-window checkpoint", () => {
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         "plan_action_assessment_evidence:runner_post_pass_derez_and_end_run_plan_admissible",
-        `plan_action_assessment_evidence:runner_post_pass_target:${target}`,
+        `plan_action_assessment_evidence:runner_post_pass_target:${targetRef}`,
       ]),
     );
     const candidate = buildActionSemanticCandidates({

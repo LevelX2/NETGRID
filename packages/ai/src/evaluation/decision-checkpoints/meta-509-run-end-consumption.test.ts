@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -41,10 +42,11 @@ function engineInput(
   state = loadRecord(key + "-engine") as GameState,
 ) {
   const cp = load(key);
+  const view = getPlayerView(state, "runner");
   const input = {
     ...cp.input,
-    playerView: getPlayerView(state, "runner"),
-    legalActions: getLegalActions(state, "runner"),
+    playerView: view,
+    legalActions: view.legalActions,
   };
   return { cp, state, input: { ...input, ...buildAiDecisionInputDto(input) } };
 }
@@ -102,7 +104,7 @@ it("retains the native unused universal source at equal complete current path co
     type: "pump_breaker",
     source: early.instanceId,
     costs: [{ credits: 2 }],
-    payload: { iceId: d.state.run!.encounteredIceId },
+    payload: { iceId: publicInstallationOf(d.state, d.state.run!.encounteredIceId!) },
   });
   const selected = economics(d.input, d.actionId);
   const universal = d.input.playerView.own.rig!.find(
@@ -112,7 +114,7 @@ it("retains the native unused universal source at equal complete current path co
     (a) =>
       a.type === "pump_breaker" &&
       a.source === universal.instanceId &&
-      a.payload?.iceId === d.state.run!.encounteredIceId,
+      a.payload?.iceId === publicInstallationOf(d.state, d.state.run!.encounteredIceId!),
   )!;
   expect(alternative.costs).toEqual([{ credits: 1 }]);
   const rent = economics(d.input, alternative.actionId);
@@ -176,7 +178,7 @@ it.each(["g8d113", "g8d114", "g12d199"])(
       type: key === "g8d113" ? "pump_breaker" : "break_subroutine",
       source: rent.instanceId,
       costs: [{ credits: 1 }],
-      payload: { iceId: d.state.run!.encounteredIceId },
+      payload: { iceId: publicInstallationOf(d.state, d.state.run!.encounteredIceId!) },
     });
     if (key !== "g8d113") expect(action.payload?.subroutineIndex).toBe(0);
   },
@@ -191,17 +193,16 @@ it("counts an already bound source once, leaves it usable in the same run, and p
   for (const side of ["runner", "corp"] as const) {
     const view = getPlayerView(state, side);
     expect(view.opponent).not.toHaveProperty("gripOrHq");
-    expect(view.run?.runEndTrashUsedBreakerIdsThisRun).toEqual([
-      rent.instanceId,
-    ]);
+    const expectedRef = side === "runner" ? rent.instanceId : publicInstallationOf(state, rent.instanceId);
+    expect(view.run?.runEndTrashUsedBreakerIdsThisRun).toEqual([expectedRef]);
     expect(
       buildAiDecisionInputDto({
         ...cp.input,
         side,
         playerView: view,
-        legalActions: getLegalActions(state, side),
+        legalActions: view.legalActions,
       }).playerView.run?.runEndTrashUsedBreakerIdsThisRun,
-    ).toEqual([rent.instanceId]);
+    ).toEqual([expectedRef]);
   }
   const payment = input.legalActions.find(
     (a: { type: string; source: string }) =>
@@ -259,12 +260,36 @@ it.each([
     let state = loadRecord(key + "-engine") as GameState;
     expect(hashGameState(state)).toBe(load(key).stateHash);
     for (const row of loadRecord(control).rows) {
-      const id = row.actionId ?? row.id;
+      const historicalId = row.actionId ?? row.id;
+      let id = historicalId;
+      // These stored controls predate opaque public installation/access refs.
+      // Migrate only the identified step and validate its physical encounter.
+      if (key === "g8d112" && state.stateVersion === 111 &&
+          historicalId === "rj.c6y.c6y.c6y.c2tq.41") {
+        expect(state.run!.encounteredIceId).toBe("c2tq");
+        id = historicalId.replace(".c2tq.", `.${publicInstallationOf(state, "c2tq")}.`);
+      }
+      if (key === "g8d112" && state.stateVersion === 112 &&
+          historicalId === "r3.c6y.c6y.c6y.c2tq.0.0.40") {
+        expect(state.run!.encounteredIceId).toBe("c2tq");
+        id = historicalId.replace(".c2tq.", `.${publicInstallationOf(state, "c2tq")}.`);
+      }
+      if (key === "g8d112" && state.stateVersion === 117 &&
+          historicalId === "r3.c6y.c6y.c6y.clj.0.0.40") {
+        expect(state.run!.encounteredIceId).toBe("clj");
+        id = historicalId.replace(".clj.", `.${publicInstallationOf(state, "clj")}.`);
+      }
+      if (key === "g13d22" && state.stateVersion === 24 &&
+          historicalId === "rv.c3kn.1") {
+        expect(state.run!.accessedCardId).toBe("c3kn");
+        id = "rv.current-access.1";
+      }
       expect(
         getLegalActions(state, state.activeSide).some(
           (a) =>
             a.actionId === id && a.expiresAtStateVersion === state.stateVersion,
         ),
+        `control ${key}: state ${state.stateVersion} historical ${id} current ${getLegalActions(state,state.activeSide).map(a=>a.actionId).join(",")}`,
       ).toBe(true);
       const request = {
         matchId: state.matchId,
