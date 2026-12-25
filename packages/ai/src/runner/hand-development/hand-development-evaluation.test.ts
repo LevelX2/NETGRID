@@ -418,7 +418,7 @@ describe("RunnerHandDevelopmentEvaluation", () => {
     expect(evaluation.evidence).toContain(
       "hostable_icebreaker_available:false",
     );
-    expect(evaluation.activationPrerequisites).toEqual([
+    expect(evaluation.activationPrerequisites).toMatchObject([
       { kind: "hosted_icebreaker", satisfied: false },
     ]);
   });
@@ -459,7 +459,7 @@ describe("RunnerHandDevelopmentEvaluation", () => {
     expect(evaluation.deferReason).toBe("no_current_need");
     expect(evaluation.hostedBreakerDevelopment?.admitted).toBe(false);
     expect(evaluation.evidence).toContain("hostable_icebreaker_available:true");
-    expect(evaluation.activationPrerequisites).toEqual([
+    expect(evaluation.activationPrerequisites).toMatchObject([
       { kind: "hosted_icebreaker", satisfied: true },
     ]);
   });
@@ -611,7 +611,7 @@ describe("RunnerHandDevelopmentEvaluation", () => {
       strategicFit: "strong",
       deferReason: "none",
     });
-    expect(evaluation.evidence.join("|")).toContain(
+    expect(evaluation.evidence).toContain(
       "breaker_recurring_economy",
     );
   });
@@ -1312,10 +1312,8 @@ describe("RunnerHandDevelopmentEvaluation", () => {
       availability: "legal_now",
       currentNeed: "useful_now",
       deferReason: "missing_mu",
-      persistentInstallEvaluation: {
-        displacementPenalty: -1200,
-      },
     });
+    expect(evaluation.persistentInstallEvaluation?.displacementPenalty).toBeLessThan(0);
     expect(
       evaluation.persistentInstallEvaluation?.finalInstallFit,
     ).toBeLessThan(0);

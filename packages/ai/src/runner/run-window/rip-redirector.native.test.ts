@@ -82,10 +82,10 @@ it.each([
       choices?: ReturnType<typeof decide>["choices"],
     ) {
       let next = play(f.encounter, head, choices);
-      const chosen = [head];
+      const chosen = [first.input.legalActions.find((a) => a.actionId === head)!];
       for (let i = 0; i < 15 && next.run && !next.winner; i++) {
         const d = decide(next, next.activeSide, branch);
-        chosen.push(d.action.actionId);
+        chosen.push(d.action);
         next = play(next, d.action.actionId, d.choices);
       }
       expect(
@@ -109,10 +109,11 @@ it.each([
     expect(remaining(yes.next)).toBe(funded ? 0 : bits);
     expect(remaining(other.next)).toBe(funded ? bits : bits - 1);
     if (funded) {
-      expect(yes.chosen.filter((id) => id.startsWith("rj"))).toHaveLength(
-        c.strength,
-      );
-      expect(yes.chosen.filter((id) => id.startsWith("r3"))).toHaveLength(1);
+      const paid = (type: "pump_breaker" | "break_subroutine") =>
+        yes.chosen.filter((action) => action.type === type && action.source === f.breaker)
+          .reduce((sum, action) => sum + action.costs.reduce((total, cost) => total + (cost.credits ?? 0), 0), 0);
+      expect(paid("pump_breaker")).toBe(c.strength);
+      expect(paid("break_subroutine")).toBe(c.breakPrice);
     }
   },
 );

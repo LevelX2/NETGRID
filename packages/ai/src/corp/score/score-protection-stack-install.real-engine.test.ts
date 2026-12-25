@@ -142,7 +142,7 @@ describe("Corp score protection with a publicly active hidden-install ability", 
     const source = input.playerView.opponent.rig![0]!;
     expect(notes.get(risk)).toMatchObject({
       kind: "protection",
-      inRunInstallers: [{ source: source.instanceId, title: source.title }],
+      inRunInstallers: [{ source: source.instanceId }],
     });
     // Same visible rig and stack size. The Corp cannot inspect whether the
     // Runner has this breaker left to install.
@@ -233,10 +233,15 @@ describe("Corp score protection with a publicly active hidden-install ability", 
     const input = position({ readyAgenda: true });
     expect(input.playerView.own.agendaPoints).toBe(6);
     const selected = chooseAiAction(input);
+    const target = input.playerView.servers.find((server) => server.id === "r1")!
+      .root.find((card) => card.definitionId === agendaId)!;
     expect(
-      input.legalActions.find((action) => action.actionId === selected.actionId)
-        ?.type,
-    ).toBe("score_agenda");
+      input.legalActions.find((action) => action.actionId === selected.actionId),
+    ).toMatchObject({
+      type: "score_agenda",
+      source: target.instanceId,
+      expiresAtStateVersion: input.playerView.stateVersion,
+    });
     expect(selected.fallbackUsed).toBe(false);
     expect(selected.timeoutUsed).toBe(false);
   });

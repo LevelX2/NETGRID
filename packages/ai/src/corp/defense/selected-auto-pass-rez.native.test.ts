@@ -150,6 +150,7 @@ describe("public selected auto-pass and Corp rez", () => {
     s.apply("corp", decision.actionId);
     s.apply("runner", currentOffer(getLegalActions(s.state(), "runner"), "continue_run").actionId);
     expect(s.state().corp.credits).toBe(10);
+    expect(s.state().cardInstances[s.iceId]!.rezzed).toBe(false);
     const replay = replayGameEvents(
       s.initial,
       s.state().eventLog.slice(s.initial.eventLog.length),
@@ -168,6 +169,10 @@ describe("public selected auto-pass and Corp rez", () => {
     const decision = chooseAiAction(actorInput);
     expect(decision.actionId).toBe(rez.actionId);
     expect(decision.fallbackUsed).toBe(false);
+    const creditsBefore = s.state().corp.credits;
+    s.apply("corp", rez.actionId);
+    expect(s.state().cardInstances[s.iceId]!.rezzed).toBe(true);
+    expect(s.state().corp.credits).toBe(creditsBefore - rez.costs.reduce((sum,c) => sum + (c.credits ?? 0), 0));
   });
   it("mixes legal secret guesses through the replayable AI RNG domain", () => {
     const selected = new Set<number>();

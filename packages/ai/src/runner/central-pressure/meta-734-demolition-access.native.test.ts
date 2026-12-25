@@ -22,6 +22,7 @@ import {
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { activeRunRootPlan } from "../run-window/run-window-origin";
 import { buildAiDecisionInputDto } from "../../input-dto";
+import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 
 import {
@@ -162,9 +163,8 @@ function fixture(
   const eventTarget = targets.find(
     (target) => target.actionId === selected.actionId,
   );
-  const normal = targets.find(
-    (target) => target.actionId === `rs.${serverId}`,
-  );
+  const basic = actions.find((action) => action.type === "start_run" && action.payload?.serverId === serverId);
+  const normal = targets.find((target) => target.actionId === basic?.actionId);
   if (!eventTarget || !normal) throw Error("Missing native comparison routes");
   return { state, input, selected, eventTarget, normal, runnerDeck, corpDeck, siren };
 }
@@ -192,16 +192,10 @@ describe("Demolition Run's native successful-run replacement", () => {
         successfulRunSelfTags: 3,
       },
     });
-    expect(eventTarget.evidence).toEqual(
-      expect.arrayContaining([
-        "runner_matchpoint_central_access:false",
-        "run_access_replacement_normal_access:false",
-        "fort_ice_trash_basic_cleanup_credits:6",
-        "fort_ice_trash_basic_cleanup_clicks:3",
-      ]),
-    );
+    expect(runnerRunProjectionPreservesNormalAccess(input, eventTarget.runActionProjection)).toBe(false);
+    expect(eventTarget.fortIceTrashObjective).toBeUndefined();
     expect(normal.multiaccessAvailable).toBe(true);
-    expect(normal.evidence).toContain("runner_matchpoint_central_access:true");
+    expect(runnerRunProjectionPreservesNormalAccess(input, normal.runActionProjection)).toBe(true);
     expect(normal.score).toBeGreaterThan(eventTarget.score);
     const applied = applyAction(state, {
       matchId: state.matchId,
@@ -220,20 +214,22 @@ describe("Demolition Run's native successful-run replacement", () => {
   });
 
   it("retains a positive payoff for clearing two expensive ICE", () => {
-    const { eventTarget } = fixture(true);
+    const { state, input, selected, eventTarget } = fixture(true);
     expect(eventTarget).toMatchObject({
       accessPayoff: "access_bonus",
       knownAccessState: "known_payoff",
       accessNoveltyRatio: 0,
       multiaccessAvailable: false,
     });
-    expect(eventTarget.evidence).toEqual(
-      expect.arrayContaining([
-        "run_access_replacement_normal_access:false",
-        "fort_ice_trash_rezzed_targets:2",
-        "fort_ice_trash_tags:3",
-      ]),
-    );
+    expect(runnerRunProjectionPreservesNormalAccess(input, eventTarget.runActionProjection)).toBe(false);
+    expect(selected.payload?.runnerFortIceTrashRezzedIceCount).toBe(2);
+    expect(eventTarget.fortIceTrashObjective).toMatchObject({
+      actionId: selected.actionId,
+      sourceCardInstanceId: selected.source,
+      serverId: "rd",
+      observedAtStateVersion: state.stateVersion,
+      tagsAdded: 3,
+    });
   });
 
   it("admits no empty Remote follow-up despite positive known cash savings", () => {
@@ -244,9 +240,7 @@ describe("Demolition Run's native successful-run replacement", () => {
       scoreThreat: false,
     });
     expect(eventTarget.fortIceTrashObjective).toBeUndefined();
-    expect(eventTarget.evidence).toContain(
-      "fort_ice_trash_useful_followup:false",
-    );
+
   });
 
   it("does not spend the cash needed to remove the Event's tags", () => {

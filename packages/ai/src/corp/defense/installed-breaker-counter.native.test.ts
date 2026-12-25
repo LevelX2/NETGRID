@@ -66,12 +66,18 @@ it.each([false, true])(
     const result = decide(s, "corp");
     expect(result.plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
     const target = inactive ? codecracker : raptor;
+    const other = inactive ? raptor : codecracker;
+    const option = s.pendingChoice!.options.find((entry) => entry.value === target);
+    expect(option).toBeDefined();
     expect(result.decision.selectedChoices?.selectedOptionIds).toEqual([
-      `card_${target}`,
+      option!.id,
     ]);
     expect(
       result.state.cardInstances[target]!.counters?.breaker_strength_penalty,
     ).toBe(1);
+    expect(
+      result.state.cardInstances[other]!.counters?.breaker_strength_penalty ?? 0,
+    ).toBe(s.cardInstances[other]!.counters?.breaker_strength_penalty ?? 0);
     expect(result.state.pendingChoice).toBeUndefined();
     expect(result.state.activeSide).toBe("runner");
     assertReplay(s, result.state);

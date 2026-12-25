@@ -85,6 +85,14 @@ it("chooses to replace a developed Station for three cards rather than install e
   expect(elsewhere.corp.servers.find((s) => s.id === f.server)?.root).toContain(
     f.id,
   );
+  expect(replaced.corp.servers.find((s) => s.id === f.server)?.root).toContain(
+    f.replacementId,
+  );
+  expect(replaced.corp.archives).toContain(f.id);
+  for (const id of f.state.corp.rd.slice(0, 3)) {
+    expect(replaced.corp.hq).toContain(id);
+    expect(elsewhere.corp.rd).toContain(id);
+  }
   expect(replaced.corp.clicks).toBe(elsewhere.corp.clicks);
   for (const s of [replaced, elsewhere])
     expect(
@@ -104,7 +112,17 @@ it("trashes the Station for zero and lets the Corp choose exactly two HQ discard
   let gone = execute(f.access, "runner", chosen.a.actionId, chosen.choices);
   const first = decide(gone, "corp", "discard");
   expect(first.choices?.selectedOptionIds).toHaveLength(2);
+  const selectedIds = first.choices!.selectedOptionIds as string[];
+  const discarded = selectedIds.map(
+    (id) => gone.pendingChoice!.options.find((o) => o.id === id)!.value,
+  );
+  expect(new Set(discarded).size).toBe(2);
   gone = execute(gone, "corp", first.a.actionId, first.choices);
+  for (const id of discarded) {
+    expect(stayed.corp.hq).toContain(id);
+    expect(gone.corp.archives).toContain(id);
+    expect(gone.corp.hq).not.toContain(id);
+  }
   expect(gone.corp.hq.length).toBe(stayed.corp.hq.length - 2);
   expect(gone.runner.credits).toBe(stayed.runner.credits);
   expect(gone.corp.archives).toContain(f.id);

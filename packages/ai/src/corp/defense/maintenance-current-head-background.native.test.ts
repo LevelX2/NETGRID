@@ -3,7 +3,7 @@ import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { GameState } from "@netgrid/shared";
-import { applyAction, hashState } from "@netgrid/engine";
+import { applyAction, hashState, CARD_DEFINITIONS_BY_ID } from "@netgrid/engine";
 import { beginCorpDevelopmentTurn } from "../../../../engine/src/mechanics/corp-development";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -44,20 +44,30 @@ it.each([274, 318])(
     const action = input.legalActions.find(
       (a) => a.type === "rez_card" && a.source === "c3v9",
     )!;
+    const receiverId = "c3k5";
+    const receiver = state.cardInstances[receiverId]!;
+    expect(receiver.definitionId).toBe(576);
+    expect(receiver.rezzed).toBe(false);
+    const hqRoot = state.corp.servers.find((fort) => fort.id === "hq")!.root;
+    expect(hqRoot).toContain(receiverId);
+    expect(hqRoot).toContain(action.source);
+    const hqIceIds = state.corp.hq.filter((id) =>
+      CARD_DEFINITIONS_BY_ID[state.cardInstances[id]!.definitionId]!.type === "ice",
+    );
     expect(action.corpMaintenancePreparationQuote).toMatchObject({
       complete: false,
       reason:
         version === 274
           ? "unmodeled_background_transition"
           : "runner_payment_projection_required",
-      currentReceiverIds: ["c3k5"],
+      currentReceiverIds: [receiverId],
       currentReceiverFunctions: [
         {
-          cardInstanceId: "c3k5",
+          cardInstanceId: receiverId,
           definitionId: 576,
           kind: "fort_ice_swap",
           active: false,
-          hqIceIds: version === 274 ? [] : ["c2ti"],
+          hqIceIds,
         },
       ],
       currentCost: { clicks: 0, credits: 1 },
@@ -94,7 +104,7 @@ it.each([274, 318])(
     expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
     expect(plan.route).toMatchObject({
       actionId: decision.actionId,
-      stateVersion: version,
+      stateVersion: state.stateVersion,
       planInstanceId: plan.selectedStep!.planInstanceId,
       stepId: plan.selectedStep!.stepId,
     });
@@ -104,10 +114,13 @@ it.each([274, 318])(
       matchId: state.matchId,
       side: "corp",
       actionId: decision.actionId!,
-      clientKnownStateVersion: version,
+      clientKnownStateVersion: state.stateVersion,
     });
     expect(completion.ok).toBe(true);
     if (!completion.ok) throw new Error(completion.error.message);
+    expect(completion.state.cardInstances[action.source]!.rezzed).toBe(false);
+    expect(completion.state.cardInstances[receiverId]!.rezzed).toBe(false);
+    expect(completion.state.corp.credits).toBe(state.corp.credits);
     expect(completion.state.phase).toBe(
       version === 274 ? "runner_action_phase" : "corp_discard_phase",
     );

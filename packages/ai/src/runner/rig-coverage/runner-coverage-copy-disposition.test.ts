@@ -95,13 +95,13 @@ describe("exact Runner coverage-copy ownership", () => {
           () => undefined,
         );
       expect(inspect()).toEqual([
-        {
+        expect.objectContaining({
           actionId: actions[1]!.actionId,
           disposition: "explicitly_nonproductive",
           ownerModuleId: "runner.rig_and_coverage",
           evidenceCode:
             "runner_coverage_install_alternative_to_bound_same_definition_answer",
-        },
+        }),
       ]);
       expect(gap.installActionIds).toEqual([actions[0]!.actionId]);
       expect(actions.map((action) => action.actionId)).toEqual([
@@ -128,13 +128,13 @@ describe("exact Runner coverage-copy ownership", () => {
       (domain.centralPressure as unknown[]).push(parent);
       expect(inspect()).toEqual(
         expect.arrayContaining([
-          {
+          expect.objectContaining({
             actionId: actions[0]!.actionId,
             disposition: "explicitly_nonproductive",
             ownerModuleId: "runner.rig_and_coverage",
             evidenceCode:
               "runner_coverage_install_deferred_by_nonpositive_bound_parent",
-          },
+          }),
         ]),
       );
       parent.marginalValue = 60;

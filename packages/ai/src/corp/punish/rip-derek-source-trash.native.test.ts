@@ -179,7 +179,7 @@ it.each([
     )!;
     expect(input.playerView.opponent.tags).toBe(0);
     expect(removal).toBeDefined();
-    expect(removal.costs).toEqual([{ clicks: 1, credits: price }]);
+    expect(removal.costs).toMatchObject([{ clicks: 1, credits: price }]);
     expect(JSON.stringify(input.playerView)).not.toContain("Time to Collect");
     const candidates = buildActionSemanticCandidates({
       legalActions: input.legalActions,

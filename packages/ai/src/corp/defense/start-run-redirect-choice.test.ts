@@ -106,6 +106,11 @@ describe("corp.defend_servers start-of-run redirect", () => {
       planBoundStartRunRedirectSelection(input, action, state)
         ?.selectedOptionIds,
     ).toEqual(["redirect_siren"]);
+    const nextRun = structuredClone(input);
+    nextRun.playerView.run!.runId = 2;
+    nextRun.playerView.pendingChoice!.source = "corp.start_of_run_redirect:2:hq";
+    // A replacement run may offer the same card and option, but not inherit the previous lease.
+    expect(planBoundStartRunRedirectSelection(nextRun, action, state)).toBeUndefined();
     input.playerView.pendingChoice!.options[1]!.metadata!.creditCost = 2;
     expect(
       planBoundStartRunRedirectSelection(input, action, state),

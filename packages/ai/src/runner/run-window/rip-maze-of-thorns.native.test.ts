@@ -67,13 +67,14 @@ it("spends exactly enough to suppress both lethal Thorns packets and accesses th
   expect(unbroken.winner).toBe("corp");
   expect(first.a.type).toBe("pump_breaker");
   let s = go(f.inner, "runner", first.a.actionId, first.choices);
-  let breaks = 0;
+  const broken = new Set<number>();
   for (let i = 0; i < 16 && s.run && !s.winner; i++) {
     const choice = decide(s, s.activeSide);
-    if (choice.a.type === "break_subroutine") breaks++;
     s = go(s, s.activeSide, choice.a.actionId, choice.choices);
+    if (choice.a.type === "break_subroutine")
+      for (const index of s.run?.brokenSubroutineIndexes ?? []) broken.add(index);
   }
-  expect(breaks).toBe(2);
+  expect([...broken].sort()).toEqual([0, 1]);
   expect(s.winner).toBe("runner");
   expect(s.runner.credits).toBe(0);
   for (const outcome of [s, unbroken])
@@ -122,8 +123,8 @@ it.each([
     const unbroken = apply(inner, "runner", (a) => a.type === "continue_run");
     expect(unbroken.winner).toBe(hand < 2 ? "corp" : null);
     expect(unbroken.run).toBeFalsy();
-    let s = inner,
-      breaks = 0;
+    let s = inner;
+    const broken = new Set<number>();
     for (let i = 0; i < 16 && !s.winner && s.run; i++) {
       const side = s.pendingChoice?.side ?? s.activeSide;
       const input = buildAiDecisionInput(s, side, {
@@ -170,7 +171,6 @@ it.each([
           encounterAfter: { gripSizeAfterBreak: hand + 1 },
         });
       }
-      if (action.type === "break_subroutine") breaks++;
       const r = applyAction(s, {
         matchId: s.matchId,
         side,
@@ -183,11 +183,13 @@ it.each([
       });
       if (!r.ok) throw Error(r.error.message);
       s = r.state;
-      if (action.type === "break_subroutine")
+      if (action.type === "break_subroutine") {
+        for (const index of s.run?.brokenSubroutineIndexes ?? []) broken.add(index);
         expect(s.runner.grip.length).toBe(hand + Number(breaker === 1184));
+      }
     }
     expect(s.winner).toBe("runner");
-    expect(breaks).toBe(1);
+    expect(broken.size).toBe(1);
     expect(s.runner.scoreArea).toContain(f.agenda);
     for (const t of [s, unbroken])
       expect(

@@ -1,6 +1,7 @@
+import { printedPlay } from "../../test-fixtures/printed-card.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
-import { applyAction, hashGameState, replayEvents } from "@netgrid/engine";
+import { applyAction, getPlayerView, hashGameState, replayEvents } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   restoreAiRuntimeCheckpoint,
@@ -60,6 +61,7 @@ it("binds spare distributed advancement to a same-turn liquid counter bank", () 
     (action) => action.actionId === decision.actionId,
   )!;
   expect(operation.type).toBe("play_operation");
+  expect(fixture.state.cardInstances[operation.source]!.definitionId).toBe(517);
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
@@ -91,12 +93,12 @@ it("binds spare distributed advancement to a same-turn liquid counter bank", () 
       action.type === "advance_card" && action.source === agenda.instanceId,
   )!;
   expect(normalAdvance).toBeDefined();
-  expect(input.playerView.own.credits).toBe(
-    actionCreditCost(operation) + actionCreditCost(normalAdvance),
-  );
+  expect(actionCreditCost(operation)).toBe(printedPlay(517));
+  expect(actionCreditCost(normalAdvance)).toBe(1);
+  expect(input.playerView.own.credits).toBe(printedPlay(517) + 1);
   const horizon = signal.sameTurnConversionCreditHorizon!;
   expect(horizon.stateVersion).toBe(input.playerView.stateVersion);
-  expect(horizon.creditsBeforeScorePayout).toBeGreaterThan(0);
+  expect(horizon.creditsBeforeScorePayout).toBe(1);
 
   let state = fixture.state;
   const initial = structuredClone(state);
@@ -154,9 +156,11 @@ it("binds spare distributed advancement to a same-turn liquid counter bank", () 
         state.cardInstances[agenda.instanceId]!.advancementCounters,
       scored: state.corp.scoreArea.includes(agenda.instanceId),
     });
-    placedOnBank ||=
-      afterBank >
-      (initial.cardInstances[bank.instanceId]!.advancementCounters ?? 0);
+    if (afterBank > beforeBank) {
+      expect(afterBank - beforeBank).toBe(1);
+      expect(state.cardInstances[agenda.instanceId]!.advancementCounters).toBe(beforeAdvancement + 1);
+      placedOnBank = true;
+    }
     if (afterBank < beforeBank) {
       const consumed = beforeBank - afterBank;
       const agendaGain =
@@ -172,10 +176,13 @@ it("binds spare distributed advancement to a same-turn liquid counter bank", () 
     }
   }
   expect(placedOnBank).toBe(true);
-  expect(convertedBankCounters, JSON.stringify(steps)).toBeGreaterThan(0);
+  expect(convertedBankCounters, JSON.stringify(steps)).toBe(1);
   expect(state.corp.scoreArea).toContain(agenda.instanceId);
-  expect(creditsBeforeScore).toBeGreaterThanOrEqual(
-    horizon.creditsBeforeScorePayout,
+  expect(creditsBeforeScore).toBe(1);
+  expect(state.corp.credits).toBe(1);
+  expect(state.turnSerial).toBe(initial.turnSerial);
+  expect(getPlayerView(state, "corp").own.agendaPoints).toBe(
+    getPlayerView(initial, "corp").own.agendaPoints + 2,
   );
   const replay = replayEvents(
     initial,

@@ -1,4 +1,4 @@
-import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
+import type { LegalAction, VisibleCard } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -21,7 +21,17 @@ function original() {
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  expect(cp.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   return { cp, input };
@@ -40,10 +50,15 @@ it("retains the selected urgent coverage search when payment-only rediscovery of
     p = residentPlanPortfolioSnapshot(input)!;
   const pending =
     cp.runtime.residentPlanPortfolio.pendingRunnerCostPenaltySupportOrigin;
-  expect(referencesDefaultDeckCard(d.actionId, 191)).toBe(true);
-  expect(input.legalActions.some((a: any) => a.actionId === d.actionId)).toBe(
-    true,
+  const selected = input.legalActions.find(
+    (action: LegalAction) => action.actionId === d.actionId,
   );
+  const source = input.playerView.own.rig.find(
+    (card: VisibleCard) => card.definitionId === 191,
+  )!;
+  expect(selected).toMatchObject({
+    type: "activated_card_ability", source: source.instanceId,
+  });
   expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
   const leaf = p.instances.find(
     (x) => x.instanceId === pending.executorInstanceId,

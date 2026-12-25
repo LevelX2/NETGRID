@@ -241,5 +241,11 @@ it("keeps an independently established function need when a mixed source has no 
   vi.spyOn(economicFunctions, "onlyInstallDiscountFunction").mockReturnValue(
     false,
   );
-  expect(applyInstallDiscountEvaluations(i, [existing])).toEqual([existing]);
+  expect(applyInstallDiscountEvaluations(i, [existing])).toEqual([
+    expect.objectContaining({
+      cardInstanceId: existing.cardInstanceId,
+      currentNeed: existing.currentNeed,
+      priority: existing.priority,
+    }),
+  ]);
 });

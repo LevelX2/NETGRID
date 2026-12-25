@@ -58,7 +58,8 @@ it.each([1, 2])(
         payload: expect.objectContaining({ serverId: "hq" }),
       }),
     );
-    expect(event.costs).toEqual([{ clicks: 1, credits: 1 }]);
+    expect(event.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(1);
+    expect(event.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(1);
     const decision = chooseAiAction(input);
     const run = offered(
       state,

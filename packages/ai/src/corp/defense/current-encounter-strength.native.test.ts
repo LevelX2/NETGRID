@@ -189,7 +189,17 @@ it("uses reusable encounter strength through Defense, preserving its source and 
   ).toEqual(q);
   const selected = decisionPath(input);
   expect(selected.actionId).toBe(offered.actionId);
+  const nativeStrength = (state: GameState) =>
+    getPlayerView(state, "corp")
+      .servers.find((server) => server.id === "hq")!
+      .ice.find((card) => card.instanceId === f.ice)!.effectiveRunQuote!
+      .encounterStrength;
+  const beforeStrength = nativeStrength(f.state);
+  if (beforeStrength === undefined) throw Error("Missing encounter strength");
   let after = applied(f.state, selected);
+  // Load Regulator grants +4 now, but applies its wear only at encounter end.
+  expect(nativeStrength(after)).toBe(beforeStrength + 4);
+  expect(after.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
   expect(after.corp.credits).toBe(f.state.corp.credits);
   expect(after.run?.encounterEndIceCounters).toEqual([
     expect.objectContaining({

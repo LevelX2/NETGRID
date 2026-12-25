@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it } from "vitest";
@@ -26,8 +27,14 @@ const checkpoint = JSON.parse(
   ),
 );
 beforeEach(resetResidentPlanPortfolioMemory);
+const certifiedDonorOptionId = "grip_meat_damage_replacement_c11t";
+function certifiedDonorOption(choice: ReturnType<typeof native>["playerView"]["pendingChoice"]) {
+  const option = choice.options.find((entry: { id: string }) => entry.id === certifiedDonorOptionId);
+  expect(option).toBeDefined();
+  return option!;
+}
 function native() {
-  expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(checkpoint.validation);
   const input = {
     ...structuredClone(checkpoint.input),
     ...buildAiDecisionInputDto(checkpoint.input),
@@ -42,7 +49,7 @@ function native() {
 
 it("preserves the certified reactive meat replacement kind in the side-safe DTO", () => {
   const input = native();
-  expect(input.playerView.pendingChoice.options[1].metadata?.optionKind).toBe(
+  expect(certifiedDonorOption(input.playerView.pendingChoice).metadata?.optionKind).toBe(
     "play_identity_donor",
   );
 });
@@ -51,7 +58,7 @@ it.each(["runner_missing_source", "corp_private_source"])(
   "rejects a replacement source outside the own known zones: %s",
   (sourceId) => {
     const input = native();
-    input.playerView.pendingChoice.options[1].metadata.sourceCardInstanceId =
+    certifiedDonorOption(input.playerView.pendingChoice).metadata.sourceCardInstanceId =
       sourceId;
     expect(() => buildAiDecisionInputDto(input)).toThrow(
       /invalid_runner_damage_replacement_source_binding/,
@@ -72,7 +79,7 @@ it("binds the native reactive grip replacement to the existing defense owner", (
   });
   expect(decision.selectedChoices).toEqual({
     choiceId: input.playerView.pendingChoice.choiceId,
-    selectedOptionIds: ["grip_meat_damage_replacement_c11t"],
+    selectedOptionIds: [certifiedDonorOptionId],
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     selectedPlan: { moduleId: "runner.defense_and_recovery" },
@@ -93,11 +100,11 @@ it.each(["side", "state", "source", "effect", "option", "turn"])(
     if (boundary === "state") choice.stateVersion++;
     if (boundary === "source") input.playerView.own.gripOrHq = [];
     if (boundary === "effect")
-      choice.options[1].metadata = {
-        ...choice.options[1].metadata,
+      certifiedDonorOption(choice).metadata = {
+        ...certifiedDonorOption(choice).metadata,
         optionKind: "unrelated_replacement",
       };
-    if (boundary === "option") choice.options[1].id += "_unbound";
+    if (boundary === "option") certifiedDonorOption(choice).id += "_unbound";
     if (boundary === "turn") input.playerView.activeSide = "runner";
     expect(() => chooseAiAction(input)).toThrow(/window_origin_missing/);
   },

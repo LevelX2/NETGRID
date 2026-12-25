@@ -136,7 +136,11 @@ it("recognizes the maintenance function and installs it for a break-even paid us
   )!;
   const options = currentMaintenanceDiscountPreparations(i, install)!;
   expect(
-    options.some((o) => o.repairTargetIds.length === 3 && o.creditsSaved === 3),
+    options.some((o) =>
+      o.creditsSaved === 3 &&
+      o.repairTargetIds.length === f.targets.length &&
+      f.targets.every((id) => o.repairTargetIds.includes(id)),
+    ),
   ).toBe(true);
   const evaluation = evaluateRunnerHandDevelopment({ input: i }).find(
     (e) => e.cardInstanceId === f.source,

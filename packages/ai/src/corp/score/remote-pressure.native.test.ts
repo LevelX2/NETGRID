@@ -56,6 +56,10 @@ it("stages one affordable layer for a blocked score without claiming protection"
     serverId: "new_remote",
   });
   game.apply(step.action, step.decision.selectedChoices);
+  expect(game.state.corp.servers.find((server) => server.id === "r1")?.ice).toContain(
+    step.action.source,
+  );
+  expect(game.state.corp.servers.find((server) => server.id === "r1")?.root).toHaveLength(0);
   expect(game.state.corp.hq).toHaveLength(5);
   expect(game.decide().action.payload?.serverId).not.toBe("new_remote");
 });
@@ -114,10 +118,12 @@ it("takes an exposed, funded attempt before mixed HQ loses its remaining capacit
     placement: "root",
     serverId: "r1",
   });
-  expect(step.trace.selectedPlan?.evidenceCodes.join()).toContain(
-    "corp_hq_capacity_score_conversion_attempt",
-  );
+  expect(game.state.cardInstances[step.action.source!]!.definitionId).toBe(724);
   game.apply(step.action, step.decision.selectedChoices);
+  expect(game.state.corp.servers.find((server) => server.id === "r1")?.root).toContain(
+    step.action.source,
+  );
+  expect(game.state.corp.scoreArea).not.toContain(step.action.source);
   expect(game.state.corp.hq).toHaveLength(5);
 });
 it("preserves the new site's defense step when joint rez on the prepared site is unknown", () => {
@@ -224,7 +230,8 @@ it("does not start an extra empty site without overflow or a deadline", () => {
         a.payload?.serverId === "new_remote" && a.payload.placement === "ice",
     ),
   ).toBe(true);
-  expect(step.trace.selectedPlan?.evidenceCodes.join()).not.toContain(
-    "concealed_rig_access_unknown",
-  );
+  expect(
+    step.action.payload?.serverId === "new_remote" &&
+      step.action.payload?.placement === "ice",
+  ).toBe(false);
 });

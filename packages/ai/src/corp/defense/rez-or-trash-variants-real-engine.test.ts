@@ -237,8 +237,18 @@ describe("native mandatory variable ICE rez", () => {
         .flatMap((s) => s.ice)
         .find((c) => c.instanceId === target)!;
       expect(view.own.credits).toBe(q.creditsAfterRez);
-      expect(card.subtypes).toEqual(q.effectiveSubtypes);
-      expect(card.effectiveRunQuote).toEqual(q.effectiveRunQuote);
+      expect(card.rezzed).toBe(true);
+      expect(card.definitionId).toBe(definitionId);
+      expect(new Set(card.subtypes)).toEqual(new Set(q.effectiveSubtypes));
+      const actualRunQuote = card.effectiveRunQuote!;
+      expect(actualRunQuote.iceInstanceId).toBe(target);
+      expect(actualRunQuote.iceDefinitionId).toBe(definitionId);
+      expect(actualRunQuote.effectiveStrength).toBe(q.effectiveRunQuote.effectiveStrength);
+      // Variable subtype/trace/ETR effects must actually materialize after rez.
+      const effects = (quote: typeof actualRunQuote) =>
+        quote.subroutines.map(({ id, type, amount, traceLimit, traceSuccessEffect }) =>
+          ({ id, type, amount, traceLimit, traceSuccessEffect }));
+      expect(effects(actualRunQuote)).toEqual(effects(q.effectiveRunQuote));
       const replay = replayEvents(initial, after.eventLog.slice(start));
       expect(replay.ok).toBe(true);
       expect(hashState(replay.state)).toBe(hashState(after));
@@ -316,7 +326,7 @@ describe("native mandatory variable ICE rez", () => {
   });
   it("handles a single affordable variable variant and a native trash-only choice", () => {
     const one = inputFor(fixture(CARYATID, 7).state);
-    expect(one.playerView.pendingChoice!.options.map((o) => o.id)).toEqual([
+    expect(one.playerView.pendingChoice!.options.map((o) => o.id).sort()).toEqual([
       "rez_ice",
       "trash_ice",
     ]);

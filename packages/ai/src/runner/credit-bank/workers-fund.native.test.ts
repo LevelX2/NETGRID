@@ -58,9 +58,7 @@ function decide(s: GameState, deck = workersFundDeck, reverse = false) {
     const amount = action.payload!.hostedCreditTakeAmount;
     for (const offers of [dto.legalActions, dto.playerView.legalActions]) {
       const offer = offers.find((a) => a.actionId === action.actionId)!;
-      expect(offer.executionParameters).toEqual({
-        hostedCreditTakeAmount: amount,
-      });
+      expect(offer.executionParameters?.hostedCreditTakeAmount).toBe(amount);
       expect(bindTurnPlanChoices(offer, undefined)).toContainEqual({
         choiceId: "action_parameter:hostedCreditTakeAmount",
         role: "route_defining",
@@ -198,7 +196,7 @@ it.each(["missing", "shifted", "missing_payload"] as const)(
     const zero = input.legalActions.find(
       (a) => a.source === source && a.payload?.hostedCreditTakeAmount === 0,
     )!;
-    expect(zero.executionParameters).toEqual({ hostedCreditTakeAmount: 0 });
+    expect(zero.executionParameters?.hostedCreditTakeAmount).toBe(0);
     if (mode === "missing") delete zero.executionParameters;
     else if (mode === "shifted")
       zero.executionParameters = { hostedCreditTakeAmount: 1 };

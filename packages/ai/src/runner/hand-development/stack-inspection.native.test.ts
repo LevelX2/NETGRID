@@ -238,9 +238,14 @@ it.each([
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.develop_board_and_hand");
-    expect(decision.selectedChoices?.selectedOptionIds).toEqual(
-      take ? [`card_${top[1]}`] : [],
-    );
+    const optionIds = decision.selectedChoices?.selectedOptionIds;
+    const selectedCards = Array.isArray(optionIds)
+      ? optionIds.map(
+          (id: unknown) =>
+            state.pendingChoice!.options.find((option) => option.id === id)?.value,
+        )
+      : undefined;
+    expect(selectedCards).toEqual(take ? [top[1]] : []);
     const result = applyAction(state, {
       matchId,
       side: "runner",

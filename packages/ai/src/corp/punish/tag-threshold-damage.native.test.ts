@@ -94,7 +94,7 @@ it.each([5, 6])(
     expect(plan.turnPlanning?.selectedLine.stopReason).toBe(
       "observation_boundary",
     );
-    expect(plan.selectedStep?.stepId).toContain(":damage");
+    expect(plan.route?.stepId).toBe(plan.selectedStep?.stepId);
     expect(plan.route).toMatchObject({
       actionId: action.actionId,
       stateVersion: state.stateVersion,

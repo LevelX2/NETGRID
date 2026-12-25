@@ -40,6 +40,9 @@ it("orders two private nonagendas, comparing the strongest reversed result throu
     (id) => s.pendingChoice!.options.find((o) => o.id === id)!.value,
   );
   expect(targets).not.toContain(f.agenda);
+  expect(ai.selectedChoices?.choiceId).toBe(s.pendingChoice!.choiceId);
+  expect(getLegalActions(s, "corp").find((a) => a.actionId === ai.actionId)?.type)
+    .toBe("resolve_choice");
   function play(
     state: typeof s,
     actionId: string,
@@ -57,13 +60,13 @@ it("orders two private nonagendas, comparing the strongest reversed result throu
     return r.state;
   }
   for (const [choice, expected] of [
-    [ids, targets],
-    [ids.slice().reverse(), targets.slice().reverse()],
-  ] as const) {
-    const prepared = play(s, ai.actionId!, {
+    [ai.selectedChoices!, targets],
+    [{
       choiceId: s.pendingChoice!.choiceId,
-      selectedOptionIds: choice,
-    });
+      selectedOptionIds: ids.slice().reverse(),
+    }, targets.slice().reverse()],
+  ] as const) {
+    const prepared = play(s, ai.actionId!, choice);
     expect(prepared.corp.rd.slice(0, 2)).toEqual(expected);
     const draw = getLegalActions(prepared, "corp").find(
       (a) => a.type === "draw_card",

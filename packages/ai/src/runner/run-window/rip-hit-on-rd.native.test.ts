@@ -149,11 +149,10 @@ it.each([
     const eventRun = initial.legalActions.find(
       (a) => a.type === "play_event" && a.source === f.source,
     )!;
-    expect(
-      projectRunnerRunActions({ input: initial }).find(
-        (p) => p.actionId === eventRun.actionId,
-      )?.cyberpunkBreachProjection,
-    ).toEqual({ server: "rd", extraAccess: cops, soloTrashes: solos });
+    const projection = projectRunnerRunActions({ input: initial }).find(
+      (p) => p.actionId === eventRun.actionId,
+    )?.cyberpunkBreachProjection;
+    expect(projection).toMatchObject({ server: "rd", extraAccess: cops, soloTrashes: solos });
     const native = decide(f.before);
     if (cops || solos) {
       expect(native.action.actionId).toBe(eventRun.actionId);

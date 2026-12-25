@@ -8,7 +8,6 @@ import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
-  getPlayerView,
   hashState,
   replayEvents,
   validateGameState,
@@ -94,6 +93,8 @@ it.each([
     }
     state.runner.memoryUsed = 4;
     expect(validateGameState(state).ok).toBe(true);
+    const availableIce = [...state.corp.hq];
+    expect(availableIce).toHaveLength(2);
     const before = structuredClone(state),
       initialHash = hashState(state);
     const inputFor = (current: GameState) => {
@@ -123,6 +124,7 @@ it.each([
     );
     state = apply(state, scoreAction, score.selectedChoices);
     const installedServers = new Set<string>();
+    const installedIce = new Set<string>();
     for (const remaining of [2, 1]) {
       const input = inputFor(state),
         pending = input.playerView.pendingChoice!;
@@ -203,6 +205,12 @@ it.each([
           o.id === (decision.selectedChoices!.selectedOptionIds as string[])[0],
       )!;
       const serverId = option.metadata!.targetServerId as string;
+      if (typeof option.value !== "string") throw Error("No bound physical ICE");
+      const iceId = option.value;
+      expect(availableIce).toContain(iceId);
+      expect(state.corp.hq).toContain(iceId);
+      expect(installedIce.has(iceId)).toBe(false);
+      installedIce.add(iceId);
       expect(installedServers.has(serverId)).toBe(false);
       installedServers.add(serverId);
       runtime = exportAiRuntimeCheckpoint(
@@ -214,21 +222,15 @@ it.each([
         input.legalActions.find((a) => a.actionId === decision.actionId)!,
         decision.selectedChoices,
       );
-      expect(
-        getPlayerView(state, "corp").servers.find((s) => s.id === serverId)
-          ?.ice,
-      ).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ instanceId: option.value }),
-        ]),
-      );
+      expect(state.corp.servers.find((s) => s.id === serverId)!.ice).toContain(iceId);
+      expect(state.corp.hq).not.toContain(iceId);
     }
     expect(installedServers.size).toBe(installedCount);
-    expect(
-      state.corp.hq.some(
-        (id) => state.cardInstances[id]!.definitionId === secondIce,
-      ),
-    ).toBe(installedCount === 1);
+    expect(installedIce.size).toBe(installedCount);
+    const unselectedIce = availableIce.filter((id) => !installedIce.has(id));
+    expect([...state.corp.hq].sort()).toEqual([...unselectedIce].sort());
+    if (installedCount === 1)
+      expect(state.cardInstances[unselectedIce[0]!]!.definitionId).toBe(secondIce);
     expect(state.pendingChoice).toBeUndefined();
     expect(hashState(before)).toBe(initialHash);
     const replay = replayEvents(

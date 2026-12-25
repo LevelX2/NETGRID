@@ -63,7 +63,12 @@ it.each(
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     const actions = getLegalActions(state, "runner");
     const breakActions = actions.filter((a) => a.type === "break_subroutine");
-    expect(breakActions).toHaveLength(3);
+    const coreBreak = breakActions.find((a) =>
+      a.source === breaker && a.payload?.iceId === ice && a.payload?.subroutineIndex === 1,
+    )!;
+    const runEndBreak = breakActions.find((a) =>
+      a.source === breaker && a.payload?.iceId === ice && a.payload?.subroutineIndex === 2,
+    )!;
     const play = (actionId: string) => {
       const result = applyAction(state, {
         matchId: state.matchId,
@@ -75,9 +80,9 @@ it.each(
       if (!result.ok) throw Error(result.error.message);
       return result.state;
     };
-    expect(decision.actionId).toBe(breakActions[2]!.actionId);
-    const chosen = play(breakActions[2]!.actionId);
-    const alternative = play(breakActions[1]!.actionId);
+    expect(decision.actionId).toBe(runEndBreak.actionId);
+    const chosen = play(runEndBreak.actionId);
+    const alternative = play(coreBreak.actionId);
     const stopped = apply(
       alternative,
       "runner",
@@ -149,7 +154,7 @@ it.each([
 ])(
   "keeps normal damage mitigation without a survivable terminal access ($amount, $contest)",
   ({ amount, contest }) => {
-    const { encounter, breaker } = jackEncounter({
+    const { encounter, breaker, ice } = jackEncounter({
       amount,
       contest,
       credits: 6,
@@ -171,9 +176,12 @@ it.each([
     });
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-    const [net, core, end] = input.legalActions.filter(
-      (a) => a.type === "break_subroutine",
+    const breakActions = input.legalActions.filter(
+      (a) => a.type === "break_subroutine" && a.source === breaker && a.payload?.iceId === ice,
     );
+    const net = breakActions.find((a) => a.payload?.subroutineIndex === 0);
+    const core = breakActions.find((a) => a.payload?.subroutineIndex === 1);
+    const end = breakActions.find((a) => a.payload?.subroutineIndex === 2);
     expect(net).toBeDefined();
     expect(decision.actionId).toBe(core?.actionId);
     const resolve = (id: string) => {

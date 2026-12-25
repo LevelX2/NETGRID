@@ -98,14 +98,30 @@ function legacyConditionalEntry(amount: number) {
 it("preserves the physical bank, clear and cashout through the actual authored profile and typed hints", () => {
   const hint = AI_HINTS_BY_CARD.get(706)!;
   expect(hint.quality?.strategyCovered).toBe(true);
-  expect(hint.effects).toEqual(expect.arrayContaining([
+  const requiredEffects = [
     expect.objectContaining({ kind: "counter_economy", amount: 2, target: "economy.corp_fort_income_bank" }),
     expect.objectContaining({ kind: "counter_economy", timing: "successful_run", target: "economy.clear_corp_fort_income_bank" }),
     expect.objectContaining({ target: "economy.hosted_credit_cashout", amountKind: "all_available" }),
-  ]));
-  expect(hint.effects?.some((e) => ["start_of_turn_economy", "conditional_start_of_turn_economy"].includes(e.kind))).toBe(false);
-  expect(buildActionCardSemanticProfilesByDefinitionId()[706]!.functionalEffects).toEqual(hint.effects);
+  ];
+  const actualEffects = buildActionCardSemanticProfilesByDefinitionId()[706]!.functionalEffects;
+  for (const effects of [hint.effects, actualEffects]) {
+    expect(effects).toEqual(expect.arrayContaining(requiredEffects));
+    expect(effects?.some((e) => ["start_of_turn_economy", "conditional_start_of_turn_economy"].includes(e.kind))).toBe(false);
+  }
   expect(corpStartCreditProfile(planningCardByDefinitionId(706)!.engine)).toBeUndefined();
+  // Declared active unprotected native fixture: the successful run clears
+  // the exact bank; its credits cannot fund the next Corp turn.
+  const f = fixture([706], true);
+  const initial = structuredClone(f.state);
+  let state = runnerTurn(f.state);
+  const source = f.sources[0]!;
+  const credits = state.corp.credits;
+  expect(state.cardInstances[source]!.counters?.bit).toBe(2);
+  state = run(state, f.servers[0]!);
+  expect(state.cardInstances[source]!.counters?.bit ?? 0).toBe(0);
+  state = endRunnerTurn(state);
+  expect(state.corp.credits).toBe(credits);
+  assertReplay(initial, state);
 });
 
 it("retains generic typed support for legacy conditional start-credit cards", () => {
@@ -218,8 +234,12 @@ it("installs, rezzes and earns the surviving bank payout through the native Econ
   });
   state = next.after;
   const before = state.corp.credits;
-  state = endRunnerTurn(runnerTurn(state));
+  state = runnerTurn(state);
+  expect(state.corp.credits).toBe(before);
+  expect(state.cardInstances[source]!.counters?.bit).toBe(2);
+  state = endRunnerTurn(state);
   expect(state.corp.credits).toBe(before + 2);
+  expect(state.cardInstances[source]!.counters?.bit ?? 0).toBe(0);
   assertReplay(initial, state);
 });
 

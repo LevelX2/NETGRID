@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -30,12 +31,16 @@ function pointPaidInstall(input: AiDecisionInput) {
   const source = cards[0]!;
   const offers = input.legalActions.filter(
     (a) => a.type === "install_card" && a.source === source.instanceId &&
-      a.payload?.serverId === "rd" && a.payload.iceInstallTotalCost === 3,
+      a.payload?.serverId === "rd",
   );
   expect(offers).toHaveLength(1);
   const action = offers[0]!;
   expect(action.expiresAtStateVersion).toBe(input.playerView.stateVersion);
-  return { action, source };
+  // Standard outermost ICE installation pays one per existing physical ICE.
+  const installCost = input.playerView.servers.find((fort) => fort.id === "rd")!.ice.length;
+  expect(action.payload?.iceInstallTotalCost).toBe(installCost);
+  expect(action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(installCost);
+  return { action, source, installCost };
 }
 function approachRd(
   state: () => GameState,
@@ -215,7 +220,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       difficulty: "hard",
       ownDeckSnapshot: capture.ownDeckSnapshot,
     });
-    const { action } = pointPaidInstall(native);
+    const { action, installCost } = pointPaidInstall(native);
     expect(action.payload).toMatchObject({
       postInstallRezQuoteComplete: true,
       postInstallRezQuoteMandatoryAgendaPointCost: 1,
@@ -265,7 +270,8 @@ describe("Native point-paid Corp Defense install contract", () => {
     expect(
       installed.state.corp.servers.find((s) => s.id === "rd")!.ice,
     ).toContain(action.source);
-    expect(installed.state.corp.credits).toBe(state.corp.credits - 3);
+    expect(installed.state.corp.credits).toBe(state.corp.credits - installCost);
+    expect(installed.state.cardInstances[action.source]!.rezzed).toBe(false);
     expect(getPlayerView(installed.state, "corp").own.agendaPoints).toBe(2);
     let current = installed.state;
     const advance = (
@@ -301,8 +307,12 @@ describe("Native point-paid Corp Defense install contract", () => {
       stepId: rezPlan.selectedStep!.stepId,
       planInstanceId: rezPlan.leafExecutorInstanceId,
     });
+    const beforeRezCredits = current.corp.credits;
+    const beforeRezPoints = getPlayerView(current, "corp").own.agendaPoints;
     advance("corp", rez.actionId!, rez.selectedChoices);
-    expect(getPlayerView(current, "corp").own.agendaPoints).toBe(1);
+    expect(current.cardInstances[action.source]!.rezzed).toBe(true);
+    expect(current.corp.credits).toBe(beforeRezCredits - printedRez(15));
+    expect(getPlayerView(current, "corp").own.agendaPoints).toBe(beforeRezPoints - 1);
     const replay = replayEvents(
       state,
       current.eventLog.slice(state.eventLog.length),
@@ -406,8 +416,11 @@ describe("Native point-paid Corp Defense install contract", () => {
       if (!result.ok) throw Error(result.error.message);
       state = result.state;
     };
-    apply("corp", pointPaidInstall(nativeInput(capture)).action.actionId);
-    expect(state.corp.credits).toBe(4);
+    const { action: install, installCost } = pointPaidInstall(nativeInput(capture));
+    const beforeInstallCredits = state.corp.credits;
+    apply("corp", install.actionId);
+    expect(state.corp.credits).toBe(beforeInstallCredits - installCost);
+    expect(state.cardInstances[install.source]!.rezzed).toBe(false);
     approachRd(() => state, apply);
     const input = buildAiDecisionInput(state, "corp", {
       difficulty: "hard",
@@ -418,8 +431,12 @@ describe("Native point-paid Corp Defense install contract", () => {
       "corp.defend_servers",
     );
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(2);
+    const currentRez = input.legalActions.find((a) => a.actionId === rez.actionId)!;
+    expect(currentRez).toMatchObject({type: "rez_ice", source: install.source});
+    const beforeRezCredits = state.corp.credits;
     apply("corp", rez.actionId!, rez.selectedChoices);
-    expect(state.corp.credits).toBe(5);
+    expect(state.cardInstances[install.source]!.rezzed).toBe(true);
+    expect(state.corp.credits).toBe(beforeRezCredits - printedRez(15));
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(1);
     apply("corp", currentOffer(getLegalActions(state, "corp"), "decline_rez").actionId);
     const proceed = currentOffer(getLegalActions(state, "runner"), "continue_run");

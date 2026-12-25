@@ -108,6 +108,7 @@ it.each([
       state = apply(state, action, decision.selectedChoices);
     }
     expect(state.winner).toBe("corp");
+    expect(state.corp.scoreArea).toContain(f.target);
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(
       agenda === 656 ? 8 : 7,
     );
@@ -119,6 +120,7 @@ it.each([
 
 it.each([
   [1, 2, 3, 426],
+  [1, 3, 2, 426], // Full credits but the last required click is missing.
   [2, 4, 2, 426],
   [3, 9, 2, 656],
 ] as const)(

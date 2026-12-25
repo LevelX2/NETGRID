@@ -19,7 +19,7 @@ it.each(
 )(
   "preserves the winning line rather than paying to break a jack-out fee ($credits credits, Dreff $temporary)",
   ({ temporary, credits }) => {
-    const { before, encounter, agenda } = signalLockEncounter({
+    const { before, encounter, agenda, breaker, ice } = signalLockEncounter({
       amount: 2,
       contest: true,
       temporary,
@@ -58,10 +58,15 @@ it.each(
       expect(lost.runner.credits).toBe(1);
       return;
     }
-    expect(cuts).toHaveLength(2);
-    expect(decision.actionId).toBe(cuts[1]!.actionId);
+    const feeCut = cuts.find((a) =>
+      a.source === breaker && a.payload?.iceId === ice && a.payload?.subroutineIndex === 0,
+    )!;
+    const runEndCut = cuts.find((a) =>
+      a.source === breaker && a.payload?.iceId === ice && a.payload?.subroutineIndex === 1,
+    )!;
+    expect(decision.actionId).toBe(runEndCut.actionId);
     let won = execute(encounter, decision.actionId!);
-    const brokenFee = execute(encounter, cuts[0]!.actionId);
+    const brokenFee = execute(encounter, feeCut.actionId);
     const losingPass = getLegalActions(brokenFee, "runner").find(
       (a) => a.type === "continue_run",
     )!;

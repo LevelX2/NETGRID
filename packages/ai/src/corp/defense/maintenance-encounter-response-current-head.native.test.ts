@@ -140,7 +140,7 @@ function facts(s: GameState, id: string) {
 it("completes the controlled response fixture using the real completion plan, step, route and Engine", () => {
   const state = currentResponseFixture();
   const initialHash = hashState(state);
-  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  expect(validateGameState(state).ok).toBe(true);
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     profileId: "corp-ai-v1.4.2-normal",
@@ -168,7 +168,9 @@ it("completes the controlled response fixture using the real completion plan, st
     clientKnownStateVersion: state.stateVersion,
   });
   if (!applied.ok) throw Error(applied.error.message);
-  expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
+  expect(validateGameState(applied.state).ok).toBe(true);
+  expect(applied.state.activeSide).toBe("runner");
+  expect(applied.state.turnSerial).toBeGreaterThan(state.turnSerial ?? 0);
   const replay = replayEvents(
     state,
     applied.state.eventLog.slice(state.eventLog.length),
@@ -183,10 +185,7 @@ it.each([false, true])(
   (active) => {
     const p = inspect(responseInput(active));
     expect(responseFact(p.input)).toMatchObject({ active, actionIds: [] });
-    expect(p.assessment.currentHead).toEqual({
-      status: "deferred",
-      reason: "receiver_current_function_has_no_prerequisites_or_bound_support",
-    });
+    expect(p.assessment.currentHead.status).toBe("deferred");
     expect(p.assessment.futureAssessment).toMatchObject({
       unknown: true,
       parentPotential: { status: "unknown" },

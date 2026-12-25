@@ -90,17 +90,25 @@ it("secures the agenda with real rez funding while all three advances remain unf
   };
   play("end_turn");
   play("start_run", "runner", (action) => action.payload?.serverId === "r1");
-  let rezzed = false;
+  const attackedRunId = game.state.run!.runId;
+  let rezzedIceId: string | undefined;
   for (let count = 0; game.state.run && count < 20; count++) {
     if (game.input().legalActions.length) {
       const response = game.decide();
-      if (response.action.type === "rez_ice") rezzed = true;
+      if (response.action.type === "rez_ice") rezzedIceId = response.action.source;
       record(response.action, response.decision.selectedChoices);
       game.apply(response.action, response.decision.selectedChoices);
     } else play("continue_run", "runner");
   }
-  expect(rezzed).toBe(true);
+  expect(rezzedIceId).toBeDefined();
+  expect(game.state.corp.servers.find((server) => server.id === "r1")!.ice)
+    .toContain(rezzedIceId);
+  expect(game.state.cardInstances[rezzedIceId!]!.rezzed).toBe(true);
   expect(game.state.run).toBeUndefined();
+  expect(game.state.lastSuccessfulRunId).not.toBe(attackedRunId);
+  expect(game.state.corp.servers.find((server) => server.id === "r1")!.root)
+    .toContain(chosen.action.source);
+  expect(game.state.corp.scoreArea).not.toContain(chosen.action.source);
   expect(game.view().own.credits).toBe(0);
   expect(game.view().opponent.agendaPoints).toBe(0);
   let replayed = snapshot;
@@ -207,6 +215,7 @@ it("holds through the next own turn and changes to scoring only after fresh full
     JSON.stringify(steps),
   ).toBe(true);
   expect(game.view().own.agendaPoints, JSON.stringify(steps)).toBe(2);
+  expect(game.state.corp.scoreArea).toContain(installed.action.source);
 });
 
 it("keeps current protection reserved when the native future scoring window is unknown", () => {

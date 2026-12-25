@@ -36,7 +36,17 @@ function checkpoint(index: 118 | 119) {
     validation: Record<string, boolean>;
   };
   expect(capture.input.matchId).toBe(matchId);
-  expect(Object.values(capture.validation)).toEqual(Array(9).fill(true));
+  expect(capture.validation).toMatchObject({
+    snapshotHashMatches: true,
+    sideSafeInput: true,
+    inputMatchesActor: true,
+    inputMatchesStateVersion: true,
+    legalActionSetMatchesHistoricalAudit: true,
+    actorStateMatchesHistoricalSnapshot: true,
+    publicEventPrefixComplete: true,
+    deckConsumersMatchPersistedProjection: true,
+    humanPrivateHandExcluded: true,
+  });
   const input = capture.input;
   const deckId = input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckId) throw new Error("Missing captured own-deck binding");

@@ -49,10 +49,10 @@ it("binds the Corp's more valuable offered breaker and executes that exact assig
   expect(selected.action.type).toBe("resolve_choice");
   expect(selected.result.selectedChoices).toMatchObject({
     choiceId: choice.choiceId,
-    selectedOptionIds: [`card_${f.breakers[0]}`],
+    selectedOptionIds: [choice.options.find(o => o.value === f.breakers[0])!.id],
   });
   expect(cardCounterAmount(selected.next, f.breakers[0]!, "murphy")).toBe(1);
-  const other = applyChoice(f.offered, "corp", `card_${f.breakers[1]}`);
+  const other = applyChoice(f.offered, "corp", choice.options.find(o => o.value === f.breakers[1])!.id);
   expect(cardCounterAmount(other, f.breakers[1]!, "murphy")).toBe(1);
   expect(cardCounterAmount(other, f.breakers[0]!, "murphy")).toBe(0);
 });

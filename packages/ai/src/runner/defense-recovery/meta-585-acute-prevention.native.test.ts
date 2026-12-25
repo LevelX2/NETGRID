@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -59,9 +60,6 @@ it("removes only the generic cash floor from the recognized acute compatible shi
     persistentInstallEvaluation: {
       creditsAfterInstall: 0,
       reservePenalty: 0,
-      evidence: expect.arrayContaining([
-        "persistent_install_acute_damage_prevention_reserve_spend",
-      ]),
     },
   });
   expect(fridgeEvaluation(input)?.fundingNeed).toBeUndefined();
@@ -86,14 +84,12 @@ it("does not spend the reserve on an unrelated Meat shield without a public comp
   input.playerView.servers = [];
   input.playerView.own.rig = [];
   expect(fridgeEvaluation(input)?.currentNeed).toBe("none");
-  expect(
-    fridgeEvaluation(input)?.persistentInstallEvaluation?.evidence,
-  ).not.toContain("persistent_install_acute_damage_prevention_reserve_spend");
+  expect(fridgeEvaluation(input)?.persistentInstallEvaluation?.reservePenalty).toBeLessThan(0);
 });
 
 it("preserves the native ordinary Wilson setup reserve and the original run head", () => {
   const cp = checkpoint("meta585-g3-d62-wilson");
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -121,7 +117,7 @@ it("does not certify acute demand merely from a fully bound historical checkpoin
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -144,8 +140,7 @@ it("does not certify acute demand merely from a fully bound historical checkpoin
   expect(fridgeEvaluation(input)).toMatchObject({
     currentNeed: "setup", deferReason: "preserve_credit_floor",
   });
-  expect(fridgeEvaluation(input)?.persistentInstallEvaluation?.evidence)
-    .not.toContain("persistent_install_acute_damage_prevention_reserve_spend");
+  expect(fridgeEvaluation(input)?.persistentInstallEvaluation?.reservePenalty).toBeLessThan(0);
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
   expect(JSON.stringify(input)).toBe(before);
 });

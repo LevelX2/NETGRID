@@ -1,12 +1,17 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
   validateGameState,
+  hashState,
+  replayEvents,
 } from "@netgrid/engine";
 import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
-import { removeEverywhere } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply, applyChoice, removeEverywhere, toRunnerTurnFromCorpMain,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
@@ -151,11 +156,34 @@ describe("funded run redirection from an agenda-free fort", () => {
     });
     if (!installed.ok) throw Error(JSON.stringify(installed.error));
     expect(installed.state.cardInstances[source.instanceId]!.rezzed).toBe(true);
-    expect(installed.state.corp.credits).toBe(1);
+    expect(installed.state.corp.credits).toBe(state.corp.credits - printedRez(132));
+    const fort = installed.state.corp.servers.find((s) => s.root.includes(source.instanceId))!;
+    const approached = apply(
+      toRunnerTurnFromCorpMain(installed.state), "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    const option = approached.pendingChoice!.options.find((o) => o.value === source.instanceId)!;
+    // Siren's printed activation price, independent of the installed quote.
+    expect(option.metadata?.creditCost).toBe(1);
+    const redirected = applyChoice(approached, "corp", option.id);
+    expect(redirected.corp.credits).toBe(0);
+    expect(redirected.run?.attackedServerId).toBe(fort.id);
+    expect(replayEvents(state, redirected.eventLog.slice(state.eventLog.length))).toMatchObject({
+      ok: true, actualFinalStateHash: hashState(redirected),
+    });
   });
   it("requires enough money for the first redirect and a current, known access risk", () => {
-    const { readInput } = board(3);
-    expect(placement(readInput()).signal).toBeUndefined();
+    const low = board(3);
+    const offered = placement(low.readInput());
+    expect(offered.signal).toBeUndefined();
+    const unfunded = apply(low.state, "corp", (a) => a.actionId === offered.action.actionId);
+    expect(unfunded.corp.credits).toBe(0);
+    const approached = apply(
+      toRunnerTurnFromCorpMain(unfunded), "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    expect(approached.pendingChoice?.options.some((o) => o.value === low.source.instanceId) ?? false).toBe(false);
+    expect(approached.run?.attackedServerId).toBe("hq");
     const input = board(4).readInput(),
       { candidate, allocation } = placement(input);
     expect(

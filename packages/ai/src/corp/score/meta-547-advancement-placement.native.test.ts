@@ -1,3 +1,4 @@
+import { printedPlay } from "../../test-fixtures/printed-card.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -17,6 +18,8 @@ import {
   applyAction,
   replayEvents,
   hashGameState,
+  getLegalActions,
+  getPlayerView,
 } from "@netgrid/engine";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
@@ -154,12 +157,47 @@ describe("exact advancement placement from the chosen score parent", () => {
     });
     if (!resolved.ok) throw Error(resolved.error.message);
     expect(resolved.state.cardInstances[agendaId]!.advancementCounters).toBe(2);
+    expect(resolved.state.corp.credits).toBe(initial.corp.credits - printedPlay(516));
+    expect(resolved.state.corp.clicks).toBe(initial.corp.clicks - 1);
+    expect(resolved.state.corp.scoreArea).not.toContain(agendaId);
+    // Two placements are preparation: Babylon needs a third advancement.
+    // On the same native state with the last Credit missing, neither advance
+    // nor score is legal. No hidden information or strategic ranking changed.
+    const short = structuredClone(resolved.state);
+    short.corp.credits = 0;
+    expect(getLegalActions(short, "corp").some(
+      (a) => a.source === agendaId && (a.type === "advance_card" || a.type === "score_agenda"),
+    )).toBe(false);
+    const advance = getLegalActions(resolved.state, "corp").find(
+      (a) => a.type === "advance_card" && a.source === agendaId,
+    )!;
+    const advanced = applyAction(resolved.state, {
+      matchId: resolved.state.matchId, side: "corp",
+      actionId: advance.actionId, clientKnownStateVersion: resolved.state.stateVersion,
+    });
+    if (!advanced.ok) throw Error(advanced.error.message);
+    expect(advanced.state.corp.credits).toBe(resolved.state.corp.credits - 1);
+    expect(advanced.state.corp.clicks).toBe(0);
+    expect(advanced.state.cardInstances[agendaId]!.advancementCounters).toBe(3);
+    const score = getLegalActions(advanced.state, "corp").find(
+      (a) => a.type === "score_agenda" && a.source === agendaId,
+    )!;
+    const scored = applyAction(advanced.state, {
+      matchId: advanced.state.matchId, side: "corp",
+      actionId: score.actionId, clientKnownStateVersion: advanced.state.stateVersion,
+    });
+    if (!scored.ok) throw Error(scored.error.message);
+    expect(scored.state.corp.scoreArea).toContain(agendaId);
+    expect(getPlayerView(scored.state, "corp").own.agendaPoints).toBe(
+      getPlayerView(initial, "corp").own.agendaPoints + 1,
+    );
+    expect(scored.state.turnSerial).toBe(initial.turnSerial);
     const replay = replayEvents(
       initial,
-      resolved.state.eventLog.slice(initial.eventLog.length),
+      scored.state.eventLog.slice(initial.eventLog.length),
     );
     expect(replay.ok).toBe(true);
-    expect(hashGameState(replay.state)).toBe(hashGameState(resolved.state));
+    expect(hashGameState(replay.state)).toBe(hashGameState(scored.state));
   });
   it("fails closed when an otherwise exact choice origin omits its allocation", () => {
     const saved = fixture(176);

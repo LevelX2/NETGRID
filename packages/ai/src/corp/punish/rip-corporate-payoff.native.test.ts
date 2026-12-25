@@ -123,7 +123,9 @@ it("plays the 0-credit operation, binds three credits and the exposed Runner har
     addressed.state.pendingChoice?.negotiatedExchange?.targets,
   ).toMatchObject([{ instanceId: f.hardware, definitionId: 668 }]);
   const chosen = take(addressed.state, "runner", runner, "high");
-  expect(chosen.state.specialZones?.removedFromGame).toEqual([f.hardware]);
+  expect(chosen.state.specialZones?.removedFromGame.filter(
+    id => !addressed.state.specialZones?.removedFromGame.includes(id),
+  )).toEqual([f.hardware]);
   expect(chosen.state.runner.credits).toBe(5);
   expect(chosen.state.corp.credits).toBe(3);
   const noDeal = chooseExchangeValue(addressed.state, "decline");
@@ -193,19 +195,19 @@ it("plays Bribery to bind two separate Runner installations and decides the offe
     corporateBribery,
   );
   expect(accepted.state.runnerBonusAgendaPoints).toBe(1);
-  expect(accepted.state.specialZones?.removedFromGame).toEqual(
-    [f.hardware, f.duplicate].sort(),
-  );
+  expect(accepted.state.specialZones?.removedFromGame.filter(
+    id => !offer.state.specialZones?.removedFromGame.includes(id),
+  ).sort()).toEqual([f.hardware, f.duplicate].sort());
   const declined = chooseExchangeValue(offer.state, "decline");
   expect(declined.runnerBonusAgendaPoints).toBeUndefined();
-  expect(declined.runner.rig.hardware).toEqual(f.start.runner.rig.hardware);
+  expect([...declined.runner.rig.hardware].sort()).toEqual([...f.start.runner.rig.hardware].sort());
   const alternative = apply(
     f.start,
     "corp",
     (action) => action.type === "gain_credit",
   );
   expect(alternative.corp.credits).toBe(7);
-  expect(alternative.runner.rig.hardware).toEqual(f.start.runner.rig.hardware);
+  expect([...alternative.runner.rig.hardware].sort()).toEqual([...f.start.runner.rig.hardware].sort());
 });
 
 it("does not offer an immediate Runner win, but the Runner accepts one if a Corp offers it", () => {

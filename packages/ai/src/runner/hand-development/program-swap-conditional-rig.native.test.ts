@@ -78,7 +78,13 @@ it.each([0, 1])(
     const live = getPlayerView(after, "runner").servers.find(
       (fort) => fort.id === "hq",
     )?.ice[0]?.effectiveRunQuote?.conditionalIcebreakerStrength;
-    expect(live?.contributions).toEqual(projected?.contributions);
+    const contributionFacts = (quote: typeof live) =>
+      quote?.contributions
+        .map(({ sourceCardInstanceId, targetCardInstanceId, amount }) =>
+          JSON.stringify([sourceCardInstanceId, targetCardInstanceId, amount]),
+        )
+        .sort();
+    expect(contributionFacts(live)).toEqual(contributionFacts(projected));
     const replay = replayEvents(s, after.eventLog.slice(s.eventLog.length));
     expect(replay).toMatchObject({
       ok: true,

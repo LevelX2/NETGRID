@@ -152,6 +152,10 @@ it.each([false, true])(
     expect(after.corp.credits).toBe(
       f.state.corp.credits - option.metadata!.creditCost!,
     );
+    // The chosen physical ICE, not merely another copy of its definition, is installed.
+    expect(after.corp.servers.find((s) => s.id === "rd")!.ice.at(-1))
+      .toBe(String(option.value));
+    expect(after.corp.hq).not.toContain(String(option.value));
     const next = nativeInput(after, "corp");
     expect(
       next.playerView.pendingChoice?.options.every(

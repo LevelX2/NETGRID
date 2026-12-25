@@ -1,4 +1,5 @@
 import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
+import { quoteAccessTrashCost } from "../../../../engine/src/ability-engine/trash-cost-modifiers";
 import { afterEach, expect, it, vi } from "vitest";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,6 +11,7 @@ import {
   validateGameState,
   buildMatchPlayerOffer,
   getPlayerView,
+  CARD_DEFINITIONS_BY_ID,
 } from "@netgrid/engine";
 import { moveCorpCardToHq } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import * as registry from "../../../../engine/src/card-implementations/registry";
@@ -118,13 +120,21 @@ it("re-evaluates the real271 receiver prerequisites, obtains a normal completion
     before = hashState(s),
     p = inspect(s);
   expect(hashState(s)).toBe(before);
+  const receiverId = "c3k5";
+  const hq = s.corp.servers.find((fort) => fort.id === "hq")!;
+  expect(hq.root).toContain(p.action.source);
+  expect(hq.root).toContain(receiverId);
+  expect(s.cardInstances[receiverId]!.definitionId).toBe(576);
+  const hqIceIds = s.corp.hq.filter((id) =>
+    CARD_DEFINITIONS_BY_ID[s.cardInstances[id]!.definitionId]!.type === "ice",
+  );
   expect(p.action.corpMaintenancePreparationQuote).toMatchObject({
     currentReceiverFunctions: [
       {
         kind: "fort_ice_swap",
         active: false,
         unrezzedFortIceIds: [],
-        hqIceIds: ["c2p1"],
+        hqIceIds,
       },
     ],
     entryFacts: { complete: false, reason: "unsupported_entry_mechanics" },
@@ -146,7 +156,7 @@ it("re-evaluates the real271 receiver prerequisites, obtains a normal completion
   expect(chosen.type).toBe("end_turn");
   expect(plan.route).toMatchObject({
     actionId: chosen.actionId,
-    stateVersion: 271,
+    stateVersion: s.stateVersion,
     planInstanceId: plan.selectedStep!.planInstanceId,
     stepId: plan.selectedStep!.stepId,
   });
@@ -154,10 +164,14 @@ it("re-evaluates the real271 receiver prerequisites, obtains a normal completion
     matchId: s.matchId,
     side: "corp",
     actionId: chosen.actionId,
-    clientKnownStateVersion: 271,
+    clientKnownStateVersion: s.stateVersion,
   });
   if (!result.ok) throw Error(result.error.message);
   expect(validateGameState(result.state).ok).toBe(true);
+  expect(result.state.cardInstances[p.action.source]!.rezzed).toBe(false);
+  expect(result.state.cardInstances[receiverId]!.rezzed).toBe(false);
+  expect(result.state.corp.credits).toBe(s.corp.credits);
+
   const replay = replayEvents(
     s,
     result.state.eventLog.slice(s.eventLog.length),
@@ -221,7 +235,7 @@ it("keeps the separate lock-free sensitivity and receiver-value uncertainty whil
 });
 
 it("admits protection of active exposed income while the original run-lock entry evidence remains unavailable", () => {
-  const { s } = activeIncome(),
+  const { s, id } = activeIncome(),
     p = inspect(s);
   expect(p.assessment.currentHead).toMatchObject({
     status: "admitted",
@@ -238,6 +252,23 @@ it("admits protection of active exposed income while the original run-lock entry
   expect(plan.route).toMatchObject({
     actionId: p.action.actionId,
     stateVersion: s.stateVersion,
+  });
+  const receiverDef = CARD_DEFINITIONS_BY_ID[538]!;
+  const before = quoteAccessTrashCost(s, id, receiverDef, receiverDef.trashCost!).totalCost;
+  const paid = applyAction(s, {
+    matchId: s.matchId, side: "corp", actionId: d.actionId!,
+    clientKnownStateVersion: s.stateVersion,
+    ...(d.selectedChoices ? { selectedChoices: d.selectedChoices } : {}),
+  });
+  if (!paid.ok) throw Error(paid.error.message);
+  expect(paid.state.cardInstances[p.action.source]!.rezzed).toBe(true);
+  expect(paid.state.corp.credits).toBe(s.corp.credits - 1);
+  expect(paid.state.cardInstances[id]!.counters?.bit).toBe(s.cardInstances[id]!.counters?.bit);
+  expect(quoteAccessTrashCost(
+    paid.state, id, receiverDef, receiverDef.trashCost!,
+  ).totalCost).toBe(before + 1); // isolated synthetic maintenance source
+  expect(replayEvents(s, paid.state.eventLog.slice(s.eventLog.length))).toMatchObject({
+    ok: true, actualFinalStateHash: hashState(paid.state),
   });
 });
 
@@ -285,7 +316,7 @@ it("requires a real current portfolio/support binding for an inactive but concre
   expect(
     inspect(
       s,
-      supports.map((binding) => ({ ...binding, stateVersion: 270 })),
+      supports.map((binding) => ({ ...binding, stateVersion: s.stateVersion - 1 })),
     ).assessment.currentHead.status,
   ).toBe("deferred");
   expect(

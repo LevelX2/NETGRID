@@ -33,6 +33,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 it("retains the direct central run root across both real Pocket traces and Chiba support (SP-168)", () => {
   const initial = original(124).cp.runtime.residentPlanPortfolio;
   let originalActionId: string | undefined;
+  let originalSelectedAtStateVersion: number | undefined;
   for (const d of [124, 126, 127]) {
     const { cp, input } = original(d);
     if (d === 124)
@@ -49,6 +50,7 @@ it("retains the direct central run root across both real Pocket traces and Chiba
       const offer = currentOffer(input, d === 124 ? "continue_run" : "resolve_choice");
       expect(z.actionId).toBe(offer.actionId);
       originalActionId = offer.actionId;
+      originalSelectedAtStateVersion = offer.expiresAtStateVersion;
     }
     expect(z.fallbackUsed || z.timeoutUsed).toBe(false);
     expect(p.rootForegroundInstanceId).toBe(initial.rootForegroundInstanceId);
@@ -57,7 +59,7 @@ it("retains the direct central run root across both real Pocket traces and Chiba
     expect(p.pendingRunnerCostPenaltySupportOrigin).toMatchObject({
       rootPlanInstanceId: initial.rootForegroundInstanceId,
       executorInstanceId: initial.executorInstanceId,
-      selectedAtStateVersion: d === 124 ? 123 : 125,
+      selectedAtStateVersion: originalSelectedAtStateVersion,
       originalActionId,
     });
     if (d === 126)
@@ -144,7 +146,7 @@ it.each([
     };
     reconcileSelectedRunnerCostPenaltySupportOrigin(input, result, previous);
     expect(result.portfolio!.stateVersion).toBe(
-      variant === "valid" ? 123 : 122,
+      variant === "valid" ? input.playerView.stateVersion : previous.stateVersion,
     );
     if (variant !== "valid")
       expect(result.portfolio!.pendingRunnerCostPenaltySupportOrigin).toEqual(

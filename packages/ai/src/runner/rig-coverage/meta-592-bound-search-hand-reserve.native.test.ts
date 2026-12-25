@@ -44,7 +44,7 @@ it("uses the bound four-card Remote floor with an empty Stack and a legal compet
   expect(executor.moduleId).toBe("runner.rig_and_coverage");
   expect(executor.parentInstanceId).toBe(root.instanceId);
   expect(root.openNeedIds).toContain(executor.parentNeedId);
-  expect(root.target).toEqual({ kind: "server", id: "r3" });
+  expect(root.target).toMatchObject({ kind: "server", id: "r3" });
   expect(gap.targetRunActionId).toBe(run.actionId);
   expect(gap.priorityClass).toBe("P2");
   expect(gap.directSearchActionIds).toContain(selected.action.actionId);

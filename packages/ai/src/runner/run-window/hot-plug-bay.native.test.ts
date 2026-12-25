@@ -107,7 +107,17 @@ it("keeps the reserve on the fresh hand and complete path without spending the p
     (payment, fresh, path) => {
       checked = true;
       expect(fresh.playerView.own.gripOrHq).toHaveLength(0);
-      expect(fresh.playerView.own.rig).toEqual(q.after.own.rig);
+      // The reserve must see the actual installed rig and its operational
+      // state, not the presentation metadata/order of the quote.
+      const operationalRig = (rig: NonNullable<typeof q.after.own.rig>) =>
+        rig.map(({ instanceId, definitionId, strength, maintenance, counters,
+          subtypes, installedAsRunnerProgram, rezzed }) => ({
+          instanceId, definitionId, strength, maintenance, counters,
+          subtypes, installedAsRunnerProgram, rezzed,
+        })).sort((a, b) => a.instanceId.localeCompare(b.instanceId));
+      expect(operationalRig(fresh.playerView.own.rig!)).toEqual(
+        operationalRig(q.after.own.rig!),
+      );
       expect(payment.budget.credits).toBe(q.after.own.credits);
       const reserve = runnerRunRiskContractReassessment(
         fresh,

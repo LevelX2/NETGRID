@@ -76,8 +76,8 @@ it("doesn't buy removal of an identical redundant shield while another stays act
   expect(
     getLegalActions(corp, "corp").filter(
       (a) => a.payload?.abilityKind === "corp_trash_installed_runner_resource",
-    ),
-  ).toHaveLength(2);
+    ).map(a => a.source).sort(),
+  ).toEqual([...f.copies].sort());
   const chosen = take(corp, "corp", "redundant");
   expect(f.copies).not.toContain(chosen.action.source);
   expect(chosen.after.runner.rig.resources).toEqual(

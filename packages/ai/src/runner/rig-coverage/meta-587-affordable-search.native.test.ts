@@ -32,7 +32,17 @@ function captured() {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  expect(cp.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   bindCurrentRunnerMainComponentQuotes(input);
   return { ...cp, input };

@@ -191,6 +191,7 @@ function finishStoppedRun(state: GameState) {
     );
   }
   expect(state.run).toBeUndefined();
+  expect(state.runnerTurnFlags?.successfulRunThisTurn ?? false).toBe(false);
   expect(state.runner.scoreArea).toHaveLength(0);
   return state;
 }
@@ -227,6 +228,9 @@ it("uses the only first-turn ICE on a reachable scoring project before protectin
   expect(
     getPlayerView(state, "corp").servers.find((s) => s.id === "r1")?.root,
   ).toContainEqual(expect.objectContaining({ definitionId: nextBigContract }));
+  const protectedAgenda = state.corp.servers.find((server) => server.id === "r1")!
+    .root.find((id) => state.cardInstances[id]!.definitionId === nextBigContract);
+  expect(protectedAgenda).toBeDefined();
   const beforeRun = state;
   state = apply(
     state,
@@ -246,7 +250,7 @@ it("uses the only first-turn ICE on a reachable scoring project before protectin
   });
   state = apply(state, rez.action, rez.decision.selectedChoices);
   state = finishStoppedRun(state);
-  expect(state.corp.servers.find((s) => s.id === "r1")?.root).toHaveLength(1);
+  expect(state.corp.servers.find((s) => s.id === "r1")?.root).toContain(protectedAgenda);
   state = apply(
     state,
     offered(state, (a) => a.type === "end_turn"),
@@ -275,6 +279,7 @@ it("uses the only first-turn ICE on a reachable scoring project before protectin
   }
   state = apply(state, offered(state, isScore));
   expect(getPlayerView(state, "corp").own.agendaPoints).toBe(1);
+  expect(state.corp.scoreArea).toContain(protectedAgenda);
   assertReplay(beforeRun, state);
 });
 
@@ -365,6 +370,10 @@ it.each([hqInterface, panorama])(
     expect(state.corp.servers.find((s) => s.id === "hq")!.ice).toEqual([
       result.action.source,
     ]);
+    const protectedAgenda = state.corp.hq.find(
+      (id) => state.cardInstances[id]!.definitionId === onStandby,
+    );
+    expect(protectedAgenda).toBeDefined();
     const beforeRun = state;
     state = apply(
       state,
@@ -391,11 +400,7 @@ it.each([hqInterface, panorama])(
       (a) => a.type === "rez_ice" && a.source === result.action.source,
     );
     state = finishStoppedRun(apply(state, rez));
-    expect(
-      state.corp.hq.some(
-        (id) => state.cardInstances[id]?.definitionId === onStandby,
-      ),
-    ).toBe(true);
+    expect(state.corp.hq).toContain(protectedAgenda);
     assertReplay(beforeRun, state);
   },
 );

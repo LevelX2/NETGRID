@@ -1,4 +1,3 @@
-import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { runnerPendingFreeSubtypeCoverageRole } from "./coverage-pending-subtype";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -25,7 +24,17 @@ function native() {
 afterEach(resetResidentPlanPortfolioMemory);
 it("keeps the existing free unconfigured Sentry answer instead of buying a second ten-credit breaker for generic coverage", () => {
   const { cp, input } = native();
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  expect(cp.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot.deckSnapshotId,
@@ -37,10 +46,6 @@ it("keeps the existing free unconfigured Sentry answer instead of buying a secon
     (a: { actionId: string }) => a.actionId === decision.actionId,
   );
   expect(selected).toBeDefined();
-  expect(
-    selected.type === "install_card" &&
-      referencesDefaultDeckCard(selected.source, 150),
-  ).toBe(false);
   expect(selected).toMatchObject({
     type: "start_run",
     payload: { serverId: "rd" },

@@ -81,7 +81,7 @@ it.each([1, 2])(
       (a) => a.type === "rez_ice" && a.source === f.iceId,
     );
     expect(Boolean(rez)).toBe(credits === 2);
-    if (rez) expect(rez.costs[0]?.credits).toBe(2);
+    if (rez) expect(rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(2);
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     const action = input.legalActions.find(
@@ -155,10 +155,11 @@ it.each([false, true])(
       (target) => target.actionId === projection.actionId,
     )!;
     expect(taxRoute.runActionPayoff).toMatchObject({
-      futureSetupValue: rezzed ? 0 : 24,
       immediateAccessValue: 0,
       economyValue: 0,
     });
+    if (rezzed) expect(taxRoute.runActionPayoff.futureSetupValue).toBe(0);
+    else expect(taxRoute.runActionPayoff.futureSetupValue).toBeGreaterThan(0);
     expect(input.playerView).toEqual(initialView);
     expect(input.legalActions).toEqual(initialOffers);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });

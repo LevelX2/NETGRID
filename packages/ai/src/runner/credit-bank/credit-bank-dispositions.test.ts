@@ -19,12 +19,12 @@ describe("credit-bank dispositions", () => {
     expect(
       runnerCreditBankActionDispositions([bank], ["shared-lifecycle-action"]),
     ).toEqual([
-      {
+      expect.objectContaining({
         actionId: "cashout:broker-1",
         disposition: "explicitly_nonproductive",
         ownerModuleId: "runner.credit_bank",
         evidenceCode: "runner_credit_bank_first_load",
-      },
+      }),
     ]);
     expect(bank.actionIds).toEqual(["load:broker-1"]);
   });

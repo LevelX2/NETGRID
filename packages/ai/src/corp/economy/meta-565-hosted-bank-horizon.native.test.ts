@@ -10,6 +10,7 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { corpHostedBankInvestments } from "./hosted-credit-bank-investment";
+import { corpHostedBankLoadMatches } from "./hosted-credit-bank-facts";
 
 function fixture() {
   return JSON.parse(
@@ -42,6 +43,18 @@ it("bounds an unsafe-to-carry investment to the currently quoted complete cycle"
       action.payload?.hostedCreditBankCycleQuoteJson !== undefined &&
       action.payload?.cardImplementationAddsHostedCredits === true,
   )!;
+  // Historical native quote, not an independently replayable complete game.
+  const quote = JSON.parse(String(load.payload!.hostedCreditBankCycleQuoteJson));
+  const bank = input.playerView.servers.flatMap((server) => server.root)
+    .find((card) => card.instanceId === load.source)!;
+  expect(bank.definitionId).toBe(530);
+  expect(bank.counters?.bit ?? 0).toBe(0);
+  expect(input.playerView.own.clicks).toBe(2);
+  expect(quote).toMatchObject({
+    actionId: load.actionId, sourceCardInstanceId: bank.instanceId,
+    stateVersion: input.playerView.stateVersion,
+    totalClickCost: 2, cashoutCredits: 3, currentHostedCredits: 0,
+  });
   const investment = corpHostedBankInvestments(input, candidates, [], {
     centralAllocation: undefined,
     scoreProjects: [],
@@ -55,6 +68,7 @@ it("bounds an unsafe-to-carry investment to the currently quoted complete cycle"
     projectedCredits: 3,
     horizonTurns: 0,
   });
+  expect(corpHostedBankLoadMatches(input, candidates.find((candidate) => candidate.actionId === load.actionId)!, investment.hostedCreditBankInvestment!)).toBe(true);
 });
 
 it("takes the available three-credit operation before an overstated two-action bank investment", () => {
@@ -93,18 +107,18 @@ it("rejects a stale current-turn quote instead of valuing an unbound future payo
   const quote = JSON.parse(
     String(load.payload!.hostedCreditBankCycleQuoteJson),
   );
-  quote.stateVersion--;
-  load.payload!.hostedCreditBankCycleQuoteJson = JSON.stringify(quote);
-  const candidates = buildActionSemanticCandidates({
-    legalActions: input.legalActions,
-    observerSide: "corp",
+  const assess = () => corpHostedBankInvestments(input, buildActionSemanticCandidates({
+    legalActions: input.legalActions, observerSide: "corp",
     stateVersion: input.playerView.stateVersion,
-  });
-  expect(() =>
-    corpHostedBankInvestments(input, candidates, [], {
-      centralAllocation: undefined,
-      scoreProjects: [],
-      remoteProjects: [],
-    }),
-  ).toThrow();
+  }), [], { centralAllocation: undefined, scoreProjects: [], remoteProjects: [] });
+  expect(assess().get(load.source)?.development?.hostedCreditBankInvestment?.additionalLoadExecutions).toBe(1);
+  for (const malformed of [
+    { ...quote, stateVersion: quote.stateVersion - 1 },
+    { ...quote, totalClickCost: quote.totalClickCost + 1 },
+  ]) {
+    load.payload!.hostedCreditBankCycleQuoteJson = JSON.stringify(malformed);
+    expect(assess).toThrow();
+  }
+  load.payload!.hostedCreditBankCycleQuoteJson = JSON.stringify(quote);
+  expect(assess().get(load.source)?.development?.hostedCreditBankInvestment?.additionalLoadExecutions).toBe(1);
 });

@@ -92,6 +92,7 @@ it.each([0, 1, 2, 3])(
     expect(signal).toMatchObject({
       feasible: true,
       terminalScore: corpScoreAgendas === 3,
+      sameTurnCloseout: false,
     });
     const initial = structuredClone(game.state);
     const chosen = game.decide();
@@ -113,6 +114,8 @@ it.each([0, 1, 2, 3])(
       )?.moduleState,
     ).toMatchObject({ signal: { feasible: true } });
     game.apply(chosen.action, chosen.decision.selectedChoices);
+    expect(game.state.corp.clicks).toBe(0);
+    expect(game.state.corp.scoreArea).not.toContain(install.source);
     game.nextCorpTurn();
     for (const type of [
       "advance_card",
@@ -126,6 +129,7 @@ it.each([0, 1, 2, 3])(
       game.apply(step.action, step.decision.selectedChoices);
     }
     expect(game.view().own.agendaPoints).toBe(corpScoreAgendas * 2 + 2);
+    expect(game.state.corp.scoreArea).toContain(install.source);
     const replay = replayEvents(
       initial,
       game.state.eventLog.slice(initial.eventLog.length),

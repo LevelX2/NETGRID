@@ -64,12 +64,21 @@ function chooseDirect(input: AiDecisionInputWithDeckCapabilities) {
 
 it("loads before a recoverable floor payout and funds the same next-turn R&D target using two fewer actions", () => {
   const f = fixture();
-  expect(f.provenance.checkedStates).toBe(128);
   if (f.state.turnSerial === undefined) throw Error("Missing fixture turn serial");
   const initialTurn = f.state.turnSerial;
   expect(hashGameState(f.state)).toBe(f.runner.stateHash);
   for (const cp of [f.runner, f.corp])
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+    expect(cp.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
   function play(oldCashout: boolean) {
     resetResidentPlanPortfolioMemory();
     for (const cp of [f.runner, f.corp]) {

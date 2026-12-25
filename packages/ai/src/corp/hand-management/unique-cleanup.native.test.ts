@@ -73,9 +73,10 @@ it.each([true, false])(
     });
     const decision = chooseAiAction(input);
     if (!decision.actionId) throw Error(JSON.stringify(decision));
+    const keepOption = state.pendingChoice!.options.find((o) => o.value === keepId)!;
     expect(decision.selectedChoices).toMatchObject({
       choiceId: state.pendingChoice!.choiceId,
-      selectedOptionIds: [`keep_${keepId}`],
+      selectedOptionIds: [keepOption.id],
     });
     const portfolio = residentPlanPortfolioSnapshot(input)!;
     expect(
@@ -104,5 +105,7 @@ it.each([true, false])(
     expect(result.state.corp.servers.flatMap((server) => server.root)).toEqual([
       keepId,
     ]);
+    expect(result.state.cardInstances[keepId]!.rezzed).toBe(true);
+    expect(result.state.corp.archives).toContain(ids.find((id) => id !== keepId)!);
   },
 );

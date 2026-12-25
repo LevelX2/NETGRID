@@ -83,12 +83,12 @@ describe("Shell current coverage development substitution", () => {
       ],
     };
     const expected = [
-      {
+      expect.objectContaining({
         actionId: direct.actionId,
         ownerModuleId: "runner.shell_traders_pipeline",
         disposition: "explicitly_nonproductive",
         evidenceCode: "runner_shell_traders_dominates_current_coverage_install",
-      },
+      }),
     ];
     expect(
       runnerShellTradersActionDispositions([held, ...signals, signal]).filter(

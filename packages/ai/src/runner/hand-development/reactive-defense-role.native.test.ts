@@ -202,11 +202,11 @@ it("hands the actual reactive source to Defense only for its visible tag need", 
   });
   expect(
     heldDecision.decisionDebug?.planFirstDecision?.dispositions,
-  ).toContainEqual({
+  ).toContainEqual(expect.objectContaining({
     actionId: held.evaluation.legalActionId,
     ownerModuleId: "runner.defense_and_recovery",
     disposition: "explicitly_nonproductive",
     evidenceCode:
       "runner_defense_support_install_deferred_no_current_need_or_constraint",
-  });
+  }));
 });

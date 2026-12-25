@@ -78,23 +78,27 @@ it.each([
       return r.state;
     };
     const first = decide(f.access, "corp", "selected");
-    expect(first.selectedChoices?.selectedOptionIds).toEqual([choice]);
-    const explored = (option: string) => {
-      let s = perform(f.access, "corp", first.actionId, {
-        choiceId: f.access.pendingChoice!.choiceId,
-        selectedOptionIds: [option],
-      });
+    expect(first.selectedChoices).toMatchObject({
+      choiceId: f.access.pendingChoice!.choiceId,
+      selectedOptionIds: [choice],
+    });
+    const explored = (option: string, selectedChoices = {
+      choiceId: f.access.pendingChoice!.choiceId,
+      selectedOptionIds: [option],
+    } as ReturnType<typeof decide>["selectedChoices"]) => {
+      let s = perform(f.access, "corp", first.actionId, selectedChoices);
       for (let i = 0; i < 12 && s.run && !s.winner; i++) {
         const next = decide(s, s.activeSide, option);
         s = perform(s, s.activeSide, next.actionId, next.selectedChoices);
       }
+      expect(Boolean(s.winner) || !s.run).toBe(true);
       expect(
         replayEvents(f.before, s.eventLog.slice(f.before.eventLog.length))
           .actualFinalStateHash,
       ).toBe(hashState(s));
       return s;
     };
-    const used = explored(choice);
+    const used = explored(choice, first.selectedChoices!);
     const comparison = explored(alternative);
     expect(used.winner).toBe(winner);
     expect(used.corp.credits).toBe(12 - cost);

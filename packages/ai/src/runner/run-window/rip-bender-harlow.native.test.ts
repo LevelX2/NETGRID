@@ -51,12 +51,12 @@ it.each([false, true])(
     )!;
     expect(cut.type).toBe("break_subroutine");
     expect(cut.subroutineIndexes).toContain(3);
-    expect(cut.costs[0]?.credits).toBe(3);
+    expect(cut.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(3);
     const traceOnly = input.legalActions.find(
       (a) =>
         a.type === "break_subroutine" && a.subroutineIndexes?.join(",") === "0",
     )!;
-    expect(traceOnly.costs).toEqual([{ credits: 3 }]);
+    expect(traceOnly.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(3);
     const execute = (state: typeof f.encounter, actionId: string) => {
       const result = applyAction(state, {
         matchId: state.matchId,

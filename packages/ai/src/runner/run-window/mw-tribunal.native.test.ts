@@ -34,8 +34,11 @@ it("assesses both exact Runner-only target offers and applies the lower material
       legalActions.find((a) => a.type === "resolve_choice")!,
     );
     expect(selected).toHaveLength(1);
+    const option = playerView.pendingChoice!.options.find(
+      (o) => o.id === selected[0],
+    )!;
     const chosen = playerView.own.rig!.find(
-      (c) => `card_${c.instanceId}` === selected[0],
+      (c) => c.instanceId === option.value,
     )!;
     const pool = playerView.own.rig!.filter((c) =>
       targets.includes(c.definitionId!),

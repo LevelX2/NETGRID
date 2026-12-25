@@ -30,7 +30,10 @@ function defend(x: Setup, expected: "decline_rez" | "rez_ice") {
       semanticActionType:
         expected === "rez_ice" ? "corp_window.rez" : "corp_window.decline_rez",
     });
+    const approachedIceId = s.run!.approachedIceId!;
+    expect(approachedIceId).toBeDefined();
     let after = apply(s, action);
+    expect(after.cardInstances[approachedIceId]!.rezzed).toBe(expected === "rez_ice");
     for (let i = 0; i < 10 && after.run && !after.winner; i++) {
       const legal = getLegalActions(after, "runner");
       const next =
@@ -41,6 +44,10 @@ function defend(x: Setup, expected: "decline_rez" | "rez_ice") {
       after = apply(after, next!);
     }
     expect(after.run).toBeFalsy();
+    expect(after.lastSuccessfulRunId === s.run!.runId)
+      .toBe(expected === "decline_rez");
+    expect(after.runnerTurnRunHistory!.current!.includes(x.site ?? "hq"))
+      .toBe(expected === "decline_rez");
     expect(after.corp.credits).toBe(x.cash - Number(expected === "rez_ice"));
     expect(getPlayerView(after, "runner").own.agendaPoints).toBe(
       expected === "rez_ice" ? 0 : (x.hq ?? 0),
@@ -57,6 +64,7 @@ function defend(x: Setup, expected: "decline_rez" | "rez_ice") {
       after = step(after, "corp", "advance_card", bound);
       after = step(after, "corp", "score_agenda", bound);
       expect(after.winner).toBe("corp");
+      expect(after.corp.scoreArea).toContain(bound);
     }
     checkReplay(s, after);
     return corpNextTurnScoreContinuationProjects(input, []).find(

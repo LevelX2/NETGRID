@@ -293,7 +293,10 @@ it.each(cases)(
     );
     const after = picked.state;
     if (ice === 658) expect(after.runner.credits).toBe(1);
-    else expect(after.run).toBeUndefined();
+    else {
+      expect(after.run).toBeUndefined();
+      expect(after.runnerTurnFlags?.successfulRunThisTurn ?? false).toBe(false);
+    }
     expect(after.cardInstances[f.source]!.maintenance === true).toBe(
       ice === 705,
     );
@@ -339,6 +342,7 @@ it("keeps withdraw-only funds out of the Hourglass rez ledger", () => {
     expect(pool.sourceCardInstanceId).toBe(f.reserve);
   const picked = nativeStep(f.state, "resolve_choice", "maintenance");
   expect(picked.state.run).toBeUndefined();
+  expect(picked.state.runnerTurnFlags?.successfulRunThisTurn ?? false).toBe(false);
   expect(picked.state.cardInstances[f.leasing!]!.counters!.bit).toBe(balance);
   assertReplay(f.before, picked.state);
 
@@ -482,6 +486,7 @@ it("keeps the native Argus trace and the reserve-funded following Iris in the sa
   ).toBe(false);
   state = choose(state, "end_run");
   expect(state.run).toBeUndefined();
+  expect(state.runnerTurnFlags?.successfulRunThisTurn ?? false).toBe(false);
   expect(state.runner.tags).toBe(1);
   expect(state.runner.credits).toBe(0);
   assertReplay(f.before, state);

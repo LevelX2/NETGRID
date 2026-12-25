@@ -70,11 +70,13 @@ function isEconomy(s: ReturnType<typeof choose>) {
 it("takes the real install, rez and load heads after full preparation costs", () => {
   const f = initial(false, false);
   let state = f.state;
-  for (const expected of [
-    "install_card",
-    "rez_card",
-    "activated_card_ability",
-  ]) {
+  // Printed #1016: HQ only, rez 2C, 1A banks floor(pool/5),
+  // no withdrawal until a later Corp start.
+  for (const [expected, credits, clicks, stored] of [
+    ["install_card", 22, 2, 0],
+    ["rez_card", 20, 2, 0],
+    ["activated_card_ability", 20, 1, 4],
+  ] as const) {
     const s = choose(state);
     expect(
       s.action,
@@ -82,9 +84,11 @@ it("takes the real install, rez and load heads after full preparation costs", ()
     ).toMatchObject({ type: expected, source: f.source });
     isEconomy(s);
     state = apply(state, s.action, s.decision.selectedChoices);
+    expect(state.cardInstances[f.source]!.zone).toMatchObject({ zone: "serverRoot", serverId: "hq" });
+    expect(state.corp.credits).toBe(credits);
+    expect(state.corp.clicks).toBe(clicks);
+    expect(state.cardInstances[f.source]!.counters?.bit ?? 0).toBe(stored);
   }
-  expect(state.corp.credits).toBe(20);
-  expect(state.cardInstances[f.source]!.counters?.bit).toBe(4);
   assertReplay(f.state, state);
 });
 it("resolves the genuine turn-start amount choice through Economy and applies it", () => {

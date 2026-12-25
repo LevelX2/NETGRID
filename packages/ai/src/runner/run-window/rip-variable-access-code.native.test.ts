@@ -46,7 +46,7 @@ it.each([6, 5])(
     expect(stop?.payload?.encounterWillEndRun).toBe(true);
     const pass = input.legalActions.find((a) => a.type === "break_subroutine");
     if (credits === 6) {
-      expect(pass?.costs).toEqual([{ credits: 4 }]);
+      expect(pass?.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(4);
       expect(chosen?.actionId).toBe(pass?.actionId);
     } else {
       expect(pass).toBeUndefined();
@@ -118,7 +118,7 @@ it.each([6, 5])(
     const pump = input.legalActions.find(
       (a) => a.type === "pump_breaker" && a.source === f.primary,
     );
-    expect(pump?.costs).toEqual([{ credits: 1 }]);
+    expect(pump?.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(1);
     expect(continueAction?.payload?.encounterWillEndRun).toBe(true);
     expect(chosen?.actionId).toBe(
       (credits === 6 ? pump : continueAction)?.actionId,
@@ -220,7 +220,7 @@ it.each([
     const pass = input.legalActions.find((a) => a.type === "break_subroutine");
     expect(stop?.payload?.encounterWillEndRun).toBe(true);
     if (!stop) throw Error("missing stop");
-    if (credits === 6) expect(pass?.costs).toEqual([{ credits: 4 }]);
+    if (credits === 6) expect(pass?.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(4);
     else expect(pass).toBeUndefined();
     expect(decision.actionId).toBe(
       shouldBreak ? pass?.actionId : stop.actionId,

@@ -59,11 +59,13 @@ describe("Defense-owned scored-agenda free rez", () => {
     state = scored.state;
     const next = buildAiDecisionInput(state, "corp", options);
     const choice = chooseAiAction(next);
+    expect(choice.selectedChoices?.choiceId).toBe(next.playerView.pendingChoice!.choiceId);
     expect(choice.selectedChoices?.selectedOptionIds).toEqual([`rez_${target.card.instanceId}_${target.selectedVariantId}`]);
     const resolved = applyAction(state, { matchId: state.matchId, side: "corp", actionId: choice.actionId!,
       clientKnownStateVersion: state.stateVersion, ...(choice.selectedChoices ? { selectedChoices: choice.selectedChoices } : {}) });
     if (!resolved.ok) throw Error(resolved.error.message);
     expect(resolved.state.cardInstances[target.card.instanceId]!.rezzed).toBe(true);
+    expect(resolved.state.corp.credits).toBe(state.corp.credits);
     expect(resolved.state.corp.scoreArea).toContain(agenda.instanceId);
     expect(replayEvents(initial, resolved.state.eventLog.slice(initial.eventLog.length)).actualFinalStateHash).toBe(hashState(resolved.state));
   });
@@ -74,9 +76,17 @@ describe("Defense-owned scored-agenda free rez", () => {
     "preserves the native Score executor and exact choice binding: %s",
     (name, targetId) => {
       const capture = fixture(name);
-      expect(
-        Object.values(capture.validation).every((value) => value === true),
-      ).toBe(true);
+      expect(capture.validation).toMatchObject({
+        snapshotHashMatches: true,
+        sideSafeInput: true,
+        inputMatchesActor: true,
+        inputMatchesStateVersion: true,
+        legalActionSetMatchesHistoricalAudit: true,
+        actorStateMatchesHistoricalSnapshot: true,
+        publicEventPrefixComplete: true,
+        deckConsumersMatchPersistedProjection: true,
+        humanPrivateHandExcluded: true,
+      });
       const input: AiDecisionInput = {
         ...capture.input,
         ...buildAiDecisionInputDto(capture.input),
@@ -122,6 +132,7 @@ describe("Defense-owned scored-agenda free rez", () => {
         (action) => action.type === "resolve_choice",
       )!;
       expect(choice.actionId).toBe(legalChoice.actionId);
+      expect(choice.selectedChoices?.choiceId).toBe(choiceInput.playerView.pendingChoice!.choiceId);
       expect(choice.selectedChoices?.selectedOptionIds).toEqual([
         `rez_${targetId}_fixed`,
       ]);

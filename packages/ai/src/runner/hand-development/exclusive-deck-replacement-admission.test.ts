@@ -62,13 +62,13 @@ describe("exclusive deck replacement admission", () => {
           evidenceCode: "runner_restricted_run_economy_hand_route_deferred",
         }),
       );
-      expect(decision.evidence).toContain("plan_first_runtime:true");
-      expect(
-        decision.evidence!.some((e) => e.startsWith("plan_step_id:")),
-      ).toBe(true);
-      expect(
-        decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
-      ).toBe(true);
+      const plan = decision.decisionDebug!.planFirstDecision!;
+      expect(plan.route).toMatchObject({
+        actionId: decision.actionId,
+        stateVersion: input.playerView.stateVersion,
+        planInstanceId: plan.leafExecutorInstanceId,
+        stepId: plan.selectedStep!.stepId,
+      });
     },
   );
 });

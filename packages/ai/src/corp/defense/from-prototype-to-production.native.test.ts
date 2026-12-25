@@ -57,8 +57,15 @@ it("chooses the native score head and applies its evaluated paid Defense continu
     actionId: decision.actionId,
     stateVersion: scored.stateVersion,
   });
-  const after = choose(scored, ids);
-  expect(after.corp.credits).toBe(scored.corp.credits - 1);
+  const selected = continuation.legalActions.find((a) => a.actionId === decision.actionId)!;
+  expect(selected.type).toBe("resolve_choice");
+  expect(decision.selectedChoices!.choiceId).toBe(scored.pendingChoice!.choiceId);
+  const oldIce = scored.corp.servers.find((s) => s.id === "rd")!.ice;
+  const cost = oldIce.length; // normal install: one credit per existing ICE
+  expect(option.metadata?.creditCost).toBe(cost);
+  const after = apply(scored, selected, ids);
+  expect(after.corp.credits).toBe(scored.corp.credits - cost);
+  expect(after.corp.clicks).toBe(scored.corp.clicks);
   expect(
     after.corp.servers.find((s) => s.id === "rd")!.ice[
       option.metadata!.iceInstallIndex!
@@ -104,16 +111,25 @@ it("preserves each placement through DTO, whole-fort assessment and exact native
   const choice = input.playerView.pendingChoice!,
     action = input.legalActions[0]!;
   const facts = scoredIceInstallFacts(input, action, choice);
-  for (const option of facts.options.filter((o) => o.serverId === "hq")) {
+  const originalIce = state.corp.servers.find((s) => s.id === "hq")!.ice;
+  const hqOptions = facts.options.filter((o) => o.serverId === "hq");
+  expect(hqOptions).toHaveLength(originalIce.length + 1);
+  const positions = hqOptions.map((option) =>
+    choice.options.find((o) => o.id === option.optionId)!.corpIceInstallQuote!.iceInstallIndex!,
+  );
+  expect(positions.sort((a, b) => a - b)).toEqual(
+    Array.from({ length: originalIce.length + 1 }, (_, index) => index),
+  );
+  for (const option of hqOptions) {
     const offered = choice.options.find((o) => o.id === option.optionId)!;
     const route = scoredIceInstallProtection(input, f.agenda, option);
     expect(route.knowledge).toBe("known");
-    const after = choose(state, [option.optionId]);
-    expect(
-      after.corp.servers.find((s) => s.id === "hq")!.ice[
-        offered.corpIceInstallQuote!.iceInstallIndex!
-      ],
-    ).toBe(f.source);
+    const after = apply(state, action, [option.optionId]);
+    const expectedIce = [...originalIce];
+    expectedIce.splice(offered.corpIceInstallQuote!.iceInstallIndex!, 0, f.source);
+    expect(after.corp.servers.find((s) => s.id === "hq")!.ice).toEqual(expectedIce);
+    expect(after.corp.credits).toBe(state.corp.credits - originalIce.length);
+    expect(after.corp.clicks).toBe(state.corp.clicks);
   }
   expect(JSON.stringify(buildMatchPlayerOffer(view))).not.toContain(
     "corpIceInstallQuote",
@@ -175,9 +191,10 @@ it("resolves scored ICE installation with an empty, already rezzed Scrap Eater g
     targetServerId: "rd",
     creditCost: expect.any(Number),
   });
-  const cost = option.metadata?.creditCost;
-  if (typeof cost !== "number") throw Error("missing ICE installation price");
-  const after = choose(state, selectedIds);
+  const cost = state.corp.servers.find((s) => s.id === "rd")!.ice.length;
+  expect(option.metadata?.creditCost).toBe(cost);
+  const after = apply(state, input.legalActions.find((a) => a.actionId === decision.actionId)!, selectedIds);
+  expect(after.corp.clicks).toBe(state.corp.clicks);
   expect(after.corp.servers.find((s) => s.id === "rd")!.ice).toContain(
     f.source,
   );

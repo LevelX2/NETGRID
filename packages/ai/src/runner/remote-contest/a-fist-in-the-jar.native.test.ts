@@ -40,7 +40,9 @@ it("plans the actual empty-fort run to unlock accessible centrals, then applies 
     type: "start_run",
     payload: { serverId: "r1" },
   });
-  expect(JSON.stringify(decision)).toContain("runner.contest_remote");
+  expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+    "runner.contest_remote",
+  );
   const started = apply(f.state, action, decision.selectedChoices);
   expect(started.eventLog.at(-1)?.publicPayload).toMatchObject({
     runBecameSuccessful: true,
@@ -67,7 +69,7 @@ it("does not waste the final action on an empty fort when no useful same-turn fo
     ),
   ).toBe(true);
   expect(action.type).not.toBe("start_run");
-  expect(JSON.stringify(decision)).not.toContain(
+  expect(decision.decisionDebug!.planFirstDecision!.assessmentEvidenceCodes).not.toContain(
     "runner_open_empty_fort_releases_persistent_destination_lock",
   );
   const next = apply(state, action, decision.selectedChoices);

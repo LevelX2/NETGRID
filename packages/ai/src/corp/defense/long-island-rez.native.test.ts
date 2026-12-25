@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { createGameAfterSetup } from "@netgrid/engine";
+import { createGameAfterSetup, hashState, replayEvents } from "@netgrid/engine";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
   apply,
@@ -87,9 +87,13 @@ it.each(["hq", "rd"] as const)(
         selectedPlan: { moduleId: "corp.defend_servers" },
         route: { actionId: action.actionId, stateVersion: s.stateVersion },
       });
-      const after = apply(s, "corp", (a) => a.actionId === action.actionId);
-      expect(after.corp.credits).toBe(0);
-      expect(after.cardInstances[ice]?.rezzed).toBe(true);
+      expect(action.source).toBe(ice);
     }
+    const after = apply(s, "corp", (a) => a.actionId === action.actionId);
+    expect(after.corp.credits).toBe(s.corp.credits);
+    expect(after.cardInstances[ice]?.rezzed).toBe(gridFort === "hq");
+    const replay = replayEvents(s, after.eventLog.slice(s.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(after));
   },
 );

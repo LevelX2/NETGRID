@@ -117,6 +117,9 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
       expect(current.cardInstances[action.source]?.definitionId).toBe(493);
     }
     const creditsBefore = current.corp.credits;
+    const clicksBefore = current.corp.clicks;
+    const fortsBefore = current.corp.servers.map((fort) => fort.id);
+    const storedBefore = current.cardInstances[action.source]?.counters?.bit ?? 0;
     if (name === "bbs" && index === 0) {
       const debug = result.decisionDebug!.planFirstDecision!;
       const root = residentPlanPortfolioSnapshot(input)!.instances.find(
@@ -158,15 +161,27 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
     if (name === "bbs") {
       if (action.type === "install_card") {
         expect(current.corp.hq).not.toContain(action.source);
+        const offeredFort = action.payload?.serverId;
+        const newForts = current.corp.servers.filter((fort) => !fortsBefore.includes(fort.id));
+        if (offeredFort === "new_remote") expect(newForts).toHaveLength(1);
+        const actualFort = offeredFort === "new_remote" ? newForts[0]?.id : offeredFort;
+        expect(current.corp.servers.find((fort) => fort.id === actualFort)?.root).toContain(action.source);
         expect(current.cardInstances[action.source]).toMatchObject({
-          zone: { zone: "serverRoot" },
+          zone: { zone: "serverRoot", serverId: actualFort },
           rezzed: false,
         });
+        expect(current.corp.credits).toBe(creditsBefore);
+        expect(current.corp.clicks).toBe(clicksBefore - 1);
+        expect(current.cardInstances[action.source]!.counters?.bit ?? 0).toBe(0);
       } else if (action.type === "rez_card") {
         expect(current.cardInstances[action.source]?.rezzed).toBe(true);
         expect(current.corp.credits).toBe(creditsBefore);
+        expect(current.corp.clicks).toBe(clicksBefore);
+        expect(current.cardInstances[action.source]!.counters?.bit).toBe(16);
       } else {
         expect(current.corp.credits - creditsBefore).toBe(2);
+        expect(current.corp.clicks).toBe(clicksBefore - 1);
+        expect(current.cardInstances[action.source]!.counters?.bit).toBe(storedBefore - 2);
       }
     }
     if (name === "accounts" && action.type === "play_operation") {

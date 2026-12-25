@@ -156,12 +156,21 @@ it("funds an exact need from one redundant static layer and revalidates the real
   ]);
   const funding = route(state, 4);
   expect(sales.map((a) => a.actionId)).toContain(funding.headActionId);
-  const after = apply(
-    state,
-    sales.find((a) => a.actionId === funding.headActionId)!,
-  );
+  const selected = sales.find((a) => a.actionId === funding.headActionId)!;
+  const target = selected.payload?.targetCardId;
+  if (typeof target !== "string") throw Error("Current ICE sale lacks a physical target");
+  const layers = state.corp.servers.find((s) => s.id === "r1")!.ice;
+  expect(layers).toContain(target);
+  expect(state.cardInstances[target]!.rezzed).toBe(true);
+  expect(state.cardInstances[selected.source]!.definitionId).toBe(SYD);
+  const after = apply(state, selected);
+  // Printed Syd Meyer: exactly one click and 4C for the chosen rezzed ICE.
   expect(after.corp.credits).toBe(4);
-  expect(after.corp.servers.find((s) => s.id === "r1")!.ice).toHaveLength(1);
+  expect(after.corp.clicks).toBe(state.corp.clicks - 1);
+  expect(after.corp.archives).toContain(target);
+  expect(after.corp.servers.find((s) => s.id === "r1")!.ice).toEqual(
+    layers.filter((id) => id !== target),
+  );
   const post = inputFor(after);
   const lastSale = post.legalActions.find(
     (a) => a.payload?.gainedCredits === 4,

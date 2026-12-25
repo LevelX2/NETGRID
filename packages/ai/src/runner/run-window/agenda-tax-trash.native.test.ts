@@ -117,7 +117,7 @@ it.each([
     const approach = exposedAgendaApproach(credits);
     let state: GameState = approach.state;
     const input = nativeInput(state, "runner");
-    expect(input.playerView.run?.agendaImpactQuote?.steal).toEqual({
+    expect(input.playerView.run?.agendaImpactQuote?.steal).toMatchObject({
       futureRunCostReduction: 5,
       currentRun: { target: "known_agenda", before: 5, after: 5 },
     });

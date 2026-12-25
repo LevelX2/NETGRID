@@ -55,9 +55,10 @@ it.each([false, true])(
     );
     expect(action?.type).toBe("resolve_choice");
     const target = multiple ? f.primary : f.utility;
-    expect(decision.selectedChoices).toEqual({
+    const selectedOption = choice.options.find((o) => o.value === target)!;
+    expect(decision.selectedChoices).toMatchObject({
       choiceId: choice.choiceId,
-      selectedOptionIds: [`target_${target}`],
+      selectedOptionIds: [selectedOption.id],
     });
     const transition = (selectedOptionIds: string[]) => {
       const result = applyAction(state, {
@@ -78,15 +79,16 @@ it.each([false, true])(
     )
       throw Error("missing the native selected target IDs");
     const applied = transition(selectedOptionIds);
-    expect(applied.runner.heap).toEqual([target]);
+    expect(applied.runner.heap.filter((id) => !state.runner.heap.includes(id))).toEqual([target]);
     expect(applied.corp.credits).toBe(state.corp.credits);
     expect(applied.run?.accessedCardId).toBe(f.source);
-    expect(applied.runner.rig.programs).toEqual(
-      state.runner.rig.programs.filter((id) => id !== target),
+    expect([...applied.runner.rig.programs].sort()).toEqual(
+      state.runner.rig.programs.filter((id) => id !== target).sort(),
     );
     if (multiple) {
-      const alternative = transition([`target_${f.secondary}`]);
-      expect(alternative.runner.heap).toEqual([f.secondary]);
+      const alternativeOption = choice.options.find((o) => o.value === f.secondary)!;
+      const alternative = transition([alternativeOption.id]);
+      expect(alternative.runner.heap.filter((id) => !state.runner.heap.includes(id))).toEqual([f.secondary]);
       expect(alternative.runner.rig.programs).toContain(f.primary);
       expect(applied.runner.rig.programs).toContain(f.secondary);
       expect(alternative.runner.credits).toBe(applied.runner.credits);

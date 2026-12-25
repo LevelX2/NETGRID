@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import type { DeckDefinition, GameState } from "@netgrid/shared";
-import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
+import { createGameAfterSetup, getPlayerView, validateGameState } from "@netgrid/engine";
 import {
   CONCESSION,
   apply,
@@ -103,11 +103,27 @@ it("uses the scored income as the native Economy head and completes the funded s
   );
   expect(state.corp.credits).toBe(2);
   expect(state.corp.clicks).toBe(f.state.corp.clicks - 1);
-  for (let i = 0; !state.corp.scoreArea.includes(f.target) && i < 4; i++) {
-    const next = choose(state);
-    state = apply(state, next.action, next.decision.selectedChoices);
-  }
+  // #638 requires four advancement counters; exactly one paid advance
+  // remains. Its own +3 scoring reward cannot fund the advance beforehand.
+  const serial = f.state.turnSerial;
+  expect(serial).toBeDefined();
+  const advance = choose(state);
+  expect(advance.action).toMatchObject({ type: "advance_card", source: f.target });
+  const beforeAdvance = state;
+  state = apply(state, advance.action, advance.decision.selectedChoices);
+  expect(state.corp.credits).toBe(1);
+  expect(state.corp.clicks).toBe(beforeAdvance.corp.clicks - 1);
+  expect(state.corp.scoreArea).not.toContain(f.target);
+  const score = choose(state);
+  expect(score.action).toMatchObject({ type: "score_agenda", source: f.target });
+  state = apply(state, score.action, score.decision.selectedChoices);
   expect(state.corp.scoreArea).toContain(f.target);
+  expect(state.corp.scoreArea).toContain(f.source);
+  expect(state.corp.credits).toBe(4);
+  expect(state.turnSerial).toBe(serial);
+  expect(getPlayerView(state, "corp").own.agendaPoints).toBe(
+    getPlayerView(f.state, "corp").own.agendaPoints + 2,
+  );
   assertReplay(f.state, state);
 });
 

@@ -1,3 +1,5 @@
+import { getLegalActions, getPlayerView, hashGameState, replayEvents } from "@netgrid/engine";
+import { apply, toRunnerTurnFromCorpMain, toCorpTurnFromRunnerMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { isRemoteServerId } from "@netgrid/shared";
 import { assertReplayFacts, restoreFixtureInput } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
@@ -115,6 +117,44 @@ it("admits a funded protected winning HQ agenda before preserving a nonwinning p
   if (!installed.ok) throw Error(installed.error.message);
   expect(installed.state.corp.servers.find(s => s.id === targetId)!.root).toContain(winning.agendaInstanceId);
   expect(winning).toMatchObject({ terminalScore: true, feasible: true });
+  // Theorem Proof needs five advancements. Its protected install is a
+  // next-turn route, not a claim that the current turn already scores.
+  expect(position.cardInstances[siblingId]!.definitionId).toBe(8);
+  expect(installed.state.corp.hq).not.toContain(siblingId);
+  let current = installed.state;
+  const advance = (s: typeof current) => apply(s, "corp",
+    (a) => a.type === "advance_card" && a.source === siblingId);
+  current = advance(current);
+  current = advance(current);
+  expect(current.cardInstances[siblingId]!.advancementCounters).toBe(2);
+  expect(current.corp.clicks).toBe(0);
+  expect(current.corp.scoreArea).not.toContain(siblingId);
+  expect(getLegalActions(current, "corp").some((a) =>
+    a.source === siblingId && (a.type === "advance_card" || a.type === "score_agenda"),
+  )).toBe(false);
+  // Controlled native uninterrupted route with Runner passing the turn.
+  // This proves feasibility at the stated horizon, not opponent behavior.
+  current = toCorpTurnFromRunnerMain(toRunnerTurnFromCorpMain(current));
+  current = advance(current);
+  current = advance(current);
+  expect(current.cardInstances[siblingId]!.advancementCounters).toBe(4);
+  const short = structuredClone(current);
+  short.corp.credits = 0;
+  expect(getLegalActions(short, "corp").some((a) =>
+    a.source === siblingId && (a.type === "advance_card" || a.type === "score_agenda"),
+  )).toBe(false);
+  current = advance(current);
+  current = apply(current, "corp",
+    (a) => a.type === "score_agenda" && a.source === siblingId);
+  expect(current.corp.scoreArea).toContain(siblingId);
+  expect(current.corp.hq).toContain(preparedId);
+  expect(current.winner).toBe("corp");
+  expect(getPlayerView(current, "corp").own.agendaPoints).toBe(7);
+  if (typeof position.turnSerial !== "number") throw Error("Missing starting turn");
+  expect(current.turnSerial).toBe(position.turnSerial + 2);
+  const replay = replayEvents(position, current.eventLog.slice(position.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(hashGameState(replay.state)).toBe(hashGameState(current));
   expect(
     projects.find(
       (x) =>

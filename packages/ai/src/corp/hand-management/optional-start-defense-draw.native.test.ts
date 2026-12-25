@@ -3,6 +3,7 @@ import {
   createGameAfterSetup,
   getLegalActions,
   hashState,
+  replayEvents,
 } from "@netgrid/engine";
 import { ORIGINALSET_DEFAULT_DECKS, type GameState } from "@netgrid/shared";
 import { beforeEach, expect, it } from "vitest";
@@ -137,7 +138,7 @@ it.each([
     });
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe(action.actionId);
-    expect(decision.selectedChoices).toEqual({
+    expect(decision.selectedChoices).toMatchObject({
       choiceId: choice.choiceId,
       selectedOptionIds: [expected],
     });
@@ -150,7 +151,6 @@ it.each([
     expect(decision.fallbackUsed).toBe(false);
     expect(hashState(state)).toBe(before);
 
-    if (expected !== "draw") return;
     const selectedChoices = decision.selectedChoices;
     if (!selectedChoices) throw new Error("Missing bound draw choice");
     const selected = applyAction(state, {
@@ -172,11 +172,19 @@ it.each([
     });
     if (!result.ok) throw new Error(result.error.message);
     expect(result.state.corp.clicks).toBe(3);
-    expect(result.state.corp.hq).toHaveLength(5);
+    const drawnCount = expected === "draw" ? 2 : 1;
+    expect(result.state.corp.hq).toHaveLength(state.corp.hq.length + drawnCount);
+    for (const id of state.corp.rd.slice(0, drawnCount)) {
+      expect(result.state.corp.hq).toContain(id);
+    }
+    expect(result.state.corp.rd).toEqual(state.corp.rd.slice(drawnCount));
     expect(
       corpOptionalStartDrawTakenInEventTailThisTurn(
         decisionInput(result.state),
       ),
-    ).toBe(true);
+    ).toBe(expected === "draw");
+    expect(
+      replayEvents(state, result.state.eventLog.slice(state.eventLog.length)),
+    ).toMatchObject({ ok: true, actualFinalStateHash: hashState(result.state) });
   },
 );

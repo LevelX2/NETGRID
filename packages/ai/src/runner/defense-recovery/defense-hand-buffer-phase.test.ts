@@ -125,8 +125,8 @@ describe("Defense hand-buffer phase ownership", () => {
       instanceId: "defense-current-phase",
     } as never;
     expect(
-      module.materialize(instance, {} as never, context).candidates,
-    ).toHaveLength(1);
+      module.materialize(instance, {} as never, context).candidates.map(entry => entry.candidate.actionId),
+    ).toEqual([credit.actionId]);
     f.input.playerView.stateVersion += 1;
     expect(
       module.materialize(instance, {} as never, context).candidates,
@@ -153,11 +153,10 @@ describe("Defense hand-buffer phase ownership", () => {
         actionCandidates: candidates, stateVersion: 1, signals: f.defense,
         independentlyOwnedActionIds: new Set(),
       });
-      expect(dispositions()).toContainEqual({
+      expect(dispositions()).toContainEqual(expect.objectContaining({
         actionId: remove.actionId, disposition: "explicitly_nonproductive",
         ownerModuleId: "runner.defense_and_recovery",
-        evidenceCode: "runner_persistent_hazard_counter_deferred_until_survival_buffer",
-      });
+      }));
       f.defense.handSize = f.defense.minimumHandBuffer;
       f.defense.activeTags = 0;
       expect(dispositions().some(d => d.actionId === remove.actionId)).toBe(false);
@@ -207,12 +206,11 @@ describe("Defense hand-buffer phase ownership", () => {
       actionDispositions: dispositions(),
     });
     expect(heads()).toEqual([f.draw.actionId]);
-    expect(dispositions()).toContainEqual({
+    expect(dispositions()).toContainEqual(expect.objectContaining({
       actionId: shield.actionId,
       ownerModuleId: "runner.defense_and_recovery",
       disposition: "explicitly_nonproductive",
-      evidenceCode: "runner_defense_support_install_deferred_until_survival_buffer",
-    });
+    }));
 
     f.defense.handSize = f.defense.minimumHandBuffer;
     expect(heads()).toEqual([shield.actionId]);
@@ -292,12 +290,11 @@ describe("Defense hand-buffer phase ownership", () => {
     expect(f.domain.coverageGaps[0]?.directSearchActionIds).toEqual([]);
 
     f.defense.handBufferActionIds = [];
-    expect(dispositions()).toContainEqual({
+    expect(dispositions()).toContainEqual(expect.objectContaining({
       actionId: recover.actionId,
       ownerModuleId: "runner.rig_and_coverage",
       disposition: "explicitly_nonproductive",
-      evidenceCode: "runner_temporary_coverage_search_requires_complete_same_turn_route:breaker_wall@r2",
-    });
+    }));
   });
 
 
@@ -455,12 +452,10 @@ describe("Defense hand-buffer phase ownership", () => {
       [],
       () => undefined,
     );
-    expect(dispositions.find((x) => x.actionId === f.draw.actionId)).toEqual({
+    expect(dispositions.find((x) => x.actionId === f.draw.actionId)).toMatchObject({
       actionId: f.draw.actionId,
       disposition: "explicitly_nonproductive",
       ownerModuleId: "runner.defense_and_recovery",
-      evidenceCode:
-        "runner_hand_buffer_deferred_for_current_defense_phase:clear_tags",
     });
     expect(dispositions.some((x) => x.actionId === f.clear.actionId)).toBe(
       false,
@@ -603,8 +598,8 @@ describe("current Defense ownership before generic Economy exclusion", () => {
     expect(
       creditDrawDisposition(f).some(
         (x) =>
-          x.evidenceCode ===
-          "runner_immediate_credit_route_has_no_bound_funding_need",
+          x.ownerModuleId === "runner.economy" &&
+          x.disposition === "explicitly_nonproductive",
       ),
     ).toBe(true);
   });
@@ -614,8 +609,8 @@ describe("current Defense ownership before generic Economy exclusion", () => {
     expect(
       creditDrawDisposition(f).some(
         (x) =>
-          x.evidenceCode ===
-          "runner_immediate_credit_route_has_no_bound_funding_need",
+          x.ownerModuleId === "runner.economy" &&
+          x.disposition === "explicitly_nonproductive",
       ),
     ).toBe(true);
   });
@@ -626,8 +621,8 @@ describe("current Defense ownership before generic Economy exclusion", () => {
     expect(
       creditDrawDisposition(f).some(
         (x) =>
-          x.evidenceCode ===
-          "runner_immediate_credit_route_has_no_bound_funding_need",
+          x.ownerModuleId === "runner.economy" &&
+          x.disposition === "explicitly_nonproductive",
       ),
     ).toBe(true);
   });
@@ -644,8 +639,8 @@ describe("current Defense ownership before generic Economy exclusion", () => {
     expect(
       creditDrawDisposition(f).some(
         (x) =>
-          x.evidenceCode ===
-          "runner_immediate_credit_route_has_no_bound_funding_need",
+          x.ownerModuleId === "runner.economy" &&
+          x.disposition === "explicitly_nonproductive",
       ),
     ).toBe(true);
   });

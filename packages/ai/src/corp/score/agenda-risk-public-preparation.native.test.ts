@@ -56,9 +56,11 @@ it.each([false, true])(
     game.installIce();
     const input = game.input();
     const prepared = visibleRunnerHeapBreakerPreparations(input);
+    const heapBreakerId = game.state.runner.heap.at(-1)!;
     expect(prepared.length > 0).toBe(recoveryInstalled);
     if (recoveryInstalled)
-      expect(prepared[0]).toMatchObject({
+      expect(prepared.find((candidate) => candidate.card.instanceId === heapBreakerId)).toMatchObject({
+        card: { instanceId: heapBreakerId, definitionId: 233 },
         preparationClicks: 2,
         preparationCreditCost: 7,
         recoveryCount: 1,
@@ -99,6 +101,8 @@ it.each([false, true])(
       (action) => action.source === recoveredId,
       "runner",
     );
+    expect(game.state.runner.rig.programs).toContain(recoveredId);
+    expect(game.state.runner.heap).not.toContain(recoveredId);
     expect(game.state.runner.credits).toBe(3);
     expect(game.state.runner.clicks).toBe(2);
   },

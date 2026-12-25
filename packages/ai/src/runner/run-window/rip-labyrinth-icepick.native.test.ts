@@ -142,10 +142,23 @@ it.each(
         actual.subroutines.map((s) => s.runnerIcebreakerCounterConditionMet),
       ).toEqual([other, other]);
       const projected = inputAfterRunnerRunAction(input, cut);
-      expect(
-        projected?.after?.playerView.run?.encounteredIce?.effectiveRunQuote,
-      ).toEqual(
-        inputFor(once).playerView.run?.encounteredIce?.effectiveRunQuote,
+      const projectedQuote = projected?.after?.playerView.run?.encounteredIce?.effectiveRunQuote;
+      const quoteFacts = (quote: typeof actual) => ({
+        iceInstanceId: quote.iceInstanceId,
+        iceDefinitionId: quote.iceDefinitionId,
+        effectiveStrength: quote.effectiveStrength,
+        iceGeometry: quote.iceGeometry,
+        breakSubroutineAdditionalCostPerSubroutine: quote.breakSubroutineAdditionalCostPerSubroutine,
+        breakSubroutineCostSourceDefinitionIds: quote.breakSubroutineCostSourceDefinitionIds,
+        subroutines: quote.subroutines.map((routine) => ({
+          id: routine.id,
+          type: routine.type,
+          runnerIcebreakerCounterConditionMet: routine.runnerIcebreakerCounterConditionMet,
+          additionalBreakCost: routine.additionalBreakCost,
+        })),
+      });
+      expect(quoteFacts(projectedQuote!)).toEqual(
+        quoteFacts(inputFor(once).playerView.run?.encounteredIce?.effectiveRunQuote!),
       );
       expect(
         projected?.after?.playerView.own.rig?.some(

@@ -54,8 +54,8 @@ it.each([
       createRunnerDefenseModule(),
       runnerAuditContext(f, { defense }),
     );
-    expect(r.materialized.candidates).toHaveLength(
-      boundParent && reliability === "guaranteed" ? 1 : 0,
+    expect(r.materialized.candidates.map((entry) => entry.candidate.actionId)).toEqual(
+      boundParent && reliability === "guaranteed" ? [credit.actionId] : [],
     );
     if (boundParent && reliability === "guaranteed") {
       const applied = applyNativeAuditAction(

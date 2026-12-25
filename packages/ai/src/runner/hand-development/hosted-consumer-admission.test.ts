@@ -60,15 +60,13 @@ describe("hosted economy consumer admission", () => {
           ownerModuleId: "runner.develop_board_and_hand",
         }),
       );
-      expect(decision.evidence).toContain("plan_first_runtime:true");
-      expect(
-        decision.evidence!.some((entry) => entry.startsWith("plan_step_id:")),
-      ).toBe(true);
-      expect(
-        decision.evidence!.some((entry) =>
-          entry.startsWith("plan_scheduler:route:"),
-        ),
-      ).toBe(true);
+      const plan = decision.decisionDebug!.planFirstDecision!;
+      expect(plan.route).toMatchObject({
+        actionId: decision.actionId,
+        stateVersion: input.playerView.stateVersion,
+        planInstanceId: plan.leafExecutorInstanceId,
+        stepId: plan.selectedStep!.stepId,
+      });
     },
   );
 });

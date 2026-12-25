@@ -43,7 +43,17 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
     candidates = [
       { actionId: currentOffer(input, "resolve_choice").actionId, semanticActionType: "choice.resolve" },
     ] as ActionSemanticCandidate[];
-    expect(Object.values(native.validation)).toEqual(Array(9).fill(true));
+    expect(native.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     restoreAiRuntimeCheckpoint(
       input,
       native.input.ownDeckSnapshot.deckSnapshotId,
@@ -104,6 +114,7 @@ describe("Corp plan-bound rez-or-trash ICE choice", () => {
     const decision = chooseAiAction(input);
     expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
     expect(decision.selectedChoices).toMatchObject({
+      choiceId: input.playerView.pendingChoice!.choiceId,
       selectedOptionIds: ["trash_ice"],
     });
     expect(

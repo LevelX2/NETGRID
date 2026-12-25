@@ -54,12 +54,17 @@ function parent(): RunnerRemoteContestSignal {
 describe("bank funding revalidation at the actual run-owner boundary", () => {
   it("preserves the exact positive parent waiting for funding without altering the prospective signal", () => {
     const original = bank();
+    const expectedFunding = structuredClone(original.runFunding!);
     expect(
       reconcileRunnerCreditBankRunFunding([original], 324, {
         centralPressure: [],
         remoteContests: [parent()],
       })[0],
-    ).toBe(original);
+    ).toMatchObject({
+      bankId: "bank-1", phase: "cash_out", actionIds: ["withdraw-1"],
+      priorityClass: "P2", value: 1209, currentStoredCredits: 9, estimatedPayout: 9,
+      runFunding: expectedFunding,
+    });
   });
 
   it.each([
@@ -119,7 +124,10 @@ describe("bank funding revalidation at the actual run-owner boundary", () => {
         centralPressure: [],
         remoteContests: [],
       })[0],
-    ).toBe(original);
+    ).toMatchObject({
+      bankId: "bank-1", phase: "build", actionIds: ["withdraw-1"],
+      priorityClass: "P2", value: 1209, currentStoredCredits: 9, estimatedPayout: 9,
+    });
   });
 
   it("also requires the exact current central parent and need", () => {
@@ -138,12 +146,17 @@ describe("bank funding revalidation at the actual run-owner boundary", () => {
       evidenceCode: "central_funding",
       supportNeedId: "run-support:central:hq",
     };
+    const expectedFunding = structuredClone(original.runFunding!);
     expect(
       reconcileRunnerCreditBankRunFunding([original], 324, {
         centralPressure: [central],
         remoteContests: [],
       })[0],
-    ).toBe(original);
+    ).toMatchObject({
+      bankId: "bank-1", phase: "cash_out", actionIds: ["withdraw-1"],
+      priorityClass: "P2", value: 1209, currentStoredCredits: 9, estimatedPayout: 9,
+      runFunding: expectedFunding,
+    });
     central.pressureId = "central:rd";
     expect(
       reconcileRunnerCreditBankRunFunding([original], 324, {

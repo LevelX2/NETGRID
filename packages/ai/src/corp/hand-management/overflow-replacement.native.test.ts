@@ -8,6 +8,7 @@ import {
   apply,
 } from "../../../../../tests/maintenance-window/final-support/fixture";
 import { candidates } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import { assertReplay } from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { corpHqOverflowCandidateIsExactCurrentConversion } from "./hand-overflow";
 
@@ -47,14 +48,24 @@ it.each([134, 116])("does not claim the replacement of asset %i merely to shrink
   expect(validateGameState(state).ok).toBe(true);
   const input = nativeInput(state, "corp");
   const offers = candidates(input);
-  const install = (server: string) => {
+  for (const server of ["r2", "r1", "r3"]) {
     const legal = getLegalActions(state, "corp").find(
       (a) => a.source === copy && a.type === "install_card" && a.payload?.serverId === server,
     )!;
-    const offer = offers.find((c) => c.actionId === legal.actionId)!;
-    return corpHqOverflowCandidateIsExactCurrentConversion(input, offer);
-  };
-  expect(install("r2")).toBe(true);
-  expect(install("r1")).toBe(false);
-  expect(install("r3")).toBe(false);
+    const candidate = offers.find((c) => c.actionId === legal.actionId)!;
+    const formerRoot = state.corp.servers.find((entry) => entry.id === server)!.root;
+    expect(corpHqOverflowCandidateIsExactCurrentConversion(input, candidate)).toBe(
+      server === "r2",
+    );
+    // Separate native counterfactual branches: every legal installation
+    // removes a card from HQ; replacement also loses the existing asset.
+    const installed = apply(state, legal);
+    expect(installed.corp.hq).not.toContain(copy);
+    expect(installed.corp.hq).toHaveLength(state.corp.hq.length - 1);
+    expect(installed.corp.servers.find((entry) => entry.id === server)!.root).toContain(copy);
+    for (const former of formerRoot) {
+      expect(installed.corp.archives).toContain(former);
+    }
+    assertReplay(state, installed);
+  }
 });

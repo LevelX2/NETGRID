@@ -196,7 +196,24 @@ it.each([1, 2])(
     const actual = getPlayerView(applied.state, "runner").run!.encounteredIce!
       .effectiveRunQuote!;
     if (!q.complete) throw Error("Missing complete native quote");
-    expect(actual).toEqual(q.after);
+    expect(actual.iceInstanceId).toBe(f.ice);
+    expect(q.after.iceInstanceId).toBe(f.ice);
+    expect(actual).toMatchObject({
+      iceDefinitionId: q.after.iceDefinitionId,
+      effectiveStrength: q.after.effectiveStrength,
+      encounterStrength: q.after.encounterStrength,
+    });
+    const stoppingFacts = (runQuote: typeof actual) =>
+      runQuote.subroutines.map(
+        ({
+          id, type, amount, sourceDefinitionId, dynamicSourceKind,
+          additionalBreakCost, runnerBreakProhibited,
+        }) => ({
+          id, type, amount, sourceDefinitionId, dynamicSourceKind,
+          additionalBreakCost, runnerBreakProhibited,
+        }),
+      );
+    expect(stoppingFacts(actual)).toEqual(stoppingFacts(q.after));
     expect(
       actual.subroutines.filter((s) => s.type === "end_the_run"),
     ).toHaveLength(1 + copies);

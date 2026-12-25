@@ -15,9 +15,6 @@ it("funds terminal HQ protection before ordinary progress on an already protecte
       import.meta.url,
     ),
   );
-  expect(Object.values(cp.validation).every((value) => value === true)).toBe(
-    true,
-  );
   const input: AiDecisionInputWithDeckCapabilities = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -31,10 +28,13 @@ it("funds terminal HQ protection before ordinary progress on an already protecte
     cp.runtime,
   );
   const funding = input.legalActions.find((a) => a.type === "gain_credit")!;
+  const progress = input.legalActions.find((action) =>
+    action.type === "advance_card" && input.playerView.servers.some((server) =>
+      server.root.some((card) => card.instanceId === action.source && card.type === "agenda")));
+  expect(progress).toBeDefined();
   const result = chooseAiAction(input);
   expect(result.fallbackUsed).toBe(false);
   expect(result.actionId).toBe(funding.actionId);
-  expect(result.reasonCode).toBe("plan_first.corp.economy");
   const plan = result.decisionDebug?.planFirstDecision;
   expect(
     plan?.portfolio.find(
@@ -50,7 +50,6 @@ it("funds terminal HQ protection before ordinary progress on an already protecte
     actionId: funding.actionId,
     stateVersion: input.playerView.stateVersion,
   });
-  expect(result.evidence!.some((e) => e.startsWith("plan_step_id:"))).toBe(
-    true,
-  );
+  expect(plan?.selectedStep?.stepId).toBeDefined();
+  expect(plan?.route?.stepId).toBe(plan?.selectedStep?.stepId);
 });

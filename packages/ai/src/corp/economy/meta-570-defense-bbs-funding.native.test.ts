@@ -116,13 +116,20 @@ it("funds the native next-runner HQ reserve through free setup without delaying 
   expect(first.root.instanceId).toBe(signal.parentPlanInstanceId);
   expect(first.action.type).toBe("install_card");
   expect(first.action.source).toBe(preparation.sourceInstanceId);
-  expect(p.state.cardInstances[first.action.source]!.definitionId).toBe(
-    preparation.sourceDefinitionId,
-  );
+  // Printed BBS #521: free rez, 16 hosted, 2 credits per one-click withdrawal.
+  expect(p.state.cardInstances[first.action.source]!.definitionId).toBe(521);
+  expect(preparation).toMatchObject({
+    sourceDefinitionId: 521, poolCreditsOnRez: 16,
+    payoutCredits: 2, payoutClicks: 1, currentPayoutExecutions: 2,
+    projectedCurrentCredits: 4,
+  });
   expect(
     preparation.setupClicks + Math.ceil(signal.gap / preparation.payoutCredits),
   ).toBeLessThanOrEqual(signal.gap);
   let current = applyScoreCheckpointDecision(p.state, first.decision);
+  expect(current.corp.credits).toBe(p.state.corp.credits);
+  expect(current.corp.clicks).toBe(p.state.corp.clicks - 1);
+  expect(current.cardInstances[preparation.sourceInstanceId]!.counters?.bit ?? 0).toBe(0);
   const rezInput = fresh(current, p.input);
   const rez = scoreCheckpointDecision(rezInput);
   expect(rez.action).toMatchObject({
@@ -130,11 +137,14 @@ it("funds the native next-runner HQ reserve through free setup without delaying 
     source: preparation.sourceInstanceId,
   });
   expect(rez.root.instanceId).toBe(first.root.instanceId);
+  const beforeRez = current;
   current = applyScoreCheckpointDecision(current, rez.decision);
+  expect(current.corp.credits).toBe(beforeRez.corp.credits);
+  expect(current.corp.clicks).toBe(beforeRez.corp.clicks);
   const pool = () =>
     current.cardInstances[preparation.sourceInstanceId]!.counters?.bit ?? 0;
-  expect(pool()).toBe(preparation.poolCreditsOnRez);
-  for (let payout = 0; payout < preparation.currentPayoutExecutions; payout++) {
+  expect(pool()).toBe(16);
+  for (let payout = 0; payout < 2; payout++) {
     const input = fresh(current, p.input);
     const next = scoreCheckpointDecision(input);
     expect(next.action).toMatchObject({
@@ -145,21 +155,18 @@ it("funds the native next-runner HQ reserve through free setup without delaying 
     const before = current;
     current = applyScoreCheckpointDecision(current, next.decision);
     expect(current.corp.credits - before.corp.credits).toBe(
-      preparation.payoutCredits,
+      2,
     );
-    expect(current.corp.clicks).toBe(
-      before.corp.clicks - preparation.payoutClicks,
-    );
+    expect(current.corp.clicks).toBe(before.corp.clicks - 1);
+    expect(pool()).toBe(16 - 2 * (payout + 1));
   }
   expect(current.corp.credits).toBe(
-    p.state.corp.credits + preparation.projectedCurrentCredits,
+    p.state.corp.credits + 4,
   );
   expect(current.corp.credits).toBeGreaterThanOrEqual(
     signal.incrementalDefenseReserve!.targetCredits,
   );
-  expect(pool()).toBe(
-    preparation.poolCreditsOnRez - preparation.projectedCurrentCredits,
-  );
+  expect(pool()).toBe(12);
   expect(current.corp.clicks).toBe(0);
   expect(getPlayerView(current, "corp").own.agendaPoints).toBe(
     p.input.playerView.own.agendaPoints,

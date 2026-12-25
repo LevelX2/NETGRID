@@ -1,5 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import { getPlayerView } from "@netgrid/engine";
+import type { VisibleEffectiveIceRunQuote } from "@netgrid/shared";
 import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
 import { conditionalRigProjectionFixture } from "../../../../engine/src/test-fixtures/conditional-rig-projection-fixture";
 import {
@@ -11,6 +12,28 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { exactCurrentRunFollowupStoppingRez } from "./corp-defense-score-reserve";
 
 afterEach(resetResidentPlanPortfolioMemory);
+
+function stoppingSubroutines(quote: VisibleEffectiveIceRunQuote) {
+  return quote.subroutines.map(
+    ({ id, type, additionalBreakCost, runnerBreakProhibited }) => ({
+      id,
+      type,
+      additionalBreakCost,
+      runnerBreakProhibited,
+    }),
+  );
+}
+
+function strengthContributions(quote: VisibleEffectiveIceRunQuote) {
+  return quote.conditionalIcebreakerStrength!.contributions.map(
+    ({ sourceCardInstanceId, targetCardInstanceId, amount }) => ({
+      sourceCardInstanceId,
+      targetCardInstanceId,
+      amount,
+    }),
+  );
+}
+
 it("keeps the native off-fort rez facts while another fort is under attack", () => {
   let { state, iceId } = conditionalRigProjectionFixture(1, 1, false);
   state.cardInstances[iceId]!.rezzed = false;
@@ -45,9 +68,11 @@ it("keeps the native off-fort rez facts while another fort is under attack", () 
   expect(actual.encounterStrength).toBe(
     before.effectiveRunQuote.encounterStrength,
   );
-  expect(actual.subroutines).toEqual(before.effectiveRunQuote.subroutines);
-  expect(actual.conditionalIcebreakerStrength!.contributions).toEqual(
-    before.effectiveRunQuote.conditionalIcebreakerStrength!.contributions,
+  expect(stoppingSubroutines(actual)).toEqual(
+    stoppingSubroutines(before.effectiveRunQuote),
+  );
+  expect(strengthContributions(actual)).toEqual(
+    strengthContributions(before.effectiveRunQuote),
   );
 });
 
@@ -121,9 +146,11 @@ it("matches the actual inner encounter after declining the outer rez", () => {
   expect(actual.encounterStrength).toBe(
     predicted.effectiveRunQuote.encounterStrength,
   );
-  expect(actual.subroutines).toEqual(predicted.effectiveRunQuote.subroutines);
-  expect(actual.conditionalIcebreakerStrength!.contributions).toEqual(
-    predicted.effectiveRunQuote.conditionalIcebreakerStrength!.contributions,
+  expect(stoppingSubroutines(actual)).toEqual(
+    stoppingSubroutines(predicted.effectiveRunQuote),
+  );
+  expect(strengthContributions(actual)).toEqual(
+    strengthContributions(predicted.effectiveRunQuote),
   );
 });
 it("does not promote a declined-outer quote to a simultaneous rez composition", () => {

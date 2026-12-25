@@ -23,7 +23,7 @@ import {
 import { createRemote } from "../../../../engine/src/game/state/zone-mutation";
 import { toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
-import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import type { GameState } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
 
@@ -56,8 +56,8 @@ it("binds typed conditional income through the generator and common semantics", 
     }),
   );
   expect(
-    buildActionCardSemanticProfilesByDefinitionId()[CARD]!.functionalEffects,
-  ).toEqual(h.effects);
+    corpUnsuccessfulRunIncomeProfile(CARD),
+  ).toMatchObject({ credits: 2, limit: "first_per_fort_per_runner_turn" });
 });
 it("chooses native funded installation and rez at a defended fort, then earns only at run end", () => {
   let state = base();
@@ -90,6 +90,14 @@ it("chooses native funded installation and rez at a defended fort, then earns on
   expect(second.a.costs).toEqual([{ credits: sourceRezCost }]);
   expect(second.after.corp.credits).toBe(8 - sourceRezCost);
   state = toRunnerTurnFromCorpMain(second.after);
+  expect(state.corp.credits).toBe(8 - sourceRezCost);
+  expect(state.cardInstances[source]!.rezzed).toBe(true);
+  const started = apply(
+    structuredClone(state),
+    offer(state, "runner", (a) => a.type === "start_run" && a.payload?.serverId === fort),
+  );
+  expect(started.run?.attackedServerId).toBe(fort);
+  expect(started.corp.credits).toBe(8 - sourceRezCost);
   state = run(state, fort);
   expect(state.corp.credits).toBe(8 - sourceRezCost + 2);
   assertReplay(initial, state);

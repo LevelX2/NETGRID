@@ -209,8 +209,8 @@ it("uses the paid action natively after accessing an unaffordable Fetal AI in Ar
   expect(payout.action).toMatchObject({
     type: "activated_card_ability",
     source: f.sources[0],
-    costs: [{ clicks: 1 }],
   });
+  expect(payout.action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(1);
   const paid = advance(
     declined,
     payout.action,

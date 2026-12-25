@@ -87,15 +87,18 @@ it("natively chooses the lethal operation, pays three credits and selects two ex
   expect(offered.corp.credits).toBe(0);
   const targets = corpAi(offered);
   const selected = targets.choices?.selectedOptionIds;
-  expect(Array.isArray(selected) && selected.length).toBe(2);
+  if (!Array.isArray(selected) || !selected.every((id): id is string => typeof id === "string"))
+    throw Error("missing native Cybernetics selection");
+  expect(selected).toHaveLength(2);
+  expect(targets.choices?.choiceId).toBe(offered.pendingChoice!.choiceId);
+  const pickedOptions = selected.map(id => offered.pendingChoice!.options.find(o => o.id === id)!);
+  const ids = pickedOptions.map(o => o.value);
+  expect(new Set(ids).size).toBe(2);
+  expect(ids.every(id => f.targets.includes(String(id)))).toBe(true);
   const result = play(offered, targets.action, targets.choices);
   expect(result.winner).toBe("corp");
   expect(result.runner.rig.hardware).toContain(f.ordinary);
-  const ids = f.targets.filter(
-    (id) => Array.isArray(selected) && selected.includes(`target_${id}`),
-  );
-  expect(ids).toHaveLength(2);
-  expect(ids.every((id) => result.runner.heap.includes(id))).toBe(true);
+  expect(ids.every((id) => result.runner.heap.includes(String(id)))).toBe(true);
   expect(result.eventLog.at(-1)?.publicPayload).toMatchObject({
     damageAmount: 2,
     corpHardwareDamageTrashedCount: 2,
@@ -106,7 +109,7 @@ it("natively chooses the lethal operation, pays three credits and selects two ex
   )!;
   const alternate = play(offered, targets.action, {
     choiceId: offered.pendingChoice!.choiceId,
-    selectedOptionIds: [`target_${ids[0]}`, almost.id],
+    selectedOptionIds: [pickedOptions[0]!.id, almost.id],
   });
   expect(alternate.winner).toBe("corp");
   expect(alternate.runner.heap).toContain(almost.value);

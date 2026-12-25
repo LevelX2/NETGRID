@@ -1,3 +1,6 @@
+import { getLegalActions } from "@netgrid/engine";
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
+import { apply, toRunnerTurnFromCorpMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { afterEach, describe, expect, it } from "vitest";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -66,27 +69,24 @@ describe("counter-bank preparation preserves current Defense funding", () => {
       .flatMap((s) => s.root)
       .find((c) => c.instanceId === action.source)!;
     expect(bank.counterBankPreparationQuote).toBeDefined();
+    expect(bank.definitionId).toBe(559);
     expect(root.moduleId).toBe("corp.defend_servers");
     expect(executor.moduleId).toBe("corp.economy");
     expect(executor.parentInstanceId).toBe(root.instanceId);
     expect(action).toMatchObject({
       type: "activated_card_ability",
       payload: {
-        cardImplementationAdvancementCounterCost:
-          bank.counterBankPreparationQuote!.cashout.advancementCounterCost,
-        gainCreditsAmount: bank.counterBankPreparationQuote!.cashout.creditGain,
+        cardImplementationAdvancementCounterCost: 1,
+        gainCreditsAmount: 1,
       },
     });
     expect(actionClickCost(action)).toBe(0);
     const after = applyScoreCheckpointDecision(state, decision);
     expect(after.corp.credits).toBe(
-      state.corp.credits +
-        bank.counterBankPreparationQuote!.cashout.creditGain -
-        actionCreditCost(action),
+      state.corp.credits + 1,
     );
     expect(after.cardInstances[bank.instanceId]!.advancementCounters).toBe(
-      bank.advancementCounters! -
-        bank.counterBankPreparationQuote!.cashout.advancementCounterCost,
+      bank.advancementCounters! - 1,
     );
     const next = buildAiDecisionInput(after, "corp", {
       ownDeckSnapshot: input.ownDeckSnapshot!,
@@ -110,7 +110,27 @@ describe("counter-bank preparation preserves current Defense funding", () => {
       expect(ice.effectiveRezCostQuote?.expiresAtStateVersion).toBe(
         after.stateVersion,
       );
-    expectScoreCheckpointReplay(state, after);
+    // Independent printed Fire Wall price and actual native Rez at R&D.
+    const fireWall = newlyFunded.find((ice) => ice.definitionId === 457)!;
+    const cost = printedRez(457);
+    const quote = fireWall.effectiveRezCostQuote;
+    if (!quote?.complete) throw Error("Missing funded native Rez quote");
+    expect(quote.finalCredits).toBe(cost);
+    const approach = (s: typeof state) => apply(
+      toRunnerTurnFromCorpMain(s), "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    );
+    const unfunded = approach(state);
+    expect(getLegalActions(unfunded, "corp").some(
+      (a) => a.type === "rez_ice" && a.source === fireWall.instanceId,
+    )).toBe(false);
+    const funded = approach(after);
+    const rezzed = apply(funded, "corp",
+      (a) => a.type === "rez_ice" && a.source === fireWall.instanceId,
+    );
+    expect(rezzed.cardInstances[fireWall.instanceId]!.rezzed).toBe(true);
+    expect(rezzed.corp.credits).toBe(funded.corp.credits - cost);
+    expectScoreCheckpointReplay(state, rezzed);
   });
 
   it("does not immediately spend the funded fifth credit buying the same counter back", () => {

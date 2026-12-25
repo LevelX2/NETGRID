@@ -176,8 +176,11 @@ it("the Corp ambush owner binds RIP Database's mandatory public ICEbreaker choic
   expect(result.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
     "corp.ambush_and_bluff",
   );
+  const selection = result.selectedChoices;
+  expect(selection?.choiceId).toBe(access.pendingChoice!.choiceId);
+  expect(selection?.selectedOptionIds).toHaveLength(1);
   const option = access.pendingChoice?.options.find((o) =>
-    JSON.stringify(result.selectedChoices).includes(o.id),
+    Array.isArray(selection?.selectedOptionIds) && selection.selectedOptionIds[0] === o.id,
   );
   expect([breaker, second]).toContain(option?.value);
   expect(option).toBeDefined();

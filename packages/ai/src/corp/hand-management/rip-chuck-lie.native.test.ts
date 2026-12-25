@@ -1,4 +1,4 @@
-import { getPlayerView, getLegalActions } from "@netgrid/engine";
+import { applyAction, getPlayerView, getLegalActions } from "@netgrid/engine";
 import { expect, it } from "vitest";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -32,10 +32,24 @@ it("keeps an agenda private and runs both the chosen disclosure and an agenda-re
   )
     throw Error("Chuck AI selection missing");
   expect(selections).toHaveLength(2);
-  expect(selections).not.toContain(`card_${f.hiddenAgenda}`);
-  const selected = applyChoices(next, "corp", selections);
+  const hiddenOption = next.pendingChoice!.options.find(
+    (o) => o.value === f.hiddenAgenda,
+  )!;
+  expect(selections).not.toContain(hiddenOption.id);
+  expect(d.selectedChoices?.choiceId).toBe(next.pendingChoice!.choiceId);
+  expect(getLegalActions(next, "corp").find((a) => a.actionId === d.actionId)?.type)
+    .toBe("resolve_choice");
+  const result = applyAction(next, {
+    matchId: next.matchId,
+    side: "corp",
+    actionId: d.actionId!,
+    clientKnownStateVersion: next.stateVersion,
+    selectedChoices: d.selectedChoices!,
+  });
+  if (!result.ok) throw Error(result.error.message);
+  const selected = result.state;
   const alt = applyChoices(next, "corp", [
-    `card_${f.hiddenAgenda}`,
+    hiddenOption.id,
     selections[0]!,
   ]);
   expect(
@@ -66,7 +80,14 @@ it("keeps an agenda private and runs both the chosen disclosure and an agenda-re
       (a) => a.actionId === runner.actionId,
     )?.type,
   ).toBe("resolve_choice");
-  expect(
-    applyChoices(selected, "runner", ["done"]).pendingChoice,
-  ).toBeUndefined();
+  expect(runner.selectedChoices?.choiceId).toBe(selected.pendingChoice!.choiceId);
+  const finished = applyAction(selected, {
+    matchId: selected.matchId,
+    side: "runner",
+    actionId: runner.actionId!,
+    clientKnownStateVersion: selected.stateVersion,
+    selectedChoices: runner.selectedChoices!,
+  });
+  if (!finished.ok) throw Error(finished.error.message);
+  expect(finished.state.pendingChoice).toBeUndefined();
 });

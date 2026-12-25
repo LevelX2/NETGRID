@@ -84,7 +84,7 @@ it("binds the exact native obligation conversion cost and credit horizon before 
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(action.actionId);
   expect(decision.fallbackUsed).toBe(false);
-  expect(decision.evidence).toContain(`plan_step_id:${obligationScorePlanId}:convert_agenda`);
+  expect(decision.decisionDebug?.planFirstDecision?.selectedStep?.stepId).toBe(`${obligationScorePlanId}:convert_agenda`);
   expect(signalFor(input)).toMatchObject({ sameTurnConversionProof: "engine_quoted_path",
     sameTurnConversionResourceCost: { stateVersion: input.playerView.stateVersion, credits: 12, clicks: 1 },
     sameTurnConversionCreditHorizon: { stateVersion: input.playerView.stateVersion, creditsBeforeScorePayout: 5 } });
@@ -107,7 +107,11 @@ it("admits the same repayment exactly at the reserve boundary and preserves nati
   const decision = chooseAiAction(input);
   const action = input.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(action.payload?.obligationDebtAbility).toBe("remove_obligation");
+  expect(state.activeObligationDebtCount).toBeGreaterThan(0);
   const end = apply(state, action);
+  expect(end.activeObligationDebtCount).toBe(state.activeObligationDebtCount! - 1);
+  expect(end.corp.clicks).toBe(state.corp.clicks - 1);
+  expect(end.corpBonusAgendaPoints).toBe((state.corpBonusAgendaPoints ?? 0) + 1);
   expect(end.corp.credits).toBe(5);
   expect(getPlayerView(end, "corp").own.agendaPoints).toBe(4);
 });
@@ -117,13 +121,13 @@ it("funds one missing reserve credit under the same score parent before native r
   const firstInput = inputFor(state), first = chooseAiAction(firstInput);
   const gain = firstInput.legalActions.find((a) => a.actionId === first.actionId)!;
   expect(gain.type).toBe("gain_credit");
-  expect(first.evidence).toContain(`plan_first_root:${obligationScorePlanId}`);
+  expect(first.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(obligationScorePlanId);
   expect(signalFor(firstInput)).toMatchObject({ feasible: true, fundingGap: 1 });
   state = apply(state, gain);
   const nextInput = inputFor(state), next = chooseAiAction(nextInput);
   const removal = nextInput.legalActions.find((a) => a.actionId === next.actionId)!;
   expect(removal.payload?.obligationDebtAbility).toBe("remove_obligation");
-  expect(next.evidence).toContain(`plan_first_root:${obligationScorePlanId}`);
+  expect(next.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(obligationScorePlanId);
   state = apply(state, removal);
   expect(state.corp.credits).toBe(5);
   expect(getPlayerView(state, "corp").own.agendaPoints).toBe(4);
@@ -131,7 +135,7 @@ it("funds one missing reserve credit under the same score parent before native r
 
 it("keeps a native terminal obligation conversion at P1 even below the reserve", () => {
   const state = fixture(16, 1, true), input = inputFor(state), decision = chooseAiAction(input);
-  expect(decision.evidence).toContain("plan_priority_class:P1");
+  expect(decision.decisionDebug?.planFirstDecision?.priority?.effectiveClass).toBe("P1");
   const action = input.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(action.payload?.obligationDebtAbility).toBe("remove_obligation");
   const end = apply(state, action);

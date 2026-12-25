@@ -82,9 +82,9 @@ it.each([4, 3])(
           pick.action.payload?.runnerAbility === ninjaTrash &&
           branch === "best"
         ) {
-          expect(pick.action.costs[1]?.trashInstalledCardId).toBe(
-            f.stealthSources[1],
-          );
+          expect(pick.action.costs.flatMap((cost) =>
+            cost.trashInstalledCardId ? [cost.trashInstalledCardId] : [],
+          )).toEqual([f.stealthSources[1]]);
           branchAtChoice = next;
         }
         next = play(next, pick.action.actionId, pick.choices);
@@ -120,7 +120,7 @@ it.each([4, 3])(
       ).input.legalActions.find(
         (a) =>
           a.payload?.runnerAbility === ninjaTrash &&
-          a.costs[1]?.trashInstalledCardId === f.stealthSources[0],
+          a.costs.some((cost) => cost.trashInstalledCardId === f.stealthSources[0]),
       )!;
       const alternatePrice = finish(
         branchAtChoice!,

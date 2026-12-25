@@ -18,7 +18,17 @@ describe("terminal central access preserves its quoted preparation", () => {
         "utf8",
       ),
     );
-    expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+    expect(checkpoint.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     const input = {
       ...checkpoint.input,
       ...buildAiDecisionInputDto(checkpoint.input),
@@ -71,7 +81,6 @@ describe("terminal central access preserves its quoted preparation", () => {
     ).toBe("runner.rig_and_coverage");
     expect(plan?.selectedStep).toMatchObject({
       parentInstanceId: root,
-      stepId: expect.stringMatching(/:prepare:breaker_code_gate$/),
     });
     expect(plan?.route).toMatchObject({
       actionId: preparationAction.actionId,

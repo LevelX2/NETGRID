@@ -245,7 +245,9 @@ describe("decision-local Corp punish route quote input", () => {
       operation("scorched", SCORCHED),
     ];
 
-    expect(buildBoundedCorpPunishRouteRequests(input)).toEqual([
+    const requests = buildBoundedCorpPunishRouteRequests(input);
+    expect(requests).toHaveLength(2);
+    expect(requests).toEqual(expect.arrayContaining([
       expect.objectContaining({
         steps: [
           expect.objectContaining({
@@ -271,7 +273,7 @@ describe("decision-local Corp punish route quote input", () => {
           }),
         ],
       }),
-    ]);
+    ]));
   });
 
   it("binds Manhunt's trace-margin tag head to the punish owner", () => {
@@ -281,7 +283,9 @@ describe("decision-local Corp punish route quote input", () => {
       operation("scorched", SCORCHED),
     ];
 
-    expect(buildBoundedCorpPunishRouteRequests(input)).toEqual([
+    const requests = buildBoundedCorpPunishRouteRequests(input);
+    expect(requests).toHaveLength(2);
+    expect(requests).toEqual(expect.arrayContaining([
       expect.objectContaining({
         steps: [
           expect.objectContaining({
@@ -307,7 +311,7 @@ describe("decision-local Corp punish route quote input", () => {
           }),
         ],
       }),
-    ]);
+    ]));
   });
 
   it("deterministically caps expanded visible combinations at eight routes and six steps", () => {
@@ -340,10 +344,10 @@ describe("decision-local Corp punish route quote input", () => {
     expect(first).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          steps: [expect.objectContaining({ kind: "other_punish" })],
+          steps: [expect.objectContaining({ kind: "other_punish", sourceCardInstanceId: "closed-accounts" })],
         }),
         expect.objectContaining({
-          steps: [expect.objectContaining({ kind: "hardware_trash" })],
+          steps: [expect.objectContaining({ kind: "hardware_trash", sourceCardInstanceId: "power-grid" })],
         }),
         expect.objectContaining({
           steps: [
@@ -366,10 +370,10 @@ describe("decision-local Corp punish route quote input", () => {
     expect(requests).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          steps: [expect.objectContaining({ kind: "tag" })],
+          steps: [expect.objectContaining({ kind: "tag", sourceCardInstanceId: "data-sifters" })],
         }),
         expect.objectContaining({
-          steps: [expect.objectContaining({ kind: "meat_damage" })],
+          steps: [expect.objectContaining({ kind: "meat_damage", sourceCardInstanceId: "scorched" })],
         }),
       ]),
     );
@@ -520,13 +524,15 @@ describe("decision-local Corp punish route quote input", () => {
     });
     expect(
       quoted.playerView.corpPunishRouteQuoteSet?.routes.some(
-        (route) => route.complete,
+        (route) => route.complete && route.steps.some(step => step.sourceCardInstanceId === "scorched"),
       ),
     ).toBe(true);
     expect(
       quoted.playerView.corpPunishRouteQuoteSet?.routes.some(
         (route) =>
           route.complete === false &&
+          route.requestEcho.steps.some(step => step.sourceCardInstanceId === "punitive") &&
+          route.requestEcho.steps.every(step => step.sourceCardInstanceId !== "scorched") &&
           route.incompleteReasons.includes("source_condition_unsatisfied"),
       ),
     ).toBe(true);
@@ -649,16 +655,18 @@ describe("decision-local Corp punish route quote input", () => {
       });
 
       expect(first.actionId).toBe("play-data-sifters");
-      expect(second).toEqual(first);
+      expect(second.actionId).toBe(first.actionId);
       expect(first.fallbackUsed).toBe(false);
-      expect(
-        expectedRoutes.some(
-          (route) =>
-            first.evidence?.includes(
-              `plan_assessment_evidence:corp_punish_route_selected:${route.routeId}`,
-            ) === true,
-        ),
-      ).toBe(true);
+      expect(second.fallbackUsed).toBe(false);
+      const selectedRoute = expectedRoutes.find(
+        (route) => first.evidence?.includes(
+          `plan_assessment_evidence:corp_punish_route_selected:${route.routeId}`,
+        ) === true,
+      );
+      expect(selectedRoute).toBeDefined();
+      expect(second.evidence).toContain(
+        `plan_assessment_evidence:corp_punish_route_selected:${selectedRoute!.routeId}`,
+      );
       expect(input).toEqual(before);
       expect(input.playerView.corpPunishRouteQuoteSet).toBeUndefined();
     },

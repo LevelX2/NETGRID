@@ -126,8 +126,8 @@ function play(seed?: string) {
       expect(action.payload?.subroutineIndex).toBe(stopIndex);
       expect(state.run?.encounteredIceId).toBe(rescue.targetIceInstanceId);
       expect(plan.rootPlanInstanceId).toBe(rootId);
-      expect(JSON.stringify(decision.decisionDebug)).toContain(
-        "runner_bound_terminal_random_break_last_chance",
+      expect(plan.assessmentEvidenceCodes).toContain(
+        "plan_action_assessment_evidence:runner_bound_terminal_random_break_last_chance",
       );
     }
     const command = {

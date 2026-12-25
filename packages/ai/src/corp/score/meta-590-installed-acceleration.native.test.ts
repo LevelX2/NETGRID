@@ -1,5 +1,6 @@
+import { printedPlay } from "../../test-fixtures/printed-card.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { getPlayerView } from "@netgrid/engine";
+import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { afterEach, expect, it } from "vitest";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -31,6 +32,7 @@ it("finishes the installed terminal-steal agenda before a speculative defense dr
   ).toBeGreaterThanOrEqual(input.playerView.agendaPointsToWin!);
   const first = scoreCheckpointDecision(input);
   expect(first.action.type).toBe("play_operation");
+  expect(initial.cardInstances[first.action.source]!.definitionId).toBe(516);
   expect(first.root.moduleId).toBe("corp.score_agenda");
   expect(first.root.moduleState).toMatchObject({
     signal: {
@@ -75,7 +77,16 @@ it("finishes the installed terminal-steal agenda before a speculative defense dr
       current = applyScoreCheckpointDecision(current, decision);
       expect(
         current.cardInstances[agenda.instanceId]!.advancementCounters,
-      ).toBeGreaterThan(advancementBefore);
+      ).toBe(advancementBefore + 2);
+      expect(current.corp.scoreArea).not.toContain(agenda.instanceId);
+      expect(current.corp.credits).toBe(initial.corp.credits - printedPlay(516));
+      expect(current.corp.clicks).toBe(1);
+      const short = structuredClone(current);
+      short.corp.credits = 0;
+      expect(getLegalActions(short, "corp").some((a) =>
+        a.source === agenda.instanceId &&
+        (a.type === "advance_card" || a.type === "score_agenda"),
+      )).toBe(false);
       actions.push(action.type);
       continue;
     }
@@ -97,6 +108,8 @@ it("finishes the installed terminal-steal agenda before a speculative defense dr
   );
   expect(current.runner.scoreArea).toEqual(initial.runner.scoreArea);
   expect(current.corp.clicks).toBe(0);
+  expect(current.corp.credits).toBe(initial.corp.credits - printedPlay(516) - 1);
+  expect(current.turnSerial).toBe(initial.turnSerial);
   expect(current.winner).toBeNull();
   expectScoreCheckpointReplay(initial, current);
 });

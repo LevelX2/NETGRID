@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import type { GameState } from "@netgrid/shared";
+import type { CorpIceReserveQuote, GameState } from "@netgrid/shared";
 import {
   applyAction,
   getLegalActions,
@@ -90,9 +90,9 @@ it.each([false, true])(
       source: f.source,
       payload: { targetCardId: f.target },
     });
-    expect(chosen.state.cardInstances[f.target]!.iceReserve).toEqual({
-      sourceCardId: f.source,
-    });
+    expect(chosen.state.cardInstances[f.target]!.iceReserve?.sourceCardId).toBe(
+      f.source,
+    );
     let state = approachIceReserve(chosen.state);
     chosen = choose(state);
     expect(chosen.action.type).toBe("resolve_choice");
@@ -119,11 +119,13 @@ it("natively declines affordable Minotaur without outer rezzed wall or code gate
   const action = getLegalActions(state, "corp").find(
     (a) => a.type === "resolve_choice",
   )!;
-  const quote = JSON.parse(String(action.payload?.corpIceReserveQuoteJson));
-  expect(quote.targets[0]).toMatchObject({ complete: true, installCredits: 0 });
-  expect(state.corp.credits).toBeGreaterThan(
-    quote.targets[0].conditionalCredits,
+  const quote: CorpIceReserveQuote = JSON.parse(
+    String(action.payload?.corpIceReserveQuoteJson),
   );
+  const target = quote.targets.find((option) => option.targetId === f.target);
+  expect(target).toMatchObject({ complete: true, installCredits: 0 });
+  if (!target?.complete) throw Error("Missing bound reserve target");
+  expect(state.corp.credits).toBeGreaterThan(target.conditionalCredits);
   const selected = choose(state);
   expect(selected.decision.selectedChoices?.selectedOptionIds).toEqual([
     "decline",
@@ -150,18 +152,25 @@ it("binds a positive current choice payment separately from the later rez", () =
   }
   state = approachIceReserve(prepareIceReserve(state, f.source, f.target));
   const selected = choose(state);
-  expect(selected.decision.selectedChoices?.selectedOptionIds).not.toEqual([
-    "decline",
+  const quote: CorpIceReserveQuote = JSON.parse(
+    String(selected.action.payload?.corpIceReserveQuoteJson),
+  );
+  const target = quote.targets.find((option) => option.targetId === f.target);
+  if (!target?.complete) throw Error("Missing bound reserve target");
+  expect(selected.decision.selectedChoices?.selectedOptionIds).toEqual([
+    target.optionId,
   ]);
   const candidate = buildActionSemanticCandidates({
     legalActions: selected.input.legalActions,
     observerSide: "corp",
     stateVersion: state.stateVersion,
-  })[0]!;
+  }).find((option) => option.actionId === selected.action.actionId)!;
   expect(boundCurrentStepProjection(selected.input, candidate)).toMatchObject({
     liquidCreditCost: 1,
     boundaryKind: "engine_continuation",
   });
   expect(state.corp.credits - selected.state.corp.credits).toBe(1);
+  expect(selected.state.corp.servers.find((server) => server.id === "hq")!.ice)
+    .toContain(f.target);
   expect(selected.state.cardInstances[f.target]!.rezzed).toBe(false);
 });

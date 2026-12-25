@@ -44,13 +44,7 @@ function ai(s: GameState) {
   expect(d).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   const selected = input.legalActions.find((a) => a.actionId === d.actionId)!;
   expect(selected).toBeDefined();
-  const other = d.decisionDebug?.actionAlternatives?.find(
-    (a) => !a.selected && !a.excluded,
-  );
-  return {
-    selected,
-    alternative: input.legalActions.find((a) => a.actionId === other?.actionId),
-  };
+  return { selected };
 }
 
 function apply(s: GameState, choice: LegalAction) {
@@ -95,12 +89,17 @@ it("chooses the no-click liquid credit rather than spending a click, then spends
   const result = apply(funds, rez);
   expect(result.cardInstances[target]!.rezzed).toBe(true);
   expect(result.corp.credits).toBe(0);
-  const alternate =
-    selected.alternative ??
-    getLegalActions(original, "corp").find((a) => a.type === "gain_credit")!;
+  // Compare the actual current basic +1 credit offer, not an arbitrary
+  // debug alternative that could be a different action with other costs.
+  const alternate = getLegalActions(original, "corp").find(
+    (a) => a.type === "gain_credit" && a.source === "basic_action",
+  )!;
+  expect(alternate).toBeDefined();
   const other = apply(original, alternate);
   expect(other.cardInstances[f.id]!.counters?.quality).toBe(1);
-  expect(other.corp.clicks <= original.corp.clicks).toBe(true);
+  expect(other.corp.credits).toBe(funds.corp.credits);
+  expect(other.corp.clicks).toBe(original.corp.clicks - 1);
+  expect(funds.corp.clicks).toBe(other.corp.clicks + 1);
   expect(
     replayEvents(installed, result.eventLog.slice(installed.eventLog.length))
       .actualFinalStateHash,

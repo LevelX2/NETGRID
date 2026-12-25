@@ -22,9 +22,9 @@ describe("exposed ICE at a bounded remote trash probe", () => {
     expect(capture.stateHash).toBe("fnv1a:6fe9c229");
     expect(root.accessCommitment?.trashBudget).toBe(4);
     expect(input.playerView.own.credits).toBe(9);
-    expect(input.legalActions.map((action) => action.type)).toEqual([
-      "trigger_ability",
+    expect(input.legalActions.map((action) => action.type).sort()).toEqual([
       "jack_out",
+      "trigger_ability",
     ]);
     expect(runnerExposedIceSafetyAssessment(input, root)?.evidenceCode).toBe(
       "runner_exposed_ice_trash_budget_unfunded:r1:2:4",

@@ -199,9 +199,12 @@ it("quotes the actual consuming ETR break and remaining cash loss, then reaches 
     cashCost: 3,
     liquidCreditsAfterPayment: 12,
   });
-  expect(payment?.rig.find((c) => c.definitionId === 660)?.maintenance).toBe(
-    true,
-  );
+  const source = f.state.runner.rig.programs.find(
+    (id) => f.state.cardInstances[id]?.definitionId === 660,
+  )!;
+  expect(f.etr!.source).toBe(source);
+  expect(f.etr!.costs.some((c) => c.maintenanceSourceCardId === source)).toBe(true);
+  expect(payment?.rig.find((c) => c.instanceId === source)?.maintenance).toBe(true);
   expect(hashState(f.state)).toBe(before);
   let state = step(f.state, f.etr!);
   expect(state.runner.credits).toBe(14);

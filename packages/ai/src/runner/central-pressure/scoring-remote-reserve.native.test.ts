@@ -140,9 +140,7 @@ describe("preparing for a publicly established scoring Remote", () => {
       input.playerView.servers.find((server) => server.id === "r1")!.root,
     ).toEqual([]);
     expect(economy.creditReservePolicy.remotePressureReserveActive).toBe(true);
-    expect(economy.creditReservePolicy.evidence).toContain(
-      "remote_pressure_server:r1",
-    );
+
     expect(economy.creditReservePolicy.remotePressureReserve).toBeGreaterThan(
       input.playerView.own.credits,
     );

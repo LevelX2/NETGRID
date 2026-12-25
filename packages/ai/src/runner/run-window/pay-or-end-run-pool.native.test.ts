@@ -8,6 +8,7 @@ import {
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { pureEndRunEncounterPayment } from "./run-window-pure-etr-economics";
 import { currentPayOrEndRunEncounterFacts } from "../../actions/current-pay-or-end-run-encounter-facts";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import {
@@ -131,6 +132,11 @@ it.each([
     const canPay = temporary + liquid > 0;
     expect(Boolean(payment)).toBe(canPay);
     if (payment) {
+      // Printed Lucidrine's pool is usable for this run, not liquid.
+      // Misleading Access Menus demands precisely one credit.
+      expect(initial.cardInstances[initial.run!.encounteredIceId!]!.definitionId).toBe(90);
+      const quote = pureEndRunEncounterPayment(input, payment)!;
+      expect(quote).toMatchObject({ cost: 1, cashCost: temporary > 0 ? 0 : 1, liquidCreditsAfterPayment: liquid - (temporary > 0 ? 0 : 1) });
       expect(payment.costs).toEqual([{ credits: 1 }]);
       expect(payment.payOrEndRunSubroutineIndexes).toEqual([0]);
       expect(currentPayOrEndRunEncounterFacts(input, payment)).toMatchObject({
@@ -187,7 +193,7 @@ it.each([
       expect(after.run?.runnerRunTemporaryCredits?.remaining).toBe(
         Math.max(0, temporary - 1),
       );
-      expect(after.runner.credits).toBe(0);
+      expect(after.runner.credits).toBe(liquid - (temporary > 0 ? 0 : 1));
     } else {
       expect(after.run).toBeUndefined();
     }

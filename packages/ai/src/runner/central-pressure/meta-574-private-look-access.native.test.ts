@@ -1,4 +1,6 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
+import { installedRunPayoffForTarget } from "../../run-target/payoffs";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
@@ -31,7 +33,7 @@ function fixture(name = "cp-meta574-private-look-mole.json") {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(f.validation);
   if (!f.input.ownDeckCapabilities)
     throw new Error("Missing native deck capability projection");
   f.input = currentRunnerResourceModel(f.input);
@@ -76,9 +78,10 @@ it("selects real hand and credit development instead of the falsely boosted info
   });
   expect(action).toMatchObject({
     type: "play_event",
-    costs: [{ clicks: 2, credits: 1 }],
     payload: { gainCreditsAmount: 4, drawCardsAmount: 2 },
   });
+  expect(action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(2);
+  expect(action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(1);
   expect(input.playerView.own.gripOrHq).toContainEqual(
     expect.objectContaining({ instanceId: action.source, definitionId: 46 }),
   );
@@ -189,18 +192,21 @@ it("does not treat an installed run-start ability as a passive bonus on another 
     input,
     deckCapabilities: input.ownDeckCapabilities!,
   }).find((t) => t.actionId === currentOffer(input, "start_run", "rd").actionId)!;
-  // The real Mole provides 90 immediate access value. Protocol grants no
-  // effect at all to this different LegalAction.
-  expect(direct.installedRunPayoff).toMatchObject({
-    immediateAccessValue: 90,
-    multiaccessAvailable: true,
-  });
-  expect(direct.installedRunPayoff.evidence).not.toContain(
-    "installed_run_payoff:rd:topdeck_info",
+  // The installed run-start source cannot lend its own access replacement
+  // to the ordinary run. Compare its passive contribution at the same budget.
+  const protocol = input.legalActions.find(
+    (a) => a.payload?.successfulRunAccessReplacement === "private_look_top_rd",
+  )!;
+  const withoutProtocol = structuredClone(input);
+  withoutProtocol.playerView.own.rig = withoutProtocol.playerView.own.rig!.filter(
+    (card) => card.instanceId !== protocol.source,
   );
-  expect(direct.installedRunPayoff.evidence).not.toContain(
-    "installed_run_payoff:rd:access_replacement",
+  const reference = installedRunPayoffForTarget(
+    withoutProtocol, "rd", direct.creditsAfterRun,
+    !!input.playerView.servers.find((server) => server.id === "rd")?.ice.length,
   );
+  expect(direct.installedRunPayoff.multiaccessAvailable).toBe(true);
+  expect(direct.installedRunPayoff.immediateAccessValue).toBe(reference.immediateAccessValue);
 });
 
 it("does not admit an eight-credit private look through its ordinary-access sibling", () => {
@@ -242,9 +248,7 @@ it("does not admit an eight-credit private look through its ordinary-access sibl
   ).signal;
   expect(signal.runActionIds).toContain(direct.actionId);
   expect(signal.runActionIds).not.toContain(look.actionId);
-  expect(signal.runActionExclusions[look.actionId]).toContain(
-    "runner_central_information_probe_known_path_not_admitted:rd",
-  );
+  expect(signal.runActionExclusions[look.actionId]?.length).toBeGreaterThan(0);
   expect(decision.actionId).not.toBe(look.actionId);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(

@@ -146,7 +146,29 @@ describe("Defense consumes fresh complete install-fort projections", () => {
       setup.source,
       setup.action,
     );
-    expect(ordered).toMatchObject({ knowledge: "known", improves: false });
+    expect(ordered).toMatchObject({
+      knowledge: "known", improves: false,
+      before: { accessStatus: "blocked" },
+      after: { accessStatus: "reachable" },
+    });
+    const boreas = setup.server.ice[0]!;
+    expect(boreas.definitionId).toBe(622);
+    expect(boreas.effectiveRunQuote?.effectiveStrength).toBe(4);
+    // Physically putting another ICE outside Boreas removes its positional
+    // bonus even before the new ICE is rezzed. Do not equate tax with a stop.
+    const transition = applyAction(setup.state, {
+      matchId: setup.state.matchId, side: "corp",
+      actionId: setup.action.actionId, clientKnownStateVersion: setup.state.stateVersion,
+    });
+    if (!transition.ok) throw Error(transition.error.message);
+    const actualHq = transition.state.corp.servers.find((fort) => fort.id === "hq")!.ice;
+    expect(actualHq).toEqual([boreas.instanceId, setup.source.instanceId]);
+    expect(transition.state.corp.credits).toBe(setup.state.corp.credits - setup.server.ice.length);
+    expect(transition.state.cardInstances[setup.source.instanceId]!.rezzed).toBe(false);
+    const actualBoreas = getPlayerView(transition.state, "corp").servers.find(
+      (fort) => fort.id === "hq",
+    )!.ice.find((ice) => ice.instanceId === boreas.instanceId)!;
+    expect(actualBoreas.effectiveRunQuote?.effectiveStrength).toBe(1);
     const funded = projectCorpFundedIceInstallRoute(setup.fundedInput);
     expect(funded).toMatchObject({
       knowledge: "known",

@@ -78,9 +78,19 @@ it.each([true, false])(
     const decision = chooseAiAction(input);
     if (!decision.actionId) throw Error(JSON.stringify(decision));
     const keepId = oldActive ? oldId : newId;
-    expect(decision.selectedChoices).toMatchObject({
+    const optionIds = decision.selectedChoices?.selectedOptionIds;
+    const selectedCards = Array.isArray(optionIds)
+      ? optionIds.map(
+          (id: unknown) =>
+            state.pendingChoice!.options.find((option) => option.id === id)?.value,
+        )
+      : undefined;
+    expect({
+      choiceId: decision.selectedChoices?.choiceId,
+      selectedCards,
+    }).toEqual({
       choiceId: state.pendingChoice!.choiceId,
-      selectedOptionIds: [`keep_${keepId}`],
+      selectedCards: [keepId],
     });
     const portfolio = residentPlanPortfolioSnapshot(input)!;
     const executor = portfolio.instances.find(

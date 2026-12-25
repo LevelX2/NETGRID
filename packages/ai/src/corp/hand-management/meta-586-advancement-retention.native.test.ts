@@ -1,4 +1,5 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -19,7 +20,7 @@ it("retains counter creation ahead of a transfer operation without an installed 
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -43,11 +44,17 @@ it("retains counter creation ahead of a transfer operation without an installed 
     expect(options).toHaveLength(1);
     return options[0]!.id;
   };
+  expect(
+    input.playerView.servers
+      .filter((server) => server.id !== "archives")
+      .flatMap((server) => [...server.ice, ...server.root])
+      .every((card) => card.advancementCounters === 0),
+  ).toBe(true);
   const transfer = optionFor(503);
   const creation = optionFor(516);
   expect(transfer).not.toBe(creation);
   expect(decision.actionId).toBe(discard.actionId);
-  expect(decision.selectedChoices).toEqual({
+  expect(decision.selectedChoices).toMatchObject({
     choiceId: choice.choiceId,
     selectedOptionIds: [transfer],
   });

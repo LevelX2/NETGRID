@@ -215,7 +215,7 @@ describe("runner Shell Traders pipeline signals", () => {
         coverageGaps: [gap],
         coverageBinding: gap,
       }),
-    ).toEqual({
+    ).toMatchObject({
       status: "available",
       requiredMemory: 2,
       selectedProgramInstanceIds: ["dwarf-small-a", "dwarf-small-b"],

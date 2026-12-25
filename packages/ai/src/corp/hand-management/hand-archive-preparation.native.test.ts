@@ -156,6 +156,8 @@ it.each([674, 675, 683, 1245])(
       },
     });
     const source = head.action.source;
+    expect(state.cardInstances[source]!.definitionId).toBe(id);
+    expect(state.corp.servers.find((server) => server.id === "r1")!.root).toContain(source);
     state = apply(state, head.action);
     expect(state.cardInstances[source]!.rezzed).toBe(true);
     expect(state.corp.hq).toEqual(before.corp.hq);
@@ -411,8 +413,8 @@ it.each([true, false])(
     expect(
       head.input.playerView.own.heapOrArchives.find(
         (c) => c.instanceId === archived,
-      )?.title,
-    ).toBe("Records Vault");
+      )?.definitionId,
+    ).toBe(674);
     expect(
       head.input.playerView.corpInstalledDrawQuotes!.some(
         (q) => q.sourceCardInstanceId === archived,

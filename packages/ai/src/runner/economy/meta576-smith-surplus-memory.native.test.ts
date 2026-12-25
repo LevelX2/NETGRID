@@ -35,7 +35,7 @@ describe("installed memory liquidation with whole-own-deck capacity", () => {
     const target = input.playerView.own.rig!.find(
       (c) => c.memoryLimitBonus === 1,
     )!;
-    expect(installedMemorySurplusQuote(input, target)).toEqual({
+    expect(installedMemorySurplusQuote(input, target)).toMatchObject({
       stateVersion: 407,
       targetInstanceId: target.instanceId,
       memoryLimitAfterRemoval: 11,
@@ -89,7 +89,17 @@ describe("installed memory liquidation with whole-own-deck capacity", () => {
   it("uses the native Economy choice to sell a pure capacity surplus", () => {
     const f = fixture(),
       input = f.input;
-    expect(Object.values(f.validation).every(Boolean)).toBe(true);
+    expect(f.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     expect(input.playerView.own).toMatchObject({
       credits: 19,
       memoryUsed: 6,

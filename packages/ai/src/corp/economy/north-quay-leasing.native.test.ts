@@ -44,15 +44,29 @@ it("continues to mandatory draw after two automatic payouts, including a deplete
     offer(state, "corp", (a) => a.type === "rez_card" && a.source === second),
   );
   state.cardInstances[f.source]!.counters = { bit: 1 };
+  const initial = structuredClone(state);
   const pool = state.corp.credits;
   state = nextCorpTurn(state);
   expect(state.pendingChoice).toBeUndefined();
+  // The actual start pays the remaining 1 + normal 3 before mandatory draw.
+  expect(state.corp.credits).toBe(pool + 4);
+  expect(state.corp.archives).toContain(f.source);
+  expect(state.cardInstances[second]!.counters?.bit).toBe(6);
+  const nextCard = state.corp.rd[0]!;
+  expect(nextCard).toBeDefined();
+  const beforeDraw = state;
   const draw = choose(state);
   expect(draw.action.type).toBe("mandatory_draw");
   state = apply(state, draw.action, draw.decision.selectedChoices);
   expect(state.corp.credits).toBe(pool + 4);
-  expect(state.cardInstances[f.source]!.zone.zone).toBe("archives");
+  expect(state.corp.hq).toContain(nextCard);
+  expect(state.corp.rd).not.toContain(nextCard);
+  expect(state.corp.rd.length).toBe(beforeDraw.corp.rd.length - 1);
+  expect(state.corp.archives).toContain(f.source);
   expect(state.cardInstances[second]!.counters?.bit).toBe(6);
+  const replay = replayEvents(initial, state.eventLog.slice(initial.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(state));
 });
 function choose(state: GameState) {
   const input = buildAiDecisionInput(state, "corp", {

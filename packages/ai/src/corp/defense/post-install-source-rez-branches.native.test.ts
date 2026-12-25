@@ -104,14 +104,17 @@ describe("exact native source-rez branch receipts", () => {
     const read = readPostInstallSourceRezBranches(current);
     expect(read.status).toBe("known");
     if (read.status !== "known") throw new Error(JSON.stringify(read));
-    expect(read.quote.installedIce.map((ice) => ice.strength)).toEqual([
-      -1, -1,
-    ]);
+    const expectedLayers = [current.currentIce[0]!.instanceId, current.source.instanceId]
+      .map((instanceId) => ({ instanceId, strength: -1 }));
+    expect(read.quote.installedIce.map((ice) => ({
+      instanceId: ice.instanceId, strength: ice.strength,
+    }))).toEqual(expectedLayers);
     expect(
-      read.quote.branches[0]!.ice.map(
-        (ice) => ice.effectiveRunQuote?.effectiveStrength,
-      ),
-    ).toEqual([-1, -1]);
+      read.quote.branches[0]!.ice.map((ice) => ({
+        instanceId: ice.instanceId,
+        strength: ice.effectiveRunQuote?.effectiveStrength,
+      })),
+    ).toEqual(expectedLayers);
     expect(hashState(state)).toBe(before);
   });
 
@@ -184,13 +187,13 @@ describe("exact native source-rez branch receipts", () => {
     if (result.status !== "known") throw new Error(JSON.stringify(result));
     expect(result.quote.branches).toHaveLength(scenario.branches);
     expect(
-      result.quote.branches.map((branch) => branch.sourceRez.credits),
-    ).toEqual(scenario.prices);
-    expect(
-      result.quote.branches.map(
-        (branch) => branch.funding.requiredAdditionalCredits,
-      ),
-    ).toEqual(Array(scenario.branches).fill(scenario.additional));
+      result.quote.branches.map((branch) => ({
+        price: branch.sourceRez.credits,
+        additional: branch.funding.requiredAdditionalCredits,
+      })).sort((a, b) => a.price - b.price),
+    ).toEqual(scenario.prices.map((price) => ({
+      price, additional: scenario.additional,
+    })));
     expect(result.quote.installedIce.at(-1)!.rezzed).toBe(false);
     expect(state.cardInstances[params.source.instanceId]!.rezzed).toBe(false);
     expect(hashState(state)).toBe(before);

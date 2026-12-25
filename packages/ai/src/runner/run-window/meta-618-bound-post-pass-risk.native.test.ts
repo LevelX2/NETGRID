@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { readFileSync } from "node:fs";
@@ -19,7 +20,7 @@ function native() {
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(cp.validation);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   const cheap = input.legalActions.find(
     (a: { type: string; costs: { credits?: number }[] }) =>
@@ -75,7 +76,7 @@ it("keeps the native run root, executor, route and input while retaining the las
   );
   expect(plan.route).toMatchObject({
     actionId: cheap.actionId,
-    stateVersion: 237,
+    stateVersion: input.playerView.stateVersion,
   });
   expect(
     Object.keys({ ...before, ...input }).filter(

@@ -47,7 +47,12 @@ it.each([false, true])(
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     const actions = getLegalActions(state, "runner");
     const breakActions = actions.filter((a) => a.type === "break_subroutine");
-    expect(breakActions).toHaveLength(2);
+    const damageBreak = breakActions.find(
+      (a) => a.source === breaker && a.payload?.iceId === ice && a.payload?.subroutineIndex === 0,
+    )!;
+    const runEndBreak = breakActions.find(
+      (a) => a.source === breaker && a.payload?.iceId === ice && a.payload?.subroutineIndex === 1,
+    )!;
     const play = (actionId: string) => {
       const result = applyAction(state, {
         matchId: state.matchId,
@@ -59,9 +64,9 @@ it.each([false, true])(
       if (!result.ok) throw Error(result.error.message);
       return result.state;
     };
-    expect(decision.actionId).toBe(breakActions[1]!.actionId);
-    const chosen = play(breakActions[1]!.actionId);
-    const alternative = play(breakActions[0]!.actionId);
+    expect(decision.actionId).toBe(runEndBreak.actionId);
+    const chosen = play(runEndBreak.actionId);
+    const alternative = play(damageBreak.actionId);
     const stopped = apply(
       alternative,
       "runner",

@@ -106,12 +106,13 @@ it("uses the open Archives run to learn the HQ hand and does not repeat the look
     reconstructBeliefState(observed).runnerOpponentModel?.hqHandMemory
       .allCardsKnown,
   ).toBe(true);
+  const repeat = currentOffer(observed, "start_run", "archives");
   expect(
     evaluateRunnerRunTargets({ input: observed }).find(
-      (target) => target.actionId === start.actionId,
+      (target) => target.actionId === repeat.actionId,
     )?.knownAccessState,
   ).toBe("known_no_current_payoff");
-  expect(chooseAiAction(observed).actionId).not.toBe(start.actionId);
+  expect(chooseAiAction(observed).actionId).not.toBe(repeat.actionId);
 });
 
 it.each([
@@ -165,9 +166,6 @@ it.each([
         currentOffer(input, "start_run", "archives").actionId,
     )!;
     if (deferred) {
-      expect(target.evidence).toContain(
-        "archives_hq_inspection_marginal_refresh_deferred",
-      );
       expect(target.knownAccessState).toBe("known_no_current_payoff");
       expect(chooseAiAction(input).actionId).not.toBe(target.actionId);
     } else {

@@ -81,9 +81,9 @@ describe("Resource lifecycle visible trace liability", () => {
   it("admits removal at the exact cash and follow-click boundary", () => {
     const f = fixture();
     f.input.playerView.own.credits = 3;
-    expect(f.signals()[0]?.phase).toBe("leave_play");
+    expect(f.signals().find((signal) => signal.sourceCardInstanceId === f.trash.source)?.phase).toBe("leave_play");
     f.input.playerView.own.credits = 2;
-    expect(f.signals()[0]?.phase).toBe("retain");
+    expect(f.signals().find((signal) => signal.sourceCardInstanceId === f.trash.source)?.phase).toBe("retain");
   });
 
   it("materializes the exact canonical self-trash under the lifecycle owner", () => {
@@ -92,7 +92,7 @@ describe("Resource lifecycle visible trace liability", () => {
       f.candidates.find((c) => c.actionId === f.trash.actionId)
         ?.planOwnerBinding?.owner,
     ).toBe("runner.resource_lifecycle");
-    const [signal] = f.signals();
+    const signal = f.signals().find((signal) => signal.sourceCardInstanceId === f.trash.source)!;
     expect(signal).toMatchObject({
       phase: "leave_play",
       priorityClass: "P5",
@@ -213,15 +213,15 @@ describe("Resource lifecycle visible trace liability", () => {
       ),
     ];
     f.input.playerView.own.clicks = 1;
-    expect(f.signals()[0]!.phase).toBe("retain");
+    expect(f.signals().find((signal) => signal.sourceCardInstanceId === f.trash.source)?.phase).toBe("retain");
     f.input.playerView.own.clicks = 2;
-    expect(f.signals()[0]!.phase).toBe("leave_play");
+    expect(f.signals().find((signal) => signal.sourceCardInstanceId === f.trash.source)?.phase).toBe("leave_play");
   });
 
   it("retains income without an active visible trace source", () => {
     const f = fixture();
     f.input.playerView.servers = [];
-    expect(f.signals()[0]).toMatchObject({
+    expect(f.signals().find((signal) => signal.sourceCardInstanceId === f.trash.source)).toMatchObject({
       phase: "retain",
       actionIds: [],
       rejectedActionIds: [f.trash.actionId],
@@ -240,7 +240,7 @@ describe("Resource lifecycle visible trace liability", () => {
       if (kind === "unrezzed") card.rezzed = false;
       if (kind === "archived")
         f.input.playerView.servers = [server("archives", [], [card])];
-      expect(f.signals()[0]?.phase).toBe("retain");
+      expect(f.signals().find((signal) => signal.sourceCardInstanceId === f.trash.source)?.phase).toBe("retain");
     },
   );
 
@@ -251,7 +251,7 @@ describe("Resource lifecycle visible trace liability", () => {
       if (kind === "clicks") f.input.playerView.own.clicks = 1;
       if (kind === "credits") f.input.playerView.own.credits = 2;
       if (kind === "run") f.input.legalActions = [f.trash];
-      expect(f.signals()[0]).toMatchObject({
+      expect(f.signals().find((signal) => signal.sourceCardInstanceId === f.trash.source)).toMatchObject({
         phase: "retain",
         evidenceCodes: expect.arrayContaining([
           "runner_resource_trace_liability_removal_deferred_without_follow_capacity",

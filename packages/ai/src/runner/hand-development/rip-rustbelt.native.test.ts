@@ -107,10 +107,7 @@ it("searches the plausible hardware route and chooses an engine-bound reveal nat
     (a) => a.actionId === runnerUp?.actionId,
   )!;
   const ordinary = play(f.state, alternative);
-  expect(
-    getPlayerView(ordinary, "corp").publicEvents.at(-1)?.publicPayload
-      .searchFilter,
-  ).toBeUndefined();
+  expect(ordinary.pendingChoice?.cardSearchPresentation).toBeUndefined();
   expect(traded.pendingChoice).toBeUndefined();
   replay(f.state, traded);
   replay(f.state, ordinary);

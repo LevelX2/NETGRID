@@ -102,7 +102,11 @@ it("uses two distinct free Connections for the current funded point behind block
     if (type === "install_card") installed.add(String(action.source));
     if (type === "resolve_choice") {
       expect(installed.size).toBe(2);
-      expect(decision.selectedChoices?.selectedOptionIds).toHaveLength(2);
+      const selected = decision.selectedChoices?.selectedOptionIds as string[] | undefined;
+      const targets = selected?.map(
+        (id) => state.pendingChoice!.options.find((option) => option.id === id)?.value,
+      );
+      expect(targets?.sort()).toEqual([...installed].sort());
     }
     const result = applyAction(state, {
       matchId: state.matchId,
