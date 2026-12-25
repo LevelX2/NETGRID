@@ -573,10 +573,33 @@ benutzerdefinierten Installation eine gültige manuelle Auswahl an.
 - `NETGRID-Setup-<Version>-x64.exe` ist ein selbstenthaltener .NET-10-
   Setup-Assistent. Er bettet genau das separat veröffentlichte WiX-MSI ein,
   bindet es an dessen SHA-256 und prüft den Hash vor jeder Extraktion.
-- Der vorausgewählte empfohlene Weg zeigt die unvermeidbare Wahl zwischen
+- Bei einem neuen Datenordner zeigt der empfohlene Weg die Wahl zwischen
   lokalem Betrieb und privatem LAN sowie Desktop- und Abschlussoption. Der
   benutzerdefinierte Weg schaltet Programm-/Datenpfad, beide Ports und die
   freigegebenen Aufbewahrungswerte frei.
+- Bei einer registrierten Installation oder einem Datenordner mit gültiger
+  Konfiguration ist „Vorhandene Einstellungen verwenden“ vorausgewählt.
+  „Benutzerdefinierte Installation“ gibt die Betriebsart in beiden Richtungen
+  frei. Die Auswahl der bisherigen Einstellungen verwirft den Wechsel.
+  Registrierte Pfade bleiben fest. Ports, Aufbewahrung und Spielerprofilmodus
+  stammen weiterhin aus dem gewählten Bestand. Ein Ordnerwechsel lädt die
+  dort gespeicherten Werte und übernimmt keine ausstehende Netzwerkfreigabe.
+- Nur der interaktive Setup-Worker erhält bei einem ausdrücklichen Wechsel
+  die bisherigen öffentlichen Einstellungen und die gewünschte Betriebsart.
+  Das MSI arbeitet bis zum Abschluss einschließlich Datenprüfung und möglichem
+  Rollback mit der bisherigen Konfiguration. Automatische Updates, direkte
+  MSI-Aufrufe und Reparaturen ohne Wechsel behalten diese Konfiguration bei.
+- Nach erfolgreichem MSI und vor First Run nimmt der erhöhte Worker unter
+  der Startsperre eine eigene Installationssperre. Er prüft Produktprozesse,
+  registrierte Ordner, bisherige Werte, Zielports und für LAN die aktuelle
+  private IPv4-Adresse. Neuinstallation und Wechsel verwenden dieselben
+  Netzwerkwerte und Firewallregeln aus `Common/InstallationNetwork.cs`.
+  Der Worker setzt die Regeln und aktualisiert `install-state.json`, bevor
+  er die Netzwerkwerte in `runtime.env` unter Erhalt der Dateirechte ersetzt.
+  Bei einem Fehler stellt er die bisherigen Regeln und den geänderten
+  Installationsstatus wieder her. Ein fehlgeschlagener Wechsel verhindert
+  den automatischen Start. Die bereits abgeschlossene MSI-Installation bleibt
+  bestehen. Fehler bei der Wiederherstellung werden gesondert angezeigt.
 - Belegte Standardports führen im empfohlenen Weg zu einem bestätigungspflichtigen
   freien Alternativpaar. Im benutzerdefinierten Weg muss der Nutzer den
   Konflikt selbst korrigieren. Vor der Bestätigung findet keine Erhöhung und

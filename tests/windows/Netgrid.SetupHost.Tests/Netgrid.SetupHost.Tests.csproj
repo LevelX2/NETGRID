@@ -9,6 +9,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../apps/windows/Netgrid.SetupHost/Netgrid.SetupHost.csproj" />
+    <ProjectReference Include="../../../apps/windows/Netgrid.SetupHost/Netgrid.SetupHost.csproj" Aliases="setup" />
   </ItemGroup>
 </Project>

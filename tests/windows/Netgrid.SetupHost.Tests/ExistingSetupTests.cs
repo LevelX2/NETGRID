@@ -101,7 +101,10 @@ internal static class ExistingSetupTests
                     Assert(Field<NumericUpDown>(form, "_webPort").Value == 32141 && Field<NumericUpDown>(form, "_serverPort").Value == 32142, "installed_ui_ports_displayed");
                     Assert(Field<RadioButton>(form, "_lan").Checked && !Field<RadioButton>(form, "_lan").Enabled, "installed_network_preserved");
                     Assert(!Field<CheckBox>(form, "_desktop").Checked, "installed_desktop_preference_loaded");
+                    Assert(Field<RadioButton>(form, "_custom").Enabled, "installed_custom_mode_available");
                     Field<RadioButton>(form, "_custom").Checked = true;
+                    Assert(Field<RadioButton>(form, "_local").Enabled && Field<RadioButton>(form, "_lan").Enabled,
+                        "custom_installed_network_editable");
                     foreach (var field in new[] { "_programRoot", "_dataRoot", "_webPort", "_serverPort", "_retention", "_accountMode" })
                         Assert(!Field<Control>(form, field).Enabled, "installed_values_cannot_be_edited");
                     Assert(!form.Controls.Find("setup.program.browse", true).Single().Enabled &&
@@ -134,7 +137,9 @@ internal static class ExistingSetupTests
             {
                 Assert(!Field<Button>(form, "_install").Enabled, "missing_installed_configuration_blocks_install");
                 Assert(!Field<NumericUpDown>(form, "_webPort").Enabled, "missing_configuration_does_not_offer_replacement_defaults");
+                Assert(!Field<RadioButton>(form, "_lan").Enabled, "missing_configuration_blocks_lan");
             }
+            NetworkProfileChangeTests.Run(program, data, Assert);
         }
         finally
         {

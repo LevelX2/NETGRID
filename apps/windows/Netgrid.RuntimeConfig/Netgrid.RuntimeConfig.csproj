@@ -13,6 +13,7 @@
     <RootNamespace>Netgrid.RuntimeConfig</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\Common\InstallationNetwork.cs" Link="InstallationNetwork.cs" />
     <Compile Include="..\Common\InstalledSetupCache.cs" Link="InstalledSetupCache.cs" />
     <Compile Include="..\Common\SetupBundle.cs" Link="SetupBundle.cs" />
     <Compile Include="..\Common\MsiBundleMetadata.cs" Link="MsiBundleMetadata.cs" />

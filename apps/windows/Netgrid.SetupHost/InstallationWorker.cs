@@ -74,9 +74,28 @@ internal sealed record InstallationFrame(int Kind, long Position = 0, long Total
             2 => frame.Total >= 0 && frame.Flags is >= 0 and <= 3 && frame.Code == 0, // Progress
             3 => frame.Position == 0 && frame.Total == 0 && frame.Flags == 0 && frame.Code >= 0, // MSI result
             4 => frame.Position == 0 && frame.Total == 0 && frame.Flags is >= 1 and <= 5, // Worker failure
+            5 => frame.Position == 0 && frame.Total == 0 && frame.Flags is 0 or 1 &&
+                frame.Code is >= 1 and <= 6, // Profile change. Flag 1 means MSI already committed.
             _ => false,
         };
         return valid ? frame : throw new InvalidDataException("install_frame_fields_invalid");
+    }
+
+    internal SetupException NetworkFailure()
+    {
+        var reason = Code switch
+        {
+            1 => "configuration_changed",
+            2 => "lan_address_missing",
+            3 => "network_in_use",
+            4 => "existing_configuration_invalid",
+            5 => "network_restore_failed",
+            6 => "network_write_failed",
+            _ => throw new InvalidDataException("install_frame_fields_invalid")
+        };
+        return Flags == 1
+            ? new SetupException("network_change_failed", UiText.Get($"setup.failure.{reason}"))
+            : new SetupException(reason);
     }
 }
 
@@ -134,6 +153,9 @@ internal static class InstallationWorker
                     case 4:
                         await exited;
                         throw new SetupException("install_worker_failed", frame.Flags, frame.Code, request.LogPath());
+                    case 5:
+                        await exited;
+                        throw frame.NetworkFailure();
                 }
             }
         }
@@ -214,14 +236,40 @@ internal static class InstallationWorker
                     (snapshot.Preparing ? 1 : 0) | (snapshot.Backward ? 2 : 0))).GetAwaiter().GetResult();
                 displayed = snapshot;
             });
+            if (request.Settings.NetworkChangeFrom is { } previous)
+            {
+                if (ExistingSetupConfiguration.Read(request.Settings.DataRoot, required: true) != previous)
+                    throw new SetupException("configuration_changed");
+                NetworkProfileChange.RequireAddress(request.Settings);
+            }
             var result = MsiNative.Install(msi, Installer.Properties(request.Settings), request.LogPath(), reader);
             stage = 4;
             if (reader.Failure is not null) throw new InvalidDataException("install_progress_callback_failed", reader.Failure);
             stage = 5;
             File.Delete(msi);
             msi = null;
+            if (result is 0 or 3010 && request.Settings.NetworkChangeFrom is not null)
+            {
+                stage = 6;
+                NetworkProfileChange.Apply(request.Settings);
+                stage = 5;
+            }
             await Write(pipe, new(3, Code: checked((int)result)));
             return checked((int)result);
+        }
+        catch (Exception error) when (stage == 6 || error is SetupException { Code: "configuration_changed" or "lan_address_missing" or "existing_configuration_invalid" or "existing_configuration_missing" })
+        {
+            var code = error switch
+            {
+                SetupException { Code: "configuration_changed" } => 1,
+                SetupException { Code: "lan_address_missing" } => 2,
+                SetupException { Code: "network_in_use" } => 3,
+                SetupException { Code: "existing_configuration_invalid" or "existing_configuration_missing" } => 4,
+                InvalidOperationException { Message: "network_restore_failed" } => 5,
+                _ => 6
+            };
+            await Write(pipe, new(5, Flags: stage == 6 ? 1 : 0, Code: code));
+            return 3;
         }
         catch (Exception exception)
         {
