@@ -57,11 +57,7 @@ import {
 } from "./card-view";
 import { visibleChoice } from "./choice-view";
 import { iceRedistributionBoard } from "./ice-redistribution-board";
-import {
-  concealedReferenceProjection,
-  projectChoiceReferences,
-  projectOfferReferences,
-} from "./concealed-references";
+import { concealedReferenceProjection } from "./concealed-references";
 import {
   visibleEncounterForSide,
   visibleRunnerRig,
@@ -467,19 +463,6 @@ export function buildPlayerViewProjection(
       ]),
     };
   });
-
-  const projectReferences = concealedReferenceProjection(
-    state,
-    side,
-    visibleServers,
-  );
-  if (runnerSide)
-    for (const server of visibleServers)
-      for (const card of server.ice)
-        if (card.effectivePostRezRunQuote)
-          card.effectivePostRezRunQuote = projectReferences(
-            card.effectivePostRezRunQuote,
-          );
 
   const encounter = visibleEncounterForSide(state, side);
   const { ice: encounteredIce, quote: encounteredIceRunQuote } = encounter;
@@ -993,9 +976,10 @@ export function buildPlayerViewProjection(
             )
               return {};
             return {
-              runnerRdPreview: preview.cardIds.map((id) =>
-                visibleOwnCard(state, id),
-              ),
+              runnerRdPreview: preview.cardIds.map((id, index) => ({
+                ...visibleOwnCard(state, id),
+                instanceId: "inspection-" + (index + 1),
+              })),
             };
           })(),
           ...(() => {
@@ -1139,15 +1123,21 @@ export function buildPlayerViewProjection(
         ? []
         : state.eventLog.slice(-limit)
     ).map((event) => toPublicEventForSide(event, side)),
-    legalActions: projectOfferReferences(legalActions, projectReferences),
+    legalActions,
     winner: state.winner,
     agendaPointsToWin: state.agendaPointsToWin,
     ...(state.gameEndReason ? { gameEndReason: state.gameEndReason } : {}),
   };
-  if (state.pendingChoice?.side === side)
-    view.pendingChoice = projectChoiceReferences(
-      visibleChoice(state, state.pendingChoice, view),
-      projectReferences,
-    );
+  const choice = state.pendingChoice?.side === side
+    ? visibleChoice(state, state.pendingChoice, view)
+    : undefined;
+  const project = concealedReferenceProjection(state, side, visibleServers);
+  if (choice) view.pendingChoice = project(choice);
+  view.legalActions = project(legalActions);
+  if (view.run) view.run = project(view.run);
+  if (view.trace) view.trace = project(view.trace);
+  if (view.specialZones && (view.specialZones.setAside.length || view.specialZones.removedFromGame.length))
+    view.specialZones = project(view.specialZones);
+  if (runnerSide) view.servers = project(visibleServers, "board");
   return view;
 }

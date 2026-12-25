@@ -50,7 +50,7 @@ it.each([
   )!;
   expect(publicPreview.publicPayload.hqOperationReviewCount).toBe(4);
   for (const id of f.targetIds) {
-    expect(JSON.stringify(publicPreview)).not.toContain(id);
+    expect(JSON.stringify(r)).not.toContain(id);
     expect(JSON.stringify(c.publicEvents.at(-1))).not.toContain(id);
   }
   expect(JSON.stringify(choice)).not.toContain("raldo-unaccessed-hq-root");
@@ -83,10 +83,11 @@ it.each([
   expect(after.run).toBeUndefined();
   expect(after.pendingChoice).toBeUndefined();
   expect(after.runner.credits).toBe(o.credits - o.paid + o.badPublicity);
-  expect(after.corp.hq).toEqual(review.corp.hq.filter((id) => !selected.some((option) => option.card?.instanceId === id)));
-  for (const option of selected) {
-    expect(after.corp.archives).toContain(option.card!.instanceId);
-    expect(after.cardInstances[option.card!.instanceId]?.faceup).toBe(true);
+  const selectedIds = selected.map(o => review.corp.hq[choice.options.indexOf(o)]!);
+  expect(after.corp.hq).toEqual(review.corp.hq.filter(id => !selectedIds.includes(id)));
+  for (const id of selectedIds) {
+    expect(after.corp.archives).toContain(id);
+    expect(after.cardInstances[id]?.faceup).toBe(true);
   }
   expect(after.corp.hq).toContain(f.targetIds[1]);
   const outcome = getPlayerView(after, "runner").publicEvents.at(-1)!;

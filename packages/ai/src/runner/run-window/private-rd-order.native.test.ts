@@ -138,11 +138,14 @@ function choose(state: GameState, root: string | undefined) {
   const order = d.selectedChoices?.selectedOptionIds;
   if (!Array.isArray(order) || order.some((id) => typeof id !== "string"))
     throw Error("No complete native private order");
+  const options = i.playerView.pendingChoice!.options;
+  for (const option of state.pendingChoice!.options)
+    expect(JSON.stringify(i)).not.toContain(JSON.stringify(option.id));
   return {
     i,
     d,
     a,
-    order: order as string[],
+    order: order.map(id => state.pendingChoice!.options[options.findIndex(o => o.id === id)]!.id),
     after: apply(state, a, d.selectedChoices),
   };
 }

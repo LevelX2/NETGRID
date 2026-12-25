@@ -87,7 +87,7 @@ describe("Expose target scopes", () => {
       );
       const view = getPlayerView(state, "runner");
       const projectedRoots = view.servers.flatMap((server) => server.root);
-      expect(projectedRoots.find((card) => card.instanceId === targetId)).toMatchObject({
+      expect(projectedRoots.find((card) => card.instanceId === state.cardInstances[targetId]!.publicInstallation)).toMatchObject({
         known: true,
         definitionId: state.cardInstances[targetId]!.definitionId,
       });
@@ -155,7 +155,7 @@ describe("Expose target scopes", () => {
       getPlayerView(state, "runner").servers.find(
         (server) => server.id === "hq",
       )!.ice[0],
-    ).toMatchObject({ known: true, definitionId: 491, instanceId: ice[0] });
+    ).toMatchObject({ known: true, definitionId: 491, instanceId: state.cardInstances[ice[0]!]!.publicInstallation });
     state = applyChoice(state, "runner", "done");
     expectReplay(before, state);
   });

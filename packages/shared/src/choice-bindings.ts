@@ -688,7 +688,8 @@ export function isBoundChoiceSource<K extends ChoiceBindingKey>(
 function layoutOf(
   source: string,
 ): { key: ChoiceBindingKey; tokens: readonly string[] } | undefined {
-  const [kind = "", ...tokens] = source.split(":");
+  // A projected installation reference contains its own colon, also in lists.
+  const [kind = "", ...tokens] = source.split(/(?<!installed-position-v2):/);
   const variant = `${kind}:${tokens[0]}`;
   if (tokens.length > 0 && hasLayout(variant))
     return { key: variant, tokens: tokens.slice(1) };

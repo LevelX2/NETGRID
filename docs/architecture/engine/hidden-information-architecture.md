@@ -29,7 +29,7 @@ sich durch Ausprobieren umkehren und ist deshalb keine Verschleierung.
 
 ## Was intern bleibt
 
-- `CardInstanceId` einer Karte, die der Empfänger nicht kennt.
+- Die physische `CardInstanceId` einer verdeckten oder nur vorübergehend angesehenen gegnerischen Karte.
 - `stateHashAfter` und jeder andere Wert über den vollständigen Zustand. Er
   umfasst Seed und verdeckte Karten. Engine, Speicher, Replay und die
   serverseitige Chronik verwenden ihn weiter. Der `finalStateHash` erscheint
@@ -66,6 +66,26 @@ Bei der Wahl der Zugbeginnreihenfolge bleibt eine verzögert gewertete
 Agenda im Fort. Der Runner kennt sie durch den Zugriff. Options-ID und
 Wert verwenden denselben Slot, etwa `source_hr1.r1` und `hr1.r1`. Die
 Engine löst den Slot nur unter den in diesem Fenster fälligen Agenden auf.
+
+## Vorübergehend sichtbare gegnerische Karten
+
+Beim Zugriff auf HQ, F&E oder das Archiv bezeichnet `current-access` die
+gerade bearbeitete Karte. Der Webclient ordnet die Anzeige der Ereignisnummer
+oder der aktuellen Zustandsversion zu. Bei einer Einsicht bezeichnen
+`inspection-1`, `inspection-2` usw. die Reihenfolge im Angebot. Eine reine
+Aufdeckungsliste in der Auswahlquelle verwendet `revealed-1` usw. Diese Werte
+sind bei jeder neuen Auswahl wiederverwendbar. Sie identifizieren keine Kopie.
+
+Für eine angesehene, weiterhin verdeckt installierte Karte gilt die
+Installationsnummer. Sie verbindet auch die Beobachtung eines ICE mit dem
+späteren Rez-Ereignis. Eigene und dauerhaft offen liegende Karten behalten
+ihre bisherigen Kennungen.
+
+Die Projektion umfasst Quellen, Aktions- und Optionskennungen, Werte und
+eingebettete Karten und Berechnungen. Der Browser antwortet mit den Nummern
+des aktuellen Angebots. Die Engine ordnet Antworten der KI anhand der
+projizierten Optionen derselben Zustandsversion zu und prüft die Auswahl
+vor der Ausführung. Interne Zustände und Replay behalten die Kartenbindung.
 
 ## Rechtmäßig erworbenes Wissen
 

@@ -54,8 +54,10 @@ it.each([
       (o) => o.selectable === false,
     );
     expect(cards.map((o) => o.card?.instanceId)).toEqual(
-      f.rdTop.slice(0, count),
+      Array.from({ length: count }, (_, i) => "inspection-" + (i + 1)),
     );
+    for (const id of f.rdTop.slice(0, count))
+      expect(JSON.stringify(getPlayerView(viewed, "runner"))).not.toContain(id);
     const finished = applyChoice(viewed, "runner", "done");
     expect(finished.pendingChoice).toBeUndefined();
     expect(finished.corp.rd).toEqual(f.state.corp.rd);
@@ -64,7 +66,7 @@ it.each([
       getPlayerView(finished, "runner").own.runnerRdPreview?.map(
         (c) => c.instanceId,
       ),
-    ).toEqual(f.rdTop.slice(0, count));
+    ).toEqual(Array.from({ length: count }, (_, i) => "inspection-" + (i + 1)));
     expect(getPlayerView(finished, "corp").own.runnerRdPreview).toBeUndefined();
     for (const side of ["runner", "corp"] as const) {
       const evt = getPlayerView(finished, side).publicEvents.at(-1)!;
@@ -102,7 +104,7 @@ it("splits the private review from the Corp shuffle, actually spends exactly one
     getPlayerView(declined, "runner").own.runnerRdPreview?.map(
       (c) => c.instanceId,
     ),
-  ).toEqual(f.rdTop.slice(0, 2));
+  ).toEqual(["inspection-1", "inspection-2"]);
   const changed = structuredClone(declined);
   [changed.corp.rd[0], changed.corp.rd[1]] = [
     changed.corp.rd[1]!,
@@ -184,8 +186,9 @@ it.each([
       s = chooseSource(s, f.chuckIds[0]!);
       s = applyChoices(s, "corp", [`card_${f.hiddenAgenda}`]);
       expect(visibleChoices(s, "runner")?.[0]?.card?.instanceId).toBe(
-        f.hiddenAgenda,
+        "inspection-1",
       );
+      expect(JSON.stringify(getPlayerView(s, "runner"))).not.toContain(f.hiddenAgenda);
       s = applyChoice(s, "runner", "done");
     };
     if (wuFirst) {
@@ -212,7 +215,7 @@ it.each([
     ).toBe(f.top);
     expect(
       getPlayerView(s, "runner").own.runnerRdPreview?.[0]?.instanceId,
-    ).toBe(shuffle ? undefined : f.rdTop[0]);
+    ).toBe(shuffle ? undefined : "inspection-1");
     expect(getPlayerView(s, "corp").own.runnerRdPreview).toBeUndefined();
     replay(f.state, s);
   },

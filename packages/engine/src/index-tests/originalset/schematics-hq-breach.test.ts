@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CardInstanceId } from "@netgrid/shared";
+import { readCompleteChoiceBindings, type CardInstanceId } from "@netgrid/shared";
 
 import {
   DEMO_DECKS,
@@ -87,15 +87,20 @@ describe("Schematics Search Engine HQ breach", () => {
       prompt: "Installierte Korp-Karten ansehen",
       visibility: "hidden_info_barrier",
     });
-    const exposedIds = [hqRootId, remoteAssetId, remoteIceId].sort();
+    const exposedIds = [hqRootId, remoteAssetId, remoteIceId];
     expect(state.pendingChoice?.source).toContain(exposedIds.join("|"));
     expect(reviewEvents(state)).toHaveLength(1);
     expect(finishEvents(state)).toHaveLength(0);
 
     const runnerViewDuringReview = getPlayerView(state, "runner");
+    expect(readCompleteChoiceBindings(runnerViewDuringReview.pendingChoice?.source,
+      "p3_36.expose_installed_cards_review")?.targetCardIds).toEqual(
+        exposedIds.map(id => state.cardInstances[id]!.publicInstallation),
+      );
     for (const cardId of exposedIds) {
+      expect(JSON.stringify(runnerViewDuringReview)).not.toContain(cardId);
       expect(
-        visibleInstalledCard(runnerViewDuringReview, cardId),
+        visibleInstalledCard(runnerViewDuringReview, state.cardInstances[cardId]!.publicInstallation!),
       ).toMatchObject({ known: true });
     }
     const reviewPayload = reviewEvents(state)[0]!.publicPayload;
@@ -106,7 +111,9 @@ describe("Schematics Search Engine HQ breach", () => {
       [remoteAssetId, ["r1", "root:0", "594"]],
       [remoteIceId, ["r1", "ice:0", "589"]],
     ]);
-    expect(reviewPayload.exposedCardInstanceIds).toBe(exposedIds.join(","));
+    expect(reviewPayload.exposedCardInstanceIds).toBe(
+      exposedIds.map((id) => state.cardInstances[id]!.publicInstallation).join(","),
+    );
     expect(reviewPayload.exposedServerIds).toBe(
       exposedIds.map((id) => positions.get(id)![0]).join(","),
     );
