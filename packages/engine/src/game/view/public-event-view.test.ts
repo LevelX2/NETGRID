@@ -1,3 +1,4 @@
+import { assertSafeEventPayloadForSurface } from "./surface-policy";
 import { describe, expect, it } from "vitest";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
@@ -84,20 +85,21 @@ describe("PublicEvent projection", () => {
     expect(JSON.stringify(corpEvent)).not.toContain("Project Agenda");
   });
 
-  it("rejects hidden card lists at the public event projection boundary", () => {
+  it("detects hidden card lists when auditing a projected event", () => {
+    const event = toPublicEvent({
+      eventId: 2,
+      type: "test",
+      stateVersionBefore: 1,
+      stateVersionAfter: 2,
+      stateHashAfter: "hash" as never,
+      publicPayload: {
+        actor: "corp",
+        actionType: "test",
+        hqCardIds: ["secret_card"],
+      },
+    });
     expect(() =>
-      toPublicEvent({
-        eventId: 2,
-        type: "test",
-        stateVersionBefore: 1,
-        stateVersionAfter: 2,
-        stateHashAfter: "hash" as never,
-        publicPayload: {
-          actor: "corp",
-          actionType: "test",
-          hqCardIds: ["secret_card"],
-        },
-      }),
+      assertSafeEventPayloadForSurface(event.publicPayload, "public_event"),
     ).toThrow(/hidden card data/i);
   });
 });

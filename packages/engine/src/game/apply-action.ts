@@ -59,7 +59,6 @@ import { bindMatchActionOffer } from "./player-offer";
 import { withActionRandomHistory } from "./state/draw-random";
 import { validateGameState } from "./validation";
 import { toPublicEvent } from "./view/public-event-view";
-import { UnsafeEventPayloadError } from "./view/surface-policy";
 import { checkWinConditions } from "./win-conditions";
 
 import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
@@ -407,25 +406,16 @@ function applyLegalAction(
   );
   next.eventLog.push(event);
 
-  try {
-    return {
-      ok: true,
-      state: next,
-      event,
-      publicEvents:
-        options.publicEventsMode === "latest"
-          ? [toPublicEvent(event)]
-          : next.eventLog.map(toPublicEvent),
-      stateHash,
-    };
-  } catch (error) {
-    if (!(error instanceof UnsafeEventPayloadError)) throw error;
-    return fail(
-      state,
-      "ERR_INVARIANT_FAILED",
-      "Das Spielereignis konnte nicht sicher veröffentlicht werden.",
-    );
-  }
+  return {
+    ok: true,
+    state: next,
+    event,
+    publicEvents:
+      options.publicEventsMode === "latest"
+        ? [toPublicEvent(event)]
+        : next.eventLog.map(toPublicEvent),
+    stateHash,
+  };
 }
 
 function choiceContinuation(

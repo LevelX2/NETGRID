@@ -8,7 +8,6 @@ import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import type { PlayerView, AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
 import { incomeOutcomes } from "./corp-draw-income-outcomes";
 import { buildAiDecisionInputDto } from "../input-dto";
-import { assertAiInputIsSideSafe } from "./side-safe-input";
 
 // Privileged simulator boundary. Rebuild the ENTIRE hypothetical pile from
 // reconciled own-deck counts. Never inspect a position, draw or reorder the
@@ -189,7 +188,6 @@ export function ordinaryDrawSamples(
       actionNumber: input.actionNumber + offset,
       profileId: input.profileId,
     });
-    if (!assertAiInputIsSideSafe(fresh)) throw Error("corp_draw:unsafe");
     return {
       input: fresh,
       forecast: createCorpTurnForecast(next, scope === "all"),
