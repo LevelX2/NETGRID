@@ -270,12 +270,14 @@ test("direct basic draw crosses the boundary without a played operation or known
   );
 });
 
-test("the one-click trial compares all slots before acting, including a blind operation at full HQ", () => {
+function firstClickInputs(seed: string, maxActions: number) {
   const inputs = new Map<number, CorpStrategicInput>();
   const game = simulateAiGame({
     replayPolicy: "always",
     ...start,
-    maxActions: 89,
+    seed,
+    maxActions,
+    deckPerformance: false,
     deckSnapshots: {
       corp: prepare(start.corp).snapshot,
       runner: prepare(start.runner).snapshot,
@@ -300,7 +302,13 @@ test("the one-click trial compares all slots before acting, including a blind op
   });
   assert(game.replayOk);
   assert.deepEqual(game.errors, []);
-  const income = inputs.get(22)!;
+  return inputs;
+}
+
+test("the one-click trial compares all slots before acting", () => {
+  const inputs = firstClickInputs(start.seed, 89);
+  const income = inputs.get(22);
+  assert(income, "missing income comparison");
   const tied = compareCorpFirstClick(income);
   assert.equal(tied.abstain, "tie");
   assert.equal(tied.values, null);
@@ -352,23 +360,55 @@ test("the one-click trial compares all slots before acting, including a blind op
       }),
     /mixed_origins/,
   );
-  const draw = compareCorpFirstClick(inputs.get(50)!);
+  const drawInput = inputs.get(50);
+  assert(drawInput, "missing draw comparison");
+  const draw = compareCorpFirstClick(drawInput);
   assert.deepEqual(
     draw.scenarios.map((s) => s.scores[1]!.utilityToTieCredit),
     [1, 6, 6],
   );
   assert.equal(draw.values, null);
-  const mixed = compareCorpFirstClick(inputs.get(87)!);
+  const mixed = [...inputs.values()]
+    .map(compareCorpFirstClick)
+    .find(
+      ({ rows }) =>
+        rows.some((r) => r.command === "play_operation") &&
+        rows.some((r) => r.command === "gain_credit") &&
+        rows.some((r) => r.command === "install_card"),
+    );
+  assert(mixed, "missing comparison of operation, credit and installation");
   assert.deepEqual(
-    mixed.rows.map((r) => r.reason),
-    [null, "information_boundary", "other_action"],
+    Object.fromEntries(mixed.rows.map((r) => [r.command, r.reason])),
+    {
+      gain_credit: null,
+      play_operation: "information_boundary",
+      install_card: "other_action",
+    },
   );
-  const op = compareCorpFirstClick(inputs.get(88)!);
-  assert.equal(op.rows[1]!.quote?.effects.offeredGrossCredit, 2);
-  assert.equal(op.rows[1]!.quote?.effects.netCreditsAfterKnownAction, null);
-  assert.equal(op.scenarios[0]!.scores[1]!.receiptToMatchCreditCash, 1);
-  assert.equal(op.scenarios[0]!.scores[1]!.handIfOrdinary, 5);
-  assert.equal(op.scenarios[0]!.scores[1]!.delta, null);
+});
+
+test("a blind operation at full HQ gives no guaranteed net income", () => {
+  const inputs = firstClickInputs("corp-operation-hq-25", 26);
+  const op = [...inputs.values()]
+    .map(compareCorpFirstClick)
+    .find(
+      ({ rows }) =>
+        rows.some(
+          (r) =>
+            r.command === "play_operation" && r.quote?.available.hand === 5,
+        ) && rows.some((r) => r.command === "gain_credit"),
+    );
+  assert(op, "missing operation and credit comparison with five cards in HQ");
+  const row = op.rows.find((r) => r.command === "play_operation");
+  assert(row?.quote);
+  assert.equal(row.quote.handLimit, 5);
+  assert.equal(row.reason, "information_boundary");
+  assert.equal(row.quote.effects.offeredGrossCredit, 2);
+  assert.equal(row.quote.effects.netCreditsAfterKnownAction, null);
+  const score = op.scenarios[0]!.scores[row.index]!;
+  assert.equal(score.receiptToMatchCreditCash, 1);
+  assert.equal(score.handIfOrdinary, 5);
+  assert.equal(score.delta, null);
   assert.equal(op.values, null);
 });
 
