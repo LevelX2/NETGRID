@@ -78,11 +78,13 @@ it.each([
       viewLabel,
     );
     const inspected = f.rdTop.slice(0, 2);
-    expect(
-      privateChoice.options
-        .filter((o) => o.selectable === false)
-        .map((o) => o.card?.instanceId),
-    ).toEqual(inspected);
+    const nativeLook = viewed.pendingChoice!.options.filter(o => o.selectable === false);
+    expect(nativeLook.map(o => o.value)).toEqual(inspected);
+    const visibleLook = privateChoice.options.filter(o => o.selectable === false);
+    const inspectionRefs = inspected.map((_, index) => "inspection-" + (index + 1));
+    expect(visibleLook.map(o => o.card?.instanceId)).toEqual(inspectionRefs);
+    expect(visibleLook.map(o => o.card?.definitionId)).toEqual(inspected.map(id => viewed.cardInstances[id]!.definitionId));
+    for (const id of inspected) expect(JSON.stringify(privateChoice)).not.toContain(id);
     expect(getPlayerView(viewed, "corp").pendingChoice).toBeUndefined();
     const response = applyChoice(viewed, "runner", "done");
     const corpView = getPlayerView(response, "corp");
@@ -119,7 +121,8 @@ it.each([
     expect(no.randomCounter).toBe(response.randomCounter);
     expect(
       getPlayerView(no, "runner").own.runnerRdPreview?.map((c) => c.instanceId),
-    ).toEqual(inspected);
+    ).toEqual(inspectionRefs);
+    expect(getPlayerView(no, "runner").own.runnerRdPreview?.map(c => c.definitionId)).toEqual(inspected.map(id => no.cardInstances[id]!.definitionId));
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,

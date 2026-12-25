@@ -154,15 +154,29 @@ describe("Security Pays chronicle", () => {
         (a) => a.type === "play_operation" && a.source === source,
       );
       expect(state.corp.credits).toBe(before.corp.credits);
+      const archiveIndex = state.corp.archives
+        .filter((id) => state.cardInstances[id]!.faceup)
+        .indexOf(source);
+      expect(archiveIndex).toBeGreaterThanOrEqual(0);
+      const sourceRef = `archives-${archiveIndex + 1}`;
+      const opened = {
+        choiceId: state.pendingChoice!.choiceId,
+        requestedCredits: gain,
+        sourceDefinitionId: 690,
+        sourceCardInstanceId: sourceRef,
+      };
       expect(
         state.eventLog.at(-1)!.publicPayload.creditGainReplacement,
+      ).toMatchObject({ opened });
+      expect(
+        getPlayerView(state, "runner").publicEvents.at(-1)!.publicPayload
+          .creditGainReplacement,
+      ).toMatchObject({ opened });
+      expect(
+        getPlayerView(state, "corp").publicEvents.at(-1)!.publicPayload
+          .creditGainReplacement,
       ).toMatchObject({
-        opened: {
-          choiceId: state.pendingChoice!.choiceId,
-          requestedCredits: gain,
-          sourceDefinitionId: 690,
-          sourceCardInstanceId: source,
-        },
+        opened: { ...opened, sourceCardInstanceId: source },
       });
       state = applyChoices(state, "corp", ["redirect_" + redirect]);
       expect(state.pendingChoice).toBeUndefined();

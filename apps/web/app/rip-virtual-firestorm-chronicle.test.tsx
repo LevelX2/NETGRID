@@ -13,6 +13,7 @@ import {
   firestorm,
   firestormEncounter,
 } from "../../../tests/cards/virtual-firestorm/fixture";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { CardChoicePanel } from "../features/actions/CardChoicePanel";
 import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { formatCardTypeLine } from "../features/cards/card-text-lines";
@@ -80,7 +81,9 @@ it.each([
         (a) => a.type === "resolve_choice",
       )!;
       expect(choice).toMatchObject({ minSelections: 2, maxSelections: 2 });
-      expect(choice.options.map(option => option.value).sort()).toEqual([pos.breaker, pos.secondBreaker, pos.nonBreaker].sort());
+      const eligible = [pos.breaker, pos.secondBreaker, pos.nonBreaker];
+      expect(opened.pendingChoice!.options.map(option => option.value).sort()).toEqual([...eligible].sort());
+      expect(choice.options.map(option => option.value).sort()).toEqual(eligible.map(id => publicInstallationOf(opened, id)).sort());
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <CatalogCardPresentationsProvider value={titles}>
@@ -118,7 +121,11 @@ it.each([
       idempotencyKey: "firestorm-chronicle",
       selectedChoices: {
         choiceId: opened.pendingChoice!.choiceId,
-        selectedOptionIds: targets.map((o) => o.id),
+        selectedOptionIds: targets.map((o) => {
+          if (typeof o.value !== "string") throw Error("Missing native program target");
+          const targetRef = publicInstallationOf(opened, o.value);
+          return view.pendingChoice!.options.find(option => option.value === targetRef)!.id;
+        }),
       },
     });
     if (!resolved.ok) throw Error(resolved.error.message);

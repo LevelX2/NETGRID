@@ -3,6 +3,7 @@ import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   invalidator,
@@ -44,6 +45,9 @@ it.each([
     const f = invalidatorFixture();
     const at = openInvalidatorAccess(f);
     const view = getPlayerView(at, "runner");
+    expect(at.run?.accessedCardId).toBe(f.agenda);
+    const agendaRef = publicInstallationOf(at, f.agenda);
+    expect(view.run?.accessedCard?.instanceId).toBe(agendaRef);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -58,7 +62,7 @@ it.each([
         (a) => a.payload?.agendaTrashProgramDefinitionId === invalidator,
       )!;
       expect(actionButtonLabel(offer, cards, locale)).toContain(label);
-      expect(offer.source).toBe(f.agenda);
+      expect(offer.source).toBe(agendaRef);
       expect(
         offer.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
       ).toBe(0);

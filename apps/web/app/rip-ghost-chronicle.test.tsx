@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { bindMatchActionOffer } from "../../../packages/engine/src/game/player-offer";
 import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -85,12 +86,17 @@ it.each([
     expect(publicCard.subtypes).not.toContain("rip");
 
     const native = getPlayerView(opened, "corp");
+    const marked = [f.primary, f.utility];
+    expect(opened.pendingChoice!.options.map(option => option.value).sort()).toEqual([...marked].sort());
+    const publicMarked = marked.map(id => publicInstallationOf(opened, id));
+
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const choice = view.pendingChoice!;
       const action = view.legalActions.find(
         (a) => a.type === "resolve_choice",
       )!;
-      expect(choice.options.map(option => option.card?.instanceId).sort()).toEqual([f.primary, f.utility].sort());
+      expect(choice.options.map(option => option.card?.instanceId).sort()).toEqual([...publicMarked].sort());
+      for (const id of marked) expect(JSON.stringify(choice)).not.toContain(id);
       expect(choice).toMatchObject({
         minSelections: 1,
         maxSelections: 1,
@@ -212,9 +218,13 @@ it("distinguishes and resolves either of two same-title Ghost targets in the num
   );
   const slots = html.split('<div class="cardChoiceOptionSlot').slice(1);
   expect(slots).toHaveLength(2);
+  const targets = new Map<string, string>([f.primary, f.secondary].map(id => [publicInstallationOf(state, id), id]));
+  expect(new Set(choice.options.map(option => option.card?.instanceId))).toEqual(new Set(targets.keys()));
   for (const [index, option] of choice.options.entries()) {
-    const target = option.card!.instanceId;
-    expect([f.primary, f.secondary]).toContain(target);
+    const target = targets.get(option.card!.instanceId);
+    if (!target) throw Error("Missing native marked target");
+    expect(state.pendingChoice!.options[index]!.value).toBe(target);
+    expect(JSON.stringify(option)).not.toContain(target);
     expect(option.card!.definitionId).toBe(decoder);
     const count = target === f.primary ? 2 : 1;
     expect(option.card!.counterDisplays).toEqual(

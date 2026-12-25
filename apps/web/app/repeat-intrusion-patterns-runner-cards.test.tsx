@@ -38,7 +38,8 @@ describe("Repeat Intrusion Patterns Runner card faces", () => {
         const asset = fullCardImageAsset(cardId, language);
         expect(asset).toEqual({
           printingId: entry!.printingId,
-          ...entry![locale],
+          file: entry![locale].file,
+          sha256: entry![locale].sha256,
         });
         const html = renderToStaticMarkup(
           <IntlProvider
