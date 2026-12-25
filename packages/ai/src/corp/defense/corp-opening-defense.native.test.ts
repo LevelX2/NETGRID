@@ -120,6 +120,7 @@ describe("Corp defense across the Runner window", () => {
     const seed = "7434403ddbe04b797506eb3d924be13b";
     const inputs: CorpDefenseInput[] = [];
     const r = simulateAiGame({
+      replayPolicy: "always",
       seed,
       simulationRngSeed: seed + ":sim-rng",
       matchId: "defense-native",

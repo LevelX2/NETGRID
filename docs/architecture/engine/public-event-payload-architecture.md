@@ -221,9 +221,9 @@ für die historischen Hand- und Deckbeobachtungen.
   Allowlist-, Redaction- und Event-Visibility-Pfade begrenzt.
 - `stateHashAfter` gehört nur zum internen `GameEvent`. `PublicGameEvent` hat
   kein solches Feld, weil der Hash verdeckte Karten und den Seed umfasst.
-- `assertNoConcealedCardReference` lehnt ein öffentliches Ereignis ab, das die
-  `CardInstanceId` einer verdeckten Karte nennt. Den Vertrag beschreibt
-  [Verdeckte Spielinformationen](hidden-information-architecture.md).
+- Die Erzeuger dürfen keine verdeckten `CardInstanceId` veröffentlichen.
+  `assertNoConcealedCardReference` prüft das ausschließlich im
+  [Audit der Spielersichten](hidden-information-architecture.md#audit-der-spielersichten).
 - `stateHashAfter`, Eventreihenfolge, `RandomCounter`, `RandomDrawRecords` und
   private Replay-Aktionen werden durch die Normalisierung nicht verändert.
 - Interne Discriminator-Schlüssel bleiben im privaten Replay-Input erhalten,

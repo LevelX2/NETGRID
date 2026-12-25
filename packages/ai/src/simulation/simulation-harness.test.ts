@@ -10,6 +10,19 @@ import { extractAiSelfplayDecisionPoints } from "./selfplay-trace-mining";
 import { getStrategicIntentMemorySnapshot } from "../strategic-intent-memory";
 
 describe("AI simulation harness", () => {
+  it("samples replays deterministically without changing play or its score", () => {
+    const config = { matchId: "fixed", maxActions: 4, seed: "audit-0" };
+    const skipped = simulateAiGame(config);
+    const checked = simulateAiGame({ ...config, replayPolicy: "always" });
+    expect(skipped.replayOk).toBeNull();
+    expect(skipped.replayErrors).toEqual([]);
+    expect(checked.replayOk).toBe(true);
+    expect(skipped.finalStateHash).toBe(checked.finalStateHash);
+    expect(skipped.metrics.progressScore).toBe(skipped.actions);
+    expect(skipped.metrics).toEqual(checked.metrics);
+    expect(simulateAiGame({ ...config, seed: "audit-87" }).replayOk).toBe(true);
+  });
+
   it.each(["completion", "abort"] as const)(
     "isolates runtime memory on simulation %s",
     (ending) => {
@@ -48,6 +61,7 @@ describe("AI simulation harness", () => {
 
         const run = () =>
           simulateAiGame({
+            replayPolicy: "always",
             seed: "simulation-runtime-isolation",
             matchId: liveFixtures[0][0],
             maxActions,
@@ -88,6 +102,7 @@ describe("AI simulation harness", () => {
     function record(value: string, matchId?: string) {
       const ids = new Set<string>();
       const summary = simulateAiGame({
+        replayPolicy: "always",
         seed: value,
         ...(matchId === undefined ? {} : { matchId }),
         maxActions: 3,
@@ -123,9 +138,9 @@ describe("AI simulation harness", () => {
 
   it("can resubmit a generated ID even when it contains a short seed by chance", () => {
     const config = { seed: "ai", maxActions: 1 };
-    const first = simulateAiGame(config);
+    const first = simulateAiGame({ ...config, replayPolicy: "always" });
     if (!first.matchId) throw Error("missing generated ID");
-    const repeated = simulateAiGame({ ...config, matchId: first.matchId });
+    const repeated = simulateAiGame({ replayPolicy: "always", ...config, matchId: first.matchId });
     expect(repeated.matchId).toBe(first.matchId);
     expect(repeated.finalStateHash).toBe(first.finalStateHash);
     expect(repeated.replayOk).toBe(true);
@@ -134,6 +149,7 @@ describe("AI simulation harness", () => {
   it("captures defensive exact-state copies before requested selfplay decisions", () => {
     const captures: Array<{ actionIndex: number; stateVersion: number }> = [];
     const result = simulateAiGame({
+      replayPolicy: "always",
       seed: "ai-sim-checkpoint-capture",
       maxActions: 3,
       testOnlyDecisionCheckpointCapture: {
@@ -158,6 +174,7 @@ describe("AI simulation harness", () => {
 
   it("classifies a technical abort as a runtime failure instead of an action limit", () => {
     const result = simulateAiGame({
+      replayPolicy: "always",
       seed: "ai-sim-invalid-deck-support",
       runnerDeck: {
         id: "invalid-runtime-deck",
@@ -180,8 +197,8 @@ describe("AI simulation harness", () => {
   });
 
   it("runs deterministic AI-vs-AI simulations and replays the event log", () => {
-    const first = simulateAiGame({ seed: "ai-sim-golden", maxActions: 80 });
-    const second = simulateAiGame({ seed: "ai-sim-golden", maxActions: 80 });
+    const first = simulateAiGame({ replayPolicy: "always", seed: "ai-sim-golden", maxActions: 80 });
+    const second = simulateAiGame({ replayPolicy: "always", seed: "ai-sim-golden", maxActions: 80 });
 
     expect(first.finalStateHash).toBe(second.finalStateHash);
     expect(first.actionSequence).toEqual(second.actionSequence);
@@ -203,7 +220,7 @@ describe("AI simulation harness", () => {
       "ai-sim-realism-a",
       "ai-sim-realism-b",
       "ai-sim-realism-c",
-    ].map((seed) => simulateAiGame({ seed, maxActions: 40 }));
+    ].map((seed) => simulateAiGame({ replayPolicy: "always", seed, maxActions: 40 }));
 
     for (const summary of summaries) {
       expect(summary.errors, summary.seed).toEqual([]);

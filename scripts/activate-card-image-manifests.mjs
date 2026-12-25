@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { classifyPath } from "./check-release-product-boundary.mjs";
 import { browserDisplayAssetsSource } from "./lib/browser-display-assets.mjs";
 import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const outputPath = "packages/runtime-data/src/display-assets.ts";
@@ -96,27 +97,45 @@ async function readFamilies(root) {
 // even when another edition has identical content or its timestamp is unchanged.
 const decoded = new Set();
 
-async function validateImages(root, images, report) {
+async function validateImages(root, images, report, access) {
   for (let offset = 0; offset < images.length; offset += 8) {
     const batch = await Promise.all(
       images
         .slice(offset, offset + 8)
-        .map(async ({ file, digest, byteSize, identity }) => {
-          const bytes = await readRequired(root, file);
-          requireBinding(
-            createHash("sha256").update(bytes).digest("hex") === digest,
-            "CARD_IMAGE_WEBP_INVALID",
+        .map(
+          async ({
             file,
-            "Der Bildinhalt stimmt nicht mit seiner Prüfsumme überein.",
-          );
-          requireBinding(
-            byteSize === undefined || bytes.length === byteSize,
-            "CARD_IMAGE_SIZE_MISMATCH",
-            file,
-            "Die gebundene Bytezahl stimmt nicht.",
-          );
-          return { file, digest, bytes, identity };
-        }),
+            digest,
+            byteSize,
+            identity,
+            printingId,
+            language,
+          }) => {
+            const bytes =
+              access.workspace.mode === "git"
+                ? await readRequired(root, file)
+                : await access.readGame(
+                    path.join(root, file),
+                    digest,
+                    byteSize,
+                    printingId,
+                    language,
+                  );
+            requireBinding(
+              createHash("sha256").update(bytes).digest("hex") === digest,
+              "CARD_IMAGE_WEBP_INVALID",
+              file,
+              "Der Bildinhalt stimmt nicht mit seiner Prüfsumme überein.",
+            );
+            requireBinding(
+              byteSize === undefined || bytes.length === byteSize,
+              "CARD_IMAGE_SIZE_MISMATCH",
+              file,
+              "Die gebundene Bytezahl stimmt nicht.",
+            );
+            return { file, digest, bytes, identity };
+          },
+        ),
     );
     for (const { file, digest, bytes, identity } of batch) {
       const decodeKey = `${identity ? "identity" : "full"}:${digest}`;
@@ -217,6 +236,8 @@ async function validateFamily(
         file: imageFile,
         digest: face.sha256,
         byteSize: face.byteSize,
+        printingId: card.printingId,
+        language,
       });
     }
   }
@@ -253,13 +274,13 @@ function validateLocalizedCards(data, file) {
   }
 }
 
-async function writeGeneratedOutputs(root, outputs, check) {
+async function writeGeneratedOutputs(root, outputs, check, access) {
   const changed = [];
   for (const output of outputs) {
     let current;
     try {
       current = (
-        await readFile(path.join(root, output.file), "utf8")
+        await readFile(access.textOutput(output.file), "utf8")
       ).replaceAll("\r\n", "\n");
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
@@ -273,7 +294,7 @@ async function writeGeneratedOutputs(root, outputs, check) {
     // Prepare all outputs before publishing any of them. Validation or staging
     // failures leave both existing bindings untouched; each rename is atomic.
     for (const output of changed) {
-      const destination = path.join(root, output.file);
+      const destination = access.textOutput(output.file);
       const temporary = `${destination}.${randomUUID()}.next`;
       staged.push({ temporary, destination });
       await writeFile(temporary, output.source, { flag: "wx" });
@@ -315,6 +336,7 @@ export async function activateCardImageManifests({
   check = false,
   onValidation,
 } = {}) {
+  const access = cardAssetRenderAccess(root);
   const families = await readFamilies(root);
   const { systemIdentities } = await readJson(
     root,
@@ -349,7 +371,8 @@ export async function activateCardImageManifests({
   ))
     if (
       card.rendered.fullByteSize !== undefined ||
-      card.rendered.fullSha256 !== undefined
+      card.rendered.fullSha256 !== undefined ||
+      access.workspace.mode !== "git"
     ) {
       const file = `data/card-assets/localized/de/${card.rendered.full}`;
       requireBinding(
@@ -364,6 +387,8 @@ export async function activateCardImageManifests({
         file,
         digest: card.rendered.fullSha256,
         byteSize: card.rendered.fullByteSize,
+        printingId: card.printingId,
+        language: "de",
       });
     }
   if (systemIdentities !== undefined) {
@@ -396,11 +421,13 @@ export async function activateCardImageManifests({
         digest: identity.sha256,
         byteSize: identity.byteSize,
         identity: true,
+        printingId: identity.printingId,
+        language: "identity",
       });
     }
   }
   const report = { files: images.length, decoded: 0 };
-  await validateImages(root, images, report);
+  await validateImages(root, images, report, access);
   onValidation?.(report);
   await writeGeneratedOutputs(
     root,
@@ -425,6 +452,7 @@ export async function activateCardImageManifests({
       },
     ],
     check,
+    access,
   );
   return { families: families.length, cards: cardIds.size };
 }
@@ -461,6 +489,8 @@ async function main(args) {
     null,
     "Erwartet: [--check | --render <Bildfamilie>].",
   );
+  if (args[0] === "--render")
+    cardAssetRenderAccess(repositoryRoot, { write: true });
   // The covers are language-independent UI assets, without a card printing.
   if (args[0] !== "--render" || args[1] === "set-covers") {
     const { setCovers } = await readJson(
@@ -509,7 +539,7 @@ async function main(args) {
       const { writeCardImageAtomically } =
         await import("../packages/card-images/src/full-card-encoding.ts");
       await writeCardImageAtomically(
-        path.join(repositoryRoot, file),
+        cardAssetRenderAccess(repositoryRoot).textOutput(file),
         Buffer.from(JSON.stringify(data, null, 2) + "\n"),
       );
     }

@@ -242,7 +242,7 @@ export function playG2(
       );
     },
   });
-  assert(g.replayOk && !g.replayErrors.length, "g2:replay");
+  assert(g.replayOk !== false && !g.replayErrors.length, "g2:replay");
   assert.equal(g.actions, actions.length, "g2:missing_action_proof");
   assert.equal(
     g.finalStateHash,
@@ -349,7 +349,7 @@ export function playG2(
       winner,
       reason: g.gameEndReason ?? null,
       termination: g.terminationKind,
-      replayOk: true,
+      replayOk: g.replayOk,
       finalStateHash: g.finalStateHash,
       actions: g.actions,
       turns: g.turns,

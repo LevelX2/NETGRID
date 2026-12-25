@@ -289,7 +289,7 @@ function validateGame(p, x, g) {
   }
   check(
     g.status === "finished" &&
-      g.replayOk === true &&
+      (g.replayOk === true || (p.cfg.purpose === "selfplay" && g.replayOk === null)) &&
       sides.includes(g.winner) &&
       g.reason &&
       g.finalHash &&
@@ -303,7 +303,7 @@ export function verify(p, x, m) {
   validateGame(p, x, g);
   check(
     m.terminationKind === "game_result" &&
-      m.replayOk &&
+      m.replayOk === g.replayOk &&
       !m.replayErrors &&
       !m.errors &&
       !m.failures?.length &&

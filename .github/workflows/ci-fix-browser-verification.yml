@@ -28,9 +28,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
 
-      # Firefox is the configured UI project; multiplayer explicitly launches Chromium.
+      # Firefox is the UI project. Multiplayer launches Chromium; iPhone layout tests launch WebKit.
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps firefox chromium
+        run: pnpm exec playwright install --with-deps firefox chromium webkit
 
       - name: Run E2E suite
         run: pnpm e2e --shard=${{ matrix.shard }}/3 --workers=1

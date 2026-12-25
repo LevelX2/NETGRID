@@ -8,6 +8,8 @@ import {
   type ApplyActionCoreHost,
 } from "./apply-action";
 import { createGame } from "./create-game";
+import { spendCredits } from "./state/economy-mutation";
+import { validateGameState } from "./validation";
 import { hashState } from "./hash";
 import { replayGameEvents } from "./replay";
 
@@ -314,7 +316,7 @@ describe("game apply-action core", () => {
     expect(state).toEqual(before);
   });
 
-  it("contains host exceptions and invariant failures without mutating the input state", () => {
+  it("discards failed transitions when the host throws or a payment exceeds available credits", () => {
     const state = createGame({
       seed: "arch-61-apply-action-host-failures",
       setupMode: "completed",
@@ -348,7 +350,7 @@ describe("game apply-action core", () => {
       {
         actions: {
           performAction: (next) => {
-            next.corp.credits = -1;
+            spendCredits(next, "corp", next.corp.credits + 1);
           },
         },
       },
@@ -358,13 +360,17 @@ describe("game apply-action core", () => {
     expect(invalid).toMatchObject({
       ok: false,
       error: {
-        code: "ERR_INVARIANT_FAILED",
-        message: expect.stringContaining("Credits must not be negative"),
+        code: "ERR_INVALID_TARGET",
+        message: "Die Korp kann die Kosten nicht bezahlen.",
       },
     });
     expect(invalid.state).toBe(state);
     expect(state).toEqual(before);
     expect(hashState(state)).toBe(hashState(before));
+
+    const corrupt = structuredClone(state);
+    corrupt.corp.credits = -1;
+    expect(validateGameState(corrupt).errors).toContain("Credits must not be negative.");
   });
 
   it("keeps PendingChoice validation and replay integration stable", () => {

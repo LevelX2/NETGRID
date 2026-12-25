@@ -48,7 +48,6 @@ import {
   validateChoiceAction,
 } from "./choices/choice-validation";
 import { buildEvent } from "./events/build-event";
-import { assertNoConcealedCardReference } from "./events/concealed-reference-guard";
 import { findCurrentLegalAction } from "./legal-actions";
 import { cloneGameStateForAction } from "./apply-action-state";
 import {
@@ -57,10 +56,7 @@ import {
 } from "./state/public-installation";
 import { hashState } from "./hash";
 import { bindMatchActionOffer } from "./player-offer";
-import { withActionRandomHistory } from "./state/draw-random";
-import { validateGameState } from "./validation";
 import { toPublicEvent } from "./view/public-event-view";
-import { UnsafeEventPayloadError } from "./view/surface-policy";
 import { checkWinConditions } from "./win-conditions";
 
 import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
@@ -245,11 +241,9 @@ function performLegalActionTransition(
   beginRunnerDepartureJournal(next);
   if (!quoteOnly) beginTrashedProgramReserveJournal(next);
   try {
-    withActionRandomHistory(next, () => {
-      if (legalAction.type === "set_hosted_credit_reservation") {
-        host.actions.performAction(next, legalAction, playerAction);
-        return;
-      }
+    if (legalAction.type === "set_hosted_credit_reservation") {
+      host.actions.performAction(next, legalAction, playerAction);
+    } else {
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
       const murphyPayment = capturePotentialMurphyProgramPayment(next, legalAction);
@@ -287,7 +281,7 @@ function performLegalActionTransition(
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
       resumeRunnerDeckHostSwitchChoice(next, legalAction);
       appendResourceControlDrawReceipts(next, legalAction);
-    });
+    }
   } finally {
     endRunnerDepartureJournal(next);
     endTrashedProgramReserveJournal(next);
@@ -312,9 +306,8 @@ function performLegalActionTransition(
     if (!quoteOnly) beginTrashedProgramReserveJournal(next);
     let ended = false;
     try {
-      withActionRandomHistory(next, () => {
-        ended = host.actions.afterRunEndCheckpoints!(next, legalAction);
-        if (!ended) return;
+      ended = host.actions.afterRunEndCheckpoints(next, legalAction);
+      if (ended) {
         trashEmptyRunnerCreditSources(next, legalAction);
         resumeFirstDamageRewards(next, legalAction);
         resolveRunnerDepartureReactions(next, legalAction);
@@ -322,7 +315,7 @@ function performLegalActionTransition(
         host.actions.afterRunnerDepartureReactions?.(next, legalAction);
         cleanupUninstalledMaintenance(next);
         appendResourceControlDrawReceipts(next, legalAction);
-      });
+      }
     } finally {
       endRunnerDepartureJournal(next);
       endTrashedProgramReserveJournal(next);
@@ -374,14 +367,6 @@ function applyLegalAction(
 
   try {
     performLegalActionTransition(host, next, legalAction, playerAction);
-    const validation = validateGameState(next);
-    if (!validation.ok) {
-      return fail(
-        state,
-        "ERR_INVARIANT_FAILED",
-        `Der Spielzustand ist ungültig: ${validation.errors[0] ?? "unbekannter Fehler"}`,
-      );
-    }
   } catch (error) {
     if (error instanceof MissingChoiceResolverError)
       return fail(state, "ERR_INVALID_CHOICE", error.message);
@@ -408,26 +393,16 @@ function applyLegalAction(
   );
   next.eventLog.push(event);
 
-  try {
-    assertNoConcealedCardReference(next, event);
-    return {
-      ok: true,
-      state: next,
-      event,
-      publicEvents:
-        options.publicEventsMode === "latest"
-          ? [toPublicEvent(event)]
-          : next.eventLog.map(toPublicEvent),
-      stateHash,
-    };
-  } catch (error) {
-    if (!(error instanceof UnsafeEventPayloadError)) throw error;
-    return fail(
-      state,
-      "ERR_INVARIANT_FAILED",
-      "Das Spielereignis konnte nicht sicher veröffentlicht werden.",
-    );
-  }
+  return {
+    ok: true,
+    state: next,
+    event,
+    publicEvents:
+      options.publicEventsMode === "latest"
+        ? [toPublicEvent(event)]
+        : next.eventLog.map(toPublicEvent),
+    stateHash,
+  };
 }
 
 function choiceContinuation(

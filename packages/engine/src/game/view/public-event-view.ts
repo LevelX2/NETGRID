@@ -7,10 +7,6 @@ import {
   type PublicGameEvent,
   type Side,
 } from "@netgrid/shared";
-import {
-  assertSafeEventPayloadForSurface,
-  sanitizeEventPayloadForSurface,
-} from "./surface-policy";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 
 export function toPublicEvent(event: GameEvent): PublicGameEvent {
@@ -25,10 +21,7 @@ export function toPublicEvent(event: GameEvent): PublicGameEvent {
     ...(event.visibilityClass
       ? { visibilityClass: event.visibilityClass }
       : {}),
-    publicPayload: sanitizeEventPayloadForSurface(
-      event.publicPayload,
-      "public_event",
-    ),
+    publicPayload: { ...event.publicPayload },
   };
 }
 
@@ -39,7 +32,6 @@ export function toPublicEventForSide(
   const publicEvent = toPublicEvent(event);
   const privateProjection = sidePrivatePublicPayload(event, viewerSide);
   if (privateProjection) {
-    assertSafeEventPayloadForSurface(privateProjection, "public_event");
     Object.assign(publicEvent.publicPayload, privateProjection);
   }
   return redactPublicEventForSide(publicEvent, viewerSide);

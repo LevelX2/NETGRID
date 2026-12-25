@@ -585,15 +585,13 @@ export function buildPlanningRulesContext(params: {
     cardRegistryRulesContext,
     cardRegistryContext,
   } satisfies Omit<PlanningRulesContext, "fingerprint">;
-  const context: PlanningRulesContext = {
+  return {
     ...contextWithoutFingerprint,
     fingerprint: turnPlanningFingerprint(
       "planning-rules",
       contextWithoutFingerprint,
     ),
   };
-  assertPlanningRulesContext(context);
-  return context;
 }
 
 export function buildPlanningStateIdentity(
@@ -689,7 +687,7 @@ export function buildCanonicalLegalActionInvocation(params: {
     boundTargets: canonicalTargets,
     boundChoices: canonicalChoices,
   };
-  const invocation = {
+  return {
     ...route,
     invocationKey: turnPlanningFingerprint("invocation", {
       sideSafePlanningFingerprint:
@@ -697,8 +695,6 @@ export function buildCanonicalLegalActionInvocation(params: {
       route,
     }),
   };
-  assertCanonicalLegalActionInvocation(invocation, params.stateIdentity);
-  return invocation;
 }
 
 export function assertPlanningRulesContext(

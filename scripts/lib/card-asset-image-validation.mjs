@@ -59,3 +59,32 @@ export async function validateAssetImage(
     });
   }
 }
+
+// Publication promises lossless WebP, not merely a valid RIFF container.
+// VP8X is allowed for metadata/alpha, but the encoded image must be VP8L;
+// animation or a lossy VP8 chunk cannot satisfy that contract.
+export function assertLosslessGameWebp(bytes) {
+  if (!Buffer.isBuffer(bytes) || !hasCompleteWebpRiffHeader(bytes))
+    throw Error("card_asset_publication_webp_container");
+  let offset = 12,
+    imageCount = 0;
+  while (offset < bytes.length) {
+    if (offset + 8 > bytes.length)
+      throw Error("card_asset_publication_webp_chunk");
+    const kind = bytes.toString("ascii", offset, offset + 4);
+    const size = bytes.readUInt32LE(offset + 4);
+    const end = offset + 8 + size + (size % 2);
+    if (end > bytes.length || end <= offset)
+      throw Error("card_asset_publication_webp_chunk");
+    if (kind === "VP8L") {
+      if (size < 5 || bytes[offset + 8] !== 0x2f)
+        throw Error("card_asset_publication_webp_lossless");
+      imageCount++;
+    }
+    if (["VP8 ", "ANIM", "ANMF"].includes(kind))
+      throw Error("card_asset_publication_webp_lossless");
+    offset = end;
+  }
+  if (offset !== bytes.length || imageCount !== 1)
+    throw Error("card_asset_publication_webp_lossless");
+}

@@ -8,6 +8,7 @@ import type {
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import { cardHasNormalizedSubtype } from "../ability-engine/card-implementation-modifiers";
 import {
+  releaseRunnerProgramMemory,
   runnerInstalledProgramMemoryCost,
   runnerProgramUsesMemory,
 } from "./runner-program-memory-state";
@@ -74,8 +75,7 @@ function parkPrograms(
   const card = mustInstance(state.cardInstances, id);
   returnProgramReserveOnSourceDeparture(state, id);
   for (const child of children(state, id)) parkPrograms(state, child, hostId);
-  if (runnerProgramUsesMemory(state, id))
-    state.runner.memoryUsed -= runnerInstalledProgramMemoryCost(state, id);
+  releaseRunnerProgramMemory(state, id);
   state.runner.rig.programs = state.runner.rig.programs.filter((i) => i !== id);
   (state.specialZones ??= { setAside: [], removedFromGame: [] }).setAside.push(
     id,
@@ -127,6 +127,9 @@ export function registerOrderedProgramInstallation(
 ): void {
   const host = mustInstance(state.cardInstances, hostId);
   if (
+    !orderedProgramHostRule(state, hostId) ||
+    id === hostId ||
+    orderedProgramIds(state, hostId).includes(id) ||
     state.cardInstances[id]?.hostedOn !== hostId ||
     !state.runner.rig.programs.includes(id)
   )

@@ -1,3 +1,4 @@
+import { readCardAssetWorkspace } from "./lib/card-asset-workspace.mjs";
 // Wartungsfenster-166: prepare isolated CardSpec/illustration inputs, never render or activate.
 import assert from "node:assert/strict";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -107,7 +108,8 @@ export function selectSources({
               (asset.cardId === cardId &&
                 titlesMatch(previous.title, printing.title) &&
                 validSha(previous.artworkSHA256) &&
-                (!asset.printingId || asset.printingId === printing.printingId))) &&
+                (!asset.printingId ||
+                  asset.printingId === printing.printingId))) &&
             (previous.artworkSHA256
               ? asset.sha256 === previous.artworkSHA256
               : asset.artifactHash === previous.artifactHash),
@@ -445,12 +447,19 @@ async function prepare(repository, output) {
   );
   // The initial publication starts with 154 images. Once active, repeated
   // layout runs must bind the complete set, including all twelve additions.
-  const expected = active.cards.length === printings.length
-    ? printings
-    : printings.filter((p) => Number(p.collectorNumber.slice(4)) < 78);
+  const expected =
+    active.cards.length === printings.length
+      ? printings
+      : printings.filter((p) => Number(p.collectorNumber.slice(4)) < 78);
   const bindings = (cards) =>
-    cards.map(({ cardId, printingId }) => [cardId, printingId]).sort(([a], [b]) => a - b);
-  assert.deepEqual(bindings(active.cards), bindings(expected), "Aktive Druckbindungen stimmen nicht mit dem Setstand überein");
+    cards
+      .map(({ cardId, printingId }) => [cardId, printingId])
+      .sort(([a], [b]) => a - b);
+  assert.deepEqual(
+    bindings(active.cards),
+    bindings(expected),
+    "Aktive Druckbindungen stimmen nicht mit dem Setstand überein",
+  );
   const selection = selectSources({
     requested: affectedSlots,
     printings,
@@ -616,6 +625,10 @@ if (
     "Aufruf: node --import tsx scripts/prepare-maintenance-window-166-render.mjs <prepare|merge> <neuer lokaler Arbeitsordner>",
   );
   const repository = fileURLToPath(new URL("../", import.meta.url));
+  if (readCardAssetWorkspace({ root: repository }).mode !== "git")
+    throw Error(
+      "MW_166_HISTORICAL_HANDOFF_REQUIRES_GIT: use the current Studio draft workflow",
+    );
   const destination = path.resolve(output);
   assert.ok(
     destination !== path.resolve(repository) &&

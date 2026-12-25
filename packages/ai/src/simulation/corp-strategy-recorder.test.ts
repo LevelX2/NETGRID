@@ -88,8 +88,9 @@ describe("private strategic Corp observation", () => {
     }
   >();
   beforeAll(() => {
-    reference = simulateAiGame(config);
+    reference = simulateAiGame({ ...config, replayPolicy: "always" });
     observed = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       corpStrategyAdvice: {
         source: "reviewed_external_analysis",
@@ -840,6 +841,7 @@ describe("private strategic Corp observation", () => {
   it("closes the score target before switching to general liquidity and later scores that exact agenda", () => {
     const captures: CorpStrategyBatch[] = [];
     const result = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       maxActions: 126,
       corpStrategyCapture: (value) => captures.push(value),
@@ -1004,6 +1006,7 @@ describe("private strategic Corp observation", () => {
       const probes = new Map<number, AiSimulationDecisionCheckpointCapture>();
       const guard = imperialGuardStudy();
       const game = simulateAiGame({
+        replayPolicy: "always",
         ...config,
         seed,
         matchId: seed,
@@ -1689,6 +1692,7 @@ describe("private strategic Corp observation", () => {
   it("rejects ambiguous capture modes or missing pre-game sources", () => {
     expect(() =>
       simulateAiGame({
+        replayPolicy: "always",
         ...config,
         corpStrategyAdvice: {
           source: "reviewed_external_analysis",
@@ -1705,6 +1709,7 @@ describe("private strategic Corp observation", () => {
     };
     expect(() =>
       simulateAiGame({
+        replayPolicy: "always",
         ...config,
         corpStrategyCapture: sink,
         corpStudyCapture: sink,
@@ -1712,12 +1717,13 @@ describe("private strategic Corp observation", () => {
     ).toThrow("duplicate_capture");
     expect(() =>
       simulateAiGame({
+        replayPolicy: "always",
         ...config,
         corpStrategyCapture: sink,
         runnerControllerMode: "random_legal_bot",
       }),
     ).toThrow("incompatible_controller");
-    expect(() => simulateAiGame({ corpStrategyCapture: sink })).toThrow(
+    expect(() => simulateAiGame({ replayPolicy: "always", corpStrategyCapture: sink })).toThrow(
       "missing_corp_snapshot",
     );
   });
@@ -1923,6 +1929,7 @@ describe("same ICE for a central and a scoring remote", () => {
     (corp, seed, lastSearchIndex, gaps) => {
       const batches: CorpStrategyBatch[] = [];
       const result = simulateAiGame({
+        replayPolicy: "always",
         ...config,
         matchId: "corp-project-" + corp,
         seed,
@@ -2002,11 +2009,12 @@ describe("same ICE for a central and a scoring remote", () => {
       },
     };
     const r = simulateAiGame({
+      replayPolicy: "always",
       ...setup,
       corpStrategyCapture: (b) => batches.push(b),
     });
     expect(r.replayOk).toBe(true);
-    expect(r.actionSequence).toEqual(simulateAiGame(setup).actionSequence);
+    expect(r.actionSequence).toEqual(simulateAiGame({ ...setup, replayPolicy: "always" }).actionSequence);
     const { allocations, windows } = batches[0]!;
     expect(allocations).toHaveLength(2);
     expect(allocations.map((x) => x.reason).sort()).toEqual([

@@ -122,6 +122,7 @@ for (const [index, game] of config.games.entries()) {
   const runner = snapshot(game.runnerId);
   const captures: unknown[] = [];
   const summary = simulateAiGame({
+    replayPolicy: "always",
     seed: game.seed,
     maxActions: 1000,
     runnerDeck: buildEngineDeck(runner),

@@ -19,7 +19,11 @@ import {
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { archiveLimit, verifyCardAssetZip } from "./lib/card-asset-zip.mjs";
-import { validateAssetImage } from "./lib/card-asset-image-validation.mjs";
+import {
+  validateAssetImage,
+  assertLosslessGameWebp,
+} from "./lib/card-asset-image-validation.mjs";
+import { isAssetPublicationHeader } from "./lib/card-asset-publication-contract.mjs";
 import { resolvePackageIndex } from "./package-card-assets.mjs";
 
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -128,7 +132,10 @@ function expected(b, kind) {
         sourcePath: b.sourcePath,
       };
 }
-async function checkContent(file, b, kind, decoded = new Set()) {
+async function checkContent(file, b, selection, decoded = new Set()) {
+  const { kind } = selection;
+  const requireLossless =
+    kind === "game" && isAssetPublicationHeader(selection.index, kind);
   const bytes = readRegular(file, b.byteSize);
   if (bytes.length !== b.byteSize || sha(bytes) !== b.sha256)
     fail("content_digest:" + b.logicalPath + ":" + b.sha256 + ":" + file);
@@ -137,6 +144,7 @@ async function checkContent(file, b, kind, decoded = new Set()) {
     ":",
   );
   if (!decoded.has(decodeKey)) {
+    if (requireLossless) assertLosslessGameWebp(bytes);
     await validateAssetImage(bytes, shape);
     decoded.add(decodeKey);
   }
@@ -268,7 +276,7 @@ async function verifyConsumer(selection, target, errors, decoded) {
   );
   for (const [logical, b] of byPath)
     try {
-      await checkContent(safeIn(dest, logical), b, selection.kind, decoded);
+      await checkContent(safeIn(dest, logical), b, selection, decoded);
     } catch (error) {
       reportFailure(errors, logical, error);
     }
@@ -287,7 +295,7 @@ export async function verifyCardAssets({ root, store, target, selection }) {
     decoded = new Set();
   for (const [hash, b] of selection.hashes)
     try {
-      await checkContent(storeFile(store, hash), b, selection.kind, decoded);
+      await checkContent(storeFile(store, hash), b, selection, decoded);
     } catch (error) {
       reportFailure(errors, b.logicalPath, error);
     }
@@ -320,7 +328,7 @@ export async function syncCardAssets({
   for (const [hash, b] of selection.hashes) {
     const file = storeFile(store, hash);
     try {
-      await checkContent(file, b, selection.kind, decoded);
+      await checkContent(file, b, selection, decoded);
     } catch (error) {
       if (error.code !== "ENOENT") throw error; // corrupted existing content is not a cache miss
       missing.set(hash, b);
@@ -358,7 +366,7 @@ export async function syncCardAssets({
         fail("archive_digest:" + name);
       reads.push({ name, byteSize: proof.byteSize });
       for (const [hash, b] of needed)
-        await checkContent(path.join(stage, hash), b, selection.kind, decoded);
+        await checkContent(path.join(stage, hash), b, selection, decoded);
       for (const [hash, b] of needed) {
         const to = storeFile(store, hash);
         try {
@@ -366,7 +374,7 @@ export async function syncCardAssets({
         } catch (error) {
           if (error.code !== "EEXIST") throw error; // another process won; verify winner
         }
-        await checkContent(to, b, selection.kind, decoded);
+        await checkContent(to, b, selection, decoded);
       }
     } catch (error) {
       throw Error(
@@ -402,7 +410,7 @@ export async function syncCardAssets({
         const bytes = await checkContent(
           storeFile(store, b.sha256),
           b,
-          selection.kind,
+          selection,
           decoded,
         );
         const file = safeIn(stage, logical);

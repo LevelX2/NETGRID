@@ -50,10 +50,12 @@ test("partial clone bootstraps the same profiles before checkout without losing 
   const paths = {
     manifest: "data/card-assets/set/cards.images.json",
     checkpoint: "data/scenarios/ai-decision-checkpoints/capture.json",
-    picture: "data/local-assets/card-images/set/card.webp",
+    picture: "data/local-assets/card-images/generated-set/card.webp",
     localized: "data/card-assets/localized/de/rendered/full/card.webp",
     art: "data/card-assets/set/art/card.png",
     design: "docs/ui-designsets/card.jpg",
+    cover: "data/card-assets/set-covers/art/cover.png",
+    shell: "docs/ui-designsets/french-card-shells/set/card.webp",
   };
   write(
     "scripts/netgrid-worktree.mjs",
@@ -105,11 +107,17 @@ test("partial clone bootstraps the same profiles before checkout without losing 
   const env = { ...process.env };
   delete env.CODEX_THREAD_ID;
   const configBefore = local("config", "--local", "--list");
-  const rules = (profile) =>
+  const rules = (profile, assetSource) =>
     run(
       clone,
       process.execPath,
-      ["--input-type=module", "-", "rules", profile],
+      [
+        "--input-type=module",
+        "-",
+        "rules",
+        profile,
+        ...(assetSource ? [assetSource] : []),
+      ],
       source,
       env,
     );
@@ -174,6 +182,14 @@ test("partial clone bootstraps the same profiles before checkout without losing 
   assert.throws(() => offline(initialArt));
   const standardBytes = packBytes();
   assert.ok(standardBytes > initial);
+  setProfile(rules("web", "packages"));
+  check(["manifest", "cover"]);
+  assert.throws(() => offline(pictureBlob));
+  assert.throws(() => offline(initialArt));
+  setProfile(rules("full", "packages"));
+  check(["manifest", "checkpoint", "cover", "design"]);
+  assert.throws(() => offline(pictureBlob));
+  assert.throws(() => offline(initialArt));
   setProfile(rules("web"));
   check(["manifest", "picture", "localized"]);
   assert.doesNotThrow(() => offline(pictureBlob));

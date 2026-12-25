@@ -185,6 +185,7 @@ export function play(
   let error: string | null = null;
   try {
     const game = simulateAiGame({
+      replayPolicy: "always",
       seed: start.seed,
       simulationRngSeed: start.simulationRngSeed,
       matchId: start.matchId,

@@ -63,6 +63,7 @@ const preparation = prepareCorpDeck(
 let initial: GameState;
 beforeAll(() => {
   const r = simulateAiGame({
+    replayPolicy: "always",
     ...setup,
     testOnlyDecisionCheckpointCapture: {
       actionIndices: [3],
@@ -421,12 +422,13 @@ it("distinguishes an Engine-certified missed deadline from stale or missing timi
 it("charges agenda placement once, respects the certified horizon and does not invent a missing quote", () => {
   const captures: CorpStrategyBatch[] = [];
   const r = simulateAiGame({
+    replayPolicy: "always",
     ...setup,
     corpOrderTrial: { mode: "deadline", actionIndex: 3 },
     corpStrategyCapture: (b) => captures.push(b),
   });
   expect(r.replayOk).toBe(true);
-  expect(r.actionSequence).toEqual(simulateAiGame(setup).actionSequence);
+  expect(r.actionSequence).toEqual(simulateAiGame({ ...setup, replayPolicy: "always" }).actionSequence);
   const frame = captures[0]!.windows[0]!;
   expect(frame.domain!.band.decision?.reason).toBe("funded_opening");
   expect(frame.domain!.band.decision?.order).toBeUndefined();
@@ -473,6 +475,7 @@ it("charges agenda placement once, respects the certified horizon and does not i
   );
   expect(() =>
     simulateAiGame({
+      replayPolicy: "always",
       ...setup,
       corpOrderTrial: { mode: "deadline", actionIndex: 3 },
     }),

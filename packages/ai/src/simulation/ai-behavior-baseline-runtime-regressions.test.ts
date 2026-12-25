@@ -97,6 +97,7 @@ describe("AI behavior baseline runtime regressions", () => {
     const resolved = resolveBenchmarkDeckSlot(slot);
     if (!resolved.ok) throw new Error(resolved.reason);
     const summary = simulateAiGame({
+      replayPolicy: "always",
       ...resolved.config,
       seed: "ai-behavior-baseline-v1-08",
       maxActions: 112,
@@ -138,6 +139,7 @@ function runCapturedSeed(slotId: string, seed: string, actionIndex: number) {
   if (!resolved.ok) throw new Error(resolved.reason);
   let capture: AiSimulationDecisionCheckpointCapture | undefined;
   const summary = simulateAiGame({
+    replayPolicy: "always",
     seed,
     maxActions: actionIndex + 1,
     runnerControllerMode: "current_candidate",

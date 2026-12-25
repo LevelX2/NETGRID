@@ -5,6 +5,7 @@ import {
   getLegalActions,
   replayEvents as engineReplayEvents,
 } from "../index";
+import { assertSafeEventPayloadForSurface } from "./view/surface-policy";
 import { createGame } from "./create-game";
 import { hashState } from "./hash";
 import { buildReplayEvents, replayGameEvents, type ReplayHost } from "./replay";
@@ -327,21 +328,27 @@ describe("game replay facade", () => {
     ]);
   });
 
-  it("rejects replay public payloads with hidden card lists before applying actions", () => {
+  it("audits public replay fields separately from deterministic reconstruction", () => {
     const initial = createGame({
       seed: "arch-58-replay-hidden-payload",
       setupMode: "completed",
     });
-    const action = replayAction(initial, "corp", "arch_58_action_1");
+    const draw = getLegalActions(initial, "corp").find(
+      (action) => action.type === "mandatory_draw",
+    )!;
+    const result = applyAction(initial, replayAction(initial, "corp", draw.actionId));
+    if (!result.ok) throw new Error(result.error.message);
     const event = {
-      ...replayEvent(action, nextReplayState(initial, 1)),
-      publicPayload: { actor: "corp", hqCardIds: "secret_card" },
-    } as GameEvent;
+      ...result.event,
+      publicPayload: { ...result.event.publicPayload, hqCardIds: "secret_card" },
+    };
 
+    expect(() =>
+      assertSafeEventPayloadForSurface(event.publicPayload, "replay_public"),
+    ).toThrow(/hidden card data/);
     const replay = replayGameEvents(initial, [event]);
-
-    expect(replay.ok).toBe(false);
-    expect(replay.errors[0]).toContain("unsafe replay public payload");
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(result.stateHash);
   });
 });
 

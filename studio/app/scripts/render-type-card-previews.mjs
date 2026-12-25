@@ -1,8 +1,8 @@
 import { layoutCardFaces } from "../../../scripts/lib/card-face-layout.mjs";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { tsImport } from "tsx/esm/api";
 import {
@@ -10,8 +10,24 @@ import {
   ruleTextGroups,
 } from "../../../scripts/lib/card-rule-symbols.mjs";
 import { runnerConsoleKindForCardSpec } from "../../../scripts/lib/runner-card-frame.mjs";
-import { chrysalidImageLanguages, normalCardImageImplementations } from "../src/normal-card-implementations.ts";
+import {
+  chrysalidImageLanguages,
+  normalCardImageImplementations,
+} from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
+import {
+  studioAssetWorkspace,
+  studioRenderDirectory,
+  studioPreviewPath,
+  studioNormalFacesPath,
+  studioProductionImage,
+  studioSelectedCrop,
+  studioPreservedUpper,
+  studioProductionSourcePath,
+  studioArtManifest,
+  studioGeneratedFile,
+  studioPreserveUpperPixels,
+} from "../src/asset-workspace.ts";
 import {
   readAuthoringCatalog,
   renderingSourcePaths,
@@ -43,6 +59,13 @@ async function readSnapshot() {
     throw Error(`Canonical Studio state could not be read: ${state.status}`);
   return state.json();
 }
+if (
+  studioAssetWorkspace(repository).mode !== "git" &&
+  !option("--snapshot", null)
+)
+  throw Error(
+    "STUDIO_DRAFT_SNAPSHOT_REQUIRED: use an explicit local workspace snapshot",
+  );
 const snapshot = await readSnapshot();
 const setId = option("--set-id", "maintenance-window");
 const setTitles = {
@@ -79,17 +102,30 @@ const artDirectory = path.resolve(
     path.join(repository, authoringCatalog.rendering.artworkDirectory),
   ),
 );
-const output = path.resolve(
-  option(
-    "--output",
-    path.join(repository, "data/local/set-design-studio/card-previews"),
-  ),
-);
 const measureOnly = process.argv.includes("--measure-only");
 const normalCardImages = process.argv.includes("--normal-card-images");
-const requireMaintenanceImpact = process.argv.includes("--require-impact-title");
-if (requireMaintenanceImpact && (!normalCardImages || setId !== "maintenance-window"))
-  throw Error("--require-impact-title requires normal Wartungsfenster card images.");
+const assetWorkspace = studioAssetWorkspace(snapshot.sourceRepository);
+const output = studioRenderDirectory(
+  assetWorkspace,
+  normalCardImages ? studioNormalFacesPath : studioPreviewPath,
+  path.join(repository, "data/local/set-design-studio/card-previews"),
+  option("--output", undefined),
+);
+if (
+  assetWorkspace.mode !== "git" &&
+  path.resolve(snapshot.sourceRepository) !== repository
+)
+  throw Error("Renderer checkout must match the selected asset workspace.");
+const requireMaintenanceImpact = process.argv.includes(
+  "--require-impact-title",
+);
+if (
+  requireMaintenanceImpact &&
+  (!normalCardImages || setId !== "maintenance-window")
+)
+  throw Error(
+    "--require-impact-title requires normal Wartungsfenster card images.",
+  );
 const {
   FAMILIES,
   WIDTH,
@@ -104,14 +140,42 @@ if (WIDTH !== 756 || HEIGHT !== 1056 || FAMILIES.length !== 10)
     "The expected ten existing 63×88 mm frame profiles are required.",
   );
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+async function writeRender(name, bytes) {
+  const file = studioGeneratedFile(assetWorkspace, output, name);
+  if (assetWorkspace.mode === "git") return writeFile(file, bytes);
+  const temporary = studioGeneratedFile(
+    assetWorkspace,
+    output,
+    `${name}.${randomUUID()}.next`,
+  );
+  try {
+    await writeFile(temporary, bytes, { flag: "wx" });
+    await rename(temporary, file);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+}
 const originals = JSON.parse(
-  await readFile(path.join(artDirectory, "manifest.json"), "utf8"),
+  await readFile(
+    studioArtManifest(
+      assetWorkspace,
+      repository,
+      artDirectory,
+      "manifest.json",
+    ),
+    "utf8",
+  ),
 );
 const variants =
   setId === "maintenance-window"
     ? JSON.parse(
         await readFile(
-          path.join(artDirectory, "type-variants/manifest.json"),
+          studioArtManifest(
+            assetWorkspace,
+            repository,
+            artDirectory,
+            "type-variants/manifest.json",
+          ),
           "utf8",
         ),
       )
@@ -163,7 +227,9 @@ const labels = {
   de: {
     agenda: "Agenda",
     ice: "ICE",
-    node: isMaintenanceWindow ? maintenanceWindowGermanCardTerms.type.asset : "Node",
+    node: isMaintenanceWindow
+      ? maintenanceWindowGermanCardTerms.type.asset
+      : "Node",
     upgrade: "Upgrade",
     operation: "Operation",
     program: "Programm",
@@ -172,7 +238,9 @@ const labels = {
       : "Programm – Icebreaker",
     hardware: "Hardware",
     resource: "Ressource",
-    prep: isMaintenanceWindow ? maintenanceWindowGermanCardTerms.type.event : "Prep",
+    prep: isMaintenanceWindow
+      ? maintenanceWindowGermanCardTerms.type.event
+      : "Prep",
   },
   en: {
     agenda: "Agenda",
@@ -200,7 +268,7 @@ const subtypeLabels = {
   unique: { de: "Einzigartig", en: "Unique" },
   research: { de: "Forschung", en: "Research" },
   chip: "Chip",
-  "base link": {de:"Basislink",en:"Base Link"},
+  "base link": { de: "Basislink", en: "Base Link" },
   sabotage: "Sabotage",
   double: { de: "Doppel", en: "Double" },
   cybernetics: { de: "Cybernetik", en: "Cybernetics" },
@@ -250,9 +318,10 @@ const subtypeLabel = (value, locale) => {
     throw Error(`Missing explicit subtype label: ${value}/${locale}`);
   return label[locale];
 };
-const cmLanguages = normalCardImages && setId === "chrysalid-matrix"
-  ? chrysalidImageLanguages(snapshot.sourceRepository)
-  : null;
+const cmLanguages =
+  normalCardImages && setId === "chrysalid-matrix"
+    ? chrysalidImageLanguages(snapshot.sourceRepository)
+    : null;
 const cards = [];
 for (const revision of revisions) {
   const registration = printedSources?.get(revision.artifactId);
@@ -261,7 +330,10 @@ for (const revision of revisions) {
   let consoleKind;
   let encounterFrame;
   if (normalCardImages) {
-    if (!registration || (registration.source === "studio" && !registration.matchesStudioReference))
+    if (
+      !registration ||
+      (registration.source === "studio" && !registration.matchesStudioReference)
+    )
       throw Error(
         `Missing registered printed card binding: ${revision.artifactId}`,
       );
@@ -278,7 +350,9 @@ for (const revision of revisions) {
       registration.specPath,
       setId,
     );
-    const variableIce = printed.cardType === "ice" && printed.characteristics.subtypes.includes("x");
+    const variableIce =
+      printed.cardType === "ice" &&
+      printed.characteristics.subtypes.includes("x");
     if (printed.cardType === "program" || variableIce) {
       const { cardSpec } = await tsImport(
         pathToFileURL(
@@ -340,7 +414,7 @@ for (const revision of revisions) {
   if (family === "ice" && iceKinds.length !== 1)
     throw Error(`Missing or ambiguous ICE frame subtype: ${content.slotId}`);
   for (const locale of selectedLocale === null
-    ? cmLanguages ?? ["de", "en", ...(content.texts.fr ? ["fr"] : [])]
+    ? (cmLanguages ?? ["de", "en", ...(content.texts.fr ? ["fr"] : [])])
     : [selectedLocale]) {
     const text = content.texts[locale];
     if (!text || text.subtitle !== null)
@@ -437,7 +511,8 @@ for (const revision of revisions) {
         ruleTextGroups(p, {
           cardTitle: text.title,
           germanMaintenanceWindowTerms: isMaintenanceWindow && locale === "de",
-          germanChrysalidMatrixTerms: setId === "chrysalid-matrix" && locale === "de",
+          germanChrysalidMatrixTerms:
+            setId === "chrysalid-matrix" && locale === "de",
           cardType: content.cardType,
           cardTypeReferences:
             family === "agenda" ? ["node", "upgrade"] : family === "upgrade",
@@ -464,13 +539,20 @@ try {
   await page.setContent("<html><body></body></html>");
   if (new Set(cards.map((card) => card.id)).size !== cards.length)
     throw Error("Duplicate card face layout identity.");
-  const impact = requireMaintenanceImpact || (normalCardImages && setId === "chrysalid-matrix")
-    ? await import("../../../scripts/lib/rip-title-font.mjs")
-    : null;
+  const impact =
+    requireMaintenanceImpact ||
+    (normalCardImages && setId === "chrysalid-matrix")
+      ? await import("../../../scripts/lib/rip-title-font.mjs")
+      : null;
   const cdp = impact ? await page.context().newCDPSession(page) : null;
   if (impact) {
     const fonts = await impact.preflightRipImpact(page, cdp, cards);
-    console.log(requireMaintenanceImpact ? "MW_TITLE_PLATFORM_FONTS" : "CM_TITLE_PLATFORM_FONTS", fonts.join(", "));
+    console.log(
+      requireMaintenanceImpact
+        ? "MW_TITLE_PLATFORM_FONTS"
+        : "CM_TITLE_PLATFORM_FONTS",
+      fonts.join(", "),
+    );
   }
   // Editorial breaks for full CM names that exceed even the 90% width limit.
   // Both lines stay in the existing title strip at its minimum Impact size.
@@ -501,22 +583,30 @@ try {
     };
   });
   const layouts = await layoutCardFaces(page, measuredCards);
-  const overflows = cards.filter((card) => layouts[card.id].belowProfileMinimum);
+  const overflows = cards.filter(
+    (card) => layouts[card.id].belowProfileMinimum,
+  );
   if (overflows.length)
-    throw Error(`RULE_TEXT_EXCEEDS_FRAME: ${overflows.map(({ id }) => id + " " + layouts[id].ruleFont + "px").join(", ")}`);
+    throw Error(
+      `RULE_TEXT_EXCEEDS_FRAME: ${overflows.map(({ id }) => id + " " + layouts[id].ruleFont + "px").join(", ")}`,
+    );
   // Keep the approved frame. Text that does not fit needs editorial work.
   for (const card of cards) {
     if (normalCardImages && setId === "maintenance-window") {
       const layout = layouts[card.id];
-      const normalize = (text) => text.normalize("NFC").replace(/[\s\u00ad]/gu, "");
-      const ruleLines = normalize(layout.lines.map((line) => line.text).join(" "));
-      const reminder = normalize((layout.reminder?.lines ?? []).map((line) => line.text).join(" "));
+      const normalize = (text) =>
+        text.normalize("NFC").replace(/[\s\u00ad]/gu, "");
+      const ruleLines = normalize(
+        layout.lines.map((line) => line.text).join(" "),
+      );
+      const reminder = normalize(
+        (layout.reminder?.lines ?? []).map((line) => line.text).join(" "),
+      );
       const expected = normalize(card.rulesText);
       // A printed reminder can be part of the authored text or a separate keyword explanation.
       if (expected !== ruleLines && expected !== ruleLines + reminder)
         throw Error(`Printed rules do not match CardSpec: ${card.id}`);
     }
-
   }
 
   const records = [];
@@ -528,17 +618,50 @@ try {
         asset.title.de === revision.content.texts.de.title &&
         asset.title.en === revision.content.texts.en.title,
     );
-    const original = revision.source === "card-spec"
-      ? candidates.find((asset) =>
-          asset.source === "card-spec" &&
-          asset.printingId === card.printingId &&
-          asset.sha256 === card.artifactHash
-        )
-      : candidates.find((asset) => asset.artifactHash === card.artifactHash) ??
-        candidates.at(-1);
-    if (!original)
+    let original =
+      revision.source === "card-spec"
+        ? candidates.find(
+            (asset) =>
+              asset.source === "card-spec" &&
+              asset.printingId === card.printingId &&
+              asset.sha256 === card.artifactHash,
+          )
+        : (candidates.find(
+            (asset) => asset.artifactHash === card.artifactHash,
+          ) ?? (assetWorkspace.mode === "git" ? candidates.at(-1) : undefined));
+    // In a selected package/draft, a differently revised original is usable
+    // only when the exact manifest tuple is explicitly in the selected index.
+    if (!original && assetWorkspace.mode !== "git") {
+      const bound = candidates.filter((asset) =>
+        assetWorkspace.hasProductionBinding({
+          sourcePath: studioProductionSourcePath(
+            assetWorkspace,
+            repository,
+            path.join(artDirectory, asset.file),
+          ),
+          sha256: asset.sha256,
+          ...(card.printingId ? { printingId: card.printingId } : {}),
+          role: "art",
+        }),
+      );
+      if (bound.length === 1) original = bound[0];
+      else if (bound.length > 1)
+        throw Error(`Ambiguous selected illustration: ${card.cardId}`);
+    }
+    const crop =
+      !original && assetWorkspace.mode !== "git" && card.printingId
+        ? studioSelectedCrop(assetWorkspace, card.printingId, card.artifactHash)
+        : null;
+    if (!original && !crop)
       throw Error(`No explicitly card-bound own illustration: ${card.cardId}`);
-    const variant =
+    if (crop)
+      original = {
+        id: card.printingId,
+        artifactHash: card.artifactHash,
+        file: crop.binding.sourcePath,
+        sha256: crop.binding.sha256,
+      };
+    let variant =
       card.family === "ice" && card.iceKind === "sentry"
         ? undefined
         : variants.assets.find(
@@ -546,15 +669,60 @@ try {
               asset.cardId === card.cardId &&
               asset.artifactHash === card.artifactHash,
           );
+    // The production index explicitly selects the normal artwork. A legacy
+    // study variant does not override an indexed original. New draft variants
+    // require their own exact same-revision binding and local draft bytes.
+    const originalFile = crop
+      ? path.join(repository, original.file)
+      : path.join(artDirectory, original.file);
+    const originalPath = studioProductionSourcePath(
+      assetWorkspace,
+      repository,
+      originalFile,
+    );
+    const explicitDraftArt =
+      assetWorkspace.mode === "draft" &&
+      assetWorkspace.draftRoot &&
+      artDirectory.startsWith(assetWorkspace.draftRoot + path.sep);
+    if (
+      crop ||
+      (!explicitDraftArt &&
+        assetWorkspace.mode !== "git" &&
+        assetWorkspace.hasProductionBinding({
+          sourcePath: originalPath,
+          sha256: original.sha256,
+          ...(card.printingId ? { printingId: card.printingId } : {}),
+          role: "art",
+        }))
+    )
+      variant = undefined;
     const imageFile = variant
       ? path.join(artDirectory, "type-variants", variant.file)
-      : path.join(artDirectory, original.file);
-    const bytes = await readFile(imageFile),
+      : originalFile;
+    const sourcePath = studioProductionSourcePath(
+      assetWorkspace,
+      repository,
+      imageFile,
+    );
+    const bytes =
+        crop?.image.bytes ??
+        studioProductionImage(
+          assetWorkspace,
+          sourcePath,
+          variant?.sha256 ?? original.sha256,
+          imageFile,
+          card.printingId,
+        ),
       imageWidth = bytes.readUInt32BE(16),
       imageHeight = bytes.readUInt32BE(20);
-    if (sha(bytes) !== (variant?.sha256 ?? original.sha256))
-      throw Error(`Illustration checksum differs: ${card.cardId}`);
     const artPlacement = (variant ?? original).framePlacement ?? null;
+    const preservedUpper =
+      normalCardImages &&
+      assetWorkspace.mode !== "git" &&
+      card.printingId &&
+      ["de", "en"].includes(card.locale)
+        ? studioPreservedUpper(assetWorkspace, card.printingId, card.locale)
+        : null;
     const box = illustrationBox(card.geometry.art, artPlacement);
     const retainedWidth = Math.min(
       1,
@@ -591,24 +759,37 @@ try {
         await Promise.all([...document.images].map((image) => image.decode()));
       });
       if (titleLines.has(card.id)) {
-        await page.evaluate(({ selector, lines, x, width }) => {
-          const title = document.querySelector(selector);
-          if (title.textContent !== lines.join(" ") || title.hasAttribute("textLength"))
-            throw Error(`Unexpected CM title: ${selector}`);
-          title.replaceChildren();
-          for (const [index, line] of lines.entries()) {
-            const span = document.createElementNS(title.namespaceURI, "tspan");
-            span.setAttribute("x", x);
-            span.setAttribute("y", index === 0 ? 70 : 102);
-            span.textContent = line;
-            title.append(span);
-            if (span.getComputedTextLength() > width)
-              throw Error(`Title line exceeds frame: ${selector}`);
-          }
-        }, { selector: impact.ripTitleSelector(card.id), lines: titleLines.get(card.id),
-          // In the prep frame the lower left corner is bevelled.
-          x: card.geometry.title.x + (card.family === "prep" ? 19 : 0),
-          width: card.geometry.title.width - (card.family === "prep" ? 19 : 0) });
+        await page.evaluate(
+          ({ selector, lines, x, width }) => {
+            const title = document.querySelector(selector);
+            if (
+              title.textContent !== lines.join(" ") ||
+              title.hasAttribute("textLength")
+            )
+              throw Error(`Unexpected CM title: ${selector}`);
+            title.replaceChildren();
+            for (const [index, line] of lines.entries()) {
+              const span = document.createElementNS(
+                title.namespaceURI,
+                "tspan",
+              );
+              span.setAttribute("x", x);
+              span.setAttribute("y", index === 0 ? 70 : 102);
+              span.textContent = line;
+              title.append(span);
+              if (span.getComputedTextLength() > width)
+                throw Error(`Title line exceeds frame: ${selector}`);
+            }
+          },
+          {
+            selector: impact.ripTitleSelector(card.id),
+            lines: titleLines.get(card.id),
+            // In the prep frame the lower left corner is bevelled.
+            x: card.geometry.title.x + (card.family === "prep" ? 19 : 0),
+            width:
+              card.geometry.title.width - (card.family === "prep" ? 19 : 0),
+          },
+        );
       }
       if (impact)
         titlePlatformFonts = await impact.assertRipImpactGlyphs(
@@ -616,11 +797,14 @@ try {
           impact.ripTitleSelector(card.id),
           card.id,
         );
-      await page.screenshot({
-        path: path.join(output, filename),
-        omitBackground: true,
-      });
-      imageSHA256 = sha(await readFile(path.join(output, filename)));
+      let rendered = await page.screenshot({ omitBackground: true });
+      if (preservedUpper)
+        rendered = await studioPreserveUpperPixels(
+          preservedUpper.bytes,
+          rendered,
+        );
+      await writeRender(filename, rendered);
+      imageSHA256 = sha(rendered);
     }
     records.push({
       id: card.id,
@@ -632,7 +816,9 @@ try {
         : {}),
       locale: card.locale,
       title: card.title,
-      ...(requireMaintenanceImpact && titlePlatformFonts ? { titlePlatformFonts } : {}),
+      ...(requireMaintenanceImpact && titlePlatformFonts
+        ? { titlePlatformFonts }
+        : {}),
       frameFamily: card.family,
       ...(card.consoleKind ? { consoleKind: card.consoleKind } : {}),
       ...(card.family === "ice" ? { frameSubtype: card.iceKind } : {}),
@@ -643,7 +829,7 @@ try {
       completeRules: true,
       layout,
       artwork: {
-        file: path.relative(repository, imageFile).replaceAll("\\", "/"),
+        file: sourcePath,
         sha256: sha(bytes),
         sourceAssetId: original.id,
         sourceArtifactHash: original.artifactHash,
@@ -653,6 +839,13 @@ try {
         ...(artPlacement ? { framePlacement: artPlacement } : {}),
         retainedWidth,
         retainedHeight,
+        ...(preservedUpper
+          ? {
+              preservedUpperSHA256: preservedUpper.sha256,
+              preservedUpperRows: 610,
+            }
+          : {}),
+        ...(crop ? { cropProvenance: crop.binding.provenance } : {}),
         cropReview: variant
           ? "portrait_variant_prepared"
           : card.family === "ice" && card.iceKind !== "sentry"
@@ -677,7 +870,9 @@ try {
           await Promise.all(
             [
               ...renderingSourcePaths(authoringCatalog),
-              ...(requireMaintenanceImpact ? ["scripts/lib/rip-title-font.mjs"] : []),
+              ...(requireMaintenanceImpact
+                ? ["scripts/lib/rip-title-font.mjs"]
+                : []),
             ].map(async (source) => ({
               source,
               sha256: sha(
@@ -708,8 +903,8 @@ try {
     })),
     records,
   };
-  await writeFile(
-    path.join(output, measureOnly ? "layout-plan.json" : "manifest.json"),
+  await writeRender(
+    measureOnly ? "layout-plan.json" : "manifest.json",
     JSON.stringify(manifest, null, 2) + "\n",
   );
   console.log(

@@ -238,6 +238,7 @@ test("Dot carries real deck identity and version, recomputes metrics, rejects co
   try {
     const observations: PerformanceGame[] = [];
     simulateAiGame({
+      replayPolicy: "always",
       rulesFormatId: "revised_constructed",
       deckSnapshots: { runner: setup.runnerSnapshot, corp: setup.corpSnapshot },
       seed: "internal-private-seed",

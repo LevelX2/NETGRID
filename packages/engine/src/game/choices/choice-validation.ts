@@ -62,6 +62,9 @@ export function validateChoiceAction(
     return "Die gewaehlten Optionen sind ungueltig.";
   const selectedOptionIds = selectedChoiceIds(playerAction.selectedChoices);
   if (
+    !Number.isSafeInteger(choice.minSelections) ||
+    !Number.isSafeInteger(choice.maxSelections) ||
+    choice.minSelections < 0 ||
     selectedOptionIds.length < choice.minSelections ||
     selectedOptionIds.length > choice.maxSelections
   )
@@ -69,6 +72,8 @@ export function validateChoiceAction(
   const optionsById = new Map(
     choice.options.map((option) => [option.id, option]),
   );
+  if (optionsById.size !== choice.options.length)
+    return "Die Auswahl enthält mehrdeutige Options-IDs.";
   const selectedOptions = selectedOptionIds.map((id) => optionsById.get(id));
   if (selectedOptions.some((option) => option === undefined))
     return "Eine gewaehlte Option ist nicht legal.";

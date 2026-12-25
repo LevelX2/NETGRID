@@ -16,6 +16,7 @@ describe("Proteus Fetal AI install plan coverage", () => {
     it(`covers both open centrals without donating a nonlethal agenda Ambush against ${runnerDeckId}`, () => {
       let opening: AiSimulationDecisionCheckpointCapture | undefined;
       const summary = simulateAiGame({
+        replayPolicy: "always",
         seed: "proteus-fetal-central-coverage-21",
         maxActions: 6,
         runnerDeck: requireDeck(runnerDeckId),
@@ -73,6 +74,7 @@ describe("Proteus Fetal AI install plan coverage", () => {
   it("does not donate Fetal AI while the score remote still lacks certified defense [legacy_compare]", () => {
     const fetalAssessmentEvidence = new Set<string>();
     const summary = simulateAiGame({
+      replayPolicy: "always",
       seed: "proteus-pilot-qualifier-10",
       maxActions: 23,
       runnerDeck: requireDeck("proteus_runner_rd_bad_publicity_2026_05_25"),

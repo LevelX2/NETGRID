@@ -321,6 +321,7 @@ describe("Corp deck preparation before setup", () => {
     expect(() => prepare(corp)).toThrow("simulation_deck_snapshot_mismatch");
     expect(() =>
       simulateAiGame({
+        replayPolicy: "always",
         corpDeckPreparationCapture: () => {
           throw Error("unexpected capture");
         },
@@ -345,8 +346,9 @@ describe("Corp deck preparation before setup", () => {
         seed: "technical-deck-preparation-" + index,
         maxActions: 8,
       } as const;
-      const reference = simulateAiGame(config);
+      const reference = simulateAiGame({ ...config, replayPolicy: "always" });
       const measured = simulateAiGame({
+        replayPolicy: "always",
         ...config,
         ...(index === 0
           ? {

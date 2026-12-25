@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 import { activateCardImageManifests } from "./activate-card-image-manifests.mjs";
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -52,7 +53,10 @@ export async function pruneCardImageDerivatives({
   familyIds,
 } = {}) {
   root = path.resolve(root);
+  const access = cardAssetRenderAccess(root, { write });
   await activateCardImageManifests({ root, check: true });
+  if (access.workspace.mode === "packages")
+    return { write, images: 0, bytes: 0, removed: [], retained: [] };
   const { families } = await json(root, "scripts/card-image-manifests.json");
   if (familyIds?.some((id) => !families.some((family) => family.id === id)))
     throw Error("Unknown image family requested for cleanup.");
@@ -85,7 +89,16 @@ export async function pruneCardImageDerivatives({
       if (card.rendered?.full !== `rendered/full/${card.printingId}.webp`)
         throw Error(`Invalid localized full-image binding: ${card.printingId}`);
       const file = `data/card-assets/localized/de/${card.rendered.full}`;
-      await validateFullCardImage(await readFile(path.join(root, file)), file);
+      await validateFullCardImage(
+        await access.readGame(
+          path.join(root, file),
+          card.rendered.fullSha256,
+          card.rendered.fullByteSize,
+          card.printingId,
+          "de",
+        ),
+        file,
+      );
     }
     if (localized.cards.length)
       directories.push({
@@ -103,7 +116,15 @@ export async function pruneCardImageDerivatives({
   const removed = [],
     retained = [];
   for (const group of directories) {
-    const directory = path.resolve(root, group.directory);
+    const directory = access.output(group.directory);
+    if (access.workspace.mode === "draft") {
+      try {
+        await lstat(directory);
+      } catch (error) {
+        if (error.code === "ENOENT") continue;
+        throw error;
+      }
+    }
     if (
       !directory.startsWith(root + path.sep) ||
       (await lstat(directory)).isSymbolicLink()

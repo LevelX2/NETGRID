@@ -11,11 +11,13 @@ import {
 import {
   IMAGE_DIR,
   LOCALIZED_DE_IMAGE_DIR,
+  resolveSelectedCardImage,
 } from "../../../server/card-image-runtime";
 import {
   GENERATED_CARD_IMAGES,
-  localizedDeCardImagePath,
-  fullCardImageAsset,
+  localizedDeCardImageAsset,
+  systemIdentityAsset,
+  fullCardImageBinding,
   isFullCardImageId,
   hasFullCardImageEdition,
   cardImageLanguage,
@@ -36,6 +38,7 @@ export type CardImageLookupResult = {
   absolutePath: string;
   mediaType: CardImageMediaType;
   contentHash?: string;
+  verifiedAsset?: { bytes: Buffer; versionKey: string };
   variant?: CardImageVariantKind;
   collectionRevision?: number;
   versioned: boolean;
@@ -75,7 +78,7 @@ export async function lookupCardImage(
   // A requested, available edition wins over the personal English base image.
   if (language !== "en") {
     if (hasFullCardImageEdition(cardId, language)) {
-      const asset = fullCardImageAsset(cardId, language);
+      const asset = fullCardImageBinding(cardId, language);
       if (!asset || asset.printingId !== printingId) return null;
       return imageResult(
         cardId,
@@ -85,17 +88,23 @@ export async function lookupCardImage(
         request?.searchParams.get("v") === asset.sha256,
         variant,
         asset.sha256,
+        asset.byteSize,
+        language,
       );
     }
-    const localizedPath = localizedDeCardImagePath(printingId);
-    return localizedPath
+    const localized = localizedDeCardImageAsset(cardId);
+    return localized && localized.printingId === printingId
       ? imageResult(
           cardId,
           printingId,
           "localized_de",
-          localizedPath,
-          request?.searchParams.has("v") ?? false,
+          localized.file,
+          localized.sha256 !== undefined &&
+            request?.searchParams.get("v") === localized.sha256,
           variant,
+          localized.sha256,
+          localized.byteSize,
+          "de",
         )
       : null;
   }
@@ -151,7 +160,7 @@ function lookupEnglishNetgridImage(
   variant: CardImageVariantKind,
 ): CardImageLookupResult | null {
   if (isFullCardImageId(cardId)) {
-    const asset = fullCardImageAsset(cardId, "en");
+    const asset = fullCardImageBinding(cardId, "en");
     if (!asset || asset.printingId !== printingId) return null;
     return imageResult(
       cardId,
@@ -161,17 +170,28 @@ function lookupEnglishNetgridImage(
       request?.searchParams.get("v") === asset.sha256,
       variant,
       asset.sha256,
+      asset.byteSize,
+      "en",
     );
   }
   const generatedPath = GENERATED_CARD_IMAGES[printingId];
   if (!generatedPath) return null;
+  const identity = systemIdentityAsset(cardId);
+  const isIdentity = generatedPath.startsWith("generated-identities/");
+  if (identity && identity.printingId !== printingId) return null;
   return imageResult(
     cardId,
     printingId,
     "generated",
     generatedPath,
-    request?.searchParams.has("v") ?? false,
+    isIdentity
+      ? identity?.sha256 !== undefined &&
+          request?.searchParams.get("v") === identity.sha256
+      : (request?.searchParams.has("v") ?? false),
     variant,
+    identity?.sha256,
+    identity?.byteSize,
+    isIdentity ? "identity" : "en",
   );
 }
 
@@ -187,17 +207,34 @@ function imageResult(
   versioned: boolean,
   variant: CardImageVariantKind,
   contentHash?: string,
+  byteSize?: number,
+  language: "de" | "en" | "fr" | "identity" = "en",
 ): CardImageLookupResult | null {
   if (!isSafeLocalImagePath(relativePath, kind)) return null;
   const baseDir = kind === "localized_de" ? LOCALIZED_DE_IMAGE_DIR : IMAGE_DIR;
   const absolutePath = path.resolve(baseDir, relativePath);
   if (!absolutePath.startsWith(`${baseDir}${path.sep}`)) return null;
+  const selected = resolveSelectedCardImage({
+    logicalPath: kind === "localized_de" ? `de/${relativePath}` : relativePath,
+    printingId,
+    language,
+    sha256: contentHash,
+    byteSize,
+  });
   return {
     cardId,
     printingId,
     kind,
     relativePath,
-    absolutePath,
+    absolutePath: selected?.absolutePath ?? absolutePath,
+    ...(selected
+      ? {
+          verifiedAsset: {
+            bytes: selected.bytes,
+            versionKey: selected.versionKey,
+          },
+        }
+      : {}),
     mediaType: "image/webp",
     versioned,
     variant,

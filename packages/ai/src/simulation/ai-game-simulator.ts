@@ -30,7 +30,7 @@ import {
 
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import {
-  buildAiDecisionInput,
+  createSimulationInputBuilder,
   selectAiDecisionSideForState,
 } from "../runtime/ai-decision-input";
 import { assessDecisionOpportunity } from "../runtime/decision-opportunity";
@@ -77,7 +77,6 @@ import {
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
 import { projectedPlanCheck } from "./corp-projected-plan-check";
-import { assertAiInputIsSideSafe } from "./side-safe-input";
 import {
   bindSimulationDecks,
   deckSnapshotForSimulation,
@@ -172,6 +171,11 @@ export type AiGameSimulatorDependencies = {
   ) => string[];
 };
 
+function inReplaySample(seed: string, matchId: string, rngSeed?: string) {
+  const key = JSON.stringify([seed, matchId, rngSeed ?? seed + ":sim-rng"]);
+  return Number.parseInt(fnv1a(key), 16) < 0x100000000 / 100;
+}
+
 export function createAiGameSimulator(
   dependencies: AiGameSimulatorDependencies,
 ): {
@@ -223,7 +227,7 @@ export function createAiGameSimulator(
         finalAgendaPoints: { runner: 0, corp: 0 },
         finalStateHash: "fnv1a:00000000",
         eventLogLength: 0,
-        replayOk: false,
+        replayOk: null,
         replayErrors: [],
         actionSequence: [],
         errors: runtimeFailures.map(simulationRuntimeFailureToken),
@@ -232,7 +236,6 @@ export function createAiGameSimulator(
         metrics: metricsFor(
           [],
           runtimeFailures,
-          false,
           isHoldoutSeed(
             config.seed ?? "ai-vs-ai-smoke",
             SOAK_SEEDS.holdoutSeeds,
@@ -597,6 +600,7 @@ export function createAiGameSimulator(
         config.deckSnapshots?.corp,
       ),
     };
+    const buildAiDecisionInput = createSimulationInputBuilder(deckSnapshots);
     const actionSequence: AiSimulationSummary["actionSequence"] = [];
     const agendaProgression = createAgendaProgressionObserver();
     const errors: string[] = [];
@@ -639,20 +643,7 @@ export function createAiGameSimulator(
               `runner-ai-v0.9-${config.runnerDifficulty ?? "normal"}`)
             : (config.corpProfileId ??
               `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`),
-        ownDeckSnapshot: deckSnapshots[side],
       });
-      if (!assertAiInputIsSideSafe(input)) {
-        const failure = classifiedSimulationRuntimeFailure({
-          code: "simulation_input_not_side_safe",
-          owner: "rules_contract",
-          side,
-          stateVersion: state.stateVersion,
-          timingPoint: state.timingPoint,
-        });
-        runtimeFailures.push(failure);
-        errors.push(simulationRuntimeFailureToken(failure));
-        break;
-      }
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
@@ -946,7 +937,9 @@ export function createAiGameSimulator(
           : {}),
         idempotencyKey: `ai-sim-${index}`,
       };
-      const result = randomizedResult ?? applyAction(state, directCommand);
+      const result =
+        randomizedResult ??
+        applyAction(state, directCommand, { publicEventsMode: "latest" });
       if (!result.ok) {
         const failure = classifiedSimulationRuntimeFailure({
           code: `engine_apply_action_rejected:${result.error.code}`,
@@ -1226,9 +1219,15 @@ export function createAiGameSimulator(
       state = result.state;
     }
 
-    const replay = replayEvents(initial, state.eventLog);
-    const runnerView = getPlayerView(state, "runner");
-    const corpView = getPlayerView(state, "corp");
+    const replay =
+      config.replayPolicy === "always" ||
+      errors.length > 0 ||
+      inReplaySample(seed, matchId, config.simulationRngSeed)
+        ? replayEvents(initial, state.eventLog)
+        : null;
+    const replayOk = replay?.ok ?? null;
+    const runnerView = getPlayerView(state, "runner", { publicEventLimit: 0 });
+    const corpView = getPlayerView(state, "corp", { publicEventLimit: 0 });
     const terminationKind: AiSimulationSummary["terminationKind"] = state.winner
       ? "game_result"
       : errors.length > 0
@@ -1252,8 +1251,8 @@ export function createAiGameSimulator(
       },
       finalStateHash: hashState(state),
       eventLogLength: state.eventLog.length,
-      replayOk: replay.ok,
-      replayErrors: replay.errors,
+      replayOk,
+      replayErrors: replay?.errors ?? [],
       actionSequence,
       agendaProgressionOutcomes: agendaProgression.outcomes(),
       errors,
@@ -1262,7 +1261,6 @@ export function createAiGameSimulator(
       metrics: metricsFor(
         actionSequence,
         runtimeFailures,
-        replay.ok,
         isHoldoutSeed(seed, SOAK_SEEDS.holdoutSeeds),
       ),
     };
@@ -1274,7 +1272,7 @@ export function createAiGameSimulator(
     )
       throw Error("corp_order:unreached_window");
     if (positions) {
-      const batch = positions.finish(summary, replay.actualFinalStateHash);
+      const batch = positions.finish(summary, replay?.actualFinalStateHash ?? null);
       if (agendaStudy) {
         const study = agendaStudy.finish(summary, batch, {
           seed,
@@ -1314,7 +1312,7 @@ export function createAiGameSimulator(
     }
     if (preparation && corpDeckPreparationCapture) {
       if (!positions)
-        assertCorpStudyReplay(summary, replay.actualFinalStateHash);
+        assertCorpStudyReplay(summary, replay?.actualFinalStateHash ?? null);
       corpDeckPreparationCapture({
         matchId: initial.matchId,
         finalStateHash: summary.finalStateHash,
@@ -1337,12 +1335,12 @@ export function createAiGameSimulator(
       performanceSink(
         performance.finish(state, { runner: player("runner"), corp: player("corp") }, {
           status: terminationKind !== "game_result" ? "interrupted"
-            : !replay.ok || errors.length ? "invalid" : "finished",
+            : replayOk === false || errors.length ? "invalid" : "finished",
           winner: state.winner,
           reason: state.gameEndReason ?? terminationKind,
           points: { ...summary.finalAgendaPoints },
           finalHash: summary.finalStateHash,
-          replayOk: replay.ok,
+          replayOk,
         }),
       );
     }

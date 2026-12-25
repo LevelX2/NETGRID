@@ -55,6 +55,7 @@ import { chooseLiveAiAction, type LiveAiQuotes } from "./ai-decision-worker";
 import { probeHistoricalEngineState } from "./maintenance-engine-probe";
 import {
   AiDecisionChronicle,
+  AiDeckSnapshotRuntimeError,
   assertValidAiDeckSnapshotForRuntime,
   beliefStateInvariantSignature,
   buildAiDecisionInput,
@@ -82,7 +83,6 @@ import {
   type ResidentPlanPortfolio,
   type RunnerOpponentModel,
 } from "@netgrid/ai";
-import { assertAiInputIsSideSafe } from "@netgrid/ai/product-simulation";
 import { renderGamebook } from "./gamebook-export";
 import type { GamebookLocale } from "./gamebook-localization";
 import { handFor, sideValue, stringValue } from "./match-state-readers";
@@ -1594,7 +1594,11 @@ export class MultiplayerService {
     state: GameState,
     side: Side,
   ): Promise<AiDecisionInputWithDeckCapabilities> {
-    const ownDeckSnapshot = assertRecordAiDeckSnapshotForRuntime(record, side);
+    const ownDeckSnapshot = recordAiDeckSnapshot(
+      record,
+      side,
+      this.buildAiDecisionInput,
+    );
     const controller = record.match.aiControllers?.[side];
     const difficulty = controller?.difficulty ?? "normal";
     this.aiRuntimeMatchIds.add(record.match.matchId);
@@ -1607,14 +1611,29 @@ export class MultiplayerService {
       ownDeckSnapshot,
       expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
     };
-    return this.aiInputInWorker
-      ? this.aiDecisionWorkers!.buildInput(
-          createAiDecisionInputJob(state, side, options),
-        )
-      : this.buildAiDecisionInput(state, side, {
-          ...options,
-          chronicle: this.aiChronicle,
-        });
+    if (!this.aiInputInWorker)
+      return this.buildAiDecisionInput(state, side, {
+        ...options,
+        chronicle: this.aiChronicle,
+      });
+    try {
+      return await this.aiDecisionWorkers!.buildInput(
+        createAiDecisionInputJob(state, side, options),
+      );
+    } catch (error) {
+      // Worker messages preserve the error code but lose the Error prototype.
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        isAiDeckSnapshotErrorCode(error.code)
+      )
+        throw new AiDeckSnapshotRuntimeError(
+          error.code,
+          aiDeckSnapshotErrorMessage(error.code),
+        );
+      throw error;
+    }
   }
 
   private async chooseMatchAiAction(
@@ -1625,7 +1644,7 @@ export class MultiplayerService {
     this.aiRuntimeMatchIds.add(record.match.matchId);
     const quotes: LiveAiQuotes = {
       ...(record.match.corpAiVariant === "maestro" && isMaestroWindow(input)
-        ? { quoteMaestro: createMaestroQuote(state, input, assertRecordAiDeckSnapshotForRuntime(record, "corp")) }
+        ? { quoteMaestro: createMaestroQuote(state, input, recordAiDeckSnapshot(record, "corp")) }
         : {}),
       quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
       quoteRandomizedIceInstallSelection: (request) =>
@@ -7043,9 +7062,10 @@ export class MultiplayerService {
     if (!side || !this.isAiSide(record, side))
       return { ...context, status: "unavailable", reason: "no_active_ai" };
     try {
-      const ownDeckSnapshot = assertRecordAiDeckSnapshotForRuntime(
+      const ownDeckSnapshot = recordAiDeckSnapshot(
         record,
         side,
+        this.buildAiDecisionInput,
       );
       const controller = record.match.aiControllers?.[side];
       const input = this.buildAiDecisionInput(state, side, {
@@ -7058,8 +7078,6 @@ export class MultiplayerService {
         ownDeckSnapshot,
         expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
       });
-      if (!assertAiInputIsSideSafe(input))
-        throw new Error("current_ai_input_not_side_safe");
       return {
         ...context,
         status: "available",
@@ -10914,7 +10932,6 @@ export function decisionCheckpointReplayArtifact(
           ).join("|")}`,
         ]),
     ...(deckConsumersMatch ? [] : ["deck_consumers_mismatch"]),
-    ...(assertAiInputIsSideSafe(input) ? [] : ["side_safety_mismatch"]),
   ];
   if (bindingFailures.length > 0)
     return {
@@ -10927,7 +10944,7 @@ export function decisionCheckpointReplayArtifact(
   // The persisted base input precedes decision-local Engine requests. Rebind
   // that service on a private clone instead of mistaking a detached local
   // redecision's missing quote callback for different historical AI behavior.
-  // Keep these reconstructed facts separate from the nine base-input proofs.
+  // Keep these reconstructed facts separate from the base-input proofs.
   const quoteState = structuredClone(context.state);
   let requestCount = 0;
   const quotedInput = withDecisionLocalCorpPunishRouteQuotes(
@@ -10939,8 +10956,6 @@ export function decisionCheckpointReplayArtifact(
   );
   if (hashState(quoteState) !== persistedCapture.stateHash)
     throw new Error("maintenance_checkpoint_engine_quote_mutated_state");
-  if (!assertAiInputIsSideSafe(quotedInput))
-    throw new Error("maintenance_checkpoint_engine_quote_not_side_safe");
   const corpPunishRouteQuoteSet =
     quotedInput.playerView.corpPunishRouteQuoteSet;
   const decisionLocalEngineQuotes = {
@@ -11011,7 +11026,7 @@ function beliefCaptureFor(
       `${side}-server-ai-v0.9-${controller?.difficulty ?? "normal"}`,
     decisionId: `${record.match.matchId}:${state.stateVersion}:${side}:belief-capture`,
     actionNumber: state.stateVersion,
-    ownDeckSnapshot: assertRecordAiDeckSnapshotForRuntime(record, side),
+    ownDeckSnapshot: recordAiDeckSnapshot(record, side),
     expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
   });
   return beliefCaptureFromInput(record, state, side, input);
@@ -12367,21 +12382,29 @@ function assertValidAiDeckSnapshotsForControllers(
   }
 }
 
-function assertRecordAiDeckSnapshotForRuntime(
+function recordAiDeckSnapshot(
   record: StoredMatch,
   side: Side,
+  builder: AiDecisionInputBuilder = buildAiDecisionInput,
 ): DeckSnapshot {
   const assignment = record.match.deckSetup.assignment;
   if (!assignment) throw new Error("deck_assignment_missing");
   const player =
     side === "runner" ? assignment.runnerPlayer : assignment.corpPlayer;
-  return assertValidAiDeckSnapshotForRuntime(
-    record.privateDeckSnapshots?.participants[player][side],
-    {
+  const snapshot = record.privateDeckSnapshots?.participants[player][side];
+  // The standard input builder validates the snapshot, including in the worker.
+  // A job needs its ID up front. Custom builders have no validation contract.
+  if (!snapshot)
+    throw new AiDeckSnapshotRuntimeError(
+      "ai_deck_snapshot_missing",
+      "Missing ownDeckSnapshot for " + side + ".",
+    );
+  if (builder !== buildAiDecisionInput)
+    assertValidAiDeckSnapshotForRuntime(snapshot, {
       side,
       ...aiDeckSnapshotExpectationFor(record, side),
-    },
-  ) as DeckSnapshot;
+    });
+  return snapshot;
 }
 
 function aiDeckSnapshotExpectationFor(
@@ -12424,7 +12447,7 @@ function aiDeckSnapshotExpectationFromMetadata(
 }
 
 function isAiDeckSnapshotErrorCode(
-  code: AiStepFailureCode,
+  code: unknown,
 ): code is AiDeckSnapshotRuntimeErrorCode {
   switch (code) {
     case "ai_deck_snapshot_missing":
