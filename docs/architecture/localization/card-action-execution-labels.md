@@ -1,7 +1,7 @@
 # Lokalisierte Ausführungstexte für Kartenfähigkeiten
 
 Status: umgesetzt; Vollständigkeitsgate aktiv
-Stand: 2026-12-01
+Stand: 2026-12-25
 
 ## Geltungsbereich
 
@@ -32,8 +32,10 @@ verwenden denselben Resolver.
   Deutsch unter `text.localizations.de`. Alle 26 benannten Wartungsfenster-Fähigkeiten
   besitzen deshalb auch explizite deutsche Aktionsübersetzungen. Der
   Regressionstest gleicht sie mit der veröffentlichten deutschen CardSpec ab.
-- Englisch und Französisch decken alle aktuellen Mehrfachfähigkeiten im
-  Katalog sowie alle benannten Wartungsfenster-Fähigkeiten ab.
+- Englisch und Französisch decken jede Fähigkeit ab, die im deutschen
+  Katalog steht, auch bei Karten mit nur einer Fähigkeit. Die Texte stammen
+  aus dem CardSpec; ein fehlender Eintrag ist ein Gate-Fehler und darf nicht
+  als allgemeines „Use card ability“ erscheinen.
   Geldeinnahme und Runstart beziehungsweise einzelnes Expose und Runstart-
   Expose sowie Lastreglers Stärkeschub und örtlicher Verschleißabbau bleiben
   jeweils eigenständig benannt.
@@ -82,6 +84,12 @@ Labels je Fähigkeit. Die Bestandszahlen sind Mindestabdeckungen; der Test
 prüft daneben jede aktuelle öffentliche Mehrfachfähigkeit. Neue Karten
 benötigen vollständige Texte, ohne dass ihr bloßes Hinzukommen einen
 historischen Inventarzähler ungültig macht.
+
+Für Deutsch prüft derselbe Test jede veröffentlichte Fähigkeit gegen ihren
+CardSpec-Text. Englisch und Französisch müssen alle Fähigkeits-IDs des
+deutschen Katalogs enthalten. Damit gilt die Vollständigkeit in allen drei
+Sprachen. Ein echtes Engine-Angebot von Short-Term Contract prüft Kartenmenü
+und Aktionsliste.
 
 `apps/web/i18n/maintenance-window-action-translations.test.ts` entdeckt alle
 benannten Fähigkeiten des neuen Sets über ihre öffentlichen Printings und

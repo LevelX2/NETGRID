@@ -13,7 +13,9 @@ import { describe, expect, it } from "vitest";
 import {
   apply,
   MECHANIC_SMOKE_GAMES,
+  moveRunnerCardToGrip,
   putCorpRootInRemote,
+  toRunnerTurn,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   actionButtonLabel,
@@ -241,6 +243,47 @@ describe("card capability action translations", () => {
       }
     }
     expect(differences).toEqual([]);
+  });
+
+  // The preceding test makes the German catalog complete for every published
+  // card, so equal keys carry that guarantee over to the other languages.
+  it.each(["en", "fr"] as const)(
+    "covers every German capability label in the %s catalog",
+    (locale) => {
+      const translations: Readonly<Record<string, string | undefined>> =
+        CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale];
+      const missing = Object.keys(
+        CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS.de,
+      ).filter((capabilityId) => !translations[capabilityId]?.trim());
+      expect(missing).toEqual([]);
+    },
+  );
+
+  it("names the native Short-Term Contract payout in every interface language", () => {
+    let state = toRunnerTurn(
+      MECHANIC_SMOKE_GAMES.traceTags("short-term-contract-action-language"),
+    );
+    state.runner.credits = 5;
+    const contractId = moveRunnerCardToGrip(state, 390);
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "install_card" && action.payload?.cardId === contractId,
+    );
+    const view = buildMatchPlayerOffer(getPlayerView(state, "runner"));
+    const action = view.legalActions.find(
+      (entry) =>
+        entry.type === "activated_card_ability" && entry.source === contractId,
+    )!;
+    for (const [locale, text] of [
+      ["de", "Bis zu 2 gehostete Credits nehmen"],
+      ["en", "Take up to 2 stored credits"],
+      ["fr", "Prendre jusqu’à 2 crédits stockés"],
+    ] as const) {
+      expect(boardCardActionLabel(view, action, undefined, locale)).toBe(text);
+      expect(actionButtonLabel(action, undefined, locale)).toBe(text);
+    }
   });
 
   it("uses the German capability texts of the completed expansion cards in menus and action lists", () => {
