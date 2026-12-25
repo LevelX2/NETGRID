@@ -53,9 +53,12 @@ it("returns future actual HQ discards to being concealed when a targeted wipe lo
     const archive = getPlayerView(after, "runner").servers.find(
       (s) => s.id === "archives",
     );
-    expect(
-      archive?.root.some((card) => card.instanceId === discarded && card.known),
-    ).toBe(visible);
+    const alreadyFaceup = choice.corp.archives.filter((id) => choice.cardInstances[id]!.faceup);
+    const expectedFaceup = [...alreadyFaceup, ...(visible ? [discarded] : [])];
+    expect(archive?.root.map((card) => [card.instanceId, card.known, card.definitionId])).toEqual(
+      expectedFaceup.map((id, index) => [`archives-${index + 1}`, true, after.cardInstances[id]!.definitionId]),
+    );
+    expect(JSON.stringify(archive?.root)).not.toContain(JSON.stringify(discarded));
     expect(
       Boolean(
         getPlayerView(after, "runner").publicEvents.at(-1)?.publicPayload
