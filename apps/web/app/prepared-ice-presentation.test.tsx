@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { accessibleCreditText } from "../test-utils/markup";
 import {
   applyMatchActionOffer,
@@ -254,7 +255,9 @@ it.each(["de", "en", "fr"] as const)(
         if (current !== review) {
           const status = current === prepared ? "prepared" : current === replaced ? "replaced" : current === consumed ? "consumed" : current === ended ? "run_ended" : "target_left";
           const receipt = event.publicPayload.iceMeasurementChanges?.find((change) => change.status === status);
-          expect(receipt?.sourceCardInstanceId).toBe(f.source);
+          expect(current.runner.rig.hardware).toContain(f.source);
+          const sourceRef = side === "runner" ? f.source : publicInstallationOf(current, f.source);
+          expect(receipt?.sourceCardInstanceId).toBe(sourceRef);
           expect(receipt?.serverId).toBe(current === prepared ? "rd" : "hq");
           expect(receipt?.iceIndex).toBe(0);
           expect(receipt?.amount).toBe(-2);
@@ -340,7 +343,9 @@ it.each(["de", "en", "fr"] as const)(
           cardPresentationsById: presentations,
         });
         expect(item.title).toContain(signed);
-        const measurement = event.publicPayload.iceMeasurementChanges?.find((change) => change.status === "consumed" && change.sourceCardInstanceId === f.source);
+        expect(state.runner.rig.hardware).toContain(f.source);
+        const sourceRef = side === "runner" ? f.source : publicInstallationOf(state, f.source);
+        const measurement = event.publicPayload.iceMeasurementChanges?.find((change) => change.status === "consumed" && change.sourceCardInstanceId === sourceRef);
         expect(measurement?.serverId).toBe("hq");
         expect(measurement?.iceIndex).toBe(0);
         expect(measurement?.amount).toBe(amount);

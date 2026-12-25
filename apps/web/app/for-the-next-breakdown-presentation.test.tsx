@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -61,9 +62,15 @@ it.each(["de", "en", "fr"] as const)(
     expect(empty.runner.heap).toContain(f.sources[0]!);
     expect(empty.cardInstances[f.second]!.maintenance).not.toBe(true);
     for (const [result, remaining, trashed] of [[paid, 1, false], [empty, 0, true]] as const) {
-      expect(result.eventLog.at(-1)!.publicPayload.normalMaintenancePayment).toMatchObject({
-        poolCredits: 1,
-        sources: [{ sourceCardId: f.sources[0], definitionId: 715, amount: 1, remaining, trashed }],
+      const source = f.sources[0]!;
+      const heapIndex = result.runner.heap.indexOf(source);
+      expect(heapIndex >= 0).toBe(trashed);
+      const ref = trashed ? `heap-${heapIndex + 1}` : publicInstallationOf(result, source);
+      const payment = {poolCredits: 1, sources: [{ sourceCardId: ref, definitionId: 715, amount: 1, remaining, trashed }]};
+      expect(result.eventLog.at(-1)!.publicPayload.normalMaintenancePayment).toMatchObject(payment);
+      expect(getPlayerView(result, "corp").publicEvents.at(-1)!.publicPayload.normalMaintenancePayment).toMatchObject(payment);
+      expect(getPlayerView(result, "runner").publicEvents.at(-1)!.publicPayload.normalMaintenancePayment).toMatchObject({
+        ...payment, sources: [{ ...payment.sources[0]!, sourceCardId: source }],
       });
     }
     for (const [kind, state] of [
