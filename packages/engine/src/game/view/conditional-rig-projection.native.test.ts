@@ -33,9 +33,25 @@ it.each([
     );
     const after = getPlayerView(applied, "runner");
     const corpAfter = getPlayerView(applied, "corp");
-    expect(
-      corpAfter.opponent.rig!.find((c) => c.instanceId === targetId),
-    ).toMatchObject({ known: true, definitionId: card.definitionId });
+    // The owner retains the native physical identity; the opponent sees
+    // the reference issued for this exact installed card, not the grip ID.
+    const installedRef = applied.cardInstances[targetId]!.publicInstallation;
+    expect(installedRef).toMatch(/^installed-position-v2:\d+$/);
+    expect(after.own.rig!.find((c) => c.instanceId === targetId)).toMatchObject(
+      {
+        known: true,
+        definitionId: card.definitionId,
+      },
+    );
+    const installed = corpAfter.opponent.rig!.filter(
+      (c) => c.instanceId === installedRef,
+    );
+    expect(installed).toHaveLength(1);
+    expect(installed[0]).toMatchObject({
+      known: true,
+      definitionId: card.definitionId,
+    });
+    expect(JSON.stringify(corpAfter)).not.toContain(JSON.stringify(targetId));
     expect(corpAfter.opponent.handCount).toBe(
       corpBefore.opponent.handCount - 1,
     );
