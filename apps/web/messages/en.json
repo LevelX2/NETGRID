@@ -1194,6 +1194,7 @@
   },
   "Games": {
     "public": {
+      "recoveryUnavailable": "This game could not be restored. Its saved state is retained; the server operator needs to investigate the storage error.",
       "title": "Public games",
       "subtitle": "Open, active, and completed games",
       "refresh": "Refresh",
@@ -3518,6 +3519,8 @@
     "localDeckSaveFailed": "The deck could not be saved to the local file-based deck library.",
     "publicGamesLoadFailed": "Public games could not be loaded.",
     "recentGamesLoadFailed": "My games could not be loaded.",
+    "activeGamesLoadFailed": "Active and saved games could not be loaded. Please refresh to try again.",
+    "recentGameResultsLoadFailed": "Completed results could not be loaded. Please refresh to try again.",
     "randomStandardDeck": "Random standard deck",
     "participantA": "Participant A",
     "participantB": "Participant B",

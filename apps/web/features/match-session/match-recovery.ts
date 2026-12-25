@@ -214,7 +214,13 @@ export function matchRecovery({
         setRecoveryTabSelected(true);
         reconnectSocket();
       } catch {
-        if (request.isCurrent()) setNotice(noticeT("recentGamesLoadFailed"));
+        if (request.isCurrent()) {
+          // The owned-games panel owns this request error and its retry action.
+          // Keep the stored session for a later successful recovery.
+          setNotice("");
+          setRecoveryTabSelected(false);
+          setEntryTab("recent");
+        }
       } finally {
         request.finish();
       }

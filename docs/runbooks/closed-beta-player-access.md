@@ -211,3 +211,36 @@ und ihr Wiederherstellungsinventar enthalten weiterhin ALLE nichtterminalen
 Spielstände mitsamt Kontobindungen, Uhr, Fristen, Aktionen und Zustands-Hash;
 kein gespeicherter Zustand wird aus der Sicherung ausgeschlossen. Ein
 laufender Spielstand blockiert weiterhin die normale Launcher-Freigabe.
+
+### Bekannter alter Chronikzähler: gezielte Datenreparatur
+
+Frühe gespeicherte Chroniken zählten erfolgreiche Runs beim ersten Zugriff
+(`access_card` mit `accessIndex: 0`). Der aktuelle Vertrag zählt ausschließlich
+`runBecameSuccessful: true`. Alte abgeleitete Präfixzähler können deshalb beim
+vollständigen Load als inkonsistente Ereignisfortsetzung auffallen.
+
+`scripts/repair-legacy-public-event-history.ts` repariert ausdrücklich
+ausgewählte Partien nach diesem einen bekannten alten Zählvertrag. Zunächst
+ohne Schreiboption den Plan prüfen:
+
+```powershell
+node --import tsx scripts/repair-legacy-public-event-history.ts --database <absolute-sqlite-path> --match <match-id>
+```
+
+Nur bei einem entsprechenden Reparaturauftrag anschließend dieselbe Auswahl
+mit `--write --backup <neuer-absoluter-sicherungspfad>` ausführen. Die
+vollständige SQLite-Sicherung wird vor der Transaktion erstellt. Eine
+zwischenzeitliche Änderung der ausgewählten Partie bricht den Schreibvorgang
+ab. Das Werkzeug schreibt ausschließlich deren abgeleitete `history_json`-
+Felder neu aus den vorhandenen öffentlichen Ereignissen. Die Runzähler
+folgen danach den tatsächlich gespeicherten Erfolgsmarkern; fehlende frühere
+Marker werden nicht erfunden. Rohereignisse, Spielzustände, Hashes,
+Kontobindungen, Ergebnisse und zugesagte Wiederaufnahmefristen bleiben
+unverändert. Andersartige beschädigte Chroniken werden abgelehnt.
+
+Danach vollständigen Load und unveränderte Spielzustände gegen die Sicherung
+prüfen. Ein bereits gescheiterter alter Serverprozess benötigt einen
+kontrollierten Neustart über den normalen Startpfad. Seine abgelehnte
+Start-Promise kann durch eine Datenreparatur allein nicht wieder erfolgreich
+werden. Keine Fristen verlängern, Gastpartien keinem Konto nachträglich
+zuordnen und bestehende Spieleraktionen nicht für die Prüfung nachspielen.

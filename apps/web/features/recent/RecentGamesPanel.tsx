@@ -77,7 +77,7 @@ export function RecentGamesPanel({
           {error}
         </p>
       ) : null}
-      {accountMode && results.length === 0 ? (
+      {accountMode && results.length === 0 ? !error && (
         <p className="recentGamesEmpty">
           {loading ? t("loading") : t("empty")}
         </p>
@@ -103,7 +103,7 @@ export function RecentGamesPanel({
           ))}
         </ol>
       ) : null}
-      {accountMode && updatedAt ? (
+      {accountMode && updatedAt && !error ? (
         <p className="recentGamesTimestamp">
           {t("lastUpdated", { date: formatLobbyTime(updatedAt, locale) })}
         </p>
