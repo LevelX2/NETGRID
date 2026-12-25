@@ -273,6 +273,7 @@ test("direct basic draw crosses the boundary without a played operation or known
 test("the one-click trial compares all slots before acting, including a blind operation at full HQ", () => {
   const inputs = new Map<number, CorpStrategicInput>();
   const game = simulateAiGame({
+    replayPolicy: "always",
     ...start,
     maxActions: 89,
     deckSnapshots: {

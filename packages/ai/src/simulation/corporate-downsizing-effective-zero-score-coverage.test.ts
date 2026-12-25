@@ -37,6 +37,7 @@ describe("Corporate Downsizing effective-zero score coverage", () => {
     if (!resolved.ok) throw new Error(resolved.reason);
 
     const summary = simulateAiGame({
+      replayPolicy: "always",
       seed: SEED,
       maxActions: 700,
       runnerControllerMode: "current_candidate",

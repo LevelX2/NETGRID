@@ -127,6 +127,7 @@ export function runCommandProbe(
     call: LinearCallProof | undefined,
     targetCapture: AiSimulationAppliedActionCapture | undefined;
   const game = simulateAiGame({
+    replayPolicy: "always",
     ...setup,
     seed,
     simulationRngSeed,

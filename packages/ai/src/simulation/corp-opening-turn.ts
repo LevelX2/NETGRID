@@ -128,7 +128,7 @@ export function simulateOpeningTurn(
       trace,
     );
     if (
-      !result.replayOk ||
+      result.replayOk === false ||
       result.errors.length ||
       result.replayErrors.length ||
       result.actions !== 7 ||

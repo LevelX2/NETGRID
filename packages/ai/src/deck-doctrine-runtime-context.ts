@@ -35,6 +35,12 @@ export function buildDeckDoctrineRuntimeContext(params: {
       side: params.side,
     },
   );
+  return buildDoctrineForValidatedDeck(deckSnapshot);
+}
+
+export function buildDoctrineForValidatedDeck(
+  deckSnapshot: AiDeckStrategyDeckSnapshot,
+): DeckDoctrineRuntimeContext {
   const strategyProfile = buildDeckStrategyProfile(deckSnapshot);
   const v2Diagnostic = buildDeckDoctrineV2Diagnostic(
     deckSnapshot,

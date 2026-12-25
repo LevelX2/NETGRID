@@ -20,6 +20,7 @@ function play(n: number, from: number, through: number) {
   const corp = standardSnapshot("standard_corp_trq16_a6_1");
   const steps: AiSimulationAppliedActionCapture[] = [];
   const result = simulateAiGame({
+    replayPolicy: "always",
     seed: "panzer-1213-" + n,
     runnerControllerMode: "current_candidate",
     corpControllerMode: "current_candidate",

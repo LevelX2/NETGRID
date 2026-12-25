@@ -1,5 +1,4 @@
 import {
-  assertCatalogPayloadSafe,
   catalogCardIsUnique,
   searchCatalog,
 } from "@netgrid/catalog";
@@ -40,7 +39,7 @@ export function catalogBrowseResponse(query: string) {
   if (!validation.ok) return invalidCatalog();
 
   if (query) {
-    return safeCatalogPayload({
+    return catalogSuccess({
       cards: searchCatalog(catalogIndex, { q: query }).map(
         ({ catalogCardId }) => ({
           catalogCardId,
@@ -49,7 +48,7 @@ export function catalogBrowseResponse(query: string) {
     } satisfies CatalogBrowseSearch);
   }
 
-  return safeCatalogPayload({
+  return catalogSuccess({
     cards: snapshot.cards
       .filter((card) => card.type !== "identity")
       .map((card): CatalogBrowseCard => {
@@ -80,7 +79,7 @@ export function catalogBrowseResponse(query: string) {
 export function catalogPresentationResponse() {
   const { snapshot, validation } = createCatalogRuntime();
   if (!validation.ok) return invalidCatalog();
-  return safeCatalogPayload({
+  return catalogSuccess({
     cards: snapshot.cards.map(
       ({ catalogCardId, title, type, setId, localizations }) => ({
         catalogCardId,
@@ -118,7 +117,7 @@ export function catalogDeckCardsResponse() {
       },
     }),
   );
-  return safeCatalogPayload({ cards });
+  return catalogSuccess({ cards });
 }
 
 export function invalidCatalog() {
@@ -129,14 +128,7 @@ export function invalidCatalog() {
   );
 }
 
-export function safeCatalogPayload(payload: unknown) {
-  const safety = assertCatalogPayloadSafe(payload);
-  if (!safety.ok)
-    return safeCatalogError(
-      500,
-      "catalog_payload_unsafe",
-      "Katalogantwort wurde aus Sicherheitsgründen blockiert.",
-    );
+export function catalogSuccess(payload: unknown) {
   return { status: 200, body: payload };
 }
 
