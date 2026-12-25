@@ -601,6 +601,17 @@ describe("PRO019 rule-contract baseline utilities", () => {
         (option) => option.id === "herman_herman_1",
       ),
     ).toBe(true);
+    // A generic fort-utility window has no Siren redirect sources. Omit
+    // that optional fact entirely rather than writing an undefined payload.
+    const declined = applyChoice(state, "corp", "pass");
+    expect(declined.eventLog.at(-1)?.privatePayload?.corp?.legalAction)
+      .not.toHaveProperty("payload.redirectSourceDefinitionIds");
+    expect(declined.eventLog.at(-1)?.publicPayload)
+      .not.toHaveProperty("startOfRunRedirectDecision");
+    expect(declined.run?.attackedServerId).toBe("r1");
+    const declineReplay = replayEvents(state, declined.eventLog.slice(state.eventLog.length));
+    expect(declineReplay.ok).toBe(true);
+    expect(hashState(declineReplay.state)).toBe(hashState(declined));
     state = applyChoice(state, "corp", "herman_herman_1");
     expect(state.pendingChoice?.source).toContain("herman_reorder");
     state = applyChoices(state, "corp", [
