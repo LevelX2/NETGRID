@@ -1,6 +1,6 @@
 # Windows-Releasegrenze
 
-Stand: 2026-12-22
+Stand: 2026-12-25
 
 ## Zweck
 

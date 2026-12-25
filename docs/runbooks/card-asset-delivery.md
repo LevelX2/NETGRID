@@ -146,8 +146,10 @@ Dateien vor Freigabe und Hashbindung. Es gibt keinen behaupteten bisherigen
 Größenverstoß. An der Update-Quelle LevelX2/NETGRID und den Releasekanälen
 ändert sich nichts. Linux-Export/Aktivierung folgt separat in 8c.
 Die vollständige Release-/Installationsprobe und Git-Bildbereinigung sind
-erst Schritte 9/10. Diese Zwischenstufe bedeutet weder einen bereits
-ausgeführten CI-Lauf noch einen nativen Installer-/Linux-Build.
+erst Schritte 9/10. Lokale Build- und Laufzeitnachweise werden im
+[Umstellungsplan](netgrid-asset-migration.md) je Plattform getrennt erfasst.
+Ein lokaler Paketbau erteilt keine Freigabe für einen GitHub-CI-Lauf,
+eine Veröffentlichung, Installation oder Aktivierung auf dem VPS.
 
 Gezielte Prüfungen: `corepack pnpm test:asset-delivery` und die
 betroffenen Paket-/Publikations-/Fetch-/Sync-/Workspace-Tests. Der

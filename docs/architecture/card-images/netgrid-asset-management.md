@@ -18,7 +18,9 @@ unveränderliche Releases im öffentlichen Repository
 [LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets)
 veröffentlicht. Der getrennte anonyme Abruf mit leeren Speichern und die
 anschließende Offline-Prüfung aller 3.913 Bindungen sind bestanden.
-Die Auslieferungsumschaltung ab Schritt 8 steht aus.
+Die Auslieferungsumschaltung in `main` steht noch aus. Den getrennten
+lokalen Abnahmestand der Plattformetappen führt der
+[Umstellungsplan](../../runbooks/netgrid-asset-migration.md#8-auslieferungswege-umstellen).
 
 Der [Schritt-8a-Vertrag](../../runbooks/card-asset-delivery.md) bindet
 die Softwaretextstände unabhängig an je einen festen Spiel-/Produktionsindex.
