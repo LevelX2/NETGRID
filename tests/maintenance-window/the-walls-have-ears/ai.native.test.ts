@@ -70,12 +70,23 @@ it("uses the native run owner for the replacement and closes its exact private H
     stateVersion: state.stateVersion,
     timingPoint: state.timingPoint,
   });
+  const hq = state.corp.hq;
+  expect(state.pendingChoice!.options.filter((o) => o.selectable === false).map((o) => o.value)).toEqual(hq);
+  const inspectionIds = hq.map((_, index) => `card_inspection-${index + 1}`);
+  const visibleChoice = next.playerView.pendingChoice!;
+  expect(visibleChoice.options.filter((o) => o.selectable === false).map((o) => [o.id, o.card?.known, o.card?.definitionId])).toEqual(
+    hq.map((id, index) => [inspectionIds[index], true, state.cardInstances[id]!.definitionId]),
+  );
   expect(finish.choiceRequirements).toEqual([
     expect.objectContaining({
       choiceId: state.pendingChoice!.choiceId,
-      optionIds: state.pendingChoice!.options.map((o) => o.id),
+      optionIds: [...inspectionIds, "done"],
     }),
   ]);
+  for (const id of hq) {
+    expect(JSON.stringify(visibleChoice)).not.toContain(id);
+    expect(JSON.stringify(finish.choiceRequirements)).not.toContain(id);
+  }
   expect(residentPlanPortfolioSnapshot(next)).toBeDefined();
   state = apply(state, finish, done.selectedChoices);
   expect(state.run).toBeUndefined();

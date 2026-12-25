@@ -52,11 +52,16 @@ it("pays two credits and one action, privately moves the third card forward and 
   expect(state.run?.breach).toBeUndefined();
   expect(state.runner.scoreArea).toEqual(before.runner.scoreArea);
   expect(state.corp.rd).toEqual(rd);
-  expect(
-    getPlayerView(state, "runner").pendingChoice?.options.map(
-      (o) => o.card?.instanceId,
-    ),
-  ).toEqual(rd.slice(0, 3));
+  const inspected = rd.slice(0, 3);
+  expect(state.pendingChoice?.options.map((o) => o.value)).toEqual(inspected);
+  const privateChoice = getPlayerView(state, "runner").pendingChoice!;
+  expect(privateChoice.options.map((o) => [o.value, o.card?.instanceId, o.card?.known, o.card?.definitionId])).toEqual(
+    inspected.map((id, index) => {
+      const slot = `inspection-${index + 1}`;
+      return [slot, slot, true, before.cardInstances[id]!.definitionId];
+    }),
+  );
+  for (const id of inspected) expect(JSON.stringify(privateChoice)).not.toContain(id);
   expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
   const reconnect = structuredClone(state);
   expect(getPlayerView(reconnect, "runner").pendingChoice).toEqual(

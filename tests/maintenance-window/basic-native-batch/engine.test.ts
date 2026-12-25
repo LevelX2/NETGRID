@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { applyAction } from "../../../packages/engine/src/index";
 import { toRunnerTurnFromCorpMain } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -198,11 +199,14 @@ describe("649 Switch It On, Please native paid rez", () => {
       expect(after.corp.clicks).toBe(before.corp.clicks - 1);
       expect(after.corp.archives).toContain(action.source);
       expect(after.run).toBeUndefined();
-      expect(
-        getPlayerView(after, "runner")
-          .servers.flatMap((s) => s.ice)
-          .find((c) => c.instanceId === target)?.known,
-      ).toBe(true);
+      const publicRef = publicInstallationOf(after, target);
+      const runnerIce = getPlayerView(after, "runner").servers.flatMap((s) => s.ice);
+      expect(runnerIce.find((c) => c.instanceId === publicRef)).toMatchObject({
+        known: true,
+        definitionId: definitionId(title),
+        rezzed: true,
+      });
+      expect(runnerIce.some((c) => c.instanceId === target)).toBe(false);
       assertReplay(before, after);
     },
   );

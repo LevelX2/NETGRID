@@ -83,11 +83,15 @@ it("replaces every Archives access before reveal with a private current-HQ snaps
   expect(state.run?.breach).toBeUndefined();
   const runner = getPlayerView(state, "runner"),
     corp = getPlayerView(state, "corp");
-  expect(
-    runner.pendingChoice?.options
-      .filter((o) => o.card)
-      .map((o) => o.card!.instanceId),
-  ).toEqual(hq);
+  expect(state.pendingChoice?.options.filter((o) => o.selectable === false).map((o) => o.value)).toEqual(hq);
+  const review = runner.pendingChoice!;
+  expect(review.options.filter((o) => o.card).map((o) => [o.value, o.card!.instanceId, o.card!.known, o.card!.definitionId, o.selectable])).toEqual(
+    hq.map((id, index) => {
+      const slot = `inspection-${index + 1}`;
+      return [slot, slot, true, state.cardInstances[id]!.definitionId, false];
+    }),
+  );
+  for (const id of [...hq, ...hidden, root]) expect(JSON.stringify(review)).not.toContain(id);
   expect(corp.pendingChoice).toBeUndefined();
   expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
     accessReplacement: "private_look",

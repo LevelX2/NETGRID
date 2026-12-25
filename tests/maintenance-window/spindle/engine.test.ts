@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import {
   applyAction,
   getLegalActions,
@@ -66,9 +67,15 @@ it.each([false, true])(
     s = install(install(s, f.cards[2]!), f.cards[3]!);
     const firstStrength = hardwareFirst ? 4 : 6;
     expect(strength(s, f.cards[0]!)).toBe(firstStrength);
-    expect(strength(s, f.cards[0]!, "corp")).toBe(firstStrength);
     expect(strength(s, f.cards[2]!)).toBe(4);
-    expect(strength(s, f.cards[2]!, "corp")).toBe(4);
+    const corpRig = getPlayerView(s, "corp").opponent.rig!;
+    for (const [id, expectedStrength] of [[f.cards[0]!, firstStrength], [f.cards[2]!, 4]] as const) {
+      expect(corpRig.find((c) => c.instanceId === publicInstallationOf(s, id))).toMatchObject({
+        definitionId: SPINDLE,
+        strength: expectedStrength,
+      });
+      expect(corpRig.some((c) => c.instanceId === id)).toBe(false);
+    }
     for (const side of ["runner", "corp"] as const) {
       const changes = getPlayerView(s, side)
         .publicEvents.at(-1)!
@@ -76,15 +83,18 @@ it.each([false, true])(
           (effect) => effect.kind === "icebreaker_strength_change",
         );
       expect(changes).toHaveLength(2);
-      for (const id of [f.cards[0], f.cards[2]])
+      for (const id of [f.cards[0]!, f.cards[2]!]) {
+        const ref = side === "runner" ? id : publicInstallationOf(s, id);
         expect(changes).toContainEqual(
           expect.objectContaining({
             visibility: "public",
-            sourceCardInstanceId: id,
-            targetCardInstanceId: id,
+            sourceCardInstanceId: ref,
+            targetCardInstanceId: ref,
             amount: 2,
           }),
         );
+        if (side === "corp") expect(JSON.stringify(changes)).not.toContain(JSON.stringify(id));
+      }
     }
     assertReplay(f.before, s);
     const resumed = JSON.parse(JSON.stringify(s));

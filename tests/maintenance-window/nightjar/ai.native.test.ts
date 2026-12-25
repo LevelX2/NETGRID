@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { cardSpec as nightjar } from "../../../packages/cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec";
 import { cardSpec as sumo } from "../../../packages/cards/src/specs/proteus/onr_proteus_040_sumo-2008.card-spec";
 import {
@@ -29,7 +30,7 @@ it("quotes the real strength-independent single break without buying unnecessary
     view = getPlayerView(f.state, "runner"),
     ice = view.servers
       .find((server) => server.id === "hq")!
-      .ice.find((card) => card.instanceId === f.ice)!,
+      .ice.find((card) => card.instanceId === publicInstallationOf(f.state, f.ice) && card.definitionId === 98)!,
     breaker = view.own.rig!.find((card) => card.instanceId === f.breaker)!;
   expect(ice.strength).toBe(5);
   expect(breaker.strength).toBe(1);
@@ -64,7 +65,7 @@ it("does not infer usable breaker abilities from the installed source after its 
     view = getPlayerView(state, "runner"),
     ice = view.servers
       .find((server) => server.id === "hq")!
-      .ice.find((card) => card.instanceId === f.ice)!,
+      .ice.find((card) => card.instanceId === publicInstallationOf(state, f.ice) && card.definitionId === 98)!,
     breaker = view.own.rig!.find((card) => card.instanceId === f.breaker)!;
   expect(breaker.maintenance).toBe(true);
   expect(
