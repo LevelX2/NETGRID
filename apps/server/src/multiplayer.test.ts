@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { AccountAuthService, TEST_ACCOUNT_PASSWORD_KDF } from "./account-password";
+import {
+  AccountAuthService,
+  TEST_ACCOUNT_PASSWORD_KDF,
+} from "./account-password";
 import { InMemoryAccountStorage } from "./account-session";
 import { AccountMatchStatisticsService } from "./account-statistics";
 import {
@@ -201,31 +204,48 @@ describe("server-owned human match randomness", () => {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          playMode: "human_vs_ai", humanSide: "runner", hostSide: "runner",
-          aiPacingMode: "manual", corpDifficulty: "hard", corpAiVariant,
+          playMode: "human_vs_ai",
+          humanSide: "runner",
+          hostSide: "runner",
+          aiPacingMode: "manual",
+          corpDifficulty: "hard",
+          corpAiVariant,
         }),
       });
     try {
       const unavailable = await post("neurokit");
       expect(unavailable.status).toBe(400);
-      expect(await unavailable.json()).toMatchObject({ error: { code: "invalid_corp_ai_variant" } });
+      expect(await unavailable.json()).toMatchObject({
+        error: { code: "invalid_corp_ai_variant" },
+      });
       expect(await storage.list()).toHaveLength(0);
       for (const variant of [undefined, "oldboy", "maestro"] as const) {
         const response = await post(variant);
         expect(response.status).toBe(201);
-        const match = await response.json() as ApiCreateMatchResponse;
-        const controller = variant === "maestro"
-          ? { profileId: "corp-maestro-v0.1-hard", displayName: "Maestro 0.1" }
-          : { profileId: "corp-ai-v0.9-hard", displayName: "OldBoy 0.9" };
+        const match = (await response.json()) as ApiCreateMatchResponse;
+        const controller =
+          variant === "maestro"
+            ? {
+                profileId: "corp-maestro-v0.1-hard",
+                displayName: "Maestro 0.1",
+              }
+            : { profileId: "corp-ai-v0.9-hard", displayName: "OldBoy 0.9" };
         const saved = (await storage.load(match.matchId))!.match;
         expect(saved.corpAiVariant).toBe(variant ?? "oldboy");
         expect(saved.aiControllers?.corp).toMatchObject(controller);
         expect(saved.aiControllers?.runner).toBeUndefined();
         if (variant === "maestro") {
-          const host = { side: "runner" as const, sessionToken: match.hostSessionToken };
-          expect((await service.forfeitMatch({ matchId: match.matchId, ...host })).ok).toBe(true);
+          const host = {
+            side: "runner" as const,
+            sessionToken: match.hostSessionToken,
+          };
+          expect(
+            (await service.forfeitMatch({ matchId: match.matchId, ...host }))
+              .ok,
+          ).toBe(true);
           const rematch = await service.recreateMatch(match.matchId, host);
-          if (!rematch.ok || !rematch.newMatch) throw Error("missing_maestro_rematch");
+          if (!rematch.ok || !rematch.newMatch)
+            throw Error("missing_maestro_rematch");
           const next = (await storage.load(rematch.newMatch.matchId))!.match;
           expect(next.corpAiVariant).toBe("maestro");
           expect(next.aiControllers?.corp).toMatchObject(controller);
@@ -1557,7 +1577,10 @@ describe("V1.0.9 private internet hardening", () => {
       publicWebBaseUrl: "https://netgrid.example",
       publicServerBaseUrl: "https://api.netgrid.example",
     });
-    const { handle, baseUrl, seat } = await privateMatchFixture(service, createRateLimiter("test"));
+    const { handle, baseUrl, seat } = await privateMatchFixture(
+      service,
+      createRateLimiter("test"),
+    );
     try {
       for (let index = 0; index < 2; index += 1) {
         const response = await fetch(`${baseUrl}/api/matches`, {
@@ -1614,11 +1637,17 @@ describe("V1.0.9 private internet hardening", () => {
       ws_handshake: { limit: 10, windowMs: 60_000 },
       ws_join: { limit: 1, windowMs: 60_000 },
     });
-    const { handle: wsHandle, baseUrl: wsBaseUrl, seat: wsSeat } =
-      await privateMatchFixture(wsService, wsLimiter);
+    const {
+      handle: wsHandle,
+      baseUrl: wsBaseUrl,
+      seat: wsSeat,
+    } = await privateMatchFixture(wsService, wsLimiter);
     const wsUrl = wsBaseUrl.replace(/^http:/, "ws:") + "/ws";
     const socket = new WebSocket(wsUrl, {
-      headers: { Origin: "https://netgrid.example", cookie: await wsSeat(created.matchId) },
+      headers: {
+        Origin: "https://netgrid.example",
+        cookie: await wsSeat(created.matchId),
+      },
     });
     try {
       await waitForOpen(socket);
@@ -5343,8 +5372,18 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     try {
       // Restore both seats before injecting the uncompressed legacy rows.
       await maintenance.handle.realtime.refreshDueHumanAiPresence();
-      await connectPlayer(reopenedService, created.matchId, "corp", created.hostSessionToken);
-      await connectPlayer(reopenedService, created.matchId, "runner", joined.sessionToken);
+      await connectPlayer(
+        reopenedService,
+        created.matchId,
+        "corp",
+        created.hostSessionToken,
+      );
+      await connectPlayer(
+        reopenedService,
+        created.matchId,
+        "runner",
+        joined.sessionToken,
+      );
       const restored = await reopenedStorage.load(created.matchId);
       if (!restored) throw new Error("Missing resumed match");
       const db = new DatabaseSync(dbPath);
@@ -6593,9 +6632,7 @@ describe("MVP 0.2 multiplayer service", () => {
       if ("error" in reconnect) throw new Error(reconnect.error.code);
       expect(reconnect.cardOrders?.hand?.positions).toEqual(positions);
       const restored = (await storage.load(matchId))!;
-      expect(hashState(restored.gameState)).toBe(
-        draw.receipt.stateHashAfter,
-      );
+      expect(hashState(restored.gameState)).toBe(draw.receipt.stateHashAfter);
       expect(await service.replayMatch(matchId)).toMatchObject({
         ok: true,
         finalStateHash: hashState(restored.gameState),
@@ -7070,9 +7107,7 @@ describe("MVP 0.2 multiplayer service", () => {
       await play("draw_card", "replayed-draw");
       const replayed = await play("gain_credit", "replayed-credit");
       expect(replayed.publicEvent!.eventId).toBe(draw.publicEvent!.eventId);
-      expect(replayed.receipt.stateHashAfter).toBe(
-        draw.receipt.stateHashAfter,
-      );
+      expect(replayed.receipt.stateHashAfter).toBe(draw.receipt.stateHashAfter);
       const resumed = await watch(delta.version, cursor);
       expect(resumed.onlyNewEvents).toBe(false);
       expect(resumed.view.publicEvents).toEqual(
@@ -7143,7 +7178,9 @@ describe("MVP 0.2 multiplayer service", () => {
       expect(spectatorText).not.toMatch(
         /pendingChoice|joinToken|sessionToken|reconnectToken|tokenHash|cardInstances|privateDeck|aiDecisionDebug|deckMetadata/i,
       );
-      expect(spectatorText).not.toContain(`"definitionId":${hiddenDefinitionId}`);
+      expect(spectatorText).not.toContain(
+        `"definitionId":${hiddenDefinitionId}`,
+      );
       if (hiddenTitle) expect(spectatorText).not.toContain(hiddenTitle);
 
       const repeated = await fetch(
@@ -7209,9 +7246,9 @@ describe("MVP 0.2 multiplayer service", () => {
         mode: "human_runner_vs_corp_ai",
         isPublic: true,
       };
-      expect((await create({ ...aiMatch, spectatorsAllowed: "no" })).status).toBe(
-        400,
-      );
+      expect(
+        (await create({ ...aiMatch, spectatorsAllowed: "no" })).status,
+      ).toBe(400);
       const response = await create({ ...aiMatch, spectatorsAllowed: false });
       expect(response.status).toBe(201);
       const closed = (await response.json()) as {
@@ -7230,7 +7267,9 @@ describe("MVP 0.2 multiplayer service", () => {
         isPublic: true,
         spectatorsAllowed: true,
       });
-      expect(await listed(open.matchId)).not.toHaveProperty("spectatorsAllowed");
+      expect(await listed(open.matchId)).not.toHaveProperty(
+        "spectatorsAllowed",
+      );
       expect((await spectate(open.matchId)).status).toBe(200);
 
       const forfeited = await service.forfeitMatch({
@@ -11718,7 +11757,9 @@ describe("MVP 0.2 multiplayer service", () => {
       expect(next.mode).toBe("human_runner_vs_corp_ai");
       expect(nextRecord?.match.aiControllers?.corp?.difficulty).toBe("hard");
       expect(nextRecord?.match.corpAiVariant).toBe("maestro");
-      expect(nextRecord?.match.aiControllers?.corp?.profileId).toBe("corp-maestro-v0.1-hard");
+      expect(nextRecord?.match.aiControllers?.corp?.profileId).toBe(
+        "corp-maestro-v0.1-hard",
+      );
       expect(nextRecord?.match.aiTraceMode).toBe(stored);
     },
   );
@@ -11851,9 +11892,14 @@ describe("MVP 0.2 multiplayer service", () => {
       match.corp.sessionToken,
     );
     expect(hostResult).toMatchObject({
-      resultSummary: { series: { status: "between_games", nextAvailable: true } },
+      resultSummary: {
+        series: { status: "between_games", nextAvailable: true },
+      },
     });
-    const continued = await match.service.startNextSeriesGame(match.matchId, match.corp);
+    const continued = await match.service.startNextSeriesGame(
+      match.matchId,
+      match.corp,
+    );
     expect(continued).toMatchObject({
       matchId: next.matchId,
       hostSide: "runner",
@@ -11861,7 +11907,9 @@ describe("MVP 0.2 multiplayer service", () => {
       seriesGame: { gameNumber: 2, gamesPlanned: 2 },
     });
     const invitation = new URL(next.joinUrl!).searchParams.get("joinToken")!;
-    expect(await match.service.joinMatch(next.matchId, { token: invitation })).toHaveProperty("error");
+    expect(
+      await match.service.joinMatch(next.matchId, { token: invitation }),
+    ).toHaveProperty("error");
     expect(
       (await match.service.loadForTest(match.matchId))?.match.series
         ?.nextMatchId,
@@ -12461,18 +12509,33 @@ describe("MVP 0.2 multiplayer service", () => {
       const offline = waitForMessage(b, "state_update");
       a.close(MATCH_LEAVE_CLOSE_CODE);
       expect(messagePayload(await departure)).toMatchObject({
-        message: { kind: "system", event: "left", displayName: message.displayName },
+        message: {
+          kind: "system",
+          event: "left",
+          displayName: message.displayName,
+        },
       });
       expect(messagePayload(await offline)).toMatchObject({
         opponentStatus: { connected: false },
       });
       const back = waitForMessage(b, "match_chat");
       const online = waitForMessage(b, "state_update");
-      await send(stranger, "join_match", {
-        matchId, side: "corp", sessionToken: corp.sessionToken,
-      }, "match_joined");
+      await send(
+        stranger,
+        "join_match",
+        {
+          matchId,
+          side: "corp",
+          sessionToken: corp.sessionToken,
+        },
+        "match_joined",
+      );
       expect(messagePayload(await back)).toMatchObject({
-        message: { kind: "system", event: "reconnected", displayName: message.displayName },
+        message: {
+          kind: "system",
+          event: "reconnected",
+          displayName: message.displayName,
+        },
       });
       expect(messagePayload(await online)).toMatchObject({
         opponentStatus: { connected: true },
@@ -12483,138 +12546,169 @@ describe("MVP 0.2 multiplayer service", () => {
     }
   });
 
-  it.each(["accept_undo", "decline_undo"])("clears pending undo prompts over WebSocket after %s", async (response) => {
-    const match = await joinedMatch("ws-undo-clear");
-    const mandatory = await submit(
-      match.service,
-      match.matchId,
-      match.corp,
-      (action) => action.type === "mandatory_draw",
-      "ws-undo-clear-mandatory",
-    );
-    const targetEventId = mandatory.receipt.stateVersionAfter + 1;
-    const handle = createNetgridHttpServer(match.service);
-    await new Promise<void>((resolve) =>
-      handle.server.listen(0, "127.0.0.1", resolve),
-    );
-    const address = handle.server.address();
-    if (!address || typeof address === "string")
-      throw new Error("Missing server address");
-    const corpSocket = new WebSocket(`ws://127.0.0.1:${address.port}/ws`);
-    const runnerSocket = new WebSocket(`ws://127.0.0.1:${address.port}/ws`);
-
-    try {
-      await Promise.all([waitForOpen(corpSocket), waitForOpen(runnerSocket)]);
-      const corpJoined = waitForMessage(corpSocket, "match_joined");
-      corpSocket.send(
-        JSON.stringify({
-          type: "join_match",
-          payload: {
-            matchId: match.matchId,
-            sessionToken: match.corp.sessionToken,
-            side: "corp",
-          },
-        }),
-      );
-      await corpJoined;
-      const corpRefreshed = waitForMessage(corpSocket, "state_update");
-      const runnerJoined = waitForMessage(runnerSocket, "match_joined");
-      runnerSocket.send(
-        JSON.stringify({
-          type: "join_match",
-          payload: {
-            matchId: match.matchId,
-            sessionToken: match.runner.sessionToken,
-            side: "runner",
-          },
-        }),
-      );
-      const [corpCurrent] = await Promise.all([corpRefreshed, runnerJoined]);
-      const { matchVersion } = messagePayload(corpCurrent) as SidePayload;
-      const failure = waitForMessage(corpSocket, "match_chat");
-      corpSocket.send(JSON.stringify({
-        type: "request_undo",
-        payload: { targetEventId, clientKnownMatchVersion: matchVersion - 1 },
-      }));
-      expect(messagePayload(await failure)).toMatchObject({
-        message: { id: 1, kind: "system", event: "undoUnavailable" },
-      });
-      const requested = waitForMessage(runnerSocket, "match_chat");
-      const corpPendingUpdate = waitForMessage(corpSocket, "state_update");
-      const runnerPendingUpdate = waitForMessage(runnerSocket, "state_update");
-      corpSocket.send(
-        JSON.stringify({
-          type: "request_undo",
-          payload: {
-            targetEventId,
-            clientKnownMatchVersion: matchVersion,
-            reason: "Misclick",
-          },
-        }),
-      );
-
-      const corpUpdate = messagePayload(await corpPendingUpdate) as SidePayload;
-      const runnerUpdate = messagePayload(
-        await runnerPendingUpdate,
-      ) as SidePayload;
-      const announcement = messagePayload(await requested);
-      expect(announcement).toMatchObject({
-        message: { id: 1, kind: "system", event: "undoRequested", displayName: runnerUpdate.opponentStatus.displayName },
-      });
-      expect(JSON.stringify(announcement)).not.toContain("Misclick");
-      expect(corpUpdate.pendingUndo?.needsResponse).toBe(false);
-      const runnerUndoPayload = runnerUpdate.pendingUndo;
-      expect(runnerUndoPayload?.needsResponse).toBe(true);
-      expect(JSON.stringify(corpUpdate.pendingUndo)).not.toMatch(
-        /Simple Agenda|cardInstances|privatePayload|decklist/i,
-      );
-      expect(runnerUndoPayload?.undoRequestId).toBeTruthy();
-
-      const answered = waitForMessage(corpSocket, "match_chat");
-      const corpClearedUpdate = waitForMessage(corpSocket, "state_update");
-      const runnerClearedUpdate = waitForMessage(runnerSocket, "state_update");
-      runnerSocket.send(
-        JSON.stringify({
-          type: response,
-          payload: { undoRequestId: runnerUndoPayload!.undoRequestId },
-        }),
-      );
-
-      const corpAfterUndo = messagePayload(await corpClearedUpdate) as ApiSidePayload;
-      const runnerAfterUndo = messagePayload(await runnerClearedUpdate) as ApiSidePayload;
-      expect(messagePayload(await answered)).toMatchObject({
-        message: {
-          id: 3, kind: "system", displayName: corpUpdate.opponentStatus.displayName,
-          event: response === "accept_undo" ? "undoAccepted" : "undoDeclined",
-        },
-      });
-      expect(corpAfterUndo.pendingUndo).toBeUndefined();
-      expect(runnerAfterUndo.pendingUndo).toBeUndefined();
-      const corpBootstrap = await match.service.bootstrap(
+  it.each(["accept_undo", "decline_undo"])(
+    "clears pending undo prompts over WebSocket after %s",
+    async (response) => {
+      const match = await joinedMatch("ws-undo-clear");
+      const mandatory = await submit(
+        match.service,
         match.matchId,
-        "corp",
-        match.corp.sessionToken,
+        match.corp,
+        (action) => action.type === "mandatory_draw",
+        "ws-undo-clear-mandatory",
       );
-      expect("error" in corpBootstrap).toBe(false);
-      if ("error" in corpBootstrap)
-        throw new Error(corpBootstrap.error.message);
-      expect(corpBootstrap.pendingUndo).toBeUndefined();
-      expect(corpAfterUndo.playerView.publicEvents).toEqual(corpBootstrap.playerView.publicEvents);
-      const reconnected = await match.service.reconnectMatch(match.matchId, {
-        side: "runner",
-        sessionToken: match.runner.sessionToken,
-        reconnectToken: match.runner.reconnectToken,
-      });
-      expect("error" in reconnected).toBe(false);
-      if ("error" in reconnected) throw new Error(reconnected.error.message);
-      expect(reconnected.pendingUndo).toBeUndefined();
-      expect(runnerAfterUndo.playerView.publicEvents).toEqual(reconnected.playerView?.publicEvents);
-    } finally {
-      corpSocket.close();
-      runnerSocket.close();
-      await handle.close();
-    }
-  });
+      const targetEventId = mandatory.receipt.stateVersionAfter + 1;
+      const handle = createNetgridHttpServer(match.service);
+      await new Promise<void>((resolve) =>
+        handle.server.listen(0, "127.0.0.1", resolve),
+      );
+      const address = handle.server.address();
+      if (!address || typeof address === "string")
+        throw new Error("Missing server address");
+      const corpSocket = new WebSocket(`ws://127.0.0.1:${address.port}/ws`);
+      const runnerSocket = new WebSocket(`ws://127.0.0.1:${address.port}/ws`);
+
+      try {
+        await Promise.all([waitForOpen(corpSocket), waitForOpen(runnerSocket)]);
+        const corpJoined = waitForMessage(corpSocket, "match_joined");
+        corpSocket.send(
+          JSON.stringify({
+            type: "join_match",
+            payload: {
+              matchId: match.matchId,
+              sessionToken: match.corp.sessionToken,
+              side: "corp",
+            },
+          }),
+        );
+        await corpJoined;
+        const corpRefreshed = waitForMessage(corpSocket, "state_update");
+        const runnerJoined = waitForMessage(runnerSocket, "match_joined");
+        runnerSocket.send(
+          JSON.stringify({
+            type: "join_match",
+            payload: {
+              matchId: match.matchId,
+              sessionToken: match.runner.sessionToken,
+              side: "runner",
+            },
+          }),
+        );
+        const [corpCurrent] = await Promise.all([corpRefreshed, runnerJoined]);
+        const { matchVersion } = messagePayload(corpCurrent) as SidePayload;
+        const failure = waitForMessage(corpSocket, "match_chat");
+        corpSocket.send(
+          JSON.stringify({
+            type: "request_undo",
+            payload: {
+              targetEventId,
+              clientKnownMatchVersion: matchVersion - 1,
+            },
+          }),
+        );
+        expect(messagePayload(await failure)).toMatchObject({
+          message: { id: 1, kind: "system", event: "undoUnavailable" },
+        });
+        const requested = waitForMessage(runnerSocket, "match_chat");
+        const corpPendingUpdate = waitForMessage(corpSocket, "state_update");
+        const runnerPendingUpdate = waitForMessage(
+          runnerSocket,
+          "state_update",
+        );
+        corpSocket.send(
+          JSON.stringify({
+            type: "request_undo",
+            payload: {
+              targetEventId,
+              clientKnownMatchVersion: matchVersion,
+              reason: "Misclick",
+            },
+          }),
+        );
+
+        const corpUpdate = messagePayload(
+          await corpPendingUpdate,
+        ) as SidePayload;
+        const runnerUpdate = messagePayload(
+          await runnerPendingUpdate,
+        ) as SidePayload;
+        const announcement = messagePayload(await requested);
+        expect(announcement).toMatchObject({
+          message: {
+            id: 1,
+            kind: "system",
+            event: "undoRequested",
+            displayName: runnerUpdate.opponentStatus.displayName,
+          },
+        });
+        expect(JSON.stringify(announcement)).not.toContain("Misclick");
+        expect(corpUpdate.pendingUndo?.needsResponse).toBe(false);
+        const runnerUndoPayload = runnerUpdate.pendingUndo;
+        expect(runnerUndoPayload?.needsResponse).toBe(true);
+        expect(JSON.stringify(corpUpdate.pendingUndo)).not.toMatch(
+          /Simple Agenda|cardInstances|privatePayload|decklist/i,
+        );
+        expect(runnerUndoPayload?.undoRequestId).toBeTruthy();
+
+        const answered = waitForMessage(corpSocket, "match_chat");
+        const corpClearedUpdate = waitForMessage(corpSocket, "state_update");
+        const runnerClearedUpdate = waitForMessage(
+          runnerSocket,
+          "state_update",
+        );
+        runnerSocket.send(
+          JSON.stringify({
+            type: response,
+            payload: { undoRequestId: runnerUndoPayload!.undoRequestId },
+          }),
+        );
+
+        const corpAfterUndo = messagePayload(
+          await corpClearedUpdate,
+        ) as ApiSidePayload;
+        const runnerAfterUndo = messagePayload(
+          await runnerClearedUpdate,
+        ) as ApiSidePayload;
+        expect(messagePayload(await answered)).toMatchObject({
+          message: {
+            id: 3,
+            kind: "system",
+            displayName: corpUpdate.opponentStatus.displayName,
+            event: response === "accept_undo" ? "undoAccepted" : "undoDeclined",
+          },
+        });
+        expect(corpAfterUndo.pendingUndo).toBeUndefined();
+        expect(runnerAfterUndo.pendingUndo).toBeUndefined();
+        const corpBootstrap = await match.service.bootstrap(
+          match.matchId,
+          "corp",
+          match.corp.sessionToken,
+        );
+        expect("error" in corpBootstrap).toBe(false);
+        if ("error" in corpBootstrap)
+          throw new Error(corpBootstrap.error.message);
+        expect(corpBootstrap.pendingUndo).toBeUndefined();
+        expect(corpAfterUndo.playerView.publicEvents).toEqual(
+          corpBootstrap.playerView.publicEvents,
+        );
+        const reconnected = await match.service.reconnectMatch(match.matchId, {
+          side: "runner",
+          sessionToken: match.runner.sessionToken,
+          reconnectToken: match.runner.reconnectToken,
+        });
+        expect("error" in reconnected).toBe(false);
+        if ("error" in reconnected) throw new Error(reconnected.error.message);
+        expect(reconnected.pendingUndo).toBeUndefined();
+        expect(runnerAfterUndo.playerView.publicEvents).toEqual(
+          reconnected.playerView?.publicEvents,
+        );
+      } finally {
+        corpSocket.close();
+        runnerSocket.close();
+        await handle.close();
+      }
+    },
+  );
 
   it("sends V0.93 pending choices only to the owning side over bootstrap, reconnect and WebSocket", async () => {
     const storage = new InMemoryMatchStorage();
@@ -13015,7 +13109,10 @@ describe("MVP 0.2 multiplayer service", () => {
           ).startLobby?.chatMessages?.length === 1,
       );
       joinerSocket.send(
-        JSON.stringify({ type: "send_lobby_chat", payload: { text: "Hallo!" } }),
+        JSON.stringify({
+          type: "send_lobby_chat",
+          payload: { text: "Hallo!" },
+        }),
       );
       const online = { connected: true, connectionQuality: "online" };
       expect(messagePayload(await chatUpdate)).toMatchObject({
@@ -14344,11 +14441,14 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(beforeReview.playerView.pendingChoice?.source).toContain(
       "p3_38.revealed_stack_program_install_corp_review",
     );
-    expect(
-      beforeReview.playerView.pendingChoice?.options.some(
-        (option) => option.value === decoderId,
-      ),
-    ).toBe(true);
+    expect(beforeReview.playerView.pendingChoice?.options).toContainEqual(
+      expect.objectContaining({
+        card: expect.objectContaining({ definitionId: 591, known: true }),
+      }),
+    );
+    expect(JSON.stringify(beforeReview.playerView.pendingChoice)).not.toContain(
+      decoderId,
+    );
     expect(beforeReview.aiTurnPresentation).toEqual({
       canAdvanceAi: false,
       pacingMode: "paced",
@@ -14832,7 +14932,8 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(JSON.stringify(declined.opponentPayload)).not.toMatch(
       /Simple Upgrade|simple_upgrade/i,
     );
-    const declineEvent = declined.opponentPayload.playerView.publicEvents.at(-1)!;
+    const declineEvent =
+      declined.opponentPayload.playerView.publicEvents.at(-1)!;
     const { installedUpgradesAccessed, installedUpgradesTotal, ...details } =
       declineEvent.publicPayload;
     expect([installedUpgradesAccessed, installedUpgradesTotal]).toEqual([0, 0]);
@@ -16460,13 +16561,20 @@ describe("MVP 0.2 multiplayer service", () => {
 
     try {
       await handle.realtime.refreshDueHumanAiPresence();
-      await connectPlayer(service, created.matchId, "runner", created.hostSessionToken);
+      await connectPlayer(
+        service,
+        created.matchId,
+        "runner",
+        created.hostSessionToken,
+      );
       const retired = await fetch(
         `http://127.0.0.1:${address.port}/api/matches/${encodeURIComponent(created.matchId)}/ai-preview`,
         { method: "POST" },
       );
       expect(retired.status).toBe(404);
-      expect(await retired.json()).toMatchObject({ error: { code: "not_found" } });
+      expect(await retired.json()).toMatchObject({
+        error: { code: "not_found" },
+      });
 
       const response = await fetch(
         `http://127.0.0.1:${address.port}/api/matches/${encodeURIComponent(created.matchId)}/ai-advance`,
@@ -16833,13 +16941,16 @@ describe("MVP 0.2 multiplayer service", () => {
       const payload = (await response.json()) as {
         summary?: {
           finalStateHash?: string;
-          replayOk?: boolean;
+          replayOk?: boolean | null;
           errors?: string[];
         };
       };
       expect(response.status).toBe(200);
       expect(payload.summary?.finalStateHash).toMatch(/^fnv1a:/);
-      expect(payload.summary?.replayOk).toBe(true);
+      // The product simulator samples replays deterministically. Null means
+      // not sampled; false is a replay failure. Dedicated replay tests force
+      // replayPolicy: "always" in the simulator contract.
+      expect([true, null]).toContain(payload.summary?.replayOk);
       expect(payload.summary?.errors).toEqual([]);
       expect(JSON.stringify(payload)).not.toContain("cardInstances");
       expect(JSON.stringify(payload)).not.toContain("sessionToken");
@@ -18539,7 +18650,10 @@ async function privateMatchFixture(
         "x-netgrid-csrf": session.csrfToken,
         cookie,
       },
-      body: JSON.stringify({ action: "join", connectionId: `test-connection-${number}` }),
+      body: JSON.stringify({
+        action: "join",
+        connectionId: `test-connection-${number}`,
+      }),
     });
     expect(await response.json()).toMatchObject({ state: "seated" });
     if (matchId) {
@@ -18879,7 +18993,9 @@ describe("private three-level window hold", () => {
       await service.setWindowHoldMode({ matchId, ...runner }, "normal"),
     ).toEqual({ matchId, side: "runner", mode: "normal" });
     expect(await bootstrap(service, matchId, runner)).toEqual(opponentBefore);
-    expect(await service.loadPublicSpectatorView(matchId)).toEqual(spectatorBefore);
+    expect(await service.loadPublicSpectatorView(matchId)).toEqual(
+      spectatorBefore,
+    );
     const afterSetting = (await service.loadForTest(matchId))!;
     expect(afterSetting.windowHoldModes).toEqual({
       corp: "reinforced",
