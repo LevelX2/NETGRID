@@ -243,6 +243,29 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
     return slot.instanceId;
   }
 
+  // The actual heap order identifies the newly revealed physical card.
+  // Its owner retains the native id, but Corp gets only the public position.
+  function expectRevealedHeapCard(
+    state: GameState,
+    cardId: CardInstanceId,
+    definitionId: number,
+    title?: string,
+  ) {
+    const position = state.runner.heap.indexOf(cardId);
+    expect(position).toBeGreaterThanOrEqual(0);
+    const expected = { known: true, definitionId, ...(title ? { title } : {}) };
+    const corpView = getPlayerView(state, "corp");
+    expect(corpView.opponent.discardCards?.[position]).toMatchObject({
+      instanceId: `heap-${position + 1}`,
+      ...expected,
+    });
+    expect(getPlayerView(state, "runner").own.heapOrArchives[position]).toMatchObject({
+      instanceId: cardId,
+      ...expected,
+    });
+    expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(cardId));
+  }
+
   it("projects the same resource target for different concealed definitions and resolves each private card", () => {
     ensureHiddenResourceHarnessCard();
     makeExistingCardImplementationResourceHiddenForHarness();
@@ -310,9 +333,7 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
           action.type === "trash_resource" && action.payload?.cardId === slotId,
       );
       expect(result.runner.heap).toContain(cardId);
-      expect(getPlayerView(result, "corp").opponent.discardCards).toContainEqual(
-        expect.objectContaining({ instanceId: cardId, known: true, definitionId }),
-      );
+      expectRevealedHeapCard(result, cardId, definitionId);
       for (const concealed of result.runner.rig.resources)
         expect(JSON.stringify(getPlayerView(result, "corp"))).not.toContain(
           JSON.stringify(concealed),
@@ -516,13 +537,11 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
       rezzed: true,
       zone: { side: "runner", zone: "heap" },
     });
-    expect(getPlayerView(state, "corp").opponent.discardCards).toContainEqual(
-      expect.objectContaining({
-        instanceId: hiddenResourceId,
-        known: true,
-        definitionId: hiddenResourceDefinitionId,
-        title: hiddenResourceTitle,
-      }),
+    expectRevealedHeapCard(
+      state,
+      hiddenResourceId,
+      hiddenResourceDefinitionId,
+      hiddenResourceTitle,
     );
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "trash_resource",
@@ -675,13 +694,11 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
       rezzed: true,
       zone: { side: "runner", zone: "heap" },
     });
-    expect(getPlayerView(state, "corp").opponent.discardCards).toContainEqual(
-      expect.objectContaining({
-        instanceId: hiddenResourceId,
-        known: true,
-        definitionId: hiddenActivationDefinitionId,
-        title: hiddenActivationTitle,
-      }),
+    expectRevealedHeapCard(
+      state,
+      hiddenResourceId,
+      hiddenActivationDefinitionId,
+      hiddenActivationTitle,
     );
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "resolve_choice",
@@ -775,13 +792,11 @@ describe("Proteus Hidden-Resource Foundation Harness", () => {
     expect(state.runner.tags).toBe(0);
     expect(state.runner.rig.resources).not.toContain(sourceCardId);
     expect(state.runner.heap).toContain(sourceCardId);
-    expect(getPlayerView(state, "corp").opponent.discardCards).toContainEqual(
-      expect.objectContaining({
-        instanceId: sourceCardId,
-        known: true,
-        definitionId: hiddenActivatedAbilityDefinitionId,
-        title: hiddenActivatedAbilityTitle,
-      }),
+    expectRevealedHeapCard(
+      state,
+      sourceCardId,
+      hiddenActivatedAbilityDefinitionId,
+      hiddenActivatedAbilityTitle,
     );
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "activated_card_ability",

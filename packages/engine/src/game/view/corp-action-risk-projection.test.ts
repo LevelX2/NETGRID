@@ -92,22 +92,30 @@ describe("Corp forecast", () => {
     )!.root[0]!;
     expect(concealed.known).toBe(false);
     expect(concealed.definitionId).toBeUndefined();
-    expect(concealed.instanceId).not.toBe(card.instanceId);
+    expect(concealed.instanceId).toBe(`h${zone.serverId}.r0`);
     expect(concealed).not.toHaveProperty("title");
+    const installedRef =
+      state.cardInstances[card.instanceId]!.publicInstallation;
+    expect(installedRef).toMatch(/^installed-position-v2:\d+$/);
     expect(
       getPlayerView(state, "corp").servers.find((s) => s.id === zone.serverId)!
         .root[0],
     ).toMatchObject({ instanceId: card.instanceId, definitionId: 521 });
     play(getLegalActions(state, "corp").find(rez.matches)!.actionId);
+    expect(state.cardInstances[card.instanceId]!.publicInstallation).toBe(
+      installedRef,
+    );
+    const runnerAfterRez = getPlayerView(state, "runner");
     expect(
-      getPlayerView(state, "runner").servers.find(
-        (s) => s.id === zone.serverId,
-      )!.root[0],
+      runnerAfterRez.servers.find((s) => s.id === zone.serverId)!.root[0],
     ).toMatchObject({
       known: true,
-      instanceId: card.instanceId,
+      instanceId: installedRef,
       definitionId: 521,
     });
+    expect(JSON.stringify(runnerAfterRez)).not.toContain(
+      JSON.stringify(card.instanceId),
+    );
     const actual = getLegalActions(state, "corp").find(take.matches)!;
     expect(
       take.matches({

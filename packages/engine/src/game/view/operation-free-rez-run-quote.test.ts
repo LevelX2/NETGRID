@@ -11,6 +11,7 @@ import {
   moveCorpCardToHq,
   putCorpIceOnServer,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
+import { publicInstallationOf } from "../state/public-installation";
 import catalog from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
 
 it.each([
@@ -99,6 +100,8 @@ it.each([
     });
     expect(quote.postRez.effectiveRunQuote.subroutines).toHaveLength(routines);
     expect(hashState(state)).toBe(before);
+    const installedRef = publicInstallationOf(state, ice);
+    expect(installedRef).toMatch(/^installed-position-v2:\d+$/);
     const beforeRunner = getPlayerView(state, "runner");
     expect(JSON.stringify(beforeRunner)).not.toContain(JSON.stringify(ice));
     expect(JSON.stringify(beforeRunner)).not.toContain(JSON.stringify(source));
@@ -117,13 +120,21 @@ it.each([
         .servers.find((s) => s.id === "rd")
         ?.ice.find((c) => c.instanceId === ice)?.effectiveRunQuote?.subroutines,
     ).toEqual(quote.postRez.effectiveRunQuote.subroutines);
+    // Rez changes visibility, not the existing public installation identity.
+    expect(state.cardInstances[ice]!.publicInstallation).toBe(installedRef);
     const afterRunner = getPlayerView(state, "runner");
     const publicIce = afterRunner.servers.find((s) => s.id === "rd")
-      ?.ice.find((c) => c.instanceId === ice);
-    expect(publicIce).toMatchObject({ known: true, definitionId: target });
+      ?.ice.find((c) => c.instanceId === installedRef);
+    expect(publicIce).toMatchObject({
+      known: true,
+      definitionId: target,
+      effectiveRunQuote: { iceInstanceId: installedRef, iceDefinitionId: target },
+    });
     expect(publicIce?.effectiveRunQuote?.subroutines).toEqual(
       quote.postRez.effectiveRunQuote.subroutines,
     );
+    expect(JSON.stringify(afterRunner)).not.toContain(JSON.stringify(ice));
+    expect(JSON.stringify(afterRunner)).not.toContain(JSON.stringify(source));
     expect(JSON.stringify(afterRunner)).not.toContain("operationFreeRezRunQuoteJson");
     if (target === 72) {
       expect(quote.postRez.creditGainOnRez).toMatchObject({

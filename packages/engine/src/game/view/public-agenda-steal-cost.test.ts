@@ -3,6 +3,7 @@ import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
 import { createGameAfterSetup, getPlayerView } from "../../index";
 import { putCorpRootInRemote } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { quotePublicServerAgendaStealCost } from "../../ability-engine/steal-cost-modifiers";
+import { publicInstallationOf } from "../state/public-installation";
 
 function fixture() {
   const state = createGameAfterSetup({
@@ -71,15 +72,26 @@ it("keeps the complete known agenda cost distinct from the public lower bound", 
   state.cardInstances[agenda]!.faceup = true;
   const view = getPlayerView(state, "runner"),
     server = view.servers.find((s) => s.id === "r1")!;
-  expect(
-    server.root.find((c) => c.instanceId === agenda)?.effectiveStealCostQuote,
-  ).toEqual({
+  const publicAgenda = publicInstallationOf(state, agenda);
+  expect(publicAgenda).toMatch(/^installed-position-v2:\d+$/);
+  const known = server.root.filter((card) => card.instanceId === publicAgenda);
+  expect(known).toHaveLength(1);
+  expect(known[0]).toMatchObject({ known: true, definitionId: 66 });
+  expect(known[0]!.effectiveStealCostQuote).toEqual({
     stateVersion: state.stateVersion,
     serverId: "r1",
-    agendaInstanceId: agenda,
+    agendaInstanceId: publicAgenda,
     creditCost: 5,
     complete: true,
   });
+  expect(server.runnerAgendaStealCostQuote).toMatchObject({
+    stateVersion: state.stateVersion,
+    serverId: "r1",
+    minimumCreditCost: 5,
+    complete: true,
+  });
+  expect(server.runnerAgendaStealCostQuote).not.toHaveProperty("agendaInstanceId");
+  expect(JSON.stringify(view)).not.toContain(JSON.stringify(agenda));
 });
 it("counts a public access snapshot once and preserves it after its active source leaves", () => {
   const { state, tax } = fixture();

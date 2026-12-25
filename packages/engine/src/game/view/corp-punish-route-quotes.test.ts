@@ -16,6 +16,7 @@ import { createGame } from "../create-game";
 import { addCorpCardToHqForTest } from "../../test-fixtures/index-test-helpers";
 import { getLegalActions } from "../legal-actions";
 import { getPlayerView } from "../player-view";
+import { publicInstallationOf } from "../state/public-installation";
 import {
   corpPunishRouteRequestFingerprint,
   quoteCorpPunishRoute,
@@ -79,9 +80,23 @@ describe("Corp punish-route quote request", () => {
       ).toMatchObject({ known: true, definitionId: 198 });
       expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(hidden));
       expect(JSON.stringify(corpView)).not.toContain("Expendable Family Member");
+      const publicWilson = publicInstallationOf(visibilityState, wilson);
+      expect(publicWilson).toMatch(/^installed-position-v2:\d+$/);
       expect(
-        corpView.opponent.rig!.find((card) => card.instanceId === wilson),
-      ).toMatchObject({ known: true, definitionId: WILSON });
+        runnerView.own.rig!.find((card) => card.instanceId === wilson),
+      ).toMatchObject({
+        known: true,
+        definitionId: WILSON,
+      });
+      const publicSources = corpView.opponent.rig!.filter(
+        (card) => card.instanceId === publicWilson,
+      );
+      expect(publicSources).toHaveLength(1);
+      expect(publicSources[0]).toMatchObject({
+        known: true,
+        definitionId: WILSON,
+      });
+      expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(wilson));
       expect(state).toEqual(before);
     },
   );

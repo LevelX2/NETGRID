@@ -32,19 +32,25 @@ function fixture() {
 it("publishes the complete current steal cost for a public Archives agenda without mutating state", () => {
   const { state, id } = fixture(),
     before = hashGameState(state);
-  const archives = getPlayerView(state, "runner").servers.find(
-    (s) => s.id === "archives",
-  )!;
-  expect(
-    archives.root.find((c) => c.instanceId === id)?.effectiveStealCostQuote,
-  ).toEqual({
+  const view = getPlayerView(state, "runner");
+  const archives = view.servers.find((s) => s.id === "archives")!;
+  // Public Archives positions count only face-up cards, never physical ids
+  // or positions of unseen neighbours (hidden information contract).
+  const position = state.corp.archives.filter((card) => state.cardInstances[card]!.faceup).indexOf(id);
+  expect(position).toBeGreaterThanOrEqual(0);
+  const publicId = `archives-${position + 1}`;
+  const known = archives.root.filter((card) => card.instanceId === publicId);
+  expect(known).toHaveLength(1);
+  expect(known[0]).toMatchObject({ known: true, definitionId: 62 });
+  expect(known[0]!.effectiveStealCostQuote).toEqual({
     stateVersion: state.stateVersion,
     serverId: "archives",
-    agendaInstanceId: id,
+    agendaInstanceId: publicId,
     creditCost: 2,
     complete: true,
   });
   expect(archives.runnerAgendaStealCostQuote?.minimumCreditCost).toBe(0);
+  expect(JSON.stringify(view)).not.toContain(JSON.stringify(id));
   expect(hashGameState(state)).toBe(before);
 });
 it("does not reveal a facedown Archives agenda or a Runner-only quote to the Corp", () => {
@@ -52,10 +58,10 @@ it("does not reveal a facedown Archives agenda or a Runner-only quote to the Cor
   state.cardInstances[id]!.faceup = false;
   const runnerView = getPlayerView(state, "runner");
   const corpView = getPlayerView(state, "corp");
-  expect(
-    runnerView.servers.find((s) => s.id === "archives")!
-      .root.some((c) => c.instanceId === id),
-  ).toBe(false);
+  const runnerArchives = runnerView.servers.find((s) => s.id === "archives")!;
+  // This fixture contains just the one now concealed agenda. The public
+  // view must contain neither the card nor its individual cost quote.
+  expect(runnerArchives.root).toHaveLength(0);
   expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(id));
   expect(JSON.stringify(runnerView)).not.toContain("Fetal AI");
   const ownAgenda = corpView.servers.find((s) => s.id === "archives")!
