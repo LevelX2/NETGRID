@@ -1,10 +1,11 @@
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   scoreRunnerAgendaForTest,
   toRunnerTurnFromCorpMain,
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addCorpCardToHqForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
-import { applyAction } from "../../../engine/src/index";
+import { applyAction, getLegalActions } from "../../../engine/src/index";
 import { readPostInstallSourceRezBranches } from "../corp/defense/post-install-source-rez-branches";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { buildAiDecisionInput } from "./ai-decision-input";
@@ -189,7 +190,20 @@ describe.each(strengthCounterCards)(
           );
           expect(debug.route?.actionId).toBe(d.actionId);
           const creditsBefore = s.runner.credits;
-          const targetId = a.payload?.targetCardId as string;
+          const native = getLegalActions(s, side).filter(
+            (offer) => offer.actionId === d.actionId,
+          );
+          expect(native).toHaveLength(1);
+          const targetId = String(native[0]!.payload!.targetCardId);
+          expect(s.runner.rig.programs).toContain(targetId);
+          expect(s.strengthCounterTransfer?.usedBreakerIds).toContain(targetId);
+          expect(native[0]!.costs).toEqual(a.costs);
+          const targetRef =
+            side === "corp" ? publicInstallationOf(s, targetId) : targetId;
+          expect(a.payload?.targetCardId).toBe(targetRef);
+          expect(a.payload?.targetDefinitionId).toBe(
+            s.cardInstances[targetId]!.definitionId,
+          );
           const countersBefore =
             s.cardInstances[targetId]!.counters?.[counterType] ?? 0;
           const r = applyAction(s, {

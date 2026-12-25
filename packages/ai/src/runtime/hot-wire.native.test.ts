@@ -1,10 +1,16 @@
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
+import { hiddenVisibleCardId } from "../../../engine/src/game/view/hidden-card-slot";
 import { afterEach, expect, it } from "vitest";
 import { applyAction, getPlayerView } from "../../../engine/src/index";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { selectedDefenseEncounterAugmentation } from "../corp/defense/encounter-augmentation";
-import { fixture, corpDeck, assertReplay, strength } from "../../../../tests/maintenance-window/hot-wire/fixture";
+import {
+  fixture,
+  corpDeck,
+  assertReplay,
+} from "../../../../tests/maintenance-window/hot-wire/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
@@ -55,7 +61,14 @@ it.each([
     });
     if (!result.ok) throw Error(JSON.stringify(result.error));
     expect(result.state.pendingChoice).toBeUndefined();
-    expect(strength(result.state)).toBe(option === "use" ? 6 : 3);
+    expect(result.state.run?.encounteredIceId).toBe(f.ice);
+    const encountered = getPlayerView(result.state, "runner").run
+      ?.encounteredIce;
+    const iceRef = temporary
+      ? hiddenVisibleCardId(result.state, f.ice)
+      : publicInstallationOf(result.state, f.ice);
+    expect(encountered?.instanceId).toBe(iceRef);
+    expect(encountered?.strength).toBe(option === "use" ? 6 : 3);
     expect(result.state.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
     expect(JSON.stringify(getPlayerView(before, "runner"))).not.toContain(
       "currentEncounterDefenseQuotes",

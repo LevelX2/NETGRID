@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { afterEach, expect, it } from "vitest";
 import { applyAction } from "../../../engine/src/index";
 import { buildAiDecisionInput } from "./ai-decision-input";
@@ -74,10 +75,25 @@ it.each([
       const opened = apply(r.state, offer(r.state, "runner", "continue_run"));
       expect(opened.pendingChoice?.source).toContain("trash_installed_program");
       r = decide(opened);
-      const chosen = opened.pendingChoice!.options.find(
-        (o) => o.id === (r.d.selectedChoices!.selectedOptionIds as string[])[0],
-      )!;
+      const selectedId = (
+        r.d.selectedChoices!.selectedOptionIds as string[]
+      )[0];
+      const candidates = opened.pendingChoice!.options.filter(
+        (o) =>
+          typeof o.value === "string" &&
+          opened.runner.rig.programs.includes(o.value) &&
+          selectedId === `card_${publicInstallationOf(opened, o.value)}`,
+      );
+      expect(candidates).toHaveLength(1);
+      const chosen = candidates[0]!;
+      const visibleOption = r.input.playerView.pendingChoice?.options.find(
+        (o) => o.id === selectedId,
+      );
+      expect(visibleOption?.value).toBe(
+        publicInstallationOf(opened, chosen.value as string),
+      );
       expect(r.state.runner.heap).toContain(chosen.value);
+      expect(r.state.runner.rig.programs).not.toContain(chosen.value);
     }
     assertReplay(before, r.state);
   },

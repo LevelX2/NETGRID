@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { afterEach, expect, it } from "vitest";
 import {
   apply,
@@ -47,18 +48,20 @@ it("binds the whole native Crowbar break once and preserves the exact ICE and pa
   };
   const invocations = currentTurnPlanningInvocationVariants(args);
   expect(invocations).toHaveLength(1);
+  expect(state.run?.encounteredIceId).toBe(f.ice);
+  const iceRef = publicInstallationOf(state, f.ice);
   expect(invocations[0]!.boundTargets).toEqual([
     {
       slotId: "encounteredIce",
       ordering: "single",
-      values: [{ kind: "card", id: f.ice }],
+      values: [{ kind: "card", id: iceRef }],
     },
     {
       slotId: "subroutine",
       ordering: "unordered",
       values: indexes.map((index) => ({
         kind: "capability",
-        id: `${f.ice}:subroutine:${index}`,
+        id: `${iceRef}:subroutine:${index}`,
       })),
     },
   ]);

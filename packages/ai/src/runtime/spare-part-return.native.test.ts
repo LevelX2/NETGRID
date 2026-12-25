@@ -1,3 +1,4 @@
+import { hiddenVisibleCardId } from "../../../engine/src/game/view/hidden-card-slot";
 import {
   printedCard,
   printedPlay,
@@ -137,15 +138,27 @@ it.each(["A_high", "Z_high"])(
     );
     const dto = buildAiDecisionInputDto(input(state));
     const choice = dto.playerView.pendingChoice!;
+    expect(state.specialZones?.setAside).toEqual(
+      expect.arrayContaining([f.target, high]),
+    );
+    expect(state.cardInstances[f.target]!.iceReserve?.sourceCardId).toBe(
+      f.source,
+    );
+    expect(state.cardInstances[high]!.iceReserve?.sourceCardId).toBe(
+      secondHost,
+    );
+    const targetRef = hiddenVisibleCardId(state, f.target);
+    const highRef = hiddenVisibleCardId(state, high);
+    expect(targetRef).not.toBe(highRef);
     expect(
-      choice.options.find((o) => o.id === f.target)?.metadata,
+      choice.options.find((o) => o.id === targetRef)?.metadata,
     ).toMatchObject({
-      targetCardInstanceId: f.target,
+      targetCardInstanceId: targetRef,
       targetDefinitionId: 491,
       targetServerId: "r1",
     });
     const decision = chooseAiAction(dto);
-    expect(decision.selectedChoices?.selectedOptionIds).toEqual([high]);
+    expect(decision.selectedChoices?.selectedOptionIds).toEqual([highRef]);
     expect(decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
       root,
     );

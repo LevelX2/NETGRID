@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../engine/src/game/state/public-installation";
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -44,8 +45,16 @@ describe("known visible ICE run risk", () => {
       (serverView) => serverView.id === "rd",
     )?.ice[0];
 
-    const nativeHunter = state.corp.servers.find((server) => server.id === "rd")!.ice[0]!;
-    expect(playerViewHunter).toMatchObject({ instanceId: nativeHunter, definitionId: 461, known: true });
+    const nativeHunter = state.corp.servers.find(
+      (server) => server.id === "rd",
+    )!.ice[0]!;
+    const hunterRef = publicInstallationOf(state, nativeHunter);
+    expect(hunterRef).not.toBe(nativeHunter);
+    expect(playerViewHunter).toMatchObject({
+      instanceId: hunterRef,
+      definitionId: 461,
+      known: true,
+    });
     expect(playerViewHunter?.effectiveRunQuote?.subroutines[0]).toMatchObject({
       type: "initiate_trace",
       traceLimit: 5,
@@ -66,7 +75,11 @@ describe("known visible ICE run risk", () => {
     const dtoHunter = input.playerView.servers.find(
       (serverView) => serverView.id === "rd",
     )?.ice[0];
-    expect(dtoHunter).toMatchObject({ instanceId: nativeHunter, definitionId: 461, known: true });
+    expect(dtoHunter).toMatchObject({
+      instanceId: hunterRef,
+      definitionId: 461,
+      known: true,
+    });
     expect(dtoHunter?.effectiveRunQuote?.subroutines[0]).toMatchObject({
       type: "initiate_trace",
       traceLimit: 5,
@@ -104,8 +117,16 @@ describe("known visible ICE run risk", () => {
       (serverView) => serverView.id === "rd",
     )?.ice[0];
 
-    const nativeTrapdoor = state.corp.servers.find((server) => server.id === "rd")!.ice[0]!;
-    expect(playerViewTrapdoor).toMatchObject({ instanceId: nativeTrapdoor, definitionId: 18, known: true });
+    const nativeTrapdoor = state.corp.servers.find(
+      (server) => server.id === "rd",
+    )!.ice[0]!;
+    const trapdoorRef = publicInstallationOf(state, nativeTrapdoor);
+    expect(trapdoorRef).not.toBe(nativeTrapdoor);
+    expect(playerViewTrapdoor).toMatchObject({
+      instanceId: trapdoorRef,
+      definitionId: 18,
+      known: true,
+    });
     expect(playerViewTrapdoor?.effectiveRunQuote?.subroutines[0]).toMatchObject(
       {
         type: "deflect_run",
@@ -128,7 +149,11 @@ describe("known visible ICE run risk", () => {
     const dtoTrapdoor = input.playerView.servers.find(
       (serverView) => serverView.id === "rd",
     )?.ice[0];
-    expect(dtoTrapdoor).toMatchObject({ instanceId: nativeTrapdoor, definitionId: 18, known: true });
+    expect(dtoTrapdoor).toMatchObject({
+      instanceId: trapdoorRef,
+      definitionId: 18,
+      known: true,
+    });
     expect(dtoTrapdoor?.effectiveRunQuote?.subroutines[0]).toMatchObject({
       type: "deflect_run",
       deflectorTarget: "subsidiary_data_fort",
