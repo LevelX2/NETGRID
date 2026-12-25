@@ -65,7 +65,13 @@ it.each([true, false])(
       const fort = view.servers.find((s) => s.id === old.id);
       if (protectedFort) {
         expect(fort?.root).toEqual([]);
-        expect(fort?.ice).toMatchObject([{ instanceId: ice, rezzed: true }]);
+        const nativeIce = scored.cardInstances[ice!]!;
+        const visibleIce = view === corp ? ice : nativeIce.publicInstallation;
+        expect(visibleIce).toBeDefined();
+        if (view === runner) expect(visibleIce).not.toBe(ice);
+        expect(fort?.ice).toMatchObject([
+          { instanceId: visibleIce, definitionId: wall, rezzed: true },
+        ]);
       } else expect(fort).toBeUndefined();
     }
 

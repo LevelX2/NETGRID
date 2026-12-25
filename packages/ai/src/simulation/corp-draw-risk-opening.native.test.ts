@@ -69,6 +69,25 @@ function play(
   return next;
 }
 
+function stolenDefinition(before: GameState, action: LegalAction, after: GameState) {
+  expect(action).toMatchObject({
+    type: "steal_agenda",
+    actionId: "rt.current-access",
+    side: "runner",
+    expiresAtStateVersion: before.stateVersion,
+  });
+  const breach = before.run?.breach;
+  const target = before.run?.accessedCardId;
+  if (!target || !breach) throw Error("Missing native accessed agenda");
+  expect(breach.queue[breach.currentIndex]).toMatchObject({
+    cardInstanceId: target,
+    status: "accessed",
+  });
+  expect(before.runner.scoreArea).not.toContain(target);
+  expect(after.runner.scoreArea).toContain(target);
+  return before.cardInstances[target]!.definitionId;
+}
+
 function replay(initial: GameState, final: GameState) {
   expect(
     replayEvents(initial, final.eventLog.slice(initial.eventLog.length)),
@@ -170,9 +189,13 @@ function prescribedHqAttack(
       throw Error(
         `No specified continuation at ${state.timingPoint}: ${legal.map((a) => a.type)}`,
       );
-    if (steal) stolen.push(state.cardInstances[steal.source]!.definitionId);
     if (access) accesses++;
-    state = play(state, action);
+    const next = play(state, action);
+    if (steal) {
+      expect(steal.source).toBe(state.run?.accessedCardId);
+      stolen.push(stolenDefinition(state, steal, next));
+    }
+    state = next;
   }
   expect(state.run).toBeUndefined();
   replay(runnerStart, state);
@@ -208,10 +231,14 @@ it("reproduces the free opening and checks each native alternative from its last
   }
   const original = captured[5]!;
   const before = original.stateBefore;
-  const definitionAt = (index: number) =>
-    captured[index]!.stateBefore.cardInstances[
-      captured[index]!.legalAction.source
-    ]?.definitionId;
+  const definitionAt = (index: number) => {
+    const { stateBefore, legalAction, stateAfter } = captured[index]!;
+    if (legalAction.type === "steal_agenda") {
+      expect(legalAction.source).toBe("current-access");
+      return stolenDefinition(stateBefore, legalAction, stateAfter);
+    }
+    return stateBefore.cardInstances[legalAction.source]?.definitionId;
+  };
   expect(original).toMatchObject({ actionIndex: 5, side: "corp" });
   expect(before.stateVersion).toBe(5);
   expect(before.publicInstallationCount).toBe(1);

@@ -258,9 +258,16 @@ it.each([false, true])(
       ]) {
         const projectedFort = view.servers.find((f) => f.id === fort.id);
         expect(projectedFort?.root.map((c) => c.instanceId)).toEqual([agenda]);
-        expect(view.opponent.rig?.map((c) => c.instanceId)).toEqual(
-          breakerVisible ? [breaker] : [],
-        );
+        if (breakerVisible) {
+          const installed = start.cardInstances[breaker]!;
+          expect(installed.publicInstallation).toBeDefined();
+          expect(installed.publicInstallation).not.toBe(breaker);
+          expect(view.opponent.rig).toMatchObject([
+            { instanceId: installed.publicInstallation, definitionId: wallBreaker },
+          ]);
+        } else {
+          expect(view.opponent.rig ?? []).toHaveLength(0);
+        }
         expect(view.opponent.credits).toBe(start.runner.credits);
         expect(view.own.credits).toBe(start.corp.credits);
         if (withIce) {
