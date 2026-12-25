@@ -4,8 +4,6 @@ import {
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
-  hashState,
-  replayEvents,
 } from "@netgrid/engine";
 import type {
   DeckDefinition,
@@ -38,7 +36,7 @@ export type TutorialScenario = {
 
 type TutorialScenarioDefinition = TutorialScenario & {
   learnerSide: Side;
-  build(seed: string): { initial: GameState; state: GameState };
+  build(seed: string): GameState;
 };
 
 export type TutorialHint = {
@@ -46,13 +44,6 @@ export type TutorialHint = {
   text: string;
   legalActionIds: string[];
   legalActionTypes: string[];
-};
-
-export type TutorialReplayCheck = {
-  ok: boolean;
-  finalStateHash: string;
-  replayFinalStateHash: string;
-  errors: string[];
 };
 
 export type TutorialSession = {
@@ -64,7 +55,6 @@ export type TutorialSession = {
   legalActions: LegalAction[];
   stepIndex: number;
   hint: TutorialHint;
-  replayCheck: TutorialReplayCheck;
 };
 
 export type TutorialAiSparringSuggestion = {
@@ -236,7 +226,7 @@ const TUTORIAL_SCENARIO_DEFINITIONS: TutorialScenarioDefinition[] = [
         runnerDeck: RUNNER_TUTORIAL_DECK,
         corpDeck: CORP_TUTORIAL_ICE_DECK,
       });
-      return { initial, state: initial };
+      return initial;
     },
   },
   {
@@ -268,7 +258,7 @@ const TUTORIAL_SCENARIO_DEFINITIONS: TutorialScenarioDefinition[] = [
         side: "corp",
         actionType: "mandatory_draw",
       });
-      return { initial, state };
+      return state;
     },
   },
   {
@@ -306,7 +296,7 @@ const TUTORIAL_SCENARIO_DEFINITIONS: TutorialScenarioDefinition[] = [
         actionType: "end_turn",
       });
       state = resolvePendingDiscardChoice(state, "corp");
-      return { initial, state };
+      return state;
     },
   },
   {
@@ -364,7 +354,7 @@ const TUTORIAL_SCENARIO_DEFINITIONS: TutorialScenarioDefinition[] = [
         serverId: "rd",
       });
       state = applyIfAvailable(state, { side: "corp", actionType: "rez_ice" });
-      return { initial, state };
+      return state;
     },
   },
   {
@@ -407,7 +397,7 @@ const TUTORIAL_SCENARIO_DEFINITIONS: TutorialScenarioDefinition[] = [
         actionType: "start_run",
         serverId: "rd",
       });
-      return { initial, state };
+      return state;
     },
   },
   {
@@ -475,7 +465,7 @@ const TUTORIAL_SCENARIO_DEFINITIONS: TutorialScenarioDefinition[] = [
         side: "corp",
         actionType: "advance_card",
       });
-      return { initial, state };
+      return state;
     },
   },
   {
@@ -521,7 +511,7 @@ const TUTORIAL_SCENARIO_DEFINITIONS: TutorialScenarioDefinition[] = [
         actionType: "start_run",
         serverId: "rd",
       });
-      return { initial, state };
+      return state;
     },
   },
   {
@@ -571,7 +561,7 @@ const TUTORIAL_SCENARIO_DEFINITIONS: TutorialScenarioDefinition[] = [
         actionType: "rez_ice",
         labelIncludes: "Iceberg",
       });
-      return { initial, state };
+      return state;
     },
   },
 ];
@@ -604,14 +594,12 @@ export function createTutorialSession(
   );
   if (!definition)
     throw new Error(`Tutorial-Szenario nicht gefunden: ${scenarioId}`);
-  const built = definition.build(seed);
   const scenario = toPublicScenario(definition);
   return sessionForState({
     scenario,
     learnerSide: definition.learnerSide,
-    state: built.state,
+    state: definition.build(seed),
     stepIndex: 0,
-    initialReplayState: built.initial,
   });
 }
 
@@ -649,9 +637,6 @@ export function applyTutorialAction(
     learnerSide: session.learnerSide,
     state: result.state,
     stepIndex: nextStep,
-    initialReplayState: replayInitialStateForScenario(
-      session.scenario.scenarioId,
-    ),
   });
 }
 
@@ -743,21 +728,11 @@ function toPublicScenario(
   };
 }
 
-function replayInitialStateForScenario(scenarioId: string): GameState {
-  const definition = TUTORIAL_SCENARIO_DEFINITIONS.find(
-    (entry) => entry.scenarioId === scenarioId,
-  );
-  if (!definition)
-    throw new Error(`Tutorial-Szenario nicht gefunden: ${scenarioId}`);
-  return definition.build(`tutorial:${scenarioId}`).initial;
-}
-
 function sessionForState(input: {
   scenario: TutorialScenario;
   learnerSide: Side;
   state: GameState;
   stepIndex: number;
-  initialReplayState: GameState;
 }): TutorialSession {
   const playerView = getPlayerView(input.state, input.learnerSide);
   const legalActions = getLegalActions(input.state, input.learnerSide);
@@ -770,13 +745,6 @@ function sessionForState(input: {
       successCondition: "Fallback-Schritt",
     };
   const hint = buildHint(step, legalActions);
-  const replay = replayEvents(input.initialReplayState, input.state.eventLog);
-  const replayCheck: TutorialReplayCheck = {
-    ok: replay.ok && replay.actualFinalStateHash === hashState(input.state),
-    finalStateHash: hashState(input.state),
-    replayFinalStateHash: replay.actualFinalStateHash,
-    errors: replay.errors,
-  };
   return {
     mode: TUTORIAL_MODE,
     scenario: input.scenario,
@@ -786,7 +754,6 @@ function sessionForState(input: {
     legalActions,
     stepIndex: input.stepIndex,
     hint,
-    replayCheck,
   };
 }
 

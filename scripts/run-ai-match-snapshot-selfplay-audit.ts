@@ -73,6 +73,7 @@ const runnerDeck = deckDefinition(runnerSnapshot);
 const corpDeck = deckDefinition(corpSnapshot);
 const summaries = args.seeds.map((seed) =>
   simulateAiGame({
+    replayPolicy: "always",
     seed,
     maxActions: args.maxActions,
     agendaPointsToWin: 7,
@@ -157,7 +158,7 @@ const corpus = {
       0,
     ),
     rejectedDecisionAttempts: rejectedDecisionAttemptCount,
-    replayFailures: summaries.filter((summary) => !summary.replayOk).length,
+    replayFailures: summaries.filter((summary) => summary.replayOk === false).length,
     gamesWithErrors: summaries.filter((summary) => summary.errors.length > 0)
       .length,
     engineAbortedGames: summaries.filter((summary) => summary.errors.length > 0)

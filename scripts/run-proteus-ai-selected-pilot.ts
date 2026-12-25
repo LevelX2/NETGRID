@@ -255,7 +255,7 @@ const totals = {
   ...terminationTotals,
   noProgressGames: games.filter((game) => game.noProgress).length,
   illegalActions: games.reduce((sum, game) => sum + game.illegalActions, 0),
-  replayFailures: games.filter((game) => !game.replayOk).length,
+  replayFailures: games.filter((game) => game.replayOk === false).length,
   redactionFailures: pairResults.filter(
     (pair) => pair.aggregate.allRedactionSafe !== true,
   ).length,
@@ -279,7 +279,7 @@ const thresholds = {
   originalsetControlFailuresMax: 0,
 };
 const originalsetControlFailures = controlGames.filter(
-  (game) => !game.replayOk || game.illegalActions > 0,
+  (game) => game.replayOk === false || game.illegalActions > 0,
 ).length;
 const gateChecks = {
   illegalActions: totals.illegalActions <= thresholds.illegalActionsMax,

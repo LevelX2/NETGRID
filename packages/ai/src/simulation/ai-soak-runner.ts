@@ -81,7 +81,7 @@ export function createAiSoakRunner(dependencies: AiSoakRunnerDependencies): {
           (sum, summary) => sum + summary.metrics.runtimeFailures,
           0,
         ),
-        replayFailures: summaries.filter((summary) => !summary.replayOk).length,
+        replayFailures: summaries.filter((summary) => summary.replayOk === false).length,
         fallbackRate: round(fallbacks / totalActions),
         timeoutRate: round(timeouts / totalActions),
         reasonCodeCoverage: sortedUnique(

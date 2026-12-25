@@ -41,6 +41,7 @@ export function simulateStandardGame(params: {
   const runner = standardSnapshot(params.runnerDeckId ?? RUNNER_DECK_ID);
   const corp = standardSnapshot(params.corpDeckId);
   return simulateAiGame({
+    replayPolicy: "always",
     ...(params.difficulty
       ? {
           runnerDifficulty: params.difficulty,

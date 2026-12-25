@@ -35,6 +35,7 @@ describe("private Corp position study", () => {
 
   beforeAll(() => {
     reference = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       testOnlyDecisionCheckpointCapture: {
         actionIndices: Array.from(
@@ -55,6 +56,7 @@ describe("private Corp position study", () => {
       },
     });
     observed = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       corpPositionCapture(batch) {
         calls.push(batch);

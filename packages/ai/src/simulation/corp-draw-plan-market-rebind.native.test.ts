@@ -54,6 +54,7 @@ function run(goal?: Goal | "neutral") {
       }
     : undefined;
   const game = simulateAiGame({
+    replayPolicy: "always",
     seed,
     simulationRngSeed: seed + ":sim-rng",
     matchId: "corp-strategic-choice-test",

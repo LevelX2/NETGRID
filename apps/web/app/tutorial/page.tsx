@@ -86,7 +86,7 @@ export default function TutorialPage() {
         <h1 style={{ margin: 0 }}>Tutorial und Regelhilfe</h1>
         <p style={{ margin: 0, opacity: 0.82 }}>
           Separater Tutorialmodus ({session?.mode ?? "tutorial_local"}) mit
-          LegalAction-basierten Hinweisen und replaybarer StateHash-Prüfung.
+          Hinweisen zu den jeweils erlaubten Aktionen.
         </p>
       </header>
 
@@ -116,11 +116,6 @@ export default function TutorialPage() {
               Timing: <code>{session.state.timingPoint}</code>
             </p>
             <p style={{ margin: 0 }}>{session.hint.text}</p>
-            <p style={{ margin: 0 }}>
-              Replay/StateHash:{" "}
-              <code>{session.replayCheck.ok ? "ok" : "prüfen"}</code> ·{" "}
-              <code>{session.replayCheck.finalStateHash}</code>
-            </p>
           </div>
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>

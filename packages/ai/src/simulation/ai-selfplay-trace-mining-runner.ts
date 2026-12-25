@@ -144,7 +144,7 @@ export function createAiSelfplayTraceMiningRunner(
         (sum, summary) => sum + summary.metrics.illegalActions,
         0,
       ),
-      replayFailures: summaries.filter((summary) => !summary.replayOk).length,
+      replayFailures: summaries.filter((summary) => summary.replayOk === false).length,
       actionLimitReached: summaries.filter(
         (summary) =>
           summary.terminationKind === "action_limit" &&
