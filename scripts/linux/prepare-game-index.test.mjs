@@ -386,8 +386,12 @@ test("actual Linux source export carries all index tools and the extracted sourc
     "apps/web/app/ignored.test.ts",
   ])
     f.put(name, "not exported");
-  f.put(".gitattributes", "apps/web/public/commit-ignored.txt export-ignore\n");
+  f.put(
+    ".gitattributes",
+    "* text=auto\napps/web/public/commit-ignored.txt export-ignore\n",
+  );
   f.put("apps/web/public/commit-ignored.txt", "committed exclusion");
+  f.put("apps/web/public/line-endings.svg", "<svg>\n</svg>\n");
   f.put("excluded-image.webp", "excluded promisor blob");
   const git = (...args) =>
     execFileSync("git", args, { cwd: f.root, stdio: "ignore" });
@@ -403,6 +407,7 @@ test("actual Linux source export carries all index tools and the extracted sourc
     "fixture",
   );
   // Local attributes must not be able to change a commit-bound source export.
+  git("config", "core.autocrlf", "true");
   f.put(".gitattributes", "* export-ignore\n");
   const archive = execFileSync(process.execPath, ["scripts/linux/export.mjs"], {
     cwd: f.root,
@@ -417,6 +422,13 @@ test("actual Linux source export carries all index tools and the extracted sourc
   for (const name of shared)
     assert.ok(existsSync(path.join(extracted, name)), name);
   assert.ok(existsSync(path.join(extracted, "apps/web/public/sample.txt")));
+  assert.equal(
+    readFileSync(
+      path.join(extracted, "apps/web/public/line-endings.svg"),
+      "utf8",
+    ),
+    "<svg>\n</svg>\n",
+  );
   assert.ok(
     !existsSync(path.join(extracted, "apps/web/public/commit-ignored.txt")),
   );

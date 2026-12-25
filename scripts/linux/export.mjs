@@ -142,6 +142,10 @@ if (existsSync(join(cwd, labDir, "index.sqlite"))) {
 execFileSync(
   "git",
   [
+    "-c",
+    "core.autocrlf=false",
+    "-c",
+    "core.eol=lf",
     "--attr-source=" + commit,
     "archive",
     // Avoid unpacking the whole commit into an attribute index in partial

@@ -17,6 +17,9 @@ an denselben Commit und vermeidet den vollständigen Attribute-Index von
 `git archive`, der in Partial Clones auch ausgeschlossene Bildblobs laden
 kann. Die Promisor-/Filterkonfiguration bleibt unverändert. Nur ausgewählte
 Quellen werden benötigt; ein vollständiger Bildcheckout ist nicht nötig.
+Der Export setzt `core.autocrlf=false` und `core.eol=lf` nur für seinen
+Git-Unterprozess, damit lokale Windows-Zeilenendeneinstellungen die
+Quellbytes nicht ändern. Die persönliche Git-Konfiguration bleibt erhalten.
 
 ```powershell
 node --test scripts/linux/runtime.test.mjs
