@@ -179,8 +179,11 @@ function expectProspectiveCampaignTrash(
   const { action } = expectCurrentPlanBinding(result.input, result.decision!, {
     root: "runner.convert_run_window",
   });
+  expect(result.input.playerView.run?.accessedCard).toMatchObject({
+    instanceId: "current-access", definitionId: 549, known: true,
+  });
   expect(action).toMatchObject({
-    source: accessed,
+    source: "current-access",
     costs: [{ credits: 3 }],
     payload: { accessTrashTotalCost: 3 },
   });

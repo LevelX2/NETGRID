@@ -1,4 +1,5 @@
-import { getLegalActions, hashGameState } from "@netgrid/engine";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
+import { getLegalActions, getPlayerView, quoteRunnerInstalledAgendaScores, hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
 import puzzleJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-f450-10311-followup-puzzle-120.json";
@@ -44,11 +45,30 @@ describe("F450 and 10311 follow-up decision checkpoints", () => {
       stateVersion: input.playerView.stateVersion,
     });
     const [score] = runnerInstalledAgendaScoreSignals(input, candidates);
+    const state = checkpoint.engine.testOnlyGameState;
+    const native = getLegalActions(state, "runner").find(
+      action => action.payload?.cardImplementationScoresSourceAsAgenda === true,
+    )!;
+    const nativeSource = state.cardInstances[native.source]!;
+    expect(nativeSource).toMatchObject({ definitionId: 8, owner: "corp", controller: "runner" });
+    const sourceRef = publicInstallationOf(state, native.source);
+    expect(sourceRef).not.toBe(native.source);
     expect(score).toMatchObject({
+      actionId: native.actionId,
+      sourceCardInstanceId: sourceRef,
       agendaPoints: 3,
       observedAtStateVersion: input.playerView.stateVersion,
       winningSources: [],
     });
+    const view = getPlayerView(state, "runner");
+    for (const field of ["source", "ability"] as const) {
+      const wrong = structuredClone(view);
+      const offer = wrong.legalActions.find(action => action.actionId === native.actionId)!;
+      if (field === "source") offer.source = native.source;
+      else offer.abilityRef!.sourceCardInstanceId = native.source;
+      expect(() => quoteRunnerInstalledAgendaScores(state, wrong))
+        .toThrow("invalid_installed_agenda_score_source");
+    }
     for (const kind of ["version", "side", "source", "points"] as const) {
       const changed = structuredClone(input);
       const action = changed.legalActions.find(

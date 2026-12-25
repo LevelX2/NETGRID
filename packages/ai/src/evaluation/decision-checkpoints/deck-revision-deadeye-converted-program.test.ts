@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { CURRENT_RULES_BASELINE } from "@netgrid/shared";
@@ -38,9 +39,15 @@ it("resolves the real Deadeye window with the converted agenda in the complete l
   };
   const decision = chooseAiAction(enriched);
   expect(decision.actionId).toBe(currentOffer(enriched, "resolve_choice").actionId);
+  const targetId = "c1e9";
+  expect(state.cardInstances[targetId]!.definitionId).toBe(226);
+  const targetRef = publicInstallationOf(state, targetId);
+  const choice = enriched.playerView.pendingChoice!;
+  expect(choice.options.find((option) => option.value === targetRef)?.id)
+    .toBe(`card_${targetRef}`);
   expect(decision.selectedChoices).toEqual({
-    choiceId: "trash_installed_program_42",
-    selectedOptionIds: ["card_c1e9"],
+    choiceId: choice.choiceId,
+    selectedOptionIds: [`card_${targetRef}`],
   });
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     stateVersion: 42,
