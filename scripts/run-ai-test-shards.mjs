@@ -31,8 +31,8 @@ if (args.length > 0 && !selectedShard) {
 }
 const shards = selectedShard ? [selectedShard] : localShards;
 const shardValues = shards.map(({ value }) => value).join(", ");
-// Pilot: the first two CI shards reuse workers and run them in parallel.
-const reuseWorkers = ["1/5", "2/5"].includes(selectedShard?.value);
+// The five CI shards reuse workers and run them in parallel.
+const reuseWorkers = selectedShard?.value.endsWith("/5") ?? false;
 // A reused worker can grow beyond two GiB. Three on eight GiB lost a worker.
 const workers = reuseWorkers
   ? Math.max(
@@ -116,7 +116,8 @@ function runShard({ label, value }, manifest) {
         "run",
         "--config=vitest.shards.mjs",
         `--maxWorkers=${workers}`,
-        "--testTimeout=30000",
+        // Parallel workers slow each other down on shared cores.
+        `--testTimeout=${reuseWorkers ? 60000 : 30000}`,
         `--shard=${value}`,
       ],
       {
