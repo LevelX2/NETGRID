@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -260,7 +261,12 @@ it.each(["de", "en", "fr"] as const)(
             maintenanceSourceCardId: c.maintenanceSourceCardId,
           })),
         }));
-      expect(actions.every((a) => a.payload?.iceId === f.ice)).toBe(true);
+      expect(pumped.run?.encounteredIceId).toBe(f.ice);
+      expect(pumped.corp.servers.find((s) => s.id === "hq")!.ice).toContain(
+        f.ice,
+      );
+      const iceRef = publicInstallationOf(pumped, f.ice);
+      expect(actions.every((a) => a.payload?.iceId === iceRef)).toBe(true);
       const original = structuredClone(bindings());
       const labels = actions.map((a) =>
         boardCardActionLabel(view, a, presentations, locale),

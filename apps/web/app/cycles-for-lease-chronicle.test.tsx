@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
@@ -80,9 +81,16 @@ it.each(["de", "en", "fr"] as const)(
             entry.sourceDefinitionId === CARD,
         );
         expect(withdrawals).toHaveLength(effects.length);
+        const refs = f.sources.slice(0, effects.length).map((id) => {
+          expect(state.corp.servers.flatMap((server) => server.root)).toContain(
+            id,
+          );
+          return side === "corp" ? id : publicInstallationOf(state, id);
+        });
+        expect(new Set(refs).size).toBe(effects.length);
         expect(
           withdrawals.map((entry) => entry.sourceCardInstanceId).sort(),
-        ).toEqual(f.sources.slice(0, effects.length).sort());
+        ).toEqual(refs.sort());
         for (const entry of withdrawals) expect(entry.amount).toBe(2);
         for (const effect of effects) {
           expect(effect.title).toContain(presentations[CARD]!.title);

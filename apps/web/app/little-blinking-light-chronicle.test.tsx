@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -68,13 +69,24 @@ it.each(["de", "en", "fr"] as const)(
       )!;
       const used = choose(opened, target);
       const other = opened.runner.rig.programs.find((id) => id !== target)!;
-      expect(used.cardInstances[other]!.counters?.breaker_strength_penalty ?? 0).toBe(opened.cardInstances[other]!.counters?.breaker_strength_penalty ?? 0);
+      expect(
+        used.cardInstances[other]!.counters?.breaker_strength_penalty ?? 0,
+      ).toBe(
+        opened.cardInstances[other]!.counters?.breaker_strength_penalty ?? 0,
+      );
       const ended = apply(used, offer(used, "runner", "continue_run"));
       const emptyFixture = fixture([]);
       const empty = apply(
         emptyFixture.state,
         offer(emptyFixture.state, "runner", "continue_run"),
       );
+      expect(opened.runner.rig.programs).toEqual(
+        expect.arrayContaining([target, other]),
+      );
+      const targetRef = publicInstallationOf(opened, target);
+      const otherRef = publicInstallationOf(opened, other);
+      expect(targetRef).not.toBe(otherRef);
+      expect(publicInstallationOf(used, target)).toBe(targetRef);
       const native = getPlayerView(opened, "corp");
       for (const view of [native, buildMatchPlayerOffer(native)]) {
         const choice = view.pendingChoice!;
@@ -85,7 +97,9 @@ it.each(["de", "en", "fr"] as const)(
             { amount },
           ),
         );
-        expect(new Set(choice.options.map((option) => option.card?.instanceId))).toEqual(new Set([target, other]));
+        expect(
+          new Set(choice.options.map((option) => option.card?.instanceId)),
+        ).toEqual(new Set([targetRef, otherRef]));
         for (const option of choice.options)
           expect(choiceOptionPresentationLabel(choice, option, locale)).toBe(
             titles[option.card!.definitionId!]!.title,
@@ -95,11 +109,12 @@ it.each(["de", "en", "fr"] as const)(
         expect(getPlayerView(opened, side).pendingChoice !== undefined).toBe(
           side === "corp",
         );
+        const actorTargetRef = side === "runner" ? target : targetRef;
         const card = (
           side === "runner"
             ? getPlayerView(used, side).own
             : getPlayerView(used, side).opponent
-        ).rig!.find((c) => c.instanceId === target)!;
+        ).rig!.find((c) => c.instanceId === actorTargetRef)!;
         const badge = counterDisplayBadgeView(
           card.counterDisplays!.find(
             (d) => d.counterType === "breaker_strength_penalty",
@@ -139,16 +154,31 @@ it.each(["de", "en", "fr"] as const)(
         ] as const) {
           const event = getPlayerView(state, side).publicEvents.at(-1)!;
           if (state === used) {
-            expect(event.publicPayload.resolvedEffects).toContainEqual(expect.objectContaining({
-              kind: "counter_change",
-              reason: "installed_breaker_counter_result",
-              sourceDefinitionId: 1027,
-              sourceCardInstanceId: f.ice,
-              targetCardInstanceId: target,
-              cardDefinitionId: 226,
-              amount,
-              counterMutation: expect.objectContaining({ operation: "add", amount, after: amount, scope: { kind: "public_card", side: "runner", cardInstanceId: target } }),
-            }));
+            expect(JSON.stringify(event)).not.toContain(
+              JSON.stringify(side === "corp" ? target : f.ice),
+            );
+            expect(event.publicPayload.resolvedEffects).toContainEqual(
+              expect.objectContaining({
+                kind: "counter_change",
+                reason: "installed_breaker_counter_result",
+                sourceDefinitionId: 1027,
+                sourceCardInstanceId:
+                  side === "corp" ? f.ice : publicInstallationOf(used, f.ice),
+                targetCardInstanceId: actorTargetRef,
+                cardDefinitionId: 226,
+                amount,
+                counterMutation: expect.objectContaining({
+                  operation: "add",
+                  amount,
+                  after: amount,
+                  scope: {
+                    kind: "public_card",
+                    side: "runner",
+                    cardInstanceId: actorTargetRef,
+                  },
+                }),
+              }),
+            );
           }
           const items = [
             ...(!shouldSuppressChronicleEventItem(event)
