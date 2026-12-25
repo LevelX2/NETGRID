@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { markupText } from "../../test-utils/markup";
 import {
   applyMatchActionOffer,
@@ -690,6 +691,12 @@ describe("Afreet inside Afreet", () => {
       for (const side of ["corp", "runner"] as const) {
         const view = getPlayerView(after, side);
         const rig = (side === "runner" ? view.own : view.opponent).rig!;
+        expect(after.cardInstances[inner]!.hostedOn).toBe(outer);
+        expect(after.cardInstances[breaker]!.hostedOn).toBe(inner);
+        const refs = [outer, inner, breaker].map(id => side === "runner" ? id : publicInstallationOf(after, id));
+        expect(new Set(refs).size).toBe(3);
+        expect(rig.find(c => c.instanceId === refs[1])?.hostedOn).toBe(refs[0]);
+        expect(rig.find(c => c.instanceId === refs[2])?.hostedOn).toBe(refs[1]);
         const event = getPlayerView(nested, side).publicEvents.at(-1)!;
         expect(event.publicPayload).toMatchObject({
           cardDefinitionId: 213,
@@ -702,7 +709,7 @@ describe("Afreet inside Afreet", () => {
             timeZone="UTC"
           >
             <RunnerHostedCardCluster
-              hostCard={rig.find((c) => c.instanceId === outer)!}
+              hostCard={rig.find((c) => c.instanceId === refs[0])!}
               rig={rig}
               renderCard={(card) => <span data-copy={card.instanceId} />}
             />
@@ -718,7 +725,7 @@ describe("Afreet inside Afreet", () => {
             />
           </IntlProvider>,
         );
-        for (const id of [outer, inner, breaker])
+        for (const id of refs)
           expect(html.split(`data-copy="${id}"`)).toHaveLength(2);
         expect(markupText(html)).toContain(
           {

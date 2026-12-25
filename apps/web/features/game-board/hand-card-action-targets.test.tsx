@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import {
   markupAttributes,
   markupElementTexts,
@@ -176,11 +177,16 @@ it("offers the operation only for the bound resource, never the heap", () => {
   const f = underworldFixture();
   const native = getPlayerView(f.state, "corp");
   const context = { kind: "card" as const, id: f.op, label: "Source" };
+  expect(f.state.runner.rig.resources).toContain(f.unique);
+  const targetRef = publicInstallationOf(f.state, f.unique!);
+  const heapIndex = f.state.runner.heap.indexOf(f.heap!);
+  expect(heapIndex).toBeGreaterThanOrEqual(0);
+  const heapRef = `heap-${heapIndex + 1}`;
   for (const view of [native, buildMatchPlayerOffer(native)]) {
-    const action = boardTrashActionProps(view, context, f.unique!).trashAction;
-    expect(action?.payload?.runnerPublicZoneMode).toBe("trash_resource");
+    const action = boardTrashActionProps(view, context, targetRef).trashAction;
+    expect(action?.payload).toMatchObject({ runnerPublicZoneMode: "trash_resource", targetCardId: targetRef });
     expect(view.legalActions).toContain(action);
-    expect(boardTrashActionProps(view, context, f.heap!)).toEqual({});
+    expect(boardTrashActionProps(view, context, heapRef)).toEqual({});
   }
 });
 
@@ -560,7 +566,7 @@ describe("shared installed ICE targets in hand-card menus", () => {
           getPlayerView(result.state, "runner").servers.find(
             (server) => server.id === "rd",
           )!.ice[0],
-        ).toMatchObject({ instanceId: digiconda, known: true });
+        ).toMatchObject({ instanceId: publicInstallationOf(result.state, digiconda), known: true });
         expect(state).toEqual(before);
       }
     },

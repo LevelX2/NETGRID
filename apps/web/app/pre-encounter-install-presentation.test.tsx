@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { applyAction, buildMatchPlayerOffer, getPlayerView, getLegalActions, hashState } from "@netgrid/engine";
@@ -93,6 +94,8 @@ describe("pre-encounter program installation presentation", () => {
         }
         const f = openHotPlug(fixture);
         const native = getPlayerView(f.state, "runner");
+        expect(f.state.run?.preEncounterInstallWindow?.iceId).toBe(f.ice);
+        const iceRef = publicInstallationOf(f.state, f.ice);
         const sourceName = testCardTitle(650, locale);
         const programName = testCardTitle(687, locale);
         for (const view of [native, buildMatchPlayerOffer(native)]) {
@@ -115,7 +118,7 @@ describe("pre-encounter program installation presentation", () => {
             ).toBe(true);
           for (const action of actions) {
             expect(action.payload?.preEncounterInstallSourceId).toBe(f.bay);
-            expect(action.payload?.iceId).toBe(f.ice);
+            expect(action.payload?.iceId).toBe(iceRef);
             const label = runAwareActionButtonLabel(
               view,
               action,

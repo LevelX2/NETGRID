@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { getPublicCardView } from "@netgrid/cards/server";
 import {
   buildMatchPlayerOffer,
@@ -85,9 +86,12 @@ describe("RIP source-resource trash action presentation", () => {
             action.payload?.abilityKind ===
               "corp_trash_installed_runner_resource",
         );
-        expect(actions.map((action) => action.source).sort()).toEqual(
-          [...fixture.sourceIds].sort(),
-        );
+        const refs = fixture.sourceIds.map((id) => {
+          expect(state.runner.rig.resources).toContain(id);
+          return publicInstallationOf(state, id);
+        });
+        expect(new Set(refs).size).toBe(2);
+        expect(actions.map((action) => action.source).sort()).toEqual(refs.sort());
         for (const action of actions) {
           expect(action.costs).toEqual([{ clicks: 1, credits: 1 }]);
           expect(action.abilityRef?.sourceCardInstanceId).toBe(action.source);
