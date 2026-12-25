@@ -45,11 +45,27 @@ it.each(["de", "en", "fr"] as const)(
     const review = reachRaldoOutcome(f);
     const requested = f.targetIds[2]!;
     const choice = getPlayerView(review, "runner").pendingChoice!;
-    const selected = choice.options.find(
-      (option) =>
-        option.card?.instanceId === requested && option.selectable !== false,
-    )!;
-    expect(selected).toBeDefined();
+    const nativeOptions = review.pendingChoice!.options;
+    const requestedIndex = review.corp.hq.indexOf(requested);
+    expect(requestedIndex).toBeGreaterThanOrEqual(0);
+    expect(nativeOptions[requestedIndex]?.value).toBe(requested);
+    expect(nativeOptions[requestedIndex]?.selectable).toBe(true);
+    expect(
+      choice.options.map((option) => ({
+        ref: option.card?.instanceId,
+        definition: option.card?.definitionId,
+      })),
+    ).toEqual(
+      review.corp.hq.map((id, index) => ({
+        ref: `inspection-${index + 1}`,
+        definition: review.cardInstances[id]!.definitionId,
+      })),
+    );
+    const selected = choice.options[requestedIndex]!;
+    expect(selected.id).toBe(nativeOptions[requestedIndex]!.id);
+    expect(selected.selectable).not.toBe(false);
+    for (const id of review.corp.hq)
+      expect(JSON.stringify(choice)).not.toContain(id);
     const one = applyChoices(review, "runner", [selected.id]);
     const none = applyChoices(review, "runner", []);
     expect(one.runner.credits).toBe(review.runner.credits - 1);

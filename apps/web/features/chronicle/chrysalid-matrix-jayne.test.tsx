@@ -86,14 +86,31 @@ it.each(
       look,
       "runner",
     ).pendingChoice!.options.filter((o) => o.selectable === false);
-    expect(inspected.map((o) => o.value).sort()).toEqual(
+    const nativeInspected = look.pendingChoice!.options.filter(
+      (o) => o.selectable === false,
+    );
+    const nativeIds = nativeInspected.map((o) => {
+      if (typeof o.value !== "string") throw Error("Inspection card missing");
+      return o.value;
+    });
+    expect([...nativeIds].sort()).toEqual(
       [...success.corp.hq].sort(),
     );
-    expect(inspected.map((o) => o.card?.definitionId).sort()).toEqual(
-      success.corp.hq
-        .map((id) => success.cardInstances[id]!.definitionId)
-        .sort(),
+    expect(
+      inspected.map((o) => ({
+        value: o.value,
+        ref: o.card?.instanceId,
+        definition: o.card?.definitionId,
+      })),
+    ).toEqual(
+      nativeIds.map((id, index) => ({
+        value: `inspection-${index + 1}`,
+        ref: `inspection-${index + 1}`,
+        definition: success.cardInstances[id]!.definitionId,
+      })),
     );
+    for (const id of success.corp.hq)
+      expect(JSON.stringify(inspected)).not.toContain(id);
     const done = choose(look, "done");
     expect(done.corp.hq).toEqual(success.corp.hq);
     function render(events: ReturnType<typeof getPlayerView>["publicEvents"]) {

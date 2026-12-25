@@ -3,6 +3,7 @@ import {
   markupElementTexts,
   markupAttributes,
 } from "../../test-utils/markup";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -87,6 +88,15 @@ it.each(["de", "en", "fr"] as const)(
           (action) => action.type === "mandatory_draw",
         ),
       );
+      for (const [index, id] of f.sources.entries()) {
+        expect(
+          before.corp.servers.find((fort) => fort.id === f.servers[index])
+            ?.root,
+        ).toContain(id);
+        expect(publicInstallationOf(state, id)).toBe(
+          publicInstallationOf(before, id),
+        );
+      }
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(-2);
         const receipts = events[0]!.publicPayload.resolvedEffects!.filter(
@@ -101,7 +111,10 @@ it.each(["de", "en", "fr"] as const)(
         ).toEqual(
           f.sources
             .slice(blocked ? 1 : 0)
-            .map((id) => ({ id, amount: 2 }))
+            .map((id) => ({
+              id: side === "corp" ? id : publicInstallationOf(before, id),
+              amount: 2,
+            }))
             .sort((a, b) => a.id.localeCompare(b.id)),
         );
         const effects = formatChronicleEffectItems(
