@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
@@ -137,7 +138,18 @@ function scenarioState() {
   let state = createGame(config);
   expect(hashState(state)).toBe(hashState(createGame(config)));
   for (const [index, action] of f.prefixActions.entries()) {
-    state = advance(state, action);
+    // The authored prefix predates public reference IDs. Keep every action
+    // and bind only these recorded target steps to the actual current card.
+    let actionId = action.actionId;
+    if (index === 15 && actionId === "r3.c1ll.c1ll.c1ll.c2rz.0.338") {
+      expect(state.run!.encounteredIceId).toBe("c2rz");
+      actionId = actionId.replace(".c2rz.", `.${publicInstallationOf(state, "c2rz")}.`);
+    }
+    if (index === 19 && actionId === "rv.c3jy.1") {
+      expect(state.run!.accessedCardId).toBe("c3jy");
+      actionId = "rv.current-access.1";
+    }
+    state = advance(state, { ...action, actionId });
     if (index === 1) applyPostSetupDeckOrder(state, f.setupArrangement);
   }
   expect(state.stateVersion).toBe(f.native.input.playerView.stateVersion);

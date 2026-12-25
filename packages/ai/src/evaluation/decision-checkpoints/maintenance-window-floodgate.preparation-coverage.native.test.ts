@@ -174,7 +174,24 @@ it.each(modes)(
   "keeps current empty receivers separate from unknown future protection for %s",
   (mode) => {
     const { state, input, action } = setup(mode);
-    expect(getLegalActions(state, "corp")).toContainEqual(action);
+    const nativeAction = getLegalActions(state, "corp").find(
+      (offer) => offer.actionId === action.actionId,
+    );
+    expect(nativeAction).toMatchObject({
+      type: mode === "install" ? "install_card" : mode === "rez" ? "rez_card" : "repair_card",
+      source,
+      side: "corp",
+      expiresAtStateVersion: state.stateVersion,
+      payload: { serverId: "hq" },
+    });
+    expect(action).toMatchObject({
+      type: nativeAction!.type,
+      source: nativeAction!.source,
+      side: nativeAction!.side,
+      expiresAtStateVersion: state.stateVersion,
+      costs: nativeAction!.costs,
+      payload: { serverId: "hq" },
+    });
     expect(action.corpMaintenancePreparationQuote).toMatchObject({
       currentReceiverIds: [],
       entryStatus: "not_evaluated",

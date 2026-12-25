@@ -432,10 +432,14 @@ export function createPendingChoiceRuntimeHosts(
           ...(legalAction.payload ?? {}),
           startOfRunRedirectDecision: "pass",
           originalServerId: originalRunStartServerId(run),
-          redirectSourceDefinitionIds: run.runStartInterventions
-            ?.map((intervention) => intervention.sourceDefinitionId)
-            .sort()
-            .join(","),
+          ...(run.runStartInterventions?.length
+            ? {
+                redirectSourceDefinitionIds: run.runStartInterventions
+                  .map((intervention) => intervention.sourceDefinitionId)
+                  .sort()
+                  .join(","),
+              }
+            : {}),
         };
         const spendCap = deps
           .mustServer(state, run.attackedServerId)
