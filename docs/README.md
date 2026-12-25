@@ -1,8 +1,13 @@
 # NETGRID-Dokumentation
 
-Stand: 2026-12-13
+Stand: 2026-12-24
 
 `docs/` enthält ausschließlich den aktuell relevanten Dokumentationsstand des Projekts. Historische Arbeitsstände, abgeschlossene Releasepakete und Reviews werden nicht zusätzlich im Arbeitsbaum archiviert; dafür reicht die Git-Historie.
+
+## Aktive Projekte
+
+- [Project Lion – Kapselung und Ausführungsstapel der Engine](architecture/engine/project-lion.md)
+  führt die Aufgaben, den Arbeitsstand und die Nachweise für beide Projektteile.
 
 ## Bereiche
 

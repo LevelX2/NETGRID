@@ -4,6 +4,12 @@ Stand: 2026-12-24
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
+## Project Lion
+
+Der [Projektplan mit Arbeitsstand](project-lion.md) führt die Kapselung der
+Engine gegenüber den Spielern und die anschließende Einführung des
+Ausführungsstapels. Für den aktuellen Betrieb gelten die folgenden Verträge.
+
 ## Führende Architektur
 
 1. `../central-card-specification-and-registry-target-state-2026-08-09.md`
