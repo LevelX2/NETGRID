@@ -19,6 +19,7 @@ import { simulationEngineRuntimeOptions } from "../../simulation/engine-selectio
 import { assertAiInputIsSideSafe } from "../../simulation/side-safe-input";
 import { allocateCorpCentralDefenseFromAiFacts } from "../defense/corp-central-defense-facts-adapter";
 import { corpServerProtectionClaims } from "../defense/corp-server-protection-reserve";
+import { applyRecordedMeta846Action } from "../meta846-recorded-access.test-support";
 
 type Command = [Side, string, PlayerAction["selectedChoices"]?];
 type Position = { matchId: string; seed: string; stateHash: string };
@@ -78,10 +79,16 @@ function position(agendaPointsToWin = campaign.setup.agendaPointsToWin) {
     matchId: checkpoint.matchId,
     seed: checkpoint.seed,
   });
-  const campaignState = prefix.commands.reduce(execute, initial);
+  const campaignState = prefix.commands.reduce(
+    (state, command, index) => applyRecordedMeta846Action(state, command, "campaign", prefix, index),
+    initial,
+  );
   if (agendaPointsToWin === campaign.setup.agendaPointsToWin)
     expect(validateGameState(campaignState)).toEqual({ ok: true, errors: [] });
-  const state = checkpoint.commandsAfterCampaign.reduce(execute, campaignState);
+  const state = checkpoint.commandsAfterCampaign.reduce(
+    (state, command, index) => applyRecordedMeta846Action(state, command, "after-campaign", checkpoint, index),
+    campaignState,
+  );
   if (agendaPointsToWin === campaign.setup.agendaPointsToWin)
     expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   return { initial, state };
