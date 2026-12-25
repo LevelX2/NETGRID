@@ -186,11 +186,26 @@ describe("stable CardSpec capability binding", () => {
     const state = {
       stateVersion: 4,
       timingPoint: "runner_action.main",
-    } as GameState;
+      cardInstances: {
+        source: {
+          instanceId: "source",
+          definitionId: definition.id,
+          owner: "runner",
+          controller: "runner",
+          zone: { side: "runner", zone: "rig" },
+          faceup: true,
+          rezzed: false,
+          advancementCounters: 0,
+          strengthModifier: 0,
+        },
+      },
+    } satisfies Pick<GameState, "stateVersion" | "timingPoint" | "cardInstances">;
+    // This unit fixture supplies the state read by the action-ID builder.
+    const actionState = state as unknown as GameState;
     const ids = firstBindings.map(
       (binding) =>
         buildLegalAction(
-          state,
+          actionState,
           "runner",
           "activated_card_ability",
           "Test",
@@ -202,7 +217,7 @@ describe("stable CardSpec capability binding", () => {
     const reorderedIds = reordered.map(
       (binding) =>
         buildLegalAction(
-          state,
+          actionState,
           "runner",
           "activated_card_ability",
           "Test",

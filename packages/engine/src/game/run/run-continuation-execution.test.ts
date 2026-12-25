@@ -150,9 +150,9 @@ function makeState(
   };
 }
 
-function action(): LegalAction {
+function action(state: GameState): LegalAction {
   return buildLegalAction(
-    { stateVersion: 7, timingPoint: "run.encounter_ice" } as GameState,
+    state,
     "runner",
     "continue_run",
     "Continue",
@@ -323,7 +323,7 @@ describe("run-continuation-execution", () => {
     const state = makeState(subroutines, { phase: "access" });
     const { host, calls } = hostFor(state, subroutines);
 
-    continueRun(host, action());
+    continueRun(host, action(state));
 
     expect(calls).toEqual(["finishRun:true"]);
   });
@@ -333,7 +333,7 @@ describe("run-continuation-execution", () => {
       { id: "etr", type: "end_the_run" } as SubroutineDefinition,
     ];
     const state = makeState(subroutines);
-    const legalAction = action();
+    const legalAction = action(state);
     const { host, calls } = hostFor(state, subroutines);
 
     continueRun(host, legalAction);
@@ -357,7 +357,7 @@ describe("run-continuation-execution", () => {
       { id: "etr", type: "end_the_run" },
     ] as SubroutineDefinition[];
     const state = makeState(subroutines);
-    const legalAction = action();
+    const legalAction = action(state);
     const { host } = hostFor(state, subroutines);
 
     continueRun(host, legalAction);
@@ -399,7 +399,7 @@ describe("run-continuation-execution", () => {
     const state = makeState(subroutines);
     state.runner.rig.programs = [];
     state.runner.credits = 2;
-    const firstAction = action();
+    const firstAction = action(state);
     firstAction.costs = [{ credits: 1 }];
     firstAction.encounterSubroutineIds = ["first_pay_or_end"];
     firstAction.payOrEndRunSubroutineIndexes = [0];
@@ -415,7 +415,7 @@ describe("run-continuation-execution", () => {
     expect(state.run?.phase).toBe("encounter_ice");
     expect(calls).toEqual([]);
 
-    const secondAction = action();
+    const secondAction = action(state);
     secondAction.encounterSubroutineIds = ["second_pay_or_end"];
     continueRun(host, secondAction);
 
@@ -440,7 +440,7 @@ describe("run-continuation-execution", () => {
       },
     ];
     const state = makeState(subroutines);
-    const firstAction = action();
+    const firstAction = action(state);
     firstAction.encounterSubroutineIds = ["gain_credit"];
     const { host, calls } = hostFor(state, subroutines);
 
@@ -468,7 +468,7 @@ describe("run-continuation-execution", () => {
     const state = makeState(subroutines);
     state.runner.rig.programs = [];
     state.runner.credits = 0;
-    const declineAction = action();
+    const declineAction = action(state);
     declineAction.encounterSubroutineIds = ["first_pay_or_end"];
     const { host, calls } = hostFor(state, subroutines);
 
@@ -491,7 +491,7 @@ describe("run-continuation-execution", () => {
       brokenSubroutineIndexes: [0],
       bartmossUsedBreakerIdsThisEncounter: [BARTMOSS_BREAKER_ID],
     });
-    const legalAction = action();
+    const legalAction = action(state);
     const { host, calls } = hostFor(state, subroutines);
 
     continueRun(host, legalAction);

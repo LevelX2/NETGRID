@@ -134,22 +134,36 @@ describe("agenda difficulty follows declared modifiers", () => {
     const agenda = state.cardInstances[agendaId]!;
     const remoteRoot = (side: "corp" | "runner") =>
       getPlayerView(state, side).servers.find((s) => s.id === "r1")!.root;
+    const agendaSlot = state.corp.servers
+      .find((server) => server.id === "r1")!.root.indexOf(agendaId);
+    expect(agendaSlot).toBeGreaterThanOrEqual(0);
     const visibleAgenda = (side: "corp" | "runner") =>
-      remoteRoot(side).find((card) => card.instanceId === agendaId);
+      side === "corp"
+        ? remoteRoot(side).find((card) => card.instanceId === agendaId)
+        : remoteRoot(side)[agendaSlot];
 
     scoreCorpAgendaForTest(state, directors);
     expect(visibleAgenda("corp")).toMatchObject({
       advancementRequirement: 1,
       agendaDifficultyModifier: -2,
     });
-    const hiddenAgenda = remoteRoot("runner").find((card) => !card.known);
-    expect(hiddenAgenda).toBeDefined();
+    const hiddenAgenda = visibleAgenda("runner");
+    expect(hiddenAgenda).toMatchObject({
+      instanceId: `hr1.r${agendaSlot}`,
+      known: false,
+    });
+    expect(hiddenAgenda).not.toHaveProperty("definitionId");
     expect(hiddenAgenda).not.toHaveProperty("agendaDifficultyModifier");
     agenda.faceup = true;
-    expect(visibleAgenda("runner")).toMatchObject({
+    const knownAgenda = visibleAgenda("runner");
+    expect(knownAgenda).toMatchObject({
+      instanceId: expect.stringMatching(/^installed-position-v2:\d+$/),
+      definitionId: corporateWar,
+      known: true,
       advancementRequirement: 1,
       agendaDifficultyModifier: -2,
     });
+    expect(knownAgenda?.instanceId).not.toBe(agendaId);
 
     state.serverAgendaCostCountersByServer = { r1: 4 };
     expect(visibleAgenda("corp")?.advancementRequirement).toBe(3);

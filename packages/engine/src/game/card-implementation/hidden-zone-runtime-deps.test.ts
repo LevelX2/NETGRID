@@ -329,16 +329,27 @@ describe("hidden-zone card implementation runtime deps", () => {
   it("preserves search-install target delegation without adding a payment engine", () => {
     const installable = "installable" as CardInstanceId;
     const blocked = "blocked" as CardInstanceId;
+    const definitions = {
+      [installable]: card("installable_def", "program", "Installable"),
+      [blocked]: card("blocked_def", "program", "Blocked"),
+    };
     const gameState = state({ stack: [installable, blocked] });
+    for (const id of gameState.runner.stack) {
+      gameState.cardInstances[id] = {
+        instanceId: id,
+        definitionId: definitions[id]!.id,
+        owner: "runner",
+        controller: "runner",
+        zone: { side: "runner", zone: "stack" },
+        faceup: false,
+        rezzed: false,
+        advancementCounters: 0,
+        strengthModifier: 0,
+      };
+    }
     const legalAction = action();
     const deps = createHiddenZoneCardImplementationRuntimeDeps(
-      host({
-        canInstallIds: [installable],
-        definitions: {
-          [installable]: card("installable_def", "program", "Installable"),
-          [blocked]: card("blocked_def", "program", "Blocked"),
-        },
-      }),
+      host({ canInstallIds: [installable], definitions }),
     );
 
     expect(
@@ -358,10 +369,15 @@ describe("hidden-zone card implementation runtime deps", () => {
     expect(gameState.pendingChoice?.choiceId).toBe(
       "p3_38_search_stack_install_11",
     );
-    expect(gameState.pendingChoice?.options[1]).toMatchObject({
+    const options = gameState.pendingChoice!.options;
+    expect(options.find((option) => option.value === blocked)).toMatchObject({
       value: blocked,
       selectable: false,
     });
+    const allowed = options.find((option) => option.value === installable);
+    expect(allowed).toBeDefined();
+    expect(allowed?.selectable).not.toBe(false);
+    expect(gameState.runner.stack).toEqual([installable, blocked]);
     expect(result.publicPayload).toMatchObject({
       hiddenZoneAction: "p3_38_search_stack_install",
       searchDestination: "install_program",
