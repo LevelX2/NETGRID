@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import {
   applyAction,
   createGameAfterSetup,
@@ -110,10 +111,21 @@ export function start(s: GameState, serverId = "hq") {
   );
 }
 export function visible(s: GameState, id: string, side: Side = "runner") {
-  const c = getPlayerView(s, side)
-    .servers.flatMap((x) => [...x.ice, ...x.root])
-    .find((c) => c.instanceId === id);
-  if (!c) throw Error(`Missing visible card ${id}`);
+  const card = s.cardInstances[id];
+  if (!card) throw Error(`Missing installed fixture card ${id}`);
+  const zone = card.zone;
+  if (
+    zone.side !== "corp" ||
+    (zone.zone !== "serverIce" && zone.zone !== "serverRoot")
+  )
+    throw Error(`Missing installed fixture card ${id}`);
+  const reference = side === "corp" ? id : publicInstallationOf(s, id);
+  const fort = getPlayerView(s, side).servers.find((x) => x.id === zone.serverId);
+  const c = fort?.[zone.zone === "serverIce" ? "ice" : "root"].find(
+    (entry) => entry.instanceId === reference,
+  );
+  if (!c?.known || c.definitionId !== card.definitionId)
+    throw Error(`Missing visible card ${id}`);
   return c;
 }
 export function assertReplay(initial: GameState, final: GameState) {

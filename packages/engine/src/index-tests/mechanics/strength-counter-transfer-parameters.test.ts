@@ -55,9 +55,12 @@ it("rederives relative ICE, dynamic damage and a natively hosted breaker after s
   s = encounterIce(s, "rd", 1021);
   s.cardInstances[source]!.counters = { puzzle: 1 };
   const before = structuredClone(s);
+  const dogRef = s.cardInstances[dog]!.publicInstallation;
+  expect(dogRef).toBeDefined();
+  expect(dogRef).not.toBe(dog);
   const currentDog = getPlayerView(s, "runner")
     .servers.find((x) => x.id === "rd")!
-    .ice.find((x) => x.instanceId === dog)!;
+    .ice.find((x) => x.instanceId === dogRef)!;
   expect(currentDog.effectiveRunQuote?.effectiveStrength).toBe(1);
   expect(
     currentDog.effectiveRunQuote?.subroutines.find(
