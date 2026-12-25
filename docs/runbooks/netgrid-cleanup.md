@@ -517,16 +517,16 @@ die wiederverwendbaren Verzeichnisse dieses Checkouts an und zeigt sie an.
 Der absolute Checkout-Pfad bestimmt die gemeinsame Kennung. Jeder Worktree
 erhält eigene Ordner. Ohne Git-Eintrag gibt der Befehl `{}` aus.
 
-| Bereich | Verwendung |
-| --- | --- |
-| `Builds/node-…` | Node-Cache für `corepack pnpm build` und die Prozesse des lokalen Entwicklungsstarts |
-| `Builds/webpack-…` | Webpack-Cache des mit `scripts/start-netgrid.ps1` gestarteten Webclients |
-| `Builds/.ai-shards-…` | Bündel, Manifest und Compile-Cache eines einzelnen KI-Testlaufs |
-| `Temp/dev-…` | Temporäre Dateien der Prozesse des Workspace-Builds und des Entwicklungsstarts |
-| `Diagnostics/dev-…` | Protokolle von Launcher, Spielserver und Webclient, auch beim Stoppen |
-| `Playwright/e2e-…` | HTML-Bericht und Testergebnisse des E2E-Starters einschließlich Screenshots, Videos und Traces |
-| `Releases` | Temporäre Ordner für die Prüfung des Windows-Releaseoutputs und die Smoke-Tests von Release, Launcher, Ersteinrichtung und Updater |
-| `ImageProcessing` | Zwischenbilder und Snapshot der lokalen Produktion mit `render-chrysalid-matrix-card-assets.mjs` |
+| Bereich               | Verwendung                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `Builds/node-…`       | Node-Cache für `corepack pnpm build` und die Prozesse des lokalen Entwicklungsstarts                                               |
+| `Builds/webpack-…`    | Webpack-Cache des mit `scripts/start-netgrid.ps1` gestarteten Webclients                                                           |
+| `Builds/.ai-shards-…` | Bündel, Manifest und Compile-Cache eines einzelnen KI-Testlaufs                                                                    |
+| `Temp/dev-…`          | Temporäre Dateien der Prozesse des Workspace-Builds und des Entwicklungsstarts                                                     |
+| `Diagnostics/dev-…`   | Protokolle von Launcher, Spielserver und Webclient, auch beim Stoppen                                                              |
+| `Playwright/e2e-…`    | HTML-Bericht und Testergebnisse des E2E-Starters einschließlich Screenshots, Videos und Traces                                     |
+| `Releases`            | Temporäre Ordner für die Prüfung des Windows-Releaseoutputs und die Smoke-Tests von Release, Launcher, Ersteinrichtung und Updater |
+| `ImageProcessing`     | Zwischenbilder und Snapshot der lokalen Produktion mit `render-chrysalid-matrix-card-assets.mjs`                                   |
 
 Die Entwicklungsprozesse verwenden diese Verzeichnisse ab ihrem nächsten
 regulären Start. Die Umgebungsvariablen gelten nur für die gestarteten
@@ -543,6 +543,16 @@ Vor einer Bereinigung auch außerhalb der Checkouts die laufenden Prozesse,
 benötigten Nachweise und die Freigabe prüfen.
 
 ## Worktree-Profile
+
+Für einen neuen eigenständigen Klon mit reduziertem Anfangsabruf gilt die
+[Partial-Clone-Anleitung](netgrid-local-transfer.md#neuer-partial-clone-mit-profilen).
+Die lesende `rules`-Ausgabe von `scripts/netgrid-worktree.mjs` übernimmt
+exakt die hier verwendete Auswahl vor dem ersten Checkout. Bestehende
+Hauptcheckouts, vorhandene Worktrees und deren eigentümergebundener
+Erweiterungsweg bleiben dabei unverändert. Partial Clone spart zunächst
+Git-Objekte, Sparse Checkout die Arbeitsdateien; kein ausgelassener Pfad
+ist dadurch ein Löschkandidat. `Full` materialisiert nicht automatisch
+alle älteren Dateiobjekte für Offline-Historienarbeit.
 
 Neue Arbeitsbereiche aus dem primären Checkout anlegen. Das Skript benötigt
 Node, Git mit `extensions.worktreeConfig=true` im Repository und die
@@ -561,12 +571,12 @@ setzt die Auswahl vor dem ersten Auschecken. Bei einem Abbruch nach der
 Anlage den gemeldeten Arbeitsbereich und Branch prüfen. Bestehende Ziele
 werden nicht überschrieben.
 
-| `-Profile` | Einsatz und Umfang |
-| --- | --- |
-| `Standard` (Vorgabe) | Code, Dokumentation und Manifeste. Spart die KI-Checkpoints und Rasterbilder in den drei großen Bildverzeichnissen aus. |
-| `AI` | Zusätzlich alle Dateien unter `data/scenarios/ai-decision-checkpoints`, auch für Engine-Tests mit direkten oder dynamischen Importen. |
-| `Web` | Zusätzlich die Kartenbilder unter `data/local-assets` und die deutschen Fassungen unter `data/card-assets/localized/de/rendered`. |
-| `Full` | Vollständiger Checkout für Bildproduktion, Studio, Asset-Prüfungen, Tests mit Originalillustrationen und gemischten Bedarf. |
+| `-Profile`           | Einsatz und Umfang                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Standard` (Vorgabe) | Code, Dokumentation und Manifeste. Spart die KI-Checkpoints und Rasterbilder in den drei großen Bildverzeichnissen aus.               |
+| `AI`                 | Zusätzlich alle Dateien unter `data/scenarios/ai-decision-checkpoints`, auch für Engine-Tests mit direkten oder dynamischen Importen. |
+| `Web`                | Zusätzlich die Kartenbilder unter `data/local-assets` und die deutschen Fassungen unter `data/card-assets/localized/de/rendered`.     |
+| `Full`               | Vollständiger Checkout für Bildproduktion, Studio, Asset-Prüfungen, Tests mit Originalillustrationen und gemischten Bedarf.           |
 
 Die Bildregeln betreffen WebP, PNG, JPG und JPEG unter `data/local-assets`,
 `data/card-assets` und `docs/ui-designsets`. Ausgelassene Dateien bleiben

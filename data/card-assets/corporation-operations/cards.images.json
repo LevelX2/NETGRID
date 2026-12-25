@@ -3,15 +3,8 @@
   "status": "complete",
   "imageFormat": "full_card",
   "assetDirectory": "generated-corporation-operations",
-  "languages": [
-    "en",
-    "fr"
-  ],
-  "sourceSetIds": [
-    "originalset-v1",
-    "proteus",
-    "classic"
-  ],
+  "languages": ["en", "fr"],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "d2902720a8d610a482508d89b89cd2a35d21535824f7b7d4693b656e98528b62",
@@ -30,9 +23,7 @@
       "rulesTextSHA256": "5f5509ed3c23b48a08fec20403268366e44da8598ff6bbd8fd94bdf3acb244ae",
       "flavorText": "“You may keep the coffee. For now.”",
       "flavorTextSHA256": "a51bc82400f1137def842bba7f20cd1d5eab7f55f9c9a1832134188b7a678da0",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -58,11 +49,13 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        }
+        },
+        "byteSize": 543770
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_281_accounts-receivable-fr-4f388dd219e5f700.webp",
-        "sha256": "4f388dd219e5f700436d20ea3068c81aaa3febd722c7ee2f1d40c17400cb14cd"
+        "sha256": "4f388dd219e5f700436d20ea3068c81aaa3febd722c7ee2f1d40c17400cb14cd",
+        "byteSize": 546064
       }
     },
     {
@@ -103,11 +96,13 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        }
+        },
+        "byteSize": 633610
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_282_annual-reviews-fr-803f889fdb362372.webp",
-        "sha256": "803f889fdb362372d89091b55084b5bfa028dd7ee1a055aba3433a90cb952ac4"
+        "sha256": "803f889fdb362372d89091b55084b5bfa028dd7ee1a055aba3433a90cb952ac4",
+        "byteSize": 633522
       }
     },
     {
@@ -148,11 +143,13 @@
           "bottom": 919.3199999999998,
           "limit": 957,
           "lineCount": 5
-        }
+        },
+        "byteSize": 728820
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-fr-8694ef84d8c03045.webp",
-        "sha256": "8694ef84d8c03045ffcc78a9cb62b2afd687498840362342f9ef65a652d77635"
+        "sha256": "8694ef84d8c03045ffcc78a9cb62b2afd687498840362342f9ef65a652d77635",
+        "byteSize": 704970
       }
     },
     {
@@ -193,11 +190,13 @@
           "bottom": 875.0399999999998,
           "limit": 957,
           "lineCount": 4
-        }
+        },
+        "byteSize": 574366
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_284_chance-observation-fr-ce74c9d688022364.webp",
-        "sha256": "ce74c9d6880223644af645c45a4040494049d58b5f46f401074aea9279f32f56"
+        "sha256": "ce74c9d6880223644af645c45a4040494049d58b5f46f401074aea9279f32f56",
+        "byteSize": 552006
       }
     },
     {
@@ -212,9 +211,7 @@
       },
       "printedSpecSHA256": "93068d1031c8ae5ad9768aeb2031d40235351447f2789561f3ecd8a97ea1c42c",
       "rulesTextSHA256": "3cca14e32249d809beeb2690e4a672d1b05d2922d86e8f656660e735776939b4",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -240,11 +237,13 @@
           "bottom": 769.92,
           "limit": 957,
           "lineCount": 2
-        }
+        },
+        "byteSize": 321728
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_285_closed-accounts-fr-e2f1a619513241a3.webp",
-        "sha256": "e2f1a619513241a3a9be1b91dda1dc8394ec5a3823547e3ce3f9a0f95e201d86"
+        "sha256": "e2f1a619513241a3a9be1b91dda1dc8394ec5a3823547e3ce3f9a0f95e201d86",
+        "byteSize": 329136
       }
     },
     {
@@ -285,11 +284,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 552544
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_286_corporate-detective-agency-fr-fb644a524334a116.webp",
-        "sha256": "fb644a524334a11678f7b25d9cabc869844c609d44822f64ee29d9b2cc27ba60"
+        "sha256": "fb644a524334a11678f7b25d9cabc869844c609d44822f64ee29d9b2cc27ba60",
+        "byteSize": 554168
       }
     },
     {
@@ -304,9 +305,7 @@
       },
       "printedSpecSHA256": "b7bd62cfaa2453bc3ec9e2c92fa05ea93856bcfff703ccf1762d98e7e2043138",
       "rulesTextSHA256": "e17628064770e15d9c03cb87717a29cd572d6659f46b4235dfb90d4e5d3a21dd",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -332,11 +331,13 @@
           "bottom": 769.92,
           "limit": 957,
           "lineCount": 2
-        }
+        },
+        "byteSize": 355626
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_287_datapool-by-zetatech-fr-63fec14e48990efe.webp",
-        "sha256": "63fec14e48990efe4c1fbaeb7f93e59b18c4e91a9de0ab08553ce17925b6dd32"
+        "sha256": "63fec14e48990efe4c1fbaeb7f93e59b18c4e91a9de0ab08553ce17925b6dd32",
+        "byteSize": 360376
       }
     },
     {
@@ -377,11 +378,13 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        }
+        },
+        "byteSize": 545896
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_288_day-shift-fr-a6e44b942ef99446.webp",
-        "sha256": "a6e44b942ef99446eae152ea3d0106e3174c4ebffb160a3d1ad3ee632a78e934"
+        "sha256": "a6e44b942ef99446eae152ea3d0106e3174c4ebffb160a3d1ad3ee632a78e934",
+        "byteSize": 547210
       }
     },
     {
@@ -422,11 +425,13 @@
           "bottom": 858.4799999999999,
           "limit": 957,
           "lineCount": 4
-        }
+        },
+        "byteSize": 687466
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_289_edgerunner-inc-temps-fr-27c533124f20f735.webp",
-        "sha256": "27c533124f20f735cc727be83d381c7cdf0f6fe4ec509b18b0ca068609f930fb"
+        "sha256": "27c533124f20f735cc727be83d381c7cdf0f6fe4ec509b18b0ca068609f930fb",
+        "byteSize": 687502
       }
     },
     {
@@ -441,9 +446,7 @@
       },
       "printedSpecSHA256": "a1392d126ef5e2a272b2ac5d53fb3d750fdb60b43861edb5f39b25bc67bbf82e",
       "rulesTextSHA256": "ba3b0c69060d041194cf01e5aced7ae7b71eee02f1b47b52023c970f62891160",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -469,11 +472,13 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        }
+        },
+        "byteSize": 543438
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-fr-3696014cedb7ad49.webp",
-        "sha256": "3696014cedb7ad49494c91e7be1e26c7b7031a9b5ac4274078bdcb74273900d7"
+        "sha256": "3696014cedb7ad49494c91e7be1e26c7b7031a9b5ac4274078bdcb74273900d7",
+        "byteSize": 545212
       }
     },
     {
@@ -514,11 +519,13 @@
           "bottom": 858.4799999999999,
           "limit": 957,
           "lineCount": 4
-        }
+        },
+        "byteSize": 580754
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_291_falsified-transactions-expert-fr-c1a70a2d5124cebf.webp",
-        "sha256": "c1a70a2d5124cebff8d4ea73cfd429fd62bd8965d7e7dac51877a1982a857559"
+        "sha256": "c1a70a2d5124cebff8d4ea73cfd429fd62bd8965d7e7dac51877a1982a857559",
+        "byteSize": 580414
       }
     },
     {
@@ -559,11 +566,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 595382
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_292_management-shake-up-fr-6ae77590559c63c4.webp",
-        "sha256": "6ae77590559c63c4966c6799cda9f7c6f383aacdd55b585f59971869c9ab7d7b"
+        "sha256": "6ae77590559c63c4966c6799cda9f7c6f383aacdd55b585f59971869c9ab7d7b",
+        "byteSize": 596432
       }
     },
     {
@@ -578,9 +587,7 @@
       },
       "printedSpecSHA256": "e56d7e2e37d360550c964277abf7087bb35afdfe66c604ea181d5ea67c688673",
       "rulesTextSHA256": "d8e0ac7d43b03f3e08cbf864a43f906d319baeae80a47db5c2416ef764d76b64",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -606,11 +613,13 @@
           "bottom": 769.92,
           "limit": 957,
           "lineCount": 2
-        }
+        },
+        "byteSize": 319164
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_293_netwatch-credit-voucher-fr-f6a38bb3a096b48c.webp",
-        "sha256": "f6a38bb3a096b48cfa2efb796686f1b27290d1e866edda8ca4a68b7a8fbcd12c"
+        "sha256": "f6a38bb3a096b48cfa2efb796686f1b27290d1e866edda8ca4a68b7a8fbcd12c",
+        "byteSize": 324182
       }
     },
     {
@@ -651,11 +660,13 @@
           "bottom": 858.4799999999999,
           "limit": 957,
           "lineCount": 4
-        }
+        },
+        "byteSize": 586250
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_294_new-blood-fr-c4e0b6a679a7af90.webp",
-        "sha256": "c4e0b6a679a7af90e47e65f6cb694a9130fc290ef7bb1ae7055d967d460eac2b"
+        "sha256": "c4e0b6a679a7af90e47e65f6cb694a9130fc290ef7bb1ae7055d967d460eac2b",
+        "byteSize": 593958
       }
     },
     {
@@ -696,11 +707,13 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        }
+        },
+        "byteSize": 488992
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_295_night-shift-fr-cd8fabd26eff4f00.webp",
-        "sha256": "cd8fabd26eff4f003ea8991e672ea668623e2c62ff066540d79c172100bed45e"
+        "sha256": "cd8fabd26eff4f003ea8991e672ea668623e2c62ff066540d79c172100bed45e",
+        "byteSize": 490486
       }
     },
     {
@@ -741,11 +754,13 @@
           "bottom": 769.92,
           "limit": 957,
           "lineCount": 2
-        }
+        },
+        "byteSize": 578720
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_296_off-site-backups-fr-10abe015290020f0.webp",
-        "sha256": "10abe015290020f061fd02822fa20b80d1105256b7f2107a36f053cb49cc4e4d"
+        "sha256": "10abe015290020f061fd02822fa20b80d1105256b7f2107a36f053cb49cc4e4d",
+        "byteSize": 585692
       }
     },
     {
@@ -786,11 +801,13 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        }
+        },
+        "byteSize": 587376
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_297_overtime-incentives-fr-f0fe1b953970540e.webp",
-        "sha256": "f0fe1b953970540e93f32dbb3a42996e0fb8bf1c0fd244d025cd1370f3d86e50"
+        "sha256": "f0fe1b953970540e93f32dbb3a42996e0fb8bf1c0fd244d025cd1370f3d86e50",
+        "byteSize": 563306
       }
     },
     {
@@ -805,9 +822,7 @@
       },
       "printedSpecSHA256": "0c333a42e531e1fdfd8b49293e9216ae5166771e6a5dda38f0ccd2cfb1315105",
       "rulesTextSHA256": "8afbb20e3a95f0e0621a343d024051e05b4e9749882dd410ca1e8757e2a811e1",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -833,11 +848,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 437546
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_298_planning-consultants-fr-397314d25e8a8b34.webp",
-        "sha256": "397314d25e8a8b34d62f447ff382f9d1e4bbafe1fae8013f2a7a64921c9d471c"
+        "sha256": "397314d25e8a8b34d62f447ff382f9d1e4bbafe1fae8013f2a7a64921c9d471c",
+        "byteSize": 439086
       }
     },
     {
@@ -852,9 +869,7 @@
       },
       "printedSpecSHA256": "67945839bb458bfb74a7d39bca438eabbd926662b4497ba64a68aa38ac9f3853",
       "rulesTextSHA256": "8027a09bf21f1c2f1cd2c26f7d8a7647370bd23623f1339b0aabec728dfab695",
-      "subtypes": [
-        "gray ops"
-      ],
+      "subtypes": ["gray ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -880,11 +895,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 508788
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-fr-70b7757b26c24cef.webp",
-        "sha256": "70b7757b26c24cefadfee8038612d011cddf18de07429af1ccbcfa450d4a5698"
+        "sha256": "70b7757b26c24cefadfee8038612d011cddf18de07429af1ccbcfa450d4a5698",
+        "byteSize": 512670
       }
     },
     {
@@ -925,11 +942,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 549158
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_300_project-consultants-fr-0a9e69c4a3826d3e.webp",
-        "sha256": "0a9e69c4a3826d3e1ad878f9060311df66d11d14f857a26ae9599adf503d173d"
+        "sha256": "0a9e69c4a3826d3e1ad878f9060311df66d11d14f857a26ae9599adf503d173d",
+        "byteSize": 551700
       }
     },
     {
@@ -944,9 +963,7 @@
       },
       "printedSpecSHA256": "84bf3cb211224b167fb4d5e7dfc4e51cf6a17d96b426793f78c2b066fa4ea903",
       "rulesTextSHA256": "36d19a98893e37ea7954d6dbe1fbe23440498b1c41dc1a953e2a3afd1dcd25ad",
-      "subtypes": [
-        "black ops"
-      ],
+      "subtypes": ["black ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -972,11 +989,13 @@
           "bottom": 769.92,
           "limit": 957,
           "lineCount": 2
-        }
+        },
+        "byteSize": 316276
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_301_punitive-counterstrike-fr-a1c6a5b487d8e5d7.webp",
-        "sha256": "a1c6a5b487d8e5d72312de1e0b71d8c1d3a20951b5dbcab5ef7ca2cc259cf633"
+        "sha256": "a1c6a5b487d8e5d72312de1e0b71d8c1d3a20951b5dbcab5ef7ca2cc259cf633",
+        "byteSize": 324358
       }
     },
     {
@@ -991,9 +1010,7 @@
       },
       "printedSpecSHA256": "9b928c91de415bd7f0664d7e34b431856cbed57664b0d951efb699dff7e61b13",
       "rulesTextSHA256": "301d4b499bc7f6191c33ab48a7b12533d5087579267f9573eacac3098ed480ff",
-      "subtypes": [
-        "black ops"
-      ],
+      "subtypes": ["black ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1019,11 +1036,13 @@
           "bottom": 769.92,
           "limit": 957,
           "lineCount": 2
-        }
+        },
+        "byteSize": 588730
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_302_scorched-earth-fr-06871b47ad78f830.webp",
-        "sha256": "06871b47ad78f8300e005c44bd51d68ae349319933c6c80c8b71955df9a9937b"
+        "sha256": "06871b47ad78f8300e005c44bd51d68ae349319933c6c80c8b71955df9a9937b",
+        "byteSize": 593200
       }
     },
     {
@@ -1064,11 +1083,13 @@
           "bottom": 902.7599999999999,
           "limit": 957,
           "lineCount": 5
-        }
+        },
+        "byteSize": 519974
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_303_silver-lining-recovery-protocol-fr-4ad0935376fc447a.webp",
-        "sha256": "4ad0935376fc447a9c09f07c75169377347e49f2c8028525dabf0c0d9b36f265"
+        "sha256": "4ad0935376fc447a9c09f07c75169377347e49f2c8028525dabf0c0d9b36f265",
+        "byteSize": 518892
       }
     },
     {
@@ -1109,11 +1130,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 661796
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_304_systematic-layoffs-fr-47956ee0284c9144.webp",
-        "sha256": "47956ee0284c914461f97140df0c9d090fb47c9bd9affaf42e91aaffc214728e"
+        "sha256": "47956ee0284c914461f97140df0c9d090fb47c9bd9affaf42e91aaffc214728e",
+        "byteSize": 663514
       }
     },
     {
@@ -1154,11 +1177,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 643438
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_305_team-restructuring-fr-d4211b2749f4ccf7.webp",
-        "sha256": "d4211b2749f4ccf7214ad1f66bbe2fd3a0e510f0348152cad9ce7c4124bad407"
+        "sha256": "d4211b2749f4ccf7214ad1f66bbe2fd3a0e510f0348152cad9ce7c4124bad407",
+        "byteSize": 651024
       }
     },
     {
@@ -1199,11 +1224,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 564924
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_306_trojan-horse-fr-ae73621b1037a01e.webp",
-        "sha256": "ae73621b1037a01e46eb08c1c369f359371f0659c1158231dbf860bb35cd5c51"
+        "sha256": "ae73621b1037a01e46eb08c1c369f359371f0659c1158231dbf860bb35cd5c51",
+        "byteSize": 567106
       }
     },
     {
@@ -1218,9 +1245,7 @@
       },
       "printedSpecSHA256": "7895202b1751d889c52fc3dc087e7336571e74d0fbfe27ab2dbc5ff77144447c",
       "rulesTextSHA256": "93d04c4af1a7020b94e850aeecb7814a260a131c81063aa3d8a13b2eb0b2294d",
-      "subtypes": [
-        "black ops"
-      ],
+      "subtypes": ["black ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1246,11 +1271,13 @@
           "bottom": 769.92,
           "limit": 957,
           "lineCount": 2
-        }
+        },
+        "byteSize": 583560
       },
       "fr": {
         "file": "generated-corporation-operations/onr_v1_307_urban-renewal-fr-1e2a61ec05b6c2f5.webp",
-        "sha256": "1e2a61ec05b6c2f5ae34d3a8648cda994182023a3345c0c4399c8c4c80e561d7"
+        "sha256": "1e2a61ec05b6c2f5ae34d3a8648cda994182023a3345c0c4399c8c4c80e561d7",
+        "byteSize": 591642
       }
     },
     {
@@ -1291,11 +1318,13 @@
           "bottom": 902.7599999999999,
           "limit": 957,
           "lineCount": 5
-        }
+        },
+        "byteSize": 623204
       },
       "fr": {
         "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-fr-f77205ad43f8b401.webp",
-        "sha256": "f77205ad43f8b401605c4a47c3021f847dfcb08653dfe40c3dfd60741ac013d3"
+        "sha256": "f77205ad43f8b401605c4a47c3021f847dfcb08653dfe40c3dfd60741ac013d3",
+        "byteSize": 599526
       }
     },
     {
@@ -1310,9 +1339,7 @@
       },
       "printedSpecSHA256": "ee55d55bd6ef15668685e0f976108cb8c84464f230c8cf0c26ce624a07bc7363",
       "rulesTextSHA256": "b418eb1fc2aea224beae8c278930afd23e4e117a04e3910d324bf5ae0adfa3d5",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1338,11 +1365,13 @@
           "bottom": 725.64,
           "limit": 957,
           "lineCount": 1
-        }
+        },
+        "byteSize": 540684
       },
       "fr": {
         "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-fr-d7a788d14c5bce77.webp",
-        "sha256": "d7a788d14c5bce77494f32ae71c953883ba42a53fe36181ea801a1a809e5f96f"
+        "sha256": "d7a788d14c5bce77494f32ae71c953883ba42a53fe36181ea801a1a809e5f96f",
+        "byteSize": 541952
       }
     },
     {
@@ -1383,11 +1412,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 565594
       },
       "fr": {
         "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-3ecf6375af315bae.webp",
-        "sha256": "3ecf6375af315bae352416a62b4d5be4b662a978f6d377b541d3ca2b10e12db6"
+        "sha256": "3ecf6375af315bae352416a62b4d5be4b662a978f6d377b541d3ca2b10e12db6",
+        "byteSize": 571126
       }
     },
     {
@@ -1402,9 +1433,7 @@
       },
       "printedSpecSHA256": "c3230e5d6e2e36d615453db8bb275ef0ebbc984f118af7021f78518d7d463d57",
       "rulesTextSHA256": "17f18369107d0e76b1dde6a82b3026eb710aed0df6b61cbfba55cdb6b1c3f41b",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1430,11 +1459,13 @@
           "bottom": 924.8700000000001,
           "limit": 957,
           "lineCount": 6
-        }
+        },
+        "byteSize": 606334
       },
       "fr": {
         "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-fr-b562ebc1a5074b14.webp",
-        "sha256": "b562ebc1a5074b14f94944563881a7872ecafda40dc5a7b48fac8665f597dc54"
+        "sha256": "b562ebc1a5074b14f94944563881a7872ecafda40dc5a7b48fac8665f597dc54",
+        "byteSize": 609708
       }
     },
     {
@@ -1449,9 +1480,7 @@
       },
       "printedSpecSHA256": "debca544c1834eac8942c52e4bcea7376efa92840c5b91b5946f93872935d2b9",
       "rulesTextSHA256": "b79e81fa628d1d5aff9c387b7aa4001e842e95e42f12c0e3627263b87649c113",
-      "subtypes": [
-        "gray_ops"
-      ],
+      "subtypes": ["gray_ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1477,11 +1506,13 @@
           "bottom": 955.7499999999998,
           "limit": 957,
           "lineCount": 6
-        }
+        },
+        "byteSize": 534986
       },
       "fr": {
         "file": "generated-corporation-operations/onr_proteus_050_manhunt-fr-1fb373f801c101c9.webp",
-        "sha256": "1fb373f801c101c92560efafdc0a677c9d4661d44a88048cf414b74245842236"
+        "sha256": "1fb373f801c101c92560efafdc0a677c9d4661d44a88048cf414b74245842236",
+        "byteSize": 539376
       }
     },
     {
@@ -1496,9 +1527,7 @@
       },
       "printedSpecSHA256": "68899af9f306eeba1a3b40b1aee547f0c3d07398b9109b5a9b98b22b622cbfc8",
       "rulesTextSHA256": "d7279dda94e57096749da72e6ca860f965b5ab3948ff8b0c7b0269a1e76c2028",
-      "subtypes": [
-        "transactions"
-      ],
+      "subtypes": ["transactions"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1524,11 +1553,13 @@
           "bottom": 956.84,
           "limit": 957,
           "lineCount": 7
-        }
+        },
+        "byteSize": 659890
       },
       "fr": {
         "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-fr-0b0ba826d18d1893.webp",
-        "sha256": "0b0ba826d18d18933e2ef619766a61cc2b0303c7d63c91f988025e996dffccc9"
+        "sha256": "0b0ba826d18d18933e2ef619766a61cc2b0303c7d63c91f988025e996dffccc9",
+        "byteSize": 661004
       }
     },
     {
@@ -1569,11 +1600,13 @@
           "bottom": 955.7499999999998,
           "limit": 957,
           "lineCount": 6
-        }
+        },
+        "byteSize": 395360
       },
       "fr": {
         "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-fr-5642f1577f833a29.webp",
-        "sha256": "5642f1577f833a296bd39ce158c25499c1e4e7139c01ac876b6aab940332e2a9"
+        "sha256": "5642f1577f833a296bd39ce158c25499c1e4e7139c01ac876b6aab940332e2a9",
+        "byteSize": 397048
       }
     },
     {
@@ -1588,9 +1621,7 @@
       },
       "printedSpecSHA256": "96a3edd58e5012bb35a49d210ba52181b6df9459901e04589b8bcb85fbe14842",
       "rulesTextSHA256": "546f0cf4d13bf9d1284bb22d58a92c2d012dd1d35b01dfd0baa42572ef947ea9",
-      "subtypes": [
-        "gray_ops"
-      ],
+      "subtypes": ["gray_ops"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1616,11 +1647,13 @@
           "bottom": 955.7499999999998,
           "limit": 957,
           "lineCount": 6
-        }
+        },
+        "byteSize": 514004
       },
       "fr": {
         "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-6a40bd902d24ed1a.webp",
-        "sha256": "6a40bd902d24ed1a848333c1b3dc54f25620833ac9b727a967b871836bf6e7a3"
+        "sha256": "6a40bd902d24ed1a848333c1b3dc54f25620833ac9b727a967b871836bf6e7a3",
+        "byteSize": 499688
       }
     },
     {
@@ -1635,9 +1668,7 @@
       },
       "printedSpecSHA256": "7e3c566e8ca6efa3fd1a37d6670deefdfe075a7dc467f95d310703b83c4d3608",
       "rulesTextSHA256": "25cc00d3a0457566c8dadaa8e39d7c01bf391a539dc0f818c77f167f823310f8",
-      "subtypes": [
-        "virus"
-      ],
+      "subtypes": ["virus"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1663,11 +1694,13 @@
           "bottom": 814.1999999999999,
           "limit": 957,
           "lineCount": 3
-        }
+        },
+        "byteSize": 673392
       },
       "fr": {
         "file": "generated-corporation-operations/onr_classic_016_badtimes-fr-71a371a0690b871d.webp",
-        "sha256": "71a371a0690b871d0c2c4ad30e4a822957d0d22cd3a8be364ad8eef4ddfea867"
+        "sha256": "71a371a0690b871d0c2c4ad30e4a822957d0d22cd3a8be364ad8eef4ddfea867",
+        "byteSize": 679858
       }
     },
     {
@@ -1682,9 +1715,7 @@
       },
       "printedSpecSHA256": "db3a0739214d681d7f16f41f0113944e870ff5022d03b495a5a52338c1ad0e9c",
       "rulesTextSHA256": "c61719e0754bbfdcb7e3ad98b5208633f54a341986f36e430be50bb6cbb468b7",
-      "subtypes": [
-        "double"
-      ],
+      "subtypes": ["double"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1710,11 +1741,13 @@
           "bottom": 919.3199999999998,
           "limit": 957,
           "lineCount": 5
-        }
+        },
+        "byteSize": 644986
       },
       "fr": {
         "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-fr-4b2d110b8c19bbf5.webp",
-        "sha256": "4b2d110b8c19bbf5d9762874b50c63d21f1eb64a676403933254736e2c9d108f"
+        "sha256": "4b2d110b8c19bbf5d9762874b50c63d21f1eb64a676403933254736e2c9d108f",
+        "byteSize": 644690
       }
     },
     {
@@ -1729,9 +1762,7 @@
       },
       "printedSpecSHA256": "8896adc96deb28765197236c05080a8dd6ada1f1be671da36d5fa59f338e019b",
       "rulesTextSHA256": "9e8020307285ce4be109361c0bf3691677a11ef14c01f5b389ffd544adebba29",
-      "subtypes": [
-        "double"
-      ],
+      "subtypes": ["double"],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1757,11 +1788,13 @@
           "bottom": 947.9000000000002,
           "limit": 957,
           "lineCount": 6
-        }
+        },
+        "byteSize": 704850
       },
       "fr": {
         "file": "generated-corporation-operations/onr_classic_018_reclamation-project-fr-b8dd8821c9905f47.webp",
-        "sha256": "b8dd8821c9905f47803cc11e24d56dfa15069efa4540f06fa8a98b9309973d5b"
+        "sha256": "b8dd8821c9905f47803cc11e24d56dfa15069efa4540f06fa8a98b9309973d5b",
+        "byteSize": 706690
       }
     }
   ]

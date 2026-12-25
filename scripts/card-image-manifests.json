@@ -10,6 +10,22 @@
       "repeat-intrusion-patterns": "5f06a285a92274f2ca71ef565c3b254c23a5d72a3093d4a0831fa9c04955338f"
     }
   },
+  "systemIdentities": [
+    {
+      "cardId": 3,
+      "printingId": "corp_identity_001",
+      "file": "generated-identities/corp_identity_001.webp",
+      "byteSize": 1661554,
+      "sha256": "c168adb50f0877baf33891a1b3a220d580abf2df89e65b55d48cc6167437d169"
+    },
+    {
+      "cardId": 587,
+      "printingId": "runner_identity_001",
+      "file": "generated-identities/runner_identity_001.webp",
+      "byteSize": 1955014,
+      "sha256": "333f749e504d3b9e2f2d18a2dffe36aea3d0a644ca0971cb1e426cf03f913294"
+    }
+  ],
   "families": [
     {
       "id": "maintenance-window",
@@ -106,5 +122,6 @@
       "languages": ["en", "fr"],
       "renderer": "scripts/render-corporation-operation-card-assets.mjs"
     }
-  ]
+  ],
+  "windowsBindingMode": "verified"
 }
