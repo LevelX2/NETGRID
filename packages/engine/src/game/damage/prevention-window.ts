@@ -189,24 +189,30 @@ export function openEventModificationWindow(
     };
     return false;
   }
-  if (candidates.length === 0) return false;
+  const protectedPass =
+    holdsEmptyWindows(state, "runner") &&
+    event.affectedSide === "runner" &&
+    numberPayload(event, "amount") > 0 &&
+    (event.eventType === "damage" ||
+      event.eventType === "add_tag" ||
+      event.eventType === "runner_installed_trash");
+  if (candidates.length === 0 && !protectedPass) return false;
   // Die sortierte Kandidatenfolge ist zugleich die persistierte Fensterfolge;
   // spätere Choices dürfen sie nicht aus Registry-Iteration neu ableiten.
   const sorted = candidates.slice().sort(compareEventModificationCandidate);
   if (hasEventModificationConflict(sorted))
     throw new Error("Event-Modification-Konflikt blockiert.");
   const candidate = sorted[0];
-  if (!candidate) return false;
   const windowId = state.stateVersion + 1;
   const window: EventModificationWindow = {
     windowId,
     eventId: event.eventId,
     eventType: event.eventType,
-    kind: candidate.kind,
-    side: candidate.controller,
+    kind: candidate?.kind ?? (event.eventType === "add_tag" ? "avoid" : "prevent"),
+    side: candidate?.controller ?? "runner",
     candidates: sorted,
     createdAtStateVersion: windowId,
-    optional: candidate.optional,
+    optional: candidate?.optional ?? true,
   };
   state.imminentEvent = { ...event, modificationWindowId: windowId };
   state.eventModificationWindow = window;
@@ -250,7 +256,11 @@ export function openEventModificationWindow(
     ...(event.eventType === "add_tag"
       ? { imminentTagAmount: numberPayload(event, "amount") }
       : {}),
-    candidateCount: window.candidates.length,
+    ...(holdsEmptyWindows(state, window.side)
+      ? {}
+      : {
+          candidateCount: window.candidates.length,
+        }),
     redactedKind: "event_modification",
   };
   return true;
@@ -279,6 +289,28 @@ export function eventModificationChoice(
   event: ImminentEvent,
   stateVersion: number,
 ): ChoiceRequest {
+  if (window.candidates.length === 0) {
+    return {
+      choiceId: `v120_choice_${window.windowId}`,
+      side: window.side,
+      source: `v120.event_modification.${window.kind}`,
+      presentationKey: "damage_prevention",
+      prompt: "Reaktion abschließen",
+      kind: "select_option",
+      options: [
+        {
+          id: "pass",
+          label: "Passen",
+          publicLabel: "Event Modification",
+          value: "pass",
+        },
+      ],
+      minSelections: 1,
+      maxSelections: 1,
+      stateVersion,
+      visibility: "hidden_info_barrier",
+    };
+  }
   const candidate = mustArrayValue(
     window.candidates,
     0,
@@ -1572,3 +1604,4 @@ export function isCorpDamagePreventionBypassCandidate(
     candidate.bypassCostPerDamage === source.corpMayPayToBypass.costPerDamage
   );
 }
+import { holdsEmptyWindows } from "../window-hold";

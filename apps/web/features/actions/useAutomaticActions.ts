@@ -63,7 +63,8 @@ export function submitAutomaticAction(
   const { legalActions, run } = view;
   if (view.winner || view.side !== session.side) return;
   const pass =
-    !input.reinforcedWindowHoldEnabled && run && input.corpRunAutoPassKey === session.matchId + ":" + run.runId
+    !input.reinforcedWindowHoldEnabled &&
+    run && input.corpRunAutoPassKey === session.matchId + ":" + run.runId
       ? automaticCorpRunPassAction(view, legalActions, session.side)
       : undefined;
   if (!pass && !input.gameplaySettingsLoaded) return;

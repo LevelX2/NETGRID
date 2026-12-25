@@ -64,7 +64,10 @@ import {
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
 import { openCorpRootToHq } from "./corp-root-to-hq";
-import { captureCorpSuccessfulRunIceStrain, openCorpSuccessfulRunIceStrain } from "./corp-successful-run-ice-strain";
+import {
+  captureCorpSuccessfulRunIceStrain,
+  openCorpSuccessfulRunIceStrain,
+} from "./corp-successful-run-ice-strain";
 import { captureFortAccessLimit } from "./corp-stored-access-limit";
 import {
   captureSuccessfulRunTagTolls,
@@ -256,10 +259,18 @@ export function enterAccessFromSuccessfulRun(
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
   releaseRunDestinationLockOnSuccess(host.state, run, legalAction);
-  settleCentralSuccessfulRunCreditBanks(host.state, successfulRunServerId(run), legalAction);
+  settleCentralSuccessfulRunCreditBanks(
+    host.state,
+    successfulRunServerId(run),
+    legalAction,
+  );
   captureSuccessfulRunTagCredits(host.state);
   recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
-  clearCorpInstalledRunIncomeBanksOnSuccess(host.state, run.attackedServerId, legalAction);
+  clearCorpInstalledRunIncomeBanksOnSuccess(
+    host.state,
+    run.attackedServerId,
+    legalAction,
+  );
   captureSuccessfulRunTagTolls(host.state);
   captureCorpSuccessfulRunIceStrain(host.state);
   if (openSuccessfulRunTagCredits(host.state, legalAction))
@@ -480,7 +491,11 @@ export function enterAccessFromSuccessfulRun(
     };
   }
   run = bindCentralPileShunt(host.state, run, legalAction);
-  if (openCorpSuccessfulRunIceStrain(host.state) || openCorpRootToHq(host.state) || openCorpHqBeforeAccess(host.state))
+  if (
+    openCorpSuccessfulRunIceStrain(host.state) ||
+    openCorpRootToHq(host.state) ||
+    openCorpHqBeforeAccess(host.state)
+  )
     return {
       handled: true,
       stateChanged: true,
@@ -502,11 +517,12 @@ export function enterAccessFromSuccessfulRun(
     run.attackedServerId;
   if (
     !run.hiddenRunnerResourceAccessStartWindowClosed &&
-    (holdsEmptyWindows(host.state, "runner") || host.access.hasHiddenResourceAccessStartActions(
-      run,
-      accessServerId,
-      legalAction,
-    ))
+    (holdsEmptyWindows(host.state, "runner") ||
+      host.access.hasHiddenResourceAccessStartActions(
+        run,
+        accessServerId,
+        legalAction,
+      ))
   ) {
     host.state.run = {
       ...run,
@@ -843,7 +859,8 @@ export function startSuccessfulRunInterventionChoice(
       cost: host.run.successfulRunInterventionCost(kind, server.id, cardId),
     }))
     .filter(({ cost }) => host.state.corp.credits >= cost);
-  if (hqIceOptions.length === 0 && !holdsEmptyWindows(host.state, "corp")) return false;
+  if (hqIceOptions.length === 0 && !holdsEmptyWindows(host.state, "corp"))
+    return false;
   const definition = host.cards.definitionFor(sourceCardId);
   host.state.pendingChoice = {
     choiceId: `p3_54_delayed_success_${host.state.stateVersion + 1}`,

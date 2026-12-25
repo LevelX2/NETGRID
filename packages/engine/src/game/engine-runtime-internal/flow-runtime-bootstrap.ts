@@ -1,4 +1,5 @@
 import { canRunOnFort } from "../run/run-destination-lock";
+import { holdsEmptyWindows } from "../window-hold";
 import { runStartRedirectCostForDefinition } from "../run/run-start-redirect-facts";
 import {
   recordRunStartOtherFortIceMoveWindow,
@@ -410,6 +411,7 @@ export function configureFlowRuntimeBootstrap() {
         ),
     );
     if (!run || state.pendingChoice) return false;
+    const reinforcedHold = holdsEmptyWindows(state, "corp");
     const originalServerId = run.attackedServerId;
     const moves = runStartOtherFortIceMoveOptions(state);
     const selfMoves = moves.filter((option) =>
@@ -463,6 +465,7 @@ export function configureFlowRuntimeBootstrap() {
       { unrezzedOnly: true },
     ).filter((cardId) => state.corp.credits >= rezCostForCard(state, cardId));
     if (
+      !reinforcedHold &&
       iceMoveOptions.length === 0 &&
       redirectSourceIds.length === 0 &&
       reorderSourceIds.length === 0 &&
@@ -472,6 +475,7 @@ export function configureFlowRuntimeBootstrap() {
     )
       return false;
     if (
+      !reinforcedHold &&
       iceMoveOptions.length === 0 &&
       redirectSourceIds.length === 0 &&
       reorderSourceIds.length === 0 &&

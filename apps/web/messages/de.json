@@ -2490,7 +2490,11 @@
       "floatHelp": "Du kannst das Fenster frei über dem Spielfeld verschieben.",
       "move": "Aktionsfenster verschieben",
       "windowHoldCurrent": "Fensterhalt: {mode}. Klicken für die nächste Stufe.",
-      "windowHoldMode": { "off": "Aus", "normal": "Normal", "reinforced": "Verstärkt" },
+      "windowHoldMode": {
+        "off": "Aus",
+        "normal": "Normal",
+        "reinforced": "Verstärkt"
+      },
       "windowHoldHelp": {
         "off": "Fensterhalt aus: Der Ablauf läuft wie gewohnt weiter. Fenster ohne Handlungsmöglichkeit werden automatisch übersprungen. Klicken: Normal.",
         "normal": "Normal: Automatisches KI-Weiterschalten anhalten. Nur tatsächlich geöffnete Fenster bleiben stehen; dies schützt verdeckte Handlungsmöglichkeiten noch nicht. Klicken: Verstärkt.",

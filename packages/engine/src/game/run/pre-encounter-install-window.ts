@@ -1,4 +1,5 @@
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import { holdsEmptyWindows } from "../window-hold";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
@@ -67,7 +68,11 @@ export function openPreEncounterInstallWindow(
     return true;
   }
   const ice = state.cardInstances[iceId];
-  if (!ice?.rezzed || preEncounterInstallSources(state).length === 0)
+  if (
+    !ice?.rezzed ||
+    (!holdsEmptyWindows(state, "runner") &&
+      preEncounterInstallSources(state).length === 0)
+  )
     return false;
   if (run.approachedIceId !== iceId || run.phase !== "approach_ice")
     throw new Error("pre_encounter_install_approach_unbound");

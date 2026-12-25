@@ -111,6 +111,15 @@ enthalten; eine neue Entscheidung baut die Chronologie erneut auf.
 
 ## Transaktion und Sicherheit
 
+Die private Fensterhalteinstellung verwendet `StoredMatch.windowHoldModes`.
+`saveWindowHoldModes` schreibt ausschließlich dieses Metadatenfeld aus einer
+gebundenen Connection-Baseline; Spielversion, Zeit, Snapshots und Journal bleiben
+unverändert. Vor der nächsten Spielaktion bindet der Service die für beide
+Controller geltende Ausführungsregel. Nur das private Engine-Journal speichert
+deren Replay-Bindung. Undo übernimmt keine frühere persönliche Einstellung.
+Der [Fenstervertrag](../engine/hidden-information-architecture.md#persönlicher-fensterhalt)
+führt die Sichtbarkeits- und Wiederaufnahmegrenzen.
+
 Die öffentliche Partienliste liest Match-Metadaten und die Zustandsversion
 sowie die Gewinnerseite als schmale SQLite-Projektion. Sie dekodiert keinen
 Spielzustand für die Listenanzeige. Fehlt bei einer abgeschlossenen Partie
@@ -179,13 +188,13 @@ endet nach der Serialisierung der Aktionsquittung und beider
 Engine, Spieleruhr, Snapshot und SQLite-Commit. Pro Stellung wurden nach
 einem Aufwärmdurchlauf sieben Wiederholungen mit fester Serverzeit gemessen.
 
-| Aktion | Stellung | Median vorher | Median nachher |
-|---|---:|---:|---:|
-| Corp nimmt einen Credit | SV 348 | 35,7 ms | 22,8 ms |
-| Corp nimmt einen Credit | SV 100 | 31,0 ms | 20,6 ms |
-| Runner nimmt einen Credit | SV 281 | 14,7 ms | 12,4 ms |
-| Corp rezzt ICE während eines Runs | SV 323 | 13,0 ms | 12,6 ms |
-| Runner greift auf eine Karte zu | SV 344 | 11,8 ms | 10,8 ms |
+| Aktion                            | Stellung | Median vorher | Median nachher |
+| --------------------------------- | -------: | ------------: | -------------: |
+| Corp nimmt einen Credit           |   SV 348 |       35,7 ms |        22,8 ms |
+| Corp nimmt einen Credit           |   SV 100 |       31,0 ms |        20,6 ms |
+| Runner nimmt einen Credit         |   SV 281 |       14,7 ms |        12,4 ms |
+| Corp rezzt ICE während eines Runs |   SV 323 |       13,0 ms |        12,6 ms |
+| Runner greift auf eine Karte zu   |   SV 344 |       11,8 ms |        10,8 ms |
 
 Beim Corp-Klick an SV 348 sank der Zeitanteil der Spieleruhr von 15,8 auf
 6,6 ms und der Aufbau beider Spielersichten von 7,2 auf 4,7 ms. SQLite
@@ -212,12 +221,12 @@ ICE-Rezzen, Kartenzugriff, Pflichtziehen, Entwicklung, Runstart und Zugende.
 Nach einem Aufwärmdurchlauf folgten pro Muster acht Gruppen mit wechselnder
 Sendereihenfolge. Die 95-%-Werte beziehen sich jeweils auf 80 Aktionen.
 
-| Eintreffen der zehn Aktionen | Median | 95 % innerhalb von | Langsamste Aktion |
-|---|---:|---:|---:|
-| Nächste Aktion nach beiden Antworten | 13,1 ms | 23,8 ms | 26,6 ms |
-| Eine Aktion alle 500 ms | 14,4 ms | 26,2 ms | 36,4 ms |
-| Eine Aktion alle 50 ms | 13,2 ms | 27,0 ms | 35,5 ms |
-| Alle zehn gleichzeitig | 82,0 ms | 149,6 ms | 161,9 ms |
+| Eintreffen der zehn Aktionen         |  Median | 95 % innerhalb von | Langsamste Aktion |
+| ------------------------------------ | ------: | -----------------: | ----------------: |
+| Nächste Aktion nach beiden Antworten | 13,1 ms |            23,8 ms |           26,6 ms |
+| Eine Aktion alle 500 ms              | 14,4 ms |            26,2 ms |           36,4 ms |
+| Eine Aktion alle 50 ms               | 13,2 ms |            27,0 ms |           35,5 ms |
+| Alle zehn gleichzeitig               | 82,0 ms |           149,6 ms |          161,9 ms |
 
 In einem zweiten Lauf spielten die zehn Partien jeweils 20 Aktionen ohne
 Zurücksetzen weiter. Alle 250 ms war reihum eine Partie am Zug. Insgesamt
@@ -273,12 +282,12 @@ zehn Zehnergruppen pro Variante, mit wechselnder Reihenfolge. Die Messung
 endete nach der Quittung und nach der Verarbeitung beider Spielersichten im
 regulären Clienttransport auf dem lokalen Rechner.
 
-| Last über zehn Partien | Kennzahl | Volle Chronik | Inkrementelle Chronik |
-|---|---|---:|---:|
-| Beide Lastmuster | Mittlere JSON-Nutzlast pro Aktion, beide Seiten und Quittung | 149,3 kB | 46,9 kB |
-| Eine Aktion alle 250 ms | Median / 95 % der Aktionen | 20,1 / 35,1 ms | 20,2 / 34,4 ms |
-| Zehn Aktionen gleichzeitig | Median / 95 % der Aktionen | 79,1 / 143,3 ms | 77,5 / 139,9 ms |
-| Zehn Aktionen gleichzeitig | Letzte Antwort, langsamste der zehn Gruppen | 166,5 ms | 149,0 ms |
+| Last über zehn Partien     | Kennzahl                                                     |   Volle Chronik | Inkrementelle Chronik |
+| -------------------------- | ------------------------------------------------------------ | --------------: | --------------------: |
+| Beide Lastmuster           | Mittlere JSON-Nutzlast pro Aktion, beide Seiten und Quittung |        149,3 kB |               46,9 kB |
+| Eine Aktion alle 250 ms    | Median / 95 % der Aktionen                                   |  20,1 / 35,1 ms |        20,2 / 34,4 ms |
+| Zehn Aktionen gleichzeitig | Median / 95 % der Aktionen                                   | 79,1 / 143,3 ms |       77,5 / 139,9 ms |
+| Zehn Aktionen gleichzeitig | Letzte Antwort, langsamste der zehn Gruppen                  |        166,5 ms |              149,0 ms |
 
 Die Übertragung sparte im Mittel **68,6 %** der Nutzlast. Bei versetzten
 Zügen lag die typische lokale Antwortzeit weiterhin bei rund 20 ms.

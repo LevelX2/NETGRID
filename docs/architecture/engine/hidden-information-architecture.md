@@ -1,6 +1,6 @@
 # Verdeckte Spielinformationen
 
-Stand: 2026-12-24
+Stand: 2026-12-25
 
 NETGRID ist ein Spiel mit verdeckten Informationen. Dieses Dokument legt fest,
 welche Angaben die Engine veröffentlicht, wie öffentliche Bezeichner entstehen
@@ -19,13 +19,13 @@ sich durch Ausprobieren umkehren und ist deshalb keine Verschleierung.
 
 ## Fünf Arten von Wissen
 
-| Wissen | Beispiel | Träger |
-| --- | --- | --- |
-| Vollständiger Zustand | Reihenfolge von R&D, Definition jeder Karte, Seed, StateHash | `GameState`, privates Journal, Speicher, Replay |
-| Wissen eines Spielers | eigene Hand, vom Runner angesehene Karte | `PlayerView` und `privatePayload` dieser Seite |
-| Öffentliches Wissen | offene Karte, Creditstand, „eine Karte liegt verdeckt in Remote 1“ | `publicPayload`, beide Ansichten |
-| Öffentliche Wiedererkennung | „dieselbe verdeckte Karte wie vorhin“ | `PublicInstallationRef` |
-| Eigene Schlussfolgerung | „vermutlich eine Agenda“ | Mensch, `BeliefState` der KI |
+| Wissen                      | Beispiel                                                           | Träger                                          |
+| --------------------------- | ------------------------------------------------------------------ | ----------------------------------------------- |
+| Vollständiger Zustand       | Reihenfolge von R&D, Definition jeder Karte, Seed, StateHash       | `GameState`, privates Journal, Speicher, Replay |
+| Wissen eines Spielers       | eigene Hand, vom Runner angesehene Karte                           | `PlayerView` und `privatePayload` dieser Seite  |
+| Öffentliches Wissen         | offene Karte, Creditstand, „eine Karte liegt verdeckt in Remote 1“ | `publicPayload`, beide Ansichten                |
+| Öffentliche Wiedererkennung | „dieselbe verdeckte Karte wie vorhin“                              | `PublicInstallationRef`                         |
+| Eigene Schlussfolgerung     | „vermutlich eine Agenda“                                           | Mensch, `BeliefState` der KI                    |
 
 ## Was intern bleibt
 
@@ -45,13 +45,13 @@ ist. Dafür vergibt die Engine eine `PublicInstallationRef` im Format
 `installed-position-v2:<Nummer>`. Einziger Besitzer ist
 [`game/state/public-installation.ts`](../../../packages/engine/src/game/state/public-installation.ts).
 
-| Vorgang | Wirkung auf die Referenz |
-| --- | --- |
-| Karte wird installiert | Am Ende des Übergangs erhält sie die nächste freie Nummer. Mehrere neue Karten folgen der sichtbaren Brettreihenfolge. |
-| Rez, Derez, Marker, Expose, Zugriff ohne Folgen | bleibt |
-| Offen ausgeführte Umordnung | bleibt, weil beide Spieler zusehen |
-| Karte verlässt die Installation | endet in `removeFromAllZones`; eine neue Installation erhält eine neue Nummer |
-| Umordnung, bei der der Runner wegsieht | endet für alle beteiligten verdeckten Karten (`concealInstallationOrder`). Eine einzelne verdeckte Karte bleibt durch Ausschluss erkennbar und behält ihre Referenz. |
+| Vorgang                                         | Wirkung auf die Referenz                                                                                                                                             |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Karte wird installiert                          | Am Ende des Übergangs erhält sie die nächste freie Nummer. Mehrere neue Karten folgen der sichtbaren Brettreihenfolge.                                               |
+| Rez, Derez, Marker, Expose, Zugriff ohne Folgen | bleibt                                                                                                                                                               |
+| Offen ausgeführte Umordnung                     | bleibt, weil beide Spieler zusehen                                                                                                                                   |
+| Karte verlässt die Installation                 | endet in `removeFromAllZones`; eine neue Installation erhält eine neue Nummer                                                                                        |
+| Umordnung, bei der der Runner wegsieht          | endet für alle beteiligten verdeckten Karten (`concealInstallationOrder`). Eine einzelne verdeckte Karte bleibt durch Ausschluss erkennbar und behält ihre Referenz. |
 
 Die Nummer sagt nur, wann eine Installation öffentlich entstand. Sie wird nie
 aus Karte, Definition, früherer Zone oder Zufall berechnet und nicht neu
@@ -109,14 +109,14 @@ dort veröffentlicht die Engine keine Kennung einer verdeckten Karte.
 
 ## Verantwortung der Schichten
 
-| Schicht | Aufgabe |
-| --- | --- |
-| Rules Engine | entscheidet als einzige, wer was weiß. Sie erzeugt Referenzen, Ansichten, Angebote und getrennte öffentliche und private Ereignisdaten. |
-| `concealed-references.ts` | ersetzt in Angeboten und Choices eines Spielers jede Kennung einer für ihn verdeckten Karte durch deren Slot |
-| Server | liefert nur Projektionen der Engine. Ereignisse erkennt er an Nummer und `historyRevision`, nicht am StateHash. |
-| Webclient | zeigt an, was er erhält, und leitet nichts aus Kennungen ab |
-| KI | erhält dieselben Daten wie ein Mensch auf ihrer Seite. `BeliefState` zieht daraus Schlüsse. |
-| Lokale Analyse | `testOnlyGameState`, Checkpoints und Debugansichten dürfen den ganzen Zustand lesen, liefern ihn aber nie an einen Spieler. |
+| Schicht                   | Aufgabe                                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Rules Engine              | entscheidet als einzige, wer was weiß. Sie erzeugt Referenzen, Ansichten, Angebote und getrennte öffentliche und private Ereignisdaten. |
+| `concealed-references.ts` | ersetzt in Angeboten und Choices eines Spielers jede Kennung einer für ihn verdeckten Karte durch deren Slot                            |
+| Server                    | liefert nur Projektionen der Engine. Ereignisse erkennt er an Nummer und `historyRevision`, nicht am StateHash.                         |
+| Webclient                 | zeigt an, was er erhält, und leitet nichts aus Kennungen ab                                                                             |
+| KI                        | erhält dieselben Daten wie ein Mensch auf ihrer Seite. `BeliefState` zieht daraus Schlüsse.                                             |
+| Lokale Analyse            | `testOnlyGameState`, Checkpoints und Debugansichten dürfen den ganzen Zustand lesen, liefern ihn aber nie an einen Spieler.             |
 
 Die Erzeuger verantworten den Inhalt der Ereignisse. Der zusätzliche Scan
 nach verdeckten Kartenkennungen gehört ausschließlich zu den Tests.
@@ -191,13 +191,13 @@ gleich sein. Zwei Dinge sind dabei wichtig:
 - Die Handlung erst nach dem Tausch ausführen. Ein früher berechneter Wert
   stünde sonst unverändert im Verlauf.
 
-| Test | Umfang |
-| --- | --- |
-| `hidden-information-boundary.test.ts` | Paare, Kopien, Lebenszyklus, Expose, Zugriff, Umordnung, Runner-Ressourcen, Wiederholung |
-| `public-installation.test.ts`, `card-instance-id.test.ts`, `concealed-reference-guard.test.ts` | einzelne Verträge |
-| `ai-decision-input-hidden-state.native.test.ts` | KI-Eingaben und Entscheidungen |
-| `multiplayer.test.ts` („whichever card the Corp installs“) | Spielerdaten, Reconnect und Undo im Server |
-| `random-play.test.ts` | jede verdeckte Installation in Zufallspartien |
+| Test                                                                                           | Umfang                                                                                   |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `hidden-information-boundary.test.ts`                                                          | Paare, Kopien, Lebenszyklus, Expose, Zugriff, Umordnung, Runner-Ressourcen, Wiederholung |
+| `public-installation.test.ts`, `card-instance-id.test.ts`, `concealed-reference-guard.test.ts` | einzelne Verträge                                                                        |
+| `ai-decision-input-hidden-state.native.test.ts`                                                | KI-Eingaben und Entscheidungen                                                           |
+| `multiplayer.test.ts` („whichever card the Corp installs“)                                     | Spielerdaten, Reconnect und Undo im Server                                               |
+| `random-play.test.ts`                                                                          | jede verdeckte Installation in Zufallspartien                                            |
 
 ## Serverwechsel auf das neue Ereignisformat
 
@@ -207,14 +207,100 @@ neue Engine erzeugt beim vollständigen Replay andere Ereignisse und
 Zustandshashes. Ein laufendes Spiel lässt sich daher nicht über diesen
 Versionswechsel hinweg zuverlässig fortsetzen.
 
+## Persönlicher Fensterhalt
+
+Die Bedienung verwendet einen einzelnen Knopf mit den Stufen `off`, `normal`
+und `reinforced`. Die [Spielerklärung](../../wiki/Your-first-game.md#window-hold-and-hidden-responses)
+beschreibt die Wirkung. `off` ist der Standard; `normal` erhält den bisherigen
+Browserhalt der KI. Erst `reinforced` verlangt auch ohne weitere legale Aktion
+ein ausdrückliches Passen in den geschützten Fenstern. Pflichtziehen, Zugende
+und Abwurf behalten ihre getrennten Einstellungen. Es gibt keine zusätzliche
+Auswahl für dieselbe Stufe in den Optionen.
+
+### Öffentlicher Anlass und Zuständigkeit
+
+| Fenster                                                                  | Öffentlicher Anlass und Owner                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frühe Runbeginn-Reaktionen einschließlich verdeckter Obfuscated Fortress | Runbeginn; `flow-runtime-bootstrap.ts` öffnet auch eine reine Passauswahl. Der direkte Spend-Cap-Shortcut wird in dieser Stufe nicht verwendet.                                                                                                 |
+| Runbeginn ohne ICE, Glacier und Annäherung an bereits gerezztes ICE      | Runbeginn beziehungsweise Annäherung; `run-core-execution.ts` und `run-rez-window.ts` erhalten das Corp-Angebot.                                                                                                                                |
+| Fort-Passage, Bewegung und Rez vor Zugriff                               | Öffentlicher Run-Ortswechsel; `run-rez-window.ts` trennt Fensterexistenz von der Erzeugung bezahlbarer Aktionen. Auch nach dem letzten Rez bleibt Passen möglich.                                                                               |
+| Dr. Dreff und verwandte Erfolgsinterventionen                            | Erreichen des öffentlich bekannten Triggers einer gerezzten Quelle; `run-access-transition.ts` bietet Verzicht auch ohne geeignetes oder bezahlbares HQ-ICE an. Quellen ohne öffentlich bekannte Identität erzeugen kein eigenes Zusatzfenster. |
+| Runner vor einer Begegnung und Corp-Begegnungsreaktionen                 | Annäherung an gerezztes ICE beziehungsweise laufende Begegnung; die bestehenden Owner bieten auch ohne nutzbare Quelle nur die reguläre Fortsetzung an.                                                                                         |
+| Optionale Runner-Reaktionen vor dem Zugriff                              | Erfolgs-/Vorzugriffsgrenze; das vorhandene `access_start`-Fenster entsteht unabhängig von verdeckten Runner-Ressourcen.                                                                                                                         |
+| HQ, F&E, Nebenforts und Archiv                                           | Tatsächlicher Zugriff; `access-breach-lifecycle.ts` überspringt keine entscheidungslosen Kartentypen und keine Archivkarten. Der Runner bestätigt deren Abschluss.                                                                              |
+| Schaden, Tagaufnahme und Trash installierter Runner-Karten               | Öffentlich anstehendes Ereignis; `prevention-window.ts` erhält bei fehlenden Präventionsmöglichkeiten ein reines Passangebot. Pflichtwirkungen werden dadurch nicht freiwillig.                                                                 |
+
+Kartenspezifische Aktionen bleiben an ihre bestehenden Legalitäts-, Kosten-,
+Ziel- und Choice-Owner gebunden. Eine Auswahl nach dem bewussten Nutzen und
+Aufdecken einer Fähigkeit darf deren tatsächliche Folgen zeigen. Die Stufe
+erfindet weder Fähigkeiten noch zahlbare Alternativen. Sie führt keine
+Wartezeit ein. Der Gegner erhält die normale neutrale Warteansicht, keine
+Quellen, Optionsanzahlen oder Begründungen für ein leeres Angebot.
+
+### Private Einstellung, Wiederaufnahme und Replay
+
+`windowHoldMode` wird in den persönlichen Gameplay-Einstellungen gespeichert:
+im Konto beziehungsweise für Gäste im lokalen Browserspeicher. Der bisherige
+gespeicherte boolesche Fensterhalt wird beim Lesen als `normal` oder `off`
+übernommen und beim nächsten normalen Speichern durch die neue Form ersetzt.
+
+Der Server hält die bestätigten Stufen zusätzlich unter `StoredMatch.windowHoldModes`
+je Seite. Join und `set_window_hold` authentifizieren die eigene Seite und
+bestätigen ausschließlich dieser Verbindung die Einstellung. Das Speichern
+ändert weder Spielversion, Uhr, Journal noch Snapshot. Der Browser wartet vor
+Spielaktionen auf die Bestätigung; währenddessen ist weiteres Umschalten
+gesperrt. Offene Fenster verschwinden durch einen Moduswechsel nicht ohne
+eine ausdrückliche Spielaktion. Die Änderung wirkt bei folgenden Übergängen.
+
+Vor jeder wirklichen Aktion bindet der Server die Ausführungsregel über
+`ApplyActionOptions.reinforcedWindowHold`. Die Engine speichert sie privat
+im Zustand und am Journalereignis, einschließlich des Übergangs zurück zur
+Automatik. Für vollständig automatische Seiten entfällt das Zustandsfeld;
+der Standard erhält seinen bisherigen StateHash. `toPublicEvent` und die
+positiven PlayerView-/Zuschauerprojektionen veröffentlichen das Feld nicht.
+Das Replay verwendet den damaligen Journaleintrag, niemals das heutige Profil.
+Undo stellt den Spielzustand wieder her; die aktuelle persönliche Einstellung
+im Match bleibt bestehen und bindet die nächste Aktion neu.
+
+KI-Seiten bleiben serverseitig automatisch. Die KI-Aufbereitung entfernt die
+menschliche Taktungsregel vor ihren Fakten und Gegenprojektionen; bereits
+materialisierte Choices bleiben bestehen. Die strategischen Eingaben und
+Bewertungen ändern sich dadurch nicht. Neue Simulationen starten mit der
+Automatik. Direkte Engine-Gegenprojektionen verwenden ebenfalls keine
+menschliche Taktung.
+
+Bei verstärktem Halt ist „Restlichen Run automatisch passen“ gesperrt.
+Das Einschalten verwirft auch einen zuvor aktivierten Run-Autopass. Ein späteres
+Zurückschalten aktiviert ihn nicht erneut.
+
+### Nachweise und Grenzen
+
+Die nativen Fälle in `game/window-hold.native.test.ts` vergleichen vollständige
+gegnerische Engine-Ausgaben und nummerierte Angebote bei vertauschten Karten:
+Agenda, mit einem Credit bezahlbare und unbezahlbare Root, Glacier,
+Obfuscated Fortress und unterschiedliche F&E-Kartentypen. Sie prüfen außerdem
+HQ, Archiv, leere Dr.-Dreff-Reaktion, beide Begegnungsseiten und Replay bei
+aktiviertem und wieder deaktiviertem Halt. Bestehende Geheimhaltungs-Zwillinge
+bleiben Teil der gezielten Prüfung. Serverfälle prüfen private Metadaten,
+SQLite-Wiederöffnung, Reconnect und bestätigtes Undo. Webfälle prüfen
+Run-Autopass-Sperre und Profilform; der Firefox-Fall prüft Umschalten,
+Tooltip und Neuladen. Zusätzliche Geheimnisscans gibt es nicht.
+
+Der Schutz gilt jeweils für die Seite, die `reinforced` gewählt hat. Reale
+Aktionen, Aufdeckungen und Folgen bleiben sichtbar. Die Einstellung selbst
+wird nicht veröffentlicht; aus dem Verhalten und der menschlichen Antwortzeit
+können weiterhin Vermutungen entstehen. Für neue optionale Spezialabläufe
+müssen die jeweiligen Owner denselben öffentlichen Triggervertrag einhalten;
+ein nachgelagerter allgemeiner Scan ersetzt dies nicht.
+
 ## Bekannte Grenzen
 
-- **Ablauf der Fenster.** Die Engine öffnet manche Run-Fenster nur, wenn der
+- **Ablauf ohne verstärkten Halt.** Die Engine öffnet manche Run-Fenster nur, wenn der
   Gegner darin handeln kann. Ein Halt verrät dann, dass eine passende verdeckte
   Karte liegt. Betroffen sind vor allem Rez vor dem Zugriff und Karten wie
   Dr. Dreff oder Glacier. Umgekehrt erkennt die Corp bei einem Zugriff auf R&D,
-  ob der Runner eine Wahl hat. Der manuelle Fensterhalt ändert das nicht, weil er
-  nur an geöffneten Fenstern hält.
+  ob der Runner eine Wahl hat. Die Stufen `off` und `normal` erhalten dieses
+  Verhalten. Der verstärkte Halt schützt die oben benannten öffentlichen Anlässe.
 - **Wiedererkennung einer bekannten Karte.** Eine Karte aus HQ oder R&D, die der
   Runner gesehen hat, trägt bei jedem späteren Zugriff dieselbe Kennung. Bei
   mehreren gleichen Kopien erkennt ein veränderter Client damit, ob es dasselbe

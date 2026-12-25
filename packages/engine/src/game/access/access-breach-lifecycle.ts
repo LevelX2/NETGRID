@@ -554,7 +554,13 @@ export function advanceArchivesBreachPastNonDecisionCards(
 ): void {
   const run = host.state.run;
   const breach = run?.breach;
-  if (!run || !breach || breach.serverId !== "archives" || breach.completed)
+  if (
+    !run ||
+    !breach ||
+    breach.serverId !== "archives" ||
+    breach.completed ||
+    holdsEmptyWindows(host.state, "runner")
+  )
     return;
 
   let queue = breach.queue.slice();

@@ -140,29 +140,53 @@ export function PriorityWindowHoldToggle({
   const t = useTranslations("Actions.controls");
   const [tooltipStyle, setTooltipStyle] = useState<CSSProperties | null>(null);
   const controls = useWindowHoldControls();
+  const tooltipId = useId();
+  const tooltipRef = useRef<HTMLSpanElement | null>(null);
+  const anchorRef = useRef<HTMLElement | null>(null);
   const mode = controls?.mode ?? (enabled ? "normal" : "off");
   const tooltipText = t(`windowHoldHelp.${mode}`);
   const label = t("windowHoldCurrent", { mode: t(`windowHoldMode.${mode}`) });
+  const tooltipOpen = tooltipStyle !== null;
+  useLayoutEffect(() => {
+    if (!tooltipOpen || !tooltipRef.current || !anchorRef.current) return;
+    const point = cardActionTooltipPosition(
+      anchorRef.current.getBoundingClientRect(),
+      tooltipRef.current.getBoundingClientRect(),
+      { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight },
+    );
+    setTooltipStyle((style) =>
+      style ? { ...style, left: point.left, top: point.top } : null,
+    );
+  }, [tooltipOpen, tooltipText]);
   const showTooltip = (element: HTMLElement) => {
+    anchorRef.current = element;
     const rect = element.getBoundingClientRect();
     const margin = 10;
-    const width = 276;
+    const width = Math.min(320, window.innerWidth - margin * 2);
     const left = Math.min(
       Math.max(margin, rect.right - width),
       window.innerWidth - width - margin,
     );
     const belowTop = rect.bottom + 8;
     const top =
-      belowTop + 64 < window.innerHeight
+      belowTop + 240 < window.innerHeight
         ? belowTop
-        : Math.max(margin, rect.top - 72);
-    setTooltipStyle({ left, top, width });
+        : Math.max(margin, rect.top - 248);
+    setTooltipStyle({
+      left,
+      top,
+      width,
+      maxHeight: window.innerHeight - margin * 2,
+      overflowY: "auto",
+    });
   };
   const tooltip =
     tooltipStyle && typeof document !== "undefined"
       ? createPortal(
           <span
             className="priorityHoldTooltip"
+            ref={tooltipRef}
+            id={tooltipId}
             role="tooltip"
             style={tooltipStyle}
           >
@@ -179,17 +203,30 @@ export function PriorityWindowHoldToggle({
         type="button"
         aria-label={label}
         aria-pressed={mode !== "off"}
+        aria-disabled={controls?.pending === true}
+        aria-describedby={tooltipStyle ? tooltipId : undefined}
         data-window-hold-mode={mode}
-        onClick={() => controls
-          ? controls.setMode(mode === "off" ? "normal" : mode === "normal" ? "reinforced" : "off")
-          : onToggle(!enabled)}
+        onClick={() => {
+          if (controls?.pending) return;
+          controls
+            ? controls.setMode(
+                mode === "off"
+                  ? "normal"
+                  : mode === "normal"
+                    ? "reinforced"
+                    : "off",
+              )
+            : onToggle(!enabled);
+        }}
         onPointerEnter={(event) => showTooltip(event.currentTarget)}
         onPointerLeave={() => setTooltipStyle(null)}
         onFocus={(event) => showTooltip(event.currentTarget)}
         onBlur={() => setTooltipStyle(null)}
       >
         <Pause size={15} />
-        {mode !== "off" && <span aria-hidden="true">{mode === "reinforced" ? "Ⅱ" : "Ⅰ"}</span>}
+        {mode !== "off" && (
+          <span aria-hidden="true">{mode === "reinforced" ? "Ⅱ" : "Ⅰ"}</span>
+        )}
       </button>
       {tooltip}
     </>

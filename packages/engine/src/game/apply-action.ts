@@ -9,7 +9,11 @@ import {
 import { resumeRunnerDeckHostSwitchChoice } from "./install/runner-deck-host-switch";
 import { advanceRunnerBadPublicityResponse } from "./choices/runner-bad-publicity-prevention";
 import { appendResourceControlDrawReceipts } from "./corp/resource-control-draw";
-import { capturePotentialMurphyProgramPayment, recordCompletedMurphyProgramPayment, resumePaidMurphyProgramChecks } from "../mechanics/murphy-program-markers";
+import {
+  capturePotentialMurphyProgramPayment,
+  recordCompletedMurphyProgramPayment,
+  resumePaidMurphyProgramChecks,
+} from "../mechanics/murphy-program-markers";
 import { resumeCorpProgramInstallMarker } from "./install/corp-program-install-marker";
 import { resumeCorpHqInstallSequence } from "./install/corp-hq-install-sequence";
 import { openNextDamageControlReaction } from "./corp/damage-control-reactions";
@@ -79,7 +83,10 @@ export type ApplyActionCoreHost = {
       playerAction: PlayerAction,
     ) => void;
     afterPerformAction?: (state: GameState, legalAction: LegalAction) => void;
-    afterRunEndCheckpoints?: (state: GameState, legalAction: LegalAction) => boolean;
+    afterRunEndCheckpoints?: (
+      state: GameState,
+      legalAction: LegalAction,
+    ) => boolean;
     afterRunnerDepartureReactions?: (
       state: GameState,
       legalAction: LegalAction,
@@ -285,6 +292,8 @@ function performLegalActionTransition(
   quoteOnly = false,
 ): void {
   const before = next.stateVersion;
+  // Counterfactual rule projections do not simulate a human's pacing policy.
+  if (quoteOnly) delete next.reinforcedWindowHold;
   beginRunnerDepartureJournal(next);
   if (!quoteOnly) beginTrashedProgramReserveJournal(next);
   try {
@@ -293,7 +302,10 @@ function performLegalActionTransition(
     } else {
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
-      const murphyPayment = capturePotentialMurphyProgramPayment(next, legalAction);
+      const murphyPayment = capturePotentialMurphyProgramPayment(
+        next,
+        legalAction,
+      );
       host.actions.performAction(next, legalAction, playerAction);
       recordCompletedMurphyProgramPayment(next, legalAction, murphyPayment);
       const resumedChoice = resolveMaintenanceEntryCreditRewards(
@@ -345,7 +357,10 @@ function performLegalActionTransition(
   // automatically ends the turn. Opening the bound response pauses that
   // existing close in the same way as other pending choices.
   if (!quoteOnly) openTrashedProgramReserveChoice(next, legalAction);
-  if (next.runnerTurnFlags?.runnerEndRunPair && host.actions.afterRunEndCheckpoints) {
+  if (
+    next.runnerTurnFlags?.runnerEndRunPair &&
+    host.actions.afterRunEndCheckpoints
+  ) {
     // An automatic turn close can itself return cards and open end-of-turn
     // reactions. Give the continuation the same departure tracking as an
     // explicit End Turn, separate from the finished run's journal.
@@ -410,8 +425,14 @@ function applyLegalAction(
 
   const previous = withPublicInstallations(state);
   const next = cloneGameStateForAction(previous);
-  if (options.reinforcedWindowHold !== undefined)
-    next.reinforcedWindowHold = { ...options.reinforcedWindowHold };
+  if (options.reinforcedWindowHold !== undefined) {
+    if (
+      options.reinforcedWindowHold.corp ||
+      options.reinforcedWindowHold.runner
+    )
+      next.reinforcedWindowHold = { ...options.reinforcedWindowHold };
+    else delete next.reinforcedWindowHold;
+  }
   const before = state.stateVersion;
 
   try {
@@ -441,7 +462,11 @@ function applyLegalAction(
     playerAction,
   );
   next.eventLog.push(event);
-  if (options.reinforcedWindowHold !== undefined)
+  if (
+    options.reinforcedWindowHold !== undefined &&
+    (previous.reinforcedWindowHold !== undefined ||
+      next.reinforcedWindowHold !== undefined)
+  )
     event.reinforcedWindowHold = { ...options.reinforcedWindowHold };
 
   return {

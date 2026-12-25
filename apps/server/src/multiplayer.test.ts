@@ -18860,3 +18860,142 @@ class ActionDeltaTrackingStorage implements MultiplayerStorage {
     this.order.length = 0;
   }
 }
+
+describe("private three-level window hold", () => {
+  it("keeps independent preferences out of opponent payloads and preserves them over undo and reconnect", async () => {
+    const { service, matchId, corp, runner } = await joinedMatch(
+      "window-hold-private",
+      undefined,
+      { now: () => "2026-12-25T10:00:00Z" },
+    );
+    const opponentBefore = await bootstrap(service, matchId, runner);
+    const spectatorBefore = await service.loadPublicSpectatorView(matchId);
+    expect(spectatorBefore.ok).toBe(true);
+    const original = (await service.loadForTest(matchId))!;
+    expect(
+      await service.setWindowHoldMode({ matchId, ...corp }, "reinforced"),
+    ).toEqual({ matchId, side: "corp", mode: "reinforced" });
+    expect(
+      await service.setWindowHoldMode({ matchId, ...runner }, "normal"),
+    ).toEqual({ matchId, side: "runner", mode: "normal" });
+    expect(await bootstrap(service, matchId, runner)).toEqual(opponentBefore);
+    expect(await service.loadPublicSpectatorView(matchId)).toEqual(spectatorBefore);
+    const afterSetting = (await service.loadForTest(matchId))!;
+    expect(afterSetting.windowHoldModes).toEqual({
+      corp: "reinforced",
+      runner: "normal",
+    });
+    expect(afterSetting.gameState).toEqual(original.gameState);
+    expect(
+      await service.setWindowHoldMode(
+        { matchId, side: "corp", sessionToken: runner.sessionToken },
+        "off",
+      ),
+    ).toEqual({ error: "unauthorized" });
+    const before = await bootstrap(service, matchId, corp);
+    const action = before.playerView.legalActions.find(
+      (a) => a.type === "mandatory_draw",
+    )!;
+    const result = await service.submitAction({
+      matchId,
+      ...corp,
+      actionId: action.actionId,
+      clientKnownStateVersion: before.playerView.stateVersion,
+      clientKnownMatchVersion: before.matchVersion,
+      idempotencyKey: "window-hold-draw",
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw Error(result.error.message);
+    const stored = (await service.loadForTest(matchId))!;
+    expect(stored.gameState.reinforcedWindowHold).toEqual({
+      corp: true,
+      runner: false,
+    });
+    expect(stored.gameState.eventLog.at(-1)?.reinforcedWindowHold).toEqual({
+      corp: true,
+      runner: false,
+    });
+    for (const payload of [result.actorPayload, result.opponentPayload])
+      expect(JSON.stringify(payload)).not.toMatch(
+        /windowHoldModes|reinforcedWindowHold/,
+      );
+    const credit = result.actorPayload.playerView.legalActions.find(
+      (a) => a.type === "gain_credit",
+    )!;
+    const gained = await service.submitAction({
+      matchId,
+      ...corp,
+      actionId: credit.actionId,
+      clientKnownStateVersion: result.actorPayload.playerView.stateVersion,
+      clientKnownMatchVersion: result.actorPayload.matchVersion,
+      idempotencyKey: "window-hold-credit",
+    });
+    expect(gained.ok).toBe(true);
+    if (!gained.ok) throw Error(gained.error.message);
+    await service.setWindowHoldMode({ matchId, ...corp }, "off");
+    const undo = await service.requestUndo({
+      matchId,
+      ...corp,
+      targetEventId: gained.publicEvent!.eventId,
+      clientKnownMatchVersion: gained.actorPayload.matchVersion,
+    });
+    expect(undo.ok).toBe(true);
+    if (!undo.ok) throw Error(undo.error.message);
+    expect(undo.undoRequest).toBeDefined();
+    const requestId = undo.undoRequest!.undoRequestId;
+    const accepted = await service.acceptUndo({
+      matchId,
+      ...runner,
+      undoRequestId: requestId,
+    });
+    expect(accepted.ok).toBe(true);
+    expect((await service.loadForTest(matchId))!.windowHoldModes).toEqual({
+      corp: "off",
+      runner: "normal",
+    });
+    const reconnected = await service.reconnectMatch(matchId, corp);
+    expect("error" in reconnected).toBe(false);
+    expect((await service.loadForTest(matchId))!.windowHoldModes).toEqual({
+      corp: "off",
+      runner: "normal",
+    });
+  });
+
+  it("persists only the private metadata when a SQLite connection load saves the mode", async () => {
+    const dir = await tempStorageDir();
+    const dbPath = join(dir, "netgrid.sqlite"),
+      backupDir = join(dir, "backups");
+    const fixture = await storedMatchFixture("window-hold-sqlite");
+    const storage = new SqliteMatchStorage({ dbPath, backupDir });
+    await storage.save(fixture.record);
+    const service = new MultiplayerService(storage, {
+      tokenSalt: "fixture-window-hold-sqlite",
+    });
+    const before = (await storage.load(fixture.record.match.matchId))!;
+    const result = await service.setWindowHoldMode(
+      {
+        matchId: before.match.matchId,
+        side: "runner",
+        sessionToken: fixture.hostSessionToken,
+      },
+      "reinforced",
+    );
+    expect(result).toEqual({
+      matchId: before.match.matchId,
+      side: "runner",
+      mode: "reinforced",
+    });
+    storage.close?.();
+    const reopened = new SqliteMatchStorage({ dbPath, backupDir });
+    try {
+      const after = (await reopened.load(before.match.matchId))!;
+      expect(after.windowHoldModes).toEqual({ runner: "reinforced" });
+      expect(after.gameState).toEqual(before.gameState);
+      expect(after.match).toEqual(before.match);
+      expect(after.actionReceipts).toEqual(before.actionReceipts);
+      expect(after.stateSnapshots).toEqual(before.stateSnapshots);
+    } finally {
+      reopened.close?.();
+    }
+  });
+});

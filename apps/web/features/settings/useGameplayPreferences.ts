@@ -67,6 +67,15 @@ export function parseGameplayPreferences(raw: string) {
   }
   if (isWindowHoldMode(parsed.windowHoldMode))
     preferences.windowHoldMode = parsed.windowHoldMode;
+  else if (Object.hasOwn(parsed, "windowHoldMode"))
+    throw new TypeError("invalid_window_hold_mode");
+  else if (
+    !Object.hasOwn(parsed, "windowHoldMode") &&
+    typeof parsed.priorityWindowHoldEnabled === "boolean"
+  )
+    preferences.windowHoldMode = parsed.priorityWindowHoldEnabled
+      ? "normal"
+      : "off";
   preferences.resourceStripMode = normalizeResourceStripMode(
     parsed.resourceStripMode,
   );

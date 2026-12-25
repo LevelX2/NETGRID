@@ -184,7 +184,9 @@ export function openMatchConnection(
           side: session.side,
           sessionToken: session.sessionToken,
           stateDeltaVersion: 1,
-          ...(options.windowHoldMode ? { windowHoldMode: options.windowHoldMode } : {}),
+          ...(options.windowHoldMode
+            ? { windowHoldMode: options.windowHoldMode }
+            : {}),
         },
       }),
     );

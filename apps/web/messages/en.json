@@ -2490,7 +2490,11 @@
       "floatHelp": "Move the window anywhere over the board.",
       "move": "Move action window",
       "windowHoldCurrent": "Window hold: {mode}. Click for the next level.",
-      "windowHoldMode": { "off": "Off", "normal": "Normal", "reinforced": "Reinforced" },
+      "windowHoldMode": {
+        "off": "Off",
+        "normal": "Normal",
+        "reinforced": "Reinforced"
+      },
       "windowHoldHelp": {
         "off": "Window hold off: Play proceeds as usual. Windows without an available action are skipped automatically. Click: Normal.",
         "normal": "Normal: Stop automatic AI advancement. Only existing windows are held; this does not conceal whether a hidden response is available. Click: Reinforced.",

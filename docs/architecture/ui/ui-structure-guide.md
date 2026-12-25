@@ -653,15 +653,15 @@ Ergebnisfelder. Bei mehrdeutigen Werten bleiben Einzelangebote erhalten.
 Das Menü, die Liste und das Runfenster verwenden `AmountActions`.
 Die Zielanzeige kommt aus `boardCardActionLabel` mit `amountTarget`.
 
-| Mengenwahl | Kartenbeispiele |
-| --- | --- |
-| Karten oder Hirnschaden gegen Credits | Technologieausverkauf, Her mit dem ’Drine |
-| Tags entfernen | Spurenverwischung, Körper-Upgrade, Danshis Zweitidentität |
-| Credits einlagern oder entnehmen | Geschützte Reserven, Belegschaftskasse |
-| Marker auf einem bestimmten Ziel | Isolierte Partitionen, Notverschaltung, Generalüberholung |
-| Hardware oder zusätzliche Züge | Stromnetzüberlastung, Corporate Guard®-Zeitarbeiter |
+| Mengenwahl                                               | Kartenbeispiele                                                             |
+| -------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Karten oder Hirnschaden gegen Credits                    | Technologieausverkauf, Her mit dem ’Drine                                   |
+| Tags entfernen                                           | Spurenverwischung, Körper-Upgrade, Danshis Zweitidentität                   |
+| Credits einlagern oder entnehmen                         | Geschützte Reserven, Belegschaftskasse                                      |
+| Marker auf einem bestimmten Ziel                         | Isolierte Partitionen, Notverschaltung, Generalüberholung                   |
+| Hardware oder zusätzliche Züge                           | Stromnetzüberlastung, Corporate Guard®-Zeitarbeiter                         |
 | Stärke, Trace-Limit, Marker oder Subroutinen beim Rezzen | Digiconda, Lenkrakete, Deus ex Machina, Torhüter, Essensschlacht, Sandsturm |
-| Stärke gegen Credits und künftige Aktionen | Steter Tropfen |
+| Stärke gegen Credits und künftige Aktionen               | Steter Tropfen                                                              |
 
 Reine numerische Folgefragen wie bei Videorechte und lady@butterfield.bm
 verwenden die vorhandene Frage und die ursprünglichen Options-IDs. Bei
@@ -2070,3 +2070,17 @@ Suchfeldbedienung im Firefox.
 - `features/match-session/match-transport-connection.ts` behält die zuletzt bestätigte Partieversion auch beim Wechsel in die Lobby. Nur eine vollständige Spielansicht kann als Grundlage für Chronik-Deltas dienen. `match-messages.ts` und HTTP-Transitions verwenden die gemeinsame Annahme in `match-session-state.ts`, bevor sie Brett, Lobby, Hinweise oder Wiederherstellungsdaten ändern.
 - `features/actions/useAutomaticActions.ts` bündelt automatisches Passen im gewählten Run, Pflichtziehen, Zugende und Abwerfen. Es verwendet ausschließlich angebotene Aktionen der verbundenen Seite, wartet bei offenen Undo-Anfragen und merkt sich nur erfolgreich übermittelte Aktionen. Die Hauptseite liefert die sichtbaren Dialoge und Effekte, die ein automatisches Zugende blockieren. Eine Zahlungsvorauswahl wird vor dem Absenden gegen Partie, Zug, Run und verfügbare Fähigkeit geprüft.
 - `apps/web/app/globals.css` führt die geordnete Importfolge der fachlichen Stylesheets; die Kaskade bleibt über diese Reihenfolge verbindlich.
+
+## Persönliche Fensterhalttaste
+
+`WindowHoldControls` bindet alle Fensterhalttasten derselben Spielansicht an
+`windowHoldMode`. Es gibt genau einen gespeicherten Wert für Spielfeld,
+schwebendes Aktionsfenster und mobile Leiste. Die Taste zeigt aktuelle Stufe,
+Stufenmarkierung und erklärenden NETGRID-Tooltip; Tastatur und Zeiger verwenden
+dieselbe Folge. Eine ausstehende Bestätigung sperrt weiteres Umschalten und
+Spielaktionen. Der Run-Autopass liest denselben Kontext und bleibt in
+`reinforced` gesperrt. Die automatisierte Ausführung prüft dieselbe Einstellung.
+Der [Engine-Vertrag](../engine/hidden-information-architecture.md#persönlicher-fensterhalt)
+führt die geschützten Fenster und privaten Datenwege; die
+[Spielerklärung](../../wiki/Your-first-game.md#window-hold-and-hidden-responses)
+steht in der Wiki-Quelle.
