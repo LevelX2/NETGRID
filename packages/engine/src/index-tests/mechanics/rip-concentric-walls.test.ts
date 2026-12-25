@@ -12,6 +12,7 @@ import {
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { effectiveIceRunSubroutines } from "../../game/run/effective-ice-run-subroutines";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
 
 it.each([
@@ -34,12 +35,16 @@ it.each([
     expect(
       new Set(original.map((s) => JSON.stringify(s.provenance))).size,
     ).toBe(original.length);
-    expect(
-      getPlayerView(f.encounter, "runner")
-        .servers.find((s) => s.id === "rd")
-        ?.ice.find((ice) => ice.instanceId === f.ice)
-        ?.effectiveRunQuote?.subroutines.map((sub) => sub.id),
-    ).toEqual(original.map((sub) => sub.id));
+    expect(f.encounter.run?.encounteredIceId).toBe(f.ice);
+    const reference = publicInstallationOf(f.encounter, f.ice);
+    expect(reference).not.toBe(f.ice);
+    const visible = getPlayerView(f.encounter, "runner")
+      .servers.find((s) => s.id === "rd")
+      ?.ice.find((ice) => ice.instanceId === reference);
+    expect(visible).toMatchObject({ known: true, definitionId: 1117 });
+    expect(visible?.effectiveRunQuote?.subroutines.map((sub) => sub.id)).toEqual(
+      original.map((sub) => sub.id),
+    );
     let state = f.encounter;
     for (let pump = 0; pump < 2; pump++)
       state = apply(

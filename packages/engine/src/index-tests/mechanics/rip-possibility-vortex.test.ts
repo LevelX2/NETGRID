@@ -15,6 +15,7 @@ import {
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { vortexEncounter } from "../../../../../tests/cards/possibility-vortex/fixture";
 import { removeFromAllZones } from "../../game/state/zone-mutation";
+import { publicInstallationOf } from "../../game/state/public-installation";
 
 it.each(
   [false, true].flatMap((temporary) =>
@@ -51,9 +52,14 @@ it.each(
     const baseChoice = opening.pendingChoice!;
     expect(baseChoice.side).toBe("corp");
     expect(getPlayerView(opening, "runner").pendingChoice).toBeUndefined();
+    const targets = [breaker, secondBreaker];
+    expect(baseChoice.options.map((o) => o.value).sort()).toEqual([...targets].sort());
+    const references = targets.map((id) => publicInstallationOf(opening, id));
+    expect(new Set(references).size).toBe(targets.length);
+    for (const reference of references) expect(targets).not.toContain(reference);
     const visible = getPlayerView(opening, "corp").pendingChoice;
     expect(visible?.options.map((o) => o.value).sort()).toEqual(
-      [breaker, secondBreaker].sort(),
+      [...references].sort(),
     );
     expect(new Set(visible?.options.map((o) => o.label)).size).toBe(1);
     const numbered = buildMatchPlayerOffer(getPlayerView(opening, "corp"));
@@ -61,9 +67,10 @@ it.each(
       (a) => a.type === "resolve_choice",
     )!;
     expect(offer).toBeDefined();
-    for (const target of [breaker, secondBreaker]) {
+    for (const target of targets) {
+      const reference = publicInstallationOf(opening, target);
       const option = numbered.pendingChoice!.options.find(
-        (o) => o.value === target,
+        (o) => o.value === reference,
       )!;
       expect(typeof option.id).toBe("number");
       const binding = bindMatchActionOffer(opening, {
@@ -72,7 +79,7 @@ it.each(
         actionId: offer.actionId,
         clientKnownStateVersion: opening.stateVersion,
         clientKnownMatchVersion: 1,
-        idempotencyKey: "vortex-numbered-" + target,
+        idempotencyKey: "vortex-numbered-" + option.id,
         selectedChoices: {
           choiceId: numbered.pendingChoice!.choiceId,
           selectedOptionIds: [option.id],

@@ -8,6 +8,7 @@ import {
   replayEvents,
 } from "../../index";
 import { bindMatchActionOffer } from "../../game/player-offer";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import {
   apply,
   cardCounterAmount,
@@ -51,8 +52,14 @@ it("charges three credits and removes one chosen public marker without touching 
   );
   expect(actions).toHaveLength(5);
   expect(getPlayerView(state, "runner").legalActions).toHaveLength(0);
+  const firstRef = publicInstallationOf(state, first);
+  const secondRef = publicInstallationOf(state, second);
+  expect(firstRef).not.toBe(first);
+  expect(secondRef).not.toBe(second);
+  expect(firstRef).not.toBe(secondRef);
+  expect(actions.some((a) => a.payload?.singleVirusCounterTargetCardId === secondRef)).toBe(true);
   const target = actions.find(
-    (a) => a.payload?.singleVirusCounterTargetCardId === first,
+    (a) => a.payload?.singleVirusCounterTargetCardId === firstRef,
   )!;
   expect(target.costs).toEqual([{ credits: 3 }]);
   const bound = bindMatchActionOffer(state, {
