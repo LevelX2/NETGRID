@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–6 lokal in `main` · Schritt 7 in Vorbereitung · Auslieferung weiterhin aus Git
+Stand 25.12.2026 · Schritte 1–7 lokal in `main` · Bildpakete veröffentlicht und anonym geprüft · Auslieferung weiterhin aus Git
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -15,8 +15,9 @@ Die [lokale Synchronisierung und Prüfung](card-asset-sync-local.md)
 wurde auf Basis `3b709bb055` unter Windows auf NTFS abgenommen.
 Die [Verbraucheranbindung](card-asset-workspaces.md) ist unter Windows lokal abgenommen,
 einschließlich automatischer Illustrationsentwürfe. Schritt 6 wurde mit
-`9e36c702f8` konfliktfrei nach `main` übernommen. Schritt 7 bereitet die
-getrennte Veröffentlichung vor.
+`9e36c702f8` konfliktfrei nach `main` übernommen. Schritt 7 ist mit
+`c32a7470e8` integriert. Beide Bildbestände sind getrennt veröffentlicht
+und ohne Anmeldung aus leeren Bildspeichern vollständig geprüft.
 
 Für den Spielbetrieb wird ausschließlich die aktuelle Fassung bereitgestellt.
 Die [Regel für Basis und Deltas](../architecture/card-images/netgrid-asset-management.md#größe-und-aufbewahrung)
@@ -352,6 +353,19 @@ Altbilder. Änderungen lassen sich vor jeder Veröffentlichung prüfen.
 
 ### 7. Veröffentlichung getrennt vorbereiten
 
+**Abgeschlossen am 25.12.2026.** Mit ausdrücklicher Betreiberfreigabe wurde
+`LevelX2/NETGRID-Assets` öffentlich angelegt. Die unveränderlichen Releases
+`assets-game-v1` und `assets-production-v1` enthalten die drei unveränderten
+ZIPs und die beiden geprüften Indizes. Alle fünf Dateien wurden vor dem
+Publish aus den Drafts zurückgelesen und vollständig geprüft. Anschließend
+wurden ohne Anmeldung 4.333.370.281 Byte in neue Speicher geladen,
+2.930 Spielbilder und 983 Produktionsbindungen rekonstruiert und offline
+bestätigt. Der Text-Checkout enthielt keine materialisierten Git-Bilder.
+Neue Indizes und Plan sind zusätzlich im privaten OneDrive gesichert und
+cloudbestätigt. Die festen Tags, Index-SHA und Bytezahlen stehen im
+[Veröffentlichungsnachweis](card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand).
+Schritt 8 zur Auslieferungsanbindung steht aus.
+
 **Lokale Vorbereitung vom 25.12.2026.** Auf dem integrierten Stand
 `9e36c702f846df0cdb8b4364aad30bc89360915c` wurden beide Bestände erneut
 mit dem Paketgenerator geprüft. Die 2.930 Spielbindungen und 983
@@ -385,12 +399,12 @@ kein erneuter Cloud-Download durch Freigabe der lokalen Cachekopien erzwungen.
 Der Hash der neuen Sicherungsliste lautet
 `5ba3e67a4d4ce0fc25b23944015a5150d48d132d661e7d79594a9bbe2c76bdce`.
 
-Der GitHub-Metadatenabruf von `LevelX2/NETGRID-Assets` meldete am
-25.12.2026 404. Daraus folgt keine gesicherte Aussage über Existenz
-oder Zugriffsrechte. Eigentümer, Name und Sichtbarkeit sind vor Anlage
-zu bestätigen. Der Auftrag für Dot umfasst Werkzeuge, Dokumentation
-und synthetische Prüfungen der Vorbereitung. Die tatsächliche Anlage,
-der Upload und die Veröffentlichung sind noch nicht freigegeben.
+Vor der Betreiberfreigabe meldete der GitHub-Metadatenabruf von
+`LevelX2/NETGRID-Assets` am 25.12.2026 404. Nach der ausdrücklichen
+Freigabe wurden öffentliches Repository, Kontoeinstellung und konkrete
+Veröffentlichungen tatsächlich angelegt und unabhängig nachgeprüft.
+Die folgenden Arbeitsschritte bleiben die Vorlage für spätere gesondert
+freigegebene Veröffentlichungen.
 
 Der konkrete lokal prüfbare Kandidaten-/Abrufablauf steht im
 [Veröffentlichungs-Runbook](card-asset-publication.md).

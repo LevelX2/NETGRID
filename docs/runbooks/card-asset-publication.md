@@ -7,6 +7,64 @@ für Codex nach den jeweils ausdrücklich erteilten Freigaben dokumentiert.
 Kein Push von NETGRID, kein Auslieferungswechsel, keine CI-/MSI-/Linux-Anbindung,
 kein VPS-Zugriff und keine Git-Bildlöschung in Schritt 7.
 
+## Veröffentlichter und anonym geprüfter Bestand
+
+Der Betreiber hat am 25.12.2026 die Integration von Schritt 7, die öffentliche
+Repositoryanlage, die Veröffentlichung des geprüften Plans, die zusätzliche
+private Indexsicherung und die anonyme Abrufprüfung ausdrücklich freigegeben.
+Der Code ist mit `c32a7470e8` in `main` integriert. Die 39 gezielten lokalen
+Prüfungen bleiben gültig. Das öffentliche Repository ist
+[LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets).
+
+| Bestand           | Festes Release                                                                                      | Bindungen | Assets | Vollständiger Download |
+| ----------------- | --------------------------------------------------------------------------------------------------- | --------: | -----: | ---------------------: |
+| Spielbilder       | [assets-game-v1](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-game-v1)             |     2.930 |      2 |     1.601.608.035 Byte |
+| Produktionsbilder | [assets-production-v1](https://github.com/LevelX2/NETGRID-Assets/releases/tag/assets-production-v1) |       983 |      3 |     2.731.762.246 Byte |
+
+Die unveränderlichen Releases wurden am 25.12.2026 um 11:36:14 beziehungsweise
+11:36:20 UTC veröffentlicht. Beide Tags sind an den Asset-Repository-Commit
+`029b0d659011528339fc4c0d2cf35c6bd3405a0e` gebunden. Die Bildbasis in beiden
+Indizes ist der NETGRID-Commit `9e36c702f846df0cdb8b4364aad30bc89360915c`.
+Die drei ZIP-Dateien wurden unverändert weiterverwendet. Es entstand kein
+neues Bildarchiv. Vor dem Publish wurden alle fünf Assets aus den Drafts
+vollständig zurückgeladen, gehasht und mit dem gemeinsamen ZIP-Prüfer geprüft.
+Beide Release-Attestierungen sind mit `gh release verify` bestätigt.
+
+Die unabhängig bestätigten öffentlichen Indexbindungen sind verbindlich.
+
+| Index                             |  Bytezahl | SHA-256                                                            |
+| --------------------------------- | --------: | ------------------------------------------------------------------ |
+| `assets-game-v1.index.json`       | 2.343.591 | `928eeef4fc28e1bd7655dc5a504ae8954425b0cad51af8e5f6e62af428ce30e9` |
+| `assets-production-v1.index.json` | 1.096.932 | `8aa28581ca80902d9b2e2e658578acb469852d0f2a04ed1d9021e287820be8c0` |
+
+Der freigegebene Veröffentlichungsplan hat SHA-256
+`8194ab24ae17d43b5344271e52ed4da3d8476d037447597ba2c3cfa1d3bdfcc4`.
+Die beiden Indizes und der zugehörige lokale Plan sind mit einer separaten
+Sicherungsliste zusätzlich im privaten OneDrive gesichert. Alle vier Dateien
+sind seit 11:50:44 MEZ als synchronisiert bestätigt. Die Sicherungsliste hat
+SHA-256 `7c26b7a7eed36fe8516315d0ce706e3881f27b4bdc724e9d5c65c2c3d1bc411b`.
+Der Plan selbst wird als lokaler Freigabenachweis geführt und ist kein
+zusätzliches öffentliches Release-Asset.
+
+Der anschließende echte anonyme Abruf ist für beide Bestände bestanden.
+Der Text-Checkout enthielt null materialisierte Git-Bilddateien. Downloads,
+Speicher und Verbraucherauswahlen wurden getrennt und neu angelegt. Der
+Node-Client verwendete keine GitHub-Anmeldung, Betreiber-Tokens oder Browsercookies.
+Er lud insgesamt 4.333.370.281 Byte aus den öffentlichen festen Releases,
+rekonstruierte 2.930 Spiel- und 983 Produktionsbindungen und bestätigte beide
+Bestände anschließend offline. Die Spielprobe erforderte keinen
+Produktionsbezug. Lokale Nachweise liegen unter
+`output/asset-pilot-dot/publication-prep-9e36c702f8/publication-v1/`
+in `draft-verification.json`, `publication-proof.json`,
+`onedrive-proof.json` und `anonymous-proof.json`.
+
+Dieser Nachweis betrifft die Erstveröffentlichung. Für spätere Deltas sind
+vorhandene unveränderliche Archivquellen weiterzuverwenden und nur neue
+Inhalte zu übertragen. Die Auslieferungsanbindung und der inkrementelle
+Veröffentlichungsweg gehören zum folgenden Regelbetrieb. Die Befehle mit
+den bereits belegten v1-Tags unten dokumentieren den ersten Lauf und dürfen
+keine vorhandenen Veröffentlichungen ersetzen.
+
 ## 1. Lokaler, vollständig gebundener Veröffentlichungsplan
 
 Am exakt abgenommenen Software-/Datenstand die vorhandenen Draft-Indizes und
