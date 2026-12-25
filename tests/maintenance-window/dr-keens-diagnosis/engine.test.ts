@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -114,7 +115,8 @@ it("offers and pays a newly possible native multi-break; rejects stale strength 
   expect(strength(ended, f.breaker)).toBe(2);
   expect(strengthChanges(ended).map((e) => e.amount)).toEqual([2, -2]);
   assertReplay(f.before, ended);
-  expect(strength(structuredClone(after), f.breaker, "corp")).toBe(4);
+  expect(after.runner.rig.programs).toContain(f.breaker);
+  expect(strength(structuredClone(after), publicInstallationOf(after, f.breaker), "corp")).toBe(4);
 });
 
 it.each([false, true])(

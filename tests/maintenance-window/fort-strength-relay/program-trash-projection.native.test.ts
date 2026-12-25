@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   fortFixture,
@@ -178,15 +179,21 @@ it("projects hosted program removal with the same recursive leave-play mutation 
     state,
     offered(state, "runner", (a) => a.type === "continue_run"),
   );
+  expect(state.pendingChoice!.options.some(o => o.value === host)).toBe(true);
+  expect(state.cardInstances[child]!.hostedOn).toBe(host);
+  const hostRef = publicInstallationOf(state, host);
+  const childRef = publicInstallationOf(state, child);
+  expect(hostRef).not.toBe(childRef);
   const input = actor(state);
+  expect(input.playerView.opponent.rig!.map(c => c.instanceId)).toEqual(expect.arrayContaining([hostRef, childRef]));
   const option = input.playerView.pendingChoice!.options.find(
-    (o) => o.value === host,
+    (o) => o.value === hostRef,
   )!;
   const quote = option.runnerProgramTrashQuote!;
   expect(quote.status).toBe("complete");
   if (quote.status !== "complete") throw Error("expected complete");
-  expect(quote.runnerRig.map((c) => c.instanceId)).not.toContain(host);
-  expect(quote.runnerRig.map((c) => c.instanceId)).not.toContain(child);
+  expect(quote.runnerRig.map((c) => c.instanceId)).not.toContain(hostRef);
+  expect(quote.runnerRig.map((c) => c.instanceId)).not.toContain(childRef);
   const action = input.legalActions.find((a) => a.type === "resolve_choice")!;
   const result = applyAction(state, {
     matchId: state.matchId,
@@ -200,6 +207,7 @@ it("projects hosted program removal with the same recursive leave-play mutation 
   });
   expect(result.ok).toBe(true);
   if (!result.ok) throw Error(result.error.message);
+  expect(result.state.runner.rig.programs).not.toContain(host);
   expect(result.state.runner.rig.programs).not.toContain(child);
   expect(result.state.runner.memoryUsed).toBeLessThan(state.runner.memoryUsed);
   assertReplay(state, result.state);
