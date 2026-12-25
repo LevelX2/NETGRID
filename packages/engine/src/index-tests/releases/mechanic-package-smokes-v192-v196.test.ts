@@ -1101,25 +1101,35 @@ describe("V1.9.5 Mechanikpaket N", () => {
       "Installierte Wall",
     ]);
     expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
-    const rezzedWallView = getPlayerView(state, "runner")
-      .servers.find((server) => server.id === "r1")
-      ?.ice.find((ice) => ice.instanceId === rezzedWallId);
-    expect(rezzedWallView?.strength).toBe(
-      (CARD_DEFINITIONS_BY_ID[449]?.strength ?? 0) + 1,
-    );
+    const wallCases = [
+      { id: rezzedWallId, definitionId: 449, bonus: 1 },
+      { id: printedWallAsCodeGateId, definitionId: 71, bonus: 0 },
+      { id: printedSentryAsWallId, definitionId: 98, bonus: 1 },
+    ] as const;
     const remoteIce = getPlayerView(state, "runner").servers.find(
       (server) => server.id === "r1",
     )?.ice;
-    expect(
-      remoteIce?.find((ice) => ice.instanceId === printedWallAsCodeGateId)
-        ?.strength,
-    ).toBe(CARD_DEFINITIONS_BY_ID[71]?.strength);
-    expect(
-      remoteIce?.find((ice) => ice.instanceId === printedSentryAsWallId)
-        ?.strength,
-    ).toBe(
-      (CARD_DEFINITIONS_BY_ID[98]?.strength ?? 0) + 1,
-    );
+    const ownerIce = getPlayerView(state, "corp").servers.find(
+      (server) => server.id === "r1",
+    )?.ice;
+    const refs = new Set<string>();
+    for (const { id, definitionId, bonus } of wallCases) {
+      const ref = state.cardInstances[id]?.publicInstallation;
+      if (!ref) throw new Error("Missing installed ICE reference");
+      expect(ref).toMatch(/^installed-position-v2:\d+$/);
+      refs.add(ref);
+      const printedStrength = CARD_DEFINITIONS_BY_ID[definitionId]?.strength;
+      expect(printedStrength).toBeTypeOf("number");
+      const expectedStrength = printedStrength! + bonus;
+      expect(remoteIce?.find((ice) => ice.instanceId === ref)).toMatchObject({
+        definitionId, rezzed: true, strength: expectedStrength,
+      });
+      expect(ownerIce?.find((ice) => ice.instanceId === id)).toMatchObject({
+        definitionId, rezzed: true, strength: expectedStrength,
+      });
+      expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(`"${id}"`);
+    }
+    expect(refs.size).toBe(3);
 
     const beforeChoiceCredits = state.corp.credits;
     const skipped = applyChoices(structuredClone(state), "corp", []);

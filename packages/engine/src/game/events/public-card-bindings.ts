@@ -6,6 +6,7 @@ import { publicCardReferences } from "../view/public-card-references";
 const singleCardFields = [
   "sourceCardId",
   "sourceCardInstanceId",
+  "pumpBreakerId",
   "targetCardId",
   "targetCardInstanceId",
   "traceSourceCardInstanceId",
