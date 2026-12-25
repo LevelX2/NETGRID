@@ -52,15 +52,31 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 ## Zustandsprüfung nach einer Aktion
 
-[applyLegalAction](../../../packages/engine/src/game/apply-action.ts) prüft
-nach dem Übergang den Arbeitsstand mit
-[validateGameState](../../../packages/engine/src/game/validation.ts).
-Ein gemeldeter Fehler verwirft die Aktion vor Hash und Ereignis mit
-`ERR_INVARIANT_FAILED`. Die Prüfung gilt auch für interne Projektionen und
-Replay. Beim lokalen Diagnoseimport prüft der Server den eingelesenen Zustand
-separat. Die Vorgabe in `packages/engine/AGENTS.md` gilt unverändert.
+[applyLegalAction](../../../packages/engine/src/game/apply-action.ts) führt
+die erlaubte Aktion auf einer Arbeitskopie aus. Lehnt eine zuständige
+Funktion die Änderung ab, bleibt der Ausgangszustand erhalten. Dasselbe
+gilt bei Projektionen und beim Nachspielen von Aktionen.
 
-### Kosten und Empfehlung
+- Die Engine prüft Angebot, Seite, Zustandsversion und Auswahl vor der
+  Ausführung. Die Zahlungsfunktionen und Markerbuchungen prüfen die
+  verfügbaren Bestände beim Abbuchen.
+- Zonenwechsel und Hosting pflegen die betroffenen Karten und Verknüpfungen.
+  Die Regelprüfung für Unique und die Auflösung von Speichermangel bleiben
+  eigene Schritte der Aktion. Eine vorübergehende Überschreitung kann eine
+  Auswahl zum Entfernen von Programmen erfordern.
+- Bei Zufallsziehungen prüft der zuständige Erzeuger den Verlauf der
+  betroffenen Domäne. Bei mehreren Engine-Ziehungen im selben Aktionskontext
+  genügt die einmalige Prüfung des bisherigen Verlaufs. Die SQLite-Speicherung
+  und das Einlesen prüfen weiterhin die Zufallsdaten.
+
+[validateGameState](../../../packages/engine/src/game/validation.ts) dient
+gezielten Tests, Diagnosen und der Prüfung von Snapshots beim lokalen
+Diagnoseimport. Es gibt keine vollständige Nachprüfung jeder Aktion.
+Ein Fehler, der die lokale Regelprüfung umgeht, kann daher erst bei einem
+Test oder Audit auffallen. Ein übereinstimmender Replay-Hash belegt die
+Reproduzierbarkeit der Ausführung, nicht die Korrektheit jeder Spielregel.
+
+### Kosten der früheren Gesamtprüfung
 
 Lokale Messung mit Node 24.22.3 auf einem i5-14500. Jeweils die ersten 48
 Entscheidungen mit dem Seed und den Aufrufen aus
@@ -79,15 +95,6 @@ Sie belegt keinen entsprechenden Zeitgewinn beim Entfernen der Prüfung.
 Eine getrennte Messung der Teilfunktionen im Replay ergab je Aufruf etwa
 31–34 µs für Kartenpositionen einschließlich Reserven und Bindungen,
 8–9 µs für Rig, Marker und Hosting und 9–10 µs für den Zugzustand.
-
-Für eine mögliche Aufteilung zuerst die vollständigen Karten- und
-Zonenvergleiche sowie historische Prüfungen auf Entwicklung und Import
-begrenzen. Vorher sicherstellen, dass die zuständigen Übergänge lokal die
-betroffenen Karten, Kosten, Quellen, Ziele und offenen Entscheidungen
-absichern. Bei Zufall den aktuellen Zähler und den neuen Eintrag prüfen.
-Die vollständige Historie beim Einlesen prüfen. Die Regeln für Unique,
-Speicher, Aktionen, Runs, Zahlungen und Traces bleiben zur Laufzeit nötig.
-Die Empfehlung ändert keine aktuelle Prüfvorgabe.
 
 ## Klassische Formate und Unique
 

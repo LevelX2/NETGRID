@@ -32,3 +32,17 @@ export function runnerInstalledProgramMemoryCost(
     );
   return Math.max(0, Math.floor(definitionFor(state, cardId).memoryCost ?? 0));
 }
+
+export function releaseRunnerProgramMemory(
+  state: GameState,
+  cardId: CardInstanceId,
+): void {
+  if (!runnerProgramUsesMemory(state, cardId)) return;
+  const cost = runnerInstalledProgramMemoryCost(state, cardId);
+  if (
+    !Number.isSafeInteger(state.runner.memoryUsed - cost) ||
+    cost > state.runner.memoryUsed
+  )
+    throw new Error("runner_program_memory_release_invalid");
+  state.runner.memoryUsed -= cost;
+}

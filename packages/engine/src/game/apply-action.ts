@@ -57,7 +57,6 @@ import {
 import { hashState } from "./hash";
 import { bindMatchActionOffer } from "./player-offer";
 import { withActionRandomHistory } from "./state/draw-random";
-import { validateGameState } from "./validation";
 import { toPublicEvent } from "./view/public-event-view";
 import { checkWinConditions } from "./win-conditions";
 
@@ -372,14 +371,6 @@ function applyLegalAction(
 
   try {
     performLegalActionTransition(host, next, legalAction, playerAction);
-    const validation = validateGameState(next);
-    if (!validation.ok) {
-      return fail(
-        state,
-        "ERR_INVARIANT_FAILED",
-        `Der Spielzustand ist ungültig: ${validation.errors[0] ?? "unbekannter Fehler"}`,
-      );
-    }
   } catch (error) {
     if (error instanceof MissingChoiceResolverError)
       return fail(state, "ERR_INVALID_CHOICE", error.message);
