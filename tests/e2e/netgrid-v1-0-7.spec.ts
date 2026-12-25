@@ -588,7 +588,10 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await profile.click();
     await expect(open).toHaveText(["Account", "Administration"]);
 
-    await page.getByRole("button", { name: "Abmelden", exact: true }).click();
+    await page
+      .locator(".accountPanel")
+      .getByRole("button", { name: "Abmelden", exact: true })
+      .click();
     await expect(
       page.getByRole("button", { name: "Account", exact: true }),
     ).toBeVisible();

@@ -145,6 +145,8 @@ const styles = [
   )
   .join("\n");
 
+test.use({ timezoneId: "Europe/Berlin" });
+
 for (const [locale, width, internet] of [
   ["de", 1440, false],
   ["fr", 390, true],
