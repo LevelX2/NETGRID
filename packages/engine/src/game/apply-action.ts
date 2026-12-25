@@ -48,7 +48,6 @@ import {
   validateChoiceAction,
 } from "./choices/choice-validation";
 import { buildEvent } from "./events/build-event";
-import { assertNoConcealedCardReference } from "./events/concealed-reference-guard";
 import { findCurrentLegalAction } from "./legal-actions";
 import { cloneGameStateForAction } from "./apply-action-state";
 import {
@@ -409,7 +408,6 @@ function applyLegalAction(
   next.eventLog.push(event);
 
   try {
-    assertNoConcealedCardReference(next, event);
     return {
       ok: true,
       state: next,

@@ -93,14 +93,13 @@ dort veröffentlicht die Engine keine Kennung einer verdeckten Karte.
 | --- | --- |
 | Rules Engine | entscheidet als einzige, wer was weiß. Sie erzeugt Referenzen, Ansichten, Angebote und getrennte öffentliche und private Ereignisdaten. |
 | `concealed-references.ts` | ersetzt in Angeboten und Choices eines Spielers jede Kennung einer für ihn verdeckten Karte durch deren Slot |
-| `concealed-reference-guard.ts` | lehnt einen Übergang ab, dessen öffentliches Ereignis eine verdeckte Karte nennt |
 | Server | liefert nur Projektionen der Engine. Ereignisse erkennt er an Nummer und `historyRevision`, nicht am StateHash. |
 | Webclient | zeigt an, was er erhält, und leitet nichts aus Kennungen ab |
 | KI | erhält dieselben Daten wie ein Mensch auf ihrer Seite. `BeliefState` zieht daraus Schlüsse. |
 | Lokale Analyse | `testOnlyGameState`, Checkpoints und Debugansichten dürfen den ganzen Zustand lesen, liefern ihn aber nie an einen Spieler. |
 
-Der Wächter bricht ab und bereinigt nichts. Schlägt er an, ist der Erzeuger
-des Ereignisses zu korrigieren.
+Die Erzeuger verantworten den Inhalt der Ereignisse. Der zusätzliche Scan
+nach verdeckten Kartenkennungen gehört ausschließlich zu den Tests.
 
 ## Ereignisse nach einem Undo
 
@@ -122,6 +121,22 @@ bestätigte Anzeigen im Browser verwenden dieses Paar.
 5. Ordnet eine Karte verdeckte Karten um, entscheide am Kartentext, ob der
    Gegner zusieht. Nur bei verdeckter Umordnung folgt `concealInstallationOrder`.
 6. Ergänze einen Zwillingstest, wenn die Mechanik verdeckte Karten berührt.
+
+## Audit der Spielersichten
+
+Bei regelmäßigen Audits die Erzeuger und die tatsächlich übertragenen Daten
+für beide Seiten, KI und Zuschauer vergleichen, auch nach Reconnect und Undo.
+Neben Kartenkennungen auch abgeleitete Werte, Angebote und beobachtbare
+Spielpausen berücksichtigen. Gefundene Fehler am Erzeuger korrigieren.
+
+Die bestehenden Zwillingstests prüfen beim Vergleich beider Stellungen
+auch das jeweils letzte Ereignis mit `assertNoConcealedCardReference`.
+Diese Heuristik ergänzt den Vergleich der Spielersichten. Sie braucht
+weder Zufallspartien noch einen Schalter in der Engine.
+
+```powershell
+corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/mechanics/hidden-information-boundary.test.ts src/game/events/concealed-reference-guard.test.ts
+```
 
 ## Zwillingstest
 
