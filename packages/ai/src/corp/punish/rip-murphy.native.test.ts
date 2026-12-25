@@ -1,4 +1,5 @@
-import { applyAction, getLegalActions, hashState, replayEvents } from "@netgrid/engine";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
+import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { DEMO_DECKS, type GameState, type Side } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import { applyChoice, cardCounterAmount, setCardCounterForTest } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -44,15 +45,18 @@ function decide(state: GameState, side: Side) {
 }
 it("binds the Corp's more valuable offered breaker and executes that exact assignment", () => {
   const f = murphyAccessFixture();
-  const choice = f.offered.pendingChoice!;
+  const choice = getPlayerView(f.offered, "corp").pendingChoice!;
+  const preferred = publicInstallationOf(f.offered, f.breakers[0]!);
+  const alternative = publicInstallationOf(f.offered, f.breakers[1]!);
+  expect(preferred).not.toBe(alternative);
   const selected = decide(f.offered, "corp");
   expect(selected.action.type).toBe("resolve_choice");
   expect(selected.result.selectedChoices).toMatchObject({
     choiceId: choice.choiceId,
-    selectedOptionIds: [choice.options.find(o => o.value === f.breakers[0])!.id],
+    selectedOptionIds: [choice.options.find(o => o.value === preferred)!.id],
   });
   expect(cardCounterAmount(selected.next, f.breakers[0]!, "murphy")).toBe(1);
-  const other = applyChoice(f.offered, "corp", choice.options.find(o => o.value === f.breakers[1])!.id);
+  const other = applyChoice(f.offered, "corp", choice.options.find(o => o.value === alternative)!.id);
   expect(cardCounterAmount(other, f.breakers[1]!, "murphy")).toBe(1);
   expect(cardCounterAmount(other, f.breakers[0]!, "murphy")).toBe(0);
 });
