@@ -8351,6 +8351,10 @@ aktueller Plan-Step gebunden. Die Zugprojektion verwendet die ausgewählte
 Zahlung und endet an der folgenden Betrachtungs-/Engine-Grenze. Der
 Choice-Resolver überträgt nur die bereits bewerteten Optionen. Der reale
 Runparent bleibt durch beide Betrachtungen und die folgende Bewegung erhalten.
+Die Betrachtung liest die vollständig gebundene öffentliche Quelle mit dem
+gemeinsamen Parser, einschließlich des Doppelpunktformats installierter Ziele.
+Ziel, eigene Quelle, Definition, Scope und aktuelle Version müssen exakt zum
+gewählten Step passen; zusätzliche oder fremde Bindungen scheitern sichtbar.
 Die nativen Run-Event-Tests prüfen Lichtbogenlampe 679 im Front-Money-Run mit
 Preis eins (bezahlen), Preis vier bei vier Credits (verzichten), bekannter
 Information (verzichten), tatsächlicher teurer Engine-Zahlung und Replay.

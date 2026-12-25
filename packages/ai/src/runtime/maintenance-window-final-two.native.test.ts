@@ -17,6 +17,7 @@ import {
 import type { GameState } from "@netgrid/shared";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { releaseAiMatchRuntime } from "./match-runtime-memory";
 import { runnerDeck as baseRunnerDeck } from "../../../../tests/maintenance-window/paid-stress-test/fixture";
 import { CARD_DEFINITIONS_BY_ID } from "../../../engine/src/card-definitions";
@@ -189,9 +190,11 @@ it.each([
     expect(state.run?.badPublicityCredits ?? 0).toBe(badPublicity);
     const before = structuredClone(state),
       r = decide(state);
-    const innerQuote = r.input.playerView.servers
+    const visibleInner = r.input.playerView.servers
       .find((s) => s.id === "r1")!
-      .ice.find((card) => card.instanceId === inner)!.effectiveRunQuote!;
+      .ice.find((card) => card.instanceId === publicInstallationOf(state, inner))!;
+    expect(visibleInner.definitionId).toBe(642);
+    const innerQuote = visibleInner.effectiveRunQuote!;
     expect(
       innerQuote.subroutines.map((s) => ({ type: s.type, amount: s.amount })),
     ).toEqual([{ type: "end_the_run_unless_runner_pays", amount: 2 }]);

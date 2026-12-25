@@ -7,7 +7,8 @@ import {
 } from "../plans/resident-plan-portfolio-memory";
 import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
 import { successfulRunTagTollSelection } from "../runner/run-window/successful-run-tag-toll";
-import { getLegalActions } from "../../../engine/src/index";
+import { getLegalActions, getPlayerView } from "../../../engine/src/index";
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import type { GameState } from "../../../shared/src/index";
 import {
   fixture,
@@ -224,9 +225,15 @@ it.each([
         const quoted = i.playerView.pendingChoice!.options.find(
           (o) => o.id === "pay",
         )!.runnerRunPaymentQuote!;
+        const nativeSource = state.pendingChoice.sourceCardInstanceId!;
+        const nativeRun = state.run!.runId;
+        expect(f.sources).toContain(nativeSource);
+        expect(state.pendingChoice.choiceId).toBe(`successful_run.tag_toll:${nativeRun}:${nativeSource}`);
+        const visibleChoiceId = `successful_run.tag_toll:${nativeRun}:${publicInstallationOf(state, nativeSource)}`;
+        expect(i.playerView.pendingChoice?.choiceId).toBe(visibleChoiceId);
         expect(quoted).toMatchObject({
           amount: 2,
-          choiceId: state.pendingChoice.choiceId,
+          choiceId: visibleChoiceId,
           stateVersion: state.stateVersion,
         });
         if (!quoted.complete)
@@ -409,7 +416,19 @@ it("resumes a second distinct toll after a disposable prevention interrupts the 
         expect(debug.leafExecutorInstanceId).toBe(preventionExecutor);
       }
     }
+    const tollChoice = state.pendingChoice?.source === "successful_run.tag_toll"
+      ? state.pendingChoice : undefined;
+    const visibleChoice = i.playerView.pendingChoice?.choiceId;
     state = apply(state, action, decision.selectedChoices);
+    if (tollChoice) {
+      expect(visibleChoice).toBeDefined();
+      const nativeSource = tollChoice.sourceCardInstanceId!;
+      expect(visibleChoice).not.toContain(nativeSource);
+      expect(state.eventLog.at(-1)?.publicPayload.choiceId).toBe(visibleChoice);
+      for (const side of ["runner", "corp"] as const) {
+        expect(getPlayerView(state, side).publicEvents.at(-1)?.publicPayload.choiceId).toBe(visibleChoice);
+      }
+    }
   }
   expect(new Set(tolls).size).toBe(2);
   expect(selections).toEqual([["take_tag"], ["pay"]]);

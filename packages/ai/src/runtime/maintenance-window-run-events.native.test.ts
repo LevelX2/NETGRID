@@ -238,7 +238,25 @@ it("retains the real income-run plan through paid run-start exposure and both ex
   state = execute(state, expose);
   expect(state.cardInstances[f.id]!.maintenance).toBe(true);
   for (let n = 0; n < 2; n++) {
-    const review = chooseAiAction(input(state));
+    const reviewInput = input(state);
+    const reviewSource = reviewInput.playerView.pendingChoice!.source!;
+    expect(reviewSource).toMatch(/installed-position-v2:\d+/);
+    const definition = state.cardInstances[f.id]!.definitionId;
+    const invalidSources = [
+      `${reviewSource}:unexpected`,
+      reviewSource.replace(`:${f.id}:`, ":foreign_source:"),
+      reviewSource.replace(/:\d+$/, `:${state.stateVersion - 1}`),
+      reviewSource.replace(/installed-position-v2:\d+/, "installed-position-v2:999999"),
+      reviewSource.replace(`:${definition}:any_installed:`, `:${definition + 1}:any_installed:`),
+      reviewSource.replace(":any_installed:", ":inside_data_fort:"),
+    ];
+    expect(new Set([reviewSource, ...invalidSources]).size).toBe(7);
+    for (const invalidSource of invalidSources) {
+      const invalid = structuredClone(reviewInput);
+      invalid.playerView.pendingChoice!.source = invalidSource as typeof reviewSource;
+      expect(() => chooseAiAction(invalid)).toThrow("run_start_exposure_review_origin_invalid");
+    }
+    const review = chooseAiAction(reviewInput);
     expect(review.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
       root,
     );
