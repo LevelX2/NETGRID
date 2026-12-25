@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -389,10 +390,11 @@ it("keeps Iris' paid four-credit effect after the source enters maintenance", ()
   expect(after.runner.credits).toBe(1);
   expect(after.run).toBeDefined();
   expect(after.pendingChoice).toBeUndefined();
+  expect(after.corp.servers.find(server => server.id === "rd")!.ice).toContain(source);
   expect(
     getPlayerView(after, "runner")
       .servers.find((server) => server.id === "rd")!
-      .ice.find((ice) => ice.instanceId === source)!.effectiveRunQuote
+      .ice.find((ice) => ice.instanceId === publicInstallationOf(after, source))!.effectiveRunQuote
       ?.subroutines,
   ).toEqual([]);
   expect(validateGameState(after)).toEqual({ ok: true, errors: [] });

@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import {
   DEMO_DECKS,
@@ -269,22 +270,24 @@ it("cannot reuse the actual exhausted Omnitech counter display on the following 
   const f = omnitechFrame(),
     rig = f.input.playerView.opponent.rig!;
   expect(printedModeTraceResponsesMatchView(f.input, f.q)).toBe(true);
-  const before = rig.find((card) => card.instanceId === f.support)!;
+  expect(f.state.runner.rig.hardware).toContain(f.support);
+  const supportRef = publicInstallationOf(f.state, f.support);
+  const before = rig.find((card) => card.instanceId === supportRef)!;
   expect(before.known).toBe(true);
   expect(before.counters?.bit).toBe(2);
   expect(visibleRunnerRunPathCreditBudgetForRig(rig).icebreakerCredits).toBe(2);
   expect(f.reply.remainingTraceCreditSources).toContainEqual({
-    sourceCardInstanceId: f.support,
+    sourceCardInstanceId: supportRef,
     counter: "bit",
     amount: 0,
   });
   const after = runnerRigAfterModeResponse(rig, f.reply);
   expect(
-    after.find((card) => card.instanceId === f.support)!.counters?.bit ?? 0,
+    after.find((card) => card.instanceId === supportRef)!.counters?.bit ?? 0,
   ).toBe(0);
   expect(
     after
-      .find((card) => card.instanceId === f.support)!
+      .find((card) => card.instanceId === supportRef)!
       .counterDisplays!.find((display) => display.counterType === "bit")!
       .amount,
   ).toBe(0);

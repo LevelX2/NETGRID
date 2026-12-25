@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import {
   CARD_DEFINITIONS_BY_ID,
@@ -52,10 +53,11 @@ it.each([
     const rezzed = apply(state, action);
     expect(rezzed.corp.credits).toBe(state.corp.credits - rez);
     expect(rezzed.corp.clicks).toBe(state.corp.clicks);
+    expect(rezzed.corp.servers.find(s => s.id === "rd")!.ice).toContain(iceId);
     expect(
       getPlayerView(rezzed, "runner")
         .servers.find((s) => s.id === "rd")!
-        .ice.find((c) => c.instanceId === iceId),
+        .ice.find((c) => c.instanceId === publicInstallationOf(rezzed, iceId)),
     ).toMatchObject({ known: true, definitionId: id, strength });
     replay(state, rezzed);
   },

@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { afterEach, expect, it } from "vitest";
 import {
   getLegalActions,
@@ -687,11 +688,13 @@ function resourceTraceBoard(lastClick: boolean, existingTag = false) {
   expect(initial.runner.credits).toBe(6);
   expect(initial.runner.clicks).toBe(lastClick ? 0 : 2);
   expect(input.playerView.own.gripOrHq).toEqual([]);
+  const resource = f.installed["625"]!;
+  expect(initial.runner.rig.resources).toContain(resource);
   expect(
     input.playerView.opponent.rig?.find(
-      (card) => card.instanceId === f.installed["625"],
-    )?.known,
-  ).toBe(true);
+      (card) => card.instanceId === publicInstallationOf(initial, resource),
+    ),
+  ).toMatchObject({known: true, definitionId: 625});
   const trace = input.playerView.pendingChoice!.options.find(
     (option) => option.id === "maintenance",
   )!.subroutineModeQuote!.outcomeQuote!.trace!;
