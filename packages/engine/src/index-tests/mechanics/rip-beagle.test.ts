@@ -12,10 +12,23 @@ it.each([
   (first, second, bid, success) => {
     const f = beagleTrace(first, second, bid);
     expect(f.encounter.corp.credits).toBe(f.before.corp.credits);
+    const installation = f.encounter.cardInstances[f.ice]!.publicInstallation;
+    expect(installation).toMatch(/^installed-position-v2:\d+$/);
     for (const side of ["corp", "runner"] as const) {
-      const quote = getPlayerView(f.encounter, side)
-        .servers.find((s) => s.id === "rd")
-        ?.ice.find((c) => c.instanceId === f.ice)?.effectiveRunQuote;
+      const ref = side === "corp" ? f.ice : installation;
+      const view = getPlayerView(f.encounter, side);
+      const ice = view.servers
+        .find((s) => s.id === "rd")!
+        .ice.find((c) => c.instanceId === ref);
+      expect(ice).toMatchObject({
+        known: true,
+        definitionId: 1115,
+        effectiveRunQuote: { iceInstanceId: ref },
+      });
+      expect(view.run?.encounteredIce?.instanceId).toBe(ref);
+      if (side === "runner")
+        expect(JSON.stringify(view)).not.toContain(JSON.stringify(f.ice));
+      const quote = ice?.effectiveRunQuote;
       expect(quote?.subroutines[0]).toMatchObject({
         type: "initiate_trace",
         traceLimit: first + second,

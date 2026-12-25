@@ -74,10 +74,27 @@ it.each([false, true])(
   (rezzed) => {
     const { state, breaker, source } = simonGravesSetup(rezzed);
     expect(state.corp.credits).toBe(rezzed ? 2 : 7);
-    const before = getPlayerView(state, "runner")
-      .servers.find((s) => s.id === "r1")
-      ?.root.find((c) => c.instanceId === source);
+    const position = state.corp.servers
+      .find((s) => s.id === "r1")!
+      .root.indexOf(source);
+    expect(position).toBeGreaterThanOrEqual(0);
+    const sourceRef = state.cardInstances[source]!.publicInstallation;
+    expect(sourceRef).toMatch(/^installed-position-v2:\d+$/);
+    const runnerView = getPlayerView(state, "runner");
+    const before = runnerView.servers.find((s) => s.id === "r1")!.root[
+      position
+    ];
+    expect(before).toMatchObject({
+      instanceId: rezzed ? sourceRef : `hr1.r${position.toString(36)}`,
+      known: rezzed,
+    });
     expect(before?.definitionId).toBe(rezzed ? 1177 : undefined);
+    expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(source));
+    expect(
+      getPlayerView(state, "corp").servers.find((s) => s.id === "r1")!.root[
+        position
+      ],
+    ).toMatchObject({ instanceId: source, definitionId: 1177, known: true });
     const next = startRdAccess(state, "r1");
     expect(cardCounterAmount(next, breaker, "rip")).toBe(rezzed ? 1 : 0);
     for (const side of ["corp", "runner"] as const) {
@@ -126,10 +143,20 @@ it.each([false, true])(
         "corp",
         (a) => a.type === "rez_ice" && a.source === id,
       );
-      return getPlayerView(next, "runner")
-        .servers.flatMap((server) => server.ice)
-        .find((card) => card.instanceId === id)?.effectiveRunQuote
-        ?.encounterStrength;
+      const iceRef = next.cardInstances[id]!.publicInstallation;
+      expect(iceRef).toMatch(/^installed-position-v2:\d+$/);
+      const serverId = id === ripIce ? "rd" : "hq";
+      const runnerView = getPlayerView(next, "runner");
+      const card = runnerView.servers
+        .find((server) => server.id === serverId)!
+        .ice.find((card) => card.instanceId === iceRef);
+      expect(card).toMatchObject({
+        known: true,
+        definitionId: id === ripIce ? 1116 : 1133,
+        effectiveRunQuote: { iceInstanceId: iceRef },
+      });
+      expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(id));
+      return card?.effectiveRunQuote?.encounterStrength;
     };
     expect(currentStrength(ripIce)).toBe(rezzed ? 1 : 0);
     expect(currentStrength(regularIce)).toBe(6);

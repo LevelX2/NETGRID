@@ -35,10 +35,23 @@ it("Wall of Electrons consumes one seeded W6 draw and ends the run only when the
       f.ice,
       0,
     ]);
+    const installation = f.encounter.cardInstances[f.ice]!.publicInstallation;
+    expect(installation).toMatch(/^installed-position-v2:\d+$/);
     for (const side of ["corp", "runner"] as const) {
-      const quote = getPlayerView(f.encounter, side)
-        .servers.find((s) => s.id === "rd")
-        ?.ice.find((c) => c.instanceId === f.ice)?.effectiveRunQuote;
+      const ref = side === "corp" ? f.ice : installation;
+      const view = getPlayerView(f.encounter, side);
+      const ice = view.servers
+        .find((s) => s.id === "rd")!
+        .ice.find((c) => c.instanceId === ref);
+      expect(ice).toMatchObject({
+        known: true,
+        definitionId: 1144,
+        effectiveRunQuote: { iceInstanceId: ref },
+      });
+      expect(view.run?.encounteredIce?.instanceId).toBe(ref);
+      if (side === "runner")
+        expect(JSON.stringify(view)).not.toContain(JSON.stringify(f.ice));
+      const quote = ice?.effectiveRunQuote;
       expect(quote?.subroutines[0]?.randomEndRunSuccesses).toBe(
         Math.max(0, Math.min(6, threshold - 1)),
       );
