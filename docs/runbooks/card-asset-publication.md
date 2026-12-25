@@ -1,0 +1,347 @@
+# Kartenbildpakete zur getrennten Veröffentlichung vorbereiten (Schritt 7)
+
+Dieser Ablauf ist **keine Veröffentlichungsfreigabe**. Dot/Codex dürfen
+die lokale Vorbereitung und synthetische Abrufprüfung durchführen. Die
+nachstehenden Konto-, Upload- und Veröffentlichungsschritte sind ausschließlich
+für Codex nach den jeweils ausdrücklich erteilten Freigaben dokumentiert.
+Kein Push von NETGRID, kein Auslieferungswechsel, keine CI-/MSI-/Linux-Anbindung,
+kein VPS-Zugriff und keine Git-Bildlöschung in Schritt 7.
+
+## 1. Lokaler, vollständig gebundener Veröffentlichungsplan
+
+Am exakt abgenommenen Software-/Datenstand die vorhandenen Draft-Indizes und
+Originalarchive aus dem [Paketbau](card-asset-packages.md) sowie dem
+[Produktionsbestand](card-asset-sync-local.md) einschließlich lokaler
+Vorgängerbindungen prüfen. Die bereits bestätigten Quell-SHA-256-Werte
+verwenden, nicht aus einem unbekannten Index selbst einen neuen Vertrauensanker
+machen. Private Originale und Rücksicherungsnachweis verbleiben ausschließlich
+bei Codex. Keine Scans, IMG07, Maintenance-Importe, Datenbanken, Kontodaten oder
+Schlüssel in Auswahlliste oder Veröffentlichung.
+
+Die konkrete Tag-Wahl ist Teil der späteren Freigabe. Beispiel für zwei
+getrennte erste Stände (Tags dürfen noch nicht belegt sein):
+
+```powershell
+$Repo = 'LevelX2/NETGRID-Assets'
+$Basis = '9e36c702f846df0cdb8b4364aad30bc89360915c' # Nur wenn genau dieser Stand noch freigegeben ist
+$GameTag = 'assets-game-v1'
+$ProductionTag = 'assets-production-v1'
+# Vorher bestätigte Pfade und Hashes, nicht aus unkontrollierten Dateien ableiten:
+# $GameDraft, $GameDraftSha, $ProductionDraft, $ProductionDraftSha
+$PlanDir = Join-Path (Get-Location) 'output/publication-v1'
+corepack pnpm assets:prepare-publication --root (Get-Location).Path --basis $Basis --game-index $GameDraft --game-index-sha256 $GameDraftSha --game-tag $GameTag --production-index $ProductionDraft --production-index-sha256 $ProductionDraftSha --production-tag $ProductionTag --out $PlanDir
+if ($LASTEXITCODE -ne 0) { throw 'Veröffentlichungsplan nicht erstellt' }
+$PlanFile = Join-Path $PlanDir 'publication-plan.json'
+$Plan = Get-Content -Raw $PlanFile | ConvertFrom-Json
+Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256
+```
+
+Der lokale Plan (`status: local-only`) bindet je Bestand den neuen festen
+Tag, alten Draft-Index, Bezugskandidaten, dessen gemessenen Hash und Bytezahl,
+aktuelle Bindungen, Assetanzahl einschließlich Index, Downloadgröße sowie
+die vollständige Archivliste und ursprüngliche Archivtags. Die beiden
+Bezugskandidaten heißen `<Tag>.index.json` und haben den Status
+`release-candidate`. Sie sind **noch keine** veröffentlichten Quellen.
+Alle ZIP-Bytes bleiben unverändert. `assets` benennt je geplantem ZIP dessen
+`sourceArchiveName`, neuen Namen, SHA-256, Bytezahl und enthaltene Hashes.
+Umbenennung und neuer Softwarestand allein erzeugen kein neues ZIP. Alte
+gebundene Inhalts-Hashes können in den wiederverwendeten Archiveinträgen
+verbleiben; nur aktuelle Bindungen werden rekonstruiert. Der Plan benennt
+diese zusätzlichen historischen Hashes und ausgelassene, nicht mehr
+benötigte Gesamtarchive. Historische Inhalte in verbleibenden unveränderten
+ZIPs müssen ebenfalls ausdrücklich für die konkrete Liste freigegeben sein.
+Ein vollständig nicht mehr benötigtes Archiv wird nicht veröffentlicht.
+
+Für die geplante erste Veröffentlichung sind am 25.12.2026 lokal
+2.930 Spielbindungen, 983 Produktionsbindungen und drei wiederverwendbare
+ZIPs dokumentiert: 1.599.264.444 Byte Spiel, 2.147.385.605 und 583.279.709 Byte
+Produktion. Die tatsächliche neue Liste mit **beiden** Index-SHA/-Bytezahlen
+muss Codex auf dem angeforderten aktuellen Stand erzeugen und prüfen.
+[GitHub dokumentiert](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas)
+je Release maximal 1.000 Assets und jede Datei strikt kleiner als 2 GiB;
+der Index zählt ebenfalls.
+
+## 2. Konto- und Dateifreigaben vor jeder externen Änderung
+
+1. Eigentümer `LevelX2`, Repositoryname `NETGRID-Assets` und Sichtbarkeit
+   **public** ausdrücklich bestätigen. Ein früher beobachtetes 404 belegt
+   weder eindeutig fehlendes Repository noch fehlende Rechte.
+2. Bestehendes Repository zuerst lesend prüfen. Nur falls die bestätigte
+   Anlage wirklich erforderlich und freigegeben ist, leeres öffentliches
+   Asset-Repository mit minimalem README initialisieren; niemals NETGRID
+   oder private Daten spiegeln. Betreiber benötigt die entsprechenden
+   Organisations-/Anlagerechte.
+3. Unveränderliche Releases einschalten **vor** erster Veröffentlichung.
+   Admin-Schreibrecht für die Einstellung und Admin-Leserecht für die
+   Rückprüfung; Release-Erstellung/Asset-Upload/Veröffentlichung benötigen
+   Schreibrecht auf das Zielrepository (fine-grained REST Contents write).
+   Keine Zugangsdaten in Befehlen, Dateien oder Nachweisen. Die aktive
+   Betreiberanmeldung verwendet Codex ausschließlich in dieser Kontophase.
+4. Eine separate Freigabe bindet die Veröffentlichung konkret an
+   Plan-SHA, Repository, beide Tags, Index-SHA/-Größe, Asset-Namen,
+   -Größen und -Hashes sowie ausgeschlossene Daten. Fehlt Freigabe oder
+   private Sicherungs-/Rücksicherungsnachweis: anhalten.
+
+**Nur zur späteren freigegebenen Ausführung**, nicht Teil eines lokalen Tests:
+
+```powershell
+gh api "repos/$Repo" --jq '{full_name,private,visibility,default_branch,permissions}'
+# Ausschließlich bei bestätigter Neuanlage, wenn nötig:
+# gh repo create $Repo --public --add-readme
+# Anschließend erneut die obige Repository-Metadatenabfrage ausführen.
+# Nur nach freigegebener Einstellungsänderung:
+gh api --method PUT "repos/$Repo/immutable-releases" -H 'X-GitHub-Api-Version: 2026-03-10'
+if ($LASTEXITCODE -ne 0) { throw 'Immutability nicht aktiviert' }
+gh api "repos/$Repo/immutable-releases" -H 'X-GitHub-Api-Version: 2026-03-10'
+# Muss HTTP 200 und enabled:true ergeben; 404 ist kein gültiger Nachweis.
+```
+
+Alternativ im Repository unter Settings, Releases, Enable release immutability
+aktivieren und die Einstellung erneut prüfen. Maßgebliche originale Dokumentation:
+[Preventing changes to your releases](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes),
+[REST repository endpoints](https://docs.github.com/en/rest/repos/repos) und
+[Immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases).
+Die Unveränderlichkeit fixiert die veröffentlichten Assets und ihren Tag,
+nicht etwa die Release-Beschreibung. Ein öffentliches Release ist keine
+private Sicherung.
+
+## 3. Je Bestand eigenen Draft anlegen und vollständig nachprüfen
+
+Der Ablauf gilt nacheinander separat für `game` und `production`. Beispiel
+PowerShell (Dateipfade sind ausdrücklich lokale, bereits bestätigte Quellen).
+Den tatsächlichen HEAD des Asset-Repositorys über dessen bestätigten
+Default-Branch lesend bestimmen. Nicht den NETGRID-Basiscommit als Tagziel in
+einem anderen Repository verwenden. Die NETGRID-Basis steht im Index.
+
+```powershell
+$RepoInfo = gh api "repos/$Repo" | ConvertFrom-Json
+if ($RepoInfo.full_name -ne $Repo -or $RepoInfo.private -or $RepoInfo.visibility -ne 'public') { throw 'Repository nicht bestätigt' }
+$AssetHead = gh api "repos/$Repo/commits/$($RepoInfo.default_branch)" --jq '.sha'
+if ($LASTEXITCODE -ne 0 -or $AssetHead -notmatch '^[a-f0-9]{40}$') { throw 'Tagziel nicht bestätigt' }
+
+# Für jeden Bestand einmal; kein automatischer Wechsel zu einem anderen Tag:
+$Release = $Plan.releases | Where-Object kind -eq 'game'
+$Tag = $Release.releaseTag
+# Produktionsrunde: Where-Object kind -eq 'production'; eigenen Quellordner wählen.
+# $DraftArchiveDir = bestätigtes Verzeichnis des jeweiligen alten Draft-Index
+# $UploadDir, $ReadbackDir = neue, leere, getrennte lokale Verzeichnisse
+New-Item -ItemType Directory $UploadDir, $ReadbackDir -ErrorAction Stop | Out-Null
+if (@(Get-ChildItem -Force $UploadDir).Count -ne 0 -or @(Get-ChildItem -Force $ReadbackDir).Count -ne 0) { throw 'Verzeichnisse nicht leer' }
+function Assert-Asset($File, $Entry) {
+  $Actual = Get-Item -LiteralPath $File -ErrorAction Stop
+  if ($Actual.Length -ne $Entry.byteSize -or $Actual.Length -ge 2147483648) { throw "Größe falsch: $($Entry.name)" }
+  if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Entry.sha256) { throw "SHA falsch: $($Entry.name)" }
+}
+
+# Binärbytes unverändert in separatem Verzeichnis mit neu gebundenem Namen:
+foreach ($Entry in $Release.assets) {
+  $Original = Join-Path $DraftArchiveDir $Entry.sourceArchiveName
+  Assert-Asset $Original $Entry
+  $File = Join-Path $UploadDir $Entry.name
+  Copy-Item -LiteralPath $Original -Destination $File -ErrorAction Stop
+  Assert-Asset $File $Entry
+}
+$IndexFile = Join-Path $PlanDir $Release.index.name
+Assert-Asset $IndexFile $Release.index
+Copy-Item -LiteralPath $IndexFile -Destination (Join-Path $UploadDir $Release.index.name) -ErrorAction Stop
+$Entries = @($Release.index) + @($Release.assets)
+if ($Entries.Count -gt 1000) { throw 'Zu viele Release-Assets' }
+
+# Zunächst lesend: bei bestätigtem Repo und Schreibrecht müssen beide
+# Antworten 404 sein. Vorhandener Tag/Release oder unklarer Zugriff: anhalten.
+gh api --include "repos/$Repo/git/ref/tags/$Tag"
+gh api --include "repos/$Repo/releases/tags/$Tag"
+# Erst nach Bestätigung dieser beiden Antworten und der Freigabe:
+gh release create $Tag --repo $Repo --draft --target $AssetHead --title $Tag --notes "Geprüfte NETGRID-Kartenbilder, Basis $Basis" --latest=false
+if ($LASTEXITCODE -ne 0) { throw 'Draft nicht bestätigt' }
+foreach ($Entry in $Entries) {
+  $File = Join-Path $UploadDir $Entry.name
+  Assert-Asset $File $Entry
+  gh release upload $Tag $File --repo $Repo
+  if ($LASTEXITCODE -ne 0) { throw 'Upload fehlgeschlagen; Draft unveröffentlicht lassen' }
+}
+```
+
+Kein `--clobber`, keine automatische Wiederholung mit überschriebenen
+Assets. Bei Fehler Draft unveröffentlicht lassen, tatsächliche Asset-Liste
+neu lesen und entscheiden. Die vorbereitete Upload-Liste ist exakt; kein
+pauschales Hochladen eines Ordners oder privater Sicherungsnachweise.
+
+Vor Veröffentlichung mit Betreiberrecht erneut Draft, Tagziel, komplette
+Asset-Liste (einschließlich Seitenwechsel bei mehr als 100 Einträgen),
+Einzelgröße und Status abgleichen. Eine Digest-Metadatenangabe ist kein
+Byte-Nachweis. Jede Datei aus genau diesem Draft in ein leeres
+Readback-Verzeichnis herunterladen und unabhängig messen.
+
+```powershell
+$Meta = gh api "repos/$Repo/releases/tags/$Tag" | ConvertFrom-Json
+if ($Meta.tag_name -ne $Tag -or -not $Meta.draft -or $Meta.target_commitish -ne $AssetHead) { throw 'Falscher Draft oder Tagziel' }
+$Remote = @()
+for ($Page = 1; $Page -le 11; $Page++) {
+  $Raw = gh api "repos/$Repo/releases/$($Meta.id)/assets?per_page=100&page=$Page"
+  if ($LASTEXITCODE -ne 0) { throw 'Asset-Liste nicht vollständig lesbar' }
+  $Part = @($Raw | ConvertFrom-Json)
+  $Remote += $Part
+  if ($Part.Count -lt 100) { break }
+}
+$Names = @($Remote | ForEach-Object name)
+$ExpectedNames = @($Entries | ForEach-Object name)
+if ($Names.Count -ne $Entries.Count -or @($Names | Sort-Object -CaseSensitive -Unique).Count -ne $Names.Count -or
+    @($Remote.id | Sort-Object -Unique).Count -ne $Remote.Count -or
+    @(Compare-Object -CaseSensitive $Names $ExpectedNames).Count -ne 0) { throw 'Falsche Asset-Liste' }
+foreach ($Entry in $Entries) {
+  $Asset = $Remote | Where-Object name -ceq $Entry.name
+  if ($Asset.state -ne 'uploaded' -or $Asset.size -ne $Entry.byteSize) { throw "Asset-Metadaten falsch: $($Entry.name)" }
+  if ($Asset.digest -and $Asset.digest -ne ('sha256:' + $Entry.sha256)) { throw "Server-Digest falsch: $($Entry.name)" }
+  gh release download $Tag --repo $Repo --pattern $Entry.name --dir $ReadbackDir
+  if ($LASTEXITCODE -ne 0) { throw "Draft-Readback fehlgeschlagen: $($Entry.name)" }
+  Assert-Asset (Join-Path $ReadbackDir $Entry.name) $Entry
+}
+```
+
+Den vollständigen Draft-Readback zudem lokal mit dem gemeinsamen
+`verifyPackageIndex` prüfen (siehe unten). Zulässiger Umfang,
+Dateinamen, Bytezahlen, SHA-256, vollständige ZIP-Inhalte und Zuordnungen
+müssen dem freigegebenen Plan entsprechen. Vor dem Publish die aktivierte
+Immutability und Freigabe für genau diese Liste nochmals bestätigen.
+Erst danach, separat je Tag:
+
+```powershell
+gh release edit $Tag --repo $Repo --draft=false --latest=false
+if ($LASTEXITCODE -ne 0) { throw 'Veröffentlichung nicht bestätigt' }
+gh release view $Tag --repo $Repo --json tagName,isDraft,isImmutable,targetCommitish,publishedAt,assets
+gh api "repos/$Repo/git/ref/tags/$Tag" --jq '{ref,object}'
+gh release verify $Tag --repo $Repo
+```
+
+Erwartet: richtiger Tag und Tagobjekt am bestätigten Commit (bei annotiertem
+Tag dessen Zielcommit zusätzlich prüfen), `isDraft:false`,
+`isImmutable:true`, Veröffentlichungszeit sowie unveränderte vollständige
+Asset-Liste. Die GitHub-Release-Attestation ist ein zusätzlicher Nachweis;
+sie ersetzt niemals die eigene Byte-Prüfung. Bei Abweichung keine
+vorhandene Veröffentlichung verändern, löschen, wiederverwenden oder
+einen Ersatz-Tag automatisch erzeugen.
+
+Referenzen: [gh release create](https://cli.github.com/manual/gh_release_create),
+[upload](https://cli.github.com/manual/gh_release_upload),
+[download](https://cli.github.com/manual/gh_release_download),
+[edit](https://cli.github.com/manual/gh_release_edit),
+[verify](https://cli.github.com/manual/gh_release_verify),
+[REST releases](https://docs.github.com/en/rest/releases/releases) und
+[REST release assets](https://docs.github.com/en/rest/releases/assets).
+
+## 4. Unabhängiger anonymer Abruf nach Veröffentlichung
+
+Erst nach erfolgreicher freigegebener Live-Veröffentlichung. Auf einem
+isolierten Rechner bzw. in einem eigenen frischen Text-Checkout des
+freigegebenen NETGRID-Basisstands mit den autoritativen Textmanifesten,
+aber **ohne materialisierte Git-Kartenbilder, private Pfade, Betreiberkonto
+oder bestehende Asset-Auswahl**. Nur gezielt den entsprechenden
+Quellcode/Textbestand bereitstellen; nicht das ganze Bildrepository
+kopieren. Die Pakete/Node-Abhängigkeiten werden wie üblich lokal
+bereitgestellt. Ein frisches äußeres Prüfverzeichnis auf einem
+Dateisystem mit ausreichendem Platz für Downloads, gemeinsamen Store
+und vollständige Verbraucherdateien verwenden. Die Produktionsliste
+muss für Spielbilder nicht vorhanden sein.
+
+Der neue Prüf-CLI bezieht ausschließlich den angegebenen festen
+`LevelX2/NETGRID-Assets`-Tag über anonyme HTTPS-GETs. Keine gh-Anmeldung,
+Authorization-/Cookie-Header oder alternative Repository-URL; kein
+`latest`. Er prüft öffentliche Repo-Metadaten, veröffentlichten
+unveränderlichen Release, festen Tag-Ref und die vollständige paginierte
+Liste der Release-Assets. Der unabhängig bestätigte Index-SHA und die
+Bytezahl sind explizite Argumente. Der CLI misst Inhalt und Länge jeder
+tatsächlich übertragenen Datei; ein Server-Digest dient allenfalls der
+zusätzlichen Gegenkontrolle. Er prüft sämtliche ZIPs und ihre vollständige
+gebundene Inhaltsliste, anschließend rekonstruierte Bilder, Formate
+(einschließlich verlustfreier VP8L-Kodierung der Spielbilder),
+Größen und SHA mit den bestehenden gemeinsamen Prüfern. Es gibt keinen
+Git-Fallback und keine Aktivierung einer Workspace-Konfiguration.
+
+```powershell
+# In der bestätigten frischen Text-Arbeitskopie:
+$TextRoot = (Get-Location).Path
+# $ProbeRoot = neu angelegtes Prüfverzeichnis außerhalb sämtlicher Worktrees
+# $GameRelease und $ProductionRelease aus dem zuvor separat erhaltenen,
+# bestätigten lokalen Plan, nicht aus der GitHub-Antwort.
+$GameRelease = $Plan.releases | Where-Object kind -eq 'game'
+$GameStore = Join-Path $ProbeRoot 'game-store'
+$GameTarget = Join-Path $ProbeRoot 'game-selection'
+$GameDownloads = Join-Path $ProbeRoot 'game-downloads'
+node scripts/fetch-card-assets.mjs --root $TextRoot --kind game --basis $Basis --tag $GameRelease.releaseTag --index-sha256 $GameRelease.index.sha256 --index-bytes $GameRelease.index.byteSize --download-dir $GameDownloads --store $GameStore --target $GameTarget
+if ($LASTEXITCODE -ne 0) { throw 'Anonymer Spielbezug nicht nachgewiesen' }
+
+# Produktion nur ausdrücklich und getrennt:
+$ProductionRelease = $Plan.releases | Where-Object kind -eq 'production'
+$ProductionStore = Join-Path $ProbeRoot 'production-store'
+$ProductionTarget = Join-Path $ProbeRoot 'production-selection'
+$ProductionDownloads = Join-Path $ProbeRoot 'production-downloads'
+node scripts/fetch-card-assets.mjs --root $TextRoot --kind production --basis $Basis --tag $ProductionRelease.releaseTag --index-sha256 $ProductionRelease.index.sha256 --index-bytes $ProductionRelease.index.byteSize --download-dir $ProductionDownloads --store $ProductionStore --target $ProductionTarget
+if ($LASTEXITCODE -ne 0) { throw 'Anonymer Produktionsbezug nicht nachgewiesen' }
+```
+
+`--download-dir` muss neu sein und außerhalb von Quellbaum, Store und
+Verbraucherziel liegen; sein Elternverzeichnis existiert bereits. Der
+CLI lädt die vollständige feste Release-Liste in eigene temporäre
+Daten, auch wenn der Store zuvor bereits Hashes enthält. Abbruch,
+fehlende oder zusätzliche Teile, falsche Größen/SHA, umgeleitete Pfade
+und verweigerter anonymer Zugriff sind Fehler. Bei normalem Fehler werden
+nur eigene unvollständige Downloads entfernt; vorhandene gültige
+Auswahlen bleiben unverändert. Ein harter Prozessabbruch kann ein eigenes
+nicht publiziertes Temp-Verzeichnis hinterlassen. Es wird nicht automatisch
+als gültig angesehen. Ein neuer Versuch benötigt ein frisches
+Downloadziel; keine vorhandenen Inhalte werden überschrieben. Nach
+Erfolg bleiben die vollständigen geprüften Downloads, Store und
+indexgebundene Auswahl getrennt verfügbar.
+
+## 5. Vollständige Offline-Prüfung und Abnahme
+
+Netzverbindung für die Nachprüfung nicht erforderlich. In einer neuen
+PowerShell die oben dokumentierte Funktion `Assert-Asset` erneut definieren.
+Den zuvor bestätigten
+Index-Hash behalten; heruntergeladenen Index nicht zum neuen
+Vertrauensanker erklären. Bestehende ZIP-Prüfung für alle erhaltenen Dateien,
+danach Offline-Gate mit `assets:verify` für die tatsächlichen Store-/Auswahlbytes:
+
+```powershell
+$GameIndex = Join-Path $GameDownloads $GameRelease.index.name
+Assert-Asset $GameIndex $GameRelease.index
+node --input-type=module -e "import {readFileSync} from 'node:fs'; import path from 'node:path'; import {verifyPackageIndex} from './scripts/package-card-assets.mjs';const file=process.argv[1];const r=verifyPackageIndex(JSON.parse(readFileSync(file,'utf8')),path.dirname(file));console.log(JSON.stringify({kind:r.kind,bindings:r.bindings.length,hashes:Object.keys(r.sources).length}))" $GameIndex
+if ($LASTEXITCODE -ne 0) { throw 'Spiel-ZIP-Abgleich fehlgeschlagen' }
+corepack pnpm assets:verify --kind game --root $TextRoot --basis $Basis --index $GameIndex --index-sha256 $GameRelease.index.sha256 --store $GameStore --target $GameTarget
+
+# Nur wenn Produktionsbezug beauftragt und erfolgreich war:
+$ProductionIndex = Join-Path $ProductionDownloads $ProductionRelease.index.name
+Assert-Asset $ProductionIndex $ProductionRelease.index
+node --input-type=module -e "import {readFileSync} from 'node:fs'; import path from 'node:path'; import {verifyPackageIndex} from './scripts/package-card-assets.mjs';const file=process.argv[1];const r=verifyPackageIndex(JSON.parse(readFileSync(file,'utf8')),path.dirname(file));console.log(JSON.stringify({kind:r.kind,bindings:r.bindings.length,hashes:Object.keys(r.sources).length}))" $ProductionIndex
+if ($LASTEXITCODE -ne 0) { throw 'Produktions-ZIP-Abgleich fehlgeschlagen' }
+corepack pnpm assets:verify --kind production --root $TextRoot --basis $Basis --index $ProductionIndex --index-sha256 $ProductionRelease.index.sha256 --store $ProductionStore --target $ProductionTarget
+```
+
+Dieselbe Offline-ZIP-Prüfung lässt sich vor der Veröffentlichung mit dem
+lokalen Draft-Readback (`<ReadbackDir>/<Tag>.index.json`) ausführen.
+`assets:verify` enthält keinen Netz- oder Archivabruf und erzeugt keine
+Auswahl. Erwartet: null Fehler, die vereinbarte Bindungsanzahl, passende
+Hash-Anzahl und unveränderte Inhaltshashes. Für neue Bildstände stets
+ausdrücklich die neue Freigabeliste; keine automatische Basisbildung.
+
+Codex dokumentiert getrennt je Bestand: Plan-/Index-SHA und -Bytezahl,
+tatsächlich veröffentlichte feste Tags und Tagobjekt, Immutability-Einstellung
+und Release-Metadaten, freigegebene Dateiliste, alle gemessenen Downloads,
+ZIP- und Offline-Nachweis, Bindungs-/Hashanzahlen und bestätigte externe
+private Sicherung samt Rücksicherung. Erst danach kann eine neue
+Softwarebasis zur jeweiligen späteren Auslieferung freigegeben werden.
+Schritt 7 ändert weder aktive Auswahl noch Web-Bildroute, CI,
+Installer oder Linux-/VPS-Auslieferung.
+
+## Synthetische Prüfung (ohne Live-Veröffentlichung)
+
+```powershell
+node --test scripts/fetch-card-assets.test.mjs
+```
+
+Begrenzte echte Test-PNG/WebP-Dateien, echte ZIP-/SHA-/Bindungs- und
+Synchronisierungsprüfer, ausschließlich simulierte HTTP-Antworten. Die
+separaten Tests zur Veröffentlichungsvorbereitung bleiben zusätzlich
+maßgeblich. Eine grüne Simulation ist kein Nachweis eines realen Releases,
+eines realen GitHub-Abrufs oder der lokalen echten 3.913 Bildbindungen.

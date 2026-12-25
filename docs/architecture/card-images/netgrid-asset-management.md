@@ -16,6 +16,10 @@ Next-Anwendungen in Firefox und automatische lokale Illustrationsentwürfe.
 Schritt 7 bereitet die getrennte Veröffentlichung beider Bildbestände vor.
 Die spätere Auslieferungsumschaltung steht aus.
 
+Der [Veröffentlichungsplan](../../runbooks/card-asset-publication.md)
+bindet beide getrennten lokalen Kandidaten an feste erlaubte Repo-/Release-Tags
+und geprüfte Archivbytes. Der anonyme Abruf ist ein eigener ausdrücklicher Vorbereitungsschritt.
+
 ## Entscheidung und Umfang
 
 Für den Spielbetrieb zählt nur der aktuell freigegebene Bildstand.
