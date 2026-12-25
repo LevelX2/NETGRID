@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import {
   applyAction,
   createGameAfterSetup,
@@ -118,10 +119,16 @@ export function rezzed(state: GameState, id: string) {
   state.cardInstances[id]!.faceup = true;
 }
 export function visible(state: GameState, id: string, side: Side = "runner") {
+  const card = state.cardInstances[id];
+  if (!card || card.zone.side !== "corp" || card.zone.zone !== "serverIce")
+    throw Error(`Missing installed fixture ICE ${id}`);
+  const serverId = card.zone.serverId;
+  const reference = side === "corp" ? id : publicInstallationOf(state, id);
   const result = getPlayerView(state, side)
-    .servers.flatMap((s) => s.ice)
-    .find((c) => c.instanceId === id);
-  if (!result) throw Error(`Missing visible fixture ICE ${id}`);
+    .servers.find((s) => s.id === serverId)
+    ?.ice.find((c) => c.instanceId === reference);
+  if (!result?.known || result.definitionId !== card.definitionId)
+    throw Error(`Missing visible fixture ICE ${id}`);
   return result;
 }
 export function runnerMain(state: GameState, breakerDefinitionId?: number) {
