@@ -30,7 +30,7 @@ import {
 
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import {
-  buildAiDecisionInput,
+  createSimulationInputBuilder,
   selectAiDecisionSideForState,
 } from "../runtime/ai-decision-input";
 import { assessDecisionOpportunity } from "../runtime/decision-opportunity";
@@ -596,6 +596,7 @@ export function createAiGameSimulator(
         config.deckSnapshots?.corp,
       ),
     };
+    const buildAiDecisionInput = createSimulationInputBuilder(deckSnapshots);
     const actionSequence: AiSimulationSummary["actionSequence"] = [];
     const agendaProgression = createAgendaProgressionObserver();
     const errors: string[] = [];
@@ -638,7 +639,6 @@ export function createAiGameSimulator(
               `runner-ai-v0.9-${config.runnerDifficulty ?? "normal"}`)
             : (config.corpProfileId ??
               `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`),
-        ownDeckSnapshot: deckSnapshots[side],
       });
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =

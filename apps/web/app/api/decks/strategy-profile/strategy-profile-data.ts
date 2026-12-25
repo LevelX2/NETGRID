@@ -16,7 +16,6 @@ import type {
   DeckValidationResult,
   EditableDeck,
 } from "@netgrid/decks";
-import { assertDeckPayloadSafe } from "@netgrid/decks";
 import type { Side } from "@netgrid/shared";
 import { strategyGoalsData } from "@netgrid/runtime-data/strategy-goals";
 import { createRuntimeCardsById } from "../../card-pool-runtime";
@@ -139,12 +138,6 @@ export function deckStrategyProfileViewerResponse(
       status: "available",
       viewer,
     };
-    const safety = assertDeckPayloadSafe(response);
-    if (!safety.ok)
-      return unavailableResponse(
-        "Deckprofil wurde sicherheitshalber blockiert",
-        deckInfo,
-      );
     return response;
   } catch {
     return unavailableResponse(
