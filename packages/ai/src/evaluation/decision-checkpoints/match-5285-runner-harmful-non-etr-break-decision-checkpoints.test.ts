@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { GameState } from "@netgrid/shared";
 import harmfulNonEtrBreakJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-5285-140-harmful-non-etr-break.json";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { selectAiDecisionSideForState } from "../../runtime/ai-decision-input";
@@ -221,12 +222,21 @@ describe("match 5285 runner harmful non-ETR break decision checkpoint", () => {
       return;
     }
     const state = structuredClone(p.running);
-    const nextId = currentRunRemainingIce(p.input).at(-1)!.instanceId;
-    if (kind === "unknown")
+    if (kind === "unknown") {
+      const next = currentRunRemainingIce(p.input).at(-1)!;
+      const position = state.run!.position;
+      if (position?.kind !== "ice") throw Error("Missing current encounter");
+      const fort = state.corp.servers.find(s => s.id === position.serverId)!;
+      const nextId = fort.ice.slice(0, position.iceIndex).find(
+        id => publicInstallationOf(state, id) === next.instanceId,
+      );
+      if (!nextId) throw Error("Missing native remaining ICE binding");
+      expect(state.cardInstances[nextId]!.definitionId).toBe(next.definitionId);
       Object.assign(state.cardInstances[nextId]!, {
         rezzed: false,
         faceup: false,
       });
+    }
     if (kind === "unaffordable") state.runner.credits = 0;
     if (kind === "source_cheaper") cheaperCurrentSource(state, p.checkpoint);
     if (kind === "breaking_prohibited")

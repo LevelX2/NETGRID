@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
@@ -101,10 +102,12 @@ describe("match B34E runner decision checkpoints", () => {
     const state = checkpoint.engine.testOnlyGameState,
       ice = state.run!.encounteredIceId!;
     expect(state.cardInstances[ice]!.definitionId).toBe(457);
+    const iceRef = publicInstallationOf(state, ice);
+    expect(input.playerView.run?.encounteredIce?.instanceId).toBe(iceRef);
     expect(input.legalActions).toContainEqual(
       expect.objectContaining({
         type: "pump_breaker",
-        payload: expect.objectContaining({ iceId: ice }),
+        payload: expect.objectContaining({ iceId: iceRef }),
         costs: [{ credits: 2 }],
       }),
     );
@@ -174,6 +177,8 @@ function expectViralMitigation(checkpoint: AiDecisionCheckpointV1) {
   const state = checkpoint.engine.testOnlyGameState;
   const ice = state.run!.encounteredIceId!;
   expect(state.cardInstances[ice]!.definitionId).toBe(488);
+  const iceRef = publicInstallationOf(state, ice);
+  expect(input.playerView.run?.encounteredIce?.instanceId).toBe(iceRef);
   expect(input.legalActions.some((a) => a.type === "break_subroutine")).toBe(
     false,
   );
@@ -183,7 +188,7 @@ function expectViralMitigation(checkpoint: AiDecisionCheckpointV1) {
     costs: [{ credits: 1 }],
     payload: {
       breakerId: breaker,
-      iceId: ice,
+      iceId: iceRef,
       pumpStrengthAmount: 1,
     },
   });

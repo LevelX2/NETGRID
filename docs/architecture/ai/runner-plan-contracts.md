@@ -7962,8 +7962,9 @@ erreicht je nach Siegschwelle den bestehenden Development- oder Terminal-Owner.
 Fehlende, veraltete oder fremd gebundene Quotes scheitern sichtbar (SP-512).
 
 **Status:** registrierte Core- beziehungsweise Tactical-Owner.
-`score_installed_agenda` besitzt die legale Score-Konversion einer eigenen
-installierten Agenda. `secure_terminal_win` besitzt die aktuell belegte
+`score_installed_agenda` besitzt die legale Score-Konversion einer
+Runner-kontrollierten installierten Agenda. `secure_terminal_win` besitzt die
+aktuell belegte
 terminale Route mit validiertem Prioritätsanspruch. Beide verlangen genaue
 Quellen-/Ziel-/Kostenbindung; ein Terminalsignal übernimmt keine fremde
 Run- oder Entwicklungsentscheidung. Der Systemowner `runner.complete_turn`
@@ -7982,6 +7983,15 @@ auf einer Kopie, prüft den Spielausgang und ermittelt die Folgeangebote frisch.
 Neue private Information, Zufall, eine offene Auswahl oder ein Seitenwechsel
 begrenzen die Projektion. Der Owner prüft die Quelle im eigenen Rig und bindet
 bei jeder echten Entscheidung nur die aktuelle Action-ID.
+
+Eigentum und Kontrolle bleiben getrennt: Eine Corp-eigene, vom Runner als
+Programm kontrollierte Agenda verwendet in Quelle, Ability und Siegbeleg
+dieselbe aktuelle öffentliche Installationsreferenz wie das Spielerangebot.
+Der Engine-Quoteowner bindet diese über die gemeinsame Sichtprojektion an
+das native Angebot; der Plan erhält keine fremde physische Kartenkennung.
+Die Quellen bleiben verschieden, und die Engine bezahlt und revalidiert jede
+tatsächliche Wertung. Native Quote-Regressionen liegen unter
+`packages/engine/src/game/view/runner-installed-agenda-score-quote.native.test.ts`.
 
 Der erste Schritt einer belegten Siegfolge erhält P1, auch wenn erst eine
 weitere Wertung im selben Zug die Siegschwelle erreicht. Eine einzelne

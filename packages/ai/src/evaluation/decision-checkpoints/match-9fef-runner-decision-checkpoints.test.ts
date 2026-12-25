@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LegalAction } from "@netgrid/shared";
 import { applyAction, hashGameState } from "@netgrid/engine";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 
@@ -106,11 +107,14 @@ describe("match 9FEF runner decision checkpoints", () => {
       parentInstanceId: root.instanceId,
       target: { kind: "window", id: "run:" + before.run!.runId },
     });
-    expect(input.playerView.run!.encounteredIce!.definitionId).toBe(475);
+    const iceRef = publicInstallationOf(before, before.run!.encounteredIceId!);
+    expect(input.playerView.run!.encounteredIce).toMatchObject({
+      instanceId: iceRef, definitionId: 475,
+    });
     expect(action).toMatchObject({
       costs: [{ credits: 2 }],
       payload: {
-        iceId: before.run!.encounteredIceId,
+        iceId: iceRef,
         breakerId: action.source,
         pumpStrengthAmount: 1,
       },

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import setAsideProgramTrashChoiceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-128-01-set-aside-program-trash-choice-d121.json";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
@@ -65,13 +66,23 @@ describe("selfplay cycle 128 decision checkpoints", () => {
     expect(selected.selectedOptionIds).toEqual([
       p.choice.options.find((o) => o.value === p.target.instanceId)!.id,
     ]);
+    const nativeTargets = new Map(p.targets.map(card => {
+      const ids = p.state.runner.rig.programs.filter(id =>
+        publicInstallationOf(p.state, id) === card.instanceId,
+      );
+      expect(ids).toHaveLength(1);
+      const id = ids[0]!;
+      expect(p.state.cardInstances[id]!.definitionId).toBe(card.definitionId);
+      return [card.instanceId, id] as const;
+    }));
+    const targetId = nativeTargets.get(p.target.instanceId)!;
     const after = applyScoreCheckpointDecision(p.state, result.decision);
-    expect(after.runner.heap).toContain(p.target.instanceId);
-    expect(after.runner.rig.programs).not.toContain(p.target.instanceId);
+    expect(after.runner.heap).toContain(targetId);
+    expect(after.runner.rig.programs).not.toContain(targetId);
     for (const other of p.targets.filter(
       (c) => c.instanceId !== p.target.instanceId,
     ))
-      expect(after.runner.rig.programs).toContain(other.instanceId);
+      expect(after.runner.rig.programs).toContain(nativeTargets.get(other.instanceId)!);
     expectScoreCheckpointReplay(p.state, after);
   });
   it("rejects a missing target projection after the same native choice has been proven", () => {

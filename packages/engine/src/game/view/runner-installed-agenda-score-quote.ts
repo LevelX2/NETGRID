@@ -10,6 +10,7 @@ import {
   projectLegalActionTransitionForQuote,
 } from "../action-quote-projection";
 import { getLegalActions } from "../legal-actions";
+import { concealedReferenceProjection } from "./concealed-references";
 import { definitionFor } from "../state/card-server-lookup";
 import { scoredAgendaPointValue } from "../state/corp-agenda-point-cost";
 
@@ -25,21 +26,34 @@ export function quoteRunnerInstalledAgendaScores(
   if (!offers.length) return [];
   if (view.stateVersion !== state.stateVersion)
     throw Error("stale_installed_agenda_score_view");
-  const visible = new Set(
-    view.own.rig
-      ?.filter((card) => card.known && card.controller === "runner")
-      .map((card) => card.instanceId),
-  );
+  // An installed program can be controlled by the Runner while still owned
+  // by the Corp. The current action ID is shared by the native and visible
+  // offer; its source and ability identity must use the current view reference.
+  const project = concealedReferenceProjection(state, view.side, view.servers);
+  const visible = view.own.rig?.filter(
+    (card) => card.known && card.controller === "runner",
+  ) ?? [];
   const current = new Map(
     getLegalActions(state, "runner").map((action) => [action.actionId, action]),
   );
   const actions = offers.map((offer) => {
     const action = current.get(offer.actionId);
+    const visibleSources = visible.filter((card) => card.instanceId === offer.source);
     if (
       !action ||
       action.payload?.cardImplementationScoresSourceAsAgenda !== true ||
-      action.source !== offer.source ||
-      !visible.has(action.source) ||
+      action.side !== offer.side ||
+      action.timingPoint !== offer.timingPoint ||
+      action.type !== offer.type ||
+      action.expiresAtStateVersion !== offer.expiresAtStateVersion ||
+      offer.expiresAtStateVersion !== state.stateVersion ||
+      project(action.source) !== offer.source ||
+      action.abilityRef?.sourceCardInstanceId !== action.source ||
+      offer.abilityRef?.sourceCardInstanceId !== offer.source ||
+      action.abilityRef?.sourceAbilityId !== offer.abilityRef?.sourceAbilityId ||
+      visibleSources.length !== 1 ||
+      visibleSources[0]?.definitionId !== state.cardInstances[action.source]?.definitionId ||
+      state.cardInstances[action.source]?.controller !== "runner" ||
       !state.runner.rig.programs.includes(action.source)
     )
       throw Error("invalid_installed_agenda_score_source");
@@ -57,10 +71,10 @@ export function quoteRunnerInstalledAgendaScores(
   return actions.map((action) => ({
     stateVersion: state.stateVersion,
     actionId: action.actionId,
-    sourceCardInstanceId: action.source,
+    sourceCardInstanceId: project(action.source),
     agendaPoints: points.get(action.source)!,
     winningSources: canReachThreshold
-      ? scoreThroughCheckpoint(state, action, sources)
+      ? scoreThroughCheckpoint(state, action, sources).map((id) => project(id))
       : [],
   }));
 }
