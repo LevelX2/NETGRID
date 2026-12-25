@@ -142,11 +142,17 @@ werden. Die Bedingungen für serielle Läufe und Änderungen der Parallelität
 führen die [Ausführungsregeln](../runbooks/testing.md#testläufe-ausführen).
 
 Der Workspace-Test führt die Pakettests und über `test:root` die Vitest-Fälle
-unter `tests/` mit einem Worker aus. Dazu gehören die setübergreifenden
+unter `tests/` lokal mit einem Worker aus. Dazu gehören die setübergreifenden
 Kartentests, die Setverzeichnisse und `tests/specs/`. Der engere
 Vertragstest verwendet `--dir tests/specs`. Die Browserfälle in `tests/e2e/`
 gehören zu Playwright. Die [Root-Konfiguration](../../vitest.config.ts)
 schließt lokale Daten und Studiojob-Kopien aus.
+
+In der CI nutzt `test:root` über `vitest.root.config.mjs` bis zu vier Worker
+und verwendet sie weiter. Dateien, die selbst oder über ihre Testhilfen Module
+mocken oder Spies setzen, und die Zufallspartien behalten einen eigenen
+Prozess (Projekt `isolated`). Für die übrigen (Projekt `shared`) gilt dieselbe
+Diagnose wie bei den CI-Shards der KI.
 
 `pnpm test` startet Discovery, Pakettests und Root-Tests als selbstständige
 Prüfungen. Auch bei einem Paketfehler läuft die Root-Suite an. Der

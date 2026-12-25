@@ -16,8 +16,9 @@ export function failures(job, log) {
     const prefix = line.match(/^(packages\/[\w-]+) test:\s*/);
     const suite = prefix?.[1] ?? job.replace(/ \(shard \d+\/\d+\)$/, "");
     const text = line.slice(prefix?.[0].length ?? 0);
+    // The Vitest project only names the worker, not the test.
     const failure = text.match(
-      /^FAIL\s+(.+\.(?:test|spec)\.[cm]?[jt]sx?) > (.+)$/,
+      /^FAIL\s+(?:\|?\s*(?:source|bundled|shared|isolated|root)\s*\|?\s+)?(.+\.(?:test|spec)\.[cm]?[jt]sx?) > (.+)$/,
     );
     if (failure) {
       names.add(suite + " / " + failure[1] + " > " + failure[2]);

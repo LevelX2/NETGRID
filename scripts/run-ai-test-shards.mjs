@@ -1,10 +1,10 @@
 import { jobParent } from "./netgrid-work.mjs";
 import { testEnvironment } from "./lib/job-environment.mjs";
+import { reusedTestWorkers } from "./lib/test-workers.mjs";
 import { build } from "esbuild";
 import { aiTestImports } from "./ai-test-imports.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
-import { availableParallelism, totalmem } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,17 +33,7 @@ const shards = selectedShard ? [selectedShard] : localShards;
 const shardValues = shards.map(({ value }) => value).join(", ");
 // The five CI shards reuse workers and run them in parallel.
 const reuseWorkers = selectedShard?.value.endsWith("/5") ?? false;
-// A reused worker can grow beyond two GiB. Three on eight GiB lost a worker.
-const workers = reuseWorkers
-  ? Math.max(
-      1,
-      Math.min(
-        4,
-        availableParallelism(),
-        Math.floor(totalmem() / 3.5 / 2 ** 30),
-      ),
-    )
-  : 1;
+const workers = reuseWorkers ? reusedTestWorkers() : 1;
 const startedAt = performance.now();
 
 process.stdout.write(
