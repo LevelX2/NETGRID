@@ -414,6 +414,8 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "strengthBoundBypassNeed",
   "strengthBoundBypassTotalCredits",
   "strengthBoundBypassAvailable",
+  "strengthBoundBypassSuccessFaces",
+  "strengthBoundBypassStealthLoss",
   "abilityFamily",
   "abilityId",
   "effectKind",

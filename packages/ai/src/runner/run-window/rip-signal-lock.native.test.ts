@@ -58,11 +58,20 @@ it.each(
       expect(lost.runner.credits).toBe(1);
       return;
     }
+    expect(encounter.run?.encounteredIceId).toBe(ice);
+    const visibleIce = input.playerView.run?.encounteredIce;
+    expect(visibleIce?.definitionId).toBe(1140);
+    expect(visibleIce?.instanceId).not.toBe(ice);
+    const nativeCuts = getLegalActions(encounter, "runner").filter(
+      (a) => a.type === "break_subroutine" && a.source === breaker && a.payload?.iceId === ice,
+    );
+    expect(cuts.filter((a) => a.source === breaker && a.payload?.iceId === visibleIce?.instanceId).map((a) => a.actionId))
+      .toEqual(nativeCuts.map((a) => a.actionId));
     const feeCut = cuts.find((a) =>
-      a.source === breaker && a.payload?.iceId === ice && a.payload?.subroutineIndex === 0,
+      a.source === breaker && a.payload?.iceId === visibleIce?.instanceId && a.payload?.subroutineIndex === 0,
     )!;
     const runEndCut = cuts.find((a) =>
-      a.source === breaker && a.payload?.iceId === ice && a.payload?.subroutineIndex === 1,
+      a.source === breaker && a.payload?.iceId === visibleIce?.instanceId && a.payload?.subroutineIndex === 1,
     )!;
     expect(decision.actionId).toBe(runEndCut.actionId);
     let won = execute(encounter, decision.actionId!);

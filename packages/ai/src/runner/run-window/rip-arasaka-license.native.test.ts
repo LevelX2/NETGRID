@@ -12,6 +12,7 @@ import {
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 
 function native(s: GameState, branch: string) {
   const side = s.activeSide;
@@ -118,12 +119,14 @@ it.each(["delta", "base"] as const)(
 it("after a real Korp trash, picks two actually installed icebreakers, not an unrelated program", () => {
   const f = corpTrashArasakaFixture("arasaka-native-corp-trash");
   const before = native(f.corp, "corp-start");
+  const publicSource = publicInstallationOf(f.corp, f.source);
   const pay = before.input.legalActions.find(
     (a) =>
       a.type === "trash_resource" &&
-      (a.payload?.resourceId === f.source || a.payload?.cardId === f.source),
+      (a.payload?.resourceId === publicSource || a.payload?.cardId === publicSource),
   )!;
   expect(pay).toBeDefined();
+  expect(JSON.stringify(pay)).not.toContain(f.source);
   expect(before.action.actionId).toBe(pay.actionId);
   const state = play(
     f.corp,
@@ -131,6 +134,7 @@ it("after a real Korp trash, picks two actually installed icebreakers, not an un
     "corp-pay",
     before.result.selectedChoices,
   );
+  expect(state.runner.heap).toContain(f.source);
   const pick = native(state, "corp-pick");
   expect(pick.action.type).toBe("resolve_choice");
   const selected = pick.result.selectedChoices?.selectedOptionIds;
@@ -138,7 +142,11 @@ it("after a real Korp trash, picks two actually installed icebreakers, not an un
   const option = state.pendingChoice?.options.find(
     (o) => Array.isArray(selected) && o.id === selected[0],
   );
+  const visibleOption = pick.input.playerView.pendingChoice?.options.find((o) =>
+    Array.isArray(selected) && o.id === selected[0],
+  );
   const ids = String(option?.value).split(",");
+  expect(String(visibleOption?.value).split(",")).toEqual(ids.map((id) => publicInstallationOf(state, id)));
   expect(ids).toHaveLength(2);
   expect(ids).not.toContain(f.models[3]);
   const accepted = play(

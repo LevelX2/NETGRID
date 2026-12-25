@@ -13,6 +13,7 @@ import {
 } from "../../../../../tests/cards/variable-access-code/fixture";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 
 it.each([6, 5])(
   "chooses a real route at %i credits before two separate one-credit pumps",
@@ -186,14 +187,19 @@ it.each([
         cards: dreffRunnerDeck,
       },
     });
+    expect(state.run?.encounteredIceId).toBe(f.ice);
+    const slot = state.specialZones?.setAside.indexOf(f.ice) ?? -1;
+    expect(slot).toBeGreaterThanOrEqual(0);
     expect(input.playerView.run?.encounteredIce).toMatchObject({
-      instanceId: f.ice,
+      instanceId: `hs${slot.toString(36)}`,
+      definitionId: state.cardInstances[f.ice]!.definitionId,
       rezzed: false,
       effectiveRunQuote: {
         iceGeometry: { kind: "temporary" },
         breakSubroutineAdditionalCostPerSubroutine: 3,
       },
     });
+    expect(JSON.stringify(input)).not.toContain(f.ice);
     expect(JSON.stringify(input)).not.toContain(f.secret);
     expect(JSON.stringify(input)).not.toContain(f.otherCopy);
     const decision = chooseAiAction(input);
@@ -208,7 +214,7 @@ it.each([
       expect(input.playerView.servers.find((s) => s.id === "r1")?.root).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            instanceId: f.agenda,
+            instanceId: publicInstallationOf(state, f.agenda!),
             type: "agenda",
             known: true,
             agendaPoints: 3,
