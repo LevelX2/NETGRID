@@ -19,6 +19,10 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { UpdatePlan } from "./update-plan.mjs";
 import { readAccess, verifyAccess } from "./update-access.mjs";
 import { sameUpdatePin } from "./update-pin.mjs";
+import {
+  prepareAndSealLinuxGameAssets,
+  verifySealedLinuxGameSelection,
+} from "./update-game-assets.mjs";
 import { identifyUpdateRelease, stageVerifiedUpdate } from "./update-stage.mjs";
 import { extractUpdateArchive } from "./update-archive.mjs";
 import { verifyUpdateManifest } from "../release/update-trust.mjs";
@@ -51,6 +55,7 @@ function verify(release) {
   if (
     actual.revision !== release.revision ||
     actual.build !== release.build ||
+    JSON.stringify(actual.gameAssets) !== JSON.stringify(release.gameAssets) ||
     !sameUpdatePin(actual.pin, release.pin)
   )
     throw Error("release_changed");
@@ -81,11 +86,20 @@ const host = {
       target,
       verifyUpdateManifest,
       extractUpdateArchive,
+      prepareGameAssets: (release) =>
+        prepareAndSealLinuxGameAssets({
+          releaseDir: release.dir,
+          cache: state + "/incoming/game-asset-cache",
+          uid,
+          gid,
+        }),
       keyFile: process.env.NETGRID_UPDATE_PUBLIC_KEY_FILE,
     });
   },
   checkAccess(release) {
     verify(release);
+    if (release.gameAssets)
+      verifySealedLinuxGameSelection({ releaseDir: release.dir });
     readAccess(release.dir);
   },
   verifyAccess: (release) => verifyAccess(release.dir),
@@ -134,6 +148,8 @@ const host = {
   },
   switchTo(release) {
     verify(release);
+    if (release.gameAssets)
+      verifySealedLinuxGameSelection({ releaseDir: release.dir });
     const link = root + "/.next-" + randomBytes(12).toString("hex");
     symlinkSync(release.dir, link);
     renameSync(link, root + "/current");

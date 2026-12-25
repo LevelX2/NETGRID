@@ -35,6 +35,27 @@ const paths = [
   "pnpm-workspace.yaml",
   "tsconfig.base.json",
   "scripts/generate-card-spec-import-index.mjs",
+  // The actual extracted source must be sufficient for the checked text index
+  // and for building the installed game-only updater; no Git WebP contents.
+  "scripts/card-image-manifests.json",
+  // Required by the game collector, but classified through a policy pattern.
+  // Export only this text input, never the surrounding localized image tree.
+  "data/card-assets/localized/de/cards.de.json",
+  "scripts/release-product-boundary.json",
+  "scripts/check-release-product-boundary.mjs",
+  "scripts/card-asset-delivery.mjs",
+  "scripts/fetch-card-assets.mjs",
+  "scripts/package-card-assets.mjs",
+  "scripts/sync-card-assets.mjs",
+  "scripts/lib/card-asset-bindings.mjs",
+  "scripts/lib/browser-display-assets.mjs",
+  "scripts/lib/card-asset-delivery-selection.mjs",
+  "scripts/lib/card-asset-publication-contract.mjs",
+  "scripts/lib/card-asset-zip.mjs",
+  "scripts/lib/card-asset-image-validation.mjs",
+  "scripts/lib/card-production-bindings.mjs",
+  "scripts/lib/card-asset-workspace.mjs",
+  "scripts/lib/card-asset-workspace.d.mts",
   "scripts/linux",
   "scripts/release/update-trust.mjs",
   "scripts/deck-release.mts",
@@ -121,7 +142,15 @@ if (existsSync(join(cwd, labDir, "index.sqlite"))) {
 execFileSync(
   "git",
   [
+    "-c",
+    "core.autocrlf=false",
+    "-c",
+    "core.eol=lf",
+    "--attr-source=" + commit,
     "archive",
+    // Avoid unpacking the whole commit into an attribute index in partial
+    // clones. Attribute rules still come from the exact committed source.
+    "--worktree-attributes",
     "--format=tar.gz",
     "--add-virtual-file=linux-source.txt:" + info + "," + labHash,
     ...additions,

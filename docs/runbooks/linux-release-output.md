@@ -12,6 +12,14 @@ Der Export bezieht den Programmstand aus dem aktuellen Commit und
 benötigt die vollständige lokale Git-Historie für die Buildnummer.
 Änderungen vor dem Export prüfen und im Arbeitszweig committen. Unter
 PowerShell ab 7.4 die Binärausgabe direkt in eine neue Datei umleiten.
+Git muss `--attr-source` unterstützen. Der Export bindet die Attributregeln
+an denselben Commit und vermeidet den vollständigen Attribute-Index von
+`git archive`, der in Partial Clones auch ausgeschlossene Bildblobs laden
+kann. Die Promisor-/Filterkonfiguration bleibt unverändert. Nur ausgewählte
+Quellen werden benötigt; ein vollständiger Bildcheckout ist nicht nötig.
+Der Export setzt `core.autocrlf=false` und `core.eol=lf` nur für seinen
+Git-Unterprozess, damit lokale Windows-Zeilenendeneinstellungen die
+Quellbytes nicht ändern. Die persönliche Git-Konfiguration bleibt erhalten.
 
 ```powershell
 node --test scripts/linux/runtime.test.mjs
@@ -39,6 +47,20 @@ ergänzt der Spielserver die bestehende Messdatei transaktional. Bereits
 bekannte Partien zählen auch nach mehreren Updates nur einmal.
 Aus der gemeinsamen Produktliste übernimmt der Linux-Export die JSON-Dateien.
 Optionale WebP-Kartenbilder bleiben im separat verwalteten Bildbestand.
+Der Export enthält zusätzlich die versionierte Asset-Auswahl, die zur
+Prüfung benötigten Textmanifeste und die konkreten Bezugswerkzeuge; keine
+Bildarchive oder Produktionsbilder. Im entpackten Quellbaum wird der
+freigegebene öffentliche **Textindex** aus dem unveränderlichen Release
+bezogen (oder von einer ausdrücklich angegebenen lokalen, bereits geprüften
+Indexdatei kopiert), gegen den aktuellen Katalog geprüft und erst dann
+gebaut. Das Softwarearchiv enthält denselben Textindex unter
+`game-assets/<indexName>` und bindet seinen SHA, seine Bytezahl, Bildbasis,
+Releasekennung und Bindungszahl in `build.json.gameAssets`. Protokoll 3
+verhindert eine Aktivierung dieser Software ohne die neue Bildprüfung.
+Das deutsche `data/card-assets/localized/de/cards.de.json` ist ein
+ausdrücklicher Quell-Build-Input, obwohl die Produktklassifikation es nur
+über ein Muster erfasst. Der Export übernimmt diese einzelne JSON-Datei,
+keine benachbarten Bilder oder Illustrationsquellen.
 Git-Historie, Datenbanken, Spielprotokolle, persönliche Bilder und
 Zugangsdaten bleiben auf dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
 Der Release-Kartenindex und die Release-Deckdaten ersetzen die
@@ -57,10 +79,14 @@ mkdir src probe
 tar -xzf netgrid-source.tar.gz -C src
 cd src
 corepack pnpm install --frozen-lockfile
+node scripts/linux/prepare-game-index.mjs --root "$PWD" --out "$PWD/output/game-index"
+export NETGRID_BUILD_GAME_INDEX="$(find "$PWD/output/game-index" -maxdepth 1 -type f -name '*.index.json' -print)"
+test -f "$NETGRID_BUILD_GAME_INDEX"
 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=6200 corepack pnpm build:linux-release-output
 (cd output && sha256sum netgrid-*.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
 tar -xzf output/netgrid-*.tar.gz -C ../probe
 node ../probe/netgrid-*/runtime.mjs check
+node ../probe/netgrid-*/runtime.mjs prepare-images "$PWD/../game-assets-probe-cache"
 corepack pnpm smoke:linux-release-output ../probe/netgrid-*
 ```
 
@@ -68,9 +94,12 @@ Den Testordner außerhalb des Quellbaums halten, damit Node fehlende
 Bibliotheken nicht aus dem Buildverzeichnis laden kann. Der Test verwendet
 freie Loopback-Ports, eine neue temporäre Datenbank und eine synthetische
 Konfiguration. Er prüft unter anderem Buildkennung, Katalog, die Bildvorschau
-mit einer synthetischen WebP-Datei, Worker-Start, die ersten Züge einer
+mit tatsächlich gebundenen Spielbildern aus der separat vorbereiteten
+Auswahl, Worker-Start, die ersten Züge einer
 Partie KI gegen KI, HTTP- und WebSocket-Origin, Adminzugriff auf die Wartung und das
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
+Der Index kann offline mit `--index /absoluter/pfad/assets-game-v1.index.json` vorbereitet werden; Indexdateiname, SHA und Bytezahl müssen der versionierten Auswahl exakt entsprechen. Bei fehlendem oder falschem Index endet der Build vor der Kompilierung. Kein Produktionsbezug.
+
 Der Pakettest vergleicht HTML, JavaScript, CSS und die erzeugte
 nginx-Konfiguration im entpackten Release mit den Eingaben des Builds.
 Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
@@ -164,14 +193,14 @@ Der frühere Windows-Starter und der lokale Vertrauenseintrag für
 unabhängig vom Browser.
 Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 
-| Dienst         | Bindung auf dem VPS           | Aufgabe                                                             |
-| -------------- | ----------------------------- | ------------------------------------------------------------------- |
-| nginx          | TCP 80 und 443, IPv4 und IPv6 | ACME-Prüfung, Weiterleitung auf HTTPS, Anmeldung, WebSocket-Upgrade |
-| nginx          | 127.0.0.1:18443               | VPS-interner Healthcheck und Weiterleitung                          |
-| netgrid-web    | 127.0.0.1:19124               | Next.js, Kartenkatalog, Kartenbilder und Deckeditor                 |
-| netgrid-server | 127.0.0.1:19125               | Spiel, Konten, Standarddecks, Replays und `/ws`                     |
-| Postfix        | 127.0.0.1:25 und 95.111.247.158:25 | Lokaler Systemmailversand und begrenzter öffentlicher Mailempfang |
-| Postfix        | 95.111.247.158:587             | Authentifizierter Kontaktmailversand mit STARTTLS                   |
+| Dienst         | Bindung auf dem VPS                | Aufgabe                                                             |
+| -------------- | ---------------------------------- | ------------------------------------------------------------------- |
+| nginx          | TCP 80 und 443, IPv4 und IPv6      | ACME-Prüfung, Weiterleitung auf HTTPS, Anmeldung, WebSocket-Upgrade |
+| nginx          | 127.0.0.1:18443                    | VPS-interner Healthcheck und Weiterleitung                          |
+| netgrid-web    | 127.0.0.1:19124                    | Next.js, Kartenkatalog, Kartenbilder und Deckeditor                 |
+| netgrid-server | 127.0.0.1:19125                    | Spiel, Konten, Standarddecks, Replays und `/ws`                     |
+| Postfix        | 127.0.0.1:25 und 95.111.247.158:25 | Lokaler Systemmailversand und begrenzter öffentlicher Mailempfang   |
+| Postfix        | 95.111.247.158:587                 | Authentifizierter Kontaktmailversand mit STARTTLS                   |
 
 Die Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
 für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://netgrid-game.de`.
@@ -275,8 +304,7 @@ einer Erneuerung neu. Für die Funktionsprüfung
 `sudo certbot renew --dry-run --run-deploy-hooks` verwenden.
 
 Unter `/opt/netgrid` zeigen `current` und `node` auf versionierte
-Programmverzeichnisse. Die zum Build gehörenden WebP-Dateien liegen
-schreibgeschützt in `images-11717`, für Maintenance Window in `images-11793`,
+Programmverzeichnisse. Ab Protokoll 3 liegt die vollständige Spielbildauswahl unveränderlich in `/opt/netgrid/game-assets/game/<indexSha256>`. Der Webstart ermittelt sie aus dem signierten Paket und prüft sämtliche Bindungen. Historische Protokoll-2-WebP-Dateien liegen weiterhin schreibgeschützt in `images-11717`, für Maintenance Window in `images-11793`,
 für Repeat Intrusion Patterns in `images-12011` und für Chrysalid Matrix in
 `images-12071`. Die Laufzeitdaten unter
 `/var/lib/netgrid` gehören dem Dienstkonto `netgrid`. Der Spielserver
@@ -294,8 +322,7 @@ dem [manuellen Verfahren](#manueller-versionswechsel).
 
 #### Einmalige Einrichtung auf dem VPS
 
-Beide Linux-Pakete benötigen `updateProtocol: 2` in `build.json`.
-So kann eine ältere Steuerung den Wechsel ohne Anmeldeprüfung nicht ausführen.
+Neue Linux-Pakete benötigen `updateProtocol: 3` in `build.json`. Die neue Steuerung erkennt den bisherigen Protokoll-2-Stand als Rückkehrversion, akzeptiert ihn aber nicht als neues Zielpaket. Ältere Steuerungen dürfen Protokoll 3 nicht aktivieren.
 Das plattformübergreifende signierte Manifest behält sein eigenes Protokoll 1.
 Vor dem ersten Betrieb den Pakettest oben ausführen. Die Freigabe bleibt
 eine Betreiberentscheidung. Beide entpackten Releases unter `/opt/netgrid`
@@ -304,8 +331,7 @@ aber nicht schreibbar sein. Prüfen, dass der Node-24-Pfad der Unit,
 `/opt/netgrid/current`, Spielserver-Port 19125, Web-Port 19124, Datenwurzel
 `/var/lib/netgrid` und die öffentliche Origin zum Zielsystem passen.
 Die Anmeldedateien dürfen sich unterscheiden. Beide Versionen müssen
-dieselbe installierte nginx-Konfiguration, Bildinstallation und Laufzeit
-verwenden können. Änderungen der nginx-Vorlage erfordern einen manuellen
+dieselbe installierte nginx-Konfiguration und Laufzeit verwenden können. Die jeweilige Bildauswahl ist getrennt und bleibt bei der Rückkehr erhalten. Änderungen der nginx-Vorlage erfordern einen manuellen
 Wechsel. Der Planer installiert keine Konfiguration aus einem Kandidaten.
 
 Aus dem geprüften, bereits installierten Paket die Steuerung einmalig
@@ -434,7 +460,13 @@ Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
    Rückkehr erhalten. Kein alter `candidate` mit Protokoll 1 darf beim Start
    der neuen Steuerung aktiv sein. Den Link bei Bedarf vorab auf den
    bereits geprüften Protokoll-2-Stand umstellen.
-2. Im entpackten Zielpaket `node runtime.mjs check` ausführen. nginx benötigt
+2. Im entpackten Zielpaket `node runtime.mjs check` ausführen. Bei Protokoll 3 danach die vollständigen Bilder vor dem Umschalten vorbereiten, aus dem root-geschützten Zielverzeichnis (dessen Signatur und Paketdigest zuvor geprüft wurden):
+
+   ```sh
+   sudo /opt/netgrid/node/bin/node --input-type=module -e 'import {prepareAndSealLinuxGameAssets} from "./update-game-assets.mjs"; await prepareAndSealLinuxGameAssets({releaseDir:process.cwd(),cache:"/var/lib/netgrid-updater/incoming/game-asset-cache",uid:Number(process.argv[1]),gid:Number(process.argv[2])})' "$(id -u netgrid)" "$(id -g netgrid)"
+   ```
+
+   Der Dienstnutzer lädt ausschließlich fehlende öffentliche Spielarchiv-Hashes in den getrennten Cache. Der root-Prozess misst jede Datei unabhängig, übernimmt sie in ein eigenes geprüftes Verzeichnis und schaltet den Bildpfad erst vollständig um. Bestehende Indizes und der laufende Stand bleiben unberührt. Abbruch, fehlende oder beschädigte Bilder verhindern Aktivierung; keine automatische Reparatur eines beschädigten vorhandenen Auswahlverzeichnisses, kein Git-Fallback, keine Datenbankwiederherstellung. Bei automatischer Vorbereitung geschieht derselbe Schritt im Supervisor vor dem `candidate`-Link; vor `current` wird erneut geprüft. Bei Rückkehr zu Protokoll 3 wird die alte Auswahl aus dem alten Paket abgeleitet; historische Protokoll-2-Stände behalten ihre alten Bildpfade. Der neue Supervisor muss zuvor manuell installiert und geprüft sein. nginx benötigt
    Leserechte an den drei Dateien in `private-access/` und Suchrechte an
    den übergeordneten Verzeichnissen. Beide Dienste brauchen weiter Zugriff
    auf das root-geschützte Release. Die bisherige nginx-Konfiguration mit
@@ -463,6 +495,7 @@ Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
    HTTP 401 mit dem JSON-Fehler `unauthorized` des Maildienstes prüfen.
    Die installierte `nginx.conf` muss [bytegenau zum Paket passen](#anmeldung-und-einladungen).
    Weitere lokale Abweichungen vor dem Wechsel klären.
+
 3. Die geprüfte `release/contabo.conf` als reguläre, root-geschützte
    `/etc/netgrid/nginx.conf` installieren und `sudo nginx -t -c /etc/netgrid/nginx.conf`
    ausführen. Im Wartungsfenster `current` atomar auf das neue Release
@@ -738,15 +771,15 @@ Ohne Pfadangabe gilt `/opt/netgrid/current`, sonst das genannte Verzeichnis.
 Fehlt das Leserecht, mit `sudo -u netgrid` aus einem lesbaren Verzeichnis
 starten. Strg+C beendet den Testserver und entfernt seine Daten.
 
-| Option | Vorgabe | Bedeutung |
-| --- | --- | --- |
-| `--stages` | `1,5,10,15,20,30` | Gleichzeitige KI-Partien, aufsteigend |
-| `--minutes` | `5` | Messdauer je Stufe |
-| `--warmup` | `45` | Sekunden zwischen Start neuer Partien und Messung |
-| `--think` | `1.5,6` | Denkzeit in Sekunden, von und bis |
-| `--workers` | automatisch | wie `NETGRID_AI_WORKERS` |
-| `--card-pool` | alle Sets | Kartensets der zufälligen Decks |
-| `--out` | im Temp-Verzeichnis | JSON-Bericht |
+| Option        | Vorgabe             | Bedeutung                                         |
+| ------------- | ------------------- | ------------------------------------------------- |
+| `--stages`    | `1,5,10,15,20,30`   | Gleichzeitige KI-Partien, aufsteigend             |
+| `--minutes`   | `5`                 | Messdauer je Stufe                                |
+| `--warmup`    | `45`                | Sekunden zwischen Start neuer Partien und Messung |
+| `--think`     | `1.5,6`             | Denkzeit in Sekunden, von und bis                 |
+| `--workers`   | automatisch         | wie `NETGRID_AI_WORKERS`                          |
+| `--card-pool` | alle Sets           | Kartensets der zufälligen Decks                   |
+| `--out`       | im Temp-Verzeichnis | JSON-Bericht                                      |
 
 Eine Stufe ist bestanden, wenn 95 % der Spieleraktionen nach 300 ms und
 95 % der KI-Züge nach 2 s beantwortet sind, keine Fehler auftreten und
@@ -1010,14 +1043,14 @@ Die Identität ist daher im Gmail-Konto noch nicht hinzugefügt oder bestätigt.
 Für die manuelle Einrichtung unter **Einstellungen → Konten und Import →
 Senden als → Weitere E-Mail-Adresse hinzufügen** die folgenden Angaben nutzen:
 
-| Einstellung | Wert |
-| --- | --- |
-| Name | NETGRID |
-| E-Mail-Adresse und Antwortadresse | `info@netgrid-game.de` |
-| SMTP-Server | `mail.netgrid-game.de` |
-| Port und Verbindung | `587`, TLS/STARTTLS |
-| Benutzername | `info@netgrid-game.de` |
-| Passwort | Geschützte Zugangsdaten auf dem VPS; nicht hier dokumentieren |
+| Einstellung                       | Wert                                                          |
+| --------------------------------- | ------------------------------------------------------------- |
+| Name                              | NETGRID                                                       |
+| E-Mail-Adresse und Antwortadresse | `info@netgrid-game.de`                                        |
+| SMTP-Server                       | `mail.netgrid-game.de`                                        |
+| Port und Verbindung               | `587`, TLS/STARTTLS                                           |
+| Benutzername                      | `info@netgrid-game.de`                                        |
+| Passwort                          | Geschützte Zugangsdaten auf dem VPS; nicht hier dokumentieren |
 
 Die Bestätigungsmail an `info@netgrid-game.de` erreicht das eingerichtete
 Gmail-Ziel. Nach Bestätigung **Von derselben Adresse antworten, an die die

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Worker } from "node:worker_threads";
 import { execFileSync, spawn } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
 import {
   mkdirSync,
@@ -17,6 +17,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { checkPlatform, checkTree } from "./runtime.mjs";
+import {
+  readLinuxGameBinding,
+  verifySealedLinuxGameSelection,
+} from "./update-game-assets.mjs";
 import { accessInputs } from "./build-access.mjs";
 
 checkPlatform();
@@ -78,7 +82,7 @@ function start(role, port) {
   return { url: "http://" + host + ":" + port, child };
 }
 async function ready(url) {
-  for (let attempt = 0; attempt < 120; attempt++) {
+  for (let attempt = 0; attempt < 360; attempt++) {
     assert.ok(
       children.every(
         (child) => child.exitCode === null && child.signalCode === null,
@@ -376,26 +380,44 @@ async function verifyPrivateSessions(server, password) {
   }
 }
 try {
-  // A synthetic WebP exercises the external image root without any personal files.
-  const manifest = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../data/card-assets/runner-programs/cards.images.json",
-        import.meta.url,
+  // The actual package consumer is prepared explicitly before smoke. No
+  // mock WebP or legacy folder may substitute for an indexed product face.
+  const binding = readLinuxGameBinding(root);
+  const imageRoot = verifySealedLinuxGameSelection({
+    releaseDir: root,
+    binding,
+  });
+  const sample = binding.bindings.find(
+    (row) =>
+      row.language === "en" &&
+      binding.bindings.some(
+        (other) =>
+          other.printingId === row.printingId && other.language === "de",
+      ) &&
+      binding.bindings.some(
+        (other) =>
+          other.printingId === row.printingId && other.language === "fr",
       ),
-      "utf8",
-    ),
   );
-  const [sample] = manifest.cards;
-  const imageRoot = path.join(data, "card-images");
-  const file = path.resolve(imageRoot, sample.en.file);
-  assert.ok(file.startsWith(imageRoot + path.sep) && file.endsWith(".webp"));
-  mkdirSync(path.dirname(file), { recursive: true });
-  await sharp({
-    create: { width: 64, height: 96, channels: 3, background: "red" },
-  })
-    .webp()
-    .toFile(file);
+  assert.ok(sample);
+  const cases = [
+    ...binding.bindings.filter((row) => row.printingId === sample.printingId),
+    binding.bindings.find((row) =>
+      row.logicalPath.startsWith("de/rendered/full/"),
+    ),
+    ...binding.bindings.filter((row) => row.language === "identity"),
+  ];
+  assert.equal(cases.length, 6);
+  for (const row of cases) assert.ok(row);
+  const imageUrl = (row, variant) =>
+    "/api/card-images/" +
+    row.catalogCardId +
+    "?skin=" +
+    (row.language === "identity" ? "en" : row.language) +
+    "&v=" +
+    row.sha256 +
+    "&variant=" +
+    variant;
   const serverPort = await freePort();
   const webPort = await freePort();
   assert.notEqual(serverPort, webPort);
@@ -470,14 +492,25 @@ try {
     catalog.cards.length > 0 &&
       !catalog.cards.some((card) => card.setId === "testset"),
   );
-  const thumb = await ready(
-    web + "/api/card-images/" + sample.cardId + "?variant=thumb",
-  );
+  for (const row of cases) {
+    const full = await ready(web + imageUrl(row, "full"));
+    assert.equal(full.headers.get("content-type"), "image/webp");
+    const bytes = Buffer.from(await full.arrayBuffer());
+    assert.equal(bytes.length, row.byteSize);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), row.sha256);
+  }
+  const thumb = await ready(web + imageUrl(sample, "thumb"));
   assert.equal(thumb.headers.get("content-type"), "image/webp");
   const metadata = await sharp(
     Buffer.from(await thumb.arrayBuffer()),
   ).metadata();
+  const original = await sharp(
+    path.join(imageRoot, sample.logicalPath),
+  ).metadata();
   assert.equal(metadata.format, "webp");
+  assert.ok(
+    metadata.width < original.width && metadata.height < original.height,
+  );
   const { snapshots } = await (
     await ready(web + "/api/decks/snapshots")
   ).json();

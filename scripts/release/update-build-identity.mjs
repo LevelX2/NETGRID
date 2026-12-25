@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { lstat, readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkWindowsReleaseAsset } from "../check-windows-release-asset-size.mjs";
 import { gitSourceMetadata, packageSpecs } from "./update-manifest.mjs";
@@ -26,6 +26,7 @@ export async function assertBuiltIdentity(
   dir,
   source,
   metadataDir = dir,
+  sourceRoot = process.cwd(),
 ) {
   if (platform === "linux") {
     const meta = await parse(join(dir, "build.json"));
@@ -35,8 +36,34 @@ export async function assertBuiltIdentity(
         meta.buildNumber === String(source.build) &&
         meta.productVersion === source.version &&
         meta.dirty === false &&
-        meta.updateProtocol === 2,
+        meta.updateProtocol === 3,
       "update_build_linux_identity_invalid",
+    );
+    // Compare the signed software candidate against the actual checked-out
+    // source release selection, not just its self-described build.json.
+    const { readDeliverySelection } =
+      await import("../lib/card-asset-delivery-selection.mjs");
+    const { collectLinuxGameIndex, validateLinuxGameIndex } =
+      await import("../linux/prepare-game-index.mjs");
+    const sourceChoice = readDeliverySelection(sourceRoot).game;
+    const { gameAssets, selection } = await collectLinuxGameIndex({
+      root: sourceRoot,
+      indexFile: resolve(dir, "game-assets", sourceChoice.indexName),
+    });
+    const installed = validateLinuxGameIndex({
+      root: dir,
+      indexFile: resolve(dir, "game-assets", sourceChoice.indexName),
+      current: selection.proof.bindings,
+    });
+    const same = (a, b) =>
+      a &&
+      b &&
+      Object.keys(a).length === Object.keys(b).length &&
+      Object.keys(b).every((key) => a[key] === b[key]);
+    requireFact(
+      same(meta.gameAssets, gameAssets) &&
+        same(installed.gameAssets, gameAssets),
+      "update_build_linux_game_assets_invalid",
     );
     return;
   }

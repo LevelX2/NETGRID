@@ -16,6 +16,12 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { identifyUpdateRelease, stageVerifiedUpdate } from "./update-stage.mjs";
 
+import { bindFixture, fixturePut } from "./game-assets-test-fixture.mjs";
+import {
+  sealLinuxGameSelection,
+  verifySealedLinuxGameSelection,
+} from "./update-game-assets.mjs";
+
 import { verifyUpdateManifest } from "../release/update-trust.mjs";
 import { extractUpdateArchive } from "./update-archive.mjs";
 
@@ -74,7 +80,16 @@ function fixture(t) {
       },
     ],
   };
+  const bytes = Buffer.from("synthetic game image bytes");
+  const consumer = join(home, "consumer");
+  fixturePut(consumer, "generated-identities/identity_test.webp", bytes);
   const opts = {
+    prepareGameAssets: async (release) =>
+      sealLinuxGameSelection({
+        releaseDir: release.dir,
+        source: consumer,
+        owner: process.getuid(),
+      }),
     root,
     state,
     keyFile,
@@ -101,11 +116,14 @@ function fixture(t) {
       assert.equal(stagingParent, root);
       const stagingPath = mkdtempSync(join(root, ".stage-"));
       const rootPath = join(stagingPath, "release");
-      build(rootPath, pin.commit, pin.build);
+      bindFixture(rootPath, bytes, {
+        revision: pin.commit,
+        buildNumber: pin.build,
+      });
       return { stagingPath, rootPath };
     },
   };
-  return { opts, root, previous };
+  return { opts, root, previous, bytes, consumer };
 }
 
 test("promotes a checked isolated release to candidate only", async (t) => {
@@ -159,9 +177,9 @@ test(
   "re-verifies an exact signed fixture and extracts from the held spool",
   { skip: process.platform !== "linux" },
   async (t) => {
-    const { opts, root, previous } = fixture(t);
+    const { opts, root, previous, bytes } = fixture(t);
     const pkg = join(root, "fixture");
-    build(pkg, pin.commit, pin.build);
+    bindFixture(pkg, bytes, { revision: pin.commit, buildNumber: pin.build });
     writeFileSync(join(pkg, "startup.mjs"), "synthetic release fixture");
     symlinkSync("startup.mjs", join(pkg, "relative-start.mjs"));
     const file = join(opts.state, "fixture.tar.gz");
@@ -266,3 +284,34 @@ test(
     assert.equal(statSync(release.dir).mode & 0o022, 0);
   },
 );
+
+test("failed, missing or interrupted game preparation never changes candidate/current; retry seals the exact image", async (t) => {
+  const { opts, root, previous, consumer, bytes } = fixture(t);
+  const prepare = opts.prepareGameAssets;
+  opts.prepareGameAssets = async () => {
+    throw Error("linux_game_preparation_failed");
+  };
+  await assert.rejects(
+    stageVerifiedUpdate(opts),
+    /linux_game_preparation_failed/,
+  );
+  opts.prepareGameAssets = prepare;
+  fixturePut(
+    consumer,
+    "generated-identities/identity_test.webp",
+    Buffer.alloc(bytes.length),
+  );
+  await assert.rejects(stageVerifiedUpdate(opts), /linux_game_asset_digest/);
+  for (const name of ["current", "candidate"])
+    assert.equal(readlinkSync(join(root, name)), previous);
+  fixturePut(consumer, "generated-identities/identity_test.webp", bytes);
+  const result = await stageVerifiedUpdate(opts);
+  assert.ok(
+    verifySealedLinuxGameSelection({
+      releaseDir: result.dir,
+      owner: process.getuid(),
+    }),
+  );
+  assert.equal(readlinkSync(join(root, "candidate")), result.dir);
+  assert.equal(readlinkSync(join(root, "current")), previous);
+});
