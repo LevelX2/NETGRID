@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace Netgrid.Windows
 {
-    // The only lease writer, shared by the elevated updater and MSI actions.
+    // The only lease writer, shared by elevated setup, updater and MSI actions.
     // Runtime components link the read-only InstallationGate, never this file.
     internal static partial class InstallationLease
     {
