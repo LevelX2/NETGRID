@@ -5,6 +5,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      verify_production:
+        description: Verify the full production image packages (required for source or binding changes)
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       nightly:
@@ -30,6 +35,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -38,6 +44,9 @@ jobs:
             !/data/card-assets/**/*.webp
             /data/card-assets/set-covers/art/*.png
             !/docs/ui-designsets/
+            /docs/ui-designsets/french-card-shells/*/manifest.json
+            /docs/ui-designsets/french-card-shells/maintenance-window/crop-provenance.json
+            /docs/ui-designsets/maintenance-window-studio/art/manifest.json
       - uses: ./.github/actions/setup
         id: install
 
@@ -52,6 +61,37 @@ jobs:
       - name: Card image manifest and delivery self-tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:display-assets && pnpm test:asset-delivery
+      - name: Check production image bindings and source validation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          node --test scripts/lib/card-production-bindings.test.mjs
+          node --input-type=module -e '
+            import { collectProductionBindings } from "./scripts/lib/card-production-bindings.mjs";
+            const { bindings } = await collectProductionBindings({ verifyFiles: false, requireComplete: true });
+            console.log("Production bindings checked:", bindings.length);
+          '
+      - name: Verify production image bytes for changed sources or requested builds
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && (inputs.verify_production || github.event_name == 'pull_request') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            # The first parent of the checked-out merge commit is the PR base.
+            if git diff --quiet --no-renames HEAD^1 HEAD -- data/card-assets data/local-assets/card-images \
+              docs/ui-designsets/french-card-shells docs/ui-designsets/maintenance-window-studio/art \
+              scripts/card-image-manifests.json 'scripts/*card-asset*' 'scripts/lib/card-*' \
+              'apps/web/app/*-card-images.test.tsx' .github/workflows/ci.yml; then
+              echo "No production image inputs changed."
+              exit 0
+            else
+              status=$?
+              [[ "$status" == 1 ]] || exit "$status"
+            fi
+          fi
+          pnpm assets:delivery --root "$GITHUB_WORKSPACE" --kind production \
+            --store "$RUNNER_TEMP/netgrid-production/store" \
+            --packages "$RUNNER_TEMP/netgrid-production/packages" \
+            --target "$GITHUB_WORKSPACE/output/production-asset-selection"
       - name: Prepare bound game images for activation check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         id: game-assets

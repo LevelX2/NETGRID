@@ -126,6 +126,19 @@ Produktionspakete nur für tatsächlich quellbildabhängige Aufgaben; kein
 pauschaler Produktionsbezug. Keine Änderung der Rechte, Trigger, Signierung
 oder Updatefreigaben.
 
+Die Webtests lesen die deutschen und englischen Vollkarten über
+`lookupCardImage` aus der Spielauswahl und prüfen Zuordnung, SHA-256 und
+Dekodierung. Die statische CI prüft die Produktionsmanifeste mit
+`collectProductionBindings` und führt die Gegenproben für Quellen aus.
+Bei Pull Requests mit Änderungen an Bildbeständen, Bindungen, Bildtests
+oder dem Prüfweg prüft sie zusätzlich die echten Produktionspakete über
+`assets:delivery --kind production` in einem getrennten Ziel. Beim manuellen
+CI-Start ist `verify_production` dafür voreingestellt. Nur bei unveränderten
+Bildquellen und Prüfwegen kann die Option entfallen. Die Web-Auswahl bleibt
+unverändert. Vor einer Bildveröffentlichung müssen auch die lokalen
+Quelldateien und die Bildausschnitte bei der Paketvorbereitung erfolgreich
+geprüft werden.
+
 Windows benötigt seit 8b vor dem Release-Build (auch für Audit und Smoke
 eines vorhandenen Builds) eine geprüfte Spielauswahl im Modus `packages`.
 Lokal vor dem Build z.B. die oben beschriebene `assets:delivery --kind game

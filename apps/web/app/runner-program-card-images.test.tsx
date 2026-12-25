@@ -95,15 +95,6 @@ describe("old-set Programs are complete bilingual NETGRID faces", () => {
         de: card.localizations!.de!.title,
         fr: card.localizations?.fr?.title ?? card.title,
       });
-      const artwork = readFileSync(
-        new URL(
-          `../../../data/card-assets/runner-programs/${entry.artwork.file}`,
-          import.meta.url,
-        ),
-      );
-      expect(createHash("sha256").update(artwork).digest("hex")).toBe(
-        entry.artwork.sha256,
-      );
       for (const language of ["de", "en"] as const) {
         const face = entry[language];
         expect(cardImageLanguage(entry.cardId, language)).toBe(language);

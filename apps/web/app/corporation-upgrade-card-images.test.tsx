@@ -97,12 +97,11 @@ describe("English old-set Upgrades reuse existing artwork and frames", () => {
         expect(entry.artwork.file).toBe(
           `data/card-assets/localized/de/${german.art}`,
         );
-        expect(entry.artwork.sha256).toBe(
-          sha256(readFileSync(repoFile(entry.artwork.file))),
-        );
-        expect(entry.existingGermanFace.sha256).toBe(
-          sha256(readFileSync(repoFile(entry.existingGermanFace.file))),
-        );
+        expect(entry.artwork.sha256).toBe(german.artGeneration.sha256);
+        expect(entry.existingGermanFace).toMatchObject({
+          file: `data/card-assets/localized/de/${german.rendered.full}`,
+          sha256: german.rendered.fullSha256,
+        });
         expect(entry.en.layout.ruleFont).toBeGreaterThanOrEqual(28);
         expect(entry.en.layout.titleFont).toBeGreaterThanOrEqual(38);
         expect(entry.en.layout.bottom).toBeLessThanOrEqual(
@@ -129,16 +128,13 @@ describe("English old-set Upgrades reuse existing artwork and frames", () => {
               printingId: entry.printingId,
               kind: language === "en" ? "generated" : "localized_de",
             });
-            if (language === "en") {
-              expect(result!.relativePath).toBe(entry.en.file);
-              expect(result!.contentHash).toBe(entry.en.sha256);
-            } else expect(result!.relativePath).toBe(german.rendered.full);
-            const bytes = readFileSync(result!.absolutePath);
-            expect(sha256(bytes)).toBe(
-              language === "en"
-                ? entry.en.sha256
-                : entry.existingGermanFace.sha256,
+            expect(result!.relativePath).toBe(
+              language === "en" ? entry.en.file : german.rendered.full,
             );
+            const face = language === "en" ? entry.en : entry.existingGermanFace;
+            expect(result!.contentHash).toBe(face.sha256);
+            const bytes = readFileSync(result!.absolutePath);
+            expect(sha256(bytes)).toBe(face.sha256);
             await validateFullCardImage(bytes);
           }
       }
