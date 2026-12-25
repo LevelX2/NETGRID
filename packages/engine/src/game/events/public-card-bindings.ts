@@ -1,4 +1,9 @@
-import type { GameState, PublicEventPayload, Side } from "@netgrid/shared";
+import type {
+  GameState,
+  PublicCounterMutation,
+  PublicEventPayload,
+  Side,
+} from "@netgrid/shared";
 import { publicCardReferences } from "../view/public-card-references";
 
 // These are the receipts that bind cards, including their nested sources.
@@ -94,19 +99,25 @@ export function eventCardFields(
         : {}),
     };
   }
+  function counterMutation(m: PublicCounterMutation): PublicCounterMutation {
+    return m.scope.kind === "public_card"
+      ? {
+          ...m,
+          scope: { ...m.scope, cardInstanceId: ref(m.scope.cardInstanceId) },
+        }
+      : m;
+  }
   if (p.resolvedEffects)
-    fields.resolvedEffects = p.resolvedEffects.map(sources);
+    fields.resolvedEffects = p.resolvedEffects.map((entry) => ({
+      ...sources(entry),
+      ...(entry.counterMutation
+        ? { counterMutation: counterMutation(entry.counterMutation) }
+        : {}),
+    }));
   if (p.iceMeasurementChanges)
     fields.iceMeasurementChanges = p.iceMeasurementChanges.map(sources);
   if (p.counterMutations)
-    fields.counterMutations = p.counterMutations.map((m) =>
-      m.scope.kind === "public_card"
-        ? {
-            ...m,
-            scope: { ...m.scope, cardInstanceId: ref(m.scope.cardInstanceId) },
-          }
-        : m,
-    );
+    fields.counterMutations = p.counterMutations.map(counterMutation);
   const payment = p.normalMaintenancePayment;
   if (payment)
     fields.normalMaintenancePayment = {
