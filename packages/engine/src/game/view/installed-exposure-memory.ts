@@ -173,13 +173,11 @@ export function runnerRemembersInstalledRootAccess(
       (p.hiddenZoneAction === "ordered_fort_rebuild_sequence" ||
         (typeof p.trashedCorpInstalledCardCount === "number" &&
           p.trashedCorpInstalledCardCount > 0) ||
-        (p.archivesRootInstalled === true &&
-          p.targetCardInstanceId === cardId) ||
         (rootPlacementChanged &&
           (p.installedPositionKey === undefined ||
             p.installedPositionKey === observedPosition)))
     )
       observedPosition = undefined;
   }
-  return observedPosition !== undefined;
+  return observedPosition !== undefined && observedPosition === instance.publicInstallation;
 }

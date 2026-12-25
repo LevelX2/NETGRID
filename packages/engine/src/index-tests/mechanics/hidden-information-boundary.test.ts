@@ -6,7 +6,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import { createGame, hashState, replayEvents } from "../../index";
+import { createGame, getPlayerView, hashState, replayEvents } from "../../index";
 import { assertNoConcealedCardReference } from "../../test-fixtures/concealed-reference-guard.test-support";
 import { uninstallCorpInstalledCardToHq } from "../../game/state/zone-mutation";
 import {
@@ -270,6 +270,11 @@ describe("life cycle of a public installation", () => {
     const card = state.corp.hq[0]!;
     state = install(state, card, "new_remote");
     const first = lastEvent(state).installedPositionKey;
+    state = apply(state, "corp", byType("rez_card"));
+    const server = state.corp.servers.at(-1)!.id;
+    expect(slot(state, "runner", server).root[0]).toMatchObject({ known: true, instanceId: first });
+    expect(slot(state, "corp", server).root[0]?.instanceId).toBe(card);
+    expect(JSON.stringify(playerOutput(state, "runner"))).not.toContain(card);
     uninstallCorpInstalledCardToHq(state, card);
     expect(reference(state, card)).toBeUndefined();
     state = credit(state, "corp");
@@ -282,6 +287,10 @@ describe("life cycle of a public installation", () => {
         install(position, index ? other : card, "new_remote"),
     );
     expect(lastEvent(pair[0]).installedPositionKey).not.toBe(first);
+    const again = apply(pair[0], "corp", byType("rez_card"));
+    expect(slot(again, "runner", again.corp.servers.at(-1)!.id).root[0]?.instanceId)
+      .toBe(reference(again, card));
+    expect(JSON.stringify(playerOutput(again, "runner"))).not.toContain(card);
   });
 
   it.each(["hq", "rd"])("keeps the physical copy out of %s access and its offers", (serverId) => {
@@ -291,6 +300,11 @@ describe("life cycle of a public installation", () => {
     while (!state.run?.accessedCardId)
       state = apply(state, state.activeSide, a => ["continue_run", "decline_rez", "access_card"].includes(a.type));
     const id = state.run.accessedCardId;
+    if (serverId === "hq") {
+      expect(getPlayerView(state, "corp").run?.accessedCard?.instanceId).toBe(id);
+      expect(getPlayerView(state, "corp", { publicTable: true }).run?.accessedCard?.instanceId)
+        .toBe("current-access");
+    }
     const output = playerOutput(state, "runner");
     expect(output.view.run?.accessedCard).toMatchObject({
       known: true, definitionId: state.cardInstances[id]!.definitionId, instanceId: "current-access",
@@ -298,7 +312,10 @@ describe("life cycle of a public installation", () => {
     expect(JSON.stringify(output)).not.toContain(id);
     const steal = output.view.legalActions.find(a => a.type === "steal_agenda")!;
     expect(steal.source).toBe("current-access");
-    expect(apply(state, "runner", a => a.actionId === steal.actionId).runner.scoreArea).toContain(id);
+    const scored = apply(state, "runner", a => a.actionId === steal.actionId);
+    expect(scored.runner.scoreArea).toContain(id);
+    expect(JSON.stringify(playerOutput(scored, "runner"))).not.toContain(id);
+    expect(playerOutput(scored, "runner").view.own.scoreArea[0]?.instanceId).toBe("runner-score-1");
   });
 
   it("does not hand an accessed identity to a replacement", () => {
@@ -440,7 +457,24 @@ describe("offers that point at concealed cards", () => {
   });
 });
 
-describe("hidden Runner resources", () => {
+describe("Runner cards seen by the Corp", () => {
+  it("uses installation references for open programs and positions for the heap", () => {
+    let state = toRunner(game([FILTER], [SEEYA, SEEYA]));
+    const [first, second] = state.runner.grip;
+    state = apply(state, "runner", byType("install_card"));
+    const installed = state.runner.rig.programs[0]!;
+    const discarded = installed === first ? second! : first!;
+    removeEverywhere(state, discarded);
+    state.runner.heap.push(discarded);
+    state.cardInstances[discarded]!.zone = { side: "runner", zone: "heap" };
+    const corp = playerOutput(state, "corp");
+    expect(corp.view.opponent.rig?.[0]?.instanceId).toBe(reference(state, installed));
+    expect(corp.view.opponent.discardCards?.[0]?.instanceId).toBe("heap-1");
+    expect(playerOutput(state, "runner").view.own.rig?.[0]?.instanceId).toBe(installed);
+    for (const id of [installed, discarded, state.runner.identity])
+      expect(JSON.stringify(corp)).not.toContain(id);
+  });
+
   it("gives the Corp the same output for two different resources", () => {
     const state = toRunner(game([FILTER], [CHIBA_BANK_ACCOUNT]));
     const left = state.runner.grip[0]!;

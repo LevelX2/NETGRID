@@ -103,7 +103,7 @@ function exposedAgendaApproach(credits: number) {
     offered(state, "runner", (a) => a.type === "access_card"),
   );
   expect(getPlayerView(state, "runner").run?.accessedCard?.instanceId).toBe(
-    tax,
+    state.cardInstances[tax]!.publicInstallation,
   );
   return { state, tax, agenda };
 }

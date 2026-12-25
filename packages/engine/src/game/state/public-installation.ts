@@ -4,10 +4,10 @@ import {
   type GameState,
   type PublicInstallationRef,
 } from "@netgrid/shared";
-import { mustInstance } from "./card-server-lookup";
+import { mustInstance, runnerInstalledCardIds } from "./card-server-lookup";
 
 /**
- * Owner of the public names of Corp installations.
+ * Owner of the public names of installations on both sides.
  *
  * - A reference is issued once a transition ends with a new installed card.
  *   Issue order follows the public board order, so it says nothing about the
@@ -19,7 +19,7 @@ import { mustInstance } from "./card-server-lookup";
  *   installation of the same card receives a new reference.
  */
 export function settlePublicInstallations(state: GameState): void {
-  const installed = new Set(installedCorpCardIds(state));
+  const installed = new Set(boardCardIds(state));
   for (const id of installed) {
     const card = mustInstance(state.cardInstances, id);
     card.publicInstallation ??= issue(state);
@@ -34,7 +34,7 @@ export function settlePublicInstallations(state: GameState): void {
  * position. States produced by the Engine are complete and returned as is.
  */
 export function withPublicInstallations(state: GameState): GameState {
-  const unnamed = installedCorpCardIds(state).filter(
+  const unnamed = boardCardIds(state).filter(
     (id) => !mustInstance(state.cardInstances, id).publicInstallation,
   );
   if (unnamed.length === 0) return state;
@@ -80,9 +80,9 @@ function issue(state: GameState): PublicInstallationRef {
   return publicInstallationRef(state.publicInstallationCount);
 }
 
-function installedCorpCardIds(state: GameState): CardInstanceId[] {
-  return state.corp.servers.flatMap((server) => [
-    ...server.ice,
-    ...server.root,
-  ]);
+function boardCardIds(state: GameState): CardInstanceId[] {
+  return [
+    ...state.corp.servers.flatMap(server => [...server.ice, ...server.root]),
+    ...runnerInstalledCardIds(state),
+  ];
 }

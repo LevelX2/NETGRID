@@ -31,6 +31,7 @@ export function selectCurrentPlayerView<T>(
       side,
       typeof options.publicEventLimit,
       options.publicEventLimit,
+      options.publicTable === true,
       options.includeCorpRemotePlanning === true,
       options.includeRunnerRootObservations === true,
     ]),
