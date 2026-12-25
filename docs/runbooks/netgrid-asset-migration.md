@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–4 lokal in `main` · Auslieferung weiterhin aus Git
+Stand 25.12.2026 · Schritte 1–4 lokal in `main` · Schritt 5 lokal abgenommen · Auslieferung weiterhin aus Git
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -11,14 +11,14 @@ weiteres ZIP. Vier historische Bildkorrekturen ergaben ein Delta von
 2.147.006 Byte. Die lokale Prüfdokumentation liegt unter
 `output/asset-pilot-dot/abnahme-87c6c7e5/README.md`. Die frühere
 OneDrive-Rücksicherung bleibt auf den Ausgangsstand `75aaca6038` bezogen.
-Der nächste fachliche Schritt ist der lokale Bezug und die Prüfung
-der Pakete gemäß Schritt 5.
+Die [lokale Synchronisierung und Prüfung](card-asset-sync-local.md)
+wurde auf Basis `3b709bb055` unter Windows auf NTFS abgenommen.
+Der nächste fachliche Schritt ist die Anbindung der Verbraucher in Schritt 6.
 
 Für den Spielbetrieb wird ausschließlich die aktuelle Fassung bereitgestellt.
 Die [Regel für Basis und Deltas](../architecture/card-images/netgrid-asset-management.md#größe-und-aufbewahrung)
-gilt auch für die geplanten separaten Produktionspakete mit den
-Basisillustrationen. Deren Paketierung ist in der Abnahme der Spielbilder
-noch nicht enthalten.
+gilt auch für die separaten Produktionspakete mit den Basisillustrationen.
+Die Abnahme von Schritt 5 umfasst beide Bestände.
 
 **Ziel** ist ein vollständiger, auch offline nutzbarer Bildstand für
 Windows und Linux mit weniger neuen Binärdaten in Git. Die
@@ -317,6 +317,13 @@ Private oder nicht deklarierte Dateien fehlen im ZIP.
 dieselben Zieldateien. Erneuter Aufruf mit vollständigem Bestand braucht
 keinen Download. Ein unvollständiges Update lässt den vorigen Stand intakt.
 Auch mit vorhandenen alten Git-Bildern muss der Fehler sichtbar bleiben.
+
+**Lokaler Nachweis vom 25.12.2026.** Die 2.930 Spielbilder und 983
+Produktionsbindungen wurden getrennt sowie parallel mit gemeinsamem
+Speicher geprüft. Darunter sind 976 Motive, fünf Quellkarten für Ausschnitte
+und zwei Renderquellen für MW-C69. Bei vollem Speicher wurden für beide
+Bestände null Archivbytes gelesen. Der lokale Bericht liegt unter
+`output/asset-pilot-dot/abnahme-5-3b709bb055/README.md`.
 
 ### 6. Webclient, Arbeitsprofile und Produktion anbinden
 
