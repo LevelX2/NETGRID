@@ -177,7 +177,7 @@ Die Freigaberegeln für eine spätere Bereinigung bleiben bestehen.
 - `corepack pnpm --filter @netgrid/ai test` ist der serielle paketnahe
   Diagnosepfad. `corepack pnpm test:ai:shards:serial` wird nur bei
   nachgewiesenem Speicherdruck oder Instabilität verwendet.
-- Mehr als drei parallele AI-Shards oder mehr als ein Worker je Shard werden
+- Lokal werden mehr als drei parallele AI-Shards oder mehr als ein Worker je Shard
   nicht ungeprüft aktiviert. Dafür sind zuerst Laufzeit, Spitzen-RAM,
   Determinismus und Stabilität zu messen und die neue Grenze zu dokumentieren.
 - Das äußere Prozesszeitfenster eines Agenten- oder Shell-Aufrufs ist vom

@@ -2,6 +2,14 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
+// vi.fn and vi.restoreAllMocks touch no module, so their files can use the
+// bundle. Every other vi call keeps the original sources.
+export function replacesModules(code) {
+  return /\bspyOn\b|\bvi\b(?!\s*\.\s*(?:fn|restoreAllMocks)\b)/.test(
+    code.replace(/import\s*\{[^}]*\}\s*from\s*["']vitest["'];?/g, ""),
+  );
+}
+
 // Do not mix package internals with another copy of their public exports.
 // Propagate source-only execution through fixtures, including cyclic imports.
 export function aiTestImports(root) {
@@ -29,7 +37,7 @@ export function aiTestImports(root) {
     if (file.startsWith(local) && file.endsWith(".test.ts")) tests.push(file);
     const code = readFileSync(file, "utf8");
     if (
-      /\bvi\b|\bspyOn\b/.test(code) ||
+      replacesModules(code) ||
       (!isTestModule && /import\.meta|__dirname|__filename/.test(code))
     )
       sources.add(file);

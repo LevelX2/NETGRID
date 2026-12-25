@@ -18,7 +18,7 @@ einen ausdrücklichen Nutzerauftrag.
 | Full Gate | `corepack pnpm typecheck`, `corepack pnpm test`, `corepack pnpm build` | Ausdrücklich beauftragte Gesamtprüfung                   |
 
 Der Sammelbefehl startet die drei festen AI-Shards im lokalen Normalfall
-parallel. Jeder Shard bleibt intern auf genau einen Vitest-Worker begrenzt.
+parallel. Jeder lokale Shard bleibt intern auf genau einen Vitest-Worker begrenzt.
 Damit nutzt der vollständige AI-Lauf mehrere CPU-Kerne, ohne die
 Determinismus-, Speicher- und Zustandsrisiken einer beliebig hohen
 Worker-Anzahl innerhalb eines Testprozesses einzugehen. Der Sammelbefehl wartet
@@ -28,8 +28,8 @@ Für den parallelen Lauf bündelt `scripts/run-ai-test-shards.mjs` die
 benötigten KI-Module und Paketimporte einmal mit esbuild. Öffentliche und
 interne Zugriffe auf dasselbe Modul verwenden gemeinsame Codeabschnitte.
 Jeder Lauf hat ein eigenes temporäres Verzeichnis. Vitest lädt Tests und
-Testhilfen an ihren ursprünglichen Pfaden und isoliert jede Testdatei in
-einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
+Testhilfen an ihren ursprünglichen Pfaden und isoliert lokal jede Testdatei
+in einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
 der serielle Diagnosebefehl verwenden weiterhin die Originalquellen.
 
 Der gebündelte Runner akzeptiert optional genau einen Shard aus der lokalen
@@ -86,10 +86,22 @@ Mit dieser Messbasis sinkt die geschätzte längste Dateiarbeit von
 Planung; Checkout, Installation, Bündelung und die Geschwindigkeit des
 zugeteilten Runners kommen hinzu.
 
+Seit dem 25.12.2026 nutzen die fünf CI-Shards bis zu vier Worker, je
+nach Kernen und 3,5 GiB Arbeitsspeicher pro Worker, und
+verwenden sie für kurze gebündelte Dateien weiter (Projekt `shared`,
+`isolate: false`). Dateien mit Modul-Mocks, Spies oder Quellimporten und Dateien ab
+zehn Sekunden Messzeit behalten einen eigenen Prozess und laufen zuerst.
+`shared-worker-setup.test-support.ts` leert vor jeder Datei das
+Plan-Gedächtnis. Neuer Modulzustand in KI oder Engine kann dort Dateien
+gegenseitig beeinflussen: Ist ein Test nur in einem CI-Shard rot, ihn einzeln
+mit `corepack pnpm --filter @netgrid/ai exec vitest run <Datei>` gegenprüfen
+und den Zustand zurücksetzen. Die drei lokalen Shards bleiben unverändert.
+
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
 einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.
 Die Zuordnung zum Quellpfad vererbt sich über die Importkette, etwa bei
-`vi`, Spies und nicht aufgelösten Modulpfaden. So ersetzen Mocks die
+`vi.mock`, Spies und nicht aufgelösten Modulpfaden; `vi.fn` und
+`vi.restoreAllMocks` allein ersetzen kein Modul. So ersetzen Mocks die
 Registry, die der geprüfte Code tatsächlich verwendet.
 `packages/ai/vitest.shards.mjs` ordnet geeignete Tests dem Projekt
 `bundled` zu. Das Projekt `source` führt die übrige reguläre Auswahl aus.
@@ -98,7 +110,10 @@ prüfen. Für einen Vergleich der Dateiverteilung den Vitest-Sequencer
 verwenden, da `list --filesOnly` auch mit `--shard` alle Dateien liefert.
 
 Lange Simulationsgruppen laufen in getrennten Dateien, damit Vitest sie
-auf mehrere Shards verteilen kann. Die Agendafälle von R&D Express und das
+auf mehrere Shards verteilen kann. Neue lange Fälle gehören in eine
+eigene oder kurze Datei: Eine Datei läuft immer nacheinander auf einem Kern
+und bestimmt sonst allein die Dauer ihres Shards. Nach einer Teilung sind die
+anteiligen Messwerte in `ai-test-timings.json` bis zur nächsten Messung geschätzt. Die Agendafälle von R&D Express und das
 Singleton-Replay von Last Call at R&D nutzen dieselben Spielaufbauten wie
 die übrigen Fälle der jeweiligen Familie. Seeds, Zuggrenzen und die beiden
 Durchläufe für den Determinismusvergleich bleiben erhalten.
@@ -127,11 +142,17 @@ werden. Die Bedingungen für serielle Läufe und Änderungen der Parallelität
 führen die [Ausführungsregeln](../runbooks/testing.md#testläufe-ausführen).
 
 Der Workspace-Test führt die Pakettests und über `test:root` die Vitest-Fälle
-unter `tests/` mit einem Worker aus. Dazu gehören die setübergreifenden
+unter `tests/` lokal mit einem Worker aus. Dazu gehören die setübergreifenden
 Kartentests, die Setverzeichnisse und `tests/specs/`. Der engere
 Vertragstest verwendet `--dir tests/specs`. Die Browserfälle in `tests/e2e/`
 gehören zu Playwright. Die [Root-Konfiguration](../../vitest.config.ts)
 schließt lokale Daten und Studiojob-Kopien aus.
+
+In der CI nutzt `test:root` über `vitest.root.config.mjs` bis zu vier Worker
+und verwendet sie weiter. Dateien, die selbst oder über ihre Testhilfen Module
+mocken oder Spies setzen, und die Zufallspartien behalten einen eigenen
+Prozess (Projekt `isolated`). Für die übrigen (Projekt `shared`) gilt dieselbe
+Diagnose wie bei den CI-Shards der KI.
 
 `pnpm test` startet Discovery, Pakettests und Root-Tests als selbstständige
 Prüfungen. Auch bei einem Paketfehler läuft die Root-Suite an. Der

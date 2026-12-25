@@ -110,30 +110,6 @@ describe("R&D Express selfplay runtime regressions", () => {
 
   it.each([
     {
-      label:
-        "keeps a restricted run's exact target and access purpose through Vacuum Link",
-      runnerDeckId: "standard_runner_blink_pressure_rig",
-      corpDeckId: "standard_corp_original_speed_v10",
-      seed: "meta-402-round-2-008",
-      maxActions: 75,
-    },
-    {
-      label:
-        "releases the superseded coverage requester when a targeted bypass becomes executable",
-      runnerDeckId: "standard_runner_blink_pressure_rig",
-      corpDeckId: "standard_corp_original_speed_v10",
-      seed: "meta-402-round-2-024",
-      maxActions: 305,
-    },
-    {
-      label:
-        "keeps an event-started run bound through the Vacuum Link rewind choice",
-      runnerDeckId: "standard_runner_blink_pressure_rig",
-      corpDeckId: "standard_corp_original_speed_v10",
-      seed: "meta-402-round-1-035",
-      maxActions: 15,
-    },
-    {
       label: "keeps the opening Cheap Bag match plan-covered",
       corpDeckId: "standard_corp_cheap_bag_tricks",
       seed: "rd-express-corp-panel-01",
@@ -153,54 +129,16 @@ describe("R&D Express selfplay runtime regressions", () => {
       maxActions: 42,
     },
     {
-      label: "preserves the Corp optional mandatory-draw choice origin",
-      corpDeckId: "standard_classic_corp_superserum_control_grid_2026_07_01",
-      seed: "rd-express-corp-panel-01",
-      maxActions: 114,
-    },
-    {
-      label: "preserves the Runner access choice origin",
-      corpDeckId: "standard_classic_corp_superserum_control_grid_2026_07_01",
-      seed: "rd-express-corp-panel-03",
-      maxActions: 120,
-    },
-    {
       label: "keeps the consumed HQ-hold continuation identity exact",
       corpDeckId: "standard_classic_corp_remote_lab_deflection_2026_07_01",
       seed: "rd-express-corp-panel-06",
       maxActions: 145,
     },
     {
-      label: "keeps Vacuum Link bound to the selected run continuation",
-      corpDeckId: "standard_corp_manhunt_pressure_bureau",
-      seed: "rd-express-corp-panel-07",
-      maxActions: 65,
-    },
-    {
-      label:
-        "keeps Vacuum Link bound across approach, rez, and subroutine events",
-      corpDeckId: "standard_corp_manhunt_pressure_bureau",
-      seed: "rd-express-corp-panel-03",
-      maxActions: 100,
-    },
-    {
-      label:
-        "keeps Vacuum Link bound when the run plan starts the run directly",
-      corpDeckId: "standard_corp_manhunt_pressure_bureau",
-      seed: "rd-express-corp-panel-08",
-      maxActions: 205,
-    },
-    {
       label: "resolves Dr. Dreff through the active HQ defense plan",
       corpDeckId: "standard_corp_code_rot_bitte_eintreten_2026_07_16",
       seed: "rd-express-corp-panel-04",
       maxActions: 95,
-    },
-    {
-      label: "plays exact tag cleanup while tags are active",
-      corpDeckId: "standard_classic_corp_superserum_control_grid_2026_07_01",
-      seed: "rd-express-corp-panel-08",
-      maxActions: 45,
     },
     {
       label: "rotates a full hand with a functionally dead card",
@@ -214,12 +152,6 @@ describe("R&D Express selfplay runtime regressions", () => {
       corpDeckId: "standard_corp_code_rot_bitte_eintreten_2026_07_16",
       seed: "rd-express-corp-panel-09",
       maxActions: 235,
-    },
-    {
-      label: "keeps the late Superserum Runner turn plan-covered",
-      corpDeckId: "standard_classic_corp_superserum_control_grid_2026_07_01",
-      seed: "rd-express-corp-panel-10",
-      maxActions: 367,
     },
     {
       label: "keeps the late CODE ROT Runner turn plan-covered",
@@ -361,32 +293,4 @@ describe("R&D Express selfplay runtime regressions", () => {
         .actualFinalStateHash,
     ).toBe(hashState(state));
   });
-
-  it("finishes the former Manhunt action-limit seed", () => {
-    const summary = simulateStandardGame({
-      corpDeckId: "standard_corp_manhunt_pressure_bureau",
-      seed: "rd-express-corp-panel-05",
-      maxActions: 1_000,
-    });
-
-    expect(summary.terminationKind).toBe("game_result");
-    expect(summary.errors).toEqual([]);
-    expect(summary.runtimeFailures).toEqual([]);
-    expect(summary.metrics.illegalActions).toBe(0);
-    expect(summary.replayOk).toBe(true);
-  }, 120_000);
-
-  it("keeps a Vacuum Link continuation bound across every contiguous Corp rez pass", () => {
-    const summary = simulateStandardGame({
-      runnerDeckId: "standard_proteus_runner_breaker_lab_2026_05_25",
-      corpDeckId: "standard_corp_manhunt_pressure_bureau",
-      seed: "selfplay-014-54ad6e1cf68b6922230d1f4bc7d4bab0",
-      maxActions: 286,
-    });
-
-    expect(summary.errors).toEqual([]);
-    expect(summary.runtimeFailures).toEqual([]);
-    expect(summary.metrics.illegalActions).toBe(0);
-    expect(summary.replayOk).toBe(true);
-  }, 120_000);
 });

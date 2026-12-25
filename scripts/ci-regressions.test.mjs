@@ -220,3 +220,12 @@ test("keeps unavailable baselines explicit and escapes test names in GitHub mark
   const report = summary(new Set(), new Set(["<script>&"]), run(2));
   assert.ok(report.includes("&lt;script&gt;&amp;"));
 });
+
+test("a test keeps its name when it moves to another Vitest project", () => {
+  const log = (project) =>
+    `FAIL ${project}src/a.test.ts > case\nTests  1 failed | 2 passed (3)`;
+  const plain = failures("AI tests (shard 1/5)", log(" "));
+  assert.equal(plain.size, 1);
+  for (const project of [" |bundled| ", " |shared| ", "  shared  "])
+    assert.deepEqual(failures("AI tests (shard 1/5)", log(project)), plain);
+});
