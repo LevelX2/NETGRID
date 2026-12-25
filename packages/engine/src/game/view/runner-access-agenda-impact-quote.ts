@@ -5,6 +5,7 @@ import type {
   PlayerView,
   RunnerAccessAgendaImpactQuote,
 } from "@netgrid/shared";
+import { concealedReferenceProjection } from "./concealed-references";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   quotePublicServerAgendaStealCost,
@@ -56,24 +57,27 @@ export function quoteRunnerAccessAgendaImpact(
     !sourceCardInstanceId
   )
     return;
+  const server = state.corp.servers.find((s) => s.id === breach.serverId);
+  if (server && !server.root.includes(sourceCardInstanceId)) return;
+  const project = concealedReferenceProjection(state, view.side, view.servers);
   if (
     view.stateVersion !== state.stateVersion ||
     view.run?.runId !== run.runId ||
-    view.run.accessedCard?.instanceId !== sourceCardInstanceId ||
+    view.run.accessedCard?.instanceId !== project(sourceCardInstanceId) ||
     !view.run.accessedCard.known
   )
     throw Error("runner_access_agenda_impact_view_binding_invalid");
-  const server = state.corp.servers.find((s) => s.id === breach.serverId);
   const visibleServer = view.servers.find(
     (entry) => entry.id === breach.serverId,
   );
   if (!server || !visibleServer || view.own.credits !== state.runner.credits)
     throw Error("runner_access_agenda_impact_resources_invalid");
-  if (!server.root.includes(sourceCardInstanceId)) return;
   const knownRoot = new Set(
-    visibleServer.root
-      .filter((card) => card.known)
-      .map((card) => card.instanceId),
+    server.root.filter(
+      (id, i) =>
+        visibleServer.root[i]?.known &&
+        visibleServer.root[i]?.instanceId === project(id),
+    ),
   );
   const knownScoreSources = [...knownRoot].filter(
     (id) =>
@@ -87,7 +91,8 @@ export function quoteRunnerAccessAgendaImpact(
   if (!scoreSource && publicStealCost === 0) return;
   const action = view.legalActions.find(
     (a) =>
-      a.type === "trash_accessed_card" && a.source === sourceCardInstanceId,
+      a.type === "trash_accessed_card" &&
+      a.source === project(sourceCardInstanceId),
   );
   if (!action || !view.legalActions.some((a) => a.type === "decline_trash"))
     return;
@@ -140,21 +145,23 @@ export function quoteRunnerAccessAgendaImpact(
     runId: run.runId,
     serverId: breach.serverId,
     trashActionId: action.actionId,
-    sourceCardInstanceId,
+    sourceCardInstanceId: project(sourceCardInstanceId),
     steal,
   };
   if (!scoreSource) return scope;
   return {
     ...scope,
-    score: scoreAlternatives(
-      state,
-      server.id,
-      knownScoreSources,
-      [
-        sourceCardInstanceId,
-        ...knownPrefix.filter((id) => knownScoreSources.includes(id)),
-      ],
-      price,
+    score: project(
+      scoreAlternatives(
+        state,
+        server.id,
+        knownScoreSources,
+        [
+          sourceCardInstanceId,
+          ...knownPrefix.filter((id) => knownScoreSources.includes(id)),
+        ],
+        price,
+      ),
     ),
   };
 }

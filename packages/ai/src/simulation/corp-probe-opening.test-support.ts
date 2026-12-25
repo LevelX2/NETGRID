@@ -104,7 +104,7 @@ export function simulateCorpProbe(
     corpFutureRunIceDiagnosticsForSimulationAction: () => ({}),
     qualityTagsForAction: () => [],
   });
-  const result = simulator.simulateAiGame(config);
+  const result = simulator.simulateAiGame({ ...config, replayPolicy: "always" });
   expect(used, `Incomplete Runner setup for ${opening}`).toBe(steps.length);
   return result;
 }

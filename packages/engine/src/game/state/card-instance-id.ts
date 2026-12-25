@@ -13,8 +13,8 @@ type CardCopy = { side: Side; definitionId: CardDefinitionId; copy: number };
 /**
  * Names the cards of one match.
  *
- * A player legitimately sees the instance of a card that was revealed or
- * accessed. In a match with a secret seed the name is therefore opaque: a
+ * Own and persistently public cards can carry their instance ID. In a
+ * match with a secret seed the name is therefore opaque: a
  * numbered rank in an order keyed by the seed. It states neither definition
  * nor number of copies, and it draws nothing from the recorded game randomness.
  *

@@ -141,7 +141,7 @@ export function buildLegalAction(
     executionParameters[amountKey] = amount;
   }
   return {
-    actionId: makeActionId(type, side, payload, source, metadata),
+    actionId: makeActionId(type, side, payload, source, metadata, state.run),
     side,
     type,
     label,
@@ -210,6 +210,7 @@ export function makeActionId(
   payload: LegalAction["payload"] | undefined,
   source: LegalAction["source"],
   targets: EncounterActionTargets = {},
+  run?: GameState["run"],
 ): string {
   const parts = [
     `${side === "corp" ? "c" : "r"}${actionTypeCode[type]}`,
@@ -402,5 +403,16 @@ export function makeActionId(
     parts.push(String(payload.approachIceExposeViewDecision));
   if (payload?.approachIceExposeJackOut)
     parts.push(String(payload.approachIceExposeJackOut));
+  // Bind the unique current target before serializing the action key.
+  if (
+    side === "runner" &&
+    (run?.accessedCardId || run?.approachIceExposeViewingIceId)
+  ) {
+    for (let i = 1; i < parts.length; i++) {
+      if (parts[i] === run.accessedCardId) parts[i] = "current-access";
+      else if (parts[i] === run.approachIceExposeViewingIceId)
+        parts[i] = "approached-ice";
+    }
+  }
   return parts.filter(Boolean).join(".");
 }

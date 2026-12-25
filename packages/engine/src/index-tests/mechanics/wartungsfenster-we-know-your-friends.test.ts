@@ -59,7 +59,8 @@ it("offers private inspection at zero recent runs even without a trash target", 
   expect(opened.corp.clicks).toBe(state.corp.clicks - 1);
   expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
   const ownerChoice = getPlayerView(opened, "corp").pendingChoice!;
-  expect(ownerChoice.options.filter((o) => o.selectable === false).map((o) => o.value)).toEqual(state.runner.grip);
+  expect(ownerChoice.options.filter((o) => o.selectable === false).map((o) => o.value)).toEqual(state.runner.grip.map((_, i) => "inspection-" + (i + 1)));
+  for (const id of state.runner.grip) expect(JSON.stringify(ownerChoice)).not.toContain(id);
   expect(opened.corp.archives).toContain(source);
   const next = applyChoice(opened, "corp", "done");
   expect(next.runner.grip).toEqual(state.runner.grip);

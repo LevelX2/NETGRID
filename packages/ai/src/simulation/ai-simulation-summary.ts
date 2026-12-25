@@ -24,7 +24,8 @@ export type AiSimulationSummary = {
   finalAgendaPoints: { runner: number; corp: number };
   finalStateHash: string;
   eventLogLength: number;
-  replayOk: boolean;
+  /** null means the game was not replayed. */
+  replayOk: boolean | null;
   replayErrors: string[];
   actionSequence: AiSimulationActionSequenceEntry[];
   agendaProgressionOutcomes?: AgendaProgressionOutcomes;

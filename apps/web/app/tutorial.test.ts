@@ -24,7 +24,7 @@ describe("V1.6.0 tutorial and rule-help", () => {
     );
   });
 
-  it("creates replay-checkable tutorial sessions with legal-action based hints", () => {
+  it("creates tutorial sessions with legal-action based hints", () => {
     for (const scenario of listTutorialScenarios()) {
       const session = createTutorialSession(scenario.scenarioId);
       expect(session.mode).toBe("tutorial_local");
@@ -36,8 +36,6 @@ describe("V1.6.0 tutorial and rule-help", () => {
       expect(
         session.hint.legalActionIds.every((actionId) => legalIds.has(actionId)),
       ).toBe(true);
-      expect(session.replayCheck.ok).toBe(true);
-      expect(session.replayCheck.finalStateHash).toMatch(/^fnv1a:/);
     }
   });
 

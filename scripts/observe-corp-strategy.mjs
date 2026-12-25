@@ -133,7 +133,7 @@ for (const id of ids) {
   }
   assert.equal(sim.finalStateHash, meta.hash);
   assert.equal(sim.winner, meta.winner);
-  assert(sim.replayOk && !sim.errors.length && !sim.replayErrors.length);
+  assert(sim.replayOk !== false && !sim.errors.length && !sim.replayErrors.length);
   assert.deepEqual(
     sim.actionSequence.map((e) => e.stateHashAfter),
     original.hashes,

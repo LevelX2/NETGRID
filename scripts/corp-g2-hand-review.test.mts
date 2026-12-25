@@ -15,6 +15,7 @@ function firstPosition(seed: string) {
   const frames: Capture[] = [];
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
+    replayPolicy: "always",
     seed,
     simulationRngSeed: seed + ":sim-rng",
     matchId: seed,

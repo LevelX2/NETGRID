@@ -388,8 +388,7 @@ export function unrezzedInstalledCorpCardIds(
   return host.state.corp.servers
     .flatMap((server) => [...server.root, ...server.ice])
     .filter((cardId) => host.state.cardInstances[cardId])
-    .filter((cardId) => !host.cards.cardInstanceFor(cardId).rezzed)
-    .sort();
+    .filter((cardId) => !host.cards.cardInstanceFor(cardId).rezzed);
 }
 
 export function installedCorpCardLabel(

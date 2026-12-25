@@ -236,6 +236,7 @@ function opening(
   const seed = "ice-target-449-" + suffix;
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
+    replayPolicy: "always",
     seed,
     matchId: seed,
     simulationRngSeed: seed + ":sim-rng",
@@ -453,6 +454,7 @@ function developmentTrial(
   const seed = "corp-linear-full-dev01-synthetic-001";
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
+    replayPolicy: "always",
     seed,
     matchId: seed,
     simulationRngSeed: seed + "-rng",

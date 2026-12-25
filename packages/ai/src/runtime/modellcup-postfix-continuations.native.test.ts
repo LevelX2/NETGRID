@@ -33,6 +33,7 @@ it.each(fixtures)(
       { actionId: string; actionType: string }
     >();
     const result = simulateAiGame({
+      replayPolicy: "always",
       ...(fixture.config as AiSimulationConfig),
       maxActions: fixture.prefixActions + 2,
       diagnosticAppliedActionCapture: (frame) => {

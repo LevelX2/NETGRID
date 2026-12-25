@@ -24,6 +24,7 @@ function opening(number: number, maxActions = 2) {
   const corp = standardSnapshot("standard_corp_trq16_a6_1");
   const offers: AiSimulationAppliedActionCapture[] = [];
   const result = simulateAiGame({
+    replayPolicy: "always",
     corpControllerMode: "current_candidate",
     runnerControllerMode: "current_candidate",
     seed: "panzer-1213-" + number,

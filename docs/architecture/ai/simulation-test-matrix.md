@@ -12,6 +12,27 @@ vergleicht eine Standardliste mit ihrer privaten Kopie.
 Status: active_current
 Stand: 2026-11-15
 
+## Automatische Replayprüfung
+
+Simulationen und KI-Training prüfen im Mittel ein Prozent der Partien.
+`simulateAiGame` wählt die Stichprobe anhand von Seed, effektiver Match-ID
+und Simulationsseed. Ein fester Bereich des 32-Bit-Hashwerts bestimmt die
+Auswahl. Sie verbraucht keinen Spielzufall und bleibt bei Wiederholungen
+gleich. Einzelne Serien können mehr oder weniger Treffer enthalten.
+
+Bei einem Laufzeitfehler mit vorhandenem Spielverlauf prüft der Simulator
+die aufgezeichneten Aktionen immer. Gezielte Replaytests, Referenzpartien
+und ausdrückliche Replaynachweise setzen `replayPolicy: "always"`.
+Beim Abbruch vor Spielbeginn gibt es keinen Verlauf zum Nachspielen.
+Das Tutorial baut nach einer Aktion nur die neue Tutorialansicht auf.
+
+`replayOk` ist bei Erfolg `true`, bei einer Abweichung `false` und ohne
+Prüfung `null`. Nur `false` zählt als Replayfehler. Eine fehlerfreie Serie
+kann daher auch ohne Replay vorliegen. Für einen Replaynachweis muss der
+Wert `true` sein. Der `progressScore` entspricht der Aktionszahl abzüglich
+zehn Punkten pro Laufzeitfehler. Der bisherige Bonus von zehn Punkten für
+ein erfolgreiches Replay entfällt.
+
 ## Evidenzstufen
 
 | Stufe              | Beleg                                                                                | Zulässige Aussage                                                                  |

@@ -203,7 +203,7 @@ export function accessRevealFromCurrentRun(
     eventId:
       eventId ??
       accessEvent?.eventId ??
-      `current-access:${view.stateVersion}:${accessedCard.instanceId}`,
+      `current-access:${view.stateVersion}`,
     kind: "access",
     actorSide,
     viewerSide,

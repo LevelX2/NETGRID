@@ -295,7 +295,7 @@ test("frozen worker and native simulator agree on result, replay, hash and turn 
     { seedSet: "lab-control", stages: [1], corp: [base.corp[0]] },
     await bundle(),
   );
-  const c = config(j.p, slot(j.p, 0));
+  const c = { ...config(j.p, slot(j.p, 0)), replayPolicy: "always" };
   const result = await simulate(join(j.dir, "game.mjs"), c, 1800);
   const rows = [];
   const actors = new Set();
@@ -448,12 +448,18 @@ test("reject a single missing decision trace or a decision differing from its le
 });
 
 test("diagnostic mismatch, missing evidence, closed finding and guarded cleanup preview", async () => {
-  const j = open("evidence", { stages: [1], corp: [base.corp[0]] });
+  const j = open("evidence", { stages: [1], corp: [base.corp[0]], purpose: "selfplay" });
   try {
-    const m = stalledGame(j.p, config(j.p, slot(j.p, 0)));
-    await execute(j, async () => m);
+    const settings = config(j.p, slot(j.p, 0));
+    assert.equal(settings.replayPolicy, "sample");
+    const m = stalledGame(j.p, settings);
+    const unchecked = structuredClone(m);
+    unchecked.replayOk = unchecked.measurements[0].replayOk = null;
+    await execute(j, async () => unchecked);
     const game = audit(j)[0],
       key = game.x.key;
+    assert.equal(game.g.replayOk, null);
+    assert.throws(() => verifyReplay(j, game, unchecked), /diagnostic_mismatch/);
     verifyReplay(j, game, m);
     const wrong = structuredClone(m);
     wrong.measurements[0].turns[0].plays++;

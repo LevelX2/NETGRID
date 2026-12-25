@@ -275,8 +275,9 @@ it("keeps private collection out of automated tests and internet deployments", (
 it("observes only accepted actions and leaves simulation output and replay unchanged", () => {
   const games: PerformanceGame[] = [];
   const config = { seed: "measurement-observer", maxActions: 8 };
-  const reference = simulateAiGame({ ...config, deckPerformance: false });
+  const reference = simulateAiGame({ replayPolicy: "always", ...config, deckPerformance: false });
   const result = simulateAiGame({
+    replayPolicy: "always",
     ...config,
     deckPerformance: (game) => games.push(game),
   });

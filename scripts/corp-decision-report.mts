@@ -387,6 +387,7 @@ function run(
         },
       };
   const game = simulateAiGame({
+    replayPolicy: "always",
     seed: start.seed,
     simulationRngSeed: start.simulationRngSeed,
     matchId: start.id,

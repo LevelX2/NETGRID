@@ -18,13 +18,11 @@ import {
 export function metricsFor(
   actionSequence: AiSimulationSummary["actionSequence"],
   failures: readonly AiSimulationRuntimeFailure[],
-  replayOk: boolean,
   holdout: boolean,
 ): AiQualityMetrics {
   return metricsForSimulationActionSequence(
     actionSequence,
     failures,
-    replayOk,
     holdout,
     summarizeDoctrineQualityMetrics,
   );
