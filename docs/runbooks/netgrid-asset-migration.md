@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–7 lokal in `main` · Bildpakete veröffentlicht und anonym geprüft · Auslieferung weiterhin aus Git
+Stand 25.12.2026 · Schritte 1–7 lokal in `main` · Schritt 8 als P2 bei Dot in Arbeit · Auslieferung weiterhin aus Git
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -431,6 +431,35 @@ Pfade beziehen. Kein ungeprüfter Stand wird in das Software-Manifest
 
 ### 8. Auslieferungswege umstellen
 
+Der [P2-Auftrag für Schritt 8 im Netgrid-Space](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d)
+ist seit 13:17 MEZ **AKTIV** in Etappe 8a. Drei getrennt lieferbare Etappen halten notwendige
+Abhängigkeiten zusammen. Zuerst 8a mit gemeinsamer Bildbindung,
+inkrementellem Bezug und CI, danach 8b Windows und 8c Linux auf demselben
+eindeutig gebundenen Arbeitsstand. Nach jeder Etappe die Prioritätenliste
+prüfen. Lieferung, lokale Abnahme und Übernahme nach `main` bleiben getrennt.
+
+Die Bildbasis darf bei unveränderten fachlichen Bindungen älter als der
+Softwarecommit sein. Feste Tags, Indexnamen, Bytezahlen, SHA-256 und die
+Bildbasis je Bestand bleiben ausdrücklich gebunden. Spiel und Produktion
+werden unabhängig gewählt. Der Schritt-7-Erstabruf verlangt bisher alle
+Archive im selben Release und lädt sie für die Frischprüfung vollständig.
+Für den normalen Bezug unveränderte feste Archivquellen beibehalten und
+nur fehlende Inhalte übertragen. Kein neues Vollarchiv je Korrektur oder
+Softwarecommit. Neue Basen erst nach vielen Deltas und bewusster Entscheidung.
+
+Die lokale Vorbereitung auf `cfaf14b720` ist bestanden. Ein isolierter
+Textcheckout enthält null der 3.913 verwalteten Git-Bilddateien. Alle
+2.930 Spiel- und 983 Produktionsbindungen stimmen mit den veröffentlichten
+Indizes überein und wurden aus dem vorhandenen geprüften Inhaltspeicher
+bereitgestellt. Dabei wurden weder ZIP-Archive gelesen noch Netzwerkbytes
+übertragen. Die Windows-Gegenprobe zeigt den noch offenen Anschluss
+ursächlich. `windowsCardImages` liest auch im Modus `verified` weiter
+direkt aus `binding.sourcePath` und scheitert im bildfreien Checkout mit
+`CARD_ASSET_FILE_MISSING`. Diesen Zugriff in 8b auf die geprüfte Auswahl
+umstellen. Ein Release- oder MSI-Build wurde nicht ausgeführt. Lokale
+Nachweise stehen unter `output/asset-pilot-dot/step8-local-readiness.json`
+und `docs/Berichte/NETGRID-Bildverwaltung-Schritt8-20261225/Vorbereitung.md`.
+
 1. **CI.** [CI](../../.github/workflows/ci.yml),
    [Nachtlauf](../../.github/workflows/nightly.yml) und
    [Paketbau](../../.github/workflows/netgrid-update-packages.yml)
@@ -523,9 +552,10 @@ Historie und kein Überschreiben bereits veröffentlichter Archive.
 
 ## Arbeitsteilung mit Dot
 
-Die Einheiten A bis C sind lokal in `main` integriert. Einheit D ist ein
-eigener P2-Auftrag für beide Bildbestände. Die Schritte ab 6 bleiben
-außerhalb dieses Auftrags. Vor jeder Übergabe
+Die Einheiten A bis E und die Veröffentlichung aus Schritt 7 sind lokal
+abgeschlossen. Einheit F ist als P2-Auftrag mit drei getrennt lieferbaren
+Etappen für die Build-Anbindung eingereiht. Die Releaseprobe aus Schritt 9
+und die Entfernung aus Schritt 10 bleiben gesonderte Schritte. Vor jeder Übergabe
 die aktuelle Liste und betroffene Seiten im Space **Netgrid** prüfen.
 Bestehende Testarbeiten an Kartenbildern, Manifest und Auslieferung abgleichen.
 Für jede Einheit den erreichbaren GitHub-Commit, die betroffenen Dateien,
@@ -540,7 +570,7 @@ steht Dot nicht automatisch zur Verfügung.
 | C · Paketbau, Schritt 4                        | Format, reproduzierbarer Paketbau, synthetische Basis und Deltas                                  | Erstes vollständiges lokales Paket und Größenvergleich                             |
 | D · Synchronisierung, Schritt 5                | Basisillustrationen separat paketieren, beide Bestände synchronisieren und offline prüfen         | Echte Motivbindungen, Windows-Pfade, Parallelbetrieb und Unterbrechungen prüfen    |
 | E · Verbraucher, Schritt 6                     | Auflösung für Web und Studio, Nachweise für getrennte Arbeitsstände                               | Echte Renderer, Worktrees, Firefox und Sonderfälle                                 |
-| F · Build-Anbindung, Schritt 8                 | Getrennt prüfbare Änderungen an CI, Windows und Linux mit Tests je Plattform                      | Schritte 7, 9 und 10 einschließlich Veröffentlichung nur im bestätigten Umfang     |
+| F · Build-Anbindung, Schritt 8                 | Gemeinsame Bindung und Delta-Bezug mit CI, danach Windows und Linux mit gezielten Prüfungen       | Echte Bildbestände, Windows-Gegenprobe und Plattformnachweise; Releasepilot separat |
 
 Dot prüft zu Beginn, ob zugewiesener Commit, relevante Manifeste und
 benötigte Dateien tatsächlich lesbar sind. Mit synthetischen Daten
