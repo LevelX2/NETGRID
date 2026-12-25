@@ -7,6 +7,7 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGame, hashState, replayEvents } from "../../index";
+import { assertNoConcealedCardReference } from "../../test-fixtures/concealed-reference-guard.test-support";
 import { uninstallCorpInstalledCardToHq } from "../../game/state/zone-mutation";
 import {
   hiddenTwin,
@@ -150,6 +151,8 @@ function step(
     perform(pair[0], 0),
     perform(pair[1], 1),
   ];
+  for (const state of next)
+    assertNoConcealedCardReference(state, state.eventLog.at(-1)!);
   expect(playerOutput(next[1], viewer)).toEqual(playerOutput(next[0], viewer));
   return next;
 }
