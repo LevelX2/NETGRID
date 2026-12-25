@@ -137,8 +137,12 @@ it("uses exactly one real Fridge counter on the residual point when the alternat
   expect(
     offered.pendingChoice!.options.find(
       (o) => o.id === (Array.isArray(ids) ? ids[0] : undefined),
-    )?.label,
-  ).toContain("Armored Fridge");
+    )?.metadata,
+  ).toMatchObject({
+    optionKind: "prevent_damage",
+    sourceCardInstanceId: f.fridgeSource,
+    amount: 1,
+  });
   const saved = execute(
     offered,
     decision.action,
@@ -147,7 +151,7 @@ it("uses exactly one real Fridge counter on the residual point when the alternat
   expect(saved.cardInstances[f.fridgeSource]?.counters?.ablative).toBe(6);
   expect(saved.winner ?? null).toBeNull();
   const pass = offered.pendingChoice!.options.find((o) =>
-    o.id.includes("pass"),
+    o.id === "pass",
   )!;
   const lost = execute(offered, decision.action, {
     choiceId: offered.pendingChoice!.choiceId,

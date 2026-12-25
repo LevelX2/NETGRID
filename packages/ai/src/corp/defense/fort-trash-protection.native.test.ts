@@ -1,3 +1,5 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
+import { quoteAccessTrashCost } from "../../../../engine/src/ability-engine/trash-cost-modifiers";
 import { afterEach, expect, it } from "vitest";
 import type { GameState, Side } from "@netgrid/shared";
 import {
@@ -95,6 +97,15 @@ it.each(["hq", "rd"] as const)(
     });
     assertOwner(state, install);
     state = execute(state, install);
+    expect(state.corp.servers.find((fort) => fort.id === server)!.root).toContain(f.sources[0]);
+    expect(state.cardInstances[f.sources[0]!]!.rezzed).toBe(false);
+    // Inspect the actual stored receiver only after choosing the side-safe
+    // Defense action; its hidden R&D identity is not a decision input.
+    const targetDefinition = CARD_DEFINITIONS_BY_ID[TARGET]!;
+    expect(state.cardInstances[f.target]!.zone.zone).toBe(server);
+    const beforeTrashCost = quoteAccessTrashCost(
+      state, f.target, targetDefinition, targetDefinition.trashCost!,
+    ).totalCost;
     const rez = choose(state);
     expect(rez.action).toMatchObject({
       type: "rez_card",
@@ -103,8 +114,11 @@ it.each(["hq", "rd"] as const)(
     assertOwner(state, rez);
     const cash = state.corp.credits;
     state = execute(state, rez);
-    expect(state.corp.credits).toBe(cash - 1);
+    expect(state.corp.credits).toBe(cash - printedRez(SOURCE));
     expect(state.cardInstances[f.sources[0]!]!.rezzed).toBe(true);
+    expect(quoteAccessTrashCost(
+      state, f.target, targetDefinition, targetDefinition.trashCost!,
+    ).totalCost).toBe(beforeTrashCost + 2);
     const replay = replayEvents(
       before,
       state.eventLog.slice(before.eventLog.length),
@@ -161,7 +175,7 @@ it.each(["hq", "rd"] as const)(
     );
     const cash = state.corp.credits;
     const after = execute(state, selected);
-    expect(after.corp.credits).toBe(cash - (server === "hq" ? 1 : 0));
+    expect(after.corp.credits).toBe(cash - (server === "hq" ? printedRez(SOURCE) : 0));
     expect(after.cardInstances[f.sources[0]!]!.rezzed).toBe(server === "hq");
     expect(after.run).toBeDefined();
   },
@@ -232,7 +246,7 @@ it("natively protects the resolved HQ access destination of an Archives run", ()
   });
   assertOwner(state, selected);
   const after = execute(state, selected);
-  expect(after.corp.credits).toBe(state.corp.credits - 1);
+  expect(after.corp.credits).toBe(state.corp.credits - printedRez(SOURCE));
   const replay = replayEvents(
     before,
     after.eventLog.slice(before.eventLog.length),

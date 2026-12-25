@@ -98,12 +98,14 @@ describe("remote agenda delay at the last root rez window", () => {
   it("projects the actual CardSpec capability to the hint consumed by defense", () => {
     expect(planningCardByDefinitionId(encryption)?.engine.hiddenReplacementLongtail)
       .toMatchObject({ kind: "delayed_agenda_access_replacement" });
-    expect(AI_HINTS_BY_CARD.get(encryption)?.effects).toContainEqual({
-      kind: "remote_protection",
-      scope: "fort",
-      timing: "on_access",
-      target: "access.corp_delayed_agenda_score",
-    });
+    expect(AI_HINTS_BY_CARD.get(encryption)?.effects).toContainEqual(
+      expect.objectContaining({
+        kind: "remote_protection",
+        scope: "fort",
+        timing: "on_access",
+        target: "access.corp_delayed_agenda_score",
+      }),
+    );
   });
 
   it("uses the exact free rez to delay points even when the Runner trashes the upgrade", () => {
@@ -130,8 +132,21 @@ describe("remote agenda delay at the last root rez window", () => {
       next = play(next, (a) => a.type === type);
     }
     expect(getPlayerView(next, "runner").own.agendaPoints).toBe(0);
+    const agendaId = state.corp.servers.find((server) => server.id === "r1")!
+      .root.find((id) => state.cardInstances[id]!.definitionId === tycho);
+    expect(agendaId).toBeDefined();
+    expect(next.corp.archives).toContain(rez.source);
+    expect(next.corp.servers.find((server) => server.id === "r1")!.root)
+      .toContain(agendaId);
     expect(next.delayedAccessEffects).toMatchObject([
-      { kind: "delayed_agenda_access_replacement", serverId: "r1" },
+      {
+        kind: "delayed_agenda_access_replacement",
+        serverId: "r1",
+        agendaId,
+        sourceCardInstanceId: rez.source,
+        sourceDefinitionId: encryption,
+        resolveAt: "runner_start_turn",
+      },
     ]);
     const replay = replayEvents(state, next.eventLog.slice(state.eventLog.length));
     expect(replay.ok).toBe(true);

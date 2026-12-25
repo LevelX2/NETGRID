@@ -1,3 +1,5 @@
+import type { LegalAction } from "@netgrid/shared";
+import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-risk-projection";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { applyAction, hashGameState, replayEvents } from "@netgrid/engine";
@@ -52,6 +54,34 @@ it("keeps the larger agenda out of an equally exposed emergency install", () => 
   const agenda = input.playerView.own.gripOrHq.find(
     (card) => card.instanceId === selected.source,
   )!;
+  // Equal installation cost is not equal protection. Read the current
+  // native projection and bind its newly created fort / concrete agenda
+  // through to the first actual Runner window, independent of the stored capture.
+  const knownForts = new Set(state.corp.servers.map((s) => s.id));
+  const exposure = (action: LegalAction) => {
+    const quote = readCorpAgendaInstallRiskProjection(input, action);
+    expect(quote.actionId).toBe(action.actionId);
+    expect(quote.stateVersion).toBe(state.stateVersion);
+    expect(quote.agendaCardId).toBe(action.source);
+    expect(quote.targetServerId).toBe(action.payload?.serverId);
+    if (!quote.complete || !quote.runnerWindow.complete) throw Error("Incomplete current risk projection");
+    const created = quote.projectedView.servers.filter((s) => !knownForts.has(s.id));
+    expect(created).toHaveLength(1);
+    const fort = created[0]!;
+    expect(fort.id).toBe(quote.projectedServerId);
+    expect(fort.root.map((c) => c.instanceId)).toEqual([action.source]);
+    expect(fort.ice).toHaveLength(0);
+    const firstRunner = quote.runnerWindow.projectedView;
+    expect(firstRunner.activeSide).toBe("runner");
+    expect(firstRunner.timingPoint).toBe("runner_action.main");
+    expect(firstRunner.opponent.clicks).toBeGreaterThan(0);
+    const exposed = firstRunner.servers.find((s) => s.id === fort.id)!;
+    expect(exposed.root.map((c) => c.instanceId)).toEqual([action.source]);
+    expect(exposed.ice).toHaveLength(0);
+    return { fortId: fort.id, runnerClicks: firstRunner.opponent.clicks,
+      runnerCredits: firstRunner.opponent.credits };
+  };
+  const selectedExposure = exposure(selected);
   const alternatives = input.playerView.own.gripOrHq.filter(
     (card) =>
       card.advancementRequirement === agenda.advancementRequirement &&
@@ -68,6 +98,7 @@ it("keeps the larger agenda out of an equally exposed emergency install", () => 
     expect(install).toBeDefined();
     expect(actionClickCost(install)).toBe(actionClickCost(selected));
     expect(actionCreditCost(install)).toBe(actionCreditCost(selected));
+    expect(exposure(install)).toEqual(selectedExposure);
   }
   const leastPoints = Math.min(
     ...input.playerView.own.gripOrHq
@@ -93,9 +124,14 @@ it("keeps the larger agenda out of an equally exposed emergency install", () => 
   });
   if (!applied.ok) throw Error(applied.error.message);
   expect(applied.state.corp.hq).not.toContain(agenda.instanceId);
-  expect(applied.state.corp.servers.flatMap((s) => s.root)).toContain(
-    agenda.instanceId,
-  );
+  const actuallyCreated = applied.state.corp.servers.filter((s) => !knownForts.has(s.id));
+  expect(actuallyCreated).toHaveLength(1);
+  expect(actuallyCreated[0]!.id).toBe(selectedExposure.fortId);
+  expect(actuallyCreated[0]!.root).toEqual([agenda.instanceId]);
+  expect(actuallyCreated[0]!.ice).toHaveLength(0);
+  expect(applied.state.corp.credits).toBe(state.corp.credits - actionCreditCost(selected));
+  expect(applied.state.corp.clicks).toBe(state.corp.clicks - actionClickCost(selected));
+  expect(applied.state.corp.scoreArea).not.toContain(agenda.instanceId);
   const replay = replayEvents(
     state,
     applied.state.eventLog.slice(state.eventLog.length),

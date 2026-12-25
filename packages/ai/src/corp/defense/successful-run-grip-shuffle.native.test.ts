@@ -116,7 +116,20 @@ it.each([false, true])(
       decision.selectedChoices,
     );
     expect(after.runner.grip).toHaveLength(state.runner.grip.length);
-    expect(after.randomCounter > state.randomCounter).toBe(known);
+    expect(after.runner.stack).toHaveLength(state.runner.stack.length);
+    const hiddenCards = (s: typeof state) => [...s.runner.grip, ...s.runner.stack].sort();
+    expect(hiddenCards(after)).toEqual(hiddenCards(state));
+    if (known) {
+      // This fixed seed actually exchanges cards; do not require a particular
+      // random order or particular card to be redrawn.
+      expect(after.runner.grip.some((id) => !state.runner.grip.includes(id))).toBe(true);
+      expect(after.runner.stack.some((id) => state.runner.grip.includes(id))).toBe(true);
+      expect(after.randomCounter).toBeGreaterThan(state.randomCounter);
+    } else {
+      expect(after.runner.grip).toEqual(state.runner.grip);
+      expect(after.runner.stack).toEqual(state.runner.stack);
+      expect(after.randomCounter).toBe(state.randomCounter);
+    }
     expect(
       replayEvents(start, after.eventLog.slice(start.eventLog.length)),
     ).toMatchObject({

@@ -39,7 +39,17 @@ function original(name: string) {
     input.ownDeckSnapshot.deckSnapshotId,
     cp.runtime,
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  expect(cp.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
   return { cp, input };
 }
 afterEach(resetResidentPlanPortfolioMemory);
@@ -135,7 +145,9 @@ it.each([
         variant === "temporary_bound" || variant === "permanent_unbound";
     expect(JSON.stringify(gap)).toBe(before);
     expect(bound.directSearchActionIds).toEqual(allowed ? ["search"] : []);
-    expect(bound.directSearchChoiceBindings).toHaveLength(allowed ? 1 : 0);
+    expect(bound.directSearchChoiceBindings).toMatchObject(
+      allowed ? gap.directSearchChoiceBindings! : [],
+    );
     expect(bound.drawForAnswerActionIds).toEqual(["draw"]);
     if (!allowed) {
       const dispositions: string[] = [];

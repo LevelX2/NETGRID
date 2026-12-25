@@ -55,6 +55,14 @@ it("declines the optional second installation when it only replaces an equally f
     offered(state, "corp", (a) => a.actionId === decision.actionId),
     decision.selectedChoices,
   );
+  const firstInstalled = f.targets.filter(
+    (id) => state.cardInstances[id]!.zone.zone === "serverRoot",
+  );
+  expect(firstInstalled).toHaveLength(1);
+  const installed = firstInstalled[0]!;
+  const remaining = f.targets.find((id) => id !== installed)!;
+  expect(fort(state, installed)).toBe(serverId);
+  expect(state.corp.hq).toContain(remaining);
   expect(state.pendingChoice?.minSelections).toBe(0);
   expect(
     state.pendingChoice!.options.every(
@@ -75,7 +83,9 @@ it("declines the optional second installation when it only replaces an equally f
     f.targets.filter(
       (id) => state.cardInstances[id]!.zone.zone === "serverRoot",
     ),
-  ).toHaveLength(1);
+  ).toEqual([installed]);
+  expect(state.corp.servers.find((server) => server.id === serverId)!.root).toContain(installed);
+  expect(state.corp.hq).toContain(remaining);
   expect(state.corp.credits).toBe(20 - printedRez(652));
   assertReplay(f.state, state);
 });

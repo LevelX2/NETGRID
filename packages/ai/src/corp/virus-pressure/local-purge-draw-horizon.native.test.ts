@@ -117,7 +117,7 @@ it.each([
     expect(after.corp.rd).toHaveLength(deck - 1);
     expect(after.corp.credits).toBe(f.state.corp.credits - printedPlay(684));
     expect(after.corp.clicks).toBe(clicks - 1);
-    expect(getPlayerView(after, "corp").corpMandatoryBaseDrawQuote).toEqual({
+    expect(getPlayerView(after, "corp").corpMandatoryBaseDrawQuote).toMatchObject({
       baseCount: 1,
       virusDrawCount: 0,
     });
@@ -240,7 +240,7 @@ it("recognizes a global rescue when only the current gross draw exceeds R&D", ()
   trimRd(state, 2);
   const input = nativeInput(state, "corp");
   expect(input.playerView.own.stackOrRdCount).toBe(2);
-  expect(input.playerView.corpMandatoryBaseDrawQuote).toEqual({
+  expect(input.playerView.corpMandatoryBaseDrawQuote).toMatchObject({
     baseCount: 2,
     virusDrawCount: 1,
   });

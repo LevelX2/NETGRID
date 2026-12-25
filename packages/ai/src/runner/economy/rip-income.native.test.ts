@@ -285,12 +285,12 @@ it.each([
         },
       },
     });
-    expect(plan.dispositions).toContainEqual({
+    expect(plan.dispositions).toContainEqual(expect.objectContaining({
       actionId: chosen === 1198 ? competitor.actionId : charity.actionId,
       ownerModuleId: "runner.economy",
       disposition: "explicitly_nonproductive",
       evidenceCode: `runner_income_alternative_covered_by_reserve_head:${action.actionId}`,
-    });
+    }));
     expect(plan.route).toMatchObject({
       actionId: action.actionId,
       stateVersion: f.state.stateVersion,
@@ -330,12 +330,12 @@ it("keeps equally productive income copies under the same finite reserve instead
   const other = alternatives.find(
     (entry) => entry.actionId !== action.actionId,
   )!;
-  expect(plan.dispositions).toContainEqual({
+  expect(plan.dispositions).toContainEqual(expect.objectContaining({
     actionId: other.actionId,
     ownerModuleId: "runner.economy",
     disposition: "explicitly_nonproductive",
     evidenceCode: `runner_income_alternative_covered_by_reserve_head:${action.actionId}`,
-  });
+  }));
   const after = execute(f.state, action);
   expect(after.runner).toMatchObject({ credits: 6, clicks: 1 });
   expect(after.runner.grip).toContain(other.source);

@@ -39,11 +39,25 @@ function native(fixture = "cp-meta588-terminal-etr-reserve.json") {
 }
 afterEach(resetResidentPlanPortfolioMemory);
 it("retains the same terminal risk decision after passing the paid encounter", () => {
-  const { input, origin } = native();
+  const { input, origin, action } = native();
+  expect(input.playerView.run.encounteredIce.definitionId).toBe(435);
+  expect(action.payload).toMatchObject({
+    iceId: input.playerView.run.encounteredIce.instanceId, subroutineIndex: 1,
+  });
+  expect(input.playerView.own.rig.find((c: { instanceId: string }) => c.instanceId === action.source)?.definitionId).toBe(214);
+  // Printed AI Boon: 1C to break. Only the last ETR is still pending.
+  const continueOffer = input.legalActions.find((a: LegalAction) => a.type === "continue_run" && a.payload?.encounterContinue);
+  expect(continueOffer?.payload?.unbrokenSubroutineCount).toBe(1);
+  expect(continueOffer?.payload?.encounterWillEndRun).toBe(true);
+  const paid = pureEndRunEncounterPayment(input, action)!;
+  expect(paid).toMatchObject({ cost: 1, cashCost: 1, liquidCreditsAfterPayment: 2 });
+  // Controlled projection after paying and passing (this checkpoint has no full
+  // engine state); not a claimed native transition or a fresh legal offer.
   input.playerView.timingPoint = "run.jack_out_window";
   input.playerView.run.phase = "movement";
-  input.playerView.run.position.iceIndex = 1;
-  input.playerView.own.credits = 2;
+  input.playerView.run.position.iceIndex -= 1;
+  input.playerView.own.credits = paid.liquidCreditsAfterPayment;
+  expect(pureEndRunEncounterPayment(input, action)).toBeUndefined();
   expect(runnerRunRiskContractReassessment(input, origin)).toMatchObject({
     decision: "preserve_continuation",
     currentReserveQuote: { requiredCredits: 0, creditGap: 0, handBufferGap: 0 },
@@ -99,7 +113,10 @@ it("keeps the free ETR break after paying Skeleton's strength in the same termin
   );
   expect(Object.values(cp.validation).every(Boolean)).toBe(true);
   const payment = pureEndRunEncounterPayment(input, action);
-  expect(payment).toMatchObject({ cost: 0, liquidCreditsAfterPayment: 3 });
+  expect(input.playerView.run.encounteredIce.definitionId).toBe(473);
+  expect(action.payload).toMatchObject({ iceId: input.playerView.run.encounteredIce.instanceId, subroutineIndex: 0 });
+  expect(input.playerView.own.rig.find((c: { instanceId: string }) => c.instanceId === action.source)?.definitionId).toBe(153);
+  expect(payment).toMatchObject({ cost: 0, cashCost: 0, liquidCreditsAfterPayment: 3 });
   expect(
     runnerRunRiskContractReassessment(input, origin, payment),
   ).toMatchObject({ decision: "preserve_continuation" });

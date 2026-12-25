@@ -1,4 +1,5 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -38,8 +39,7 @@ afterEach(() => {
 });
 
 function native() {
-  expect(Object.keys(saved.validation)).toHaveLength(9);
-  expect(Object.values(saved.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(saved.validation);
   const raw = structuredClone(saved.input);
   const input = { ...raw, ...buildAiDecisionInputDto(raw) };
   const portfolio = saved.runtime.residentPlanPortfolio!;
@@ -126,7 +126,7 @@ it("chooses the exact continuation under the original central parent and run exe
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     rootPlanInstanceId: expectedPlanId("runner.pressure_central", "central:rd"),
     leafExecutorInstanceId: expectedRunExecutor(input),
-    route: { actionId: currentOffer(input, "continue_run").actionId, stateVersion: 113 },
+    route: { actionId: currentOffer(input, "continue_run").actionId, stateVersion: input.playerView.stateVersion },
   });
   expect(JSON.stringify(input)).toBe(before);
 });

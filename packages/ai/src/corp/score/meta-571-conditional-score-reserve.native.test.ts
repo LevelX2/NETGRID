@@ -1,3 +1,6 @@
+import { getPlayerView } from "@netgrid/engine";
+import { apply, applyChoice } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { printedPlay } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -116,12 +119,19 @@ it.each([-1, 0] as const)(
     const profile = corpConditionalScoreCreditProfile(
       baseline.agendaDefinitionId,
     )!;
+    // Corporate War's printed threshold and gain are both 12; the controlled
+    // path is install, Systematic Layoffs (2 markers), then one advance.
+    expect(baseline.agendaDefinitionId).toBe(408);
+    expect(profile).toMatchObject({ threshold: 12, gainAmount: 12 });
+    const nativeCost = printedPlay(516) + 1;
     const cost = baseline.sameTurnConversionResourceCost!;
-    const { input } = scoreCheckpoint(reservePosition, {
+    expect(cost).toMatchObject({ credits: nativeCost, clicks: 3 });
+    const position = scoreCheckpoint(reservePosition, {
       modify: (state) => {
-        state.corp.credits = profile.threshold + cost.credits + offset;
+        state.corp.credits = 12 + nativeCost + offset;
       },
     });
+    const { input } = position;
     const current = conditionalProjects(
       scoreCheckpointDecision(input),
       input,
@@ -132,7 +142,7 @@ it.each([-1, 0] as const)(
         p.sameTurnConversionResourceCost?.credits === cost.credits,
     )!;
     expect(current).toBeDefined();
-    expect(current.sameTurnConversionCreditHorizon).toEqual({
+    expect(current.sameTurnConversionCreditHorizon).toMatchObject({
       stateVersion: input.playerView.stateVersion,
       creditsBeforeScorePayout: profile.threshold + offset,
     });
@@ -141,6 +151,26 @@ it.each([-1, 0] as const)(
       expect(current.routeAssessment).toBe(
         "corp_same_turn_score_consumes_funded_defense_reserve",
       );
+    // Replay the exact legal path independently of whether the strategy admits
+    // that nonterminal route. The low balance is legal but loses the reserve.
+    const agendaId = current.agendaInstanceId!;
+    const start = position.state;
+    let state = apply(start, "corp", (a) =>
+      a.type === "install_card" && a.source === agendaId &&
+      a.payload?.serverId === current.serverId);
+    state = apply(state, "corp", (a) =>
+      a.type === "play_operation" && state.cardInstances[a.source]?.definitionId === 516);
+    const option = state.pendingChoice!.options.find((o) => o.value === agendaId + ":2")!;
+    state = applyChoice(state, "corp", option.id);
+    state = apply(state, "corp", (a) => a.type === "advance_card" && a.source === agendaId);
+    expect(state.corp.credits).toBe(12 + offset);
+    expect(state.corp.clicks).toBe(0);
+    state = apply(state, "corp", (a) => a.type === "score_agenda" && a.source === agendaId);
+    expect(state.corp.scoreArea).toContain(agendaId);
+    expect(getPlayerView(state, "corp").own.agendaPoints).toBe(input.playerView.own.agendaPoints + 3);
+    expect(state.corp.credits).toBe(offset === 0 ? 24 : 0);
+    expect(state.turnSerial).toBe(start.turnSerial);
+    expectScoreCheckpointReplay(start, state);
   },
 );
 

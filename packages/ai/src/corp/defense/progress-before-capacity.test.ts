@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { GameState } from "@netgrid/shared";
@@ -55,7 +56,12 @@ function position() {
     postInstallRezQuoteExpiresAtStateVersion: saved.state.stateVersion,
   });
   const rezCredits = install.payload!.postInstallRezQuoteFinalCredits;
-  expect(Number.isSafeInteger(rezCredits)).toBe(true);
+  // Quandary has a fixed printed rez price; installing outside the single
+  // existing HQ ICE charges for that physical layer. Neither expectation
+  // derives from the quote whose affordable defense is being tested.
+  expect(gate.definitionId).toBe(473);
+  expect(installCredits).toBe(saved.state.corp.servers.find((fort) => fort.id === "hq")!.ice.length);
+  expect(rezCredits).toBe(printedRez(473));
   expect(input.playerView.own.credits).toBeGreaterThanOrEqual(
     installCredits + Number(rezCredits),
   );

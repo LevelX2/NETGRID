@@ -292,12 +292,11 @@ it.each([686, 37])(
     expect(
       state.cardInstances[String(use!.action.payload!.targetIceId)]!.rezzed,
     ).toBe(false);
-    expect(
-      use!.decision.decisionDebug?.planFirstDecision?.route?.stepId,
-    ).toBeTruthy();
-    expect(
-      use!.decision.decisionDebug?.planFirstDecision?.route?.planInstanceId,
-    ).toBeTruthy();
+    const plan = use!.decision.decisionDebug!.planFirstDecision!;
+    expect(plan.route).toMatchObject({
+      stepId: plan.selectedStep!.stepId,
+      planInstanceId: plan.leafExecutorInstanceId,
+    });
     expect(state.run?.runId).toBe(use!.input.playerView.run!.runId);
     expect(state.runner.credits).toBe(
       use!.input.playerView.own.credits - (sourceDefinitionId === 686 ? 2 : 0),
@@ -449,9 +448,8 @@ it.each([686, 37])(
         stateVersion: state.stateVersion,
       },
     });
-    expect(
-      declined.decision.decisionDebug?.planFirstDecision?.route?.stepId,
-    ).toBeTruthy();
+    const plan = declined.decision.decisionDebug!.planFirstDecision!;
+    expect(plan.route?.stepId).toBe(plan.selectedStep!.stepId);
     expect(declined.state.runner.heap).not.toContain(source);
     expect(declined.state.cardInstances[source]!.maintenance).not.toBe(true);
     const replay = replayEvents(

@@ -59,7 +59,17 @@ function installAssessment(input: AiDecisionInputWithDeckCapabilities) {
 describe("native same-turn cheaper breaker replacement", () => {
   it("installs the affordable wall upgrade through Coverage when the remembered remote has no current payoff", () => {
     const source = checkpoint();
-    expect(Object.values(source.validation)).toEqual(Array(9).fill(true));
+    expect(source.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     const input = nativeInput();
     expect(input.playerView.own).toMatchObject({
       credits: 3,

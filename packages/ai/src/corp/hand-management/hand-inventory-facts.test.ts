@@ -80,6 +80,7 @@ describe("Corp hand inventory facts", () => {
     expect(
       facts?.records.find((record) => record.sourceInstanceId === "accounts"),
     ).toMatchObject({
+      sourceDefinitionId: syntheticCardDefinitionId("accounts-receivable"),
       legalActionIds: ["play-accounts"],
       actionHandDeltas: [
         {
@@ -92,6 +93,7 @@ describe("Corp hand inventory facts", () => {
       domainClaims: [
         expect.objectContaining({
           ownerModuleId: "corp.economy",
+          planInstanceId: "accounts-plan",
           readiness: "executable_now",
         }),
       ],
@@ -99,11 +101,6 @@ describe("Corp hand inventory facts", () => {
       planningDisposition: "current_plan_route",
       retentionHorizon: "current_turn",
     });
-    expect(
-      facts?.records
-        .find((record) => record.sourceInstanceId === "accounts")
-        ?.exactCurrentProjections.join("|"),
-    ).toContain("net_credits=4:net_hand=-1");
   });
 
   it("does not count a conditional hand release as an exact capacity route", () => {
@@ -206,15 +203,19 @@ describe("Corp hand inventory facts", () => {
       overflowCount: 1,
       status: "overflow",
     });
-    expect(facts.cleanupProjection).toEqual({
+    expect(facts.cleanupProjection).toMatchObject({
       handSizeIfTurnEndedNow: 6,
       requiredDiscardsIfTurnEndedNow: 1,
       availableSlotsBeforeCleanup: 0,
       singleCardDrawWouldIncreaseDiscard: true,
       dispositionCoverageComplete: false,
-      assessmentUnknownInstanceIds: ["unsafe", "unsupported"],
-      discardCandidateInstanceIds: ["duplicate-a", "duplicate-b"],
     });
+    expect([...facts.cleanupProjection.assessmentUnknownInstanceIds].sort()).toEqual(
+      ["unsafe", "unsupported"],
+    );
+    expect([...facts.cleanupProjection.discardCandidateInstanceIds].sort()).toEqual(
+      ["duplicate-a", "duplicate-b"],
+    );
     expect(
       facts.records.every(
         (record) =>

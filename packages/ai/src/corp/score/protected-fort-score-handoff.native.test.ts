@@ -131,25 +131,31 @@ it("builds a fort, installs on the last click, defends and scores next turn with
   expect(installed.trace.selectedPlan?.moduleId).toBe("corp.score_agenda");
   const scoreParent = installed.trace.rootPlanInstanceId;
   apply(installed.action);
+  expect(state.corp.clicks).toBe(0);
+  expect(state.corp.scoreArea).not.toContain(agendaId);
   expect(
     state.corp.servers.find((server) => server.id === "r1")!.root,
   ).toContain(agendaId);
 
   perform("end_turn");
   perform("start_run", "runner", (action) => action.payload?.serverId === "r1");
-  let rezzed = false;
+  const attackedRunId = state.run!.runId;
+  let rezzedIceId: string | undefined;
   for (let count = 0; state.run && count < 20; count += 1) {
     if (getLegalActions(state, "corp").length > 0) {
       const defense = decide();
       expect(defense.trace.selectedPlan?.moduleId).toBe("corp.defend_servers");
-      rezzed ||= defense.action.type === "rez_ice";
+      if (defense.action.type === "rez_ice") rezzedIceId = defense.action.source;
       apply(defense.action);
     } else {
       perform("continue_run", "runner");
     }
   }
   expect(state.run).toBeUndefined();
-  expect(rezzed).toBe(true);
+  expect(state.lastSuccessfulRunId).not.toBe(attackedRunId);
+  expect(rezzedIceId).toBeDefined();
+  expect(state.corp.servers.find((server) => server.id === "r1")!.ice).toContain(rezzedIceId);
+  expect(state.cardInstances[rezzedIceId!]!.rezzed).toBe(true);
   expect(getPlayerView(state, "runner").own.agendaPoints).toBe(0);
   expect(
     state.corp.servers.find((server) => server.id === "r1")!.root,
@@ -170,6 +176,7 @@ it("builds a fort, installs on the last click, defends and scores next turn with
     apply(scored.action);
   }
   expect(getPlayerView(state, "corp").own.agendaPoints).toBe(2);
+  expect(state.corp.scoreArea).toContain(agendaId);
   const replay = replayEvents(
     initial,
     state.eventLog.slice(initial.eventLog.length),

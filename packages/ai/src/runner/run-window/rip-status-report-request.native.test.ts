@@ -7,6 +7,7 @@ import {
 } from "../../../../../tests/cards/status-report-request/fixture";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { assessRdFortStrengthSetup } from "../../run-analysis/rd-fort-strength-setup";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 
 function inputFor(s: GameState, branch: string) {
@@ -81,11 +82,12 @@ it("uses a real no-access HQ setup to turn an unaffordable R&D route into a winn
     (a) => a.type === "start_run" && a.payload?.serverId === "rd",
   )!;
   const routes = evaluateRunnerRunTargets({ input: before });
-  expect(
-    routes.find((r) => r.actionId === report.actionId)?.evidence,
-  ).toContain(
-    "rd_setup_visible_followup:opens_access_true:net_liquid_savings_0",
-  );
+  const reportRoute = routes.find((r) => r.actionId === report.actionId)!;
+  const reduction = reportRoute.runActionProjection.accessReplacementFortIceStrengthReduction!;
+  expect(assessRdFortStrengthSetup(before, reduction.amount, reportRoute.creditsAfterRun)).toMatchObject({
+    opensAccess: true,
+    savings: 0,
+  });
   expect(
     routes.find((r) => r.actionId === ordinaryRd.actionId)?.routeQuote
       ?.reachability,
@@ -172,11 +174,9 @@ it("does not spend the Prep on a follow-up supported only by concealed ICE", () 
   )!;
   expect(report).toBeDefined();
   expect(decision.action.actionId).not.toBe(report.actionId);
-  expect(
-    evaluateRunnerRunTargets({ input: decision.input }).find(
-      (entry) => entry.actionId === report.actionId,
-    )?.evidence,
-  ).not.toContain(
-    "rd_setup_visible_followup:opens_access_true:net_liquid_savings_0",
-  );
+  const reportRoute = evaluateRunnerRunTargets({ input: decision.input }).find(
+    (entry) => entry.actionId === report.actionId,
+  )!;
+  const reduction = reportRoute.runActionProjection.accessReplacementFortIceStrengthReduction!;
+  expect(assessRdFortStrengthSetup(decision.input, reduction.amount, reportRoute.creditsAfterRun)).toBeUndefined();
 });

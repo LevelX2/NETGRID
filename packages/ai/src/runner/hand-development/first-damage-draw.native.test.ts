@@ -45,7 +45,7 @@ it.each(["run", "corp_turn", "empty", "unfunded_tax"] as const)(
       f.state.cardInstances[city]!.rezzed = true;
       f.state.runner.credits = 0;
     }
-    let state;
+    let state: typeof f.state;
     if (mode === "corp_turn") {
       state = finishTurn(f.state);
       state.runner.tags = 1;
@@ -72,7 +72,12 @@ it.each(["run", "corp_turn", "empty", "unfunded_tax"] as const)(
           })),
         },
       });
-      const action = getLegalActions(state, "runner")[0]!;
+      const action = getLegalActions(state, "runner").find(
+        (offered) => offered.type === "resolve_choice" &&
+          offered.choiceRequirements?.some(
+            (requirement) => requirement.choiceId === state.pendingChoice!.choiceId,
+          ),
+      )!;
       const decision = chooseAiAction(input);
       expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
       expect(decision.actionId).toBe(action.actionId);

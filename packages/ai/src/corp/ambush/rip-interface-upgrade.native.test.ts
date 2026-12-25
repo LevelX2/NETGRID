@@ -152,24 +152,25 @@ it("targets the spent Interface for its visible collateral rather than paying fo
   const { serverId } = startInterfaceTrap(f.state);
   const choice = enterInterfaceTrap(f.state, serverId);
   const selected = native(choice, "collateral");
-  expect(selected.decision.selectedChoices?.selectedOptionIds).toEqual([
-    `target_${f.source}`,
-  ]);
+  const options = choice.pendingChoice!.options;
+  expect(selected.decision.selectedChoices).toMatchObject({
+    choiceId: choice.pendingChoice!.choiceId,
+    selectedOptionIds: [options.find((o) => o.value === f.source)!.id],
+  });
   const resolved = play(
     choice,
     selected.action,
     "collateral",
     selected.decision.selectedChoices,
   );
-  expect(resolved.runner.heap).toEqual(
-    expect.arrayContaining([f.source, deck, nonCyber]),
-  );
+  expect(resolved.runner.heap.filter((id) => !choice.runner.heap.includes(id)).sort())
+    .toEqual([f.source, deck, nonCyber].sort());
   expect(resolved.runner.rig.hardware).toContain(survivor);
   const single = play(choice, selected.action, "single-trash", {
     choiceId: choice.pendingChoice!.choiceId,
-    selectedOptionIds: [`target_${deck}`],
+    selectedOptionIds: [options.find((o) => o.value === deck)!.id],
   });
-  expect(single.runner.heap).toContain(deck);
+  expect(single.runner.heap.filter((id) => !choice.runner.heap.includes(id))).toEqual([deck]);
   expect(single.runner.rig.hardware).toEqual(
     expect.arrayContaining([f.source, nonCyber, survivor]),
   );

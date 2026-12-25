@@ -222,13 +222,13 @@ it("keeps programs with an empty Grip after a native run has met the current quo
     expect(native.action.actionId).not.toBe(action.actionId);
   }
   const after = execute(state, native.action);
-  expect(after.runner.rig.programs).toEqual(state.runner.rig.programs);
+  expect([...after.runner.rig.programs].sort()).toEqual([...state.runner.rig.programs].sort());
   expect(after.winner).toBeNull();
   verifyReplay(state, after);
   // The actual Engine deadline confirms zero quota damage despite zero Grip.
   const ended = finishQuotaTurn(state, "runner");
   expect(ended.winner).toBeNull();
-  expect(ended.runner.rig.programs).toEqual(state.runner.rig.programs);
+  expect([...ended.runner.rig.programs].sort()).toEqual([...state.runner.rig.programs].sort());
   verifyReplay(state, ended);
 });
 
@@ -259,8 +259,8 @@ it("uses a guaranteed Defense draw instead of sacrificing a program to an unmet 
   const removals = native.input.legalActions.filter(
     (a) => a.payload?.runnerAbility === "remove_runner_run_quota",
   );
-  expect(runnerCoveredRunQuotaRemovalActionIds(native.input, [draw!])).toEqual(
-    removals.map((a) => a.actionId),
+  expect([...runnerCoveredRunQuotaRemovalActionIds(native.input, [draw!])].sort()).toEqual(
+    removals.map((a) => a.actionId).sort(),
   );
   // Deliberate validation mutations of the native quote: a stale, unknown,
   // ineffective or currently unaffordable route is no survival certificate.
@@ -300,7 +300,7 @@ it("uses a guaranteed Defense draw instead of sacrificing a program to an unmet 
   ).toBe("runner.defense_and_recovery");
   const after = execute(state, native.action);
   expect(after.runner.grip).toHaveLength(1);
-  expect(after.runner.rig.programs).toEqual(state.runner.rig.programs);
+  expect([...after.runner.rig.programs].sort()).toEqual([...state.runner.rig.programs].sort());
   const survived = finishQuotaTurn(after, "runner");
   expect(survived.runner.grip).toHaveLength(0);
   expect(survived.winner).toBeNull();

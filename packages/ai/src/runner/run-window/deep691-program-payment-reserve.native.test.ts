@@ -5,7 +5,8 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
-import { programProtectionEncounterPayment } from "./run-window-encounter-payment";
+import { completeEncounterBreakerPayment, programProtectionEncounterPayment } from "./run-window-encounter-payment";
+import { runnerEncounterPaymentForAction } from "../../runtime/runner-encounter-credit-budget";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
   resetResidentPlanPortfolioMemory,
@@ -72,15 +73,43 @@ function decide(index: number, contrast?: "extra_cash" | "empty_cloak") {
     (a) => a.actionId === selected.actionId,
   );
   expect(action?.expiresAtStateVersion).toBe(input.playerView.stateVersion);
-  return { selected, action };
+  if (!action) throw Error("Current selected action missing");
+  return { selected, action, input };
 }
 
 describe("native P691 program-preservation payment and bound run reserve", () => {
   it("breaks the unboosted threat with restricted credits instead of spending the bound cash", () => {
-    expect(decide(229).action?.type).toBe("break_subroutine");
+    const { input, action } = decide(229);
+    expect(action.type).toBe("break_subroutine");
+    const source = input.playerView.own.rig!.find((c) => c.instanceId === action.source)!;
+    const cloak = input.playerView.own.rig!.find((c) => c.definitionId === 223)!;
+    expect(source.definitionId).toBe(278);
+    expect(action.payload).toMatchObject({ iceId: input.playerView.run!.encounteredIce!.instanceId, subroutineIndex: 0 });
+    expect(cloak.counters?.bit).toBe(3);
+    // Printed Snowball costs 1C to break; Cloak's non-noisy breaker pool
+    // must pay, rather than liquid cash reserved by the parent.
+    const payment = runnerEncounterPaymentForAction(input, action);
+    expect(payment).toMatchObject({ affordable: true, totalCost: 1, cashCost: 0, restrictedSpent: 1, creditsAfterPayment: input.playerView.own.credits });
+    expect(payment.budget.stealthCreditsBySourceId[cloak.instanceId]).toBe(2);
+    const toll = input.legalActions.find((a) => a.payload?.payOrTrashProgramSubroutinePayment === 1)!;
+    const general = programProtectionEncounterPayment(input, toll)!;
+    expect(general).toMatchObject({ cost: 1, cashCost: 1, liquidCreditsAfterPayment: input.playerView.own.credits - 1 });
+    expect(general.budget.stealthCreditsBySourceId?.[cloak.instanceId]).toBe(3);
   });
   it("starts the complete restricted-credit pump/break route after Coyote", () => {
-    expect(decide(247).action?.type).toBe("pump_breaker");
+    const { input, action } = decide(247);
+    expect(action.type).toBe("pump_breaker");
+    const source = input.playerView.own.rig!.find((c) => c.instanceId === action.source)!;
+    const cloak = input.playerView.own.rig!.find((c) => c.definitionId === 223)!;
+    expect(source.definitionId).toBe(278);
+    expect(action.payload?.iceId).toBe(input.playerView.run!.encounteredIce!.instanceId);
+    // Current effective strength 1 vs Snowball 0: one printed 1C pump
+    // and one 1C break. This is a quote, not an invented game continuation.
+    expect(source.strength).toBe(0);
+    expect(input.playerView.run!.encounteredIce!.effectiveRunQuote!.effectiveStrength).toBe(1);
+    const complete = completeEncounterBreakerPayment(input, action)!;
+    expect(complete).toMatchObject({ cost: 2, cashCost: 0, liquidCreditsAfterPayment: input.playerView.own.credits });
+    expect(complete.budget.stealthCreditsBySourceId?.[cloak.instanceId]).toBe(1);
   });
   it("retains the cash protection when one extra credit preserves continuation", () => {
     expect(decide(247, "extra_cash").action?.payload).toMatchObject({
@@ -88,9 +117,10 @@ describe("native P691 program-preservation payment and bound run reserve", () =>
     });
   });
   it("still protects the rig when the empty restricted pool leaves no reserve-preserving break", () => {
-    expect(decide(247, "empty_cloak").action?.payload).toMatchObject({
-      payOrTrashProgramSubroutinePayment: 1,
-    });
+    const { input, action } = decide(247, "empty_cloak");
+    expect(action.payload).toMatchObject({ payOrTrashProgramSubroutinePayment: 1 });
+    const payment = programProtectionEncounterPayment(input, action)!;
+    expect(payment).toMatchObject({ cost: 1, cashCost: 1, liquidCreditsAfterPayment: input.playerView.own.credits - 1 });
   });
   it("fails closed on a payment amount that contradicts the current Engine offer", () => {
     const raw = structuredClone(fixture.checkpoints[1]!.input);

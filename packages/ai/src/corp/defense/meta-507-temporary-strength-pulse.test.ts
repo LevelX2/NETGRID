@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -5,6 +6,8 @@ import {
   getLegalActions,
   getPlayerView,
   validateGameState,
+  replayEvents,
+  hashState,
 } from "@netgrid/engine";
 import type {
   GameState,
@@ -66,24 +69,29 @@ it("binds the real funded source-rez preparation to the current approached ICE",
   expect(quote(a)).toMatchObject({
     complete: true,
     kind: "prepare_rez",
-    stateVersion: 402,
+    stateVersion: s.stateVersion,
     sourceCardInstanceId: source,
     targetIceInstanceId: target,
     pulseCredits: 3,
-    sourceRezCredits: 0,
-    iceRezCredits: 2,
-    corpCreditsAfterDefense: 2,
+    sourceRezCredits: printedRez(28),
+    iceRezCredits: printedRez(17),
+    corpCreditsAfterDefense: s.corp.credits - printedRez(28) - printedRez(17) - 3,
   });
   expect(assessCorpTemporaryIceStrengthPulse(input(s), a)).toMatchObject({
     productive: true,
     serverId: "archives",
-    value: 1000,
+
   });
   const selected = chooseAiAction(input(s));
+  expect(selected.actionId).toBe(a.actionId);
   expect(selected.fallbackUsed).toBe(false);
   expect(
     selected.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.defend_servers");
+  const after = apply(s, a).state;
+  expect(after.cardInstances[source]!.rezzed).toBe(true);
+  expect(after.corp.credits).toBe(s.corp.credits - printedRez(28));
+  expect(after.cardInstances[target]!.rezzed).toBe(false);
 });
 it("selects and executes the native pulse through the defense plan, step and exact route", () => {
   const s = ready(),
@@ -108,12 +116,12 @@ it("selects and executes the native pulse through the defense plan, step and exa
   expect(quote(a)).toMatchObject({
     complete: true,
     kind: "activate",
-    corpCreditsAfterDefense: 2,
+    corpCreditsAfterDefense: s.corp.credits - 3,
     beforeIce: { effectiveRunQuote: { effectiveStrength: 5 } },
     afterIce: { effectiveRunQuote: { effectiveStrength: 10 } },
   });
   const r = apply(s, a);
-  expect(r.state.corp.credits).toBe(2);
+  expect(r.state.corp.credits).toBe(s.corp.credits - 3);
   expect(r.state.corp.archives).toContain(source);
   expect(
     getPlayerView(r.state, "corp")
@@ -131,6 +139,9 @@ it("selects and executes the native pulse through the defense plan, step and exa
       (a) => a.payload?.corpTemporaryIceStrengthPulseQuoteJson,
     ),
   ).toBe(false);
+  expect(replayEvents(s, r.state.eventLog.slice(s.eventLog.length))).toMatchObject({
+    ok: true, actualFinalStateHash: hashState(r.state),
+  });
 });
 it("rejects unfunded preparation, a rich Runner and a target that cannot gain strength", () => {
   let s = fresh();

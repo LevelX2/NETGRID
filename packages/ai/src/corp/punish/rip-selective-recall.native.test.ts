@@ -7,7 +7,6 @@ import {
 import { DEMO_DECKS, type GameState, type Side } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import {
-  chooseRecallTarget,
   makeStackRecallFixture,
   playSelectiveRecall,
   selectiveRecall,
@@ -96,16 +95,16 @@ it("plays against an expensive visible rig and privately chooses the matching de
   expect(played.debug?.selectedPlan?.moduleId).toBe("corp.punish_campaign");
   const noSpend = apply(f.state, "corp", (a) => a.type === "gain_credit");
   expect(noSpend.corp.credits).toBeGreaterThan(played.state.corp.credits);
-  expect(noSpend.runner.rig.hardware).toEqual(f.installed);
+  expect([...noSpend.runner.rig.hardware].sort()).toEqual([...f.installed].sort());
   const selected = native(played.state, "corp", "use");
   expect(selected.selected?.selectedOptionIds).toEqual([
-    `recall:${rdInterface}`,
+    played.state.pendingChoice!.options.find(o => o.value === rdInterface)!.id,
   ]);
   const altOption = played.state.pendingChoice?.options.find(
     (o) => o.value !== rdInterface,
   )!;
-  const alternative = chooseRecallTarget(played.state, Number(altOption.value));
-  expect(alternative.runner.rig.hardware).toEqual(f.installed);
+  const alternative = applyChoice(played.state, "corp", altOption.id);
+  expect([...alternative.runner.rig.hardware].sort()).toEqual([...f.installed].sort());
   expect(selected.state.runner.rig.hardware).toHaveLength(0);
   expect(selected.state.runner.heap).toEqual(
     expect.arrayContaining(f.stackCopies),
@@ -127,7 +126,7 @@ it("chooses a real Umbrella Policy prevention and saves one installation, but no
   const paid = playSelectiveRecall(f.state, f.source);
   const selected = native(paid, "corp", "shield-target");
   expect(selected.selected?.selectedOptionIds).toEqual([
-    `recall:${rdInterface}`,
+    paid.pendingChoice!.options.find(o => o.value === rdInterface)!.id,
   ]);
   const protectedWindow = native(selected.state, "runner", "protect");
   const result = native(protectedWindow.state, "runner", "protect");

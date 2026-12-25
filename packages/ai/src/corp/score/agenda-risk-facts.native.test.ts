@@ -39,6 +39,17 @@ describe("native agenda-install risk facts", () => {
     expect(projection.projectedView.own.gripOrHq).toHaveLength(
       input.playerView.own.gripOrHq.length - 1,
     );
+    expect(projection.projectedView.own.gripOrHq.map(({instanceId}) => instanceId))
+      .not.toContain(action.source);
+    expect(projection.projectedView.servers.find((server) => server.id === "r1")!.root
+      .map(({instanceId}) => instanceId)).toContain(action.source);
+    const alternative = input.legalActions.find((offer) =>
+      offer.type === "install_card" && offer.payload?.placement === "root" &&
+      offer.payload.serverId === "r1" && offer.source !== action.source)!;
+    expect(alternative).toBeDefined();
+    expect(readCorpAgendaInstallRiskProjection(input, alternative).complete).toBe(true);
+    expect(() => readCorpAgendaInstallRiskProjection(input, {...action, source: alternative.source}))
+      .toThrow(/engine_quote_contract_failed/);
     expect(projection.projectedView.own.clicks).toBe(
       input.playerView.own.clicks - 1,
     );
@@ -60,8 +71,8 @@ describe("native agenda-install risk facts", () => {
     const actual = getPlayerView(game.state, "corp");
     expect(projection.projectedView.own.credits).toBe(actual.own.credits);
     expect(
-      projection.projectedView.own.gripOrHq.map((card) => card.instanceId),
-    ).toEqual(actual.own.gripOrHq.map((card) => card.instanceId));
+      projection.projectedView.own.gripOrHq.map((card) => card.instanceId).sort(),
+    ).toEqual(actual.own.gripOrHq.map((card) => card.instanceId).sort());
     expect(
       projection.projectedView.servers
         .find((server) => server.id === "r1")!

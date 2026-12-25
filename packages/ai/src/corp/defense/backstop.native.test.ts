@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -80,12 +81,15 @@ it("selects a funded native installation head and its real rez through Defense",
     }),
   );
   s = installed.state;
+  expect(s.corp.servers.find((fort) => fort.id === "hq")!.root).toContain(source);
+  expect(s.cardInstances[source]!.rezzed).toBe(false);
   expect(visible(s, receiver).strength).toBe(2);
   const rezzed = decide(s);
   expect(rezzed.action).toMatchObject({ type: "rez_card", source });
   expect(rezzed.owner).toBe("corp.defend_servers");
   s = rezzed.state;
-  expect(s.corp.credits).toBe(8);
+  expect(s.cardInstances[source]!.rezzed).toBe(true);
+  expect(s.corp.credits).toBe(installed.state.corp.credits - printedRez(BACKSTOP));
   expect(visible(s, receiver).strength).toBe(4);
   assertReplay(before, s);
 });
@@ -106,9 +110,12 @@ it("keeps an affordable installation pending when the inner receiver cannot also
       a.source === source &&
       a.payload?.serverId === "hq",
   )!;
+  expect(offered).toBeDefined();
+  expect(s.corp.credits).toBeGreaterThanOrEqual(printedRez(BACKSTOP));
+  expect(s.corp.credits).toBeLessThan(printedRez(BACKSTOP) + printedRez(491));
   expect(offered.payload).toMatchObject({
     postInstallRezQuoteComplete: true,
-    postInstallRezQuoteFinalCredits: 2,
+    postInstallRezQuoteFinalCredits: printedRez(BACKSTOP),
   });
   const decision = decide(s);
   expect(decision.action).not.toMatchObject({ type: "install_card", source });
@@ -147,7 +154,8 @@ it.each([true, false])(
       expect(decision.action).toMatchObject({ type: "rez_card", source });
       expect(decision.owner).toBe("corp.defend_servers");
       expect(visible(decision.state, inner).strength).toBe(4);
-      expect(decision.state.corp.credits).toBe(0);
+      expect(decision.state.cardInstances[source]!.rezzed).toBe(true);
+      expect(decision.state.corp.credits).toBe(before.corp.credits - printedRez(BACKSTOP));
     } else {
       expect(decision.action.type).toBe("decline_rez");
       expect(decision.state.corp.credits).toBe(2);

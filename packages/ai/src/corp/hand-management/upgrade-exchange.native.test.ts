@@ -62,6 +62,17 @@ it.each([true, false])(
       ).toBe(626);
     const result = apply(started, action, decision.selectedChoices);
     expect(result.corp.archives.includes(f.predecessor)).toBe(useful);
+    const root = result.corp.servers.find((s) => s.id === f.server)?.root;
+    if (useful) {
+      const replacementId = started.pendingChoice!.options.find(
+        (o) => o.id === selected[0],
+      )!.value;
+      expect(root).toContain(replacementId);
+      expect(root).not.toContain(f.predecessor);
+    } else {
+      expect(root).toContain(f.predecessor);
+      expect(result.corp.rd).toContain(f.targets[0]);
+    }
     expect(result.corpUpgradeExchange).toBeUndefined();
     expect(result.corp.credits).toBe(f.state.corp.credits - printedPlay(1230));
     assertReplay(f.state, result);
@@ -143,8 +154,8 @@ it.each([
     )!;
     expect(
       currentUpgradeExchangeChoicePrice(input, action, [option.id]),
-    ).toEqual({ credits });
-    expect(currentUpgradeExchangeChoicePrice(input, action, [])).toEqual({
+    ).toMatchObject({ credits });
+    expect(currentUpgradeExchangeChoicePrice(input, action, [])).toMatchObject({
       credits: 0,
     });
     expect(() =>

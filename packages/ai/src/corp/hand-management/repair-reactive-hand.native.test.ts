@@ -85,6 +85,8 @@ it("the hand owner keeps passing distinct from zero-card overload on empty HQ", 
   const chosen = step(state);
   expect(chosen.decision.selectedChoices?.selectedOptionIds).toEqual([]);
   expect(chosen.after.cardInstances[source]!.maintenance).toBeUndefined();
+  expect(chosen.after.corp.hq).toEqual(state.corp.hq);
+  expect(chosen.after.corp.rd).toEqual(state.corp.rd);
   assertReplay(before, chosen.after);
 });
 it("the native hand owner uses the isolated legacy source to refill a thin HQ, then binds its real discard", () => {
@@ -118,7 +120,15 @@ it("the native hand owner binds the ordered current HQ relocation before access"
     ),
   );
   const s = step(state);
-  expect(s.decision.selectedChoices?.selectedOptionIds).toHaveLength(2);
+  const selectedIds = s.decision.selectedChoices?.selectedOptionIds;
+  if (!Array.isArray(selectedIds)) throw Error("missing ordered relocation");
+  expect(selectedIds).toHaveLength(2);
+  const moved = selectedIds.map(
+    (id) => state.pendingChoice!.options.find((option) => option.id === id)!.value,
+  );
+  expect([...moved].sort()).toEqual([...agendas].sort());
+  expect(s.after.corp.rd).toEqual([...state.corp.rd.slice(2), ...moved]);
+  expect([...s.after.corp.hq].sort()).toEqual([...state.corp.rd.slice(0, 2)].sort());
   expect(s.after.cardInstances[f.installed[674]![0]!]!.maintenance).toBe(true);
   expect(s.after.run?.breach).toBeDefined();
   assertReplay(before, s.after);

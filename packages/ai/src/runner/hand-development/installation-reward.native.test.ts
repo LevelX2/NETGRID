@@ -81,9 +81,14 @@ it.each(["draw", "empty"] as const)(
       expect(next.decision.selectedChoices?.selectedOptionIds).toEqual([
         mode === "draw" ? "draw" : "decline",
       ]);
-      expect(next.action.actionId).toBe(
-        getLegalActions(state, "runner")[0]!.actionId,
+      const currentOffer = getLegalActions(state, "runner").find(
+        (action) =>
+          action.type === "resolve_choice" &&
+          action.choiceRequirements?.some(
+            (requirement) => requirement.choiceId === state.pendingChoice!.choiceId,
+          ),
       );
+      expect(next.action.actionId).toBe(currentOffer?.actionId);
       expect(() =>
         selectedNormalMaintenanceDraw(
           next.input,

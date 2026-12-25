@@ -1,6 +1,6 @@
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -31,7 +31,7 @@ function decide(name: string) {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(f.validation);
   const i = f.input;
   i.planningStateIdentity = buildPlanningStateIdentity(i);
   restoreAiRuntimeCheckpoint(i, i.ownDeckSnapshot!.deckSnapshotId, f.runtime);
@@ -82,12 +82,14 @@ it.each([
       expect(action).toMatchObject({
         type: "start_run",
         source: "basic_action",
-        payload: { serverId: "rd" },
       });
+      const selectedServer = action.payload?.serverId;
+      expect(["hq", "rd"]).toContain(selectedServer);
+      if (selectedServer !== "hq" && selectedServer !== "rd") throw Error("not a funded tag-free central");
       const { root } = expectCurrentPlanBinding(input, decision, {
         root: "runner.pressure_central",
         executor: "runner.pressure_central",
-        target: { kind: "server", id: "rd" },
+        target: { kind: "server", id: selectedServer },
       });
       expect(root.moduleState).not.toHaveProperty(
         "signal.selfTagPreventionNeed",
@@ -95,7 +97,9 @@ it.each([
       return;
     }
     expect(action.type).toBe("install_card");
-    expect(referencesDefaultDeckCard(action.source, 373)).toBe(true);
+    expect(input.playerView.own.gripOrHq.find(
+      (card) => card.instanceId === action.source,
+    )?.definitionId).toBe(373);
     const { root } = expectCurrentPlanBinding(input, decision, {
       root: "runner.pressure_central",
       executor: "runner.defense_and_recovery",

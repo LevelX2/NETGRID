@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { expect, it } from "vitest";
 import {
   createGameAfterSetup,
@@ -8,6 +9,7 @@ import { DEMO_DECKS } from "@netgrid/shared";
 import {
   apply,
   moveCorpCardCopyToHq,
+  toRunnerTurnFromCorpMain,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { corpIceInstallDefenseProfile } from "./corp-defense-domain-signals";
 import {
@@ -65,6 +67,28 @@ it("recognizes Hourglass's actual install quote as credit pressure or a conditio
     hasImmediateStop: true,
     hasMeaningfulTaxOrDamage: true,
   });
+  // This is a capability profile, not a proof of funded protection.
+  const installed = apply(state, "corp", (a) => a.actionId === action.actionId);
+  expect(installed.corp.servers.find((fort) => fort.id === "hq")!.ice).toContain(sourceId);
+  const approach = (credits: number) => {
+    const next = structuredClone(installed);
+    next.corp.credits = credits;
+    return apply(toRunnerTurnFromCorpMain(next), "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq");
+  };
+  const funded = approach(printedRez(HOURGLASS));
+  const rez = getLegalActions(funded, "corp").find(
+    (a) => a.type === "rez_ice" && a.source === sourceId,
+  )!;
+  expect(rez).toBeDefined();
+  const paid = apply(funded, "corp", (a) => a.actionId === rez.actionId);
+  expect(paid.cardInstances[sourceId]!.rezzed).toBe(true);
+  expect(paid.corp.credits).toBe(funded.corp.credits - printedRez(HOURGLASS));
+  const unfunded = approach(printedRez(HOURGLASS) - 1);
+  expect(getLegalActions(unfunded, "corp").some(
+    (a) => a.type === "rez_ice" && a.source === sourceId,
+  )).toBe(false);
+  expect(unfunded.cardInstances[sourceId]!.rezzed).toBe(false);
 });
 
 it("keeps the original break identity and treats the modal branches as alternatives", () => {

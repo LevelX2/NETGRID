@@ -134,12 +134,9 @@ it("assesses the whole bounded public target set and never invents hidden identi
     "visible-b",
     "visible-a",
   ]);
-  expect(corpResourceTrashTargetSlots(input, { min: 0, max: 5 })).toEqual([
-    "visible-b",
-    "visible-a",
-    "hidden-a",
-    "hidden-b",
-  ]);
+  const allTargets = corpResourceTrashTargetSlots(input, { min: 0, max: 5 })!;
+  expect(allTargets.slice(0, 2)).toEqual(["visible-b", "visible-a"]);
+  expect(allTargets.slice(2).sort()).toEqual(["hidden-a", "hidden-b"]);
   expect(
     corpResourceTrashTargetSlots(input, { min: 5, max: 5 }),
   ).toBeUndefined();
@@ -242,8 +239,8 @@ it.each([
         input,
         action,
         portfolio,
-      ),
-    ).toEqual(["offered-b", "offered-a"]);
+      )?.slice().sort(),
+    ).toEqual(["offered-a", "offered-b"]);
   },
 );
 

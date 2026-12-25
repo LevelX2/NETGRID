@@ -231,7 +231,7 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
     const quote = JSON.parse(
       action.payload!.corpMobileIceMoveQuoteJson as string,
     );
-    expect(quote.continuation).toEqual({
+    expect(quote.continuation).toMatchObject({
       requiresRez: true,
       rezCredits: 0,
       mandatoryAgendaPoints: 1,
@@ -241,12 +241,20 @@ describe("SP-431 Defense-owned current terminal mobile-ICE route", () => {
     // Before the producer/owner correction this offered move had no quote,
     // and the productive chooser declined the current terminal HQ run.
     const moved = apply(state, action);
+    expect(moved.corp.servers.find((server) => server.id === "hq")!.ice.at(-1))
+      .toBe(source);
+    expect(moved.corp.servers.find((server) => server.id === "r1")!.ice)
+      .not.toContain(source);
+    expect(moved.cardInstances[source]!.rezzed).toBe(false);
     const rezInput = inputFor(moved);
-    const rez = rezInput.legalActions.find((a) => a.type === "rez_ice")!;
+    const rez = rezInput.legalActions.find(
+      (a) => a.type === "rez_ice" && a.source === source,
+    )!;
     expect(rez).toBeDefined();
     const rezDecision = chooseAiAction(rezInput);
     expect(rezDecision.actionId).toBe(rez.actionId);
     const rezzed = apply(moved, rez);
+    expect(rezzed.cardInstances[source]!.rezzed).toBe(true);
     expect(getPlayerView(rezzed, "corp").own.agendaPoints).toBe(3);
     expect(rezzed.corp.credits).toBe(2);
     expect(

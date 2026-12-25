@@ -97,12 +97,12 @@ describe("recurring-economy deferral of multipurpose coverage hardware", () => {
         () => undefined,
       );
     expect(inspect()).toEqual([
-      {
+      expect.objectContaining({
         actionId: actions[1]!.actionId,
         disposition: "explicitly_nonproductive",
         ownerModuleId: "runner.recurring_economy",
         evidenceCode,
-      },
+      }),
     ]);
     // The income-only rejection cannot change the exact coverage plan/step
     // binding. It still applies to another copy that has no current need.
@@ -116,17 +116,19 @@ describe("recurring-economy deferral of multipurpose coverage hardware", () => {
     gap.programInstallMemoryRejectedActionIds.push(actions[0]!.actionId);
     expect(inspect()).toEqual(
       expect.arrayContaining([
-        {
+        expect.objectContaining({
           actionId: actions[0]!.actionId,
           disposition: "explicitly_nonproductive",
           ownerModuleId: "runner.rig_and_coverage",
           evidenceCode:
             "runner_coverage_search_install_has_no_acceptable_sacrifice",
-        },
+        }),
       ]),
     );
     gap.programInstallMemoryRejectedActionIds.pop();
     gap.preparationActionIds = [];
-    expect(inspect()).toHaveLength(2);
+    expect(inspect().map((entry) => entry.actionId).sort()).toEqual(
+      actions.map((action) => action.actionId).sort(),
+    );
   });
 });

@@ -32,7 +32,7 @@ function preparedSourceChoice(credits = 59, restore = false) {
     (instance) => instance.instanceId === portfolio.rootForegroundInstanceId,
   );
   expect(executor?.moduleId).toBe("runner.rig_and_coverage");
-  expect(root?.target).toEqual({ kind: "server", id: "r3" });
+  expect(root?.target).toMatchObject({ kind: "server", id: "r3" });
   expect(executor?.parentInstanceId).toBe(root?.instanceId);
   expect(root?.openNeedIds).toContain(executor?.parentNeedId);
   if (restore) {
@@ -90,7 +90,13 @@ function preparedSourceChoice(credits = 59, restore = false) {
   );
   assert.ok(heapOption, "The competing Heap source must actually be offered");
   expect(heapOption.selectable).not.toBe(false);
-  expect(input.legalActions[0]!.choiceRequirements![0]!.optionIds).toContain(
+  const choice = input.playerView.pendingChoice!;
+  const resolve = input.legalActions.find(
+    (action) =>
+      action.type === "resolve_choice" &&
+      action.choiceRequirements?.some((req) => req.choiceId === choice.choiceId),
+  )!;
+  expect(resolve.choiceRequirements!.find((req) => req.choiceId === choice.choiceId)!.optionIds).toContain(
     heapOption.id,
   );
   const binding = runnerCoverageSearchSourceChoiceBinding(
@@ -98,7 +104,7 @@ function preparedSourceChoice(credits = 59, restore = false) {
     selected.portfolio,
   );
   expect(binding).toMatchObject({
-    actionId: input.legalActions[0]!.actionId,
+    actionId: resolve.actionId,
     optionId: "source_stack",
     origin: {
       rootPlanInstanceId: root!.instanceId,
@@ -222,7 +228,11 @@ it.each([
     if (variant === "wrong_source") choice.sourceCardInstanceId = "other";
     if (variant === "stale_choice") choice.stateVersion--;
     if (variant === "wrong_action")
-      input.legalActions[0]!.choiceRequirements![0]!.choiceId = "other";
+      input.legalActions.find(
+        (action) =>
+          action.type === "resolve_choice" &&
+          action.choiceRequirements?.some((req) => req.choiceId === choice.choiceId),
+      )!.choiceRequirements!.find((req) => req.choiceId === choice.choiceId)!.choiceId = "other";
     if (variant === "wrong_option_value")
       choice.options.find((option) => option.id === "source_stack")!.value =
         "heap";

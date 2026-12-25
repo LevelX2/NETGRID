@@ -36,6 +36,13 @@ describe("Score counter-bank funding resources", () => {
   it("retains a safe bank even when no current advance action is published", () => {
     const input = fixture(),
       a = withdrawal(input);
+    expect(input.legalActions.some((offer) => offer.type === "advance_card")).toBe(true);
+    expect(
+      scoreFundingPreservesCounterBanks(input, parent(), [], [a.actionId]),
+    ).toEqual([]);
+    // Explicit synthetic no-advance scenario: the captured native fixture has an advance offer.
+    input.legalActions = input.legalActions.filter((offer) => offer.type !== "advance_card");
+    expect(input.legalActions.some((offer) => offer.actionId === a.actionId)).toBe(true);
     expect(
       scoreFundingPreservesCounterBanks(input, parent(), [], [a.actionId]),
     ).toEqual([]);
@@ -64,7 +71,7 @@ describe("Score counter-bank funding resources", () => {
         expect.objectContaining({
           code: "missing_action_semantics",
           context: expect.objectContaining({
-            unresolvedActionIds: [expect.stringContaining(action.source)],
+            unresolvedActionIds: [action.actionId],
           }),
         }),
       );
@@ -111,6 +118,19 @@ describe("Score counter-bank funding resources", () => {
     expect(
       scoreFundingPreservesCounterBanks(input, p, [], [a.actionId]),
     ).toEqual([a.actionId]);
+  });
+  it.each([
+    { feasible: false, sameTurnCloseout: true },
+    { feasible: true, sameTurnCloseout: false },
+  ])("retains the safe investment when the proposed closeout is incomplete (%j)", (missing) => {
+    const input = fixture(), a = withdrawal(input);
+    const complete = {
+      ...parent(), feasible: true, terminalScore: true, sameTurnCloseout: true,
+    };
+    expect(scoreFundingPreservesCounterBanks(input, complete, [], [a.actionId]))
+      .toEqual([a.actionId]);
+    expect(scoreFundingPreservesCounterBanks(input, { ...complete, ...missing }, [], [a.actionId]))
+      .toEqual([]);
   });
   it("does not spend the same counters twice in the current win", () => {
     const input = fixture(),

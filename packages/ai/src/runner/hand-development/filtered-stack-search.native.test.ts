@@ -90,12 +90,13 @@ it("keeps planning after N.E.T.O. opens a filtered search with no bound acquisit
 
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  expect(
-    decision.decisionDebug?.actionAlternatives?.find(
-      (alternative) => alternative.actionId === search!.actionId,
-    )?.whyNot,
-  ).toContain(
-    "explicitly_nonproductive:runner.develop_board_and_hand:runner_filtered_stack_search_has_no_bound_acquisition_route",
+  expect(decision.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: search!.actionId,
+      ownerModuleId: "runner.develop_board_and_hand",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: "runner_filtered_stack_search_has_no_bound_acquisition_route",
+    }),
   );
   expect(decision.actionId).not.toBe(search!.actionId);
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({

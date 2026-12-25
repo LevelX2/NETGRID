@@ -7,6 +7,7 @@ import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import {
   corpHandArchiveFunctionSignals,
+  corpHandArchiveCurrentNeed,
   corpHandArchiveNoNeedDisposition,
 } from "./hand-archive-owner";
 import {
@@ -62,21 +63,30 @@ it.each([false, true])(
     const signal = corpHandArchiveFunctionSignals(input, candidates).find((s) =>
       s.actionIds?.includes(action.actionId),
     );
+    const vault = input.playerView.servers.flatMap((server) => server.root)
+      .find((card) => card.instanceId === f.sourceId)!;
+    expect(vault.definitionId).toBe(674);
+    const need = corpHandArchiveCurrentNeed(input, vault);
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     if (!agenda) {
+      expect(need).toBeUndefined();
       expect(signal).toBeUndefined();
       expect(corpHandArchiveNoNeedDisposition(input, action)).toMatchObject({
         ownerModuleId: "corp.hand_and_agenda_management",
-        evidenceCode: "corp_hand_archive_no_agenda_needs_hq_access_safeguard",
         disposition: "explicitly_nonproductive",
       });
       expect(decision.actionId).not.toBe(action.actionId);
       return;
     }
+    expect(need).toMatchObject({
+      kind: "restore_hq_access_safeguard",
+      requiredUses: 0,
+    });
     expect(signal).toMatchObject({
-      evidenceCode:
-        "corp_hand_archive_restoration:restore_hq_access_safeguard:normal_state_repair",
+      phase: "hand_archive_restoration",
+      actionIds: [action.actionId],
+      routeAllowed: true,
     });
     expect(decision.actionId).toBe(action.actionId);
     expect(
@@ -94,6 +104,9 @@ it.each([false, true])(
       executed.state.cardInstances[f.sourceId]!.maintenance,
     ).toBeUndefined();
     expect(executed.state.corp.credits).toBe(f.state.corp.credits - 2);
+    expect(executed.state.corp.clicks).toBe(f.state.corp.clicks - 1);
+    expect(executed.state.corp.hq).toEqual(f.state.corp.hq);
+    expect(executed.state.corp.rd).toEqual(f.state.corp.rd);
     assertCorpDiscardReplay(f.state, executed.state);
   },
 );

@@ -635,6 +635,10 @@ it.each([
     }
     expect(boosted).toBe(true);
     expect(after.run).toBeUndefined();
+    expect(after.runnerTurnFlags?.successfulRunThisTurn ?? false).toBe(false);
+    expect(after.corp.servers.find((server) => server.id === "r1")!.root)
+      .toContain(f.agenda);
+    expect(after.runner.scoreArea).not.toContain(f.agenda);
     expect(after.cardInstances[f.ice]!.counters?.strain).toBe(1);
     replay(f.initial, after);
   },

@@ -141,7 +141,8 @@ it("preserves the terminal contest through native program protection and the nex
   expect(getPlayerView(state, "runner").run!.encounteredIce).toMatchObject({
     definitionId: 103,
   });
-  const paid: LegalAction[] = [];
+  let programProtection = 0;
+  let endTheRunPayments = 0;
   for (let n = 0; n < 4 && state.run?.phase === "encounter_ice"; n++) {
     const current = input(state),
       decision = chooseAiAction(current);
@@ -165,15 +166,27 @@ it("preserves the terminal contest through native program protection and the nex
       },
     });
     expect(step.action.payload?.encounterWillEndRun).not.toBe(true);
-    paid.push(step.action);
-    state = apply(state, step.action, decision.selectedChoices);
+    const action = step.action;
+    state = apply(state, action, decision.selectedChoices);
+    // Solo Construct #103 charges 1 to preserve the program; Tesseract
+    // #582 appends exactly one 1-credit ETR toll. A physical Raptor
+    // break is also protection, at its printed cost of 2.
+    if (action.type === "break_subroutine") {
+      expect(action.source).toBe(program);
+      expect(action.payload?.subroutineIndex).toBe(0);
+      programProtection += 2;
+    } else {
+      const protects = action.payload?.payOrTrashProgramSubroutinePayment === 1;
+      const passesToll = action.payload?.payOrEndRunSubroutinePayment === 1;
+      programProtection += Number(protects);
+      endTheRunPayments += Number(passesToll);
+    }
   }
   expect(state.run).toBeDefined();
   expect(state.runner.rig.programs).toContain(program);
-  expect(paid.some((a) => a.payload?.payOrEndRunSubroutinePayment === 1)).toBe(
-    true,
-  );
-  expect(state.runner.credits).toBeGreaterThanOrEqual(18);
+  expect([1, 2]).toContain(programProtection);
+  expect(endTheRunPayments).toBe(1);
+  expect(state.runner.credits).toBe(initial.runner.credits - programProtection - 1);
   const replay = replayEvents(
     initial,
     state.eventLog.slice(initial.eventLog.length),

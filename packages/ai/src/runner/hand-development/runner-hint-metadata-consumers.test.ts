@@ -1,4 +1,4 @@
-import { referencesDefaultDeckCard } from "../../evaluation/decision-checkpoints/compact-card-reference.test-support";
+import type { LegalAction, VisibleCard } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { evaluateRunnerHandDevelopment } from "./hand-development-evaluation";
 import { readFileSync } from "node:fs";
@@ -23,7 +23,17 @@ describe("Runner hint metadata consumers", () => {
         "utf8",
       ),
     );
-    expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+    expect(checkpoint.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     const input = {
       ...checkpoint.input,
       ...buildAiDecisionInputDto(checkpoint.input),
@@ -34,10 +44,18 @@ describe("Runner hint metadata consumers", () => {
       checkpoint.runtime,
     );
     const decision = chooseAiAction(input);
-    expect(referencesDefaultDeckCard(decision.actionId, 280)).toBe(false);
-    expect(
-      decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-    ).not.toContain("startup-immolator");
+    const startup = input.playerView.own.gripOrHq.find(
+      (card: VisibleCard) => card.definitionId === 280,
+    )!;
+    const selected = input.legalActions.find(
+      (action: LegalAction) => action.actionId === decision.actionId,
+    )!;
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    const executor = plan.portfolio.find(
+      (entry) => entry.instanceId === plan.leafExecutorInstanceId,
+    )!;
+    expect(selected.source).not.toBe(startup.instanceId);
+    expect(executor.target).not.toMatchObject({ kind: "card", id: "280" });
     expect(decision.fallbackUsed).toBe(false);
   });
   it.each([0, 5, 20])(

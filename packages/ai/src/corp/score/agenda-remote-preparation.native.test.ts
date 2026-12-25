@@ -128,6 +128,7 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
     (action) => action.payload?.serverId === "r1",
     "runner",
   );
+  const attackedRunId = game.state.run!.runId;
   for (let count = 0; game.state.run && count < 20; count += 1) {
     if (getLegalActions(game.state, "corp").length > 0) {
       const defense = game.decide();
@@ -136,6 +137,7 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
     } else game.perform("continue_run", () => true, "runner");
   }
   expect(game.state.run).toBeUndefined();
+  expect(game.state.lastSuccessfulRunId).not.toBe(attackedRunId);
   game.perform("end_turn", () => true, "runner");
   const rdCount = game.state.corp.rd.length;
   game.perform("mandatory_draw");
@@ -165,5 +167,6 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
   }
   expect(sawCurrentTurnConversion).toBe(true);
   expect(game.view().own.agendaPoints).toBe(2);
+  expect(game.state.corp.scoreArea).toContain(agendaId);
   expectScoreCheckpointReplay(initial, game.state);
 });

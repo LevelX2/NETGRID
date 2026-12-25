@@ -61,9 +61,13 @@ it.each([false, true])(
     const actual = resolve(selected);
     const alternative = resolve([selected[0]!, otherOption.id]);
     expect(actual.runner.rig.programs).toEqual([otherOption.value]);
-    expect(actual.runner.heap).toContain(f.secondBreaker);
-    expect(alternative.runner.rig.programs).toHaveLength(1);
-    expect(alternative.runner.rig.programs[0]).not.toBe(otherOption.value);
+    for (const id of [f.breaker, f.secondBreaker])
+      expect(actual.runner.heap).toContain(id);
+    const first = choice.options.find((o) => o.id === selected[0])!.value;
+    const retained = [f.breaker, f.secondBreaker].find((id) => id !== first)!;
+    expect(alternative.runner.rig.programs).toEqual([retained]);
+    expect(alternative.runner.heap).toContain(first);
+    expect(alternative.runner.heap).toContain(otherOption.value);
     for (const result of [actual, alternative]) {
       expect(result.run).toBeUndefined();
       const replay = replayEvents(

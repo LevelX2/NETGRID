@@ -1,6 +1,10 @@
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { scoreQuotedResourceCost } from "./score-quoted-resource-cost";
+import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import {
   incompleteScoreInput,
   releaseScoreCostFixtures,
@@ -99,4 +103,31 @@ it("chooses the cheaper HQ agenda when the installed sibling needs the more expe
     clicksSpent: 3,
     pointsScored: alternative.agendaPoints,
   });
+});
+
+it.each([
+  { clicks: 3, credits: 3, completes: true },
+  { clicks: 2, credits: 3, completes: false },
+  { clicks: 3, credits: 2, completes: false },
+])("certifies the installed closeout only with the full budget ($clicks clicks, $credits credits)", ({ clicks, credits, completes }) => {
+  const f = scoreCostFixture("fixed");
+  // Author only the test's starting resources before generating the current Engine offers.
+  const state = structuredClone(f.state);
+  state.corp.clicks = clicks;
+  state.corp.credits = credits;
+  const input = f.input(state);
+  const candidates = buildActionSemanticCandidates({
+    legalActions: input.legalActions,
+    observerSide: input.side,
+    stateVersion: input.playerView.stateVersion,
+    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(input.playerView),
+    cardSemanticProfilesByDefinitionId: buildActionCardSemanticProfilesByDefinitionId(),
+  });
+  const paths = corpSameTurnScoreConversionPaths(input, candidates)
+    .filter((path) => path.agendaCardId === f.installed && path.targetServerId === "r1");
+  expect(paths.some((path) => path.sameTurnGuaranteed)).toBe(completes);
+  if (completes)
+    expect(paths).toEqual(expect.arrayContaining([expect.objectContaining({
+      clicksRequired: 3, creditsRequired: 3, sameTurnGuaranteed: true,
+    })]));
 });

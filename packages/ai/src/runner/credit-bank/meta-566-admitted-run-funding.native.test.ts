@@ -32,7 +32,17 @@ function fixture() {
 afterEach(resetResidentPlanPortfolioMemory);
 it("pays out a mature bank for the admitted HQ funding parent instead of three basic credits", () => {
   const { input, runtime, validation } = fixture();
-  expect(Object.values(validation)).toEqual(Array(9).fill(true));
+  expect(validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(
     input,

@@ -187,6 +187,7 @@ it("declines the same source transition when it decreases the whole path's price
 });
 
 it("uses a different declared strength amount through the same Engine and Defense owners", () => {
+  // Synthetic change to the declared amount, with otherwise native rules/actions.
   const originalEngine = registry.cardImplementationForDefinitionId;
   const originalPlanning = planning.planningCardByDefinitionId;
   vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
@@ -229,9 +230,15 @@ it("uses a different declared strength amount through the same Engine and Defens
       (o) => o.corpRunStartOptionQuote,
     )!.id,
   );
-  expect(use.run!.runIceStrengthBonuses!.every((b) => b.amount === 1)).toBe(
-    true,
-  );
+  const bonuses = use.run!.runIceStrengthBonuses!;
+  expect(bonuses).toHaveLength(1);
+  expect(bonuses[0]).toMatchObject({
+    sourceCardInstanceId: f.source,
+    targetFortId: "rd",
+    runId: use.run!.runId,
+    amount: 1,
+  });
+  expect(use.cardInstances[f.source]!.maintenance).toBe(true);
   assertReplay(f.initial, use);
 });
 

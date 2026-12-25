@@ -36,7 +36,17 @@ function fixture() {
 afterEach(resetResidentPlanPortfolioMemory);
 it("funds the current Defense tag clear through Broker before losing the three exposed resources", () => {
   const { input, runtime, validation } = fixture();
-  expect(Object.values(validation)).toEqual(Array(9).fill(true));
+  expect(validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
   expect(input.playerView.own).toMatchObject({
     credits: 0,
     clicks: 2,

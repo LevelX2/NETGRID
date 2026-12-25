@@ -55,7 +55,9 @@ it("owns Special Report from its hand action through the chosen fort and every u
   );
   f = nativeRunnerAuditFrame(state);
   d = chooseAiAction(f.input);
-  expect(d.selectedChoices?.selectedOptionIds).toEqual(["fort_r1"]);
+  expect(d.selectedChoices?.selectedOptionIds).toEqual([
+    state.pendingChoice!.options.find((option) => option.value === "r1")!.id,
+  ]);
   expect(d.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(root);
   state = applyNativeAuditAction(
     state,
@@ -65,7 +67,9 @@ it("owns Special Report from its hand action through the chosen fort and every u
   expect(state.pendingChoice?.kind).toBe("select_cards");
   f = nativeRunnerAuditFrame(state);
   d = chooseAiAction(f.input);
-  expect(d.selectedChoices?.selectedOptionIds).toHaveLength(3);
+  const offered = state.pendingChoice!.options.map((option) => option.id).sort();
+  const selected = d.selectedChoices?.selectedOptionIds;
+  expect(Array.isArray(selected) ? [...selected].sort() : selected).toEqual(offered);
   expect(d.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(root);
   state = applyNativeAuditAction(
     state,

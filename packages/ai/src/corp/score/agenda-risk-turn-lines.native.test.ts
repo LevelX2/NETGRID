@@ -363,6 +363,7 @@ it("compares a direct contested install with a bound ICE-and-agenda preparation 
     game.apply(step.action, step.decision.selectedChoices);
   }
   expect(game.view().own.agendaPoints).toBe(8);
+  expect(game.state.corp.scoreArea).toContain(agendaId);
 });
 
 function positionAfterHarmlessHqRuns(drawAgenda: boolean) {
@@ -475,8 +476,10 @@ it("spends the last click protecting the scoring remote after harmless HQ runs",
     [],
   );
   expect(
-    game.view().servers.find((server) => server.id === "r1")!.ice,
-  ).toHaveLength(1);
+    game.view().servers.find((server) => server.id === "r1")!.ice
+      .map((card) => card.instanceId),
+  ).toEqual([chosen.action.source]);
+  expect(game.view().own.clicks).toBe(0);
 });
 
 it("restores HQ urgency when the mandatory draw exposes an agenda after harmless runs", () => {

@@ -151,7 +151,7 @@ it.each(variants)(
         (p) => p.instanceId === selected.portfolio.executorInstanceId,
       )!;
       expect(root.moduleId).toBe("runner.pressure_central");
-      expect(root.target).toEqual({ kind: "server", id: testCase.server });
+      expect(root.target).toMatchObject({ kind: "server", id: testCase.server });
       expect(child.moduleId).toBe("runner.rig_and_coverage");
       expect(child.parentInstanceId).toBe(root.instanceId);
       expect(root.openNeedIds).toContain(child.parentNeedId);

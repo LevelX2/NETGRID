@@ -145,7 +145,25 @@ function choose(state: GameState) {
 it("can prepare the free recycling source with an empty pool", () => {
   const f = initial("zero_pool");
   expect(printedRez(675)).toBe(0);
-  expect(choose(f.state).action.payload?.targetCardId).toBe(f.cold);
+  const recovery = choose(f.state);
+  expect(recovery.action).toMatchObject({
+    type: "activated_card_ability",
+    source: f.source,
+    payload: { targetCardId: f.cold },
+  });
+  const clicks = f.state.corp.clicks;
+  const installed = apply(f.state, recovery.action, recovery.decision.selectedChoices);
+  expect(installed.corp.servers.some((server) => server.root.includes(f.cold))).toBe(true);
+  expect(installed.corp.archives).not.toContain(f.cold);
+  expect(installed.corp.credits).toBe(0);
+  expect(installed.corp.clicks).toBe(clicks - 1);
+  expect(installed.cardInstances[f.source]!.counters?.rebuild).toBe(2);
+  const rez = choose(installed);
+  expect(rez.decision.selectedChoices?.selectedOptionIds).toEqual(["rez"]);
+  const rezzed = apply(installed, rez.action, rez.decision.selectedChoices);
+  expect(rezzed.cardInstances[f.cold]!.rezzed).toBe(true);
+  expect(rezzed.corp.credits).toBe(0);
+  expect(rezzed.corp.rd).toHaveLength(0);
 });
 it.each([1, 2])(
   "recovers, really rezzes and recycles before the quoted %s-card mandatory draw",
@@ -154,7 +172,7 @@ it.each([1, 2])(
     let state = f.state;
     const before = structuredClone(state),
       recovery = choose(state);
-    expect(recovery.input.playerView.corpMandatoryBaseDrawQuote).toEqual({
+    expect(recovery.input.playerView.corpMandatoryBaseDrawQuote).toMatchObject({
       baseCount: requiredDrawCount,
       virusDrawCount: requiredDrawCount - 1,
     });
@@ -182,7 +200,7 @@ it.each([1, 2])(
     expect(rez.input.playerView.pendingChoice?.source).toBe(
       "corp.archives_root_install_rez",
     );
-    expect(rez.input.playerView.corpMandatoryBaseDrawQuote).toEqual({
+    expect(rez.input.playerView.corpMandatoryBaseDrawQuote).toMatchObject({
       baseCount: requiredDrawCount,
       virusDrawCount: requiredDrawCount - 1,
     });

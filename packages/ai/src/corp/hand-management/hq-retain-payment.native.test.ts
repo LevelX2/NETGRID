@@ -264,7 +264,7 @@ it.each([
       "corp",
       (a) => a.actionId === decision.actionId,
     );
-    expect(decision.selectedChoices).toEqual({
+    expect(decision.selectedChoices).toMatchObject({
       choiceId: before.pendingChoice!.choiceId,
       selectedOptionIds: expectedOptions,
     });
@@ -286,6 +286,10 @@ it.each([
     ).toThrow(/window_origin_missing/);
     const paid = apply(before, action, decision.selectedChoices);
     expect(paid.corp.credits).toBe(corpCredits - 2 * expectedOptions.length);
+    expect([...paid.corp.hq].sort()).toEqual(pay ? [String(agenda.value)] : []);
+    for (const id of before.corp.hq.filter((id) => !paid.corp.hq.includes(id))) {
+      expect(paid.corp.archives).toContain(id);
+    }
     if (runnerClicks === 0)
       expect(
         getLegalActions(paid, "runner").some(
@@ -348,16 +352,19 @@ it.each([
       "corp",
       (action) => action.actionId === decision.actionId,
     );
-    expect(decision.selectedChoices).toEqual({
+    expect(decision.selectedChoices).toMatchObject({
       choiceId: choice.choiceId,
       selectedOptionIds: expected,
     });
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("corp.hand_and_agenda_management");
-    const after = visitArchives(
-      apply(before, resolve, decision.selectedChoices),
+    const paid = apply(before, resolve, decision.selectedChoices);
+    expect([...paid.corp.hq].sort()).toEqual(
+      choice.options.filter((option) => expected.includes(option.id)).map((option) => String(option.value)).sort(),
     );
+    expect(paid.corp.credits).toBe(corpCredits - 2 * expected.length);
+    const after = visitArchives(paid);
     expect(after.winner).toBeNull();
     const wall = after.corp.servers.find((server) => server.id === "archives")!
       .ice[0]!;

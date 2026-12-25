@@ -34,10 +34,15 @@ it.each([false, true])(
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("corp.ambush_and_bluff");
-    expect(repeated.selectedChoices).toEqual(decision.selectedChoices);
-    expect(JSON.stringify(decision.selectedChoices)).toContain(
-      `card_${f.targets[1]}`,
-    );
+    const pending = access.pendingChoice!;
+    const unmarked = pending.options.find((option) => option.value === f.targets[1])!;
+    const marked = pending.options.find((option) => option.value === f.targets[0])!;
+    for (const result of [decision, repeated]) {
+      expect(result.selectedChoices).toMatchObject({
+        choiceId: pending.choiceId,
+        selectedOptionIds: [unmarked.id],
+      });
+    }
     const chosen = applyAction(access, {
       matchId: access.matchId,
       side: "corp",
@@ -51,7 +56,7 @@ it.each([false, true])(
     expect(
       f.targets.map((target) => cardCounterAmount(chosen.state, target, "rip")),
     ).toEqual([1, 3]);
-    const alternative = applyChoice(access, "corp", `card_${f.targets[0]}`);
+    const alternative = applyChoice(access, "corp", marked.id);
     expect(
       f.targets.map((target) => cardCounterAmount(alternative, target, "rip")),
     ).toEqual([4, 0]);

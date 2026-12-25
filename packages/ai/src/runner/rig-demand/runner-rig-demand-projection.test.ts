@@ -50,10 +50,14 @@ describe("RunnerRigDemandProjection", () => {
       }),
     ];
     const projection = buildRunnerRigDemandProjection({ input, demands });
-    expect(projection.roleDemands[0]!.providers[0]!.acquisitionState).toBe(
-      "in_reserve",
+    const preparedDemand = projection.roleDemands.find(
+      (entry) => entry.demandId === "prepared-coverage",
     );
-    expect(projection.roleDemands[0]!.satisfiedByInstalledProvider).toBe(false);
+    expect(
+      preparedDemand?.providers.find((provider) => provider.providerId === "prepared")
+        ?.acquisitionState,
+    ).toBe("in_reserve");
+    expect(preparedDemand?.satisfiedByInstalledProvider).toBe(false);
     expect(projection.cardRetentionFacts).toEqual([
       expect.objectContaining({
         cardInstanceId: card.instanceId,

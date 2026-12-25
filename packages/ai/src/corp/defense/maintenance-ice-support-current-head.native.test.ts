@@ -93,7 +93,14 @@ it("does not reinterpret the new real run-start movement as a discounted install
     );
   expect(current(f.initial)).toMatchObject([{ active: true, kind: "unknown" }]);
   expect(current(f.state)).toMatchObject([{ active: true, kind: "unknown" }]);
-  const moved = choose(f.state, movement(f.state).id);
+  const option = movement(f.state, f.sourceId, f.iceId);
+  const moved = choose(f.state, option.id);
+  expect(moved.corp.servers.find((server) => server.id === f.targetId)!.ice.at(-1))
+    .toBe(f.iceId);
+  expect(moved.corp.servers.find((server) => server.id === f.originId)!.ice)
+    .not.toContain(f.iceId);
+  expect(moved.cardInstances[f.iceId]!.rezzed).toBe(true);
+  expect(moved.corp.credits).toBe(f.state.corp.credits - 2);
   expect(moved.cardInstances[f.sourceId]!.maintenance).toBeUndefined();
   expect(current(moved)).toMatchObject([{ active: true, kind: "unknown" }]);
   expect(

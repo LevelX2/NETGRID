@@ -1,3 +1,8 @@
+import { getPlayerView } from "@netgrid/engine";
+import { corpCounterBankScoreProjects } from "./corp-counter-bank-score-plan";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiDecision } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -100,6 +105,31 @@ describe("meta 461 counter-bank current-turn conversion", () => {
       counterBank: { sourceCardInstanceId: bank.instanceId },
     });
     const final = finishHandoff(position, action.source, decision);
+    const chosen = consumers.find((c) => c.instanceId === action.source)!;
+    // The chosen agenda needs three stored advances: one install click and
+    // one Vapor Ops transfer click, not a further advance. Rez and score
+    // consume no clicks. The native continuation must actually score it.
+    expect(final.corp.clicks).toBe(position.state.corp.clicks - 2);
+    expect(getPlayerView(final, "corp").own.agendaPoints).toBe(
+      input.playerView.own.agendaPoints + chosen.agendaPoints!,
+    );
+    const projectsFor = (current: typeof input) =>
+      corpCounterBankScoreProjects(current, buildActionSemanticCandidates({
+        legalActions: current.legalActions,
+        observerSide: current.side,
+        stateVersion: current.playerView.stateVersion,
+        visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(current.playerView),
+        cardSemanticProfilesByDefinitionId: buildActionCardSemanticProfilesByDefinitionId(),
+      }), []);
+    expect(projectsFor(input).some((p) => p.agendaInstanceId === action.source && p.sameTurnCloseout)).toBe(true);
+    // Controlled native board, one click short of the install+transfer bill.
+    // The installation remains legal preparation, but no complete handoff.
+    resetResidentPlanPortfolioMemory();
+    const reduced = scoreCheckpoint("cp-meta-461-r5-g10-d138", {
+      modify: (s) => { s.corp.clicks = 1; },
+    }).input;
+    expect(reduced.legalActions.some((a) => a.type === "install_card" && a.source === action.source)).toBe(true);
+    expect(projectsFor(reduced).some((p) => p.agendaInstanceId === action.source && p.sameTurnCloseout)).toBe(false);
     expect(
       final.corp.scoreArea.filter((id) =>
         consumers.some((c) => c.instanceId === id),

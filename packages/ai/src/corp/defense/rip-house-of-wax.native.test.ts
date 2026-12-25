@@ -119,6 +119,11 @@ it.each([2, 8])(
     if (credits === 2) {
       expect(used.winner).toBeNull();
       expect(alternative.winner).toBe("runner");
+    } else {
+      // Both legal branches expose the agenda to an adequately funded Runner.
+      // Declining saves the Corp credits without conceding additional access.
+      expect(used.winner).toBe("runner");
+      expect(alternative.winner).toBe("runner");
     }
   },
 );

@@ -89,6 +89,20 @@ it("uses the bound Corporate Downsizing shuffle only after the actual Runner pas
     input.legalActions.find((action) => action.actionId === resolve.actionId)!,
     resolve.selectedChoices,
   );
+  const selectedIds = pending.options.filter((option) =>
+    binding.selectedOptionIds.includes(option.id)).map((option) => String(option.value));
+  expect(selectedIds).toHaveLength(binding.selectedOptionIds.length);
+  const selectedPoints = selectedIds.reduce((sum, id) => {
+    const card = input.playerView.own.gripOrHq.find((known) => known.instanceId === id)!;
+    expect(card.type).toBe("agenda");
+    expect(typeof card.agendaPoints).toBe("number");
+    return sum + card.agendaPoints!;
+  }, 0);
+  expect([...after.corp.hq].sort()).toEqual(
+    passed.corp.hq.filter((id) => !selectedIds.includes(id)).sort(),
+  );
+  expect([...after.corp.rd].sort()).toEqual([...passed.corp.rd, ...selectedIds].sort());
+  expect(after.corp.credits).toBe(passed.corp.credits + 2 * selectedPoints);
   expect(after.corp.scoreArea).toContain(agenda);
   expect(validateGameState(after)).toEqual({ ok: true, errors: [] });
   expect(

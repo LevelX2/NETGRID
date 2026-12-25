@@ -159,12 +159,10 @@ describe("Economy owns an installed-hardware play cost", () => {
         expect(offeredSales).toEqual([]);
         expect(
           d.exclusions
-            .filter((e) => sales.has(e.id))
-            .every(
-              (e) =>
-                e.exclusion === "runner_liquidation_retains_useful_hardware",
-            ),
-        ).toBe(true);
+            .filter((e) => sales.has(e.id) &&
+              e.exclusion === "runner_liquidation_retains_useful_hardware")
+            .map((e) => e.id).sort(),
+        ).toEqual([...sales].sort());
         expect(d.action.source).not.toBe(f.source);
         expect(d.after.runner.rig.hardware).toEqual(
           expect.arrayContaining([retained, f.target]),

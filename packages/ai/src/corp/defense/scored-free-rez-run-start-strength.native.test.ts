@@ -78,8 +78,8 @@ it("binds a native nonterminal free rez when all possible public start strengths
   expect(assertAiInputIsSideSafe(input)).toBe(true);
   expect(
     input.playerView.opponent.rig?.find((c) => c.definitionId === 214)
-      ?.randomRunStrengthState,
-  ).toEqual({ status: "unresolved" });
+      ?.randomRunStrengthState?.status,
+  ).toBe("unresolved");
   const loss = readCorpCentralDefenseAgendaLoss(input, "rd");
   expect(loss?.numerator).toBeGreaterThan(0);
   const target = corpScoredAgendaFreeRezDefenseTarget(

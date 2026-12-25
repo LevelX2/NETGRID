@@ -111,11 +111,16 @@ it.each(["move", "swap"] as const)(
         state.corp.credits -
           (donorAgenda ? 0 : moveFee(kind === "move" ? 652 : 709)),
       );
+      const local = state.corp.servers.find((s) => s.id === setup.targetId)!.ice[0]!;
+      const donor = state.corp.servers.find((s) => s.id === setup.originId)!.ice[0]!;
+      expect(state.cardInstances[local]!.definitionId).toBe(491);
+      expect(state.cardInstances[donor]!.definitionId).toBe(622);
       expect(
-        result.state.corp.servers
-          .find((s) => s.id === setup.targetId)!
-          .ice.map((id) => result.state.cardInstances[id]!.definitionId),
-      ).toEqual(donorAgenda ? [491] : kind === "move" ? [491, 622] : [622]);
+        result.state.corp.servers.find((s) => s.id === setup.targetId)!.ice,
+      ).toEqual(donorAgenda ? [local] : kind === "move" ? [local, donor] : [donor]);
+      expect(
+        result.state.corp.servers.find((s) => s.id === setup.originId)!.ice,
+      ).toEqual(donorAgenda ? [donor] : kind === "move" ? [] : [local]);
       expect(
         replayEvents(state, result.state.eventLog.slice(state.eventLog.length)),
       ).toMatchObject({

@@ -40,6 +40,8 @@ function centralFacts(
   };
 }
 
+// Controlled, already-certified route projections: this is a portfolio choice
+// contract, not evidence that the underlying ICE can be rezzed natively.
 function evaluate(
   routes: readonly { serverId: string; reachable: boolean }[],
   rdAgendaPointValue: number,
@@ -79,13 +81,13 @@ function evaluate(
   });
   return {
     allocation,
-    heads: [...corpDefenseMaterializedActionIds(context, signals, allocation)],
+    heads: [...corpDefenseMaterializedActionIds(context, signals, allocation)].sort(),
     planning: corpDefensePlanningSignals(context, signals, allocation).map(
       (signal) => signal.serverId,
-    ),
+    ).sort(),
     rejected: corpDefenseActionDispositions(context, signals, allocation).map(
       (entry) => entry.actionId,
-    ),
+    ).sort(),
   };
 }
 

@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import {
   applyAction,
   buildMatchPlayerOffer,
@@ -168,6 +169,10 @@ it.each([
     expect(decline).toBeDefined();
     const ice = input.playerView.servers.find((server) => server.id === "r1")!
       .ice[0]!;
+    expect(running.cardInstances[ice.instanceId]!.definitionId).toBe(491);
+    expect(rez!.source).toBe(ice.instanceId);
+    expect(rez!.expiresAtStateVersion).toBe(running.stateVersion);
+    expect(rez!.costs).toEqual([{ credits: printedRez(491) }]);
     expect(ice.effectiveRezResourceExchangeQuote).toMatchObject({
       complete: true,
       runnerBreak: {
@@ -178,11 +183,17 @@ it.each([
 
     expect(input.playerView.opponent.agendaPoints).toBe(runnerPoints);
     const decision = chooseAiAction(nativeInput);
-    expect(decision.reasonCode).toBe("plan_first.corp.defend_servers");
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(plan.portfolio.find((entry) => entry.instanceId === plan.leafExecutorInstanceId)?.moduleId).toBe("corp.defend_servers");
+    expect(plan.route).toMatchObject({
+      actionId: decision.actionId,
+      stateVersion: running.stateVersion,
+      stepId: plan.selectedStep.stepId,
+    });
     const chosen = mustRez ? rez! : decline!;
     expect(decision.actionId).toBe(chosen.actionId);
     const applied = apply(running, chosen);
-    expect(applied.corp.credits).toBe(mustRez ? 0 : 3);
+    expect(applied.corp.credits).toBe(running.corp.credits - (mustRez ? printedRez(491) : 0));
     expect(applied.cardInstances[ice.instanceId]?.rezzed).toBe(mustRez);
 
     if (runnerCredits === 0) {
@@ -305,10 +316,13 @@ it("preserves the cheapest proven HQ stop after a funded advance", () => {
     corpServerProtectionClaims(model.readInput(current)).claims.find(
       (claim) => claim.serverId === "hq",
     );
-  expect(hqClaim(model.state)).toMatchObject({ credits: 1 });
+  const cheap = model.state.corp.servers.find((s) => s.id === "hq")!.ice.find(
+    (id) => model.state.cardInstances[id]!.definitionId === 449,
+  )!;
+  expect(hqClaim(model.state)).toMatchObject({ credits: printedRez(449), iceIds: [cheap] });
   expect(hqClaim(after)).toMatchObject({
-    credits: 1,
-    iceIds: hqClaim(model.state)?.iceIds,
+    credits: printedRez(449),
+    iceIds: [cheap],
   });
   expect(
     corpSpendConsumesKnownCentralRezReserve(
@@ -353,16 +367,22 @@ it("preserves simultaneous central stops and credits only the exact prepaid ICE"
     ),
   ).toBe(true);
 
-  const [paidIceInstanceId] = claims.find(
-    (claim) => claim.serverId === "hq",
-  )!.iceIds;
-  const comparePaidProfile = (iceId: string) =>
-    corpSpendConsumesKnownCentralRezReserve(input, allocation, 2, 0, {
-      kind: "bound_fixed_rez_profile",
-      paidIceInstanceId: iceId,
-    });
-  expect(comparePaidProfile(paidIceInstanceId!)).toBe(false);
-  expect(comparePaidProfile("different-ice")).toBe(true);
+  const paidIceInstanceId = model.state.corp.servers.find((s) => s.id === "hq")!.ice[0]!;
+  const otherIceInstanceId = model.state.corp.servers.find((s) => s.id === "rd")!.ice[0]!;
+  expect(claims.find((claim) => claim.serverId === "hq")!.iceIds).toEqual([paidIceInstanceId]);
+  expect(claims.find((claim) => claim.serverId === "rd")!.iceIds).toEqual([otherIceInstanceId]);
+  const comparePaidProfile = (iceId: string, paid: number) =>
+    corpSpendConsumesKnownCentralRezReserve(
+      input, allocation, model.state.corp.credits - paid, 0, {
+        kind: "bound_fixed_rez_profile",
+        paidIceInstanceId: iceId,
+      },
+    );
+  // Either actually prepaid source leaves just enough for the other.
+  expect(comparePaidProfile(paidIceInstanceId, printedRez(449))).toBe(false);
+  expect(comparePaidProfile(otherIceInstanceId, printedRez(450))).toBe(false);
+  // A foreign, non-claimed source never releases these central reserves.
+  expect(comparePaidProfile("different-ice", printedRez(449))).toBe(true);
 });
 
 it("quotes the dependent inner stop before rezzing the outer ICE", () => {

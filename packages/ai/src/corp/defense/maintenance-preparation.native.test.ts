@@ -196,7 +196,13 @@ it("conditionally installs then re-quotes and actually rezzes access protection 
   ).not.toContain("corpMaintenancePreparationQuote");
   const beforeCredits = state.corp.credits,
     beforeClicks = state.corp.clicks;
-  state = applyChosen(state, chosen(input, "install_card"));
+  const selectedInstall = chosen(input, "install_card");
+  expect(selectedInstall.actionId).toBe(install.actionId);
+  state = applyChosen(state, selectedInstall);
+  const root = state.corp.servers.find((fort) => fort.id === "r1")!.root;
+  expect(root).toContain(f.source);
+  expect(root).toContain(f.target);
+  expect(state.cardInstances[f.source]!.rezzed).toBe(false);
   expect(state.corp.clicks).toBe(beforeClicks - 1);
   expect(state.corp.credits).toBe(beforeCredits);
   input = f.input(state);
@@ -245,7 +251,11 @@ it("conditionally installs then re-quotes and actually rezzes access protection 
     activationDecision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
   ).toBe("corp.ambush_and_bluff");
   expect(active.type).toBe("enter_maintenance");
+  expect(active.source).toBe(f.source);
+  const targetBits = state.cardInstances[f.target]!.counters?.bit;
   state = applyChosen(state, active);
+  expect(state.cardInstances[f.source]!.maintenance).toBe(true);
+  expect(state.cardInstances[f.target]!.counters?.bit).toBe(targetBits);
   expect(
     getLegalActions(state, "runner").some(
       (a) => a.type === "trash_accessed_card",
@@ -274,6 +284,7 @@ it("conditionally installs then re-quotes and actually rezzes access protection 
   const repair = chosen(input, "repair_card"),
     repairCredits = state.corp.credits,
     repairClicks = state.corp.clicks;
+  expect(repair.source).toBe(f.source);
   expect(repair.corpMaintenancePreparationQuote).toMatchObject({
     complete: true,
     currentCost: { clicks: 1, credits: 2 },
@@ -440,6 +451,8 @@ it.each([
           a.source === f.source &&
           a.payload?.serverId === "r1",
       )!;
+    expect(assess(input, action)?.productive).toBe(true);
+    if (dto) expect(() => buildAiDecisionInputDto(input)).not.toThrow();
     mutate(action);
     expect(() => assess(input, action)).toThrow();
     if (dto) expect(() => buildAiDecisionInputDto(input)).toThrow();

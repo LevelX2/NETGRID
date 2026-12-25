@@ -268,10 +268,17 @@ it.each(["direct", "memory"] as const)(
     add(initial, "Corrosion", "drawn_program", "stack");
     let state = play(initial);
     const input = inputFor(state, initial);
-    const action = getLegalActions(state, "runner")[0]!;
-    expect(
-      input.playerView.pendingChoice?.options[0]?.runnerInstallAction,
-    ).toBeDefined();
+    const action = getLegalActions(state, "runner").find(
+      (offered) =>
+        offered.type === "resolve_choice" &&
+        offered.choiceRequirements?.some(
+          (requirement) => requirement.choiceId === state.pendingChoice!.choiceId,
+        ),
+    )!;
+    const installOption = input.playerView.pendingChoice?.options.find(
+      (option) => option.value === "drawn_program",
+    );
+    expect(installOption?.runnerInstallAction).toBeDefined();
     const decision = chooseAiAction(input);
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
     expect(decision.actionId).toBe(action.actionId);

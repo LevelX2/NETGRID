@@ -1,5 +1,6 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
-import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -53,7 +54,7 @@ it.each([
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(cp.validation);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   input.playerView.own.agendaPoints = points;
   input.playerView.own.credits = credits;
@@ -65,28 +66,26 @@ it.each([
     input.ownDeckSnapshot.deckSnapshotId,
     cp.runtime,
   );
-  const d = chooseAiAction(input),
-    root =
-      expectedPlanId("corp.hand_and_agenda_management", "discard-window:discard_corp_221:221");
+  const d = chooseAiAction(input);
+  const choice = input.playerView.pendingChoice!;
+  const expectedDiscard = input.playerView.own.gripOrHq.find(
+    (card: { instanceId: string }) => card.instanceId === (keep ? "cel" : "c359"),
+  )!;
+  expect(expectedDiscard.definitionId).toBe(keep ? 65 : 509);
+  const intended = choice.options.find(
+    (option: { value?: unknown }) => option.value === expectedDiscard.instanceId,
+  )!;
   expect(d.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
-  expect(d.selectedChoices).toEqual({
-    choiceId: "discard_corp_221",
-    selectedOptionIds: [
-      keep
-        ? "card_cel"
-        : "card_c359",
-    ],
+  expect(d.selectedChoices).toMatchObject({
+    choiceId: choice.choiceId,
+    selectedOptionIds: [intended.id],
   });
-  expect(d.decisionDebug!.planFirstDecision!).toMatchObject({
-    rootPlanInstanceId: root,
-    leafExecutorInstanceId: root,
-    selectedPlan: {
-      moduleId: "corp.hand_and_agenda_management",
-      phase: "discard_window",
-    },
-    selectedStep: { stepId: root + ":discard_window" },
-    route: { actionId: currentOffer(input, "resolve_choice").actionId, stateVersion: 221 },
+  const { root, executor, plan } = expectCurrentPlanBinding(input, d, {
+    root: "corp.hand_and_agenda_management",
+    executor: "corp.hand_and_agenda_management",
   });
+  expect(root.instanceId).toBe(executor.instanceId);
+  expect(plan.selectedPlan?.phase).toBe("discard_window");
   expect(d).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   expect(JSON.stringify(input.playerView)).toBe(view);
   expect(JSON.stringify(input.legalActions)).toBe(legal);

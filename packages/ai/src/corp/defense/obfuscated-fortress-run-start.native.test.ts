@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   createGameAfterSetup,
@@ -108,14 +109,15 @@ function replay(
 it("binds a Corp run-start choice without spending on an unproved paid declaration", () => {
   const { initial, state, sourceId } = start();
   expect(state.timingPoint).toBe("runner_action.main");
-  expect(state.pendingChoice?.options.map(({ id }) => id)).toEqual([
-    "pass",
+  expect(state.pendingChoice?.options.map(({ id }) => id).sort()).toEqual([
     `obfuscated_rez_${sourceId}`,
+    "pass",
   ]);
   const { ai, input, next } = decide(state);
-  expect(input.playerView.pendingChoice?.options[1]?.metadata?.creditCost).toBe(
-    4,
-  );
+  const rezOption = input.playerView.pendingChoice!.options.find(
+    (option) => option.id === `obfuscated_rez_${sourceId}`,
+  )!;
+  expect(rezOption.metadata?.creditCost).toBe(printedRez(124));
   expect(ai.selectedChoices?.selectedOptionIds).toEqual(["pass"]);
   expect(next.corp.credits).toBe(state.corp.credits);
   expect(next.cardInstances[sourceId]?.rezzed).toBe(false);
@@ -124,7 +126,9 @@ it("binds a Corp run-start choice without spending on an unproved paid declarati
   replay(initial, next);
 
   const invalid = structuredClone(input);
-  delete invalid.playerView.pendingChoice!.options[1]!.metadata!.creditCost;
+  delete invalid.playerView.pendingChoice!.options.find(
+    (option) => option.id === rezOption.id,
+  )!.metadata!.creditCost;
   expect(() => chooseAiAction(invalid)).toThrow("missing_plan_module_coverage");
 });
 
@@ -152,5 +156,15 @@ it("keeps the active, mandatory Runner declaration when the Corp has no other ut
   expect(state.pendingChoice?.source).toBe(
     `corp.start_of_run_redirect.runner_spend_cap:${state.run?.runId}:${sourceId}:hq`,
   );
-  replay(initial, state);
+  const choice = state.pendingChoice!;
+  expect(choice.sourceCardInstanceId).toBe(sourceId);
+  const spend = choice.options.find((option) => option.value === 1)!;
+  expect(spend).toBeDefined();
+  const next = apply(state, offer(state, "runner", (a) => a.type === "resolve_choice"), {
+    choiceId: choice.choiceId, selectedOptionIds: [spend.id],
+  });
+  expect(next.run?.runCreditSpendCap?.announcedSpendCap).toBe(1);
+  expect(next.run?.runCreditSpendCap?.spentDuringRun).toBe(0);
+  expect(next.runner.credits).toBe(state.runner.credits);
+  replay(initial, next);
 });

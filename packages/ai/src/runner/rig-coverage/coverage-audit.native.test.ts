@@ -70,8 +70,8 @@ it.each(["guaranteed", "conditional"] as const)(
       createRunnerCoverageModule(rolesForDeckDoctrineCard),
       runnerAuditContext(f, { coverageGaps: [g] }),
     );
-    expect(r.materialized.candidates).toHaveLength(
-      reliability === "guaranteed" ? 1 : 0,
+    expect(r.materialized.candidates.map((entry) => entry.candidate.actionId)).toEqual(
+      reliability === "guaranteed" ? [credit.actionId] : [],
     );
   },
 );

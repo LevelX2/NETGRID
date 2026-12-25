@@ -138,13 +138,16 @@ it("native Runner spends a real Armored Fridge counter only on residual damage; 
   const selected = shown.pendingChoice!.options.find(
     (o) => o.id === selectedId,
   )!;
-  expect(selected.label).toContain("Armored Fridge");
+  expect(selected?.metadata).toMatchObject({
+    optionKind: "prevent_damage",
+    sourceCardInstanceId: "wasteland-fridge",
+  });
   const partial = play(shown, decision.action, decision.choices);
   expect(partial.cardInstances["wasteland-fridge"]!.counters?.ablative).toBe(6);
   const follow = ai(partial, "runner");
   const final = play(partial, follow.action, follow.choices);
   expect(final.eventLog.at(-1)?.publicPayload.flatline).not.toBe(true);
-  const pass = shown.pendingChoice!.options.find((o) => o.id.includes("pass"))!;
+  const pass = shown.pendingChoice!.options.find((o) => o.metadata?.optionKind === "do_not_prevent")!;
   const lost = play(shown, decision.action, {
     choiceId: shown.pendingChoice!.choiceId,
     selectedOptionIds: [pass.id],

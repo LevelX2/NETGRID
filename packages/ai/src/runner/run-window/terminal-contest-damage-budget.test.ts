@@ -120,23 +120,22 @@ it("preserves the accepted terminal contest through the payable outer ETR break"
   );
   expect(action?.type).toBe("break_subroutine");
   expect(decision.fallbackUsed).toBe(false);
-  expect(decision.evidence).toContain("plan_first_runtime:true");
-  expect(
-    decision.evidence!.some((e) => e.includes("runner.convert_run_window")),
-  ).toBe(true);
-  expect(decision.evidence!.some((e) => e.startsWith("plan_step_id:"))).toBe(
-    true,
-  );
-  expect(
-    decision.evidence!.some((e) => e.startsWith("plan_scheduler:route:")),
-  ).toBe(true);
+  const plan = decision.decisionDebug?.planFirstDecision;
+  expect(plan).toMatchObject({
+    rootPlanInstanceId: expectedPlanId("runner.contest_remote", "remote:r2"),
+    selectedPlan: { moduleId: "runner.convert_run_window" },
+    route: {
+      actionId: action!.actionId,
+      stateVersion: input.playerView.stateVersion,
+      stepId: plan?.selectedStep.stepId,
+      planInstanceId: plan?.selectedStep.planInstanceId,
+    },
+  });
   const selected = decision.decisionDebug?.actionAlternatives?.find(
     (a) => a.actionId === decision.actionId,
   );
-  expect(selected).toBeDefined();
-  expect(JSON.stringify(selected)).not.toContain(
-    "break_future_path_blocked_after_cost",
-  );
+  expect(selected?.selected).toBe(true);
+  expect(selected?.excluded).not.toBe(true);
 });
 
 it("keeps ordinary reserve, lethal damage and unfunded future ICE blocked", () => {

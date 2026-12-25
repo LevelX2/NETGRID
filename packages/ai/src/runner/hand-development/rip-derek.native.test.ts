@@ -244,8 +244,15 @@ it("copies only positive quote data into the AI input DTO", () => {
   const boundInstall = dto.legalActions.find((a) => a.runnerInitialPoolInstallQuote);
   expect(boundInstall?.runnerInitialPoolInstallQuote?.options).toEqual(boundInstall?.payload);
   expect(() => buildAiDecisionInputDto({ ...input, legalActions: dto.legalActions })).not.toThrow();
-  expect(
-    dto.legalActions.find((a) => a.actionId === install.actionId)?.payload
-      ?.runnerTrashCostReductionQuoteJson,
-  ).toContain('"beforeCredits":');
+  const positive = JSON.parse(
+    String(dto.legalActions.find((a) => a.actionId === install.actionId)?.payload
+      ?.runnerTrashCostReductionQuoteJson),
+  ) as RunnerTrashCostReductionQuote;
+  expect(positive.complete).toBe(true);
+  if (!positive.complete) throw Error("complete public quote missing");
+  const receiver = (q as Extract<RunnerTrashCostReductionQuote, { complete: true }>).receivers
+    .find((entry) => entry.cardId === f.targetId);
+  if (!receiver) throw Error("native public receiver missing");
+  expect(positive.receivers.find((entry) => entry.cardId === f.targetId))
+    .toMatchObject({ beforeCredits: receiver.beforeCredits, afterCredits: receiver.afterCredits });
 });

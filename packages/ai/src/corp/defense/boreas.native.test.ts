@@ -6,6 +6,8 @@ import {
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
+  hashState,
+  replayEvents,
 } from "@netgrid/engine";
 import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
@@ -85,6 +87,7 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
       difficulty: "hard",
       ownDeckSnapshot,
     });
+  const start = structuredClone(state);
   const decisionInput = input(state);
   const decision = chooseAiAction(decisionInput);
   const selected = decisionInput.legalActions.find(
@@ -114,6 +117,9 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
   };
   assertOwner(decisionInput, decision);
   state = step(state, (action) => action.actionId === decision.actionId);
+  const fortified = state.corp.servers.find((fort) => fort.id === selected.payload?.serverId)!;
+  expect(fortified.ice).toEqual([selected.source]);
+  expect(state.cardInstances[selected.source]!.rezzed).toBe(false);
   state = step(state, (action) => action.type === "end_turn");
   state = step(
     state,
@@ -128,8 +134,10 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
   )!;
   expect(rez).toMatchObject({ type: "rez_ice", source: selected.source });
   assertOwner(rezInput, rezDecision);
+  const beforeRezCredits = state.corp.credits;
   state = step(state, (action) => action.actionId === rez.actionId);
-  expect(state.corp.credits).toBe(0);
+  expect(state.cardInstances[selected.source]!.rezzed).toBe(true);
+  expect(state.corp.credits).toBe(beforeRezCredits - printedRez(622));
   const actual = getPlayerView(state, "runner")
     .servers.flatMap((server) => server.ice)
     .find((ice) => ice.instanceId === selected.source)!;
@@ -137,4 +145,16 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
   expect(actual.effectiveRunQuote?.subroutines).toContainEqual(
     expect.objectContaining({ type: "end_the_run" }),
   );
+  // Jackhammer starts at strength zero and costs one credit per strength;
+  // the actual single credit cannot reach this outermost four-strength wall.
+  expect(state.runner.credits).toBe(1);
+  expect(getLegalActions(state, "runner").some(
+    (action) => action.type === "break_subroutine",
+  )).toBe(false);
+  const stopped = step(state, (action) => action.type === "continue_run");
+  expect(stopped.run).toBeUndefined();
+  expect(stopped.runner.credits).toBe(0);
+  const replay = replayEvents(start, stopped.eventLog.slice(start.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(stopped));
 });

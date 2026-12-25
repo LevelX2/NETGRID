@@ -42,6 +42,10 @@ it("uses native Overtime and completes the same-turn winning install from HQ wit
     ],
   });
   expect(game.view().own.agendaPoints).toBe(6);
+  const targetAgendaId = game.state.corp.hq.find(
+    (id) => game.state.cardInstances[id]!.definitionId === 415,
+  )!;
+  const startingTurn = game.state.turnSerial;
   let parent: string | undefined;
   for (const type of [
     "play_operation",
@@ -53,6 +57,11 @@ it("uses native Overtime and completes the same-turn winning install from HQ wit
   ]) {
     const chosen = game.decide();
     expect(chosen.action.type).toBe(type);
+    if (type === "play_operation") {
+      expect(game.state.cardInstances[chosen.action.source!]!.definitionId).toBe(509);
+    } else {
+      expect(chosen.action.source).toBe(targetAgendaId);
+    }
     expect(chosen.trace.selectedPlan?.moduleId).toBe("corp.score_agenda");
     expect(chosen.trace.route).toMatchObject({
       actionId: chosen.action.actionId,
@@ -65,7 +74,12 @@ it("uses native Overtime and completes the same-turn winning install from HQ wit
       expect(chosen.trace.rootPlanInstanceId, type).toBe(parent);
     }
     game.apply(chosen.action, chosen.decision.selectedChoices);
+    if (type === "install_card") {
+      expect(game.state.corp.scoreArea).not.toContain(targetAgendaId);
+    }
   }
+  expect(game.state.corp.scoreArea).toContain(targetAgendaId);
+  expect(game.state.turnSerial).toBe(startingTurn);
   expect(game.view().own.agendaPoints).toBe(7);
   expect(game.state.winner).toBe("corp");
 });
@@ -89,6 +103,7 @@ it("advances and scores the native protected winning agenda before staging anoth
     expect(step.trace.rootPlanInstanceId).toBe(parent);
     game.apply(step.action, step.decision.selectedChoices);
   }
+  expect(game.state.corp.scoreArea).toContain(first.action.source);
   expect(game.view().own.agendaPoints).toBe(8);
 });
 

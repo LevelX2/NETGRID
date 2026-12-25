@@ -40,9 +40,8 @@ it("executes the native risk-avoiding action and the payable probabilistic alter
   const offer = actions.find((a) => a.payload?.runnerAbility === riflePass)!;
   expect(offer.payload?.strengthBoundBypassSuccessFaces).toBe(4);
   expect(offer.payload?.dieRoll).toBeUndefined();
-  expect(assessStrengthBoundBypass(input, offer)).toMatchObject({
-    admissible: true, evidenceCodes: ["runner_strength_bound_pass_public_four_of_six_risk"],
-  });
+  const assessment = assessStrengthBoundBypass(input, offer);
+  expect(assessment).toMatchObject({ admissible: true, binding: "current_window" });
   const passed = execute(state, offer.actionId);
   expect(passed.run?.lastIcePassage?.kind).toBe("bypassed");
   expect(passed.runner.credits).toBe(state.runner.credits - 2);

@@ -224,7 +224,15 @@ describe("runner credit-bank prospective planning", () => {
         { ...exact, actorSide: "corp" },
         exact,
       ]),
-    ).toBe(exact);
+    ).toMatchObject({
+      actionId: exact.actionId,
+      actorSide: "runner",
+      sourceDefinitionId: 366,
+      sourceCardInstanceId: "broker-1",
+      abilityId: canonicalCapabilityId(366, capabilityKey("store_credits")),
+      abilityBindingMethod: "canonical_capability_id",
+      planOwnerBinding: { owner: "runner.credit_bank", route: "build" },
+    });
     expect(
       rematerializedRunnerCreditBankBuildCandidate(plan, [exact, { ...exact }]),
     ).toBeUndefined();

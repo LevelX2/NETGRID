@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { getPlayerView, validateGameState } from "@netgrid/engine";
 import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import {
@@ -35,7 +36,7 @@ function decideFixture(name: string, ordinaryProbe = false) {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(fixture.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(fixture.validation);
   let { input, runtime } = fixture;
   if (
     ordinaryProbe &&
@@ -159,7 +160,7 @@ it.each([2, 3, 4])(
       runtime: AiRuntimeCheckpointV1;
       validation: Record<string, boolean>;
     };
-    expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
+    assertReplayFacts(f.validation);
     const { input, runtime } = f;
     input.planningStateIdentity = buildPlanningStateIdentity(input);
     restoreAiRuntimeCheckpoint(
@@ -191,8 +192,7 @@ it.each([2, 3, 4])(
     expect(parent?.moduleState).toMatchObject({
       signal: {
         reachable: false,
-        evidenceCode:
-          "runner_central_information_probe_known_path_not_admitted:rd",
+        runActionIds: [],
       },
     });
     const declaredNeed = (

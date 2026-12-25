@@ -1,3 +1,5 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
+import { selectedChoiceIds } from "../../../../engine/src/game/choices/choice-validation";
 import { applyAction, getLegalActions, hashState, replayEvents } from "@netgrid/engine";
 import { DEMO_DECKS } from "@netgrid/shared";
 import { expect, it } from "vitest";
@@ -23,16 +25,28 @@ it("uses the live public copy decision and pays its actual quoted amount", () =>
   expect(result.fallbackUsed).toBe(false);
   const selectedChoices = result.selectedChoices;
   if (!selectedChoices) throw Error("Native copy choice selection missing");
+  expect(state.pendingChoice?.sourceCardInstanceId).toBe(f.source);
+  const ids = selectedChoiceIds(selectedChoices);
+  expect(ids).toHaveLength(1);
+  const option = state.pendingChoice!.options.find((o) => o.id === ids[0])!;
+  if (typeof option?.value !== "string") throw Error("No bound native ICE choice");
+  const targetId = option.value;
+  expect([f.trace, f.traceTwin, f.wall]).toContain(targetId);
+  const selected = state.cardInstances[targetId]!;
+  expect(selected.rezzed).toBe(true);
+  const expectedCost = Math.floor(printedRez(selected.definitionId) / 2);
+  expect(option.metadata?.creditCost).toBe(expectedCost);
   const submitted = applyAction(state, {
     matchId: state.matchId, side: "corp", actionId: action.actionId, clientKnownStateVersion: state.stateVersion,
     idempotencyKey: "mirrors-native-paid-choice", selectedChoices,
   });
   if (!submitted.ok) throw Error(submitted.error.message);
   const next = submitted.state;
-  const target = next.run?.encounterIceProfileCopy?.targetDefinitionId;
-  expect([440, 457]).toContain(target);
-  const quote = state.pendingChoice?.options.find((o) => o.metadata?.targetDefinitionId === target);
-  expect(next.corp.credits).toBe(state.corp.credits - Number(quote?.metadata?.creditCost));
+  expect(next.run?.encounterIceProfileCopy).toMatchObject({
+    sourceIceId: f.source,
+    targetDefinitionId: selected.definitionId,
+  });
+  expect(next.corp.credits).toBe(state.corp.credits - expectedCost);
   expect(replayEvents(state, next.eventLog.slice(state.eventLog.length)).actualFinalStateHash).toBe(hashState(next));
   const declined = applyChoice(state, "corp", "decline");
   expect(declined.corp.credits).toBe(state.corp.credits);

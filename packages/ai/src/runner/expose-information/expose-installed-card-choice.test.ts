@@ -293,7 +293,7 @@ it("uses every useful allowed exposure slot and permits zero when all positions 
     choice,
     choice.options,
   )!;
-  expect(selected.length).toBeGreaterThan(1);
+  expect([...selected].sort()).toEqual(choice.options.map((option) => option.id).sort());
   current.eventTail.push(
     exposeEvent("r1", "root", 0, 2),
     exposeEvent("r1", "ice", 0, 3),

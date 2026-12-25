@@ -61,7 +61,9 @@ it("keeps the positive native empty-R&D terminal proof through the actual mandat
     }),
   );
   expect(r.assessment.readiness).toBe("executable_now");
-  expect(r.materialized.candidates).toHaveLength(1);
+  expect(r.materialized.candidates.map((entry) => entry.candidate.actionId)).toEqual([
+    end.actionId,
+  ]);
   state = applyNativeAuditAction(
     state,
     f.input.legalActions.find((a) => a.actionId === end.actionId)!,
@@ -118,8 +120,8 @@ it.each([
         ],
       }),
     );
-    expect(materialized.materialized.candidates).toHaveLength(
-      scenario.forced ? 1 : 0,
+    expect(materialized.materialized.candidates.map((entry) => entry.candidate.actionId)).toEqual(
+      scenario.forced ? [end.actionId] : [],
     );
     const next = finishTurn(beforeStart);
     if (scenario.counters > 0) {

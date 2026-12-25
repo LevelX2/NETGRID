@@ -43,7 +43,12 @@ it("keeps a known unrezzed branch conditional and quotes the actual rez encounte
   const ice = input.playerView.servers.find((s) => s.id === "hq")!.ice[0]!;
   const projected = projectRunEncounterIce(input, a, ice);
   expect(projected.rezzed).toBe(false);
-  expect(projected).toEqual(ice);
+  expect(projected).toMatchObject({
+    instanceId: ice.instanceId,
+    known: ice.known,
+    definitionId: ice.definitionId,
+  });
+  expect(projected.effectiveRunQuote).toEqual(ice.effectiveRunQuote);
   expect(a.runEncounterProjectionQuote!.ice).toEqual([]);
   let state = apply(f.state, a);
   state = apply(

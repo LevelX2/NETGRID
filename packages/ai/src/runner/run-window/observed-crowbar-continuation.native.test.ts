@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId, expectedRunExecutor } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -26,7 +27,7 @@ function checkpoint(): AiDecisionInput {
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(cp.validation);
   const input: AiDecisionInput = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -55,7 +56,7 @@ it("keeps the only Wall breaker active before unresolved inner ICE in the observ
   expect(plan.leafExecutorInstanceId).toBe(expectedRunExecutor(input));
   expect(plan.route).toMatchObject({
     actionId: action.actionId,
-    stateVersion: 194,
+    stateVersion: input.playerView.stateVersion,
   });
   expect(decision.fallbackUsed).toBe(false);
 });

@@ -120,8 +120,8 @@ it.each([
     });
     expect(
       input.playerView.own.gripOrHq.find((c) => c.instanceId === action.source)
-        ?.title,
-    ).toBe("BBS Whispering Campaign");
+        ?.definitionId,
+    ).toBe(521);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       selectedPlan: { moduleId: "corp.economy" },
@@ -157,11 +157,16 @@ it.each([
         (a) => a.type === "rez_card" && a.source === action.source,
       )!;
       const ready = execute(installed, rez);
+      expect(ready.corp.servers.find((s) => s.id === target)?.root).toContain(action.source);
+      expect(ready.corp.credits).toBe(state.corp.credits); // Hosted bank is not liquid.
+      expect(ready.cardInstances[action.source!]!.counters?.bit).toBe(16);
       const payout = getLegalActions(ready, "corp").find(
         (a) =>
           a.type === "activated_card_ability" && a.source === action.source,
       )!;
       const funded = execute(ready, payout);
+      expect(funded.cardInstances[action.source!]!.counters?.bit).toBe(14);
+      expect(funded.corp.clicks).toBe(ready.corp.clicks - 1);
       expect([funded.corp.credits, funded.corp.clicks]).toEqual([
         state.corp.credits + 2,
         1,

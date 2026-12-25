@@ -12,6 +12,7 @@ import {
 } from "../../plans/resident-plan-portfolio-memory";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { runnerRepeatedFreeStopProbeEvidence } from "./central-probe-outcome";
+import { runnerObservedFreeStopEventId } from "../../run-analysis/runner-free-stop-observation";
 
 function fixture(game = 3) {
   return currentStoredAiInputs(JSON.parse(
@@ -44,9 +45,8 @@ describe("central information admission after an observed free stop", () => {
       const target = evaluateRunnerRunTargets({ input }).find(
         (e) => e.actionId === currentOffer(input, "start_run", serverId).actionId,
       )!;
-      expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toContain(
-        "free_stop_already_observed",
-      );
+      const evidence = runnerRepeatedFreeStopProbeEvidence(input, target);
+      expect(evidence).toBeTruthy();
       restoreAiRuntimeCheckpoint(
         input,
         input.ownDeckSnapshot!.deckSnapshotId,
@@ -64,9 +64,7 @@ describe("central information admission after an observed free stop", () => {
           reachable: transition === "decline",
           runActionIds: [],
           runActionExclusions: {
-            [target.actionId]: [
-              expect.stringContaining("free_stop_already_observed"),
-            ],
+            [target.actionId]: [evidence],
           },
         },
       });
@@ -89,9 +87,8 @@ describe("central information admission after an observed free stop", () => {
       const target = evaluateRunnerRunTargets({ input }).find(
         (e) => e.actionId === currentOffer(input, "start_run", serverId).actionId,
       )!;
-      expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toContain(
-        "free_stop_already_observed",
-      );
+      const evidence = runnerRepeatedFreeStopProbeEvidence(input, target);
+      expect(evidence).toBeTruthy();
       restoreAiRuntimeCheckpoint(
         input,
         input.ownDeckSnapshot!.deckSnapshotId,
@@ -108,9 +105,7 @@ describe("central information admission after an observed free stop", () => {
         signal: {
           reachable: false,
           runActionExclusions: {
-            [target.actionId]: [
-              expect.stringContaining("free_stop_already_observed"),
-            ],
+            [target.actionId]: [evidence],
           },
         },
       });
@@ -125,9 +120,7 @@ describe("central information admission after an observed free stop", () => {
     const rd = targets.find(
       (target) => target.actionId === currentOffer(input, "start_run", "rd").actionId,
     )!;
-    expect(runnerRepeatedFreeStopProbeEvidence(input, hq)).toContain(
-      "free_stop_already_observed",
-    );
+    expect(runnerRepeatedFreeStopProbeEvidence(input, hq)).toBeTruthy();
     expect(
       runnerRepeatedFreeStopProbeEvidence(input, {
         ...hq,
@@ -302,9 +295,8 @@ describe("free-stop observation across neutral movement in P926", () => {
 
   it("keeps the start and matching free stop across both public movement actions", () => {
     const { input, target } = stoppedRunWithMovement();
-    expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toBe(
-      "runner_central_information_probe_free_stop_already_observed:rd:140",
-    );
+    expect(runnerObservedFreeStopEventId(input, target.targetServerId)).toBe(140);
+    expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toBeTruthy();
   });
 
   it("discards the observation if the movement has a resolved effect", () => {

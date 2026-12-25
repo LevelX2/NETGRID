@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -65,8 +66,8 @@ it.each([10, 11])(
       .withRunnerCredits(credits)
       .withRunnerClicks(1);
     addRezzedCorpIceForTest(state, 704, "rd", "toll");
-    addRezzedCorpIceForTest(state, 703, "rd", "sheet");
-    addRezzedCorpIceForTest(state, 691, "rd", "mule");
+    const sheet = addRezzedCorpIceForTest(state, 703, "rd", "sheet");
+    const mule = addRezzedCorpIceForTest(state, 691, "rd", "mule");
     addRunnerCard(state, 710, "reserve-crowbar");
     addRunnerCard(state, 711, "reserve-fork");
     addRunnerCard(state, 712, "reserve-bodyguard");
@@ -80,8 +81,9 @@ it.each([10, 11])(
     expect(state).toEqual(before);
     const rd = input.playerView.servers.find((s) => s.id === "rd")!;
     expect(
-      rd.ice.filter((card) => card.runnerFutureEncounterAugmentation),
-    ).toHaveLength(2);
+      rd.ice.filter((card) => card.runnerFutureEncounterAugmentation)
+        .map((card) => card.instanceId).sort(),
+    ).toEqual([sheet, mule].sort());
     expect(
       nativeInput(state, "corp")
         .playerView.servers.find((s) => s.id === "rd")
@@ -274,7 +276,7 @@ it.each([
         "utf8",
       ),
     );
-    expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
+    assertReplayFacts(checkpoint.validation);
     const input: AiDecisionInput = {
       ...checkpoint.input,
       ...buildAiDecisionInputDto(checkpoint.input),

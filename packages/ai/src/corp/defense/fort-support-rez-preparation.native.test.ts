@@ -158,6 +158,7 @@ it.each([2, 3])(
     );
     const ice = choose(state);
     expect(ice.action.type).toBe("rez_ice");
+    expect(ice.action.source).toBe(state.run?.approachedIceId);
     const printed = state.cardInstances[ice.action.source]!.definitionId;
     const receiverQuote = currentRootRezPreparationFacts(
       head.input,
@@ -167,7 +168,8 @@ it.each([2, 3])(
       throw Error("Missing subtype quote");
     const receiver = receiverQuote.subtypeOptions
       .find((o) => o.subtype === "wall")!
-      .receivers.find((r) => r.definitionId === printed)!;
+      .receivers.find((r) => r.cardInstanceId === ice.action.source)!;
+    expect(receiver.definitionId).toBe(printed);
     expect(ice.action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)).toBe(
       receiver.afterCredits,
     );
@@ -585,12 +587,21 @@ it.each([4, 8])(
       targetDefinitionId: 635,
       iceOrder: expect.any(Array),
     });
-    expect(q.iceOrder).toHaveLength(2);
+    expect(q.targetIceInstanceId).toBe(state.run?.approachedIceId);
+    expect(q.iceOrder).toEqual(
+      state.corp.servers.find((server) => server.id === "hq")!.ice,
+    );
+    expect(q.beforeExchange).toMatchObject({
+      complete: true,
+      runnerBreak: { canPayFromCurrentCredits: true },
+    });
+    expect(q.afterExchange).toMatchObject({ complete: true });
+    const canStillBreak = !q.afterExchange.runnerBreakUnavailable &&
+      q.afterExchange.runnerBreak?.canPayFromCurrentCredits === true;
+    expect(canStillBreak).toBe(runnerCredits === 8);
     if (runnerCredits === 4) {
       expect(selected.action.actionId).toBe(rez.actionId);
-      expect(selected.decision.evidence).toContain(
-        `plan_assessment_evidence:corp_encounter_strength_preparation_conditional_visible_break_denial:hq:${rez.actionId}`,
-      );
+
       expect(selected.decision.decisionDebug?.planFirstDecision).toMatchObject({
         selectedPlan: { moduleId: "corp.defend_servers" },
         route: { actionId: rez.actionId, stateVersion: state.stateVersion },

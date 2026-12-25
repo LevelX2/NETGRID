@@ -174,8 +174,25 @@ describe("bound native post-install fort facts", () => {
     expect(newRemote.status).toBe("known");
     if (newRemote.status !== "known")
       throw new Error(JSON.stringify(newRemote));
-    expect(newRemote.quote.projectedServerId).toMatch(/^r\d+$/);
-    expect(newRemote.quote.ice).toHaveLength(1);
+    const applied = applyAction(remote.state, {
+      matchId: remote.state.matchId,
+      side: "corp",
+      actionId: remote.params.action.actionId,
+      clientKnownStateVersion: remote.state.stateVersion,
+    });
+    if (!applied.ok) throw new Error(JSON.stringify(applied.error));
+    const actual = getPlayerView(applied.state, "corp").servers.find(
+      (server) =>
+        server.ice.some((ice) => ice.instanceId === remote.params.source.instanceId),
+    )!;
+    expect(actual.id).toBe(newRemote.quote.projectedServerId);
+    expect(actual.ice.map((ice) => ice.instanceId)).toEqual([
+      remote.params.source.instanceId,
+    ]);
+    expect(newRemote.quote.ice.map((ice) => ice.instanceId)).toEqual([
+      remote.params.source.instanceId,
+    ]);
+    expect(actual.ice[0]!.rezzed).toBe(false);
     expect(newRemote.quote.ice[0]!.rezzed).toBe(false);
   });
 
@@ -246,6 +263,7 @@ describe("bound native post-install fort facts", () => {
     "layer_cost_state",
   ])("rejects native quote %s drift", (field) => {
     const { params } = fixture();
+    expect(readPostInstallFortRunQuote(params)).toMatchObject({ status: "known" });
     const quote = payloadQuote(params.action) as Extract<
       VisibleCorpIcePostInstallFortRunQuote,
       { complete: true }

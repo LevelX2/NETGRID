@@ -48,22 +48,22 @@ it.each([false, true])(
     );
     if (withIce) putCorpIceOnServer(state, "archives", 589);
     const before = state;
-    const targets = evaluateRunnerRunTargets({
-      input: nativeInput(state, "runner"),
-    });
-    const target = targets.find((t) => t.targetServerId === "archives")!;
-    expect(target.installedRunPayoff).toMatchObject({
-      futureSetupValue: withIce ? 24 : 0,
-      purgeTaxValue: withIce ? 10 : 0,
-    });
-    state = apply(
+    const runOffer = offered(
       state,
-      offered(
-        state,
-        "runner",
-        (a) => a.type === "start_run" && a.payload?.serverId === "archives",
-      ),
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "archives",
     );
+    const targets = evaluateRunnerRunTargets({ input: nativeInput(state, "runner") });
+    const target = targets.find((t) => t.actionId === runOffer.actionId)!;
+    const { futureSetupValue, purgeTaxValue } = target.installedRunPayoff;
+    if (withIce) {
+      expect(futureSetupValue).toBeGreaterThan(0);
+      expect(purgeTaxValue).toBeGreaterThan(0);
+    } else {
+      expect(futureSetupValue).toBe(0);
+      expect(purgeTaxValue).toBe(0);
+    }
+    state = apply(state, runOffer);
     let passed = false;
     for (let n = 0; state.run && n < 30; n++) {
       const input = nativeInput(state, "runner");

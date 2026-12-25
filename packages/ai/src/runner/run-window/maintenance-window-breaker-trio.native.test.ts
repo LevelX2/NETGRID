@@ -1,6 +1,6 @@
 import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, describe, it, expect } from "vitest";
-import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import { applyAction, getLegalActions, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { trioFixture } from "../../../../../tests/cards/breaker-trio/fixture";
 import { CARD_DEFINITIONS } from "../../../../engine/src/card-definitions";
@@ -18,6 +18,7 @@ import {
   buildRunnerEconomyPosture,
   evaluateRunnerRunTargets,
 } from "../../runner-run-target-evaluation";
+import { currentEncounteredIceCard } from "../../runtime/current-encounter";
 import { useTrioAction } from "../../../../../tests/cards/breaker-trio/fixture";
 
 afterEach(() => resetResidentPlanPortfolioMemory());
@@ -93,6 +94,10 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
       buildRunnerEconomyPosture({ input: actor }),
     );
     expect(stock?.admitted).toBe(true);
+    const installed = useTrioAction(state, (a) => a.type === "install_card" && a.source === f.ids[0]);
+    expect(installed.runner.rig.programs).toContain(f.ids[0]);
+    expect(installed.runner.credits).toBe(state.runner.credits - printedInstall(666));
+    expect(installed.runner.clicks).toBe(state.runner.clicks - 1);
     expect(stock?.evidenceCodes).toContain(
       "runner_run_strength_stock_horizon:one_conditional_future_encounter",
     );
@@ -117,7 +122,11 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
   it("breaks without pumping with Deep Bore using the actual current position quote", () => {
     const f = trioFixture([664]);
     const direct = decide(f, f.state, "break_subroutine");
+    expect(direct.chosen.source).toBe(f.ids[0]);
     expect(direct.chosen.costs[0]?.credits).toBe(1);
+    expect(direct.state.runner.credits).toBe(f.state.runner.credits - 1);
+    expect(currentEncounteredIceCard(actorFor(f, f.state))?.effectiveRunQuote?.subroutines).toHaveLength(1);
+    expect(direct.state.run!.brokenSubroutineIndexes).toEqual([0]);
   });
   it("uses Master Key's actual grouped break for one normal payment", () => {
     const f = trioFixture([665], "Cortical Scanner"),
@@ -125,6 +134,13 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
     expect(result.chosen.subroutineIndexes).toEqual([0, 1, 2]);
     expect(result.chosen.costs[0]?.credits).toBe(2);
     expect(result.state.run!.brokenSubroutineIndexes).toEqual([0, 1, 2]);
+    expect(result.chosen.source).toBe(f.ids[0]);
+    expect(result.state.runner.credits).toBe(f.state.runner.credits - 2);
+    // All three routines are consumed by a single grouped payment; the
+    // same physical breaker cannot receive a second already-broken target.
+    expect(getLegalActions(result.state, "runner").some((a) =>
+      a.type === "break_subroutine" && a.source === f.ids[0],
+    )).toBe(false);
   });
   it("uses actual self-trash to reduce the current ICE before taking the newly affordable break", () => {
     const corrosion = CARD_DEFINITIONS.find((c) => c.title === "Corrosion")!,
@@ -132,7 +148,22 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
       result = decide(f, f.state, "activated_card_ability");
     expect(result.chosen.source).toBe(f.ids[0]);
     expect(result.state.runner.heap).toContain(f.ids[0]);
-    decide(f, result.state, "break_subroutine");
+    const beforeActor = actorFor(f, f.state);
+    const beforeIce = currentEncounteredIceCard(beforeActor)!;
+    const offer = beforeActor.legalActions.find((a) => a.actionId === result.chosen.actionId)!;
+    const quote = currentRunnerEncounterIceStrengthFacts(beforeActor, offer)!;
+    const afterIce = currentEncounteredIceCard(actorFor(f, result.state))!;
+    expect(quote.sourceCardInstanceId).toBe(f.ids[0]);
+    expect(quote.targetIceId).toBe(beforeIce.instanceId);
+    expect(afterIce.instanceId).toBe(beforeIce.instanceId);
+    expect(afterIce.effectiveRunQuote!.effectiveStrength).toBe(beforeIce.effectiveRunQuote!.effectiveStrength - 2);
+    expect(quote.projectedIce.effectiveRunQuote!.effectiveStrength).toBe(afterIce.effectiveRunQuote!.effectiveStrength);
+    expect(result.state.runner.credits).toBe(f.state.runner.credits);
+    expect(getLegalActions(result.state, "runner").some((a) => a.source === f.ids[0])).toBe(false);
+    const broken = decide(f, result.state, "break_subroutine");
+    expect(broken.chosen.source).toBe(f.ids[1]);
+    expect(broken.state.runner.credits).toBe(result.state.runner.credits);
+    expect(broken.state.run!.brokenSubroutineIndexes).toContain(0);
   });
   it("keeps the source when reduction cannot improve the current complete payment", () => {
     const f = trioFixture([666, 665], "Cortical Scanner");
@@ -159,6 +190,8 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
       const action = actor.legalActions.find(
         (a) => a.runnerEncounterIceStrengthQuote,
       )!;
+      // Presentation-only changes must not invalidate an otherwise exact certificate.
+      expect(validateRunnerEncounterIceStrengthQuote({ ...action, label: "changed display label" })).toBeDefined();
       const changed = structuredClone(action),
         q = changed.runnerEncounterIceStrengthQuote!;
       if (kind === "missing")

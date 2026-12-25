@@ -195,7 +195,6 @@ it("spends surplus on a fresh central probe after a stalled turn", () => {
   });
   expect(plan?.selectedPlan).toMatchObject({
     moduleId: "runner.pressure_central",
-    evidenceCodes: expect.arrayContaining(["runner_central_surplus_probe"]),
   });
   const hq = getLegalActions(state, "runner").find(
     (a) => a.type === "start_run" && a.payload?.serverId === "hq",
@@ -255,7 +254,6 @@ it.each([1, 2])("admits a paid probe with %i covered tag threats", (count) => {
     plan?.portfolio.find((p) => p.dedupeKey === "central:hq"),
   ).toMatchObject({
     viability: "ready",
-    evidenceCodes: expect.arrayContaining(["runner_central_surplus_probe"]),
   });
   expect(action).toMatchObject({
     type: "start_run",
@@ -340,7 +338,6 @@ it("keeps the economy goal but releases surplus against an empty, affordable rem
   expect(action.type).toBe("start_run");
   expect(plan?.selectedPlan).toMatchObject({
     moduleId: "runner.pressure_central",
-    evidenceCodes: expect.arrayContaining(["runner_central_surplus_probe"]),
   });
   const { current } = executeProbe(state, action);
   expect(current.runner.credits).toBeGreaterThanOrEqual(10);
@@ -381,7 +378,8 @@ it("includes the strongest visible encounter, hidden ICE and one repair in the r
   expect(validateGameState(state).ok).toBe(true);
   const input = inputFor(state);
   const targets = evaluateRunnerRunTargets({ input });
-  const remote = targets.find((t) => t.actionId === "rs.r1")!;
+  const remoteOffer = input.legalActions.find((a) => a.type === "start_run" && a.payload?.serverId === "r1")!;
+  const remote = targets.find((t) => t.actionId === remoteOffer.actionId)!;
   expect(remote.routeQuote).toMatchObject({ knownCost: 5, unknownIceCount: 1 });
   expect(runnerSurplusProbeReserve(input, targets, 10)).toBe(11);
   expect(

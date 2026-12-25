@@ -2,7 +2,7 @@ import { getLegalActions, replayEvents, hashState } from "@netgrid/engine";
 import { expect, it } from "vitest";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
-import { apply } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { apply, toRunnerTurnFromCorpMain, toCorpTurnFromRunnerMain } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   sellOffDeck,
   sellOffFixture,
@@ -39,12 +39,23 @@ it.each([
         (a) =>
           a.source === f.sellOff && a.payload?.operationRdTrashAmount === n,
       );
+      // Printed #1155: trash the top N actual R&D instances, +2C each.
+      // Starting 1C pays the operation; this is not future draw income.
       expect(s.corp.credits).toBe(2 * n);
+      expect(s.corp.clicks).toBe(f.state.corp.clicks - 1);
       expect(s.corp.rd).toEqual(f.before.slice(n));
-      expect(
-        replayEvents(f.state, s.eventLog.slice(f.state.eventLog.length))
+      expect(s.corp.archives).toEqual(expect.arrayContaining([f.sellOff, ...f.before.slice(0, n)]));
+      const next = f.before[n]!;
+      expect(next).toBeDefined();
+      // Controlled immediate end-turn/pass, not an opponent strategy claim.
+      const following = toCorpTurnFromRunnerMain(toRunnerTurnFromCorpMain(s));
+      expect(following.corp.hq).toContain(next);
+      expect(following.corp.rd).toEqual(f.before.slice(n + 1));
+      expect(following.corp.credits).toBe(2 * n);
+      for (const end of [s, following]) expect(
+        replayEvents(f.state, end.eventLog.slice(f.state.eventLog.length))
           .actualFinalStateHash,
-      ).toBe(hashState(s));
+      ).toBe(hashState(end));
     }
   },
 );

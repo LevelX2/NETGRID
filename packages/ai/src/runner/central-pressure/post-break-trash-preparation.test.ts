@@ -209,10 +209,9 @@ describe("SP-350 current Engine post-break trash preparation", () => {
     const install = first.input.legalActions.find(
       (a: LegalAction) => a.actionId === preparation.actionId,
     );
-    expect(install).toMatchObject({
-      type: "install_card",
-      costs: [{ clicks: 1, credits: 0 }],
-    });
+    expect(install.type).toBe("install_card");
+    expect(install.costs.reduce((sum: number, cost: { clicks?: number }) => sum + (cost.clicks ?? 0), 0)).toBe(1);
+    expect(install.costs.reduce((sum: number, cost: { credits?: number }) => sum + (cost.credits ?? 0), 0)).toBe(0);
     expect(first.input.playerView.own.gripOrHq).toContainEqual(
       expect.objectContaining({ instanceId: install.source, definitionId: 280 }),
     );
@@ -234,8 +233,8 @@ describe("SP-350 current Engine post-break trash preparation", () => {
         expect(action.payload).toMatchObject({
           abilityId: "trash_fully_broken_passed_ice",
         });
-        expect(decision.reasonCode).toBe(
-          "plan_first.runner.convert_run_window",
+        expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+          "runner.convert_run_window",
         );
       }
       const owner = residentPlanPortfolioSnapshot(cp.input)!.instances.find(
@@ -341,6 +340,8 @@ describe("SP-350 current Engine post-break trash preparation", () => {
   });
   it("binds the same-turn saving to the existing pressure owner and a legal installation", () => {
     const { state, startup, ice } = fixture();
+    const input = inputFor(state);
+    const install = input.legalActions.find((a) => a.type === "install_card" && a.source === startup.instanceId)!;
     expect(signals(state)).toEqual([
       expect.objectContaining({
         pressureId: "central:hq",
@@ -352,7 +353,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
           targetIceInstanceId: ice.instanceId,
           trashCredits: 2,
         }),
-        preparationActionIds: [expect.stringContaining(startup.instanceId)],
+        preparationActionIds: [install.actionId],
       }),
     ]);
   });
@@ -370,6 +371,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
       state.runner.clicks = clicks;
       const input = inputFor(state);
       const runActionId = currentOffer(input, "start_run", "hq").actionId;
+      const install = input.legalActions.find((a) => a.type === "install_card" && a.source === startup.instanceId)!;
       const result = runnerPostBreakTrashPreparationSignals(
         input,
         buildActionSemanticCandidates(input),
@@ -399,9 +401,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
                 reachable: true,
                 runActionIds: [runActionId],
                 routePreparation: "develop_payoff",
-                preparationActionIds: [
-                  expect.stringContaining(startup.instanceId),
-                ],
+                preparationActionIds: [install.actionId],
               }),
             ]
           : [],
@@ -517,8 +517,8 @@ describe("SP-350 current Engine post-break trash preparation", () => {
           abilityId: "trash_fully_broken_passed_ice",
           targetIceId: first.postBreakTrashCommitment!.targetIceInstanceId,
         });
-        expect(decision.reasonCode).toBe(
-          "plan_first.runner.convert_run_window",
+        expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+          "runner.convert_run_window",
         );
         expect(state.corp.servers.find((s) => s.id === "hq")!.ice).toHaveLength(
           0,

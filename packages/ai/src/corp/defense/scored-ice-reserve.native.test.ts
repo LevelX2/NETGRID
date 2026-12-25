@@ -257,6 +257,11 @@ it.each([0, 3])(
     const option = turn.pendingChoice!.options.find(
       (o) => o.id === chosen.selectedOptionIds[0],
     )!;
+    expect(installed).toBe(option.value);
+    expect(chosen.state.corp.servers.find(
+      (server) => server.id === option.metadata!.targetServerId,
+    )!.ice.at(-1)).toBe(installed);
+    expect(chosen.state.corp.credits).toBe(turn.corp.credits - option.metadata!.creditCost!);
     const candidate = buildActionSemanticCandidates({
       legalActions: chosen.input.legalActions,
       observerSide: "corp",

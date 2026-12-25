@@ -100,7 +100,7 @@ describe("Defense owns finite ICE rez payments", () => {
           cardSemanticProfilesByDefinitionId:
             buildActionCardSemanticProfilesByDefinitionId(),
         }).find((c) => c.actionId === action.actionId)!;
-      return { actor, action, candidate };
+      return { actor, action, candidate, iceId: f.ice };
     }
     const free = setup(0);
     expect(free.action.corpIceRezReservePreparationQuote).toMatchObject({
@@ -112,8 +112,8 @@ describe("Defense owns finite ICE rez payments", () => {
         free.actor,
         free.candidate,
         "new_remote",
-      )?.productive,
-    ).toBe(true);
+      ),
+    ).toMatchObject({ productive: true, receiverIceInstanceId: free.iceId });
     const noNeed = setup(2, true);
     expect(
       corpIceRezReservePreparationAssessment(
@@ -123,15 +123,16 @@ describe("Defense owns finite ICE rez payments", () => {
       ),
     ).toMatchObject({
       productive: false,
-      evidenceCode:
-        "corp_ice_rez_reserve_has_no_bound_current_funding_need_future_unknown",
     });
     const unknown = setup(2);
-    delete unknown.actor.playerView.servers.find((s) => s.id === "hq")!.ice[0]!
+    delete unknown.actor.playerView.servers.find((s) => s.id === "hq")!
+      .ice.find((card) => card.instanceId === unknown.iceId)!
       .effectivePostRezRunQuote;
-    expect(
-      unknown.action.corpIceRezReservePreparationQuote?.targets.length,
-    ).toBe(1);
+    expect(unknown.action.corpIceRezReservePreparationQuote?.targets)
+      .toContainEqual(expect.objectContaining({
+        targetCardInstanceId: unknown.iceId,
+        serverId: "hq",
+      }));
     expect(
       corpIceRezReservePreparationAssessment(
         unknown.actor,

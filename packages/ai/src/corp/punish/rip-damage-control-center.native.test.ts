@@ -110,14 +110,13 @@ it("natively pays after the last click for counter removal; the opposing Runner 
   );
   expect(initial.state.corp.credits).toBe(f.state.corp.credits - 2);
   const passCost = apply(f.state, "corp", (a) => a.type === "end_turn");
-  expect(passCost.purgeableRunnerVirusCounters?.corp).toEqual({
+  expect(passCost.purgeableRunnerVirusCounters?.corp).toMatchObject({
     skivviss: 1,
     pipe: 1,
   });
   const choice = take(initial.state, "runner", "virus");
-  expect(choice.state.purgeableRunnerVirusCounters?.corp).toEqual({
-    pipe: 1,
-  });
+  expect(choice.state.purgeableRunnerVirusCounters?.corp?.pipe).toBe(1);
+  expect(choice.state.purgeableRunnerVirusCounters?.corp?.skivviss ?? 0).toBe(0);
   const other = initial.state.pendingChoice!.options.find(
     (o) => o.metadata?.optionKind === "pipe",
   )!;

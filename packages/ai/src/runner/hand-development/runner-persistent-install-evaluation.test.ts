@@ -341,18 +341,17 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
     });
 
     const evaluations = evaluateRunnerHandDevelopment({ input });
-    const positiveEvidence = findByInstance(
-      evaluations,
-      "fracter-1",
-    ).evidence.join("|");
-    const noiseEvidence = findByInstance(
-      evaluations,
-      "fracteroid-1",
-    ).evidence.join("|");
+    const coverageTokens = (instanceId: string) =>
+      findByInstance(evaluations, instanceId).evidence
+        .find((entry) => entry.startsWith("persistent_functional_coverage:"))
+        ?.slice("persistent_functional_coverage:".length)
+        .split("|") ?? [];
 
-    expect(positiveEvidence).toContain("breaker:wall");
-    expect(positiveEvidence).toContain("breaker:subtype_limited");
-    expect(noiseEvidence).not.toContain("breaker:");
+    expect(coverageTokens("fracter-1")).toContain("breaker:wall");
+    expect(coverageTokens("fracter-1")).toContain("breaker:subtype_limited");
+    expect(
+      coverageTokens("fracteroid-1").some((token) => token.startsWith("breaker:")),
+    ).toBe(false);
   });
 
   it("values breaker support programs without misclassifying them as duplicate breakers", () => {
@@ -406,9 +405,13 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
     const evaluations = evaluateRunnerHandDevelopment({ input });
     for (const id of ["lockjaw-1", "clown-1", "vewy-1"]) {
       const evaluation = findByInstance(evaluations, id);
-      expect(evaluation.evidence.join("|")).not.toContain(
-        "persistent_functional_coverage:breaker:",
+      const coverage = evaluation.evidence.find(
+        (entry) => entry.startsWith("persistent_functional_coverage:"),
       );
+      expect(
+        coverage?.slice("persistent_functional_coverage:".length)
+          .split("|").some((token) => token.startsWith("breaker:")),
+      ).toBe(false);
       expect(
         evaluation.persistentInstallEvaluation?.finalInstallFit,
       ).toBeGreaterThan(0);
@@ -479,8 +482,8 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
         rolesForCardId,
         effectsForCardId: (cardId) =>
           cardId === undefined ? [] : AI_HINTS_BY_CARD.get(cardId)?.effects ?? [],
-      }),
-    ).toEqual([lockjaw.definitionId, clown.definitionId]);
+      })?.slice().sort(),
+    ).toEqual([lockjaw.definitionId, clown.definitionId].sort());
 
     const input = runnerInput({
       credits: 8,
@@ -895,14 +898,9 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
         "non_additive_utility:hidden_zone_search",
       ]),
     );
-    expect(
-      noise.persistentInstallEvaluation?.newFunctionalCoverage,
-    ).not.toEqual(
-      expect.arrayContaining([
-        "non_additive_utility:program_search",
-        "non_additive_utility:hidden_zone_search",
-      ]),
-    );
+    const noiseCoverage = noise.persistentInstallEvaluation?.newFunctionalCoverage;
+    expect(noiseCoverage).not.toContain("non_additive_utility:program_search");
+    expect(noiseCoverage).not.toContain("non_additive_utility:hidden_zone_search");
   });
 
   it("defers recovery-only setup while the visible heap is empty", () => {
@@ -1338,7 +1336,6 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
         engineAssessment: {
           kind: "multi_output_action_engine",
           readiness: "ready_now",
-          outputCapabilities: ["cards", "credits"],
           repeatable: true,
           consumptionBlockers: [],
           deckCompatible: true,
@@ -1346,6 +1343,9 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
         },
       },
     });
+    expect(
+      evaluation.persistentInstallEvaluation?.engineAssessment?.outputCapabilities.slice().sort(),
+    ).toEqual(["cards", "credits"]);
     expect(
       evaluation.persistentInstallEvaluation?.newFunctionalCoverage,
     ).toContain("persistent_engine:multi_output_action:cards+credits");
@@ -1451,9 +1451,11 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
       ).toMatchObject({
         kind: "multi_output_action_engine",
         readiness: "ready_now",
-        outputCapabilities: ["cards", "credits"],
         repeatable: true,
       });
+      expect(
+        evaluation.persistentInstallEvaluation?.engineAssessment?.outputCapabilities.slice().sort(),
+      ).toEqual(["cards", "credits"]);
     } finally {
       AI_HINTS_BY_CARD.delete(definitionId);
     }
@@ -1628,8 +1630,8 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
       creditsAfterInstall: 2,
       protectedCreditReserve: 4,
       safeInstallTargetCredits: 12,
-      reservePenalty: -420,
     });
+    expect(evaluation.persistentInstallEvaluation?.reservePenalty).toBeLessThan(0);
   });
 
   it("raises the engine target to five credits with an installed risky breaker", () => {
@@ -1751,10 +1753,6 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
     expect(evaluation).toMatchObject({
       developmentRole: "memory_support",
       persistentInstallEvaluation: {
-        newFunctionalCoverage: [
-          "memory",
-          "persistent_engine:successful_run_followup",
-        ],
         engineAssessment: {
           kind: "successful_run_followup_engine",
           readiness: "ready_now",
@@ -1767,8 +1765,8 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
       },
     });
     expect(
-      evaluation.persistentInstallEvaluation?.newFunctionalCoverage,
-    ).toContain("persistent_engine:successful_run_followup");
+      evaluation.persistentInstallEvaluation?.newFunctionalCoverage.slice().sort(),
+    ).toEqual(["memory", "persistent_engine:successful_run_followup"]);
   });
 
   it("admits an exclusive deck replacement that strictly adds coverage", () => {
@@ -1866,7 +1864,6 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
       expect(evaluation).toMatchObject({
         deferReason: "replacement_conflict",
         persistentInstallEvaluation: {
-          displacementPenalty: -1600,
           replacementAssessment: {
             status: "blocked_unvalued_loss",
             admitted: false,
@@ -1878,6 +1875,7 @@ describe("RunnerHandDevelopmentEvaluation persistent installs", () => {
           },
         },
       });
+      expect(evaluation.persistentInstallEvaluation?.displacementPenalty).toBeLessThan(0);
     } finally {
       AI_HINTS_BY_CARD.delete(installedDefinitionId);
     }

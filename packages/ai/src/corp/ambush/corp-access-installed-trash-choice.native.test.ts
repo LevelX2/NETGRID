@@ -20,9 +20,12 @@ it.each([
     const beforeHash = hashState(f.state);
     const decision = chooseAiAction(f.input);
     const target = f.installed.find((c) => c.definitionId === expected)!;
-    expect(decision.selectedChoices).toEqual({
+    const option = f.state.pendingChoice!.options.find(
+      (o) => o.value === target.instanceId,
+    )!;
+    expect(decision.selectedChoices).toMatchObject({
       choiceId: f.state.pendingChoice!.choiceId,
-      selectedOptionIds: [`target_${target.instanceId}`],
+      selectedOptionIds: [option.id],
     });
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     expect(hashState(f.state)).toBe(beforeHash);
@@ -56,7 +59,8 @@ it.each([
   const f = fixture(options);
   const decision = chooseAiAction(f.input);
   const target = f.installed.find((c) => c.definitionId === 712)!;
-  expect(decision.selectedChoices?.selectedOptionIds).toEqual([
-    `target_${target.instanceId}`,
-  ]);
+  const option = f.state.pendingChoice!.options.find(
+    (o) => o.value === target.instanceId,
+  )!;
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual([option.id]);
 });

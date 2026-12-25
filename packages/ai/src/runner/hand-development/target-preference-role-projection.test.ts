@@ -36,7 +36,17 @@ describe("target preferences cannot manufacture hand-development capabilities", 
         "utf8",
       ),
     );
-    expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+    expect(checkpoint.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     const input = {
       ...checkpoint.input,
       ...buildAiDecisionInputDto(checkpoint.input),

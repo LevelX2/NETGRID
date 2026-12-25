@@ -7,7 +7,7 @@ import {
   hashState,
   replayEvents,
 } from "@netgrid/engine";
-import { sanitizeAiDecisionDebug, type GameState, type PlayerAction, type Side } from "@netgrid/shared";
+import { sanitizeAiDecisionDebug, type AiTurnPlanningDebug, type GameState, type PlayerAction, type Side } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
@@ -87,6 +87,21 @@ function position(agendaPointsToWin = campaign.setup.agendaPointsToWin) {
   return { initial, state };
 }
 
+function headBindings(heads: AiTurnPlanningDebug["heads"] | undefined) {
+  return heads?.map((head) => ({
+    candidateId: head.candidateId,
+    actionId: head.actionId,
+    moduleId: head.moduleId,
+    rootPlanInstanceId: head.rootPlanInstanceId,
+    executorPlanInstanceId: head.executorPlanInstanceId,
+    semanticActionType: head.semanticActionType,
+    scoreWindow: head.scoreWindow,
+    ownsCurrentTurnScoreBudget: head.ownsCurrentTurnScoreBudget,
+    currentObservationQuote: head.currentObservationQuote,
+    witnessValid: head.witnessValid,
+  })).sort((a, b) => a.candidateId.localeCompare(b.candidateId));
+}
+
 function decide(state: GameState) {
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
@@ -97,8 +112,8 @@ function decide(state: GameState) {
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   // Evidence text is intentionally capped; typed head bindings remain intact.
   const expectedHeads = decision.decisionDebug?.planFirstDecision?.turnPlanning?.heads;
-  expect(sanitizeAiDecisionDebug(decision.decisionDebug)?.planFirstDecision?.turnPlanning?.heads).toEqual(
-    expectedHeads === undefined ? undefined : JSON.parse(JSON.stringify(expectedHeads)),
+  expect(headBindings(sanitizeAiDecisionDebug(decision.decisionDebug)?.planFirstDecision?.turnPlanning?.heads)).toEqual(
+    headBindings(expectedHeads),
   );
   return {
     input,
@@ -123,14 +138,21 @@ it("uses the last click to fund a quoted rez for the installed score campaign", 
   expect(trace.selectedPlan).toMatchObject({
     moduleId: "corp.economy",
     parentNeedId: "score-support:agenda:c2h2:r1",
-    evidenceCodes: [
-      "corp_first_advance_waits_for_rez_reserve:c2s5:2:score_turn_plus_2",
-    ],
   });
   expect(portfolio.instances).toContainEqual(
     expect.objectContaining({
       instanceId: trace.selectedPlan!.parentInstanceId,
       moduleId: "corp.score_agenda",
+    }),
+  );
+  expect(portfolio.campaigns).toContainEqual(
+    expect.objectContaining({
+      origin: expect.objectContaining({ targetCardInstanceId: "c2h2" }),
+      deferredAdvanceWindow: expect.objectContaining({
+        selectedAtStateVersion: state.stateVersion,
+        scoreByTurnSerial: 28,
+        defenseIceInstanceId: "c2s5",
+      }),
     }),
   );
   const after = execute(state, ["corp", action.actionId]);

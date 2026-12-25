@@ -94,14 +94,23 @@ it("natively pays one starting rez credit, counts even the ended run, and later 
   expect(runner.choice?.selectedOptionIds).toEqual(["end"]);
   const ended = execute(paid, runner.action, runner.choice);
   expect(ended.cardInstances[f.ids[0]!]!.counters?.ldl).toBe(1);
+  expect(ended.corp.credits).toBe(0);
+  expect(ended.run).toBeUndefined();
   const endPass = applyChoice(passed, "runner", "end");
   expect(endPass.cardInstances[f.ids[0]!]!.counters?.ldl).toBeUndefined();
 
+  const beforeDraw = finishQuotaTurn(ended, "runner");
+  expect(beforeDraw.corp.credits).toBe(0);
+  expect(beforeDraw.cardInstances[f.ids[0]!]!.counters?.ldl).toBe(1);
   const corpTurn = applyUsing(
-    finishQuotaTurn(ended, "runner"),
+    beforeDraw,
     "corp",
     (a) => a.type === "mandatory_draw",
   );
+  expect(corpTurn.corp.hq).toContain(normalDraw);
+  expect(corpTurn.corp.rd).not.toContain(normalDraw);
+  expect(corpTurn.corp.credits).toBe(0);
+  expect(corpTurn.cardInstances[f.ids[0]!]!.counters?.ldl).toBe(1);
   const cashout = choose(corpTurn, "corp");
   expect(cashout.action).toMatchObject({
     type: "activated_card_ability",

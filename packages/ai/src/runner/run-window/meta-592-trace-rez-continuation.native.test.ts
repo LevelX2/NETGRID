@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -29,9 +30,10 @@ afterEach(resetResidentPlanPortfolioMemory);
 it("keeps the original run executor through untargeted Corp rez passes, Hunter trace and Swiss payment (SP-168)", () => {
   const origin = original(149).cp.runtime.residentPlanPortfolio;
   let originalActionId: string | undefined;
+  let originalSelectedAtStateVersion: number | undefined;
   for (const d of [149, 151, 152]) {
     const { cp, input } = original(d);
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+    assertReplayFacts(cp.validation);
     if (d === 149)
       restoreAiRuntimeCheckpoint(
         input,
@@ -46,6 +48,7 @@ it("keeps the original run executor through untargeted Corp rez passes, Hunter t
       const offer = currentOffer(input, d === 149 ? "continue_run" : "resolve_choice");
       expect(result.actionId).toBe(offer.actionId);
       originalActionId = offer.actionId;
+      originalSelectedAtStateVersion = offer.expiresAtStateVersion;
     }
     expect(result.fallbackUsed || result.timeoutUsed).toBe(false);
     expect(portfolio.stateVersion).toBe(input.playerView.stateVersion);
@@ -57,7 +60,7 @@ it("keeps the original run executor through untargeted Corp rez passes, Hunter t
       rootPlanInstanceId: origin.rootForegroundInstanceId,
       executorInstanceId: origin.executorInstanceId,
       originalActionId,
-      selectedAtStateVersion: d === 149 ? 148 : 150,
+      selectedAtStateVersion: originalSelectedAtStateVersion,
     });
     if (d === 151)
       expect(result.selectedChoices?.selectedOptionIds).toEqual(["bid_5"]);
@@ -118,7 +121,7 @@ it.each([
     };
     reconcileSelectedRunnerCostPenaltySupportOrigin(input, result, previous);
     expect(result.portfolio!.stateVersion).toBe(
-      variant === "valid" ? 148 : 144,
+      variant === "valid" ? input.playerView.stateVersion : previous.stateVersion,
     );
     if (variant !== "valid")
       expect(result.portfolio!.pendingRunnerCostPenaltySupportOrigin).toEqual(

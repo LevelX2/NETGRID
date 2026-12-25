@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -139,7 +140,7 @@ function decide(
 it("uses the native Defense installation head and later pays the regular rez cost using the conditional entry quote", () => {
   const f = juniperSetup(6);
   f.state.corp.clicks = 1;
-  f.state.corp.credits = 5;
+  f.state.corp.credits = printedRez(1026);
   addCorpCardToHqForTest(f.state, 63, "defended-agenda");
   for (const id of [...f.state.corp.hq])
     if (
@@ -152,33 +153,35 @@ it("uses the native Defense installation head and later pays the regular rez cos
       f.state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
     }
   f.state.runner.credits = 1;
+  const before = structuredClone(f.state);
+  const installed = decide(f.state, "corp");
+  expect(installed.action.type).toBe("install_card");
+  expect(installed.action.source).toBe(f.ice);
+  const serverId = String(installed.action.payload!.serverId);
   const installation = getLegalActions(f.state, "corp").find(
-    (a) =>
-      a.type === "install_card" &&
-      a.source === f.ice &&
-      a.payload?.serverId === "rd",
+    (a) => a.actionId === installed.action.actionId,
   )!;
+  expect(installation.payload?.serverId).toBe(serverId);
+  const counted = f.state.runner.rig.programs.length + f.state.runner.rig.hardware.length;
+  const entryStrength = Math.floor(counted / 2);
   const installQuote = JSON.parse(
     String(installation.payload!.postInstallFortRunQuoteJson),
   );
   expect(
     installQuote.ice[0].effectivePostRezRunQuote.effectiveRunQuote,
   ).toMatchObject({
-    encounterStrength: 3,
+    encounterStrength: entryStrength,
     installedCardEncounter: {
       assumption: "same_installed_cards_at_entry",
-      value: 3,
+      value: entryStrength,
     },
   });
   const branches = JSON.parse(
     String(installation.payload!.postInstallSourceRezBranchesQuoteJson),
   );
   expect(branches.complete, JSON.stringify(branches)).toBe(true);
-  const before = structuredClone(f.state);
-  const installed = decide(f.state, "corp");
-  expect(installed.action.type).toBe("install_card");
-  expect(installed.action.source).toBe(f.ice);
-  const serverId = String(installed.action.payload!.serverId);
+  expect(installed.state.corp.servers.find((fort) => fort.id === serverId)!.ice).toContain(f.ice);
+  expect(installed.state.cardInstances[f.ice]!.rezzed).toBe(false);
   let s = toRunnerTurnFromCorpMain(installed.state);
   s = apply(
     s,
@@ -188,14 +191,19 @@ it("uses the native Defense installation head and later pays the regular rez cos
   const credits = s.corp.credits;
   const rezzed = decide(s, "corp");
   expect(rezzed.action.type).toBe("rez_ice");
-  expect(rezzed.state.corp.credits).toBe(credits - 5);
-  expect(rezzed.state.run!.encounterInstalledCardSnapshot?.value).toBe(3);
+  expect(rezzed.action.source).toBe(f.ice);
+  expect(rezzed.state.cardInstances[f.ice]!.rezzed).toBe(true);
+  expect(rezzed.state.corp.credits).toBe(credits - printedRez(1026));
+  expect(rezzed.state.run!.encounterInstalledCardSnapshot?.value).toBe(entryStrength);
+  expect(getLegalActions(rezzed.state, "runner").some((a) => a.type === "break_subroutine")).toBe(false);
+  const stopped = apply(rezzed.state, "runner", (a) => a.type === "continue_run");
+  expect(stopped.run).toBeUndefined();
   const replay = replayEvents(
     before,
-    rezzed.state.eventLog.slice(before.eventLog.length),
+    stopped.eventLog.slice(before.eventLog.length),
   );
   expect(replay.ok).toBe(true);
-  expect(hashState(replay.state)).toBe(hashState(rezzed.state));
+  expect(hashState(replay.state)).toBe(hashState(stopped));
 });
 
 it("uses native Runner pumping and individual breaks through actual passage", () => {

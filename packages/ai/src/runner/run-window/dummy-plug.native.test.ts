@@ -170,8 +170,11 @@ it("recomputes a dependent inner ICE after consuming the source before choosing 
   expect(
     getPlayerView(result.state, "runner").servers.find((s) => s.id === "hq")!
       .ice[0]!.effectiveRunQuote,
-  ).toEqual({
-    ...next,
+  ).toMatchObject({
+    iceInstanceId: next.iceInstanceId,
+    iceDefinitionId: next.iceDefinitionId,
+    effectiveStrength: next.effectiveStrength,
+    subroutines: next.subroutines,
     installedCardEncounter: {
       ...next.installedCardEncounter!,
       stateVersion: result.state.stateVersion,

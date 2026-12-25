@@ -46,8 +46,9 @@ describe("Corp HQ retain payment choice", () => {
       2,
       (_input, candidate) => ({ total: Number(candidate.instanceId) }),
     );
-    expect(selected).toEqual(
-      Array.from({ length: 12 }, (_, index) => "card_" + (23 - index)),
+    // Retention resolves a set of cards, not an ordered selection.
+    expect([...selected].sort()).toEqual(
+      Array.from({ length: 12 }, (_, index) => "card_" + (23 - index)).sort(),
     );
   });
 
@@ -64,7 +65,7 @@ describe("Corp HQ retain payment choice", () => {
       () => ({ total: 100 }),
     );
 
-    expect(selected).toHaveLength(2);
+    expect([...selected].sort()).toEqual(["card_one", "card_two"]);
   });
 });
 

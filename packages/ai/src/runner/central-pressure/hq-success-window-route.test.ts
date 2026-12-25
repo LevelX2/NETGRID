@@ -13,6 +13,7 @@ import {
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { projectRunnerRunActions } from "../../actions/run-action-projection";
 import { runnerCentralPressureRunTracePurpose } from "./central-pressure-plan-module";
+import { runnerHqSuccessWindowSetupAssessment } from "../../runtime/runner-start-run-score";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -46,8 +47,8 @@ describe("HQ success-window value belongs to its admitted route", () => {
       const basic = projections.find(
         (projection) => projection.actionId === currentOffer(input, "start_run", "hq").actionId,
       )!;
-      expect(runnerCentralPressureRunTracePurpose(input, event)).toBe(
-        isCreditDenial ? "Execute credit-denial pressure on hq." : undefined,
+      expect(Boolean(runnerCentralPressureRunTracePurpose(input, event))).toBe(
+        isCreditDenial,
       );
       expect(
         runnerCentralPressureRunTracePurpose(input, basic),
@@ -83,11 +84,13 @@ describe("HQ success-window value belongs to its admitted route", () => {
     const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
       (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
     )!;
+    const targets = evaluateRunnerRunTargets({ input });
+    const basic = currentOffer(input, "start_run", "hq");
+    const route = targets.find((target) => target.actionId === basic.actionId)!;
+    expect(runnerHqSuccessWindowSetupAssessment(input, basic, route, targets))
+      .toMatchObject({ sourceDefinitionId: 292 });
     expect(owner.moduleState).toMatchObject({
-      signal: {
-        marginalValue: 320,
-        evidenceCode: expect.stringContaining("hq_success_window_setup"),
-      },
+      signal: { runActionIds: expect.arrayContaining([basic.actionId]) },
     });
   });
   it.each([13, 5])(
@@ -115,9 +118,9 @@ describe("HQ success-window value belongs to its admitted route", () => {
       expect(basic.fundingNeed.reason).toBe("none");
       expect(basic.routeQuote?.fundingGap).toBe(0);
       expect(basic.runActionProjection.sourceKind).toBe("basic_action");
-      expect(
-        event.evidence.some((e) => e.includes("hq_success_window_setup")),
-      ).toBe(false);
+      const eventAction = input.legalActions.find((a) => a.actionId === event.actionId)!;
+      expect(runnerHqSuccessWindowSetupAssessment(input, eventAction, event, targets))
+        .toBeUndefined();
       expect(event.score).toBeLessThan(0);
       restoreAiRuntimeCheckpoint(
         input,

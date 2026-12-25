@@ -75,7 +75,7 @@ it("binds the cost-free start tag roll through Punish and applies it natively", 
   const action = input.legalActions.find(
     (item) => item.actionId === decision.actionId,
   )!;
-  expect(decision.selectedChoices).toEqual({
+  expect(decision.selectedChoices).toMatchObject({
     choiceId: choice.choiceId,
     selectedOptionIds: ["use"],
   });

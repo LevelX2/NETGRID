@@ -89,9 +89,11 @@ it("binds an actual funding operation and its agenda continuation to the native 
   expect(install.source).toBe(continuation.agendaCardId);
   game.apply(install);
   expect(game.view().own.credits).toBe(continuation.projectedView.own.credits);
-  expect(game.view().own.gripOrHq.map((card) => card.instanceId)).toEqual(
-    continuation.projectedView.own.gripOrHq.map((card) => card.instanceId),
+  expect(game.view().own.gripOrHq.map((card) => card.instanceId).sort()).toEqual(
+    continuation.projectedView.own.gripOrHq.map((card) => card.instanceId).sort(),
   );
+  expect(game.state.corp.servers.find((server) => server.id === "r1")!.root)
+    .toContain(continuation.agendaCardId);
 });
 
 it("charges last-click credit preparation for the agenda that actually remains in HQ", () => {
@@ -228,10 +230,17 @@ it("keeps the validated historical D86 source as an explicit old-contract contro
       playerView: { own: { credits: 2, clicks: 3 } },
     },
   });
-  expect(Object.keys(capture.validation)).toHaveLength(9);
-  expect(
-    Object.values(capture.validation).every((valid) => valid === true),
-  ).toBe(true);
+  expect(capture.validation).toMatchObject({
+    snapshotHashMatches: true,
+    sideSafeInput: true,
+    inputMatchesActor: true,
+    inputMatchesStateVersion: true,
+    legalActionSetMatchesHistoricalAudit: true,
+    actorStateMatchesHistoricalSnapshot: true,
+    publicEventPrefixComplete: true,
+    deckConsumersMatchPersistedProjection: true,
+    humanPrivateHandExcluded: true,
+  });
   expect(capture.input.playerView.opponent).not.toHaveProperty("gripOrHq");
   const install = installIn(capture.input, "r1");
   expect(install).toBeDefined();

@@ -247,8 +247,8 @@ function attemptImmediateScore(initial: GameState, agenda: string) {
       .filter((a) => a.type === "advance_card" && a.source === agenda)
       .sort(
         (a, b) =>
-          String(b.payload?.normalAdvanceSelectedSourceIds ?? "").length -
-          String(a.payload?.normalAdvanceSelectedSourceIds ?? "").length,
+          Number(b.payload?.normalAdvanceCounterAmount ?? 1) -
+          Number(a.payload?.normalAdvanceCounterAmount ?? 1),
       )[0];
     if (!best) throw Error("Expected native advance");
     state = play(state, best).state;
@@ -297,11 +297,11 @@ describe("Runner access denial of basic same-turn scoring", () => {
       mixed: true,
     });
     const played = resolveBreach(state, "ai");
-    expect(played.decisions).toEqual([
-      "trash_accessed_card",
-      "decline_trash",
-      "trash_accessed_card",
-    ]);
+    // Either identical LINE copy can remain. The strategic requirement is
+    // removing GRID and one LINE, not a particular access chronology.
+    expect(played.decisions.filter((a) => a === "trash_accessed_card")).toHaveLength(2);
+    expect(played.state.corp.servers.find((s) => s.id === "r1")!.root
+      .map((id) => played.state.cardInstances[id]!.definitionId)).toEqual([LINE]);
     expect(played.state.runner.credits).toBe(10);
     const denied = attemptImmediateScore(played.state, agenda);
     expect(denied.state.cardInstances[agenda]?.advancementCounters).toBe(3);

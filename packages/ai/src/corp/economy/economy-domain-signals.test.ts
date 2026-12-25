@@ -17,6 +17,22 @@ describe("corp economy domain signals", () => {
     expect(corpExactCurrentBasicLiquidCreditCandidate(input, candidate)).toBe(
       true,
     );
+    // Same +1 credit candidate, but money arriving next turn cannot fund
+    // the current conversion. The positive current offer remains identical.
+    const future = basicCreditCandidate();
+    future.economyProjection = {
+      ...future.economyProjection!,
+      timing: "automatic",
+    };
+    expect(corpExactCurrentBasicLiquidCreditCandidate(input, future)).toBe(false);
+    // Same actionId and version are not enough when the legal source or
+    // click cost differs from the quoted basic conversion.
+    for (const change of [{ source: "other-source" }, { costs: [{ clicks: 2 }] }]) {
+      const mismatched = decisionInput();
+      Object.assign(mismatched.legalActions[0]!, change);
+      expect(corpExactCurrentBasicLiquidCreditCandidate(mismatched, candidate)).toBe(false);
+    }
+    expect(corpExactCurrentBasicLiquidCreditCandidate(input, candidate)).toBe(true);
     expect(
       corpExactCurrentBasicLiquidCreditCandidate(
         {

@@ -17,6 +17,11 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
+import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
+import { currentEncounteredIceCard, currentRunRemainingIce } from "../../runtime/current-encounter";
+import { runnerEncounterCreditBudgetForInput } from "../../runtime/runner-encounter-credit-budget";
+import { runnerRunPathCreditBudgetAfterEncounter } from "../../run-analysis/visible-run-credit-budget";
 
 const krash = 251;
 const priorityWreck = 317;
@@ -124,6 +129,18 @@ it.each([
       getPlayerView(state, "corp").run?.successfulRunSpendCreditsToDeny,
     ).toBeUndefined();
     const before = hashState(state);
+    const currentIce = currentEncounteredIceCard(input)!;
+    const remaining = currentRunRemainingIce(input);
+    expect(currentIce.definitionId).toBe(secondIce ? dataWall : wallOfStatic);
+    expect(remaining.map((ice) => ice.definitionId)).toEqual(secondIce ? [wallOfStatic] : []);
+    // Printed Krash strength 0, 2C per +1 and 2C per break; Data Wall 0,
+    // Wall of Static 2. Thus two walls 2+6, one wall 6, after actual rez.
+    const path = assessKnownRezzedIcePath(
+      [...remaining, currentIce], input.playerView.own.rig!,
+      runnerRunPathCreditBudgetAfterEncounter(runnerEncounterCreditBudgetForInput(input)), [], input.playerView.opponent.credits,
+      currentRunPathContext(input),
+    );
+    expect(path).toMatchObject({ canReachAccess: true, visibleBreakCost: secondIce ? 8 : 6, creditsAfterPath: secondIce ? 5 : 7 });
     const decision = chooseAiAction(input);
     const action = input.legalActions.find(
       (candidate) => candidate.actionId === decision.actionId,
@@ -155,6 +172,10 @@ it.each([
       expect(state.run).toBeUndefined();
       expect(state.runner.credits).toBe(13);
       expect(state.winner).toBeNull();
+    } else {
+      expect(state.cardInstances[action!.source]!.definitionId).toBe(krash);
+      expect(action?.payload?.iceId).toBe(currentIce.instanceId);
+      expect(action?.costs).toEqual([{ credits: 2 }]);
     }
   },
 );

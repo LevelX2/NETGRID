@@ -83,15 +83,15 @@ describe("resource lifecycle funding boundary", () => {
       fundingNeeds.map(
         (need) =>
           need.kind === "parent_plan_support" && need.parentPlanInstanceId,
-      ),
+      ).sort(),
     ).toEqual([
       expectedPlanId("runner.resource_lifecycle", "loan:loan-1"),
       expectedPlanId("runner.resource_lifecycle", "loan:loan-2"),
-    ]);
-    expect(assess().map((a) => a.resourceGaps.map((g) => g.needId))).toEqual([
-      ["resource-lifecycle-support:loan-1"],
-      ["resource-lifecycle-support:loan-2"],
-    ]);
+    ].sort());
+    expect(assess().map((a) => [a.instanceId, a.resourceGaps.map((g) => g.needId)]).sort()).toEqual([
+      [expectedPlanId("runner.resource_lifecycle", "loan:loan-1"), ["resource-lifecycle-support:loan-1"]],
+      [expectedPlanId("runner.resource_lifecycle", "loan:loan-2"), ["resource-lifecycle-support:loan-2"]],
+    ].sort());
   });
 
   it("rejects a funding need attached to another parent", () => {

@@ -1,4 +1,5 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -44,7 +45,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 
 it("chooses the admitted free unknown remote instead of falsely treating HQ as the only last chance", () => {
   const { input, runtime, validation } = fixture();
-  expect(Object.values(validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(validation);
   expect(
     input.playerView.servers.find((s) => s.id === "r4")?.root[0],
   ).toMatchObject({ known: false });

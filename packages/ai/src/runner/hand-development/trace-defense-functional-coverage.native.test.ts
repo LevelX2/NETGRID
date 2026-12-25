@@ -138,13 +138,13 @@ function nativeEvaluation(
 }
 
 it("projects final trace failure as a new function admitted by the actual Defense owner", () => {
-  expect(AI_HINTS_BY_CARD.get(644)?.effects).toContainEqual({
+  expect(AI_HINTS_BY_CARD.get(644)?.effects).toContainEqual(expect.objectContaining({
     kind: "trace_defense",
     scope: "trace",
     timing: "trace_window",
     target: "trace.final_unsuccessful",
     finite: true,
-  });
+  }));
   const current = nativeEvaluation();
   expect(visibleRunnerTraceThreat(current.input)).toBe(true);
   expect(current.evaluation).toMatchObject({

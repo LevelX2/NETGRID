@@ -175,9 +175,9 @@ it("does not claim acute event income or delegate its funding without a current 
       moduleId: "runner.develop_board_and_hand",
       dedupeKey: `card:${card.instanceId}`,
     });
-    expect(decision.evidence).not.toContain(
-      `plan_priority_delegated_from:${parent}`,
-    );
+    expect(
+      decision.decisionDebug?.planFirstDecision?.priority?.delegatedFromPlanInstanceId,
+    ).not.toBe(parent);
   }
 });
 

@@ -135,7 +135,7 @@ it.each([
           rootForegroundInstanceId: operationExecutor,
           executorInstanceId: operationExecutor,
         });
-        expect(decision.selectedChoices).toEqual({
+        expect(decision.selectedChoices).toMatchObject({
           choiceId: input.playerView.pendingChoice!.choiceId,
           selectedOptionIds: [`move_${source}_${target}_3`],
         });
@@ -143,6 +143,8 @@ it.each([
       state = apply(state, action, decision.selectedChoices);
     }
     expect(state.cardInstances[source]!.advancementCounters).toBe(0);
+    expect(state.corp.servers.find((s) => s.id === "r1")!.root).toContain(source);
+    expect(state.corp.scoreArea).toContain(target);
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(2);
   },
 );

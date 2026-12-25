@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { describe, it, expect } from "vitest";
 import { agendaRiskFixture } from "../score/agenda-risk.native.test-support";
 import { assessOpeningDefense } from "./corp-opening-defense";
@@ -10,7 +11,7 @@ import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../../ai-hints";
 import { standardSnapshot } from "../../simulation/rd-express.test-support";
 
-function closing(withBreaker: boolean) {
+function closingGame(withBreaker: boolean) {
   const game = agendaRiskFixture({
     name: "opening-defense-breaker",
     credits: 18,
@@ -30,7 +31,10 @@ function closing(withBreaker: boolean) {
   );
   game.perform("gain_credit");
   game.perform("gain_credit");
-  return game.input();
+  return game;
+}
+function closing(withBreaker: boolean) {
+  return closingGame(withBreaker).input();
 }
 function deck(id: string) {
   const d = standardSnapshot(id),
@@ -68,11 +72,26 @@ describe("Corp defense across the Runner window", () => {
     });
   });
   it("holds the scoring money only when protection can still be afforded", () => {
-    const end = closing(false);
+    const game = closingGame(false);
+    const end = game.input();
+    const ice = game.state.corp.servers.find((fort) => fort.id === "r1")!.ice[0]!;
+    expect(game.state.cardInstances[ice]!.definitionId).toBe(457);
+    expect(game.state.cardInstances[ice]!.rezzed).toBe(false);
+    const cost = printedRez(457);
+    // The following controlled native continuation independently charges the
+    // currently installed Fire Wall. The assessor cannot provide its own Soll.
+    game.perform("end_turn");
+    game.perform("start_run", (a) => a.payload?.serverId === "r1", "runner");
+    const balance = game.state.corp.credits;
+    const rez = game.perform("rez_ice", (a) => a.source === ice);
+    expect(rez.costs).toEqual([{ credits: cost }]);
+    expect(game.state.cardInstances[ice]!.rezzed).toBe(true);
+    expect(game.state.corp.credits).toBe(balance - cost);
+    game.perform("continue_run", () => true, "runner");
+    expect(game.state.run).toBeUndefined();
     const bill = assessOpeningDefense(end, 0);
     if (!bill.known) throw Error(bill.reason);
-    const cost = bill.profile.defenseFirst.rez;
-    expect(cost).toBeGreaterThan(0);
+    expect(bill.profile.defenseFirst.rez).toBe(cost);
     const cash = end.playerView.own.credits;
     expect(assessOpeningDefense(end, cash - cost)).toMatchObject({
       known: true,

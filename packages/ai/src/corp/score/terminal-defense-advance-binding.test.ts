@@ -36,7 +36,13 @@ it.each([
       cp.input.ownDeckSnapshot!.deckSnapshotId,
       cp.runtime,
     );
-    const advance = input.legalActions.find((a) => a.type === "advance_card")!;
+    const target = input.playerView.servers.find((server) => server.id === "r2")!
+      .root.find((card) => card.definitionId === 420)!;
+    expect(target.instanceId).toBe("c2lh");
+    const advance = input.legalActions.find(
+      (a) => a.type === "advance_card" && a.source === target.instanceId,
+    )!;
+    expect(advance.expiresAtStateVersion).toBe(input.playerView.stateVersion);
     const result = chooseAiAction(input);
     expect(result.fallbackUsed).toBe(false);
     expect(input.legalActions.some((a) => a.actionId === result.actionId)).toBe(
@@ -70,12 +76,12 @@ it.each([
           actionId: advance.actionId,
           ownerModuleId: "corp.score_agenda",
           disposition: "explicitly_nonproductive",
-          evidenceCode: "corp_terminal_agenda_defense:r2:0/1",
         }),
       );
     }
-    expect(result.evidence!.some((e) => e.startsWith("plan_step_id:"))).toBe(
-      true,
-    );
+    expect(result.decisionDebug?.planFirstDecision?.route).toMatchObject({
+      actionId: result.actionId,
+      stateVersion: input.playerView.stateVersion,
+    });
   },
 );

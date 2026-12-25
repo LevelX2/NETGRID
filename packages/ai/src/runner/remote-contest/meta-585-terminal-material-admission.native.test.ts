@@ -28,7 +28,17 @@ it.each([
         "utf8",
       ),
     );
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+    expect(cp.validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     const input = {
       ...cp.input,
       ...buildAiDecisionInputDto(cp.input),

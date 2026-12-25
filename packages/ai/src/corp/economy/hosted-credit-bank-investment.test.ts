@@ -244,10 +244,31 @@ describe("Department demand-bound multi-turn investment", () => {
       scoreProjects: [],
       remoteProjects: [],
     }).get("department")!.development!.hostedCreditBankInvestment!;
-    input.playerView.stateVersion++;
-    expect(corpHostedBankLoadMatches(input, candidates[0]!, binding)).toBe(
-      false,
+    const loadCandidate = candidates.find((c) => c.actionId === "department-load")!;
+    expect(corpHostedBankLoadMatches(input, loadCandidate, binding)).toBe(true);
+    // Synthetic same-definition, equally loaded second physical source.
+    // Rebuild its current offer/candidate; it cannot inherit the first bank's investment.
+    const other = structuredClone(input);
+    other.playerView.servers.find((s) => s.id === "r1")!.root.push(
+      visibleCard("department-other", "corp", "asset", {
+        definitionId: DEPARTMENT, rezzed: true, counters: { bit: 6 },
+      }),
     );
+    const otherLoad = other.legalActions.find((a) => a.actionId === "department-load")!;
+    otherLoad.source = "department-other";
+    otherLoad.payload!.cardId = "department-other";
+    otherLoad.abilityRef!.sourceCardInstanceId = "department-other";
+    const otherCandidate = buildActionSemanticCandidates({
+      legalActions: other.legalActions, observerSide: "corp",
+      stateVersion: other.playerView.stateVersion,
+    }).find((c) => c.actionId === otherLoad.actionId)!;
+    expect(otherCandidate.sourceCardInstanceId).toBe("department-other");
+    expect(corpHostedBankLoadMatches(other, otherCandidate, {
+      ...binding, sourceInstanceId: "department-other",
+    })).toBe(true);
+    expect(corpHostedBankLoadMatches(other, otherCandidate, binding)).toBe(false);
+    input.playerView.stateVersion++;
+    expect(corpHostedBankLoadMatches(input, loadCandidate, binding)).toBe(false);
   });
 
   it("does not turn a background future Remote budget into an immediate cashout deadline", () => {

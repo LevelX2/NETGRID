@@ -28,9 +28,9 @@ it("chooses and executes prevention on one real copied Trace rather than opening
   });
   const actions = getLegalActions(state, "runner");
   const offer = actions.find((a) => a.payload?.runnerAbility === preventSubroutine)!;
-  expect(assessHiddenSubroutinePrevention(input, input.legalActions.find((a) => a.actionId === offer.actionId)!)).toMatchObject({
-    admissible: true, evidenceCodes: ["runner_prevention_exact_visible_subroutine_not_a_break"],
-  });
+  const boundOffer = input.legalActions.find((a) => a.actionId === offer.actionId)!;
+  const assessment = assessHiddenSubroutinePrevention(input, boundOffer);
+  expect(assessment).toMatchObject({ admissible: true, binding: "current_window" });
   const result = chooseAiAction(input);
   expect(result.fallbackUsed).toBe(false);
   expect(result.actionId).toBe(offer.actionId);

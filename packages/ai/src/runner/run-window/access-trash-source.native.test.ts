@@ -88,11 +88,20 @@ it.each([578, 521])(
     const result = chooseAiAction(input);
     releaseAiMatchRuntime(state.matchId);
     const plan = result.decisionDebug?.planFirstDecision;
-    expect(
-      new Set(
-        projected.map((a) => JSON.stringify(bindTurnPlanChoices(a, undefined))),
-      ).size,
-    ).toBe(3);
+    // Distinct strings alone can hide a wrong physical resource. Bind
+    // each current offer to its actual consumed source, or no source for cash.
+    expect(projected).toHaveLength(native.length);
+    for (const offer of projected) {
+      const expectedSource = native.find((a) => a.actionId === offer.actionId)?.payload?.hiddenResourceSourceCardId;
+      const sourceBindings = bindTurnPlanChoices(offer, undefined)?.filter(
+        (binding) => binding.choiceId === "action_parameter:hiddenResourceSourceCardId",
+      );
+      expect(sourceBindings).toEqual(expectedSource === undefined ? [] : [{
+        choiceId: "action_parameter:hiddenResourceSourceCardId",
+        role: "route_defining",
+        value: { kind: "string", value: expectedSource },
+      }]);
+    }
     for (const source of sources) {
       const original = native.find(
         (a) => a.payload?.hiddenResourceSourceCardId === source,

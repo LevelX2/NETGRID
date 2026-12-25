@@ -81,11 +81,8 @@ it.each([
       clicks: 0,
       credits: money,
     });
-    const contender = d.decision.decisionDebug?.actionAlternatives?.find(
-      (x) => !x.selected && !x.excluded,
-    );
     const alternate = d.input.legalActions.find(
-      (a) => a.actionId === contender?.actionId,
+      (a) => a.type === "remove_tag",
     );
     if (alternate) {
       const other = play(s, alternate);
@@ -141,11 +138,8 @@ it("clears a dangerous four-tag turn from the first native installation offer", 
     activate.decision.selectedChoices,
   );
   expect(next.runner).toMatchObject({ tags: 0, credits: 0, clicks: 0 });
-  const contender = d.decision.decisionDebug?.actionAlternatives?.find(
-    (x) => !x.selected && !x.excluded,
-  );
   const alternative = d.input.legalActions.find(
-    (a) => a.actionId === contender?.actionId,
+    (a) => a.type === "remove_tag",
   );
   expect(alternative).toBeDefined();
   const alt = play(s, alternative!);

@@ -88,7 +88,7 @@ it("uses only the quoted advance for a funded win, then repays from the remainin
   )!;
   const targets = evaluateRunnerRunTargets({ input: start.input });
   const projected = targets.find((route) => route.actionId === prep.actionId)!;
-  expect(projected.runActionProjection.runRepayment).toEqual({
+  expect(projected.runActionProjection.runRepayment).toMatchObject({
     advance: 6,
     due: 6,
     meatDamage: 1,
