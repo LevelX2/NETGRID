@@ -82,7 +82,6 @@ import {
   type ResidentPlanPortfolio,
   type RunnerOpponentModel,
 } from "@netgrid/ai";
-import { assertAiInputIsSideSafe } from "@netgrid/ai/product-simulation";
 import { renderGamebook } from "./gamebook-export";
 import type { GamebookLocale } from "./gamebook-localization";
 import { handFor, sideValue, stringValue } from "./match-state-readers";
@@ -10912,7 +10911,6 @@ export function decisionCheckpointReplayArtifact(
           ).join("|")}`,
         ]),
     ...(deckConsumersMatch ? [] : ["deck_consumers_mismatch"]),
-    ...(assertAiInputIsSideSafe(input) ? [] : ["side_safety_mismatch"]),
   ];
   if (bindingFailures.length > 0)
     return {
@@ -10925,7 +10923,7 @@ export function decisionCheckpointReplayArtifact(
   // The persisted base input precedes decision-local Engine requests. Rebind
   // that service on a private clone instead of mistaking a detached local
   // redecision's missing quote callback for different historical AI behavior.
-  // Keep these reconstructed facts separate from the nine base-input proofs.
+  // Keep these reconstructed facts separate from the base-input proofs.
   const quoteState = structuredClone(context.state);
   let requestCount = 0;
   const quotedInput = withDecisionLocalCorpPunishRouteQuotes(

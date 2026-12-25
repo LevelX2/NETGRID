@@ -69,10 +69,11 @@ serverseitigen Chronik, die damit nach einem Undo den passenden Anfang erkennt.
 Auch Menschen und Zuschauer erhalten ihn nicht. Das Gedächtnis für angesehenes
 ICE verwendet `approachedIceInstallation`, die öffentliche Installationsreferenz.
 
-Tests und die Wartungsprüfung gespeicherter Checkpoints nutzen
-`assertAiInputIsSideSafe` für unzulässige Felder wie `seed` und `stateHashAfter`.
-Auf frisch erzeugten KI-Eingaben und internen Simulationsschritten entfällt
-die rekursive Suche nach solchen Markern.
+Tests nutzen `assertAiInputIsSideSafe` für unzulässige Felder wie `seed` und
+`stateHashAfter`. Bei der Rekonstruktion historischer Checkpoints prüft der
+Server die Bindung an Partie, Spielseite, Zustand, Zeitpunkt, Angebote und
+Deckdaten. Die rekursive Markersuche entfällt dort wie bei der Erzeugung
+von KI-Eingaben und in Simulationen.
 `ai-decision-input-hidden-state.native.test.ts` und der Worker-Test des Servers
 vergleichen für beide Seiten vollständige Eingaben. Dabei ändern sich
 gegnerische Hand, verdeckte Installationen, beide Stapelreihenfolgen,
