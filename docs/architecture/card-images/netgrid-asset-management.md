@@ -6,16 +6,17 @@ Die [heutige Bildproduktion](../card-asset-retention-2026-07-10.md) bleibt
 bis zur Abnahme im [Umstellungsplan](../../runbooks/netgrid-asset-migration.md)
 maßgeblich. Die private Bildsicherung ist eingerichtet. Der lokale
 [Paketgenerator für Spielbilder](../../runbooks/card-asset-packages.md)
-ist in `main` integriert. Bezug und Auslieferung über Pakete sind geplant.
+ist in `main` integriert. Die [lokale Synchronisierung](../../runbooks/card-asset-sync-local.md)
+und die Offline-Prüfung beider Bestände sind separat abgenommen.
+Die Einbindung in Anwendung und Auslieferung steht noch aus.
 
 ## Entscheidung und Umfang
 
 Für den Spielbetrieb zählt nur der aktuell freigegebene Bildstand.
-NETGRID soll die fertigen, eigenen WebP-Vollkarten und die beiden
-Systemidentitäten als überprüfbare Bildpakete ausliefern. Die aktuellen
-Basisillustrationen sollen nach demselben Verfahren in getrennten
-Produktionspaketen verwaltet werden. Nur die Bildproduktion braucht sie.
-Der erste Paketgenerator deckt bisher die Spielbilder ab. Im Hauptrepository
+Der lokale Paketbau trennt fertige WebP-Vollkarten und die beiden
+Systemidentitäten von den Basisillustrationen. Die Produktionspakete
+enthalten die Originalbytes der aktuell benötigten Motive und ihre
+belegten Bildabhängigkeiten. Nur die Bildproduktion braucht sie. Im Hauptrepository
 bleiben der Katalog, die CardSpecs, Übersetzungen, Renderer, Bildbindungen,
 Prüfsummen und zunächst die Produktionsquellen. Kleine UI-Bilder,
 Boosterhüllen und Testdaten folgen weiter ihren eigenen Verträgen.
@@ -69,11 +70,11 @@ Unveränderte Inhalte dürfen mehrere Bindungen bedienen.
 
 ## Erstellen, verteilen und aktualisieren
 
-| Befehl                         | Verantwortung                                                                                                                                                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `corepack pnpm assets:package` | Aus aktiven Bindungen und geprüften lokalen Bildern eine Basis oder ein Delta samt Paketliste und Indexentwurf bauen. Für Spielbilder verfügbar, für Basisillustrationen in Schritt 5 geplant. Kein Upload. |
-| `corepack pnpm assets:sync`    | In Schritt 5 die jeweils benötigten Pakete für Spielbilder oder Basisillustrationen anhand ihres Index beziehen, prüfen und den vollständigen Stand für den jeweiligen Verbraucher bereitstellen.           |
-| `corepack pnpm assets:verify`  | In Schritt 5 den gewählten lokalen Bestand ohne Download gegen Bindungen, Hashes und Bildformat prüfen. Bestehende Prüfungen wie `check:display-assets` wiederverwenden.                                    |
+| Befehl                         | Verantwortung                                                                                                                                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `corepack pnpm assets:package` | Aus aktiven Bindungen und geprüften lokalen Bildern eine Basis oder ein Delta samt Paketliste und Indexentwurf bauen. Mit `--kind game` für Spielbilder und `--kind production` für Basisillustrationen. Kein Upload. |
+| `corepack pnpm assets:sync`    | Die benötigten Archive des gewählten Bestands lokal beziehen und die vollständige geprüfte Auswahl im eigenen Ziel bereitstellen.                                                                                     |
+| `corepack pnpm assets:verify`  | Gemeinsamen Speicher und Ziel ohne Archivzugriff anhand von Bindungen, Größen, Prüfsummen und Bildformaten kontrollieren.                                                                                             |
 
 ### Wann ein Bildpaket sinnvoll ist
 

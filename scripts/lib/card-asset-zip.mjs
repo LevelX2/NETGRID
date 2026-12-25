@@ -10,7 +10,21 @@ import {
 import { crc32 } from "node:zlib";
 
 export const archiveLimit = 2 ** 31;
-export const entryName = (hash) => "sha256/" + hash + ".webp";
+export const entryName = (hash, kind = "game") =>
+  "sha256/" + hash + (kind === "production" ? ".asset" : ".webp");
+
+function hasImageHeader(bytes, size, kind) {
+  return (
+    hasCompleteWebpRiffHeader(bytes, size) ||
+    (kind === "production" &&
+      bytes.length >= 24 &&
+      bytes
+        .subarray(0, 8)
+        .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) &&
+      bytes.readUInt32BE(8) === 13 &&
+      bytes.toString("ascii", 12, 16) === "IHDR")
+  );
+}
 const validHash = /^[a-f0-9]{64}$/;
 const fixedDate = 33; // DOS 1980-01-01, 00:00:00.
 const localLength = 30;
@@ -48,8 +62,8 @@ function readExactly(fd, length, offset) {
   return b;
 }
 
-function localHeader(hash, size, crc) {
-  const name = Buffer.from(entryName(hash), "ascii");
+function localHeader(hash, size, crc, kind) {
+  const name = Buffer.from(entryName(hash, kind), "ascii");
   const b = Buffer.alloc(localLength + name.length);
   b.writeUInt32LE(0x04034b50, 0);
   b.writeUInt16LE(20, 4);
@@ -62,8 +76,8 @@ function localHeader(hash, size, crc) {
   return b;
 }
 
-function centralHeader({ hash, size, crc, offset }) {
-  const name = Buffer.from(entryName(hash), "ascii");
+function centralHeader({ hash, size, crc, offset }, kind) {
+  const name = Buffer.from(entryName(hash, kind), "ascii");
   const b = Buffer.alloc(centralLength + name.length);
   b.writeUInt32LE(0x02014b50, 0);
   b.writeUInt16LE(20, 4); // DOS version made by; no varying platform bits.
@@ -88,9 +102,7 @@ function endRecord(count, offset, size) {
   return b;
 }
 
-const entryOverhead =
-  localLength + centralLength + 2 * entryName("0".repeat(64)).length;
-function entrySize(entry) {
+function entrySize(entry, kind) {
   if (
     !validHash.test(entry.sha256) ||
     !Number.isSafeInteger(entry.byteSize) ||
@@ -98,11 +110,21 @@ function entrySize(entry) {
     entry.byteSize >= archiveLimit
   )
     fail("entry_size_or_hash:" + entry.sha256);
-  return entryOverhead + entry.byteSize;
+  return (
+    localLength +
+    centralLength +
+    2 * entryName(entry.sha256, kind).length +
+    entry.byteSize
+  );
 }
 
-export function planCardAssetZipParts(entries, limit = archiveLimit) {
+export function planCardAssetZipParts(
+  entries,
+  limit = archiveLimit,
+  kind = "game",
+) {
   if (
+    !["game", "production"].includes(kind) ||
     !Number.isSafeInteger(limit) ||
     limit <= endLength ||
     limit > archiveLimit
@@ -117,7 +139,7 @@ export function planCardAssetZipParts(entries, limit = archiveLimit) {
   for (const e of sorted) {
     if (previous === e.sha256) fail("duplicate_hash:" + e.sha256);
     previous = e.sha256;
-    const cost = entrySize(e);
+    const cost = entrySize(e, kind);
     if (endLength + cost >= limit)
       fail("single_entry_exceeds_limit:" + e.sha256);
     if (
@@ -136,8 +158,14 @@ export function planCardAssetZipParts(entries, limit = archiveLimit) {
 
 // Each entry is held only for its own checked write. Store already compressed WebP
 // bytes: the deterministic ZIP32 size is exact without recompressing images.
-export function writeCardAssetZip(file, part, readAsset, limit = archiveLimit) {
-  const checked = planCardAssetZipParts(part.entries, limit);
+export function writeCardAssetZip(
+  file,
+  part,
+  readAsset,
+  limit = archiveLimit,
+  kind = "game",
+) {
+  const checked = planCardAssetZipParts(part.entries, limit, kind);
   if (
     checked.length !== 1 ||
     checked[0].byteSize !== part.byteSize ||
@@ -156,14 +184,15 @@ export function writeCardAssetZip(file, part, readAsset, limit = archiveLimit) {
         createHash("sha256").update(bytes).digest("hex") !== e.sha256
       )
         fail("source_changed:" + e.sha256);
-      if (!hasCompleteWebpRiffHeader(bytes)) fail("not_webp_riff:" + e.sha256);
+      if (!hasImageHeader(bytes, bytes.length, kind))
+        fail("not_webp_riff_or_png:" + e.sha256);
       const rec = {
         hash: e.sha256,
         size: bytes.length,
         crc: crc32(bytes),
         offset,
       };
-      const h = localHeader(rec.hash, rec.size, rec.crc);
+      const h = localHeader(rec.hash, rec.size, rec.crc, kind);
       written(fd, h);
       written(fd, bytes);
       offset += h.length + bytes.length;
@@ -171,7 +200,7 @@ export function writeCardAssetZip(file, part, readAsset, limit = archiveLimit) {
     }
     const centralStart = offset;
     for (const rec of records) {
-      const h = centralHeader(rec);
+      const h = centralHeader(rec, kind);
       written(fd, h);
       offset += h.length;
     }
@@ -191,12 +220,21 @@ export function writeCardAssetZip(file, part, readAsset, limit = archiveLimit) {
     file,
     part.entries.map((e) => e.sha256),
     limit,
+    kind,
   );
 }
 
 // Verify exact canonical headers, complete payload SHA and CRC, central directory,
 // entry order/count and no extras/trailing bytes. No extraction to the filesystem.
-export function verifyCardAssetZip(file, hashes, limit = archiveLimit) {
+export function verifyCardAssetZip(
+  file,
+  hashes,
+  limit = archiveLimit,
+  kind = "game",
+  selected = null,
+  onEntry = null,
+) {
+  if (!["game", "production"].includes(kind)) fail("kind");
   const stat = lstatSync(file);
   if (
     !stat.isFile() ||
@@ -233,29 +271,38 @@ export function verifyCardAssetZip(file, hashes, limit = archiveLimit) {
     if (fstatSync(fd).size !== stat.size) fail("file_changed");
     for (const hash of hashes) {
       const start = offset;
-      const header = read(localLength + entryName(hash).length);
+      const header = read(localLength + entryName(hash, kind).length);
       const size = header.readUInt32LE(18);
       const crc = header.readUInt32LE(14);
-      if (size <= 0 || !header.equals(localHeader(hash, size, crc)))
+      if (size <= 0 || !header.equals(localHeader(hash, size, crc, kind)))
         fail("local_header:" + hash);
       // Bound the verification buffer to chunks even for malicious previous ZIPs.
       const contentDigest = createHash("sha256");
       let actualCrc = 0;
+      if (
+        selected instanceof Map &&
+        selected.has(hash) &&
+        selected.get(hash) !== size
+      )
+        fail("selected_entry_size:" + hash);
+      const chunks = selected?.has(hash) ? [] : null;
       for (let remaining = size; remaining > 0; ) {
         const chunk = read(Math.min(remaining, 1024 * 1024));
-        if (remaining === size && !hasCompleteWebpRiffHeader(chunk, size))
+        if (remaining === size && !hasImageHeader(chunk, size, kind))
           fail("not_webp_riff:" + hash);
         contentDigest.update(chunk);
+        chunks?.push(chunk);
         actualCrc = crc32(chunk, actualCrc);
         remaining -= chunk.length;
       }
       if (contentDigest.digest("hex") !== hash || actualCrc !== crc)
         fail("entry_digest:" + hash);
+      if (chunks) onEntry(hash, Buffer.concat(chunks, size)); // caller stages, never publishes before full proof
       entries.push({ hash, size, crc, offset: start });
     }
     const centralStart = offset;
     for (const rec of entries) {
-      const expected = centralHeader(rec);
+      const expected = centralHeader(rec, kind);
       if (!read(expected.length).equals(expected))
         fail("central_header:" + rec.hash);
     }

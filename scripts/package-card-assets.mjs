@@ -22,6 +22,13 @@ import {
   writeCardAssetZip,
 } from "./lib/card-asset-zip.mjs";
 
+import { validateAssetImage } from "./lib/card-asset-image-validation.mjs";
+import {
+  productionBindingsSchema,
+  validateProductionPath,
+} from "./lib/card-production-bindings.mjs";
+
+export const productionIndexSchema = "netgrid-card-production-package-index-v1";
 export const indexSchema = "netgrid-card-asset-package-index-v1";
 export const bindingsSchema = "netgrid-card-asset-bindings-v1";
 const repository = "LevelX2/NETGRID";
@@ -72,7 +79,7 @@ function validateTag(tag) {
 function validateBasis(basis) {
   if (typeof basis !== "string" || !basisRef.test(basis)) fail("basis_commit");
 }
-function normalizeBindings(input) {
+export function normalizeGameBindings(input) {
   if (!Array.isArray(input) || !input.length) fail("bindings_empty");
   const bound = [],
     targets = new Set(),
@@ -180,6 +187,101 @@ function normalizeBindings(input) {
   return bound.sort((a, b) => lex(a.logicalPath, b.logicalPath));
 }
 
+const productionFields = [
+  "printingId",
+  "role",
+  "sourcePath",
+  "logicalPath",
+  "format",
+  "byteSize",
+  "sha256",
+  "width",
+  "height",
+  "provenance",
+];
+function stableValue(value) {
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort(lex)
+        .map((key) => [key, stableValue(value[key])]),
+    );
+  return value;
+}
+export function normalizeProductionBindings(input) {
+  if (!Array.isArray(input) || !input.length) fail("bindings_empty");
+  const keys = new Set(),
+    paths = new Map(),
+    hashes = new Map();
+  const result = [];
+  for (const raw of input) {
+    exactKeys(raw, productionFields, "production_binding");
+    const b = Object.fromEntries(
+      productionFields.map((key) => [
+        key,
+        key === "provenance" ? stableValue(raw[key]) : raw[key],
+      ]),
+    );
+    const key = b.printingId + "/" + b.role + "/" + b.sourcePath;
+    if (
+      typeof b.printingId !== "string" ||
+      !token.test(b.printingId) ||
+      !["art", "crop-source", "render-source"].includes(b.role) ||
+      typeof b.sourcePath !== "string" ||
+      b.logicalPath !== b.sourcePath ||
+      !/^[a-zA-Z0-9_-]+(?:[./][a-zA-Z0-9_-]+)*\.(png|webp)$/.test(
+        b.sourcePath,
+      ) ||
+      path.posix.normalize(b.sourcePath) !== b.sourcePath ||
+      !["png", "webp"].includes(b.format) ||
+      !b.sourcePath.endsWith("." + b.format) ||
+      !Number.isSafeInteger(b.byteSize) ||
+      b.byteSize <= 0 ||
+      b.byteSize >= archiveLimit ||
+      typeof b.sha256 !== "string" ||
+      !sha.test(b.sha256) ||
+      !Number.isSafeInteger(b.width) ||
+      b.width <= 0 ||
+      !Number.isSafeInteger(b.height) ||
+      b.height <= 0 ||
+      b.width * b.height > 64 * 1024 * 1024 ||
+      !b.provenance ||
+      typeof b.provenance !== "object" ||
+      Array.isArray(b.provenance)
+    )
+      fail("production_binding_value:" + key);
+    if (validateProductionPath(b) === false)
+      fail("production_source_path:" + key);
+    if (keys.has(key)) fail("duplicate_production_binding:" + key);
+    keys.add(key);
+    const identity = [b.sha256, b.format, b.byteSize, b.width, b.height];
+    if (paths.has(b.logicalPath) && !same(paths.get(b.logicalPath), identity))
+      fail("production_path_conflict:" + b.logicalPath);
+    if (hashes.has(b.sha256) && !same(hashes.get(b.sha256), identity))
+      fail("production_hash_conflict:" + b.sha256);
+    paths.set(b.logicalPath, identity);
+    hashes.set(b.sha256, identity);
+    result.push(b);
+  }
+  return result.sort(
+    (a, b) =>
+      lex(a.logicalPath, b.logicalPath) ||
+      lex(a.printingId, b.printingId) ||
+      lex(a.role, b.role),
+  );
+}
+function normalizeBindings(input, kind) {
+  return kind === "production"
+    ? normalizeProductionBindings(input)
+    : normalizeGameBindings(input);
+}
+export function packageKind(index) {
+  if (index?.schemaVersion === indexSchema) return "game";
+  if (index?.schemaVersion === productionIndexSchema) return "production";
+  fail("index_schema");
+}
+
 function digest(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
@@ -194,12 +296,12 @@ function readLocalIndex(file) {
   const bytes = readFileSync(file);
   return { index: JSON.parse(bytes.toString("utf8")), sha256: digest(bytes) };
 }
-function buildSourceMap(bindings, archives) {
+function buildSourceMap(bindings, archives, kind) {
   const all = new Map();
   for (const a of archives) {
     for (const hash of a.containedHashes) {
       if (all.has(hash)) fail("duplicate_archive_content:" + hash);
-      all.set(hash, { archive: a.name, entry: entryName(hash) });
+      all.set(hash, { archive: a.name, entry: entryName(hash, kind) });
     }
   }
   const sources = {};
@@ -215,7 +317,9 @@ export function verifyPackageIndex(
   directory,
   cache = new Map(),
   seen = new Set(),
+  metadataOnly = false,
 ) {
+  const kind = packageKind(index);
   exactKeys(
     index,
     [
@@ -232,7 +336,6 @@ export function verifyPackageIndex(
     "index",
   );
   if (
-    index.schemaVersion !== indexSchema ||
     index.status !== "draft-local" ||
     !["basis", "delta"].includes(index.mode)
   )
@@ -254,7 +357,7 @@ export function verifyPackageIndex(
     validateTag(name.slice(0, -".index.json".length));
     if (name === indexName(index.releaseTag)) fail("previous_self");
   }
-  const bindings = normalizeBindings(index.bindings);
+  const bindings = normalizeBindings(index.bindings, kind);
   if (!same(bindings, index.bindings)) fail("binding_order");
   if (!Array.isArray(index.archives) || !index.archives.length)
     fail("archive_list");
@@ -298,6 +401,12 @@ export function verifyPackageIndex(
       !sha.test(a.sha256) ||
       !Array.isArray(a.containedHashes) ||
       !a.containedHashes.length ||
+      a.containedHashes.some(
+        (h, i) =>
+          typeof h !== "string" ||
+          !sha.test(h) ||
+          (i > 0 && a.containedHashes[i - 1] >= h),
+      ) ||
       names.has(a.name) ||
       (priorName && lex(priorName, a.name) >= 0)
     )
@@ -307,13 +416,15 @@ export function verifyPackageIndex(
     const numbers = partCounts.get(a.releaseTag) ?? [];
     numbers.push(Number(part));
     partCounts.set(a.releaseTag, numbers);
+    if (metadataOnly) continue;
     const archivePath = path.join(directory, a.name);
     regular(archivePath);
     const hit = cache.get(archivePath);
     if (hit && !same(hit.metadata, a))
       fail("archive_metadata_conflict:" + a.name);
     const proof =
-      hit?.proof ?? verifyCardAssetZip(archivePath, a.containedHashes);
+      hit?.proof ??
+      verifyCardAssetZip(archivePath, a.containedHashes, archiveLimit, kind);
     cache.set(archivePath, { metadata: a, proof });
     if (proof.sha256 !== a.sha256 || proof.byteSize !== a.byteSize)
       fail("archive_digest:" + a.name);
@@ -326,21 +437,25 @@ export function verifyPackageIndex(
     numbers.sort((a, b) => a - b);
     if (numbers.some((n, i) => n !== i + 1)) fail("archive_part_gap:" + tag);
   }
-  const { all, sources } = buildSourceMap(bindings, index.archives);
+  const { all, sources } = buildSourceMap(bindings, index.archives, kind);
   if (!same(sources, index.sources)) fail("source_map");
   for (const b of bindings)
-    if (verifiedSizes.get(b.sha256) !== b.byteSize)
+    if (!metadataOnly && verifiedSizes.get(b.sha256) !== b.byteSize)
       fail("binding_archive_size:" + b.logicalPath);
   if (index.mode === "basis") {
     if (all.size !== Object.keys(sources).length)
       fail("basis_unneeded_content");
-  } else {
+  } else if (!metadataOnly) {
     const { name, sha256 } = index.previousIndex;
     const lineage = new Set(seen);
     lineage.add(indexName(index.releaseTag));
     if (lineage.has(name)) fail("previous_cycle:" + name);
     const old = readLocalIndex(path.join(directory, name));
-    if (old.sha256 !== sha256 || indexName(old.index.releaseTag) !== name)
+    if (
+      old.sha256 !== sha256 ||
+      indexName(old.index.releaseTag) !== name ||
+      packageKind(old.index) !== kind
+    )
       fail("previous_digest:" + name);
     const prior = verifyPackageIndex(old.index, directory, cache, lineage);
     const inherited = index.archives.filter(
@@ -359,7 +474,12 @@ export function verifyPackageIndex(
     );
     if (!same(sorted(additions), needed)) fail("delta_content_list");
   }
-  return { all, sources, bindings };
+  return { all, sources, bindings, kind };
+}
+
+// Independently validate the current index without accessing older indexes or ZIPs.
+export function resolvePackageIndex(index) {
+  return verifyPackageIndex(index, null, new Map(), new Set(), true);
 }
 
 function absoluteOutput(out) {
@@ -381,16 +501,19 @@ export async function packageCardAssets({
   limit = archiveLimit,
   inventory,
   readAsset,
+  kind = "game",
 }) {
   validateBasis(basis);
   validateTag(tag);
   if (
-    inventory.schemaVersion !== bindingsSchema ||
+    !["game", "production"].includes(kind) ||
+    inventory.schemaVersion !==
+      (kind === "game" ? bindingsSchema : productionBindingsSchema) ||
     !Array.isArray(inventory.issues) ||
     inventory.issues.length
   )
     fail("inventory_not_complete");
-  const bindings = normalizeBindings(inventory.bindings);
+  const bindings = normalizeBindings(inventory.bindings, kind);
   const output = path.resolve(out);
   const rootAbs = realpathSync(path.resolve(root));
   // Output may be external or in the repo's ignored output/ tree only.
@@ -415,6 +538,7 @@ export async function packageCardAssets({
     if (path.dirname(file) !== output) fail("previous_not_in_output_directory");
     const old = readLocalIndex(file);
     const idx = old.index;
+    if (packageKind(idx) !== kind) fail("previous_package_kind");
     const proof = verifyPackageIndex(idx, output);
     if (path.basename(file) !== indexName(idx.releaseTag))
       fail("previous_name");
@@ -437,14 +561,15 @@ export async function packageCardAssets({
       digest(bytes) !== b.sha256
     )
       fail("source_digest:" + b.sourcePath);
-    if (!hasCompleteWebpRiffHeader(bytes))
+    if (kind === "production") await validateAssetImage(bytes, b);
+    else if (!hasCompleteWebpRiffHeader(bytes))
       fail("not_webp_riff:" + b.sourcePath);
     // A write rereads and verifies the representative so changes between
     // this pass and the write cannot leak.
     if (!sourceByHash.has(b.sha256)) sourceByHash.set(b.sha256, b);
   }
   const novel = [...sourceByHash.values()].filter((b) => !prior.has(b.sha256));
-  const parts = planCardAssetZipParts(novel, limit);
+  const parts = planCardAssetZipParts(novel, limit, kind);
   const stage = mkdtempSync(path.join(output, ".card-asset-package-"));
   const newArchives = [];
   const published = [];
@@ -459,6 +584,7 @@ export async function packageCardAssets({
         parts[i],
         (b) => readAsset(root, b),
         limit,
+        kind,
       );
       newArchives.push({
         repository,
@@ -472,9 +598,9 @@ export async function packageCardAssets({
     const archives = [...inherited, ...newArchives].sort((a, b) =>
       lex(a.name, b.name),
     );
-    const { sources } = buildSourceMap(bindings, archives);
+    const { sources } = buildSourceMap(bindings, archives, kind);
     const index = {
-      schemaVersion: indexSchema,
+      schemaVersion: kind === "game" ? indexSchema : productionIndexSchema,
       status: "draft-local",
       basisCommit: basis,
       releaseTag: tag,
@@ -520,6 +646,7 @@ function parseArgs(args) {
     if (
       ![
         "--root",
+        "--kind",
         "--basis",
         "--tag",
         "--out",
@@ -544,23 +671,42 @@ export async function main(args) {
   const limit = opts.has("--max-archive-bytes")
     ? Number(opts.get("--max-archive-bytes"))
     : archiveLimit;
-  planCardAssetZipParts([], limit);
+  const kind = opts.get("--kind") ?? "game";
+  planCardAssetZipParts([], limit, kind);
   const root = path.resolve(
     opts.get("--root") ?? path.resolve(import.meta.dirname, ".."),
   );
   const { collectCardAssetBindings, readVerifiedCardAsset } =
     await import("./lib/card-asset-bindings.mjs");
-  const inventory = await collectCardAssetBindings({
-    root,
-    verifyFiles: true,
-    requireComplete: true,
-  });
-  const policy = JSON.parse(
-    readFileSync(
-      path.join(root, "scripts/release-product-boundary.json"),
-      "utf8",
-    ),
-  );
+  const inventory =
+    kind === "production"
+      ? await (
+          await import("./lib/card-production-bindings.mjs")
+        ).collectProductionBindings({
+          root,
+          verifyFiles: true,
+          requireComplete: true,
+        })
+      : await collectCardAssetBindings({
+          root,
+          verifyFiles: true,
+          requireComplete: true,
+        });
+  const readAsset =
+    kind === "production"
+      ? (await import("./lib/card-production-bindings.mjs"))
+          .readVerifiedProductionAsset
+      : (sourceRoot, binding) =>
+          readVerifiedCardAsset(sourceRoot, binding, policy);
+  const policy =
+    kind === "game"
+      ? JSON.parse(
+          readFileSync(
+            path.join(root, "scripts/release-product-boundary.json"),
+            "utf8",
+          ),
+        )
+      : undefined;
   const result = await packageCardAssets({
     root,
     basis: opts.get("--basis"),
@@ -569,8 +715,8 @@ export async function main(args) {
     previous: opts.get("--previous"),
     limit,
     inventory,
-    readAsset: (sourceRoot, binding) =>
-      readVerifiedCardAsset(sourceRoot, binding, policy),
+    kind,
+    readAsset,
   });
   process.stdout.write(
     JSON.stringify({
