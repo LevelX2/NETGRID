@@ -86,6 +86,17 @@ Mit dieser Messbasis sinkt die geschätzte längste Dateiarbeit von
 Planung; Checkout, Installation, Bündelung und die Geschwindigkeit des
 zugeteilten Runners kommen hinzu.
 
+Pilot seit dem 25.12.2026: Nur `--shard=1/5` nutzt bis zu vier Worker, je
+nach Kernen und 3,5 GiB Arbeitsspeicher pro Worker, und
+verwendet sie für kurze gebündelte Dateien weiter (Projekt `shared`,
+`isolate: false`). Dateien mit `vi`, Spies oder Quellimporten und Dateien ab
+zehn Sekunden Messzeit behalten einen eigenen Prozess und laufen zuerst.
+`shared-worker-setup.test-support.ts` leert vor jeder Datei das
+Plan-Gedächtnis. Neuer Modulzustand in KI oder Engine kann dort Dateien
+gegenseitig beeinflussen: Ist ein Test nur in dieser Gruppe rot, ihn einzeln
+mit `corepack pnpm --filter @netgrid/ai exec vitest run <Datei>` gegenprüfen
+und den Zustand zurücksetzen. Alle anderen Shards bleiben unverändert.
+
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
 einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.
 Die Zuordnung zum Quellpfad vererbt sich über die Importkette, etwa bei

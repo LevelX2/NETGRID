@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BaseSequencer, createVitest } from "vitest/node";
 import { aiTestImports } from "./ai-test-imports.mjs";
+import { orderAiTests, splitSharedAiTests } from "./lib/ai-shared-tests.mjs";
 import {
   aiTestPath,
   partitionAiTests,
@@ -161,6 +162,44 @@ test("preserves every measured file and total work in three- and five-way plans"
   }
 });
 
+test("shares workers only for short files and only when requested", () => {
+  const data = fixture({
+    "src/long.test.ts": 10_000,
+    "src/short.test.ts": 9_999,
+  });
+  const files = ["src/long.test.ts", "src/short.test.ts", "src/new.test.ts"];
+  assert.deepEqual(splitSharedAiTests(files, false, data), {
+    isolated: files,
+    shared: [],
+  });
+  assert.deepEqual(splitSharedAiTests(files, true, data), {
+    isolated: ["src/long.test.ts"],
+    shared: ["src/short.test.ts", "src/new.test.ts"],
+  });
+});
+
+test("runs isolated files before shared ones, each longest first", () => {
+  const data = fixture({
+    "src/a.test.ts": 5,
+    "src/b.test.ts": 50,
+    "src/c.test.ts": 7,
+    "src/d.test.ts": 70,
+  });
+  const order = orderAiTests(
+    [
+      { key: "src/a.test.ts", shared: false },
+      { key: "src/b.test.ts", shared: true },
+      { key: "src/c.test.ts", shared: false },
+      { key: "src/d.test.ts", shared: true },
+    ],
+    data,
+  );
+  assert.deepEqual(
+    order.map((entry) => entry.key),
+    ["src/c.test.ts", "src/a.test.ts", "src/d.test.ts", "src/b.test.ts"],
+  );
+});
+
 test("real Vitest discovery has the same complete suite in five disjoint runtime shards", async (t) => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const aiRoot = path.join(root, "packages/ai");
@@ -203,6 +242,22 @@ test("real Vitest discovery has the same complete suite in five disjoint runtime
     Object.hasOwn(baseline.files, aiTestPath(aiRoot, s.moduleId)),
   );
   assert.ok(measured.length > 0);
+  writeFileSync(
+    manifest,
+    JSON.stringify({ bundled, aliases: {}, reuseWorkers: true }),
+  );
+  const pilot = await makeContext(path.join(aiRoot, "vitest.shards.mjs"));
+  const pilotSpecs = await pilot.globTestSpecifications([]);
+  assert.deepEqual(keys(pilotSpecs), keys(regular));
+  const pilotOrder = await new pilot.config.sequence.sequencer(pilot).sort(
+    pilotSpecs,
+  );
+  assert.deepEqual(keys(pilotOrder), keys(regular));
+  const firstShared = pilotOrder.findIndex((s) => s.project.name === "shared");
+  assert.ok(firstShared > 0);
+  assert.ok(
+    pilotOrder.slice(firstShared).every((s) => s.project.name === "shared"),
+  );
   const sequencer = new ctx.config.sequence.sequencer(ctx);
   const selected = [];
   const loads = [];
