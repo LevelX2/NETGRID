@@ -203,13 +203,19 @@ it.each([0, 3])(
       );
     }
     const pumped = pumpVariableDecoder(f.encounter, f.primary);
+    const position = pumped.specialZones!.setAside.indexOf(f.ice);
+    expect(position).toBeGreaterThanOrEqual(0);
+    const tempRef = `hs${position.toString(36)}`;
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(pumped, side);
       const ice = view.run?.encounteredIce;
+      const ref = side === "runner" ? tempRef : f.ice;
       expect(ice).toMatchObject({
-        instanceId: f.ice,
+        instanceId: ref,
         known: true,
+        definitionId: 1142,
         rezzed: false,
+        effectiveRunQuote: { iceInstanceId: ref },
       });
       expect(ice?.effectiveRunQuote?.subroutines).toMatchObject([
         { type: "end_the_run" },
@@ -225,12 +231,22 @@ it.each([0, 3])(
           const wire = JSON.stringify(data);
           expect(wire).not.toContain(f.otherCopy);
           expect(wire).not.toContain(f.secret);
+          expect(wire).not.toContain(JSON.stringify(f.ice));
         }
         expect(
           buildMatchPlayerOffer(view).legalActions.filter(
             (a) => a.type === "break_subroutine",
           ),
-        ).toMatchObject([{ costs: [{ credits: 1 + extra }] }]);
+        ).toMatchObject([
+          {
+            costs: [{ credits: 1 + extra }],
+            payload: {
+              iceId: tempRef,
+              breakerId: f.primary,
+              subroutineIndex: 0,
+            },
+          },
+        ]);
       }
     }
     const numbered = buildMatchPlayerOffer(
@@ -248,6 +264,11 @@ it.each([0, 3])(
     if (!("action" in binding)) throw Error(binding.errorCode);
     const [offer] = breakOffers(pumped, f.primary);
     expect(binding.action.actionId).toBe(offer?.actionId);
+    expect(offer?.payload).toMatchObject({
+      iceId: f.ice,
+      breakerId: f.primary,
+      subroutineIndex: 0,
+    });
     expect(offer?.payload?.breakSubroutineBaseCost).toBe(1);
     expect(offer?.costs).toEqual([{ credits: 1 + extra }]);
     const result = applyAction(pumped, binding.action);

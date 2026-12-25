@@ -3,6 +3,7 @@ import {
   applyAction,
   buildMatchPlayerOffer,
   getPlayerView,
+  getLegalActions,
   hashState,
   replayEvents,
 } from "../../index";
@@ -27,10 +28,29 @@ it.each(
     });
     expect(encounter.corp.credits).toBe(0);
     expect(encounter.run?.encounteredIceId).toBe(ice);
+    const runnerIceRef = (state: typeof encounter) => {
+      if (temporary) {
+        const position = state.specialZones!.setAside.indexOf(ice);
+        expect(position).toBeGreaterThanOrEqual(0);
+        return `hs${position.toString(36)}`;
+      }
+      const installation = state.cardInstances[ice]!.publicInstallation;
+      expect(installation).toMatch(/^installed-position-v2:\d+$/);
+      return installation;
+    };
     for (const side of ["corp", "runner"] as const) {
       const shown = getPlayerView(encounter, side);
-      if (side === "runner")
+      if (side === "runner") {
         expect(JSON.stringify(shown)).not.toContain(secondCopy);
+        expect(JSON.stringify(shown)).not.toContain(JSON.stringify(ice));
+      }
+      const ref = side === "corp" ? ice : runnerIceRef(encounter);
+      expect(shown.run?.encounteredIce).toMatchObject({
+        instanceId: ref,
+        known: true,
+        definitionId: 1125,
+        effectiveRunQuote: { iceInstanceId: ref },
+      });
       const quote = shown.run?.encounteredIce?.effectiveRunQuote;
       expect(quote?.breakSubroutineAdditionalCostPerSubroutine ?? 0).toBe(
         amount,
@@ -56,11 +76,20 @@ it.each(
         (a) => a.type === "pump_breaker" && a.source === breaker,
       );
     const play = (state: typeof funded, index: number) => {
-      const cuts = buildMatchPlayerOffer(
-        getPlayerView(state, "runner"),
-      ).legalActions.filter((a) => a.type === "break_subroutine");
-      const cut = cuts.find((action) => action.payload?.iceId === ice &&
-        action.payload?.breakerId === breaker && action.payload?.subroutineIndex === index);
+      const view = getPlayerView(state, "runner");
+      const ref = runnerIceRef(state);
+      expect(view.run?.encounteredIce?.instanceId).toBe(ref);
+      const numbered = buildMatchPlayerOffer(view);
+      expect(JSON.stringify(numbered)).not.toContain(JSON.stringify(ice));
+      const cuts = numbered.legalActions.filter(
+        (a) => a.type === "break_subroutine",
+      );
+      const cut = cuts.find(
+        (action) =>
+          action.payload?.iceId === ref &&
+          action.payload?.breakerId === breaker &&
+          action.payload?.subroutineIndex === index,
+      );
       expect(cut).toBeDefined();
       if (!cut) throw Error("Missing exact Labyrinth subroutine offer");
       expect(cut.costs).toEqual([{ credits: 1 + amount }]);
@@ -76,6 +105,14 @@ it.each(
         idempotencyKey: "labyrinth-cut-" + state.stateVersion,
       });
       if (!("action" in binding)) throw Error(binding.errorCode);
+      expect(
+        getLegalActions(state, "runner").find(
+          (action) => action.actionId === binding.action.actionId,
+        ),
+      ).toMatchObject({
+        type: "break_subroutine",
+        payload: { iceId: ice, breakerId: breaker, subroutineIndex: index },
+      });
       const played = applyAction(state, binding.action);
       if (!played.ok) throw Error(played.error.message);
       expect(played.state.run?.encounteredIceId).toBe(ice);

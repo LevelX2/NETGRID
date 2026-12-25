@@ -13,6 +13,29 @@ import {
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { observedDoorwayFixture } from "../../../../../tests/cards/observed-doorway/fixture";
 
+function encounterQuote(
+  f: ReturnType<typeof observedDoorwayFixture>,
+  side: "corp" | "runner",
+  definitionId: number,
+) {
+  const installation = f.encounter.cardInstances[f.ice]!.publicInstallation;
+  expect(installation).toMatch(/^installed-position-v2:\d+$/);
+  const ref = side === "corp" ? f.ice : installation;
+  const view = getPlayerView(f.encounter, side);
+  const ice = view.servers
+    .find((server) => server.id === "rd")!
+    .ice.find((card) => card.instanceId === ref);
+  expect(ice).toMatchObject({
+    known: true,
+    definitionId,
+    effectiveRunQuote: { iceInstanceId: ref },
+  });
+  expect(view.run?.encounteredIce?.instanceId).toBe(ref);
+  if (side === "runner")
+    expect(JSON.stringify(view)).not.toContain(JSON.stringify(f.ice));
+  return ice?.effectiveRunQuote;
+}
+
 const scalingIce = [
   { id: 1116, cost: 2, breaker: 226, secondBreaker: 248 },
   { id: 1134, cost: 3, breaker: 248, secondBreaker: 226 },
@@ -38,9 +61,7 @@ it.each(
     });
     expect(f.encounter.corp.credits).toBe(f.before.corp.credits - cost);
     for (const side of ["runner", "corp"] as const) {
-      const quote = getPlayerView(f.encounter, side)
-        .servers.find((server) => server.id === "rd")
-        ?.ice.find((ice) => ice.instanceId === f.ice)?.effectiveRunQuote;
+      const quote = encounterQuote(f, side, id);
       expect(quote?.encounterStrength).toBe(first + second);
       expect(quote?.subroutines[0]?.type).toBe("end_the_run");
     }
@@ -109,9 +130,7 @@ it.each([0, 1, 3])(
   "Maze scales and stops a run only on a prior RIP mark (%i)",
   (first) => {
     const f = observedDoorwayFixture(false, 1129, 226, { first });
-    const quote = getPlayerView(f.encounter, "runner")
-      .servers.find((server) => server.id === "rd")
-      ?.ice.find((ice) => ice.instanceId === f.ice)?.effectiveRunQuote;
+    const quote = encounterQuote(f, "runner", 1129);
     expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 3);
     expect(quote?.encounterStrength).toBe(first);
     expect(quote?.subroutines[0]?.runnerIcebreakerCounterConditionMet).toBe(
@@ -176,9 +195,7 @@ it.each(
   "ICE $id breaks each subroutine independently (break $index)",
   ({ id, cost, breaker, index }) => {
     const f = observedDoorwayFixture(false, id, breaker, { first: 2 });
-    const quote = getPlayerView(f.encounter, "runner")
-      .servers.find((server) => server.id === "rd")
-      ?.ice.find((ice) => ice.instanceId === f.ice)?.effectiveRunQuote;
+    const quote = encounterQuote(f, "runner", id);
     expect(f.encounter.corp.credits).toBe(f.before.corp.credits - cost);
     expect(quote?.encounterStrength).toBe(2);
     expect(quote?.subroutines).toMatchObject([
@@ -218,9 +235,7 @@ it.each([false, true])(
   "Sparticus binds brain damage and run end to the same third subroutine (break=%s)",
   (breakThird) => {
     const f = observedDoorwayFixture(false, 1141, 1180, { first: 2 });
-    const quote = getPlayerView(f.encounter, "runner")
-      .servers.find((server) => server.id === "rd")
-      ?.ice.find((ice) => ice.instanceId === f.ice)?.effectiveRunQuote;
+    const quote = encounterQuote(f, "runner", 1141);
     expect(f.encounter.corp.credits).toBe(f.before.corp.credits - 9);
     expect(quote?.encounterStrength).toBe(2);
     expect(quote?.subroutines).toMatchObject([
