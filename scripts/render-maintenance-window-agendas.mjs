@@ -1,6 +1,8 @@
+import { collectProductionBindings } from "./lib/card-production-bindings.mjs";
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
 import { createRuntimeCardsById } from "../packages/catalog/src/index.ts";
 import { chromium } from "@playwright/test";
-import { readFile, writeFile, unlink } from "node:fs/promises";
+import { readFile, writeFile, unlink, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,8 +12,16 @@ import {
 } from "./lib/corp-card-renderer.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const manifestFile = path.join(
-  root,
+const access = cardAssetRenderAccess(root, { write: true });
+const currentProduction =
+  access.workspace.mode === "git"
+    ? null
+    : await collectProductionBindings({
+        root,
+        verifyFiles: false,
+        requireComplete: true,
+      });
+const manifestFile = access.textOutput(
   "data/card-assets/maintenance-window/cards.images.json",
 );
 const assetRoot = path.join(root, "data/local-assets/card-images");
@@ -54,18 +64,39 @@ try {
     )
       throw Error(`Published card binding differs: ${entry.cardId}`);
     if (card.type !== "agenda") continue;
-    const candidates = artManifest.assets.filter(
-      (art) =>
-        art.artifactHash === entry.artifactHash &&
-        art.title.de === card.localizations?.de?.title &&
-        art.title.en === card.localizations?.en?.title,
-    );
-    if (candidates.length !== 1)
-      throw Error(`Ambiguous or missing agenda art: ${entry.cardId}`);
-    const art = candidates[0];
-    const bytes = await readFile(path.join(artRoot, art.file));
-    if (sha(bytes) !== art.sha256)
-      throw Error(`Illustration checksum differs: ${entry.cardId}`);
+    let art, bytes;
+    if (access.workspace.mode === "git") {
+      const candidates = artManifest.assets.filter(
+        (art) =>
+          art.artifactHash === entry.artifactHash &&
+          art.title.de === card.localizations?.de?.title &&
+          art.title.en === card.localizations?.en?.title,
+      );
+      if (candidates.length !== 1)
+        throw Error(`Ambiguous or missing agenda art: ${entry.cardId}`);
+      art = candidates[0];
+      bytes = await readFile(path.join(artRoot, art.file));
+      if (sha(bytes) !== art.sha256)
+        throw Error(`Illustration checksum differs: ${entry.cardId}`);
+    } else {
+      const selected = currentProduction.bindings.filter(
+        (b) => b.printingId === entry.printingId && b.role === "art",
+      );
+      if (selected.length !== 1)
+        throw Error("MW_PRODUCTION_ART_BINDING:" + entry.printingId);
+      const bound = selected[0];
+      bytes = await access.readArt(
+        path.join(root, bound.sourcePath),
+        bound.sha256,
+        bound.byteSize,
+        entry.printingId,
+        "art",
+      );
+      art = {
+        cardId: "card:" + card.collectorNumber.toLowerCase(),
+        sha256: bound.sha256,
+      };
+    }
     for (const locale of ["de", "en"]) {
       const text = card.localizations[locale];
       if (!text?.title || !text.rulesText)
@@ -84,17 +115,25 @@ try {
         },
         bytes,
       );
-      const temporary = path.join(
-        assetRoot,
-        `generated-maintenance-window/${entry.printingId}-${locale}.render.webp`,
+      const temporary = access.output(
+        "data/local-assets/card-images/generated-maintenance-window/" +
+          entry.printingId +
+          "-" +
+          locale +
+          ".render.webp",
       );
+      await mkdir(path.dirname(temporary), { recursive: true });
       await writeCardFace(page, face, temporary);
-      const hash = sha(await readFile(temporary));
+      const rendered = await readFile(temporary),
+        hash = sha(rendered);
       const file = `generated-maintenance-window/${entry.printingId}-${locale}-${hash.slice(0, 16)}.webp`;
-      await writeFile(path.join(assetRoot, file), await readFile(temporary));
+      await writeFile(
+        access.output("data/local-assets/card-images/" + file),
+        rendered,
+      );
       await unlink(temporary);
       oldFiles.push(entry[locale].file);
-      entry[locale] = { file, sha256: hash };
+      entry[locale] = { file, sha256: hash, byteSize: rendered.length };
       reports.push({
         cardId: entry.cardId,
         locale,
@@ -130,7 +169,8 @@ await writeFile(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
 const retained = new Set(
   manifest.cards.flatMap((entry) => [entry.de.file, entry.en.file]),
 );
-for (const old of oldFiles) {
+// Never remove original selected assets or protected production dependencies from a draft.
+for (const old of access.workspace.mode === "git" ? oldFiles : []) {
   if (retained.has(old)) continue;
   if (!/^generated-maintenance-window\/[a-z0-9_-]+\.webp$/.test(old))
     throw Error(`Unexpected old image path: ${old}`);

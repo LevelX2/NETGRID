@@ -8,7 +8,10 @@ maßgeblich. Die private Bildsicherung ist eingerichtet. Der lokale
 [Paketgenerator für Spielbilder](../../runbooks/card-asset-packages.md)
 ist in `main` integriert. Die [lokale Synchronisierung](../../runbooks/card-asset-sync-local.md)
 und die Offline-Prüfung beider Bestände sind separat abgenommen.
-Die Einbindung in Anwendung und Auslieferung steht noch aus.
+Die lokale, ausdrücklich selektierte Einbindung der Entwicklungsverbraucher
+beschreibt das [Worktree-Runbook](../../runbooks/card-asset-workspaces.md).
+Die native lokale Endabnahme und die spätere Auslieferungsumschaltung
+bleiben getrennt.
 
 ## Entscheidung und Umfang
 

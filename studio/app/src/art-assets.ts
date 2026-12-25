@@ -1,9 +1,55 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
-import { crc32 } from "node:zlib";
+import { validateArtworkPng } from "./png-validation.ts";
+export { validateArtworkPng } from "./png-validation.ts";
 import { isDeepStrictEqual } from "node:util";
 import { ensure, StudioError } from "./validation.ts";
+import {
+  studioArtManifest,
+  studioProductionSourcePath,
+  type StudioAssetWorkspace,
+} from "./asset-workspace.ts";
+export type ArtworkSelection = {
+  workspace: StudioAssetWorkspace;
+  repository: string;
+};
+function selectedRequest(
+  directory: string,
+  asset: ArtAsset,
+  selection: ArtworkSelection,
+) {
+  return {
+    sourcePath: studioProductionSourcePath(
+      selection.workspace,
+      selection.repository,
+      path.join(directory, asset.file),
+    ),
+    sha256: asset.sha256,
+    role: "art",
+    printingId:
+      asset.printingId ?? `maintenance_window_${asset.cardId.slice(5)}`,
+  };
+}
+function selectedArtwork(
+  directory: string,
+  asset: ArtAsset,
+  selection?: ArtworkSelection,
+): boolean {
+  if (!selection || selection.workspace.mode === "git") return true;
+  const explicitDraft =
+    selection.workspace.mode === "draft" &&
+    selection.workspace.draftRoot &&
+    path
+      .resolve(directory)
+      .startsWith(selection.workspace.draftRoot + path.sep);
+  return Boolean(
+    explicitDraft ||
+    selection.workspace.hasProductionBinding(
+      selectedRequest(directory, asset, selection),
+    ),
+  );
+}
 import {
   validateSetArtifactContent,
   type ArtifactRevision,
@@ -98,9 +144,16 @@ function fileBytes(directory: string, name: string, maximum: number): Buffer {
     );
   }
 }
-function manifest(directory: string): ArtAsset[] {
+function manifest(directory: string, selection?: ArtworkSelection): ArtAsset[] {
   let value: unknown;
   try {
+    if (selection)
+      studioArtManifest(
+        selection.workspace,
+        selection.repository,
+        directory,
+        "manifest.json",
+      );
     value = JSON.parse(
       new TextDecoder("utf-8", { fatal: true }).decode(
         fileBytes(directory, "manifest.json", 256000),
@@ -201,77 +254,28 @@ function manifest(directory: string): ArtAsset[] {
     return asset as ArtAsset;
   });
 }
-export function validateArtworkPng(bytes: Buffer): void {
-  ensure(
-    bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
-    "ART_PNG_INVALID",
-    "Gebundene Bilddatei ist kein PNG.",
-    422,
-  );
-  let offset = 8;
-  let chunks = 0;
-  let data = false;
-  let end = false;
-  while (offset + 12 <= bytes.length) {
-    const length = bytes.readUInt32BE(offset);
-    ensure(
-      length <= bytes.length - offset - 12,
-      "ART_PNG_INVALID",
-      "PNG enthält unvollständige Bilddaten.",
-      422,
-    );
-    const kind = bytes.toString("ascii", offset + 4, offset + 8);
-    ensure(
-      crc32(bytes.subarray(offset + 4, offset + 8 + length)) ===
-        bytes.readUInt32BE(offset + 8 + length),
-      "ART_PNG_INVALID",
-      "PNG-Prüfsumme ist ungültig.",
-      422,
-    );
-    if (chunks++ === 0) {
-      ensure(
-        kind === "IHDR" && length === 13,
-        "ART_PNG_INVALID",
-        "PNG-Bildheader fehlt.",
-        422,
-      );
-      const width = bytes.readUInt32BE(offset + 8);
-      const height = bytes.readUInt32BE(offset + 12);
-      ensure(
-        width > 0 && height > 0 && width <= 8192 && height <= 8192,
-        "ART_PNG_INVALID",
-        "PNG-Bildmaße sind unzulässig.",
-        422,
-      );
-    } else
-      ensure(
-        kind !== "IHDR",
-        "ART_PNG_INVALID",
-        "PNG enthält doppelte Bildheader.",
-        422,
-      );
-    if (kind === "IDAT") data = true;
-    offset += length + 12;
-    if (kind === "IEND") {
-      ensure(
-        length === 0 && data && offset === bytes.length,
-        "ART_PNG_INVALID",
-        "PNG-Bildabschluss ist ungültig.",
-        422,
-      );
-      end = true;
-      break;
-    }
-  }
-  ensure(end, "ART_PNG_INVALID", "PNG-Bildabschluss fehlt.", 422);
-}
-function verifiedBytes(directory: string, asset: ArtAsset): Buffer {
-  const bytes = fileBytes(directory, asset.file, 32000000);
+function verifiedBytes(
+  directory: string,
+  asset: ArtAsset,
+  selection?: ArtworkSelection,
+): Buffer {
+  const bytes =
+    selection && selection.workspace.mode !== "git"
+      ? selection.workspace.resolveProductionImage(
+          selectedRequest(directory, asset, selection),
+        ).bytes
+      : fileBytes(directory, asset.file, 32000000);
   ensure(
     createHash("sha256").update(bytes).digest("hex") === asset.sha256,
     "ART_HASH_MISMATCH",
     "Bilddatei stimmt nicht mit ihrem Manifesthash überein.",
     409,
+  );
+  ensure(
+    bytes.length <= 32000000,
+    "ART_FILE_INVALID",
+    "Gebundene Bilddatei überschreitet die zulässige Größe.",
+    422,
   );
   validateArtworkPng(bytes);
   try {
@@ -294,7 +298,16 @@ function verifiedBytes(directory: string, asset: ArtAsset): Buffer {
   }
   return bytes;
 }
-function verifyCatalogAsset(directory: string, asset: ArtAsset): void {
+function verifyCatalogAsset(
+  directory: string,
+  asset: ArtAsset,
+  selection?: ArtworkSelection,
+): void {
+  if (selection && selection.workspace.mode !== "git") {
+    // The chosen copy must still verify, even if a different legacy file exists.
+    verifiedBytes(directory, asset, selection);
+    return;
+  }
   // Metadata refreshes inspect file identities, not megabytes of unchanged PNG data.
   // Image responses still verify their complete bytes against the addressed hash.
   const root = realpathSync(directory);
@@ -343,32 +356,45 @@ function artworkCollections(directory: string): string[] {
     ? [directory, variants]
     : [directory];
 }
-export function artworkCatalog(directory: string) {
+export function artworkCatalog(
+  directory: string,
+  selection?: ArtworkSelection,
+) {
   const ids = new Set<string>();
-  return {
-    schemaVersion,
-    setId: "maintenance-window",
-    assets: artworkCollections(directory).flatMap((collection) =>
-      manifest(collection).map((asset): Artwork => {
+  let unavailable = 0;
+  const assets = artworkCollections(directory).flatMap((collection) =>
+    manifest(collection, selection)
+      .filter((asset) => {
+        if (selectedArtwork(collection, asset, selection)) return true;
+        unavailable++;
+        return false;
+      })
+      .map((asset): Artwork => {
         valid(
           !ids.has(asset.id),
           "Bildkennung ist über die vorhandenen Bildsammlungen nicht eindeutig.",
         );
         ids.add(asset.id);
-        verifyCatalogAsset(collection, asset);
+        verifyCatalogAsset(collection, asset, selection);
         const { file: _file, promptFile: _prompt, ...metadata } = asset;
         return {
           ...metadata,
           imageUrl: `/api/artworks/${asset.id}/${asset.sha256}.png`,
         };
       }),
-    ),
+  );
+  return {
+    schemaVersion,
+    setId: "maintenance-window",
+    assets,
+    ...(selection && selection.workspace.mode !== "git" ? { unavailable } : {}),
   };
 }
 export function artworkBytes(
   directory: string,
   id: string,
   hash: string,
+  selection?: ArtworkSelection,
 ): Buffer {
   ensure(
     assetId.test(id) && digest.test(hash),
@@ -377,7 +403,7 @@ export function artworkBytes(
     400,
   );
   const matches = artworkCollections(directory).flatMap((collection) =>
-    manifest(collection)
+    manifest(collection, selection)
       .filter((entry) => entry.id === id)
       .map((asset) => ({ collection, asset })),
   );
@@ -398,7 +424,13 @@ export function artworkBytes(
     "Bildadresse gehört nicht zur gebundenen Manifestfassung.",
     409,
   );
-  return verifiedBytes(matches[0]!.collection, asset);
+  ensure(
+    selectedArtwork(matches[0]!.collection, asset, selection),
+    "ART_SOURCE_NOT_SELECTED",
+    "Diese Illustration gehört nicht zur ausdrücklich ausgewählten Produktionsfassung.",
+    409,
+  );
+  return verifiedBytes(matches[0]!.collection, asset, selection);
 }
 
 export type CardEvidenceGames = {

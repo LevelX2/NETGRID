@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getPublicCardView } from "@netgrid/cards/server";
 import { repeatIntrusionPatternsCardImageData } from "@netgrid/runtime-data/display-assets";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
-import { cardImageLanguage, fullCardImageAsset } from "./card-image-manifest";
+import { cardImageLanguage, fullCardImageBinding } from "./card-image-manifest";
 import { localCardImageUrl } from "../features/cards/card-image-service";
 import { resolveCardDisplayText } from "../features/cards/card-display-text";
 
@@ -198,7 +198,7 @@ describe("Repeat Intrusion Patterns added card faces", () => {
       });
       for (const locale of ["de", "en", "fr"] as const) {
         expect(cardImageLanguage(cardId, locale)).toBe(locale);
-        expect(fullCardImageAsset(cardId, locale)).toEqual({
+        expect(fullCardImageBinding(cardId, locale)).toEqual({
           printingId: entry!.printingId,
           ...entry![locale],
         });

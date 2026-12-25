@@ -210,7 +210,19 @@ try {
       controller,
       path.join(packageDirectory, "web"),
       port,
-      { network },
+      {
+        network,
+        ...(args.includes("--art-directory")
+          ? { artDirectory: path.resolve(option("art-directory", "")) }
+          : {}),
+        ...(args.includes("--card-preview-directory")
+          ? {
+              cardPreviewDirectory: path.resolve(
+                option("card-preview-directory", ""),
+              ),
+            }
+          : {}),
+      },
     );
     let stopping = false;
     const stop = async () => {

@@ -2,6 +2,7 @@ import { checkoutName, readConflictFiles } from "./production-pool.ts";
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { layoutCommand } from "./production-runtime.ts";
+import { studioAssetWorkspace } from "./asset-workspace.ts";
 import { sourceIntegrationContext } from "./production-source-integration.ts";
 import { syncDesignCardStatus } from "./basic-design-cards.ts";
 import {
@@ -357,12 +358,26 @@ export function startWorkerAttempt(
         if (conflicts) assigned.conflictFiles = conflicts;
       }
     }
+    if (
+      assigned &&
+      studioAssetWorkspace(assigned.sourceRepository).mode === "draft"
+    ) {
+      if (task.basicDesign.productionStage === "illustration")
+        assigned.workspace = path.join(assigned.jobDirectory, "illustration");
+      if (task.basicDesign.productionStage === "layout") {
+        assigned.workspace = assigned.sourceRepository;
+        delete assigned.privateLayout;
+      }
+    }
     const integration =
       task.basicDesign.kind === "production" &&
       task.basicDesign.productionStage === "implementation" &&
       !assigned!.sharedWorkspace
         ? sourceIntegrationContext(assigned!)
         : undefined;
+    const assetMode = assigned
+      ? studioAssetWorkspace(assigned.sourceRepository).mode
+      : "git";
     input.basicDesign = {
       ...(newSlotTargets ? { newSlotTargets } : {}),
       ...(basic.production?.skeletonRevision &&
@@ -394,7 +409,12 @@ export function startWorkerAttempt(
             production: {
               ...assigned!,
               stage: task.basicDesign.productionStage!,
-              layoutCommand: layoutCommand(assigned!),
+              layoutCommand:
+                assetMode !== "packages" &&
+                (task.basicDesign.productionStage === "layout" ||
+                  assetMode === "git")
+                  ? layoutCommand(assigned!)
+                  : [],
               ...(integration ? { sourceIntegration: integration } : {}),
             },
           }

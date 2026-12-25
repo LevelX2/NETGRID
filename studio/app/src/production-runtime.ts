@@ -31,6 +31,7 @@ import {
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { publishDraftIllustration } from "./draft-illustration.ts";
 import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
 import { removeTemporaryProductionDependencies } from "./production-dependency-cleanup.ts";
 import {
@@ -38,7 +39,17 @@ import {
   sourceStudioPackageDirectory,
   studioApplicationPath,
 } from "./paths.ts";
-import { cardPreviewCatalog } from "./card-preview-assets.ts";
+import { cardPreviewBytes, cardPreviewCatalog } from "./card-preview-assets.ts";
+import {
+  studioAssetWorkspace,
+  studioOutputDirectory,
+  studioPreviewPath,
+  studioDraftGameFace,
+  studioLocalTextPath,
+  studioGeneratedFile,
+  studioSelectedCrop,
+  studioPreservedUpper,
+} from "./asset-workspace.ts";
 import {
   normalCardImplementations,
   registeredMaintenanceWindowPrintings,
@@ -125,11 +136,15 @@ const rootOf = (production: CardProduction) =>
   productionJobDirectory(production);
 const snapshotFile = (production: CardProduction) =>
   path.join(rootOf(production), "card.snapshot.json");
-const artDirectory = (production: CardProduction) =>
-  path.join(
-    production.workspace,
-    "docs/ui-designsets/maintenance-window-studio/art",
-  );
+const artDirectory = (production: CardProduction) => {
+  const relative = "docs/ui-designsets/maintenance-window-studio/art";
+  const assets = studioAssetWorkspace(production.sourceRepository);
+  return path.resolve(production.workspace) !==
+    path.resolve(production.jobDirectory, "illustration") &&
+    assets.mode === "draft"
+    ? assets.draftOutputPath(relative)
+    : path.join(production.workspace, relative);
+};
 
 function productionDependencyLinks(
   production: CardProduction,
@@ -233,13 +248,31 @@ export function prepareProductionDependencies(
     );
   }
 }
+function productionAssetWorkspace(production: CardProduction) {
+  const source = studioAssetWorkspace(production.sourceRepository);
+  if (source.mode !== "git") {
+    ensure(
+      source.mode === "draft" &&
+        path.resolve(production.workspace) ===
+          path.resolve(production.sourceRepository),
+      "PRODUCTION_ASSET_WORKSPACE_UNBOUND",
+      "Kartenbildproduktion benötigt den ausdrücklich ausgewählten eigenen Entwurfs-Worktree.",
+      409,
+    );
+  }
+  return source;
+}
 export const facesDirectory = (production: CardProduction) =>
-  path.join(
-    production.workspace,
-    "data/local/set-design-studio/produced-faces",
-    ...(production.sharedWorkspace
-      ? [path.basename(production.jobDirectory)]
-      : []),
+  studioOutputDirectory(
+    productionAssetWorkspace(production),
+    `studio/app/produced-faces/${path.basename(production.jobDirectory)}`,
+    path.join(
+      production.workspace,
+      "data/local/set-design-studio/produced-faces",
+      ...(production.sharedWorkspace
+        ? [path.basename(production.jobDirectory)]
+        : []),
+    ),
   );
 export function layoutCommand(production: CardProduction): string[] {
   return [
@@ -527,6 +560,21 @@ export async function prepareProduction(
   signal?.throwIfAborted();
   const basic = input.basicDesign!;
   const production = basic.production!;
+  if (production.stage === "layout") productionAssetWorkspace(production);
+  if (production.stage === "illustration") {
+    const assets = studioAssetWorkspace(production.sourceRepository);
+    if (assets.mode !== "git") {
+      ensure(
+        assets.mode === "draft",
+        "STUDIO_ASSET_DRAFT_REQUIRED",
+        "Illustrationsproduktion ben�tigt eine gew�hlte lokale Arbeitsfassung.",
+        409,
+      );
+      production.workspace = path.join(production.jobDirectory, "illustration");
+      prepareIllustration(production, basic.approval!.decisionHash!);
+      return;
+    }
+  }
   if (production.personalImage)
     validatePersonalSourceImage(
       production.sourceRepository,
@@ -1291,6 +1339,11 @@ function selectedArt(production: CardProduction) {
   return asset;
 }
 function publishArt(production: CardProduction): string[] {
+  const assetWorkspace = studioAssetWorkspace(production.sourceRepository);
+  if (assetWorkspace.mode !== "git") {
+    const asset = selectedArt(production);
+    return publishDraftIllustration(production, asset.id);
+  }
   const asset = selectedArt(production);
   if (production.sharedWorkspace) {
     const files = sharedStageFiles({ ...production, stage: "illustration" });
@@ -1383,12 +1436,21 @@ function publishArt(production: CardProduction): string[] {
 let imageWorker: { key: string; worker: Worker } | undefined;
 
 async function activateImages(root: string, validator = root) {
+  const assetMode = studioAssetWorkspace(root).mode;
+  ensure(
+    assetMode !== "packages",
+    "STUDIO_ASSET_DRAFT_REQUIRED",
+    "Ein geprüfter Paketstand ist nicht beschreibbar.",
+    409,
+  );
   const key = JSON.stringify([
     validator,
     ...[
       "scripts/activate-card-image-manifests.mjs",
       "scripts/check-release-product-boundary.mjs",
       "packages/card-images/src/full-card-encoding.ts",
+      "scripts/lib/card-asset-workspace.mjs",
+      "scripts/lib/card-asset-render-paths.mjs",
     ].map((file) => {
       const digest = sha(readFileSync(path.join(root, file)));
       ensure(
@@ -1455,7 +1517,7 @@ async function activateImages(root: string, validator = root) {
     worker.once("error", failed);
     worker.once("exit", exited);
     worker.ref();
-    worker.postMessage({ root, validator });
+    worker.postMessage({ root, validator, assetMode });
   });
 }
 
@@ -1465,16 +1527,28 @@ export async function publishProductionImageManifest(
   assertCurrent: () => void,
   validator = sourceRepository,
 ) {
-  const imageManifest = path.join(
-    sourceRepository,
-    "data/card-assets/maintenance-window/cards.images.json",
+  const assets = studioAssetWorkspace(sourceRepository);
+  ensure(
+    assets.mode !== "packages",
+    "STUDIO_ASSET_DRAFT_REQUIRED",
+    "Ein geprüfter Paketstand ist nicht beschreibbar.",
+    409,
   );
-  const configurationFile = path.join(
-    sourceRepository,
-    "scripts/card-image-manifests.json",
-  );
-  const previous = JSON.parse(readFileSync(imageManifest, "utf8"));
-  const configuration = JSON.parse(readFileSync(configurationFile, "utf8"));
+  const manifestRelative =
+    "data/card-assets/maintenance-window/cards.images.json";
+  const configRelative = "scripts/card-image-manifests.json";
+  const imageManifest =
+    assets.mode === "git"
+      ? path.join(sourceRepository, manifestRelative)
+      : studioLocalTextPath(sourceRepository, manifestRelative);
+  const configurationFile =
+    assets.mode === "git"
+      ? path.join(sourceRepository, configRelative)
+      : studioLocalTextPath(sourceRepository, configRelative);
+  const previousBytes = readFileSync(imageManifest),
+    configurationBytes = readFileSync(configurationFile);
+  const previous = JSON.parse(previousBytes.toString("utf8"));
+  const configuration = JSON.parse(configurationBytes.toString("utf8"));
   ensure(
     Array.isArray(configuration.families) && Array.isArray(manifest.cards),
     "PRODUCTION_IMAGE_FAMILY_INVALID",
@@ -1496,9 +1570,31 @@ export async function publishProductionImageManifest(
   );
   assertCurrent();
   families[0].cardCount = manifest.cards.length;
-  atomicJson(imageManifest, manifest);
-  atomicJson(configurationFile, configuration);
-  await activateImages(sourceRepository, validator);
+  // A failed selected-draft activation must not leave the formerly usable local
+  // manifest replaced. Restore only our own exact writes, never concurrent edits.
+  const expected = [
+    [imageManifest, previousBytes, JSON.stringify(manifest, null, 2) + "\n"],
+    [
+      configurationFile,
+      configurationBytes,
+      JSON.stringify(configuration, null, 2) + "\n",
+    ],
+  ] as const;
+  try {
+    atomicJson(imageManifest, manifest);
+    atomicJson(configurationFile, configuration);
+    await activateImages(sourceRepository, validator);
+  } catch (error) {
+    if (assets.mode === "draft")
+      for (const [file, before, written] of expected) {
+        if (readFileSync(file).equals(Buffer.from(written))) {
+          const temporary = `${file}.${randomUUID()}.tmp`;
+          writeFileSync(temporary, before, { flag: "wx" });
+          renameSync(temporary, file);
+        }
+      }
+    throw error;
+  }
   assertCurrent();
 }
 
@@ -1555,10 +1651,17 @@ async function publishFaces(
     "Die reguläre Printing-ID fehlt im implementierten Kartentext.",
     422,
   );
-  const imageManifest = path.join(
-    production.sourceRepository,
-    "data/card-assets/maintenance-window/cards.images.json",
-  );
+  const assets = productionAssetWorkspace(production);
+  const imageManifest =
+    assets.mode === "git"
+      ? path.join(
+          production.sourceRepository,
+          "data/card-assets/maintenance-window/cards.images.json",
+        )
+      : studioLocalTextPath(
+          production.sourceRepository,
+          "data/card-assets/maintenance-window/cards.images.json",
+        );
   const current = JSON.parse(readFileSync(imageManifest, "utf8"));
   const content = production.artifact.content;
   ensure(
@@ -1573,12 +1676,82 @@ async function publishFaces(
     artifactHash: production.artifact.hash,
   };
   const files: string[] = [...layoutFiles];
+  if (assets.mode === "draft") {
+    const previous = current.cards.find(
+      (card: { printingId: string }) => card.printingId === printing,
+    );
+    // This Studio job supplies DE/EN only. Do not lose or silently reuse a
+    // French face when the bound card revision or production motif changed.
+    const config = JSON.parse(
+      readFileSync(
+        studioLocalTextPath(
+          production.sourceRepository,
+          "scripts/card-image-manifests.json",
+        ),
+        "utf8",
+      ),
+    );
+    const family = config.families.find(
+      (f: { id: string }) => f.id === "maintenance-window",
+    );
+    if (family?.languages.includes("fr")) {
+      ensure(
+        previous?.artifactHash === production.artifact.hash &&
+          previous.fr &&
+          previous.title?.fr &&
+          manifest.records.every(
+            (record: { artwork?: { file: string; sha256: string } }) =>
+              record.artwork &&
+              assets.hasProductionBinding({
+                sourcePath: record.artwork.file,
+                sha256: record.artwork.sha256,
+                printingId: printing,
+                role: "art",
+              }),
+          ),
+        "PRODUCTION_FRENCH_SOURCE_CHANGED",
+        "Französische Fassung zuerst aus derselben gebundenen Karten- und Motivfassung setzen.",
+        409,
+      );
+      entry.fr = previous.fr;
+      entry.title = {
+        de: content.texts.de.title,
+        en: content.texts.en.title,
+        fr: previous.title.fr,
+      };
+    }
+  }
   for (const locale of ["de", "en"] as const) {
     const record = previews.records.find((record) => record.locale === locale)!;
     const raw = manifest.records.find(
       (item: { id: string }) => item.id === record.id,
     );
-    const bytes = readFileSync(path.join(dir, raw.file));
+    const bytes = cardPreviewBytes(dir, record.id, record.sha256);
+    if (assets.mode === "draft") {
+      ensure(
+        raw.artwork && typeof raw.artwork.file === "string",
+        "PRODUCTION_ART_SOURCE_MISSING",
+        "Gebundene Produktionsquelle fehlt.",
+        409,
+      );
+      assets.resolveProductionImage({
+        sourcePath: raw.artwork.file,
+        sha256: raw.artwork.sha256,
+        printingId: printing,
+        role: "art",
+      });
+      if (raw.artwork.cropProvenance)
+        studioSelectedCrop(assets, printing, production.artifact.hash);
+      const upper = studioPreservedUpper(assets, printing, locale);
+      ensure(
+        !upper ||
+          (raw.artwork.preservedUpperSHA256 === upper.sha256 &&
+            raw.artwork.preservedUpperRows === 610),
+        "PRODUCTION_RENDER_SOURCE_UNBOUND",
+        "Gebundene Quellkarte für oberen Bereich fehlt.",
+        409,
+      );
+    }
     validateArtworkPng(bytes);
     ensure(
       sha(bytes) === record.sha256,
@@ -1589,14 +1762,27 @@ async function publishFaces(
     const encoded = await encodeFullCardImage(bytes);
     const sha256 = sha(encoded);
     const file = `generated-maintenance-window/${printing}-${locale}-${sha256.slice(0, 16)}.webp`;
-    const destination = path.join(
+    const destination = studioDraftGameFace(
+      assets,
       production.sourceRepository,
-      "data/local-assets/card-images",
       file,
     );
     mkdirSync(path.dirname(destination), { recursive: true });
-    await writeCardImageAtomically(destination, encoded);
-    entry[locale] = { file, sha256 };
+    if (assets.mode === "draft") {
+      if (existsSync(destination))
+        ensure(
+          sha(readFileSync(destination)) === sha256,
+          "PRODUCTION_IMAGE_HASH_MISMATCH",
+          "Vorhandene Entwurfsdatei stimmt nicht mit ihrem Hash überein.",
+          409,
+        );
+      else writeFileSync(destination, encoded, { flag: "wx" });
+    } else await writeCardImageAtomically(destination, encoded);
+    entry[locale] = {
+      file,
+      sha256,
+      ...(assets.mode === "draft" ? { byteSize: encoded.length } : {}),
+    };
     files.push(file);
   }
   // Merge one printing into the latest manifest, preserving other ongoing card work.
@@ -1633,17 +1819,40 @@ function publishPreviews(production: CardProduction) {
   const manifest = JSON.parse(
     readFileSync(path.join(dir, "manifest.json"), "utf8"),
   );
-  const previewDir = path.join(production.dataDirectory, "card-previews");
+  const assets = productionAssetWorkspace(production);
+  const previewDir = studioOutputDirectory(
+    assets,
+    studioPreviewPath,
+    path.join(production.dataDirectory, "card-previews"),
+  );
   mkdirSync(previewDir, { recursive: true });
-  const previewManifest = path.join(previewDir, "manifest.json");
+  const previewManifest = studioGeneratedFile(
+    assets,
+    previewDir,
+    "manifest.json",
+  );
   const previous = existsSync(previewManifest)
     ? JSON.parse(readFileSync(previewManifest, "utf8"))
     : { ...manifest, records: [] };
-  for (const record of manifest.records)
-    copyFileSync(
-      path.join(dir, record.file),
-      path.join(previewDir, record.file),
-    );
+  for (const record of manifest.records) {
+    const target = studioGeneratedFile(assets, previewDir, record.file);
+    if (assets.mode === "git")
+      copyFileSync(path.join(dir, record.file), target);
+    else {
+      const bytes = cardPreviewBytes(dir, record.id, record.sha256);
+      const temporary = studioGeneratedFile(
+        assets,
+        previewDir,
+        `${record.file}.${randomUUID()}.next`,
+      );
+      try {
+        writeFileSync(temporary, bytes, { flag: "wx" });
+        renameSync(temporary, target);
+      } finally {
+        if (existsSync(temporary)) unlinkSync(temporary);
+      }
+    }
+  }
   previous.records = [
     ...previous.records.filter(
       (record: { cardId: string }) =>
@@ -2028,7 +2237,9 @@ export async function verifyProduction(
     }
   } else if (production.stage === "illustration") {
     assertCurrent();
-    if (production.parallel || production.workerSlot) {
+    if (studioAssetWorkspace(production.sourceRepository).mode === "draft") {
+      files = publishArt(production);
+    } else if (production.parallel || production.workerSlot) {
       selectedArt(production);
       files = await withProductionSource(
         production.sourceRepository,

@@ -1,3 +1,4 @@
+import { studioAssetWorkspace } from "./asset-workspace.ts";
 import { productionWait } from "./production-queue.ts";
 import { assignCheckout } from "./production-pool.ts";
 import {
@@ -472,6 +473,7 @@ export function claimRun(
     store.event("task.stale", task.id, task.error.message);
     return null;
   }
+  let selectedDraftLayout = false;
   if (
     task.basicDesign?.kind === "production" &&
     store.production?.sharedWorkspace
@@ -484,6 +486,14 @@ export function claimRun(
       409,
     );
     const production = basic.production;
+    // The chosen package selection is workspace-bound. A layout job cannot
+    // implicitly create an unbound Git worktree for its image reads. Use the
+    // existing shared-source lock/owner in draft mode; other jobs remain independent.
+    selectedDraftLayout =
+      task === layout &&
+      studioAssetWorkspace(production.sourceRepository).mode === "draft";
+    if (selectedDraftLayout && sharedOwner && sharedOwner !== task.id)
+      return null;
     if (production.parallel && task === code && !production.workerSlot) {
       ensure(free, "PRODUCTION_NO_SLOT", "Kein freier Code-Worker.", 409);
       const slot = free;
@@ -497,7 +507,7 @@ export function claimRun(
     }
     if (task === code && production.workerSlot)
       task.productionWorkerSlot = production.workerSlot;
-    if (!production.parallel) {
+    if (!production.parallel || selectedDraftLayout) {
       if (sharedOwner && sharedOwner !== task.id) return null;
       store.writeMeta("shared-production-owner", task.id);
     }
@@ -506,7 +516,7 @@ export function claimRun(
     tasks,
     workflow,
     basic,
-    sharedOwner,
+    sharedOwner: selectedDraftLayout ? task.id : sharedOwner,
     role,
     card,
     leadRetry,

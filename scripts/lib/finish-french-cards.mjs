@@ -1,6 +1,7 @@
+import { cardAssetRenderAccess } from "./card-asset-render-paths.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 import {
@@ -15,6 +16,7 @@ import {
 } from "./rip-title-font.mjs";
 
 export async function finishFrenchCards(root, out, targets) {
+  const access = cardAssetRenderAccess(root, { write: true });
   const faces = targets.map(({ card, record }) => ({
     ...card,
     title: record.title,
@@ -40,7 +42,21 @@ export async function finishFrenchCards(root, out, targets) {
       for (const { card, record } of queue) {
         const { titleFont, titleFitWidth, lines, inset } = layouts[card.id];
         const { x, y, width } = card.geometry.title;
-        const shell = await readFile(path.join(out, record.file));
+        const shellPath = path.join(out, record.file);
+        if (access.workspace.mode === "draft")
+          access.workspace.draftOutputPath(
+            path
+              .relative(access.workspace.draftRoot, shellPath)
+              .split(path.sep)
+              .join("/"),
+          );
+        const shell = await readFile(shellPath);
+        if (record.shellSHA256)
+          assert.equal(
+            createHash("sha256").update(shell).digest("hex"),
+            record.shellSHA256,
+            "FR_SHELL_CHANGED:" + record.printingId,
+          );
         const escape = (value) =>
           value
             .replaceAll("&", "&amp;")
@@ -101,11 +117,12 @@ export async function finishFrenchCards(root, out, targets) {
       const { record, bytes, sha256 } = edition;
       assert.equal(record.cardDefinitionId, card.cardId);
       const image = `generated-${id}/${card.printingId}-fr-${sha256.slice(0, 16)}.webp`;
-      await writeCardImageAtomically(
-        path.join(root, "data/local-assets/card-images", image),
-        bytes,
+      const destination = access.output(
+        "data/local-assets/card-images/" + image,
       );
-      card.fr = { file: image, sha256 };
+      await mkdir(path.dirname(destination), { recursive: true });
+      await writeCardImageAtomically(destination, bytes);
+      card.fr = { file: image, sha256, byteSize: bytes.length };
       card.title.fr = record.title;
       editions.delete(card.printingId);
       changed = true;
@@ -122,6 +139,6 @@ export async function finishFrenchCards(root, out, targets) {
   }
   assert.deepEqual([...editions.keys()], []);
   for (const [file, data] of updates)
-    await writeCardImageAtomically(path.join(root, file), Buffer.from(data));
+    await writeCardImageAtomically(access.textOutput(file), Buffer.from(data));
   console.log("Finished", targets.length, "French faces");
 }

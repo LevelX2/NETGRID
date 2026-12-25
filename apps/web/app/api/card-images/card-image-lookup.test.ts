@@ -365,7 +365,7 @@ describe("card image lookup", () => {
       printingId: "onr_v1_188_ai-chief-financial-officer",
       kind: "localized_de",
       relativePath: "rendered/full/onr_v1_188_ai-chief-financial-officer.webp",
-      versioned: true,
+      versioned: false,
     });
     expect(image?.absolutePath).toContain("data");
     expect(image?.absolutePath).toContain("card-assets");

@@ -594,6 +594,11 @@ Dateien. Frühere Worktrees ohne Profil und der Hauptcheckout bleiben außen vor
 Für eine gezielte Prüfung mit einem isolierten Git-Repository unter Windows
 `node --test scripts/test-netgrid-worktree.mjs` verwenden.
 
+Für ausgewählte lokal synchronisierte Bildpakete kann bei einer Neuanlage
+zusätzlich `-AssetSource Packages` gewählt werden; der bisherige
+Git-Standard bleibt. Auswahl, Draft und getrennte native Prüfung sind im
+[Worktree-Bildrunbook](card-asset-workspaces.md) beschrieben.
+
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 
 Für neue NETGRID-Aufträge gilt `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`.

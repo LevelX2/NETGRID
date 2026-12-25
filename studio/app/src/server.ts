@@ -18,6 +18,11 @@ import { hash } from "./sources.ts";
 import { studioCardPool } from "./card-pool.ts";
 import { cardPreviewBytes, cardPreviewCatalog } from "./card-preview-assets.ts";
 import {
+  studioAssetWorkspace,
+  studioOutputDirectory,
+  studioPreviewPath,
+} from "./asset-workspace.ts";
+import {
   createStudioNetworkAccess,
   type StudioNetworkAccess,
 } from "./network-access.ts";
@@ -39,13 +44,23 @@ export function createStudioServer(
       controller.store.bundle.repository,
       "docs/ui-designsets/maintenance-window-studio/art",
     );
+  const selectedArt = () => ({
+    workspace: studioAssetWorkspace(controller.store.bundle.repository),
+    repository: controller.store.bundle.repository,
+  });
   const evidenceFile =
     options.evidenceFile ??
     path.join(controller.store.dataDirectory, "external-card-evidence.json");
   const network = options.network ?? createStudioNetworkAccess(port);
-  const cardPreviewDirectory =
-    options.cardPreviewDirectory ??
-    path.join(controller.store.dataDirectory, "card-previews");
+  // Resolve the explicitly chosen workspace path at the request boundary.
+  // Package mode is read-only and cannot silently display yesterday's Git preview.
+  const cardPreviewDirectory = () =>
+    studioOutputDirectory(
+      studioAssetWorkspace(controller.store.bundle.repository),
+      studioPreviewPath,
+      path.join(controller.store.dataDirectory, "card-previews"),
+      options.cardPreviewDirectory,
+    );
   const sessions = new Map<string, string>();
   const clients = new Set<ServerResponse>();
   let lastRevision = -1;
@@ -268,7 +283,7 @@ export function createStudioServer(
           return;
         }
         if (url.pathname === "/api/artworks" && request.method === "GET") {
-          json(response, 200, artworkCatalog(artDirectory));
+          json(response, 200, artworkCatalog(artDirectory, selectedArt()));
           return;
         }
         if (url.pathname === "/api/card-previews" && request.method === "GET") {
@@ -278,7 +293,7 @@ export function createStudioServer(
             "Kartenproben werden aus dem bestehenden Probenverzeichnis gelesen.",
             400,
           );
-          json(response, 200, cardPreviewCatalog(cardPreviewDirectory));
+          json(response, 200, cardPreviewCatalog(cardPreviewDirectory()));
           return;
         }
         if (url.pathname === "/api/card-evidence" && request.method === "GET") {
@@ -418,7 +433,7 @@ export function createStudioServer(
             400,
           );
           const bytes = cardPreviewBytes(
-            cardPreviewDirectory,
+            cardPreviewDirectory(),
             match[1]!,
             match[2]!,
           );
@@ -444,7 +459,12 @@ export function createStudioServer(
             "Vollständige manifestgebundene Bildadresse erforderlich.",
             400,
           );
-          const bytes = artworkBytes(artDirectory, match[1]!, match[2]!);
+          const bytes = artworkBytes(
+            artDirectory,
+            match[1]!,
+            match[2]!,
+            selectedArt(),
+          );
           response.writeHead(200, {
             "Content-Type": "image/png",
             "Content-Length": bytes.length,

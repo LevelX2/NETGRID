@@ -1,3 +1,4 @@
+import { cardAssetRenderAccess } from "./lib/card-asset-render-paths.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
@@ -44,10 +45,18 @@ import {
 
 const setId = "repeat-intrusion-patterns";
 const root = fileURLToPath(new URL("../", import.meta.url));
+const access = cardAssetRenderAccess(root, {
+  write: !process.argv.includes("--check"),
+});
 const assetRoot = path.join(root, "data/card-assets", setId);
-const imageRoot = path.join(root, "data/local-assets/card-images");
+const imageRoot =
+  access.workspace.mode === "draft"
+    ? access.output("data/local-assets/card-images")
+    : path.join(root, "data/local-assets/card-images");
 const imageDirectory = `generated-${setId}`;
-const manifestPath = path.join(assetRoot, "cards.images.json");
+const manifestPath = access.textOutput(
+  "data/card-assets/" + setId + "/cards.images.json",
+);
 const languages = ["de", "en"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const preview = parseRipPreview(process.argv.slice(2));
@@ -75,7 +84,10 @@ const subtypeLabels = {
   asset: ["Anlage", "Asset"],
   research: ["Forschung", "Research"],
   gray_ops: [germanMessages.Cards.classification.subtype.gray_ops, "Gray Ops"],
-  "black ops": [germanMessages.Cards.classification.subtype.black_ops, "Black Ops"],
+  "black ops": [
+    germanMessages.Cards.classification.subtype.black_ops,
+    "Black Ops",
+  ],
   transactions: ["Transaktionen", "Transactions"],
   bad_publicity: ["Schlechte Publicity", "Bad Publicity"],
   sysop: ["Sysop", "Sysop"],
@@ -193,7 +205,13 @@ for (const source of catalog) {
   );
   assert.ok(asset.prompt?.trim(), `Artwork prompt missing: ${printingId}`);
   const artPath = path.join(assetRoot, "art", asset.file);
-  const art = await readFile(artPath);
+  const art = await access.readArt(
+    artPath,
+    asset.sha256,
+    asset.byteSize,
+    printingId,
+    "art",
+  );
   assert.equal(hash(art), asset.sha256, `Artwork changed: ${printingId}`);
   assert.equal(
     art.readUInt32BE(0),
@@ -300,7 +318,11 @@ for (const source of catalog) {
       paragraphs: paragraphs.map((paragraph) => paragraph.replace(/\n/gu, " ")),
       rulesText: text.rulesText,
       flavorText: text.flavorText,
-      ruleNote: regionRuleNote(subtypes, text.rulesText, `${printingId}-${locale}`),
+      ruleNote: regionRuleNote(
+        subtypes,
+        text.rulesText,
+        `${printingId}-${locale}`,
+      ),
       ruleGroups: paragraphs.map((paragraph) =>
         ruleTextGroups(paragraph, {
           cardTitle: text.title,
@@ -336,17 +358,43 @@ async function printedRecord(card) {
   if (!Object.hasOwn(card, "fr")) return { ...printed, title };
   const { fr: frenchTitle, ...titles } = title;
   const expected = getPublicCardView(card.cardId).localizations?.fr?.title;
-  assert.ok(expected && frenchTitle === expected, `RIP French title changed: ${card.printingId}`);
+  assert.ok(
+    expected && frenchTitle === expected,
+    `RIP French title changed: ${card.printingId}`,
+  );
   assert.match(fr.sha256, /^[a-f0-9]{64}$/u);
   const file = `${imageDirectory}/${card.printingId}-fr-${fr.sha256.slice(0, 16)}.webp`;
   assert.equal(fr.file, file);
-  assert.equal(hash(await readFile(path.join(imageRoot, file))), fr.sha256, file);
+  assert.equal(
+    hash(
+      await access.readGame(
+        path.join(root, "data/local-assets/card-images", file),
+        fr.sha256,
+        fr.byteSize,
+        card.printingId,
+        "fr",
+      ),
+    ),
+    fr.sha256,
+    file,
+  );
   return { ...printed, title: titles };
 }
 
 if (checkOnly) {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-  const byteCount = await verifyExistingRipFaces(manifest, imageRoot);
+  const byteCount = await verifyExistingRipFaces(
+    manifest,
+    path.join(root, "data/local-assets/card-images"),
+    (file, face, card, locale) =>
+      access.readGame(
+        file,
+        face.sha256,
+        face.byteSize,
+        card.printingId,
+        locale,
+      ),
+  );
   console.log(`RIP_EXISTING_CARD_BYTES_VERIFIED ${byteCount}`);
   assert.deepEqual(
     manifest.sourceHashes,
@@ -369,7 +417,18 @@ if (checkOnly) {
     ? JSON.parse(await readFile(manifestPath, "utf8"))
     : undefined;
   if (previous) {
-    await verifyExistingRipFaces(previous, imageRoot);
+    await verifyExistingRipFaces(
+      previous,
+      path.join(root, "data/local-assets/card-images"),
+      (file, face, card, locale) =>
+        access.readGame(
+          file,
+          face.sha256,
+          face.byteSize,
+          card.printingId,
+          locale,
+        ),
+    );
     assertRipPartialRenderSafe(
       previous,
       sourceHashes,
@@ -429,11 +488,26 @@ if (checkOnly) {
       0,
       `RULE_TEXT_EXCEEDS_FRAME: ${overflows.join(", ")}`,
     );
-    const destination = preview
-      ? await createRipPreviewDirectory(root, preview)
-      : imageRoot;
+    let destination = imageRoot;
+    if (preview) {
+      if (access.workspace.mode === "draft") {
+        const parent = access.output(
+          "docs/ui-designsets/repeat-intrusion-patterns-preview",
+        );
+        assert.equal(path.dirname(preview), parent, "RIP_PREVIEW_DRAFT_PATH");
+        assert.match(path.basename(preview), /^[a-z0-9_-]+$/i);
+        await mkdir(parent, { recursive: true });
+        await mkdir(preview);
+        destination = preview;
+      } else destination = await createRipPreviewDirectory(root, preview);
+    }
     const directory = preview ? "cards" : imageDirectory;
-    await mkdir(path.join(destination, directory), { recursive: true });
+    await mkdir(
+      preview
+        ? path.join(destination, directory)
+        : access.output("data/local-assets/card-images/" + directory),
+      { recursive: true },
+    );
     let previewPrintings = 0;
     const reopenPreviewBrowser = async () => {
       await browser.close();
@@ -454,7 +528,15 @@ if (checkOnly) {
           });
         }
       }
-      const artBytes = preview ? await readFile(artPath) : art;
+      const artBytes = preview
+        ? await access.readArt(
+            artPath,
+            artSHA256,
+            undefined,
+            record.printingId,
+            "art",
+          )
+        : art;
       if (preview)
         assert.equal(
           hash(artBytes),
@@ -503,7 +585,12 @@ if (checkOnly) {
         const file = preview
           ? `${directory}/${face.id}-untitled-preview.webp`
           : `${directory}/${face.id}-${sha256.slice(0, 16)}.webp`;
-        await writeCardImageAtomically(path.join(destination, file), webp);
+        await writeCardImageAtomically(
+          preview
+            ? path.join(destination, file)
+            : access.output("data/local-assets/card-images/" + file),
+          webp,
+        );
         record[face.locale] = preview
           ? {
               file,
@@ -518,7 +605,7 @@ if (checkOnly) {
                 fontFamily: "Impact",
               },
             }
-          : { file, sha256 };
+          : { file, sha256, byteSize: webp.length };
         console.log(
           `${face.id}: ${layout.ruleFont}px${preview ? " " + sha256 : ""}`,
         );

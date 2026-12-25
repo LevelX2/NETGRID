@@ -19,6 +19,7 @@ export function generatedCardImagePreview(
   sourceFingerprint: string,
   variant: PreviewVariant,
   cacheDirectory?: string,
+  verifiedBytes?: Uint8Array,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const identity = JSON.stringify([source, sourceFingerprint, variant]);
   const key = JSON.stringify([cacheDirectory, identity]);
@@ -29,7 +30,7 @@ export function generatedCardImagePreview(
     return existing;
   }
 
-  const create = () => render(source, variant);
+  const create = () => render(source, variant, verifiedBytes);
   const preview = (
     cacheDirectory ? storedPreview(cacheDirectory, identity, create) : create()
   ).catch((error: unknown) => {
@@ -158,10 +159,11 @@ function reportCacheFailure(error: unknown): void {
 async function render(
   source: string,
   variant: PreviewVariant,
+  verifiedBytes?: Uint8Array,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const [{ renderCardImageDerivative }, bytes] = await Promise.all([
     import("./normalizer"),
-    readFile(source),
+    verifiedBytes ? Buffer.from(verifiedBytes) : readFile(source),
   ]);
   return Uint8Array.from(
     (
