@@ -410,6 +410,8 @@ function applyLegalAction(
 
   const previous = withPublicInstallations(state);
   const next = cloneGameStateForAction(previous);
+  if (options.reinforcedWindowHold !== undefined)
+    next.reinforcedWindowHold = { ...options.reinforcedWindowHold };
   const before = state.stateVersion;
 
   try {
@@ -439,6 +441,8 @@ function applyLegalAction(
     playerAction,
   );
   next.eventLog.push(event);
+  if (options.reinforcedWindowHold !== undefined)
+    event.reinforcedWindowHold = { ...options.reinforcedWindowHold };
 
   return {
     ok: true,

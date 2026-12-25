@@ -532,6 +532,8 @@ export type ConnectionPersistenceInput = {
 };
 
 export type StoredMatch = {
+  /** Private controller preferences; independent of game snapshots and undo. */
+  windowHoldModes?: Partial<Record<Side, WindowHoldMode>>;
   cardOrders?: StoredCardOrders;
   lobbyPinVerifier?: LobbyPinVerifier;
   match: MatchRecord;
@@ -836,6 +838,7 @@ export type MultiplayerStorage = {
     matchId: string,
   ): ReturnType<typeof captureDeckVersions> | undefined;
   saveCardOrders?(record: StoredMatch): Promise<void>;
+  saveWindowHoldModes?(record: StoredMatch): Promise<void>;
   saveConnection?(
     record: StoredMatch,
     input: ConnectionPersistenceInput,
@@ -5385,6 +5388,7 @@ export class MultiplayerService {
 
       const result = apply(record.gameState, {
         publicEventsMode: "latest",
+        reinforcedWindowHold: this.windowHoldPolicy(record),
       });
       if (!result.ok) {
         const receipt = this.receiptFor(
@@ -9061,6 +9065,34 @@ export class MultiplayerService {
     return this.storage.load(matchId, { includeStateSnapshots: false });
   }
 
+  private windowHoldPolicy(record: StoredMatch): NonNullable<GameState["reinforcedWindowHold"]> {
+    return {
+      corp: !this.isAiSide(record, "corp") && record.windowHoldModes?.corp === "reinforced",
+      runner: !this.isAiSide(record, "runner") && record.windowHoldModes?.runner === "reinforced",
+    };
+  }
+
+  async setWindowHoldMode(
+    { matchId, side, sessionToken }: { matchId: string; side: Side; sessionToken: string },
+    mode: WindowHoldMode,
+    isCurrentConnection: () => boolean = () => true,
+  ) {
+    return this.withMatchLock(matchId, async () => {
+      const partial = this.storage.loadForConnection && this.storage.saveWindowHoldModes;
+      const record = partial
+        ? await this.storage.loadForConnection!(matchId)
+        : await this.storage.load(matchId);
+      if (!isCurrentConnection()) return;
+      if (!record || !this.authenticate(record, side, sessionToken) || this.isAiSide(record, side))
+        return { error: "unauthorized" as const };
+      if (!isWindowHoldMode(mode)) return { error: "bad_request" as const };
+      record.windowHoldModes = { ...record.windowHoldModes, [side]: mode };
+      if (partial) await this.storage.saveWindowHoldModes!(record);
+      else await this.storage.save(record);
+      return { matchId, side, mode };
+    });
+  }
+
   async setCardOrder(
     {
       matchId,
@@ -12670,3 +12702,4 @@ function cloneGameStateWithoutEventLog(gameState: GameState): GameState {
     eventLog: [],
   };
 }
+import { isWindowHoldMode, type WindowHoldMode } from "@netgrid/shared";

@@ -290,7 +290,7 @@ export function buildCorpEncounterCardImplementationActions(
       "corp_encounter",
     );
   }
-  if (legalActions.length > 0) {
+  if (legalActions.length > 0 || holdsEmptyWindows(host.state, "corp")) {
     legalActions.push(
       buildLegalAction(
         host.state,
@@ -366,3 +366,4 @@ export function buildCorpTraceCardImplementationActions(
   }
   return { handled: true, legalActions };
 }
+import { holdsEmptyWindows } from "../window-hold";

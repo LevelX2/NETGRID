@@ -268,7 +268,7 @@ type ClientWsMessage =
   | ApiMatchChatRequest
   | {
       type: "join_match";
-      payload: { matchId: string; sessionToken: string; side: Side; stateDeltaVersion?: 1 };
+      payload: { matchId: string; sessionToken: string; side: Side; stateDeltaVersion?: 1; windowHoldMode?: WindowHoldMode };
     }
   | {
       type: "submit_action";
@@ -290,6 +290,7 @@ type ClientWsMessage =
   | { type: "player_clock_presence"; payload: { visible: boolean } }
   | { type: "request_state_update"; payload: Record<string, never> }
   | { type: "set_card_order"; payload: BoardCardOrderSubmission }
+  | { type: "set_window_hold"; payload: { mode: WindowHoldMode } }
   | {
       type: "advance_ai";
       payload: {
@@ -907,6 +908,16 @@ export class NetgridRealtimeServer {
       return;
     }
 
+    if (message.type === "set_window_hold") {
+      const result = await this.service.setWindowHoldMode(context, message.payload.mode,
+        () => this.connection(context.matchId, context.side)?.socket === socket);
+      if (!result) return;
+      if ("error" in result)
+        send(socket, { type: "window_hold_rejected", payload: { code: result.error } });
+      else send(socket, { type: "window_hold_updated", payload: result });
+      return;
+    }
+
     if (message.type === "set_card_order") {
       try {
         const result = await this.service.setCardOrder(
@@ -1216,6 +1227,14 @@ export class NetgridRealtimeServer {
         });
         return;
       }
+    }
+    if (payload.windowHoldMode !== undefined) {
+      const result = await this.service.setWindowHoldMode(payload, payload.windowHoldMode);
+      if (!result || "error" in result) {
+        sendUserError(socket, { code: result?.error ?? "unauthorized" });
+        return;
+      }
+      send(socket, { type: "window_hold_updated", payload: result });
     }
     const connected = await this.service.setConnected(
       payload.matchId,
@@ -7806,6 +7825,11 @@ function parseWsMessage(raw: string): ClientWsMessage | MatchSeedError | null {
     if (containsSeed(parsed)) return new MatchSeedError();
     if (typeof parsed?.type !== "string" || !isMessageRecord(parsed.payload))
       return null;
+    if (parsed.type === "set_window_hold" &&
+      (!isWindowHoldMode(parsed.payload.mode) || Object.keys(parsed.payload).length !== 1))
+      return null;
+    if (parsed.type === "join_match" && parsed.payload.windowHoldMode !== undefined &&
+      !isWindowHoldMode(parsed.payload.windowHoldMode)) return null;
     if (parsed.type === "set_card_order") {
       const { zone, revision, instanceIds } = parsed.payload;
       if (
@@ -9254,3 +9278,4 @@ function aiDeckSnapshotHttpErrorMessage(code: string): string {
       return "Der KI-Deck-Snapshot ist nicht matchstartfähig.";
   }
 }
+import { isWindowHoldMode, type WindowHoldMode } from "@netgrid/shared";

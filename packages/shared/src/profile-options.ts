@@ -109,7 +109,7 @@ const validators = {
       autoEndTurnEnabled: bool,
       autoCorpMandatoryDrawEnabled: bool,
       autoDiscardEnabled: bool,
-      priorityWindowHoldEnabled: bool,
+      windowHoldMode: choice("off", "normal", "reinforced"),
       topbarStickyEnabled: bool,
       cyberspaceBackgroundEnabled: bool,
       resourceStripMode: choice("auto", "on", "off"),

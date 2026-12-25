@@ -94,7 +94,8 @@ export function accessCurrentCard(
       definition.type !== "agenda" &&
       definition.type !== "asset" &&
       definition.type !== "upgrade" &&
-      !freeTrashAccess
+      !freeTrashAccess &&
+      !holdsEmptyWindows(host.state, "runner")
     ) {
       const completeResult = completeCurrentBreachAccess(
         host,
@@ -169,7 +170,8 @@ export function accessCurrentCard(
     definition.type !== "agenda" &&
     definition.type !== "asset" &&
     definition.type !== "upgrade" &&
-    !freeTrashAccess
+    !freeTrashAccess &&
+    !holdsEmptyWindows(host.state, "runner")
   ) {
     host.run.finishRun(true, legalAction);
     return {
@@ -656,3 +658,4 @@ export function resolveAmbushOnAccessFoundation(
     ...(triggered ? { ambushFoundationDefinitionId: definition.id } : {}),
   };
 }
+import { holdsEmptyWindows } from "../window-hold";

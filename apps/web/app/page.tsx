@@ -782,6 +782,8 @@ function GamePage({
     cyberspaceBackgroundEnabled,
     exposedCardHighlightEnabled,
     priorityWindowHoldEnabled,
+    windowHoldMode,
+    setWindowHoldMode,
     autoCorpMandatoryDrawEnabled,
     gameplaySettingsLoaded,
     autoEndTurnEnabled,
@@ -981,10 +983,13 @@ function GamePage({
     submitCardOrder,
     pendingOrder,
     actionPending,
+    windowHoldReady,
     playerClockUpdates,
     chat,
   } = useMatchTransport({
     session: betaAccess.seatBlocked ? null : session,
+    windowHoldMode,
+    gameplaySettingsLoaded,
     chatAvailable: payload?.matchChatAvailable === true,
     sessionState,
     connectionState: connection,
@@ -1001,6 +1006,7 @@ function GamePage({
     Boolean(payload?.winner) ||
     connection !== "online" ||
     actionPending ||
+    !windowHoldReady ||
     payload?.matchResumePending === true ||
     Boolean(payload?.matchInterruption);
   const catalogDeckUsageDecks = useMemo(
@@ -2693,6 +2699,7 @@ function GamePage({
     connection,
     corpRunAutoPassKey,
     gameplaySettingsLoaded,
+    reinforcedWindowHoldEnabled: windowHoldMode === "reinforced",
     autoCorpMandatoryDrawEnabled,
     autoEndTurnEnabled,
     autoDiscardEnabled,
@@ -2981,6 +2988,7 @@ function GamePage({
   ) : null;
   const provideBoardLayout = (children: ReactNode) => {
     const content = (
+      <WindowHoldControls mode={windowHoldMode} setMode={setWindowHoldMode}>
       <CardScaleSettingsContext.Provider
         value={{
           minimums,
@@ -3024,6 +3032,7 @@ function GamePage({
           </CardImagePreferenceContext.Provider>
         </CatalogCardPresentationsProvider>
       </CardScaleSettingsContext.Provider>
+      </WindowHoldControls>
     );
     return (
       <WorkspaceReloadContext.Provider
@@ -4599,3 +4608,4 @@ function GamePage({
     </IceCounterRepairSelectionContext.Provider>,
   );
 }
+import { WindowHoldControls } from "../features/settings/WindowHoldControls";

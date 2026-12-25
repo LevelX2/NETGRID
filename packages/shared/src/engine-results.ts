@@ -30,6 +30,8 @@ export type EngineResult =
 
 export type ApplyActionOptions = {
   publicEventsMode?: "history" | "latest";
+  /** Authoritative controller policy, never accepted from a PlayerAction. */
+  reinforcedWindowHold?: GameState["reinforcedWindowHold"];
 };
 
 export type ValidationResult = {

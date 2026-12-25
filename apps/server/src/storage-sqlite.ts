@@ -1081,6 +1081,19 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     });
   }
 
+  async saveWindowHoldModes(record: StoredMatchWithStorageFlags): Promise<void> {
+    const baseline = record[CONNECTION_BASELINE];
+    if (!baseline || !record.windowHoldModes)
+      throw new StorageError("stored_match_invalid", "Fehlende Basis der Fensterhalteinstellung.");
+    const result = this.db.prepare(
+      `UPDATE matches SET record_json = json_set(record_json, '$.windowHoldModes', json(?))
+       WHERE match_id = ? AND match_version = ? AND state_version = ? AND record_json = ?`,
+    ).run(JSON.stringify(record.windowHoldModes), record.match.matchId,
+      baseline.matchVersion, baseline.stateVersion, baseline.recordJson);
+    if (Number(result.changes) !== 1)
+      throw new StorageError("action_persistence_conflict", "Veraltete Basis der Fensterhalteinstellung.");
+  }
+
   async saveCardOrders(record: StoredMatchWithStorageFlags): Promise<void> {
     const baseline = record[CONNECTION_BASELINE];
     if (!baseline || !record.cardOrders)

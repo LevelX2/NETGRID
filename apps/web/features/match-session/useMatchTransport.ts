@@ -23,6 +23,8 @@ import type {
 } from "./match-session-state";
 
 type MatchTransportOptions = {
+  windowHoldMode: import("@netgrid/shared").WindowHoldMode;
+  gameplaySettingsLoaded: boolean;
   session: SessionInfo | null;
   sessionState: MatchSessionState;
   connectionState: ConnectionState;
@@ -35,6 +37,8 @@ type MatchTransportOptions = {
 };
 
 export function useMatchTransport({
+  windowHoldMode,
+  gameplaySettingsLoaded,
   session,
   sessionState,
   connectionState,
@@ -46,6 +50,9 @@ export function useMatchTransport({
   translateNotice,
 }: MatchTransportOptions) {
   const socketRef = useRef<MatchTransportConnection | null>(null);
+  const desiredHold = useRef(windowHoldMode);
+  desiredHold.current = windowHoldMode;
+  const [confirmedHold, setConfirmedHold] = useState<typeof windowHoldMode | null>(null);
   const socketSessionRef = useRef<MatchSessionBinding | null>(null);
   const onMessageRef = useRef(onMessage);
   const translateNoticeRef = useRef(translateNotice);
@@ -74,14 +81,26 @@ export function useMatchTransport({
     playerClockUpdates.publish(null);
     setActionPending(false);
     setPendingOrder(null);
-    if (!session) return;
+    setConfirmedHold(null);
+    if (!session || !gameplaySettingsLoaded) return;
     const source = sessionState.captureSession();
     if (source.session !== session) return;
     const connection = openMatchConnection({
       session,
+      windowHoldMode: desiredHold.current,
       reconnecting: manualReconnectRef.current,
       onMessage: (message) => {
         if (!sessionState.isCurrent(source)) return;
+        if (message.type === "window_hold_updated") {
+          if (message.payload.matchId === session.matchId && message.payload.side === session.side)
+            setConfirmedHold(message.payload.mode);
+          return;
+        }
+        if (message.type === "window_hold_rejected") {
+          setConfirmedHold(null);
+          onMessageRef.current({ type: "error", payload: message.payload }, source);
+          return;
+        }
         if (message.type === "match_chat") {
           chat?.receive(message.payload);
           return;
@@ -157,7 +176,15 @@ export function useMatchTransport({
     setNotice,
     playerClockUpdates,
     chat,
+    gameplaySettingsLoaded,
   ]);
+
+  useEffect(() => {
+    if (connectionState !== "online" || !gameplaySettingsLoaded || confirmedHold === windowHoldMode) return;
+    const source = socketSessionRef.current;
+    if (source && sessionState.isCurrent(source))
+      socketRef.current?.send("set_window_hold", { mode: windowHoldMode });
+  }, [windowHoldMode, confirmedHold, connectionState, gameplaySettingsLoaded, sessionState]);
 
   useEffect(() => {
     const transport = socketRef.current;
@@ -354,6 +381,7 @@ export function useMatchTransport({
   };
 
   return {
+    windowHoldReady: gameplaySettingsLoaded && confirmedHold === windowHoldMode,
     closeSocket,
     ensureSocketConnected,
     reconnectSocket,

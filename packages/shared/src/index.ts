@@ -831,3 +831,5 @@ export * from "./bad-publicity-response";
 export type { RestrictedRunGrantTarget, RunnerRestrictedRunGrant } from "./restricted-run-grant";
 
 export { nontraceSubroutineDealsDamage } from "./subroutine-damage";
+export { isWindowHoldMode } from "./window-hold";
+export type { WindowHoldMode } from "./window-hold";

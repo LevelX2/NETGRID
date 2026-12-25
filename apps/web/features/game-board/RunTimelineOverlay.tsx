@@ -121,6 +121,8 @@ export function RunTimelineOverlay({
   onCorpRunAutoPassEnabled(enabled: boolean): void;
 }) {
   const t = useTranslations("Board.run");
+  const windowHold = useWindowHoldControls();
+  const reinforcedHold = windowHold?.mode === "reinforced";
   const cardPresentationsById = useCardDisplayPresentations();
   const displayText = useCardDisplayTextResolver();
   const locale = normalizeAppLocale(useLocale());
@@ -570,7 +572,8 @@ export function RunTimelineOverlay({
                 className="button runAutoPassButton"
                 type="button"
                 onClick={() => onCorpRunAutoPassEnabled(true)}
-                disabled={actionDisabled || !canEnableCorpRunAutoPass}
+                disabled={actionDisabled || reinforcedHold || !canEnableCorpRunAutoPass}
+                title={reinforcedHold ? t("autoPassBlockedByWindowHold") : undefined}
               >
                 <FastForward size={15} aria-hidden="true" />
                 <span>{t("autoPassRest")}</span>
@@ -717,3 +720,4 @@ function accessAmbushChoiceAmount(
   }
   return null;
 }
+import { useWindowHoldControls } from "../settings/WindowHoldControls";

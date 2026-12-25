@@ -2489,7 +2489,14 @@
       "float": "Aktionsfenster schweben lassen",
       "floatHelp": "Du kannst das Fenster frei über dem Spielfeld verschieben.",
       "move": "Aktionsfenster verschieben",
-      "holdHelp": "Bei deinem nächsten legalen Reaktions- oder Rez-Fenster anhalten. Bleibt aktiv, bis du es ausschaltest.",
+      "windowHoldCurrent": "Fensterhalt: {mode}. Klicken für die nächste Stufe.",
+      "windowHoldMode": { "off": "Aus", "normal": "Normal", "reinforced": "Verstärkt" },
+      "windowHoldHelp": {
+        "off": "Fensterhalt aus: Der Ablauf läuft wie gewohnt weiter. Fenster ohne Handlungsmöglichkeit werden automatisch übersprungen. Klicken: Normal.",
+        "normal": "Normal: Automatisches KI-Weiterschalten anhalten. Nur tatsächlich geöffnete Fenster bleiben stehen; dies schützt verdeckte Handlungsmöglichkeiten noch nicht. Klicken: Verstärkt.",
+        "reinforced": "Verstärkt: Zusätzlich geschützte Reaktionsfenster auch ohne andere Handlung ausdrücklich mit Passen oder Weiter abschließen. Automatisch passen für diesen Run ist gesperrt. Klicken: Aus."
+      },
+      "holdHelp": "Fensterhalt in drei Stufen: Aus, Normal und Verstärkt.",
       "holdOff": "Fensterhalt ausschalten",
       "holdOn": "Fensterhalt einschalten",
       "cost": "Kosten: {cost}",
@@ -3142,6 +3149,7 @@
       "autoPassActive": "Auto-Pass für diesen Run aktiv",
       "stop": "Stoppen",
       "autoPassRest": "Restlichen Run automatisch passen",
+      "autoPassBlockedByWindowHold": "Bei verstärktem Fensterhalt gesperrt: Jedes geschützte Fenster wird ausdrücklich bestätigt.",
       "creditCount": "{count, plural, one {# Credit} other {# Credits}}",
       "credits": "Credits",
       "ambushOwn": "Du entscheidest jetzt, ob du {amount} für den Access-Ambush zahlst.",
