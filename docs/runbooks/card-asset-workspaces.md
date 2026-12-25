@@ -99,10 +99,10 @@ sanft und ausdrücklich binden. Entwurfs-Preview, generierte Bildbytes und
 Render-Zwischenstände werden in den eigenen kanonischen Entwurfspfad
 geschrieben. Textmanifeste und die Browserprojektion werden nur im
 gewählten Code-Worktree aktualisiert. Kein Paketbau, Upload oder Release
-pro Entwurf. Die Studio-Illustrationsautomatik des bisherigen Git-
-Workflows erzeugt/überträgt Git-Artdaten und ist nicht der Paketmodus;
-neue Produktionsquellen im ausgewählten lokalen Draft ausdrücklich
-bereitstellen und binden.
+pro Entwurf. Die automatische Studio-Illustrationsphase erzeugt Motive im
+isolierten Auftragsordner. Der Controller prüft PNG, Prompt, Kartenrevision
+und Titel und übernimmt sie ausschließlich in den eigenen Entwurf
+samt Motivmanifest. Die geprüfte Auswahl bleibt lesend.
 
 Beispiele aus dem Full-Draft-Worktree (keinen Produktionsdienst starten):
 
@@ -130,12 +130,11 @@ $Preview = Join-Path (Get-Location) 'output/card-asset-draft/studio/app/card-pre
 node --import tsx studio/app/scripts/render-type-card-previews.mjs --snapshot $OwnSnapshot --art-directory $DraftArt --output $Preview
 ```
 
-Der Entwurf ist eine lokale Renderquelle und keine Veröffentlichungs-
-freigabe. Die alte automatische Illustrationsphase, die Git-Art-Daten
-schreibt und überträgt, ist im ausgewählten Modus bewusst gesperrt.
-Die funktionale Anbindung dieser Quelle (automatische Erzeugung neuer
-Originalillustrationen ohne Git-Transfer) ist nicht enthalten; der
-aktuelle lokale Draft-Art-/Layout-/Vorschau-/Vollkartenpfad ist getrennt.
+Der Entwurf ist eine lokale Renderquelle. Die automatische Illustrationsphase
+nutzt den bestehenden Bildworker. Neue Motive und Prompts erhalten neue Namen.
+Ein falscher Hash, eine fremde Kartenrevision oder eine Dateikollision stoppt
+die Übernahme vor dem Schreiben des Motivmanifests. Die anschließende
+Layoutphase verwendet das lokale Motivmanifest.
 
 Die regulären Familienrenderer, RIP, Chrysalid, spezielle MW-Agenda-
 /Operationsrenderer und der französische Shell-/Finish-Pfad nutzen den

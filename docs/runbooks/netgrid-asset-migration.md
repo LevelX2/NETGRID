@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–4 lokal in `main` · Schritt 5 lokal abgenommen · Auslieferung weiterhin aus Git
+Stand 25.12.2026 · Schritte 1–5 lokal in `main` · Schritt 6 lokal abgenommen im eigenen Worktree · Auslieferung weiterhin aus Git
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -13,7 +13,9 @@ weiteres ZIP. Vier historische Bildkorrekturen ergaben ein Delta von
 OneDrive-Rücksicherung bleibt auf den Ausgangsstand `75aaca6038` bezogen.
 Die [lokale Synchronisierung und Prüfung](card-asset-sync-local.md)
 wurde auf Basis `3b709bb055` unter Windows auf NTFS abgenommen.
-Der nächste fachliche Schritt ist die Anbindung der Verbraucher in Schritt 6.
+Die [Verbraucheranbindung](card-asset-workspaces.md) ist unter Windows lokal abgenommen,
+einschließlich automatischer Illustrationsentwürfe. Die lokale Integration
+von Schritt 6 nach `main` und die Veröffentlichung in Schritt 7 stehen aus.
 
 Für den Spielbetrieb wird ausschließlich die aktuelle Fassung bereitgestellt.
 Die [Regel für Basis und Deltas](../architecture/card-images/netgrid-asset-management.md#größe-und-aufbewahrung)

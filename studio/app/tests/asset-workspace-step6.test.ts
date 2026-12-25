@@ -1,3 +1,5 @@
+import { artworkCatalog } from "../src/art-assets.ts";
+import { publishProductionLayout } from "../src/production-runtime.ts";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
@@ -47,7 +49,6 @@ function colorPreview(red: number) {
   crc.writeUInt32BE(crc32(body));
   return Buffer.concat([head, n, body, crc, png.subarray(-12)]);
 }
-
 const art = "docs/ui-designsets/maintenance-window-studio/art/one.png";
 const id = "maintenance_window_mw-r17";
 const hash = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -93,7 +94,6 @@ function fixture(root: string, bytes: Buffer, mode: "packages" | "draft") {
   });
   return { workspace: studioAssetWorkspace(root), selected, indexFile, bytes };
 }
-
 test("two selected Studio workspaces have independent exact originals, drafts and output paths", (t) => {
   const base = mkdtempSync(path.join(tmpdir(), "netgrid-studio-step6-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
@@ -232,7 +232,6 @@ test("two selected Studio workspaces have independent exact originals, drafts an
   );
   assert.equal(hash(readFileSync(store)), originalHashes[2]);
 });
-
 test("package mode is read-only and an existing legacy directory cannot become a draft", (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-studio-readonly-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -263,7 +262,6 @@ test("package mode is read-only and an existing legacy directory cannot become a
     code: "STUDIO_ASSET_PATH_UNBOUND",
   });
 });
-
 test("same Studio printing has different actual hash-addressed previews in each selected draft", (t) => {
   const base = mkdtempSync(
     path.join(tmpdir(), "netgrid-studio-preview-isolation-"),
@@ -323,7 +321,6 @@ test("same Studio printing has different actual hash-addressed previews in each 
   assert.deepEqual(readFileSync(a.selected), a.bytes);
   assert.deepEqual(readFileSync(b.selected), b.bytes);
 });
-
 test("selected crop and both MW-C69 source faces retain exact production provenance and bytes", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-studio-crop-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -446,10 +443,14 @@ test("selected crop and both MW-C69 source faces retain exact production provena
     deBytes,
   );
 });
+import {
+  prepareProduction,
+  verifyProduction,
+} from "../src/production-runtime.ts";
+import type { AgentInput, WorkerOutput } from "../src/adapter.ts";
 import { publishDraftIllustration } from "../src/draft-illustration.ts";
 import type { CardProduction } from "../src/production-contract.ts";
-
-test("automatically generated originals are bound only to their own draft and revision", (t) => {
+test("automatically generated originals are bound only to their own draft and revision", async (t) => {
   const base = mkdtempSync(path.join(tmpdir(), "netgrid-generated-art-"));
   t.after(() => rmSync(base, { recursive: true, force: true }));
   const root = path.join(base, "own"),
@@ -490,7 +491,44 @@ test("automatically generated originals are bound only to their own draft and re
       },
     },
   } as unknown as CardProduction;
-  put(path.join(root, relative, "manifest.json"), JSON.stringify(manifest));
+  const original = {
+    ...asset,
+    id: "old-motif",
+    file: "one.png",
+    sha256: hash(a.bytes),
+    artifactHash: "0".repeat(64),
+    promptFile: "old.prompt.txt",
+  };
+  put(path.join(root, relative, "old.prompt.txt"), "Original prompt metadata");
+  put(
+    path.join(root, relative, "manifest.json"),
+    JSON.stringify({ ...manifest, assets: [original] }),
+  );
+  const repository = path.resolve(import.meta.dirname, "../../..");
+  p.runtimeRepository = repository;
+  const sourceCatalog =
+    "docs/architecture/card-rules/card-authoring-sources.json";
+  const catalogue = JSON.parse(
+    readFileSync(path.join(repository, sourceCatalog), "utf8"),
+  );
+  for (const file of [
+    "AGENTS.md",
+    sourceCatalog,
+    ...catalogue.documents.map((d: { path: string }) => d.path),
+  ])
+    put(path.join(root, file), readFileSync(path.join(repository, file)));
+  put(
+    path.join(root, relative, "type-variants/manifest.json"),
+    JSON.stringify(manifest),
+  );
+  const input = {
+    basicDesign: {
+      production: { ...p, stage: "illustration" },
+      approval: { decisionHash: revision },
+      approvedDraft: { hash: revision },
+    },
+  } as unknown as AgentInput;
+  await prepareProduction(input);
   put(
     path.join(p.workspace, relative, "manifest.json"),
     JSON.stringify({ ...manifest, assets: [asset] }),
@@ -510,8 +548,39 @@ test("automatically generated originals are bound only to their own draft and re
       ),
     { code: "PRODUCTION_ART_BINDING" },
   );
-  const files = publishDraftIllustration(p, asset.id);
-  assert.equal(files.length, 3);
+  const output = {
+    result: {
+      proposal: {
+        body: JSON.stringify({
+          kind: "basic_design_production",
+          stage: "illustration",
+          approvalHash: revision,
+          approvedDraftHash: revision,
+          outcome: "complete",
+          reason: "Original generated and bound",
+          checks: [],
+        }),
+      },
+    },
+  } as unknown as WorkerOutput;
+  const proof = await verifyProduction(
+    input,
+    output,
+    new AbortController().signal,
+    () => {},
+  );
+  assert.equal(proof.files.length, 4);
+  const localArt = a.workspace.draftOutputPath(relative);
+  assert.equal(
+    artworkCatalog(localArt, { workspace: a.workspace, repository: root })
+      .assets.length,
+    2,
+  );
+  const layout = { ...p, workspace: root };
+  await prepareProduction({
+    basicDesign: { production: { ...layout, stage: "layout" } },
+  } as unknown as AgentInput);
+  assert.deepEqual(await publishProductionLayout(layout, () => {}), []);
   assert.deepEqual(
     a.workspace.resolveProductionImage({
       sourcePath: relative + "/" + asset.file,

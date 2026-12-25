@@ -333,7 +333,15 @@ export function prepareIllustration(p: CardProduction, approvalHash: string) {
         } else if (
           assetWorkspace.mode === "draft" &&
           localManifest &&
-          existsSync(localManifest)
+          existsSync(localManifest) &&
+          !assetWorkspace.hasProductionBinding({
+            sourcePath: path.posix.join(
+              dir.split(path.sep).join("/"),
+              entry.file,
+            ),
+            sha256: entry.sha256,
+            role: "art",
+          })
         ) {
           copyFileSync(
             path.join(path.dirname(localManifest), name),

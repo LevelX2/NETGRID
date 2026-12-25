@@ -80,6 +80,22 @@ export function publishDraftIllustration(
     const target = existsSync(destination)
       ? JSON.parse(readFileSync(destination, "utf8"))
       : JSON.parse(readFileSync(original, "utf8"));
+    // Existing selected originals retain their local prompt metadata. The
+    // illustration bytes continue to be resolved from the immutable selection.
+    if (!existsSync(destination))
+      for (const existing of target.assets) {
+        const file = studioGeneratedFile(
+          workspace,
+          directory,
+          existing.promptFile,
+        );
+        const originalPrompt = studioLocalTextPath(
+          p.sourceRepository,
+          path.posix.join(relative, suffix, existing.promptFile),
+        );
+        const bytes = readFileSync(originalPrompt);
+        writes.push({ file, bytes });
+      }
     for (const entry of entries) {
       ensure(
         !target.assets.some(
@@ -126,6 +142,17 @@ export function publishDraftIllustration(
     "Primäre Illustration fehlt.",
     422,
   );
+  const planned = new Map<string, Buffer>();
+  for (const { file, bytes } of writes) {
+    const prior = planned.get(file);
+    ensure(
+      !prior || prior.equals(bytes),
+      "PRODUCTION_ART_COLLISION",
+      "Motivdateien verschiedener Bindungen kollidieren.",
+      409,
+    );
+    planned.set(file, bytes);
+  }
   // All bindings and destinations are validated before the first write.
   for (const { file, bytes } of [...writes, ...manifests]) {
     mkdirSync(path.dirname(file), { recursive: true });
