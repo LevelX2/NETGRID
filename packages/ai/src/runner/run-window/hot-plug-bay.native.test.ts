@@ -30,6 +30,7 @@ import {
   hashState,
   replayEvents,
   getPlayerView,
+  getLegalActions,
   buildMatchPlayerOffer,
 } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -271,12 +272,15 @@ it("recomputes another fort's relative ICE and strips all private install facts 
   const q = validatePreEncounterInstallQuote(a)!;
   expect(q.complete).toBe(true);
   if (!q.complete) throw Error("Missing native board");
-  expect(view.servers.find((s) => s.id === "rd")!.ice[0]!.strength).toBe(1);
-  expect(
-    q.after.servers
-      .find((s) => s.id === "rd")!
-      .ice.find((c) => c.instanceId === relative)!.strength,
-  ).toBe(2);
+  const relativeRef = opened.state.cardInstances[relative]!.publicInstallation;
+  expect(relativeRef).toBeDefined();
+  expect(relativeRef).not.toBe(relative);
+  expect(view.servers.find((s) => s.id === "rd")!.ice[0]).toMatchObject({
+    instanceId: relativeRef, definitionId: 670, strength: 1,
+  });
+  expect(q.after.servers.find((s) => s.id === "rd")!.ice.find(
+    (c) => c.instanceId === relativeRef,
+  )).toMatchObject({ definitionId: 670, strength: 2 });
   for (const side of ["runner", "corp"] as const)
     expect(
       JSON.stringify(buildMatchPlayerOffer(getPlayerView(opened.state, side))),
@@ -295,8 +299,23 @@ it("keeps newly revealed identities behind the native submission boundary", () =
     (a) => a.type === "install_card" && a.payload?.cardId === f.program,
   )!;
   const before = hashState(opened.state);
-  const q = visibleRunnerPreEncounterInstallQuote(opened.state, a, () => {
-    const after = projectLegalActionForQuote(opened.state, a);
+  const nativeOffers = getLegalActions(opened.state, "runner").filter(
+    (offer) => offer.actionId === a.actionId,
+  );
+  expect(nativeOffers).toHaveLength(1);
+  const native = nativeOffers[0]!;
+  const iceId = opened.state.run!.preEncounterInstallWindow!.iceId;
+  expect(native).toMatchObject({
+    actionId: a.actionId, source: a.source, type: "install_card",
+    expiresAtStateVersion: opened.state.stateVersion,
+    payload: { iceId, cardId: f.program },
+    costs: a.costs,
+  });
+  // Actor-side offers use an opaque ice reference; the native quote owner
+  // must be called with the exact current internal offer, not that view.
+  expect(a.payload?.iceId).not.toBe(iceId);
+  const q = visibleRunnerPreEncounterInstallQuote(opened.state, native, () => {
+    const after = projectLegalActionForQuote(opened.state, native);
     after.cardInstances[secret]!.rezzed = true;
     after.cardInstances[secret]!.faceup = true;
     return after;

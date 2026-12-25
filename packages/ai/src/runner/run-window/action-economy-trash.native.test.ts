@@ -106,10 +106,19 @@ it("uses the native Run-window owner to remove a profitable Corp action economy 
   if (!decision.actionId)
     throw new Error("Expected a concrete native trash action");
   const prior = state;
+  const accessed = prior.run?.accessedCardId;
+  expect(accessed).toBeDefined();
+  expect(prior.corp.hq).toEqual([accessed]);
+  expect(prior.cardInstances[accessed!]!.definitionId).toBe(671);
+  expect(trash.source).toBe("current-access");
+  const breach = prior.run?.breach;
+  expect(breach?.queue[breach.currentIndex]).toMatchObject({
+    cardInstanceId: accessed, serverId: "hq", zone: "hq", status: "accessed",
+  });
   const event = step("runner", decision.actionId);
   expect(state.runner.credits).toBe(2);
   expect(state.corp.hq).toEqual([]);
-  expect(state.corp.archives).toContain(trash.source);
+  expect(state.corp.archives).toContain(accessed);
   const replay = replayEvents(prior, [event]);
   expect(replay.ok).toBe(true);
   expect(hashState(replay.state)).toBe(hashState(state));

@@ -1,3 +1,4 @@
+import { settlePublicInstallations } from "../../../../engine/src/game/state/public-installation";
 import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
@@ -76,6 +77,14 @@ it.each([10, 11])(
     addCorpCardToHqForTest(state, 406, "stolen-two");
     scoreRunnerAgendaForTest(state, 408);
     scoreRunnerAgendaForTest(state, 406);
+    settlePublicInstallations(state);
+    const refs = [sheet, mule].map((id) => {
+      const ref = state.cardInstances[id]!.publicInstallation;
+      expect(ref).toBeDefined();
+      expect(ref).not.toBe(id);
+      return ref!;
+    });
+    expect(new Set(refs).size).toBe(2);
     const before = structuredClone(state);
     const input = nativeInput(state, "runner");
     expect(state).toEqual(before);
@@ -83,7 +92,9 @@ it.each([10, 11])(
     expect(
       rd.ice.filter((card) => card.runnerFutureEncounterAugmentation)
         .map((card) => card.instanceId).sort(),
-    ).toEqual([sheet, mule].sort());
+    ).toEqual([...refs].sort());
+    expect(rd.ice.find((card) => card.instanceId === refs[0])).toMatchObject({ definitionId: 703 });
+    expect(rd.ice.find((card) => card.instanceId === refs[1])).toMatchObject({ definitionId: 691 });
     expect(
       nativeInput(state, "corp")
         .playerView.servers.find((s) => s.id === "rd")
@@ -355,18 +366,27 @@ it("reserves trash credits for an accessed scoring upgrade that remains installe
   state.corp.credits = 18;
   state.runner.credits = 6;
   state.runner.clicks = 2;
+  settlePublicInstallations(state);
+  const observedRef = state.cardInstances[observed]!.publicInstallation;
+  const rezzedRef = state.cardInstances[rezzed]!.publicInstallation;
+  expect(observedRef).toBeDefined();
+  expect(rezzedRef).toBeDefined();
+  expect(observedRef).not.toBe(rezzedRef);
+  expect(observedRef).not.toBe(observed);
+  expect(rezzedRef).not.toBe(rezzed);
   const input = nativeInput(state, "runner");
   const remote = input.playerView.servers.find((s) => s.id === "r1")!;
   expect(remote.root).toMatchObject([
-    { instanceId: observed, known: true, rezzed: false },
+    { instanceId: observedRef, definitionId: 722, known: true, rezzed: false },
     { known: false, rezzed: false },
-    { instanceId: rezzed, known: true, rezzed: true },
+    { instanceId: rezzedRef, definitionId: 722, known: true, rezzed: true },
   ]);
+  expect(remote.root[1]?.definitionId).toBeUndefined();
   const alternatives = remote.runnerScoringRemoteTrashQuote!.alternatives;
   expect(alternatives).toHaveLength(4);
   expect(alternatives).toContainEqual(
     expect.objectContaining({
-      removedSourceIds: [observed, rezzed],
+      removedSourceIds: [observedRef, rezzedRef],
       runnerCreditCost: 6,
     }),
   );

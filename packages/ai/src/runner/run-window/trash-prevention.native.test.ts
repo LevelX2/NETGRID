@@ -304,13 +304,23 @@ it.each([false, true])(
     if (!quote.complete) throw Error(quote.reason);
     const outcome = quote.outcomes.find((o) => o.protectedTargetId === target)!;
     expect(outcome).toBeDefined();
+    expect(state.run?.encounteredIceId).toBe(f.ice);
+    expect(state.cardInstances[f.ice]!.definitionId).toBe(73);
+    const setAsideIndex = state.specialZones?.setAside.indexOf(f.ice) ?? -1;
+    if (temporary) expect(setAsideIndex).toBeGreaterThanOrEqual(0);
+    const iceRef = temporary
+      ? `hs${setAsideIndex.toString(36)}`
+      : state.cardInstances[f.ice]!.publicInstallation;
+    expect(iceRef).toBeDefined();
+    expect(iceRef).not.toBe(f.ice);
+    expect(raw.run?.encounteredIce?.instanceId).toBe(iceRef);
     expect(outcome.currentEncounterIce).toMatchObject({
       known: true,
       faceup: true,
       rezzed: !temporary,
-      instanceId: f.ice,
+      instanceId: iceRef,
       definitionId: 73,
-      effectiveRunQuote: { iceInstanceId: f.ice, iceDefinitionId: 73 },
+      effectiveRunQuote: { iceInstanceId: iceRef, iceDefinitionId: 73 },
     });
     expect(outcome.lostProgramInstanceIds).toContain(f.nonBreaker);
     expect(outcome.lostProgramInstanceIds).not.toContain(target);
@@ -358,7 +368,7 @@ it.each([false, true])(
       ).toThrow("invalid_runner_trash_prevention_quote");
       const concealed = structuredClone(i);
       concealed.playerView.specialZones!.setAside.find(
-        (c) => c.instanceId === f.ice,
+        (c) => c.instanceId === iceRef,
       )!.faceup = false;
       expect(() =>
         buildAiDecisionInputDto({ ...concealed, eventTail: [] }),
