@@ -1,3 +1,4 @@
+import { hiddenVisibleCardId } from "../../../packages/engine/src/game/view/hidden-card-slot";
 import { afterEach, expect, it } from "vitest";
 import {
   getLegalActions,
@@ -99,8 +100,10 @@ it.each([
       expect(state.run!.brokenSubroutineIndexes).toEqual([0]);
     }
     const hash = hashState(state);
+    expect(state.run?.encounteredIceId).toBe(ice);
+    expect(state.specialZones?.setAside).toContain(ice);
     expect(getPlayerView(state, "runner").run!.encounteredIce!.instanceId).toBe(
-      ice,
+      hiddenVisibleCardId(state, ice),
     );
     expect(hashState(state)).toBe(hash);
     assertReplay(before, state);

@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import {
   getLegalActions,
@@ -44,7 +45,7 @@ it("does not charge a hypothetical pump before Nightjar's real strength-ignoring
     facts = nativeFacts(f.state, f.source);
   expect(facts.ice.strength).toBe(3);
   expect(
-    facts.runnerRig.find((card) => card.instanceId === breaker)?.strength,
+    facts.runnerRig.find((card) => card.instanceId === publicInstallationOf(f.state, breaker))?.strength,
   ).toBe(1);
   const action = getLegalActions(f.state, "runner").find(
     (candidate) =>
@@ -94,7 +95,7 @@ it.each([
       facts = nativeFacts(f.state, f.source);
     expect(facts.ice.strength).toBe(4);
     expect(
-      facts.runnerRig.find((card) => card.instanceId === breaker)?.strength,
+      facts.runnerRig.find((card) => card.instanceId === publicInstallationOf(f.state, breaker))?.strength,
     ).toBe(1);
     expect(
       getLegalActions(f.state, "runner").some(

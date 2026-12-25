@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { planningCardFactsByDefinitionId } from "../../../packages/cards/src/planning";
 import { putCorpRootInRemote } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
@@ -290,14 +291,18 @@ it("preserves bound known-agenda prices in the projected board and rejects a sta
   const action=dto.legalActions.find(a=>a.source===f.source && a.type==="trigger_ability")!;
   const q=action.runnerPostPassDerezQuote!;
   if(!q.complete || !q.outcomes[0]?.complete) throw Error("Missing exact transition");
+  expect(f.state.corp.servers.find(s => s.id === "r1")!.root).toContain(agenda);
+  const agendaRef = publicInstallationOf(f.state, agenda);
   for(const board of [q.prepared,q.outcomes[0].after]) {
-    expect(board.servers.find(s=>s.id==="r1")!.root[0]!.effectiveStealCostQuote).toMatchObject({
-      stateVersion:f.state.stateVersion,serverId:"r1",agendaInstanceId:agenda,complete:true,
+    const card = board.servers.find(s=>s.id==="r1")!.root.find(c => c.instanceId === agendaRef)!;
+    expect(card).toMatchObject({known: true, definitionId: agendaDefinition});
+    expect(card.effectiveStealCostQuote).toMatchObject({
+      stateVersion:f.state.stateVersion,serverId:"r1",agendaInstanceId:agendaRef,complete:true,
     });
   }
   const malformed=structuredClone(input);
   const current=malformed.legalActions.find(a=>a.actionId===action.actionId)!.runnerPostPassDerezQuote!;
   if(!current.complete) throw Error("Missing current quote");
-  current.prepared.servers.find(s=>s.id==="r1")!.root[0]!.effectiveStealCostQuote!.stateVersion--;
+  current.prepared.servers.find(s=>s.id==="r1")!.root.find(c=>c.instanceId===agendaRef)!.effectiveStealCostQuote!.stateVersion--;
   expect(()=>buildAiDecisionInputDto(malformed)).toThrow("Invalid Engine installed agenda steal-cost quote.");
 });
