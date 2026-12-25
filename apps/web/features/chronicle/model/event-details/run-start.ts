@@ -1,6 +1,54 @@
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { chronicleServerLabel } from "../chronicle-public-location";
+
+export function runStartRedirectDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { p, s, n, name, t, say } = facts;
+  const decision = s("startOfRunRedirectDecision");
+  if (decision !== "apply" && decision !== "pass") return;
+  const origin = s("originalServerLabel");
+  if (!origin) throw Error("chronicle_run_redirect_origin_missing");
+  if (decision === "pass") {
+    const ids = cardDefinitionIdsFromCsv(p.redirectSourceDefinitionIds);
+    const sources = ids.map(name);
+    if (!ids.length || sources.some((source) => !source))
+      throw Error("chronicle_run_redirect_sources_missing");
+    return say(
+      "runRedirectDeclined",
+      {
+        source: sources.join(", "),
+        origin: chronicleServerLabel(origin, t),
+      },
+      undefined,
+      "run",
+    );
+  }
+  const destination = s("selectedServerLabel");
+  const amount = n("paidCredits");
+  const sourceId = facts.d("sourceDefinitionId");
+  if (
+    !sourceId ||
+    !name(sourceId) ||
+    !destination ||
+    amount === undefined ||
+    !Number.isSafeInteger(amount) ||
+    amount < 0
+  )
+    throw Error("chronicle_run_redirect_result_missing");
+  return say(
+    "runRedirectApplied",
+    {
+      origin: chronicleServerLabel(origin, t),
+      destination: chronicleServerLabel(destination, t),
+      amount,
+    },
+    undefined,
+    "run",
+  );
+}
 
 export function prepaidRunDetail(
   facts: EventDetailContext,

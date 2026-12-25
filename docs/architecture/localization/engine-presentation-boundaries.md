@@ -108,6 +108,18 @@ scheitern mit einer konkreten Diagnose. Die native Node-Regression
 Loan sowie verdeckte Installationen und Sirens sofortigen öffentlichen Rez
 in DE/EN/FR aus beiden Sichten; die ICE-Regression erfasst Gletscher.
 
+Runstart-Umlenkungen auf das Fort der Quelle veröffentlichen die offene
+Entscheidung, Verzicht oder tatsächliche Umlenkung. Die öffentliche
+Runprojektion überträgt die bereits gebundenen Quellendefinitionen,
+ursprüngliches Fort, Zielfort und wirklich bezahlte Credits. Andere
+Runstartfenster ohne Umlenkungsquelle erhalten keine Umlenkungsmeldung.
+Die Chronik hält diese Ergebnisse in beiden Detailmodi sichtbar und führt
+die Rungruppe nach einer Umlenkung am Zielfort weiter. Verdecktes ICE und
+interne Karteninstanzen gehören nicht zu diesem Ergebnisvertrag.
+`apps/web/features/chronicle/siren-chronicle.test.tsx` prüft Umlenkung,
+Verzicht und Sichtschutz in DE/EN/FR aus beiden Sichten und in beiden
+Chronikmodi. Die bestehenden Siren-Enginefälle prüfen Runfortsetzung und Replay.
+
 Das Öffnen einer Schadensmodifikation veröffentlicht den aktuellen Betrag
 und Typ als `imminentDamageAmount` und `imminentDamageType` zusammen mit
 Quelle und betroffener Seite. Diese Ankündigung ist noch kein erlittener
