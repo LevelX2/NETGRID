@@ -1,7 +1,4 @@
-import {
-  randomContextFingerprint,
-  type RandomPurpose,
-} from "@netgrid/shared";
+import { randomContextFingerprint, type RandomPurpose } from "@netgrid/shared";
 import {
   ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION,
   type ApplyActionOptions,
@@ -19,6 +16,7 @@ import {
 import { buildApplyAction, type ApplyActionCoreHost } from "./apply-action";
 import { getLegalActions } from "./legal-actions";
 import { prepareAiSelectionDraw } from "./state/draw-random";
+import { concealedReferenceProjection } from "./view/concealed-references";
 
 let defaultHost: ApplyActionCoreHost | undefined;
 
@@ -34,6 +32,22 @@ export function quoteRandomizedTurnPlanSelection(
   state: GameState,
   request: EngineRandomizedTurnPlanSelectionRequest,
 ): EngineRandomizedTurnPlanSelectionQuoteResult {
+  const result = certifyTurnPlanSelection(state, request);
+  return result.ok ? { ok: true, quote: result.quote } : result;
+}
+
+// Only the Engine needs the native actions, to record the selected head.
+// The planner already has the offered alternatives in its own view.
+function certifyTurnPlanSelection(
+  state: GameState,
+  request: EngineRandomizedTurnPlanSelectionRequest,
+):
+  | {
+      ok: true;
+      quote: EngineRandomizedTurnPlanSelectionQuote;
+      legalActions: LegalAction[];
+    }
+  | { ok: false; error: EngineError } {
   if (
     request.schemaVersion !==
       ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION ||
@@ -45,6 +59,14 @@ export function quoteRandomizedTurnPlanSelection(
   ) {
     return fail("ERR_STALE_STATE", "Die TurnPlan-Auswahl ist nicht aktuell.");
   }
+  const main =
+    request.side === "runner" ? "runner_action.main" : "corp_action.main";
+  if (state.timingPoint !== main || state.pendingChoice) {
+    return fail(
+      "ERR_UNKNOWN_ACTION",
+      "Die Zugplanauswahl erfordert ein freies Aktionsfenster.",
+    );
+  }
   const candidates = canonicalCandidates(request.candidates);
   const totalWeight = candidates.reduce(
     (sum, candidate) => sum + candidate.weight,
@@ -52,7 +74,8 @@ export function quoteRandomizedTurnPlanSelection(
   );
   if (
     candidates.length < 2 ||
-    candidates.length !== request.candidates.length ||
+    new Set(candidates.map((candidate) => candidate.actionId)).size !==
+      candidates.length ||
     new Set(candidates.map((candidate) => candidate.familyKey)).size !==
       candidates.length ||
     candidates.some(
@@ -72,6 +95,7 @@ export function quoteRandomizedTurnPlanSelection(
     );
   }
   const legal = getLegalActions(state, request.side);
+  const project = concealedReferenceProjection(state, request.side);
   const legalActions: LegalAction[] = [];
   for (const candidate of candidates) {
     const action = legal.find(
@@ -81,16 +105,22 @@ export function quoteRandomizedTurnPlanSelection(
         legalAction.timingPoint === state.timingPoint &&
         legalAction.expiresAtStateVersion === state.stateVersion,
     );
-    if (!action) {
+    if (
+      !action ||
+      project(action.actionId) !== candidate.actionId ||
+      action.targetRequirements.length > 0 ||
+      (action.choiceRequirements?.length ?? 0) > 0
+    ) {
       return fail(
         "ERR_UNKNOWN_ACTION",
         "Mindestens ein TurnPlan-Head ist nicht mehr legal.",
       );
     }
-    legalActions.push(structuredClone(action));
+    legalActions.push(action);
   }
   return {
     ok: true,
+    legalActions,
     quote: {
       schemaVersion: ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION,
       visibility: "private_to_actor",
@@ -102,7 +132,6 @@ export function quoteRandomizedTurnPlanSelection(
       opportunityKey: request.opportunityKey,
       candidates,
       candidateFingerprint: turnPlanCandidateFingerprint(candidates),
-      legalActions,
     },
   };
 }
@@ -144,7 +173,7 @@ export function buildApplyRandomizedTurnPlanSelection(
       "Der TurnPlan-Auswahl-Command ist unvollständig.",
     );
   }
-  const requoted = quoteRandomizedTurnPlanSelection(state, {
+  const requoted = certifyTurnPlanSelection(state, {
     schemaVersion: quote.schemaVersion,
     matchId: quote.matchId,
     side: quote.side,
@@ -162,7 +191,10 @@ export function buildApplyRandomizedTurnPlanSelection(
     );
   }
 
-  const prepared = prepareAiSelectionDraw(state, turnPlanSelectionPurpose(requoted.quote));
+  const prepared = prepareAiSelectionDraw(
+    state,
+    turnPlanSelectionPurpose(requoted.quote),
+  );
   if (!prepared) {
     return applyFail(
       state,
@@ -185,7 +217,7 @@ export function buildApplyRandomizedTurnPlanSelection(
     }
   }
   const selectedCandidate = requoted.quote.candidates[selectedIndex]!;
-  const selectedLegalAction = requoted.quote.legalActions[selectedIndex]!;
+  const selectedLegalAction = requoted.legalActions[selectedIndex]!;
   const action: PlayerAction = {
     matchId: state.matchId,
     side: state.activeSide,
@@ -242,7 +274,12 @@ function canonicalCandidates(
   candidates: readonly EngineRandomizedTurnPlanCandidate[],
 ): EngineRandomizedTurnPlanCandidate[] {
   return candidates
-    .map((candidate) => ({ ...candidate }))
+    .map(({ familyKey, lineId, actionId, weight }) => ({
+      familyKey,
+      lineId,
+      actionId,
+      weight,
+    }))
     .sort(
       (left, right) =>
         left.familyKey.localeCompare(right.familyKey) ||
@@ -283,7 +320,7 @@ function canonicalValue(value: unknown): string {
 function fail(
   code: EngineError["code"],
   message: string,
-): EngineRandomizedTurnPlanSelectionQuoteResult {
+): { ok: false; error: EngineError } {
   return { ok: false, error: { code, message } };
 }
 

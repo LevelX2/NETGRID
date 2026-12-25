@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-01b läuft.** Wir kapseln die [Rückfrage zur Zugplanauswahl](#lion-01b--gegnerische-kartenkennung). Der Auszahlungsfehler bleibt bis LION-08 offen.
+**LION-02 läuft.** Wir legen den gemeinsamen Spielervertrag fest. Die gewichtete Auswahl ist gekapselt. Der Auszahlungsfehler bleibt bis LION-08 offen.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -65,8 +65,8 @@ werden gesondert behandelt.
 | LION-00a | Beide Reviews auswerten und Plan anpassen | 00 | Erledigt | 26.12.2026 · [Zwei Reviews und Gegenprüfung](#reviewbefunde) auf `e069875ea2`, Codeabgleich mit `7481ec2e92` |
 | LION-01 | Spielerwege, Rückfragen und wartende Abläufe aufnehmen | 00 | Erledigt | 26.12.2026 · [Spielerwege](project-lion-spielerwege.md) auf `268a32d805` statisch geprüft. Review zu Sitzwahl, Routen und Maestro eingearbeitet. |
 | LION-01a | Auszahlungsfehler als Testfall für LION-08 sichern | 00a | Erledigt | 26.12.2026 · `ddbf5eda24` mit [Testvorbereitung](#lion-01a--fehlende-auszahlung). Zwei Fehler, drei Kontrollen und fünf Replays unabhängig reproduziert. Fehler bis 08 offen. |
-| LION-01b | KI-Rückfrage zur gewichteten Zugplanauswahl kapseln | 00a | In Arbeit | Kopientausch über Direktpfad, Simulation und Worker vor Abnahme in LION-05 |
-| LION-02 | Gemeinsamen Spielervertrag festlegen | 01 | Offen | Zulässige Daten, Abfragen und Eingaben mit Zuständigkeiten |
+| LION-01b | KI-Rückfrage zur gewichteten Zugplanauswahl kapseln | 00a | Erledigt | 26.12.2026 · [Rückfrage v2](#lion-01b--gegnerische-kartenkennung) ab `6faa9be797`. 5 Engine-, 31 KI- und 2 Servertests bestanden, Typprüfung Shared, Engine, KI und Server grün. Unabhängiges Review ohne offene Befunde. |
+| LION-02 | Gemeinsamen Spielervertrag festlegen | 01 | In Arbeit | Zulässige Daten, Abfragen und Eingaben mit Zuständigkeiten |
 | LION-03 | Spielerzugriffe und Regelabfragen kapseln | 02 | Offen | Befund je Zugriff und Nachweis der nötigen Korrekturen |
 | LION-04 | Anzeige, menschliche Bedienung und Transport trennen | 02 | Offen | Anzeige ohne Eingaberecht und geprüfter Rückweg der Auswahl |
 | LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | Offen | Gleiche Taktung, gesonderte Passfenster und alte Eingaben nach Undo |
@@ -306,6 +306,22 @@ beider Stellungen vergleichen. Zulässige Anfragen müssen dieselben erlaubten
 Daten liefern, unzulässige gleich abgelehnt werden. Als Positivkontrolle
 eine [reguläre Zugplanauswahl](../../../packages/ai/src/plans/runner-central-access-variation.ts)
 einschließlich Ausführung und Replay prüfen.
+
+**Befund und Korrektur im Arbeitszweig.** Vor der Änderung auf `6faa9be797`
+zeigte der [Zwillingstest](../../../apps/server/src/ai-turn-plan-quote.native.test.ts)
+die unterschiedliche Kopie in `payload.iceId` und `sourceIceRef` über alle
+drei Wege. Ein geskripteter Worker stellte die Anfrage über den tatsächlichen
+Antwortkanal des Pools. Der Test belegt die erreichbare Auskunft.
+Die freie Strategie hat diesen Sonderfall im Test nicht angefordert.
+
+Die [neue Antwort](../ai/controller-contract.md#gewichtete-zugplanauswahl)
+bestätigt die gebundenen Kandidaten. Interne Aktionen bleiben beim
+Ausführen in der Engine. Die Begegnung wird in beiden Stellungen gleich
+abgelehnt. Die [reguläre Runner-Variation](../../../packages/ai/src/runner/central-pressure/central-access-variation.native.test.ts)
+erreichte beide Zentralen mit korrektem Folgeplan und Replay. Auch
+Korp-Bluff, Aktionsbeleg, Scheduler und die erneute Prüfung vor der Ziehung
+wurden gezielt geprüft. Das v2-Format ändert den Zufallskontext. Für ältere
+v1-Aufträge ist kein Replay-Adapter vorgesehen.
 
 ### LION-02 – Vertrag festlegen
 

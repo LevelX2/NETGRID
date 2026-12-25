@@ -132,6 +132,24 @@ gewählten Action-ID und StateVersion; den opaken `source`-String darf sie nicht
 als Ersatzquelle parsen. So bleibt der auswählende Plan auch über die Choice
 hinweg alleiniger Owner.
 
+### Gewichtete Zugplanauswahl
+
+Im eigenen freien Hauptaktionsfenster darf der Planer mehrere verschiedene,
+bereits angebotene Zuganfänge ohne offene Ziel- oder Optionswahl gewichten.
+Er übergibt Match, Seite, Zustandsversion, Zeitpunkt und Anlass sowie je
+Familie die Linie, Aktionskennung und das positive ganzzahlige Gewicht.
+Die [Engine](../../../packages/engine/src/game/randomized-turn-plan-selection.ts)
+bestätigt die kanonisch sortierten Kandidaten und deren Fingerabdruck.
+Die vollständigen Aktionen bleiben intern. Das gilt auch bei einem Versuch,
+eine Anfrage außerhalb des vorgesehenen Fensters zu stellen.
+
+Beim Ausführen bestätigt die Engine alle Bindungen erneut, zieht einmal
+aus dem eigenen Zufallsstrom und prüft die gewählte Aktion regulär.
+Der private Ausführungsbeleg enthält die tatsächlich gewählte Aktion.
+Die Wertsammlung im [aktuellen Format](../../../packages/shared/src/randomized-selection.ts)
+ist mit v2 versioniert. Die Version geht in den Fingerabdruck und damit
+in den Zufallskontext ein. Ein v1-Auftrag gehört nicht zum aktuellen Replayformat.
+
 ## Fail-closed und Coverage
 
 Es gibt keinen beliebigen Fallback auf die erste stabile LegalAction. Jede

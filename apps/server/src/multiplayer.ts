@@ -5848,7 +5848,10 @@ export class MultiplayerService {
         };
       const legalAction =
         decision.selectionKind === "engine_randomized_turn_plan_selection"
-          ? decision.engineCommand.quote.legalActions[0]
+          ? legalActions.find(
+              (action) =>
+                action.actionId === decision.engineCommand.quote.candidates[0]?.actionId,
+            )
           : decision.selectionKind === "engine_randomized_trace_bid_selection"
             ? decision.engineCommand.quote.legalAction
             : legalActionForAiDecision(decision, legalActions);
