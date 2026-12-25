@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -126,10 +127,23 @@ function display(
   side: "runner" | "corp" = "runner",
 ) {
   const view = getPlayerView(state, side);
+  const card = visibleInstalledIce(state, view, id, side);
+  return enrichVisibleCard(card, card.known ? detailsFor(card) : {}, view);
+}
+
+function visibleInstalledIce(
+  state: GameState,
+  view: ReturnType<typeof getPlayerView>,
+  id: CardInstanceId,
+  side: "runner" | "corp",
+) {
+  const ref = side === "corp" ? id : publicInstallationOf(state, id);
   const card = view.servers
     .flatMap((server) => server.ice)
-    .find((ice) => ice.instanceId === id)!;
-  return enrichVisibleCard(card, card.known ? detailsFor(card) : {}, view);
+    .find((ice) => ice.instanceId === ref)!;
+  expect(card).toMatchObject({ known: true, definitionId: state.cardInstances[id]!.definitionId });
+  if (side === "runner") expect(ref).not.toBe(id);
+  return card;
 }
 
 function passCoyote(state: GameState, decision: "pay" | "continue") {
@@ -164,9 +178,7 @@ describe("run ICE strength display", () => {
       const before = hashState(state);
       const view = getPlayerView(state, side);
       const serialized = JSON.stringify(view);
-      const card = view.servers
-        .flatMap((server) => server.ice)
-        .find((ice) => ice.instanceId === setup.wall)!;
+      const card = visibleInstalledIce(state, view, setup.wall, side);
       const enriched = enrichVisibleCard(card, detailsFor(card), view);
       expect(enriched.strength).toBe(
         CARD_DEFINITIONS_BY_ID[WALL]!.strength! + 2,
@@ -242,9 +254,7 @@ describe("run ICE strength display", () => {
     state.cardInstances[setup.wall]!.strengthModifier = -2;
     expect(strengthModifierBadgeValue(display(state, setup.wall))).toBe(-1);
     const view = getPlayerView(state, "runner");
-    const card = view.servers
-      .flatMap((server) => server.ice)
-      .find((ice) => ice.instanceId === setup.wall)!;
+    const card = visibleInstalledIce(state, view, setup.wall, "runner");
     const enriched = enrichVisibleCard(card, detailsFor(card, null), view);
     expect(iceStrengthBadgeValue(enriched)).toBe(
       card.effectiveRunQuote!.encounterStrength,
@@ -256,9 +266,7 @@ describe("run ICE strength display", () => {
     (side) => {
       const { state, wall } = fixture();
       const view = getPlayerView(state, side);
-      const ice = view.servers
-        .flatMap((server) => server.ice)
-        .find((card) => card.instanceId === wall)!;
+      const ice = visibleInstalledIce(state, view, wall, side);
       ice.strength = 2;
       ice.effectiveRunQuote!.encounterStrength = -3;
       const enriched = enrichVisibleCard(ice, detailsFor(ice, 2), view);
@@ -288,9 +296,7 @@ describe("run ICE strength display", () => {
       "fraction",
     ] as const) {
       const view = getPlayerView(state, "runner");
-      const card = view.servers
-        .flatMap((server) => server.ice)
-        .find((ice) => ice.instanceId === setup.wall)!;
+      const card = visibleInstalledIce(state, view, setup.wall, "runner");
       if (invalid === "missing") delete card.effectiveRunQuote;
       if (invalid === "instance")
         card.effectiveRunQuote!.iceInstanceId = "foreign-ice";

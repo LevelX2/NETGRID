@@ -14,6 +14,7 @@ import {
   useTrioAction,
 } from "../../../../tests/cards/breaker-trio/fixture";
 import type { GameState, Side } from "@netgrid/shared";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { enrichVisibleCard } from "./card-view-model";
 import { CardView } from "./CardView";
 import { RunnerRigStrip } from "../game-board/RunnerBoardStrips";
@@ -43,7 +44,10 @@ const details = {
 function displayed(state: GameState, breaker: string, side: Side) {
   const view = getPlayerView(state, side);
   const rig = side === "runner" ? view.own.rig! : view.opponent.rig!;
-  const card = rig.find((c) => c.instanceId === breaker)!;
+  const ref = side === "runner" ? breaker : publicInstallationOf(state, breaker);
+  const card = rig.find((c) => c.instanceId === ref)!;
+  expect(card).toMatchObject({ known: true, definitionId: 664 });
+  if (side === "corp") expect(ref).not.toBe(breaker);
   return { view, card, shown: enrichVisibleCard(card, details, view) };
 }
 
@@ -60,7 +64,7 @@ it.each(["de", "en", "fr"] as const)(
         const ice = view.run!.encounteredIce!;
         const quote = visibleBreakerEncounterQuote({
           breakerDefinitionId: 664,
-          breakerInstanceId: breaker,
+          breakerInstanceId: card.instanceId,
           breakerStrength: card.strength!,
           iceDefinitionId: ice.definitionId!,
           iceInstanceId: ice.instanceId,
@@ -72,7 +76,7 @@ it.each(["de", "en", "fr"] as const)(
         const offeredRig =
           side === "runner" ? offered.own.rig : offered.opponent.rig;
         expect(
-          offeredRig?.find((c) => c.instanceId === breaker)
+          offeredRig?.find((c) => c.instanceId === card.instanceId)
             ?.currentBreakerEncounter,
         ).toEqual({ iceInstanceId: ice.instanceId, strength: 2 + outside });
         expect(shown.strength).toBe(quote!.effectiveStrength);

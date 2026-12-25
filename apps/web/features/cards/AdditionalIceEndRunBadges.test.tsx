@@ -1,5 +1,6 @@
 import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { getPlayerView, hashState } from "@netgrid/engine";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { GameState, Side, VisibleCard } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -193,7 +194,9 @@ it("does not repeat an additional source already represented by a server badge",
   const server = getPlayerView(f.state, "runner").servers.find(
     (candidate) => candidate.id === "hq",
   )!;
-  const card = server.ice.find((candidate) => candidate.instanceId === f.ice)!;
+  const card = server.ice.find((candidate) => candidate.instanceId === publicInstallationOf(f.state, f.ice))!;
+  expect(card).toMatchObject({ known: true, definitionId: f.state.cardInstances[f.ice]!.definitionId });
+  expect(card.instanceId).not.toBe(f.ice);
   const modifierBadges = iceModifierBadgesForServer(server);
   const markup = renderIce(card, "de", { modifierBadges });
   expect(

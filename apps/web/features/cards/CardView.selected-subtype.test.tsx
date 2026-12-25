@@ -1,4 +1,5 @@
 import { getPlayerView, toPublicEventForSide } from "@netgrid/engine";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import type { GameState, Side, VisibleCard } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -31,10 +32,13 @@ const presentations = {
 };
 
 function visibleStation(state: GameState, source: string, side: Side) {
+  const ref = side === "corp" ? source : publicInstallationOf(state, source);
   const card = getPlayerView(state, side)
     .servers.flatMap((server) => server.root)
-    .find((card) => card.instanceId === source);
+    .find((card) => card.instanceId === ref);
   if (!card) throw Error("Installed station missing from PlayerView");
+  expect(card.definitionId).toBe(672);
+  if (side === "runner") expect(ref).not.toBe(source);
   return card;
 }
 

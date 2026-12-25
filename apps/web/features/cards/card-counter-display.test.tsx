@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
@@ -112,7 +113,8 @@ it("shows Rent-to-Own on the rezzed ICE through a missed payment and full repaym
     const before = hashState(state);
     for (const side of sides) {
       const card = visibleIce(state, side);
-      expect(card.instanceId).toBe(start.ice);
+      expect(card.instanceId).toBe(side === "corp" ? start.ice : publicInstallationOf(state, start.ice));
+      expect(card.definitionId).toBe(491);
       expect(card.rezzed).toBe(true);
       const markers =
         card.counterDisplays?.filter((d) => d.counterType === "term") ?? [];
@@ -302,9 +304,19 @@ it.each([
         const view = getPlayerView(state, side);
         const corp = side === "corp" ? view.own : view.opponent;
         const runner = side === "runner" ? view.own : view.opponent;
+        const owner = type === "drip" ? "runner" : "corp";
+        const scoreIndex = state.corp.scoreArea.indexOf(target);
+        if (type !== "drip") expect(scoreIndex).toBeGreaterThanOrEqual(0);
+        const ref = side === owner
+          ? target
+          : type === "drip"
+            ? publicInstallationOf(state, target)
+            : `corp-score-${scoreIndex + 1}`;
         const card = (type === "drip" ? runner.rig! : corp.scoreArea).find(
-          (c) => c.instanceId === target,
+          (c) => c.instanceId === ref,
         )!;
+        expect(card).toMatchObject({ known: true, definitionId: id });
+        if (side !== owner) expect(ref).not.toBe(target);
         locales.forEach((locale, index) => {
           const markup = render(card, locale);
           if (amount) {
