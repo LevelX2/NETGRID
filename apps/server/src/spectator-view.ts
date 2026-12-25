@@ -160,8 +160,8 @@ type CommonSide = Omit<
 
 function sidePlayerViews(state: GameState): Record<Side, PlayerView> {
   return {
-    runner: getPlayerView(state, "runner", { publicEventLimit: 0 }),
-    corp: getPlayerView(state, "corp", { publicEventLimit: 0 }),
+    runner: getPlayerView(state, "runner", { publicEventLimit: 0, publicTable: true }),
+    corp: getPlayerView(state, "corp", { publicEventLimit: 0, publicTable: true }),
   };
 }
 

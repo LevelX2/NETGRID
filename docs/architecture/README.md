@@ -1,8 +1,14 @@
 # Architektur-Dokumentation
 
-Stand: 2026-12-07
+Stand: 2026-12-24
 
 `docs/architecture/` enthält releaseübergreifendes Architekturwissen, das den aktuellen Systemzustand, Zielzustand, Schichtgrenzen oder verbindliche technische Verträge beschreibt.
+
+## Project Lion
+
+[Project Lion](engine/project-lion.md) beschreibt die Trennung von
+Regelausführung, Anzeige und Spielereingabe für Mensch und KI sowie die
+anschließende Einführung des Ausführungsstapels innerhalb der Rules Engine.
 
 ## Vom Kartenentwurf zur Spielaktion
 

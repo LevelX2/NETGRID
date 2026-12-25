@@ -241,7 +241,7 @@ it("orders visible F&E agendas after a known root choice whose every branch reac
   const r = reach(f);
   const c = choose(r.state, r.root);
   expect(c.i.playerView.servers.find((s) => s.id === "rd")!.root).toEqual([
-    expect.objectContaining({ instanceId: visible, known: true }),
+    expect.objectContaining({ instanceId: r.state.cardInstances[visible]!.publicInstallation, known: true }),
     expect.objectContaining({ known: false }),
   ]);
   const q = c.a.runnerPrivateRdOrderQuote;

@@ -1,3 +1,4 @@
+import { eventCardFields } from "../events/public-card-bindings";
 // ARCH-6 read-only View-Helfer.
 // Keine State-Mutation, keine LegalAction-Erzeugung, kein Import aus index.ts,
 // keine PublicPayload-Vertragsaenderung.
@@ -30,6 +31,10 @@ export function toPublicEventForSide(
   viewerSide: Side,
 ): PublicGameEvent {
   const publicEvent = toPublicEvent(event);
+  const own = event.privatePayload?.[viewerSide]?.ownerBindings as
+    Record<string, string> | undefined;
+  if (own) Object.assign(publicEvent.publicPayload,
+    eventCardFields(event.publicPayload, id => own[id] ?? id));
   const privateProjection = sidePrivatePublicPayload(event, viewerSide);
   if (privateProjection) {
     Object.assign(publicEvent.publicPayload, privateProjection);
@@ -184,5 +189,6 @@ function activatedAbilitySourceCardInstanceId(params: {
   ) {
     return undefined;
   }
-  return legalAction.source;
+  const source = event.privatePayload?.[viewerSide]?.controlledSource;
+  return typeof source === "string" ? source : legalAction.source;
 }

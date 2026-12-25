@@ -1,3 +1,4 @@
+import { deckSearchOrder } from "./deck-search-order";
 import { bindChoiceSource } from "@netgrid/shared";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
@@ -115,7 +116,7 @@ export function startRunnerStackSearchChoiceActivation(
     }),
     prompt: "Stack durchsuchen",
     kind: "select_cards",
-    options: state.runner.stack.map((cardId) => {
+    options: deckSearchOrder(state, state.runner.stack).map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
       const selectable = runnerStackSearchCardMatchesFilter(
         host,
@@ -216,7 +217,7 @@ export function startSearchStackToGripActivation(
     ...(input.selectionCount !== undefined
       ? { selectionCount: input.selectionCount }
       : {}),
-    options: host.state.runner.stack.map((cardId) => {
+    options: deckSearchOrder(host.state, host.state.runner.stack).map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
       const selectable = targets.includes(cardId);
       return {
@@ -347,7 +348,7 @@ export function startSearchStackInstallActivation(
     filter: input.filter,
     installCost: input.installCost,
     shuffleAfterwards: input.shuffleAfterwards,
-    options: host.state.runner.stack.map((cardId) => {
+    options: deckSearchOrder(host.state, host.state.runner.stack).map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
       const selectable = targets.includes(cardId);
       return {
@@ -560,7 +561,7 @@ export function startHiddenStackProgramInstallActivation(
   host.state.pendingChoice = buildPaidStackProgramInstallChoice({
     stateVersion: host.state.stateVersion,
     sourceCardId,
-    options: host.state.runner.stack.map((cardId) => {
+    options: deckSearchOrder(host.state, host.state.runner.stack).map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
       const selectable = runnerStackSearchCardMatchesFilter(
         host,
@@ -656,6 +657,12 @@ export function handleTopFiveProgramInstallActivation(
       run.successfulRunAbilityUsedSourceIds = usedSourceIds;
     },
   });
+  host.legalAction.payload = {
+    ...host.legalAction.payload,
+    revealCount: topCards.length,
+    revealedCardDefinitionIds: topCards.map((id) => host.cards.definitionFor(id).id).join(","),
+    revealedProgramCount: programIds.length,
+  };
   if (programIds.length === 0) {
     host.shuffleRunnerStack([40, sourceCardId, run.runId]);
     host.legalAction.payload = {
