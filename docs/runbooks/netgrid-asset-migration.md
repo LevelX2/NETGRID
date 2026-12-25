@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–7 lokal in `main` · Bildpakete veröffentlicht und anonym geprüft · Auslieferung weiterhin aus Git
+Stand 25.12.2026 · Schritte 1–7 in `main` · 8a/8b lokal abgenommen, noch nicht in `main` · 8c geliefert, lokale Abnahme offen
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -431,9 +431,39 @@ Pfade beziehen. Kein ungeprüfter Stand wird in das Software-Manifest
 
 ### 8. Auslieferungswege umstellen
 
-Etappe 8a: [gemeinsame versionierte Bildbindung, inkrementeller Bezug und CI](card-asset-delivery.md).
-Quellen und gezielte synthetische Prüfungen vorbereitet; lokale Abnahme
-und die Plattformetappen 8b/8c folgen getrennt. Keine neue Veröffentlichung.
+Die [gemeinsame versionierte Bildbindung, der inkrementelle Bezug und CI](card-asset-delivery.md)
+aus 8a sowie die Windows-Anbindung aus 8b sind am 25.12.2026 auf dem
+Codekandidaten `9e3e90041d` vollständig lokal abgenommen. Drei konkrete
+Windows-Ursachen im Cachebezug, CLI-Test und Typmodell des neuen
+Windows-Routentests sind korrigiert. Der eigene Zweig ist
+`codex/bildabnahme-8`. Eine Übernahme nach `main` ist noch nicht erfolgt.
+Die dortige Auslieferung bleibt bis zur freigegebenen Integration unverändert.
+
+Der echte normale Bezug hat alle 2.930 Spiel- und 983 Produktionsbindungen
+aus getrennten leeren Speichern mit null Git-Bilddateien bereitgestellt.
+Beide Folgeläufe benötigen null Netzabrufe und null Archivbytes. 56 gezielte
+Node-Tests, 55 Web-Bildtests, der vollständige Web-Typecheck sowie die vier
+Workflowverträge mit sieben echten synthetischen Sparse-Proben sind grün.
+Es wurde kein GitHub-Workflow gestartet.
+
+Der echte Windows-Build enthält alle 2.930 Spielbilder. MSI und Setup sind
+gebaut, administrativ entpackt und mit 14.667 Dateien vollständig geprüft.
+Die gemessenen Größen von 1.898.347.132 und 1.950.542.052 Byte liegen beide
+unter 2 GiB. Die isolierte Produktkopie außerhalb von Git liefert mit der
+mitzuliefernden Node-Version 24.20.0 alle 2.930 Vollbilder und 66 Vorschauen
+ohne externe Fetch-Aufrufe. Auch nach dem Start sind alle 14.654 Dateien
+des Programmoutputs unverändert. Der Update-Identitätsprüfer bestätigt die
+echten Pakete gegen den vollständigen Quellcommit.
+
+Der lokale Bericht steht unter
+`docs/Berichte/NETGRID-Bildverwaltung-Schritt8-20261225/Abnahme-8a-8b.md`,
+der maschinenlesbare Nachweis unter
+`output/asset-pilot-dot/step8-final-acceptance.json`. Rückgabe, geprüfter
+lokaler Korrekturpatch und Stand von 8c sind im
+[P2-Auftrag im Netgrid-Space](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d)
+gebunden. Dot hat 8c geliefert; dessen lokale Abnahme ist separat offen.
+Die Installations-/Updateprobe aus Schritt 9 und die Git-Bildbereinigung aus
+Schritt 10 bleiben gesonderte Schritte.
 
 1. **CI.** [CI](../../.github/workflows/ci.yml),
    [Nachtlauf](../../.github/workflows/nightly.yml) und
