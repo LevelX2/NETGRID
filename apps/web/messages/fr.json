@@ -3945,6 +3945,9 @@
       }
     },
     "details": {
+      "runRedirectOffered": "La Corporation peut rediriger le piratage de {origin} avec {source} ; la décision est en attente.",
+      "runRedirectApplied": "{subject} a redirigé le piratage de {origin} vers {destination} avec {source} en payant {amount, plural, one {# crédit} other {# crédits}}.",
+      "runRedirectDeclined": "{subject} a renoncé à rediriger avec {source} ; le piratage reste sur {origin}.",
       "orderedProgramInstalled": "{source} : {program} est installé au-dessus et devient actif.",
       "orderedProgramPaidRotation": "{source} : {credits} crédits payés pour placer {prior} en dessous. {program} devient actif.",
       "orderedProgramUpkeepRotated": "{source} : {prior} passe en dessous sans paiement. {program} devient actif.",

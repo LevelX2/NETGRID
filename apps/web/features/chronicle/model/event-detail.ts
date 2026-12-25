@@ -96,6 +96,7 @@ import {
   damageForCreditsDetail,
 } from "./event-details/damage-tags";
 import {
+  runStartRedirectDetail,
   prepaidRunDetail,
   conditionalAccessAndExposeDetail,
   fortRunWindowDetail,
@@ -132,6 +133,7 @@ import {
 const BASE_DETAIL_PRESENTERS: readonly ((
   facts: EventDetailContext,
 ) => ChronicleDetail | undefined)[] = [
+  runStartRedirectDetail,
   temporaryNamedIceRezDetail,
   deckHostDetail,
   tagShieldAndConnectionPreventionDetail,
