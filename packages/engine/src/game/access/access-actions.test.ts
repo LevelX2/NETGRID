@@ -354,7 +354,7 @@ describe("access action generation", () => {
     expect(agendaActions[0]).toMatchObject({
       type: "steal_agenda",
       source: "agenda",
-      actionId: "rt.agenda",
+      actionId: "rt.current-access",
     });
     expect(agendaActions[0]!.payload).toBeUndefined();
     expect(assetActions.some((action) => action.type === "steal_agenda")).toBe(
@@ -377,7 +377,7 @@ describe("access action generation", () => {
       "decline_trash",
     ]);
     expect(actions[0]).toMatchObject({
-      actionId: "rv.asset.3",
+      actionId: "rv.current-access.3",
       source: "asset",
       costs: [{ credits: 3 }],
       payload: {

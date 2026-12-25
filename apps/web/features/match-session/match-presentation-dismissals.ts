@@ -186,7 +186,7 @@ function isAccessDismissal(
       value !== null &&
       "eventId" in value &&
       typeof value.eventId === "string" &&
-      /^(current-access|gypsy-rd-reveal):\d+:.+$/.test(value.eventId))
+      /^(?:current-access:\d+|gypsy-rd-reveal:\d+:.+)$/.test(value.eventId))
   );
 }
 

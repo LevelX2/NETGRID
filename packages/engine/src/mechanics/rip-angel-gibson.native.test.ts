@@ -110,11 +110,9 @@ it.each([0, 1, 2])(
       expect(runner.source).toBe(DISCARD_PRICE_HQ_VIEW);
       expect(getPlayerView(disclosed, "corp").pendingChoice).toBeUndefined();
       expect(
-        runner.options.filter((o) => o.card).map((o) => o.card!.instanceId),
-      ).toEqual(f.targetIds.slice(1));
-      expect(
-        runner.options.some((o) => o.card?.instanceId === f.targetIds[0]),
-      ).toBe(false);
+        runner.options.filter((o) => o.card).map((o) => o.card!.definitionId),
+      ).toEqual(f.targetIds.slice(1).map(id => disclosed.cardInstances[id]!.definitionId));
+      for (const id of f.targetIds) expect(JSON.stringify(runner)).not.toContain(id);
       for (const side of ["corp", "runner"] as const)
         for (const e of getPlayerView(disclosed, side).publicEvents.slice(-2)) {
           expect(e.publicPayload).toMatchObject({

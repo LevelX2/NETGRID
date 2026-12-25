@@ -617,6 +617,7 @@ describe("Classic Runner Rest Card Implementation Smokes", () => {
     });
 
     state = applyChoices(state, "runner", ["reveal_next"]);
+    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(operationId);
     expect(state.corp.hq).not.toContain(agendaId);
     expect(state.corp.rd.slice(0, 3)).toEqual([operationId, iceId, agendaId]);
     expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([

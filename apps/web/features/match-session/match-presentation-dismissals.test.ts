@@ -336,7 +336,7 @@ describe("presentation acknowledgements after game recovery", () => {
     const storage = memoryStorage();
     const store = open(storage);
     store.dismissAccess(access);
-    store.dismissAccess({ eventId: "current-access:20:card-instance" });
+    store.dismissAccess({ eventId: "current-access:20" });
     store.dismissAccess({ eventId: "gypsy-rd-reveal:21:choice-instance" });
     store.dismissExpose(expose.eventId, events);
     expect(
@@ -344,7 +344,7 @@ describe("presentation acknowledgements after game recovery", () => {
         .dismissedAccessEventIds,
     ).toEqual([
       access.eventId,
-      "current-access:20:card-instance",
+      "current-access:20",
       "gypsy-rd-reveal:21:choice-instance",
     ]);
     const saved = [...storage.data.values()].join();

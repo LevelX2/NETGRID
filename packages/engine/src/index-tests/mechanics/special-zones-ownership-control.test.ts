@@ -203,6 +203,14 @@ describe("V1.2.2 Special Zones, Ownership and Control", () => {
       (action) => action.type === "move_to_set_aside",
     );
     expect(state.specialZones?.setAside).toEqual([setAsideId]);
+    const privateLook = structuredClone(state);
+    privateLook.cardInstances[setAsideId]!.zone = {
+      side: "special", zone: "set_aside", visibility: "side_private", visibilitySide: "corp",
+    };
+    const seen = getPlayerView(privateLook, "corp").specialZones!.setAside[0]!;
+    expect(seen).toMatchObject({ known: true, definitionId: 595 });
+    expect(seen.instanceId).not.toBe(setAsideId);
+    expect(getPlayerView(state, "corp").specialZones!.setAside[0]!.instanceId).toBe(setAsideId);
     expect(state.runner.grip).not.toContain(setAsideId);
     expect(
       getLegalActions(state, "runner").some(

@@ -1,3 +1,4 @@
+import { concealedReferenceProjection } from "./view/concealed-references";
 import { settleActingSide } from "../mechanics/acting-side";
 import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import {
@@ -45,6 +46,7 @@ import type {
 } from "@netgrid/shared";
 import {
   MissingChoiceResolverError,
+  selectedChoiceIds,
   validateChoiceAction,
 } from "./choices/choice-validation";
 import { buildEvent } from "./events/build-event";
@@ -183,6 +185,51 @@ export function buildApplyAction(
         : "ERR_WRONG_SIDE",
       "Diese Aktion ist im aktuellen Fenster nicht legal.",
     );
+  }
+  const selection = playerAction.selectedChoices;
+  const choice = state.pendingChoice;
+  if (
+    legalAction.type === "resolve_choice" &&
+    choice &&
+    selection &&
+    (selection.choiceId !== choice.choiceId ||
+      selectedChoiceIds(selection).some(
+        (id) => !choice.options.some((o) => o.id === id),
+      ))
+  ) {
+    // Web offers already bind by ordinal. AI choices use the current view's
+    // references. Bind only the exact offered answer, then validate as usual.
+    const project = concealedReferenceProjection(state, playerAction.side);
+    if (selection.choiceId === project(choice.choiceId)) {
+      const byId = new Map(choice.options.map((o) => [project(o.id), o.id]));
+      if (byId.size !== choice.options.length)
+        return fail(
+          state,
+          "ERR_INVALID_CHOICE",
+          "Die Auswahl ist nicht eindeutig.",
+        );
+      const bound = { ...selection };
+      for (const key of [
+        "selectedOptionIds",
+        "optionIds",
+        "options",
+        "selectedOptions",
+      ] as const) {
+        const ids = selection[key];
+        if (!Array.isArray(ids)) continue;
+        if (ids.some((id) => !byId.has(id)))
+          return fail(
+            state,
+            "ERR_INVALID_CHOICE",
+            "Diese Auswahl ist nicht legal.",
+          );
+        bound[key] = ids.map((id) => byId.get(id)!);
+      }
+      playerAction = {
+        ...playerAction,
+        selectedChoices: { ...bound, choiceId: choice.choiceId },
+      };
+    }
   }
   return applyLegalAction(host, state, legalAction, playerAction, options);
 }
