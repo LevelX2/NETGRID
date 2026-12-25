@@ -272,6 +272,15 @@ foreach ($Entry in $Entries) {
 }
 ```
 
+Bei einer Folgepublikation gehören ausschließlich neuer Index und
+`assets` in den aktuellen Draft. Die älteren `reusedArchiveSources`
+sind separat als bereits unveränderliche Releasequellen zu bestätigen;
+keine erneuten Uploads. Für die vollständige lokale `verifyPackageIndex`-
+Prüfung zusätzlich diese exakt vermessenen vorhandenen ZIPs unter ihren
+unveränderten Namen in das separate Prüfverzeichnis legen (nicht in
+`$UploadDir`); dann erst den gesamten aktuellen Bezug prüfen. Ablauf und
+unabhängige Fortschreibung je Bestand siehe [Schritt 8a](card-asset-delivery.md).
+
 Den vollständigen Draft-Readback zudem lokal mit dem gemeinsamen
 `verifyPackageIndex` prüfen (siehe unten). Zulässiger Umfang,
 Dateinamen, Bytezahlen, SHA-256, vollständige ZIP-Inhalte und Zuordnungen

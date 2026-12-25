@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectCardAssetBindings } from "./lib/card-asset-bindings.mjs";
-import { windowsCardImages, imagePrefix } from "./lib/windows-card-images.mjs";
+import {
+  windowsSourceInventory,
+  imagePrefix,
+} from "./lib/windows-card-images.mjs";
 import { pruneCardImageDerivatives } from "./prune-card-image-derivatives.mjs";
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const json = (root, file) =>
@@ -144,7 +147,7 @@ export async function cardAssetInventory({
       prunePreview = { status: "unavailable", error: errorRecord(error) };
     }
     try {
-      const legacy = await windowsCardImages(policy, undefined, {
+      const legacy = await windowsSourceInventory(policy, {
         root,
         bindingMode: "legacy",
       });

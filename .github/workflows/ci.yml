@@ -25,14 +25,15 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      # The manifest check reads the rendered cards in data/local-assets and the
-      # set cover sources.
+      # The activation gate reads only the verified game selection and the
+      # separate Git set-cover sources. Sparse checkout requests blob:none itself.
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
+            !/data/local-assets/
             !/data/card-assets/**/*.png
             !/data/card-assets/**/*.webp
             /data/card-assets/set-covers/art/*.png
@@ -48,9 +49,16 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
 
-      - name: Card image manifest activation
+      - name: Card image manifest and delivery self-tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm test:display-assets && pnpm check:display-assets
+        run: pnpm test:display-assets && pnpm test:asset-delivery
+      - name: Prepare bound game images for activation check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        id: game-assets
+        uses: ./.github/actions/game-assets
+      - name: Card image manifest activation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.game-assets.outcome == 'success' }}
+        run: pnpm check:display-assets
 
       - name: AI architecture checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -113,10 +121,9 @@ jobs:
             command: pnpm -r --filter '!@netgrid/ai' --filter '!@netgrid/server' --filter '!@netgrid/web' --filter '!netgrid-app' --no-bail --if-present test
 
     steps:
-      # Only the web tests read card images. The other jobs consume metadata and
-      # scenarios, not artwork or rendered images.
+      # All test groups use a text checkout. Only the Web suite receives the
+      # verified game selection; the other suites need no managed image bytes.
       - uses: actions/checkout@v4
-        if: matrix.suite != 'web'
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -126,15 +133,10 @@ jobs:
             !/data/card-assets/**/*.png
             !/data/card-assets/**/*.webp
             !/docs/ui-designsets/
-      - uses: actions/checkout@v4
-        if: matrix.suite == 'web'
-        with:
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/docs/ui-designsets/
       - uses: ./.github/actions/setup
+      - name: Prepare bound game images for Web tests
+        if: matrix.suite == 'web'
+        uses: ./.github/actions/game-assets
       - name: Run tests
         run: ${{ matrix.command }}
 

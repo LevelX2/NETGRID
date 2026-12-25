@@ -224,7 +224,7 @@ function storeFile(store, hash) {
 function selectionPath(target, selection) {
   return path.join(target, selection.kind, selection.indexSha);
 }
-function assertRoots(root, store, target, packages) {
+export function assertCardAssetSyncRoots(root, store, target, packages) {
   root = directory(root);
   store = path.resolve(store);
   target = path.resolve(target);
@@ -290,7 +290,7 @@ async function verifyConsumer(selection, target, errors, decoded) {
   return dest;
 }
 export async function verifyCardAssets({ root, store, target, selection }) {
-  ({ store, target } = assertRoots(root, store, target));
+  ({ store, target } = assertCardAssetSyncRoots(root, store, target));
   const errors = [],
     decoded = new Set();
   for (const [hash, b] of selection.hashes)
@@ -318,8 +318,9 @@ export async function syncCardAssets({
   target,
   packages,
   selection,
+  provideArchive,
 }) {
-  ({ store, target } = assertRoots(root, store, target, packages));
+  ({ store, target } = assertCardAssetSyncRoots(root, store, target, packages));
   directory(path.join(store, "sha256"), true);
   directory(path.join(target, selection.kind), true);
   const missing = new Map(),
@@ -344,6 +345,10 @@ export async function syncCardAssets({
     const archive = selection.index.archives.find((a) => a.name === name);
     let stage;
     try {
+      // Only the explicit delivery preparation may supply an archive on
+      // demand. Warm content never calls this hook; the local sync CLI has
+      // no network path. The file is always reverified below.
+      if (provideArchive) await provideArchive(archive);
       const file = safeIn(directory(packages), name);
       const st = regular(file);
       if (st.size !== archive.byteSize) fail("archive_size:" + name);

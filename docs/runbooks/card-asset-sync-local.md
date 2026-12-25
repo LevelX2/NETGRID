@@ -1,5 +1,9 @@
 # Kartenbilder lokal synchronisieren und unabhängig prüfen (Schritt 5)
 
+Der gewöhnliche, versioniert gebundene [Bezug in Schritt 8a](card-asset-delivery.md)
+fordert nur fehlende Archive an. Die hier beschriebenen direkten
+Sync-/Verify-Aufrufe bleiben ausdrücklich lokal und netzfrei.
+
 Der ausdrückliche [anonyme Abruf fester Veröffentlichungskandidaten](card-asset-publication.md)
 ist ein separater vorbereiteter Schritt. Die lokale Offline-Prüfung bleibt
 ohne Netzaufruf möglich.

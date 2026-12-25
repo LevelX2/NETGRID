@@ -15,6 +15,7 @@
         "data/decks/standard-deck-catalog-1.0.0.json",
         "data/decks/standard-deck-curation-2026-07-18.json",
         "data/decks/standard-deck-guides-2.0.0.json",
+        "data/card-assets/delivery-selection.json",
         "data/scenarios/card-support-ai-supported-current.json"
       ]
     },

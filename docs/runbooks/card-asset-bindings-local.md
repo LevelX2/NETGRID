@@ -1,7 +1,10 @@
 # Kartenbildbindungen und Bestandsabgleich
 
-Windows prüft im Modus `verified` die tatsächlichen WebP-Dateien anhand von
-SHA-256 und Bytezahl. Die Bildpfade und die Auslieferung bleiben gleich.
+Der Windows-Release-Build verlangt im Modus `verified` zusätzlich eine explizit
+geprüfte Spielpaket-Auswahl (siehe [Auslieferung](card-asset-delivery.md)) und
+prüft deren WebP-Dateien anhand von SHA-256 und Bytezahl. Die folgenden
+Bestands- und Generatorwerkzeuge sind ein getrennter, rein lesender
+Quellbildabgleich; sie stellen keine Installer-Bildquelle bereit.
 Ein unbekannter oder fehlender Prüfmodus bricht die Auswahl ab.
 
 ## Inventar vor der Auslagerung
@@ -55,7 +58,7 @@ node --import tsx scripts/generate-card-asset-bindings.mjs --write
 corepack pnpm check:display-assets
 ```
 
-Im Modus `verified` arbeiten Generator und Windows-Auswahl ohne Git-Objekte.
+Im Modus `verified` arbeitet der Generator-Quellabgleich ohne Git-Objekte.
 Bei fehlenden oder widersprüchlichen Prüfsummen die Quelle untersuchen.
 Ein neuer fester Pfad braucht eine explizite Bindung. Der Generator ersetzt
 keine beschädigte Prüfsumme durch die gemessene.

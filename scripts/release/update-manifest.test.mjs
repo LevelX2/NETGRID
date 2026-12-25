@@ -182,6 +182,7 @@ test("package identity is verified from Linux and Windows build output", async (
       .filter(({ platform }) => platform === "windows")
       .map(async ({ filename }) => ({
         name: filename,
+        byteSize: (await readFile(join(packageDir, filename))).length,
         sha256: createHash("sha256")
           .update(await readFile(join(packageDir, filename)))
           .digest("hex"),

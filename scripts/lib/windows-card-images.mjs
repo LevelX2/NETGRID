@@ -2,6 +2,9 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   lstatSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
   mkdirSync,
   readFileSync,
   realpathSync,
@@ -13,6 +16,11 @@ import {
   collectCardAssetBindings,
   readVerifiedCardAsset,
 } from "./card-asset-bindings.mjs";
+import { readCardAssetWorkspace } from "./card-asset-workspace.mjs";
+import { readDeliverySelection } from "./card-asset-delivery-selection.mjs";
+import { resolveSelection } from "../sync-card-assets.mjs";
+import { isAssetPublicationHeader } from "./card-asset-publication-contract.mjs";
+import { assertLosslessGameWebp } from "./card-asset-image-validation.mjs";
 import { tsImport } from "tsx/esm/api";
 import { classifyPath } from "../check-release-product-boundary.mjs";
 
@@ -48,19 +56,144 @@ function committedImages(root) {
 
 // Use the same card and printing bindings as the web route. Never scan
 // personal data or ship the entire local-assets directory.
-export async function windowsCardImages(
-  policy,
-  outputRoot,
-  { root: assetRoot = root, bindingMode } = {},
-) {
-  const root = path.resolve(assetRoot);
+function bindingEntry(binding) {
+  return {
+    id: binding.catalogCardId,
+    printingId: binding.printingId,
+    language: binding.language === "identity" ? "en" : binding.language,
+    bindingLanguage: binding.language,
+    family: binding.family,
+    logicalPath: binding.logicalPath,
+    byteSize: binding.byteSize,
+    sha256: binding.sha256,
+  };
+}
+
+export function windowsManifestBinding(image) {
+  return {
+    catalogCardId: image.id,
+    printingId: image.printingId,
+    language: image.bindingLanguage,
+    family: image.family,
+    logicalPath: image.logicalPath,
+  };
+}
+
+function bindingMode(root, override) {
   const config = JSON.parse(
     readFileSync(path.join(root, "scripts/card-image-manifests.json"), "utf8"),
   );
-  const mode =
-    bindingMode === undefined ? config.windowsBindingMode : bindingMode;
+  const mode = override === undefined ? config.windowsBindingMode : override;
   if (mode !== "legacy" && mode !== "verified")
     throw new Error("windows_card_image_binding_mode_invalid:" + mode);
+  return mode;
+}
+
+export async function resolveWindowsCardImageSelection(
+  policy,
+  { root: assetRoot = root } = {},
+) {
+  const root = path.resolve(assetRoot);
+  if (bindingMode(root) !== "verified")
+    throw new Error("windows_card_image_verified_mode_required");
+  const workspace = readCardAssetWorkspace({ root });
+  const chosen = readDeliverySelection(root).game;
+  const selected = workspace.gameSelection;
+  if (
+    workspace.mode !== "packages" ||
+    !selected ||
+    selected.indexSha !== chosen.indexSha256 ||
+    selected.basis !== chosen.imageBasis ||
+    path.basename(selected.indexFile) !== chosen.indexName ||
+    lstatSync(selected.indexFile).size !== chosen.indexByteSize
+  )
+    throw new Error("windows_card_image_selection_mismatch");
+  const { bindings } = await collectCardAssetBindings({
+    root,
+    verifyFiles: false,
+    requireComplete: true,
+  });
+  const proof = resolveSelection({
+    indexFile: selected.indexFile,
+    indexSha: chosen.indexSha256,
+    basis: chosen.imageBasis,
+    kind: "game",
+    current: bindings,
+  });
+  if (
+    !isAssetPublicationHeader(proof.index, "game") ||
+    proof.index.releaseTag !== chosen.releaseTag
+  )
+    throw new Error("windows_card_image_publication_mismatch");
+  return { workspace, bindings, chosen };
+}
+
+export async function prepareWindowsCardImages(
+  policy,
+  outputRoot,
+  options = {},
+) {
+  const { workspace, bindings, chosen } =
+    await resolveWindowsCardImageSelection(policy, options);
+  const images = new Map();
+  let stage;
+  try {
+    if (outputRoot) {
+      const app = path.resolve(outputRoot, "app");
+      mkdirSync(app, { recursive: true });
+      if (realpathSync(app) !== app)
+        throw new Error("windows_card_image_output_invalid");
+      stage = mkdtempSync(path.join(app, ".netgrid-images-"));
+    }
+    let byteSize = 0;
+    for (const binding of bindings) {
+      const destination = imagePrefix + binding.logicalPath;
+      if (images.has(destination))
+        throw new Error(
+          "windows_card_image_binding_invalid:" + binding.logicalPath,
+        );
+      const { bytes } = workspace.resolveGameImage(binding);
+      assertLosslessGameWebp(bytes);
+      if (stage) {
+        const out = path.join(stage, binding.logicalPath);
+        mkdirSync(path.dirname(out), { recursive: true });
+        writeFileSync(out, bytes, { flag: "wx" });
+      }
+      images.set(destination, bindingEntry(binding));
+      byteSize += bytes.length;
+    }
+    if (!images.size) throw new Error("windows_card_images_empty");
+    if (stage) {
+      const destination = path.resolve(outputRoot, imagePrefix);
+      try {
+        lstatSync(destination);
+        throw new Error("windows_card_image_output_exists");
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+      renameSync(stage, destination);
+      stage = undefined;
+    }
+    return {
+      images,
+      selection: { ...chosen, bindings: images.size, byteSize },
+    };
+  } finally {
+    if (stage) rmSync(stage, { recursive: true, force: true });
+  }
+}
+
+export async function windowsCardImages(policy, outputRoot, options) {
+  return (await prepareWindowsCardImages(policy, outputRoot, options)).images;
+}
+
+// Read-only authoring comparison; never an installer image source.
+export async function windowsSourceInventory(
+  policy,
+  { root: assetRoot = root, bindingMode: modeOverride } = {},
+) {
+  const root = path.resolve(assetRoot);
+  const mode = bindingMode(root, modeOverride);
   if (mode === "verified") {
     const { bindings } = await collectCardAssetBindings({
       root,
@@ -69,22 +202,13 @@ export async function windowsCardImages(
     });
     const images = new Map();
     for (const binding of bindings) {
-      const bytes = readVerifiedCardAsset(root, binding, policy);
+      readVerifiedCardAsset(root, binding, policy);
       const destination = imagePrefix + binding.logicalPath;
       if (images.has(destination))
         throw new Error(
           "windows_card_image_binding_invalid:" + binding.sourcePath,
         );
-      if (outputRoot) {
-        const out = path.join(outputRoot, destination);
-        mkdirSync(path.dirname(out), { recursive: true });
-        writeFileSync(out, bytes, { flag: "wx" });
-      }
-      images.set(destination, {
-        id: binding.catalogCardId,
-        language: binding.language === "identity" ? "en" : binding.language,
-        sha256: binding.sha256,
-      });
+      images.set(destination, bindingEntry(binding));
     }
     if (!images.size) throw new Error("windows_card_images_empty");
     return images;
@@ -129,11 +253,6 @@ export async function windowsCardImages(
             .digest("hex") !== committed.get(file)
     )
       throw new Error("windows_card_image_hash_mismatch:" + file);
-    if (outputRoot) {
-      const out = path.join(outputRoot, destination);
-      mkdirSync(path.dirname(out), { recursive: true });
-      writeFileSync(out, bytes, { flag: "wx" });
-    }
     images.set(destination, { id: card.catalogCardId, language, sha256 });
   }
   for (const card of Object.values(createRuntimeCardsById())) {

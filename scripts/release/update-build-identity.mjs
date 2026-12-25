@@ -3,6 +3,7 @@ import { createReadStream } from "node:fs";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { checkWindowsReleaseAsset } from "../check-windows-release-asset-size.mjs";
 import { gitSourceMetadata, packageSpecs } from "./update-manifest.mjs";
 
 function requireFact(condition, code) {
@@ -71,6 +72,7 @@ export async function assertBuiltIdentity(
     const entry = meta.artifacts.find((item) => item?.name === filename);
     requireFact(
       files.includes(filename) &&
+        entry?.byteSize === checkWindowsReleaseAsset(join(dir, filename)) &&
         entry?.sha256 === (await hash(join(dir, filename))) &&
         sums.includes(`${entry.sha256}  ${filename}`),
       "update_build_windows_package_binding_invalid",

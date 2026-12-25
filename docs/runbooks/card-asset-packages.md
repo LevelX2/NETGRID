@@ -1,5 +1,11 @@
 # Lokale Kartenbildpakete (Entwurf)
 
+Für einen späteren Delta-Entwurf aus einem **veröffentlichten** alten
+Index sind dessen unabhängig bestätigter SHA-256 (`--previous-index-sha256`)
+und die lokal unveränderten zugehörigen Archive erforderlich. Die
+[gebundene Folgepublikation](card-asset-delivery.md#folgeveröffentlichung-je-bestand-nur-lokale-vorbereitung)
+behält ältere feste Quellen bei; nur neue Hashes erzeugen ZIPs.
+
 Der [separate Veröffentlichungsplan](card-asset-publication.md) übernimmt diese
 geprüften ZIP-Bytes unverändert; Draft-Bezugsorte bleiben lokale Platzhalter.
 

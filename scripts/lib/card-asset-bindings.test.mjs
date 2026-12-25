@@ -9,6 +9,8 @@ import {
   readFileSync,
   symlinkSync,
   existsSync,
+  copyFileSync,
+  readdirSync,
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -20,7 +22,12 @@ import {
   readVerifiedCardAsset,
 } from "./card-asset-bindings.mjs";
 import { browserDisplayAssetsSource } from "./browser-display-assets.mjs";
-import { windowsCardImages } from "./windows-card-images.mjs";
+import {
+  windowsCardImages,
+  windowsSourceInventory,
+  prepareWindowsCardImages,
+  windowsManifestBinding,
+} from "./windows-card-images.mjs";
 import { generateCardAssetBindings } from "../generate-card-asset-bindings.mjs";
 function chunk(type, data) {
   const body = Buffer.concat([Buffer.from(type), data]),
@@ -149,14 +156,14 @@ function fixture(t) {
   put("data/card-assets/localized/de/rendered/full/test_card.webp", bytes);
   return { root, put, json, policy, config, family, localized, update };
 }
-test("same real WebP content across different bound identities and languages remains four bindings, Windows verified mode needs no Git", async (t) => {
+test("same real WebP content across different bound identities and languages remains four bindings, verified authoring source inventory needs no Git", async (t) => {
   const f = fixture(t),
     result = await collectCardAssetBindings({ root: f.root });
   assert.equal(result.bindings.length, 4);
   assert.equal(new Set(result.bindings.map((b) => b.sha256)).size, 1);
   assert.equal(result.issues.length, 0);
   assert.equal(existsSync(path.join(f.root, ".git")), false);
-  const selected = await windowsCardImages(f.policy, undefined, {
+  const selected = await windowsSourceInventory(f.policy, {
     root: f.root,
   });
   assert.equal(selected.size, 4);
@@ -169,38 +176,25 @@ test("same real WebP content across different bound identities and languages rem
     selected.get("app/netgrid-images/de/rendered/full/test_card.webp").language,
     "de",
   );
-  const out = path.join(f.root, "output");
-  await windowsCardImages(f.policy, out, {
-    root: f.root,
-    bindingMode: "verified",
-  });
-  for (const [logical, entry] of selected) {
-    assert.equal(
-      createHash("sha256")
-        .update(readFileSync(path.join(out, logical)))
-        .digest("hex"),
-      entry.sha256,
-    );
-  }
 });
-test("missing, malformed and same-size swapped bytes cannot pass verified Windows selection", async (t) => {
+test("missing, malformed and same-size swapped bytes cannot pass verified authoring source inventory", async (t) => {
   const f = fixture(t);
   const result = await collectCardAssetBindings({ root: f.root });
   const binding = result.bindings.find((b) => b.language === "de");
   const file = path.join(f.root, binding.sourcePath);
   rmSync(file);
   await assert.rejects(
-    windowsCardImages(f.policy, undefined, { root: f.root }),
+    windowsSourceInventory(f.policy, { root: f.root }),
     /CARD_ASSET_FILE_MISSING/,
   );
   writeFileSync(file, Buffer.alloc(byteSize, 7));
   await assert.rejects(
-    windowsCardImages(f.policy, undefined, { root: f.root }),
+    windowsSourceInventory(f.policy, { root: f.root }),
     /CARD_ASSET_HASH_MISMATCH/,
   );
   writeFileSync(file, bytes.subarray(0, -1));
   await assert.rejects(
-    windowsCardImages(f.policy, undefined, { root: f.root }),
+    windowsSourceInventory(f.policy, { root: f.root }),
     /CARD_ASSET_SIZE_MISMATCH/,
   );
   writeFileSync(file, bytes);
@@ -230,7 +224,7 @@ test("missing, malformed and same-size swapped bytes cannot pass verified Window
     );
   }
   await assert.rejects(
-    windowsCardImages(f.policy, undefined, { root: f.root }),
+    windowsSourceInventory(f.policy, { root: f.root }),
     /CARD_ASSET_SOURCE_INVALID/,
   );
 });
@@ -263,7 +257,7 @@ test("duplicate identity, wrong card binding, stale activated projection and mis
   delete f.localized.cards[0].rendered.fullByteSize;
   f.update();
   await assert.rejects(
-    windowsCardImages(f.policy, undefined, { root: f.root }),
+    windowsSourceInventory(f.policy, { root: f.root }),
     /METADATA_MISSING/,
   );
 });
@@ -336,5 +330,188 @@ test("refresh cannot replace corrupt fixed-path declarations with observed bytes
   await assert.rejects(
     generateCardAssetBindings({ root: f.root, write: true }),
     /CARD_ASSET_METADATA_INVALID/,
+  );
+});
+
+test("Windows package delivery copies only pinned game bindings without source images and fails closed on corruption", async (t) => {
+  const f = fixture(t);
+  const external = mkdtempSync(
+    path.join(os.tmpdir(), "netgrid-windows-delivery-"),
+  );
+  t.after(() => rmSync(external, { recursive: true, force: true }));
+  // A real, small lossless WebP package and its prospective publication plan.
+  const { packageCardAssets } = await import("../package-card-assets.mjs");
+  const { prepareCardAssetPublication } =
+    await import("../prepare-card-asset-publication.mjs");
+  const { resolveSelection, syncCardAssets } =
+    await import("../sync-card-assets.mjs");
+  const { writeCardAssetWorkspaceConfig } =
+    await import("./card-asset-workspace.mjs");
+  const { assertWindowsReleaseAssetSize } =
+    await import("../check-windows-release-asset-size.mjs");
+  const basis = "a".repeat(40),
+    tag = "assets-game-fixture";
+  const inventory = await collectCardAssetBindings({ root: f.root });
+  const packages = path.join(external, "packages"),
+    published = path.join(external, "publication");
+  const draft = await packageCardAssets({
+    root: f.root,
+    basis,
+    tag: "draft-fixture",
+    out: packages,
+    inventory,
+    readAsset: readVerifiedCardAsset,
+  });
+  const plan = prepareCardAssetPublication({
+    root: f.root,
+    basis,
+    out: published,
+    game: {
+      releaseTag: tag,
+      indexFile: draft.indexFile,
+      indexSha: createHash("sha256")
+        .update(readFileSync(draft.indexFile))
+        .digest("hex"),
+      current: inventory.bindings,
+    },
+  });
+  const release = plan.releases[0],
+    indexFile = path.join(packages, release.index.name);
+  copyFileSync(path.join(published, release.index.name), indexFile);
+  for (const asset of release.assets)
+    copyFileSync(
+      path.join(packages, asset.sourceArchiveName),
+      path.join(packages, asset.name),
+    );
+  const game = {
+    repository: "LevelX2/NETGRID-Assets",
+    releaseTag: tag,
+    indexName: release.index.name,
+    indexByteSize: release.index.byteSize,
+    indexSha256: release.index.sha256,
+    imageBasis: basis,
+  };
+  f.json("data/card-assets/delivery-selection.json", {
+    schemaVersion: "netgrid-card-asset-delivery-selection-v1",
+    game,
+    production: {
+      ...game,
+      releaseTag: "assets-production-fixture",
+      indexName: "assets-production-fixture.index.json",
+    },
+  });
+  const target = path.join(f.root, "output", "selected"),
+    store = path.join(external, "store");
+  const binding = { indexFile, indexSha: game.indexSha256, basis, target };
+  const selection = resolveSelection({
+    ...binding,
+    kind: "game",
+    current: inventory.bindings,
+  });
+  await syncCardAssets({ root: f.root, store, target, packages, selection });
+  writeCardAssetWorkspaceConfig({
+    root: f.root,
+    mode: "packages",
+    profile: "web",
+    game: binding,
+  });
+  // No source WebP, production source, or network is needed for either build or audit.
+  for (const b of inventory.bindings) rmSync(path.join(f.root, b.sourcePath));
+  f.put("data/card-assets/synthetic/art/private.png", "not a game image");
+  const out = path.join(f.root, "output", "release");
+  const product = await prepareWindowsCardImages(f.policy, out, {
+    root: f.root,
+  });
+  assert.equal(product.images.size, 4);
+  assert.equal(product.selection.byteSize, 4 * byteSize);
+  assert.equal(product.selection.indexSha256, game.indexSha256);
+  assert.deepEqual(
+    [...product.images],
+    [...(await windowsCardImages(f.policy, undefined, { root: f.root }))],
+  );
+  for (const [file, entry] of product.images) {
+    assert.equal(entry.byteSize, byteSize);
+    assert.deepEqual(readFileSync(path.join(out, file)), bytes);
+    assert.equal(windowsManifestBinding(entry).printingId, entry.printingId);
+  }
+  assert.deepEqual(
+    readdirSync(path.join(out, "app", "netgrid-images")).sort(),
+    ["de", "generated-identities", "generated-synthetic"],
+  );
+  const one = inventory.bindings.find((b) => b.language === "de");
+  const file = path.join(target, "game", game.indexSha256, one.logicalPath);
+  // A correct Git source must not rescue a missing/corrupt selected file.
+  f.put(one.sourcePath, bytes);
+  rmSync(file);
+  const failedOut = path.join(f.root, "output", "failed");
+  await assert.rejects(
+    prepareWindowsCardImages(f.policy, failedOut, { root: f.root }),
+  );
+  assert.equal(
+    existsSync(path.join(failedOut, "app", "netgrid-images")),
+    false,
+  );
+  writeFileSync(file, Buffer.alloc(byteSize, 7));
+  await assert.rejects(
+    prepareWindowsCardImages(f.policy, failedOut, { root: f.root }),
+  );
+  assert.equal(
+    existsSync(path.join(failedOut, "app", "netgrid-images")),
+    false,
+  );
+  writeFileSync(file, bytes);
+  f.json("data/card-assets/delivery-selection.json", {
+    schemaVersion: "netgrid-card-asset-delivery-selection-v1",
+    game: { ...game, indexSha256: "b".repeat(64) },
+    production: {
+      ...game,
+      releaseTag: "assets-production-fixture",
+      indexName: "assets-production-fixture.index.json",
+    },
+  });
+  await assert.rejects(
+    windowsCardImages(f.policy, undefined, { root: f.root }),
+    /selection_mismatch/,
+  );
+  writeCardAssetWorkspaceConfig({ root: f.root, mode: "git", profile: "web" });
+  await assert.rejects(
+    windowsCardImages(f.policy, undefined, { root: f.root }),
+    /selection_mismatch/,
+  );
+  assert.doesNotThrow(() => assertWindowsReleaseAssetSize(2 ** 31 - 1));
+  assert.throws(() => assertWindowsReleaseAssetSize(2 ** 31), /size_invalid/);
+  assert.throws(() => assertWindowsReleaseAssetSize(0), /size_invalid/);
+});
+
+test("Windows HTTP smoke independently rejects an incorrect full-card body", async (t) => {
+  const { verifyWindowsCardImages } =
+    await import("./verify-windows-card-images.mjs");
+  const file = "app/netgrid-images/de/rendered/full/test_card.webp";
+  const images = new Map([[file, { id: 1, language: "de", sha256, byteSize }]]);
+  const original = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = original;
+  });
+  const urls = [];
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    return new Response(bytes, { headers: { "content-type": "image/webp" } });
+  };
+  assert.deepEqual(
+    await verifyWindowsCardImages("http://offline.invalid", images),
+    { checked: 1, previews: 2 },
+  );
+  assert.ok(
+    urls.every(
+      (url) => url.includes("skin=de") && url.includes("source=netgrid"),
+    ),
+  );
+  const wrong = Buffer.from(bytes);
+  wrong[wrong.length - 1] ^= 1;
+  globalThis.fetch = async () =>
+    new Response(wrong, { headers: { "content-type": "image/webp" } });
+  await assert.rejects(
+    verifyWindowsCardImages("http://offline.invalid", images),
+    /content_mismatch/,
   );
 });

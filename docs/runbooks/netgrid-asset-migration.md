@@ -431,6 +431,10 @@ Pfade beziehen. Kein ungeprüfter Stand wird in das Software-Manifest
 
 ### 8. Auslieferungswege umstellen
 
+Etappe 8a: [gemeinsame versionierte Bildbindung, inkrementeller Bezug und CI](card-asset-delivery.md).
+Quellen und gezielte synthetische Prüfungen vorbereitet; lokale Abnahme
+und die Plattformetappen 8b/8c folgen getrennt. Keine neue Veröffentlichung.
+
 1. **CI.** [CI](../../.github/workflows/ci.yml),
    [Nachtlauf](../../.github/workflows/nightly.yml) und
    [Paketbau](../../.github/workflows/netgrid-update-packages.yml)
