@@ -14,6 +14,7 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 import {
   packageCardAssets,
@@ -826,7 +827,7 @@ globalThis.fetch=async (url,options)=>{
         process.execPath,
         [
           "--import",
-          preload,
+          pathToFileURL(preload).href,
           command,
           "--root",
           f.root,

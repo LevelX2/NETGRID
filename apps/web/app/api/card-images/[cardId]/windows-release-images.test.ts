@@ -124,15 +124,16 @@ afterEach(async () => {
 
 describe("simulated installed Windows image layout, offline", () => {
   it("serves installed DE/EN/FR editions, fixed German path and both identities without package cache", async () => {
-    const card = fullCardImageCollections
-      .flatMap(({ data }) => data.cards)
-      .find((c) => c.cardId === 622)! as {
+    type Edition = { file: string; sha256: string; byteSize: number };
+    const cards: {
       cardId: number;
       printingId: string;
-    } & Record<
-      "de" | "en" | "fr",
-      { file: string; sha256: string; byteSize: number }
-    >;
+      en: Edition;
+      de?: Edition;
+      fr: Edition;
+    }[] = fullCardImageCollections.flatMap(({ data }) => data.cards);
+    const card = cards.find((c) => c.cardId === 622);
+    if (!card) throw Error("Windows image fixture card is missing");
     const cases: {
       id: number;
       lang: "de" | "en" | "fr";
@@ -146,6 +147,8 @@ describe("simulated installed Windows image layout, offline", () => {
     ] as const) {
       const edition = card[lang],
         bytes = await color(background);
+      if (!edition)
+        throw Error("Windows image fixture edition is missing: " + lang);
       const file =
         path.posix.dirname(edition.file) +
         `/${card.printingId}-${lang}-${sha(bytes).slice(0, 16)}.webp`;
