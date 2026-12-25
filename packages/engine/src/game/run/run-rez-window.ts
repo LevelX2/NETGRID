@@ -522,6 +522,7 @@ export function corpRunRootRezActionsAvailable(
   host: RunRezWindowHost,
 ): boolean {
   return (
+    holdsEmptyWindows(host.state, "corp") ||
     buildCorpRunRootRezActions(host).length > 0 ||
     host.callbacks.corpDuringRunCardImplementationLegalActions().length > 0
   );
@@ -535,6 +536,7 @@ export function isCorpRunRootRezWindowOpen(host: RunRezWindowHost): boolean {
     if (run.fortPassWindowPassedKeys?.includes(corpRunFortPassWindowKey(run)))
       return false;
     return (
+      holdsEmptyWindows(host.state, "corp") ||
       buildRegisteredRunWindowActions(
         host.fortPass,
         run,
@@ -1208,3 +1210,4 @@ function mustRun(state: GameState): ActiveRun {
   if (!state.run) throw new Error("Es läuft kein Run.");
   return state.run;
 }
+import { holdsEmptyWindows } from "../window-hold";

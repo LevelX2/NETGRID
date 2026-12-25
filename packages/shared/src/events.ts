@@ -511,6 +511,8 @@ export type AiPublicEvent = Omit<PublicGameEvent, "historyRevision">;
  * hidden card, so it stays with the Engine, storage and replay checks. */
 export type GameEvent = PublicGameEvent & {
   stateHashAfter: StateHash;
+  /** Engine/storage only. Neither player receives the other controller's policy. */
+  reinforcedWindowHold?: Partial<Record<Side, boolean>>;
   // Persisted/local replay input is validated structurally at the replay edge;
   // malformed stored data must remain representable so it can be rejected.
   privatePayload?: Partial<Record<Side, Record<string, unknown>>>;

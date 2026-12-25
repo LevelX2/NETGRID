@@ -728,6 +728,8 @@ export type ApiAiFailureNotice = {
 };
 
 export type ApiServerMessage =
+  | { type: "window_hold_updated"; payload: { matchId: string; side: Side; mode: import("./window-hold").WindowHoldMode } }
+  | { type: "window_hold_rejected"; payload: ApiUserErrorPayload }
   | { type: "account_ready"; payload: { serverTime: string; readyId: string } }
   | { type: "account_resume_probe"; payload: { nonce: string; matchId: string } }
   | { type: "account_match_resumed"; payload: ApiJoinMatchResponse & { resumedBy: Side } }

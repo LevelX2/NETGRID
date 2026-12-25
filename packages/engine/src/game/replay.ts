@@ -203,7 +203,7 @@ export function buildReplayEvents(
       );
       break;
     }
-    const result = applyReplayAction(host, current, action);
+    const result = applyReplayAction(host, current, action, event.reinforcedWindowHold);
     if (!result) {
       rejectEvent(
         event,
@@ -270,8 +270,12 @@ function applyReplayAction(
   { actions }: ReplayHost,
   state: GameState,
   action: ReplayableEngineAction,
+  reinforcedWindowHold?: GameState["reinforcedWindowHold"],
 ): EngineResult | undefined {
-  if (!("kind" in action)) return actions.applyAction(state, action, replayActionOptions);
+  const options = reinforcedWindowHold === undefined
+    ? replayActionOptions
+    : { ...replayActionOptions, reinforcedWindowHold };
+  if (!("kind" in action)) return actions.applyAction(state, action, options);
   switch (action.kind) {
     case "engine_randomized_ice_install_selection":
       return actions.applyRandomizedIceInstallSelection?.(state, action, replayActionOptions);

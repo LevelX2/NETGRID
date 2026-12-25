@@ -25,6 +25,7 @@ type AutomaticActions = {
   connection: ConnectionState;
   corpRunAutoPassKey: string | null;
   gameplaySettingsLoaded: boolean;
+  reinforcedWindowHoldEnabled?: boolean;
   autoCorpMandatoryDrawEnabled: boolean;
   autoEndTurnEnabled: boolean;
   autoDiscardEnabled: boolean;
@@ -62,7 +63,7 @@ export function submitAutomaticAction(
   const { legalActions, run } = view;
   if (view.winner || view.side !== session.side) return;
   const pass =
-    run && input.corpRunAutoPassKey === session.matchId + ":" + run.runId
+    !input.reinforcedWindowHoldEnabled && run && input.corpRunAutoPassKey === session.matchId + ":" + run.runId
       ? automaticCorpRunPassAction(view, legalActions, session.side)
       : undefined;
   if (!pass && !input.gameplaySettingsLoaded) return;

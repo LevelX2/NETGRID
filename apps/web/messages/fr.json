@@ -2489,7 +2489,14 @@
       "float": "Détacher la fenêtre d’actions",
       "floatHelp": "Déplacez librement la fenêtre sur le plateau de jeu.",
       "move": "Déplacer la fenêtre d'action",
-      "holdHelp": "Faites une pause à votre prochaine fenêtre de capacité de paiement légale ou de rez-de-chaussée. Reste actif jusqu'à ce que vous l'éteigniez.",
+      "windowHoldCurrent": "Arrêt des fenêtres : {mode}. Cliquez pour le niveau suivant.",
+      "windowHoldMode": { "off": "Désactivé", "normal": "Normal", "reinforced": "Renforcé" },
+      "windowHoldHelp": {
+        "off": "Arrêt désactivé : le jeu continue normalement. Les fenêtres sans action disponible sont ignorées automatiquement. Cliquez : Normal.",
+        "normal": "Normal : arrêter la progression automatique de l’IA. Seules les fenêtres existantes restent ouvertes ; cela ne masque pas les réactions cachées disponibles. Cliquez : Renforcé.",
+        "reinforced": "Renforcé : confirmer aussi les fenêtres de réaction protégées sans autre action. Le passage automatique pour ce piratage est désactivé. Cliquez : Désactivé."
+      },
+      "holdHelp": "Trois niveaux : Désactivé, Normal et Renforcé.",
       "holdOff": "Désactivez le blocage des vitres",
       "holdOn": "Activer le maintien de la fenêtre",
       "cost": "Coût : {cost}",
@@ -3142,6 +3149,7 @@
       "autoPassActive": "Passe automatique actif pour cette course",
       "stop": "Arrêter",
       "autoPassRest": "Passer automatiquement le reste du piratage",
+      "autoPassBlockedByWindowHold": "Désactivé avec l’arrêt renforcé : confirmez explicitement chaque fenêtre protégée.",
       "creditCount": "{count, plural, one {# crédit} other {# crédits}}",
       "credits": "Crédits",
       "ambushOwn": "Vous décidez maintenant si vous devez payer {amount} pour l'embuscade d'accès.",

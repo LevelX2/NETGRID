@@ -41,6 +41,7 @@ type PendingAction = {
 export function openMatchConnection(
   options: {
     session: SessionInfo;
+    windowHoldMode?: import("@netgrid/shared").WindowHoldMode;
     reconnecting: boolean;
     onMessage(message: ApiServerMessage): void;
     setConnection(connection: ConnectionState): void;
@@ -183,6 +184,7 @@ export function openMatchConnection(
           side: session.side,
           sessionToken: session.sessionToken,
           stateDeltaVersion: 1,
+          ...(options.windowHoldMode ? { windowHoldMode: options.windowHoldMode } : {}),
         },
       }),
     );

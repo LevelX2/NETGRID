@@ -502,11 +502,11 @@ export function enterAccessFromSuccessfulRun(
     run.attackedServerId;
   if (
     !run.hiddenRunnerResourceAccessStartWindowClosed &&
-    host.access.hasHiddenResourceAccessStartActions(
+    (holdsEmptyWindows(host.state, "runner") || host.access.hasHiddenResourceAccessStartActions(
       run,
       accessServerId,
       legalAction,
-    )
+    ))
   ) {
     host.state.run = {
       ...run,
@@ -818,6 +818,7 @@ export function successfulRunInterventionSourceIds(
     .filter((cardId) => {
       const kind = host.run.successfulRunInterventionKindForSource(cardId);
       if (!kind) return false;
+      if (holdsEmptyWindows(host.state, "corp")) return true;
       return interventionIceIds(host, cardId).some(
         (hqIceId) =>
           host.state.corp.credits >=
@@ -842,7 +843,7 @@ export function startSuccessfulRunInterventionChoice(
       cost: host.run.successfulRunInterventionCost(kind, server.id, cardId),
     }))
     .filter(({ cost }) => host.state.corp.credits >= cost);
-  if (hqIceOptions.length === 0) return false;
+  if (hqIceOptions.length === 0 && !holdsEmptyWindows(host.state, "corp")) return false;
   const definition = host.cards.definitionFor(sourceCardId);
   host.state.pendingChoice = {
     choiceId: `p3_54_delayed_success_${host.state.stateVersion + 1}`,
@@ -1861,3 +1862,4 @@ function resolveSuccessfulRunCreditGainReplacementChoice(
   };
   host.run.finishRun(true, legalAction);
 }
+import { holdsEmptyWindows } from "../window-hold";

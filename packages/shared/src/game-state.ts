@@ -71,6 +71,8 @@ import type { TraceState } from "./trace-state";
 import type { ArchiveServiceState } from "./archive-service";
 
 export type GameState = {
+  /** Private execution policy captured at the preceding real action. */
+  reinforcedWindowHold?: Partial<Record<Side, boolean>>;
   archiveService?: ArchiveServiceState;
   pendingCorpIceRedistribution?: {
     sourceId: CardInstanceId;

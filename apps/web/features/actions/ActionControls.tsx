@@ -24,6 +24,7 @@ import type { LegalAction } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
 import { CreditAmount, CreditText } from "../credits/CreditAmount";
 import type { ActionPanelMode } from "../settings/settings-model";
+import { useWindowHoldControls } from "../settings/WindowHoldControls";
 import {
   actionConsumesClick,
   actionCostChips,
@@ -138,8 +139,10 @@ export function PriorityWindowHoldToggle({
 }) {
   const t = useTranslations("Actions.controls");
   const [tooltipStyle, setTooltipStyle] = useState<CSSProperties | null>(null);
-  const tooltipText = t("holdHelp");
-  const label = enabled ? t("holdOff") : t("holdOn");
+  const controls = useWindowHoldControls();
+  const mode = controls?.mode ?? (enabled ? "normal" : "off");
+  const tooltipText = t(`windowHoldHelp.${mode}`);
+  const label = t("windowHoldCurrent", { mode: t(`windowHoldMode.${mode}`) });
   const showTooltip = (element: HTMLElement) => {
     const rect = element.getBoundingClientRect();
     const margin = 10;
@@ -172,17 +175,21 @@ export function PriorityWindowHoldToggle({
   return (
     <>
       <button
-        className={`priorityHoldToggle ${enabled ? "active" : ""}`}
+        className={`priorityHoldToggle ${mode !== "off" ? "active" : ""}`}
         type="button"
         aria-label={label}
-        aria-pressed={enabled}
-        onClick={() => onToggle(!enabled)}
+        aria-pressed={mode !== "off"}
+        data-window-hold-mode={mode}
+        onClick={() => controls
+          ? controls.setMode(mode === "off" ? "normal" : mode === "normal" ? "reinforced" : "off")
+          : onToggle(!enabled)}
         onPointerEnter={(event) => showTooltip(event.currentTarget)}
         onPointerLeave={() => setTooltipStyle(null)}
         onFocus={(event) => showTooltip(event.currentTarget)}
         onBlur={() => setTooltipStyle(null)}
       >
         <Pause size={15} />
+        {mode !== "off" && <span aria-hidden="true">{mode === "reinforced" ? "Ⅱ" : "Ⅰ"}</span>}
       </button>
       {tooltip}
     </>

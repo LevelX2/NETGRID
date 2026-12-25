@@ -528,7 +528,8 @@ export function enterRunStartApproach(
       approachedIceId,
       legalAction,
     );
-  } else if (host.run.startRunIceRepositionActionsAvailable()) {
+  } else if (holdsEmptyWindows(state, "corp") || host.run.startRunIceRepositionActionsAvailable()) {
+    run.startOfRunIceRepositionOpen = true;
     state.activeSide = "corp";
     return;
   } else if (openServerMovementWindowBeforeAccess(host, server.id)) {
@@ -589,3 +590,4 @@ function mustArrayValue<T>(values: T[], index: number, message: string): T {
   if (value === undefined) throw new Error(message);
   return value;
 }
+import { holdsEmptyWindows } from "../window-hold";

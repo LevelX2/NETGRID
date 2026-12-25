@@ -2489,7 +2489,14 @@
       "float": "Float action window",
       "floatHelp": "Move the window anywhere over the board.",
       "move": "Move action window",
-      "holdHelp": "Pause at your next legal paid-ability or rez window. Remains active until you turn it off.",
+      "windowHoldCurrent": "Window hold: {mode}. Click for the next level.",
+      "windowHoldMode": { "off": "Off", "normal": "Normal", "reinforced": "Reinforced" },
+      "windowHoldHelp": {
+        "off": "Window hold off: Play proceeds as usual. Windows without an available action are skipped automatically. Click: Normal.",
+        "normal": "Normal: Stop automatic AI advancement. Only existing windows are held; this does not conceal whether a hidden response is available. Click: Reinforced.",
+        "reinforced": "Reinforced: Also explicitly pass or continue in protected response windows without another action. Auto-pass for this run is disabled. Click: Off."
+      },
+      "holdHelp": "Three window hold levels: Off, Normal and Reinforced.",
       "holdOff": "Turn window hold off",
       "holdOn": "Turn window hold on",
       "cost": "Cost: {cost}",
@@ -3142,6 +3149,7 @@
       "autoPassActive": "Auto-pass active for this run",
       "stop": "Stop",
       "autoPassRest": "Auto-pass the rest of the run",
+      "autoPassBlockedByWindowHold": "Disabled during reinforced window hold: confirm each protected window explicitly.",
       "creditCount": "{count, plural, one {# credit} other {# credits}}",
       "credits": "Credits",
       "ambushOwn": "You now decide whether to pay {amount} for the access ambush.",

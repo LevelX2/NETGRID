@@ -5,6 +5,7 @@ import {
   type IceOverlap,
 } from "../game-board/ice-overlap";
 import { useState } from "react";
+import { isWindowHoldMode, type WindowHoldMode } from "@netgrid/shared";
 import { DEFAULT_ACTION_PANEL_MODE } from "../../lib/player-defaults";
 import { useCanViewAiDiagnostics } from "./ProfilePreferences";
 import {
@@ -35,7 +36,7 @@ export const DEFAULT_GAMEPLAY_PREFERENCES = {
   autoEndTurnEnabled: true,
   autoCorpMandatoryDrawEnabled: true,
   autoDiscardEnabled: true,
-  priorityWindowHoldEnabled: false,
+  windowHoldMode: "off" as WindowHoldMode,
   topbarStickyEnabled: true,
   cyberspaceBackgroundEnabled: true,
   resourceStripMode: "auto" as ResourceStripMode,
@@ -55,7 +56,6 @@ export function parseGameplayPreferences(raw: string) {
     "autoEndTurnEnabled",
     "autoCorpMandatoryDrawEnabled",
     "autoDiscardEnabled",
-    "priorityWindowHoldEnabled",
     "topbarStickyEnabled",
     "cyberspaceBackgroundEnabled",
     "fortColumns",
@@ -65,6 +65,8 @@ export function parseGameplayPreferences(raw: string) {
   ] as const) {
     if (typeof parsed[key] === "boolean") preferences[key] = parsed[key];
   }
+  if (isWindowHoldMode(parsed.windowHoldMode))
+    preferences.windowHoldMode = parsed.windowHoldMode;
   preferences.resourceStripMode = normalizeResourceStripMode(
     parsed.resourceStripMode,
   );
@@ -139,7 +141,10 @@ export function useGameplayPreferences() {
     setAiDecisionDebugOverlayEnabled: debug.setValue,
     setExposedCardHighlightEnabled: setters.exposedCardHighlightEnabled,
     setPlayableHandHighlightEnabled: setters.playableHandHighlightEnabled,
-    setPriorityWindowHoldEnabled: setters.priorityWindowHoldEnabled,
+    priorityWindowHoldEnabled: preferences.value.windowHoldMode !== "off",
+    setWindowHoldMode: setters.windowHoldMode,
+    setPriorityWindowHoldEnabled: (enabled: boolean) =>
+      setters.windowHoldMode(enabled ? "normal" : "off"),
     actionPanelOverlayPosition: actionPanelPosition.value,
     setActionPanelOverlayPosition: actionPanelPosition.setValue,
     aiDecisionDebugOverlayPosition: debugPosition.value,
