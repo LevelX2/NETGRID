@@ -356,6 +356,29 @@ Passwort für die NETGRID-Verwaltung; der First-Run-Dialog fordert ein neues
 NETGRID-Passwort an, nicht das Windows-Passwort.
 Das Setup übergibt ausschließlich nicht geheime, validierte MSI-Eigenschaften.
 
+Bei vorhandenen Daten im EXE-Setup „Benutzerdefinierte Installation“ wählen
+und den bisherigen Datenordner beibehalten. Unter „Betriebsart“ lässt sich
+zwischen „Nur dieser Rechner“ und „Privates Netzwerk“ wechseln. Bei
+„Vorhandene Einstellungen verwenden“ gilt wieder die gespeicherte Betriebsart.
+Der Wechsel erhält Ports, Profile, Spiele und Passwörter. Er erfolgt nach
+erfolgreicher Installation und vor dem ersten Start. Bei einer Fehlermeldung
+zum Wechsel die gemeldete Ursache beheben und das Setup erneut öffnen.
+
+Die gezielten Prüfungen verwenden temporäre Dateien, unsichtbare Dialoge und
+eine simulierte Sammlung von Firewallregeln. Sie starten keine Installation.
+
+```powershell
+dotnet run --project tests/windows/Netgrid.SetupHost.Tests -c Release -- --check-existing-setup
+dotnet run --project tests/windows/Netgrid.SetupHost.Tests -c Release -- --check-installation-worker
+```
+
+Zur nativen Abnahme in einer isolierten Windows-Umgebung den Wechsel mit
+behaltenem Datenordner nach Deinstallation und mit registrierter Installation
+prüfen. Nach jedem Wechsel die Betriebsart im erneut geöffneten Setup, die
+unveränderten Spielports, die beiden privaten Regeln beziehungsweise deren
+Entfernung und die tatsächliche Erreichbarkeit von einem zweiten Gerät prüfen.
+Maintenance und Launcher-Health müssen ausschließlich lokal erreichbar bleiben.
+
 Private-LAN-Installationen benötigen eine erkannte private IPv4-Adresse. Die
 Spielports werden ausschließlich im Windows-Netzwerkprofil „Privat“ geöffnet;
 Maintenance und Launcher-Health bleiben Loopback-only. Der Standard ist lokal,

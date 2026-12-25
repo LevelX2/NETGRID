@@ -11,6 +11,11 @@ if (args is ["--check-existing-setup"])
     Console.WriteLine($"EXISTING_SETUP_TESTS_OK checks={ExistingSetupTests.Run(assembly)} installationStarted=false visibleWindows=0");
     return;
 }
+if (args is ["--check-installation-worker"])
+{
+    Console.WriteLine($"INSTALLATION_WORKER_TESTS_OK checks={InstallationWorkerTests.Run(assembly)} installationStarted=false");
+    return;
+}
 if (args is ["--check-msi-source-name"])
 {
     Console.WriteLine($"MSI_SOURCE_NAME_TESTS_OK checks={MsiSourceNameTests.Run(assembly)} installationStarted=false windowsCreated=0");
@@ -78,6 +83,7 @@ foreach (var language in new[] { "de", "en", "fr" })
         object[] arguments = code switch
         {
             "msi_failed" => [1603, @"C:\Test\installer.log"],
+            "network_change_failed" => [catalog[language]["setup.failure.network_write_failed"]],
             "install_worker_failed" => [3, 1603, @"C:\Windows\Temp\NETGRID-install-test\install.log"],
             "install_channel_failed" => [@"C:\Windows\Temp\NETGRID-install-test\install.log"],
             "uninstall_failed" => [1603],

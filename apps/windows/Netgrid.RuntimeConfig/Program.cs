@@ -419,11 +419,6 @@ internal static class Program
         }
     }
 
-    private sealed class RuntimeConfigException(string code, string message) : Exception(message)
-    {
-        public string Code { get; } = code;
-    }
-
     private sealed record InitializationResult(
         string DataRoot,
         bool PreservedExistingConfiguration,
@@ -437,12 +432,9 @@ internal static class Program
         int ServerPort,
         string RetentionDays,
         string AccountAccessMode
-    )
+    ) : InstallationNetwork(DeploymentProfile, LanAddress, WebPort, ServerPort)
     {
         private static readonly HashSet<string> RetentionValues = ["7", "30", "90", "180", "365", "never"];
-
-        public bool IsPrivateLan => DeploymentProfile == "private_lan";
-        public string PublicHost => IsPrivateLan ? LanAddress! : "127.0.0.1";
 
         public static NetworkSettings FromCommand(CommandLine command)
         {
@@ -622,32 +614,11 @@ internal static class Program
                 throw new RuntimeConfigException("runtime_template_data_root_missing", "Die Runtimevorlage enthält keinen Datenpfad.");
             }
             var lines = template.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
-            var publicHost = network.PublicHost;
-            var loopbackWeb = $"http://127.0.0.1:{network.WebPort}";
-            var loopbackServer = $"http://127.0.0.1:{network.ServerPort}";
-            var publicWeb = $"http://{publicHost}:{network.WebPort}";
-            var publicServer = $"http://{publicHost}:{network.ServerPort}";
-            var assignments = new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["NETGRID_DATA_ROOT"] = $"\"{dataRoot}\"",
-                ["NETGRID_SERVER_HOST"] = network.IsPrivateLan ? "0.0.0.0" : "127.0.0.1",
-                ["NETGRID_SERVER_PORT"] = network.ServerPort.ToString(),
-                ["HOSTNAME"] = network.IsPrivateLan ? "0.0.0.0" : "127.0.0.1",
-                ["PORT"] = network.WebPort.ToString(),
-                ["NETGRID_DEPLOYMENT_PROFILE"] = network.DeploymentProfile,
-                ["NETGRID_ACCOUNT_ACCESS_MODE"] = network.AccountAccessMode,
-                ["NETGRID_WEB_BASE_URL"] = publicWeb,
-                ["NETGRID_SERVER_BASE_URL"] = publicServer,
-                ["NETGRID_ALLOWED_ORIGINS"] = network.IsPrivateLan ? $"{publicWeb},{loopbackWeb}" : loopbackWeb,
-                ["NEXT_PUBLIC_NETGRID_SERVER_URL"] = publicServer,
-                ["NETGRID_LAUNCHER_WEB_URL"] = loopbackWeb,
-                ["NETGRID_LAUNCHER_SERVER_URL"] = loopbackServer,
-                ["NETGRID_TOKEN_SALT"] = secret,
-                ["NETGRID_RATE_LIMIT_PROFILE"] = network.IsPrivateLan ? "private_internet" : "local",
-                ["NETGRID_MAINTENANCE_BASE_URL"] = loopbackWeb,
-                ["NETGRID_MAINTENANCE_ALLOWED_ORIGINS"] = loopbackWeb,
-                ["NETGRID_INITIAL_CLEANUP_RETENTION_DAYS"] = network.RetentionDays,
-            };
+            var assignments = network.Assignments();
+            assignments.Add("NETGRID_DATA_ROOT", $"\"{dataRoot}\"");
+            assignments.Add("NETGRID_ACCOUNT_ACCESS_MODE", network.AccountAccessMode);
+            assignments.Add("NETGRID_TOKEN_SALT", secret);
+            assignments.Add("NETGRID_INITIAL_CLEANUP_RETENTION_DAYS", network.RetentionDays);
             foreach (var (name, value) in assignments)
             {
                 var indexes = lines.Select((line, index) => (line, index))
@@ -735,69 +706,5 @@ internal static class Program
             }
         }
         return values;
-    }
-
-    private static class FirewallConfigurator
-    {
-        private const int PrivateProfile = 2;
-        private const int InboundDirection = 1;
-        private const int AllowAction = 1;
-        private const int TcpProtocol = 6;
-        private static readonly string[] RuleNames = ["NETGRID Web (Private)", "NETGRID Server (Private)"];
-
-        public static void Apply(NetworkSettings network, string programRoot)
-        {
-            RemoveRules();
-            if (!network.IsPrivateLan) return;
-            var nodePath = Path.Combine(programRoot, "runtime", "node", "node.exe");
-            if (!File.Exists(nodePath))
-            {
-                throw new RuntimeConfigException("firewall_program_missing", "Die installierte Node-Laufzeit für die Firewallregel fehlt.");
-            }
-            AddRule(RuleNames[0], nodePath, network.WebPort);
-            AddRule(RuleNames[1], nodePath, network.ServerPort);
-        }
-
-        public static void RemoveRules()
-        {
-            dynamic policy = CreateCom("HNetCfg.FwPolicy2", "firewall_policy_unavailable");
-            foreach (var name in RuleNames)
-            {
-                var exists = false;
-                foreach (dynamic rule in policy.Rules)
-                {
-                    if (string.Equals((string)rule.Name, name, StringComparison.Ordinal))
-                    {
-                        exists = true;
-                        break;
-                    }
-                }
-                if (exists) policy.Rules.Remove(name);
-            }
-        }
-
-        private static void AddRule(string name, string applicationPath, int port)
-        {
-            dynamic policy = CreateCom("HNetCfg.FwPolicy2", "firewall_policy_unavailable");
-            dynamic rule = CreateCom("HNetCfg.FWRule", "firewall_rule_unavailable");
-            rule.Name = name;
-            rule.Description = "Erlaubt NETGRID ausschließlich in privaten Windows-Netzwerken.";
-            rule.ApplicationName = applicationPath;
-            rule.Protocol = TcpProtocol;
-            rule.LocalPorts = port.ToString();
-            rule.Direction = InboundDirection;
-            rule.Profiles = PrivateProfile;
-            rule.Action = AllowAction;
-            rule.Enabled = true;
-            policy.Rules.Add(rule);
-        }
-
-        private static dynamic CreateCom(string programId, string code)
-        {
-            var type = Type.GetTypeFromProgID(programId)
-                ?? throw new RuntimeConfigException(code, "Die Windows-Firewallverwaltung ist nicht verfügbar.");
-            return Activator.CreateInstance(type)
-                ?? throw new RuntimeConfigException(code, "Die Windows-Firewallverwaltung konnte nicht geöffnet werden.");
-        }
     }
 }
