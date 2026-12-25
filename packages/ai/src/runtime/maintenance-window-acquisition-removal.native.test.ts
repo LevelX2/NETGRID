@@ -13,10 +13,11 @@ import {
   runnerDeck,
   corpDeck,
 } from "../../../../tests/cards/acquisition-removal/fixture";
-import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import { applyAction, getLegalActions, hashState, replayEvents } from "@netgrid/engine";
 import { moveCorpCardToHq } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { AiDecision, DeckDefinition, GameState } from "@netgrid/shared";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -357,7 +358,14 @@ describe("normal acquisition/removal plan adoption", () => {
       expect(chosen.payload?.runnerPublicZoneMode).toBe(
         eligible ? "trash_resource" : "look_grip",
       );
-      if (eligible) expect(chosen.payload?.targetCardId).toBe(target);
+      if (eligible) {
+        expect(state.cardInstances[target]!.definitionId).toBe(resourceDefinitionId);
+        expect(chosen.payload?.targetCardId).toBe(publicInstallationOf(state, target));
+        const native = getLegalActions(state, "corp").find(
+          (a) => a.source === source && a.payload?.runnerPublicZoneMode === "trash_resource" && a.payload?.targetCardId === target,
+        );
+        expect(native?.actionId).toBe(chosen.actionId);
+      }
       if (resourceDefinitionId === 191)
         expect(JSON.stringify(input(state).playerView.opponent)).not.toContain(
           "Chiba Bank Account",

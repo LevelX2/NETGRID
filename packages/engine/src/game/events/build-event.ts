@@ -1,4 +1,6 @@
 import { bindPublicEventCards } from "./public-card-bindings";
+import { concealedReferenceProjection } from "../view/concealed-references";
+import { SUCCESSFUL_RUN_TAG_TOLL } from "../run/successful-run-tag-toll";
 import { publicResourceSacrificeRemoteRunResult } from "../run/resource-sacrifice-remote-run";
 import { storedAccessTrashPublicContext } from "./public-stored-access-trash-context";
 import { runnerConnectionProgrammePublicContext } from "./public-runner-connection-programme";
@@ -389,6 +391,38 @@ export function buildEventWithHost(
       delete publicPayload.sourceTitle;
       publicPayload.redactedKind = "hidden_resource_source";
     }
+  }
+  // The public toll receipt must name the same event-time source as its
+  // public pending choice, not the physical card key in the native command.
+  const priorChoice = previousState.pendingChoice;
+  if (
+    legalAction.type === "resolve_choice" &&
+    priorChoice?.source === SUCCESSFUL_RUN_TAG_TOLL &&
+    publicPayload.choiceId !== undefined
+  ) {
+    const run = previousState.run;
+    const toll = run?.successfulRunTagTolls?.[0];
+    const nativeSource = priorChoice.sourceCardInstanceId;
+    if (
+      actor !== "runner" ||
+      playerAction.side !== "runner" ||
+      priorChoice.side !== "runner" ||
+      priorChoice.visibility !== "public" ||
+      priorChoice.stateVersion !== previousState.stateVersion ||
+      legalAction.expiresAtStateVersion !== previousState.stateVersion ||
+      !run?.successful ||
+      !toll ||
+      !nativeSource ||
+      toll.sourceCardId !== nativeSource ||
+      toll.sourceDefinitionId !== priorChoice.sourceCardDefinitionId ||
+      priorChoice.choiceId !== `${SUCCESSFUL_RUN_TAG_TOLL}:${run.runId}:${nativeSource}` ||
+      legalAction.payload?.choiceId !== priorChoice.choiceId ||
+      publicPayload.choiceId !== priorChoice.choiceId
+    )
+      throw Error("public_successful_run_tag_toll_receipt_binding_invalid");
+    publicPayload.choiceId = concealedReferenceProjection(
+      previousState, "runner", undefined, true,
+    )(priorChoice.choiceId);
   }
   const controlledSource = legalAction.type === "activated_card_ability" &&
     previousState.cardInstances[legalAction.source]?.owner === (actor === "corp" ? "runner" : "corp")

@@ -1,4 +1,4 @@
-import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
+import { isChoiceSourceOf, readCompleteChoiceBindings } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { currentRunnerRunStartExposureFacts } from "../../actions/runner-run-start-exposure-facts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -170,22 +170,20 @@ export function resolvePlanBoundRunnerRunStartExposureReview(
   const source = input.playerView.own.rig?.find(
     (c) => c.instanceId === binding.sourceId,
   );
+  const review = readCompleteChoiceBindings(
+    choice.source,
+    "p3_36.expose_installed_card_review",
+  );
   const target = input.playerView.servers
     .find((s) => s.id === input.playerView.run?.attackedServerId)
     ?.ice.find(
       (c) =>
         c.known &&
-        isBoundChoiceSource(
-          choice.source,
-          "p3_36.expose_installed_card_review",
-          {
-            targetCardId: c.instanceId,
-            sourceCardId: binding.sourceId,
-            sourceDefinitionId: source?.definitionId,
-            scope: "any_installed",
-            stateVersion: input.playerView.stateVersion,
-          },
-        ),
+        review?.targetCardId === c.instanceId &&
+        review.sourceCardId === binding.sourceId &&
+        review.sourceDefinitionId === source?.definitionId &&
+        review.scope === "any_installed" &&
+        review.stateVersion === input.playerView.stateVersion,
     );
   if (
     !action ||
