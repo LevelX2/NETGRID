@@ -1,3 +1,4 @@
+import { deckSearchOrder } from "../hidden-zone/deck-search-order";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import {
   canPlayInstallThenCentralRun,
@@ -464,7 +465,7 @@ export function createCardRuntimeResolvers(
       kind: "select_cards",
       minSelections: 1,
       maxSelections: 1,
-      options: state.runner.stack.map((cardId) => {
+      options: deckSearchOrder(state, state.runner.stack).map((cardId) => {
         const candidateDefinition = definitionFor(state, cardId);
         return {
           id: `card_${cardId}`,

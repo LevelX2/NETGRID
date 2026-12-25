@@ -116,6 +116,8 @@ export function buildPlayerViewProjection(
   legalActions: LegalAction[],
   options: {
     publicEventLimit?: number;
+    /** Normalize visible cards on both sides before intersecting spectator views. */
+    publicTable?: boolean;
     includeCorpRemotePlanning?: boolean;
     includeRunnerRootObservations?: boolean;
   } = {},
@@ -1117,12 +1119,7 @@ export function buildPlayerViewProjection(
           },
         }
       : {}),
-    publicEvents: (limit === undefined
-      ? state.eventLog
-      : limit === 0
-        ? []
-        : state.eventLog.slice(-limit)
-    ).map((event) => toPublicEventForSide(event, side)),
+    publicEvents: [],
     legalActions,
     winner: state.winner,
     agendaPointsToWin: state.agendaPointsToWin,
@@ -1131,13 +1128,13 @@ export function buildPlayerViewProjection(
   const choice = state.pendingChoice?.side === side
     ? visibleChoice(state, state.pendingChoice, view)
     : undefined;
-  const project = concealedReferenceProjection(state, side, visibleServers);
-  if (choice) view.pendingChoice = project(choice);
-  view.legalActions = project(legalActions);
-  if (view.run) view.run = project(view.run);
-  if (view.trace) view.trace = project(view.trace);
-  if (view.specialZones && (view.specialZones.setAside.length || view.specialZones.removedFromGame.length))
-    view.specialZones = project(view.specialZones);
-  if (runnerSide) view.servers = project(visibleServers, "board");
-  return view;
+  const project = concealedReferenceProjection(state, side, visibleServers, options.publicTable);
+  if (choice) view.pendingChoice = choice;
+  // References in previous events belong to the position at event time.
+  const projected = project(view);
+  projected.publicEvents = (limit === undefined
+    ? state.eventLog
+    : limit === 0 ? [] : state.eventLog.slice(-limit)
+  ).map(event => toPublicEventForSide(event, side));
+  return projected;
 }

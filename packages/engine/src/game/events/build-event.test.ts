@@ -573,6 +573,25 @@ describe("game event builder", () => {
     expect(mismatchedReplay.actualFinalStateHash).not.toBe(result.stateHash);
   });
 
+  it("binds public event references separately for the two owners", () => {
+    const state = createGame({ seed: "public-bindings", setupMode: "completed" });
+    const next = nextState(state);
+    const action = mandatoryDrawLegalAction(state);
+    const event = buildEventWithHost(
+      testBuildEventHost({ sourceCardInstanceId: state.corp.identity, targetCardInstanceId: state.runner.identity }),
+      state.stateVersion, next.stateVersion, hashState(next), state, next, action, playerActionFor(state, action),
+    );
+    expect(toPublicEventForSide(event, "runner").publicPayload).toMatchObject({
+      sourceCardInstanceId: "corp-identity", targetCardInstanceId: state.runner.identity,
+    });
+    expect(toPublicEventForSide(event, "corp").publicPayload).toMatchObject({
+      sourceCardInstanceId: state.corp.identity, targetCardInstanceId: "runner-identity",
+    });
+    expect(toPublicEvent(event).publicPayload).toMatchObject({
+      sourceCardInstanceId: "corp-identity", targetCardInstanceId: "runner-identity",
+    });
+  });
+
   it("projects an exact activated source only into the actor-side event view", () => {
     const previous = createGame({
       seed: "activated-source-side-private-event",

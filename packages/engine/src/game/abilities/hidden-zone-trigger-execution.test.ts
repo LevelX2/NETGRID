@@ -101,6 +101,8 @@ describe("hidden zone trigger execution", () => {
     expect(action.payload).toMatchObject({
       v1915RunnerProgramAbility: "top5_program_install",
       cardId: sourceId,
+      revealedCardDefinitionIds: stackBefore.slice(0, 5).map((id) => state.cardInstances[id]!.definitionId).join(","),
+      revealedProgramCount: 1,
       programFound: true,
       choiceVisibility: "public",
     });
@@ -149,6 +151,8 @@ describe("hidden zone trigger execution", () => {
       [RandomPurposeCode.RevealedProgramEmptyShuffle, sourceId, 1],
     ]);
     expect(action.payload).toMatchObject({
+      revealedCardDefinitionIds: "1272389757",
+      revealedProgramCount: 0,
       programFound: false,
       installedProgramCount: 0,
       randomCounterAfter: 5,

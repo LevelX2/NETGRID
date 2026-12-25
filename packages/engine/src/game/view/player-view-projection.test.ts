@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../state/public-installation";
 import { ensureRunnerTurnFlags } from "../state/turn-flags-counters";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { describe, expect, it, vi } from "vitest";
@@ -566,10 +567,10 @@ describe("PlayerView projection", () => {
 
     const ice = getPlayerView(state, "runner")
       .servers.find((server) => server.id === "rd")
-      ?.ice.find((card) => card.instanceId === iceId);
+      ?.ice.find((card) => card.instanceId === publicInstallationOf(state, iceId));
 
     expect(ice?.effectiveRunQuote).toMatchObject({
-      iceInstanceId: iceId,
+      iceInstanceId: publicInstallationOf(state, iceId),
       iceDefinitionId: 589,
       effectiveStrength: expect.any(Number),
       subroutines: expect.any(Array),
@@ -674,7 +675,7 @@ describe("PlayerView projection", () => {
 
     const ice = getPlayerView(state, "runner")
       .servers.find((server) => server.id === "rd")
-      ?.ice.find((card) => card.instanceId === iceId);
+      ?.ice.find((card) => card.instanceId === publicInstallationOf(state, iceId));
 
     expect(ice?.effectiveRunQuote?.subroutines).toEqual([
       expect.objectContaining({
@@ -1056,8 +1057,8 @@ describe("PlayerView projection", () => {
       expect(afterRunnerView.opponent.credits).toBe(state.corp.credits);
       expect(
         afterRunnerView.servers.find((server) => server.id === "rd")
-          ?.ice.find((ice) => ice.instanceId === iceId),
-      ).toMatchObject({ known: true, definitionId, effectiveRunQuote: actualQuote });
+          ?.ice.find((ice) => ice.instanceId === publicInstallationOf(state, iceId)),
+      ).toMatchObject({ known: true, definitionId, effectiveRunQuote: { ...actualQuote, iceInstanceId: publicInstallationOf(state, iceId) } });
 
     },
   );
@@ -1361,7 +1362,7 @@ describe("PlayerView projection", () => {
     expect(statuses).toContainEqual(
       expect.objectContaining({
         kind: "during_run_ice_rez_support",
-        sourceCardInstanceId: sourceId,
+        sourceCardInstanceId: publicInstallationOf(state, sourceId),
         costModel: "half_rez_cost_rounded_down",
         target: "unrezzed_ice_on_this_fort",
       }),
@@ -1401,7 +1402,7 @@ describe("PlayerView projection", () => {
 
       const ice = getPlayerView(state, "runner")
         .servers.find((candidate) => candidate.id === "rd")
-        ?.ice.find((card) => card.instanceId === iceId);
+        ?.ice.find((card) => card.instanceId === publicInstallationOf(state, iceId));
       const quote = ice?.effectiveRunQuote;
 
       expect(
@@ -1563,7 +1564,7 @@ describe("PlayerView projection", () => {
       (card) => card.instanceId === programId,
     );
     const corpProgram = getPlayerView(state, "corp").opponent.rig?.find(
-      (card) => card.instanceId === programId,
+      (card) => card.instanceId === publicInstallationOf(state, programId),
     );
     expect(runnerProgram?.lifecycleMarkers).toEqual([
       {
@@ -1630,7 +1631,7 @@ describe("PlayerView projection", () => {
 
     const runnerIce = getPlayerView(state, "runner")
       .servers.find((server) => server.id === "rd")
-      ?.ice.find((card) => card.instanceId === iceId);
+      ?.ice.find((card) => card.instanceId === publicInstallationOf(state, iceId));
     const corpIce = getPlayerView(state, "corp")
       .servers.find((server) => server.id === "rd")
       ?.ice.find((card) => card.instanceId === iceId);
@@ -1647,7 +1648,7 @@ describe("PlayerView projection", () => {
     expect(
       getPlayerView(state, "runner")
         .servers.find((server) => server.id === "rd")
-        ?.ice.find((card) => card.instanceId === iceId),
+        ?.ice.find((card) => card.instanceId === publicInstallationOf(state, iceId)),
     ).not.toHaveProperty("lifecycleMarkers");
   });
 
@@ -1778,18 +1779,22 @@ describe("PlayerView projection", () => {
     );
     expect(lockedRunnerServer?.statuses).toEqual([
       {
-        id: `server_status:r1:run_prohibited:${rovingId}:fort_activity_gate`,
+        id: `server_status:r1:run_prohibited:${publicInstallationOf(state, rovingId)}:fort_activity_gate`,
         kind: "run_prohibited",
         scope: "target_server",
         reason: "required_corp_activity_during_latest_corp_turn_missing",
         targetServerId: "r1",
-        sourceCardInstanceId: rovingId,
+        sourceCardInstanceId: publicInstallationOf(state, rovingId),
         sourceAbilityId: "fort_activity_gate",
         sourceTitle: "Roving Submarine",
         sourceSide: "corp",
       },
     ]);
-    expect(lockedCorpServer?.statuses).toEqual(lockedRunnerServer?.statuses);
+    expect(lockedCorpServer?.statuses).toEqual([{
+      ...lockedRunnerServer!.statuses![0],
+      id: `server_status:r1:run_prohibited:${rovingId}:fort_activity_gate`,
+      sourceCardInstanceId: rovingId,
+    }]);
 
     state.corpTurnFlags = {
       ...state.corpTurnFlags!,
@@ -1833,7 +1838,7 @@ describe("PlayerView projection", () => {
       expect.objectContaining({
         kind: "run_payment_restriction",
         restriction: "runner_stealth_bit_payment_sources",
-        sourceCardInstanceId: surveillanceId,
+        sourceCardInstanceId: publicInstallationOf(state, surveillanceId),
       }),
     );
   });
@@ -1877,11 +1882,11 @@ describe("PlayerView projection", () => {
 
     instance.faceup = true;
     expect(exposure()).toEqual([true, true]);
-    expect(rootCard("runner")).toMatchObject({ known: true, instanceId: id, definitionId: 606 });
+    expect(rootCard("runner")).toMatchObject({ known: true, instanceId: publicInstallationOf(state, id), definitionId: 606 });
     instance.faceup = false;
     state.spyCountersByServer = { r1: 1 };
     expect(exposure()).toEqual([true, true]);
-    expect(rootCard("runner")).toMatchObject({ known: true, instanceId: id, definitionId: 606 });
+    expect(rootCard("runner")).toMatchObject({ known: true, instanceId: publicInstallationOf(state, id), definitionId: 606 });
     state.spyCountersByServer = {};
     expect(exposure()).toEqual([undefined, undefined]);
     expect(rootCard("runner").known).toBe(false);
@@ -1990,7 +1995,7 @@ describe("PlayerView projection", () => {
         (server) => server.id === "r1",
       )?.root[0],
     ).toMatchObject({
-      instanceId: firstUpgradeId,
+      instanceId: publicInstallationOf(state, firstUpgradeId),
       known: true,
       definitionId: 606,
       rezzed: false,
@@ -2002,7 +2007,7 @@ describe("PlayerView projection", () => {
       "runner",
     ).servers.find((server) => server.id === "r1");
     expect(runnerRemoteBetweenAccesses?.root[0]).toMatchObject({
-      instanceId: firstUpgradeId,
+      instanceId: publicInstallationOf(state, firstUpgradeId),
       known: true,
       definitionId: 606,
       rezzed: false,

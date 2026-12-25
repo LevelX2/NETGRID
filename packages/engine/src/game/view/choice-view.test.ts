@@ -41,7 +41,7 @@ describe("ChoiceView projection", () => {
         const native = getPlayerView(state, side);
         expect(native.pendingChoice?.sourceCardDefinitionId).toBe(108);
         expect(native.pendingChoice?.sourceCardInstanceId).toBe(
-          state.trace!.sourceCardInstanceId,
+          side === "corp" ? state.trace!.sourceCardInstanceId : "archives-1",
         );
         expect(
           buildMatchPlayerOffer(native).pendingChoice?.sourceCardDefinitionId,

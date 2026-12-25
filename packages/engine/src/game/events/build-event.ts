@@ -1,3 +1,4 @@
+import { bindPublicEventCards } from "./public-card-bindings";
 import { publicResourceSacrificeRemoteRunResult } from "../run/resource-sacrifice-remote-run";
 import { storedAccessTrashPublicContext } from "./public-stored-access-trash-context";
 import { runnerConnectionProgrammePublicContext } from "./public-runner-connection-programme";
@@ -389,6 +390,13 @@ export function buildEventWithHost(
       publicPayload.redactedKind = "hidden_resource_source";
     }
   }
+  const controlledSource = legalAction.type === "activated_card_ability" &&
+    previousState.cardInstances[legalAction.source]?.owner === (actor === "corp" ? "runner" : "corp")
+    ? legalAction.source : undefined;
+  const { owners, source } = bindPublicEventCards(
+    previousState, state, publicPayload, controlledSource,
+  );
+  const other = actor === "corp" ? "runner" : "corp";
   return {
     eventId: after + 1,
     type: publicEventType,
@@ -399,7 +407,10 @@ export function buildEventWithHost(
     visibilityClass,
     publicPayload,
     privatePayload: {
+      ...(owners[other] ? { [other]: { ownerBindings: owners[other] } } : {}),
       [actor]: {
+        ...(owners[actor] ? { ownerBindings: owners[actor] } : {}),
+        ...(source ? { controlledSource: source } : {}),
         action: playerAction,
         legalAction,
         ...(publicPayload.runnerCostPenaltySupportWindowOpened === true

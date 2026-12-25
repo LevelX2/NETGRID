@@ -1,15 +1,10 @@
 import { readChoiceBindings } from "@netgrid/shared";
-import type { CardInstanceId, GameState, PlayerView } from "@netgrid/shared";
-import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
-import { publicInstallationOf } from "../state/public-installation";
+import type { GameState, PlayerView } from "@netgrid/shared";
+import { publicCardReferences } from "./public-card-references";
 import { visibleCorpCard } from "./card-view";
-import {
-  hiddenRunnerResourceSlotId,
-  hiddenVisibleCardId,
-} from "./hidden-card-slot";
 
-/** Names a concealed card by its public slot; other values pass unchanged. */
-export type ConcealedReferenceProjection = <T>(value: T, scope?: "board") => T;
+/** Names opposing copies by their position or the current interaction. */
+export type ConcealedReferenceProjection = <T>(value: T) => T;
 
 /**
  * Offers, choices and quotes are produced from the complete state and may bind
@@ -22,9 +17,9 @@ export function concealedReferenceProjection(
   state: GameState,
   viewer: PlayerView["side"],
   servers?: PlayerView["servers"],
+  publicTable = false,
 ): ConcealedReferenceProjection {
-  const slots = new Map<CardInstanceId, string>();
-  let observedInstallation = false;
+  const slots = publicCardReferences(state, publicTable ? undefined : viewer);
   if (viewer === "runner") {
     for (const fort of state.corp.servers) {
       const visible = servers?.find((server) => server.id === fort.id);
@@ -45,37 +40,12 @@ export function concealedReferenceProjection(
             ? cards[index]!
             : visibleCorpCard(state, id, viewer, area, true);
           if (!card.known) slots.set(id, card.instanceId);
-          else if (!card.rezzed && !card.faceup) {
-            observedInstallation = true;
-            slots.set(id, publicInstallationOf(state, id));
-          }
         });
-      }
-    }
-  } else {
-    for (const id of state.runner.rig.resources)
-      if (isConcealedRunnerResource(state, id))
-        slots.set(id, hiddenRunnerResourceSlotId(state, id));
-  }
-  // Private special-zone visibility can be granted to the other side.
-  if (state.specialZones) {
-    for (const zone of [
-      state.specialZones.setAside,
-      state.specialZones.removedFromGame,
-    ]) {
-      for (const id of zone) {
-        const card = state.cardInstances[id]!;
-        if (
-          card.owner !== viewer &&
-          card.zone.side === "special" &&
-          card.zone.visibility !== "public"
-        )
-          slots.set(id, hiddenVisibleCardId(state, id));
       }
     }
   }
   const accessed = state.run?.accessedCardId;
-  if (viewer === "runner" && accessed && !slots.has(accessed)) {
+  if ((viewer === "runner" || publicTable) && accessed && !slots.has(accessed)) {
     const zone = state.cardInstances[accessed]?.zone.zone;
     if (zone === "hq" || zone === "rd" || zone === "archives")
       slots.set(accessed, "current-access");
@@ -118,6 +88,7 @@ export function concealedReferenceProjection(
           )?.topCardIds;
     revealed?.forEach((id, i) => inspection(id, "revealed-" + (i + 1)));
   }
+
   if (slots.size === 0) return (value) => value;
   const reference = new RegExp(
     `(?<![A-Za-z0-9])(?:${[...slots.keys()]
@@ -140,15 +111,19 @@ export function concealedReferenceProjection(
     const record = value as Record<string, unknown>;
     let next: Record<string, unknown> | undefined;
     for (const key of Object.keys(record)) {
+      if (key === "deckMetadata" || key === "title" || key === "sourceTitle")
+        continue;
       const entry = project(record[key]);
-      if (entry !== record[key]) (next ??= { ...record })[key] = entry;
+      const name = slots.get(key) ?? key;
+      if (name !== key || entry !== record[key]) {
+        next ??= { ...record };
+        if (name !== key) delete next[key];
+        next[name] = entry;
+      }
     }
     return next ?? value;
   }
-  // Ordinary face-down slots are already bound on the board. Only a known
-  // installation can carry a physical ID in its card or post-rez quote.
-  return <T>(value: T, scope?: "board") =>
-    scope === "board" && !observedInstallation ? value : (project(value) as T);
+  return <T>(value: T) => project(value) as T;
 }
 
 function escapeRegExp(value: string): string {

@@ -1,3 +1,4 @@
+import { publicCardReferences } from "../view/public-card-references";
 import { corpOperationOriginPayload } from "../../mechanics/corp-operation-origin";
 import { actionAmountParameterKey } from "@netgrid/shared";
 import type {
@@ -141,7 +142,7 @@ export function buildLegalAction(
     executionParameters[amountKey] = amount;
   }
   return {
-    actionId: makeActionId(type, side, payload, source, metadata, state.run),
+    actionId: makeActionId(type, side, payload, source, metadata, state),
     side,
     type,
     label,
@@ -210,7 +211,7 @@ export function makeActionId(
   payload: LegalAction["payload"] | undefined,
   source: LegalAction["source"],
   targets: EncounterActionTargets = {},
-  run?: GameState["run"],
+  state?: GameState,
 ): string {
   const parts = [
     `${side === "corp" ? "c" : "r"}${actionTypeCode[type]}`,
@@ -403,6 +404,7 @@ export function makeActionId(
     parts.push(String(payload.approachIceExposeViewDecision));
   if (payload?.approachIceExposeJackOut)
     parts.push(String(payload.approachIceExposeJackOut));
+  const run = state?.run;
   // Bind the unique current target before serializing the action key.
   if (
     side === "runner" &&
@@ -412,6 +414,21 @@ export function makeActionId(
       if (parts[i] === run.accessedCardId) parts[i] = "current-access";
       else if (parts[i] === run.approachIceExposeViewingIceId)
         parts[i] = "approached-ice";
+    }
+  }
+  if (state) {
+    let references: Map<string, string> | undefined;
+    for (let i = 1; i < parts.length; i++) {
+      const part = parts[i]!;
+      const card = state.cardInstances[part];
+      if (!card || card.owner === side) continue;
+      if (card.owner === "corp" && card.publicInstallation) {
+        parts[i] = card.publicInstallation;
+        continue;
+      }
+      references ??= publicCardReferences(state, side);
+      const ref = references.get(part);
+      if (ref) parts[i] = ref;
     }
   }
   return parts.filter(Boolean).join(".");

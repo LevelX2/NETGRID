@@ -1248,10 +1248,6 @@ export function buildRevealedStackProgramInstallRunActions(
       ),
     )
     .map((sourceCardId) => {
-      const topCards = state.runner.stack.slice(0, 5);
-      const programCount = topCards.filter(
-        (cardId) => host.cards.definitionFor(cardId).type === "program",
-      ).length;
       return host.actions.buildLegalAction(
         "trigger_ability",
         `${host.cards.definitionFor(sourceCardId).title}: Stack-Spitze pruefen`,
@@ -1260,11 +1256,6 @@ export function buildRevealedStackProgramInstallRunActions(
         {
           cardId: sourceCardId,
           v1915RunnerProgramAbility: "top5_program_install",
-          revealCount: topCards.length,
-          revealedCardDefinitionIds: topCards
-            .map((cardId) => host.cards.definitionFor(cardId).id)
-            .join(","),
-          revealedProgramCount: programCount,
           hiddenZoneBarrier: true,
           hiddenZoneAction: "revealed_stack_program_install_top5_reveal",
         },

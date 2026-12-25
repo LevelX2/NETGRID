@@ -20,9 +20,10 @@ it.each([
     const beforeHash = hashState(f.state);
     const decision = chooseAiAction(f.input);
     const target = f.installed.find((c) => c.definitionId === expected)!;
-    const option = f.state.pendingChoice!.options.find(
-      (o) => o.value === target.instanceId,
+    const option = f.input.playerView.pendingChoice!.options.find(
+      (o) => o.value === f.state.cardInstances[target.instanceId]!.publicInstallation,
     )!;
+    expect(JSON.stringify(f.input)).not.toContain(target.instanceId);
     expect(decision.selectedChoices).toMatchObject({
       choiceId: f.state.pendingChoice!.choiceId,
       selectedOptionIds: [option.id],
@@ -59,8 +60,8 @@ it.each([
   const f = fixture(options);
   const decision = chooseAiAction(f.input);
   const target = f.installed.find((c) => c.definitionId === 712)!;
-  const option = f.state.pendingChoice!.options.find(
-    (o) => o.value === target.instanceId,
+  const option = f.input.playerView.pendingChoice!.options.find(
+    (o) => o.value === f.state.cardInstances[target.instanceId]!.publicInstallation,
   )!;
   expect(decision.selectedChoices?.selectedOptionIds).toEqual([option.id]);
 });
