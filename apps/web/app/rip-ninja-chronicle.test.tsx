@@ -5,6 +5,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   ninja,
@@ -64,7 +65,8 @@ it.each([
     const selected = offers.find((a) =>
       a.costs.some((cost) => cost.trashInstalledCardId === sacrifice),
     )!;
-    expect(selected.payload?.iceId).toBe(f.ice);
+    expect(s.run?.encounteredIceId).toBe(f.ice);
+    expect(selected.payload?.iceId).toBe(publicInstallationOf(s, f.ice));
     const strength = Number(
       selected.payload?.currentStrengthBoundTrashStrength,
     );

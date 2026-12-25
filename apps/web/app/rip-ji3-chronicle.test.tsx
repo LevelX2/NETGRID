@@ -5,6 +5,7 @@ import { IntlProvider } from "use-intl/react";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { ji3, ji3Fixture } from "../../../tests/cards/ji3/fixture";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { localizedActionButtonLabel } from "./action-board/localized-label";
@@ -34,8 +35,9 @@ it.each([
       const action = offer.find(
         (a) =>
           a.source === source &&
-          a.payload?.singleVirusCounterTargetCardId === id,
+          a.payload?.singleVirusCounterTargetCardId === publicInstallationOf(state, id),
       )!;
+      expect(action.payload?.singleVirusCounterTargetCardId).not.toBe(id);
       return localizedActionButtonLabel(action, locale, titles);
     });
     expect(new Set(buttons).size).toBe(2);

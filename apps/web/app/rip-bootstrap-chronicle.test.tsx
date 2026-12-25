@@ -1,9 +1,9 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getPlayerView } from "@netgrid/engine";
+import { applyAction, getLegalActions, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
-import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   bootstrapFixture,
   equivalentChuckLie,
@@ -30,24 +30,37 @@ it.each([
       ]),
     );
     const view = getPlayerView(f.state, "runner");
+    const rezzedRef = publicInstallationOf(f.state, f.ice.rezzed);
+    const hiddenSlot = view.servers.find((server) => server.id === "archives")!.ice[0]!;
+    expect(f.state.corp.servers.find((server) => server.id === "archives")!.ice[0]).toBe(f.ice.hidden);
+    expect(hiddenSlot.known).toBe(false);
     const offer = view.legalActions.find(
       (a) =>
-        a.payload?.targetCardId === f.ice.rezzed &&
+        a.payload?.targetCardId === rezzedRef &&
         a.payload?.runnerRootTrashDiscardId === f.hand.equal,
     )!;
     expect(
-      view.legalActions.some((a) => a.payload?.targetCardId === f.ice.hidden),
+      view.legalActions.some((a) => a.payload?.targetCardId === hiddenSlot.instanceId),
     ).toBe(false);
+    expect(JSON.stringify(view.legalActions)).not.toContain(f.ice.hidden);
     const discard = cards[equivalentChuckLie]!.title;
     const target = cards[fatalAttractor]!.title;
     const menu = boardCardActionLabel(view, offer, cards, locale);
     for (const phrase of [discard, target, rez, "1"])
       expect(menu).toContain(phrase);
-    const after = apply(
-      f.state,
-      "runner",
-      (a) => a.actionId === offer.actionId,
-    );
+    const result = applyAction(f.state, {
+      matchId: f.state.matchId,
+      side: "runner",
+      actionId: offer.actionId,
+      clientKnownStateVersion: f.state.stateVersion,
+      idempotencyKey: "bootstrap-chronicle",
+    });
+    if (!result.ok) throw Error(result.error.code + ": " + result.error.message);
+    const after = result.state;
+    const replay = replayEvents(f.state, after.eventLog.slice(f.state.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(after));
+    expect(getLegalActions(f.state, "runner").find((a) => a.actionId === offer.actionId)?.payload?.targetCardId).toBe(f.ice.rezzed);
     expect(after.runner.grip).not.toContain(f.hand.equal);
     expect(after.corp.servers.find((s) => s.id === "hq")!.ice).not.toContain(
       f.ice.rezzed,
