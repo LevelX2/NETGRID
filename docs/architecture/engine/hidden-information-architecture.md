@@ -140,9 +140,11 @@ Spielpausen berücksichtigen. Gefundene Fehler am Erzeuger korrigieren.
 
 Die Erzeuger wählen die öffentlichen Felder aus. Die Projektion kopiert die
 öffentlichen Daten und ergänzt nur die für den Empfänger vorgesehenen Angaben.
-Die rekursive Prüfung auf verdächtige Feldnamen erfolgt in Tests und beim
-Einlesen von Replays. Ein Fehler im Erzeuger kann deshalb bis zum nächsten
-Test oder Audit unentdeckt bleiben.
+Die rekursive Prüfung auf verdächtige Feldnamen erfolgt in Tests.
+Das Replay prüft die Aktionsfolge und die resultierenden Zustandshashes.
+Ein erfolgreiches Replay belegt deshalb keine vertrauliche Behandlung
+der Ereignisdaten. Fehler am Erzeuger können bis zum nächsten Test oder
+Audit unentdeckt bleiben.
 
 Die bestehenden Zwillingstests prüfen beim Vergleich beider Stellungen
 auch das jeweils letzte Ereignis mit `assertNoConcealedCardReference`.

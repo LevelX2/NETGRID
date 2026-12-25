@@ -18,7 +18,6 @@ import type {
 } from "@netgrid/shared";
 import { replayActionFromPayload } from "./events/replay-action-payload";
 import { hashState } from "./hash";
-import { assertSafeEventPayloadForSurface } from "./view/surface-policy";
 
 export type ReplayHost = {
   actions: {
@@ -50,7 +49,6 @@ type ReplayEventFailureReason =
   | "invalid_match_event_id"
   | "unexpected_game_creation"
   | "invalid_state_version_transition"
-  | "unsafe_replay_public_payload"
   | "state_hash_mismatch"
   | "missing_replay_action"
   | "replay_actor_mismatch"
@@ -161,18 +159,6 @@ export function buildReplayEvents(
         event,
         "invalid_state_version_transition",
         `Invalid state version transition at event ${event.eventId}.`,
-      );
-      break;
-    }
-    try {
-      assertSafeEventPayloadForSurface(event.publicPayload, "replay_public");
-    } catch (error) {
-      rejectEvent(
-        event,
-        "unsafe_replay_public_payload",
-        `Event ${event.eventId} has unsafe replay public payload: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
       );
       break;
     }

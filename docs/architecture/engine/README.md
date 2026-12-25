@@ -50,6 +50,45 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
   Pools anderer Forts sowie Corp- und spielweite Pools bleiben erhalten.
   Das aktuell angegriffene Fort bleibt bis zum regulären Run-Cleanup bestehen.
 
+## Zustandsprüfung nach einer Aktion
+
+[applyLegalAction](../../../packages/engine/src/game/apply-action.ts) prüft
+nach dem Übergang den Arbeitsstand mit
+[validateGameState](../../../packages/engine/src/game/validation.ts).
+Ein gemeldeter Fehler verwirft die Aktion vor Hash und Ereignis mit
+`ERR_INVARIANT_FAILED`. Die Prüfung gilt auch für interne Projektionen und
+Replay. Beim lokalen Diagnoseimport prüft der Server den eingelesenen Zustand
+separat. Die Vorgabe in `packages/engine/AGENTS.md` gilt unverändert.
+
+### Kosten und Empfehlung
+
+Lokale Messung mit Node 24.22.3 auf einem i5-14500. Jeweils die ersten 48
+Entscheidungen mit dem Seed und den Aufrufen aus
+[dem KI-Sichttest](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
+ohne dessen Variantenvergleiche, mit Standarddecks aus dem Katalog 1.0.0.
+Zeitmessung direkt in der Prüffunktion, inklusive interner Projektionen.
+Mediane aus drei warmen Durchläufen und 29 warmen Replays, getrennt je Spalte.
+
+| Corp / Runner | Aufrufe je KI-Folge | Prüfzeit / Gesamtzeit KI | Prüfzeit / Gesamtzeit Replay |
+| --- | ---: | ---: | ---: |
+| Express Shutdown / Bit-Denial Lock | 323 | 30,0 / 1.705 ms | 3,2 / 69,9 ms |
+| Cheap Bag of Tricks / Blink Pressure Rig | 334 | 29,0 / 1.787 ms | 3,4 / 78,7 ms |
+
+Die Messung erfasst zwei Eröffnungen mit 92 bzw. 105 Karteninstanzen.
+Sie belegt keinen entsprechenden Zeitgewinn beim Entfernen der Prüfung.
+Eine getrennte Messung der Teilfunktionen im Replay ergab je Aufruf etwa
+31–34 µs für Kartenpositionen einschließlich Reserven und Bindungen,
+8–9 µs für Rig, Marker und Hosting und 9–10 µs für den Zugzustand.
+
+Für eine mögliche Aufteilung zuerst die vollständigen Karten- und
+Zonenvergleiche sowie historische Prüfungen auf Entwicklung und Import
+begrenzen. Vorher sicherstellen, dass die zuständigen Übergänge lokal die
+betroffenen Karten, Kosten, Quellen, Ziele und offenen Entscheidungen
+absichern. Bei Zufall den aktuellen Zähler und den neuen Eintrag prüfen.
+Die vollständige Historie beim Einlesen prüfen. Die Regeln für Unique,
+Speicher, Aktionen, Runs, Zahlungen und Traces bleiben zur Laufzeit nötig.
+Die Empfehlung ändert keine aktuelle Prüfvorgabe.
+
 ## Klassische Formate und Unique
 
 `GameState` und `PlayerView` binden `rulesFormatId` und die Regelrevision.
