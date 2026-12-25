@@ -22,7 +22,16 @@ import {
   writeCardAssetZip,
 } from "./lib/card-asset-zip.mjs";
 
-import { validateAssetImage } from "./lib/card-asset-image-validation.mjs";
+import {
+  assetPublicationRepository,
+  assetPublicationStatus,
+  assetReleaseLimit,
+  isAssetPublicationHeader,
+} from "./lib/card-asset-publication-contract.mjs";
+import {
+  assertLosslessGameWebp,
+  validateAssetImage,
+} from "./lib/card-asset-image-validation.mjs";
 import {
   productionBindingsSchema,
   validateProductionPath,
@@ -296,7 +305,7 @@ function readLocalIndex(file) {
   const bytes = readFileSync(file);
   return { index: JSON.parse(bytes.toString("utf8")), sha256: digest(bytes) };
 }
-function buildSourceMap(bindings, archives, kind) {
+export function buildSourceMap(bindings, archives, kind) {
   const all = new Map();
   for (const a of archives) {
     for (const hash of a.containedHashes) {
@@ -318,6 +327,7 @@ export function verifyPackageIndex(
   cache = new Map(),
   seen = new Set(),
   metadataOnly = false,
+  requirePublicationGameContent = false,
 ) {
   const kind = packageKind(index);
   exactKeys(
@@ -335,14 +345,20 @@ export function verifyPackageIndex(
     ],
     "index",
   );
+  const candidate = index.status === assetPublicationStatus;
   if (
-    index.status !== "draft-local" ||
-    !["basis", "delta"].includes(index.mode)
+    candidate
+      ? !isAssetPublicationHeader(index, kind)
+      : index.status !== "draft-local" ||
+        !["basis", "delta"].includes(index.mode)
   )
     fail("schema_or_status");
   validateBasis(index.basisCommit);
-  validateTag(index.releaseTag);
-  if (index.mode === "basis") {
+  if (!candidate) validateTag(index.releaseTag);
+  if (candidate) {
+    // All parts belong to the single, fixed per-kind release. No local
+    // predecessor must be downloaded to reconstruct a published selection.
+  } else if (index.mode === "basis") {
     if (index.previousIndex !== null) fail("basis_has_previous");
   } else {
     exactKeys(index.previousIndex, ["name", "sha256"], "previousIndex");
@@ -361,6 +377,12 @@ export function verifyPackageIndex(
   if (!same(bindings, index.bindings)) fail("binding_order");
   if (!Array.isArray(index.archives) || !index.archives.length)
     fail("archive_list");
+  if (candidate && index.archives.length + 1 > assetReleaseLimit)
+    fail("release_asset_limit");
+  const selectedGame =
+    kind === "game" && (candidate || requirePublicationGameContent)
+      ? new Map(bindings.map((b) => [b.sha256, b.byteSize]))
+      : null;
   const names = new Set();
   const partCounts = new Map();
   const verifiedSizes = new Map();
@@ -378,7 +400,9 @@ export function verifyPackageIndex(
       ],
       "archive",
     );
-    validateTag(a.releaseTag);
+    if (candidate) {
+      if (a.releaseTag !== index.releaseTag) fail("publication_archive_tag");
+    } else validateTag(a.releaseTag);
     const prefix = a.releaseTag + "-part-";
     const part =
       typeof a.name === "string" &&
@@ -387,7 +411,7 @@ export function verifyPackageIndex(
         ? a.name.slice(prefix.length, -4)
         : "";
     if (
-      a.repository !== repository ||
+      a.repository !== (candidate ? assetPublicationRepository : repository) ||
       typeof a.name !== "string" ||
       !/^\d{4,}$/.test(part) ||
       partName(a.releaseTag, Number(part)) !== a.name ||
@@ -422,10 +446,26 @@ export function verifyPackageIndex(
     const hit = cache.get(archivePath);
     if (hit && !same(hit.metadata, a))
       fail("archive_metadata_conflict:" + a.name);
-    const proof =
-      hit?.proof ??
-      verifyCardAssetZip(archivePath, a.containedHashes, archiveLimit, kind);
-    cache.set(archivePath, { metadata: a, proof });
+    const neededLossless = selectedGame
+      ? a.containedHashes.filter((hash) => selectedGame.has(hash))
+      : [];
+    const canReuse =
+      hit && neededLossless.every((hash) => hit.losslessHashes?.has(hash));
+    const proof = canReuse
+      ? hit.proof
+      : verifyCardAssetZip(
+          archivePath,
+          a.containedHashes,
+          archiveLimit,
+          kind,
+          selectedGame,
+          selectedGame ? (_hash, bytes) => assertLosslessGameWebp(bytes) : null,
+        );
+    cache.set(archivePath, {
+      metadata: a,
+      proof,
+      losslessHashes: canReuse ? hit.losslessHashes : new Set(neededLossless),
+    });
     if (proof.sha256 !== a.sha256 || proof.byteSize !== a.byteSize)
       fail("archive_digest:" + a.name);
     for (const hash of a.containedHashes) {
@@ -442,7 +482,15 @@ export function verifyPackageIndex(
   for (const b of bindings)
     if (!metadataOnly && verifiedSizes.get(b.sha256) !== b.byteSize)
       fail("binding_archive_size:" + b.logicalPath);
-  if (index.mode === "basis") {
+  if (candidate) {
+    // Every retained ZIP must contribute current content. Unbound historical
+    // entries within retained ZIP bytes remain explicit in containedHashes.
+    const neededArchives = new Set(
+      Object.values(sources).map((source) => source.archive),
+    );
+    if (neededArchives.size !== index.archives.length)
+      fail("publication_unneeded_archive");
+  } else if (index.mode === "basis") {
     if (all.size !== Object.keys(sources).length)
       fail("basis_unneeded_content");
   } else if (!metadataOnly) {
@@ -453,6 +501,7 @@ export function verifyPackageIndex(
     const old = readLocalIndex(path.join(directory, name));
     if (
       old.sha256 !== sha256 ||
+      old.index.status !== "draft-local" ||
       indexName(old.index.releaseTag) !== name ||
       packageKind(old.index) !== kind
     )
@@ -538,7 +587,8 @@ export async function packageCardAssets({
     if (path.dirname(file) !== output) fail("previous_not_in_output_directory");
     const old = readLocalIndex(file);
     const idx = old.index;
-    if (packageKind(idx) !== kind) fail("previous_package_kind");
+    if (packageKind(idx) !== kind || idx.status !== "draft-local")
+      fail("previous_package_kind_or_status");
     const proof = verifyPackageIndex(idx, output);
     if (path.basename(file) !== indexName(idx.releaseTag))
       fail("previous_name");

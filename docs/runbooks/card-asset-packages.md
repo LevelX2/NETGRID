@@ -1,5 +1,8 @@
 # Lokale Kartenbildpakete (Entwurf)
 
+Der [separate Veröffentlichungsplan](card-asset-publication.md) übernimmt diese
+geprüften ZIP-Bytes unverändert; Draft-Bezugsorte bleiben lokale Platzhalter.
+
 Standardmäßig bereitet das Werkzeug die **aktiven eigenen WebP-Vollkarten und
 Systemidentitäten** für eine spätere separate Freigabe vor. Der getrennte
 Produktionsbestand wird nur mit `--kind production` ausgewählt; siehe
