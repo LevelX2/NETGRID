@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import browserIndex from "../../../data/card-assets/browser-display-assets.json";
+import sourceConfig from "../../../scripts/card-image-manifests.json";
 import {
   fullCardImageCollections,
   localizedDeCardSkinData,
@@ -9,7 +11,7 @@ import {
 } from "./display-assets";
 
 type Language = "de" | "en" | "fr";
-type Edition = { file: string; sha256: string };
+type Edition = { file: string; sha256: string; byteSize?: number };
 type Card = {
   cardId: number;
   printingId: string;
@@ -64,6 +66,9 @@ describe("browser display assets", () => {
             expect(projected[language]).toEqual({
               file: edition.file,
               sha256: edition.sha256,
+              ...(edition.byteSize === undefined
+                ? {}
+                : { byteSize: edition.byteSize }),
             });
         }
         expect(Object.keys(projected).sort()).toEqual(
@@ -98,9 +103,34 @@ describe("browser display assets", () => {
           printingId: card.printingId,
           displayOnly: card.displayOnly,
           localizedTitle: card.localizedTitle,
-          rendered: { full: card.rendered.full },
+          rendered: {
+            full: card.rendered.full,
+            ...(card.rendered.fullByteSize === undefined
+              ? {}
+              : { fullByteSize: card.rendered.fullByteSize }),
+            ...(card.rendered.fullSha256 === undefined
+              ? {}
+              : { fullSha256: card.rendered.fullSha256 }),
+          },
         }))
         .sort(localizedByIdentity),
     );
+  });
+  it("retains separately bound system identities without inventing a language edition", () => {
+    expect(browserIndex.systemIdentities).toEqual(
+      sourceConfig.systemIdentities,
+    );
+    expect(
+      new Set(
+        browserIndex.systemIdentities.map((identity) => identity.printingId),
+      ).size,
+    ).toBe(browserIndex.systemIdentities.length);
+    for (const identity of browserIndex.systemIdentities) {
+      expect(identity.file).toBe(
+        `generated-identities/${identity.printingId}.webp`,
+      );
+      expect(identity.sha256).toMatch(/^[a-f0-9]{64}$/);
+      expect(identity.byteSize).toBeGreaterThan(0);
+    }
   });
 });

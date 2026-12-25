@@ -114,11 +114,13 @@ export function SpectatorMatch({
       ? t("noMatch")
       : status === "unavailable"
         ? t("unavailable")
-        : status === "interrupted"
-          ? t("connectionLost")
-          : status === "ended"
-            ? t("ended")
-            : null;
+        : status === "matchInterrupted"
+          ? t("matchInterrupted")
+          : status === "interrupted"
+            ? t("connectionLost")
+            : status === "ended"
+              ? t("ended")
+              : null;
 
   const topbar = (
     <header className="topbar replayTopbar spectatorTopbar" ref={topbarRef}>
@@ -142,7 +144,9 @@ export function SpectatorMatch({
         <span className="replayLearningHint" data-testid="spectator-status">
           {status === "live"
             ? `${t("subtitle")} · ${t("live")}`
-            : t("subtitle")}
+            : status === "matchInterrupted"
+              ? `${t("subtitle")} · ${t("interrupted")}`
+              : t("subtitle")}
         </span>
       </div>
       <div className="replayTopbarControls">

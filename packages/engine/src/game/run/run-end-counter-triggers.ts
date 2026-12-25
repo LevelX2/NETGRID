@@ -1,3 +1,4 @@
+import { isInstalledCorpIce } from "../../mechanics/maintenance-state";
 import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import type {
   CardDefinitionId,
@@ -216,8 +217,11 @@ export function applyV181SuccessfulRunCounterTriggers(
         throw new Error("Pattel's Virus hat einen ungültigen Counter-Betrag.");
       return { sourceCardId, amount };
     });
-    const targetIceIds = (run.fullyBrokenIceIds ?? []).filter(
-      (targetIceId) => host.state.cardInstances[targetIceId],
+    // A fully-broken ID is historical: an ICE may have left play during the
+    // run or access. Its installation-bound strength counter cannot be awarded
+    // to the archived (or otherwise uninstalled) instance at run end.
+    const targetIceIds = (run.fullyBrokenIceIds ?? []).filter((targetIceId) =>
+      isInstalledCorpIce(host.state, targetIceId),
     );
     if (targetIceIds.length === 1) {
       const targetIceId = targetIceIds[0]!;

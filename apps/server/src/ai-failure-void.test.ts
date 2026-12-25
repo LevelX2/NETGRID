@@ -214,11 +214,15 @@ describe("ending a game after an AI failure", () => {
     await once(handle.server, "listening");
     const address = handle.server.address();
     if (!address || typeof address === "string") throw new Error("address");
+    await handle.realtime.refreshDueHumanAiPresence();
     return { game, post, address };
   }
 
   it("includes the failed match in an HTTP AI ticket without private diagnostics", async () => {
     const { game, post, address } = await startReportingGame();
+    const { matchId, side, sessionToken } = game.seat;
+    const connected = await game.service.setConnected(matchId, side, sessionToken, true);
+    expect(connected).not.toHaveProperty("error");
     const response = await fetch(
       `http://127.0.0.1:${address.port}/api/matches/${game.created.matchId}/ai-advance`,
       {

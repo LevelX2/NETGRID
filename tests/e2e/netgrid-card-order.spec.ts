@@ -26,7 +26,7 @@ test.use({
 async function openPosition(
   runner: Page,
   corp: Page,
-  position: "resources" | "duplicates",
+  position: "resources" | "duplicates" | "overflow",
 ) {
   test.setTimeout(150_000);
   const { stdout } = await promisify(execFile)(process.execPath, [
@@ -121,7 +121,7 @@ test("phone hand scrolls on swipe and reorders only after a hold", async ({
     const runner = await browser.newPage({ viewport: desktop, hasTouch: true });
     const frames = captureServerFrames(runner);
     const other = captureServerFrames(corp);
-    await openPosition(runner, corp, "resources");
+    await openPosition(runner, corp, "overflow");
     await runner.setViewportSize({ width: 320, height: 740 });
     const panel = runner.locator(".phoneHand");
     const row = panel.locator("button.card");
@@ -430,6 +430,13 @@ for (const position of ["resources", "duplicates"] as const) {
         const zones =
           position === "resources" ? ["resource"] : ["program", "hardware"];
         for (const zone of zones) await installRigPair(runner, corp, zone);
+        // Four installs exhaust the Runner’s actions. Wait for the Corp’s
+        // mandatory draw before beginning the two independent gestures.
+        if (position === "duplicates") {
+          await expect(
+            corp.locator('[data-action-type="gain_credit"]').first(),
+          ).toBeEnabled();
+        }
         await runner.setViewportSize({ width: 390, height: 844 });
         await runner
           .locator(".phoneBoardBar nav")
@@ -438,6 +445,7 @@ for (const position of ["resources", "duplicates"] as const) {
         await expect(
           corp.locator(".rigGroupCards [data-card-sortable]"),
         ).toHaveCount(0);
+        const touch = await cardTouch(runner, 0);
         for (const zone of zones) {
           const cards = runner.locator(".rigGroupCards button.card." + zone);
           const labels = (page: Page) =>
@@ -449,18 +457,23 @@ for (const position of ["resources", "duplicates"] as const) {
           const before = await labels(runner);
           expect(before[0]).not.toEqual(before[1]);
           const sorted = [...before].reverse();
-          await cards.first().scrollIntoViewIfNeeded();
+          await cards.first().evaluate((card) =>
+            card.scrollIntoView({ block: "center" }),
+          );
+          await expect(cards.first()).toHaveAttribute("data-card-sortable", "");
           const a = (await cards.first().boundingBox())!;
           const b = (await cards.last().boundingBox())!;
-          const touch = await cardTouch(runner, a.y + a.height / 2);
-          await touch("touchStart", a.x + a.width / 2);
+          await touch("touchStart", a.x + a.width / 2, a.y + a.height / 2);
           await expect(
             runner.locator(
               ".rigGroupCards [data-card-lifted] button.card." + zone,
             ),
           ).toHaveCSS("outline-style", "solid");
+          await touch("touchMove", (a.x + b.x + a.width) / 2, a.y + a.height / 2);
           await touch("touchMove", b.x + b.width / 2, b.y + b.height / 2);
           await expect.poll(() => labels(runner)).toEqual(sorted);
+          // Translated bounding boxes have subpixel rounding in Chromium.
+          expect((await cards.first().boundingBox())!.width).toBeCloseTo(a.width, 2);
           expect(await labels(corp)).toEqual(before);
           await touch("touchEnd");
           await expect.poll(() => labels(corp)).toEqual(sorted);

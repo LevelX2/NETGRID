@@ -99,21 +99,40 @@ const decoded = new Set();
 async function validateImages(root, images, report) {
   for (let offset = 0; offset < images.length; offset += 8) {
     const batch = await Promise.all(
-      images.slice(offset, offset + 8).map(async ({ file, digest }) => {
-        const bytes = await readRequired(root, file);
-        requireBinding(
-          createHash("sha256").update(bytes).digest("hex") === digest,
-          "CARD_IMAGE_WEBP_INVALID",
-          file,
-          "Der Bildinhalt stimmt nicht mit seiner Prüfsumme überein.",
-        );
-        return { file, digest, bytes };
-      }),
+      images
+        .slice(offset, offset + 8)
+        .map(async ({ file, digest, byteSize, identity }) => {
+          const bytes = await readRequired(root, file);
+          requireBinding(
+            createHash("sha256").update(bytes).digest("hex") === digest,
+            "CARD_IMAGE_WEBP_INVALID",
+            file,
+            "Der Bildinhalt stimmt nicht mit seiner Prüfsumme überein.",
+          );
+          requireBinding(
+            byteSize === undefined || bytes.length === byteSize,
+            "CARD_IMAGE_SIZE_MISMATCH",
+            file,
+            "Die gebundene Bytezahl stimmt nicht.",
+          );
+          return { file, digest, bytes, identity };
+        }),
     );
-    for (const { file, digest, bytes } of batch) {
-      if (decoded.has(digest)) continue;
-      await validateFullCardImage(bytes, file);
-      decoded.add(digest);
+    for (const { file, digest, bytes, identity } of batch) {
+      const decodeKey = `${identity ? "identity" : "full"}:${digest}`;
+      if (decoded.has(decodeKey)) continue;
+      if (identity)
+        requireBinding(
+          bytes.length >= 20 &&
+            bytes.toString("ascii", 0, 4) === "RIFF" &&
+            bytes.toString("ascii", 8, 12) === "WEBP" &&
+            bytes.readUInt32LE(4) + 8 === bytes.length,
+          "CARD_IMAGE_IDENTITY_INVALID",
+          file,
+          "Ungültiges WebP-Identitätsbild.",
+        );
+      else await validateFullCardImage(bytes, file);
+      decoded.add(decodeKey);
       report.decoded++;
     }
   }
@@ -187,7 +206,18 @@ async function validateFamily(
         imageFile,
         "Das Kartenbild ist nicht als Produktasset klassifiziert.",
       );
-      images.push({ file: imageFile, digest: face.sha256 });
+      if (face.byteSize !== undefined)
+        requireBinding(
+          Number.isSafeInteger(face.byteSize) && face.byteSize > 0,
+          "CARD_IMAGE_SIZE_INVALID",
+          imageFile,
+          "Ungültige gebundene Bytezahl.",
+        );
+      images.push({
+        file: imageFile,
+        digest: face.sha256,
+        byteSize: face.byteSize,
+      });
     }
   }
   return { assetDirectory, data: manifest };
@@ -286,6 +316,10 @@ export async function activateCardImageManifests({
   onValidation,
 } = {}) {
   const families = await readFamilies(root);
+  const { systemIdentities } = await readJson(
+    root,
+    "scripts/card-image-manifests.json",
+  );
   const policy = await readJson(root, "scripts/release-product-boundary.json");
   requireBinding(
     Array.isArray(policy.classifications),
@@ -310,6 +344,61 @@ export async function activateCardImageManifests({
     fullCardImageCollections.push(
       await validateFamily(root, family, policy, cardIds, printings, images),
     );
+  for (const card of localizedDeCardSkinData.cards.filter(
+    (card) => card.displayOnly === true,
+  ))
+    if (
+      card.rendered.fullByteSize !== undefined ||
+      card.rendered.fullSha256 !== undefined
+    ) {
+      const file = `data/card-assets/localized/de/${card.rendered.full}`;
+      requireBinding(
+        Number.isSafeInteger(card.rendered.fullByteSize) &&
+          card.rendered.fullByteSize > 0 &&
+          /^[a-f0-9]{64}$/.test(card.rendered.fullSha256),
+        "CARD_IMAGE_FIXED_BINDING_INVALID",
+        file,
+        "Unvollständige gebundene DE-Datei.",
+      );
+      images.push({
+        file,
+        digest: card.rendered.fullSha256,
+        byteSize: card.rendered.fullByteSize,
+      });
+    }
+  if (systemIdentities !== undefined) {
+    requireBinding(
+      Array.isArray(systemIdentities),
+      "CARD_IMAGE_FIXED_BINDING_INVALID",
+      "scripts/card-image-manifests.json",
+      "Ungültige Identitätsbindungen.",
+    );
+    const ids = new Set();
+    for (const identity of systemIdentities) {
+      const file = `data/local-assets/card-images/${identity.file}`;
+      requireBinding(
+        Number.isSafeInteger(identity.cardId) &&
+          !ids.has(identity.cardId) &&
+          /^[a-z0-9_-]+$/.test(identity.printingId) &&
+          identity.file ===
+            `generated-identities/${identity.printingId}.webp` &&
+          classifyPath(file, policy) === "product_optional" &&
+          Number.isSafeInteger(identity.byteSize) &&
+          identity.byteSize > 0 &&
+          /^[a-f0-9]{64}$/.test(identity.sha256),
+        "CARD_IMAGE_FIXED_BINDING_INVALID",
+        file,
+        "Ungültige Identitätsbindung.",
+      );
+      ids.add(identity.cardId);
+      images.push({
+        file,
+        digest: identity.sha256,
+        byteSize: identity.byteSize,
+        identity: true,
+      });
+    }
+  }
   const report = { files: images.length, decoded: 0 };
   await validateImages(root, images, report);
   onValidation?.(report);
@@ -328,6 +417,7 @@ export async function activateCardImageManifests({
         source: browserDisplayAssetsSource({
           localizedDeCardSkinData,
           fullCardImageCollections,
+          systemIdentities,
         }),
         code: "CARD_IMAGE_BROWSER_INDEX_STALE",
         message:

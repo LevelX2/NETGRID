@@ -1,3 +1,5 @@
+import { fullStorageQuote } from "./MatchInterruptionNotice";
+import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
 import { matchDeckName } from "../../i18n/standard-deck-names";
 import { WEB_AI_LEVELS } from "../match-start/match-setup-form";
@@ -16,7 +18,11 @@ import type {
 } from "../../app/match-start";
 import { createMatchSeed, normalizeMatchSeed } from "../../app/match-seed";
 import { postJson, type PublicMatchEntry } from "../../lib/client-api";
-import { rejoinAccountMatch } from "../account/account-client";
+import {
+  AccountClientError,
+  rejoinAccountMatch,
+  resumeAccountMatch,
+} from "../account/account-client";
 import {
   saveAccountMatchStartPreferences,
   type AccountMatchStartPreferences,
@@ -35,6 +41,7 @@ type EntryOptions = {
   requests: MatchEntryRequests;
   feedback: MatchFeedback;
   onMatchStartNotice: (matchId: string, text: string) => void;
+  getAccountResumeReadyId?: (matchId: string) => string | undefined;
   transitions: MatchTransitions;
   locale: AppLocale;
   gameT: ReturnType<typeof useTranslations<"Board.page">>;
@@ -66,6 +73,8 @@ type EntryOptions = {
     | "testSetupMode"
   > & {
     deckSelectionInvalid: boolean;
+    storageCapacity?: ApiAccountMatchCapacity | undefined;
+    refreshStorageQuote?: () => Promise<ApiAccountMatchCapacity | undefined>;
     standardDeckCatalogBlocksStart: boolean;
     accountMatchStartPreferencesLoadedFor: string | null;
     currentAccountMatchStartPreferences: AccountMatchStartPreferences;
@@ -99,6 +108,7 @@ export function matchEntry({
   requests,
   feedback,
   onMatchStartNotice,
+  getAccountResumeReadyId,
   transitions,
   accountSession,
   gameT,
@@ -238,6 +248,28 @@ export function matchEntry({
         hasAiOpponent &&
         accountSession.account?.role === "admin" &&
         aiTraceStartMode !== "off";
+      // Account storage is server-owned. If the count or grace changed to a new
+      // full quote, refresh the visible warning before submitting another start.
+      if (
+        isHumanVsHuman &&
+        accountSession.account &&
+        !host.practice &&
+        host.refreshStorageQuote
+      ) {
+        const capacity = await host.refreshStorageQuote();
+        if (!request.isCurrent()) return;
+        if (!capacity) {
+          setNotice(noticeT("recentGamesLoadFailed"));
+          return;
+        }
+        const current = fullStorageQuote(capacity);
+        const shown = fullStorageQuote(host.storageCapacity);
+        if (
+          current &&
+          (current.saved !== shown?.saved || current.graceMs !== shown.graceMs)
+        )
+          return;
+      }
       let created: CreateMatchResponse;
       try {
         const body = {
@@ -327,7 +359,13 @@ export function matchEntry({
   };
 
   const rejoinAccountGame = async (
-    entry: Pick<PublicMatchEntry | ApiAccountActiveMatch, "matchId" | "status">,
+    entry: Pick<
+      PublicMatchEntry | ApiAccountActiveMatch,
+      "matchId" | "status"
+    > &
+      Partial<
+        Pick<ApiAccountActiveMatch, "matchInterruption" | "matchVersion">
+      >,
   ) => {
     const account = accountSession.account;
     if (
@@ -342,13 +380,32 @@ export function matchEntry({
     );
     if (!request) return;
     try {
-      const rejoined = await rejoinAccountMatch({
-        matchId: entry.matchId,
-        csrfToken: accountSession.csrfToken,
-      });
+      if (entry.matchInterruption && entry.matchVersion === undefined) {
+        setNotice(noticeT("gameResumeFailed"));
+        return;
+      }
+      const readyId = entry.matchInterruption
+        ? getAccountResumeReadyId?.(entry.matchId)
+        : undefined;
+      if (entry.matchInterruption && !readyId) {
+        setNotice(localizedUserError({ code: "match_resume_offline" }));
+        return;
+      }
+      const rejoined = entry.matchInterruption
+        ? await resumeAccountMatch({
+            matchId: entry.matchId,
+            csrfToken: accountSession.csrfToken,
+            knownMatchVersion: entry.matchVersion!,
+            readyId: readyId!,
+          })
+        : await rejoinAccountMatch({
+            matchId: entry.matchId,
+            csrfToken: accountSession.csrfToken,
+          });
       if (!request.isCurrent()) return;
       if (rejoined.error) {
         setNotice(localizedUserError(rejoined.error));
+        if (entry.matchInterruption) void host.refreshStorageQuote?.();
         return;
       }
       const lobby =
@@ -365,9 +422,14 @@ export function matchEntry({
       setActiveMatchWorkspace("game");
       setNotice(lobby ? "" : noticeT("gameResumed"));
       void refreshOpenLanMatches(true);
-    } catch {
+    } catch (error) {
       if (!request.isCurrent()) return;
-      setNotice(noticeT("gameResumeFailed"));
+      if (entry.matchInterruption) void host.refreshStorageQuote?.();
+      setNotice(
+        error instanceof AccountClientError
+          ? localizedUserError(error)
+          : noticeT("gameResumeFailed"),
+      );
     } finally {
       request.finish();
     }

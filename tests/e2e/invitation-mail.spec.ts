@@ -281,7 +281,7 @@ for (const viaLink of [true, false])
         account: {
           accountId: "player",
           loginName: "Robin2",
-          displayName: "Roter Fuchs",
+          displayName: "RoterFuchs",
           role: "user",
         },
         session: { sessionId: "test-session", authStrength: "password" },
@@ -338,11 +338,11 @@ for (const viaLink of [true, false])
       await expect(form.getByLabel(t.inviteCode)).toHaveValue(token);
       await expect(form.locator('input[type="email"]')).toHaveCount(0);
       const login = form.getByLabel(t.loginName, { exact: true });
-      const display = form.getByLabel(t.displayName, { exact: true });
+      const display = form.getByLabel(t.displayName);
       const password = "Lokale Testpassphrase 2026";
       await login.fill("Robin");
       await expect(display).toHaveValue("Robin");
-      await display.fill("Roter Fuchs");
+      await display.fill("RoterFuchs");
       await form.getByLabel(t.newPassword, { exact: true }).fill(password);
       const again = form.getByLabel(t.repeatPassword);
       await again.fill("Abweichende Passphrase");
@@ -352,15 +352,15 @@ for (const viaLink of [true, false])
       await submit.click();
       await expect(page.getByText(de.Account.session.loginTaken)).toBeVisible();
       await login.fill("Robin2");
-      await expect(display).toHaveValue("Roter Fuchs");
+      await expect(display).toHaveValue("RoterFuchs");
       await form.screenshot({ path: info.outputPath("lan-registration.png") });
       await submit.click();
       await expect(
-        page.getByRole("heading", { name: "Roter Fuchs", exact: true }),
+        page.getByRole("heading", { name: "RoterFuchs", exact: true }),
       ).toBeVisible();
       expect(attempts).toMatchObject([
-        { loginName: "Robin", displayName: "Roter Fuchs" },
-        { loginName: "Robin2", displayName: "Roter Fuchs" },
+        { loginName: "Robin", displayName: "RoterFuchs" },
+        { loginName: "Robin2", displayName: "RoterFuchs" },
       ]);
       expect(page.url()).toBe(site + "/");
       expect(errors).toEqual([]);

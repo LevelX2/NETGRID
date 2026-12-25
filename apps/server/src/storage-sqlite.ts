@@ -28,6 +28,7 @@ import {
 } from "./deck-performance";
 import type { DeckSnapshot } from "@netgrid/decks";
 import { hashState } from "@netgrid/engine";
+import { hasHumanAiRegularAction, humanAiPlayerSide } from "./human-ai-interruption";
 import {
   isCardDefinitionId,
   isRandomHistory,
@@ -415,6 +416,7 @@ export type StorageMaintenanceSummary = {
   matchCount: number;
   terminalCount: number;
   nonTerminalCount: number;
+  activeForUpdateCount?: number;
   matchCountsByStatus: Partial<Record<MatchStatus, number>>;
   matchCountsByMode: Partial<Record<MatchMode, number>>;
   oldestMatchCreatedAt?: string;
@@ -886,6 +888,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     matchId: string,
     target: MatchPerformanceTarget,
     explicitRevision?: string,
+    interruptionReason?: "maintenance_cleanup",
   ) {
     if (resolve(target.path) === this.dbPath)
       throw Error("performance_source_equals_target");
@@ -964,6 +967,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           : {}),
       },
       versions,
+      interruptionReason,
     );
   }
 
@@ -1119,7 +1123,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       );
     }
     const hostChanged = input.kind === "lobby_host";
-    const matchChanged = hostChanged || input.kind === "series_pause";
+    const matchChanged = hostChanged || input.kind === "series_pause" || input.kind === "human_ai_presence";
     const lobby = hostChanged || input.kind === "countdown_cancelled" ? record.startLobby : undefined;
     if (input.kind === "countdown_cancelled" && !lobby) {
       throw new StorageError(
@@ -1265,6 +1269,14 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     }));
   }
 
+  async listHumanAiPresenceMatches(): Promise<string[]> {
+    const rows = this.db.prepare(
+      `SELECT match_id AS matchId FROM matches
+        WHERE status = 'active' AND mode IN ('human_runner_vs_corp_ai', 'human_corp_vs_runner_ai', 'human_vs_human')`,
+    ).all() as { matchId: string }[];
+    return rows.map(({ matchId }) => matchId);
+  }
+
   async listSeriesIntermissions() {
     return this.db.prepare(
       `SELECT match_id AS matchId,
@@ -1325,7 +1337,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           `
         SELECT count(*) FILTER (WHERE json_extract(record_json, '$.match.mode') <> 'human_vs_human') AS aiMatches,
                count(*) FILTER (WHERE json_extract(record_json, '$.match.mode') = 'human_vs_human') AS humanMatches
-          FROM matches WHERE status = 'active'`,
+          FROM matches WHERE status = 'active' AND (coalesce(json_extract(record_json, '$.match.matchInterruption.hiddenPublished'),0) = 0 OR json_extract(record_json, '$.match.matchResumePending') IS NOT NULL)`,
         )
         .get() as { aiMatches: number; humanMatches: number };
       return row;
@@ -1440,7 +1452,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       .prepare(
         `${SELECT_MATCH_STATE}
          WHERE m.match_id IN (${placeholders})
-           AND m.status IN ('finished', 'forfeited')
+           AND m.status IN ('finished', 'forfeited', 'cancelled', 'abandoned')
          ORDER BY m.updated_at DESC`,
       )
       .all(...matchIds) as MatchStateRow[];
@@ -1521,6 +1533,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       matchCount: matches.length,
       terminalCount,
       nonTerminalCount: matches.length - terminalCount,
+      activeForUpdateCount: (this.db.prepare(`SELECT count(*) AS count FROM matches WHERE status NOT IN ('finished','forfeited','cancelled','abandoned') AND NOT (status='active' AND coalesce(json_extract(record_json,'$.match.matchInterruption.storage'),'')='saved' AND coalesce(json_extract(record_json,'$.match.matchInterruption.hiddenPublished'),0)=1 AND json_extract(record_json,'$.match.matchResumePending') IS NULL)`).get() as {count:number}).count,
       matchCountsByStatus,
       matchCountsByMode,
       ...(oldestMatchCreatedAt ? { oldestMatchCreatedAt } : {}),
@@ -3130,6 +3143,16 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       if (record.gameState) record.gameState.eventLog = events;
     }
 
+    // Older records lack the latched bit. Derive only from the actual
+    // authoritative Engine journal; connection loads otherwise omit it.
+    if (record.gameState && record.match.status === "active" && humanAiPlayerSide(record.match.mode) &&
+        record.match.humanAiRegularActionStarted === undefined) {
+      const events = options.connection
+        ? this.readEngineEvents(matchId, counts, false, false)
+        : record.gameState.eventLog;
+      record.match.humanAiRegularActionStarted = hasHumanAiRegularAction(events);
+    }
+
     record.aiDecisionTraces = bounded
       ? this.aiDecisionTraceRecordsForAction(matchId)
       : this.aiDecisionTraceRecords(matchId);
@@ -4686,7 +4709,12 @@ export class SqliteMatchStorage implements MultiplayerStorage {
             row.status === "forfeited")
         ) {
           if (!this.performanceTarget) throw Error("performance_target_unavailable");
-          this.reconcilePerformance(matchId, this.performanceTarget);
+          this.reconcilePerformance(
+            matchId,
+            this.performanceTarget,
+            undefined,
+            row.status === "active" ? "maintenance_cleanup" : undefined,
+          );
         }
         const result = statement.run(matchId) as { changes?: number | bigint };
         deleted += Number(result.changes ?? 0);
@@ -5430,7 +5458,12 @@ export function inspectSqliteUpdateReadiness(dbPath: string): {
       if (!isTerminalMaintenanceStatus(row.status))
         activeMatchCount += row.count;
     }
-    if (!Number.isSafeInteger(activeMatchCount))
+    // Saved, publicly hidden states retain their complete recovery inventory,
+    // but no live action can run until a new explicit handoff. Pending handoff
+    // and active holds remain update-blocking.
+    const storedCount = (db.prepare(`SELECT count(*) AS count FROM matches WHERE status='active' AND coalesce(json_extract(record_json,'$.match.matchInterruption.storage'),'')='saved' AND coalesce(json_extract(record_json,'$.match.matchInterruption.hiddenPublished'),0)=1 AND json_extract(record_json,'$.match.matchResumePending') IS NULL`).get() as {count:number}).count;
+    activeMatchCount -= storedCount;
+    if (!Number.isSafeInteger(activeMatchCount) || activeMatchCount<0)
       throw new StorageError(
         "stored_match_invalid",
         "Updateprüfung: ungültige Spielanzahl.",
@@ -5480,6 +5513,29 @@ export function validateStoredMatch(
       "Match-Record ist strukturell ungültig.",
     );
   validateStoredMatchCardPool(match.matchId, match.settings?.cardPool);
+  if ((match.humanAiConnectionEstablished !== undefined && match.humanAiConnectionEstablished !== true) ||
+      (match.humanAiRegularActionStarted !== undefined && typeof match.humanAiRegularActionStarted !== "boolean") ||
+      (match.humanAiOfflineSince !== undefined &&
+        (typeof match.humanAiOfflineSince !== "string" || !Number.isFinite(Date.parse(match.humanAiOfflineSince)))) ||
+      ([match.humanAiHideAt, match.humanAiExpireAt].some(value => value !== undefined &&
+        (typeof value !== "string" || !Number.isFinite(Date.parse(value)) || !match.humanAiOfflineSince))) ||
+      (match.humanAiHideAt !== undefined && match.humanAiExpireAt !== undefined &&
+        Date.parse(match.humanAiHideAt) >= Date.parse(match.humanAiExpireAt)) ||
+      (match.humanAiInterrupted !== undefined && (match.humanAiInterrupted !== true || !match.humanAiOfflineSince)))
+    throw new StorageError("stored_match_invalid", "Ungültiger gespeicherter Unterbrechungszustand.");
+  const interruption = match.matchInterruption;
+  if (interruption && (
+    !["offline","agreed_pause","inactivity"].includes(interruption.reason) ||
+    !["active_hold","saved"].includes(interruption.storage) ||
+    interruption.clockFrozen !== (interruption.reason === "agreed_pause") ||
+    ![interruption.startedAt,interruption.hiddenAt,interruption.resumeDeadline].every(value=>typeof value==="string"&&Number.isFinite(Date.parse(value))) ||
+    Date.parse(interruption.startedAt)>Date.parse(interruption.hiddenAt) || Date.parse(interruption.hiddenAt)>=Date.parse(interruption.resumeDeadline) ||
+    [interruption.regularResumeDeadline,interruption.fullStorageDeadline,interruption.storageRetryAt].some(value=>value!==undefined&&!Number.isFinite(Date.parse(value))) ||
+    Object.entries(interruption.missingSince??{}).some(([side,at])=>!["corp","runner"].includes(side)||!Number.isFinite(Date.parse(at!)))
+  )) throw new StorageError("stored_match_invalid", "Ungültige allgemeine Unterbrechung.");
+  const pending = match.matchResumePending;
+  if (pending && (!interruption || !Number.isFinite(Date.parse(pending.deadline)) || Date.parse(pending.deadline)>Date.parse(interruption.resumeDeadline) || !pending.expectedSides.length || new Set(pending.expectedSides).size!==pending.expectedSides.length || pending.expectedSides.some(side=>side!=="corp"&&side!=="runner")))
+    throw new StorageError("stored_match_invalid", "Ungültige Wiederaufnahme.");
   if (record.resultSnapshot) {
     const resultSnapshot = record.resultSnapshot;
     if (

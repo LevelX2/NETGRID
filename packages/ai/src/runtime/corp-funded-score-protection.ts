@@ -1279,10 +1279,19 @@ export function projectCorpFundedIceInstallRoute(
     ...quoteInput,
     availableCreditsAfterInstall: creditsAfterInstall,
   });
+  const joint =
+    domain.domain === "joint_rez_composition"
+      ? readPostInstallFortForRezPlanning(quoteInput)
+      : undefined;
+  // An isolated payment receipt resolves the extra cost of this source only.
+  // It cannot certify unmodeled state, card effects or inter-ICE dependencies.
   const sourceOnlySubset =
+    joint?.status === "unknown" &&
+    joint.reason === "post_install_rez_composition_not_certified" &&
+    joint.engineReason === "additional_rez_cost_dependency" &&
     sourceBranches.status === "known" &&
     sourceBranches.quote.sourceOnlyScope === "preserve_unrezzed_siblings";
-  if (domain.domain === "single_source_rez" || sourceOnlySubset) {
+  if (!joint || sourceOnlySubset) {
     if (sourceBranches.status === "unknown")
       return unknownRoute(
         {
@@ -1335,7 +1344,7 @@ export function projectCorpFundedIceInstallRoute(
     sourceRezCredits = result.sourceRezCost;
     certifiedTraceIce = result.certifiedTraceIce;
   } else {
-    const fort = readPostInstallFortForRezPlanning(quoteInput);
+    const fort = joint;
     if (fort.status === "unknown")
       return unknownRoute(
         {

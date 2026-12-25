@@ -38,6 +38,38 @@ describe("spectator polling", () => {
     );
   });
 
+  it("discards the previous board for server interruptions and waits for a new authorized view", () => {
+    const paused = nextSpectatorState(
+      { status: "live", view },
+      {
+        status: "interrupted",
+        version: "b",
+      },
+    );
+    expect(paused.status).toBe("matchInterrupted");
+    expect(paused.view).toBeUndefined();
+    const direct = nextSpectatorState(
+      { status: "loading" },
+      {
+        status: "interrupted",
+        version: "b",
+      },
+    );
+    expect(direct.status).toBe("matchInterrupted");
+    expect(direct.view).toBeUndefined();
+    expect(
+      nextSpectatorState(paused, { status: "unchanged", version: "b" }).view,
+    ).toBeUndefined();
+    const resumed = nextSpectatorState(paused, {
+      status: "active",
+      version: "c",
+      view,
+      onlyNewEvents: false,
+    });
+    expect(resumed.status).toBe("live");
+    expect(resumed.view?.matchId).toBe("watched");
+  });
+
   it("adds new events to the ones it holds and keeps the visible limit", () => {
     const events = (from: number, to: number) =>
       Array.from({ length: to - from + 1 }, (_, index) => ({

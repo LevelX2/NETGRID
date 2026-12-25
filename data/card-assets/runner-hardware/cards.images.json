@@ -2,11 +2,7 @@
   "schemaVersion": "generated-card-images-v1",
   "status": "complete",
   "imageFormat": "full_card",
-  "sourceSetIds": [
-    "originalset-v1",
-    "proteus",
-    "classic"
-  ],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "assetDirectory": "generated-runner-hardware",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
@@ -23,9 +19,7 @@
         "en": "Arasaka Portable Prototype",
         "fr": "Prototype portable Arasaka"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 11
       },
@@ -43,7 +37,8 @@
           "bottom": 925.1200000000001,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 557698
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-en-949e8cd31c4184a9.webp",
@@ -55,11 +50,13 @@
           "bottom": 915.61,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 556542
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_119_arasaka-portable-prototype-fr-0bd203cb884e9b4e.webp",
-        "sha256": "0bd203cb884e9b4e5a7665c2da8898d0d823892390ecdafeebd313ca909b3a62"
+        "sha256": "0bd203cb884e9b4e5a7665c2da8898d0d823892390ecdafeebd313ca909b3a62",
+        "byteSize": 549030
       }
     },
     {
@@ -73,9 +70,7 @@
         "en": "“Armadillo” Armored Road Home",
         "fr": "Camping-car blindé « Armadillo »"
       },
-      "subtypes": [
-        "vehicle"
-      ],
+      "subtypes": ["vehicle"],
       "header": {
         "installCost": 2
       },
@@ -93,7 +88,8 @@
           "bottom": 975.7999999999997,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 595090
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-en-b3e7a5fa84332ae0.webp",
@@ -105,11 +101,13 @@
           "bottom": 975.7999999999997,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 596386
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_120_armadillo-armored-road-home-fr-485af8e4f4154189.webp",
-        "sha256": "485af8e4f4154189a013fb42f81d6436aa20982a95a749b1ecec2223adf8bd98"
+        "sha256": "485af8e4f4154189a013fb42f81d6436aa20982a95a749b1ecec2223adf8bd98",
+        "byteSize": 584350
       }
     },
     {
@@ -141,7 +139,8 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 585028
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_121_armored-fridge-en-97e9dba5df4aa9d2.webp",
@@ -153,11 +152,13 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 583562
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_121_armored-fridge-fr-79c5c542c5ba884a.webp",
-        "sha256": "79c5c542c5ba884aaaa45e016a3a4912a9de46285a747ed5c1cd3d7d37726688"
+        "sha256": "79c5c542c5ba884aaaa45e016a3a4912a9de46285a747ed5c1cd3d7d37726688",
+        "byteSize": 580130
       }
     },
     {
@@ -171,9 +172,7 @@
         "en": "Artemis 2020",
         "fr": "Artemis 2020"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 10
       },
@@ -191,7 +190,8 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 507414
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_122_artemis-2020-en-3d10761431ab2b59.webp",
@@ -203,11 +203,13 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 509034
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_122_artemis-2020-fr-0f91aef026acfebb.webp",
-        "sha256": "0f91aef026acfebb26dd673ef20d72ef888162048a328086ffbd1b7d38e7a874"
+        "sha256": "0f91aef026acfebb26dd673ef20d72ef888162048a328086ffbd1b7d38e7a874",
+        "byteSize": 502802
       }
     },
     {
@@ -221,9 +223,7 @@
         "en": "Bodyweight™ Data Crèche",
         "fr": "Berceau de données Bodyweight™"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 3
       },
@@ -241,7 +241,8 @@
           "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 478488
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-en-88cf03f64b4d4766.webp",
@@ -253,11 +254,13 @@
           "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 480824
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_123_bodyweight-data-creche-fr-0655bd465c76e705.webp",
-        "sha256": "0655bd465c76e7051d8281003f6079d4f54b02bd94bf4acb4c3b164ce8132393"
+        "sha256": "0655bd465c76e7051d8281003f6079d4f54b02bd94bf4acb4c3b164ce8132393",
+        "byteSize": 480090
       }
     },
     {
@@ -271,9 +274,7 @@
         "en": "Corolla Speed Chip",
         "fr": "Puce accélératrice Corolla"
       },
-      "subtypes": [
-        "chip"
-      ],
+      "subtypes": ["chip"],
       "header": {
         "installCost": 1
       },
@@ -291,7 +292,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 677700
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-en-4268aa013da21c74.webp",
@@ -303,11 +305,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 677208
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_124_corolla-speed-chip-fr-443635478d8ac097.webp",
-        "sha256": "443635478d8ac0971b9526716a672b91e9a1de402d679db03c2617a9a4f4bf96"
+        "sha256": "443635478d8ac0971b9526716a672b91e9a1de402d679db03c2617a9a4f4bf96",
+        "byteSize": 674876
       }
     },
     {
@@ -321,9 +325,7 @@
         "en": "Dermatech Bodyplating",
         "fr": "Blindage corporel Dermatech"
       },
-      "subtypes": [
-        "cybernetics"
-      ],
+      "subtypes": ["cybernetics"],
       "header": {
         "installCost": 0
       },
@@ -341,7 +343,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 488274
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-en-ac63be948f3f113f.webp",
@@ -353,11 +356,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 487856
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_125_dermatech-bodyplating-fr-ccba560462b4014f.webp",
-        "sha256": "ccba560462b4014fb1679ad8429d9e586379f60fe288c90064a441b4c7349461"
+        "sha256": "ccba560462b4014fb1679ad8429d9e586379f60fe288c90064a441b4c7349461",
+        "byteSize": 487094
       }
     },
     {
@@ -371,9 +376,7 @@
         "en": "“Drifter” Mobile Environment",
         "fr": "Environnement mobile « Drifter »"
       },
-      "subtypes": [
-        "vehicle"
-      ],
+      "subtypes": ["vehicle"],
       "header": {
         "installCost": 0
       },
@@ -391,7 +394,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 588224
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_126_drifter-mobile-environment-en-1a7186f266770e91.webp",
@@ -403,11 +407,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 587298
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_126_drifter-mobile-environment-fr-dce5519954a6aec9.webp",
-        "sha256": "dce5519954a6aec93a65b6cf0625d9459e79af112971b56ca9cf271c53e8a45c"
+        "sha256": "dce5519954a6aec93a65b6cf0625d9459e79af112971b56ca9cf271c53e8a45c",
+        "byteSize": 599432
       }
     },
     {
@@ -421,9 +427,7 @@
         "en": "Full Body Conversion",
         "fr": "Conversion corporelle intégrale"
       },
-      "subtypes": [
-        "cybernetics"
-      ],
+      "subtypes": ["cybernetics"],
       "header": {
         "installCost": 0
       },
@@ -441,7 +445,8 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 522864
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_127_full-body-conversion-en-42b589f589ac3ffe.webp",
@@ -453,11 +458,13 @@
           "bottom": 835.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 521370
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_127_full-body-conversion-fr-67481b7cc05c2ef6.webp",
-        "sha256": "67481b7cc05c2ef6745c1568f8a6b509eb55a3a67efeeadf27d1a2e9d7c3000b"
+        "sha256": "67481b7cc05c2ef6745c1568f8a6b509eb55a3a67efeeadf27d1a2e9d7c3000b",
+        "byteSize": 525612
       }
     },
     {
@@ -489,7 +496,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 164802
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-en-0da5ade7c928026b.webp",
@@ -501,11 +509,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 164466
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_128_green-knight-surge-buffers-fr-196105f695c029d9.webp",
-        "sha256": "196105f695c029d9280fa9f3b1dabbaa55f11aef7c99c6675f6b938a3c5742c6"
+        "sha256": "196105f695c029d9280fa9f3b1dabbaa55f11aef7c99c6675f6b938a3c5742c6",
+        "byteSize": 167480
       }
     },
     {
@@ -537,7 +547,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 506030
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_129_hq-interface-en-0273866ea7cdf640.webp",
@@ -549,11 +560,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 503898
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_129_hq-interface-fr-8bde15c39fbc2ecf.webp",
-        "sha256": "8bde15c39fbc2ecf2092906db929b844cc265268a48b05819e90067affa115fe"
+        "sha256": "8bde15c39fbc2ecf2092906db929b844cc265268a48b05819e90067affa115fe",
+        "byteSize": 506736
       }
     },
     {
@@ -567,9 +580,7 @@
         "en": "Lifesaver™ Nanosurgeons",
         "fr": "Nanochirurgiens Lifesaver™"
       },
-      "subtypes": [
-        "cybernetics"
-      ],
+      "subtypes": ["cybernetics"],
       "header": {
         "installCost": 1
       },
@@ -587,7 +598,8 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 575924
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-en-2bfca7501aaf6232.webp",
@@ -599,11 +611,13 @@
           "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 578752
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_130_lifesaver-nanosurgeons-fr-5e58d5dcf06e7000.webp",
-        "sha256": "5e58d5dcf06e70009b979fb0b5f609ee83de454a89f87365123fe55da3662b50"
+        "sha256": "5e58d5dcf06e70009b979fb0b5f609ee83de454a89f87365123fe55da3662b50",
+        "byteSize": 582200
       }
     },
     {
@@ -635,7 +649,8 @@
           "bottom": 965.4449999999997,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 489140
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-en-8d13ab9bd27b5712.webp",
@@ -647,11 +662,13 @@
           "bottom": 953.74,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 486802
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_131_microtech-backup-drive-fr-ce014624ab4f21f8.webp",
-        "sha256": "ce014624ab4f21f81650b1f5f7676ce5ce015847b0ebcb09fbcb9ea3430375b4"
+        "sha256": "ce014624ab4f21f81650b1f5f7676ce5ce015847b0ebcb09fbcb9ea3430375b4",
+        "byteSize": 490674
       }
     },
     {
@@ -683,7 +700,8 @@
           "bottom": 963.5099999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 475970
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_132_microtech-trode-set-en-9059f071714609ef.webp",
@@ -695,11 +713,13 @@
           "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 468314
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_132_microtech-trode-set-fr-7bed68d1d502ded6.webp",
-        "sha256": "7bed68d1d502ded608447f126fa3562ec8455e9df08b3fd266f15fe531ace461"
+        "sha256": "7bed68d1d502ded608447f126fa3562ec8455e9df08b3fd266f15fe531ace461",
+        "byteSize": 459386
       }
     },
     {
@@ -713,10 +733,7 @@
         "en": "Militech MRAM Chip",
         "fr": "Puce MRAM Militech"
       },
-      "subtypes": [
-        "chip",
-        "cybernetics"
-      ],
+      "subtypes": ["chip", "cybernetics"],
       "header": {
         "installCost": 2
       },
@@ -734,7 +751,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 281060
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-en-b5467bc01f55371b.webp",
@@ -746,11 +764,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 281260
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_133_militech-mram-chip-fr-7cd56fd8377b90e5.webp",
-        "sha256": "7cd56fd8377b90e575d975bf54dfe0cd09d45990c4db90be43d3024383ef14a4"
+        "sha256": "7cd56fd8377b90e575d975bf54dfe0cd09d45990c4db90be43d3024383ef14a4",
+        "byteSize": 280852
       }
     },
     {
@@ -764,10 +784,7 @@
         "en": "MRAM Chip",
         "fr": "Puce MRAM"
       },
-      "subtypes": [
-        "chip",
-        "cybernetics"
-      ],
+      "subtypes": ["chip", "cybernetics"],
       "header": {
         "installCost": 1
       },
@@ -785,7 +802,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 461008
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_134_mram-chip-en-c31a39de9b52c168.webp",
@@ -797,11 +815,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 462152
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_134_mram-chip-fr-c5f51b9f7d09a2a8.webp",
-        "sha256": "c5f51b9f7d09a2a8c5c68d5fefa1f8ed6fb4135731490f0b158ff71633c6ad16"
+        "sha256": "c5f51b9f7d09a2a8c5c68d5fefa1f8ed6fb4135731490f0b158ff71633c6ad16",
+        "byteSize": 462670
       }
     },
     {
@@ -815,9 +835,7 @@
         "en": "Nasuko Cycle",
         "fr": "Moto Nasuko"
       },
-      "subtypes": [
-        "vehicle"
-      ],
+      "subtypes": ["vehicle"],
       "header": {
         "installCost": 1
       },
@@ -835,7 +853,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 457832
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_135_nasuko-cycle-en-5345256f3e4d82de.webp",
@@ -847,11 +866,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 458682
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_135_nasuko-cycle-fr-0ae9913cebb95c22.webp",
-        "sha256": "0ae9913cebb95c22fbe6e1e5f786b7c4a421bc7c5740fd19bd7af9d35837bff7"
+        "sha256": "0ae9913cebb95c22fbe6e1e5f786b7c4a421bc7c5740fd19bd7af9d35837bff7",
+        "byteSize": 457684
       }
     },
     {
@@ -865,9 +886,7 @@
         "en": "Pandora’s Deck",
         "fr": "Deck de Pandore"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 6
       },
@@ -885,7 +904,8 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 537336
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_136_pandoras-deck-en-a9a18b5683b63b23.webp",
@@ -897,11 +917,13 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 540572
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_136_pandoras-deck-fr-946fbc76f4f5ccdd.webp",
-        "sha256": "946fbc76f4f5ccdde60fb2e31738040eefcb89a72b61a29631b0650c98b1bd72"
+        "sha256": "946fbc76f4f5ccdde60fb2e31738040eefcb89a72b61a29631b0650c98b1bd72",
+        "byteSize": 540906
       }
     },
     {
@@ -915,9 +937,7 @@
         "en": "Parraline 5750",
         "fr": "Parraline 5750"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 5
       },
@@ -935,7 +955,8 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 307784
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_137_parraline-5750-en-a097ebc7ea0428cb.webp",
@@ -947,11 +968,13 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 309836
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_137_parraline-5750-fr-c01d523128dd8e20.webp",
-        "sha256": "c01d523128dd8e20adcf157d89774829f9dcd3b6de38878c285715eca3e0985c"
+        "sha256": "c01d523128dd8e20adcf157d89774829f9dcd3b6de38878c285715eca3e0985c",
+        "byteSize": 303722
       }
     },
     {
@@ -965,9 +988,7 @@
         "en": "PK-6089a",
         "fr": "PK-6089a"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 4
       },
@@ -985,7 +1006,8 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 549522
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_138_pk-6089a-en-3fee494a7a6ec2c7.webp",
@@ -997,11 +1019,13 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 563526
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_138_pk-6089a-fr-75805e525a7b1893.webp",
-        "sha256": "75805e525a7b189351948c7c739501a1defebbd02e57d20ec3a901c61785d5bf"
+        "sha256": "75805e525a7b189351948c7c739501a1defebbd02e57d20ec3a901c61785d5bf",
+        "byteSize": 566390
       }
     },
     {
@@ -1033,7 +1057,8 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 562278
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-en-9e42c10f6ce004d1.webp",
@@ -1045,11 +1070,13 @@
           "bottom": 791.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 561292
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_139_r-and-d-interface-fr-c9352fca567239cf.webp",
-        "sha256": "c9352fca567239cf7cdab50d96ccba380016adea7f0472b9a818fdacd99fe880"
+        "sha256": "c9352fca567239cf7cdab50d96ccba380016adea7f0472b9a818fdacd99fe880",
+        "byteSize": 563344
       }
     },
     {
@@ -1063,9 +1090,7 @@
         "en": "Raven Microcyb Eagle",
         "fr": "Raven Microcyb Eagle"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 6
       },
@@ -1083,7 +1108,8 @@
           "bottom": 930.3899999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 542882
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-en-24473179f07b8662.webp",
@@ -1095,11 +1121,13 @@
           "bottom": 925.1200000000001,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 541778
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_140_raven-microcyb-eagle-fr-e72ffcf263212e46.webp",
-        "sha256": "e72ffcf263212e46288d0fcd28aedb63ddce68c33546e63fff511412eb895db2"
+        "sha256": "e72ffcf263212e46288d0fcd28aedb63ddce68c33546e63fff511412eb895db2",
+        "byteSize": 534876
       }
     },
     {
@@ -1113,10 +1141,7 @@
         "en": "Raven Microcyb Owl",
         "fr": "Raven Microcyb Owl"
       },
-      "subtypes": [
-        "deck",
-        "stealth"
-      ],
+      "subtypes": ["deck", "stealth"],
       "header": {
         "installCost": 11
       },
@@ -1134,7 +1159,8 @@
           "bottom": 885.6499999999999,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 482620
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-en-d72a4820c211b78d.webp",
@@ -1146,11 +1172,13 @@
           "bottom": 912.2400000000002,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 484242
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_141_raven-microcyb-owl-fr-fd352bfc6aef6615.webp",
-        "sha256": "fd352bfc6aef6615cdefca3c61ad12d0cda929d856aa916ff02eddffbd7b0855"
+        "sha256": "fd352bfc6aef6615cdefca3c61ad12d0cda929d856aa916ff02eddffbd7b0855",
+        "byteSize": 475612
       }
     },
     {
@@ -1182,7 +1210,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 603020
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-en-ecfcfce19bdfc02b.webp",
@@ -1194,11 +1223,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 603366
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_142_record-reconstructor-fr-533d3dddc4813cae.webp",
-        "sha256": "533d3dddc4813cae45d0d0d5a2d4218a2c8d026c1375428b860b10d261982409"
+        "sha256": "533d3dddc4813cae45d0d0d5a2d4218a2c8d026c1375428b860b10d261982409",
+        "byteSize": 603320
       }
     },
     {
@@ -1212,9 +1243,7 @@
         "en": "Techtronica™ Utility Suit",
         "fr": "Combinaison utilitaire Techtronica™"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 6
       },
@@ -1232,7 +1261,8 @@
           "bottom": 930.3899999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 554406
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-en-3dcf979b02fb1a0c.webp",
@@ -1244,11 +1274,13 @@
           "bottom": 925.1200000000001,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 565924
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_143_techtronica-utility-suit-fr-936825738f33836e.webp",
-        "sha256": "936825738f33836e4687f7be0c448f0b3c8a9cf26cd836dec133f68d06e7dcc9"
+        "sha256": "936825738f33836e4687f7be0c448f0b3c8a9cf26cd836dec133f68d06e7dcc9",
+        "byteSize": 566838
       }
     },
     {
@@ -1262,9 +1294,7 @@
         "en": "Tycho Mem Chip",
         "fr": "Puce mémoire Tycho"
       },
-      "subtypes": [
-        "chip"
-      ],
+      "subtypes": ["chip"],
       "header": {
         "installCost": 5
       },
@@ -1282,7 +1312,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 258100
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-en-0cacbb09a75057a3.webp",
@@ -1294,11 +1325,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 259564
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_144_tycho-mem-chip-fr-9ae0f84571f0ac1d.webp",
-        "sha256": "9ae0f84571f0ac1d529c63b4b10ea161683f3f60730e713657da9b7383d869fc"
+        "sha256": "9ae0f84571f0ac1d529c63b4b10ea161683f3f60730e713657da9b7383d869fc",
+        "byteSize": 256540
       }
     },
     {
@@ -1312,9 +1345,7 @@
         "en": "WuTech Mem Chip",
         "fr": "Puce mémoire WuTech"
       },
-      "subtypes": [
-        "chip"
-      ],
+      "subtypes": ["chip"],
       "header": {
         "installCost": 1
       },
@@ -1332,7 +1363,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 526766
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-en-f38b4d1c04a191d1.webp",
@@ -1344,11 +1376,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 527770
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_145_wutech-mem-chip-fr-1265bf89998aa3e1.webp",
-        "sha256": "1265bf89998aa3e1fdc14c80a22e7e72abb47b459ea95febc24926c970a947fc"
+        "sha256": "1265bf89998aa3e1fdc14c80a22e7e72abb47b459ea95febc24926c970a947fc",
+        "byteSize": 526108
       }
     },
     {
@@ -1362,9 +1396,7 @@
         "en": "Zetatech Mem Chip",
         "fr": "Puce mémoire Zetatech"
       },
-      "subtypes": [
-        "chip"
-      ],
+      "subtypes": ["chip"],
       "header": {
         "installCost": 3
       },
@@ -1382,7 +1414,8 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 543064
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-en-46292995b228be03.webp",
@@ -1394,11 +1427,13 @@
           "bottom": 702.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 543978
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_146_zetatech-mem-chip-fr-4f39551a6ac98308.webp",
-        "sha256": "4f39551a6ac983088f225ede904f66997fec50e745c4f88077a93c13ac335cde"
+        "sha256": "4f39551a6ac983088f225ede904f66997fec50e745c4f88077a93c13ac335cde",
+        "byteSize": 542140
       }
     },
     {
@@ -1412,9 +1447,7 @@
         "en": "ZZ22 Speed Chip",
         "fr": "Puce d’accélération ZZ22"
       },
-      "subtypes": [
-        "chip"
-      ],
+      "subtypes": ["chip"],
       "header": {
         "installCost": 5
       },
@@ -1432,7 +1465,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 412072
       },
       "en": {
         "file": "generated-runner-hardware/onr_v1_147_zz22-speed-chip-en-a39502a6024fe3db.webp",
@@ -1444,11 +1478,13 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 413654
       },
       "fr": {
         "file": "generated-runner-hardware/onr_v1_147_zz22-speed-chip-fr-715eb39ace036157.webp",
-        "sha256": "715eb39ace036157429f69252a877b511828d831efc0990759afde28e266e9d6"
+        "sha256": "715eb39ace036157429f69252a877b511828d831efc0990759afde28e266e9d6",
+        "byteSize": 420208
       }
     },
     {
@@ -1462,10 +1498,7 @@
         "en": "Cortical Cybermodem",
         "fr": "Cybermodem cortical"
       },
-      "subtypes": [
-        "cybernetics",
-        "deck"
-      ],
+      "subtypes": ["cybernetics", "deck"],
       "header": {
         "installCost": 11
       },
@@ -1483,7 +1516,8 @@
           "bottom": 901.35,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 517174
       },
       "en": {
         "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-b08740f8876041f0.webp",
@@ -1495,11 +1529,13 @@
           "bottom": 893.4999999999999,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 519780
       },
       "fr": {
         "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-3935391bcb9fe184.webp",
-        "sha256": "3935391bcb9fe184bbf369025d47cd76e8e6b6709b7bd487180a4e03051b1e66"
+        "sha256": "3935391bcb9fe184bbf369025d47cd76e8e6b6709b7bd487180a4e03051b1e66",
+        "byteSize": 511610
       }
     },
     {
@@ -1513,9 +1549,7 @@
         "en": "Cortical Stimulators",
         "fr": "Stimulateurs corticaux"
       },
-      "subtypes": [
-        "cybernetics"
-      ],
+      "subtypes": ["cybernetics"],
       "header": {
         "installCost": 1
       },
@@ -1533,7 +1567,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 419742
       },
       "en": {
         "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-en-0449a3840bbbbd9f.webp",
@@ -1545,11 +1580,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 416852
       },
       "fr": {
         "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-fr-ecf922a9bb464ae3.webp",
-        "sha256": "ecf922a9bb464ae37b6fdacd2dad4dd71056d5a78e9591f0aad1895517983933"
+        "sha256": "ecf922a9bb464ae37b6fdacd2dad4dd71056d5a78e9591f0aad1895517983933",
+        "byteSize": 420492
       }
     },
     {
@@ -1563,10 +1600,7 @@
         "en": "Deck, The",
         "fr": "Le Deck"
       },
-      "subtypes": [
-        "base_link",
-        "deck"
-      ],
+      "subtypes": ["base_link", "deck"],
       "header": {
         "installCost": 11
       },
@@ -1584,7 +1618,8 @@
           "bottom": 824.3199999999998,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 499554
       },
       "en": {
         "file": "generated-runner-hardware/onr_proteus_138_deck-the-en-755559ab0a28fc59.webp",
@@ -1596,11 +1631,13 @@
           "bottom": 824.3199999999998,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 499280
       },
       "fr": {
         "file": "generated-runner-hardware/onr_proteus_138_deck-the-fr-6b7a2304f614f899.webp",
-        "sha256": "6b7a2304f614f8999177cee5374b7303e9ccf52fd6b4602fcdc39d95c8609d3d"
+        "sha256": "6b7a2304f614f8999177cee5374b7303e9ccf52fd6b4602fcdc39d95c8609d3d",
+        "byteSize": 499110
       }
     },
     {
@@ -1614,9 +1651,7 @@
         "en": "Eurocorpse (TM) Spin Chip",
         "fr": "Puce Spin Eurocorpse™"
       },
-      "subtypes": [
-        "chip"
-      ],
+      "subtypes": ["chip"],
       "header": {
         "installCost": 6
       },
@@ -1634,7 +1669,8 @@
           "bottom": 942.4600000000002,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 299932
       },
       "en": {
         "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-56945d43eb28ecc0.webp",
@@ -1646,11 +1682,13 @@
           "bottom": 933.84,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 299824
       },
       "fr": {
         "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-fr-b7c3bc3fefdbb36c.webp",
-        "sha256": "b7c3bc3fefdbb36c17d910a037f0919542fbe07ff650fc0570be04fceeb531f7"
+        "sha256": "b7c3bc3fefdbb36c17d910a037f0919542fbe07ff650fc0570be04fceeb531f7",
+        "byteSize": 310430
       }
     },
     {
@@ -1682,7 +1720,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 465188
       },
       "en": {
         "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-en-59d66eb1cb5d9d44.webp",
@@ -1694,11 +1733,13 @@
           "bottom": 968.3199999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 467778
       },
       "fr": {
         "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-fr-2da5e5c6dd3d563f.webp",
-        "sha256": "2da5e5c6dd3d563ff9df19ac220140315cfed1f23383e4f01b451ab52922134a"
+        "sha256": "2da5e5c6dd3d563ff9df19ac220140315cfed1f23383e4f01b451ab52922134a",
+        "byteSize": 456666
       }
     },
     {
@@ -1712,11 +1753,7 @@
         "en": "Sunburst Cranial Interface",
         "fr": "Interface crânienne Sunburst"
       },
-      "subtypes": [
-        "cybernetics",
-        "deck",
-        "stealth"
-      ],
+      "subtypes": ["cybernetics", "deck", "stealth"],
       "header": {
         "installCost": 5
       },
@@ -1734,7 +1771,8 @@
           "bottom": 890.0749999999999,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 545542
       },
       "en": {
         "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-382e446f92bcea97.webp",
@@ -1746,11 +1784,13 @@
           "bottom": 890.0749999999999,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 546542
       },
       "fr": {
         "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-fr-320537efc0859e02.webp",
-        "sha256": "320537efc0859e0279acff0c72ab410250b37b12e3ed3ad0025e0c100b290f69"
+        "sha256": "320537efc0859e0279acff0c72ab410250b37b12e3ed3ad0025e0c100b290f69",
+        "byteSize": 536890
       }
     },
     {
@@ -1764,9 +1804,7 @@
         "en": "Little Black Box",
         "fr": "Petite boîte noire"
       },
-      "subtypes": [
-        "deck"
-      ],
+      "subtypes": ["deck"],
       "header": {
         "installCost": 4
       },
@@ -1784,7 +1822,8 @@
           "bottom": 930.3899999999998,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 553738
       },
       "en": {
         "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-804fbcd1eb1058fd.webp",
@@ -1796,11 +1835,13 @@
           "bottom": 895.3349999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 549904
       },
       "fr": {
         "file": "generated-runner-hardware/onr_classic_047_little-black-box-fr-d24b2afcadc8c2d1.webp",
-        "sha256": "d24b2afcadc8c2d1bd44fa086d6b16386f940f0e220f5c72171228c4a33c1cf0"
+        "sha256": "d24b2afcadc8c2d1bd44fa086d6b16386f940f0e220f5c72171228c4a33c1cf0",
+        "byteSize": 553994
       }
     },
     {
@@ -1814,10 +1855,7 @@
         "en": "Omnitech \"Spinal Tap\" Cybermodem",
         "fr": "Cybermodem Omnitech « Spinal Tap »"
       },
-      "subtypes": [
-        "deck",
-        "random"
-      ],
+      "subtypes": ["deck", "random"],
       "header": {
         "installCost": 5
       },
@@ -1835,7 +1873,8 @@
           "bottom": 921.41,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 574476
       },
       "en": {
         "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-en-21964740a6a0b92f.webp",
@@ -1847,11 +1886,13 @@
           "bottom": 916.5999999999999,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 578178
       },
       "fr": {
         "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-fr-b60413bb9ceb8795.webp",
-        "sha256": "b60413bb9ceb879594e84926a7fd8f2f664920ec6de4ee7cca807eb9ff8de27e"
+        "sha256": "b60413bb9ceb879594e84926a7fd8f2f664920ec6de4ee7cca807eb9ff8de27e",
+        "byteSize": 572294
       }
     },
     {
@@ -1865,9 +1906,7 @@
         "en": "Omnitech Wet Drive",
         "fr": "Mémoire humide Omnitech"
       },
-      "subtypes": [
-        "cybernetics"
-      ],
+      "subtypes": ["cybernetics"],
       "header": {
         "installCost": 0
       },
@@ -1885,7 +1924,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 512630
       },
       "en": {
         "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-128c51a281e6d2c7.webp",
@@ -1897,11 +1937,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 514216
       },
       "fr": {
         "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-fr-db6c0789dc1a60c0.webp",
-        "sha256": "db6c0789dc1a60c069cf568b510cf15bed0f823cd68622e1c6eacd11b473cfb3"
+        "sha256": "db6c0789dc1a60c069cf568b510cf15bed0f823cd68622e1c6eacd11b473cfb3",
+        "byteSize": 515334
       }
     },
     {
@@ -1915,9 +1957,7 @@
         "en": "Vintage Camaro",
         "fr": "Camaro de collection"
       },
-      "subtypes": [
-        "vehicle"
-      ],
+      "subtypes": ["vehicle"],
       "header": {
         "installCost": 1
       },
@@ -1935,7 +1975,8 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 562528
       },
       "en": {
         "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-en-fd7e6ca7dd4ec8e6.webp",
@@ -1947,11 +1988,13 @@
           "bottom": 746.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 562730
       },
       "fr": {
         "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-fr-18dd888bb299ece3.webp",
-        "sha256": "18dd888bb299ece396eb353e02d3222e3ec4a158face711853a2e7abd82fb193"
+        "sha256": "18dd888bb299ece396eb353e02d3222e3ec4a158face711853a2e7abd82fb193",
+        "byteSize": 564442
       }
     },
     {
@@ -1983,7 +2026,8 @@
           "bottom": 924.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 598840
       },
       "en": {
         "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-971313d1b0acc573.webp",
@@ -1995,11 +2039,13 @@
           "bottom": 879.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 596712
       },
       "fr": {
         "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-fr-57b9ef0d851a1d6f.webp",
-        "sha256": "57b9ef0d851a1d6ff32753fb580c0492f08c3ab86538867792ee015eb9b73480"
+        "sha256": "57b9ef0d851a1d6ff32753fb580c0492f08c3ab86538867792ee015eb9b73480",
+        "byteSize": 598674
       }
     }
   ]

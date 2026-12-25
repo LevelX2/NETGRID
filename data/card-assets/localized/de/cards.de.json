@@ -91,7 +91,9 @@
       },
       "art": "art/onr_v1_188_ai-chief-financial-officer.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_188_ai-chief-financial-officer.webp"
+        "full": "rendered/full/onr_v1_188_ai-chief-financial-officer.webp",
+        "fullSha256": "c8220c7bd2a38f766ebc93d8536e08807942bd42abfbe97c14a327b2c899935a",
+        "fullByteSize": 360278
       }
     },
     {
@@ -129,7 +131,9 @@
       },
       "art": "art/onr_v1_189_artificial-security-directors.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_189_artificial-security-directors.webp"
+        "full": "rendered/full/onr_v1_189_artificial-security-directors.webp",
+        "fullSha256": "c30e8b04ef69796ed9da6723bcd1c1753fafdd5dad88c4558091145dcc6a6b9f",
+        "fullByteSize": 323700
       }
     },
     {
@@ -167,7 +171,9 @@
       },
       "art": "art/onr_v1_190_bioweapons-engineering.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_190_bioweapons-engineering.webp"
+        "full": "rendered/full/onr_v1_190_bioweapons-engineering.webp",
+        "fullSha256": "4638ef4a678b6c15f54daf5366489310bf921095e5b36f573ca0c2f3e41b23a4",
+        "fullByteSize": 451796
       }
     },
     {
@@ -205,7 +211,9 @@
       },
       "art": "art/onr_v1_191_black-ice-quality-assurance.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_191_black-ice-quality-assurance.webp"
+        "full": "rendered/full/onr_v1_191_black-ice-quality-assurance.webp",
+        "fullSha256": "89491c6c9cc273eaf3a41a21d07f9224729e84af395c80129564063cc357c30d",
+        "fullByteSize": 562190
       }
     },
     {
@@ -243,7 +251,9 @@
       },
       "art": "art/onr_v1_192_corporate-boon.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_192_corporate-boon.webp"
+        "full": "rendered/full/onr_v1_192_corporate-boon.webp",
+        "fullSha256": "6ad8d63253623547fc6e5912885a3e3418a6804452029546b9b0485ae1b38eb8",
+        "fullByteSize": 558040
       }
     },
     {
@@ -281,7 +291,9 @@
       },
       "art": "art/onr_v1_193_corporate-coup.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_193_corporate-coup.webp"
+        "full": "rendered/full/onr_v1_193_corporate-coup.webp",
+        "fullSha256": "035a68ccaf905c665cf8733435cb06dddf439e8826b11b845d7b84e62982761e",
+        "fullByteSize": 568544
       }
     },
     {
@@ -319,7 +331,9 @@
       },
       "art": "art/onr_v1_194_corporate-downsizing.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_194_corporate-downsizing.webp"
+        "full": "rendered/full/onr_v1_194_corporate-downsizing.webp",
+        "fullSha256": "07c52b10703a7508b4d4a91045b1ad533bd6e2ced6fcc60908955fc4530f963b",
+        "fullByteSize": 570414
       }
     },
     {
@@ -357,7 +371,9 @@
       },
       "art": "art/onr_v1_195_corporate-retreat.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_195_corporate-retreat.webp"
+        "full": "rendered/full/onr_v1_195_corporate-retreat.webp",
+        "fullSha256": "28a7933d5ff39522f8b84f7ad6824018a350dfa96e0cc02bfeffd1c051539bba",
+        "fullByteSize": 567746
       }
     },
     {
@@ -395,7 +411,9 @@
       },
       "art": "art/onr_v1_196_corporate-war.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_196_corporate-war.webp"
+        "full": "rendered/full/onr_v1_196_corporate-war.webp",
+        "fullSha256": "5c4ae0c43e6bf94e126a26caae46f1e6fe09cfe20f8e047ebd2399920398fe39",
+        "fullByteSize": 634812
       }
     },
     {
@@ -433,7 +451,9 @@
       },
       "art": "art/onr_v1_197_data-fort-reclamation.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_197_data-fort-reclamation.webp"
+        "full": "rendered/full/onr_v1_197_data-fort-reclamation.webp",
+        "fullSha256": "7e159632e347877d7012008402873af97b81a5629028cc8915ba8f3ea671c2ab",
+        "fullByteSize": 605214
       }
     },
     {
@@ -471,7 +491,9 @@
       },
       "art": "art/onr_v1_198_detroit-police-contract.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_198_detroit-police-contract.webp"
+        "full": "rendered/full/onr_v1_198_detroit-police-contract.webp",
+        "fullSha256": "488960e32fcccc1608e2f9383a6d4841c1b012b6b7ee413c831ab6b7537cf7e6",
+        "fullByteSize": 553144
       }
     },
     {
@@ -509,7 +531,9 @@
       },
       "art": "art/onr_v1_199_employee-empowerment.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_199_employee-empowerment.webp"
+        "full": "rendered/full/onr_v1_199_employee-empowerment.webp",
+        "fullSha256": "b9190c500cd0f0c92b5ae6058f0791dded6ed44d819f1aeedc3683a388b296e8",
+        "fullByteSize": 571164
       }
     },
     {
@@ -547,7 +571,9 @@
       },
       "art": "art/onr_v1_200_encryption-breakthrough.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_200_encryption-breakthrough.webp"
+        "full": "rendered/full/onr_v1_200_encryption-breakthrough.webp",
+        "fullSha256": "c39667265f06ea5a5a5c5f778e40cd9262a5082a27e62a3d4255697baf8d28b3",
+        "fullByteSize": 527306
       }
     },
     {
@@ -585,7 +611,9 @@
       },
       "art": "art/onr_v1_201_executive-extraction.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_201_executive-extraction.webp"
+        "full": "rendered/full/onr_v1_201_executive-extraction.webp",
+        "fullSha256": "17e532b1f03fa604a4497232a88d9b78d9860d43cbfa0d95bfa818f14bc85ced",
+        "fullByteSize": 482566
       }
     },
     {
@@ -623,7 +651,9 @@
       },
       "art": "art/onr_v1_202_genetics-visionary-acquisition.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_202_genetics-visionary-acquisition.webp"
+        "full": "rendered/full/onr_v1_202_genetics-visionary-acquisition.webp",
+        "fullSha256": "24dfd0c5f89c03799c19820a615e81a624998dee47937b8bc7616efd421c1295",
+        "fullByteSize": 517532
       }
     },
     {
@@ -661,7 +691,9 @@
       },
       "art": "art/onr_v1_203_hostile-takeover.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_203_hostile-takeover.webp"
+        "full": "rendered/full/onr_v1_203_hostile-takeover.webp",
+        "fullSha256": "bad9da3bc269ce38b027e679dbf8750d7144ff895c7c47fa21e6e04cf270e501",
+        "fullByteSize": 255352
       }
     },
     {
@@ -699,7 +731,9 @@
       },
       "art": "art/onr_v1_204_ice-transmutation.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_204_ice-transmutation.webp"
+        "full": "rendered/full/onr_v1_204_ice-transmutation.webp",
+        "fullSha256": "6d8656bbff544bfcb79f831d53f37aaa9817a92b1d69226a67d4608d0c2ebbe6",
+        "fullByteSize": 285082
       }
     },
     {
@@ -737,7 +771,9 @@
       },
       "art": "art/onr_v1_205_main-office-relocation.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_205_main-office-relocation.webp"
+        "full": "rendered/full/onr_v1_205_main-office-relocation.webp",
+        "fullSha256": "540880e980b2a10e5f6729cac9c733b0eaf58627f9d7f6e0c199d2a178396916",
+        "fullByteSize": 576880
       }
     },
     {
@@ -775,7 +811,9 @@
       },
       "art": "art/onr_v1_206_marine-arcology.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_206_marine-arcology.webp"
+        "full": "rendered/full/onr_v1_206_marine-arcology.webp",
+        "fullSha256": "5512fa630d023e432086511954e94228600dd81a5d399cc7fb02481018b94a65",
+        "fullByteSize": 440094
       }
     },
     {
@@ -813,7 +851,9 @@
       },
       "art": "art/onr_v1_207_netwatch-operations-office.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_207_netwatch-operations-office.webp"
+        "full": "rendered/full/onr_v1_207_netwatch-operations-office.webp",
+        "fullSha256": "a7917829095cb20ee009c0cc9263d2205d19b6d5bc55afbe23751fb945066338",
+        "fullByteSize": 550040
       }
     },
     {
@@ -851,7 +891,9 @@
       },
       "art": "art/onr_v1_208_on-call-solo-team.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_208_on-call-solo-team.webp"
+        "full": "rendered/full/onr_v1_208_on-call-solo-team.webp",
+        "fullSha256": "46ea46351a5ccd20da86a1e13c4baa3a6040aacb3383c2f38f7ca1e3f21fe203",
+        "fullByteSize": 508636
       }
     },
     {
@@ -889,7 +931,9 @@
       },
       "art": "art/onr_v1_209_political-coup.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_209_political-coup.webp"
+        "full": "rendered/full/onr_v1_209_political-coup.webp",
+        "fullSha256": "51684a7ef1cffe8eeaaa27114f3afb46fbf7a5356bc16a2050cfd8af0de2a328",
+        "fullByteSize": 610092
       }
     },
     {
@@ -927,7 +971,9 @@
       },
       "art": "art/onr_v1_210_political-overthrow.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_210_political-overthrow.webp"
+        "full": "rendered/full/onr_v1_210_political-overthrow.webp",
+        "fullSha256": "4292c2694c75960a30abfcacfd95d13a438b571b41f30eb11a4ba145248d0d22",
+        "fullByteSize": 563654
       }
     },
     {
@@ -965,7 +1011,9 @@
       },
       "art": "art/onr_v1_211_polymer-breakthrough.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_211_polymer-breakthrough.webp"
+        "full": "rendered/full/onr_v1_211_polymer-breakthrough.webp",
+        "fullSha256": "caca5ff37073da3c168065eb58407e079fbea8ea67e1e4dd340246b9d4e425e0",
+        "fullByteSize": 487956
       }
     },
     {
@@ -1003,7 +1051,9 @@
       },
       "art": "art/onr_v1_212_priority-requisition.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_212_priority-requisition.webp"
+        "full": "rendered/full/onr_v1_212_priority-requisition.webp",
+        "fullSha256": "da53c9890f34e9c7b6d26bf9487270a0e49723dd40248a6a84b6e862a32103ab",
+        "fullByteSize": 528776
       }
     },
     {
@@ -1041,7 +1091,9 @@
       },
       "art": "art/onr_v1_213_private-cybernet-police.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_213_private-cybernet-police.webp"
+        "full": "rendered/full/onr_v1_213_private-cybernet-police.webp",
+        "fullSha256": "83c93ad6dcf55d8e1b477f9cbd731f41a567caaae4ad808d8913bd942959435b",
+        "fullByteSize": 379098
       }
     },
     {
@@ -1079,7 +1131,9 @@
       },
       "art": "art/onr_v1_214_project-babylon.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_214_project-babylon.webp"
+        "full": "rendered/full/onr_v1_214_project-babylon.webp",
+        "fullSha256": "b06365e4fbbdbc4f0d089e86ef7e8dbc1c2ee3102846f6de3e21355e9dba6055",
+        "fullByteSize": 558416
       }
     },
     {
@@ -1117,7 +1171,9 @@
       },
       "art": "art/onr_v1_215_security-net-optimization.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_215_security-net-optimization.webp"
+        "full": "rendered/full/onr_v1_215_security-net-optimization.webp",
+        "fullSha256": "adf9ef34afe4ba78e04ddbb61093bbaa26c4dd8e2b620962dc9994804b5beed5",
+        "fullByteSize": 519276
       }
     },
     {
@@ -1155,7 +1211,9 @@
       },
       "art": "art/onr_v1_216_security-purge.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_216_security-purge.webp"
+        "full": "rendered/full/onr_v1_216_security-purge.webp",
+        "fullSha256": "d8cc95bceaff97d174026ea7d2caf0f0352f4121f5573a720dc31294f2192341",
+        "fullByteSize": 505274
       }
     },
     {
@@ -1193,7 +1251,9 @@
       },
       "art": "art/onr_v1_217_strike-force-kali.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_217_strike-force-kali.webp"
+        "full": "rendered/full/onr_v1_217_strike-force-kali.webp",
+        "fullSha256": "1588c010e240623ee0e337a1db3c3716289448d36d356c55798224cc3eeb477d",
+        "fullByteSize": 329314
       }
     },
     {
@@ -1231,7 +1291,9 @@
       },
       "art": "art/onr_v1_218_subsidiary-branch.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_218_subsidiary-branch.webp"
+        "full": "rendered/full/onr_v1_218_subsidiary-branch.webp",
+        "fullSha256": "67d69b4722b8d852d153397cfcd12f7067cca4549115ec9f0a37419a338f4e37",
+        "fullByteSize": 515914
       }
     },
     {
@@ -1269,7 +1331,9 @@
       },
       "art": "art/onr_v1_219_superior-net-barriers.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_219_superior-net-barriers.webp"
+        "full": "rendered/full/onr_v1_219_superior-net-barriers.webp",
+        "fullSha256": "c912dae0a29f0d2974ab8cfe4ec5a89bd3b247953e017afb781878a949e1b806",
+        "fullByteSize": 276152
       }
     },
     {
@@ -1307,7 +1371,9 @@
       },
       "art": "art/onr_v1_220_tycho-extension.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_220_tycho-extension.webp"
+        "full": "rendered/full/onr_v1_220_tycho-extension.webp",
+        "fullSha256": "7376c0ec17eadfdf098c879d66f35f3710805d0c82e21a722040a2d724c0089c",
+        "fullByteSize": 570578
       }
     },
     {
@@ -1351,7 +1417,9 @@
       },
       "art": "art/onr_v1_221_asp.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_221_asp.webp"
+        "full": "rendered/full/onr_v1_221_asp.webp",
+        "fullSha256": "c62567c246684443ccec2619d453c555c3a61349c894fb2547f4dec122f34142",
+        "fullByteSize": 365014
       }
     },
     {
@@ -1395,7 +1463,9 @@
       },
       "art": "art/onr_v1_222_ball-and-chain.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_222_ball-and-chain.webp"
+        "full": "rendered/full/onr_v1_222_ball-and-chain.webp",
+        "fullSha256": "7111178ed8effb74f8c20028d9da88637045f1ab4ad76b520729b9ee8edc9b1d",
+        "fullByteSize": 559038
       }
     },
     {
@@ -1439,7 +1509,9 @@
       },
       "art": "art/onr_v1_223_banpei.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_223_banpei.webp"
+        "full": "rendered/full/onr_v1_223_banpei.webp",
+        "fullSha256": "7e7ad8f6ae9fa4a066b1e804c215d671234efec4cce0fa522bbeef012c556ac9",
+        "fullByteSize": 291120
       }
     },
     {
@@ -1483,7 +1555,9 @@
       },
       "art": "art/onr_v1_224_bolter-cluster.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_224_bolter-cluster.webp"
+        "full": "rendered/full/onr_v1_224_bolter-cluster.webp",
+        "fullSha256": "2eeb4bd798ffda9f30d8bf8e03475d2f39b5a87c4efd7dfa782166279a6e79ad",
+        "fullByteSize": 418648
       }
     },
     {
@@ -1527,7 +1601,9 @@
       },
       "art": "art/onr_v1_225_canis-major.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_225_canis-major.webp"
+        "full": "rendered/full/onr_v1_225_canis-major.webp",
+        "fullSha256": "c8981f931c3d0f9660eaf84f3c7aa509af5dd93a5f2f307d1521554aa087e591",
+        "fullByteSize": 552720
       }
     },
     {
@@ -1571,7 +1647,9 @@
       },
       "art": "art/onr_v1_226_canis-minor.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_226_canis-minor.webp"
+        "full": "rendered/full/onr_v1_226_canis-minor.webp",
+        "fullSha256": "57a70fd37b93d3825464f16b18924716d995716d0409165b8a628e757f66c302",
+        "fullByteSize": 609546
       }
     },
     {
@@ -1615,7 +1693,9 @@
       },
       "art": "art/onr_v1_227_cerberus.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_227_cerberus.webp"
+        "full": "rendered/full/onr_v1_227_cerberus.webp",
+        "fullSha256": "abbfeb81b06178a3aa53969d8b4a0eab9bbce931ace240e105748f7efa7ced8b",
+        "fullByteSize": 508122
       }
     },
     {
@@ -1659,7 +1739,9 @@
       },
       "art": "art/onr_v1_228_cinderella.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_228_cinderella.webp"
+        "full": "rendered/full/onr_v1_228_cinderella.webp",
+        "fullSha256": "5e987ce8aea79142dbe85b769c868d8dca478c4eca266bd87988a53c051f5abd",
+        "fullByteSize": 637914
       }
     },
     {
@@ -1703,7 +1785,9 @@
       },
       "art": "art/onr_v1_229_code-corpse.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_229_code-corpse.webp"
+        "full": "rendered/full/onr_v1_229_code-corpse.webp",
+        "fullSha256": "b0109f8e3825663241bebd4b723b7e7f53ed72abaa579a1675a7fc93442029ec",
+        "fullByteSize": 506570
       }
     },
     {
@@ -1747,7 +1831,9 @@
       },
       "art": "art/onr_v1_230_cortical-scanner.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_230_cortical-scanner.webp"
+        "full": "rendered/full/onr_v1_230_cortical-scanner.webp",
+        "fullSha256": "207caeedd6cd5a9111b4d67aa3f2a90cd3c1c492c977250fe557d16b994b179e",
+        "fullByteSize": 413162
       }
     },
     {
@@ -1791,7 +1877,9 @@
       },
       "art": "art/onr_v1_231_cortical-scrub.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_231_cortical-scrub.webp"
+        "full": "rendered/full/onr_v1_231_cortical-scrub.webp",
+        "fullSha256": "ff9ad12ee2e5254b5d094d0d1d776b21f25157fc77210852c0f9a604c98254fb",
+        "fullByteSize": 588598
       }
     },
     {
@@ -1835,7 +1923,9 @@
       },
       "art": "art/onr_v1_232_crystal-wall.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_232_crystal-wall.webp"
+        "full": "rendered/full/onr_v1_232_crystal-wall.webp",
+        "fullSha256": "930d4a2fc661b9b4ccb8c1889a65a6d51facd9971d8349b0562dd791ccbc684f",
+        "fullByteSize": 499000
       }
     },
     {
@@ -1879,7 +1969,9 @@
       },
       "art": "art/onr_v1_233_d-arc-knight.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_233_d-arc-knight.webp"
+        "full": "rendered/full/onr_v1_233_d-arc-knight.webp",
+        "fullSha256": "33ec15dbdd02dbaf9afc6310f48b48d0fcf824a7fa45454eb0ae1d4bcfb10385",
+        "fullByteSize": 475084
       }
     },
     {
@@ -1923,7 +2015,9 @@
       },
       "art": "art/onr_v1_234_data-darts.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_234_data-darts.webp"
+        "full": "rendered/full/onr_v1_234_data-darts.webp",
+        "fullSha256": "83e5fbd78f40ab24a1a954fba972165392ff9581801b757093250869b2fb85ec",
+        "fullByteSize": 328830
       }
     },
     {
@@ -1967,7 +2061,9 @@
       },
       "art": "art/onr_v1_235_data-naga.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_235_data-naga.webp"
+        "full": "rendered/full/onr_v1_235_data-naga.webp",
+        "fullSha256": "0e0d1900cb65122f0e1d49ef4bb021fcfec9ae8338556a638b2a7575f215c9cd",
+        "fullByteSize": 570040
       }
     },
     {
@@ -2011,7 +2107,9 @@
       },
       "art": "art/onr_v1_236_data-raven.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_236_data-raven.webp"
+        "full": "rendered/full/onr_v1_236_data-raven.webp",
+        "fullSha256": "b72e6591bd3c83b615f1741b799d307b06c423ada0d68818f97b3e732809e957",
+        "fullByteSize": 567040
       }
     },
     {
@@ -2055,7 +2153,9 @@
       },
       "art": "art/onr_v1_237_data-wall.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_237_data-wall.webp"
+        "full": "rendered/full/onr_v1_237_data-wall.webp",
+        "fullSha256": "57430160724fc61031cef1643e2698981380e0c67dfc00b5fb20da3dce74fb50",
+        "fullByteSize": 501718
       }
     },
     {
@@ -2099,7 +2199,9 @@
       },
       "art": "art/onr_v1_238_data-wall-2-0.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_238_data-wall-2-0.webp"
+        "full": "rendered/full/onr_v1_238_data-wall-2-0.webp",
+        "fullSha256": "063ff0494e9189334efe8dda9e0e0476c346da8125d867fbbff9e5ece67c5ee2",
+        "fullByteSize": 345286
       }
     },
     {
@@ -2143,7 +2245,9 @@
       },
       "art": "art/onr_v1_239_endless-corridor.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_239_endless-corridor.webp"
+        "full": "rendered/full/onr_v1_239_endless-corridor.webp",
+        "fullSha256": "126ead806bf3b50502233f34a7ad1a9663b4bf0e029e410f096fb4a11feb30b5",
+        "fullByteSize": 538514
       }
     },
     {
@@ -2187,7 +2291,9 @@
       },
       "art": "art/onr_v1_240_fang.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_240_fang.webp"
+        "full": "rendered/full/onr_v1_240_fang.webp",
+        "fullSha256": "24ddf0cbf2cbb8fc9d95f2b802a3385c1529f0c7108802ec731427644da2163a",
+        "fullByteSize": 608236
       }
     },
     {
@@ -2231,7 +2337,9 @@
       },
       "art": "art/onr_v1_241_fang-2-0.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_241_fang-2-0.webp"
+        "full": "rendered/full/onr_v1_241_fang-2-0.webp",
+        "fullSha256": "e7ae7c142bd69983d3fdba174c227bd542e9bb58f7d72704b01e2936a168cb72",
+        "fullByteSize": 333126
       }
     },
     {
@@ -2275,7 +2383,9 @@
       },
       "art": "art/onr_v1_242_fatal-attractor.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_242_fatal-attractor.webp"
+        "full": "rendered/full/onr_v1_242_fatal-attractor.webp",
+        "fullSha256": "39f931cda30acdf21515cac23ad300ca05b7adf312623793c9b5bb9d52797dad",
+        "fullByteSize": 563028
       }
     },
     {
@@ -2319,7 +2429,9 @@
       },
       "art": "art/onr_v1_243_fetch-4-0-1.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_243_fetch-4-0-1.webp"
+        "full": "rendered/full/onr_v1_243_fetch-4-0-1.webp",
+        "fullSha256": "36a9e2d86744421e60da203addc8e22cdf6a82be11734dfe281eab695d774904",
+        "fullByteSize": 592894
       }
     },
     {
@@ -2363,7 +2475,9 @@
       },
       "art": "art/onr_v1_244_filter.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_244_filter.webp"
+        "full": "rendered/full/onr_v1_244_filter.webp",
+        "fullSha256": "6d918f33dd5a8a5f3c9579645274e8832fee0b0938ca6dc0f7079065286f2a99",
+        "fullByteSize": 355878
       }
     },
     {
@@ -2407,7 +2521,9 @@
       },
       "art": "art/onr_v1_245_fire-wall.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_245_fire-wall.webp"
+        "full": "rendered/full/onr_v1_245_fire-wall.webp",
+        "fullSha256": "0e1d91d9a0d91e80bd44454c9ab84fe56b6497b867d0871d592694bf5569b5b8",
+        "fullByteSize": 551690
       }
     },
     {
@@ -2451,7 +2567,9 @@
       },
       "art": "art/onr_v1_246_fragmentation-storm.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_246_fragmentation-storm.webp"
+        "full": "rendered/full/onr_v1_246_fragmentation-storm.webp",
+        "fullSha256": "c36765f380dddda17a8645ed23e7493a22438026edeb0072d85254f6fad06d80",
+        "fullByteSize": 592378
       }
     },
     {
@@ -2495,7 +2613,9 @@
       },
       "art": "art/onr_v1_247_haunting-inquisition.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_247_haunting-inquisition.webp"
+        "full": "rendered/full/onr_v1_247_haunting-inquisition.webp",
+        "fullSha256": "9443d4e88ca852ac73f4b2f00b164a3e8e57c3226fdd9b169fc5315d8f1ddbe9",
+        "fullByteSize": 586860
       }
     },
     {
@@ -2539,7 +2659,9 @@
       },
       "art": "art/onr_v1_248_homewrecker.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_248_homewrecker.webp"
+        "full": "rendered/full/onr_v1_248_homewrecker.webp",
+        "fullSha256": "df9cf0e331e7588f937d4e35ee4f7b81562b2980f91ca704eb629e521844eacf",
+        "fullByteSize": 659654
       }
     },
     {
@@ -2583,7 +2705,9 @@
       },
       "art": "art/onr_v1_249_hunter.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_249_hunter.webp"
+        "full": "rendered/full/onr_v1_249_hunter.webp",
+        "fullSha256": "a206dcf47f115d741dec220375a6762fd138da2d51917f5f4d08e4de33c9b3e4",
+        "fullByteSize": 534948
       }
     },
     {
@@ -2627,7 +2751,9 @@
       },
       "art": "art/onr_v1_250_ice-pick-willie.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_250_ice-pick-willie.webp"
+        "full": "rendered/full/onr_v1_250_ice-pick-willie.webp",
+        "fullSha256": "f3a5fa7f73c2c77da9ee96fd1ef1066d5efa4941988df1f478f7267dbd932189",
+        "fullByteSize": 501214
       }
     },
     {
@@ -2671,7 +2797,9 @@
       },
       "art": "art/onr_v1_251_jack-attack.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_251_jack-attack.webp"
+        "full": "rendered/full/onr_v1_251_jack-attack.webp",
+        "fullSha256": "f5ae3a16096e6e5d004a60e750d2cae734f4352b1e718ed1882fa0fac090b0ca",
+        "fullByteSize": 577464
       }
     },
     {
@@ -2715,7 +2843,9 @@
       },
       "art": "art/onr_v1_252_keeper.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_252_keeper.webp"
+        "full": "rendered/full/onr_v1_252_keeper.webp",
+        "fullSha256": "feb65338c8e872c24160c571a0c10471f5e5be17278284c82f8297f9eae08fd8",
+        "fullByteSize": 566096
       }
     },
     {
@@ -2759,7 +2889,9 @@
       },
       "art": "art/onr_v1_253_laser-wire.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_253_laser-wire.webp"
+        "full": "rendered/full/onr_v1_253_laser-wire.webp",
+        "fullSha256": "f17079d443728d4f197da6813a9a35612fd8fb9733696da5009a781162823817",
+        "fullByteSize": 468174
       }
     },
     {
@@ -2803,7 +2935,9 @@
       },
       "art": "art/onr_v1_254_liche.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_254_liche.webp"
+        "full": "rendered/full/onr_v1_254_liche.webp",
+        "fullSha256": "98cc64ecee1cda3e7cb6948893e7a2e93f621bcffe21ae0deccded1b5a1e566e",
+        "fullByteSize": 579658
       }
     },
     {
@@ -2847,7 +2981,9 @@
       },
       "art": "art/onr_v1_255_mastiff.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_255_mastiff.webp"
+        "full": "rendered/full/onr_v1_255_mastiff.webp",
+        "fullSha256": "d5ea9d7d7f2fd021ddc9028a44eb48ec155f38df46a99f3644542d94d82d3692",
+        "fullByteSize": 542626
       }
     },
     {
@@ -2891,7 +3027,9 @@
       },
       "art": "art/onr_v1_256_mazer.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_256_mazer.webp"
+        "full": "rendered/full/onr_v1_256_mazer.webp",
+        "fullSha256": "d04a0eb7269bb0ce91831476631673937b5d6d71b51725469b261a6f1391ed0b",
+        "fullByteSize": 588102
       }
     },
     {
@@ -2935,7 +3073,9 @@
       },
       "art": "art/onr_v1_257_nerve-labyrinth.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_257_nerve-labyrinth.webp"
+        "full": "rendered/full/onr_v1_257_nerve-labyrinth.webp",
+        "fullSha256": "2792fe4238bb27296da494bd165e474ee939384ba5f3084f7fb11d27fab8a068",
+        "fullByteSize": 554404
       }
     },
     {
@@ -2979,7 +3119,9 @@
       },
       "art": "art/onr_v1_258_neural-blade.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_258_neural-blade.webp"
+        "full": "rendered/full/onr_v1_258_neural-blade.webp",
+        "fullSha256": "5cd649ba8c64169e4d1ead7c377e03c006a28e1e14b6926d7b04807491a54aef",
+        "fullByteSize": 327042
       }
     },
     {
@@ -3023,7 +3165,9 @@
       },
       "art": "art/onr_v1_259_in-the-face.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_259_in-the-face.webp"
+        "full": "rendered/full/onr_v1_259_in-the-face.webp",
+        "fullSha256": "4f398aab953823a93df3c4558dbf72cf1143153f0483daef106af08fd284acd8",
+        "fullByteSize": 609962
       }
     },
     {
@@ -3067,7 +3211,9 @@
       },
       "art": "art/onr_v1_260_pocket-virtual-reality.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_260_pocket-virtual-reality.webp"
+        "full": "rendered/full/onr_v1_260_pocket-virtual-reality.webp",
+        "fullSha256": "16fbc88d28451cc4e932302270c953346aac551806886c9d6dae15210a0c7480",
+        "fullByteSize": 582720
       }
     },
     {
@@ -3111,7 +3257,9 @@
       },
       "art": "art/onr_v1_261_quandary.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_261_quandary.webp"
+        "full": "rendered/full/onr_v1_261_quandary.webp",
+        "fullSha256": "e90a3b4e76ac770960f61f03174518f21f4379765ab36741a06f014cbc5b8a73",
+        "fullByteSize": 330744
       }
     },
     {
@@ -3155,7 +3303,9 @@
       },
       "art": "art/onr_v1_262_razor-wire.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_262_razor-wire.webp"
+        "full": "rendered/full/onr_v1_262_razor-wire.webp",
+        "fullSha256": "926b03043b1ef1a7329e17d8284cb3d0f6695a688ed96947bb7d625179b42470",
+        "fullByteSize": 483842
       }
     },
     {
@@ -3199,7 +3349,9 @@
       },
       "art": "art/onr_v1_263_reinforced-wall.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_263_reinforced-wall.webp"
+        "full": "rendered/full/onr_v1_263_reinforced-wall.webp",
+        "fullSha256": "6ccc669c708a6182620bd0ec0607f8ea6cec9cff9881a8470a1f88977be369dd",
+        "fullByteSize": 536098
       }
     },
     {
@@ -3243,7 +3395,9 @@
       },
       "art": "art/onr_v1_264_rex.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_264_rex.webp"
+        "full": "rendered/full/onr_v1_264_rex.webp",
+        "fullSha256": "aea1e4652e2a585dcd0c2e9af3c58fe398dc186dd92f767e20d10eae67ac8849",
+        "fullByteSize": 567314
       }
     },
     {
@@ -3287,7 +3441,9 @@
       },
       "art": "art/onr_v1_265_rock-is-strong.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_265_rock-is-strong.webp"
+        "full": "rendered/full/onr_v1_265_rock-is-strong.webp",
+        "fullSha256": "3b03aa710adca18252b45c6b9b4a026d174df626b9dae4f2810963445c57ac5b",
+        "fullByteSize": 522588
       }
     },
     {
@@ -3331,7 +3487,9 @@
       },
       "art": "art/onr_v1_266_scramble.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_266_scramble.webp"
+        "full": "rendered/full/onr_v1_266_scramble.webp",
+        "fullSha256": "14833b57af1139952693c57e7d37590dac8e6b08c7fcfa9e995d71686fb5b6c0",
+        "fullByteSize": 666814
       }
     },
     {
@@ -3375,7 +3533,9 @@
       },
       "art": "art/onr_v1_267_sentinels-prime.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_267_sentinels-prime.webp"
+        "full": "rendered/full/onr_v1_267_sentinels-prime.webp",
+        "fullSha256": "eb232dd1881577ad0e737994e9dd14439b327dd87869496c3f66b3345cbedb2f",
+        "fullByteSize": 332714
       }
     },
     {
@@ -3419,7 +3579,9 @@
       },
       "art": "art/onr_v1_268_shock-r.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_268_shock-r.webp"
+        "full": "rendered/full/onr_v1_268_shock-r.webp",
+        "fullSha256": "40c3323ef84966d1b0cd586ad3262a994afc8ab07fc2f115f494311704d27ddc",
+        "fullByteSize": 491048
       }
     },
     {
@@ -3463,7 +3625,9 @@
       },
       "art": "art/onr_v1_269_shotgun-wire.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_269_shotgun-wire.webp"
+        "full": "rendered/full/onr_v1_269_shotgun-wire.webp",
+        "fullSha256": "815c342c662f3ffc9e467c6f49f4139b4c54e36be34880bc2e3e42778a298988",
+        "fullByteSize": 585230
       }
     },
     {
@@ -3507,7 +3671,9 @@
       },
       "art": "art/onr_v1_270_sleeper.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_270_sleeper.webp"
+        "full": "rendered/full/onr_v1_270_sleeper.webp",
+        "fullSha256": "ffbc05b5ed74160b78ea1f439f71ca60e5d194ef0727f98fb035eb6f03dbce4e",
+        "fullByteSize": 517382
       }
     },
     {
@@ -3551,7 +3717,9 @@
       },
       "art": "art/onr_v1_271_tko-2-0.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_271_tko-2-0.webp"
+        "full": "rendered/full/onr_v1_271_tko-2-0.webp",
+        "fullSha256": "59f2dd44f1b5c84a6d62d2dbe07661b4e16667304027d95738f9280320e8fdc5",
+        "fullByteSize": 274748
       }
     },
     {
@@ -3595,7 +3763,9 @@
       },
       "art": "art/onr_v1_272_too-many-doors.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_272_too-many-doors.webp"
+        "full": "rendered/full/onr_v1_272_too-many-doors.webp",
+        "fullSha256": "a6947929d64deaf2d8ae416a7baf39e1553294ccd406fcc3b065c1abeea91f2f",
+        "fullByteSize": 643406
       }
     },
     {
@@ -3639,7 +3809,9 @@
       },
       "art": "art/onr_v1_273_triggerman.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_273_triggerman.webp"
+        "full": "rendered/full/onr_v1_273_triggerman.webp",
+        "fullSha256": "ee60b7d9c32ebc3f04593a006d404db6e836494a2208c6ebcd5a6f122dc56496",
+        "fullByteSize": 513616
       }
     },
     {
@@ -3683,7 +3855,9 @@
       },
       "art": "art/onr_v1_274_tutor.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_274_tutor.webp"
+        "full": "rendered/full/onr_v1_274_tutor.webp",
+        "fullSha256": "98a5fc8fa51ab73955d2cf7017b962c4ad5a0183dd4cb54bdf844dcee582fe1f",
+        "fullByteSize": 564850
       }
     },
     {
@@ -3727,7 +3901,9 @@
       },
       "art": "art/onr_v1_275_vacuum-link.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_275_vacuum-link.webp"
+        "full": "rendered/full/onr_v1_275_vacuum-link.webp",
+        "fullSha256": "93a7774e4cf2384b366edb95dcc5c7f2b06762462566d878927d7087acd0b42d",
+        "fullByteSize": 404824
       }
     },
     {
@@ -3771,7 +3947,9 @@
       },
       "art": "art/onr_v1_276_viral-15.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_276_viral-15.webp"
+        "full": "rendered/full/onr_v1_276_viral-15.webp",
+        "fullSha256": "90f70dc88f780715ab262e90b58ba53bce5142865289547b0bdb73c2a2350aee",
+        "fullByteSize": 607630
       }
     },
     {
@@ -3815,7 +3993,9 @@
       },
       "art": "art/onr_v1_277_virizz.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_277_virizz.webp"
+        "full": "rendered/full/onr_v1_277_virizz.webp",
+        "fullSha256": "cd58cbe7fc34818a1046dbc326441092ed38bc90499621c2c1143e3a8fa18666",
+        "fullByteSize": 636716
       }
     },
     {
@@ -3859,7 +4039,9 @@
       },
       "art": "art/onr_v1_278_wall-of-ice.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_278_wall-of-ice.webp"
+        "full": "rendered/full/onr_v1_278_wall-of-ice.webp",
+        "fullSha256": "26941be59e5e798bf2b2f6f0e3a571f9a5ec0b5e3bc11485a9f42557baf8dee1",
+        "fullByteSize": 551544
       }
     },
     {
@@ -3903,7 +4085,9 @@
       },
       "art": "art/onr_v1_279_wall-of-static.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_279_wall-of-static.webp"
+        "full": "rendered/full/onr_v1_279_wall-of-static.webp",
+        "fullSha256": "edf2e1d050236404230a305cfcb7bd43027d226018b5e73f693e99d76ea9f93a",
+        "fullByteSize": 598134
       }
     },
     {
@@ -3947,7 +4131,9 @@
       },
       "art": "art/onr_v1_280_zombie.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_280_zombie.webp"
+        "full": "rendered/full/onr_v1_280_zombie.webp",
+        "fullSha256": "cd740376542e70fecd4ab9f44bfd016c6e3d259f623ea9f4f085f5d44f7a3b9f",
+        "fullByteSize": 545768
       }
     },
     {
@@ -3987,7 +4173,9 @@
       },
       "art": "art/onr_v1_281_accounts-receivable.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_281_accounts-receivable.webp"
+        "full": "rendered/full/onr_v1_281_accounts-receivable.webp",
+        "fullSha256": "9bfcdae23404200d18b8226bc587f4e2d295ae4ba43ea2d0d81e739ce8e8ef1c",
+        "fullByteSize": 544610
       }
     },
     {
@@ -4026,7 +4214,9 @@
       },
       "art": "art/onr_v1_282_annual-reviews.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_282_annual-reviews.webp"
+        "full": "rendered/full/onr_v1_282_annual-reviews.webp",
+        "fullSha256": "51b673803a205f8d494c731646ba41656b3d9e707b6fa4625ab8b9db3980b1ba",
+        "fullByteSize": 634394
       }
     },
     {
@@ -4065,7 +4255,9 @@
       },
       "art": "art/onr_v1_283_audit-of-call-records.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_283_audit-of-call-records.webp"
+        "full": "rendered/full/onr_v1_283_audit-of-call-records.webp",
+        "fullSha256": "b0d5201e8e8b161716038becbab5f8cfb8460c7da108d9e9a892c40713b656e9",
+        "fullByteSize": 737150
       }
     },
     {
@@ -4104,7 +4296,9 @@
       },
       "art": "art/onr_v1_284_chance-observation.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_284_chance-observation.webp"
+        "full": "rendered/full/onr_v1_284_chance-observation.webp",
+        "fullSha256": "025757bf271aeeb6735fe27f388f9ef3ad3635d079b9e6e9739122221703fcc2",
+        "fullByteSize": 585656
       }
     },
     {
@@ -4143,7 +4337,9 @@
       },
       "art": "art/onr_v1_285_closed-accounts.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_285_closed-accounts.webp"
+        "full": "rendered/full/onr_v1_285_closed-accounts.webp",
+        "fullSha256": "df5e788de293fefbf01a65b45a9426c6393af9ed81fa6e2a28f592efe68975d3",
+        "fullByteSize": 329048
       }
     },
     {
@@ -4182,7 +4378,9 @@
       },
       "art": "art/onr_v1_286_corporate-detective-agency.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_286_corporate-detective-agency.webp"
+        "full": "rendered/full/onr_v1_286_corporate-detective-agency.webp",
+        "fullSha256": "94b6146812a8a068c13f5f24613c36a0cb3c9b2582be865dcfeb8a5df5d8c73c",
+        "fullByteSize": 555954
       }
     },
     {
@@ -4221,7 +4419,9 @@
       },
       "art": "art/onr_v1_287_datapool-by-zetatech.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_287_datapool-by-zetatech.webp"
+        "full": "rendered/full/onr_v1_287_datapool-by-zetatech.webp",
+        "fullSha256": "11fb6b708e58febb9f15c2e283fd3c1274dfd4670dfc8d261d096a2d0e2845a3",
+        "fullByteSize": 363582
       }
     },
     {
@@ -4260,7 +4460,9 @@
       },
       "art": "art/onr_v1_288_day-shift.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_288_day-shift.webp"
+        "full": "rendered/full/onr_v1_288_day-shift.webp",
+        "fullSha256": "69631c33227fcd3c55e7d7bed1bd8459cce7ef600460766c09905f1d63cd3c4a",
+        "fullByteSize": 547146
       }
     },
     {
@@ -4299,7 +4501,9 @@
       },
       "art": "art/onr_v1_289_edgerunner-inc-temps.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_289_edgerunner-inc-temps.webp"
+        "full": "rendered/full/onr_v1_289_edgerunner-inc-temps.webp",
+        "fullSha256": "960e26fd0a3c0b617de11e5daa7c9a6d37e37c7f6ad492efa8684801154691e9",
+        "fullByteSize": 689358
       }
     },
     {
@@ -4338,7 +4542,9 @@
       },
       "art": "art/onr_v1_290_efficiency-experts.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_290_efficiency-experts.webp"
+        "full": "rendered/full/onr_v1_290_efficiency-experts.webp",
+        "fullSha256": "fe01624d6a08571bdd0b6c082d57720e588eb6661bde8c98457f7e83a9367c0f",
+        "fullByteSize": 543486
       }
     },
     {
@@ -4377,7 +4583,9 @@
       },
       "art": "art/onr_v1_291_falsified-transactions-expert.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_291_falsified-transactions-expert.webp"
+        "full": "rendered/full/onr_v1_291_falsified-transactions-expert.webp",
+        "fullSha256": "dff5dc9e4a5c0d71f8b95f07882e84281537e8042e4b1f0f991d71384deea6a0",
+        "fullByteSize": 585204
       }
     },
     {
@@ -4416,7 +4624,9 @@
       },
       "art": "art/onr_v1_292_management-shake-up.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_292_management-shake-up.webp"
+        "full": "rendered/full/onr_v1_292_management-shake-up.webp",
+        "fullSha256": "a59ed0d714d8296e54e3ac90a1efa4dfb5557cbafd313ae6d8ddee244f08f1fb",
+        "fullByteSize": 592062
       }
     },
     {
@@ -4455,7 +4665,9 @@
       },
       "art": "art/onr_v1_293_netwatch-credit-voucher.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_293_netwatch-credit-voucher.webp"
+        "full": "rendered/full/onr_v1_293_netwatch-credit-voucher.webp",
+        "fullSha256": "b11a7b4e854c870d420a2b76a05b694c8e2fbcad0ddc5b0a51e93f59e11148bb",
+        "fullByteSize": 327062
       }
     },
     {
@@ -4494,7 +4706,9 @@
       },
       "art": "art/onr_v1_294_new-blood.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_294_new-blood.webp"
+        "full": "rendered/full/onr_v1_294_new-blood.webp",
+        "fullSha256": "db8354cd176f0bf0283fce7e2d64f44a187a410448712b6f76ea43d2653bb3f3",
+        "fullByteSize": 591932
       }
     },
     {
@@ -4533,7 +4747,9 @@
       },
       "art": "art/onr_v1_295_night-shift.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_295_night-shift.webp"
+        "full": "rendered/full/onr_v1_295_night-shift.webp",
+        "fullSha256": "b8e0eaa9ec772d7c43141ba6ff8b632b88eac6b85c60d0b6dc0a01850484fe47",
+        "fullByteSize": 490878
       }
     },
     {
@@ -4572,7 +4788,9 @@
       },
       "art": "art/onr_v1_296_off-site-backups.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_296_off-site-backups.webp"
+        "full": "rendered/full/onr_v1_296_off-site-backups.webp",
+        "fullSha256": "12afcea25b746c70a412ae02289d421f5d3b7dd6a3c603ce2dce6567eb44852d",
+        "fullByteSize": 580442
       }
     },
     {
@@ -4611,7 +4829,9 @@
       },
       "art": "art/onr_v1_297_overtime-incentives.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_297_overtime-incentives.webp"
+        "full": "rendered/full/onr_v1_297_overtime-incentives.webp",
+        "fullSha256": "cac9169222d8cab672dfda16386876d51731fedd7b502ad026b1ce1c9c72b59e",
+        "fullByteSize": 587274
       }
     },
     {
@@ -4650,7 +4870,9 @@
       },
       "art": "art/onr_v1_298_planning-consultants.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_298_planning-consultants.webp"
+        "full": "rendered/full/onr_v1_298_planning-consultants.webp",
+        "fullSha256": "298c667308a8bf605d6a885971b0dda68812c6abca7010249ca0801659956b20",
+        "fullByteSize": 440980
       }
     },
     {
@@ -4689,7 +4911,9 @@
       },
       "art": "art/onr_v1_299_power-grid-overload.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_299_power-grid-overload.webp"
+        "full": "rendered/full/onr_v1_299_power-grid-overload.webp",
+        "fullSha256": "637bf005c349b1533044e597fc691807fb0345999b72e6d1a4c62edcc6203796",
+        "fullByteSize": 514814
       }
     },
     {
@@ -4728,7 +4952,9 @@
       },
       "art": "art/onr_v1_300_project-consultants.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_300_project-consultants.webp"
+        "full": "rendered/full/onr_v1_300_project-consultants.webp",
+        "fullSha256": "28639bb94195ebcc45fe0ae2802a0d48b0f4483d351b8e3cdf9a0289225c62b0",
+        "fullByteSize": 545742
       }
     },
     {
@@ -4767,7 +4993,9 @@
       },
       "art": "art/onr_v1_301_punitive-counterstrike.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_301_punitive-counterstrike.webp"
+        "full": "rendered/full/onr_v1_301_punitive-counterstrike.webp",
+        "fullSha256": "e8227074867884e9f3a4624ec797dec0aabb4c228e2fb3c8fe0b4a9901124873",
+        "fullByteSize": 326518
       }
     },
     {
@@ -4806,7 +5034,9 @@
       },
       "art": "art/onr_v1_302_scorched-earth.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_302_scorched-earth.webp"
+        "full": "rendered/full/onr_v1_302_scorched-earth.webp",
+        "fullSha256": "a709684583cddafd6740a3ab4632c71328c6892c63251fbdec451712c207b4f8",
+        "fullByteSize": 597158
       }
     },
     {
@@ -4845,7 +5075,9 @@
       },
       "art": "art/onr_v1_303_silver-lining-recovery-protocol.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_303_silver-lining-recovery-protocol.webp"
+        "full": "rendered/full/onr_v1_303_silver-lining-recovery-protocol.webp",
+        "fullSha256": "195ade819caa001af22c15d1ed2068d81e491e9a4ca39a1871cab207ae4f0f3a",
+        "fullByteSize": 524966
       }
     },
     {
@@ -4884,7 +5116,9 @@
       },
       "art": "art/onr_v1_304_systematic-layoffs.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_304_systematic-layoffs.webp"
+        "full": "rendered/full/onr_v1_304_systematic-layoffs.webp",
+        "fullSha256": "3e8c631ca7ee3e6c9425c75ee6170fd3f78e5a351def2a9857114799ba8e3d57",
+        "fullByteSize": 659090
       }
     },
     {
@@ -4923,7 +5157,9 @@
       },
       "art": "art/onr_v1_305_team-restructuring.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_305_team-restructuring.webp"
+        "full": "rendered/full/onr_v1_305_team-restructuring.webp",
+        "fullSha256": "c670120fcf581f261a244e42222edf61d388146e1676c494f8e1752ecde45059",
+        "fullByteSize": 643698
       }
     },
     {
@@ -4962,7 +5198,9 @@
       },
       "art": "art/onr_v1_306_trojan-horse.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_306_trojan-horse.webp"
+        "full": "rendered/full/onr_v1_306_trojan-horse.webp",
+        "fullSha256": "5c4bbac22d803e231e99ea5d2792ddcae2fc396137378763a7e1e693d41daa30",
+        "fullByteSize": 574174
       }
     },
     {
@@ -5001,7 +5239,9 @@
       },
       "art": "art/onr_v1_307_urban-renewal.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_307_urban-renewal.webp"
+        "full": "rendered/full/onr_v1_307_urban-renewal.webp",
+        "fullSha256": "8e92de74e3295876cfd6bd9677b16ebe5657e7da79e676098f3153e4819e12e5",
+        "fullByteSize": 593808
       }
     },
     {
@@ -5039,7 +5279,9 @@
       },
       "art": "art/onr_v1_308_acme-savings-and-loan.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_308_acme-savings-and-loan.webp"
+        "full": "rendered/full/onr_v1_308_acme-savings-and-loan.webp",
+        "fullSha256": "00318b84bd9dcf4d8453693fc1468200b5a59ae36efa3a082bbe9370ee414b70",
+        "fullByteSize": 517960
       }
     },
     {
@@ -5077,7 +5319,9 @@
       },
       "art": "art/onr_v1_309_bbs-whispering-campaign.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_309_bbs-whispering-campaign.webp"
+        "full": "rendered/full/onr_v1_309_bbs-whispering-campaign.webp",
+        "fullSha256": "fc949d9937bd9067575a5249e398f5bdeb6f5c978af797fdd90c1c56c556fa37",
+        "fullByteSize": 326782
       }
     },
     {
@@ -5115,7 +5359,9 @@
       },
       "art": "art/onr_v1_310_blood-cat.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_310_blood-cat.webp"
+        "full": "rendered/full/onr_v1_310_blood-cat.webp",
+        "fullSha256": "8aa4f114ccce9703d5aa53b16ad63cc8df1cb6b56ccec9bf0407bd0b2d561f73",
+        "fullByteSize": 430838
       }
     },
     {
@@ -5153,7 +5399,9 @@
       },
       "art": "art/onr_v1_311_braindance-campaign.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_311_braindance-campaign.webp"
+        "full": "rendered/full/onr_v1_311_braindance-campaign.webp",
+        "fullSha256": "5758f51e9c6edbdfa6421073290aa198e794310882f1b1536054844e0a2af812",
+        "fullByteSize": 579280
       }
     },
     {
@@ -5191,7 +5439,9 @@
       },
       "art": "art/onr_v1_312_chicago-branch.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_312_chicago-branch.webp"
+        "full": "rendered/full/onr_v1_312_chicago-branch.webp",
+        "fullSha256": "55cb4f99820c3894fb6e23499fc265f5bcf4f39545ae37e7803caa6c3b7918e7",
+        "fullByteSize": 473470
       }
     },
     {
@@ -5229,7 +5479,9 @@
       },
       "art": "art/onr_v1_313_city-surveillance.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_313_city-surveillance.webp"
+        "full": "rendered/full/onr_v1_313_city-surveillance.webp",
+        "fullSha256": "d447677b19a09df07035219624cbb3cd65e1ee5d94a841f0ad5089da4e9490f1",
+        "fullByteSize": 635158
       }
     },
     {
@@ -5267,7 +5519,9 @@
       },
       "art": "art/onr_v1_314_corporate-negotiating-center.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_314_corporate-negotiating-center.webp"
+        "full": "rendered/full/onr_v1_314_corporate-negotiating-center.webp",
+        "fullSha256": "037eae63652ed1ab89dc9fa4046fbaf43f8fd348886782d19e8ab328e4879e3e",
+        "fullByteSize": 420794
       }
     },
     {
@@ -5305,7 +5559,9 @@
       },
       "art": "art/onr_v1_315_corprunners-shattered-remains.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_315_corprunners-shattered-remains.webp"
+        "full": "rendered/full/onr_v1_315_corprunners-shattered-remains.webp",
+        "fullSha256": "e998f54a83713a027bfe6ca39a4d048b295f8f2e90caeb368d2723593c72189b",
+        "fullByteSize": 532864
       }
     },
     {
@@ -5343,7 +5599,9 @@
       },
       "art": "art/onr_v1_316_cowboy-sysop.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_316_cowboy-sysop.webp"
+        "full": "rendered/full/onr_v1_316_cowboy-sysop.webp",
+        "fullSha256": "8d49ca998ed6a3ff9ab0394b6b9bbfa6f040c1211ca12777c148366ea7cfb309",
+        "fullByteSize": 491060
       }
     },
     {
@@ -5381,7 +5639,9 @@
       },
       "art": "art/onr_v1_317_data-masons.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_317_data-masons.webp"
+        "full": "rendered/full/onr_v1_317_data-masons.webp",
+        "fullSha256": "1d46617e779c8c9e58f9564487856c94175ce82094f4425e81cc1dd8acf5e7ae",
+        "fullByteSize": 506412
       }
     },
     {
@@ -5419,7 +5679,9 @@
       },
       "art": "art/onr_v1_318_department-of-truth-enhancement.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_318_department-of-truth-enhancement.webp"
+        "full": "rendered/full/onr_v1_318_department-of-truth-enhancement.webp",
+        "fullSha256": "f812378852a1b64dcf3535e6b811d48ce0cc6861adff0b8f4243b492f4885223",
+        "fullByteSize": 543412
       }
     },
     {
@@ -5457,7 +5719,9 @@
       },
       "art": "art/onr_v1_319_disinfectant-inc.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_319_disinfectant-inc.webp"
+        "full": "rendered/full/onr_v1_319_disinfectant-inc.webp",
+        "fullSha256": "bcc00fc877a442f6aef9cac43ad21c5229e91001b3954700f4e94dcc83115598",
+        "fullByteSize": 282158
       }
     },
     {
@@ -5495,7 +5759,9 @@
       },
       "art": "art/onr_v1_320_encoder-inc.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_320_encoder-inc.webp"
+        "full": "rendered/full/onr_v1_320_encoder-inc.webp",
+        "fullSha256": "90d937402e43a8f41eaa12b67917d93bd39a85e46ad654f189e70255946bd39c",
+        "fullByteSize": 289780
       }
     },
     {
@@ -5533,7 +5799,9 @@
       },
       "art": "art/onr_v1_321_esa-contract.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_321_esa-contract.webp"
+        "full": "rendered/full/onr_v1_321_esa-contract.webp",
+        "fullSha256": "0249ab8539b817508db837b9f877031aaa21b6d8f413f84d99bcc0b13768e818",
+        "fullByteSize": 467906
       }
     },
     {
@@ -5571,7 +5839,9 @@
       },
       "art": "art/onr_v1_322_euromarket-consortium.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_322_euromarket-consortium.webp"
+        "full": "rendered/full/onr_v1_322_euromarket-consortium.webp",
+        "fullSha256": "c63686c4bcc2cac2daa46e486cffa578550e42977a0261fd8e10e131df19990e",
+        "fullByteSize": 516320
       }
     },
     {
@@ -5609,7 +5879,9 @@
       },
       "art": "art/onr_v1_323_experimental-ai.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_323_experimental-ai.webp"
+        "full": "rendered/full/onr_v1_323_experimental-ai.webp",
+        "fullSha256": "5063dc9987ac25a015e186116641dda39be02c93ad082366809fcd4e67f8d2fc",
+        "fullByteSize": 452296
       }
     },
     {
@@ -5647,7 +5919,9 @@
       },
       "art": "art/onr_v1_324_fortress-architects.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_324_fortress-architects.webp"
+        "full": "rendered/full/onr_v1_324_fortress-architects.webp",
+        "fullSha256": "9a0ce6628e06a1c90983cc6b4554bf4e6076468dfd21fd88d28aa13e0dfb30a1",
+        "fullByteSize": 520884
       }
     },
     {
@@ -5685,7 +5959,9 @@
       },
       "art": "art/onr_v1_325_hacker-tracker-central.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_325_hacker-tracker-central.webp"
+        "full": "rendered/full/onr_v1_325_hacker-tracker-central.webp",
+        "fullSha256": "e72c6dbc91590eb50e3c7e607449f93af3133688e86996ca61ab4c099488f195",
+        "fullByteSize": 532940
       }
     },
     {
@@ -5723,7 +5999,9 @@
       },
       "art": "art/onr_v1_326_holovid-campaign.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_326_holovid-campaign.webp"
+        "full": "rendered/full/onr_v1_326_holovid-campaign.webp",
+        "fullSha256": "2e82656799c6f3086ec073864eba15746571157bb7134644014eaebd46bafdaa",
+        "fullByteSize": 483054
       }
     },
     {
@@ -5761,7 +6039,9 @@
       },
       "art": "art/onr_v1_327_i-got-a-rock.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_327_i-got-a-rock.webp"
+        "full": "rendered/full/onr_v1_327_i-got-a-rock.webp",
+        "fullSha256": "c44edb3e26e52537487e8c08ad69a7839d0f4bbba21ceaa0afb512cab0363432",
+        "fullByteSize": 564744
       }
     },
     {
@@ -5799,7 +6079,9 @@
       },
       "art": "art/onr_v1_328_information-laundering.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_328_information-laundering.webp"
+        "full": "rendered/full/onr_v1_328_information-laundering.webp",
+        "fullSha256": "b5ed1d2ce702dccd4ea6dda99588076682f92ffcbf7991e8257a0d1636bd93c1",
+        "fullByteSize": 461366
       }
     },
     {
@@ -5837,7 +6119,9 @@
       },
       "art": "art/onr_v1_329_investment-firm.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_329_investment-firm.webp"
+        "full": "rendered/full/onr_v1_329_investment-firm.webp",
+        "fullSha256": "1372e36542fa43daeea1b26f1412ac969fac5156c616c156c99db487ce658c32",
+        "fullByteSize": 453862
       }
     },
     {
@@ -5875,7 +6159,9 @@
       },
       "art": "art/onr_v1_330_krumz.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_330_krumz.webp"
+        "full": "rendered/full/onr_v1_330_krumz.webp",
+        "fullSha256": "a6125c8032d81e82ab880d09f230d547e000f461921bc0a22dc484f30b1208c1",
+        "fullByteSize": 504878
       }
     },
     {
@@ -5913,7 +6199,9 @@
       },
       "art": "art/onr_v1_331_nevinyrral.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_331_nevinyrral.webp"
+        "full": "rendered/full/onr_v1_331_nevinyrral.webp",
+        "fullSha256": "49e529a0e67379625a742e95d77dc81ed21ba81dc7c5e6e69a957918558c4c10",
+        "fullByteSize": 314996
       }
     },
     {
@@ -5951,7 +6239,9 @@
       },
       "art": "art/onr_v1_332_newsgroup-taunting.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_332_newsgroup-taunting.webp"
+        "full": "rendered/full/onr_v1_332_newsgroup-taunting.webp",
+        "fullSha256": "ec6b6b997e33ad7cbc09e67db24c2c3e12744fc4bffe895ee368233627406513",
+        "fullByteSize": 445600
       }
     },
     {
@@ -5989,7 +6279,9 @@
       },
       "art": "art/onr_v1_333_omniscience-foundation.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_333_omniscience-foundation.webp"
+        "full": "rendered/full/onr_v1_333_omniscience-foundation.webp",
+        "fullSha256": "ca927cb631cce920dfe66873bf0d2c9e4d6ceb3c94262ba8ee15e312fc985288",
+        "fullByteSize": 192230
       }
     },
     {
@@ -6027,7 +6319,9 @@
       },
       "art": "art/onr_v1_334_pacifica-regional-ai.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_334_pacifica-regional-ai.webp"
+        "full": "rendered/full/onr_v1_334_pacifica-regional-ai.webp",
+        "fullSha256": "61c935e19e126ba6d971951e4d01026d8e896e4c90bd735d6f3cfcb01c1f43c1",
+        "fullByteSize": 494478
       }
     },
     {
@@ -6065,7 +6359,9 @@
       },
       "art": "art/onr_v1_335_remote-facility.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_335_remote-facility.webp"
+        "full": "rendered/full/onr_v1_335_remote-facility.webp",
+        "fullSha256": "bc4c91d92d9fbc6db79d7f9480e5eb9532dd7ed98018e7e43ccc272a1e074007",
+        "fullByteSize": 440330
       }
     },
     {
@@ -6103,7 +6399,9 @@
       },
       "art": "art/onr_v1_336_rescheduler.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_336_rescheduler.webp"
+        "full": "rendered/full/onr_v1_336_rescheduler.webp",
+        "fullSha256": "c133d77acf4194843bccd59fcf6d73a399ca74cf9d26572cd2f13209e5ced29d",
+        "fullByteSize": 526674
       }
     },
     {
@@ -6141,7 +6439,9 @@
       },
       "art": "art/onr_v1_337_rockerboy-promotion.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_337_rockerboy-promotion.webp"
+        "full": "rendered/full/onr_v1_337_rockerboy-promotion.webp",
+        "fullSha256": "8c1f394dec95dbb35693c8b0935dd1141543f0d2d707d2e1cf9fc4995a017fae",
+        "fullByteSize": 534640
       }
     },
     {
@@ -6179,7 +6479,9 @@
       },
       "art": "art/onr_v1_338_rustbelt-hq-branch.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_338_rustbelt-hq-branch.webp"
+        "full": "rendered/full/onr_v1_338_rustbelt-hq-branch.webp",
+        "fullSha256": "be6116eca5290139f4760594fe77a6e8de71b268677bb04dbcec90fa1da94880",
+        "fullByteSize": 501986
       }
     },
     {
@@ -6217,7 +6519,9 @@
       },
       "art": "art/onr_v1_339_schlaghund.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_339_schlaghund.webp"
+        "full": "rendered/full/onr_v1_339_schlaghund.webp",
+        "fullSha256": "a47ec7e8a86a9b363300449dbc50c6942561b585325bbf313613696dd49434a2",
+        "fullByteSize": 465396
       }
     },
     {
@@ -6255,7 +6559,9 @@
       },
       "art": "art/onr_v1_340_setup.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_340_setup.webp"
+        "full": "rendered/full/onr_v1_340_setup.webp",
+        "fullSha256": "99c95eb03d126dc874c6c8599c8055ec9394ae0c466bd59d21d4806dbe78e6f4",
+        "fullByteSize": 473728
       }
     },
     {
@@ -6293,7 +6599,9 @@
       },
       "art": "art/onr_v1_341_skalderviken-sa-beta-test-site.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.webp"
+        "full": "rendered/full/onr_v1_341_skalderviken-sa-beta-test-site.webp",
+        "fullSha256": "df1d0240d646a3bed4f63944a2ad6479af358e2daf5f2044897baeccad0861a9",
+        "fullByteSize": 496148
       }
     },
     {
@@ -6331,7 +6639,9 @@
       },
       "art": "art/onr_v1_342_solo-squad.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_342_solo-squad.webp"
+        "full": "rendered/full/onr_v1_342_solo-squad.webp",
+        "fullSha256": "578f6d39b6329fefb6fdf9524f53d7168dab49c1664ecb21bc8f6ba7f5227aec",
+        "fullByteSize": 450520
       }
     },
     {
@@ -6369,7 +6679,9 @@
       },
       "art": "art/onr_v1_343_south-african-mining-corp.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_343_south-african-mining-corp.webp"
+        "full": "rendered/full/onr_v1_343_south-african-mining-corp.webp",
+        "fullSha256": "88db897b30f67ce95767ec79a670837674e9d9ab4caa4d1727a083af20e9070b",
+        "fullByteSize": 528558
       }
     },
     {
@@ -6407,7 +6719,9 @@
       },
       "art": "art/onr_v1_344_spinn-public-relations.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_344_spinn-public-relations.webp"
+        "full": "rendered/full/onr_v1_344_spinn-public-relations.webp",
+        "fullSha256": "94d5313711661acc6a2819e19df5a9f84c2950360c89eaca3533b033d9c5ed36",
+        "fullByteSize": 539646
       }
     },
     {
@@ -6445,7 +6759,9 @@
       },
       "art": "art/onr_v1_345_trap.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_345_trap.webp"
+        "full": "rendered/full/onr_v1_345_trap.webp",
+        "fullSha256": "41fa0797ddfb1217791647a073ef600ecead6df5659414b52b4d05091b10b249",
+        "fullByteSize": 267068
       }
     },
     {
@@ -6483,7 +6799,9 @@
       },
       "art": "art/onr_v1_346_vacant-soulkiller.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_346_vacant-soulkiller.webp"
+        "full": "rendered/full/onr_v1_346_vacant-soulkiller.webp",
+        "fullSha256": "72591448e54238f6f3d5f26297838945942c7cfb00ecb5f040746ec57bba0f3f",
+        "fullByteSize": 434252
       }
     },
     {
@@ -6521,7 +6839,9 @@
       },
       "art": "art/onr_v1_347_vapor-ops.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_347_vapor-ops.webp"
+        "full": "rendered/full/onr_v1_347_vapor-ops.webp",
+        "fullSha256": "0cb01eeb8d66210449630349ffb46579283740f0cc18ab9ca38c7fd9d796ba94",
+        "fullByteSize": 493636
       }
     },
     {
@@ -6559,7 +6879,9 @@
       },
       "art": "art/onr_v1_348_virus-test-site.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_348_virus-test-site.webp"
+        "full": "rendered/full/onr_v1_348_virus-test-site.webp",
+        "fullSha256": "334c6a9e9bfb5653d751557a4460b882758ab39186c67129231e03a8543f97b1",
+        "fullByteSize": 320242
       }
     },
     {
@@ -6597,7 +6919,9 @@
       },
       "art": "art/onr_v1_349_aardvark.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_349_aardvark.webp"
+        "full": "rendered/full/onr_v1_349_aardvark.webp",
+        "fullSha256": "954bdbe45a4cf3efeb1e2f7dfdd8d0b5c3b3a240428bf5e1f52bc02e7d725474",
+        "fullByteSize": 575754
       }
     },
     {
@@ -6635,7 +6959,9 @@
       },
       "art": "art/onr_v1_350_antiquated-interface-routines.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_350_antiquated-interface-routines.webp"
+        "full": "rendered/full/onr_v1_350_antiquated-interface-routines.webp",
+        "fullSha256": "36d94aea12b35030ac99c682ee8e9b9ee6878dc6584860bf91ead9b6feb1fdd4",
+        "fullByteSize": 605674
       }
     },
     {
@@ -6673,7 +6999,9 @@
       },
       "art": "art/onr_v1_351_bizarre-encryption-scheme.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_351_bizarre-encryption-scheme.webp"
+        "full": "rendered/full/onr_v1_351_bizarre-encryption-scheme.webp",
+        "fullSha256": "5c2bead85f78011fc89b1132f6610aefea5cdf495794f0b89352fe1da8192479",
+        "fullByteSize": 588096
       }
     },
     {
@@ -6711,7 +7039,9 @@
       },
       "art": "art/onr_v1_352_chester-mix.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_352_chester-mix.webp"
+        "full": "rendered/full/onr_v1_352_chester-mix.webp",
+        "fullSha256": "de165b95b8b5af06ede03a7c2be55421748248d8f28dba62b12a1fe0d0f86aec",
+        "fullByteSize": 579240
       }
     },
     {
@@ -6749,7 +7079,9 @@
       },
       "art": "art/onr_v1_353_chimera.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_353_chimera.webp"
+        "full": "rendered/full/onr_v1_353_chimera.webp",
+        "fullSha256": "15de13f6b766e9efdf54ebe9809285578d0167bb61d340254796bcae1ebdb359",
+        "fullByteSize": 528968
       }
     },
     {
@@ -6787,7 +7119,9 @@
       },
       "art": "art/onr_v1_354_crybaby.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_354_crybaby.webp"
+        "full": "rendered/full/onr_v1_354_crybaby.webp",
+        "fullSha256": "8ee6d6ed70143085ad1ed3006c8f1c905c70f222fddf1f73c4e73b1064c01635",
+        "fullByteSize": 498704
       }
     },
     {
@@ -6825,7 +7159,9 @@
       },
       "art": "art/onr_v1_355_crystal-palace-station-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_355_crystal-palace-station-grid.webp"
+        "full": "rendered/full/onr_v1_355_crystal-palace-station-grid.webp",
+        "fullSha256": "44114c9abae3287ab4b46aa3092c280d4cc08f8409d556252721deb064015e5f",
+        "fullByteSize": 367720
       }
     },
     {
@@ -6863,7 +7199,9 @@
       },
       "art": "art/onr_v1_356_dedicated-response-team.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_356_dedicated-response-team.webp"
+        "full": "rendered/full/onr_v1_356_dedicated-response-team.webp",
+        "fullSha256": "50de982a445ba9ba1915c3d72a459a71fe821e96fd91215b1a68c6692576fbc1",
+        "fullByteSize": 526746
       }
     },
     {
@@ -6901,7 +7239,9 @@
       },
       "art": "art/onr_v1_357_dieter-esslin.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_357_dieter-esslin.webp"
+        "full": "rendered/full/onr_v1_357_dieter-esslin.webp",
+        "fullSha256": "914c39fab1267ed9d29698af5920393b9c7eea93ccb0205ffd53de8831328de4",
+        "fullByteSize": 468992
       }
     },
     {
@@ -6939,7 +7279,9 @@
       },
       "art": "art/onr_v1_358_dr-dreff.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_358_dr-dreff.webp"
+        "full": "rendered/full/onr_v1_358_dr-dreff.webp",
+        "fullSha256": "a87824d29d8c9568c76cc6c22d7e2e16e65f71c9231e9e949c066c3b9c55abb9",
+        "fullByteSize": 634232
       }
     },
     {
@@ -6977,7 +7319,9 @@
       },
       "art": "art/onr_v1_359_jenny-jett.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_359_jenny-jett.webp"
+        "full": "rendered/full/onr_v1_359_jenny-jett.webp",
+        "fullSha256": "1dc6b35f77af0d99ae0ef79041725a7f354d0a64c2b8d44823f30653cff888b4",
+        "fullByteSize": 662428
       }
     },
     {
@@ -7015,7 +7359,9 @@
       },
       "art": "art/onr_v1_360_jerusalem-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_360_jerusalem-city-grid.webp"
+        "full": "rendered/full/onr_v1_360_jerusalem-city-grid.webp",
+        "fullSha256": "389d2304fbfea300e78c3ff8ff0686da81c716977d1329b6ad95527215d60c92",
+        "fullByteSize": 645560
       }
     },
     {
@@ -7053,7 +7399,9 @@
       },
       "art": "art/onr_v1_361_namatoki-plaza.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_361_namatoki-plaza.webp"
+        "full": "rendered/full/onr_v1_361_namatoki-plaza.webp",
+        "fullSha256": "33dfc0c881cb52cd357ab8e0e4804bae168539907508e6263345dadcf5fc7e20",
+        "fullByteSize": 550392
       }
     },
     {
@@ -7091,7 +7439,9 @@
       },
       "art": "art/onr_v1_362_new-galveston-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_362_new-galveston-city-grid.webp"
+        "full": "rendered/full/onr_v1_362_new-galveston-city-grid.webp",
+        "fullSha256": "532838838f9dcecd5ac0bc3a57e64afb99121814071716eed704b28e998d21cb",
+        "fullByteSize": 577066
       }
     },
     {
@@ -7129,7 +7479,9 @@
       },
       "art": "art/onr_v1_363_olivia-salazar.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_363_olivia-salazar.webp"
+        "full": "rendered/full/onr_v1_363_olivia-salazar.webp",
+        "fullSha256": "e0b2efdfbcc99776e13ec2c7751c6657ca9f1c4394d993614971bc38c9554aff",
+        "fullByteSize": 531206
       }
     },
     {
@@ -7167,7 +7519,9 @@
       },
       "art": "art/onr_v1_364_omni-kismet-ph-d.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_364_omni-kismet-ph-d.webp"
+        "full": "rendered/full/onr_v1_364_omni-kismet-ph-d.webp",
+        "fullSha256": "1397fdacdf34f2cdfa76be43e76f2cda12e1ead106a672da32865b5b58853829",
+        "fullByteSize": 506072
       }
     },
     {
@@ -7205,7 +7559,9 @@
       },
       "art": "art/onr_v1_365_paris-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_365_paris-city-grid.webp"
+        "full": "rendered/full/onr_v1_365_paris-city-grid.webp",
+        "fullSha256": "ec7f8fffa1c8af846754ff0673516b60205f0b0d906581db22b6f006f786f812",
+        "fullByteSize": 610704
       }
     },
     {
@@ -7243,7 +7599,9 @@
       },
       "art": "art/onr_v1_366_red-herrings.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_366_red-herrings.webp"
+        "full": "rendered/full/onr_v1_366_red-herrings.webp",
+        "fullSha256": "4ac0970d70e28446b3c9984c0f69d6701ae05b9c5398ae12b3ee4ed09724f2db",
+        "fullByteSize": 337550
       }
     },
     {
@@ -7281,7 +7639,9 @@
       },
       "art": "art/onr_v1_367_rio-de-janeiro-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_367_rio-de-janeiro-city-grid.webp"
+        "full": "rendered/full/onr_v1_367_rio-de-janeiro-city-grid.webp",
+        "fullSha256": "cd0068f8566183eb723e8b7655b487b6cb36ae79e9c62641b2aa26391a7b6b35",
+        "fullByteSize": 615334
       }
     },
     {
@@ -7319,7 +7679,9 @@
       },
       "art": "art/onr_v1_368_roving-submarine.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_368_roving-submarine.webp"
+        "full": "rendered/full/onr_v1_368_roving-submarine.webp",
+        "fullSha256": "e887c59c85ca9f654611b2cff394fbd20a6673dd621383b3ca1b7cae7cd6d34e",
+        "fullByteSize": 564022
       }
     },
     {
@@ -7357,7 +7719,9 @@
       },
       "art": "art/onr_v1_369_singapore-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_369_singapore-city-grid.webp"
+        "full": "rendered/full/onr_v1_369_singapore-city-grid.webp",
+        "fullSha256": "4678a8b6b53d4d72509bbfcbfd6b25d397791823521c7d1c2a6df7cc2f8a6660",
+        "fullByteSize": 765844
       }
     },
     {
@@ -7395,7 +7759,9 @@
       },
       "art": "art/onr_v1_370_tesseract-fort-construction.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_370_tesseract-fort-construction.webp"
+        "full": "rendered/full/onr_v1_370_tesseract-fort-construction.webp",
+        "fullSha256": "c1be64038eae569b0b56407af0d04ef2e1f357dbe9d9ac2fb611b6d866c6d7d7",
+        "fullByteSize": 376112
       }
     },
     {
@@ -7433,7 +7799,9 @@
       },
       "art": "art/onr_v1_371_tokyo-chiba-infighting.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_371_tokyo-chiba-infighting.webp"
+        "full": "rendered/full/onr_v1_371_tokyo-chiba-infighting.webp",
+        "fullSha256": "47e94cb6dd1555d528c8912957b8c30a3f07d5bae7a01699605cf14e90892a76",
+        "fullByteSize": 568266
       }
     },
     {
@@ -7471,7 +7839,9 @@
       },
       "art": "art/onr_v1_372_turbeau-delacroix.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_372_turbeau-delacroix.webp"
+        "full": "rendered/full/onr_v1_372_turbeau-delacroix.webp",
+        "fullSha256": "6ac193c0e1f4c22f7f74602c196be3ff1de2da5010151b0ed46ab60796d85fc0",
+        "fullByteSize": 469992
       }
     },
     {
@@ -7509,7 +7879,9 @@
       },
       "art": "art/onr_v1_373_twenty-four-hour-surveillance.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_373_twenty-four-hour-surveillance.webp"
+        "full": "rendered/full/onr_v1_373_twenty-four-hour-surveillance.webp",
+        "fullSha256": "2d6e861809f65208add07cd14ed95eb6e6b6fa3f88d6354374a45dc2f6ffb343",
+        "fullByteSize": 334452
       }
     },
     {
@@ -7547,7 +7919,9 @@
       },
       "art": "art/onr_v1_374_washington-d-c-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_v1_374_washington-d-c-city-grid.webp"
+        "full": "rendered/full/onr_v1_374_washington-d-c-city-grid.webp",
+        "fullSha256": "4cbaa8d09e9dd2f9df3c53e6384622348afcf850630df04f67916aee76175611",
+        "fullByteSize": 334678
       }
     },
     {
@@ -7585,7 +7959,9 @@
       },
       "art": "art/onr_proteus_001_ai-board-member.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_001_ai-board-member.webp"
+        "full": "rendered/full/onr_proteus_001_ai-board-member.webp",
+        "fullSha256": "30fa0e51f9fdf5d2130b0ba61627ac19550b9f748a3bd6d8c98e554386810a6e",
+        "fullByteSize": 353286
       }
     },
     {
@@ -7623,7 +7999,9 @@
       },
       "art": "art/onr_proteus_002_charity-takeover.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_002_charity-takeover.webp"
+        "full": "rendered/full/onr_proteus_002_charity-takeover.webp",
+        "fullSha256": "6de93c027b8fa898cbcdbd0846b41a57b2f19bb8c1001a707e8081b92377396d",
+        "fullByteSize": 622538
       }
     },
     {
@@ -7661,7 +8039,9 @@
       },
       "art": "art/onr_proteus_003_corporate-headhunters.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_003_corporate-headhunters.webp"
+        "full": "rendered/full/onr_proteus_003_corporate-headhunters.webp",
+        "fullSha256": "b4d00d2f6088dc2d39d8bc54bb787920002d6696988e256285f9f350adca1803",
+        "fullByteSize": 569746
       }
     },
     {
@@ -7699,7 +8079,9 @@
       },
       "art": "art/onr_proteus_004_fetal-ai.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_004_fetal-ai.webp"
+        "full": "rendered/full/onr_proteus_004_fetal-ai.webp",
+        "fullSha256": "98dbabeba6fae901126e88f447e8209e188e69fceed649ce26925b8c28676381",
+        "fullByteSize": 550740
       }
     },
     {
@@ -7737,7 +8119,9 @@
       },
       "art": "art/onr_proteus_005_marked-accounts.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_005_marked-accounts.webp"
+        "full": "rendered/full/onr_proteus_005_marked-accounts.webp",
+        "fullSha256": "4526f3bfce8096fdf70f4080ee947431369adc50a1c5eb54ba4a6eaa3e033e94",
+        "fullByteSize": 561592
       }
     },
     {
@@ -7775,7 +8159,9 @@
       },
       "art": "art/onr_proteus_006_please-dont-choke-anyone.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_006_please-dont-choke-anyone.webp"
+        "full": "rendered/full/onr_proteus_006_please-dont-choke-anyone.webp",
+        "fullSha256": "4f55f7ff58de0a8fe96f4e3ff4163204b4d8db0a47d918df3c97f4f875c40cac",
+        "fullByteSize": 499124
       }
     },
     {
@@ -7813,7 +8199,9 @@
       },
       "art": "art/onr_proteus_007_project-venice.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_007_project-venice.webp"
+        "full": "rendered/full/onr_proteus_007_project-venice.webp",
+        "fullSha256": "12897d6b8c3d7ea5f7cf26affe04bd48a29b0463fd7734b0bb3838f7aa487476",
+        "fullByteSize": 559296
       }
     },
     {
@@ -7851,7 +8239,9 @@
       },
       "art": "art/onr_proteus_008_project-zurich.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_008_project-zurich.webp"
+        "full": "rendered/full/onr_proteus_008_project-zurich.webp",
+        "fullSha256": "d9eb92038dc6162d6e137e21cd82d76fbd9ccca9ae454529d727ffcd550b3ebf",
+        "fullByteSize": 488044
       }
     },
     {
@@ -7889,7 +8279,9 @@
       },
       "art": "art/onr_proteus_009_viral-breeding-ground.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_009_viral-breeding-ground.webp"
+        "full": "rendered/full/onr_proteus_009_viral-breeding-ground.webp",
+        "fullSha256": "2421f395f511befd57b05de92d4da7a07614ca7017a03d3815344a4f144f9a21",
+        "fullByteSize": 561254
       }
     },
     {
@@ -7927,7 +8319,9 @@
       },
       "art": "art/onr_proteus_010_world-domination.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_010_world-domination.webp"
+        "full": "rendered/full/onr_proteus_010_world-domination.webp",
+        "fullSha256": "21974b60388a987d45a94b6a213ee89543fc236f0caab5157873bead55410e74",
+        "fullByteSize": 272554
       }
     },
     {
@@ -7971,7 +8365,9 @@
       },
       "art": "art/onr_proteus_011_brain-wash.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_011_brain-wash.webp"
+        "full": "rendered/full/onr_proteus_011_brain-wash.webp",
+        "fullSha256": "e6832191330ca9db45a6f34cd63293add0d5f539ee2b27cdfd24351f90006308",
+        "fullByteSize": 579770
       }
     },
     {
@@ -8015,7 +8411,9 @@
       },
       "art": "art/onr_proteus_012_bug-zapper.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_012_bug-zapper.webp"
+        "full": "rendered/full/onr_proteus_012_bug-zapper.webp",
+        "fullSha256": "dfb44633e3ca5ffa883cba9e4adccfc8fd718e1363a8355b0b37fd19c24f1482",
+        "fullByteSize": 351572
       }
     },
     {
@@ -8059,7 +8457,9 @@
       },
       "art": "art/onr_proteus_013_caryatid.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_013_caryatid.webp"
+        "full": "rendered/full/onr_proteus_013_caryatid.webp",
+        "fullSha256": "fd37ee2e74391e312bef6e55b8beca9346c97476216c74c137329a9737cbef98",
+        "fullByteSize": 514090
       }
     },
     {
@@ -8103,7 +8503,9 @@
       },
       "art": "art/onr_proteus_014_chihuahua.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_014_chihuahua.webp"
+        "full": "rendered/full/onr_proteus_014_chihuahua.webp",
+        "fullSha256": "b54314170ac355550b4e3d2acd95208862a8e143ecc36be4206b0587714c9e4c",
+        "fullByteSize": 550978
       }
     },
     {
@@ -8147,7 +8549,9 @@
       },
       "art": "art/onr_proteus_015_colonel-failure.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_015_colonel-failure.webp"
+        "full": "rendered/full/onr_proteus_015_colonel-failure.webp",
+        "fullSha256": "3ef5f71f1d72d61fbfe5298a862989720e3b2ab686ba62d97874c5619a26da59",
+        "fullByteSize": 627732
       }
     },
     {
@@ -8191,7 +8595,9 @@
       },
       "art": "art/onr_proteus_016_coyote.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_016_coyote.webp"
+        "full": "rendered/full/onr_proteus_016_coyote.webp",
+        "fullSha256": "2a3e7e2dd5bed721a42761f725950f416bdd9cc02ba2cb901bb2beccc1b4c501",
+        "fullByteSize": 619916
       }
     },
     {
@@ -8235,7 +8641,9 @@
       },
       "art": "art/onr_proteus_017_credit-blocks.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_017_credit-blocks.webp"
+        "full": "rendered/full/onr_proteus_017_credit-blocks.webp",
+        "fullSha256": "dd2dee6ab3afd54df485c430a01e35c38ad83a7c5afee63d5d73c79c16dab0ed",
+        "fullByteSize": 342968
       }
     },
     {
@@ -8279,7 +8687,9 @@
       },
       "art": "art/onr_proteus_018_datacomb.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_018_datacomb.webp"
+        "full": "rendered/full/onr_proteus_018_datacomb.webp",
+        "fullSha256": "3e501714502aef66859b86494ae7fa9ff0ff04d19e8595b1f3b625ceb954cfeb",
+        "fullByteSize": 707862
       }
     },
     {
@@ -8323,7 +8733,9 @@
       },
       "art": "art/onr_proteus_019_death-yo-yo.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_019_death-yo-yo.webp"
+        "full": "rendered/full/onr_proteus_019_death-yo-yo.webp",
+        "fullSha256": "f11cb646812b2152d10f31b9539df759f46830c2f16eb2c26cb39f9a1ccb16b3",
+        "fullByteSize": 314268
       }
     },
     {
@@ -8368,7 +8780,9 @@
       },
       "art": "art/onr_proteus_020_digiconda.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_020_digiconda.webp"
+        "full": "rendered/full/onr_proteus_020_digiconda.webp",
+        "fullSha256": "69d95c1e962ea4811c4bed5e04012e55e94bd0493c5c5d7097a8899c66d120e2",
+        "fullByteSize": 455250
       }
     },
     {
@@ -8412,7 +8826,9 @@
       },
       "art": "art/onr_proteus_021_dog-pile.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_021_dog-pile.webp"
+        "full": "rendered/full/onr_proteus_021_dog-pile.webp",
+        "fullSha256": "91f1bc5a3e50419270d0644562191e7fc763ab00e848e0c616296e6c3685b867",
+        "fullByteSize": 607384
       }
     },
     {
@@ -8456,7 +8872,9 @@
       },
       "art": "art/onr_proteus_022_food-fight.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_022_food-fight.webp"
+        "full": "rendered/full/onr_proteus_022_food-fight.webp",
+        "fullSha256": "cdacc7a02b260b16daeaaea36645344b852cab17b6bf29b07c118b2dec28ef35",
+        "fullByteSize": 573440
       }
     },
     {
@@ -8500,7 +8918,9 @@
       },
       "art": "art/onr_proteus_023_galatea.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_023_galatea.webp"
+        "full": "rendered/full/onr_proteus_023_galatea.webp",
+        "fullSha256": "5913a9b80f7e8a46f02216992635303a838b7b370b7a041b3c1e555cd237a6c4",
+        "fullByteSize": 514306
       }
     },
     {
@@ -8544,7 +8964,9 @@
       },
       "art": "art/onr_proteus_024_gatekeeper.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_024_gatekeeper.webp"
+        "full": "rendered/full/onr_proteus_024_gatekeeper.webp",
+        "fullSha256": "b75919bb0d8993bc2380074ac4d02832a4f0a61225ba8ec02d6f0243d4543b2a",
+        "fullByteSize": 410372
       }
     },
     {
@@ -8589,7 +9011,9 @@
       },
       "art": "art/onr_proteus_025_homing-missile.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_025_homing-missile.webp"
+        "full": "rendered/full/onr_proteus_025_homing-missile.webp",
+        "fullSha256": "50cd6d78537a1c283960ec329de9d94a5a5f542711d0d9a12ee82d52ac098469",
+        "fullByteSize": 412956
       }
     },
     {
@@ -8633,7 +9057,9 @@
       },
       "art": "art/onr_proteus_026_hunting-pack.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_026_hunting-pack.webp"
+        "full": "rendered/full/onr_proteus_026_hunting-pack.webp",
+        "fullSha256": "8696f03d3bbf511ea347803b03ffbaf56758dbb87799a443d0b32a90a2a2ec6e",
+        "fullByteSize": 580322
       }
     },
     {
@@ -8677,7 +9103,9 @@
       },
       "art": "art/onr_proteus_027_iceberg.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_027_iceberg.webp"
+        "full": "rendered/full/onr_proteus_027_iceberg.webp",
+        "fullSha256": "f1167c1403527d8ca290aab5987fb6cc18ebe5a692af75e13d9367e2521e7124",
+        "fullByteSize": 449600
       }
     },
     {
@@ -8721,7 +9149,9 @@
       },
       "art": "art/onr_proteus_028_lesser-arcana.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_028_lesser-arcana.webp"
+        "full": "rendered/full/onr_proteus_028_lesser-arcana.webp",
+        "fullSha256": "76c840e417297305f5c33c45c243366f7c4c15535d77f860dd7e87c7bc9ddde0",
+        "fullByteSize": 539558
       }
     },
     {
@@ -8765,7 +9195,9 @@
       },
       "art": "art/onr_proteus_029_marionette.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_029_marionette.webp"
+        "full": "rendered/full/onr_proteus_029_marionette.webp",
+        "fullSha256": "11c64c83d7e7e348c136e86d3cf62298d9295fdd3def83cf46199443beaf775c",
+        "fullByteSize": 601078
       }
     },
     {
@@ -8809,7 +9241,9 @@
       },
       "art": "art/onr_proteus_030_mastermind.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_030_mastermind.webp"
+        "full": "rendered/full/onr_proteus_030_mastermind.webp",
+        "fullSha256": "038c00dea126554155761865e8a3093a46d75122263dc1c6485c073e0dafcb09",
+        "fullByteSize": 366208
       }
     },
     {
@@ -8853,7 +9287,9 @@
       },
       "art": "art/onr_proteus_031_minotaur.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_031_minotaur.webp"
+        "full": "rendered/full/onr_proteus_031_minotaur.webp",
+        "fullSha256": "e74be179114d51d08c49b5c239c153fd265ee0742d0138c1227877ff1c8edbb7",
+        "fullByteSize": 497274
       }
     },
     {
@@ -8897,7 +9333,9 @@
       },
       "art": "art/onr_proteus_032_misleading-access-menus.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_032_misleading-access-menus.webp"
+        "full": "rendered/full/onr_proteus_032_misleading-access-menus.webp",
+        "fullSha256": "62e60b1294605321428255a416080114a79cef6229fad0905b4dd178067513e5",
+        "fullByteSize": 677274
       }
     },
     {
@@ -8941,7 +9379,9 @@
       },
       "art": "art/onr_proteus_033_mobile-barricade.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_033_mobile-barricade.webp"
+        "full": "rendered/full/onr_proteus_033_mobile-barricade.webp",
+        "fullSha256": "f68fcde28a6dbf63374ae8bd215468400eec6e434a4f7cebcaf7e8669697ff8a",
+        "fullByteSize": 625960
       }
     },
     {
@@ -8985,7 +9425,9 @@
       },
       "art": "art/onr_proteus_034_riddler.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_034_riddler.webp"
+        "full": "rendered/full/onr_proteus_034_riddler.webp",
+        "fullSha256": "29aab484a57ab45c5f3c109171b441363b786511a31a5ad81f509cec5b905d7a",
+        "fullByteSize": 319820
       }
     },
     {
@@ -9029,7 +9471,9 @@
       },
       "art": "art/onr_proteus_035_roadblock.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_035_roadblock.webp"
+        "full": "rendered/full/onr_proteus_035_roadblock.webp",
+        "fullSha256": "91eb327a75154377b2db6004184a0b1cb004b123c1d9fc212a493210c0873a2e",
+        "fullByteSize": 560552
       }
     },
     {
@@ -9073,7 +9517,9 @@
       },
       "art": "art/onr_proteus_036_sandstorm.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_036_sandstorm.webp"
+        "full": "rendered/full/onr_proteus_036_sandstorm.webp",
+        "fullSha256": "1bf2ba63fcbce09766df284d6663c64adf195037cac7d808071c1aa17695616f",
+        "fullByteSize": 530592
       }
     },
     {
@@ -9117,7 +9563,9 @@
       },
       "art": "art/onr_proteus_037_scaffolding.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_037_scaffolding.webp"
+        "full": "rendered/full/onr_proteus_037_scaffolding.webp",
+        "fullSha256": "5bc965353a54823c3de09a9a7d91a68908fdabff6822009428b36b578996e0b9",
+        "fullByteSize": 525394
       }
     },
     {
@@ -9161,7 +9609,9 @@
       },
       "art": "art/onr_proteus_038_snowbank.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_038_snowbank.webp"
+        "full": "rendered/full/onr_proteus_038_snowbank.webp",
+        "fullSha256": "a76cb477b0c99f1a983933e4006e738774effebe515be89b3c6a4f1e0b772ee1",
+        "fullByteSize": 523258
       }
     },
     {
@@ -9205,7 +9655,9 @@
       },
       "art": "art/onr_proteus_039_sphinx-2006.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_039_sphinx-2006.webp"
+        "full": "rendered/full/onr_proteus_039_sphinx-2006.webp",
+        "fullSha256": "dd2ebd09adaf30e7dae0f659a39cacfdeb2a1b937bf86ba67d1c78bb09715d7f",
+        "fullByteSize": 517624
       }
     },
     {
@@ -9249,7 +9701,9 @@
       },
       "art": "art/onr_proteus_040_sumo-2008.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_040_sumo-2008.webp"
+        "full": "rendered/full/onr_proteus_040_sumo-2008.webp",
+        "fullSha256": "d917db4622ce65ba476924d76abebd41dc3618d0ccc449bfa7e5eed717c5ce38",
+        "fullByteSize": 325064
       }
     },
     {
@@ -9293,7 +9747,9 @@
       },
       "art": "art/onr_proteus_041_toughoniumtm-wall.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_041_toughoniumtm-wall.webp"
+        "full": "rendered/full/onr_proteus_041_toughoniumtm-wall.webp",
+        "fullSha256": "7d3b794b90c7f2a02a76d623689d7a30572ea12b89fabb9c4c4f2a2b49711a9a",
+        "fullByteSize": 511990
       }
     },
     {
@@ -9337,7 +9793,9 @@
       },
       "art": "art/onr_proteus_042_tumblers.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_042_tumblers.webp"
+        "full": "rendered/full/onr_proteus_042_tumblers.webp",
+        "fullSha256": "6db9bd61b5dcba0887550ab3f90a164c322c3193f39b5a892c4adb1cfd651fd0",
+        "fullByteSize": 516718
       }
     },
     {
@@ -9381,7 +9839,9 @@
       },
       "art": "art/onr_proteus_043_twisty-passages.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_043_twisty-passages.webp"
+        "full": "rendered/full/onr_proteus_043_twisty-passages.webp",
+        "fullSha256": "a44db6db3e98dfc03087730687c20207f24691d4b49f39d8571236c9b608b0de",
+        "fullByteSize": 624112
       }
     },
     {
@@ -9425,7 +9885,9 @@
       },
       "art": "art/onr_proteus_044_walking-wall.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_044_walking-wall.webp"
+        "full": "rendered/full/onr_proteus_044_walking-wall.webp",
+        "fullSha256": "edb0a696b797a795b92eb8fb6a02870e4a322afaa27659b5ec483799d922aa45",
+        "fullByteSize": 305220
       }
     },
     {
@@ -9469,7 +9931,9 @@
       },
       "art": "art/onr_proteus_045_washed-up-solo-construct.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_045_washed-up-solo-construct.webp"
+        "full": "rendered/full/onr_proteus_045_washed-up-solo-construct.webp",
+        "fullSha256": "bc4dacdd323eaa0bace5a920f6c5708069323d82afec511a5c7e3acf4bd77bfc",
+        "fullByteSize": 526494
       }
     },
     {
@@ -9508,7 +9972,9 @@
       },
       "art": "art/onr_proteus_046_corporate-guard-r-temps.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_046_corporate-guard-r-temps.webp"
+        "full": "rendered/full/onr_proteus_046_corporate-guard-r-temps.webp",
+        "fullSha256": "5a9a52ba4e893be5c04edeecbd0fa1c544d310fb4d1596892bbd3bb915d4cbfe",
+        "fullByteSize": 631294
       }
     },
     {
@@ -9547,7 +10013,9 @@
       },
       "art": "art/onr_proteus_047_credit-consolidation.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_047_credit-consolidation.webp"
+        "full": "rendered/full/onr_proteus_047_credit-consolidation.webp",
+        "fullSha256": "52682d3c24737acf5725c5b9ce79a7ba4d993867faa4edb4a44c8a28a5626dee",
+        "fullByteSize": 541190
       }
     },
     {
@@ -9586,7 +10054,9 @@
       },
       "art": "art/onr_proteus_048_data-sifters.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_048_data-sifters.webp"
+        "full": "rendered/full/onr_proteus_048_data-sifters.webp",
+        "fullSha256": "d94e940b57f855f0fa2164382f0b575351eb5e86372a37cc46bbe684d3666688",
+        "fullByteSize": 576636
       }
     },
     {
@@ -9625,7 +10095,9 @@
       },
       "art": "art/onr_proteus_049_emergency-rig.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_049_emergency-rig.webp"
+        "full": "rendered/full/onr_proteus_049_emergency-rig.webp",
+        "fullSha256": "ad279f6a9333ab242aad7a907148c205e10adbe650c8fa1c2060b19499022c1a",
+        "fullByteSize": 609130
       }
     },
     {
@@ -9664,7 +10136,9 @@
       },
       "art": "art/onr_proteus_050_manhunt.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_050_manhunt.webp"
+        "full": "rendered/full/onr_proteus_050_manhunt.webp",
+        "fullSha256": "9ffa77394aea978ca7e4faa51f10f1a6eb48ef240f4cc9a034e03c068c653151",
+        "fullByteSize": 539774
       }
     },
     {
@@ -9703,7 +10177,9 @@
       },
       "art": "art/onr_proteus_051_rent-to-own-contract.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_051_rent-to-own-contract.webp"
+        "full": "rendered/full/onr_proteus_051_rent-to-own-contract.webp",
+        "fullSha256": "286ff2712eef1c2b5cea4f9c44df8e3f0a47ee47c4330feaec6c4416c63949de",
+        "fullByteSize": 655076
       }
     },
     {
@@ -9742,7 +10218,9 @@
       },
       "art": "art/onr_proteus_052_schlaghund-pointers.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_052_schlaghund-pointers.webp"
+        "full": "rendered/full/onr_proteus_052_schlaghund-pointers.webp",
+        "fullSha256": "4be7091b4530bdb6fdda9a53c3f4fd2634d26433d09566e02a28b01ee51310d6",
+        "fullByteSize": 396832
       }
     },
     {
@@ -9781,7 +10259,9 @@
       },
       "art": "art/onr_proteus_053_underworld-mole.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_053_underworld-mole.webp"
+        "full": "rendered/full/onr_proteus_053_underworld-mole.webp",
+        "fullSha256": "ea3d05bfb0bf52c82afe91b090dbb241356297cf543aa013dea9dcd50681ed3c",
+        "fullByteSize": 521496
       }
     },
     {
@@ -9819,7 +10299,9 @@
       },
       "art": "art/onr_proteus_054_bel-digmo-antibody.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_054_bel-digmo-antibody.webp"
+        "full": "rendered/full/onr_proteus_054_bel-digmo-antibody.webp",
+        "fullSha256": "4bf4868532e5e3251de4d7612ee768479792cb73dcff6c45bfb825b13903e6d9",
+        "fullByteSize": 211486
       }
     },
     {
@@ -9857,7 +10339,9 @@
       },
       "art": "art/onr_proteus_055_cybertech-think-tank.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_055_cybertech-think-tank.webp"
+        "full": "rendered/full/onr_proteus_055_cybertech-think-tank.webp",
+        "fullSha256": "c12f5023b2b3bbaab87ba08ec3df2d09ded062a0b82264bd0d767ea137677088",
+        "fullByteSize": 497390
       }
     },
     {
@@ -9895,7 +10379,9 @@
       },
       "art": "art/onr_proteus_056_department-of-misinformation.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_056_department-of-misinformation.webp"
+        "full": "rendered/full/onr_proteus_056_department-of-misinformation.webp",
+        "fullSha256": "ac6f817e338cae39568be92b0c027d8ae3783a9034daef3090e0931df8ec1bf9",
+        "fullByteSize": 525438
       }
     },
     {
@@ -9933,7 +10419,9 @@
       },
       "art": "art/onr_proteus_057_doppelganger-antibody.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_057_doppelganger-antibody.webp"
+        "full": "rendered/full/onr_proteus_057_doppelganger-antibody.webp",
+        "fullSha256": "e042cf8e89494914db89ecf57df5c67c88416fc3a428743bf3855b211b9c4b92",
+        "fullByteSize": 415368
       }
     },
     {
@@ -9971,7 +10459,9 @@
       },
       "art": "art/onr_proteus_058_executive-boot-camp.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_058_executive-boot-camp.webp"
+        "full": "rendered/full/onr_proteus_058_executive-boot-camp.webp",
+        "fullSha256": "f3a7cf6d26999d9374f8e4bad9d252f09f6580e9f136bd7647e9b149125f2e07",
+        "fullByteSize": 559634
       }
     },
     {
@@ -10009,7 +10499,9 @@
       },
       "art": "art/onr_proteus_059_government-contract.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_059_government-contract.webp"
+        "full": "rendered/full/onr_proteus_059_government-contract.webp",
+        "fullSha256": "f0548d167caa824f5c42c5a1eadd70b7c46eb500cfff122f67db2c9768890ff4",
+        "fullByteSize": 453648
       }
     },
     {
@@ -10047,7 +10539,9 @@
       },
       "art": "art/onr_proteus_060_herman-revista.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_060_herman-revista.webp"
+        "full": "rendered/full/onr_proteus_060_herman-revista.webp",
+        "fullSha256": "62e56754629c432f5a266a6d627c45c3e44ff39f7d44d4a0ac84b2106e93bce9",
+        "fullByteSize": 567064
       }
     },
     {
@@ -10085,7 +10579,9 @@
       },
       "art": "art/onr_proteus_061_ldl-traffic-analyzers.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_061_ldl-traffic-analyzers.webp"
+        "full": "rendered/full/onr_proteus_061_ldl-traffic-analyzers.webp",
+        "fullSha256": "57ea69ee9bd4cd5b9d506eca2295d00e9d19f37d02d4c57eb4a8b7a08f2cd843",
+        "fullByteSize": 646574
       }
     },
     {
@@ -10123,7 +10619,9 @@
       },
       "art": "art/onr_proteus_062_lesley-major.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_062_lesley-major.webp"
+        "full": "rendered/full/onr_proteus_062_lesley-major.webp",
+        "fullSha256": "d5ab08362e2a16ff5b4de91b2990063354f77574c81fa1ff886994aa185907ff",
+        "fullByteSize": 498950
       }
     },
     {
@@ -10161,7 +10659,9 @@
       },
       "art": "art/onr_proteus_063_lisa-blight.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_063_lisa-blight.webp"
+        "full": "rendered/full/onr_proteus_063_lisa-blight.webp",
+        "fullSha256": "aed659337c2d658e18229520630cfeed91550bb5489b721f1a2569013bebdc31",
+        "fullByteSize": 588868
       }
     },
     {
@@ -10199,7 +10699,9 @@
       },
       "art": "art/onr_proteus_064_marcel-desoleil.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_064_marcel-desoleil.webp"
+        "full": "rendered/full/onr_proteus_064_marcel-desoleil.webp",
+        "fullSha256": "d0b4f9d5e4d1d0c115d4af6b12cd95635feab4c1528871eeca558446910cb74a",
+        "fullByteSize": 620734
       }
     },
     {
@@ -10237,7 +10739,9 @@
       },
       "art": "art/onr_proteus_065_networked-center.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_065_networked-center.webp"
+        "full": "rendered/full/onr_proteus_065_networked-center.webp",
+        "fullSha256": "3d5c30c14f21886753ef288648ad9b5a75a1bcacaa53bbebec0ce7c6a7e232f1",
+        "fullByteSize": 298514
       }
     },
     {
@@ -10275,7 +10779,9 @@
       },
       "art": "art/onr_proteus_066_obfuscated-fortress.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_066_obfuscated-fortress.webp"
+        "full": "rendered/full/onr_proteus_066_obfuscated-fortress.webp",
+        "fullSha256": "eff8726451274863d6673d65373b5df7022cd08da1e14eabac5d8b11765b255a",
+        "fullByteSize": 441658
       }
     },
     {
@@ -10313,7 +10819,9 @@
       },
       "art": "art/onr_proteus_067_panic-button.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_067_panic-button.webp"
+        "full": "rendered/full/onr_proteus_067_panic-button.webp",
+        "fullSha256": "e2a549d1ee8118912f548ff2e0266e05fd6cb08057b6f5fcc3ac6a645473682e",
+        "fullByteSize": 526816
       }
     },
     {
@@ -10351,7 +10859,9 @@
       },
       "art": "art/onr_proteus_068_pattel-antibody.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_068_pattel-antibody.webp"
+        "full": "rendered/full/onr_proteus_068_pattel-antibody.webp",
+        "fullSha256": "c969076e056fe219e104d5fe61d7bd5ecae68aac5faa1541672099a295400357",
+        "fullByteSize": 519890
       }
     },
     {
@@ -10389,7 +10899,9 @@
       },
       "art": "art/onr_proteus_069_pavit-bharat.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_069_pavit-bharat.webp"
+        "full": "rendered/full/onr_proteus_069_pavit-bharat.webp",
+        "fullSha256": "a9cb8daa14b224a43617aa027725d413da1529d583a1334b42659a4f52c5c39c",
+        "fullByteSize": 521136
       }
     },
     {
@@ -10427,7 +10939,9 @@
       },
       "art": "art/onr_proteus_070_rasmin-bridger.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_070_rasmin-bridger.webp"
+        "full": "rendered/full/onr_proteus_070_rasmin-bridger.webp",
+        "fullSha256": "56e5f87acde31fbab78a996b6450a86b5ed150cb5580f775df704ee2c503eeb4",
+        "fullByteSize": 506118
       }
     },
     {
@@ -10465,7 +10979,9 @@
       },
       "art": "art/onr_proteus_071_raymond-ellison.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_071_raymond-ellison.webp"
+        "full": "rendered/full/onr_proteus_071_raymond-ellison.webp",
+        "fullSha256": "2db0981922696887ff37fde62dcfb32876db5a278097b6e4b94a2de5684f4a80",
+        "fullByteSize": 505876
       }
     },
     {
@@ -10503,7 +11019,9 @@
       },
       "art": "art/onr_proteus_072_research-bunker.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_072_research-bunker.webp"
+        "full": "rendered/full/onr_proteus_072_research-bunker.webp",
+        "fullSha256": "c9ef20c87088cdfc53b4771a075360f6c8e71ff8069d093a5ca296f36794a98a",
+        "fullByteSize": 568020
       }
     },
     {
@@ -10541,7 +11059,9 @@
       },
       "art": "art/onr_proteus_073_simon-francisco.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_073_simon-francisco.webp"
+        "full": "rendered/full/onr_proteus_073_simon-francisco.webp",
+        "fullSha256": "567fae520a218961e467167d95f1ad00be5b53c5430d9f1f91001dd280da19db",
+        "fullByteSize": 546592
       }
     },
     {
@@ -10579,7 +11099,9 @@
       },
       "art": "art/onr_proteus_074_siren.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_074_siren.webp"
+        "full": "rendered/full/onr_proteus_074_siren.webp",
+        "fullSha256": "b4daafd75c99552f160e348a569a604fcb07552dc789ee4c848e2faf655ae1fa",
+        "fullByteSize": 405996
       }
     },
     {
@@ -10617,7 +11139,9 @@
       },
       "art": "art/onr_proteus_075_stereogram-antibody.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_075_stereogram-antibody.webp"
+        "full": "rendered/full/onr_proteus_075_stereogram-antibody.webp",
+        "fullSha256": "f77b51f748aa9e618acd33675f09452a4cc46168025939cb20a5ec693ba4c544",
+        "fullByteSize": 487860
       }
     },
     {
@@ -10655,7 +11179,9 @@
       },
       "art": "art/onr_proteus_076_syd-meyer-superstores.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_076_syd-meyer-superstores.webp"
+        "full": "rendered/full/onr_proteus_076_syd-meyer-superstores.webp",
+        "fullSha256": "86dc82df474db02c76f3b1d73bcd317aed999119daca8d2d14c8879e083d3971",
+        "fullByteSize": 478536
       }
     },
     {
@@ -10693,7 +11219,9 @@
       },
       "art": "art/onr_proteus_077_weapons-depot.png",
       "rendered": {
-        "full": "rendered/full/onr_proteus_077_weapons-depot.webp"
+        "full": "rendered/full/onr_proteus_077_weapons-depot.webp",
+        "fullSha256": "7d9b9c0f525a7b9454ae9bde6bfaa08654efcd2dcf341103f96a61240fcaf3b1",
+        "fullByteSize": 480718
       }
     },
     {
@@ -10731,7 +11259,9 @@
       },
       "art": "art/onr_classic_001_data-fort-remapping.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_001_data-fort-remapping.webp"
+        "full": "rendered/full/onr_classic_001_data-fort-remapping.webp",
+        "fullSha256": "73ce4d1d5cbead43b85bbfc5f6866f5a005ccbf87107aa0f6d9fbb2cbc3f0f58",
+        "fullByteSize": 584808
       }
     },
     {
@@ -10769,7 +11299,9 @@
       },
       "art": "art/onr_classic_002_superserum.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_002_superserum.webp"
+        "full": "rendered/full/onr_classic_002_superserum.webp",
+        "fullSha256": "f571cde3639b8de3b15a7d93f85612f5bc6a7951dea44b304f2514846a0ff506",
+        "fullByteSize": 692278
       }
     },
     {
@@ -10807,7 +11339,9 @@
       },
       "art": "art/onr_classic_003_unlisted-research-lab.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_003_unlisted-research-lab.webp"
+        "full": "rendered/full/onr_classic_003_unlisted-research-lab.webp",
+        "fullSha256": "fcd40cc150cb4c8c7fa0d06b03d5d7f2710db24c1c7797053d0382a21d632a6b",
+        "fullByteSize": 602170
       }
     },
     {
@@ -10845,7 +11379,9 @@
       },
       "art": "art/onr_classic_004_theorem-proof.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_004_theorem-proof.webp"
+        "full": "rendered/full/onr_classic_004_theorem-proof.webp",
+        "fullSha256": "64be6b59802c96bd2d62f1e4126684c7542c3ad0e1944b1a06b0a4ff4cb7b354",
+        "fullByteSize": 655878
       }
     },
     {
@@ -10889,7 +11425,9 @@
       },
       "art": "art/onr_classic_005_baskerville.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_005_baskerville.webp"
+        "full": "rendered/full/onr_classic_005_baskerville.webp",
+        "fullSha256": "e30b793f7ad241aea5f140a333f783500fd4aa58eaa0f51fe36b7b8a77d26dd2",
+        "fullByteSize": 709224
       }
     },
     {
@@ -10933,7 +11471,9 @@
       },
       "art": "art/onr_classic_006_bolter-swarm.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_006_bolter-swarm.webp"
+        "full": "rendered/full/onr_classic_006_bolter-swarm.webp",
+        "fullSha256": "2f8109809b2c3f3830e1854a628923cd16f7cc508e44529e66f3b3593d63f630",
+        "fullByteSize": 716972
       }
     },
     {
@@ -10977,7 +11517,9 @@
       },
       "art": "art/onr_classic_007_brain-drain.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_007_brain-drain.webp"
+        "full": "rendered/full/onr_classic_007_brain-drain.webp",
+        "fullSha256": "92ee2fee418b1ec3f1b474ddb01a0a0fca8df407bf92eaa768e2084b0f7250e5",
+        "fullByteSize": 356428
       }
     },
     {
@@ -11021,7 +11563,9 @@
       },
       "art": "art/onr_classic_008_deadeye.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_008_deadeye.webp"
+        "full": "rendered/full/onr_classic_008_deadeye.webp",
+        "fullSha256": "9719762548fa729f6d4b4d2099bcf61e373b42835e0a515d9aba497b824372db",
+        "fullByteSize": 637902
       }
     },
     {
@@ -11065,7 +11609,9 @@
       },
       "art": "art/onr_classic_009_dumpster.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_009_dumpster.webp"
+        "full": "rendered/full/onr_classic_009_dumpster.webp",
+        "fullSha256": "3ddb13e4188ae2eca607ef97600a99e2073b8fdf8d5345c720c5510b5ff22136",
+        "fullByteSize": 619726
       }
     },
     {
@@ -11109,7 +11655,9 @@
       },
       "art": "art/onr_classic_010_entrapment.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_010_entrapment.webp"
+        "full": "rendered/full/onr_classic_010_entrapment.webp",
+        "fullSha256": "a3b19a3a6e728cb32fc3a4f5074ad2b6c7fb4696081b07fbf672253712e34b08",
+        "fullByteSize": 655040
       }
     },
     {
@@ -11153,7 +11701,9 @@
       },
       "art": "art/onr_classic_011_glacier.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_011_glacier.webp"
+        "full": "rendered/full/onr_classic_011_glacier.webp",
+        "fullSha256": "f757d1566ea93884098b99ba601c83ddc964e7c648fc436c74c066487760674d",
+        "fullByteSize": 652704
       }
     },
     {
@@ -11197,7 +11747,9 @@
       },
       "art": "art/onr_classic_012_imperial-guard.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_012_imperial-guard.webp"
+        "full": "rendered/full/onr_classic_012_imperial-guard.webp",
+        "fullSha256": "63ba3e40fdf1d01a4dad1f3fa12c89f557cc8c2f60b73bf3bfe682b18e869621",
+        "fullByteSize": 333596
       }
     },
     {
@@ -11241,7 +11793,9 @@
       },
       "art": "art/onr_classic_013_puzzle.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_013_puzzle.webp"
+        "full": "rendered/full/onr_classic_013_puzzle.webp",
+        "fullSha256": "70d8e72cf5f59d74185cb7c5734fbfa56790edfd4ebf4b00ddb61e5b90f70d36",
+        "fullByteSize": 608486
       }
     },
     {
@@ -11285,7 +11839,9 @@
       },
       "art": "art/onr_classic_014_trapdoor.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_014_trapdoor.webp"
+        "full": "rendered/full/onr_classic_014_trapdoor.webp",
+        "fullSha256": "0d1b92323fe363d27a6164d84dfb3c807f061c818a7cb2425f78adcc21e74796",
+        "fullByteSize": 668232
       }
     },
     {
@@ -11329,7 +11885,9 @@
       },
       "art": "art/onr_classic_015_vortex.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_015_vortex.webp"
+        "full": "rendered/full/onr_classic_015_vortex.webp",
+        "fullSha256": "ce203f58c0b6b1b2d1596294c9a6c215c6f2451a468b1a2bf7ebcb77980d3ff3",
+        "fullByteSize": 651058
       }
     },
     {
@@ -11368,7 +11926,9 @@
       },
       "art": "art/onr_classic_016_badtimes.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_016_badtimes.webp"
+        "full": "rendered/full/onr_classic_016_badtimes.webp",
+        "fullSha256": "b7a72528c05bb770e66ff758e13373281312bd96fa7e286068c40ee03d736ea5",
+        "fullByteSize": 684554
       }
     },
     {
@@ -11407,7 +11967,9 @@
       },
       "art": "art/onr_classic_017_corporate-shuffle.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_017_corporate-shuffle.webp"
+        "full": "rendered/full/onr_classic_017_corporate-shuffle.webp",
+        "fullSha256": "2c394ae1abb280e876952496e2856b5c0a875d89cc22bafc4d3e46f199c94611",
+        "fullByteSize": 652518
       }
     },
     {
@@ -11446,7 +12008,9 @@
       },
       "art": "art/onr_classic_018_reclamation-project.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_018_reclamation-project.webp"
+        "full": "rendered/full/onr_classic_018_reclamation-project.webp",
+        "fullSha256": "133c87650e6079b93f00edc8a1430cc6ba5a991a0e20fb42a5d2cf19c5600987",
+        "fullByteSize": 707796
       }
     },
     {
@@ -11484,7 +12048,9 @@
       },
       "art": "art/onr_classic_019_indiscriminate-response-team.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_019_indiscriminate-response-team.webp"
+        "full": "rendered/full/onr_classic_019_indiscriminate-response-team.webp",
+        "fullSha256": "8fece8dd252c44068ce6b323aaafb8ceb569c316e36f9ab02d4099a55baf3cd6",
+        "fullByteSize": 641504
       }
     },
     {
@@ -11522,7 +12088,9 @@
       },
       "art": "art/onr_classic_020_london-city-grid.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_020_london-city-grid.webp"
+        "full": "rendered/full/onr_classic_020_london-city-grid.webp",
+        "fullSha256": "0489eba24ab8dbd6c9c7dc26aab52b749ca9e70a331a65c5dcdcab306ec14df5",
+        "fullByteSize": 645670
       }
     },
     {
@@ -11560,7 +12128,9 @@
       },
       "art": "art/onr_classic_021_satellite-monitors.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_021_satellite-monitors.webp"
+        "full": "rendered/full/onr_classic_021_satellite-monitors.webp",
+        "fullSha256": "c8b72fe0f2a148e3991b56340eaf1523804f6be1e7c89abe7dca3237512416b5",
+        "fullByteSize": 399138
       }
     },
     {
@@ -11598,7 +12168,9 @@
       },
       "art": "art/onr_classic_022_self-destruct.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_022_self-destruct.webp"
+        "full": "rendered/full/onr_classic_022_self-destruct.webp",
+        "fullSha256": "7bd8560d8e2f6c3e37f7af3f98da46f1b29fa5427bd924fdb0440bb80ea3e1ad",
+        "fullByteSize": 661232
       }
     },
     {
@@ -11636,7 +12208,9 @@
       },
       "art": "art/onr_classic_023_shock-treatment.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_023_shock-treatment.webp"
+        "full": "rendered/full/onr_classic_023_shock-treatment.webp",
+        "fullSha256": "d1f6ee2d0c8304e6a70a3e981e494bb3cce0b189f4e0f152001ee0588329ffc0",
+        "fullByteSize": 625494
       }
     },
     {
@@ -11674,7 +12248,9 @@
       },
       "art": "art/onr_classic_024_sterdroid.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_024_sterdroid.webp"
+        "full": "rendered/full/onr_classic_024_sterdroid.webp",
+        "fullSha256": "f534b3974cecb120dc2c8c5d30fde020a5e6f1bc38afbbed74ae8f60f4818f65",
+        "fullByteSize": 341168
       }
     },
     {
@@ -11712,7 +12288,9 @@
       },
       "art": "art/onr_classic_025_strategic-planning-group.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_025_strategic-planning-group.webp"
+        "full": "rendered/full/onr_classic_025_strategic-planning-group.webp",
+        "fullSha256": "999212124cd873529cb35adae192f8baca72e2cae40555770310a94f21ca5230",
+        "fullByteSize": 506730
       }
     },
     {
@@ -11750,7 +12328,9 @@
       },
       "art": "art/onr_classic_026_street-enforcer.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_026_street-enforcer.webp"
+        "full": "rendered/full/onr_classic_026_street-enforcer.webp",
+        "fullSha256": "e028bb3b84763cd1b362249193539727727c103eef45207c05693741a00a7c55",
+        "fullByteSize": 555952
       }
     },
     {
@@ -11788,7 +12368,9 @@
       },
       "art": "art/onr_classic_053_protected-resources.png",
       "rendered": {
-        "full": "rendered/full/onr_classic_053_protected-resources.webp"
+        "full": "rendered/full/onr_classic_053_protected-resources.webp",
+        "fullSha256": "ff88a432725217b30d62c29de8b8b1307aae74c3c66dc91efcf6b2f9f8f551d3",
+        "fullByteSize": 603812
       }
     }
   ]

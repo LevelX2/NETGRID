@@ -3,15 +3,8 @@
   "status": "complete",
   "imageFormat": "full_card",
   "assetDirectory": "generated-corporation-agendas",
-  "languages": [
-    "en",
-    "fr"
-  ],
-  "sourceSetIds": [
-    "originalset-v1",
-    "proteus",
-    "classic"
-  ],
+  "languages": ["en", "fr"],
+  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "4f0a68a9e8c4fd205518b0ef99c30add118d746ded365f12653bd13b0a74734a",
@@ -28,9 +21,7 @@
       },
       "printedSpecSHA256": "bf00af2626b49e2b0b7109a22d6d99f6f0724b54bc58673d55560ff581a81f4e",
       "rulesTextSHA256": "21f29c1dfde22cc72b668c6f94d22ad9375662388c3a247400b11fa0e8c50d29",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -57,11 +48,13 @@
           "bottom": 805.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 362006
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_188_ai-chief-financial-officer-fr-606001b7d7d905db.webp",
-        "sha256": "606001b7d7d905db075d8c9f2d87f6a272875ebe6aac8a092a4a647689abb141"
+        "sha256": "606001b7d7d905db075d8c9f2d87f6a272875ebe6aac8a092a4a647689abb141",
+        "byteSize": 364948
       }
     },
     {
@@ -76,9 +69,7 @@
       },
       "printedSpecSHA256": "d6a8de1cdcff5a47990fb9857b0d64f65a839b887e3547f2a1efb43684918d18",
       "rulesTextSHA256": "8aca2181ddbd45be8dcef2048a0c975ddbfea1f23d46183002f20da0815f258c",
-      "subtypes": [
-        "research"
-      ],
+      "subtypes": ["research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -105,11 +96,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 317576
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_189_artificial-security-directors-fr-3b7779dd6690c719.webp",
-        "sha256": "3b7779dd6690c719d467ab53b1d3f610aeb44d8a12ad8ab6dff031b8595d3daf"
+        "sha256": "3b7779dd6690c719d467ab53b1d3f610aeb44d8a12ad8ab6dff031b8595d3daf",
+        "byteSize": 320072
       }
     },
     {
@@ -124,9 +117,7 @@
       },
       "printedSpecSHA256": "19cdaa88555587bc77841a9e3fc847adeded7c12e9f38c8be702e0f9c6bc4585",
       "rulesTextSHA256": "1321c5f1ccc9ad92f585f1a41affe15940d95b19d765632da4544aa251ffca0c",
-      "subtypes": [
-        "research"
-      ],
+      "subtypes": ["research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -153,11 +144,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 447134
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_190_bioweapons-engineering-fr-9050ee49c9d782f0.webp",
-        "sha256": "9050ee49c9d782f0044156b55cd139dfd12dd91de6da71e82d2971fcfd5aba99"
+        "sha256": "9050ee49c9d782f0044156b55cd139dfd12dd91de6da71e82d2971fcfd5aba99",
+        "byteSize": 448156
       }
     },
     {
@@ -172,10 +165,7 @@
       },
       "printedSpecSHA256": "6ac367f01995df84694729cdfb3f69e4c520b1d49ae96086f5975a4c52add7b5",
       "rulesTextSHA256": "ec7885dc442ef57b6989e13238c1296377b728732182ecac0b37ed91a1b1db25",
-      "subtypes": [
-        "black-ops",
-        "research"
-      ],
+      "subtypes": ["black-ops", "research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -202,11 +192,13 @@
           "bottom": 716.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 560614
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_191_black-ice-quality-assurance-fr-d54843f3a5469522.webp",
-        "sha256": "d54843f3a5469522d49b86a85e4bed756de4d52ef22a494c1b4bb5fd5bb4925c"
+        "sha256": "d54843f3a5469522d49b86a85e4bed756de4d52ef22a494c1b4bb5fd5bb4925c",
+        "byteSize": 562414
       }
     },
     {
@@ -221,9 +213,7 @@
       },
       "printedSpecSHA256": "7c75658e4ecf87cb693e0851e60fbbbb1b6e4e6c929a3c56de80d2cf44c3247a",
       "rulesTextSHA256": "02d2b6a45bef11162b3be4e99d0d68e23eccd233264f6cc731fe75b4c976a71b",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -250,11 +240,13 @@
           "bottom": 893.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 544604
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_192_corporate-boon-fr-037c59c54d6fc404.webp",
-        "sha256": "037c59c54d6fc404eda3e6ade8ec2de2a14f784aef88f6b0669b8ca423ad2e59"
+        "sha256": "037c59c54d6fc404eda3e6ade8ec2de2a14f784aef88f6b0669b8ca423ad2e59",
+        "byteSize": 536970
       }
     },
     {
@@ -269,9 +261,7 @@
       },
       "printedSpecSHA256": "f61bb469c3541b2a1da6473b67e8016a332e499e00bdff1d7e107f1eb272f44e",
       "rulesTextSHA256": "5dad3c00f47299b9a621652cfd1a90f36f2bba15e2f9a0f254622bb989334685",
-      "subtypes": [
-        "black-ops"
-      ],
+      "subtypes": ["black-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -298,11 +288,13 @@
           "bottom": 849.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 547448
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_193_corporate-coup-fr-a4d0a9c0d1a84842.webp",
-        "sha256": "a4d0a9c0d1a848422f2fe3b8e4f443e522c7cdc7f167e0c976489530a2090135"
+        "sha256": "a4d0a9c0d1a848422f2fe3b8e4f443e522c7cdc7f167e0c976489530a2090135",
+        "byteSize": 535644
       }
     },
     {
@@ -317,9 +309,7 @@
       },
       "printedSpecSHA256": "b332e56bf4acbb6b496b54a9eb08e8176a17742d115c0a0a726925d0b55442fc",
       "rulesTextSHA256": "d2d5192e3a880276c1431783a0a2c6a8ccaec30dd7a527f4114322e1453ca8f4",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -346,11 +336,13 @@
           "bottom": 973.6999999999997,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 575668
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_194_corporate-downsizing-fr-d43edf256f7f72d1.webp",
-        "sha256": "d43edf256f7f72d1ae8566df75537abd52bc9891072a432c802389648b365f87"
+        "sha256": "d43edf256f7f72d1ae8566df75537abd52bc9891072a432c802389648b365f87",
+        "byteSize": 578100
       }
     },
     {
@@ -365,9 +357,7 @@
       },
       "printedSpecSHA256": "acff20820c6708bc13582de5f4764895153fd01f828ec201a7171baf61b2255e",
       "rulesTextSHA256": "952544b480295f9619c6210eb37f0ee55f27f4a989a7be7fe112ef2fcf09e6f0",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -394,11 +384,13 @@
           "bottom": 821.7599999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 562522
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_195_corporate-retreat-fr-b869ee4f39dde5cb.webp",
-        "sha256": "b869ee4f39dde5cb7fc0a39dc762d1001d760f33b5578e962e726125d1ef842a"
+        "sha256": "b869ee4f39dde5cb7fc0a39dc762d1001d760f33b5578e962e726125d1ef842a",
+        "byteSize": 562676
       }
     },
     {
@@ -413,9 +405,7 @@
       },
       "printedSpecSHA256": "5b4f254138036f8b31337a86adcf634cb06610901eca3745af24aa428a419767",
       "rulesTextSHA256": "41868cef4758d405133b8b0d85d790041b9003de61b8f25056ea2e51724575cb",
-      "subtypes": [
-        "black-ops"
-      ],
+      "subtypes": ["black-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -442,11 +432,13 @@
           "bottom": 849.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 626900
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_196_corporate-war-fr-96503b7044e681df.webp",
-        "sha256": "96503b7044e681dfdb18bcfc0dfa109691648c1e37018a5a668ae494455625dd"
+        "sha256": "96503b7044e681dfdb18bcfc0dfa109691648c1e37018a5a668ae494455625dd",
+        "byteSize": 630142
       }
     },
     {
@@ -461,9 +453,7 @@
       },
       "printedSpecSHA256": "c06939a5a12cb404869812c657a1dd2aab2baaf2ab340319303546fdb486a98f",
       "rulesTextSHA256": "c07cefb4dda1578e950b9ca587fce7b257067e2256e9c7a3f84cdf1fb07ebc8e",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -490,11 +480,13 @@
           "bottom": 975.6800000000002,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 608318
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_197_data-fort-reclamation-fr-18e43e9a35c89f68.webp",
-        "sha256": "18e43e9a35c89f68fecfd4aa83504e4c380fccb7e8bfa93187bcaffe07ee7bb0"
+        "sha256": "18e43e9a35c89f68fecfd4aa83504e4c380fccb7e8bfa93187bcaffe07ee7bb0",
+        "byteSize": 604550
       }
     },
     {
@@ -509,9 +501,7 @@
       },
       "printedSpecSHA256": "2a62a25bb7055194cd665824bcbdb56fc68c4cc1558921e6d951cbecede2b131",
       "rulesTextSHA256": "73620ecd9888140b752d0c72a866f7b8e5c6d25e68d2133b4bf927beaed7005b",
-      "subtypes": [
-        "black-ops"
-      ],
+      "subtypes": ["black-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -538,11 +528,13 @@
           "bottom": 950.1749999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 552632
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_198_detroit-police-contract-fr-c0dcdb9857147b17.webp",
-        "sha256": "c0dcdb9857147b1778ecf4b9f5ace4a04cdc6c016081bfc146f8b1ad87924f72"
+        "sha256": "c0dcdb9857147b1778ecf4b9f5ace4a04cdc6c016081bfc146f8b1ad87924f72",
+        "byteSize": 529312
       }
     },
     {
@@ -557,9 +549,7 @@
       },
       "printedSpecSHA256": "2efb4fa952a06042d5b07c92c2495a576604fdbe8afa9db6e581afdd0c395673",
       "rulesTextSHA256": "c3a583f6fa6860ad889d302175ffc39a3ea049294ef28f18b35e2502c71eb17f",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -586,11 +576,13 @@
           "bottom": 866.0399999999998,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 572384
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_199_employee-empowerment-fr-d97158b4518d3e47.webp",
-        "sha256": "d97158b4518d3e47595d3e52391e8304813174b5d5c8b9eeada48b6b96dd7b53"
+        "sha256": "d97158b4518d3e47595d3e52391e8304813174b5d5c8b9eeada48b6b96dd7b53",
+        "byteSize": 573158
       }
     },
     {
@@ -605,9 +597,7 @@
       },
       "printedSpecSHA256": "5504b5c75d5738afed2fcbb2c016e76ff6065a1202c989969b170d2e467b3663",
       "rulesTextSHA256": "1022e52c62d3f0ed5c550e01f372d70de67515fd1961e2fa43c5288f9682fca6",
-      "subtypes": [
-        "research"
-      ],
+      "subtypes": ["research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -634,11 +624,13 @@
           "bottom": 954.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 522282
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-fr-5e94b44c02fea305.webp",
-        "sha256": "5e94b44c02fea305c2ea314290f12052b08c6ee986df472f36bc21c9cbeca3c5"
+        "sha256": "5e94b44c02fea305c2ea314290f12052b08c6ee986df472f36bc21c9cbeca3c5",
+        "byteSize": 507344
       }
     },
     {
@@ -653,9 +645,7 @@
       },
       "printedSpecSHA256": "fbe1887edd736b88073a697e3b0c7fb10660af22966e8795a4e74025bda6776b",
       "rulesTextSHA256": "1395c37a454d25ce0efb098252829d94cc8b0f3973851697f9082a51be6baa3b",
-      "subtypes": [
-        "black-ops"
-      ],
+      "subtypes": ["black-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -682,11 +672,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 473884
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_201_executive-extraction-fr-e0a994f98589c740.webp",
-        "sha256": "e0a994f98589c740d08a451b385c2b19bd2c8dbd9f913e39c429ddd7a78971ed"
+        "sha256": "e0a994f98589c740d08a451b385c2b19bd2c8dbd9f913e39c429ddd7a78971ed",
+        "byteSize": 476194
       }
     },
     {
@@ -701,9 +693,7 @@
       },
       "printedSpecSHA256": "c938e0d70ed2e4eeb86377f94ecfbe2a44951e7448c2d444bcf4735697f76769",
       "rulesTextSHA256": "aeb134970d3b0abb740f6d39ecb157e857a83189e71e4e2e112a0f4aeb226375",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -730,11 +720,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 510298
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_202_genetics-visionary-acquisition-fr-9c6858903384500a.webp",
-        "sha256": "9c6858903384500ad338c7bf5a8155d1ccbba903e2ebf21aaefee6d7d5784290"
+        "sha256": "9c6858903384500ad338c7bf5a8155d1ccbba903e2ebf21aaefee6d7d5784290",
+        "byteSize": 511534
       }
     },
     {
@@ -749,9 +741,7 @@
       },
       "printedSpecSHA256": "5e8fbb96f664104e4c045c503894976de2f63cce6a6577c7cc050f77173413e1",
       "rulesTextSHA256": "88d0a5b6131b31bc9ab281ddd6e9ff896bbb603681d987f0607f1f95fb164948",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -778,11 +768,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 253036
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_203_hostile-takeover-fr-eaa03a2152bb234a.webp",
-        "sha256": "eaa03a2152bb234a6488705c1c1f9b44e34ac9914d66256946dae1e0fec85db3"
+        "sha256": "eaa03a2152bb234a6488705c1c1f9b44e34ac9914d66256946dae1e0fec85db3",
+        "byteSize": 252226
       }
     },
     {
@@ -797,9 +789,7 @@
       },
       "printedSpecSHA256": "c37bcba90e807236d8f0cb2d917d9110d89c29a3b48ed3d18cb43927388059a3",
       "rulesTextSHA256": "2475fbdf1cbe4f29409cb9fee205eccb44f72e7015092d43db512f45d67d63cc",
-      "subtypes": [
-        "research"
-      ],
+      "subtypes": ["research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -826,11 +816,13 @@
           "bottom": 956.4600000000002,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 291808
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_204_ice-transmutation-fr-7598badfd78b5113.webp",
-        "sha256": "7598badfd78b51133708c322ffbc71d53c4ed3a85570bab1a3729fd552db2729"
+        "sha256": "7598badfd78b51133708c322ffbc71d53c4ed3a85570bab1a3729fd552db2729",
+        "byteSize": 288908
       }
     },
     {
@@ -845,9 +837,7 @@
       },
       "printedSpecSHA256": "f1fa60c83138a64b1ebc7ce8347401973acac20888351e23ce7737e8055527d5",
       "rulesTextSHA256": "8cc89c260b6444965bc72f6b3ee4210409b16bff3cc36fd1ab209a5f19ecdb53",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -874,11 +864,13 @@
           "bottom": 716.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 572936
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_205_main-office-relocation-fr-403d756c10386291.webp",
-        "sha256": "403d756c103862918fda4950e01f3db720a8604d87c1ebda203cb6abc7367755"
+        "sha256": "403d756c103862918fda4950e01f3db720a8604d87c1ebda203cb6abc7367755",
+        "byteSize": 575424
       }
     },
     {
@@ -893,9 +885,7 @@
       },
       "printedSpecSHA256": "a39582c2d00e59ca36f97c5b2dfd8e8978822d1ee5360b681646240e53c984f4",
       "rulesTextSHA256": "d637d3adf36d83e950115c4b3b1cf149dc1e5899610f10e51383d957fcabc988",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -922,11 +912,13 @@
           "bottom": 716.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 439192
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_206_marine-arcology-fr-ab6ad9b3906b188a.webp",
-        "sha256": "ab6ad9b3906b188ab87e8876fc442949d3233b88192bfa2d0e92c001617166e9"
+        "sha256": "ab6ad9b3906b188ab87e8876fc442949d3233b88192bfa2d0e92c001617166e9",
+        "byteSize": 439390
       }
     },
     {
@@ -941,9 +933,7 @@
       },
       "printedSpecSHA256": "0981a0faaf3de5a74fdcfbecfacf9da3dc1decf41a47f0d9b690517d98c68ba9",
       "rulesTextSHA256": "c2fe441f7bc4cc8aea49f793e6c3d5d9351733f4ae9813731715c1fb4a86e5bd",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -970,11 +960,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 551756
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_207_netwatch-operations-office-fr-1e9f0dd984763ab3.webp",
-        "sha256": "1e9f0dd984763ab3dd58476fdee462621892d4fb3318c640ab85422cd67018e2"
+        "sha256": "1e9f0dd984763ab3dd58476fdee462621892d4fb3318c640ab85422cd67018e2",
+        "byteSize": 550814
       }
     },
     {
@@ -989,9 +981,7 @@
       },
       "printedSpecSHA256": "8b2144c647a7483644057f9881c7819c94bb311618c9c33ac48ac7b731c4c359",
       "rulesTextSHA256": "8ee9ecd8e49c9998448270646d1636b35bdeeb6fcf9bc0d53ed525d10f489c88",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1018,11 +1008,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 500892
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_208_on-call-solo-team-fr-0330829f9bb88f47.webp",
-        "sha256": "0330829f9bb88f476f5ff3de5791ea486d253d80302679fe298e273dd12beddc"
+        "sha256": "0330829f9bb88f476f5ff3de5791ea486d253d80302679fe298e273dd12beddc",
+        "byteSize": 504256
       }
     },
     {
@@ -1037,9 +1029,7 @@
       },
       "printedSpecSHA256": "8c21c8ef05d337430a24bccd2f55a8b319e94a319ce9e519e64a64f3d7871480",
       "rulesTextSHA256": "76cf59b088c195fd9661cf117180585d5c4b5564a6f34da9de85f676242af992",
-      "subtypes": [
-        "black-ops"
-      ],
+      "subtypes": ["black-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1066,11 +1056,13 @@
           "bottom": 849.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 585184
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_209_political-coup-fr-ffb705d10ef37c1a.webp",
-        "sha256": "ffb705d10ef37c1a7b5a80ace65ca1674a800b92be47f54723ecb87faa12b0ea"
+        "sha256": "ffb705d10ef37c1a7b5a80ace65ca1674a800b92be47f54723ecb87faa12b0ea",
+        "byteSize": 571046
       }
     },
     {
@@ -1085,9 +1077,7 @@
       },
       "printedSpecSHA256": "838a5a0f920e7fe67e22861b80b2432f995a67054b68bb063fb24dd5f19723b2",
       "rulesTextSHA256": "696f01fa7b25fd1b3a1bba699bc011eba75ff311a7cf6e40b7ff4b7a865c2781",
-      "subtypes": [
-        "black-ops"
-      ],
+      "subtypes": ["black-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1114,11 +1104,13 @@
           "bottom": 716.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 562614
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_210_political-overthrow-fr-102d40b763412831.webp",
-        "sha256": "102d40b763412831f8509acdf8b472e434f90628976e4740512d2c4c7d285a01"
+        "sha256": "102d40b763412831f8509acdf8b472e434f90628976e4740512d2c4c7d285a01",
+        "byteSize": 564820
       }
     },
     {
@@ -1133,9 +1125,7 @@
       },
       "printedSpecSHA256": "0dcf26b51406dcf3614506ed9eee95978d9d3a3f492082a67067a40898eab68a",
       "rulesTextSHA256": "3228ea78d6d0e0d748edd34e02c32e93d8afa3758f33145712a376e071909e6c",
-      "subtypes": [
-        "research"
-      ],
+      "subtypes": ["research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1162,11 +1152,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 490236
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_211_polymer-breakthrough-fr-1e4f55e890400539.webp",
-        "sha256": "1e4f55e89040053917aadbba7ef1016baa62520939de708549e60db07a84eb88"
+        "sha256": "1e4f55e89040053917aadbba7ef1016baa62520939de708549e60db07a84eb88",
+        "byteSize": 491306
       }
     },
     {
@@ -1181,9 +1173,7 @@
       },
       "printedSpecSHA256": "f49d5553b26caf89e37cb8ef17644fabc4adddf60fb9750e48cf3f2119394509",
       "rulesTextSHA256": "ab5ae75fe41cc414247675f832c57bb5e8770279bf363d67f6edc4486f854980",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1210,11 +1200,13 @@
           "bottom": 805.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 527708
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_212_priority-requisition-fr-40e091e32aa27d0d.webp",
-        "sha256": "40e091e32aa27d0d3191c2a255347d9d2ef9a444648c3943be7aabad51222438"
+        "sha256": "40e091e32aa27d0d3191c2a255347d9d2ef9a444648c3943be7aabad51222438",
+        "byteSize": 528818
       }
     },
     {
@@ -1229,9 +1221,7 @@
       },
       "printedSpecSHA256": "ed628087813f322d092b51e99feaebb8d4d0925f119188ba9226d88884e07b90",
       "rulesTextSHA256": "d10801853ffbc0c71a075b2c1cdf75a7beb53dcd70ce77caff673b6a629bf687",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1258,11 +1248,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 380810
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_213_private-cybernet-police-fr-62d39b7be80877ea.webp",
-        "sha256": "62d39b7be80877ea47d80894fdf3e5ccd97a79e492ccd4e37b533f61a0f50c73"
+        "sha256": "62d39b7be80877ea47d80894fdf3e5ccd97a79e492ccd4e37b533f61a0f50c73",
+        "byteSize": 380622
       }
     },
     {
@@ -1277,9 +1269,7 @@
       },
       "printedSpecSHA256": "c270483007a19145262c875c5ff3b11586fb8aab4765010977b5f4551477920a",
       "rulesTextSHA256": "38ec4d222a5d6d7a7e0aa376a5975a13b169fa5048a045d6000ebb0523c836a0",
-      "subtypes": [
-        "black-ops"
-      ],
+      "subtypes": ["black-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1306,11 +1296,13 @@
           "bottom": 893.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 557158
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_214_project-babylon-fr-58355c3c31db55c0.webp",
-        "sha256": "58355c3c31db55c0ab92616d2330cc28eb14982c37bfe23e159c50d31e2ffa98"
+        "sha256": "58355c3c31db55c0ab92616d2330cc28eb14982c37bfe23e159c50d31e2ffa98",
+        "byteSize": 559724
       }
     },
     {
@@ -1325,9 +1317,7 @@
       },
       "printedSpecSHA256": "19afbae21e1385ed0237f25e2631c60e447008b166a99f9d4bc9e8226489c9b0",
       "rulesTextSHA256": "a087eb159665cd1c77c3a216499e054ca441738ca0e441fa0a0044b405bc9b92",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1354,11 +1344,13 @@
           "bottom": 805.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 515020
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_215_security-net-optimization-fr-65632c0ebf3bf4f0.webp",
-        "sha256": "65632c0ebf3bf4f0a98d19de1388aa1dfbf19ad364d98ac34d6ac3e07ea60bff"
+        "sha256": "65632c0ebf3bf4f0a98d19de1388aa1dfbf19ad364d98ac34d6ac3e07ea60bff",
+        "byteSize": 521628
       }
     },
     {
@@ -1373,9 +1365,7 @@
       },
       "printedSpecSHA256": "80a32c70db6a4c550b4fdb02042de107461749f3c60e2df1ed24969fe66b88c3",
       "rulesTextSHA256": "207ed1e608e9607d46e2bec8833677a252ec8b24de07d5ba2edfb5e9e93b4b56",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1402,11 +1392,13 @@
           "bottom": 938.0399999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 502036
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_216_security-purge-fr-533e77fa81c0f96b.webp",
-        "sha256": "533e77fa81c0f96b491140ff7cfe16c509f78cd8676c4b8b430c870e526e3bc0"
+        "sha256": "533e77fa81c0f96b491140ff7cfe16c509f78cd8676c4b8b430c870e526e3bc0",
+        "byteSize": 501206
       }
     },
     {
@@ -1421,9 +1413,7 @@
       },
       "printedSpecSHA256": "94cb37e01c70ebd80bf1901219e1152f85d7aa31f0895e64096f91b98fb80205",
       "rulesTextSHA256": "6ac2561814bfd92806c69edb63530315c63f65b9e9ffd64136d727978a0adfd7",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1450,11 +1440,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 321610
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_217_strike-force-kali-fr-25f26fff24609c9d.webp",
-        "sha256": "25f26fff24609c9d059dd6f295d30c63e7561fe57162f10519bb22578270e24c"
+        "sha256": "25f26fff24609c9d059dd6f295d30c63e7561fe57162f10519bb22578270e24c",
+        "byteSize": 325034
       }
     },
     {
@@ -1469,9 +1461,7 @@
       },
       "printedSpecSHA256": "d012111aa8665765934a9b27cb3290cabc95e0ea3693d1516ec9bab8a42f6158",
       "rulesTextSHA256": "5c70137601a7e5a003b264e306ffbc11ff020977722b99b04f6cf94280e1949e",
-      "subtypes": [
-        "gray-ops"
-      ],
+      "subtypes": ["gray-ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1498,11 +1488,13 @@
           "bottom": 716.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 512634
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-8f828225e70fefe1.webp",
-        "sha256": "8f828225e70fefe1a076c9a13c74d71730b1fe67eb3c4c618d9232632e3256e1"
+        "sha256": "8f828225e70fefe1a076c9a13c74d71730b1fe67eb3c4c618d9232632e3256e1",
+        "byteSize": 495426
       }
     },
     {
@@ -1517,9 +1509,7 @@
       },
       "printedSpecSHA256": "4fd8679455e42098608ef22e18d7f3da684b7fedd92d30ab7c7c6321eae8232d",
       "rulesTextSHA256": "89ea288b5e75a2db7d8babdc209ccf99762a876e6e5819884c7b32d459fa9fa2",
-      "subtypes": [
-        "research"
-      ],
+      "subtypes": ["research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1546,11 +1536,13 @@
           "bottom": 954.5999999999998,
           "limit": 977,
           "lineCount": 6
-        }
+        },
+        "byteSize": 273696
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_219_superior-net-barriers-fr-80275b3f58a49791.webp",
-        "sha256": "80275b3f58a497916c9c2da7b97b8f5331f532f0fb8802a6b77216d3e6e562b3"
+        "sha256": "80275b3f58a497916c9c2da7b97b8f5331f532f0fb8802a6b77216d3e6e562b3",
+        "byteSize": 278268
       }
     },
     {
@@ -1565,9 +1557,7 @@
       },
       "printedSpecSHA256": "4e207d90e43a32ecff43d53f2b5e365f405ab829367b1c47ab03675281cefdf3",
       "rulesTextSHA256": "e71962bd3b0bb24e6f8a43cb42909214cf0c876c8f89545316b5503f6c7d9f91",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1594,11 +1584,13 @@
           "bottom": 716.64,
           "limit": 977,
           "lineCount": 1
-        }
+        },
+        "byteSize": 568398
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_v1_220_tycho-extension-fr-c8325d5db319a39c.webp",
-        "sha256": "c8325d5db319a39c62be8e742f9fc2ff089741347ae6053289e3bd47da41044a"
+        "sha256": "c8325d5db319a39c62be8e742f9fc2ff089741347ae6053289e3bd47da41044a",
+        "byteSize": 570092
       }
     },
     {
@@ -1613,11 +1605,7 @@
       },
       "printedSpecSHA256": "c541a2559b0d9fe0ef8f18d7d72335c68b0b595769471da29cffbeafdde410a5",
       "rulesTextSHA256": "76ab83b8025595a7588b34454bb95d790710e209f1e756eb11407b3fd1dc0117",
-      "subtypes": [
-        "ai",
-        "random",
-        "research"
-      ],
+      "subtypes": ["ai", "random", "research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1644,11 +1632,13 @@
           "bottom": 972.925,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 355888
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_001_ai-board-member-fr-736badadd8487533.webp",
-        "sha256": "736badadd848753348e10513846ea5eec50758ae588a4d1a3168d853fedaded6"
+        "sha256": "736badadd848753348e10513846ea5eec50758ae588a4d1a3168d853fedaded6",
+        "byteSize": 357916
       }
     },
     {
@@ -1663,10 +1653,7 @@
       },
       "printedSpecSHA256": "05cb058019c90c7932915240e5845a8a83a273631e9209bd0cbda28a53b33aa1",
       "rulesTextSHA256": "53138ec5a7aaaf8725fb47d721f28d526ba9b36e98a2f06bcae68046d64b36da",
-      "subtypes": [
-        "bad_publicity",
-        "black_ops"
-      ],
+      "subtypes": ["bad_publicity", "black_ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1693,11 +1680,13 @@
           "bottom": 893.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 618628
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_002_charity-takeover-fr-4f0b616b819a5e40.webp",
-        "sha256": "4f0b616b819a5e403c69828a7da26cc41399fbfd82d2423f3a81666eb987ebc4"
+        "sha256": "4f0b616b819a5e403c69828a7da26cc41399fbfd82d2423f3a81666eb987ebc4",
+        "byteSize": 617796
       }
     },
     {
@@ -1712,9 +1701,7 @@
       },
       "printedSpecSHA256": "5467efb93f884cb97b18413e1b170ea624e7cca504664e5f17017f5c9b326270",
       "rulesTextSHA256": "b1cfae5a299b4a4ad528d523930850e6efbe6380b751bff07608d080ef9e4ade",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1741,11 +1728,13 @@
           "bottom": 903.6999999999998,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 569354
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_003_corporate-headhunters-fr-c2c6bf938ee9bab0.webp",
-        "sha256": "c2c6bf938ee9bab0385b3819cc283f1a163a38809ad88a85bf94ebee6daa4882"
+        "sha256": "c2c6bf938ee9bab0385b3819cc283f1a163a38809ad88a85bf94ebee6daa4882",
+        "byteSize": 575978
       }
     },
     {
@@ -1760,11 +1749,7 @@
       },
       "printedSpecSHA256": "e1b80df1a4166d66d1a6d7cf5799efef9223986f110666153b61f4fde0a763bc",
       "rulesTextSHA256": "63ef5d27670cd08f6dd03c510b36d76fd28df57384ae22a7fd05b07c9f5d387d",
-      "subtypes": [
-        "ai",
-        "ambush",
-        "asset"
-      ],
+      "subtypes": ["ai", "ambush", "asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1791,11 +1776,13 @@
           "bottom": 976.6449999999999,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 548532
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-fr-b001792651b3847a.webp",
-        "sha256": "b001792651b3847a2ba107bade1cb9f72d2da15888c6c003bd1bdf5118769f42"
+        "sha256": "b001792651b3847a2ba107bade1cb9f72d2da15888c6c003bd1bdf5118769f42",
+        "byteSize": 542896
       }
     },
     {
@@ -1810,10 +1797,7 @@
       },
       "printedSpecSHA256": "b37d20b461ed4f37fb1ee0b792bbe7c793dd6deec24e48d79395183e7d03090c",
       "rulesTextSHA256": "5a1a6ffca7a7b4b8ed787fb103e6ec9025a5ee987b4b7700c7aff701bf30c88d",
-      "subtypes": [
-        "ambush",
-        "gray_ops"
-      ],
+      "subtypes": ["ambush", "gray_ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1840,11 +1824,13 @@
           "bottom": 893.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 566828
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-d4f6fa0b18814627.webp",
-        "sha256": "d4f6fa0b18814627d9bb214b033917f34565dae6d1c3564efe77b448022b2ca6"
+        "sha256": "d4f6fa0b18814627d9bb214b033917f34565dae6d1c3564efe77b448022b2ca6",
+        "byteSize": 562556
       }
     },
     {
@@ -1859,9 +1845,7 @@
       },
       "printedSpecSHA256": "1e9e2f4fa42e13993f1a7c3666ae0b49f011eac059cb011c18204268b283b835",
       "rulesTextSHA256": "b33e63faa4d98952ffe578920e3acd93c969f3088728f529f5c600d072873482",
-      "subtypes": [
-        "gray_ops"
-      ],
+      "subtypes": ["gray_ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1888,11 +1872,13 @@
           "bottom": 966.6000000000001,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 506822
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_006_please-dont-choke-anyone-fr-1ac92aefc1194a19.webp",
-        "sha256": "1ac92aefc1194a198c7bceddddda3e6a39ca374544378c42a6b671c47a7d40ad"
+        "sha256": "1ac92aefc1194a198c7bceddddda3e6a39ca374544378c42a6b671c47a7d40ad",
+        "byteSize": 505872
       }
     },
     {
@@ -1907,9 +1893,7 @@
       },
       "printedSpecSHA256": "0e431c00ea3b47d4d2ca12152b6352f207941656fe07ab32e52725153c29c2ed",
       "rulesTextSHA256": "e4ba1710302b4f095d282b6a9d252bbd52b10e28bf1f910c722c706728ca76fb",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1936,11 +1920,13 @@
           "bottom": 893.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 553218
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_007_project-venice-fr-f7e45932cca28a0b.webp",
-        "sha256": "f7e45932cca28a0baa23f4792890846cf7220b31f40975c6a3e1e6ac4083ce75"
+        "sha256": "f7e45932cca28a0baa23f4792890846cf7220b31f40975c6a3e1e6ac4083ce75",
+        "byteSize": 544730
       }
     },
     {
@@ -1955,9 +1941,7 @@
       },
       "printedSpecSHA256": "bdddd698ad1a08b83974ec62aa1c632e394b3d5920838fd8b2630a2372261187",
       "rulesTextSHA256": "3e24ee428fc5603cfc4b691a2cf2519dbcf6812eadf43da419e6cc7b82366e8b",
-      "subtypes": [
-        "asset"
-      ],
+      "subtypes": ["asset"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -1984,11 +1968,13 @@
           "bottom": 893.7599999999999,
           "limit": 977,
           "lineCount": 5
-        }
+        },
+        "byteSize": 481800
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_008_project-zurich-fr-df32efee642dfff7.webp",
-        "sha256": "df32efee642dfff72ef790d70fbe21540c846bc3d0ffb69758aad13ff0cafd15"
+        "sha256": "df32efee642dfff72ef790d70fbe21540c846bc3d0ffb69758aad13ff0cafd15",
+        "byteSize": 489236
       }
     },
     {
@@ -2003,11 +1989,7 @@
       },
       "printedSpecSHA256": "b056926c84747f6e65f0159d061e276a76dc0d08d37e8df9e93c1edef10074b5",
       "rulesTextSHA256": "cb3cffa65af92fb9af730760cc61e682544a00958a4102ead65609a63469f3ed",
-      "subtypes": [
-        "ambush",
-        "research",
-        "virus"
-      ],
+      "subtypes": ["ambush", "research", "virus"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -2034,11 +2016,13 @@
           "bottom": 976.6449999999999,
           "limit": 977,
           "lineCount": 8
-        }
+        },
+        "byteSize": 560706
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-fr-c5f4853159043ad5.webp",
-        "sha256": "c5f4853159043ad54628a9a752b4a9ada9c161c976c1f6491bcd0986f71704a8"
+        "sha256": "c5f4853159043ad54628a9a752b4a9ada9c161c976c1f6491bcd0986f71704a8",
+        "byteSize": 549746
       }
     },
     {
@@ -2053,9 +2037,7 @@
       },
       "printedSpecSHA256": "b57268abeeb8e1eacf3fc767817b01610afe706ceb92c0648cc81f21343cf029",
       "rulesTextSHA256": "5c1c9b6501e27c3fcf658c68109fdd79f0e621bbed384c7660cd6c7ce5f0b866",
-      "subtypes": [
-        "black_ops"
-      ],
+      "subtypes": ["black_ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -2082,11 +2064,13 @@
           "bottom": 805.1999999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 270476
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_proteus_010_world-domination-fr-2497de0d4f38d53d.webp",
-        "sha256": "2497de0d4f38d53d8b344f31f34d8fcd4f37c5046d7b19a19433fce642776b04"
+        "sha256": "2497de0d4f38d53d8b344f31f34d8fcd4f37c5046d7b19a19433fce642776b04",
+        "byteSize": 276124
       }
     },
     {
@@ -2101,9 +2085,7 @@
       },
       "printedSpecSHA256": "c9e3ecc46e8a32bc97f41b3104f76dbf3d4c7f2dea6d6e1e8a314d227e4c842e",
       "rulesTextSHA256": "ae395266937df458d60275cede04b86e25b713066e56dc320d8eab21e50b4c15",
-      "subtypes": [
-        "gray_ops"
-      ],
+      "subtypes": ["gray_ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -2130,11 +2112,13 @@
           "bottom": 821.7599999999999,
           "limit": 977,
           "lineCount": 3
-        }
+        },
+        "byteSize": 578452
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-fr-d37ed937fceababe.webp",
-        "sha256": "d37ed937fceababedceb4ed3f6c6145a52d86649195804d79fe923b6967099a5"
+        "sha256": "d37ed937fceababedceb4ed3f6c6145a52d86649195804d79fe923b6967099a5",
+        "byteSize": 587848
       }
     },
     {
@@ -2149,9 +2133,7 @@
       },
       "printedSpecSHA256": "08b8c8912f2bc9ab6624fac862fb0b880a60f8ca1786a3f0eaeb8c57b9973749",
       "rulesTextSHA256": "48d35bf1de68337566a9c53b444ad73dbfdc94a0f1a7393078ba26a293e373c3",
-      "subtypes": [
-        "research"
-      ],
+      "subtypes": ["research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -2178,11 +2160,13 @@
           "bottom": 849.4799999999999,
           "limit": 977,
           "lineCount": 4
-        }
+        },
+        "byteSize": 693216
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_classic_002_superserum-fr-bad26d3c02619c3e.webp",
-        "sha256": "bad26d3c02619c3e014892f8700a998eb014cfd730f10ff1c44940a262bf2867"
+        "sha256": "bad26d3c02619c3e014892f8700a998eb014cfd730f10ff1c44940a262bf2867",
+        "byteSize": 691498
       }
     },
     {
@@ -2197,10 +2181,7 @@
       },
       "printedSpecSHA256": "4dd092e1d3759b3674551a687b484aadbad463d38ba7739372c0aa33b1948adb",
       "rulesTextSHA256": "187c489245ba7f16abb5a321fae6bd8785673f62cfda1daf6e5a60fc9320e615",
-      "subtypes": [
-        "asset",
-        "gray_ops"
-      ],
+      "subtypes": ["asset", "gray_ops"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -2227,11 +2208,13 @@
           "bottom": 760.92,
           "limit": 977,
           "lineCount": 2
-        }
+        },
+        "byteSize": 601244
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_classic_003_unlisted-research-lab-fr-5175c5b609527494.webp",
-        "sha256": "5175c5b60952749444ab292d5f8c898f10fe4a1e76a338613dcdda4366b89ec8"
+        "sha256": "5175c5b60952749444ab292d5f8c898f10fe4a1e76a338613dcdda4366b89ec8",
+        "byteSize": 601350
       }
     },
     {
@@ -2246,9 +2229,7 @@
       },
       "printedSpecSHA256": "f380b6a2c82cc83a1d33db245e53f34c7f7403f71e88ad207195096106ec6640",
       "rulesTextSHA256": "5f44b73a597d7827725851a2d229a56d7b8246e9d9e0f413305680f66608b77f",
-      "subtypes": [
-        "research"
-      ],
+      "subtypes": ["research"],
       "frame": {
         "id": "maintenance-window-agenda-v1"
       },
@@ -2275,11 +2256,13 @@
           "bottom": 973.6999999999997,
           "limit": 977,
           "lineCount": 7
-        }
+        },
+        "byteSize": 653130
       },
       "fr": {
         "file": "generated-corporation-agendas/onr_classic_004_theorem-proof-fr-bc0ee9ec062b12f2.webp",
-        "sha256": "bc0ee9ec062b12f2cce5731775cf135fd3a29961a31c1d641cffac7bb46edae1"
+        "sha256": "bc0ee9ec062b12f2cce5731775cf135fd3a29961a31c1d641cffac7bb46edae1",
+        "byteSize": 661470
       }
     }
   ]

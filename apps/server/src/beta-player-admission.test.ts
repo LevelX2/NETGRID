@@ -354,6 +354,17 @@ describe("internet beta player admission policy", () => {
     expect(beta.capacity().aiMatchesInUse).toBe(1);
   });
 
+  it("counts multiple explicitly allowed active matches and releases only the completed binding",()=>{
+    const {beta}=fixture({maxActiveMatchesPerAccount:2,aiMatchLimit:2});enter(beta,"one");enter(beta,"two");
+    expect(beta.beginMatch("one","ai-one","ai")).toBe(true);
+    const claim=beta.reserveAiMatch("one",true);expect(claim).toBeDefined();
+    expect(beta.beginMatch("one","ai-two","ai")).toBe(true);claim?.();
+    expect(beta.activeMatchIds("one").sort()).toEqual(["ai-one","ai-two"]);
+    expect(beta.capacity().aiMatchesInUse).toBe(2);expect(beta.reserveAiMatch("two",true)).toBeUndefined();
+    expect(beta.beginMatch("one","third","human")).toBe(false);
+    beta.endMatch("one","ai-one");expect(beta.hasBinding("one","ai-two")).toBe(true);
+    expect(beta.capacity().aiMatchesInUse).toBe(1);
+  });
   it("keeps the AI observer's follow-up separate from seats and live games", () => {
     const { beta, restore } = fixture({ aiMatchLimit: 1 });
     enter(beta, "observer");

@@ -65,6 +65,9 @@ export function ActiveMatchTopbar({
   seriesTransitioning,
   canReturnToStart,
   canForfeit,
+  canRequestPause,
+  onRequestPause,
+  canAbortWithoutRating,
   canCancelSimulation,
   rightRailCollapsed,
   railMenu,
@@ -81,6 +84,7 @@ export function ActiveMatchTopbar({
   onStartNextSeriesGame,
   onLeaveMatch,
   onRequestForfeitMatch,
+  onRequestAbortMatch,
   onRequestCancelSimulation,
   onToggleRightRail,
   onOpenDeckGuide,
@@ -113,6 +117,9 @@ export function ActiveMatchTopbar({
   seriesTransitioning: boolean;
   canReturnToStart: boolean;
   canForfeit: boolean;
+  canRequestPause?: boolean;
+  onRequestPause?: () => void;
+  canAbortWithoutRating: boolean;
   canCancelSimulation: boolean;
   rightRailCollapsed: boolean;
   railMenu?: ReactNode;
@@ -129,11 +136,14 @@ export function ActiveMatchTopbar({
   onStartNextSeriesGame(): void;
   onLeaveMatch(): void;
   onRequestForfeitMatch(): void;
+  onRequestAbortMatch(): void;
   onRequestCancelSimulation(): void;
   onToggleRightRail(): void;
   onOpenDeckGuide(): void;
 }) {
   const t = useTranslations("AppShell.topbar");
+  const interruptionT = useTranslations("MatchInterruption");
+  const [partieOpen, setPartieOpen] = useState(false);
   const undoLabel = pendingUndo?.needsResponse
     ? t("answerUndo")
     : t("requestUndo");
@@ -257,7 +267,55 @@ export function ActiveMatchTopbar({
               {t("startScreen")}
             </button>
           ) : null}
-          {canForfeit ? (
+          {canAbortWithoutRating ? (
+            <button
+              className="button dangerButton"
+              onClick={onRequestAbortMatch}
+              title={t("abortMatchTitle")}
+              type="button"
+            >
+              <Square size={15} />
+              {t("abortMatch")}
+            </button>
+          ) : null}
+          {canForfeit && onRequestPause ? (
+            <div className="matchPartieMenu">
+              <button
+                type="button"
+                className="button"
+                aria-expanded={partieOpen}
+                onClick={() => setPartieOpen(!partieOpen)}
+              >
+                {interruptionT("partie")}{" "}
+                <ChevronDown size={16} aria-hidden="true" />
+              </button>
+              {partieOpen && (
+                <div className="matchPartieOptions">
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={!canRequestPause}
+                    onClick={() => {
+                      setPartieOpen(false);
+                      onRequestPause();
+                    }}
+                  >
+                    {interruptionT("requestPause")}
+                  </button>
+                  <button
+                    type="button"
+                    className="button dangerButton"
+                    onClick={() => {
+                      setPartieOpen(false);
+                      onRequestForfeitMatch();
+                    }}
+                  >
+                    <Flag size={16} /> {t("forfeit")}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : canForfeit ? (
             <button
               className="button dangerButton"
               onClick={onRequestForfeitMatch}

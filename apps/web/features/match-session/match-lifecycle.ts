@@ -4,6 +4,7 @@ import type {
   ApiLobbyPayload as LobbyClientPayload,
   ApiSidePayload as ClientPayload,
 } from "@netgrid/shared";
+import type { PauseAction } from "./MatchInterruptionNotice";
 import { postJson } from "../../lib/client-api";
 import { copyTextToClipboard } from "../../lib/clipboard";
 import { reconnectUrlForSession } from "../../lib/session-url";
@@ -28,7 +29,7 @@ type LifecycleActionResponse =
       opponentPayload?: ClientPayload | LobbyClientPayload;
       newMatch?: CreateMatchResponse;
     }
-  | { ok?: false; error: ApiUserErrorPayload };
+  | { ok?: false; error: ApiUserErrorPayload; payload?: MatchView };
 
 type RetentionProtectionResponse =
   | { ok: true; payload: ClientPayload | LobbyClientPayload }
@@ -63,7 +64,7 @@ export function matchLifecycle({
   setSeriesTransitioning: (value: boolean) => void;
   setDismissedResultKey: (key: null) => void;
   selectStartTab: (tab: "host" | "resume") => void;
-  setEntryTab: (tab: "play") => void;
+  setEntryTab: (tab: "play" | "recent") => void;
   setConfirmationDialog: (dialog: ConfirmationDialogRequest) => void;
   updateLocalAiPacingMode: (mode: "manual") => void;
   presentMatchStartLogo: (id: string) => void;
@@ -85,14 +86,20 @@ export function matchLifecycle({
     sessionState.isCurrent(binding);
   function completeLobbyCancellation() {
     const { view } = sessionState.getSnapshot();
-    if (
-      !isCurrentSession() ||
-      view?.matchStatus !== "cancelled" ||
-      "playerView" in view
-    )
-      return;
-    returnToMatchCreation();
+    if (!isCurrentSession() || view?.matchStatus !== "cancelled") return;
     const reason = view.lifecycleResult?.reason;
+    const unratedEnd =
+      reason === "match_aborted" || reason === "match_offline_timeout";
+    if ("playerView" in view && !unratedEnd) return;
+    returnToMatchCreation();
+    if (unratedEnd) {
+      setNotice(
+        noticeT(
+          reason === "match_aborted" ? "matchAborted" : "matchOfflineTimeout",
+        ),
+      );
+      return view;
+    }
     if (reason === "ai_failure") {
       setNotice(noticeT("aiFailureEnded"));
       return view;
@@ -289,7 +296,11 @@ export function matchLifecycle({
 
   const cancelMatchLifecycle = async () => {
     const { view } = sessionState.getSnapshot();
-    if (view && !("playerView" in view) && (view.seriesJoinDeadline || view.seriesWaitPaused)) {
+    if (
+      view &&
+      !("playerView" in view) &&
+      (view.seriesJoinDeadline || view.seriesWaitPaused)
+    ) {
       setConfirmationDialog({
         title: noticeT("forfeitSeriesTitle"),
         message: noticeT("betweenGamesConfirm"),
@@ -355,6 +366,118 @@ export function matchLifecycle({
       "playerView" in result &&
       result.resultSummary?.series?.seriesDecision === "forfeit";
     setNotice(noticeT(conceded ? "seriesForfeited" : "forfeited"));
+  };
+
+  const matchInterruptionAction = async (
+    action: PauseAction | "activity",
+    requestId?: string,
+  ) => {
+    const { view } = sessionState.getSnapshot();
+    if (
+      !session ||
+      !isCurrentSession() ||
+      !view ||
+      !("playerView" in view) ||
+      view.matchStatus !== "active" ||
+      view.matchResumePending ||
+      view.winner
+    )
+      return false;
+    if (
+      action !== "activity" &&
+      action !== "request" &&
+      view.matchPauseRequest?.requestId !== requestId
+    )
+      return false;
+    if (
+      action === "request" &&
+      (view.matchPauseRequest || view.matchInterruption)
+    )
+      return false;
+    if (
+      action === "activity" &&
+      view.matchInactivityWarning?.side !== view.side
+    )
+      return false;
+    try {
+      const result = await postJson<LifecycleActionResponse>(
+        `/api/matches/${encodeURIComponent(session.matchId)}/${action === "activity" ? "activity" : "pause"}`,
+        {
+          side: session.side,
+          sessionToken: session.sessionToken,
+          knownMatchVersion: view.matchVersion,
+          ...(action !== "activity"
+            ? { action, ...(requestId ? { requestId } : {}) }
+            : {}),
+        },
+      );
+      if (!isCurrentSession()) return false;
+      if (!result.ok) {
+        if (result.payload) applyRemotePayload(result.payload);
+        if (isCurrentSession()) setNotice(localizedUserError(result.error));
+        return false;
+      }
+      applyRemotePayload(result.actorPayload);
+      return true;
+    } catch {
+      if (isCurrentSession()) setNotice(noticeT("gameResumeFailed"));
+      return false;
+    }
+  };
+
+  const requestAbortMatch = () => {
+    const { view } = sessionState.getSnapshot();
+    if (
+      !isCurrentSession() ||
+      !view ||
+      !("playerView" in view) ||
+      view.matchStatus !== "active" ||
+      view.canAbortWithoutRating !== true ||
+      view.winner
+    )
+      return;
+    const knownMatchVersion = view.matchVersion;
+    setConfirmationDialog({
+      title: noticeT("abortMatchTitle"),
+      message: noticeT("abortMatchMessage"),
+      confirmLabel: noticeT("abortMatchConfirm"),
+      tone: "danger",
+      onConfirm: async () => {
+        if (!session || !isCurrentSession()) return;
+        const { view: current } = sessionState.getSnapshot();
+        if (
+          !current ||
+          !("playerView" in current) ||
+          current.matchStatus !== "active" ||
+          current.winner ||
+          current.canAbortWithoutRating !== true ||
+          current.matchVersion !== knownMatchVersion
+        ) {
+          setNotice(noticeT("matchAbortUnavailable"));
+          return;
+        }
+        try {
+          const result = await postJson<LifecycleActionResponse>(
+            `/api/matches/${encodeURIComponent(session.matchId)}/abort`,
+            {
+              side: session.side,
+              sessionToken: session.sessionToken,
+              knownMatchVersion,
+            },
+          );
+          if (!isCurrentSession()) return;
+          if (!result.ok) {
+            if (result.payload) applyRemotePayload(result.payload);
+            if (isCurrentSession()) setNotice(localizedUserError(result.error));
+            return;
+          }
+          applyRemotePayload(result.actorPayload);
+        } catch {
+          if (completeLobbyCancellation()) return;
+          if (isCurrentSession()) setNotice(noticeT("matchAbortFailed"));
+        }
+      },
+    });
   };
 
   const requestForfeitMatch = () => {
@@ -497,6 +620,12 @@ export function matchLifecycle({
     clearMatchView();
   };
 
+  const returnToSavedGames = () => {
+    if (!isCurrentSession()) return;
+    leaveMatch();
+    setEntryTab("recent");
+  };
+
   const returnToMatchCreation = () => {
     leaveMatch();
     setEntryTab("play");
@@ -525,10 +654,13 @@ export function matchLifecycle({
     try {
       const result = await postJson<
         { joinUrl: string } | { error: ApiUserErrorPayload }
-      >(`/api/matches/${encodeURIComponent(session.matchId)}/renew-invitation`, {
-        side: session.side,
-        sessionToken: session.sessionToken,
-      });
+      >(
+        `/api/matches/${encodeURIComponent(session.matchId)}/renew-invitation`,
+        {
+          side: session.side,
+          sessionToken: session.sessionToken,
+        },
+      );
       if (
         !isCurrentSession() ||
         sessionState.getSnapshot().view?.matchStatus !== "pending"
@@ -575,6 +707,9 @@ export function matchLifecycle({
     copyReconnectLink,
     returnToStartFromGame,
     requestForfeitMatch,
+    requestAbortMatch,
+    matchInterruptionAction,
+    returnToSavedGames,
     requestCancelSimulation,
     returnToMatchCreation,
     setRetentionProtection,

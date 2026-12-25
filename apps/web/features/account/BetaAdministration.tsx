@@ -24,6 +24,8 @@ import {
 } from "./maintenance-account-fetch";
 import {
   betaTimerKeys,
+  interruptionTimerKeys,
+  interruptionCapacityKeys,
   changeBetaAdmin,
   loadBetaAdmin,
   timestampMs,
@@ -359,6 +361,48 @@ function SettingsForm({
               </section>
             ))
           : betaTimerKeys.map(timer)}
+      </fieldset>
+      <fieldset disabled={busy} className="betaAdminFields">
+        <legend>{t("interruption.title")}</legend>
+        <p className="muted">{t("interruption.help")}</p>
+        {interruptionTimerKeys.map((key) => (
+          <label key={key}>
+            <span>
+              {t(`interruption.${key}`)} ({t("controlView.seconds")})
+            </span>
+            <input
+              type="number"
+              required
+              min={0.001}
+              max={604800}
+              step={0.001}
+              value={Number.isFinite(values[key]) ? values[key] / 1000 : ""}
+              onChange={(event) =>
+                choose(
+                  key,
+                  Math.round(event.currentTarget.valueAsNumber * 1000),
+                )
+              }
+            />
+          </label>
+        ))}
+        {interruptionCapacityKeys.map((key) => (
+          <label key={key}>
+            <span>{t(`interruption.${key}`)}</span>
+            <input
+              type="number"
+              required
+              min={1}
+              max={100}
+              step={1}
+              value={Number.isFinite(values[key]) ? values[key] : ""}
+              onChange={(event) =>
+                choose(key, event.currentTarget.valueAsNumber)
+              }
+            />
+          </label>
+        ))}
+        <p className="muted">{t("interruption.order")}</p>
       </fieldset>
       {invalid && (
         <p role="alert" className="notice">

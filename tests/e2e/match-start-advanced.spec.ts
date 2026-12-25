@@ -31,7 +31,10 @@ test("Spieleliste behält Spielart, Status und Ansicht beim Aktualisieren und Re
     await expect(compact).toHaveAttribute("aria-pressed", "true");
   };
   for (let i = 0; i < 2; i++) {
-    const refreshed = page.waitForResponse("**/api/public/matches");
+    const refreshed = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return url.pathname === "/api/public/matches" && url.searchParams.get("view") === "versioned";
+    });
     await panel.getByTestId("refresh-public-games").click();
     expect((await refreshed).ok()).toBe(true);
     await expect(panel.getByTestId("refresh-public-games")).toBeEnabled();

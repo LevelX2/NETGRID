@@ -28,6 +28,17 @@ export type BetaCapacitySettings = {
   menuIdleMs: number;
   aiWarningMs: number;
   aiIdleMs: number;
+  matchInterruptVisibilityMs: number;
+  humanAiPreparationTimeoutMs: number;
+  humanAiRegularTimeoutMs: number;
+  humanHumanAbortAfterMs: number;
+  humanHumanPauseTimeoutMs: number;
+  fullStorageReconnectGraceMs: number;
+  matchInactivityWarningMs: number;
+  matchInactivityTimeoutMs: number;
+  maxActiveMatchesPerAccount: number;
+  maxStoredHumanMatchesPerHost: number;
+  maxStoredAiMatchesPerAccount: number;
 };
 
 export type BetaSettings = BetaAnnouncement & BetaCapacitySettings;
@@ -39,6 +50,21 @@ export const betaTimerKeys = [
   "menuIdleMs",
   "aiWarningMs",
   "aiIdleMs",
+] as const;
+export const interruptionTimerKeys = [
+  "matchInterruptVisibilityMs",
+  "humanAiPreparationTimeoutMs",
+  "humanAiRegularTimeoutMs",
+  "humanHumanAbortAfterMs",
+  "humanHumanPauseTimeoutMs",
+  "fullStorageReconnectGraceMs",
+  "matchInactivityWarningMs",
+  "matchInactivityTimeoutMs",
+] as const;
+export const interruptionCapacityKeys = [
+  "maxActiveMatchesPerAccount",
+  "maxStoredHumanMatchesPerHost",
+  "maxStoredAiMatchesPerAccount",
 ] as const;
 export type BetaTimerKey = (typeof betaTimerKeys)[number];
 
@@ -202,7 +228,28 @@ export function validateBetaSettings(settings: BetaCapacitySettings): boolean {
       (key) => Number.isSafeInteger(settings[key]) && settings[key] > 0,
     ) &&
     settings.menuWarningMs < settings.menuIdleMs &&
-    settings.aiWarningMs < settings.aiIdleMs
+    settings.aiWarningMs < settings.aiIdleMs &&
+    interruptionTimerKeys.every(
+      (key) =>
+        Number.isSafeInteger(settings[key]) &&
+        settings[key] > 0 &&
+        settings[key] <= 7 * 24 * 60 * 60 * 1000,
+    ) &&
+    interruptionCapacityKeys.every(
+      (key) =>
+        Number.isSafeInteger(settings[key]) &&
+        settings[key] > 0 &&
+        settings[key] <= 100,
+    ) &&
+    settings.matchInterruptVisibilityMs <
+      settings.humanAiPreparationTimeoutMs &&
+    settings.humanAiPreparationTimeoutMs <= settings.humanAiRegularTimeoutMs &&
+    settings.matchInterruptVisibilityMs < settings.humanHumanAbortAfterMs &&
+    settings.humanHumanAbortAfterMs < settings.humanHumanPauseTimeoutMs &&
+    settings.matchInterruptVisibilityMs <
+      settings.fullStorageReconnectGraceMs &&
+    settings.fullStorageReconnectGraceMs < settings.humanHumanPauseTimeoutMs &&
+    settings.matchInactivityWarningMs < settings.matchInactivityTimeoutMs
   );
 }
 
