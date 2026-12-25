@@ -209,6 +209,20 @@ Informationen der Spielenden und der KI während der Partie noch die
 öffentlichen Ausgaben. Zugangsdaten und personenbezogene Kontodaten gehören
 nicht zum Spielprotokoll. Die Regeln für Veröffentlichungen gelten weiter.
 
+### Programmierfehler in der Entwicklung verhindern
+
+- Eigene Programmierfehler vorrangig durch klare Zuständigkeiten,
+  Schnittstellen und Typen verhindern. Verbleibende Risiken mit gezielten,
+  reproduzierbaren Tests und regelmäßigen fachlichen Audits prüfen.
+- Keine routinemäßigen Laufzeitkontrollen einbauen, die lediglich die
+  korrekte Arbeit des eigenen Codes nachprüfen. Eine Ausnahme braucht
+  eine konkrete Begründung. Benenne das verbleibende Risiko, die sinnvolle
+  Reaktion im laufenden Betrieb und den Aufwand pro Ausführung. Beachte
+  dabei besonders häufige Aufrufe in Spielaktionen und KI-Simulationen.
+- Eingaben, Berechtigungen und Spielregeln weiterhin zur Laufzeit prüfen.
+  Die Engine erzeugt für jeden Empfänger ausschließlich die zulässige Sicht.
+  Verbindliche Sicherheits- und Konsistenzprüfungen bleiben bestehen.
+
 ### Ursachenorientierte Fehlerbehebung und Fallback-Verbot
 
 - Fehler werden an der Schicht behoben, die die falsche oder fehlende
