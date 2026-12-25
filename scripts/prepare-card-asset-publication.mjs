@@ -94,29 +94,46 @@ function prepareKind({
     proof,
     sourceIndex,
   } = readDraft({ indexFile, indexSha, kind, basis, current });
+  if (
+    draft.previousIndex?.name === releaseTag + ".index.json" ||
+    draft.archives.some((archive) => archive.releaseTag === releaseTag)
+  )
+    fail("release_tag_already_referenced:" + kind);
   const required = new Set(Object.keys(proof.sources));
-  const retained = draft.archives.filter((archive) =>
-    archive.containedHashes.some((hash) => required.has(hash)),
+  const retained = draft.archives.filter(
+    (archive) =>
+      archive.repository === assetPublicationRepository ||
+      archive.containedHashes.some((hash) => required.has(hash)),
   );
-  const assets = [];
-  const archives = retained.map((archive, i) => {
-    const name =
-      releaseTag + "-part-" + String(i + 1).padStart(4, "0") + ".zip";
-    assets.push({
-      name,
-      byteSize: archive.byteSize,
-      sha256: archive.sha256,
-      sourceArchiveName: archive.name,
-      sourceReleaseTag: archive.releaseTag,
-      containedHashes: archive.containedHashes,
-    });
-    return {
-      ...archive,
-      repository: assetPublicationRepository,
-      releaseTag,
-      name,
-    };
-  });
+  const assets = [],
+    reusedArchiveSources = [];
+  const archives = retained
+    .map((archive) => {
+      if (archive.repository === assetPublicationRepository) {
+        reusedArchiveSources.push(archive);
+        return archive;
+      }
+      const name =
+        releaseTag +
+        "-part-" +
+        String(assets.length + 1).padStart(4, "0") +
+        ".zip";
+      assets.push({
+        name,
+        byteSize: archive.byteSize,
+        sha256: archive.sha256,
+        sourceArchiveName: archive.name,
+        sourceReleaseTag: archive.releaseTag,
+        containedHashes: archive.containedHashes,
+      });
+      return {
+        ...archive,
+        repository: assetPublicationRepository,
+        releaseTag,
+        name,
+      };
+    })
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   const { sources } = buildSourceMap(proof.bindings, archives, kind);
   const index = {
     schemaVersion: draft.schemaVersion,
@@ -159,8 +176,11 @@ function prepareKind({
         .filter((archive) => !retained.includes(archive))
         .map((archive) => archive.name),
       assetCount: assets.length + 1,
-      downloadByteSize:
+      uploadByteSize:
         bytes.length + assets.reduce((sum, asset) => sum + asset.byteSize, 0),
+      downloadByteSize:
+        bytes.length + archives.reduce((sum, asset) => sum + asset.byteSize, 0),
+      reusedArchiveSources,
       assets,
     },
   };
@@ -197,9 +217,12 @@ export function prepareCardAssetPublication({
   if (!basisRef.test(basis ?? "")) fail("basis_commit");
   const output = outputDirectory(root, out);
   const prepared = [
-    prepareKind({ ...game, kind: "game", basis }),
-    prepareKind({ ...production, kind: "production", basis }),
+    ...(game ? [prepareKind({ ...game, kind: "game", basis })] : []),
+    ...(production
+      ? [prepareKind({ ...production, kind: "production", basis })]
+      : []),
   ];
+  if (!prepared.length) fail("required_kind");
   const plan = {
     schemaVersion: "netgrid-card-asset-publication-plan-v1",
     status: "local-only",
@@ -263,57 +286,61 @@ function parseArgs(args) {
       fail("argument:" + args[i]);
     opts[name] = value;
   }
-  for (const name of allowed.filter((n) => n !== "root"))
+  for (const name of ["basis", "out"])
     if (!opts[name]) fail("required_argument:--" + name);
+  let selected = false;
+  for (const kind of ["game", "production"]) {
+    const fields = [kind + "-index", kind + "-index-sha256", kind + "-tag"];
+    if (fields.some((f) => opts[f])) {
+      if (!fields.every((f) => opts[f]))
+        fail("required_kind_arguments:" + kind);
+      selected = true;
+    }
+  }
+  if (!selected) fail("required_kind");
   return opts;
 }
 export async function main(args) {
   const opts = parseArgs(args);
-  if (
-    !basisRef.test(opts.basis) ||
-    !fullSha.test(opts["game-index-sha256"]) ||
-    !fullSha.test(opts["production-index-sha256"]) ||
-    !isAssetPublicationTag(opts["game-tag"], "game") ||
-    !isAssetPublicationTag(opts["production-tag"], "production")
-  )
-    fail("basis_hash_or_tag");
+  if (!basisRef.test(opts.basis)) fail("basis_hash_or_tag");
   const root = path.resolve(
     opts.root ?? path.resolve(import.meta.dirname, ".."),
   );
-  const { collectCardAssetBindings } =
-    await import("./lib/card-asset-bindings.mjs");
-  const { collectProductionBindings } =
-    await import("./lib/card-production-bindings.mjs");
-  // For first publication require the actual local product bytes and the
-  // original production provenance (including crops) to be checked as well.
-  const game = await collectCardAssetBindings({
-    root,
-    verifyFiles: true,
-    requireComplete: true,
-  });
-  const production = await collectProductionBindings({
-    root,
-    verifyFiles: true,
-    requireComplete: true,
-  });
-  if (game.issues.length || production.issues.length)
-    fail("inventory_incomplete");
+  const selected = {};
+  for (const kind of ["game", "production"]) {
+    if (!opts[kind + "-index"]) continue;
+    if (
+      !fullSha.test(opts[kind + "-index-sha256"]) ||
+      !isAssetPublicationTag(opts[kind + "-tag"], kind)
+    )
+      fail("basis_hash_or_tag");
+  }
+  for (const kind of ["game", "production"]) {
+    if (!opts[kind + "-index"]) continue;
+    const collector =
+      kind === "game"
+        ? (await import("./lib/card-asset-bindings.mjs"))
+            .collectCardAssetBindings
+        : (await import("./lib/card-production-bindings.mjs"))
+            .collectProductionBindings;
+    const inventory = await collector({
+      root,
+      verifyFiles: true,
+      requireComplete: true,
+    });
+    if (inventory.issues.length) fail("inventory_incomplete");
+    selected[kind] = {
+      indexFile: opts[kind + "-index"],
+      indexSha: opts[kind + "-index-sha256"],
+      releaseTag: opts[kind + "-tag"],
+      current: inventory.bindings,
+    };
+  }
   const plan = prepareCardAssetPublication({
     root,
     basis: opts.basis,
     out: opts.out,
-    game: {
-      indexFile: opts["game-index"],
-      indexSha: opts["game-index-sha256"],
-      releaseTag: opts["game-tag"],
-      current: game.bindings,
-    },
-    production: {
-      indexFile: opts["production-index"],
-      indexSha: opts["production-index-sha256"],
-      releaseTag: opts["production-tag"],
-      current: production.bindings,
-    },
+    ...selected,
   });
   console.log(JSON.stringify(plan));
 }

@@ -1,6 +1,6 @@
 # Windows-Releaseoutput erzeugen und prüfen
 
-Stand: 2026-09-04
+Stand: 2026-12-25
 
 ## Zweck
 
@@ -16,6 +16,8 @@ gewählte Zielsystem.
 - installierte Workspace-Abhängigkeiten;
 - sauber klassifizierte Produktdaten gemäß
   `docs/architecture/windows/windows-release-boundary.md`.
+- eine vollständig geprüfte Spielbildauswahl im Modus `packages` gemäß
+  [Bildbezug für Auslieferung und CI](card-asset-delivery.md).
 
 ## Schnelle Vertragsprüfung
 
@@ -49,11 +51,19 @@ Codesigning- oder Installer-Nachweis.
 `WINDOWS_CARD_IMAGES_OK` meldet die Zahl der mitgelieferten WebP-Dateien.
 Der Build prüft Bildfamilien und Browserindex. Der Audit gleicht die Dateien
 zusätzlich zum Produktmanifest mit den aktuellen Kartenbindungen und
-Prüfsummen ab. Für deutsche Display-Skins und Systemidentitäten ohne
-eigenes Hashfeld führt der Dateistand des Release-Commits. Bei fehlenden
-Quellen im Worktree das Profil `Web` oder bei gleichzeitig benötigten
-KI-Checkpoints `Full` verwenden. Der MSI-Audit vergleicht die extrahierten
+Prüfsummen ab. Auch deutsche Display-Skins und Systemidentitäten sind an
+SHA-256 und Bytezahl gebunden. Die versionierte Bildauswahl nennt den festen
+Spielindex mit eigenständiger Bildbasis. Der Programmcommit muss nicht mit
+dieser Bildbasis identisch sein; alle aktuellen fachlichen Bindungen müssen
+vollständig übereinstimmen. Build, Audit und Smoke lesen ausschließlich die
+geprüfte Paket-Verbraucherauswahl. Fehlende oder beschädigte Bilder sperren
+den Lauf, auch wenn passende Git-Bilder vorhanden sind. Basisillustrationen
+und persönliche Bilder gehören nicht ins MSI. Für den Bildbezug das
+Worktree-Profil `Web` beziehungsweise `Full` ausdrücklich mit
+`-AssetSource Packages` verwenden. Der MSI-Audit vergleicht die extrahierten
 Dateien mit dem geprüften Manifest und prüft das im Setup enthaltene MSI.
+MSI und tatsächlich zusammengesetztes Setup müssen jeweils strikt kleiner
+als 2 GiB sein. Die Größenprüfung erfolgt vor Freigabe und Hashbindung.
 
 ## Installer bauen und prüfen
 

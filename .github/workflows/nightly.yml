@@ -28,6 +28,8 @@ jobs:
     with:
       nightly: true
 
+  # The reusable CI performs its own image checks; these additional checks
+  # and the code build need no managed game or production images.
   extra-checks:
     name: Nightly checks
     runs-on: ubuntu-latest

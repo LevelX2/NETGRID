@@ -1,6 +1,6 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–7 lokal in `main` · Schritt 8 als P2 bei Dot in Arbeit · Auslieferung weiterhin aus Git
+Stand 25.12.2026 · Schritte 1–7 sowie 8a/8b in `main` · 8c geliefert, lokale Abnahme läuft getrennt
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -431,34 +431,41 @@ Pfade beziehen. Kein ungeprüfter Stand wird in das Software-Manifest
 
 ### 8. Auslieferungswege umstellen
 
-Der [P2-Auftrag für Schritt 8 im Netgrid-Space](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d)
-ist seit 13:17 MEZ **AKTIV** in Etappe 8a. Drei getrennt lieferbare Etappen halten notwendige
-Abhängigkeiten zusammen. Zuerst 8a mit gemeinsamer Bildbindung,
-inkrementellem Bezug und CI, danach 8b Windows und 8c Linux auf demselben
-eindeutig gebundenen Arbeitsstand. Nach jeder Etappe die Prioritätenliste
-prüfen. Lieferung, lokale Abnahme und Übernahme nach `main` bleiben getrennt.
+Die [gemeinsame versionierte Bildbindung, der inkrementelle Bezug und CI](card-asset-delivery.md)
+aus 8a sowie die Windows-Anbindung aus 8b sind am 25.12.2026 auf dem
+Codekandidaten `9e3e90041d` vollständig lokal abgenommen. Drei konkrete
+Windows-Ursachen im Cachebezug, CLI-Test und Typmodell des neuen
+Windows-Routentests sind korrigiert. Der eigene Zweig ist
+`codex/bildabnahme-8`. Der vollständig abgenommene Stand bis `cd10fdb83f`
+ist nach ausdrücklichem Nutzerauftrag in `main` übernommen. Die
+Linux-Änderungen aus 8c bleiben außerhalb dieser Integration. Die laufende
+Hauptinstanz, veröffentlichte Software und der VPS wurden nicht umgestellt.
 
-Die Bildbasis darf bei unveränderten fachlichen Bindungen älter als der
-Softwarecommit sein. Feste Tags, Indexnamen, Bytezahlen, SHA-256 und die
-Bildbasis je Bestand bleiben ausdrücklich gebunden. Spiel und Produktion
-werden unabhängig gewählt. Der Schritt-7-Erstabruf verlangt bisher alle
-Archive im selben Release und lädt sie für die Frischprüfung vollständig.
-Für den normalen Bezug unveränderte feste Archivquellen beibehalten und
-nur fehlende Inhalte übertragen. Kein neues Vollarchiv je Korrektur oder
-Softwarecommit. Neue Basen erst nach vielen Deltas und bewusster Entscheidung.
+Der echte normale Bezug hat alle 2.930 Spiel- und 983 Produktionsbindungen
+aus getrennten leeren Speichern mit null Git-Bilddateien bereitgestellt.
+Beide Folgeläufe benötigen null Netzabrufe und null Archivbytes. 56 gezielte
+Node-Tests, 55 Web-Bildtests, der vollständige Web-Typecheck sowie die vier
+Workflowverträge mit sieben echten synthetischen Sparse-Proben sind grün.
+Es wurde kein GitHub-Workflow gestartet.
 
-Die lokale Vorbereitung auf `cfaf14b720` ist bestanden. Ein isolierter
-Textcheckout enthält null der 3.913 verwalteten Git-Bilddateien. Alle
-2.930 Spiel- und 983 Produktionsbindungen stimmen mit den veröffentlichten
-Indizes überein und wurden aus dem vorhandenen geprüften Inhaltspeicher
-bereitgestellt. Dabei wurden weder ZIP-Archive gelesen noch Netzwerkbytes
-übertragen. Die Windows-Gegenprobe zeigt den noch offenen Anschluss
-ursächlich. `windowsCardImages` liest auch im Modus `verified` weiter
-direkt aus `binding.sourcePath` und scheitert im bildfreien Checkout mit
-`CARD_ASSET_FILE_MISSING`. Diesen Zugriff in 8b auf die geprüfte Auswahl
-umstellen. Ein Release- oder MSI-Build wurde nicht ausgeführt. Lokale
-Nachweise stehen unter `output/asset-pilot-dot/step8-local-readiness.json`
-und `docs/Berichte/NETGRID-Bildverwaltung-Schritt8-20261225/Vorbereitung.md`.
+Der echte Windows-Build enthält alle 2.930 Spielbilder. MSI und Setup sind
+gebaut, administrativ entpackt und mit 14.667 Dateien vollständig geprüft.
+Die gemessenen Größen von 1.898.347.132 und 1.950.542.052 Byte liegen beide
+unter 2 GiB. Die isolierte Produktkopie außerhalb von Git liefert mit der
+mitzuliefernden Node-Version 24.20.0 alle 2.930 Vollbilder und 66 Vorschauen
+ohne externe Fetch-Aufrufe. Auch nach dem Start sind alle 14.654 Dateien
+des Programmoutputs unverändert. Der Update-Identitätsprüfer bestätigt die
+echten Pakete gegen den vollständigen Quellcommit.
+
+Der lokale Bericht steht unter
+`docs/Berichte/NETGRID-Bildverwaltung-Schritt8-20261225/Abnahme-8a-8b.md`,
+der maschinenlesbare Nachweis unter
+`output/asset-pilot-dot/step8-final-acceptance.json`. Rückgabe, geprüfter
+lokaler Korrekturpatch und Stand von 8c sind im
+[P2-Auftrag im Netgrid-Space](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d)
+gebunden. Dot hat 8c geliefert; dessen lokale Abnahme ist separat offen.
+Die Installations-/Updateprobe aus Schritt 9 und die Git-Bildbereinigung aus
+Schritt 10 bleiben gesonderte Schritte.
 
 1. **CI.** [CI](../../.github/workflows/ci.yml),
    [Nachtlauf](../../.github/workflows/nightly.yml) und

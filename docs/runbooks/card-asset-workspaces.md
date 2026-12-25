@@ -1,5 +1,10 @@
 # Kartenbilder je Arbeitsbereich auswählen (Schritt 6)
 
+Die versioniert gebundene [Bezugsvorbereitung in Schritt 8a](card-asset-delivery.md)
+kann die Spiel- und Produktionsauswahlen unabhängig vorbereiten. Bei zwei
+unterschiedlichen Bildbasen `--game-basis` und `--production-basis` statt
+des gemeinsamen `--basis` verwenden; keine automatische Umschaltung.
+
 Der bisherige Git-Betrieb und die installierte Auslieferung bleiben aktiv.
 Die neue Anbindung ist ausdrücklich lokal und optional. Kein Release,
 kein Paketdownload, keine Umschaltung eines laufenden Dienstes. Der

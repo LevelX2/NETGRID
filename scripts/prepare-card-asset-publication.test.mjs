@@ -429,7 +429,7 @@ test("7a: invalid source/current/digest and target contract fail before candidat
     [(i) => (i.status = "published"), /schema_or_status/],
     [(i) => (i.archives[0].repository = "LevelX2/NETGRID"), /archive_metadata/],
     [
-      (i) => (i.archives[0].releaseTag = "assets-game-other"),
+      (i) => (i.archives[0].releaseTag = "assets-production-other"),
       /publication_archive_tag/,
     ],
     [

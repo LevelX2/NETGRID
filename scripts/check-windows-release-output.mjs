@@ -11,9 +11,13 @@ import {
 import { tmpdir } from "node:os";
 import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { imagePrefix, windowsCardImages } from "./lib/windows-card-images.mjs";
+import {
+  imagePrefix,
+  prepareWindowsCardImages,
+  windowsManifestBinding,
+} from "./lib/windows-card-images.mjs";
 import { matchesPattern } from "./check-release-product-boundary.mjs";
 
 const scriptsRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -22,26 +26,28 @@ const policy = JSON.parse(
   readFileSync(path.join(scriptsRoot, "release-product-boundary.json"), "utf8"),
 );
 
-if (process.argv.includes("--self-test")) runSelfTest();
-else {
-  const artifactRoot = path.resolve(
-    repositoryRoot,
-    optionValue("--artifact") ?? "output/windows-release",
-  );
-  const findings = auditArtifact(
-    artifactRoot,
-    policy,
-    await windowsCardImages(policy),
-  );
-  if (findings.length > 0) {
-    process.stderr.write(
-      `WINDOWS_RELEASE_OUTPUT_FAIL\n${findings.map((entry) => `- ${entry}`).join("\n")}\n`,
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  if (process.argv.includes("--self-test")) runSelfTest();
+  else {
+    const artifactRoot = path.resolve(
+      repositoryRoot,
+      optionValue("--artifact") ?? "output/windows-release",
     );
-    process.exitCode = 1;
-  } else process.stdout.write("WINDOWS_RELEASE_OUTPUT_CHECK_OK\n");
+    const { images, selection } = await prepareWindowsCardImages(policy);
+    const findings = auditArtifact(artifactRoot, policy, images, selection);
+    if (findings.length > 0) {
+      process.stderr.write(
+        `WINDOWS_RELEASE_OUTPUT_FAIL\n${findings.map((entry) => `- ${entry}`).join("\n")}\n`,
+      );
+      process.exitCode = 1;
+    } else process.stdout.write("WINDOWS_RELEASE_OUTPUT_CHECK_OK\n");
+  }
 }
 
-export function auditArtifact(root, releasePolicy, images) {
+export function auditArtifact(root, releasePolicy, images, selection) {
   const findings = [];
   const entries = collectEntries(root);
   const files = entries.filter((entry) => !entry.directory);
@@ -102,10 +108,17 @@ export function auditArtifact(root, releasePolicy, images) {
     const expectedByPath = new Map(
       manifest.files.map((entry) => [entry.path, entry]),
     );
+    if (expectedByPath.size !== manifest.files.length)
+      findings.push("product-manifest.json: doppelte Pfade");
     for (const [file, image] of images) {
       if (
         !filePaths.has(file) ||
-        expectedByPath.get(file)?.sha256 !== image.sha256
+        expectedByPath.get(file)?.sha256 !== image.sha256 ||
+        expectedByPath.get(file)?.bytes !== image.byteSize ||
+        !sameRecord(
+          expectedByPath.get(file)?.cardImage,
+          windowsManifestBinding(image),
+        )
       )
         findings.push(`${file}: Pflichtbild fehlt oder Prüfsumme falsch`);
     }
@@ -118,6 +131,7 @@ export function auditArtifact(root, releasePolicy, images) {
         const expected = expectedByPath.get(entry.path);
         return (
           !expected ||
+          (!images.has(entry.path) && Object.hasOwn(expected, "cardImage")) ||
           expected.bytes !== entry.bytes ||
           expected.sha256 !== sha256(entry.absolute)
         );
@@ -139,6 +153,8 @@ export function auditArtifact(root, releasePolicy, images) {
   const productLayoutPath = path.join(root, "product-layout.json");
   if (filePaths.has("product-layout.json")) {
     const layout = JSON.parse(readFileSync(productLayoutPath, "utf8"));
+    if (!sameRecord(layout.cardImages, selection))
+      findings.push("product-layout.json: Bildauswahl weicht ab");
     if (layout.schemaVersion !== "netgrid-product-layout-v2")
       findings.push("product-layout.json: unbekannte Schemaversion");
     if (
@@ -154,6 +170,15 @@ export function auditArtifact(root, releasePolicy, images) {
       findings.push("product-layout.json: Produktidentität ist unvollständig");
   }
   return findings;
+}
+
+function sameRecord(a, b) {
+  return (
+    a != null &&
+    b != null &&
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(b).every((key) => a[key] === b[key])
+  );
 }
 
 function collectEntries(root) {
@@ -188,6 +213,15 @@ function runSelfTest() {
   );
   try {
     const image = "app/netgrid-images/generated-sample/test-en.webp";
+    const selection = { releaseTag: "synthetic", bindings: 1, byteSize: 23 };
+    const imageEntry = {
+      id: 1,
+      printingId: "sample",
+      bindingLanguage: "en",
+      family: "sample",
+      logicalPath: "generated-sample/test-en.webp",
+      byteSize: 23,
+    };
     const minimalFiles = {
       [image]: "synthetic image content",
       "app/apps/web/server.js": "web\n",
@@ -200,6 +234,7 @@ function runSelfTest() {
         "NETGRID_RUNTIME_PROFILE=release\nNETGRID_DATA_ROOT=C:\\\\ProgramData\\\\NETGRID\nNETGRID_ACCOUNT_ACCESS_MODE=simple\n",
       "product-layout.json": `${JSON.stringify({
         schemaVersion: "netgrid-product-layout-v2",
+        cardImages: selection,
         product: {
           displayVersion: "V1.0",
           productVersion: "1.0",
@@ -223,6 +258,9 @@ function runSelfTest() {
         const absolute = path.join(root, relative);
         return {
           path: relative,
+          ...(relative === image
+            ? { cardImage: windowsManifestBinding(imageEntry) }
+            : {}),
           bytes: readFileSync(absolute).byteLength,
           sha256: sha256(absolute),
         };
@@ -237,9 +275,9 @@ function runSelfTest() {
       "utf8",
     );
     const images = new Map([
-      [image, { sha256: sha256(path.join(root, image)) }],
+      [image, { ...imageEntry, sha256: sha256(path.join(root, image)) }],
     ]);
-    if (auditArtifact(root, policy, images).length !== 0)
+    if (auditArtifact(root, policy, images, selection).length !== 0)
       throw new Error("release_output_selftest_positive_failed");
     // Even a self-consistent product manifest cannot omit, swap or add images.
     const missing = imagePrefix + "de/rendered/full/missing.webp";
@@ -252,7 +290,7 @@ function runSelfTest() {
       [new Map(), image + ": nicht registriertes Kartenbild"],
     ]) {
       if (
-        !auditArtifact(root, policy, expected).some((message) =>
+        !auditArtifact(root, policy, expected, selection).some((message) =>
           message.startsWith(diagnostic),
         )
       )
@@ -260,10 +298,38 @@ function runSelfTest() {
           "release_output_selftest_card_images_failed:" + diagnostic,
         );
     }
+    const altered = JSON.parse(
+      readFileSync(path.join(root, "product-manifest.json"), "utf8"),
+    );
+    altered.files.find((row) => row.path === image).cardImage.printingId =
+      "wrong";
+    writeFileSync(
+      path.join(root, "product-manifest.json"),
+      JSON.stringify(altered),
+    );
+    if (
+      !auditArtifact(root, policy, images, selection).some((v) =>
+        v.startsWith(image + ": Pflichtbild"),
+      )
+    )
+      throw new Error("release_output_selftest_binding_failed");
+    altered.files.find((row) => row.path === image).cardImage =
+      windowsManifestBinding(imageEntry);
+    writeFileSync(
+      path.join(root, "product-manifest.json"),
+      JSON.stringify(altered),
+    );
+    if (
+      !auditArtifact(root, policy, images, {
+        ...selection,
+        releaseTag: "wrong",
+      }).some((v) => v.startsWith("product-layout.json: Bildauswahl"))
+    )
+      throw new Error("release_output_selftest_selection_failed");
     const forbidden = path.join(root, "app", "data", "runtime", "test.sqlite");
     mkdirSync(path.dirname(forbidden), { recursive: true });
     writeFileSync(forbidden, "sqlite", "utf8");
-    if (auditArtifact(root, policy, images).length === 0)
+    if (auditArtifact(root, policy, images, selection).length === 0)
       throw new Error("release_output_selftest_negative_failed");
     rmSync(path.join(root, "app", "data", "runtime"), {
       recursive: true,
@@ -281,7 +347,7 @@ function runSelfTest() {
     );
     mkdirSync(path.dirname(developmentArtifact), { recursive: true });
     writeFileSync(developmentArtifact, "development documentation", "utf8");
-    const developmentFindings = auditArtifact(root, policy, images);
+    const developmentFindings = auditArtifact(root, policy, images, selection);
     if (
       !developmentFindings.some((finding) =>
         finding.includes("verletzt Artefaktverbot"),

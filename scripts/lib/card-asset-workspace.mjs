@@ -373,6 +373,7 @@ export function readCardAssetWorkspace({ root }) {
     mode: config.mode,
     profile: config.profile,
     gameVersion: config.game?.indexSha ?? null,
+    gameSelection: config.game ? Object.freeze({ ...config.game }) : null,
     productionVersion: config.production?.indexSha ?? null,
     draftRoot,
     resolveGameImage: (request) => resolve("game", request),
