@@ -38,22 +38,20 @@ it.each([
     expect(shown.corp.hq).toEqual(f.state.corp.hq);
     const pending = getPlayerView(shown, "runner").pendingChoice!;
     expect(cardChoiceIsReadonlyPrivateLook(pending)).toBe(true);
-    expect(
-      pending.options
-        .filter((o) => o.selectable === false)
-        .map((o) => o.value)
-        .sort(),
-    ).toEqual([...chosen].sort());
-    for (const id of chosen) {
-      expect(
-        pending.options.find((o) => o.value === id)?.card?.definitionId,
-      ).toBe(shown.cardInstances[id]!.definitionId);
-    }
+    const nativeLook = shown.pendingChoice!.options.filter((o) => o.selectable === false);
+    const nativeIds = nativeLook.map(({ value }) => {
+      if (typeof value !== "string") throw Error("Missing native inspection card");
+      return value;
+    });
+    expect([...nativeIds].sort()).toEqual([...chosen].sort());
+    const visibleLook = pending.options.filter((o) => o.selectable === false);
+    expect(visibleLook.map((o) => o.value)).toEqual(nativeLook.map((_, index) => "inspection-" + (index + 1)));
+    expect(visibleLook.map((o) => o.card?.definitionId)).toEqual(
+      nativeIds.map((id) => shown.cardInstances[id]!.definitionId),
+    );
+    for (const id of chosen) expect(JSON.stringify(pending)).not.toContain(id);
     expect(choicePromptPresentationLabel(pending, locale)).toContain(prompt);
-    expect(
-      pending.options.find((o) => o.value === f.hiddenAgenda)?.card
-        ?.definitionId,
-    ).toBe(599);
+    expect(visibleLook.find((o) => o.value === "inspection-" + (nativeIds.indexOf(f.hiddenAgenda) + 1))?.card?.definitionId).toBe(599);
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,

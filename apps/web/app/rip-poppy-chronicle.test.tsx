@@ -46,7 +46,10 @@ it.each([
     expect(accessDecisionDisplayLabel(trash, "HQ", { locale })).toContain(
       button,
     );
-    expect(trash.source).toBe(f.targetId);
+    expect(s.run?.accessedCardId).toBe(f.targetId);
+    expect(r.run?.accessedCard?.instanceId).toBe("current-access");
+    expect(r.run?.accessedCard?.definitionId).toBe(s.cardInstances[f.targetId]!.definitionId);
+    expect(trash.source).toBe("current-access");
     expect(
       trash.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
     ).toBe(0);

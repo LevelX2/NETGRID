@@ -10,6 +10,7 @@ import {
   apply,
   cardCounterAmount,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { redirectorEncounter } from "../../../tests/cards/redirector/fixture";
 import { actionButtonLabel } from "./action-board/action-label";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -56,6 +57,8 @@ it.each([
       const beforeBreak = f.stealthSources.map((id) =>
         cardCounterAmount(s, id, "bit"),
       );
+      const payerId = f.stealthSources[payingIndex]!;
+      const payerPublicRef = publicInstallationOf(s, payerId);
       const beforeCredits = s.runner.credits;
       const beforePublicity = s.run?.badPublicityCredits;
       s = apply(s, "runner", (a) => a.actionId === offer.actionId);
@@ -95,7 +98,7 @@ it.each([
             (e) => e.reason === "icebreaker_payment",
           ),
         ).toMatchObject({
-          sourceCardInstanceId: f.stealthSources[payingIndex],
+          sourceCardInstanceId: side === "runner" ? payerId : payerPublicRef,
           sourceDefinitionId: payingDefinitionId,
           cardDefinitionId: 1192,
           removedCounterAmount: f.spec.breakPrice,
