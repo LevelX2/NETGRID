@@ -7,6 +7,7 @@ import {
   hashState,
 } from "@netgrid/engine";
 import type { CardInstanceId, GameState, Side } from "@netgrid/shared";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import {
   apply,
   choose,
@@ -26,9 +27,12 @@ const messages = { de, en, fr };
 
 function visibleIce(state: GameState, ice: CardInstanceId, side: Side) {
   const view = getPlayerView(state, side);
+  const ref = side === "corp" ? ice : publicInstallationOf(state, ice);
   const card = view.servers
     .flatMap((server) => server.ice)
-    .find((candidate) => candidate.instanceId === ice)!;
+    .find((candidate) => candidate.instanceId === ref)!;
+  expect(card).toMatchObject({ known: true, definitionId: 703 });
+  if (side === "runner") expect(ref).not.toBe(ice);
   const definition = CARD_DEFINITIONS_BY_ID[703]!;
   return enrichVisibleCard(
     card,
