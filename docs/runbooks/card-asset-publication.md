@@ -147,13 +147,19 @@ Copy-Item -LiteralPath $IndexFile -Destination (Join-Path $UploadDir $Release.in
 $Entries = @($Release.index) + @($Release.assets)
 if ($Entries.Count -gt 1000) { throw 'Zu viele Release-Assets' }
 
-# Zunächst lesend: bei bestätigtem Repo und Schreibrecht müssen beide
-# Antworten 404 sein. Vorhandener Tag/Release oder unklarer Zugriff: anhalten.
+# Zunächst lesend: bei bestätigtem Repo und Schreibrecht darf der Tag
+# noch nicht existieren. Entwürfe zusätzlich über die authentifizierte
+# Release-Liste prüfen, die Tag-Abfrage erfasst veröffentlichte Releases.
 gh api --include "repos/$Repo/git/ref/tags/$Tag"
-gh api --include "repos/$Repo/releases/tags/$Tag"
-# Erst nach Bestätigung dieser beiden Antworten und der Freigabe:
-gh release create $Tag --repo $Repo --draft --target $AssetHead --title $Tag --notes "Geprüfte NETGRID-Kartenbilder, Basis $Basis" --latest=false
+$ReleasePages = gh api --paginate --slurp "repos/$Repo/releases?per_page=100" | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Release-Liste nicht bestätigt' }
+$ExistingReleases = @($ReleasePages | ForEach-Object { $_ })
+if (@($ExistingReleases | Where-Object tag_name -ceq $Tag).Count -ne 0) { throw 'Release oder Draft existiert bereits' }
+# Erst nach bestätigter Abwesenheit und der Freigabe einen neuen Draft anlegen:
+$Draft = gh api --method POST "repos/$Repo/releases" -f "tag_name=$Tag" -f "target_commitish=$AssetHead" -F draft=true -f "name=$Tag" -f "body=Geprüfte NETGRID-Kartenbilder, Basis $Basis" -f make_latest=false | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'Draft nicht bestätigt' }
+$ReleaseId = $Draft.id
+if (-not $ReleaseId -or -not $Draft.draft -or $Draft.tag_name -cne $Tag) { throw 'Draft-ID nicht bestätigt' }
 foreach ($Entry in $Entries) {
   $File = Join-Path $UploadDir $Entry.name
   Assert-Asset $File $Entry
@@ -167,6 +173,15 @@ Assets. Bei Fehler Draft unveröffentlicht lassen, tatsächliche Asset-Liste
 neu lesen und entscheiden. Die vorbereitete Upload-Liste ist exakt; kein
 pauschales Hochladen eines Ordners oder privater Sicherungsnachweise.
 
+Die zurückgegebene Release-ID für alle Entwurfsprüfungen festhalten.
+`GET /releases/tags/<Tag>` liefert veröffentlichte Releases und kann für
+einen vorhandenen Draft 404 liefern. Eine solche Antwort ist keine Aussage
+über verlorene Uploads. Einen eigenen bestehenden Draft ausschließlich nach
+eindeutiger Zuordnung über die authentifizierte Release-Liste, seine ID,
+Tag, Zielcommit und die vollständige Asset-Liste fortsetzen. Bereits
+vorhandene Uploads nicht überschreiben, sondern vollständig zurücklesen
+und gegen den freigegebenen Plan prüfen.
+
 Vor Veröffentlichung mit Betreiberrecht erneut Draft, Tagziel, komplette
 Asset-Liste (einschließlich Seitenwechsel bei mehr als 100 Einträgen),
 Einzelgröße und Status abgleichen. Eine Digest-Metadatenangabe ist kein
@@ -174,7 +189,7 @@ Byte-Nachweis. Jede Datei aus genau diesem Draft in ein leeres
 Readback-Verzeichnis herunterladen und unabhängig messen.
 
 ```powershell
-$Meta = gh api "repos/$Repo/releases/tags/$Tag" | ConvertFrom-Json
+$Meta = gh api "repos/$Repo/releases/$ReleaseId" | ConvertFrom-Json
 if ($Meta.tag_name -ne $Tag -or -not $Meta.draft -or $Meta.target_commitish -ne $AssetHead) { throw 'Falscher Draft oder Tagziel' }
 $Remote = @()
 for ($Page = 1; $Page -le 11; $Page++) {
