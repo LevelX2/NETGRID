@@ -3945,6 +3945,9 @@
       }
     },
     "details": {
+      "runRedirectOffered": "Die Korp kann den Run auf {origin} mit {source} umlenken; die Entscheidung steht noch aus.",
+      "runRedirectApplied": "{subject}: {source} lenkt den Run von {origin} auf {destination} um; bezahlt: {amount, plural, one {# Credit} other {# Credits}}.",
+      "runRedirectDeclined": "{subject}: Umlenkung mit {source} abgelehnt; der Run bleibt auf {origin}.",
       "orderedProgramInstalled": "{source}: {program} wurde oben installiert und ist jetzt aktiv.",
       "orderedProgramPaidRotation": "{source}: Für {credits} Credits rotiert {prior} nach unten. {program} ist aktiv.",
       "orderedProgramUpkeepRotated": "{source}: {prior} rotiert ohne Zahlung nach unten. {program} ist aktiv.",

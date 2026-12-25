@@ -3945,6 +3945,9 @@
       }
     },
     "details": {
+      "runRedirectOffered": "The Corp may redirect the run on {origin} with {source}; the decision is pending.",
+      "runRedirectApplied": "{subject} redirected the run from {origin} to {destination} with {source}, paying {amount, plural, one {# credit} other {# credits}}.",
+      "runRedirectDeclined": "{subject} declined to redirect with {source}; the run remains on {origin}.",
       "orderedProgramInstalled": "{source}: {program} was installed on top and is now active.",
       "orderedProgramPaidRotation": "{source}: Paid {credits} credits to rotate {prior} to the bottom. {program} is active.",
       "orderedProgramUpkeepRotated": "{source}: Rotated {prior} to the bottom without paying. {program} is active.",

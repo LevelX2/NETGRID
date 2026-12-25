@@ -1136,6 +1136,19 @@ export function chronicleEventSupplement(
         amount: known(n("runStartExposeCreditsPaid")),
       }),
     );
+  if (boolean(p, "startOfRunRedirectWindowOpened") === true) {
+    const ids = cardDefinitionIdsFromCsv(p.redirectSourceDefinitionIds);
+    const sources = ids.map(name);
+    const origin = s("originalServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !origin)
+      throw Error("chronicle_run_redirect_offer_missing");
+    outcomes.push(
+      t("details.runRedirectOffered", {
+        source: sources.join(", "),
+        origin: chronicleServerLabel(origin, t),
+      }),
+    );
+  }
   if (s("runStartStrengthDecision") === "offered") {
     const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
     const sources = ids.map(name);

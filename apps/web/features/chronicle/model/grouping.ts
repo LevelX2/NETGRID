@@ -164,8 +164,9 @@ export function chronicleRunGroupLabelFromEvent(
 ): string | null {
   const actionType = stringValue(event.publicPayload.actionType) ?? event.type;
   const redirectsRun =
-    event.publicPayload.classicDeflector === true &&
-    event.publicPayload.deflectedRun === true;
+    event.publicPayload.startOfRunRedirectDecision === "apply" ||
+    (event.publicPayload.classicDeflector === true &&
+      event.publicPayload.deflectedRun === true);
   const resolvedServer = resolvedRunStartServer(event);
   const startsRun =
     resolvedServer !== undefined ||
