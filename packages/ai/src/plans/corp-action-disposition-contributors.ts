@@ -16,7 +16,10 @@ import {
   corpScoreClosesBeforeMandatoryDraw,
   type CorpScoreProjectSignal,
 } from "./corp-score-contracts";
-import { corpPunishCampaignOwnsCandidate } from "../corp/punish/punish-plan-support";
+import {
+  corpPunishCampaignOwnsCandidate,
+  corpPunishPreparationCustodyRejection,
+} from "../corp/punish/punish-plan-support";
 import { type CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type {
   AiDecisionInput,
@@ -701,6 +704,32 @@ function contributeCorpActionDispositionForCandidate(
       candidate.actionId,
       "corp.economy",
       "corp_root_rez_has_no_exact_engine_certified_economy_or_defense_route",
+    );
+    return;
+  }
+  const punishOwners = domain.punishCampaigns.filter((signal) =>
+    corpPunishCampaignOwnsCandidate(signal, candidate),
+  );
+  if (
+    punishOwners.length > 0 &&
+    !facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId) &&
+    !facts.corpExactExecutableNonEconomyPlanOwnsAction(
+      { ...domain, punishCampaigns: [] },
+      candidate,
+    ) &&
+    punishOwners.every((signal) =>
+      corpPunishPreparationCustodyRejection(
+        input,
+        candidate,
+        signal,
+        domain.scoreProjects,
+      ),
+    )
+  ) {
+    add(
+      candidate.actionId,
+      "corp.punish_campaign",
+      "corp_punish_preparation_spends_agenda_custody_reserve",
     );
     return;
   }

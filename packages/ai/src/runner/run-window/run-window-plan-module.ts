@@ -1,3 +1,4 @@
+import { currentRedirectedAccessStart } from "./redirected-access-start";
 import { voluntaryNonScoreAccessValue } from "./optional-agenda-steal-value";
 import {
   canonicalCapabilityId,
@@ -72,6 +73,7 @@ export function runWindowModule(): PlanModule {
     },
     materialize: (instance, _assessment, context) => {
       const current = state<RunWindowState>(instance);
+      const stepTarget = runWindowStepTarget(context, current.signal);
       return {
         step: {
           stepId: `${instance.instanceId}:convert`,
@@ -79,14 +81,14 @@ export function runWindowModule(): PlanModule {
             capabilityId: current.signal.purposeCode,
             semanticActionTypes: current.signal.semanticActionTypes,
           },
-          ...(current.signal.serverId &&
+          ...(stepTarget &&
           current.signal.spendDeclarationChoice === undefined &&
           current.signal.purposeCode !== "assess_private_rd_reorder" &&
           current.signal.purposeCode !== "assess_optional_run_start_exposure"
             ? {
                 target: {
                   kind: "server" as const,
-                  id: current.signal.serverId,
+                  id: stepTarget,
                 },
               }
             : {}),
@@ -98,17 +100,30 @@ export function runWindowModule(): PlanModule {
   };
 }
 
+function runWindowStepTarget(
+  context: PlanSchedulerContext,
+  signal: RunnerRunWindowSignal,
+) {
+  const run = context.input.playerView.run;
+  return run &&
+    signal.windowId === `run:${run.runId}` &&
+    signal.serverId === run.attackedServerId
+    ? (currentRedirectedAccessStart(context.input)?.serverId ?? signal.serverId)
+    : signal.serverId;
+}
+
 function runWindowCandidates(
   context: PlanSchedulerContext,
   signal: RunnerRunWindowSignal,
 ): PlanMaterialization["candidates"] {
+  const stepTarget = runWindowStepTarget(context, signal);
   return context.actionCandidates
     .filter(
       (candidate) =>
         signal.semanticActionTypes.includes(candidate.semanticActionType) &&
         signal.actionAssessments?.[candidate.actionId]?.admissible === true &&
-        (!signal.serverId ||
-          candidate.runProjectionSummary?.serverId === signal.serverId ||
+        (!stepTarget ||
+          candidate.runProjectionSummary?.serverId === stepTarget ||
           signal.actionAssessments?.[candidate.actionId]?.binding !==
             undefined ||
           candidate.semanticActionType.startsWith("access.")),

@@ -318,6 +318,61 @@ export function runnerPostPassTrashAction(
     : undefined;
 }
 
+/** A payment reservation does not discharge a compulsory install-run.
+ * Only current Engine-certified offers for one visible installed source qualify;
+ * other action families and optional bonus runs retain their existing policy.
+ */
+export function runnerRequiredInstallRunWithOnlyReservationAlternatives(
+  input: AiDecisionInput,
+  selected: LegalAction,
+): boolean {
+  if (
+    input.side !== "runner" ||
+    input.playerView.side !== "runner" ||
+    input.playerView.timingPoint !== "runner_action.main" ||
+    input.playerView.run ||
+    input.playerView.pendingChoice
+  )
+    return false;
+  const source = input.playerView.own.rig?.find(
+    (card) =>
+      card.instanceId === selected.source &&
+      card.known &&
+      card.faceup &&
+      card.controller === "runner",
+  );
+  if (!source || typeof source.definitionId !== "number") return false;
+  const isRequired = (action: LegalAction) =>
+    actionMatchesCurrentDecision(input, action) &&
+    action.type === "start_run" &&
+    action.source === source.instanceId &&
+    action.payload?.cardId === source.instanceId &&
+    action.payload?.sourceDefinitionId === source.definitionId &&
+    action.payload?.bonusRunSource === source.definitionId &&
+    action.payload?.requiredInstallRun === "start" &&
+    action.payload?.bonusRunNoClick === true &&
+    action.payload?.optionalBonusRun !== true &&
+    action.payload?.restrictedActionGrantActionType === "start_run" &&
+    action.payload?.restrictedActionGrantCostProfile === "no_click" &&
+    action.payload?.restrictedActionGrantRemainingActions === 1 &&
+    action.costs.every((cost) => (cost.clicks ?? 0) === 0) &&
+    input.playerView.servers.some(
+      (server) => server.id === action.payload?.serverId,
+    );
+  return (
+    isRequired(selected) &&
+    input.legalActions.every(
+      (action) =>
+        isRequired(action) ||
+        (actionMatchesCurrentDecision(input, action) &&
+          action.type === "set_hosted_credit_reservation" &&
+          action.costs.length === 0 &&
+          action.targetRequirements.length === 0 &&
+          !action.choiceRequirements?.length),
+    )
+  );
+}
+
 export function runnerRestrictedRunSequenceAction(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
