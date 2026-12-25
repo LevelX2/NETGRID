@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import { addAllAtOnceGripCard } from "../../test-fixtures/all-at-once-fixture";
 import { getLegalActions, getPlayerView, applyAction } from "../../index";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
@@ -272,7 +273,7 @@ describe.each(strengthCounterCards)(
       expect(
         getPlayerView(s, "runner")
           .servers.find((server) => server.id === "rd")!
-          .ice.find((c) => c.instanceId === f.ice)?.strength,
+          .ice.find((c) => c.instanceId === publicInstallationOf(s, f.ice) && c.definitionId === definitionId)?.strength,
       ).toBe(printedStrength - 1);
       s = apply(
         s,

@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import { cardSpec as switchyard } from "../../../../cards/src/specs/maintenance-window/mw_c23_switchyard.card-spec";
 import { cardSpec as oldRegion } from "../../../../cards/src/specs/originalset-v1/onr_v1_360_jerusalem-city-grid.card-spec";
 import {
@@ -72,11 +73,14 @@ it("pays the printed Switchyard rez cost on installation and exposes it to both 
       (a) => a.type === "rez_card" && a.source === id,
     ),
   ).toBe(false);
+  const zone = state.cardInstances[id]!.zone;
+  if (zone.side !== "corp" || zone.zone !== "serverRoot")
+    throw Error("Missing installed Switchyard fort");
   for (const side of ["corp", "runner"] as const) {
     expect(
       getPlayerView(state, side)
-        .servers.flatMap((server) => server.root)
-        .find((card) => card.instanceId === id),
+        .servers.find((server) => server.id === zone.serverId)?.root
+        .find((card) => card.instanceId === (side === "corp" ? id : publicInstallationOf(state, id))),
     ).toMatchObject({ definitionId: 652, rezzed: true });
   }
   expect(state.eventLog.at(-1)?.publicPayload.resolvedEffects).toEqual(
