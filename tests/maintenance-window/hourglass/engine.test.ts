@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import { assertCardSpecContract } from "../../../packages/cards/src/index";
 import { getPublicCardView } from "../../../packages/cards/src/server/index";
@@ -131,10 +132,11 @@ it("pays overload once and ends the run without charging credits or offering esc
     rezzed: true,
     zone: { zone: "serverIce" },
   });
+  expect(state.corp.servers.find(s => s.id === "hq")!.ice).toContain(f.source);
   expect(
     getPlayerView(state, "runner")
       .servers.find((s) => s.id === "hq")!
-      .ice.find((c) => c.instanceId === f.source)!.effectiveRunQuote
+      .ice.find((c) => c.instanceId === publicInstallationOf(state, f.source))!.effectiveRunQuote
       ?.subroutines,
   ).toEqual([]);
   assertReplay(f.before, state);

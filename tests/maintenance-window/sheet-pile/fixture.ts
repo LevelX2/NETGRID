@@ -1,3 +1,5 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
+import { hiddenVisibleCardId } from "../../../packages/engine/src/game/view/hidden-card-slot";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -89,9 +91,17 @@ export function fixture(
 }
 export function strength(s: GameState, ice = s.run!.encounteredIceId!) {
   const view = getPlayerView(s, "runner");
-  return view.run?.encounteredIce?.instanceId === ice
+  if (s.run?.encounteredIceId === ice && s.specialZones?.setAside.includes(ice)) {
+    const ref = hiddenVisibleCardId(s, ice);
+    return view.run?.encounteredIce?.instanceId === ref
+      ? view.run.encounteredIce.strength
+      : undefined;
+  }
+  if (!s.corp.servers.some(server => server.ice.includes(ice))) return undefined;
+  const ref = publicInstallationOf(s, ice);
+  return view.run?.encounteredIce?.instanceId === ref
     ? view.run.encounteredIce.strength
-    : view.servers.flatMap((f) => f.ice).find((c) => c.instanceId === ice)
+    : view.servers.flatMap((f) => f.ice).find((c) => c.instanceId === ref)
         ?.strength;
 }
 export function passCorp(s: GameState) {

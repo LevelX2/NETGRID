@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -58,7 +59,8 @@ describe("finite Runner credit reservations", () => {
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(reserved, side);
       const rig = side === "runner" ? view.own.rig! : view.opponent.rig!;
-      expect(rig.find((c) => c.instanceId === f.core)?.counterDisplays).toEqual(
+      const cardRef = side === "runner" ? f.core : publicInstallationOf(reserved, f.core);
+      expect(rig.find((c) => c.instanceId === cardRef)?.counterDisplays).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             amount: 3,

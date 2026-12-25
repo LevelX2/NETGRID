@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import {
   getPlayerView,
@@ -172,7 +173,11 @@ it.each([2, 3])(
     const after = endRunnerTurn(before);
     expect(after.pendingChoice).toBeUndefined();
     expect(after.corp.credits).toBe(before.corp.credits + 2 * count);
+    for (const source of f.sources)
+      expect(after.corp.servers.flatMap(server => server.root)).toContain(source);
     for (const side of ["corp", "runner"] as const) {
+      const expected = f.sources.map(source => side === "corp" ? source : publicInstallationOf(after, source));
+      expect(new Set(expected).size).toBe(count);
       const event = getPlayerView(after, side).publicEvents.at(-1)!;
       const incomes = event.publicPayload.resolvedEffects!.filter(
         (effect) =>
@@ -181,7 +186,7 @@ it.each([2, 3])(
       expect(incomes).toHaveLength(count);
       expect(
         incomes.map((effect) => effect.sourceCardInstanceId).sort(),
-      ).toEqual([...f.sources].sort());
+      ).toEqual(expected.sort());
       expect(incomes.every((effect) => effect.amount === 2)).toBe(true);
       expect(event.publicPayload.turnStartOrderOpened).toBeUndefined();
     }
