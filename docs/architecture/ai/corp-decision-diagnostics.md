@@ -153,7 +153,7 @@ liest die bestätigte Aufzeichnung nach dem Spiel. Sie berechnet die
 deterministischen Beiträge aus den festgehaltenen Daten vor der Wahl.
 Der konfigurierte Bewerter erhält keine zusätzlichen Felder und wird
 für die Erklärung kein zweites Mal aufgerufen. Die
-[native Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
+[native Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts)
 prüft auch fehlende oder veraltete Beobachtungen.
 
 ## Bei einer Agenda beide Schutzprüfungen lesen
@@ -2116,7 +2116,7 @@ Bewerter kann hier einen anderen Weg bevorzugen als die Vorschau.
 Die [Prüfung im vorausberechneten Zustand](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
 kann schon ein Bedarfssignal akzeptieren. Das ist keine Garantie für
 eine ausführbare Route im nächsten echten Fenster. Erst dort prüft der
-Planer die genaue Fortsetzung erneut. Im [nativen Test](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
+Planer die genaue Fortsetzung erneut. Im [nativen Test](../../../packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts)
 für zwei HQ-Empfänger sieht der Bewerter drei bisherige und vier
 weitere Folgen. Bei gezielter Wahl zweier verschiedener Empfänger
 führt derselbe Geldbefehl zum selben Zustand. Ein gewünschter Einbau
@@ -2493,6 +2493,6 @@ den erneut angebotenen Bedarf. Ohne eindeutige Entsprechung greift
 die Toleranz von drei Punkten nicht. `matched` bestätigt den physischen
 Schritt und den Ressourcenstand. Auch bei `matched: true` kann
 `not_offered` bedeuten, dass der frühere Empfänger fehlt. Die
-[native Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
+[native Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts)
 wählt bei demselben Geldklick gezielt zwischen zwei ICE für HQ
 und prüft Planbindung, Kontostand und Replay.
