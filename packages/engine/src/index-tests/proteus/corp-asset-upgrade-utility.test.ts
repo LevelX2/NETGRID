@@ -370,6 +370,12 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
     expect(stale.ok).toBe(false);
 
     state = applyChoice(state, "corp", "pass");
+    expect(state.eventLog.at(-1)?.privatePayload?.corp?.legalAction).toHaveProperty(
+      "payload.redirectSourceDefinitionIds", String(SIREN),
+    );
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      startOfRunRedirectDecision: "pass", redirectSourceDefinitionIds: String(SIREN),
+    });
     expect(state.run?.attackedServerId).toBe("hq");
     expect(state.run?.runStartInterventions).toBeUndefined();
     expect(
