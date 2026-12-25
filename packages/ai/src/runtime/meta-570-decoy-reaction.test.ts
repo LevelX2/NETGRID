@@ -75,11 +75,17 @@ it.each([false, true])(
             ?.moduleId,
         ).toBe("runner.expose_information");
         f.applyDecision(current);
+        const nativeIce = f.state.cardInstances[f.ice]!;
+        expect(f.state.corp.servers.find((s) => s.id === "r1")!.ice[0]).toBe(f.ice);
+        expect(nativeIce.publicInstallation).toBeDefined();
+        expect(nativeIce.publicInstallation).not.toBe(f.ice);
         expect(
-          getPlayerView(f.state, "runner")
-            .servers.flatMap((s) => s.ice)
-            .find((c) => c.instanceId === f.ice)?.definitionId,
-        ).toBe(f.state.cardInstances[f.ice]!.definitionId);
+          getPlayerView(f.state, "runner").servers.find((s) => s.id === "r1")!.ice[0],
+        ).toMatchObject({
+          instanceId: nativeIce.publicInstallation,
+          definitionId: nativeIce.definitionId,
+          known: true,
+        });
         exposed = true;
       } else f.applyDecision(current);
     }

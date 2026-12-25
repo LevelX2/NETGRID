@@ -112,7 +112,11 @@ it("continues the controlled native encounter packet and executes its actual add
   if (!q.complete) throw Error("Missing complete native encounter quote");
   const actual = getPlayerView(result.state, "runner").run!.encounteredIce!
     .effectiveRunQuote!;
-  expect(actual).toEqual(q.after);
+  const ref = result.state.cardInstances[fixture.ice]!.publicInstallation;
+  expect(ref).toBeDefined();
+  expect(ref).not.toBe(fixture.ice);
+  expect(q.after.iceInstanceId).toBe(fixture.ice);
+  expect(actual).toEqual({ ...q.after, iceInstanceId: ref });
   expect(
     actual.subroutines.filter((s) => s.type === "end_the_run"),
   ).toHaveLength(2);

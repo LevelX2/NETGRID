@@ -10,9 +10,7 @@ import {
 } from "@netgrid/engine";
 import type { AiDecisionInput, GameState } from "@netgrid/shared";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../input-dto";
 import { buildAiDecisionInput } from "./ai-decision-input";
-import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
 import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
@@ -38,10 +36,13 @@ function original() {
     checkpointHashMatches: true,
   });
   expect(hashState(state)).toBe(checkpoint.stateHash);
-  const input = {
-    ...checkpoint.input,
-    ...buildAiDecisionInputDto(checkpoint.input),
-  } as AiDecisionInputWithDeckCapabilities;
+  const input = buildAiDecisionInput(state, "runner", {
+    difficulty: checkpoint.input.difficulty,
+    decisionId: checkpoint.input.decisionId,
+    actionNumber: checkpoint.input.actionNumber,
+    profileId: checkpoint.input.profileId,
+    ownDeckSnapshot: checkpoint.input.ownDeckSnapshot,
+  });
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(
     input,
@@ -94,6 +95,11 @@ it("converts the original free winning access without trashing and running Archi
   ]);
   const after = chooseAndApply(input, state);
   expect(after.action.costs).toEqual([]);
+  const nativeAccessed = state.run!.accessedCardId!;
+  expect(nativeAccessed).toBe("c2l9");
+  expect(state.cardInstances[nativeAccessed]!.definitionId).toBe(419);
+  expect(after.action.source).toBe("current-access");
+  expect(after.state.runner.scoreArea).toContain(nativeAccessed);
   expect(
     after.decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
   ).toBe(expectedPlanId("runner.pressure_central", "central:hq"));

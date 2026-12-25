@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { applyAction, getLegalActions, hashGameState, validateGameState } from "@netgrid/engine";
-import type { GameState } from "@netgrid/shared";
-import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
+import type { GameState, LegalAction } from "@netgrid/shared";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
-import { buildAiDecisionInputDto } from "../input-dto";
+import { buildAiDecisionInput } from "./ai-decision-input";
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 
@@ -38,15 +38,30 @@ it("emits the certificate for both native Rental zero-core breaks, keeping ETR a
   const f = fixture(),
     before = hashGameState(f.state),
     actions = getLegalActions(f.state, "runner");
-  expect(actions.map((a) => a.actionId).sort()).toEqual(
-    f.checkpoint.input.legalActions
-      .map((a: { actionId: string }) => a.actionId)
-      .sort(),
-  );
-  for (const original of f.checkpoint.input.legalActions) {
-    const current = actions.find((a) => a.actionId === original.actionId)!;
-    expect(current.costs).toEqual(original.costs);
-  }
+  const encountered = f.state.run!.encounteredIceId!;
+  expect(encountered).toBe("cjp");
+  const ref = publicInstallationOf(f.state, encountered);
+  const original = f.checkpoint.input.legalActions as LegalAction[];
+  const boundIds = original.map((action) => {
+    const breaker = action.type === "pump_breaker" || action.type === "break_subroutine";
+    if (breaker) expect(action.payload?.iceId).toBe(encountered);
+    const id = breaker ? action.actionId.replace(`.${encountered}.`, `.${ref}.`) : action.actionId;
+    const matches = actions.filter((current) => current.actionId === id);
+    expect(matches).toHaveLength(1);
+    const current = matches[0]!;
+    expect(current).toMatchObject({
+      type: action.type, source: action.source, side: action.side,
+      timingPoint: action.timingPoint, expiresAtStateVersion: action.expiresAtStateVersion,
+      costs: action.costs,
+    });
+    if (breaker) {
+      expect(current.payload?.iceId).toBe(encountered);
+      expect(current.payload?.subroutineIndex).toBe(action.payload?.subroutineIndex);
+      expect(current.abilityRef?.sourceAbilityId).toBe(action.abilityRef?.sourceAbilityId);
+    }
+    return id;
+  });
+  expect(actions.map((a) => a.actionId).sort()).toEqual(boundIds.sort());
   const breaks = actions.filter((a) => a.type === "break_subroutine");
   expect(breaks.filter((a) => a.payload?.subroutineIndex === 0)).toHaveLength(
     2,
@@ -70,10 +85,14 @@ it("emits the certificate for both native Rental zero-core breaks, keeping ETR a
 it("uses the actual Engine certificate at the restored native checkpoint and keeps the run owner", () => {
   const f = fixture(),
     actions = getLegalActions(f.state, "runner");
-  const input = {
-    ...f.checkpoint.input,
-    ...buildAiDecisionInputDto(f.checkpoint.input),
-  } as AiDecisionInputWithDeckCapabilities;
+  const original = f.checkpoint.input;
+  const input = buildAiDecisionInput(f.state, "runner", {
+    difficulty: original.difficulty,
+    decisionId: original.decisionId,
+    actionNumber: original.actionNumber,
+    profileId: original.profileId,
+    ownDeckSnapshot: original.ownDeckSnapshot,
+  });
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,

@@ -61,6 +61,52 @@ const fixtures = JSON.parse(
 ) as Fixture[];
 afterEach(resetResidentPlanPortfolioMemory);
 
+// Only these original G6/G18 recorded positions changed their action spelling.
+// Keep the original command and target physical identity independent of the current
+// public action ID. No other old action may be rebound.
+const recordedActionBindings = [
+  [6,86,"rj.c1n6.c1n6.c1n6.c2v3.348","rj.c1n6.c1n6.c1n6.installed-position-v2:11.348","pump_breaker","c1n6","c2v3",463,"serverIce","r2",[{"credits":1}],null,348],
+  [6,87,"rj.c1n6.c1n6.c1n6.c2v3.348","rj.c1n6.c1n6.c1n6.installed-position-v2:11.348","pump_breaker","c1n6","c2v3",463,"serverIce","r2",[{"credits":1}],null,348],
+  [6,88,"r3.c1n6.c1n6.c1n6.c2v3.1.1.347","r3.c1n6.c1n6.c1n6.installed-position-v2:11.1.1.347","break_subroutine","c1n6","c2v3",463,"serverIce","r2",[{"credits":2}],1,347],
+  [6,89,"r3.c1n6.c1n6.c1n6.c2v3.0.0.347","r3.c1n6.c1n6.c1n6.installed-position-v2:11.0.0.347","break_subroutine","c1n6","c2v3",463,"serverIce","r2",[{"credits":2}],0,347],
+  [6,92,"rj.c1n6.c1n6.c1n6.c2rq.348","rj.c1n6.c1n6.c1n6.installed-position-v2:10.348","pump_breaker","c1n6","c2rq",448,"serverIce","r2",[{"credits":1}],null,348],
+  [6,93,"rj.c1n6.c1n6.c1n6.c2rq.348","rj.c1n6.c1n6.c1n6.installed-position-v2:10.348","pump_breaker","c1n6","c2rq",448,"serverIce","r2",[{"credits":1}],null,348],
+  [6,94,"rj.c1n6.c1n6.c1n6.c2rq.348","rj.c1n6.c1n6.c1n6.installed-position-v2:10.348","pump_breaker","c1n6","c2rq",448,"serverIce","r2",[{"credits":1}],null,348],
+  [6,95,"rj.c1n6.c1n6.c1n6.c2rq.348","rj.c1n6.c1n6.c1n6.installed-position-v2:10.348","pump_breaker","c1n6","c2rq",448,"serverIce","r2",[{"credits":1}],null,348],
+  [6,96,"r3.c1n6.c1n6.c1n6.c2rq.0.0.347","r3.c1n6.c1n6.c1n6.installed-position-v2:10.0.0.347","break_subroutine","c1n6","c2rq",448,"serverIce","r2",[{"credits":2}],0,347],
+  [6,100,"rv.c3f9.3","rv.current-access.3","trash_accessed_card","c3f9","c3f9",554,"serverRoot","r2",[{"credits":3}],null,null],
+  [18,29,"rt.c2ke","rt.current-access","steal_agenda","c2ke","c2ke",415,"serverRoot","r1",[],null,null],
+] as const;
+function recordedActionId(state: Parameters<typeof getLegalActions>[0], fixture: Fixture, index: number, command: Fixture["commands"][number]) {
+  const binding = recordedActionBindings.find(([g, offset]) => g === fixture.gameNumber && offset === index);
+  if (!binding) return command.applied.actionId;
+  const [game, version, original, currentId, type, source, target, definition, zone, server, costs, subroutine, capability] = binding;
+  expect(state.seed).toBe(game === 6 ? "meta-524-5baa76e7c0f063ec-006" : "meta-524-5baa76e7c0f063ec-018");
+  expect(state.matchId).toBe(game === 6 ? "match_389c62e88b1772bd" : "match_acc02dc64cca95de");
+  expect(state.stateVersion).toBe(version);
+  expect(command.side).toBe("runner");
+  expect(command.applied.actionId).toBe(original);
+  expect(state.cardInstances[target]).toMatchObject({
+    definitionId: definition, owner: "corp", zone: { side: "corp", zone, serverId: server },
+  });
+  const encounter = zone === "serverIce";
+  expect(encounter ? state.run?.encounteredIceId : state.run?.accessedCardId).toBe(target);
+  const offers = getLegalActions(state, "runner").filter((offer) => offer.actionId === currentId);
+  expect(offers).toHaveLength(1);
+  const offer = offers[0]!;
+  expect(offer).toMatchObject({ type, source, side: "runner", timingPoint: encounter ? "run.encounter_ice" : "access.resolve_card", expiresAtStateVersion: version, costs });
+  if (encounter) {
+    expect(offer.payload?.iceId).toBe(target);
+    expect(offer.payload?.subroutineIndex).toBe(subroutine ?? undefined);
+    expect(offer.abilityRef?.sourceAbilityId).toBe(capability);
+    expect(state.runner.rig.programs).toContain(source);
+  } else {
+    expect(source).toBe(target);
+    expect(offer.choiceRequirements ?? []).toEqual([]);
+  }
+  return offer.actionId;
+}
+
 function replay(gameNumber: number) {
   const fixture = fixtures.find((f) => f.gameNumber === gameNumber)!;
   let state = createGame(fixture.options);
@@ -72,6 +118,7 @@ function replay(gameNumber: number) {
       side: command.side,
       clientKnownStateVersion: state.stateVersion,
       ...command.applied,
+      actionId: recordedActionId(state, fixture, index, command),
     };
     const result = applyAction(state, action);
     const repeatedResult = applyAction(repeated, action);

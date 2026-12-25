@@ -13,6 +13,7 @@ import {
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
 import {
   resetResidentPlanPortfolioMemory,
@@ -46,10 +47,49 @@ function fixture(g: number, d: number) {
   expect(hashGameState(f.state)).toBe(f.checkpoint.stateHash);
   return f;
 }
+function currentEncounterActionIds(f: ReturnType<typeof fixture>, actions: LegalAction[]) {
+  const original = f.checkpoint.input.legalActions as LegalAction[];
+  const target = f.state.run?.encounteredIceId;
+  expect(target).toBeDefined();
+  const nativeTarget = target!;
+  const ref = publicInstallationOf(f.state, nativeTarget);
+  const boundIds = original.map((action) => {
+    const breaker = action.type === "break_subroutine";
+    if (breaker) {
+      expect(action.payload?.iceId).toBe(nativeTarget);
+      expect(action.payload?.targetIceDefinitionId).toBe(f.state.cardInstances[nativeTarget]!.definitionId);
+    }
+    const id = breaker ? action.actionId.replace(`.${nativeTarget}.`, `.${ref}.`) : action.actionId;
+    const matching = actions.filter((a) => a.actionId === id);
+    expect(matching).toHaveLength(1);
+    const current = matching[0]!;
+    expect(current).toMatchObject({
+      type: action.type, source: action.source, side: action.side, costs: action.costs,
+      timingPoint: action.timingPoint, expiresAtStateVersion: action.expiresAtStateVersion,
+    });
+    if (breaker) {
+      expect(current.payload?.iceId).toBe(nativeTarget);
+      expect(current.payload?.subroutineIndex).toBe(action.payload?.subroutineIndex);
+      expect(current.abilityRef?.sourceAbilityId).toBe(action.abilityRef?.sourceAbilityId);
+    }
+    return id;
+  });
+  expect(actions.map((a) => a.actionId).sort()).toEqual(boundIds.sort());
+}
 function inputFor(f: ReturnType<typeof fixture>) {
   const cp = f.checkpoint;
   const original = cp.input as AiDecisionInputWithDeckCapabilities;
   const actions = getLegalActions(f.state, cp.actor);
+  if (f.state.run?.encounteredIceId) {
+    currentEncounterActionIds(f, actions);
+    return buildAiDecisionInput(f.state, cp.actor, {
+      difficulty: original.difficulty,
+      decisionId: original.decisionId,
+      actionNumber: original.actionNumber,
+      profileId: original.profileId,
+      ownDeckSnapshot: original.ownDeckSnapshot!,
+    });
+  }
   expect(actions.map((a) => a.actionId).sort()).toEqual(
     original.legalActions.map((a) => a.actionId).sort(),
   );
@@ -125,9 +165,7 @@ it("Engine marks the native Blink zero-Core break without removing it or its mea
     "zero_damage_no_secondary_effect",
   );
   expect(stop.payload?.breakSubroutinePurpose).toBeUndefined();
-  expect(actions.map((a) => a.actionId).sort()).toEqual(
-    f.checkpoint.input.legalActions.map((a: LegalAction) => a.actionId).sort(),
-  );
+  currentEncounterActionIds(f, actions);
   expect(hashGameState(f.state)).toBe(before);
 });
 it("normal native run executor tries the ETR instead of risking damage on zero Core", () => {
