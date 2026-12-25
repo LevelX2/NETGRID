@@ -50,6 +50,7 @@ const corp = findDeck(catalog, args.corpDeckId, "corp");
 const captures = new Map<number, PrivilegedDecisionCapture>();
 
 const summary = simulateAiGame({
+  replayPolicy: "always",
   seed: args.seed,
   maxActions: args.maxActions,
   runnerDeck: deckDefinition(runner),

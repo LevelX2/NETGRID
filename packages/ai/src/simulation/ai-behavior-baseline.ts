@@ -48,7 +48,8 @@ export type AiBehaviorBaselineGame = {
   runnerAgendaPoints: number;
   corpAgendaPoints: number;
   finalStateHash: string;
-  replayOk: boolean;
+  /** null means the game was not replayed. */
+  replayOk: boolean | null;
   errorCount: number;
   runtimeFailures?: AiSimulationRuntimeFailure[];
   actionLimitDiagnosis?: AiBehaviorActionLimitDiagnosis;

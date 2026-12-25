@@ -951,7 +951,7 @@ function collectSelfplayFindingsForSummary(
       ),
     );
   }
-  if (enabled.has("replay_failure") && !summary.replayOk) {
+  if (enabled.has("replay_failure") && summary.replayOk === false) {
     findings.push(
       selfplaySummaryFinding(
         summary,

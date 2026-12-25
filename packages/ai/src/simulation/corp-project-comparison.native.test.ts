@@ -60,6 +60,7 @@ const setup = {
 function run(mode: CorpProjectMode, index = 5) {
   const records: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
+    replayPolicy: "always",
     ...setup,
     corpProjectTrial: { mode, actionIndex: index },
     corpStrategyCapture: (b) => records.push(b),
@@ -89,8 +90,9 @@ describe("one Corp project decision before commitment", () => {
       },
     };
     const batches: CorpStrategyBatch[] = [];
-    const ordinary = simulateAiGame(config);
+    const ordinary = simulateAiGame({ ...config, replayPolicy: "always" });
     const game = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       corpStrategyCapture: (b) => batches.push(b),
       corpProjectTrial: { mode: "progress", actionIndex: 3 },
@@ -128,8 +130,9 @@ describe("one Corp project decision before commitment", () => {
     const seed = "34c3d4545fb0ef9ea4ce54ed6f1e92a0";
     const config = { ...setup, seed, simulationRngSeed: seed + ":sim-rng" };
     const batches: CorpStrategyBatch[] = [];
-    const ordinary = simulateAiGame(config);
+    const ordinary = simulateAiGame({ ...config, replayPolicy: "always" });
     const game = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       corpStrategyCapture: (b) => batches.push(b),
       corpProjectTrial: { mode: "horizon", actionIndex: 3 },
@@ -167,6 +170,7 @@ describe("one Corp project decision before commitment", () => {
     const seed = "34c3d4545fb0ef9ea4ce54ed6f1e92a0";
     const states: GameState[] = [];
     const control = simulateAiGame({
+      replayPolicy: "always",
       ...setup,
       seed,
       simulationRngSeed: seed + ":sim-rng",
@@ -257,11 +261,13 @@ describe("one Corp project decision before commitment", () => {
     };
     const batches: CorpStrategyBatch[] = [];
     const one = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       corpStrategyCapture: (b) => batches.push(b),
       corpProjectTrial: { mode: "progress", actionIndex: 3 },
     });
     const full = simulateAiGame({
+      replayPolicy: "always",
       ...config,
       corpStrategyCapture: (b) => batches.push(b),
       corpProjectTrial: { mode: "sequence", actionIndex: 3 },
@@ -286,6 +292,7 @@ describe("one Corp project decision before commitment", () => {
     const play = (mode: CorpProjectMode) => {
       const batches: CorpStrategyBatch[] = [];
       const game = simulateAiGame({
+        replayPolicy: "always",
         ...setup,
         seed,
         simulationRngSeed: seed + ":sim-rng",
@@ -365,6 +372,7 @@ describe("one Corp project decision before commitment", () => {
     const batches: CorpStrategyBatch[] = [];
     const run = (mode: CorpProjectMode) =>
       simulateAiGame({
+        replayPolicy: "always",
         ...setup,
         seed,
         simulationRngSeed: seed + ":sim-rng",
@@ -397,7 +405,7 @@ describe("one Corp project decision before commitment", () => {
   });
 
   it("selects the agenda at its last window, preserving prefix, route and later free play", () => {
-    const ordinary = simulateAiGame(setup);
+    const ordinary = simulateAiGame({ ...setup, replayPolicy: "always" });
     const control = run("reference");
     const finance = run("finance");
     const install = run("install");
@@ -448,6 +456,7 @@ describe("one Corp project decision before commitment", () => {
     // This is a rule probe, never another independent game.
     const positions: GameState[] = [];
     simulateAiGame({
+      replayPolicy: "always",
       ...setup,
       testOnlyDecisionCheckpointCapture: {
         actionIndices: [5],
@@ -559,12 +568,14 @@ describe("one Corp project decision before commitment", () => {
     expect(() => run("budget", 7)).toThrow("corp_project:main_window");
     expect(() =>
       simulateAiGame({
+        replayPolicy: "always",
         ...setup,
         corpProjectTrial: { mode: "budget", actionIndex: 5 },
       }),
     ).toThrow("corp_project:config");
     expect(() =>
       simulateAiGame({
+        replayPolicy: "always",
         ...setup,
         corpStrategyCapture: () => {},
         corpOrderTrial: { mode: "reference", actionIndex: 5 },

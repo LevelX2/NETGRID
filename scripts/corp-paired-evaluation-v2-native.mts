@@ -160,7 +160,7 @@ export function play(start: Start, model?: Model) {
   assert(batch, "simulation:missing_confirmed_batch");
   assert.deepEqual(g.errors, [], "simulation:runtime_errors");
   assert(
-    g.replayOk && !g.replayErrors.length,
+    g.replayOk !== false && !g.replayErrors.length,
     "simulation:native_replay_failed",
   );
   assert.equal(g.terminationKind, "game_result", "simulation:nonterminal");

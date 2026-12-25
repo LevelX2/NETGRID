@@ -59,12 +59,14 @@ export type CorpPositionBatch = {
 
 export function assertCorpStudyReplay(
   summary: AiSimulationSummary,
-  replayHash: string,
+  replayHash: string | null,
 ) {
   if (
-    !summary.replayOk ||
+    summary.replayOk === false ||
     summary.replayErrors.length ||
-    summary.finalStateHash !== replayHash ||
+    (summary.replayOk === null
+      ? replayHash !== null
+      : summary.finalStateHash !== replayHash) ||
     summary.errors.length ||
     summary.runtimeFailures?.length ||
     summary.terminationKind === "runtime_failure" ||
@@ -156,7 +158,7 @@ export function createCorpPositionRecorder(matchId: string) {
     },
     finish(
       summary: AiSimulationSummary,
-      replayHash: string,
+      replayHash: string | null,
     ): CorpPositionBatch {
       if (finished) throw new Error("corp_position:closed");
       finished = true;

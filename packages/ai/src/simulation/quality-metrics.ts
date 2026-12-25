@@ -25,7 +25,6 @@ export type AiSoakResult = {
 export function metricsForSimulationActionSequence(
   actionSequence: AiSimulationSummary["actionSequence"],
   failures: readonly AiSimulationRuntimeFailure[],
-  replayOk: boolean,
   holdout: boolean,
   summarizeDoctrineQualityMetrics: (
     entries: AiSimulationSummary["actionSequence"],
@@ -61,9 +60,7 @@ export function metricsForSimulationActionSequence(
           .map((item) => item.slice("role:".length)),
       ),
     ),
-    progressScore: round(
-      actionSequence.length + (replayOk ? 10 : 0) - failures.length * 10,
-    ),
+    progressScore: round(actionSequence.length - failures.length * 10),
     holdout,
     doctrine,
   };

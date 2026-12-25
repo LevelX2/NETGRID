@@ -83,7 +83,7 @@ function run(
   };
   const game = opening
     ? simulateCorpProbe(config, opening)
-    : simulateAiGame(config);
+    : simulateAiGame({ ...config, replayPolicy: "always" });
   expect(game.replayOk).toBe(true);
   expect(game.errors).toEqual([]);
   expect(batches).toHaveLength(1);
@@ -494,6 +494,7 @@ describe("Corp strategic offer comparison before commitment", () => {
     const initial = "75a91aa80508e1b9e7eedd78c9d06949";
     let cuts = 0;
     const game = simulateAiGame({
+      replayPolicy: "always",
       ...setup,
       seed: initial,
       simulationRngSeed: initial + ":sim-rng",
@@ -893,6 +894,7 @@ describe("Corp strategic offer comparison before commitment", () => {
     // executable turn end. Keep the original slots for the known options.
     const probes: CorpStrategyBatch[] = [];
     const trial = simulateAiGame({
+      replayPolicy: "always",
       ...setup,
       seed,
       simulationRngSeed: seed + ":sim-rng",
@@ -3111,7 +3113,7 @@ describe("Corp strategic offer comparison before commitment", () => {
 
   it("rejects trials missing a receipt and refuses to shift a blocked target to another action", () => {
     expect(() =>
-      simulateAiGame({ ...setup, corpStrategyExperiment: { mode: "observe" } }),
+      simulateAiGame({ replayPolicy: "always", ...setup, corpStrategyExperiment: { mode: "observe" } }),
     ).toThrow("corp_strategy:experiment_config");
     expect(() =>
       run({

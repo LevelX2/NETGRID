@@ -48,6 +48,7 @@ function play(
     facts: NonNullable<ReturnType<typeof inspectIceOffer>>;
   }[] = [];
   const game = simulateAiGame({
+    replayPolicy: "always",
     matchId,
     seed: id,
     simulationRngSeed: id + "-rng",

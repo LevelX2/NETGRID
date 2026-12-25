@@ -434,12 +434,19 @@ Vergleiche weiterhin die ausgewogenen Blöcke im Laborbericht maßgeblich.
 `corepack pnpm --silent deck:lab sync` holt den Abgleich für alle ruhenden
 Etappen mit Status `completed`, `stage` oder `review` nach. Der Befehl startet
 keine Spiele. Er prüft Plan, Simulator, Datenbank, Fehlversuche, Zuordnung
-der Partien, Replaybestätigung, Messwerte und Prüfsummen. Vor neuen Einträgen
+der Partien, Replaystatus, Messwerte und Prüfsummen. Vor neuen Einträgen
 erstellt er eine SQLite-Sicherung unter `Backups/AI-Evidence`. Eine Transaktion
 schreibt Messungen, Deckwertungen und die Zuordnung in
 `deck_performance_lab`. Die Stichprobe bleibt eindeutig. Bei einem Fehler
 zeigt der betroffene Auftrag `lab_sync:` mit der Ursache. Die Warteschlange
 rechnet weiter. Nach Behebung erneut `sync` ausführen.
+
+Selbstspiele (`selfplay`) verwenden die [Replaystichprobe](../architecture/ai/simulation-test-matrix.md#automatische-replayprüfung).
+Die lokale Wertung berücksichtigt auch ungeprüfte reguläre Ergebnisse.
+Referenz- und Diagnosepartien verlangen ein vollständiges Replay. Der
+Referenzexport zählt ungeprüfte Selbstspiele unter `skipped` und exportiert
+nur bestätigte Partien. Für eine vollständig exportierbare Serie den Zweck
+`reference` wählen.
 
 Der [Linux-Export](linux-release-output.md#aus-einem-commit-bauen) ruft
 `deck:lab release-data` auf. Dieser Befehl synchronisiert ebenfalls und stellt
