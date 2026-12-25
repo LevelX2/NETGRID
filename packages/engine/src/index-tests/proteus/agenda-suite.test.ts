@@ -353,7 +353,7 @@ describe("Proteus PRO013 agenda suite behavior", () => {
     expect(fetal.runner.heap).toHaveLength(heapBefore + 2);
     expect(fetal.cardInstances[fetalId]?.faceup).toBe(false);
     expect(getPlayerView(fetal, "runner").run?.accessedCard).toMatchObject({
-      instanceId: fetalId,
+      instanceId: "current-access",
       known: true,
       definitionId: FETAL_AI,
     });
@@ -431,7 +431,7 @@ describe("Proteus PRO013 agenda suite behavior", () => {
     expect(marked.runner.tags).toBe(1);
     expect(marked.cardInstances[markedId]?.faceup).toBe(false);
     expect(getPlayerView(marked, "runner").run?.accessedCard).toMatchObject({
-      instanceId: markedId,
+      instanceId: "current-access",
       known: true,
       definitionId: MARKED_ACCOUNTS,
     });
@@ -607,7 +607,7 @@ describe("Proteus PRO013 agenda suite behavior", () => {
     expect(state.pendingChoice?.source).toContain("event_modification");
     expect(state.cardInstances[markedId]?.faceup).toBe(false);
     expect(getPlayerView(state, "runner").run?.accessedCard).toMatchObject({
-      instanceId: markedId,
+      instanceId: "current-access",
       known: true,
       definitionId: MARKED_ACCOUNTS,
     });

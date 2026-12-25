@@ -1,5 +1,6 @@
 import { installRunnerProgramForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import {
   applyAction,
   getLegalActions,
@@ -72,18 +73,27 @@ export function registerTenebrumJukeboxEngineRegressions() {
     for (const side of ["runner", "corp"] as const) {
       const view = getPlayerView(final, side);
       const rig = side === "runner" ? view.own.rig : view.opponent.rig;
-      expect(
-        rig
-          ?.find((card) => card.instanceId === f.host)
-          ?.orderedHostedPrograms?.map((card) => [
-            card.instanceId,
-            card.inPlay,
-          ]),
-      ).toEqual([
-        [f.shield, true],
-        [f.filter, false],
+      const parkedIndex = final.specialZones!.setAside.indexOf(f.filter);
+      expect(parkedIndex).toBeGreaterThanOrEqual(0);
+      const hostRef = side === "runner" ? f.host : publicInstallationOf(final, f.host);
+      const activeRef = side === "runner" ? f.shield : publicInstallationOf(final, f.shield);
+      const parkedRef = side === "runner" ? f.filter : `hs${parkedIndex.toString(36)}`;
+      const host = rig?.find((card) => card.instanceId === hostRef);
+      expect(host?.definitionId).toBe(1052);
+      expect(host?.orderedHostedPrograms?.map((card) => [
+        card.instanceId,
+        card.definitionId,
+        card.inPlay,
+      ])).toEqual([
+        [activeRef, final.cardInstances[f.shield]!.definitionId, true],
+        [parkedRef, final.cardInstances[f.filter]!.definitionId, false],
       ]);
-      expect(rig?.some((card) => card.instanceId === f.filter)).toBe(false);
+      expect(rig?.some((card) => card.instanceId === parkedRef)).toBe(false);
+      if (side === "corp") {
+        for (const id of [f.host, f.shield, f.filter]) {
+          expect(JSON.stringify(rig)).not.toContain(JSON.stringify(id));
+        }
+      }
     }
     assertReplay(f.state, final);
   });

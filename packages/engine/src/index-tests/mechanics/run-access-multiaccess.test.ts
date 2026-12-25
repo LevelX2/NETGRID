@@ -1,5 +1,6 @@
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import {
   applyAction,
   checkWinConditions,
@@ -574,13 +575,15 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
     ).toEqual(["trigger_ability", "jack_out"]);
     const runnerView = getPlayerView(state, "runner");
     const unchangedHash = hashState(state);
+    const iceRef = publicInstallationOf(state, iceId);
+    expect(iceRef).not.toBe(iceId);
     expect(runnerView.run?.approachedIce).toMatchObject({
-      instanceId: iceId,
+      instanceId: iceRef,
       known: true,
       definitionId: 439,
       effectiveRezCostQuote: {
         context: "installed",
-        cardId: iceId,
+        cardId: iceRef,
         targetServerId: "rd",
         projectedServerId: "rd",
         expiresAtStateVersion: state.stateVersion,
@@ -588,7 +591,7 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
       },
       effectivePostRezRunQuote: {
         context: "installed_post_rez",
-        cardId: iceId,
+        cardId: iceRef,
         iceDefinitionId: 439,
         targetServerId: "rd",
         projectedServerId: "rd",
@@ -601,7 +604,7 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
       runnerView.run!.approachedIce!.effectivePostRezRunQuote;
     for (const server of runnerView.servers) {
       for (const card of server.ice) {
-        if (card.instanceId === iceId) {
+        if (card.instanceId === iceRef) {
           expect(card.effectivePostRezRunQuote).toEqual(conditionalRunQuote);
           expect(card.effectiveRezCostQuote).toEqual(
             runnerView.run!.approachedIce!.effectiveRezCostQuote,
@@ -624,7 +627,7 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
     expect(
       runnerView.servers
         .find((server) => server.id === "rd")
-        ?.ice.find((card) => card.instanceId === iceId),
+        ?.ice.find((card) => card.instanceId === iceRef),
     ).toMatchObject({ known: true, definitionId: 439 });
 
     const jackOutState = apply(
