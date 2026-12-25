@@ -375,8 +375,11 @@ function runStartFixture(
         : {}),
     });
     if (!result.ok) throw new Error(result.error.message);
-    const effects =
-      result.state.eventLog.at(-1)?.publicPayload?.resolvedEffects;
+    // Count each actual conference payout using its owner's event view.
+    // The global public receipt names installations, not physical card IDs.
+    const receipt = getPlayerView(result.state, "runner").publicEvents.at(-1);
+    expect(receipt?.stateVersionAfter).toBe(result.state.stateVersion);
+    const effects = receipt?.publicPayload.resolvedEffects;
     if (Array.isArray(effects)) {
       for (const effect of effects) {
         const source = effect?.sourceCardInstanceId;
