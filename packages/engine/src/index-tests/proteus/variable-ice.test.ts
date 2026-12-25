@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import { beginCorpDevelopmentTurn } from "../../mechanics/corp-development";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import {
@@ -183,14 +184,28 @@ import {
   addInstalledRunnerProgramForTest,
 } from "../../test-fixtures/index-test-helpers";
 
+function visibleIceFor(
+  state: GameState,
+  serverId: Exclude<ServerId, "new_remote">,
+  iceId: CardInstanceId,
+) {
+  expect(state.corp.servers.find((server) => server.id === serverId)?.ice)
+    .toContain(iceId);
+  const reference = publicInstallationOf(state, iceId);
+  const visibleIce = getPlayerView(state, "runner")
+    .servers.find((server) => server.id === serverId)
+    ?.ice.find((card) => card.instanceId === reference);
+  expect(visibleIce?.definitionId).toBe(state.cardInstances[iceId]!.definitionId);
+  expect(visibleIce?.instanceId).not.toBe(iceId);
+  return visibleIce;
+}
+
 function effectiveRunQuoteFor(
   state: GameState,
   serverId: Exclude<ServerId, "new_remote">,
   iceId: CardInstanceId,
 ) {
-  return getPlayerView(state, "runner")
-    .servers.find((server) => server.id === serverId)
-    ?.ice.find((card) => card.instanceId === iceId)?.effectiveRunQuote;
+  return visibleIceFor(state, serverId, iceId)?.effectiveRunQuote;
 }
 
 describe("Proteus Phase 3a Variable ICE Foundation", () => {
@@ -673,9 +688,7 @@ describe("Proteus Phase 3b Variable Cost/Strength/Subtype ICE", () => {
         variableRezAdditionalCost: 4,
         effectiveSubroutineCountAfterRez: 2,
       });
-      const runnerIceView = getPlayerView(state, "runner")
-        .servers.flatMap((server) => server.ice)
-        .find((card) => card.instanceId === iceId);
+      const runnerIceView = visibleIceFor(state, "rd", iceId);
       const variableSubroutineDisplay = runnerIceView?.counterDisplays?.find(
         (display) => display.id === "variable_paid_etr_subroutines",
       );
@@ -1397,14 +1410,10 @@ describe("Proteus Dynamic Public ETR ICE", () => {
     serverId: Exclude<ServerId, "new_remote">,
     iceId: CardInstanceId,
   ): string[] {
-    const ice = getPlayerView(state, "runner")
-      .servers.find((server) => server.id === serverId)
-      ?.ice.find((card) => card.instanceId === iceId) as
-      | { effectiveRunQuote?: { subroutines: Array<{ id: string }> } }
-      | undefined;
     return (
-      ice?.effectiveRunQuote?.subroutines.map((subroutine) => subroutine.id) ??
-      []
+      effectiveRunQuoteFor(state, serverId, iceId)?.subroutines.map(
+        (subroutine) => subroutine.id,
+      ) ?? []
     );
   }
 
