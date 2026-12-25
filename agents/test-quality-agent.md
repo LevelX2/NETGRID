@@ -40,6 +40,7 @@ und die betroffenen Fachverträge.
   - `apps/web/app/*.test.ts`
   - `tests/specs/visibility-contract.test.ts`
   - `tests/e2e/netgrid-v1-0-7.spec.ts`
+  - `tests/e2e/browser-match.spec.ts`
 - Wichtige Pflichtdimensionen:
   - Visibility-/Hidden-Info-Schutz
   - Replay- und StateHash-Determinismus

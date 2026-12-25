@@ -1,8 +1,22 @@
 import { readFileSync } from "node:fs";
 import { BaseSequencer } from "vitest/node";
 import { aiTestPath, partitionAiTests } from "./lib/ai-shard-partition.mjs";
+import { orderAiTests } from "./lib/ai-shared-tests.mjs";
 
 export default class AiTestSequencer extends BaseSequencer {
+  async sort(specs) {
+    if (!specs.some((spec) => spec.project.name === "shared"))
+      return super.sort(specs);
+    const { root } = this.ctx.config;
+    return orderAiTests(
+      specs.map((spec) => ({
+        key: aiTestPath(root, spec.moduleId),
+        shared: spec.project.name === "shared",
+        value: spec,
+      })),
+    ).map((entry) => entry.value);
+  }
+
   async shard(specs) {
     const { shard, root } = this.ctx.config;
     // Keep the existing local three-shard selection unchanged.

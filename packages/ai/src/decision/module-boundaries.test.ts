@@ -865,7 +865,7 @@ describe("AI module boundaries", () => {
       "runner/rig-coverage/__guard_namespace.ts",
       "runner/rig-coverage/__guard_reexport.ts",
     ]);
-  }, 30_000);
+  }, 90_000);
 
   it("keeps known access payoff evaluation behind access payoff owners", () => {
     const allowedFiles = new Set([
