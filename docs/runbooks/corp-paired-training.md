@@ -139,7 +139,7 @@ der Prüfung. Die Aktivierung im Spiel ist eine separate Entscheidung.
   Datenbank.
 - Aus dem versionierten Standarddeckkatalog und der nativen Deckvorbereitung
   neue Snapshots erzeugen. Das Beispiel in
-  `packages/ai/src/simulation/corp-strategy-choice.native.test.ts`
+  `packages/ai/src/simulation/corp-strategy-choice.test-support.ts`
   zeigt Aufbau und Aufzeichnung. Keine Abhängigkeit von alten Studienordnern,
   Windows-Pfaden, lokalen Deckbibliotheken oder privaten Bildquellen.
 - Nur Originalset, Proteus und Classic verwenden. Beide Seiten vollständig

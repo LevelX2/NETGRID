@@ -110,7 +110,10 @@ prüfen. Für einen Vergleich der Dateiverteilung den Vitest-Sequencer
 verwenden, da `list --filesOnly` auch mit `--shard` alle Dateien liefert.
 
 Lange Simulationsgruppen laufen in getrennten Dateien, damit Vitest sie
-auf mehrere Shards verteilen kann. Die Agendafälle von R&D Express und das
+auf mehrere Shards verteilen kann. Neue lange Fälle gehören in eine
+eigene oder kurze Datei: Eine Datei läuft immer nacheinander auf einem Kern
+und bestimmt sonst allein die Dauer ihres Shards. Nach einer Teilung sind die
+anteiligen Messwerte in `ai-test-timings.json` bis zur nächsten Messung geschätzt. Die Agendafälle von R&D Express und das
 Singleton-Replay von Last Call at R&D nutzen dieselben Spielaufbauten wie
 die übrigen Fälle der jeweiligen Familie. Seeds, Zuggrenzen und die beiden
 Durchläufe für den Determinismusvergleich bleiben erhalten.
