@@ -613,6 +613,30 @@ async function applySetup(settings, account, cert, key, signal) {
   }
 }
 
+// The installed root-owned helper verifies the exact signed game selection
+// and prepares missing public bytes as the service UID, before any account,
+// settings or service activation. Its scope excludes the database and secrets.
+export async function prepareSetupGameAssets({
+  releaseDir,
+  cache,
+  uid,
+  gid,
+  prepare,
+}) {
+  if (!Number.isInteger(uid) || uid < 1 || !Number.isInteger(gid) || gid < 1)
+    throw new SetupError(t("serviceUser"));
+  try {
+    prepare ??= (
+      await import(
+        pathToFileURL(join(releaseDir, "update-game-assets.mjs")).href
+      )
+    ).prepareAndSealLinuxGameAssets;
+    return await prepare({ releaseDir, cache, uid, gid });
+  } catch {
+    throw new SetupError(t("gameAssetsUnavailable"));
+  }
+}
+
 async function wizard() {
   if (process.getuid() !== 0 || !process.stdin.isTTY || !process.stdout.isTTY)
     throw new SetupError(t("terminal"));
@@ -688,6 +712,19 @@ async function wizard() {
       throw new SetupError(t("certMissing", domain, certDir));
     }
     await preflight(settings, cert, key);
+    const gid = +command(
+      "/usr/bin/id",
+      ["-g", user],
+      t("missingServiceUser"),
+    ).trim();
+    signal.throwIfAborted();
+    await prepareSetupGameAssets({
+      releaseDir: join(base, "release"),
+      cache: join(data, "card-asset-cache"),
+      uid,
+      gid,
+    });
+    signal.throwIfAborted();
     const mailFile = join(conf, "mail.env");
     let mail;
     // A running server would only read a new file after its next restart.

@@ -15,6 +15,11 @@ import {
 import { dirname, join } from "node:path";
 import { sameUpdatePin, updatePin } from "./update-pin.mjs";
 
+import {
+  readLinuxGameBinding,
+  verifySealedLinuxGameSelection,
+} from "./update-game-assets.mjs";
+
 const pinFile = ".netgrid-update-pin.json";
 const { O_RDONLY, O_NOFOLLOW, O_DIRECTORY, O_NONBLOCK } = constants;
 
@@ -69,14 +74,17 @@ export function identifyUpdateRelease(root, dir, owner = 0) {
   if (
     !/^[a-f0-9]{40}$/.test(revision) ||
     commit !== revision.slice(0, 9) ||
-    updateProtocol !== 2 ||
+    ![2, 3].includes(updateProtocol) ||
     dirty !== false ||
     !/^[1-9][0-9]*$/.test(buildNumber)
   )
     throw Error("invalid_release_identity");
+  const gameAssets =
+    updateProtocol === 3 ? readLinuxGameBinding(dir).gameAssets : undefined;
+  const game = gameAssets ? { gameAssets } : {};
   const marker = join(dir, pinFile);
   if (!lstatSync(marker, { throwIfNoEntry: false }))
-    return { dir, build: buildNumber, commit, revision };
+    return { dir, build: buildNumber, commit, revision, ...game };
   const pin = updatePin(JSON.parse(boundedFile(marker, 8192, owner)));
   if (
     pin.commit !== revision ||
@@ -85,7 +93,7 @@ export function identifyUpdateRelease(root, dir, owner = 0) {
     dir !== releasePath(root, pin)
   )
     throw Error("release_identity_mismatch");
-  return { dir, build: buildNumber, commit, revision, pin };
+  return { dir, build: buildNumber, commit, revision, pin, ...game };
 }
 
 function releasePath(root, pin) {
@@ -103,6 +111,7 @@ export async function stageVerifiedUpdate({
   target,
   verifyUpdateManifest,
   extractUpdateArchive,
+  prepareGameAssets,
   keyFile = "/etc/netgrid/update-public-key.pem",
 }) {
   const pin = updatePin(target);
@@ -176,6 +185,7 @@ export async function stageVerifiedUpdate({
     );
     if (
       extracted.pin ||
+      !extracted.gameAssets ||
       extracted.revision !== pin.commit ||
       extracted.build !== pin.build ||
       build.productVersion !== pin.version
@@ -189,8 +199,15 @@ export async function stageVerifiedUpdate({
     if (!lstatSync(destination, { throwIfNoEntry: false }))
       renameSync(snapshot.rootPath, destination);
     const release = identifyUpdateRelease(root, destination, owner);
-    if (!sameUpdatePin(release.pin, pin))
+    if (
+      !sameUpdatePin(release.pin, pin) ||
+      JSON.stringify(release.gameAssets) !==
+        JSON.stringify(extracted.gameAssets)
+    )
       throw Error("release_identity_mismatch");
+
+    await prepareGameAssets(release);
+    verifySealedLinuxGameSelection({ releaseDir: destination, owner });
 
     link = join(root, ".candidate-" + randomUUID());
     symlinkSync(destination, link);

@@ -13,6 +13,10 @@ import { build } from "esbuild";
 import { generateReleaseCardSpecImportIndex } from "../generate-card-spec-import-index.mjs";
 import { checkPlatform, checkTree } from "./runtime.mjs";
 import { packageAccess } from "./build-access.mjs";
+import {
+  collectLinuxGameIndex,
+  packageLinuxGameAssets,
+} from "./prepare-game-index.mjs";
 
 checkPlatform();
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -31,6 +35,10 @@ if (
   extra.length
 )
   throw Error("linux_source_identity_invalid");
+const selectedGame = await collectLinuxGameIndex({
+  root,
+  indexFile: process.env.NETGRID_BUILD_GAME_INDEX,
+});
 const info = {
   buildNumber,
   commit: revision.slice(0, 9),
@@ -197,6 +205,7 @@ for (const pkg of [
     });
 }
 cpSync("scripts/linux/runtime.mjs", path.join(out, "runtime.mjs"));
+packageLinuxGameAssets({ root, out, selectedGame });
 packageAccess(out);
 for (const name of [
   "update-service.mjs",
@@ -222,7 +231,8 @@ writeFileSync(
       ...info,
       revision,
       productVersion: "1.0." + buildNumber,
-      updateProtocol: 2,
+      updateProtocol: 3,
+      gameAssets: selectedGame.gameAssets,
     },
     null,
     2,

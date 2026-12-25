@@ -17,6 +17,7 @@ import {
   passwordFrom,
   portFrom,
   publishOnce,
+  prepareSetupGameAssets,
   settingsFrom,
   templateFor,
 } from "./setup.mjs";
@@ -270,5 +271,46 @@ test("HTTPS verifies a stable account-access page without depending on its title
   assert.equal(
     isAccountAccessPage('<script src="/access.js"></script>'),
     false,
+  );
+});
+
+test("Debian setup image preparation uses the service identity and stops on failure", async () => {
+  const expected = {
+    releaseDir: "/synthetic/release",
+    cache: "/synthetic/cache",
+    uid: 501,
+    gid: 502,
+  };
+  let calls = 0;
+  assert.equal(
+    await prepareSetupGameAssets({
+      ...expected,
+      prepare: async (arg) => {
+        calls++;
+        assert.deepEqual(arg, expected);
+        return "verified";
+      },
+    }),
+    "verified",
+  );
+  assert.equal(calls, 1);
+  await assert.rejects(
+    prepareSetupGameAssets({
+      ...expected,
+      uid: 0,
+      prepare: async () => {
+        calls++;
+      },
+    }),
+  );
+  assert.equal(calls, 1);
+  await assert.rejects(
+    prepareSetupGameAssets({
+      ...expected,
+      prepare: async () => {
+        throw Error("private path secret");
+      },
+    }),
+    (err) => !err.message.includes("private path secret"),
   );
 });
