@@ -31,8 +31,8 @@ if (args.length > 0 && !selectedShard) {
 }
 const shards = selectedShard ? [selectedShard] : localShards;
 const shardValues = shards.map(({ value }) => value).join(", ");
-// Pilot: only the first CI shard reuses workers and runs them in parallel.
-const reuseWorkers = selectedShard?.value === "1/5";
+// Pilot: the first two CI shards reuse workers and run them in parallel.
+const reuseWorkers = ["1/5", "2/5"].includes(selectedShard?.value);
 // A reused worker can grow beyond two GiB. Three on eight GiB lost a worker.
 const workers = reuseWorkers
   ? Math.max(
