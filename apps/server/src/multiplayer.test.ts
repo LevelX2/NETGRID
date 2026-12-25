@@ -14344,11 +14344,14 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(beforeReview.playerView.pendingChoice?.source).toContain(
       "p3_38.revealed_stack_program_install_corp_review",
     );
-    expect(
-      beforeReview.playerView.pendingChoice?.options.some(
-        (option) => option.value === decoderId,
-      ),
-    ).toBe(true);
+    expect(beforeReview.playerView.pendingChoice?.options).toContainEqual(
+      expect.objectContaining({
+        card: expect.objectContaining({ definitionId: 591, known: true }),
+      }),
+    );
+    expect(JSON.stringify(beforeReview.playerView.pendingChoice)).not.toContain(
+      decoderId,
+    );
     expect(beforeReview.aiTurnPresentation).toEqual({
       canAdvanceAi: false,
       pacingMode: "paced",
@@ -16833,13 +16836,16 @@ describe("MVP 0.2 multiplayer service", () => {
       const payload = (await response.json()) as {
         summary?: {
           finalStateHash?: string;
-          replayOk?: boolean;
+          replayOk?: boolean | null;
           errors?: string[];
         };
       };
       expect(response.status).toBe(200);
       expect(payload.summary?.finalStateHash).toMatch(/^fnv1a:/);
-      expect(payload.summary?.replayOk).toBe(true);
+      // The product simulator samples replays deterministically. Null means
+      // not sampled; false is a replay failure. Dedicated replay tests force
+      // replayPolicy: "always" in the simulator contract.
+      expect([true, null]).toContain(payload.summary?.replayOk);
       expect(payload.summary?.errors).toEqual([]);
       expect(JSON.stringify(payload)).not.toContain("cardInstances");
       expect(JSON.stringify(payload)).not.toContain("sessionToken");

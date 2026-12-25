@@ -45,7 +45,11 @@ it("keeps the accessed copy after an earlier root leaves without exposing a thir
   const ai = () => nativeInput(s, "runner");
   const snapshot = () => historicalActorView(s, "runner", ai());
   const accessInput = ai();
-  expect(snapshot().run?.agendaImpactQuote?.sourceCardInstanceId).toBe(second);
+  const secondRef = s.cardInstances[second]!.publicInstallation;
+  expect(secondRef).toMatch(/^installed-position-v2:/);
+  expect(snapshot().run?.agendaImpactQuote?.sourceCardInstanceId).toBe(
+    secondRef,
+  );
   expect(getPlayerView(s, "runner").run?.agendaImpactQuote).toBeUndefined();
   decline();
   expect(s.run).toBeUndefined();
@@ -54,7 +58,7 @@ it("keeps the accessed copy after an earlier root leaves without exposing a thir
   );
   const root = () => snapshot().servers.find((v) => v.id === "r1")!.root;
   expect(root()[1]).toMatchObject({
-    instanceId: second,
+    instanceId: secondRef,
     known: true,
     rezzed: false,
   });
@@ -87,9 +91,10 @@ it("keeps the accessed copy after an earlier root leaves without exposing a thir
     ),
   );
   expect(root()).toMatchObject([
-    { known: true, instanceId: second },
+    { known: true, instanceId: secondRef },
     { known: false },
   ]);
   expect(JSON.stringify(root())).not.toContain(third);
+  expect(JSON.stringify(root())).not.toContain(second);
   assertReplay(initial, s);
 });
