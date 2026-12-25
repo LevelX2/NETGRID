@@ -52,6 +52,7 @@ import {
   damagePreventionUsedThisTurn,
 } from "../state/turn-flags-counters";
 import { eligibleInstalledRunnerHardwareIds } from "../state/installed-runner-hardware";
+import { publicInstallationOf } from "../state/public-installation";
 import {
   definitionFor,
   runnerInstalledCardIds,
@@ -1724,7 +1725,9 @@ function certifyHardwareTrashStep(
         hardwareTrashProjection: {
           kind: "installed_runner_hardware",
           targetKnowledge: "public_exact",
-          eligibleTargetInstanceIds,
+          eligibleTargetInstanceIds: eligibleTargetInstanceIds.map((id) =>
+            publicInstallationOf(state, id),
+          ),
           eligibleTargetCount: eligibleTargetInstanceIds.length,
           excludedSubtype: utility.excludesSubtype,
           costKind: "variable_x",

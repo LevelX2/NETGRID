@@ -20,6 +20,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import { chooseCorpAction } from "../index";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
 import { selectedCorpHardwareTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
 import {
   buildBoundedCorpPunishRouteRequests,
@@ -107,9 +108,18 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
         },
       ],
     });
-    expect(
-      route?.steps[0]?.hardwareTrashProjection?.eligibleTargetInstanceIds,
-    ).toHaveLength(2);
+    const eligible = state.runner.rig.hardware.filter((id) =>
+      [RD_INTERFACE, SIMPLE_HARDWARE].includes(state.cardInstances[id]!.definitionId),
+    );
+    expect(eligible).toHaveLength(2);
+    const eligibleRefs = eligible.map((id) => publicInstallationOf(state, id));
+    expect(new Set(eligibleRefs).size).toBe(2);
+    expect(eligibleRefs.every((ref) => !eligible.includes(ref))).toBe(true);
+    expect(route?.steps[0]?.hardwareTrashProjection?.eligibleTargetInstanceIds?.slice().sort())
+      .toEqual(eligibleRefs.slice().sort());
+    if (!rawQuote.ok) throw new Error("Missing raw native quote.");
+    expect(rawQuote.quote.steps[0]?.hardwareTrashProjection?.eligibleTargetInstanceIds?.slice().sort())
+      .toEqual(eligibleRefs.slice().sort());
 
     const playDecision = chooseCorpAction(input, {
       quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
@@ -131,10 +141,15 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
       visibility: "public",
     });
     expect(choice?.options).toHaveLength(2);
-    const expectedOptionId = choice?.options
-      .map((option) => option.id)
-      .sort()[0];
-    if (!expectedOptionId) throw new Error("Missing hardware choice option.");
+    if (!choice) throw new Error("Missing hardware choice option.");
+    const publicOptions = choice.options.map((option) => {
+      if (typeof option.value !== "string" || !eligible.includes(option.value))
+        throw new Error("Unexpected native hardware choice option.");
+      expect(option.id).toBe(`target_${option.value}`);
+      return { nativeId: option.value, id: `target_${publicInstallationOf(state, option.value)}` };
+    }).sort((left, right) => left.id.localeCompare(right.id));
+    expect(new Set(publicOptions.map((option) => option.id)).size).toBe(2);
+    const expectedOptionId = publicOptions[0]!.id;
     const choiceInput = decisionInput(state);
     expect(choiceInput.playerView.pendingChoice?.selectionOrdering).toBe(
       "ordered",
@@ -159,6 +174,9 @@ describe("Power Grid decision-local real-Engine punish quote", () => {
     state = applyDecision(state, choiceDecision);
     expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.rig.hardware).toHaveLength(hardwareBefore - 1);
+    expect(state.runner.rig.hardware).not.toContain(publicOptions[0]!.nativeId);
+    expect(state.runner.heap).toContain(publicOptions[0]!.nativeId);
+    expect(state.runner.rig.hardware).toContain(publicOptions[1]!.nativeId);
   });
 
   it.each([
