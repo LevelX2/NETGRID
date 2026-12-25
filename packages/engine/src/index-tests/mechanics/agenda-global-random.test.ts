@@ -1163,9 +1163,17 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
       "corp",
       (action) => action.actionId === oliviaRez.actionId,
     );
-    const visibleIce = getPlayerView(state, "runner")
-      .servers.find((server) => server.id === "r1")
-      ?.ice.find((ice) => ice.instanceId === iceId);
+    const iceRef = state.cardInstances[iceId]!.publicInstallation;
+    expect(iceRef).toMatch(/^installed-position-v2:\d+$/);
+    const runnerView = getPlayerView(state, "runner");
+    const visibleIce = runnerView.servers
+      .find((server) => server.id === "r1")
+      ?.ice.find((ice) => ice.instanceId === iceRef);
+    expect(visibleIce).toMatchObject({
+      known: true, definitionId: 440, rezzed: true,
+    });
+    expect(runnerView.run?.encounteredIce?.instanceId).toBe(iceRef);
+    expect(JSON.stringify(runnerView)).not.toContain(JSON.stringify(iceId));
     expect(visibleIce?.strength).toBe(8);
     expect(visibleIce?.strengthModifier).toBe(2);
   });

@@ -38,6 +38,31 @@ sich durch Ausprobieren umkehren und ist deshalb keine Verschleierung.
   Deckliste bestimmt das Deck. Den Namen zeigt der Server nur bei KI-Gegnern.
 - Der Seed. Die KI erhält nur `aiVariationKey(seed)`.
 
+## Persistierte Quellen privater Karteneinsichten
+
+Die Engine bindet Runner-Einsichten beim Öffnen über
+`ChoiceRequest.runnerPrivateLookOrigin` an die tatsächlich autorisierte Quelle.
+Der diskriminierte Vertrag unterscheidet die fortbestehende Installation,
+die bereits vom Kostenowner bezahlte Selbstentsorgung und definitionsgebundene
+gemeinsame Viruswirkungen. Run-Fortsetzungen sind zusätzlich an ihre Run-ID gebunden.
+`game/hidden-zone/private-look-source.ts` prüft diese Bindung beim Abschluss
+erneut. Eine entfernte oder erneut installierte Quelle ersetzt keine alte
+Installation. Eine Karte im Heap genügt ohne den beim Öffnen bestätigten
+Selbstentsorgungsbeleg nicht als Quelle.
+
+Der Beleg bleibt ausschließlich im Engine-Zustand. Spieleransichten und
+nummerierte Angebote erhalten ihn nicht. Replay und Wiederaufnahme aus einer
+offenen Choice verwenden denselben persistierten Vertrag; sie suchen keine
+früheren Ereignisse nach einem vermeintlichen Zahlungsbeleg ab. Fehlende oder
+veraltete Bindungen lassen die Aktion ohne Zustandsänderung scheitern.
+Die getrennte Corp-Einsicht in den Runner-Grip behält ihren Operationsbeleg.
+
+Öffentliche Einzelkartenreferenzen in normalisierten Ereignissen werden sowohl
+auf oberster Ebene als auch in `targets` von `game/events/public-card-bindings.ts`
+gebunden. Beide Ebenen verwenden dieselbe Feldliste und denselben Beleg des
+Übergangs. Nur die Eigentümerprojektion stellt die eigene physische Kennung
+wieder her; sonstige Metadaten bleiben erhalten.
+
 ## Öffentliche Referenz einer Installation
 
 Jeder Spieler sieht am Tisch, dass eine bestimmte verdeckte Karte noch dieselbe
