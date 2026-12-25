@@ -9,6 +9,7 @@ import {
   cardCounterAmount,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { expect, it } from "vitest";
 import { applyAction, getPlayerView } from "@netgrid/engine";
@@ -25,9 +26,11 @@ it.each(
   (marked, id) => {
     const f = observedDoorwayFixture(marked, id);
     for (const side of ["runner", "corp"] as const) {
+      const expectedIce = side === "corp" ? f.ice : publicInstallationOf(f.encounter, f.ice);
       const ice = getPlayerView(f.encounter, side)
         .servers.find((s) => s.id === "rd")
-        ?.ice.find((c) => c.instanceId === f.ice);
+        ?.ice.find((c) => c.instanceId === expectedIce);
+      expect(ice?.definitionId).toBe(id);
       const raw = ice?.effectiveRunQuote;
       expect(raw).toBeDefined();
       const quote = sanitizeVisibleEffectiveIceRunQuote(raw);
@@ -83,13 +86,17 @@ it.each(
   "reads ICE $id strength directly from the public Engine quote ($first)",
   ({ id, breaker, first }) => {
     const f = observedDoorwayFixture(false, id, breaker, { first });
+    const nativePosition = f.before.corp.servers.find((server) => server.id === "rd")!.ice.indexOf(f.ice);
+    expect(nativePosition).toBeGreaterThanOrEqual(0);
     const before = getPlayerView(f.before, "runner")
       .servers.find((server) => server.id === "rd")
-      ?.ice.find((ice) => ice.instanceId === f.ice);
+      ?.ice[nativePosition];
+    expect(before?.known).toBe(false);
     expect(before?.effectiveRunQuote).toBeUndefined();
     const after = getPlayerView(f.encounter, "runner")
       .servers.find((server) => server.id === "rd")
-      ?.ice.find((ice) => ice.instanceId === f.ice);
+      ?.ice.find((ice) => ice.instanceId === publicInstallationOf(f.encounter, f.ice));
+    expect(after?.definitionId).toBe(id);
     const quote = sanitizeVisibleEffectiveIceRunQuote(after?.effectiveRunQuote);
     expect(quote?.encounterStrength).toBe(first);
     expect(isVisibleHardEndRunSubroutine(quote!.subroutines[0]!)).toBe(true);
@@ -105,7 +112,8 @@ it.each([
     const f = observedDoorwayFixture(false, id, breaker, { first: 2 });
     const ice = getPlayerView(f.encounter, "runner")
       .servers.find((server) => server.id === "rd")
-      ?.ice.find((card) => card.instanceId === f.ice);
+      ?.ice.find((card) => card.instanceId === publicInstallationOf(f.encounter, f.ice));
+    expect(ice?.definitionId).toBe(id);
     const quote = sanitizeVisibleEffectiveIceRunQuote(ice?.effectiveRunQuote)!;
     expect(quote.encounterStrength).toBe(2);
     expect(quote.subroutines[0]).toMatchObject({
@@ -123,7 +131,8 @@ it("quotes both threats at Sparticus's third break index", () => {
   const f = observedDoorwayFixture(false, 1141, 1180, { first: 2 });
   const ice = getPlayerView(f.encounter, "runner")
     .servers.find((server) => server.id === "rd")
-    ?.ice.find((card) => card.instanceId === f.ice);
+    ?.ice.find((card) => card.instanceId === publicInstallationOf(f.encounter, f.ice));
+  expect(ice?.definitionId).toBe(1141);
   const quote = sanitizeVisibleEffectiveIceRunQuote(ice?.effectiveRunQuote)!;
   expect(quote.encounterStrength).toBe(2);
   expect(quote.subroutines.map(isVisibleHardEndRunSubroutine)).toEqual([
@@ -159,6 +168,7 @@ it("offers the corp planner the actual zero-credit rez after scored and local di
 
 it("the Corp ambush owner binds RIP Database's mandatory public ICEbreaker choice", () => {
   const { state, breaker, second } = simonGravesSetup(true, 1169);
+  if (!second) throw Error("missing second RIP Database target");
   const access = startRdAccess(state, "r1");
   const input = buildAiDecisionInput(access, "corp", {
     difficulty: "hard",
@@ -179,10 +189,15 @@ it("the Corp ambush owner binds RIP Database's mandatory public ICEbreaker choic
   const selection = result.selectedChoices;
   expect(selection?.choiceId).toBe(access.pendingChoice!.choiceId);
   expect(selection?.selectedOptionIds).toHaveLength(1);
-  const option = access.pendingChoice?.options.find((o) =>
+  const option = input.playerView.pendingChoice?.options.find((o) =>
     Array.isArray(selection?.selectedOptionIds) && selection.selectedOptionIds[0] === o.id,
   );
-  expect([breaker, second]).toContain(option?.value);
+  const targets = [breaker, second].filter(
+    (id) => publicInstallationOf(access, id) === option?.value,
+  );
+  expect(targets).toHaveLength(1);
+  const target = targets[0]!;
+  expect(access.pendingChoice?.options.some((o) => o.value === target)).toBe(true);
   expect(option).toBeDefined();
   if (
     !result.actionId ||
@@ -200,7 +215,8 @@ it("the Corp ambush owner binds RIP Database's mandatory public ICEbreaker choic
   });
   expect(applied.ok).toBe(true);
   if (!applied.ok) throw Error(applied.error.message);
-  expect(cardCounterAmount(applied.state, option.value, "rip")).toBe(1);
+  expect(cardCounterAmount(applied.state, target, "rip")).toBe(1);
+  expect(cardCounterAmount(applied.state, target === breaker ? second : breaker, "rip")).toBe(0);
 });
 
 it("Beagle exposes the Engine's numeric trace limit and tag receipt to native AI", () => {
@@ -208,9 +224,11 @@ it("Beagle exposes the Engine's numeric trace limit and tag receipt to native AI
     first: 2,
     second: { definitionId: 248, counters: 1 },
   });
-  const quote = getPlayerView(f.encounter, "runner")
+  const ice = getPlayerView(f.encounter, "runner")
     .servers.find((s) => s.id === "rd")
-    ?.ice.find((c) => c.instanceId === f.ice)?.effectiveRunQuote;
+    ?.ice.find((c) => c.instanceId === publicInstallationOf(f.encounter, f.ice));
+  expect(ice?.definitionId).toBe(1115);
+  const quote = ice?.effectiveRunQuote;
   expect(
     sanitizeVisibleEffectiveIceRunQuote(quote)?.subroutines[0],
   ).toMatchObject({
@@ -224,9 +242,11 @@ it("Concentric Walls quotes independently identified hard stops to the native AI
     first: 2,
     second: { definitionId: 226, counters: 1 },
   });
-  const quote = getPlayerView(f.encounter, "runner")
+  const ice = getPlayerView(f.encounter, "runner")
     .servers.find((s) => s.id === "rd")
-    ?.ice.find((c) => c.instanceId === f.ice)?.effectiveRunQuote;
+    ?.ice.find((c) => c.instanceId === publicInstallationOf(f.encounter, f.ice));
+  expect(ice?.definitionId).toBe(1117);
+  const quote = ice?.effectiveRunQuote;
   const routines =
     sanitizeVisibleEffectiveIceRunQuote(quote)?.subroutines ?? [];
   expect(routines.map((r) => r.id)).toEqual(["0", "1", "2", "3"]);
@@ -242,9 +262,11 @@ it.each([0, 3, 7])(
   "passes Wall of Electrons' Engine-bound W6 threat (%i RIP) to native AI",
   (total) => {
     const f = observedDoorwayFixture(false, 1144, 248, { first: total });
-    const quote = getPlayerView(f.encounter, "runner")
+    const ice = getPlayerView(f.encounter, "runner")
       .servers.find((s) => s.id === "rd")
-      ?.ice.find((c) => c.instanceId === f.ice)?.effectiveRunQuote;
+      ?.ice.find((c) => c.instanceId === publicInstallationOf(f.encounter, f.ice));
+    expect(ice?.definitionId).toBe(1144);
+    const quote = ice?.effectiveRunQuote;
     const routine = sanitizeVisibleEffectiveIceRunQuote(quote)?.subroutines[0]!;
     expect(routine.randomEndRunSuccesses).toBe(
       Math.max(0, Math.min(6, total - 1)),

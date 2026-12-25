@@ -10,6 +10,7 @@ import {
   cardCounterAmount,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 
 it.each([false, true])(
@@ -35,7 +36,16 @@ it.each([false, true])(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("corp.ambush_and_bluff");
     const pending = access.pendingChoice!;
-    const unmarked = pending.options.find((option) => option.value === f.targets[1])!;
+    const visiblePending = input.playerView.pendingChoice!;
+    expect(visiblePending.choiceId).toBe(pending.choiceId);
+    const unmarked = visiblePending.options.find(
+      (option) => option.value === publicInstallationOf(access, f.targets[1]!),
+    )!;
+    const markedVisible = visiblePending.options.find(
+      (option) => option.value === publicInstallationOf(access, f.targets[0]!),
+    )!;
+    expect(unmarked.id).not.toBe(markedVisible.id);
+    expect(JSON.stringify(visiblePending)).not.toContain(f.targets[1]);
     const marked = pending.options.find((option) => option.value === f.targets[0])!;
     for (const result of [decision, repeated]) {
       expect(result.selectedChoices).toMatchObject({

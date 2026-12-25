@@ -15,6 +15,7 @@ import {
 } from "../../../../../tests/cards/jack-the-ripper/fixture";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 
 it.each(
   [false, true].flatMap((temporary) =>
@@ -176,9 +177,15 @@ it.each([
     });
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    const visibleIce = publicInstallationOf(state, ice);
+    expect(input.playerView.run?.encounteredIce?.instanceId).toBe(visibleIce);
     const breakActions = input.legalActions.filter(
+      (a) => a.type === "break_subroutine" && a.source === breaker && a.payload?.iceId === visibleIce,
+    );
+    const nativeBreaks = getLegalActions(state, "runner").filter(
       (a) => a.type === "break_subroutine" && a.source === breaker && a.payload?.iceId === ice,
     );
+    expect(breakActions.map((a) => a.actionId)).toEqual(nativeBreaks.map((a) => a.actionId));
     const net = breakActions.find((a) => a.payload?.subroutineIndex === 0);
     const core = breakActions.find((a) => a.payload?.subroutineIndex === 1);
     const end = breakActions.find((a) => a.payload?.subroutineIndex === 2);

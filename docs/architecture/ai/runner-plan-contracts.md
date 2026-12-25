@@ -5148,6 +5148,17 @@ verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
 
+Der stärkegebundene Rifle-Wurf verwendet ausschließlich die aktuellen
+öffentlichen Engine-Fakten zu vier Erfolgsseiten und dem Verbrauch der
+eigenen Stealth-Marker; der tatsächliche Wurf bleibt unbekannt. Die bestehende
+Zulassung in `strength-bound-bypass-assessment.ts` wahrt bei höchstens einer
+Handkarte die Reserve gegen möglichen Core-Schaden, obwohl die Engine die
+bezahlbare Aktion weiterhin legal anbietet. Ein gepufferter sichtbarer
+Agenda-Contest verlangt dagegen keinen pauschalen risikofreien Abbruch:
+Ein sicheres End-the-Run ist kein Zugriff. Der reguläre Rifle-Test bindet
+beide Handgrenzen an denselben aktuellen Run-Owner und prüft tatsächliche
+Zahlung, sicheren Verzicht und im Erfolgszweig den nativen Wertungsgewinn.
+
 Eine aktuelle kostenfreie Guthabenreservierung erfüllt keinen verpflichtenden
 Installations-Run. Der vorhandene Run-Owner erkennt diese Abgrenzung nur
 bei vollständig gebundener installierter Quelle, aktuellem No-click-Grant
