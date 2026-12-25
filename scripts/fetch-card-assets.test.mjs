@@ -18,7 +18,10 @@ import { test } from "node:test";
 import { packageCardAssets, bindingsSchema } from "./package-card-assets.mjs";
 import { productionBindingsSchema } from "./lib/card-production-bindings.mjs";
 import { browserDisplayAssetsSource } from "./lib/browser-display-assets.mjs";
-import { fetchCardAssets } from "./fetch-card-assets.mjs";
+import {
+  createPublicAssetReader,
+  fetchCardAssets,
+} from "./fetch-card-assets.mjs";
 import {
   resolveSelection,
   syncCardAssets,
@@ -760,4 +763,88 @@ test("real CLI entry point uses synthetic anonymous transport and only the indep
     ),
   );
   assert.deepEqual(check.errors, []);
+});
+
+// The real CI job had repository HTTP403 without any safe header evidence.
+// Never treat that status alone as a quota diagnosis or retry anonymously.
+test("anonymous metadata HTTP failures report safe quota headers and exact request count without retry or credentials", async () => {
+  for (const { status, remaining, retry, afterRepo } of [
+    { status: 403, remaining: "0", retry: "120", afterRepo: false },
+    { status: 403, remaining: "12", retry: "private-token", afterRepo: true },
+    { status: 429, remaining: undefined, retry: undefined, afterRepo: false },
+  ]) {
+    const calls = [];
+    let cancelled = false;
+    const headers = {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-reset": "1798218013",
+      "x-ratelimit-used": "invalid-private-token",
+      "x-ratelimit-resource": "core",
+      ...(remaining === undefined
+        ? {}
+        : { "x-ratelimit-remaining": remaining }),
+      ...(retry === undefined ? {} : { "retry-after": retry }),
+      "x-unrelated-secret": "private-token",
+    };
+    const reader = createPublicAssetReader(async (url, opts) => {
+      calls.push(url);
+      assert.equal(opts.credentials, "omit");
+      assert.equal(opts.redirect, "manual");
+      assert.equal(opts.method, "GET");
+      assert.ok(
+        !Object.keys(opts.headers).some((key) =>
+          /authorization|cookie/i.test(key),
+        ),
+      );
+      if (afterRepo && calls.length === 1)
+        return Response.json({
+          full_name: repo,
+          private: false,
+          visibility: "public",
+        });
+      return new Response(
+        new ReadableStream({
+          cancel() {
+            cancelled = true;
+          },
+        }),
+        { status, headers },
+      );
+    });
+    const label = afterRepo ? "release" : "repository";
+    const count = afterRepo ? 2 : 1;
+    await assert.rejects(
+      reader.getRelease("assets-game-fixture", "game"),
+      (error) => {
+        assert.match(
+          error.message,
+          new RegExp(
+            `anonymous_http:${label}:${status} metadata_requests=${count}(?: |$)`,
+          ),
+        );
+        assert.match(error.message, /x-ratelimit-limit=60(?: |$)/);
+        assert.match(error.message, /x-ratelimit-reset=1798218013(?: |$)/);
+        assert.match(error.message, /x-ratelimit-resource=core(?: |$)/);
+        if (remaining !== undefined)
+          assert.match(
+            error.message,
+            new RegExp(`x-ratelimit-remaining=${remaining}(?: |$)`),
+          );
+        else assert.doesNotMatch(error.message, /x-ratelimit-remaining=/);
+        if (retry === "120")
+          assert.match(error.message, /retry-after=120(?: |$)/);
+        else assert.doesNotMatch(error.message, /retry-after=/);
+        assert.doesNotMatch(
+          error.message,
+          /private-token|rate_limit_exceeded|authorization|cookie/,
+        );
+        return true;
+      },
+    );
+    assert.deepEqual(
+      calls,
+      afterRepo ? [api, api + "/releases/tags/assets-game-fixture"] : [api],
+    );
+    assert.equal(cancelled, true);
+  }
 });
