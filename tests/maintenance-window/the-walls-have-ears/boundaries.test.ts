@@ -90,11 +90,15 @@ it("binds the private snapshot to the Runner, current choice and done; excludes 
     ).toBe(false);
     expect(hashState(state)).toBe(snapshot);
   }
-  expect(
-    getPlayerView(structuredClone(state), "runner")
-      .pendingChoice?.options.filter((o) => o.card)
-      .map((o) => o.card!.instanceId),
-  ).toEqual(hq);
+  expect(choice.options.filter((o) => o.selectable === false).map((o) => o.value)).toEqual(hq);
+  const review = getPlayerView(structuredClone(state), "runner").pendingChoice!;
+  expect(review.options.filter((o) => o.card).map((o) => [o.value, o.card!.instanceId, o.card!.known, o.card!.definitionId, o.selectable])).toEqual(
+    hq.map((id, index) => {
+      const slot = `inspection-${index + 1}`;
+      return [slot, slot, true, state.cardInstances[id]!.definitionId, false];
+    }),
+  );
+  for (const id of hq) expect(JSON.stringify(review)).not.toContain(id);
   expect(
     getPlayerView(structuredClone(state), "corp").pendingChoice,
   ).toBeUndefined();
