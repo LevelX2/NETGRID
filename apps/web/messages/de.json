@@ -1194,6 +1194,7 @@
   },
   "Games": {
     "public": {
+      "recoveryUnavailable": "Diese Partie konnte nicht wiederhergestellt werden. Ihr Spielstand bleibt gespeichert; der Serverbetreiber muss den Speicherfehler prüfen.",
       "title": "Öffentliche Spiele",
       "subtitle": "Offene, laufende und abgeschlossene Spiele",
       "refresh": "Aktualisieren",
@@ -3518,6 +3519,8 @@
     "localDeckSaveFailed": "Deck konnte nicht in der lokalen Datei-Deckbibliothek gespeichert werden.",
     "publicGamesLoadFailed": "Öffentliche Spiele konnten nicht geladen werden.",
     "recentGamesLoadFailed": "Meine Spiele konnten nicht geladen werden.",
+    "activeGamesLoadFailed": "Laufende und gespeicherte Partien konnten nicht geladen werden. Bitte erneut aktualisieren.",
+    "recentGameResultsLoadFailed": "Abgeschlossene Ergebnisse konnten nicht geladen werden. Bitte erneut aktualisieren.",
     "randomStandardDeck": "Zufälliges Standard-Deck",
     "participantA": "Teilnehmer A",
     "participantB": "Teilnehmer B",
