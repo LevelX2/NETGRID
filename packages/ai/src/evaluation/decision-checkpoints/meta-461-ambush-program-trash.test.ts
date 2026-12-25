@@ -20,16 +20,22 @@ it.each([
   [444, 710],
   [464, 711],
 ])("owns the native program-trash choice against ICE %s", (ice, expected) => {
-  const { input, installed } = nativeFixture({ ice });
+  const { input, installed, state } = nativeFixture({ ice });
   const target = installed.find(
     (card) => card.definitionId === expected,
   )!.instanceId;
+  const targetRef = state.cardInstances[target]?.publicInstallation;
+  expect(targetRef).toMatch(/^installed-position-v2:\d+$/);
+  expect(input.playerView.opponent.rig?.find(c => c.instanceId === targetRef)).toMatchObject({
+    definitionId: expected,
+  });
+  expect(JSON.stringify({view: input.playerView, offers: input.legalActions})).not.toContain(`"${target}"`);
   const decision = chooseAiAction(input);
   expect(decision.actionId).toBe(input.legalActions[0]!.actionId);
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.selectedChoices).toEqual({
     choiceId: input.playerView.pendingChoice!.choiceId,
-    selectedOptionIds: [`target_${target}`],
+    selectedOptionIds: [`target_${targetRef}`],
   });
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   const executor = portfolio.instances.find(
@@ -82,7 +88,7 @@ it.each(["source", "server", "target", "cardinality"])(
   },
 );
 it("binds every required target once when two programs must be trashed", () => {
-  const { input, state } = nativeFixture({ trashCount: 2 });
+  const { input, state, installed } = nativeFixture({ trashCount: 2 });
   const choice = input.playerView.pendingChoice!;
   const decision = chooseAiAction(input);
   const selected = decision.selectedChoices?.selectedOptionIds;
@@ -94,13 +100,29 @@ it("binds every required target once when two programs must be trashed", () => {
   expect(selected.every((id) => choice.options.some((o) => o.id === id))).toBe(
     true,
   );
+  const selectedPhysicalIds = selected.map((id) => {
+    const option = choice.options.find((o) => o.id === id);
+    if (!option) throw Error("Missing selected option");
+    const targets = installed.filter(card =>
+      state.cardInstances[card.instanceId]?.publicInstallation === option.value);
+    expect(targets).toHaveLength(1);
+    expect(input.playerView.opponent.rig?.find(card => card.instanceId === option.value))
+      .toMatchObject({ definitionId: targets[0]!.definitionId });
+    expect(JSON.stringify({view: input.playerView, offers: input.legalActions}))
+      .not.toContain(`"${targets[0]!.instanceId}"`);
+    return targets[0]!.instanceId;
+  });
+  expect(new Set(selectedPhysicalIds).size).toBe(2);
   const after = declineProgramProtection(
     apply(state, input.legalActions[0]!, decision.selectedChoices),
   );
-  for (const id of selected)
-    expect(after.runner.heap).toContain(
-      choice.options.find((o) => o.id === id)!.value,
-    );
+  for (const id of selectedPhysicalIds) {
+    expect(after.runner.heap).toContain(id);
+    expect(after.runner.rig.programs).not.toContain(id);
+  }
+  for (const { instanceId } of installed)
+    if (!selectedPhysicalIds.includes(instanceId))
+      expect(after.runner.rig.programs).toContain(instanceId);
   const replay = replayEvents(
     state,
     after.eventLog.slice(state.eventLog.length),

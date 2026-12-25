@@ -384,12 +384,39 @@ it("quotes a hypothetical pumped resolved breaker without mutating its current p
   expect(boon).toEqual(before);
 });
 it("executes the native G32 pump, break and remaining run through the current Engine", () => {
-  const { cp, input } = native("g32d305");
+  const cp = load("g32d305");
+  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   let state = load("g32d305", "engine-state") as GameState;
   expect(hashGameState(state)).toBe(cp.stateHash);
-  const first = decide(input);
-  state = apply(state, "runner", first.d.actionId!, first.d.selectedChoices);
+  const nativeShockId = state.run?.encounteredIceId;
+  if (!nativeShockId) throw Error("Missing native Shock encounter");
+  expect(state.cardInstances[nativeShockId]).toMatchObject({ definitionId: 480 });
+  const input = buildAiDecisionInput(state, "runner", {
+    difficulty: cp.input.difficulty,
+    profileId: cp.input.profileId,
+    decisionId: cp.input.decisionId,
+    actionNumber: cp.input.actionNumber,
+    ownDeckSnapshot: cp.input.ownDeckSnapshot,
+  });
+  resetResidentPlanPortfolioMemory();
+  restoreAiRuntimeCheckpoint(input, cp.input.ownDeckSnapshot.deckSnapshotId, cp.runtime);
   const shock = input.playerView.run!.encounteredIce!;
+  const boon = input.playerView.own.rig!.find(c => c.definitionId === 214)!;
+  expect(shock).toMatchObject({ definitionId: 480, strength: 3 });
+  expect(shock.instanceId).toMatch(/^installed-position-v2:\d+$/);
+  expect(shock.instanceId).not.toBe(nativeShockId);
+  expect(boon).toMatchObject({ definitionId: 214, strength: 2 });
+  const first = decide(input);
+  expect(first.pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+  expect(first.legal).toMatchObject({
+    type: "pump_breaker", source: boon.instanceId, costs: [{credits: 1}],
+    payload: {breakerId: boon.instanceId, iceId: shock.instanceId, pumpStrengthAmount: 1},
+  });
+  // Apply the actual currently offered public action, not the pre-reference
+  // identifier from the immutable historic decision input.
+  expect(JSON.stringify({ view: input.playerView, offers: input.legalActions, eventTail: input.eventTail })).not.toContain(`"${nativeShockId}"`);
+  state = apply(state, "runner", first.d.actionId!, first.d.selectedChoices);
+  expect(state.cardInstances[nativeShockId]?.publicInstallation).toBe(shock.instanceId);
   const boosted = getPlayerView(state, "runner").own.rig!.find(
     (card) => card.instanceId === first.legal.source,
   )!;

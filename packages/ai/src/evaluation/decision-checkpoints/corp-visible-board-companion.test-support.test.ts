@@ -107,11 +107,16 @@ it.each([6, 11])(
       discardCount: captured.playerView.opponent.discardCount,
       agendaPoints: captured.playerView.opponent.agendaPoints,
     });
-    expect(
-      input.playerView.opponent.discardCards?.map((card) => card.instanceId),
-    ).toEqual(
-      captured.playerView.opponent.discardCards?.map((card) => card.instanceId),
-    );
+    const observedHeap = captured.playerView.opponent.discardCards;
+    if (!observedHeap) throw Error("Missing observed public heap");
+    expect(state.runner.heap).toEqual(observedHeap.map(card => card.instanceId));
+    expect(input.playerView.opponent.discardCards?.map(card => ({
+      instanceId: card.instanceId, definitionId: card.definitionId, known: card.known,
+    }))).toEqual(observedHeap.map((card, index) => ({
+      instanceId: `heap-${index + 1}`, definitionId: card.definitionId, known: true,
+    })));
+    for (const card of observedHeap)
+      expect(JSON.stringify({view: input.playerView, offers: input.legalActions})).not.toContain(`"${card.instanceId}"`);
     const action = input.legalActions.find(
       (action) => action.actionId === "cc.c2ol.rd.c2ol.1",
     )!;

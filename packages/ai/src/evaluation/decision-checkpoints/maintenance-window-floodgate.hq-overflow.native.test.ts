@@ -78,7 +78,25 @@ it("uses a current installation to reduce HQ without claiming unknown future pro
   });
   expect(input.playerView.own.maxHandSize).toBe(5);
   for (const action of current) {
-    expect(getLegalActions(state, "corp")).toContainEqual(action);
+    const nativeAction = getLegalActions(state, "corp").find(
+      (offer) => offer.actionId === action.actionId,
+    );
+    expect(nativeAction).toMatchObject({
+      type: "install_card",
+      source: "c3va",
+      side: "corp",
+      expiresAtStateVersion: state.stateVersion,
+      costs: [{ clicks: 1 }],
+      payload: { serverId: action.payload!.serverId, placement: "root" },
+    });
+    expect(action).toMatchObject({
+      type: nativeAction!.type,
+      source: nativeAction!.source,
+      side: nativeAction!.side,
+      expiresAtStateVersion: state.stateVersion,
+      costs: nativeAction!.costs,
+      payload: { serverId: nativeAction!.payload!.serverId, placement: "root" },
+    });
     expect(action.corpMaintenancePreparationQuote).toMatchObject({
       projectionScope: "conditional_access_prices_and_static_entry_facts",
       entryStatus: "not_evaluated",

@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -48,7 +49,23 @@ function replayInput() {
   let state = createGame(fixture.config);
   expect(hashState(state)).toBe(hashState(createGame(fixture.config)));
   for (const [index, action] of fixture.actions.entries()) {
-    state = applyDeterministicEngineStep(state, action);
+    // Exact stored encounter/access migrations; never select a replacement
+    // action merely because the historical ID is no longer legal.
+    let actionId = action.actionId;
+    if ((index === 30 && actionId === "rj.c1jt.c1jt.c1jt.c2s5.329") ||
+        (index === 31 && actionId === "r3.c1jt.c1jt.c1jt.c2s5.0.0.328")) {
+      expect(state.run!.encounteredIceId).toBe("c2s5");
+      actionId = actionId.replace(".c2s5.", `.${publicInstallationOf(state, "c2s5")}.`);
+    }
+    if (index === 42 && actionId === "r3.c1jt.c1jt.c1jt.c2tj.0.0.328") {
+      expect(state.run!.encounteredIceId).toBe("c2tj");
+      actionId = actionId.replace(".c2tj.", `.${publicInstallationOf(state, "c2tj")}.`);
+    }
+    if (index === 46 && actionId === "rv.c3l1.0") {
+      expect(state.run!.accessedCardId).toBe("c3l1");
+      actionId = "rv.current-access.0";
+    }
+    state = applyDeterministicEngineStep(state, { ...action, actionId });
     if (index === 1) applyPostSetupDeckOrder(state, fixture.setupArrangement);
   }
   const playerView = getPlayerView(state, "runner");

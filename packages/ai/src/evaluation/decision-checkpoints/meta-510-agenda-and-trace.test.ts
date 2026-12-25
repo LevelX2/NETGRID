@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -328,10 +329,21 @@ it.each([
     if (!held) throw Error("Missing held agenda in HQ");
     for (const row of loadRecord(key).steps) {
       expect(row.targets).toBeUndefined();
+      expect(state.stateVersion).toBe(row.before.stateVersion);
+      let actionId = row.actionId;
+      // Exact historical target migrations; keep the two authored controls.
+      if (state.stateVersion === 348 && row.actionId === "r3.c1ep.c1ep.c1ep.c2xa.0.0.294") {
+        expect(state.run!.encounteredIceId).toBe("c2xa");
+        actionId = row.actionId.replace(".c2xa.", `.${publicInstallationOf(state, "c2xa")}.`);
+      }
+      if (state.stateVersion === 362 && row.actionId === "rt.c2hp") {
+        expect(state.run!.accessedCardId).toBe("c2hp");
+        actionId = "rt.current-access";
+      }
       const request = {
         matchId: state.matchId,
         side: row.side,
-        actionId: row.actionId,
+        actionId,
         clientKnownStateVersion: state.stateVersion,
         ...(row.selectedChoices
           ? { selectedChoices: row.selectedChoices }
