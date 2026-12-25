@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   choose,
@@ -49,7 +50,10 @@ it.each(
     expect(end.runner.rig.hardware).not.toContain(f.second);
     const view = getPlayerView(end, side);
     const cards = (side === "runner" ? view.own.rig : view.opponent.rig) ?? [];
-    const host = cards.find((c) => c.instanceId === f.source)!;
+    expect(end.runner.rig.hardware).toContain(f.source);
+    const hostRef =
+      side === "runner" ? f.source : publicInstallationOf(end, f.source);
+    const host = cards.find((c) => c.instanceId === hostRef)!;
     expect(host.deckHost).toMatchObject({
       capacity: 2,
       activeDeckCount: 1,

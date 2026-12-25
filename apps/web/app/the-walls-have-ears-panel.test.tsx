@@ -51,7 +51,31 @@ it.each(["de", "en", "fr"] as const)(
     expect(opened.run?.breach).toBeUndefined();
     expect(accepted.pendingChoice?.sourceCardInstanceId).toBe("walls_0");
     expect(accepted.run?.breach).toBeUndefined();
-    expect(getPlayerView(accepted,"runner").pendingChoice?.options.filter((o) => o.card).map((o) => o.card!.instanceId).sort()).toEqual(opened.corp.hq.slice().sort());
+    const nativeInspected = accepted.pendingChoice!.options.filter(
+      (o) => o.id !== "done",
+    );
+    const nativeIds = nativeInspected.map((o) => {
+      if (typeof o.value !== "string") throw Error("Inspection card missing");
+      return o.value;
+    });
+    expect([...nativeIds].sort()).toEqual(
+      opened.corp.hq.slice().sort(),
+    );
+    const choice = getPlayerView(accepted, "runner").pendingChoice!;
+    const inspected = choice.options.filter((o) => o.card);
+    expect(
+      inspected.map((o) => ({
+        ref: o.card!.instanceId,
+        definition: o.card!.definitionId,
+      })),
+    ).toEqual(
+      nativeIds.map((id, index) => ({
+        ref: `inspection-${index + 1}`,
+        definition: accepted.cardInstances[id]!.definitionId,
+      })),
+    );
+    for (const id of opened.corp.hq)
+      expect(JSON.stringify(choice)).not.toContain(id);
     expect(getPlayerView(accepted,"corp").pendingChoice).toBeUndefined();
     expect(completed.run).toBeUndefined();
     expect(completed.corp.hq).toEqual(opened.corp.hq);
