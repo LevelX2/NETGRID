@@ -59,12 +59,18 @@ export function captureDeckVersions(
 export function measureStoredGame(
   record: StoredMatch,
   storage: Pick<SqliteMatchStorage, "performanceFrames">,
+  interruptionReason?: "maintenance_cleanup",
 ) {
   const { match, gameState: state, resultSnapshot: result } = record;
+  const interruptedByCleanup =
+    match.status === "active" && interruptionReason === "maintenance_cleanup";
   if (
     !state ||
     (state.stateVersion === 0 && !result) ||
-    !["finished", "forfeited", "abandoned", "cancelled"].includes(match.status)
+    (!interruptedByCleanup &&
+      !["finished", "forfeited", "abandoned", "cancelled"].includes(
+        match.status,
+      ))
   )
     return;
   if ((match.status === "finished" || match.status === "forfeited") && !result)
@@ -121,7 +127,9 @@ export function measureStoredGame(
         match.status === "finished"
           ? "finished"
           : "interrupted",
-      reason: result?.reason ?? match.status,
+      reason: interruptedByCleanup
+        ? "maintenance_cleanup"
+        : (result?.reason ?? match.status),
       winner: result?.winner ?? null,
       points: {
         runner: result?.runner.agendaPoints ?? statePoints("runner"),
@@ -235,8 +243,9 @@ export function saveMeasurement(
   record: StoredMatch,
   target: MatchPerformanceTarget,
   versions?: ReturnType<typeof captureDeckVersions>,
+  interruptionReason?: "maintenance_cleanup",
 ) {
-  const game = measureStoredGame(record, storage);
+  const game = measureStoredGame(record, storage, interruptionReason);
   if (!game) throw Error("performance_not_terminal");
   if (versions)
     for (const side of sides) {

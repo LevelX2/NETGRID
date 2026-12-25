@@ -888,6 +888,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     matchId: string,
     target: MatchPerformanceTarget,
     explicitRevision?: string,
+    interruptionReason?: "maintenance_cleanup",
   ) {
     if (resolve(target.path) === this.dbPath)
       throw Error("performance_source_equals_target");
@@ -966,6 +967,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           : {}),
       },
       versions,
+      interruptionReason,
     );
   }
 
@@ -4707,7 +4709,12 @@ export class SqliteMatchStorage implements MultiplayerStorage {
             row.status === "forfeited")
         ) {
           if (!this.performanceTarget) throw Error("performance_target_unavailable");
-          this.reconcilePerformance(matchId, this.performanceTarget);
+          this.reconcilePerformance(
+            matchId,
+            this.performanceTarget,
+            undefined,
+            row.status === "active" ? "maintenance_cleanup" : undefined,
+          );
         }
         const result = statement.run(matchId) as { changes?: number | bigint };
         deleted += Number(result.changes ?? 0);

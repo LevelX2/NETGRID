@@ -260,6 +260,16 @@ auch gegenüber kooperativ laufenden KI-Batches. Sie wartet deren laufenden
 geändert hat: die Vorschau erneut laden und den aktuellen Zuschnitt prüfen.
 Die vorhandene Vorschau wird nicht still an die neue Lage angepasst.
 
+Bei aktivierter Deckmessung sichert die bestätigte manuelle Löschung eines
+bereits begonnenen aktiven Spiels dessen bisherigen Verlauf als
+`interrupted` mit Grund `maintenance_cleanup`. Der Spielzustand und das
+Ergebnis werden dafür nicht umgeschrieben. Diese Beobachtung zählt nicht
+zur Deckwertung. Journal, Endhash, Deckbindung und gespeicherter Code-Stand
+werden vor der Löschung weiterhin geprüft. Schlägt die Messung eines
+ausgewählten Spiels fehl, bleibt die gesamte Auswahl in der Spiel-Datenbank
+erhalten. Außerhalb dieses ausdrücklich bestätigten Löschpfads werden aktive
+Spiele weiterhin nicht als abgeschlossene Messung gespeichert.
+
 ## Betriebsprüfung
 
 1. Ohne Passwortdatei liefert Maintenance nur `maintenance_auth_uninitialized`.
