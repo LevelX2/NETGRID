@@ -12,6 +12,11 @@ Der Export bezieht den Programmstand aus dem aktuellen Commit und
 benötigt die vollständige lokale Git-Historie für die Buildnummer.
 Änderungen vor dem Export prüfen und im Arbeitszweig committen. Unter
 PowerShell ab 7.4 die Binärausgabe direkt in eine neue Datei umleiten.
+Git muss `--attr-source` unterstützen. Der Export bindet die Attributregeln
+an denselben Commit und vermeidet den vollständigen Attribute-Index von
+`git archive`, der in Partial Clones auch ausgeschlossene Bildblobs laden
+kann. Die Promisor-/Filterkonfiguration bleibt unverändert. Nur ausgewählte
+Quellen werden benötigt; ein vollständiger Bildcheckout ist nicht nötig.
 
 ```powershell
 node --test scripts/linux/runtime.test.mjs
@@ -49,6 +54,10 @@ gebaut. Das Softwarearchiv enthält denselben Textindex unter
 `game-assets/<indexName>` und bindet seinen SHA, seine Bytezahl, Bildbasis,
 Releasekennung und Bindungszahl in `build.json.gameAssets`. Protokoll 3
 verhindert eine Aktivierung dieser Software ohne die neue Bildprüfung.
+Das deutsche `data/card-assets/localized/de/cards.de.json` ist ein
+ausdrücklicher Quell-Build-Input, obwohl die Produktklassifikation es nur
+über ein Muster erfasst. Der Export übernimmt diese einzelne JSON-Datei,
+keine benachbarten Bilder oder Illustrationsquellen.
 Git-Historie, Datenbanken, Spielprotokolle, persönliche Bilder und
 Zugangsdaten bleiben auf dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
 Der Release-Kartenindex und die Release-Deckdaten ersetzen die

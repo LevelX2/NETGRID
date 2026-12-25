@@ -309,6 +309,29 @@ test("local text index is offline/fixed and wrong identity, body, release or ext
 test("actual Linux source export carries all index tools and the extracted source can prepare its exact text index", async (t) => {
   const f = fixture(t);
   const real = path.resolve(import.meta.dirname, "../..");
+  // Keep the real product classification: DE metadata is covered by a
+  // pattern, not an explicit path. An explicit-only fixture hid its omission.
+  const policy = JSON.parse(
+    readFileSync(
+      path.join(real, "scripts/release-product-boundary.json"),
+      "utf8",
+    ),
+  );
+  const optional = policy.classifications.find(
+    ({ id }) => id === "product_optional",
+  );
+  assert.ok(
+    !optional.paths.includes("data/card-assets/localized/de/cards.de.json"),
+  );
+  optional.paths.push(f.bindings[0].sourcePath); // synthetic system identity only
+  f.json("scripts/release-product-boundary.json", policy);
+  for (const { id, paths } of policy.classifications) {
+    if (!["product_runtime", "product_optional"].includes(id)) continue;
+    for (const name of paths) {
+      if (name.endsWith(".json") && !existsSync(path.join(f.root, name)))
+        f.json(name, {});
+    }
+  }
   const shared = [
     "scripts/linux/export.mjs",
     "scripts/linux/prepare-game-index.mjs",
@@ -363,6 +386,9 @@ test("actual Linux source export carries all index tools and the extracted sourc
     "apps/web/app/ignored.test.ts",
   ])
     f.put(name, "not exported");
+  f.put(".gitattributes", "apps/web/public/commit-ignored.txt export-ignore\n");
+  f.put("apps/web/public/commit-ignored.txt", "committed exclusion");
+  f.put("excluded-image.webp", "excluded promisor blob");
   const git = (...args) =>
     execFileSync("git", args, { cwd: f.root, stdio: "ignore" });
   git("init", "-q");
@@ -376,6 +402,8 @@ test("actual Linux source export carries all index tools and the extracted sourc
     "-qm",
     "fixture",
   );
+  // Local attributes must not be able to change a commit-bound source export.
+  f.put(".gitattributes", "* export-ignore\n");
   const archive = execFileSync(process.execPath, ["scripts/linux/export.mjs"], {
     cwd: f.root,
     encoding: "buffer",
@@ -389,6 +417,68 @@ test("actual Linux source export carries all index tools and the extracted sourc
   for (const name of shared)
     assert.ok(existsSync(path.join(extracted, name)), name);
   assert.ok(existsSync(path.join(extracted, "apps/web/public/sample.txt")));
+  assert.ok(
+    !existsSync(path.join(extracted, "apps/web/public/commit-ignored.txt")),
+  );
+  assert.deepEqual(
+    readFileSync(
+      path.join(extracted, "data/card-assets/localized/de/cards.de.json"),
+    ),
+    readFileSync(
+      path.join(f.root, "data/card-assets/localized/de/cards.de.json"),
+    ),
+  );
+  await t.test(
+    "partial clone exports only selected blobs with committed attributes",
+    () => {
+      git("config", "uploadpack.allowFilter", "true");
+      const partial = path.join(f.parent, "partial");
+      execFileSync("git", [
+        "clone",
+        "--quiet",
+        "--filter=blob:none",
+        "--no-checkout",
+        pathToFileURL(f.root).href,
+        partial,
+      ]);
+      const run = (...args) =>
+        execFileSync("git", args, { cwd: partial, encoding: "utf8" });
+      const excluded = run("rev-parse", "HEAD:excluded-image.webp").trim();
+      const missing = () =>
+        execFileSync("git", ["cat-file", "--batch-check"], {
+          cwd: partial,
+          encoding: "utf8",
+          input: excluded + "\n",
+          env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
+        }).trim();
+      assert.equal(missing(), excluded + " missing");
+      for (const name of ["scripts/linux/export.mjs"]) {
+        const file = path.join(partial, name);
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, run("show", "HEAD:" + name));
+      }
+      // This would exclude everything if the exporter read worktree attributes.
+      writeFileSync(path.join(partial, ".gitattributes"), "* export-ignore\n");
+      const partialArchive = execFileSync(
+        process.execPath,
+        ["scripts/linux/export.mjs"],
+        {
+          cwd: partial,
+          maxBuffer: 10 * 1024 * 1024,
+        },
+      );
+      assert.deepEqual(partialArchive, archive);
+      assert.equal(missing(), excluded + " missing");
+      assert.equal(
+        run("config", "--get", "remote.origin.promisor").trim(),
+        "true",
+      );
+      assert.equal(
+        run("config", "--get", "remote.origin.partialclonefilter").trim(),
+        "blob:none",
+      );
+    },
+  );
   assert.ok(
     existsSync(
       path.join(extracted, "data/card-assets/delivery-selection.json"),
