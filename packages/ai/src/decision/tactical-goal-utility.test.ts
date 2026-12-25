@@ -1,3 +1,4 @@
+import { assertSemanticObjectSideSafe } from "../diagnostics/semantic-redaction";
 import { describe, expect, it } from "vitest";
 import type { TacticalGoalLike } from "./semantic-decision-frame";
 import { synthesizeDoctrineTacticalGoals } from "./doctrine-goal-synthesis";
@@ -37,6 +38,10 @@ describe("TacticalGoalUtility", () => {
       }),
     );
 
+    assertSemanticObjectSideSafe(utility, "TacticalGoalUtility");
+    expect(utility.requiredActionSignals).not.toContainEqual(
+      expect.stringMatching(/^actionId:/),
+    );
     expect(utility.family).toBe("coverage");
     expect(utility.urgency).toBe("critical");
     expect(utility.blockers).toContain(
@@ -174,17 +179,18 @@ describe("TacticalGoalUtility", () => {
     ).toBe("setup");
   });
 
-  it("rejects hidden-info markers in utility evidence", () => {
+  it("detects hidden-info markers when auditing utility evidence", () => {
+    const utility = normalizeTacticalGoalUtility(
+      goal({
+        goalId: "runner.survive",
+        family: "risk_control",
+        priority: 100,
+        urgency: "critical",
+        evidence: ["fullGameState:opponent_hand"],
+      }),
+    );
     expect(() =>
-      normalizeTacticalGoalUtility(
-        goal({
-          goalId: "runner.survive",
-          family: "risk_control",
-          priority: 100,
-          urgency: "critical",
-          evidence: ["fullGameState:opponent_hand"],
-        }),
-      ),
+      assertSemanticObjectSideSafe(utility, "TacticalGoalUtility"),
     ).toThrow(/forbidden hidden-info marker/);
   });
 

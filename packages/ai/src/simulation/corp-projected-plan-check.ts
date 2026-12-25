@@ -28,7 +28,6 @@ import { reviewIceLayer, centralCover } from "../corp/defense/ice-layer-review";
 import type { CorpPlanDomain } from "../plans/corp-tactical-plan-contracts";
 import type { PlanCheck } from "../plans/corp-position-search";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
-import { assertAiInputIsSideSafe } from "./side-safe-input";
 
 function exact(
   actions: readonly LegalAction[],
@@ -45,7 +44,7 @@ function project(state: GameState, actionId: string) {
     side: "corp",
     clientKnownStateVersion: state.stateVersion,
     actionId,
-  });
+  }, { publicEventsMode: "latest" });
   if (
     !result.ok ||
     result.state.timingPoint !== "corp_action.main" ||
@@ -78,8 +77,6 @@ export function projectedCorpInput(
     difficulty: current.difficulty,
     ownDeckSnapshot: deck,
   });
-  if (!assertAiInputIsSideSafe(input))
-    throw Error("corp_projection:unsafe_input");
   return input;
 }
 

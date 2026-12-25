@@ -152,10 +152,8 @@ import { selectResidentPlanPortfolioExecutor } from "../plans/resident-plan-port
 import { createCorpCorePlanModules } from "../plans/corp-core-plan-modules";
 import { createCorpTacticalPlanModules } from "../plans/corp-tactical-plan-modules";
 import { createTurnCompletionPlanModule } from "../plans/turn-completion-plan-module";
-import { assertCorpTurnPlanningModuleRegistry } from "../plans/corp-turn-planning-coverage";
 import { createRunnerCorePlanModules } from "../plans/runner-core-plan-modules";
 import { createRunnerTacticalPlanModules } from "../plans/runner-tactical-plan-modules";
-import { assertRunnerTurnPlanningModuleRegistry } from "../plans/runner-turn-planning-coverage";
 import { rememberStrategicIntentState } from "../strategic-intent-memory";
 export type { PlanFirstLiveDependencies } from "./plan-first/contracts";
 export { runnerActionDispositions } from "./plan-first/runner-dispositions";
@@ -956,27 +954,19 @@ function applyTurnPlannerCutoverSelection(
 }
 
 function currentCorpPlanModules() {
-  const modules = [
+  return [
     ...createCorpCorePlanModules(),
     ...createCorpTacticalPlanModules(),
     createTurnCompletionPlanModule("corp"),
   ];
-  assertCorpTurnPlanningModuleRegistry(
-    modules.map((module) => module.moduleId),
-  );
-  return modules;
 }
 
 function currentRunnerPlanModules() {
-  const modules = [
+  return [
     ...createRunnerCorePlanModules(),
     ...createRunnerTacticalPlanModules(),
     createTurnCompletionPlanModule("runner"),
   ];
-  assertRunnerTurnPlanningModuleRegistry(
-    modules.map((module) => module.moduleId),
-  );
-  return modules;
 }
 
 function rememberCurrentStrategicIntent(

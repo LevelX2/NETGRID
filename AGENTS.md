@@ -219,6 +219,11 @@ nicht zum Spielprotokoll. Die Regeln für Veröffentlichungen gelten weiter.
   eine konkrete Begründung. Benenne das verbleibende Risiko, die sinnvolle
   Reaktion im laufenden Betrieb und den Aufwand pro Ausführung. Beachte
   dabei besonders häufige Aufrufe in Spielaktionen und KI-Simulationen.
+- Die zuständige Funktion prüft die Voraussetzungen einer Zustandsänderung
+  vor dem Schreiben und hält die betroffenen Daten konsistent. Die Engine
+  führt nach Aktionen, auch in Simulation und Replay, keine pauschale
+  Gesamtprüfung des Spielzustands durch. `validateGameState` bleibt für
+  gezielte Tests, Diagnosen und die Prüfung importierter Zustände verfügbar.
 - Eingaben, Berechtigungen und Spielregeln weiterhin zur Laufzeit prüfen.
   Die Engine erzeugt für jeden Empfänger ausschließlich die zulässige Sicht.
   Verbindliche Sicherheits- und Konsistenzprüfungen bleiben bestehen.

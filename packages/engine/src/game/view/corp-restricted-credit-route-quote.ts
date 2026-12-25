@@ -62,7 +62,7 @@ export function quoteCorpRestrictedCreditRoute(
     actionId: payout.actionId,
     clientKnownStateVersion: state.stateVersion,
     idempotencyKey: `restricted-credit-quote:${state.stateVersion}:${payout.actionId}`,
-  });
+  }, { publicEventsMode: "latest" });
   if (!funded.ok)
     return { status: "failed", reason: "legal_payout_execution_failed" };
   let projected = funded.state;
@@ -110,7 +110,7 @@ export function quoteCorpRestrictedCreditRoute(
       side: "corp",
       actionId: nextPayout.actionId,
       clientKnownStateVersion: projected.stateVersion,
-    });
+    }, { publicEventsMode: "latest" });
     if (!next.ok)
       return { status: "failed", reason: "legal_payout_execution_failed" };
     if (

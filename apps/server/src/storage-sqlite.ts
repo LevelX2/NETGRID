@@ -31,6 +31,7 @@ import { hashState } from "@netgrid/engine";
 import { hasHumanAiRegularAction, humanAiPlayerSide } from "./human-ai-interruption";
 import {
   isCardDefinitionId,
+  isRandomCursor,
   isRandomHistory,
   type RandomPurpose,
   type RandomDomain,
@@ -6022,13 +6023,17 @@ function gameStateForStorage(
     aiTurnPlanRandomDrawRecords,
     ...stateFields
   } = state;
-  assertStoredRandomDraws(randomDrawRecords, state.randomCounter, "engine");
-  if (aiTurnPlanRandomDrawRecords !== undefined || state.aiTurnPlanRandomCounter !== undefined)
-    assertStoredRandomDraws(
-      aiTurnPlanRandomDrawRecords === undefined ? [] : aiTurnPlanRandomDrawRecords,
+  if (!isRandomCursor(state.randomCounter, randomDrawRecords, "engine"))
+    throw invalidStoredGameState("Das SQLite-Zufallsprotokoll ist ungültig.");
+  if (
+    (aiTurnPlanRandomDrawRecords !== undefined || state.aiTurnPlanRandomCounter !== undefined) &&
+    !isRandomCursor(
       state.aiTurnPlanRandomCounter === undefined ? 0 : state.aiTurnPlanRandomCounter,
+      aiTurnPlanRandomDrawRecords === undefined ? [] : aiTurnPlanRandomDrawRecords,
       "ai_turn_plan_selection",
-    );
+    )
+  )
+    throw invalidStoredGameState("Das SQLite-KI-Zufallsprotokoll ist ungültig.");
   const cardEntries = Object.entries(cardInstances);
   const cardPositions = new Map(
     cardEntries.map(([instanceId], index) => [instanceId, index + 1]),

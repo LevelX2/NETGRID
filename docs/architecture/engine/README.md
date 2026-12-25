@@ -50,6 +50,49 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
   Pools anderer Forts sowie Corp- und spielweite Pools bleiben erhalten.
   Das aktuell angegriffene Fort bleibt bis zum regulären Run-Cleanup bestehen.
 
+## Zustandsprüfung nach einer Aktion
+
+[applyLegalAction](../../../packages/engine/src/game/apply-action.ts) führt
+die erlaubte Aktion auf einer Arbeitskopie aus. Lehnt eine zuständige
+Funktion die Änderung ab, bleibt der Ausgangszustand erhalten. Dasselbe
+gilt bei Projektionen und beim Nachspielen von Aktionen.
+
+- Die Engine prüft Angebot, Seite, Zustandsversion und Auswahl vor der
+  Ausführung. Die Zahlungsfunktionen und Markerbuchungen prüfen die
+  verfügbaren Bestände beim Abbuchen.
+- Zonenwechsel und Hosting pflegen die betroffenen Karten und Verknüpfungen.
+  Die Regelprüfung für Unique und die Auflösung von Speichermangel bleiben
+  eigene Schritte der Aktion. Eine vorübergehende Überschreitung kann eine
+  Auswahl zum Entfernen von Programmen erfordern.
+- Für Engine und KI gelten die [Regeln für Zufallsnachweise](#zufallsnachweise).
+
+[validateGameState](../../../packages/engine/src/game/validation.ts) dient
+gezielten Tests, Diagnosen und der Prüfung von Snapshots beim lokalen
+Diagnoseimport. Es gibt keine vollständige Nachprüfung jeder Aktion.
+Ein Fehler, der die lokale Regelprüfung umgeht, kann daher erst bei einem
+Test oder Audit auffallen. Ein übereinstimmender Replay-Hash belegt die
+Reproduzierbarkeit der Ausführung, nicht die Korrektheit jeder Spielregel.
+
+### Kosten der früheren Gesamtprüfung
+
+Lokale Messung mit Node 24.22.3 auf einem i5-14500. Jeweils die ersten 48
+Entscheidungen mit dem Seed und den Aufrufen aus
+[dem KI-Sichttest](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
+ohne dessen Variantenvergleiche, mit Standarddecks aus dem Katalog 1.0.0.
+Zeitmessung direkt in der Prüffunktion, inklusive interner Projektionen.
+Mediane aus drei warmen Durchläufen und 29 warmen Replays, getrennt je Spalte.
+
+| Corp / Runner | Aufrufe je KI-Folge | Prüfzeit / Gesamtzeit KI | Prüfzeit / Gesamtzeit Replay |
+| --- | ---: | ---: | ---: |
+| Express Shutdown / Bit-Denial Lock | 323 | 30,0 / 1.705 ms | 3,2 / 69,9 ms |
+| Cheap Bag of Tricks / Blink Pressure Rig | 334 | 29,0 / 1.787 ms | 3,4 / 78,7 ms |
+
+Die Messung erfasst zwei Eröffnungen mit 92 bzw. 105 Karteninstanzen.
+Sie belegt keinen entsprechenden Zeitgewinn beim Entfernen der Prüfung.
+Eine getrennte Messung der Teilfunktionen im Replay ergab je Aufruf etwa
+31–34 µs für Kartenpositionen einschließlich Reserven und Bindungen,
+8–9 µs für Rig, Marker und Hosting und 9–10 µs für den Zugzustand.
+
 ## Klassische Formate und Unique
 
 `GameState` und `PlayerView` binden `rulesFormatId` und die Regelrevision.
@@ -140,8 +183,13 @@ gespeicherten Zustand und bleibt bei Wiederaufnahme, Undo und Replay erhalten.
 Ohne Verfahrenskennung läuft die bisherige deterministische Berechnung über
 `[seed, purpose, counter]` weiter. Das gilt auch für KI-Partien und bestehende
 Spielstände. Der getrennte KI-Zufallsstrom verwendet `[seed, 1, purpose, counter]`.
-Beide Verläufe verlangen lückenlose Zähler,
-gültige Tupel ihrer Domäne und endliche Werte im halboffenen Intervall `[0, 1)`.
+Beide Verläufe verlangen lückenlose Zähler, gültige Tupel ihrer Domäne und
+endliche Werte im halboffenen Intervall `[0, 1)`. Vor dem Fortschreiben
+und beim Speichern prüft `isRandomCursor` den Zähler, die Länge und bei
+nicht leerem Verlauf den letzten Eintrag einschließlich seiner Nummer.
+Beim Einlesen aus SQLite und bei der vollständigen Zustandsdiagnose prüft
+`isRandomHistory` zusätzlich alle früheren Einträge. Fehler in älteren
+Einträgen können daher bis zum nächsten Einlesen oder Audit unentdeckt bleiben.
 Shuffle, Markerdraws, Würfel und zufällige Auswahl verwenden denselben
 zentralen Producer in `game/state/draw-random.ts`. Schaden zieht erst nach den
 Replacement- und Prevention-Fenstern und enthält seine typisierte Quelle im

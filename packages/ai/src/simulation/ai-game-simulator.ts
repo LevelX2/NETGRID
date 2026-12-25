@@ -77,7 +77,6 @@ import {
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
 import { projectedPlanCheck } from "./corp-projected-plan-check";
-import { assertAiInputIsSideSafe } from "./side-safe-input";
 import {
   bindSimulationDecks,
   deckSnapshotForSimulation,
@@ -641,18 +640,6 @@ export function createAiGameSimulator(
               `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`),
         ownDeckSnapshot: deckSnapshots[side],
       });
-      if (!assertAiInputIsSideSafe(input)) {
-        const failure = classifiedSimulationRuntimeFailure({
-          code: "simulation_input_not_side_safe",
-          owner: "rules_contract",
-          side,
-          stateVersion: state.stateVersion,
-          timingPoint: state.timingPoint,
-        });
-        runtimeFailures.push(failure);
-        errors.push(simulationRuntimeFailureToken(failure));
-        break;
-      }
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
@@ -946,7 +933,9 @@ export function createAiGameSimulator(
           : {}),
         idempotencyKey: `ai-sim-${index}`,
       };
-      const result = randomizedResult ?? applyAction(state, directCommand);
+      const result =
+        randomizedResult ??
+        applyAction(state, directCommand, { publicEventsMode: "latest" });
       if (!result.ok) {
         const failure = classifiedSimulationRuntimeFailure({
           code: `engine_apply_action_rejected:${result.error.code}`,
@@ -1227,8 +1216,8 @@ export function createAiGameSimulator(
     }
 
     const replay = replayEvents(initial, state.eventLog);
-    const runnerView = getPlayerView(state, "runner");
-    const corpView = getPlayerView(state, "corp");
+    const runnerView = getPlayerView(state, "runner", { publicEventLimit: 0 });
+    const corpView = getPlayerView(state, "corp", { publicEventLimit: 0 });
     const terminationKind: AiSimulationSummary["terminationKind"] = state.winner
       ? "game_result"
       : errors.length > 0

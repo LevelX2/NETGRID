@@ -1,3 +1,4 @@
+import { assertSafeEventPayloadForSurface } from "../../view/surface-policy";
 import type { ChoiceRequest, LegalAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -379,22 +380,22 @@ describe("scored agenda sequence contract matrix", () => {
     expect(legalAction.payload).toEqual({ existing: true });
   });
 
-  it("rejects hidden card lists before sequence payload patches mutate", () => {
+  it("detects hidden card lists when auditing the merged payload", () => {
     const legalAction = {
       side: "corp",
       costs: [],
       payload: { existing: true },
     } as unknown as LegalAction;
 
+    const payload = applySequencePayloadPatch(legalAction, {
+      hqCardIds: "secret_card",
+    });
     expect(() =>
-      applySequencePayloadPatch(legalAction, {
-        hqCardIds: "secret_card",
-      }),
+      assertSafeEventPayloadForSurface(payload, "public_event"),
     ).toThrow(/hidden card data/i);
-    expect(legalAction.payload).toEqual({ existing: true });
   });
 
-  it("applies sequence resolutions through sanitized payload patches", () => {
+  it("applies sequence resolutions through primitive payload patches", () => {
     const legalAction = {
       side: "corp",
       costs: [],
@@ -419,11 +420,12 @@ describe("scored agenda sequence contract matrix", () => {
   });
 
   it("keeps public sequence contexts and ordered-fort payloads count-only", () => {
+    const context = corpSequenceContextPayload({
+      step: "select_hq_cards",
+      hqCardIds: "secret_card",
+    });
     expect(() =>
-      corpSequenceContextPayload({
-        step: "select_hq_cards",
-        hqCardIds: "secret_card",
-      }),
+      assertSafeEventPayloadForSurface(context, "public_event"),
     ).toThrow(/hidden card data/i);
 
     const orderedFortPayload = orderedFortRebuildPublicPayload({

@@ -14,6 +14,17 @@ describe("choice validation", () => {
     expect(JSON.stringify(choice)).toBe(before);
   });
 
+  it("rejects ambiguous option IDs and invalid selection bounds before resolution", () => {
+    const choice = testChoice();
+    choice.options.push({ id: "ok", label: "Other" });
+    expect(
+      validateChoiceAction(choice, resolveChoiceAction(), playerChoiceAction()),
+    ).toBe("Die Auswahl enthält mehrdeutige Options-IDs.");
+    expect(
+      validateChoiceAction(testChoice({ minSelections: -1 }), resolveChoiceAction(), playerChoiceAction()),
+    ).toBe("Die Anzahl der gewaehlten Optionen ist ungueltig.");
+  });
+
   it("rejects a previous setup choice combined with the current Corp offer without partial effects", () => {
     const initial = createGame({ seed: "native-choice-binding" });
     const runnerChoice = initial.pendingChoice;
