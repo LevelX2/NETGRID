@@ -162,12 +162,17 @@ it("reconnects each side through the multiplayer service without exposing the st
     }),
   );
   if (!runner.playerView) throw new Error("Missing active player view");
+  const publicVault = runner.playerView.opponent.scoreArea.find(
+    (card) => card.definitionId === VAULT,
+  );
+  expect(publicVault).toMatchObject({ known: true, definitionId: VAULT });
   expect(runner.playerView.specialZones?.setAside).toContainEqual(
     expect.objectContaining({
       known: false,
-      hostedOn: f.vault,
+      hostedOn: publicVault!.instanceId,
     }),
   );
+  expect(JSON.stringify(runner.playerView)).not.toContain(f.vault);
   expect(JSON.stringify(runner.playerView)).not.toContain(f.archives);
   expect(JSON.stringify(runner.playerView)).not.toContain(f.hq);
   expect(runner.playerView.stateVersion).toBe(sealed.stateVersion);
