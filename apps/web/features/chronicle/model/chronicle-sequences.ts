@@ -9,6 +9,7 @@ export type ChronicleSequencePresentation =
   | "step"
   | "summary"
   | "incomplete"
+  | "fragment"
   | "invalid"
   | "replaced_step";
 export type ChronicleSequenceDiagnostic = {
@@ -133,15 +134,32 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
       mark("invalid");
       continue;
     }
-    if (first.part.step !== 0) {
+    const replaceEarlierNarration = () => {
+      for (const entry of group.slice(0, -1)) {
+        presentationByEventId[entry.event.eventId] = "replaced_step";
+        // Only primary narration is replaced, not independent outcomes.
+        if (entry.part.replacesAction)
+          replacedActionEventIds.add(entry.event.eventId);
+      }
+    };
+    const missingStart = first.part.step !== 0;
+    if (missingStart)
       diagnostics.push({ eventId: first.event.eventId, code: "missing_start" });
-      mark("incomplete");
-      continue;
-    }
-    const skipped = group.find((entry, index) => entry.part.step !== index);
+    const skipped = group.find(
+      (entry, index) => entry.part.step !== first.part.step + index,
+    );
     if (skipped) {
       diagnostics.push({ eventId: skipped.event.eventId, code: "step_gap" });
-      mark("incomplete");
+      // With an interior gap, preserve each receipt independently.
+      mark("fragment");
+      presentationByEventId[last.event.eventId] = "incomplete";
+      continue;
+    }
+    if (missingStart) {
+      // A contiguous suffix can present its latest self-contained receipt.
+      // It has no opening payment or action anchor to attribute.
+      replaceEarlierNarration();
+      presentationByEventId[last.event.eventId] = "incomplete";
       continue;
     }
     mark("step");
@@ -167,13 +185,7 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
     presentationByEventId[last.event.eventId] = "summary";
     if (first !== last && first.part.replacesAction && last.part.replacesAction)
       anchorByEventId[last.event.eventId] = first.event.eventId;
-    for (const entry of group.slice(0, -1)) {
-      presentationByEventId[entry.event.eventId] = "replaced_step";
-      // The projection replaces the primary narration only. The formatter
-      // still contributes independent outcomes from this same public event.
-      if (entry.part.replacesAction)
-        replacedActionEventIds.add(entry.event.eventId);
-    }
+    replaceEarlierNarration();
   }
   return {
     presentationByEventId,

@@ -55,6 +55,8 @@ export function chronicleEventSupplement(
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
     sequenceNarration?: SequenceNarration;
+    leadingOutcomes?: readonly string[];
+    trailingOutcomes?: readonly string[];
   },
 ): ChronicleItem {
   const t = context.translate!;
@@ -72,16 +74,6 @@ export function chronicleEventSupplement(
       retainSequenceSupplement: true,
     };
   };
-  const renderedOutcome = (title: string, append = false): ChronicleItem =>
-    replaced
-      ? standalone(title)
-      : {
-          ...item,
-          title:
-            append || sequenceNarration?.kind === "summary"
-              ? [item.title, title].join(" ")
-              : title,
-        };
   const p = event.publicPayload;
   const n = (...keys: string[]) => firstNumber(p, keys);
   const s = (...keys: string[]) => firstString(p, keys);
@@ -97,7 +89,31 @@ export function chronicleEventSupplement(
         { amount: p.runnerTagsAfter },
       ),
     );
-  const outcomes: string[] = trashProtectionOutcomes(p, context);
+  const outcomes: string[] = [
+    ...(presentation.leadingOutcomes ?? []),
+    ...trashProtectionOutcomes(p, context),
+  ];
+  let hasSpecificActionOutcome = false;
+  const namedGainReceipts: { source: CardDefinitionId; amount: number }[] = [];
+  function consumesNamedGain(effect: PublicResolvedGameEffect): boolean {
+    if (
+      effect.kind !== "gain_credits" ||
+      effect.visibility !== "public" ||
+      effect.side !== "runner" ||
+      effect.reason !== "card_resolver"
+    )
+      return false;
+    const match = namedGainReceipts.findIndex(
+      (r) => r.source === effect.sourceDefinitionId && r.amount === effect.amount,
+    );
+    if (match < 0) return false;
+    namedGainReceipts.splice(match, 1);
+    return true;
+  }
+  function collectOutcome(title: string, append = false) {
+    outcomes.push(title);
+    if (!append) hasSpecificActionOutcome = true;
+  }
   if (p.corpIceRezContributionsJson !== undefined) {
     const raw = p.corpIceRezContributionsJson;
     const regular = n("corpIceRezRegularCreditsPaid");
@@ -205,7 +221,7 @@ export function chronicleEventSupplement(
         );
     }
     if (returned.length)
-      return renderedOutcome(returned.join(" "), true);
+      collectOutcome(returned.join(" "), true);
   }
   if (p.runnerTemporaryConnectionInstallResolved === true) {
     const source = name(
@@ -215,7 +231,7 @@ export function chronicleEventSupplement(
       firstDefinitionId(p, ["runnerTemporaryConnectionDefinitionId"]),
     );
     if (source)
-      return renderedOutcome(p.runnerTemporaryConnectionInstalled === true
+      collectOutcome(p.runnerTemporaryConnectionInstalled === true
             ? card
               ? t("details.temporaryConnectionInstalled", { source, card })
               : t("details.hiddenTemporaryConnectionInstalled", { source })
@@ -229,11 +245,11 @@ export function chronicleEventSupplement(
     const used = n("runnerRecombinedReserveSpent");
     const returned = n("runnerRecombinedReserveReturned");
     if (source && p.runnerRecombinedInstalled === false)
-      return renderedOutcome(
+      collectOutcome(
         t("details.runnerRecombinedNotInstalled", { source }),
       );
-    if (source && card && used !== undefined && returned !== undefined)
-      return renderedOutcome(
+    else if (source && card && used !== undefined && returned !== undefined)
+      collectOutcome(
         t("details.runnerRecombinedInstalled", {
           source,
           card,
@@ -243,17 +259,22 @@ export function chronicleEventSupplement(
       );
   }
   if (p.runnerLastCorpScorePayout === true) {
-    const source = name(firstDefinitionId(p, ["cardDefinitionId"]));
+    const sourceId = firstDefinitionId(p, ["cardDefinitionId"]);
+    const source = name(sourceId);
     const points = n("runnerLastCorpScoredPoints");
     const gained = n("runnerLastCorpScorePayoutCredits");
-    if (source && points !== undefined && gained !== undefined)
-      return renderedOutcome(
+    if (sourceId !== undefined && source && points !== undefined && gained !== undefined) {
+      collectOutcome(
         t("details.runnerLastCorpScorePayout", {
           source,
           points,
           gained,
         }),
       );
+      // One public effect is the same payment, not a second result. Keep
+      // any separate effect, even if it happens to have the same amount.
+      namedGainReceipts.push({source: sourceId, amount: gained});
+    }
   }
   if (p.badPublicityTradeResolved === true) {
     const source = name(
@@ -268,7 +289,7 @@ export function chronicleEventSupplement(
       paid !== undefined &&
       gained !== undefined
     )
-      return renderedOutcome(p.badPublicityTradeMode === "corp_agenda_points"
+      collectOutcome(p.badPublicityTradeMode === "corp_agenda_points"
             ? t("details.corpBadPublicityPointSwap", { source, amount, paid })
             : t("details.runnerBadPublicityCreditSwap", {
                 source,
@@ -325,11 +346,11 @@ export function chronicleEventSupplement(
     const roll = n("runnerHardwareReserveRollDie"),
       amount = n("runnerHardwareReserveCreditsLoaded");
     if (source && p.runnerHardwareReserveRollDeclined === true)
-      return renderedOutcome(
+      collectOutcome(
         t("details.hardwareReserveRollDeclined", { source }),
       );
-    if (source && roll !== undefined && amount !== undefined)
-      return renderedOutcome(
+    else if (source && roll !== undefined && amount !== undefined)
+      collectOutcome(
         t("details.hardwareReserveRoll", { source, roll, amount }),
       );
   }
@@ -341,7 +362,7 @@ export function chronicleEventSupplement(
     );
     const target = name(firstDefinitionId(p, ["publicRevealDefinitionId"]));
     if (source && target)
-      return renderedOutcome(
+      collectOutcome(
         t("details.concealedRunnerResourceExposed", { source, target }),
       );
   }
@@ -1241,6 +1262,7 @@ export function chronicleEventSupplement(
       ? [...event.choiceSummary.gains, ...mergedEffects]
       : mergedEffects;
   for (const effect of results) {
+    if (consumesNamedGain(effect)) continue;
     if (
       (p.corpDiscardSelectionStarted === true ||
         p.strategicPlanningGroupChoiceResolved === true) &&
@@ -1638,13 +1660,22 @@ export function chronicleEventSupplement(
       paid: known(n("actionDebtPaid")),
       before: n("corpActionDebtTotalBefore")!,
     });
-  if (sequenceNarration?.kind === "replaced") {
+  if (sequenceNarration) {
     const { receipt } = sequenceNarration;
+    const search = receipt.family === "revealed_search_install" ? receipt.data : undefined;
+    // The completed receipt shows the total installation price. Only the
+    // normal pool contribution moves the balance in creditChanges.
+    const installPool = n("runnerInstallNormalCreditsPaid");
+    const unknownInstallPool =
+      search?.installed !== undefined &&
+      search.installed.credits > 0 &&
+      (installPool === undefined || !Number.isSafeInteger(installPool) || installPool < 0 || installPool > search.installed.credits);
     const poolAlreadySummarized =
-      receipt.family === "revealed_search_install"
-        ? (receipt.data.payment?.poolCredits ?? 0)
-        : 0;
-    const reportedPayment = n("normalCreditsSpent", "playCost") ?? 0;
+      (search?.payment?.poolCredits ?? 0) +
+      (search?.installed && !unknownInstallPool ? (installPool ?? 0) : 0);
+    const reportedPayment = search?.installed
+      ? 0
+      : (n("normalCreditsSpent", "playCost") ?? 0);
     const knownPoolPayment =
       Number.isSafeInteger(reportedPayment) && reportedPayment > 0
         ? Math.max(poolAlreadySummarized, reportedPayment)
@@ -1659,6 +1690,7 @@ export function chronicleEventSupplement(
     // The remaining balance change is evidence on its own, but transactions
     // already rendered by the sequence or the resolved-effect owner are not.
     for (const { side, before, after } of p.creditChanges ?? []) {
+      if (unknownInstallPool && side === receipt.owner) continue;
       if (
         ![before, after].every(
           (value) => Number.isSafeInteger(value) && value >= 0,
@@ -1685,7 +1717,7 @@ export function chronicleEventSupplement(
         after -
         before -
         renderedEffectDelta +
-        (side === item.actor ? knownPoolPayment : 0);
+        (side === receipt.owner ? knownPoolPayment : 0);
       if (remaining === 0) continue;
       outcomes.push(
         t("details.compactForSide", {
@@ -1703,16 +1735,21 @@ export function chronicleEventSupplement(
       );
     }
   }
-  if (!lines.length && !outcomes.length) return item;
+  const trailingOutcomes = presentation.trailingOutcomes ?? [];
+  if (!lines.length && !outcomes.length && !trailingOutcomes.length) return item;
   if (replaced)
     return standalone(
-      outcomes.length ? outcomes.join(" ") : lines.join(" "),
-      outcomes.length && lines.length ? lines.join(" ") : undefined,
+      outcomes.length || trailingOutcomes.length
+        ? [...outcomes, ...trailingOutcomes].join(" ")
+        : lines.join(" "),
+      (outcomes.length || trailingOutcomes.length) && lines.length
+        ? lines.join(" ")
+        : undefined,
     );
-  return {
-    ...item,
-    title:
-      presentation.replaceGenericTitle && hasCompactOutcomes
+  const title =
+      hasSpecificActionOutcome && !sequenceNarration
+        ? outcomes.join(" ")
+        : presentation.replaceGenericTitle && hasCompactOutcomes
         ? t("details.abilityWithOutcomes", {
             subject: presentation.actorSubject,
             source,
@@ -1729,7 +1766,10 @@ export function chronicleEventSupplement(
                   .map((outcome) => outcome.replace(/\.$/u, ""))
                   .join(" · "),
               })
-            : [item.title, ...outcomes].join(" "),
+            : [item.title, ...outcomes].join(" ");
+  return {
+    ...item,
+    title: [title, ...trailingOutcomes].join(" "),
     description: [item.description, ...lines].filter(Boolean).join(" "),
   };
 }

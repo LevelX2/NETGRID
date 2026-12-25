@@ -26,13 +26,10 @@ export function formatChronicleSequence(
       text: translate("details.chronicleSequenceInvalid"),
       replacesAction: false,
     };
+  const incomplete =
+    mode === "incomplete" || (!mode && part.step > 0 && part.status !== "open");
   let text: string;
-  if (
-    mode === "incomplete" ||
-    (!mode && part.step > 0 && part.status !== "open")
-  )
-    text = translate("details.chronicleSequenceIncomplete", { source });
-  else if (part.family === "revealed_search_install") {
+  if (part.family === "revealed_search_install") {
     const data = part.data;
     const revealed = data.revealed.map((id) =>
       publicCardTitle(id, context.cardPresentationsById),
@@ -57,11 +54,13 @@ export function formatChronicleSequence(
         ? { target, installCredits: data.installed.credits }
         : {}),
     });
+    const ownPayment = data.payment
+      ? data.payment.poolCredits + data.payment.hostedCredits
+      : undefined;
     const paid =
-      context.sequenceOpeningCredits ??
-      (data.payment
-        ? data.payment.poolCredits + data.payment.hostedCredits
-        : undefined);
+      incomplete || mode === "fragment"
+        ? ownPayment
+        : (context.sequenceOpeningCredits ?? ownPayment);
     if (typeof paid === "number" && paid > 0)
       text = translate("details.chronicleSearchInstallWithPayment", {
         text,
@@ -135,5 +134,7 @@ export function formatChronicleSequence(
         break;
     }
   }
+  if (incomplete)
+    text += " " + translate("details.chronicleSequenceIncomplete", { source });
   return { text, replacesAction: part.replacesAction };
 }

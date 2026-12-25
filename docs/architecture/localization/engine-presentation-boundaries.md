@@ -47,16 +47,27 @@ Seitensicht prüfen den strukturierten Vertrag.
 
 Die Chronik gruppiert anhand der expliziten Bindung, nicht nach Nachbarschaft
 oder Kartentitel. Sie erfindet bei fehlenden, widersprüchlichen oder
-unvollständigen Ereignissen keinen Abschluss. Ein Zusammenfassen ersetzt nur
-die zugehörige Haupterzählung; eigenständige Effekte bleiben erhalten.
-Strukturierte öffentliche Markermutationen gelten bereits in der Projektion
-als eigenständige Folge. Darüber hinaus kann der vorhandene öffentliche
-Supplement-Formatter einen tatsächlich ergänzten Eintrag vor
-Unterdrückung schützen. Es gibt dafür keine zweite Liste seiner Fachfelder.
-Die
-Lokalisierung erhält nur öffentliche Fakten und übersetzt nach Familie. Die
-Ereignisliste wird dafür weder umgeschrieben noch neu sortiert. Replay,
-Spielregeln und öffentliche Kartenzuordnung bleiben getrennte Aufgaben.
+unvollständigen Ereignissen keinen vollständigen Abschluss. Im
+öffentlichen Ereignisfenster von höchstens 80 Einträgen kann der Anfang fehlen:
+Dann zeigt der Formatter die Fakten der letzten sichtbaren Quittung und einen
+Hinweis auf den fehlenden Anfang, ohne Kosten oder andere Fakten aus dem
+abgeschnittenen Teil zu ergänzen. Bei einer mittleren Lücke bleiben die
+sichtbaren Einzelquittungen erhalten; sie werden nicht zu einem Abschluss
+zusammengefasst.
+
+Die Projektion ordnet Bindungen und kennzeichnet ersetzte Hauptmeldungen;
+sie entscheidet nicht über Marker oder sonstige Zusatzfolgen. Der
+lokalisierte Ereignis-Formatter trennt Hauptmeldung und eigenständige
+Fakten. Der gemeinsame Supplement-Formatter sammelt und rendert
+Zusatzfolgen auf derselben Ereignisquittung, auch ohne sichtbare Hauptmeldung.
+Strukturierte Markermutationen gehören zu diesem Formatter. Eine
+Abschlussquittung kann einen gesamten Installationspreis nennen; für den
+öffentlichen Poolabgleich stammt der abgebuchte Anteil aus
+`runnerInstallNormalCreditsPaid`, nicht aus der Summe über verschiedene
+Zahlungsquellen. Bereits dargestellte öffentliche Creditwirkungen werden
+nicht nochmals als Saldoänderung angezeigt. Die Ereignisliste wird weder
+umgeschrieben noch neu sortiert. Replay, Spielregeln und öffentliche
+Kartenzuordnung bleiben getrennte Aufgaben.
 
 Erster Pilot: Angel Gibson veröffentlicht die abgeworfene öffentliche Karte,
 ihren gedruckten Preis und die wirklich gezeigte Anzahl. Ein leeres HQ hat
@@ -86,10 +97,14 @@ wie der native Lauf auf.
 Anschlussbeispiel: Eine künftige öffentliche Auswahl mit Bestätigung
 liefert beim Öffnen `start/open`, bei mehreren Zwischenentscheidungen
 `progress/open` und bei tatsächlicher Bestätigung `finish/completed`
-(oder `finish/declined` beim Verzicht). Sie definiert nur ihre öffentliche
-Faktenliste und Sprachvorlage. Dieselbe Projektionsschicht prüft den
-Ursprungsanker und die Reihenfolge, trennt fremde Ereignisse und setzt
-einen fehlenden Anfang nicht mit einem Abschluss gleich.
+(oder `finish/declined` beim Verzicht). Gruppierung, Reihenfolge und
+Dublettenprüfung können wiederverwendet werden. Die Familien brauchen
+fachliche Producer, Datenvalidierung und Formatierung; an den bisherigen
+Anschlüssen bestehen noch familienspezifische Bedingungen. Piloten bleiben
+ein Ereignis mit höchstens einer strukturierten Quittung. Ein Ereignis,
+das einen Vorgang abschließt und einen eigenen neuen Vorgang eröffnet,
+ist damit noch nicht darstellbar. Vor einer solchen Migration ist die
+Bindungsgrenze zu erweitern; dieser Pilot ändert sie nicht.
 
 Stand: 2026-12-06. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.

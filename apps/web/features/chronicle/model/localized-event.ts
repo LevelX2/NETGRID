@@ -1042,12 +1042,14 @@ export function formatSemanticChronicleEvent(
     ...item,
     ...detail,
   };
+  const leadingOutcomes: string[] = [];
+  const trailingOutcomes: string[] = [];
   if (
     actionType === "repair_card" &&
     payload.normalMaintenancePayment &&
     description
   )
-    result.title = `${result.title} ${description}`;
+    leadingOutcomes.push(description);
   if (result.visibility === "redacted") {
     delete result.cardDefinitionId;
     delete result.cardTitle;
@@ -1059,11 +1061,11 @@ export function formatSemanticChronicleEvent(
     context.cardPresentationsById,
     translate,
   );
-  if (tracePayment) result.title = `${result.title} ${tracePayment}`;
+  if (tracePayment) leadingOutcomes.push(tracePayment);
   const runRezSurcharge = runRezSurchargeChronicle(event, context);
-  if (runRezSurcharge) result.title = `${result.title} ${runRezSurcharge}`;
+  if (runRezSurcharge) leadingOutcomes.push(runRezSurcharge);
   const cyberpunk = cyberpunkBreachChronicle(event, context);
-  if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
+  if (cyberpunk) leadingOutcomes.push(cyberpunk);
   const privateReview = hqOperationReviewChronicle(event, context);
   if (privateReview) result.title = privateReview;
   const replacedTerritories =
@@ -1079,23 +1081,23 @@ export function formatSemanticChronicleEvent(
           .filter(Boolean)
       : [];
   if (replacedTerritories.length)
-    result.title +=
-      " " +
+    leadingOutcomes.push(
       translate("details.territoryReplacement", {
         cards: replacedTerritories.join(", "),
-      });
+      }),
+    );
   if (
     typeof payload.territoryRunnerHandSizeBefore === "number" &&
     typeof payload.territoryRunnerHandSizeAfter === "number"
   )
-    result.title +=
-      " " +
+    leadingOutcomes.push(
       translate("details.territoryHandSizeChanged", {
         before: payload.territoryRunnerHandSizeBefore,
         after: payload.territoryRunnerHandSizeAfter,
-      });
+      }),
+    );
   const trashReward = runnerTrashRewardChronicle(event, context);
-  if (trashReward) result.title = `${result.title} ${trashReward}`;
+  if (trashReward) leadingOutcomes.push(trashReward);
   const publicityTitle = runnerBadPublicityChronicle(event, context);
   if (publicityTitle) result.title = publicityTitle;
   const installedIceProtection = installedIceProtectionChronicle(
@@ -1112,11 +1114,10 @@ export function formatSemanticChronicleEvent(
   if (recallTitle) result.title = recallTitle;
   const countertrace = paidBreakCountertraceChronicle(event, context);
   if (countertrace.title) result.title = countertrace.title;
-  if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
+  if (countertrace.cleanup) leadingOutcomes.push(countertrace.cleanup);
   const hostedOperation = hostedOperationChronicle(event, context);
   if (hostedOperation.title) result.title = hostedOperation.title;
-  if (hostedOperation.cleanup.length)
-    result.title += " " + hostedOperation.cleanup.join(" ");
+  leadingOutcomes.push(...hostedOperation.cleanup);
 
   const sequence = formatChronicleSequence(event, context);
   if (sequence) {
@@ -1134,6 +1135,51 @@ export function formatSemanticChronicleEvent(
       : sequenceReceipt && sequence?.replacesAction
         ? { kind: "summary" as const, receipt: sequenceReceipt }
         : undefined;
+  if (payload.corpDrawFromBottom === true)
+    trailingOutcomes.push(translate("details.corpDrawFromBottom"));
+  if (actionType === "rez_card" || actionType === "rez_ice") {
+    const reduction = positiveIntegerValue(payload.rezCostReductionAmount);
+    const rawSources = stringValue(payload.rezCostReductionSourceDefinitionIds);
+    const sources = [...new Set(rawSources?.split(",") ?? [])].flatMap(
+      (raw) => {
+        const id = cardDefinitionIdValue(Number(raw));
+        const title = publicCardTitle(id, context.cardPresentationsById);
+        return title ? [title] : [];
+      },
+    );
+    if (reduction && sources.length)
+      trailingOutcomes.push(translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction }));
+    const blocked =
+      stringValue(payload.rezSameNameDiscountBlockedSourceDefinitionIds)
+        ?.split(",")
+        .flatMap((raw) => {
+          const id = cardDefinitionIdValue(Number(raw));
+          const title = publicCardTitle(id, context.cardPresentationsById);
+          return title ? [title] : [];
+        }) ?? [];
+    if (blocked.length)
+      trailingOutcomes.push(translate("details.rezSameNameDiscountBlocked", { sources: [...new Set(blocked)].join(", ") }));
+  }
+  if (virusRemovalTitle) {
+    if (
+      sequenceNarration ||
+      (actionType === "resolve_choice" && Number(payload.selectiveVirusRemovalCount) > 0)
+    )
+      leadingOutcomes.unshift(virusRemovalTitle);
+    else result.title = virusRemovalTitle;
+  }
+  const serviceDetails = archiveServiceChronicle(event, context);
+  trailingOutcomes.push(...serviceDetails);
+  if (payload.mandatoryRunOnlyAction === true && actionType === "start_run") {
+    const id = cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
+    const source = publicCardTitle(id, context.cardPresentationsById);
+    if (source)
+      trailingOutcomes.push(translate("details.mandatoryRunOnlyReceipt", { source }));
+  }
+  const storedAccessTrash = storedAccessTrashChronicle(event,context);
+  if (storedAccessTrash) trailingOutcomes.push(storedAccessTrash);
+  const programmeDetails = runnerConnectionProgrammeChronicle(event, context);
+  trailingOutcomes.push(...programmeDetails);
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -1142,6 +1188,8 @@ export function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
+      leadingOutcomes,
+      trailingOutcomes,
       ...(sequenceNarration ? { sequenceNarration } : {}),
       rezPaymentPresentedInTitle: runRezSurcharge !== undefined,
       replaceGenericTitle:
@@ -1156,51 +1204,5 @@ export function formatSemanticChronicleEvent(
         !sequence?.replacesAction,
     },
   );
-  if (payload.corpDrawFromBottom === true)
-    supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
-  if (actionType === "rez_card" || actionType === "rez_ice") {
-    const reduction = positiveIntegerValue(payload.rezCostReductionAmount);
-    const rawSources = stringValue(payload.rezCostReductionSourceDefinitionIds);
-    const sources = [...new Set(rawSources?.split(",") ?? [])].flatMap(
-      (raw) => {
-        const id = cardDefinitionIdValue(Number(raw));
-        const title = publicCardTitle(id, context.cardPresentationsById);
-        return title ? [title] : [];
-      },
-    );
-    if (reduction && sources.length)
-      supplemented.title = `${supplemented.title} ${translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction })}`;
-    const blocked =
-      stringValue(payload.rezSameNameDiscountBlockedSourceDefinitionIds)
-        ?.split(",")
-        .flatMap((raw) => {
-          const id = cardDefinitionIdValue(Number(raw));
-          const title = publicCardTitle(id, context.cardPresentationsById);
-          return title ? [title] : [];
-        }) ?? [];
-    if (blocked.length)
-      supplemented.title = `${supplemented.title} ${translate("details.rezSameNameDiscountBlocked", { sources: [...new Set(blocked)].join(", ") })}`;
-  }
-  if (virusRemovalTitle) {
-    supplemented.title =
-      actionType === "resolve_choice" &&
-      Number(payload.selectiveVirusRemovalCount) > 0
-        ? `${virusRemovalTitle} ${supplemented.title}`
-        : virusRemovalTitle;
-  }
-  const serviceDetails = archiveServiceChronicle(event, context);
-  if (serviceDetails.length)
-    supplemented.title += " " + serviceDetails.join(" ");
-  if (payload.mandatoryRunOnlyAction === true && actionType === "start_run") {
-    const id = cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
-    const source = publicCardTitle(id, context.cardPresentationsById);
-    if (source)
-      supplemented.title += ` ${translate("details.mandatoryRunOnlyReceipt", { source })}`;
-  }
-  const storedAccessTrash = storedAccessTrashChronicle(event,context);
-  if (storedAccessTrash) supplemented.title += ` ${storedAccessTrash}`;
-  const programmeDetails = runnerConnectionProgrammeChronicle(event, context);
-  if (programmeDetails.length)
-    supplemented.title += " " + programmeDetails.join(" ");
   return chronicleTurnNarration(supplemented, side, context, translate);
 }
