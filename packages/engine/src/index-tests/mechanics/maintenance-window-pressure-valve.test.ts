@@ -31,6 +31,7 @@ import {
 } from "../../ability-engine/encounter-ice-strength";
 import { resolveEncounterEndIceCounters } from "../../ability-engine/installed-ice-counters";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
+import { publicInstallationOf } from "../../game/state/public-installation";
 import { configureCardRuntimeBootstrap } from "../../game/engine-runtime-internal/card-runtime-bootstrap";
 import { resolveActivatedCardImplementationAbility } from "../../ability-engine/card-implementation-runtime-activated-resolve";
 
@@ -192,10 +193,21 @@ function use(
     );
   return apply(state, "corp", (a) => a.actionId === selected.actionId);
 }
+function visibleIce(state: GameState, id: CardInstanceId) {
+  const instance = state.cardInstances[id];
+  if (!instance || instance.zone.side !== "corp" || instance.zone.zone !== "serverIce")
+    throw new Error(`Missing installed ICE ${id}.`);
+  const serverId = instance.zone.serverId;
+  const reference = publicInstallationOf(state, id);
+  const card = getPlayerView(state, "runner")
+    .servers.find((s) => s.id === serverId)
+    ?.ice.find((c) => c.instanceId === reference);
+  if (!card?.known || card.definitionId !== instance.definitionId)
+    throw new Error(`Missing visible ICE ${id}.`);
+  return card;
+}
 function strength(state: GameState, id: CardInstanceId) {
-  return getPlayerView(state, "runner")
-    .servers.flatMap((s) => s.ice)
-    .find((c) => c.instanceId === id)!.strength;
+  return visibleIce(state, id).strength;
 }
 function continueRunner(state: GameState) {
   if (!getLegalActions(state, "runner").some((a) => a.type === "continue_run"))
@@ -442,9 +454,7 @@ describe("Lastregler / Load Regulator", () => {
     const initial = structuredClone(f.state);
     let s = start(f.state);
     expect(strength(s, f.ice)).toBe(0);
-    const visible = getPlayerView(s, "runner")
-      .servers.flatMap((server) => server.ice)
-      .find((card) => card.instanceId === f.ice)!;
+    const visible = visibleIce(s, f.ice);
     expect(
       projectVisibleIceAfterPassiveRunnerInstall(224, visible)
         ?.effectiveRunQuote?.effectiveStrength,

@@ -124,11 +124,15 @@ describe("Maintenance Window pilot: Liquidity Release", () => {
     state = apply(state, "runner", (action) => action.type === "access_card");
     state = apply(state, "runner", (action) => action.type === "steal_agenda");
     expect(agendaPoints(state, "runner")).toBe(2);
-    expect(
-      getPlayerView(state, "runner").own.scoreArea.some(
-        (card) => card.instanceId === agenda,
-      ),
-    ).toBe(true);
+    const scoreIndex = state.runner.scoreArea.indexOf(agenda);
+    expect(scoreIndex).toBeGreaterThanOrEqual(0);
+    expect(state.cardInstances[agenda]!.owner).toBe("corp");
+    const reference = `runner-score-${scoreIndex + 1}`;
+    expect(reference).not.toBe(agenda);
+    expect(getPlayerView(state, "runner").own.scoreArea[scoreIndex]).toMatchObject({
+      instanceId: reference,
+      definitionId: LIQUIDITY_RELEASE,
+    });
     expect(state.corp.credits).toBe(corpCredits);
     expect(state.runner.credits).toBe(runnerCredits);
     replayMatches(initial, state);

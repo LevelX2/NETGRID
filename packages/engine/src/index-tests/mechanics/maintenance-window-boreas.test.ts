@@ -21,6 +21,7 @@ import {
   toRunnerTurn,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { addRezzedCorpRootForTest } from "../../test-fixtures/index-test-helpers";
+import { publicInstallationOf } from "../../game/state/public-installation";
 
 const BOREAS = 622;
 const LATTICE = 629;
@@ -66,10 +67,16 @@ function visibleIce(
   id: CardInstanceId,
   side: Side = "runner",
 ) {
+  const instance = state.cardInstances[id];
+  if (!instance || instance.zone.side !== "corp" || instance.zone.zone !== "serverIce")
+    throw new Error(`Missing installed ICE ${id}.`);
+  const serverId = instance.zone.serverId;
+  const reference = side === "corp" ? id : publicInstallationOf(state, id);
   const card = getPlayerView(state, side)
-    .servers.flatMap((server) => server.ice)
-    .find((ice) => ice.instanceId === id);
-  if (!card) throw new Error(`Missing visible ICE ${id}.`);
+    .servers.find((server) => server.id === serverId)
+    ?.ice.find((ice) => ice.instanceId === reference);
+  if (!card?.known || card.definitionId !== instance.definitionId)
+    throw new Error(`Missing visible ICE ${id}.`);
   return card;
 }
 
