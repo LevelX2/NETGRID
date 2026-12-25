@@ -1,3 +1,5 @@
+import { publicInstallationOf } from "../../../engine/src/game/state/public-installation";
+import { runnerInstalledCardIds } from "../../../engine/src/game/state/card-server-lookup";
 import {
   applyAction,
   getLegalActions,
@@ -47,9 +49,19 @@ export function imperialGuardStudy() {
     state.corp.credits = credits;
     state.corp.clicks = clicks;
     if (removeInterface) {
-      const id = frame.input.playerView.opponent.rig!.find(
+      const visible = frame.input.playerView.opponent.rig!.filter(
         (c) => c.known && c.definitionId === 351,
-      )!.instanceId;
+      );
+      expect(visible).toHaveLength(1);
+      const native = runnerInstalledCardIds(state).filter((id) =>
+        state.cardInstances[id]!.definitionId === 351 &&
+        publicInstallationOf(state, id) === visible[0]!.instanceId,
+      );
+      expect(native).toHaveLength(1);
+      const id = native[0]!;
+      expect(state.cardInstances[id]).toMatchObject({
+        owner: "runner", controller: "runner", definitionId: 351,
+      });
       removeFromAllZones(state, id);
       state.runner.heap.unshift(id);
       Object.assign(state.cardInstances[id]!, {

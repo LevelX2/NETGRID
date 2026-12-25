@@ -1,3 +1,8 @@
+import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
+import { applyAction, hashState, replayEvents } from "@netgrid/engine";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { simulationEngineRuntimeOptions } from "./engine-selection";
 import { describe, expect, it } from "vitest";
 import { creditUse } from "../plans/corp-credit-use";
 import { runnerBlindRdCut } from "../runner/run-window/run-window-optional-choices";
@@ -79,8 +84,28 @@ describe("Corp strategic offer comparison before commitment", () => {
       });
       expect(changed.offered).toBe(changed.selected);
       expect(changed.selected).toEqual(expect.any(Number));
-      expect(changed.fresh).toEqual(changed.selected);
+      // Equal value may have a different index in a fresh comparison.
+      // The confirmed continued step, not the tie-breaking slot, is the contract.
       expect(changed.advantage).toBe(0);
+      const watched = watch.game.actionSequence[changed.index]!;
+      const bound = bind.game.actionSequence[changed.index]!;
+      expect(watched.actionType).toBe("gain_credit");
+      expect(bound).toMatchObject({
+        actionType: "install_card",
+        corpNewRemoteCreated: true,
+        installPlacement: "ice",
+        fallbackUsed: false,
+        timeoutUsed: false,
+      });
+      const confirmed = bind.batch.study.agendaWindows.find(
+        (w) => w.actionIndex === changed.index,
+      )!;
+      expect(confirmed).toMatchObject({
+        actionType: "install_card",
+        stateVersion: bound.stateVersionBefore,
+        stateHashAfter: bound.stateHashAfter,
+        selection: "direct",
+      });
       const hashes = (g: typeof bind) =>
         g.game.actionSequence.map((s) => s.stateHashAfter);
       expect(hashes(watch).slice(0, changed.index)).toEqual(
@@ -417,6 +442,7 @@ describe("Corp strategic offer comparison before commitment", () => {
   it("binds the blind R&D cut to its current run, independently of option order", () => {
     const initial = "75a91aa80508e1b9e7eedd78c9d06949";
     let cuts = 0;
+    let lastRunnerDeck: AiDeckStrategyDeckSnapshot | undefined;
     const game = simulateAiGame({
       replayPolicy: "always",
       ...setup,
@@ -427,15 +453,56 @@ describe("Corp strategic offer comparison before commitment", () => {
         corp: deck("standard_corp_dr_dreffs_letzte_visite"),
         runner: deck("standard_runner_trq19_a2_1"),
       },
-      diagnosticAppliedActionCapture({
-        input,
-        decision,
-        legalAction,
-        stateBefore,
-        stateAfter,
-      }) {
-        const choice = input.playerView.pendingChoice;
-        if (!choice?.source.startsWith("pre_access.top_rd_reorder:")) return;
+      testOnlyDecisionCheckpointCapture: {
+        actionIndices: [40],
+        capture(frame) {
+          expect(frame.side).toBe("runner");
+          lastRunnerDeck = frame.deckSnapshot;
+        },
+      },
+      diagnosticAppliedActionCapture({ input: preceding, actionIndex, stateAfter: boundary }) {
+        // The authored 42-command prefix opens the real choice at its final
+        // boundary. Evaluate precisely that choice with the live simulation
+        // context rather than extending free play to another arbitrary cap.
+        if (actionIndex !== 41) return;
+        expect(lastRunnerDeck?.side).toBe("runner");
+        const stateBefore = structuredClone(boundary);
+        expect(stateBefore.stateVersion).toBe(42);
+        expect(stateBefore.run).toMatchObject({ runId: 39, attackedServerId: "rd" });
+        expect(stateBefore.pendingChoice).toMatchObject({
+          side: "runner", sourceCardDefinitionId: 253,
+          stateVersion: 42, visibility: "hidden_info_barrier",
+        });
+        expect(preceding.decisionId.endsWith(":41:corp")).toBe(true);
+        const scope = preceding.decisionId.slice(0, -":41:corp".length);
+        const input = buildAiDecisionInput(stateBefore, "runner", {
+          difficulty: setup.runnerDifficulty,
+          actionNumber: 42,
+          decisionId: scope + ":42:runner",
+          profileId: `runner-ai-v0.9-${setup.runnerDifficulty}`,
+          ownDeckSnapshot: lastRunnerDeck!,
+        });
+        const choice = input.playerView.pendingChoice!;
+        expect(choice.source.startsWith("pre_access.top_rd_reorder:")).toBe(true);
+        const decision = chooseAiAction(input, simulationEngineRuntimeOptions(stateBefore));
+        const legalAction = input.legalActions.find(a => a.actionId === decision.actionId)!;
+        expect(legalAction).toMatchObject({
+          type: "resolve_choice", side: "runner", expiresAtStateVersion: 42,
+          choiceRequirements: [expect.objectContaining({ choiceId: choice.choiceId })],
+        });
+        expect(decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+        const result = applyAction(stateBefore, {
+          matchId: stateBefore.matchId,
+          side: "runner",
+          actionId: legalAction.actionId,
+          clientKnownStateVersion: stateBefore.stateVersion,
+          selectedChoices: decision.selectedChoices!,
+        });
+        if (!result.ok) throw Error(result.error.message);
+        const stateAfter = result.state;
+        const replay = replayEvents(stateBefore, [result.event]);
+        expect(replay.ok).toBe(true);
+        expect(hashState(replay.state)).toBe(hashState(stateAfter));
         cuts++;
         expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
         expect(decision.selectedChoices?.selectedOptionIds).toEqual(["cut_0"]);
