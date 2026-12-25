@@ -104,7 +104,7 @@ export function ordinaryDrawSamples(
       side: "corp",
       actionId: draw.actionId,
       clientKnownStateVersion: branch.stateVersion,
-    });
+    }, { publicEventsMode: "latest" });
     if (!result.ok) throw Error("corp_draw:rejected");
     const next = result.state;
     if (

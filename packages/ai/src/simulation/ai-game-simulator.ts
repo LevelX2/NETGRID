@@ -946,7 +946,9 @@ export function createAiGameSimulator(
           : {}),
         idempotencyKey: `ai-sim-${index}`,
       };
-      const result = randomizedResult ?? applyAction(state, directCommand);
+      const result =
+        randomizedResult ??
+        applyAction(state, directCommand, { publicEventsMode: "latest" });
       if (!result.ok) {
         const failure = classifiedSimulationRuntimeFailure({
           code: `engine_apply_action_rejected:${result.error.code}`,
@@ -1227,8 +1229,8 @@ export function createAiGameSimulator(
     }
 
     const replay = replayEvents(initial, state.eventLog);
-    const runnerView = getPlayerView(state, "runner");
-    const corpView = getPlayerView(state, "corp");
+    const runnerView = getPlayerView(state, "runner", { publicEventLimit: 0 });
+    const corpView = getPlayerView(state, "corp", { publicEventLimit: 0 });
     const terminationKind: AiSimulationSummary["terminationKind"] = state.winner
       ? "game_result"
       : errors.length > 0

@@ -76,6 +76,12 @@ gegnerische Hand, verdeckte Installationen, beide Stapelreihenfolgen,
 Ereignis-Hashes und Seed. Der direkte Test vergleicht zusätzlich die
 Entscheidungen und jede verdeckte Installation nach dem Austausch der Karte.
 
+Die KI prüft die statische Zusammensetzung ihrer Planmodule in den
+Coverage-Tests beider Seiten. Die aktuelle Bindung der gewählten Route an
+Spielseite, Zustand und erlaubte Aktion prüft der Scheduler zur Laufzeit.
+Strategieprofile und taktische Zielbewertungen werden bei der Erzeugung
+nicht noch einmal rekursiv nach verdächtigen Begriffen durchsucht.
+
 Der Simulator erzeugt vor dem Spielstart eine reproduzierbare `matchId` aus
 Seed und Deckkennungen. Enthält eine mitgegebene Kennung den Seed, verwendet
 er dieselbe abgeleitete ID. Unabhängige Match-IDs bleiben erhalten.
