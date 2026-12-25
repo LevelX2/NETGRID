@@ -8,7 +8,8 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 Der [Projektplan mit Arbeitsstand](project-lion.md) führt die Kapselung der
 Engine gegenüber den Spielern und die anschließende Einführung des
-Ausführungsstapels. Für den aktuellen Betrieb gelten die folgenden Verträge.
+Ausführungsstapels. Der [Spielervertrag](player-contract.md) beschreibt
+Wissen, Angebot, Eingabe und Rückfragen für Mensch, KI und Testspieler.
 
 ## Führende Architektur
 
