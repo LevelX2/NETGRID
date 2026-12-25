@@ -142,7 +142,10 @@ it.each(["de", "en", "fr"] as const)(
       snapshots.push(state);
       expect(reservedIceIds(state, f.source).slice().sort()).toEqual(mode === "empty" ? [] : f.targets.slice(0, 2).sort());
       if (mode !== "empty") {
+        const scoreIndex = state.corp.scoreArea.indexOf(f.source);
+        expect(scoreIndex).toBeGreaterThanOrEqual(0);
         for (const side of ["runner", "corp"] as const) {
+          const sourceRef = side === "corp" ? f.source : `corp-score-${scoreIndex + 1}`;
           const native = getPlayerView(state, side);
           for (const view of [native, buildMatchPlayerOffer(native)]) {
             const board = renderToStaticMarkup(
@@ -154,7 +157,7 @@ it.each(["de", "en", "fr"] as const)(
                 <CorpSparePartBoard view={view} />
               </IntlProvider>,
             );
-            expect(board).toContain(`data-host-card-id="${f.source}"`);
+            expect(board).toContain(`data-host-card-id="${sourceRef}"`);
             expect(board).not.toContain("special-zones");
             const label = createTranslator({
               locale,

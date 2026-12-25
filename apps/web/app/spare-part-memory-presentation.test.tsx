@@ -1,3 +1,5 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
+import { hiddenVisibleCardId } from "../../../packages/engine/src/game/view/hidden-card-slot";
 import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -117,15 +119,20 @@ it.each(["de", "en", "fr"] as const)(
       expect(state.runner.heap).not.toContain(f.target);
       expect(state.runner.rig.hardware).not.toContain(f.target);
       expect(getPlayerView(state, "runner").legalActions.some((a) => a.source === f.target)).toBe(false);
+      expect(state.specialZones?.setAside).toContain(f.target);
+      expect(state.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(f.source);
+      expect(state.runner.rig.hardware).toContain(f.source);
       for (const side of ["runner", "corp"] as const) {
+        const sourceRef = side === "runner" ? f.source : publicInstallationOf(state, f.source);
+        const targetRef = side === "runner" ? f.target : hiddenVisibleCardId(state, f.target);
         const view = getPlayerView(state, side);
         const part = view.specialZones!.setAside.find(
-          (c) => c.instanceId === f.target,
+          (c) => c.instanceId === targetRef,
         )!;
         expect(part).toMatchObject({
           known: true,
           rezzed: false,
-          programReserve: { sourceCardId: f.source },
+          programReserve: { sourceCardId: sourceRef },
         });
         for (const compact of [false, true]) {
           const html = renderToStaticMarkup(
@@ -136,13 +143,13 @@ it.each(["de", "en", "fr"] as const)(
             >
               <SparePartBoard
                 view={buildMatchPlayerOffer(view)}
-                selected={f.target}
+                selected={targetRef}
                 compact={compact}
               />
             </IntlProvider>,
           );
           expect(html).not.toContain("special-zones");
-          expect(html).toContain(`data-host-card-id="${f.source}"`);
+          expect(html).toContain(`data-host-card-id="${sourceRef}"`);
           expect(html).toContain(
             { de: "Ersatzteil", en: "Spare part", fr: "Pièce de rechange" }[
               locale

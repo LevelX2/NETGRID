@@ -1,3 +1,5 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
+import { hiddenVisibleCardId } from "../../../packages/engine/src/game/view/hidden-card-slot";
 import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -35,8 +37,11 @@ const messages = { de, en, fr };
 it("keeps the reserve mask off hidden faces, forced backs and previews", () => {
   const f = iceReserveFixture();
   const state = prepareIceReserve(f.state, f.source, f.target);
+  expect(state.specialZones?.setAside).toContain(f.target);
+  expect(state.cardInstances[f.target]!.iceReserve?.sourceCardId).toBe(f.source);
+  const targetRef = hiddenVisibleCardId(state, f.target);
   const card = getPlayerView(state, "runner").specialZones!.setAside.find(
-    (part) => part.instanceId === f.target,
+    (part) => part.instanceId === targetRef,
   )!;
   const render = (options: {
     known?: boolean;
@@ -143,7 +148,11 @@ it.each(["de", "en", "fr"] as const)(
           a.payload?.corpIceReserveAction === "prepare" &&
           a.payload.targetCardId === f.target,
       );
+      expect(state.corp.servers.find(s => s.id === "hq")!.root).toContain(f.source);
+      expect(state.specialZones?.setAside).toContain(f.target);
       for (const side of ["runner", "corp"] as const) {
+        const sourceRef = side === "corp" ? f.source : publicInstallationOf(state, f.source);
+        const targetRef = side === "corp" ? f.target : hiddenVisibleCardId(state, f.target);
         const native = getPlayerView(state, side);
         for (const view of [native, buildMatchPlayerOffer(native)]) {
           const board = renderToStaticMarkup(
@@ -155,7 +164,7 @@ it.each(["de", "en", "fr"] as const)(
               <CorpSparePartBoard view={view} />
             </IntlProvider>,
           );
-          expect(board).toContain(`data-host-card-id="${f.source}"`);
+          expect(board).toContain(`data-host-card-id="${sourceRef}"`);
           expect(board).not.toContain("special-zones");
           const label = createTranslator({
             locale,
@@ -163,7 +172,7 @@ it.each(["de", "en", "fr"] as const)(
             namespace: "Board.hosted",
           });
           expect(board).toContain(label("spareParts", { count: 1 }));
-          expect(view.specialZones?.setAside.filter((p) => p.iceReserve?.sourceCardId === f.source).map((p) => p.instanceId)).toEqual([f.target]);
+          expect(view.specialZones?.setAside.filter((p) => p.iceReserve?.sourceCardId === sourceRef).map((p) => p.instanceId)).toEqual([targetRef]);
           expect(board).toContain(messages[locale].Cards.sparePart);
         }
       }

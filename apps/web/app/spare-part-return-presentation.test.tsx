@@ -1,3 +1,4 @@
+import { hiddenVisibleCardId } from "../../../packages/engine/src/game/view/hidden-card-slot";
 import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -67,6 +68,9 @@ it.each(
       expect(state.run?.successful).toBe(true);
       expect(state.cardInstances[f.target]!.iceReserve?.sourceCardId).toBe(f.source);
       expect(state.corp.archives).not.toContain(f.target);
+      expect(state.specialZones?.setAside).toContain(f.target);
+      expect(state.pendingChoice?.options.some(o => o.value === f.target)).toBe(true);
+      const targetRef = hiddenVisibleCardId(state, f.target);
       for (const view of [
         getPlayerView(state, "runner"),
         buildMatchPlayerOffer(getPlayerView(state, "runner")),
@@ -75,7 +79,7 @@ it.each(
         expect(choicePromptPresentationLabel(choice, locale)).not.toMatch(
           /missing|undefined/,
         );
-        const option = choice.options.find((o) => o.value === f.target)!;
+        const option = choice.options.find((o) => o.value === targetRef)!;
         const label = choiceOptionPresentationLabel(
           choice,
           option,

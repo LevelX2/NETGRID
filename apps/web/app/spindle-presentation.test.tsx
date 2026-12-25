@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { accessibleCreditText } from "../test-utils/markup";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -179,13 +180,16 @@ it.each(["de", "en", "fr"] as const)(
     expect(broken.run?.brokenSubroutineIndexes).toEqual([0]);
     expect(allBroken.run?.brokenSubroutineIndexes.slice().sort()).toEqual([0,1]);
     expect(allBroken.runner.credits).toBe(encountered.runner.credits - 3);
-    for (const side of ["corp","runner"] as const) {
-      expect(strength(installed, f.cards[0]!, side)).toBe(4);
-      expect(strength(installed, f.cards[1]!, side)).toBe(4);
-      expect(strength(pumped, f.cards[0]!, side)).toBe(5);
-      expect(strength(pumped, f.cards[1]!, side)).toBe(4);
-      expect(strength(ended, f.cards[0]!, side)).toBe(2);
-      expect(strength(ended, f.cards[1]!, side)).toBe(2);
+    for (const [state, expected] of [[installed, [4, 4]], [pumped, [5, 4]], [ended, [2, 2]]] as const) {
+      for (const side of ["corp", "runner"] as const) {
+        const refs = f.cards.slice(0, 2).map(id => {
+          expect(state.runner.rig.programs).toContain(id);
+          return side === "runner" ? id : publicInstallationOf(state, id);
+        });
+        expect(new Set(refs).size).toBe(2);
+        expect(strength(state, refs[0]!, side)).toBe(expected[0]);
+        expect(strength(state, refs[1]!, side)).toBe(expected[1]);
+      }
     }
     const title = presentations[SPINDLE]!.title,
       iceTitle = presentations[17]!.title;
