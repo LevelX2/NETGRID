@@ -10,8 +10,10 @@ ist in `main` integriert. Die [lokale Synchronisierung](../../runbooks/card-asse
 und die Offline-Prüfung beider Bestände sind separat abgenommen.
 Die lokale, ausdrücklich selektierte Einbindung der Entwicklungsverbraucher
 beschreibt das [Worktree-Runbook](../../runbooks/card-asset-workspaces.md).
-Die native lokale Endabnahme und die spätere Auslieferungsumschaltung
-bleiben getrennt.
+Die native Windows-Abnahme der Verbraucher ist am 25.12.2026 im eigenen
+Worktree erfolgt. Dazu gehören zwei reale Next-Anwendungen in Firefox und
+automatische lokale Illustrationsentwürfe. Die Integration dieses Stands
+nach `main` und die spätere Auslieferungsumschaltung stehen aus.
 
 ## Entscheidung und Umfang
 

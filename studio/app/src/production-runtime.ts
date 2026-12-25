@@ -139,11 +139,17 @@ const snapshotFile = (production: CardProduction) =>
 const artDirectory = (production: CardProduction) => {
   const relative = "docs/ui-designsets/maintenance-window-studio/art";
   const assets = studioAssetWorkspace(production.sourceRepository);
-  return path.resolve(production.workspace) !==
-    path.resolve(production.jobDirectory, "illustration") &&
-    assets.mode === "draft"
-    ? assets.draftOutputPath(relative)
-    : path.join(production.workspace, relative);
+  if (
+    assets.mode === "draft" &&
+    path.resolve(production.workspace) !==
+      path.resolve(production.jobDirectory, "illustration")
+  ) {
+    const draft = assets.draftOutputPath(relative);
+    return existsSync(path.join(draft, "manifest.json"))
+      ? draft
+      : path.join(production.sourceRepository, relative);
+  }
+  return path.join(production.workspace, relative);
 };
 
 function productionDependencyLinks(
@@ -453,6 +459,10 @@ export async function publishProductionLayout(
   production: CardProduction,
   assertCurrent: () => void,
 ): Promise<string[]> {
+  if (productionAssetWorkspace(production).mode === "draft") {
+    assertCurrent();
+    return [];
+  }
   const recordFile = path.join(rootOf(production), "job.json");
   const job = production.sharedWorkspace
     ? null
@@ -560,14 +570,30 @@ export async function prepareProduction(
   signal?.throwIfAborted();
   const basic = input.basicDesign!;
   const production = basic.production!;
-  if (production.stage === "layout") productionAssetWorkspace(production);
+  if (
+    production.stage === "layout" &&
+    productionAssetWorkspace(production).mode === "draft"
+  ) {
+    mkdirSync(rootOf(production), { recursive: true });
+    atomicJson(snapshotFile(production), {
+      sourceRepository: production.sourceRepository,
+      setProject: {
+        project: {
+          id: production.artifact.projectId,
+          setRevision: production.artifact.baseSetRevision + 1,
+        },
+        artifacts: [production.artifact],
+      },
+    });
+    return;
+  }
   if (production.stage === "illustration") {
     const assets = studioAssetWorkspace(production.sourceRepository);
     if (assets.mode !== "git") {
       ensure(
         assets.mode === "draft",
         "STUDIO_ASSET_DRAFT_REQUIRED",
-        "Illustrationsproduktion ben�tigt eine gew�hlte lokale Arbeitsfassung.",
+        "Illustrationsproduktion benötigt eine gewählte lokale Arbeitsfassung.",
         409,
       );
       production.workspace = path.join(production.jobDirectory, "illustration");
@@ -2238,7 +2264,15 @@ export async function verifyProduction(
   } else if (production.stage === "illustration") {
     assertCurrent();
     if (studioAssetWorkspace(production.sourceRepository).mode === "draft") {
-      files = publishArt(production);
+      files = await withProductionSource(
+        production.sourceRepository,
+        async () => {
+          signal.throwIfAborted();
+          assertCurrent();
+          return publishArt(production);
+        },
+        sourceWait,
+      );
     } else if (production.parallel || production.workerSlot) {
       selectedArt(production);
       files = await withProductionSource(
