@@ -20,6 +20,7 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { activeRunRootPlan } from "../run-window/run-window-origin";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
@@ -408,11 +409,14 @@ describe("Demolition Run's native successful-run replacement", () => {
       runnerFortIceTrashServerId: "rd",
       runnerFortIceTrashRezzedIceCount: 2,
     });
+    if (!siren) throw Error("missing native Siren");
+    const publicSiren = publicInstallationOf(state, siren);
     expect(eventTarget.runStartRedirects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           targetServerId: "r2",
-          sourceCardInstanceId: siren,
+          sourceCardInstanceId: publicSiren,
+          sourceDefinitionId: 132,
         }),
       ]),
     );

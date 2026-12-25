@@ -95,10 +95,14 @@ it.each([
       (candidate) => candidate.actionType === "end_turn",
     )!;
     expect(end).toBeDefined();
+    const scoreIndex = beforeStart.corp.scoreArea.indexOf(id);
+    expect(scoreIndex).toBeGreaterThanOrEqual(0);
+    expect(beforeStart.cardInstances[id]!.definitionId).toBe(1104);
     const publicCard = f.input.playerView.opponent.scoreArea.find(
-      (card) => card.instanceId === id,
+      (card) => card.instanceId === `corp-score-${scoreIndex + 1}`,
     );
     expect(publicCard?.known).toBe(true);
+    expect(publicCard?.definitionId).toBe(1104);
     expect(publicCard?.counters?.franchise ?? 0).toBe(scenario.counters);
     const actual = runnerTerminalWinSignals(f.input, f.actionCandidates, []);
     expect(

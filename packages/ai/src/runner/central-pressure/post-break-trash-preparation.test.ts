@@ -16,6 +16,7 @@ import {
 } from "@netgrid/shared";
 import { removeEverywhere } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
@@ -269,7 +270,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
     expect(install.type).toBe("install_card");
     expect(install.source).toBe(startup.instanceId);
     expect(prepared!.postBreakTrashCommitment?.targetIceInstanceId).toBe(
-      ice.instanceId,
+      publicInstallationOf(state, ice.instanceId),
     );
     const applied = applyAction(state, {
       matchId: state.matchId,
@@ -303,7 +304,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
     );
     expect(quote.targets).toContainEqual(
       expect.objectContaining({
-        targetIceInstanceId: ice.instanceId,
+        targetIceInstanceId: publicInstallationOf(applied.state, ice.instanceId),
         trashCredits: prepared!.postBreakTrashCommitment!.trashCredits,
       }),
     );
@@ -327,7 +328,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
         ]),
         targets: [
           {
-            targetIceInstanceId: ice.instanceId,
+            targetIceInstanceId: publicInstallationOf(state, ice.instanceId),
             targetDefinitionId: ice.definitionId,
             trashCredits: 2,
           },
@@ -350,7 +351,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
         routePreparation: "develop_payoff",
         postBreakTrashCommitment: expect.objectContaining({
           sourceCardInstanceId: startup.instanceId,
-          targetIceInstanceId: ice.instanceId,
+          targetIceInstanceId: publicInstallationOf(state, ice.instanceId),
           trashCredits: 2,
         }),
         preparationActionIds: [install.actionId],

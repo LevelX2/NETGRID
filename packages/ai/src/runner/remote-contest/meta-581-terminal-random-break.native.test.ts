@@ -5,6 +5,7 @@ import type { GameState, RandomDrawRecord } from "@netgrid/shared";
 import { isRemoteServerId } from "@netgrid/shared";
 import { createRandomDraw } from "../../../../engine/src/game/state/draw-random";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -81,6 +82,11 @@ function play(seed?: string) {
   const rescue = terminalRandomBreakRescueForRun(first, evaluation(first))!;
   expect(rescue).toBeDefined();
   let state = f.state;
+  const nativeTargets = state.corp.servers.find((s) => s.id === rescue.serverId)!.ice.filter(
+    (id) => publicInstallationOf(state, id) === rescue.targetIceInstanceId,
+  );
+  expect(nativeTargets).toHaveLength(1);
+  const nativeTarget = nativeTargets[0]!;
   const initial = structuredClone(state);
   let rootId: string | undefined, draw: RandomDrawRecord | undefined;
   const steps: {
@@ -124,7 +130,9 @@ function play(seed?: string) {
       );
       expect(action.source).toBe(rescue.breakerInstanceId);
       expect(action.payload?.subroutineIndex).toBe(stopIndex);
-      expect(state.run?.encounteredIceId).toBe(rescue.targetIceInstanceId);
+      expect(state.run?.encounteredIceId).toBe(nativeTarget);
+      expect(publicInstallationOf(state, nativeTarget)).toBe(rescue.targetIceInstanceId);
+      expect(action.payload?.iceId).toBe(rescue.targetIceInstanceId);
       expect(plan.rootPlanInstanceId).toBe(rootId);
       expect(plan.assessmentEvidenceCodes).toContain(
         "plan_action_assessment_evidence:runner_bound_terminal_random_break_last_chance",

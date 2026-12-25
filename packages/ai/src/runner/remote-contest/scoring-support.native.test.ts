@@ -1,6 +1,7 @@
 import { afterEach, it, expect } from "vitest";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { getLegalActions } from "@netgrid/engine";
+import { publicInstallationOf } from "../../../../engine/src/game/state/public-installation";
 import {
   addCorpCardToHqForTest,
   addRezzedCorpRootForTest,
@@ -136,7 +137,11 @@ it("attacks a lone scoring upgrade before matchpoint and pays the live trash pri
   );
   const trash = decide(state);
   expect(trash.owner).toBe("runner.convert_run_window");
-  expect(trash.action).toMatchObject({ type: "trash_accessed_card", source });
+  expect(state.run?.accessedCardId).toBe(source);
+  expect(trash.action).toMatchObject({
+    type: "trash_accessed_card",
+    source: publicInstallationOf(state, source),
+  });
   state = trash.next();
   expect(state.corp.archives).toContain(source);
   expect(state.runner.credits).toBe(6);
@@ -153,7 +158,11 @@ it("denies the bonus and still steals the following agenda on the same breach", 
     offer(state, "runner", (a) => a.type === "access_card"),
   );
   const trash = decide(state);
-  expect(trash.action).toMatchObject({ type: "trash_accessed_card", source });
+  expect(state.run?.accessedCardId).toBe(source);
+  expect(trash.action).toMatchObject({
+    type: "trash_accessed_card",
+    source: publicInstallationOf(state, source),
+  });
   state = trash.next();
   state = apply(
     state,
