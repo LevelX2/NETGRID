@@ -5,7 +5,8 @@ Stand: 2026-10-18
 
 ## Ziel
 
-Controller sind Eingabequellen. Die Engine bleibt die einzige
+Der [Spielervertrag](../engine/player-contract.md) gilt für alle Eingabequellen.
+Die Engine bleibt die einzige
 Regelautorität. Human, AI und Replay dürfen nur eine `PlayerAction` aus einer
 aktuellen `LegalAction` ableiten. `applyAction` validiert Seite, Action-ID,
 `stateVersion`, Timing, Kosten, Ziele und Choices erneut.
@@ -146,7 +147,7 @@ eine Anfrage außerhalb des vorgesehenen Fensters zu stellen.
 Beim Ausführen bestätigt die Engine alle Bindungen erneut, zieht einmal
 aus dem eigenen Zufallsstrom und prüft die gewählte Aktion regulär.
 Der private Ausführungsbeleg enthält die tatsächlich gewählte Aktion.
-Die Wertsammlung im [aktuellen Format](../../../packages/shared/src/randomized-selection.ts)
+Die Antwort im [aktuellen Format](../../../packages/shared/src/randomized-selection.ts)
 ist mit v2 versioniert. Die Version geht in den Fingerabdruck und damit
 in den Zufallskontext ein. Ein v1-Auftrag gehört nicht zum aktuellen Replayformat.
 
@@ -183,8 +184,10 @@ Mit dem Ende der Entscheidung verfallen die Referenzen.
 
 ## Server-Orchestrierung
 
-Der Server darf AI-Actions automatisch ausführen, wenn die aktive Seite als
-AI konfiguriert ist. Dabei gilt:
+Der Server ermittelt die legalen Angebote beider Seiten. Für einen
+automatischen Schritt hat die aktive Seite mit Angeboten Vorrang. Hat sie
+keine, kommt die andere Seite mit Angeboten zum Zug. Erst danach prüft der
+Server, ob die ausgewählte Seite von einer KI gesteuert wird.
 
 - AI-Actions laufen durch denselben `applyAction`-Pfad wie Human-Actions.
 - Nach jeder Action werden Events, StateHash, Matchversion und Payloads

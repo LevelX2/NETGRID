@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-02 läuft.** Wir legen den gemeinsamen Spielervertrag fest. Die gewichtete Auswahl ist gekapselt. Der Auszahlungsfehler bleibt bis LION-08 offen.
+**LION-03 läuft.** Wir kapseln die Rückfragen für den jeweiligen KI-Sitz und trennen fachliche Entscheidungsdaten von der internen Fortsetzung. Die Auszahlung bleibt bis LION-08 offen.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -66,8 +66,8 @@ werden gesondert behandelt.
 | LION-01 | Spielerwege, Rückfragen und wartende Abläufe aufnehmen | 00 | Erledigt | 26.12.2026 · [Spielerwege](project-lion-spielerwege.md) auf `268a32d805` statisch geprüft. Review zu Sitzwahl, Routen und Maestro eingearbeitet. |
 | LION-01a | Auszahlungsfehler als Testfall für LION-08 sichern | 00a | Erledigt | 26.12.2026 · `ddbf5eda24` mit [Testvorbereitung](#lion-01a--fehlende-auszahlung). Zwei Fehler, drei Kontrollen und fünf Replays unabhängig reproduziert. Fehler bis 08 offen. |
 | LION-01b | KI-Rückfrage zur gewichteten Zugplanauswahl kapseln | 00a | Erledigt | 26.12.2026 · [Rückfrage v2](#lion-01b--gegnerische-kartenkennung) ab `6faa9be797`. 5 Engine-, 31 KI- und 2 Servertests bestanden, Typprüfung Shared, Engine, KI und Server grün. Unabhängiges Review ohne offene Befunde. |
-| LION-02 | Gemeinsamen Spielervertrag festlegen | 01 | In Arbeit | Zulässige Daten, Abfragen und Eingaben mit Zuständigkeiten |
-| LION-03 | Spielerzugriffe und Regelabfragen kapseln | 02 | Offen | Befund je Zugriff und Nachweis der nötigen Korrekturen |
+| LION-02 | Gemeinsamen Spielervertrag festlegen | 01 | Erledigt | 26.12.2026 · [Spielervertrag](player-contract.md) auf `4f6ba1b983`. Review zu Sitzwahl, Undo-Quittungen, Zufall und Strafroute nach Codeabgleich eingearbeitet. Verweise geprüft. |
+| LION-03 | Spielerzugriffe und Regelabfragen kapseln | 02 | In Arbeit | Befund je Zugriff und Nachweis der nötigen Korrekturen |
 | LION-04 | Anzeige, menschliche Bedienung und Transport trennen | 02 | Offen | Anzeige ohne Eingaberecht und geprüfter Rückweg der Auswahl |
 | LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | Offen | Gleiche Taktung, gesonderte Passfenster und alte Eingaben nach Undo |
 | LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | Offen | Bestandsliste mit Zuordnung und Migrationsreihenfolge |
@@ -324,6 +324,12 @@ wurden gezielt geprüft. Das v2-Format ändert den Zufallskontext. Für ältere
 v1-Aufträge ist kein Replay-Adapter vorgesehen.
 
 ### LION-02 – Vertrag festlegen
+
+Der [Spielervertrag](player-contract.md) führt die gemeinsamen Anforderungen.
+Die Engine verantwortet Projektion, zulässige Antworten und Ausführung.
+Server und Simulation binden die Rückfragen an den Sitz (03), der
+Webclient die Bedienung an das aktualisierte Angebot (04). Die getrennten
+Nachweise laufen in der [Abnahme](#lion-05--kapselung-abnehmen) zusammen.
 
 Den [Controllervertrag](../ai/controller-contract.md) und die
 [Paketgrenzen](../test-tiers-and-package-boundaries-2026-07-10.md#abhängigkeitsrichtung)
