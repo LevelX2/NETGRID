@@ -56,7 +56,6 @@ import {
 } from "./state/public-installation";
 import { hashState } from "./hash";
 import { bindMatchActionOffer } from "./player-offer";
-import { withActionRandomHistory } from "./state/draw-random";
 import { toPublicEvent } from "./view/public-event-view";
 import { checkWinConditions } from "./win-conditions";
 
@@ -242,11 +241,9 @@ function performLegalActionTransition(
   beginRunnerDepartureJournal(next);
   if (!quoteOnly) beginTrashedProgramReserveJournal(next);
   try {
-    withActionRandomHistory(next, () => {
-      if (legalAction.type === "set_hosted_credit_reservation") {
-        host.actions.performAction(next, legalAction, playerAction);
-        return;
-      }
+    if (legalAction.type === "set_hosted_credit_reservation") {
+      host.actions.performAction(next, legalAction, playerAction);
+    } else {
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
       const murphyPayment = capturePotentialMurphyProgramPayment(next, legalAction);
@@ -284,7 +281,7 @@ function performLegalActionTransition(
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
       resumeRunnerDeckHostSwitchChoice(next, legalAction);
       appendResourceControlDrawReceipts(next, legalAction);
-    });
+    }
   } finally {
     endRunnerDepartureJournal(next);
     endTrashedProgramReserveJournal(next);
@@ -309,9 +306,8 @@ function performLegalActionTransition(
     if (!quoteOnly) beginTrashedProgramReserveJournal(next);
     let ended = false;
     try {
-      withActionRandomHistory(next, () => {
-        ended = host.actions.afterRunEndCheckpoints!(next, legalAction);
-        if (!ended) return;
+      ended = host.actions.afterRunEndCheckpoints(next, legalAction);
+      if (ended) {
         trashEmptyRunnerCreditSources(next, legalAction);
         resumeFirstDamageRewards(next, legalAction);
         resolveRunnerDepartureReactions(next, legalAction);
@@ -319,7 +315,7 @@ function performLegalActionTransition(
         host.actions.afterRunnerDepartureReactions?.(next, legalAction);
         cleanupUninstalledMaintenance(next);
         appendResourceControlDrawReceipts(next, legalAction);
-      });
+      }
     } finally {
       endRunnerDepartureJournal(next);
       endTrashedProgramReserveJournal(next);

@@ -1,4 +1,5 @@
 import {
+  isRandomHistory,
   RandomPurposeCode,
   type CardInstanceId,
   type GameState,
@@ -12,7 +13,6 @@ import {
   recordStateRandomMarkers,
   rollDeterministicDie,
   shuffleStateIds,
-  withActionRandomHistory,
 } from "./draw-random";
 
 const HQ_A = "hq_a" as CardInstanceId;
@@ -157,7 +157,7 @@ describe("draw-random", () => {
     ]);
   });
 
-  it("validates the current history once for multiple draws in an action", () => {
+  it("reads only the last draw and audits earlier records separately", () => {
     const current = state();
     const purpose = [RandomPurposeCode.HqAccess] as const;
     nextRandom(current, purpose);
@@ -170,21 +170,22 @@ describe("draw-random", () => {
         return first;
       },
     });
-    withActionRandomHistory(current, () => {
-      nextRandom(current, purpose);
-      nextRandom(current, purpose);
-      recordStateRandomMarkers(current, [RandomPurposeCode.SetupRunnerDraw], 2);
-    });
+    nextRandom(current, purpose);
+    nextRandom(current, purpose);
+    recordStateRandomMarkers(current, [RandomPurposeCode.SetupRunnerDraw], 2);
     expect(reads).toBe(1);
     expect(
       current.randomDrawRecords.slice(1).map((record) => record.counter),
     ).toEqual([1, 2, 3, 4]);
 
     delete current.randomDrawRecords[0];
+    expect(isRandomHistory(current.randomCounter, current.randomDrawRecords, "engine")).toBe(false);
+    nextRandom(current, purpose);
+    current.randomDrawRecords[5] = { ...current.randomDrawRecords[5]!, counter: 4 };
     expect(() => nextRandom(current, purpose)).toThrow(
       "nicht replay-konsistent",
     );
-    expect(current.randomCounter).toBe(5);
+    expect(current.randomCounter).toBe(6);
   });
 
   it("rejects malformed random cursors before recording or shuffling", () => {
