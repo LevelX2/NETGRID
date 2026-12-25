@@ -52,11 +52,34 @@ describe("open ICE reserves", () => {
         sourceCardId: f.source,
       });
       expect(state.cardInstances[f.target]!.rezzed).toBe(false);
+      const reservePosition = state.specialZones!.setAside.indexOf(f.target);
+      expect(reservePosition).toBeGreaterThanOrEqual(0);
+      const reserveRef = `hs${reservePosition.toString(36)}`;
+      const sourceRef = state.cardInstances[f.source]!.publicInstallation;
+      expect(sourceRef).toMatch(/^installed-position-v2:\d+$/);
+      const runnerView = getPlayerView(state, "runner");
       expect(
-        getPlayerView(state, "runner").specialZones?.setAside.find(
+        runnerView.specialZones?.setAside.find(
+          (c) => c.instanceId === reserveRef,
+        ),
+      ).toMatchObject({
+        known: true,
+        definitionId: 491,
+        rezzed: false,
+        iceReserve: { sourceCardId: sourceRef },
+      });
+      expect(
+        getPlayerView(state, "corp").specialZones?.setAside.find(
           (c) => c.instanceId === f.target,
-        )?.known,
-      ).toBe(true);
+        ),
+      ).toMatchObject({
+        known: true,
+        definitionId: 491,
+        iceReserve: { sourceCardId: f.source },
+      });
+      expect(JSON.stringify(runnerView)).not.toContain(
+        JSON.stringify(f.target),
+      );
       expect(
         getLegalActions(state, "corp").some(
           (a) =>

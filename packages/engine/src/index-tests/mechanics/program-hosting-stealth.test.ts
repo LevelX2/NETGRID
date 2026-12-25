@@ -402,11 +402,20 @@ describe("V1.9.16 Program Subtype/Hosting/Stealth WIP", () => {
         (card) => card.instanceId === bakdoorId && card.hostedOn === impId,
       ),
     ).toBe(true);
+    const impRef = state.cardInstances[impId]!.publicInstallation;
+    const bakdoorRef = state.cardInstances[bakdoorId]!.publicInstallation;
+    expect(impRef).toMatch(/^installed-position-v2:\d+$/);
+    expect(bakdoorRef).toMatch(/^installed-position-v2:\d+$/);
+    expect(impRef).not.toBe(bakdoorRef);
+    const corpView = getPlayerView(state, "corp");
     expect(
-      getPlayerView(state, "corp").opponent.rig?.some(
-        (card) => card.instanceId === bakdoorId && card.hostedOn === impId,
-      ),
-    ).toBe(true);
+      corpView.opponent.rig?.find((card) => card.instanceId === impRef),
+    ).toMatchObject({ known: true, definitionId: 245 });
+    expect(
+      corpView.opponent.rig?.find((card) => card.instanceId === bakdoorRef),
+    ).toMatchObject({ known: true, definitionId: 216, hostedOn: impRef });
+    expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(impId));
+    expect(JSON.stringify(corpView)).not.toContain(JSON.stringify(bakdoorId));
 
     const dArcKnightId = "v1916_imp_host_trash_ice" as CardInstanceId;
     const rdServer = state.corp.servers.find((server) => server.id === "rd");
