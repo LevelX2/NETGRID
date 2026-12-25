@@ -66,6 +66,18 @@ it("keeps a measurement through reserve return and clears it on the target's nat
   );
   state = toRunnerTurnFromCorpMain(state);
   state = measureIce(state, measurement);
+  const measurementRef = state.cardInstances[measurement]!.publicInstallation;
+  expect(measurementRef).toMatch(/^installed-position-v2:\d+$/);
+  expect(
+    getPlayerView(state, "runner").own.rig!.find(
+      (c) => c.instanceId === measurement,
+    ),
+  ).toMatchObject({ definitionId: 1232, known: true });
+  expect(
+    getPlayerView(state, "corp").opponent.rig!.find(
+      (c) => c.instanceId === measurementRef,
+    ),
+  ).toMatchObject({ definitionId: 1232, known: true });
   expect(state.preparedIceEncounters).toMatchObject([
     { sourceCardInstanceId: measurement, targetIceId: ice, runId: null },
   ]);
@@ -110,7 +122,7 @@ it("keeps a measurement through reserve return and clears it on the target's nat
     expect(events.at(-1)!.publicPayload.iceMeasurementChanges).toEqual([
       {
         status: "target_left",
-        sourceCardInstanceId: measurement,
+        sourceCardInstanceId: side === "runner" ? measurement : measurementRef,
         sourceDefinitionId: 1232,
         targetDefinitionId: 465,
         serverId: "hq",
@@ -129,6 +141,8 @@ it("keeps a measurement through reserve return and clears it on the target's nat
         .flatMap((e) => e.publicPayload.iceMeasurementChanges ?? [])
         .map((c) => c.status),
     ).toEqual(["prepared", "target_left"]);
+    if (side === "corp")
+      expect(JSON.stringify(events)).not.toContain(JSON.stringify(measurement));
     expect(JSON.stringify(events)).not.toContain(hidden);
     expect(JSON.stringify(events)).not.toContain('"targetDefinitionId":578');
   }

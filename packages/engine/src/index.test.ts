@@ -1,4 +1,5 @@
 import { RandomPurposeCode } from "@netgrid/shared";
+import { publicInstallationOf } from "./game/state/public-installation";
 import { serializedDefinitionReferences } from "./test-fixtures/serialized-definition-references";
 import { describe, expect, it } from "vitest";
 import { cardSpecSetIdsForDefinitionId } from "@netgrid/cards/engine";
@@ -1322,23 +1323,43 @@ describe("Proteus PRO009 Runner Icebreaker Choice/Modifier Suite", () => {
     expect(state.cardInstances[blackWidow.cardId]?.selectedCardId).toBe(
       targetIceId,
     );
-    const runnerBlackWidow = getPlayerView(state, "runner").own.rig?.find(
+    const runnerView = getPlayerView(state, "runner");
+    const runnerBlackWidow = runnerView.own.rig?.find(
       (card) => card.instanceId === blackWidow.cardId,
     );
+    const blackWidowRef =
+      state.cardInstances[blackWidow.cardId]!.publicInstallation;
+    expect(blackWidowRef).toMatch(/^installed-position-v2:\d+$/);
     const corpBlackWidow = getPlayerView(state, "corp").opponent.rig?.find(
-      (card) => card.instanceId === blackWidow.cardId,
+      (card) => card.instanceId === blackWidowRef,
     );
+    const targetPosition = state.corp.servers
+      .find((server) => server.id === "rd")!
+      .ice.indexOf(targetIceId);
+    expect(targetPosition).toBe(0);
+    const hiddenTargetRef = `hrd.i${targetPosition.toString(36)}`;
+    expect(
+      runnerView.servers.find((server) => server.id === "rd")!.ice[targetPosition],
+    ).toMatchObject({ instanceId: hiddenTargetRef, known: false });
     expect(runnerBlackWidow?.selectedTargetLabel).toBe(
       "ICE auf R&D Position 1",
     );
     expect(runnerBlackWidow).toMatchObject({
-      selectedTargetCardId: targetIceId,
+      selectedTargetCardId: hiddenTargetRef,
       selectedTargetServerLabel: "R&D",
       selectedTargetIcePosition: 1,
     });
-    expect(corpBlackWidow?.selectedTargetLabel).toBe("Fire Wall");
-    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
-      "Fire Wall",
+    expect(corpBlackWidow).toMatchObject({
+      known: true,
+      definitionId: 138,
+      selectedTargetServerLabel: "R&D",
+      selectedTargetIcePosition: 1,
+      selectedTargetLabel: "Fire Wall",
+    });
+    expect(corpBlackWidow).not.toHaveProperty("selectedTargetCardId");
+    expect(JSON.stringify(runnerView)).not.toContain("Fire Wall");
+    expect(JSON.stringify(runnerView)).not.toContain(
+      JSON.stringify(targetIceId),
     );
 
     const fubar = installFromGrip(state, 146);
@@ -1825,14 +1846,25 @@ describe("Proteus PRO009 Runner Icebreaker Choice/Modifier Suite", () => {
       hostedOn: chipId,
       hostedOnLabel: "Eurocorpse (TM) Spin Chip",
     });
+    const chipRef = publicInstallationOf(state, chipId);
+    const hostedRef = publicInstallationOf(state, hostedId);
+    expect(chipRef).toMatch(/^installed-position-v2:\d+$/);
+    expect(hostedRef).toMatch(/^installed-position-v2:\d+$/);
+    expect(chipRef).not.toBe(hostedRef);
+    const corpHostedView = getPlayerView(state, "corp");
     expect(
-      getPlayerView(state, "corp").opponent.rig?.find(
-        (card) => card.instanceId === hostedId,
-      ),
+      corpHostedView.opponent.rig?.find((card) => card.instanceId === chipRef),
+    ).toMatchObject({ known: true, definitionId: 197 });
+    expect(
+      corpHostedView.opponent.rig?.find((card) => card.instanceId === hostedRef),
     ).toMatchObject({
-      hostedOn: chipId,
+      known: true,
+      definitionId: 248,
+      hostedOn: chipRef,
       hostedOnLabel: "Eurocorpse (TM) Spin Chip",
     });
+    expect(JSON.stringify(corpHostedView)).not.toContain(JSON.stringify(chipId));
+    expect(JSON.stringify(corpHostedView)).not.toContain(JSON.stringify(hostedId));
     const hiddenHostId = "pro009_hidden_host" as CardInstanceId;
     state.runner.rig.resources.push(hiddenHostId);
     state.cardInstances[hiddenHostId] = {
@@ -1855,16 +1887,24 @@ describe("Proteus PRO009 Runner Icebreaker Choice/Modifier Suite", () => {
       ...state.cardInstances[hiddenHostedId]!,
       hostedOn: hiddenHostId,
     };
-    const corpHiddenHostedView = getPlayerView(
-      state,
-      "corp",
-    ).opponent.rig?.find((card) => card.instanceId === hiddenHostedId);
-    expect(corpHiddenHostedView?.hostedOnLabel).toBe(
-      "installierte Runner-Karte",
+    const hiddenHostedRef = publicInstallationOf(state, hiddenHostedId);
+    const hiddenHostPosition = state.runner.rig.resources.indexOf(hiddenHostId);
+    expect(hiddenHostPosition).toBeGreaterThanOrEqual(0);
+    const hiddenHostSlot = `s${hiddenHostPosition.toString(36)}`;
+    const corpHiddenView = getPlayerView(state, "corp");
+    const corpHiddenHostedView = corpHiddenView.opponent.rig?.find(
+      (card) => card.instanceId === hiddenHostedRef,
     );
-    expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain(
-      "Airport Locker",
-    );
+    expect(corpHiddenHostedView).toMatchObject({
+      known: true,
+      definitionId: 226,
+      hostedOn: hiddenHostSlot,
+      hostedOnLabel: "installierte Runner-Karte",
+    });
+    expect(corpHiddenView.opponent.rig?.find((card) => card.instanceId === hiddenHostSlot)).toMatchObject({ known: false });
+    expect(JSON.stringify(corpHiddenView)).not.toContain("Airport Locker");
+    expect(JSON.stringify(corpHiddenView)).not.toContain(JSON.stringify(hiddenHostId));
+    expect(JSON.stringify(corpHiddenView)).not.toContain(JSON.stringify(hiddenHostedId));
     const otherId = addInstalledRunnerProgramForTest(
       state,
       226,

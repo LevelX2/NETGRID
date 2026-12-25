@@ -49,13 +49,26 @@ it("can keep one truly trashed program, or decline, preserving original replay",
   expect(kept.runner.heap).not.toContain(f.breaker);
   expect(kept.runner.rig.programs).not.toContain(f.breaker);
   expect(kept.trashedProgramReserveUsed?.[f.nonBreaker]).toBe(kept.turnSerial);
+  const reservePosition = kept.specialZones!.setAside.indexOf(f.breaker);
+  expect(reservePosition).toBeGreaterThanOrEqual(0);
+  const sourceRef = kept.cardInstances[f.nonBreaker]!.publicInstallation;
+  expect(sourceRef).toMatch(/^installed-position-v2:\d+$/);
   for (const side of ["corp", "runner"] as const) {
-    const shown = getPlayerView(kept, side).specialZones?.setAside.find(
-      (c) => c.instanceId === f.breaker,
+    const view = getPlayerView(kept, side);
+    const shown = view.specialZones?.setAside.find(
+      (c) =>
+        c.instanceId ===
+        (side === "corp" ? `hs${reservePosition.toString(36)}` : f.breaker),
     );
-    expect(
-      shown?.known && shown.programReserve?.sourceCardId === f.nonBreaker,
-    ).toBe(true);
+    expect(shown).toMatchObject({
+      known: true,
+      definitionId: definitionFor(kept, f.breaker).id,
+      programReserve: {
+        sourceCardId: side === "corp" ? sourceRef : f.nonBreaker,
+      },
+    });
+    if (side === "corp")
+      expect(JSON.stringify(view)).not.toContain(JSON.stringify(f.breaker));
   }
   const replay = replayEvents(
     f.before,

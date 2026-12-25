@@ -58,9 +58,14 @@ it("never treats a temporary HQ encounter as installed innermost ICE", () => {
   s = choose(s, [option.id]);
   if (s.activeSide === "corp" && !s.pendingChoice)
     s = step(s, "corp", (a) => a.type === "continue_run");
+  expect(s.run?.encounteredIceId).toBe(temporary);
+  const slot = s.specialZones!.setAside.indexOf(temporary);
+  expect(slot).toBeGreaterThanOrEqual(0);
+  const reference = `hs${slot.toString(36)}`;
+  expect(reference).not.toBe(temporary);
   for (const side of ["corp", "runner"] as const) {
     const target = getPlayerView(s, side).run!.encounteredIce!;
-    expect(target.instanceId).toBe(temporary);
+    expect(target.instanceId).toBe(side === "corp" ? temporary : reference);
     expect(target.effectiveRunQuote).toMatchObject({
       iceGeometry: { kind: "temporary" },
       effectiveStrength: 2,
