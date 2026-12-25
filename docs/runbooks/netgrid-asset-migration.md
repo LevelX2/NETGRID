@@ -464,6 +464,14 @@ der maschinenlesbare Nachweis unter
 lokaler Korrekturpatch und Stand von 8c sind im
 [P2-Auftrag im Netgrid-Space](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d)
 gebunden. Dot hat 8c geliefert; dessen lokale Abnahme ist separat offen.
+Die native Rückgabe vom 25.12. hat einen echten Exportfehler aufgedeckt:
+Das nur über ein Muster klassifizierte deutsche Textmanifest fehlte im
+Quellarchiv. Der eigene 8c-Zweig ergänzt es explizit und bindet die
+Git-Attribute an den Quellcommit, ohne ausgeschlossene Bildblobs für den
+Attribute-Index nachzuladen. Die gezielte Exportregression verwendet die
+reale Produktklassifikation und einen echten Partial Clone. Die vollständige
+native Build-/HTTP-/DEB-Abnahme bleibt erforderlich; die erste Cloudprüfung
+war zusätzlich durch zu wenig freien Speicher für den Bildpfad blockiert.
 Die Installations-/Updateprobe aus Schritt 9 und die Git-Bildbereinigung aus
 Schritt 10 bleiben gesonderte Schritte.
 
