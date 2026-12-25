@@ -83,6 +83,13 @@ it.each([
     const action = expectDefenseChoice(input, decision);
     if (traceRulesProfile === "classic_blind") {
       expect(selectedTarget(input, decision)).toBe(raptor.instanceId);
+      const raptorIds = state.runner.rig.programs.filter(
+        (id) => state.cardInstances[id]?.definitionId === RAPTOR &&
+          state.cardInstances[id]?.publicInstallation === raptor.instanceId,
+      );
+      expect(raptorIds).toHaveLength(1);
+      const raptorId = raptorIds[0]!;
+      expect(JSON.stringify({view: input.playerView, offers: input.legalActions})).not.toContain(`"${raptorId}"`);
       const applied = applyAction(state, {
         matchId: state.matchId,
         side: "corp",
@@ -91,10 +98,8 @@ it.each([
         selectedChoices: decision.selectedChoices!,
       });
       if (!applied.ok) throw new Error(applied.error.message);
-      expect(applied.state.runner.rig.programs).not.toContain(
-        raptor.instanceId,
-      );
-      expect(applied.state.runner.heap).toContain(raptor.instanceId);
+      expect(applied.state.runner.rig.programs).not.toContain(raptorId);
+      expect(applied.state.runner.heap).toContain(raptorId);
       const replay = replayEvents(state, [applied.event]);
       expect(replay.ok).toBe(true);
       expect(hashGameState(replay.state)).toBe(hashGameState(applied.state));
@@ -110,6 +115,13 @@ it("destroys the sole affordable Wall response and applies the exact Defense cho
     (card) => card.definitionId === WORM,
   )!;
   expect(selectedTarget(input, decision)).toBe(worm.instanceId);
+  const wormIds = initial.runner.rig.programs.filter(
+    (id) => initial.cardInstances[id]?.definitionId === WORM &&
+      initial.cardInstances[id]?.publicInstallation === worm.instanceId,
+  );
+  expect(wormIds).toHaveLength(1);
+  const wormId = wormIds[0]!;
+  expect(JSON.stringify({view: input.playerView, offers: input.legalActions})).not.toContain(`"${wormId}"`);
   expectDefenseChoice(input, decision);
   if (!decision.actionId || !decision.selectedChoices)
     throw new Error("Expected a bound legal action");
@@ -123,8 +135,8 @@ it("destroys the sole affordable Wall response and applies the exact Defense cho
   });
   expect(result.ok).toBe(true);
   if (!result.ok) throw new Error(result.error.message);
-  expect(result.state.runner.rig.programs).not.toContain(worm.instanceId);
-  expect(result.state.runner.heap).toContain(worm.instanceId);
+  expect(result.state.runner.rig.programs).not.toContain(wormId);
+  expect(result.state.runner.heap).toContain(wormId);
   const replay = replayEvents(
     initial,
     result.state.eventLog.slice(initial.eventLog.length),
@@ -160,9 +172,23 @@ it("recognizes universal replacement cost but prioritizes its unique Sentry cove
 
 it("does not award coverage loss for unrezzed ICE", () => {
   const input = corpInput(choiceState({ unrezzedWall: true }));
-  expect(selectedTargetDefinition(input, chooseCorpAction(input))).toBe(
-    CYFERMASTER,
-  );
+  const programs = input.playerView.opponent.rig!;
+  const wall = input.playerView.servers.find(s => s.id === "rd")?.ice[0];
+  expect(wall).toMatchObject({ definitionId: 450, rezzed: false });
+  expect(programs.map(p => p.definitionId)).toEqual([WORM, CYFERMASTER]);
+  const losses = programTrashCoverageLosses(input, programs);
+  for (const program of programs) {
+    expect(losses.get(program.instanceId)).toEqual({
+      status: "complete", lostAffordableIce: 0, additionalCredits: 0,
+    });
+  }
+  // With the only Wall unrezzed, these two equally priced breaker
+  // targets tie on coverage. Their public reference numbering is not strategy.
+  const decision = chooseCorpAction(input);
+  expectDefenseChoice(input, decision);
+  expect(programs.map(p => p.instanceId)).toContain(selectedTarget(input, decision));
+  resetResidentPlanPortfolioMemory();
+  expect(selectedTarget(input, chooseCorpAction(input))).toBe(selectedTarget(input, decision));
 });
 
 it("does not award coverage loss for a path already unaffordable before the trash", () => {

@@ -1,4 +1,5 @@
 import { hashGameState } from "@netgrid/engine";
+import { withPublicInstallations } from "../../../../engine/src/game/state/public-installation";
 import type { GameState } from "@netgrid/shared";
 import { expect } from "vitest";
 
@@ -10,14 +11,14 @@ export function expectRecordedDraw(
   recordedHash: string,
 ) {
   expect(hashGameState(recorded)).toBe(recordedHash);
-  const installed = recorded.corp.servers.flatMap((server) => [
-    ...server.ice,
-    ...server.root,
-  ]);
-  recorded.publicInstallationCount = installed.length;
-  installed.forEach((id, index) => {
-    recorded.cardInstances[id]!.publicInstallation =
-      `installed-position-v2:${index + 1}`;
-  });
-  expect(hashGameState(state)).toBe(hashGameState(recorded));
+  // The archived state predates numbering entirely. Derive the new board
+  // names from the single Engine authority, including both sides' placements.
+  // Never borrow current state references or relax the full-state hash.
+  expect(recorded.publicInstallationCount).toBeUndefined();
+  expect(Object.values(recorded.cardInstances).every(
+    card => card.publicInstallation === undefined,
+  )).toBe(true);
+  const named = withPublicInstallations(recorded);
+  expect(hashGameState(state)).toBe(hashGameState(named));
+  expect(hashGameState(recorded)).toBe(recordedHash);
 }

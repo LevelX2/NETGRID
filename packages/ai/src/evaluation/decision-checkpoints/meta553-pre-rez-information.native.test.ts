@@ -13,6 +13,7 @@ import {
   createGame,
   applyAction,
   getLegalActions,
+  getPlayerView,
   hashState,
   replayEvents,
   CURRENT_RULES_BASELINE,
@@ -52,6 +53,7 @@ import {
 type RecordedAction = {
   side: "runner" | "corp";
   actionId: string;
+  actionType?: string;
   selectedChoices?: PlayerAction["selectedChoices"];
 };
 type Native = {
@@ -133,6 +135,7 @@ function original(key: string) {
     corpDeckMetadata: corp.publicMetadata!,
   });
   let coverResponses = 0;
+  let reboundOffers = 0;
   for (const [index, action] of p.prefixActions.entries()) {
     // The added response shifts the later version-stamped discard ID by one.
     // Keep the original payload and require the exact matching current offer.
@@ -145,6 +148,60 @@ function original(key: string) {
         ...action,
         selectedChoices: { ...action.selectedChoices, choiceId },
       };
+    }
+    // These two specific historical offers predate opponent installation
+    // references. Rebind the recorded operation to its current legal public
+    // offer, proving the same physical target and exact payment in test state.
+    if (key === "g10" && index === 66) {
+      expect(action).toMatchObject({
+        side: "runner", actionId: "rv.c37x.4", actionType: "trash_accessed_card",
+      });
+      expect(state.stateVersion).toBe(66);
+      expect(state.run).toMatchObject({ attackedServerId: "r2", accessedCardId: "c37x" });
+      const oldTarget = state.cardInstances.c37x!;
+      expect(oldTarget).toMatchObject({
+        definitionId: 521, zone: { zone: "serverRoot", serverId: "r2" }, rezzed: true,
+      });
+      const ref = oldTarget.publicInstallation;
+      expect(ref).toMatch(/^installed-position-v2:\d+$/);
+      const offers = getPlayerView(state, "runner").legalActions.filter(a =>
+        a.type === "trash_accessed_card" && a.source === ref);
+      expect(offers).toHaveLength(1);
+      expect(offers[0]).toMatchObject({
+        actionId: "rv.current-access.4", expiresAtStateVersion: state.stateVersion,
+        costs: [{credits: 4}], payload: {accessTrashTotalCost: 4},
+      });
+      expect(JSON.stringify(offers[0])).not.toContain('"c37x"');
+      recorded = { ...action, actionId: offers[0]!.actionId };
+      reboundOffers++;
+    }
+    if (key === "g15" && index === 121) {
+      expect(action).toMatchObject({
+        side: "runner", actionId: "r3.c1ft.c1ft.c1ft.c2s5.0.0.303",
+        actionType: "break_subroutine",
+      });
+      expect(state.stateVersion).toBe(122);
+      expect(state.run).toMatchObject({ attackedServerId: "rd", encounteredIceId: "c2s5" });
+      const target = state.cardInstances.c2s5!;
+      expect(target).toMatchObject({
+        definitionId: 450, zone: { zone: "serverIce", serverId: "rd" }, rezzed: true,
+      });
+      expect(state.runner.rig.programs).toContain("c1ft");
+      expect(state.cardInstances.c1ft).toMatchObject({ definitionId: 233 });
+      const ref = target.publicInstallation;
+      expect(ref).toMatch(/^installed-position-v2:\d+$/);
+      const offers = getPlayerView(state, "runner").legalActions.filter(a =>
+        a.type === "break_subroutine" && a.source === "c1ft" &&
+        a.payload?.iceId === ref && a.payload?.subroutineId === "0" &&
+        a.abilityRef?.sourceAbilityId === 303);
+      expect(offers).toHaveLength(1);
+      expect(offers[0]).toMatchObject({
+        expiresAtStateVersion: state.stateVersion, costs: [{credits: 1}],
+        payload: {breakerId: "c1ft", subroutineIndex: 0, targetIceDefinitionId: 450},
+      });
+      expect(JSON.stringify(offers[0])).not.toContain('"c2s5"');
+      recorded = { ...action, actionId: offers[0]!.actionId };
+      reboundOffers++;
     }
     state = advance(state, recorded);
     if (index === 1) applyPostSetupDeckOrder(state, p.setupArrangement);
@@ -176,6 +233,7 @@ function original(key: string) {
     }
   }
   expect(coverResponses).toBe(key === "g15" ? 1 : 0);
+  expect(reboundOffers).toBe(1);
   expect(state.stateVersion).toBe(
     p.native.input.playerView.stateVersion + coverResponses,
   );
