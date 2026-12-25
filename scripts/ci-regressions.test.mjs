@@ -229,3 +229,176 @@ test("a test keeps its name when it moves to another Vitest project", () => {
   for (const project of [" |bundled| ", " |shared| ", "  shared  "])
     assert.deepEqual(failures("AI tests (shard 1/5)", log(project)), plain);
 });
+
+const assetStep = "Prepare bound game images for activation check";
+const webAssetStep = "Prepare bound game images for Web tests";
+const infraJob = (
+  id,
+  name = "Static checks and contracts",
+  step = assetStep,
+  otherFailed = false,
+) => ({
+  ...failed(id),
+  name,
+  steps: [
+    { name: step, status: "completed", conclusion: "failure" },
+    {
+      name: "Run tests",
+      status: "completed",
+      conclusion: otherFailed ? "failure" : "skipped",
+    },
+  ],
+});
+// Original runner action boundaries, not arbitrary terminal/progress text.
+const deniedLog = (evidence = "", ended = true) =>
+  [
+    "2026-12-25T15:37:05.5739230Z ##[start-action display=Verify and prepare the selected game images;id=game-assets.__run]",
+    "2026-12-25T15:37:08.2983750Z card_asset_public_fetch_invalid:anonymous_http:repository:403" +
+      evidence,
+    ...(ended
+      ? [
+          "2026-12-25T15:37:08.4025923Z ##[end-action id=game-assets.__run;outcome=failure;conclusion=failure;duration_ms=2828]",
+        ]
+      : []),
+  ].join("\n");
+test("reports the original failed image infrastructure step separately from absent Vitest inventory and stays red", () => {
+  const logs = [];
+  assert.throws(
+    () =>
+      compareRuns(
+        run(2),
+        [run(1)],
+        (id) => {
+          assert.equal(
+            id,
+            2,
+            "infrastructure-failed current run cannot select a comparison baseline",
+          );
+          return [infraJob(20), failed(21)];
+        },
+        (id) => {
+          logs.push(id);
+          return id === 20 ? deniedLog() : log([next]);
+        },
+      ),
+    (error) => {
+      assert.match(
+        error.message,
+        /Infrastrukturfehler.*Static checks and contracts/s,
+      );
+      assert.match(error.message, /anonymous_http:repository:403/);
+      assert.doesNotMatch(
+        error.message,
+        /vollständiger Vitest-Fehlerbestand für Static checks and contracts/,
+      );
+      assert.ok(error.report.includes("Vergleich nicht möglich"));
+      assert.doesNotMatch(
+        error.report,
+        /\*\*Gesamt\*\* \| 0|Neu fehlgeschlagen/,
+      );
+      return true;
+    },
+  );
+  assert.deepEqual(logs, [20, 21]);
+});
+test("reports multiple infrastructure and incomplete-test failures separately, retaining only safe HTTP evidence", () => {
+  const extra =
+    " metadata_requests=1 x-ratelimit-remaining=0 x-ratelimit-reset=1798218013 retry-after=120 x-unrelated-secret=private-token";
+  const jobs = [
+    infraJob(20, "Static checks and contracts", assetStep, true),
+    infraJob(21, job, webAssetStep),
+    { ...failed(22), name: "Root tests and discovery" },
+  ];
+  assert.throws(
+    () =>
+      compareRuns(
+        run(3),
+        [],
+        () => jobs,
+        (id) =>
+          id === 20
+            ? deniedLog(extra)
+            : id === 21
+              ? deniedLog("", false)
+              : "truncated test output",
+      ),
+    (error) => {
+      assert.match(
+        error.message,
+        /Infrastrukturfehler.*Static checks and contracts/s,
+      );
+      assert.match(error.message, /Infrastrukturfehler.*Web tests/s);
+      assert.match(error.message, /anonymous_http:repository:403/);
+      assert.match(error.message, /metadata_requests=1/);
+      assert.match(error.message, /x-ratelimit-remaining=0/);
+      assert.match(error.message, /x-ratelimit-reset=1798218013/);
+      assert.match(error.message, /retry-after=120/);
+      assert.match(
+        error.message,
+        /Kein vollständiger Vitest-Fehlerbestand für Static checks and contracts/,
+      );
+      assert.match(
+        error.message,
+        /Kein vollständiger Vitest-Fehlerbestand für Root tests and discovery/,
+      );
+      assert.doesNotMatch(
+        error.message,
+        /private-token|rate.limit exceeded|Kein vollständiger Vitest-Fehlerbestand für Web tests/,
+      );
+      assert.doesNotMatch(error.report, /private-token|\*\*Gesamt\*\*/);
+      return true;
+    },
+  );
+});
+test("does not infer an infrastructure failure from a log line alone or a successful image step", () => {
+  for (const staticJob of [
+    { ...failed(20), name: "Static checks and contracts" },
+    {
+      ...infraJob(20),
+      steps: [{ name: assetStep, status: "completed", conclusion: "success" }],
+    },
+  ]) {
+    assert.throws(
+      () =>
+        compareRuns(
+          run(2),
+          [],
+          () => [staticJob, failed(21)],
+          (id) => (id === 20 ? deniedLog() : log([next])),
+        ),
+      (error) => {
+        assert.match(
+          error.message,
+          /Kein vollständiger Vitest-Fehlerbestand für Static checks and contracts/,
+        );
+        assert.doesNotMatch(
+          error.message,
+          /Infrastrukturfehler|anonymous_http:repository:403/,
+        );
+        return true;
+      },
+    );
+  }
+});
+test("excludes a prior infrastructure-failed baseline even with a complete Vitest list, then compares a genuine complete main run", () => {
+  const jobs = (id) =>
+    id === 2
+      ? [infraJob(20), failed(21)]
+      : [
+          {
+            ...failed(id * 10),
+            name: "Static checks and contracts",
+            conclusion: "success",
+          },
+          failed(id * 10 + 1),
+        ];
+  const report = compareRuns(run(3), [run(1), run(2)], jobs, (id) =>
+    id === 20 ? deniedLog() + "\n" + log([old]) : log([id === 11 ? old : next]),
+  );
+  assert.match(report, /Vergleich mit \[Lauf #1\]/);
+  assert.match(
+    report,
+    /Lauf #2.*Infrastrukturfehler.*Static checks and contracts/,
+  );
+  assert.match(report, /Web tests \| 1 \| 0 \| 1 \|/);
+});

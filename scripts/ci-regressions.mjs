@@ -166,26 +166,141 @@ export function summary(previous, current, previousRun) {
   return output.join("\n") + "\n";
 }
 
+// A failed, explicitly named game-image preparation step is infrastructure,
+// not a missing Vitest assertion. GitHub step conclusions establish that
+// distinction; a marker printed in an unrelated/successful step cannot do so.
+const imagePreparationStep = new Map([
+  [
+    "Static checks and contracts",
+    "Prepare bound game images for activation check",
+  ],
+  ["Web tests", "Prepare bound game images for Web tests"],
+]);
+function cleanLine(raw) {
+  return stripVTControlCharacters(raw)
+    .replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z\s+/, "")
+    .trim();
+}
+function safeMetadataDenial(line) {
+  const match = line.match(
+    /^card_asset_public_fetch_invalid:(anonymous_http:(?:repository|release|tag_ref|assets_page_[1-9]\d{0,2}):[1-5]\d{2})(?: (.*))?$/,
+  );
+  if (!match) return null;
+  const known = new Map();
+  // Only bounded diagnostics produced by the public fetcher; never return an
+  // original log line, response body, arbitrary token or URL.
+  for (const token of (match[2] ?? "").split(" ")) {
+    const field = token.match(
+      /^(metadata_requests|x-ratelimit-limit|x-ratelimit-remaining|x-ratelimit-reset|x-ratelimit-used|retry-after)=([0-9]{1,14})$/,
+    );
+    if (field && !known.has(field[1])) known.set(field[1], field[2]);
+    if (token === "x-ratelimit-resource=core")
+      known.set("x-ratelimit-resource", "core");
+  }
+  return [
+    match[1],
+    ...[...known].map(([key, value]) => key + "=" + value),
+  ].join(" ");
+}
+function imageMetadataDenial(log) {
+  let action;
+  const proofs = [];
+  for (const raw of log.split(/\r?\n/)) {
+    const line = cleanLine(raw);
+    const begin = line.match(
+      /^##\[start-action display=Verify and prepare the selected game images;id=([\w.-]+)\]$/,
+    );
+    if (begin) {
+      action = { id: begin[1], reasons: [] };
+      continue;
+    }
+    if (!action) continue;
+    const end = line.match(
+      /^##\[end-action id=([\w.-]+);outcome=(\w+);conclusion=(\w+);duration_ms=\d+\]$/,
+    );
+    if (end?.[1] === action.id) {
+      if (
+        end[2] === "failure" &&
+        end[3] === "failure" &&
+        action.reasons.length === 1
+      )
+        proofs.push(action.reasons[0]);
+      action = undefined;
+      continue;
+    }
+    const reason = safeMetadataDenial(line);
+    if (reason) action.reasons.push(reason);
+  }
+  return proofs.length === 1 ? proofs[0] : null;
+}
+function imageInfrastructureFailure(job, log) {
+  const step = imagePreparationStep.get(job.name);
+  if (!step || !Array.isArray(job.steps)) return null;
+  const matched = job.steps.filter(({ name }) => name === step);
+  if (
+    matched.length !== 1 ||
+    matched[0].status !== "completed" ||
+    matched[0].conclusion !== "failure"
+  )
+    return null;
+  return {
+    step,
+    reason: imageMetadataDenial(log) ?? "kein eindeutiger HTTP-Metadatenbeleg",
+    otherFailed: job.steps.some(
+      (s) => s.name !== step && s.conclusion === "failure",
+    ),
+  };
+}
+class ComparisonUnavailable extends Error {
+  constructor(lines) {
+    super(lines.join("\n"));
+    // Do not emit a zero-failure table or claim partial test inventories are
+    // comparable. The CLI writes this separate report and exits unsuccessfully.
+    this.report = [
+      "## Vitest-Vergleich mit main",
+      "",
+      "**Vergleich nicht möglich.** Der CI-Lauf bleibt fehlgeschlagen; vorhandene Teilbestände werden nicht als vollständiger Fehlerbestand gewertet.",
+      "",
+      "<pre>",
+      display(this.message),
+      "</pre>",
+      "",
+    ].join("\n");
+  }
+}
+
 export function compareRuns(current, runs, jobsFor, logFor) {
   const jobs = members(jobsFor(current.id));
   const names = jobs.map((job) => job.name);
   if (!names.includes("Web tests") || !complete(jobs, names))
     throw Error("Der aktuelle Lauf ist unvollständig.");
   const collect = (jobs) => {
-    const result = new Set();
+    const result = new Set(),
+      incomplete = [],
+      infrastructure = [];
     for (const job of members(jobs)) {
       if (job.conclusion === "success") continue;
-      const tests = failures(job.name, logFor(job.id));
-      if (!tests) return { incomplete: job.name };
-      for (const name of tests) result.add(name);
+      const log = logFor(job.id);
+      const infra = imageInfrastructureFailure(job, log);
+      if (infra) infrastructure.push({ job: job.name, ...infra });
+      const tests = failures(job.name, log);
+      // A known failed preparation with no other failed step explains why
+      // the job is red, but does not constitute a complete test inventory.
+      if (!tests && (!infra || infra.otherFailed)) incomplete.push(job.name);
+      for (const name of tests ?? []) result.add(name);
     }
-    return { result };
+    return { result, incomplete, infrastructure };
   };
+  const infrastructureText = ({ job, step, reason }) =>
+    "Infrastrukturfehler für " + job + " – " + step + ": " + reason;
   const failed = collect(jobs);
-  if (failed.incomplete)
-    throw Error(
-      "Kein vollständiger Vitest-Fehlerbestand für " + failed.incomplete,
-    );
+  if (failed.infrastructure.length || failed.incomplete.length)
+    throw new ComparisonUnavailable([
+      ...failed.infrastructure.map(infrastructureText),
+      ...failed.incomplete.map(
+        (job) => "Kein vollständiger Vitest-Fehlerbestand für " + job,
+      ),
+    ]);
   const exclusions = [];
   for (const run of runs
     .filter(
@@ -200,14 +315,23 @@ export function compareRuns(current, runs, jobsFor, logFor) {
     const baseline = jobsFor(run.id);
     if (!complete(baseline, names)) continue;
     const previous = collect(baseline);
-    if (previous.incomplete) {
-      exclusions.push(
-        "Lauf #" +
-          run.run_number +
-          " ohne vollständige Fehlerliste für " +
-          display(previous.incomplete) +
-          ".",
-      );
+    if (previous.infrastructure.length || previous.incomplete.length) {
+      for (const entry of previous.infrastructure)
+        exclusions.push(
+          "Lauf #" +
+            run.run_number +
+            " wegen " +
+            display(infrastructureText(entry)) +
+            ".",
+        );
+      for (const job of previous.incomplete)
+        exclusions.push(
+          "Lauf #" +
+            run.run_number +
+            " ohne vollständige Fehlerliste für " +
+            display(job) +
+            ".",
+        );
       continue;
     }
     return [summary(previous.result, failed.result, run), ...exclusions].join(
@@ -253,11 +377,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const runs = JSON.parse(
     api("workflows/ci.yml/runs?branch=main&status=completed&per_page=100"),
   );
-  const text = compareRuns(
-    current,
-    runs.workflow_runs,
-    (id) => JSON.parse(api("runs/" + id + "/jobs?per_page=100")).jobs,
-    (id) => api("jobs/" + id + "/logs"),
-  );
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+  try {
+    const text = compareRuns(
+      current,
+      runs.workflow_runs,
+      (id) => JSON.parse(api("runs/" + id + "/jobs?per_page=100")).jobs,
+      (id) => api("jobs/" + id + "/logs"),
+    );
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+  } catch (error) {
+    if (!(error instanceof ComparisonUnavailable)) throw error;
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, error.report);
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

@@ -94,7 +94,26 @@ function requestOptions(accept, timeout) {
 async function cancel(response) {
   if (response?.body) await response.body.cancel().catch(() => {});
 }
-async function json(fetcher, url, label) {
+// This is evidence, not a rate-limit diagnosis. Only allowlisted bounded
+// numeric fields and the expected REST resource may leave the response.
+// Never log the body, arbitrary headers, URLs, credentials or retry a denial.
+function metadataHttpEvidence(response, requests) {
+  const fields = [`metadata_requests=${requests}`];
+  for (const name of [
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset",
+    "x-ratelimit-used",
+    "retry-after",
+  ]) {
+    const value = response.headers.get(name);
+    if (/^[0-9]{1,14}$/.test(value ?? "")) fields.push(`${name}=${value}`);
+  }
+  if (response.headers.get("x-ratelimit-resource") === "core")
+    fields.push("x-ratelimit-resource=core");
+  return fields.join(" ");
+}
+async function json(fetcher, url, label, requests) {
   let response;
   try {
     response = await fetcher(
@@ -102,11 +121,18 @@ async function json(fetcher, url, label) {
       requestOptions("application/vnd.github+json", 60_000),
     );
   } catch {
-    fail("anonymous_request:" + label);
+    fail("anonymous_request:" + label + " metadata_requests=" + requests);
   }
   if (response.status !== 200 || !response.body) {
     await cancel(response);
-    fail("anonymous_http:" + label + ":" + response.status);
+    fail(
+      "anonymous_http:" +
+        label +
+        ":" +
+        response.status +
+        " " +
+        metadataHttpEvidence(response, requests),
+    );
   }
   const chunks = [];
   let length = 0;
@@ -210,12 +236,11 @@ async function download(fetcher, tag, asset, expected, directory) {
   }
   return { name: expected.name, byteSize: bytes, sha256: expected.sha256 };
 }
-async function releaseAssets(fetcher, id) {
+async function releaseAssets(readMetadata, id) {
   const result = new Map(),
     ids = new Set();
   for (let page = 1; page <= Math.floor(assetReleaseLimit / 100) + 1; page++) {
-    const records = await json(
-      fetcher,
+    const records = await readMetadata(
       apiBase + "/releases/" + id + "/assets?per_page=100&page=" + page,
       "assets_page_" + page,
     );
@@ -242,12 +267,15 @@ async function releaseAssets(fetcher, id) {
 // metadata lookup per fixed source release, with no global/current tag lookup.
 export function createPublicAssetReader(fetcher = globalThis.fetch) {
   let repoChecked = false;
+  let metadataRequests = 0;
+  const readMetadata = (url, label) =>
+    json(fetcher, url, label, ++metadataRequests);
   const releases = new Map();
   async function getRelease(tag, kind) {
     validateTag(tag, kind);
     if (releases.has(tag)) return releases.get(tag);
     if (!repoChecked) {
-      const repo = await json(fetcher, apiBase, "repository");
+      const repo = await readMetadata(apiBase, "repository");
       if (
         repo?.full_name !== repository ||
         repo.private !== false ||
@@ -256,8 +284,7 @@ export function createPublicAssetReader(fetcher = globalThis.fetch) {
         fail("public_repository_required");
       repoChecked = true;
     }
-    const release = await json(
-      fetcher,
+    const release = await readMetadata(
       apiBase + "/releases/tags/" + encodeURIComponent(tag),
       "release",
     );
@@ -271,8 +298,7 @@ export function createPublicAssetReader(fetcher = globalThis.fetch) {
       release.id < 1
     )
       fail("published_immutable_release_required");
-    const ref = await json(
-      fetcher,
+    const ref = await readMetadata(
       apiBase + "/git/ref/tags/" + encodeURIComponent(tag),
       "tag_ref",
     );
@@ -282,7 +308,7 @@ export function createPublicAssetReader(fetcher = globalThis.fetch) {
       !["commit", "tag"].includes(ref.object?.type)
     )
       fail("fixed_tag_ref");
-    const assets = await releaseAssets(fetcher, release.id);
+    const assets = await releaseAssets(readMetadata, release.id);
     const info = { release, ref, assets };
     releases.set(tag, info);
     return info;
