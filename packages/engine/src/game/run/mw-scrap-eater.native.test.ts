@@ -27,11 +27,15 @@ it("hosts Archives ICE visibly before the encounter, spends one to trash, and re
   );
   expect(state.run?.encounteredIceId).toBe(f.hostId);
   expect(getPlayerView(state, "runner").run?.encounteredIce?.strength).toBe(5);
+  const hostRef = state.cardInstances[f.hostId]!.publicInstallation;
+  expect(hostRef).toBeDefined();
+  expect(hostRef).not.toBe(f.hostId);
+  expect(getPlayerView(state, "runner").run?.encounteredIce?.instanceId).toBe(hostRef);
   expect(
     getPlayerView(state, "runner").specialZones?.setAside.map(
       (c) => c.hostedOn,
     ),
-  ).toEqual([f.hostId, f.hostId]);
+  ).toEqual([hostRef, hostRef]);
   state = apply(state, "runner", (a) => a.type === "continue_run");
   expect(state.pendingChoice?.source).toMatch(
     /^subroutine\.corp_burn_hosted_ice:/,
