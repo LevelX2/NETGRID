@@ -1,3 +1,5 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
+import { hiddenRunnerResourceSlotId } from "../../../packages/engine/src/game/view/hidden-card-slot";
 import { markupText } from "../test-utils/markup";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
@@ -219,11 +221,44 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
       const fixture = corporationOperationFixture(111, hidden);
       const view = getPlayerView(fixture.state, "corp");
       expect(fixture.plays).toHaveLength(2);
+      const visiblePlays = view.legalActions.filter(
+        (action) => action.type === "play_operation" && action.source === fixture.source,
+      );
+      expect(visiblePlays).toHaveLength(2);
+      for (const resource of fixture.resources) {
+        expect(fixture.state.runner.rig.resources).toContain(resource);
+        const ref = hidden
+          ? hiddenRunnerResourceSlotId(fixture.state, resource)
+          : publicInstallationOf(fixture.state, resource);
+        const nativeRef = hidden ? ref : resource;
+        const native = fixture.plays.filter(
+          (action) => action.payload?.traceSuccessTargetCardId === nativeRef,
+        );
+        const visible = visiblePlays.filter(
+          (action) => action.payload?.traceSuccessTargetCardId === ref,
+        );
+        expect(native).toHaveLength(1);
+        expect(visible).toHaveLength(1);
+        const [nativeOffer] = native;
+        const [visibleOffer] = visible;
+        expect(nativeOffer!.actionId).toContain(`.trace_target.${ref}`);
+        expect(visibleOffer).toMatchObject({
+          actionId: nativeOffer!.actionId,
+          source: nativeOffer!.source,
+          costs: nativeOffer!.costs,
+          expiresAtStateVersion: nativeOffer!.expiresAtStateVersion,
+        });
+        expect(view.opponent.rig!.find((card) => card.instanceId === ref)).toMatchObject(
+          hidden
+            ? { known: false }
+            : { known: true, definitionId: fixture.state.cardInstances[resource]!.definitionId },
+        );
+      }
       for (const locale of ["de", "en", "fr"] as const) {
-        const labels = fixture.plays.map((action) =>
+        const labels = visiblePlays.map((action) =>
           boardCardActionLabel(view, action, undefined, locale),
         );
-        const list = fixture.plays.map((action) =>
+        const list = visiblePlays.map((action) =>
           runAwareActionButtonLabel(view, action, undefined, locale),
         );
         expect(new Set(labels).size).toBe(2);
