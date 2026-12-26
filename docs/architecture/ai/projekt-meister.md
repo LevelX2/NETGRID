@@ -12,11 +12,11 @@ Verfahren jeweils mit und ohne Aufzeichnung geprüft. Alle acht Replays
 bestätigten den jeweiligen Verlauf. Die Aufzeichnung änderte keine
 Entscheidung. Ein Spielstärkegewinn ist noch nicht belegt.
 
-**Als Nächstes A2 und A3 weiterführen.** In der Partie Universal Fast Advance
-gegen Bit Denial Lock am Aktionsindex 3 die Einbauangebote vom ersten
-Einwand bis zum tatsächlichen Auftrag verfolgen. Sofortiges Zugende führt
-hier zu einer Abwurfwahl. Die [Risikorechnung](corp-agenda-risk-projection.md)
-darf die gewählte Karte vor dieser Entscheidung nicht voraussetzen.
+**A2 ist in den Entwicklungsstellungen geprüft.** In Fast 3 lässt sich der
+Einwand gegen eine Wertung bis zur gespielten Aktion verfolgen. Das sofortige
+Zugende würde eine Abwurfwahl erfordern. Die [Risikorechnung](corp-agenda-risk-projection.md)
+lässt die Wahl offen. Als Nächstes folgt A3 mit der Unterscheidung zwischen
+belegter Abwehr und vorbereitendem Einbau. Die gemeinsame Abnahme steht aus.
 
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
@@ -215,7 +215,7 @@ Ab der ersten abweichenden Entscheidung reicht ein gleicher Index nicht aus.
 | --- | --- |
 | A2.1 · Herkunft und Vollzug | Je Entscheidung Karte, Ort, Aktionskennung, Zweck und lokalen Ursprung bis zum tatsächlich gebundenen Kandidaten verfolgen. Beim Zusammenführen die weiterführende Route nennen. Fast 28–31 zeigt bei beiden Verfahren zwei Ursprünge für Corporate Downsizing in r1. Nur der Abschluss über Management Shake-Up wird gespielt. Ein Einbau, keine belegte P3-Verdrängung. |
 | A2.2 · Risikovergleich zuordnen | Den vorhandenen Beleg für Quelle, Ort, Version, Prüfzweck und Ursprung bis zum privaten Bericht erhalten. In Fast 5 bei beiden Verfahren vertauschte Aktionen, eine fremde legale Asset-Installation und eine alte Version erkennen. Die unveränderte Beobachtung zählt zwei Einbauten als Alternativen und drei identifizierte Punkte. Eine fehlende Bindung darf keinen gültigen Vergleich ergeben. |
-| A2.3 · Vorsorgliche Sicherung | In Ivory H 236 die beiden bereits berechneten Sicherungsvergleiche zur Wertungsreserve null sichtbar machen. Die normale Wertungsfortsetzung bleibt offen. Superior Net Barriers wird in r1 eingebaut. Schutzreserve und spätere Wertung getrennt führen. Mit wirksamem Breaker bleibt der Vergleich bekannt (`comparable_contested_window`), ein Sicherungsangebot entfällt. |
+| A2.3 · Vorsorgliche Sicherung | In Ivory H 236 die drei bereits berechneten Sicherungsvergleiche zur Wertungsreserve null und die zwei Zulassungen sichtbar machen. Die normale Wertungsfortsetzung bleibt offen. Superior Net Barriers wird in r1 eingebaut. Schutzreserve und spätere Wertung getrennt führen. Mit wirksamem Breaker bleibt der Vergleich bekannt (`comparable_contested_window`), ein Sicherungsangebot entfällt. |
 | A3.1 · Verteidigung | Fehlende Angaben, fehlende Wirkung, zu wenig Geld, unterlegenen Schutz und vorbereitenden Einbau unterscheiden. Bei Ivory 170 (Oldboy) und 78 (H) folgt auf die fehlende exakte Projektion ein HQ-Einbau für zwei Credits. Andere Orte mit gleichem Einwand prüfen. Rez und erfolgreicher Stopp brauchen eigene Ereignisse. In Ivory 3 bei beiden Varianten die HQ-Empfehlung für Data Wall 2.0 vom tatsächlich ausgelosten Ziel F&E unterscheiden. |
 | A3.2 · Gemeinsame Abnahme | Beide Starts mit Oldboy und H je mit und ohne Aufzeichnung auf derselben Fassung ausführen. Eingaben, Befehle, Plan, Schritt, Weg, Kosten, Folgeauftrag, Replay und Hash je Variante abgleichen. Daneben die fachlichen Aussagen aller benannten Fälle im fertigen Bericht prüfen. |
 
@@ -239,9 +239,11 @@ ein. Die Vorschau allein belegt keine wirksame Bewertung. Als Gegenfall
 wechselt H bei Fast 59 von Accounts Receivable zum Grundgeld. Beide
 Schritte der gewählten Folge sind bestätigt.
 
-Bei Ivory H 236 ergeben sich für Warten, Superior Net Barriers und
-Corporate Coup Obergrenzen von 7, 6 und 7 Punkten bei bedingter
-Exposition von 3,6, 3,0 und 3,5. Der Runner kann in allen drei
+Bei Ivory H 236 ergeben sich für Warten, Superior Net Barriers, Tycho
+Extension und Corporate Coup Obergrenzen von 7, 6, 5 und 7 Punkten bei
+bedingter Exposition von 3,6, 3,0, 4,0 und 3,5. Bei Tycho Extension steigt
+die bedingte Exposition trotz niedrigerer Obergrenze. Die Sicherung wird
+vor der Schutzprüfung zurückgestellt. Der Runner kann in allen vier
 Bewertungen gewinnen. Eine nicht begonnene Prüfung, einen frühen
 Abbruch, eine bekannte Rechnung ohne Mitschnitt und eine unbekannte
 Folge auseinanderhalten. Die Diagnose darf keine Rechnung nachholen.

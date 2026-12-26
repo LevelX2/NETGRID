@@ -360,6 +360,25 @@ die bedingte Punktexposition, den möglichen Runner-Sieg und die
 gemeinsamen Rez-Kosten. Diese Größen beantworten verschiedene Fragen.
 Die Zahlen sind keine Vorhersage des nachfolgenden Diebstahls.
 
+Die [vorsorgliche Sicherung](../../../packages/ai/src/corp/score/agenda-safekeeping.ts)
+kann für dasselbe Projekt später eine eigene Rechnung auslösen.
+`observation.safekeeping` hält je Sicherungsprüfung das Risikourteil
+und den erreichten Schritt fest. `risk` endet vor der Prüfung des
+Schutzes am Ziel. `protection` endet bei dieser Prüfung und
+`offered` lässt den Einbau als Sicherung zu. Erst der ausgeführte
+Befehl belegt den Vollzug. Jede Sicherungsprüfung gehört genau zu
+dem beim Abgleich verbliebenen Projekt und seinen Ursprüngen.
+Die offene reguläre Wertungsfortsetzung bleibt am ersten Vorschlag
+sichtbar.
+
+Die Sicherung reserviert für die spätere Wertung null Credits.
+Das gemeinsame Rez-Budget im Risikovergleich gilt für die geprüften
+Zugriffswege. Die eigene Schutzprüfung am Ziel nennt die kalkulierten
+Rez-Kosten, den Bestand nach Rez und die darin einzuhaltende Reserve
+für Zentralen. Der Einbau ist in der Projektion bereits bezahlt.
+Eine offene Schutzprüfung behält den vorhandenen Grund. Eine
+Zulassung garantiert weder einen Rez noch einen gestoppten Run.
+
 Das private Feld `access` bindet bei bekanntem Ergebnis zwei Beispiele
 aus der bereits ausgeführten [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts).
 `maximum` und `exposure` zeigen jeweils eine Folge, welche die zugehörige

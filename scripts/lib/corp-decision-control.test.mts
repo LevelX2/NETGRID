@@ -201,14 +201,59 @@ function ivoryBastion(maxActions: number) {
   };
 }
 
-test("the private report keeps the projected site when scoring stops before pricing", () => {
-  const { markdown } = sample("maestro", ivoryBastion(6));
+test("the private report keeps early stops separate from the three safekeeping checks", () => {
+  const { markdown } = sample("maestro", ivoryBastion(238));
   const first = markdown.split("### Aktion 3\n")[1]!.split("### Aktion")[0]!;
   assert.match(
     first,
     /Superior Net Barriers Neues Fort .*Ziel in der Vorschau r1 · Abbruch bei der Wertungsfortsetzung · Noch kein Risikovergleich/,
   );
   assert.doesNotMatch(first, /Geprüfte Einbaubefehle/);
+
+  const section = markdown
+    .split("### Aktion 236\n")[1]!
+    .split("### Aktion")[0]!;
+  assert.match(
+    section,
+    /\*\*Vorsorgliche Sicherung\*\* · Geprüft 3 · Zugelassen 2/,
+  );
+  assert.match(section, /Geprüfte Einbaubefehle 3 · Identifizierte Punkte 9/);
+  assert.equal(
+    section.match(/Abbruch bei der Wertungsfortsetzung/g)?.length,
+    9,
+  );
+  assert.equal(section.match(/Als Sicherung zugelassen/g)?.length, 2);
+  assert.equal(
+    section.match(/Rez 0 · Nach Rez 1 · Reserve für Zentralen 0/g)?.length,
+    2,
+  );
+  assert.match(
+    section,
+    /Tycho Extension r1 .*Höheres Zugriffsrisiko als beim Warten .*Schutzprüfung nicht begonnen .*Nach Risikoprüfung zurückgestellt/,
+  );
+  for (const [id, title, install] of [
+    [1, "Superior Net Barriers", "Max. 6 · Exposition 3 ·"],
+    [4, "Tycho Extension", "Max. 5 · Exposition 4 ·"],
+    [7, "Corporate Coup", "Max. 7 · Exposition 3,5 ·"],
+  ] as const) {
+    const row = section
+      .split("\n")
+      .find((line) =>
+        line.startsWith(
+          "| Vorschlag " +
+            id +
+            " · Vorsorgliche Sicherung · Einbau " +
+            title +
+            " r1 ",
+        ),
+      );
+    assert(row);
+    assert.match(row, /\| 0 \| Max\. 7 · Exposition 3,6 ·/);
+    assert(row.includes("| " + install));
+    assert.equal(row.match(/Runner-Sieg möglich/g)?.length, 2);
+  }
+  assert.equal(section.match(/\*\*Ausgeführt\*\*/g)?.length, 1);
+  assert.match(section, /\*\*Ausgeführt\*\* · Einbau Superior Net Barriers r1/);
 });
 
 test("the private report counts a decision once across two agenda offers and a partially open wait", () => {

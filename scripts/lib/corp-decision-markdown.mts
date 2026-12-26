@@ -868,6 +868,79 @@ const windowPurpose = {
   safekeeping: "Vorsorgliche Sicherung",
 };
 
+type WindowCheck = W["observation"]["windowChecks"][number];
+
+function stoppedWindow(check: Extract<WindowCheck, { pair: null }>) {
+  return [
+    check.projectedSite &&
+      check.site !== check.projectedSite &&
+      "Ziel in der Vorschau " + check.projectedSite,
+    {
+      installation: "Abbruch bei der Einbauprojektion",
+      runner_window: "Abbruch beim Übergang zum Runner",
+      score: "Abbruch bei der Wertungsfortsetzung",
+      funded_development: "Abbruch bei der Finanzierung der Entwicklung",
+    }[check.stoppedAt],
+    "Noch kein Risikovergleich",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function showSafekeeping(w: W, lines: string[]) {
+  const { safekeeping, windowChecks } = w.observation;
+  if (!safekeeping.length) return;
+  const checks = windowChecks.filter((c) => c.purpose === "safekeeping");
+  lines.push(
+    "",
+    "**Vorsorgliche Sicherung** · Geprüft " +
+      safekeeping.length +
+      " · Zugelassen " +
+      safekeeping.filter((s) => s.outcome === "offered").length,
+    "",
+    "| Vorschlag und Einbau | Risikourteil | Schutz am Ziel in Credits | Ergebnis |",
+    "| --- | --- | --- | --- |",
+  );
+  for (const [i, row] of safekeeping.entries()) {
+    const check = checks[i]!;
+    const p = row.protection;
+    const protection = p
+      ? [
+          "Rez " + p.rez,
+          "Nach Rez " + p.remaining,
+          "Reserve für Zentralen " + p.reserve,
+          !p.preservesCredits && "Geldreserve unterschritten",
+          !p.preservesClicks && "Klickreserve unterschritten",
+          p.pointsAfterDefense < 0 && "Agendapunkte fehlen",
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : row.outcome === "risk"
+        ? "Schutzprüfung nicht begonnen"
+        : "Schutz offen" +
+          (row.protectionUnknown ? " · " + label(row.protectionUnknown) : "");
+    const verdict = {
+      offered: "Als Sicherung zugelassen",
+      risk: "Nach Risikoprüfung zurückgestellt",
+      protection: "Nach Schutzprüfung zurückgestellt",
+    }[row.outcome];
+    lines.push(
+      "| " +
+        [
+          proposalNames(check.origins) + " · " + action(w, row.action),
+          [check.pair === null && stoppedWindow(check), label(row.reason)]
+            .filter(Boolean)
+            .join(" · "),
+          protection,
+          verdict,
+        ]
+          .map(cell)
+          .join(" | ") +
+        " |",
+    );
+  }
+}
+
 function showAgendaWindows(w: W, lines: string[]) {
   const pairs = w.observation.windowPairs;
   const summary = w.agendaExposure;
@@ -1631,22 +1704,7 @@ function showScoreRoutes(w: W, lines: string[]) {
       !check
         ? "Kein direkter Risikovergleich begonnen"
         : check.pair === null
-          ? [
-              windowPurpose[check.purpose],
-              check.projectedSite &&
-                check.site !== check.projectedSite &&
-                "Ziel in der Vorschau " + check.projectedSite,
-              {
-                installation: "Abbruch bei der Einbauprojektion",
-                runner_window: "Abbruch beim Übergang zum Runner",
-                score: "Abbruch bei der Wertungsfortsetzung",
-                funded_development:
-                  "Abbruch bei der Finanzierung der Entwicklung",
-              }[check.stoppedAt],
-              "Noch kein Risikovergleich",
-            ]
-              .filter(Boolean)
-              .join(" · ")
+          ? windowPurpose[check.purpose] + " · " + stoppedWindow(check)
           : null,
       ...w.observation.ownerDecisions
         .filter(
@@ -2006,6 +2064,7 @@ function details(
   if (hand?.index === w.index) showHand(w, hand, lines);
   if (development?.index === w.index) showDevelopment(w, development, lines);
   showScoreRoutes(w, lines);
+  showSafekeeping(w, lines);
   showAgendaWindows(w, lines);
   showAgendaSites(w, lines);
   if (d) explainInstallations(w, d, lines);
