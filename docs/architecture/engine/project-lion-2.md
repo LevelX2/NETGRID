@@ -23,7 +23,7 @@ stehen noch aus.
 | Gemeinsame Auswertung | Beide Berichte und Gegenproben | Eingearbeitet | Planfassung 2 grenzt die erste Lieferung ab. Die Auswertung ist keine Abnahme des künftigen Codes. |
 | [LION-12a](#lion-12a--fehler-sichern) | Startauftrag für die erste Lieferung | Abgenommen | [Vorher-Nachweise](#nachweis-12a) auf `15b4a32f22`. |
 | [LION-12b](#lion-12b--rückkehr-und-belege-korrigieren) | 12a geprüft | Abgenommen | [Schadensfolge und Belege](#nachweis-12b). |
-| [LION-12c](#lion-12c--übergänge-nachweisen) | 12b geprüft | Offen | Persistenz, Rücknahme, Sichtschutz, Chronik und Kosten an den geänderten Übergängen. |
+| [LION-12c](#lion-12c--übergänge-nachweisen) | 12b geprüft | Abgenommen | [Übergänge und Kosten](#nachweis-12c). |
 | [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Offen | Unabhängige Abnahme allein für LION-12. Hier endet der Startauftrag. |
 | [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Zurückgestellt | Die konkrete Priorität von Ziehsteuer und Erstschaden ohne Marker untersuchen. |
 | [LION-14 bis 17](#weitere-arbeit-außerhalb-der-ersten-lieferung) | Eigener Nutzen und Auftrag | Zurückgestellt | Kein pauschaler Umbau der 47 Felder. |
@@ -104,6 +104,89 @@ Choice-Auflösung, öffentlichen Belegen, Bezahltem Stresstest und Schlaghund,
 drei gezielten bisherigen Run-Fällen und dem ersten HTML-Fall für 342.
 Shared und Engine typgeprüft, Engine-Struktur, Choice-Zugriff und Paketgrenzen
 grün. Die vollständige Sprach- und Transportprüfung folgt in 12c.
+
+### Nachweis 12c
+
+Ausgang `2a5353ab5f`. [Spielereingaben](../../../tests/project-lion/marker-players.test.ts)
+über die menschliche Angebotsbindung, den Testspieler und die native
+KI-Eingabe mit vorgegebener Entscheidung verglichen. Das prüft Wissen,
+Kosten, Auswahl, Zustandswechsel und Replay, keine Strategiegüte. Falsche
+Seite, Version, Aktion, Ziele und Optionen, Wiederholung, falsche Wahl
+im nächsten Fenster und fehlende Credits bleiben ohne Wirkung.
+
+Die [SQLite-Proben](../../../tests/project-lion/stack-persistence.test.ts)
+starten mit einer vorbereiteten Stellung und eigenem Journal. Nach jeder
+Aktion Wiederöffnung, Reconnect beider Seiten, Vergleich mit dem nativen
+Lauf und Replay einschließlich Zufallsbelegen. Ersatz, Prävention, 679,
+privater Abwurf, beide Apotheken, Steuer, 373, 724, 1226, Korp-Verteilung
+und zweites Paket abgedeckt. Bei 373/397 oben auf dem Stapel bleiben
+die Korp-Sichten bis zur Offenlegung gleich, auch mit persönlichem Halt.
+
+Undo war nach verdecktem Handverlust gesperrt, nach der Ziehung in die
+Steuerfrage jedoch möglich. Neu gezogene Karten setzen jetzt die
+[Informationssperre](../maintenance/action-persistence-contract.md#unterbrochene-aktionen).
+Eine spätere öffentliche Verteilung ohne neue Karte ist rücknehmbar.
+Die zweite Antwort verwendet denselben Wurf. Alte Matchversion abgewiesen.
+
+Die [HTML-Chronik](../../../apps/web/app/chronicle-marker-render.test.tsx)
+prüft Live- und Replay-Ereignisse aus beiden Sichten in DE/EN/FR und
+beiden Detailstufen. Die zusätzliche doppelte Zerstörungsmeldung von 342
+im ausführlichen Modus entfällt. Geprüft sind auch 340, Verzicht, Ziehen,
+Mischschaden und Flatline. Keine Browserabnahme oder Altdatenmigration.
+
+Das unabhängige Review hat eine private Instanzkennung in der öffentlichen
+Apothekenantwort nachgewiesen. Die Wahlkennung bezeichnet jetzt Zug,
+Antwortnummer und Zustandsversion. Die Engine prüft die Kopie separat.
+Die Nachprüfung bestätigt die Trennung. Beide Antworten, Crash und
+Steuer sind zusätzlich auf die konkrete Kennung in Korp-Sicht,
+Angeboten, KI-Eingaben, Serverantworten, Reconnect und Replay geprüft.
+Im Ereignistest die bereits auf der Basis vorhandene private
+`actorReferences`-Bindung in der exakten Erwartung ergänzt.
+
+Nach der Korrektur 118 Fälle zu Markern, Spielern, Sicht und Persistenz,
+78 Engine-Fälle zu Ereignissen, Erstschaden, Bezahltem Stresstest und
+Schlaghund sowie 23 Webfälle grün. Dazu Typprüfungen für Engine und Web.
+Die zusätzliche SQLite-Probe mit Crash und 525 sperrt Undo auch beim
+zweiten Kartenzugang. Die fünf Auszahlungen sowie die TRAP- und
+Schlaghund-Kontrollen aus 12b und dem SQLite-Lauf bleiben gültig.
+Kein offener Befund des unabhängigen Reviews.
+
+#### Messreihe
+
+[Messprogramm](../../../tests/project-lion/measure-markers.ts) mit
+`node --require tsx/cjs tests/project-lion/measure-markers.cjs --reference`
+und anschließend ohne `--reference`. Der [Starter](../../../tests/project-lion/measure-markers.cjs)
+liest für den Vergleich die geänderten Engine- und Shared-Quellen aus
+`104b9dc79a` nur im Messprozess. Node 24.22.3, zehn Warmläufe und sieben
+Blöcke à zehn Folgen. Zeit je Folge in ms als Median mit Minimum und
+Maximum der Blockmittel. JSON in UTF-8 mit leerem Journal von der
+Ausgangslage über sämtliche Halte bis zum Ende. Die Tiefen betreffen
+Ausführungsstapel und `tagAvoidanceDrawFrames` an den Aktionsgrenzen.
+
+| Fall | Schritte | ms (min–max) | Tiefe Ausführung / Tag | Bytes in Reihenfolge |
+| --- | ---: | --- | --- | --- |
+| Ohne Marker 12a | 1 | 4,898 (4,234–6,280) | 0 / 0 | 16235 → 16704 |
+| Ohne Marker neu | 1 | 4,414 (4,150–5,769) | 0 / 0 | 16235 → 16704 |
+| Zweimal Pass 12a | 3 | 6,694 (6,068–7,321) | 0 / 0 | 16103 → 18522 → 18794 → 17066 |
+| Zweimal Pass neu | 3 | 7,166 (6,695–7,608) | 1 / 0 | 16103 → 18678 → 18961 → 17077 |
+| Pass, Ziehen, Pass 12a | 4 | 8,075 (7,678–8,947) | 0 / 0 | 16258 → 18649 → 18238 → 18920 → 17192 |
+| Pass, Ziehen, Pass neu | 4 | 10,060 (9,480–11,236) | 1 / 0 | 16258 → 18805 → 18393 → 19087 → 17203 |
+| Direkt | 2 | 5,855 (4,818–6,602) | 1 / 0 | 16265 → 18353 → 17164 |
+| Persönlicher Halt | 4 | 8,901 (7,759–10,232) | 1 / 0 | 16304 → 18136 → 18392 → 18418 → 17203 |
+| Crash | 4 | 7,772 (6,500–8,699) | 2 / 0 | 16900 → 19055 → 19866 → 18993 → 17799 |
+| Ersatz bis Lampenwahl | 6 | 9,639 (9,104–10,406) | 1 / 0 | 16940 → 19535 → 19623 → 19145 → 18577 → 18405 → 17797 |
+| 373 | 8 | 12,554 (12,309–13,285) | 2 / 0 | 16978 → 19572 → 19228 → 19420 → 20494 → 19123 → 19322 → 19817 → 17925 |
+| 724 | 8 | 12,593 (11,591–16,251) | 2 / 0 | 17182 → 19776 → 19432 → 19625 → 21125 → 19551 → 19750 → 20245 → 18352 |
+| 1226 | 7 | 11,006 (10,740–12,287) | 2 / 0 | 17245 → 19839 → 19496 → 19688 → 20828 → 19465 → 19664 → 17686 |
+| Korp-Verteilung | 4 | 9,294 (8,615–11,441) | 2 / 0 | 17747 → 19844 → 20629 → 19855 → 19049 |
+
+Die drei Vergleichspaare erreichen jeweils dasselbe ICE mit gleicher
+Hand, gleichen Credits und null bzw. vier Zufallsschritten. An den
+vergleichbaren Markerhalten kommen 155 bis 167 Bytes hinzu. Die
+Tag-Reaktionen parken hier keine weitere Ziehung auf dem Tag-Stapel.
+Die Folge mit Apotheke dauerte im Median 1,985 ms länger, die zwei
+Pässe 0,472 ms länger. Der normale Run lag 0,484 ms darunter. Das sind
+lokale Stichproben, keine allgemeine Laufzeitgrenze.
 
 ## Grundlage und Nachweisgrenzen
 

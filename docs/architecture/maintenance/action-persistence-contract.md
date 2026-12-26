@@ -170,6 +170,13 @@ bereits ausgeführten Zufallsziehungen wieder her. Die Sperre nach verdeckter
 Information gilt unverändert. Eine andere Antwort nach Undo kann dadurch
 die weitere Auflösung ändern, ohne frühere Ziehungen zu wiederholen.
 
+Jede tatsächlich neu gezogene Karte einer Erstschadenziehung sperrt
+Undo für diesen Schritt. Der spätere Abschluss kann die bisherige Zahl
+gezogener Karten nochmals melden. Bleibt diese Zahl unverändert, entsteht
+daraus keine weitere Sperre. So lässt sich eine öffentliche Korp-Verteilung
+vor der zweiten Apotheke zurücknehmen. Marker, Ziehkind und Würfelergebnis
+bleiben dabei erhalten.
+
 Bei einer unterbrochenen Erstschadenziehung speichert die Engine mit
 `returnTo`, ob die Ziehung eigenständig ist oder zu welchem Aufrufer sie
 zurückkehrt. Fehlt bei der [Bindungsprüfung](../engine/execution-stack.md#ablauf-im-spiel)

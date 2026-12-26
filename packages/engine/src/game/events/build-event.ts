@@ -117,6 +117,13 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  // A later public allocation may repeat the draw receipt without drawing.
+  if (
+    typeof actionContext.firstDamageDrawnCount === "number" &&
+    actionContext.firstDamageDrawnCount >
+      (previousState.pendingFirstDamageRewards?.drawing?.drawnCount ?? 0)
+  )
+    actionContext.hiddenZoneBarrier = true;
   const retiredAgendaOperations = (
     previousState.specialZones?.setAside ?? []
   ).flatMap((id) => {
