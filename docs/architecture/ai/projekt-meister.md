@@ -19,6 +19,12 @@ Das gilt auch gegenüber der Kontrolle vor Phase 2. Die [private Diagnose](corp-
 trennt die ursprüngliche Prüfung, eine spätere Zulassung über einen
 anderen Weg, den ausgewählten Auftrag und den bestätigten Einbau.
 
+**A4 ist begonnen.** Die gemeinsame Korrektur der Finanzierung und der
+Verteidigung ändert einzelne gezielt nachgestellte Züge. Auf `c266d1644f`
+blieben bei der Wiederholung der acht Ausführungen alle Befehle und
+196 vollständige Diagnosefenster gegenüber `b501428abc` gleich.
+Die gemischte Zahlung mit einer dritten Quelle ist unter A8 offen.
+
 Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
 ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
 vor dem Vergleich, eine offene Seite des Vergleichs und ein bekanntes
@@ -28,7 +34,7 @@ erforderlich.
 
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
-| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2/A3 abgeschlossen, A4/A5 offen |
+| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2/A3 abgeschlossen, A4 begonnen, A5 offen |
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 mit Einzelfällen zu Frage 4 und 5, B2 offen |
 | [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
 | [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
@@ -119,6 +125,17 @@ gemeinsame Auskunft über Rez-Kosten und mögliche Wirkungen. Die
 Verteidigung legt weiterhin fest, welche Wege sie anbietet und wie
 dringlich sie sind. Die frühe Zentrumsprüfung und die Prüfung nach
 der Abstimmung mit der Wertung bleiben getrennt.
+
+Beim wirtschaftlichen Aufbau liefern [Einbaupreis und Ort](../../../packages/ai/src/corp/economy/economy-installation-facts.ts)
+und [Auszahlungsbedingungen](../../../packages/ai/src/corp/economy/campaign-income-facts.ts)
+die Angaben für die Ertragsprüfung. Die Verteidigung benennt den ersten
+[ungedeckten Schutzanspruch](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts#L708).
+[Grundgeld nach Pfändung](../../../packages/ai/src/runtime/corp-basic-credit-facts.ts),
+[gespeicherte Marken](../../../packages/ai/src/runtime/corp-restricted-credit-reserve.ts)
+und [auf Karten liegende Credits](../../../packages/ai/src/actions/corp-ice-rez-pools.ts)
+beantworten drei unterschiedliche Fragen. Der letzte Leser dient bisher
+der Bindung von Unterprogrammen im Run. Seine Nutzung für eine künftige
+Aktivierung erfordert die unter A8 beschriebene Zahlungsbindung.
 
 Bei weiteren Änderungen je berührter Funktion prüfen, ob sie eine Frage nach einem
 sichtbaren Sachverhalt beantwortet oder bereits zwischen Angeboten wählt.
@@ -265,6 +282,32 @@ Bewertungen gewinnen. Eine nicht begonnene Prüfung, einen frühen
 Abbruch, eine bekannte Rechnung ohne Mitschnitt und eine unbekannte
 Folge auseinanderhalten. Die Diagnose darf keine Rechnung nachholen.
 
+#### A4 · Investition und Fortausbau
+
+Beim Einbau der Geldquelle zunächst das tatsächliche Angebot an Quelle,
+Ort und Version binden. Fehlender Preis, unvollständiges Angebot und
+unbezahlbarer Rez sind unterschiedliche Befunde. Späterer Ertrag kann
+den Aufbau nicht bezahlen. Bei der Ertragsprüfung bezahlte Einrichtung,
+Klickkosten, bedingte Einnahmen und den Zeithorizont getrennt erhalten.
+Den Grund der Ablehnung beim ursprünglichen Aufruf festhalten. Die
+Diagnose darf die Wirtschaft für eine verworfene Aktion nicht neu planen.
+
+Die gemeinsame Berechnung der erreichbaren Verteidigungsreserve zieht
+eine noch fällige Pfändung ab. Auf dem Weg bereits getilgte Beträge
+bleiben getilgt. Mit acht Credits und zwei gewöhnlichen Geldaktionen
+müssen bei null, einem oder zwei Credits Pfändung zehn, neun und acht
+erreichbar sein. Bei einer vorbereiteten Marke für Mobile Barricade
+die Erreichbarkeit mit zwei und drei Klicks sowie die echte Aktivierung
+im folgenden Run prüfen. Lassen ausschließlich weitere Auszahlungen
+und der Zugabschluss den Betrag verfallen, muss die Engine dies bis zum
+Zugwechsel belegen. Bei Wahl, Reaktion oder anderer Verwendung bleibt
+die Folge offen.
+
+Beim Fortausbau die aktuelle Platzierungsmöglichkeit, die spätere
+Eignung eines Ortes, den bereits gebundenen Wertungsplatz und den
+tatsächlich ausgewählten Ausbau auseinanderhalten. Die bestehende
+Zulassung und der Rhythmus des Ausbaus bleiben erhalten.
+
 ## Phase B · Ursachen messen
 
 ### B1 · Entscheidungsbericht über mehrere Partien
@@ -339,6 +382,30 @@ und Risiko als eigenen Versuch für Maestro in C untersuchen.
 | A7 · Schutz | Schutzrechnung gemeinsam nutzbar machen. Die Verteidigung behält Schutzbewertung, ICE-Zuteilung, Installation und Aktivierung. |
 | A8 · Finanzierung | Geldaufträge typisiert an Zweck, Empfänger und Zahlungsweg binden. Bei identischem ersten Klick muss der richtige Folgeauftrag erhalten bleiben. |
 | A9 · Ausführung | Kartenauswahlen und Reaktionen je Modul ordnen. Gespeicherte Credits und Markerbanken können gemeinsame Rechenhilfen nutzen. Die Ausführung vervollständigt ausschließlich die gebundene Auswahl. |
+
+**Offene Fälle für A8 und A9.** Die ausgewiesenen Credits enthalten
+bereits ausgezahlte, nur zum Einbau und zur Aktivierung verwendbare
+Beträge. Die verfallen am Zugende. Die auf einer aktiven Quelle
+verbleibenden Marken können dagegen beim nächsten Run noch nutzbar
+sein. Beim Übergang die [fällige Zahlung](../../../packages/ai/src/plans/corp-credit-obligation.ts)
+einbeziehen. Mit zwei freien Credits, einer fälligen Zahlung und zwei
+späteren Auszahlungen zu je drei bleiben sieben für eine Aktivierung.
+
+- A8 muss nach jeder Auszahlung prüfen, ob der Verbraucher jetzt
+  eindeutig gebunden werden kann. Mit acht und neun Credits bietet
+  Sumo 2008 unterschiedliche Anzahlen von Varianten. Eine zusätzliche
+  Zahlweise kann auch bei festem ICE-Preis auftreten.
+- Die [Engine-Auskunft](../../../packages/engine/src/game/view/corp-restricted-credit-route-quote.ts)
+  über die Zahlung aus freien und ausgezahlten Mitteln kann eine dritte
+  Quelle nicht ausdrücken. Mit zwei freien Credits, drei auf Altem
+  Serverrack und einer Auszahlung für Sumo bricht die KI-Eingabe ab.
+  Erst diese Bindung klären, dann die Verteidigungssuche bei mehreren
+  Quellen anpassen. Eine Änderung der Geldfolge kann den Abbruch
+  sonst auf eine andere Stellung verschieben.
+- A9 muss die gewählte Variante bis zur tatsächlichen Zahlung verfolgen.
+  Eine mögliche Aktivierung belegt weder ihre Auswahl noch einen
+  gestoppten Run. Die fällige Zahlung am Zugende mit ausschließlich
+  zweckgebundenen Mitteln ist ein eigener Regelfall der Engine.
 
 ## Phasen C und D · Maestro schrittweise ändern
 
