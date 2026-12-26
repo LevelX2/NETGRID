@@ -1,8 +1,9 @@
+import { packageBundle } from "./lib/ci-package-bundle.mjs";
 import { globSync } from "node:fs";
 import path from "node:path";
 import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
 import { BaseSequencer } from "vitest/node";
-import { needsOwnWorker } from "./lib/root-test-files.mjs";
+import { inspectTest } from "./lib/root-test-files.mjs";
 import { reusedTestWorkers } from "./lib/test-workers.mjs";
 import { distributeTests } from "./lib/test-shards.mjs";
 import timings from "./ci-test-timings.json" with { type: "json" };
@@ -16,33 +17,41 @@ const configs = {
   server: () => import("../apps/server/vitest.config.mjs"),
   web: () => import("../apps/web/vitest.config.ts"),
 };
-const { medianMs, longFilesMs } = timings[suite];
+const { shortFileMs, importMs, longFilesMs } = timings[suite];
 const cache = new Map();
-const isolated = globSync("**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", {
+const source = [],
+  isolated = [];
+const files = globSync("**/*.{test,spec}.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", {
   cwd: root,
   exclude: ["node_modules/**", "dist/**", ".next/**", "coverage/**"],
-})
-  .map((file) => file.replaceAll("\\", "/"))
-  .filter((file) => {
-    const absolute = path.resolve(root, file);
-    return (
-      longFilesMs[file] >= 10000 ||
-      file.includes(".native.") ||
-      file.includes("-card-images.test.") ||
-      file.startsWith("app/api/") ||
-      needsOwnWorker(absolute, cache, { isolateProcessState: true })
-    );
-  });
+});
+for (const relative of files) {
+  const file = relative.replaceAll("\\", "/");
+  const info = inspectTest(path.resolve(root, file), cache);
+  // An optimized entry cannot prove initialization order of the original ESM.
+  if (file === "src/public-entry-import.test.ts" || info.source) {
+    source.push(file);
+  } else if (
+    longFilesMs[file] >= 10000 ||
+    file.includes(".native.") ||
+    file.includes("-card-images.test.") ||
+    file.startsWith("app/api/") ||
+    info.replaces ||
+    info.processState
+  )
+    isolated.push(file);
+}
 
 class PackageSequencer extends BaseSequencer {
   entries(specs) {
     return specs
       .map((spec) => {
         const key = path.relative(root, spec.moduleId).replaceAll("\\", "/");
-        const separate = spec.project.name === "isolated";
-        // Vitest reports test-body time separately from cold module imports.
+        const separate = spec.project.name !== "shared";
+        // The per-file Vitest log excludes imports. A shared worker pays
+        // the cold start once per group, not once for every spec.
         const durationMs =
-          (longFilesMs[key] ?? medianMs) + (separate ? 3000 : 0);
+          (longFilesMs[key] ?? shortFileMs) + importMs[spec.project.name];
         return { key, spec, separate, durationMs };
       })
       .sort((a, b) => b.durationMs - a.durationMs || (a.key < b.key ? -1 : 1));
@@ -65,17 +74,23 @@ class PackageSequencer extends BaseSequencer {
 
 export default defineConfig(async () => {
   const base = (await configs[suite]()).default;
+  const plugin = packageBundle(root, suite, cache);
   return mergeConfig(base, {
     test: {
       maxWorkers: suite === "server" ? 1 : reusedTestWorkers(),
       sequence: { sequencer: PackageSequencer },
       projects: [
-        mergeConfig(base, { test: { name: "isolated", include: isolated } }),
+        mergeConfig(base, { test: { name: "source", include: source } }),
         mergeConfig(base, {
+          plugins: [plugin],
+          test: { name: "isolated", include: isolated },
+        }),
+        mergeConfig(base, {
+          plugins: [plugin],
           test: {
             name: "shared",
             isolate: false,
-            exclude: [...configDefaults.exclude, ...isolated],
+            exclude: [...configDefaults.exclude, ...isolated, ...source],
             setupFiles:
               suite === "server"
                 ? [

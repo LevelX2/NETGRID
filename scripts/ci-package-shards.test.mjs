@@ -4,6 +4,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { createVitest } from "vitest/node";
 
+import timings from "./ci-test-timings.json" with { type: "json" };
+
 const repo = path.resolve(import.meta.dirname, "..");
 const workflow = readFileSync(
   path.join(repo, ".github/workflows/ci.yml"),
@@ -68,6 +70,63 @@ for (const [directory, count] of [
           ),
         );
       }
+      const byFile = (name) =>
+        specs.find((s) => s.moduleId.endsWith("/" + name)).project;
+      const examples = {
+        server: ["account-decks-startup.test.ts", "web-update.test.ts"],
+        engine: ["dummy-plug.test.ts", "rip-invalidator.native.test.ts"],
+        web: [
+          "dummy-plug-chronicle.test.tsx",
+          "next-big-contract.native.test.ts",
+        ],
+      };
+      const [mocked, plain] = examples[suite];
+      assert.equal(byFile(mocked).name, "source");
+      assert.equal(byFile(plain).name, "isolated");
+      if (suite === "engine") {
+        assert.equal(byFile("public-entry-import.test.ts").name, "source");
+        assert.equal(byFile("src/game/player-offer.test.ts").name, "source");
+      }
+      const pluginFor = (project) =>
+        project.vite.config.plugins.find(
+          (plugin) => plugin.name === "netgrid-ci-package-bundle",
+        );
+      assert.equal(pluginFor(byFile(mocked)), undefined);
+      const bundle = pluginFor(shared[0].project);
+      const publicId = bundle.resolveId("@netgrid/engine");
+      assert.ok(publicId);
+      assert.equal(
+        pluginFor(byFile(plain)).resolveId("@netgrid/engine"),
+        publicId,
+      );
+      const fixture = path.join(
+        repo,
+        "packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts",
+      );
+      assert.equal(bundle.resolveId("../index", fixture), publicId);
+      assert.equal(
+        bundle.resolveId("./mechanic-smoke-fixtures", fixture),
+        undefined,
+      );
+      if (suite === "server") {
+        const reset = path.join(
+          repo,
+          "packages/ai/src/test-fixtures/shared-worker-setup.test-support.ts",
+        );
+        assert.ok(
+          bundle.resolveId("../plans/resident-plan-portfolio-memory", reset),
+        );
+      }
+      const { shortFileMs, importMs, longFilesMs } = timings[suite];
+      const weights = sequencer.entries(specs);
+      for (const { key, spec, durationMs } of weights) {
+        assert.equal(
+          durationMs,
+          (longFilesMs[key] ?? shortFileMs) + importMs[spec.project.name],
+        );
+        assert.ok(Number.isSafeInteger(durationMs) && durationMs > 0);
+      }
+      const loads = [];
       const selected = [],
         sizes = [];
       for (let index = 1; index <= count; index++) {
@@ -87,6 +146,11 @@ for (const [directory, count] of [
           );
         selected.push(...ordered);
         sizes.push(part.length);
+        loads.push(
+          sequencer
+            .entries(part)
+            .reduce((sum, entry) => sum + entry.durationMs, 0),
+        );
         const cmd =
           "pnpm --filter @netgrid/" +
           suite +
@@ -98,6 +162,9 @@ for (const [directory, count] of [
       }
       assert.deepEqual(ids(selected), ids(normal.specs));
       assert.equal(new Set(ids(selected)).size, selected.length);
+      assert.ok(
+        Math.max(...loads) - Math.min(...loads) <= weights[0].durationMs,
+      );
       t.diagnostic(
         suite +
           ": " +
@@ -105,7 +172,9 @@ for (const [directory, count] of [
           " files (" +
           shared.length +
           " shared), shards " +
-          sizes.join(", "),
+          sizes.join(", ") +
+          "; estimated weights in seconds: " +
+          loads.map((ms) => (ms / 1000).toFixed(2)).join(", "),
       );
     },
   );

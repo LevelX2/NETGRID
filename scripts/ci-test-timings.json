@@ -2,7 +2,8 @@
   "run": 51875778536,
   "commit": "24073d97e1a357f1148a6d01928abc4d3750f974",
   "engine": {
-    "medianMs": 576,
+    "shortFileMs": 349,
+    "importMs": { "shared": 0, "isolated": 1600, "source": 2900 },
     "longFilesMs": {
       "src/ability-engine/encounter-installed-card-snapshot.test.ts": 2260,
       "src/ability-engine/hand-discard-parameters.native.test.ts": 1063,
@@ -163,7 +164,8 @@
     }
   },
   "server": {
-    "medianMs": 265,
+    "shortFileMs": 215,
+    "importMs": { "shared": 0, "isolated": 2200, "source": 3700 },
     "longFilesMs": {
       "src/account-local-access.test.ts": 3301,
       "src/ai-batch-runtime.test.ts": 18073,
@@ -191,7 +193,8 @@
     }
   },
   "web": {
-    "medianMs": 389,
+    "shortFileMs": 306,
+    "importMs": { "shared": 0, "isolated": 1100, "source": 1700 },
     "longFilesMs": {
       "app/access-program-trash-chronicle.test.tsx": 1919,
       "app/an-open-tab-presentation.test.tsx": 2446,

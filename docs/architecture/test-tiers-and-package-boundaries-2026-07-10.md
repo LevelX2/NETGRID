@@ -12,7 +12,7 @@ einen ausdrücklichen Nutzerauftrag.
 
 | Stufe     | Befehl                                                                 | Zweck                                                    |
 | --------- | ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| Paketnah  | `corepack pnpm --filter <paket> exec vitest run <Testdatei>`            | Direkt betroffene Unit- und Regressionstests             |
+| Paketnah  | `corepack pnpm --filter <paket> exec vitest run <Testdatei>`           | Direkt betroffene Unit- und Regressionstests             |
 | Verträge  | `corepack pnpm test:contracts`                                         | Shared-Verträge sowie Phase-1- und Sichtbarkeitsverträge |
 | AI-Shards | `corepack pnpm test:ai:shards`                                         | Vollständige AI-Suite in drei stabilen Vitest-Shards     |
 | Full Gate | `corepack pnpm typecheck`, `corepack pnpm test`, `corepack pnpm build` | Ausdrücklich beauftragte Gesamtprüfung                   |
@@ -122,11 +122,11 @@ Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
 4.1.5. Die Werte stammen aus je einem vollständigen Lauf einschließlich
 Vorbereitung. Die Laufzeit hängt auch von der Rechnerlast ab.
 
-| Importumfang | Dateien | Tests | Dauer | Höchste Speicherstichprobe |
-| --- | ---: | ---: | ---: | ---: |
-| Originalquellen | 1.395 | 11.930 | 2.022,5 s | nicht gemessen |
-| Öffentliche Pakete gebündelt | 1.395 | 11.930 | 1.679,9 s | 8.449 MiB |
-| KI-Module und Paketimporte gebündelt | 1.397 | 11.932 | 1.147,2 s | 6.040 MiB |
+| Importumfang                         | Dateien |  Tests |     Dauer | Höchste Speicherstichprobe |
+| ------------------------------------ | ------: | -----: | --------: | -------------------------: |
+| Originalquellen                      |   1.395 | 11.930 | 2.022,5 s |             nicht gemessen |
+| Öffentliche Pakete gebündelt         |   1.395 | 11.930 | 1.679,9 s |                  8.449 MiB |
+| KI-Module und Paketimporte gebündelt |   1.397 | 11.932 | 1.147,2 s |                  6.040 MiB |
 
 Der letzte Lauf enthält zwei zusätzliche Tests aus dem integrierten Stand.
 1.333 Dateien nutzten das Bündel, 64 den Quellpfad. Die drei Shards brauchten
@@ -234,10 +234,25 @@ Diagnose aller Gruppen. Nur die Web-Shards beziehen Spielbilder.
 Vitest-Paketkonfiguration. Lokal bleibt der normale Paketaufruf unverändert.
 Zur gezielten Diagnose im Paket etwa
 `corepack pnpm --filter @netgrid/engine exec vitest run --config ../../scripts/vitest.ci.mjs <Datei>`
-verwenden. Kurze Dateien teilen geladene Module. Native Tests, Bildtests,
-Web-API-Tests unter `app/api/`, bekannte Dateien ab zehn Sekunden und
-Tests mit erkannten Modul-Mocks, Spies oder Prozesszustand bleiben isoliert.
-Das gilt auch für erkannte Eingriffe in importierten Testhilfen.
+verwenden. Vitest trennt drei Gruppen.
+
+- `shared` teilt geladene Module zwischen kurzen Dateien.
+- `isolated` startet für jede Datei einen eigenen Worker. Dazu gehören native
+  Tests, Bildtests, Web-API-Tests unter `app/api/`, bekannte Dateien ab zehn
+  Sekunden und Tests mit Änderungen an Prozesszustand, Uhr oder Instanzen.
+- `source` verwendet je Datei einen eigenen Worker mit Originalquellen.
+  Das gilt für erkannte Modul-Mocks und Spies auf Paketmodule, auch in
+  importierten Testhilfen, und für die Prüfung des Engine-Einstiegspunkts.
+  Hier müssen die ursprünglichen Modulgrenzen und die Reihenfolge der
+  Initialisierung erhalten bleiben.
+
+Für `isolated` und `shared` [bündelt esbuild](../../scripts/lib/ci-package-bundle.mjs)
+die Paketabhängigkeiten beim ersten Bedarf einmal pro Vitest-Aufruf im Speicher.
+Die beiden Projekte teilen das Übersetzungsergebnis mit Source Maps.
+Die ESM-Teilstücke verbinden Paketexporte, direkte Quellimporte und den
+Server-Reset mit denselben Modulinstanzen innerhalb eines Workers. Die
+Anwendungsquellen von Web und Server sowie die Testdateien lädt Vitest selbst.
+Bei neuen Modul-Mocks die Zuordnung zu `source` prüfen.
 Beim Server bleibt es bei einem Worker je Shard. Vor jeder geteilten
 Serverdatei wird wie bei der KI das Plan-Gedächtnis zurückgesetzt.
 Engine und Web verwenden dieselbe CPU- und RAM-Grenze wie die CI-KI-Shards.
@@ -247,41 +262,47 @@ und den gemeinsam genutzten Zustand beim Verursacher bereinigen.
 Die [Zeitgewichte](../../scripts/ci-test-timings.json) stammen aus
 [Lauf 432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536).
 Erfasst wurden 579 Engine-, 101 Server- und 603 Web-Dateien. Die Datei enthält
-die Vitest-Testdauer ab einer Sekunde. Kürzere und neue Dateien erhalten für
-die Verteilung den jeweiligen Paketmedian. Für isolierte Dateien kommen
-geschätzt drei Sekunden Importzeit hinzu. Die längsten Dateien werden zuerst
+die Vitest-Testdauer ab einer Sekunde. Kürzere und neue Dateien erhalten
+den Paketmittelwert der Dateien unter einer Sekunde. `importMs` schätzt
+für `source` die Importzeit aus dem CI-Protokoll, beim Server über den
+Abstand der Dateiendezeiten abzüglich Testdauer. Für `isolated` dient die
+lokale Importersparnis nach dem ersten Bündelbau als Näherung. Bei `shared`
+entfällt der Aufschlag pro Datei. Die längsten Dateien werden zuerst
 der Gruppe mit der geringsten geschätzten Last zugeteilt. Die Zeiten steuern
 nur die Planung. `node --test scripts/ci-package-shards.test.mjs` vergleicht
 die disjunkte Vereinigung der echten Shards mit der regulären Vitest-Discovery,
 ohne Testfälle auszuführen.
 
-#### Gemischte Servertests messen
+#### Importkosten und Vorbündelung messen
 
-Beim Vergleich der Vitest-Projekte `isolated` und `shared` die Zeit bis zum
-ersten Test jeder Gruppe getrennt erfassen. Die Transformationszeit steckt
-bereits in Setup und Import. Ein Zurücksetzen des KI-Plan-Gedächtnisses
-kann beim ersten Import die Kosten seiner Abhängigkeiten enthalten.
-Die folgenden Dateien bilden eine kleine Vergleichsgruppe mit einem Worker.
-Im Serverpaket einmal regulär und einmal mit
-`--config ../../scripts/vitest.ci.mjs` ausführen.
+Mit einem Worker dieselben Dateien vor und nach der Änderung messen.
+Die Zeit ab `startVitest` einschließlich Bündelung, die vollständigen Testnamen
+und ihre Ergebnisse vergleichen. Die Transformationszeit steckt bereits in
+Setup und Import. Bei `shared` trägt die erste Datei die Kosten des ersten
+Imports, beim Server auch die des KI-Resets. Für den Vergleich mit Stand
+`2136216a12` unter Windows wurden folgende Gruppen verwendet.
 
-- `src/account-decks.test.ts` und `src/web-update.test.ts` laufen isoliert.
-- `src/account-match-start-preferences-http.test.ts`,
-  `src/account-statistics-http.test.ts` und
-  `src/account-ui-preferences-http.test.ts` teilen einen Worker.
+| Paket  | Dateien | Fälle |      Vorher | Mit Vorbündelung |
+| ------ | ------: | ----: | ----------: | ---------------: |
+| Server |       5 |   153 | 55,6–59,9 s |           20,4 s |
+| Web    |       7 |    44 |      54,9 s |           19,8 s |
+| Engine |       8 |    84 |      40,0 s |           15,2 s |
 
-Auf Stand `f65954a41f` hatten die beiden Vite-Projekte unter Windows 3.506
-gemeinsame Module aus den Paketen und Serverquellen. Die gemischte Gruppe
-brauchte einschließlich Start 55,6 bis 59,9 Sekunden. In einem lokalen
-Versuch bündelte esbuild die verwendeten Pakete für KI, Engine, Katalog,
-Decks, Laufzeitdaten und Shared sowie das KI-Plan-Gedächtnis gemeinsam
-mit ESM-Code-Splitting. Die Serverquellen blieben in Vitest. Zwei Läufe
-brauchten einschließlich Bündelung 20,5 und 18,2 Sekunden bei gleichen
-153 Fällen, Ergebnissen und Isolationsgruppen. Die Bündelung ist ein
-Versuch. Vor einer Übernahme insbesondere Modul-Mocks, direkte Quellimporte
-und die gemeinsame Instanz des KI-Plan-Gedächtnisses prüfen. Die fünf
-Dateien verteilen sich in der CI auf beide Shards. Die Stichprobe erlaubt
-keine Hochrechnung auf deren Gesamtlaufzeit.
+- Beim Server liefen `account-decks` und `web-update` isoliert, dazu
+  `account-match-start-preferences-http`, `account-statistics-http` und
+  `account-ui-preferences-http` gemeinsam. Vor der Bündelung verarbeiteten
+  beide Vite-Projekte 3.506 übereinstimmende Module separat.
+- Bei Web liefen `strategy-profile-data` und `next-big-contract.native`
+  isoliert, dazu die fünf Chronikdateien `chrysalid-matrix-` mit den Endungen
+  `gargoyle`, `forced-recall`, `dumpster-cam`, `deus-ex-machina` und
+  `figure-in-the-shadows`.
+- Bei der Engine liefen `rip-invalidator.native` und `rip-wasteland.native`
+  isoliert, dazu `chrysalid-matrix-jukebox`, `chrysalid-matrix-surge-suppressor`,
+  `classic-psychic-friend-turn-duration`, `trace-payment`, `rez-card` und
+  `scored-agenda-flow`.
+
+Die Dateien verteilen sich in der CI auf mehrere Shards. Die Stichproben
+erlauben keine Hochrechnung auf deren Gesamtlaufzeit.
 
 Ein grüner Testzähler reicht nicht: Auch der Sammelbefehl einschließlich
 Prozessende und Cleanup muss erfolgreich abschließen. Temporäre Dateisperren
