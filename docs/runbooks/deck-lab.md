@@ -99,6 +99,14 @@ deren Startprüfung erst später an die Reihe kommt. Ihr formaler Status
 ausführbaren Vorrat. Einen solchen Planvergleich ohne Spielstarts ausführen
 und betroffene IDs sowie alte/neue Deckversion im Betreuungsbericht festhalten.
 
+Für den 0-Start-Abgleich historisch gebundener Fehlstarteingaben den
+ursprünglichen Plan-Generator verwenden und dessen Commit/Quellhash
+festhalten. Später ergänzte Konfigurationsfelder wie `replayPolicy` können
+sonst bereits den InputHash ändern, obwohl Decks und Seeds gleich sind.
+Originale Eingaben nicht still umschreiben und neue Felder nicht aus einem
+aktuellen Generatorergebnis löschen, um einen alten Hash zu erzwingen.
+Die private Prüfhilfe und ihre Generatorbindung mit dem Auftrag bereitstellen.
+
 ### Windows und Wiederanlauf
 
 Beim ersten echten Start im primären Windows-Checkout sorgt `resumeAtLogon` standardmäßig für die Benutzeraufgabe **NETGRID - Decklabor**. Die Aufgabe ruft nach der Windows-Anmeldung `drain` aus diesem Checkout auf. Sie läuft unter dem angemeldeten Benutzer ohne gespeichertes Passwort und endet bei leerer Warteschlange. Eine fremde oder abweichende Aufgabe wird nicht überschrieben. Vorab lässt sich die Einrichtung mit [install-logon.ps1](../../scripts/deck-lab/install-logon.ps1) und `-Ensure -WhatIf` prüfen. Bei blockierter Registrierung den konkreten Fehler mit dem Skript prüfen. In einem temporären Worktree oder mit explizitem `"resumeAtLogon": false` bleibt die Einrichtung aus. Eine vorhandene Aufgabe bleibt bestehen.
