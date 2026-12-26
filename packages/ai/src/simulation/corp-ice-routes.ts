@@ -103,10 +103,12 @@ function bindOrder(w: Frame, action: string, order: Order, index: number) {
           h.rootKey === order.project
         : h.parent === null && h.root === h.module && h.rootPlan === h.plan),
   );
+  // Retaining a service does not mean every action was enumerated.
+  // A draw can survive first and the same plan can add the install later.
   const specialized = heads.length > 0 && !materialized;
   if (
     (retained && !eligible) ||
-    (specialized && (retained || !heads.every((h) => specializedHead(w, h))))
+    (specialized && !heads.every((h) => specializedHead(w, h)))
   )
     throw Error("corp_explanation:ice_admission");
   return {

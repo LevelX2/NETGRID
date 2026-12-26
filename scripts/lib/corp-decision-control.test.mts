@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { showRemote } from "./corp-remote-report.mjs";
 import { test } from "node:test";
 import { reviewDecision } from "./corp-decision-questions.mts";
-import { tally } from "./corp-decision-series.mts";
+import { checkProcedures, tally } from "./corp-decision-series.mts";
+import { prepare } from "../corp-paired-decks.mts";
 import {
   voicemail,
   enter,
@@ -99,7 +100,8 @@ function sample(
   assert.doesNotMatch(markdown, /undefined|NaN|#null/);
   assert.match(markdown, /Angebot · .*Journal · .*Kasse .*Klicks/);
   assert.match(markdown, /Danach · Aktion/);
-  return { base, detailed, markdown, windows };
+  checkProcedures(mode === "reference", windows, detailed);
+  return { base, detailed, markdown, windows, batch };
 }
 
 test("reference control binds costs and the following command as well as plan, executor, route and step", () => {
@@ -698,6 +700,39 @@ test("Maestro control binds actual ICE and plan continuations", () => {
   );
   assert.match(central.markdown, /Aktion 5 · Einbau · F&E/);
   assert.equal(detailed.iceDestinations?.[0]?.execution, "confirmed");
+  const journal = central.detailed;
+  assert.throws(
+    () => checkProcedures(false, central.windows, { ...journal, iceDestinations: [] }),
+    /ice_execution/,
+  );
+  const wrong = structuredClone(journal);
+  wrong.iceDestinations![0]!.version++;
+  assert.throws(
+    () => checkProcedures(false, central.windows, wrong),
+    /ice_execution/,
+  );
+  for (const change of [{ appliedTarget: "rd" }, { next: null }, { target: "rd" }]) {
+    const copy = structuredClone(central.windows);
+    Object.assign(copy.find(w => w.iceDestination)!.iceDestination!, change);
+    assert.throws(() => checkProcedures(false, copy, journal), /ice_execution/);
+  }
+  for (const corrupt of ["missing_install", "follow_source", "follow_site"]) {
+    const copy = structuredClone(central.windows);
+    const w = copy.find(w => w.iceDestination)!;
+    if (corrupt === "missing_install") {
+      w.defense!.installation = null;
+      w.iceDestination!.appliedTarget = null;
+    } else {
+      const expected = w.observation.plannedFollowUps![0]!;
+      if (corrupt === "follow_source") expected.source = "wrong";
+      else expected.server = "wrong";
+    }
+    assert.throws(() => checkProcedures(false, copy, journal), /ice_execution/);
+  }
+  assert.throws(
+    () => checkProcedures(true, central.windows, journal),
+    /command_binding/,
+  );
   assert(detailed.planExecutions?.length);
   for (const key of ["iceDestinations", "planExecutions"] as const) {
     const changed = structuredClone(detailed);
@@ -707,6 +742,128 @@ test("Maestro control binds actual ICE and plan continuations", () => {
       /continuation_drift/,
     );
   }
+});
+
+function diagnosisStart(
+  corp: string,
+  runner: string,
+  seed: string,
+  simulationRngSeed: string,
+  maxActions: number,
+) {
+  return {
+    ...developmentStart(),
+    seed,
+    simulationRngSeed,
+    maxActions,
+    matchId: "diagnosis-" + seed.slice(0, 8),
+    deckSnapshots: {
+      corp: prepare(corp).snapshot,
+      runner: prepare(runner).snapshot,
+    },
+  };
+}
+
+test("unpriced ICE preparation keeps priority and cannot mask a lost comparison", () => {
+  const { batch, windows, detailed, markdown } = sample(
+    "maestro",
+    diagnosisStart(
+      "standard_corp_shadoe_tag_bag",
+      "standard_classic_runner_prep_economy_pressure_2026_07_01",
+      "3d55af8a47ee235e7a71363f277843f892341262d16f8de71121c4eece41e97e",
+      "bc923007c6a1e58e7230f9fd2cf2d023699f2c79046bfe5af4250adb8862ef8b",
+      17,
+    ),
+  );
+  const w = windows.find((x) => x.index === 16)!;
+  assert.equal(w.observation.procedure, "ice_priority");
+  assert.equal(w.decision, null);
+  assert.equal(w.iceDestination, undefined);
+  assert.equal(w.defense?.band.decision?.fundedStop, false);
+  assert.match(markdown, /ICE-Zielwahl vorbereitet · kein Zielvergleich/);
+  const marker = batch.windows.find((x) => x.index === 16)!.observation!
+    .icePriority!;
+  assert.equal(marker.action, w.execution.action);
+  marker.project = "unrelated";
+  assert.throws(() => explainCorpDecisions(batch), /ice_priority/);
+  assert.throws(
+    () => checkProcedures(false, windows, detailed),
+    /ice_priority/,
+  );
+});
+
+test("hand setup keeps its own install command and its beneficiary's scoring fort", () => {
+  const { batch, windows, markdown } = sample(
+    "maestro",
+    diagnosisStart(
+      "standard_corp_universal_fast_advance",
+      "standard_runner_ice_destruction_runner",
+      "c19f3413bb735a3ed44d8f342617c2c26caf2f2da147e2631d643a2af0ad12e5",
+      "43e774e29b166ec0e0788bf650d20c312d7b1b4cead8e61c95e35bf96b2232c7",
+      80,
+    ),
+  );
+  assert.match(markdown, /Wertungsziel r1/);
+  for (const index of [65, 79]) {
+    const w = windows.find((x) => x.index === index)!;
+    const o = w.decision!.options.find(
+      (x) =>
+        x.goal === "score" &&
+        x.provider === "hand" &&
+        x.command === "install_card",
+    )!;
+    assert.equal(o.binding.site, "r1");
+    assert.equal(
+      w.observation.legal.find((a) => a.action === o.binding.action)?.site,
+      "new_remote",
+    );
+    for (const field of ["goal", "site", "source", "need"]) {
+      const copy = structuredClone(batch);
+      const frame = copy.windows.find((x) => x.index === index)!;
+      const b = frame.domain!.search.strategicChoice!.bindings[o.index]!;
+      const command = frame.observation!.legal.find(
+        (a) => a.action === b.action,
+      )!;
+      if (field === "goal") b.site = "new_remote";
+      if (field === "site") command.site = "r1";
+      if (field === "source") command.source = "wrong";
+      if (field === "need") b.need = "other";
+      assert.throws(() => explainCorpDecisions(copy), /competition_binding/);
+    }
+  }
+});
+
+test("retained ICE service can add its installation after enumerating only a draw", () => {
+  const { batch, windows } = sample(
+    "reference",
+    diagnosisStart(
+      "standard_classic_corp_remote_lab_deflection_2026_07_01",
+      "standard_runner_rd_express",
+      "758e2b85a0fff672d656fbf40931c4ca96d4fa35bb695324f91b51f6238102dd",
+      "01fa3e97ad7d95494567e3ae7b61d98f27adfa4c4287ebe5f6c081ec9dd73250",
+      102,
+    ),
+  );
+  const defense = windows.find((w) => w.index === 101)!.defense!;
+  const route = defense.routes.find((r) =>
+    r.orders.some((o) => o.specialized && o.retained),
+  )!;
+  const order = route.orders.find((o) => o.specialized && o.retained)!;
+  assert(order.eligible && !order.materialized && order.heads.length);
+  const frame = batch.windows.find((w) => w.index === 101)!;
+  const plan = frame.domain!.admission.plans.find((p) =>
+    p.specialized.includes(route.command.action),
+  )!;
+  assert(!plan.enumerated.includes(route.command.action));
+  assert(
+    plan.enumerated.some((id) =>
+      frame.observation!.legal.some(
+        (a) => a.action === id && a.type === "draw_card",
+      ),
+    ),
+  );
+  plan.specialized = [];
+  assert.throws(() => explainCorpDecisions(batch), /ice_admission/);
 });
 
 test("an operation can pay a separate discounted ICE cost in the same command", () => {

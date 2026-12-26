@@ -566,8 +566,16 @@ export function createCorpStrategyRecorder(
       if (details) {
         for (const w of windows) {
           if (!w.domain) continue;
-          const ice = w.observation?.procedure === "ice_destination";
-          if (ice) {
+          const procedure = w.observation?.procedure;
+          if (procedure === "ice_priority") {
+            if (
+              !w.observation?.icePriority ||
+              w.domain.search.strategicChoice ||
+              w.domain.band.decision?.iceDestination ||
+              w.features.clicks !== 2
+            )
+              throw Error("corp_strategy:ice_priority");
+          } else if (procedure === "ice_destination") {
             if (
               w.domain.search.strategicChoice ||
               w.features.clicks !== 2 ||

@@ -49,6 +49,14 @@ keinen solchen Folgeauftrag. Die ausgeführte Aktion steht immer unter
 `execution` am Fenster. Die [nativen Beispiele](../../../packages/ai/src/simulation/corp-maestro-explanation.native.test.ts)
 prüfen unter anderem den Wechsel von Platz 1 auf 3 bei offenem Platz 0.
 
+Die Vorschau bei zwei Klicks kann eine ICE-Zielwahl vorbereiten, ohne
+dass die Verteidigung den engeren Vergleich erreicht. Dann belegt
+`observation.icePriority` die ursprünglichen Aktionen, das Projekt und
+den Bedarf. `procedure` lautet `ice_priority`. Der reguläre Vorrang
+bleibt bestehen. Sobald der Vergleich einen Preis oder ein offenes
+Ergebnis liefert, verlangt die Diagnose den tatsächlichen Nachweis.
+Geht er verloren, scheitert auch der Kontrolllauf.
+
 Bei zwei Klicks kann die Verteidigung dasselbe ICE für die Zentrale
 und für einen Wertungsplan am Außenfort prüfen. Dann beschreibt
 `iceDestination` die Zielwahl, `decision` bleibt leer.
@@ -64,6 +72,12 @@ Corp-Schritt im selben Zug, sofern die Folge so weit gespielt wurde.
 | `first_only` | Der Lauf endete mit dem ICE-Einbau. |
 | `replanned` | Die Partie ging weiter und der anschließende Befehl bestätigte die vorgesehene Folge nicht. |
 | `confirmed` | Beide Befehle wurden mit der richtigen Quelle am vorgesehenen Ort ausgeführt. |
+
+Beim Vergleich einer Hilfskarte für die Wertung zeigt das Angebot das
+Ziel der Agenda. Der Befehl nennt den tatsächlichen Einbauort der
+Hilfskarte. Das können verschiedene Forts sein. Der Bericht ordnet den
+Bedarf über das endgültige Wertungsprojekt zu und prüft Version, Quelle
+und Einbauort anhand des bereits erfassten Aktionsangebots.
 
 Eine neue Regelentscheidung zwischen den Klicks unterbricht die Bestätigung.
 Für die Prüfung zählt der nächste echte Befehl mit passender Version und
@@ -156,7 +170,10 @@ kann ohne diesen Befehl erhalten bleiben. Ein spezialisierter Planer kann
 demselben ausführenden Plan einen weiteren Befehl hinzufügen. Dann belegt
 `specialized` den zusätzlichen Weg über die ursprüngliche Route, die
 Ergänzung und den tatsächlich eingereichten Kandidaten. Die Merkmale
-der regulären Auswahl bleiben dabei unverändert. Zu einem Auftrag können
+der regulären Auswahl bleiben dabei unverändert. Ein erhaltener
+Schutzauftrag kann etwa zunächst nur das Ziehen bereitstellen. Ergänzt
+derselbe Plan anschließend einen belegten ICE-Einbau, gelten für diesen
+Weg `retained` und `specialized` zugleich. Zu einem Auftrag können
 mehrere Kandidaten gehören.
 `heads[].searched` verlangt eine verbliebene Suchfolge ab diesem Kandidaten.
 `recommended` kennzeichnet die Auswahl vor einer möglichen Auslosung.
@@ -426,6 +443,10 @@ Der [Serienbericht](../../../scripts/corp-decision-series.mts) schreibt
 verlangt je Start ein vollständiges Paar mit gleicher Spielkennung,
 Deckständen und Prüfsumme über Seeds und Decks. Beide Replays, dieselbe
 Codefassung und die Bindung an das Aktionsjournal sind Voraussetzung.
+Bei Maestro prüft der Serienleser für jede tatsächliche ICE-Zielwahl
+auch den Preis, das gewählte Ziel, den ausgeführten Einbau und die
+Folge anhand des Kontrolllaufs. Vorbereitungen ohne Vergleich verbrauchen
+keinen Eintrag der Zielwahl.
 Der Digest erkennt versehentliche Änderungen der lokalen Daten. Er
 ist kein Herkunftsnachweis. Identische Aktionsnummern aus verschiedenen
 Verläufen sind keine gemeinsamen Stellungen.

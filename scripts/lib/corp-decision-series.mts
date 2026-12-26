@@ -1,10 +1,131 @@
 import assert from "node:assert/strict";
+import { matchesIcePriority } from "../../packages/ai/src/simulation/corp-ice-destination-explanation";
 import { maestroPlanCompetition } from "../../packages/ai/src/runtime/maestro";
 import type { PrivateCorpReport } from "../corp-decision-report.mts";
 import { hash } from "../corp-paired-decks.mts";
 import { reviewDecision, type Diagnosis } from "./corp-decision-questions.mts";
 
 type AuditWindow = NonNullable<PrivateCorpReport["audit"]>["windows"][number];
+
+export function checkProcedures(
+  standard: boolean,
+  windows: PrivateCorpReport["windows"],
+  audit: NonNullable<PrivateCorpReport["audit"]>,
+) {
+  // A prepared but unpriced pair has no entry in the comparison trace.
+  const ice = audit.iceDestinations ?? [];
+  let compared = 0;
+  for (const [k, w] of windows.entries()) {
+    const procedure = w.observation.procedure;
+    const priority = w.observation.icePriority;
+    const band = w.defense?.band.decision;
+    if (!standard && procedure === "ice_destination") {
+      const row = ice[compared++];
+      assert(
+        row &&
+          w.clicks === 2 &&
+          !priority &&
+          w.iceDestination &&
+          !w.decision &&
+          row.index === w.index &&
+          row.version === w.version &&
+          row.execution === w.iceDestination.execution,
+        "series:ice_execution",
+      );
+      assert.deepEqual(row.result, w.iceDestination.result, "series:ice_price");
+      assert.deepEqual(row.result, band?.iceDestination, "series:ice_price");
+      const d = w.iceDestination;
+      const actual = audit.windows[k]!.executed;
+      const installed = w.defense?.installation?.command;
+      const target =
+        row.result.status === "open"
+          ? null
+          : row.result.choice === "fort"
+            ? band?.scoreInstall?.fort
+            : band?.centralTarget;
+      assert(
+        band?.scoreInstall &&
+          band.version === w.version &&
+          d.target === target &&
+          (!installed ||
+            (installed.action === actual.action &&
+              installed.site === actual.site)) &&
+          d.appliedTarget ===
+            (installed?.source === band.scoreInstall.ice ? actual.site : null),
+        "series:ice_execution",
+      );
+      const started =
+        row.execution !== "abstained" && row.execution !== "other_plan";
+      if (started) {
+        assert(
+          row.result.status !== "open" &&
+            actual.selection === "direct" &&
+            actual.type === "install_card" &&
+            installed?.source === band.scoreInstall.ice &&
+            actual.action ===
+              (row.result.choice === "fort"
+                ? band.scoreAction
+                : band.actions[0]) &&
+            actual.site === target,
+          "series:ice_execution",
+        );
+      }
+      const step = windows[k + 1];
+      const next = audit.windows[k + 1]?.executed;
+      const adjacent =
+        started &&
+        step &&
+        next &&
+        next.index === w.index + 1 &&
+        next.version === w.version + 1 &&
+        step.turn === w.turn;
+      const command =
+        adjacent &&
+        step.observation.legal.find((a) => a.action === next.action);
+      if (adjacent) {
+        assert(
+          command && command.type === next.type && command.site === next.site,
+          "series:ice_execution",
+        );
+        assert.deepEqual(
+          d.next,
+          { index: next.index, command, selection: next.selection },
+          "series:ice_execution",
+        );
+      } else assert.equal(d.next, null, "series:ice_execution");
+      if (row.execution === "confirmed") {
+        assert.deepEqual(
+          w.observation.plannedFollowUps,
+          command && [{ source: command.source, server: command.site }],
+          "series:ice_execution",
+        );
+      }
+      assert.equal(
+        row.execution === "confirmed",
+        !!command &&
+          next?.selection === "direct" &&
+          command.action === w.observation.iceFollowUpAction,
+        "series:ice_execution",
+      );
+    } else if (!standard && procedure === "ice_priority") {
+      assert(
+        !w.iceDestination &&
+          !w.decision &&
+          matchesIcePriority(w.observation, band, w.binding, w.clicks),
+        "series:ice_priority",
+      );
+    } else {
+      assert(
+        !priority &&
+          !w.iceDestination &&
+          !band?.iceDestination &&
+          procedure === (standard ? "reference" : "plan_competition"),
+        "series:command_binding",
+      );
+    }
+  }
+  assert.equal(compared, ice.length, "series:ice_execution");
+}
 
 export function readGame(input: PrivateCorpReport & { digest: string }) {
   const { digest, ...r } = input;
@@ -35,6 +156,7 @@ export function readGame(input: PrivateCorpReport & { digest: string }) {
     r.standard ? undefined : maestroPlanCompetition,
     "series:mode",
   );
+  checkProcedures(r.standard, windows, audit);
   for (const [i, w] of windows.entries()) {
     const c: AuditWindow = audit.windows[i]!;
     const e: AuditWindow["executed"] = c.executed;
@@ -52,9 +174,7 @@ export function readGame(input: PrivateCorpReport & { digest: string }) {
         e.stateHashAfter === w.execution.hash &&
         hash(e) === audit.steps[e.index] &&
         w.observation.index === w.index &&
-        w.observation.version === w.version &&
-        w.observation.procedure ===
-          (r.standard ? "reference" : "plan_competition"),
+        w.observation.version === w.version,
       "series:command_binding",
     );
     assert.deepEqual(

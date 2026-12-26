@@ -187,8 +187,14 @@ export function observeScoreClaims(
           })
         : [];
     const basis = pressure && corpScorePriorityBasis(p);
+    const setup = p.setupNeed;
     return {
       project: p.projectId,
+      ...(setup ? { setup: {
+        action: setup.actionId,
+        need: setup.needId,
+        source: setup.sourceCardInstanceId,
+      } } : {}),
       ...(basis
         ? {
             urgency: {

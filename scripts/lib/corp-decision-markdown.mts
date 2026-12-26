@@ -445,6 +445,8 @@ function showCompetition(d: D, lines: string[]) {
 }
 function verdict(w: W) {
   const d = w.decision;
+  if (w.observation.procedure === "ice_priority")
+    return "ICE-Zielwahl vorbereitet · kein Zielvergleich · Vorrang bleibt bestehen";
   if (w.iceDestination)
     return "ICE-Zielwahl · " + label(w.iceDestination.execution);
   if (d?.competition) return maestroVerdict(d.competition);
@@ -582,6 +584,9 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
         " · " +
         label(o.provider) +
         funding(o) +
+        (o.goal === "score" && o.provider === "hand" && o.command === "install_card" && o.binding.site
+          ? " · Wertungsziel " + label(o.binding.site)
+          : "") +
         " | " +
         cell(action(w, o.binding.action)) +
         " | " +

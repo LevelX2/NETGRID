@@ -232,6 +232,13 @@ function compare(
 }
 
 export type IceDestinationResult = ReturnType<typeof compare>;
+export type IceDestinationReference = Pick<
+  Binding,
+  "scoreAction" | "project" | "need"
+> & {
+  previous: string | null;
+  action: string;
+};
 
 export type IcePreview = (probe: CorpAgendaProbe) => AiDecision;
 
@@ -285,10 +292,7 @@ export function prepareIceDestinationTrial(
 function createIceDestinationTrial(
   origin: AiDecisionInput,
   forecast: CorpTurnForecast,
-  reference: Pick<Binding, "scoreAction" | "project" | "need"> & {
-    previous: string | null;
-    action: string;
-  },
+  reference: IceDestinationReference,
 ) {
   let cache: { key: string; result: IceDestinationResult } | undefined;
   let expected:
@@ -303,6 +307,9 @@ function createIceDestinationTrial(
   return {
     mode: "ice_destination" as const,
     released: reference.previous,
+    // Only the owner of the cached comparison can attest that neither
+    // planner pass reached it. An open price is already a comparison.
+    uncompared: () => (cache ? undefined : reference),
     compare(
       input: AiDecisionInput,
       offers: CorpAllocationOffers,

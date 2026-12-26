@@ -654,9 +654,29 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
     )
       throw Error("corp_explanation:requested_ice_binding");
     const iceDestination = explainIceDestination(batch, k);
-    if (w.domain && ((!c && !iceDestination) || !observation.admission))
+    const iceTrial =
+      !!iceDestination || observation.procedure === "ice_priority";
+    if (w.domain && ((!c && !iceTrial) || !observation.admission))
       throw Error("corp_explanation:missing_search");
     const decision = c ? explainOptions(batch, w, c) : null;
+    // Confirm the chosen step before attributing it to a scoring project.
+    if (
+      !iceTrial &&
+      (w.kind === "plan" || decision?.competition) &&
+      (applied.resolution.kind !== "plan" ||
+        (decision?.competition &&
+          (decision.options[decision.selected]?.binding.plan !==
+            applied.resolution.planId ||
+            !w.comparison ||
+            !matchesExecutedHead(w.comparison.winner, applied) ||
+            w.comparison.winner.rootPlan !==
+              decision.options[decision.selected]?.binding.root)) ||
+        decision?.options[decision.selected]?.binding.action !==
+          applied.actionId ||
+        decision.options[decision.selected]!.binding.candidate !==
+          applied.resolution.candidateId)
+    )
+      throw Error("corp_explanation:execution_binding");
     const score = explainScoreRoutes(w, applied);
     const candidates = observation.heads.map((h) => {
       const option = decision?.options.find(
@@ -685,23 +705,6 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       candidates.filter((h) => h.score?.executed).length !== 1
     )
       throw Error("corp_explanation:score_execution");
-    if (
-      !iceDestination &&
-      (w.kind === "plan" || decision?.competition) &&
-      (applied.resolution.kind !== "plan" ||
-        (decision?.competition &&
-          (decision.options[decision.selected]?.binding.plan !==
-            applied.resolution.planId ||
-            !w.comparison ||
-            !matchesExecutedHead(w.comparison.winner, applied) ||
-            w.comparison.winner.rootPlan !==
-              decision.options[decision.selected]?.binding.root)) ||
-        decision?.options[decision.selected]?.binding.action !==
-          applied.actionId ||
-        decision.options[decision.selected]!.binding.candidate !==
-          applied.resolution.candidateId)
-    )
-      throw Error("corp_explanation:execution_binding");
     const offers = w.planOffers;
     if (
       offers &&

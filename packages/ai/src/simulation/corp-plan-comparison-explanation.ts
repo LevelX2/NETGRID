@@ -1,3 +1,4 @@
+import { planInstanceIdForProposal } from "../plans/plan-instance";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import { planPriceSlots, type PlanExecution } from "./corp-plan-competition";
 import { leadingPlanPrices } from "./corp-plan-ranking";
@@ -132,6 +133,39 @@ function checkPaths(c: Receipt, observation: Observation) {
   }
 }
 
+// A setup card occupies its own site. The score binding keeps the agenda's
+// destination, independently of the legal command for the supporting hand.
+function matchesInstallation(
+  w: Frame,
+  binding: Receipt["bindings"][number],
+  option: Receipt["options"][number],
+  action: Observation["legal"][number],
+) {
+  if (option.role !== "score" || option.provider !== "hand")
+    return action.site === binding.site;
+  const parent = w.domain?.final.find(
+    (p) =>
+      p.setup?.need === binding.need &&
+      planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: p.project,
+      }) === binding.root,
+  );
+  const step = w.domain?.resources.steps.find(
+    (s) => s.actionId === binding.action,
+  );
+  return (
+    !!parent?.setup &&
+    parent.fort === binding.site &&
+    parent.setup.action === binding.action &&
+    parent.setup.source === action.source &&
+    step?.version === w.before.stateVersion &&
+    step.type === action.type &&
+    step.source === action.source &&
+    step.fort === action.site
+  );
+}
+
 // A plan competition has its own receipt. A missing full vector can mean
 // a partial decision, a tie, a veto, or a wholly open comparison.
 export function explainPlanCompetition(
@@ -166,7 +200,8 @@ export function explainPlanCompetition(
           (a) =>
             a.action === binding.action &&
             a.type === c.options[i]!.forecast.steps[0]?.use &&
-            (a.type !== "install_card" || a.site === binding.site),
+            (a.type !== "install_card" ||
+              matchesInstallation(w, binding, c.options[i]!, a)),
         ),
     )
   )
