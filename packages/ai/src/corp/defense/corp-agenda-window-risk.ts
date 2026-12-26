@@ -433,6 +433,7 @@ function assessBudget(
           attacks.push({
             route,
             consumed: path.consumed,
+            ...(path.breakerUses ? { breakerUses: path.breakerUses } : {}),
             ...(path.pay ? { pay: path.pay } : {}),
             cost:
               price +
@@ -448,8 +449,9 @@ function assessBudget(
         }
       }
     }
-    const bound = boundAgendaAccess(attacks, runSlots, cash);
+    const bound = boundAgendaAccess(attacks, runSlots, cash, rig);
     if (!bound) return unknown("access_combination_search_bound_exceeded");
+    if (bound.reason !== undefined) return unknown(bound.reason);
     maximumAccessiblePoints = Math.max(maximumAccessiblePoints, bound.maximum);
     conditionalPointExposure = Math.max(
       conditionalPointExposure,

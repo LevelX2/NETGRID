@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { isOverload } from "../../../../../tests/maintenance-window/crowbar/fixture";
 import { getLegalActions, validateGameState } from "@netgrid/engine";
 import { installRunnerProgramCopyForTest } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { GameState } from "@netgrid/shared";
@@ -6,14 +7,21 @@ import { agendaRiskFixture } from "../score/agenda-risk.native.test-support";
 import { verifyReplay } from "../../simulation/corp-fort.test-support";
 import { assessCorpAgendaWindowRisk } from "./corp-agenda-window-risk";
 
-function rentFixture(ice: 457 | 475, rig: number[], cash: number) {
+function breachFixture(
+  ice: 457 | 475 | 99 | 654,
+  rig: number[],
+  cash: number,
+  clicks = 2,
+  layers = 1,
+) {
   let before!: GameState;
   const cards: string[] = [];
   const hq = rig.includes(701) ? 4 : 2;
   const game = agendaRiskFixture({
     name: "repeat-rent-" + rig.join("-") + "-" + cash,
     runnerDeckCards: [...new Set(rig)].map((id) => ({ id, quantity: 20 })),
-    handIceCount: 0,
+    credits: ice === 99 || layers > 1 ? 20 : 12,
+    handIceCount: layers - 1,
     agendaCount: hq,
     agendasInHq: hq,
     iceDefinitionId: ice,
@@ -27,19 +35,26 @@ function rentFixture(ice: 457 | 475, rig: number[], cash: number) {
       before = structuredClone(s);
     },
   });
-  game.installIce("hq");
+  for (let n = 0; n < layers; n++) game.installIce("hq");
   game.perform("end_turn");
   const any = () => true;
-  game.perform("draw_card", any, "runner");
-  game.perform("draw_card", any, "runner");
+  while (game.state.runner.clicks > clicks)
+    game.perform("draw_card", any, "runner");
   const risk = () => assessCorpAgendaWindowRisk(game.input());
   const run = () =>
     game.perform("start_run", (a) => a.payload?.serverId === "hq", "runner");
-  function pass(id: string, pumps: number, breaks: number) {
+  function pass(id: string, pumps: number, breaks: number, overload = false) {
     for (let i = 0; i < pumps; i++)
       game.perform("pump_breaker", (a) => a.source === id, "runner");
     for (let i = 0; i < breaks; i++)
-      game.perform("break_subroutine", (a) => a.source === id, "runner");
+      game.perform(
+        "break_subroutine",
+        (a) =>
+          a.source === id &&
+          isOverload(a) === overload &&
+          (!overload || (a.subroutineIndexes?.length ?? 0) >= 2),
+        "runner",
+      );
     game.perform("continue_run", any, "runner");
     game.perform("continue_run", any, "runner");
   }
@@ -69,11 +84,8 @@ function rentFixture(ice: 457 | 475, rig: number[], cash: number) {
 it.each([false, true])(
   "reaches the fourth HQ agenda only with a remaining breaker, spare=%s",
   (spare) => {
-    const { game, cards, risk, run, pass, take, finish, stopped } = rentFixture(
-      475,
-      spare ? [701, 35, 31] : [701, 35],
-      12,
-    );
+    const { game, cards, risk, run, pass, take, finish, stopped } =
+      breachFixture(475, spare ? [701, 35, 31] : [701, 35], 12);
     const [panorama, rent, other] = cards;
     const quoted = risk();
     game.perform(
@@ -116,11 +128,8 @@ it.each([
 ])(
   "binds two identical single-run sources separately, copies=$copies, credits=$cash",
   ({ copies, cash, maximum }) => {
-    const { game, cards, risk, run, pass, take, finish, stopped } = rentFixture(
-      457,
-      Array(copies).fill(35),
-      cash,
-    );
+    const { game, cards, risk, run, pass, take, finish, stopped } =
+      breachFixture(457, Array(copies).fill(35), cash);
     const quoted = risk();
     run();
     game.perform("rez_ice");
@@ -155,11 +164,8 @@ it.each([
 ])(
   "spends each voluntary strength reduction once with $copies copies and $cash credits",
   ({ copies, cash, maximum }) => {
-    const { game, cards, risk, run, pass, take, finish, stopped } = rentFixture(
-      457,
-      copies === 1 ? [233, 666] : [233, 666, 666],
-      cash,
-    );
+    const { game, cards, risk, run, pass, take, finish, stopped } =
+      breachFixture(457, copies === 1 ? [233, 666] : [233, 666, 666], cash);
     const quoted = risk();
     function lower(index: number) {
       const card = cards[index]!;
@@ -198,7 +204,7 @@ it.each([
 );
 
 it("retains a free probabilistic second path when the reliable source is gone", () => {
-  const { game, cards, risk, run, pass, take, finish } = rentFixture(
+  const { game, cards, risk, run, pass, take, finish } = breachFixture(
     457,
     [35, 219],
     3,
@@ -229,3 +235,181 @@ it("retains a free probabilistic second path when the reliable source is gone", 
     conditionalPointExposure: 3,
   });
 });
+
+it.each([
+  { cash: 6, maximum: 2, opening: "overload" },
+  { cash: 7, maximum: 4, opening: "normal" },
+  { cash: 8, maximum: 4, opening: "repair" },
+])(
+  "checks $opening use against two layers of stopping text with $cash credits",
+  ({ cash, maximum, opening }) => {
+    const { game, cards, risk, run, pass, take, finish, stopped } =
+      breachFixture(475, [710], cash, opening === "repair" ? 3 : 2);
+    const id = cards[0]!;
+    const initial = risk();
+    run();
+    game.perform("rez_ice");
+    const overload = opening !== "normal";
+    pass(id, 1, overload ? 1 : 2, overload);
+    take(1);
+    expect(game.state.runner.credits).toBe(cash - (overload ? 3 : 4));
+    expect(game.state.cardInstances[id]!.maintenance === true).toBe(overload);
+    if (opening === "repair") {
+      const prior = risk();
+      const action = game.perform(
+        "repair_card",
+        (a) => a.source === id,
+        "runner",
+      );
+      expect(action.costs).toEqual([{ clicks: 1, credits: 2 }]);
+      expect(game.state.runner.credits).toBe(3);
+      expect(game.state.cardInstances[id]!.maintenance).not.toBe(true);
+      expect(prior).toMatchObject({
+        knowledge: "unknown",
+        reason: "cross_run_breaker_repair",
+      });
+    }
+    expect(risk()).toMatchObject({
+      knowledge: "known",
+      runnerClicks: 1,
+      maximumAccessiblePoints: maximum - 2,
+    });
+    run();
+    if (maximum === 4) {
+      pass(id, 1, 1, true);
+      take(1);
+      expect(game.state.runner.credits).toBe(0);
+    } else stopped();
+    expect(game.state.runner.scoreArea.length * 2).toBe(maximum);
+    finish();
+    expect(initial).toMatchObject({
+      knowledge: "known",
+      maximumAccessiblePoints: maximum,
+      conditionalPointExposure: maximum,
+    });
+  },
+);
+
+it.each([
+  { cash: 15, maximum: 2 },
+  { cash: 16, maximum: 4 },
+])(
+  "pays repair between two overloads when normal use is too costly with $cash credits",
+  ({ cash, maximum }) => {
+    const { game, cards, risk, run, pass, take, finish, stopped } =
+      breachFixture(99, [710], cash, 3);
+    const initial = risk();
+    const id = cards[0]!;
+    run();
+    game.perform("rez_ice");
+    pass(id, 3, 1, true);
+    take(1);
+    expect(game.state.runner.credits).toBe(cash - 7);
+    game.perform("repair_card", (a) => a.source === id, "runner");
+    expect(game.state.runner.credits).toBe(cash - 9);
+    expect(risk()).toMatchObject({
+      knowledge: "known",
+      runnerClicks: 1,
+      maximumAccessiblePoints: maximum - 2,
+    });
+    run();
+    if (maximum === 4) {
+      pass(id, 3, 1, true);
+      take(1);
+    } else {
+      for (let i = 0; i < 3; i++)
+        game.perform("pump_breaker", (a) => a.source === id, "runner");
+      stopped();
+    }
+    expect(game.state.runner.credits).toBe(0);
+    expect(game.state.runner.scoreArea.length * 2).toBe(maximum);
+    finish();
+    expect(initial).toMatchObject({
+      knowledge: "known",
+      maximumAccessiblePoints: maximum,
+      conditionalPointExposure: maximum,
+    });
+  },
+);
+
+it.each([
+  { copies: 1, cash: 4, clicks: 3 },
+  { copies: 2, cash: 2, clicks: 2 },
+])(
+  "binds ignoring-strength overload to the correct copy with $copies Nightjar(s)",
+  ({ copies, cash, clicks }) => {
+    const { game, cards, risk, run, pass, take, finish } = breachFixture(
+      654,
+      copies === 1 ? [660] : [660, 660],
+      cash,
+      clicks,
+    );
+    const initial = risk();
+    run();
+    game.perform("rez_ice");
+    pass(cards[0]!, 0, 1, true);
+    take(1);
+    expect(game.state.cardInstances[cards[0]!]!.maintenance).toBe(true);
+    expect(game.state.runner.credits).toBe(cash - 1);
+    if (copies === 1)
+      game.perform("repair_card", (a) => a.source === cards[0], "runner");
+    expect(game.state.runner.clicks).toBe(1);
+    expect(game.state.runner.credits).toBe(1);
+    run();
+    pass(cards[copies - 1]!, 0, 1, true);
+    take(1);
+    expect(game.state.runner.credits).toBe(0);
+    expect(game.state.runner.scoreArea.length).toBe(2);
+    finish();
+    expect(initial).toMatchObject({
+      knowledge: "known",
+      maximumAccessiblePoints: 4,
+      conditionalPointExposure: 4,
+    });
+  },
+);
+
+it.each([
+  { clicks: 2, cash: 6, maximum: 2 },
+  { clicks: 1, cash: 7, maximum: 2 },
+  { clicks: 1, cash: 6, maximum: 0 },
+])(
+  "preserves the same breaker across two active walls with $clicks action(s) and $cash credits",
+  ({ clicks, cash, maximum }) => {
+    const { game, cards, risk, run, pass, take, finish, stopped } =
+      breachFixture(475, [710], cash + 4, 4, 2);
+    const id = cards[0]!;
+    run();
+    game.perform("rez_ice");
+    pass(id, 1, 2);
+    game.perform("rez_ice");
+    game.perform("continue_run", () => true, "runner");
+    expect(game.state.run).toBeUndefined();
+    while (game.state.runner.clicks > clicks)
+      game.perform("draw_card", () => true, "runner");
+    expect(game.state.runner.credits).toBe(cash);
+    const initial = risk();
+    if (clicks === 2) game.perform("gain_credit", () => true, "runner");
+    const last = risk();
+    run();
+    pass(id, 1, 2);
+    if (maximum) {
+      pass(id, 1, 1, true);
+      take(1);
+    } else {
+      game.perform("pump_breaker", (a) => a.source === id, "runner");
+      stopped();
+    }
+    expect(game.state.runner.scoreArea.length * 2).toBe(maximum);
+    expect(game.state.runner.credits).toBe(0);
+    finish();
+    expect(initial).toMatchObject({
+      knowledge: "known",
+      maximumAccessiblePoints: maximum,
+    });
+    expect(last).toMatchObject({
+      knowledge: "known",
+      maximumAccessiblePoints: maximum,
+    });
+  },
+);

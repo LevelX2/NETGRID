@@ -95,6 +95,25 @@ export function corpPublicFixedOffServerRunProfiles(
   return result;
 }
 
+/** Only a pure source can resume at its printed normal maintenance price. */
+export function corpPlainMaintenancePrice(
+  definitionId: number | undefined,
+  family: "abilities" | "icebreakerAbilities",
+) {
+  const engine = planningCard(definitionId)?.engine;
+  const repair = engine?.maintenance?.repair;
+  if (
+    !engine || !engine[family]?.length ||
+    repair?.timing !== "owner_main_outside_run" ||
+    !Number.isSafeInteger(repair.actions) || repair.actions < 0 ||
+    !Number.isSafeInteger(repair.credits) || repair.credits < 0 ||
+    !Object.keys(engine).every((key) =>
+      ["schemaVersion", "characteristics", "maintenance", family].includes(key),
+    )
+  ) return;
+  return { clicks: repair.actions, credits: repair.credits };
+}
+
 /** Visible installed abilities that can start a normal central breach with a
  * deeper base access. Commitments and encounter modifiers belong elsewhere. */
 export function corpPublicDirectCentralRunProfiles(
@@ -155,25 +174,14 @@ export function corpPublicDirectCentralRunProfiles(
     );
     // Only an isolated active run has the same passive rig before and
     // after overload. Mixed sources require a new board quote.
-    const repair = card.engine.maintenance?.repair;
-    const plainRepair =
-      entersMaintenance &&
-      repair?.timing === "owner_main_outside_run" &&
-      Number.isSafeInteger(repair.actions) &&
-      repair.actions >= 0 &&
-      Number.isSafeInteger(repair.credits) &&
-      repair.credits >= 0 &&
-      card.engine.abilities?.length === 1 &&
-      Object.keys(card.engine).every((key) =>
-        ["schemaVersion", "characteristics", "maintenance", "abilities"].includes(key),
-      );
+    const repair = entersMaintenance && card.engine.abilities?.length === 1
+      ? corpPlainMaintenancePrice(definitionId, "abilities")
+      : undefined;
     runs.push({
       clicks,
       accessCount: effect.accessCount,
       entersMaintenance,
-      ...(plainRepair
-        ? { repair: { clicks: repair.actions, credits: repair.credits } }
-        : {}),
+      ...(repair ? { repair } : {}),
     });
   }
   return runs;

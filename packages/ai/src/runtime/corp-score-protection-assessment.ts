@@ -4,7 +4,10 @@ import {
 } from "../run-analysis/single-use-stop";
 import { hasFreePublicBreak } from "../corp/defense/visible-free-break";
 import { visibleBreakerStrengthPayment } from "../run-analysis/visible-breaker-strength-payment";
-import { carryProjectedBreakerStrength } from "../run-analysis/visible-run-breaker-path";
+import {
+  carryProjectedBreakerStrength,
+  sourceStateBreakAlternatives,
+} from "../run-analysis/visible-run-breaker-path";
 import { afterFullBreakWear } from "../run-analysis/breaker-wear";
 import {
   breakerStrengthWithoutEncounterCondition,
@@ -106,7 +109,11 @@ export type CorpAccessPayment = (
   previous?: MutableRunnerRunPathCreditBudget,
 ) => MutableRunnerRunPathCreditBudget | undefined;
 
-type CrossRunIssue = "probability_overflow" | "prepared_consumption" | "pool_refresh";
+type CrossRunIssue =
+  | "probability_overflow"
+  | "prepared_consumption"
+  | "pool_refresh"
+  | "breaker_repair";
 
 export type CorpAccessPathLedger = WeakMap<
   KnownCorpScoreProtectionAssessment,
@@ -114,6 +121,7 @@ export type CorpAccessPathLedger = WeakMap<
     probability: ExactProbability;
     remaining: number;
     consumed: readonly string[];
+    breakerUses?: ReadonlyMap<string, boolean>;
     pay?: CorpAccessPayment;
   }[] | CrossRunIssue
 >;
@@ -697,7 +705,13 @@ export function assessCorpScoreProtection(
   const initial = normalizeRunnerRunPathCreditBudget(
     runnerRunPathCreditBudgetAfterEncounter({ ...creditPools, runOnlyCredits }),
   );
+  const repairable = paths
+    ? runnerRig.filter((card) =>
+        cardIsIcebreaker(card) && card.definitionId &&
+        planningCardByDefinitionId(card.definitionId)?.engine.maintenance)
+    : [];
   const reprice = !!paths && (
+    repairable.length > 0 ||
     initial.icebreakerCredits > 0 ||
     initial.nonNoisyIcebreakerCredits > 0 ||
     initial.killerCredits > 0 ||
@@ -917,6 +931,12 @@ export function assessCorpScoreProtection(
       `protectsScore:${protectsScore}`,
     ],
   };
+  // A disabled source needs an actual restored rig before we can
+  // quote its break. Do not equate missing current coverage with safety.
+  if (paths && repairable.some((card) => card.maintenance)) {
+    paths.set(result, "breaker_repair");
+    return result;
+  }
   if (paths && reprice && runnerRig.some(cardIsIcebreaker)) {
     const usesPool = states.some((s) => s.payments?.some((p) =>
       "breakerInstanceId" in p && (p.cost || p.postBreakStealthLosses?.length)
@@ -951,8 +971,19 @@ export function assessCorpScoreProtection(
         return result;
       }
       if (!probability.numerator) continue;
+      // A regular use is blocked too if an earlier run overloaded this
+      // copy. Only its last break in this run can disable the source.
+      const breakerUses = new Map<string, boolean>();
+      for (const payment of state.payments ?? []) {
+        if ("breakerInstanceId" in payment && repairable.some(
+          (card) => card.instanceId === payment.breakerInstanceId,
+        )) {
+          breakerUses.set(payment.breakerInstanceId, !!payment.sourceEntersMaintenance);
+        }
+      }
       charges.push({
         probability,
+        ...(breakerUses.size ? { breakerUses } : {}),
         remaining: state.creditBudget.traceEligibleCredits,
         ...(state.payments?.length
           ? { pay: chargeAccess(state.payments, initial, runOnlyCredits) }
@@ -1515,26 +1546,38 @@ function accessPreservingBreakStates(params: {
     );
   };
   for (const breaker of params.runnerRig) {
-    const assessment = payment(breaker, params.requiredSubroutines.length);
-    if (
-      !assessment ||
-      !Number.isSafeInteger(assessment.cost) ||
-      assessment.cost < 0 ||
-      !projectBreakerCreditPayment(params.state.creditBudget, assessment)
-        .affordable
-    ) {
-      continue;
+    const selected = payment(breaker, params.requiredSubroutines.length);
+    if (!selected) continue;
+    // Even the last run may need this same breaker at a later ICE.
+    // Pricing alternatives cannot depend on recording a second run.
+    const alternatives = selected.sourceEntersMaintenance
+      ? sourceStateBreakAlternatives(
+          effectiveIce,
+          [breaker],
+          params.requiredSubroutines,
+          conditionalStrengths,
+          params.ice.additionalBreakCostPerSubroutine,
+          true,
+          selected,
+        )
+      : [selected];
+    for (const assessment of alternatives) {
+      if (
+        !Number.isSafeInteger(assessment.cost) ||
+        assessment.cost < 0 ||
+        !projectBreakerCreditPayment(params.state.creditBudget, assessment).affordable
+      ) continue;
+      breakOptions.push({
+        assessment,
+        riskProfile: randomBreakRiskProfileForEncounter({
+          breaker,
+          ice: params.ice,
+          requiredSubroutines: params.requiredSubroutines,
+          breakerStrength:
+            conditionalStrengths.get(breaker.instanceId) ?? breaker.strength ?? 0,
+        }),
+      });
     }
-    breakOptions.push({
-      assessment,
-      riskProfile: randomBreakRiskProfileForEncounter({
-        breaker,
-        ice: params.ice,
-        requiredSubroutines: params.requiredSubroutines,
-        breakerStrength:
-          conditionalStrengths.get(breaker.instanceId) ?? breaker.strength ?? 0,
-      }),
-    });
   }
 
   const randomOptions = breakOptions.filter(
