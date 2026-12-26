@@ -1,4 +1,5 @@
 import { visibleBreakerEncounterQuote } from "@netgrid/engine";
+import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { decisionEventHistory } from "../../decision-event-history";
 import {
@@ -199,19 +200,38 @@ export function publicOffServerTargets(rig: PublicRig, entryServerId: string) {
   ];
 }
 
-// The index is local to this public rig. It binds one use across both
-// central targets without referring to a physical opponent card id.
+// A passive discount, a dedicated payment source or a maintenance
+// trigger can change the next board. The printed price then proves too little.
+function needsMaintenanceQuote(rig: PublicRig) {
+  return rig.some((card) => {
+    if (!ready(card) || !card.definitionId) return false;
+    const engine = planningCardByDefinitionId(card.definitionId)?.engine;
+    return (
+      hasNormalMaintenanceDiscount(card.definitionId) ||
+      engine?.restrictedHostedCreditSource?.usableFor.includes("normal_maintenance") ||
+      !!engine?.normalMaintenanceReward ||
+      !!engine?.lifecycle?.on_runner_normal_maintenance ||
+      !!engine?.maintenanceEntryCreditReward
+    );
+  });
+}
+
+// Bind one use across both central targets to a public rig position.
 export function publicDirectCentralRuns(
   rig: PublicRig,
   serverId: CorpCentralDefenseServerId,
 ) {
-  return rig.flatMap((card, slot) =>
-    ready(card)
-      ? corpPublicDirectCentralRunProfiles(card.definitionId, serverId).map(
-          (run) => ({ ...run, slot }),
-        )
-      : [],
-  );
+  return rig.flatMap((card, slot) => {
+    if (!card.known || !card.rezzed) return [];
+    return corpPublicDirectCentralRunProfiles(card.definitionId, serverId)
+      .filter((run) => !card.maintenance || run.entersMaintenance)
+      .map((run) => ({
+        ...run,
+        slot,
+        inMaintenance: !!card.maintenance,
+        needsQuote: !!run.repair && needsMaintenanceQuote(rig),
+      }));
+  });
 }
 
 export function readCorpPublicOffServerAccessThreat(
@@ -652,7 +672,7 @@ function planningAccessCount(
 
   let maximumBase = 1;
   for (const run of publicDirectCentralRuns(view.opponent.rig ?? [], serverId)) {
-    if (run.clicks <= clicks)
+    if (!run.inMaintenance && run.clicks <= clicks)
       maximumBase = Math.max(maximumBase, run.accessCount);
   }
   return ordinaryAccessCount + (maximumBase - 1);

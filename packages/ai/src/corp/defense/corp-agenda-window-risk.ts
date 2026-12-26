@@ -18,6 +18,7 @@ import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-
 import {
   type AccessAttack,
   agendaAccessEntries,
+  agendaRunStarts,
   boundAgendaAccess,
 } from "./agenda-access-budget";
 import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
@@ -239,7 +240,10 @@ function assessBudget(
       (status) => status.kind === "run_prohibited",
     );
     if (!blocked?.length) {
-      open.push(entry);
+      const starts = agendaRunStarts(entry.routes, runnerClicks);
+      if (!starts) return unknown("run_source_repair_requires_quote");
+      for (const [price, routes] of starts)
+        open.push({ server: entry.server, price, routes });
       continue;
     }
     // A turn ban on HQ prohibits starting there. It cannot close
@@ -262,9 +266,7 @@ function assessBudget(
   }
   const crossRunLimits = new Set<string>();
   if (runnerClicks > 1)
-    crossRunLimits.add(
-      "cross_run_repair_and_encounter_click_losses_not_projected",
-    );
+    crossRunLimits.add("cross_run_encounter_click_losses_not_projected");
   let maximumAccessiblePoints = 0;
   let conditionalPointExposure = 0;
   for (
@@ -289,8 +291,15 @@ function assessBudget(
             atRunnerTurnStart: true,
           });
     const attacks: AccessAttack[] = [];
-    for (const { server, routes } of open) {
-      if (!routes.some((route) => route.clicks <= runSlots)) continue;
+    for (const { server, price, routes } of open) {
+      if (price > cash) continue;
+      const availableStarts = routes.filter(
+        (route) => route.clicks + (route.repairAfterClicks ?? 0) <= runSlots,
+      );
+      if (!availableStarts.length) continue;
+      if (price && prepared.length)
+        return unknown("run_source_repair_preparation_requires_quote");
+      const available = cash - price;
       const subsetEvidence = notes ? new Set<string>() : undefined;
       const protection: CorpBestFundedScoreProtectionInput = {
         serverIce: server.ice,
@@ -305,7 +314,7 @@ function assessBudget(
         ...(view.opponent.memoryLimit === undefined
           ? {}
           : { runnerMemoryLimit: view.opponent.memoryLimit }),
-        runnerCredits: cash,
+        runnerCredits: available,
         runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
         runnerCreditPoolHorizon: saving ? "next_runner_turn" : "current",
         runnerPublicPreparedBreakers: prepared,
@@ -380,9 +389,15 @@ function assessBudget(
         if (probability.numerator !== probability.denominator)
           crossRunLimits.add("cross_run_random_break_cash_cost_relaxed");
       }
-      for (const route of routes) {
-        if (route.clicks > runSlots) continue;
+      for (const route of availableStarts) {
         const { access, exposure } = route;
+        const remaining =
+          quote.protection.runnerCreditsRemainingOnBestAccessPath;
+        if (
+          probability.numerator > 0 &&
+          (!Number.isSafeInteger(remaining) || remaining < 0)
+        )
+          return unknown("invalid_runner_path_balance");
         const previous = serverFacts.get(access);
         const order =
           previous &&
@@ -390,10 +405,11 @@ function assessBudget(
         // Report one coherent single attack per reached pile. A better
         // access probability cannot borrow a different route's depth.
         if (
-          !previous ||
-          order === 1 ||
-          (order === 0 &&
-            exposure.expectedPoints > previous.conditionalExpectedPoints)
+          !route.repairAfterClicks &&
+          (!previous ||
+            order === 1 ||
+            (order === 0 &&
+              exposure.expectedPoints > previous.conditionalExpectedPoints))
         )
           serverFacts.set(access, {
             serverId: access,
@@ -403,16 +419,14 @@ function assessBudget(
           });
         if (probability.numerator === 0 || exposure.maximumPoints === 0)
           continue;
-        const remaining =
-          quote.protection.runnerCreditsRemainingOnBestAccessPath;
-        if (!Number.isSafeInteger(remaining) || remaining < 0)
-          return unknown("invalid_runner_path_balance");
         attacks.push({
           route,
           cost:
-            relaxedCashCost || probability.numerator !== probability.denominator
+            price +
+            (relaxedCashCost ||
+            probability.numerator !== probability.denominator
               ? 0
-              : Math.max(0, cash - remaining),
+              : Math.max(0, available - remaining)),
           pointExposure:
             (exposure.expectedPoints * probability.numerator) /
             probability.denominator,
