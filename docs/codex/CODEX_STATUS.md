@@ -45,8 +45,10 @@ und die gezielten Prüfungen am zusammengeführten Stand. Nachweise im Plan pfle
 
 Der [Projektplan zur strategischen Deckanalyse](../architecture/deck-library/projekt-first-blood.md)
 enthält die Bestandsaufnahme für 65 Runner- und 74 Korp-Listen sowie die
-Ergebnisse beider Planreviews. Vor FB-02 sind die bisherigen Ziele und
-Berechnungen zuzuordnen und unabhängige Referenzfälle festzulegen.
+Ergebnisse beider Planreviews. [FB-01](../architecture/deck-library/first-blood-fb-01.md)
+ist abgeschlossen. Die 24 Ziele und bisherigen Berechnungen sind zugeordnet.
+39 offene Listenfassungen und je ein zurückgehaltener Fall mit Gegenprobe
+stehen bereit. FB-02 beginnt mit R2-6 und K2.
 Die geplante Analyse erklärt Kartenrollen und warnt bei belegten KI-Lücken
 auch für eigene Listen. Die spielende KI bleibt unverändert. Die Umsetzung
 hat noch nicht begonnen.

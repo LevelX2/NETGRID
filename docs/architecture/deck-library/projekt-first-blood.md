@@ -52,9 +52,9 @@ entscheidet weiterhin die jeweilige KI.
 
 ## Arbeitsstand
 
-**Die Bestandsaufnahme und beide Planreviews liegen vor.** Vor FB-02
-schließen wir in FB-01 die Zuordnung der bisherigen Ziele und Berechnungen
-ab und legen die unabhängigen Referenzfälle samt Erwartungen fest.
+**[FB-01 ist abgeschlossen](first-blood-fb-01.md).** Die Bestandsaufnahme,
+beide Planreviews, die Zuordnung aller 24 Ziele und die Referenzfälle
+liegen vor. FB-02 kann mit den offenen Fällen R2-6 und K2 beginnen.
 Die Umsetzung hat noch nicht begonnen. Ein Release ist nicht festgelegt.
 
 **Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
@@ -146,12 +146,12 @@ Der [Verwendungsvertrag](../../../packages/ai/src/deck-doctrine-strategy.ts#L160
 führt die zusammengefassten Runnerprofile für Abdeckung, Wirtschaft, Aufbau,
 Druck und Verteidigung sowie die Korp-Profile für ICE, Wertung und Außenforte
 als Diagnose. Ähnliche Fakten erreichen die Planung über andere Wege.
+
 ### Zuordnung für die spätere Vereinheitlichung
 
-FB-01 ergänzt die Bestandsaufnahme je Berechnung um Frage, Quelle,
-heutige Leser, möglichen Ersatz und Gegenprobe. Auch festhalten, welche
-Aufgaben beim bisherigen Verfahren bleiben. Die folgenden Beispiele
-zeigen die Abgrenzung für beide Seiten.
+Die [Zuordnung der Berechnungen](first-blood-fb-01.md#wer-die-bisherigen-berechnungen-verwendet)
+beschreibt die heutigen Leser, mögliche gemeinsame Anteile und Gegenproben.
+Die folgenden Beispiele zeigen die Abgrenzung für beide Seiten.
 
 | Heutige Frage und Leser | Was die gemeinsame Analyse liefern kann | Was eigenständig bleibt und wie wir es prüfen |
 | --- | --- | --- |
@@ -201,8 +201,9 @@ anderen Weg bestätigt die untersuchte Kombination ebenfalls nicht.
 
 Der [heutige Zielkatalog](../../../data/ai/strategy-goals-v1.json) umfasst
 zehn Runner- und vierzehn Korpziele. Darunter sind Brechersuche, Einkommen
-und Kartenziehen. FB-01 ordnet die vorhandenen Einträge ein und identifiziert
-Lücken. Als Arbeitsgröße erwarten wir eine zweistellige Zahl wiedererkennbarer
+und Kartenziehen. Die [Einordnung](first-blood-fb-01.md#einordnung-der-24-ziele)
+ergibt 14 Spielweisen, neun Unterstützungen und ein ausdrückliches Siegziel.
+Als Arbeitsgröße erwarten wir eine zweistellige Zahl wiedererkennbarer
 Spielweisen über beide Seiten. Die Spielregeln geben deutlich weniger
 eigentliche Siegbedingungen vor.
 
@@ -303,7 +304,7 @@ auch Beiträge erklären, die kein festes Kartenpaar bilden.
 Der Chip verschiebt die Frist. Ohne weitere Modifikatoren sinkt das
 Handlimit mit Chip nach vier überlebten Treffern auf null und nach fünf
 auf −2. Ohne Chip ist es schon nach drei Treffern negativ. Bei der
-[Abwurfprüfung](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts#L666)
+[Abwurfprüfung](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts)
 führt ein negatives Limit selbst mit voller Hand zur Niederlage. N.E.T.O.
 kann vorher Karten nachliefern. Zufälliger Schaden kann den nächsten
 Treffer kosten.
@@ -377,7 +378,11 @@ weder eine laufende Partie noch eine eigene dauerhafte Datenbank.
 
 ## Erste Siegwege und Gegenproben
 
-### Referenzfälle vor FB-02 festlegen
+### Festgelegte Referenzfälle
+
+Die [39 offenen Fassungen](first-blood-fb-01.md#offene-referenzfälle)
+haben vorab festgelegte Erwartungen. Für die [unabhängige Abnahme](first-blood-fb-01.md#unabhängige-abnahme-in-fb-06)
+bleibt je Seite ein weiterer Fall mit Gegenprobe bis FB-06 zurückgehalten.
 
 Für jede Liste vor Sichtung der Analyseausgaben das Ziel, die Mittel,
 den Engpass und den KI-Hinweis jeweils mit **Pflichtaussage, unzulässiger
@@ -406,17 +411,17 @@ Eine Suche nach optimalen Zügen gehört nicht zur Deckanalyse.
 | Korp · Agendapunkte | Finanzierbare Wertung über geschützte Forts oder beschleunigten Ausbau, etwa bei „Panzer Division“ und „Universal Fast Advance“ | Pflichtagenden allein begründen keine bestimmte Spielweise. Bei „Classic Tag ’n’ Bag“ reicht von null eine Wertung von Political Overthrow für ein Testziel von sechs, für sieben braucht es weitere Punkte. Die Publicity-Schwelle bleibt sieben. |
 | Korp · Flatline | Zusammenpassende Schadensquellen, Tag-Vergabe und Verwertung oder Zugriffsschaden, etwa bei „Classic Tag ’n’ Bag“ und „Express Shutdown“ | Dieselben Schadenskarten ohne eigene Tag-Quelle dürfen keinen selbstständig vorbereiteten Tag-and-Bag-Plan ergeben. Tag-Quellen ohne Verwertung separat prüfen. |
 
-Weitere [Spielendgründe](../../../packages/shared/src/game-types.ts)
-in FB-01 auf eigenständig planbare Siegwege prüfen. Eine drohende eigene
-Niederlage durch unbezahlte Schulden ist zunächst ein Risiko. Seltene oder
-noch unverstandene Wirkungen im Bericht ausdrücklich markieren.
+Die [Prüfung der Spielendgründe](first-blood-fb-01.md#fehlende-siegwege-und-wirkungen)
+ordnet unbezahlte Korp-Verpflichtungen und das Verlassen des Spiels durch
+gerezztes Nevinyrral als Risiken der Korp und bedingte Gelegenheiten für
+den Runner ein. Seltene oder noch unverstandene Wirkungen offen ausweisen.
 
 ### Eigene Decks als entscheidende Gegenprobe
 
-Für beide Seiten je eine Liste frei zusammenstellen, eine Standardliste
-unter neuer ID kopieren und anschließend gezielt verändern. Zusätzlich
-je Seite eine vollständig neue Kombination für die unabhängige Abnahme
-zurückhalten. Die erwarteten Aussagen vor der Auswertung dokumentieren.
+R1 und K1 sind frei zusammengestellte Listen. R2k und K2k prüfen
+unveränderte Kopien unter neuer ID. Varianten ändern gezielt einzelne
+Voraussetzungen. Maßgeblich sind die [gebundenen Listen](first-blood-referenzlisten.json)
+und die Erwartungen aus FB-01.
 
 | Änderung | Erwartete Reaktion |
 | --- | --- |
@@ -525,7 +530,7 @@ synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
 
 | Paket | Voraussetzung | Ergebnis und Abnahme |
 | --- | --- | --- |
-| FB-01 · Bestand und Referenzfälle | Katalog, Anleitungen, Profile und CardSpecs | Alle 24 Ziele als Siegweg, Spielweise, Unterstützung oder Einschränkung einordnen. Mehrfachbezüge begründen, fehlende Wirkungen benennen und Leser je Berechnung zuordnen. Erwartungen und unabhängige Gegenproben vor FB-02 festlegen. |
+| FB-01 · Bestand und Referenzfälle | Katalog, Anleitungen, Profile und CardSpecs | [Abgeschlossen](first-blood-fb-01.md). Alle 24 Ziele, Mehrfachbezüge, fehlenden Wirkungen und Leser eingeordnet. Offene und unabhängige Gegenproben vor FB-02 festgelegt. |
 | FB-02 · Gemeinsame Auswertung | FB-01 | Getrennte, lesende Analyse auf Basis vorhandener Kartenfakten. Verwendbare Rollen aus DeckDoctrine V2 prüfen. Vorberechnung mit Import, Konto und lokaler Gastliste vergleichen. Gleicher Inhalt ergibt denselben strategischen Befund. Wiederverwendung nachweisen. |
 | FB-03 · Strategie und Kartenrollen | FB-02 | Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
 | FB-04 · KI-Nachweise zuordnen | FB-03 | Als siebten Bereich die Unterstützung je Weg, Fähigkeit und KI-Variante aus vorhandenen Nachweisen ableiten. Beleg oder Grund für „Ungeprüft“ angeben. Fassungsgebundene Präferenzen an Kopien gegenprüfen. |
