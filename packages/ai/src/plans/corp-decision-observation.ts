@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import type { TurnRemainderSearchLine } from "./turn-remainder-search";
 import type { CorpStrategyProbe } from "./corp-strategy-probe";
@@ -81,8 +82,10 @@ export function observeAgendaSearch(rows: CorpOwnerObservation[]) {
 }
 
 export type ObservedCorpProbe = CorpStrategyProbe & {
+  compareReserves?: true;
   draws?: CorpScoreDrawObservation[];
   ownerDecisions?: CorpOwnerObservation[];
+  withoutHqVeto?: CorpOwnerObservation[];
   agendaWindows?: SafekeepingObserver;
 };
 
@@ -91,6 +94,10 @@ export function observedCorpProbe(
 ): ObservedCorpProbe {
   return {
     ownerDecisions: observation.ownerDecisions,
+    compareReserves: true,
+    ...(observation.withoutHqVeto
+      ? { withoutHqVeto: observation.withoutHqVeto }
+      : {}),
     agendaWindows: {
       notes: new WeakMap(),
       pairs: observation.windowPairs,
@@ -179,11 +186,14 @@ export type CorpDecisionObservation = {
     action: string;
     source: string;
     type: string;
+    timing?: ReturnType<typeof readCorpAgendaInstallTiming>;
     site: string | null;
     card: string | null;
   }[];
   merged: { candidate: string; into: string; reason: string }[];
   ownerDecisions: CorpOwnerObservation[];
+  /** A separate search trial, never part of the actual offers. */
+  withoutHqVeto?: CorpOwnerObservation[];
   safekeeping: SafekeepingReview[];
   windowChecks: CorpAgendaWindowCheck[];
   windowPairs: CorpAgendaWindowPair[];
@@ -246,10 +256,14 @@ export function beginCorpObservation(
       action: a.actionId,
       source: a.source,
       type: a.type,
+      ...(a.type === "install_card"
+        ? { timing: readCorpAgendaInstallTiming(input, a) }
+        : {}),
       card: ownCards.find((c) => c.instanceId === a.source)?.title ?? null,
       site: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
     })),
     ownerDecisions: [],
+    withoutHqVeto: [],
     safekeeping: [],
     windowChecks: [],
     windowPairs: [],

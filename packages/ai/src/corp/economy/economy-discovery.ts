@@ -63,6 +63,7 @@ export function buildCorpEconomySignals({
   input,
   observeFunding,
   campaignChecks,
+  compareReserves,
   refusals,
   candidates,
   scoreProjects,
@@ -92,6 +93,7 @@ export function buildCorpEconomySignals({
   deferredLastClickScoreProject: CorpScoreProjectSignal | undefined;
   observeFunding?: import("../../plans/corp-resource-probe").CorpResourceObserver["funding"];
   campaignChecks?: import("./campaign-review").CampaignCheck[];
+  compareReserves?: boolean;
   refusals?: import("./campaign-review").IncomeRefusal[];
 }): CorpCorePlanDomain["economyNeeds"] {
   const basicDraw = candidates.find((candidate) =>
@@ -236,6 +238,7 @@ export function buildCorpEconomySignals({
         remoteProjects,
         centralDefenseAllocation,
         campaignChecks,
+        compareReserves,
       ),
       ...corpHostedBankCycleDevelopment(input, candidates).filter(
         (signal) => !bankInvestments.has(signal.sourceInstanceId),

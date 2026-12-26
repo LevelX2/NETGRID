@@ -115,7 +115,10 @@ export function explainInvestments(w: Frame, applied: CorpAgendaWindow) {
               (installation?.status === "payable"
                 ? installation.rezCredits
                 : 0)) ||
-      [check.payback, check.beforeReplacement].some(
+      (check.reserveComparison !== undefined) !==
+        (check.result === "campaign_consumes_rez_reserve" ||
+          check.result === "campaign_loses_central_protection") ||
+      [check.payback, check.beforeReplacement, check.reserveComparison].some(
         (q) =>
           q && (q.serverId !== site || q.setupCreditCost !== setup?.credits),
       )

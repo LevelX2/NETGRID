@@ -26,6 +26,7 @@ export type CampaignCheck = {
   };
   shortfall?: CentralRezShortfall;
   payback?: CorpEconomyAssetPaybackRisk;
+  reserveComparison?: CorpEconomyAssetPaybackRisk | null;
   siteGaps?: { project: string; required: number | null; available: number }[];
   beforeReplacement?: CorpEconomyAssetPaybackRisk | null;
   need?: string;

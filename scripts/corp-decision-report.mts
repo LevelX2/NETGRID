@@ -1099,6 +1099,12 @@ const report = {
         audit,
         limit: actions,
         matchId: game.matchId,
+        startBinding: hash([
+          start.seed,
+          start.simulationRngSeed,
+          deckSnapshots.corp.deckHash,
+          deckSnapshots.runner.deckHash,
+        ]),
         result: {
           winner: game.winner,
           reason: game.gameEndReason,
@@ -1131,6 +1137,7 @@ const report = {
   ...(agenda ? { agenda } : {}),
   windows,
 };
+export type PrivateCorpReport = typeof report;
 if (orderTrial) {
   const rows = batch.iceDestinations;
   assert(rows && !baseline.batch.iceDestinations, "corp_ice:trial_capture");
@@ -1457,7 +1464,8 @@ if (orderTrial) {
                   : "Corp-Planvergleich-",
     ),
   );
-  writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(report), {
+  const evidence = plannerReport ? { ...report, digest: hash(report) } : report;
+  writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(evidence), {
     flag: "wx",
   });
   writeFileSync(join(output, "Bericht.md"), markdown, { flag: "wx" });

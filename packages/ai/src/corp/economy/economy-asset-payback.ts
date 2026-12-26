@@ -19,6 +19,7 @@ export type CorpEconomyAssetPaybackRisk = Readonly<{
     remainingFlexibleClicks: number;
   };
   unadjustedProjectedCredits: number;
+  unadjustedProjectedNetCredits: number;
   projectedCredits: number;
   setupCreditCost: number;
   projectedOpportunityCostCredits: number;
@@ -217,6 +218,11 @@ export function assessCorpEconomyAssetPayback(params: {
         }
       : {}),
     unadjustedProjectedCredits,
+    unadjustedProjectedNetCredits:
+      unadjustedProjectedCredits -
+      params.setupCreditCost -
+      params.setupActionCost -
+      unadjustedPayoutExecutions * params.payoutActionCost,
     projectedCredits,
     setupCreditCost: params.setupCreditCost,
     projectedOpportunityCostCredits,

@@ -315,6 +315,12 @@ test("the private report distinguishes an unfunded defense, a rejected preparati
 
 test("the private report keeps early stops separate from the three safekeeping checks", () => {
   const { markdown, windows } = sample("maestro", ivoryBastion(238));
+  const reserve = windows.find((w) => w.index === 5)!.investments[0]!;
+  assert.equal(reserve.check.result, "campaign_consumes_rez_reserve");
+  assert.equal(reserve.check.payback, undefined);
+  assert.equal(reserve.check.reserveComparison?.unadjustedProjectedNetCredits, -1);
+  assert.equal(reserve.check.reserveComparison?.projectedNetCredits, -7);
+  assert.equal(reserve.order, null);
   const remote = windows.find((w) => w.index === 77)!;
   const defense = remote.defense!;
   const decision = defense.band.decision!;

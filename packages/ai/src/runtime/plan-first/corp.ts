@@ -68,7 +68,7 @@ import {
   corpHqOverflowReservedScoreServerDispositionEvidence,
   corpHandSignalMatchesCandidate,
 } from "../../corp/hand-management/hand-overflow";
-import { agendaSearchSignals } from "../../corp/hand-management/agenda-search";
+import { agendaSearchSignals, searchWithoutHqVeto } from "../../corp/hand-management/agenda-search";
 import {
   corpEmptyRdDrawOperationDispositionEvidence,
   buildCorpHandManagementSignals,
@@ -202,6 +202,44 @@ export function corpContext(
   portfolio = false,
   variant?: StrategicVariant,
 ): PlanSchedulerContext {
+  const context = assembleCorpContext(
+    agendaSearchSignals, input, candidates, previous, discardKeepScore,
+    strategy, orderTrial, protectionTrial, portfolio, variant,
+  );
+  // Only a private recorder requests this. Rebuild through draw admission
+  // with the same portfolio and limits. Never schedule or select the trial.
+  if (
+    strategy?.withoutHqVeto &&
+    strategy.ownerDecisions?.some(
+      (row) =>
+        row.assessment?.stage === "need" &&
+        (row.reason === "hq_agenda" || row.reason === "hq_and_remote"),
+    )
+  ) {
+    const ownerDecisions: NonNullable<CorpStrategyProbe["ownerDecisions"]> = [];
+    assembleCorpContext(
+      searchWithoutHqVeto, input, candidates, previous, discardKeepScore,
+      { ownerDecisions }, orderTrial, protectionTrial, portfolio, variant,
+    );
+    strategy.withoutHqVeto.push(
+      ...ownerDecisions.filter((row) => row.assessment?.purpose === "agenda_search"),
+    );
+  }
+  return context;
+}
+
+function assembleCorpContext(
+  search: typeof agendaSearchSignals,
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  previous: ResidentPlanPortfolio | undefined,
+  discardKeepScore: DiscardKeepScorer | undefined,
+  strategy?: CorpStrategyProbe,
+  orderTrial?: CorpDefenseOrderTrial,
+  protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
+  portfolio = false,
+  variant?: StrategicVariant,
+): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
     candidates.map((candidate) => {
@@ -221,6 +259,7 @@ export function corpContext(
     ? observeCorpResources(input, sourceBoundCandidates)
     : undefined;
   const rawDomain = buildCorpDomain(
+    search,
     input,
     sourceBoundCandidates,
     previous,
@@ -525,6 +564,7 @@ function corpExactExecutableNonEconomyPlanOwnsAction(
 }
 
 function buildCorpDomain(
+  search: typeof agendaSearchSignals,
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
@@ -792,7 +832,7 @@ function buildCorpDomain(
     ambushes,
     availableRemoteRezCredits: corpAvailableRemoteRezCredits(input),
   });
-  const agendaSearch = agendaSearchSignals(
+  const agendaSearch = search(
     input,
     candidates,
     centralDefenseAllocation,
@@ -859,6 +899,7 @@ function buildCorpDomain(
     input,
     ...(resources
       ? { observeFunding: resources.funding, campaignChecks: resources.campaigns,
+          compareReserves: strategy?.compareReserves === true,
           refusals: resources.refusals }
       : {}),
     candidates,

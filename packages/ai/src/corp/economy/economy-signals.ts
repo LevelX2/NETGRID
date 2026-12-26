@@ -248,6 +248,7 @@ export function corpEconomyDevelopmentCampaigns(
   remoteProjects: CorpCorePlanDomain["remoteProjects"] = [],
   centralDefenseAllocation?: CorpCorePlanDomain["centralDefenseAllocation"],
   campaignChecks?: CampaignCheck[],
+  compareReserves = false,
 ): CorpCorePlanDomain["economyNeeds"] {
   const signals: CorpCorePlanDomain["economyNeeds"] = [];
   const observed = campaignChecks && new Map<(typeof signals)[number], CampaignCheck>();
@@ -738,10 +739,6 @@ export function corpEconomyDevelopmentCampaigns(
         credits: setupCreditCost, clicks: setupActionCost,
         remainingGeneral: creditsAfterSetup, centralReserve,
       };
-      if (creditsAfterSetup < centralReserve) {
-        if (check) check.result = "campaign_consumes_rez_reserve";
-        continue;
-      }
       const paybackInput = {
         ...income,
         input,
@@ -751,6 +748,15 @@ export function corpEconomyDevelopmentCampaigns(
         setupCreditCost,
         setupActionCost,
       };
+      if (creditsAfterSetup < centralReserve) {
+        if (check) {
+          check.result = "campaign_consumes_rez_reserve";
+          // Isolate this gate for the private report, without admitting the route.
+          if (compareReserves)
+            check.reserveComparison = assessCorpEconomyAssetPayback(paybackInput) ?? null;
+        }
+        continue;
+      }
       // Conditional run income cannot fund a central stop. The full setup,
       // including its click, must preserve the same reachable reserve as Defense.
       const shortfall = runIncome && corpCentralRezShortfall(input, centralDefenseAllocation, {
@@ -762,6 +768,8 @@ export function corpEconomyDevelopmentCampaigns(
         if (check) {
           check.shortfall = shortfall;
           check.result = "campaign_loses_central_protection";
+          if (compareReserves)
+            check.reserveComparison = assessCorpEconomyAssetPayback(paybackInput) ?? null;
         }
         continue;
       }
