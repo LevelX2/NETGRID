@@ -1,4 +1,5 @@
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
+import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause } from "../features/chronicle/model/breaker-payment";
 import {
   payloadBooleanValue,
@@ -246,7 +247,14 @@ export function deriveOpponentActionCues(
     const opponent = Boolean(actor && actor !== input.viewerSide);
     const tracePresentation = traceCuePresentation(payload, input.translate);
     const traceTagOutcome = outcomes.get(event.eventId);
-    const forcedPublicEffectCue = isForcedPublicEffectCue(actionType, payload);
+    const deflection = payload.classicDeflector === true
+      ? payload.resolvedEffects?.find((effect) =>
+          effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
+          effect.visibility === "public",
+        )
+      : undefined;
+    const automaticDeflection = deflection !== undefined && actionType === "continue_run";
+    const forcedPublicEffectCue = isForcedPublicEffectCue(actionType, payload) || automaticDeflection;
     const forcedEffectCueEntries = localizedForcedEffectCueItems(
       event,
       input.viewerSide,
@@ -271,16 +279,16 @@ export function deriveOpponentActionCues(
       input.includeOwnCreditChanges &&
       actor === input.viewerSide &&
       creditChanges?.length;
-    if (
+    const effectsOnly =
       !input.includeOwnActions &&
       !ownCreditCue &&
       !opponent &&
       !systemCue &&
       !forcedPublicEffectCue &&
-      tracePresentation?.kind !== "trace_result" &&
-      forcedEffectCueItems.length === 0
-    )
-      return [];
+      tracePresentation?.kind !== "trace_result";
+    if (effectsOnly && forcedEffectCueItems.length === 0) return [];
+    const entryOnly = effectsOnly &&
+      forcedEffectCueItems.every((item) => item.encounterTaxStatus !== undefined);
     if (
       actionType === "end_turn" &&
       opponent &&
@@ -289,26 +297,35 @@ export function deriveOpponentActionCues(
     )
       return [];
 
-    const item = formatChronicleEvent(event, input.viewerSide, {
-      ...(input.contextByEventId?.[event.eventId] ?? {}),
-      ...(input.translate ? { translate: input.translate } : {}),
-    });
-    const aiExplanation = stringValue(payload.aiExplanation);
-    const source =
-      aiExplanation || stringValue(payload.aiReasonCode)
+    const context = input.contextByEventId?.[event.eventId];
+    const item = deflection
+      ? deflectionItem(event, deflection, input.viewerSide, context?.cardPresentationsById, input.translate)
+      : formatChronicleEvent(event, input.viewerSide, {
+          ...(context ?? {}),
+          ...(input.translate ? { translate: input.translate } : {}),
+        });
+    // The trigger can be an AI Runner. It does not identify who will
+    // answer the Corp's choice, or who controls that side.
+    const cueActor = deflection ? item.actor : actor;
+    const aiExplanation = automaticDeflection ? undefined : stringValue(payload.aiExplanation);
+    const source = automaticDeflection
+      ? "system"
+      : aiExplanation || stringValue(payload.aiReasonCode)
         ? "ai"
         : forcedPublicEffectCue || !actor
           ? "system"
           : "human";
     const visibility = item.visibility;
-    const highlight = deriveHighlight(
-      actionType,
-      payload,
-      actor,
-      visibility,
-      visibleCards,
-    );
-    const relatedCard = deriveRelatedCard(payload, visibility, visibleCards);
+    const deflectionServer = payload.deflectedRun === true
+      ? payload.selectedServerId : payload.serverId;
+    const highlight = deflection
+      ? { kind: "run" as const,
+          ...(typeof deflectionServer === "string" ? { serverId: deflectionServer } : {}),
+          ...(typeof payload.runPhase === "string" ? { phase: payload.runPhase } : {}) }
+      : deriveHighlight(actionType, payload, actor, visibility, visibleCards);
+    // A redirect identifies the source definition and the destination.
+    // The current board may already show a different copy at that destination.
+    const relatedCard = deflection ? undefined : deriveRelatedCard(payload, visibility, visibleCards);
     const relatedCardPositionBadge = relatedCard
       ? relatedIcePositionBadge(input.playerView, relatedCard)
       : undefined;
@@ -335,13 +352,15 @@ export function deriveOpponentActionCues(
       cueId: cueKey(input.viewerSide, event),
       eventId: event.eventId,
       viewerSide: input.viewerSide,
-      ...(actor ? { actor } : {}),
-      actorLabel: actorLabel(actor, source, input.translate),
+      ...(cueActor ? { actor: cueActor } : {}),
+      actorLabel: automaticDeflection && cueActor === "corp"
+        ? input.translate?.("actor.corp") ?? "Korp"
+        : actorLabel(cueActor, source, input.translate),
       ...(creditChanges?.length ? { creditChanges } : {}),
       ...(actionUsesByEventId[event.eventId]
         ? { actionUse: actionUsesByEventId[event.eventId] }
         : {}),
-      opponent,
+      opponent: Boolean(cueActor && cueActor !== input.viewerSide),
       source,
       actionType,
       title: item.title,
@@ -369,22 +388,31 @@ export function deriveOpponentActionCues(
         : {}),
       ...(traceTagOutcome ? { traceTagOutcome } : {}),
     };
+    const omitActionCue =
+      entryOnly || item.coveredByEncounterTax || technicalRezPassEvent(actionType, payload);
     const effectCues = forcedEffectCueEntries.map(
       ({ item: effectItem, tagGain, damage }): OpponentActionCue => {
         const tagGainAmount = tagGain
           ? tagGainAmountFromPublicPayload(payload)
           : 0;
-        const relatedCard = effectItem.cardDefinitionId
+        // A run-wide surcharge identifies the causing definition only.
+        // The current board cannot identify the original physical ICE.
+        const relatedCard = effectItem.cardDefinitionId && !effectItem.encounterTaxStatus
           ? visibleCards.get(effectItem.cardDefinitionId)
           : undefined;
         const relatedCardPositionBadge = relatedCard
           ? relatedIcePositionBadge(input.playerView, relatedCard)
           : undefined;
-        const effectSound = tagGain
-          ? "gain_tag"
-          : damage
-            ? undefined
-            : "tag_or_damage";
+        const effectSound = effectItem.encounterTaxStatus
+          ? effectItem.encounterTaxStatus === "unpaid" &&
+            (sound !== "run_stopped" || omitActionCue)
+            ? "run_stopped"
+            : undefined
+          : tagGain
+            ? "gain_tag"
+            : damage
+              ? undefined
+              : "tag_or_damage";
         return {
           cueId: `${cueKey(input.viewerSide, event)}:effect:${effectItem.id}`,
           eventId: event.eventId,
@@ -405,6 +433,18 @@ export function deriveOpponentActionCues(
           ),
           source: "system",
           actionType,
+          // The entry can replace a bare continuation, but never repeats
+          // the account changes already shown with a simultaneous rez.
+          ...(effectItem.encounterTaxStatus && omitActionCue && creditChanges?.length
+            ? { creditChanges }
+            : {}),
+          ...(effectItem.encounterTaxStatus && payload.encounterTaxServerId
+            ? { highlight: {
+                kind: "run" as const,
+                serverId: payload.encounterTaxServerId,
+                ...(typeof payload.runPhase === "string" ? { phase: payload.runPhase } : {}),
+              } }
+            : {}),
           title: effectItem.title,
           ...(effectItem.description
             ? { description: effectItem.description }
@@ -422,9 +462,7 @@ export function deriveOpponentActionCues(
         };
       },
     );
-    return technicalRezPassEvent(actionType, payload)
-      ? effectCues
-      : [cue, ...effectCues];
+    return omitActionCue ? effectCues : [cue, ...effectCues];
   });
 
   return cues;
@@ -887,6 +925,7 @@ export function actionSoundForActionType(
 ): ActionSoundKind | undefined {
   if (payload) {
     if (
+      payload.deflectorChoiceOpened === true ||
       breakerPause(actionType, payload) ||
       runStartFunding(actionType, payload) ||
       (actionType === "jack_out" && payload.runnerCostPenaltySupportWindowOpened === true)
@@ -1102,16 +1141,13 @@ function isForcedPublicEffectCue(
   );
 }
 
-function isForcedEffectCueItem(item: {
-  chips: string[];
-  category: string;
-  visibility: ChronicleVisibility;
-}): boolean {
+function isForcedEffectCueItem(item: ChronicleItem): boolean {
   return (
     item.visibility === "public" &&
-    item.category === "danger" &&
-    (item.chips.includes("Access-Effekt") ||
-      item.chips.includes("Tag erhalten"))
+    (item.encounterTaxStatus !== undefined ||
+      (item.category === "danger" &&
+        (item.chips.includes("Access-Effekt") ||
+          item.chips.includes("Tag erhalten"))))
   );
 }
 

@@ -323,6 +323,39 @@ erzeugen noch keinen Beleg für den Run. Kartenpreis, Gutschrift und
 anschließender Verlust bei Runbeginn sind eigene Vorgänge. Der Saldo des
 Creditpools kann deshalb trotz Zahlung steigen.
 
+Bei `encounterTax` zahlt der Runner für den Eintritt in die nächste
+Begegnung. Das Ereignis kann von der Korp stammen, auch nach Wahl der
+Rez-Reserven. Rez- und Runner-Zahlung bleiben getrennt. Bei einem Rez
+in einem anderen Fort bezeichnet `serverId` weiterhin die Position der
+aktivierten Karte. Das angegriffene Fort `encounterTaxServerId`, das
+ICE `targetIceDefinitionId`, die offene Ursache `encounterTaxSource`
+und der Gesamtpreis `encounterTaxForFutureIce` sind bereits bei der
+Finanzierungsfrage bekannt. Im offenen Fenster fehlt `encounterTaxPaid`.
+Die Runner-Fortsetzung meldet dieselbe Fensterkennung und die tatsächlich
+bezahlten Anteile. Null als Zahlung bedeutet, dass der Preis unbezahlbar
+war und der Run endet. In diesem Fall gibt es keinen Einzugsbeleg.
+
+Bei einer Umleitung durch `deflect_run` bezeichnet `deflectorCost` den
+öffentlichen Preis der Wahl. Null verlangt eine kostenlose Zielwahl, falls
+mehrere Forts zulässig sind. Während `deflectorChoiceOpened` bleibt der
+Runner beim bisherigen ICE. Die aktuelle Position ist kein neues Ziel.
+Deshalb fehlen zunächst `runDestination`, `runDestinationIcePosition`
+und der Zahlungsbeleg. Bei der Entscheidung ist die Korp der Akteur.
+`paidCredits` beziffert die ausgeführte Zahlung. Die Wirkung selbst
+betrifft den Runner. Eine automatische Umleitung oder ein Verzicht kosten
+nichts. `selectedServerId` bindet das Ziel nach der Umleitung. Bei einem
+Verzicht bleiben `serverId` und `serverLabel` an das bisherige Fort
+gebunden. So kann auch der isolierte Entscheidungsbeleg das betroffene
+Fort benennen, wenn die Partie inzwischen fortgeschritten ist.
+
+`deflectorBlocked` trennt ein fehlendes legales Ziel (`noTarget`) von
+einem unbezahlbaren Angebot (`insufficientCredits`). Für Letzteres gilt
+weiterhin der ausgewiesene Preis, der Einzug beträgt null. Der offene
+Preis stammt ausschließlich aus der abgewickelten Subroutine. Bei fehlender
+Bindung stoppt die Projektion mit `public_deflector_cost_missing`, damit
+kein kostenloser Vorgang vorgetäuscht wird. Private Ziele, Instanzkennungen
+und Listen verfügbarer Zahlungsquellen bleiben außerhalb des Belegs.
+
 Bei `jackOut` bezeichnet `runId` den verlassenen Run. Während der
 Finanzierung bleibt er offen. Erst der Abbruch belegt die Position vor
 dem nächsten ICE oder vor dem Zugriff und bei einem Aufpreis den Einzug.

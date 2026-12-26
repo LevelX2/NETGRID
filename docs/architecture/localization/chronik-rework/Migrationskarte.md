@@ -140,6 +140,51 @@ wiederkehrenden Credits eine Zweckbindung, die den regulären Start
 ausschließt. Den tatsächlichen Einzug belegt inzwischen
 [`runCreditPayments`](../../engine/public-event-payload-architecture.md#bezahlte-run-kosten).
 
+**Run-Kopf und Einzelmeldung (04a.12.4b–c).** Eine sichtbare
+Run-Überschrift trägt die gemeinsame Ortsangabe. Gegenproben sind der
+Abbruch vor dem Zugriff und der kostenpflichtige Abbruch vor ICE 2 nach
+dem Wurf von Stadtnetz von Shanghai. Ohne Kopf bleibt das Fort bei der
+Meldung. Ein abweichender Ort bleibt auch innerhalb der Gruppe stehen.
+Die [Navigation](../../ui/ui-structure-guide.md) hält auch ohne übergebenen
+Zugbeginn eine Reaktion der Korp im selben sichtbaren Run (04a.12.4d).
+Bei Fangfalle trifft die Korp die Wahl und zahlt gegebenenfalls zwei
+Credits. Die Wirkung nennt den Runner als Betroffenen. In der Gruppe
+steht das gewählte Ziel im neuen Kopf, im Einzeltext bei der Wahl.
+Der [öffentliche Beleg](../../engine/public-event-payload-architecture.md#bezahlte-run-kosten)
+trennt die offene Wahl zum Preis von zwei oder null Credits von der
+Zahlung und dem Verzicht. 04a.12.4e.1 prüft außerdem 13 mit und ohne
+gerezztes ICE im Archiv, 18 ohne, mit einem und mit zwei Zusatz-Forts und
+19 mit zu wenig Credits. `chronicle-deflection.test.tsx` sichert auch die
+[Darstellung](../engine-presentation-boundaries.md#fortangaben-und-begegnungskosten-in-der-chronik)
+samt Aktionshinweisen, mehreren sichtbaren Exemplaren und einer offenen
+Wahl vor dem Einzug (04a.12.4e.2).
+Weitere Prüfpfade sind der Start durch eine Karte sowie Zugriffe,
+Fortwechsel und eigenständige Karteneffekte.
+
+**Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
+`chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten
+entfernten Fort den Eintritt im HQ aus. Der gleichzeitige Zählwert von
+1026 ist auch bei 0 sichtbar. Beim Sofortpass von 93 nach Wurf 6 gehört
+die Zahlung an Position 2, die Weiterbewegung führt zu Position 1.
+Für 12.2 und 12.5 die eigenständige Darstellung des Wurfs, des
+Derez und der automatischen Passage gegen die Stärkeänderung bei 1 bis 5
+prüfen. Der native Sofortpass belegt die Positionen über
+`passedIcePosition` und `runDestinationIcePosition`. Für die Würfelfolge
+alle tatsächlichen öffentlichen Angaben einschließlich `amounts.dieRoll`
+prüfen. Ein Kartenname oder der bloße Zielwechsel belegt keine Folge.
+
+**Offene Spielsteuerung bei Ghost Town (04a.12.4).** Ghost Town (1323)
+mit zwei Virusmarkern, Ball and Chain (434) außen vor aktivem ICE 589 in
+HQ. Nach `spend_1`, zweimal „Normal fortsetzen“ und dem Passieren des
+äußeren ICE sind für den Eintritt 2 Credits fällig. Mit 5 Poolcredits
+gelingt die Zahlung in der letzten Auswahl. Mit einem Poolcredit und
+Chiba (191) öffnet sich die Finanzierung, aber `getLegalActions` bricht
+vor dem Angebot ab. Die Bankhilfe ist in `encounter-entry.ts` noch
+an `resolve_choice` (`rn`) gebunden. `legal-actions.ts` verlangt für
+den offenen Eintritt `continue_run` (`r5`). Dieser bereits in der Basis
+vorhandene Fehler braucht eine eigene Korrektur der Aktionsbindung.
+Die Chronik darf keinen erfolgten Einzug für das offene Fenster anzeigen.
+
 **Weitere Einzüge außerhalb dieser beiden Funktionen.** 04a.13 prüft
 `payment/runner-event-payment.ts`, `spendRunnerTagRemovalCredits` in
 `state-runtime-resolvers.ts` und `spendRunnerAccessTrashCredits` in

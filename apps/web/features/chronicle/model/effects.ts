@@ -42,6 +42,7 @@ import { formatSemanticChronicleEffect } from "./localized-effect";
 import { chronicleEffectDetail } from "./effect-detail";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
+import { deflectionItem } from "./deflection";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
 import { breakerPayment, pumpPayment } from "./breaker-payment";
 import { reportedChoiceEffect } from "./resolved-choices";
@@ -148,6 +149,9 @@ export function formatChronicleEffectItems(
     cardPresentationsById,
     translate,
   );
+  const encounterTaxItem = encounterTaxChronicleItem(
+    event, side, cardPresentationsById, translate, context,
+  );
   if (translate) {
     const turnStartOrderItem = turnStartOrderChronicleItem(
       event,
@@ -157,7 +161,7 @@ export function formatChronicleEffectItems(
     );
     const extraItems = [
       aiBoonRunStrengthChronicleItem(event, translate),
-      encounterTaxChronicleItem(event, side, cardPresentationsById, translate),
+      encounterTaxItem,
       endTurnCreditPayoutChronicleItem(
         event,
         side,
@@ -179,6 +183,10 @@ export function formatChronicleEffectItems(
       translate,
     );
     const effectItems = displayedEffects.map((effect) => {
+      if (
+        effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
+        effect.visibility === "public"
+      ) return deflectionItem(event, effect, side, cardPresentationsById, translate, context.runGroupServerId);
       const item = formatSemanticChronicleEffect(
         event,
         effect,
@@ -195,6 +203,7 @@ export function formatChronicleEffectItems(
           side,
           translate,
           cardPresentationsById,
+          context.runGroupServerId,
         ),
       };
     });
@@ -255,11 +264,6 @@ export function formatChronicleEffectItems(
   );
   const aiBoonRunStrengthItem = aiBoonRunStrengthChronicleItem(event);
   const insideJobAutoPassItem = insideJobAutoPassChronicleItem(
-    event,
-    side,
-    cardPresentationsById,
-  );
-  const encounterTaxItem = encounterTaxChronicleItem(
     event,
     side,
     cardPresentationsById,

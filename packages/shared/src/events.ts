@@ -299,7 +299,7 @@ export type PublicRunCreditPayment = {
 } & (
   | { purpose: "startTax"; causeDefinitionIds: CardDefinitionId[] }
   | {
-      purpose: "jackOut";
+      purpose: "jackOut" | "encounterTax";
       runId: RunId;
       temporaryCredits: number;
       badPublicityCredits: number;
@@ -368,6 +368,11 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   paymentSupport?: { gainEffectId: number; paidCredits: number };
   /** Payment order within this event, independent of the action's actor. */
   runCreditPayments?: PublicRunCreditPayment[];
+  /** A Corp rez that triggers entry can be in a different fort. */
+  encounterTaxServerId?: Exclude<ServerId, "new_remote">;
+  /** Quoted by a public ICE subroutine, separately from any actual payment. */
+  deflectorCost?: number;
+  deflectorBlocked?: "noTarget" | "insufficientCredits";
   jackOutAvoidedProgramTrashDefinitionIds?: CardDefinitionId[];
   /** Execution order when a run start includes both a loss and an advance. */
   runStartLossAfterAdvance?: boolean;

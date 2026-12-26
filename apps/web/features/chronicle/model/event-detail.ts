@@ -188,7 +188,11 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   normalAdvanceDetail,
   tagCreditDetail,
   completionDrawDetail,
-  encounterAndSubroutineDetail,
+  // A rez can trigger an encounter alongside its own independent outcome.
+  (facts) =>
+    facts.action === "rez_card" || facts.action === "rez_ice"
+      ? undefined
+      : encounterAndSubroutineDetail(facts),
   repairDetail,
   iceStrengthChangeDetail,
   traceStartReactionDetail,
@@ -447,13 +451,21 @@ export function chronicleEventDetail(
   const discount = nextApproachRezDiscountDetail(event, context);
   const measurement = iceMeasurementDetail(event, context);
   const facts = createEventDetailContext(event, side, context, subject, server);
-  const base = appendEventDetail(
+  const primary = appendEventDetail(
     ldlRunStartRezDetail(facts) ??
       qualityCounterCashoutDetail(facts) ??
       runnerRunQuotaDetail(facts) ??
       corpHardwareThenDamageDetail(facts) ??
       baseEventDetail(facts),
     automaticDamagePreventionDetail(facts),
+  );
+  const onRez =
+    facts.action === "rez_card" || facts.action === "rez_ice"
+      ? encounterAndSubroutineDetail(facts)
+      : undefined;
+  const base = appendEventDetail(
+    primary,
+    onRez && !primary?.title ? { ...onRez, includeActionTitle: true } : onRez,
   );
   const toll = scoredRunStartTagTollDetail(facts);
   const withToll =

@@ -8,9 +8,32 @@ import { publicServerLabel } from "../view/server-view";
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import type { PublicContextForActionDependencies } from "./public-context-dependencies";
 
+// This result can also be attached to a completed Corp rez allocation.
+export function applyPublicRunPaymentContext(
+  state: GameState,
+  action: RunPaymentAction,
+  context: Record<string, unknown>,
+): void {
+  if (action.runCreditPayments) context.runCreditPayments = action.runCreditPayments;
+  const p = action.payload;
+  if (p?.encounterTaxForFutureIce === undefined) return;
+  context.result = state.run ? "continued" : "ended";
+  if (action.type === "continue_run" && p.encounterTaxServerId !== undefined)
+    context.serverId = p.encounterTaxServerId;
+  for (const key of [
+    "encounterTaxServerId",
+    "encounterTaxForFutureIce",
+    "encounterTaxPaid",
+    "encounterTaxSource",
+    "targetIceDefinitionId",
+  ]) {
+    if (p[key] !== undefined) context[key] = p[key];
+  }
+}
+
 export function applyPublicRunStartAndAccessContext(
   state: GameState,
-  legalAction: RunPaymentAction,
+  legalAction: LegalAction,
   context: Record<string, unknown>,
   cardId: CardInstanceId | undefined,
   deps: Pick<
@@ -19,8 +42,6 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
-  if (legalAction.runCreditPayments)
-    context.runCreditPayments = legalAction.runCreditPayments;
   if (legalAction.type === "jack_out" && p?.runnerCostPenaltySupportWindowOpened === true) {
     if (!state.run) throw Error("jack_out_funding_without_run");
     context.serverId = state.run.attackedServerId;
@@ -657,11 +678,14 @@ export function applyPublicRunContinuationContext(
     context.result = state.run ? "continued" : "ended";
     if (state.run) {
       context.serverId = state.run.attackedServerId;
-      if (state.run.position.kind === "ice") {
-        context.runDestination = "ice";
-        context.runDestinationIcePosition = state.run.position.iceIndex + 1;
-      } else {
-        context.runDestination = "root";
+      // While the Corp chooses, the current ICE is still the source.
+      if (legalAction.payload?.deflectorChoiceOpened !== true) {
+        if (state.run.position.kind === "ice") {
+          context.runDestination = "ice";
+          context.runDestinationIcePosition = state.run.position.iceIndex + 1;
+        } else {
+          context.runDestination = "root";
+        }
       }
       const attackedServerLabel = publicServerLabel(
         state,

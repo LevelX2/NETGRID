@@ -519,7 +519,7 @@ export function spendRunnerRunCredits(
   // Capture the result independently of eligibility for payment support.
   receipt?: {
     action: LegalAction;
-    purpose: "jackOut";
+    purpose: Exclude<PublicRunCreditPayment["purpose"], "startTax">;
   },
 ): RunnerRunCreditSpendResult {
   if (!Number.isSafeInteger(amount) || amount < 0)
@@ -811,6 +811,7 @@ export function payJackOutAdditionalCost(
 export function payEncounterTaxForFutureIce(
   host: RunDurationPaymentHost,
   legalAction?: LegalAction,
+  receiptAction = legalAction,
 ): EncounterTaxPaymentResult {
   const run = host.state.run;
   if (!run) return { handled: false, paid: false, amount: 0 };
@@ -841,7 +842,16 @@ export function payEncounterTaxForFutureIce(
     encounterTax,
     undefined,
     legalAction,
+    receiptAction ? { action: receiptAction, purpose: "encounterTax" } : undefined,
   );
+  if (legalAction) {
+    legalAction.payload = {
+      ...legalAction.payload,
+      encounterTaxForFutureIce: encounterTax,
+      encounterTaxSource: requiredEncounterTaxSourceDefinitionId(run),
+      ...(payment.paid ? { encounterTaxPaid: encounterTax } : {}),
+    };
+  }
   if (payment.handled && payment.paid === false)
     return {
       handled: true,
@@ -850,14 +860,6 @@ export function payEncounterTaxForFutureIce(
       ...(legalAction?.payload ? { resolvedPayload: legalAction.payload } : {}),
       stateChanged: true,
     };
-  if (legalAction) {
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      encounterTaxForFutureIce: encounterTax,
-      encounterTaxPaid: encounterTax,
-      encounterTaxSource: requiredEncounterTaxSourceDefinitionId(run),
-    };
-  }
   return {
     handled: true,
     paid: true,

@@ -16,6 +16,27 @@ function connected(previous: PublicGameEvent, event: PublicGameEvent) {
   );
 }
 
+/** Turn-start effects live on the closing event. A following window can
+ * supply their navigation key only across an uninterrupted delivery. */
+export function turnStartSuccessor(
+  windows: readonly PublicGameEvent[][],
+  index: number,
+  turns: ReturnType<typeof windowTurns>,
+) {
+  const end = windows[index]!.at(-1);
+  const next = windows[index + 1];
+  if (!end?.publicPayload.nextTurnSide || !next) return;
+  if (!connected(end, next[0]!)) return "gap";
+  for (const event of next) {
+    const turn = turns[event.eventId];
+    if (turn?.turnSide) {
+      return turn.turnSide === end.publicPayload.nextTurnSide
+        ? turn.turnNumber
+        : "gap";
+    }
+  }
+}
+
 export function windowTurns(events: readonly PublicGameEvent[]) {
   const turns: Partial<Record<MatchEventId, Partial<ChronicleTurnContext>>> =
     {};

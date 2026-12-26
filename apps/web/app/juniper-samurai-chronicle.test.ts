@@ -65,12 +65,17 @@ it.each(["de", "en", "fr"] as const)(
         for (const viewer of ["runner", "corp"] as const) {
           const event = toPublicEventForSide(f.state.eventLog.at(-1)!, viewer);
           expect(shouldSuppressChronicleEventItem(event)).toBe(false);
+          const snapshot = translate("details.encounterInstalledCardSnapshot", {
+            source: titles[1026]!.title,
+            count,
+            value: Math.floor(count / 2),
+          });
+          const rez = translate("event.cardRezzed", {
+            subject: translate(viewer === "corp" ? "actor.you" : "actor.corp"),
+            card: titles[1026]!.title,
+          });
           expect(formatChronicleEvent(event, viewer, context).title).toBe(
-            translate("details.encounterInstalledCardSnapshot", {
-              source: titles[1026]!.title,
-              count,
-              value: Math.floor(count / 2),
-            }),
+            temporary ? snapshot : `${rez} ${snapshot}`,
           );
           let s = f.state;
           const x = Math.floor(count / 2);

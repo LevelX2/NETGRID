@@ -1321,8 +1321,18 @@ Tisch-Bibliothek; Karten werden dort per Drag-and-drop hinzugefügt.
 Chronikgruppen behalten beim Voranstellen neuer Einträge den ältesten
 Eintrag als Teil ihres React-Schlüssels. Der gemeinsame Klappzustand
 eines Zugs ist an Zugseite und Zugnummer gebunden. In einem unnummerierten
-Ausschnitt trennt jeder veröffentlichte Wechsel die Abschnitte. Der
-Run-Schalter gehört zur öffentlichen Identität des Start- bzw.
+Ausschnitt trennt jeder veröffentlichte Wechsel die Abschnitte. Die
+markierten Folgen eines Wechsels teilen den Zugschalter mit dem
+anschließenden Zug. Nach einer Lücke in den Ereignisnummern oder
+Zustandsversionen belegt die Reihenfolge der Ausschnitte diese
+Zugehörigkeit nicht mehr. Fehlt
+die Zugseite, ordnet ein sichtbarer Runbeginn durch den Runner die
+Navigation im lückenlosen Abschnitt seinem Zug zu. Auch bei einer
+Korp-Reaktion oder einer Umleitung bleibt es bei diesem einen Zugschalter.
+Eine isolierte Umleitung belegt das neue Ziel und erhält ihren Run-Schalter.
+Ohne Hinweis auf den Zugbesitzer entfällt darüber der Zugschalter. Die
+Akteursangaben in der Meldung und der gespeicherte Zugkontext bleiben
+unverändert. Der Run-Schalter gehört zur öffentlichen Identität des Start- bzw.
 Umleitungsereignisses mit Revision und Ereignisnummer. Hat der neueste
 Abschnitt eines Zugs nur Run-Einträge, steht der Zugschalter darüber.
 Der Zugschalter erscheint einmal, auch wenn weitere Aktionen desselben

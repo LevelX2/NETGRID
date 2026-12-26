@@ -7,6 +7,7 @@ import {
 } from "./game/view/server-view";
 import {
   applyPublicRunStartAndAccessContext,
+  applyPublicRunPaymentContext,
   applyPublicSubroutineBreakContext,
   applyPublicRunContinuationContext,
 } from "./game/events/public-run-context";
@@ -37,6 +38,7 @@ export function publicContextForAction(
   if (legalAction.payload?.corpIceRezPaymentCompleted === true) {
     const paidStateCosts: Record<string, unknown> = {};
     applyPublicRezStateCostContext(legalAction, paidStateCosts);
+    applyPublicRunPaymentContext(state, legalAction, paidStateCosts);
     return {
       ...paidStateCosts,
       cardId: legalAction.payload.cardId,
@@ -330,18 +332,7 @@ export function publicContextForAction(
       if (value !== undefined) context[key] = value;
     }
   }
-  if (legalAction.payload?.encounterTaxForFutureIce !== undefined) {
-    context.result = state.run ? "continued" : "ended";
-    for (const key of [
-      "encounterTaxForFutureIce",
-      "encounterTaxPaid",
-      "encounterTaxSource",
-      "targetIceDefinitionId",
-    ]) {
-      const value = legalAction.payload[key];
-      if (value !== undefined) context[key] = value;
-    }
-  }
+  applyPublicRunPaymentContext(state, legalAction, context);
   if (
     legalAction.type === "break_subroutine" &&
     typeof legalAction.payload?.postBreakStealthLoss === "number"
@@ -879,6 +870,14 @@ export function publicContextForAction(
   }
   if (legalAction.payload?.classicDeflector === true) {
     context.classicDeflector = true;
+    const { deflectorBlocked, deflectorChoiceOpened, deflectorCost } = legalAction.payload;
+    if (deflectorBlocked === "noTarget" || deflectorBlocked === "insufficientCredits")
+      context.deflectorBlocked = deflectorBlocked;
+    if (deflectorChoiceOpened === true || deflectorBlocked === "insufficientCredits") {
+      if (typeof deflectorCost !== "number" || !Number.isSafeInteger(deflectorCost) || deflectorCost < 0)
+        throw Error("public_deflector_cost_missing");
+      context.deflectorCost = deflectorCost;
+    }
     for (const key of [
       "deflectedRun",
       "deflectorChoiceOpened",
@@ -887,6 +886,12 @@ export function publicContextForAction(
     ]) {
       const value = legalAction.payload[key];
       if (typeof value === "boolean") context[key] = value;
+    }
+    if (legalAction.type === "resolve_choice" && legalAction.payload.deflectedRun === false) {
+      // The declined choice leaves the encounter in its original fort.
+      if (!state.run) throw Error("public_deflector_decline_without_run");
+      context.serverId = state.run.attackedServerId;
+      context.serverLabel = publicServerLabel(state, state.run.attackedServerId);
     }
     if (typeof legalAction.payload.redirectedServerId === "string") {
       const redirectedServerId = legalAction.payload

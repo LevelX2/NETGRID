@@ -26,6 +26,7 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  434: { title: "Ball and Chain", type: "ice" },
   561: { title: "Erdferkel", type: "upgrade" },
   710: { title: "Brechstange", type: "program" },
   588: { title: "Simple Agenda", type: "agenda" },
@@ -815,11 +816,10 @@ describe("formatChronicleEvent", () => {
     )[0]!;
 
     expect(choiceOpened.title).toBe(
-      "Vortex: Subroutine 1 eröffnet der Korp eine Wahl zur Umleitung des Runs.",
+      "Vortex: Die Korp kann für 2 Credits ein neues Ziel für den Run wählen (Subroutine 1).",
     );
-    expect(choiceOpened.description).toBe(
-      "Die Korp kann Credits bezahlen und ein legales Ziel für die Umleitung wählen.",
-    );
+    expect(choiceOpened.actor).toBe("corp");
+    expect(choiceOpened.title).not.toContain("bezahlt");
     expect(choiceOpened.chips).toEqual(
       expect.arrayContaining([
         "Vortex",
@@ -1103,9 +1103,23 @@ describe("formatChronicleEvent", () => {
       makeEvent("continue_run", {
         actor: "runner",
         targetIceDefinitionId: 589,
+        encounterTaxServerId: "rd",
         serverLabel: "R&D",
         encounterTaxForFutureIce: 2,
         encounterTaxPaid: 2,
+        result: "continued",
+        runCreditPayments: [
+          {
+            purpose: "encounterTax",
+            runId: 1,
+            amount: 2,
+            poolCredits: 2,
+            temporaryCredits: 0,
+            badPublicityCredits: 0,
+            hiddenHostedCredits: 0,
+            reserves: [],
+          },
+        ],
         encounterTaxSource: 434,
       }),
       "runner",
@@ -1114,6 +1128,7 @@ describe("formatChronicleEvent", () => {
       makeEvent("rez_ice", {
         actor: "corp",
         targetIceDefinitionId: 590,
+        encounterTaxServerId: "rd",
         serverLabel: "R&D",
         encounterTaxForFutureIce: 2,
         encounterTaxPaid: 0,
@@ -1132,26 +1147,15 @@ describe("formatChronicleEvent", () => {
       groupLabel: "Run auf F&E",
     });
     expect(alreadyRezzed?.title).toBe(
-      "Du hast wegen Ball and Chain 2 Credits für die Begegnung mit Simple Barrier ICE bezahlt.",
-    );
-    expect(alreadyRezzed?.chips).toEqual(
-      expect.arrayContaining([
-        "Ball and Chain",
-        "2 Credits bezahlt",
-        "Simple Barrier ICE",
-        "Run läuft weiter",
-      ]),
-    );
-    expect(newlyRezzedWithoutCredits?.title).toBe(
-      "Der Runner konnte die von Ball and Chain verlangten 2 Credits nicht bezahlen; der Run endete bei der Begegnung mit Simple Code Gate ICE.",
+      "Du: Begegnung mit Simple Barrier ICE (F&E) · wegen Ball and Chain 2 Credits bezahlt.",
     );
     expect(newlyRezzedWithoutCredits).toMatchObject({
+      actor: "runner",
       importance: "critical",
       groupLabel: "Run auf F&E",
+      title: "Der Runner: Zahlung von 2 Credits für Ball and Chain nicht möglich. Der Run endet vor Simple Code Gate ICE (F&E).",
     });
-    expect(newlyRezzedWithoutCredits?.chips).toEqual(
-      expect.arrayContaining(["2 Credits fehlen", "Run endet"]),
-    );
+    expect(newlyRezzedWithoutCredits?.chips).toEqual([]);
   });
 
   it("names Virizz when a later icebreak payment contains its run-wide surcharge", () => {

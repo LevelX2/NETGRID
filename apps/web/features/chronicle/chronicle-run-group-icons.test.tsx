@@ -1,5 +1,5 @@
 import { freeBankSupport } from "../../test-utils/chronicle-support";
-import { markupAttributes } from "../../test-utils/markup";
+import { accessibleCreditText, markupAttributes, markupText } from "../../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import * as zone from "../game-board/ZoneFrame";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -102,6 +102,13 @@ describe.each(["de", "en", "fr"] as const)(
             expect(markupAttributes(html, "button", "aria-label").filter(label => label === t("panel.collapseGroup", { group }))).toHaveLength(1);
             expect(markupAttributes(html, "span", "aria-label").filter(label => label === zoneT("icon", { label: group }))).toHaveLength(1);
             expect(runIdentity()).toEqual(original);
+            expect(markupText(html).split(expectedLabel)).toHaveLength(2);
+            const foreign = serverId === "hq" ? "rd" : "hq";
+            const unrelated = event(3, "jack_out", {
+              serverId: foreign, jackOutBeforeAccess: true,
+            });
+            expect(markupText(render([events[1]!, unrelated], locale, viewer)))
+              .toContain(t(`server.${foreign}`));
           } finally {
             spy.mockRestore();
           }
@@ -123,6 +130,13 @@ describe.each(["de", "en", "fr"] as const)(
           selectedServerLabel: "R&D",
           paidCredits: 2,
           redirectedToRezzedIce: true,
+          choiceVisibility: "public",
+          resolvedEffects: [{
+            effectId: 0, kind: "resolve_subroutine", visibility: "public",
+            side: "runner", reason: "ice_subroutine", sourceDefinitionId: 14,
+            sourceTitle: "Entrapment", subroutineIndex: 0,
+            subroutineType: "deflect_run", paidCredits: 2,
+          }],
         }),
         event(3, "jack_out", { jackOutBeforeAccess: true }),
       ];
@@ -131,6 +145,32 @@ describe.each(["de", "en", "fr"] as const)(
         expect(headings).toHaveLength(2);
         expect(headings[0]).toContain("lucide-flask-conical");
         expect(headings[1]).toContain("lucide-building-2");
+        const excerpt = structuredClone(events);
+        for (const e of excerpt) {
+          delete e.publicPayload.chronicleTurnSide;
+          delete e.publicPayload.chronicleTurnNumber;
+        }
+        const partial = render(excerpt, locale, viewer);
+        expect(runHeadings(partial)).toHaveLength(2);
+        expect(markupText(partial)).toContain("Entrapment");
+        const t = createTranslator({ locale, messages: messages[locale], namespace: "Chronicle" });
+        const who = t(viewer === "corp" ? "actor.you" : "actor.corp");
+        expect(accessibleCreditText(partial).replace(/\s+/gu, " ")).toContain(t("details.groupedRedirectDecision", {
+          subject: who, number: 1, source: "Entrapment", paid: 2,
+        }).replace(/\s+/gu, " "));
+        const turnButton = (side: "runner" | "corp") =>
+          t("panel.collapseGroup", {
+            group: t("group.partialTurn", { side: t(`side.${side}`) }),
+          });
+        const labels = markupAttributes(partial, "button", "aria-label");
+        expect(labels).toContain(turnButton("runner"));
+        expect(labels).not.toContain(turnButton("corp"));
+        // An isolated Corp redirect establishes the new target, not a turn owner.
+        const tail = render(excerpt.slice(1), locale, viewer);
+        expect(runHeadings(tail)).toHaveLength(1);
+        expect(markupText(tail)).toContain("Entrapment");
+        for (const owner of ["runner", "corp"] as const)
+          expect(markupAttributes(tail, "button", "aria-label")).not.toContain(turnButton(owner));
       }
     });
 

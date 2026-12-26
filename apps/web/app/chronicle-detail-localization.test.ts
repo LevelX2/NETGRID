@@ -161,7 +161,7 @@ describe.each(Object.keys(locales) as Locale[])(
 
     it("distinguishes a redirect, an open choice and a declined redirect", () => {
       const redirected = render(61, locale)[0]!;
-      expect(redirected.title).toContain("Remote 1");
+      expect(redirected.title).toContain(`${translator(locale)("server.remote")} 1`);
       expect(redirected.title).toContain("2");
       expect(render(63, locale)[0]!.title).not.toBe(redirected.title);
       expect(render(67, locale)[0]!.title).not.toBe(redirected.title);

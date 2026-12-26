@@ -19,6 +19,8 @@ export function publicChronicleCardDefinitionIds(
 ): CardDefinitionId[] {
   const ids = new Set<CardDefinitionId>();
   collectPublicCardDefinitionIds(event.publicPayload, ids);
+  const taxSource = event.publicPayload.encounterTaxSource;
+  if (isCardDefinitionId(taxSource)) ids.add(taxSource);
   if (payloadAbilityId(event.publicPayload) === "force_rez_or_trash_ice")
     ids.add(FORGED_ACTIVATION_ORDERS_ID);
   if (

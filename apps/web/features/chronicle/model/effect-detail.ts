@@ -40,6 +40,7 @@ export function chronicleEffectDetail(
   side: ChronicleViewer,
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
+  runGroupServerId?: string | null,
 ): Partial<ChronicleItem> | undefined {
   if (
     base.visibility === "public" &&
@@ -77,7 +78,7 @@ export function chronicleEffectDetail(
   if (rdExchange) return { title: rdExchange, category: "run" };
   const fortTrashProtection = fortTrashProtectionChronicleText(effect, catalog, t);
   if (fortTrashProtection) return { title: fortTrashProtection, category: "run" };
-  const fortLastIceLoop = fortLastIceLoopChronicleText(effect, catalog, t);
+  const fortLastIceLoop = fortLastIceLoopChronicleText(effect, catalog, t, runGroupServerId);
   if (fortLastIceLoop) return { title: fortLastIceLoop, category: "run" };
   const cyberPsychosis = cyberPsychosisChronicleText(effect, catalog, t);
   if (cyberPsychosis) return { title: cyberPsychosis, category: "run" };
@@ -1283,36 +1284,6 @@ export function chronicleEffectDetail(
       if (boolean(ep, "endedRun") === true || effect.endedRun === true)
         return say("corpPaidRunEnd", { number, paid }, "run");
       return say("corpPaidRunDeclined", { number }, "run");
-    }
-    if (subtype === "deflect_run") {
-      const redirected = boolean(ep, "deflectedRun") === true;
-      const opened = boolean(ep, "deflectorChoiceOpened") === true;
-      return {
-        ...say(
-          redirected
-            ? "redirected"
-            : opened
-              ? "redirectChoice"
-              : "redirectDeclined",
-          {
-            number,
-            server:
-              firstString(ep, ["selectedServerLabel", "selectedServerId"]) ??
-              t("server.newRemote"),
-            paid: known(n("paidCredits") ?? en("paidCredits", "deflectorCost")),
-          },
-          "run",
-        ),
-        ...(redirected
-          ? {
-              description: t(
-                boolean(ep, "redirectedToRezzedIce") === true
-                  ? "details.redirectRezzed"
-                  : "details.redirectPassed",
-              ),
-            }
-          : {}),
-      };
     }
     if (subtype === "rewind_run_to_rezzed_ice_by_die")
       return say(

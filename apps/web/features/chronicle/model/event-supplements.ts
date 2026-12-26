@@ -1256,7 +1256,7 @@ export function chronicleEventSupplement(
       localInstallDieChronicleText(effect, context.cardPresentationsById, t) ??
       centralPileShuntChronicleText(effect, context.cardPresentationsById, t) ??
       cyberPsychosisChronicleText(effect, context.cardPresentationsById, t) ??
-      fortLastIceLoopChronicleText(effect, context.cardPresentationsById, t) ??
+      fortLastIceLoopChronicleText(effect, context.cardPresentationsById, t, context.runGroupServerId) ??
       fortTrashProtectionChronicleText(effect, context.cardPresentationsById, t) ??
       encounterRdExchangeChronicleText(effect, context.cardPresentationsById, t) ??
       ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
