@@ -76,6 +76,16 @@ function checkDraw(batch: CorpStrategyBatch) {
     (h) => h.candidate !== missing.comparison!.winner.candidate,
   );
   expect(() => explainIceRoutes(missing, applied)).toThrow("ice_head");
+  const swapped = structuredClone(opening);
+  const pair = swapped.domain!.band.placement!.ranked;
+  pair[1]!.exact!.service = pair[0]!.exact!.service;
+  expect(() => explainIceRoutes(swapped, applied)).toThrow("ice_ranking");
+  const incomplete = structuredClone(opening);
+  const ranked = incomplete.domain!.band.placement!.ranked;
+  ranked.pop();
+  expect(() => explainIceRoutes(incomplete, applied)).toThrow("ice_ranking");
+  ranked.push(ranked[0]!);
+  expect(() => explainIceRoutes(incomplete, applied)).toThrow("ice_ranking");
 }
 
 function checkOrigins(batch: CorpStrategyBatch, index: number) {
@@ -230,6 +240,24 @@ it.each([false, true])(
       ["defense_service", "retained", "generic"],
     ]);
     if (maestro) {
+      const ordered = batch.windows.find((w) => w.index === 78)!;
+      const swapped = structuredClone(ordered);
+      swapped.domain!.band.placement!.ranked.reverse();
+      expect(() =>
+        explainIceRoutes(
+          swapped,
+          batch.study.agendaWindows.find((w) => w.actionIndex === 78)!,
+        ),
+      ).toThrow("ice_ranking");
+      const foreign = structuredClone(ordered);
+      foreign.domain!.band.placement!.ranked[1]!.action =
+        place("r1").command.action;
+      expect(() =>
+        explainIceRoutes(
+          foreign,
+          batch.study.agendaWindows.find((w) => w.actionIndex === 78)!,
+        ),
+      ).toThrow("ice_ranking");
       const funding = windows.find((x) => x.index === 135)!.defense!;
       const route = funding.routes.find(
         (r) => r.assessment?.status === "funding_only",

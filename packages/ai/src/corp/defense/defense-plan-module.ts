@@ -1122,7 +1122,7 @@ function scoreProtectionInstallActionMatches(
 type DefenseRoutes = PlanMaterialization["candidates"];
 type PlacementOrder = Readonly<{
   basis: "support" | "exact" | "central_pair" | "stronger_entry" | "maintenance";
-  ranked: DefenseRoutes;
+  ranked: readonly (DefenseRoutes[number] | GenericIceInstallRoute)[];
   selected: DefenseRoutes;
 }>;
 type DefensePick = Readonly<{
@@ -1132,7 +1132,7 @@ type DefensePick = Readonly<{
 
 function placementPick(
   basis: PlacementOrder["basis"],
-  ranked: DefenseRoutes,
+  ranked: PlacementOrder["ranked"],
   candidates: DefenseRoutes,
 ): DefensePick {
   return { candidates, placement: { basis, ranked, selected: candidates } };
@@ -2061,6 +2061,7 @@ function exactGenericIceRoutes(
         ...route,
         signal,
         projection: signal.installRoute.projection,
+        urgency: genericDefenseRouteUrgencyRank(signal),
       })),
     );
 }
@@ -2350,8 +2351,7 @@ function selectedExactGenericDefenseRoutes(
               (s) =>
                 s.phase === "repair_ice_maintenance" &&
                 s.serverId === selected.projection.targetServerId &&
-                genericDefenseRouteUrgencyRank(s) >=
-                  genericDefenseRouteUrgencyRank(selected.signal) &&
+                genericDefenseRouteUrgencyRank(s) >= selected.urgency &&
                 s.actionIds?.includes(route.candidate.actionId),
             ),
         )
@@ -2373,6 +2373,7 @@ type GenericIceInstallRoute = {
   candidate: ActionSemanticCandidate;
   signal: CorpGenericDefenseSignal;
   projection: KnownCorpFundedIceInstallRouteProjection;
+  urgency: number;
   stepValue: number;
 };
 
@@ -2482,8 +2483,7 @@ function compareGenericExactInstallRoutes(
   right: GenericIceInstallRoute,
 ): number {
   return (
-    genericDefenseRouteUrgencyRank(right.signal) -
-      genericDefenseRouteUrgencyRank(left.signal) ||
+    right.urgency - left.urgency ||
     compareGenericExactInstallOutcome(left, right) ||
     knownExactInstallRouteCreditCost(left.projection) -
       knownExactInstallRouteCreditCost(right.projection) ||

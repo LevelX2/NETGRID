@@ -186,8 +186,15 @@ describe("defense portfolio install decisions", () => {
       basis: "central_pair",
       selected: ["install-hq", "install-rd"],
     });
-    expect(
-      evaluate([{ serverId: "hq", reachable: true }, both[1]!], 2).heads,
-    ).toEqual(["install-rd"]);
+    const ordered = evaluate([{ serverId: "hq", reachable: true }, both[1]!], 2);
+    expect(ordered.heads).toEqual(["install-rd"]);
+    expect(ordered.band.placement).toMatchObject({
+      basis: "exact",
+      ranked: [
+        { action: "install-rd", exact: { urgency: 500, runnerCredits: 0 } },
+        { action: "install-hq", exact: { urgency: 500, runnerCredits: 1 } },
+      ],
+      selected: ["install-rd"],
+    });
   });
 });

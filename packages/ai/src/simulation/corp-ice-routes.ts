@@ -115,6 +115,38 @@ export function explainIceRoutes(w: Frame, applied: CorpAgendaWindow) {
     )
       throw Error("corp_explanation:ice_order");
   }
+  const order = d.band.placement;
+  if (order) {
+    const eligible = r.services.filter((s) => d.band.eligible.includes(s.id));
+    const ranked = new Set<string>();
+    for (const { action, exact } of order.ranked) {
+      const bound = eligible.some(
+        (s) =>
+          s.kind === "generic" &&
+          s.actions.includes(action) &&
+          (order.basis === "support"
+            ? !exact && s.phase !== "install_ice"
+            : exact?.service === s.id &&
+              s.phase === "install_ice" &&
+              s.budget?.knowledge === "known"),
+      );
+      if (!bound || ranked.has(action))
+        throw Error("corp_explanation:ice_ranking");
+      ranked.add(action);
+    }
+    if (order.basis === "central_pair") {
+      const sites = order.selected.map(
+        (id) => ranked.has(id) && commands.find((c) => c.action === id)?.site,
+      );
+      if (sites.length !== 2 || sites[0] !== "hq" || sites[1] !== "rd")
+        throw Error("corp_explanation:ice_ranking");
+    } else if (
+      (order.basis === "exact" || order.basis === "support") &&
+      (order.selected.length !== 1 ||
+        order.ranked[0]?.action !== order.selected[0])
+    )
+      throw Error("corp_explanation:ice_ranking");
+  }
   const winner = w.comparison.winner;
   const seen = new Set<string>();
   const routes = commands.map((command) => {

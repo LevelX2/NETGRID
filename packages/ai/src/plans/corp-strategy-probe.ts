@@ -36,9 +36,22 @@ export function observeDefenseBand({
     placement: order
       ? {
           basis: order.basis,
-          ranked: order.ranked.map(({ candidate, stepValue }) => ({
-            action: candidate.actionId,
-            value: stepValue,
+          ranked: order.ranked.map((route) => ({
+            action: route.candidate.actionId,
+            value: route.stepValue,
+            // A step value alone orders support, but not exact placements.
+            // Funding, effect and price belong to the same service's quote.
+            ...("projection" in route
+              ? {
+                  exact: {
+                    service: route.signal.defenseId,
+                    urgency: route.urgency,
+                    runnerCredits:
+                      route.projection.after.protection
+                        .runnerCreditsRemainingOnBestAccessPath,
+                  },
+                }
+              : {}),
           })),
           selected: order.selected.map(({ candidate }) => candidate.actionId),
         }
