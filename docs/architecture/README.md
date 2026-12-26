@@ -1,6 +1,6 @@
 # Architektur-Dokumentation
 
-Stand: 2026-12-24
+Stand: 2026-12-26
 
 `docs/architecture/` enthält releaseübergreifendes Architekturwissen, das den aktuellen Systemzustand, Zielzustand, Schichtgrenzen oder verbindliche technische Verträge beschreibt.
 
@@ -9,6 +9,13 @@ Stand: 2026-12-24
 [Project Lion](engine/project-lion.md) beschreibt die Trennung von
 Regelausführung, Anzeige und Spielereingabe für Mensch und KI sowie die
 anschließende Einführung des Ausführungsstapels innerhalb der Rules Engine.
+
+## Spielchronik
+
+Das [Projektblatt zum Chronik-Rework](localization/chronik-rework/Projektblatt.md)
+beschreibt die gemeinsame Darstellung für Live-Spiel und Replay. Der
+[Umsetzungsplan](localization/chronik-rework/Umsetzungsplan.md) ordnet die
+Gegenproben aus den Reviews den Arbeitsschritten und ihren Abnahmen zu.
 
 ## Vom Kartenentwurf zur Spielaktion
 
