@@ -75,10 +75,7 @@ export type DamageTraceRuntimePort = {
     state: GameState,
     legalAction?: LegalAction,
   ) => boolean;
-  resumeRunnerTraceCounterRunStartEffects: (
-    state: GameState,
-    legalAction: LegalAction,
-  ) => boolean;
+  resumeRunnerTraceCounterRunStartEffects: typeof import("../run/run-start-damage").resumeRunnerTraceCounterRunStartEffects;
   corpTraceCounterPoolSourceIds: (state: GameState) => CardInstanceId[];
   corpTraceCounterPoolCounterType: (
     state: GameState,

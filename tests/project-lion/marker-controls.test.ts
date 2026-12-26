@@ -71,5 +71,17 @@ export function acquireYank() {
   return s;
 }
 it("earns two Yank counters from two ordinary accesses before the last click", () => {
-  acquireYank();
+  const acquired = acquireYank();
+  const first = start(acquired, "hq");
+  expect(first.runner.coreDamage).toBe(1);
+  expect(first.pendingChoice?.source).toBe("damage.first_suffered_draw");
+  const second = answer(first, "draw");
+  expect(second.runner.coreDamage).toBe(2);
+  expect(second.runner.grip).toHaveLength(0);
+  const end = apply(finishRun(second), "runner", (a) => a.type === "end_turn");
+  expect(end.cardInstances[end.runner.identity]!.counters?.yank ?? 0).toBe(0);
+  expect(
+    replayEvents(acquired, end.eventLog.slice(acquired.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(end));
 });

@@ -1,3 +1,4 @@
+import {finishRunStart} from "./run-start-damage";
 import { openRunnerRunCounterBypassAllocation } from "./runner-run-counter-bypass";
 import { beginRunStartRootSupport } from "../install/corp-sysop-root-support";
 import { rollRunnerCyberPsychosis } from "../turn/runner-cyber-psychosis";
@@ -481,9 +482,7 @@ export function continueRunStartAfterScoredToll(
   if (host.callbacks.beginRunnerRunStartOrdering(state, legalAction)) return;
   const runStartDamageSuspended =
     host.callbacks.applyRunnerTraceCounterRunStartEffects(state, legalAction);
-  if (state.winner) return;
-  if (runStartDamageSuspended) return;
-  resumeRunAfterStartEffects(host, legalAction);
+  finishRunStart(state,runStartDamageSuspended,()=>resumeRunAfterStartEffects(host, legalAction));
 }
 
 export function resumeRunAfterStartEffects(

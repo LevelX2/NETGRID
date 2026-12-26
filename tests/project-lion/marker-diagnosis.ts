@@ -17,6 +17,7 @@ function trace(name: string, setup: Setup, options: string[]) {
     const p = s.eventLog.at(-1)!.publicPayload;
     const c = s.pendingChoice;
     const next = offers(s);
+    const marker = s.executionStack?.find((f) => f.kind === "run_start_damage");
     log.push([
       s.stateVersion,
       s.runner.grip.length,
@@ -41,8 +42,10 @@ function trace(name: string, setup: Setup, options: string[]) {
       s.run?.endAfterPrevention,
       s.executionStack?.map((f) => f.kind),
       p.damageSourceOrdinal,
-      s.pendingRunStartDamageContinuation?.nextCounterOrdinal,
-      s.pendingRunStartDamageContinuation?.counterCount,
+      marker?.ordinal,
+      s.run?.startDamage?.order.find(
+        (item) => item.counterType === marker?.counterType,
+      )?.count,
       p.resolvedEffects?.map((e) => [
         e.reason,
         e.sourceDefinitionId,

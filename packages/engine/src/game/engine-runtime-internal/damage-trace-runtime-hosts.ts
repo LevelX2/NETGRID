@@ -3,7 +3,6 @@ import {
   type CardInstanceId,
   type CounterType,
   type GameState,
-  type LegalAction,
 } from "@netgrid/shared";
 import {
   corpInstalledCardIds,
@@ -15,12 +14,7 @@ import {
   cardCounter,
   spendCardCounter,
 } from "../state/turn-flags-counters";
-import {
-  createDamageImminentEvent,
-  openDamageResolutionWindow,
-  resolveDamageImminentEvent,
-  setDamagePayload,
-} from "../damage/damage-core";
+import {applyRunnerTraceCounterRunStartEffects,resumeRunnerTraceCounterRunStartEffects} from "../run/run-start-damage";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
   runnerTraceCounterEffectDefinitions,
@@ -163,180 +157,6 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
       remainingReplacementLongtailKindForCard(state, cardId) ===
       "trace_bit_counter_pool_asset"
     );
-  }
-
-  function appendRunnerCounterRunStartDamage(
-    action: LegalAction,
-    sourceDefinitionId: CardDefinitionId,
-    counterType: CounterType,
-    damageType: "net" | "core",
-    amount: number,
-    cardsTrashed: number,
-  ): void {
-    const effects = (action.resolvedEffects ??= []);
-    effects.push({
-      effectId: `${counterType}:run_start_damage:${effects.length}`,
-      kind: "damage",
-      reason: "runner_counter_run_start_damage",
-      visibility: "public",
-      sourceDefinitionId,
-      counterType,
-      side: "runner",
-      damageType,
-      amount,
-      cardsTrashed,
-    });
-  }
-
-  function applyRunnerTraceCounterRunStartEffects(
-    state: GameState,
-    legalAction?: LegalAction,
-  ): boolean {
-    return resolveRunnerTraceCounterRunStartEffects(state, legalAction, 0, 0, {
-      damageResolved: false,
-      totalDamageAmount: 0,
-      totalCardsTrashed: 0,
-    });
-  }
-
-  function resumeRunnerTraceCounterRunStartEffects(
-    state: GameState,
-    legalAction: LegalAction,
-  ): boolean {
-    const continuation = state.pendingRunStartDamageContinuation;
-    if (!continuation)
-      throw new Error("Es ist keine Run-Start-Damage-Fortsetzung offen.");
-    if (state.pendingChoice || state.eventModificationWindow)
-      throw new Error(
-        "Das Run-Start-Damage-Fenster ist noch nicht abgeschlossen.",
-      );
-    if (state.run?.runId !== continuation.runId)
-      throw new Error("Die Run-Start-Damage-Fortsetzung ist veraltet.");
-    const currentDamage = Math.max(
-      0,
-      Number(legalAction.payload?.damageAmount ?? 0),
-    );
-    const currentCardsTrashed = Math.max(
-      0,
-      Number(legalAction.payload?.cardsTrashed ?? 0),
-    );
-    appendRunnerCounterRunStartDamage(
-      legalAction,
-      continuation.sourceDefinitionId,
-      continuation.counterType,
-      continuation.damageType,
-      currentDamage,
-      currentCardsTrashed,
-    );
-    delete state.pendingRunStartDamageContinuation;
-    return resolveRunnerTraceCounterRunStartEffects(
-      state,
-      legalAction,
-      continuation.counterEffectIndex,
-      continuation.nextCounterOrdinal,
-      {
-        damageResolved: true,
-        totalDamageAmount: continuation.totalDamageAmount + currentDamage,
-        totalCardsTrashed: continuation.totalCardsTrashed + currentCardsTrashed,
-      },
-    );
-  }
-
-  function resolveRunnerTraceCounterRunStartEffects(
-    state: GameState,
-    legalAction: LegalAction | undefined,
-    startEffectIndex: number,
-    startCounterOrdinal: number,
-    aggregate: {
-      damageResolved: boolean;
-      totalDamageAmount: number;
-      totalCardsTrashed: number;
-    },
-  ): boolean {
-    const counterEffects = runnerTraceCounterEffectDefinitions();
-    for (
-      let counterEffectIndex = startEffectIndex;
-      counterEffectIndex < counterEffects.length;
-      counterEffectIndex += 1
-    ) {
-      const counterEffect = counterEffects[counterEffectIndex]!;
-      if (!counterEffect.runStart) continue;
-      const counterCount = cardCounter(
-        state,
-        state.runner.identity,
-        counterEffect.counterType,
-      );
-      if (counterCount <= 0) continue;
-      const damageType =
-        counterEffect.runStart.damageType === "brain" ? "core" : "net";
-      const firstCounterOrdinal =
-        counterEffectIndex === startEffectIndex ? startCounterOrdinal : 0;
-      for (
-        let counterOrdinal = firstCounterOrdinal;
-        counterOrdinal < counterCount;
-        counterOrdinal += 1
-      ) {
-        if (!legalAction)
-          throw new Error("Run-Start-Damage benötigt eine LegalAction.");
-        const event = createDamageImminentEvent(state, {
-          damageId: `${state.run?.runId ?? state.stateVersion + 1}.${counterEffect.counterType}_counter_${counterOrdinal + 1}_start_damage`,
-          damageType,
-          amount: counterEffect.runStart.amountPerCounter,
-          source: `counter:${counterEffect.sourceDefinitionId}`,
-          randomSource: ["c", counterEffect.sourceDefinitionId],
-        });
-        legalAction.payload = {
-          ...(legalAction.payload ?? {}),
-          sourceDefinitionId: counterEffect.sourceDefinitionId,
-          counterType: counterEffect.counterType,
-          counterCount,
-          [`${counterEffect.counterType}CounterCount`]: counterCount,
-          damageSourceOrdinal: counterOrdinal + 1,
-          damageSourceCount: counterCount,
-        };
-        if (openDamageResolutionWindow(state, event, legalAction)) {
-          const runId = state.run?.runId;
-          if (!runId)
-            throw new Error("Run-Start-Damage hat keinen aktiven Run.");
-          state.pendingRunStartDamageContinuation = {
-            runId,
-            counterEffectIndex,
-            nextCounterOrdinal: counterOrdinal + 1,
-            counterCount,
-            sourceDefinitionId: counterEffect.sourceDefinitionId,
-            counterType: counterEffect.counterType,
-            damageType,
-            amountPerCounter: counterEffect.runStart.amountPerCounter,
-            totalDamageAmount: aggregate.totalDamageAmount,
-            totalCardsTrashed: aggregate.totalCardsTrashed,
-          };
-          return true;
-        }
-        const summary = resolveDamageImminentEvent(state, event);
-        aggregate.damageResolved = true;
-        aggregate.totalDamageAmount += summary.amount;
-        aggregate.totalCardsTrashed += summary.cardsTrashed;
-        setDamagePayload(legalAction, summary);
-        appendRunnerCounterRunStartDamage(
-          legalAction,
-          counterEffect.sourceDefinitionId,
-          counterEffect.counterType,
-          damageType,
-          summary.amount,
-          summary.cardsTrashed,
-        );
-        if (state.winner) return false;
-      }
-    }
-    if (legalAction && aggregate.damageResolved) {
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        damageResolved: true,
-        damageAmount: aggregate.totalDamageAmount,
-        cardsTrashed: aggregate.totalCardsTrashed,
-      };
-    }
-    return false;
   }
 
   function corpTraceCounterPoolSourceIds(state: GameState): CardInstanceId[] {

@@ -22,7 +22,7 @@ stehen noch aus.
 | Review A und Review B | Identische Prüffassung 1 auf `60358295c2` | Abgeschlossen | Acht Regel- und neun Architekturbefunde. Beide Instanzen halten LION-12 nach Anpassungen für startklar. |
 | Gemeinsame Auswertung | Beide Berichte und Gegenproben | Eingearbeitet | Planfassung 2 grenzt die erste Lieferung ab. Die Auswertung ist keine Abnahme des künftigen Codes. |
 | [LION-12a](#lion-12a--fehler-sichern) | Startauftrag für die erste Lieferung | Abgenommen | [Vorher-Nachweise](#nachweis-12a) auf `15b4a32f22`. |
-| [LION-12b](#lion-12b--rückkehr-und-belege-korrigieren) | 12a geprüft | Offen | Ein Empfänger für beide Einstiege, korrekte Paketbelege, Reaktionsfolge, Abbruch und Bindungsprüfung. |
+| [LION-12b](#lion-12b--rückkehr-und-belege-korrigieren) | 12a geprüft | Abgenommen | [Schadensfolge und Belege](#nachweis-12b). |
 | [LION-12c](#lion-12c--übergänge-nachweisen) | 12b geprüft | Offen | Persistenz, Rücknahme, Sichtschutz, Chronik und Kosten an den geänderten Übergängen. |
 | [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Offen | Unabhängige Abnahme allein für LION-12. Hier endet der Startauftrag. |
 | [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Zurückgestellt | Die konkrete Priorität von Ziehsteuer und Erstschaden ohne Marker untersuchen. |
@@ -78,6 +78,32 @@ Endauftrag, Stapel, Schadensnummer, Markerposition, Anzahl und weitere Effekte. 
   Sollproben rot für F1 (erste Wahl), F2 (2/2 am Pass) und F3 (2/1
   beim letzten Pass). Mischfall 439 und 467 meldete als Gesamtart Hirn.
   Nachprüfung abgeschlossen, kein offener Befund für 12a.
+
+### Nachweis 12b
+
+Ausgang `104b9dc79a`. Die drei roten Sollproben werden in
+[Schadensfällen](../../../tests/project-lion/marker-damage.test.ts) geprüft,
+ergänzt um [Verschachtelungen und beschädigte Kopien](../../../tests/project-lion/marker-nested.test.ts)
+und den zweiten regulären Run nach zwei Yank-Zugriffen. Der erste
+Präventionspass kann bloß einen weiteren Pass öffnen. Der Test wartet
+auf den tatsächlichen Abschluss. Die künstliche Gegenreihenfolge vertauscht
+nur den Eingang der Regel und stellt ihn vor der ersten Antwort zurück.
+Kein Korp-Angebot. Der alte Rückweg und alle vier Aufrufe sind aus
+Produktcode und Tests entfernt.
+
+Das unabhängige Review verlangte Nacharbeit. Betrag und Fenster, laufende
+Ziehzahl, Restkopien und tatsächlicher Run-Endauftrag sind jetzt unabhängig
+gebunden. Ein fehlendes Fenster darf keine Hauptaktion ermöglichen. Die
+Eingangsprüfung für andere Aktionen ist auf wartende Aufträge begrenzt.
+Aufschübe von 1049 erscheinen einzeln in Wirkungsreihenfolge mit der
+Markerquelle. Die statische Nachprüfung bestätigte die Änderungen und
+benannte noch einen Endauftrag ohne Quelle. Auch dieser wird abgewiesen.
+
+Nachprüfung mit 69 Markerfällen, 99 Engine-Fällen zu Stapel, Erstschaden,
+Choice-Auflösung, öffentlichen Belegen, Bezahltem Stresstest und Schlaghund,
+drei gezielten bisherigen Run-Fällen und dem ersten HTML-Fall für 342.
+Shared und Engine typgeprüft, Engine-Struktur, Choice-Zugriff und Paketgrenzen
+grün. Die vollständige Sprach- und Transportprüfung folgt in 12c.
 
 ## Grundlage und Nachweisgrenzen
 

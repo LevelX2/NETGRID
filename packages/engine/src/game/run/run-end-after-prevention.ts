@@ -6,6 +6,8 @@ export function queueRunEndAfterPrevention(
 ): void {
   if (!state.run || state.phase !== "run")
     throw Error("prevention_run_end_unbound");
+  const marker = state.executionStack?.[0];
+  if (marker?.kind === "run_start_damage") marker.endSource ??= sourceDefinitionId;
   state.run.endAfterPrevention ??= {
     runId: state.run.runId,
     sourceDefinitionId,
@@ -27,6 +29,7 @@ export function resumeRunEndAfterPrevention(
     return;
   }
   if (
+    state.run?.startDamage ||
     state.pendingChoice ||
     state.imminentEvent ||
     state.eventModificationWindow ||

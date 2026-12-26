@@ -1,3 +1,4 @@
+import {finishRunStart} from "../run/run-start-damage";
 import { damageExecutionBindingError } from "../damage/damage-execution-binding";
 import { resolveMaintenancePairStrainRepair } from "../play/corp-maintenance-pair-strain-repair";
 import { resolveCorpStartOverloadAdvance } from "../turn/corp-start-overload-advance";
@@ -373,8 +374,7 @@ const resolveRunnerRunStartOrder: ChoiceResolver = ({
     state,
     legalAction,
   );
-  if (!damageSuspended && !state.winner && state.run)
-    host.run.resumeRunStart(state, legalAction);
+  finishRunStart(state,damageSuspended,()=>host.run.resumeRunStart(state,legalAction));
 };
 
 const resolveTrashInstalledProgram: ChoiceResolver = ({

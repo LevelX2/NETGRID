@@ -2,7 +2,7 @@ import { appendResourceControlDrawReceipts } from "../corp/resource-control-draw
 import { advanceExecution } from "./advance-execution";
 import { MissingChoiceResolverError } from "./choice-validation";
 import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
-import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import type { LegalAction, PlayerAction } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 import { resumeTagDamageReactions } from "../damage/damage-core";
 import {
@@ -17,8 +17,7 @@ export function resolveReplacementChoiceAndResume(
 ): void {
   const state = host.state;
   host.replacement.resolveReplacementChoice(state, legalAction, playerAction);
-  if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
-  resumeRunStartDamageIfReady(host, state, legalAction);
+  resumeTagDamageBeforeContinuations(host, legalAction);
 }
 
 export function resolveEventModificationAndResume(
@@ -68,7 +67,6 @@ export function resolveEventModificationAndResume(
     state.pendingRunEndTrashContinuation
   )
     host.run.resumeRunEndTrashUsedBreakers(state, legalAction);
-  resumeRunStartDamageIfReady(host, state, legalAction);
 }
 
 export function resolveDamageReplacementAndResume(
@@ -82,8 +80,7 @@ export function resolveDamageReplacementAndResume(
     legalAction,
     playerAction,
   );
-  if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
-  resumeRunStartDamageIfReady(host, state, legalAction);
+  resumeTagDamageBeforeContinuations(host, legalAction);
 }
 
 function resumeTagDamageBeforeContinuations(
@@ -110,8 +107,7 @@ export function resumeDamageExecution(
     resumeFirstDamageRewards(state, legalAction);
   }
   advanceExecution(host, legalAction);
-  if (!rewards || state.pendingFirstDamageRewards || state.winner) return;
-  resumeRunStartDamageIfReady(host, state, legalAction);
+  if (!rewards || state.pendingFirstDamageRewards) return;
   if (state.winner || state.pendingChoice) return;
   if (rewards.resumeTurn === "runner_start")
     host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
@@ -120,24 +116,4 @@ export function resumeDamageExecution(
       throw new MissingChoiceResolverError("runner.end.damage_continuation");
     host.turn.resumeRunnerEndTurnAfterDamage(state, legalAction);
   }
-}
-
-function resumeRunStartDamageIfReady(
-  host: PendingChoiceResolutionHost,
-  state: GameState,
-  legalAction: LegalAction,
-): void {
-  if (
-    state.pendingChoice ||
-    state.eventModificationWindow ||
-    state.replacementWindow ||
-    !state.pendingRunStartDamageContinuation
-  )
-    return;
-  const suspended = host.run.resumeRunnerTraceCounterRunStartEffects(
-    state,
-    legalAction,
-  );
-  if (!suspended && !state.winner && state.run)
-    host.run.resumeRunStart(state, legalAction);
 }

@@ -229,6 +229,9 @@ export type GameState = {
   pendingFirstDamageRewards?: {
     turnSerial: number;
     damageId: string;
+    sourceOrder: CardInstanceId[];
+    answered: number;
+    drawing?: { sourceCardId: CardInstanceId; drawSequenceId?: number; drawnCount: number };
     /** A nested reward must retain its caller across offer, draw and reload. */
     returnTo: "standalone" | Exclude<ExecutionFrame["kind"], "first_damage_draw">;
     returnActiveSide: Side;
@@ -546,18 +549,6 @@ export type GameState = {
     damageAmount: number;
     stage: "select_hardware" | "trash_prevention";
     targetHardwareId?: CardInstanceId;
-  };
-  pendingRunStartDamageContinuation?: {
-    runId: RunId;
-    counterEffectIndex: number;
-    nextCounterOrdinal: number;
-    counterCount: number;
-    sourceDefinitionId: CardDefinitionId;
-    counterType: CounterType;
-    damageType: Extract<DamageType, "net" | "core">;
-    amountPerCounter: number;
-    totalDamageAmount: number;
-    totalCardsTrashed: number;
   };
   pendingCorpCreditGainReplacement?: {
     requestedAmount: number;

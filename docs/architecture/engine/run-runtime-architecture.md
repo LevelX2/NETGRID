@@ -621,3 +621,16 @@ Eventquelle kann bereits beim Spielen direkt aus dem Spiel entfernt werden.
 Der Ersatz beendet sämtliche Zugriffe einschließlich Root und Zusatzkarten;
 der normale Credit-Gain-Owner erzeugt die Credits. Verzicht und nicht passende
 oder erfolglose Runs erzeugen keinen Ersatzgewinn.
+
+## Marker beim Run-Beginn
+
+Nach den eigenen Quellen binden beide Einstiege in
+[run-start-damage](../../../packages/engine/src/game/run/run-start-damage.ts)
+die fälligen Typen und Anzahlen einmal in der gelieferten Reihenfolge.
+Die Registrierung gibt die heutige Eingabe vor. Über eine Korp-Wahl ist
+damit keine Regelentscheidung getroffen. Vor jedem nächsten Marker und
+vor der Annäherung enden die [gebundenen Reaktionen](execution-stack.md#run-beginn-und-erstschaden).
+Nur der reguläre Abschluss führt über `finishRunStart` zur Aufklärung
+und zum Fort. Bei `endAfterPrevention` desselben Runs warten noch die
+bereits verdienten Ziehungen. Dann übernimmt die vorhandene Run-Beendigung,
+ohne weitere Marker, Annäherung oder Zugriff. Spielende hat Vorrang.

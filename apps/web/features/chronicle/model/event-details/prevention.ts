@@ -347,12 +347,14 @@ export function preventionDetail(
         "damagePrevention",
         {
           prevented: n("preventedAmount")!,
-          final: known(n("damageAmount", "finalAmount")),
+          final: known(n("finalAmount", "damageAmount")),
         },
         undefined,
         "danger",
       ),
-      source,
+      d("damageProtectionDefinitionId") !== undefined
+        ? name(d("damageProtectionDefinitionId"))!
+        : source,
     );
 }
 
