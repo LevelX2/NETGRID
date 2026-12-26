@@ -69,6 +69,7 @@ jobs:
         with:
           path: control
           sparse-checkout: |
+            scripts/check-windows-release-asset-size.mjs
             scripts/release/update-manifest.mjs
             scripts/release/update-build-identity.mjs
           sparse-checkout-cone-mode: false
