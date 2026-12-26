@@ -375,7 +375,13 @@ export function compareCorpStrategies(
     if (observation) {
       observation.lines.push(observeLine(line));
       if (source !== s)
-        observation.heads.push({ ...observeHead(h), stage: "additional" });
+        observation.heads.push({
+          ...observeHead(
+            h,
+            alternate?.scoreVariant ? s.domain.scoreProjects : undefined,
+          ),
+          stage: "additional",
+        });
     }
     // The first eligible head still owns the command. Only another exact
     // funding contract for the same basic action can add an option.

@@ -2,6 +2,7 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import type { TurnRemainderSearchLine } from "./turn-remainder-search";
 import type { CorpStrategyProbe } from "./corp-strategy-probe";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 import type { observeCorpAdmission } from "./corp-resource-probe";
 import type { positionBoard, positionDelta } from "./corp-position-value";
 import type { observeIceInstall } from "./corp-installation-review";
@@ -78,8 +79,29 @@ export type ObservedCorpProbe = CorpStrategyProbe & {
   windowPairs?: CorpAgendaWindowPair[];
 };
 
-export function observeHead(h: TurnPlanningHeadCandidate) {
+export function observeHead(
+  h: TurnPlanningHeadCandidate,
+  beforeScoreTrial?: readonly CorpScoreProjectSignal[],
+) {
+  // A winning trial replaces the search receipt. Keep the assessment
+  // that led to the additional offer, including its original target.
+  const prior = beforeScoreTrial?.find(
+    (p) =>
+      p.projectId === h.rootPlanDedupeKey &&
+      p.actionIds?.includes(h.currentBinding.actionId),
+  );
   return {
+    ...(prior
+      ? {
+          beforeScoreTrial: {
+            project: prior.projectId,
+            agenda: prior.agendaInstanceId ?? null,
+            fort: prior.serverId ?? null,
+            feasible: prior.feasible,
+            disposition: prior.routeAssessment ?? null,
+          },
+        }
+      : {}),
     candidate: h.candidateId,
     action: h.currentBinding.actionId,
     root: h.rootPlanInstanceId,

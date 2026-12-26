@@ -2,6 +2,7 @@ import {
   explainPlanCompetition,
   matchesPlanPreview,
 } from "./corp-plan-comparison-explanation";
+import { explainScoreRoutes } from "./corp-score-routes";
 import { explainAgendaExposure } from "./corp-agenda-exposure";
 import { matchesExecutedHead } from "./corp-ice-competition";
 import { explainIceDestination } from "./corp-ice-destination-explanation";
@@ -640,6 +641,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
     if (w.domain && ((!c && !iceDestination) || !observation.admission))
       throw Error("corp_explanation:missing_search");
     const decision = c ? explainOptions(batch, w, c) : null;
+    const score = explainScoreRoutes(w, applied);
     const candidates = observation.heads.map((h) => {
       const option = decision?.options.find(
         (o) => o.binding.candidate === h.candidate,
@@ -650,6 +652,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       const rejected = c?.rejected.find((e) => e.candidate === h.candidate);
       return {
         ...h,
+        score: score.link(h, option?.binding),
         option: option?.index ?? null,
         into: merged?.into ?? null,
         outcome:
@@ -660,6 +663,12 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
               (option ? "presented" : "not_observed")),
       };
     });
+    if (
+      applied.selection === "direct" &&
+      w.comparison?.winner.root === "corp.score_agenda" &&
+      candidates.filter((h) => h.score?.executed).length !== 1
+    )
+      throw Error("corp_explanation:score_execution");
     if (
       !iceDestination &&
       (w.kind === "plan" || decision?.competition) &&
@@ -750,6 +759,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
           }
         : null,
       score: w.domain?.discovered ?? [],
+      scoreRoutes: score.routes,
       binding: w.domain?.binding ?? null,
       reviews:
         batch.positionReviews?.filter(
