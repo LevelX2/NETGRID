@@ -557,11 +557,6 @@ export type GameState = {
     totalDamageAmount: number;
     totalCardsTrashed: number;
   };
-  pendingDamageFollowup?: {
-    kind: "trash_corp_source";
-    sourceCardInstanceId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-  };
   pendingCorpCreditGainReplacement?: {
     requestedAmount: number;
     baseAmount: number;

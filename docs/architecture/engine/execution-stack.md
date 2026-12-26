@@ -86,3 +86,28 @@ verwendet wieder die ursprünglich bezahlte Aktion. Der
 gewählten Wirkung der Karte gebunden. Die Verarbeitung einer nachträglichen
 Tag-Vermeidung und die Reihenfolge weiterer Zugriffskarten behalten eigene
 Zuständigkeiten.
+
+## Schlaghund nach einem Treffer
+
+Der dritte Aufrufer [Schlaghund](../../../packages/engine/src/game/corp/special-damage-abilities.ts)
+wartet ausschließlich auf das Trashing der auslösenden Karte.
+`trash_damage_source` hält die Karte und Definition sowie Quelle und
+Versionsstand der bezahlten Aktion. Die Schadenskennung gehört zu dieser
+Aktivierung. Das ist bei einer verdeckten Reaktion nach Fleischschaden
+wichtig. Die Reaktion kennt die abgeworfene Menge und kann auch beim
+zweiten Schaden desselben Zuges auftreten. Sie identifiziert die
+auslösende Installation nicht.
+
+Nach der letzten offenen Antwort erhält die
+[Regel für die Quelle](../../../packages/engine/src/game/corp/damage-source-trash.ts)
+genau diese Karte zurück. Ein erfolgter Ersatz lässt das Trashing bestehen.
+Eine aus dem Spiel ausgeschiedene Quelle hat keinen Ersatz durch eine
+andere Kopie. Bei Spielende verfällt der Eintrag. Der Schadensbeleg gehört
+bereits der Schadensauflösung.
+
+Die Korp ist auch dann für das Trashing verantwortlich, wenn der Runner
+die letzte Antwort gegeben hat. Er erhält dafür keine Belohnung für das
+Trashen gegnerischer Karten. Für die spätere Bewegung der Quelle geht
+ein eigener öffentlicher `trash_source`-Beleg an beide Seiten. Bis dahin
+meldet die [Chronik](../../../apps/web/app/chronicle-schlaghund.test.ts)
+nur den Wurf und den jeweiligen Stand der Schadensentscheidung.

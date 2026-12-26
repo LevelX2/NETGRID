@@ -398,13 +398,27 @@ describe("pending choice resolution", () => {
       advancementCounters: 0,
       strengthModifier: 0,
     };
-    state.pendingDamageFollowup = {
-      kind: "trash_corp_source",
-      sourceCardInstanceId: sourceId,
+    state.stateVersion = 1;
+    state.pendingChoice!.stateVersion = 1;
+    state.executionStack = [{
+      kind: "trash_damage_source",
+      origin: { source: sourceId, expiresAtStateVersion: 0 },
+      sourceCardId: sourceId,
       sourceDefinitionId: 551,
+      damageId: "damage.0.551",
+    }];
+    state.imminentEvent = {
+      eventId: "damage_choice",
+      eventType: "damage",
+      source: { kind: "card", instanceId: sourceId, definitionId: 551 },
+      controller: "corp",
+      visibility: "hidden_info_barrier",
+      createdAtStateVersion: state.stateVersion,
+      payload: { damageId: "damage.0.551", damageType: "meat", amount: 10 },
     };
     const trashSource = vi.fn();
     const resolveDamageChoice = vi.fn((current: GameState) => {
+      delete current.imminentEvent;
       delete current.pendingChoice;
       delete current.eventModificationWindow;
     });
@@ -421,12 +435,13 @@ describe("pending choice resolution", () => {
       playerChoice("damage_choice"),
     );
 
-    expect(trashSource).toHaveBeenCalledWith(state, sourceId, legalAction);
-    expect(state.pendingDamageFollowup).toBeUndefined();
-    expect(legalAction.payload).toMatchObject({
+    expect(trashSource).toHaveBeenCalledWith(state, sourceId, legalAction, undefined, "corp_rule");
+    expect(state.executionStack).toBeUndefined();
+    expect(legalAction.resolvedEffects).toMatchObject([{
       sourceDefinitionId: 551,
-      selfTrashed: true,
-    });
+      kind: "trash_source",
+      side: "corp",
+    }]);
   });
 });
 

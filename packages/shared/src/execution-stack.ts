@@ -41,4 +41,9 @@ export type FirstDamageDrawFrame = {
 export type ExecutionFrame =
   | OnPlayDamageFrame
   | AccessDamageFrame
-  | FirstDamageDrawFrame;
+  | FirstDamageDrawFrame
+  // The damage owner publishes the result. Only the dependent trash waits.
+  | ({
+      kind: "trash_damage_source";
+      origin: Pick<LegalAction, "source" | "expiresAtStateVersion">;
+    } & Omit<DamageCaller, "step">);

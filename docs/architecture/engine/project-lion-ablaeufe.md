@@ -141,3 +141,39 @@ behält seine Phasen und die zugehörigen Eingaberechte.
    Abwurf in einer Kartenfolge. Jede weitere Umstellung braucht einen
    nachgewiesenen Vorteil und eigene Vergleichsfälle. Weder der Name
    noch die Zahl der Felder rechtfertigt eine Umstellung.
+
+## Umfang nach den Piloten
+
+Stand LION-10. Die [Pilotbilanz](project-lion-piloten.md) rechtfertigt
+den Stapel für eine weitere unterbrochene Schadensfolge. Beim
+[Schlaghund](../../../packages/engine/src/index-tests/mechanics/schlaghund-damage-return.test.ts)
+führten Ersatz und die eigenständige Reaktion nach Fleischschaden
+nachweisbar zu einem liegen gebliebenen Auftrag. Der
+[zusätzliche Rückweg](execution-stack.md#schlaghund-nach-einem-treffer)
+ersetzt die drei verteilten Aufrufe von `resumeDamageFollowupIfReady`.
+Er benötigt keinen weiteren Schadensbeleg und keine neue Spielerfrage.
+
+Der Abgleich der Feldnamen mit dem Ausgangsstand ergibt 47 von ehemals
+50 Feldern im `GameState`, darunter neun mit Suffix `Continuation`. Entfallen
+sind `pendingOnPlayDamageContinuation`, `pendingAccessEffectDamageContinuation`
+und `pendingDamageFollowup`. Bei `pendingFirstDamageRewards` liegt nur die
+unterbrochene Ziehung auf dem Stapel. Das Feld behält die Quellenliste
+und die Rückgabe des Zugrechts. Die drei Aufrufer und die Ziehung teilen
+sich `executionStack`. Die obige Tabelle beschreibt weiterhin den
+Ausgangsstand. Folgende Gruppen behalten im Arbeitszweig ihre Form.
+
+| Gruppe | Grund für die Begrenzung |
+| --- | --- |
+| 21 Listen, neun Phasen und ein Zähler | Gleichrangige Einträge, der Fortschritt eines Vorgangs und der bisherige Zählwert behalten ihre jeweilige Ordnung. Das gilt auch für das unveränderte Zugriffs- und Run-Modell. |
+| Ziehen und Abwerfen aus bezahlten Kartenfolgen | [Beide Rückwege](../../../packages/engine/src/game/card-implementation/resume-card-effect-draw.ts) haben bereits einen gemeinsamen Aufruf am Aktionsende. Die [Korp-Ziehung](../../../packages/engine/src/ability-engine/card-effect-draw-continuation.ts) führt die Fortsetzung an ihrer eigenen Ziehfolge. Beim Abwurf wird die Zahlungsbindung auch für die Antwort gebraucht. Eine Umstellung beider Felder allein spart keine verteilte Rückkehrentscheidung. |
+| Tags, Runner-Effektphasen und Korp-Zuwachs | Tatsächlicher Tag-Erhalt, Vermeidung, weitere Ziehungen, Verteilung und spätere Spielerwahl unterscheiden sich fachlich. Die Piloten verwenden ihre Ergebnisse. Bei TRAP wurde der Beleg für den Tag präzisiert. Der vorhandene Rückweg der Tag-Vermeidung bleibt eigenständig. |
+| Schaden beim Run-Start | Der [Zählerablauf](../../../packages/engine/src/game/engine-runtime-internal/damage-trace-runtime-hosts.ts) summiert mehrere Pakete und hat eigene Regeln für den anschließenden Run-Beginn. Eine Umstellung erfordert separate Belege für Paketgrenzen, Abbruch und Summen. Die Piloten belegen diese Fälle nicht. |
+| Aardvark, Trace-Folgen, Run-Ende, Korp-Hardware und Zerstörung als Kosten | Zielwahl, Überleben oder Wegfall der Quelle, erforderlicher Abschluss auch ohne Ziel und der Zeitpunkt des Run-Endes entscheiden über die Folge. Die Regeln unterscheiden sich von der Selbstzerstörung nach einem Treffer. |
+| Aufgedeckte Installation, Programmtausch und Multicompile | Installation, Speicher, Zahlungen und aufeinanderfolgende Einträge besitzen eigene Entscheidungspunkte. Die Umstellung einer einzelnen Rückgabe würde die zugehörigen Ablaufdaten nicht ablösen. |
+
+Eine weitere Umstellung lohnt sich bei einem belegten verlorenen oder
+doppelten Rückweg oder wenn mehrere verteilte Entscheidungen tatsächlich
+durch dieselbe Rückgabe entfallen. Dann sind die konkreten Fortsetzungen,
+Gegenbeispiele, Belege zum Abbruch und der Aufwand des neuen Eintrags
+maßgeblich. Eine fehlerfreie Funktion aller übrigen Mechaniken wurde
+hier nicht untersucht.
