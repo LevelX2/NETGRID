@@ -24,6 +24,7 @@ export type AccessAttack = {
   route: RunStart;
   cost: number;
   pointExposure: number;
+  consumed: readonly string[];
 };
 
 // Quote protection once per physical entry, including an empty server
@@ -128,6 +129,7 @@ export function boundAgendaAccess(
   let exposure = 0;
   let visited = 0;
   const spent = new Set<number>();
+  const unavailable = new Set<string>();
   const piles = new Map<
     string,
     { count: number; maximum: number; exposure: number }
@@ -143,9 +145,10 @@ export function boundAgendaAccess(
     maximum = Math.max(maximum, points);
     exposure = Math.max(exposure, conditional);
     for (let i = index; i < attacks.length; i++) {
-      const { route, cost, pointExposure } = attacks[i]!;
+      const { route, cost, pointExposure, consumed } = attacks[i]!;
       const { access, overload, cumulative } = route;
       if (route.clicks > slots || cost > credits) continue;
+      if (consumed.some((id) => unavailable.has(id))) continue;
       if (
         overload &&
         (route.repairAfterClicks !== undefined) !==
@@ -171,6 +174,7 @@ export function boundAgendaAccess(
       piles.set(access, { count, maximum: gain, exposure: expected });
       const firstUse = overload && !spent.has(overload.slot);
       if (firstUse) spent.add(overload.slot);
+      for (const id of consumed) unavailable.add(id);
       if (
         !visit(
           // A first use can unlock a paid route to an earlier pile.
@@ -183,6 +187,7 @@ export function boundAgendaAccess(
       )
         return false;
       if (firstUse) spent.delete(overload.slot);
+      for (const id of consumed) unavailable.delete(id);
       if (previous) piles.set(access, previous);
       else piles.delete(access);
     }

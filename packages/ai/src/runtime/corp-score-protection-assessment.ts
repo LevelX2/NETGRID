@@ -97,6 +97,18 @@ export type KnownCorpScoreProtectionAssessment =
       spentBreakerIds?: readonly string[];
     }>;
 
+// Private to one public board evaluation. The same funded protection
+// can be breached along different paths. Preserve their actual bills
+// when a disposable breaker makes those paths non-interchangeable.
+export type CorpAccessPathLedger = WeakMap<
+  KnownCorpScoreProtectionAssessment,
+  readonly {
+    probability: ExactProbability;
+    remaining: number;
+    consumed: readonly string[];
+  }[] | "probability_overflow"
+>;
+
 export type UnknownCorpScoreProtectionAssessment =
   CorpScoreProtectionAssessmentBase &
     Readonly<{
@@ -484,6 +496,7 @@ export const UNQUOTED_IN_RUN_INSTALL =
  */
 export function assessCorpScoreProtection(
   input: CorpScoreProtectionAssessmentInput,
+  paths?: CorpAccessPathLedger,
 ): CorpScoreProtectionAssessment {
   if ((input.runnerPublicPreparedBreakers?.length ?? 0) > 0) {
     return assessCorpScoreProtectionWithPublicHeapBreakers(input);
@@ -662,6 +675,12 @@ export function assessCorpScoreProtection(
     : runnerRunPathCreditBudgetWithVisiblePools(input.runnerCredits, runnerRig, {
         creditPoolHorizon: input.runnerCreditPoolHorizon ?? "current",
       });
+  const strengthStock = input.runnerCreditPoolHorizon === "depleted"
+    ? []
+    : runnerRig
+        .map(visibleEncounterStrengthStock)
+        .filter((stock) => stock?.available)
+        .map((stock) => stock!.sourceId);
   let states: AccessPathState[] = [
     {
       actionsLost: 0,
@@ -685,12 +704,7 @@ export function assessCorpScoreProtection(
       ),
       randomBreaks: [],
       nextEncounterCannotBreak: false,
-      remainingStrengthStock: input.runnerCreditPoolHorizon === "depleted"
-        ? []
-        : runnerRig
-            .map(visibleEncounterStrengthStock)
-            .filter((stock) => stock?.available)
-            .map((stock) => stock!.sourceId),
+      remainingStrengthStock: strengthStock,
     },
   ];
 
@@ -857,7 +871,7 @@ export function assessCorpScoreProtection(
     bestPath.randomBreaks,
   );
 
-  return {
+  const result: KnownCorpScoreProtectionAssessment = {
     knowledge: "known",
     runnerAccessSuccessProbability: accessProbability,
     maximumRunnerAccessSuccessProbability: exactThreshold,
@@ -884,6 +898,32 @@ export function assessCorpScoreProtection(
       `protectsScore:${protectsScore}`,
     ],
   };
+  if (paths && states.some((s) =>
+    s.spentBreakerIds.length ||
+    s.remainingStrengthStock.length < strengthStock.length
+  )) {
+    const charges = [];
+    for (const state of states) {
+      const probability = exactProbabilityFromRational(
+        multiplyRational(state.probability, passProbability),
+      );
+      if (!probability) {
+        paths.set(result, "probability_overflow");
+        return result;
+      }
+      if (!probability.numerator) continue;
+      charges.push({
+        probability,
+        remaining: state.creditBudget.traceEligibleCredits,
+        consumed: [
+          ...state.spentBreakerIds,
+          ...strengthStock.filter((id) => !state.remainingStrengthStock.includes(id)),
+        ],
+      });
+    }
+    paths.set(result, charges);
+  }
+  return result;
 }
 
 function readSupportedIce(
