@@ -14,7 +14,7 @@ sudo apt-get update -qq
 sudo apt-get install -qq --no-install-recommends qemu-system-x86 seabios > host-packages.log
 docker run --name guest --env DEBIAN_FRONTEND=noninteractive --env "KERNEL=$kernel" "$DISTRO" bash -ec '
  apt-get -qq update
- apt-get -qq install --no-install-recommends systemd-sysv ca-certificates nginx openssl python3-pexpect iproute2 procps libatomic1 libstdc++6 util-linux adduser kmod initramfs-tools zstd "$KERNEL" > /root/provision.log
+ apt-get -qq install --no-install-recommends systemd-sysv dbus ca-certificates nginx openssl python3-pexpect iproute2 procps libatomic1 libstdc++6 util-linux adduser kmod initramfs-tools zstd "$KERNEL" > /root/provision.log
  echo MODULES=most > /etc/initramfs-tools/conf.d/pilot
  echo RESUME=none >> /etc/initramfs-tools/conf.d/pilot
  update-initramfs -u -k all
@@ -63,12 +63,12 @@ for boot in 1 2; do
     sleep 2
   done
   if ! grep -q PILOT_SYSTEMD "boot-$boot.log"; then
-    tail -180 "boot-$boot.log"
+    cat "boot-$boot.log"
     echo "No systemd pilot within three minutes"
     exit 1
   fi
   if ! wait "$instance"; then tail -100 "boot-$boot.log"; exit 1; fi
-  tail -180 "boot-$boot.log"
+  cat "boot-$boot.log"
   grep -q "PILOT_BOOT_OK $boot" "boot-$boot.log"
 done
 fi

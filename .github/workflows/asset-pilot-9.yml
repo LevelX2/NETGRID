@@ -56,3 +56,56 @@ jobs:
         timeout-minutes: 8
       - name: Boot the isolated guest twice
         run: bash .github/asset-pilot-9/vm.sh boot
+  upgrade:
+    if: github.repository == 'LevelX2/NETGRID'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: ['ubuntu:24.04']
+    env:
+      MODE: tar
+      DISTRO: ${{ matrix.distro }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/asset-pilot-9
+            scripts/linux
+            scripts/release
+            scripts/lib
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: netgrid-update-{linux-x64-tar.gz,development}
+          run-id: 51875778536
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/input
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: netgrid-update-{linux-x64-tar.gz,development}
+          run-id: 51683400452
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/previous
+          merge-multiple: true
+      - name: Validate both signed releases and Node
+        env:
+          PUBLIC_PEM: ${{ vars.NETGRID_UPDATE_PUBLIC_KEY_PEM }}
+        run: |
+          node .github/asset-pilot-9/verify.mjs "$RUNNER_TEMP/previous" 12954
+          bash .github/asset-pilot-9/build.sh
+      - name: Provision distribution and kernel
+        run: bash .github/asset-pilot-9/vm.sh provision
+        timeout-minutes: 10
+      - name: Bind guest input and indexed archive
+        env:
+          PUBLIC_PEM: ${{ vars.NETGRID_UPDATE_PUBLIC_KEY_PEM }}
+        run: bash .github/asset-pilot-9/vm.sh input
+        timeout-minutes: 8
+      - name: Boot the isolated guest twice
+        run: bash .github/asset-pilot-9/vm.sh boot

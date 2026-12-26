@@ -4,7 +4,7 @@ node=/usr/lib/netgrid-server/node
 if test "$boot" = 1; then
   certificate pilot.example
   export DEBIAN_FRONTEND=noninteractive
-  apt install -y --no-download ./*.deb
+  apt install -y -o Dpkg::Use-Pty=0 -o quiet=1 /pilot/*.deb
   for unit in netgrid-package-{server,web}; do
     test "$(systemctl is-active "$unit")" = inactive
     test "$(systemctl is-enabled "$unit")" = disabled
