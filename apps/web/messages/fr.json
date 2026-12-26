@@ -3675,6 +3675,13 @@
     },
     "trace": {
       "linkSourcePaid": "Le Runner a payé {price} pour son enchère.",
+      "corpZeroBid": "La Corpo a misé 0 crédit.",
+      "corpPaid": "La Corpo a payé {price} pour son enchère.",
+      "corpPending": "La Corpo choisit comment payer son enchère de {amount, plural, one {# crédit} other {# crédits}}.",
+      "corpHiddenChoice": "La Corpo a fait un choix secret pour la traque.",
+      "corpTemporary": "{amount, plural, one {# crédit temporaire} other {# crédits temporaires}} de {source} ({left})",
+      "corpRecurring": "{amount} sur les crédits récurrents de traque",
+      "corpFort": "{amount} de la réserve de traque de {fort} ({left})",
       "linkZeroBid": "Le Runner a misé {price}.",
       "linkSplit": "{amount, plural, one {# crédit} other {# crédits}} ({sources})",
       "linkPool": "{amount, plural, one {# crédit} other {# crédits}} de la réserve de crédits",

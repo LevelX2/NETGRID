@@ -48,6 +48,7 @@ import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
 import { actionUseFromPayload } from "./action-use";
 import { chronicleEventDetail } from "./event-detail";
 import { chronicleEventSupplement } from "./event-supplements";
+import { corpTracePaymentChronicle } from "./corp-trace-payment";
 import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
 
@@ -1083,6 +1084,15 @@ export function formatSemanticChronicleEvent(
       !countertrace.title
         ? tracePayment.text
         : `${result.title} ${tracePayment.text}`;
+  const corpPayment = corpTracePaymentChronicle(
+    event,
+    context.cardPresentationsById,
+    translate,
+  );
+  if (corpPayment)
+    result.title = payload.traceStep === "corp_bid"
+      ? corpPayment
+      : `${result.title} ${corpPayment}`;
   const supplemented = chronicleEventSupplement(
     event,
     result,

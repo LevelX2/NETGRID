@@ -3675,6 +3675,13 @@
     },
     "trace": {
       "linkSourcePaid": "The Runner paid {price} for their bid.",
+      "corpZeroBid": "The Corp bid 0 credits.",
+      "corpPaid": "The Corp paid {price} for its bid.",
+      "corpPending": "The Corp is choosing how to pay its bid of {amount, plural, one {# credit} other {# credits}}.",
+      "corpHiddenChoice": "The Corp made a hidden choice for the trace.",
+      "corpTemporary": "{amount, plural, one {# temporary credit} other {# temporary credits}} from {source} ({left})",
+      "corpRecurring": "{amount} from recurring trace credits",
+      "corpFort": "{amount} from the trace reserve at {fort} ({left})",
       "linkZeroBid": "The Runner bid {price}.",
       "linkSplit": "{amount, plural, one {# credit} other {# credits}} ({sources})",
       "linkPool": "{amount, plural, one {# credit} other {# credits}} from the credit pool",

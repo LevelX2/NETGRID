@@ -205,6 +205,8 @@ export function shouldSuppressChronicleEventItem(
     (isCardDefinitionId(payload.traceLinkPaymentSourceDefinitionId) &&
       (payload.traceLinkPaymentChoiceOpened === true ||
         typeof payload.traceLinkPaymentAmount === "number")) ||
+    payload.corpTracePaymentChoiceOpened === true ||
+    payload.corpCreditBid !== undefined ||
     payload.traceLinkCreditPayments !== undefined ||
     ((payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link") &&
       typeof payload.runnerCreditsSpent === "number") ||

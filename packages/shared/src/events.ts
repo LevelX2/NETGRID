@@ -311,6 +311,14 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   traceSourceRunId?: RunId;
   traceSourceCardInstanceId?: CardInstanceId;
   traceSourceSubroutineIndex?: number;
+  /** Trace-window grant spent from the Corp credit pool, before returns. */
+  traceGrantCreditsSpent?: number;
+  traceGrantCreditsRemaining?: number;
+  traceGrantPaymentSourceDefinitionId?: CardDefinitionId;
+  /** Separate ICE encounter reserve, never part of the Corp credit pool. */
+  temporaryTraceCreditsSpent?: number;
+  temporaryTraceCreditsRemaining?: number;
+  encounterPaymentSourceDefinitionId?: CardDefinitionId;
   /** Settled runner link sources, including declined contributions. */
   traceLinkCreditPayments?: Array<{
     sourceCardInstanceId: CardInstanceId;

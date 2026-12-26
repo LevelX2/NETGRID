@@ -270,7 +270,7 @@ describe("trace payment pools", () => {
     ]);
 
     const receipt = payCorpTraceBidQuote(deps, state, trace, quote);
-    const payload = corpTracePaymentPublicPayload(trace, quote, receipt);
+    const payload = corpTracePaymentPublicPayload(quote, receipt);
 
     expect(receipt).toMatchObject({
       fortTraceBitPoolSpent: 2,

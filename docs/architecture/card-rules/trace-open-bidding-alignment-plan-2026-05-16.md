@@ -358,6 +358,25 @@ ist davon ausgenommen. Nach Reveal zeigt die UI die offengelegten
 Zahlungsbeträge, Modifier, finalen Stärken und das Ergebnis. Rationale
 AI-Zielwerte und Gewichtungen bleiben privat.
 
+## Zahlungsbelege der Korp
+
+`corpTracePaymentChoiceOpened` eröffnet die öffentliche Auswahl in Modern Open.
+Erst `corpCreditBid` markiert die Zahlung einschließlich Nullgebot. In beiden
+Blind-Profilen erscheinen die Belege erst mit der Aufdeckung. Die Gebote beim
+späteren Stärkenvergleich lösen keine weitere Buchung aus.
+
+Der gewöhnliche Poolanteil ist `corpCreditBid`. Hinzu kommen für den
+tatsächlichen Poolabgang die im Pool liegenden `traceGrantCreditsSpent` mit
+`traceGrantPaymentSourceDefinitionId` und `traceGrantCreditsRemaining`.
+Die separate ICE-Reserve führt `temporaryTraceCreditsSpent` mit
+`encounterPaymentSourceDefinitionId` und `temporaryTraceCreditsRemaining`.
+Jeder Rest gilt unmittelbar nach der Zahlung. Eine Rückgabe ungenutzter
+Mittel am Trace-Ende hat mit `temporaryTraceCreditsReturned` und
+`temporaryTraceCreditsSourceDefinitionId` einen eigenen Beleg, auch bei
+gleichzeitiger Aufdeckung. Fort-Guthaben, wiederkehrende Mittel und Tracker
+zählen jeweils einmal zum Gebot. Der Tracker erhöht zugleich das Limit,
+ohne dafür eine zweite Zahlung zu erzeugen.
+
 ## Technische Anker
 
 - Profil- und Replaytypen: `packages/shared/src/index.ts`

@@ -26,7 +26,10 @@ export function publicChronicleCardDefinitionIds(
     event.publicPayload.creditGainReplacement?.resolved?.redirectedCredits === 0
   )
     ids.add(INVESTMENT_FIRM_ID);
-  if (typeof event.publicPayload.hackerTrackerCountersAdded === "number")
+  if (
+    typeof event.publicPayload.hackerTrackerCountersAdded === "number" ||
+    typeof event.publicPayload.hackerTrackerCountersSpent === "number"
+  )
     ids.add(HACKER_TRACKER_CENTRAL_ID);
   for (const source of maintenancePaymentParts(event.publicPayload)?.sources ??
     [])

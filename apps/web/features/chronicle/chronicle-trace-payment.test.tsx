@@ -1,7 +1,6 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
+import { tracePanel } from "./trace-payment.test-support";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
-import { renderToStaticMarkup } from "react-dom/server";
-import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   amount,
@@ -19,15 +18,9 @@ import {
   installRunnerProgramForTest,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import * as spike from "../../../../tests/chrysalid-matrix/selective-power-spike/fixture";
-import { ChroniclePanel } from "./ChroniclePanel";
 import { runnerLinkPayment } from "./model/trace-link-payment-chronicle";
-import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
-import { accessibleCreditText } from "../../test-utils/markup";
-import de from "../../messages/de.json";
-import en from "../../messages/en.json";
-import fr from "../../messages/fr.json";
 
-const messages = { de, en, fr };
+const panel = tracePanel(listPublicCardViews());
 const spoken = {
   de: {
     bid: "Der Runner bezahlt für sein Gebot 3 Credits",
@@ -60,7 +53,6 @@ const spoken = {
     link: "1 crédit de la réserve de crédits",
   },
 };
-const cards = listPublicCardViews();
 it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
   "shows exactly the settled amounts with two link sources in %s",
   (profile) => {
@@ -169,43 +161,6 @@ it("separates pool-only bids, zero bids, and the next paid link ability", () => 
     }
   }
 });
-function panel(locale: keyof typeof messages, side: "corp" | "runner") {
-  const name = (id: number) => {
-    const c = cards.find((card) => card.cardDefinitionId === id)!;
-    return c.localizations?.[locale]?.title ?? c.title;
-  };
-  return {
-    name,
-    render: (
-      events: ReturnType<typeof getPlayerView>["publicEvents"],
-      detailMode: "simple" | "medium" | "full" = "simple",
-    ) =>
-      accessibleCreditText(
-        renderToStaticMarkup(
-          <IntlProvider
-            locale={locale}
-            messages={messages[locale]}
-            timeZone="UTC"
-          >
-            <ChroniclePanel
-              events={events}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={Object.fromEntries(
-                events
-                  .flatMap(publicChronicleCardDefinitionIds)
-                  .map((id) => [id, { title: name(id) }]),
-              )}
-              displayMode="text-card"
-              detailMode={detailMode}
-              cardLanguage="en"
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        ),
-      ),
-  };
-}
 
 it("rejects contradictory link receipts and ignores unrelated spending (controlled payloads)", () => {
   const f = fixture(2);
@@ -431,7 +386,9 @@ it.each([72, 440, 458, 461])(
     for (const [index] of f.sources.entries())
       state = amount(state, index === 0 ? 1 : 0);
     if (ice === 72)
-      expect(state.pendingChoice?.source).toBe("v120.event_modification.prevent");
+      expect(state.pendingChoice?.source).toBe(
+        "v120.event_modification.prevent",
+      );
     const index = ice === 458 ? 1 : 0;
     const final =
       ice === 461 ? state : select(state, state.pendingChoice!.options[0]!.id);

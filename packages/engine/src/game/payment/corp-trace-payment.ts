@@ -47,9 +47,15 @@ export type CorpTraceSpecializedPaymentSource = {
 
 export type CorpTracePaymentQuote = TraceCorpBidPaymentCommitment;
 
+type TemporaryTraceDebit = {
+  sourceDefinitionId: CardDefinitionId;
+  amount: number;
+  remaining: number;
+};
+
 export type CorpTracePaymentReceipt = {
-  temporaryTraceCreditsSpent: number;
-  temporaryTraceCreditsRemaining?: number;
+  grant?: TemporaryTraceDebit;
+  encounter?: TemporaryTraceDebit;
   fortTraceBitPoolSpent: number;
   fortTraceBitPoolRemaining?: number;
   fortTraceBitPoolServerId?: Exclude<ServerId, "new_remote">;
@@ -753,22 +759,37 @@ function payValidatedCorpTraceBidQuote(
     throw new Error("Korp-Trace-Counter-Pool hat nicht genug Counter.");
 
   const receipt: CorpTracePaymentReceipt = {
-    temporaryTraceCreditsSpent,
     fortTraceBitPoolSpent,
     corpCreditsSpent: validQuote.normalCreditsToPay,
     corpTraceBitsSpent,
     corpTraceCountersSpent,
   };
-  if (temporaryTraceCreditsSpent > 0) {
-    receipt.temporaryTraceCreditsRemaining =
-      validatedTracePaymentPoolAmount(
-        trace.corpTemporaryTraceCredits?.remaining ?? 0,
+  // A trace grant is part of the Corp pool. Encounter credits are not.
+  // Snapshot each debit before the trace can return its unused grant.
+  if (implementationTemporaryTraceCreditsSpent > 0) {
+    if (!trace.corpTemporaryTraceCredits)
+      throw Error("trace_grant_payment_source_missing");
+    receipt.grant = {
+      sourceDefinitionId: trace.corpTemporaryTraceCredits.sourceDefinitionId,
+      amount: implementationTemporaryTraceCreditsSpent,
+      remaining: validatedTracePaymentPoolAmount(
+        trace.corpTemporaryTraceCredits.remaining,
         "temporary_trace_credit",
-      ) +
-      validatedTracePaymentPoolAmount(
-        state.run?.encounterTemporaryTraceCredits?.remaining ?? 0,
+      ),
+    };
+  }
+  if (encounterTemporaryTraceCreditsSpent > 0) {
+    if (!state.run?.encounterTemporaryTraceCredits)
+      throw Error("trace_encounter_payment_source_missing");
+    receipt.encounter = {
+      sourceDefinitionId:
+        state.run.encounterTemporaryTraceCredits.sourceDefinitionId,
+      amount: encounterTemporaryTraceCreditsSpent,
+      remaining: validatedTracePaymentPoolAmount(
+        state.run.encounterTemporaryTraceCredits.remaining,
         "encounter_temporary_trace_credit",
-      );
+      ),
+    };
   }
   if (fortTraceBitPoolSpent > 0 && trace.fortTraceBitPoolSourceCardInstanceId) {
     receipt.fortTraceBitPoolRemaining = deps.cardCounter(
@@ -784,20 +805,24 @@ function payValidatedCorpTraceBidQuote(
 }
 
 export function corpTracePaymentPublicPayload(
-  trace: TraceState,
   quote: CorpTracePaymentQuote,
   receipt: CorpTracePaymentReceipt,
 ): NonNullable<LegalAction["payload"]> {
   return {
     corpBid: quote.bid,
-    ...(receipt.temporaryTraceCreditsSpent > 0
+    ...(receipt.grant
       ? {
-          temporaryTraceCreditsSpent: receipt.temporaryTraceCreditsSpent,
-          temporaryTraceCreditsRemaining:
-            receipt.temporaryTraceCreditsRemaining ?? 0,
-          temporaryTraceCreditsSourceDefinitionId:
-            trace.corpTemporaryTraceCredits?.sourceDefinitionId ??
-            trace.encounterTemporaryTraceCreditSourceDefinitionId,
+          traceGrantCreditsSpent: receipt.grant.amount,
+          traceGrantCreditsRemaining: receipt.grant.remaining,
+          traceGrantPaymentSourceDefinitionId: receipt.grant.sourceDefinitionId,
+        }
+      : {}),
+    ...(receipt.encounter
+      ? {
+          temporaryTraceCreditsSpent: receipt.encounter.amount,
+          temporaryTraceCreditsRemaining: receipt.encounter.remaining,
+          encounterPaymentSourceDefinitionId:
+            receipt.encounter.sourceDefinitionId,
         }
       : {}),
     corpCreditBid: receipt.corpCreditsSpent,

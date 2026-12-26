@@ -3675,6 +3675,13 @@
     },
     "trace": {
       "linkSourcePaid": "Der Runner bezahlt für sein Gebot {price}.",
+      "corpZeroBid": "Die Korp bietet 0 Credits.",
+      "corpPaid": "Die Korp bezahlt für ihr Gebot {price}.",
+      "corpPending": "Die Korp wählt die Zahlungsquellen für ihr Gebot von {amount, plural, one {# Credit} other {# Credits}}.",
+      "corpHiddenChoice": "Die Korp hat eine verdeckte Auswahl für den Trace getroffen.",
+      "corpTemporary": "{amount, plural, one {# temporärer Credit} other {# temporäre Credits}} von {source} ({left})",
+      "corpRecurring": "{amount} aus wiederkehrendem Trace-Guthaben",
+      "corpFort": "{amount} aus dem Trace-Guthaben von {fort} ({left})",
       "linkZeroBid": "Der Runner bietet {price}.",
       "linkSplit": "{amount, plural, one {# Credit} other {# Credits}} ({sources})",
       "linkPool": "{amount, plural, one {# Credit} other {# Credits}} aus dem Creditpool",
