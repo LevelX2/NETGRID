@@ -79,6 +79,11 @@ Verträge direkt.
   mit seiner eigenen Bindung im aktuellen Zustand und PlayerView. So bleibt
   etwa vollständig verhinderter TRAP-Schaden seinem Damage-Ereignis
   zugeordnet, auch wenn anschließend die Tag-Vermeidung offen ist.
+  Der [Zugriff](access-runtime-architecture.md) wartet auf demselben
+  [Stapel](execution-stack.md) wie eine bezahlte On-Play-Folge. Ein
+  Ersatz führt zu einem Ersatzbeleg. Bei vollständiger Prävention beträgt
+  der tatsächliche Schaden null. Beide Ergebnisse lassen zugehörige
+  Folgeeffekte zu, solange die Partie weiterläuft.
 - Direkte Tag-Erhöhungen bleiben ausschließlich in den finalen Tag- und
   Replacement-Resolvern. Der ausführbare Boundary-Test schützt diese Autorität.
 - Hidden Runner Resources werden erst über den gemeinsamen Reveal-Payload

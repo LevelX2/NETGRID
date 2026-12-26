@@ -539,7 +539,8 @@ export function recordPendingTagReceipt(
     !pending ||
     !(
       (pending.kind === "successful_run_tag_credit" && pending.tagSource === source) ||
-      (pending.kind === "successful_run_tag_toll" && String(pending.sourceDefinitionId) === source)
+      ((pending.kind === "successful_run_tag_toll" || pending.kind === "access_effect") &&
+        String(pending.sourceDefinitionId) === source)
     )
   )
     return;

@@ -532,15 +532,6 @@ export type GameState = {
         decidedSources: CardInstanceId[];
         completeCurrentAccess: boolean;
       };
-  pendingAccessEffectDamageContinuation?: {
-    sourceCardId: CardInstanceId;
-    effectIndex: number;
-    damageStepIndex: number;
-    nextStepIndex: number;
-    /** Damage was published before a post-damage reaction suspended the steps. */
-    damageResolved?: true;
-    accessZone: "installed" | "hq" | "rd" | "archives";
-  };
   pendingTraceProgramTrashContinuation?: {
     traceId: TraceId;
     traceStep: "start_reaction" | "runner_bid" | "post_bid_link";
