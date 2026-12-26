@@ -281,6 +281,7 @@ function damageProbe(
   const copy = structuredClone(pause);
   edit(copy);
   const errors = validateGameState(copy).errors;
+  if (/^D[12]/.test(name)) assert.ok(errors.length, name);
   const before = hashState(copy),
     random = copy.randomCounter;
   let next: GameState;
@@ -292,6 +293,7 @@ function damageProbe(
     console.log("copy", name, errors, "reject", String(e).slice(0, 100));
     return;
   }
+  assert(!/^D[12]/.test(name), name);
   const replay = replayEvents(
     initial,
     next.eventLog.slice(initial.eventLog.length),
@@ -614,6 +616,11 @@ for (const n of [1, 2]) {
       pause.randomCounter,
       pause.cardInstances[hit]!.definitionId,
     );
+    assert.equal(pause.pendingRunnerSale, undefined);
+    const missing = structuredClone(pause);
+    delete missing.pendingRunnerOwnDepartureDamage;
+    assert.ok(validateGameState(missing).errors.includes("runner_departure_progress_invalid"));
+    assert.throws(() => answer(missing, "draw"), /runner_departure_progress_invalid/);
     const queue = pause.pendingRunnerOwnDepartureDamage!;
     assert.deepEqual(
       queue.map((row) => row.nextPacket),

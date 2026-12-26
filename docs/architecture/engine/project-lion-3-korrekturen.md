@@ -1,6 +1,6 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Bis LION-24 abgenommen**
+**Planfassung 1 · Bis LION-25 abgenommen**
 
 ## Auftrag und Reihenfolge
 
@@ -16,7 +16,7 @@ Stapeltiefe, keine neue KI-Strategie, keine Datenmigration oder neue Karte.
 | --- | --- | --- | --- | --- |
 | [LION-23](#lion-23) | Fällige Niederlage und Rückzahlung bei 312 und 380 | Sofort eigenständig prüfbar | Klein bis mittel | Abgenommen |
 | [LION-24](#lion-24) | Reihenfolge, Erlös und Schadensbelege bei Abgängen | Verkauf aus 23 als Kontrollfall | Mittel | Abgenommen |
-| [LION-25](#lion-25) | Ladewege und tatsächlichen Fortschritt der Abgangsfolge absichern | Reihenfolge aus 24 | Mittel, abhängig vom verfügbaren Nachweis | Geplant |
+| [LION-25](#lion-25) | Ladewege und tatsächlichen Fortschritt der Abgangsfolge absichern | Reihenfolge aus 24 | Mittel, abhängig vom verfügbaren Nachweis | Abgenommen |
 | [LION-26](#lion-26) | Falsche Zug- und Phasenrückkehr verhindern | Prüfmethode aus 25, fachlich unabhängig von 24 | Klein bis mittel | Geplant |
 | [LION-27](#lion-27) | Erträge am Run-Ende an Quelle und Betrag binden | Prüfmethode aus 25, fachlich unabhängig von 26 | Mittel | Geplant |
 | [LION-28](#lion-28) | Unabhängige Gesamtabnahme aller Befunde | 23 bis 27 | Klein bei vollständigen Einzelnachweisen | Geplant |
@@ -267,6 +267,31 @@ Bestanden sind 16 Verkaufsfälle, der Detektei-Fall, 22 KI-Bindungsfälle,
 vier neue Verkaufsproben, Wiederöffnung D2, sieben Chronikfälle und
 Typprüfung von 26 Dateien. Neun Messreihen und alle vier Detektei-Läufe
 stimmen mit dem Replay überein. LION-25 prüft auch entfernte Restaufträge.
+
+### Abnahme LION-25
+
+Vor dem Patch scheiterten die vier neuen SQLite-Gegenproben. Die
+Versionsprüfung allein ließ beschädigte Daten durch. Die Referenz ist
+das unveränderte Journal, kein aus der Restliste berechnetes Soll.
+
+| Kopie | Import und direkte Antwort | Aktueller SQLite-Stand | Undo-Stand |
+| --- | --- | --- | --- |
+| D1/D2, Index oder Liste verändert | Private Fortschrittsbindung vor Wirkung | Laden, Reconnect und Aktionsladen lehnen D2 ab | Vollständiges Laden lehnt D2 ab |
+| T mit fremdem Zugende, M7 mit fremder Phase | LION-26 | Alle drei lehnen ab | Vollständiges Laden lehnt ab |
+| P mit erhöhtem Betrag | LION-27 | Alle drei lehnen ab | Vollständiges Laden lehnt ab |
+
+Nur vollständiges Laden liest die Undo-Stände. Reconnect und Aktionsladen
+bleiben bei ausschließlich dort beschädigten Daten möglich. Die
+[Prüfgrenze](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
+erfasst keine gemeinsame Manipulation von Journal und Zustand.
+Die Antwort vergleicht nur das aktuelle private Abgangsprotokoll, ohne
+den ganzen Zustand neu zu hashen. Auch ohne Verkauf bleibt 498 gebunden.
+
+Sechs direkte Fälle und fünf SQLite-Fälle bestanden einschließlich
+Wiederöffnung und Replay. Acht Dateien typgeprüft, neun Messreihen und
+vier 498-Varianten bestätigt. Nach unabhängiger Review auch fehlende
+PDCA-Phase, Sichtschutz der Referenz und die getrennt verschobene
+Snapshot-Versionsspalte geprüft. Nachprüfung ohne offenen Befund.
 
 ## Startprompt für einen neuen Chat
 

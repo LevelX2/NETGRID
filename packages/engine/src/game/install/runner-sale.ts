@@ -1,6 +1,5 @@
 import type { GameState } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { hashState } from "../hash";
 
 export function runnerSaleProceeds(state: GameState) {
   const sale = state.pendingRunnerSale;
@@ -28,17 +27,47 @@ export function runnerSaleProceeds(state: GameState) {
   return ids.length * effect.gainPerTrashed;
 }
 
-// A pending payout can outlive the last queue entry. The previous action
-// commits the actual set of sold cards even when another reaction is on top.
-export function runnerSaleBindingError(state: GameState) {
-  if (state.pendingRunnerSale === undefined) return;
+// Only suspended departures need a second reference. A canonical tuple avoids
+// sharing mutable queue rows with the private, append-only action journal.
+export function departureProgress(state: GameState) {
+  const rows = state.pendingRunnerOwnDepartureDamage;
+  const sale = state.pendingRunnerSale;
+  if (rows === undefined && sale === undefined) return;
+  return JSON.stringify([
+    rows?.map((row) => [
+      row.sourceCardId,
+      row.sourceDefinitionId,
+      row.nextPacket,
+    ]),
+    sale && [sale.sourceCardId, sale.trashedCardIds],
+  ]);
+}
+
+export function departureBindingError(state: GameState) {
   const last = state.eventLog.at(-1);
+  const expected = last?.departureProgress;
+  const rows = state.pendingRunnerOwnDepartureDamage;
   if (
-    !runnerSaleProceeds(state) ||
+    expected === undefined &&
+    rows === undefined &&
+    state.pendingRunnerSale === undefined
+  )
+    return;
+  if (state.pendingRunnerSale !== undefined && !runnerSaleProceeds(state))
+    return "runner_sale_binding_invalid";
+  if (
     state.winner ||
     !last ||
     last.stateVersionAfter !== state.stateVersion ||
-    last.stateHashAfter !== hashState(state)
+    (rows !== undefined &&
+      (!Array.isArray(rows) ||
+        rows.some(
+          (row) =>
+            !row ||
+            state.cardInstances[row.sourceCardId]?.definitionId !==
+              row.sourceDefinitionId,
+        ))) ||
+    expected !== departureProgress(state)
   )
-    return "runner_sale_binding_invalid";
+    return "runner_departure_progress_invalid";
 }

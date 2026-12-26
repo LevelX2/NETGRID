@@ -1,4 +1,4 @@
-import { runnerSaleBindingError } from "./install/runner-sale";
+import { departureBindingError, departureProgress } from "./install/runner-sale";
 import { damageExecutionBindingError } from "./damage/damage-execution-binding";
 import { concealedReferenceProjection } from "./view/concealed-references";
 import { settleActingSide } from "../mechanics/acting-side";
@@ -477,8 +477,8 @@ function applyLegalAction(
   );
   if (choiceError) return fail(state, "ERR_INVALID_CHOICE", choiceError);
 
-  const saleError = runnerSaleBindingError(state);
-  if (saleError) return fail(state, "ERR_INVALID_TARGET", saleError);
+  const departureError = departureBindingError(state);
+  if (departureError) return fail(state, "ERR_INVALID_TARGET", departureError);
   playerAction = confirmedPlayerAction(playerAction);
   const previous = withPublicInstallations(state);
   const next = cloneGameStateForAction(previous);
@@ -518,6 +518,8 @@ function applyLegalAction(
     legalAction,
     playerAction,
   );
+  const progress = departureProgress(next);
+  if (progress !== undefined) event.departureProgress = progress;
   next.eventLog.push(event);
   if (
     options.reinforcedWindowHold !== undefined &&

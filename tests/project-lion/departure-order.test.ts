@@ -119,11 +119,71 @@ it("rejects a foreign or truncated sale before the pharmacy draw", () => {
     else held.pendingRunnerSale!.trashedCardIds.pop();
     const before = structuredClone(held);
     expect(validateGameState(held).errors).toContain(
-      "runner_sale_binding_invalid",
+      mode === "source"
+        ? "runner_sale_binding_invalid"
+        : "runner_departure_progress_invalid",
     );
     expect(() => applyChoice(held, "runner", "draw")).toThrow(
-      "runner_sale_binding_invalid",
+      mode === "source"
+        ? "runner_sale_binding_invalid"
+        : "runner_departure_progress_invalid",
     );
     expect(held).toEqual(before);
+  }
+});
+
+it.each([1, 2])("LION-25 binds the complete packet cursor for D%i", (n) => {
+  const { s, event, ids } = departure(n, n * 2 - 1);
+  const pause = sellCards(
+    apply(s, "runner", (a) => a.type === "play_event" && a.source === event),
+    ids,
+  );
+  const runnerDraw = (state: typeof s) => applyChoice(state, "runner", "draw");
+  const intact = runnerDraw(pause);
+  expect(intact.winner).toBeNull();
+  expect(hashState(intact)).toBe(
+    hashState(runnerDraw(JSON.parse(JSON.stringify(pause)))),
+  );
+  expect(
+    replayEvents(s, intact.eventLog.slice(s.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(intact));
+  const edits: Array<(x: typeof s) => void> = [
+    (x) => {
+      x.pendingRunnerOwnDepartureDamage![0]!.nextPacket = 0;
+    },
+    (x) => delete x.pendingRunnerOwnDepartureDamage,
+    (x) => delete x.pendingRunnerSale,
+    (x) => {
+      delete x.pendingRunnerSale;
+      delete x.pendingRunnerOwnDepartureDamage;
+    },
+    (x) =>
+      x.pendingRunnerOwnDepartureDamage!.push({
+        ...x.pendingRunnerOwnDepartureDamage![0]!,
+      }),
+    (x) => {
+      x.pendingRunnerOwnDepartureDamage![0]!.sourceCardId = event;
+    },
+  ];
+  if (n === 2)
+    edits.push(
+      (x) => x.pendingRunnerOwnDepartureDamage!.reverse(),
+      (x) => x.pendingRunnerOwnDepartureDamage!.pop(),
+      (x) => {
+        x.pendingRunnerOwnDepartureDamage![1] = {
+          ...x.pendingRunnerOwnDepartureDamage![0]!,
+        };
+      },
+    );
+  for (const edit of edits) {
+    const copy = structuredClone(pause);
+    edit(copy);
+    const before = structuredClone(copy);
+    expect(validateGameState(copy).errors).toContain(
+      "runner_departure_progress_invalid",
+    );
+    expect(() => runnerDraw(copy)).toThrow("runner_departure_progress_invalid");
+    expect(copy).toEqual(before);
   }
 });

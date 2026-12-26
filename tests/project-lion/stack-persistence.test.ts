@@ -1,3 +1,4 @@
+import { DatabaseSync } from "node:sqlite";
 import { loanSetup } from "./loan-fixture";
 import { compareMove } from "./players";
 import { departure } from "./departure-fixture";
@@ -42,7 +43,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 
@@ -269,7 +270,80 @@ async function sqliteGame(fixture: GameState) {
     expect(result).toMatchObject({ ok: false, error: { code: "stale_state" } });
     publicOnly(result);
   }
-  return { play, reopen, undo, view, stale, initial: structuredClone(initial) };
+  async function checkStoredCopy(
+    table: "game_states" | "state_snapshots",
+    expected: GameState,
+    mutate: ((s: GameState) => void) | "shiftVersion",
+  ) {
+    // Change one isolated row, keeping both journal and hash columns intact.
+    service.closeStorage();
+    const db = new DatabaseSync(file.dbPath);
+    const key = [matchId, expected.stateVersion] as const;
+    const rows = db
+      .prepare(
+        `SELECT game_state_json AS json FROM ${table} WHERE match_id=? AND state_version=?`,
+      )
+      .all(...key);
+    expect(rows).toHaveLength(1);
+    const original = String(rows[0]!.json);
+    const copy = JSON.parse(original);
+    const shift = mutate === "shiftVersion";
+    if (!shift) mutate(copy);
+    const update = db.prepare(
+      `UPDATE ${table} SET ${shift ? "state_version" : "game_state_json"}=? WHERE match_id=? AND state_version=?`,
+    );
+    const shifted = expected.stateVersion + 1000;
+    update.run(shift ? shifted : JSON.stringify(copy), ...key);
+    const reader = new SqliteMatchStorage(file);
+    const connection = new MultiplayerService(reader, options);
+    try {
+      const bad = "stored_match_invalid";
+      const side = expected.pendingChoice!.side;
+      const probes = [
+        reader.load(matchId),
+        connection.reconnectMatch(matchId, { side, ...seats[side] }),
+        reader.loadForAction(matchId, { side }),
+      ];
+      const outcomes = await Promise.allSettled(probes);
+      const rejected = outcomes.map((r) =>
+        r.status === "rejected"
+          ? r.reason.code
+          : r.value && !("error" in r.value)
+            ? "accepted"
+            : "missing",
+      );
+      expect(rejected, table).toEqual(
+        table === "game_states"
+          ? Array(3).fill(bad)
+          : [bad, "accepted", "accepted"],
+      );
+    } finally {
+      connection.closeStorage();
+      if (shift) update.run(expected.stateVersion, matchId, shifted);
+      else update.run(original, ...key);
+      db.close();
+      storage = new SqliteMatchStorage(file);
+      service = new MultiplayerService(storage, options);
+    }
+    const intact = (await storage.load(matchId))!;
+    const restored =
+      table === "game_states"
+        ? intact.gameState!
+        : intact.stateSnapshots.find(
+            (s) => s.stateVersion === expected.stateVersion,
+          )!.gameState;
+    expect(hashState(restored)).toBe(hashState(expected));
+    expect(restored.eventLog.at(-1)?.stateHashAfter).toBe(hashState(expected));
+  }
+  return {
+    play,
+    reopen,
+    undo,
+    view,
+    stale,
+    checkStoredCopy,
+    initial: structuredClone(initial),
+  };
 }
 
 it("restores both frames on Undo, keeps hidden damage private and pays once on either branch", async () => {
@@ -929,7 +1003,9 @@ it.each([false, true])(
 );
 
 it("reopens the remaining PDCA point after Runner prevention", async () => {
-  const game = await markerGame(markerFixture({ hardware: 340, count: 1, agendas: [64] }));
+  const game = await markerGame(
+    markerFixture({ hardware: 340, count: 1, agendas: [64] }),
+  );
   await game.step();
   const paid = await game.step("use");
   expect(paid.state.pendingChoice?.side).toBe("corp");
@@ -1020,7 +1096,18 @@ it.each([false, true])(
       expected.pendingTagDamageReactions?.resolving?.sourceDefinitionId,
     ).toBe(724);
     const version = (await game.view("corp")).matchVersion;
+    const held = expected;
+    const misdirect = (s: GameState) => {
+      s.imminentEvent!.payload.pdcaReturnPhase = "runner_action_phase";
+    };
+    if (!endRun) {
+      await game.checkStoredCopy("game_states", held, misdirect);
+      await game.checkStoredCopy("game_states", held, (s) => {
+        delete s.imminentEvent!.payload.pdcaReturnPhase;
+      });
+    }
     await check(`replace_${id}_1`);
+    if (!endRun) await game.checkStoredCopy("state_snapshots", held, misdirect);
     if (!endRun) {
       await game.stale("corp", version, "marker_mastiff");
       await game.checkpoint();
@@ -1058,11 +1145,17 @@ it("LION-21 reopens both Mateo departures before the first damage draw", async (
   expect(held.runner.heap).toEqual(expect.arrayContaining(ids));
   expect(held.runner.credits).toBe(s.runner.credits);
   expect(held.pendingRunnerSale?.trashedCardIds).toEqual(ids);
+  const rewind = (s: GameState) => {
+    s.pendingRunnerOwnDepartureDamage![0]!.nextPacket = 0;
+  };
+  await game.checkStoredCopy("game_states", held, rewind);
   await game.play("runner", { type: "resolve_choice" }, "draw");
   const end = await game.reopen();
   expect(end.runner.grip).toHaveLength(0);
   expect(end.winner).toBeNull();
   expect(end.pendingRunnerOwnDepartureDamage).toBeUndefined();
+  await game.checkStoredCopy("state_snapshots", held, rewind);
+  await game.checkStoredCopy("state_snapshots", held, "shiftVersion");
   expect(end.runner.credits).toBe(s.runner.credits + 6);
   expect(end.pendingRunnerSale).toBeUndefined();
   expect(end.runner.coreDamage).toBe(2);
@@ -1091,11 +1184,16 @@ it("LION-21 restores the pharmacy across both Anika replacements in SQLite", asy
     await game.play(side, { type: move.type });
     next = await game.reopen();
   }
+  const inflate = (s: GameState) => {
+    s.pendingRunEndCreditRewards!.remaining[0]!.amount = 5;
+  };
+  await game.checkStoredCopy("game_states", next, inflate);
   const saved = next.pendingRunEndCreditRewards!.suspendedChoice!;
   await game.play("corp", { type: "resolve_choice" }, "redirect_1");
   expect(
     (await game.reopen()).pendingRunEndCreditRewards!.suspendedChoice,
   ).toEqual(saved);
+  await game.checkStoredCopy("state_snapshots", next, inflate);
   await game.play("corp", { type: "resolve_choice" }, "redirect_0");
   const resumed = await game.reopen();
   expect(resumed.pendingChoice?.options).toEqual(saved.options);
@@ -1123,3 +1221,28 @@ it.each([278, 223])(
   },
   30000,
 );
+
+it("LION-25 checks the tag return at load and snapshot restore", async () => {
+  const initial = markerFixture({
+    hand: 2,
+    count: 0,
+    ice: false,
+    tax: true,
+    agendas: [724, 724],
+  });
+  initial.agendaPointsToWin = 7;
+  const game = await sqliteGame(initial);
+  await game.play("runner", { type: "draw_card" });
+  await game.play("runner", { type: "resolve_choice" }, "take_tag");
+  const held = await game.reopen();
+  const misdirect = (s: GameState) => {
+    s.pendingFirstDamageRewards!.resumeTurn = "runner_end";
+  };
+  await game.checkStoredCopy("game_states", held, misdirect);
+  await game.play("runner", { type: "resolve_choice" }, "draw");
+  await game.reopen("first_damage_draw");
+  await game.checkStoredCopy("state_snapshots", held, misdirect);
+  await game.play("runner", { type: "resolve_choice" }, "pay_credit");
+  const end = await game.reopen();
+  expect(end.phase).toBe("runner_action_phase");
+}, 30000);
