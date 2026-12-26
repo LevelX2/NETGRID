@@ -15,8 +15,8 @@ function start_plan {
 }
 function probe {
   systemctl is-active netgrid-server netgrid-web netgrid-updater
-  "$node" "$root/updater/update-access.mjs"
   "$node" /pilot/images.mjs "$@"
+  "$node" "$root/updater/update-access.mjs"
   echo PILOT_CURRENT "$(readlink -f "$current")" "$SECONDS"
 }
 function pids { systemctl show netgrid-server netgrid-web -p MainPID --value | xargs; }
@@ -92,7 +92,6 @@ UNIT
   systemctl enable netgrid-{updater,server,web}
   systemctl start netgrid-server netgrid-web
   start_plan
-  "$node" images.mjs 12954 initial
   probe 12954 original
   before=$(pids)
   echo PILOT_PIDS "$before"
@@ -118,6 +117,7 @@ UNIT
   test "$(readlink "$root/candidate")" = "$root/signed-13079-$pin"
   touch /pilot/reject
   control schedule rolledBack
+  journalctl --no-pager -u netgrid-web -o cat | grep -Fx PILOT_FAULT
   test "$(readlink "$current")" = "$root/old"
   probe 12954 rollback
   mv /pilot/reject /pilot/rejected
