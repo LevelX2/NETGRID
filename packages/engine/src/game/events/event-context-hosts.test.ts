@@ -79,7 +79,11 @@ function hostFor(): EventContextHostCompositionHost {
     cards: {
       agendaPointsForScoredCard: () => 2,
       cardCounter: () => 0,
-      hostedProgramStrengthModifier: () => 4,
+      breakerStrengthAfter: (current, id) => {
+        expect(current.cardInstances[id]?.definitionId).toBe(227);
+        expect(id).toBe(BREAKER_ID);
+        return 7;
+      },
     },
     publicContext: {
       creditCostForAction: () => 3,

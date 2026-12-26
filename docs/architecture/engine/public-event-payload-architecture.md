@@ -157,6 +157,23 @@ Ergebnis enthält für alle vier Mengen ausdrücklich null.
 
 ## Sichtbarkeit und Determinismus
 
+Bei einer Reaktion auf einen bezahlten Icebreaker-Einsatz bleiben die
+Zahlung und die Kosten an der Runner-Aktion. Die Korp-Antwort trägt den
+tatsächlichen Ausgang in `resumedBreaker`, wenn der Einsatz fortgesetzt wird.
+`strength` nennt die eingesetzte Verstärkung, die Dauer und die danach wirksame
+Stärke. `broken` nennt ausschließlich die in diesem Schritt durch den Breaker
+gebrochenen Subroutinen. Bei einer weiteren Reaktionsmöglichkeit nennt
+`reaction` die noch offenen Ziele. Quelle der Reaktion, private Optionen,
+Aktionsschlüssel und physische Kartenkennungen bleiben aus dem Beleg heraus.
+Die Projektion nutzt die gebundene Fortsetzung sowie den Zustand vor und nach
+der Antwort. Sie benötigt keinen Zugriff auf frühere Chronikeinträge.
+
+Direkte und fortgesetzte Verstärkungen verwenden während der Begegnung
+`runnerCurrentEncounterBreakerStrength`. Damit gehen unter anderem
+ICE-Position, permanente Marker und Verschleiß in derselben Reihenfolge
+wie bei der Freigabe des Bruchs ein. Außerhalb der Begegnung gilt die
+verbleibende sichtbare Kartenstärke.
+
 Stärkeänderungen tragen die tatsächliche Ablaufgrenze des erzeugenden Effekts
 in `iceStrengthBonusExpires`: `encounter_end` oder `turn_end`. Der öffentliche
 Projektor darf diese Grenze nicht aus dem gemeinsamen Mengenfeld

@@ -514,7 +514,7 @@ describe("V1.6.2 Mechanikpaket B", () => {
       {
         agendaPointsForScoredCard: () => 0,
         cardCounter: () => 0,
-        cardStrengthModifier: () => 0,
+        breakerStrengthAfter: () => 0,
         creditCostForAction: () => 0,
         definitionFor: () =>
           CARD_DEFINITIONS_BY_ID[588] ??

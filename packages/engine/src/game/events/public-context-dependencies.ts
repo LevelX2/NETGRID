@@ -17,7 +17,7 @@ export type PublicContextForActionDependencies = {
     cardId: CardInstanceId,
     counterType: CounterType,
   ) => number;
-  cardStrengthModifier: (state: GameState, cardId: CardInstanceId) => number;
+  breakerStrengthAfter: (state: GameState, cardId: CardInstanceId) => number | undefined;
   creditCostForAction: (legalAction: LegalAction) => number;
   definitionFor: (state: GameState, id: CardInstanceId) => CardDefinition;
   pumpAmountForLegalAction: (

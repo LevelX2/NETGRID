@@ -752,7 +752,7 @@ function goldenDeps(
   return {
     agendaPointsForScoredCard: () => 2,
     cardCounter: () => 0,
-    cardStrengthModifier: () => 0,
+    breakerStrengthAfter: () => 0,
     creditCostForAction: () => 0,
     definitionFor: (state, id) => definitionFor(state, id),
     pumpAmountForLegalAction: () => 0,

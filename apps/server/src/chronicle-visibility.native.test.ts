@@ -2,6 +2,7 @@ import { buildAiDecisionInputDto } from "@netgrid/ai";
 import {
   CARD_DEFINITIONS_BY_ID,
   getPlayerView,
+  getLegalActions,
   hashState,
   replayEvents,
 } from "@netgrid/engine";
@@ -9,7 +10,13 @@ import { hiddenTwin } from "@netgrid/engine/test-fixtures/hidden-information-twi
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import * as anika from "../../../tests/maintenance-window/anika-pell/fixture";
-import { respond, useWorm, wormEncounter } from "../../../tests/maintenance-window/final-support/chronicle-worm.fixture";
+import {
+  publicBreakerSteps,
+  strengthAfterPump,
+  respond,
+  useWorm,
+  wormEncounter,
+} from "../../../tests/maintenance-window/final-support/chronicle-worm.fixture";
 import { paidPump } from "../../../tests/maintenance-window/final-support/chronicle-pump.fixture";
 import * as support from "../../../tests/maintenance-window/final-support/fixture";
 import * as reserve from "../../../tests/chrysalid-matrix/lady-butterfield/fixture";
@@ -553,6 +560,25 @@ it("keeps the identity of an unrezzed reaction private through both paid breaker
       for (const id of [aardvarkId, copy])
         expect(JSON.stringify(feed)).not.toContain(JSON.stringify(id));
     }
+    expect(visible.observer.map((e) => e.publicPayload.resumedBreaker)).toEqual(
+      [
+        undefined,
+        {
+          kind: "strength",
+          breakerDefinitionId: 286,
+          amount: 1,
+          duration: "current_encounter",
+          strengthAfter: 3,
+        },
+        undefined,
+        {
+          kind: "broken",
+          breakerDefinitionId: 286,
+          iceDefinitionId: 491,
+          subroutineIndexes: [0],
+        },
+      ],
+    );
     expect(
       visible.observer.map((e) => e.publicPayload.hiddenZoneAction),
     ).toEqual([
@@ -567,3 +593,149 @@ it("keeps the identity of an unrezzed reaction private through both paid breaker
   }
   expect(act(before, aardvarkId)).toEqual(act(other, copy));
 });
+
+it.each([
+  { breaker: 242, countertrace: false },
+  { breaker: 710, countertrace: false },
+  { breaker: 710, countertrace: true },
+] as const)(
+  "binds the actual resumed breaker outcome for $breaker with another reaction $countertrace",
+  ({ breaker, countertrace }) => {
+    const { before, paid, pumped, attempt, continued } = publicBreakerSteps(
+      breaker,
+      countertrace,
+    );
+    const end = continued ?? pumped;
+    expect(pumped.runner.credits).toBe(paid.runner.credits);
+    if (breaker === 710) {
+      expect(continued!.runner.credits).toBe(attempt!.runner.credits);
+      expect(continued!.run!.brokenSubroutineIndexes).toEqual(
+        countertrace ? [] : [0],
+      );
+      expect(continued!.pendingChoice?.presentationKey).toBe(
+        countertrace ? "paid_break_countertrace" : undefined,
+      );
+      expect(
+        continued!.cardInstances[
+          attempt!.pendingAardvarkBreakerContinuation!.breakerId
+        ]!.maintenance,
+      ).toBe(true);
+    } else {
+      const id = paid.pendingAardvarkBreakerContinuation!.breakerId;
+      expect(
+        pumped.run!.breakerState!.strengthModifiersByBreakerInstanceId[id],
+      ).toEqual([{ amount: 1, duration: "current_run", source: "paid_pump" }]);
+    }
+    const start = before.eventLog.length;
+    const steps = end.eventLog.slice(start);
+    const replay = replayEvents(before, steps);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(end));
+    const visible = projection(end, start);
+    expect(
+      projection(replay.state, replay.state.eventLog.length - steps.length),
+    ).toEqual(visible);
+    for (const feed of [
+      visible.corp.events,
+      visible.runner.events,
+      visible.observer,
+      visible.corp.replay,
+      visible.runner.replay,
+    ]) {
+      expect(JSON.stringify(feed)).not.toMatch(
+        /aardvark|power spike|:561\b|:1037\b/iu,
+      );
+      expect(feed.map((e) => e.publicPayload.resumedBreaker)).toEqual([
+        undefined,
+        {
+          kind: "strength",
+          breakerDefinitionId: breaker,
+          amount: breaker === 242 ? 1 : 2,
+          duration: breaker === 242 ? "current_run" : "current_encounter",
+          strengthAfter: breaker === 242 ? 1 : 4,
+        },
+        ...(breaker === 710
+          ? [
+              undefined,
+              {
+                kind: countertrace ? "reaction" : "broken",
+                breakerDefinitionId: 710,
+                iceDefinitionId: 491,
+                subroutineIndexes: [0],
+              },
+            ]
+          : []),
+      ]);
+      for (const event of feed.filter((e) => e.publicPayload.resumedBreaker)) {
+        expect(event.publicPayload.actor).toBe("corp");
+        expect(event.publicPayload.breakerCreditsPaid).toBeUndefined();
+        expect(event.publicPayload.creditChanges).toBeUndefined();
+      }
+    }
+  },
+);
+
+it.each([
+  { breaker: 286, strength: 4 },
+  { breaker: 664, strength: 6 },
+] as const)(
+  "uses the legal encounter strength for direct and resumed pumps of $breaker",
+  ({ breaker, strength }) => {
+    for (const reaction of [true, false]) {
+      const { before, wallId, after, paid } = strengthAfterPump(
+        breaker,
+        reaction,
+      );
+      expect(paid.pendingChoice?.presentationKey).toBe(
+        reaction ? "aardvark_rez" : undefined,
+      );
+      // The highest wall that can be broken establishes the actual encounter
+      // strength independently of both the chronicle and the printed strength.
+      for (const delta of [0, 1]) {
+        const threshold = structuredClone(after);
+        const ice = threshold.cardInstances[wallId]!;
+        ice.strengthModifier =
+          strength +
+          delta -
+          CARD_DEFINITIONS_BY_ID[ice.definitionId]!.strength!;
+        expect(
+          getPlayerView(threshold, "runner").run!.encounteredIce!.strength,
+        ).toBe(strength + delta);
+        expect(
+          getLegalActions(threshold, "runner").some(
+            (a) =>
+              a.type === "break_subroutine" &&
+              threshold.cardInstances[String(a.source)]?.definitionId ===
+                breaker,
+          ),
+        ).toBe(delta === 0);
+      }
+      const steps = after.eventLog.slice(before.eventLog.length);
+      const replay = replayEvents(before, steps);
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(after));
+      const visible = projection(after, before.eventLog.length);
+      expect(
+        projection(replay.state, replay.state.eventLog.length - steps.length),
+      ).toEqual(visible);
+      for (const feed of [
+        visible.corp.events,
+        visible.runner.events,
+        visible.observer,
+        visible.corp.replay,
+        visible.runner.replay,
+      ]) {
+        const p = feed.at(-1)!.publicPayload;
+        if (reaction)
+          expect(p.resumedBreaker).toEqual({
+            kind: "strength",
+            breakerDefinitionId: breaker,
+            amount: breaker === 664 ? 3 : 1,
+            duration: "current_encounter",
+            strengthAfter: strength,
+          });
+        else expect(p.breakerStrengthAfter).toBe(strength);
+      }
+    }
+  },
+);

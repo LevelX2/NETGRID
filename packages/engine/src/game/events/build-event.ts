@@ -37,6 +37,7 @@ import {
 } from "@netgrid/shared";
 import type { PublicContextForActionDependencies } from "../../public-context";
 import { publicInstalledPositionContext } from "./public-installed-position-context";
+import { publicBreakerContinuation } from "./public-breaker-continuation";
 import { publicCreditChoiceContext } from "./public-hosted-credit-withdrawal-context";
 import {
   buildPublicAbilitySchemaContext,
@@ -351,6 +352,9 @@ export function buildEventWithHost(
     ...storedAccessTrashPublicContext(legalAction),
     ...publicAccessedIceInstallationResult(state, legalAction),
     ...publicCreditChoiceContext(previousState, state, legalAction),
+    ...publicBreakerContinuation(
+      previousState, state, legalAction, host.publicContext.deps,
+    ),
     ...installedPositionContext,
     ...publicCorpZoneObservations(
       previousState,

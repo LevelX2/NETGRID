@@ -9,15 +9,9 @@ import {
   publicContextForAction,
   type PublicContextForActionDependencies,
 } from "../../public-context";
-import {
-  runRemainderStrengthBonusForBreaker,
-  temporaryBreakerStrengthBonusUntilEndOfTurn,
-} from "../state/temporary-breaker-strength";
 import type { BreachStateHost } from "../access/breach-state";
-import { definitionFor, mustInstance } from "../state/card-server-lookup";
+import { definitionFor } from "../state/card-server-lookup";
 import { configureBuildEventHost, type BuildEventHost } from "./build-event";
-import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
-import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
 
 export type EventContextHostCompositionHost = {
   cards: {
@@ -30,10 +24,7 @@ export type EventContextHostCompositionHost = {
       cardId: CardInstanceId,
       counterType: CounterType,
     ) => number;
-    hostedProgramStrengthModifier: (
-      state: GameState,
-      cardId: CardInstanceId,
-    ) => number;
+    breakerStrengthAfter: PublicContextForActionDependencies["breakerStrengthAfter"];
   };
   publicContext: {
     creditCostForAction: (legalAction: LegalAction) => number;
@@ -70,16 +61,7 @@ export function createEventContextHostComposition(
   const publicContextDeps: PublicContextForActionDependencies = {
     agendaPointsForScoredCard: cards.agendaPointsForScoredCard,
     cardCounter: cards.cardCounter,
-    cardStrengthModifier: (state, cardId) =>
-      mustInstance(state.cardInstances, cardId).strengthModifier +
-      cards.hostedProgramStrengthModifier(state, cardId) -
-      cards.cardCounter(state, cardId, "breaker_strength_penalty") +
-      cards.cardCounter(state, cardId, "breaker_strength_bonus") +
-      cards.cardCounter(state, cardId, "hack") +
-      icebreakerStrengthModifierFromDeclarativeCounters(state, cardId) +
-      temporaryBreakerStrengthBonusUntilEndOfTurn(state, cardId) +
-      runRemainderStrengthBonusForBreaker(state.run, cardId) +
-      icebreakerStrengthModifier(state, cardId),
+    breakerStrengthAfter: cards.breakerStrengthAfter,
     creditCostForAction: context.creditCostForAction,
     definitionFor,
     pumpAmountForLegalAction: context.pumpAmountForLegalAction,
