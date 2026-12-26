@@ -968,7 +968,7 @@ function deckInfoFromDeck(
   };
 }
 
-function isEditableDeckLike(value: unknown): value is EditableDeck {
+export function isEditableDeckLike(value: unknown): value is EditableDeck {
   if (!value || typeof value !== "object") return false;
   const deck = value as Partial<EditableDeck>;
   return Boolean(

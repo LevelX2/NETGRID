@@ -32,7 +32,8 @@ export const FIRST_BLOOD_REVISION = "fb02-facts-v1";
 
 export type FirstBloodRules = {
   format: RulesFormatId;
-  pool: ApiMatchCardPool;
+  // null means the editor has no selected match pool.
+  pool: ApiMatchCardPool | null;
   agendaPointsToWin: number;
   // An editor without a match cannot presume a tie rule.
   traceRules: TraceRulesProfile | null;
@@ -157,11 +158,30 @@ export function analyzeFirstBlood(
   rules: FirstBloodRules,
   prepared?: FirstBloodProfile,
 ) {
+  const input = prepareFirstBlood(deck, rules);
+  if (input.status === "unavailable") return input;
+  const { status, issues, binding } = input;
+  const reused =
+    prepared?.revision === FIRST_BLOOD_REVISION && prepared.binding === binding;
+  return {
+    status,
+    issues,
+    profile: reused ? prepared : input.calculate(),
+    reused,
+  } as const;
+}
+
+/** Validate and bind before looking up a catalogue entry or an editor token. */
+export function prepareFirstBlood(
+  deck: EditableDeck,
+  rules: FirstBloodRules,
+  cardsById = RUNTIME_CARDS,
+) {
   const profile = classicFormatProfile(rules.format);
   const validation = validateEditableDeck(deck, {
-    cardsById: RUNTIME_CARDS,
+    cardsById,
     profile,
-    matchCardPool: rules.pool,
+    ...(rules.pool === null ? {} : { matchCardPool: rules.pool }),
   });
   const errors = validation.errorCodes ?? [];
   if (
@@ -174,7 +194,11 @@ export function analyzeFirstBlood(
   ) {
     return { status: "unavailable", issues: validation.issues } as const;
   }
-  const sources = [];
+  const sources: {
+    entry: DeckCardEntry;
+    card: PlanningCardView;
+    model: ReturnType<typeof catalogAiHintReadModelForCardId>;
+  }[] = [];
   for (const entry of normalizeDeckCards(deck.cards)) {
     const card = planningCardByDefinitionId(entry.cardId);
     if (!card) {
@@ -208,52 +232,40 @@ export function analyzeFirstBlood(
     })),
   });
   const status = validation.ok ? ("ready" as const) : ("draft" as const);
-  if (
-    prepared?.revision === FIRST_BLOOD_REVISION &&
-    prepared.binding === binding
-  ) {
-    return {
-      status,
-      issues: validation.issues,
-      profile: prepared,
-      reused: true,
-    } as const;
-  }
-
-  const cards = sources.map(({ entry, card, model }) =>
-    cardFacts(entry, card, model?.hint),
-  );
-  const result: FirstBloodProfile = {
-    revision: FIRST_BLOOD_REVISION,
-    binding,
-    side: deck.side,
-    rules: { ...rules },
-    cards,
-    totalCards: validation.totalCards,
-    agendaPoints: validation.agendaPoints,
-    directPublicity:
-      deck.side === "runner"
-        ? {
-            printedPoints: cards.reduce(
-              (sum, card) =>
-                card.side === "runner"
-                  ? sum +
-                    card.quantity *
-                      card.directPublicity.reduce(
-                        (n, effect) => n + effect.points,
-                        0,
-                      )
-                  : sum,
-              0,
-            ),
-            threshold: BAD_PUBLICITY_LOSS_THRESHOLD,
-          }
-        : null,
+  const side = deck.side;
+  const boundRules = { ...rules };
+  const calculate = (): FirstBloodProfile => {
+    const cards = sources.map(({ entry, card, model }) =>
+      cardFacts(entry, card, model?.hint),
+    );
+    const result: FirstBloodProfile = {
+      revision: FIRST_BLOOD_REVISION,
+      binding,
+      side,
+      rules: boundRules,
+      cards,
+      totalCards: validation.totalCards,
+      agendaPoints: validation.agendaPoints,
+      directPublicity:
+        side === "runner"
+          ? {
+              printedPoints: cards.reduce(
+                (sum, card) =>
+                  card.side === "runner"
+                    ? sum +
+                      card.quantity *
+                        card.directPublicity.reduce(
+                          (n, effect) => n + effect.points,
+                          0,
+                        )
+                    : sum,
+                0,
+              ),
+              threshold: BAD_PUBLICITY_LOSS_THRESHOLD,
+            }
+          : null,
+    };
+    return result;
   };
-  return {
-    status,
-    issues: validation.issues,
-    profile: result,
-    reused: false,
-  } as const;
+  return { status, issues: validation.issues, binding, calculate } as const;
 }

@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { copyTextToClipboard } from "../../lib/clipboard";
 import { downloadTextFile } from "../../lib/download";
 import { useAiDetailInformationSetting } from "../settings/ai-detail-information-setting";
+import { requestDeckProfile, type EditorReading } from "./deck-strategy-profile-request";
 import {
   readDeckStrategyProfileOpen,
   writeDeckStrategyProfileOpen,
@@ -61,6 +62,7 @@ export function DeckStrategyProfilePanel({
   const [result, setResult] = useState<{
     key: string;
     response: DeckStrategyProfileViewerResponse;
+    firstBlood?: EditorReading;
   } | null>(null);
   const response = result?.key === profileKey ? result.response : null;
   const shouldLoad = aiDetailInformationEnabled && isOpen && !response;
@@ -78,19 +80,10 @@ export function DeckStrategyProfilePanel({
   useEffect(() => {
     if (!shouldLoad) return;
     const request = new AbortController();
-    void fetch("/api/decks/strategy-profile", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ deck }),
-      signal: request.signal,
-    })
-      .then(
-        (response) =>
-          response.json() as Promise<DeckStrategyProfileViewerResponse>,
-      )
+    void requestDeckProfile(deck,request.signal,result?.firstBlood)
       .then((data) => {
         if (!request.signal.aborted)
-          setResult({ key: profileKey, response: data });
+          setResult({ key: profileKey, ...data });
       })
       .catch(() => {
         if (request.signal.aborted) return;

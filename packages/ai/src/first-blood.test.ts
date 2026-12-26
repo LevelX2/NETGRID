@@ -200,6 +200,14 @@ describe("First Blood – static facts outside match decisions", () => {
   it("keeps a short draft separate and refuses an unknown card or invalid format", () => {
     const deck = sixHits();
     const prepared = ready(deck);
+    expect(
+      analyzeFirstBlood(deck, { ...rules, pool: "originalset" }, prepared),
+    ).toMatchObject({
+      status: "unavailable",
+      issues: expect.arrayContaining([
+        expect.objectContaining({ code: "card_outside_pool" }),
+      ]),
+    });
     deck.cards.find((c) => c.cardId === 320)!.quantity--;
     expect(analyzeFirstBlood(deck, rules, prepared)).toMatchObject({
       status: "draft",
