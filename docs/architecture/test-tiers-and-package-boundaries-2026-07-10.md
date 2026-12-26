@@ -152,6 +152,34 @@ Die bisherige Grenze von 120 Sekunden wurde im ersten Versuch von Lauf 435
 mit 128,7 Sekunden überschritten. Der Funktionstest hat jetzt 240 Sekunden
 Zeit. Die Dateizeit für die Verteilung stammt aus den erfolgreichen Versuchen.
 
+**Langsame KI-Gruppen untersuchen**
+
+Bei einem langsamen Shard zuerst dieselben Dateien bei gleicher Isolation
+über mehrere Läufe vergleichen. In [Lauf 436](https://github.com/LevelX2/NETGRID/actions/runs/52012026328)
+waren in Gruppe 2 auch außerhalb der Simulationen 95 von 123 vergleichbaren
+Dateien langsamer als in Lauf 435 (Messbasis ab 500 ms, gleiches Vitest-Projekt).
+Der Median der Zeitverhältnisse lag bei 1,27. Alle fünf Gruppen hatten vier Worker.
+Die Dateiverteilung und das Ausführungstempo getrennt bewerten.
+
+Für Superserum (`rd-express-corp-panel-10`) und die Dr.-Dreff-Entscheidung
+bei R&D Express auch die Eingabeaufbereitung profilieren.
+`diagnosticDecisionTime` beginnt erst nach `buildAiDecisionInput`.
+In den beiden lokalen CPU-Profilen entfielen rund 56 bzw. 59 Prozent der
+Stichproben auf die Eingabeaufbereitung, davon bezogen auf die gesamte
+Simulation rund 36 bzw. 42 Prozent auf `collectCorpAgendaInstallRiskQuotes`.
+Bei einem Optimierungsversuch müssen die separaten Folgen jeder Aktion,
+die Informationsgrenzen und das vollständige Replay erhalten bleiben.
+
+Bei [Shadow League](../../packages/ai/src/evaluation/semantic-shadow-league.test.ts)
+und [Kalibrierung](../../packages/ai/src/decision/semantic-shadow-calibration.test.ts)
+entsteht derselbe Korpus aus 53 Situationen sechsmal bzw. dreimal.
+Ein lokaler Vergleich mit einem Worker und dem CI-Zeitlimit von 60 Sekunden
+ergab für die zwölf Tests 108,56 Sekunden reine Testzeit. Ein Versuch mit
+einmaligem Aufbau je Datei und Kalibrierungsprofil und einer unabhängigen
+Kopie pro Zugriff benötigte 25,42 Sekunden. Die serialisierten Eingaben
+hatten bei allen neun Zugriffen dieselbe Prüfsumme. Der Versuch änderte
+keine Testdatei. Die Ersparnis verteilt sich in der CI auf vier Worker.
+
 Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
 4.1.5. Die Werte stammen aus je einem vollständigen Lauf einschließlich
 Vorbereitung. Die Laufzeit hängt auch von der Rechnerlast ab.
