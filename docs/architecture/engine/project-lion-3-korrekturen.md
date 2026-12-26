@@ -1,6 +1,6 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Unabhängig abgenommen**
+**Planfassung 1 · Unabhängig abgenommen und [lokal integriert](#lokale-übernahme)**
 
 ## Auftrag und Reihenfolge
 
@@ -406,9 +406,24 @@ Die ältere Fensterkennung allein blieb wie in LION-22 ohne Auswirkung.
 Für die Prüfung beschädigter Kopien wird ein intaktes Journal
 vorausgesetzt. Die Regeln zu gemischten Abgängen sind oben als lokale
 Auslegung dokumentiert. Am Spielervertrag und an der allgemeinen
-Stapeltiefe war keine Änderung erforderlich. Die Abnahme gilt für
-`codex/project-lion-3` auf Basis von `0899dcc1f1`. Der inzwischen
-fortgeschrittene lokale Hauptbranch wurde nicht integriert.
+Stapeltiefe war keine Änderung erforderlich. Die unabhängige Abnahme
+gilt für `9c65c93ea7` auf Basis von `0899dcc1f1`.
+
+## Lokale Übernahme
+
+Der Merge `8f360c422e` übernahm die sechs Korrekturcommits bis
+`9c65c93ea7` auf den lokalen `main` mit Stand `8132076c60`.
+Beide Branches änderten `packages/shared/src/events.ts` und den
+[Vertrag für öffentliche Ereignisse](public-event-payload-architecture.md).
+Der Vergleich mit der gemeinsamen Basis bestätigte, dass beide Änderungen
+je Datei vollständig erhalten sind. Die privaten Fortschrittsfelder
+bleiben auf das Engine-Journal beschränkt.
+
+Auf dem zusammengeführten Stand bestanden sieben gezielte Fälle zu
+Spielerangeboten, Reihenfolgen, Run-Erträgen und Wiederaufnahme aus
+SQLite sowie 18 Chronikfälle zu Kredit, Mateo, Umleitungen von Erträgen
+und ICE-Umleitungen. Die Typprüfung der acht beteiligten Dateien von
+den Ereignistypen bis zum Chronikpanel ergab keine Diagnose.
 
 ## Startprompt für einen neuen Chat
 
