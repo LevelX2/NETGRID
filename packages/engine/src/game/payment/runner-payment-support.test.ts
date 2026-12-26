@@ -7,7 +7,9 @@ import {
   CARD_DEFINITIONS_BY_ID,
   createGameAfterSetup,
   getLegalActions,
+  toPublicEventForSide,
 } from "../../index";
+import { toPublicEvent } from "../view/public-event-view";
 import {
   apply,
   installRunnerResourceForTest,
@@ -55,6 +57,21 @@ describe("runner payment support", () => {
       originalActionId: install.actionId,
       amountDue: price,
     });
+    const opening = pending.eventLog.at(-1)!;
+    expect(opening.privatePayload?.runner?.paymentOriginActionId).toBe(
+      install.actionId,
+    );
+    expect(opening.privatePayload?.corp?.paymentOriginActionId).toBeUndefined();
+    expect(
+      toPublicEventForSide(opening, "runner").publicPayload
+        .runnerCostPenaltySupportOriginalActionId,
+    ).toBe(install.actionId);
+    expect(
+      toPublicEventForSide(opening, "corp").publicPayload,
+    ).not.toHaveProperty("runnerCostPenaltySupportOriginalActionId");
+    expect(toPublicEvent(opening).publicPayload).not.toHaveProperty(
+      "runnerCostPenaltySupportOriginalActionId",
+    );
     expect(pending.runner.credits).toBe(startCredits);
     expect(pending.runner.clicks).toBe(clicks);
     const funded = apply(

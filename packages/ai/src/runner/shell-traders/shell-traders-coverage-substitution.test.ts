@@ -7,6 +7,20 @@ import { shellCoverageSubstitution } from "./shell-traders-coverage-substitution
 import { buildRunnerShellTradersPipelineSignals } from "./shell-traders-plan-signals";
 import { runnerShellTradersActionDispositions } from "./shell-traders-dispositions";
 
+import {
+  applyAction,
+  createGameAfterSetup,
+  getLegalActions,
+} from "@netgrid/engine";
+import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
+import { toRunnerTurn } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { runnerCoveragePreInstallIncome } from "../rig-coverage/coverage-pre-install-income";
+import type { RunnerCoverageGapSignal } from "../../plans/runner-coverage-contracts";
+
 function original() {
   const f = JSON.parse(
     readFileSync(
@@ -163,4 +177,146 @@ describe("Shell current coverage development substitution", () => {
       ),
     ).toBeUndefined();
   });
+});
+
+it("does not replace a coverage installation while its exact native profitable income head is current", () => {
+  const runnerDeck = {
+    ...ORIGINALSET_DEFAULT_DECKS.runner,
+    cards: [
+      { id: 388, quantity: 1 },
+      { id: 35, quantity: 2 },
+      { id: 320, quantity: 1 },
+      { id: 595, quantity: 12 },
+    ],
+  };
+  let state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: "shell-income-preparation",
+      runnerDeck,
+      corpDeck: ORIGINALSET_DEFAULT_DECKS.corp,
+    }),
+  );
+  RealEngineFixtureBuilder.forState(state)
+    .withRunnerGripSize(0)
+    .withRunnerResourceInstalled(388)
+    .withRunnerCardInGrip(35)
+    .withRunnerCardInGrip(320)
+    .withRunnerCredits(5)
+    .withRunnerClicks(3);
+  const prepare = getLegalActions(state, "runner").find(
+    (a) =>
+      a.payload?.delayedInstallAbility === "set_aside_from_grip" &&
+      a.payload.targetCardDefinitionId === 35,
+  )!;
+  const applied = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId: prepare.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  expect(applied.ok).toBe(true);
+  if (!applied.ok) throw Error(applied.error.message);
+  state = applied.state;
+  const preparedId = state.specialZones!.setAside.find(
+    (id) => state.cardInstances[id]!.definitionId === 35,
+  )!;
+  state.cardInstances[preparedId]!.counters = { shell: 1 };
+  // Controlled fixture countdown; the prepared copy itself was set aside by its native action.
+  const handId = state.runner.stack.find(
+    (id) => state.cardInstances[id]!.definitionId === 35,
+  )!;
+  expect(handId).toBeTruthy();
+  state.runner.stack = state.runner.stack.filter((id) => id !== handId);
+  state.runner.grip.push(handId);
+  state.cardInstances[handId]!.zone = { side: "runner", zone: "grip" };
+  const input = buildAiDecisionInput(state, "runner", {
+    ownDeckSnapshot: {
+      side: "runner",
+      deckSnapshotId: "shell-income-preparation",
+      cards: runnerDeck.cards.map(({ id, quantity }) => ({
+        cardId: id,
+        quantity,
+      })),
+    },
+  });
+  const candidates = buildActionSemanticCandidates({
+    legalActions: input.legalActions,
+    observerSide: "runner",
+    stateVersion: state.stateVersion,
+    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(
+      input.playerView,
+    ),
+    cardSemanticProfilesByDefinitionId:
+      buildActionCardSemanticProfilesByDefinitionId(),
+  });
+  const install = input.legalActions.find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === handId &&
+      !a.payload?.runnerProgramTrashBeforeInstall,
+  )!;
+  const shell = input.legalActions.find(
+    (a) =>
+      a.payload?.delayedInstallAbility === "remove_shell_counter" &&
+      a.payload.targetCardId === preparedId,
+  )!;
+  const target = input.playerView.specialZones!.setAside.find(
+    (c) => c.instanceId === preparedId,
+  )!;
+  const income = input.legalActions.find(
+    (a) => a.type === "play_event" && a.payload?.gainCreditsAmount === 9,
+  )!;
+  expect(install && shell && income).toBeTruthy();
+  const g: RunnerCoverageGapSignal = {
+    gapId: "coverage:breaker_code_gate",
+    needKind: "missing_coverage",
+    requiredRole: "breaker_code_gate",
+    priorityClass: "P4",
+    evidenceCode: "controlled_visible_gap",
+    deckHasAnswer: true,
+    answerInHand: true,
+    handAnswerDefinitionId: 35,
+    answerInstallCost: 3,
+    installActionIds: [install.actionId],
+    fundingActionIds: [],
+    directSearchActionIds: [],
+    searchEngineSetupActionIds: [],
+    drawForAnswerActionIds: [],
+  };
+  const bound = runnerCoveragePreInstallIncome(input, candidates, g, 0);
+  expect(bound.preInstallIncome).toMatchObject({
+    actionId: income.actionId,
+    sourceCardInstanceId: income.source,
+    targetCardInstanceId: handId,
+    stateVersion: state.stateVersion,
+    netLiquidCreditGain: 4,
+  });
+  const substitute = (gap: RunnerCoverageGapSignal) =>
+    shellCoverageSubstitution(input, shell, target, gap, 1, 4, 2);
+  expect(substitute(g)?.replacedInstallActionIds).toEqual([install.actionId]);
+  expect(substitute(bound)).toBeUndefined();
+  // Stale or foreign bindings and a non-current income offer are not authority
+  // to veto an otherwise current, fully quoted installation substitution.
+  expect(
+    substitute({
+      ...bound,
+      preInstallIncome: {
+        ...bound.preInstallIncome!,
+        stateVersion: state.stateVersion - 1,
+      },
+    })?.replacedInstallActionIds,
+  ).toEqual([install.actionId]);
+  expect(
+    substitute({
+      ...bound,
+      preInstallIncome: {
+        ...bound.preInstallIncome!,
+        targetCardInstanceId: preparedId,
+      },
+    })?.replacedInstallActionIds,
+  ).toEqual([install.actionId]);
+  expect(
+    substitute({ ...bound, preparationActionIds: [] })
+      ?.replacedInstallActionIds,
+  ).toEqual([install.actionId]);
 });

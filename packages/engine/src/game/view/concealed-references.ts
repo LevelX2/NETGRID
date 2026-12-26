@@ -1,4 +1,11 @@
-import { readChoiceBindings } from "@netgrid/shared";
+import {
+  ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID,
+  bindChoiceSource,
+  formatAccessProgramInstallRoute,
+  parseAccessProgramInstallRoute,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type { GameState, PlayerView } from "@netgrid/shared";
 import { publicCardReferences } from "./public-card-references";
 import { visibleCorpCard } from "./card-view";
@@ -45,7 +52,11 @@ export function concealedReferenceProjection(
     }
   }
   const accessed = state.run?.accessedCardId;
-  if ((viewer === "runner" || publicTable) && accessed && !slots.has(accessed)) {
+  if (
+    (viewer === "runner" || publicTable) &&
+    accessed &&
+    !slots.has(accessed)
+  ) {
     const zone = state.cardInstances[accessed]?.zone.zone;
     if (zone === "hq" || zone === "rd" || zone === "archives")
       slots.set(accessed, "current-access");
@@ -89,9 +100,56 @@ export function concealedReferenceProjection(
     revealed?.forEach((id, i) => inspection(id, "revealed-" + (i + 1)));
   }
 
+  // This route is an encoded choice field, not arbitrary text. Rebuild only
+  // its nested target from the same existing public slot map as the outer
+  // binding. Native state and replay bytes remain unchanged.
+  let projectedAccessMemorySource: string | undefined;
+  if (
+    choice &&
+    readChoiceBindings(choice.source, "runner.program_install_memory")?.kind ===
+      "access"
+  ) {
+    const binding = readCompleteChoiceBindings(
+      choice.source,
+      "runner.program_install_memory",
+    );
+    const route =
+      binding && parseAccessProgramInstallRoute(binding.originalChoiceSource);
+    const target = binding && slots.get(binding.targetCardId);
+    if (
+      viewer !== "runner" ||
+      !binding ||
+      binding.kind !== "access" ||
+      !route ||
+      route.cardId !== binding.targetCardId ||
+      binding.targetCardId !== state.run?.accessedCardId ||
+      binding.originalChoiceId !== ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID ||
+      !target
+    )
+      throw Error("access_program_install_memory_projection_invalid");
+    projectedAccessMemorySource = bindChoiceSource(
+      "runner.program_install_memory",
+      {
+        ...binding,
+        originalChoiceSource: formatAccessProgramInstallRoute(
+          target,
+          route.memoryCost,
+        ),
+      },
+    );
+  }
+
   if (slots.size === 0) return (value) => value;
+  // Readable instance IDs can contain a copy suffix (for example c135_4),
+  // while wrappers such as card_c135 use the same underscore delimiter.
+  // Match complete known physical identities longest-first, including own
+  // cards, so a shorter opposing reference cannot rewrite a different card.
+  const physicalIds = new Set([
+    ...Object.keys(state.cardInstances),
+    ...slots.keys(),
+  ]);
   const reference = new RegExp(
-    `(?<![A-Za-z0-9])(?:${[...slots.keys()]
+    `(?<![A-Za-z0-9])(?:${[...physicalIds]
       .sort((a, b) => b.length - a.length)
       .map(escapeRegExp)
       .join("|")})(?![A-Za-z0-9])`,
@@ -99,10 +157,16 @@ export function concealedReferenceProjection(
   );
 
   function project(value: unknown): unknown {
-    if (typeof value === "string")
+    if (typeof value === "string") {
+      const source =
+        value === choice?.source && projectedAccessMemorySource
+          ? projectedAccessMemorySource
+          : value;
       return (
-        slots.get(value) ?? value.replace(reference, (id) => slots.get(id)!)
+        slots.get(source) ??
+        source.replace(reference, (id) => slots.get(id) ?? id)
       );
+    }
     if (typeof value !== "object" || value === null) return value;
     if (Array.isArray(value)) {
       const next = value.map(project);
