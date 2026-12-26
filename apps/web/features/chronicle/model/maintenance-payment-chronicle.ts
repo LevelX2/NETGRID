@@ -1,30 +1,28 @@
-import type { PublicEventPayload } from "@netgrid/shared";
+import { isCardDefinitionId, type PublicEventPayload } from "@netgrid/shared";
 import {
   publicCardTitle,
   type PublicCardPresentationsById,
 } from "../../cards/public-card-presentation";
 import type { ChronicleTranslate } from "./types";
 
-export function maintenancePaymentChronicle(
-  payload: PublicEventPayload,
-  cards: PublicCardPresentationsById | undefined,
-  translate?: ChronicleTranslate,
-): string | undefined {
+export function maintenancePaymentParts(payload: PublicEventPayload) {
   const payment = payload.normalMaintenancePayment;
-  if (!payment) return;
+  if (payment === undefined) return;
   if (
     !Number.isSafeInteger(payment.poolCredits) ||
     payment.poolCredits < 0 ||
     !Array.isArray(payment.sources)
   )
     throw Error("chronicle_maintenance_payment_invalid");
-  const parts = [
-    translate?.("event.maintenancePaymentPool", {
-      amount: payment.poolCredits,
-    }) ?? `${payment.poolCredits} freie Credits bezahlt.`,
-  ];
+  let hostedCredits = 0;
+  const seen = new Set<string>();
   for (const source of payment.sources) {
     if (
+      !source ||
+      !isCardDefinitionId(source.definitionId) ||
+      typeof source.sourceCardId !== "string" ||
+      !source.sourceCardId ||
+      seen.has(source.sourceCardId) ||
       !Number.isSafeInteger(source.amount) ||
       source.amount < 0 ||
       !Number.isSafeInteger(source.remaining) ||
@@ -32,30 +30,62 @@ export function maintenancePaymentChronicle(
       typeof source.trashed !== "boolean"
     )
       throw Error("chronicle_maintenance_payment_source_invalid");
+    seen.add(source.sourceCardId);
+    hostedCredits += source.amount;
+  }
+  const total = payment.poolCredits + hostedCredits;
+  if (!Number.isSafeInteger(total))
+    throw Error("chronicle_maintenance_payment_invalid");
+  return { ...payment, hostedCredits, total };
+}
+
+export function maintenancePaymentChronicle(
+  payload: PublicEventPayload,
+  cards: PublicCardPresentationsById | undefined,
+  translate?: ChronicleTranslate,
+): string | undefined {
+  const payment = maintenancePaymentParts(payload);
+  if (!payment) return;
+  const { poolCredits, hostedCredits, total } = payment;
+  const credits = total === 1 ? "Credit" : "Credits";
+  if (!hostedCredits)
+    return (
+      translate?.("event.maintenancePaymentPool", { amount: poolCredits }) ??
+      `${poolCredits} ${credits} aus dem Creditpool bezahlt.`
+    );
+  const parts: string[] = [];
+  const consequences: string[] = [];
+  const copies = new Map<number, number>();
+  for (const source of payment.sources) {
+    // The offer includes unused copies. Keep its numbering when only #2 paid.
+    const copy = (copies.get(source.definitionId) ?? 0) + 1;
+    copies.set(source.definitionId, copy);
     if (!source.amount) continue;
     const card = publicCardTitle(source.definitionId, cards);
     if (!card) throw Error("chronicle_maintenance_payment_title_missing");
-    const copies = payment.sources.filter(
-      (other) => other.definitionId === source.definitionId,
-    );
-    const copy =
-      copies.findIndex((other) => other.sourceCardId === source.sourceCardId) +
-      1;
-    const values = {
-      card,
-      copy,
-      amount: source.amount,
-      remaining: source.remaining,
-    };
+    const { amount, remaining } = source;
     parts.push(
-      translate?.("event.maintenancePaymentSource", values) ??
-        `${card} #${copy}: ${source.amount} Credits bezahlt; ${source.remaining} verbleiben.`,
+      translate?.("event.maintenancePaymentSource", {
+        card,
+        copy,
+        amount,
+        remaining,
+      }) ?? `${amount} von ${card} #${copy} (${remaining} übrig)`,
     );
     if (source.trashed)
-      parts.push(
+      consequences.push(
         translate?.("event.maintenancePaymentEmpty", { card, copy }) ??
           `${card} #${copy} ist leer und wurde getrasht.`,
       );
   }
-  return parts.join(" ");
+  if (poolCredits)
+    parts.push(
+      translate?.("event.breakerPaymentPool", { amount: poolCredits }) ??
+        `${poolCredits} aus dem Creditpool`,
+    );
+  const sources = parts.join(", ");
+  const paid =
+    translate?.("event.breakerPayment", { amount: total, sources }) ??
+    `${total} ${credits} bezahlt: ${sources}.`;
+  return [paid, ...consequences].join(" ");
 }

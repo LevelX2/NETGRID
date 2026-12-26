@@ -578,11 +578,6 @@ export function formatSemanticChronicleEvent(
       : "event.hostedCreditsReleased";
     titleCount = remaining;
   } else if (actionType === "repair_card") {
-    description = maintenancePaymentChronicle(
-      payload,
-      context.cardPresentationsById,
-      translate,
-    );
     if (cardDefinitionId === undefined || payload.redactedKind) {
       const placement = stringValue(payload.installPlacement);
       titleKey =
@@ -998,12 +993,14 @@ export function formatSemanticChronicleEvent(
   };
   if (includeActionTitle && fields.title)
     result.title = `${item.title} ${fields.title}`;
-  if (
-    actionType === "repair_card" &&
-    payload.normalMaintenancePayment &&
-    description
-  )
-    result.title = `${result.title} ${description}`;
+  if (actionType === "repair_card") {
+    const payment = maintenancePaymentChronicle(
+      payload,
+      context.cardPresentationsById,
+      translate,
+    );
+    if (payment) result.title += ` ${payment}`;
+  }
   if (result.visibility === "redacted") {
     delete result.cardDefinitionId;
     delete result.cardTitle;

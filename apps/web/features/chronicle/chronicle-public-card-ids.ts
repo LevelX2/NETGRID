@@ -10,6 +10,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../cards/card-definition-id";
+import { maintenancePaymentParts } from "./model/maintenance-payment-chronicle";
 import { rezPayment } from "./model/rez-payment";
 import { traceLinkPaymentSources } from "./model/trace-link-payment-chronicle";
 
@@ -27,6 +28,9 @@ export function publicChronicleCardDefinitionIds(
     ids.add(INVESTMENT_FIRM_ID);
   if (typeof event.publicPayload.hackerTrackerCountersAdded === "number")
     ids.add(HACKER_TRACKER_CENTRAL_ID);
+  for (const source of maintenancePaymentParts(event.publicPayload)?.sources ??
+    [])
+    if (source.amount) ids.add(source.definitionId);
   for (const source of rezPayment(event)?.contributions ?? [])
     ids.add(source.sourceDefinitionId);
   for (const source of traceLinkPaymentSources(event.publicPayload))
