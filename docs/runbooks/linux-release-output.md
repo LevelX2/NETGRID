@@ -320,10 +320,36 @@ Zeitpunkt aktivieren. Lokal/LAN und der Windows-Launcher behalten ihre
 bisherigen Regeln. Der erste Wechsel zur versionierten Anmeldung erfolgt nach
 dem [manuellen Verfahren](#manueller-versionswechsel).
 
+#### Freigaberegel für künftige Protokollwechsel
+
+Betreiber müssen von jeder unterstützten Ausgangsversion über
+**Administration → Serverupdate** ohne manuellen Eingriff auf dem Server
+aktualisieren können. Vor der Freigabe eines neuen Linux-Paketprotokolls
+den vollständigen Wechsel mit dem tatsächlich ausgelieferten bisherigen
+Updater prüfen. Ein Test allein mit dem neuen Updater reicht dafür nicht.
+
+Kann der bisherige Updater das Zielpaket nicht verarbeiten, muss der
+normale Updateweg zuerst eine signierte, für ihn verständliche
+Aktualisierung der Steuerung anbieten und nach Freigabe installieren.
+Bei Bedarf diese Fähigkeit in einem kompatiblen Zwischenrelease ausliefern,
+bevor das neue Protokoll vorausgesetzt wird. Die Steuerung muss nach dem
+Neustart das laufende Release als Rückkehrversion erkennen und den
+gewählten Zielbuild weiter vorbereiten können. Erst der vom Betreiber
+bestätigte Termin erlaubt den Wechsel der Spielversion.
+
+Für die Abnahme den erfolgreichen Wechsel und einen abgebrochenen
+Updater-Wechsel nachweisen. Bei einem Fehler müssen die bisherige
+Steuerung und das laufende Spiel funktionsfähig bleiben oder automatisch
+wiederhergestellt werden. Signatur- und Paketprüfungen bleiben verbindlich.
+
 #### Einmalige Einrichtung auf dem VPS
 
 Neue Linux-Pakete benötigen `updateProtocol: 3` in `build.json`. Die neue Steuerung erkennt den bisherigen Protokoll-2-Stand als Rückkehrversion, akzeptiert ihn aber nicht als neues Zielpaket. Ältere Steuerungen dürfen Protokoll 3 nicht aktivieren.
 Das plattformübergreifende signierte Manifest behält sein eigenes Protokoll 1.
+Beim Übergang von Protokoll 2 auf 3 fehlt die automatische Aktualisierung
+der separat installierten Steuerung noch. Sie muss einmalig vor der
+Vorbereitung des ersten Protokoll-3-Pakets manuell aktualisiert werden.
+
 Vor dem ersten Betrieb den Pakettest oben ausführen. Die Freigabe bleibt
 eine Betreiberentscheidung. Beide entpackten Releases unter `/opt/netgrid`
 einschließlich der Dateien müssen root gehören und für den Dienst lesbar,
@@ -1434,6 +1460,9 @@ erstellt keine signierten Updatepakete.
 Nach erfolgreichem Lauf im Serverbackend den Kanal **Entwicklung** neu prüfen.
 Veröffentlichte Beta- oder stabile Releases verwenden weiterhin den separat
 freizugebenden Release-Entwurf mit genau diesem geprüften Commit und Paket.
+Ändert sich das Linux-Paketprotokoll, vor der Veröffentlichung die
+[Freigaberegel für künftige Protokollwechsel](#freigaberegel-für-künftige-protokollwechsel)
+anwenden.
 
 Bei einem erstmals installierten Serverstand, der nur Push-Läufe abfragt,
 ist der neue Entwicklungskatalog noch nicht vorhanden. Den ersten manuellen
@@ -1492,7 +1521,8 @@ Entwicklungsbuilds. Ein reiner GitHub-Push aktualisiert den VPS nicht.
    oder manuellem Wiederanlauf die hier beschriebenen Prüf- und
    Rückkehrschritte verwenden, nicht blind aus einer Sicherung zurückspielen.
 
-Pakettyp: Linux x64 mit glibc und Node 24, Protokoll 1. Windows-Installer
+Pakettyp: Linux x64 mit glibc und Node 24. Das signierte Manifest verwendet
+Protokoll 1, das Linux-Zielpaket in `build.json` Protokoll 3. Windows-Installer
 sind keine Linux-Kandidaten. Prüfgrenzen bestehen auch auf der Staging-Seite:
 4 GiB komprimiert, 12 GiB Entpackdaten, 2 GiB pro Datei, 200 000 Einträge.
 Der Dienst begrenzt das Entpacken einschließlich Prüfsummenkopie auf vier
