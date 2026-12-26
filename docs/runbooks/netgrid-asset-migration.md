@@ -597,6 +597,10 @@ Kandidatenstart von unsicheren Protokoll- oder Stoppfehlern. Sie ist
 separat geprüft und in keinem der beiden ursprünglichen Pakete enthalten.
 Für eine unterbrochene Transaktion den [regulären Reparatureinstieg](windows-release-output.md)
 verwenden. Keine manuelle Freigabe der Installationssperre.
+Im Gast stellte die vom Nutzer bestätigte Reparatur den gesicherten
+Stand wieder her. Nach dem Healthcheck und Start als normaler Benutzer
+stimmten erneut Build 12954, Konto, Spielzustand, die 2.930 Bildhashes
+und acht Vorschauen.
 
 #### Arbeitsfolge und Abnahme
 
