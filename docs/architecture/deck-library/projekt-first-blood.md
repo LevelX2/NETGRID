@@ -111,9 +111,11 @@ vorzugeben oder alle künftigen Züge vollständig vorauszuberechnen.
 beide Planreviews, die Zuordnung aller 24 Ziele und die Referenzfälle
 liegen vor. **[FB-02 ist abgeschlossen](#erster-auswertungsschritt).**
 Standarddecks und eigene Listen nutzen dieselbe Auswertung der Kartenfakten.
-**[FB-03 läuft](#erste-muster-in-fb-03).** Die ersten Muster für direkte
-Publicity, Tag-Verwertung und Zugriffsschaden liefern
-[phasenabhängige Kartendirektiven](first-blood-phasendirektiven.md).
+**[FB-03 ist abgeschlossen](first-blood-fb-03.md).** Die Analyse ordnet
+Siegwege, Alternativen und Kartenrollen für beide Seiten ein. Die
+[phasenabhängigen Kartendirektiven](first-blood-phasendirektiven.md)
+erklären ausgewählte Verwendungen. FB-04 wird die vorhandenen Nachweise
+zur KI-Unterstützung getrennt zuordnen.
 Ein Release ist nicht festgelegt.
 
 **Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
@@ -503,16 +505,16 @@ simuliertem Speicher, Export und Import sowie die echte Profilroute.
 
 Die Antwort des bisherigen Profils bleibt separat und stimmt im Vergleich
 mit dem bisherigen Abruf überein. Spielstart, Entscheidungen, Planspeicher
-und Wiederaufnahme haben keinen First-Blood-Aufruf. Die Einordnung von
-Siegwegen, Unterstützungsnachweise und sichtbare Hinweise folgen in FB-03
-bis FB-05. Ein ermittelter Kartenwert allein belegt keine KI-Fähigkeit.
+und Wiederaufnahme haben keinen First-Blood-Aufruf. FB-03 wertet die
+vorbereiteten Fakten separat aus. Ein ermittelter Kartenwert allein
+belegt keine KI-Fähigkeit.
 
 ## Erste Siegwege und Gegenproben
 
 ### Erste Muster in FB-03
 
 [Die Ableitung](../../../packages/ai/src/first-blood.ts)
-mit Revision `fb03-paths-v3` liest die Fakten aus FB-02. Sie ist separat
+mit Revision `fb03-paths-v4` liest die Fakten aus FB-02. Sie ist separat
 aufrufbar und bekommt weder Decknamen noch Anleitung oder KI-Profil.
 Die [Gegenproben](../../../packages/ai/src/first-blood.test.ts) prüfen
 auch umbenannte und importierte Listen. Der Editor und die spielende KI
@@ -537,12 +539,8 @@ eine der fünf Tag-Operationen und eine der sechs Schadensoperationen.
 Zugriffseffekte zählen in dieser Rechnung nicht als gezogene Operationen.
 Ob die Voraussetzungen zum Ausspielen eintreten, bleibt offen.
 
-**Reichweite des ersten Katalogvergleichs.** Unter 65 Runner-Listen
-erreichen sechs die vorläufige Schwelle, zwei weitere enthalten einen
-direkten Beitrag. Unter 74 Korp-Listen verbinden neun eine erkannte
-Tag-Quelle mit einer Verwertung. 21 enthalten Zugriffsschaden. Diese
-Gruppen können sich überschneiden. Die Zahlen beschreiben die gefundenen
-Muster und erlauben keine Aussage über die Trefferquote oder die KI.
+Der [Abgleich aller 139 Standardlisten](first-blood-fb-03.md#katalogvergleich)
+trennt die Häufigkeit eines Musters von der Zuordnung des Hauptziels.
 
 **Direktiven je Verwendung.** Die [Auswertung beider Partien](first-blood-phasendirektiven.md)
 trennt Aufbau, Vorbereitung und Abschluss. Sie begründet, wann zusätzliche
@@ -562,12 +560,12 @@ gleichartiger Treffer, die auch bei ungünstigstem Kartenverlust für die
 Folge reichen. Die Kartenreihenfolge und die gegnerische Liste sind keine
 Eingaben der Analyse.
 
-**Noch offen.** In K4 richtet sich die Tag-Zahl von
+**Weitere Muster.** In K4 richtet sich die Tag-Zahl von
 [Manhunt](../../../packages/cards/src/specs/proteus/onr_proteus_050_manhunt.card-spec.ts)
-nach der Trace-Differenz. Die fest erfassten Tag-Mengen aus FB-02 decken
-das nicht ab. Eine fehlende erkannte Quelle bleibt daher eine Lücke der
-Auswertung. Weitere Schritte sind Rückholung und Verbrauch in R2r und R3,
-die Abwägung konkurrierender Wege sowie die Aufgaben der Unterstützungskarten.
+nach der Trace-Differenz. Die Analyse bewahrt diese Abhängigkeit.
+Der [Abschluss von FB-03](first-blood-fb-03.md) dokumentiert außerdem
+Rückholung, Verbrauch, alternative Zugänge, Erschöpfung, Wertung,
+Finanzierung, konkurrierende Ziele und die Grenzen der Zuordnung.
 
 ### Festgelegte Referenzfälle
 
@@ -732,7 +730,7 @@ synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
 | --- | --- | --- |
 | FB-01 · Bestand und Referenzfälle | Katalog, Anleitungen, Profile und CardSpecs | [Abgeschlossen](first-blood-fb-01.md). Alle 24 Ziele, Mehrfachbezüge, fehlenden Wirkungen und Leser eingeordnet. Offene und unabhängige Gegenproben vor FB-02 festgelegt. |
 | FB-02 · Gemeinsame Auswertung | FB-01 | [Abgeschlossen](#erster-auswertungsschritt). Kartenfakten und Rollensignale für beide Seiten getrennt von der spielenden KI ausgewertet. Vorberechnung, Gleichheit und Wiederverwendung über Konto, Gastliste und Import geprüft. |
-| FB-03 · Strategie und Kartenrollen | FB-02 | [In Arbeit](#erste-muster-in-fb-03). Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
+| FB-03 · Strategie und Kartenrollen | FB-02 | [Abgeschlossen](first-blood-fb-03.md). Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
 | FB-04 · KI-Nachweise zuordnen | FB-03 | Als siebten Bereich die Unterstützung je Weg, Fähigkeit und KI-Variante aus vorhandenen Nachweisen ableiten. Beleg oder Grund für „Ungeprüft“ angeben. Fassungsgebundene Präferenzen an Kopien gegenprüfen. |
 | FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | Warnung für beide Seiten mit Standardlisten und eigenen Listen prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
 | FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |

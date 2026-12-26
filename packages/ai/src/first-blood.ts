@@ -6,6 +6,8 @@ import {
   runSensitiveIncome,
 } from "./first-blood-paths";
 import { runnerDirectives, corpDirectives } from "./first-blood-directives";
+import { runnerStrategy } from "./first-blood-runner";
+import { corpStrategy } from "./first-blood-corp";
 
 export {
   FIRST_BLOOD_REVISION,
@@ -24,7 +26,7 @@ type Facts = Omit<FirstBloodProfile, "binding">;
 
 /** Partial explanations, never a promise of victory or a play recommendation. */
 export function deriveFirstBloodPaths(facts: Facts) {
-  const revision = "fb03-paths-v3";
+  const revision = "fb03-paths-v4";
   if (facts.side === "runner") {
     const directPublicity = publicity(facts);
     const conditional = opponentPublicity(facts);
@@ -34,6 +36,7 @@ export function deriveFirstBloodPaths(facts: Facts) {
       directPublicity,
       opponentPublicity: conditional,
       runSensitiveIncome: runSensitiveIncome(facts),
+      ...runnerStrategy(facts, directPublicity, conditional),
       directives: runnerDirectives(facts.cards, directPublicity, conditional),
     } as const;
   }
@@ -42,6 +45,7 @@ export function deriveFirstBloodPaths(facts: Facts) {
     revision,
     side: facts.side,
     ...paths,
+    ...corpStrategy(facts, paths),
     directives: corpDirectives(paths),
   } as const;
 }

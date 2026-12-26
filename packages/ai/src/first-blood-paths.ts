@@ -5,7 +5,7 @@ import type { FirstBloodProfile } from "./first-blood-facts";
 type Facts = Omit<FirstBloodProfile, "binding">;
 type Card = Facts["cards"][number];
 
-function copies(cards: readonly { quantity: number }[]) {
+export function copies(cards: readonly { quantity: number }[]) {
   return cards.reduce((sum, c) => sum + c.quantity, 0);
 }
 
@@ -28,7 +28,7 @@ export function selectionChance(size: number, targets: number, draws: number) {
     return null;
   return 1 - miss(size, targets, draws);
 }
-function openingFive(size: number, a: number, b?: number) {
+export function openingFive(size: number, a: number, b?: number) {
   if (size < 5) return null;
   if (b === undefined) return selectionChance(size, a, 5);
   if (!a || !b) return 0;
@@ -189,18 +189,23 @@ export function flatline(facts: Facts) {
   const cards = facts.cards.filter((c) => c.side === "corp");
   const access = cards.flatMap(accessRoles);
   const operations = cards.flatMap((c) =>
-    c.tagOperation
-      ? [
-          {
-            cardId: c.cardId,
-            quantity: c.quantity,
-            ...c.tagOperation,
-            window: "previous_runner_turn" as const,
-            needsSuccessfulTrace:
-              c.tagOperation.trigger.kind === "run_attempts",
-          },
-        ]
-      : [],
+    (c.tagOperation ? [c.tagOperation] : c.mechanics.tags.operations).map(
+      (tag) => ({
+        cardId: c.cardId,
+        quantity: c.quantity,
+        ...tag,
+        window: "previous_runner_turn" as const,
+        needsSuccessfulTrace: tag.trigger.kind === "run_attempts",
+      }),
+    ),
+  );
+  const activated = cards.flatMap((c) =>
+    c.mechanics.tags.activated.map((ability) => ({
+      cardId: c.cardId,
+      quantity: c.quantity,
+      rez: c.mechanics.rez,
+      ...ability,
+    })),
   );
   const payoffs = cards.flatMap((c) =>
     c.taggedMeatDamage
@@ -215,7 +220,8 @@ export function flatline(facts: Facts) {
   );
   const accessTags = access.filter((a) => a.tags);
   const accessDamage = access.filter((a) => a.damage);
-  const hasSource = operations.length > 0 || accessTags.length > 0;
+  const hasSource =
+    operations.length > 0 || accessTags.length > 0 || activated.length > 0;
   const hasPayoff = payoffs.length > 0;
   const tagAndBag =
     !hasSource && !hasPayoff
@@ -227,7 +233,8 @@ export function flatline(facts: Facts) {
             : !hasSource
               ? "no_identified_tag_source"
               : "conditional_chain",
-          tagSources: { operations, access: accessTags },
+          tagSources: { operations, access: accessTags, activated },
+          traceRules: facts.rules.traceRules,
           // The tag need not have been created by any of these operations.
           requires: "tag_at_damage_play",
           payoffs,

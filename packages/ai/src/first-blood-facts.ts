@@ -19,6 +19,7 @@ import {
 } from "@netgrid/shared";
 import { RUNTIME_CARDS } from "./ai-hints";
 import { runnerSupport, tracePublicity } from "./first-blood-support";
+import { uses, runnerMechanics, corpMechanics } from "./first-blood-mechanics";
 import {
   catalogAiHintReadModelForCardId,
   type AiCardHint,
@@ -29,7 +30,7 @@ import {
 } from "./runtime/corp-fixed-tag-damage-operation-facts";
 
 /** Private list analysis. Never an input to a match or to plan selection. */
-export const FIRST_BLOOD_REVISION = "fb02-facts-v3";
+export const FIRST_BLOOD_REVISION = "fb02-facts-v4";
 
 export type FirstBloodRules = {
   format: RulesFormatId;
@@ -103,11 +104,13 @@ function cardFacts(
     installCost: characteristics.numeric.installCost,
     agendaPoints: characteristics.numeric.agendaPoints,
     evidence: roleEvidence(hint),
+    uses: uses(card),
   };
   if (card.side === "runner") {
     return {
       ...common,
       side: card.side,
+      mechanics: runnerMechanics(card),
       directPublicity: directPublicity(card),
       tracePublicity: tracePublicity(card),
       support: runnerSupport(card),
@@ -124,6 +127,7 @@ function cardFacts(
   return {
     ...common,
     side: card.side,
+    mechanics: corpMechanics(card),
     tagOperation: fixedTagOperation(entry.cardId) ?? null,
     taggedMeatDamage: fixedTaggedDamageOperation(entry.cardId) ?? null,
     // Preserve zone exclusions, payment and activation on their own trigger.

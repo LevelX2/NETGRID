@@ -207,12 +207,13 @@ Handlimitbonus, eine Auswahl ohne passende Ziele, den Wegfall der
 direkten Treffer und die beiden Hälften der Korp-Kombination. Die Analyse
 braucht weder Protokoll noch gespeicherte Kartenreihenfolge.
 
-Beim Abgleich der 139 Standardlisten ergaben sich mit `fb03-paths-v3`
-52 Direktiven für sieben Runner-Listen und 67 für 27 Korp-Listen.
+Beim Abgleich der 139 Standardlisten ergaben sich mit `fb03-paths-v4`
+52 Direktiven für sieben Runner-Listen und 78 für 27 Korp-Listen.
 Acht Listen enthalten Einkommen, das bei Run-Beginn entfällt. In zwei
 davon stützt es den untersuchten direkten Publicity-Plan. Zwei Listen
 enthalten die bedingte Trace-Reaktion.
 Die übrigen Listen sind durch diese Verwendungsmuster noch nicht
 beschrieben. Fehlende Direktiven erlauben keine Aussage über die
-Spielstärke oder die Eignung einer KI. Rückholung, weitere Spielwege und
-die Abwägung konkurrierender Ziele bleiben in FB-03 offen.
+Spielstärke oder die Eignung einer KI. [FB-03](first-blood-fb-03.md)
+ordnet auch Verwendungen ohne Phasenvorgabe ein und trennt Rückholung,
+Verbrauch und konkurrierende Ziele.

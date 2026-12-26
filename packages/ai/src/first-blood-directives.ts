@@ -422,6 +422,23 @@ export function corpDirectives({ tagAndBag, accessDamage }: FlatlinePaths) {
         source,
         payoffIds: tagAndBag.payoffs.map((c) => c.cardId),
       });
+    for (const source of tagAndBag.tagSources.activated)
+      output.push({
+        ...directive(
+          source.cardId,
+          tagAndBag.id,
+          "activate",
+          "trace_for_tag",
+          "hold",
+          "conditional",
+          "conditional",
+          "installed_and_rezzed",
+          "successful_trace",
+          "reserve_payoff_cost_and_action",
+        ),
+        source,
+        payoffIds: tagAndBag.payoffs.map((c) => c.cardId),
+      });
     for (const payoff of tagAndBag.payoffs)
       output.push({
         ...directive(

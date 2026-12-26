@@ -1,0 +1,360 @@
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import type { EditableDeck } from "@netgrid/decks";
+import { isApiMatchCardPool, isRulesFormatId } from "@netgrid/shared";
+import refs from "../../../docs/architecture/deck-library/first-blood-referenzlisten.json";
+import catalog from "../../../data/decks/standard-deck-catalog-1.0.0.json";
+import {
+  analyzeFirstBlood,
+  deriveFirstBloodPaths,
+  type FirstBloodRules,
+} from "./first-blood";
+
+// The published cases bind the inputs. No case ID, origin, expected result or
+// guide is passed to the strategy recognizer.
+function fixture(id: string): { deck: EditableDeck; rules: FirstBloodRules } {
+  const r = refs.cases.find((c) => c.id === id)!;
+  const parent = r.base ? fixture(r.base) : undefined;
+  const source = r.standardDeckId
+    ? catalog.decks.find(
+        (d) =>
+          d.standardDeckId === r.standardDeckId &&
+          d.version === r.version &&
+          d.status === "active",
+      )
+    : undefined;
+  const side = parent?.deck.side ?? r.side;
+  const def = refs.defaults;
+  const format =
+    r.formatProfileId ?? parent?.rules.format ?? def.formatProfileId;
+  const pool = r.cardPoolVersion ?? parent?.rules.pool ?? def.cardPoolVersion;
+  if (
+    (side !== "runner" && side !== "corp") ||
+    !isRulesFormatId(format) ||
+    !isApiMatchCardPool(pool)
+  )
+    throw Error(id);
+  const initial =
+    parent?.deck.cards ??
+    source?.cards ??
+    Object.entries(r.own!).map(([k, quantity]) => ({
+      cardId: Number(k),
+      quantity,
+    }));
+  const counts = new Map(initial.map((c) => [c.cardId, c.quantity]));
+  for (const [from, to, n] of r.swap ?? []) {
+    if (!from || !to || !n || !counts.has(from) || counts.get(from)! < n)
+      throw Error(id);
+    counts.set(from, counts.get(from)! - n);
+    counts.set(to, (counts.get(to) ?? 0) + n);
+  }
+  const pairs = [...counts].filter(([, n]) => n > 0).sort(([a], [b]) => a - b);
+  expect(createHash("sha256").update(JSON.stringify(pairs)).digest("hex")).toBe(
+    r.listSHA256,
+  );
+  const cards = pairs.map(([cardId, quantity]) => ({ cardId, quantity }));
+  if (parent) cards.reverse();
+  const deck = {
+    deckId: source?.standardDeckId ?? "copy-" + id,
+    name: source?.name ?? "Own " + id,
+    side,
+    identityCardId: source?.identityCardId ?? def.identityCardId[side],
+    deckVersion: source?.version ?? "1.0.0",
+    formatProfileId: format,
+    cardPoolSnapshotId: def.cardPoolSnapshotId,
+    cards,
+    createdAt: catalog.curatedAt,
+    updatedAt: catalog.curatedAt,
+  } satisfies EditableDeck;
+  return {
+    deck,
+    rules: {
+      format,
+      pool,
+      traceRules: null,
+      agendaPointsToWin: r.agendaPointsToWin ?? def.agendaPointsToWin,
+    },
+  };
+}
+function read(id: string) {
+  const { deck, rules } = fixture(id);
+  const r = analyzeFirstBlood(deck, rules);
+  if (r.status !== "ready") throw Error(id + JSON.stringify(r.issues));
+  return deriveFirstBloodPaths(r.profile);
+}
+function runner(id: string) {
+  const r = read(id);
+  if (r.side !== "runner") throw Error(id);
+  return r;
+}
+function corp(id: string) {
+  const r = read(id);
+  if (r.side !== "corp") throw Error(id);
+  return r;
+}
+
+describe("FB-03 open controls", () => {
+  it("binds every open list, keeps copies identical and allows unresolved uses", () => {
+    expect(refs.cases).toHaveLength(39);
+    for (const { id } of refs.cases) {
+      const r = read(id);
+      expect(r.strategy.cards.map((c) => c.cardId)).toEqual(
+        fixture(id)
+          .deck.cards.map((c) => c.cardId)
+          .sort((a, b) => a - b),
+      );
+      expect(r.strategy.coverage).toBe("partial");
+      expect(r).not.toHaveProperty("aiSupport");
+      for (const path of r.strategy.paths) {
+        expect(path.needs.length).toBeGreaterThan(0);
+        expect(path.sourceIds.length).toBeGreaterThan(0);
+      }
+    }
+    expect(read("R2k")).toEqual(read("R2"));
+    expect(read("K2k")).toEqual(read("K2"));
+  });
+  it("separates depletion, mandatory draw, multiaccess, conditional scoring lock and funding", () => {
+    const r = runner("R1");
+    expect(r.strategy.mainGoal).toBe("empty_rd_draw");
+    expect(
+      r.strategy.paths.find((p) => p.goal === "empty_rd_draw")?.needs,
+    ).toContain("corp_must_draw_from_empty_rd");
+    expect(r.access).toMatchObject({
+      breakers: [],
+      bypass: [{ quantity: 8 }],
+      attrition: [{ quantity: 6 }],
+      forcedDraw: [{ quantity: 6 }],
+      license: [],
+    });
+    const alt = runner("R1a");
+    expect(alt.strategy.mainGoal).toBe("agenda_points");
+    expect(alt.access).toMatchObject({
+      attrition: [],
+      forcedDraw: [],
+      multiAccess: [{ quantity: 12 }],
+    });
+    expect(r.strategy.income).toContainEqual(
+      expect.objectContaining({
+        cardId: 309,
+        quantity: 7,
+        playCost: { kind: "fixed", credits: 0 },
+      }),
+    );
+    const b = runner("R1b");
+    expect(b.strategy.mainGoal).toBe(r.strategy.mainGoal);
+    expect(b.strategy.income).toMatchObject([
+      { quantity: 12, playCost: { credits: 5 }, effect: { amount: 9 } },
+    ]);
+    expect(runner("R1c").access.license).toMatchObject([
+      { while: "in_play", scoreBadPublicity: 1 },
+    ]);
+  });
+  it("does not mistake incidental hits, recycling or activation for unconditional supply", () => {
+    const r = runner("R2r");
+    expect(r.directPublicity?.singlePassFromZero.missing).toBe(1);
+    expect(r.recovery).toMatchObject({
+      top: [
+        {
+          window: {
+            costs: [
+              { kind: "action", amount: 1 },
+              { kind: "credit", amount: 1 },
+            ],
+          },
+        },
+      ],
+      replay: [{ replayCredits: 5 }],
+    });
+    expect(r.recovery.replay[0]?.requires).toContain("matching_top_of_heap");
+    expect(runner("R2-6").recovery.replay).toEqual([]);
+    for (const id of ["R2-1", "R2-0"])
+      expect(runner(id).strategy.mainGoal).toBeNull();
+    for (const id of ["R2", "R2-6", "R2-7"])
+      expect(runner(id).strategy.mainGoal).toBe("bad_publicity");
+  });
+  it.each([
+    ["R3", 26, 6, 7, 29],
+    ["R3a", 26, 6, 6, 24],
+    ["R3b", 10, 5, 6, 25],
+    ["R6", 15, 7, 7, 28],
+  ] as const)(
+    "consumes disjoint installations and separates event costs and random redraw in %s",
+    (id, installations, plays, points, allEventCredits) => {
+      const r = runner(id);
+      expect(r.connections).toMatchObject({
+        installations,
+        conversions: [
+          { plays, consumed: 2, installationsNeeded: id === "R6" ? 14 : 12 },
+        ],
+        singlePass: { points, allEventCredits },
+      });
+      expect(r.strategy.mainGoal).toBe("bad_publicity");
+      expect(
+        r.strategy.cards
+          .find((c) => c.cardId === 383)
+          ?.uses.map((u) => u.purpose),
+      ).toEqual(
+        expect.arrayContaining([
+          "supply_connections",
+          "gain_actions_before_consumption",
+          "pay_connection_cost",
+        ]),
+      );
+      expect(r.recovery.shuffle.length).toBeGreaterThan(0);
+      expect(r.recovery.replay).toEqual([]);
+      if (id === "R6") expect(r.directPublicity).toBeNull();
+    },
+  );
+  it("keeps successful runs, conditional yield and removal distinct from direct supply", () => {
+    const r = runner("R4");
+    expect(r.directPublicity?.singlePassFromZero.printedPoints).toBe(2);
+    expect(r.access.dualCentral[0]?.window.condition?.kind).toBe(
+      "runner_made_successful_hq_and_rd_runs_this_turn",
+    );
+    expect(r.access.randomPoints[0]?.virus).toMatchObject({
+      addOnSuccessfulRun: { server: "hq" },
+      startOfCorpTurn: { successDieValues: [5, 6] },
+    });
+    expect(r.strategy.competingGoals).toEqual([
+      "agenda_points",
+      "bad_publicity",
+    ]);
+    expect(r.strategy.mainGoal).toBeNull();
+    expect(r.noRunContributions.direct).toBe(2);
+    expect(
+      r.strategy.paths.find((p) => p.id === "runner.run_publicity")?.needs,
+    ).toContain("no_fixed_yield");
+    const a = runner("R5").access;
+    expect(a.breakers).toMatchObject([{ quantity: 1 }]);
+    expect(a.bypass).toMatchObject([{ quantity: 9 }]);
+    expect(
+      a.removal.some(
+        (s) =>
+          s.window.condition?.kind ===
+            "runner_made_successful_run_on_server_this_turn" &&
+          s.window.condition.server === "hq",
+      ),
+    ).toBe(true);
+    const mixed = runner("R7");
+    expect(mixed.strategy.identification).toBe("competing");
+    expect(mixed.strategy.mainGoal).toBeNull();
+    expect(mixed.connections?.conversions[0]?.installationsNeeded).toBe(6);
+    expect(mixed.strategy.paths.map((p) => p.id)).toEqual(
+      expect.arrayContaining([
+        "runner.run_publicity",
+        "runner.connection_publicity",
+        "runner.agenda_access",
+      ]),
+    );
+  });
+  it("does not promote unusable sacrifices alongside a complete direct package", () => {
+    const { deck, rules } = fixture("R2");
+    deck.cards = deck.cards.filter((c) => c.cardId !== 383);
+    deck.cards.push({ cardId: 175, quantity: 9 });
+    const result = analyzeFirstBlood(deck, rules);
+    if (result.status !== "ready") throw Error("bad custom list");
+    const r = deriveFirstBloodPaths(result.profile);
+    if (r.side !== "runner") throw Error("expected runner");
+    expect(r.connections?.conversions[0]?.plays).toBe(0);
+    expect(
+      r.strategy.paths.filter((p) => p.position === "primary").map((p) => p.id),
+    ).toEqual(["runner.direct_publicity"]);
+    expect(
+      r.strategy.paths.find((p) => p.id === "runner.connection_publicity")
+        ?.position,
+    ).toBe("contribution");
+  });
+  it("explains the five variants by actual copies and their own support", () => {
+    const list = ["R8a", "R8b", "R8c", "R8d", "R8e"].map(runner);
+    expect(
+      list.map((r) => r.directPublicity?.singlePassFromZero.printedPoints),
+    ).toEqual([9, 10, 10, 12, 12]);
+    expect(list.every((r) => r.strategy.mainGoal === "bad_publicity")).toBe(
+      true,
+    );
+    expect(list.map((r) => r.recovery.top.length)).toEqual([1, 1, 0, 0, 0]);
+    expect(
+      list.map((r) =>
+        r.strategy.cards.some((c) =>
+          c.uses.some((u) => u.purpose === "hand_limit"),
+        ),
+      ),
+    ).toEqual([true, true, false, false, true]);
+  });
+  it("separates scoring, transfers, payments, alternative ICE and risks", () => {
+    const s = corp("K1").scoring;
+    expect(s.printedPoints).toBe(18);
+    expect(s.agendas[1]).toMatchObject({
+      advancement: 3,
+      points: 1,
+      nextBonus: { counters: 5, points: 2 },
+    });
+    expect(s.afterScore.map((a) => a.cardId)).toEqual([424]);
+    expect(s.markers[0]).toMatchObject({
+      playCost: { credits: 5 },
+      effect: { amount: 2 },
+    });
+    expect(s.transfer[0]?.cardId).toBe(559);
+    expect(s.cashOut[0]?.cardId).toBe(559);
+    expect(
+      corp("K1")
+        .strategy.cards.find((c) => c.cardId === 559)
+        ?.uses.flatMap((u) => u.needs),
+    ).toContain("do_not_cash_out_same_counter");
+    expect(corp("K1a").scoring).toMatchObject({
+      transfer: [],
+      cashOut: [],
+      markers: s.markers,
+    });
+    expect(corp("K1b").scoring).toMatchObject({
+      markers: [],
+      transfer: s.transfer,
+    });
+    expect(s.ice[0]).toMatchObject({ rez: 1, stopsRun: true });
+    expect(corp("K1c").scoring.ice.find((c) => c.cardId === 491)).toMatchObject(
+      { rez: 3, stopsRun: true },
+    );
+    expect(corp("K1d").risks).toMatchObject({
+      obligations: [{ loss: "unpaid_debt", endTurnCreditDebt: 1 }],
+      leaveRisk: [{ loss: "leaves_while_rezzed", actionGain: 1 }],
+    });
+  });
+  it.each([
+    ["K3", 0.7269],
+    ["K3-13", 0.7031],
+    ["K3-1", 0.0887],
+    ["K3-0", 0],
+  ] as const)(
+    "recalculates the pair without losing transfer for %s",
+    (id, p) => {
+      const s = corp(id).scoring;
+      expect(
+        s.ice.find((c) => c.cardId === 73)?.openingFiveWithFinancing,
+      ).toBeCloseTo(p, 4);
+      expect(s.transfer).toHaveLength(1);
+    },
+  );
+  it("distinguishes changing victory thresholds, tag sources, payoffs and scoring alternatives", () => {
+    const a = corp("K4"),
+      b = corp("K4a");
+    expect(
+      a.tagAndBag?.tagSources.operations.find((c) => c.cardId === 108),
+    ).toMatchObject({
+      tags: "trace_margin",
+      needsSuccessfulTrace: true,
+      trigger: { traceLimit: 6 },
+    });
+    expect(a.tagAndBag?.payoffs.map((c) => c.cardId)).toEqual([513, 519]);
+    expect(a.scoring.agendas[0]?.missingAfterOnePrintedScore).toBe(1);
+    expect(b.scoring.agendas[0]?.missingAfterOnePrintedScore).toBe(0);
+    expect(a.strategy.paths.map((p) => p.goal)).toContain("agenda_points");
+    expect(a.strategy.mainGoal).toBe("flatline");
+    expect(a.tagAndBag).toEqual(b.tagAndBag);
+    const s = corp("K5").scoring;
+    expect(s.actions).toMatchObject([
+      { playCost: { credits: 4 }, netActions: 1 },
+    ]);
+    expect(s.markers.length).toBeGreaterThan(0);
+    expect(s.transfer.length).toBeGreaterThan(0);
+  });
+});

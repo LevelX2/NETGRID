@@ -1,7 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import catalog from "../data/decks/standard-deck-catalog-1.0.0.json";
-import { FIRST_BLOOD_REVISION } from "../packages/ai/src/first-blood";
+import {
+  FIRST_BLOOD_REVISION,
+  deriveFirstBloodPaths,
+} from "../packages/ai/src/first-blood";
 import {
   bindEditorFacts,
   type EditorFacts,
@@ -55,3 +58,38 @@ console.log("First Blood OK", {
   active,
   profiles: Object.keys(profiles).length,
 });
+
+// Count normalized editor profiles, never private lists or match decisions.
+if (process.argv.includes("--summary")) {
+  for (const side of ["runner", "corp"] as const) {
+    const readings = Object.values(profiles)
+      .filter((p) => p.side === side)
+      .map(deriveFirstBloodPaths);
+    const goals: Record<string, number> = {};
+    const patterns: Record<string, number> = {};
+    let entries = 0;
+    let unresolved = 0;
+    let directives = 0;
+    for (const r of readings) {
+      const key = r.strategy.mainGoal ?? r.strategy.identification;
+      goals[key] = (goals[key] ?? 0) + 1;
+      for (const path of r.strategy.paths)
+        patterns[path.id] = (patterns[path.id] ?? 0) + 1;
+      entries += r.strategy.cards.length;
+      unresolved += r.strategy.cards.filter(
+        (c) => c.assignment === "open",
+      ).length;
+      directives += r.directives.length;
+    }
+    console.log(side, {
+      revision: readings[0]?.revision,
+      profiles: readings.length,
+      goals,
+      patterns,
+      entries,
+      unresolved,
+      directives,
+      withDirectives: readings.filter((r) => r.directives.length > 0).length,
+    });
+  }
+}
