@@ -3919,6 +3919,23 @@ Capability- und Versionsdrift. Der Hinttest
 `card-spec-ai-hint-root-to-hq.test.ts` bindet die Parameter 0/1/30 an Compiler,
 Generat und Semantikprofil.
 
+### Reihenfolge der Marker am Run-Beginn
+
+Bei mehreren unterscheidbaren Korp-Markern besitzt [Defense](../../../packages/ai/src/corp/defense/marker-order.ts)
+die Entscheidung über das nächste Paket. Die Engine bietet pro noch
+vorhandener Art eine Option mit öffentlicher Definition, Schaden pro
+Marker und Restzahl an. Vor der ersten möglichen Erstschadenreaktion
+bevorzugt Defense ein Paket, das die sichtbare Handgröße übersteigt,
+dann Hirnschaden und danach den höheren Betrag. Diese Priorität gilt
+bei jeder neuen Wahl. Schutz, Ersatz oder Folgeziehungen können das
+Ergebnis ändern. Die Bewertung behauptet keinen sicheren Sieg.
+
+Die Route bindet das Angebot, den Run, das Fort, die Version und die
+gewählte Option. Der Executor reicht diese Auswahl unverändert ein.
+[Native Gegenproben](../../../packages/ai/src/corp/defense/marker-order.native.test.ts)
+ändern bei gleichen Optionen die öffentliche Handgröße. Die bestehende
+Zuständigkeit für den laufenden Run und der Planvertrag gelten weiter.
+
 ### Aardvark im bezahlten Worm-Fenster
 
 Der aktuelle Root-Rez-Preis stammt aus der Engine, nicht aus den bereits

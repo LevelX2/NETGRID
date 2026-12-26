@@ -6,6 +6,12 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 ## Project Lion
 
+Project Lion 2 ist [vollständig lokal integriert](project-lion-2.md#übernahme-des-restprogramms).
+Die Engine wartet beim Run-Beginn auf die
+Reaktionen zum jeweiligen Marker. Die [Gesamtabnahme](project-lion-2.md#lion-18--gesamtabnahme)
+dokumentiert die Folgearbeiten zu Tag-Schaden, ausgesetzten Entscheidungen,
+Schadensersatz und Reihenfolge der Marker.
+
 Der [Spielervertrag](player-contract.md) beschreibt Wissen, Angebot, Eingabe
 und Rückfragen für Mensch, KI und Testspieler. Der
 [Ausführungsstapel](execution-stack.md) hält unterbrochene Aktionen innerhalb

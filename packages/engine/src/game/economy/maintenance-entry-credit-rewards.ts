@@ -1,3 +1,4 @@
+import { restoreRewardChoice } from "../damage/first-damage-rewards";
 import { returnActingSide } from "../../mechanics/acting-side";
 import type { ChoiceRequest, GameState, LegalAction } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -58,7 +59,7 @@ export function resolveMaintenanceEntryCreditRewards(
       },
     ];
   }
-  if (pending.suspendedChoice) state.pendingChoice = pending.suspendedChoice;
+  if (pending.suspendedChoice) restoreRewardChoice(state, pending.suspendedChoice);
   returnActingSide(state, pending.returnActiveSide);
   delete state.pendingMaintenanceEntryCreditRewards;
   return pending.suspendedChoice;

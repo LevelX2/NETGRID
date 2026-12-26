@@ -722,6 +722,17 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     }
     case "extra_draw":
       return extraDrawOption(data);
+    case "corp_run_start_marker_order": {
+      const { sourceDefinitionId, amount, secondaryAmount, optionKind } = metadata ?? {};
+      if (!isCardDefinitionId(sourceDefinitionId) || !amount || !secondaryAmount ||
+          (optionKind !== "core" && optionKind !== "net"))
+        throw Error("corp_marker_order_option_invalid");
+      return actionPresentationText(locale,
+        optionKind === "core" ? "choiceCorpMarkerCore" : "choiceCorpMarkerNet", {
+          card: requirePublicCardTitle(sourceDefinitionId, cardPresentationsById, normalizedLocale),
+          amount, count: secondaryAmount,
+        });
+    }
     case "pdca_damage_replacement":
       const amount = Number(metadata?.amount ?? option.value);
       if (Number.isFinite(amount))

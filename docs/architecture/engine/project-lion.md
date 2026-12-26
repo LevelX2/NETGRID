@@ -10,6 +10,10 @@ Beim Bezahlten Stresstest, bei TRAP und bei Schlaghund setzt die Engine
 unterbrochene Aktionen über den [Stapel](execution-stack.md) fort. Beide
 ursprünglichen Fehler sind behoben.
 
+**Fortsetzung in [Project Lion 2](project-lion-2.md).** Der Folgeplan führt
+die Korrekturen am Run-Beginn, die Teilabnahme LION-18a und die
+verbleibenden Aufgaben.
+
 Die [Gesamtabnahme](#lion-11--gesamtprojekt-abnehmen) und die
 [Nachprüfung](#nachprüfung-vor-der-übernahme) betreffen den Arbeitszweig
 `codex/project-lion` ab `268a32d805`. Die [Tabelle](#arbeitsstand) führt Aufgabe, Abhängigkeit
@@ -784,3 +788,20 @@ Alle 48 gezielten Tests am gemeinsamen Stand bestanden.
 
 Für unveränderte Pfade gelten die Nachweise der Nachprüfung. Es gab keinen
 Gesamtlauf.
+
+### Verbliebene Felder im GameState
+
+Nach LION-11 verblieben 47 Felder mit dem Präfix `pending`. Die
+[Umfangsentscheidung](project-lion-ablaeufe.md#umfang-nach-den-piloten)
+begründet die damalige Auswahl. Die [Zuordnung aller 47 Felder in Lion 2](project-lion-2.md#welche-daten-die-engine-behalten-muss)
+ergänzt die ursprüngliche Einteilung. Auch Listen und Phasen können
+Rückgaben enthalten. Ein Feld kann mehrere Varianten abdecken.
+
+### In LION-12 behobener Befund zum Run-Beginn
+
+Bei der Prüfung nach der Übernahme auf `e2368b0682` ließ sich mit Cerberus
+oder Mastiff eine übersprungene Entscheidung der Nachtapotheke reproduzieren.
+Dieser Ablauf lag außerhalb der drei umgestellten Aufrufer. Die
+[Reproduktion und Gegenproben](project-lion-2.md#reproduktion-und-befunde)
+sowie die [lokale Übernahme von LION-12](project-lion-2.md#lokale-übernahme)
+führt Lion 2.

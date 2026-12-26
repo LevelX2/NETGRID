@@ -57,6 +57,8 @@ export function validatePendingDrawAndPayment(
       errors.push("Tag-avoidance draw progress must match its bound sequence.");
   }
   const cardDraw = state.pendingCardEffectDrawContinuation;
+  if (cardDraw && state.pendingCardEffectDiscardContinuation)
+    errors.push("card_effect_draw_discard_conflict");
   if (cardDraw) {
     const source = state.cardInstances[cardDraw.sourceCardId];
     if (
@@ -507,6 +509,7 @@ export function validateChoiceContinuations(
     if (
       !current ||
       state.imminentEvent?.eventType !== "damage" ||
+      state.imminentEvent.payload.damageId !== current.damageId ||
       state.imminentEvent.source.instanceId !== current.sourceCardId ||
       state.imminentEvent.source.definitionId !== current.sourceDefinitionId ||
       !state.pendingChoice ||
@@ -681,7 +684,7 @@ export function validateChoiceContinuations(
 export function validateEventWindows(errors: string[], state: GameState): void {
   if (
     state.imminentEvent?.eventType === "damage" &&
-    !isDamageRandomSource(state.imminentEvent.payload.randomSource)
+    !isDamageRandomSource(state.imminentEvent.payload?.randomSource)
   )
     errors.push(
       "imminentEvent.payload.randomSource must identify the damage source.",

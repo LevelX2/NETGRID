@@ -2,6 +2,22 @@
 
 Stand: 2026-12-26
 
+## Project Lion 2
+
+Für **Lion 2**, **Projekt Lion 2** oder **Engine Lion 2** den
+[Projektplan mit Arbeitsstand](../architecture/engine/project-lion-2.md#arbeitsstand)
+öffnen. Planfassung 2 enthält die [Entscheidungen zu beiden Reviews](../architecture/engine/project-lion-2.md#entscheidungen-zu-allen-17-befunden).
+LION-12a bis 12c sind mit der Teilabnahme LION-18a
+[lokal in `main` integriert](../architecture/engine/project-lion-2.md#lokale-übernahme).
+[LION-13](../architecture/engine/project-lion-2.md#nachweis-lion-13)
+klärt die Priorität ohne Run-Marker. Der Runner darf nach dem ersten
+Treffer die Nachtapotheke nutzen, bevor die nächste Notfallvollmacht
+Schaden verursacht. [LION-13b](../architecture/engine/project-lion-2.md#lion-13b--tag-schaden-korrekt-fortsetzen)
+setzt dies um. Die [Gesamtabnahme](../architecture/engine/project-lion-2.md#lion-18--gesamtabnahme)
+und die [zweite lokale Übernahme](../architecture/engine/project-lion-2.md#übernahme-des-restprogramms)
+belegen den Abschluss bis LION-18 einschließlich A-05 und A-06 in
+`main` mit `4dc5251dae`.
+
 ## Project Lion – Engine Lion
 
 Bei **Project Lion** oder **Projekt Lion** zuerst den
@@ -323,6 +339,23 @@ InputHash bleibt trotz später hinzugekommenem replayPolicy unverändert.
 Führende Übergabe mit Seitenlinks und fortgesetzten Manifesten:
 `docs/Berichte/Decklabor/Betreuung/2026-12-26/Dot-Uebergabe/Ergebnis.json`.
 Fortsetzung: `docs/Berichte/Decklabor/Betreuung/2026-12-26/Bericht.md`.
+
+**Lokale Abnahme der 16 P2-Rückgaben am 26.12.** Alle Auftragsseiten
+und die Liste sind abgeglichen. Die [privaten Textanlagen](../runbooks/deck-lab.md#private-textanlagen-für-dot)
+waren für Dot lesbar. Die gemeinsamen Patches wurden in `2be5014df1`
+(Build 13140) jeweils einmal integriert. Vier reguläre Dot-Ergebnisse
+ließen sich anhand der Ereignisprotokolle ohne neuen Spielstart bestätigen.
+Von 18 offenen Laborfällen endeten 17 im ersten Nachlauf regulär.
+Bei P2-03 vom 26.12. übernahm die KI eine veraltete Suchaktion in das
+Zahlungsfenster. Nach der Korrektur in `f6cca04e62` (Build 13141) bestand
+auch dieser letzte Fall. Alle 22 Messungen sind jeweils einmal gewertet.
+Die 1.440 Referenzpartien und alle Nachspielsperren blieben unverändert.
+
+Die 17 offenen gemischten Zufallsfälle vom 25.12. und die 13 vom 26.12.
+bestanden jeweils einen gezielten Nachlauf ohne Deckwertung. Die Nummern
+200341, 200589 und 200875 bleiben gesperrt. Der nächste Tagesblock beginnt
+bei 203000. Der lokale Abnahmebericht liegt unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-26/Rueckgaben/Bericht.md`.
 
 
 ## Projekt Meister

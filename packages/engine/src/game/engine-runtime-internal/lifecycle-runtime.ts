@@ -848,8 +848,13 @@ export function createLifecycleRuntime(
         const originActionId = sequence.originActionId;
         // The sequence has ended even when a final draw disposition still waits.
         const drawing = currentExecution(state);
-        if (drawing?.kind === "first_damage_draw" && drawing.drawSequenceId === sequence.sequenceId)
+        if (drawing?.kind === "first_damage_draw" && drawing.drawSequenceId === sequence.sequenceId) {
+          const expected = state.pendingFirstDamageRewards?.drawing;
+          if (!expected || expected.drawSequenceId !== sequence.sequenceId)
+            throw Error("first_damage_draw_sequence_unbound");
+          delete expected.drawSequenceId;
           delete drawing.drawSequenceId;
+        }
         delete state.runnerDrawSequence;
         if (crashSourceId && drawnCardIds.length > 0) {
           startCrashEverettDrawChoice(
@@ -890,8 +895,12 @@ export function createLifecycleRuntime(
       )
         drawInstall.drawnCount = sequence.drawnCardIds.length;
       const damageDraw = currentExecution(state);
-      if (damageDraw?.kind === "first_damage_draw" && damageDraw.drawSequenceId === sequence.sequenceId)
-        damageDraw.drawnCount = sequence.drawnCardIds.length;
+      if (damageDraw?.kind === "first_damage_draw" && damageDraw.drawSequenceId === sequence.sequenceId) {
+        const expected = state.pendingFirstDamageRewards?.drawing;
+        if (!expected || expected.drawSequenceId !== sequence.sequenceId)
+          throw Error("first_damage_draw_sequence_unbound");
+        damageDraw.drawnCount = expected.drawnCount = sequence.drawnCardIds.length;
+      }
       const installationDraw = state.pendingRunnerInstallationRewards?.drawing;
       if (installationDraw?.drawSequenceId === sequence.sequenceId)
         installationDraw.drawnCount = sequence.drawnCardIds.length;
@@ -1109,12 +1118,20 @@ export function createLifecycleRuntime(
         sourceIndex: Number(sourceIndex),
         runnerTagsBefore,
       };
+      const tax = state.pendingAddTagContinuation;
       const suspended = deps.addRunnerTagsWithPrevention(
         state,
         legalAction,
         1,
         deps.definitionFor(state, sourceCardId as CardInstanceId).id,
       );
+      if (tax.receiptPublished) {
+        if (!suspended && !state.winner) {
+          delete state.pendingAddTagContinuation;
+          publishDrawRemainder(state, legalAction);
+        }
+        return;
+      }
       if (suspended) {
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
@@ -1171,6 +1188,14 @@ export function createLifecycleRuntime(
     };
   }
 
+  function publishDrawRemainder(state: GameState, action: LegalAction): void {
+    const summary = continueRunnerDrawSequence(state);
+    action.payload = {
+      ...action.payload,
+      ...runnerDrawContinuationPayload(state, summary),
+    };
+  }
+
   function resumeRunnerDrawSequenceAfterTagPrevention(
     state: GameState,
     legalAction: LegalAction,
@@ -1187,6 +1212,7 @@ export function createLifecycleRuntime(
     )
       throw new Error("Die Runner-Zieh-Tag-Fortsetzung ist veraltet.");
     delete state.pendingAddTagContinuation;
+    if (continuation.receiptPublished) return publishDrawRemainder(state, legalAction);
     const tagsAdded = Math.max(
       0,
       state.runner.tags - continuation.runnerTagsBefore,

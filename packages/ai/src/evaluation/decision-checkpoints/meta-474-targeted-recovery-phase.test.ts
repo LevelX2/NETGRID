@@ -49,7 +49,9 @@ it.each([
       // The current finite bank has a profitable first load at P4. Preserve
       // that native route, then isolate the still-published P5 recovery phase.
       const native = chooseAiAction(input);
-      expect(native.actionId).toBe("r1.c29e.c29e.activated.440");
+      const load = input.legalActions.find(action => action.source === "c29e" && action.payload?.cardImplementationAddsHostedCredits === true);
+      expect(load).toBeDefined();
+      expect(native.actionId).toBe(load!.actionId);
       expect(
         native.decisionDebug?.planFirstDecision?.priority?.effectiveClass,
       ).toBe("P4");
@@ -87,19 +89,21 @@ it.each([
         answerInHand: false,
         deckHasAnswer: true,
         installActionIds: [],
-        drawForAnswerActionIds:
-          game === 3
-            ? [
-                "rh.c1xm.c1xm.397",
-                decision.actionId,
-              ]
-            : [decision.actionId],
+
       },
     });
+    const expectedDrawIds = [decision.actionId];
+    if (game === 3) {
+      const drawEvent = input.legalActions.find(action => action.type === "play_event" && action.source === "c1xm");
+      expect(drawEvent).toBeDefined();
+      expectedDrawIds.push(drawEvent!.actionId);
+    }
+    const drawIds = (executor.moduleState as { gap: { drawForAnswerActionIds: string[] } }).gap.drawForAnswerActionIds;
+    expect([...drawIds].sort()).toEqual(expectedDrawIds.sort());
     const plan = decision.decisionDebug!.planFirstDecision!;
     expect(plan.route).toMatchObject({
       actionId: decision.actionId,
-      stateVersion,
+      stateVersion: input.playerView.stateVersion,
       planInstanceId: executor.instanceId,
       capabilityId: `draw_for_answer_${requiredRole}`,
     });

@@ -1,7 +1,11 @@
+import { markerFixture, start, answer, concealedPair } from "./marker-fixture";
+import { setCardCounterForTest } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { setGripCount } from "../../packages/engine/src/test-fixtures/first-damage-reward-fixture";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, it, onTestFinished } from "vitest";
+import { useAvoidanceDrawFixture } from "../maintenance-window/repair-reactive-group/avoidance-draw-fixture";
+import { expect, it, onTestFinished, vi } from "vitest";
 import {
   InMemoryMatchStorage,
   MultiplayerService,
@@ -34,7 +38,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 
@@ -77,6 +81,8 @@ async function sqliteGame(fixture: GameState) {
   ];
   expect(validateGameState(initial).errors).toEqual([]);
   record.gameState = initial;
+  if (initial.reinforcedWindowHold?.runner)
+    record.windowHoldModes = { runner: "reinforced" };
   record.match.baseline = initial.baseline;
   record.eventLog = initial.eventLog.map((event) =>
     projectEngineEventToServerRecord(matchId, event, false, 0),
@@ -99,6 +105,16 @@ async function sqliteGame(fixture: GameState) {
   onTestFinished(() => service.closeStorage());
   await storage.save(record);
 
+  const pharmacyIds = Object.values(initial.cardInstances)
+    .filter((card) => card.owner === "runner" && card.definitionId === 732)
+    .map((card) => card.instanceId);
+  function sideSafe(value: unknown, side: Side) {
+    publicOnly(value);
+    if (side === "corp")
+      for (const id of pharmacyIds)
+        expect(JSON.stringify(value)).not.toContain(id);
+  }
+
   async function view(side: Side) {
     const payload = await service.bootstrap(
       matchId,
@@ -106,7 +122,7 @@ async function sqliteGame(fixture: GameState) {
       seats[side].sessionToken,
     );
     if ("error" in payload) throw Error(payload.error.message);
-    publicOnly(payload);
+    sideSafe(payload, side);
     return payload;
   }
 
@@ -131,8 +147,9 @@ async function sqliteGame(fixture: GameState) {
       idempotencyKey: "lion-" + ++attempt,
     });
     if (!result.ok) throw Error(result.error.message);
-    publicOnly(result.actorPayload);
-    publicOnly(result.opponentPayload);
+    sideSafe(result.actorPayload, side);
+    sideSafe(result.opponentPayload, side === "runner" ? "corp" : "runner");
+    sideSafe(result.publicEvent, "corp");
     return result.publicEvent!.eventId;
   }
 
@@ -176,10 +193,10 @@ async function sqliteGame(fixture: GameState) {
       });
       if ("error" in reconnect) throw Error(reconnect.error.message);
       expect(reconnect.playerView).toEqual(views[index]!.playerView);
-      publicOnly(reconnect);
-      publicOnly(projectReplayEventsForPerspective(loaded.eventLog, side));
+      sideSafe(reconnect, side);
+      sideSafe(projectReplayEventsForPerspective(loaded.eventLog, side), side);
       const input = nativeInput(state, side);
-      publicOnly(input);
+      sideSafe(input, side);
       if (state.executionStack) {
         const view = getPlayerView(state, side);
         const comparison = getPlayerView(projection, side);
@@ -211,6 +228,13 @@ async function sqliteGame(fixture: GameState) {
     }
     if (!result.ok) throw Error(result.error.code);
     const opponent = side === "corp" ? "runner" : "corp";
+    for (const seat of sides)
+      expect((await view(seat)).pendingUndo).toEqual({
+        undoRequestId: result.undoRequest!.undoRequestId,
+        requestedBy: side,
+        targetEventId,
+        needsResponse: seat === opponent,
+      });
     const accepted = await service.acceptUndo({
       matchId,
       side: opponent,
@@ -220,7 +244,26 @@ async function sqliteGame(fixture: GameState) {
     expect(accepted.ok).toBe(true);
     publicOnly(accepted);
   }
-  return { play, reopen, undo, view };
+  async function stale(side: Side, oldVersion: number, optionId: string) {
+    const current = await view(side);
+    expect(current.matchVersion).toBeGreaterThan(oldVersion);
+    const input = scriptedPlayer(matchId, current.playerView, {
+      type: "resolve_choice",
+    });
+    const result = await service.submitAction({
+      ...input,
+      selectedChoices: {
+        choiceId: current.playerView.pendingChoice!.choiceId,
+        selectedOptionIds: [optionId],
+      },
+      sessionToken: seats[side].sessionToken,
+      clientKnownMatchVersion: oldVersion,
+      idempotencyKey: "stale-" + ++attempt,
+    });
+    expect(result).toMatchObject({ ok: false, error: { code: "stale_state" } });
+    publicOnly(result);
+  }
+  return { play, reopen, undo, view, stale, initial: structuredClone(initial) };
 }
 
 it("restores both frames on Undo, keeps hidden damage private and pays once on either branch", async () => {
@@ -298,3 +341,615 @@ it("applies the source trash after resuming replaced damage", async () => {
   expect(after.corp.archives.filter((c) => c === id)).toHaveLength(1);
   expect(after.randomDrawRecords).toEqual(rolled.randomDrawRecords);
 });
+
+async function markerGame(fixture: GameState) {
+  const service = await sqliteGame(fixture);
+  let native = service.initial;
+  async function checkpoint() {
+    const actual = await service.reopen(
+      ...(native.executionStack ?? []).map((f) => f.kind),
+    );
+    expect(actual.stateVersion).toBe(native.stateVersion);
+    expect(actual.randomDrawRecords).toEqual(native.randomDrawRecords);
+    expect(actual.executionStack).toEqual(native.executionStack);
+    expect(actual.pendingFirstDamageRewards).toEqual(
+      native.pendingFirstDamageRewards,
+    );
+    expect(hashState(actual)).toBe(hashState(native));
+    for (const side of sides) {
+      const a = buildMatchPlayerOffer(getPlayerView(actual, side)),
+        b = buildMatchPlayerOffer(getPlayerView(native, side));
+      expect(a).toEqual(b);
+      publicOnly(a);
+      if (actual.pendingChoice && side !== actual.pendingChoice.side)
+        expect(a.pendingChoice).toBeUndefined();
+    }
+    return actual;
+  }
+  async function step(option?: string) {
+    const side = native.pendingChoice?.side ?? native.activeSide;
+    const choice = native.pendingChoice;
+    const id =
+      option === "use"
+        ? choice!.options.find((o) => o.id !== "pass")!.id
+        : option;
+    const event = id
+      ? await service.play(side, { type: "resolve_choice" }, id)
+      : await service.play(side, { type: "start_run", server: "rd" });
+    native = id ? answer(native, id) : start(native);
+    return { event, state: await checkpoint() };
+  }
+  return {
+    ...service,
+    step,
+    checkpoint,
+    resetNative(s: GameState) {
+      native = s;
+    },
+  };
+}
+
+it.each([373, 724, 1226])(
+  "reopens every marker, tax and tag stop around %i",
+  async (id) => {
+    const game = await markerGame(
+      markerFixture({
+        hardware: 340,
+        hand: id === 724 ? 4 : 2,
+        copies: 2,
+        tax: true,
+        install: id === 724 ? [] : [id],
+        agendas: id === 724 ? [724] : [],
+      }),
+    );
+    await game.step();
+    const damage = await game.step("pass");
+    await game.undo("runner", damage.event, true);
+    await game.checkpoint();
+    const draw = await game.step("draw");
+    await game.undo("runner", draw.event, true);
+    await game.checkpoint();
+    await game.step("take_tag");
+    const second = await game.step(id === 724 ? "pass" : "use");
+    expect(second.state.pendingChoice?.source).toBe(
+      "damage.first_suffered_draw",
+    );
+    await game.step("draw");
+    const paid = await game.step("pay_credit");
+    if (id === 1226) {
+      expect(paid.state.run).toBeUndefined();
+      return;
+    }
+    const end = await game.step("pass");
+    expect(end.state.runner.grip).toHaveLength(0);
+    expect(end.state.run?.approachedIceId).toBeTruthy();
+  },
+  30000,
+);
+
+it("reopens the private Crash choice, remaining copy and final lethal packet", async () => {
+  const game = await markerGame(
+    markerFixture({ copies: 2, install: [369], hand: 2, hardware: 340 }),
+  );
+  await game.step();
+  await game.step("pass");
+  const discard = await game.step("draw");
+  expect(
+    discard.state.pendingChoice?.options.some((o) => o.id.startsWith("trash_")),
+  ).toBe(true);
+  await game.undo("runner", discard.event, true);
+  const corp = JSON.stringify([
+    await game.view("corp"),
+    nativeInput(discard.state, "corp"),
+    projectReplayEventsForPerspective(
+      discard.state.eventLog.map((event) =>
+        projectEngineEventToServerRecord(
+          discard.state.matchId,
+          event,
+          false,
+          0,
+        ),
+      ),
+      "corp",
+    ),
+  ]);
+  for (const id of discard.state.runner.grip) {
+    expect(corp).not.toContain(id);
+    expect(corp).not.toContain("trash_" + id);
+    expect(corp).not.toContain("top_" + id);
+  }
+  expect(corp).not.toContain("p3_61.crash_draw:");
+  const trashed = await game.step("use");
+  await game.undo("runner", trashed.event, true);
+  await game.step("decline");
+  const end = await game.step("pass");
+  expect(end.state.winner).toBe("corp");
+  expect(end.state.executionStack).toBeUndefined();
+}, 30000);
+
+it("restores the marker and draw after public allocation, rejects the stale match and redirects without another die", async () => {
+  const { initial, firm } = paidStressTestFixture(2, true);
+  setGripCount(initial, 5);
+  setCardCounterForTest(initial, initial.runner.identity, "cerberus", 2);
+
+  const game = await markerGame(initial);
+  await game.step();
+  const draw = await game.step("draw");
+  expect(draw.state.pendingChoice?.side).toBe("corp");
+  const oldVersion = (await game.view("corp")).matchVersion;
+  const allocated = await game.step("redirect_0");
+  expect(allocated.state.pendingChoice?.source).toBe(
+    "damage.first_suffered_draw",
+  );
+  expect(allocated.state.corp.credits).toBe(initial.corp.credits + 1);
+  await game.undo("corp", allocated.event, false);
+  game.resetNative(draw.state);
+  await game.checkpoint();
+  await game.stale("corp", oldVersion, "redirect_1");
+  await game.checkpoint();
+  const redirected = await game.step("redirect_1");
+  expect(redirected.state.cardInstances[firm]!.counters?.recurring_credit).toBe(
+    2,
+  );
+  expect(redirected.state.corp.credits).toBe(initial.corp.credits);
+  expect(redirected.state.randomDrawRecords).toEqual(
+    draw.state.randomDrawRecords,
+  );
+  const end = await game.step("decline");
+  expect(end.state.runner.grip).toHaveLength(2);
+  expect(end.state.randomCounter - initial.randomCounter).toBe(5);
+}, 30000);
+
+it.each([false, true])(
+  "reconnects indistinguishable Corp views for concealed 373/397 (hold %s)",
+  async (hold) => {
+    const [a, b] = concealedPair(hold);
+    const left = await markerGame(a),
+      right = await markerGame(b);
+    async function same() {
+      const l = (await left.view("corp")).playerView,
+        r = (await right.view("corp")).playerView;
+      expect(l).toEqual(r);
+      expect(l.pendingChoice).toBeUndefined();
+    }
+    await same();
+    await left.step();
+    await right.step();
+    await same();
+    if (hold) {
+      await left.step("pass");
+      await right.step("pass");
+      await same();
+    }
+    expect((await left.view("runner")).playerView.pendingChoice?.source).toBe(
+      "damage.first_suffered_draw",
+    );
+    const l = await left.step("draw"),
+      r = await right.step("draw");
+    if (hold) {
+      await same();
+      expect(l.state.runner.grip).not.toEqual(r.state.runner.grip);
+      await left.step("pass");
+      await right.step("pass");
+    }
+  },
+  30000,
+);
+
+it("reopens replacement, protection and the original exposure choice", async () => {
+  const game = await markerGame(
+    markerFixture({ install: [234, 679], hand: 1, count: 1, hardware: 340 }),
+  );
+  const open = await game.step();
+  await game.step("pass");
+  await game.step("use");
+  const exposed = await game.step("draw");
+  expect(exposed.state.pendingChoice?.source).toBe(
+    "runner_run_start.expose_ice",
+  );
+  await game.step("use");
+  const finished = await game.step("done");
+  expect(finished.state.run?.runId).toBe(open.state.run?.runId);
+  expect(finished.state.run?.approachedIceId).toBeTruthy();
+}, 30000);
+
+it("blocks Undo for each new card in a taxed Crash draw", async () => {
+  const game = await markerGame(
+    markerFixture({ copies: 1, install: [369], hand: 3, tax: true }),
+  );
+  await game.step();
+  const first = await game.step("draw");
+  expect(first.state.runner.grip).toHaveLength(2);
+  await game.undo("runner", first.event, true);
+  const second = await game.step("pay_credit");
+  expect(second.state.runner.grip).toHaveLength(3);
+  await game.undo("runner", second.event, true);
+  const discard = await game.step("pay_credit");
+  expect(discard.state.pendingChoice?.source).toContain("crash_draw");
+  const end = await game.step("use");
+  expect(end.state.runner.grip).toHaveLength(0);
+  expect(end.state.run?.approachedIceId).toBeTruthy();
+}, 30000);
+
+it("prevents Undo across 724 hand loss without a prevention window", async () => {
+  const game = await markerGame(
+    markerFixture({ hand: 4, tax: true, agendas: [724], copies: 2 }),
+  );
+  await game.step();
+  await game.step("draw");
+  const hit = await game.step("take_tag");
+  await game.undo("runner", hit.event, true);
+  await game.checkpoint();
+  await game.step("draw");
+  const end = await game.step("pay_credit");
+  expect(end.state.runner.grip).toHaveLength(0);
+  expect(end.state.run?.approachedIceId).toBeTruthy();
+}, 30000);
+
+it("synthetic 373 only: restores two parked taxes and the innermost draw after each SQLite reopen", async () => {
+  useAvoidanceDrawFixture();
+  onTestFinished(() => {
+    vi.restoreAllMocks();
+  });
+  const game = await markerGame(
+    markerFixture({ hand: 3, count: 1, install: [373, 373], tax: true }),
+  );
+  await game.step();
+  const outer = (await game.step("draw")).state;
+  const tag = (await game.step("take_tag")).state;
+  const first = (await game.step("use")).state;
+  const innerTag = (await game.step("take_tag")).state;
+  const second = (await game.step("use")).state;
+  const seq = (s: GameState) => s.runnerDrawSequence!.sequenceId;
+  expect(new Set([seq(outer), seq(first), seq(second)]).size).toBe(3);
+  for (const opening of [outer, first, second])
+    expect(opening.runnerDrawSequence!.drawnCardIds).toHaveLength(1);
+  expect(first.runner.grip).toHaveLength(outer.runner.grip.length + 1);
+  expect(second.runner.grip).toHaveLength(outer.runner.grip.length + 2);
+  function parked(s: GameState, parents: GameState[], child: GameState) {
+    const frames = s.tagAvoidanceDrawFrames!;
+    expect(frames).toHaveLength(parents.length);
+    expect(s.runnerDrawSequence!.sequenceId).toBe(seq(child));
+    for (const [i, parent] of parents.entries()) {
+      const frame = frames[i]!;
+      const draw = parent.runnerDrawSequence!;
+      expect(frame.parentDrawSequence).toEqual(draw);
+      expect(frame.event).toEqual(parent.imminentEvent);
+      expect(frame.parentTagContinuation).toEqual(
+        parent.pendingAddTagContinuation,
+      );
+      expect(frame.parentTagContinuation).toMatchObject({
+        kind: "runner_draw_tax",
+        sequenceId: draw.sequenceId,
+        sourceCardId: draw.currentDrawTaxSourceIds[0],
+        sourceIndex: 0,
+      });
+      expect(draw.currentDrawTaxSourceIndex).toBe(1);
+      const next = parents[i + 1]?.runnerDrawSequence ?? s.runnerDrawSequence!;
+      expect(frame.drawing).toEqual({
+        drawSequenceId: next.sequenceId,
+        drawnCount: next.drawnCardIds.length,
+      });
+    }
+    expect(s.pendingFirstDamageRewards!.drawing).toMatchObject({
+      drawSequenceId: seq(outer),
+      drawnCount: 1,
+    });
+  }
+  parked(first, [tag], first);
+  parked(second, [tag, innerTag], second);
+  const two = (await game.step("pay_credit")).state;
+  parked(two, [tag, innerTag], second);
+  expect(two.runnerDrawSequence!.drawnCardIds).toHaveLength(2);
+  const one = (await game.step("pay_credit")).state;
+  parked(one, [tag], first);
+  expect(one.runnerDrawSequence!.drawnCardIds).toHaveLength(2);
+  const end = (await game.step("pay_credit")).state;
+  expect(first.runner.credits).toBe(outer.runner.credits);
+  expect(second.runner.credits).toBe(outer.runner.credits);
+  expect(two.runner.credits).toBe(outer.runner.credits - 1);
+  expect(one.runner.credits).toBe(outer.runner.credits - 2);
+  expect(end.runner.credits).toBe(outer.runner.credits - 3);
+  expect(end.runner.grip).toHaveLength(outer.runner.grip.length + 4);
+  expect(end.runner.tags).toBe(0);
+  expect(end.runnerTagReceiptTurnSerial).not.toBe(end.turnSerial);
+  expect(end.run?.approachedIceId).toBeTruthy();
+  finishedTax(end);
+}, 30000);
+
+// LION-13 uses the shipped cards and dispatcher. No run or counter.
+async function drawTaxGame(
+  agendas: number[],
+  hardware?: number,
+  install: number[] = [],
+  hand = 2,
+) {
+  const game = await sqliteGame(
+    markerFixture({
+      hand,
+      count: 0,
+      ice: false,
+      tax: true,
+      agendas,
+      install,
+      ...(hardware ? { hardware } : {}),
+    }),
+  );
+  await game.play("runner", { type: "draw_card" });
+  const tax = await game.reopen();
+  expect(tax.run).toBeUndefined();
+  expect(tax.runner.grip).toHaveLength(hand + 1);
+  expect(tax.pendingChoice?.presentationKey).toBe("runner_draw_tax");
+  async function step(id: string, drawing = false) {
+    await game.play("runner", { type: "resolve_choice" }, id);
+    return drawing ? game.reopen("first_damage_draw") : game.reopen();
+  }
+  return { tax, step };
+}
+
+function finishedTax(s: GameState) {
+  expect(s.pendingChoice).toBeUndefined();
+  expect(s.eventModificationWindow).toBeUndefined();
+  expect(s.imminentEvent).toBeUndefined();
+  expect(s.pendingAddTagContinuation).toBeUndefined();
+  expect(s.runnerDrawSequence).toBeUndefined();
+  expect(s.pendingTagDamageReactions).toBeUndefined();
+  expect(s.pendingFirstDamageRewards).toBeUndefined();
+  expect(s.tagAvoidanceDrawFrames).toBeUndefined();
+}
+
+it.each([1, 2])(
+  "LION-13: paying or avoiding 525 preserves the first receipt with %i agendas",
+  async (n) => {
+    const agendas = Array<number>(n).fill(724);
+    const pay = await drawTaxGame(agendas);
+    const paid = await pay.step("pay_credit");
+    expect(paid.runner.credits).toBe(pay.tax.runner.credits - 1);
+    const avoid = await drawTaxGame(agendas, undefined, [373]);
+    const tag = await avoid.step("take_tag");
+    expect(tag.imminentEvent?.eventType).toBe("add_tag");
+    const source = tag.runner.rig.resources.find(
+      (id) => tag.cardInstances[id]!.definitionId === 373,
+    )!;
+    const candidate = tag.eventModificationWindow!.candidates.find(
+      (c) => c.sourceRef.instanceId === source,
+    )!;
+    const avoided = await avoid.step(candidate.candidateId);
+    expect(avoided.runner.heap).toContain(source);
+    expect(avoided.runner.credits).toBe(avoid.tax.runner.credits);
+    for (const end of [paid, avoided]) {
+      expect(end.runner.grip).toHaveLength(3);
+      expect(end.runner.tags).toBe(0);
+      expect(end.runnerTagReceiptTurnSerial).not.toBe(end.turnSerial);
+      expect(end.firstRunnerDamageThisTurn).toBeUndefined();
+      finishedTax(end);
+    }
+  },
+  30000,
+);
+
+it.each(["pay_credit", "take_tag"])(
+  "LION-13: one 724 permits a separately taxed draw, then %s",
+  async (option) => {
+    const { tax, step } = await drawTaxGame([724]);
+    const first = await step("take_tag");
+    expect(first.runner.grip).toHaveLength(1);
+    expect(first.runnerTagReceiptTurnSerial).toBe(first.turnSerial);
+    expect(first.pendingChoice?.source).toBe("damage.first_suffered_draw");
+    const child = await step("draw", true);
+    expect(child.runnerDrawSequence!.sequenceId).not.toBe(
+      tax.runnerDrawSequence!.sequenceId,
+    );
+    expect(child.runner.grip).toHaveLength(2);
+    const end = await step(option);
+    expect(end.runner.tags).toBe(option === "take_tag" ? 2 : 1);
+    expect(end.runner.credits).toBe(
+      tax.runner.credits - Number(option === "pay_credit"),
+    );
+    expect(end.runner.grip).toHaveLength(2);
+    expect(end.randomCounter - tax.randomCounter).toBe(2);
+    expect(end.winner).toBeNull();
+    finishedTax(end);
+  },
+  30000,
+);
+
+// The first hit must interrupt both direct and preventable damage.
+it.each([false, true])(
+  "LION-13: B-08 without drawing between hits, 340 = %s",
+  async (protectedHit) => {
+    const { tax, step } = await drawTaxGame(
+      [724, 724],
+      protectedHit ? 340 : undefined,
+    );
+    const receipt = await step("take_tag");
+    if (protectedHit)
+      expect(receipt.pendingTagDamageReactions?.resolving?.sourceCardId).toBe(
+        tax.corp.scoreArea[0],
+      );
+    const afterFirst = protectedHit ? await step("pass") : receipt;
+    expect(afterFirst.winner).toBeNull();
+    expect(afterFirst.runner.grip).toHaveLength(1);
+    expect(afterFirst.pendingChoice?.source).toBe("damage.first_suffered_draw");
+    expect(
+      afterFirst.pendingFirstDamageRewards?.tagReturn?.remaining[0]
+        ?.sourceCardId,
+    ).toBe(tax.corp.scoreArea[1]);
+    const second = await step("decline");
+    if (protectedHit) {
+      expect(second.pendingTagDamageReactions?.resolving?.sourceCardId).toBe(
+        tax.corp.scoreArea[1],
+      );
+      expect(second.pendingChoice?.source).toBe(
+        "v120.event_modification.prevent",
+      );
+    }
+    const end = protectedHit ? await step("pass") : second;
+    expect(end.runner.tags).toBe(1);
+    expect(end.runner.credits).toBe(tax.runner.credits);
+    expect(end.runnerTagReceiptTurnSerial).toBe(end.turnSerial);
+    expect(end.winner).toBe("corp");
+    expect(end.gameEndReason).toBe("flatline");
+    expect(end.randomCounter - tax.randomCounter).toBe(3);
+    const packets = end.eventLog
+      .flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+      .filter((e) => e.kind === "damage");
+    expect(packets).toMatchObject([
+      {
+        sourceCardInstanceId: "corp-score-1",
+        sourceDefinitionId: 724,
+        amount: 2,
+        cardsTrashed: 2,
+        flatline: false,
+      },
+      {
+        sourceCardInstanceId: "corp-score-2",
+        sourceDefinitionId: 724,
+        amount: 2,
+        cardsTrashed: 1,
+        flatline: true,
+      },
+    ]);
+    finishedTax(end);
+  },
+  30000,
+);
+
+it("LION-13: lethal first 724 after passing 373 cancels the second and every reward", async () => {
+  const { tax, step } = await drawTaxGame([724, 724], undefined, [373], 0);
+  await step("take_tag");
+  const end = await step("pass");
+  expect(end.runner.tags).toBe(1);
+  expect(end.runnerTagReceiptTurnSerial).toBe(end.turnSerial);
+  expect(end.winner).toBe("corp");
+  expect(end.randomCounter - tax.randomCounter).toBe(1);
+  expect(
+    end.eventLog
+      .at(-1)!
+      .publicPayload.resolvedEffects?.filter((e) => e.kind === "damage"),
+  ).toMatchObject([
+    { sourceDefinitionId: 724, amount: 2, cardsTrashed: 1, flatline: true },
+  ]);
+  finishedTax(end);
+}, 30000);
+
+it("LION-13: distinguish all three outer taxes from the first-damage draw on a paid 732", async () => {
+  const initial = markerFixture({
+    hand: 2,
+    count: 0,
+    ice: false,
+    tax: true,
+    agendas: [724],
+  });
+  const game = await sqliteGame(initial);
+  const source = initial.runner.rig.resources.find(
+    (id) => initial.cardInstances[id]!.definitionId === 732,
+  )!;
+  await game.play("runner", { type: "activated_card_ability", source });
+  const first = await game.reopen();
+  const outer = first.runnerDrawSequence!.sequenceId;
+  expect(first.runnerDrawSequence!.drawnCardIds).toHaveLength(1);
+  expect(first.runner.credits).toBe(initial.runner.credits - 1);
+  await game.play("runner", { type: "resolve_choice" }, "take_tag");
+  let next = await game.reopen();
+  expect(next.runner.grip).toHaveLength(1);
+  expect(next.pendingChoice?.source).toBe("damage.first_suffered_draw");
+  const outerOrdinals: number[] = [];
+  let childCount = 0;
+  // Accept the reward when offered and pay for each new card. Distinguish
+  // the timing observation from the invariant cost of the same four draws.
+  for (let i = 0; i < 4; i++) {
+    const reward = next.pendingChoice?.source === "damage.first_suffered_draw";
+    if (reward) {
+      expect(outerOrdinals).toEqual([]);
+    } else {
+      expect(next.pendingChoice?.presentationKey).toBe("runner_draw_tax");
+      const sequence = next.runnerDrawSequence!;
+      if (sequence.sequenceId === outer)
+        outerOrdinals.push(sequence.drawnCardIds.length);
+      else {
+        expect(next.pendingFirstDamageRewards?.drawing?.drawSequenceId).toBe(
+          sequence.sequenceId,
+        );
+        childCount++;
+      }
+    }
+    await game.play(
+      "runner",
+      { type: "resolve_choice" },
+      reward ? "draw" : "pay_credit",
+    );
+    next = reward
+      ? await game.reopen("first_damage_draw")
+      : await game.reopen();
+  }
+  expect(outerOrdinals).toEqual([2, 3]);
+  expect(childCount).toBe(1);
+  expect(next.runner.credits).toBe(initial.runner.credits - 4);
+  expect(next.runner.clicks).toBe(initial.runner.clicks - 1);
+  expect(next.runner.tags).toBe(1);
+  expect(next.runner.stack).toHaveLength(initial.runner.stack.length - 4);
+  expect(next.runner.grip).toHaveLength(4);
+  expect(next.randomCounter - initial.randomCounter).toBe(2);
+  expect(next.pendingCardEffectDrawContinuation).toBeUndefined();
+  finishedTax(next);
+}, 30000);
+
+it.each([false, true])(
+  "LION-13b: reopen both sides of the nested payment, 340 = %s",
+  async (protect) => {
+    const { tax, step } = await drawTaxGame(
+      [724, 724],
+      protect ? 340 : undefined,
+    );
+    const receipt = await step("take_tag");
+    const first = protect ? await step("pass") : receipt;
+    const child = await step("draw", true);
+    expect(child.pendingFirstDamageRewards!.tagReturn).toEqual(
+      first.pendingFirstDamageRewards!.tagReturn,
+    );
+    expect(child.runnerDrawSequence!.sequenceId).not.toBe(
+      tax.runnerDrawSequence!.sequenceId,
+    );
+    const paid = await step("pay_credit");
+    const end = protect ? await step("pass") : paid;
+    expect(end.runner.credits).toBe(tax.runner.credits - 1);
+    expect(end.runner.tags).toBe(1);
+    expect(end.runner.grip).toHaveLength(0);
+    expect(end.winner).toBeNull();
+    finishedTax(end);
+  },
+  30000,
+);
+
+it("reopens the remaining PDCA point after Runner prevention", async () => {
+  const game = await markerGame(markerFixture({ hardware: 340, count: 1, agendas: [64] }));
+  await game.step();
+  const paid = await game.step("use");
+  expect(paid.state.pendingChoice?.side).toBe("corp");
+  const agenda = paid.state.corp.scoreArea[0]!;
+  const { state } = await game.step(`replace_${agenda}_1`);
+  expect(state.cardInstances[agenda]!.counters?.pdca).toBe(1);
+  expect(state.run?.approachedIceId).toBeTruthy();
+}, 30000);
+
+it("reloads an interleaved marker order across PDCA, the pharmacy and the last automatic packet", async () => {
+  const initial = markerFixture({ agendas: [64], hand: 5 });
+  setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+  const game = await markerGame(initial);
+  const opening = await game.step();
+  const id = opening.state.corp.scoreArea[0]!;
+  const old = (await game.view("corp")).matchVersion;
+  await game.step("marker_cerberus");
+  await game.step(`replace_${id}_0`);
+  const second = await game.step("draw");
+  expect(second.state.pendingChoice?.side).toBe("corp");
+  await game.stale("corp", old, "marker_mastiff");
+  await game.checkpoint();
+  await game.step("marker_mastiff");
+  await game.step(`replace_${id}_1`);
+  const end = await game.step(`replace_${id}_0`);
+  expect(end.state.runner.grip).toHaveLength(2);
+  expect(end.state.runner.coreDamage).toBe(0);
+  expect(end.state.run?.approachedIceId).toBeTruthy();
+}, 30000);

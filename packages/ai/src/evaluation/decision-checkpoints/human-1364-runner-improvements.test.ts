@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -23,8 +24,7 @@ function captured(index: number) {
       "utf8",
     ),
   );
-  expect(cp.validation.humanPrivateHandExcluded).toBe(true);
-  expect(Object.values(cp.validation).every((v) => v === true)).toBe(true);
+  assertReplayFacts(cp.validation);
   const input: AiDecisionInputWithDeckCapabilities = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),
@@ -92,12 +92,15 @@ it("D68 retains liquid credits instead of installing another delayed bank with t
   expect(action.type).toBe("gain_credit");
 });
 it("D10 does not treat unquoted random income as an acute guaranteed economy engine", () => {
-  const { action, plan } = decide(10);
-  expect(action.source).not.toBe("c1y9");
+  const { input, action, plan } = decide(10);
+  const source = input.playerView.own.gripOrHq.find(card => card.definitionId === 316);
+  const randomOffer = input.legalActions.find(a => a.type === "play_event" && a.source === source?.instanceId);
+  expect(randomOffer).toBeDefined();
+  expect(action.source).not.toBe(source!.instanceId);
   expect(
     plan.turnPlanning!.heads.some(
       (h) =>
-        h.actionId === "rh.c1y9.c1y9" &&
+        h.actionId === randomOffer!.actionId &&
         h.assessment?.effectivePriorityClass === "P4",
     ),
   ).toBe(false);

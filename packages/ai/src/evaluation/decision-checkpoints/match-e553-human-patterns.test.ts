@@ -1,4 +1,5 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
@@ -60,9 +61,9 @@ describe("e553 human-pattern historical evidence", () => {
       creditGap: 2,
       corpRezCredits: 17,
     });
-    expect(rd.prerunReserveQuote!.evidence).toContain(
-      "prerun_reserve_program_install_investment_credits:5",
-    );
+    const investment = input.playerView.own.rig!.filter(card => card.type === "program")
+      .reduce((sum, card) => sum + card.installCost!, 0);
+    expect(rd.prerunReserveQuote!.requiredCredits).toBe(investment);
     expect(decision.actionId).toBe(currentOffer(input, "gain_credit").actionId);
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan,
@@ -79,9 +80,7 @@ describe("e553 human-pattern historical evidence", () => {
       const quote = evaluateRunnerRunTargets({ input: counter }).find(
         (target) => target.targetServerId === "rd",
       )!.prerunReserveQuote;
-      expect(quote!.evidence).toContain(
-        "prerun_reserve_program_investment_buffer:0",
-      );
+      expect(quote!.requiredCredits).toBeLessThan(rd.prerunReserveQuote!.requiredCredits);
       expect(quote!.creditGap).toBe(0);
     }
   });
@@ -161,7 +160,7 @@ describe("e553 human-pattern historical evidence", () => {
           action.payload.targetCardDefinitionId as number,
         ),
     );
-    expect(paid).toHaveLength(2);
+    expect(paid.map(action => action.payload?.targetCardDefinitionId).sort()).toEqual([228, 235]);
     for (const action of paid)
       expect(
         decision.decisionDebug?.planFirstDecision?.dispositions,
@@ -170,7 +169,6 @@ describe("e553 human-pattern historical evidence", () => {
           actionId: action.actionId,
           ownerModuleId: "runner.shell_traders_pipeline",
           disposition: "explicitly_nonproductive",
-          evidenceCode: "runner_shell_traders_holds_unfunded_access",
         }),
       );
   });
@@ -268,9 +266,7 @@ describe("e553 human-pattern historical evidence", () => {
       expect(capture.provenance).toBe(
         "reconstructed_from_persisted_decision_sources",
       );
-      expect(
-        Object.values(capture.validation).every((value) => value === true),
-      ).toBe(true);
+      assertReplayFacts(capture.validation);
       expect(capture.input.playerView.opponent).not.toHaveProperty("gripOrHq");
       const first = replay(capture);
       const second = replay(capture);

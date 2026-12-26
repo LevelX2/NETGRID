@@ -32,6 +32,7 @@ import {
 } from "./damage-runtime-context";
 import {
   addTagPublicContextFromPayload,
+  bindDamageWindowAmount,
   openPdcaDamageReplacementChoice,
   resolveAddTagImminentEvent,
   resolveDamageImminentEvent,
@@ -84,6 +85,14 @@ function eventModificationPublicContext(
   const source = event.source.instanceId
     ? state.cardInstances[event.source.instanceId]
     : undefined;
+  if (event.eventType === "damage" && event.source.kind === "game_rule" &&
+      event.source.definitionId && event.payload.source === `counter:${event.source.definitionId}`)
+    return {
+      eventModificationCauseDefinitionId: event.source.definitionId,
+      damagePreventionCauseDefinitionId: event.source.definitionId,
+      damagePreventionType: damageTypePayload(event),
+      damagePreventionAmount: numberPayload(event, "amount"),
+    };
   const disclosedCause = event.payload.eventModificationCauseDefinitionId;
   if (disclosedCause !== undefined) {
     if (
@@ -198,6 +207,7 @@ export function openEventModificationWindow(
     throw new Error("Event-Modification-Konflikt blockiert.");
   const window = modificationWindow(state, event, sorted, "opening");
   if (!window) return false;
+  bindDamageWindowAmount(state, event);
   state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
   state.pendingChoice = eventModificationChoice(
@@ -1318,6 +1328,7 @@ export function resolveEventModificationChoice(
       ? { sourceDefinitionId: candidate.sourceRef.definitionId }
       : {}),
     ...preventionCostPayload,
+    ...(candidate.sourceRef.definitionId ? { damageProtectionDefinitionId: candidate.sourceRef.definitionId } : {}),
   };
   if (candidate.damagePreventionSurcharge !== undefined) {
     const causeId =
@@ -1484,6 +1495,7 @@ export function continueEventModificationWindow(
     throw new Error("Event-Modification-Konflikt blockiert.");
   const window = modificationWindow(state, event, sorted, stage);
   if (!window) return false;
+  bindDamageWindowAmount(state, event);
   state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
   state.pendingChoice = eventModificationChoice(

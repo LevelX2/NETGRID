@@ -1,3 +1,8 @@
+export {
+  ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID,
+  parseAccessProgramInstallRoute,
+  formatAccessProgramInstallRoute,
+} from "./access-program-install-route";
 export * from "./deck-icons";
 export {
   CHOICE_SOURCE_KINDS,
@@ -363,6 +368,8 @@ export type {
 } from "./draw-state";
 export type {
   ExecutionFrame,
+  RunStartDamageFrame,
+  MarkerResult,
   OnPlayDamageFrame,
   AccessDamageFrame,
   FirstDamageDrawFrame,

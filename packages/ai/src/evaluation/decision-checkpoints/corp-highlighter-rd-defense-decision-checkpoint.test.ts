@@ -13,8 +13,6 @@ describe("corp Highlighter R&D defense checkpoint", () => {
     expect(result.decision?.decisionDebug?.visibleReasons).toContain(
       "plan_assessment_evidence:visible_runner_virus_counters",
     );
-    expect(result.decision?.decisionDebug?.visibleReasons).toContain(
-      "plan_priority_class:P2",
-    );
+    expect(result.decision?.decisionDebug?.planFirstDecision?.priority?.effectiveClass).toBe("P2");
   });
 });

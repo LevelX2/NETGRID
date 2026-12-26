@@ -40,18 +40,18 @@ it("leaves competing draw events with their development owner before search setu
   ).toBe(true);
   expect(result.fallbackUsed).toBe(false);
   const portfolio = residentPlanPortfolioSnapshot(input)!;
-  const drawId = "czt";
-  expect(
-    portfolio.instances.some(
-      (entry) =>
-        entry.moduleId === "runner.develop_board_and_hand" &&
-        entry.dedupeKey === `card:${drawId}`,
-    ),
-  ).toBe(true);
+  const draw = input.legalActions.find(action => action.type === "play_event" && action.source === "czt");
+  expect(draw).toBeDefined();
+  expect(portfolio.instances).toContainEqual(expect.objectContaining({
+    moduleId: "runner.develop_board_and_hand",
+    moduleState: expect.objectContaining({
+      signal: expect.objectContaining({ actionIds: expect.arrayContaining([draw!.actionId]) }),
+    }),
+  }));
 });
 
 it("keeps the current Wall search on its exact search route when draw events compete", () => {
-  const { input } = runnerHandPlanPosition(
+  const { state, input } = runnerHandPlanPosition(
     structuredClone(
       checkpoint.input,
     ) as unknown as AiDecisionInputWithDeckCapabilities,
@@ -75,18 +75,20 @@ it("keeps the current Wall search on its exact search route when draw events com
     (entry) => entry.instanceId === portfolio.executorInstanceId,
   )!;
   expect(executor.moduleId).toBe("runner.rig_and_coverage");
+  const wallTargets = input.ownDeckCapabilities!.runner!.breakerInventory
+    .filter(card => (card.coverage.includes("wall") || card.coverage.includes("universal")) &&
+      state.runner.stack.some(id => state.cardInstances[id]?.definitionId === card.cardId))
+    .map(card => card.cardId);
+  const gap = (executor.moduleState as { gap: { directSearchChoiceBindings: Array<{ actionId: string; targetDefinitionId: number }> } }).gap;
+  const boundTargets = gap.directSearchChoiceBindings.filter(binding => binding.actionId === search.actionId);
+  expect(boundTargets.some(binding => wallTargets.includes(binding.targetDefinitionId))).toBe(true);
   expect(executor.moduleState).toMatchObject({
     phase: "search_answer",
     selectedSearchActionId: search.actionId,
     selectedSearchStateVersion: input.playerView.stateVersion,
     gap: {
       requiredRole: "breaker_wall",
-      directSearchChoiceBindings: expect.arrayContaining([
-        expect.objectContaining({
-          actionId: search.actionId,
-          targetDefinitionId: expect.any(Number),
-        }),
-      ]),
+
     },
   });
 });

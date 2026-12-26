@@ -3,6 +3,7 @@ import {
   suspendExecution,
 } from "../../mechanics/execution-stack";
 import type {
+  ChoiceRequest,
   FirstDamageDrawFrame,
   GameState,
   LegalAction,
@@ -67,10 +68,13 @@ export function recordFirstRunnerDamage(
   state.pendingFirstDamageRewards = {
     turnSerial: turnSerial!,
     damageId,
-    returnTo: caller?.kind === "trash_damage_source" && caller.damageId === damageId
-      ? caller.kind
-      : "standalone",
+    returnTo:
+      caller?.kind === "trash_damage_source" && caller.damageId === damageId
+        ? caller.kind
+        : "standalone",
     returnActiveSide: state.activeSide,
+    sourceOrder: remaining.map((reward) => reward.sourceCardId),
+    answered: 0,
     remaining,
   };
 }
@@ -89,6 +93,58 @@ function resultPayload(
   };
 }
 
+export function firstDamageChoiceId(
+  pending: NonNullable<GameState["pendingFirstDamageRewards"]>,
+  version: number,
+) {
+  // Public IDs identify the decision, never the physical copy.
+  return `first_damage_draw_${pending.turnSerial}_${pending.answered + 1}_${version}`;
+}
+
+export function firstDamageChoiceBound(
+  state: GameState,
+  choice: ChoiceRequest,
+  version: number,
+) {
+  const reward = state.pendingFirstDamageRewards;
+  const source = reward?.remaining[0];
+  return (
+    !!reward &&
+    !reward.drawing &&
+    !!source &&
+    choice.source === FIRST_DAMAGE_DRAW_SOURCE &&
+    choice.side === "runner" &&
+    choice.stateVersion === version &&
+    choice.choiceId === firstDamageChoiceId(reward, version) &&
+    choice.sourceCardInstanceId === source.sourceCardId &&
+    choice.sourceCardDefinitionId === source.sourceDefinitionId &&
+    choice.presentationKey === "first_damage_draw" &&
+    choice.kind === "select_option" && choice.visibility === "public" &&
+    choice.minSelections === 1 && choice.maxSelections === 1 &&
+    Array.isArray(choice.options) && choice.options.length === 2 &&
+    choice.options[0]?.id === "draw" && choice.options[0].value === "draw" &&
+    choice.options[0].metadata?.amount === source.amount &&
+    choice.options[0].selectable !== false &&
+    choice.options[1]?.id === "decline" && choice.options[1].value === "decline" &&
+    choice.options[1].selectable !== false
+  );
+}
+
+/** A credit replacement may span multiple answers. Only the income
+ * owner can release its suspended choice into the new action version. */
+export function restoreRewardChoice(
+  state: GameState,
+  choice: ChoiceRequest,
+): void {
+  if (choice.source === FIRST_DAMAGE_DRAW_SOURCE) {
+    const reward = state.pendingFirstDamageRewards;
+    if (!reward || !firstDamageChoiceBound(state, choice, choice.stateVersion))
+      throw Error("first_damage_suspended_choice_invalid");
+    choice.choiceId = firstDamageChoiceId(reward, state.stateVersion + 1);
+  }
+  state.pendingChoice = choice;
+}
+
 /** Open immediately so the existing damage/effect/run owners can suspend. */
 export function openFirstDamageReward(state: GameState): void {
   const pending = state.pendingFirstDamageRewards;
@@ -96,6 +152,10 @@ export function openFirstDamageReward(state: GameState): void {
     !pending ||
     currentExecution(state)?.kind === "first_damage_draw" ||
     state.winner ||
+    state.pendingRunEndCreditRewards?.suspendedChoice?.source ===
+      FIRST_DAMAGE_DRAW_SOURCE ||
+    state.pendingMaintenanceEntryCreditRewards?.suspendedChoice?.source ===
+      FIRST_DAMAGE_DRAW_SOURCE ||
     state.pendingChoice ||
     state.runnerDrawSequence ||
     state.eventModificationWindow ||
@@ -106,7 +166,7 @@ export function openFirstDamageReward(state: GameState): void {
   if (!reward) return;
   const projection = runnerDirectDrawProjectionPayload(state, [reward.amount]);
   state.pendingChoice = {
-    choiceId: `first_damage_draw_${pending.turnSerial}_${reward.sourceCardId}_${state.stateVersion + 1}`,
+    choiceId: firstDamageChoiceId(pending, state.stateVersion + 1),
     source: FIRST_DAMAGE_DRAW_SOURCE,
     sourceCardInstanceId: reward.sourceCardId,
     sourceCardDefinitionId: reward.sourceDefinitionId,
@@ -164,6 +224,14 @@ export function completeFirstDamageDraw(
     frame.drawnCount < 0
   )
     throw Error("first_damage_draw_return_unbound");
+  const pending = state.pendingFirstDamageRewards;
+  if (
+    pending.drawing?.sourceCardId !== frame.sourceCardId ||
+    pending.drawing.drawnCount !== frame.drawnCount ||
+    pending.drawing.drawSequenceId !== frame.drawSequenceId
+  )
+    throw Error("first_damage_draw_binding_invalid");
+  delete pending.drawing;
   resultPayload(action, frame, "completed", frame.drawnCount);
   resumeFirstDamageRewards(state, action);
 }
@@ -190,6 +258,22 @@ export function resumeFirstDamageRewards(
   if (!pending.remaining.length) {
     // Damage can end the run; its last window no longer decides who acts.
     returnActingSide(state, pending.returnActiveSide);
+    const parent = pending.tagReturn;
+    if (parent) {
+      if (
+        state.pendingTagDamageReactions ||
+        state.pendingAddTagContinuation ||
+        state.runnerDrawSequence ||
+        state.pendingRunTagReceiptRemoval
+      )
+        throw Error("tag_damage_child_pending");
+      if (parent.remaining.length)
+        state.pendingTagDamageReactions = { remaining: parent.remaining };
+      if (parent.continuation)
+        state.pendingAddTagContinuation = parent.continuation;
+      if (parent.draw) state.runnerDrawSequence = parent.draw;
+      if (parent.removal) state.pendingRunTagReceiptRemoval = parent.removal;
+    }
     delete state.pendingFirstDamageRewards;
     return;
   }
@@ -239,6 +323,7 @@ export function resolveFirstDamageDrawChoice(
   )
     throw Error("first_damage_draw_choice_binding_invalid");
   pending.remaining.shift();
+  pending.answered++;
   delete state.pendingChoice;
   action.payload = {
     ...action.payload,
@@ -252,6 +337,13 @@ export function resolveFirstDamageDrawChoice(
   const summary = draw.drawRunnerCards(state, reward.amount);
   draw.applyRunnerDrawSummaryPayload(state, action, summary);
   if (!state.winner && firstDamageDrawPending(state)) {
+    pending.drawing = {
+      drawnCount: summary.drawnCount,
+      sourceCardId: reward.sourceCardId,
+      ...(state.runnerDrawSequence
+        ? { drawSequenceId: state.runnerDrawSequence.sequenceId }
+        : {}),
+    };
     suspendExecution(state, {
       kind: "first_damage_draw",
       damageId: pending.damageId,

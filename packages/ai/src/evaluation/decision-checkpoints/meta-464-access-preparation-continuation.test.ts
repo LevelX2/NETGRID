@@ -67,7 +67,7 @@ it("retains the admitted HQ access purpose through the original committed run an
     kind: "central_pressure",
     signal: {
       serverId: "hq",
-      accessCommitment: { intendedAction: expect.any(String) },
+      accessCommitment: { intendedAction: "access" },
       runRiskContract: expect.any(Object),
     },
   });

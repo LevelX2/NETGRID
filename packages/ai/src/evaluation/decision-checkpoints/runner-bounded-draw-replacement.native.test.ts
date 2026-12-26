@@ -82,12 +82,14 @@ function fixture(stackCount = 1, withCrash = true, activeDeck = deck) {
   return state;
 }
 function saloonAction(state: GameState) {
-  return getLegalActions(state, "runner").find(
+  const action = getLegalActions(state, "runner").find(
     (a) =>
       a.type === "activated_card_ability" &&
       a.payload?.drawCardsAmount !== undefined &&
-      a.source !== "basic_action",
-  )!;
+      state.cardInstances[a.source]?.definitionId === saloon,
+  );
+  expect(action).toBeDefined();
+  return action!;
 }
 function project(state: GameState, action: LegalAction) {
   return buildActionSemanticCandidates({
@@ -163,7 +165,8 @@ it("subtracts both mandatory disposition and the event source from a bounded bur
     hand = state.runner.grip.length,
     start = state.eventLog.length;
   const action = getLegalActions(state, "runner").find(
-    (a) => a.type === "play_event" && a.payload?.drawCardsAmount !== undefined,
+    (a) => a.type === "play_event" && a.payload?.drawCardsAmount !== undefined &&
+      state.cardInstances[a.source]?.definitionId === jack,
   )!;
   expect(action).toBeDefined();
   expect(project(state, action)).toMatchObject({

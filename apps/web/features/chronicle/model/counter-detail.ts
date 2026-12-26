@@ -27,6 +27,7 @@ const COUNTER_TYPES = new Set([
   "partition",
   "cerberus",
   "mastiff",
+  "pdca",
   "crying",
   "garbage",
   "tax",

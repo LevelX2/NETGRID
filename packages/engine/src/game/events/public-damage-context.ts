@@ -12,6 +12,11 @@ export function applyPublicDamageContext(
     "tagShieldPassed",
     "tagShieldAvoided",
     "tagShieldCreditsPaid",
+    "damageProtectionDefinitionId",
+    "damageSourceOrdinal",
+    "markerSourceDefinitionId",
+    "replacedMarkerDefinitionId",
+    "replacedMarkerOrdinal",
     "damagePreventionCostSourceDefinitionId",
     "damagePreventionCostTargetDefinitionId",
     "damagePreventionCostTargetPosition",
@@ -100,5 +105,54 @@ export function applyPublicDamageContext(
     // choice describes them, including their number.
     context.affectedSide = legalAction.payload.affectedSide;
     context.redactedKind = "replacement";
+  }
+  if (typeof legalAction.payload?.markerOutcome === "string")
+    context.markerOutcome = legalAction.payload.markerOutcome;
+  const packets = legalAction.resolvedEffects?.filter(
+    (e) =>
+      e.reason === "runner_counter_run_start_damage" ||
+      e.reason === "first_runner_tag_damage",
+  );
+  if (!packets?.length) return;
+  const first = packets[0]!;
+  let amount = 0,
+    trashed = 0;
+  for (const packet of packets) {
+    if (packet.amount === undefined || packet.cardsTrashed === undefined)
+      throw Error("damage_packet_amount_missing");
+    amount += packet.amount;
+    trashed += packet.cardsTrashed;
+  }
+  // A direct tag reaction can be the only damage in this action.
+  context.damageResolved = true;
+  context.flatline = packets.some((packet) => packet.flatline === true);
+  context.damageAmount = amount;
+  context.cardsTrashed = trashed;
+  if (packets.every((e) => e.damageType === first.damageType))
+    context.damageType = first.damageType;
+  else delete context.damageType;
+  // A later deferral or replacement has its own receipt. Only completed
+  // damage packets describe the amount and its source.
+  if (first.reason === "runner_counter_run_start_damage") {
+    context.markerSourceDefinitionId = first.sourceDefinitionId;
+    context.counterType = first.counterType;
+    context.damageSourceOrdinal = first.markerOrdinal;
+    context.markerOutcome = first.markerOutcome;
+  } else {
+    delete context.markerSourceDefinitionId;
+    delete context.damageSourceOrdinal;
+    delete context.markerOutcome;
+  }
+  if (packets.length > 1) {
+    delete context.runnerGripBefore;
+    delete context.runnerGripAfter;
+    delete context.damageSourceOrdinal;
+    delete context.markerOutcome;
+    if (
+      packets.some((e) => e.sourceDefinitionId !== first.sourceDefinitionId)
+    ) {
+      delete context.markerSourceDefinitionId;
+      delete context.counterType;
+    }
   }
 }

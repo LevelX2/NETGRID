@@ -52,10 +52,8 @@ export function createTurnStartTagContinuationResolver(
     const effects: AutomaticEffectCollector = [];
 
     if (continuation.kind === "corp_start_turn") {
-      const tagsAdded = Math.max(
-        0,
-        state.runner.tags - continuation.runnerTagsBefore,
-      );
+      const tagsAdded = continuation.receivedTags;
+      if (tagsAdded === undefined) throw Error("turn_start_tag_receipt_missing");
       const rootCardIds = deps.rezzedCorpRootCardIds(state);
       if (
         continuation.nextRootCardIndex <= 0 ||
@@ -96,10 +94,8 @@ export function createTurnStartTagContinuationResolver(
     }
 
     if (continuation.kind === "runner_start_turn") {
-      const tagsAdded = Math.max(
-        0,
-        state.runner.tags - continuation.runnerTagsBefore,
-      );
+      const tagsAdded = continuation.receivedTags;
+      if (tagsAdded === undefined) throw Error("turn_start_tag_receipt_missing");
       const counterEffect =
         deps.runnerTraceCounterEffectDefinitions()[
           continuation.nextCounterEffectIndex - 1

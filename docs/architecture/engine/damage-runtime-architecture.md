@@ -159,6 +159,29 @@ Tödlicher Schaden beendet die Folge; ausstehende Credits oder Trace-Folgen
 dürfen danach nicht mehr ausgeführt werden. Fenster- und Zug-Invarianten prüfen
 die Quellenbindung und den Empfangszeitpunkt auch nach Snapshot/Replay.
 
+Verdient ein Treffer eine [Erstschadenreaktion](../card-rules/first-damage-draw.md),
+parkt `pendingFirstDamageRewards.tagReturn` die Restquellen, den äußeren
+Tag-Auftrag und gegebenenfalls die zugehörige Ziehung und Tag-Entfernung.
+Nur das auslösende Schadensereignis darf diese Rückkehr binden. Bei einer
+bereits laufenden Apothekenziehung nach einem Marker gehört die Reaktion
+weiterhin dem Marker. Jede neue Apothekenziehung belegt die aktiven
+Ziehfelder selbst. Erst nach allen Kopien folgen weitere Agenda-Treffer
+und danach die restlichen Karten der äußeren Ziehung. Auch eine aktivierte
+Mehrfachziehung hält vor der nächsten Karte.
+
+Bei offenem Treffer hält `pendingTagDamageReactions.resolving.amount`
+den Restbetrag nach Schutz auch beim Übergang zur Korp-Wahl. Für die
+noch ausstehenden Quellen gilt jeweils der volle Betrag der gewerteten
+Agenda. Beim Laden und vor der Antwort müssen offener Treffer und Auftrag
+einander mit denselben Quellen, Schadensart und Restbetrag zugeordnet sein.
+
+Die Ziehsteuer verbucht den tatsächlichen Tag beim Empfang. Dieser Beleg
+bindet bereits gezogene Karten, Steuerquellen und Restmenge. Bei der
+Rückkehr bleibt eine innere Steuerentscheidung im Ereignis erhalten.
+Ein späterer Tag aus einer anderen Ziehung erhöht den früheren Beleg nicht.
+[Native Gegenproben](../../../tests/project-lion/tag-priority.test.ts)
+prüfen Steuer, Zugbeginn, Lizenz und beschädigte Bindungen.
+
 Öffnungsereignisse verwenden `damage_pending`, tatsächliche Ergebnisse
 `damage` mit der wirklich aufgelösten Menge. Die öffentliche gewertete Quelle,
 Runner als Empfänger, Schadensart und Folge bleiben auch bei verdeckter
@@ -319,3 +342,23 @@ Die öffentliche Öffnung führt ausschließlich die anstehende Tagmenge als
 `imminentTagAmount`. Die gemeinsame Chronik ergänzt damit auch einen
 abgeschlossenen Trace um die noch offene Tagentscheidung, ohne den
 verdeckten Vermeidungsträger vorwegzunehmen.
+
+## Markerschaden bei Run-Beginn
+
+[Die Schadensregel](../../../packages/engine/src/game/damage/marker-result.ts)
+unterscheidet erlittenen, verhinderten, ignorierten, aufgeschobenen und
+ersetzten Schaden. Eine offene Prävention hat noch kein Ergebnis.
+Direkte und unterbrochene Pakete verwenden denselben Abschluss.
+Der öffentliche Effekt bindet Markerdefinition, Typ, Nummer, Betrag und
+Schadensabwürfe. Der Ersatz und die aufgeschobene Schuld haben eigene
+Belege. Schutzquelle, Kosten und Ursache bleiben getrennt. Nur neu
+abgeschlossene Pakete zählen zur Aktionssumme. Bei mehreren Paketen
+entfallen die Handwerte eines isolierten Treffers, bei gemischten Arten
+auch die gemeinsame Art. Die [Erstschadenreaktion](execution-stack.md#run-beginn-und-erstschaden)
+kann spätere Aktionen beanspruchen, ohne früheren Schaden erneut auszugeben.
+
+Die [öffentliche Projektion](../../../packages/engine/src/game/events/public-damage-context.ts)
+zählt auch einen einzelnen abgeschlossenen Tag-Schaden ohne eigenes
+Präventionsfenster. Damit greift bei einem Handverlust die Undo-Sperre.
+Die Quelle des tatsächlichen Schadens bleibt bei einem anschließenden
+Aufschub erhalten. Jeder tödliche Treffer trägt seinen eigenen Ausgang.

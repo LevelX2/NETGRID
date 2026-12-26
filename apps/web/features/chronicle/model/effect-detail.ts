@@ -192,6 +192,20 @@ export function chronicleEffectDetail(
       ),
     };
   }
+  if (effect.kind === "damage_pending" && effect.reason === "run_start_marker_order")
+    return { title: t("details.runStartMarkerOrder"), category: "run" };
+  if (effect.kind === "damage_pending" && effect.reason === "pdca_marker_choice") {
+    const source = publicCardTitle(effect.sourceDefinitionId, catalog);
+    const marker = publicCardTitle(effect.markerSourceDefinitionId, catalog);
+    if (!source || !marker || !effect.amount || !effect.damageType)
+      throw Error("chronicle_pdca_marker_binding_missing");
+    return {
+      title: t("details.pdcaMarkerChoice", {
+        source, marker, amount: effect.amount, damage: t(`damageType.${effect.damageType}`),
+      }),
+      category: "danger",
+    };
+  }
   // Scored agenda reactions are public even when the triggering tag source is private.
   if (
     (effect.kind === "damage" || effect.kind === "damage_pending") &&

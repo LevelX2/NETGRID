@@ -419,7 +419,21 @@ export function currentBoundRunnerCoveragePaymentPreparation(
   )
     return;
   return {
-    ...gap,
+    // Only the chosen income step and its target survive the exclusive
+    // window. Ordinary offers and rejected searches expire at the opening.
+    gapId: gap.gapId,
+    requiredRole: gap.requiredRole,
+    ...(gap.needKind ? { needKind: gap.needKind } : {}),
+    ...(gap.targetServerId ? { targetServerId: gap.targetServerId } : {}),
+    priorityClass: gap.priorityClass,
+    evidenceCode: gap.evidenceCode,
+    deckHasAnswer: gap.deckHasAnswer,
+    answerInHand: gap.answerInHand,
+    handAnswerDefinitionId: funding.targetDefinitionId,
+    fundingActionIds: [],
+    directSearchActionIds: [],
+    searchEngineSetupActionIds: [],
+    drawForAnswerActionIds: [],
     preparationActionIds: [action.actionId],
     preInstallIncome: {
       ...funding,

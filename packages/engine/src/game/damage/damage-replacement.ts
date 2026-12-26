@@ -1,3 +1,4 @@
+import { recordMarkerResult } from "./marker-result";
 import { openRemainingDamageWindows } from "./after-replacement";
 import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
@@ -411,6 +412,7 @@ export function resolveReplacementChoice(
       candidate,
       flatlineSource,
     );
+    recordMarkerResult(state, event, "replaced");
     recordRunnerOwnDepartureDamageReceipt(state, event, {
       damageType: damageTypePayload(event), amount: 0, cardsTrashed: 0, flatline: false,
     });
@@ -425,6 +427,7 @@ export function resolveReplacementChoice(
       candidate,
       flatlineSource,
     );
+    recordMarkerResult(state, event, "replaced");
     recordDeferredDamageRepayment(state, event, {
       damageType: damageTypePayload(event),
       amount: 0,

@@ -725,6 +725,7 @@ function bindDefenseCandidates(
       signal.phase === "resolve_breaker_counter" ||
       signal.phase === "resolve_subroutine_mode" ||
       signal.phase === "resolve_paid_break_countertrace" ||
+      signal.phase === "resolve_marker_order" ||
       signal.phase === "resolve_aardvark_interception" ||
       signal.phase === "resolve_runner_bad_publicity" ||
       signal.phase === "resolve_ice_protection_or_recovery" ||

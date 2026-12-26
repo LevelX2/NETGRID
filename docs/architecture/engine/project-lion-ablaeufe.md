@@ -4,7 +4,9 @@ Bestandsaufnahme für [LION-06](project-lion.md#lion-06--abläufe-einordnen)
 am Stand `7a3c5a6d94` vor den Piloten. Die [Spielerwege](project-lion-spielerwege.md)
 zeigen den Weg bis zur Entscheidung. Diese Bestandsaufnahme zeigt, was danach
 in der Engine weiterlaufen muss. Die späteren Umstellungen und ihre Grenzen
-führt der [Projektplan](project-lion.md#arbeitsstand).
+führt der [Projektplan](project-lion.md#arbeitsstand). Die Änderungen an
+Tag-Schaden, ausgesetzten Entscheidungen und Run-Markern beschreibt die
+[Zuordnung in Lion 2](project-lion-2.md#lion-17--zustände-und-speicherbedarf).
 
 ## Leseschlüssel
 

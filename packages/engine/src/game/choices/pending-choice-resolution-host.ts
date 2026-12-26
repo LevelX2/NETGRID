@@ -168,7 +168,7 @@ export type PendingChoiceResolutionHost = {
     resumeRunEndTrashUsedBreakers: ResumeChoice;
     resolveTraceHardwareWreckerTargetChoice: ResolveChoice;
     resumeTraceHardwareWreckerAfterTrash: ResumeChoice;
-    resumeRunnerTraceCounterRunStartEffects: ResumeChoice<boolean>;
+    resumeRunnerTraceCounterRunStartEffects: typeof import("../run/run-start-damage").resumeRunnerTraceCounterRunStartEffects;
     resumeRunStart: ResumeChoice;
     resolveRunnerRunStartOrderChoice: ResolveChoice<boolean>;
     applyRunnerTraceCounterRunStartEffects: ResumeChoice<boolean>;

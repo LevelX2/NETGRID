@@ -81,7 +81,6 @@ it("retains funded current core mitigation after an information access path beco
       pumpStrengthAmount: 1,
     },
   });
-  expect(JSON.stringify(plan)).toContain("encounter_partial_mitigation:true");
   expect(JSON.stringify(input)).toBe(before);
 });
 

@@ -320,10 +320,37 @@ Zeitpunkt aktivieren. Lokal/LAN und der Windows-Launcher behalten ihre
 bisherigen Regeln. Der erste Wechsel zur versionierten Anmeldung erfolgt nach
 dem [manuellen Verfahren](#manueller-versionswechsel).
 
+#### Freigaberegel für künftige Protokollwechsel
+
+Betreiber müssen von jeder unterstützten Ausgangsversion über
+**Administration → Serverupdate** ohne manuellen Eingriff auf dem Server
+aktualisieren können. Vor der Freigabe eines neuen Linux-Paketprotokolls
+den vollständigen Wechsel mit dem tatsächlich ausgelieferten bisherigen
+Updater prüfen. Ein Test allein mit dem neuen Updater reicht dafür nicht.
+
+Kann der bisherige Updater das Zielpaket nicht verarbeiten, muss der
+normale Updateweg zuerst eine signierte, für ihn verständliche
+Aktualisierung der Steuerung anbieten und nach Freigabe installieren.
+Bei Bedarf diese Fähigkeit in einem kompatiblen Zwischenrelease ausliefern,
+bevor das neue Protokoll vorausgesetzt wird. Die Steuerung muss nach dem
+Neustart das laufende Release als Rückkehrversion erkennen und den
+gewählten Zielbuild weiter vorbereiten können. Erst der vom Betreiber
+bestätigte Termin erlaubt den Wechsel der Spielversion.
+
+Für die Abnahme den erfolgreichen Wechsel und einen abgebrochenen
+Updater-Wechsel nachweisen. Bei einem Fehler müssen die bisherige
+Steuerung und das laufende Spiel funktionsfähig bleiben oder automatisch
+wiederhergestellt werden. Signatur- und Paketprüfungen bleiben verbindlich.
+
 #### Einmalige Einrichtung auf dem VPS
 
 Neue Linux-Pakete benötigen `updateProtocol: 3` in `build.json`. Die neue Steuerung erkennt den bisherigen Protokoll-2-Stand als Rückkehrversion, akzeptiert ihn aber nicht als neues Zielpaket. Ältere Steuerungen dürfen Protokoll 3 nicht aktivieren.
 Das plattformübergreifende signierte Manifest behält sein eigenes Protokoll 1.
+Für bestehende Installationen mit Protokoll 2 vor der ersten Vorbereitung
+eines Protokoll-3-Pakets den [Updater separat aktualisieren](#updater-von-protokoll-2-auf-3-umstellen).
+Die folgenden Befehle zur Ersteinrichtung würden aus `current` nochmals
+den alten Updater installieren.
+
 Vor dem ersten Betrieb den Pakettest oben ausführen. Die Freigabe bleibt
 eine Betreiberentscheidung. Beide entpackten Releases unter `/opt/netgrid`
 einschließlich der Dateien müssen root gehören und für den Dienst lesbar,
@@ -371,6 +398,43 @@ Wechsel von `current`. Der Spielserver erreicht ihn über den lokalen
 Unix-Socket `/run/netgrid-updater/control.sock` mit Gruppe `netgrid`.
 Er erhält keine sudo-Rechte. Die Speicherbefehle laufen als Benutzer
 `netgrid` mit separater Umgebung.
+
+#### Updater von Protokoll 2 auf 3 umstellen
+
+Für diesen einmaligen Eingriff ist ein ausdrücklicher Auftrag erforderlich.
+Die Steuerung unter `/opt/netgrid/updater` läuft unabhängig vom Spiel.
+Zuerst die dort installierten Module prüfen. Die Protokollnummer in
+`current/build.json` allein gibt keine Auskunft über den aktiven Updater.
+
+1. Über `/run/netgrid-updater/control.sock` als Benutzer `netgrid` den
+   Status abfragen. Nur ohne laufenden Download, Vorbereitung, Auftrag,
+   Termin oder Sperre fortfahren. Ein abgeschlossener Auftrag mit Phase
+   `done` darf im Verlauf stehen. Build, Ziele von `current` und `candidate`,
+   Planerrevision und Prozess-IDs von Spielserver und Webclient festhalten.
+2. Die Module aus dem **geprüften Linux-Zielpaket** beziehen. Die Signatur
+   des Manifests mit dem installierten Vertrauensanker prüfen, anschließend
+   Paketgröße und SHA-256 mit dem Manifest sowie Commit, Build und
+   `updateProtocol: 3` in `build.json` mit dem Ziel abgleichen.
+3. Die installierten Dateien mit dem Paket vergleichen. Beim Wechsel von
+   Build 12913 auf 13079 ändern sich `update-service.mjs`, `update-plan.mjs`
+   und `update-stage.mjs`. Neu ist `update-game-assets.mjs`. Die bisherigen
+   Module in einem nur für root zugänglichen Verzeichnis sichern. Die neuen
+   Dateien vorab auf Prüfsummen und mit `node --check` auf Syntax prüfen.
+4. Den Leerlauf erneut bestätigen. Nur `netgrid-updater.service` stoppen,
+   den unveränderten Auftragsstand prüfen, die geprüften Module als
+   `root:root` mit Modus `0644` installieren und den Dienst starten.
+   Bei einem Fehler den gesicherten Modulsatz wiederherstellen und die
+   bisherige Steuerung starten. Beide Release-Links unverändert lassen.
+5. Dienststatus, installierte Prüfsummen und die Antwort des Planers prüfen.
+   Das bisherige Release muss als Rückkehrversion erkannt werden.
+   Planerrevision, Build und beide Spielprozesse müssen unverändert sein.
+   Unter `/health` Speicherbereitschaft und `updateHeld: false` bestätigen.
+   `sudo /opt/netgrid/node/bin/node /opt/netgrid/updater/update-access.mjs`
+   muss `NETGRID_ACCESS_OK` melden.
+
+Damit ist der Wechsel der Steuerung abgeschlossen. Der Betreiber kann das
+Spielupdate anschließend über **Administration → Serverupdate** vorbereiten
+und terminieren.
 
 #### Vorbereitung und Termin
 
@@ -1434,6 +1498,9 @@ erstellt keine signierten Updatepakete.
 Nach erfolgreichem Lauf im Serverbackend den Kanal **Entwicklung** neu prüfen.
 Veröffentlichte Beta- oder stabile Releases verwenden weiterhin den separat
 freizugebenden Release-Entwurf mit genau diesem geprüften Commit und Paket.
+Ändert sich das Linux-Paketprotokoll, vor der Veröffentlichung die
+[Freigaberegel für künftige Protokollwechsel](#freigaberegel-für-künftige-protokollwechsel)
+anwenden.
 
 Bei einem erstmals installierten Serverstand, der nur Push-Läufe abfragt,
 ist der neue Entwicklungskatalog noch nicht vorhanden. Den ersten manuellen
@@ -1492,7 +1559,8 @@ Entwicklungsbuilds. Ein reiner GitHub-Push aktualisiert den VPS nicht.
    oder manuellem Wiederanlauf die hier beschriebenen Prüf- und
    Rückkehrschritte verwenden, nicht blind aus einer Sicherung zurückspielen.
 
-Pakettyp: Linux x64 mit glibc und Node 24, Protokoll 1. Windows-Installer
+Pakettyp: Linux x64 mit glibc und Node 24. Das signierte Manifest verwendet
+Protokoll 1, das Linux-Zielpaket in `build.json` Protokoll 3. Windows-Installer
 sind keine Linux-Kandidaten. Prüfgrenzen bestehen auch auf der Staging-Seite:
 4 GiB komprimiert, 12 GiB Entpackdaten, 2 GiB pro Datei, 200 000 Einträge.
 Der Dienst begrenzt das Entpacken einschließlich Prüfsummenkopie auf vier

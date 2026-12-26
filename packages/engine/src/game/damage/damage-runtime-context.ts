@@ -15,6 +15,7 @@ import type {
 } from "@netgrid/shared";
 
 export type DamageSummary = {
+  deferred?: true;
   ignoredRunDamage?: number;
   damageType: DamageType;
   amount: number;

@@ -1915,6 +1915,15 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Muss die gebundene Run-Konversion zuerst finanziert werden, bleibt ihre
+Speichervorbereitung zurückgestellt, solange ein passender Finanzierungsschritt
+ausführbar ist. Eine eigenständig nutzbare Installation bleibt wählbar.
+Shell Traders ersetzt keine Installation, solange der gebundene, profitable
+Einkommensschritt für genau diese Handkarte ansteht. Öffnet der Schritt ein
+exklusives Zahlungsfenster, bleiben Bedarf, Einkommensquelle und Zielkarte
+gebunden. Angebote und abgelehnte Suchaktionen der vorherigen Hauptphase
+dürfen dort keine Aktionsklassifikation erzeugen.
+
 Eine installierte Breaker-Rolle kann für einen konkreten Weg unzureichend sein.
 Meldet die aktuelle Runbewertung trotz passender Rolle fehlende Abdeckung,
 prüft Coverage für den Basisrun die sichtbaren Einbauwege im laufenden Zug.
@@ -5147,6 +5156,13 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Eine unmittelbar auf den Run-Start folgende private Korp-Auswahl kann die
+Reihenfolgeentscheidung des Runners unterbrechen. Die Fortsetzung erhält
+Root und Executor nur bei passender Run-, Ereignis- und Planbindung mit
+öffentlichem Zählereffekt zum Run-Start. Bei einer umgeleiteten
+Agenda-Installation bindet die Speicherwahl den tatsächlichen Zugriffsserver,
+die sichtbare Agenda, ihren Speicherpreis und den aktuellen Steal-Beleg.
 
 Der stärkegebundene Rifle-Wurf verwendet ausschließlich die aktuellen
 öffentlichen Engine-Fakten zu vier Erfolgsseiten und dem Verbrauch der

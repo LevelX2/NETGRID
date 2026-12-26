@@ -79,6 +79,59 @@ export function resolvePlanBoundRunnerRunStartOrderChoice(
       event.stateVersionAfter > origin.selectedAtStateVersion &&
       event.stateVersionAfter <= context.input.playerView.stateVersion,
   );
+  const [runStart, corpResponse] = continuationEvents;
+  const run = context.input.playerView.run;
+  // A mandatory paid Corp run-start counter response precedes Runner
+  // ordering. Only the public run-start effect certifies this interruption;
+  // the hidden Corp choice and its selected option are not available here.
+  const certifiedCorpRunStartResponse =
+    originIsRunStartOrder &&
+    origin.sourceActionType === "start_run" &&
+    runStart?.type === "start_run" &&
+    runStart.publicPayload.actor === "runner" &&
+    runStart.publicPayload.actionType === "start_run" &&
+    runStart.stateVersionBefore === origin.selectedAtStateVersion &&
+    runStart.stateVersionAfter === run?.runId &&
+    runStart.turnSerial === context.input.playerView.turnSerial &&
+    runStart.publicPayload.serverId === run?.attackedServerId &&
+    origin.selectedActionId === `rs.${run?.attackedServerId}` &&
+    run?.phase === "approach_ice" &&
+    run.position?.kind === "ice" &&
+    run.position.serverId === run.attackedServerId &&
+    run.position.iceIndex ===
+      (context.input.playerView.servers.find(
+        (server) => server.id === run.attackedServerId,
+      )?.ice.length ?? 0) -
+        1 &&
+    corpResponse?.type === "resolve_choice" &&
+    corpResponse.stateVersionBefore === runStart.stateVersionAfter &&
+    corpResponse.turnSerial === runStart.turnSerial &&
+    corpResponse.visibilityClass === "private_to_side" &&
+    corpResponse.publicPayload.actor === "corp" &&
+    corpResponse.publicPayload.actionType === "resolve_choice" &&
+    corpResponse.publicPayload.redactedKind === "choice" &&
+    corpResponse.publicPayload.resolvedEffects?.some(
+      (effect) =>
+        effect.kind === "counter_change" &&
+        effect.visibility === "public" &&
+        effect.side === "corp" &&
+        effect.reason === "run_start" &&
+        typeof effect.addedCounterAmount === "number" &&
+        effect.addedCounterAmount > 0,
+    );
+  const commitment = previous?.turnPlanCommitment;
+  const lease = previous?.turnPlanExecutionLease;
+  const exactInterruptedOrigin =
+    certifiedCorpRunStartResponse &&
+    continuationEvents.length === 2 &&
+    previous?.stateVersion === origin.selectedAtStateVersion &&
+    commitment?.status === "active" &&
+    commitment.sequenceRootPlanInstanceId === origin.rootPlanInstanceId &&
+    lease?.commitmentId === commitment.commitmentId &&
+    lease.sourcePlanId === commitment.sourcePlanId &&
+    lease.actionType === "start_run" &&
+    lease.currentBinding.stateVersion === previous.stateVersion &&
+    lease.currentBinding.actionId === origin.selectedActionId;
   const exactRunStartContinuation =
     originIsRunStartOrder &&
     continuationEvents.length >= 1 &&
@@ -93,8 +146,9 @@ export function resolvePlanBoundRunnerRunStartOrderChoice(
         (index === 0 ||
           (continuationEvents[index - 1]?.stateVersionAfter ===
             event.stateVersionBefore &&
-            event.publicPayload?.actor === "runner" &&
-            event.publicPayload?.actionType === "resolve_choice")),
+            event.publicPayload?.actionType === "resolve_choice" &&
+            (event.publicPayload?.actor === "runner" ||
+              (index === 1 && certifiedCorpRunStartResponse)))),
     ) &&
     continuationEvents.at(-1)?.stateVersionAfter ===
       context.input.playerView.stateVersion;
@@ -111,7 +165,8 @@ export function resolvePlanBoundRunnerRunStartOrderChoice(
     choice.maxSelections === 1 &&
     previous !== undefined &&
     previous.side === "runner" &&
-    previous.stateVersion === context.input.playerView.stateVersion - 1 &&
+    (previous.stateVersion === context.input.playerView.stateVersion - 1 ||
+      exactInterruptedOrigin) &&
     origin.selectedAtStateVersion <= previous.stateVersion &&
     origin.continuedThroughStateVersion === previous.stateVersion &&
     exactRunStartContinuation &&
@@ -122,11 +177,10 @@ export function resolvePlanBoundRunnerRunStartOrderChoice(
       (origin.sourceActionType === "resolve_choice" &&
         executor?.moduleId === "runner.develop_board_and_hand" &&
         continuationEvents[0]?.publicPayload?.effectKind === "run" &&
-        continuationEvents[0]?.publicPayload?.serverId === context.input.playerView.run?.attackedServerId) ||
+        continuationEvents[0]?.publicPayload?.serverId ===
+          context.input.playerView.run?.attackedServerId) ||
       (origin.sourceActionType === "activated_card_ability" &&
-        origin.selectedActionId.startsWith(
-          "r1.",
-        ))) &&
+        origin.selectedActionId.startsWith("r1."))) &&
     origin.sourceStepId.trim().length > 0 &&
     previous.rootForegroundInstanceId === origin.rootPlanInstanceId &&
     previous.executorInstanceId === origin.executorInstanceId &&

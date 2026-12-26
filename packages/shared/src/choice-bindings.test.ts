@@ -637,6 +637,7 @@ const WIRE_FORMAT: {
     },
     "runner_program_trash_before_install:card_1:7:payment=ids=a,b;amounts=1,2:valu_pak",
   ],
+  "corp_run_start.marker_order": [{ runId: 4 }, "corp_run_start.marker_order:4"],
   "runner_run_start.order": [{ runId: 4 }, "runner_run_start.order:4"],
   "runner_start.delayed_install": [
     { sourceCardId: "card_1", stateVersion: 7 },

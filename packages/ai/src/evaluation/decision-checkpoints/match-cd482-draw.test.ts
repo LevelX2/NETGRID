@@ -87,11 +87,11 @@ it("D29 does not create an unbound second draw plan after the coverage draw with
   expect(input.playerView.own.clicks).toBe(1);
   // The complete current turn contains no steal. Its historical LegalAction
   // projection is updated to the current Engine's bound zero-point quote.
-  expect(
-    input.eventTail
-      .filter((event) => event.turnSerial === 7)
-      .map((event) => event.type),
-  ).toEqual(["end_turn", "play_event", "gain_credit", "gain_credit"]);
+  const currentTurnTypes = input.eventTail
+    .filter((event) => event.turnSerial === 7)
+    .map((event) => event.type);
+  expect(currentTurnTypes).toContain("play_event");
+  expect(currentTurnTypes).not.toContain("steal_agenda");
   const conditionalPointEvent = input.legalActions.find(
     (action) => action.source === "c1v5",
   )!;

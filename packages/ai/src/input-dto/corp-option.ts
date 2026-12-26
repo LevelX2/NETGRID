@@ -31,6 +31,17 @@ export function sanitizeCorpMetadata(
   value: OptionValue,
   metadata: OptionMetadata,
 ) {
+  if (isChoiceSourceOf(choice.source, "corp_run_start.marker_order")) {
+    const m = option.metadata;
+    if (playerViewSide !== "corp" || choice.side !== "corp" || choice.stateVersion !== playerViewStateVersion ||
+        !m || !isCardDefinitionId(m.sourceDefinitionId) || typeof value !== "string" ||
+        option.id !== `marker_${value}` || (m.optionKind !== "core" && m.optionKind !== "net") ||
+        !Number.isSafeInteger(m.amount) || m.amount! <= 0 ||
+        !Number.isSafeInteger(m.secondaryAmount) || m.secondaryAmount! <= 0)
+      throw Error("corp_marker_order_metadata_invalid");
+    return { sourceDefinitionId: m.sourceDefinitionId, amount: m.amount!,
+      secondaryAmount: m.secondaryAmount!, optionKind: m.optionKind };
+  }
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&

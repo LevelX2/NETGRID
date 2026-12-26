@@ -1,3 +1,6 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
+import { runnerObservedFreeStopEventId } from "../../run-analysis/runner-free-stop-observation";
+import type { AiDecisionInput } from "@netgrid/shared";
 import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import {
   bindCurrentRunnerPreparationQuotes,
@@ -27,7 +30,7 @@ it.each([false, true])(
   "declines the identical free stop with passive multiaccess=%s",
   (passiveMultiaccess) => {
     const cp = fixture();
-    expect(Object.values(cp.validation).every((v) => v === true)).toBe(true);
+    assertReplayFacts(cp.validation);
     const current = bindCurrentRunnerPreparationQuotes(cp.input);
     const input = { ...current, ...buildAiDecisionInputDto(current) };
     bindCurrentRunnerMainComponentQuotes(input);
@@ -52,9 +55,14 @@ it.each([false, true])(
       runCommitment: "probe_only",
       routeQuote: { reachability: "conditional_access" },
     });
-    expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toContain(
-      "free_stop_already_observed:hq:63",
-    );
+    const stop = [...(input.eventTail as AiDecisionInput["eventTail"])].reverse().find(event =>
+      event.turnSerial === input.playerView.turnSerial &&
+      event.publicPayload.actor === "runner" &&
+      event.publicPayload.result === "ended" &&
+      event.publicPayload.encounterWillEndRun === true);
+    expect(stop).toBeDefined();
+    expect(runnerObservedFreeStopEventId(input, target.targetServerId)).toBe(stop!.eventId);
+    expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toBeDefined();
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot!.deckSnapshotId,

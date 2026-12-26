@@ -117,6 +117,13 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  // A later public allocation may repeat the draw receipt without drawing.
+  if (
+    typeof actionContext.firstDamageDrawnCount === "number" &&
+    actionContext.firstDamageDrawnCount >
+      (previousState.pendingFirstDamageRewards?.drawing?.drawnCount ?? 0)
+  )
+    actionContext.hiddenZoneBarrier = true;
   const retiredAgendaOperations = (
     previousState.specialZones?.setAside ?? []
   ).flatMap((id) => {
@@ -432,6 +439,16 @@ export function buildEventWithHost(
     previousState, state, publicPayload, controlledSource,
   );
   const other = actor === "corp" ? "runner" : "corp";
+  // A Corp reaction can open a Runner payment window. The origin belongs
+  // to the paying Runner, not to the actor that opened the window.
+  const runnerPaymentOrigin =
+    publicPayload.runnerCostPenaltySupportWindowOpened === true
+      ? state.runnerCostPenaltySupportWindow?.originalActionId
+      : undefined;
+  const runnerPaymentReceipt =
+    runnerPaymentOrigin !== undefined
+      ? { paymentOriginActionId: runnerPaymentOrigin }
+      : {};
   return {
     eventId: after + 1,
     type: publicEventType,
@@ -442,19 +459,22 @@ export function buildEventWithHost(
     visibilityClass,
     publicPayload,
     privatePayload: {
-      ...(owners[other] ? { [other]: { ownerBindings: owners[other] } } : {}),
+      ...(owners[other] ||
+      (other === "runner" && runnerPaymentOrigin !== undefined)
+        ? {
+            [other]: {
+              ...(owners[other] ? { ownerBindings: owners[other] } : {}),
+              ...(other === "runner" ? runnerPaymentReceipt : {}),
+            },
+          }
+        : {}),
       [actor]: {
         ...(owners[actor] ? { ownerBindings: owners[actor] } : {}),
         ...(source ? { controlledSource: source } : {}),
         action: playerAction,
         legalAction,
         actorReferences: actorActionReferences(previousState, legalAction, playerAction),
-        ...(publicPayload.runnerCostPenaltySupportWindowOpened === true
-          ? {
-              paymentOriginActionId:
-                state.runnerCostPenaltySupportWindow?.originalActionId,
-            }
-          : {}),
+        ...(actor === "runner" ? runnerPaymentReceipt : {}),
       },
     },
   };

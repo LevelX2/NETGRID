@@ -1,4 +1,5 @@
 import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -30,7 +31,7 @@ function checkpoint(name: string) {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   return cp;
 }
 function decide(name: string) {
@@ -60,8 +61,10 @@ it("prepares the native cheaper full mitigation route instead of calling Codecra
     pathCost: 18,
     pathPassability: "blocked_by_visible_damage_hand_buffer",
   });
+  const chosen = input.legalActions.find((a) => a.actionId === result.actionId);
+  expect(chosen?.type).toBe("install_card");
+  expect(input.playerView.own.gripOrHq.find((c) => c.instanceId === chosen?.source)?.definitionId).toBe(226);
   expect(result).toMatchObject({
-    actionId: "rc.c1e9.c1e9",
     decisionDebug: {
       planFirstDecision: {
         selectedPlan: {

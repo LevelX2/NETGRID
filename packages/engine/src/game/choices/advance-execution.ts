@@ -1,3 +1,4 @@
+import { finishRunStart } from "../run/run-start-damage";
 import { finishDamageSourceTrash } from "../corp/damage-source-trash";
 import type { ExecutionFrame, LegalAction } from "@netgrid/shared";
 import { advanceExecutionStack } from "../../mechanics/execution-stack";
@@ -17,6 +18,16 @@ export function advanceExecution(
 
   function resume(frame: ExecutionFrame) {
     switch (frame.kind) {
+      case "run_start_damage": {
+        const suspended = host.run.resumeRunnerTraceCounterRunStartEffects(
+          state,
+          action,
+          frame,
+        );
+        return finishRunStart(state, suspended, () =>
+          host.run.resumeRunStart(state, action),
+        );
+      }
       case "first_damage_draw":
         return completeFirstDamageDraw(state, action, frame);
       case "on_play_damage":
@@ -36,6 +47,15 @@ export function advanceExecution(
 
   advanceExecutionStack(state, {
     ready(frame) {
+      if (frame.kind === "run_start_damage") {
+        if (frame.step === "finish_damage") return !!frame.result;
+        return (
+          !state.pendingFirstDamageRewards &&
+          !state.pendingTagDamageReactions &&
+          !firstDamageDrawPending(state) &&
+          !state.imminentEvent
+        );
+      }
       if (frame.kind === "first_damage_draw")
         return !firstDamageDrawPending(state);
       if (

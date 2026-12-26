@@ -1,3 +1,4 @@
+import type { CounterType } from "./game-types";
 import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 import type { LegalAction } from "./legal-actions";
 
@@ -38,7 +39,30 @@ export type FirstDamageDrawFrame = {
   drawSequenceId?: number;
 };
 
+export type MarkerResult =
+  | {
+      kind: "suffered" | "prevented" | "ignored" | "deferred";
+      amount: number;
+      cardsTrashed: number;
+    }
+  | { kind: "replaced" };
+
+export type RunStartDamageFrame = {
+  kind: "run_start_damage";
+  runId: RunId;
+  turnSerial: number;
+  damageId: string;
+  sourceDefinitionId: CardDefinitionId;
+  counterType: CounterType;
+  ordinal: number;
+  endSource?: CardDefinitionId;
+} & (
+  | { step: "finish_damage"; result?: MarkerResult }
+  | { step: "continue_effects" }
+);
+
 export type ExecutionFrame =
+  | RunStartDamageFrame
   | OnPlayDamageFrame
   | AccessDamageFrame
   | FirstDamageDrawFrame

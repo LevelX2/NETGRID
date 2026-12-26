@@ -24,6 +24,14 @@ it.each(["decline-install", "install-only", "overload"] as const)(
     expect(state.pendingChoice?.source).toBe(
       "runner.draw_then_optional_grip_install",
     );
+    expect(state.pendingRunnerStartGripInstall).toMatchObject({
+      sourceCardId: source, stage: "installing", turnSerial: state.turnSerial,
+    });
+    expect(state.pendingRunnerDrawInstall).toMatchObject({
+      sourceCardId: source, stage: "choosing", turnSerial: state.turnSerial,
+    });
+    expect(validateGameState(state).errors).toEqual([]);
+    state = JSON.parse(JSON.stringify(state));
     expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
     const credits = state.runner.credits,
       clicks = state.runner.clicks;
@@ -38,6 +46,7 @@ it.each(["decline-install", "install-only", "overload"] as const)(
       choiceId: choice.choiceId,
       selectedOptionIds: mode === "decline-install" ? [] : [option.id],
     });
+    expect(state.pendingRunnerDrawInstall).toBeUndefined();
     if (mode === "decline-install") {
       expect(state.runner.grip).toContain(target);
       expect(state.pendingChoice).toBeUndefined();
@@ -47,6 +56,7 @@ it.each(["decline-install", "install-only", "overload"] as const)(
       expect(state.runner.rig.hardware).toContain(target);
       expect(state.runner.credits).toBe(credits - cost!);
       expect(state.runner.clicks).toBe(clicks);
+      expect(state.pendingRunnerStartGripInstall?.stage).toBe("overload_choosing");
       const overload = state.pendingChoice!;
       expect(overload.source).toBe("runner_start.install_overload");
       state = apply(state, offer(state, "runner", "resolve_choice"), {
@@ -68,6 +78,7 @@ it.each(["decline-install", "install-only", "overload"] as const)(
         expect(state.pendingRunnerStartGripInstall).toBeUndefined();
       }
     }
+    expect(state.pendingRunnerStartGripInstall).toBeUndefined();
     expect(validateGameState(state).ok).toBe(true);
     assertReplay(before, state);
   },

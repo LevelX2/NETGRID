@@ -83,17 +83,32 @@ describe("Wartungsfenster: immediate normal-maintenance followups", () => {
       ice,
       "decline",
     ]);
+    const ordered = [...wear].sort();
+    expect(state.pendingNormalMaintenanceFollowup?.wearSources).toEqual(ordered);
+    expect(state.runnerTurnFlags?.bonusRunPending).not.toBe(true);
     const first = state.pendingChoice!.sourceCardInstanceId!;
+    expect(first).toBe(ordered[0]);
     state = applyChoice(state, "runner", ice);
     expect(state.cardInstances[ice]!.counters?.strain).toBe(2);
     expect(state.runner.heap).toContain(first);
     const second = state.pendingChoice!.sourceCardInstanceId!;
-    expect(second).not.toBe(first);
+    expect(second).toBe(ordered[1]);
+    expect(state.pendingNormalMaintenanceFollowup?.wearSources).toEqual([second]);
+    expect(state.runnerTurnFlags?.bonusRunPending).not.toBe(true);
+    state = JSON.parse(JSON.stringify(state));
     state = applyChoice(state, "runner", "decline");
     expect(state.runner.rig.resources).toContain(second);
     expect(state.runner.heap.filter((id) => wear.includes(id))).toHaveLength(1);
     expect(state.cardInstances[ice]!.counters?.strain).toBe(2);
     expect(state.runnerTurnFlags?.maintenanceBonusRunSource).toBe(694);
+    expect(state.runnerTurnFlags?.bonusRunPending).toBe(true);
+    expect(getLegalActions(state, "runner").some(
+      a => a.type === "start_run" && a.payload?.optionalBonusRun === true,
+    )).toBe(true);
+    expect(state.pendingNormalMaintenanceFollowup).toBeUndefined();
+    const replay = replayEvents(initial, state.eventLog.slice(initial.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
   });
   it("does not trigger either resource when Just a Small Favor restores a card", () => {
     const {

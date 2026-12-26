@@ -6,8 +6,10 @@ Stand: 2026-12-26
 
 ## Aktive Projekte
 
+- [Project Lion 2 – Unterbrochene Spielaktionen zuverlässig fortsetzen](architecture/engine/project-lion-2.md)
+  dokumentiert die lokal integrierte Markerfolge beim Run-Beginn und die Teilabnahme LION-18a.
 - [Project Lion – Kapselung und Ausführungsstapel der Engine](architecture/engine/project-lion.md)
-  führt die Aufgaben, den Arbeitsstand und die Nachweise für beide Projektteile.
+  dokumentiert die abgeschlossenen Schritte bis LION-11 und ihre Abnahme.
 - [Projekt Meister – Bessere Entscheidungen für die Corp-KI](architecture/ai/projekt-meister.md)
   legt die Schritte und Abnahmekriterien für Diagnose, Planwahl und Spielstärkenvergleich fest.
 
