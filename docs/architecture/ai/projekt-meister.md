@@ -40,8 +40,10 @@ verdrängte keiner nachweislich einen ausführbaren Agendaeinbau.
 Die [Einzelheiten zu B1](#befund-auf-den-entwicklungsstarts) begründen
 noch keine Änderung der Gewichte.
 
-Für [B2](#b2--oldboy-und-maestro-h-vergleichen) ist der Messplan für
-80 neue Starts festgelegt. Die Bindung gemischter Zahlungen bleibt bei A8.
+**[B2](#befund-der-80-starts) hat alle 80 Starts durchlaufen.** 54 Paare
+sind vollständig. Die Ausfälle betreffen überwiegend die Diagnose von
+Maestro H. Vor einer strategischen Änderung die drei Diagnosefehler
+klären. Die Bindung gemischter Zahlungen bleibt bei A8.
 
 Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
 ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
@@ -52,7 +54,7 @@ verpasster Gelegenheiten.
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
 | [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2 bis A5 abgeschlossen |
-| [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 abgeschlossen, B2 mit 80 gepaarten Starts beauftragt |
+| [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 abgeschlossen, B2 ausgewertet, drei Diagnosefehler offen |
 | [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
 | [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
 | [E](#phase-e--lernen) | Der Lernplan prüft den Nutzen einer gelernten Bewertung. | Nach den relevanten Schritten aus C und D |
@@ -502,6 +504,71 @@ Das Ergebnis bestimmt, welcher Versuch aus C und D zuerst sinnvoll ist.
 Bei fehlendem Beleg zunächst die Bewertungsbeiträge und die übrigen
 Module für Virenabwehr, Planung und Ausführung der Bestrafung, Fallen und
 Bluff sowie Zugabschluss untersuchen. Strategische Änderungen warten auf diesen Befund.
+
+#### Befund der 80 Starts
+
+Auf `b72e72d1f7` lieferten 132 von 160 Versuchen ein reguläres Ergebnis
+mit je zwei bestätigten Replays. 54 Paare mit 22.392 Befehlen und
+6.148 Corp-Hauptentscheidungen sind vollständig. 24 einzelne Ergebnisse
+bleiben außerhalb des Vergleichs. Der lokale Bericht mit den sechs
+Fragen, Decktabellen und Gegenproben liegt im Meister-Worktree unter
+`docs/Berichte/Projekt-Meister/Phase-2/B2-20261226/Abnahme.md`.
+
+| Merkmal in den 54 Paaren | Oldboy | Maestro H |
+| --- | ---: | ---: |
+| Siege der Corp | 17 | 16 |
+| Nur mit diesem Verfahren gewonnen | 2 | 1 |
+| Corp-Punkte bei Spielende | 166 | 160 |
+| Gestohlene Punkte | 320 | 335 |
+| Hauptentscheidungen | 3.034 | 3.114 |
+| Median je Entscheidung in ms bei paralleler Messung | 28,6 | 40,4 |
+| Einwand mit bekanntem Risikovergleich und begrenzter Folge ohne ausgewiesene Lücke | 153 | 144 |
+| Ausgeführter P3 ohne Frist bei verbliebenem Einbau | 21 | 21 |
+| Möglicher entgangener Nettoertrag | 51 | 78 |
+| Entscheidungen mit erreichbaren Agendapunkten | 876 | 893 |
+| Zu langsame Agenda in HQ und ohne Veto zugelassener Suchweg | 2 | 2 |
+| Unterlegener finanzierter Ausbau mit späterem Schutzbedarf | 0 | 0 |
+
+**Aussagegrenze.** Bei allen 26 fehlenden Paaren brach die Diagnose von
+Maestro H ab. Bei Oldboy gab es einen Diagnosefehler und eine Partie
+am Aktionslimit. In den vollständigen Paaren gewann nur Oldboy die Starts
+9 und 14, nur Maestro H den Start 58. Die einseitigen Ausfälle verhindern
+ein belastbares Urteil über die Spielstärke.
+
+Bei 214 von 235 beziehungsweise 217 von 238 Kollisionen mit P3 war der
+Einbau bereits ausgeschieden. Von den übrigen je 21 Fällen stammen 14
+beziehungsweise 12 aus der Verteidigung, die anderen aus der Wertung.
+Eine Verdrängung allein durch den Zentralenschutz ist offen. Die
+Einnahmekandidaten häufen sich in nur 13 Starts. Vor einer Entscheidung
+über D2 oder D3 bei einer freien Wahl den ersten Ausschluss isolieren.
+
+**Einzelversuch zur HQ-Sperre.** Beide Treffer je Verfahren stammen aus
+Start 37. In Entscheidung 129 zog die Corp über einen anderen Auftrag.
+In Entscheidung 142 entfiel für die Gegenprobe allein die HQ-Sperre
+über [die vorhandene Suchfunktion](../../../packages/ai/src/corp/hand-management/agenda-search.ts#L65).
+Die 142 früheren Befehle und die KI-Eingabe stimmten überein. Beide
+Verfahren wählten jetzt Ziehen statt eines Credits und spielten danach
+frei weiter. Die Corp verlor jeweils mit 0 zu 8 statt mit 3 zu 10 Punkten.
+Beide Replays bestätigen dieselben 264 Befehle. Die Sperre änderte diese
+Wahl. Ein Vorteil durch D5 ist damit nicht belegt.
+
+**Nächster Schritt vor C oder D.** Die ursprünglichen Ausfälle bleiben
+dem Messstand zugeordnet. Folgende Gegenfälle separat absichern.
+
+1. Bei 23 Ausfällen meldet die [Aufzeichnung](../../../packages/ai/src/simulation/corp-strategy-recorder.ts#L569)
+   eine fehlende ICE-Zielwahl. In Start 4, Befehl 16, bereitet die Vorschau
+   den Versuch vor. Der engere Vergleich hat keinen finanzierten Stopp.
+   Zwischen vorbereitetem Versuch, tatsächlich verglichenen Zielen und
+   verlorenem Nachweis unterscheiden. Echte ICE-Vergleiche auch im
+   [Serienleser](../../../scripts/lib/corp-decision-series.mts#L56) an die Ausführung binden.
+2. In Start 10, Befehle 65 und 79, verweist der Wertungsauftrag auf
+   `r1`, die Hilfskarte soll an ein neues Fort. Bei der
+   [Planbindung](../../../packages/ai/src/simulation/corp-plan-comparison-explanation.ts#L163)
+   beide Orte getrennt belegen. Dieselbe Fehlermeldung trat bei Start 50 auf.
+3. In Start 55, Befehl 101, ergänzt der spezialisierte Plan einen
+   ICE-Einbau neben dem Ziehen. Die [Auftragsprüfung](../../../packages/ai/src/simulation/corp-ice-routes.ts#L106)
+   muss den erhaltenen Schutzauftrag und den hinzugekommenen Vorschlag
+   gemeinsam erklären können. Beide Verfahren fielen in diesem Start aus.
 
 ## Paket 2 · Gemeinsame Berechnungen und Ausführung
 

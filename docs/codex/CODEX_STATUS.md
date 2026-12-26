@@ -378,10 +378,13 @@ bestätigten die Verläufe. Keine belegte P3-Verdrängung und kein
 zugelassener Suchweg nach Aufheben der HQ-Sperre in diesen Partien.
 Für eine Aussage zur Spielstärke reicht die Stichprobe nicht aus.
 
-Für [B2](../architecture/ai/projekt-meister.md#b2--oldboy-und-maestro-h-vergleichen)
-sind 80 neue Starts mit beiden Verfahren beauftragt. Die Messung
-verwendet acht Corp- und vier Runnerlisten auf festem Stand.
-Gemischte Zahlungswege bleiben bei A8.
+[B2](../architecture/ai/projekt-meister.md#befund-der-80-starts) ist auf
+`b72e72d1f7` mit allen 80 neuen Starts gelaufen. In 54 vollständigen Paaren
+gewann die Corp 17-mal mit Oldboy und 16-mal mit Maestro H. Alle 26
+unvollständigen Paare betreffen die Diagnose von H. Vor einer strategischen
+Änderung die drei Diagnosefehler untersuchen. Die isolierte Gegenprobe
+zur HQ-Sperre in Start 37 änderte die Wahl, beide Verfahren verloren
+weiterhin. Gemischte Zahlungswege bleiben bei A8.
 
 ## Lernende Corporation
 
