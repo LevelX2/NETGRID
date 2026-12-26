@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   compareRuns,
   difference,
@@ -410,8 +411,17 @@ test("matches every new shard against a complete unsplit main run and rejects a 
     "Static checks and contracts",
     "Remaining workspace tests",
   ];
+  const workflow = readFileSync(
+    new URL("../.github/workflows/ci.yml", import.meta.url),
+    "utf8",
+  );
+  const checks = Array.from(
+    workflow.matchAll(/^ +- name: (Typecheck \(.+\))\s*$/gm),
+    (m) => m[1],
+  );
+  assert.equal(checks.length, 2);
   const newNames = [
-    "Typecheck",
+    ...checks,
     "Asset checks",
     "Architecture and contracts",
     "Static checks and contracts",
@@ -442,6 +452,33 @@ test("matches every new shard against a complete unsplit main run and rejects a 
     compareRuns(run(2), [run(1)], jobs, logs),
     /packages\/engine \| 0 \| 1 \| 0/,
   );
+  // Compare the matrix against the preceding workflow and its own layout.
+  const current = jobs(3);
+  const singleCheck = [
+    { ...failed(2), name: "Typecheck", conclusion: "success" },
+    ...current.filter(({ name }) => !checks.includes(name)),
+  ];
+  const compare = (...groups) =>
+    compareRuns(
+      run(groups.length),
+      groups.slice(1).map((_, index) => run(index + 1)),
+      (id) => groups[id - 1],
+      logs,
+    );
+  assert.match(compare(singleCheck, current), /Vergleich mit \[Lauf #1/);
+  assert.match(
+    compare(singleCheck, current, current),
+    /Vergleich mit \[Lauf #2/,
+  );
+  assert.throws(() => compare(current, singleCheck), /unvollständig/);
+  for (const missing of checks) {
+    const partial = current.filter(({ name }) => name !== missing);
+    assert.throws(() => compare(singleCheck, partial), /unvollständig/);
+    assert.match(
+      compare(singleCheck, partial, current),
+      /Vergleich mit \[Lauf #1/,
+    );
+  }
   newNames.pop();
   assert.throws(
     () => compareRuns(run(2), [run(1)], jobs, logs),

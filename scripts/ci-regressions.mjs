@@ -282,9 +282,10 @@ class ComparisonUnavailable extends Error {
 
 // The last unsplit main run is still comparable: engine failures used the
 // pnpm package prefix, and the old static job contained all three checks.
+const typechecks = ["Typecheck (AI)", "Typecheck (workspace and E2E)"];
 const splitGroups = [
   "Architecture and contracts",
-  "Typecheck",
+  ...typechecks,
   "Asset checks",
   "Engine tests (shard 1/3)",
   "Engine tests (shard 2/3)",
@@ -346,15 +347,21 @@ export function compareRuns(current, runs, jobsFor, logFor) {
     )
     .sort((a, b) => b.run_number - a.run_number)) {
     const baseline = jobsFor(run.id);
-    const expected =
-      split && !baseline.some((job) => splitGroups.includes(job.name))
-        ? [
-            ...names.filter((name) => !splitGroups.includes(name)),
-            "Web tests",
-            "Server tests",
-            "Static checks and contracts",
-          ]
-        : names;
+    let expected = names;
+    if (split && !baseline.some((job) => splitGroups.includes(job.name))) {
+      expected = [
+        ...names.filter((name) => !splitGroups.includes(name)),
+        "Web tests",
+        "Server tests",
+        "Static checks and contracts",
+      ];
+    } else if (split && baseline.some((job) => job.name === "Typecheck")) {
+      // Only a previous run can have the combined Typecheck job.
+      expected = [
+        ...names.filter((name) => !typechecks.includes(name)),
+        "Typecheck",
+      ];
+    }
     if (!complete(baseline, expected)) continue;
     const previous = collect(baseline);
     if (previous.infrastructure.length || previous.incomplete.length) {

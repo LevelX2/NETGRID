@@ -118,6 +118,23 @@ Singleton-Replay von Last Call at R&D nutzen dieselben Spielaufbauten wie
 die übrigen Fälle der jeweiligen Familie. Seeds, Zuggrenzen und die beiden
 Durchläufe für den Determinismusvergleich bleiben erhalten.
 
+Für die Gewichtung mit mehreren Workern die Vitest-Dateizeiten auswerten.
+Die Abstände zwischen Dateiabschlüssen enthalten dann überlappende Arbeit.
+In [Lauf 435](https://github.com/LevelX2/NETGRID/actions/runs/52006367764)
+entfielen in den erfolgreichen KI-Jobs 2.578 von 5.106 addierten Testsekunden
+auf 186 der 1.796 Dateien unter `src/simulation/`. Die elf längsten Dateien
+beanspruchten davon 1.604 Sekunden. Diese Summen sind keine Laufzeiten der
+parallelen Jobs. Bei der vierten Gruppe den erfolgreichen zweiten Versuch
+und den Timeout des ersten Versuchs getrennt betrachten.
+
+Bei Laufzeitmessungen der [R&D-Express-Tests](../../packages/ai/src/simulation/rd-express.test-support.ts)
+zwischen `assertSimulation` mit Diagnose und direkten Aufrufen von
+`simulateStandardGame` unterscheiden. Die Diagnose kopiert vor jeder
+angeforderten Entscheidung Zustand, Eingabe und Deck, bevor der Test die
+relevanten Daten auswählt. Der lange Vacuum-Link-Fall mit 286 erlaubten
+Aktionen läuft bereits ohne diese Kopien. Für einen Vergleich die Seeds,
+Zuggrenzen und den vollständigen Replay-Nachweis beibehalten.
+
 Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
 4.1.5. Die Werte stammen aus je einem vollständigen Lauf einschließlich
 Vorbereitung. Die Laufzeit hängt auch von der Rechnerlast ab.
@@ -215,9 +232,17 @@ kein Nachweis funktionierender Produktfunktion, auch wenn der Sammelbefehl grün
 
 ### Parallele CI-Prüfungen und Pakettests
 
-Die manuelle CI und die PR-Prüfung führen Typecheck, Bildprüfungen und
-Architektur samt Verträgen parallel aus. Der Sammelcheck `Static checks and contracts`
-verlangt alle drei Ergebnisse. Unabhängige Schritte laufen nach erfolgreicher
+Die manuelle CI und die PR-Prüfung führen zwei Typechecks, Bildprüfungen
+und Architektur samt Verträgen parallel aus. `Static checks and contracts`
+verlangt den Erfolg beider Typecheck-Jobs und der beiden weiteren Gruppen.
+`Typecheck (AI)` prüft ausschließlich `@netgrid/ai` mit dem Heaplimit des
+Pakets. `Typecheck (workspace and E2E)` prüft die übrigen Pakete einschließlich
+`next typegen` im Webpaket und anschließend separat `typecheck:e2e`. Der
+Filter schließt auch `netgrid-app` aus, damit der Root-Befehl die Workspace-Prüfung
+nicht nochmals startet. Der lokale Aufruf `corepack pnpm typecheck` bleibt
+unverändert.
+
+Unabhängige Schritte laufen nach erfolgreicher
 Installation auch bei vorherigen Fehlern weiter, sofern der Lauf nicht abgebrochen
 wurde. Der Nachtlauf verwendet dieselben Prüfgruppen ohne Regressionsvergleich
 und Paketbau. Mit `additional_only` laufen nur seine Zusatzprüfungen, Build und
@@ -334,7 +359,9 @@ nach Paket beziehungsweise Prüfgruppe, Dateipfad und vollständigem Testnamen
 zu. Erst danach bündelt die Anzeige Sprachvarianten derselben Kategorie
 und nennt die tatsächlich betroffenen Sprachkombinationen. Die Nummer eines
 Shards gehört nicht zur Identität. Der erste aufgeteilte Lauf kann gegen
-die vorherigen vollständigen Gruppen verglichen werden. Engine-Fehler
+die vorherigen vollständigen Gruppen verglichen werden. Ein einzelner
+`Typecheck` ist nur in einem früheren Lauf als Vergleichsbasis zulässig.
+Bei der neuen Matrix müssen beide Ergebnisse vorliegen. Engine-Fehler
 behalten dabei die Paketkennung `packages/engine`. Derselbe Vertrag
 kann in der Root- und der Vertragsprüfung separat auftreten. Die Meldung
 „nicht mehr als Fehler gemeldet“ kann auch eine Umbenennung oder Entfernung
