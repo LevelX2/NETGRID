@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { containsForbiddenSemanticMarker } from "../diagnostics/semantic-redaction";
-import {
-  buildRealEngineDecisionCorpusScenarios,
-  REAL_ENGINE_DECISION_CORPUS_SCENARIO_IDS,
-} from "./real-engine-decision-corpus-fixtures";
+import { REAL_ENGINE_DECISION_CORPUS_SCENARIO_IDS } from "./real-engine-decision-corpus-fixtures";
+import { createCorpusScenarioReader } from "./real-engine-decision-corpus.test-support";
 import { buildRealEngineDecisionCorpus } from "./real-engine-decision-corpus";
 import {
   buildLocalDefaultPilotDryRunReport,
@@ -13,11 +11,11 @@ import {
   type SemanticShadowLeagueReport,
 } from "./semantic-shadow-league";
 
+const corpusScenarios = createCorpusScenarioReader();
+
 describe("SemanticShadowLeague", () => {
   it("aggregates agreement, mistakes, scores and blockers without runtime effect", () => {
-    const samples = buildRealEngineDecisionCorpus(
-      buildRealEngineDecisionCorpusScenarios(),
-    );
+    const samples = buildRealEngineDecisionCorpus(corpusScenarios());
     const report = buildSemanticShadowLeagueReport(samples);
     expect(report.schemaVersion).toBe(SEMANTIC_SHADOW_LEAGUE_SCHEMA_VERSION);
     expect(report.scope).toBe("semantic_shadow_league_report_only");
@@ -249,7 +247,7 @@ describe("SemanticShadowLeague", () => {
 
   it("keeps per-scenario observations stable enough for calibration work", () => {
     const report = buildSemanticShadowLeagueReport(
-      buildRealEngineDecisionCorpus(buildRealEngineDecisionCorpusScenarios()),
+      buildRealEngineDecisionCorpus(corpusScenarios()),
     );
 
     expect(report.scenarios.map((scenario) => scenario.scenarioId)).toEqual(
@@ -366,9 +364,7 @@ describe("SemanticShadowLeague", () => {
   });
 
   it("derives league expectations directly from corpus sample metadata", () => {
-    const samples = buildRealEngineDecisionCorpus(
-      buildRealEngineDecisionCorpusScenarios(),
-    );
+    const samples = buildRealEngineDecisionCorpus(corpusScenarios());
     const expectations =
       playStrengthShadowLeagueExpectationsFromSamples(samples);
 
@@ -396,7 +392,7 @@ describe("SemanticShadowLeague", () => {
 
   it("reports basic setup as a local default dry-run candidate without runtime effect", () => {
     const report = buildSemanticShadowLeagueReport(
-      buildRealEngineDecisionCorpus(buildRealEngineDecisionCorpusScenarios()),
+      buildRealEngineDecisionCorpus(corpusScenarios()),
     );
 
     const dryRun = buildLocalDefaultPilotDryRunReport(report, "basic_setup");
@@ -427,7 +423,7 @@ describe("SemanticShadowLeague", () => {
 
   it("reports runner safe access dry-run structure metrics", () => {
     const report = buildSemanticShadowLeagueReport(
-      buildRealEngineDecisionCorpus(buildRealEngineDecisionCorpusScenarios()),
+      buildRealEngineDecisionCorpus(corpusScenarios()),
     );
 
     const dryRun = buildLocalDefaultPilotDryRunReport(
@@ -471,7 +467,7 @@ describe("SemanticShadowLeague", () => {
 
   it("keeps corp score window env-gated in the local default dry-run", () => {
     const report = buildSemanticShadowLeagueReport(
-      buildRealEngineDecisionCorpus(buildRealEngineDecisionCorpusScenarios()),
+      buildRealEngineDecisionCorpus(corpusScenarios()),
     );
 
     const dryRun = buildLocalDefaultPilotDryRunReport(

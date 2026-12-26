@@ -170,15 +170,53 @@ Simulation rund 36 bzw. 42 Prozent auf `collectCorpAgendaInstallRiskQuotes`.
 Bei einem Optimierungsversuch müssen die separaten Folgen jeder Aktion,
 die Informationsgrenzen und das vollständige Replay erhalten bleiben.
 
-Bei [Shadow League](../../packages/ai/src/evaluation/semantic-shadow-league.test.ts)
+Eine zweite, lokale Zeitmessung innerhalb der beiden Simulationen am
+26.12.2026 ergab für die Korp-Risikoberechnung 38,3 bzw. 44,4 Prozent der
+Spielzeit. Die folgenden Anteile beziehen sich auf die Risikoberechnung.
+Die Messung erfasste verschachtelte Aufrufe zur Laufzeit, ohne die Fälle zu
+verkürzen. Aktionszahlen (367 und 213), Endzustandshashes und erfolgreiche
+Replays stimmten in beiden Messdurchgängen überein.
+
+| Anteil an der Risikoberechnung        | Superserum | Dr. Dreff |
+| ------------------------------------- | ---------: | --------: |
+| Spielersichten insgesamt              |     51,5 % |    57,1 % |
+| davon Ermittlung der legalen Aktionen |     22,0 % |    30,9 % |
+| davon sichtbare Server                |     15,2 % |    13,8 % |
+| Native Aktionen mit `applyAction`      |     28,4 % |    31,4 % |
+
+Bei 3.290 bzw. 2.462 [Vorschauen](../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+wiederholte sich keine Kombination aus Zustandsobjekt, Aktions-ID und
+Fortsetzungsoption. Erneutes Lesen der bereits bekannten Karten im
+Ausgangszustand kostete jeweils nur 0,7 Prozent der Risikozeit.
+Für einen Optimierungsversuch zuerst die [legalen Aktionen](../../packages/engine/src/game/legal-actions.ts)
+der Zwischenzustände untersuchen. Rund 90 Prozent der Zeit für
+`legalActionsFor` in den Spielersichten entfielen auf Aufrufe außerhalb der
+rekursiven Zugabschlüsse. Die Angebote bestimmen auch Rez-Kosten,
+Zugabschlüsse und Agenda-Folgeaktionen. Beim Vergleich alle Projektionen
+einschließlich unvollständiger Ergebnisse und ihrer Gründe prüfen.
+
+**Gemeinsame Szenarien in den KI-Gruppen 2 und 5**
+
+[Shadow League](../../packages/ai/src/evaluation/semantic-shadow-league.test.ts)
 und [Kalibrierung](../../packages/ai/src/decision/semantic-shadow-calibration.test.ts)
-entsteht derselbe Korpus aus 53 Situationen sechsmal bzw. dreimal.
-Ein lokaler Vergleich mit einem Worker und dem CI-Zeitlimit von 60 Sekunden
-ergab für die zwölf Tests 108,56 Sekunden reine Testzeit. Ein Versuch mit
-einmaligem Aufbau je Datei und Kalibrierungsprofil und einer unabhängigen
-Kopie pro Zugriff benötigte 25,42 Sekunden. Die serialisierten Eingaben
-hatten bei allen neun Zugriffen dieselbe Prüfsumme. Der Versuch änderte
-keine Testdatei. Die Ersparnis verteilt sich in der CI auf vier Worker.
+nutzen dieselben 53 Engine-Situationen sechsmal bzw. dreimal. Bei
+[Entscheidungskorpus](../../packages/ai/src/evaluation/real-engine-decision-corpus.test.ts)
+und [League Delta](../../packages/ai/src/evaluation/semantic-shadow-league-delta.test.ts)
+sind es acht bzw. drei Zugriffe. Der
+[Testhelfer](../../packages/ai/src/evaluation/real-engine-decision-corpus.test-support.ts)
+erstellt die Vorlage einmal je Datei und kopiert bei jedem Zugriff nur Daten.
+Live-Tests mit Engine-Zustand und Rückruffunktionen bauen ihre Szenarien
+weiterhin selbst auf. Bewertungen, Kalibrierung und Berichte laufen für
+jeden Test neu.
+
+Beim lokalen Vergleich mit einem Vitest-Worker am 26.12.2026 sank die reine
+Testzeit der vier Dateien von 206,38 auf 67,49 Sekunden. Bei gemischter
+Reihenfolge (Seed 436) waren es 35,50 Sekunden. Die Rechnerlast schwankte.
+Belastbar sind die vier statt 20 vollständigen Aufbauten und der Abgleich
+der Prüfsummen aller 20 bisherigen Datenabrufe und 20 Auswertungen mit dem
+Ausgangsstand. Zu den 25 bisherigen Tests kommt ein Isolationstest hinzu.
+Die CI verteilt die Dateien auf mehrere Worker. Laufzeitgewichte erst mit
+neuen CI-Messwerten anpassen.
 
 Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
 4.1.5. Die Werte stammen aus je einem vollständigen Lauf einschließlich
