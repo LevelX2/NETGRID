@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../../packages/engine/src/game/state/public-installation";
 import { markupAttributes, markupText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -170,7 +171,19 @@ describe.each(["de", "en", "fr"] as const)(
           if (state === f.paid) {
             expect(event.publicPayload.resolvedEffects?.find(effect => effect.kind === "counter_change")).toMatchObject({
               sourceDefinitionId: 1323,
-              counterMutation: { operation: "remove", counterType: "virus", amount: 2, before: 2, after: 0, scope: { kind: "public_card", side: "runner", cardInstanceId: f.source } }
+              counterMutation: {
+                operation: "remove",
+                counterType: "virus",
+                amount: 2,
+                before: 2,
+                after: 0,
+                scope: {
+                  kind: "public_card",
+                  side: "runner",
+                  cardInstanceId:
+                    viewer === "runner" ? f.source : publicInstallationOf(state, f.source),
+                },
+              },
             });
           } else {
             const bypass = event.publicPayload.resolvedEffects?.find(effect => effect.kind === "bypass_ice");
