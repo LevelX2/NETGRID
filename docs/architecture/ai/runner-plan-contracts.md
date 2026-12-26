@@ -1919,7 +1919,10 @@ Muss die gebundene Run-Konversion zuerst finanziert werden, bleibt ihre
 Speichervorbereitung zurückgestellt, solange ein passender Finanzierungsschritt
 ausführbar ist. Eine eigenständig nutzbare Installation bleibt wählbar.
 Shell Traders ersetzt keine Installation, solange der gebundene, profitable
-Einkommensschritt für genau diese Handkarte ansteht.
+Einkommensschritt für genau diese Handkarte ansteht. Öffnet der Schritt ein
+exklusives Zahlungsfenster, bleiben Bedarf, Einkommensquelle und Zielkarte
+gebunden. Angebote und abgelehnte Suchaktionen der vorherigen Hauptphase
+dürfen dort keine Aktionsklassifikation erzeugen.
 
 Eine installierte Breaker-Rolle kann für einen konkreten Weg unzureichend sein.
 Meldet die aktuelle Runbewertung trotz passender Rolle fehlende Abdeckung,
