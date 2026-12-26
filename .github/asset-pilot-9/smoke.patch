@@ -1,5 +1,5 @@
 diff --git a/scripts/linux/deb/smoke.mjs b/scripts/linux/deb/smoke.mjs
-index 02b13fd615..d3b18d0a54 100644
+index 02b13fd615..f4a111ec8f 100644
 --- a/scripts/linux/deb/smoke.mjs
 +++ b/scripts/linux/deb/smoke.mjs
 @@ -6 +6 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
@@ -12,7 +12,22 @@ index 02b13fd615..d3b18d0a54 100644
 +    env,
 +    stdio: "inherit",
 +  });
-@@ -185,0 +192,22 @@ try {
+@@ -146,4 +152 @@ try {
+-  assert.equal(
+-    account("bootstrap", "", "probe-admin", "Probe Admin").status,
+-    1,
+-  );
++  assert.equal(account("bootstrap", "", "probe-admin", "ProbeAdmin").status, 1);
+@@ -152 +155 @@ try {
+-    account("bootstrap", "zu kurz", "probe-admin", "Probe Admin").status,
++    account("bootstrap", "zu kurz", "probe-admin", "ProbeAdmin").status,
+@@ -157 +160 @@ try {
+-    account("bootstrap", password, "probe-admin", "Probe Admin").status,
++    account("bootstrap", password, "probe-admin", "ProbeAdmin").status,
+@@ -162 +165 @@ try {
+-    account("bootstrap", playerPassword, "second-admin", "Other Admin").status,
++    account("bootstrap", playerPassword, "second-admin", "OtherAdmin").status,
+@@ -185,0 +189,22 @@ try {
 +  const { readLinuxGameBinding } = await import(
 +    pathToFileURL(join(base, "release/update-game-assets.mjs"))
 +  );
@@ -35,3 +50,9 @@ index 02b13fd615..d3b18d0a54 100644
 +  );
 +  console.log("DEB_IMAGE_OK", sample.catalogCardId, sample.sha256);
 +
+@@ -350 +375 @@ http {
+-      displayName: "Probe Spieler",
++      displayName: "ProbeSpieler",
+@@ -401 +426 @@ http {
+-    account("bootstrap", playerPassword, "second-admin", "Other Admin").status,
++    account("bootstrap", playerPassword, "second-admin", "OtherAdmin").status,
