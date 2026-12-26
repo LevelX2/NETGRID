@@ -379,9 +379,27 @@ die am Ende eines Runs verschwindet, steht bis dahin für weitere
 Subroutinen zur Verfügung. Beim nächsten Run ist diese Kopie verbraucht.
 Das gilt auch für eine freiwillig geopferte Stärkeabsenkung. Die Zuordnung
 bleibt lokal auf demselben sichtbaren Brett. Eine erneute Installation
-oder Reparatur eines Breakers ist kein Teil dieser Rechnung.
-Bei einer abweichenden öffentlichen Vorbereitung ohne gebundene
-Verbrauchswege bleibt ein erkannter Breakerverbrauch offen.
+und eine Vorbereitung mit ungesichertem Verbrauch bleiben offen.
+
+Bei Überlastung vergleicht die Schutzbewertung den normalen Durchbruch
+mit der Überlastung derselben Kopie. Eine Brechstange gegen zwei
+Stopp-Subroutinen kostet in der Probe vier Credits im normalen Einsatz
+und drei bei Überlastung. Für zwei Angriffe mit zwei Aktionen braucht
+der Runner sieben Credits. Mit einer weiteren Aktion kann auch eine
+bezahlte Reparatur zwischen die Angriffe passen. Bei vier
+Stopp-Subroutinen sind zweimal sieben Credits und zwei für die
+Reparatur günstiger als zehn für einen normalen ersten Einsatz und
+sieben für die spätere Überlastung. Auch im letzten möglichen Run
+können zwei Mauern nacheinander dieselbe Kopie verlangen. Daher gilt
+die alternative Zahlung bereits in der Einzelrechnung.
+
+Jede überlastete Kopie benötigt vor der nächsten Verwendung wieder
+Wartung. Für eine reine, anfangs aktive Quelle mit gesichertem Preis
+zählen die aufgedruckten Aktionen und Credits. Bei Rabatten, zusätzlichen
+Wirkungen oder einer schon vor dem Fenster überlasteten Quelle kann
+eine neue Auskunft über das reparierte Rig erforderlich sein. In diesen
+Fällen bleibt der mehrfache Zugriff offen. Die Schätzung liefert
+dem Gegner keine zukünftigen Aktionen oder privaten Kartenkennungen.
 
 Die [Proben zu begrenzten Guthaben](../../../packages/ai/src/corp/defense/agenda-access-pools.native.test.ts)
 beginnen mit drei eingeschränkt nutzbaren Credits. Bereits aktiviertes

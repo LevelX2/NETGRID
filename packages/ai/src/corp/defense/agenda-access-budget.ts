@@ -1,6 +1,7 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpAccessPayment } from "../../runtime/corp-score-protection-assessment";
 import {
+  publicBreakerRepair,
   publicDirectCentralRuns,
   publicOffServerTargets,
   readCorpCentralAccessStocks,
@@ -26,6 +27,7 @@ export type AccessAttack = {
   cost: number;
   pointExposure: number;
   consumed: readonly string[];
+  breakerUses?: ReadonlyMap<string, boolean>;
   pay?: CorpAccessPayment;
 };
 
@@ -126,10 +128,12 @@ export function boundAgendaAccess(
   attacks: AccessAttack[],
   clicks: number,
   cash: number,
+  rig: NonNullable<AiDecisionInput["playerView"]["opponent"]["rig"]>,
 ) {
   let maximum = 0;
   let exposure = 0;
   let visited = 0;
+  let missingRepair = false;
   const spent = new Set<number>();
   const unavailable = new Set<string>();
   const ordered = attacks.some((attack) => attack.pay);
@@ -144,12 +148,14 @@ export function boundAgendaAccess(
     points: number,
     conditional: number,
     pools?: ReturnType<CorpAccessPayment>,
+    disabled?: ReadonlySet<string>,
   ): boolean {
     if (++visited > 4096) return false;
     maximum = Math.max(maximum, points);
     exposure = Math.max(exposure, conditional);
     for (let i = index; i < attacks.length; i++) {
-      const { route, cost, pointExposure, consumed, pay } = attacks[i]!;
+      const { route, cost, pointExposure, consumed, pay, breakerUses } =
+        attacks[i]!;
       const { access, overload, cumulative } = route;
       if (route.clicks > slots || cost > credits) continue;
       if (consumed.some((id) => unavailable.has(id))) continue;
@@ -175,7 +181,27 @@ export function boundAgendaAccess(
         expected === previous.exposure
       )
         continue;
-      const paid = pay?.(credits - cost, pools);
+      let remaining = slots - route.clicks;
+      let cashLeft = credits - cost;
+      let after = disabled;
+      if (breakerUses) {
+        const next = new Set(disabled);
+        for (const [source, overloads] of breakerUses) {
+          if (next.delete(source)) {
+            const repair = publicBreakerRepair(rig, source);
+            if (!repair) {
+              missingRepair = true;
+              return false;
+            }
+            remaining -= repair.clicks;
+            cashLeft -= repair.credits;
+          }
+          if (overloads) next.add(source);
+        }
+        if (remaining < 0 || cashLeft < 0) continue;
+        after = next;
+      }
+      const paid = pay?.(cashLeft, pools);
       if (pay && !paid) continue;
       piles.set(access, { count, maximum: gain, exposure: expected });
       const firstUse = overload && !spent.has(overload.slot);
@@ -189,11 +215,12 @@ export function boundAgendaAccess(
             : cumulative
               ? i
               : i + 1,
-          slots - route.clicks,
-          paid ? paid.traceEligibleCredits : credits - cost,
+          remaining,
+          paid ? paid.traceEligibleCredits : cashLeft,
           points + (gain - (previous?.maximum ?? 0)),
           conditional + (expected - (previous?.exposure ?? 0)),
           paid ?? pools,
+          after,
         )
       )
         return false;
@@ -204,6 +231,7 @@ export function boundAgendaAccess(
     }
     return true;
   }
-  if (!visit(0, clicks, cash, 0, 0)) return;
+  if (!visit(0, clicks, cash, 0, 0))
+    return missingRepair ? { reason: "cross_run_breaker_repair" } : undefined;
   return { maximum, exposure };
 }

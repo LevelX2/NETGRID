@@ -28,6 +28,7 @@ import {
   type ExactProbability,
 } from "../../runtime/corp-score-protection-assessment";
 import {
+  corpPlainMaintenancePrice,
   corpPublicDirectCentralRunProfiles,
   corpPublicFixedOffServerRunProfiles,
 } from "../../runtime/corp-canonical-card-facts";
@@ -214,6 +215,12 @@ function needsMaintenanceQuote(rig: PublicRig) {
       !!engine?.maintenanceEntryCreditReward
     );
   });
+}
+
+export function publicBreakerRepair(rig: PublicRig, source: string) {
+  const card = rig.find((c) => c.instanceId === source);
+  if (!card || !ready(card) || needsMaintenanceQuote(rig)) return;
+  return corpPlainMaintenancePrice(card.definitionId, "icebreakerAbilities");
 }
 
 // Bind one use across both central targets to a public rig position.
