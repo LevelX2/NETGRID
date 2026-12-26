@@ -1349,8 +1349,13 @@ node --test scripts/linux/deb/setup.test.mjs
 node scripts/linux/deb/smoke.mjs ./deb-output/netgrid-server_<Version>_amd64.deb /pfad/zum/isolierten/nginx
 ```
 
-Der Smoke entpackt das wirkliche `.deb`, verwendet Node aus dessen
-Payload und startet eigene Prozesse mit synthetischen Testdaten auf
+Der Smoke entpackt das wirkliche `.deb` und verwendet das darin enthaltene
+Node. Vor Kontoanlage und Dienststart bereitet er die gebundene Bildauswahl
+mit `runtime.mjs prepare-images` in einem neuen temporären Speicher vor.
+Dafür benötigt er anonymen Zugriff auf das Spielbildarchiv und Platz für
+Archiv, Speicher, Verbraucherauswahl und geprüfte Laufzeitkopie. Der
+Webtest vergleicht eine deutsche Vollkarte per HTTP mit dem gebundenen
+SHA-256 und der Bytezahl. Er startet eigene Prozesse mit Testdaten auf
 freien Loopback-Ports. Mit separatem nginx prüft er zusätzlich TLS,
 Zugriffsschutz und WebSocket; sonst meldet er die fehlende Proxyprüfung.
 Er installiert keine Hostpakete, verändert keine Hostdienste und

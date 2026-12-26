@@ -3,7 +3,7 @@
  * host configuration. Optional nginx is an extracted local test binary. */
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { request } from "node:https";
@@ -114,6 +114,12 @@ try {
     NETGRID_SERVER_PORT: String(settings.server),
   };
   execFileSync(node, [runtime, "check"], { env });
+  // An extracted DEB has no running setup wizard. Prepare the real indexed
+  // selection as this unprivileged user before creating accounts or services.
+  execFileSync(node, [runtime, "prepare-images", join(temp, "asset-cache")], {
+    env,
+    stdio: "inherit",
+  });
   for (const role of ["server", "web"]) {
     const unit = await readFile(
       join(
@@ -182,6 +188,28 @@ try {
       ).ok,
     "web did not start",
   );
+
+  const { readLinuxGameBinding } = await import(
+    pathToFileURL(join(base, "release/update-game-assets.mjs"))
+  );
+  const { bindings } = readLinuxGameBinding(join(base, "release"));
+  const sample = bindings.find((row) =>
+    row.logicalPath.startsWith("de/rendered/full/"),
+  );
+  assert.ok(sample);
+  const image = await fetch(
+    `http://${host}:${settings.web}/api/card-images/${sample.catalogCardId}?source=netgrid&skin=de`,
+    { signal: AbortSignal.timeout(10000) },
+  );
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get("content-type"), "image/webp");
+  const content = Buffer.from(await image.arrayBuffer());
+  assert.equal(content.length, sample.byteSize);
+  assert.equal(
+    createHash("sha256").update(content).digest("hex"),
+    sample.sha256,
+  );
+  console.log("DEB_IMAGE_OK", sample.catalogCardId, sample.sha256);
 
   let transport;
   if (nginxFile) {
