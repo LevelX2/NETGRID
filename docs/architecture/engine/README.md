@@ -247,6 +247,27 @@ die für die Quote relevanten Felder. So kopiert die ICE-Installationsvorschau
 die betroffene Hand, Fortposition und Karte. Das Journal und der Zufallsverlauf
 werden dabei nur gelesen.
 
+Für die [Aktionskopie](../../../packages/engine/src/game/apply-action-state.ts)
+besteht der Kernzustand aus einfachen Objekten, Arrays und Einzelwerten.
+Eine Zuordnung von Original zu Kopie gilt jeweils nur für eine Aktion.
+Mehrere Verweise auf dasselbe Objekt bleiben innerhalb einer Kopie verbunden.
+Geschwisterzweige erhalten voneinander unabhängige Daten. Der
+[Hashpfad](../../../packages/engine/src/state-hash.ts) sortiert weiterhin
+alle Objektschlüssel und behält die Reihenfolge der Arrays bei. Zeichenketten
+mit Steuerzeichen, Anführungszeichen, Backslashes oder UTF-16-Surrogaten
+durchlaufen den JSON-Encoder. Den kanonischen Text einschließlich optionaler
+Felder prüft der [Vergleichstest](../../../packages/engine/src/state-hash.test.ts).
+
+Bei einer [ICE-Installation](../../../packages/engine/src/game/view/corp-ice-placement-run-projection.ts)
+verwenden die Vorschau des Forts und die Rez-Varianten der neuen ICE
+dieselbe geprüfte Position und dieselbe Installationszahlung. Jede Variante
+berechnet ihre eigenen Folgen. Nur für die soeben gerezzte ICE liegt die
+Run-Vorschau im Ergebnis des jeweiligen Zweigs bereits vor. Andere Schichten
+können von dieser ICE abhängen und werden nach dem Rez neu berechnet.
+Eine andere Aktion, Position oder Auswahl erzeugt eine neue Vorschau.
+Die Abwehrmöglichkeiten einer Begegnung werden ausschließlich für die
+gerade angetroffene ICE ermittelt, auch bei einer noch offenen Auswahl.
+
 Die Hauptphasen binden den jeweiligen Spielzustand an typisierte Dienste aus
 der Runtime-Komposition. Die LegalAction-Generatoren verwenden dieselbe
 Dienstkonfiguration für aufeinanderfolgende Abfragen. Innerhalb einer

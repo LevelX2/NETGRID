@@ -412,6 +412,38 @@ describe("Corp post-install whole-fort run quote", () => {
     expect(state).toEqual(original);
   });
 
+  it("binds both install previews to the current counters even at the same state version", () => {
+    const state = fixture();
+    const source = moveCorpCardToHq(state, WALL);
+    const before = installAction(state, source);
+    expect(fortQuote(before).complete).toBe(true);
+    state.purgeableRunnerVirusCounters = { corp: { doom: 1 } };
+    const blocked = installAction(state, source);
+    expect(blocked.actionId).toBe(before.actionId);
+    for (const key of [
+      "postInstallFortRunQuoteJson",
+      "postInstallSourceRezBranchesQuoteJson",
+    ]) {
+      expect(JSON.parse(blocked.payload![key] as string)).toMatchObject({
+        complete: false,
+        reason: "install_trigger_projection_required",
+        unavailableIceId: source,
+      });
+    }
+    // A zero counter no longer triggers installation, but its pool still
+    // prevents certification of joint rez until the pool itself is gone.
+    state.purgeableRunnerVirusCounters = { corp: { doom: 0 } };
+    expect(fortQuote(installAction(state, source))).toMatchObject({
+      complete: true,
+      rezComposition: {
+        status: "not_certified",
+        reason: "unmodeled_state_dependency",
+      },
+    });
+    delete state.purgeableRunnerVirusCounters;
+    expect(installAction(state, source).payload).toEqual(before.payload);
+  });
+
   it("refuses stale, wrong-side and source-drift action bindings", () => {
     const state = fixture();
     const source = moveCorpCardToHq(state, WALL);

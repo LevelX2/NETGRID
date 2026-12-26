@@ -268,9 +268,44 @@ export function offersFor(state: GameState, side: Side) {
   // The AI omits presentation details. Every retained event fact must also
   // belong to the controller's public chronicle.
   expect(web.publicEvents).toMatchObject(ai.playerView.publicEvents);
+  // A personal hold can add a separate confirmation at Runner turn end.
+  // Compare the AI with the Engine offer for an automatic seat. Keep the
+  // original held offer for the human and the scripted player below.
+  let reference = knowledge(web, view);
+  if (
+    side === "runner" &&
+    state.reinforcedWindowHold?.runner &&
+    view.timingPoint === "runner_action.main"
+  ) {
+    const { reinforcedWindowHold: _hold, ...automatic } = state;
+    const automaticView = getPlayerView(automatic, side);
+    const automaticOffer = knowledge(
+      buildMatchPlayerOffer(automaticView),
+      automaticView,
+    );
+    // The extra stop may change only the rule action's transition payload.
+    // Keep card actions, action count, costs and all other facts in the comparison.
+    expect(reference).toEqual({
+      ...automaticOffer,
+      actions: automaticOffer.actions.map((action) =>
+        action.type === "end_turn" &&
+        action.source === "game_rule" &&
+        !state.runnerTurnFlags?.runnerEndTurnCommitted
+          ? {
+              ...action,
+              payload: {
+                ...action.payload,
+                runnerEndTurnActionsForgone: state.runner.clicks,
+              },
+            }
+          : action,
+      ),
+    });
+    reference = automaticOffer;
+  }
   expect(
     knowledge(buildMatchPlayerOffer(ai.playerView), ai.playerView),
-  ).toEqual(knowledge(web, view));
+  ).toEqual(reference);
   expect(ai.legalActions).toEqual(ai.playerView.legalActions);
   return { view, web, ai };
 }

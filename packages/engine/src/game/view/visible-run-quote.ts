@@ -148,13 +148,12 @@ export function visibleEffectiveIceRunQuote(
       endingFaceCount: paidRoll.runEndingResults.length,
     });
   const conditionalStrength = conditionalIcebreakerStrengthQuote(state, iceId);
+  const preparedIceEncounter = preparedIceEncounterQuote(state, iceId);
 
   return {
     iceInstanceId: visibleIce.instanceId,
     iceDefinitionId: definitionId,
-    ...(preparedIceEncounterQuote(state, iceId)
-      ? { preparedIceEncounter: preparedIceEncounterQuote(state, iceId)! }
-      : {}),
+    ...(preparedIceEncounter ? { preparedIceEncounter } : {}),
     ...(snapshot
       ? {
           installedCardEncounter: {

@@ -152,6 +152,100 @@ Die bisherige Grenze von 120 Sekunden wurde im ersten Versuch von Lauf 435
 mit 128,7 Sekunden überschritten. Der Funktionstest hat jetzt 240 Sekunden
 Zeit. Die Dateizeit für die Verteilung stammt aus den erfolgreichen Versuchen.
 
+**Langsame KI-Gruppen untersuchen**
+
+Bei einem langsamen Shard zuerst dieselben Dateien bei gleicher Isolation
+über mehrere Läufe vergleichen. In [Lauf 436](https://github.com/LevelX2/NETGRID/actions/runs/52012026328)
+waren in Gruppe 2 auch außerhalb der Simulationen 95 von 123 vergleichbaren
+Dateien langsamer als in Lauf 435 (Messbasis ab 500 ms, gleiches Vitest-Projekt).
+Der Median der Zeitverhältnisse lag bei 1,27. Alle fünf Gruppen hatten vier Worker.
+Die Dateiverteilung und das Ausführungstempo getrennt bewerten.
+
+Für Superserum (`rd-express-corp-panel-10`) und die Dr.-Dreff-Entscheidung
+bei R&D Express auch die Eingabeaufbereitung profilieren.
+`diagnosticDecisionTime` beginnt erst nach `buildAiDecisionInput`.
+In den beiden lokalen CPU-Profilen entfielen rund 56 bzw. 59 Prozent der
+Stichproben auf die Eingabeaufbereitung, davon bezogen auf die gesamte
+Simulation rund 36 bzw. 42 Prozent auf `collectCorpAgendaInstallRiskQuotes`.
+Bei einem Optimierungsversuch müssen die separaten Folgen jeder Aktion,
+die Informationsgrenzen und das vollständige Replay erhalten bleiben.
+
+Eine zweite, lokale Zeitmessung innerhalb der beiden Simulationen am
+26.12.2026 ergab für die Korp-Risikoberechnung 38,3 bzw. 44,4 Prozent der
+Spielzeit. Die folgenden Anteile beziehen sich auf die Risikoberechnung.
+Die Messung erfasste verschachtelte Aufrufe zur Laufzeit, ohne die Fälle zu
+verkürzen. Aktionszahlen (367 und 213), Endzustandshashes und erfolgreiche
+Replays stimmten in beiden Messdurchgängen überein.
+
+| Anteil an der Risikoberechnung        | Superserum | Dr. Dreff |
+| ------------------------------------- | ---------: | --------: |
+| Spielersichten insgesamt              |     51,5 % |    57,1 % |
+| davon Ermittlung der legalen Aktionen |     22,0 % |    30,9 % |
+| davon sichtbare Server                |     15,2 % |    13,8 % |
+| Native Aktionen mit `applyAction`      |     28,4 % |    31,4 % |
+
+Bei 3.290 bzw. 2.462 [Vorschauen](../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+wiederholte sich keine Kombination aus Zustandsobjekt, Aktions-ID und
+Fortsetzungsoption. Erneutes Lesen der bereits bekannten Karten im
+Ausgangszustand kostete jeweils nur 0,7 Prozent der Risikozeit.
+Rund 90 Prozent der Zeit für `legalActionsFor` in den Spielersichten
+entfielen auf Aufrufe außerhalb der rekursiven Zugabschlüsse. Die Angebote
+bestimmen auch Rez-Kosten, Zugabschlüsse und Agenda-Folgeaktionen.
+
+**Lokaler Vergleich der Korp-Vorschauen**
+
+Für den Vergleich mit `16871dbd7f` liefen beide Referenzpartien je Fassung
+nacheinander mit einem Vitest-Worker unter Windows und Node 24.22.3.
+Die Messung umfasst die Simulation mit Replay und Prüfsummen, ohne Importe.
+Die Zeiten innerhalb der Risikoermittlung zeigen Teilmessungen. Die
+[Engine-Dokumentation](engine/README.md#aufwand-je-aktion) beschreibt die
+gemeinsame ICE-Vorschau, die Aktionskopien und das Hashverfahren.
+
+| Gemessene Zeit für beide Partien       | Vorher   | Nachher  |
+| -------------------------------------- | -------: | -------: |
+| Simulationen insgesamt                  | 114,94 s | 106,42 s |
+| Korp-Risikoberechnung                   |  45,64 s |  38,46 s |
+| Legale Aktionen in den Spielersichten   |  11,84 s |   9,22 s |
+| Sichtbare Server in den Spielersichten  |   6,90 s |   6,67 s |
+| Kopieren der Aktionszustände            |   3,73 s |   1,40 s |
+| Berechnen der Zustandshashes            |   4,18 s |   3,35 s |
+
+Die CPU-Zeit des ausführenden Threads sank von 112,31 auf 103,94 Sekunden.
+Je Fassung liegt eine serielle Messung vor. Besonders bei den sichtbaren
+Servern ist der Zeitunterschied klein. Die Werte hängen von der Rechnerlast
+ab und erlauben keine direkte Hochrechnung auf eine CI-Gruppe.
+
+Bei Änderungen erneut die vollständigen serialisierten KI-Eingaben und
+Entscheidungen sowie Rückgaben der Risikoermittlung vergleichen. Im Vergleich
+waren alle 580 je Kategorie identisch, einschließlich unvollständiger
+Vorschauen und ihrer Gründe. Die 5.752 Vorschauen umfassten 2.069 erste
+Aktionen, 2.713 Zugabschlüsse und 970 Folgeaktionen. Auch die Prüfsummen
+der 6.955 erfassten `applyAction`-Ergebnisse (Zustandshash und Ereignis
+bei Erfolg oder Fehler bei Ablehnung) und beide Replays stimmten überein.
+
+**Gemeinsame Szenarien in den KI-Gruppen 2 und 5**
+
+[Shadow League](../../packages/ai/src/evaluation/semantic-shadow-league.test.ts)
+und [Kalibrierung](../../packages/ai/src/decision/semantic-shadow-calibration.test.ts)
+nutzen dieselben 53 Engine-Situationen sechsmal bzw. dreimal. Bei
+[Entscheidungskorpus](../../packages/ai/src/evaluation/real-engine-decision-corpus.test.ts)
+und [League Delta](../../packages/ai/src/evaluation/semantic-shadow-league-delta.test.ts)
+sind es acht bzw. drei Zugriffe. Der
+[Testhelfer](../../packages/ai/src/evaluation/real-engine-decision-corpus.test-support.ts)
+erstellt die Vorlage einmal je Datei und kopiert bei jedem Zugriff nur Daten.
+Live-Tests mit Engine-Zustand und Rückruffunktionen bauen ihre Szenarien
+weiterhin selbst auf. Bewertungen, Kalibrierung und Berichte laufen für
+jeden Test neu.
+
+Beim lokalen Vergleich mit einem Vitest-Worker am 26.12.2026 sank die reine
+Testzeit der vier Dateien von 206,38 auf 67,49 Sekunden. Bei gemischter
+Reihenfolge (Seed 436) waren es 35,50 Sekunden. Die Rechnerlast schwankte.
+Belastbar sind die vier statt 20 vollständigen Aufbauten und der Abgleich
+der Prüfsummen aller 20 bisherigen Datenabrufe und 20 Auswertungen mit dem
+Ausgangsstand. Zu den 25 bisherigen Tests kommt ein Isolationstest hinzu.
+Die CI verteilt die Dateien auf mehrere Worker. Laufzeitgewichte erst mit
+neuen CI-Messwerten anpassen.
+
 Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
 4.1.5. Die Werte stammen aus je einem vollständigen Lauf einschließlich
 Vorbereitung. Die Laufzeit hängt auch von der Rechnerlast ab.

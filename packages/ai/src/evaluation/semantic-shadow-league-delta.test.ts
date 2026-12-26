@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { containsForbiddenSemanticMarker } from "../diagnostics/semantic-redaction";
 import { buildRealEngineDecisionCorpus } from "./real-engine-decision-corpus";
-import { buildRealEngineDecisionCorpusScenarios } from "./real-engine-decision-corpus-fixtures";
+import { createCorpusScenarioReader } from "./real-engine-decision-corpus.test-support";
 import {
   buildSemanticShadowLeagueDeltaReport,
   SEMANTIC_SHADOW_LEAGUE_DELTA_SCHEMA_VERSION,
@@ -10,6 +10,8 @@ import {
   buildSemanticShadowLeagueReport,
   type SemanticShadowLeagueReport,
 } from "./semantic-shadow-league";
+
+const corpusScenarios = createCorpusScenarioReader();
 
 describe("SemanticShadowLeagueDelta", () => {
   it("compares shadow league baseline and current reports without runtime effect", () => {
@@ -211,7 +213,7 @@ describe("SemanticShadowLeagueDelta", () => {
 
 function realShadowLeagueReport(): SemanticShadowLeagueReport {
   return buildSemanticShadowLeagueReport(
-    buildRealEngineDecisionCorpus(buildRealEngineDecisionCorpusScenarios()),
+    buildRealEngineDecisionCorpus(corpusScenarios()),
   );
 }
 

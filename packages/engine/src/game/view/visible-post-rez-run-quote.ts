@@ -50,6 +50,12 @@ export type CorpIceInstallChoicePlacement = Omit<
   "projection"
 >;
 
+const installVirusKinds = new Set<string>(
+  CARD_IMPLEMENTATIONS.flatMap(({ virusCounter }) =>
+    virusCounter?.onCorpInstall ? [virusCounter.counterKind] : [],
+  ),
+);
+
 const gainOnRezFields = {
   kind: true,
   recipient: true,
@@ -797,12 +803,34 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
   action: LegalAction,
   choicePlacement?: CorpIceInstallChoicePlacement,
 ): VisibleCorpIcePostInstallSourceRezBranchesQuote | undefined {
+  return projectIcePlacementRunQuotes(state, action, choicePlacement)?.branches;
+}
+
+type InstallContext = NonNullable<
+  ReturnType<typeof postInstallFortProjectionContext>
+>;
+
+/** One bound placement owns both proofs. Never accept a caller-supplied fort
+ * or reuse its board for another target, payment, index or choice. */
+export function projectIcePlacementRunQuotes(
+  state: GameState,
+  action: LegalAction,
+  choicePlacement?: CorpIceInstallChoicePlacement,
+) {
   const context = postInstallFortProjectionContext(
     state,
     action,
     choicePlacement,
   );
   if (!context) return undefined;
+  const fort = projectInstalledFort(state, context);
+  return { fort, branches: projectSourceBranches(context, fort) };
+}
+
+function projectSourceBranches(
+  context: InstallContext,
+  fort: VisibleCorpIcePostInstallFortRunQuote,
+): VisibleCorpIcePostInstallSourceRezBranchesQuote {
   const fortBinding = context.binding;
   const binding = {
     ...fortBinding,
@@ -820,28 +848,15 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
     reason,
     unavailableIceId,
   });
-  // Before the fort producer, cost evaluation or any hypothetical mechanics:
-  // concealed installed Runner identities cannot influence private future facts.
-  if (hasUnprovenInstalledRunnerVisibility(state))
-    return incomplete("hidden_background_source", null);
-  const fort = visibleCorpIcePostInstallFortRunQuote(
-    state,
-    action,
-    choicePlacement,
-  );
-  if (!fort) return undefined;
+  // The fort checks concealed background sources before any run mechanics.
   if (
     !fort.complete &&
     (fort.reason !== "variable_rez_choice_required" ||
       fort.unavailableIceId !== fort.cardId)
   )
     return incomplete(fort.reason, fort.unavailableIceId);
+  // Both admitted outcomes have already paid the exact installation cost.
   const projected = context.projected;
-  const installCredits = context.installCredits;
-  projected.corp = {
-    ...projected.corp,
-    credits: state.corp.credits - installCredits,
-  };
   const preserveUnrezzedSiblings =
     fort.complete && fort.rezComposition.status === "not_certified";
   const installedIce: Extract<
@@ -1005,7 +1020,10 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
       }
       if (!instance.rezzed)
         return incomplete("effective_run_projection_unavailable", id);
-      const effectiveRunQuote = visibleEffectiveIceRunQuote(after, id, card);
+      const effectiveRunQuote =
+        id === fort.cardId
+          ? sourceProjection.quote.effectiveRunQuote
+          : visibleEffectiveIceRunQuote(after, id, card);
       if (!card.known || card.type !== "ice" || !effectiveRunQuote)
         return incomplete("effective_run_projection_unavailable", id);
       ice.push({
@@ -1159,6 +1177,13 @@ export function visibleCorpIcePostInstallFortRunQuote(
     choicePlacement,
   );
   if (!context) return undefined;
+  return projectInstalledFort(state, context);
+}
+
+function projectInstalledFort(
+  state: GameState,
+  context: InstallContext,
+): VisibleCorpIcePostInstallFortRunQuote {
   const { projected, server, binding } = context;
   const iceId = binding.cardId;
   const source = projected.cardInstances[iceId]!;
@@ -1187,16 +1212,12 @@ export function visibleCorpIcePostInstallFortRunQuote(
       ?.on_install?.length
   )
     return incomplete("on_install_lifecycle_projection_required", iceId);
+  const counters = state.purgeableRunnerVirusCounters?.corp;
   if (
-    CARD_IMPLEMENTATIONS.some((implementation) => {
-      const virus = implementation.virusCounter;
-      return (
-        virus?.onCorpInstall &&
-        Object.entries(state.purgeableRunnerVirusCounters?.corp ?? {}).some(
-          ([kind, amount]) => kind === virus.counterKind && amount > 0,
-        )
-      );
-    })
+    counters &&
+    Object.entries(counters).some(
+      ([kind, amount]) => amount > 0 && installVirusKinds.has(kind),
+    )
   )
     return incomplete("install_trigger_projection_required", iceId);
   const installCredits = context.installCredits;

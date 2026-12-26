@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { containsForbiddenSemanticMarker } from "../diagnostics/semantic-redaction";
-import { buildRealEngineDecisionCorpusScenarios } from "../evaluation/real-engine-decision-corpus-fixtures";
+import { createCorpusScenarioReader } from "../evaluation/real-engine-decision-corpus.test-support";
 import { buildRealEngineDecisionCorpus } from "../evaluation/real-engine-decision-corpus";
 import {
   SEMANTIC_SHADOW_CALIBRATION_PROFILE_ENV,
@@ -11,6 +11,8 @@ import {
   semanticShadowCalibrationProfileFromEnv,
 } from "./semantic-shadow-calibration";
 import { buildSemanticShadowDecision } from "./semantic-shadow-decision";
+
+const corpusScenarios = createCorpusScenarioReader();
 
 describe("SemanticShadowCalibration", () => {
   const originalCalibration =
@@ -85,9 +87,7 @@ describe("SemanticShadowCalibration", () => {
 
   it("keeps baseline_v1 score-compatible with the current default shadow scorer", () => {
     delete process.env[SEMANTIC_SHADOW_CALIBRATION_PROFILE_ENV];
-    const samples = buildRealEngineDecisionCorpus(
-      buildRealEngineDecisionCorpusScenarios(),
-    );
+    const samples = buildRealEngineDecisionCorpus(corpusScenarios());
 
     for (const sample of samples) {
       const current = buildSemanticShadowDecision(sample.frame);
@@ -105,9 +105,7 @@ describe("SemanticShadowCalibration", () => {
   });
 
   it("keeps shadow_calibrated_v1 diagnostic-only and legal-action bounded", () => {
-    const samples = buildRealEngineDecisionCorpus(
-      buildRealEngineDecisionCorpusScenarios(),
-    );
+    const samples = buildRealEngineDecisionCorpus(corpusScenarios());
     const changedScoreSamples = samples.filter((sample) => {
       const baseline = buildSemanticShadowDecision(sample.frame, {
         calibrationProfile: SEMANTIC_SHADOW_BASELINE_V1,
@@ -157,9 +155,7 @@ describe("SemanticShadowCalibration", () => {
       "baseline_v1",
     );
 
-    const [sample] = buildRealEngineDecisionCorpus(
-      buildRealEngineDecisionCorpusScenarios(),
-    );
+    const [sample] = buildRealEngineDecisionCorpus(corpusScenarios());
     if (!sample) throw new Error("Missing calibration sample");
 
     const defaultTrace = buildSemanticShadowDecision(sample.frame);

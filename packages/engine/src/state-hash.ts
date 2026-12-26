@@ -142,15 +142,25 @@ function canonicalTraceForHash(
   };
 }
 
+// No escaping is needed for ordinary keys and instance IDs. Let the native
+// encoder handle controls, quotes, backslashes and all UTF-16 surrogates.
+function quoteString(value: string): string {
+  return /["\\\x00-\x1f\ud800-\udfff]/.test(value)
+    ? JSON.stringify(value)
+    : '"' + value + '"';
+}
+
 export function stableStringifyForHash(value: unknown): string {
+  if (typeof value === "string") return quoteString(value);
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value))
-    return `[${value.map(stableStringifyForHash).join(",")}]`;
+    return "[" + value.map(stableStringifyForHash).join(",") + "]";
   const record = value as Record<string, unknown>;
-  return `{${Object.keys(record)
-    .sort()
-    .map(
-      (key) => `${JSON.stringify(key)}:${stableStringifyForHash(record[key])}`,
-    )
-    .join(",")}}`;
+  let result = "{";
+  for (const key of Object.keys(record).sort()) {
+    if (result.length > 1) result += ",";
+    result += quoteString(key) + ":" + stableStringifyForHash(record[key]);
+  }
+  return result + "}";
 }
