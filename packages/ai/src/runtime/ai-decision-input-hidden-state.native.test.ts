@@ -19,6 +19,8 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
+import { loanSetup } from "../../../../tests/project-lion/loan-fixture";
+import { nativeInput } from "../../../../tests/maintenance-window/final-support/fixture";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import {
   exportAiRuntimeCheckpoint,
@@ -205,4 +207,52 @@ it("keeps personal human window holds out of AI facts and simulation quotes", ()
   expect(inputFor(held, "corp")).toEqual(baseline);
   expect(hashState(state)).toBe(originalHash);
   expect(hashState(held)).toBe(heldHash);
+});
+
+it("distinguishes entering Runner turn end from the final pass with an unpayable Loan from Chiba", () => {
+  const { s, loan } = loanSetup(278);
+  expect(s.runner.credits).toBeLessThan(10);
+  expect(s.runner.clicks).toBeGreaterThan(0);
+  const input = nativeInput(s, "runner");
+  const opening = input.legalActions.filter((a) => a.type === "end_turn");
+  expect(opening).toMatchObject([
+    {
+      source: "game_rule",
+      payload: { runnerEndTurnActionsForgone: s.runner.clicks },
+    },
+  ]);
+  // Controlled entry, then a free AI decision on the actual closing offer.
+  const result = applyAction(s, {
+    matchId: s.matchId,
+    side: "runner",
+    actionId: opening[0]!.actionId,
+    clientKnownStateVersion: s.stateVersion,
+  });
+  if (!result.ok) throw Error(result.error.message);
+  const closing = result.state;
+  const options = nativeInput(closing, "runner");
+  expect(
+    options.legalActions.find((a) => a.source === loan)?.payload,
+  ).toMatchObject({
+    cardImplementationLifecycleAction: "end_of_runner_turn",
+    cardImplementationLifecycleLeavePlayPaymentStatus: "unpayable",
+  });
+  const pass = options.legalActions.find(
+    (a) => a.type === "end_turn" && a.source === "game_rule",
+  );
+  expect(pass?.payload).toMatchObject({ runnerEndTurnFinal: true });
+  try {
+    const decision = decide(closing, options);
+    expect(decision).toMatchObject({
+      actionId: pass!.actionId,
+      reasonCode: "plan_first.runner.complete_turn",
+      fallbackUsed: false,
+    });
+    const final = advance(closing, "runner", decision);
+    expect(final.activeSide).toBe("corp");
+    expect(final.runner.rig.resources).toContain(loan);
+    expect(final.winner).toBeNull();
+  } finally {
+    releaseAiMatchRuntime(s.matchId);
+  }
 });

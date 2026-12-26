@@ -373,6 +373,16 @@ Bewertungen ändern sich dadurch nicht. Neue Simulationen starten mit der
 Automatik. Direkte Engine-Gegenprojektionen verwenden ebenfalls keine
 menschliche Taktung.
 
+Am [Runner-Zugende](README.md#freiwillige-aktionen-am-runner-zugende)
+vergleicht der [Spielertest](../../../tests/project-lion/marker-players.test.ts)
+das KI-Angebot mit der Engine-Sicht ohne persönlichen Halt. Nur der zusätzliche
+Bestätigungsschritt kann dadurch entfallen. Ist bei verbleibenden Aktionen
+eine Zugende-Fähigkeit wie das Trashen von Kredit aus Chiba verfügbar,
+erhalten alle Spielerwege zuerst den Übergang mit `runnerEndTurnActionsForgone`.
+Die KI-Eingabe übernimmt diesen Wert und beim späteren Abschluss
+`runnerEndTurnFinal` aus der jeweiligen legalen Aktion. Das persönliche
+Profil bleibt privat.
+
 Bei verstärktem Halt ist „Restlichen Run automatisch passen“ gesperrt.
 Das Einschalten verwirft auch einen zuvor aktivierten Run-Autopass. Ein späteres
 Zurückschalten aktiviert ihn nicht erneut.
