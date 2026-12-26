@@ -4,11 +4,12 @@ Stand: 2026-12-26
 
 ## Project Lion 3
 
-LION-19 bis LION-22 sind auf dem Prüfstand `49aaf742b8` unabhängig
-[abgenommen](../architecture/engine/project-lion-3.md#abschlussbericht-lion-22).
-Der gemeinsame Stapel bleibt unverändert. Priorität hat die noch offene
-Abgangspflicht beim Verkauf von Kredit aus Chiba. Weitere Befunde betreffen
-die Reihenfolge bei der Konzern-Detektei und beschädigte Zustandskopien.
+LION-19 bis LION-22 sind unabhängig abgenommen und mit `b4f616feb7`
+[lokal integriert](../architecture/engine/project-lion-3.md#lokale-übernahme).
+Der gemeinsame Stapel bleibt unverändert. [LION-23 bis LION-28](../architecture/engine/project-lion-3-korrekturen.md)
+sind geplant. Die Umsetzung beginnt mit der fälligen Niederlage beim
+Verkauf von Kredit aus Chiba. Es folgen die Reihenfolge bei der
+Konzern-Detektei, die Schadensbelege und die Prüfung unterbrochener Aktionen.
 
 ## Project Lion 2
 

@@ -1,0 +1,222 @@
+# Project Lion 3 – Korrekturplan
+
+**Planfassung 1 · Geplant, Umsetzung noch nicht begonnen**
+
+## Auftrag und Reihenfolge
+
+Ausgangspunkt ist die [lokale Übernahme von LION-19 bis LION-22](project-lion-3.md#lokale-übernahme)
+in `main` auf `b4f616feb7`. Der [Abschlussbericht](project-lion-3.md#abschlussbericht-lion-22)
+trennt beobachtete Spielfehler, offene Regelfragen und absichtlich
+beschädigte Zustände. Diese Unterscheidung gilt auch für die Abnahme.
+Die Engine behält den [bestehenden Stapel](execution-stack.md) und den
+[Spielervertrag](player-contract.md). Keine generelle Erweiterung der
+Stapeltiefe, keine neue KI-Strategie, keine Datenmigration oder neue Karte.
+
+| Paket | Ziel | Voraussetzung | Aufwand geschätzt | Stand |
+| --- | --- | --- | --- | --- |
+| [LION-23](#lion-23) | Fällige Niederlage und Rückzahlung bei 312 und 380 | Sofort eigenständig prüfbar | Klein bis mittel | Geplant |
+| [LION-24](#lion-24) | Reihenfolge, Erlös und Schadensbelege bei Abgängen | Verkauf aus 23 als Kontrollfall | Mittel | Geplant |
+| [LION-25](#lion-25) | Ladewege und tatsächlichen Fortschritt der Abgangsfolge absichern | Reihenfolge aus 24 | Mittel, abhängig vom verfügbaren Nachweis | Geplant |
+| [LION-26](#lion-26) | Falsche Zug- und Phasenrückkehr verhindern | Prüfmethode aus 25, fachlich unabhängig von 24 | Klein bis mittel | Geplant |
+| [LION-27](#lion-27) | Erträge am Run-Ende an Quelle und Betrag binden | Prüfmethode aus 25, fachlich unabhängig von 26 | Mittel | Geplant |
+| [LION-28](#lion-28) | Unabhängige Gesamtabnahme aller Befunde | 23 bis 27 | Klein bei vollständigen Einzelnachweisen | Geplant |
+
+Die Reihenfolge priorisiert regulär erreichbare Fehler. Danach folgt
+der beschädigte Abgang, weil er den Sieger ändern kann. Ein offener
+Regelpunkt hält nur die von ihm abhängige Änderung auf. Die Ladewege
+und die unabhängigen Fälle T, M und P lassen sich getrennt prüfen.
+
+## LION-23
+
+**Kredit aus Chiba vor dem Verkaufserlös abrechnen.** Der Runner kann
+heute mit sieben Credits den Kredit über Diverses zu verkaufen abgeben,
+zehn Credits behalten und trotz fälliger Niederlage weiterspielen.
+Die [Errata](../../source/Netrunner%20Errata%201.70.md) zu 380
+(Zeilen 2045–2060) und zu 312 (2105–2110) sowie die
+[CardSpecs](../card-rules/card-authoring-sources.json) führen.
+
+1. Mit `lion3-loan-563` aus der [Reproduktion](../../../tests/project-lion/measure-depth.ts)
+   beide Fälle in gezielte Regressionstests mit dem **richtigen** Soll
+   überführen. Zuerst den Fehler am Ausgangsstand nachweisen.
+2. In [der Verkaufswahl](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts)
+   die betroffenen Installationen über die
+   zuständige [Abgangsbehandlung](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts)
+   abwickeln. Die bestehende Zahlung in `on_leave_play` einmal auslösen.
+   Vollständige Auswahl vor dem ersten Schreiben prüfen. Bei Spielende
+   den letzten Beleg erhalten, keine Auszahlung und keine Folgeentscheidung.
+   Kein Sonderfall für Kartennummer 380 im Verkaufsmodul.
+3. Pro tatsächlich getrashter Karte drei Credits. Mehrfachauswahl mit
+   380 an erster und letzter Stelle, verhinderter Abgang, Hardware-Ersatz
+   und unveränderter Abgang am Zugende prüfen. Keine doppelte Verarbeitung
+   von bereits entfernten Karten. Den Zeitpunkt der Mateo-Steuer in 24
+   separat entscheiden.
+
+| Pool unmittelbar vor dem Verkauf nur von 380 | Soll | Kontrolle bei Abgabe am Zugende |
+| --- | --- | --- |
+| 7 nach Installation von 278 | Korp gewinnt, keine Verkaufsgutschrift und keine weitere spielbare Aktion | Korp gewinnt |
+| 10 nach Installation von 223 | Zehn abgezogen, drei gutgeschrieben, 380 im Heap, Partie läuft | Null Credits, Partie läuft |
+
+Für die gezielte Prüfung die [Verkaufsfälle](../../../packages/engine/src/index-tests/mechanics/per-card-longtail.test.ts)
+und [Kreditfälle](../../../packages/engine/src/index-tests/mechanics/agenda-global-random.test.ts)
+nach Namen auswählen. Zusätzlich die Fälle D1 und D2, Reconnect vor
+Verkaufsantwort, endgültigen Kontostand, Sieger und sichtbare Chronik prüfen.
+Der Chiba-Fix ist nach eigener Abnahme separat übernehmbar.
+
+## LION-24
+
+**Zielwahl, Folgeeffekte und Zahlungszeitpunkt klären.** Zuerst die
+Regelentscheidung für jeden Teil dokumentieren. Eine korrekte bestehende
+Auflösung mit Gegenprobe belegen. Nur belegte Abweichungen korrigieren.
+
+- **Konzern-Detektei 498.** Im Messfall `lion3-batch` ist die Zielmenge
+  ungeordnet, das öffentliche Ergebnis meldet eine Ordnung. Der erste
+  Kartenverlust wechselt bei Zähler 42 von 600 zu 595, wenn die Korp die
+  gleichen beiden Ziele umgekehrt einreicht. Aus den Timingregeln der
+  Errata 164–175, der Schutzregel 568 ff. und den Texten von 498 und
+  1064 ableiten, wer die anschließenden Effekte ordnet. Die Korp wählt
+  Ziele. Daraus folgt noch kein Recht, die Abgangseffekte des Runners
+  zu ordnen. Eine echte Wahl der berechtigten Seite als Angebot der
+  Engine darstellen. Andernfalls die fachlich festgelegte Reihenfolge
+  unabhängig von der Eingabereihenfolge herstellen. Keine Sortierung
+  nach internen Kennungen als Ersatz für die Regelentscheidung.
+- **Verkauf 312 mit Mateo.** Bei D2 mit aktiver 525 und null Credits
+  lässt sich die Steuer nach der Apothekenziehung aus dem Erlös bezahlen.
+  Zeitpunkt der Gutschrift aus den allgemeinen Timingregeln und den
+  betroffenen Karten bestimmen. Die Chiba-Ausnahme allein entscheidet
+  diesen Fall nicht. Mit und ohne vorab verfügbarem Credit vergleichen.
+- **Chronik.** Die letzte D2-Antwort enthält Fleisch, Hirn und Fleisch.
+  Die Kurzfelder beschreiben nur den letzten Punkt. Verbraucher der
+  [öffentlichen Belege](public-event-payload-architecture.md) bis zur
+  [Darstellung](../localization/engine-presentation-boundaries.md) verfolgen.
+  Festlegen, welche Felder ein Paket und welche die gesamte Aktion meinen.
+  Bei gemischtem Schaden keinen einheitlichen Typ erfinden. Jedes Paket
+  mit eigenem Beleg genau einmal sichtbar machen.
+
+Prüfstellen sind [Korp-Auswahl](../../../packages/engine/src/game/engine-runtime-internal/corp-runtime-resolvers.ts),
+gemeinsame Zonenänderung, [Abgangsjournal](../../../packages/engine/src/game/install/runner-departure-journal.ts)
+und [Schadenskontext](../../../packages/engine/src/game/events/public-damage-context.ts).
+Beide Mateo müssen bei 498 vor dem ersten Folgeeffekt abgegangen sein.
+Beide Auswahlrichtungen jeweils mit Ziehen und Verzicht prüfen. Beim
+ersten Halt stehen die Paketindizes auf 1 und 0. Vier Pakete in zwei
+Folgen aus Hirn und Fleisch, Ziehen rettet mit leerer Hand, Verzicht
+endet tödlich. Eine geschützte Ressource löst keinen Abgang aus.
+Bei derselben fachlichen Entscheidung identische Folgen und
+Zufallsziehungen prüfen. Unterschiedliche vollständige Eingaben dürfen
+unterschiedliche Replay-Hashes haben.
+
+## LION-25
+
+**Ladewege unterscheiden und den Abgangsfortschritt binden.** In Lion 3
+wurden Kopien des Engine-Zustands verändert. Ob die Fehler über eine
+gespeicherte Partie erreichbar sind, ist offen. Die [SQLite-Ladewege](../../../apps/server/src/storage-sqlite.ts)
+`load` und `loadForAction` verwenden `hydrateMatchRecord` und
+`validateStoredMatch`. Die Versionsprüfung in `currentGameStateFromRow`
+belegt für sich keine inhaltlich korrekte Fortsetzung.
+
+Für D, T, M und P die intakte Stellung und je eine einzeln beschädigte
+Kopie vergleichen. Festhalten, welche Grenze den Fehler zuerst feststellt.
+
+| Eingang | Zu prüfender Nachweis |
+| --- | --- |
+| Import eines vollständigen Engine-Zustands | `validateGameState` mit konkreter Ursache und unverändertem Zustand |
+| Erste angebotene Antwort direkt an die Engine | Prüfung der beim jeweiligen Verbraucher nachweisbaren Bindungen vor Wirkung, Beleg oder Zufallsverbrauch |
+| Isolierte SQLite-Testpartie | Aktuellen Stand und passenden Undo-Snapshot getrennt prüfen. Neu öffnen, Reconnect und Aktionsladen prüfen, unveränderte Referenz aus dem Journal heranziehen |
+| Intakte Kontrollpartie | Direktlauf, JSON, Wiederöffnung und Replay liefern dieselben Angebote, Belege, Zufallsziehungen und Endhashes |
+
+Bei D1 v7 den nächsten Paketindex von 1 auf 0 setzen oder die Folge
+entfernen. D2 v8 zusätzlich mit vertauschten, gekürzten, doppelten und
+fremden Quellen prüfen. Intakt überlebt der Runner nach Ziehen.
+Den Erzeuger im Abgangsjournal und den [Verbraucher](../../../packages/engine/src/game/install/runner-own-departure-damage.ts)
+mit den [Zustandsregeln](../../../packages/engine/src/game/state-validation/turn-invariants.ts)
+abgleichen. Fortschritt und Quellenfolge müssen zur tatsächlich
+abgewickelten Wirkung passen. Gelöschte oder verkürzte Listen sind
+aus dem Rest allein möglicherweise nicht erkennbar. Dafür eine
+unabhängige gespeicherte Referenz am passenden Eingang verwenden.
+Vorhandene wirksame Prüfungen wiederverwenden. Fehlende Nachweisbarkeit
+ausdrücklich ausweisen. Keine pauschale Gesamtprüfung im Aktionspfad,
+keine Reparatur durch stilles Ergänzen oder Verwerfen.
+
+## LION-26
+
+**Nur zum tatsächlichen Aufrufer zurückkehren.** Zwei getrennte
+Regressionen mit derselben Prüfung von Import und erster Antwort.
+
+- **T v6.** An der Apothekenwahl `resumeTurn = "runner_end"` ergänzen.
+  Heute steht der Runner nach Ziehen und Zahlung in der Korp-Ziehphase.
+  [Erstschaden](../../../packages/engine/src/game/damage/first-damage-rewards.ts)
+  und [Antwort](../../../packages/engine/src/game/choices/pending-choice-damage.ts)
+  müssen einen fremden Zugabschluss vor dem Ziehen ablehnen. Echte
+  Zugabschlüsse, erste und zweite Apotheke und beide äußeren Steuern
+  der bezahlten Dreierziehung bleiben möglich.
+- **M7 v9.** Bei der Agenda-PDCA-Wahl nur `pdcaReturnPhase` in
+  `runner_action_phase` ändern. Die [Schadensbindung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+  muss den unzulässigen Rückweg vor Ersatz, Handverlust und Zufallszug
+  erkennen. Regulären Teilersatz, Vollersatz, erneute Markerwahl,
+  Ripcord mit Pass und Einsatz, tödlichen Treffer und den regulären
+  Markerfall v6 gegenprüfen. M99 bleibt ein künstlicher Stressfall.
+  Die ältere Fensterkennung allein zeigte keine abweichende Wirkung.
+  Sie begründet ohne zusätzlichen Befund keine neue Sperre.
+
+## LION-27
+
+**Erträge am Run-Ende.** Aus [dem Auftrag](../../../packages/engine/src/game/run/run-end-counter-triggers.ts)
+müssen die berechtigte Quelle, der zugehörige Run, die Höhe und die
+noch offenen Erträge für die [Verarbeitung](../../../packages/engine/src/game/economy/run-end-credit-rewards.ts)
+eindeutig folgen. Die Übereinstimmung von Instanz und Definition allein
+genügt nicht. Bei v12 von [P](../../../tests/project-lion/paid-return-fixture.ts)
+den Betrag 2 auf 5 ändern, die Restliste leeren und Instanz und Definition
+einzeln sowie gemeinsam auf Event 310 setzen. Keine falsche Gutschrift,
+kein Ersatzbeleg mit unberechtigter Quelle und keine vorzeitige Freigabe
+der geparkten Wahl. Für eine fehlende Restliste den Nachweis aus 25
+verwenden.
+
+Intakt ergeben beide Umleitungsreihenfolgen drei Credits im Korp-Pool
+zusätzlich und zwei auf 541. Die ausgesetzte Wahl kehrt einmal in v14
+mit neuer Bindung zurück. Zahlung nicht wiederholen. Die unabhängige
+Wartungsreaktion mit Trace als Gegenprobe erhalten. Öffentliche Belege
+für abgeschlossene und neu geöffnete Verteilung getrennt prüfen.
+
+## LION-28
+
+**Gesamtabnahme.** Ein frischer Reviewer prüft unabhängig die Entscheidungen,
+den tatsächlichen Änderungsumfang und die Gegenproben. Pro Befund Ausgangsfall,
+Soll, Ursache, Commit, gezielten Test und verbleibende Grenzen festhalten.
+Offene Regelentscheidungen oder unerklärte Abweichungen bleiben offen.
+Eine reine Änderung des Messprogramms schließt keinen Produktfehler.
+
+- [Testregeln](../../runbooks/testing.md) und [Persistenzvertrag](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
+  beachten. Nur betroffene Fälle aus [SQLite und Undo](../../../tests/project-lion/stack-persistence.test.ts),
+  [Spielersichten](../../../tests/project-lion/marker-players.test.ts)
+  und den genannten Engine-Tests nach Namen auswählen. Erfolgreiche
+  unveränderte Ergebnisse übernehmen.
+- Bei geänderten Kartenpfaden nummerierte menschliche Eingabe,
+  KI-Eingabe und Testspieler mit derselben legalen Entscheidung vergleichen.
+  Falsche Seite, veraltete Version, ungültige Auswahl, erneute Antwort,
+  Sichtschutz und Undo nach neuem Wissen prüfen. Chronik von Aktion bis
+  sichtbarem Ergebnis in DE, EN und FR aus beiden Sichten prüfen.
+- `node --import tsx tests/project-lion/measure-depth.ts` dient der
+  Gegenprobe. Korrekturen dürfen abweichende bisherige Fehler-Hashes
+  erzeugen. Das Skript meldet auch unerwünschte Ergebnisse bei erfolgreichem
+  Prozessende. Maßgeblich sind fachliche Sollwerte und der Replay-Vergleich
+  mit dem korrigierten Direktlauf. Die neun Messreihen und die
+  vier Varianten von 498 bei betroffenen Änderungen vergleichen.
+- Dokumentierte Grenzen und Entscheidungen in den betroffenen Verträgen
+  nachführen. Ergebnis unabhängig von der späteren lokalen Integration
+  abnehmen.
+
+## Startprompt für einen neuen Chat
+
+```text
+Starte die Korrekturen zu Project Lion 3 nach
+docs/architecture/engine/project-lion-3-korrekturen.md.
+Lies den vollständigen Plan und den Abschlussbericht LION-22.
+Gleiche vor Beginn den bestehenden Worktree codex/project-lion-3 mit
+dem lokalen main ab. Arbeite LION-23 bis LION-28 autonom in der geplanten
+Reihenfolge. Beginne mit der fälligen Niederlage bei Kredit aus Chiba.
+Prüfe jedes Paket gezielt, beauftrage jeweils einen unabhängigen frischen
+Reviewer, behebe relevante Befunde und dokumentiere die Abnahme im Plan.
+Trenne offene Regelfragen von belegten Fehlern und prüfe unabhängige
+Teile weiter. Beende die Arbeit nach unabhängiger Gesamtabnahme oder bei
+einem echten externen Blocker. Keine Integration nach main, kein Push,
+keine Bereinigung.
+```
