@@ -1,3 +1,5 @@
+import { pumpPayment, breakerPaymentText } from "./breaker-payment";
+import { germanChronicleTranslate } from "./german-chronicle";
 import type { EventFacts, EventDraft } from "./event-facts";
 import { numberValue, stringValue } from "./payload";
 import { creditText, phrase, creditLabel } from "./wording";
@@ -6,6 +8,7 @@ import { chronicleRandomBreakOutcome } from "./chronicle-random-break";
 
 export function describePumpBreaker(facts: EventFacts, item: EventDraft): void {
   const { payload, subject } = facts;
+  const payment = pumpPayment(facts.event);
   item.category = "run";
   {
     const pumpDuration =
@@ -17,7 +20,7 @@ export function describePumpBreaker(facts: EventFacts, item: EventDraft): void {
     const pumpCount = numberValue(payload.pumpCount);
     const pumpStrengthStart = numberValue(payload.pumpStrengthStart);
     const pumpStrengthTotal = numberValue(payload.pumpStrengthTotal);
-    const pumpCreditCostTotal = numberValue(payload.pumpCreditCostTotal);
+    const pumpCreditCostTotal = payment?.total;
     const breakerStrengthAfter = numberValue(payload.breakerStrengthAfter);
     if (
       payload.aiPumpPresentation === true &&
@@ -37,43 +40,31 @@ export function describePumpBreaker(facts: EventFacts, item: EventDraft): void {
         subject,
         `${item.cardTitle ?? "einen Icebreaker"} von Stärke ${pumpStrengthStart} auf ${breakerStrengthAfter} gepumpt (${pumpCountLabel}, ${totalStrengthLabel}${totalCostLabel ? `, ${totalCostLabel}` : ""})`,
       );
-      item.description = `${pumpCountLabel}: ${totalStrengthLabel} ${pumpDuration}${totalCostLabel ? `; ${totalCostLabel}` : ""}.`;
+      item.description = `${pumpCountLabel}: ${totalStrengthLabel} ${pumpDuration}.`;
       item.chips.push(
         "Breaker",
         pumpCountLabel,
         totalStrengthLabel,
         `Stärke ${pumpStrengthStart} → ${breakerStrengthAfter}`,
-        ...(totalCostLabel ? [totalCostLabel] : []),
       );
       return;
     }
     const pumpStrengthAmount = numberValue(payload.pumpStrengthAmount) ?? 1;
     const signedStrength = `${pumpStrengthAmount >= 0 ? "+" : "−"}${Math.abs(pumpStrengthAmount)}`;
-    const pumpBreakerCreditCost = numberValue(payload.pumpBreakerCreditCost);
-    item.description = `${pumpBreakerCreditCost !== undefined ? `${creditText(pumpBreakerCreditCost)}: ` : ""}${signedStrength} Stärke ${pumpDuration}${breakerStrengthAfter !== undefined ? `; Stärke danach ${breakerStrengthAfter}` : ""}.`;
-    const pumpSummary = [
+    item.description = `${signedStrength} Stärke ${pumpDuration}${breakerStrengthAfter !== undefined ? `; Stärke danach ${breakerStrengthAfter}` : ""}.`;
+    const strength = [
       `${signedStrength} Stärke`,
       ...(breakerStrengthAfter !== undefined
         ? [`Stärke ${breakerStrengthAfter}`]
         : []),
-      ...(pumpBreakerCreditCost !== undefined
-        ? [`Kosten ${creditText(pumpBreakerCreditCost)}`]
-        : []),
-    ].join(", ");
-    item.chips.push(
-      "Breaker",
-      `${signedStrength} Stärke`,
-      ...(breakerStrengthAfter !== undefined
-        ? [`Stärke ${breakerStrengthAfter}`]
-        : []),
-      ...(pumpBreakerCreditCost !== undefined
-        ? [`${pumpBreakerCreditCost} ${creditLabel(pumpBreakerCreditCost)}`]
-        : []),
-    );
+    ];
+    item.chips.push("Breaker", ...strength);
     item.title = phrase(
       subject,
-      `${item.cardTitle ?? "einen Icebreaker"} gepumpt (${pumpSummary})`,
+      `${item.cardTitle ?? "einen Icebreaker"} gepumpt (${strength.join(", ")})`,
     );
+    if (payment)
+      item.title += `. ${breakerPaymentText(payment, facts.titleForDefinitionId, germanChronicleTranslate)}`;
   }
 }
 

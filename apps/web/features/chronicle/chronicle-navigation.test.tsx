@@ -1,3 +1,4 @@
+import { poolPump } from "../../test-utils/chronicle-pump";
 import { getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -428,7 +429,7 @@ it("keeps a run across two deliberately folded pumps", () => {
       aiReasonCode: "runner.encounter.pump_breaker",
       pumpBreakerId: "breaker_1",
       pumpStrengthAmount: 1,
-      pumpBreakerCreditCost: 2,
+      ...poolPump(2, 7 - 2 * (id - 12)),
       breakerStrengthAfter: id - 11,
     });
   const events = [

@@ -1,3 +1,4 @@
+import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "use-intl/core";
 import enMessages from "../messages/en.json";
@@ -140,7 +141,7 @@ describe("deriveOpponentActionCues", () => {
           aiReasonCode: "runner.encounter.pump_breaker",
           pumpBreakerId: "breaker_1",
           pumpStrengthAmount: 1,
-          pumpBreakerCreditCost: 2,
+          ...poolPump(2),
           breakerStrengthAfter: 1,
           creditChanges: [{ side: "runner", before: 7, after: 5 }],
         }),
@@ -150,8 +151,9 @@ describe("deriveOpponentActionCues", () => {
           aiReasonCode: "runner.encounter.pump_breaker",
           pumpBreakerId: "breaker_1",
           pumpStrengthAmount: 1,
-          pumpBreakerCreditCost: 2,
+          ...poolPump(2),
           breakerStrengthAfter: 2,
+          creditChanges: [{ side: "runner", before: 5, after: 3 }],
         }),
         event(103, "pump_breaker", {
           actor: "runner",
@@ -159,22 +161,26 @@ describe("deriveOpponentActionCues", () => {
           aiReasonCode: "runner.encounter.pump_breaker",
           pumpBreakerId: "breaker_1",
           pumpStrengthAmount: 1,
-          pumpBreakerCreditCost: 2,
+          ...poolPump(2),
           breakerStrengthAfter: 3,
-          creditChanges: [{ side: "runner", before: 5, after: 3 }],
+          creditChanges: [{ side: "runner", before: 3, after: 1 }],
         }),
-      ],
+      ].map((entry, i) => ({
+        ...entry,
+        stateVersionBefore: i + 1,
+        stateVersionAfter: i + 2,
+      })),
     });
 
     expect(cues).toHaveLength(1);
     expect(cues[0]).toMatchObject({
       eventId: 101,
       source: "ai",
-      creditChanges: [{ side: "runner", before: 7, after: 3 }],
+      creditChanges: [{ side: "runner", before: 7, after: 1 }],
       title:
         "Die Runner-KI hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
       description:
-        "3× gepumpt: +3 Stärke für diese Begegnung; 6 Credits insgesamt.",
+        "3× gepumpt: +3 Stärke für diese Begegnung.",
     });
   });
 

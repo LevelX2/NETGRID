@@ -1,5 +1,4 @@
-import { createTranslator } from "use-intl/core";
-import deMessages from "../../../messages/de.json";
+import { germanChronicleTranslate } from "./german-chronicle";
 import type {
   PublicCounterMutationScope,
   PublicResolvedGameEffect,
@@ -90,15 +89,6 @@ const COUNTER_ALIASES: Record<string, string> = {
   socket_rd: "socket",
   recurring_credit: "recurring",
 };
-
-const germanChronicleTranslate = createTranslator({
-  locale: "de",
-  messages: deMessages,
-  namespace: "Chronicle",
-  onError: (error) => {
-    throw error;
-  },
-}) as unknown as ChronicleTranslate;
 
 export function installedCounterLocation(
   scope: Extract<PublicCounterMutationScope, { kind: "installed_corp_card" }>,

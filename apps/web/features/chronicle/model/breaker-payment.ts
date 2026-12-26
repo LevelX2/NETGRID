@@ -37,6 +37,33 @@ export function breakerPayment(
 ): BreakerPayment | undefined {
   const p = event.publicPayload;
   if ((p.actionType ?? event.type) !== "break_subroutine") return;
+  return readBreakerPayment(event);
+}
+
+export function pumpPayment(
+  event: PublicGameEvent,
+): BreakerPayment | undefined {
+  const p = event.publicPayload;
+  if ((p.actionType ?? event.type) !== "pump_breaker") return;
+  const payment = readBreakerPayment(event);
+  if (p.runnerCostPenaltySupportWindowOpened === true) {
+    if (payment) throw Error("chronicle_unsettled_pump_payment");
+    return;
+  }
+  if (!payment) throw Error("chronicle_pump_payment_missing");
+  const price =
+    p.aiPumpPresentation === true
+      ? p.pumpCreditCostTotal
+      : p.pumpBreakerCreditCost;
+  if (price !== payment.total || p.actor !== "runner")
+    throw Error("chronicle_pump_payment_conflict");
+  return payment;
+}
+
+function readBreakerPayment(
+  event: PublicGameEvent,
+): BreakerPayment | undefined {
+  const p = event.publicPayload;
   if (
     p.breakerCreditsPaid === undefined &&
     p.breakerCreditSourceDefinitionIds === undefined &&

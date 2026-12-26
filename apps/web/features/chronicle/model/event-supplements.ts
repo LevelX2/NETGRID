@@ -1,6 +1,6 @@
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
-import { breakerPayment, breakerPaymentText } from "./breaker-payment";
+import { breakerPayment, breakerPaymentText, pumpPayment } from "./breaker-payment";
 import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
@@ -76,6 +76,8 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  const pump = pumpPayment(event);
+  if (pump) outcomes.push(breakerPaymentText(pump, name, t));
   const breaker = breakerPayment(event);
   const breakCost = n("breakSubroutineTotalCost", "breakSubroutineCreditCost");
   if (breaker) {
@@ -1477,7 +1479,6 @@ export function chronicleEventSupplement(
         strength: known(n("pumpStrengthTotal")),
         before: known(n("pumpStrengthStart")),
         after: known(n("breakerStrengthAfter")),
-        paid: known(n("pumpCreditCostTotal")),
       });
     else
       add("pumpDetails", {
@@ -1487,7 +1488,6 @@ export function chronicleEventSupplement(
             : `${n("pumpStrengthAmount")! >= 0 ? "+" : "−"}${Math.abs(n("pumpStrengthAmount")!)}`,
         duration: s("pumpStrengthDuration") ?? "current_encounter",
         after: known(n("breakerStrengthAfter")),
-        cost: known(n("pumpBreakerCreditCost")),
       });
   }
   if (action === "break_subroutine" && breakCost !== undefined) {

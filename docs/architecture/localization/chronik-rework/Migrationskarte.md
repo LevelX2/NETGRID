@@ -75,6 +75,21 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
   den Pool von 10 auf 14. Bei Verzicht bleibt die automatische Auszahlung
   erhalten. Bei Restguthaben entfällt die Ablage.
 
+### Icebreaker verstärken
+
+- 04a.11.1 bindet die abgebuchten Beträge. 04a.11.2.1 verdichtet die
+  Anzeige mehrerer KI-Verstärkungen nur bei durchgehenden, reinen
+  Poolzahlungen oder einer durchgehend kostenlosen Folge. Marker und
+  verdeckte Beiträge bleiben bei ihrer jeweiligen Aktion.
+- 04a.11.2.2 trennt Finanzierung (Chiba) und ausstehende Wirkung nach
+  Zahlung (Aardvark). 04a.11.2.3 zieht die Gegenprobe für variable
+  Stärke aus 12.2 vor. Bei Japanese Water Torture (249) vor ICE 444
+  in den Archiven einmal +3 wählen. Im Ausgangszustand dieses Schritts
+  setzen Ausführung und Aktionsschuld 3, während `pumpStrengthAmount`
+  öffentlich 1 angibt. Beide Sichten, Gegenprobe mit dreimal +1 aus
+  `per-card-longtail.test.ts`, Zahlung und Schuld bis zum tatsächlichen
+  Aktionsverlust mit 12.2 und 12.8 abgleichen.
+
 ### Zahlung beim Verlassen des Spiels
 
 - Bei der freiwilligen Ablage am Zugende gehören die öffentliche Wirkung

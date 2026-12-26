@@ -41,7 +41,7 @@ import { chronicleEffectDetail } from "./effect-detail";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
-import { breakerPayment } from "./breaker-payment";
+import { breakerPayment, pumpPayment } from "./breaker-payment";
 import { reportedChoiceEffect } from "./resolved-choices";
 
 export function formatChronicleEffectItems(
@@ -82,7 +82,8 @@ export function formatChronicleEffectItems(
   );
   const mergedRecurringCreditPayoutCounters =
     recurringCreditPayoutCounterEffects(effects);
-  const paidReserves = translate && breakerPayment(event)?.reserves;
+  const paidReserves = pumpPayment(event)?.reserves ??
+    (translate ? breakerPayment(event)?.reserves : undefined);
   const reserveEffectId = actionType === "repair_card"
     ? maintenancePaymentParts(payload)?.reserve?.effectId
     : undefined;

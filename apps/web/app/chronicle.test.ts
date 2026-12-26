@@ -1,3 +1,4 @@
+import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -165,6 +166,7 @@ describe("formatChronicleEvent", () => {
   it("formats all current action types without technical metadata", () => {
     for (const actionType of ACTION_TYPES) {
       const event = makeEvent(actionType, {
+        ...(actionType === "pump_breaker" ? poolPump(2) : {}),
         ...(actionType === "trash_resource"
           ? { actor: "corp", cardDefinitionId: 377, trashCostPaid: 2 }
           : {}),
@@ -4767,7 +4769,7 @@ describe("formatChronicleEvent", () => {
         title: "Krash",
         aiReasonCode: "runner.encounter.pump_breaker",
         pumpStrengthAmount: 1,
-        pumpBreakerCreditCost: 2,
+        ...poolPump(2),
         breakerStrengthAfter: 1,
       }),
       "corp",
@@ -4785,13 +4787,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(pump.title).toBe(
-      "Die Runner-KI hat Krash gepumpt (+1 Stärke, Stärke 1, Kosten 2 Credits).",
+      "Die Runner-KI hat Krash gepumpt (+1 Stärke, Stärke 1). 2 Credits bezahlt.",
     );
     expect(pump.description).toBe(
-      "2 Credits: +1 Stärke für diese Begegnung; Stärke danach 1.",
+      "+1 Stärke für diese Begegnung; Stärke danach 1.",
     );
     expect(pump.chips).toEqual(
-      expect.arrayContaining(["Breaker", "+1 Stärke", "Stärke 1", "2 Credits"]),
+      expect.arrayContaining(["Breaker", "+1 Stärke", "Stärke 1"]),
     );
     expect(breakAction.title).toBe(
       "Die Runner-KI hat mit Krash Subroutine 1 auf Filter gebrochen.",
@@ -4821,6 +4823,7 @@ describe("formatChronicleEvent", () => {
         pumpCount: 3,
         pumpStrengthStart: 0,
         pumpStrengthTotal: 3,
+        ...poolPump(6),
         pumpCreditCostTotal: 6,
         breakerStrengthAfter: 3,
       }),
@@ -4831,7 +4834,7 @@ describe("formatChronicleEvent", () => {
       "Die Runner-KI hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
     );
     expect(item.description).toBe(
-      "3× gepumpt: +3 Stärke für diese Begegnung; 6 Credits insgesamt.",
+      "3× gepumpt: +3 Stärke für diese Begegnung.",
     );
     expect(item.chips).toEqual(
       expect.arrayContaining([
@@ -4839,7 +4842,6 @@ describe("formatChronicleEvent", () => {
         "3× gepumpt",
         "+3 Stärke",
         "Stärke 0 → 3",
-        "6 Credits insgesamt",
       ]),
     );
   });

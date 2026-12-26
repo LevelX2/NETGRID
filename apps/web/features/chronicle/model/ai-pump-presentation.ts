@@ -1,8 +1,5 @@
-import type {
-  PublicCreditChange,
-  PublicGameEvent,
-  Side,
-} from "@netgrid/shared";
+import { pumpPayment } from "./breaker-payment";
+import type { PublicCreditChange, PublicGameEvent } from "@netgrid/shared";
 
 /**
  * Collapses a purely presentational sequence of AI breaker pumps. The original
@@ -36,6 +33,10 @@ export function coalesceAiPumpPresentationEvents(
       if (
         !nextPump ||
         next.eventId !== last.eventId + 1 ||
+        next.stateVersionBefore !== last.stateVersionAfter ||
+        next.publicPayload.pumpStrengthDuration !==
+          first.publicPayload.pumpStrengthDuration ||
+        nextPump.debit?.before !== lastPump.debit?.after ||
         nextPump.actor !== firstPump.actor ||
         nextPump.breakerId !== firstPump.breakerId ||
         nextPump.strengthAfter - nextPump.amount !== lastPump.strengthAfter
@@ -59,13 +60,18 @@ export function coalesceAiPumpPresentationEvents(
       stateVersionAfter: last.stateVersionAfter,
       publicPayload: {
         ...first.publicPayload,
-        creditChanges: combinedCreditChanges(events.slice(index, nextIndex)),
+        creditChanges:
+          firstPump.debit && lastPump.debit
+            ? [{ ...firstPump.debit, after: lastPump.debit.after }]
+            : [],
         aiPumpPresentation: true,
         pumpCount: count,
         pumpStrengthStart: firstPump.strengthAfter - firstPump.amount,
         pumpStrengthTotal: totalStrength,
         breakerStrengthAfter: lastPump.strengthAfter,
         pumpCreditCostTotal: totalCredits,
+        breakerCreditsPaid: totalCredits,
+        breakerPoolCreditsPaid: totalCredits,
       },
     });
     index = nextIndex - 1;
@@ -74,23 +80,8 @@ export function coalesceAiPumpPresentationEvents(
   return coalesced;
 }
 
-function combinedCreditChanges(events: readonly PublicGameEvent[]) {
-  const changes = new Map<Side, PublicCreditChange>();
-  for (const event of events) {
-    for (const change of event.publicPayload.creditChanges ?? []) {
-      const first = changes.get(change.side);
-      changes.set(change.side, {
-        ...change,
-        before: first ? first.before : change.before,
-      });
-    }
-  }
-  return [...changes.values()].filter(
-    (change) => change.before !== change.after,
-  );
-}
-
 type AiPumpPresentationFacts = {
+  debit: PublicCreditChange | undefined;
   actor: "corp" | "runner";
   breakerId: string;
   amount: number;
@@ -113,8 +104,29 @@ function aiPumpPresentationFacts(
   const breakerId = stringValue(payload.pumpBreakerId);
   const amount = positiveFiniteNumber(payload.pumpStrengthAmount);
   const strengthAfter = finiteNumber(payload.breakerStrengthAfter);
-  const creditCost =
-    nonNegativeFiniteNumber(payload.pumpBreakerCreditCost) ?? 0;
+  // Only consecutive pool payments can be totalled without losing their
+  // individual sources, counter effects, or the boundary of a choice.
+  if (
+    payload.hiddenZoneBarrier === true ||
+    payload.aiPumpPresentation === true ||
+    payload.futureActionDebtAdded !== undefined ||
+    payload.counterMutations?.length ||
+    payload.chronicleParts?.length
+  )
+    return null;
+  const payment = pumpPayment(event);
+  if (
+    !payment ||
+    payment.total !== payment.poolCredits ||
+    (payload.creditChanges?.length ?? 0) !== (payment.total > 0 ? 1 : 0) ||
+    payload.creditChanges?.some(
+      (change) =>
+        change.side !== payment.payer ||
+        change.before - change.after !== payment.poolCredits,
+    )
+  )
+    return null;
+  const creditCost = payment.total;
   if (
     !actor ||
     !breakerId ||
@@ -122,7 +134,14 @@ function aiPumpPresentationFacts(
     strengthAfter === undefined
   )
     return null;
-  return { actor, breakerId, amount, strengthAfter, creditCost };
+  return {
+    actor,
+    breakerId,
+    amount,
+    strengthAfter,
+    creditCost,
+    debit: payload.creditChanges?.[0],
+  };
 }
 
 function hasAiPresentation(payload: Record<string, unknown>): boolean {
@@ -154,9 +173,4 @@ function finiteNumber(value: unknown): number | undefined {
 function positiveFiniteNumber(value: unknown): number | undefined {
   const number = finiteNumber(value);
   return number !== undefined && number > 0 ? number : undefined;
-}
-
-function nonNegativeFiniteNumber(value: unknown): number | undefined {
-  const number = finiteNumber(value);
-  return number !== undefined && number >= 0 ? number : undefined;
 }
