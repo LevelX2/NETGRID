@@ -1,4 +1,5 @@
 import type {
+  OnPlayDamageFrame,
   CardCreditGainContinuation,
   CardInstanceId,
   CorpDrawContinuation,
@@ -186,7 +187,9 @@ export type PendingChoiceResolutionHost = {
   };
   cardImplementation: {
     resolveHostedCreditWithdrawal?: ResolveChoice;
-    resumeOnPlayAfterDamage: ResumeChoice;
+    resumeOnPlayAfterDamage: (
+      state: GameState, action: LegalAction, caller: OnPlayDamageFrame,
+    ) => void;
     resumePreventableTrashCostContinuation: ResumeChoice;
     resolveCardImplementationAccessPaymentChoice: ResolveChoice;
     resolveCardImplementationAdvancementDistributionChoice: ResolveChoice;

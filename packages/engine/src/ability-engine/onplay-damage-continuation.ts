@@ -1,4 +1,9 @@
-import type { GameState, LegalAction } from "@netgrid/shared";
+import { suspendExecution } from "../mechanics/execution-stack";
+import type {
+  GameState,
+  LegalAction,
+  OnPlayDamageFrame,
+} from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { executeOnPlayCardImplementationAbility } from "./card-implementation-runtime-onplay";
 import { selectedOnPlayBinding } from "./on-play-ability-selection";
@@ -7,11 +12,10 @@ export function resumeOnPlayCardImplementationAfterDamage(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
   legalAction: LegalAction,
+  continuation: OnPlayDamageFrame,
 ): void {
-  const continuation = state.pendingOnPlayDamageContinuation;
-  if (!continuation) throw new Error("on_play_damage_continuation_missing");
   if (
-    (state.pendingChoice && !state.pendingFirstDamageRewards) ||
+    (state.pendingChoice && continuation.step !== "finish_damage") ||
     state.eventModificationWindow ||
     state.replacementWindow
   )
@@ -24,6 +28,9 @@ export function resumeOnPlayCardImplementationAfterDamage(
   const effect = ability?.effects[continuation.damageEffectIndex];
   if (
     definition.id !== continuation.sourceDefinitionId ||
+    !Number.isSafeInteger(continuation.damageEffectIndex) ||
+    !Number.isSafeInteger(continuation.creditGainOrdinal) ||
+    continuation.creditGainOrdinal < 0 ||
     continuation.originAction.source !== continuation.sourceCardId ||
     effect?.kind !== "damage" ||
     effect.preventable !== true ||
@@ -33,7 +40,7 @@ export function resumeOnPlayCardImplementationAfterDamage(
 
   // The damage owner already resolved prevention/replacement and randomness.
   // A replacement is not an actual damage result.
-  if (!continuation.damageResolved) {
+  if (continuation.step === "finish_damage") {
     if (legalAction.payload?.damageResolved === true) {
       const { damageAmount, cardsTrashed, damageType } = legalAction.payload;
       if (
@@ -66,11 +73,15 @@ export function resumeOnPlayCardImplementationAfterDamage(
       legalAction.payload.replacementOutcome !== "replaced"
     )
       throw new Error("on_play_damage_completion_missing");
-    continuation.damageResolved = true;
   }
-  if (state.pendingFirstDamageRewards && !state.winner) return;
-  delete state.pendingOnPlayDamageContinuation;
-  if (state.winner) return;
+  if (state.winner || continuation.nextEffectIndex === ability?.effects.length)
+    return;
+  if (state.pendingFirstDamageRewards) {
+    if (continuation.damageId !== state.pendingFirstDamageRewards.damageId)
+      throw Error("on_play_damage_reaction_mismatch");
+    suspendExecution(state, { ...continuation, step: "continue_effects" });
+    return;
+  }
   const resumed = structuredClone(continuation.originAction);
   delete resumed.resolvedEffects;
   executeOnPlayCardImplementationAbility(

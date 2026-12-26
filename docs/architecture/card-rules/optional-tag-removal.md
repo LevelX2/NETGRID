@@ -38,11 +38,11 @@ Credit-Gain-Ordinal bleiben gebunden. Die Validierung prüft beide Zustände
 unabhängig. `ordered-draw-tax.native.test.ts` prüft den generischen Gegenpfad
 mit nachfolgenden Ressourcenwirkungen.
 
-Unterbrochener On-Play-Schaden behält unabhängig davon
-`pendingOnPlayDamageContinuation` und
-`resumeOnPlayCardImplementationAfterDamage`. Die Tagfortsetzung ersetzt
-diesen bestehenden Aufrufpfad nicht. Ebenso bleibt im Defense-Owner die
-allgemeine Phase `replace_damage` neben `choose_tag_removal` erhalten.
+Unterbrochener Schaden beim Ausspielen verwendet `on_play_damage` auf dem
+[Ausführungsstapel](../engine/execution-stack.md). Die Engine übergibt dessen
+Ergebnis an `resumeOnPlayCardImplementationAfterDamage`. Die Tagfortsetzung
+behält ihren eigenen Aufrufpfad. Im Defense-Owner bleibt die allgemeine
+Phase `replace_damage` neben `choose_tag_removal` erhalten.
 
 Nach der vollständigen Ziehauflösung verwendet
 `runner.on_play_remove_tags` ausschließlich den dann aktuellen Tagbestand.

@@ -90,7 +90,7 @@ describe("Paid Stress Test", () => {
       expect(final.runner.credits).toBe(5);
       expect(final.runner.grip).toHaveLength(amount);
       expect(final.pendingChoice).toBeUndefined();
-      expect(final.pendingOnPlayDamageContinuation).toBeUndefined();
+      expect(final.executionStack).toBeUndefined();
       expect(final.runner.clicks).toBe(3);
       expect(final.randomCounter - initial.randomCounter).toBe(2 - amount);
       if (amount === 2)
@@ -112,6 +112,32 @@ describe("Paid Stress Test", () => {
     replayMatches(initial, final);
   });
 
+  it("keeps ordinary prevention after passing a lethal damage replacement", () => {
+    const { state, sources } = fixture({ handAfterPlay: 1, shield: true });
+    installRunnerProgramForTest(state, 234);
+    const opened = play(state, sources[0]!);
+    expect(opened.replacementWindow).toBeDefined();
+    const pending = applyChoice(opened, "runner", "pass");
+    expect(pending.winner).toBeNull();
+    expect(pending.pendingChoice?.presentationKey).toBe("damage_prevention");
+    expect(pending.runner.credits).toBe(0);
+    expect(pending.randomCounter).toBe(state.randomCounter);
+    expect(pending.executionStack?.at(-1)).toMatchObject({
+      kind: "on_play_damage", step: "finish_damage",
+    });
+    const final = prevent(pending, 2);
+    expect(final.runner.credits).toBe(5);
+    expect(final.runner.grip).toHaveLength(1);
+    expect(final.randomCounter).toBe(state.randomCounter);
+    expect(final.executionStack).toBeUndefined();
+    replayMatches(state, final);
+    const lethal = applyChoice(pending, "runner", "pass");
+    expect(lethal.gameEndReason).toBe("flatline");
+    expect(lethal.runner.credits).toBe(0);
+    expect(lethal.executionStack).toBeUndefined();
+    replayMatches(state, lethal);
+  });
+
   it("resumes once after a native flatline replacement instead of damage", () => {
     const { state, sources } = fixture({ handAfterPlay: 1 });
     installRunnerProgramForTest(state, 234);
@@ -124,7 +150,7 @@ describe("Paid Stress Test", () => {
     )!;
     const final = applyChoice(pending, "runner", option.id);
     expect(final.pendingChoice).toBeUndefined();
-    expect(final.pendingOnPlayDamageContinuation).toBeUndefined();
+    expect(final.executionStack).toBeUndefined();
     expect(final.winner).toBeNull();
     expect(final.runner.credits).toBe(5);
     expect(final.runner.grip).toHaveLength(0);
@@ -192,7 +218,7 @@ describe("Paid Stress Test", () => {
     const final = applyChoice(pending, "runner", "pass");
     expect(final.winner).not.toBeNull();
     expect(final.runner.credits).toBe(0);
-    expect(final.pendingOnPlayDamageContinuation).toBeUndefined();
+    expect(final.executionStack).toBeUndefined();
     replayMatches(initial, final);
   });
 });

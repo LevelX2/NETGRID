@@ -1900,11 +1900,12 @@ export function createPendingChoiceRuntimeHosts(
             action,
             deps.selectedChoiceIds(playerAction.selectedChoices),
           ),
-        resumeOnPlayAfterDamage: (state, legalAction) =>
+        resumeOnPlayAfterDamage: (state, legalAction, caller) =>
           resumeOnPlayCardImplementationAfterDamage(
             deps.cardImplementationRuntimeDeps,
             state,
             legalAction,
+            caller,
           ),
         resumePreventableTrashCostContinuation,
         resolveCardImplementationAccessPaymentChoice,

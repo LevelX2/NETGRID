@@ -332,7 +332,7 @@ describe("All-Night Pharmacy", () => {
       if (box) state = applyChoice(state, "runner", "pass");
       expect(state.pendingChoice?.source).toBe(source);
       expect(state.runner.credits).toBe(0);
-      expect(state.pendingOnPlayDamageContinuation).toBeDefined();
+      expect(state.executionStack?.at(-1)).toMatchObject({kind:"on_play_damage",step:"continue_effects"});
       const checkpoint = structuredClone(state);
       state = applyChoice(state, "runner", "draw");
       expect(state.pendingChoice?.source).toContain("runner_draw.draw_tax:");
@@ -350,7 +350,7 @@ describe("All-Night Pharmacy", () => {
       expect(state.runner.tags).toBe(1);
       expect(state.runner.grip).toHaveLength(initial.runner.grip.length - 2);
       expect(state.runner.clicks).toBe(initial.runner.clicks - 1);
-      expect(state.pendingOnPlayDamageContinuation).toBeUndefined();
+      expect(state.executionStack).toBeUndefined();
       expect(state.pendingFirstDamageRewards).toBeUndefined();
       expect(state.pendingChoice).toBeUndefined();
       const effects = state.eventLog

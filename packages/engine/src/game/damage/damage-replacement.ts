@@ -1,3 +1,4 @@
+import { openRemainingDamageWindows } from "./after-replacement";
 import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import {
@@ -36,7 +37,6 @@ import {
   damageTypePayload,
 } from "./damage-runtime-context";
 import {
-  openPdcaDamageReplacementChoice,
   resolveDamageImminentEvent,
   setDamagePayload,
 } from "./damage-event-resolution";
@@ -378,11 +378,15 @@ export function resolveReplacementChoice(
     legalAction.payload = {
       ...basePayload,
       replacementDecision: "pass",
-      replacementOutcome: "original_resolved",
       originalAmount: numberPayload(event, "amount"),
     };
     clearReplacementState(state);
-    if (openPdcaDamageReplacementChoice(state, event, legalAction)) return;
+    const suspended = openRemainingDamageWindows(state, event, legalAction);
+    legalAction.payload = {
+      ...legalAction.payload,
+      replacementOutcome: suspended ? "original_pending" : "original_resolved",
+    };
+    if (suspended) return;
     const summary = resolveDamageImminentEvent(state, event);
     setDamagePayload(legalAction, summary);
     return;
