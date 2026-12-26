@@ -82,6 +82,17 @@ derselben Zahlung bei einem doppelt gespeicherten Rückweg oder eine Antwort
 für eine andere Zugriffskarte. Ein unpassender Auftrag wird abgelehnt.
 Die ausführlichere Prüfung importierter Zustände bleibt getrennt.
 
+Die Erstschadenfolge bindet die Art ihres Aufrufers bereits beim Angebot
+in `pendingFirstDamageRewards.returnTo`. Bei einem verschachtelten Aufruf
+müssen der unterste Eintrag und die Schadenskennung dazu passen. Eine
+eigenständige Ziehung etwa nach ICE-Schaden hat ausdrücklich
+`standalone` als Ziel. Die Bindung liegt außerhalb des Stapels.
+Der [Import- und Antworttest](../../../packages/engine/src/index-tests/mechanics/paid-stress-test-return.test.ts)
+entfernt in Kopien den äußeren Eintrag oder den ganzen Stapel. Die Prüfung
+verwirft diese Kopien vor der Antwort des Runners beziehungsweise der Korp.
+Für die Integrität des gesamten Verlaufs bleiben StateHash und Replay
+maßgeblich. Eine ältere offene Erstschadenfolge ohne Bindung wird abgelehnt.
+
 Die [Ausspielfolge](damage-runtime-architecture.md#geordnete-on-play-effekte)
 verwendet wieder die ursprünglich bezahlte Aktion. Der
 [Zugriff](access-runtime-architecture.md) bleibt am aktuellen Run und der

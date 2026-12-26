@@ -1,4 +1,4 @@
-import { suspendExecution } from "../mechanics/execution-stack";
+import { suspendDamageCaller } from "../mechanics/suspend-damage-caller";
 import type {
   GameState,
   LegalAction,
@@ -79,7 +79,7 @@ export function resumeOnPlayCardImplementationAfterDamage(
   if (state.pendingFirstDamageRewards) {
     if (continuation.damageId !== state.pendingFirstDamageRewards.damageId)
       throw Error("on_play_damage_reaction_mismatch");
-    suspendExecution(state, { ...continuation, step: "continue_effects" });
+    suspendDamageCaller(state, { ...continuation, step: "continue_effects" });
     return;
   }
   const resumed = structuredClone(continuation.originAction);

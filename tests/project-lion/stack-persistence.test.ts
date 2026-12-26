@@ -34,7 +34,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /executionStack|stackDepth|stackOrder|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 

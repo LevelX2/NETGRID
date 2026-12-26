@@ -229,6 +229,8 @@ export type GameState = {
   pendingFirstDamageRewards?: {
     turnSerial: number;
     damageId: string;
+    /** A nested reward must retain its caller across offer, draw and reload. */
+    returnTo: "standalone" | Exclude<ExecutionFrame["kind"], "first_damage_draw">;
     returnActiveSide: Side;
     resumeTurn?: "runner_start" | "runner_end";
     remaining: Array<{

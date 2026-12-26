@@ -1,5 +1,5 @@
 import { accessSourceActive } from "./access-source-activation";
-import { suspendExecution } from "../../mechanics/execution-stack";
+import { suspendDamageCaller } from "../../mechanics/suspend-damage-caller";
 import { isCapturingDamageForQuote } from "../action-quote-projection";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import { executeCreditLoss } from "../../ability-engine/credit-loss";
@@ -830,7 +830,7 @@ export function executeCardImplementationAccessEffectStep(
           throw Error("access_damage_package_missing");
         event.payload.ambushPaidDamage = amount;
       }
-      suspendExecution(host.state, {
+      suspendDamageCaller(host.state, {
         kind: "access_damage",
         step: resolved ? "continue_effects" : "finish_damage",
         damageId,

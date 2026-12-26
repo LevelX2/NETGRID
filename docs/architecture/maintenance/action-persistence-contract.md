@@ -170,6 +170,13 @@ bereits ausgeführten Zufallsziehungen wieder her. Die Sperre nach verdeckter
 Information gilt unverändert. Eine andere Antwort nach Undo kann dadurch
 die weitere Auflösung ändern, ohne frühere Ziehungen zu wiederholen.
 
+Bei einer unterbrochenen Erstschadenziehung speichert die Engine mit
+`returnTo`, ob die Ziehung eigenständig ist oder zu welchem Aufrufer sie
+zurückkehrt. Fehlt bei der [Bindungsprüfung](../engine/execution-stack.md#ablauf-im-spiel)
+dieser Aufrufer, ist der importierte Zustand ungültig. Eine Antwort kann
+die beschädigte Ziehung nicht abschließen. StateHash und Journal bleiben
+für die Prüfung des vollständigen Spielverlaufs erforderlich.
+
 Der [SQLite-Vergleich](../../../tests/project-lion/stack-persistence.test.ts)
 öffnet laufende Partien nach Unterbrechungen erneut. Er vergleicht die
 Zustandshashes, Zufallsbelege, Ereignisse und Sichten beider Seiten

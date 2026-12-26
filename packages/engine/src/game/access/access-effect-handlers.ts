@@ -1,4 +1,4 @@
-import { suspendExecution } from "../../mechanics/execution-stack";
+import { suspendDamageCaller } from "../../mechanics/suspend-damage-caller";
 import {
   isChoiceSourceOf,
   readChoiceBindings,
@@ -388,7 +388,7 @@ export function resumeAccessEffectAfterDamage(
   if (host.state.pendingFirstDamageRewards) {
     if (host.state.pendingFirstDamageRewards.damageId !== continuation.damageId)
       throw Error("access_damage_reaction_mismatch");
-    suspendExecution(host.state, { ...continuation, step: "continue_effects" });
+    suspendDamageCaller(host.state, { ...continuation, step: "continue_effects" });
     return;
   }
   executeCardImplementationAccessEffectSteps(
