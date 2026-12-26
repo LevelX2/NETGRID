@@ -18,7 +18,7 @@ function shardGroup(count) {
   }));
 }
 const localShards = shardGroup(3);
-const selectableShards = [...localShards, ...shardGroup(5)];
+const selectableShards = [...localShards, ...shardGroup(6)];
 const args = process.argv.slice(2);
 const selectedShard =
   args.length === 1
@@ -26,13 +26,13 @@ const selectedShard =
     : undefined;
 if (args.length > 0 && !selectedShard) {
   throw new Error(
-    "Expected no arguments or exactly one --shard=N/3 or --shard=N/5 with a valid index.",
+    "Expected no arguments or exactly one --shard=N/3 or --shard=N/6 with a valid index.",
   );
 }
 const shards = selectedShard ? [selectedShard] : localShards;
 const shardValues = shards.map(({ value }) => value).join(", ");
-// The five CI shards reuse workers and run them in parallel.
-const reuseWorkers = selectedShard?.value.endsWith("/5") ?? false;
+// The six CI shards reuse workers and run them in parallel.
+const reuseWorkers = selectedShard?.value.endsWith("/6") ?? false;
 const workers = reuseWorkers ? reusedTestWorkers() : 1;
 const startedAt = performance.now();
 

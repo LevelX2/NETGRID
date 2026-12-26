@@ -20,7 +20,7 @@ export default class AiTestSequencer extends BaseSequencer {
   async shard(specs) {
     const { shard, root } = this.ctx.config;
     // Keep the existing local three-shard selection unchanged.
-    if (shard.count !== 5) return super.shard(specs);
+    if (shard.count !== 6) return super.shard(specs);
     if (
       !Number.isSafeInteger(shard.index) ||
       shard.index < 1 ||

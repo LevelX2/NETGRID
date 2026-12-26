@@ -405,7 +405,13 @@ test("excludes a prior infrastructure-failed baseline even with a complete Vites
 });
 
 test("matches every new shard against a complete unsplit main run and rejects a missing shard", () => {
+  const ai = (count) =>
+    Array.from(
+      { length: count },
+      (_, i) => "AI tests (shard " + (i + 1) + "/" + count + ")",
+    );
   const oldNames = [
+    ...ai(5),
     "Web tests",
     "Server tests",
     "Static checks and contracts",
@@ -421,6 +427,7 @@ test("matches every new shard against a complete unsplit main run and rejects a 
   );
   assert.equal(checks.length, 2);
   const newNames = [
+    ...ai(6),
     ...checks,
     "Asset checks",
     "Architecture and contracts",
@@ -464,6 +471,24 @@ test("matches every new shard against a complete unsplit main run and rejects a 
       groups.slice(1).map((_, index) => run(index + 1)),
       (id) => groups[id - 1],
       logs,
+    );
+  const previous = [
+    ...current.filter(({ name }) => !name.startsWith("AI tests")),
+    ...ai(5).map((name) => ({ ...failed(1), name, conclusion: "success" })),
+  ];
+  assert.match(compare(previous, current), /Vergleich mit \[Lauf #1/);
+  assert.match(
+    compare(previous, previous.slice(0, -1), current),
+    /Vergleich mit \[Lauf #1/,
+  );
+  for (const missing of ai(6))
+    assert.throws(
+      () =>
+        compare(
+          previous,
+          current.filter(({ name }) => name !== missing),
+        ),
+      /unvollständig/,
     );
   assert.match(compare(singleCheck, current), /Vergleich mit \[Lauf #1/);
   assert.match(

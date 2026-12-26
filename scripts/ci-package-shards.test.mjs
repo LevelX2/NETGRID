@@ -104,6 +104,24 @@ for (const [directory, count] of [
           (plugin) => plugin.name === "netgrid-ci-package-bundle",
         );
       assert.equal(pluginFor(byFile(mocked)), undefined);
+      if (suite === "web") {
+        const portal = byFile("incident-log-presentation.test.tsx");
+        assert.equal(portal.name, "isolated");
+        assert.ok(pluginFor(portal));
+        assert.equal(
+          byFile("corp-hand-discard-presentation.test.tsx").name,
+          "source",
+        );
+        assert.equal(
+          byFile("chronicle-rd-agenda-tooltip.test.tsx").name,
+          "source",
+        );
+        assert.ok(
+          workflow.includes(
+            "matrix.suite == 'web' && '!/data/scenarios/ai-decision-checkpoints/' || ''",
+          ),
+        );
+      }
       const bundle = pluginFor(shared[0].project);
       const publicId = bundle.resolveId("@netgrid/engine");
       assert.ok(publicId);

@@ -13,6 +13,23 @@ import {
   validateAiTimings,
 } from "./lib/ai-shard-partition.mjs";
 
+test("CI runs each of the six AI selections exactly once", () => {
+  const workflow = readFileSync(
+    new URL("../.github/workflows/ci.yml", import.meta.url),
+    "utf8",
+  );
+  const jobs = [
+    ...workflow.matchAll(
+      /name: AI tests \(shard (\d+\/\d+)\)\s+command: pnpm test:ai:shards --shard=(\d+\/\d+)/g,
+    ),
+  ];
+  const groups = Array.from({ length: 6 }, (_, index) => index + 1 + "/6");
+  assert.deepEqual(
+    jobs.map(([, label, selection]) => [label, selection]),
+    groups.map((group) => [group, group]),
+  );
+});
+
 const baseline = JSON.parse(
   readFileSync(new URL("./ai-test-timings.json", import.meta.url), "utf8"),
 );
@@ -143,9 +160,9 @@ test("rejects accumulated timing overflow instead of scheduling with rounded wei
   );
 });
 
-test("preserves every measured file and total work in three- and five-way plans", () => {
+test("preserves every measured file and total work in three-, five- and six-way plans", () => {
   const input = entries(Object.keys(baseline.files));
-  for (const count of [3, 5]) {
+  for (const count of [3, 5, 6]) {
     const plan = partitionAiTests(input, count, baseline);
     assert.deepEqual(
       plan.shards
@@ -217,7 +234,7 @@ test("runs isolated files before shared ones, each longest first", () => {
   );
 });
 
-test("real Vitest discovery has the same complete suite in five disjoint runtime shards", async (t) => {
+test("real Vitest discovery has the same complete suite in six disjoint runtime shards", async (t) => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const aiRoot = path.join(root, "packages/ai");
   const directory = mkdtempSync(
@@ -292,8 +309,8 @@ test("real Vitest discovery has the same complete suite in five disjoint runtime
   const sequencer = new ctx.config.sequence.sequencer(ctx);
   const selected = [];
   const loads = [];
-  for (let index = 1; index <= 5; index++) {
-    ctx.config.shard = { index, count: 5 };
+  for (let index = 1; index <= 6; index++) {
+    ctx.config.shard = { index, count: 6 };
     const part = await sequencer.shard(specs);
     const reversed = await sequencer.shard([...specs].reverse());
     assert.deepEqual(keys(part), keys(reversed));
@@ -332,6 +349,6 @@ test("real Vitest discovery has the same complete suite in five disjoint runtime
     );
   }
   t.diagnostic(
-    `Discovery: ${specs.length} files; 5 estimated shard times: ${loads.map((n) => (n / 60000).toFixed(2)).join(", ")} minutes. No test bodies executed.`,
+    `Discovery: ${specs.length} files; 6 estimated shard times: ${loads.map((n) => (n / 60000).toFixed(2)).join(", ")} minutes. No test bodies executed.`,
   );
 });

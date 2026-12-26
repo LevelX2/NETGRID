@@ -28,13 +28,19 @@ function read(file, cache) {
     const imports = dependencies.filter((candidate) =>
       testCode.test(candidate.replaceAll("\\", "/")),
     );
+    // Web's React portal mocks affect app modules loaded by Vitest. The
+    // package bundle contains neither the app nor React DOM. Keep the mock
+    // in the original code for worker isolation and inspect all other calls.
+    const sourceCode = file.replaceAll("\\", "/").includes("/apps/web/")
+      ? code.replace(/\bvi\.mock\(\s*["']react-dom["']\s*,/g, "")
+      : code;
     cache.set(file, {
       replaces: replacesModules(code),
       // Vitest must intercept module bindings before an optimizer can inline
       // them. App-local instance spies and fake clocks still need isolation.
       source:
         /\b(?:vi|vitest)\s*\.\s*(?:mock|doMock|unmock|doUnmock|resetModules)\b/.test(
-          code,
+          sourceCode,
         ) ||
         (/\bspyOn\b/.test(code) &&
           (file.replaceAll("\\", "/").includes("/packages/") ||

@@ -171,7 +171,7 @@ Die Freigaberegeln für eine spätere Bereinigung bleiben bestehen.
 - Der ausdrücklich beauftragte vollständige lokale KI-Testlauf ist
   `corepack pnpm test:ai:shards`. Er startet drei feste Shards parallel und
   begrenzt jeden Shard auf einen Vitest-Worker.
-- Die fünf GitHub-KI-Shards werden nach gemessener Dateilaufzeit verteilt.
+- Die sechs GitHub-KI-Shards werden nach gemessener Dateilaufzeit verteilt.
   Die [Messbasis und Auswahlprüfung](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
   binden die Schätzung an einen vollständig erfassten grünen KI-Lauf.
   `node --test scripts/ai-shard-partition.test.mjs` prüft die Partitionen
