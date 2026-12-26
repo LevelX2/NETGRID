@@ -6,9 +6,10 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 ## Project Lion
 
-[Project Lion 3](project-lion-3.md) dokumentiert die unabhängige Untersuchung
-zur Verschachtelung unterbrochener Aktionen. Welche Rückwege einen
-gemeinsamen Stapel brauchen, ist offen.
+[Project Lion 3](project-lion-3.md#abschlussbericht-lion-22) ist unabhängig
+abgenommen. Im tiefsten geprüften Ablauf warten vier Aufrufer bei zwei
+Stapeleinträgen. Der bestehende Stapel bleibt erhalten. Der Verkauf von
+Kredit aus Chiba über Diverses zu verkaufen erfordert eine lokale Korrektur.
 
 Project Lion 2 ist [vollständig lokal integriert](project-lion-2.md#übernahme-des-restprogramms).
 Die Engine wartet beim Run-Beginn auf die

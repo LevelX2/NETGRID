@@ -16,10 +16,15 @@ import {
 import {
   apply,
   applyChoices,
+  moveRunnerCardCopyToGrip,
+  moveCorpCardToHq,
+  toCorpTurnFromRunnerMain,
   MECHANIC_SMOKE_DECKS,
   setCardCounterForTest,
   toRunnerTurn,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { DEMO_DECKS } from "../../packages/shared/src/index";
+import { setGripCount } from "../../packages/engine/src/test-fixtures/first-damage-reward-fixture";
 import { departure } from "./departure-fixture";
 import { markerFixture, start, answer } from "./marker-fixture";
 import { paidReturnFixture } from "./paid-return-fixture";
@@ -513,4 +518,121 @@ for (const n of [1, 2]) {
   assert.equal(end.runner.credits, initial.runner.credits - 3);
   assert.equal(end.runner.tags, 2);
   assert.equal(end.runner.grip.length, 2);
+}
+
+// Corporate Detective Agency moves both resources before resolving either
+// departure. Compare both permutations of the same unordered selection.
+{
+  const { demo_runner_001: runner, demo_corp_001: corp } = DEMO_DECKS;
+  let state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: "lion3-batch",
+      runnerDeck: {
+        ...runner,
+        cards: [
+          ...runner.cards.filter((c) => ![732, 1064].includes(c.id)),
+          { id: 732, quantity: 1 },
+          { id: 1064, quantity: 2 },
+        ],
+      },
+      corpDeck: {
+        ...corp,
+        cards: [
+          ...corp.cards.filter((c) => c.id !== 498),
+          { id: 498, quantity: 1 },
+        ],
+      },
+    }),
+  );
+  state.runner.credits = 40;
+  const ids: CardInstanceId[] = [];
+  for (const definition of [732, 1064, 1064]) {
+    const id = moveRunnerCardCopyToGrip(state, definition);
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === id,
+    );
+    if (definition === 1064) ids.push(id);
+  }
+  const base = toCorpTurnFromRunnerMain(state);
+  const op = moveCorpCardToHq(base, 498);
+  base.corp.credits = 12;
+  base.runner.tags = 1;
+  setGripCount(base, 3);
+  assert.deepEqual(validateGameState(base).errors, []);
+  const selection = apply(
+    base,
+    "corp",
+    (a) => a.type === "play_operation" && a.source === op,
+  );
+  assert.equal(selection.pendingChoice?.selectionOrdering, "unordered");
+  for (const pair of [ids, ids.slice().reverse()]) {
+    const pause = applyChoices(
+      selection,
+      "corp",
+      pair.map(
+        (id) =>
+          selection.pendingChoice!.options.find((o) => o.value === id)!.id,
+      ),
+    );
+    assert.deepEqual(validateGameState(pause).errors, []);
+    assert(ids.every((id) => pause.runner.heap.includes(id)));
+    const hit = pause.runner.heap.find(
+      (id) => !base.runner.heap.includes(id) && !ids.includes(id),
+    )!;
+    console.log(
+      "ordering",
+      selection.eventLog.at(-1)!.publicPayload.runnerInstalledMultiTrashOrdering,
+      pause.eventLog.at(-1)!.publicPayload.runnerInstalledMultiTrashOrdering,
+      base.randomCounter,
+      pause.randomCounter,
+      pause.cardInstances[hit]!.definitionId,
+    );
+    const queue = pause.pendingRunnerOwnDepartureDamage!;
+    assert.deepEqual(
+      queue.map((row) => row.nextPacket),
+      [1, 0],
+    );
+    assert.deepEqual(
+      new Set(queue.map((row) => row.sourceCardId)),
+      new Set(ids),
+    );
+    assert.equal(pause.executionStack?.length ?? 0, 0);
+    for (const option of ["draw", "decline"]) {
+      const end = answer(JSON.parse(JSON.stringify(pause)), option);
+      assert.equal(hashState(end), hashState(answer(pause, option)));
+      assert.deepEqual(validateGameState(end).errors, []);
+      assert.equal(end.winner, option === "draw" ? null : "corp");
+      assert.equal(end.runner.coreDamage, 2);
+      assert.equal(end.runner.grip.length, 0);
+      assert.equal(end.pendingRunnerOwnDepartureDamage, undefined);
+      assert.equal(end.pendingChoice, undefined);
+      const packets = end.eventLog
+        .slice(base.eventLog.length)
+        .flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+        .filter((e) => e.reason === "runner_own_departure_damage");
+      assert.deepEqual(
+        packets.map((p) => p.damageType),
+        ["core", "meat", "core", "meat"],
+      );
+      const replay = replayEvents(
+        base,
+        end.eventLog.slice(base.eventLog.length),
+      );
+      assert(replay.ok);
+      assert.equal(replay.actualFinalStateHash, hashState(end));
+      console.log(
+        "batch",
+        base.stateVersion,
+        pause.stateVersion,
+        pair,
+        queue.map((row) => row.sourceCardId),
+        option,
+        end.stateVersion,
+        end.winner,
+        hashState(end),
+      );
+    }
+  }
 }

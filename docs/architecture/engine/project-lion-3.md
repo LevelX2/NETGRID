@@ -1,6 +1,6 @@
 # Project Lion 3 – Wie tief müssen Spielaktionen verschachtelt werden?
 
-**Planfassung 1 vom 26.12.2026 · Gegenproben abgeschlossen**
+**Planfassung 1 vom 26.12.2026 · LION-19 bis LION-22 unabhängig abgenommen**
 
 ## Entscheidungsfrage
 
@@ -59,7 +59,7 @@ die Ablehnung einer ungültigen Struktur.
 | LION-19 | Prüfbasis und Begriffe | Gemeinsame Fälle, Erwartungen, Quellen und Messverfahren | Abgeschlossen |
 | LION-20 | Zwei unabhängige Untersuchungen | Getrennte Berichte über Spielabläufe und technische Bindungen | Abgeschlossen |
 | LION-21 | Gegenproben und Alternativen | Reproduzierbare Befunde und Vergleich je Ablauf | Abgeschlossen |
-| LION-22 | Unabhängige Abnahme | Begründete Entscheidung mit Grenzen und gegebenenfalls Folgeauftrag | Geplant |
+| LION-22 | Unabhängige Abnahme | Begründete Entscheidung mit Grenzen und gegebenenfalls Folgeauftrag | Abgeschlossen |
 
 ### LION-19 – Prüfbasis festlegen
 
@@ -411,8 +411,7 @@ Beim [Mateo-Verkauf](../../../tests/project-lion/departure-fixture.ts)
 mit Seed `lion3-departure` liegen bereits beide Karten im Heap,
 sechs Credits sind gutgeschrieben und die Paketindizes stehen auf 1 und 0.
 Umgekehrte Auswahl kehrt die Quellenfolge um. Der Code bewegt beide Karten
-nacheinander in einer Antwort. Ein atomarer gleichzeitiger Abgang ist damit
-offen. Ob der Erlös hier vor dem ersten Schaden verfügbar sein darf, folgt
+nacheinander in einer Antwort. Der gleichzeitige Abgang ist erst mit 498 in LION-22 belegt. Ob der Erlös hier vor dem ersten Schaden verfügbar sein darf, folgt
 nicht aus der speziellen Chiba-Errata. Die letzte Antwort enthält Fleisch,
 Hirn und Fleisch in `resolvedEffects`. Die Kurzfelder melden nur den letzten
 Punkt Fleischschaden. [Die Summierung](../../../packages/engine/src/game/events/public-damage-context.ts)
@@ -469,11 +468,11 @@ Keine Strategieaussage. Bei M-end endet der Run erst nach der zweiten
 Ziehung und PDCA mit vier Karten und einem Tag.
 
 Gezielte Vitest-Läufe auf diesem Stand, jeweils mit Namensfilter.
-20 Fälle zu Persistenz und Marker-Spielern einschließlich erlaubtem Undo,
+22 Fälle zu Persistenz und Marker-Spielern einschließlich erlaubtem Undo,
 Sperre nach Kartengewinn, erneuter Version mit alter Eingabe und verdeckten
 Zwillingen 373/397. 21 weitere zu Trace, Tausch, verschachtelten Markern,
 Tag-Priorität, PDCA und bezahlten Folgen. Acht Engine-Fälle zu Second
-Spine, Mateo und regulärer Chiba-Abgabe. Alle 49 bestanden. Vier Dateien
+Spine, Mateo und regulärer Chiba-Abgabe. Alle 51 bestanden. Vier Dateien
 der Untersuchung per TypeScript-API ohne Diagnose. Keine allgemeine
 Abdeckung aller Spielersichten, Decks oder Kombinationen behauptet.
 
@@ -533,6 +532,135 @@ Nachweis aller erlaubten Eltern bei unterbrochener Ziehung. Keine dieser
 Varianten entscheidet, ob die Karte überhaupt abgegangen ist. Das
 Schrittprotokoll genügte für die Diagnose. Kein Bedarf für zusätzliche
 Laufzeitprotokolle.
+
+## Abschlussbericht LION-22
+
+1. **Hoch, reguläre Aktionen verhindern eine fällige Niederlage.** 312 umgeht beim
+   Verkauf von 380 die Abgangspflicht. Die Gegenposition, drei Credits
+   Erlös könnten die fehlenden drei decken, scheitert an der ausdrücklichen
+   Errata und erklärt auch die dreizehn Credits bei ausreichendem Guthaben
+   nicht. Beide Reproduktionen zeigen denselben Fehler. Die Zugendkontrolle
+   belegt die richtige Abgabe außerhalb des Verkaufs.
+2. **Hohe Wirkung bei beschädigten Zuständen, Eintritt offen.** D kann
+   den Sieger ändern, M und T können den Rückweg verlieren, P kann Credits
+   erfinden. Gegen die Annahme eines regulären Spielfehlers sprechen die
+   intakten Durchläufe. Gegen die Annahme, die Zustandsprüfung genüge,
+   sprechen die einzeln akzeptierten Änderungen samt erster Antwort.
+   Die Beobachtung gilt für die geprüften Engine-Eingänge. Ob ein
+   persistierter Fremdstand die vorgeschalteten Prüfungen passiert, ist offen.
+3. **Klärungsbedarf bei Abgängen.** Bei 498 hängt die erste verlorene
+   Karte von der Reihenfolge einer als ungeordnet angebotenen Auswahl ab.
+   Die Kurzfelder zu D2 könnten als
+   Gesamtschaden gelesen werden. Die drei einzelnen Belege der letzten
+   Aktion sind vollständig. Ein sichtbarer Chronikfehler ist damit
+   weder bewiesen noch ausgeschlossen. Auch die zeitliche Verfügbarkeit
+   des Verkaufserlöses bei Mateo bleibt offen.
+
+**Architekturentscheidung am Stand `49aaf742b8`.** Den gemeinsamen Stapel
+in seiner heutigen Form beibehalten. Die fachliche Tiefe übersteigt
+seine Länge. Das stärkste Argument für eine Erweiterung ist die verteilte
+Rückgabe in M. Die zusätzliche Ebene würde eine Rückgabe zentralisieren,
+aber weder die Liste gleichrangiger Quellen noch den späteren Run-Abschluss
+ersetzen. Keine der beobachteten Fehlwirkungen entsteht durch erschöpfte
+Stapeltiefe. Die Ablehnung eines synthetischen dritten Eintrags allein
+wäre kein Beleg für diese Entscheidung.
+
+| Fall | Größte belegte Tiefe fachlich / im Stapel | Rückweg, Urteil und Gegenargument | Grenze |
+| --- | --- | --- | --- |
+| T | 3 / 1 | **Lokal korrigieren.** Apotheke gibt Tag-Folge und Ziehung zurück. Zwei ausstehende äußere Steuern in T-paid widerlegen die bereits fertige Ziehung | Andere Zugabschlüsse separat binden |
+| M | 4 / 2 | **Lokal korrigieren.** 724 → Steuer → Ziehung → Marker. M-end hat fünf offene Aufgaben, der Endauftrag ruft die Markerfolge aber nicht auf. M7 entkräftet den Einwand des bereits erreichten Spielziels | Vorbereitete Marker. Kein Nachweis einer globalen Höchsttiefe |
+| P | 1 / 0 | **Lokal korrigieren.** Ertragsfolge wartet auf Umleitung. Die geparkte Wahl ist kein weiterer Zahlungsvorgang. Gleiches Ergebnis in beiden Reihenfolgen | Integrität einer gekürzten Liste braucht eine unabhängige Referenz |
+| D | 2 / 1 mit Steuer, sonst 1 / 0 | **Lokal korrigieren.** Abgang wartet auf Apotheke, diese gegebenenfalls auf Steuer. Zweite Quelle verlängert die Liste. Das Umkehren der Auswahl kehrt die Quellenfolge um | Gleichzeitiger Abgang mit 498 belegt, Bedeutung der Auswahlreihenfolge offen |
+| K | Je höchstens 1 / 0 in den Kontrollen | **Beibehalten.** Geschütztes Programm bleibt nach dem Run an die Trace gebunden. Speicherwahl und Überlastung brauchen keine gemeinsame Rückkehr zur Installation | Keine Kombination aller drei Kontrollfälle geprüft |
+
+**Ergänzende Gegenproben zur Abnahme.** D2 aus `departure(2, 3)`,
+zusätzlich 525 mit `putCorpRootInRemote` offen und aktiv setzen und das
+Guthaben vor dem Verkauf auf null setzen. Nach Verkauf in v8 sechs
+Credits, nach `draw` in v9 eine Steuerfrage bei unveränderten Paketindizes
+1 und 0 und genau einem Eintrag `first_damage_draw`. Nach `pay_credit`
+in v10 fünf Credits und alle drei restlichen Pakete. Endhash und Replay
+`fnv1a:87dd8b7d`. Das bestätigt die technische Reihenfolge aus A.
+
+Bei P in v12 nur `remaining[0].sourceCardId` auf die Instanz des gespielten
+Events 310 oder nur `sourceDefinitionId` auf 310 setzen. Die Importprüfung
+beanstandet jeweils die Quelle, `redirect_1` wird dennoch angenommen.
+Beide Felder zusammen auf dieses zusammenpassende, fachlich falsche Paar
+gesetzt passieren sogar beide Prüfungen. Nach `redirect_0` schreibt der
+öffentliche Ersatzbeleg den Ertrag dem Event im Heap statt Anika zu.
+Der Betrag bleibt gleich. Die Kartenidentität allein belegt also keine
+Berechtigung für den Ertrag.
+
+**Gleichzeitiger Abgang nachgewiesen.** Die unabhängige Abnahme
+identifizierte die [Konzern-Detektei 498](../../../packages/cards/src/specs/originalset-v1/onr_v1_286_corporate-detective-agency.card-spec.ts).
+Der [Korp-Auftrag](../../../packages/engine/src/game/engine-runtime-internal/corp-runtime-resolvers.ts)
+übergibt beide Ziele an [die gemeinsame Zonenänderung](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts)
+ab Zeile 193. Beide verlassen vor der ersten Abgangswirkung das Spiel.
+Das Messprogramm wiederholt die unabhängige Probe mit Seed `lion3-batch`,
+zwei installierten Mateo, 732, drei Handkarten und einem Tag.
+
+| Version | Eingabe und Angebot | Ergebnis |
+| --- | --- | --- |
+| v9 | Korp spielt 498, Korp darf bis zu zwei Ziele wählen | Auswahl als `unordered` angeboten. Kein Stapel |
+| v10 | Korp wählt beide Mateo, Runner erhält die Apothekenwahl | Beide im Heap, erster Hirnschaden verbucht. Die Abgangsliste wartet mit 1 und 0. Tiefe 1 / 0 |
+| v11 | Runner zieht oder verzichtet | Vier Pakete insgesamt in der Reihenfolge Hirn, Fleisch, Hirn, Fleisch. Ziehen rettet mit leerer Hand, Verzicht führt zur Flatline. Keine Restliste |
+
+Die Wiederholung bestätigt die vier Replay-Hashes der unabhängigen Probe.
+In Installationsreihenfolge ergeben Ziehen und Verzicht `fnv1a:20b1fefb`
+und `fnv1a:5d916e16`, umgekehrt `fnv1a:203c7709` und `fnv1a:075e4f7e`.
+Die vollständigen Eingaben unterscheiden sich. Verschiedene Hashes allein
+belegen daher keinen Fehler. Entscheidend ist, dass das öffentliche
+Ergebnis `ordered` meldet und trotz gleicher Zielmenge beim ersten
+Treffer je nach Eingabereihenfolge Karte 600 oder 595 fällt. Ob die Korp
+die Reihenfolge steuern darf, ist zu klären. Dann entweder diese Wahl
+ausdrücklich anbieten oder die ungeordnete Auswahl nach der maßgeblichen
+Regel auflösen. Das betrifft den Auftrag vor der Schadensfolge.
+
+**Empfohlener erster Folgeauftrag, noch nicht begonnen.** Den Verkauf in
+`nonsearch-choice-handlers.ts` für Ressourcen an die bestehende
+Abgangsbehandlung in `lifecycle-runtime.ts` anbinden. Vor jeder Gutschrift
+die Verpflichtung von 380 genau einmal auflösen und bei Niederlage die
+Auszahlung stoppen. Aufwand voraussichtlich klein bis mittel, da auch
+Mehrfachauswahl, echte Abgänge, Hardware-Ersatz und Reihenfolge betroffen
+sind. Abnahme mit beiden Guthabenvarianten aus LION-21, unveränderter Abgabe
+am Zugende, Mehrfachverkauf in beiden Reihenfolgen, D2, öffentlichem
+Beleg, Replay und Wiederöffnung.
+
+**Danach getrennt bewerten.** Bei T und M die erlaubte Rückkehrphase beim
+Erzeugen und vor Verbrauch fachlich binden. Bei P Beträge und Quelle gegen
+den tatsächlichen Ertragsauftrag prüfen. Bei D Reihenfolge und Fortschritt
+gegen den gebundenen Abgang prüfen. Aufwand für lokale Bindungen klein
+bis mittel, für gelöschte oder verkürzte Listen abhängig vom vorhandenen
+unabhängigen Journal- oder Snapshotnachweis. Ein aus der veränderten
+Liste selbst berechneter Hash reicht nicht. Zuerst klären, was beim
+Laden bereits abgefangen wird. Keine pauschale Zustandsprüfung je Aktion.
+Ziel sind unveränderte legale Teilantworten und Ablehnung der belegten
+Fehlbindungen vor Wirkung und Zufallsverbrauch.
+
+**Revisionsgrenze.** Während der Untersuchung änderte sich das lokale
+`main` nach dem Startabgleich. Der Vergleich von `6347383838` mit
+`f3b1a903ab` zeigt unter anderem Änderungen an öffentlichen Chronikbelegen
+und der Vergabe interner Effektkennungen bei Abgangsschäden. Der
+Verkaufshelfer blieb in diesem Vergleich unverändert. Die Abnahme bezieht
+sich auf die gemeinsame Prüfrevision. Vor einer späteren Übernahme
+besonders die Belege bei D2 und die Sichtvergleiche erneut prüfen.
+
+### Unabhängige Abnahme
+
+Die dritte, an A und B unbeteiligte Instanz hat am Produktstand
+`49aaf742b8` mit Nachweisen bis `d07f67dcef` den Abschlussbericht
+unabhängig geprüft. Sie hat die neun Messfälle hashgleich wiederholt,
+beide Chiba-Verkäufe und Kontrollen bestätigt, Spieler- und
+Persistenzprüfungen im Code nachvollzogen und die vier Varianten von
+498 selbst ausgeführt. Die fachliche Abnahme gilt mit der oben
+eingearbeiteten Ergänzung zu D. Die anschließende eigene Wiederholung
+bestätigte alle vier Varianten, einschließlich des ersten Zufallsverbrauchs
+von Zähler 42 auf 43. Die gezielten Vitest-Läufe wurden im Hauptlauf
+ausgeführt. Zwei zusätzliche Fälle zu verdeckten Zwillingen ergänzten
+dabei die ersten 49 auf 51. Keine Änderung des Produktcodes.
+
+**Ergebnis.** LION-19 bis LION-22 sind abgeschlossen. Die Entscheidung
+gilt für die nachgewiesenen Abläufe. Der erste empfohlene Folgeauftrag
+ist die Korrektur des Verkaufs. Die Umsetzung liegt außerhalb der Untersuchung.
 
 ## Startprompt für einen neuen Chat
 
