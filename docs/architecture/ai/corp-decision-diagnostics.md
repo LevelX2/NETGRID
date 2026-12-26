@@ -171,14 +171,39 @@ eigenen Nachweis. Sie erhält keinen weiteren Planvergleich. Ein
 Versuchsindizes, Strategieversuche und Projektvarianten laufen getrennt.
 
 Mit `--standard` untersucht derselbe Bericht die reguläre Planwahl.
-Die Kontrolle läuft ohne Strategieversuch. Für die Beobachtung erhält
-der Simulator `mode: "observe"` und `explainDecisions: true`, ohne
-strategische Bewertungsfunktion. Beide Läufe müssen dieselben
-Engine-Befehle, Planbindungen und Zustandsprüfsummen liefern. Ein
-Bewertungsaufruf in der Standardspur bricht die Prüfung ab.
+In beiden Läufen bleibt der strategische Bewerter aus.
+Nur der zweite aktiviert `corpDecisionDetails`. Ein Bewertungsaufruf
+in der Standardspur bricht die Prüfung ab.
 Die Zahl der unter Beobachtung beschriebenen Angebote ist keine Zahl
 tatsächlich bewerteter Alternativen. Die Optionen für zusätzliche
 Geldaufträge oder Einbaufolgen gehören zur gesonderten Versuchsspur.
+
+Die private Kontrolle bindet jeden ausgeführten Befehl an den Eintrag
+im Engine-Journal. `audit.steps` enthält eine Prüfsumme pro Aktion,
+einschließlich der KI-Eingabe, der tatsächlichen Auswahl, der Ziele und
+des Folgezustands. `audit.windows` ordnet der Corp-Hauptentscheidung den
+Ausführer, Plan, Schritt, Weg und unmittelbar folgenden Befehl zu.
+Bei `executed.cost` unterscheidet der Bericht Angebot (`offered`),
+Kosten des ausgeführten Befehls im Journal (`journal`), explizite
+Aktivierungsbelege (`rez`) sowie Kasse und Klicks davor und danach.
+Eine Operation kann fünf Credits kosten und gleichzeitig neun einbringen.
+Ein zusätzlicher Rez kann im selben Befehl fällig sein. Eröffnet die
+Engine eine Zahlungswahl, bleibt der Preis offen, bis die Auflösung
+den regulären und den gespeicherten Anteil bestätigt. Eine Wahl kann
+auch erstmals einen Preis festlegen, etwa beim Rückzug. `audit.payments`
+hält diese Belege auch außerhalb von Corp-Hauptentscheidungen fest.
+Die Kontrolle vergleicht den vollständigen privaten Ereignisinhalt
+per Prüfsumme. Sie addiert die Einzelangaben nicht zu einem Pauschalpreis,
+weil derselbe Rez auch im Aktionspreis enthalten sein kann. Sie prüft
+zudem die getrennten Vollzugsbelege für bewertete Pläne und die ICE-Zielwahl.
+
+`simulationMs` misst die beiden Simulatoraufrufe einschließlich
+Journalerfassung und Replay. Die Zeiten gehen nicht in die Prüfwerte
+ein. Die erste Ausführung kann durch die Initialisierung länger dauern.
+Die [Kostenprobe](../../../scripts/lib/corp-operation-gross-draw.native.test.mts)
+und die [Gegenproben](../../../scripts/lib/corp-decision-control.test.mts)
+prüfen positive Kosten trotz wachsender Kasse sowie absichtlich veränderte
+Befehle und Bindungen.
 
 Das Skript schreibt `Bericht.md` und `Entscheidungen.json` unter einem
 neuen lokalen Verzeichnis in `docs/Berichte/`. Die Daten enthalten
