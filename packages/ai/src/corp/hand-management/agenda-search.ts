@@ -93,7 +93,7 @@ export function agendaSearchSignals(
   if (last < 0) return note?.("history", "missing_turn_start", "unknown");
   if (prepared && drewThenSavedLastTurn(input, last))
     return note?.("history", "previous_draw_then_save", "not_recommended");
-  if (corpOptionalStartDrawTakenInEventTailThisTurn(input))
+  if (corpOptionalStartDrawTakenInEventTailThisTurn(input, last))
     return note?.("history", "optional_start_draw", "not_recommended");
   if (
     events

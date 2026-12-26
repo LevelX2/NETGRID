@@ -65,21 +65,42 @@ export function exactCurrentCorpDrawAdmissionProjection(
   );
   if (!action) return undefined;
   const zoneTransition = corpZoneTransitionProjectionStatus(candidate, action);
+  const { clickCost, creditCost, additionalCosts } = candidate.costProfile;
   if (
-    !exactCurrentCorpScoreMaterialDrawCandidate(input, candidate) ||
-    projection?.source !== "legal_action_payload" ||
+    additionalCosts.length > 0 ||
+    input.side !== "corp" ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action.targetRequirements.length > 0 ||
+    (action.choiceRequirements?.length ?? 0) > 0 ||
+    projection?.timing !== "immediate" ||
     projection.reliability !== "guaranteed" ||
-    projection.confidence !== "high" ||
     !Number.isSafeInteger(projection.cardsDrawn) ||
     (projection.cardsDrawn ?? 0) <= 0 ||
-    !Number.isSafeInteger(projection.netDrawPileDelta) ||
     !Number.isSafeInteger(projection.netHandDelta) ||
-    (projection.netHandDelta < 0 && zoneTransition.status !== "guaranteed") ||
-    !Number.isSafeInteger(candidate.costProfile.clickCost) ||
-    (candidate.costProfile.clickCost ?? 0) <= 0
-  ) {
+    input.playerView.own.gripOrHq.length + projection.netHandDelta < 0 ||
+    !Number.isSafeInteger(clickCost) ||
+    (clickCost ?? 0) <= 0 ||
+    !Number.isSafeInteger(creditCost) ||
+    (creditCost ?? -1) < 0
+  )
     return undefined;
-  }
+  const total = costProfileForAction(action);
+  if (
+    total.clickCost === undefined ||
+    total.creditCost === undefined ||
+    total.additionalCosts.length > 0 ||
+    total.clickCost !== clickCost ||
+    total.creditCost !== creditCost ||
+    !(
+      total.clickCost <= input.playerView.own.clicks &&
+      total.creditCost <= input.playerView.own.credits
+    ) ||
+    projection.source !== "legal_action_payload" ||
+    projection.confidence !== "high" ||
+    !Number.isSafeInteger(projection.netDrawPileDelta) ||
+    (projection.netHandDelta < 0 && zoneTransition.status !== "guaranteed")
+  )
+    return undefined;
   return {
     cardsDrawn: projection.cardsDrawn!,
     netDeckConsumption: -projection.netDrawPileDelta!,
@@ -100,7 +121,7 @@ export function exactCurrentCorpDrawAdmissionProjection(
             zoneTransition.projection.mandatoryGrossDrawCountAfter,
         }
       : {}),
-    clickCost: candidate.costProfile.clickCost!,
+    clickCost: total.clickCost,
   };
 }
 
@@ -244,62 +265,5 @@ export function exactCurrentBasicCorpDrawCandidate(
     input.playerView.own.stackOrRdCount > 0 &&
     Number.isSafeInteger(input.playerView.own.gripOrHq.length) &&
     Number.isSafeInteger(input.playerView.own.maxHandSize)
-  );
-}
-
-function exactCurrentCorpScoreMaterialDrawCandidate(
-  input: AiDecisionInput,
-  candidate: ActionSemanticCandidate,
-): boolean {
-  if (exactCurrentBasicCorpDrawCandidate(input, candidate)) return true;
-  if (
-    !corpCandidateProjectsCardDraw(candidate) ||
-    candidate.costProfile.additionalCosts.length > 0
-  ) {
-    return false;
-  }
-  const projection = candidate.economyProjection;
-  const action = input.legalActions.find(
-    (legalAction) => legalAction.actionId === candidate.actionId,
-  );
-  const cardsDrawn = projection?.cardsDrawn;
-  const netHandDelta = projection?.netHandDelta;
-  const clickCost = candidate.costProfile.clickCost;
-  const creditCost = candidate.costProfile.creditCost;
-  if (
-    input.side !== "corp" ||
-    !actionMatchesCurrentDecision(input, action) ||
-    action.targetRequirements.length > 0 ||
-    (action.choiceRequirements?.length ?? 0) > 0 ||
-    projection?.timing !== "immediate" ||
-    projection.reliability !== "guaranteed" ||
-    !Number.isSafeInteger(cardsDrawn) ||
-    (cardsDrawn ?? 0) <= 0 ||
-    typeof netHandDelta !== "number" ||
-    !Number.isSafeInteger(netHandDelta) ||
-    input.playerView.own.gripOrHq.length + netHandDelta < 0 ||
-    !Number.isSafeInteger(clickCost) ||
-    (clickCost ?? 0) <= 0 ||
-    !Number.isSafeInteger(creditCost) ||
-    (creditCost ?? -1) < 0
-  ) {
-    return false;
-  }
-  const {
-    clickCost: totalClicks,
-    creditCost: totalCredits,
-    additionalCosts,
-  } = costProfileForAction(action);
-  if (
-    totalClicks === undefined ||
-    totalCredits === undefined ||
-    additionalCosts.length > 0
-  )
-    return false;
-  return (
-    totalClicks === clickCost &&
-    totalCredits === creditCost &&
-    totalClicks <= input.playerView.own.clicks &&
-    totalCredits <= input.playerView.own.credits
   );
 }

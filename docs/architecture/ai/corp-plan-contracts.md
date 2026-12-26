@@ -7577,6 +7577,14 @@ Bei einer Lücke von drei Credits bleibt die Finanzierung im Vergleich
 und gewinnt in dieser Stellung. Der Geldklick muss dem konkreten
 HQ-Auftrag zugeordnet sein.
 
+Die erste freie Wahl der Panzer-Eröffnung 24 liefert einen weiteren
+Gegenfall. Der Vorrang der zugelassenen Suche verdrängt die Finanzierung
+von drei ICE an jeweils zwei Zentralen. Dann baut die Handplanung eine
+Karte ab. Ohne diesen Vorrang wird bei unverändert zugelassener Suche
+ein Credit für F&E genommen. Für die Wirkung eines Suchangebots daher
+auch die entfallenen Aufträge und den Empfänger der gewählten Aktion
+betrachten. Die Zahl der ausgeführten Suchzüge allein reicht nicht.
+
 **Gemeinsamer Bestand.** Bei der [Abstimmung der Wertungsprojekte](../../../packages/ai/src/corp/score/score-discovery.ts)
 ermittelt die Wertung aus der sichtbaren Hand die Kopien für den Abgleich
 vorbereiteter Einbauten. Dieselbe Liste liefert die Anzahl für die
