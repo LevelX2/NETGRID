@@ -27,6 +27,8 @@ import {
   fixedTaggedDamageOperation,
 } from "./runtime/corp-fixed-tag-damage-operation-facts";
 
+export { deriveFirstBloodPaths } from "./first-blood-paths";
+
 /** Private list analysis. Never an input to a match or to plan selection. */
 export const FIRST_BLOOD_REVISION = "fb02-facts-v1";
 

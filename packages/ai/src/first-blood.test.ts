@@ -10,7 +10,11 @@ import guides from "../../../data/decks/standard-deck-guides-2.0.0.json";
 import references from "../../../docs/architecture/deck-library/first-blood-referenzlisten.json";
 import { buildDeckDoctrineV2Diagnostic } from "./deck-doctrine-diagnostic";
 import { buildDeckStrategyProfile } from "./deck-doctrine-strategy";
-import { analyzeFirstBlood, type FirstBloodRules } from "./first-blood";
+import {
+  analyzeFirstBlood,
+  deriveFirstBloodPaths,
+  type FirstBloodRules,
+} from "./first-blood";
 
 const rules: FirstBloodRules = {
   format: "revised_constructed",
@@ -45,20 +49,133 @@ function ready(deck: EditableDeck, context = rules) {
   return result.profile;
 }
 
-function sixHits() {
-  const deck = standard("R2");
-  const change = references.cases.find((entry) => entry.id === "R2-6")!
-    .swap![0]!;
-  const [from, to, count] = change;
-  if (!from || !to || !count) throw Error("R2-6 swap");
-  deck.cards.find((entry) => entry.cardId === from)!.quantity -= count;
-  deck.cards.push({ cardId: to, quantity: count });
+function variant(id: "R2-7" | "R2-6" | "R2-1" | "R2-0" | "K2a" | "K2b") {
+  const ref = references.cases.find((entry) => entry.id === id)!;
+  if (ref.base !== "R2" && ref.base !== "K2") throw Error(id);
+  const deck = standard(ref.base);
+  for (const [from, to, count] of ref.swap!) {
+    if (!from || !to || !count) throw Error(id);
+    deck.cards.find((entry) => entry.cardId === from)!.quantity -= count;
+    deck.cards.push({ cardId: to, quantity: count });
+  }
+  deck.cards = deck.cards.filter((c) => c.quantity > 0);
   return deck;
 }
 
+describe("First Blood – partial paths from effects, without a guide", () => {
+  it.each([
+    ["R2-7", 7, 0, "closeout_candidate"],
+    ["R2-6", 6, 1, "closeout_candidate"],
+    ["R2-1", 1, 6, "contribution_only"],
+  ] as const)(
+    "separates direct intent, supply and costs in %s",
+    (id, printedPoints, missing, intent) => {
+      const result = deriveFirstBloodPaths(ready(variant(id)));
+      if (result.side !== "runner") throw Error(id);
+      expect(result.directPublicity).toMatchObject({
+        intent,
+        singlePassFromZero: { threshold: 7, printedPoints, missing },
+        sources: [
+          {
+            cardId: 166,
+            quantity: printedPoints,
+            fromZero: { plays: 7, credits: 35 },
+            effects: [
+              { selfDamage: [{ type: "core", amount: 2, preventable: false }] },
+            ],
+          },
+        ],
+        requires: [
+          "pay_each_play",
+          "survive_until_credit",
+          "reach_credited_threshold",
+        ],
+      });
+      if (id === "R2-6")
+        expect(result.directPublicity?.openingFiveWithSource).toBeCloseTo(
+          646002 / 1221759,
+          10,
+        );
+    },
+  );
+  it("does not promote economy and extra actions to direct publicity", () => {
+    expect(deriveFirstBloodPaths(ready(variant("R2-0")))).toMatchObject({
+      directPublicity: null,
+    });
+  });
+  it("keeps the previous-turn conditions, trace, paid access and payoffs separate", () => {
+    const result = deriveFirstBloodPaths(
+      ready(standard("K2"), { ...rules, format: "unlimited" }),
+    );
+    if (result.side !== "corp") throw Error("K2");
+    expect(result.tagAndBag).toMatchObject({
+      evidence: "conditional_chain",
+      requires: "tag_at_damage_play",
+      tagSources: {
+        operations: [
+          {
+            cardId: 496,
+            window: "previous_runner_turn",
+            needsSuccessfulTrace: true,
+            trigger: { kind: "run_attempts", minimumRuns: 1, traceLimit: 5 },
+          },
+          {
+            cardId: 518,
+            window: "previous_runner_turn",
+            needsSuccessfulTrace: false,
+            trigger: { kind: "agenda_stolen" },
+          },
+        ],
+        access: [
+          {
+            cardId: 557,
+            trigger: {
+              cost: { kind: "corp_may_pay_credits", amount: 4 },
+              ignoreIfAccessedFrom: ["archives"],
+            },
+          },
+        ],
+      },
+      payoffs: [
+        { cardId: 513, damage: 2, credits: 0, minimumTags: 1 },
+        { cardId: 514, damage: 4, credits: 3, minimumTags: 1 },
+      ],
+    });
+    expect(result.tagAndBag?.openingFiveWithBothOperations).toBeCloseTo(
+      266250 / 1221759,
+      10,
+    );
+    expect(result.accessDamage?.sources.find((s) => s.cardId === 557)).toBe(
+      result.tagAndBag?.tagSources.access[0],
+    );
+  });
+  it.each(["K2a", "K2b"] as const)(
+    "keeps access damage when one half of the operation chain disappears in %s",
+    (id) => {
+      const result = deriveFirstBloodPaths(
+        ready(variant(id), { ...rules, format: "unlimited" }),
+      );
+      if (result.side !== "corp") throw Error(id);
+      const chain = result.tagAndBag!;
+      expect(chain.evidence).toBe(
+        id === "K2a" ? "no_identified_tag_source" : "no_identified_payoff",
+      );
+      expect(chain.payoffs.map((c) => c.cardId)).toEqual(
+        id === "K2a" ? [513, 514] : [],
+      );
+      expect(chain.tagSources.operations.length).toBe(id === "K2a" ? 0 : 2);
+      expect(chain.tagSources.access.length).toBe(id === "K2a" ? 0 : 1);
+      expect(chain.openingFiveWithBothOperations).toBe(0);
+      expect(result.accessDamage?.sources.map((s) => s.cardId)).toEqual(
+        id === "K2a" ? [62, 552] : [62, 552, 557],
+      );
+    },
+  );
+});
+
 describe("First Blood – static facts outside match decisions", () => {
   it("counts R2-6 once per copy and keeps damage and price attached to the event", () => {
-    const profile = ready(sixHits());
+    const profile = ready(variant("R2-6"));
     expect(profile.totalCards).toBe(45);
     expect(profile.directPublicity).toEqual({ printedPoints: 6, threshold: 7 });
     expect(profile.cards.find((c) => c.cardId === 166)).toMatchObject({
@@ -131,6 +248,7 @@ describe("First Blood – static facts outside match decisions", () => {
       const baseline = structuredClone(before);
       const original = structuredClone(deck);
       const catalogueProfile = ready(deck, context);
+      const paths = deriveFirstBloodPaths(catalogueProfile);
       const copy = structuredClone(deck);
       copy.deckId = "other-id";
       copy.name = "renamed";
@@ -147,6 +265,7 @@ describe("First Blood – static facts outside match decisions", () => {
         expect(reading.reused).toBe(true);
         expect(reading.profile).toBe(candidate);
         expect(ready(list, context)).toEqual(catalogueProfile);
+        expect(deriveFirstBloodPaths(ready(list, context))).toEqual(paths);
       }
       const roles = buildDeckDoctrineV2Diagnostic(snapshot, before).cardRoles;
       for (const entry of roles) {
@@ -173,7 +292,7 @@ describe("First Blood – static facts outside match decisions", () => {
   it("rejects stale precomputation on changed quantity, rule context or revision", () => {
     const deck = standard("R2");
     const prepared = ready(deck);
-    const changed = analyzeFirstBlood(sixHits(), rules, prepared);
+    const changed = analyzeFirstBlood(variant("R2-6"), rules, prepared);
     expect(changed).toMatchObject({
       status: "ready",
       reused: false,
@@ -198,7 +317,7 @@ describe("First Blood – static facts outside match decisions", () => {
   });
 
   it("keeps a short draft separate and refuses an unknown card or invalid format", () => {
-    const deck = sixHits();
+    const deck = variant("R2-6");
     const prepared = ready(deck);
     expect(
       analyzeFirstBlood(deck, { ...rules, pool: "originalset" }, prepared),
