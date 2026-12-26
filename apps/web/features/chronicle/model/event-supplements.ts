@@ -1625,7 +1625,7 @@ export function chronicleEventSupplement(
   if (trackerCounters !== undefined) {
     const source = name(HACKER_TRACKER_CENTRAL_ID);
     if (!source) throw Error("chronicle_hacker_tracker_source_unbound");
-    add("hackerTracker", { source, amount: trackerCounters });
+    outcomes.push(t("details.hackerTracker", { source, amount: trackerCounters }));
   }
   if (s("purgedCounterSummary"))
     for (const entry of s("purgedCounterSummary")!.split(";")) {

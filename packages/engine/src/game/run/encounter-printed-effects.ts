@@ -656,6 +656,13 @@ export function applyPrintedTraceSuccessFollowups(
     (successful ? Math.max(0, options.additionalTagAmount ?? 0) : 0);
   const hackerTrackerCountersAdded =
     host.callbacks.addCorpTraceCounterPoolCounters();
+  const trackerGain =
+    hackerTrackerCountersAdded > 0
+      ? {
+          hackerTrackerCountersAdded,
+          traceHostedCreditsAdded: hackerTrackerCountersAdded,
+        }
+      : {};
   const traceAvoidReward = successful
     ? { amount: 0, sourceDefinitionIds: [] as CardDefinition["id"][] }
     : applyTraceAvoidRewards(host, trace);
@@ -710,6 +717,7 @@ export function applyPrintedTraceSuccessFollowups(
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         ...traceOutcome,
+        ...trackerGain,
         traceNetDamageAmount: damageAmount,
         damagePreventionWindowOpened: true,
         ...temporaryTraceCreditReturnPayload,
@@ -780,6 +788,7 @@ export function applyPrintedTraceSuccessFollowups(
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
           ...traceOutcome,
+          ...trackerGain,
           ...temporaryTraceCreditReturnPayload,
           traceSourceCardInstanceId: trace.sourceCardInstanceId,
           traceSourceSubroutineIndex: trace.subroutineIndex,
@@ -834,12 +843,7 @@ export function applyPrintedTraceSuccessFollowups(
     tagsAdded: 0,
     ...temporaryTraceCreditReturnPayload,
     ...traceCounterPayload,
-    ...(hackerTrackerCountersAdded > 0
-      ? {
-          hackerTrackerCountersAdded,
-          traceHostedCreditsAdded: hackerTrackerCountersAdded,
-        }
-      : {}),
+    ...trackerGain,
     ...(traceAvoidReward.amount > 0
       ? {
           traceAvoidRewardCredits: traceAvoidReward.amount,

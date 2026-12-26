@@ -4,7 +4,10 @@ import {
   hashState,
   replayEvents,
 } from "../../../packages/engine/src/index";
-import { moveRunnerCardToGrip } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  moveRunnerCardToGrip,
+  putCorpRootInRemote,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   amount,
   apply,
@@ -64,6 +67,13 @@ it.each([
         ),
       );
     }
+    initial.cardInstances[f.operation]!.definitionId = 537;
+    const tracker = putCorpRootInRemote(initial, 537);
+    Object.assign(initial.cardInstances[tracker]!, {
+      faceup: true,
+      rezzed: true,
+      counters: { bit: 0 },
+    });
     const corpBid = blind ? 4 : 1;
     const started = beginTrace(initial);
     const origin = {
@@ -94,6 +104,10 @@ it.each([
       f.sources.map((id) => state.cardInstances[id]!.counters?.bit).sort(),
     ).toEqual(ice === 440 ? [1, 2] : [1]);
     const final = select(state, state.pendingChoice!.options[0]!.id);
+    expect(state.cardInstances[tracker]!.counters?.bit).toBe(
+      ice === 458 ? 0 : 1,
+    );
+    expect(final.cardInstances[tracker]!.counters?.bit).toBe(1);
     const steps = final.eventLog.slice(initial.eventLog.length);
     const replay = replayEvents(initial, steps);
     expect(replay.ok).toBe(true);
@@ -134,6 +148,18 @@ it.each([
         events.filter((e) => e.publicPayload.traceLinkCreditPayments),
       ).toHaveLength(1);
       const resumed = events.at(-1)!.publicPayload;
+      const increment = ice === 458 ? resumed : paid;
+      expect(increment).toMatchObject({
+        hackerTrackerCountersAdded: 1,
+        traceHostedCreditsAdded: 1,
+      });
+      for (const key of [
+        "hackerTrackerCountersAdded",
+        "traceHostedCreditsAdded",
+      ] as const)
+        expect(
+          events.filter((e) => e.publicPayload[key] !== undefined),
+        ).toHaveLength(1);
       expect(resumed.traceLinkCreditsSpent).toBeUndefined();
       expect(resumed.runnerBid).toBeUndefined();
       expect(resumed.corpBid).toBeUndefined();

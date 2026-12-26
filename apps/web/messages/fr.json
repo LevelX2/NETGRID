@@ -5092,7 +5092,7 @@
       "fangLock": "{source} a mis fin au piratage. Pour lancer un autre piratage, le Runner doit dépenser une action et payer {cost, plural, one {# crédit} other {# crédits}}.",
       "traceResourceLost": "{source} a détruit {target}.",
       "traceProgramLost": "{card} a été détruit.",
-      "hackerTracker": "{source} reçoit {amount} pions.",
+      "hackerTracker": "{amount, plural, one {{source} reçoit # crédit de la banque.} other {La banque répartit # crédits entre les exemplaires de {source}.}}",
       "purgedType": "Retirés : {amount} {counter}.",
       "debtPaid": "{paid} des {before} {before, select, 1 {action} other {actions}} dues précédemment passées.",
       "accessDamage": "{subject} : {amount} {damage} subis à cause de {source} lors de l'accès.",

@@ -5092,7 +5092,7 @@
       "fangLock": "{source} hat den Run beendet. Für weitere Runs muss der Runner eine Aktion ausgeben und {cost, plural, one {# Credit} other {# Credits}} bezahlen.",
       "traceResourceLost": "{source} trasht {target}.",
       "traceProgramLost": "{card} wurde getrasht.",
-      "hackerTracker": "{source} erhält {amount} Counter.",
+      "hackerTracker": "{amount, plural, one {{source} erhält # Credit aus der Bank.} other {Die Bank verteilt # Credits auf die Karten „{source}“.}}",
       "purgedType": "Entfernt: {amount} {counter}.",
       "debtPaid": "{paid} von zuvor {before} offenen Aktionen ausgesetzt.",
       "accessDamage": "{subject}: durch {source} beim Zugriff {amount} {damage} erlitten.",

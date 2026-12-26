@@ -13,7 +13,11 @@ import {
   runnerBid,
   select,
 } from "../../../../tests/maintenance-window/return-channel/fixture";
-import { moveRunnerCardToGrip } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  moveRunnerCardToGrip,
+  putCorpRootInRemote,
+  installRunnerProgramForTest,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import * as spike from "../../../../tests/chrysalid-matrix/selective-power-spike/fixture";
 import { ChroniclePanel } from "./ChroniclePanel";
 import { runnerLinkPayment } from "./model/trace-link-payment-chronicle";
@@ -393,3 +397,67 @@ it("keeps the trashed Link source separate from the resource lost to the trace",
     }
   }
 });
+
+it.each([72, 440, 458, 461])(
+  "shows the bank credit on Hacker Tracker exactly when the engine adds it for %i",
+  (ice) => {
+    const f = fixture(ice === 440 ? 2 : 1);
+    f.state.cardInstances[f.ice]!.definitionId = ice;
+    f.state.cardInstances[f.operation]!.definitionId = 537;
+    const id = putCorpRootInRemote(f.state, 537);
+    Object.assign(f.state.cardInstances[id]!, {
+      faceup: true,
+      rezzed: true,
+      counters: { bit: 0 },
+    });
+    if (ice === 458) installRunnerProgramForTest(f.state, 591);
+    if (ice === 72) {
+      Object.values(f.state.cardInstances).find(
+        (c) => c.definitionId === 631,
+      )!.definitionId = 340;
+      const buffer = moveRunnerCardToGrip(f.state, 340);
+      f.state = apply(
+        f.state,
+        offer(
+          f.state,
+          "runner",
+          (a) => a.type === "install_card" && a.source === buffer,
+        ),
+      );
+    }
+    const bid = ice === 461 ? 6 : 1;
+    const corpBid = amount(beginTrace(f.state), 1);
+    let state = amount(corpBid, bid);
+    for (const [index] of f.sources.entries())
+      state = amount(state, index === 0 ? 1 : 0);
+    if (ice === 72)
+      expect(state.pendingChoice?.source).toBe("v120.event_modification.prevent");
+    const index = ice === 458 ? 1 : 0;
+    const final =
+      ice === 461 ? state : select(state, state.pendingChoice!.options[0]!.id);
+    expect(state.cardInstances[id]!.counters?.bit).toBe(index === 1 ? 0 : 1);
+    expect(final.cardInstances[id]!.counters?.bit).toBe(1);
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(final, side).publicEvents.slice(
+        ice === 461 ? -1 : -2,
+      );
+      expect(events[index]!.publicPayload.hackerTrackerCountersAdded).toBe(1);
+      if (ice === 461)
+        expect(events[0]!.publicPayload.traceSuccessful).toBe(false);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const { render, name } = panel(locale, side);
+        const line =
+          name(537) +
+          {
+            de: " erhält 1 Credit aus der Bank",
+            en: " gains 1 credit from the bank",
+            fr: " reçoit 1 crédit de la banque",
+          }[locale];
+        for (const detail of ["simple", "medium", "full"] as const) {
+          expect(render([events[index]!], detail).split(line)).toHaveLength(2);
+          expect(render(events, detail).split(line)).toHaveLength(2);
+        }
+      }
+    }
+  },
+);

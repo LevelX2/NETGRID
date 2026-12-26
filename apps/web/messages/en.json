@@ -5092,7 +5092,7 @@
       "fangLock": "{source} ended the run. To run again, the Runner must spend an action and pay {cost, plural, one {# credit} other {# credits}}.",
       "traceResourceLost": "{source} trashed {target}.",
       "traceProgramLost": "{card} was trashed.",
-      "hackerTracker": "{source} gains {amount} counters.",
+      "hackerTracker": "{amount, plural, one {{source} gains # credit from the bank.} other {The bank distributes # credits among the copies of {source}.}}",
       "purgedType": "Removed: {amount} {counter}.",
       "debtPaid": "Forgone {paid} of the previous {before} owed actions.",
       "accessDamage": "{subject}: suffered {amount} {damage} from {source} on access.",
