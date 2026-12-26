@@ -63,6 +63,20 @@ ist ein getrennter Empfänger.
    Nach [Wiederverbindung](../live-match/README.md#spielupdates-und-aktionsbindung)
    zählt die aktuelle Sicht mit ihrem Eingaberecht.
 
+Die [Einreichungsprüfungen](../../../tests/project-lion/action-submission.test.ts)
+gelten für native Kennungen und nummerierte Angebote. Ziele bindet die
+Engine bereits mit der Aktion. Bei `start_run` darf die Eingabe das
+gebundene öffentliche Fort als `serverId` bestätigen. Ein anderes Fort
+oder zusätzliche Zielangaben sind ungültig. Eine offene Auswahl beantwortet
+nur `resolve_choice`. Auch während einer Zahlungsunterstützung darf eine
+andere Aktion keine Auswahl mitgeben. Pro Antwort ist höchstens eine
+Liste von Optionen erlaubt. Beträge sind an die jeweilige Zahlungsfrage
+gebunden. Vor der Ausführung übernimmt die Engine die bestätigten Werte in
+ein eigenes Objekt. Die zulässigen Listennamen ergeben dieselbe geordnete
+Liste `selectedOptionIds`. Spätere Änderungen an der Eingabe verändern
+weder Zahlung noch Ereignis, Spielerbeleg oder Replay. Eine Ablehnung
+erfolgt vor Ausführung und Ereigniserzeugung.
+
 ## Entscheidungskontext am Beispiel einer Fortbereinigung
 
 Die Korp muss erkennen, welches Fort betroffen ist, welche Karte die
