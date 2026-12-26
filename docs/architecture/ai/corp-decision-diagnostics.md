@@ -74,6 +74,53 @@ Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Überlegungen rekonstruieren, für die ein Modul kein Signal erzeugt hat.
 Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
 
+Der Abschnitt **Schutz durch ICE** zeigt pro legalem Einbaubefehl eine
+Zeile. Über `defense.routes[].command` gehören Karte, Ziel und Kosten
+zum selben Stand. Die frühe Zentrumsprüfung (`initial`) und die allgemeine
+Einbauprüfung (`assessment`) können getrennt stattfinden. Fehlende Angaben
+lassen das Ergebnis offen. Fehlt bei einer bekannten Zugriffschance von
+null die zusätzliche Schutzwirkung, bleibt eine Vorbereitung möglich.
+Die allgemeine Prüfung und ein konkreter Wertungsschutz können auch
+verschiedene Ziele für denselben Ort haben.
+
+`defense.excluded` enthält den Einwand gegen den jeweiligen Weg. Bei
+`no_install_projection` zeigt `staging`, ob die Verteidigung die Vorbereitung
+übersprungen, abgelehnt oder angeboten hat. Der dort vermerkte
+Rez-Preis ist ein Angebot für die betrachtete Lage. Die Lücke bezieht
+sich auf die Mittel nach dem Einbau. Der Hinweis auf einen möglichen
+Runner-Sieg bezeichnet den Anlass der Vorbereitung. Die Wahrscheinlichkeit
+eines erfolgreichen Zugriffs ist eine eigene Größe.
+
+`orders[].proposal` verweist auf den nullbasierten Vorschlag in dieser
+Entscheidung. Dessen `defenseService` bezeichnet den Auftrag im privaten
+Mitschnitt. Je Auftrag zeigen `eligible`, `retained` und `materialized`
+die Zugehörigkeit zur engeren Wahl, die Übergabe an die Planung und den
+bereitgestellten Einbaubefehl. Eine Finanzierung kann ohne diesen Befehl
+erhalten bleiben. Zu einem Auftrag können mehrere Kandidaten gehören.
+`heads[].searched` verlangt eine verbliebene Suchfolge ab diesem Kandidaten.
+`recommended` kennzeichnet die Auswahl vor einer möglichen Auslosung.
+
+`defense.band.placement` hält die Reihenfolge der Verteidigung vor
+zusätzlichen Angeboten und vor der Zugplanung fest. Bei vorbereitenden
+Wegen entscheidet der Schrittwert, bei Gleichstand die Aktionskennung.
+Die Reihenfolge der exakt geprüften Wege stammt aus dem Fachmodul.
+Die Tabelle nennt die Vergleichskriterien in der dort verwendeten
+Reihenfolge. Die Restmittel des Runners gelten für den untersuchten
+Zugriffsweg. Ein Zentralenpaar kann beide Angebote erhalten. Eine
+Reparatur oder der Schutz eines anderen Eingangs kann der ersten
+Platzierung vorgehen.
+
+`defense.installation` gibt es nur für einen bestätigten Einbaubefehl.
+`recommendation` enthält den gebundenen Vorschlag für die direkte
+Aktion oder die ICE-Auslosung. `draw` nennt die Auswahl der Engine.
+`command.site` ist das angeforderte Ziel. `installed` gibt an, wo die
+Karte nach Anwendung als ICE liegt. Bei einem neuen Fort muss dieser
+Ort mit der bestätigten Fortgründung übereinstimmen. Fehlt ein Ort,
+bleibt der Einbau am Brett unbestätigt. Den gezahlten Betrag belegt das
+Journal. Ein späterer Rez und der Erfolg eines Angriffs brauchen eigene
+Ereignisse. Die [nativen Gegenproben](../../../packages/ai/src/simulation/corp-ice-installation.native.test.ts)
+prüfen unter anderem vertauschte Standorte, Aufträge und Kandidaten.
+
 Bei der ersten Prüfung eines Wertungswegs verweist
 `proposals[].scoreOrigin` auf den nullbasierten Eintrag in `score` derselben
 Entscheidung. Projekt, Agenda, Fort und erster Befehl können für einen

@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { showIceRoutes } from "./corp-ice-report.mjs";
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
 import type { HandReview } from "./corp-hand-review.mts";
 import type { DevelopmentReview } from "./corp-development-review.mts";
@@ -168,7 +169,36 @@ const labels: Record<string, string> = {
   corp_score_horizon_unbounded: "Wertung nicht rechtzeitig belegt",
   corp_score_protection_funding_gap: "Schutz noch nicht finanziert",
   no_progress: "Kein belegter Fortschritt",
-  existing_stop: "Bereits gestoppt",
+  existing_stop: "Stopp bereits vorhanden",
+  other_remote_target: "Anderes Fort im Schutzauftrag",
+  score_precedes_capacity: "Wertung vor zusätzlichem Handplatz",
+  last_click_income: "Geld für die Wertung am letzten Klick",
+  stalled_funding: "Ansparen kommt nicht voran",
+  funded_search_first: "Finanzierte Suche hat Vorrang",
+  protected_opening_first: "Geschützter Einbau hat Vorrang",
+  corp_global_defense_cannot_invent_an_unbound_new_remote_objective:
+    "kein eigenständiger Schutzauftrag für ein neues Fort",
+  corp_archives_ice_install_has_no_visible_agenda_pressure:
+    "kein sichtbarer Agendadruck im Archiv",
+  corp_ice_install_cannot_reduce_engine_certified_zero_access_probability:
+    "Zugriffschance laut Engine bereits null",
+  corp_additional_ice_install_consumes_known_central_rez_reserve:
+    "würde die Rez-Reserve verbrauchen",
+  corp_global_defense_cannot_overlayer_an_unbound_empty_remote:
+    "leeres Fort ohne Schutzauftrag",
+  corp_ice_install_position_effect_quote_unknown:
+    "Wirkung an dieser Position ungeklärt",
+  corp_ice_install_future_effect_has_no_following_encounter:
+    "keine weitere Begegnung für die Wirkung",
+  corp_off_server_access_threat_current_facts_unknown:
+    "Zugriff über anderen Eingang ungeklärt",
+  corp_off_server_ice_install_consumes_central_rez_reserve:
+    "würde die zentrale Rez-Reserve verbrauchen",
+  install_cost_semantics_unknown: "Einbaukosten ungeklärt",
+  action_or_server_binding_unknown: "Befehl oder Ziel ungeklärt",
+  central_defense_allocation_unknown: "zu schützende Zentrale ungeklärt",
+  post_install_rez_quote_missing_after_known_projection:
+    "Rez-Preis nach Einbau offen",
   new_remote: "Neues Fort",
   existing_site_binding: "Ort bereits gebunden",
   after_assessment_unknown: "Schutz nach Einbau offen",
@@ -502,7 +532,9 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
     );
   if (chosen.binding.action !== w.execution.action)
     lines.push(
-      "Der bereits gebundene Befehl wird ausgeführt. Die markierte Vorauswahl beschreibt die erneute Suche.",
+      w.defense?.installation?.draw
+        ? "Die markierte Vorauswahl beschreibt die Suche. Die Engine hat das tatsächliche Ziel ausgelost."
+        : "Der bereits gebundene Befehl wird ausgeführt. Die markierte Vorauswahl beschreibt die erneute Suche.",
     );
   if (!d.competition && d.evaluated && d.open.length)
     lines.push(
@@ -2063,6 +2095,7 @@ function details(
   showProtectionDraws(w, lines);
   if (hand?.index === w.index) showHand(w, hand, lines);
   if (development?.index === w.index) showDevelopment(w, development, lines);
+  showIceRoutes(w, lines, label, cell, (id) => action(w, id));
   showScoreRoutes(w, lines);
   showSafekeeping(w, lines);
   showAgendaWindows(w, lines);
@@ -2157,7 +2190,19 @@ function details(
     );
   const cuts: string[] = [];
   for (const p of w.proposals)
-    if (p.outcome !== "retained" && !installOrigin(w, p.scoreOrigin)) {
+    if (
+      p.outcome !== "retained" &&
+      !installOrigin(w, p.scoreOrigin) &&
+      !(
+        p.stage === "central_scan" &&
+        w.defense?.routes.some(
+          (r) =>
+            r.command.action === p.binding.actionId &&
+            r.initial &&
+            r.initial.reason === p.reason,
+        )
+      )
+    ) {
       const b = p.binding;
       cuts.push(
         [

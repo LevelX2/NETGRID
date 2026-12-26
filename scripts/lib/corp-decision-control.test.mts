@@ -201,8 +201,109 @@ function ivoryBastion(maxActions: number) {
   };
 }
 
+function iceSection(markdown: string, index: number) {
+  const section = markdown
+    .split("### Aktion " + index + "\n")[1]!
+    .split("### Aktion")[0]!;
+  assert.match(section, /\*\*Schutz durch ICE\*\*/);
+  return section;
+}
+
+function checkIceDraw(markdown: string) {
+  const first = iceSection(markdown, 3);
+  assert.match(first, /Beide Zentralen bleiben im Vergleich/);
+  assert.match(
+    first,
+    /Data Wall 2\.0 #\w+ · Plan HQ · Engine-Los F&E · eingebaut vor F&E/,
+  );
+  assert.match(first, /\*\*Ausgeführt\*\* · Einbau Data Wall 2\.0 F&E/);
+  assert.doesNotMatch(first, /bereits gebundene Befehl/);
+  assert.equal(first.match(/\*\*Einbaubeleg\*\*/g)?.length, 1);
+}
+
+test("the private report distinguishes an unfunded defense, a rejected preparation and an actual installation", () => {
+  const { markdown } = sample("reference", ivoryBastion(172));
+  checkIceDraw(markdown);
+  const two = iceSection(markdown, 24);
+  assert.match(
+    two,
+    /1 \| Crystal Wall #\w+ HQ \| 200 \| Einbau \| ja \| Schutzziel erfüllt/,
+  );
+  assert.match(
+    two,
+    /2 \| Data Wall #\w+ HQ \| 200 \| Einbau \| nein \| keine belegte Schutzverbesserung/,
+  );
+  assert.match(
+    iceSection(markdown, 25),
+    /Allgemeiner Schutzweg entfällt · kein eigenständiger Schutzauftrag für ein neues Fort .*Wertung vorbereiten .*Agenda #\w+.*P4 Vorauswahl/,
+  );
+  assert.match(
+    iceSection(markdown, 25),
+    /Data Wall #\w+ · Plan Neues Fort · eingebaut vor r1/,
+  );
+  const tie = iceSection(markdown, 56);
+  assert.match(
+    tie,
+    /Preis umfasst den Einbau und nur die in der Prognose gewählten Rez/,
+  );
+  assert.match(tie, /1 \| Data Wall #\w+ HQ \| 400 .*\| 1\/1 \| 0 \| 1/);
+  assert.match(tie, /2 \| Wall of Static #\w+ HQ \| 400 .*\| 1\/1 \| 0 \| 1/);
+  const prep = iceSection(markdown, 170);
+  assert.match(
+    prep,
+    /Rock Is Strong #\w+ · HQ .*Zugriffschance laut Engine bereits null.*Angeboten.*Einbau 2 Credits, danach 1 Credit und 1 Klick · Rez 4, Lücke 3.*P2 Vorauswahl/,
+  );
+  assert.match(
+    prep,
+    /Rock Is Strong #\w+ · F&E .*Abgelehnt · Finanzierung dauert zu lange.*Rez 6, Lücke 5/,
+  );
+  assert.match(
+    prep,
+    /Rock Is Strong #\w+ · r1 \| Offen .*Rez nach Einbau nicht belegt/,
+  );
+  assert.match(
+    prep,
+    /Rock Is Strong #\w+ · r2 .*Anderes Fort im Schutzauftrag/,
+  );
+  assert.match(
+    prep,
+    /Plan HQ · eingebaut vor HQ.*erfolgreicher Stopp sind damit nicht belegt/,
+  );
+  assert.match(prep, /Journal · 1 Klick, 2 Credits\. Kasse 3 → 1/);
+});
+
 test("the private report keeps early stops separate from the three safekeeping checks", () => {
   const { markdown } = sample("maestro", ivoryBastion(238));
+  checkIceDraw(markdown);
+  assert.match(
+    iceSection(markdown, 40),
+    /1 \| Wall of Static #\w+ F&E \| 400 .*Schutz verbessert \| 1\/1 \| 0 \| 4/,
+  );
+  assert.match(
+    iceSection(markdown, 40),
+    /Schutz sein Ziel erreicht und die Reserven gewahrt bleiben.*auch bei genügend Credits/,
+  );
+  const prep = iceSection(markdown, 78);
+  assert.match(
+    prep,
+    /Wall of Static #\w+ · HQ .*Zugriffschance laut Engine bereits null.*Angeboten.*Rez 3, Lücke 3.*P2 Vorauswahl/,
+  );
+  assert.match(
+    prep,
+    /Wall of Static #\w+ · F&E .*Angeboten.*Rez 3, Lücke 3.*bei der Auswahl unterlegen/,
+  );
+  assert.match(
+    prep,
+    /Wall of Static #\w+ HQ 18, Wall of Static #\w+ F&E 18.*Vorauswahl Wall of Static #\w+ HQ.*Reihenfolge der Aktionskennungen/,
+  );
+  assert.match(prep, /Plan HQ · eingebaut vor HQ/);
+  assert.match(prep, /Journal · 1 Klick, 2 Credits\. Kasse 2 → 0/);
+  const finance = iceSection(markdown, 135);
+  assert.match(
+    finance,
+    /F&E .*nur Finanzierung.*Rez-Lücke 3.*Finanzierungsauftrag ohne Einbau/,
+  );
+  assert.doesNotMatch(finance, /\*\*Einbaubeleg\*\*/);
   const first = markdown.split("### Aktion 3\n")[1]!.split("### Aktion")[0]!;
   assert.match(
     first,
@@ -292,6 +393,11 @@ test("the report distinguishes the route that survived from an earlier refusal a
   const section = (index: number) =>
     markdown.split("### Aktion " + index + "\n")[1]!.split("### Aktion")[0]!;
   assert.match(section(3), /\*\*Ausgeführt\*\* · Einbau Snowbank HQ/);
+  assert.match(
+    section(3),
+    /Snowbank #\w+ · HQ .*Handplatz durch ICE-Einbau · keine belegte Schutzverbesserung/,
+  );
+  assert.match(section(3), /Snowbank #\w+ · Plan HQ · eingebaut vor HQ/);
   const setup = section(5);
   assert.match(
     setup,

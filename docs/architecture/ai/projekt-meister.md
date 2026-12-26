@@ -15,12 +15,16 @@ Entscheidung. Ein Spielstärkegewinn ist noch nicht belegt.
 **A2 ist in den Entwicklungsstellungen geprüft.** In Fast 3 lässt sich der
 Einwand gegen eine Wertung bis zur gespielten Aktion verfolgen. Das sofortige
 Zugende würde eine Abwurfwahl erfordern. Die [Risikorechnung](corp-agenda-risk-projection.md)
-lässt die Wahl offen. Als Nächstes folgt A3 mit der Unterscheidung zwischen
-belegter Abwehr und vorbereitendem Einbau. Die gemeinsame Abnahme steht aus.
+lässt die Wahl offen.
+
+**A3 erklärt die Schutzwege in den Entwicklungsstellungen.** Die
+[private Diagnose](corp-decision-diagnostics.md) trennt die exakte Prüfung,
+ein späteres Vorbereitungsangebot, die Auswahl und den bestätigten
+Einbau. Die gemeinsame Abnahme A3.2 steht aus.
 
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
-| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 abgeschlossen, A2/A3 teilweise, A4/A5 offen |
+| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 abgeschlossen, A2/A3 in Einzelprüfungen, A4/A5 offen |
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 mit Einzelfällen zu Frage 4 und 5, B2 offen |
 | [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
 | [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
@@ -102,7 +106,17 @@ gebündelt. Bei den [Merkmalen des Ziehbefehls](../../../packages/ai/src/runtime
 entfielen doppelte Prüfungen. Die [Entscheidung über den Suchbedarf](../../../packages/ai/src/corp/score/score-start-draw-need.ts)
 verwendet den ermittelten Bestand. Sie bleibt fachlich bei der Wertung.
 
-Bei A2 und A3 je berührter Funktion prüfen, ob sie eine Frage nach einem
+In Phase 2 sind die [Standortangaben der Wertung](../../../packages/ai/src/corp/score/score-site-facts.ts),
+die [Bindung der eingebauten Agenda](../../../packages/ai/src/corp/defense/agenda-install-risk-projection.ts),
+die [sichtbaren Agenden in HQ](../../../packages/ai/src/runtime/visible-agenda-facts.ts)
+und die [Einbauangaben für ICE](../../../packages/ai/src/corp/defense/ice-install-facts.ts)
+gebündelt. So verwenden die Prüfungen derselben ICE-Position eine
+gemeinsame Auskunft über Rez-Kosten und mögliche Wirkungen. Die
+Verteidigung legt weiterhin fest, welche Wege sie anbietet und wie
+dringlich sie sind. Die frühe Zentrumsprüfung und die Prüfung nach
+der Abstimmung mit der Wertung bleiben getrennt.
+
+Bei weiteren Änderungen je berührter Funktion prüfen, ob sie eine Frage nach einem
 sichtbaren Sachverhalt beantwortet oder bereits zwischen Angeboten wählt.
 Geeignete Abfragen dort herauslösen, wo sich dieselben Eingaben, Kosten,
 Orte oder Wirkungsvoraussetzungen sonst mehrfach finden. Die Funktion
