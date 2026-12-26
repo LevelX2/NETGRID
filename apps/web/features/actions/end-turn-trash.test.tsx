@@ -9,6 +9,7 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   apply,
+  installRunnerResourceForTest,
   MECHANIC_SMOKE_DECKS,
   moveRunnerCardCopyToGrip,
   toRunnerTurn,
@@ -141,6 +142,48 @@ it.each(APP_LOCALES)(
   },
 );
 
+it.each(APP_LOCALES)(
+  "names Crash Space in the list and keeps its one-action trash separate in %s",
+  (locale) => {
+    const { runner, corp } = MECHANIC_SMOKE_DECKS.globalModifiers;
+    const state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "regular-trash",
+        runnerDeck: { ...runner, cards: [{ id: 48, quantity: 45 }] },
+        corpDeck: corp,
+      }),
+    );
+    const id = installRunnerResourceForTest(state, 48);
+    const native = getPlayerView(state, "runner");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      const action = view.legalActions.find(
+        (a) =>
+          a.source === id &&
+          a.payload?.cardImplementationAbilityKey === "trash_source_action",
+      )!;
+      expect(action.type).toBe("activated_card_ability");
+      expect(action.costs).toContainEqual({ clicks: 1 });
+      const cards = {
+        48: { title: "Crash Space", displayTitle: "Crash Space" },
+      };
+      expect(runAwareActionButtonLabel(view, action, cards, locale)).toBe(
+        {
+          de: "Crash Space trashen",
+          en: "Trash Crash Space",
+          fr: "Effacer Crash Space",
+        }[locale],
+      );
+      expect(boardCardActionLabel(view, action, cards, locale)).toBe(
+        {
+          de: "Trashen",
+          en: "Trash",
+          fr: "Effacer",
+        }[locale],
+      );
+    }
+  },
+);
+
 it.each(["off", "normal", "reinforced"] as const)(
   "gates the Runner's early and empty closing steps in %s",
   (mode) => {
@@ -179,26 +222,81 @@ it.each(["off", "normal", "reinforced"] as const)(
   },
 );
 
+function twoInstalledLoans() {
+  const { runner, corp } = MECHANIC_SMOKE_DECKS.globalModifiers;
+  let state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: "end-turn-loans",
+      runnerDeck: { ...runner, cards: [{ id: 380, quantity: 45 }] },
+      corpDeck: corp,
+    }),
+  );
+  state.runner.clicks = 2;
+  for (let i = 0; i < 2; i++) {
+    const id = moveRunnerCardCopyToGrip(state, 380);
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === id,
+    );
+  }
+  return state;
+}
+
+it.each(["off", "normal", "reinforced"] as const)(
+  "offers both loans only at the Runner's turn end in %s",
+  (mode) => {
+    let state = twoInstalledLoans();
+    state.runner.clicks = 4;
+    state.runner.credits = 26;
+    const policy = { runner: mode === "reinforced" };
+    state.reinforcedWindowHold = policy;
+    const view = () => buildMatchPlayerOffer(getPlayerView(state, "runner"));
+    const step = (type: "gain_credit" | "end_turn") => {
+      const action = view().legalActions.find(
+        (a) =>
+          a.type === type && (type !== "end_turn" || a.source === "game_rule"),
+      )!;
+      const next = applyMatchActionOffer(
+        state,
+        {
+          matchId: state.matchId,
+          side: "runner",
+          actionId: action.actionId,
+          clientKnownStateVersion: state.stateVersion,
+          clientKnownMatchVersion: 1,
+          idempotencyKey: `window-${state.stateVersion}`,
+        },
+        { reinforcedWindowHold: policy },
+      );
+      if (!next.ok) throw Error(next.error.message);
+      state = next.state;
+    };
+    expect(state.runner.clicks).toBe(4);
+    for (let i = 0; i < 4; i++) {
+      expect(buttons(view(), "de", mode)).toEqual(["Zum Zugende gehen"]);
+      step("gain_credit");
+    }
+    if (policy.runner) {
+      expect(buttons(view(), "de", mode)).toEqual(["Zum Zugende gehen"]);
+      step("end_turn");
+    }
+    expect(buttons(view(), "de", mode)).toEqual([
+      "Loan from Chiba #1 trashen · 10 Credits zahlen",
+      "Loan from Chiba #2 trashen · 10 Credits zahlen",
+      "Zug beenden",
+    ]);
+    step("end_turn");
+    expect(state.activeSide).toBe("corp");
+    expect(state.runner.credits).toBe(30);
+    expect(state.runner.rig.resources).toHaveLength(2);
+  },
+);
+
 it.each(APP_LOCALES)(
   "identifies the exact loan and its payment at turn end in %s",
   (locale) => {
-    const { runner, corp } = MECHANIC_SMOKE_DECKS.globalModifiers;
-    let state = toRunnerTurn(
-      createGameAfterSetup({
-        seed: "end-turn-loans",
-        runnerDeck: { ...runner, cards: [{ id: 380, quantity: 45 }] },
-        corpDeck: corp,
-      }),
-    );
-    state.runner.clicks = 2;
-    for (let i = 0; i < 2; i++) {
-      const id = moveRunnerCardCopyToGrip(state, 380);
-      state = apply(
-        state,
-        "runner",
-        (a) => a.type === "install_card" && a.source === id,
-      );
-    }
+    const state = twoInstalledLoans();
     state.runner.credits = 19;
     const [first, second] = state.runner.rig.resources;
     const native = getPlayerView(state, "runner");

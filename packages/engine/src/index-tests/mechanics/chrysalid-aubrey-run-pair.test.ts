@@ -1,11 +1,13 @@
 import {
   installRunnerResourceForTest,
   moveRunnerCardCopyToGrip,
+  toRunnerTurn,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { removeFromAllZones } from "../../game/state/zone-mutation";
 import { expect, it } from "vitest";
 import {
   applyAction,
+  createGameAfterSetup,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -15,6 +17,8 @@ import {
   choose,
   assertReplay,
   aubrey,
+  aubreyRunnerDeck,
+  aubreyCorpDeck,
   aubreyActivate,
   aubreyFixture,
   aubreyLaunch,
@@ -23,6 +27,50 @@ import {
   toNextAubreyTurn,
 } from "../../../../../tests/chrysalid-matrix/aubrey-apprentice-cowboy/fixture";
 import { runnerActionDebtPending } from "../../game/turn/turn-basic-execution";
+
+it("returns to the remaining loan after Aubrey without reopening ordinary actions", () => {
+  const state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: "aubrey-loan",
+      corpDeck: aubreyCorpDeck,
+      runnerDeck: {
+        ...aubreyRunnerDeck,
+        cards: [...aubreyRunnerDeck.cards, { id: 380, quantity: 1 }],
+      },
+    }),
+  );
+  const source = installRunnerResourceForTest(state, aubrey);
+  const loan = installRunnerResourceForTest(state, 380);
+  state.runner.credits = 12;
+  const opening = apply(
+    state,
+    offer(state, "runner", (a) => a.payload?.runnerEndTurnActionsForgone === 4),
+  );
+  const pair = aubreyActivate({ state: opening, source });
+  const first = driveAubreyRun(aubreyLaunch(pair));
+  const after = driveAubreyRun(aubreyLaunch(first));
+  expect(after.activeSide).toBe("runner");
+  expect(getLegalActions(after, "runner").map((a) => a.source)).toEqual([
+    loan,
+    "game_rule",
+  ]);
+  const paid = apply(
+    after,
+    offer(after, "runner", (a) => a.source === loan),
+  );
+  expect(paid.runner.credits).toBe(0);
+  const done = apply(
+    paid,
+    offer(
+      paid,
+      "runner",
+      (a) => a.type === "end_turn" && a.source === "game_rule",
+    ),
+  );
+  expect(done.activeSide).toBe("corp");
+  expect(runnerActionDebtPending(done)).toBe(1);
+  assertReplay(state, done);
+});
 
 it.each([
   [true, true, 1],

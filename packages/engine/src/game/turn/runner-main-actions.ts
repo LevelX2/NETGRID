@@ -661,8 +661,10 @@ export function buildRunnerMainActions(
       { canStartRun },
     );
   }
+  const valuPakRestrictedActionsRemaining =
+    valuPakProgramInstallActionsRemaining(state);
   if (
-    !valuPakProgramInstallActionsRemaining(state) &&
+    !valuPakRestrictedActionsRemaining &&
     availableRunnerHardwareInstallAction(state)
   ) {
     for (const id of state.runner.grip)
@@ -674,6 +676,7 @@ export function buildRunnerMainActions(
   }
   if (
     !hasClicks &&
+    !valuPakRestrictedActionsRemaining &&
     !bonusRunPending &&
     unusedRunOnlyActionSourceIds.length === 0 &&
     !hasStrengthMarkerCentralRun(state) &&
@@ -684,8 +687,6 @@ export function buildRunnerMainActions(
     appendRunnerTurnEnd(host, actions);
     return actions;
   }
-  const valuPakRestrictedActionsRemaining =
-    valuPakProgramInstallActionsRemaining(state);
   if (valuPakRestrictedActionsRemaining > 0) {
     const programBundle = restrictedActionGrant(
       state.runnerTurnFlags,

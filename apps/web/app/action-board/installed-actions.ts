@@ -70,17 +70,21 @@ export function installedActionLabel(
     const marker = runnerRigCardInstanceMarker(scored, source.instanceId);
     return [title, marker].filter(Boolean).join(" ") + " · " + effect;
   }
-  if (
+  const isEndTurnTrash =
     action.type === "end_turn" &&
-    action.payload?.cardImplementationAbilityKey === "trash_at_end_of_turn"
+    action.payload?.cardImplementationAbilityKey === "trash_at_end_of_turn";
+  if (
+    isEndTurnTrash ||
+    (action.type === "activated_card_ability" &&
+      action.payload?.cardImplementationAbilityKey === "trash_source_action")
   ) {
     const rig = runnerRigForView(view);
     const source = rig.find((card) => card.instanceId === action.source);
-    if (!source?.known) throw Error("end_turn_trash_source_missing");
+    if (!source?.known) throw Error("self_trash_source_missing");
     const title =
       publicCardTitle(source.definitionId, cardPresentationsById, locale) ??
       source.title;
-    if (!title) throw Error("end_turn_trash_title_missing");
+    if (!title) throw Error("self_trash_title_missing");
     const marker = runnerRigCardInstanceMarker(rig, source.instanceId);
     const trash =
       surface === "card"
@@ -88,10 +92,11 @@ export function installedActionLabel(
         : actionPresentationText(locale, "actionTrashCard", {
             card: marker ? `${title} ${marker}` : title,
           });
+    if (!isEndTurnTrash) return trash;
     const amount =
-      action.payload.cardImplementationLifecycleLeavePlayPaymentAmount;
+      action.payload?.cardImplementationLifecycleLeavePlayPaymentAmount;
     const status =
-      action.payload.cardImplementationLifecycleLeavePlayPaymentStatus;
+      action.payload?.cardImplementationLifecycleLeavePlayPaymentStatus;
     if (
       typeof amount !== "number" ||
       (status !== "payable" && status !== "unpayable")

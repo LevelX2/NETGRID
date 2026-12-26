@@ -12,6 +12,7 @@ import {
 } from "../../../tests/cards/surveillance/fixture";
 import { apply } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { runAwareActionButtonLabel } from "./action-board-ui";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -26,6 +27,17 @@ it.each([
     const { start } = surveillanceFixture();
     const f = finishSurveillanceRun(finishSurveillanceRun(start, false), true);
     expect(f.runnerTurnFlags?.runAttemptsThisTurn).toBe(2);
+    const view = getPlayerView(f, "runner");
+    const end = view.legalActions.find(
+      (a) => a.type === "end_turn" && a.source === "game_rule",
+    )!;
+    expect(runAwareActionButtonLabel(view, end, {}, locale)).toContain(
+      {
+        de: "Einkommen aus Runs: 2",
+        en: "run income: 2",
+        fr: "revenu des piratages : 2",
+      }[locale],
+    );
     const next = apply(f, "runner", (a) => a.type === "end_turn");
     expect(next.runner.credits - f.runner.credits).toBe(2);
     const cardLanguage = locale === "de" ? "de" : "en";
