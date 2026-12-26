@@ -9,8 +9,10 @@ import type {
   LegalAction,
   Side,
 } from "@netgrid/shared";
-import { buildPublicAbilitySchemaContext } from "../../mechanics/public-payload-schema";
-import { abilityPayloadDiscriminatorEntries } from "../../mechanics/public-payload-schema";
+import {
+  abilityPayloadDiscriminatorEntries,
+  publicAbilityMetadata,
+} from "../../mechanics/public-payload-schema";
 
 export type LegalActionMetadata = EncounterActionTargets &
   Partial<
@@ -120,7 +122,7 @@ export function buildLegalAction(
     payload = { ...payload, ...corpOperationOriginPayload(state,source) };
   const payloadFields: Pick<LegalAction, "payload"> | Record<string, never> =
     payload
-      ? { payload: stableLegalActionPayload(type, payload, visibility) }
+      ? { payload: stableLegalActionPayload(type, payload) }
       : {};
   const amountKey = actionAmountParameterKey(type, payload);
   const executionParameters = { ...metadata.executionParameters };
@@ -188,21 +190,20 @@ export function buildLegalAction(
 export function stableLegalActionPayload(
   actionType: ActionType,
   payload: NonNullable<LegalAction["payload"]>,
-  visibility: LegalAction["visibility"],
 ): NonNullable<LegalAction["payload"]> {
-  const schema = buildPublicAbilitySchemaContext(
+  // The event projector owns public amounts, targets and visibility.
+  // Only the three stable metadata fields are added to the offered payload.
+  const { abilityFamily, abilityId, effectKind } = publicAbilityMetadata(
     actionType,
     payload,
-    {},
-    visibility === "public" ? "public" : "private_to_side",
   );
-  const stableFields: Record<string, string | number | boolean> = {};
-  if (schema.abilityFamily) stableFields.abilityFamily = schema.abilityFamily;
-  if (schema.abilityId) stableFields.abilityId = schema.abilityId;
-  if (schema.effectKind) stableFields.effectKind = schema.effectKind;
-  return Object.keys(stableFields).length > 0
-    ? { ...payload, ...stableFields }
-    : payload;
+  if (!abilityFamily && !abilityId && !effectKind) return payload;
+  return {
+    ...payload,
+    ...(abilityFamily ? { abilityFamily } : {}),
+    ...(abilityId ? { abilityId } : {}),
+    ...(effectKind ? { effectKind } : {}),
+  };
 }
 
 export function makeActionId(

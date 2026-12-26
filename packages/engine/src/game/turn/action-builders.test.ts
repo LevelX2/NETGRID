@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildPublicAbilitySchemaContext } from "../../mechanics/public-payload-schema";
 import { createGame } from "../create-game";
 import { buildLegalAction, makeActionId } from "./action-builders";
 
@@ -32,6 +33,58 @@ describe("turn action builders", () => {
       expiresAtStateVersion: state.stateVersion,
     });
     expect(state).toEqual(before);
+  });
+
+  it("keeps the exact stable fields from the event schema for both visibilities", () => {
+    const state = createGame({
+      seed: "action-metadata",
+      setupMode: "completed",
+    });
+    for (const side of ["corp", "runner"] as const) {
+      for (const payload of [
+        { serverId: "rd", iceInstallIndex: 0 },
+        {
+          abilityId: "explicit",
+          effectKind: "install_card",
+          sourceDefinitionId: 589,
+        },
+        {
+          hiddenZoneAction: "look",
+          hiddenZoneBarrier: true,
+          redactedKind: "card",
+        },
+        {
+          v1919OperationAbility: "move_advancement_counters",
+          targetCardDefinitionId: 70,
+        },
+      ] as const) {
+        const action = buildLegalAction(
+          state,
+          side,
+          "install_card",
+          "Install",
+          "game_rule",
+          [],
+          payload,
+        );
+        const visible = side === "runner";
+        expect(action.visibility).toBe(visible ? "public" : "private_to_actor");
+        const schema = buildPublicAbilitySchemaContext(
+          "install_card",
+          payload,
+          {},
+          visible ? "public" : "private_to_side",
+        );
+        expect(action.payload).toStrictEqual({
+          ...payload,
+          ...(schema.abilityFamily
+            ? { abilityFamily: schema.abilityFamily }
+            : {}),
+          ...(schema.abilityId ? { abilityId: schema.abilityId } : {}),
+          ...(schema.effectKind ? { effectKind: schema.effectKind } : {}),
+        });
+      }
+    }
   });
 
   it("keeps payload-bearing action IDs stable", () => {

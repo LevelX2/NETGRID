@@ -56,15 +56,18 @@ dem Server ausgeführt wird. Testhilfen deshalb als `*.test-support.ts` oder
 
 ## Aufteilung der GitHub-Pakettests
 
-Die fünf KI-Shards, Server, Web und der restliche Workspace laufen in
-getrennten Matrix-Jobs. Ein neunter Job führt die Testfindung und die
-Root-Suite unabhängig von den Paketen aus. Alle neun Jobs müssen für
-`Test suite` bestehen. Auch Nightly verteilt die KI auf fünf Runner.
+Die Paketmatrix verteilt die KI auf sechs Shards, die Engine auf drei
+und Web und Server auf jeweils zwei. Root mit Testfindung und der übrige
+Workspace laufen getrennt. Alle 15 Jobs müssen für `Test suite` bestehen.
+Der vollständige Nachtlauf nutzt dieselbe Aufteilung.
+Der Regressionsvergleich akzeptiert als Vorgänger auch eine vollständige
+Matrix mit fünf KI-Shards. Ein fehlender Shard macht den Vergleich mit
+dem betreffenden Lauf unmöglich.
 Für die lokale Diagnose eines CI-Shards dessen Bruch übernehmen, etwa
-`corepack pnpm test:ai:shards --shard=4/5`. Der lokale Gesamtaufruf ohne
+`corepack pnpm test:ai:shards --shard=4/6`. Der lokale Gesamtaufruf ohne
 Argument behält drei parallele Shards.
 
-Der Server-Job nutzt einen Vitest-Worker. Damit konkurrieren die
+Jeder Server-Job nutzt einen Vitest-Worker. Damit konkurrieren die
 Server-Testdateien weder miteinander noch mit Web- oder Engine-Tests auf
 demselben Runner. Die Zeitlimits für einzelne Tests und für Matrix-Jobs
 bleiben unverändert. Bei einem neuen Timeout zuerst zwischen dem einzelnen
@@ -72,10 +75,14 @@ Vitest-Test und dem gesamten GitHub-Job unterscheiden. Bleibt ein Test auch
 isoliert langsam, seinen Aufbau und seine Laufzeit messen, bevor Zeitlimits
 geändert werden. Anweisungen zur gezielten Ausführung stehen weiter unten.
 
-Kartenbilder lädt der CI-Checkout nur dort, wo Prüfungen sie lesen: die
-Web-Tests und die Manifestprüfung im Job `Static checks and contracts`, die
-auch die Quellbilder der Kartensets prüft. Liest ein Test künftig weitere
-Bilder, die Ausschlüsse in `ci.yml` anpassen.
+Der Web-Checkout lässt wie das lokale Web-Profil
+`data/scenarios/ai-decision-checkpoints/` weg. Die KI-Jobs behalten die
+Checkpoints. Beide Web-Shards beziehen die vollständige Spielbildauswahl
+über die gemeinsame Aktion `.github/actions/game-assets`. Auch bei einem
+Cachetreffer prüft `sync-card-assets.mjs` die Bytes aller gebundenen
+Bilder. Bis zu vier Kartenbilder werden parallel dekodiert. Identitäten
+und Produktionsbilder werden einzeln geprüft. Die Reihenfolge der Fehler
+und Archivanforderungen folgt weiterhin dem Manifest.
 
 ## Browser-Testaufbau
 
