@@ -266,6 +266,34 @@ export function readCorpPublicOffServerAccessThreat(
   return { threat, accessServerIds };
 }
 
+/** Only group defenses when each entrance can independently reach
+ * matchpoint on the same pile in one breach. */
+export function readCorpTerminalEntrances(
+  input: AiDecisionInput,
+  primary: string,
+) {
+  const { servers, opponent } = input.playerView;
+  const rig = opponent.rig;
+  if (input.side !== "corp" || !rig) return [];
+  const targets = new Set(publicOffServerTargets(rig, primary));
+  if (primary === "hq" || primary === "rd") targets.add(primary);
+  const terminal = [...targets].filter((id) =>
+    centralThreat(input, id, id === primary ? "direct" : "redirect")
+      ?.threat === "terminal",
+  );
+  if (terminal.length !== 1) return [];
+  const target = terminal[0]!;
+  // A direct activation can add accesses. A redirect gets only the
+  // ordinary access count, which is already included in the direct one.
+  const redirectWins = target !== primary ||
+    centralThreat(input, target, "redirect")?.threat === "terminal";
+  return servers.filter((server) =>
+    !server.statuses?.some((s) => s.kind === "run_prohibited") &&
+    (server.id === target ||
+      (redirectWins && publicOffServerTargets(rig, server.id).includes(target))),
+  );
+}
+
 export function readKnownCorpCentralAgendaThreat(params: {
   input: AiDecisionInput;
   serverId: CorpCentralDefenseServerId;
