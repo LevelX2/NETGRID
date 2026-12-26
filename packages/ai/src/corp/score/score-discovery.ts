@@ -64,10 +64,7 @@ import {
   sameTurnScoreConversionProjects,
   scoreProjectForCandidate,
 } from "./score-project-signals";
-import type {
-  CorpAgendaWindowObserver,
-  CorpAgendaWindowPair,
-} from "./score-agenda-window-comparison";
+import type { CorpAgendaWindowObserver } from "./score-agenda-window-comparison";
 
 // Private portfolio comparison only. Return bindings, never fabricated
 // offers. Discovery still has to recheck all other score constraints.
@@ -106,11 +103,11 @@ export function discoverCorpDirectScoreProjects({
   previous,
   scorelineFeasibility,
   centralDefenseAllocation,
-  windowPairs,
+  agendaWindows,
   contestedAction,
 }: {
   input: AiDecisionInput;
-  windowPairs?: CorpAgendaWindowPair[];
+  agendaWindows?: CorpAgendaWindowObserver;
   contestedAction?: string;
   candidates: readonly ActionSemanticCandidate[];
   previous: ResidentPlanPortfolio | undefined;
@@ -170,11 +167,11 @@ export function discoverCorpDirectScoreProjects({
           ))
       );
     });
-  const observation: CorpAgendaWindowObserver | undefined = windowPairs
-    ? { pairs: windowPairs, notes: new WeakMap() }
-    : undefined;
-  const directScoreProjects = candidates.flatMap((candidate) =>
-    scoreProjectForCandidate(
+  // Direct projects form the first block in discovery order. An install
+  // comparison belongs to the project returned by this candidate alone.
+  const directScoreProjects: CorpScoreProjectSignal[] = [];
+  for (const candidate of candidates) {
+    const projects = scoreProjectForCandidate(
       input,
       candidate,
       scorelineFeasibility,
@@ -184,10 +181,13 @@ export function discoverCorpDirectScoreProjects({
       residentScoreDefenseBinding,
       recentlyCompromisedRemoteIds,
       residentProjectIdentities,
-      observation,
+      agendaWindows
+        ? { ...agendaWindows, origins: [directScoreProjects.length] }
+        : undefined,
       contestedAction,
-    ),
-  );
+    );
+    directScoreProjects.push(...projects);
+  }
   return {
     directScoreProjects,
     nextTurnScoreContinuationProjects,

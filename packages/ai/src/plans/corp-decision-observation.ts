@@ -7,7 +7,11 @@ import type { observeCorpAdmission } from "./corp-resource-probe";
 import type { positionBoard, positionDelta } from "./corp-position-value";
 import type { observeIceInstall } from "./corp-installation-review";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
-import type { CorpAgendaWindowPair } from "../corp/score/score-agenda-window-comparison";
+import type {
+  CorpAgendaWindowCheck,
+  CorpAgendaWindowObserver,
+  CorpAgendaWindowPair,
+} from "../corp/score/score-agenda-window-comparison";
 import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 import type { CorpScoreDrawObservation } from "../runtime/corp-economy/corp-defensive-draw";
 
@@ -76,7 +80,7 @@ export function observeAgendaSearch(rows: CorpOwnerObservation[]) {
 export type ObservedCorpProbe = CorpStrategyProbe & {
   draws?: CorpScoreDrawObservation[];
   ownerDecisions?: CorpOwnerObservation[];
-  windowPairs?: CorpAgendaWindowPair[];
+  agendaWindows?: CorpAgendaWindowObserver;
 };
 
 export function observeHead(
@@ -160,6 +164,7 @@ export type CorpDecisionObservation = {
   }[];
   merged: { candidate: string; into: string; reason: string }[];
   ownerDecisions: CorpOwnerObservation[];
+  windowChecks: CorpAgendaWindowCheck[];
   windowPairs: CorpAgendaWindowPair[];
   draws: CorpScoreDrawObservation[];
   admission?: ReturnType<typeof observeCorpAdmission>;
@@ -221,6 +226,7 @@ export function beginCorpObservation(
       site: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
     })),
     ownerDecisions: [],
+    windowChecks: [],
     windowPairs: [],
     draws: [],
     merged: [],

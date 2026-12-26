@@ -430,7 +430,7 @@ export function scoreProjectForCandidate(
   residentScoreDefenseBinding?: CorpResidentScoreDefenseBinding,
   recentlyCompromisedRemoteIds: ReadonlySet<string> = new Set(),
   residentProjectIdentities?: ReadonlyMap<string, string>,
-  observation?: CorpAgendaWindowObserver,
+  observation?: CorpAgendaWindowObserver & { origins: readonly number[] },
   contestedAction?: string,
 ): CorpScoreProjectSignal[] {
   const obligationRemovalAction = input.legalActions.find(

@@ -8,6 +8,10 @@ import {
 import { standardSnapshot } from "./rd-express.test-support";
 import { developmentStart } from "./corp-competition.test-support";
 import { explainScoreRoutes } from "./corp-score-routes";
+import {
+  explainAgendaExposure,
+  verifyAgendaOrigins,
+} from "./corp-agenda-exposure";
 
 function fastAdvance(maestro: boolean) {
   const seed = "meister-observation-fast-20261226-01";
@@ -36,10 +40,110 @@ function fastAdvance(maestro: boolean) {
   return batches[0]!;
 }
 
+function checkAgendaWindows(batch: CorpStrategyBatch) {
+  const at = (index: number) => batch.windows.find((w) => w.index === index)!;
+  const start = at(3).observation!;
+  expect(start.hand).toMatchObject({ size: 6, limit: 5 });
+  expect(start.windowPairs).toHaveLength(2);
+  for (const pair of start.windowPairs) {
+    expect(pair.wait).toMatchObject({
+      knowledge: "unknown",
+      reason: "wait_window:pending_resolution",
+    });
+    expect(pair.wait).not.toHaveProperty("maximum");
+    expect(pair.install.knowledge).toBe("known");
+  }
+  const original = at(5).observation!;
+  expect(explainAgendaExposure(original)).toMatchObject({
+    actions: 2,
+    identifiedPoints: 3,
+    open: false,
+  });
+  const asset = original.legal.find(
+    (a) => a.card === "Vapor Ops" && a.type === "install_card",
+  )!;
+  expect(original.windowChecks.map((c) => c.origins)).toEqual([[0], [1]]);
+  for (const [i, check] of original.windowChecks.entries()) {
+    expect(check).toMatchObject({
+      pair: i,
+      version: original.version,
+      site: "new_remote",
+      projectedSite: "r1",
+      purpose: "score",
+      source: at(5).domain!.discovered[i]!.agenda,
+    });
+  }
+  function reject(change: (o: typeof original) => void) {
+    const o = structuredClone(original);
+    change(o);
+    expect(() => explainAgendaExposure(o)).toThrow("agenda_window_binding");
+  }
+  reject(({ windowPairs: [a, b] }) => {
+    [a!.action, b!.action] = [b!.action, a!.action];
+  });
+  reject(({ windowPairs: [a, b] }) => {
+    [a!.install, b!.install] = [b!.install, a!.install];
+  });
+  reject((o) => {
+    o.windowPairs[0]!.action = asset.action;
+  });
+  reject((o) => {
+    o.windowPairs[0]!.version--;
+  });
+  reject((o) => {
+    o.windowPairs[0]!.install.purpose = "funded_development";
+  });
+  reject((o) => {
+    o.windowPairs[0]!.install.site = "r2";
+  });
+  reject((o) => {
+    o.windowPairs[0]!.reserve++;
+  });
+  reject((o) => {
+    o.windowPairs[0]!.project = o.windowPairs[1]!.project;
+  });
+  reject((o) => {
+    o.windowChecks[0]!.site = "r1";
+  });
+  reject((o) => {
+    o.windowChecks[0]!.origins = [];
+  });
+  const pending = structuredClone(start);
+  pending.windowPairs[0]!.wait.version++;
+  expect(() => explainAgendaExposure(pending)).toThrow("agenda_window_binding");
+  const incomplete = structuredClone(original);
+  incomplete.windowChecks.pop();
+  incomplete.windowPairs.pop();
+  expect(() => explainAgendaExposure(incomplete)).toThrow(
+    "agenda_window_origin",
+  );
+  reject((o) => {
+    o.windowChecks.pop();
+  });
+  reject((o) => {
+    o.windowPairs.pop();
+  });
+
+  // Even the very same agenda, project, fort and action can have two
+  // origins. Only the direct project used this comparison.
+  const frame = structuredClone(at(28));
+  const check = frame.observation!.windowChecks.find((c) => c.site === "r1")!;
+  expect(check.origins).toEqual([1]);
+  check.origins = [3];
+  expect(() => explainAgendaExposure(frame.observation!)).toThrow(
+    "agenda_window_origin",
+  );
+  check.origins = [0];
+  expect(() =>
+    verifyAgendaOrigins(frame.observation!, frame.domain!.discovered),
+  ).toThrow("agenda_window_origin");
+}
+
 it.each([false, true])(
   "preserves two origins of one install through the actual reduction (Maestro %s)",
   (maestro) => {
     const batch = fastAdvance(maestro);
+    checkAgendaWindows(batch);
     const windows = explainCorpDecisions(batch);
     const install = windows.find((w) => w.index === 28)!;
     const rows = install.proposals.filter(
@@ -89,6 +193,18 @@ it.each([false, true])(
       byIndex(index).candidates.filter((h) => h.score?.executed);
     const card = (index: number, action: string) =>
       byIndex(index).observation.legal.find((a) => a.action === action)?.card;
+    const first = byIndex(3);
+    expect(
+      first.observation.legal.find((a) => a.action === first.execution.action),
+    ).toMatchObject({
+      type: "install_card",
+      site: "hq",
+      card: "Snowbank",
+    });
+    expect(first.score.map((p) => p.fort)).toEqual([
+      "new_remote",
+      "new_remote",
+    ]);
     const waiting = byIndex(5);
     const setup = played(5);
     expect(setup).toHaveLength(1);

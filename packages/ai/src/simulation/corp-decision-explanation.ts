@@ -3,7 +3,10 @@ import {
   matchesPlanPreview,
 } from "./corp-plan-comparison-explanation";
 import { explainScoreRoutes } from "./corp-score-routes";
-import { explainAgendaExposure } from "./corp-agenda-exposure";
+import {
+  explainAgendaExposure,
+  verifyAgendaOrigins,
+} from "./corp-agenda-exposure";
 import { matchesExecutedHead } from "./corp-ice-competition";
 import { explainIceDestination } from "./corp-ice-destination-explanation";
 import { compareCorpFirstClick } from "./corp-first-click-comparison";
@@ -567,6 +570,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
     )
       throw Error("corp_explanation:missing_or_stale_observation");
     const agendaExposure = explainAgendaExposure(observation);
+    verifyAgendaOrigins(observation, w.domain?.discovered ?? []);
     const c = w.domain?.search.strategicChoice;
     const validateSites = (
       scope: typeof observation.waitWindow,

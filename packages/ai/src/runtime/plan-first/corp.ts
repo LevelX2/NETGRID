@@ -568,7 +568,7 @@ function buildCorpDomain(
     previous,
     scorelineFeasibility,
     centralDefenseAllocation,
-    ...(strategy?.windowPairs ? { windowPairs: strategy.windowPairs } : {}),
+    ...(strategy?.agendaWindows ? { agendaWindows: strategy.agendaWindows } : {}),
     ...(variant && "contestedAction" in variant ? variant : {}),
   });
   if (strategy)

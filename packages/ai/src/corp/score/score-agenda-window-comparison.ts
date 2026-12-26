@@ -160,16 +160,40 @@ function describeWindow(risk: CorpAgendaWindowRisk, notes: AgendaRiskNotes) {
       };
 }
 
+type InstallPrerequisite = "installation" | "runner_window" | "score" | "funded_development";
+type WindowPurpose = "score" | "safekeeping" | "funded_development";
+
+// A comparison can stop before either risk is calculated. Keep the
+// native installation separate from the result of pricing the two windows.
+export type CorpAgendaWindowCheck = {
+  version: number;
+  action: string;
+  source: string;
+  site: string;
+  projectedSite: string | null;
+  project: string;
+  origins: readonly number[];
+  purpose: WindowPurpose;
+} & (
+  | { pair: null; stoppedAt: InstallPrerequisite; reason: string }
+  | { pair: number; reserve: number; waitVersion: number; runnerVersion: number }
+);
+
 export type CorpAgendaWindowPair = {
   version: number;
   action: string;
   project: string;
   reserve: number;
   wait: ReturnType<typeof describeWindow>;
-  install: ReturnType<typeof describeWindow>;
+  install: ReturnType<typeof describeWindow> & {
+    source: string;
+    site: string;
+    purpose: WindowPurpose;
+  };
 };
 export type CorpAgendaWindowObserver = {
   notes: AgendaRiskNotes;
+  checks: CorpAgendaWindowCheck[];
   pairs: CorpAgendaWindowPair[];
 };
 
@@ -197,8 +221,11 @@ export function compareCorpAgendaInstallWindow(
   input: AiDecisionInput,
   action: LegalAction,
   conditionalPostScoreCredits: number,
-  purpose: "score" | "safekeeping" | "funded_development" = "score",
-  observation?: CorpAgendaWindowObserver & { project: string },
+  purpose: WindowPurpose = "score",
+  observation?: CorpAgendaWindowObserver & {
+    project: string;
+    origins: readonly number[];
+  },
 ): CorpAgendaWindowComparison {
   const binding = {
     stateVersion: input.playerView.stateVersion,
@@ -213,9 +240,24 @@ export function compareCorpAgendaInstallWindow(
     input,
     action,
   );
-  if (!agenda) return unknown(projection.reason);
+  const check = observation && {
+    version: projection.stateVersion,
+    action: projection.actionId,
+    source: projection.agendaCardId,
+    site: projection.targetServerId,
+    projectedSite: projection.complete ? projection.projectedServerId : null,
+    project: observation.project,
+    origins: observation.origins,
+    purpose,
+  };
+  function stopped(stoppedAt: InstallPrerequisite, reason: string) {
+    if (observation && check)
+      observation.checks.push({ ...check, pair: null, stoppedAt, reason });
+    return unknown(reason);
+  }
+  if (!agenda) return stopped("installation", projection.reason);
   if (!projection.runnerWindow.complete)
-    return unknown(projection.runnerWindow.reason);
+    return stopped("runner_window", projection.runnerWindow.reason);
   const view = projection.projectedView;
   const continuation = agenda.scoreContinuationQuote;
   let reservedScoreCredits = 0;
@@ -228,7 +270,7 @@ export function compareCorpAgendaInstallWindow(
       horizon.advancementRequirement !== agenda.advancementRequirement ||
       horizon.maximumCurrentTurnAdvances < 1
     )
-      return unknown("development_horizon_unbound");
+      return stopped("funded_development", "development_horizon_unbound");
     reservedScoreCredits =
       horizon.advancementRequirement + conditionalPostScoreCredits;
   } else if (purpose === "score") {
@@ -238,7 +280,7 @@ export function compareCorpAgendaInstallWindow(
       continuation.agendaCardId !== agenda.instanceId ||
       continuation.serverId !== projection.projectedServerId
     )
-      return unknown("native_score_continuation_not_bounded");
+      return stopped("score", "native_score_continuation_not_bounded");
     reservedScoreCredits =
       continuation.creditsRequiredBeforeNextCorpTurn +
       conditionalPostScoreCredits;
@@ -265,15 +307,28 @@ export function compareCorpAgendaInstallWindow(
   );
   // Both projections have already been computed. Preserve the second
   // obstacle even if the first one stops the comparison immediately.
-  if (observation)
+  if (observation && check) {
+    observation.checks.push({
+      ...check,
+      pair: observation.pairs.length,
+      reserve: reservedScoreCredits,
+      waitVersion: before.stateVersion,
+      runnerVersion: projection.runnerWindow.projectedView.stateVersion,
+    });
     observation.pairs.push({
       version: binding.stateVersion,
       action: binding.actionId,
       project: observation.project,
       reserve: reservedScoreCredits,
       wait: receipt ?? describeWindow(before, observation.notes),
-      install: describeWindow(after, observation.notes),
+      install: {
+        ...describeWindow(after, observation.notes),
+        source: projection.agendaCardId,
+        site: projection.projectedServerId,
+        purpose,
+      },
     });
+  }
   if (before.knowledge !== "known") return unknown(`hq_wait:${before.reason}`);
   if (after.knowledge !== "known")
     return unknown(`agenda_install:${after.reason}`);

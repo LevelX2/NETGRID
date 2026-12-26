@@ -434,7 +434,11 @@ export function createCorpStrategyRecorder(
       const probe: ObservedCorpProbe = observation
         ? {
             ownerDecisions: observation.ownerDecisions,
-            windowPairs: observation.windowPairs,
+            agendaWindows: {
+              notes: new WeakMap(),
+              pairs: observation.windowPairs,
+              checks: observation.windowChecks,
+            },
             draws: observation.draws,
           }
         : {};

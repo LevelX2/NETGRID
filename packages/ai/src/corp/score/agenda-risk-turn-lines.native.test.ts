@@ -1,4 +1,6 @@
 import { getLegalActions } from "@netgrid/engine";
+import { beginCorpObservation } from "../../plans/corp-decision-observation";
+import { summarizeAgendaWindows } from "../../simulation/corp-agenda-exposure";
 import { afterEach, expect, it } from "vitest";
 import { sanitizeAiDecisionDebug } from "@netgrid/shared";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -28,7 +30,11 @@ it("records both unknown defense quotes even when the HQ wait ends the compariso
   );
   game.installIce();
   const input = game.input();
-  const trace: CorpAgendaWindowObserver = { pairs: [], notes: new WeakMap() };
+  const trace: CorpAgendaWindowObserver = {
+    pairs: [],
+    checks: [],
+    notes: new WeakMap(),
+  };
   const expected = "unknown_protection:rd:subset_assessment_unknown";
   for (const site of ["r1", "new_remote"]) {
     const install = input.legalActions.find(
@@ -41,6 +47,7 @@ it("records both unknown defense quotes even when the HQ wait ends the compariso
       "score",
       {
         ...trace,
+        origins: [trace.checks.length],
         project: site,
       },
     );
@@ -82,12 +89,29 @@ it("uses the protected remote instead of retaining the only HQ agenda for more c
     (action) =>
       action.payload?.placement === "root" && action.payload.serverId === "r1",
   )!;
-  const comparison = compareCorpAgendaInstallWindow(input, install, 0);
+  const observation = beginCorpObservation(input);
+  const comparison = compareCorpAgendaInstallWindow(input, install, 0, "score", {
+    project: install.source!,
+    origins: [0],
+    notes: new WeakMap(),
+    pairs: observation.windowPairs,
+    checks: observation.windowChecks,
+  });
   expect(comparison).toMatchObject({
     knowledge: "known",
     disposition: "improves_access_exposure",
     before: { maximumAccessiblePoints: 2 },
     after: { maximumAccessiblePoints: 0 },
+  });
+  expect(observation.windowPairs[0]!.install).toMatchObject({
+    source: install.source,
+    site: "r1",
+    maximum: 0,
+  });
+  expect(summarizeAgendaWindows(observation)).toMatchObject({
+    actions: 1,
+    identifiedPoints: 2,
+    open: false,
   });
   const chosen = game.decide();
   expect(chosen.action, JSON.stringify(chosen.trace)).toMatchObject({

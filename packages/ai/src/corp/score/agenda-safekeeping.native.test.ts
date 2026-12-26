@@ -13,6 +13,8 @@ import {
 } from "../../plans/resident-plan-portfolio-memory";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison";
+import { beginCorpObservation } from "../../plans/corp-decision-observation";
+import { summarizeAgendaWindows } from "../../simulation/corp-agenda-exposure";
 import { corpAgendaSafekeepingCreditReserve } from "../defense/agenda-safekeeping-reserve";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { candidatePreservesMandatoryCreditObligation } from "../../plans/turn-remainder-search";
@@ -237,12 +239,39 @@ it("keeps current protection reserved when the native future scoring window is u
         action.payload?.placement === "root" &&
         action.payload.serverId === "r1",
     )!;
+  const observation = beginCorpObservation(game.input());
   expect(
-    compareCorpAgendaInstallWindow(game.input(), install, 0),
+    compareCorpAgendaInstallWindow(game.input(), install, 0, "score", {
+      project: install.source!,
+      origins: [0],
+      notes: new WeakMap(),
+      pairs: observation.windowPairs,
+      checks: observation.windowChecks,
+    }),
   ).toMatchObject({
     knowledge: "unknown",
     reason: "native_score_continuation_not_bounded",
   });
+  expect(observation.windowChecks).toMatchObject([
+    {
+      pair: null,
+      projectedSite: "r1",
+      purpose: "score",
+      stoppedAt: "score",
+      reason: "native_score_continuation_not_bounded",
+    },
+  ]);
+  expect(summarizeAgendaWindows(observation)).toBeNull();
+  const wrongPurpose = structuredClone(observation);
+  wrongPurpose.windowChecks[0]!.purpose = "funded_development";
+  expect(() => summarizeAgendaWindows(wrongPurpose)).toThrow(
+    "agenda_window_binding",
+  );
+  const missingTarget = structuredClone(observation);
+  missingTarget.windowChecks[0]!.projectedSite = null;
+  expect(() => summarizeAgendaWindows(missingTarget)).toThrow(
+    "agenda_window_binding",
+  );
   expect(
     compareCorpAgendaInstallWindow(game.input(), install, 0, "safekeeping"),
   ).toMatchObject({
