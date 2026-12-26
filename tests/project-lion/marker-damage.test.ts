@@ -428,3 +428,38 @@ it("publishes deferred and immediate damage in the order played", () => {
     "runner_counter_run_start_damage",
   ]);
 });
+
+it("keeps a later deferral separate from the actual core hit", () => {
+  const initial = markerFixture({
+    kind: "mastiff",
+    hand: 4,
+    install: [1049],
+    count: 1,
+    copies: 0,
+  });
+  setCardCounterForTest(initial, initial.runner.identity, "tangle", 1);
+  const end = start(initial);
+  expect(last(end)).toMatchObject({
+    damageAmount: 1,
+    cardsTrashed: 1,
+    damageType: "core",
+    counterType: "mastiff",
+    markerSourceDefinitionId: 467,
+    markerOutcome: "suffered",
+    damageSourceOrdinal: 1,
+    resolvedEffects: [
+      {
+        reason: "runner_counter_run_start_damage",
+        sourceDefinitionId: 467,
+        amount: 1,
+      },
+      {
+        reason: "damage_deferred_until_turn_end",
+        markerSourceDefinitionId: 1005,
+        amount: 3,
+      },
+    ],
+  });
+  expect(end.runner.grip).toHaveLength(3);
+  replay(initial, end);
+});

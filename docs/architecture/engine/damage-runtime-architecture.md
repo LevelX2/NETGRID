@@ -333,3 +333,9 @@ abgeschlossene Pakete zählen zur Aktionssumme. Bei mehreren Paketen
 entfallen die Handwerte eines isolierten Treffers, bei gemischten Arten
 auch die gemeinsame Art. Die [Erstschadenreaktion](execution-stack.md#run-beginn-und-erstschaden)
 kann spätere Aktionen beanspruchen, ohne früheren Schaden erneut auszugeben.
+
+Die [öffentliche Projektion](../../../packages/engine/src/game/events/public-damage-context.ts)
+zählt auch einen einzelnen abgeschlossenen Tag-Schaden ohne eigenes
+Präventionsfenster. Damit greift bei einem Handverlust die Undo-Sperre.
+Die Quelle des tatsächlichen Schadens bleibt bei einem anschließenden
+Aufschub erhalten. Jeder tödliche Treffer trägt seinen eigenen Ausgang.

@@ -569,3 +569,18 @@ it("blocks Undo for each new card in a taxed Crash draw", async () => {
   expect(end.state.runner.grip).toHaveLength(0);
   expect(end.state.run?.approachedIceId).toBeTruthy();
 }, 30000);
+
+it("prevents Undo across 724 hand loss without a prevention window", async () => {
+  const game = await markerGame(
+    markerFixture({ hand: 4, tax: true, agendas: [724], copies: 2 }),
+  );
+  await game.step();
+  await game.step("draw");
+  const hit = await game.step("take_tag");
+  await game.undo("runner", hit.event, true);
+  await game.checkpoint();
+  await game.step("draw");
+  const end = await game.step("pay_credit");
+  expect(end.state.runner.grip).toHaveLength(0);
+  expect(end.state.run?.approachedIceId).toBeTruthy();
+}, 30000);

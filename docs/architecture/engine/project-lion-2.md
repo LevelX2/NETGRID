@@ -1,12 +1,13 @@
 # Project Lion 2 – Unterbrochene Spielaktionen zuverlässig fortsetzen
 
-**Planfassung 2 vom 26.12.2026 · Beide Planreviews ausgewertet · Erste Lieferung in Arbeit**
+**Planfassung 2 vom 26.12.2026 · Beide Planreviews ausgewertet · Erste Lieferung lokal abgenommen**
 
 Die erste Lieferung umfasst **LION-12a bis 12c und die Teilabnahme LION-18a**.
-Sie soll die Reihenfolge der Schadenspakete beim Run-Beginn korrigieren.
-Wenn die Engine eine Entscheidung überspringt, kann sie die Partie
-vorzeitig beenden oder einen zweiten Run zulassen. Die Korrekturen
-stehen noch aus.
+Die Engine schließt beim Run-Beginn jeden Marker samt seinen Reaktionen
+ab, bevor der nächste Marker, die Annäherung oder der Zugriff beginnt.
+Die [Teilabnahme](#teilabnahme-18a) gilt für die geprüften Abläufe
+auf `codex/project-lion-2`. Die ursprünglichen Fehlerbeschreibungen und
+der Startprompt dokumentieren die Ausgangslage vor dieser Lieferung.
 
 [Arbeitsstand](#arbeitsstand) · [17 Reviewentscheidungen](#entscheidungen-zu-allen-17-befunden) ·
 [Regeln und Architektur](#regeln-und-architektur-für-die-erste-lieferung) ·
@@ -24,7 +25,7 @@ stehen noch aus.
 | [LION-12a](#lion-12a--fehler-sichern) | Startauftrag für die erste Lieferung | Abgenommen | [Vorher-Nachweise](#nachweis-12a) auf `15b4a32f22`. |
 | [LION-12b](#lion-12b--rückkehr-und-belege-korrigieren) | 12a geprüft | Abgenommen | [Schadensfolge und Belege](#nachweis-12b). |
 | [LION-12c](#lion-12c--übergänge-nachweisen) | 12b geprüft | Abgenommen | [Übergänge und Kosten](#nachweis-12c). |
-| [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Offen | Unabhängige Abnahme allein für LION-12. Hier endet der Startauftrag. |
+| [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Abgenommen | [Teilabnahme und Grenzen](#teilabnahme-18a). Hier endet der Startauftrag. |
 | [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Zurückgestellt | Die konkrete Priorität von Ziehsteuer und Erstschaden ohne Marker untersuchen. |
 | [LION-14 bis 17](#weitere-arbeit-außerhalb-der-ersten-lieferung) | Eigener Nutzen und Auftrag | Zurückgestellt | Kein pauschaler Umbau der 47 Felder. |
 | LION-18 für weitere Pakete | Tatsächlich beauftragte Folgearbeiten | Außerhalb dieser Lieferung | Nur deren zusätzliche oder veränderte Nachweise abnehmen. |
@@ -103,7 +104,7 @@ Nachprüfung mit 69 Markerfällen, 99 Engine-Fällen zu Stapel, Erstschaden,
 Choice-Auflösung, öffentlichen Belegen, Bezahltem Stresstest und Schlaghund,
 drei gezielten bisherigen Run-Fällen und dem ersten HTML-Fall für 342.
 Shared und Engine typgeprüft, Engine-Struktur, Choice-Zugriff und Paketgrenzen
-grün. Die vollständige Sprach- und Transportprüfung folgt in 12c.
+grün. Die Sprach- und Transportprüfung ist in [12c](#nachweis-12c) dokumentiert.
 
 ### Nachweis 12c
 
@@ -153,6 +154,10 @@ Kein offener Befund des unabhängigen Reviews.
 
 #### Messreihe
 
+Für 18a nach den letzten Korrekturen wiederholt. Größen, Tiefen und
+Schrittzahlen stimmen in allen 14 Reihen mit 12c überein. Die Tabelle
+nennt die Zeiten der Abschlussmessung.
+
 [Messprogramm](../../../tests/project-lion/measure-markers.ts) mit
 `node --require tsx/cjs tests/project-lion/measure-markers.cjs --reference`
 und anschließend ohne `--reference`. Der [Starter](../../../tests/project-lion/measure-markers.cjs)
@@ -165,28 +170,97 @@ Ausführungsstapel und `tagAvoidanceDrawFrames` an den Aktionsgrenzen.
 
 | Fall | Schritte | ms (min–max) | Tiefe Ausführung / Tag | Bytes in Reihenfolge |
 | --- | ---: | --- | --- | --- |
-| Ohne Marker 12a | 1 | 4,898 (4,234–6,280) | 0 / 0 | 16235 → 16704 |
-| Ohne Marker neu | 1 | 4,414 (4,150–5,769) | 0 / 0 | 16235 → 16704 |
-| Zweimal Pass 12a | 3 | 6,694 (6,068–7,321) | 0 / 0 | 16103 → 18522 → 18794 → 17066 |
-| Zweimal Pass neu | 3 | 7,166 (6,695–7,608) | 1 / 0 | 16103 → 18678 → 18961 → 17077 |
-| Pass, Ziehen, Pass 12a | 4 | 8,075 (7,678–8,947) | 0 / 0 | 16258 → 18649 → 18238 → 18920 → 17192 |
-| Pass, Ziehen, Pass neu | 4 | 10,060 (9,480–11,236) | 1 / 0 | 16258 → 18805 → 18393 → 19087 → 17203 |
-| Direkt | 2 | 5,855 (4,818–6,602) | 1 / 0 | 16265 → 18353 → 17164 |
-| Persönlicher Halt | 4 | 8,901 (7,759–10,232) | 1 / 0 | 16304 → 18136 → 18392 → 18418 → 17203 |
-| Crash | 4 | 7,772 (6,500–8,699) | 2 / 0 | 16900 → 19055 → 19866 → 18993 → 17799 |
-| Ersatz bis Lampenwahl | 6 | 9,639 (9,104–10,406) | 1 / 0 | 16940 → 19535 → 19623 → 19145 → 18577 → 18405 → 17797 |
-| 373 | 8 | 12,554 (12,309–13,285) | 2 / 0 | 16978 → 19572 → 19228 → 19420 → 20494 → 19123 → 19322 → 19817 → 17925 |
-| 724 | 8 | 12,593 (11,591–16,251) | 2 / 0 | 17182 → 19776 → 19432 → 19625 → 21125 → 19551 → 19750 → 20245 → 18352 |
-| 1226 | 7 | 11,006 (10,740–12,287) | 2 / 0 | 17245 → 19839 → 19496 → 19688 → 20828 → 19465 → 19664 → 17686 |
-| Korp-Verteilung | 4 | 9,294 (8,615–11,441) | 2 / 0 | 17747 → 19844 → 20629 → 19855 → 19049 |
+| Ohne Marker 12a | 1 | 4,145 (3,547–4,689) | 0 / 0 | 16235 → 16704 |
+| Ohne Marker neu | 1 | 3,951 (3,760–4,502) | 0 / 0 | 16235 → 16704 |
+| Zweimal Pass 12a | 3 | 6,485 (5,949–7,494) | 0 / 0 | 16103 → 18522 → 18794 → 17066 |
+| Zweimal Pass neu | 3 | 6,480 (5,917–6,957) | 1 / 0 | 16103 → 18678 → 18961 → 17077 |
+| Pass, Ziehen, Pass 12a | 4 | 7,828 (7,737–8,376) | 0 / 0 | 16258 → 18649 → 18238 → 18920 → 17192 |
+| Pass, Ziehen, Pass neu | 4 | 8,768 (8,515–9,359) | 1 / 0 | 16258 → 18805 → 18393 → 19087 → 17203 |
+| Direkt | 2 | 5,804 (4,639–7,732) | 1 / 0 | 16265 → 18353 → 17164 |
+| Persönlicher Halt | 4 | 7,246 (7,002–7,565) | 1 / 0 | 16304 → 18136 → 18392 → 18418 → 17203 |
+| Crash | 4 | 7,175 (6,971–7,968) | 2 / 0 | 16900 → 19055 → 19866 → 18993 → 17799 |
+| Ersatz bis Lampenwahl | 6 | 8,929 (8,561–9,471) | 1 / 0 | 16940 → 19535 → 19623 → 19145 → 18577 → 18405 → 17797 |
+| 373 | 8 | 11,632 (11,372–12,623) | 2 / 0 | 16978 → 19572 → 19228 → 19420 → 20494 → 19123 → 19322 → 19817 → 17925 |
+| 724 | 8 | 12,609 (12,034–17,179) | 2 / 0 | 17182 → 19776 → 19432 → 19625 → 21125 → 19551 → 19750 → 20245 → 18352 |
+| 1226 | 7 | 11,822 (10,443–13,041) | 2 / 0 | 17245 → 19839 → 19496 → 19688 → 20828 → 19465 → 19664 → 17686 |
+| Korp-Verteilung | 4 | 8,183 (7,490–11,679) | 2 / 0 | 17747 → 19844 → 20629 → 19855 → 19049 |
 
 Die drei Vergleichspaare erreichen jeweils dasselbe ICE mit gleicher
 Hand, gleichen Credits und null bzw. vier Zufallsschritten. An den
 vergleichbaren Markerhalten kommen 155 bis 167 Bytes hinzu. Die
 Tag-Reaktionen parken hier keine weitere Ziehung auf dem Tag-Stapel.
-Die Folge mit Apotheke dauerte im Median 1,985 ms länger, die zwei
-Pässe 0,472 ms länger. Der normale Run lag 0,484 ms darunter. Das sind
-lokale Stichproben, keine allgemeine Laufzeitgrenze.
+Die Folge mit Apotheke dauerte im Median 0,940 ms länger. Die zwei
+Pässe lagen 0,005 ms, der normale Run 0,194 ms unter der Vergleichszeit.
+Das sind lokale Stichproben, keine allgemeine Laufzeitgrenze.
+
+### Teilabnahme 18a
+
+Geprüft wurde die erste Lieferung vom Ausgang `15b4a32f22` über
+`104b9dc79a` (12a), `2a5353ab5f` (12b) und `2c71b47bb1` (12c) bis
+zu den im Abnahmecommit nachgeprüften Korrekturen. Der unabhängige
+Reviewer hat die folgenden Ergänzungen ausgelöst.
+
+- Bei **Mastiff vor Tangle mit 1049** konnte der spätere Aufschub
+  die Quelle des tatsächlichen Treffers überschreiben. Jetzt gehören
+  1/1 Hirnschaden zu 467 und die drei aufgeschobenen Punkte zu 1005.
+  [Beide Wirkungsfolgen](../../../tests/project-lion/marker-damage.test.ts)
+  sind einzeln belegt.
+- **724 ohne Präventionsfenster** hatte einen Einzeleffekt, aber keine
+  Aktionssumme. Jetzt zählen auch allein abgeschlossene Tag-Schäden.
+  Nach der Steuer 2/2 bzw. tödlich 2/1 aus 724, kein neuer Markerbeleg
+  bei offener zweiter Apotheke. Der [SQLite-Test](../../../tests/project-lion/stack-persistence.test.ts)
+  sperrt Undo nach dem Abwurf. Die Gegenprobe mit einer 724 und 525
+  ohne Marker ändert keine Reihenfolge.
+- [Import und erste Antwort](../../../tests/project-lion/marker-nested.test.ts)
+  prüfen die Bindung der Markerfenster an Seite, Entscheidung und Version.
+  Die Korp konnte vorher in einer beschädigten Kopie den Runner-Pass
+  einreichen. Eine fremde Zugfortsetzung ist während der Markerreaktion
+  unzulässig. Eigene Zusatzproben zeigten fehlende Ereignisquelle oder
+  Nutzdaten und eine verfälschte öffentliche Apothekenkennung. Der Import
+  weist auch sie mit Diagnose ab und die Antwort bleibt wirkungslos.
+
+| Entscheidung | Abnahme und Grenze |
+| --- | --- |
+| A-01, B-01 | F1, beide Einstiege, letztes Paket, HQ/F&E, 679 und abgewiesener Zweit-Run in [12b](#nachweis-12b). |
+| A-02, B-04 | F2, getrennte Beträge und Handbewegungen, Mischtypen, 234, 1049, 1279 und direkter 724-Treffer. |
+| A-03 | [12c](#nachweis-12c) und HTML-Nachprüfung für 724. 342 wird genau einmal als Kosten genannt. |
+| A-04 | F3, tödliches erstes, mittleres und letztes Paket sowie tödliche Kindwirkung, keine Folgeaktion. |
+| A-07 | Alle fünf Arten mit und ohne Halt. [Zwei reguläre Yank-Zugriffe](../../../tests/project-lion/marker-controls.test.ts), zweiter Run und Verfall. |
+| A-08 | Leerer Stack, Crash, 525, zweite Kopie, private Optionen und verdeckte Zwillinge in 12b/12c. |
+| B-02 | 373, 724, Zahlung, Verzicht und zweite Apotheke vor dem nächsten Paket einschließlich Speicherung. |
+| B-03 | 1226 mit und ohne ICE, einer und zwei Kopien, gebundenem Ende und abgewiesener fremder Run-ID. |
+| B-05 | Beschädigte Eltern und Kinder, Restbetrag, Reihenfolge, Wahl und Run-Endauftrag. Auch Bezahlter Stresstest vor der Korp-Verteilung. |
+| B-06 | Ein Rückweg mit höchstens zwei belegten Einträgen in der [Messreihe](#messreihe). Die drei Lion-1-Aufrufer bleiben funktionsfähig. |
+| B-07 | [Inventar](#welche-daten-die-engine-behalten-muss) der Ausgangsrevision erhalten. Die Markerfortsetzung ist im Run und Stapel gebunden. |
+| B-09 | [Messreihe](#messreihe) mit Vergleich gleicher Arbeit, Speicher je Halt und beiden Stapeltiefen. |
+
+**Getrennt zurückgestellt** bleiben drei weitere Entscheidungen.
+
+- **A-05** betrifft das fehlende Korp-Ersatzangebot von Agenda 64.
+  Keine Korrektur oder Abnahme dieses Angebots.
+- **A-06** betrifft die Korp-Wahl zwischen verschiedenen gleichzeitigen
+  Quellen. Die Engine verarbeitet die vorgegebene Folge. Die künstlich
+  umgekehrte Eingabe prüft die Ausführung. Die endgültige Regel und
+  eine echte Wahl bleiben offen.
+- **B-08** betrifft den Vorrang bei Ziehsteuer und Tag-Schaden ohne
+  Run-Marker. Die gemeinsame Belegkorrektur entscheidet diese Frage
+  nicht. [LION-13](#lion-13--tag-schaden-ohne-run-marker) bleibt separat.
+
+**Urteil.** Der unabhängige Reviewer befürwortet die Teilabnahme nach
+den Korrekturen. Er bestätigte die Ablehnung von sieben manipulierten
+Fenstern und vier reguläre Gegenproben. Auf dem korrigierten Stand
+bestanden 95 Marker-, Spieler- und SQLite-Fälle, 115 Engine-Fälle und
+23 Webfälle. Enthalten sind die drei Lion-1-Aufrufer, die gemeinsame
+724-Projektion sowie die HTML-Chronik in beiden Sichten und Detailstufen
+für DE/EN/FR. Engine und Web typgeprüft, Engine-Struktur, Choice-Zugriff
+und Paketgrenzen grün. Die Zahlen überschneiden sich mit den früheren
+Nachweisen und werden nicht über Pakete addiert.
+
+F1 bis F3 und die Zusatzfälle im beauftragten Umfang sind abgenommen.
+Kein offener Befund zu Ausgang, Rückweg, Beleg oder Sichtschutz in
+diesem Umfang. Keine Aussage zu allen möglichen Kombinationen,
+keine Browser- oder Gesamtabnahme. Die Arbeit endet mit dem lokalen
+Abnahmecommit. Keine Integration nach `main`.
 
 ## Grundlage und Nachweisgrenzen
 
@@ -264,7 +338,7 @@ Tiefe dürfen kein Teil der Spielerentscheidung werden.
    Prävention, Handgröße, Kosten und Gewinner jeweils am aktuellen Paket
    bestimmen. Keinen weiteren frei veränderlichen Katalogindex und keine
    fortlaufende Schadenssumme in den gespeicherten Zustand übernehmen.
-3. [Die Markerschleife](../../../packages/engine/src/game/engine-runtime-internal/damage-trace-runtime-hosts.ts)
+3. [Die Markerschleife](../../../packages/engine/src/game/run/run-start-damage.ts)
    verwendet direkt und nach einem Fenster denselben Paketabschluss.
    Nur bei Unterbrechung einen typisierten Marker-Aufrufer auf
    `executionStack` legen. Er wartet entweder auf sein konkretes Ergebnis
@@ -787,12 +861,15 @@ Die ursprünglichen 16 hervorgehobenen Felder waren eine Arbeitsaufteilung.
 Sie bilden keine abgeschlossene Menge aller Rückwege. Die neun Namen
 mit dem Suffix `Continuation` sind ebenfalls kein verlässliches Auswahlkriterium.
 Die [ursprüngliche Bestandsaufnahme](project-lion-ablaeufe.md) erklärt
-den Stand vor Lion 1. Diese Tabelle nennt jedes verbleibende Feld einmal.
+den Stand vor Lion 1. Die Tabelle hält die 47 Felder vor LION-12 fest.
+Nach der Ablösung von `pendingRunStartDamageContinuation` hat der Typ
+150 direkte Felder, davon 131 optionale und 46 optionale mit Präfix
+`pending`. Gezählt an den direkten Typmitgliedern mit dem TypeScript-Parser.
 Die Paketnummern ordnen den Prüfbedarf zu. Die Freigabe richtet sich nach dem Auftrag.
 
 | Hauptaufgabe | Anzahl | Prüfbezug und Felder |
 | --- | ---: | --- |
-| Markerfolge mit Rückkehr | 1 | 12 · `pendingRunStartDamageContinuation` |
+| Markerfolge mit Rückkehr | 1 | 12 · `pendingRunStartDamageContinuation` durch `run.startDamage` und `run_start_damage` abgelöst |
 | Tag-Fortsetzung mit mehreren Varianten | 1 | 12 an der Tag-Grenze, danach 13 · `pendingAddTagContinuation` |
 | Rückkehr | 2 | 14 · `pendingCardEffectDrawContinuation`, `pendingCardEffectDiscardContinuation` |
 | Rückkehr | 5 | 15 · `pendingAardvarkBreakerContinuation`, `pendingTraceProgramTrashContinuation`, `pendingPreventableTrashCostContinuation`, `pendingRevealedStackProgramInstall`, `pendingRunnerProgramSwap` |

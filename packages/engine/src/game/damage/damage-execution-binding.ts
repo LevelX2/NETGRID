@@ -1,4 +1,9 @@
+import {
+  FIRST_DAMAGE_DRAW_SOURCE,
+  firstDamageChoiceId,
+} from "./first-damage-rewards";
 import { markerDamageId } from "./marker-result";
+import { awaitingRunnerPass } from "./prevention-stages";
 import { traceCounterEffectDefinitionFor } from "../trace/runner-counter-effects";
 import {
   damageResolutionId,
@@ -34,6 +39,51 @@ function validDamageReturnOrder(stack: ExecutionFrame[]): boolean {
       (stack.length === 2 &&
         draw?.kind === "first_damage_draw" &&
         draw.damageId === caller.damageId))
+  );
+}
+
+function markerWindowMatches(state: GameState) {
+  const {
+    eventModificationWindow: modification,
+    replacementWindow: replacement,
+    imminentEvent: event,
+    pendingChoice: choice,
+  } = state;
+  const window = modification ?? replacement;
+  if (
+    !event ||
+    !choice ||
+    !window ||
+    (modification && replacement) ||
+    window.eventType !== "damage" ||
+    window.windowId !== event.modificationWindowId ||
+    window.createdAtStateVersion !== window.windowId ||
+    window.windowId !== state.stateVersion ||
+    choice.stateVersion !== state.stateVersion
+  )
+    return false;
+  if (modification) {
+    const active = awaitingRunnerPass(modification)
+      ? undefined
+      : modification.candidates[0];
+    return (
+      modification.eventId === event.eventId &&
+      modification.side === (active ? active.controller : "runner") &&
+      modification.kind === (active ? active.kind : "prevent") &&
+      choice.side === modification.side &&
+      choice.source === `v120.event_modification.${modification.kind}` &&
+      choice.choiceId === `v120_choice_${modification.windowId}`
+    );
+  }
+  return (
+    replacement &&
+    replacement.originalEventId === event.eventId &&
+    choice.side ===
+      (replacement.candidates.length
+        ? replacement.candidates[0]!.controller
+        : "runner") &&
+    choice.source === "v121.replacement.damage" &&
+    choice.choiceId === `v121_choice_${replacement.windowId}`
   );
 }
 
@@ -92,15 +142,23 @@ export function damageExecutionBindingError(
       !state.pendingChoice
     )
       return "run_start_damage_binding_invalid";
+    if (
+      marker.step === "continue_effects" &&
+      (waiting.windowAmount !== undefined ||
+        rewards?.resumeTurn !== undefined ||
+        (!rewards?.drawing &&
+          state.pendingChoice.source !== FIRST_DAMAGE_DRAW_SOURCE))
+    )
+      return "run_start_damage_reaction_invalid";
     if (marker.step === "finish_damage") {
       const event = state.imminentEvent;
       if (
         rewards ||
         event?.eventType !== "damage" ||
-        event.source.kind !== "game_rule" ||
+        event.source?.kind !== "game_rule" ||
         event.source.instanceId !== undefined ||
         event.source.definitionId !== marker.sourceDefinitionId ||
-        event.payload.source !== `counter:${marker.sourceDefinitionId}` ||
+        event.payload?.source !== `counter:${marker.sourceDefinitionId}` ||
         event.payload.damageType !==
           (rule.runStart.damageType === "brain" ? "core" : "net") ||
         event.payload.damageId !== marker.damageId ||
@@ -114,21 +172,16 @@ export function damageExecutionBindingError(
         event.payload.randomSource.length !== 2 ||
         event.payload.randomSource[0] !== "c" ||
         event.payload.randomSource[1] !== marker.sourceDefinitionId ||
-        (state.eventModificationWindow &&
-          (event.eventId !== state.eventModificationWindow.eventId ||
-            event.modificationWindowId !==
-              state.eventModificationWindow.windowId)) ||
+        !markerWindowMatches(state) ||
         (state.replacementWindow &&
-          (event.eventId !== state.replacementWindow.originalEventId ||
-            event.payload.amount !== rule.runStart.amountPerCounter)) ||
-        !(state.eventModificationWindow || state.replacementWindow)
+          event.payload.amount !== rule.runStart.amountPerCounter)
       )
         return "run_start_damage_event_invalid";
     }
   } else if (
     waiting ||
     (state.imminentEvent?.eventType === "damage" &&
-      String(state.imminentEvent.payload.source).startsWith("counter:"))
+      String(state.imminentEvent.payload?.source).startsWith("counter:"))
   )
     return "run_start_damage_caller_missing";
   if (rewards) {
@@ -162,8 +215,11 @@ export function damageExecutionBindingError(
       return "first_damage_draw_child_invalid";
     const choice = state.pendingChoice;
     if (
-      choice?.source === "damage.first_suffered_draw" &&
+      choice?.source === FIRST_DAMAGE_DRAW_SOURCE &&
       (drawing ||
+        choice.side !== "runner" ||
+        choice.stateVersion !== state.stateVersion ||
+        choice.choiceId !== firstDamageChoiceId(rewards, state.stateVersion) ||
         !rewards.remaining[0] ||
         choice.sourceCardInstanceId !== rewards.remaining[0].sourceCardId ||
         choice.sourceCardDefinitionId !==

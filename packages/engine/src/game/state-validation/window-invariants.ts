@@ -681,7 +681,7 @@ export function validateChoiceContinuations(
 export function validateEventWindows(errors: string[], state: GameState): void {
   if (
     state.imminentEvent?.eventType === "damage" &&
-    !isDamageRandomSource(state.imminentEvent.payload.randomSource)
+    !isDamageRandomSource(state.imminentEvent.payload?.randomSource)
   )
     errors.push(
       "imminentEvent.payload.randomSource must identify the damage source.",

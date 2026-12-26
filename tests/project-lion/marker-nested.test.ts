@@ -245,7 +245,7 @@ function rejectMutation(
     actionId,
     clientKnownStateVersion: state.stateVersion,
     selectedChoices: {
-      choiceId: original.pendingChoice!.choiceId,
+      choiceId: state.pendingChoice!.choiceId,
       selectedOptionIds: [option],
     },
   });
@@ -392,4 +392,154 @@ it("binds the actual residual, end request, remaining sources and draw count", (
     (s) => (s.pendingFirstDamageRewards!.remaining = []),
     "pay_credit",
   );
+});
+
+it("rejects incomplete marker events and misbound public reward decisions", () => {
+  const window = start(markerFixture({ hardware: 340 }));
+  for (const key of ["source", "payload"])
+    rejectMutation(window, (s) =>
+      Reflect.deleteProperty(s.imminentEvent!, key),
+    );
+  const reward = start(markerFixture({ copies: 2 }));
+  rejectMutation(
+    reward,
+    (s) => {
+      s.pendingFirstDamageRewards!.resumeTurn = "runner_end";
+    },
+    "draw",
+  );
+  rejectMutation(
+    reward,
+    (s) => {
+      s.pendingChoice!.choiceId = `first_damage_draw_1_${s.pendingChoice!.sourceCardInstanceId}_${s.stateVersion}`;
+    },
+    "draw",
+  );
+  rejectMutation(
+    reward,
+    (s) => {
+      s.pendingChoice!.source = "v120.event_modification.prevent";
+    },
+    "draw",
+  );
+  rejectMutation(
+    reward,
+    (s) => {
+      s.run!.startDamage!.windowAmount = 90;
+    },
+    "draw",
+  );
+});
+
+it.each([2, 4])(
+  "reports the direct 724 reaction on its own action with %i starting cards",
+  (hand) => {
+    const initial = markerFixture({
+      hand,
+      tax: true,
+      agendas: [724],
+      copies: 2,
+    });
+    const after = steps(start(initial), "draw", "take_tag");
+    const flatline = hand === 2;
+    expect(last(after)).toMatchObject({
+      damageResolved: true,
+      damageAmount: 2,
+      damageType: "net",
+      cardsTrashed: flatline ? 1 : 2,
+      flatline,
+    });
+    expect(
+      last(after).resolvedEffects?.filter((e) => e.kind === "damage"),
+    ).toMatchObject([
+      { sourceDefinitionId: 724, reason: "first_runner_tag_damage", flatline },
+    ]);
+    expect(packets(after)).toEqual([]);
+    expect(after.winner).toBe(flatline ? "corp" : null);
+    expect(after.pendingChoice?.source).toBe(
+      flatline ? undefined : "damage.first_suffered_draw",
+    );
+    expect(after.executionStack?.length).toBe(flatline ? undefined : 1);
+    expect(
+      replayEvents(initial, after.eventLog.slice(initial.eventLog.length))
+        .actualFinalStateHash,
+    ).toBe(hashState(after));
+    validate(after);
+  },
+);
+
+it("rejects foreign window owners, versions and choice references even when offered", () => {
+  for (const window of [
+    start(markerFixture({ hardware: 340 })),
+    start(markerFixture({ install: [234], count: 1, hand: 1 })),
+  ]) {
+    const forged = structuredClone(window);
+    forged.pendingChoice!.side = "corp";
+    expect(validateGameState(forged).ok).toBe(false);
+    const offer = getLegalActions(forged, "corp").find(
+      (a) => a.type === "resolve_choice",
+    )!;
+    const before = structuredClone(forged);
+    expect(
+      applyAction(forged, {
+        side: "corp",
+        matchId: forged.matchId,
+        actionId: offer.actionId,
+        clientKnownStateVersion: forged.stateVersion,
+        selectedChoices: {
+          choiceId: forged.pendingChoice!.choiceId,
+          selectedOptionIds: ["pass"],
+        },
+      }).ok,
+    ).toBe(false);
+    expect(forged).toEqual(before);
+    rejectMutation(window, (s) => {
+      s.pendingChoice!.choiceId = "arbitrary";
+    });
+    rejectMutation(window, (s) => {
+      s.pendingChoice!.stateVersion++;
+    });
+    rejectMutation(window, (s) => {
+      s.imminentEvent!.modificationWindowId = 90;
+    });
+    rejectMutation(window, (s) => {
+      (s.eventModificationWindow ?? s.replacementWindow)!.windowId = 90;
+    });
+    rejectMutation(window, (s) => {
+      (s.eventModificationWindow ?? s.replacementWindow)!
+        .createdAtStateVersion++;
+    });
+    if (window.eventModificationWindow)
+      rejectMutation(window, (s) => {
+        s.eventModificationWindow!.side = "corp";
+      });
+  }
+});
+
+it("keeps a single tax reaction without a marker on its existing draw path", () => {
+  const initial = markerFixture({
+    copies: 0,
+    count: 0,
+    hand: 4,
+    tax: true,
+    agendas: [724],
+  });
+  const tax = apply(initial, "runner", (a) => a.type === "draw_card");
+  expect(tax.runner.grip).toHaveLength(5);
+  const end = answer(tax, "take_tag");
+  expect(end.runner.grip).toHaveLength(3);
+  expect(end.runner.tags).toBe(1);
+  expect(end.pendingChoice).toBeUndefined();
+  expect(end.executionStack).toBeUndefined();
+  expect(packets(end)).toEqual([]);
+  expect(last(end)).toMatchObject({
+    damageResolved: true,
+    damageAmount: 2,
+    cardsTrashed: 2,
+    flatline: false,
+  });
+  expect(
+    replayEvents(initial, end.eventLog.slice(initial.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(end));
 });
