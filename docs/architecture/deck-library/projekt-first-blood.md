@@ -1,6 +1,6 @@
 # Projekt First Blood – Strategische Deckanalyse
 
-Stand 26.12.2026 · Bestandsaufnahme auf `9dc53233f5` · Runner und Korp
+Stand 27.12.2026 · Bestandsaufnahme auf `9dc53233f5` · Runner und Korp
 
 ## Agenda und langfristiges Ziel
 
@@ -12,6 +12,8 @@ offen, ob die Runner-KI diesen Plan verfolgen kann.
 
 Langfristig sollen die Benutzeroberfläche und die spielenden KIs auf
 eine gemeinsame, erweiterbare Analyse der Deckstrategie zugreifen.
+Ob eine KI einen erkannten Siegweg über mehrere Züge vorbereiten, gegen
+Störungen absichern und rechtzeitig abschließen kann, prüfen wir getrennt.
 **Die Arbeitspakete FB-01 bis FB-06 umfassen Phase 1.** Die beiden
 weiteren Phasen beschreiben das Ziel für spätere Aufträge.
 
@@ -30,11 +32,13 @@ Entscheidungen.
 
 ### Phase 2 – Strategische Informationen in der KI nutzen
 
-Die KIs werden schrittweise darauf umgestellt, Kartenrollen, Kombinationen
-und benötigte Spielzustände in ihre Entscheidungen einzubeziehen. Runner
-und Korp können dabei unabhängig voneinander vorgehen. Für jede betroffene
-KI zeigen Vergleiche an denselben Spielsituationen, welchen Nutzen die
-neuen Informationen bringen und ob bisherige Fähigkeiten erhalten bleiben.
+Für Runner und Korp prüfen wir je Siegweg, wo der heutigen KI Wissen über
+die Liste fehlt und wo sie Schwierigkeiten mit der Zugentscheidung oder
+der mehrzügigen Planung hat. Wir erproben zunächst, was die bestehende
+Planung mit den zusätzlichen Informationen erreicht. Eine Erweiterung der
+Planung braucht einen eigenen Auftrag und einen gesonderten Nutzennachweis.
+Die Umstellung kann für jede KI unabhängig erfolgen. Vergleiche an gleichen
+Spielsituationen müssen zeigen, ob bisherige Fähigkeiten erhalten bleiben.
 Die bisherigen Auswertungen bleiben während der Umstellung verfügbar.
 
 ### Phase 3 – Strategische Deckanalyse vereinheitlichen
@@ -47,8 +51,59 @@ auf eine gemeinsam genutzte Auswertung angewiesen ist.
 
 Erst dann führen wir gleichartige Berechnungen zusammen und entfernen
 abgelöste Verfahren. So werden strategische Aussagen an einer Stelle
-gepflegt. Wie wertvoll eine Aktion in der aktuellen Spielsituation ist,
-entscheidet weiterhin die jeweilige KI.
+gepflegt. Die jeweilige KI bleibt für die Wahl und Anpassung ihrer Ziele
+und für die Bewertung der Aktionen in der laufenden Partie zuständig.
+
+## Deckanalyse und mehrzügige strategische Planung
+
+**Was kann die Liste leisten?** First Blood beschreibt die Voraussetzungen
+eines Siegwegs. **Lohnt es sich, ihn jetzt weiterzuverfolgen?** Dafür muss
+die KI abschätzen, welche Stellung sie in einem späteren Zug erreichen
+kann und wie viel Zeit ihr die Gegenseite dafür lässt.
+
+| Aufgabe | Entscheidung und Grenze |
+| --- | --- |
+| Deckanalyse | Leitet aus Liste und Kartenregeln mögliche Siegwege, Beiträge, Ersatzmöglichkeiten und Engpässe ab. Die Direktiven für Aufbau, Vorbereitung und Abschluss stehen nebeneinander. Sie beschreiben, unter welchen Bedingungen eine Verwendung hilft. |
+| Mehrzügige Planung der KI | Wählt anhand der für die eigene Seite verfügbaren Informationen ein Ziel und ein Zeitfenster. Ermittelt den Restbedarf an Karten, Geld und Aktionen, legt Reserven fest und prüft nach neuen Informationen, Gegnerzug oder Wiederaufnahme, ob sie den Plan fortsetzt, anpasst oder aufgibt. |
+| Zugplanung der KI | Vergleicht legale Aktionsfolgen im aktuellen Zug. Bewertet die unmittelbare Wirkung und den Fortschritt zum nächsten Zwischenziel. Ein sicherer Sieg oder eine dringende Abwehr kann Vorrang vor weiterem Aufbau haben. |
+| Ausführung durch die Engine | Die KI reicht nur aus `LegalActions` abgeleitete `PlayerActions` ein. Die Engine prüft sie erneut und bestimmt die Wirkung. Die nächste Entscheidung geht vom tatsächlich erreichten Zustand aus. |
+
+Aufbau, Vorbereitung und Abschluss beschreiben Aufgaben während der Partie.
+Sie können sich überschneiden. Die Analyse legt keine aktive Spielphase
+fest. Eine Direktive kann eine Verwendung zur Prüfung vorschlagen. Sie
+erzwingt keine Reihenfolge, sperrt keine Aktion und vergibt keinen Bonus.
+
+### Warum der aktuelle Zug allein zu kurz greifen kann
+
+In den [beiden TRQ-14-Partien](first-blood-phasendirektiven.md) erreichte
+der menschliche Runner dasselbe Ziel auf unterschiedlichen Wegen. Mit
+Fixer bereitete er sechs eigene Züge lang den Angriff vor. Im siebten Zug
+spielte er drei Faked Hits, im achten vier. Mit Neato-chism from Chiba
+verteilte er die Treffer auf fünf Züge. Der letzte Zug begann mit leerer Hand.
+Die Beispiele zeigen, warum auch ein Zug ohne Punktgewinn Fortschritt
+bedeuten kann. Sie belegen weder eine optimale Zugfolge noch KI-Fähigkeiten.
+
+Ein Run kostet die installierten Top Runners’ Conferences. Bei sechs
+Exemplaren und zwei noch benötigten Auszahlungen stehen 24 künftige
+Credits auf dem Spiel, sofern die Karten sonst im Spiel bleiben. Bei
+einem sofortigen Sieg entfällt dieser Verlust. Die Analyse liefert die
+Abhängigkeit. Die KI muss einschätzen, wie viele Auszahlungen sie noch
+braucht und ob sie sich das Warten leisten kann. Die Chance auf einen
+Punkt durch [Back Door to Netwatch](first-blood-phasendirektiven.md#welche-punkte-kann-die-gegenseite-ermöglichen)
+bleibt vom passenden Trace der Korp abhängig. Sie senkt den gesicherten
+Bedarf an eigenen Treffern erst, wenn der Punkt gutgeschrieben ist.
+
+Für die Korp gilt dieselbe Abwägung. Die Liste kann zeigen, wie ein Tag
+einen Folgeangriff ermöglicht. Ob die Korp dafür Credits zurückhält oder
+sie jetzt für die Verteidigung ausgibt, hängt vom erwarteten Zeitfenster
+und der aktuellen Bedrohung ab. Ein bereits vorhandener Tag kann die
+Vorbereitung verkürzen.
+
+Als ersten Ansatz für Phase 2 prüfen wir, ob die KI vom angestrebten
+Zustand aus rückwärts den nächsten erreichbaren Zwischenschritt ableiten
+und nach jeder relevanten Änderung neu bewerten kann. Das soll auch mit
+veränderten Listen funktionieren, ohne für jedes Deck eine Zugfolge
+vorzugeben oder alle künftigen Züge vollständig vorauszuberechnen.
 
 ## Arbeitsstand
 
@@ -610,6 +665,15 @@ und die tatsächlich geprüften Schritte begrenzen.
 
 ### Was die geprüften Entscheidungen belegen
 
+Bei mehrzügigen Siegwegen **Aufbau, Übergang zum Abschluss und Abschluss**
+getrennt ausweisen. Ein Treffer aus einer vorbereiteten Stellung lässt
+offen, ob die KI diese Stellung selbst herbeiführt. Für den Aufbau muss
+der Nachweis freie Entscheidungen über eine Zuggrenze hinweg enthalten.
+Ein Gegenfall soll zeigen, ob die KI auf ein entfallenes Zeitfenster oder
+dringende Gegenwehr reagiert. Fehlen solche Belege, bleibt die jeweilige
+Fähigkeit in FB-04 ungeprüft. Eine nachvollziehbar ausgewiesene Lücke
+steht der Abnahme der Deckanalyse in Phase 1 nicht entgegen.
+
 Die Gegenprüfung vom 26.12.2026 auf `e3f043fc5a` umfasste 30 freie
 KI-Entscheidungen, sechs manuell gewählte Alternativen und 24 Replays
 mit übereinstimmendem StateHash. Die Ausgangslagen waren vorgegeben
@@ -776,9 +840,35 @@ Sieg mit Faked Hit belegt für sich noch keinen Bedarf an Deckwissen.
 Genügen die Fakten der Stellung, ist die Ursache im zuständigen Plan zu
 untersuchen.
 
-Für einen möglichen Maestro-Versuch zwei Lagen mit gleicher Hand,
-gleichen Mitteln und denselben legalen Angeboten wählen. Nur die übrige
-eigene Liste enthält einmal einen relevanten Partner oder Ersatz. Zum
+Für längerfristige Ziele zuerst die vorhandene
+[Zug- und Kampagnenplanung](../ai/turn-campaign-planner.md#4-fortsetzungswert-mehrzügiger-kampagnen)
+prüfen. Welche Zwischenziele und Reserven kann sie bereits über einen
+Zugwechsel verfolgen? Welche Spielweise deckt der zuständige Plan ab?
+Für Bad Publicity verlangt der
+[Runner-Planungsvertrag](../ai/runner-plan-contracts.md#L682) vor einer
+produktiven Freigabe einen eigenen Vertrag oder einen ausdrücklich
+definierten Modus. Eine Direktive aus FB-03 schließt diese Lücke allein
+nicht.
+
+Den Nutzen in zwei getrennten Vergleichen ermitteln.
+
+1. **Zusätzliches Deckwissen.** Bei gleicher Planung nur die Information
+   aus der eigenen Liste variieren. Festhalten, welche Entscheidung sich
+   dadurch verbessert und wo die bisherige Planung bereits ausreicht.
+2. **Mehrzügige Planung.** Bleibt ein belegtes Problem beim Aufbau
+   bestehen, in einem gesonderten Versuch das Deckwissen konstant halten
+   und nur die Planung ändern. Vor der fertigen Kombination beginnen.
+   Prüfen, ob die KI bei echter Wahl heute Mittel bindet, sie nach dem
+   Gegnerzug und bei Wiederaufnahme sinnvoll einsetzt und im Gegenfall
+   wieder freigibt. Fortschritt am verbleibenden Bedarf und an der
+   erreichten Wirkung messen. Das Befolgen einer Direktive genügt dafür
+   allein nicht.
+
+**Beispiel für den ersten Vergleich mit Maestro**
+
+Zwei Lagen mit gleicher Hand, gleichen Mitteln und denselben legalen
+Angeboten wählen. Nur eine der beiden eigenen Listen enthält einen
+relevanten Partner oder Ersatz außerhalb der Hand. Zum
 Beispiel kann ein Marker auf Vapor Ops je nach späterem Transferziel
 unterschiedlich wertvoll sein. Zuerst prüfen, was Maestro bereits erkennt.
 Dann jede Lage mit und ohne das fehlende Merkmal aus der serverseitig
