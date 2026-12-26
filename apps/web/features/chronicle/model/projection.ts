@@ -206,6 +206,8 @@ export function shouldSuppressChronicleEventItem(
       (payload.traceLinkPaymentChoiceOpened === true ||
         typeof payload.traceLinkPaymentAmount === "number")) ||
     payload.traceLinkCreditPayments !== undefined ||
+    ((payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link") &&
+      typeof payload.runnerCreditsSpent === "number") ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.upgradeExchangeStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||

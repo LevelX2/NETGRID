@@ -123,47 +123,25 @@ export function tracePaymentAndStartDetail(
   const tracePaymentVisible =
     b("traceBidsRevealed") !== false ||
     s("traceRulesProfile") === "modern_open";
-  if (tracePaymentVisible && b("traceLinkPaymentChoiceOpened") === true)
-    return say(
-      "traceLinkPaymentOpened",
-      {
-        source:
-          name(d("traceLinkPaymentSourceDefinitionId")) ?? t("card.unknown"),
-      },
-      undefined,
-      "danger",
-    );
+  const opening = b("traceLinkPaymentChoiceOpened") === true;
   if (
     tracePaymentVisible &&
-    s("traceStep") === "runner_bid_payment" &&
-    facts.event.publicPayload.traceLinkCreditPayments === undefined
-  )
+    (opening || s("traceStep") === "runner_bid_payment")
+  ) {
+    const source = name(d("traceLinkPaymentSourceDefinitionId"));
+    if (!source) throw Error("chronicle_trace_link_allocation_source_missing");
+    if (opening)
+      return say("traceLinkPaymentOpened", { source }, undefined, "danger");
+    const amount = n("traceLinkPaymentAmount");
+    if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
+      throw Error("chronicle_trace_link_allocation_missing");
     return say(
       "traceLinkPaymentAllocated",
-      {
-        source:
-          name(d("traceLinkPaymentSourceDefinitionId")) ?? t("card.unknown"),
-        amount: known(n("traceLinkPaymentAmount")),
-      },
+      { source, amount },
       undefined,
       "danger",
     );
-  if (
-    s("traceStep") === "post_bid_link" &&
-    n("postBidTraceLinkDelta") !== undefined &&
-    b("traceSuccessful") === undefined
-  )
-    return say(
-      "tracePostBidLinkPaid",
-      {
-        source:
-          name(d("postBidTraceLinkSourceDefinitionId")) ?? t("card.unknown"),
-        amount: n("postBidTraceLinkDelta")!,
-        paid: known(n("postBidTraceLinkCostPaid")),
-      },
-      undefined,
-      "danger",
-    );
+  }
   if (action === "resolve_choice" && s("traceStep") === "base_link")
     return say(
       b("baseLinkUsed") === true ? "baseLinkUsed" : "baseLinkDeclined",

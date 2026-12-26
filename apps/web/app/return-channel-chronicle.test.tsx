@@ -106,7 +106,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(allocationText).not.toMatch(/bezahlt|paid|payés/);
       const paidText = render(paid);
       expect(paidText).toContain(presentations[1216]!.title);
-      expect(paidText).toMatch(/bezahlt|paid|payés/);
+      expect(paidText).toMatch(/bezahlt|paid|payé/);
       const linkText = render(linkPaid);
       expect(render(link)).toContain(presentations[1216]!.title);
       expect(linkText).toContain(presentations[215]!.title);
@@ -186,13 +186,44 @@ it.each(["de", "en", "fr"] as const)(
         expect(openingText).toMatch(/Link|link|liaison/);
         const paidText = render(paid, side, paid.eventLog.length - 1);
         expect(paidText).toContain(presentations[1216]!.title);
+        const channel = presentations[1216]!.title;
+        const remaining = 2 - contribution;
+        const left = {
+          de: remaining === 1 ? "1 Credit übrig" : remaining + " Credits übrig",
+          en: remaining === 1 ? "1 credit left" : remaining + " credits left",
+          fr:
+            remaining <= 1
+              ? remaining + " crédit restant"
+              : "2 crédits restants",
+        }[locale];
         expect(paidText).toContain(
           {
-            de: `${contribution} Credits für die Linkerhöhung bezahlt; ${2 - contribution} Credits verbleiben`,
-            en: `paid ${contribution} credits to increase link; ${2 - contribution} credits remain`,
-            fr: `${contribution} crédits payés pour augmenter la liaison ; ${2 - contribution} crédits restants`,
+            de: "Der Runner bezahlt für sein Gebot 2 Credits",
+            en: "The Runner paid 2 credits",
+            fr: "Le Runner a payé 2 crédits",
           }[locale],
         );
+        expect(paidText).toContain(
+          contribution === 0
+            ? {
+                de: `${channel} nicht genutzt (${left})`,
+                en: `${channel} not used (${left})`,
+                fr: `${channel} non utilisé (${left})`,
+              }[locale]
+            : {
+                de: `${contribution} von ${channel} (${left})`,
+                en: `${contribution} from ${channel} (${left})`,
+                fr: `${contribution} de ${channel} (${left})`,
+              }[locale],
+        );
+        const pool = {
+          de: "aus dem Creditpool",
+          en: "from the credit pool",
+          fr: "de la réserve de crédits",
+        }[locale];
+        if (contribution === 0) expect(paidText).toContain(pool);
+        else if (contribution === 1) expect(paidText).toContain("1 " + pool);
+        else expect(paidText).not.toContain(pool);
         expect(paidText).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
         );

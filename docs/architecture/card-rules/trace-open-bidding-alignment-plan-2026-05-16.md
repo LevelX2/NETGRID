@@ -228,6 +228,14 @@ Kartenkennung bleibt im privaten Aktionsprotokoll. Die Zuordnung im
 erscheint im vollständigen Beleg nur als Teil der Abrechnung. Verlässt eine
 Quelle im selben Übergang das Spielbrett, gilt die Installationsreferenz
 von der Zahlung vor der Erfolgswirkung.
+Bei jedem abgerechneten Runner-Gebot und jedem bezahlten Link nach dem Gebot
+steht der tatsächliche Poolanteil in `runnerCreditsSpent`, auch wenn keine
+Kartenquelle verfügbar ist. Der Betrag gehört nur zusammen mit dem
+entsprechenden Trace-Schritt zur Linkzahlung. Bei der Tag-Entfernung und beim
+Trash nach Zugriff hat das Feld einen eigenen Kontext. Für die Abrechnung
+gilt Pool plus Summe der Kartenanteile. `bonusTraceLinkCreditsSpent` ist
+bereits in der Kartensumme enthalten. Die Endauswertung nach einem Pass
+kann die Gebote als Vergleichsdaten wiederholen, ohne erneut abzurechnen.
 Nullanteile sind ausdrücklich erlaubt. Auch beim Nullgebot erfasst die
 öffentliche Chronik-Kartensammlung diese Belegquellen für den Replay-Katalog;
 sie verlangt keinen positiven Verbrauch als Voraussetzung für den Kartentitel.

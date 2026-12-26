@@ -1007,12 +1007,6 @@ export function formatSemanticChronicleEvent(
     delete result.cardText;
     result.cardDetailLines = [];
   }
-  const tracePayment = traceLinkPaymentChronicle(
-    payload,
-    context.cardPresentationsById,
-    translate,
-  );
-  if (tracePayment) result.title = `${result.title} ${tracePayment}`;
   const cyberpunk = cyberpunkBreachChronicle(event, context);
   if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
   const privateReview = hqOperationReviewChronicle(event, context);
@@ -1075,6 +1069,20 @@ export function formatSemanticChronicleEvent(
   if (breakerConsequences) result.title += breakerConsequences;
   const runRezSurcharge = runRezSurchargeChronicle(event, context, reportedRezPayment);
   if (runRezSurcharge) result.title += " " + runRezSurcharge;
+  // A reaction may own the title while its settling action also paid for Link.
+  const tracePayment = traceLinkPaymentChronicle(
+    event,
+    context.cardPresentationsById,
+    translate,
+  );
+  if (tracePayment)
+    result.title =
+      titleKey === "event.choiceResolved" &&
+      !explicitTitle &&
+      !detail?.title &&
+      !countertrace.title
+        ? tracePayment.text
+        : `${result.title} ${tracePayment.text}`;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -1083,6 +1091,7 @@ export function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
+      reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
       replaceGenericTitle:

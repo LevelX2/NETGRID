@@ -55,6 +55,7 @@ export function chronicleEventSupplement(
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
     reportedInstallCost?: number;
+    reportedTraceTrash?: boolean;
   },
 ): ChronicleItem {
   const t = context.translate!;
@@ -1401,6 +1402,7 @@ export function chronicleEventSupplement(
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
   if (
     boolean(p, "sourceTrashed") === true &&
+    !presentation.reportedTraceTrash &&
     !mergedEffects.some(
       (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",
     )
@@ -1597,6 +1599,16 @@ export function chronicleEventSupplement(
     boolean(p, "agendaPurgeTargetChoiceOpened") === true
   )
     add("pendingTrash", { count: n("pendingTrashCount")! });
+  if (
+    p.traceSuccessEffect === "trash_runner_resource_and_add_tag" &&
+    p.trashedCount === 1
+  ) {
+    const source = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+    const target = name(firstDefinitionId(p, ["trashedCardDefinitionId"]));
+    if (!source || !target || p.trashedCardType !== "resource")
+      throw Error("chronicle_trace_resource_trash_missing");
+    outcomes.push(t("details.traceResourceLost", { source, target }));
+  }
   if (p.traceStep === "program_trash") {
     const source = name(firstDefinitionId(p, ["sourceDefinitionId"]));
     const cost = n("runnerRunLockCreditCost");
