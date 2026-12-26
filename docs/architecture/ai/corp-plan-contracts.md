@@ -7570,6 +7570,18 @@ positiv ist. Ein Suchangebot trägt immer den tatsächlichen Bestand.
 Beim optionalen Ziehen vor der Hauptphase gilt die zu diesem Zeitpunkt
 sichtbare Hand.
 
+Die [Gegenprobe mit einer zu langsamen Agenda](../../../packages/ai/src/simulation/corp-agenda-search-counterfactual.native.test.ts)
+löst ausschließlich im Test das HQ-Kriterium der regulären Suche.
+Der Test liest die Zeitschranke beider Einbauorte aus den
+[gebundenen Einbauangaben](../../../packages/ai/src/actions/corp-agenda-install-score-horizon.ts).
+Bei sechs nötigen und höchstens vier möglichen Fortschritten kann
+die bisherige Sperre ein zugelassenes Suchangebot verhindern.
+Bei vier nötigen Fortschritten bleibt im Gegenfall der Einbau gewählt.
+Den Suchzweck am Auftrag prüfen. Derselbe Ziehbefehl kann auch von
+der Verteidigung ausgeführt werden. Die spätere Wertung nach einem
+Treffer ist ein kontrollierter möglicher Verlauf. Die gezogene Karte
+bleibt bei der Prüfung des Suchzwecks unbekannt.
+
 **Grenzen der Zusammenführung.** Der
 [Gesamtbestand stehlbarer Punkte](../../../packages/ai/src/runtime/corp-known-agenda-inventory.ts)
 unterscheidet HQ und Nebenforte nicht. Für die Bedarfsprüfung ist der Ort
