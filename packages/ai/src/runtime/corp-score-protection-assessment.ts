@@ -115,6 +115,7 @@ type CrossRunIssue =
   | "prepared_consumption"
   | "pool_refresh"
   | "restricted_action_payment"
+  | "lock_release"
   | "breaker_repair";
 
 export type CorpAccessPathLedger = WeakMap<
@@ -124,6 +125,7 @@ export type CorpAccessPathLedger = WeakMap<
     remaining: number;
     consumed: readonly string[];
     actionsLost?: number;
+    lastRunOnly?: true;
     breakerUses?: ReadonlyMap<string, boolean>;
     pay?: CorpAccessPayment;
   }[] | CrossRunIssue
@@ -409,6 +411,7 @@ type AccessPayment = BreakAssessment | NonNullable<SupportedIce["modalPressure"]
 type AccessPathState = {
   payments?: readonly AccessPayment[];
   actionsLost: number;
+  runLock?: number;
   spentBreakerIds: readonly string[];
   breakerRig: readonly VisibleCard[];
   credits: number;
@@ -747,15 +750,19 @@ export function assessCorpScoreProtection(
   for (const ice of supportedIce) {
     const nextStates: AccessPathState[] = [];
     const actionLimit = input.runnerActionsAfterRunStart ?? 0;
-    const actionLosses =
-      actionLimit === 0
-        ? []
-        : ice.subroutines.filter(
-            (sub) =>
-              sub.type === "runner_lose_actions" &&
-              positiveSafeInteger(sub.amount),
-          );
-    const loss = actionLosses.reduce((sum, sub) => sum + sub.amount!, 0);
+    // A ban on further runs leaves basic actions intact. Price the
+    // subroutine that prevents a follow-up separately from the hard stop.
+    const restrictions = actionLimit === 0 ? [] : ice.subroutines.filter(
+      (sub) =>
+        sub.type === "runner_lose_actions" ||
+        sub.type === "set_runner_run_lock_actions",
+    );
+    let loss = 0;
+    let ban = 0;
+    for (const sub of restrictions) {
+      if (sub.type === "set_runner_run_lock_actions") ban += sub.amount!;
+      else loss += sub.amount!;
+    }
     for (const state of states) {
       // The Engine consumes a pending lock at the next actual rezzed
       // encounter, including non-ETR ICE. Unrezzed skipped ICE is absent here.
@@ -766,6 +773,7 @@ export function assessCorpScoreProtection(
             {
               ...enteringState,
               actionsLost: Math.min(actionLimit, state.actionsLost + loss),
+              runLock: (state.runLock ?? 0) + ban,
               probability: ice.endTheRunCount > 0 ? ZERO : state.probability,
               nextEncounterCannotBreak: ice.nextBreakLockSubroutines.length > 0,
             },
@@ -787,15 +795,16 @@ export function assessCorpScoreProtection(
           for (const breakModal of ice.modalPressure
             ? [false, true]
             : [false]) {
-            for (const preventLoss of loss && state.actionsLost < actionLimit
-              ? [false, true]
-              : [false]) {
+            const canProtectNextRun =
+              restrictions.length > 0 && state.actionsLost < actionLimit &&
+              (state.runLock ?? 0) < actionLimit;
+            for (const protectNext of canProtectNextRun ? [false, true] : [false]) {
               const breakStates = accessPreservingBreakStates({
                 state: encounter.state,
                 ice: encounter.ice,
                 runnerRig: encounter.state.breakerRig,
                 requiredSubroutines: [
-                  ...(preventLoss ? actionLosses : []),
+                  ...(protectNext ? restrictions : []),
                   ...ice.endTheRunSubroutines,
                   ...(breakLock ? ice.nextBreakLockSubroutines : []),
                   ...(breakModal ? [ice.modalPressure!.printed] : []),
@@ -824,8 +833,9 @@ export function assessCorpScoreProtection(
                     : applyUnbrokenModalPressure(branch, ice)),
                   actionsLost: Math.min(
                     actionLimit,
-                    branch.actionsLost + (preventLoss ? 0 : loss),
+                    branch.actionsLost + (protectNext ? 0 : loss),
                   ),
+                  runLock: (state.runLock ?? 0) + (protectNext ? 0 : ban),
                   nextEncounterCannotBreak:
                     !breakLock && ice.nextBreakLockSubroutines.length > 0,
                 })),
@@ -966,6 +976,7 @@ export function assessCorpScoreProtection(
   }
   if (paths && accessProbability.numerator && states.some((s) =>
     s.actionsLost ||
+    s.runLock ||
     s.spentBreakerIds.length ||
     s.remainingStrengthStock.length < strengthStock.length ||
     s.payments?.length
@@ -995,6 +1006,12 @@ export function assessCorpScoreProtection(
         return result;
       }
       if (!probability.numerator) continue;
+      if (state.runLock && state.runLock < (input.runnerActionsAfterRunStart ?? 0)) {
+        // Other actions, including a repair, may discharge a shorter
+        // lock. We do not have a priced sequence for that case.
+        paths.set(result, "lock_release");
+        return result;
+      }
       // A regular use is blocked too if an earlier run overloaded this
       // copy. Only its last break in this run can disable the source.
       const breakerUses = new Map<string, boolean>();
@@ -1008,6 +1025,7 @@ export function assessCorpScoreProtection(
       charges.push({
         probability,
         ...(state.actionsLost ? { actionsLost: state.actionsLost } : {}),
+        ...(state.runLock ? { lastRunOnly: true as const } : {}),
         ...(breakerUses.size ? { breakerUses } : {}),
         remaining: state.creditBudget.traceEligibleCredits,
         ...(state.payments?.length
@@ -1350,6 +1368,11 @@ function supportedSubroutine(
       "firstOutermostRewindAvailable" in subroutine &&
       typeof subroutine.firstOutermostRewindAvailable === "boolean"
     );
+  if (
+    subroutine.type === "runner_lose_actions" ||
+    subroutine.type === "set_runner_run_lock_actions"
+  )
+    return positiveSafeInteger(subroutine.amount);
   if (subroutine.type === "choose_mode")
     return readVisiblePrintedModeFamily(subroutine) !== undefined;
   if (subroutine.type === "end_the_run_if_runner_icebreaker_counter")
@@ -1445,7 +1468,6 @@ const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
   "roll_die_credit_or_optional_draw",
   "end_the_run_unless_runner_pays",
   "runner_lose_credits",
-  "runner_lose_actions",
   "give_runner_tag",
   "do_damage",
   "random_damage",
@@ -1457,7 +1479,6 @@ const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
   "set_run_future_strength_bonus",
   "set_next_encounter_unless_fully_break_damage",
   "set_run_jack_out_lock",
-  "set_runner_run_lock_actions",
   "set_runner_forgo_next_action",
   "end_the_run_and_runner_forgoes_next_action",
   "set_run_jack_out_additional_cost",
@@ -1941,7 +1962,7 @@ function pruneDominatedStates(
         ),
     ].join(",");
     const debtKey = state.breakerRig.map((c) => c.strengthDebt ?? 0).join(",");
-    const key = `${state.actionsLost}|${state.spentBreakerIds.join(",")}|${budgetKey}|${strengthKey}|${debtKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
+    const key = `${state.actionsLost}|${state.runLock ?? 0}|${state.spentBreakerIds.join(",")}|${budgetKey}|${strengthKey}|${debtKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
     const current = bestByResources.get(key);
     if (!current || accessPathIsBetter(state, current)) {
       bestByResources.set(key, state);

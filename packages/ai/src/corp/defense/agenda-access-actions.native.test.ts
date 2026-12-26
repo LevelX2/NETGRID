@@ -1,20 +1,25 @@
 import { expect, it } from "vitest";
-import { validateGameState } from "@netgrid/engine";
+import { getLegalActions, validateGameState } from "@netgrid/engine";
 import { installRunnerProgramCopyForTest } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { GameState } from "@netgrid/shared";
 import { agendaRiskFixture } from "../score/agenda-risk.native.test-support";
 import { verifyReplay } from "../../simulation/corp-fort.test-support";
 import { assessCorpAgendaWindowRisk } from "./corp-agenda-window-risk";
 
-function actionLossFixture(cash: number, clicks: number, remote = false) {
+function actionLossFixture(
+  cash: number,
+  clicks: number,
+  remote = false,
+  ice: 705 | 459 = 705,
+) {
   let before!: GameState;
   const game = agendaRiskFixture({
-    name: "repeat-hourglass-" + cash + "-" + clicks,
+    name: `repeat-${ice}-${cash}-${clicks}-${remote}`,
     runnerProgramId: 591,
     handIceCount: 0,
     agendaCount: 2,
     agendasInHq: 2,
-    iceDefinitionId: 705,
+    iceDefinitionId: ice,
     initializeRunner(s) {
       installRunnerProgramCopyForTest(s, 591);
       s.runner.credits = cash;
@@ -44,7 +49,8 @@ function actionLossFixture(cash: number, clicks: number, remote = false) {
     const credits = game.state.runner.credits;
     run("hq");
     if (first) game.perform("rez_ice");
-    for (let i = 0; i < 2; i++) game.perform("pump_breaker", any, "runner");
+    const pumps = ice === 705 ? 2 : 4;
+    for (let i = 0; i < pumps; i++) game.perform("pump_breaker", any, "runner");
     if (prevent)
       game.perform(
         "break_subroutine",
@@ -59,9 +65,9 @@ function actionLossFixture(cash: number, clicks: number, remote = false) {
     game.perform("continue_run", any, "runner");
     game.perform("continue_run", any, "runner");
     take();
-    expect(game.state.runner.credits).toBe(credits - (prevent ? 4 : 3));
+    expect(game.state.runner.credits).toBe(credits - pumps - (prevent ? 2 : 1));
     expect(game.state.runner.clicks).toBe(
-      Math.max(0, actions - (prevent ? 1 : 2)),
+      Math.max(0, actions - (!prevent && ice === 705 ? 2 : 1)),
     );
   }
   function finish(maximum: number) {
@@ -181,4 +187,66 @@ it("distinguishes an immediate paid breach from provoking an overload on the sam
     maximumAccessiblePoints: 0,
   });
   finish(2);
+});
+
+it.each([
+  { cash: 5, clicks: 1, prevent: false, maximum: 2 },
+  { cash: 10, clicks: 2, prevent: false, maximum: 2 },
+  { cash: 11, clicks: 2, prevent: true, maximum: 4 },
+  { cash: 10, clicks: 3, prevent: true, maximum: 4 },
+])(
+  "distinguishes Haunting Inquisition's ban from a lost action at $cash credits and $clicks action(s)",
+  ({ cash, clicks, prevent, maximum }) => {
+    const { game, risk, breach, finish } = actionLossFixture(
+      cash,
+      clicks,
+      false,
+      459,
+    );
+    const initial = risk();
+    const income = () => game.perform("gain_credit", () => true, "runner");
+    if (clicks === 3) income();
+    breach(true, prevent);
+    const canRun = () =>
+      getLegalActions(game.state, "runner").some((a) => a.type === "start_run");
+    expect(canRun()).toBe(prevent);
+    if (prevent) {
+      expect(risk()).toMatchObject({
+        knowledge: "known",
+        maximumAccessiblePoints: 2,
+      });
+      breach(false, false);
+    }
+    expect(game.state.runnerTurnFlags?.runLockActionsPending).toBe(6);
+    if (game.state.runner.clicks) {
+      const before = game.state.runner.credits;
+      income();
+      expect(game.state.runner.credits).toBe(before + 1);
+      expect(game.state.runnerTurnFlags?.runLockActionsPending).toBe(5);
+    }
+    finish(maximum);
+    expect(initial).toMatchObject({
+      knowledge: "known",
+      maximumAccessiblePoints: maximum,
+      conditionalPointExposure: maximum,
+    });
+  },
+);
+
+it("uses the open remote before accepting a ban on all further runs", () => {
+  const { risk, run, take, breach, finish } = actionLossFixture(
+    5,
+    2,
+    true,
+    459,
+  );
+  const initial = risk();
+  run("r1");
+  take();
+  breach(true, false);
+  finish(4);
+  expect(initial).toMatchObject({
+    knowledge: "known",
+    maximumAccessiblePoints: 4,
+  });
 });

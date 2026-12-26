@@ -6,6 +6,7 @@ import {
   assessCorpScoreProtection,
   corpVisibleSingleSubroutineIsUnbreakable,
   compareExactProbabilities,
+  type CorpAccessPathLedger,
   type ExactProbability,
 } from "./corp-score-protection-assessment";
 
@@ -1082,6 +1083,55 @@ describe("assessCorpScoreProtection", () => {
       unknownReason: "unsupported_runner_access_effect",
     });
   });
+
+  it.each([undefined, 1, 2])(
+    "binds the effective run ban to its quoted duration %s on a different ICE",
+    (amount) => {
+      // Consumer contract. A new printed identity is not required for
+      // an Engine-supplied additional effect on an existing gate.
+      const gate = ice("other-gate", 473);
+      const quote = effectiveQuote(gate);
+      const paths: CorpAccessPathLedger = new WeakMap();
+      const result = assessCorpScoreProtection({
+        serverIce: [{
+          ...gate,
+          effectiveRunQuote: {
+            ...quote,
+            subroutines: [
+              {
+                id: "restriction",
+                type: "set_runner_run_lock_actions",
+                ...(amount !== undefined ? { amount } : {}),
+              },
+              ...quote.subroutines,
+            ],
+          },
+        }],
+        runnerRig: [runnerProgram("decoder", 591)],
+        runnerCredits: 10,
+        runnerActionsAfterRunStart: 2,
+        maximumRunnerAccessSuccessProbability: QUARTER,
+      }, paths);
+      if (amount === undefined) {
+        expect(result).toMatchObject({
+          knowledge: "unknown",
+          unknownReason: "unsupported_access_relevant_ice_effect",
+        });
+        return;
+      }
+      if (result.knowledge !== "known") throw Error(result.unknownReason);
+      const variants = paths.get(result);
+      if (amount === 1) {
+        expect(variants).toBe("lock_release");
+        return;
+      }
+      if (!Array.isArray(variants)) throw Error("missing access paths");
+      expect(variants.map((v) => [v.lastRunOnly, v.actionsLost])).toEqual([
+        [true, undefined],
+        [undefined, undefined],
+      ]);
+    },
+  );
 
   it("fails closed for a trace with missing success effect", () => {
     const hunter = ice("hunter", 461);
