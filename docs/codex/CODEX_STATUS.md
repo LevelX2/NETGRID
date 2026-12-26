@@ -378,13 +378,15 @@ bestätigten die Verläufe. Keine belegte P3-Verdrängung und kein
 zugelassener Suchweg nach Aufheben der HQ-Sperre in diesen Partien.
 Für eine Aussage zur Spielstärke reicht die Stichprobe nicht aus.
 
-[B2](../architecture/ai/projekt-meister.md#befund-der-80-starts) ist auf
-`b72e72d1f7` mit allen 80 neuen Starts gelaufen. In 54 vollständigen Paaren
-gewann die Corp 17-mal mit Oldboy und 16-mal mit Maestro H. Alle 26
-unvollständigen Paare betreffen die Diagnose von H. Vor einer strategischen
-Änderung die drei Diagnosefehler untersuchen. Die isolierte Gegenprobe
-zur HQ-Sperre in Start 37 änderte die Wahl, beide Verfahren verloren
-weiterhin. Gemischte Zahlungswege bleiben bei A8.
+[B2](../architecture/ai/projekt-meister.md#befund-der-80-starts) ist ausgewertet.
+Nach der Korrektur der drei Diagnosefehler sind 79 von 80 Paaren vollständig.
+Die Corp gewann 22-mal mit Oldboy und 21-mal mit Maestro H. Nur fünfmal
+wechselte der Sieger. Bei Start 63 erreichte Oldboy erneut die Grenze
+von 600 Befehlen. Beide Ergebnisse dieses Starts bleiben außerhalb des
+Vergleichs. Alle 158 gewerteten Partien bestätigten beide Replays.
+Die Ergebnisse belegen keinen Spielstärkeunterschied. Die Gegenprobe zur
+HQ-Sperre änderte bei Start 37 die Wahl. Beide Verfahren verloren weiterhin.
+Gemischte Zahlungswege bleiben bei A8.
 
 ## Lernende Corporation
 
