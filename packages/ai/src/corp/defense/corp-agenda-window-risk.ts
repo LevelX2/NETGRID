@@ -444,6 +444,7 @@ function assessBudget(
             route,
             consumed: path.consumed,
             ...(path.actionsLost ? { actionsLost: path.actionsLost } : {}),
+            ...(path.lastRunOnly ? { lastRunOnly: true } : {}),
             ...(path.breakerUses ? { breakerUses: path.breakerUses } : {}),
             ...(path.pay ? { pay: path.pay } : {}),
             cost:

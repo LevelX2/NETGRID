@@ -449,6 +449,19 @@ den Abzug auf das aktuelle Fenster. Besteht eine zusätzliche zweckgebundene
 Run-Aktion, kann sie die Schuld begleichen. Ohne verlässlichen Restbestand
 bleibt die Bewertung mit `cross_run_restricted_action_payment` offen.
 
+Eine Runsperre kann weitere Angriffe auf alle Ziele ausschließen.
+Der Pfad verwendet die sichtbare Dauer der aufgedruckten Wirkung.
+Deckt sie das restliche Fenster ab, bleibt der aktuelle Zugriff
+möglich. Für den nächsten Angriff muss der Runner die Sperre bereits
+bei der Begegnung verhindern. Gegen die Geisterinquisition reicht dem
+einfachen Decoder für den letzten Angriff das Brechen der zweiten
+Subroutine. Zwei Angriffe brauchen zusammen elf Credits. Nach einer
+zugelassenen Sperre kann der Runner immer noch Geld nehmen. Bei einer
+kürzeren Sperre bleibt die Freigabe mit `cross_run_lock_release`
+offen. Das Verfahren erkennt die Sperre im untersuchten Angriff.
+Eine bereits vor dem Fenster bestehende globale Sperre ist ohne
+entsprechende Auskunft der Engine weiter eine Modellgrenze.
+
 Die Corp kann einen Angriff unter Umständen nur durch Überlastung
 stoppen. Dann kann dieselbe Abwehr im nächsten Run fehlen. Für die
 Prüfung reserviert die Rechnung mindestens eine Aktion für den
