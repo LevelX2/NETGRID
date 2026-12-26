@@ -224,6 +224,21 @@ function checkIceDraw(markdown: string) {
 test("the private report distinguishes an unfunded defense, a rejected preparation and an actual installation", () => {
   const { markdown } = sample("reference", ivoryBastion(172));
   checkIceDraw(markdown);
+  assert.match(
+    iceSection(markdown, 3),
+    /Braindance Campaign #\w+ · Neues Fort .*Rez 6 · Fehlbetrag 1.*2 zu Zugbeginn · Vorrat 12.*Aufbau nicht bestätigt/,
+  );
+  const five = markdown.split("### Aktion 5\n")[1]!.split("### Aktion")[0]!;
+  assert.match(
+    five,
+    /danach frei 2, zentrale Reserve 2.*ungeschützt · Zeitraum in Zügen 3 → 0 · prognostizierter Ertrag 6 → 0 · Klickwert 1 · netto -7.*Erwarteter Verlust/,
+  );
+  const sites = markdown.split("### Aktion 26\n")[1]!.split("### Aktion")[0]!;
+  assert.equal(
+    sites.match(/Braindance Campaign #\w+ · (?:r1|Neues Fort) \| Einbau/g)
+      ?.length,
+    2,
+  );
   const two = iceSection(markdown, 24);
   assert.match(
     two,
@@ -284,6 +299,11 @@ test("the private report distinguishes an unfunded defense, a rejected preparati
 test("the private report keeps early stops separate from the three safekeeping checks", () => {
   const { markdown } = sample("maestro", ivoryBastion(238));
   checkIceDraw(markdown);
+  const five = markdown.split("### Aktion 5\n")[1]!.split("### Aktion")[0]!;
+  assert.match(
+    five,
+    /Braindance Campaign .*danach frei 0, zentrale Reserve 2.*keine Ertragsprognose belegt.*Rez-Reserve unterschritten · Lücke 2/,
+  );
   assert.match(
     iceSection(markdown, 40),
     /1 \| Wall of Static #\w+ F&E \| 400 .*Schutz verbessert \| 1\/1 \| 0 \| 4/,

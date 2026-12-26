@@ -1,0 +1,211 @@
+import type { CorpDecisionExplanation as Window } from "../../packages/ai/src/simulation";
+
+type Investment = Window["investments"][number];
+type Check = Investment["check"];
+type Label = (text: string) => string;
+
+const reason: Record<Check["result"], string> = {
+  campaign_price_unavailable: "Aufbau nicht bestätigt",
+  campaign_consumes_rez_reserve: "Rez-Reserve unterschritten",
+  campaign_loses_central_protection: "Schutz der Zentrale gefährdet",
+  campaign_horizon_unknown: "Ertrag im betrachteten Zeitraum ungeklärt",
+  campaign_net_loss: "Erwarteter Verlust",
+  campaign_break_even: "Kein Überschuss",
+  campaign_reserved_site: "Fort für Wertung gebunden",
+  campaign_site_funding_unproven: "Finanzierung am Standort nicht belegt",
+  campaign_replacement_horizon_unknown: "Ertrag vor Ersatz ungeklärt",
+  campaign_replacement_no_profit: "Kein Überschuss vor Ersatz",
+  campaign_score_wait_unproven: "Aufschub der Wertung nicht belegt",
+  campaign_grouped: "Bei der Bündelung nicht einzeln weitergeprüft",
+  campaign_score_reserve: "Reserve für Wertung unterschritten",
+  campaign_admitted: "Wirtschaftlich zugelassen",
+};
+
+function investmentCost({ check: c, cost }: Investment) {
+  const p = c.installation;
+  const price = !p
+    ? null
+    : "rezCredits" in p
+      ? "Rez " + p.rezCredits
+      : p.status === "missing"
+        ? "Preisangabe fehlt"
+        : "Preisangabe unvollständig";
+  const gap =
+    p?.status === "unpayable" ? c.actionCost + p.rezCredits - c.credits : null;
+  const reserve = c.setup;
+  return [
+    (c.phase === "install" ? "Einbau " : "Rez ") + c.actionCost,
+    cost.clicks + (cost.clicks === 1 ? " Klick" : " Klicks"),
+    price,
+    gap !== null && (gap > 0 ? "Fehlbetrag " + gap : "nicht bezahlbar"),
+    reserve &&
+      "danach frei " +
+        reserve.remainingGeneral +
+        ", zentrale Reserve " +
+        reserve.centralReserve,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function investmentIncome(c: Check) {
+  const terms = c.income,
+    q = c.payback;
+  const cadence = {
+    finite_pool: "je Entnahme",
+    automatic_start_of_turn: "zu Zugbeginn",
+    repeatable_action_income: "je Nutzung",
+    unsuccessful_run:
+      "bei erfolglosem Run auf dieses Fort (Prognose höchstens einmal je Zug)",
+  };
+  const payment = [
+    terms.payoutCreditsPerExecution + " " + cadence[terms.cadence],
+    terms.finitePoolCredits > 0 && "Vorrat " + terms.finitePoolCredits,
+    terms.payoutActionCost > 0 &&
+      "Klicks je Auszahlung " + terms.payoutActionCost,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  if (!q) return payment + " · keine Ertragsprognose belegt";
+  const protection = {
+    unprotected: "ungeschützt",
+    protected_contestable: "geschützt und angreifbar",
+    protected_not_contestable: "laut Prüfung nicht angreifbar",
+    protection_unknown: "Schutz ungeklärt",
+  };
+  return [
+    payment,
+    protection[q.protectionState],
+    "Zeitraum in Zügen " +
+      q.baselineHorizonTurns +
+      " → " +
+      q.riskAdjustedHorizonTurns,
+    "prognostizierter Ertrag " +
+      q.unadjustedProjectedCredits +
+      " → " +
+      q.projectedCredits,
+    "Klickwert " + q.projectedOpportunityCostCredits,
+    "netto " + q.projectedNetCredits,
+    c.beforeReplacement &&
+      "vor Ersatz netto " + c.beforeReplacement.projectedNetCredits,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function investmentResult(c: Check, label: Label) {
+  const s = c.shortfall,
+    b = c.setup,
+    v = c.score;
+  const reserved = c.result === "campaign_consumes_rez_reserve" && b;
+  return [
+    reason[c.result],
+    reserved &&
+      "Lücke " + (reserved.centralReserve - reserved.remainingGeneral),
+    s &&
+      label(s.server) +
+        (s.window === "current" ? " jetzt" : " nach Geldaktionen") +
+        " benötigt " +
+        s.claimCredits +
+        ", Lücke " +
+        s.gap,
+    ...(c.siteGaps ?? []).map(
+      (g) =>
+        g.project +
+        " · verfügbar " +
+        g.available +
+        ", Bedarf " +
+        (g.required === null ? "offen" : g.required),
+    ),
+    v && v.protectedCredits > 0 && "Wertungsreserve " + v.protectedCredits,
+    v &&
+      !v.preservesMilestone &&
+      "Lücke " + (v.protectedCredits + v.spend - c.credits),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function orderStatus(
+  w: Window,
+  order: NonNullable<Investment["order"]>,
+  label: Label,
+) {
+  const p = w.proposals[order.proposal]!;
+  const at = "Vorschlag " + order.proposal;
+  if (!order.heads.length)
+    return (
+      at +
+      " · " +
+      (p.outcome === "retained"
+        ? "kein eingereichter Kandidat"
+        : label(p.reason))
+    );
+  return (
+    at +
+    " · " +
+    order.heads
+      .map((h) => {
+        const ref = w.candidates.find(
+          (o) => o.candidate === h.candidate && o.stage === "submitted",
+        )!;
+        return [
+          ref.priority,
+          h.executed
+            ? "ausgeführt"
+            : ref.outcome === "presented"
+              ? ref.option === w.decision?.selected
+                ? "Vorauswahl der Suche"
+                : "im Vergleich unterlegen"
+              : ref.outcome !== "not_observed"
+                ? label(ref.outcome)
+                : h.searched
+                  ? "in einer Suchfolge"
+                  : "keine verbliebene Suchfolge",
+          "(" + h.candidate + ")",
+        ].join(" ");
+      })
+      .join(" / ")
+  );
+}
+
+export function showInvestments(
+  w: Window,
+  lines: string[],
+  label: Label,
+  cell: Label,
+) {
+  if (!w.investments.length) return;
+  lines.push(
+    "",
+    "**Investitionen in Geldquellen**",
+    "",
+    "Beträge in Credits. Die genannten Auszahlungen setzen die jeweiligen Kartenbedingungen voraus. Die Pfeile zeigen, wie der Schutz am Standort den betrachteten Zeitraum und den erwarteten Ertrag verändert. Spätere Auszahlungen können den Aufbau nicht finanzieren.",
+    "",
+    "| Karte und Ziel | Aufwand | Auszahlung und Prognose | Prüfung und weiterer Verlauf |",
+    "| --- | --- | --- | --- |",
+  );
+  for (const x of w.investments) {
+    const c = x.check;
+    lines.push(
+      "| " +
+        [
+          (x.card ?? "Karte") + " #" + c.source + " · " + label(c.site),
+          investmentCost(x),
+          investmentIncome(c),
+          [
+            investmentResult(c, label),
+            x.order
+              ? orderStatus(w, x.order, label)
+              : c.result === "campaign_admitted" &&
+                "kein nachfolgender Vorschlag belegt",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ]
+          .map(cell)
+          .join(" | ") +
+        " |",
+    );
+  }
+}

@@ -74,6 +74,25 @@ Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Überlegungen rekonstruieren, für die ein Modul kein Signal erzeugt hat.
 Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
 
+Der Abschnitt **Investitionen in Geldquellen** beschreibt die im
+Hauptaktionsfenster geprüften direkten Einbauten und Aktivierungen der
+Wirtschaft. Jede Zeile in `investments` verbindet die Prüfung über Aktion,
+Karte, Ziel, Kosten und Zustandsversion mit dem legalen Angebot. Der
+Fehlbetrag bei unbezahlbarem Rez ist die Differenz zwischen Einbau samt
+Aktivierung und dem aktuellen Kassenstand. Bei fehlender oder
+unvollständiger Preisangabe bleibt die Lücke offen. Die zentrale Reserve
+bezieht sich auf den frei verfügbaren Rest nach dem Aufbau.
+
+Der nominelle Betrag je Auszahlung ist eine Bedingung der Karte. Die
+Ertragsprognose berücksichtigt den Stand des Schutzes und den betrachteten
+Zeitraum. Der Nettoertrag enthält bereits den Aufbau und den Wert der
+aufgewendeten Klicks. Die Wirtschaft kann ein Projekt zulassen, das nur
+als Folgeschritt vorkommt. Die Ausführung eines eigenständigen Auftrags
+verlangt denselben Plan, Kandidaten, Schritt und tatsächlich bestätigten
+Befehl. Einbau und Aktivierung haben jeweils einen eigenen Beleg.
+Auszahlungen zur Finanzierung eines späteren Befehls sowie Entscheidungen
+in eigenen Auswahlfenstern gehören nicht zu dieser Liste.
+
 Der Abschnitt **Schutz durch ICE** zeigt pro legalem Einbaubefehl eine
 Zeile. Über `defense.routes[].command` gehören Karte, Ziel und Kosten
 zum selben Stand. Die frühe Zentrumsprüfung (`initial`) und die allgemeine

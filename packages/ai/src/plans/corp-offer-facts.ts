@@ -53,6 +53,7 @@ export function observeOfferSteps(
       installation: installationWindow(a),
       type: a.type,
       source: a.source,
+      definition: c.sourceDefinitionId,
       fort: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
       placement: a.payload?.placement === "ice" ? ("ice" as const) : null,
       cost: hasExactNonNegativeCostProfile(c)

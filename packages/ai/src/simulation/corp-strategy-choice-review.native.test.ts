@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { explainInvestments } from "./corp-economy-routes";
 import { explainIceRoutes } from "./corp-ice-routes";
 import { creditUse } from "../plans/corp-credit-use";
 import { discretionaryOpening } from "../plans/corp-opening-choice";
@@ -79,6 +80,65 @@ describe("Corp strategic offer review after the choice", () => {
       "openingScope",
     );
     const explained = explainCorpDecisions(batch);
+    const investments = (i: number) =>
+      explained.find((w) => w.index === i)!.investments;
+    const installed = investments(47).find((x) =>
+      x.order?.heads.some((h) => h.executed),
+    )!;
+    const activated = investments(48).find((x) =>
+      x.order?.heads.some((h) => h.executed),
+    )!;
+    expect(installed.check).toMatchObject({
+      result: "campaign_admitted",
+      phase: "install",
+      site: "r1",
+      payback: { projectedNetCredits: 5 },
+    });
+    expect(activated.check).toMatchObject({
+      phase: "rez",
+      source: installed.check.source,
+      site: installed.check.site,
+    });
+    const rivals = investments(134);
+    expect(
+      rivals
+        .filter((v) => v.order)
+        .map((v) => v.check.site)
+        .sort(),
+    ).toEqual(["new_remote", "r2"]);
+    expect(rivals.find((v) => v.check.site === "r1")).toMatchObject({
+      check: { result: "campaign_site_funding_unproven" },
+      order: null,
+    });
+    expect(
+      rivals.flatMap((v) => v.order?.heads.map((h) => h.executed) ?? []),
+    ).toEqual([false, false]);
+    const receipt = batch.study.agendaWindows.find(
+      (w) => w.actionIndex === 47,
+    )!;
+    for (const corrupt of [
+      "site",
+      "version",
+      "balance",
+      "price",
+      "definition",
+      "duplicate",
+      "need",
+    ]) {
+      const copy = structuredClone(batch.windows.find((w) => w.index === 47)!);
+      const rows = copy.domain!.resources.campaigns;
+      const check = rows.find((x) => x.action === installed.check.action)!;
+      if (corrupt === "site") check.site = "r2";
+      if (corrupt === "version") check.version++;
+      if (corrupt === "price") check.actionCost++;
+      if (corrupt === "balance") check.setup!.remainingGeneral--;
+      if (corrupt === "definition") check.definition++;
+      if (corrupt === "duplicate") rows.push(check);
+      if (corrupt === "need") check.need = "other";
+      expect(() => explainInvestments(copy, receipt)).toThrow(
+        corrupt === "need" ? "investment_offer" : "investment_binding",
+      );
+    }
     const defense = explained.find((w) => w.index === 135)!.defense!;
     const extra = defense.routes.find((r) =>
       r.orders.some((o) => o.specialized),
@@ -123,7 +183,11 @@ describe("Corp strategic offer review after the choice", () => {
       open: false,
       terminal: false,
     });
-    const { windowPairs: pairs, windowChecks, safekeeping } = window.observation;
+    const {
+      windowPairs: pairs,
+      windowChecks,
+      safekeeping,
+    } = window.observation;
     expect(pairs).toHaveLength(5);
     expect(windowChecks).toMatchObject([
       { purpose: "score", pair: 0, projectedSite: "r3", reserve: 3 },
@@ -141,7 +205,10 @@ describe("Corp strategic offer review after the choice", () => {
     );
     for (const [j, pair] of pairs.entries()) {
       const check = windowChecks[j]!;
-      expect(check).toMatchObject({ action: pair.action, reserve: pair.reserve });
+      expect(check).toMatchObject({
+        action: pair.action,
+        reserve: pair.reserve,
+      });
       expect(pair.install).toMatchObject({
         access: { agendas: [{ site: check.projectedSite }] },
       });
