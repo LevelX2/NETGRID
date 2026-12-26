@@ -1,7 +1,7 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { afterEach, expect, it } from "vitest";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import checkpoint from "./fixtures/meta712-d245-program-continuity.json";
 import {
   aiLiveRuntimeDependencies,
@@ -35,7 +35,7 @@ function trashOption(input: AiDecisionInputWithDeckCapabilities, definitionId: n
 }
 
 it("does not declare the only stable breaker redundant to an incoming random-loss breaker", () => {
-  expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(checkpoint.validation);
   const input = structuredClone<unknown>(
     checkpoint.input,
   ) as AiDecisionInputWithDeckCapabilities;
@@ -45,10 +45,11 @@ it("does not declare the only stable breaker redundant to an incoming random-los
     choice,
     choice.options,
   );
+  const stableBreaker = input.playerView.own.rig!.find(
+    (card) => card.definitionId === 251,
+  )!;
   expect(
-    assessment.candidates.find((c) =>
-      referencesDefaultDeckCard(c.card?.instanceId, 251, 2),
-    ),
+    assessment.candidates.find((c) => c.card?.instanceId === stableBreaker.instanceId),
   ).toMatchObject({ protectedRole: true });
   expect(
     services.selectedRunnerProgramInstallTrashOptionIds(

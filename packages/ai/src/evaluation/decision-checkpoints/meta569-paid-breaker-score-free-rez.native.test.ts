@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -43,7 +44,7 @@ it("scores Priority Requisition and binds its free rez without failing on Early 
       originalAppliedPrefix: number;
     };
   };
-  expect(Object.values(f.native.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(f.native.validation);
   expect(f.originalPrefixProof).toMatchObject({
     checkedStates: 155,
     originalAppliedPrefix: 154,
@@ -96,7 +97,10 @@ it("scores Priority Requisition and binds its free rez without failing on Early 
           };
         }
       ).choiceContinuation.freeRezChoiceBinding;
-      expect(binding.targetCardId).toEqual(expect.any(String));
+      expect(current.cardInstances[binding.targetCardId]).toMatchObject({
+        rezzed: false,
+        zone: { side: "corp", zone: "serverIce" },
+      });
     } else {
       expect(portfolio.executorInstanceId).toBe(origin);
       expect(decision.selectedChoices?.selectedOptionIds).toEqual([

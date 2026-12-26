@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -34,8 +35,20 @@ function fixture(game: 8 | 29 | 36, requestedDecision?: number) {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
-  expect(Object.values(native.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(native.validation);
   return native;
+}
+
+function cardOptions(native: ReturnType<typeof fixture>, definitionId: number) {
+  const view = native.input.playerView;
+  const ids = new Set(
+    view.own.gripOrHq
+      .filter((card) => card.definitionId === definitionId)
+      .map((card) => card.instanceId),
+  );
+  return view.pendingChoice!.options.filter((option) =>
+    ids.has(option.value as CardInstanceId),
+  );
 }
 
 // Requote only the Engine facts. The original private hand, actual public rig,
@@ -175,9 +188,8 @@ function decide(native: ReturnType<typeof fixture>) {
 it("SP-529 chooses the zero-bid guaranteed Asp over the currently breakable Fetch", () => {
   const native = fixture(8);
   requote(native.input);
-  const choice = native.input.playerView.pendingChoice!;
-  const asp = choice.options.find((o) => o.label === "Asp")!;
-  const fetch = choice.options.find((o) => o.label === "Fetch 4.0.1")!;
+  const asp = cardOptions(native, 433)[0]!;
+  const fetch = cardOptions(native, 455)[0]!;
   expect(
     JSON.parse(asp.metadata!.temporaryEncounterBreakQuoteJson as string),
   ).toMatchObject({
@@ -211,9 +223,8 @@ it.each(["funded", "blind", "unknown", "empty_fort"])(
       native.input.playerView.own.gripOrHq =
         native.input.playerView.own.gripOrHq.filter((c) => c.type !== "agenda");
     requote(native.input);
-    const choice = native.input.playerView.pendingChoice!;
     if (variant === "unknown") {
-      const asp = choice.options.find((o) => o.label === "Asp")!;
+      const asp = cardOptions(native, 433)[0]!;
       const quote = JSON.parse(
         asp.metadata!.temporaryEncounterBreakQuoteJson as string,
       );
@@ -224,7 +235,7 @@ it.each(["funded", "blind", "unknown", "empty_fort"])(
       });
     }
     expect(decide(native)).toEqual([
-      choice.options.find((o) => o.label === "Fetch 4.0.1")!.id,
+      cardOptions(native, 455)[0]!.id,
     ]);
   },
 );
@@ -232,26 +243,25 @@ it.each(["funded", "blind", "unknown", "empty_fort"])(
 it("SP-287 rejects the native empty relative-ICE option and keeps the existing choice owner", () => {
   const native = fixture(29);
   requote(native.input);
-  const choice = native.input.playerView.pendingChoice!;
   expect(
-    choice.options.find((o) => o.label === "Hunting Pack")!.metadata,
+    cardOptions(native, 84)[0]!.metadata,
   ).toMatchObject({
     temporaryEncounterSubroutineTypes: [],
     temporaryEncounterHasAdditionalMechanics: false,
   });
-  expect(decide(native)).toEqual([
-    choice.options.find((o) => o.label === "Jack Attack")!.id,
-  ]);
+  const selected = decide(native);
+  expect(selected).toHaveLength(1);
+  expect(cardOptions(native, 463).map((option) => option.id)).toContain(selected[0]);
 });
 
 it("retains the HQ card when the empty relative ICE is the only temporary option", () => {
   const native = fixture(36);
   requote(native.input);
   const choice = native.input.playerView.pendingChoice!;
-  expect(choice.options.map((o) => o.label)).toEqual([
-    "Nicht nutzen",
-    "Hunting Pack",
-  ]);
+  expect(choice.options).toHaveLength(2);
+  expect(choice.options.map((option) => option.id)).toEqual(
+    expect.arrayContaining(["decline", cardOptions(native, 84)[0]!.id]),
+  );
   expect(decide(native)).toEqual(["decline"]);
 });
 
@@ -260,9 +270,7 @@ it.each(["stale", "malformed"])(
   (variant) => {
     const native = fixture(8);
     requote(native.input);
-    const asp = native.input.playerView.pendingChoice!.options.find(
-      (o) => o.label === "Asp",
-    )!;
+    const asp = cardOptions(native, 433)[0]!;
     const quote = JSON.parse(
       asp.metadata!.temporaryEncounterBreakQuoteJson as string,
     );
@@ -278,16 +286,17 @@ it("SP-530 preserves the native HQ card instead of spending it against a free fu
   const native = fixture(29, 280);
   const choice = native.input.playerView.pendingChoice!;
   expect(choice.options).toHaveLength(2);
+  const option = cardOptions(native, 449)[0]!;
   expect(
     JSON.parse(
-      choice.options[1]!.metadata!.temporaryEncounterBreakQuoteJson as string,
+      option.metadata!.temporaryEncounterBreakQuoteJson as string,
     ),
   ).toMatchObject({
     status: "breakable",
     requiredCredits: 0,
     stateVersion: native.input.playerView.stateVersion,
     runId: native.input.playerView.run!.runId,
-    cardId: choice.options[1]!.value,
+    cardId: option.value,
     serverId: "hq",
   });
   expect(decide(native)).toEqual(["decline"]);
@@ -297,7 +306,7 @@ it.each(["stale", "malformed"])(
   "fails closed on a %s single-option break quote",
   (variant) => {
     const native = fixture(29, 280);
-    const option = native.input.playerView.pendingChoice!.options[1]!;
+    const option = cardOptions(native, 449)[0]!;
     const quote = JSON.parse(
       option.metadata!.temporaryEncounterBreakQuoteJson as string,
     );

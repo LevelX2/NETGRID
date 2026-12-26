@@ -29,19 +29,17 @@ describe("pairing 430 coverage search answers the actual ICE category", () => {
       searchJson,
       choiceJson,
       role: "code_gate",
-      stateVersion: 80,
-      answer: "card_c1e9",
+      answerDefinitionId: 226,
     },
     {
       searchJson: sentrySearchJson,
       choiceJson: sentryChoiceJson,
       role: "sentry",
-      stateVersion: 91,
-      answer: "card_c1k1",
+      answerDefinitionId: 252,
     },
   ])(
     "binds the actual $role need and unchanged Engine choice to its answer",
-    ({ searchJson, choiceJson, role, stateVersion, answer }) => {
+    ({ searchJson, choiceJson, role, answerDefinitionId }) => {
       const search = currentStoredAiInputs<unknown>(searchJson) as Capture;
       bindPublicBoardStealQuoteCompanion(search.input);
       // The native sentry state now has a ready P4 R&D run. Isolate the P5
@@ -61,9 +59,12 @@ describe("pairing 430 coverage search answers the actual ICE category", () => {
         search.runtime,
       );
       const decision = chooseAiAction(search.input);
-      expect(decision.actionId).toBe(
-        "r1.c2ei.c2ei.activated.464",
-      );
+      const pending = choice.input.playerView.pendingChoice!;
+      const offer = search.input.legalActions.find(action =>
+        action.type === "activated_card_ability" && action.source === pending.sourceCardInstanceId &&
+        action.payload?.cardImplementationEffectKind === "search_stack_to_grip",
+      )!;
+      expect(decision.actionId).toBe(offer.actionId);
       expect(decision.fallbackUsed).toBe(false);
       expect(
         decision.decisionDebug?.planFirstDecision?.route?.capabilityId,
@@ -75,9 +76,11 @@ describe("pairing 430 coverage search answers the actual ICE category", () => {
       const resolved = chooseAiAction(choice.input);
       expect(resolved.actionId).toBe(currentOffer(choice.input, "resolve_choice").actionId);
       expect(resolved.fallbackUsed).toBe(false);
+      const answer = pending.options.find(option => option.card?.definitionId === answerDefinitionId);
+      expect(answer).toBeDefined();
       expect(resolved.selectedChoices).toMatchObject({
-        choiceId: `p3_37_search_stack_to_grip_${stateVersion}`,
-        selectedOptionIds: [answer],
+        choiceId: pending.choiceId,
+        selectedOptionIds: [answer!.id],
       });
     },
   );

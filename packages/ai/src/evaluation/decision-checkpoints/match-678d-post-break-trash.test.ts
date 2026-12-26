@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -32,7 +33,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 describe("match 678d D50 central opening", () => {
   it("starts the affordable post-break removal plan before generic draw", () => {
     const { input, runtime, validation } = capture();
-    expect(Object.values(validation).every(Boolean)).toBe(true);
+    assertReplayFacts(validation);
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
     // Compare the post-break installation with generic draw. Hunt's newly
     // admitted direct HQ preparation is an independent current P4 route.

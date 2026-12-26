@@ -88,21 +88,22 @@ describe("match 5F7924 passivity remediation checkpoints", () => {
   it("exposes an exact current approached-ICE exchange quote on the layered Archives server", () => {
     const result = runAiDecisionCheckpoint(fixture(layeredIceRezJson));
     expect(result.ok, diagnostic(result)).toBe(true);
-    const archives = result.input?.playerView.servers.find(
-      (server) => server.id === "archives",
-    );
-    const approachedKeeper = archives?.ice.find(
-      (card) => card.definitionId === 464,
-    );
-
-    expect(
-      approachedKeeper?.effectiveRezResourceExchangeQuote,
-      JSON.stringify({
-        selectedActionId: result.selectedAction?.actionId,
-        quote: approachedKeeper?.effectiveRezResourceExchangeQuote,
-      }),
-    ).toMatchObject({
+    const view = result.input.playerView;
+    const run = view.run;
+    if (run?.position?.kind !== "ice" || run.attackedServerId !== "archives")
+      throw Error("Expected current Archives approach");
+    const { serverId, iceIndex } = run.position;
+    const approachedKeeper = view.servers.find(
+      (server) => server.id === serverId,
+    )!.ice[iceIndex]!;
+    expect(approachedKeeper.definitionId).toBe(464);
+    const quote = approachedKeeper.effectiveRezResourceExchangeQuote;
+    expect(quote).toMatchObject({
       complete: true,
+      cardId: approachedKeeper.instanceId,
+      targetServerId: serverId,
+      projectedServerId: serverId,
+      expiresAtStateVersion: view.stateVersion,
     });
   });
 });

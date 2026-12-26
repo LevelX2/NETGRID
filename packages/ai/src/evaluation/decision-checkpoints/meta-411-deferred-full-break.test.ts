@@ -121,9 +121,10 @@ describe("meta 411 conditional next-encounter full break", () => {
     };
     const path = assessKnownRezzedIcePath(ice, [breaker], 3);
     expect(path.canReachAccess).toBe(true);
-    expect(path.postEncounterBreakerBranches).toEqual([
-      { outcome: "breaker_retained", blocked: false, canReachAccess: true },
-      { outcome: "breaker_trashed", blocked: false, canReachAccess: true },
-    ]);
+    expect(path.postEncounterBreakerBranches).toHaveLength(2);
+    expect(path.postEncounterBreakerBranches).toEqual(expect.arrayContaining([
+      expect.objectContaining({ outcome: "breaker_retained", blocked: false, canReachAccess: true }),
+      expect.objectContaining({ outcome: "breaker_trashed", blocked: false, canReachAccess: true }),
+    ]));
   });
 });

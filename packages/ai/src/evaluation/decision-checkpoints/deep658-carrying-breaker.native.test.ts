@@ -41,7 +41,9 @@ function breakerAction(
   const definitions = visibleSourceDefinitionsByInstanceId(input.playerView);
   const action = input.legalActions.find(
     (a) =>
-      a.type === "break_subroutine" && definitions[a.source] === definitionId,
+      a.type === "break_subroutine" && definitions[a.source] === definitionId &&
+      a.payload?.iceId === input.playerView.run!.encounteredIce!.instanceId &&
+      a.payload?.subroutineIndex === 0,
   );
   expect(action).toBeDefined();
   return action!;

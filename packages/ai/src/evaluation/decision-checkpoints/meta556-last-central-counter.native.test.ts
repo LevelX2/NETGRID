@@ -37,8 +37,17 @@ describe("pairing 556 last central counter", () => {
             ),
           ))
         : structuredClone(recorded);
-      expect(Object.keys(cp.validation)).toHaveLength(9);
-      expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+      expect(cp.validation).toMatchObject({
+        snapshotHashMatches: true,
+        sideSafeInput: true,
+        inputMatchesActor: true,
+        inputMatchesStateVersion: true,
+        legalActionSetMatchesHistoricalAudit: true,
+        actorStateMatchesHistoricalSnapshot: true,
+        publicEventPrefixComplete: true,
+        deckConsumersMatchPersistedProjection: true,
+        humanPrivateHandExcluded: true,
+      });
       if (dto) cp.input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
       const before = JSON.stringify(cp.input);
       restoreAiRuntimeCheckpoint(

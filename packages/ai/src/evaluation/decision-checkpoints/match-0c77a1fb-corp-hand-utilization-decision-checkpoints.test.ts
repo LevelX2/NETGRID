@@ -1,3 +1,8 @@
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { corpContext } from "../../runtime/plan-first/corp";
+import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { describe, expect, it } from "vitest";
 
 import accountsBeforeDefenseDrawJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-0c77a1fb-02-accounts-before-defense-draw-d5.json";
@@ -11,28 +16,24 @@ describe("match 0c77a1fb Corp hand-utilization checkpoints", () => {
     );
 
     expect(result.ok, `${result.code}: ${result.message}`).toBe(true);
-    const inventory = result.decision?.decisionDebug?.detailSections?.find(
-      (section) => section.id === "corp_hand_inventory",
-    );
-    expect(inventory?.items).toEqual(
-      expect.arrayContaining([
-        "authority:plan_input",
-        "selection_influence:draw_admission_and_cleanup_projection",
-      ]),
-    );
-    for (const definitionId of [
-      65,
-      493,
-      502,
-      552,
-    ]) {
-      const record = inventory?.items.find((item) =>
-        item.includes(`definition:${definitionId}`),
-      );
-      expect(record, `Missing inventory record for ${definitionId}`).toContain(
-        "|claims:",
-      );
-      expect(record).not.toContain("|claims:none|dispositions:none");
+    const input = result.input;
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: input.playerView.stateVersion,
+      visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(input.playerView),
+      cardSemanticProfilesByDefinitionId: buildActionCardSemanticProfilesByDefinitionId(),
+    });
+    const context = corpContext(input, candidates, undefined, undefined);
+    const inventory = (context.domain as CorpPlanDomain).handInventoryFacts!;
+    expect(inventory).toMatchObject({
+      authority: "plan_input",
+      selectionInfluence: "draw_admission_and_cleanup_projection",
+    });
+    for (const card of input.playerView.own.gripOrHq) {
+      const record = inventory.records.find((row) => row.sourceInstanceId === card.instanceId);
+      expect(record?.sourceDefinitionId).toBe(card.definitionId);
+      expect(record!.domainClaims.length + record!.dispositions.length).toBeGreaterThan(0);
     }
   });
 });

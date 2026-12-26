@@ -146,7 +146,16 @@ it("keeps actual terminal R&D defense ahead of the native nonwinning score payof
     runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe("cc.c2ol.rd.c2ol.1");
+  const action = input.legalActions.find(a => a.actionId === decision.actionId)!;
+  const ballAndChainIds = input.playerView.own.gripOrHq
+    .filter(card => card.definitionId === 434).map(card => card.instanceId);
+  expect(ballAndChainIds).toContain(action.source);
+  expect(action).toMatchObject({
+    type: "install_card",
+    expiresAtStateVersion: input.playerView.stateVersion,
+    costs: [{ clicks: 1, credits: 1 }],
+    payload: { serverId: "rd", placement: "ice", cardId: action.source },
+  });
   expect(
     decision.decisionDebug?.planFirstDecision?.priority?.effectiveClass,
   ).toBe("P2");

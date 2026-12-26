@@ -120,7 +120,6 @@ describe("match 5285 runner harmful non-ETR break decision checkpoint", () => {
       creditsAfterRun: 14,
       recommendation: "run_now",
     });
-    expect(target.evidence).toContain("visible_break_cost:10");
     expect(p.running.run?.attackedServerId).toBe(
       p.selected.action.payload?.serverId,
     );

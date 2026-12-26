@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -49,8 +50,7 @@ it.each([
 
 it("funds the native negative-strength route before starting another known failed run", () => {
   const f = capture();
-  expect(Object.keys(f.validation)).toHaveLength(9);
-  expect(Object.values(f.validation).every(Boolean)).toBe(true);
+  assertReplayFacts(f.validation);
   const input = currentRunnerResourceModel(f.input);
   const server = input.playerView.servers.find(
     (s: { id: string }) => s.id === "rd",
@@ -75,13 +75,17 @@ it("funds the native negative-strength route before starting another known faile
   );
   const before = JSON.stringify(input);
   const decision = chooseAiAction(input);
+  const stakeout = input.playerView.own.gripOrHq.find(
+    (card: { definitionId?: number }) => card.definitionId === 182,
+  )!;
   const action = input.legalActions.find(
     (a: { actionId: string }) => a.actionId === decision.actionId,
   );
   expect(action).toMatchObject({
     type: "play_event",
-    source: "c14i",
-    expiresAtStateVersion: 328,
+    source: stakeout.instanceId,
+    expiresAtStateVersion: input.playerView.stateVersion,
+    payload: { gainCreditsAmount: 2 },
   });
   expect(decision.fallbackUsed).toBe(false);
   expect(decision.timeoutUsed).toBe(false);
@@ -89,7 +93,7 @@ it("funds the native negative-strength route before starting another known faile
   expect(plan.selectedPlan!.moduleId).toBe("runner.economy");
   expect(plan.route).toMatchObject({
     actionId: action.actionId,
-    stateVersion: 328,
+    stateVersion: input.playerView.stateVersion,
     planInstanceId: plan.leafExecutorInstanceId,
   });
   expect(plan.selectedStep!.planInstanceId).toBe(plan.leafExecutorInstanceId);

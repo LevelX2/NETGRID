@@ -231,13 +231,8 @@ describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
         state.corp.servers.find((s) => s.id === "hq")!.ice,
       );
       const { actionId } = action;
-      expect(result.decision?.evidence).toEqual(
-        expect.arrayContaining([
-          "plan_module:corp.economy",
-          "plan_step_capability:develop_or_convert_corp_economy",
-          "plan_assessment_evidence:corp_last_click_score_install_deferred:r1",
-        ]),
-      );
+      expect(plan.route?.capabilityId).toBe("develop_or_convert_corp_economy");
+      expect(project.routeAssessment).toBe("corp_last_click_score_install_deferred");
 
       const planning =
         result.decision?.decisionDebug?.planFirstDecision?.turnPlanning;
@@ -262,9 +257,6 @@ describe("Rent-I-Con versus CODE ROT cycle-nine remediation checkpoint", () => {
 
       expect(portfolio.rootForegroundInstanceId).toBe(root.instanceId);
       expect(portfolio.executorInstanceId).toBe(executor.instanceId);
-      expect(result.decision?.evidence).toContain(
-        `plan_priority_delegated_from:${root.instanceId}`,
-      );
       expect(portfolio).toMatchObject({
         turnPlanCommitment: { status: "active" },
         turnPlanExecutionLease: {

@@ -52,7 +52,13 @@ describe("known exposed Corp card decision checkpoints", () => {
     const payoff = evaluateKnownRemoteAccessPayoff(input, serverId);
     expect(payoff.accessDecision).toBe(runnerCheckpoint.expectedAccessDecision);
     expect(payoff.contestable).toBe(false);
-    expect(payoff.evidence).toContain(runnerCheckpoint.expectedEvidence);
+    expect(payoff).toMatchObject({
+      declineReason: "unsafe_access_damage",
+      knownAccessThreatProjection: {
+        sourceDefinitionId: runnerCheckpoint.cardDefinitionId,
+        status: "complete",
+      },
+    });
   });
 
   it("exposed weak TRAP is returned through Cowboy's exact legal action", () => {

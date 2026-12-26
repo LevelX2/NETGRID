@@ -1,5 +1,4 @@
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r11-g13-d500.json";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -16,6 +15,9 @@ import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp
 import { corpAgendaInstallRequirement } from "../../plans/corp-agenda-install-requirement";
 import { corpScorelineFeasibilityForDecisionInput } from "../../runtime/corp-scoreline-feasibility";
 
+function babylonId(input: AiDecisionInputWithDeckCapabilities) {
+  return input.playerView.own.gripOrHq.find(c => c.definitionId === 426)!.instanceId;
+}
 it("quotes Babylon without Overtime and selects the newly reachable terminal Tycho route", () => {
   const input = structuredClone(
     checkpoint.input,
@@ -33,7 +35,7 @@ it("quotes Babylon without Overtime and selects the newly reachable terminal Tyc
     input,
     runtime.residentPlanPortfolio!,
   );
-  const agenda = "c2mt";
+  const agenda = babylonId(input);
   const paths = corpSameTurnScoreConversionPaths(input).filter(
     (p) => p.agendaCardId === agenda,
   );
@@ -61,18 +63,21 @@ it("quotes Babylon without Overtime and selects the newly reachable terminal Tyc
   )!;
   expect(action).toMatchObject({
     type: "play_operation",
-    source: "c35b",
+    source: input.playerView.own.gripOrHq.find(c => c.definitionId === 509)!.instanceId,
   });
-  const parent =
-    expectedPlanId("corp.score_agenda", "agenda:c2o6:r1");
+  const tychoParents = input.playerView.own.gripOrHq
+    .filter(c => c.definitionId === 432 && input.legalActions.some(a =>
+      a.type === "install_card" && a.source === c.instanceId && a.payload?.serverId === "r1"))
+    .map(c => expectedPlanId("corp.score_agenda", `agenda:${c.instanceId}:r1`));
   const plan = result.decisionDebug?.planFirstDecision;
-  expect(plan?.rootPlanInstanceId).toBe(parent);
+  const parent = plan?.rootPlanInstanceId;
+  expect(tychoParents).toContain(parent);
   expect(plan?.leafExecutorInstanceId).toBe(parent);
   expect(plan?.route).toMatchObject({
     actionId: action.actionId,
-    stateVersion: 499,
+    stateVersion: input.playerView.stateVersion,
   });
-  expect(plan?.route?.stepId).toContain(parent);
+  expect(plan?.route?.stepId).toContain(parent!);
   expect(result.fallbackUsed).toBe(false);
   const direct = input.legalActions.find(
     (a) =>
@@ -104,7 +109,7 @@ it.each([
   const action = input.legalActions.find(
     (a) =>
       a.type === "install_card" &&
-      referencesDefaultDeckCard(a.source, 426) &&
+      a.source === babylonId(input) &&
       a.payload?.serverId === "r1",
   )!;
   const p = action.payload!;
@@ -116,8 +121,8 @@ it.each([
   if (kind === "server")
     p.agendaInstallScoreHorizonQuoteTargetServerId = "r2";
   if (kind === "version")
-    p.agendaInstallScoreHorizonQuoteExpiresAtStateVersion = 498;
-  if (kind === "action-version") action.expiresAtStateVersion = 498;
+    p.agendaInstallScoreHorizonQuoteExpiresAtStateVersion = input.playerView.stateVersion - 1;
+  if (kind === "action-version") action.expiresAtStateVersion = input.playerView.stateVersion - 1;
   if (kind === "action-timing")
     action.timingPoint = "corp_discard.select_cards";
   if (kind === "negative")
@@ -143,7 +148,7 @@ it("keeps the quoted difficulty even when the next-turn horizon is incomplete", 
   const action = input.legalActions.find(
     (a) =>
       a.type === "install_card" &&
-      referencesDefaultDeckCard(a.source, 426) &&
+      a.source === babylonId(input) &&
       a.payload?.serverId === "r1",
   )!;
   action.payload!.agendaInstallScoreHorizonQuoteComplete = false;

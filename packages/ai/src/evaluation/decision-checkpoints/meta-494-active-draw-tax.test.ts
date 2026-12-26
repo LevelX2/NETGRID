@@ -1,6 +1,7 @@
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -16,11 +17,11 @@ import { currentRuleTagRemovalCounterInput } from "./current-rule-tag-removal-co
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
-  [9, 361, "rb", "fund_active_tag_removal"],
-  [32, 106, "rm", "remove_active_tags"],
-])(
+  [9, 361, "gain_credit", "fund_active_tag_removal"],
+  [32, 106, "remove_tag", "remove_active_tags"],
+] as const)(
   "rejects the incomplete historical quote and keeps active-tax Defense in the current-rule G%i D%i countermodel",
-  (g, d, actionId, capabilityId) => {
+  (g, d, actionType, capabilityId) => {
     const cp = JSON.parse(
       readFileSync(
         new URL(
@@ -30,7 +31,7 @@ it.each([
         "utf8",
       ),
     );
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+    assertReplayFacts(cp.validation);
     const historical = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
     expect(() => chooseAiAction(historical)).toThrow(
       /missing_action_semantics/,
@@ -39,9 +40,12 @@ it.each([
     const input = currentRunnerResourceModel(
       currentRuleTagRemovalCounterInput(cp.input),
     );
-    const meat = input.legalActions.find((a: { actionId: string }) =>
-      referencesDefaultDeckCard(a.actionId, 44),
+    const meat = input.legalActions.find((a) =>
+      a.type === "play_event" && input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === a.source && card.definitionId === 44,
+      ),
     )!;
+    expect(meat).toBeDefined();
     expect(visibleRunnerDrawTaxSourceCount(input)).toBe(1);
     expect(runnerDrawTaxLiabilityProjection(input, meat)).toMatchObject({
       drawCount: 3,
@@ -63,7 +67,7 @@ it.each([
       root: "runner.defense_and_recovery",
       executor: "runner.defense_and_recovery",
     });
-    expect(decision.actionId).toBe(actionId);
+    expect(decision.actionId).toBe(currentOffer(input, actionType).actionId);
     expect(decision.fallbackUsed).toBe(false);
     expect(input.legalActions).toContainEqual(
       expect.objectContaining({

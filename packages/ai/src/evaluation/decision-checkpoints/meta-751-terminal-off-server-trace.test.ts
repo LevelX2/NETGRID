@@ -300,9 +300,11 @@ it("rezzes the installed layer and stops a real Shredder run after three credit 
     state = result.state;
   };
   expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
-  act((a) => a.type === "install_card" && a.payload?.serverId === "archives");
+  const cinderellaId = state.corp.hq.find((id) => state.cardInstances[id]?.definitionId === 440)!;
+  act((a) => a.type === "install_card" && a.source === cinderellaId && a.payload?.serverId === "archives");
   act((a) => a.type === "end_turn");
   for (let click = 0; click < 3; click++) act((a) => a.type === "gain_credit");
+  const runEventStart = state.eventLog.length;
   act(
     (a) =>
       a.type === "activated_card_ability" && a.payload?.accessServerId === "hq",
@@ -349,6 +351,10 @@ it("rezzes the installed layer and stops a real Shredder run after three credit 
     selectedOptionIds: ["bid_4"],
   });
   expect(state.run).toBeUndefined();
-  expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
+  const runEvents = state.eventLog.slice(runEventStart);
+  expect(runEvents).toContainEqual(expect.objectContaining({
+    publicPayload: expect.objectContaining({ sourceDefinitionId: 440, traceSuccessful: true }),
+  }));
+  expect(runEvents.some((event) => event.type === "access_card" && event.publicPayload.serverId === "hq")).toBe(false);
   expect(state.corp.credits).toBe(11);
 });

@@ -28,7 +28,7 @@ describe("selfplay cycle 126 decision checkpoints", () => {
     restoreAiRuntimeCheckpoint(capture.input, deckSnapshotId!, capture.runtime);
 
     const decision = chooseAiAction(capture.input as AiDecisionInput);
-    const { action, plan } = expectCurrentPlanBinding(capture.input, decision, {
+    const { action, plan, executor } = expectCurrentPlanBinding(capture.input, decision, {
       root: "corp.defend_servers",
       executor: "corp.defend_servers",
     });
@@ -41,10 +41,15 @@ describe("selfplay cycle 126 decision checkpoints", () => {
       actionType: "draw_card",
       capabilityId: "allocate_server_defense",
     });
-    expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_assessment_evidence:corp_missing_concrete_defense_draw:hq",
+    expect(executor.moduleState).toMatchObject({
+      kind: "defense",
+      signals: expect.arrayContaining([
+        expect.objectContaining({
+          phase: "draw_for_ice",
+          serverId: "hq",
+          actionIds: expect.arrayContaining([action.actionId]),
+        }),
       ]),
-    );
+    });
   });
 });

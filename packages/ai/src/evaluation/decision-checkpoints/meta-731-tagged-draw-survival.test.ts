@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { afterEach, expect, it } from "vitest";
@@ -34,7 +35,7 @@ function decide(adjust?: (input: AiDecisionInputWithDeckCapabilities) => void) {
 }
 
 it("binds the real taxed draw to Defense while the existing damage exposure cannot be removed", () => {
-  expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(checkpoint.validation);
   const { input, decision } = decide();
   const draw = currentOffer(input, "draw_card");
   expect(runnerDrawTaxLiabilityProjection(input, draw)).toMatchObject({

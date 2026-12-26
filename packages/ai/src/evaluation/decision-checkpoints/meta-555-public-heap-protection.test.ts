@@ -299,7 +299,20 @@ it("quotes the same native public Heap route beside an unidentified face-down re
     controller: "runner",
     rezzed: false,
   });
-  expect(visibleRunnerHeapBreakerPreparations(input)).toEqual(before);
+  const routeFacts = (routes: ReturnType<typeof visibleRunnerHeapBreakerPreparations>) =>
+    routes.map(({ card, preparationWindow, remainingGeneralCredits,
+      preparationCreditCost, preparationClicks, recoveryCount }) => ({
+      instanceId: card.instanceId,
+      definitionId: card.definitionId,
+      hostedOn: card.hostedOn,
+      strength: card.strength,
+      preparationWindow,
+      remainingGeneralCredits,
+      preparationCreditCost,
+      preparationClicks,
+      recoveryCount,
+    }));
+  expect(routeFacts(visibleRunnerHeapBreakerPreparations(input))).toEqual(routeFacts(before));
 });
 
 it.each(["g4-d595", "g17-d455"])(

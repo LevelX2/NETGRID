@@ -49,6 +49,13 @@ function native(game: number, decision: number) {
 
   return cp;
 }
+function marineId(input: AiDecisionInputWithDeckCapabilities) {
+  return input.playerView.servers.find(s => s.id === "r1")!.root
+    .find(c => c.definitionId === MARINE)!.instanceId;
+}
+function hqCardId(input: AiDecisionInputWithDeckCapabilities, definitionId: number) {
+  return input.playerView.own.gripOrHq.find(c => c.definitionId === definitionId)!.instanceId;
+}
 function restore(cp: ReturnType<typeof native>) {
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
@@ -119,7 +126,7 @@ it("retains the fully quoted cheaper Marine closeout and Zurich's real one-opera
   restore(cp);
   const { action } = decide(cp);
   expect(action.type).toBe("advance_card");
-  expect(action.source).toBe("c2l1");
+  expect(action.source).toBe(marineId(cp.input));
   const paths = corpSameTurnScoreConversionPaths(cp.input);
   const resident = paths.find((p) => p.agendaCardId === action.source)!;
   expect(resident).toMatchObject({ clicksRequired: 3, creditsRequired: 3 });
@@ -131,7 +138,7 @@ it("retains the fully quoted cheaper Marine closeout and Zurich's real one-opera
   ]);
   // Zurich remains realizable with one operation, but costs six. The complete
   // resident quote must not receive another advancement suffix.
-  const path = paths.find((p) => p.agendaCardId === "cet")!;
+  const path = paths.find((p) => p.agendaCardId === hqCardId(cp.input, 66))!;
   expect(path).toMatchObject({ clicksRequired: 3, creditsRequired: 6 });
   expect(path.steps.map((s) => s.kind)).toEqual([
     "install_score_target",
@@ -151,12 +158,12 @@ it("preserves that choice across the actual consecutive Corp decision inputs", (
   expect(end.actionId).toBe(currentOffer(previous.input, "end_turn").actionId);
   const { action } = decide(cp);
   expect(action.type).toBe("advance_card");
-  expect(action.source).toBe("c2l1");
+  expect(action.source).toBe(marineId(cp.input));
 });
 it("keeps the genuine current acceleration when two remaining actions need it", () => {
   const cp = native(11, 61);
   const marine = corpSameTurnScoreConversionPaths(cp.input).find(
-    (p) => p.agendaCardId === "c2l1",
+    (p) => p.agendaCardId === marineId(cp.input),
   )!;
   expect(marine).toMatchObject({ clicksRequired: 2, creditsRequired: 6 });
   expect(marine.steps.map((s) => s.kind)).toEqual([
@@ -165,19 +172,19 @@ it("keeps the genuine current acceleration when two remaining actions need it", 
     "score_ready",
   ]);
   restore(cp);
-  expect(decide(cp).action.source).toBe("c36t");
+  expect(decide(cp).action.source).toBe(hqCardId(cp.input, SYS));
 });
 it("retains the funded eleven-credit terminal-defense reserve in native G40", () => {
   const cp = native(40, 214);
   const marine = corpSameTurnScoreConversionPaths(cp.input).find(
-    (p) => p.agendaCardId === "c2l1",
+    (p) => p.agendaCardId === marineId(cp.input),
   )!;
   expect(marine.creditsRequired).toBe(3);
   expect(cp.input.playerView.own.credits - marine.creditsRequired).toBe(11);
   restore(cp);
   const { action } = decide(cp);
   expect(action.type).toBe("advance_card");
-  expect(action.source).toBe("c2l1");
+  expect(action.source).toBe(marineId(cp.input));
 });
 
 const corpDeck = {
@@ -287,12 +294,11 @@ it.each([
     if (expected) {
       expect(path?.creditsRequired).toBe(10);
       expect(
-        new Set(
-          path?.steps
-            .filter((s) => s.kind === "place_advancement")
-            .map((s) => s.sourceCardId),
-        ).size,
-      ).toBe(2);
+        path!.steps.filter(s => s.kind === "place_advancement")
+          .map(s => s.sourceCardId).sort(),
+      ).toEqual(
+        state.corp.hq.filter(id => state.cardInstances[id]!.definitionId === SYS).sort(),
+      );
     }
   },
 );

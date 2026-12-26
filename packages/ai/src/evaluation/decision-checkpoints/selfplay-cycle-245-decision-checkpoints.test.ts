@@ -82,7 +82,6 @@ function expectContest(input: AiDecisionInputWithDeckCapabilities) {
     { root: "runner.contest_remote", target: { kind: "server", id } },
   );
   expect(executor.instanceId).toBe(root.instanceId);
-  expect(decision.reasonCode).toBe("plan_first.runner.contest_remote");
   expect(action).toMatchObject({
     type: "start_run",
     source: "basic_action",

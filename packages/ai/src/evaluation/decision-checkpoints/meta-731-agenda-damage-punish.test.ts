@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { expect, it } from "vitest";
 import type { AiDecisionInput } from "@netgrid/shared";
 import capture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-731-r2-g11-d197.json";
@@ -9,7 +10,7 @@ const checkpoint = capture as unknown as {
 };
 
 it("requests the exact current agenda-funded damage head from the real SP-848 decision", () => {
-  expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(checkpoint.validation);
   const input = checkpoint.input;
   const action = input.legalActions.find(
     (a) => a.payload?.v1920AssetAbility === "tagged_meat_damage",

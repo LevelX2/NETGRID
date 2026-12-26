@@ -54,6 +54,7 @@ it("retains the current native run-window owner through the second partial Force
       },
     });
   };
+  const usedShields: string[] = [];
   for (const amount of [2, 1]) {
     const input = inputFor(state),
       choice = input.playerView.pendingChoice!;
@@ -68,6 +69,7 @@ it("retains the current native run-window owner through the second partial Force
       optionKind: "prevent_damage",
       amount,
     });
+    usedShields.push(selected.metadata!.sourceCardInstanceId as string);
     const plan = decision.decisionDebug!.planFirstDecision!;
     expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
     expect(plan.route).toMatchObject({
@@ -84,7 +86,7 @@ it("retains the current native run-window owner through the second partial Force
   expect(state.pendingChoice).toBeUndefined();
   expect(state.winner).toBeNull();
   expect(state.runner.grip).toHaveLength(0);
-  expect(model.installed[240]).toHaveLength(2);
+  expect(usedShields.sort()).toEqual([...model.installed[240]!].sort());
   assertReplay(initial, state);
 });
 

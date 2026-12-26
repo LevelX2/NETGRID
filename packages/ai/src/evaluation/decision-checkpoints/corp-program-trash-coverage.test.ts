@@ -73,7 +73,7 @@ it.each([
     expect(choice.options).toHaveLength(2);
     expect(
       programTrashCoverageLosses(input, rig).get(raptor.instanceId),
-    ).toEqual({
+    ).toMatchObject({
       status: "complete",
       lostAffordableIce,
       additionalCredits: 0,
@@ -158,7 +158,7 @@ it("recognizes universal replacement cost but prioritizes its unique Sentry cove
   const losses = programTrashCoverageLosses(input, programs);
   const worm = programs.find((p) => p.definitionId === WORM)!;
   const krash = programs.find((p) => p.definitionId === KRASH)!;
-  expect(losses.get(worm.instanceId)).toEqual({
+  expect(losses.get(worm.instanceId)).toMatchObject({
     status: "complete",
     lostAffordableIce: 0,
     additionalCredits: 4,

@@ -139,9 +139,8 @@ describe("Sperrbezirk public run windows", () => {
       (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "rd",
     )!;
     expect(rd.phase).not.toBe("develop_payoff");
-    expect(JSON.stringify(rd.moduleState)).not.toContain(
-      '"routePreparation":"targeted_ice_trash"',
-    );
+    const signal = (rd.moduleState as { signal: { routePreparation?: string } }).signal;
+    expect(signal.routePreparation).not.toBe("targeted_ice_trash");
   });
 
   it("retains useful multi-turn ICE preparation without the imminent scoring deadline", () => {

@@ -18,7 +18,8 @@ it("does not claim a boost from an inactive target on an agenda-free HQ", () => 
 });
 it("prepares the swap on HQ while the Runner lacks sentry coverage and HQ holds match point", () => {
   const { input, choose } = position(71);
-  const source = input.playerView.servers.find((s) => s.id === "hq")!.root[0]!;
+  const source = input.playerView.servers.find((s) => s.id === "hq")!.root
+    .find((card) => card.definitionId === 709)!;
   const rez = input.legalActions.find(
     (a) => a.type === "rez_card" && a.source === source.instanceId,
   )!;

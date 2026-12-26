@@ -178,6 +178,11 @@ it.each(modes)(
       (offer) => offer.actionId === action.actionId,
     );
     expect(nativeAction).toMatchObject({
+      corpMaintenancePreparationQuote: {
+        currentReceiverIds: [],
+        entryStatus: "not_evaluated",
+        currentCost: action.corpMaintenancePreparationQuote!.currentCost,
+      },
       type: mode === "install" ? "install_card" : mode === "rez" ? "rez_card" : "repair_card",
       source,
       side: "corp",

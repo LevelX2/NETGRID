@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { readFileSync } from "node:fs";
@@ -18,7 +19,7 @@ function native(refresh = true, isolatedScoreWindow = true) {
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   if (refresh) {
     expect(cp.postFixLegalAction.expiresAtStateVersion).toBe(cp.stateVersion);
     cp.input.legalActions = cp.input.legalActions.map(
@@ -49,7 +50,16 @@ function native(refresh = true, isolatedScoreWindow = true) {
 it("retains the actual current Engine draw fact through the DTO and holds the nonwinning score", () => {
   const { input, cp } = native();
   const score = input.legalActions.find((a) => a.type === "score_agenda")!;
-  expect(score.payload).toMatchObject(cp.postFixLegalAction.payload);
+  expect(score.payload).toMatchObject({
+    cardId: input.playerView.servers.flatMap(s => s.root)
+      .find(c => c.definitionId === 7)!.instanceId,
+    corpScoreMandatoryDrawQuoteSchemaVersion: "corp-score-mandatory-draw-horizon-v1",
+    corpScoreMandatoryDrawQuoteStateVersion: input.playerView.stateVersion,
+    corpScoreMandatoryDrawCurrentBaseCount: cp.postFixLegalAction.payload.corpScoreMandatoryDrawCurrentBaseCount,
+    corpScoreMandatoryDrawAddedCount: cp.postFixLegalAction.payload.corpScoreMandatoryDrawAddedCount,
+    corpScoreMandatoryDrawAfterBaseCount: cp.postFixLegalAction.payload.corpScoreMandatoryDrawAfterBaseCount,
+    corpScoreAgendaPointsAfter: cp.postFixLegalAction.payload.corpScoreAgendaPointsAfter,
+  });
   const result = chooseAiAction(input);
   expect(result.actionId).toBe(currentOffer(input, "end_turn").actionId);
   expect(result.fallbackUsed).toBe(false);

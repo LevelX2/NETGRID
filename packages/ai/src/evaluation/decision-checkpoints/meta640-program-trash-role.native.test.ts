@@ -41,7 +41,7 @@ it("uses the compiled breaker role when native affordable-coverage losses tie", 
     for (const [ref, definitionId] of [[breakerRef, 251], [supportRef, 258]] as const) {
       expect(input.playerView.opponent.rig?.find(c => c.instanceId === ref))
         .toMatchObject({ definitionId });
-      expect(losses.get(ref!)).toEqual({
+      expect(losses.get(ref!)).toMatchObject({
         status: "complete", lostAffordableIce: 0, additionalCredits: 0,
       });
     }

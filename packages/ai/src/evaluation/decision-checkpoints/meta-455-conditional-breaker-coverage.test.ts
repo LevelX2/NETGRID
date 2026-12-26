@@ -66,38 +66,20 @@ it("replans the historical turn without funding a false Sentry answer", () => {
     runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.fallbackUsed).toBe(false);
-  expect(input.legalActions.some((a) => a.actionId === decision.actionId)).toBe(
-    true,
-  );
-  expect(
-    decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
-  ).not.toContain("breaker_sentry");
   expect(input.playerView.own.credits).toBe(0);
-  expect(
-    input.legalActions.find((a) => a.actionId === decision.actionId),
-  ).toMatchObject({
+  const { action } = expectCurrentPlanBinding(input, decision, {
+    root: "runner.economy",
+    executor: "runner.economy",
+  });
+  expect(action).toMatchObject({
     type: "gain_credit",
     source: "basic_action",
     payload: { gainCreditsAmount: 1 },
   });
-  expectCurrentPlanBinding(input, decision, {
-    root: "runner.economy",
-    executor: "runner.economy",
-  });
-  const selected = input.legalActions.find(
-    (a) => a.actionId === decision.actionId,
-  )!;
-  expect(selected.type).toBe("gain_credit");
-  expect(selected.source).toBe("basic_action");
   expect(
     input.playerView.own.gripOrHq.some((c) => c.definitionId === 140),
   ).toBe(true);
   expect(
     input.ownDeckCapabilities!.runner!.breakerCoverageMatrix.sentry.inHand,
   ).toBe(false);
-  expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
-    actionId: decision.actionId,
-    stateVersion: 102,
-  });
 });

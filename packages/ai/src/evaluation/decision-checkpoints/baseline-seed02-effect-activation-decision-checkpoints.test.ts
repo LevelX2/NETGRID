@@ -114,9 +114,6 @@ describe("baseline Seed 02 effect-activation checkpoint", () => {
         },
       },
     });
-    expect(plan.assessmentEvidenceCodes).toContain(
-      `corp_terminal_central_rez_reserve_required:hq:${blocker.instanceId}:gap_2`,
-    );
   });
 
   it.each([

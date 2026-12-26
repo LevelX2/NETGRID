@@ -15,9 +15,10 @@ describe("match 36BA22D6 runner decision checkpoints", () => {
       openingSearchKeepJson,
       (checkpoint) => {
         const state = checkpoint.engine.testOnlyGameState;
-        const temple = "c20i";
-        const thirdPanzerRun = "ca9";
+        const temple = state.runner.grip.find(id => state.cardInstances[id]?.definitionId === 326);
+        const thirdPanzerRun = state.runner.stack.find(id => state.cardInstances[id]?.definitionId === 46);
         if (
+          !temple || !thirdPanzerRun ||
           !state.runner.grip.includes(temple) ||
           !state.runner.stack.includes(thirdPanzerRun)
         ) {

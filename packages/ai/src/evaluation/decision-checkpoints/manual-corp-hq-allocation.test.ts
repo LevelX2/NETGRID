@@ -131,7 +131,8 @@ it("keeps immediately effective remote protection in the same priority band", ()
     (card) => card.type !== "program",
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toContain(".new_remote.");
+  const offer = input.legalActions.find(a => a.actionId === decision.actionId);
+  expect(offer?.payload?.serverId).toBe("new_remote");
   expect(
     decision.decisionDebug?.planFirstDecision?.portfolio.find(
       (instance) =>
