@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-05 läuft.** Die Kapselung wird jetzt über denselben Spielervertrag an beiden Sitzen verglichen. Die Auszahlung bleibt bis LION-08 offen.
+**LION-06 läuft.** Teil 1 ist abgenommen. Jetzt ordnen wir die wartenden Abläufe der Engine ein. Die Auszahlung bleibt bis LION-08 offen.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -69,8 +69,8 @@ werden gesondert behandelt.
 | LION-02 | Gemeinsamen Spielervertrag festlegen | 01 | Erledigt | 26.12.2026 · [Spielervertrag](player-contract.md) auf `4f6ba1b983`. Review zu Sitzwahl, Undo-Quittungen, Zufall und Strafroute nach Codeabgleich eingearbeitet. Verweise geprüft. |
 | LION-03 | Spielerzugriffe und Regelabfragen kapseln | 02 | Erledigt | 26.12.2026 · [Zugriffe und Vergleiche](project-lion-spielerwege.md#ergebnis-der-kapselung-in-lion-03) ab `ecb80b0778`. Gebührenbeleg und Vorschau nach unabhängiger Prüfung korrigiert, Nachreview ohne Befund. 85 Engine-Fälle, Programmtausch, 23 KI-Fälle, 6 Maestro-Prüfungen, beide Simulationswege, Worker und Matchdienst grün. Typprüfungen in vier Paketen sowie Paket- und KI-Grenzen bestanden. |
 | LION-04 | Anzeige, menschliche Bedienung und Transport trennen | 02 | Erledigt | 26.12.2026 · [Anzeige und Bedienung](#lion-04--anzeige-und-eingabe-im-webclient-trennen) ab `bd0c058e82`. Sitzungsbindung, alte Markierungen und reine Anzeigeoptionen nach Review abgesichert. Nachprüfung freigegeben. Gezielte Web-, Render- und sechs Servertests sowie beide Typprüfungen grün. |
-| LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | In Arbeit | Gleiche Taktung, gesonderte Passfenster und alte Eingaben nach Undo |
-| LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | Offen | Bestandsliste mit Zuordnung und Migrationsreihenfolge |
+| LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | Erledigt | 26.12.2026 · [Abnahme](#lion-05--kapselung-abnehmen) ab `e0c2c34929`. Neun Vergleiche, 24 Engine- und drei Serverfälle sowie Typprüfung des Vergleichs bestanden. Eigene KI-Auswahl, Kartendaten und öffentliche Resultate nach Review verschärft, Nachprüfung freigegeben. |
+| LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | In Arbeit | Bestandsliste mit Zuordnung und Migrationsreihenfolge |
 | LION-07 | Stapelmodell und Übergänge festlegen | 06 | Offen | Typen, Lebensdauer, Reihenfolge und Abbruchregeln |
 | LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | Offen | Alle fünf Fälle mit einmaliger Auszahlung zum richtigen Zeitpunkt, gültigem Endzustand und Replay |
 | LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | Offen | Rückkehrstellen, Kosten und Entscheidung über weitere Umstellungen |
@@ -415,6 +415,25 @@ Teil 1 ist abgeschlossen, wenn die Spieler austauschbar sind, alle relevanten
 Zugriffe erklärt oder korrigiert wurden und weder Anzeige noch Spieler die
 interne Fortsetzung steuern. Offene Verletzungen mit Bezug zum Umbau bleiben
 in der Tabelle sichtbar und verhindern den Start von Teil 2.
+
+**Abnahme im Arbeitszweig.** Der [Vergleich](../../../tests/project-lion/player-contract.test.ts)
+spielt mit der numerischen Webeingabe, dem echten KI-Eingabeformat mit
+vorgegebener Entscheidung und einem [Testspieler](../../../tests/project-lion/scripted-player.ts).
+Jeder wählt aus seinem eigenen Angebot nach Typ, Quelle, Ziel und Variante.
+Die [Prüfung](../../../tests/project-lion/players.ts) vergleicht sichtbare
+Spieldaten, Handlungsalternativen und die Bindung der Antworten. Sie spielt
+jeden Schritt erneut ab und prüft Hash und beide Folgesichten. Bei der
+Aufteilung eines gebündelten Vorrückens entstehen mehr Versionen und
+Ereignisse. Hier zählen die vier Kombinationen beider Zusatzquellen,
+Zahlungen, Marker, öffentliche Ergebnisse und Folgeangebote. Der persönliche
+Fensterhalt führt nach dem Pass zurück zum regulären Zugriff.
+
+Der [Serververgleich](../../../apps/server/src/multiplayer.test.ts) umfasst
+Wiederverbindung in der privaten Wahl und nach Undo die wiederkehrende Nummer
+mit altem sowie neuem Übermittlungsschlüssel. Die [Sitzwahl](../../../apps/server/src/current-side-offers.native.test.ts)
+wird unabhängig von den Aktionen beider Sitze geprüft. Für die gewichtete
+Rückfrage gilt der Nachweis aus LION-01b. Die Fälle prüfen die Austauschbarkeit
+bei vorgegebener Entscheidung. Die Spielstärke der KI ist keine Testgröße.
 
 ## Teil 2 – Ausführungsstapel innerhalb der Engine
 
