@@ -8,6 +8,7 @@ import {
   verifyAgendaOrigins,
 } from "./corp-agenda-exposure";
 import { matchesExecutedHead } from "./corp-ice-competition";
+import { explainIceInstallation } from "./corp-ice-installation";
 import { explainIceDestination } from "./corp-ice-destination-explanation";
 import { compareCorpFirstClick } from "./corp-first-click-comparison";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
@@ -763,6 +764,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       ...(iceDestination ? { iceDestination } : {}),
       defense: w.domain
         ? {
+            installation: explainIceInstallation(w, applied),
             band: w.domain.band,
             excluded: w.domain.exclusions,
             sites: w.domain.sites,
