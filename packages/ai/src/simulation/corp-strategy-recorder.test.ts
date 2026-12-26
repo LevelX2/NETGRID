@@ -1369,6 +1369,34 @@ describe("private strategic Corp observation", () => {
     invalid.need = "different";
     expect(() => collect(trial)).toThrow("protection_binding");
   });
+  it("keeps a preparation separate from the direct route with the very same milestone", () => {
+    const trial = vary(0, 7, 3, "hq");
+    const resources = trial.domain.resources;
+    const service = resources.services.find((s) => s.kind === "score_protection_install")!;
+    expect(service).toBeDefined();
+    service.kind = "score_protection_staging_install";
+    const offers = collect(trial);
+    const matches = offers.trace.filter((_, i) =>
+      offers.bindings[i]?.actionId === service.actions[0] &&
+      offers.bindings[i]?.need === service.need &&
+      offers.offers[i]?.purpose.module === "corp.defend_servers",
+    );
+    expect(matches).toEqual([
+      expect.objectContaining({ stage: "protection_scan", outcome: "removed" }),
+      expect.objectContaining({
+        stage: "defense_service", outcome: "retained", reason: service.kind,
+        defenseService: resources.services.indexOf(service),
+      }),
+    ]);
+    expect(matches[0]).not.toHaveProperty("defenseService");
+    const first = resources.initialCenters[0]!;
+    first.version--;
+    expect(() => collect(trial)).toThrow("central_binding");
+    first.version++;
+    first.source = "different-copy";
+    expect(() => collect(trial)).toThrow("central_binding");
+  });
+
   it("does not turn a missing rez quote into a zero cost or a successful protection", () => {
     const trial = vary(0, 5, 3);
     const w = collect(trial);

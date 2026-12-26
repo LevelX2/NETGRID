@@ -14,8 +14,97 @@ type Service = Resources["services"][number];
 export function defenseOffers(d: CorpOfferDomain) {
   const r = d.resources,
     rows: OfferRow[] = [];
-  function add(
+  function retained(
     stage: "central_scan" | "protection_scan" | "defense_service",
+    service: Service,
+  ): OfferRow["trace"] {
+    return {
+      stage,
+      outcome: "retained",
+      reason: service.kind,
+      defenseService: r.services.indexOf(service),
+    };
+  }
+
+  // A later preparation can have the same card, site and even milestone.
+  // It cannot make an earlier protection assessment productive.
+  function centralTrace(
+    c: Resources["initialCenters"][number],
+  ): OfferRow["trace"] {
+    const stage = "central_scan";
+    const a = c.assessment;
+    if (a.status === "unknown")
+      return { stage, outcome: "unresolved", reason: a.reason };
+    if (a.status === "effect_missing")
+      return { stage, outcome: "removed", reason: a.reason };
+    const service = r.services.find(
+      (s) =>
+        s.kind === "generic" &&
+        s.phase === "install_ice" &&
+        s.budget &&
+        s.fort === c.fort &&
+        s.project === null &&
+        s.need === null &&
+        s.actions.includes(c.actionId),
+    );
+    if (service) return retained(stage, service);
+    const dropped = d.exclusions.find((e) => e.actionId === c.actionId);
+    if (dropped) return { stage, outcome: "removed", reason: dropped.reason };
+    return a.status === "productive"
+      ? {
+          stage,
+          outcome: "unresolved",
+          reason: "central_selection_unconfirmed",
+        }
+      : { stage, outcome: "removed", reason: a.status };
+  }
+
+  function protectionTrace(
+    scan: Resources["scans"][number],
+    { actionId, budget }: Resources["scans"][number]["routes"][number],
+    fort: string,
+  ): OfferRow["trace"] {
+    const stage = "protection_scan";
+    const { project, need } = scan;
+    if (scan.selection !== "examined")
+      return { stage, outcome: "removed", reason: scan.selection };
+    if (budget.knowledge === "unknown")
+      return {
+        stage,
+        outcome: budget.quoteFailure ? "uncertified" : "unresolved",
+        reason: budget.reason,
+      };
+    if (budget.effect === "no_progress")
+      return { stage, outcome: "removed", reason: "no_progress" };
+    const service = r.services.find(
+      (s) =>
+        s.kind === "score_protection_install" &&
+        s.fort === fort &&
+        s.project === project &&
+        s.need === need &&
+        s.actions.includes(actionId),
+    );
+    if (service) return retained(stage, service);
+    if (budget.funded && budget.effect === "satisfied") {
+      const chosen = r.selected.some(
+        (s) =>
+          s.kind === "score_protection_install" &&
+          s.project === project &&
+          s.need === need &&
+          s.actionId === actionId &&
+          s.fort === fort,
+      );
+      return {
+        stage,
+        outcome: "removed",
+        reason: chosen ? "support_replaced" : "not_in_productive_routes",
+      };
+    }
+    return { stage, outcome: "removed", reason: scan.status };
+  }
+
+  function add(
+    trace: OfferRow["trace"],
     actionId: string | null,
     fort: string,
     budget: Shield | null,
@@ -23,9 +112,10 @@ export function defenseOffers(d: CorpOfferDomain) {
     need: string | null,
     phase: Service["phase"],
     gap: number | null,
-    detail: string,
-    selection?: Resources["scans"][number]["selection"],
   ) {
+    const { stage, defenseService } = trace;
+    const service =
+      defenseService === undefined ? undefined : r.services[defenseService];
     const source = r.steps.find((s) => s.actionId === actionId);
     if (
       stage !== "defense_service" &&
@@ -52,18 +142,6 @@ export function defenseOffers(d: CorpOfferDomain) {
       throw Error("corp_offers:protection_binding");
     const b = budget?.knowledge === "known" ? budget : null;
     const central = fort === "hq" || fort === "rd" ? d.central[fort] : null;
-    const service = r.services.find(
-      (s) =>
-        s.fort === fort &&
-        s.project === project &&
-        s.need === need &&
-        (actionId === null ? !s.actions.length : s.actions.includes(actionId)),
-    );
-    const dropped = d.exclusions.find((e) => e.actionId === actionId);
-    const chosen = r.selected.some(
-      (s) =>
-        s.project === project && s.need === need && s.actionId === actionId,
-    );
     const beneficiary = !project
       ? null
       : stage === "protection_scan" || service?.kind !== "generic"
@@ -78,7 +156,6 @@ export function defenseOffers(d: CorpOfferDomain) {
     )
       throw Error("corp_offers:service_binding");
     const step = offerStep(d, actionId);
-    const cut = selection && selection !== "examined" ? selection : null;
     const failure =
       budget?.knowledge === "unknown" ? budget.quoteFailure : null;
     rows.push({
@@ -142,44 +219,21 @@ export function defenseOffers(d: CorpOfferDomain) {
           "revalidate",
         ],
       },
-      trace: {
-        stage,
-        ...(failure ? { quoteFailure: failure } : {}),
-        outcome: service
-          ? "retained"
-          : cut ||
-              (stage === "central_scan" && dropped) ||
-              detail === "effect_missing"
-            ? "removed"
-            : failure
-              ? "uncertified"
-              : !b || (stage === "central_scan" && detail === "productive")
-                ? "unresolved"
-                : "removed",
-        reason:
-          service?.kind ??
-          cut ??
-          (stage === "central_scan" ? dropped?.reason : undefined) ??
-          (budget?.knowledge === "unknown"
-            ? budget.reason
-            : stage === "protection_scan" && b?.effect === "no_progress"
-              ? "no_progress"
-              : stage === "central_scan" && detail === "productive"
-                ? "central_selection_unconfirmed"
-                : stage === "protection_scan" &&
-                    b?.funded &&
-                    b.effect === "satisfied"
-                  ? chosen
-                    ? "support_replaced"
-                    : "not_in_productive_routes"
-                  : detail),
-      },
+      trace: failure ? { ...trace, quoteFailure: failure } : trace,
     });
   }
   for (const c of r.initialCenters) {
     const a = c.assessment;
+    if (
+      c.version !== r.allocation.version ||
+      !d.legalIce.some(
+        (i) =>
+          i.actionId === c.actionId && i.ice === c.source && i.fort === c.fort,
+      )
+    )
+      throw Error("corp_offers:central_binding");
     add(
-      "central_scan",
+      centralTrace(c),
       c.actionId,
       c.fort,
       a.budget ?? null,
@@ -187,7 +241,6 @@ export function defenseOffers(d: CorpOfferDomain) {
       null,
       "install_ice",
       a.rezGap ?? null,
-      a.reason ?? a.status,
     );
   }
   for (const scan of r.scans)
@@ -195,7 +248,7 @@ export function defenseOffers(d: CorpOfferDomain) {
       const ice = d.legalIce.find((i) => i.actionId === route.actionId);
       if (!ice) throw Error("corp_offers:missing_ice");
       add(
-        "protection_scan",
+        protectionTrace(scan, route, ice.fort),
         route.actionId,
         ice.fort,
         route.budget,
@@ -203,26 +256,20 @@ export function defenseOffers(d: CorpOfferDomain) {
         scan.need,
         "install_ice",
         null,
-        scan.status,
-        scan.selection,
       );
     }
   // Other services (e.g. drawing ICE or protecting the passive remote)
   // become visible only once the owner has emitted the actual service.
-  for (const s of r.services)
+  for (const [index, s] of r.services.entries())
     for (const id of s.actions.length ? s.actions : [null]) {
       if (
         !rows.some(
           (row) =>
-            row.binding.actionId === id &&
-            row.binding.fort === s.fort &&
-            row.binding.project === s.project &&
-            row.binding.need === s.need &&
-            row.facts.purpose.milestone === s.phase,
+            row.binding.actionId === id && row.trace.defenseService === index,
         )
       )
         add(
-          "defense_service",
+          retained("defense_service", s),
           id,
           s.fort,
           s.budget,
@@ -230,7 +277,6 @@ export function defenseOffers(d: CorpOfferDomain) {
           s.need,
           s.phase,
           s.gap,
-          s.kind,
         );
     }
   return rows;

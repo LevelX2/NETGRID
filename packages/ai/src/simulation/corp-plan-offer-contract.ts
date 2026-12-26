@@ -137,6 +137,8 @@ export type OfferTrace = {
   /** Private index into discovered Score claims. Same project and first
    * command can describe both ordinary development and a conversion. */
   scoreOrigin?: number;
+  /** Local index into the observed services, distinct from an offer of the same action. */
+  defenseService?: number;
 };
 
 export type OfferRow = {
