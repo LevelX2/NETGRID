@@ -16,7 +16,10 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
+import {
+  corpCentralRezShortfall,
+  corpSpendConsumesKnownCentralRezReserve,
+} from "./corp-defense-domain-signals";
 import { readCorpCentralAgendaExposure } from "./corp-central-defense-facts-adapter";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
 import { quoteAccessTrashCost } from "../../../../engine/src/ability-engine/trash-cost-modifiers";
@@ -173,6 +176,19 @@ it.each([
         paidScope,
       ),
     ).toBe(credits + clicks >= printedRez(441));
+    const required = printedRez(441);
+    expect(
+      corpCentralRezShortfall(input, allocation, 0, clicks, paidScope),
+    ).toEqual(
+      credits + clicks < required
+        ? undefined
+        : {
+            server: "rd",
+            window: credits >= required ? "current" : "reachable",
+            claimCredits: required,
+            gap: required - (credits >= required ? 0 : clicks),
+          },
+    );
     expect(
       corpSpendConsumesKnownCentralRezReserve(
         input,

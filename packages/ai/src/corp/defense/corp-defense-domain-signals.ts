@@ -679,7 +679,7 @@ export function corpSpendConsumesKnownCentralRezReserve(
       },
 ): boolean {
   return (
-    centralRezReserveConsumedBySpend(
+    corpCentralRezShortfall(
       input,
       centralAllocation,
       creditsAfterInstall,
@@ -689,13 +689,21 @@ export function corpSpendConsumesKnownCentralRezReserve(
   );
 }
 
-function centralRezReserveConsumedBySpend(
+export type CentralRezShortfall = Readonly<{
+  server: "hq" | "rd";
+  window: "current" | "reachable";
+  claimCredits: number;
+  gap: number;
+}>;
+
+// Report the first claim no longer covered, with earlier claims already paid.
+export function corpCentralRezShortfall(
   input: AiDecisionInput,
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
   creditsAfterInstall: number,
   clicksAfterInstall: number,
   claimScope?: Parameters<typeof corpSpendConsumesKnownCentralRezReserve>[4],
-): "hq" | "rd" | undefined {
+): CentralRezShortfall | undefined {
   const { credits, clicks } = input.playerView.own;
   // Keep the currently funded portfolio available throughout this step. Check
   // additional, reachable reserve separately using the remaining normal clicks.
@@ -705,6 +713,7 @@ function centralRezReserveConsumedBySpend(
     credits,
     creditsAfterInstall,
     claimScope,
+    "current",
   );
   if (currentLoss || claimScope?.kind === "funded_terminal_score_admission")
     return currentLoss;
@@ -755,6 +764,7 @@ function centralRezReserveConsumedBySpend(
     availableBefore,
     availableAfter,
     claimScope,
+    "reachable",
   );
 }
 
@@ -764,7 +774,8 @@ function centralProtectionClaimLost(
   availableBefore: number,
   availableAfter: number,
   claimScope: Parameters<typeof corpSpendConsumesKnownCentralRezReserve>[4],
-): "hq" | "rd" | undefined {
+  window: CentralRezShortfall["window"],
+): CentralRezShortfall | undefined {
   if (availableAfter >= availableBefore) return undefined;
   const liquidTerminalScore =
     claimScope?.kind === "funded_terminal_score_admission";
@@ -831,7 +842,13 @@ function centralProtectionClaimLost(
         ? prepaidCost.finalCredits
         : 0;
     availableAfter -= claim.credits - prepaidCredits;
-    if (availableAfter < 0) return claim.serverId;
+    if (availableAfter < 0)
+      return {
+        server: claim.serverId,
+        window,
+        claimCredits: claim.credits,
+        gap: -availableAfter,
+      };
   }
   return undefined;
 }
@@ -1045,7 +1062,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
   const sourceDefense = install.profile;
   const threatenedCentralWithLostReserve =
     (server?.ice.length ?? 0) > 0
-      ? centralRezReserveConsumedBySpend(
+      ? corpCentralRezShortfall(
           input,
           centralAllocation,
           available.credits - projectedInstallCredits,
@@ -1056,7 +1073,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
     return {
       knowledge: "known",
       disposition: "effect_missing",
-      evidenceCode: `corp_additional_ice_install_consumes_known_central_rez_reserve:${threatenedCentralWithLostReserve}`,
+      evidenceCode: `corp_additional_ice_install_consumes_known_central_rez_reserve:${threatenedCentralWithLostReserve.server}`,
     };
   }
   const centralIceCounts = ["hq", "rd"].map(

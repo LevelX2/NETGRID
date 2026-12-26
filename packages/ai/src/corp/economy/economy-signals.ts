@@ -3,7 +3,7 @@ import {
   currentCorpRenewableCounterPayout,
   currentCorpRenewableCounterRez,
 } from "./renewable-source-counter-payout";
-import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
+import { corpCentralRezShortfall } from "../defense/corp-defense-domain-signals";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import {
   economyCampaignTarget,
@@ -744,7 +744,7 @@ export function corpEconomyDevelopmentCampaigns(
       // including its click, must preserve the same reachable reserve as Defense.
       if (
         runIncome &&
-        corpSpendConsumesKnownCentralRezReserve(
+        corpCentralRezShortfall(
           input,
           centralDefenseAllocation,
           creditsAfterSetup,
