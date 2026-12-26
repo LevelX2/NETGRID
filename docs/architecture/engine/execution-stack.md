@@ -1,0 +1,159 @@
+# Ausführungsstapel der Engine
+
+[Project Lion](project-lion.md#lion-07--gemeinsame-stapeloperationen-festlegen)
+verwendet den Stapel für unterbrochene Aufrufer. Die
+[Bestandsaufnahme](project-lion-ablaeufe.md) erklärt, warum die gleichrangigen
+Quellen einer Belohnung und die Zugriffskarten ihre Reihenfolge behalten.
+
+## Speichern und Fortsetzen
+
+`GameState.executionStack` enthält nur [typisierte Daten](../../../packages/shared/src/execution-stack.ts).
+Der älteste Aufrufer steht zuerst. Außerhalb einer Unterbrechung fehlt das
+Feld. Die [Aktionskopie](../../../packages/engine/src/game/apply-action-state.ts)
+umfasst alle Einträge. Sie gehören zum gespeicherten Zustand und zum Hash.
+Sie gehören weder zur [Spielersicht](player-contract.md) noch zum öffentlichen
+Ereignis. Die Anzeige erhält die projizierte Frage und die öffentlichen Folgen.
+Die Anzahl der Fortsetzungen und ihre Reihenfolge sind intern. Der
+[Persistenzvertrag](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
+regelt die Wiederaufnahme bei erneutem Öffnen und nach Undo.
+
+Die [Stapeloperationen](../../../packages/engine/src/mechanics/execution-stack.ts)
+benötigen nur den Stapel und das Spielergebnis. Die Regelmodule liefern zur
+Laufzeit die Funktionen für Bereitschaft, Rückkehr und Abschluss bei Spielende.
+Keine Funktion oder Referenz auf eine laufende Partie wird gespeichert.
+
+1. `suspendExecution` hält eine tatsächlich unterbrochene Arbeit mit ihrem
+   nächsten Schritt fest. Der Schaden kann bereits verbucht sein. In diesem
+   Fall wartet nur noch der Folgeeffekt.
+2. `currentExecution` zeigt ausschließlich den innersten Eintrag. Solange
+   dessen Eingabe, Prävention, Ersatz oder abhängige Ziehung aussteht, bleibt
+   der äußere Auftrag unberührt.
+3. `advanceExecutionStack` nimmt einen bereiten Eintrag vor der Rückgabe ab.
+   Der Empfänger prüft seine Bindungen und darf weitere Arbeit unterbrechen.
+   Danach entscheidet der neue oberste Eintrag. Ein weiterer Wartezustand muss
+   an ein tatsächlich offenes Fenster oder einen inneren Vorgang gebunden sein.
+   Kein Eintrag darf sich unverändert als sofort ausführbar zurücklegen.
+4. Bei Spielende erhält nur ein oben liegender `finish_damage`-Eintrag
+   das noch zu verbuchende Schadens- oder Ersetzungsergebnis. Alle
+   abhängigen Restaufträge entfallen. Kein weiterer Eintrag wird angelegt.
+   Eine Flatline darf den Schadensbeleg auch nach dem Entfernen des Runs
+   nicht verlieren.
+5. Scheitert eine Bindung, geht die Diagnose an die
+   [Aktionsgrenze](../../../packages/engine/src/game/apply-action.ts).
+   Dort scheitert die Aktion strukturiert mit dem unveränderten Ausgangsstand.
+   Die teilweise bearbeitete Kopie wird verworfen. Ein erfolgreicher Aufruf
+   erzeugt weiterhin genau einen Versionsschritt und ein Ereignis, unabhängig
+   von der Zahl der inneren Rückgaben.
+
+## Bindungen der beiden Piloten
+
+| Eintrag | Gebundene Arbeit und Ergebnis | Abbruch und Rest |
+| --- | --- | --- |
+| `on_play_damage` | Bezahlte Ursprungsaktion mit Quelle, Definition, Wahl, Schadensindex, nächstem Effekt und Credit-Index. | Die regelgerechte Kartenbewegung beim Ausspielen lässt die Bindung bestehen. Bei anderer Definition oder ungültigem Index scheitert die Aktion. Der nächste Effekt verwendet die bezahlte Aktion ohne erneutes Ausspielen. |
+| `first_damage_draw` | Ein wartender Ziehvorgang der gebundenen Erstschadenquelle mit Schadenskennung, Menge, tatsächlich gezogenen Karten als Anzahl und gegebenenfalls Ziehfolgenkennung. | Die Ziehung gehört zum erfassten Auslöser. Sie bleibt auch nach einer Zwischenentscheidung an ihre Quelle gebunden. Nach dem Ergebnis entscheidet die nächste Kopie oder der Aufrufer. Verzicht startet keine Ziehung. |
+| `access_damage` | Run, Zugriffskarte, Definition, Ursprungszone, bezahlte Credits, Effekt, Schadensschritt und Folgeschritt. | Beim normalen Fortsetzen müssen Run und aktuelle Zugriffskarte zusammenpassen. Eine verlorene Bindung ist ein Fehler. Nach tödlichem Schaden bleibt nur der Beleg. Kein Tag, kein neuer Zugriff. |
+
+Bei beiden Schadensaufrufern darf nur `finish_damage` das Ergebnis der
+Prävention oder Ersetzung entgegennehmen. Die Schadenskennung bezeichnet
+den auslösenden Vorgang. `continue_effects` hält fest, dass die Entscheidung
+schon verbucht ist. Die tatsächlichen Werte stehen im zugehörigen Ereignis.
+Ein Ersatz erzeugt keinen erfundenen Schadenswurf. Ein späterer Antwortender
+übernimmt weder die Quelle noch den Zahlungsauftrag. Welche Reaktionen
+nach Schaden, Ersatz oder vollständiger Prävention zulässig sind, entscheidet
+weiter die [Schadensauflösung](damage-runtime-architecture.md).
+
+Die [Prüfung der Stapeloperationen](../../../packages/engine/src/mechanics/execution-stack.test.ts)
+deckt eine blockierte Rückgabe über Speichern und Laden, eine neu geöffnete
+Wahl, Spielende und den Abbruch durch eine ungültige Bindung ab. Die
+Integration der Regelmodule ist über echte Spieleraktionen belegt in [LION-08](project-lion.md#lion-08--pilot-mit-dem-bezahlten-stresstest)
+und [LION-09](project-lion.md#lion-09--trap-und-entscheidung-über-den-umfang).
+
+## Ablauf im Spiel
+
+Die [gemeinsame Rückkehr](../../../packages/engine/src/game/choices/advance-execution.ts)
+prüft nach einer Antwort und nach automatischen Teilschritten den obersten
+Eintrag. Das ist wichtig, wenn die Korp-Entscheidung beendet ist, die
+zugehörige Ziehung aber erst danach abgeschlossen wird. Die Abfrage ohne
+Stapel kostet einen Feldzugriff. Nur bei einer wartenden Antwort prüft
+die [Bindung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+die zugehörigen Quellen und Kennungen. Diese Prüfung berührt bei den Piloten
+höchstens zwei Einträge. Sie verhindert zum Beispiel das Wiederholen
+derselben Zahlung bei einem doppelt gespeicherten Rückweg oder eine Antwort
+für eine andere Zugriffskarte. Ein unpassender Auftrag wird abgelehnt.
+Die ausführlichere Prüfung importierter Zustände bleibt getrennt.
+
+Die Erstschadenfolge bindet die Art ihres Aufrufers bereits beim Angebot
+in `pendingFirstDamageRewards.returnTo`. Bei einem verschachtelten Aufruf
+müssen der unterste Eintrag und die Schadenskennung dazu passen. Eine
+eigenständige Ziehung etwa nach ICE-Schaden hat ausdrücklich
+`standalone` als Ziel. Die Bindung liegt außerhalb des Stapels.
+Der [Import- und Antworttest](../../../packages/engine/src/index-tests/mechanics/paid-stress-test-return.test.ts)
+entfernt in Kopien den äußeren Eintrag oder den ganzen Stapel. Die Prüfung
+verwirft diese Kopien vor der Antwort des Runners beziehungsweise der Korp.
+Für die Integrität des gesamten Verlaufs bleiben StateHash und Replay
+maßgeblich. Eine ältere offene Erstschadenfolge ohne Bindung wird abgelehnt.
+
+Die [Ausspielfolge](damage-runtime-architecture.md#geordnete-on-play-effekte)
+verwendet wieder die ursprünglich bezahlte Aktion. Der
+[Zugriff](access-runtime-architecture.md) bleibt am aktuellen Run und der
+gewählten Wirkung der Karte gebunden. Die Verarbeitung einer nachträglichen
+Tag-Vermeidung und die Reihenfolge weiterer Zugriffskarten behalten eigene
+Zuständigkeiten.
+
+## Schlaghund nach einem Treffer
+
+Der dritte Aufrufer [Schlaghund](../../../packages/engine/src/game/corp/special-damage-abilities.ts)
+wartet ausschließlich auf das Trashing der auslösenden Karte.
+`trash_damage_source` hält die Karte und Definition sowie Quelle und
+Versionsstand der bezahlten Aktion. Die Schadenskennung gehört zu dieser
+Aktivierung. Das ist bei einer verdeckten Reaktion nach Fleischschaden
+wichtig. Die Reaktion kennt die abgeworfene Menge und kann auch beim
+zweiten Schaden desselben Zuges auftreten. Sie identifiziert die
+auslösende Installation nicht.
+
+Nach der letzten offenen Antwort erhält die
+[Regel für die Quelle](../../../packages/engine/src/game/corp/damage-source-trash.ts)
+genau diese Karte zurück. Ein erfolgter Ersatz lässt das Trashing bestehen.
+Eine aus dem Spiel ausgeschiedene Quelle hat keinen Ersatz durch eine
+andere Kopie. Bei Spielende verfällt der Eintrag. Der Schadensbeleg gehört
+bereits der Schadensauflösung.
+
+Die Korp ist auch dann für das Trashing verantwortlich, wenn der Runner
+die letzte Antwort gegeben hat. Er erhält dafür keine Belohnung für das
+Trashen gegnerischer Karten. Für die spätere Bewegung der Quelle geht
+ein eigener öffentlicher `trash_source`-Beleg an beide Seiten. Bis dahin
+meldet die [Chronik](../../../apps/web/app/chronicle-schlaghund.test.ts)
+nur den Wurf und den jeweiligen Stand der Schadensentscheidung.
+
+## Run-Beginn und Erstschaden
+
+[Run-Start-Schaden](../../../packages/engine/src/game/run/run-start-damage.ts)
+legt nur bei einer Unterbrechung einen `run_start_damage`-Eintrag ab.
+`run.startDamage` bindet die anfänglichen Typen, Mengen und die Zahl
+abgeschlossener Pakete je Typ. Nach den eigenen Runner-Quellen bestimmt
+die Korp bei mehreren verbleibenden Typen den nächsten Marker. Die
+[Wahl](../../../packages/engine/src/game/run/marker-order.ts) hat eine
+eigene Kennung und keinen wartenden Schadensaufruf. Gleiche Kopien
+verbrauchen keine Entscheidung. Erst nach allen Reaktionen zählt ein
+Paket als abgeschlossen. Der Run hält bei Schutz und anschließendem
+PDCA-Ersatz den Restbetrag. Eine angeforderte Beendigung bindet ihre
+Quelle auch am wartenden Marker. Der Eintrag bezeichnet Run, Zug, Definition, Typ
+und laufende Nummer. `finish_damage` erhält den Ausgang der Schadensregel
+noch in der abschließenden Aktion. Beim Spielende genügt dafür der
+verbliebene Eintrag. `continue_effects` wartet ausschließlich auf die
+zugehörige Erstschadenreaktion und erhält keinen zweiten Schadensbeleg.
+
+Einziges mögliches Kind ist `first_damage_draw`. Die Belohnung führt
+die gestartete Kopie in `drawing` mit der noch laufenden Ziehfolgenkennung.
+Der Ziehabschluss entfernt diese Kennung gemeinsam mit der am Kind. Die
+Kopie bleibt bis zur letzten Folgeentscheidung gebunden. Die geparkte
+Elternziehung des separaten Tag-Stapels ist dabei zulässig. Die nächste
+Kopie kommt aus der verbleibenden Quellenliste. Die erfasste Instanzfolge
+und die Zahl der Antworten binden die verbleibenden Quellen. Die Ziehzahl
+bleibt auch während einer Wahl nach Abschluss der Ziehsequenz prüfbar. Fehlende Einträge, fremde
+Quellen und vertauschte Reihenfolgen scheitern beim Import und vor der
+Antwort. Bei einem offenen Marker müssen Art, Seite und Kennung der
+Wahl zum konkreten Präventions- oder Ersatzfenster und zu dessen
+Eröffnungsversion passen. Die anschließende Erstschadenreaktion darf
+keinen Auftrag zum Zugwechsel übernehmen. Beim Spielende verfallen
+abhängige Arbeiten.

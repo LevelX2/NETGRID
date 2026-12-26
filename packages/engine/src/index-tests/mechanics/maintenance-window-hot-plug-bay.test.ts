@@ -222,6 +222,11 @@ it("uses the ordinary MU replacement choice midrun even with zero remaining acti
   expect(opened.pendingChoice?.continuation?.family).toBe(
     "runner_program_trash_before_install",
   );
+  expect(opened.pendingChoice?.continuation).toHaveProperty("preEncounterInstallOriginActionId");
+  const cause = getPlayerView(opened, "runner").pendingChoice?.continuation;
+  expect(cause).toMatchObject({ family: "runner_program_trash_before_install" });
+  expect(cause).not.toHaveProperty("preEncounterInstallOriginActionId");
+  expect(cause).not.toHaveProperty("programSwapOriginActionId");
   const option = opened.pendingChoice!.options.find((o) => {
     const id = String(o.value);
     return (

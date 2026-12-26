@@ -157,7 +157,13 @@ MSI und Setup EXE müssen jeweils strikt kleiner als 2 GiB sein; das Setup
 enthält zusätzlich Stub und Footer. Die Prüfung umfasst beide tatsächlichen
 Dateien vor Freigabe und Hashbindung. Es gibt keinen behaupteten bisherigen
 Größenverstoß. An der Update-Quelle LevelX2/NETGRID und den Releasekanälen
-ändert sich nichts. Linux-Export/Aktivierung folgt separat in 8c.
+ändert sich nichts.
+
+Der [Linux-Export](linux-release-output.md) bindet den Spielindex an das
+Softwarepaket. Die Update-Steuerung muss Protokoll 3 unterstützen und die
+Spielbilder vor dem Wechsel separat vorbereiten und prüfen. Das signierte
+plattformübergreifende Entwicklungsmanifest verwendet weiterhin Protokoll 1.
+Die Verfügbarkeit im Entwicklungskanal belegt keine Aktivierung auf dem VPS.
 Die vollständige Release-/Installationsprobe und Git-Bildbereinigung sind
 erst Schritte 9/10. Lokale Build- und Laufzeitnachweise werden im
 [Umstellungsplan](netgrid-asset-migration.md) je Plattform getrennt erfasst.

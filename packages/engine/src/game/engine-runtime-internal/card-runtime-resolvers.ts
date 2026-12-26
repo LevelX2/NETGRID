@@ -24,6 +24,7 @@ import {
   isChoiceSourceOf,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
+import { hasFacedownRunnerResource, holdsEmptyWindows } from "../window-hold";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import {
   rollDeterministicDie,
@@ -82,7 +83,11 @@ export function createCardRuntimeResolvers(
     )
       return false;
     const candidates = postMeatDamageHiddenResourceCandidates(state);
-    if (candidates.length === 0) return false;
+    if (
+      candidates.length === 0 &&
+      !(holdsEmptyWindows(state, "runner") && hasFacedownRunnerResource(state))
+    )
+      return false;
     state.pendingChoice = {
       choiceId: `hidden_resource_post_meat_damage_${state.stateVersion + 1}`,
       side: "runner",

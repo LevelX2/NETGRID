@@ -1,3 +1,6 @@
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
+import { recordMarkerResult } from "./marker-result";
 import { discardRunAtGameEnd } from "../../mechanics/discard-run-at-game-end";
 import {
   deferResidualRunnerDamage,
@@ -173,14 +176,32 @@ export function damageResolutionId(
   return `damage.${state.stateVersion}.${source}${variant ? `.${variant}` : ""}`;
 }
 
-export function isCorpDamageSource(source: string): boolean {
+function isCorpDamageSource(event: ImminentEvent): boolean {
+  const source = stringPayload(event, "source");
+  if (source.startsWith("operation:")) {
+    const id = event.source.definitionId;
+    return event.controller === "corp" && id !== undefined &&
+      source === `operation:${id}` && CARD_DEFINITIONS_BY_ID[id]?.side === "corp";
+  }
+  if (source.startsWith("counter:")) {
+    const id = event.source.definitionId;
+    return (
+      event.controller === "corp" &&
+      event.source.kind === "game_rule" &&
+      id !== undefined &&
+      source === `counter:${id}` &&
+      CARD_DEFINITIONS_BY_ID[id]?.side === "corp" &&
+      !!cardImplementationForDefinitionId(id)?.runnerCounterEffects?.some(
+        effect => effect.runStart,
+      )
+    );
+  }
   return (
     source.includes("corp") ||
     source.startsWith("scored_agenda:") ||
     source.startsWith("trace:") ||
     source.startsWith("subroutine:") ||
     source.startsWith("ice:") ||
-    source.startsWith("operation:") ||
     source.startsWith("asset:")
   );
 }
@@ -272,6 +293,17 @@ export function isSide(value: unknown): value is Side {
   return value === "corp" || value === "runner";
 }
 
+/** The waiting caller owns the residual amount across protection and PDCA. */
+export function bindDamageWindowAmount(state: GameState, event: ImminentEvent) {
+  if (event.eventType !== "damage") return;
+  const marker = state.run?.startDamage;
+  if (marker && marker.damageId === event.payload.damageId)
+    marker.windowAmount = numberPayload(event, "amount");
+  const tag = state.pendingTagDamageReactions?.resolving;
+  if (tag && tag.damageId === event.payload.damageId)
+    tag.amount = numberPayload(event, "amount");
+}
+
 export function openPdcaDamageReplacementChoice(
   state: GameState,
   event: ImminentEvent,
@@ -285,12 +317,25 @@ export function openPdcaDamageReplacementChoice(
   )
     return false;
   const amount = numberPayload(event, "amount");
-  const source = stringPayload(event, "source");
-  if (amount <= 0 || !isCorpDamageSource(source)) return false;
+  if (amount <= 0 || !isCorpDamageSource(event)) return false;
   const sourceCardId = scoredPdcaAgendaIds(state)[0];
   if (!sourceCardId) return false;
   const definition = definitionFor(state, sourceCardId);
+  if (event.payload.markerOrdinal !== undefined && event.source.definitionId) {
+    (legalAction.resolvedEffects ??= []).push({
+      effectId: `pdca_pending:${event.eventId}`,
+      kind: "damage_pending",
+      reason: "pdca_marker_choice",
+      visibility: "public",
+      sourceDefinitionId: definition.id,
+      markerSourceDefinitionId: event.source.definitionId,
+      damageType: damageTypePayload(event),
+      amount,
+      side: "corp",
+    });
+  }
   state.imminentEvent = pdcaEventWithReturnContext(state, event);
+  bindDamageWindowAmount(state, event);
   state.pendingChoice = {
     choiceId: `damage_replacement_${state.stateVersion + 1}_${sourceCardId}`,
     side: "corp",
@@ -522,6 +567,31 @@ export function resolveAddTagImminentEvent(
   state.runner.tags += tagsAdded;
   recordPendingTagReceipt(state, String(event.payload.source), tagsAdded);
   recordRunnerReceivedTags(state, tagsAdded);
+  // A scored reaction may suspend this draw through another taxed draw.
+  // Book the actual receipt now, never from a later difference in tag totals.
+  const tax = state.pendingAddTagContinuation;
+  if (tagsAdded && state.pendingTagDamageReactions && tax?.kind === "runner_draw_tax") {
+    const draw = state.runnerDrawSequence;
+    if (!draw || draw.sequenceId !== tax.sequenceId || tax.receiptPublished ||
+        String(state.cardInstances[tax.sourceCardId]?.definitionId) !== event.payload.source)
+      throw Error("draw_tax_receipt_unbound");
+    draw.drawTaxTagsAdded += tagsAdded;
+    tax.receiptPublished = {
+      remainingDrawCount: draw.remainingDrawCount,
+      drawnCardIds: [...draw.drawnCardIds],
+      taxSources: [...draw.currentDrawTaxSourceIds],
+      tagsAdded: draw.drawTaxTagsAdded,
+    };
+    legalAction.payload = {
+      ...legalAction.payload,
+      sourceDefinitionId: definitionFor(state, tax.sourceCardId).id,
+      drawTaxDecision: "tag",
+      drawTaxSourceCount: draw.currentDrawTaxSourceIds.length,
+      drawTaxCreditsPaid: 0,
+      drawTaxTagsAdded: tagsAdded,
+      drawTaxTags: tagsAdded,
+    };
+  }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     tagsAdded,
@@ -540,8 +610,11 @@ export function recordPendingTagReceipt(
   if (
     !pending ||
     !(
+      ("runnerTagsBefore" in pending && pending.kind !== "runner_draw_tax" &&
+        pending.kind !== "successful_run_tag_toll") ||
       (pending.kind === "successful_run_tag_credit" && pending.tagSource === source) ||
-      (pending.kind === "successful_run_tag_toll" && String(pending.sourceDefinitionId) === source)
+      ((pending.kind === "successful_run_tag_toll" || pending.kind === "access_effect") &&
+        String(pending.sourceDefinitionId) === source)
     )
   )
     return;
@@ -572,6 +645,8 @@ export function resolveDamageImminentEvent(
         ? { ignoredRunDamage: numberPayload(event, "ignoredRunDamage") }
         : {}),
     };
+    if (deferred) summary.deferred = true;
+    recordMarkerResult(state, event, summary);
     recordDeferredDamageRepayment(state, event, summary);
     recordRunnerOwnDepartureDamageReceipt(state, event, summary);
     return summary;
@@ -588,6 +663,7 @@ export function resolveDamageImminentEvent(
         }
       : {}),
   });
+  recordMarkerResult(state, event, summary);
   recordDeferredDamageRepayment(state, event, summary);
   recordRunnerOwnDepartureDamageReceipt(state, event, summary);
   return summary;
@@ -638,13 +714,13 @@ export function resolvePdcaDamageReplacementChoice(
   if (event.eventType !== "damage" || event.affectedSide !== "runner")
     throw new Error("PDCA passt nicht zu diesem Event.");
   const amount = numberPayload(event, "amount");
-  if (amount <= 0 || !isCorpDamageSource(stringPayload(event, "source")))
+  if (amount <= 0 || !isCorpDamageSource(event))
     throw new Error("PDCA passt nicht zu diesem Damage-Event.");
   const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
-  const sourceId = readChoiceBindings(
-    choice.source,
-    "damage_replacement",
-  )?.sourceCardId;
+  const binding = readChoiceBindings(choice.source, "damage_replacement");
+  if (binding?.eventId !== event.eventId)
+    throw Error("pdca_event_unbound");
+  const sourceId = binding.sourceCardId;
   if (!sourceId || !scoredPdcaAgendaIds(state).includes(sourceId))
     throw new Error("Die PDCA-Quelle ist nicht mehr gescored.");
   const source = mustInstance(state.cardInstances, sourceId);
@@ -688,6 +764,25 @@ export function resolvePdcaDamageReplacementChoice(
     pdca: Math.max(0, Math.floor(source.counters?.pdca ?? 0)) + preventedAmount,
   };
   const remainingCounters = Math.max(0, Math.floor(source.counters.pdca ?? 0));
+  (legalAction.resolvedEffects ??= []).push({
+    effectId: `pdca:${event.eventId}`,
+    kind: "counter_change",
+    reason: "pdca_damage_replacement",
+    visibility: "public",
+    side: "corp",
+    sourceDefinitionId: source.definitionId,
+    cardDefinitionId: source.definitionId,
+    counterType: "pdca",
+    amount: preventedAmount,
+    remainingCounters,
+    counterMutation: publicCounterMutation({
+      operation: "add",
+      counterType: "pdca",
+      scope: { kind: "public_card", side: "corp", cardInstanceId: sourceId },
+      before: remainingCounters - preventedAmount,
+      after: remainingCounters,
+    }),
+  });
   delete state.pendingChoice;
   delete state.imminentEvent;
   const summary = resolveDamageImminentEvent(state, {
@@ -703,9 +798,6 @@ export function resolvePdcaDamageReplacementChoice(
     replacementOutcome:
       preventedAmount === amount ? "replaced" : "partially_replaced",
     preventedAmount,
-    addedCounterAmount: preventedAmount,
-    counterType: "pdca",
-    remainingCounters,
   };
   setDamagePayload(legalAction, summary);
   restorePdcaReturnContext(state, event);

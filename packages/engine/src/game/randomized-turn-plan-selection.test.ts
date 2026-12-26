@@ -32,6 +32,8 @@ describe("Engine-randomized TurnPlan selection", () => {
     expect(quoted.ok).toBe(true);
     expect(initial).toEqual(snapshot);
     if (!quoted.ok) return;
+    expect(quoted.quote).not.toHaveProperty("legalActions");
+    expect(quoted.quote.candidates).toEqual(expect.arrayContaining(candidates));
     const applied = applyRandomizedTurnPlanSelection(initial, {
       kind: "engine_randomized_turn_plan_selection",
       quote: quoted.quote,
@@ -87,6 +89,46 @@ describe("Engine-randomized TurnPlan selection", () => {
     expect(
       applied.event.privatePayload?.corp?.randomizedTurnPlanSelectionReceipt,
     ).toEqual(privateReceipt);
+  });
+
+  it("rejects unbound heads, duplicate actions and changed quotes before the draw", () => {
+    const state = corpActionState();
+    const snapshot = structuredClone(state);
+    const candidates = turnPlanCandidates(state);
+    const request = {
+      schemaVersion: ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION,
+      matchId: state.matchId,
+      side: state.activeSide,
+      stateVersion: state.stateVersion,
+      timingPoint: state.timingPoint,
+      opportunityKey: "opening-rush",
+      candidates,
+    };
+    const quoted = quoteRandomizedTurnPlanSelection(state, request);
+    if (!quoted.ok) throw Error(quoted.error.message);
+    for (const actionId of [candidates[1]!.actionId, "not-offered"]) {
+      expect(
+        quoteRandomizedTurnPlanSelection(state, {
+          ...request,
+          candidates: [{ ...candidates[0]!, actionId }, candidates[1]!],
+        }).ok,
+      ).toBe(false);
+    }
+    const altered = structuredClone(quoted.quote);
+    altered.candidates[0]!.weight++;
+    for (const quote of [
+      altered,
+      { ...quoted.quote, stateVersion: state.stateVersion - 1 },
+      { ...quoted.quote, legalActions: getLegalActions(state, "corp") },
+    ]) {
+      const result = applyRandomizedTurnPlanSelection(state, {
+        kind: "engine_randomized_turn_plan_selection",
+        quote,
+      });
+      expect(result.ok).toBe(false);
+      expect(result.state).toBe(state);
+    }
+    expect(state).toEqual(snapshot);
   });
 
   it("rejects an unsafe aggregate candidate weight", () => {

@@ -30,6 +30,7 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { ActiveServerGrid } from "../game-board/ActiveServerGrid";
+import { useBoardChoices } from "../game-board/useBoardChoices";
 import { LegalActionsPanel } from "./LegalActionsPanel";
 
 const noop = () => {};
@@ -114,6 +115,21 @@ describe("hand discard presentation", () => {
       }
     },
   );
+
+  it("binds discard shortcuts to offered answers even when a passive view displays the question", () => {
+    const view = buildMatchPlayerOffer(getPlayerView(exchangeDiscard(), "corp"));
+    function Hand({ board }: { board: PlayerView }) {
+      const { discardOptionForCard, activeDiscardChoice } = useBoardChoices(board, "offer");
+      const count = board.own.gripOrHq.filter(card => discardOptionForCard(card)).length;
+      return <span>{activeDiscardChoice ? count : 0}</span>;
+    }
+    expect(renderToStaticMarkup(<Hand board={view} />)).toBe(
+      `<span>${view.own.gripOrHq.length}</span>`,
+    );
+    const passive = { ...view, legalActions: [] };
+    expect(passive.pendingChoice).toBeDefined();
+    expect(renderToStaticMarkup(<Hand board={passive} />)).toBe("<span>0</span>");
+  });
 
   it("offers the existing Trash shortcut on every HQ card", () => {
     const view = buildMatchPlayerOffer(

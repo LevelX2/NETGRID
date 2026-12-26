@@ -117,10 +117,7 @@ import {
 } from "../../plans/corp-protection-allocation";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
-import {
-  readCorpPublicOffServerAccessThreat,
-  readKnownCorpCentralAgendaThreat,
-} from "./corp-central-defense-facts-adapter";
+import { readCorpTerminalEntrances } from "./corp-central-defense-facts-adapter";
 import { assessGlobalDefenseEntrance } from "./corp-defense-domain-signals";
 import {
   strongerFundedTerminalEntry,
@@ -728,6 +725,7 @@ function bindDefenseCandidates(
       signal.phase === "resolve_breaker_counter" ||
       signal.phase === "resolve_subroutine_mode" ||
       signal.phase === "resolve_paid_break_countertrace" ||
+      signal.phase === "resolve_marker_order" ||
       signal.phase === "resolve_aardvark_interception" ||
       signal.phase === "resolve_runner_bad_publicity" ||
       signal.phase === "resolve_ice_protection_or_recovery" ||
@@ -2363,28 +2361,7 @@ function strongerTerminalEntryProtection(
     return undefined;
 
   const primaryEntry = primary.projection.targetServerId;
-  const accessServers = new Set([
-    primaryEntry,
-    ...(readCorpPublicOffServerAccessThreat(input, primaryEntry)
-      ?.accessServerIds ?? []),
-  ]);
-  const terminalDestinations = [...accessServers].filter(
-    (serverId) =>
-      (serverId === "hq" || serverId === "rd") &&
-      readKnownCorpCentralAgendaThreat({ input, serverId })?.threat ===
-        "terminal",
-  );
-  if (terminalDestinations.length !== 1) return undefined;
-  const accessServer = terminalDestinations[0]!;
-  const entries = input.playerView.servers.filter(
-    (server) =>
-      !server.statuses?.some((status) => status.kind === "run_prohibited") &&
-      (server.id === accessServer ||
-        readCorpPublicOffServerAccessThreat(
-          input,
-          server.id,
-        )?.accessServerIds.includes(accessServer) === true),
-  );
+  const entries = readCorpTerminalEntrances(input, primaryEntry);
   if (entries.length < 2) return undefined;
 
   const protection = new Map<string, TerminalEntryProtection>();

@@ -1,3 +1,4 @@
+import type { CorpDecisionObservation } from "../plans/corp-decision-observation";
 import type { CorpTurnForecast } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { compareIceFollowUp, type LastClickPrice } from "./corp-ice-follow-up";
@@ -27,6 +28,7 @@ export function createIceDestinationTrace() {
   let pending:
     | {
         row: IceDestinationRecord;
+        observation?: CorpDecisionObservation;
         match: string;
         turn: number | undefined;
         expected: NonNullable<ReturnType<IceDestinationTrial["expected"]>>;
@@ -76,12 +78,15 @@ export function createIceDestinationTrace() {
       direct: boolean,
       trial?: IceDestinationTrial,
       result?: IceDestinationResult,
+      observation?: CorpDecisionObservation,
     ) {
       const index = input.actionNumber,
         version = input.playerView.stateVersion;
       if (pending) {
         const { row } = pending;
         const next = fresh(input);
+        if (pending.observation)
+          pending.observation.iceFollowUpAction = next?.actionId ?? null;
         pending = undefined;
         row.execution =
           direct && next?.actionId === action.actionId
@@ -100,6 +105,10 @@ export function createIceDestinationTrace() {
       if (result.status === "open") return;
       const expected = trial.expected();
       if (!expected) throw Error("corp_ice_destination:missing_continuation");
+      if (observation)
+        observation.plannedFollowUps = [
+          { source: expected.source, server: expected.server },
+        ];
       if (!direct || expected.first !== action.actionId) {
         row.execution = "other_plan";
         return;
@@ -108,6 +117,7 @@ export function createIceDestinationTrace() {
       row.execution = "first_only";
       pending = {
         row,
+        ...(observation ? { observation } : {}),
         match: input.matchId,
         turn: input.playerView.turnSerial,
         expected,

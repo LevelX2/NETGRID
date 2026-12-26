@@ -147,6 +147,7 @@ function describeWindow(risk: CorpAgendaWindowRisk, notes: AgendaRiskNotes) {
         exposure: risk.conditionalPointExposure,
         terminal: risk.terminalAccessPossible,
         rez: risk.jointRezCredits,
+        access: notes.access?.get(risk) ?? null,
       }
     : {
         version: risk.stateVersion,
@@ -239,8 +240,19 @@ export function compareCorpAgendaInstallWindow(
       continuation.creditsRequiredBeforeNextCorpTurn +
       conditionalPostScoreCredits;
   }
-  const before = decisionDerivedValue(input, waitWindowRiskKey, () =>
-    assessCorpAgendaWindowRisk(input, 0, undefined, observation?.notes),
+  if (observation) observation.notes.access ??= new WeakMap();
+  // A later pass may carry a different observer. Bind the private
+  // receipt to the cached evaluation, never reconstruct a missing path.
+  const { risk: before, receipt } = decisionDerivedValue(
+    input,
+    waitWindowRiskKey,
+    () => {
+      const risk = assessCorpAgendaWindowRisk(input, 0, undefined, observation?.notes);
+      return {
+        risk,
+        receipt: observation ? describeWindow(risk, observation.notes) : undefined,
+      };
+    },
   );
   const after = projectedRunnerWindowRisk(
     input,
@@ -256,7 +268,7 @@ export function compareCorpAgendaInstallWindow(
       action: binding.actionId,
       project: observation.project,
       reserve: reservedScoreCredits,
-      wait: describeWindow(before, observation.notes),
+      wait: receipt ?? describeWindow(before, observation.notes),
       install: describeWindow(after, observation.notes),
     });
   if (before.knowledge !== "known") return unknown(`hq_wait:${before.reason}`);

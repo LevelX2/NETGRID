@@ -484,7 +484,7 @@ describe("Corp strategic offer comparison before commitment", () => {
         });
         const choice = input.playerView.pendingChoice!;
         expect(choice.source.startsWith("pre_access.top_rd_reorder:")).toBe(true);
-        const decision = chooseAiAction(input, simulationEngineRuntimeOptions(stateBefore));
+        const decision = chooseAiAction(input, simulationEngineRuntimeOptions(stateBefore, "corp"));
         const legalAction = input.legalActions.find(a => a.actionId === decision.actionId)!;
         expect(legalAction).toMatchObject({
           type: "resolve_choice", side: "runner", expiresAtStateVersion: 42,

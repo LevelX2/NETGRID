@@ -1,10 +1,6 @@
-import {
-  applyAction,
-  getLegalActions,
-  type CorpTurnOption,
-} from "@netgrid/engine";
-import type { AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
-import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import type { CorpTurnOption } from "@netgrid/engine";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { visibleSourceDefinitionsByInstanceId } from "../runtime/visible-source-definitions";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
@@ -27,7 +23,6 @@ import {
 import { reviewIceLayer, centralCover } from "../corp/defense/ice-layer-review";
 import type { CorpPlanDomain } from "../plans/corp-tactical-plan-contracts";
 import type { PlanCheck } from "../plans/corp-position-search";
-import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 
 function exact(
   actions: readonly LegalAction[],
@@ -38,69 +33,12 @@ function exact(
   return hits[0]!;
 }
 
-function project(state: GameState, actionId: string) {
-  const result = applyAction(state, {
-    matchId: state.matchId,
-    side: "corp",
-    clientKnownStateVersion: state.stateVersion,
-    actionId,
-  }, { publicEventsMode: "latest" });
-  if (
-    !result.ok ||
-    result.state.timingPoint !== "corp_action.main" ||
-    result.state.winner !== null ||
-    result.state.randomCounter !== state.randomCounter
-  )
-    throw Error("corp_projection:invalid_prefix");
-  return result.state;
-}
-
-// Only a known prefix certified by the native forecast may be projected.
-// The authoritative state stays with the simulator or the server.
-export function projectedCorpInput(
-  state: GameState,
-  current: AiDecisionInput,
-  deck: AiDeckStrategyDeckSnapshot,
-  head: string,
-  path: Parameters<PlanCheck>[1],
-) {
-  let after = project(state, head);
-  for (const step of path)
-    after = project(
-      after,
-      exact(getLegalActions(after, "corp"), step).actionId,
-    );
-  const input = buildAiDecisionInput(after, "corp", {
-    actionNumber: current.actionNumber + path.length + 1,
-    decisionId: current.decisionId + ":projected:" + after.stateVersion,
-    profileId: current.profileId,
-    difficulty: current.difficulty,
-    ownDeckSnapshot: deck,
-  });
-  return input;
-}
-
-export function projectedPlanCheck(
-  state: GameState,
-  current: AiDecisionInput,
-  deck: AiDeckStrategyDeckSnapshot,
-  defenseVariants: boolean,
-  contestedDiscount?: number,
-): PlanCheck {
-  return projectedPlanReview(
-    current,
-    (head, path) => projectedCorpInput(state, current, deck, head, path),
-    defenseVariants,
-    contestedDiscount,
-  );
-}
-
 export function projectedPlanReview(
   current: AiDecisionInput,
   position: (
     head: string,
     path: Parameters<PlanCheck>[1],
-  ) => ReturnType<typeof projectedCorpInput>,
+  ) => AiDecisionInputWithDeckCapabilities,
   defenseVariants: boolean,
   contestedDiscount?: number,
 ): PlanCheck {

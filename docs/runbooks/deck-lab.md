@@ -90,6 +90,23 @@ bleiben erhalten. Beide ID-Fassungen stehen im refresh-Nachweis. Begonnene
 Legacy-Pläne und ihre Originalnachspiele werden dadurch nicht migriert;
 ihre gesonderte Messsperre bleibt bestehen.
 
+Eine inzwischen geänderte Standarddeckliste ist eine Eingabeabweichung,
+keine reine Buildaktualisierung. Alte Liste, Version, Hash und Seeds erhalten;
+die gebundene Reihe nicht durch die neue Listenfassung ersetzen. Bei der
+Vorratsplanung auch nachweislich betroffene, noch wartende Reihen abziehen,
+deren Startprüfung erst später an die Reihe kommt. Ihr formaler Status
+`queued` beweist bei bekanntem `lab_refresh_inputs_changed` keinen
+ausführbaren Vorrat. Einen solchen Planvergleich ohne Spielstarts ausführen
+und betroffene IDs sowie alte/neue Deckversion im Betreuungsbericht festhalten.
+
+Für den 0-Start-Abgleich historisch gebundener Fehlstarteingaben den
+ursprünglichen Plan-Generator verwenden und dessen Commit/Quellhash
+festhalten. Später ergänzte Konfigurationsfelder wie `replayPolicy` können
+sonst bereits den InputHash ändern, obwohl Decks und Seeds gleich sind.
+Originale Eingaben nicht still umschreiben und neue Felder nicht aus einem
+aktuellen Generatorergebnis löschen, um einen alten Hash zu erzwingen.
+Die private Prüfhilfe und ihre Generatorbindung mit dem Auftrag bereitstellen.
+
 ### Windows und Wiederanlauf
 
 Beim ersten echten Start im primären Windows-Checkout sorgt `resumeAtLogon` standardmäßig für die Benutzeraufgabe **NETGRID - Decklabor**. Die Aufgabe ruft nach der Windows-Anmeldung `drain` aus diesem Checkout auf. Sie läuft unter dem angemeldeten Benutzer ohne gespeichertes Passwort und endet bei leerer Warteschlange. Eine fremde oder abweichende Aufgabe wird nicht überschrieben. Vorab lässt sich die Einrichtung mit [install-logon.ps1](../../scripts/deck-lab/install-logon.ps1) und `-Ensure -WhatIf` prüfen. Bei blockierter Registrierung den konkreten Fehler mit dem Skript prüfen. In einem temporären Worktree oder mit explizitem `"resumeAtLogon": false` bleibt die Einrichtung aus. Eine vorhandene Aufgabe bleibt bestehen.
@@ -189,7 +206,7 @@ keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
    Den Auftrag an genau diesen GitHub-Commit samt Build binden. Private
    Berichte, Datenbanken, Spielprotokolle, Seeds, Trainings-/Analysedaten und
    Zugangsdaten gehören nicht in diesen Code-Push. Benötigte Fehlstartdaten
-   separat im privaten Netgrid-Space bereitstellen. Bei fehlgeschlagenem
+   separat als [private Textanlagen](#private-textanlagen-für-dot) bereitstellen. Bei fehlgeschlagenem
    Push, unklarem Upstream oder abweichendem Commit die Übergabe blockiert
    melden; keinen neuen Auftrag als BEREIT einreihen und die fehlende
    GitHub-Codebasis nicht durch einen Patchanhang ersetzen.
@@ -309,6 +326,29 @@ Freigabe sind dort nur statische Analyse und Quellen-/Importprüfung mit
 null Spielstarts zulässig. Die täglich freigegebenen neuen Nummernblöcke
 bleiben davon unabhängig. Die Sperre steht auch auf allen drei privaten
 Auftragsseiten und im gespeicherten Betreuungsauftrag.
+
+### Private Textanlagen für Dot
+
+Dot kann gewöhnliche ZIP-Dateien über den Seitenzugriff nicht auslesen.
+Jede benötigte Datei einzeln als UTF-8-Quelltext auf der privaten Auftragsseite
+im Space Netgrid verlinken. Für den Transport bei Bedarf `.txt` anhängen.
+Originalbytes und Zeilenenden erhalten. Zu jedem Link den ursprünglichen
+relativen Pfad, die Bytezahl und SHA-256 angeben.
+
+- Für Laborfälle `Originale.json`, `Labor-Paket-Pruefung.mts`,
+  `Generator-Bindung.json` und die darin genannten Generatorquellen mitgeben.
+- Für gemischte Zufallstests die Originalbefunde je Nummer sowie Manifest,
+  Nummern- und Quellenbindung, Test, Deckkatalog und Ergebnisübersicht je
+  Tagesblock getrennt bereitstellen.
+
+Vor **BEREIT** jede Dateireferenz über `read_page_reference` als Quelltext
+vollständig lesen. Bei mehrseitigen Antworten alle Cursor verfolgen.
+Die Summe der gelesenen UTF-8-Bytes, die Dateigröße und SHA-256 mit dem
+lokalen Original vergleichen. Links und Status auf Seite und Liste zurücklesen.
+Uploadbestätigung und Link allein belegen die Lesbarkeit nicht.
+Fehlende oder unlesbare Anlagen auf derselben Seite nachreichen. Nur eine
+dadurch behobene Anlagensperre aufheben. Die Korrektur erlaubt keine weiteren
+Spielstarts und ändert weder bestehende Nachspielsperren noch die Abnahme.
 
 ### Quellenzugriff für Dot
 

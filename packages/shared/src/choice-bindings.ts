@@ -470,6 +470,7 @@ const CHOICE_BINDING_LAYOUTS = {
     payment: installPayment,
     valuPak: flag("valu_pak"),
   },
+  "corp_run_start.marker_order": { runId: positiveInteger },
   "runner_run_start.order": { runId: positiveInteger },
   "runner_start.delayed_install": sourceCardAndVersion,
   "runner_start.order": versionOnly,

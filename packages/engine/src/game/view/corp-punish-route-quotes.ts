@@ -43,6 +43,7 @@ import {
   cardImplementationTagPreventionSourceForCandidate,
 } from "../damage/prevention-sources";
 import { getLegalActions } from "../legal-actions";
+import { concealedReferenceProjection } from "./concealed-references";
 import {
   fixedPlayCostCredits,
   playCostForDefinition,
@@ -188,7 +189,9 @@ export function quoteCorpPunishRoute(
     };
   }
   if (currentHeadAction) {
-    head.quote.currentLegalAction = structuredClone(currentHeadAction);
+    head.quote.currentLegalAction = structuredClone(
+      concealedReferenceProjection(state, "corp")(currentHeadAction),
+    );
   }
 
   const traceTagResponse =

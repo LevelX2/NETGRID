@@ -95,8 +95,7 @@ function isReplayRandomizedTurnPlanSelectionCommand(
     typeof quote.timingPoint === "string" &&
     typeof quote.opportunityKey === "string" &&
     typeof quote.candidateFingerprint === "string" &&
-    Array.isArray(quote.candidates) &&
-    Array.isArray(quote.legalActions)
+    Array.isArray(quote.candidates)
   );
 }
 

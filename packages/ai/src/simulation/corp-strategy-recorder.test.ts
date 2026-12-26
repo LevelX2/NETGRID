@@ -762,7 +762,7 @@ describe("private strategic Corp observation", () => {
       });
       const probe: CorpAgendaProbe = { strategy: {} };
       const decision = chooseAiAction(input, {
-        ...simulationEngineRuntimeOptions(state),
+        ...simulationEngineRuntimeOptions(state, "corp"),
         corpAgendaProbe: probe,
       });
       const action = input.legalActions.find(
@@ -982,7 +982,7 @@ describe("private strategic Corp observation", () => {
       });
       const probe: CorpAgendaProbe = { strategy: {} };
       const decision = chooseAiAction(input, {
-        ...simulationEngineRuntimeOptions(next),
+        ...simulationEngineRuntimeOptions(next, "corp"),
         corpAgendaProbe: probe,
       });
       expect(decision.selectionKind).toBe("direct");

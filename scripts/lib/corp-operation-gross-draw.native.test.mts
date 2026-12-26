@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { buildAiDecisionInputDto } from "../../packages/ai/src/input-dto.ts";
+import { appliedCosts } from "./corp-decision-control.mts";
 
 import {
   applyAction,
@@ -17,7 +19,6 @@ import {
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts";
 import {
   DEMO_DECKS,
-  type AiDecisionInput,
   type GameState,
   type LegalAction,
 } from "../../packages/shared/src/index.ts";
@@ -114,7 +115,7 @@ function origin(withReplacement: boolean) {
 
 function observe(s: GameState, type: LegalAction["type"], source?: string) {
   const playerView = getPlayerView(s, "corp");
-  const input: AiDecisionInput = {
+  const input = buildAiDecisionInputDto({
     side: "corp",
     playerView,
     legalActions: playerView.legalActions,
@@ -125,7 +126,8 @@ function observe(s: GameState, type: LegalAction["type"], source?: string) {
     difficulty: "normal",
     profileId: "native-gross-draw",
     seed: s.seed,
-  };
+  });
+  assert(!("seed" in input));
   const action = offer(s, type, source);
   const binding = { version: s.stateVersion, action };
   const forecast = createCorpTurnForecast(s, true);
@@ -263,6 +265,21 @@ test("one-click controls distinguish basic credit, hidden draw and positive-cost
   assert.equal(accounts.facts.effects.netCreditsAfterKnownAction, 4);
   const paid = step(state, accounts.action);
   assert.equal(paid.corp.credits - state.corp.credits, 4);
+  const receipt = appliedCosts(state, paid, accounts.action);
+  assert.equal(receipt.journal.credits, 5);
+  assert.equal(receipt.journal.clicks, 1);
+  assert.deepEqual(receipt.offered, receipt.journal);
+  assert.equal(receipt.rez, null);
+  assert.equal(receipt.before.credits, 8);
+  assert.equal(receipt.after.credits, 12);
+  assert.throws(
+    () =>
+      appliedCosts(state, paid, {
+        ...accounts.action,
+        costs: [{ clicks: 1, credits: 4 }],
+      }),
+    /applied_cost_binding/,
+  );
   verifyReplay(state, paid);
 
   const withFirm = origin(true).states[0]!;

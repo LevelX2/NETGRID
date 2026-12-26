@@ -5,6 +5,7 @@ import { resolve, join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import {
   simulateAiGame,
+  maestroPlanCompetition,
   evaluateDeterministicCorpStrategy,
   compareCorpFirstClick,
   explainCorpDecisions,
@@ -15,6 +16,11 @@ import {
 } from "../packages/ai/src/simulation";
 import { G2_REFERENCE, type G2Start } from "./corp-g2-native.mts";
 import { prepare, maxActions, hash } from "./corp-paired-decks.mts";
+import {
+  compareDecisionControls,
+  decisionControl,
+  recordCommand,
+} from "./lib/corp-decision-control.mts";
 import { renderCorpDecisions } from "./lib/corp-decision-markdown.mjs";
 import { reviewHand } from "./lib/corp-hand-review.mts";
 import { reviewDevelopment } from "./lib/corp-development-review.mts";
@@ -89,10 +95,12 @@ assert(
   "corp_report:invalid_development_discount",
 );
 const standard = args.at(-1) === "--standard";
+const maestro = args.at(-1) === "--maestro";
+const plannerReport = standard || maestro;
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
   fundedInstallations || args.at(-1) === "--funding-purposes";
-if (standard || fundingPurposes || firstClick || orderTrial) args.pop();
+if (plannerReport || fundingPurposes || firstClick || orderTrial) args.pop();
 const [file, limit] = args;
 assert(
   file &&
@@ -102,18 +110,18 @@ assert(
         (i) => i === undefined,
       )) &&
     (agendaAt === undefined ||
-      (!standard &&
+      (!plannerReport &&
         !fundingPurposes &&
         measuredAt === undefined &&
         linearAt === undefined)) &&
-    (measuredAt === undefined || (!standard && !fundingPurposes)) &&
+    (measuredAt === undefined || (!plannerReport && !fundingPurposes)) &&
     (linearAt === undefined ||
-      (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | hq-opening --plan-competition | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition [--central-defense] [--early-fort] [--development-discount 0..100 [--hq-hold [--contested-install]]] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+      (!plannerReport && !fundingPurposes && measuredAt === undefined)),
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | hq-opening --plan-competition | dev01 (--standard or --maestro or --first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --maestro | --first-click | --draw-funding | --ice-destination | --plan-competition [--central-defense] [--early-fort] [--development-discount 0..100 [--hq-hold [--contested-install]]] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 async function readSource(path: string) {
   if (
-    ((firstClick || orderTrial) && path === "dev01") ||
+    ((plannerReport || firstClick || orderTrial) && path === "dev01") ||
     (orderTrial === "plan_competition" && path === "hq-opening")
   ) {
     const { start } = await import("./corp-linear-full-dev01.mts");
@@ -333,6 +341,7 @@ function run(
   const batches: CorpStrategyBatch[] = [];
   const inputs: string[] = [];
   const commands: string[] = [];
+  const receipts: ReturnType<typeof recordCommand>[] = [];
   const hqTracking = hqHold ? observeHqTurns() : undefined;
   const played: {
     index: number;
@@ -343,11 +352,9 @@ function run(
     clicks: number;
   }[] = [];
   let target: CorpStrategicInput | undefined;
-  const ordinary = standard || !!orderTrial;
+  const ordinary = plannerReport || !!orderTrial;
   const experiment: CorpStrategyExperiment | undefined = ordinary
-    ? explain && standard
-      ? { mode: "observe", explainDecisions: true }
-      : undefined
+    ? undefined
     : {
         ...G2_REFERENCE,
         ...(firstClick ? { firstClick: true as const } : {}),
@@ -386,6 +393,7 @@ function run(
           return evaluateDeterministicCorpStrategy(input);
         },
       };
+  const began = performance.now();
   const game = simulateAiGame({
     replayPolicy: "always",
     seed: start.seed,
@@ -398,6 +406,8 @@ function run(
     corpDifficulty: "hard",
     deckSnapshots,
     corpStrategyCapture: (b) => batches.push(b),
+    ...(plannerReport && explain ? { corpDecisionDetails: true } : {}),
+    ...(maestro ? { corpOrderTrial: maestroPlanCompetition } : {}),
     ...(experiment ? { corpStrategyExperiment: experiment } : {}),
     ...(orderTrial && explain
       ? {
@@ -455,6 +465,7 @@ function run(
         });
       }
       hqTracking?.follow(d);
+      if (plannerReport) receipts.push(recordCommand(d));
       commands.push(
         hash([
           d.application.kind,
@@ -464,12 +475,14 @@ function run(
       );
     },
   });
+  const simulationMs = performance.now() - began;
   assert(
     game.replayOk && game.errors.length === 0 && batches.length === 1,
     "corp_report:unconfirmed",
   );
   const batch = batches[0]!;
   assert.equal(commands.length, game.actions, "corp_report:action_count");
+  const audit = plannerReport ? decisionControl(batch, receipts) : undefined;
   const control = hash([
     commands,
     game.actionSequence.map((s) => s.stateHashAfter),
@@ -477,6 +490,7 @@ function run(
     inputs,
     batch.positionReviews,
     batch.study.agendaWindows,
+    ...(audit ? [audit] : []),
     ...(standard
       ? []
       : [batch.windows.map((w) => w.domain?.search.strategicChoice)]),
@@ -505,6 +519,8 @@ function run(
     );
   return {
     control,
+    audit,
+    simulationMs,
     game,
     batch,
     commands,
@@ -529,6 +545,8 @@ const {
   game,
   batch,
   control,
+  audit,
+  simulationMs,
   commands,
   played,
   hqTracking,
@@ -545,6 +563,10 @@ const {
   linearAt !== undefined,
   agendaAt,
 );
+if (plannerReport) {
+  assert(baseline.audit && audit, "corp_report:missing_control");
+  compareDecisionControls(baseline.audit, audit);
+}
 if (!orderTrial)
   assert.equal(control, baseline.control, "corp_report:decision_drift");
 const windows = orderTrial ? [] : explainCorpDecisions(batch);
@@ -569,7 +591,13 @@ if (standard)
 for (const w of windows) {
   const d = w.decision;
   if (!d?.evaluated) continue;
-  if (firstClick) {
+  if (maestro) {
+    // The explainer verifies original slots, prices, selection and execution.
+    assert(
+      d.competition?.rows && !w.observation.scoring,
+      "corp_report:maestro_binding",
+    );
+  } else if (firstClick) {
     const result = d.firstClick;
     assert(
       result &&
@@ -1065,6 +1093,29 @@ const version = execFileSync("git", ["rev-parse", "HEAD"], {
 const report = {
   schema: "corp-private-comparison-v1",
   standard,
+  ...(maestro ? { maestro: maestroPlanCompetition } : {}),
+  ...(audit
+    ? {
+        audit,
+        limit: actions,
+        matchId: game.matchId,
+        result: {
+          winner: game.winner,
+          reason: game.gameEndReason,
+          points: game.finalAgendaPoints,
+          turns: game.turns,
+        },
+        decks: {
+          corp: deckSnapshots.corp.deckHash,
+          runner: deckSnapshots.runner.deckHash,
+        },
+        simulationMs: {
+          baseline: baseline.simulationMs,
+          details: simulationMs,
+        },
+        replay: { baseline: baseline.game.replayOk, details: game.replayOk },
+      }
+    : {}),
   ...(handAt === undefined ? {} : { hand: handReview() }),
   ...(developmentAt === undefined ? {} : { development: developmentReview() }),
   start: start.id,
@@ -1395,13 +1446,15 @@ if (orderTrial) {
         ? "Corp-Linear-"
         : measured
           ? "Corp-Teilwahl-"
-          : standard
-            ? "Corp-Standardwahl-"
-            : fundedInstallations
-              ? "Corp-Einbaufolgen-"
-              : fundingPurposes
-                ? "Corp-Geldauftraege-"
-                : "Corp-Planvergleich-",
+          : maestro
+            ? "Corp-Maestro-"
+            : standard
+              ? "Corp-Standardwahl-"
+              : fundedInstallations
+                ? "Corp-Einbaufolgen-"
+                : fundingPurposes
+                  ? "Corp-Geldauftraege-"
+                  : "Corp-Planvergleich-",
     ),
   );
   writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(report), {

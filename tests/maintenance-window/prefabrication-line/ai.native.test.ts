@@ -305,7 +305,7 @@ it("keeps the resident score executor during an affordable nonterminal native ad
   f.state.corpBonusAgendaPoints = 6;
   const before = nativeInput(f.state, "corp");
   const first = chooseAiAction(before, {
-    ...simulationEngineRuntimeOptions(f.state),
+    ...simulationEngineRuntimeOptions(f.state, "corp"),
     persistTacticalPlanMemory: true,
   });
   const advance = before.legalActions.find(
@@ -322,7 +322,7 @@ it("keeps the resident score executor during an affordable nonterminal native ad
       .selectable,
   ).not.toBe(false);
   const decision = chooseAiAction(input, {
-    ...simulationEngineRuntimeOptions(state),
+    ...simulationEngineRuntimeOptions(state, "corp"),
     persistTacticalPlanMemory: true,
   });
   const action = input.legalActions.find(

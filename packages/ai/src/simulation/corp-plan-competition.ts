@@ -329,6 +329,29 @@ export function compareFinalAgendaPlans(
   return { ...rankCorpPlans(rows, reference), reserve };
 }
 
+// An unseen draw keeps its original slot without a synthetic price.
+export function planPriceSlots(
+  options: CorpStrategicInput["alternatives"],
+  reference: number,
+) {
+  const hidden = options.flatMap(({ outlook, forecast }, i) =>
+    outlook?.stop === "information_boundary" &&
+    !outlook.steps.length &&
+    forecast.steps[0]!.use === "draw_card"
+      ? [i]
+      : [],
+  );
+  const slots = options.flatMap((_, i) => (hidden.includes(i) ? [] : [i]));
+  const boundary = options.some((o) => o.outlook?.limited)
+    ? "limited"
+    : hidden.includes(reference)
+      ? "open_reference"
+      : slots.length < 2
+        ? "single_known"
+        : null;
+  return { hidden, slots, boundary };
+}
+
 // Reuse the engine projections already visited by the bounded portfolio
 // search. No extra starts, speculative command or future binding escape.
 export function preparePlanCompetition(
@@ -396,26 +419,12 @@ export function preparePlanCompetition(
         return { receipt: { basis: "turn", ...open("restricted_credits") } };
       // An unknown first draw gets no synthetic price. It must not
       // veto the comparison of two known plans, or lose as incumbent.
-      const hidden = outlooks.flatMap((o, i) =>
-        o.stop === "information_boundary" &&
-        !o.steps.length &&
-        facts.alternatives[i]!.forecast.steps[0]!.use === "draw_card"
-          ? [i]
-          : [],
+      const { hidden, slots, boundary } = planPriceSlots(
+        facts.alternatives,
+        reference,
       );
-      const slots = entries.flatMap((_, i) => (hidden.includes(i) ? [] : [i]));
-      if (outlooks.some((o) => o.limited))
-        return { receipt: { basis: "turn", hidden, ...open("limited") } };
-      if (hidden.includes(reference) || slots.length < 2)
-        return {
-          receipt: {
-            basis: "turn",
-            hidden,
-            ...open(
-              hidden.includes(reference) ? "open_reference" : "single_known",
-            ),
-          },
-        };
+      if (boundary)
+        return { receipt: { basis: "turn", hidden, ...open(boundary) } };
       // Only the planner can attest that removing the agenda discharges
       // the sole generic HQ obligation. A site name alone cannot do so.
       if (transfer && (!earlyFort || !windows))
@@ -630,6 +639,7 @@ export function createPlanExecutionTrace() {
       action: LegalAction,
       direct: boolean,
       choice?: ReturnType<typeof compareCorpStrategies>["receipt"],
+      observation?: import("../plans/corp-decision-observation").CorpDecisionObservation,
     ) {
       const index = input.actionNumber;
       const view = input.playerView;
@@ -672,6 +682,11 @@ export function createPlanExecutionTrace() {
       )
         throw Error("corp_competition:execution");
       const path = positionContinuation(outlook);
+      if (observation)
+        observation.plannedFollowUps = path.map(({ source, server }) => ({
+          source,
+          server,
+        }));
       const row: PlanExecution = {
         index,
         expectedSteps: path.length + 1,

@@ -68,7 +68,7 @@ function picker(
   let selection: IceCounterRepairSelectionState | null = null;
   const options = {
     view,
-    matchId,
+    offerKey: matchId,
     locale,
     disabled: false,
     onBegin: vi.fn(),
@@ -365,9 +365,13 @@ it("keeps source copies separate, supports a single eligible ICE and discards st
   choice.current.submit();
   expect(choice.options.onAction).not.toHaveBeenCalled();
   choice.options.disabled = false;
-  choice.options.matchId = "another-match";
+  choice.options.offerKey = "same-state-version-after-undo";
   expect(choice.current.active).toBe(false);
-  choice.options.matchId = f.state.matchId;
+  choice.current.submit();
+  expect(choice.options.onAction).not.toHaveBeenCalled();
+  choice.options.offerKey = "another-match";
+  expect(choice.current.active).toBe(false);
+  choice.options.offerKey = f.state.matchId;
   choice.options.view = { ...view, stateVersion: view.stateVersion + 1 };
   expect(choice.current.active).toBe(false);
   choice.current.submit();

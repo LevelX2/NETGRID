@@ -169,7 +169,12 @@ it("opens and resolves both independent prevention windows in printed order", ()
   const f = position({ brainPrevention: true, meatPrevention: true });
   const { before, next } = trashByCorp(f.state, f.source);
   expect(next.imminentEvent?.payload.damageType).toBe("core");
-  const meat = settleNormalPrevention(next, true);
+  expect(next.pendingRunnerOwnDepartureDamage).toMatchObject([
+    { sourceCardId: f.source, nextPacket: 1 },
+  ]);
+  const meat = settleNormalPrevention(JSON.parse(JSON.stringify(next)), true);
+  expect(meat.pendingRunnerOwnDepartureDamage).toBeUndefined();
+  expect(meat.imminentEvent?.source).toMatchObject({ instanceId: f.source });
   expect(meat.imminentEvent?.payload.damageType).toBe("meat");
   expect(next.imminentEvent?.eventId).toBe(`imminent_damage_${next.stateVersion}`);
   expect(meat.imminentEvent?.eventId).toBe(`imminent_damage_${meat.stateVersion}`);

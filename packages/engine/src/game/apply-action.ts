@@ -1,3 +1,4 @@
+import { damageExecutionBindingError } from "./damage/damage-execution-binding";
 import { concealedReferenceProjection } from "./view/concealed-references";
 import { settleActingSide } from "../mechanics/acting-side";
 import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
@@ -136,7 +137,7 @@ export function configureApplyActionCoreHost(
               host,
               next,
               projectedAction,
-              submission,
+              confirmedPlayerAction(submission),
               true,
             );
           const project = () =>
@@ -297,6 +298,12 @@ function performLegalActionTransition(
   beginRunnerDepartureJournal(next);
   if (!quoteOnly) beginTrashedProgramReserveJournal(next);
   try {
+    // A missing choice must not turn a suspended return into a main action.
+    if (legalAction.type !== "resolve_choice" &&
+        (next.run?.startDamage || next.pendingFirstDamageRewards || next.pendingTagDamageReactions || next.executionStack)) {
+      const error = damageExecutionBindingError(next);
+      if (error) throw Error(error);
+    }
     if (legalAction.type === "set_hosted_credit_reservation") {
       host.actions.performAction(next, legalAction, playerAction);
     } else {
@@ -409,6 +416,31 @@ function performLegalActionTransition(
   }
 }
 
+/** Keep the accepted selection, the replay command and the actor's receipt
+ * independent of mutable input. Called only after offer and choice binding. */
+function confirmedPlayerAction(input: PlayerAction): PlayerAction {
+  const command: PlayerAction = {
+    matchId: input.matchId,
+    side: input.side,
+    actionId: input.actionId,
+    clientKnownStateVersion: input.clientKnownStateVersion,
+  };
+  if (input.idempotencyKey !== undefined)
+    command.idempotencyKey = input.idempotencyKey;
+  if (input.selectedTargets)
+    command.selectedTargets = { serverId: input.selectedTargets.serverId! };
+  const selection = input.selectedChoices;
+  if (selection) {
+    const amounts = selection.selectedOptionAmounts;
+    command.selectedChoices = {
+      choiceId: selection.choiceId,
+      selectedOptionIds: selectedChoiceIds(selection),
+      ...(Array.isArray(amounts) ? { selectedOptionAmounts: [...amounts] } : {}),
+    };
+  }
+  return command;
+}
+
 function applyLegalAction(
   host: ApplyActionCoreHost,
   state: GameState,
@@ -416,6 +448,21 @@ function applyLegalAction(
   playerAction: PlayerAction,
   options: ApplyActionOptions,
 ): EngineResult {
+  // Targets are already bound by the offer. A run can also carry its
+  // explicit server witness. It must identify that same public fort.
+  const targets = playerAction.selectedTargets;
+  if (
+    targets !== undefined &&
+    (legalAction.type !== "start_run" ||
+      !targets ||
+      typeof targets !== "object" ||
+      Array.isArray(targets) ||
+      Object.keys(targets).length !== 1 ||
+      !Object.hasOwn(targets, "serverId") ||
+      typeof targets.serverId !== "string" ||
+      targets.serverId !== legalAction.payload?.serverId)
+  )
+    return fail(state, "ERR_INVALID_TARGET", "Das Ziel gehört nicht zum Angebot.");
   const choiceError = validateChoiceAction(
     state.pendingChoice,
     legalAction,
@@ -423,6 +470,7 @@ function applyLegalAction(
   );
   if (choiceError) return fail(state, "ERR_INVALID_CHOICE", choiceError);
 
+  playerAction = confirmedPlayerAction(playerAction);
   const previous = withPublicInstallations(state);
   const next = cloneGameStateForAction(previous);
   if (options.reinforcedWindowHold !== undefined) {

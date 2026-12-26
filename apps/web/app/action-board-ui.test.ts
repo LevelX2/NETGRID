@@ -2042,6 +2042,7 @@ describe("V1.0.5 action board UI helpers", () => {
       session,
       payload: {
         ...session,
+        matchVersion: 1,
         playerView: { ...running, legalActions: [rez, decline] },
       },
       connection: "online",
@@ -2076,6 +2077,11 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(submitAction).toHaveBeenLastCalledWith(decline, {
       confirmationAudio: false,
     });
+    submitAutomaticAction(
+      { ...input, payload: { ...input.payload!, matchVersion: 2 } },
+      last,
+    );
+    expect(submitAction).toHaveBeenCalledTimes(3);
     expect(isAutomaticCorpRunPassAction(decline)).toBe(true);
     expect(actionButtonLabel(approachRootPass)).toBe(
       "Keine weitere Karte rezzen / Begegnung beginnen",

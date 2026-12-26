@@ -1,3 +1,4 @@
+import { boundMarkerOrder } from "../corp/defense/marker-order";
 import { isCorpHandArchiveChoiceSource } from "../actions/corp-hand-archive-facts";
 import { selectedRunnerPoolPreservation } from "../runner/resource-lifecycle/virus-purge-preservation";
 import { visibleInstalledRoot } from "./visible-server-cards";
@@ -2679,6 +2680,8 @@ export function selectedChoicesForDecision(
       boundRunnerBadPublicityResponse(input, action, currentPortfolio),
       "corp_runner_bad_publicity_response",
     );
+  if (input.side === "corp" && isChoiceSourceOf(choice.source, "corp_run_start.marker_order"))
+    return resolved(boundMarkerOrder(input, action, choice, currentPortfolio), "corp_marker_order");
   if (input.side === "corp" && isChoiceSourceOf(choice.source, "v199.aardvark"))
     return resolved(
       boundCorpAardvarkInterceptionOption(input, action, choice, currentPortfolio),

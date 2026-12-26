@@ -147,11 +147,12 @@ weitere Runs ein einziges liquides Guthaben und das verbleibende Aktionsbudget.
 HQ, R&D und installierte Agenden begrenzen den erreichbaren Punktumfang.
 Die ausgewiesene bedingte Punktexposition ist eine Zugriffsobergrenze innerhalb
 dieses Modells; sie ist weder Steal- noch Verlust- oder Scorewahrscheinlichkeit.
-Zufällige Breaks, endliche Pools und öffentliche Heap-Vorbereitung werden für
-die Mehrfachangriffsgrenze konservativ gelockert. Diese Grenze zertifiziert
-keinen durch solche Mittel erkauften zusätzlichen Schutz. Verdeckte Hand und
-spätere Züge werden nicht simuliert. Übersteigt die gemeinsame Rez- plus
-Scoreverpflichtung das echte Fensterbudget, bleibt die Bewertung unbekannt.
+Die Rechnung berücksichtigt begrenzte Guthaben auf dem sichtbaren Brett.
+Bei zufälligen Breaks ohne vollständigen Zahlungsweg und öffentlicher
+Heap-Vorbereitung kann sie zu viele Angriffe zulassen. Daraus lässt sich
+kein zusätzlicher Schutz ableiten. Die verdeckte Hand und spätere Züge
+werden nicht simuliert. Übersteigt die gemeinsame Rez- und Scoreverpflichtung
+das tatsächliche Fensterbudget, bleibt die Bewertung unbekannt.
 
 Score lässt einen finanzierten kurzen Versuch mit Nichtnull Zugriff auch dann
 in den bestehenden Vergleich, wenn er die bekannte Exposition gegenüber HQ
@@ -278,6 +279,211 @@ Budgetregression ist nativ behoben. Weitere breite Fehler bleiben unklassifizier
 erfüllen teilweise bereits die aktuellen Zustandsverträge nicht oder besitzen
 keine nativen Nachherfakten. Diese Quellenlücken werden nicht durch produktive
 Altformatleser, kopierte Ausgangsquotes oder Ersatzaktionen geschlossen.
+
+### Sichtbare Angriffswege vor und nach dem Agendaeinbau
+
+Der [native Vergleich](../../../packages/ai/src/corp/defense/agenda-access-routes.native.test.ts)
+spielt aus derselben Ausgangsstellung das Warten und jeden angebotenen
+Agendaeinbau am neuen Fort bis zum Runner-Fenster. Er vergleicht die
+Prognose mit der dort neu abgefragten Bewertung und führt die
+kontrollierten Angriffe nach dem Warten tatsächlich aus. Die Decks
+bilden festgelegte technische Stellungen. Die Runner-Befehle sind
+vorgegeben. Die Proben messen keine Häufigkeit im freien Spiel.
+
+- Bei `route274` greift das sichtbare Programm über das Archiv auf HQ zu.
+  Der gewöhnliche Angriff auf HQ scheitert am dortigen ICE. Ohne Programm
+  führt der gewöhnliche Angriff auf das leere Archiv zu keinen Punkten.
+- Bei `route701` decken zwei Geldklicks die Erhöhung der Breakerstärke
+  und das Brechen der Subroutine. Die Programmaktivierung verbraucht einen
+  Klick und versetzt die Quelle in Wartung. Von drei möglichen Zugriffen
+  reichen zwei zum Sieg. Der gewöhnliche Angriff erreicht mit und ohne das
+  Zusatzprogramm eine Agenda. Die beiden Einbauten aus HQ haben verschiedene
+  Quellen und Bindungen.
+
+Beim Vergleich den geschützten Eintritt, den erreichten Kartenbestand,
+die gebundene Aktivierung und den tatsächlich ausgeführten Befehl getrennt
+prüfen. Ein korrekt projizierter Brettzustand belegt noch keine vollständige
+Angriffsbewertung. Die [Wertung](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+verwendet für Warten und Einbau die gemeinsame
+[Risikorechnung der Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts).
+
+Die Verteidigung gruppiert Angriffe nach dem physischen Eintritt.
+Sie quotiert ICE und Aktivierungskosten je Eintritt und Vorbereitung einmal.
+Die [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+verwendet das Ziel des jeweiligen Wegs. Ein Umweg übernimmt am Ziel die
+gewöhnliche, von der Engine bestätigte Zugriffstiefe einschließlich
+passiver Effekte. Eine direkte aktivierbare Fähigkeit kann einen höheren
+Grundwert haben. Sie gehört ausschließlich zu ihrem eigenen Angriff. Die
+aktuelle Auflösung eines bereits begonnenen Runs hat weiter Vorrang.
+
+Auch die [gemeinsame Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+vergleicht nur Eintritte, die einzeln beim selben Zugriffsziel
+die Siegschwelle erreichen können. Bei zwei Agenden zu je zwei Punkten
+in HQ und drei fehlenden Punkten genügt Panorama 2.0. Der Zugriff
+über Schredder-Uplink erreicht in dieser Stellung nur eine Agenda.
+Fehlt noch ein Punkt, können beide Wege für den Sieg reichen. Eine
+Bedrohung durch mehrere Angriffe prüft die Fensterrechnung getrennt.
+
+Eine [öffentliche Startsperre](../../../packages/ai/src/corp/defense/agenda-access-restrictions.native.test.ts)
+blockiert den betroffenen Eintritt. Ein noch offener anderer Eintritt
+zum selben Bestand bleibt prüfbar. Ein für den Rest des Zuges
+gesperrter Eintritt erzeugt keine ICE-Rechnung. Kann ein vorheriger
+Angriff eine bestehende Bindung lösen, bleibt die spätere Reichweite
+bis zur erneuten Beobachtung offen.
+
+Für mehrere Zugriffe auf denselben Bestand bestimmt die Verteidigung
+den Höchstwert aus der gemeinsamen Zahl der Zugriffe und der vorhandenen
+Punkteverteilung. Bei drei, zwei und zwei Punkten liefern zwei Zugriffe
+höchstens fünf. Der bedingte Wert summiert die anteiligen Einzelwerte
+bis zu dieser Grenze. Maximum und bedingter Wert können aus verschiedenen
+Angriffen stammen. Pro Ziel gibt `servers` für einen einzelnen Angriff
+die höchste Zugangschance und bei Gleichstand die größere bedingte
+Ausbeute desselben Weges an. Diese Zeilen dürfen nicht addiert werden.
+
+Die [Budgetproben](../../../packages/ai/src/corp/defense/agenda-access-budget.native.test.ts)
+prüfen den letzten Klick, die tatsächlichen Kosten zweier Angriffe auf
+dasselbe ICE und zwei Angriffswege auf denselben HQ-Bestand. Ein
+öffentliches Programm in Wartung ist nicht sofort aktivierbar. Der
+Verbrauch einer verfügbaren Kopie bindet alle ihre Zielvarianten.
+Der lokale Platz im sichtbaren Rig genügt zur Zuordnung.
+
+Die [Wartungsproben](../../../packages/ai/src/corp/defense/agenda-access-maintenance.native.test.ts)
+unterscheiden zwei Fragen. Die einfache Zentralenauskunft betrachtet die
+aktuell einsatzbereiten Quellen. Das Zugfenster berücksichtigt zusätzlich
+die normale Reparatur eines reinen Run-Programms. Der erste Einsatz aus
+der Wartung und jeder weitere Einsatz derselben Kopie kosten die im
+Kartentext hinterlegten Klicks und Credits. Vorbereitende Einnahmen,
+Wartung und Durchbruch teilen sich ein Budget. Die Schutzbewertung
+erhält den nach der Reparatur verfügbaren Betrag. Gegen Fire Wall kann
+damit ein sicherer Durchbruch entfallen und ein Würfelversuch mit
+halber Erfolgschance verbleiben. Argus kann höchstens das vorhandene
+Geld abziehen. Bei Iris kann eine vorher bezahlbare Gebühr nun den
+Zugriff verhindern. Die Höhe der Wartungskosten folgt den unabhängigen
+Kartenparametern, auch bei einer Reparatur ohne Klickkosten.
+
+Für eine sichtbare
+Ermäßigung, zweckgebundene Bezahlung oder weitere Wirkung der Wartung
+braucht die Corp eine neue Auskunft der Engine. Soweit diese Kombination
+für einen weiteren Zugriff infrage kommt, bleibt das Fenster offen.
+Ein realer Folgezug liest die neu beobachtete Stellung.
+
+Die [zusätzlichen Entscheidungsproben](../../../packages/ai/src/corp/defense/agenda-access-decision.native.test.ts)
+ergänzen im eigenen Punktebereich der Corp so viele Exemplare, dass sie
+noch acht Punkte erreichen kann. In den ursprünglichen Stellungen
+verbleiben der Corp höchstens zwei oder vier Punkte. Dort schließt
+`scorelineFeasibility` einen mehrzügigen Einbau bereits unabhängig vom
+Risikovergleich aus. Mit erreichbarem Punktsieg gelangen beide Einbauten
+bei installiertem Programm über `comparable_contested_window` zur Wahl.
+Ohne das Programm ist das Warten günstiger. Eine kontrollierte Fortsetzung
+nach dem gewählten Einbau zeigt in beiden Fällen einen möglichen
+Runner-Sieg. Vergleichbares Risiko belegt keinen sicheren Schutz.
+
+Für [verbrauchte Quellen](../../../packages/ai/src/corp/defense/agenda-access-consumption.native.test.ts)
+bewahrt die Schutzbewertung die bereits berechneten erfolgreichen Wege
+der gewählten ICE-Kombination bis zur Auswertung des Fensters auf.
+Der beste einzelne Durchbruch reicht hier nicht aus. Ein anderer
+Breaker kann für den zweiten Run die nötige Kopie schonen. Eine Quelle,
+die am Ende eines Runs verschwindet, steht bis dahin für weitere
+Subroutinen zur Verfügung. Beim nächsten Run ist diese Kopie verbraucht.
+Das gilt auch für eine freiwillig geopferte Stärkeabsenkung. Die Zuordnung
+bleibt lokal auf demselben sichtbaren Brett. Eine erneute Installation
+und eine Vorbereitung mit ungesichertem Verbrauch bleiben offen.
+
+Bei Überlastung vergleicht die Schutzbewertung den normalen Durchbruch
+mit der Überlastung derselben Kopie. Eine Brechstange gegen zwei
+Stopp-Subroutinen kostet in der Probe vier Credits im normalen Einsatz
+und drei bei Überlastung. Für zwei Angriffe mit zwei Aktionen braucht
+der Runner sieben Credits. Mit einer weiteren Aktion kann auch eine
+bezahlte Reparatur zwischen die Angriffe passen. Bei vier
+Stopp-Subroutinen sind zweimal sieben Credits und zwei für die
+Reparatur günstiger als zehn für einen normalen ersten Einsatz und
+sieben für die spätere Überlastung. Auch im letzten möglichen Run
+können zwei Mauern nacheinander dieselbe Kopie verlangen. Daher gilt
+die alternative Zahlung bereits in der Einzelrechnung.
+
+Jede überlastete Kopie benötigt vor der nächsten Verwendung wieder
+Wartung. Für eine reine, anfangs aktive Quelle mit gesichertem Preis
+zählen die aufgedruckten Aktionen und Credits. Bei Rabatten, zusätzlichen
+Wirkungen oder einer schon vor dem Fenster überlasteten Quelle kann
+eine neue Auskunft über das reparierte Rig erforderlich sein. In diesen
+Fällen bleibt der mehrfache Zugriff offen. Die Schätzung liefert
+dem Gegner keine zukünftigen Aktionen oder privaten Kartenkennungen.
+
+Die [Proben zu begrenzten Guthaben](../../../packages/ai/src/corp/defense/agenda-access-pools.native.test.ts)
+beginnen mit drei eingeschränkt nutzbaren Credits. Bereits aktiviertes
+ICE kostet den Runner pro Angriff zwei Credits. Für den zweiten
+Durchbruch fehlt ein Credit, unabhängig davon, ob die Kosten auf
+Aufpumpen und Brechen oder zwei Begegnungen entfallen. Ein zusätzlicher
+freier Credit schließt die Lücke. Bei noch inaktivem ICE kann die
+bestehende Schutzwahl auf die Aktivierung verzichten. Dann sind
+beide Zugriffe ohne Verbrauch des Guthabens möglich.
+
+Die Schutzbewertung bewahrt dafür die Reihenfolge der Zahlungen auf.
+Jeder weitere Angriff verwendet die vorhandenen Zahlungsfunktionen mit
+den Restbeträgen. Die Suche prüft bei solchen Kosten auch die umgekehrte
+Reihenfolge. Für den Run gewährte allgemeine Credits werden beim nächsten
+Start erneut angesetzt. Begrenzte Beträge für Breaker bleiben verbraucht.
+Erfordert ein Weg eine neue Auskunft über eine Quelle beim Runstart
+oder die Verbindung von Verbrauch und verändertem Rig nach Vorbereitung,
+bleibt das Fenster offen. Die Bewertung eines einzelnen Runs bleibt
+davon unabhängig.
+
+Ein zunächst unbezahlbarer Angriff kann durch einen vorangehenden Run
+bezahlbar werden. Mit Ablenkung, Dwarf und zwei aktivierten Mauern wächst
+das verfügbare Guthaben von drei auf vier. Deshalb prüft die Rechnung
+eine solche Quelle auch vor dem Ausschluss eines Angriffs. Für den
+laufenden Runner-Zug zählen alle noch sichtbaren Shell-Counter. Eine
+automatische Entfernung zu Zugbeginn ist dort bereits berücksichtigt.
+Solange eine einmalige bezahlte Installation über mehrere Runs nicht
+gebunden ist, bleibt der kombinierte Wert offen. Das gilt auch dann,
+wenn eine andere Quelle den ersten Durchbruch ebenso günstig schafft.
+Die Prüfung berücksichtigt deshalb alle sichtbaren Vorbereitungen.
+
+Die [Proben zur Sanduhr](../../../packages/ai/src/corp/defense/agenda-access-actions.native.test.ts)
+unterscheiden den Verlust einer noch vorhandenen Aktion vom Brechen
+der zugehörigen Subroutine. Bei zwei Aktionen und sechs Credits ist
+im Beispiel ein Durchbruch finanzierbar. Der siebte Credit bezahlt
+auch das Verhindern des Aktionsverlusts. Eine dritte Aktion reicht
+ebenfalls für den zweiten Angriff. Eine bereits verbrauchte letzte
+Aktion geht kein zweites Mal verloren. Darum kann die umgekehrte
+Reihenfolge zweier Ziele entscheidend sein.
+
+Auch eine [Stärkeerhöhung](../../../packages/ai/src/corp/defense/agenda-access-consumption.native.test.ts)
+kann spätere Aktionen kosten. Der Pfad übernimmt `futureClicksLost`
+aus derselben Brecherbewertung wie die Zahlung. Für Steter Tropfen
+gegen Fire Wall beanspruchen Start und zwei Erhöhungen drei Aktionen.
+Erst die vierte erlaubt einen weiteren Angriff. Die Rechnung begrenzt
+den Abzug auf das aktuelle Fenster. Besteht eine zusätzliche zweckgebundene
+Run-Aktion, kann sie die Schuld begleichen. Ohne verlässlichen Restbestand
+bleibt die Bewertung mit `cross_run_restricted_action_payment` offen.
+
+Eine Runsperre kann weitere Angriffe auf alle Ziele ausschließen.
+Der Pfad verwendet die sichtbare Dauer der aufgedruckten Wirkung.
+Deckt sie das restliche Fenster ab, bleibt der aktuelle Zugriff
+möglich. Für den nächsten Angriff muss der Runner die Sperre bereits
+bei der Begegnung verhindern. Gegen die Geisterinquisition reicht dem
+einfachen Decoder für den letzten Angriff das Brechen der zweiten
+Subroutine. Zwei Angriffe brauchen zusammen elf Credits. Nach einer
+zugelassenen Sperre kann der Runner immer noch Geld nehmen. Bei einer
+kürzeren Sperre bleibt die Freigabe mit `cross_run_lock_release`
+offen. Das Verfahren erkennt die Sperre im untersuchten Angriff.
+Eine bereits vor dem Fenster bestehende globale Sperre ist ohne
+entsprechende Auskunft der Engine weiter eine Modellgrenze.
+
+Die Corp kann einen Angriff unter Umständen nur durch Überlastung
+stoppen. Dann kann dieselbe Abwehr im nächsten Run fehlen. Für die
+Prüfung reserviert die Rechnung mindestens eine Aktion für den
+gescheiterten Angriff. Auf den betroffenen Wegen prüft sie großzügig,
+ob freier Durchgang danach das Maximum oder die bedingte Exposition
+anheben könnte. Dabei bleiben derselbe Kartenbestand, die Zugriffsziele
+und die verfügbare Zeit gebunden. Bei einem möglichen Anstieg bleibt
+die Bewertung mit `cross_run_defender_overload` offen. Der Prüfwert
+wird keinem ausführbaren Angriff zugeschrieben. Welche Option die Corp
+tatsächlich wählt, zeigen die Engine-Aktionen an Sanduhr und Iris.
+
+Die Unsicherheiten des Fensters sind beim Vergleich mitzuführen.
+Keinen weiteren Angriff allein aus einem solchen Zahlenwert als
+ausführbar ableiten.
 
 ### Historischer Kontrollpunkt D86
 

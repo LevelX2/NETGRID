@@ -13,6 +13,8 @@ export function resumePendingCardEffectDraw(
   action: LegalAction,
 ): void {
   const continuation = state.pendingCardEffectDrawContinuation;
+  if (continuation && state.pendingCardEffectDiscardContinuation)
+    throw Error("card_effect_draw_discard_conflict");
   if (
     (!continuation && !state.pendingCardEffectDiscardContinuation) ||
     state.pendingChoice ||

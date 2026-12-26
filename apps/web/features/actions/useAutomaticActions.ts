@@ -18,7 +18,7 @@ import type { ConnectionState } from "../app-shell/AppShell";
 type AutomaticActions = {
   session: Pick<SessionInfo, "matchId" | "side"> | null;
   payload:
-    | (Pick<ApiSidePayload, "matchId" | "side" | "pendingUndo"> & {
+    | (Pick<ApiSidePayload, "matchId" | "side" | "pendingUndo" | "matchVersion"> & {
         playerView: PlayerView;
       })
     | null;
@@ -76,7 +76,7 @@ export function submitAutomaticAction(
     (input.autoEndTurnEnabled
       ? automaticEndTurnAction(view, legalActions, session.side, input.overlays)
       : undefined);
-  const key = [session.matchId, session.side, view.stateVersion];
+  const key = [session.matchId, session.side, payload.matchVersion, view.stateVersion];
   if (action) {
     const submission = JSON.stringify([...key, action.actionId]);
     if (

@@ -1,4 +1,5 @@
 import { visibleBreakerEncounterQuote } from "@netgrid/engine";
+import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { decisionEventHistory } from "../../decision-event-history";
 import {
@@ -27,7 +28,8 @@ import {
   type ExactProbability,
 } from "../../runtime/corp-score-protection-assessment";
 import {
-  corpPublicDirectCentralMultiaccess,
+  corpPlainMaintenancePrice,
+  corpPublicDirectCentralRunProfiles,
   corpPublicFixedOffServerRunProfiles,
 } from "../../runtime/corp-canonical-card-facts";
 
@@ -144,7 +146,23 @@ function centralAgendaExposure(
           ),
         )
       : centralInventory(input)?.rd;
-  if (!cards) return undefined;
+  return cards && exposureForAccesses(cards, accessCount);
+}
+
+// Keep one bound, order-free inventory for each target across all entries.
+// A second attack can expose another card, never a second copy of the best one.
+export function readCorpCentralAccessStocks(input: AiDecisionInput) {
+  const quotes = quotesForCurrentView(input);
+  const inventory = centralInventory(input);
+  if (!quotes || !inventory) return;
+  const stock = (id: CorpCentralDefenseServerId) => ({
+    ordinary: quotes[id].effectiveAccessCount,
+    exposure: (count: number) => exposureForAccesses(inventory[id], count),
+  });
+  return { hq: stock("hq"), rd: stock("rd") };
+}
+
+function exposureForAccesses(cards: Inventory, accessCount: number) {
   if (cards.populationCardCount === 0 || accessCount === 0)
     return { expectedPoints: 0, maximumPoints: 0 };
   const maximumPoints = maximumAgendaPointValueForAccesses(cards, accessCount);
@@ -165,6 +183,64 @@ export type CorpKnownCentralAgendaThreat = Readonly<{
   maximumAccessibleAgendaPointValue: number;
 }>;
 
+type PublicRig = NonNullable<AiDecisionInput["playerView"]["opponent"]["rig"]>;
+
+function ready(card: PublicRig[number]) {
+  return card.known && card.rezzed === true && !card.maintenance;
+}
+
+export function publicOffServerTargets(rig: PublicRig, entryServerId: string) {
+  return [
+    ...new Set(
+      rig.filter(ready).flatMap((card) =>
+        corpPublicFixedOffServerRunProfiles(card.definitionId)
+          .filter((path) => path.entryServerId === entryServerId)
+          .map((path) => path.accessServerId),
+      ),
+    ),
+  ];
+}
+
+// A passive discount, a dedicated payment source or a maintenance
+// trigger can change the next board. The printed price then proves too little.
+function needsMaintenanceQuote(rig: PublicRig) {
+  return rig.some((card) => {
+    if (!ready(card) || !card.definitionId) return false;
+    const engine = planningCardByDefinitionId(card.definitionId)?.engine;
+    return (
+      hasNormalMaintenanceDiscount(card.definitionId) ||
+      engine?.restrictedHostedCreditSource?.usableFor.includes("normal_maintenance") ||
+      !!engine?.normalMaintenanceReward ||
+      !!engine?.lifecycle?.on_runner_normal_maintenance ||
+      !!engine?.maintenanceEntryCreditReward
+    );
+  });
+}
+
+export function publicBreakerRepair(rig: PublicRig, source: string) {
+  const card = rig.find((c) => c.instanceId === source);
+  if (!card || !ready(card) || needsMaintenanceQuote(rig)) return;
+  return corpPlainMaintenancePrice(card.definitionId, "icebreakerAbilities");
+}
+
+// Bind one use across both central targets to a public rig position.
+export function publicDirectCentralRuns(
+  rig: PublicRig,
+  serverId: CorpCentralDefenseServerId,
+) {
+  return rig.flatMap((card, slot) => {
+    if (!card.known || !card.rezzed) return [];
+    return corpPublicDirectCentralRunProfiles(card.definitionId, serverId)
+      .filter((run) => !card.maintenance || run.entersMaintenance)
+      .map((run) => ({
+        ...run,
+        slot,
+        inMaintenance: !!card.maintenance,
+        needsQuote: !!run.repair && needsMaintenanceQuote(rig),
+      }));
+  });
+}
+
 export function readCorpPublicOffServerAccessThreat(
   input: AiDecisionInput,
   entryServerId: string,
@@ -175,25 +251,13 @@ export function readCorpPublicOffServerAccessThreat(
     }>
   | undefined {
   if (input.side !== "corp" || !input.playerView.opponent.rig) return undefined;
-  const accessServerIds = [
-    ...new Set(
-      input.playerView.opponent.rig
-        .filter(
-          (card) =>
-            card.known &&
-            card.rezzed === true &&
-            card.definitionId !== undefined,
-        )
-        .flatMap((card) =>
-          corpPublicFixedOffServerRunProfiles(card.definitionId)
-            .filter((path) => path.entryServerId === entryServerId)
-            .map((path) => path.accessServerId),
-        ),
-    ),
-  ];
+  const accessServerIds = publicOffServerTargets(
+    input.playerView.opponent.rig,
+    entryServerId,
+  );
   let threat: "none" | "material" | "terminal" = "none";
   for (const serverId of accessServerIds) {
-    const fact = readKnownCorpCentralAgendaThreat({ input, serverId });
+    const fact = centralThreat(input, serverId, "redirect");
     if (fact === undefined) return undefined;
     if (fact.threat === "terminal") threat = "terminal";
     else if (fact.threat === "material" && threat === "none")
@@ -202,11 +266,46 @@ export function readCorpPublicOffServerAccessThreat(
   return { threat, accessServerIds };
 }
 
+/** Only group defenses when each entrance can independently reach
+ * matchpoint on the same pile in one breach. */
+export function readCorpTerminalEntrances(
+  input: AiDecisionInput,
+  primary: string,
+) {
+  const { servers, opponent } = input.playerView;
+  const rig = opponent.rig;
+  if (input.side !== "corp" || !rig) return [];
+  const targets = new Set(publicOffServerTargets(rig, primary));
+  if (primary === "hq" || primary === "rd") targets.add(primary);
+  const terminal = [...targets].filter((id) =>
+    centralThreat(input, id, id === primary ? "direct" : "redirect")
+      ?.threat === "terminal",
+  );
+  if (terminal.length !== 1) return [];
+  const target = terminal[0]!;
+  // A direct activation can add accesses. A redirect gets only the
+  // ordinary access count, which is already included in the direct one.
+  const redirectWins = target !== primary ||
+    centralThreat(input, target, "redirect")?.threat === "terminal";
+  return servers.filter((server) =>
+    !server.statuses?.some((s) => s.kind === "run_prohibited") &&
+    (server.id === target ||
+      (redirectWins && publicOffServerTargets(rig, server.id).includes(target))),
+  );
+}
+
 export function readKnownCorpCentralAgendaThreat(params: {
   input: AiDecisionInput;
   serverId: CorpCentralDefenseServerId;
 }): CorpKnownCentralAgendaThreat | undefined {
-  const { input, serverId } = params;
+  return centralThreat(params.input, params.serverId, "direct");
+}
+
+function centralThreat(
+  input: AiDecisionInput,
+  serverId: CorpCentralDefenseServerId,
+  entry: "direct" | "redirect",
+): CorpKnownCentralAgendaThreat | undefined {
   if (input.side !== "corp") return undefined;
   const quotes = quotesForCurrentView(input);
   const inventory = centralInventory(input);
@@ -223,11 +322,9 @@ export function readKnownCorpCentralAgendaThreat(params: {
   ) {
     return undefined;
   }
-  const accessCount = planningAccessCount(
-    input,
-    serverId,
-    quote.effectiveAccessCount,
-  );
+  const accessCount = entry === "direct"
+    ? planningAccessCount(input, serverId, quote.effectiveAccessCount)
+    : quote.effectiveAccessCount;
   const maximumAccessibleAgendaPointValue = maximumAgendaPointValueForAccesses(
     cards,
     accessCount,
@@ -609,12 +706,9 @@ function planningAccessCount(
     return ordinaryAccessCount;
 
   let maximumBase = 1;
-  for (const card of view.opponent.rig ?? []) {
-    if (!card.known || !card.rezzed || card.maintenance) continue;
-    maximumBase = Math.max(
-      maximumBase,
-      corpPublicDirectCentralMultiaccess(card.definitionId, serverId, clicks),
-    );
+  for (const run of publicDirectCentralRuns(view.opponent.rig ?? [], serverId)) {
+    if (!run.inMaintenance && run.clicks <= clicks)
+      maximumBase = Math.max(maximumBase, run.accessCount);
   }
   return ordinaryAccessCount + (maximumBase - 1);
 }

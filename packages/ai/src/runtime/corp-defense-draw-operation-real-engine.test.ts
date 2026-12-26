@@ -340,6 +340,23 @@ it("preserves the signed HQ change of an Engine-quoted redraw", () => {
     hqCardsRecycledBeforeDrawCount: 6,
     clickCost: 1,
   });
+  // A sound zone projection still needs the exact current legal action
+  // and a matching price. Neither a stale nor a differently quoted draw fits.
+  expect(
+    exactCurrentCorpDrawAdmissionProjection(i, {
+      ...candidate!,
+      costProfile: { ...candidate!.costProfile, clickCost: 2 },
+    }),
+  ).toBeUndefined();
+  expect(
+    exactCurrentCorpDrawAdmissionProjection(
+      {
+        ...i,
+        playerView: { ...i.playerView, stateVersion: state.stateVersion + 1 },
+      },
+      candidate!,
+    ),
+  ).toBeUndefined();
   const after = apply(state, redraw.actionId);
   expect(after.corp.hq).toHaveLength(5);
   expect(after.corp.rd).toHaveLength(state.corp.rd.length + 1);

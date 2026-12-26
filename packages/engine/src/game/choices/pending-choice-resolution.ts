@@ -1,3 +1,5 @@
+import { finishRunStart, resolveMarkerOrder } from "../run/run-start-damage";
+import { damageExecutionBindingError } from "../damage/damage-execution-binding";
 import { resolveMaintenancePairStrainRepair } from "../play/corp-maintenance-pair-strain-repair";
 import { resolveCorpStartOverloadAdvance } from "../turn/corp-start-overload-advance";
 import { resolveRunnerStartGripOverload } from "../install/runner-start-grip-install";
@@ -40,9 +42,8 @@ import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-ho
 import { MissingChoiceResolverError } from "./choice-validation";
 import {
   resolveReplacementChoiceAndResume,
-  resumeDamageContinuations,
+  resumeDamageExecution,
 } from "./pending-choice-damage";
-import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
 import { resumeTagAvoidanceDraws } from "../damage/prevention-window";
 import { resolveRunTagReceiptRemoval } from "../damage/run-tag-receipt-removal";
 import { resolveMaintenanceWearChoice } from "../turn/normal-maintenance-followup";
@@ -83,26 +84,11 @@ export function resolvePendingChoice(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
-  const resumeTurn = host.state.pendingFirstDamageRewards?.resumeTurn;
+  const bindingError = damageExecutionBindingError(host.state);
+  if (bindingError) throw Error(bindingError);
   const hadDamageRewards = !!host.state.pendingFirstDamageRewards;
   resolvePendingChoiceDomain(host, legalAction, playerAction);
-  if (hadDamageRewards) {
-    resumeFirstDamageRewards(host.state, legalAction);
-    if (!host.state.pendingFirstDamageRewards) {
-      resumeDamageContinuations(host, legalAction);
-      if (!host.state.winner && !host.state.pendingChoice) {
-        if (resumeTurn === "runner_start")
-          host.turn.resumeRunnerStartOfTurnOrdering(host.state, legalAction);
-        if (resumeTurn === "runner_end") {
-          if (!host.turn.resumeRunnerEndTurnAfterDamage)
-            throw new MissingChoiceResolverError(
-              "runner.end.damage_continuation",
-            );
-          host.turn.resumeRunnerEndTurnAfterDamage(host.state, legalAction);
-        }
-      }
-    }
-  }
+  if (hadDamageRewards) resumeDamageExecution(host, legalAction);
   while (
     !host.state.winner &&
     !host.state.pendingChoice &&
@@ -388,8 +374,7 @@ const resolveRunnerRunStartOrder: ChoiceResolver = ({
     state,
     legalAction,
   );
-  if (!damageSuspended && !state.winner && state.run)
-    host.run.resumeRunStart(state, legalAction);
+  finishRunStart(state,damageSuspended,()=>host.run.resumeRunStart(state,legalAction));
 };
 
 const resolveTrashInstalledProgram: ChoiceResolver = ({
@@ -673,6 +658,10 @@ const CHOICE_RESOLVERS: Record<ChoiceSourceKind, ChoiceResolver> = {
   "corp.run_start_counter_rez": hosted(
     (host) => host.run.resolveCorpRunStartCounterRez,
   ),
+  "corp_run_start.marker_order": ({ host, state, legalAction, playerAction }) => {
+    const suspended = resolveMarkerOrder(state, legalAction, playerAction);
+    finishRunStart(state, suspended, () => host.run.resumeRunStart(state, legalAction));
+  },
   "runner_run_start.order": resolveRunnerRunStartOrder,
   "runner_run_start.expose_ice": direct(resolveRunnerRunStartExposureChoice),
   "runner_run_start.scored_tag_toll": hosted(

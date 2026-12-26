@@ -8,8 +8,8 @@ import { buildEngineDeck } from "@netgrid/decks";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
-import { createMaestroQuote } from "../runtime/maestro-forecast";
-import { maestroDecisionOptions } from "../runtime/maestro";
+import { createForecastQuote, createMaestroQuote } from "../runtime/maestro-forecast";
+import { bindPlanForecast, maestroDecisionOptions } from "../runtime/maestro";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
@@ -23,7 +23,6 @@ import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import { projectCorpPosition } from "./corp-position-features";
 import { createCorpStrategyRecorder } from "./corp-strategy-recorder";
 import { preparePlanCompetition } from "./corp-plan-competition";
-import { projectedPlanCheck } from "./corp-projected-plan-check";
 import { requireCorpDomain } from "./corp-ice-competition";
 import { rankCorpPlans } from "./corp-plan-ranking";
 import { play, verifyReplay } from "./corp-fort.test-support";
@@ -111,13 +110,14 @@ function observe(
 
     const probe: CorpAgendaProbe = {};
 
+    const bound = bindPlanForecast(input, createForecastQuote(s, input, snapshot, true));
     const request = recorder.beforeChoice(
       input,
       ranking,
       { probe, features: projectCorpPosition(input) },
       preparePlanCompetition(
-        createCorpTurnForecast(s, true),
-        projectedPlanCheck(s, input, snapshot, false),
+        bound.forecast,
+        bound.review(false),
         {
           mode: "plan_competition",
           centralDefense: true,
@@ -130,7 +130,7 @@ function observe(
       ),
     )!;
     const decision = chooseAiAction(input, {
-      ...simulationEngineRuntimeOptions(s),
+      ...simulationEngineRuntimeOptions(s, "corp"),
       corpAgendaProbe: probe,
       corpStrategyRequest: request,
     });
@@ -575,7 +575,7 @@ it.each([
       : position(credits, [], false);
     const reference = observe(fixture, true, 1, true);
     const { s, snapshot } = fixture;
-    const options = simulationEngineRuntimeOptions(s);
+    const options = simulationEngineRuntimeOptions(s, "corp");
     try {
       const input = buildAiDecisionInput(s, "corp", {
         difficulty: "hard",
@@ -633,6 +633,56 @@ it.each([
     }
   },
 );
+
+it("keeps all Maestro replies independent of hidden piles and rejects injected simulation matchers", () => {
+  const { s, snapshot } = position(10, [], false, 3);
+  const twin = structuredClone(s);
+  const first = s.corp.rd[0]!;
+  const other = twin.corp.rd.findIndex(
+    id => s.cardInstances[id]!.definitionId !== s.cardInstances[first]!.definitionId,
+  );
+  expect(other).toBeGreaterThan(0);
+  [twin.corp.rd[0], twin.corp.rd[other]] = [twin.corp.rd[other]!, first];
+  twin.runner.stack.reverse();
+  function observe(state: GameState) {
+    releaseAiMatchRuntime(state.matchId);
+    const input = buildAiDecisionInput(state, "corp", {
+      ownDeckSnapshot: snapshot, difficulty: "hard", actionNumber: 1,
+      decisionId: "forecast-hidden-piles",
+    });
+    const quote = createMaestroQuote(state, input, snapshot);
+    const draw = input.legalActions.find(a => a.type === "draw_card")!.actionId;
+    const head = input.legalActions.find(a => a.type === "gain_credit")!.actionId;
+    const start = quote({ kind: "start", head });
+    if (start.kind !== "step" || !start.value.known) throw Error("missing_credit_forecast");
+    const handle = start.value.continuations.find(a => a.type === "gain_credit")!.handle;
+    const queries = bindPlanForecast(input, createForecastQuote(state, input, snapshot, true));
+    const review = queries.review(false);
+    const projected = queries.forecast.start(head);
+    if (!projected.known) throw Error("missing_projection");
+    expect(queries.forecast.start(draw)).toMatchObject({ known: false });
+    let inspected = 0;
+    const injected = { matches: () => { inspected++; return false; } };
+    expect(() => review(draw, [injected], projected.view)).toThrow("maestro:foreign_path");
+    expect(inspected).toBe(0);
+    expect(() => review(draw, [], projected.view)).toThrow("maestro:uncertified_prefix");
+    expect(typeof review(head, [], projected.view)).toBe("function");
+    return {
+      input,
+      context: quote({ kind: "context" }),
+      wait: quote({ kind: "wait" }),
+      unknown: quote({ kind: "start", head: draw }),
+      start,
+      next: quote({ kind: "next", handle }),
+      position: quote({ kind: "position", head, path: [handle] }),
+    };
+  }
+  try {
+    expect(observe(twin)).toStrictEqual(observe(s));
+  } finally {
+    releaseAiMatchRuntime(s.matchId);
+  }
+});
 
 it("never opens projected plan inputs for a draw or an unvisited continuation", () => {
   const { s, snapshot } = position(10, [], false, 3);

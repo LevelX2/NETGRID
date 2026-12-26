@@ -9,6 +9,15 @@ import type { AiSimulationConfig } from "./ai-simulation-config";
 const openings = {
   // Preserve the Runner's setup for the multi-fort last-click comparison.
   openingScope: [{ server: "archives", actionIndex: 83 }],
+  // Defer the Runner's installation to the fourth click of the next
+  // turn. The intervening Corp rez shifts the last click to index 137.
+  openingScopeFunded: [
+    { server: "archives", actionIndex: 83 },
+    { gainCredit: true, actionIndex: 120 },
+    { gainCredit: true, actionIndex: 129 },
+    { gainCredit: true, actionIndex: 130 },
+    { gainCredit: true, actionIndex: 131 },
+  ],
   hqFirst: ["hq"],
   firstFort: ["rd", "mantis"],
   hqStop: ["rd", "contacts", "installUplink", "useUplink"],
@@ -23,6 +32,8 @@ const uplink = 274;
 function setupAction(input: AiDecisionInput, step: Click) {
   const { own } = input.playerView;
   const actions = input.legalActions;
+  if (typeof step === "object" && "gainCredit" in step)
+    return actions.filter((a) => a.type === "gain_credit");
   if (
     typeof step === "object" ||
     step === "rd" ||
@@ -89,7 +100,12 @@ export function simulateCorpProbe(
       return {
         actionId,
         reasonCode: "test.corp_probe.runner_setup",
-        explanation: typeof step === "object" ? step.server : step,
+        explanation:
+          typeof step === "object"
+            ? "server" in step
+              ? step.server
+              : "gain_credit"
+            : step,
         consideredActionIds: [actionId],
         fallbackUsed: false,
       };
@@ -104,7 +120,10 @@ export function simulateCorpProbe(
     corpFutureRunIceDiagnosticsForSimulationAction: () => ({}),
     qualityTagsForAction: () => [],
   });
-  const result = simulator.simulateAiGame({ ...config, replayPolicy: "always" });
+  const result = simulator.simulateAiGame({
+    ...config,
+    replayPolicy: "always",
+  });
   expect(used, `Incomplete Runner setup for ${opening}`).toBe(steps.length);
   return result;
 }

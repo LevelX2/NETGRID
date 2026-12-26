@@ -89,6 +89,22 @@ Der Server prüft diese Versionen unter dem Match-Lock. Nach einer
 Zurücknahme kann die StateVersion erneut vorkommen. Die fortlaufende
 MatchVersion bindet neue Anfragen an den aktuellen Verlauf.
 
+Die Anzeige kann Brett, Karten und Chronik aus einer Sicht ohne
+Aktionsangebot darstellen. Für menschliche Eingaben vergleicht
+[`bindHumanAction`](../../../apps/web/features/match-session/human-action.ts)
+die bei der Anzeige gebundene Sitzung und Spielersicht mit dem aktuellen
+Stand. Auch ein später bestätigter Dialog muss noch zu dieser Sitzung,
+MatchVersion und Aktion gehören. Ein reines Verbindungsupdate des Gegners
+ersetzt das Spielangebot nicht. Auch lokale Entwürfe für Abwurf, Feldwahl,
+Zahlung und ICE-Reparatur sind an Sitzung und Spielverlauf gebunden.
+Die sichtbare Frage allein schaltet keine Markierungen frei. Dafür muss
+die passende Antwortaktion vorliegen.
+
+Der Transport erhält nur die nummerierte
+Auswahl und die beiden Versionen mit Partie, Seite und Idempotenzkennung.
+Der Matchdienst prüft die Sitzung. Die Engine bindet die Nummern an die
+aktuellen Aktionen der Seite und entscheidet über die Legalität.
+
 Pro Spieler-WebSocket kann höchstens eine Aktions- oder Auswahlanfrage offen sein.
 Bis zu ihrer passenden Erfolgsquittung und dem dazugehörigen oder einem
 neueren Spielupdate sind die Eingaben gesperrt. Eine passende Ablehnung

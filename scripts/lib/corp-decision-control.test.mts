@@ -1,0 +1,349 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  voicemail,
+  enter,
+  proceed,
+  choose,
+} from "../../tests/chrysalid-matrix/voicemail/fixture";
+import {
+  simulateAiGame,
+  explainCorpDecisions,
+  maestroPlanCompetition,
+  type CorpStrategyBatch,
+} from "../../packages/ai/src/simulation";
+import {
+  developmentStart,
+  iceOpening,
+} from "../../packages/ai/src/simulation/corp-competition.test-support";
+import { standardSnapshot } from "../../packages/ai/src/simulation/rd-express.test-support";
+import { applyAction } from "../../packages/engine/src/index";
+import { putCorpRootInRemote } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  rezFixture,
+  definitionId,
+} from "../../tests/maintenance-window/basic-native-batch/fixture";
+import {
+  apply,
+  assertReplay,
+  offered,
+  fortFixture,
+} from "../../tests/maintenance-window/fort-strength-relay/fixture";
+import {
+  appliedCosts,
+  recordCommand,
+  decisionControl,
+  compareDecisionControls,
+} from "./corp-decision-control.mts";
+
+import {
+  renderCorpDecisions,
+  describeAgendaAccess,
+} from "./corp-decision-markdown.mjs";
+
+const dev = {
+  ...developmentStart(),
+  matchId: "dev01-control-match",
+  maxActions: 24,
+};
+function sample(
+  mode: "reference" | "maestro",
+  start: Omit<typeof dev, "seed"> & { seed: string },
+) {
+  function run(details: boolean) {
+    const commands: ReturnType<typeof recordCommand>[] = [];
+    const batches: CorpStrategyBatch[] = [];
+    const game = simulateAiGame({
+      ...start,
+      ...(mode === "maestro" ? { corpOrderTrial: maestroPlanCompetition } : {}),
+      ...(details ? { corpDecisionDetails: true } : {}),
+      corpStrategyCapture: (b) => batches.push(b),
+      diagnosticAppliedActionCapture: (d) => commands.push(recordCommand(d)),
+    });
+    assert(game.replayOk && !game.errors.length && batches.length === 1);
+    assert.equal(commands.length, game.actions);
+    return {
+      game,
+      batch: batches[0]!,
+      audit: decisionControl(batches[0]!, commands),
+    };
+  }
+  const base = run(false).audit,
+    { batch, game, audit: detailed } = run(true);
+  compareDecisionControls(base, detailed);
+  assert(game.matchId);
+  const markdown = renderCorpDecisions({
+    standard: mode === "reference",
+    ...(mode === "maestro" ? { maestro: maestroPlanCompetition } : {}),
+    start: game.matchId,
+    version: "native",
+    actions: game.actions,
+    windows: explainCorpDecisions(batch),
+    audit: detailed,
+    termination: game.terminationKind,
+  });
+  assert.doesNotMatch(markdown, /undefined|NaN|#null/);
+  assert.match(markdown, /Angebot · .*Journal · .*Kasse .*Klicks/);
+  assert.match(markdown, /Danach · Aktion/);
+  return { base, detailed, markdown };
+}
+
+test("reference control binds costs and the following command as well as plan, executor, route and step", () => {
+  const { base, detailed, markdown } = sample("reference", dev);
+  assert.match(markdown, /Oldboy entscheidet/);
+  assert.match(markdown, /nicht gewählt/);
+  assert.match(markdown, /Agendasuche[\s\S]*Agenda bereits in HQ/);
+  assert.doesNotMatch(markdown, /Maestro H/);
+  const window = detailed.windows.find(
+    (w) => w.resolution.kind === "plan" && w.next,
+  );
+  assert(window && window.executor && window.resolution.kind === "plan");
+  for (const change of [
+    { executor: "other" },
+    { resolution: { ...window.resolution, routeKey: "wrong" } },
+    { resolution: { ...window.resolution, stepId: "wrong" } },
+    { resolution: { ...window.resolution, planId: "wrong" } },
+    { executed: { ...window.executed, version: -1 } },
+    { executed: { ...window.executed, selection: "wrong" } },
+    { executed: { ...window.executed, site: "wrong" } },
+    {
+      executed: {
+        ...window.executed,
+        cost: {
+          ...window.executed.cost,
+          journal: { ...window.executed.cost.journal, credits: 99 },
+        },
+      },
+    },
+    { next: null },
+  ]) {
+    const changed = structuredClone(detailed);
+    Object.assign(
+      changed.windows.find((w) => w.index === window.index)!,
+      change,
+    );
+    assert.throws(
+      () => compareDecisionControls(base, changed),
+      /binding_drift/,
+    );
+  }
+  const different = structuredClone(detailed);
+  different.steps[0] = "different";
+  assert.throws(
+    () => compareDecisionControls(base, different),
+    /command_drift:0/,
+  );
+});
+
+test("the report distinguishes a redirected run from two separate runs", () => {
+  const hq = {
+    entry: "hq",
+    target: "hq",
+    depth: 1,
+    maximumGain: 2,
+    exposureGain: 1,
+  };
+  const redirected = { ...hq, entry: "archives", maximumGain: 3 };
+  const archives = {
+    ...redirected,
+    target: "archives",
+    depth: null,
+    maximumGain: 1,
+    exposureGain: 1,
+  };
+  const access = {
+    maximum: { preparationClicks: 0, steps: [redirected] },
+    exposure: { preparationClicks: 0, steps: [archives, hq] },
+    agendas: [],
+    rd: false,
+  };
+  assert.equal(
+    describeAgendaAccess(access),
+    "Weg zum Maximum Archiv → HQ (Tiefe 1) · Weg zur Exposition Archiv, dann HQ (Tiefe 1)",
+  );
+  assert.equal(
+    describeAgendaAccess({
+      ...access,
+      exposure: structuredClone(access.maximum),
+    }),
+    "Weg Archiv → HQ (Tiefe 1)",
+  );
+  assert.equal(describeAgendaAccess(null), "Weg nicht aufgezeichnet");
+});
+
+test("the private report counts a decision once across two agenda offers and a partially open wait", () => {
+  const seed = "meister-observation-fast-20261226-01";
+  const { markdown } = sample("reference", {
+    ...dev,
+    seed,
+    simulationRngSeed: seed + "-rng",
+    matchId: "meister-dev-A0-2",
+    maxActions: 6,
+    deckSnapshots: {
+      corp: standardSnapshot("standard_corp_universal_fast_advance"),
+      runner: standardSnapshot("standard_runner_bit_denial_lock"),
+    },
+  });
+  assert.match(
+    markdown,
+    /Entscheidungen mit Vergleich 3 · Runner-Sieg in mindestens einer Lage möglich 3 · unvollständige Angaben 1 · F&E erreichbar 3/,
+  );
+  assert.equal(
+    markdown.match(/Geprüfte Einbaubefehle 2 · Identifizierte Punkte/g)?.length,
+    3,
+  );
+  assert.match(markdown, /Angaben unvollständig/);
+  assert.match(markdown, /F&E ohne Kartenidentität/);
+  assert.match(markdown, /Weg .*Tiefe 1/);
+  assert.match(markdown, /\| Offen \(1\) \| Max\. \d+ · Exposition/);
+});
+
+test("Maestro control binds actual ICE and plan continuations", () => {
+  const { base, detailed, markdown } = sample(
+    "maestro",
+    iceOpening(1, "two_incomes"),
+  );
+  assert.match(markdown, /ICE-Zielwahl bei zwei Klicks/);
+  assert.match(
+    markdown,
+    /Geplantes Ziel · Neues Fort\. Tatsächlicher Einbau dieses ICE · Neues Fort\. Folge bestätigt/,
+  );
+  assert.match(markdown, /Aktion 5 · Einbau · r1/);
+  const central = sample("maestro", iceOpening(3, "two_incomes"));
+  assert.match(
+    central.markdown,
+    /Geplantes Ziel · HQ\. Tatsächlicher Einbau dieses ICE · HQ\. Folge bestätigt/,
+  );
+  assert.match(central.markdown, /Aktion 5 · Einbau · F&E/);
+  assert.equal(detailed.iceDestinations?.[0]?.execution, "confirmed");
+  assert(detailed.planExecutions?.length);
+  for (const key of ["iceDestinations", "planExecutions"] as const) {
+    const changed = structuredClone(detailed);
+    Object.assign(changed, { [key]: [] });
+    assert.throws(
+      () => compareDecisionControls(base, changed),
+      /continuation_drift/,
+    );
+  }
+});
+
+test("an operation can pay a separate discounted ICE cost in the same command", () => {
+  const state = rezFixture("Digiconda", 6);
+  const a = offered(
+    state,
+    "corp",
+    (a) => a.type === "play_operation" && a.payload?.variableRezValue === 3,
+  );
+  const after = apply(state, a);
+  const receipt = appliedCosts(state, after, a);
+  assert.equal(receipt.journal.credits, 0);
+  assert.equal(receipt.rez?.status, "paid");
+  assert.equal(receipt.rez.credits, 6);
+  assert.equal(receipt.after.credits, 0);
+  assert.throws(
+    () =>
+      appliedCosts(state, after, {
+        ...a,
+        expiresAtStateVersion: state.stateVersion - 1,
+      }),
+    /cost_binding/,
+  );
+  assertReplay(state, after);
+});
+
+test("ICE payment belongs to the chosen allocation, even with a price on the opening command", () => {
+  const { state } = fortFixture([], definitionId("Millipede"));
+  const pool = putCorpRootInRemote(state, 657);
+  Object.assign(state.cardInstances[pool]!, {
+    faceup: true,
+    rezzed: true,
+    counters: { bit: 5 },
+  });
+  const start = apply(
+    state,
+    offered(
+      state,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    ),
+  );
+  const rez = offered(start, "corp", (a) => a.type === "rez_ice");
+  const wait = apply(start, rez);
+  const quote = appliedCosts(start, wait, rez);
+  assert.equal(quote.rez?.status, "pending");
+  assert.equal(quote.rez.quote, quote.offered.credits);
+  assert.deepEqual(quote.before, quote.after);
+  assert.equal(wait.cardInstances[pool]!.counters?.bit, 5);
+  const choice = offered(wait, "corp", (a) => a.type === "resolve_choice");
+  const result = applyAction(wait, {
+    matchId: wait.matchId,
+    side: "corp",
+    actionId: choice.actionId,
+    clientKnownStateVersion: wait.stateVersion,
+    selectedChoices: {
+      choiceId: wait.pendingChoice!.choiceId,
+      selectedOptionIds: [`ice_rez_credit:${pool}`],
+      selectedOptionAmounts: [2],
+    },
+  });
+  if (!result.ok) throw Error(result.error.message);
+  const receipt = appliedCosts(wait, result.state, choice);
+  assert.equal(receipt.rez?.status, "paid");
+  assert.equal(receipt.rez.origin, rez.actionId);
+  assert.equal(receipt.rez.credits, quote.rez.quote);
+  assert.equal(receipt.rez.hosted, 2);
+  assert.equal(
+    receipt.rez.regular,
+    receipt.before.credits - receipt.after.credits,
+  );
+  assert.equal(result.state.cardInstances[pool]!.counters?.bit, 3);
+  assertReplay(state, result.state);
+});
+
+test("a paid jack-out binds the extra price only at resolution", () => {
+  const { s, ice } = voicemail();
+  const encounter = enter(s, ice);
+  encounter.run!.jackOutAdditionalCostForRun = 2;
+  const wait = choose(proceed(encounter), "pay");
+  const a = offered(wait, "runner", (a) => a.type === "resolve_choice");
+  const after = choose(wait, "jack_out");
+  const receipt = appliedCosts(wait, after, a);
+  assert.equal(receipt.offered.credits, 0);
+  assert.equal(receipt.journal.credits, 2);
+  assert.equal(receipt.before.credits - receipt.after.credits, 2);
+  assertReplay(encounter, after);
+});
+
+test("H keeps original slots and the real switch even when a draw has no price", () => {
+  const { markdown } = sample("maestro", iceOpening(1, true));
+  assert.match(
+    markdown,
+    /Vollständige Bewertung · Wechsel\. Vorauswahl #0 → Auswahl \*\*#2/,
+  );
+  assert.match(
+    markdown,
+    /Teilbewertung · Wechsel\. Vorauswahl #1 → Auswahl \*\*#3/,
+  );
+  assert.match(markdown, /Ohne Wert wegen unbekannter Ziehung · #0/);
+  assert.match(markdown, /\| #0 \| .*nicht gewählt.*Ziehen .*\| – \| – \|/);
+  assert.match(markdown, /\| \*\*#3\*\* .*\| 18,8 \| 0 \|/);
+  assert.match(markdown, /2 von 2 Schritten bestätigt/);
+  assert.doesNotMatch(
+    markdown,
+    /Enthaltung|enthält sich|nach Gleichstandsprüfung/,
+  );
+});
+test("H distinguishes a tie, an open reference and a replanned ICE continuation", () => {
+  const { markdown } = sample("maestro", dev);
+  assert.match(markdown, /gemeinsame Agendareserve von 3 Credits/);
+  assert.match(markdown, /Vorschau #19 · 2 von 2 Schritten bestätigt/);
+  assert.match(markdown, /#2, Vorschau #19 · Grundgeld → Einbau/);
+  assert.match(markdown, /Vollständige Bewertung · Gleichstand/);
+  assert.match(
+    markdown,
+    /Offener Vergleich · Der ursprünglich gewählte Weg ist offen/,
+  );
+  const other = sample("maestro", iceOpening(4, "two_incomes"));
+  assert.match(other.markdown, /ICE-Zielwahl · Neu geplant/);
+  assert.match(other.markdown, /Aktion 5 · Operation/);
+});

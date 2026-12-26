@@ -363,6 +363,7 @@ describe("fort run side families", () => {
 
     expect(state.cardInstances.aardvark_1?.rezzed).toBe(true);
     expect(state.corp.credits).toBe(3);
+    expect(state.pendingAardvarkBreakerContinuation).toBeUndefined();
     expect(state.runner.heap).toContain(worm);
     expect(action.payload).toMatchObject({
       publicRevealDefinitionId: 561,
@@ -391,7 +392,20 @@ describe("fort run side families", () => {
     state = apply(state, "runner", (a) => a.type === "start_run" && a.payload?.serverId === "r1");
     state = apply(state, "corp", (a) => a.type === "decline_rez" && a.payload?.runRootRezPass !== true);
     expect(state.run?.encounteredIceId).toBe(ice);
+    const credits = state.runner.credits;
+    const strength = state.cardInstances[worm]!.strengthModifier;
     state = apply(state, "runner", (a) => a.type === "pump_breaker" && a.payload?.breakerId === worm);
+    expect(state.runner.credits).toBe(credits - 3);
+    expect(state.cardInstances[worm]!.strengthModifier).toBe(strength);
+    const declined = applyChoice(state, "corp", "decline");
+    expect(declined.runner.credits).toBe(credits - 3);
+    expect(declined.cardInstances[worm]!.strengthModifier).toBe(strength + 1);
+    expect(declined.pendingAardvarkBreakerContinuation).toBeUndefined();
+    expect(declined.pendingChoice).toBeUndefined();
+    expect(validateGameState(declined).errors).toEqual([]);
+    const branch = replayEvents(before, declined.eventLog.slice(before.eventLog.length));
+    expect(branch.ok).toBe(true);
+    expect(hashState(branch.state)).toBe(hashState(declined));
     expect(state.pendingChoice?.side).toBe("corp");
     expect(state.pendingAardvarkBreakerContinuation).toMatchObject({
       aardvarkId: aardvark, breakerId: worm, encounteredIceId: ice,
@@ -424,6 +438,8 @@ describe("fort run side families", () => {
     expect(revealedRef).toBeDefined();
     expect(revealedRef).not.toBe(state.cardInstances[decoy]!.publicInstallation);
     state = applyChoice(state, "corp", "rez_trash_worm");
+    expect(state.pendingAardvarkBreakerContinuation).toBeUndefined();
+    expect(state.runner.credits).toBe(credits - 3);
     expect(state.runner.heap).toContain(worm);
     expect(rootView("runner", "r1")).toMatchObject({ known: true, definitionId: 561, instanceId: revealedRef });
     expect(rootView("runner", "r1").instanceId).not.toBe(aardvark);

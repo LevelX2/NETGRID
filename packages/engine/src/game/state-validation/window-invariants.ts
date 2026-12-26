@@ -57,6 +57,8 @@ export function validatePendingDrawAndPayment(
       errors.push("Tag-avoidance draw progress must match its bound sequence.");
   }
   const cardDraw = state.pendingCardEffectDrawContinuation;
+  if (cardDraw && state.pendingCardEffectDiscardContinuation)
+    errors.push("card_effect_draw_discard_conflict");
   if (cardDraw) {
     const source = state.cardInstances[cardDraw.sourceCardId];
     if (
@@ -507,6 +509,7 @@ export function validateChoiceContinuations(
     if (
       !current ||
       state.imminentEvent?.eventType !== "damage" ||
+      state.imminentEvent.payload.damageId !== current.damageId ||
       state.imminentEvent.source.instanceId !== current.sourceCardId ||
       state.imminentEvent.source.definitionId !== current.sourceDefinitionId ||
       !state.pendingChoice ||
@@ -524,8 +527,10 @@ export function validateChoiceContinuations(
         "Tag damage reactions require their bound damage window and receipt.",
       );
   }
-  const onPlayDamage = state.pendingOnPlayDamageContinuation;
-  if (onPlayDamage) {
+  const onPlayDamage = state.executionStack?.[0];
+  if (onPlayDamage?.kind === "access_damage" && !state.pendingChoice)
+    errors.push("Access damage requires a pending choice.");
+  if (onPlayDamage?.kind === "on_play_damage") {
     if (
       !onPlayDamage.originAction ||
       onPlayDamage.originAction.source !== onPlayDamage.sourceCardId ||
@@ -545,11 +550,12 @@ export function validateChoiceContinuations(
       );
     if (
       !state.pendingChoice ||
-      (onPlayDamage.damageResolved === true
-        ? !state.pendingFirstDamageRewards
-        : state.imminentEvent?.eventType !== "damage") ||
-      (onPlayDamage.damageResolved !== undefined &&
-        onPlayDamage.damageResolved !== true)
+      !onPlayDamage.damageId ||
+      (onPlayDamage.step === "continue_effects"
+        ? state.pendingFirstDamageRewards?.damageId !== onPlayDamage.damageId
+        : onPlayDamage.step !== "finish_damage" ||
+          state.imminentEvent?.eventType !== "damage" ||
+          state.imminentEvent.payload.damageId !== onPlayDamage.damageId)
     )
       errors.push(
         "On-play damage continuation requires its damage choice or completed-damage reward.",
@@ -678,7 +684,7 @@ export function validateChoiceContinuations(
 export function validateEventWindows(errors: string[], state: GameState): void {
   if (
     state.imminentEvent?.eventType === "damage" &&
-    !isDamageRandomSource(state.imminentEvent.payload.randomSource)
+    !isDamageRandomSource(state.imminentEvent.payload?.randomSource)
   )
     errors.push(
       "imminentEvent.payload.randomSource must identify the damage source.",

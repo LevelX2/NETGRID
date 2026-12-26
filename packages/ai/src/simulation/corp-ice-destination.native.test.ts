@@ -1,4 +1,3 @@
-import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { createCorpTurnForecast, validateGameState } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
@@ -8,9 +7,8 @@ import {
   offered,
 } from "../../../../tests/maintenance-window/final-support/fixture";
 import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
-import { RUNTIME_CARDS } from "../ai-hints";
 import { simulateAiGame, type CorpStrategyBatch } from "../simulation";
-import { standardSnapshot } from "./rd-express.test-support";
+import { developmentStart, iceOpening } from "./corp-competition.test-support";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
@@ -68,14 +66,14 @@ function play(
             },
             (preview) =>
               chooseAiAction(input, {
-                ...simulationEngineRuntimeOptions(state),
+                ...simulationEngineRuntimeOptions(state, "corp"),
                 persistTacticalPlanMemory: false,
                 corpAgendaProbe: preview,
               }),
           )
         : undefined;
     const decision = chooseAiAction(input, {
-      ...simulationEngineRuntimeOptions(state),
+      ...simulationEngineRuntimeOptions(state, "corp"),
       corpAgendaProbe: probe,
       ...(trial ? { corpProtectionOrder: trial } : {}),
     });
@@ -210,45 +208,9 @@ function opening(
     | { mode: "plan_competition"; actionIndex?: number; centralDefense?: true },
   threePoints = false,
 ) {
-  const base = standardSnapshot("standard_corp_original_speed_v10");
-  const profile = classicFormatProfile("unlimited");
-  const corp = createDeckSnapshot(
-    {
-      ...base,
-      deckId: "trial-fort",
-      createdAt: "2026-12-19",
-      updatedAt: "2026-12-19",
-      cards: threePoints
-        ? [
-            { cardId: 402, quantity: 7 },
-            { cardId: 449, quantity: 8 },
-            { cardId: 502, quantity: 30 },
-          ]
-        : [
-            { cardId: 65, quantity: 10 },
-            { cardId: 449, quantity: 12 },
-            { cardId: 502, quantity: 23 },
-          ],
-    },
-    { profile, cardsById: RUNTIME_CARDS, requireAiSupported: true },
-    { rulesBaselineId: profile.rulesBaselineIds[0]! },
-  );
-  const seed = "ice-target-449-" + suffix;
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
-    replayPolicy: "always",
-    seed,
-    matchId: seed,
-    simulationRngSeed: seed + ":sim-rng",
-    maxActions: 7,
-    corpDifficulty: "hard",
-    runnerDifficulty: "hard",
-    rulesFormatId: "unlimited",
-    agendaPointsToWin: 7,
-    deckSnapshots: {
-      corp,
-      runner: standardSnapshot("standard_runner_rd_express"),
-    },
+    ...iceOpening(suffix, threePoints),
     ...(trial
       ? {
           corpOrderTrial:
@@ -451,22 +413,10 @@ function developmentTrial(
   contestedInstall = false,
   scoreHorizon = false,
 ) {
-  const seed = "corp-linear-full-dev01-synthetic-001";
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
-    replayPolicy: "always",
-    seed,
-    matchId: seed,
-    simulationRngSeed: seed + "-rng",
+    ...developmentStart(),
     maxActions: developmentDiscount === undefined ? 24 : 7,
-    corpDifficulty: "hard",
-    runnerDifficulty: "hard",
-    rulesFormatId: "unlimited",
-    agendaPointsToWin: 7,
-    deckSnapshots: {
-      corp: standardSnapshot("standard_corp_original_speed_v10"),
-      runner: standardSnapshot("standard_runner_rd_express"),
-    },
     corpOrderTrial: {
       mode: "plan_competition",
       ...(developmentDiscount !== undefined ? { developmentDiscount } : {}),
@@ -671,17 +621,20 @@ it("previews the contested install after income, then binds it again on the fina
       cost: expect.closeTo(0.65, 6),
     },
   });
+  // Four single accesses share one inventory. R&D has just two four-point
+  // agendas. The next two accesses can contribute at most three points each.
+  const maximum = 4 + 4 + 3 + 3;
   expect(c.competition?.rows).toMatchObject([
-    { total: -284.5 },
+    { total: -284.5, attack: { maximum, exposure: 4 } },
     {
       total: -274,
       hold: { window: "second" },
-      attack: { maximum: 16, exposure: 3.2 },
+      attack: { maximum, exposure: 3.2 },
     },
     {
       total: -269.75,
       protected: false,
-      attack: { maximum: 16, exposure: 3.25 },
+      attack: { maximum, exposure: 3.25 },
       contested: { next: true, funded: true, theftWins: false },
     },
   ]);

@@ -1,3 +1,5 @@
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { openRemainingDamageWindows } from "./after-replacement";
 import { runnerHardwareTrashReplacement } from "../install/runner-hardware-trash-replacement";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { bindCardEffectEventSource } from "./card-effect-event-source";
@@ -17,7 +19,6 @@ import {
   createDamageImminentEvent,
   createRunnerInstalledTrashImminentEvent,
   damageResolutionId,
-  openPdcaDamageReplacementChoice,
   resolveAddTagImminentEvent,
   resolveDamageImminentEvent,
   resolveRunnerInstalledTrashImminentEvent,
@@ -49,40 +50,7 @@ export function openDamageResolutionWindow(
   // Reihenfolge ist regelrelevant: vollständige Replacements gehen vor
   // Prevention/Boosts; PDCA ist der letzte kartenspezifische Ersatzpfad.
   if (openReplacementWindow(state, event, legalAction)) return true;
-  if (applyPermanentMeatDamagePrevention(state, event, legalAction))
-    return false;
-  return (
-    openEventModificationWindow(state, event, legalAction) ||
-    openPdcaDamageReplacementChoice(state, event, legalAction)
-  );
-}
-
-function applyPermanentMeatDamagePrevention(
-  state: GameState,
-  event: ImminentEvent,
-  legalAction: LegalAction,
-): boolean {
-  const originalAmount = Number(event.payload.amount ?? 0);
-  if (
-    state.runnerPermanentMeatDamagePrevention !== true ||
-    event.eventType !== "damage" ||
-    event.affectedSide !== "runner" ||
-    event.payload.damageType !== "meat" ||
-    !Number.isInteger(originalAmount) ||
-    originalAmount <= 0
-  )
-    return false;
-  event.payload = { ...event.payload, amount: 0 };
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    eventModificationDecision: "automatic",
-    eventModificationOutcome: "prevented",
-    eventModificationSource: "permanent_meat_damage_prevention",
-    originalAmount,
-    preventedAmount: originalAmount,
-    finalAmount: 0,
-  };
-  return true;
+  return openRemainingDamageWindows(state, event, legalAction);
 }
 
 export function resolveDamageOperation(
@@ -117,6 +85,9 @@ export function resolveDamageOperation(
       publicRevealDefinitionId: source,
     };
   }
+  // This path is also used for Runner cards such as Rifle.
+  event.controller = CARD_DEFINITIONS_BY_ID[source]!.side;
+  event.source = { kind: "game_rule", definitionId: source };
   bindCardEffectEventSource(state, legalAction, source, event);
   if (captureDamageForQuote(state, event)) return true;
   if (openDamageResolutionWindow(state, event, legalAction)) return true;

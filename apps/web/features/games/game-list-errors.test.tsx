@@ -14,7 +14,7 @@ function visibleText(node: DefaultTreeAdapterTypes.Node): string {
   return "value" in node ? node.value : "childNodes" in node ? node.childNodes.map(visibleText).join(" ") : "";
 }
 
-describe.each([{ locale: "de", messages: de }, { locale: "en", messages: en }, { locale: "fr", messages: fr }])("game list failures in $locale", ({ locale, messages }) => {
+describe.each([{ locale: "de", messages: de }, { locale: "en", messages: en }, { locale: "fr", messages: fr }] as const)("game list failures in $locale", ({ locale, messages }) => {
   function publicPanel(error: string, matches: Parameters<typeof PublicGamesPanel>[0]["matches"] = []) {
     return renderToStaticMarkup(createElement(IntlProvider, {
       locale, messages, timeZone: "UTC", children: createElement(PublicGamesPanel, {

@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -85,7 +86,12 @@ it.each([
           remainingCounters: 2,
           removedCounterAmount: 1,
           counterMutation: expect.objectContaining({
-            scope: expect.objectContaining({ kind: "public_card", cardInstanceId: f.second }),
+            scope: expect.objectContaining({
+              kind: "public_card",
+              side: "runner",
+              cardInstanceId:
+                side === "runner" ? f.second : publicInstallationOf(next, f.second),
+            }),
           }),
         }),
       );

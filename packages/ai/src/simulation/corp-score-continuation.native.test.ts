@@ -34,7 +34,7 @@ function nextDecision() {
   });
   try {
     const input = inputFor(s, deck);
-    const decision = chooseAiAction(input, simulationEngineRuntimeOptions(s));
+    const decision = chooseAiAction(input, simulationEngineRuntimeOptions(s, "corp"));
     const { action } = expectCurrentPlanBinding(input, decision, {
       root: "corp.defend_servers",
       executor: "corp.defend_servers",

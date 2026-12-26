@@ -5,6 +5,7 @@ import {
   getPlayerView,
   hashState,
   replayEvents,
+  validateGameState,
 } from "../index";
 import { applyChoice } from "../test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -98,4 +99,37 @@ it("applies the chosen total as a preventable single packet", () => {
   expect(option).toBeDefined();
   const after = applyChoice(paid, "runner", option!.id);
   expect(after.runner.coreDamage).toBe(1);
+});
+
+it("rejects another affordable whole price for the suspended damage packet", () => {
+  const f = lingeringAccess({ credits: 12, shield: true });
+  const paid = applyChoice(f.access, "corp", "pay_2");
+  const frame = paid.executionStack?.[0];
+  if (frame?.kind !== "access_damage") throw Error("missing_damage_packet");
+  expect(frame.paidCredits).toBe(8);
+  const action = getLegalActions(paid, "runner").find(
+    (a) => a.type === "resolve_choice",
+  )!;
+  expect(paid.imminentEvent?.payload.ambushPaidDamage).toBe(2);
+  expect(validateGameState(paid).errors).toEqual([]);
+  const passed = applyChoice(paid, "runner", "pass");
+  expect(passed.runner.coreDamage).toBe(2);
+  expect(passed.corp.credits).toBe(4);
+  frame.paidCredits = 4;
+  expect(validateGameState(paid).errors).toContain(
+    "access_damage_package_mismatch",
+  );
+  const before = structuredClone(paid);
+  const result = applyAction(paid, {
+    matchId: paid.matchId,
+    side: "runner",
+    actionId: action.actionId,
+    clientKnownStateVersion: paid.stateVersion,
+    selectedChoices: {
+      choiceId: paid.pendingChoice!.choiceId,
+      selectedOptionIds: ["pass"],
+    },
+  });
+  expect(result.ok).toBe(false);
+  expect(paid).toEqual(before);
 });

@@ -3,8 +3,7 @@ import type { AiDecision, AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   applyAction,
   applyRandomizedTraceBidSelection,
-  quoteCorpPunishRoute,
-  quoteRandomizedTraceBidSelection,
+  playerRuleQueries,
 } from "@netgrid/engine";
 
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -72,14 +71,22 @@ export function runAiDecisionCheckpoint(
     };
   }
   const input = buildAiDecisionInput(state, fixture.actor, options);
+  const queries = playerRuleQueries(state, fixture.actor);
   let decision = chooseAiAction(input, {
-    quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
-    quoteRandomizedTraceBidSelection: (request) =>
-      quoteRandomizedTraceBidSelection(state, request),
+    quoteCorpPunishRoute: queries.quoteCorpPunishRoute,
+    quoteRandomizedTraceBidSelection: queries.quoteRandomizedTraceBidSelection,
   });
   const alreadyApplied =
     decision.selectionKind === "engine_randomized_trace_bid_selection";
   if (decision.selectionKind === "engine_randomized_trace_bid_selection") {
+    if (decision.engineCommand.quote.side !== fixture.actor)
+      return {
+        ok: false,
+        code: "engine_legality_drift",
+        message: "Die Auswahl gehört zur anderen Spielseite.",
+        input,
+        decision,
+      };
     const applied = applyRandomizedTraceBidSelection(
       state,
       decision.engineCommand,

@@ -33,6 +33,7 @@ import {
   assessCorpScoreProtection,
   compareExactProbabilities,
   corpVisibleSingleSubroutineIsUnbreakable,
+  type CorpAccessPathLedger,
   type CorpScoreProtectionIceInput,
   type ExactProbability,
   type KnownCorpScoreProtectionAssessment,
@@ -252,6 +253,7 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   runnerMemoryLimit?: number;
   runnerPreparationCreditClicks?: number;
   runnerCreditPoolHorizon?: "current" | "next_runner_turn" | "depleted";
+  runnerActionsAfterRunStart?: number;
   runnerPublicPreparedBreakers?: readonly PublicHeapBreakerPreparation[];
   runnerCredits: number;
   runnerRunOnlyCredits?: number;
@@ -470,6 +472,7 @@ export function assessBestFundedCorpScoreProtection(
   input: CorpBestFundedScoreProtectionInput,
   // Optional local trace. A rejected subset never changes a certified quote.
   unknownSubsetEvidence?: Set<string>,
+  accessPaths?: CorpAccessPathLedger,
 ): CorpFundedScoreProtectionAssessment {
   const objective: Extract<
     CorpProtectionObjective,
@@ -700,9 +703,12 @@ export function assessBestFundedCorpScoreProtection(
       ...(input.runnerPreparationCreditClicks !== undefined
         ? { runnerPreparationCreditClicks: input.runnerPreparationCreditClicks }
         : {}),
+      ...(input.runnerActionsAfterRunStart !== undefined
+        ? { runnerActionsAfterRunStart: input.runnerActionsAfterRunStart }
+        : {}),
       maximumRunnerAccessSuccessProbability:
         objective.maximumRunnerAccessSuccessProbability,
-    });
+    }, accessPaths);
     if (protection.knowledge === "unknown") {
       // An unsupported optional sibling route must remain a visible blocker,
       // but it must not erase an independently certified known subset. The

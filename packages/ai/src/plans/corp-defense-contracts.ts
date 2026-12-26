@@ -60,6 +60,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_hardware_trash"
     | "resolve_subroutine_mode"
     | "resolve_paid_break_countertrace"
+    | "resolve_marker_order"
     | "resolve_aardvark_interception"
     | "resolve_runner_bad_publicity"
     | "resolve_ice_protection_or_recovery"
@@ -297,6 +298,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         kind: "runner_bad_publicity";
         choiceId: string;
         sourceStateVersion: number;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "marker_order";
+        choiceId: string;
+        sourceStateVersion: number;
+        runId: RunId;
+        offer: string;
         selectedOptionId: string;
       }
     | {

@@ -507,9 +507,9 @@ export function applyBadPublicityRunAftermath(
   let badPublicityAdded = 0;
   if (aftermath.kind === "successful_run_counted_subtypes") {
     if (!successful) return false;
-    let tagsAdded = tagContinuation
-      ? Math.max(0, host.state.runner.tags - tagContinuation.runnerTagsBefore)
-      : aftermath.runnerTagsOnSuccess;
+    if (tagContinuation && tagContinuation.receivedTags === undefined)
+      throw Error("run_end_tag_receipt_missing");
+    let tagsAdded = tagContinuation ? tagContinuation.receivedTags! : aftermath.runnerTagsOnSuccess;
     if (!resumeAfterTag) {
       if (!legalAction)
         throw new Error("Run-end Add-Tag braucht eine LegalAction.");

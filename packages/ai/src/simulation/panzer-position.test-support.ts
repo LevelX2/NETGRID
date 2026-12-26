@@ -199,7 +199,11 @@ export function panzerPosition(prefix: PanzerPrefix, version: number) {
   return state;
 }
 
-export function panzerDecision(state: GameState, side: Side = "corp") {
+export function panzerDecision(
+  state: GameState,
+  side: Side = "corp",
+  strategy?: import("../plans/corp-decision-observation").ObservedCorpProbe,
+) {
   const input = buildAiDecisionInput(state, side, {
     difficulty: "normal",
     actionNumber: state.stateVersion,
@@ -210,7 +214,7 @@ export function panzerDecision(state: GameState, side: Side = "corp") {
       state.deckMetadata?.[side],
     ),
   });
-  const decision = chooseAiAction(input);
+  const decision = chooseAiAction(input, strategy ? { corpAgendaProbe: { strategy } } : undefined);
   const plan = decision.decisionDebug!.planFirstDecision!;
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,

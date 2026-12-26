@@ -301,6 +301,9 @@ export function bindMatchActionOffer(
   if (selection !== undefined || legalAction.choiceRequirements?.length) {
     if (
       !selection ||
+        Object.keys(selection).some(
+          (key) => key !== "choiceId" && key !== "selectedOptionIds" && key !== "selectedOptionAmounts",
+        ) ||
       !choice ||
       choice.side !== input.side ||
       selection.choiceId !== choice.stateVersion + 1 ||
@@ -344,7 +347,7 @@ export function bindMatchActionOffer(
       actionId: legalAction.actionId,
       clientKnownStateVersion: input.clientKnownStateVersion,
       idempotencyKey: input.idempotencyKey,
-      ...(input.selectedTargets
+      ...(input.selectedTargets !== undefined
         ? { selectedTargets: input.selectedTargets }
         : {}),
       ...(selectedChoices ? { selectedChoices } : {}),

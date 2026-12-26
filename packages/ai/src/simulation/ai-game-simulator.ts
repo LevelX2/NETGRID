@@ -76,7 +76,8 @@ import {
   selfplayTraceFactsForSimulationDecision,
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
-import { projectedPlanCheck } from "./corp-projected-plan-check";
+import { bindPlanForecast } from "../runtime/maestro";
+import { createForecastQuote } from "../runtime/maestro-forecast";
 import {
   bindSimulationDecks,
   deckSnapshotForSimulation,
@@ -315,6 +316,7 @@ export function createAiGameSimulator(
       corpDeckPreparationCapture,
       corpStrategyAdvice,
       corpStrategyCapture,
+      corpDecisionDetails,
       corpOrderTrial,
       corpProjectTrial,
       corpScoreTrial,
@@ -323,6 +325,15 @@ export function createAiGameSimulator(
     } = settings;
     const choosePlans = corpOrderTrial?.mode === "plan_competition";
     const chooseIce = choosePlans || corpOrderTrial?.mode === "ice_destination";
+    if (
+      corpDecisionDetails !== undefined &&
+      (corpDecisionDetails !== true ||
+        !corpStrategyCapture ||
+        corpStrategyExperiment ||
+        corpProjectTrial ||
+        (corpOrderTrial && (!choosePlans || corpOrderTrial.actionIndex !== undefined)))
+    )
+      throw Error("corp_strategy:detail_config");
     const trialIndex =
       corpStrategyExperiment?.mode === "evaluate"
         ? corpStrategyExperiment.measuredAt ??
@@ -541,6 +552,11 @@ export function createAiGameSimulator(
             preparation,
             corpStrategyAdvice,
             corpStrategyExperiment,
+            corpDecisionDetails
+              ? choosePlans
+                ? "plan_competition"
+                : "reference"
+              : undefined,
           )
         : undefined;
     let state = createGame({
@@ -686,7 +702,7 @@ export function createAiGameSimulator(
                 ...config,
                 aiDecisionRuntimeOptions: {
                   ...config.aiDecisionRuntimeOptions,
-                  ...simulationEngineRuntimeOptions(state),
+                  ...simulationEngineRuntimeOptions(state, side),
                   persistTacticalPlanMemory: false,
                   corpAgendaProbe: probe,
                 },
@@ -729,19 +745,19 @@ export function createAiGameSimulator(
         !corpProtectionOrder &&
         (corpOrderTrial.actionIndex === undefined ||
           corpOrderTrial.actionIndex === index);
+      const competition = compete
+        ? bindPlanForecast(input, createForecastQuote(state, input, deckSnapshots.corp, true))
+        : undefined;
       const strategyRequest =
         strategy && ranking
           ? strategy.beforeChoice(
               input,
               ranking,
               measurement,
-              compete
+              compete && competition
                 ? preparePlanCompetition(
-                    createCorpTurnForecast(state, true),
-                    projectedPlanCheck(
-                      state,
-                      input,
-                      deckSnapshots.corp,
+                    competition.forecast,
+                    competition.review(
                       false,
                       corpOrderTrial.contestedInstall
                         ? corpOrderTrial.developmentDiscount
@@ -770,6 +786,12 @@ export function createAiGameSimulator(
         });
       }
       const scoreReview = continuation?.prepare(input);
+      const evaluation = strategyRequest && corpStrategyExperiment?.mode === "evaluate" &&
+        corpStrategyExperiment.positionPlanning && corpStrategyExperiment.planReview
+        ? bindPlanForecast(input, createForecastQuote(
+            state, input, deckSnapshots.corp, corpStrategyExperiment.incomeActions === true,
+          ))
+        : undefined;
       let decision: AiDecision;
       try {
         decision = chooseDecisionForSimulation(
@@ -779,7 +801,7 @@ export function createAiGameSimulator(
             ...config,
             aiDecisionRuntimeOptions: {
               ...config.aiDecisionRuntimeOptions,
-              ...simulationEngineRuntimeOptions(state),
+              ...simulationEngineRuntimeOptions(state, side),
               ...(measurement ? { corpAgendaProbe: measurement.probe } : {}),
               ...(strategyRequest
                 ? {
@@ -789,7 +811,7 @@ export function createAiGameSimulator(
                         ? {
                             ...strategyRequest,
                             ...comparisonForecast(
-                              createCorpTurnForecast(
+                              evaluation?.forecast ?? createCorpTurnForecast(
                                 state,
                                 corpStrategyExperiment.incomeActions === true,
                               ),
@@ -822,12 +844,9 @@ export function createAiGameSimulator(
                             ...(corpStrategyExperiment.agendaAfterIceAt === index
                               ? { agendaAfterIce: true as const }
                               : {}),
-                            ...(corpStrategyExperiment.planReview
+                            ...(evaluation
                               ? {
-                                  planCheck: projectedPlanCheck(
-                                    state,
-                                    input,
-                                    deckSnapshots.corp,
+                                  planCheck: evaluation.review(
                                     corpStrategyExperiment.defenseVariants ===
                                       true,
                                   ),
@@ -897,6 +916,7 @@ export function createAiGameSimulator(
         throw new CorpTurnUnavailable("random");
       const randomizedResult = applySimulationEngineSelection(
         state,
+        side,
         decision,
         `ai-sim-${index}`,
       );
@@ -975,12 +995,14 @@ export function createAiGameSimulator(
           ? corpProtectionOrder
           : undefined,
         measurement?.probe.strategy?.band?.decision?.iceDestination,
+        measurement?.probe.iceObservation,
       );
       planTrace?.applied(
         input,
         action,
         (decision.selectionKind ?? "direct") === "direct",
         measurement?.probe.strategy?.search?.strategicChoice,
+        strategyRequest?.observation,
       );
       continuation?.applied(
         input,

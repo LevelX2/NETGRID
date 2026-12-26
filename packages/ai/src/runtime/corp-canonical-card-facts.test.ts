@@ -1,6 +1,8 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as planning from "@netgrid/cards/planning";
 
+import { agendaRunStarts } from "../corp/defense/agenda-access-budget";
 import { createAiHintsByCard } from "../ai-hints";
 import {
   corpArchivesToHqOperationProfile,
@@ -13,6 +15,7 @@ import {
   corpTaggedCreditDenialOperationProfile,
   corpTaggedMeatDamageOperationProfile,
   corpTraceTagSourceProfile,
+  corpPublicDirectCentralRunProfiles,
   corpPublicFixedOffServerRunProfiles,
 } from "./corp-canonical-card-facts";
 import {
@@ -48,6 +51,67 @@ describe("canonical Corp card facts", () => {
       expect(corpPublicFixedOffServerRunProfiles(definitionId)).toEqual([]);
     }
   });
+  it("prices equivalent public run abilities under a different definition id", () => {
+    const original = planning.planningCardByDefinitionId;
+    const alias = syntheticCardDefinitionId("central-run-probe");
+    const redirected = syntheticCardDefinitionId("off-server-probe");
+    const noClick = syntheticCardDefinitionId("zero-repair-click-probe");
+    const base = original(701)!;
+    const freeAction = {
+      ...base,
+      engine: {
+        ...base.engine,
+        maintenance: { repair: { ...base.engine.maintenance!.repair, actions: 0 } },
+      },
+    };
+    const spy = vi.spyOn(planning, "planningCardByDefinitionId").mockImplementation(
+      (id) => id === noClick
+        ? freeAction
+        : original(id === alias ? 701 : id === redirected ? 274 : id),
+    );
+    try {
+      expect(corpPublicDirectCentralRunProfiles(alias, "hq")).toEqual([
+        {
+          clicks: 1,
+          accessCount: 3,
+          entersMaintenance: true,
+          repair: { clicks: 1, credits: 2 },
+        },
+      ]);
+      expect(corpPublicDirectCentralRunProfiles(noClick, "hq")).toEqual([
+        {
+          clicks: 1,
+          accessCount: 3,
+          entersMaintenance: true,
+          repair: { clicks: 0, credits: 2 },
+        },
+      ]);
+      const [run] = corpPublicDirectCentralRunProfiles(noClick, "hq");
+      const starts = agendaRunStarts([{
+        entry: "hq",
+        access: "hq",
+        clicks: run!.clicks,
+        count: run!.accessCount,
+        exposure: { maximumPoints: 6, expectedPoints: 6 },
+        overload: { ...run!, inMaintenance: true, needsQuote: false, slot: 0 },
+      }], 1);
+      expect(starts?.get(2)).toMatchObject([
+        { entry: "hq", access: "hq", clicks: 1, count: 3, repairAfterClicks: 0 },
+      ]);
+      expect(starts?.has(0)).toBe(false);
+      expect(corpPublicDirectCentralRunProfiles(alias, "rd")).toEqual(
+        corpPublicDirectCentralRunProfiles(701, "rd"),
+      );
+      expect(corpPublicFixedOffServerRunProfiles(redirected)).toEqual([
+        { entryServerId: "archives", accessServerId: "hq" },
+      ]);
+      expect(corpPublicDirectCentralRunProfiles(redirected, "hq")).toEqual([]);
+      expect(corpPublicFixedOffServerRunProfiles(alias)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("distinguishes a plain scored credit pool from installed banks and conditional score rewards", () => {
     expect(
       corpScoreHostedCreditPayoutProfile(421),

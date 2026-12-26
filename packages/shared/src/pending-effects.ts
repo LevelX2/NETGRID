@@ -103,7 +103,8 @@ export type PendingAddTagContinuation =
       tagStepIndex: number;
       nextStepIndex: number;
       accessZone: "installed" | "hq" | "rd" | "archives";
-      runnerTagsBefore: number;
+      sourceDefinitionId: CardDefinitionId;
+      receivedTags?: number;
     }
   | {
       kind: "card_effect_on_play";
@@ -113,9 +114,16 @@ export type PendingAddTagContinuation =
       nextEffectIndex: number;
       creditGainOrdinal: number;
       runnerTagsBefore: number;
+      receivedTags?: number;
     }
   | {
       kind: "runner_draw_tax";
+      receiptPublished?: {
+        remainingDrawCount: number;
+        drawnCardIds: CardInstanceId[];
+        taxSources: CardInstanceId[];
+        tagsAdded: number;
+      };
       sequenceId: number;
       sourceCardId: CardInstanceId;
       sourceIndex: number;
@@ -137,6 +145,7 @@ export type PendingAddTagContinuation =
       dieRolls: number[];
       tagAmount: number;
       runnerTagsBefore: number;
+      receivedTags?: number;
     }
   | {
       kind: "runner_start_turn";
@@ -145,6 +154,7 @@ export type PendingAddTagContinuation =
       nextCounterEffectIndex: number;
       tagAmount: number;
       runnerTagsBefore: number;
+      receivedTags?: number;
     }
   | {
       kind: "trace_add_counter";
@@ -168,6 +178,7 @@ export type PendingAddTagContinuation =
       kind: "successful_run_access_replacement";
       runId: RunId;
       runnerTagsBefore: number;
+      receivedTags?: number;
     }
   | {
       kind: "successful_run_tag_toll";
@@ -184,6 +195,7 @@ export type PendingAddTagContinuation =
       runId: RunId;
       successful: boolean;
       runnerTagsBefore: number;
+      receivedTags?: number;
     }
   | {
       kind: "end_turn_tag";
@@ -191,6 +203,7 @@ export type PendingAddTagContinuation =
       sourceCardIds: CardInstanceId[];
       nextSourceIndex: number;
       runnerTagsBefore: number;
+      receivedTags?: number;
       accumulatedTagsAddedBeforeCurrentSource: number;
     };
 

@@ -294,6 +294,8 @@ function createIceDestinationTrial(
   let expected:
     | {
         first: string;
+        source: string;
+        server: string | null;
         matches: CorpTurnOption["matches"];
         maximum: Binding["maximum"];
       }
@@ -331,6 +333,8 @@ function createIceDestinationTrial(
           result: compare(input, forecast, offers, binding, (first, next) => {
             expected = {
               first,
+              source: next.source,
+              server: next.server,
               matches: next.matches,
               maximum: binding.maximum,
             };

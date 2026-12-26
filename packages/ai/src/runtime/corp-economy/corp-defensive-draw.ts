@@ -377,8 +377,9 @@ export function latestCorpMandatoryDrawIndex(input: AiDecisionInput): number {
 
 export function corpOptionalStartDrawTakenInEventTailThisTurn(
   input: AiDecisionInput,
+  mandatoryIndex = latestCorpMandatoryDrawIndex(input),
 ): boolean {
-  const mandatoryDraw = input.eventTail?.[latestCorpMandatoryDrawIndex(input)];
+  const mandatoryDraw = input.eventTail?.[mandatoryIndex];
   return positiveSafeInteger(
     mandatoryDraw?.publicPayload?.corpMandatoryOptionalAgendaCardCount,
   );

@@ -95,16 +95,39 @@ export function corpPublicFixedOffServerRunProfiles(
   return result;
 }
 
+/** Only a pure source can resume at its printed normal maintenance price. */
+export function corpPlainMaintenancePrice(
+  definitionId: number | undefined,
+  family: "abilities" | "icebreakerAbilities",
+) {
+  const engine = planningCard(definitionId)?.engine;
+  const repair = engine?.maintenance?.repair;
+  if (
+    !engine || !engine[family]?.length ||
+    repair?.timing !== "owner_main_outside_run" ||
+    !Number.isSafeInteger(repair.actions) || repair.actions < 0 ||
+    !Number.isSafeInteger(repair.credits) || repair.credits < 0 ||
+    !Object.keys(engine).every((key) =>
+      ["schemaVersion", "characteristics", "maintenance", family].includes(key),
+    )
+  ) return;
+  return { clicks: repair.actions, credits: repair.credits };
+}
+
 /** Visible installed abilities that can start a normal central breach with a
  * deeper base access. Commitments and encounter modifiers belong elsewhere. */
-export function corpPublicDirectCentralMultiaccess(
+export function corpPublicDirectCentralRunProfiles(
   definitionId: number | undefined,
   serverId: "hq" | "rd",
-  availableClicks: number,
-): number {
+) {
   const card = planningCard(definitionId);
-  let maximum = 1;
-  if (card?.side !== "runner") return maximum;
+  const runs: {
+    clicks: number;
+    accessCount: number;
+    entersMaintenance: boolean;
+    repair?: { clicks: number; credits: number };
+  }[] = [];
+  if (card?.side !== "runner") return runs;
   for (const ability of card.engine.abilities ?? []) {
     if (
       ability.kind !== "activated" ||
@@ -125,7 +148,7 @@ export function corpPublicDirectCentralMultiaccess(
       (sum, cost) => sum + (cost.kind === "action" ? cost.amount : 0),
       0,
     );
-    if (clicks > availableClicks) continue;
+    if (!Number.isSafeInteger(clicks)) continue;
     const effect = ability.effects[0];
     if (
       effect?.kind !== "make_run" ||
@@ -146,9 +169,22 @@ export function corpPublicDirectCentralMultiaccess(
         : !effect.target.allowedServers?.includes(serverId))
     )
       continue;
-    maximum = Math.max(maximum, effect.accessCount);
+    const entersMaintenance = ability.costs.some(
+      (cost) => cost.kind === "enter_maintenance",
+    );
+    // Only an isolated active run has the same passive rig before and
+    // after overload. Mixed sources require a new board quote.
+    const repair = entersMaintenance && card.engine.abilities?.length === 1
+      ? corpPlainMaintenancePrice(definitionId, "abilities")
+      : undefined;
+    runs.push({
+      clicks,
+      accessCount: effect.accessCount,
+      entersMaintenance,
+      ...(repair ? { repair } : {}),
+    });
   }
-  return maximum;
+  return runs;
 }
 export type CorpTaggedDamagePayoffProfile = Readonly<{
   requiredRunnerTags: number;

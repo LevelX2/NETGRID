@@ -1,3 +1,8 @@
+export {
+  ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID,
+  parseAccessProgramInstallRoute,
+  formatAccessProgramInstallRoute,
+} from "./access-program-install-route";
 export * from "./deck-icons";
 export {
   CHOICE_SOURCE_KINDS,
@@ -61,7 +66,7 @@ export type {
   RunnerReserveRunQuote,
   RunnerDelayedInstallHardwareQuote,
 } from "./runner-action-quotes";
-export type { PlayerAction, ReplayableEngineAction } from "./player-action";
+export type { ActorActionReferences, PlayerAction, ReplayableEngineAction } from "./player-action";
 export {
   ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION,
   ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION,
@@ -375,6 +380,14 @@ export type {
   CorpDrawCompletionReceipt,
   CorpDrawTransaction,
 } from "./draw-state";
+export type {
+  ExecutionFrame,
+  RunStartDamageFrame,
+  MarkerResult,
+  OnPlayDamageFrame,
+  AccessDamageFrame,
+  FirstDamageDrawFrame,
+} from "./execution-stack";
 export type { GameState, AiTurnPlanRandomDrawRecord } from "./game-state";
 export {
   CORP_ROOT_REZ_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION,

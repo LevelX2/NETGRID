@@ -6,9 +6,14 @@ Stand: 2026-12-26
 
 ## Project Lion
 
-[Project Lion](engine/project-lion.md) beschreibt die Trennung von
-Regelausführung, Anzeige und Spielereingabe für Mensch und KI sowie die
-anschließende Einführung des Ausführungsstapels innerhalb der Rules Engine.
+[Project Lion 2](engine/project-lion-2.md) führt die Schadenspakete beim
+Run-Beginn erst nach Abschluss ihrer Reaktionen fort. Die
+[Teilabnahme LION-18a](engine/project-lion-2.md#teilabnahme-18a) dokumentiert
+die geprüften Abläufe und die offenen Regelfragen.
+
+Die [Abnahme von Project Lion](engine/project-lion.md#lion-11--gesamtprojekt-abnehmen)
+verbindet den [Spielervertrag](engine/player-contract.md) für Mensch und KI
+mit der Prüfung des [Ausführungsstapels](engine/execution-stack.md) in der Engine.
 
 ## Spielchronik
 

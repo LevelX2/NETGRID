@@ -14,6 +14,7 @@ import {
 } from "./optional-agenda-steal";
 import {
   bindChoiceSource,
+  formatAccessProgramInstallRoute,
   isChoiceSourceOf,
   readChoiceBindings,
 } from "@netgrid/shared";
@@ -553,7 +554,7 @@ export function installAccessedAgendaAsRunnerProgram(
       kind: "access",
       targetCardId: sourceCardId,
       originalChoiceId: legalAction.actionId,
-      originalChoiceSource: `access.agenda_install_as_runner_program:${sourceCardId}:${memoryCost}`,
+      originalChoiceSource: formatAccessProgramInstallRoute(sourceCardId, memoryCost),
       options: trashableIds.map((cardId) => ({
         id: `card_${cardId}`,
         label: host.cards.definitionFor(cardId).title,

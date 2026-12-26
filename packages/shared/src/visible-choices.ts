@@ -1,7 +1,7 @@
 import type { CardInstanceId, CardDefinitionId } from "./identifiers";
 import type { ServerId } from "./server-ids";
 import type { VisibleMandatoryCorpRezCosts } from "./rez-quotes";
-import type { ChoiceOption, ChoiceRequest } from "./pending-choices";
+import type { ChoiceContinuation, ChoiceOption, ChoiceRequest } from "./pending-choices";
 import type { RunnerRunPaymentQuote } from "./runner-run-payment-quote";
 import type { CorpRunStartOptionQuote } from "./corp-board-run-projection";
 import type { RunnerPreventionOptionQuote } from "./runner-prevention-option-quote";
@@ -166,10 +166,60 @@ export function programInstallMemoryForSelection(
   return { ...destination, selectedMemoryFreed };
 }
 
-export type VisibleChoiceRequest = Omit<
+type FortCleanup = Extract<ChoiceContinuation, { family: "corp_fort_capacity_cleanup" }>;
+
+/** Provenance of an offered decision. Resuming the effect is private to the Engine. */
+type ChoiceContext =
+  | Extract<
+      ChoiceContinuation,
+      {
+        family:
+          | "card_effect_discard_from_grip"
+          | "corp_archives_root_install_rez"
+          | "corp_advancement_counter"
+          | "corp_start_turn_tag_roll"
+          | "corp_scored_agenda_hq_shuffle"
+          | "corp_hq_agenda_reveal_credits"
+          | "runner_grip_install_with_temporary_credits"
+          | "runner_hidden_draw_keep_or_top_replacement"
+          | "runner_post_break_stealth_loss";
+      }
+    >
+  | Omit<Extract<ChoiceContinuation, { family: "optional_trace" }>, "returnActiveSide">
+  | Omit<
+      Extract<ChoiceContinuation, { family: "runner_program_trash_before_install" }>,
+      "preEncounterInstallOriginActionId" | "programSwapOriginActionId"
+    >
+  | (Omit<FortCleanup, "paidActivatedAbility"> & {
+      paidActivatedAbility?: Pick<
+        NonNullable<FortCleanup["paidActivatedAbility"]>,
+        "kind" | "sourceCardId" | "sourceDefinitionId" | "sourceAbilityId"
+      > & { sourceServerId: FortCleanup["serverId"] };
+    });
+
+export type VisibleChoiceRequest = Pick<
   ChoiceRequest,
-  "side" | "options" | "negotiatedExchange" | "source"
+  | "choiceId"
+  | "kind"
+  | "prompt"
+  | "sourceCardInstanceId"
+  | "sourceCardDefinitionId"
+  | "minSelections"
+  | "maxSelections"
+  | "selectionOrdering"
+  | "stateVersion"
+  | "visibility"
+  | "presentationKey"
+  | "resolutionKind"
+  | "deckTopOrderPresentation"
+  | "stackSearchResolution"
+  | "cardSearchPresentation"
+  | "runnerRunStartExposure"
+  | "corpIceRezPayment"
+  | "corpStartDrawQuote"
+  | "traceCorpPayment"
 > & {
+  continuation?: ChoiceContext;
   /** Read only here. Only the Engine resolves a choice by its typed source. */
   source: string;
   side: Side;

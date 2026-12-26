@@ -108,6 +108,12 @@ export type LastIcePassageConditionQuote = {
 );
 
 export type RunState = {
+  /** Private run-start snapshot while choosing a marker or waiting for its result. */
+  startDamage?: {
+    windowAmount?: number;
+    damageId: string;
+    order: { counterType: CounterType; count: number; completed?: number }[];
+  };
   /** Own fort's public retaliation is spent even if the Corp declines. */
   fortTrashDamageUsedDefinitionIds?: CardDefinitionId[];
   fortTrashSeenCardIdsByServer?: Partial<Record<Exclude<ServerId, "new_remote">, CardInstanceId[]>>;

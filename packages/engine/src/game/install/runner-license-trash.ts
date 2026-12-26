@@ -229,7 +229,8 @@ export function resolveQueuedRunnerLicenseTrash(
     if (rule.kind === "runner_draw_cards") {
       if (!draw) return;
       if (record.drawSequenceId !== undefined) {
-        if (state.runnerDrawSequence?.sequenceId === record.drawSequenceId)
+        if (state.runnerDrawSequence?.sequenceId === record.drawSequenceId ||
+            state.pendingFirstDamageRewards?.tagReturn?.draw?.sequenceId === record.drawSequenceId)
           return;
         completeLicenseDraw(
           action,

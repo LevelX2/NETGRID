@@ -109,36 +109,7 @@ export function collectEventModificationCandidates(
   if (event.eventType === "damage") {
     const cybertech = cybertechThinkTankBoostCandidates(state, event);
     if (cybertech.length > 0) return cybertech;
-    if (event.payload.cannotBePrevented === true) return [];
-    const surcharge = event.payload.damagePreventionSurcharge;
-    const paymentState =
-      surcharge === undefined ? state : cloneGameStateForAction(state);
-    if (surcharge !== undefined) {
-      if (
-        typeof surcharge !== "number" ||
-        !Number.isSafeInteger(surcharge) ||
-        surcharge <= 0
-      )
-        throw Error("damage_prevention_surcharge_quote_invalid");
-      if (availableRunnerRunCreditsWithoutSupport({ state }) < surcharge)
-        return [];
-      spendRunnerRunCredits({ state: paymentState }, surcharge);
-    }
-    const runtime = collectRuntimeDamagePreventionCandidates(
-      paymentState,
-      event,
-    );
-    const harness = collectHarnessDamagePreventionCandidates(
-      paymentState,
-      event,
-    );
-    return [...runtime, ...harness].map((candidate) =>
-      typeof surcharge === "number" &&
-      candidate.kind === "prevent" &&
-      candidate.controller === "runner"
-        ? { ...candidate, damagePreventionSurcharge: surcharge }
-        : candidate,
-    );
+    return collectDamagePreventionCandidates(state, event);
   }
   if (event.eventType === "add_tag") {
     const automatic = automaticTagAvoidanceCandidate(state, event);
@@ -149,6 +120,44 @@ export function collectEventModificationCandidates(
   if (event.eventType === "runner_installed_trash")
     return collectRuntimeTrashPreventionCandidates(state, event);
   return [];
+}
+
+// The boost stage is over, including when the Corp passed. A partial
+// payment can offer more prevention, but cannot open another boost.
+export function collectDamagePreventionCandidates(
+  state: GameState,
+  event: ImminentEvent,
+): EventModificationCandidate[] {
+  if (event.payload.cannotBePrevented === true) return [];
+  const surcharge = event.payload.damagePreventionSurcharge;
+  const paymentState =
+    surcharge === undefined ? state : cloneGameStateForAction(state);
+  if (surcharge !== undefined) {
+    if (
+      typeof surcharge !== "number" ||
+      !Number.isSafeInteger(surcharge) ||
+      surcharge <= 0
+    )
+      throw Error("damage_prevention_surcharge_quote_invalid");
+    if (availableRunnerRunCreditsWithoutSupport({ state }) < surcharge)
+      return [];
+    spendRunnerRunCredits({ state: paymentState }, surcharge);
+  }
+  const runtime = collectRuntimeDamagePreventionCandidates(
+    paymentState,
+    event,
+  );
+  const harness = collectHarnessDamagePreventionCandidates(
+    paymentState,
+    event,
+  );
+  return [...runtime, ...harness].map((candidate) =>
+    typeof surcharge === "number" &&
+    candidate.kind === "prevent" &&
+    candidate.controller === "runner"
+      ? { ...candidate, damagePreventionSurcharge: surcharge }
+      : candidate,
+  );
 }
 
 export function collectRuntimeDamagePreventionCandidates(

@@ -19,7 +19,57 @@ export type CorpOwnerObservation = {
   subject: string;
   site?: string;
   retained: boolean;
+  assessment?: {
+    purpose: "agenda_search";
+    stage: "need" | "capacity" | "history" | "budget" | "route" | "admission";
+    knowledge: "known" | "unknown";
+    category:
+      | "impossible"
+      | "obligation"
+      | "unknown"
+      | "not_recommended"
+      | "not_chosen"
+      | null;
+    financedSearch?: boolean;
+    boundary?: "unknown_draw";
+  };
 };
+
+export function observeAgendaSearch(rows: CorpOwnerObservation[]) {
+  type Assessment = NonNullable<CorpOwnerObservation["assessment"]>;
+  return (
+    stage: Assessment["stage"],
+    reason: string,
+    category: Assessment["category"],
+    action: string | null = null,
+    subject = "agenda_search",
+    offer?: { site: string | undefined; financedSearch: boolean },
+  ): undefined => {
+    rows.push({
+      module:
+        stage === "need"
+          ? "corp.score_agenda"
+          : "corp.hand_and_agenda_management",
+      reason,
+      subject,
+      action,
+      ...(offer?.site ? { site: offer.site } : {}),
+      retained: category === null,
+      assessment: {
+        purpose: "agenda_search",
+        stage,
+        category,
+        knowledge: category === "unknown" ? "unknown" : "known",
+        ...(offer
+          ? {
+              financedSearch: offer.financedSearch,
+              boundary: "unknown_draw" as const,
+            }
+          : {}),
+      },
+    });
+  };
+}
 
 export type ObservedCorpProbe = CorpStrategyProbe & {
   draws?: CorpScoreDrawObservation[];
@@ -71,10 +121,16 @@ export function observeHandInventory(facts: CorpHandInventoryFacts) {
 }
 
 export type CorpDecisionObservation = {
+  procedure?: "reference" | "plan_competition" | "ice_destination";
+  /** Private scalar projection of the continuation checked by the engine. */
+  plannedFollowUps?: { source: string; server: string | null }[];
+  /** A fresh match on the next real command, never the projected ID. */
+  iceFollowUpAction?: string | null;
   index: number;
   version: number;
   legal: {
     action: string;
+    source: string;
     type: string;
     site: string | null;
     card: string | null;
@@ -136,6 +192,7 @@ export function beginCorpObservation(
     version: input.playerView.stateVersion,
     legal: input.legalActions.map((a) => ({
       action: a.actionId,
+      source: a.source,
       type: a.type,
       card: ownCards.find((c) => c.instanceId === a.source)?.title ?? null,
       site: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,

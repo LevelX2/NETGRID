@@ -20,10 +20,54 @@ und ersten Befehl zusammen lesen.
 | Was hat die Suche erreicht? | `decision.origins` zählt für die zehn Rollen Pläne, verfügbare Pläne, Wege, erste Schritte, die Bündelung und die Abgabe als Ausführer oder Begünstigter. `observation.admission.plans` ordnet Blockaden, Elternbedarf und Aktions-IDs zu. Zusätzliche Verteidigungsvarianten erscheinen getrennt in `candidates` oder `observation.missedDefense`. |
 | Was wurde zusammengelegt? | `candidates` zeigt den Auftrag samt Zweck, Ausführer und Ergebnis. `into` verweist auf den beibehaltenen Kandidaten. Ein gleicher erster Befehl kann zwei unterschiedliche Absichten bündeln. `equivalent_facts` bedeutet Gleichheit der verwendeten Vergleichsmerkmale. |
 | Wer gab die erste Präferenz vor? | Die reguläre Restzugsuche liefert `decision.reference`. `observation.lines` enthält für den ersten berücksichtigten Weg je Kandidat Priorität, Pflichten, Präferenz, Beiträge und Suchwert. Dieser Suchwert und die spätere Stellungsbewertung haben unterschiedliche Skalen. |
-| Wurde bewertet? | `decision.block` nennt z. B. einen Vorrang, einen laufenden Auftrag oder ein einziges verbleibendes Angebot. Nur `evaluated` belegt einen Aufruf. Ein reines Engine-Fenster kann ohne Planvergleich bleiben. |
+| Wurde bewertet? | `decision.block` nennt z. B. einen Vorrang, einen laufenden Auftrag oder ein einziges verbleibendes Angebot. `evaluated` zeigt, ob tatsächlich Werte vorliegen. Beim Planvergleich kann ein Aufruf ohne Werte enden. Dann nennt `competition.reason` die Ursache. Ein reines Engine-Fenster kann ohne Planvergleich bleiben. |
 | Wo endet die Vorschau? | `observation.previews` verknüpft Wegnummer, Folge, Quellen und Orte der Anschlüsse mit ihrem Prüfgrund. Bei `value: null` trennt `visit` unbekannte Ergebnisse von unbesuchten Wegen. [Suchbudget je Einstieg](#wie-die-24-schritte-verteilt-sind) in `decision.coverage`. `preferred` gilt zum Zeitpunkt des Besuchs. Die übernommene Folge steht in `decision.options[].projected`. |
 | Wie kam der Wert zustande? | Je Weg zeigen `before`, `after`, `cost` und `income` die verfügbaren Merkmale. `contributions` zerlegt den deterministischen Wert. `adjustment` ist die Differenz zum tatsächlich verwendeten Wert eines ggf. anderen Bewerters. `behind` misst den Abstand zur Spitze. `changes` vergleicht die Beiträge der endgültigen Wahl mit der Vorauswahl. |
 | Was wurde wirklich getan? | `reviews` verbindet die spätere Prüfung mit dem Ursprungsindex. `execution` enthält die bestätigte Auflösung, die Aktion und den Zustandshash danach. Bei einem bereits gebundenen Befehl kann die erneute Suche eine andere Vorauswahl liefern. |
+
+Beim Planvergleich von Maestro liefert `decision.competition` die
+ursprüngliche Abrechnung. `scope` unterscheidet vollständig bewertete
+Angebote (`complete`), eine Teilbewertung (`partial`) und einen offenen
+Vergleich ohne Preise (`open`). `rows[].index` bleibt der Platz im
+ursprünglichen Angebot. Die Wertanteile stehen in `rows[].components`.
+Für eine unbekannte Ziehung in `hidden` bleiben der Wert und der Abstand
+zur Spitze leer. Die bekannten Pläne können trotzdem wechseln.
+
+`leaders` nennt die Spitze nach einer gegebenenfalls gesondert belegten
+Entscheidung zwischen gleich bewerteten ICE an einer Zentrale.
+`selected` nennt die tatsächlich
+gewählte Alternative. Bei Gleichstand, einer gesperrten Änderung oder
+offener Referenz bleibt die Vorauswahl bestehen. `competition.execution`
+zeigt, wie viele Schritte der ausgewählten bewerteten Folge die Engine
+bestätigt hat. `preview` verweist auf den Eintrag in
+`observation.previews` mit demselben nullbasierten Index wie die
+Agendenliste. `followUps` bewahrt die zugehörigen Quellen und
+Orte. Endet die Aufzeichnung nach dem bestätigten Anfang, steht dort
+`prefix`. Bei einem abweichenden nächsten Schritt steht dort `replanned`. Für einen Gleichstand gibt es
+keinen solchen Folgeauftrag. Die ausgeführte Aktion steht immer unter
+`execution` am Fenster. Die [nativen Beispiele](../../../packages/ai/src/simulation/corp-maestro-explanation.native.test.ts)
+prüfen unter anderem den Wechsel von Platz 1 auf 3 bei offenem Platz 0.
+
+Bei zwei Klicks kann die Verteidigung dasselbe ICE für die Zentrale
+und für einen Wertungsplan am Außenfort prüfen. Dann beschreibt
+`iceDestination` die Zielwahl, `decision` bleibt leer.
+`result.target` bezeichnet die geprüfte Zentrale, `target` den gewählten
+Ort und `appliedTarget` den Einbauort dieser ICE-Kopie. Ein offener
+Vergleich gibt kein Ziel vor. `next` zeigt den unmittelbar anschließenden
+Corp-Schritt im selben Zug, sofern die Folge so weit gespielt wurde.
+
+| `iceDestination.execution` | Aussage |
+| --- | --- |
+| `abstained` | Der Zielvergleich blieb offen. |
+| `other_plan` | Die Corp führte den vorgeschlagenen ersten Schritt nicht direkt aus. |
+| `first_only` | Der Lauf endete mit dem ICE-Einbau. |
+| `replanned` | Die Partie ging weiter und der anschließende Befehl bestätigte die vorgesehene Folge nicht. |
+| `confirmed` | Beide Befehle wurden mit der richtigen Quelle am vorgesehenen Ort ausgeführt. |
+
+Eine neue Regelentscheidung zwischen den Klicks unterbricht die Bestätigung.
+Für die Prüfung zählt der nächste echte Befehl mit passender Version und
+frischer legaler Aktion. Interne Schritte der Engine bleiben unsichtbar.
+Ein zufallsabhängiger Einbau allein belegt keine Zielwahl.
 
 Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Übergängen. Sie kann weder unbesuchte Kombinationen bewerten noch interne
@@ -46,6 +90,36 @@ Entwicklungen. Null lässt einen Einbau und Operationen zu. Bei einer
 vorgeschalteten Finanzierung gibt `fundingGap` den Fehlbetrag vor
 dieser Finanzierung an. Daher kann das Modul einen Weg schon für
 machbar halten, der zunächst eine Geldaktion voraussetzt.
+
+### Warum eine Agendasuche beginnt oder ausbleibt
+
+Für die [freie Agendasuche](corp-plan-contracts.md#10-corphand_and_agenda_management)
+tragen die Einträge in `observation.ownerDecisions` den Zweck
+`assessment.purpose = agenda_search`. Die Stufe `need` erfasst eine
+Ablehnung durch die Wertung. `hq_agenda`, `remote_agenda` und
+`hq_and_remote` unterscheiden die Orte. Auch eine derzeit nicht wertbare
+Agenda kann die Suche sperren. Daraus allein folgt noch keine Aussage
+darüber, ob eine Suche ohne diese Sperre möglich oder sinnvoll wäre.
+
+Die Handplanung meldet Kapazität, Ziehhistorie, Reserve und den konkreten
+Ziehweg getrennt. `assessment.knowledge` gilt für den gemeldeten Grund.
+Der Inhalt der nächsten Karte bleibt bei einem Angebot offen
+(`boundary = unknown_draw`). Ein finanzierter Suchweg kann die
+Verteidigung schon vor der Zulassung beeinflussen. Bei `financedSearch`
+deshalb auch `defense.excluded` auf `funded_search_first` prüfen.
+
+Für einen angebotenen Weg verbinden `subject` und `action` die Stufen
+`route` und `admission`. `retained` gilt nur an dieser Stelle. Ein
+zulässiger Weg hat dort keine Ablehnungskategorie. Eine fehlende Prognose
+ist unbekannt, ein freiwilliger Sicherheitspuffer eine Empfehlung.
+Im freien Planvergleich von Oldboy und Maestro trägt eine unterlegene
+Option `decision.options[].category = not_chosen`. Das gilt auch bei
+unbekanntem Ausgang. Die gewählte Option hat dort `null`. Gebundene
+Schritte und frühere Zulassungen erhalten dadurch keine neue Kategorie.
+Über den tatsächlichen Vollzug geben Plan, Ausführer und
+Ausführungsbeleg Auskunft.
+Der [native Vergleich](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
+prüft auch vertauschte verdeckte Ziehkarten.
 
 ## Drei Entscheidungen nach der Vorauswahl
 
@@ -93,15 +167,88 @@ Werte von B. Eine Abweichung bricht den Lauf ab. Erst danach wird der
 gemeinsame Anfang mit dem gegebenenfalls älteren Archiv ermittelt. Ein
 früherer abweichender Zustand beendet die Vergleichbarkeit nach Index.
 
-Mit `--standard` untersucht derselbe Bericht die reguläre Planwahl.
-Die Kontrolle läuft ohne Strategieversuch. Für die Beobachtung erhält
-der Simulator `mode: "observe"` und `explainDecisions: true`, ohne
-strategische Bewertungsfunktion. Beide Läufe müssen dieselben
-Engine-Befehle, Planbindungen und Zustandsprüfsummen liefern. Ein
-Bewertungsaufruf in der Standardspur bricht die Prüfung ab.
+Die private Simulatoroption `corpDecisionDetails: true` zeichnet die
+reguläre Wahl oder den für die ganze Partie gesetzten Planvergleich auf.
+`maestroPlanCompetition` enthält dieselben Einstellungen wie im Spiel,
+einschließlich `scoreHorizon`. Das gewählte Verfahren bleibt auch ohne
+Aufzeichnung aktiv. Die ICE-Zielwahl bei zwei Klicks verwendet ihren
+eigenen Nachweis. Sie erhält keinen weiteren Planvergleich. Ein
+`corpStrategyCapture` ist für die Detailausgabe erforderlich. Einzelne
+Versuchsindizes, Strategieversuche und Projektvarianten laufen getrennt.
+
+## Oldboy und Maestro getrennt beobachten
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 24 --standard
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 24 --maestro
+```
+
+Diese kurzen Entwicklungsproben enden an der Aktionsgrenze. Für eine
+vollständige Probe dient die Startdatei mit Deckprüfsummen und der
+gewünschten Grenze. Die Kontrolle vergleicht **innerhalb** einer Variante.
+Sie prüft die Wirkung der Beobachtung. Die Ergebnisse verschiedener
+Varianten können sich ab der ersten anderen Entscheidung auseinanderentwickeln.
+
+`--maestro` verwendet für beide Läufe die [H-Konfiguration der
+Laufzeit](../../../packages/ai/src/runtime/maestro.ts) einschließlich
+ICE-Vorprüfung und Wertungshorizont. Der Bericht weist Preise, Gründe,
+Gleichstände und Vollzug aus der vorhandenen Abrechnung aus. Die früheren
+Versuche `--plan-competition` und `--ice-destination` vergleichen jeweils
+eine veränderte Variante mit der Referenz. Sie bleiben eigene Aufträge.
+
+Mit `--standard` untersucht derselbe Bericht die reguläre Planwahl von Oldboy.
+In beiden Läufen bleibt der strategische Bewerter aus.
+Nur der zweite aktiviert `corpDecisionDetails`. Ein Bewertungsaufruf
+in der Standardspur bricht die Prüfung ab.
 Die Zahl der unter Beobachtung beschriebenen Angebote ist keine Zahl
 tatsächlich bewerteter Alternativen. Die Optionen für zusätzliche
 Geldaufträge oder Einbaufolgen gehören zur gesonderten Versuchsspur.
+
+Die private Kontrolle bindet jeden ausgeführten Befehl an den Eintrag
+im Engine-Journal. `audit.steps` enthält eine Prüfsumme pro Aktion,
+einschließlich der KI-Eingabe, der tatsächlichen Auswahl, der Ziele und
+des Folgezustands. `audit.windows` ordnet der Corp-Hauptentscheidung den
+Ausführer, Plan, Schritt, Weg und unmittelbar folgenden Befehl zu.
+Bei `executed.cost` unterscheidet der Bericht Angebot (`offered`),
+Kosten des ausgeführten Befehls im Journal (`journal`), explizite
+Aktivierungsbelege (`rez`) sowie Kasse und Klicks davor und danach.
+Eine Operation kann fünf Credits kosten und gleichzeitig neun einbringen.
+Ein zusätzlicher Rez kann im selben Befehl fällig sein. Eröffnet die
+Engine eine Zahlungswahl, bleibt der Preis offen, bis die Auflösung
+den regulären und den gespeicherten Anteil bestätigt. Eine Wahl kann
+auch erstmals einen Preis festlegen, etwa beim Rückzug. `audit.payments`
+hält diese Belege auch außerhalb von Corp-Hauptentscheidungen fest.
+Die Kontrolle vergleicht den vollständigen privaten Ereignisinhalt
+per Prüfsumme. Sie addiert die Einzelangaben nicht zu einem Pauschalpreis,
+weil derselbe Rez auch im Aktionspreis enthalten sein kann. Sie prüft
+zudem die getrennten Vollzugsbelege für bewertete Pläne und die ICE-Zielwahl.
+
+`simulationMs` misst die beiden Simulatoraufrufe einschließlich
+Journalerfassung und Replay. Die Zeiten gehen nicht in die Prüfwerte
+ein. Die erste Ausführung kann durch die Initialisierung länger dauern.
+Die [Kostenprobe](../../../scripts/lib/corp-operation-gross-draw.native.test.mts)
+und die [Gegenproben](../../../scripts/lib/corp-decision-control.test.mts)
+prüfen positive Kosten trotz wachsender Kasse sowie absichtlich veränderte
+Befehle und Bindungen.
+
+Für eine freie Kontrollprobe vorab Startkennung, Deckstände, Seeds,
+Regeln, Schwierigkeitsstufen und Aktionsgrenze festhalten. Je Stellung
+mit `--standard` und `--maestro` dieselbe Startdatei verwenden. Das Feld
+`matchId` im privaten Bericht nennt die tatsächlich verwendete Kennung.
+Der Simulator kann sie zum Schutz des Seeds von der Startkennung trennen.
+`termination = game_result` und beide bestätigten Replays sind für eine
+abgeschlossene Probe nötig. Endet ein Lauf an der Aktionsgrenze, ist nur
+der aufgezeichnete Teil geprüft. `audit.steps` grenzt den gemeinsamen
+Anfang verschiedener Varianten ein. Nach einem unterschiedlichen
+Prüfwert zuerst die Befehle und Bindungen vergleichen.
+
+Bei zwei freien Entwicklungsstarts erreichte die Handprüfung nie das
+Angebot einer Agendasuche. Auch die eigenständige ICE-Zielwahl trat
+dort nicht auf. Die [positiven Fälle der Agendasuche](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
+und der [ICE-Zielwahl](../../../scripts/lib/corp-decision-control.test.mts)
+deshalb bei Änderungen der Berichtswege gezielt prüfen. Ein früher
+Einwand wegen einer Agenda in HQ allein belegt noch keine verpasste
+Suchgelegenheit.
 
 Das Skript schreibt `Bericht.md` und `Entscheidungen.json` unter einem
 neuen lokalen Verzeichnis in `docs/Berichte/`. Die Daten enthalten
@@ -167,6 +314,48 @@ Version. Bei bekannter Lage nennt es die maximal erreichbaren Punkte,
 die bedingte Punktexposition, den möglichen Runner-Sieg und die
 gemeinsamen Rez-Kosten. Diese Größen beantworten verschiedene Fragen.
 Die Zahlen sind keine Vorhersage des nachfolgenden Diebstahls.
+
+Das private Feld `access` bindet bei bekanntem Ergebnis zwei Beispiele
+aus der bereits ausgeführten [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts).
+`maximum` und `exposure` zeigen jeweils eine Folge, welche die zugehörige
+Grenze erreicht. Bei Gleichstand bleibt die erste erhalten. Die Werte
+können aus verschiedenen Folgen stammen. Eine Nullgrenze braucht keine
+Folge. Ein fehlender Mitschnitt (`access = null`) ist gesondert kenntlich
+zu machen. Das gilt, wenn die schon verwendete Wartebewertung zuerst
+ohne Beobachtung entstanden ist. `preparationClicks` erfasst die
+Vorbereitung, jeder Schritt den Eintritt, den erreichten Bestand
+und die neu hinzukommenden Punkte.
+`depth` bezeichnet die Zugriffstiefe einer Zentrale vor Begrenzung auf
+die vorhandenen Karten. Das Beispiel zeigt einen Weg im Modell.
+Nur ein gesondertes Replay belegt einen tatsächlich gespielten Angriff.
+
+`agendas` umfasst die der Corp bekannten Agenden mit positivem Punktwert
+in allen erreichbaren Beständen. Eine Kopie in HQ ist damit unter den
+möglichen Treffern. Ob der Runner sie zieht, bleibt offen. `rd` zeigt
+einen erreichbaren Bestand mit Punkten in F&E ohne Kartenidentitäten
+oder Reihenfolge. Eine ungeklärte Bewertung liefert keinen Beleg für
+null erreichbare Punkte. Die großzügige Gegenrechnung nach einem
+möglichen Stopp kann keinen beobachteten Weg erzeugen.
+
+Die [Auswertung nach dem Spiel](../../../packages/ai/src/simulation/corp-agenda-exposure.ts)
+fasst diese Paare unter `agendaExposure` zusammen. Ohne Vergleich bleibt
+das Feld leer (`null`). Pro Entscheidung zählt `actions` jeden geprüften
+Einbaubefehl einmal. `identifiedPoints` summiert bekannte Punktwerte pro
+physischer Kopie genau einmal über alle Alternativen und Orte. Gleiche
+Titel können verschiedene Kopien bezeichnen. Die Summe ist ein Inventar.
+Die Höchstwerte der einzelnen Wege werden niemals addiert. `rd` meldet
+zusätzlich einen erreichbaren Bestand in F&E ohne einzelne Kopien.
+`open` kennzeichnet eine ungeklärte Bewertung, einen fehlenden
+Mitschnitt oder fehlende Punkte. Ohne bezifferbare Kopie ist die
+Summe in diesen Fällen und bei erreichbarer F&E offen.
+
+`terminal` ist wahr, sobald der Runner in mindestens einer bekannten
+Lage die Siegschwelle erreichen kann. Solange diese Möglichkeit nur
+wegen einer ungeklärten Bewertung offen bleibt, ist der Wert `null`.
+Der Bericht zählt Entscheidungen mit Vergleichen einmal. Die Angaben
+zu Sieg, unvollständiger Auskunft und F&E können sich überschneiden.
+Fehlende Vergleiche außerhalb dieser Auswahl, etwa eine bereits
+abgebrochene Projektion, gehören weiter zur noch offenen Erfassung A2.
 
 Die [Wertungsprüfung](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
 bricht bei einer unbekannten Wartealternative mit ihrem Grund ab. Die

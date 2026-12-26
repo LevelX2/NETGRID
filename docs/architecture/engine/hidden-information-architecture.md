@@ -1,6 +1,6 @@
 # Verdeckte Spielinformationen
 
-Stand: 2026-12-25
+Stand: 2026-12-26
 
 NETGRID ist ein Spiel mit verdeckten Informationen. Dieses Dokument legt fest,
 welche Angaben die Engine veröffentlicht, wie öffentliche Bezeichner entstehen
@@ -106,6 +106,17 @@ Engine löst den Slot nur unter den in diesem Fenster fälligen Agenden auf.
 
 ## Referenzen auf gegnerische Karten
 
+Bei verschachtelten Speicherentscheidungen für eine zu installierende
+Agenda verwenden die äußere Zielbindung und die kodierte Zugriffsroute
+dieselbe sichtbare Referenz. Die Projektion unterscheidet vollständige
+physische Kennungen einschließlich Kopiensuffixen. Eine kürzere fremde
+Kennung darf keine eigene Karte umbenennen.
+
+Öffnet eine Korp-Reaktion ein Zahlungsfenster des Runners, erhält allein
+der Runner die Kennung seiner unterbrochenen Aktion. Die Engine schreibt
+sie direkt in dessen privaten Ereignisteil. Die Projektion prüft Fenster
+und Zustandsübergang und übernimmt keine Kennung aus dem Korp-Anteil.
+
 Beim Zugriff auf HQ, F&E oder eine verdeckte Archivkarte bezeichnet `current-access` die
 gerade bearbeitete Karte. Der Webclient ordnet die Anzeige der Ereignisnummer
 oder der aktuellen Zustandsversion zu. Bei einer Einsicht bezeichnen
@@ -127,6 +138,12 @@ eingebettete Karten und Berechnungen. Der Browser antwortet mit den Nummern
 des aktuellen Angebots. Die Engine ordnet Antworten der KI anhand der
 projizierten Optionen derselben Zustandsversion zu und prüft die Auswahl
 vor der Ausführung. Interne Zustände und Replay behalten die Kartenbindung.
+
+Die öffentliche Wahlkennung zum ersten erlittenen Schaden bezeichnet
+Zug, laufende Antwort und Zustandsversion. Die konkrete Apothekenkopie
+ist separat im internen Auftrag und im eigenen Angebot des Runners gebunden.
+Ihre Instanzkennung darf auch im öffentlichen Ergebnis einer bestätigten
+oder abgelehnten Ziehung nicht erscheinen.
 
 ## Rechtmäßig erworbenes Wissen
 
@@ -232,6 +249,12 @@ corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/mechanics
 
 ## Zwillingstest
 
+Der Vergleich einer verdeckten Installation setzt vor der Aktion dieselbe
+vollständige Runner-Ausgabe voraus. Nachher müssen beide Installationen
+nach den nativen Wissensregeln verborgen sein. Ein Spy-Counter kann eine
+verdeckte Installation rechtmäßig offenlegen. Die Gegenprobe ohne Counter
+muss selbst eine zusätzliche öffentliche Angabe im Ereignis erkennen.
+
 `hiddenTwin` tauscht zwei Karten vollständig, einschließlich Kennung und
 Vorgeschichte. Danach folgt in beiden Stellungen dieselbe öffentliche Handlung.
 `playerOutput` liefert alles, was ein Spieler erhält. Beide Ausgaben müssen
@@ -280,6 +303,35 @@ Auswahl für dieselbe Stufe in den Optionen.
 | Optionale Runner-Reaktionen vor dem Zugriff                              | Erfolgs-/Vorzugriffsgrenze; das vorhandene `access_start`-Fenster entsteht unabhängig von verdeckten Runner-Ressourcen.                                                                                                                         |
 | HQ, F&E, Nebenforts und Archiv                                           | Tatsächlicher Zugriff; `access-breach-lifecycle.ts` überspringt keine entscheidungslosen Kartentypen und keine Archivkarten. Der Runner bestätigt deren Abschluss.                                                                              |
 | Schaden, Tagaufnahme und Trash installierter Runner-Karten               | Öffentlich anstehendes Ereignis; `prevention-window.ts` erhält bei fehlenden Präventionsmöglichkeiten ein reines Passangebot. Pflichtwirkungen werden dadurch nicht freiwillig.                                                                 |
+
+Bei verhinderbarem Schaden kann der Runner bereits vor der Prävention
+eine Handkarte zum Ersatz einsetzen. Der verstärkte Halt bietet bei
+nicht leerer Hand deshalb auch ohne passende Karte einen Verzicht an,
+wenn das Paket die Handgröße übersteigt oder im Zug der Korp
+Fleischschaden ansteht. Maßgeblich sind Schadensart und Zugphase.
+Ignorierter oder aufgeschobener Schaden erhält dadurch kein Ersatzfenster.
+Nach dem Verzicht gelten die üblichen Präventionsregeln. In `off` und
+`normal` bleibt ein Halt bei einer vorhandenen Antwort beobachtbar.
+
+Für Schaden und Tags können mehrere Reaktionsstufen anstehen. Liegt eine
+verdeckte Runner-Ressource, richtet sich auch die Reihenfolge der geschützten
+Haltepunkte nach dem [öffentlichen Anlass](damage-runtime-architecture.md#nicht-offensichtliche-verträge).
+Die Frage nach einer Zahlung für Full Body Conversion erreicht die Korp
+daher auch bei fehlendem Unterschlupf erst nach der frühen Runner-Stufe.
+Dasselbe gilt für eine spätere offene Tag-Vermeidung. Die Korp erhält aus
+der Zahl der Halte und dem Wechsel des Entscheidungsrechts in diesen
+Verläufen keinen Hinweis auf eine ungenutzte verdeckte Fähigkeit.
+
+Nach überlebtem Fleischschaden mit Kartenverlust und mindestens einer
+verdeckt installierten Ressource hält der Runner bei verstärktem Halt
+auch vor der [Nachreaktion](../../../packages/engine/src/game/engine-runtime-internal/card-runtime-resolvers.ts).
+Ohne nutzbare Fähigkeit erhält er nur die Möglichkeit zu passen. Bis zum
+gemeinsamen Verzicht bleiben beim Schlaghund somit auch Standort der Quelle
+und Handlungsrecht der Korp gleich. Bei vollständiger Prävention, Flatline
+oder ohne verdeckte Ressource entsteht kein zusätzlicher Halt. Die
+[Vergleichsstellungen](../../../tests/project-lion/hidden-damage-options.test.ts)
+prüfen Brett, Angebote, KI-Eingaben und Spieler-Replay. In `off` und
+`normal` bleibt eine tatsächlich mögliche Reaktion am Halt erkennbar.
 
 Kartenspezifische Aktionen bleiben an ihre bestehenden Legalitäts-, Kosten-,
 Ziel- und Choice-Owner gebunden. Eine Auswahl nach dem bewussten Nutzen und
@@ -336,6 +388,14 @@ bleiben Teil der gezielten Prüfung. Serverfälle prüfen private Metadaten,
 SQLite-Wiederöffnung, Reconnect und bestätigtes Undo. Webfälle prüfen
 Run-Autopass-Sperre und Profilform; der Firefox-Fall prüft Umschalten,
 Tooltip und Neuladen. Zusätzliche Geheimnisscans gibt es nicht.
+
+Die [Schadensvergleiche](../../../tests/project-lion/hidden-damage-options.test.ts)
+prüfen private Ersatzmöglichkeiten auf der Hand, verdeckte Prävention,
+Tag-Vermeidung und vertauschte ICE-Kopien. Die öffentlichen Belege geben
+keine verdeckten Optionszahlen und keine physischen ICE-Kennungen aus.
+Der Vergleich endet dort, wo die Regeln Karten aufdecken oder eine andere
+Seite tatsächlich eine Entscheidung treffen muss. So legt das Programm
+234 bei Benutzung die Hand offen in die Ablage.
 
 Der Schutz gilt jeweils für die Seite, die `reinforced` gewählt hat. Reale
 Aktionen, Aufdeckungen und Folgen bleiben sichtbar. Die Einstellung selbst

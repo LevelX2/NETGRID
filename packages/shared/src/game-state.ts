@@ -1,3 +1,4 @@
+import type { ExecutionFrame } from "./execution-stack";
 import type { MatchRandomAlgorithm } from "./random-algorithm";
 import type { CardToGripSearchFilter } from "./visible-choices";
 import type {
@@ -71,6 +72,8 @@ import type { TraceState } from "./trace-state";
 import type { ArchiveServiceState } from "./archive-service";
 
 export type GameState = {
+  /** Private, oldest caller first. Absent outside a suspended execution. */
+  executionStack?: ExecutionFrame[];
   /** Private execution policy captured at the preceding real action. */
   reinforcedWindowHold?: Partial<Record<Side, boolean>>;
   archiveService?: ArchiveServiceState;
@@ -184,6 +187,7 @@ export type GameState = {
       amount: number;
     }>;
     resolving?: {
+      damageId: string;
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
       damageType: "net";
@@ -226,6 +230,20 @@ export type GameState = {
   pendingFirstDamageRewards?: {
     turnSerial: number;
     damageId: string;
+    sourceOrder: CardInstanceId[];
+    answered: number;
+    drawing?: { sourceCardId: CardInstanceId; drawSequenceId?: number; drawnCount: number };
+    /** Unfinished first-tag effects. The child owns the active draw slots. */
+    tagReturn?: {
+      callerKind: PendingAddTagContinuation["kind"] | "none";
+      sourceCardId: CardInstanceId;
+      remaining: NonNullable<GameState["pendingTagDamageReactions"]>["remaining"];
+      continuation?: PendingAddTagContinuation;
+      draw?: RunnerDrawSequence;
+      removal?: NonNullable<GameState["pendingRunTagReceiptRemoval"]>;
+    };
+    /** A nested reward must retain its caller across offer, draw and reload. */
+    returnTo: "standalone" | "tag_damage" | "draw_tax_damage" | Exclude<ExecutionFrame["kind"], "first_damage_draw">;
     returnActiveSide: Side;
     resumeTurn?: "runner_start" | "runner_end";
     remaining: Array<{
@@ -233,13 +251,6 @@ export type GameState = {
       sourceDefinitionId: CardDefinitionId;
       amount: number;
     }>;
-    drawing?: {
-      sourceCardId: CardInstanceId;
-      sourceDefinitionId: CardDefinitionId;
-      amount: number;
-      drawnCount: number;
-      drawSequenceId?: number;
-    };
   };
   /** The first completed program install from grip on the Runner’s own turn. */
   firstRunnerGripProgramInstallTurnSerial?: number;
@@ -536,15 +547,6 @@ export type GameState = {
         decidedSources: CardInstanceId[];
         completeCurrentAccess: boolean;
       };
-  pendingAccessEffectDamageContinuation?: {
-    sourceCardId: CardInstanceId;
-    effectIndex: number;
-    damageStepIndex: number;
-    nextStepIndex: number;
-    /** Damage was published before a post-damage reaction suspended the steps. */
-    damageResolved?: true;
-    accessZone: "installed" | "hq" | "rd" | "archives";
-  };
   pendingTraceProgramTrashContinuation?: {
     traceId: TraceId;
     traceStep: "start_reaction" | "runner_bid" | "post_bid_link";
@@ -557,32 +559,6 @@ export type GameState = {
     damageAmount: number;
     stage: "select_hardware" | "trash_prevention";
     targetHardwareId?: CardInstanceId;
-  };
-  pendingRunStartDamageContinuation?: {
-    runId: RunId;
-    counterEffectIndex: number;
-    nextCounterOrdinal: number;
-    counterCount: number;
-    sourceDefinitionId: CardDefinitionId;
-    counterType: CounterType;
-    damageType: Extract<DamageType, "net" | "core">;
-    amountPerCounter: number;
-    totalDamageAmount: number;
-    totalCardsTrashed: number;
-  };
-  pendingOnPlayDamageContinuation?: {
-    sourceCardId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    originAction: LegalAction;
-    damageEffectIndex: number;
-    nextEffectIndex: number;
-    creditGainOrdinal: number;
-    damageResolved?: true;
-  };
-  pendingDamageFollowup?: {
-    kind: "trash_corp_source";
-    sourceCardInstanceId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
   };
   pendingCorpCreditGainReplacement?: {
     requestedAmount: number;

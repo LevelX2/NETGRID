@@ -34,6 +34,7 @@ export {
 } from "./game/engine-fact-frame";
 export { stateHashRulesContextFingerprint } from "./state-hash";
 export { buildMatchPlayerOffer } from "./game/player-offer";
+export { playerRuleQueries } from "./game/player-rule-queries";
 export { quoteCorpRestrictedCreditRoute } from "./game/view/corp-restricted-credit-route-quote";
 export { basicTagActionCosts } from "./game/turn/basic-tag-action-costs";
 export { projectVisibleIceAfterPassiveRunnerInstall } from "./ability-engine/ice-strength-modifiers";

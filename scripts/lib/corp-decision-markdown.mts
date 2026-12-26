@@ -1,9 +1,81 @@
+import { isDeepStrictEqual } from "node:util";
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
 import type { HandReview } from "./corp-hand-review.mts";
 import type { DevelopmentReview } from "./corp-development-review.mts";
 type W = CorpDecisionExplanation;
 type D = NonNullable<W["decision"]>;
 const labels: Record<string, string> = {
+  corp: "Corporation",
+  runner: "Runner",
+  no_follow_up_click: "Ein weiterer Klick fehlt",
+  existing_overflow: "Hand bereits zu voll",
+  missing_mandatory_draw: "Pflichtziehmenge unbekannt",
+  no_funded_search_or_transfer: "Kein finanzierter Such- oder Übertragungsweg",
+  missing_turn_start: "Zugbeginn fehlt im Verlauf",
+  previous_draw_then_save: "Im Vorzug gezogen und danach gespart",
+  optional_start_draw: "Freiwilliger Zug zu Beginn bereits genutzt",
+  draw_already_attempted: "In diesem Zug bereits zusätzlich gezogen",
+  no_credit_after_reserves: "Kein freier Credit nach Abzug der Reserven",
+  unknown_draw_projection: "Ziehwirkung ungeklärt",
+  single_draw_only: "Nur einfaches Ziehen empfohlen",
+  unknown_draw_cost: "Ziehkosten unbekannt",
+  draw_cost_exceeds_budget: "Ziehkosten über dem verfügbaren Budget",
+  draw_click_budget: "Klickbudget für den Ziehweg reicht nicht",
+  draw_changes_other_zones: "Ziehen verändert weitere Kartenbestände",
+  draw_exceeds_capacity: "Ziehmenge übersteigt die Handgröße",
+  draw_horizon: "Zu wenig Karten für zwei weitere Pflichtziehungen",
+  unknown_draw_source: "Quelle der Ziehwirkung unbekannt",
+  not_pure_draw: "Reine Ziehwirkung nicht belegt",
+  no_draw_candidate: "Kein passender Ziehbefehl",
+  funded_transfer: "Finanzierte Übertragung",
+  prepared_transfer: "Vorbereitete Übertragung",
+  hq_agenda: "Agenda bereits in HQ",
+  remote_agenda: "Agenda bereits im Fort",
+  hq_and_remote: "Agenden in HQ und im Fort",
+  unknown_rd: "Verbleibende Punkte in F&E unbekannt",
+  no_rd_points: "Keine verbleibenden Punkte in F&E",
+  funded_fort: "Finanziertes Wertungsfort",
+  opening: "Finanzierter Aufbau",
+  staged: "Geplanter Ausbau",
+  race: "Wettlauf zur Wertung",
+  admitted: "Zugelassen",
+  defer_for_capacity_release: "Zunächst Handplatz schaffen",
+  defer_for_current_funding: "Zunächst Finanzierung sichern",
+  blocked_attempt_budget: "Versuche aufgebraucht",
+  blocked_unknown_projection: "Prognose ungeklärt",
+  blocked_end_turn_overflow: "Überhang am Zugende",
+  blocked_cleanup_exposure: "Risiko beim Abwurf",
+  blocked_mandatory_draw_hand_capacity: "Platz für Pflichtziehung fehlt",
+  blocked_competing_score_or_defense:
+    "Konkurrierende Wertung oder Verteidigung",
+  blocked_deckout_horizon: "Sicherheitsabstand zum leeren Deck unterschritten",
+  change: "Wechsel",
+  reference: "Vorauswahl bestätigt",
+  tie: "Gleichstand",
+  increased_risk: "Erhöhtes Risiko verhindert den Wechsel",
+  hq_transfer_unproved: "Wechsel aus HQ nicht abgesichert",
+  unfunded: "Finanzierung nicht gesichert",
+  limited: "Suchgrenze erreicht",
+  single_known: "Weniger als zwei bewertbare Wege",
+  restricted_credits: "Eingeschränkt verfügbare Credits",
+  different_projects: "Unterschiedliche Wertungsprojekte",
+  joint_rez_choice: "Gemeinsame Rez-Finanzierung offen",
+  other_plan: "Ein anderer Plan kam zum Zug",
+  abstained: "Keine Zielwahl",
+  first_only: "Nur der erste Befehl liegt vor",
+  confirmed: "Folge bestätigt",
+  replanned: "Neu geplant",
+  prefix: "Bisher nur ein Teil ausgeführt",
+  potential: "Potenzial",
+  clicks: "Klicks",
+  liquidity: "Freie Mittel",
+  scored: "Beitrag der Agendapunkte",
+  no_two_click_fort: "Kein finanziertes Fort bei zwei Klicks",
+  other_effect: "Weitere Wirkung außerhalb des Agendavergleichs",
+  credits: "Credits",
+  threat: "Bedrohung",
+  reserve: "Reserve",
+  fort: "Fort",
   score: "Wertung",
   remote: "Wertungsfort",
   defense: "Verteidigung",
@@ -127,6 +199,7 @@ const labels: Record<string, string> = {
     "Zufällige Stärke oder Deaktivierung mit automatischem Passieren",
   rd: "F&E",
   hq: "HQ",
+  archives: "Archiv",
   corp_additional_central_ice_deferred_without_exact_route:
     "Kein konkreter Auftrag für zusätzliches Zentral-ICE",
   corp_additional_remote_ice_deferred_without_exact_route:
@@ -232,8 +305,93 @@ function action(w: W, id: string | null) {
         .join(" ")
     : (id ?? "–");
 }
+function maestroVerdict(c: NonNullable<D["competition"]>) {
+  return (
+    (c.scope === "open"
+      ? "Offener Vergleich"
+      : c.scope === "partial"
+        ? "Teilbewertung"
+        : "Vollständige Bewertung") +
+    " · " +
+    label(c.reason)
+  );
+}
+
+function showCompetition(d: D, lines: string[]) {
+  const c = d.competition!;
+  const slots = (ids: number[]) => ids.map((i) => "#" + i).join(", ");
+  const hidden = "hidden" in c ? c.hidden : [];
+  lines.push(
+    "",
+    "**Maestro H** · " +
+      maestroVerdict(c) +
+      ". Vorauswahl #" +
+      d.reference +
+      " → Auswahl **#" +
+      d.selected +
+      "**.",
+  );
+  if (hidden.length)
+    lines.push("Ohne Wert wegen unbekannter Ziehung · " + slots(hidden) + ".");
+  if (c.rows) {
+    const tie = "tieBreak" in c ? c.tieBreak : undefined;
+    const reserve = "reserve" in c ? c.reserve : undefined;
+    if (
+      c.basis === "agenda" &&
+      (typeof reserve !== "number" ||
+        !Number.isSafeInteger(reserve) ||
+        reserve < 0)
+    )
+      throw Error("corp_report:agenda_reserve");
+    lines.push(
+      "Wertbasis · " +
+        (c.basis === "delta"
+          ? "Änderung gegenüber der Ausgangslage"
+          : c.basis === "agenda"
+            ? "gemeinsame Agendareserve von " +
+              reserve +
+              (reserve === 1 ? " Credit" : " Credits")
+            : "Zugende") +
+        ". Höchstwert bei " +
+        slots(tie?.linearLeaders ?? c.leaders) +
+        (tie
+          ? ". Vergleich des Zugendes für " +
+            label(tie.target) +
+            " ergibt #" +
+            tie.selected
+          : "") +
+        ".",
+    );
+    for (const row of c.rows) {
+      const parts = Object.entries(row.components)
+        .filter(([, n]) => n !== 0)
+        .map(([k, n]) => label(k) + " " + linearNumber(n));
+      if (parts.length)
+        lines.push("", "- #" + row.index + " · " + parts.join(" · "));
+    }
+  }
+  const done = c.execution;
+  if (done)
+    lines.push(
+      "",
+      "Vorschau #" +
+        done.preview +
+        " · " +
+        done.confirmedSteps +
+        " von " +
+        done.expectedSteps +
+        (done.expectedSteps === 1
+          ? " Schritt bestätigt"
+          : " Schritten bestätigt") +
+        (done.status === "confirmed" ? "" : " · " + label(done.status)) +
+        ".",
+    );
+}
 function verdict(w: W) {
   const d = w.decision;
+  if (w.iceDestination)
+    return "ICE-Zielwahl · " + label(w.iceDestination.execution);
+  if (d?.competition) return maestroVerdict(d.competition);
   if (!d) return "Engine-Fenster";
   if (d.block) return w.kind === "turn_end" ? "Zugabschluss" : label(d.block);
   if (!d.evaluated) return "Kein Bewertungsaufruf";
@@ -334,7 +492,7 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
         "",
       );
   }
-  if (d.block || !d.evaluated)
+  if (!d.competition && (d.block || !d.evaluated))
     lines.push(
       "Der Bewerter wurde nicht aufgerufen. Die Spalte Wert bleibt leer.",
     );
@@ -342,7 +500,7 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
     lines.push(
       "Der bereits gebundene Befehl wird ausgeführt. Die markierte Vorauswahl beschreibt die erneute Suche.",
     );
-  if (d.evaluated && d.open.length)
+  if (!d.competition && d.evaluated && d.open.length)
     lines.push(
       "Der Vergleich des gesamten Felds enthält sich. Die gespeicherten Gleichwerte sind keine Nutzenschätzung. Offene Wege sind " +
         d.open
@@ -362,6 +520,7 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
         (o.selected ? "**#" + o.index + "**" : "#" + o.index) +
         " | " +
         label(o.goal) +
+        (o.category === "not_chosen" ? " (nicht gewählt)" : "") +
         " · " +
         label(o.provider) +
         funding(o) +
@@ -374,20 +533,21 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
           : "") +
         (o.limited ? " · Suche begrenzt" : "") +
         " | " +
-        (d.open.length && d.evaluated
+        (!d.competition && d.open.length && d.evaluated
           ? "Enthaltung"
-          : linear && o.value !== null
+          : (linear || d.competition) && o.value !== null
             ? linearNumber(o.value)
             : (o.value ?? "–")) +
         " | " +
-        (d.open.length
+        (!d.competition && d.open.length
           ? "–"
-          : linear && o.behind !== null
+          : (linear || d.competition) && o.behind !== null
             ? linearNumber(o.behind)
             : (o.behind ?? "–")) +
         " |",
     );
   }
+  if (d.competition) return showCompetition(d, lines);
   if (!d.evaluated) return;
   lines.push(
     "",
@@ -657,9 +817,51 @@ function iceReview(quote: NonNullable<W["observation"]["requestedIce"]>) {
   ].join(" · ");
 }
 
+type Access = NonNullable<
+  Extract<
+    W["observation"]["windowPairs"][number]["wait"],
+    { knowledge: "known" }
+  >["access"]
+>;
+
+export function describeAgendaAccess(access: Access | null) {
+  if (!access) return "Weg nicht aufgezeichnet";
+  const path = (line: Access["maximum"]) => {
+    if (!line) return null;
+    const steps = line.steps.map(
+      ({ entry, target, depth }) =>
+        (entry === target
+          ? label(target)
+          : label(entry) + " → " + label(target)) +
+        (depth === null ? "" : " (Tiefe " + depth + ")"),
+    );
+    if (line.preparationClicks)
+      steps.unshift(
+        line.preparationClicks +
+          (line.preparationClicks === 1
+            ? " Vorbereitungsklick"
+            : " Vorbereitungsklicks"),
+      );
+    return steps.join(", dann ");
+  };
+  const max = path(access.maximum),
+    exposure = path(access.exposure);
+  return [
+    ...access.agendas.map((a) => label(a.site) + " #" + a.source),
+    ...(access.rd ? ["F&E ohne Kartenidentität"] : []),
+    ...(max && isDeepStrictEqual(access.maximum, access.exposure)
+      ? ["Weg " + max]
+      : [
+          ...(max ? ["Weg zum Maximum " + max] : []),
+          ...(exposure ? ["Weg zur Exposition " + exposure] : []),
+        ]),
+  ].join(" · ");
+}
+
 function showAgendaWindows(w: W, lines: string[]) {
   const pairs = w.observation.windowPairs;
-  if (!pairs.length) return;
+  const summary = w.agendaExposure;
+  if (!summary) return;
   const reasons = new Map<string, number>();
   const describe = (r: (typeof pairs)[number]["wait"]) => {
     if (r.knowledge === "known")
@@ -668,7 +870,10 @@ function showAgendaWindows(w: W, lines: string[]) {
         "Exposition " + Number(r.exposure.toFixed(3)).toLocaleString("de-DE"),
         "Rez " + r.rez,
         r.terminal ? "Runner-Sieg möglich" : "unter Siegschwelle",
-      ].join(" · ");
+        cell(describeAgendaAccess(r.access)),
+      ]
+        .filter(Boolean)
+        .join(" · ");
     const note = r.obstacle?.kind === "protection" ? r.obstacle : null;
     const detail = [
       label(r.reason),
@@ -702,7 +907,22 @@ function showAgendaWindows(w: W, lines: string[]) {
     "",
     "**Agenda in HQ lassen oder einbauen**",
     "",
-    "Die Verteidigung prüft beide Lagen für den nächsten Runner-Zug. Die Reserve gehört zum Einbau. Ein mögliches Punktemaximum sagt keinen Diebstahl voraus.",
+    [
+      "Geprüfte Einbaubefehle " + summary.actions,
+      "Identifizierte Punkte " + (summary.identifiedPoints ?? "offen"),
+      ...summary.agendas.map((a) =>
+        cell(
+          (a.title ?? "Agenda") +
+            " #" +
+            a.source +
+            " (" +
+            (a.points ?? "offen") +
+            ")",
+        ),
+      ),
+      ...(summary.rd ? ["F&E separat"] : []),
+      ...(summary.open ? ["Angaben unvollständig"] : []),
+    ].join(" · "),
     "",
     "| Legaler Einbau | Reserve | Warten | Nach Einbau |",
     "| --- | ---: | --- | --- |",
@@ -1111,8 +1331,8 @@ function showAgendaSites(w: W, lines: string[]) {
     add(
       "#" +
         p.option +
-        ", Vorschau " +
-        (i + 1) +
+        ", Vorschau #" +
+        i +
         " · " +
         p.path.map(label).join(" → ") +
         " · " +
@@ -1423,11 +1643,159 @@ function showProtectionDraws(w: W, lines: string[]) {
     );
   }
 }
+type Audit = ReturnType<
+  typeof import("./corp-decision-control.mts").decisionControl
+>;
+
+function showPlanner(w: W, lines: string[]) {
+  const ice = w.iceDestination;
+  if (ice) {
+    const p = ice.result;
+    lines.push("**ICE-Zielwahl bei zwei Klicks**", "");
+    if (p.status === "open")
+      lines.push("Vergleich offen · " + label(p.reason) + ".");
+    else
+      lines.push(
+        "Zentrale " +
+          label(p.target) +
+          " mit Folge " +
+          label(p.centralFollowUp) +
+          " · " +
+          linearNumber(p.central.total) +
+          ". Neues Fort mit Agenda · " +
+          linearNumber(p.fort.total) +
+          ". Differenz zugunsten des Forts · " +
+          linearNumber(p.margin) +
+          (p.status === "tie"
+            ? ". Bei Gleichstand bleibt die Zentrale vorn."
+            : "."),
+      );
+    lines.push(
+      "Geplantes Ziel · " +
+        (ice.target ? label(ice.target) : "offen") +
+        ". Tatsächlicher Einbau dieses ICE · " +
+        (ice.appliedTarget ? label(ice.appliedTarget) : "keiner") +
+        ". " +
+        label(ice.execution) +
+        ".",
+    );
+    if (ice.next)
+      lines.push(
+        "Aktion " +
+          ice.next.index +
+          " · " +
+          label(ice.next.command.type) +
+          (ice.next.command.site ? " · " + label(ice.next.command.site) : "") +
+          " (" +
+          ice.next.selection +
+          ").",
+      );
+    lines.push("");
+  }
+  const stages = {
+    need: "Bedarf",
+    history: "Verlauf",
+    capacity: "Kapazität",
+    budget: "Finanzierung",
+    route: "Suchweg",
+    admission: "Zulassung",
+  };
+  const categories = {
+    impossible: "unmöglich",
+    obligation: "Pflicht verletzt",
+    unknown: "unbekannt",
+    not_recommended: "nicht empfohlen",
+    not_chosen: "nicht gewählt",
+  };
+  const rows = w.observation.ownerDecisions.flatMap((e) => {
+    const a = e.assessment;
+    if (!a) return [];
+    return [
+      "- " +
+        cell(
+          [
+            label(e.module),
+            stages[a.stage],
+            a.category
+              ? categories[a.category]
+              : a.stage === "route"
+                ? "angeboten"
+                : null,
+            label(e.reason),
+            a.knowledge === "unknown"
+              ? "Wissensstand unvollständig"
+              : "Grund bekannt",
+            e.action && action(w, e.action),
+            e.site && label(e.site),
+            a.financedSearch === true ? "finanzierte Suche" : null,
+            a.boundary === "unknown_draw" ? "gezogene Karte unbekannt" : null,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+    ];
+  });
+  if (rows.length) lines.push("", "**Agendasuche**", "", ...rows, "");
+}
+function showCosts(step: Audit["windows"][number], lines: string[]) {
+  const { cost } = step.executed;
+  const amount = (a: typeof cost.journal) =>
+    a.clicks +
+    (a.clicks === 1 ? " Klick, " : " Klicks, ") +
+    a.credits +
+    (a.credits === 1 ? " Credit" : " Credits");
+  lines.push(
+    "",
+    "Angebot · " +
+      amount(cost.offered) +
+      ". Journal · " +
+      amount(cost.journal) +
+      ". Kasse " +
+      cost.before.credits +
+      " → " +
+      cost.after.credits +
+      ". Klicks " +
+      cost.before.clicks +
+      " → " +
+      cost.after.clicks +
+      ".",
+  );
+  const rez = cost.rez;
+  if (rez)
+    lines.push(
+      rez.status === "pending"
+        ? "Rez-Zahlung von " + rez.quote + " Credits noch offen."
+        : "Rez bezahlt · " +
+            rez.credits +
+            " Credits" +
+            (rez.regular === null
+              ? ""
+              : " (" +
+                rez.regular +
+                " regulär, " +
+                rez.hosted +
+                " gespeichert)") +
+            ".",
+    );
+  lines.push(
+    step.next
+      ? "Danach · Aktion " +
+          step.next.index +
+          " · " +
+          label(step.next.side) +
+          " · " +
+          label(step.next.type) +
+          "."
+      : "Der Bericht endet hier.",
+  );
+}
+
 function details(
   w: W,
   hand?: HandReview,
   development?: DevelopmentReview,
   linear = false,
+  step?: Audit["windows"][number],
 ) {
   const d = w.decision;
   const lines = [
@@ -1446,6 +1814,7 @@ function details(
       " legale Befehle",
     "",
   ];
+  showPlanner(w, lines);
   if (d) explainChoice(w, d, lines, linear);
   showProtectionDraws(w, lines);
   if (hand?.index === w.index) showHand(w, hand, lines);
@@ -1563,7 +1932,7 @@ function details(
       );
     }
   for (const e of w.observation.ownerDecisions)
-    if (!e.retained)
+    if (!e.retained && !e.assessment)
       cuts.push(
         [
           label(e.module),
@@ -1605,7 +1974,7 @@ function details(
       m.set(reason, (m.get(reason) ?? 0) + 1);
     }
   for (const [reason, n] of m)
-    cuts.push("Vorschau " + reason + " (" + n + "×)");
+    cuts.push("Vorschau zu Weg " + reason + " (" + n + "×)");
   if (cuts.length)
     lines.push(
       "",
@@ -1632,6 +2001,7 @@ function details(
       w.execution.hash +
       "`.",
   );
+  if (step) showCosts(step, lines);
   return lines.join("\n");
 }
 type FundingComparison = {
@@ -1815,6 +2185,10 @@ function agendaSection(a: AgendaComparison) {
 }
 export function renderCorpDecisions(d: {
   standard: boolean;
+  maestro?: typeof import("../../packages/ai/src/runtime/maestro").maestroPlanCompetition;
+  audit?: Audit;
+  simulationMs?: { baseline: number; details: number };
+  termination?: string;
   hand?: HandReview;
   development?: DevelopmentReview;
   start: string;
@@ -1849,6 +2223,7 @@ export function renderCorpDecisions(d: {
   windows: W[];
 }) {
   const scored = d.windows.filter((w) => w.decision?.evaluated);
+  const exposures = d.windows.flatMap((w) => w.agendaExposure ?? []);
   return [
     "# Planvergleich der Corporation",
     "",
@@ -1859,10 +2234,43 @@ export function renderCorpDecisions(d: {
       d.version.slice(0, 10) +
       "` · private Diagnose",
     "",
-    d.standard
-      ? "Die reguläre Corp entscheidet. Die Beobachtung zeigt die Angebote der Suche. Der zusätzliche strategische Bewerter bleibt aus. Befehle, Planbindungen und Zustandsprüfsummen stimmen mit dem Kontrolllauf ohne Strategieversuch überein. Beide Replays sind geprüft."
-      : "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
+    d.maestro
+      ? "Maestro H entscheidet in beiden Läufen mit derselben ICE-Vorprüfung und demselben Wertungshorizont. Befehle, Kostenbelege, Pläne, Bewertungen und Zustandsprüfsummen stimmen überein. Beide Replays sind geprüft."
+      : d.standard
+        ? "Oldboy entscheidet in beiden Läufen. Die Beobachtung zeigt die Angebote der Suche. Der zusätzliche strategische Bewerter bleibt aus. Befehle, Kostenbelege, Planbindungen und Zustandsprüfsummen stimmen überein. Beide Replays sind geprüft."
+        : "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
     "",
+    ...(d.simulationMs
+      ? [
+          "Simulation mit Replay · ohne Detailaufzeichnung " +
+            linearNumber(d.simulationMs.baseline / 1000) +
+            " s · mit Detailaufzeichnung " +
+            linearNumber(d.simulationMs.details / 1000) +
+            " s. " +
+            (d.termination === "action_limit"
+              ? "Aktionsgrenze erreicht. Die Partie ist unvollständig."
+              : "Partie beendet."),
+          "",
+        ]
+      : []),
+    ...(exposures.length
+      ? [
+          "**Agenda in HQ lassen oder einbauen**",
+          "",
+          "Entscheidungen mit Vergleich " +
+            exposures.length +
+            " · Runner-Sieg in mindestens einer Lage möglich " +
+            exposures.filter((x) => x.terminal).length +
+            " · unvollständige Angaben " +
+            exposures.filter((x) => x.open).length +
+            " · F&E erreichbar " +
+            exposures.filter((x) => x.rd).length +
+            ". Die Gruppen können sich überschneiden.",
+          "",
+          "Die Verteidigung vergleicht den nächsten Runner-Zug mit und ohne Einbau. Die Reserve gehört zum Einbau. Jede bekannte Agenda in den erreichbaren Beständen zählt je Entscheidung einmal. F&E bleibt anonym. Das Maximum und die bedingte Punktexposition können auf verschiedenen Wegen entstehen. Die Tiefe gilt vor Begrenzung auf den Bestand. Die Wege zeigen Möglichkeiten im Modell. Ob der Runner sie nutzt und welche Karten er stiehlt, bleibt offen.",
+          "",
+        ]
+      : []),
     ...(d.comparison ? fundingSection(d.comparison) : []),
     ...(d.agenda ? agendaSection(d.agenda) : []),
     ...(d.linear
@@ -1958,14 +2366,32 @@ export function renderCorpDecisions(d: {
           "",
         ]
       : []),
-    d.windows.length +
-      " Hauptentscheidungen, davon " +
-      scored.length +
-      " Bewertungsaufrufe und " +
-      scored.filter((w) => !w.decision!.open.length).length +
-      " vollständige Vergleiche. Alle Indizes beginnen bei null.",
+    d.maestro
+      ? "Hauptentscheidungen " +
+        d.windows.length +
+        " · vollständig bewertet " +
+        scored.filter((w) => w.decision?.competition?.scope === "complete")
+          .length +
+        " · teilweise bewertet " +
+        scored.filter((w) => w.decision?.competition?.scope === "partial")
+          .length +
+        " · Vergleich offen " +
+        d.windows.filter((w) => w.decision?.competition?.scope === "open")
+          .length +
+        " · ICE-Ziel geprüft " +
+        d.windows.filter((w) => w.iceDestination).length +
+        ". Alle Indizes beginnen bei null."
+      : d.windows.length +
+        " Hauptentscheidungen, davon " +
+        scored.length +
+        " Bewertungsaufrufe und " +
+        scored.filter((w) => !w.decision!.open.length).length +
+        " vollständige Vergleiche. Alle Indizes beginnen bei null.",
     "",
-    "[Einzelbelege und Planbindungen](Entscheidungen.json). Mehrere Aufträge können dieselbe Aktion nutzen. Eine verworfene Verwendung schließt andere Zwecke dieser Aktion nicht aus. Die Werte einzelner Vorschauzweige im Datensatz gelten vor der abschließenden Fähigkeitsbewertung.",
+    "[Einzelbelege und Planbindungen](Entscheidungen.json). Mehrere Aufträge können dieselbe Aktion nutzen. Eine verworfene Verwendung schließt andere Zwecke dieser Aktion nicht aus." +
+      (d.standard || d.maestro
+        ? ""
+        : " Die Werte einzelner Vorschauzweige im Datensatz gelten vor der abschließenden Fähigkeitsbewertung."),
     "",
     "Die Modultabelle zeigt die reguläre Suche vor zusätzlichen Verteidigungsvarianten. Sie nennt aktive Module und trennt Auftraggeber und Ausführer. Die zweite Tabelle zeigt die verbliebenen Wege. Fett markiert ist die Auswahl im Planer. Unter Ausgeführt steht der bestätigte Befehl.",
     "",
@@ -1993,8 +2419,14 @@ export function renderCorpDecisions(d: {
     "## Einzelentscheidungen",
     "",
     d.windows
-      .map((w) =>
-        details(w, d.hand, d.development, d.linear?.index === w.index),
+      .map((w, k) =>
+        details(
+          w,
+          d.hand,
+          d.development,
+          d.linear?.index === w.index,
+          d.audit?.windows[k],
+        ),
       )
       .join("\n\n"),
     "",

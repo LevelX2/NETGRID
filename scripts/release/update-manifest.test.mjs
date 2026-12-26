@@ -284,6 +284,14 @@ test("package identity is verified from Linux and Windows build output", async (
   );
   await writeFile(
     join(packageDir, "build.json"),
+    JSON.stringify({ ...buildMeta, updateProtocol: 2 }),
+  );
+  await assert.rejects(
+    assertBuiltIdentity("linux", packageDir, exact, packageDir, sourceRoot),
+    /linux_identity_invalid/,
+  );
+  await writeFile(
+    join(packageDir, "build.json"),
     JSON.stringify({
       ...buildMeta,
       gameAssets: { ...buildMeta.gameAssets, bindingCount: 2 },

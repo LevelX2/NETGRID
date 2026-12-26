@@ -1,3 +1,10 @@
+import {
+  explainPlanCompetition,
+  matchesPlanPreview,
+} from "./corp-plan-comparison-explanation";
+import { explainAgendaExposure } from "./corp-agenda-exposure";
+import { matchesExecutedHead } from "./corp-ice-competition";
+import { explainIceDestination } from "./corp-ice-destination-explanation";
 import { compareCorpFirstClick } from "./corp-first-click-comparison";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
@@ -204,12 +211,8 @@ function explainComparedPaths(
       (p, j) =>
         !visits.has(j) &&
         (i >= n || original[i] === j) &&
-        p.option === option &&
-        p.stop === outlook.stop &&
-        JSON.stringify(p.path) ===
-          JSON.stringify(outlook.steps.map((s) => s.type)) &&
-        JSON.stringify(p.followUps) === JSON.stringify(followUps) &&
-        JSON.stringify(p.position?.after) === JSON.stringify(outlook.after),
+        !!followUps &&
+        matchesPlanPreview(p, option, outlook, followUps),
     );
     if (
       !binding ||
@@ -307,10 +310,11 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
     c.options.length !== c.bindings.length ||
     !c.options[c.reference] ||
     !c.options[c.selected] ||
-    !!values !== !!scoring ||
+    (!c.competition && !!values !== !!scoring) ||
     (values && (c.block || values.length !== c.options.length))
   )
     throw Error("corp_explanation:comparison_binding");
+  const competition = explainPlanCompetition(batch, w, c);
   // Use only the same frozen pre-choice facts and the recorded offers. Never
   // call the configured evaluator twice or reconstruct from the full state.
   const { active, phase, decisions, reserve } = w.intent;
@@ -350,8 +354,16 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       },
     ];
   });
-  const highest = values ? Math.max(...values) : null;
-  const leaders = values?.flatMap((v, i) => (v === highest ? [i] : [])) ?? [];
+  const prices = competition?.rows;
+  const highest = prices
+    ? Math.max(...prices.map((p) => p.total))
+    : values
+      ? Math.max(...values)
+      : null;
+  const leaders =
+    competition?.leaders ??
+    values?.flatMap((v, i) => (v === highest ? [i] : [])) ??
+    [];
   if (
     scoring &&
     (!leaders.includes(scoring.byValue) || !leaders.includes(scoring.afterTie))
@@ -360,7 +372,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   const options = c.options.map((o, i) => {
     const binding = c.bindings[i]!;
     const base = deterministic?.[i];
-    const actual = values?.[i];
+    const actual = competition
+      ? prices?.find((p) => p.index === i)?.total
+      : values?.[i];
     if (
       base &&
       (Object.values(base.components).reduce((a, b) => a + b, 0) !==
@@ -399,6 +413,11 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       value: actual ?? null,
       behind:
         highest !== null && actual !== undefined ? highest - actual : null,
+      // Selection in a free comparison is independent of price knowledge.
+      // An earlier admission and the applied command have their own receipts.
+      ...(w.observation?.procedure && !c.block
+        ? { category: i === c.selected ? null : ("not_chosen" as const) }
+        : {}),
       selected: i === c.selected,
     };
   });
@@ -416,7 +435,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
           })
           .filter((c) => c.delta !== 0)
       : [];
-  const expanded = explainComparedPaths(c, input, previews);
+  const expanded = competition
+    ? null
+    : explainComparedPaths(c, input, previews);
   const linear =
     input && (!expanded || expanded.fixed) ? inspectLinearEndings(input) : null;
   const original = expanded?.fixed && inspectLinearEndings(expanded.fixed);
@@ -472,7 +493,8 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   }
   return {
     block: c.block,
-    evaluated: !!values,
+    evaluated: !!values || !!prices,
+    ...(competition ? { competition } : {}),
     ...(firstClick ? { firstClick } : {}),
     ...(c.agendaAfterIce
       ? { agendaAfterIce: explainAgendaAfterIce(c, w.observation!) }
@@ -543,29 +565,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       )
     )
       throw Error("corp_explanation:missing_or_stale_observation");
-    for (const pair of observation.windowPairs) {
-      if (
-        pair.version !== observation.version ||
-        !observation.legal.some(
-          (a) => a.action === pair.action && a.type === "install_card",
-        ) ||
-        !Number.isSafeInteger(pair.reserve) ||
-        pair.reserve < 0 ||
-        [pair.wait, pair.install].some(
-          (r) =>
-            !Number.isSafeInteger(r.version) ||
-            r.version < pair.version ||
-            (r.knowledge === "known" &&
-              (!Number.isFinite(r.exposure) ||
-                r.exposure < 0 ||
-                !Number.isSafeInteger(r.maximum) ||
-                r.maximum < 0 ||
-                !Number.isSafeInteger(r.rez) ||
-                r.rez < 0)),
-        )
-      )
-        throw Error("corp_explanation:agenda_window_binding");
-    }
+    const agendaExposure = explainAgendaExposure(observation);
     const c = w.domain?.search.strategicChoice;
     const validateSites = (
       scope: typeof observation.waitWindow,
@@ -636,7 +636,8 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
         ))
     )
       throw Error("corp_explanation:requested_ice_binding");
-    if (w.domain && (!c || !observation.admission))
+    const iceDestination = explainIceDestination(batch, k);
+    if (w.domain && ((!c && !iceDestination) || !observation.admission))
       throw Error("corp_explanation:missing_search");
     const decision = c ? explainOptions(batch, w, c) : null;
     const candidates = observation.heads.map((h) => {
@@ -660,8 +661,16 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       };
     });
     if (
-      w.kind === "plan" &&
+      !iceDestination &&
+      (w.kind === "plan" || decision?.competition) &&
       (applied.resolution.kind !== "plan" ||
+        (decision?.competition &&
+          (decision.options[decision.selected]?.binding.plan !==
+            applied.resolution.planId ||
+            !w.comparison ||
+            !matchesExecutedHead(w.comparison.winner, applied) ||
+            w.comparison.winner.rootPlan !==
+              decision.options[decision.selected]?.binding.root)) ||
         decision?.options[decision.selected]?.binding.action !==
           applied.actionId ||
         decision.options[decision.selected]!.binding.candidate !==
@@ -727,10 +736,12 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       protectionDraws: explainProtectionDraws(w),
       creditUse: credits.get(w.index) ?? null,
       clicks: w.features.clicks,
+      agendaExposure,
       observation,
       proposals,
       candidates,
       decision,
+      ...(iceDestination ? { iceDestination } : {}),
       defense: w.domain
         ? {
             band: w.domain.band,

@@ -16,6 +16,7 @@ import { createGame } from "../create-game";
 import { addCorpCardToHqForTest } from "../../test-fixtures/index-test-helpers";
 import { getLegalActions } from "../legal-actions";
 import { getPlayerView } from "../player-view";
+import { playerRuleQueries } from "../player-rule-queries";
 import { publicInstallationOf } from "../state/public-installation";
 import {
   corpPunishRouteRequestFingerprint,
@@ -45,6 +46,9 @@ describe("Corp punish-route quote request", () => {
       ]);
       const before = structuredClone(state);
       const result = quoteCorpPunishRoute(state, request);
+      expect(
+        playerRuleQueries(state, "runner").quoteCorpPunishRoute(request),
+      ).toMatchObject({ ok: false, error: { code: "ERR_WRONG_SIDE" } });
       expect(result).toMatchObject({
         ok: true,
         quote: {

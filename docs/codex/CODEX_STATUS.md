@@ -1,15 +1,33 @@
 # CODEX_STATUS
 
-Stand: 2026-12-25
+Stand: 2026-12-26
+
+## Project Lion 2
+
+Für **Lion 2**, **Projekt Lion 2** oder **Engine Lion 2** den
+[Projektplan mit Arbeitsstand](../architecture/engine/project-lion-2.md#arbeitsstand)
+öffnen. Planfassung 2 enthält die [Entscheidungen zu beiden Reviews](../architecture/engine/project-lion-2.md#entscheidungen-zu-allen-17-befunden).
+LION-12a bis 12c sind mit der Teilabnahme LION-18a
+[lokal in `main` integriert](../architecture/engine/project-lion-2.md#lokale-übernahme).
+[LION-13](../architecture/engine/project-lion-2.md#nachweis-lion-13)
+klärt die Priorität ohne Run-Marker. Der Runner darf nach dem ersten
+Treffer die Nachtapotheke nutzen, bevor die nächste Notfallvollmacht
+Schaden verursacht. [LION-13b](../architecture/engine/project-lion-2.md#lion-13b--tag-schaden-korrekt-fortsetzen)
+setzt dies um. Die [Gesamtabnahme](../architecture/engine/project-lion-2.md#lion-18--gesamtabnahme)
+und die [zweite lokale Übernahme](../architecture/engine/project-lion-2.md#übernahme-des-restprogramms)
+belegen den Abschluss bis LION-18 einschließlich A-05 und A-06 in
+`main` mit `4dc5251dae`.
 
 ## Project Lion – Engine Lion
 
 Bei **Project Lion** oder **Projekt Lion** zuerst den
 [Arbeitsstand im Projektplan](../architecture/engine/project-lion.md#arbeitsstand)
-lesen. Dort stehen der nächste Schritt, seine Voraussetzungen und die
-Abnahmekriterien. Fortschritt und Nachweise nur dort pflegen. Zuerst die
-Engine von Anzeige und Spielereingabe für Mensch und KI kapseln, danach
-den Ausführungsstapel innerhalb der Engine einführen.
+lesen. Die [Gesamtabnahme](../architecture/engine/project-lion.md#lion-11--gesamtprojekt-abnehmen)
+führt zu den gültigen Verträgen für Mensch und KI, zum internen Stapel und
+zu den geprüften Abläufen. Die [lokale Übernahme nach `main`](../architecture/engine/project-lion.md#lokale-übernahme)
+umfasst die
+[fünf Korrekturen aus der Nachprüfung](../architecture/engine/project-lion.md#nachprüfung-vor-der-übernahme)
+und die gezielten Prüfungen am zusammengeführten Stand. Nachweise im Plan pflegen.
 
 ## Deckleistung
 
@@ -48,7 +66,7 @@ Ergänzung vom 24.12.: Derselbe auf 04:00 Uhr vorgezogene Job führt ab 25.12. z
 auf dem aktuellen gebundenen `main` aus. Der erste Nummernblock 200000–200999
 ist durch den zusätzlichen Sofortlauf vom 24.12. vollständig verbraucht;
 am 25.12. nicht erneut gespielt; auch 201000–201999 ist inzwischen verbraucht.
-Nächster freier Block laut dauerhaftem Nummernstand: 202000–202999.
+Nächster freier Block laut dauerhaftem Nummernstand: 203000–203999.
 Danach pro neuem Tagesblock plus 1.000; ein privater dauerhafter Nummernstand
 verhindert doppelte Reservierungen. Ein Testprozess und maschinelle
 JSON-Auswertung begrenzen den KI-Aufwand. Die Fälle zählen nicht zur
@@ -279,6 +297,74 @@ anknüpfen. Zwei fachliche Ownerentscheidungen und ein historischer Timeout
 bleiben blockiert; Legacy-/alte Zufallstest-Nachspielsperren erhalten.
 Vollständiger Bericht und Fortsetzung:
 `docs/Berichte/Decklabor/Betreuung/2026-12-25/Bericht.md`.
+
+**Laborbetreuung am 26.12.:** Keine neue Laborfixlieferung, kein Nachspiel
+und keine erneute Patchanwendung; d17a457366 ist bereits in main enthalten.
+Die Registry enthält 15847 Spiele (2162 zusätzliche automatische
+Wertungen seit gestern); heutiger sync ohne neue Zeilen, Integrität und
+Fremdschlüssel unauffällig. Die vollständige Referenzmatrix bleibt erhalten.
+
+Die Main-Startprüfung sperrt Vorrat 14 wegen der geänderten Schlagzeilenjäger-
+Liste 1.0.0→1.1.0. Der reine Planvergleich weist denselben Drift in den
+wartenden Reihen 27/36/38 nach; deren 1.080 Starts werden nicht zum nutzbaren
+Vorrat gezählt. Keine Listen, Seeds oder alten Erfolge umgeschrieben.
+Zehn frische 360er-Reihen auf aktuellem main ergänzen 3.600 Starts. Nach Abzug
+der bekannten Eingabeabweichungen 17699 nutzbare Starts, geschätzt
+48,38 Stunden bei 9,841443 s/Start. Das zusätzlich erweiterte 72h-
+Fenster erhält die schnellere frühere Vergleichsreihe als konservative
+Sensitivität; jüngste 48h-Quote 26,604520 s/Start getrennt dokumentiert.
+
+Tagesblock 202000–202999 auf
+`1549e2a50892a0e06d77356f2c92b3dd9a7b9c35` / Build 13082: 987 grün/13 rot,
+Exit 1, 1.224,18 s, JSON/Journal und Quellbindung gültig, null
+Retries. Keine Deckwertung; nextFirst: 203000. Neue Installationszwilling-
+Befunde ergänzen die vorhandene lokale Prüfvertrags-Vorbereitung; gemeinsame
+Produktursache weiter ungeklärt. Die alten drei Nachspielsperren bleiben.
+
+Die 17 neuen KI-Fehlstarts und fünf älteren Vorbereitungen sind am 26.12.
+nach ausdrücklicher Nutzerfreigabe privat als 15 P2-Paarungspakete mit
+22 Fällen an Dot übergeben. Hinzu kommt eine gemeinsame P2-Vorprüfung
+des Installationszwilling-Prüfvertrags mit 30 getrennten Befunden aus den
+Tagesblöcken vom 25./26.12.; zunächst null neue Vollpartien. 16 Seiten,
+17 private Anlagen und alle offenen BEREIT/P2-Listeneinträge zurückgelesen.
+
+Der zuvor dokumentierte Veröffentlichungsblocker ist geschlossen: Lui hat
+die vier ausgehenden Commits einschließlich Chronikplanung und CI 430/431
+ausdrücklich zum normalen Push freigegeben. GitHub-main
+`d8363e8ef70e37020236027d18fdcab52f2e2e2b` / Build 13083 bestätigt.
+Offene fremde Änderungen bleiben unberührt; kein Deployment. Keine
+Originalnachspiele, Erfolgswiederholungen oder Aufhebung einer Sperre.
+Die 0-Start-Prüfhilfe bindet die ursprünglichen Plan-Generatoren; deren
+InputHash bleibt trotz später hinzugekommenem replayPolicy unverändert.
+Führende Übergabe mit Seitenlinks und fortgesetzten Manifesten:
+`docs/Berichte/Decklabor/Betreuung/2026-12-26/Dot-Uebergabe/Ergebnis.json`.
+Fortsetzung: `docs/Berichte/Decklabor/Betreuung/2026-12-26/Bericht.md`.
+
+**Lokale Abnahme der 16 P2-Rückgaben am 26.12.** Alle Auftragsseiten
+und die Liste sind abgeglichen. Die [privaten Textanlagen](../runbooks/deck-lab.md#private-textanlagen-für-dot)
+waren für Dot lesbar. Die gemeinsamen Patches wurden in `2be5014df1`
+(Build 13140) jeweils einmal integriert. Vier reguläre Dot-Ergebnisse
+ließen sich anhand der Ereignisprotokolle ohne neuen Spielstart bestätigen.
+Von 18 offenen Laborfällen endeten 17 im ersten Nachlauf regulär.
+Bei P2-03 vom 26.12. übernahm die KI eine veraltete Suchaktion in das
+Zahlungsfenster. Nach der Korrektur in `f6cca04e62` (Build 13141) bestand
+auch dieser letzte Fall. Alle 22 Messungen sind jeweils einmal gewertet.
+Die 1.440 Referenzpartien und alle Nachspielsperren blieben unverändert.
+
+Die 17 offenen gemischten Zufallsfälle vom 25.12. und die 13 vom 26.12.
+bestanden jeweils einen gezielten Nachlauf ohne Deckwertung. Die Nummern
+200341, 200589 und 200875 bleiben gesperrt. Der nächste Tagesblock beginnt
+bei 203000. Der lokale Abnahmebericht liegt unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-26/Rueckgaben/Bericht.md`.
+
+
+## Projekt Meister
+
+Im [Projektplan für die Corp-KI](../architecture/ai/projekt-meister.md#arbeitsstand)
+ist A0 abgeschlossen. Nach der Zusammenführung mit Lion bestätigten acht
+Ausführungen auf zwei festen Starts die neutrale Aufzeichnung für Oldboy
+und Maestro H. A2 und A3 bei Wertung und Verteidigung fortsetzen. Zu B1
+liegen Einzelfälle für Frage 4 und 5 vor. Spielstärke und Training sind offen.
 
 ## Lernende Corporation
 

@@ -1,3 +1,5 @@
+import { recordPendingTagReceipt } from "../damage/damage-event-resolution";
+import { advanceExecutionStack } from "../../mechanics/execution-stack";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -10,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import type { CardAccessEffectImplementation } from "../../ability-engine/definition-types";
 import {
   handleAccessEffectsForCard,
-  resumeAccessEffectAfterDamagePrevention,
+  resumeAccessEffectAfterDamage,
   resolveAccessPaymentChoice,
   type AccessEffectHandlerHost,
 } from "./access-effect-handlers";
@@ -282,6 +284,7 @@ function makeHost(legalAction: LegalAction) {
           damageResolved: true,
           damageType: type,
           damageAmount: amount,
+          cardsTrashed: amount,
         };
         return false;
       },
@@ -306,8 +309,9 @@ function makeHost(legalAction: LegalAction) {
       },
     },
     tags: {
-      addRunnerTagsWithPrevention: (amount) => {
+      addRunnerTagsWithPrevention: (amount, source) => {
         state.runner.tags += amount;
+        recordPendingTagReceipt(state, String(source), amount);
         return false;
       },
     },
@@ -594,12 +598,27 @@ describe("access effect handlers", () => {
   it("resumes TRAP! with the tag only after damage prevention finishes", () => {
     const action = accessAction("trap");
     const { host, state } = makeHost(action);
-    host.damage.resolveDamageOperation = () => true;
+    host.damage.resolveDamageOperation = () => {
+      state.imminentEvent = {
+        eventId: "imminent_damage_8",
+        eventType: "damage",
+        source: { kind: "card", instanceId: "trap", definitionId: 557 },
+        controller: "corp",
+        visibility: "hidden_info_barrier",
+        createdAtStateVersion: 8,
+        payload: { damageId: "damage.7.557" },
+      };
+      return true;
+    };
 
     handleAccessEffectsForCard(host, "trap" as CardInstanceId);
     resolveAccessPaymentChoice(host, "pay");
 
-    expect(state.pendingAccessEffectDamageContinuation).toMatchObject({
+    expect(state.executionStack?.at(-1)).toMatchObject({
+      kind: "access_damage",
+      step: "finish_damage",
+      runId: state.run!.runId,
+      paidCredits: 4,
       sourceCardId: "trap",
       damageStepIndex: 0,
       nextStepIndex: 1,
@@ -610,12 +629,21 @@ describe("access effect handlers", () => {
     action.payload = {
       ...(action.payload ?? {}),
       damageResolved: true,
+      damageType: "net",
       damageAmount: 2,
       cardsTrashed: 2,
     };
-    resumeAccessEffectAfterDamagePrevention(host);
+    delete state.imminentEvent;
+    advanceExecutionStack(state, {
+      ready: () => true,
+      resume: (frame) => {
+        if (frame.kind !== "access_damage") throw Error("wrong_caller");
+        resumeAccessEffectAfterDamage(host, frame);
+      },
+      finishTerminal: () => { throw Error("unexpected_game_end"); },
+    });
 
-    expect(state.pendingAccessEffectDamageContinuation).toBeUndefined();
+    expect(state.executionStack).toBeUndefined();
     expect(state.runner.tags).toBe(2);
     expect(action.resolvedEffects?.map((effect) => effect.kind)).toEqual([
       "damage",

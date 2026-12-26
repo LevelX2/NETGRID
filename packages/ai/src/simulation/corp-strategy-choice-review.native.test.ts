@@ -24,7 +24,7 @@ describe("Corp strategic offer review after the choice", () => {
       seed: "389b443328681a498c6c4b8b871c2c08",
       corp: "standard_corp_mr96xg94",
       runner: "standard_runner_ice_destruction_runner",
-      index: 136,
+      index: 137,
       reason: "opening_scope",
     },
     {
@@ -50,7 +50,7 @@ describe("Corp strategic offer review after the choice", () => {
         seed,
         { corp: deck(corp), runner: deck(runner) },
         index + 1,
-        reason === "opening_scope" ? "openingScope" : undefined,
+        reason === "opening_scope" ? "openingScopeFunded" : undefined,
       );
       const one = choices.find((c) => c.index === index)!;
       expect(
@@ -66,6 +66,60 @@ describe("Corp strategic offer review after the choice", () => {
     },
     180000,
   );
+  it("prices the preparation click before repeated HQ accesses on the original last click", () => {
+    const { batch, choices, game } = run(
+      { mode: "observe", scope: "midgame", explainDecisions: true },
+      "389b443328681a498c6c4b8b871c2c08",
+      {
+        corp: deck("standard_corp_mr96xg94"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      },
+      137,
+      "openingScope",
+    );
+    const window = explainCorpDecisions(batch).find((w) => w.index === 136)!;
+    expect(window.clicks).toBe(1);
+    expect(window.agendaExposure).toMatchObject({
+      actions: 3,
+      identifiedPoints: 2,
+      agendas: [{ title: "Marine Arcology", points: 2 }],
+      rd: true,
+      open: false,
+      terminal: false,
+    });
+    const pairs = window.observation.windowPairs;
+    expect(pairs).toHaveLength(3);
+    const sites = pairs.flatMap(({ install }) =>
+      install.knowledge === "known"
+        ? install.access!.agendas.map((a) => a.site)
+        : [],
+    );
+    expect(sites.sort()).toEqual(["r1", "r2", "r3"]);
+    for (const pair of pairs) {
+      expect(pair.wait).toMatchObject({
+        knowledge: "known",
+        maximum: 3,
+        exposure: 1.5,
+        access: {
+          exposure: {
+            preparationClicks: 1,
+            steps: Array(3).fill({
+              entry: "hq",
+              target: "hq",
+              exposureGain: 0.5,
+            }),
+          },
+        },
+      });
+      expect(pair.install).toMatchObject({
+        knowledge: "known",
+        maximum: 3,
+        exposure: 2,
+      });
+    }
+    expect(choices.find((c) => c.index === 136)?.block).toBe("single_purpose");
+    expect(game.actionSequence[136]!.actionType).toBe("gain_credit");
+  }, 180000);
   it("keeps the planner's central target when comparing tasks", () => {
     const start = "361c206a7c4ce8774ff41d4e58cffe92";
     const decks = {
@@ -684,13 +738,42 @@ describe("Corp strategic offer review after the choice", () => {
         "corp_explanation:score_origin",
       );
       claim.scoreOrigin = origin;
-      const pair = windows.find((w) => w.index === 29)!.observation
-        .windowPairs[0]!;
+      const at29 = windows.find((w) => w.index === 29)!;
+      expect(at29.agendaExposure).toMatchObject({
+        actions: 1,
+        identifiedPoints: 2,
+        agendas: [{ title: "Corporate Downsizing", points: 2 }],
+        rd: false,
+        open: false,
+        terminal: false,
+      });
+      const pair = at29.observation.windowPairs[0]!;
       expect(pair).toMatchObject({
         version: 29,
         reserve: 3,
-        wait: { knowledge: "known", maximum: 0, rez: 2 },
-        install: { knowledge: "known", maximum: 2, rez: 0 },
+        wait: {
+          knowledge: "known",
+          maximum: 2,
+          rez: 2,
+          access: {
+            maximum: {
+              preparationClicks: 0,
+              steps: [
+                { entry: "archives", target: "hq", depth: 1, maximumGain: 2 },
+              ],
+            },
+            agendas: [{ site: "hq", points: 2 }],
+          },
+        },
+        install: {
+          knowledge: "known",
+          maximum: 2,
+          rez: 0,
+          access: {
+            maximum: { steps: [{ entry: "r1", target: "r1", maximumGain: 2 }] },
+            agendas: [{ site: "r1", points: 2 }],
+          },
+        },
       });
       pair.version++;
       expect(() => explainCorpDecisions(traced.batch)).toThrow(

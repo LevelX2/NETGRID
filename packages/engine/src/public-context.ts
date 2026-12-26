@@ -473,7 +473,6 @@ export function publicContextForAction(
       if (value !== undefined) context[key] = value;
     }
   }
-  applyPublicDamageContext(legalAction, context);
   if (legalAction.type === "purge_virus_counters") {
     context.purgedCounterType = "virus";
     context.purgedVirusCounters = legalAction.payload?.purgedVirusCounters ?? 0;
@@ -1083,6 +1082,7 @@ export function publicContextForAction(
 
   applyPublicAdvancementCardProjection(state, legalAction, context, deps);
 
+  applyPublicDamageContext(legalAction, context);
   applyPublicHandArchiveChoiceContext(state, context);
   return context;
 }

@@ -122,6 +122,14 @@ function centralTie(
   }
 }
 
+export function leadingPlanPrices<T extends Pick<Price, "total">>(
+  rows: readonly T[],
+) {
+  const values = rows.map((r) => r.total);
+  const best = Math.max(...values);
+  return rows.filter((r) => best - r.total <= 1e-9);
+}
+
 // Only one strictly best executable slot may replace the incumbent.
 export function rankCorpPlans(
   rows: Price[],
@@ -151,9 +159,7 @@ export function rankCorpPlans(
     )
   )
     throw Error("corp_competition:invalid_prices");
-  const values = rows.map((r) => r.total);
-  const best = Math.max(...values);
-  const tied = rows.filter((r) => best - r.total <= 1e-9);
+  const tied = leadingPlanPrices(rows);
   const tieBreak =
     tied.length > 1 && centralOptions && !tied.includes(prior)
       ? centralTie(tied, prior, centralOptions)

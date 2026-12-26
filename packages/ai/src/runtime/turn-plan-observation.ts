@@ -1,4 +1,5 @@
 import type {
+  ActorActionReferences,
   EngineRandomizedIceInstallSelectionReceipt,
   EngineRandomizedTraceBidSelectionReceipt,
   EngineRandomizedTurnPlanSelectionReceipt,
@@ -70,22 +71,25 @@ export function observeTurnPlanAction(params: {
     applied.actionId !== legalAction.actionId
   )
     return undefined;
+  const references = privatePayload?.actorReferences as ActorActionReferences | undefined;
+  if (!references) return undefined;
+  const { selectedTargets, selectedChoices, ...visibleAction } = references;
   const boundChoices = bindTurnPlanChoices(
-    legalAction,
-    applied.selectedChoices,
+    { ...legalAction, ...visibleAction },
+    "kind" in command ? applied.selectedChoices : selectedChoices,
   );
   if (!boundChoices) return undefined;
   return {
     ...binding,
     actionId: legalAction.actionId,
     actionType: legalAction.type,
-    source: legalAction.source,
+    source: visibleAction.source,
     boundChoices,
     ...("kind" in command
       ? { engineSelectionKey: turnPlanEngineSelectionKey(command) }
       : {}),
-    ...(applied.selectedTargets
-      ? { selectedTargets: { ...applied.selectedTargets } }
+    ...(selectedTargets
+      ? { selectedTargets: { ...selectedTargets } }
       : {}),
   };
 }

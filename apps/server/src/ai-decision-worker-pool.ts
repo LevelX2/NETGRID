@@ -3,7 +3,7 @@ import type {
   AiDecisionInputWithDeckCapabilities,
   AiRuntimeCheckpointV1,
 } from "@netgrid/ai";
-import { MessageChannel, Worker } from "node:worker_threads";
+import { MessageChannel, type MessagePort, Worker } from "node:worker_threads";
 import {
   AI_DECISION_WORKER_READY,
   AI_DECISION_WORKER_ROLE,
@@ -191,21 +191,7 @@ runAiDecisionWorker();`;
     port1.on("message", (message: AiDecisionWorkerMessage) => {
       if (slot.fail !== fail) return;
       if (message.kind !== "quote") return finish(message);
-      try {
-        if (!job.quotes) throw new Error("ai_decision_worker_quote_unexpected");
-        port1.postMessage({
-          kind: "quote-result",
-          value: getQuote(job.quotes, message),
-        });
-      } catch (error) {
-        port1.postMessage({
-          kind: "quote-error",
-          error: transferableAiDecisionError(error),
-        });
-      } finally {
-        Atomics.store(signal, 0, 1);
-        Atomics.notify(signal, 0);
-      }
+      answerWorkerQuote(port1, signal, job.quotes, message);
     });
     slot.worker.ref();
     try {
@@ -223,6 +209,29 @@ runAiDecisionWorker();`;
       port2.close();
       fail(error);
     }
+  }
+}
+
+export function answerWorkerQuote(
+  port: MessagePort,
+  signal: Int32Array,
+  quotes: LiveAiQuotes | undefined,
+  message: LiveAiQuoteRequest,
+) {
+  try {
+    if (!quotes) throw new Error("ai_decision_worker_quote_unexpected");
+    port.postMessage({
+      kind: "quote-result",
+      value: getQuote(quotes, message),
+    });
+  } catch (error) {
+    port.postMessage({
+      kind: "quote-error",
+      error: transferableAiDecisionError(error),
+    });
+  } finally {
+    Atomics.store(signal, 0, 1);
+    Atomics.notify(signal, 0);
   }
 }
 

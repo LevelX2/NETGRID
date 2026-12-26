@@ -3919,6 +3919,23 @@ Capability- und Versionsdrift. Der Hinttest
 `card-spec-ai-hint-root-to-hq.test.ts` bindet die Parameter 0/1/30 an Compiler,
 Generat und Semantikprofil.
 
+### Reihenfolge der Marker am Run-Beginn
+
+Bei mehreren unterscheidbaren Korp-Markern besitzt [Defense](../../../packages/ai/src/corp/defense/marker-order.ts)
+die Entscheidung über das nächste Paket. Die Engine bietet pro noch
+vorhandener Art eine Option mit öffentlicher Definition, Schaden pro
+Marker und Restzahl an. Vor der ersten möglichen Erstschadenreaktion
+bevorzugt Defense ein Paket, das die sichtbare Handgröße übersteigt,
+dann Hirnschaden und danach den höheren Betrag. Diese Priorität gilt
+bei jeder neuen Wahl. Schutz, Ersatz oder Folgeziehungen können das
+Ergebnis ändern. Die Bewertung behauptet keinen sicheren Sieg.
+
+Die Route bindet das Angebot, den Run, das Fort, die Version und die
+gewählte Option. Der Executor reicht diese Auswahl unverändert ein.
+[Native Gegenproben](../../../packages/ai/src/corp/defense/marker-order.native.test.ts)
+ändern bei gleichen Optionen die öffentliche Handgröße. Die bestehende
+Zuständigkeit für den laufenden Run und der Planvertrag gelten weiter.
+
 ### Aardvark im bezahlten Worm-Fenster
 
 Der aktuelle Root-Rez-Preis stammt aus der Engine, nicht aus den bereits
@@ -7537,6 +7554,93 @@ Ein vollständig und aktuell quotierter Refresh kann beim Ziehen HQ verkleinern
 und R&D auffüllen. Zentralverteidigung kann den aktuellen Draw zur Antwortsuche
 nutzen, wenn seine Klickkosten und die übrigen Bedarfs- und Kapazitätsgrenzen
 passen. Zurückgemischte HQ-Karten zählen danach nicht als bekannte Abwurfreserve.
+
+**Wer über die Agendasuche entscheidet**
+
+Bei einem freien Corp-Klick arbeiten drei Module zusammen. Im
+[Panzer-Fall](../../../packages/ai/src/simulation/panzer-search.native.test.ts)
+mit `searchPrefix` bei Version 300 sucht die Handplanung, die Verteidigung
+aktiviert nach dem Treffer ICE per Vertrag und die Wertung baut die Agenda
+in r1 ein. Der [native Vollzug](../../../packages/ai/src/simulation/panzer-position.test-support.ts)
+prüft die Planbindung und vergleicht den Folgehash mit dem Replay.
+Mit sechs Credits bleibt Ziehen legal, die Corp nimmt einen
+Credit. Bei vertauschten obersten Karten beginnt dieselbe Suche und endet
+nach dem Fehlschlag ohne Vertrag. Vor dem Ziehen ist der Treffer unbekannt.
+
+| Stufe | Zuständigkeit und Aussage |
+| --- | --- |
+| Bedarf | [Wertung](../../../packages/ai/src/corp/score/score-start-draw-need.ts) prüft bekannte Agenden in HQ und den Wurzeln der Nebenforts. Dieser Bestand kann die Suche auch dann sperren, wenn die Agenda nicht sofort wertbar ist. Die verbleibenden Punkte in F&E sind eine eigene Voraussetzung einzelner Wege. |
+| Schutz und Finanzierung | [Verteidigung](../../../packages/ai/src/corp/defense/corp-server-protection-reserve.ts) prüft die finanzierbare Reserve und den Stopp im leeren Fort. Eine [vorbereitete Vertragsroute](../../../packages/ai/src/corp/defense/financed-score-ice.ts) prüft Zentralenschutz, Raten und Folgeaktionen. Ein offenes HQ verlangt zusätzliche Nachweise. Bei zwei aktiven Stopps kann im ersten Wertungswettlauf die Reserve für die zweite Rate entfallen. |
+| Angebot | [Handplanung](../../../packages/ai/src/corp/hand-management/agenda-search.ts) prüft Suchanlass, Ziehhistorie, Kosten und verfügbare Aktionen. Sie erkennt reine Ziehoperationen an ihrer Wirkung. Eine weitere Operation mit gleicher Wirkung und gleichen Kosten braucht keine eigene Strategie. Eine zusätzliche Wirkung oder fehlende Projektion ändert die Zulassung. |
+| Wechselwirkung | Schon vor der [Ziehzulassung](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts) kann ein finanziertes Suchangebot in der [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts) längerfristige Finanzierung einer Zentrale verdrängen (`funded_search_first`). Das belegt weder die spätere Zulassung noch die Wahl. Eine unmittelbare Sieggefahr ist von dieser Sperre ausgenommen. |
+| Auswahl | Erst die zugelassenen Pläne konkurrieren im Zugplaner. Maestro kann nur die dort verbliebenen Alternativen abwägen. Nach dem Ziehen entscheidet der Planer mit dem neuen Wissen erneut. |
+
+**Vorrang vor der Finanzierung einer Zentrale.** Ein Suchangebot prüft
+zuerst, ob nach dem Ziehen noch zwei Pflichtziehungen gedeckt sind.
+Für den Vorrang gegenüber mehrzügigem Ansparen gilt zusätzlich die
+[gemeinsame Grenze für freiwilliges Ziehen](../../../packages/ai/src/runtime/corp-draw-admission.ts).
+Die Handplanung verwendet dafür die aktuelle Ziehprojektion. Bleiben
+nach dem Ziehen nur zwei Karten bei einer Pflichtkarte pro Zug, bleibt
+das Suchangebot in der Diagnose sichtbar. Es verdrängt keine Finanzierung.
+Die reguläre Zulassung weist es als `blocked_deckout_horizon` zurück.
+Die gesonderte Prüfung von zwei Pflichtziehungen bleibt nötig, etwa
+wenn bei zwei Pflichtkarten pro Zug nur drei Karten übrig blieben.
+
+Die [Vertragsprobe](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
+unterscheidet auch eine finanzierte, zulässige Suche von der tatsächlichen
+Wahl. Bei drei Klicks und vier fehlenden Credits weicht die langfristige
+HQ-Finanzierung der Suche, wenn nach dem Ziehen noch drei Karten verbleiben.
+Bei einer Lücke von drei Credits bleibt die Finanzierung im Vergleich
+und gewinnt in dieser Stellung. Der Geldklick muss dem konkreten
+HQ-Auftrag zugeordnet sein.
+
+Die erste freie Wahl der Panzer-Eröffnung 24 liefert einen weiteren
+Gegenfall. Der Vorrang der zugelassenen Suche verdrängt die Finanzierung
+von drei ICE an jeweils zwei Zentralen. Dann baut die Handplanung eine
+Karte ab. Ohne diesen Vorrang wird bei unverändert zugelassener Suche
+ein Credit für F&E genommen. Für die Wirkung eines Suchangebots daher
+auch die entfallenen Aufträge und den Empfänger der gewählten Aktion
+betrachten. Die Zahl der ausgeführten Suchzüge allein reicht nicht.
+
+**Gemeinsamer Bestand.** Bei der [Abstimmung der Wertungsprojekte](../../../packages/ai/src/corp/score/score-discovery.ts)
+ermittelt die Wertung aus der sichtbaren Hand die Kopien für den Abgleich
+vorbereiteter Einbauten. Dieselbe Liste liefert die Anzahl für die
+Rückführung in F&E und die reguläre Suche. Einzelne Umwandlungswege
+und die Handinventur vor der Ziehzulassung prüfen weiterhin ihre eigenen
+Voraussetzungen. Die
+[Schnittstelle zur Suche](../../../packages/ai/src/runtime/plan-first/corp.ts)
+übergibt die Anzahl unverändert. Für die Bedarfsprüfung zählt, ob sie
+positiv ist. Ein Suchangebot trägt immer den tatsächlichen Bestand.
+Beim optionalen Ziehen vor der Hauptphase gilt die zu diesem Zeitpunkt
+sichtbare Hand.
+
+Die [Gegenprobe mit einer zu langsamen Agenda](../../../packages/ai/src/simulation/corp-agenda-search-counterfactual.native.test.ts)
+löst ausschließlich im Test das HQ-Kriterium der regulären Suche.
+Der Test liest die Zeitschranke beider Einbauorte aus den
+[gebundenen Einbauangaben](../../../packages/ai/src/actions/corp-agenda-install-score-horizon.ts).
+Bei sechs nötigen und höchstens vier möglichen Fortschritten kann
+die bisherige Sperre ein zugelassenes Suchangebot verhindern.
+Bei vier nötigen Fortschritten bleibt im Gegenfall der Einbau gewählt.
+Den Suchzweck am Auftrag prüfen. Derselbe Ziehbefehl kann auch von
+der Verteidigung ausgeführt werden. Die spätere Wertung nach einem
+Treffer ist ein kontrollierter möglicher Verlauf. Die gezogene Karte
+bleibt bei der Prüfung des Suchzwecks unbekannt.
+
+**Grenzen der Zusammenführung.** Der
+[Gesamtbestand stehlbarer Punkte](../../../packages/ai/src/runtime/corp-known-agenda-inventory.ts)
+unterscheidet HQ und Nebenforte nicht. Für die Bedarfsprüfung ist der Ort
+entscheidend. Die gesonderte Prüfung eines offenen HQ beim Vertragsweg bleibt
+auch bei einer Gegenrechnung zur allgemeinen HQ-Sperre bestehen.
+
+Die [Handbewertung](../../../packages/ai/src/corp/hand-management/hand-disposition-score.ts)
+zählt bei der Abgabe einer Agenda in Richtung F&E aktiviertes ICE doppelt.
+Bei gleicher Anzahl und Aktivierung bleibt dieser Beitrag gleich, selbst
+wenn nur ein Fort einen finanzierbaren Stopp gegen den sichtbaren Brecher
+hat. Für eine mögliche Siegagenda beim Mischen ohne verbleibenden Klick
+fragt die Hand bereits die Verteidigung nach der Gefahr eines gegnerischen
+Sieges im nächsten Zug. Das ist eine eigene Prüfung. Ein Ersatz der
+ICE-Zählung durch die Schutzwirkung braucht einen eigenen Vergleich.
+Die Verteidigung entscheidet über das ICE.
 
 Bei einer freien Nebenfestung mit finanzierbarem Run-Ende und ohne
 eigene Agenda in HQ oder einer Nebenfestung kann die Corp einmal pro Zug

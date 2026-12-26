@@ -1,3 +1,4 @@
+import { suspendDamageCaller } from "../mechanics/suspend-damage-caller";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
@@ -588,17 +589,22 @@ export function executeOnPlayCardImplementationAbility(
     );
   if (result.suspendedAtEffectIndex !== undefined) {
     if (damageSuspended) {
-      if (state.pendingOnPlayDamageContinuation)
-        throw new Error("on_play_damage_continuation_already_pending");
-      state.pendingOnPlayDamageContinuation = {
+      const damageId = damageResolved
+        ? state.pendingFirstDamageRewards?.damageId
+        : state.imminentEvent?.payload.damageId;
+      if (typeof damageId !== "string" || !damageId)
+        throw Error("on_play_damage_event_missing");
+      suspendDamageCaller(state, {
+        kind: "on_play_damage",
+        step: damageResolved ? "continue_effects" : "finish_damage",
+        damageId,
         sourceCardId: cardId,
         sourceDefinitionId: definition.id,
         originAction,
         damageEffectIndex: result.suspendedAtEffectIndex,
         nextEffectIndex: result.suspendedAtEffectIndex + 1,
         creditGainOrdinal: result.creditGainOrdinal,
-        ...(damageResolved ? { damageResolved: true as const } : {}),
-      };
+      });
       return;
     }
     if (
@@ -614,15 +620,25 @@ export function executeOnPlayCardImplementationAbility(
       return;
     }
     if (effectSuspended) {
-      state.pendingAddTagContinuation = {
-        kind: "card_effect_on_play",
+      const parent = state.pendingFirstDamageRewards?.tagReturn;
+      const continuation = {
+        kind: "card_effect_on_play" as const,
         sourceCardId: cardId,
         sourceDefinitionId: definition.id,
         tagEffectIndex: result.suspendedAtEffectIndex,
         nextEffectIndex: result.suspendedAtEffectIndex + 1,
         creditGainOrdinal: result.creditGainOrdinal,
         runnerTagsBefore: runnerTagsBeforeSuspendedEffect,
+        // Direct tag damage has already resolved the receipt before the
+        // interpreter reports the suspended effect index.
+        ...(parent || state.pendingTagDamageReactions
+          ? {receivedTags: state.runner.tags - runnerTagsBeforeSuspendedEffect}
+          : {}),
       };
+      if (parent) {
+        parent.callerKind = continuation.kind;
+        parent.continuation = continuation;
+      } else state.pendingAddTagContinuation = continuation;
       return;
     }
     if (
@@ -736,10 +752,8 @@ export function resumeOnPlayCardImplementationAfterTagPrevention(
     throw new Error("Die On-Play-Tag-Fortsetzung passt nicht zur Karte.");
 
   delete state.pendingAddTagContinuation;
-  const tagsAdded = Math.max(
-    0,
-    state.runner.tags - continuation.runnerTagsBefore,
-  );
+  const tagsAdded = continuation.receivedTags;
+  if (tagsAdded === undefined) throw Error("on_play_tag_receipt_missing");
   deps.appendResolvedEffectsToPayload(legalAction, [
     {
       effectId: `${definition.id}.effect.${continuation.tagEffectIndex}.add_tags`,
