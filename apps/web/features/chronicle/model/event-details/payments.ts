@@ -115,20 +115,23 @@ export function rezStateCostsDetail(
       !fort
     )
       throw Error("chronicle_rez_state_cost_binding_missing");
-    return say(
-      "iceRezStateCosts",
-      {
-        source: name(sourceId)!,
-        donor: name(donorId)!,
-        target: name(targetId)!,
-        amount,
-        credits: paid,
-        position,
-        donorServer: chronicleServerLabel(fort, t),
-      },
-      undefined,
-      "run",
-    );
+    return {
+      reportedRezPayment: true,
+      ...say(
+        "iceRezStateCosts",
+        {
+          source: name(sourceId)!,
+          donor: name(donorId)!,
+          target: name(targetId)!,
+          amount,
+          credits: paid,
+          position,
+          donorServer: chronicleServerLabel(fort, t),
+        },
+        undefined,
+        "run",
+      ),
+    };
   }
 }
 

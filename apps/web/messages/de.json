@@ -4503,6 +4503,8 @@
       "paymentTemporary": "Temporär bezahlt: {amount} {amount, select, 1 {Credit} other {Credits}}.",
       "paymentExtra": "Zusatzkosten: {amount} {amount, select, 1 {Credit} other {Credits}}.",
       "replacedDecks": "Wegen der Deck-Einzigartigkeit getrasht: {cards}.",
+      "rezFunding": "Bezahlt mit {sources}.",
+      "rezSurchargeModifier": "{source} erhöht den Rezpreis um {amount, plural, one {# Credit} other {# Credits}}.",
       "rezFromCard": "{amount} {amount, select, 1 {Credit} other {Credits}} von {source} bezahlt.",
       "rezPaid": "Rez-Kosten bezahlt: {amount} {amount, select, 1 {Credit} other {Credits}}.",
       "agendaPoints": "{amount} {amount, plural, one {Agendapunkt} other {Agendapunkte}} erhalten.",

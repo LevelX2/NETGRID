@@ -504,6 +504,7 @@ export function drawAndInstallDetail(
       ),
     );
     return {
+      ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),
       ...(status === "installed" && credits !== undefined
         ? { reportedInstallCost: credits }
         : {}),
@@ -604,6 +605,7 @@ export function completionDrawDetail(
     }
     const cardDefinitionId = resultId ?? openedId!;
     return {
+      ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),
       title: parts.join(" "),
       category: "card",
       visibility: "public",

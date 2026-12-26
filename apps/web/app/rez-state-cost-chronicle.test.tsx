@@ -1,9 +1,19 @@
+import {
+  fixedRezSurchargeFixture,
+  startFixedRezSurchargeRun,
+} from "../../../packages/engine/src/test-fixtures/rip-fixed-rez-surcharge.test-support";
+import { rezPayment } from "../features/chronicle/model/rez-payment";
 import { accessibleCreditText, markupText } from "../test-utils/markup";
 import {
   reserveFixture,
   reservePayment,
 } from "../../../tests/cards/rez-reserves/fixture";
-import { apply as applyNative } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply as applyNative,
+  applyChoice,
+  toRunnerTurnFromCorpMain,
+  moveRunnerCardToGrip,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -21,6 +31,7 @@ import {
   addRezzedCorpIceForTest,
   addRezzedCorpRootForTest,
 } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
@@ -29,6 +40,8 @@ import fr from "../messages/fr.json";
 
 const messages = { de, en, fr },
   cards = listPublicCardViews();
+const normalize = (s: string) =>
+  s.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
 it.each(["agenda", "mixed", "station", "decline"] as const)(
   "names the actual ICE rez contributions after payment (%s)",
   (mode) => {
@@ -42,11 +55,14 @@ it.each(["agenda", "mixed", "station", "decline"] as const)(
     let state = applyNative(f.state, "corp", (a) => a.type === "rez_ice");
     if (station) {
       expect(state.pendingChoice).toBeDefined();
-      for (const side of ["corp", "runner"] as const)
+      for (const side of ["corp", "runner"] as const) {
+        const opening = getPlayerView(state, side).publicEvents.at(-1)!;
         expect(
-          getPlayerView(state, side).publicEvents.at(-1)!.publicPayload
-            .corpIceRezContributionsJson,
+          opening.publicPayload.corpIceRezContributionsJson,
         ).toBeUndefined();
+        expect(rezPayment(opening)).toBeUndefined();
+        expect(publicChronicleCardDefinitionIds(opening)).not.toContain(657);
+      }
       const paid = reservePayment(
         state,
         mode === "station" ? [[f.station!, 1]] : [],
@@ -73,6 +89,16 @@ it.each(["agenda", "mixed", "station", "decline"] as const)(
         corpIceRezRegularCreditsPaid: pool,
         corpIceRezHostedCreditsPaid: 2 - pool,
       });
+      const ids = new Set(publicChronicleCardDefinitionIds(event));
+      const payment = rezPayment(event)!;
+      expect(payment).toMatchObject({
+        total: 2,
+        poolCredits: pool,
+        hostedCredits: 2 - pool,
+      });
+      expect(before.corp.credits - state.corp.credits).toBe(
+        payment.poolCredits,
+      );
       const contributions = JSON.parse(
         String(event.publicPayload.corpIceRezContributionsJson),
       ) as { sourceDefinitionId: number; amount: number }[];
@@ -89,10 +115,12 @@ it.each(["agenda", "mixed", "station", "decline"] as const)(
       ]);
       for (const locale of ["de", "en", "fr"] as const) {
         const titles = Object.fromEntries(
-          cards.map((c) => [
-            c.cardDefinitionId,
-            { title: c.localizations?.[locale]?.title ?? c.title },
-          ]),
+          cards
+            .filter((c) => ids.has(c.cardDefinitionId))
+            .map((c) => [
+              c.cardDefinitionId,
+              { title: c.localizations?.[locale]?.title ?? c.title },
+            ]),
         );
         const t = createTranslator({
           locale,
@@ -102,7 +130,7 @@ it.each(["agenda", "mixed", "station", "decline"] as const)(
             throw error;
           },
         }) as unknown as ChronicleTranslate;
-        for (const detailMode of ["simple", "full"] as const) {
+        for (const detailMode of ["simple", "medium", "full"] as const) {
           const text = accessibleCreditText(
             renderToStaticMarkup(
               <IntlProvider
@@ -125,12 +153,31 @@ it.each(["agenda", "mixed", "station", "decline"] as const)(
             ),
           );
           expect(text).toContain(titles[704]!.title);
-          expect(text).toContain(
-            t("details.rezFromCard", { source: titles[656]!.title, amount }),
-          );
-          expect(text.includes(titles[657]!.title)).toBe(mode === "station");
-          expect(text.includes(t("details.paymentPool", { amount: 1 }))).toBe(
-            pool === 1,
+          const card = (id: number, credits: number) =>
+            t("event.breakerPaymentSource", {
+              source: titles[id]!.title,
+              amount: credits,
+            });
+          const full = t("details.rezFromCard", {
+            source: titles[656]!.title,
+            amount,
+          });
+          const poolPart = t("event.breakerPaymentPool", { amount: 1 });
+          expect(Boolean(titles[657])).toBe(mode === "station");
+          const price =
+            mode === "agenda"
+              ? full
+              : t("event.breakerPayment", {
+                  amount: 2,
+                  sources: [
+                    card(656, 1),
+                    mode === "station" ? card(657, 1) : poolPart,
+                  ].join(", "),
+                });
+          expect(normalize(text).split(normalize(price))).toHaveLength(2);
+          expect(text.includes(poolPart)).toBe(pool === 1);
+          expect(normalize(text)).not.toContain(
+            normalize(t("details.rezPaid", { amount: 2 })),
           );
         }
       }
@@ -208,6 +255,7 @@ it.each([false, true])(
           )
           .at(-1)!;
         expect(event).toBeDefined();
+        const ids = new Set(publicChronicleCardDefinitionIds(event));
         const saved = structuredClone(event);
         expect(event.publicPayload).toMatchObject({
           iceRezDerezSourceDefinitionId: 671,
@@ -219,10 +267,12 @@ it.each([false, true])(
           rezCostPaid: 3,
         });
         const titles = Object.fromEntries(
-          cards.map((c) => [
-            c.cardDefinitionId,
-            { title: c.localizations?.[locale]?.title ?? c.title },
-          ]),
+          cards
+            .filter((c) => ids.has(c.cardDefinitionId))
+            .map((c) => [
+              c.cardDefinitionId,
+              { title: c.localizations?.[locale]?.title ?? c.title },
+            ]),
         );
         const translate = createTranslator({
           locale,
@@ -239,8 +289,49 @@ it.each([false, true])(
         for (const id of [671, 491, 670])
           expect(item.title).toContain(titles[id]!.title);
         expect(item.title).toContain("3");
+        expect(rezPayment(event)?.poolCredits).toBe(pool ? 1 : 3);
+        if (pool) {
+          expect(item.title).toContain(
+            translate("event.breakerPaymentSource", {
+              source: titles[657]!.title,
+              amount: 2,
+            }),
+          );
+          expect(item.title).toContain(
+            translate("event.breakerPaymentPool", { amount: 1 }),
+          );
+        }
+        // Controlled combination: a surcharge on the same completed receipt.
+        const combined = formatChronicleEvent(
+          {
+            ...event,
+            publicPayload: {
+              ...event.publicPayload,
+              corpRezCostSurchargeAmount: 1,
+              corpRezCostSurchargeSourceDefinitionId: 671,
+            },
+          },
+          side,
+          { translate, cardPresentationsById: titles },
+        );
+        expect(combined.title).toContain(
+          translate("details.rezSurchargeModifier", {
+            source: titles[671]!.title,
+            amount: 1,
+          }),
+        );
+        expect(combined.title).not.toContain(
+          translate("details.runRezSurchargePaid", {
+            source: titles[671]!.title,
+            amount: 1,
+            total: 3,
+          }),
+        );
+        const repeated = translate("details.rezPaid", { amount: 3 });
+        expect(item.description ?? "").not.toContain(repeated);
+        expect(item.title).not.toContain(repeated);
         expect(item.title).toMatch(/abgeschaltet|inactive/);
-        for (const detailMode of ["simple", "full"] as const) {
+        for (const detailMode of ["simple", "medium", "full"] as const) {
           const html = renderToStaticMarkup(
             <IntlProvider
               locale={locale}
@@ -273,3 +364,277 @@ it.each([false, true])(
       }
   },
 );
+
+it("keeps both real payments from two scored copies and rejects incomplete splits", () => {
+  const f = reserveFixture({ iceTitle: "The Tollkeeper", agendas: 2, cash: 0 });
+  for (const id of f.agendas) f.state.cardInstances[id]!.counters = { bit: 1 };
+  const done = applyNative(f.state, "corp", (a) => a.type === "rez_ice");
+  assertReplay(f.state, done);
+  expect(done.cardInstances[f.ice]?.rezzed).toBe(true);
+  for (const id of f.agendas)
+    expect(done.cardInstances[id]?.counters?.bit ?? 0).toBe(0);
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(done, side).publicEvents.at(-1)!;
+    const contribution = { sourceDefinitionId: 656, amount: 1 };
+    expect(rezPayment(event)).toMatchObject({
+      total: 2,
+      poolCredits: 0,
+      contributions: [contribution, contribution],
+    });
+    expect(
+      publicChronicleCardDefinitionIds(event).filter((id) => id === 656),
+    ).toHaveLength(1);
+    const translate = createTranslator({
+      locale: "en",
+      messages: en,
+      namespace: "Chronicle",
+    }) as unknown as ChronicleTranslate;
+    const item = formatChronicleEvent(event, side, {
+      translate,
+      cardPresentationsById: {
+        656: { title: "Reserve" },
+        704: { title: "The Tollkeeper" },
+      },
+    });
+    expect(item.title.split("1 from Reserve")).toHaveLength(3);
+    expect(item.title).not.toContain("#");
+    for (const bad of [
+      { corpIceRezContributionsJson: "{" },
+      { corpIceRezContributionsJson: "[]" },
+      {
+        corpIceRezContributionsJson: JSON.stringify([
+          { sourceDefinitionId: 656, amount: -1 },
+        ]),
+      },
+      { corpIceRezRegularCreditsPaid: 1 },
+    ]) {
+      const corrupt = {
+        ...event,
+        publicPayload: { ...event.publicPayload, ...bad },
+      };
+      expect(() => publicChronicleCardDefinitionIds(corrupt)).toThrow(
+        /chronicle_ice_rez_/,
+      );
+      expect(() => formatChronicleEvent(corrupt, side, { translate })).toThrow(
+        /chronicle_ice_rez_/,
+      );
+    }
+  }
+});
+
+it("accepts a completed all-pool payment after declining the only reserve", () => {
+  const f = reserveFixture({
+    iceTitle: "The Tollkeeper",
+    agendas: 0,
+    station: true,
+    cash: 2,
+  });
+  const offered = applyNative(f.state, "corp", (a) => a.type === "rez_ice");
+  expect(offered.pendingChoice).toBeDefined();
+  const paid = reservePayment(offered, []);
+  if (!paid.ok) throw Error(paid.error.message);
+  assertReplay(f.state, paid.state);
+  expect(paid.state.corp.credits).toBe(0);
+  expect(paid.state.cardInstances[f.ice]?.rezzed).toBe(true);
+  expect(paid.state.cardInstances[f.station!]?.counters).toEqual(
+    f.state.cardInstances[f.station!]?.counters,
+  );
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(paid.state, side).publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({
+      actionType: "rez_ice",
+      corpIceRezHostedCreditsPaid: 0,
+      corpIceRezRegularCreditsPaid: 2,
+      rezCostPaid: 2,
+    });
+    expect(event.publicPayload.corpIceRezContributionsJson).toBeUndefined();
+    expect(publicChronicleCardDefinitionIds(event)).not.toContain(657);
+    expect(rezPayment(event)).toMatchObject({
+      total: 2,
+      poolCredits: 2,
+      hostedCredits: 0,
+      contributions: [],
+    });
+    for (const locale of ["de", "en", "fr"] as const) {
+      const translate = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle",
+        onError: (error) => {
+          throw error;
+        },
+      }) as unknown as ChronicleTranslate;
+      const item = formatChronicleEvent(event, side, {
+        translate,
+        cardPresentationsById: { 704: { title: "The Tollkeeper" } },
+      });
+      const price = translate("details.rezPaid", { amount: 2 });
+      expect(item.title.split(price)).toHaveLength(2);
+      expect(item.description ?? "").not.toContain(price);
+    }
+    for (const invalid of [
+      { corpIceRezHostedCreditsPaid: 1 },
+      { corpIceRezRegularCreditsPaid: 1 },
+      { corpIceRezHostedCreditsPaid: undefined },
+      { corpIceRezRegularCreditsPaid: undefined },
+    ]) {
+      expect(() =>
+        rezPayment({
+          ...event,
+          publicPayload: { ...event.publicPayload, ...invalid },
+        }),
+      ).toThrow(/chronicle_ice_rez_/);
+    }
+  }
+});
+
+it.each([1, 2])(
+  "keeps the single price on a forced rez with %i hosted credits",
+  (amount) => {
+    const f = reserveFixture({
+      iceTitle: "The Tollkeeper",
+      main: true,
+      cash: 10,
+      extraRunnerIds: [298],
+    });
+    const start = toRunnerTurnFromCorpMain(f.state);
+    start.cardInstances[f.agendas[0]!]!.counters = { bit: amount };
+    const orders = moveRunnerCardToGrip(start, 298);
+    const play = applyNative(
+      start,
+      "runner",
+      (a) => a.type === "play_event" && a.source === orders,
+    );
+    const target = applyChoice(play, "runner", "ice_1");
+    const done = applyChoice(target, "corp", "rez_ice");
+    expect(done.cardInstances[f.ice]?.rezzed).toBe(true);
+    expect(target.corp.credits - done.corp.credits).toBe(2 - amount);
+    assertReplay(start, done);
+    for (const side of ["corp", "runner"] as const) {
+      const event = getPlayerView(done, side).publicEvents.at(-1)!;
+      expect(event.publicPayload).toMatchObject({
+        corpDecision: "rez_ice",
+        rezCostPaid: 2,
+        corpIceRezHostedCreditsPaid: amount,
+      });
+      const ids = publicChronicleCardDefinitionIds(event);
+      expect(ids).toContain(656);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const translate = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError: (error) => {
+            throw error;
+          },
+        }) as unknown as ChronicleTranslate;
+        const titles = Object.fromEntries(
+          cards
+            .filter((c) => ids.includes(c.cardDefinitionId))
+            .map((c) => [
+              c.cardDefinitionId,
+              { title: c.localizations?.[locale]?.title ?? c.title },
+            ]),
+        );
+        const item = formatChronicleEvent(event, side, {
+          translate,
+          cardPresentationsById: titles,
+        });
+        const source = titles[656]!.title;
+        const parts = [
+          translate("event.breakerPaymentSource", { source, amount }),
+        ];
+        if (amount === 1)
+          parts.push(translate("event.breakerPaymentPool", { amount: 1 }));
+        expect(item.title).toContain(titles[298]!.title);
+        expect(item.title).toContain(titles[704]!.title);
+        const decision = translate("details.forcedRez", {
+          subject: "",
+          source: titles[298]!.title,
+          target: titles[704]!.title,
+          location: "ICE 1 in HQ",
+          amount: 2,
+        });
+        expect(
+          item.title.split(
+            decision.slice(decision.indexOf(titles[298]!.title)),
+          ),
+        ).toHaveLength(2);
+        expect(item.title).toContain(
+          translate("details.rezFunding", { sources: parts.join(", ") }),
+        );
+        expect(item.title).not.toContain(
+          translate("event.breakerPayment", {
+            amount: 2,
+            sources: parts.join(", "),
+          }),
+        );
+        expect(item.title).not.toContain(
+          translate("details.rezFromCard", { amount, source }),
+        );
+      }
+    }
+  },
+);
+it("reports the surcharge separately when the discount covers the entire rez", () => {
+  const f = fixedRezSurchargeFixture({ offTargetIceDefinitionId: 491 });
+  const start = startFixedRezSurchargeRun(f.state, f.sourceId);
+  addRezzedCorpRootForTest(start, 671, "r1", "discount");
+  Object.assign(start.cardInstances[f.offTargetIceId]!, {
+    faceup: true,
+    rezzed: true,
+  });
+  const done = applyNative(
+    start,
+    "corp",
+    (a) =>
+      a.type === "rez_ice" &&
+      a.source === f.iceId &&
+      a.payload?.iceRezDerezDonorIceId === f.offTargetIceId,
+  );
+  assertReplay(start, done);
+  expect(start.corp.credits).toBe(done.corp.credits);
+  expect(done.cardInstances[f.iceId]?.rezzed).toBe(true);
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(done, side).publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({
+      rezCostPaid: 0,
+      corpRezCostSurchargeAmount: 1,
+      iceRezDerezDiscountApplied: 2,
+    });
+    for (const locale of ["de", "en", "fr"] as const) {
+      const translate = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle",
+        onError: (error) => {
+          throw error;
+        },
+      }) as unknown as ChronicleTranslate;
+      const ids = publicChronicleCardDefinitionIds(event);
+      const titles = Object.fromEntries(
+        cards
+          .filter((c) => ids.includes(c.cardDefinitionId))
+          .map((c) => [
+            c.cardDefinitionId,
+            { title: c.localizations?.[locale]?.title ?? c.title },
+          ]),
+      );
+      const item = formatChronicleEvent(event, side, {
+        translate,
+        cardPresentationsById: titles,
+      });
+      expect(item.title).toContain(titles[1199]!.title);
+      expect(item.title).toContain("0");
+      expect(item.title).toContain(
+        translate("details.rezSurchargeModifier", {
+          source: titles[1199]!.title,
+          amount: 1,
+        }),
+      );
+      expect(item.title).not.toMatch(
+        /Davon|Includes a surcharge|Dont un surcoût/,
+      );
+    }
+  }
+});

@@ -976,8 +976,13 @@ export function formatSemanticChronicleEvent(
     groupLabel,
   };
   const detail = chronicleEventDetail(event, side, context, subject, server);
-  const { replaceCardContext, includeActionTitle, reportedInstallCost, ...fields } =
-    detail ?? {};
+  const {
+    replaceCardContext,
+    includeActionTitle,
+    reportedInstallCost,
+    reportedRezPayment,
+    ...fields
+  } = detail ?? {};
   if (
     replaceCardContext &&
     (!fields.cardDefinitionId || fields.cardDefinitionId !== item.cardDefinitionId)
@@ -1011,8 +1016,6 @@ export function formatSemanticChronicleEvent(
     translate,
   );
   if (tracePayment) result.title = `${result.title} ${tracePayment}`;
-  const runRezSurcharge = runRezSurchargeChronicle(event, context);
-  if (runRezSurcharge) result.title = `${result.title} ${runRezSurcharge}`;
   const cyberpunk = cyberpunkBreachChronicle(event, context);
   if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
   const privateReview = hqOperationReviewChronicle(event, context);
@@ -1073,6 +1076,8 @@ export function formatSemanticChronicleEvent(
   if (paidHqReview) result.title = paidHqReview;
   // A reaction window can replace the result, but the costs are already paid.
   if (breakerConsequences) result.title += breakerConsequences;
+  const runRezSurcharge = runRezSurchargeChronicle(event, context, reportedRezPayment);
+  if (runRezSurcharge) result.title += " " + runRezSurcharge;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -1081,7 +1086,7 @@ export function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
-      rezPaymentPresentedInTitle: runRezSurcharge !== undefined,
+      rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||

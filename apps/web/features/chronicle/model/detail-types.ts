@@ -3,6 +3,8 @@ import type { ChronicleItem } from "./types";
 export type ChronicleDetail = Partial<ChronicleItem> & {
   /** Actual installation cost stated by the selected result, including zero. */
   reportedInstallCost?: number;
+  /** This result already states the actual rez payment. */
+  reportedRezPayment?: true;
   /** The receipt supplies its own card, which may have no public identity. */
   replaceCardContext?: true;
   /** A separate public action happened alongside this receipt. */

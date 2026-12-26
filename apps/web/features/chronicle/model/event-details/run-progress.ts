@@ -122,10 +122,11 @@ export function rezAndTrashDetail(
   if (ability === "force_rez_or_trash_ice") {
     const source = name(FORGED_ACTIVATION_ORDERS_ID);
     if (!source) throw Error("chronicle_forced_rez_source_unbound");
-    return say(
-      s("corpDecision") === "rez_ice"
+    const decision = s("corpDecision");
+    const result = say(
+      decision === "rez_ice"
         ? "forcedRez"
-        : s("corpDecision") === "trash_ice"
+        : decision === "trash_ice"
           ? "forcedTrash"
           : "forcedRezTarget",
       {
@@ -134,6 +135,9 @@ export function rezAndTrashDetail(
         amount: known(n("rezCostPaid")),
       },
     );
+    return decision === "rez_ice"
+      ? { ...result, reportedRezPayment: true }
+      : result;
   }
   if (
     hidden === "aardvark_rez_trash_worm" ||
@@ -333,29 +337,35 @@ export function passAndRunContinuationDetail(
   if (s("runnerUtilityAbility") === "i_spy_put_spy_counter")
     return say("iSpy", {}, detail("iSpyVisibility", { server }), "run");
   if (action === "rez_ice" && b("oliviaSalazarTemporaryDerez") === true)
-    return say(
-      "oliviaRez",
-      {
-        card: context.cardTitle ?? s("title") ?? source,
-        amount: known(n("rezCostPaid")),
-        cost: known(n("oliviaSalazarRezCostBase")),
-      },
-      undefined,
-      "run",
-    );
+    return {
+      reportedRezPayment: true,
+      ...say(
+        "oliviaRez",
+        {
+          card: context.cardTitle ?? s("title") ?? source,
+          amount: known(n("rezCostPaid")),
+          cost: known(n("oliviaSalazarRezCostBase")),
+        },
+        undefined,
+        "run",
+      ),
+    };
   if (action === "rez_ice" && s("selectedSubtypesAfterRez"))
-    return say(
-      "variableRez",
-      {
-        card: context.cardTitle ?? s("title") ?? source,
-        amount: known(n("rezCostPaid")),
-        extra: known(n("variableRezAdditionalCost")),
-        subtype: s("selectedSubtypesAfterRez")!
-          .split(",")
-          .map((v) => t(`details.subtype_${v}`))
-          .join(" / "),
-      },
-      undefined,
-      "run",
-    );
+    return {
+      reportedRezPayment: true,
+      ...say(
+        "variableRez",
+        {
+          card: context.cardTitle ?? s("title") ?? source,
+          amount: known(n("rezCostPaid")),
+          extra: known(n("variableRezAdditionalCost")),
+          subtype: s("selectedSubtypesAfterRez")!
+            .split(",")
+            .map((v) => t(`details.subtype_${v}`))
+            .join(" / "),
+        },
+        undefined,
+        "run",
+      ),
+    };
 }

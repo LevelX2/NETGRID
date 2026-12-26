@@ -1,3 +1,4 @@
+import { rezPayment, rezPaymentText } from "./rez-payment";
 import { breakerPayment, breakerPaymentText } from "./breaker-payment";
 import { installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
@@ -87,28 +88,11 @@ export function chronicleEventSupplement(
           : breakerPaymentText(breaker, name, t),
     );
   }
-  if (p.corpIceRezContributionsJson !== undefined) {
-    const raw = p.corpIceRezContributionsJson;
-    const regular = n("corpIceRezRegularCreditsPaid");
-    const records: unknown = typeof raw === "string" && JSON.parse(raw);
-    if (!Array.isArray(records) || !records.length || regular === undefined ||
-        !Number.isSafeInteger(regular) || regular < 0)
-      throw Error("chronicle_ice_rez_payment_invalid");
-    let hosted = 0;
-    for (const entry of records) {
-      if (!isCardDefinitionId(entry?.sourceDefinitionId) ||
-          !Number.isSafeInteger(entry.amount) || entry.amount <= 0)
-        throw Error("chronicle_ice_rez_source_invalid");
-      const source = name(entry.sourceDefinitionId);
-      if (!source) throw Error("chronicle_ice_rez_source_missing");
-      hosted += entry.amount;
-      outcomes.push(t("details.rezFromCard", { source, amount: entry.amount }));
-    }
-    if (hosted !== n("corpIceRezHostedCreditsPaid") ||
-        hosted + regular !== n("rezCostPaid"))
-      throw Error("chronicle_ice_rez_total_invalid");
-    if (regular > 0) outcomes.push(t("details.paymentPool", { amount: regular }));
-  }
+  const rez = rezPayment(event);
+  if (rez)
+    outcomes.push(
+      ...rezPaymentText(rez, !!presentation.rezPaymentPresentedInTitle, name, t),
+    );
   for (const [field, key] of [
     ["runnerCentralRunCreditBanksPaidJson", "centralRunBankPaid"],
     ["runnerCentralRunCreditBanksExpiredJson", "centralRunBankExpired"],
@@ -1433,6 +1417,7 @@ export function chronicleEventSupplement(
     else add("sourceTrashed", { source });
   }
   if (
+    !rez &&
     s("hiddenZoneAction") === "successful_run_temporary_encounter" &&
     n("rezCostPaid") !== undefined &&
     !presentation.rezPaymentPresentedInTitle
@@ -1462,12 +1447,6 @@ export function chronicleEventSupplement(
       .join(", ");
     if (replacements) add("replacedDecks", { cards: replacements });
   }
-  if (
-    (action === "rez_card" || action === "rez_ice") &&
-    n("rezCostPaid") !== undefined &&
-    !presentation.rezPaymentPresentedInTitle
-  )
-    add("rezPaid", { amount: n("rezCostPaid")! });
   if (action === "score_agenda" || action === "steal_agenda") {
     if (
       s("agendaAccessReplacement") !==
