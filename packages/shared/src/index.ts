@@ -656,6 +656,13 @@ export {
   type MatchChronicleCursor,
 } from "./match-chronicle";
 export {
+  advanceChronicleTurnContext,
+  chronicleTurnContextByEventId,
+  initialChronicleTurnCursor,
+  type ChronicleTurnContext,
+  type ChronicleTurnCursor,
+} from "./chronicle-turn-context";
+export {
   applyMatchViewDeltaV1,
   buildMatchViewDeltaV1,
 } from "./match-view-delta";

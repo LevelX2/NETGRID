@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  chronicleTurnContextByEventId,
   isCardDefinitionId,
   isRemoteServerId,
   type CardDefinitionId,
@@ -29,8 +30,6 @@ import {
   chronicleRunGroupLabelFromEvent,
   chronicleStartTurnEffectGroupFromEvent,
   chronicleTurnGroupLabel,
-  chronicleTurnNumberByEventId,
-  chronicleTurnSideByEventId,
   formatChronicleEffectItems,
   formatChronicleEvent,
   isISpySuccessfulRunFollowupPayload,
@@ -56,6 +55,7 @@ import {
   chronicleRunnerAbilityBelongsToRunPayload,
   chronicleResolveChoiceBelongsToRunPayload,
   groupChronicleEntriesForRender,
+  includeRunOnlyTurns,
   orderChronicleEntriesForDisplay,
 } from "./chronicle-grouping";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
@@ -276,8 +276,7 @@ export function chronicleContextByEventId(
         title,
       };
   }
-  const turnNumberByEventId = chronicleTurnNumberByEventId(events);
-  const turnSideByEventId = chronicleTurnSideByEventId(events);
+  const turns = chronicleTurnContextByEventId(events);
   const projectionPlan =
     options.projectionPlan ??
     chronicleEventProjectionPlan(events, options.translate);
@@ -319,11 +318,11 @@ export function chronicleContextByEventId(
               : null,
           turnNumber:
             serverTurnNumber ??
-            (tailLikelyTruncated ? null : turnNumberByEventId[event.eventId]) ??
+            (tailLikelyTruncated ? null : turns[event.eventId]?.turnNumber) ??
             null,
           turnSide:
             payloadSide(event.publicPayload, "chronicleTurnSide") ??
-            turnSideByEventId[event.eventId] ??
+            turns[event.eventId]?.turnSide ??
             null,
           actionUse: projectionPlan.actionUseByEventId[event.eventId] ?? null,
         },
@@ -416,9 +415,13 @@ export function ChroniclePanel({
     () =>
       collapsed
         ? []
-        : groupChronicleEntriesForRender(
-            orderChronicleEntriesForDisplay(
-              [...compactTurnStartIncomeEntries(entries, translate)].reverse(),
+        : includeRunOnlyTurns(
+            groupChronicleEntriesForRender(
+              orderChronicleEntriesForDisplay(
+                [
+                  ...compactTurnStartIncomeEntries(entries, translate),
+                ].reverse(),
+              ),
             ),
           ),
     [collapsed, entries, translate],
@@ -636,15 +639,7 @@ function chronicleRunServerId(event: PublicGameEvent): string | null {
   throw new Error("chronicle_run_server_binding_invalid");
 }
 
-function chronicleEntriesWithRunGroups(
-  events: PublicGameEvent[],
-  side: ChronicleViewer,
-  contextByEventId: Record<MatchEventId, Omit<ChronicleContext, "side">>,
-  cardDetailsById: Record<string, CatalogCardDetail>,
-  projectionSuppressedEventIds: ReadonlySet<MatchEventId>,
-  accessOutcomePlan: ReturnType<typeof chronicleAccessOutcomePlan>,
-  translate: ChronicleTranslate,
-): Array<{
+type GroupedEntry = {
   event: PublicGameEvent;
   card: CatalogCardDetail | null;
   cardReferences: ChronicleEntryCardReference[];
@@ -656,20 +651,19 @@ function chronicleEntriesWithRunGroups(
   runServerId: string | null;
   actionType: string;
   actionDebtAdded: number | null;
-}> {
-  const entries: Array<{
-    event: PublicGameEvent;
-    card: CatalogCardDetail | null;
-    cardReferences: ChronicleEntryCardReference[];
-    item: ChronicleItem;
-    groupLabel: string;
-    groupKind: ChronicleGroupKind;
-    turnGroupLabel: string | null;
-    groupInstanceKey: string | null;
-    runServerId: string | null;
-    actionType: string;
-    actionDebtAdded: number | null;
-  }> = [];
+  turn: { side: Side; number: number | null } | null;
+};
+
+function chronicleEntriesWithRunGroups(
+  events: PublicGameEvent[],
+  side: ChronicleViewer,
+  contextByEventId: Record<MatchEventId, Omit<ChronicleContext, "side">>,
+  cardDetailsById: Record<string, CatalogCardDetail>,
+  projectionSuppressedEventIds: ReadonlySet<MatchEventId>,
+  accessOutcomePlan: ReturnType<typeof chronicleAccessOutcomePlan>,
+  translate: ChronicleTranslate,
+): GroupedEntry[] {
+  const entries: GroupedEntry[] = [];
   let activeRunGroupLabel: string | null = null;
   let activeRunGroupKey: string | null = null;
   let activeRunServerId: string | null = null;
@@ -780,17 +774,16 @@ function chronicleEntriesWithRunGroups(
       );
       const groupLabel = belongsToSystemSetup
         ? chronicleGroupLabel(item)
-        : (eventGroupLabel ??
-          startTurnEffectGroup?.label ??
+        : (startTurnEffectGroup?.label ??
+          eventGroupLabel ??
           turnGroup?.label ??
           chronicleGroupLabel(item));
       const groupKind = belongsToSystemSetup
         ? "system"
-        : eventGroupLabel
-          ? "run"
-          : (startTurnEffectGroup?.kind ??
-            turnGroup?.kind ??
-            chronicleGroupKindFromItem(item));
+        : (startTurnEffectGroup?.kind ??
+          (eventGroupLabel
+            ? "run"
+            : (turnGroup?.kind ?? chronicleGroupKindFromItem(item))));
       entries.push({
         event,
         card,
@@ -820,11 +813,21 @@ function chronicleEntriesWithRunGroups(
         item,
         groupLabel,
         groupKind,
+        turn:
+          belongsToSystemSetup || !turnSide
+            ? null
+            : {
+                side: startTurnEffectGroup?.kind ?? turnSide,
+                number:
+                  startTurnEffectGroup && turnNumber !== null
+                    ? turnNumber + 1
+                    : turnNumber,
+              },
         turnGroupLabel: belongsToSystemSetup
           ? null
           : (startTurnEffectGroup?.label ?? turnGroup?.label ?? null),
-        groupInstanceKey: eventGroupInstanceKey,
-        runServerId,
+        groupInstanceKey: groupKind === "run" ? eventGroupInstanceKey : null,
+        runServerId: groupKind === "run" ? runServerId : null,
         actionType,
         actionDebtAdded: payloadPositiveInteger(
           event.publicPayload,
@@ -833,7 +836,14 @@ function chronicleEntriesWithRunGroups(
       });
     }
 
-    if (chronicleActionCompletesRun(event, actionType)) runEndPending = true;
+    if (event.publicPayload.nextTurnSide) {
+      activeRunGroupLabel = null;
+      activeRunGroupKey = null;
+      activeRunServerId = null;
+      activeRunServerLabel = null;
+      runEndPending = false;
+    } else if (chronicleActionCompletesRun(event, actionType))
+      runEndPending = true;
   }
 
   return entries;

@@ -634,6 +634,25 @@ Spielbrett werden die öffentlichen Positionen nur während der offenen Ansicht
 und in der zum Ereignis gehörenden Zustandsversion aufgedeckt. „Gesehen“
 bestätigt die Ansicht lokal.
 
+## Zuggrenze in der Spielchronik
+
+`completeDiscardPhase` veröffentlicht `nextTurnSide` erst beim tatsächlichen
+Wechsel. Eine Zahlung für zwei Runs, eine offene Reaktion und ein noch
+ausstehender Abwurf gehören zum bisherigen Zug. Das gilt auch für den
+abschließenden Eintrag selbst. Die Engine kennzeichnet nur die während des
+neuen Zugbeginns angefügten Wirkungen mit `atTurnStart`. Die beginnende
+Seite kann vom Empfänger der Wirkung abweichen.
+
+Serverpräfix, Live-Ausschnitt und Web-Replay verwenden den gemeinsamen
+Cursor in `packages/shared/src/chronicle-turn-context.ts`. Die Korp beginnt
+mit Zug 1. Der Cursor rückt nach dem markierten Ereignis einmal weiter.
+Im Ereignis selbst gehören die markierten Wirkungen und die geöffnete
+Zugbeginnwahl bereits zum nächsten Zug, auch innerhalb eines Runabschlusses.
+`chrysalid-matrix-aubrey-run-pair.test.tsx` prüft beide Archiv-Runs im
+Runner-Zug 2 einschließlich Wiedereinstieg ab dem ersten Run und Pflichtzug
+der Korp. Die Tests für Zugbeginnreihenfolge und Einkommen prüfen den
+unmittelbaren und den durch Abwurf verzögerten Wechsel.
+
 ## Zugbeginnreihenfolge
 
 Runner- und Korp-Zugbeginnwahlen liefern `presentationKey: turn_start_order`.

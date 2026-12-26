@@ -710,6 +710,7 @@ export function createTurnEndRuntimeResolvers(
     legalAction?: LegalAction,
   ): void {
     const effects: AutomaticEffectCollector = [];
+    const firstEffect = legalAction?.resolvedEffects?.length ?? 0;
     if (side === "runner") {
       const history = requireRunnerTurnRunHistory(state);
       if (history.current === null)
@@ -724,11 +725,23 @@ export function createTurnEndRuntimeResolvers(
         delete state.runnerTurnFlags.hardwareTrashRestrictedRunUsed;
       }
       links.startCorpTurn(state, effects, legalAction);
-      links.appendResolvedEffectsToPayload(legalAction, effects);
-      return;
+    } else {
+      links.startRunnerTurn(state, effects, legalAction);
     }
-    links.startRunnerTurn(state, effects, legalAction);
     links.appendResolvedEffectsToPayload(legalAction, effects);
+    if (legalAction) {
+      legalAction.payload = {
+        ...legalAction.payload,
+        nextTurnSide: side === "runner" ? "corp" : "runner",
+      };
+      // Opening effects can be appended directly or through the collector.
+      const resolved = legalAction.resolvedEffects;
+      if (resolved) {
+        for (let i = firstEffect; i < resolved.length; i += 1) {
+          resolved[i] = { ...resolved[i]!, atTurnStart: true };
+        }
+      }
+    }
   }
 
   return {

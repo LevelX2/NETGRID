@@ -170,10 +170,10 @@ describe("multiplayer side payload projection", () => {
     expect(payload.playerView.publicEvents.at(-1)?.eventId).toBe(87);
     expect(
       payload.playerView.publicEvents[0]?.publicPayload.chronicleTurnNumber,
-    ).toBeGreaterThan(1);
+    ).toBe(4);
     expect(
       payload.playerView.publicEvents[0]?.publicPayload.chronicleTurnSide,
-    ).toBe("corp");
+    ).toBe("runner");
   });
 
   it("only offers actions for an active human side", () => {
@@ -557,8 +557,11 @@ function eventRecord(index: number): EventRecord {
     stateVersionBefore: index,
     stateVersionAfter: index + 1,
     publicPayload: {
-      actor: index % 2 === 0 ? "runner" : "corp",
+      actor: index % 4 < 2 ? "corp" : "runner",
       actionType: index % 2 === 0 ? "gain_credit" : "end_turn",
+      ...(index % 2 === 1
+        ? { nextTurnSide: index % 4 === 1 ? "runner" as const : "corp" as const }
+        : {}),
     },
   };
   return {

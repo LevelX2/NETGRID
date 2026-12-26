@@ -1,11 +1,30 @@
 import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getLegalActions, getPlayerView, hashState } from "@netgrid/engine";
+import { ReadingPosition } from "../match-rail/reading-position";
+import type { PublicGameEvent } from "@netgrid/shared";
+import {
+  projectEngineEventToServerRecord,
+  projectReplayEventsForPerspective,
+} from "../../../server/src/event-projection";
+import { visibleEventTail } from "../../../server/src/multiplayer-payload";
+import {
+  advancePublicEventHistory,
+  initialPublicEventHistory,
+} from "../../../server/src/public-event-history";
+import {
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  redactPublicEventForSide,
+} from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
+  apply,
+  offer,
+  assertReplay,
   aubrey,
   aubreyActivate,
   aubreyFixture,
@@ -166,3 +185,116 @@ it.each(["de", "en", "fr"] as const)(
     }
   },
 );
+
+it("keeps both Archives runs in Runner turn 2 across replay, live tails and rejoin", () => {
+  const fixture = aubreyFixture({ credits: 2, clicks: 0 });
+  const paid = aubreyActivate(fixture);
+  expect(paid.eventLog.at(-1)?.publicPayload).not.toHaveProperty(
+    "nextTurnSide",
+  );
+  const first = driveAubreyRun(aubreyLaunch(paid));
+  const done = driveAubreyRun(aubreyLaunch(first));
+  expect(first.eventLog.at(-1)?.publicPayload).not.toHaveProperty(
+    "nextTurnSide",
+  );
+  expect(done.eventLog.at(-1)?.publicPayload.nextTurnSide).toBe("corp");
+  const drawn = apply(
+    done,
+    offer(done, "corp", (a) => a.type === "mandatory_draw"),
+  );
+  assertReplay(fixture.state, drawn);
+  const eventLog = drawn.eventLog.map((event) =>
+    projectEngineEventToServerRecord("aubrey", event, false, 0),
+  );
+  let history = initialPublicEventHistory();
+  const stored = eventLog.map((event) => {
+    const next = advancePublicEventHistory(history, event.publicPayload);
+    history = next.after;
+    return { ...event, history: next.stored };
+  });
+  const start = eventLog.findIndex(
+    (e) => e.publicPayload.publicPayload.runnerEndRunPairStarted,
+  );
+  expect(start).toBeGreaterThan(0);
+  for (const side of ["runner", "corp"] as const) {
+    const project = (event: PublicGameEvent) =>
+      redactPublicEventForSide(event, side);
+    const live = visibleEventTail({ eventLog }, project);
+    const tail = visibleEventTail({ eventLog: stored.slice(start) }, project);
+    expect(visibleEventTail({ eventLog: stored }, project)).toEqual(live);
+    expect(tail).toEqual(live.slice(start));
+    expect(
+      visibleEventTail(
+        {
+          eventLog: eventLog.slice(start),
+          publicHistoryPrefix: stored[start]!.history.before,
+        },
+        project,
+      ),
+    ).toEqual(tail);
+    expect(
+      tail.filter((e) => e.publicPayload.runnerEndRunPairStarted),
+    ).toHaveLength(2);
+    for (const event of tail.slice(0, -1)) {
+      expect(event.publicPayload).toMatchObject({
+        chronicleTurnSide: "runner",
+        chronicleTurnNumber: 2,
+      });
+    }
+    expect(tail.at(-1)?.publicPayload).toMatchObject({
+      chronicleTurnSide: "corp",
+      chronicleTurnNumber: 3,
+    });
+    const replay = projectReplayEventsForPerspective(eventLog, side);
+    expect(
+      replay
+        .filter((e) => e.publicPayload.nextTurnSide)
+        .map((e) => e.publicPayload.nextTurnSide),
+    ).toEqual(["runner", "corp"]);
+    for (const events of [live, replay, tail]) {
+      for (const detailMode of ["simple", "medium", "full"] as const) {
+        const panel = (closed: boolean) =>
+          renderToStaticMarkup(
+            <IntlProvider
+              locale="de"
+              messages={de}
+              timeZone="Europe/Berlin"
+              onError={(e) => {
+                throw e;
+              }}
+            >
+              <ChroniclePanel
+                events={events}
+                side={side}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="de"
+                cardDetailsById={{}}
+                onFocusCard={() => {}}
+                rail={{
+                  header: () => null,
+                  collapsed: false,
+                  groups: [
+                    new Set(closed ? ["turn:Zug 2 - Runner"] : []),
+                    () => {},
+                  ],
+                  reading: new ReadingPosition("top"),
+                }}
+              />
+            </IntlProvider>,
+          );
+        const open = panel(false);
+        expect(
+          open.match(/aria-label="Zug 2 - Runner einklappen"/gu),
+        ).toHaveLength(1);
+        expect(
+          open.match(/<button class="chronicleGroup run\b/gu),
+        ).toHaveLength(2);
+        const closed = panel(true);
+        expect(closed).toContain('aria-label="Zug 2 - Runner ausklappen"');
+        expect(closed).not.toMatch(/<button class="chronicleGroup run\b/u);
+        expect(closed).toContain("Zug 3 - Korp");
+      }
+    }
+  }
+});

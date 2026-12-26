@@ -52,6 +52,9 @@ export function publicContextForAction(
     };
   }
   const context: Record<string, unknown> = {};
+  const nextTurnSide = legalAction.payload?.nextTurnSide;
+  if (nextTurnSide === "corp" || nextTurnSide === "runner")
+    context.nextTurnSide = nextTurnSide;
   for (const key of [
     "runnerBadPublicityResponseOffered",
     "runnerBadPublicityAttempted",

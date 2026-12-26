@@ -72,6 +72,8 @@ export type ResolvedGameEffectKind =
 
 export type ResolvedGameEffect<Id extends string | number = string> = {
   effectId: Id;
+  /** Produced during the next turn's opening within the same action. */
+  atTurnStart?: true;
   kind: ResolvedGameEffectKind;
   visibility: EventVisibilityClass;
   side?: Side;
@@ -318,6 +320,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   amounts?: Record<string, number>;
   targets?: Record<string, string | number | boolean>;
   visibility?: PublicAbilityVisibility;
+  /** Only on the action that actually started this side's turn. */
+  nextTurnSide?: Side;
   resolvedEffects?: PublicResolvedGameEffect[];
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };

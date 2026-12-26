@@ -1,4 +1,5 @@
 import {
+  chronicleTurnContextByEventId,
   type MatchEventId,
   type PublicGameEvent,
   isCardDefinitionId,
@@ -29,7 +30,6 @@ import { corpDrawPublicProgress } from "./chronicle-corp-draw";
 import { formatChronicleEvent } from "./event";
 import { payloadAbilityId } from "../../actions/action-payload";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
-import { isDiscardPhaseResolution } from "./grouping";
 import { formatActionUse } from "./action-use";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
@@ -448,107 +448,26 @@ export function isSocialEngineeringHiddenAmountSelectionEvent(
   );
 }
 
-function chronicleEndedSide(
-  event: PublicGameEvent,
-  actionType: string,
-  actor: Side,
-): Side | undefined {
-  if (event.publicPayload.runnerEndRunPairTurnClosed === true) return "runner";
-  if (event.publicPayload.runnerEndRunPairReceipt === "paid") return;
-  return actionType === "end_turn" ? actor : undefined;
-}
-
 export function chronicleTurnNumberByEventId(
   events: PublicGameEvent[],
 ): Record<MatchEventId, number> {
-  const numbers: Record<MatchEventId, number> = {};
-  let activeSide: Side = "corp";
-  let activeTurnNumber = 1;
-  let justEndedTurn: { side: Side; turnNumber: number } | null = null;
-
-  for (const event of events) {
-    const actionType =
-      stringValue(event.publicPayload.actionType) ?? event.type;
-    const actor = sideValue(event.publicPayload.actor);
-    if (!actor) continue;
-
-    if (
-      justEndedTurn &&
-      actor === justEndedTurn.side &&
-      isDiscardPhaseResolution(event)
-    ) {
-      numbers[event.eventId] = justEndedTurn.turnNumber;
-      continue;
-    }
-    justEndedTurn = null;
-
-    if (actionType === "mandatory_draw" && actor === "corp") {
-      if (activeSide !== "corp") {
-        activeSide = "corp";
-        activeTurnNumber += 1;
-      }
-      numbers[event.eventId] = activeTurnNumber;
-      continue;
-    }
-
-    numbers[event.eventId] = activeTurnNumber;
-
-    const ending: Side | undefined = chronicleEndedSide(
-      event,
-      actionType,
-      actor,
-    );
-    if (ending) {
-      if (activeSide !== ending) activeSide = ending;
-      justEndedTurn = { side: ending, turnNumber: activeTurnNumber };
-      activeSide = ending === "corp" ? "runner" : "corp";
-      activeTurnNumber += 1;
-    }
-  }
-
-  return numbers;
+  return Object.fromEntries(
+    Object.entries(chronicleTurnContextByEventId(events)).map(([id, turn]) => [
+      id,
+      turn.turnNumber,
+    ]),
+  );
 }
 
 export function chronicleTurnSideByEventId(
   events: PublicGameEvent[],
 ): Record<MatchEventId, Side> {
-  const sides: Record<MatchEventId, Side> = {};
-  let activeSide: Side = "corp";
-  let justEndedTurn: { side: Side } | null = null;
-
-  for (const event of events) {
-    const actionType =
-      stringValue(event.publicPayload.actionType) ?? event.type;
-    const actor = sideValue(event.publicPayload.actor);
-    if (!actor) continue;
-
-    if (
-      justEndedTurn &&
-      actor === justEndedTurn.side &&
-      isDiscardPhaseResolution(event)
-    ) {
-      sides[event.eventId] = justEndedTurn.side;
-      continue;
-    }
-    justEndedTurn = null;
-
-    if (actionType === "mandatory_draw" && actor === "corp") {
-      activeSide = "corp";
-      sides[event.eventId] = activeSide;
-      continue;
-    }
-
-    const ending = chronicleEndedSide(event, actionType, actor);
-    if (ending && activeSide !== ending) activeSide = ending;
-    sides[event.eventId] = activeSide;
-
-    if (ending) {
-      justEndedTurn = { side: ending };
-      activeSide = ending === "corp" ? "runner" : "corp";
-    }
-  }
-
-  return sides;
+  return Object.fromEntries(
+    Object.entries(chronicleTurnContextByEventId(events)).map(([id, turn]) => [
+      id,
+      turn.turnSide,
+    ]),
+  );
 }
 
 export function chronicleActionUseByEventId(
@@ -560,7 +479,6 @@ export function chronicleActionUseByEventId(
 
   for (const event of events) {
     const payload = event.publicPayload ?? {};
-    const actionType = stringValue(payload.actionType) ?? event.type;
     const actor = sideValue(payload.actor);
     if (!actor) continue;
 
@@ -575,8 +493,7 @@ export function chronicleActionUseByEventId(
       spentBySide[actor] = end;
     }
 
-    const ending = chronicleEndedSide(event, actionType, actor);
-    if (ending) spentBySide[ending] = 0;
+    if (payload.nextTurnSide) spentBySide[payload.nextTurnSide] = 0;
   }
 
   return result;

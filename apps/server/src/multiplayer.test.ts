@@ -4158,8 +4158,12 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     const traces: NonNullable<StoredMatch["aiDecisionTraces"]> = [];
     for (let index = 1; index <= 120; index += 1) {
       const eventId = index + 1;
-      const actor: Side = index % 2 === 0 ? "corp" : "runner";
+      // Synthetic turns with ten events each. The persisted window starts at 41.
+      const actor: Side = (index - 1) % 20 < 10 ? "corp" : "runner";
       const actionType = index % 10 === 0 ? "end_turn" : "gain_credit";
+      const boundary = actionType === "end_turn"
+        ? { nextTurnSide: actor === "corp" ? ("runner" as const) : ("corp" as const) }
+        : {};
       const accessIndex =
         index === 1 || index === 3 ? 0 : index === 2 ? 1 : undefined;
       const runnerEventRun = index === 4 ? true : undefined;
@@ -4178,6 +4182,7 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
         publicPayload: {
           actor,
           actionType,
+          ...boundary,
           ...(accessIndex !== undefined ? { accessIndex } : {}),
           ...(index === 1 || index === 3
             ? { runBecameSuccessful: true as const }
@@ -4201,7 +4206,7 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
         type: "action_applied",
         stateVersionBefore: index - 1,
         stateVersionAfter: index,
-        publicPayload: { actor, actionType },
+        publicPayload: { actor, actionType, ...boundary },
       } as GameEvent);
       traces.push({
         matchId: record.match.matchId,
@@ -4393,6 +4398,16 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     if ("error" in reconnect) throw new Error(reconnect.error.message);
     expect(reconnect.playerView).toEqual(fullPayload.playerView);
+    const resumedEvents = reconnect.playerView?.publicEvents;
+    expect(resumedEvents?.[0]?.publicPayload).toMatchObject({
+      chronicleTurnSide: "corp",
+      chronicleTurnNumber: 5,
+    });
+    expect(resumedEvents?.at(-1)?.publicPayload).toMatchObject({
+      chronicleTurnSide: "runner",
+      chronicleTurnNumber: 12,
+      nextTurnSide: "corp",
+    });
     const afterReconnect = (await storage.load(record.match.matchId))!;
     expect(afterReconnect.gameState).toEqual(full.gameState);
     expect(afterReconnect.actionReceipts).toEqual(full.actionReceipts);

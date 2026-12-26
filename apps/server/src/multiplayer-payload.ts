@@ -94,7 +94,7 @@ export function portraitForSide(
 }
 
 export function visibleEventTail(
-  record: StoredMatch,
+  record: Pick<StoredMatch, "eventLog" | "publicHistoryPrefix">,
   project: (event: PublicGameEvent) => PublicGameEvent,
 ): PublicGameEvent[] {
   const tail = record.eventLog.slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT);

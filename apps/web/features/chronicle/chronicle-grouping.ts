@@ -53,6 +53,36 @@ export function groupChronicleEntriesForRender<
   return groupedEntries;
 }
 
+/** A retained window can start with a run and contain no other entry for its turn. */
+export function includeRunOnlyTurns<
+  T extends ChronicleGroupableEntry & {
+    turn: { side: "corp" | "runner"; number: number | null } | null;
+  },
+>(groups: ChronicleRenderGroup<T>[]): ChronicleRenderGroup<T>[] {
+  const represented = new Set<string>();
+  for (const group of groups) {
+    const turn = group.entries[0]?.turn;
+    if (turn && group.kind !== "run")
+      represented.add(`${turn.side}:${turn.number}`);
+  }
+  return groups.flatMap((group) => {
+    const turn = group.entries[0]?.turn;
+    if (!turn || !group.turnGroupLabel || group.kind !== "run") return [group];
+    const key = `${turn.side}:${turn.number}`;
+    if (represented.has(key)) return [group];
+    represented.add(key);
+    const header: ChronicleRenderGroup<T> = {
+      label: group.turnGroupLabel,
+      kind: turn.side,
+      turnGroupLabel: group.turnGroupLabel,
+      groupInstanceKey: key,
+      oldestItemId: group.oldestItemId,
+      entries: [],
+    };
+    return [header, group];
+  });
+}
+
 export function orderChronicleEntriesForDisplay<
   T extends ChronicleGroupableEntry,
 >(entries: T[]): T[] {

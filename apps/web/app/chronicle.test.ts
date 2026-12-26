@@ -7878,6 +7878,7 @@ describe("formatChronicleEvent", () => {
       makeEvent("resolve_choice", {
         actor: "corp",
         eventId: 113,
+        nextTurnSide: "runner",
         discardResolved: true,
         hiddenZoneAction: "discard_phase",
       }),
@@ -7896,6 +7897,7 @@ describe("formatChronicleEvent", () => {
       makeEvent("resolve_choice", {
         actor: "runner",
         eventId: 118,
+        nextTurnSide: "corp",
         discardResolved: true,
         hiddenZoneAction: "discard_phase",
       }),
@@ -7903,8 +7905,8 @@ describe("formatChronicleEvent", () => {
         actor: "corp",
         eventId: 119,
       }),
-      makeEvent("end_turn", { actor: "corp", eventId: 120 }),
-      makeEvent("end_turn", { actor: "runner", eventId: 121 }),
+      makeEvent("end_turn", { actor: "corp", eventId: 120, nextTurnSide: "runner" }),
+      makeEvent("end_turn", { actor: "runner", eventId: 121, nextTurnSide: "corp" }),
     ];
     const turnNumbers = chronicleTurnNumberByEventId(events);
     const turnSides = chronicleTurnSideByEventId(events);
@@ -7932,8 +7934,10 @@ describe("formatChronicleEvent", () => {
       actor: "runner",
       discardResolved: true,
       hiddenZoneAction: "discard_phase",
+      nextTurnSide: "corp",
       resolvedEffects: [
         {
+          atTurnStart: true,
           effectId: 0,
           kind: "draw_cards",
           visibility: "public",
@@ -8078,8 +8082,10 @@ describe("formatChronicleEvent", () => {
     const damageEvent = makeEvent("end_turn", {
       actor: "corp",
       eventId: 122,
+      nextTurnSide: "runner",
       resolvedEffects: [
         {
+          atTurnStart: true,
           effectId: 0,
           kind: "damage",
           visibility: "public",
@@ -8098,8 +8104,10 @@ describe("formatChronicleEvent", () => {
     const noEffectEvent = makeEvent("end_turn", {
       actor: "corp",
       eventId: 123,
+      nextTurnSide: "runner",
       resolvedEffects: [
         {
+          atTurnStart: true,
           effectId: 0,
           kind: "counter_change",
           visibility: "public",

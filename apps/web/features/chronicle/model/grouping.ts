@@ -5,7 +5,6 @@ import type {
 } from "@netgrid/shared";
 import {
   stringValue,
-  sideValue,
   resolvedEffectsFromPayload,
   payloadBooleanValue,
 } from "./payload";
@@ -16,14 +15,6 @@ import type {
 } from "./types";
 import { runTargetFromLabel, displayServerLabel } from "./locations";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
-
-export function isDiscardPhaseResolution(event: PublicGameEvent): boolean {
-  const payload = event.publicPayload ?? {};
-  return (
-    payload.discardResolved === true ||
-    stringValue(payload.hiddenZoneAction) === "discard_phase"
-  );
-}
 
 export function chronicleGroupLabel(item: ChronicleItem): string {
   return item.groupLabel;
@@ -41,53 +32,29 @@ export function chronicleStartTurnEffectGroupFromEvent(
   item: ChronicleItem,
   translate?: ChronicleTranslate,
 ): { label: string; kind: Side } | null {
-  const payload = event.publicPayload ?? {};
-  const actionType = stringValue(payload.actionType) ?? event.type;
-  const eventActor = sideValue(payload.actor);
-  if (
-    !chronicleEventCanCarryNextTurnStartEffects(event, actionType) ||
-    !eventActor ||
-    !item.actor ||
-    item.actor === eventActor
-  )
-    return null;
-  if (!chronicleItemIsStartTurnEffectFromEvent(event, item)) return null;
-  const label = chronicleTurnGroupLabel(
-    item.actor,
-    eventTurnNumber ? eventTurnNumber + 1 : null,
-    translate,
-  );
-  return { label, kind: item.actor };
-}
-
-function chronicleEventCanCarryNextTurnStartEffects(
-  event: PublicGameEvent,
-  actionType: string,
-): boolean {
-  return actionType === "end_turn" || isDiscardPhaseResolution(event);
-}
-
-function chronicleItemIsStartTurnEffectFromEvent(
-  event: PublicGameEvent,
-  item: ChronicleItem,
-): boolean {
-  if (item.id === `${event.eventId}:turn-start-order`)
-    return (
-      (item.actor === "corp" &&
-        event.publicPayload.corpStartOrderSourceDefinitionIds !== undefined) ||
-      (item.actor === "runner" &&
-        event.publicPayload.runnerStartOrderOpened === true)
+  const { nextTurnSide, turnStartOrderOpened, resolvedEffects } =
+    event.publicPayload;
+  if (!nextTurnSide) return null;
+  const atTurnStart =
+    // A flatline before the switch ends play without ever opening the next turn.
+    (item.id === `${event.eventId}:game-end:flatline` &&
+      event.publicPayload.gameEndReason === "flatline") ||
+    (item.id === `${event.eventId}:turn-start-order` &&
+      turnStartOrderOpened?.side === nextTurnSide) ||
+    resolvedEffectsFromPayload(resolvedEffects).some(
+      (effect) =>
+        effect.atTurnStart &&
+        item.id === `${event.eventId}:effect:${effect.effectId}`,
     );
-  const effectPrefix = `${event.eventId}:effect:`;
-  if (!item.id.startsWith(effectPrefix)) return false;
-  return resolvedEffectsFromPayload(event.publicPayload.resolvedEffects).some(
-    (effect) =>
-      item.id === `${effectPrefix}${effect.effectId}` &&
-      (effect.reason === "start_of_turn" ||
-        effect.reason === "central_run_credit_bank_filled" ||
-        effect.reason === "installed_economy_start_of_corp_turn") &&
-      sideValue(effect.side) === item.actor,
-  );
+  if (!atTurnStart) return null;
+  return {
+    label: chronicleTurnGroupLabel(
+      nextTurnSide,
+      eventTurnNumber ? eventTurnNumber + 1 : null,
+      translate,
+    ),
+    kind: nextTurnSide,
+  };
 }
 
 export function startTurnRandomEffectOutcome(

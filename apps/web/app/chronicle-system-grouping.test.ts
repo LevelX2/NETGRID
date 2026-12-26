@@ -12,8 +12,10 @@ describe("chronicle system and start-turn grouping", () => {
   it("does not treat a public system-category start effect as setup", () => {
     const endTurn = event("end_turn", {
       actor: "corp",
+      nextTurnSide: "runner",
       resolvedEffects: [
         {
+          atTurnStart: true,
           effectId: 0,
           kind: "public_start_effect",
           visibility: "public",

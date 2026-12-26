@@ -104,6 +104,8 @@ it.each(["de", "en", "fr"] as const)(
             e.sourceDefinitionId === cycles.CARD &&
             e.kind === "take_hosted_credits",
         );
+        expect(events[0]!.publicPayload.nextTurnSide).toBe("corp");
+        expect(receipts.every((effect) => effect.atTurnStart)).toBe(true);
         expect(
           receipts
             .map((e) => ({ id: e.sourceCardInstanceId, amount: e.amount }))
