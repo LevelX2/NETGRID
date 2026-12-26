@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        distro: ['ubuntu:22.04']
+        distro: ['debian:12']
     env:
       MODE: deb
       DISTRO: ${{ matrix.distro }}

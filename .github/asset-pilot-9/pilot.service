@@ -4,8 +4,8 @@ After=network.target nginx.service
 [Service]
 Type=simple
 ExecStart=/bin/bash /pilot/boot.sh
-StandardOutput=tty
-StandardError=tty
-TTYPath=/dev/ttyS0
+StandardOutput=file:/dev/ttyS0
+StandardError=inherit
+ExecStopPost=/usr/bin/systemctl --no-block poweroff
 [Install]
 WantedBy=multi-user.target

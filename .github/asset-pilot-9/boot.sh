@@ -1,7 +1,8 @@
 #!/bin/bash
 set -eEuo pipefail
 echo PILOT_SYSTEMD
-test -d /run/systemd/system && test "$(cat /etc/hostname)" = pilot || exit 1
+if ! test -d /run/systemd/system || ! test "$(cat /etc/hostname)" = pilot; then echo PILOT_WRONG_GUEST; exit 1; fi
+echo PILOT_CONTEXT
 trap 'rc=$?; echo PILOT_EXIT "$rc" at "$LINENO"; sync; systemctl --no-block poweroff' EXIT
 trap 'echo PILOT_FAIL "$LINENO" "$BASH_SOURCE" "$SECONDS"' ERR
 cd /pilot

@@ -25,7 +25,7 @@ truncate -s 17G disk.img
 mkfs.ext4 -q -F disk.img
 mkdir guest
 sudo mount -o loop disk.img guest
-docker export guest | sudo tar -x --numeric-owner -C guest
+docker export guest | sudo tar -x --numeric-owner --exclude='.dockerenv' --exclude='run/.containerenv' -C guest
 sudo cp guest/boot/vmlinuz-* vmlinuz
 sudo cp guest/boot/initrd.img-* initrd
 sudo chmod 644 vmlinuz initrd
@@ -56,7 +56,7 @@ echo PILOT_READY "$SECONDS"
 fi
 if [[ "$phase" = all || "$phase" = boot ]]; then
 for boot in 1 2; do
-  sudo timeout -k 15s 14m qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initrd -drive file=disk.img,if=virtio,format=raw -append 'root=/dev/vda rw console=ttyS0 systemd.unit=multi-user.target panic=20 systemd.show_status=true systemd.mask=serial-getty@ttyS0.service' > "boot-$boot.log" 2>&1 &
+  sudo timeout -k 15s 18m qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initrd -drive file=disk.img,if=virtio,format=raw -append 'root=/dev/vda rw console=tty0 quiet systemd.unit=multi-user.target panic=20 systemd.show_status=true systemd.mask=console-getty.service systemd.mask=serial-getty@ttyS0.service systemd.mask=getty.target' > "boot-$boot.log" 2>&1 &
   instance=$!
   for retry in {1..90}; do
     if grep -q PILOT_SYSTEMD "boot-$boot.log" || ! kill -0 "$instance" 2>/dev/null; then break; fi
