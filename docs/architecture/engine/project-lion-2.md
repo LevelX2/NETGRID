@@ -563,6 +563,48 @@ PDCA, Apotheke, erneuter Wahl und veralteter Antwort. 3 Engine-, 7 Shared-,
 3 KI- und 17 Web-Fälle bestanden. KI-Struktur und Hints, Engine-Struktur,
 Choice-Zugriff und Paketgrenzen geprüft.
 
+### LION-17 · Zustände und Speicherbedarf
+
+Am Produktstand `46e976c264` zählt der TypeScript-Parser weiterhin
+150 direkte Felder im `GameState`, davon 131 optionale und 46 optionale
+mit Präfix `pending`. Die [frühere Zuordnung](#welche-daten-die-engine-behalten-muss)
+bleibt als Vergleich erhalten. Die Änderungen liegen in bestehenden Varianten.
+
+| Variante | Erzeuger und erwartetes Ergebnis | Gleichzeitige Arbeit, Abschluss und Verfall |
+| --- | --- | --- |
+| `pendingAddTagContinuation.receivedTags` | [Tag-Empfang](../../../packages/engine/src/game/damage/damage-event-resolution.ts) bindet auch `0` an die laufende Quelle. Bei später Bindung übernimmt [Ausspielen](../../../packages/engine/src/ability-engine/card-implementation-runtime-onplay.ts) das bereits entstandene Ergebnis. | `card_effect_on_play` hält nächsten Effekt und Credit-Index, `corp_start_turn` und `runner_start_turn` die Quelle und nächste Position, `successful_run_access_replacement` und `run_end_cleanup` die Run-ID, `end_turn_tag` die Quellenfolge mit Position und Zwischensumme. Nach Prävention und Tag-Schaden setzt die jeweilige Variante dort fort. Danach entfällt der Auftrag. Spätere Tags ändern seinen Betrag nicht. |
+| `runner_draw_tax.receiptPublished` | Dieselbe Mutation verbucht den Empfang vor einer zweiten Ziehung. Kartenzahl, Steuerquellen und Ziehrest bleiben an die Ziehfolge gebunden. | Beim Schutzfenster neben `pendingTagDamageReactions.resolving`, während der Belohnung in `tagReturn`. Der [Ziehabschluss](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts) übernimmt nur den Rest. |
+| `resolving.damageId` und `pendingFirstDamageRewards.tagReturn` | [Tag-Reaktionen](../../../packages/engine/src/game/damage/tag-damage-reactions.ts) binden den Treffer an seine Quelle. Bei Erstschaden parken verbleibende Quellen, ursprüngliche Fortsetzung und gegebenenfalls Ziehung und Tag-Abbau. | `tag_damage` oder `draw_tax_damage` wartet auf die letzte [Apothekenantwort](../../../packages/engine/src/game/damage/first-damage-rewards.ts). Die innere Ziehung belegt die aktiven Felder. Erst danach kehren äußere Ziehung und nächste Quelle zurück. Sieg beendet offene Folgen. |
+| Ausgesetzte `pendingChoice` | [Erträge am Run-Ende](../../../packages/engine/src/game/economy/run-end-credit-rewards.ts) oder bei [Wartungseintritt](../../../packages/engine/src/game/economy/maintenance-entry-credit-rewards.ts) bewahren die ursprüngliche Antwortseite. | Während `pendingCorpCreditGainReplacement` entscheidet die Korp. Am Run-Ende bleiben `pendingFirstDamageRewards` und die Runner-Wahl in `pendingRunEndCreditRewards.suspendedChoice` gebunden. Beim Wartungseintritt wartet der offene Trace mit der Runner-Reaktion in `pendingMaintenanceEntryCreditRewards.suspendedChoice`. Nach letztem Ertrag aktualisiert die Engine die Version und bei der Apotheke die Kennung. Alte Antworten verfallen. Zieh- und Abwurfrest derselben bezahlten Aktion schließen einander aus. |
+| `run.startDamage.order[].completed` | [Run-Beginn](../../../packages/engine/src/game/run/run-start-damage.ts) erfasst Mengen je Typ. Der abgeschlossene Anteil bestimmt die nächste Nummer. | Mehrere Typen öffnen `corp_run_start.marker_order` ohne Schadensaufruf. Ein offener Treffer hat stattdessen seinen Stapel und ggf. ein Ziehkind. Beim letzten Paket, angeforderten Run-Ende nach Reaktionen oder Sieg endet die Folge. |
+| PDCA am Marker | Der [Schadensaufruf](../../../packages/engine/src/game/damage/damage-event-resolution.ts) bindet die gewertete Agenda an den positiven Rest und das Ereignis. | Neben `finish_damage` nur die Korp-Wahl mit dem unmittelbar bevorstehenden Schaden. Kein paralleles Schutzfenster. Nach Antwort wird nur der Rest aufgelöst. Die Entscheidung endet auch bei vollständigem Ersatz. |
+
+[Messung](../../../tests/project-lion/measure-returns.ts) mit
+`node --import tsx tests/project-lion/measure-returns.ts` im Worktree.
+UTF-8-Bytes des jeweiligen JSON-Werts ohne umgebenden Feldnamen. Enthaltene
+Werte nicht addieren. Die Größen hängen von Kartenkennungen und Listeneinträgen
+ab. Sie messen weder Heap noch Datenbankseiten.
+
+| Erreichter Halt | Bytes |
+| --- | --- |
+| Zwei 724, 525 und 340, erstes Schutzfenster | `resolving` 122, `receiptPublished` 84 |
+| Apotheke nach diesem Treffer | Belohnung 863, darin `tagReturn` 623 |
+| Data Raven am Zugbeginn | `tagReturn` 253, darin der Wert 1 für `receivedTags` mit einem Byte |
+| Zwei Erträge am Run-Ende | Ausgesetzte Wahl 701, wiederhergestellte Wahl 701 |
+| Zwei Cerberus, ein Mastiff | Erste Wahl 606 und Run-Rest 135, nach einem Treffer 606 und 151 |
+| PDCA vor dem ersten Cerberus-Treffer | Wahl 728, Run-Rest 169, Stapel 207, Ereignis 532 |
+
+Alle gemessenen Zustände wurden nach JSON-Rücklesung validiert und per
+Hash verglichen. An den vier Endpunkten ist keiner der gemessenen
+Rückwege mehr offen. 15 und 16 änderten keine gespeicherten Varianten.
+
+Die unabhängige Review verlangte die genaue Zuordnung der gleichzeitig
+offenen Zustände beim Credit-Ersatz. Run-Ende und Wartung sind getrennt
+ausgewiesen. Die Messung prüft auch Korp-Wahl, Ersatzauftrag und wartende
+Apotheke sowie den Verfall der Fenster. Nachprüfung erfolgreich, 14 gezielte
+Fälle für Tag-Priorität und bezahlte Folgen bestanden. Die drei Dateien
+für Messung, gemeinsamen Aufbau und bezahlte Folgen sind typgeprüft.
+
 ## Grundlage und Nachweisgrenzen
 
 Beide Instanzen prüften dieselbe Planfassung 1 und den Code
