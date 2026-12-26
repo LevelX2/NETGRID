@@ -1,4 +1,5 @@
 import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
+import { deflectionItem } from "../features/chronicle/model/deflection";
 import { breakerPause } from "../features/chronicle/model/breaker-payment";
 import {
   payloadBooleanValue,
@@ -246,7 +247,14 @@ export function deriveOpponentActionCues(
     const opponent = Boolean(actor && actor !== input.viewerSide);
     const tracePresentation = traceCuePresentation(payload, input.translate);
     const traceTagOutcome = outcomes.get(event.eventId);
-    const forcedPublicEffectCue = isForcedPublicEffectCue(actionType, payload);
+    const deflection = payload.classicDeflector === true
+      ? payload.resolvedEffects?.find((effect) =>
+          effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
+          effect.visibility === "public",
+        )
+      : undefined;
+    const automaticDeflection = deflection !== undefined && actionType === "continue_run";
+    const forcedPublicEffectCue = isForcedPublicEffectCue(actionType, payload) || automaticDeflection;
     const forcedEffectCueEntries = localizedForcedEffectCueItems(
       event,
       input.viewerSide,
@@ -289,26 +297,35 @@ export function deriveOpponentActionCues(
     )
       return [];
 
-    const item = formatChronicleEvent(event, input.viewerSide, {
-      ...(input.contextByEventId?.[event.eventId] ?? {}),
-      ...(input.translate ? { translate: input.translate } : {}),
-    });
-    const aiExplanation = stringValue(payload.aiExplanation);
-    const source =
-      aiExplanation || stringValue(payload.aiReasonCode)
+    const context = input.contextByEventId?.[event.eventId];
+    const item = deflection
+      ? deflectionItem(event, deflection, input.viewerSide, context?.cardPresentationsById, input.translate)
+      : formatChronicleEvent(event, input.viewerSide, {
+          ...(context ?? {}),
+          ...(input.translate ? { translate: input.translate } : {}),
+        });
+    // The trigger can be an AI Runner. It does not identify who will
+    // answer the Corp's choice, or who controls that side.
+    const cueActor = deflection ? item.actor : actor;
+    const aiExplanation = automaticDeflection ? undefined : stringValue(payload.aiExplanation);
+    const source = automaticDeflection
+      ? "system"
+      : aiExplanation || stringValue(payload.aiReasonCode)
         ? "ai"
         : forcedPublicEffectCue || !actor
           ? "system"
           : "human";
     const visibility = item.visibility;
-    const highlight = deriveHighlight(
-      actionType,
-      payload,
-      actor,
-      visibility,
-      visibleCards,
-    );
-    const relatedCard = deriveRelatedCard(payload, visibility, visibleCards);
+    const deflectionServer = payload.deflectedRun === true
+      ? payload.selectedServerId : payload.serverId;
+    const highlight = deflection
+      ? { kind: "run" as const,
+          ...(typeof deflectionServer === "string" ? { serverId: deflectionServer } : {}),
+          ...(typeof payload.runPhase === "string" ? { phase: payload.runPhase } : {}) }
+      : deriveHighlight(actionType, payload, actor, visibility, visibleCards);
+    // A redirect identifies the source definition and the destination.
+    // The current board may already show a different copy at that destination.
+    const relatedCard = deflection ? undefined : deriveRelatedCard(payload, visibility, visibleCards);
     const relatedCardPositionBadge = relatedCard
       ? relatedIcePositionBadge(input.playerView, relatedCard)
       : undefined;
@@ -335,13 +352,15 @@ export function deriveOpponentActionCues(
       cueId: cueKey(input.viewerSide, event),
       eventId: event.eventId,
       viewerSide: input.viewerSide,
-      ...(actor ? { actor } : {}),
-      actorLabel: actorLabel(actor, source, input.translate),
+      ...(cueActor ? { actor: cueActor } : {}),
+      actorLabel: automaticDeflection && cueActor === "corp"
+        ? input.translate?.("actor.corp") ?? "Korp"
+        : actorLabel(cueActor, source, input.translate),
       ...(creditChanges?.length ? { creditChanges } : {}),
       ...(actionUsesByEventId[event.eventId]
         ? { actionUse: actionUsesByEventId[event.eventId] }
         : {}),
-      opponent,
+      opponent: Boolean(cueActor && cueActor !== input.viewerSide),
       source,
       actionType,
       title: item.title,
@@ -906,6 +925,7 @@ export function actionSoundForActionType(
 ): ActionSoundKind | undefined {
   if (payload) {
     if (
+      payload.deflectorChoiceOpened === true ||
       breakerPause(actionType, payload) ||
       runStartFunding(actionType, payload) ||
       (actionType === "jack_out" && payload.runnerCostPenaltySupportWindowOpened === true)

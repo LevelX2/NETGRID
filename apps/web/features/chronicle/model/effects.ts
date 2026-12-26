@@ -42,6 +42,7 @@ import { formatSemanticChronicleEffect } from "./localized-effect";
 import { chronicleEffectDetail } from "./effect-detail";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
+import { deflectionItem } from "./deflection";
 import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
 import { breakerPayment, pumpPayment } from "./breaker-payment";
 import { reportedChoiceEffect } from "./resolved-choices";
@@ -182,6 +183,10 @@ export function formatChronicleEffectItems(
       translate,
     );
     const effectItems = displayedEffects.map((effect) => {
+      if (
+        effect.kind === "resolve_subroutine" && effect.subroutineType === "deflect_run" &&
+        effect.visibility === "public"
+      ) return deflectionItem(event, effect, side, cardPresentationsById, translate, context.runGroupServerId);
       const item = formatSemanticChronicleEffect(
         event,
         effect,

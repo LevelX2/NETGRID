@@ -12,7 +12,6 @@ import { softwareMarkerChronicleText } from "./software-marker-receipt";
 import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import { chronicleServerLabel } from "./chronicle-public-location";
-import { semanticChronicleSubject } from "./wording";
 import {
   type PublicGameEvent,
   type PublicResolvedGameEffect,
@@ -1285,69 +1284,6 @@ export function chronicleEffectDetail(
       if (boolean(ep, "endedRun") === true || effect.endedRun === true)
         return say("corpPaidRunEnd", { number, paid }, "run");
       return say("corpPaidRunDeclined", { number }, "run");
-    }
-    if (subtype === "deflect_run") {
-      const redirected = boolean(ep, "deflectedRun") === true;
-      const opened = boolean(ep, "deflectorChoiceOpened") === true;
-      // The subroutine affects the Runner. The public choice identifies
-      // who decided on the redirect and paid for it.
-      if (
-        effect.visibility === "public" && ep.classicDeflector === true &&
-        (ep.actionType ?? event.type) === "resolve_choice"
-      ) {
-        const paid = n("paidCredits") ?? en("paidCredits");
-        const target = firstString(ep, ["selectedServerId", "selectedServerLabel"]);
-        if (ep.actor !== "corp" || paid === undefined ||
-            (redirected && !target) || typeof ep.deflectedRun !== "boolean")
-          throw Error("chronicle_deflection_decision_unbound");
-        const actor = ep.actor;
-        const chosen = chronicleServerLabel(target, t);
-        const decision = semanticChronicleSubject(
-          actor, side, Boolean(ep.aiReasonCode || ep.aiExplanation), t,
-        );
-        const titleKey = !redirected
-          ? "details.redirectRefused"
-          : runGroupServerId != null && ep.selectedServerId === runGroupServerId
-            ? "details.groupedRedirectDecision"
-            : "details.redirectDecision";
-        return {
-          actor,
-          chips: [t(`side.${actor}`)],
-          category: "run",
-          title: t(titleKey, { source, number, subject: decision, paid, server: chosen }),
-          ...(redirected ? {
-            groupLabel: t("group.run", { server: chosen }),
-            description: t(ep.redirectedToRezzedIce === true
-              ? "details.redirectRezzed" : "details.redirectPassed"),
-          } : {}),
-        };
-      }
-      return {
-        ...say(
-          redirected
-            ? "redirected"
-            : opened
-              ? "redirectChoice"
-              : "redirectDeclined",
-          {
-            number,
-            server:
-              firstString(ep, ["selectedServerLabel", "selectedServerId"]) ??
-              t("server.newRemote"),
-            paid: known(n("paidCredits") ?? en("paidCredits", "deflectorCost")),
-          },
-          "run",
-        ),
-        ...(redirected
-          ? {
-              description: t(
-                boolean(ep, "redirectedToRezzedIce") === true
-                  ? "details.redirectRezzed"
-                  : "details.redirectPassed",
-              ),
-            }
-          : {}),
-      };
     }
     if (subtype === "rewind_run_to_rezzed_ice_by_die")
       return say(

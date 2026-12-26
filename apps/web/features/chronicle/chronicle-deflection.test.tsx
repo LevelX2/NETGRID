@@ -1,3 +1,6 @@
+import type { GameState, PublicGameEvent } from "@netgrid/shared";
+import type { ChronicleViewer } from "./model/types";
+import { deriveOpponentActionCues } from "../../app/action-cues";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -40,6 +43,8 @@ it.each(["rd", "archives", "decline"] as const)(
     before.corp.credits = 12;
     addRezzedCorpIceForTest(before, 14, "hq", "trap");
     addRezzedCorpIceForTest(before, 440, "rd", "barrier");
+    if (target === "decline")
+      addRezzedCorpIceForTest(before, 14, "rd", "second-trap");
     const start = apply(
       before,
       "runner",
@@ -52,6 +57,9 @@ it.each(["rd", "archives", "decline"] as const)(
       "corp",
       redirected ? "server_" + target : "decline",
     );
+    const cueView = redirected
+      ? after
+      : apply(after, "runner", (a) => a.type === "continue_run");
     expect(open.corp.credits).toBe(12);
     expect(after.corp.credits).toBe(redirected ? 10 : 12);
     expect(after.run?.attackedServerId).toBe(redirected ? target : "hq");
@@ -74,6 +82,14 @@ it.each(["rd", "archives", "decline"] as const)(
           : getPlayerView(state, viewer).publicEvents.slice(-3);
       const events = read(after);
       expect(read(replay.state)).toEqual(events);
+      checkDeflection(
+        events,
+        cueView,
+        viewer,
+        redirected ? "paid" : "refused",
+        14,
+        redirected ? target : "hq",
+      );
       const opening = events.at(-2)!.publicPayload;
       expect(opening).toMatchObject({
         deflectorChoiceOpened: true,
@@ -209,6 +225,8 @@ it.each([
   addRezzedCorpIceForTest(before, id, "hq", "deflector");
   if (toIce) addRezzedCorpIceForTest(before, 440, target, "deflected");
   if (choice) addRezzedCorpIceForTest(before, 434, "r2", "alternate");
+  if (mode === "fixedIce")
+    addRezzedCorpIceForTest(before, 13, "rd", "another-copy");
   const act = (initial: typeof before) => {
     const started = apply(
       initial,
@@ -259,6 +277,20 @@ it.each([
       expect(opening.runDestination).toBeUndefined();
       expect(opening.runDestinationIcePosition).toBeUndefined();
     }
+    checkDeflection(
+      events,
+      after,
+      viewer,
+      choice
+        ? "choice"
+        : mode === "noRemote"
+          ? "noTarget"
+          : blocked
+            ? "insufficient"
+            : "automatic",
+      id,
+      target,
+    );
     const result = events.at(-1)!.publicPayload;
     expect(result).toMatchObject({
       classicDeflector: true,
@@ -289,3 +321,190 @@ it.each([
     }
   }
 });
+
+function checkDeflection(
+  events: PublicGameEvent[],
+  state: GameState,
+  viewer: ChronicleViewer,
+  mode:
+    | "paid"
+    | "refused"
+    | "automatic"
+    | "choice"
+    | "noTarget"
+    | "insufficient",
+  sourceId: number,
+  target: string,
+) {
+  const last = events.at(-1)!;
+  const paidChoice = mode === "paid" || mode === "refused";
+  const offered = paidChoice || mode === "choice";
+  const redirect = mode === "paid" || mode === "automatic" || mode === "choice";
+  const ids = events.flatMap(publicChronicleCardDefinitionIds);
+  for (const locale of ["de", "en", "fr"] as const) {
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError(e) {
+        throw e;
+      },
+    }) as unknown as ChronicleTranslate;
+    const catalog = Object.fromEntries(
+      cards
+        .filter((c) => ids.includes(c.cardDefinitionId))
+        .map((c) => [
+          c.cardDefinitionId,
+          { title: c.localizations?.[locale]?.title ?? c.title },
+        ]),
+    );
+    const source = catalog[sourceId]!.title;
+    const server =
+      target === "r1" ? t("server.remote") + " 1" : t("server." + target);
+    const cueFor = (e: PublicGameEvent) => {
+      if (viewer === "observer") throw Error("no observer cue");
+      const cues = deriveOpponentActionCues({
+        viewerSide: viewer,
+        playerView: getPlayerView(state, viewer),
+        events: [e],
+        includeOwnActions: true,
+        translate: t,
+        contextByEventId: { [e.eventId]: { cardPresentationsById: catalog } },
+      });
+      expect(cues).toHaveLength(1);
+      const cue = cues[0]!;
+      expect(cue.cardDefinitionId).toBe(sourceId);
+      expect(cue.title).toContain(source);
+      expect(cue.relatedCard).toBeUndefined();
+      expect(cue.relatedCardPositionBadge).toBeUndefined();
+      expect(cue.creditChanges).toEqual(e.publicPayload.creditChanges);
+      return cue;
+    };
+    const show = (
+      window: PublicGameEvent[],
+      detailMode: "simple" | "medium" | "full",
+    ) =>
+      normalize(
+        accessibleCreditText(
+          renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+              onError={(e) => {
+                throw e;
+              }}
+            >
+              <ChroniclePanel
+                events={window}
+                side={viewer}
+                cardPresentationsById={catalog}
+                cardDetailsById={{}}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        ),
+      );
+    const args = { source, number: 1, paid: 2 };
+    if (offered) {
+      const opened = events.at(-2)!;
+      const question = normalize(
+        t(
+          paidChoice ? "details.redirectChoice" : "details.redirectFreeChoice",
+          args,
+        ),
+      );
+      if (paidChoice) expect(question).toMatch(/2 (?:[cC]redits|crédits)/u);
+      else expect(question).not.toMatch(/\d+ (?:[cC]redits?|crédits?)/u);
+      for (const detail of ["simple", "medium", "full"] as const) {
+        const pending = show(events.slice(0, -1), detail);
+        expect(pending.split(question), pending).toHaveLength(2);
+        const isolated = show([opened], detail);
+        expect.soft(isolated.split(t("server.hq")), isolated).toHaveLength(2);
+        expect(pending.split(t("server.hq"))).toHaveLength(2);
+        expect(pending).not.toContain(t("details.unknown"));
+      }
+      if (viewer === "runner" && locale === "de") {
+        const invalid = structuredClone(opened);
+        delete invalid.publicPayload.deflectorCost;
+        expect(() =>
+          formatChronicleEffectItems(invalid, viewer, catalog, t),
+        ).toThrow("chronicle_deflection_cost_unbound");
+      }
+      if (viewer !== "observer") {
+        const cue = cueFor(opened);
+        expect(normalize(cue.title)).toContain(question);
+        expect.soft(cue.title).toContain(t("server.hq"));
+        expect(cue.sound).toBeUndefined();
+        expect(cue.highlight).toMatchObject({ kind: "run", serverId: "hq" });
+        // Only the triggering Runner continuation carries this synthetic AI marker.
+        const byAi = structuredClone(opened);
+        byAi.publicPayload.aiReasonCode = "runner.encounter.continue";
+        byAi.publicPayload.aiExplanation = "runner continuation only";
+        for (const candidate of [cue, cueFor(byAi)]) {
+          expect.soft(candidate.actor).toBe("corp");
+          expect.soft(candidate.opponent).toBe(viewer === "runner");
+          expect.soft(candidate.actorLabel).toBe(t("actor.corp"));
+          expect.soft(candidate.source).toBe("system");
+          expect.soft(candidate.aiExplanation).toBeUndefined();
+        }
+      }
+    }
+    const item = formatChronicleEffectItems(last, viewer, catalog, t)[0]!;
+    if (!redirect) {
+      expect.soft(last.publicPayload.serverId).toBe("hq");
+      for (const detail of ["simple", "medium", "full"] as const) {
+        const isolated = show([last], detail);
+        expect.soft(isolated.split(server), isolated).toHaveLength(2);
+      }
+    }
+    if (viewer !== "observer") {
+      const cue = cueFor(last);
+      expect(cue.title).toBe(item.title);
+      expect(cue.highlight).toMatchObject({ kind: "run", serverId: target });
+      expect(cue.title).toContain(server);
+    }
+    if (paidChoice) continue;
+    const expected = normalize(
+      mode === "choice"
+        ? t("details.groupedRedirectDecision", {
+            source,
+            number: 1,
+            subject: t(viewer === "corp" ? "actor.you" : "actor.corp"),
+            paid: 0,
+          })
+        : t(
+            mode === "automatic"
+              ? "details.groupedAutoRedirect"
+              : mode === "noTarget"
+                ? "details.redirectAutoBroken"
+                : "details.redirectInsufficient",
+            args,
+          ),
+    );
+    for (const detail of ["simple", "medium", "full"] as const) {
+      const text = show(events, detail);
+      expect(text.split(expected), text).toHaveLength(2);
+      expect(text.split(server), text).toHaveLength(2);
+      expect(text).not.toMatch(/0 (?:[cC]redits?|crédits?)/u);
+      if (redirect) {
+        expect(item.title).toContain(server);
+        expect(text).toContain(normalize(t("group.run", { server })));
+        if (detail !== "simple")
+          expect(text).toContain(
+            normalize(
+              t(
+                last.publicPayload.redirectedToRezzedIce
+                  ? "details.redirectRezzed"
+                  : "details.redirectPassed",
+              ),
+            ),
+          );
+      }
+    }
+  }
+}

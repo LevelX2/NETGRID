@@ -721,6 +721,20 @@ Position der aktivierten Karte. Den Zahlungsvorgang bindet allein
 `encounterTaxServerId` an das angegriffene Fort. Eine Umleitung eröffnet
 eine neue Gruppe. Kartennamen und andere Ortsangaben bleiben erhalten.
 
+Bei `deflect_run` benennt die Chronik die Wahl der Korp, ihren Preis
+und die spätere Entscheidung getrennt. Auch ein obligatorisches Ziel
+ohne Zahlung, ein automatischer Wechsel und eine ausgebliebene Umleitung
+sind unterscheidbar. Panel und Aktionshinweis verwenden dafür
+`model/deflection.ts`. Die Gruppenüberschrift trägt das gewählte Fort.
+Ein einzelner Hinweis nennt das Ziel im Text und markiert dieses Fort.
+Während der offenen Entscheidung, nach Verzicht oder bei einer Blockade
+steht das bisherige Fort im Einzeltitel. Der Hinweis auf die ausstehende
+Wahl nennt die Korp. Die KI-Angaben der auslösenden Runner-Aktion gehören
+nicht zur Entscheidung der Korp.
+Die aktuelle Karte auf dem Brett ist kein Nachweis für das auslösende
+Exemplar. Der [öffentliche Beleg](../engine/public-event-payload-architecture.md#bezahlte-run-kosten)
+enthält den Grund, wenn die Umleitung nicht möglich war.
+
 Die Zahlung für eine Begegnung ist eine Wirkung des Runners, auch wenn
 sie aus einer Aktion der Korp folgt. Der Eintrag nennt Quelle, ICE und
 die tatsächlichen Anteile des Einzugs. Die Position der unmittelbaren

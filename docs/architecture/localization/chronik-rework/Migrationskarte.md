@@ -154,8 +154,10 @@ Der [öffentliche Beleg](../../engine/public-event-payload-architecture.md#bezah
 trennt die offene Wahl zum Preis von zwei oder null Credits von der
 Zahlung und dem Verzicht. 04a.12.4e.1 prüft außerdem 13 mit und ohne
 gerezztes ICE im Archiv, 18 ohne, mit einem und mit zwei Zusatz-Forts und
-19 mit zu wenig Credits. 04a.12.4e.2 übernimmt die Darstellung und
-Aktionshinweise für diese Fälle.
+19 mit zu wenig Credits. `chronicle-deflection.test.tsx` sichert auch die
+[Darstellung](../engine-presentation-boundaries.md#fortangaben-und-begegnungskosten-in-der-chronik)
+samt Aktionshinweisen, mehreren sichtbaren Exemplaren und einer offenen
+Wahl vor dem Einzug (04a.12.4e.2).
 Weitere Prüfpfade sind der Start durch eine Karte sowie Zugriffe,
 Fortwechsel und eigenständige Karteneffekte.
 

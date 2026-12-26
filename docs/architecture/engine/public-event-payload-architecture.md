@@ -343,7 +343,10 @@ Deshalb fehlen zunächst `runDestination`, `runDestinationIcePosition`
 und der Zahlungsbeleg. Bei der Entscheidung ist die Korp der Akteur.
 `paidCredits` beziffert die ausgeführte Zahlung. Die Wirkung selbst
 betrifft den Runner. Eine automatische Umleitung oder ein Verzicht kosten
-nichts. `selectedServerId` bindet das Ziel nach der Umleitung.
+nichts. `selectedServerId` bindet das Ziel nach der Umleitung. Bei einem
+Verzicht bleiben `serverId` und `serverLabel` an das bisherige Fort
+gebunden. So kann auch der isolierte Entscheidungsbeleg das betroffene
+Fort benennen, wenn die Partie inzwischen fortgeschritten ist.
 
 `deflectorBlocked` trennt ein fehlendes legales Ziel (`noTarget`) von
 einem unbezahlbaren Angebot (`insufficientCredits`). Für Letzteres gilt

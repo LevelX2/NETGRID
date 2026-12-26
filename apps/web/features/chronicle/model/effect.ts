@@ -50,6 +50,7 @@ import {
 import { titleForDefinitionId } from "./card-titles";
 import { SKIVVISS_ID, SHELL_TRADERS_ID } from "./card-ids";
 import { counterLabel, isSocketCounterType } from "./counters";
+import { deflectionItem } from "./deflection";
 import { subroutineDamagePreventionSummary } from "./damage-and-tags";
 
 export function formatChronicleEffect(
@@ -657,6 +658,15 @@ export function formatChronicleEffect(
         subroutineType === "deflect_run" &&
         event.publicPayload.classicDeflector === true
       ) {
+        if (event.publicPayload.deflectorChoiceOpened === true || event.publicPayload.deflectorBlocked) {
+          const result = deflectionItem(event, effect, side, cardPresentationsById);
+          return {
+            ...result,
+            chips: [...result.chips, subroutineChip, source,
+              ...(event.publicPayload.deflectorChoiceOpened === true
+                ? ["Entscheidung offen", "Redirect möglich"] : ["Kein Redirect"])],
+          };
+        }
         const decisionActor = sideValue(event.publicPayload.actor);
         if (decisionActor) {
           actor = decisionActor;
@@ -702,13 +712,8 @@ export function formatChronicleEffect(
             subject,
             `nicht für ${source} bezahlt; der Run wurde nicht umgeleitet`,
           );
-          description = "Die Begegnung mit Entrapment wird normal fortgesetzt.";
+          description = `Die Begegnung mit ${source} wird normal fortgesetzt.`;
           chips.push("Nicht bezahlt", "Kein Redirect");
-        } else if (event.publicPayload.deflectorChoiceOpened === true) {
-          title = `${source}: ${subroutineChip} eröffnet der Korp eine Wahl zur Umleitung des Runs`;
-          description =
-            "Die Korp kann Credits bezahlen und ein legales Ziel für die Umleitung wählen.";
-          chips.push("Entscheidung offen", "Redirect möglich");
         } else {
           title = `${source}: ${subroutineChip} leitet den Run nicht um`;
           chips.push("Kein Redirect");

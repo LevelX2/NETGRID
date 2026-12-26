@@ -816,11 +816,10 @@ describe("formatChronicleEvent", () => {
     )[0]!;
 
     expect(choiceOpened.title).toBe(
-      "Vortex: Subroutine 1 eröffnet der Korp eine Wahl zur Umleitung des Runs.",
+      "Vortex: Die Korp kann für 2 Credits ein neues Ziel für den Run wählen (Subroutine 1).",
     );
-    expect(choiceOpened.description).toBe(
-      "Die Korp kann Credits bezahlen und ein legales Ziel für die Umleitung wählen.",
-    );
+    expect(choiceOpened.actor).toBe("corp");
+    expect(choiceOpened.title).not.toContain("bezahlt");
     expect(choiceOpened.chips).toEqual(
       expect.arrayContaining([
         "Vortex",

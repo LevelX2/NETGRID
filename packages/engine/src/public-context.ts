@@ -887,6 +887,12 @@ export function publicContextForAction(
       const value = legalAction.payload[key];
       if (typeof value === "boolean") context[key] = value;
     }
+    if (legalAction.type === "resolve_choice" && legalAction.payload.deflectedRun === false) {
+      // The declined choice leaves the encounter in its original fort.
+      if (!state.run) throw Error("public_deflector_decline_without_run");
+      context.serverId = state.run.attackedServerId;
+      context.serverLabel = publicServerLabel(state, state.run.attackedServerId);
+    }
     if (typeof legalAction.payload.redirectedServerId === "string") {
       const redirectedServerId = legalAction.payload
         .redirectedServerId as Exclude<ServerId, "new_remote">;
