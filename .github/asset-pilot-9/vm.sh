@@ -8,6 +8,8 @@ case "$DISTRO" in
   *) exit 2 ;;
 esac
 test -c /dev/kvm
+phase=${1:-all}
+if [[ "$phase" = all || "$phase" = provision ]]; then
 sudo apt-get update -qq
 sudo apt-get install -qq --no-install-recommends qemu-system-x86 seabios > host-packages.log
 docker run --name guest --env DEBIAN_FRONTEND=noninteractive --env "KERNEL=$kernel" "$DISTRO" bash -ec '
@@ -17,6 +19,8 @@ docker run --name guest --env DEBIAN_FRONTEND=noninteractive --env "KERNEL=$kern
  echo RESUME=none >> /etc/initramfs-tools/conf.d/pilot
  update-initramfs -u -k all
 '
+fi
+if [[ "$phase" = all || "$phase" = input ]]; then
 truncate -s 17G disk.img
 mkfs.ext4 -q -F disk.img
 mkdir guest
@@ -49,7 +53,22 @@ echo "010296408110892cbdfc5c42dde3062005112b70510e77f19c0a8076af6b4f3c  guest/pi
 df -h . guest
 sudo umount guest
 echo PILOT_READY "$SECONDS"
+fi
+if [[ "$phase" = all || "$phase" = boot ]]; then
 for boot in 1 2; do
-  sudo timeout -k 15s 14m qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initrd -drive file=disk.img,if=virtio,format=raw -append 'root=/dev/vda rw console=ttyS0 panic=20 systemd.show_status=true systemd.mask=serial-getty@ttyS0.service' | tee "boot-$boot.log"
+  sudo timeout -k 15s 14m qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initrd -drive file=disk.img,if=virtio,format=raw -append 'root=/dev/vda rw console=ttyS0 systemd.unit=multi-user.target panic=20 systemd.show_status=true systemd.mask=serial-getty@ttyS0.service' > "boot-$boot.log" 2>&1 &
+  instance=$!
+  for retry in {1..90}; do
+    if grep -q PILOT_SYSTEMD "boot-$boot.log" || ! kill -0 "$instance" 2>/dev/null; then break; fi
+    sleep 2
+  done
+  if ! grep -q PILOT_SYSTEMD "boot-$boot.log"; then
+    tail -180 "boot-$boot.log"
+    echo "No systemd pilot within three minutes"
+    exit 1
+  fi
+  if ! wait "$instance"; then tail -100 "boot-$boot.log"; exit 1; fi
+  tail -180 "boot-$boot.log"
   grep -q "PILOT_BOOT_OK $boot" "boot-$boot.log"
 done
+fi
