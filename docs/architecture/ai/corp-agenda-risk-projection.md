@@ -369,10 +369,22 @@ Ohne das Programm ist das Warten günstiger. Eine kontrollierte Fortsetzung
 nach dem gewählten Einbau zeigt in beiden Fällen einen möglichen
 Runner-Sieg. Vergleichbares Risiko belegt keinen sicheren Schutz.
 
+Für [verbrauchte Quellen](../../../packages/ai/src/corp/defense/agenda-access-consumption.native.test.ts)
+bewahrt die Schutzbewertung die bereits berechneten erfolgreichen Wege
+der gewählten ICE-Kombination bis zur Auswertung des Fensters auf.
+Der beste einzelne Durchbruch reicht hier nicht aus. Ein anderer
+Breaker kann für den zweiten Run die nötige Kopie schonen. Eine Quelle,
+die am Ende eines Runs verschwindet, steht bis dahin für weitere
+Subroutinen zur Verfügung. Beim nächsten Run ist diese Kopie verbraucht.
+Das gilt auch für eine freiwillig geopferte Stärkeabsenkung. Die Zuordnung
+bleibt lokal auf demselben sichtbaren Brett. Eine erneute Installation
+oder Reparatur eines Breakers ist kein Teil dieser Rechnung.
+Bei einer abweichenden öffentlichen Vorbereitung ohne gebundene
+Verbrauchswege bleibt ein erkannter Breakerverbrauch offen.
+
 Bei mehreren Angriffen sind allgemeine Mittel und Sonderfälle
 unterschiedlich gut belegt. Der mögliche Klickverlust im
-Encounter und Verbrauch von Breakern über die Grenze eines Angriffs
-hinaus bleiben in dieser Fassung ungesichert. Zufallsabhängige Kosten,
+Encounter bleibt in dieser Fassung ungesichert. Zufallsabhängige Kosten,
 endliche Kreditquellen und die Vorbereitung aus dem Heap unterliegen
 der oben beschriebenen Lockerung. Die Unsicherheiten des Fensters sind
 beim Vergleich mitzuführen. Keinen weiteren Angriff allein aus einem

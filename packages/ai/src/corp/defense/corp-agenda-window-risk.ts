@@ -9,6 +9,7 @@ import {
   type CorpBestFundedScoreProtectionInput,
 } from "../../runtime/corp-funded-score-protection";
 import {
+  type CorpAccessPathLedger,
   type ExactProbability,
   compareExactProbabilities,
   UNQUOTED_IN_RUN_INSTALL,
@@ -229,6 +230,7 @@ function assessBudget(
     rig.some((card) =>
       card.counterDisplays?.some((display) => display.creditPool !== undefined),
     );
+  const paths: CorpAccessPathLedger = new WeakMap();
   const rezCosts = new Map<string, number>();
   const serverFacts = new Map<
     string,
@@ -334,6 +336,7 @@ function assessBudget(
       const quote = assessBestFundedCorpScoreProtection(
         protection,
         subsetEvidence,
+        runSlots > 1 ? paths : undefined,
       );
       if (quote.knowledge !== "known") {
         const failure = unknown(
@@ -383,21 +386,29 @@ function assessBudget(
         );
       }
       const probability = quote.protection.runnerAccessSuccessProbability;
+      const variants = paths.get(quote.protection);
+      if (variants === "probability_overflow")
+        return unknown("cross_run_probability_overflow");
       if (runSlots > 1 && probability.numerator > 0) {
-        if (quote.protection.spentBreakerIds?.length)
-          crossRunLimits.add("cross_run_breaker_availability_uncertain");
-        if (probability.numerator !== probability.denominator)
+        if (!variants && quote.protection.spentBreakerIds?.length)
+          return unknown("cross_run_prepared_breaker_availability_uncertain");
+        if (
+          probability.numerator !== probability.denominator ||
+          variants?.some(
+            (v) => v.probability.numerator !== v.probability.denominator,
+          )
+        )
           crossRunLimits.add("cross_run_random_break_cash_cost_relaxed");
       }
+      const pathsToEntry = variants ?? [
+        {
+          probability,
+          remaining: quote.protection.runnerCreditsRemainingOnBestAccessPath,
+          consumed: [],
+        },
+      ];
       for (const route of availableStarts) {
         const { access, exposure } = route;
-        const remaining =
-          quote.protection.runnerCreditsRemainingOnBestAccessPath;
-        if (
-          probability.numerator > 0 &&
-          (!Number.isSafeInteger(remaining) || remaining < 0)
-        )
-          return unknown("invalid_runner_path_balance");
         const previous = serverFacts.get(access);
         const order =
           previous &&
@@ -419,18 +430,23 @@ function assessBudget(
           });
         if (probability.numerator === 0 || exposure.maximumPoints === 0)
           continue;
-        attacks.push({
-          route,
-          cost:
-            price +
-            (relaxedCashCost ||
-            probability.numerator !== probability.denominator
-              ? 0
-              : Math.max(0, available - remaining)),
-          pointExposure:
-            (exposure.expectedPoints * probability.numerator) /
-            probability.denominator,
-        });
+        for (const path of pathsToEntry) {
+          if (!Number.isSafeInteger(path.remaining) || path.remaining < 0)
+            return unknown("invalid_runner_path_balance");
+          attacks.push({
+            route,
+            consumed: path.consumed,
+            cost:
+              price +
+              (relaxedCashCost ||
+              path.probability.numerator !== path.probability.denominator
+                ? 0
+                : Math.max(0, available - path.remaining)),
+            pointExposure:
+              (exposure.expectedPoints * path.probability.numerator) /
+              path.probability.denominator,
+          });
+        }
       }
     }
     const bound = boundAgendaAccess(attacks, runSlots, cash);
