@@ -189,7 +189,6 @@ export function requireCorpDomain(probe: CorpStrategyProbe): Domain {
   const {
     sites,
     discovered,
-    scoreCuts,
     band,
     admission,
     resources,
@@ -207,7 +206,6 @@ export function requireCorpDomain(probe: CorpStrategyProbe): Domain {
   if (
     !sites ||
     !discovered ||
-    !scoreCuts ||
     !band ||
     !admission ||
     !resources ||
@@ -226,7 +224,6 @@ export function requireCorpDomain(probe: CorpStrategyProbe): Domain {
   return {
     sites,
     discovered,
-    scoreCuts,
     band,
     admission,
     resources,

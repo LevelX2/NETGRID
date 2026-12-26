@@ -74,6 +74,11 @@ function sameScoreProjectMergeFacts(
 
 export function uniqueScoreProjects(
   values: readonly CorpScoreProjectSignal[],
+  observeMerge?: (
+    result: CorpScoreProjectSignal,
+    previous: CorpScoreProjectSignal,
+    added: CorpScoreProjectSignal,
+  ) => void,
 ): CorpScoreProjectSignal[] {
   const phaseRank: Record<CorpScoreProjectSignal["phase"], number> = {
     select_agenda: -1,
@@ -106,10 +111,12 @@ export function uniqueScoreProjects(
       ) {
         // Next-turn capacity complements the current advance assessment.
         // Preserve the bound action and protection need for this campaign.
-        byProject.set(value.projectId, {
+        const combined = {
           ...previous,
           continuationReserve: value.continuationReserve,
-        });
+        };
+        byProject.set(value.projectId, combined);
+        observeMerge?.(combined, previous, value);
         continue;
       }
       const valueWinsNow =
@@ -181,7 +188,7 @@ export function uniqueScoreProjects(
       value.feasible === previous.feasible &&
       sameScoreProjectMergeFacts(value, previous)
     ) {
-      byProject.set(value.projectId, {
+      const combined = {
         ...previous,
         actionIds: [
           ...new Set([
@@ -195,7 +202,9 @@ export function uniqueScoreProjects(
             ...(value.routeSemanticActionTypes ?? []),
           ]),
         ],
-      });
+      };
+      byProject.set(value.projectId, combined);
+      observeMerge?.(combined, previous, value);
     }
   }
   return [...byProject.values()];

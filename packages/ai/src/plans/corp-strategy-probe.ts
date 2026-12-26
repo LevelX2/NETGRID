@@ -1,10 +1,8 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpCentralDefenseAllocation } from "../corp/defense/corp-central-defense-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
-import type {
-  CorpScoreProjectSignal,
-  CorpScoreSelectionReason,
-} from "./corp-score-contracts";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import type { ScoreSelection } from "../corp/score/score-project-origins";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import {
   compareTurnLinePriorities,
@@ -13,8 +11,9 @@ import {
 
 export type CorpStrategyProbe = {
   sites?: import("../corp/scoring-remote/scoring-remote-types").CorpRemoteSiteObservation;
-  discovered?: ReturnType<typeof observeScoreClaims>;
-  scoreCuts?: (CorpScoreSelectionReason | null)[];
+  discovered?: (ReturnType<typeof observeScoreClaims>[number] & {
+    selection: ScoreSelection;
+  })[];
   band?: {
     kind: "score" | "generic";
     priority: string;

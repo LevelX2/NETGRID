@@ -608,17 +608,21 @@ function buildCorpDomain(
     ...(strategy
       ? {
           observeAlternatives(rows) {
-            strategy.discovered = observeScoreClaims(
+            const claims = observeScoreClaims(
               rows.map((r) => r.project),
               input.playerView.stateVersion,
             );
-            strategy.scoreCuts = rows.map((r) => r.cut);
+            strategy.discovered = claims.map((claim, i) => ({
+              ...claim,
+              selection: rows[i]!.selection,
+            }));
             if (strategy.ownerDecisions)
-              for (const { project, cut } of rows) {
+              for (const [scoreOrigin, { project, selection }] of rows.entries()) {
                 const comparison = project.agendaWindowComparison;
                 if (!comparison) continue;
                 strategy.ownerDecisions.push({
                   module: "corp.score_agenda",
+                  scoreOrigin,
                   subject: project.projectId,
                   action: comparison.actionId,
                   ...(project.serverId ? { site: project.serverId } : {}),
@@ -627,7 +631,7 @@ function buildCorpDomain(
                       ? comparison.reason
                       : comparison.disposition,
                   retained:
-                    (!cut || cut === "same_project") && project.feasible,
+                    selection.via.includes(scoreOrigin) && project.feasible,
                 });
               }
           },

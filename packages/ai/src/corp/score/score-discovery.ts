@@ -16,10 +16,11 @@ import { type AiDecisionInput } from "@netgrid/shared";
 import { withCorpTerminalAgendaDefense } from "./score-terminal-defense";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { recentlyCompromisedCorpRemoteIds } from "../../plans/corp-opponent-campaign-continuity";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import {
-  type CorpScoreProjectSignal,
-  type CorpScoreSelectionReason,
-} from "../../plans/corp-score-contracts";
+  trackScoreOrigins,
+  type ScoreAlternative,
+} from "./score-project-origins";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { type CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
@@ -224,12 +225,7 @@ export function reconcileCorpScoreProjects({
   residentProjectIdentities: ReadonlyMap<string, string>;
   centralDefenseAllocation: CorpCentralDefenseAllocation;
   previous: ResidentPlanPortfolio | undefined;
-  observeAlternatives?: (
-    alternatives: readonly {
-      project: CorpScoreProjectSignal;
-      cut: CorpScoreSelectionReason | null;
-    }[],
-  ) => void;
+  observeAlternatives?: (alternatives: readonly ScoreAlternative[]) => void;
 }): {
   requiredScoreCreditFloor: number;
   scoreProjects: CorpScoreProjectSignal[];
@@ -410,8 +406,17 @@ export function reconcileCorpScoreProjects({
         sites.preparedConversions.has(project.agendaInstanceId)
       ),
   );
-  const concreteScoreProjectsBeforeOpeningRush =
-    uniqueScoreProjects(siteProjects);
+  const origins = observeAlternatives
+    ? trackScoreOrigins(
+        discoveredScoreProjects,
+        assetPreservation.dominatedProjectIds,
+        proposedScoreProjects,
+      )
+    : undefined;
+  const concreteScoreProjectsBeforeOpeningRush = uniqueScoreProjects(
+    siteProjects,
+    origins?.merge,
+  );
   const concreteScoreProjects = concreteScoreProjectsBeforeOpeningRush.map(
     (project) => {
       if (
@@ -650,42 +655,15 @@ export function reconcileCorpScoreProjects({
         corpScoreProtectionIsSatisfied(input, p),
     );
   });
-  if (observeAlternatives) {
-    // The funding pass maps the non-dominated observations in discovery
-    // order. Project ID alone cannot distinguish multiple routes here.
-    let next = 0;
+  if (origins && observeAlternatives)
     observeAlternatives(
-      discoveredScoreProjects.map((original) => {
-        if (assetPreservation.dominatedProjectIds.has(original.projectId))
-          return { project: original, cut: "preserve_asset" };
-        const project = proposedScoreProjects[next++]!;
-        if (!siteProjects.includes(project))
-          return {
-            project,
-            cut:
-              project.routeAssessment === "corp_uncontested_decoy_bluff"
-                ? "better_window"
-                : project.phase === "convert_agenda"
-                  ? "prepared_conversion"
-                  : "prepared_install",
-          };
-        if (
-          !concreteScoreProjectsBeforeOpeningRush.includes(project) &&
-          siteProjects.some(
-            (other) =>
-              other !== project && other.projectId === project.projectId,
-          )
-        )
-          return { project, cut: "same_project" };
-        return {
-          project,
-          cut: scoreProjects.some((p) => p.projectId === project.projectId)
-            ? null
-            : "reserve_bank_slot",
-        };
-      }),
+      origins.finish(
+        siteProjects,
+        concreteScoreProjectsBeforeOpeningRush,
+        preparedProjects,
+        scoreProjects,
+      ),
     );
-  }
   scoreProjects.push(
     ...corpSafekeepingProjectsWithoutAdvance(
       input,

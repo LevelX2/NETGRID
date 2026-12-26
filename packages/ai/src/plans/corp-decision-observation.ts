@@ -17,6 +17,7 @@ export type CorpOwnerObservation = {
   reason: string;
   action: string | null;
   subject: string;
+  scoreOrigin?: number;
   site?: string;
   retained: boolean;
   assessment?: {

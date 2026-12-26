@@ -1760,7 +1760,6 @@ describe("same ICE for a central and a scoring remote", () => {
     const domain: Parameters<typeof inspectIceCompetition>[0] = {
       sites: { gate: "opening" },
       discovered: [],
-      scoreCuts: [],
       band: {
         kind: "generic",
         priority: "P4",
