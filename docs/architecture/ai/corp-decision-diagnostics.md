@@ -231,6 +231,25 @@ und die [Gegenproben](../../../scripts/lib/corp-decision-control.test.mts)
 prüfen positive Kosten trotz wachsender Kasse sowie absichtlich veränderte
 Befehle und Bindungen.
 
+Für eine freie Kontrollprobe vorab Startkennung, Deckstände, Seeds,
+Regeln, Schwierigkeitsstufen und Aktionsgrenze festhalten. Je Stellung
+mit `--standard` und `--maestro` dieselbe Startdatei verwenden. Das Feld
+`matchId` im privaten Bericht nennt die tatsächlich verwendete Kennung.
+Der Simulator kann sie zum Schutz des Seeds von der Startkennung trennen.
+`termination = game_result` und beide bestätigten Replays sind für eine
+abgeschlossene Probe nötig. Endet ein Lauf an der Aktionsgrenze, ist nur
+der aufgezeichnete Teil geprüft. `audit.steps` grenzt den gemeinsamen
+Anfang verschiedener Varianten ein. Nach einem unterschiedlichen
+Prüfwert zuerst die Befehle und Bindungen vergleichen.
+
+Bei zwei freien Entwicklungsstarts erreichte die Handprüfung nie das
+Angebot einer Agendasuche. Auch die eigenständige ICE-Zielwahl trat
+dort nicht auf. Die [positiven Fälle der Agendasuche](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
+und der [ICE-Zielwahl](../../../scripts/lib/corp-decision-control.test.mts)
+deshalb bei Änderungen der Berichtswege gezielt prüfen. Ein früher
+Einwand wegen einer Agenda in HQ allein belegt noch keine verpasste
+Suchgelegenheit.
+
 Das Skript schreibt `Bericht.md` und `Entscheidungen.json` unter einem
 neuen lokalen Verzeichnis in `docs/Berichte/`. Die Daten enthalten
 private Corp-Informationen. Sie bleiben außerhalb von Spieleransichten,
