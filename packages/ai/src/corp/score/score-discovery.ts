@@ -5,10 +5,11 @@ import {
 } from "../../corp-deck-playbook";
 import { needsVacantScoreFort } from "../defense/financed-score-ice";
 import { uniqueScoreProjects } from "./score-project-reduction";
+import { corpScoreProtectionIsSatisfied } from "./score-protection-needs";
 import {
-  corpScoreProjectHasCurrentProtectionRequote,
-  corpScoreProtectionIsSatisfied,
-} from "./score-protection-needs";
+  isFundedSameTurnInstall,
+  readCorpScoreSites,
+} from "./score-site-facts";
 import { corpScoringProtectionAssessment } from "../defense/agenda-install-risk-projection";
 import { corpLessExposedEmergencyAgendaDominates } from "./score-flood-exposure";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -49,7 +50,6 @@ import {
   corpWinningScoreSiblingDominates,
 } from "./score-terminal-route-dominance";
 import {
-  corpRemoteHasEngineQuotedReusableScoreFriction,
   corpResidentScoreDefenseBinding,
   corpResidentScoreProjectIdentities,
 } from "./corp-score-defense-continuity";
@@ -329,32 +329,11 @@ export function reconcileCorpScoreProjects({
       }
       return funded;
     });
-  const requiresReprotection = (project: CorpScoreProjectSignal) =>
-    project.serverId !== undefined &&
-    recentlyCompromisedRemoteIds.has(project.serverId) &&
-    !corpScoreProjectHasCurrentProtectionRequote(input, project);
-  const preparedSites = proposedScoreProjects.filter(
-    (project) =>
-      project.phase === "install_agenda" &&
-      project.serverId !== undefined &&
-      project.serverId !== "new_remote" &&
-      !requiresReprotection(project) &&
-      project.agendaInstanceId !== undefined,
-  );
-  const agendaInstancesWithPreparedRemote = new Set(
-    preparedSites.map((project) => project.agendaInstanceId!),
-  );
-  // A quoted layer already provides staging. A new fort for that agenda
-  // needs an executable install or productive protection, not more staging.
-  const agendasWithReusableIce = new Set(
-    preparedSites
-      .filter((project) =>
-        corpRemoteHasEngineQuotedReusableScoreFriction(
-          input,
-          project.serverId!,
-        ),
-      )
-      .map((project) => project.agendaInstanceId!),
+  const sites = readCorpScoreSites(
+    input,
+    proposedScoreProjects,
+    recentlyCompromisedRemoteIds,
+    new Set(hqAgendas.map((card) => card.instanceId)),
   );
   // A resident project can keep its ID when its target changes. Only the
   // exact proposal with a current step or funded preparation can displace
@@ -365,15 +344,15 @@ export function reconcileCorpScoreProjects({
         project.phase === "install_agenda" &&
         project.serverId !== undefined &&
         project.agendaInstanceId !== undefined &&
-        (project.serverId === "new_remote" || !requiresReprotection(project)) &&
-        agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
+        (project.serverId === "new_remote" || !sites.needsRequote.has(project)) &&
+        sites.preparedAgendas.has(project.agendaInstanceId) &&
         (corpPreparedScoreProjectHasExecutableCurrentStep(
           input,
           candidates,
           project,
           centralDefenseAllocation,
           project.serverId !== "new_remote" ||
-            !agendasWithReusableIce.has(project.agendaInstanceId),
+            !sites.agendasWithReusableIce.has(project.agendaInstanceId),
         ) ||
           corpPreparedScoreProjectHasImmediateFundingSupport(
             input,
@@ -383,44 +362,19 @@ export function reconcileCorpScoreProjects({
     ),
   );
   const agendaInstancesWithActionablePreparedRemote = new Set(
-    preparedSites
+    sites.preparedInstalls
       .filter((project) => actionableSites.has(project))
       .map((project) => project.agendaInstanceId!),
   );
-  const hqAgendaIds = new Set(hqAgendas.map((card) => card.instanceId));
-  const agendaInstancesWithPreparedConversion = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "convert_agenda" &&
-          project.sameTurnCloseout &&
-          project.feasible &&
-          project.serverId !== undefined &&
-          project.serverId !== "new_remote" &&
-          !requiresReprotection(project) &&
-          project.agendaInstanceId !== undefined &&
-          hqAgendaIds.has(project.agendaInstanceId),
-      )
-      .map((project) => project.agendaInstanceId!),
-  );
-  const isFundedSameTurnInstall = (project: CorpScoreProjectSignal) =>
-    project.phase === "install_agenda" &&
-    project.feasible &&
-    project.sameTurnCloseout &&
-    project.sameTurnConversionProof === "engine_quoted_path";
-  const preparedSameTurnInstalls = proposedScoreProjects.filter(
-    (project) =>
-      isFundedSameTurnInstall(project) &&
-      project.serverId !== undefined &&
-      project.serverId !== "new_remote" &&
-      !requiresReprotection(project),
+  const preparedSameTurnInstalls = sites.preparedInstalls.filter(
+    isFundedSameTurnInstall,
   );
   const hasBetterWindow = proposedScoreProjects.some(
     (p) =>
       p.feasible &&
       p.routeAssessment !== "corp_uncontested_decoy_bluff" &&
       (p.sameTurnCloseout ||
-        (p.phase === "install_agenda" && !requiresReprotection(p))),
+        (p.phase === "install_agenda" && !sites.needsRequote.has(p))),
   );
   const siteProjects = proposedScoreProjects.filter(
     (project) =>
@@ -442,7 +396,7 @@ export function reconcileCorpScoreProjects({
           )) &&
         (residentScoreDefenseBinding?.agendaInstanceId ===
           project.agendaInstanceId ||
-          (agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
+          (sites.preparedAgendas.has(project.agendaInstanceId) &&
             (agendaInstancesWithActionablePreparedRemote.has(
               project.agendaInstanceId,
             ) ||
@@ -453,7 +407,7 @@ export function reconcileCorpScoreProjects({
         project.serverId === "new_remote" &&
         !assetPreservation.preservingProjectIds.has(project.projectId) &&
         project.agendaInstanceId !== undefined &&
-        agendaInstancesWithPreparedConversion.has(project.agendaInstanceId)
+        sites.preparedConversions.has(project.agendaInstanceId)
       ),
   );
   const concreteScoreProjectsBeforeOpeningRush =
