@@ -63,7 +63,17 @@ internal static class UpdateVerification
         return $"NETGRID_VERIFICATION_ERROR stage={stage} code={code} cleanup={(cleanupFailed ? "failed" : "ok")}";
     }
 
-    public static async Task<string?> ReadFailureAsync(TextReader reader, CancellationToken cancellationToken)
+    internal sealed record Failure(string Stage, string Cause, string Cleanup)
+    {
+        public string Diagnostic => $"installation_gate_verification_{Stage}_{Cause}_cleanup_{Cleanup}";
+
+        // Start can itself report a failed child stop. Only an ordinary
+        // startup failure with successful cleanup is safe for rollback.
+        public bool CleanStartFailure => Stage == "start" && Cleanup == "ok" &&
+            Cause is "invalid_state" or "io" or "access_denied" or "timeout";
+    }
+
+    public static async Task<Failure?> ReadFailureAsync(TextReader reader, CancellationToken cancellationToken)
     {
         const int limit = 256;
         var retained = new StringBuilder(limit);
@@ -83,6 +93,6 @@ internal static class UpdateVerification
             @"\ANETGRID_VERIFICATION_ERROR stage=(permit|load|start|stop|recheck|cleanup) code=(server_timeout|server_failed|web_failed|timeout|access_denied|io|invalid_state|unexpected) cleanup=(ok|failed)\r?\n\z",
             RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
         if (!parsed.Success) throw new InvalidOperationException("installation_gate_verification_diagnostic_invalid");
-        return $"installation_gate_verification_{parsed.Groups[1].Value}_{parsed.Groups[2].Value}_cleanup_{parsed.Groups[3].Value}";
+        return new Failure(parsed.Groups[1].Value, parsed.Groups[2].Value, parsed.Groups[3].Value);
     }
 }

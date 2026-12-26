@@ -140,7 +140,7 @@ internal static class UpdateTransaction
             }
             throw new InvalidOperationException($"updater_install_failed:{installCode}");
         }
-        if (VerifyInstalled(options))
+        if (VerifyInstalled(options, reportUpgradeStartFailure: code => WriteLog(logPath, code)))
         {
             RequireProductAbsent(options.ProgramRoot);
             backup.AssertProtectedFilesUnchanged();
@@ -177,7 +177,8 @@ internal static class UpdateTransaction
         return 2;
     }
 
-    private static bool VerifyInstalled(UpdateRequest options) => UpdateVerifier.RunAsync(options.ProgramRoot, options.EnvironmentFile, options.Lease).GetAwaiter().GetResult();
+    private static bool VerifyInstalled(UpdateRequest options, Action<string>? reportUpgradeStartFailure = null) =>
+        UpdateVerifier.RunAsync(options.ProgramRoot, options.EnvironmentFile, options.Lease, reportUpgradeStartFailure).GetAwaiter().GetResult();
 
     private static bool RestartIfHealthy(UpdateRequest options, UpdateSession session, UpdateDataSnapshot backup, string dataRoot, string previousHash, string logPath)
     {
