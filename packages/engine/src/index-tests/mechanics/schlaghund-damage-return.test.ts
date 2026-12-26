@@ -9,7 +9,13 @@ import {
   validateGameState,
 } from "../../index";
 import { schlaghundHit } from "../../test-fixtures/schlaghund-damage";
-import { applyChoice } from "../../test-fixtures/mechanic-smoke-fixtures";
+import { installRunnerHardwareForTest } from "../../test-fixtures/mechanic-smoke-fixtures";
+import { setGripCount } from "../../test-fixtures/first-damage-reward-fixture";
+import {
+  apply,
+  applyChoice,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
+import { addRezzedCorpRootForTest } from "../../test-fixtures/index-test-helpers";
 
 function replay(initial: GameState, end: GameState) {
   expect(validateGameState(initial).errors).toEqual([]);
@@ -120,6 +126,162 @@ it("resolves only the rolled hit and does not roll again after prevention", () =
   expect(end.runner.grip).toHaveLength(1);
   expect(end.randomCounter - initial.randomCounter).toBe(10);
   checkTrash(initial, end, id);
+});
+
+it.each([
+  { boost: false, defend: true },
+  { boost: true, defend: true },
+  { boost: false, defend: false },
+  { boost: true, defend: false },
+])(
+  "offers a lifesaving marker after Cybertech (boost $boost, defend $defend)",
+  ({ boost, defend }) => {
+    const grip = boost ? 10 : 9;
+    const { initial, id } = schlaghundHit({
+      grip,
+      replacement: false,
+      fridge: true,
+    });
+    const fridge = initial.runner.rig.hardware.find(
+      (card) => initial.cardInstances[card]!.definitionId === 333,
+    )!;
+    initial.cardInstances[fridge]!.counters = { ablative: 1 };
+    const tank = addRezzedCorpRootForTest(initial, 113, "r2", "think_tank");
+    initial.cardInstances[tank]!.advancementCounters = 2;
+    const opened = apply(
+      initial,
+      "corp",
+      (a) => a.payload?.v1921AssetAbility === "schlaghund_tag_damage",
+    );
+    expect(opened.pendingChoice?.side).toBe("corp");
+    const waiting = applyChoice(
+      opened,
+      "corp",
+      boost ? `cybertech_meat_damage_boost_${tank}` : "pass",
+    );
+    expect(waiting.pendingChoice?.side).toBe("runner");
+    expect(waiting.imminentEvent!.payload.amount).toBe(grip + 1);
+    expect(waiting.randomDrawRecords).toEqual(opened.randomDrawRecords);
+    expect(waiting.corp.archives).not.toContain(id);
+    expect(validateGameState(waiting).errors).toEqual([]);
+    const marker = waiting.pendingChoice!.options.find((o) => o.id !== "pass")!;
+    const end = applyChoice(waiting, "runner", defend ? marker.id : "pass");
+    expect(end.cardInstances[tank]!.advancementCounters).toBe(boost ? 1 : 2);
+    expect(end.runner.grip).toHaveLength(0);
+    expect(end.cardInstances[fridge]!.counters?.ablative ?? 0).toBe(
+      defend ? 0 : 1,
+    );
+    expect(end.randomCounter - initial.randomCounter).toBe(grip + 1);
+    expect(end.executionStack).toBeUndefined();
+    if (defend) {
+      expect(end.winner).toBeNull();
+      checkTrash(initial, end, id);
+    } else {
+      expect(end.winner).toBe("corp");
+      expect(end.gameEndReason).toBe("flatline");
+      expect(end.corp.archives).not.toContain(id);
+      replay(initial, end);
+    }
+    replay(waiting, end);
+  },
+);
+
+it.each([false, true])(
+  "charges Full Body Conversion once before repeatable prevention (boost %s)",
+  (boost) => {
+    const { initial, id } = schlaghundHit({
+      grip: 10,
+      fridge: true,
+      replacement: false,
+      extraRunnerCards: [339],
+    });
+    installRunnerHardwareForTest(initial, 339);
+    const fridge = initial.runner.rig.hardware.find(
+      (card) => initial.cardInstances[card]!.definitionId === 333,
+    )!;
+    initial.cardInstances[fridge]!.counters = { ablative: 2 };
+    const tank = addRezzedCorpRootForTest(initial, 113, "r2", "think_tank");
+    initial.cardInstances[tank]!.advancementCounters = 2;
+    const hit = apply(
+      initial,
+      "corp",
+      (a) => a.payload?.v1921AssetAbility === "schlaghund_tag_damage",
+    );
+    const price = applyChoice(
+      hit,
+      "corp",
+      boost ? `cybertech_meat_damage_boost_${tank}` : "pass",
+    );
+    const paid = applyChoice(price, "corp", "damage_prevention_bypass_pay_3");
+    expect(paid.corp.credits).toBe(price.corp.credits - 3);
+    const marker = paid.pendingChoice!.options.find((o) => o.id !== "pass")!;
+    const partial = applyChoice(paid, "runner", marker.id);
+    expect(partial.imminentEvent!.payload.amount).toBe(2);
+    expect(partial.pendingChoice?.side).toBe("runner");
+    const end = applyChoice(partial, "runner", "pass");
+    expect(end.runner.grip).toHaveLength(initial.runner.grip.length - 2);
+    expect(end.corp.credits).toBe(paid.corp.credits);
+    expect(end.cardInstances[tank]!.advancementCounters).toBe(boost ? 1 : 2);
+    checkTrash(initial, end, id);
+  },
+);
+
+it.each([false, true])(
+  "holds the first empty prevention after the boost decision (%s)",
+  (boost) => {
+    const { initial, id } = schlaghundHit({ grip: 11, replacement: false });
+    initial.reinforcedWindowHold = { runner: true };
+    const tank = addRezzedCorpRootForTest(initial, 113, "r2", "think_tank");
+    initial.cardInstances[tank]!.advancementCounters = 1;
+    const hit = apply(
+      initial,
+      "corp",
+      (a) => a.payload?.v1921AssetAbility === "schlaghund_tag_damage",
+    );
+    const price = applyChoice(hit, "runner", "pass");
+    const waiting = applyChoice(
+      price,
+      "corp",
+      boost ? `cybertech_meat_damage_boost_${tank}` : "pass",
+    );
+    expect(waiting.pendingChoice?.source).toBe(
+      "v120.event_modification.prevent",
+    );
+    expect(waiting.pendingChoice?.options.map((o) => o.id)).toEqual(["pass"]);
+    const end = applyChoice(waiting, "runner", "pass");
+    expect(end.runner.grip).toHaveLength(boost ? 0 : 1);
+    checkTrash(initial, end, id);
+  },
+);
+
+it("does not prevent the paid remainder a second time when the Corp has no credits left", () => {
+  const { initial, id } = schlaghundHit({
+    grip: 1,
+    fridge: true,
+    replacement: false,
+    extraRunnerCards: [339],
+  });
+  installRunnerHardwareForTest(initial, 339);
+  setGripCount(initial, 1);
+  initial.corp.credits = 3;
+  const fridge = initial.runner.rig.hardware.find(
+    (card) => initial.cardInstances[card]!.definitionId === 333,
+  )!;
+  initial.cardInstances[fridge]!.counters = { ablative: 1 };
+  const hit = apply(
+    initial,
+    "corp",
+    (a) => a.payload?.v1921AssetAbility === "schlaghund_tag_damage",
+  );
+  const paid = applyChoice(hit, "corp", "damage_prevention_bypass_pay_3");
+  const marker = paid.pendingChoice!.options.find((o) => o.id !== "pass")!;
+  const end = applyChoice(paid, "runner", marker.id);
+  expect(end.winner).toBe("corp");
+  expect(end.gameEndReason).toBe("flatline");
+  expect(end.corp.credits).toBe(0);
+  expect(end.corp.archives).not.toContain(id);
+  expect(end.executionStack).toBeUndefined();
+  replay(initial, end);
 });
 
 it("keeps the original source after a missed roll", () => {

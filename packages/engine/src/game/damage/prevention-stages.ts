@@ -6,7 +6,7 @@ import type {
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { CARD_IMPLEMENTATIONS } from "../../card-implementations/registry";
-import { holdsEmptyWindows } from "../window-hold";
+import { hasFacedownRunnerResource, holdsEmptyWindows } from "../window-hold";
 import { damageTypePayload, numberPayload } from "./damage-runtime-context";
 
 // Look up the public rules once. A concealed installation can be any such
@@ -21,12 +21,7 @@ const damage = hiddenResources.flatMap(
 const tags = hiddenResources.flatMap((card) => card.tagPreventionSources ?? []);
 
 function protectedPriorities(state: GameState, event: ImminentEvent) {
-  if (
-    !state.runner.rig.resources.some(
-      (id) => state.cardInstances[id]?.faceup === false,
-    )
-  )
-    return [];
+  if (!hasFacedownRunnerResource(state)) return [];
   const order = new Set<number>();
   if (
     event.eventType === "damage" &&
@@ -79,12 +74,29 @@ function afterStage(previous: EventModificationWindow) {
   return remaining;
 }
 
+export type ModificationStage =
+  | "opening"
+  | "recalculated"
+  | EventModificationWindow
+  | { repeatFrom: EventModificationCandidate };
+
 export function modificationWindow(
   state: GameState,
   event: ImminentEvent,
   sorted: EventModificationCandidate[],
-  stage: "opening" | "recalculated" | EventModificationWindow,
+  stage: ModificationStage,
 ): EventModificationWindow | undefined {
+  // Spending one marker can leave others usable at this same stage.
+  // Do not reopen an earlier Corp payment or an earlier protected pass.
+  if (typeof stage !== "string" && "repeatFrom" in stage) {
+    const from = stage.repeatFrom;
+    sorted = sorted.filter(
+      (c) =>
+        c.priority > from.priority ||
+        (c.priority === from.priority &&
+          c.controller.localeCompare(from.controller) >= 0),
+    );
+  }
   const hold =
     holdsEmptyWindows(state, "runner") &&
     event.affectedSide === "runner" &&
@@ -101,7 +113,11 @@ export function modificationWindow(
       ? []
       : typeof stage === "string"
         ? protectedPriorities(state, event)
-        : afterStage(stage);
+        : "repeatFrom" in stage
+          ? protectedPriorities(state, event).filter(
+              (p) => p >= stage.repeatFrom.priority,
+            )
+          : afterStage(stage);
   if (!first && !priorities.length && stage !== "opening") return;
   const sequence = {
     candidates: sorted,

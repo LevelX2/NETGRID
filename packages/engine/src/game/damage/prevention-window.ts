@@ -1,5 +1,5 @@
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
-import { awaitingRunnerPass, modificationWindow } from "./prevention-stages";
+import { awaitingRunnerPass, modificationWindow, type ModificationStage } from "./prevention-stages";
 import { RUNNER_STACK_RECALL_TRASH } from "../state/runner-stack-recall";
 import type {
   CardInstanceId,
@@ -44,7 +44,7 @@ import {
   applyRuntimeTrashPreventionCost,
   applyAutomaticDamagePrevention,
   collectEventModificationCandidates,
-  collectRuntimeDamagePreventionCandidates,
+  collectDamagePreventionCandidates,
   damagePreventionSourceForEventCandidate,
   damagePreventionConnectionChoiceMetadata,
   revalidateDamagePreventionCandidateSource,
@@ -127,14 +127,16 @@ function damagePreventionPublicContext(
   state: GameState,
   event: ImminentEvent,
   window: EventModificationWindow,
+  phase: "opening" | "answer",
 ): Record<string, unknown> {
   if (event.eventType !== "damage" || window.kind !== "prevent") return {};
+  const sources = phase === "answer" ? eventModificationStageCandidates(window) : window.candidates;
   return {
     damageType: damageTypePayload(event),
     originalAmount: numberPayload(event, "amount"),
     damagePreventionSourceDefinitionIds: [
       ...new Set(
-        window.candidates
+        sources
           .filter(
             (c) =>
               c.sourceRef.kind === "card" &&
@@ -215,7 +217,7 @@ export function openEventModificationWindow(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...eventModificationPublicContext(state, event),
-    ...damagePreventionPublicContext(state, event, window),
+    ...damagePreventionPublicContext(state, event, window, "opening"),
     ...(tagShield
       ? {
           tagShieldWindowDefinitionId: tagShield.sourceRef.definitionId!,
@@ -589,7 +591,7 @@ export function resolveEventModificationChoice(
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
     ...eventModificationPublicContext(state, event),
-    ...damagePreventionPublicContext(state, event, window),
+    ...damagePreventionPublicContext(state, event, window, "answer"),
     eventModificationWindowId: window.windowId,
     eventModificationKind: window.kind,
     imminentEventId: event.eventId,
@@ -1341,9 +1343,10 @@ export function resolveEventModificationChoice(
     continueEventModificationWindow(
       state,
       finalEvent,
-      collectFreshDamagePreventionCandidates(state, finalEvent),
+      collectDamagePreventionCandidates(state, finalEvent),
       legalAction,
       legalAction.payload,
+      { repeatFrom: candidate },
     )
   )
     return;
@@ -1358,28 +1361,19 @@ function finishBoostWithAutomaticPrevention(
   event: ImminentEvent,
   action: LegalAction,
 ): boolean {
-  const original = numberPayload(event, "amount");
   applyAutomaticDamagePrevention(state, event, action);
   return (
-    numberPayload(event, "amount") !== original &&
+    numberPayload(event, "amount") > 0 &&
+    event.payload.cannotBePrevented !== true &&
     continueEventModificationWindow(
       state,
       event,
-      collectRuntimeDamagePreventionCandidates(state, event),
+      collectDamagePreventionCandidates(state, event),
       action,
       action.payload ?? {},
+      "opening",
     )
   );
-}
-
-function collectFreshDamagePreventionCandidates(
-  state: GameState,
-  event: ImminentEvent,
-): EventModificationCandidate[] {
-  // Every later prevention stage is derived from the mutated authoritative
-  // state. Combining fresh runtime candidates with the previous window's
-  // remainder can duplicate a still-valid lower-priority source.
-  return collectEventModificationCandidates(state, event);
 }
 
 function selectedPreventAmountSelection(
@@ -1477,7 +1471,7 @@ export function continueEventModificationWindow(
   candidates: EventModificationCandidate[],
   legalAction: LegalAction,
   payload: LegalAction["payload"],
-  completedStage?: EventModificationWindow,
+  stage: ModificationStage = "recalculated",
 ): boolean {
   const sorted = candidates
     .filter((candidate) => candidate.eventId === event.eventId)
@@ -1488,9 +1482,7 @@ export function continueEventModificationWindow(
     .sort(compareEventModificationCandidate);
   if (hasEventModificationConflict(sorted))
     throw new Error("Event-Modification-Konflikt blockiert.");
-  const window = modificationWindow(
-    state, event, sorted, completedStage ?? "recalculated",
-  );
+  const window = modificationWindow(state, event, sorted, stage);
   if (!window) return false;
   state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
