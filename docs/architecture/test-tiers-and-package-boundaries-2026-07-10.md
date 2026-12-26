@@ -240,11 +240,16 @@ verwenden. Vitest trennt drei Gruppen.
 - `isolated` startet für jede Datei einen eigenen Worker. Dazu gehören native
   Tests, Bildtests, Web-API-Tests unter `app/api/`, bekannte Dateien ab zehn
   Sekunden und Tests mit Änderungen an Prozesszustand, Uhr oder Instanzen.
+  Wer Engine-Hosts oder die Runtime neu konfiguriert, braucht ebenfalls einen
+  eigenen Worker. Eine Host-Komposition kann mehrere Funktionen ersetzen,
+  etwa für legale Aktionen und die Zufallsauswahl von Geboten.
 - `source` verwendet je Datei einen eigenen Worker mit Originalquellen.
   Das gilt für erkannte Modul-Mocks und Spies auf Paketmodule, auch in
   importierten Testhilfen, und für die Prüfung des Engine-Einstiegspunkts.
   Hier müssen die ursprünglichen Modulgrenzen und die Reihenfolge der
-  Initialisierung erhalten bleiben.
+  Initialisierung erhalten bleiben. Der statische Import des Engine-Einstiegs
+  läuft beim Laden der Testdatei. Ein Initialisierungsfehler lässt bereits
+  diese Phase scheitern.
 
 Für `isolated` und `shared` [bündelt esbuild](../../scripts/lib/ci-package-bundle.mjs)
 die Paketabhängigkeiten beim ersten Bedarf einmal pro Vitest-Aufruf im Speicher.

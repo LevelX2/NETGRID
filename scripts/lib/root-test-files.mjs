@@ -42,7 +42,12 @@ function read(file, cache) {
               code,
             ))),
       dependencies,
+      // Configuring an Engine host replaces module-level delegates. A
+      // composition can install several delegates even if a test restores one.
       processState:
+        /\b(?:configure[A-Z]\w*(?:Host(?:Composition)?|RuntimeBootstrap)|initializeRuntimeComposition|initializeStateRuntimeBootstrap|installRuntimePortBindings|resetDamageCoreHostForTests)\b/.test(
+          code,
+        ) ||
         /\b(?:globalThis|process\.(?:env|on|chdir)|setSystemTime|useFakeTimers|mock\.module)\b/.test(
           code,
         ),
