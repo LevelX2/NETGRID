@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-06 läuft.** Teil 1 ist abgenommen. Jetzt ordnen wir die wartenden Abläufe der Engine ein. Die Auszahlung bleibt bis LION-08 offen.
+**LION-07 läuft.** Der gemeinsame Rückweg wird als typisierter, serialisierbarer Stapel festgelegt. Die Auszahlung bleibt bis LION-08 offen.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -70,8 +70,8 @@ werden gesondert behandelt.
 | LION-03 | Spielerzugriffe und Regelabfragen kapseln | 02 | Erledigt | 26.12.2026 · [Zugriffe und Vergleiche](project-lion-spielerwege.md#ergebnis-der-kapselung-in-lion-03) ab `ecb80b0778`. Gebührenbeleg und Vorschau nach unabhängiger Prüfung korrigiert, Nachreview ohne Befund. 85 Engine-Fälle, Programmtausch, 23 KI-Fälle, 6 Maestro-Prüfungen, beide Simulationswege, Worker und Matchdienst grün. Typprüfungen in vier Paketen sowie Paket- und KI-Grenzen bestanden. |
 | LION-04 | Anzeige, menschliche Bedienung und Transport trennen | 02 | Erledigt | 26.12.2026 · [Anzeige und Bedienung](#lion-04--anzeige-und-eingabe-im-webclient-trennen) ab `bd0c058e82`. Sitzungsbindung, alte Markierungen und reine Anzeigeoptionen nach Review abgesichert. Nachprüfung freigegeben. Gezielte Web-, Render- und sechs Servertests sowie beide Typprüfungen grün. |
 | LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | Erledigt | 26.12.2026 · [Abnahme](#lion-05--kapselung-abnehmen) ab `e0c2c34929`. Neun Vergleiche, 24 Engine- und drei Serverfälle sowie Typprüfung des Vergleichs bestanden. Eigene KI-Auswahl, Kartendaten und öffentliche Resultate nach Review verschärft, Nachprüfung freigegeben. |
-| LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | In Arbeit | Bestandsliste mit Zuordnung und Migrationsreihenfolge |
-| LION-07 | Stapelmodell und Übergänge festlegen | 06 | Offen | Typen, Lebensdauer, Reihenfolge und Abbruchregeln |
+| LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | Erledigt | 26.12.2026 · [Bestandsaufnahme](project-lion-ablaeufe.md) auf `7a3c5a6d94`. Namen gegen beide Zustandstypen geprüft. Review zu Vorauszahlung, verzögertem Erfolg, Trace, Reserve, Tags, Fälligkeit, Hardware und Lizenzen am Code eingearbeitet. |
+| LION-07 | Stapelmodell und Übergänge festlegen | 06 | In Arbeit | Typen, Lebensdauer, Reihenfolge und Abbruchregeln |
 | LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | Offen | Alle fünf Fälle mit einmaliger Auszahlung zum richtigen Zeitpunkt, gültigem Endzustand und Replay |
 | LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | Offen | Rückkehrstellen, Kosten und Entscheidung über weitere Umstellungen |
 | LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | Offen | Begründete Begrenzung oder je Mechanik ein eigener Nachweis |
@@ -455,6 +455,13 @@ festhalten. Das Ergebnis begründet für jeden Vorgang eine der Zuordnungen.
 | Mehrere Karten werden in vorgegebener Reihenfolge abgearbeitet | Geordnete Liste, etwa die [Zugriffsfolge](access-runtime-architecture.md) |
 | Ein Run oder Zug wechselt regelgebunden zwischen Phasen | [Run](run-runtime-architecture.md) oder [Zug](turn-runtime-architecture.md) als Zustandsautomat |
 | Ein Effekt gilt bis zu einem späteren Zeitpunkt oder dauerhaft | Fachlicher Spielzustand mit eigener Gültigkeitsdauer |
+
+**Ergebnis.** Die [Einordnung](project-lion-ablaeufe.md) deckt alle 50 Namen
+genau einmal ab. 21 reine Listen, neun Phasen und ein Zähler bleiben als
+solche sinnvoll. Zwölf Felder halten eine Rückkehr und sieben kombinieren
+sie mit einer Liste oder Phase. Das sind 19 mögliche Rückwege, einschließlich
+der drei Felder für die Piloten. Ergänzend sind die vier `pending…`-Felder
+des Runs, die Serverliste einer Run-Folge und weitere Wartezustände erfasst.
 
 ### LION-07 – Gemeinsame Stapeloperationen festlegen
 
