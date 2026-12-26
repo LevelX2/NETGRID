@@ -1,6 +1,6 @@
 # Aktionspersistenz in SQLite
 
-Stand: 2026-12-12
+Stand: 2026-12-26
 Status: aktueller Implementierungsvertrag
 
 ## Zuständigkeit und Ladepfad
@@ -158,6 +158,23 @@ Leseweg mit `stored_match_invalid` ab.
   dürfen keine zusätzlichen verdeckten Kartendaten enthalten.
 - Reopen bewahrt Replay, StateHash und Idempotenz. Tests verwenden isolierte
   Datenbanken, niemals die aktive Runtime-Datenbank.
+
+## Unterbrochene Aktionen
+
+Der private [Ausführungsstapel](../engine/execution-stack.md) gehört zum
+Kernzustand und zu jeder betroffenen Momentaufnahme vor einer Aktion.
+Bei einer Wiederverbindung erhalten beide Seiten ihre aktuellen Angebote.
+Reihenfolge, Tiefe und Inhalt des Stapels bleiben intern. Ein zulässiges
+Undo stellt den damaligen Stand einschließlich der offenen Frage und der
+bereits ausgeführten Zufallsziehungen wieder her. Die Sperre nach verdeckter
+Information gilt unverändert. Eine andere Antwort nach Undo kann dadurch
+die weitere Auflösung ändern, ohne frühere Ziehungen zu wiederholen.
+
+Der [SQLite-Vergleich](../../../tests/project-lion/stack-persistence.test.ts)
+öffnet laufende Partien nach Unterbrechungen erneut. Er vergleicht die
+Zustandshashes, Zufallsbelege, Ereignisse und Sichten beider Seiten
+innerhalb desselben Engine-Stands. Es gibt keine Konvertierung für ältere
+Fortsetzungsfelder.
 
 ## Nachweis
 

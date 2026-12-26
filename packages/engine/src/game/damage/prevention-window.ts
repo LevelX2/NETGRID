@@ -1,4 +1,5 @@
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
+import { awaitingRunnerPass, modificationWindow } from "./prevention-stages";
 import { RUNNER_STACK_RECALL_TRASH } from "../state/runner-stack-recall";
 import type {
   CardInstanceId,
@@ -25,7 +26,6 @@ import {
   damageTypePayload,
   definitionFor,
   hasEventModificationConflict,
-  mustArrayValue,
   numberPayload,
   spendCorpAgendaPointCost,
   spendCredits,
@@ -189,32 +189,14 @@ export function openEventModificationWindow(
     };
     return false;
   }
-  const protectedPass =
-    holdsEmptyWindows(state, "runner") &&
-    event.affectedSide === "runner" &&
-    numberPayload(event, "amount") > 0 &&
-    (event.eventType === "damage" ||
-      event.eventType === "add_tag" ||
-      event.eventType === "runner_installed_trash");
-  if (candidates.length === 0 && !protectedPass) return false;
   // Die sortierte Kandidatenfolge ist zugleich die persistierte Fensterfolge;
   // spätere Choices dürfen sie nicht aus Registry-Iteration neu ableiten.
   const sorted = candidates.slice().sort(compareEventModificationCandidate);
   if (hasEventModificationConflict(sorted))
     throw new Error("Event-Modification-Konflikt blockiert.");
-  const candidate = sorted[0];
-  const windowId = state.stateVersion + 1;
-  const window: EventModificationWindow = {
-    windowId,
-    eventId: event.eventId,
-    eventType: event.eventType,
-    kind: candidate?.kind ?? (event.eventType === "add_tag" ? "avoid" : "prevent"),
-    side: candidate?.controller ?? "runner",
-    candidates: sorted,
-    createdAtStateVersion: windowId,
-    optional: candidate?.optional ?? true,
-  };
-  state.imminentEvent = { ...event, modificationWindowId: windowId };
+  const window = modificationWindow(state, event, sorted, "opening");
+  if (!window) return false;
+  state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
   state.pendingChoice = eventModificationChoice(
     state,
@@ -256,11 +238,18 @@ export function openEventModificationWindow(
     ...(event.eventType === "add_tag"
       ? { imminentTagAmount: numberPayload(event, "amount") }
       : {}),
-    ...(holdsEmptyWindows(state, window.side)
-      ? {}
-      : {
-          candidateCount: window.candidates.length,
-        }),
+    // Later stages can use hidden Runner resources. Only count the cards
+    // already visible at the Corp's own decision (e.g. Full Body Conversion).
+    ...(window.side === "corp"
+      ? {
+          candidateCount: eventModificationStageCandidates(window).filter(
+            ({ sourceRef }) =>
+              sourceRef.kind === "card" &&
+              sourceRef.instanceId &&
+              state.cardInstances[sourceRef.instanceId]?.faceup === true,
+          ).length,
+        }
+      : {}),
     redactedKind: "event_modification",
   };
   return true;
@@ -289,7 +278,9 @@ export function eventModificationChoice(
   event: ImminentEvent,
   stateVersion: number,
 ): ChoiceRequest {
-  if (window.candidates.length === 0) {
+  const stageCandidates = eventModificationStageCandidates(window);
+  const candidate = stageCandidates[0];
+  if (!candidate) {
     return {
       choiceId: `v120_choice_${window.windowId}`,
       side: window.side,
@@ -311,11 +302,6 @@ export function eventModificationChoice(
       visibility: "hidden_info_barrier",
     };
   }
-  const candidate = mustArrayValue(
-    window.candidates,
-    0,
-    "Event-Modification-Kandidat fehlt.",
-  );
   if (candidate.tagAvoidanceBypassCostPerTag !== undefined)
     return automaticTagAvoidanceChoice(
       state,
@@ -375,7 +361,6 @@ export function eventModificationChoice(
       visibility: candidate.visibility,
     };
   }
-  const stageCandidates = eventModificationStageCandidates(window);
   const options: ChoiceRequest["options"] = [
     {
       id: "pass",
@@ -643,6 +628,7 @@ export function resolveEventModificationChoice(
             eventModificationOutcome: "next_window_opened",
             originalAmount: numberPayload(event, "amount"),
           },
+          window,
         )
       )
         return;
@@ -670,6 +656,7 @@ export function resolveEventModificationChoice(
             eventModificationOutcome: "next_window_opened",
             originalAmount: numberPayload(event, "amount"),
           },
+          window,
         )
       )
         return;
@@ -745,6 +732,7 @@ export function resolveEventModificationChoice(
               }
             : {}),
         },
+        window,
       )
     )
       return;
@@ -844,6 +832,7 @@ export function resolveEventModificationChoice(
         remainingEventModificationCandidatesAfterStage(window, finalEvent),
         legalAction,
         legalAction.payload,
+        window,
       )
     )
       return;
@@ -1435,7 +1424,7 @@ export function eventModificationStageCandidates(
   window: EventModificationWindow,
 ): EventModificationCandidate[] {
   const first = window.candidates[0];
-  if (!first) return [];
+  if (!first || awaitingRunnerPass(window)) return [];
   return window.candidates.filter(
     (candidate) =>
       candidate.kind === first.kind &&
@@ -1488,6 +1477,7 @@ export function continueEventModificationWindow(
   candidates: EventModificationCandidate[],
   legalAction: LegalAction,
   payload: LegalAction["payload"],
+  completedStage?: EventModificationWindow,
 ): boolean {
   const sorted = candidates
     .filter((candidate) => candidate.eventId === event.eventId)
@@ -1496,23 +1486,13 @@ export function continueEventModificationWindow(
         candidate.preventAmount === undefined || candidate.preventAmount > 0,
     )
     .sort(compareEventModificationCandidate);
-  if (sorted.length === 0) return false;
   if (hasEventModificationConflict(sorted))
     throw new Error("Event-Modification-Konflikt blockiert.");
-  const candidate = sorted[0];
-  if (!candidate) return false;
-  const windowId = state.stateVersion + 1;
-  const window: EventModificationWindow = {
-    windowId,
-    eventId: event.eventId,
-    eventType: event.eventType,
-    kind: candidate.kind,
-    side: candidate.controller,
-    candidates: sorted,
-    createdAtStateVersion: windowId,
-    optional: candidate.optional,
-  };
-  state.imminentEvent = { ...event, modificationWindowId: windowId };
+  const window = modificationWindow(
+    state, event, sorted, completedStage ?? "recalculated",
+  );
+  if (!window) return false;
+  state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
   state.pendingChoice = eventModificationChoice(
     state,
@@ -1604,4 +1584,3 @@ export function isCorpDamagePreventionBypassCandidate(
     candidate.bypassCostPerDamage === source.corpMayPayToBypass.costPerDamage
   );
 }
-import { holdsEmptyWindows } from "../window-hold";

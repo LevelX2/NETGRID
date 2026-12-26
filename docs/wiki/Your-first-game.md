@@ -67,7 +67,16 @@ Reinforced hold applies to your side independently. Your opponent is not sent
 your setting. They see the same waiting step whether you can act or only pass;
 only legal actions appear on your screen. Runs, rez opportunities, reactions
 before access, card access completion and ordinary prevention windows use their
-public timing to determine when to stop. There is no artificial waiting time.
+public timing to determine when to stop. With a card in your grip, you may
+also see a chance to decline a damage replacement before ordinary prevention.
+This happens when preventable damage exceeds your grip size or you face
+meat damage during the Corp's turn. Passing keeps the contents of your grip
+private until the rules reveal cards.
+
+When you have a face-down resource, damage prevention and tag avoidance can
+give you more than one chance to pass. For example, an early Runner response
+can come before a Corp payment. The Corp sees the same sequence even if
+your resource cannot help. There is no artificial waiting time.
 Real actions and revealed effects still disclose the information required by
 the rules; human response time can still invite guesses.
 

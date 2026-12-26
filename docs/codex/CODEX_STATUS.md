@@ -1,15 +1,14 @@
 # CODEX_STATUS
 
-Stand: 2026-12-25
+Stand: 2026-12-26
 
 ## Project Lion – Engine Lion
 
 Bei **Project Lion** oder **Projekt Lion** zuerst den
 [Arbeitsstand im Projektplan](../architecture/engine/project-lion.md#arbeitsstand)
-lesen. Dort stehen der nächste Schritt, seine Voraussetzungen und die
-Abnahmekriterien. Fortschritt und Nachweise nur dort pflegen. Zuerst die
-Engine von Anzeige und Spielereingabe für Mensch und KI kapseln, danach
-den Ausführungsstapel innerhalb der Engine einführen.
+lesen. Die [Gesamtabnahme](../architecture/engine/project-lion.md#lion-11--gesamtprojekt-abnehmen)
+führt zu den gültigen Verträgen für Mensch und KI, zum internen Stapel und
+zu den geprüften Abläufen. Arbeitszweig, Übernahme und Nachweise im Plan pflegen.
 
 ## Deckleistung
 

@@ -78,6 +78,12 @@ ursprünglichen internen Aktionsinhalts und keine Anweisung zur Fortsetzung.
 Bei falscher Quelle, fremdem Fort, ungültigen Kandidaten oder veralteter
 Bindung darf die KI keine Ersatzwahl treffen.
 
+Das gilt auch bei verschachtelten Unterbrechungen. Die Engine besitzt den
+[Ausführungsstapel](execution-stack.md) allein. Weder der Webclient noch
+die KI wählen einen Rückkehrpunkt oder erfahren die Stapeltiefe. Nach
+einer Antwort gilt das nächste Angebot der Engine. Bei Wiederverbindung
+oder Undo wird es aus dem dann gültigen Zustand neu gebildet.
+
 ## Rückfragen und Zufall
 
 Die vier allgemeinen Rückfragen und die Maestro-Prognose sind in der

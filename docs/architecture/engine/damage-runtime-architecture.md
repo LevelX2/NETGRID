@@ -73,6 +73,29 @@ Verträge direkt.
   Fensterzustand gespeichert. Choice-Auflösung revalidiert Quelle und Kosten,
   leitet aber die Reihenfolge nicht aus veränderlicher Registry-Iteration neu
   ab.
+- Die öffentliche Kennung eines anstehenden Schadenspakets verwendet die
+  Eröffnungsversion. Pro Übergang kann nur ein Paket auf eine Antwort
+  warten. Die Kennung bleibt von der Ersatzfrage bis zur Prävention gleich.
+  Die interne `damageId` bindet weiterhin den Regelvorgang und kann die
+  physische Kennung eines ICE enthalten. Sie gehört nicht in den Beleg.
+- Die Zahl der Ersatzmöglichkeiten und die Kandidatenzahl privater
+  Runner-Entscheidungen bleiben intern. An einer Korp-Entscheidung zählen
+  nur die bereits offenen Karten der aktuellen Stufe. Die Reihenfolge
+  weiterer Quellen und die Kosten der aktuellen Wahl bleiben erhalten.
+  Der [persönliche Fensterhalt](hidden-information-architecture.md#persönlicher-fensterhalt)
+  erlaubt bei einem öffentlichen Anlass auch einen reinen Verzicht auf
+  Ersatz, bevor eine mögliche Prävention beginnt.
+- Der [Ablauf der Stufen](../../../packages/engine/src/game/damage/prevention-stages.ts)
+  unterscheidet verfügbare Fähigkeiten von geschützten Zeitpunkten.
+  Bei verstärktem Runner-Halt und einer verdeckt installierten Ressource
+  legt die Engine die zu Schaden oder Tag passenden Prioritäten aus den
+  öffentlichen Kartenspezifikationen fest. Die tatsächliche Karte bestimmt
+  nur, welche konkreten Antworten verfügbar sind. Der Stand des Fensters
+  hält die verbleibenden Prioritäten in `protectedRunnerPriorities` fest.
+  Beim Pass entfällt die aktuelle Stufe. Die nächste Korp-Zahlung oder
+  spätere Runner-Prävention bleibt verfügbar. Die Engine wertet die
+  Prioritäten beim Nutzen einer Fähigkeit für das verbleibende Paket neu
+  aus. Ohne persönlichen Halt bleibt nur die reguläre Kandidatenfolge.
 - Öffnet eine fortgesetzte Effektfolge im selben Aktionsschritt ein weiteres
   Prevention-Fenster, behält der öffentliche Choice-Payload die Identität,
   Art und Menge der gerade aufgelösten Modification. Das neue Fenster liegt

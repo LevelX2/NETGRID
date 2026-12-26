@@ -416,7 +416,10 @@ export function createDamageImminentEvent(
   const amount =
     ignoredRunDamage === undefined ? request.amount + damageAmountModifier : 0;
   return {
-    eventId: `imminent_damage_${state.stateVersion + 1}_${sanitizeId(request.damageId)}`,
+    // At most one packet can be waiting at the end of this transition.
+    // Its public reference survives later windows. The private damageId
+    // can include an ICE instance and stays in the internal payload.
+    eventId: `imminent_damage_${state.stateVersion + 1}`,
     eventType: "damage",
     source: { kind: "game_rule" },
     controller: "corp",

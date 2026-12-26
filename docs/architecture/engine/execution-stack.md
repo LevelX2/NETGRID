@@ -13,7 +13,9 @@ Feld. Die [Aktionskopie](../../../packages/engine/src/game/apply-action-state.ts
 umfasst alle Einträge. Sie gehören zum gespeicherten Zustand und zum Hash.
 Sie gehören weder zur [Spielersicht](player-contract.md) noch zum öffentlichen
 Ereignis. Die Anzeige erhält die projizierte Frage und die öffentlichen Folgen.
-Die Anzahl der Fortsetzungen und ihre Reihenfolge sind intern.
+Die Anzahl der Fortsetzungen und ihre Reihenfolge sind intern. Der
+[Persistenzvertrag](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
+regelt die Wiederaufnahme bei erneutem Öffnen und nach Undo.
 
 Die [Stapeloperationen](../../../packages/engine/src/mechanics/execution-stack.ts)
 benötigen nur den Stapel und das Spielergebnis. Die Regelmodule liefern zur
