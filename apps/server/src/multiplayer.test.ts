@@ -8924,6 +8924,42 @@ describe("MVP 0.2 multiplayer service", () => {
       throw new Error(acceptedReconnect.error.message);
     expect(acceptedReconnect.pendingUndo).toBeUndefined();
 
+    // Both branches offer the same number at the same StateVersion.
+    const number = buildMatchPlayerOffer(original.playerView).legalActions.find(
+      action => action.type === "mandatory_draw",
+    )!.actionId;
+    expect(buildMatchPlayerOffer(restored.playerView).legalActions[number - 1]?.type)
+      .toBe("mandatory_draw");
+    const command = {
+      matchId: first.matchId,
+      side: "corp" as const,
+      sessionToken: first.corp.sessionToken,
+      actionId: number,
+      clientKnownStateVersion: original.playerView.stateVersion,
+    };
+    const liveBeforeRetry = await bootstrap(first.service, first.matchId, first.corp);
+    for (const idempotencyKey of ["delayed-numbered-draw", "mandatory"]) {
+      const old = await first.service.submitActionOffer({
+        ...command,
+        clientKnownMatchVersion: original.matchVersion,
+        idempotencyKey,
+      });
+      expect(old).toMatchObject({ ok: false, error: { code: "stale_state" } });
+    }
+    const current = await bootstrap(first.service, first.matchId, first.corp);
+    expect(current.matchVersion).toBe(liveBeforeRetry.matchVersion);
+    expect(current.playerView).toEqual(restored.playerView);
+    expect(current.matchVersion).toBeGreaterThan(original.matchVersion);
+    const acceptedAgain = await first.service.submitActionOffer({
+      ...command,
+      clientKnownMatchVersion: current.matchVersion,
+      idempotencyKey: "fresh-numbered-draw",
+    });
+    expect(acceptedAgain).toMatchObject({
+      ok: true,
+      receipt: { stateVersionAfter: original.playerView.stateVersion + 1 },
+    });
+
     const declineMatch = await joinedMatch("undo-decline");
     const declineAction = await submit(
       declineMatch.service,
