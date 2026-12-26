@@ -1035,7 +1035,8 @@ export function formatSemanticChronicleEvent(
     groupLabel,
   };
   const detail = chronicleEventDetail(event, side, context, subject, server);
-  const { replaceCardContext, includeActionTitle, ...fields } = detail ?? {};
+  const { replaceCardContext, includeActionTitle, reportedInstallCost, ...fields } =
+    detail ?? {};
   if (
     replaceCardContext &&
     (!fields.cardDefinitionId || fields.cardDefinitionId !== item.cardDefinitionId)
@@ -1138,6 +1139,7 @@ export function formatSemanticChronicleEvent(
       viewerSide: side,
       actorSubject: subject,
       rezPaymentPresentedInTitle: runRezSurcharge !== undefined,
+      ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&

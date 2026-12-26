@@ -38,6 +38,7 @@ export function resolvedChoiceDetail({
     throw Error("chronicle_choice_source_missing");
   const source = title(sourceId);
   const parts: string[] = [];
+  let reportedInstallCost: number | undefined;
   if (summary.kind === "search") {
     if (summary.zone === "heap") {
       parts.push(t("details.heapReturned", { target: title(summary.target) }));
@@ -70,6 +71,7 @@ export function resolvedChoiceDetail({
         case "installed":
           if (typeof p.drawInstallCredits !== "number")
             throw Error("chronicle_search_install_price_missing");
+          reportedInstallCost = p.drawInstallCredits;
           parts.push(
             (summary.targets
               ? title(p.drawInstallTargetDefinitionId) + " "
@@ -161,6 +163,7 @@ export function resolvedChoiceDetail({
         : t("details.abilityWithOutcomes", { subject, source, outcomes });
   return {
     title: heading,
+    ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
     category: "card",
     visibility: "public",
     cardDefinitionId: sourceId,

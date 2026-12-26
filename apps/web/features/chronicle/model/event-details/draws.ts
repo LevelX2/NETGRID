@@ -391,6 +391,7 @@ export function drawAndInstallDetail(
     )
       throw Error("chronicle_hardware_install_discount_unbound");
     return {
+      reportedInstallCost: paid,
       title: t("details.hardwareInstallCostDiscount", {
         sources: sources.join(", "),
         target,
@@ -503,6 +504,9 @@ export function drawAndInstallDetail(
       ),
     );
     return {
+      ...(status === "installed" && credits !== undefined
+        ? { reportedInstallCost: credits }
+        : {}),
       title: parts.join(" "),
       category: "card",
       visibility: "public",

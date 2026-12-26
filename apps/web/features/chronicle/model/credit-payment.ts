@@ -1,0 +1,115 @@
+import {
+  publicEventIdentity,
+  type CardDefinitionId,
+  type PublicEventIdentity,
+  type PublicGameEvent,
+} from "@netgrid/shared";
+import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
+import type { ChronicleTranslate } from "./types";
+
+/** The installation debit is one receipt. Only poolCredits moves the pool.
+ * runnerInstallPaymentPublicPayload reports a set of definitions for the
+ * entire hosted share, without an amount per definition or physical copy. */
+export type InstallPayment = {
+  kind: "runnerInstall";
+  origin: PublicEventIdentity;
+  payer: "runner";
+  total: number;
+  poolCredits: number;
+  hostedCredits: number;
+  recurringWithinHosted: number;
+  sourceDefinitionIds: readonly CardDefinitionId[];
+  temporaryCredits: number;
+};
+
+function paymentAmount(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
+    throw Error("chronicle_install_payment_amount_invalid");
+  return value;
+}
+
+export function runnerInstallPayment(
+  event: PublicGameEvent,
+): InstallPayment | undefined {
+  const p = event.publicPayload;
+  if (
+    p.runnerInstallNormalCreditsPaid === undefined &&
+    p.runnerInstallHostedCreditsPaid === undefined &&
+    p.runnerInstallRecurringCreditsPaid === undefined &&
+    p.runnerInstallTemporaryCreditsPaid === undefined
+  )
+    return;
+  const total = paymentAmount(p.installCostPaid);
+  const poolCredits = paymentAmount(p.runnerInstallNormalCreditsPaid);
+  const hostedCredits = paymentAmount(p.runnerInstallHostedCreditsPaid);
+  const recurringWithinHosted = paymentAmount(
+    p.runnerInstallRecurringCreditsPaid,
+  );
+  const temporaryCredits = paymentAmount(p.runnerInstallTemporaryCreditsPaid);
+  if (
+    total !== poolCredits + hostedCredits + temporaryCredits ||
+    recurringWithinHosted > hostedCredits ||
+    (p.drawInstallStatus === "installed" && total !== p.drawInstallCredits)
+  )
+    throw Error("chronicle_install_payment_split_invalid");
+  const sourceDefinitionIds = cardDefinitionIdsFromCsv(
+    p.runnerInstallPaymentSourceDefinitionIds,
+  );
+  if (
+    hostedCredits > 0 &&
+    (!sourceDefinitionIds.length ||
+      sourceDefinitionIds.length > hostedCredits ||
+      new Set(sourceDefinitionIds).size !== sourceDefinitionIds.length)
+  )
+    throw Error("chronicle_install_payment_sources_invalid");
+  return {
+    origin: publicEventIdentity(event),
+    kind: "runnerInstall",
+    payer: "runner",
+    total,
+    poolCredits,
+    hostedCredits,
+    recurringWithinHosted,
+    temporaryCredits,
+    sourceDefinitionIds,
+  };
+}
+
+export function installPaymentText(
+  payment: InstallPayment,
+  reportedCost: number | undefined,
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+) {
+  const result: string[] = [];
+  if (reportedCost !== undefined && reportedCost !== payment.total)
+    throw Error("chronicle_install_payment_price_conflict");
+  if (reportedCost === undefined)
+    result.push(t("details.installCost", { total: payment.total }));
+  if (payment.poolCredits && payment.poolCredits !== payment.total)
+    result.push(t("details.paymentPool", { amount: payment.poolCredits }));
+  if (payment.hostedCredits) {
+    const sources = payment.sourceDefinitionIds.map((id) => {
+      const title = name(id);
+      if (!title) throw Error("chronicle_install_payment_source_missing");
+      return title;
+    });
+    result.push(
+      t("details.paymentHosted", {
+        amount: payment.hostedCredits,
+        sources: sources.join(", "),
+      }),
+    );
+  }
+  if (payment.recurringWithinHosted)
+    result.push(
+      t("details.paymentRecurringShare", {
+        amount: payment.recurringWithinHosted,
+      }),
+    );
+  if (payment.temporaryCredits)
+    result.push(
+      t("details.paymentTemporary", { amount: payment.temporaryCredits }),
+    );
+  return result;
+}

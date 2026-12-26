@@ -101,14 +101,15 @@ it.each([
           limit: 3,
         }).replace(/\.$/u, ""),
       );
-      expect(plain).toContain(
+      expect(plain).not.toContain(t("details.installCost", { total: 0 }).replace(/\.$/u, ""));
+      expect(plain.split(
         t("details.hardwareInstallCostDiscount", {
           sources: cards[hardwiredId]!.title,
           target: cards[stimulatorId]!.title,
           amount: 1,
           credits: 0,
         }).replace(/\.$/u, ""),
-      );
+      )).toHaveLength(2);
       for (const hidden of [f.hand.costed, f.hand.plain])
         expect(html).not.toContain(hidden);
     }

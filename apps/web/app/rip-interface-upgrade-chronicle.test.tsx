@@ -151,7 +151,7 @@ it.each([
       const sourceTitle = catalog[interfaceUpgrade]!.title;
       expect(texts[0]).toContain(sourceTitle);
       expect(texts[0]).toContain(
-        t("paymentHosted", { amount: 4 }).replace(/\.$/u, ""),
+        t("paymentHosted", { amount: 4, sources: sourceTitle }).replace(/\.$/u, ""),
       );
       expect(texts[1]).toContain(
         t("runnerHardwareCollateral", {

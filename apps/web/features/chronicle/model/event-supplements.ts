@@ -1,3 +1,4 @@
+import { installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
@@ -51,6 +52,7 @@ export function chronicleEventSupplement(
     actorSubject: string;
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
+    reportedInstallCost?: number;
   },
 ): ChronicleItem {
   const t = context.translate!;
@@ -1427,23 +1429,18 @@ export function chronicleEventSupplement(
   )
     add("revealedCount", { count: n("revealedCount")! });
   if (action === "install_card" || s("drawInstallStatus") === "installed") {
-    const total = n("installCostPaid", "iceInstallTotalCost");
-    if (
-      total !== undefined &&
-      !(
-        event.choiceSummary?.kind === "search" && total === p.drawInstallCredits
-      )
-    )
-      add("installCost", { total });
-    const payments = [
-      ["runnerInstallNormalCreditsPaid", "paymentPool"],
-      ["runnerInstallHostedCreditsPaid", "paymentHosted"],
-      ["runnerInstallTemporaryCreditsPaid", "paymentTemporary"],
-      ["iceInstallAdditionalCost", "paymentExtra"],
-    ] as const;
-    for (const [field, key] of payments)
-      if (n(field) !== undefined && n(field)! > 0)
-        add(key, { amount: n(field)! });
+    const payment = runnerInstallPayment(event);
+    if (payment) {
+      outcomes.push(
+        ...installPaymentText(payment, presentation.reportedInstallCost, name, t),
+      );
+    } else {
+      const total = n("installCostPaid", "iceInstallTotalCost");
+      if (total !== undefined && presentation.reportedInstallCost === undefined)
+        add("installCost", { total });
+    }
+    const extra = n("iceInstallAdditionalCost");
+    if (extra !== undefined && extra > 0) add("paymentExtra", { amount: extra });
     const replacements = cardDefinitionIdsFromCsv(p.trashedDeckDefinitionIds)
       .map(name)
       .filter(Boolean)
