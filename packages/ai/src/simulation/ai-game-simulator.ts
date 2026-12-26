@@ -981,27 +981,11 @@ export function createAiGameSimulator(
           reportPerformanceFailure(error);
         }
       }
-      const receipt = randomizedResult?.ok ? randomizedResult.receipt : undefined;
       measurement?.applied(
         action,
         decision.selectionKind ?? "direct",
         result.event.stateVersionBefore,
         result.stateHash,
-        (corpDecisionDetails || strategyRequest?.observation) &&
-          action.type === "install_card" && action.payload?.placement === "ice"
-          ? {
-              source: action.source,
-              installed: result.state.corp.servers.find((s) => s.ice.includes(action.source))?.id ?? null,
-              draw: receipt && "planStepId" in receipt && !("choiceId" in receipt)
-                ? {
-                    version: receipt.stateVersionBefore,
-                    step: receipt.planStepId,
-                    action: receipt.selectedCandidate.actionId,
-                    target: receipt.selectedCandidate.targetServerId,
-                  }
-                : null,
-            }
-          : undefined,
       );
       iceTrace?.applied(
         input,
@@ -1074,6 +1058,27 @@ export function createAiGameSimulator(
           stateBeforeAction,
           result.state,
         );
+      if (
+        measurement && (corpDecisionDetails || strategyRequest?.observation) &&
+        action.type === "install_card" && action.payload?.placement === "ice"
+      ) {
+        const receipt = randomizedResult?.ok ? randomizedResult.receipt : undefined;
+        strategy?.recordIce(index, {
+          action: action.actionId,
+          version: result.event.stateVersionBefore,
+          ...(corpNewRemoteCreated && targetServerId ? { created: targetServerId } : {}),
+          source: action.source,
+          installed: result.state.corp.servers.find((s) => s.ice.includes(action.source))?.id ?? null,
+          draw: receipt && "planStepId" in receipt && !("choiceId" in receipt)
+            ? {
+                version: receipt.stateVersionBefore,
+                step: receipt.planStepId,
+                action: receipt.selectedCandidate.actionId,
+                target: receipt.selectedCandidate.targetServerId,
+              }
+            : null,
+        });
+      }
       const targetCardIds = targetCardIdsForSimulationAction(
         input,
         decision,

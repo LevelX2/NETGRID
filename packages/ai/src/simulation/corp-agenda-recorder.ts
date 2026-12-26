@@ -30,18 +30,6 @@ export type CorpAgendaWindow = {
   unnamed: number;
   repeated: number;
   opportunities: AgendaOpportunity[];
-  // A privileged post-action observation only. Never feed into the probe.
-  iceInstall?: {
-    source: string;
-    installed: string | null;
-    created?: string;
-    draw: {
-      version: number;
-      step: string;
-      action: string;
-      target: string;
-    } | null;
-  };
   features?: CorpPositionFeatures;
 };
 export type CorpStudyBatch = CorpPositionBatch & {
@@ -163,7 +151,6 @@ export function createCorpAgendaRecorder() {
           selection: CorpAgendaWindow["selection"],
           confirmedVersion: number,
           stateHashAfter: string,
-          iceInstall?: CorpAgendaWindow["iceInstall"],
         ) {
           if (
             confirmedVersion !== stateVersion ||
@@ -188,7 +175,6 @@ export function createCorpAgendaRecorder() {
             unnamed: 0,
             repeated: 0,
             opportunities: [],
-            ...(iceInstall ? { iceInstall } : {}),
           };
           if (resolution.kind === "plan") {
             if (
@@ -258,12 +244,6 @@ export function createCorpAgendaRecorder() {
         ) {
           throw Error("corp_study:orphan_decision");
         }
-        if (
-          row.iceInstall &&
-          action.corpNewRemoteCreated &&
-          action.targetServerId
-        )
-          row.iceInstall.created = action.targetServerId;
       }
       return {
         ...positions,

@@ -5,30 +5,19 @@ import { matchesExecutedHead } from "./corp-ice-competition";
 
 type Frame = CorpStrategyBatch["windows"][number];
 
-// The head is a recommendation. For a randomized installation the Engine
-// chooses the actual command, which may have a different destination.
-export function explainIceInstallation(w: Frame, applied: CorpAgendaWindow) {
-  const d = w.domain;
-  const winner = w.comparison?.winner;
-  const o = w.observation;
-  if (!d || !winner || !o) throw Error("corp_explanation:ice_frame");
-  const receipt = applied.iceInstall;
-  const actual = d.legalIce.find((a) => a.actionId === applied.actionId);
-  const draw = applied.selection === "engine_randomized_ice_install_selection";
-  if (!actual && !receipt && !draw) return null;
+export function iceCommands(w: Frame) {
+  const d = w.domain,
+    o = w.observation;
+  if (!d || !o) throw Error("corp_explanation:ice_frame");
+  const actions = new Set(d.legalIce.map((a) => a.actionId));
   if (
-    !actual ||
-    !receipt ||
-    applied.actionType !== "install_card" ||
-    applied.actionIndex !== w.index ||
-    applied.stateVersion !== o.version ||
-    !matchesExecutedHead(winner, applied) ||
-    receipt.source !== actual.ice
+    actions.size !== d.legalIce.length ||
+    d.resources.steps.some(
+      (s) => s.placement === "ice" && !actions.has(s.actionId),
+    )
   )
-    throw Error("corp_explanation:ice_receipt");
-
-  const bound = (ice: (typeof d.legalIce)[number] | undefined) => {
-    if (!ice) throw Error("corp_explanation:ice_target");
+    throw Error("corp_explanation:ice_actions");
+  return d.legalIce.map((ice) => {
     const action = ice.actionId;
     const step = d.resources.steps.find((s) => s.actionId === action);
     const legal = o.legal.find((a) => a.action === action);
@@ -52,18 +41,45 @@ export function explainIceInstallation(w: Frame, applied: CorpAgendaWindow) {
       card: legal.card,
       cost: step.cost,
     };
-  };
-  const command = bound(actual);
+  });
+}
+
+// The head is a recommendation. For a randomized installation the Engine
+// chooses the actual command, which may have a different destination.
+export function explainIceInstallation(
+  w: Frame,
+  applied: CorpAgendaWindow,
+  commands = iceCommands(w),
+) {
+  const winner = w.comparison?.winner;
+  const receipt = w.iceInstall;
+  const command = commands.find((a) => a.action === applied.actionId);
+  const draw = applied.selection === "engine_randomized_ice_install_selection";
+  if (!command && !receipt && !draw) return null;
+  if (
+    !winner ||
+    !command ||
+    !receipt ||
+    applied.actionType !== "install_card" ||
+    applied.actionIndex !== w.index ||
+    applied.stateVersion !== w.before.stateVersion ||
+    !matchesExecutedHead(winner, applied) ||
+    receipt.version !== applied.stateVersion ||
+    receipt.action !== command.action ||
+    receipt.source !== command.source
+  )
+    throw Error("corp_explanation:ice_receipt");
   const recommendation = draw
-    ? bound(d.legalIce.find((a) => a.actionId === winner.actionId))
+    ? commands.find((a) => a.action === winner.actionId)
     : applied.selection === "direct"
       ? command
       : null;
+  if (recommendation === undefined) throw Error("corp_explanation:ice_draw");
   const { installed, draw: selected } = receipt;
   if (
     draw
       ? !selected ||
-        selected.version !== o.version ||
+        selected.version !== applied.stateVersion ||
         selected.step !== winner.step ||
         selected.action !== command.action ||
         selected.target !== command.site ||
@@ -79,5 +95,10 @@ export function explainIceInstallation(w: Frame, applied: CorpAgendaWindow) {
   )
     throw Error("corp_explanation:ice_location");
 
-  return { recommendation, command, installed, draw: selected };
+  return {
+    recommendation,
+    command,
+    installed,
+    draw: selected,
+  };
 }

@@ -1,0 +1,190 @@
+import type { CorpAgendaWindow } from "./corp-agenda-recorder";
+import type { CorpStrategyBatch } from "./corp-strategy-recorder";
+import { iceCommands, explainIceInstallation } from "./corp-ice-installation";
+import { matchesExecutedHead } from "./corp-ice-competition";
+import { supportParent } from "./corp-plan-offer-contract";
+
+type Frame = CorpStrategyBatch["windows"][number];
+type Domain = NonNullable<Frame["domain"]>;
+type Order = Domain["resources"]["services"][number];
+
+// One service can have several heads. Match the request, not just the
+// physical action, and only use the search that actually supplied the plan.
+function bindOrder(w: Frame, action: string, order: Order, index: number) {
+  const { band, search } = w.domain!;
+  const offers = w.planOffers!;
+  const links = offers.trace.flatMap((p, i) =>
+    p.defenseService === index && offers.bindings[i]?.actionId === action
+      ? [i]
+      : [],
+  );
+  const proposal = links[0]!;
+  const p = offers.trace[proposal],
+    binding = offers.bindings[proposal];
+  const purpose = offers.offers[proposal]?.purpose;
+  const parent =
+    order.project && order.need
+      ? supportParent(
+          order.kind === "generic"
+            ? "corp.establish_scoring_remote"
+            : "corp.score_agenda",
+          order.project,
+          order.need,
+        )
+      : null;
+  if (
+    links.length !== 1 ||
+    p?.outcome !== "retained" ||
+    p.reason !== order.kind ||
+    !(
+      p.stage === "defense_service" ||
+      (p.stage === "central_scan" &&
+        order.kind === "generic" &&
+        order.phase === "install_ice" &&
+        order.budget) ||
+      (p.stage === "protection_scan" &&
+        order.kind === "score_protection_install")
+    ) ||
+    purpose?.module !== "corp.defend_servers" ||
+    purpose.milestone !== order.phase ||
+    binding?.fort !== order.fort ||
+    binding.project !== order.project ||
+    binding.need !== order.need ||
+    binding.parent?.plan !== parent?.plan ||
+    binding.parent?.module !== parent?.module ||
+    binding.parent?.need !== parent?.need
+  )
+    throw Error("corp_explanation:ice_order");
+  const eligible = band.eligible.includes(order.id);
+  const retained = band.services.includes(order.id);
+  const materialized = retained && band.actions.includes(action);
+  const heads = search.heads.filter(
+    (h) =>
+      h.module === "corp.defend_servers" &&
+      h.actionId === action &&
+      h.need === order.need &&
+      (parent
+        ? h.parent === parent.plan &&
+          h.rootPlan === parent.plan &&
+          h.root === parent.module &&
+          h.rootKey === order.project
+        : h.parent === null && h.root === h.module && h.rootPlan === h.plan),
+  );
+  if ((retained && !eligible) || (heads.length && !materialized))
+    throw Error("corp_explanation:ice_admission");
+  return {
+    id: order.id,
+    proposal,
+    eligible,
+    retained,
+    materialized,
+    heads: heads.map((h) => ({
+      candidate: h.candidate,
+      priority: h.priority,
+      searched: h.searched,
+      rejected: search.exclusions.filter((e) => e.candidate === h.candidate),
+      recommended: w.comparison!.winner.candidate === h.candidate,
+    })),
+  };
+}
+
+export function explainIceRoutes(w: Frame, applied: CorpAgendaWindow) {
+  const d = w.domain;
+  if (!d || !w.planOffers || !w.comparison)
+    throw Error("corp_explanation:ice_frame");
+  const commands = iceCommands(w);
+  const installation = explainIceInstallation(w, applied, commands);
+  const r = d.resources;
+  const actions = new Set(commands.map((a) => a.action));
+  for (const list of [r.installations, r.initialCenters, d.exclusions]) {
+    const ids = new Set<string>();
+    for (const a of list) {
+      if (!actions.has(a.actionId) || ids.has(a.actionId))
+        throw Error("corp_explanation:ice_assessment");
+      ids.add(a.actionId);
+    }
+  }
+
+  for (const [j, p] of w.planOffers.trace.entries()) {
+    const id = w.planOffers.bindings[j]?.actionId;
+    if (
+      p.defenseService !== undefined &&
+      id &&
+      actions.has(id) &&
+      !r.services[p.defenseService]?.actions.includes(id)
+    )
+      throw Error("corp_explanation:ice_order");
+  }
+  const winner = w.comparison.winner;
+  const seen = new Set<string>();
+  const routes = commands.map((command) => {
+    const { action, site, source, cost } = command;
+    function review(rows: typeof r.installations) {
+      const row = rows.find((a) => a.actionId === action);
+      if (!row) return null;
+      if (
+        row.source !== source ||
+        row.fort !== site ||
+        row.version !== applied.stateVersion
+      )
+        throw Error("corp_explanation:ice_assessment");
+      return row.assessment;
+    }
+    const initial = review(r.initialCenters);
+    const assessment = review(r.installations);
+    const services = r.services.filter((s) => s.actions.includes(action));
+    const orders = services.map((s) => {
+      if (s.fort !== site) throw Error("corp_explanation:ice_order");
+      return bindOrder(w, action, s, r.services.indexOf(s));
+    });
+    const issue = d.exclusions.find((e) => e.actionId === action);
+    if (issue?.reason === "no_install_projection") {
+      const v = issue.staging;
+      const budget = v.status === "skipped" ? null : v.budget;
+      const staged = services.filter(
+        (s) =>
+          s.kind === "generic" &&
+          s.phase === "install_defense_support" &&
+          !s.budget,
+      );
+
+      if (
+        (assessment?.status !== "unknown" &&
+          assessment?.status !== "effect_missing") ||
+        (v.status === "offered"
+          ? staged.length !== 1 || staged[0]!.id !== v.service
+          : staged.length !== 0) ||
+        (budget &&
+          (!cost ||
+            cost.credits !== budget.install ||
+            cost.clicks + budget.clicksLeft !== w.features.clicks ||
+            budget.install + budget.remaining !== w.features.corpCredits ||
+            budget.gap !== Math.max(0, budget.rez - budget.remaining)))
+      )
+        throw Error("corp_explanation:ice_staging");
+    }
+    for (const h of d.search.heads) {
+      if (h.module !== "corp.defend_servers" || h.actionId !== action) continue;
+      if (
+        seen.has(h.candidate) ||
+        orders.filter((o) => o.heads.some((t) => t.candidate === h.candidate))
+          .length !== 1 ||
+        (h.candidate === winner.candidate &&
+          (!matchesExecutedHead(h, applied) ||
+            h.rootPlan !== winner.rootPlan ||
+            h.need !== winner.need ||
+            h.rootKey !== winner.rootKey))
+      )
+        throw Error("corp_explanation:ice_head");
+      seen.add(h.candidate);
+    }
+    return { command, initial, assessment, orders };
+  });
+  if (
+    winner.module === "corp.defend_servers" &&
+    actions.has(winner.actionId) &&
+    !seen.has(winner.candidate)
+  )
+    throw Error("corp_explanation:ice_head");
+  return { routes, installation };
+}

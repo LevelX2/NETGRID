@@ -7,6 +7,7 @@ import {
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
 import { explainIceInstallation } from "./corp-ice-installation";
+import { explainIceRoutes } from "./corp-ice-routes";
 
 function ivory(maestro: boolean) {
   const seed = "meister-observation-ivory-20261226-01";
@@ -16,7 +17,7 @@ function ivory(maestro: boolean) {
     matchId: "meister-dev-A0-1",
     simulationRngSeed: seed + "-rng",
     replayPolicy: "always",
-    maxActions: maestro ? 80 : 172,
+    maxActions: maestro ? 137 : 172,
     agendaPointsToWin: 7,
     corpDifficulty: "hard",
     runnerDifficulty: "hard",
@@ -38,10 +39,10 @@ function ivory(maestro: boolean) {
 function checkDraw(batch: CorpStrategyBatch) {
   const opening = batch.windows.find((w) => w.index === 3)!;
   const applied = batch.study.agendaWindows.find((w) => w.actionIndex === 3)!;
-  const { iceInstall: saved, ...without } = applied;
+  const { iceInstall: saved, ...without } = opening;
   const receipt = saved!;
   const read = (iceInstall: typeof receipt) =>
-    explainIceInstallation(opening, { ...without, iceInstall });
+    explainIceInstallation({ ...without, iceInstall }, applied);
   expect(read(receipt)).toMatchObject({
     recommendation: { card: "Data Wall 2.0", site: "hq" },
     command: {
@@ -52,7 +53,7 @@ function checkDraw(batch: CorpStrategyBatch) {
     draw: { action: applied.actionId, target: "rd", version: 3 },
     installed: "rd",
   });
-  expect(() => explainIceInstallation(opening, without)).toThrow("ice_receipt");
+  expect(() => explainIceInstallation(without, applied)).toThrow("ice_receipt");
   expect(() => read({ ...receipt, source: "other" })).toThrow("ice_receipt");
   expect(() => read({ ...receipt, installed: "hq" })).toThrow("ice_location");
   // A command alone cannot certify the card's presence on the board.
@@ -70,6 +71,70 @@ function checkDraw(batch: CorpStrategyBatch) {
   frame.domain!.resources.steps.find((s) => s.actionId === draw.action)!.fort =
     "hq";
   expect(() => explainIceInstallation(frame, applied)).toThrow("ice_target");
+  const missing = structuredClone(opening);
+  missing.domain!.search.heads = missing.domain!.search.heads.filter(
+    (h) => h.candidate !== missing.comparison!.winner.candidate,
+  );
+  expect(() => explainIceRoutes(missing, applied)).toThrow("ice_head");
+}
+
+function checkOrigins(batch: CorpStrategyBatch, index: number) {
+  const frame = batch.windows.find((w) => w.index === index)!;
+  const applied = batch.study.agendaWindows.find(
+    (w) => w.actionIndex === index,
+  )!;
+  const corrupt = (edit: (copy: typeof frame) => void, cause: string) => {
+    const copy = structuredClone(frame);
+    edit(copy);
+    expect(() => explainIceRoutes(copy, applied)).toThrow("ice_" + cause);
+  };
+  const hq = (w: typeof frame) =>
+    w.domain!.resources.installations.find(
+      (a) => a.actionId === applied.actionId,
+    )!;
+  corrupt((w) => hq(w).version++, "assessment");
+  corrupt((w) => {
+    hq(w).source = "other";
+  }, "assessment");
+  corrupt((w) => {
+    hq(w).fort = "rd";
+  }, "assessment");
+  corrupt((w) => w.domain!.resources.installations.push(hq(w)), "assessment");
+  corrupt((w) => {
+    const x = w.domain!.exclusions.find(
+      (a) => a.actionId === applied.actionId,
+    )!;
+    if (x.reason === "no_install_projection" && x.staging.status === "offered")
+      x.staging.service = "other";
+  }, "staging");
+  corrupt((w) => {
+    const x = w.domain!.exclusions.find(
+      (a) => a.actionId === applied.actionId,
+    )!;
+    if (x.reason === "no_install_projection" && x.staging.status === "offered")
+      x.staging.budget = { ...x.staging.budget, gap: 0 };
+  }, "staging");
+  corrupt((w) => {
+    w.planOffers!.trace.find(
+      (p, j) =>
+        p.defenseService !== undefined &&
+        w.planOffers!.bindings[j]!.actionId === applied.actionId,
+    )!.defenseService = -1;
+  }, "order");
+  corrupt((w) => {
+    w.planOffers!.trace.find(
+      (p, j) =>
+        p.defenseService !== undefined &&
+        w.planOffers!.bindings[j]!.actionId === applied.actionId,
+    )!.stage = "central_scan";
+  }, "order");
+  corrupt((w) => {
+    w.domain!.band.actions = [];
+  }, "admission");
+  corrupt((w) => {
+    w.domain!.search.heads.find((h) => h.actionId === applied.actionId)!.need =
+      "other";
+  }, "head");
 }
 
 it.each([false, true])(
@@ -90,6 +155,67 @@ it.each([false, true])(
     expect(ice.recommendation).toEqual(ice.command);
     expect(ice.installed).toBe("hq");
     expect(ice.draw).toBeNull();
+    checkOrigins(batch, prep.index);
+    const d = prep.defense!;
+    const place = (site: string) =>
+      d.routes.find(
+        (r) =>
+          r.command.source === ice.command.source && r.command.site === site,
+      )!;
+    const issue = (site: string) =>
+      d.excluded.find((e) => e.actionId === place(site).command.action);
+    expect(place("hq")).toMatchObject({
+      initial: { status: "effect_missing" },
+      assessment: { status: "effect_missing" },
+      orders: [
+        {
+          eligible: true,
+          retained: true,
+          materialized: true,
+          heads: [{ recommended: true, searched: true, priority: "P2" }],
+        },
+      ],
+    });
+    expect(issue("hq")).toMatchObject({
+      reason: "no_install_projection",
+      staging: {
+        status: "offered",
+        pressure: "terminal",
+        budget: {
+          install: 2,
+          remaining: maestro ? 0 : 1,
+          rez: maestro ? 3 : 4,
+          gap: 3,
+          clicksLeft: 1,
+        },
+      },
+    });
+    expect(place("rd").assessment?.status).toBe("effect_missing");
+    if (maestro) {
+      expect(place("rd").orders).toMatchObject([
+        { eligible: true, retained: false, materialized: false, heads: [] },
+      ]);
+      expect(d.band.placement).toEqual({
+        basis: "support",
+        ranked: [
+          { action: place("hq").command.action, value: 18 },
+          { action: place("rd").command.action, value: 18 },
+        ],
+        selected: [ice.command.action],
+      });
+      expect(issue("rd")).toMatchObject({
+        staging: { status: "offered", budget: { gap: 3 } },
+      });
+    } else {
+      expect(issue("rd")).toMatchObject({
+        staging: {
+          status: "declined",
+          reason: "funding_horizon",
+          budget: { gap: 5, rez: 6 },
+        },
+      });
+      expect(place("rd").orders).toEqual([]);
+    }
     const rows = prep.proposals.filter(
       (p) =>
         p.purpose.module === "corp.defend_servers" &&
@@ -103,23 +229,59 @@ it.each([false, true])(
       ],
       ["defense_service", "retained", "generic"],
     ]);
-    if (!maestro) {
+    if (maestro) {
+      const funding = windows.find((x) => x.index === 135)!.defense!;
+      const route = funding.routes.find(
+        (r) => r.assessment?.status === "funding_only",
+      )!;
+      expect(route).toMatchObject({
+        command: { site: "rd" },
+        assessment: { rezGap: 3 },
+        orders: [{ retained: true, materialized: false, heads: [] }],
+      });
+      expect(funding.installation).toBeNull();
+      const frame = structuredClone(
+        batch.windows.find((w) => w.index === 135)!,
+      );
+      const applied = batch.study.agendaWindows.find(
+        (w) => w.actionIndex === 135,
+      )!;
+      frame.domain!.resources.services.find(
+        (s) => s.id === route.orders[0]!.id,
+      )!.actions = [];
+      expect(() => explainIceRoutes(frame, applied)).toThrow("ice_order");
+    } else {
       expect(
         windows.find((w) => w.index === 25)!.defense!.installation,
       ).toMatchObject({
         command: { site: "new_remote", card: "Data Wall" },
         installed: "r1",
       });
+      const order = windows
+        .find((w) => w.index === 25)!
+        .defense!.routes.find(
+          (r) =>
+            r.command.site === "new_remote" && r.command.card === "Data Wall",
+        )!.orders;
+      expect(order).toHaveLength(1);
+      expect(order[0]!.heads).toHaveLength(2);
+      expect(order[0]!.heads.filter((h) => h.recommended)).toHaveLength(1);
       const frame = batch.windows.find((w) => w.index === 25)!;
       const applied = batch.study.agendaWindows.find(
         (w) => w.actionIndex === 25,
       )!;
       expect(() =>
-        explainIceInstallation(frame, {
-          ...applied,
-          iceInstall: { ...applied.iceInstall!, installed: "r2" },
-        }),
+        explainIceInstallation(
+          {
+            ...frame,
+            iceInstall: { ...frame.iceInstall!, installed: "r2" },
+          },
+          applied,
+        ),
       ).toThrow("ice_location");
+      const duplicate = structuredClone(frame);
+      duplicate.domain!.search.heads.push(duplicate.comparison!.winner);
+      expect(() => explainIceRoutes(duplicate, applied)).toThrow("ice_head");
     }
   },
   120_000,
