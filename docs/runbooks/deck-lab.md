@@ -90,6 +90,15 @@ bleiben erhalten. Beide ID-Fassungen stehen im refresh-Nachweis. Begonnene
 Legacy-Pläne und ihre Originalnachspiele werden dadurch nicht migriert;
 ihre gesonderte Messsperre bleibt bestehen.
 
+Eine inzwischen geänderte Standarddeckliste ist eine Eingabeabweichung,
+keine reine Buildaktualisierung. Alte Liste, Version, Hash und Seeds erhalten;
+die gebundene Reihe nicht durch die neue Listenfassung ersetzen. Bei der
+Vorratsplanung auch nachweislich betroffene, noch wartende Reihen abziehen,
+deren Startprüfung erst später an die Reihe kommt. Ihr formaler Status
+`queued` beweist bei bekanntem `lab_refresh_inputs_changed` keinen
+ausführbaren Vorrat. Einen solchen Planvergleich ohne Spielstarts ausführen
+und betroffene IDs sowie alte/neue Deckversion im Betreuungsbericht festhalten.
+
 ### Windows und Wiederanlauf
 
 Beim ersten echten Start im primären Windows-Checkout sorgt `resumeAtLogon` standardmäßig für die Benutzeraufgabe **NETGRID - Decklabor**. Die Aufgabe ruft nach der Windows-Anmeldung `drain` aus diesem Checkout auf. Sie läuft unter dem angemeldeten Benutzer ohne gespeichertes Passwort und endet bei leerer Warteschlange. Eine fremde oder abweichende Aufgabe wird nicht überschrieben. Vorab lässt sich die Einrichtung mit [install-logon.ps1](../../scripts/deck-lab/install-logon.ps1) und `-Ensure -WhatIf` prüfen. Bei blockierter Registrierung den konkreten Fehler mit dem Skript prüfen. In einem temporären Worktree oder mit explizitem `"resumeAtLogon": false` bleibt die Einrichtung aus. Eine vorhandene Aufgabe bleibt bestehen.
