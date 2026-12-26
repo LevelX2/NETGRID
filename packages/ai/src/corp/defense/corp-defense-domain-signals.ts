@@ -32,6 +32,7 @@ import {
   type CorpFundedRemoteAccessRiskNeed,
   type CorpScoreReserve,
   type KnownCorpFundedIceInstallRouteProjection,
+  type UnknownCorpFundedIceInstallRouteProjection,
 } from "../../runtime/corp-funded-score-protection";
 import { corpHandDuplicateCount } from "../hand-management/hand-inventory-facts";
 import { corpKnownAgendaInventory } from "../../runtime/corp-known-agenda-inventory";
@@ -197,6 +198,7 @@ export type CorpGlobalDefenseInstallRouteAssessment =
   | Readonly<{
       knowledge: "unknown";
       evidenceCode: string;
+      quoteFailure?: NonNullable<UnknownCorpFundedIceInstallRouteProjection["quoteFailure"]>;
     }>;
 
 /**
@@ -1299,6 +1301,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
     return {
       knowledge: "unknown",
       evidenceCode: `corp_ice_install_assessment_unknown:${projection.unknownReason}`,
+      ...(projection.quoteFailure ? { quoteFailure: projection.quoteFailure } : {}),
     };
   }
   if (

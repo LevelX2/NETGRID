@@ -46,14 +46,27 @@ const effect = {
   no_progress: "keine belegte Schutzverbesserung",
 };
 
+export function iceQuoteReason(
+  failure: NonNullable<Window["proposals"][number]["quoteFailure"]>,
+  label: Label,
+) {
+  return (
+    (failure.source === "engine" ? "Engine" : "Reserve") +
+    " · " +
+    label(failure.reason)
+  );
+}
+
 function assessment(a: Route["assessment"], label: Label) {
   if (!a) return "keine allgemeine Prüfung erfasst";
   if (a.progress === undefined)
-    return (
-      (a.status === "unknown"
-        ? "Offen · "
-        : "Allgemeiner Schutzweg entfällt · ") + label(a.reason)
-    );
+    return [
+      a.status === "unknown" ? "Offen" : "Allgemeiner Schutzweg entfällt",
+      label(a.reason),
+      a.quoteFailure && iceQuoteReason(a.quoteFailure, label),
+    ]
+      .filter(Boolean)
+      .join(" · ");
   const b = a.budget;
   return [
     progress[a.progress],
@@ -109,35 +122,36 @@ function service(
           : p.purpose.milestone === "install_defense_support"
             ? "Vorbereitung"
             : "Verteidigung";
-  const status = !order.eligible
-    ? "nicht in der engeren Wahl"
-    : !order.retained
-      ? "bei der Auswahl unterlegen"
-      : !order.materialized
-        ? route.assessment?.status === "funding_only"
-          ? "Finanzierungsauftrag ohne Einbau"
-          : "kein Einbaubefehl bereitgestellt"
-        : !order.heads.length
+  const status = order.heads.length
+    ? order.heads
+        .map((h) =>
+          [
+            h.priority,
+            h.recommended
+              ? "Vorauswahl"
+              : h.searched
+                ? "in einer Suchfolge"
+                : h.rejected.length
+                  ? h.rejected.map((x) => label(x.reason)).join(", ")
+                  : "keine verbliebene Suchfolge",
+            "(" + h.candidate + ")",
+          ].join(" "),
+        )
+        .join(" / ")
+    : !order.eligible
+      ? "nicht in der engeren Wahl"
+      : !order.retained
+        ? "bei der Auswahl unterlegen"
+        : order.materialized
           ? "bereitgestellt, kein Suchkandidat"
-          : order.heads
-              .map((h) =>
-                [
-                  h.priority,
-                  h.recommended
-                    ? "Vorauswahl"
-                    : h.searched
-                      ? "in einer Suchfolge"
-                      : h.rejected.length
-                        ? h.rejected.map((x) => label(x.reason)).join(", ")
-                        : "keine verbliebene Suchfolge",
-                  "(" + h.candidate + ")",
-                ].join(" "),
-              )
-              .join(" / ");
+          : route.assessment?.status === "funding_only"
+            ? "Finanzierungsauftrag ohne Einbau"
+            : "kein Einbaubefehl bereitgestellt";
   return [
     name + " (Vorschlag " + order.proposal + ")",
     p.binding.agenda && "Agenda #" + p.binding.agenda,
     p.binding.parent && label(p.binding.parent.module),
+    order.specialized && "Zusätzlicher Schutzweg desselben Plans",
     status,
   ]
     .filter(Boolean)

@@ -1029,6 +1029,40 @@ describe("private strategic Corp observation", () => {
       const windows = batches[0]!.windows;
       const rows = windows.flatMap((w) => w.planOffers?.trace ?? []);
       expect(rows.some((t) => t.outcome === "unresolved")).toBe(false);
+      const missing = rows.filter(
+        (t) => t.stage === "central_scan" && t.outcome === "uncertified",
+      );
+      expect(missing).toHaveLength(name === "C1" ? 28 : 1);
+      expect(missing.every((t) => t.quoteFailure?.source === "engine")).toBe(
+        true,
+      );
+      expect(missing[0]!.quoteFailure?.reason).toBe(
+        name === "C1"
+          ? "variable_rez_choice_required"
+          : "rez_lifecycle_dependency",
+      );
+      const frame = windows.find((w) =>
+        w.planOffers?.trace.includes(missing[0]!),
+      )!;
+      const domain = structuredClone(frame.domain!);
+      const index = frame.planOffers!.trace.indexOf(missing[0]!);
+      const action = frame.planOffers!.bindings[index]!.actionId;
+      const initial = domain.resources.initialCenters.find(
+        (c) => c.actionId === action,
+      )!;
+      if (initial.assessment.status !== "unknown")
+        throw Error("expected an open assessment");
+      delete initial.assessment.quoteFailure;
+      const result = corpPlanOffers(
+        domain,
+        frame.before.stateVersion,
+        frame.index,
+      );
+      expect(result.trace[index]).toMatchObject({
+        stage: "central_scan",
+        outcome: "unresolved",
+      });
+      expect(result.trace[index]!.quoteFailure).toBeUndefined();
       if (name === "C1") {
         const uses = batches[0]!.creditUses;
         const paid = explainCorpCredits(batches[0]!);
@@ -1456,8 +1490,9 @@ describe("private strategic Corp observation", () => {
     expect(
       domain.resources.installations.some(
         (x) =>
+          x.assessment.status === "effect_missing" &&
           x.assessment.reason ===
-          "corp_ice_install_cannot_reduce_engine_certified_zero_access_probability",
+            "corp_ice_install_cannot_reduce_engine_certified_zero_access_probability",
       ),
     ).toBe(true);
   });

@@ -8,6 +8,38 @@ type Frame = CorpStrategyBatch["windows"][number];
 type Domain = NonNullable<Frame["domain"]>;
 type Order = Domain["resources"]["services"][number];
 
+type Head = Domain["search"]["heads"][number];
+
+// The specialized planner can add another legal action to an existing
+// executor. Require both the original route and the actual submission.
+function specializedHead(w: Frame, h: Head) {
+  const { admission, band } = w.domain!;
+  const plans = admission.plans.filter((p) => p.plan === h.plan);
+  const plan = plans[0];
+  return (
+    plans.length === 1 &&
+    plan?.module === h.module &&
+    plan.parent === h.parent &&
+    plan.need === h.need &&
+    plan.enumerated.some((a) => band.actions.includes(a)) &&
+    !plan.enumerated.includes(h.actionId) &&
+    plan.specialized.includes(h.actionId) &&
+    plan.heads.includes(h.actionId) &&
+    w.observation?.heads.some(
+      (o) =>
+        o.stage === "submitted" &&
+        o.candidate === h.candidate &&
+        o.action === h.actionId &&
+        o.plan === h.plan &&
+        o.executor === h.module &&
+        o.beneficiary === h.root &&
+        o.root === h.rootPlan &&
+        o.need === h.need &&
+        o.priority === h.priority,
+    )
+  );
+}
+
 // One service can have several heads. Match the request, not just the
 // physical action, and only use the search that actually supplied the plan.
 function bindOrder(w: Frame, action: string, order: Order, index: number) {
@@ -70,7 +102,11 @@ function bindOrder(w: Frame, action: string, order: Order, index: number) {
           h.rootKey === order.project
         : h.parent === null && h.root === h.module && h.rootPlan === h.plan),
   );
-  if ((retained && !eligible) || (heads.length && !materialized))
+  const specialized = heads.length > 0 && !materialized;
+  if (
+    (retained && !eligible) ||
+    (specialized && (retained || !heads.every((h) => specializedHead(w, h))))
+  )
     throw Error("corp_explanation:ice_admission");
   return {
     id: order.id,
@@ -78,6 +114,7 @@ function bindOrder(w: Frame, action: string, order: Order, index: number) {
     eligible,
     retained,
     materialized,
+    ...(specialized ? { specialized: true as const } : {}),
     heads: heads.map((h) => ({
       candidate: h.candidate,
       priority: h.priority,

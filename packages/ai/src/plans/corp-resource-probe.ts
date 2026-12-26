@@ -49,6 +49,9 @@ function installationResult(a: CorpGlobalDefenseInstallRouteAssessment) {
     return {
       status: a.knowledge === "unknown" ? ("unknown" as const) : a.disposition,
       reason: a.evidenceCode,
+      ...(a.knowledge === "unknown" && a.quoteFailure
+        ? { quoteFailure: a.quoteFailure }
+        : {}),
     };
   return {
     status: a.disposition,

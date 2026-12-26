@@ -77,9 +77,12 @@ Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
 Der Abschnitt **Schutz durch ICE** zeigt pro legalem Einbaubefehl eine
 Zeile. Über `defense.routes[].command` gehören Karte, Ziel und Kosten
 zum selben Stand. Die frühe Zentrumsprüfung (`initial`) und die allgemeine
-Einbauprüfung (`assessment`) können getrennt stattfinden. Fehlende Angaben
-lassen das Ergebnis offen. Fehlt bei einer bekannten Zugriffschance von
-null die zusätzliche Schutzwirkung, bleibt eine Vorbereitung möglich.
+Einbauprüfung (`assessment`) können getrennt stattfinden. Eine fehlende
+Bestätigung mit konkreter Ursache bleibt als `quoteFailure` am jeweiligen
+Prüfschritt erhalten. Im frühen Vorschlag bedeutet `uncertified`, dass
+die Quelle den Grund geliefert hat. Ohne diesen Beleg bleibt der Befund
+`unresolved`. Fehlt bei einer bekannten Zugriffschance von null die
+zusätzliche Schutzwirkung, bleibt eine Vorbereitung möglich.
 Die allgemeine Prüfung und ein konkreter Wertungsschutz können auch
 verschiedene Ziele für denselben Ort haben.
 
@@ -95,8 +98,13 @@ eines erfolgreichen Zugriffs ist eine eigene Größe.
 Entscheidung. Dessen `defenseService` bezeichnet den Auftrag im privaten
 Mitschnitt. Je Auftrag zeigen `eligible`, `retained` und `materialized`
 die Zugehörigkeit zur engeren Wahl, die Übergabe an die Planung und den
-bereitgestellten Einbaubefehl. Eine Finanzierung kann ohne diesen Befehl
-erhalten bleiben. Zu einem Auftrag können mehrere Kandidaten gehören.
+bereitgestellten Einbaubefehl im regulären Angebot. Eine Finanzierung
+kann ohne diesen Befehl erhalten bleiben. Ein spezialisierter Planer kann
+demselben ausführenden Plan einen weiteren Befehl hinzufügen. Dann belegt
+`specialized` den zusätzlichen Weg über die ursprüngliche Route, die
+Ergänzung und den tatsächlich eingereichten Kandidaten. Die Merkmale
+der regulären Auswahl bleiben dabei unverändert. Zu einem Auftrag können
+mehrere Kandidaten gehören.
 `heads[].searched` verlangt eine verbliebene Suchfolge ab diesem Kandidaten.
 `recommended` kennzeichnet die Auswahl vor einer möglichen Auslosung.
 

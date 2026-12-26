@@ -34,7 +34,14 @@ export function defenseOffers(d: CorpOfferDomain) {
     const stage = "central_scan";
     const a = c.assessment;
     if (a.status === "unknown")
-      return { stage, outcome: "unresolved", reason: a.reason };
+      return a.quoteFailure
+        ? {
+            stage,
+            outcome: "uncertified",
+            reason: a.reason,
+            quoteFailure: a.quoteFailure,
+          }
+        : { stage, outcome: "unresolved", reason: a.reason };
     if (a.status === "effect_missing")
       return { stage, outcome: "removed", reason: a.reason };
     const service = r.services.find(

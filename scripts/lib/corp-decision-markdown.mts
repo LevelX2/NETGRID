@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { showIceRoutes } from "./corp-ice-report.mjs";
+import { iceQuoteReason, showIceRoutes } from "./corp-ice-report.mjs";
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
 import type { HandReview } from "./corp-hand-review.mts";
 import type { DevelopmentReview } from "./corp-development-review.mts";
@@ -202,6 +202,23 @@ const labels: Record<string, string> = {
   new_remote: "Neues Fort",
   existing_site_binding: "Ort bereits gebunden",
   after_assessment_unknown: "Schutz nach Einbau offen",
+  post_install_fort_quote_incomplete:
+    "Angaben zum Fort nach Einbau unvollständig",
+  post_install_source_rez_branches_incomplete:
+    "Rez-Varianten nach Einbau unvollständig",
+  relative_ice_dependency: "abhängig von der Lage anderer ICE",
+  modifier_dependency: "abhängig von weiteren Modifikatoren",
+  rez_lifecycle_dependency: "abhängig vom Ablauf der Aktivierung",
+  variable_rez_choice_required: "variable Rez-Kosten erfordern eine Wahl",
+  mandatory_rez_cost_projection_required:
+    "zusätzliche Pflichtkosten für Rez zu klären",
+  non_fixed_run_facts: "Bedingungen des Runs noch offen",
+  post_install_source_rez_reserve_frame_unavailable:
+    "Reserve für Rez nach Einbau nicht belegt",
+  unsafe_price_and_reserve: "Preis und Reserve nicht sicher kombinierbar",
+  reserve_exceeds_certified_funding:
+    "Reserve übersteigt die bestätigten Mittel",
+  reserve_without_rez_branch: "keine passende Rez-Variante für die Reserve",
   post_install_rez_composition_not_certified: "Rez nach Einbau nicht belegt",
   unmodeled_card_mechanics: "Karteneffekt nicht abgebildet",
   corp_draw_has_no_exact_parent_need: "Kein konkreter Ziehauftrag",
@@ -2216,6 +2233,7 @@ function details(
           (r) =>
             r.command.action === p.binding.actionId &&
             r.initial &&
+            "reason" in r.initial &&
             r.initial.reason === p.reason,
         )
       )
@@ -2232,7 +2250,7 @@ function details(
             p.consolidation !== p.reason &&
             label(p.consolidation),
           label(p.reason),
-          p.quoteFailure && label(p.quoteFailure.reason),
+          p.quoteFailure && iceQuoteReason(p.quoteFailure, label),
         ]
           .filter(Boolean)
           .join(" · "),
