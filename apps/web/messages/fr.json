@@ -4537,6 +4537,7 @@
       "sourceScoredAsAgenda": "{subject} : {source} de la station comptabilisé comme projet valant {amount} {amount, plural, one {point de projet} other {points de projet}}.",
       "zurich": "Suravancement : {overadvance} pions supplémentaires ; {amount} {amount, select, 1 {crédit} other {crédits}} au début de chaque tour Corpo.",
       "stealCost": "Coût du vol : {amount} {amount, select, 1 {crédit} other {crédits}}. Sources : {sources}.",
+      "futureRunnerActions": "Le Runner doit renoncer à {added, plural, one {une action} other {# actions}}.{cumulative, select, yes { Il lui reste au total {pending} actions à passer.} other {}}",
       "pumpTotal": "Renforcé {count} fois : force {before} → {after} (+{strength}).",
       "pumpDetails": "{strength} de force {duration, select, current_run {jusqu’à la fin du piratage} current_turn {jusqu’à la fin du tour} other {pour cette rencontre}} ; force ensuite {after}.",
       "breakCost": "Coût de neutralisation : {amount} {amount, select, 1 {crédit} other {crédits}}.",

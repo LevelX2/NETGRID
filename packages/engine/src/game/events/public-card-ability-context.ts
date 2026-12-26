@@ -1501,8 +1501,6 @@ export function applyPublicCardAbilityContext(
     if (typeof legalAction.payload.futureActionDebtPending === "number")
       context.futureActionDebtPending =
         legalAction.payload.futureActionDebtPending;
-    if (typeof legalAction.payload.breakerStrengthAfter === "number")
-      context.breakerStrengthAfter = legalAction.payload.breakerStrengthAfter;
   }
   if (typeof legalAction.payload?.v1922RunnerHardwareAbility === "string") {
     context.v1922RunnerHardwareAbility =

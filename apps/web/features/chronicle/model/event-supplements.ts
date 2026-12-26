@@ -1,7 +1,14 @@
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
 import { isPaymentSupport } from "./payment-support";
-import { breakerPayment, breakerPaymentText, breakerPause, pumpPayment } from "./breaker-payment";
+import {
+  breakerPayment,
+  breakerPaymentText,
+  breakerPause,
+  hasPumpDebt,
+  pumpDebtText,
+  pumpPayment,
+} from "./breaker-payment";
 import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
@@ -1484,6 +1491,7 @@ export function chronicleEventSupplement(
       });
   }
   if (action === "pump_breaker" && !pause) {
+    if (hasPumpDebt(event)) outcomes.push(pumpDebtText(event, t));
     if (boolean(p, "aiPumpPresentation") === true)
       add("pumpTotal", {
         count: known(n("pumpCount")),

@@ -23,6 +23,41 @@ export type BreakerPayment = RunnerPayment & {
   badPublicityCredits: number;
 };
 
+export function hasPumpDebt(event: PublicGameEvent): boolean {
+  const p = event.publicPayload;
+  return (
+    (p.actionType ?? event.type) === "pump_breaker" &&
+    (p.abilityId === "variable_pump_future_action_debt" ||
+      p.futureActionDebtAdded !== undefined ||
+      p.futureActionDebtPending !== undefined)
+  );
+}
+
+export function pumpDebtText(
+  event: PublicGameEvent,
+  translate: ChronicleTranslate,
+): string {
+  const p = event.publicPayload;
+  const added = p.futureActionDebtAdded;
+  const pending = p.futureActionDebtPending;
+  if (
+    typeof added !== "number" ||
+    !Number.isSafeInteger(added) ||
+    added <= 0 ||
+    typeof pending !== "number" ||
+    !Number.isSafeInteger(pending) ||
+    pending < added ||
+    (p.abilityId === "variable_pump_future_action_debt" &&
+      p.pumpStrengthAmount !== added)
+  )
+    throw Error("chronicle_pump_debt_invalid");
+  return translate("details.futureRunnerActions", {
+    added,
+    pending,
+    cumulative: pending > added ? "yes" : "no",
+  });
+}
+
 export function breakerPause(
   action: unknown,
   payload: Record<string, unknown>,

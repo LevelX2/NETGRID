@@ -84,11 +84,15 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
 - 04a.11.2.2 trennt Finanzierung (Chiba) und ausstehende Wirkung nach
   Zahlung (Aardvark). 04a.11.2.3 zieht die Gegenprobe für variable
   Stärke aus 12.2 vor. Bei Japanese Water Torture (249) vor ICE 444
-  in den Archiven einmal +3 wählen. Im Ausgangszustand dieses Schritts
-  setzen Ausführung und Aktionsschuld 3, während `pumpStrengthAmount`
-  öffentlich 1 angibt. Beide Sichten, Gegenprobe mit dreimal +1 aus
-  `per-card-longtail.test.ts`, Zahlung und Schuld bis zum tatsächlichen
-  Aktionsverlust mit 12.2 und 12.8 abgleichen.
+  in den Archiven prüft `chronicle-variable-pump.test.tsx` aus beiden
+  Sichten einmal +3 und dreimal +1 mit Zahlungen und ausstehenden
+  Aktionen. Der ausgeführte Betrag ersetzt in der Meldung den Einzelwert.
+  Die effektive Stärke aus `runnerCurrentEncounterBreakerStrength` bleibt
+  auch mit zwei oder drei Strafmarkern erhalten. Bei Stärke 3 ist der
+  Bruch möglich, bei Stärke 2 gesperrt. In 12.2 die Wirkungsdauer und
+  Endstärke bei der Umstellung der Detailansicht erhalten. In 12.8 die
+  tatsächlichen Verluste beim Runende und beim nächsten Zug mit
+  `per-card-longtail.test.ts` abgleichen (zwei Aktionen, dann eine).
 
 - Bei der Reaktion auf einen Bruch enthält der bezahlte Preis auch die
   Zusatzkosten. 04a.11.2.2b2.1 belegt einen Credit für die Runner-Hardware

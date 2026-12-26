@@ -1,5 +1,5 @@
 import { isPaymentSupport } from "./payment-support";
-import { breakerPause } from "./breaker-payment";
+import { breakerPause, hasPumpDebt } from "./breaker-payment";
 import { germanChronicleTranslate } from "./german-chronicle";
 import { visibleCardFields } from "./card-details";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -22,6 +22,7 @@ export function formatChronicleEvent(
   if (
     context.translate ||
     isPaymentSupport(event) ||
+    hasPumpDebt(event) ||
     event.publicPayload.runnerRunEnded === true ||
     event.publicPayload.fangRunEnded === true ||
     event.publicPayload.traceStep === "program_trash" ||

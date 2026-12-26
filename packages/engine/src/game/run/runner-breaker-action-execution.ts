@@ -306,9 +306,9 @@ function executePumpBreakerAction(
       v1922RunnerProgramAbility: "variable_pump_future_action_debt",
       futureActionDebtAdded: pumpAmount,
       futureActionDebtPending: pendingDebt,
-      breakerStrengthAfter:
-        (host.cards.definitionFor(breakerId).strength ?? 0) +
-        host.cards.cardInstanceFor(breakerId).strengthModifier,
+      // The binding carries the printed unit. Report the executed increase.
+      // publicContextForAction supplies the effective encounter strength.
+      pumpStrengthAmount: pumpAmount,
     };
     if (pumpAbility?.onUseEndRun) host.run.finishRun(false, legalAction);
     return;
