@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { visibleWinningArchivesAccess } from "../../runtime/runner-archives-score";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -42,7 +43,7 @@ function capturedInput(fixture: unknown, credits?: number) {
   if (credits !== undefined) input.playerView.own.credits = credits;
   const deckSnapshotId = input.ownDeckSnapshot?.deckSnapshotId;
   if (!deckSnapshotId) throw new Error("Expected the captured Runner deck.");
-  expect(Object.values(validation).every((value) => value === true)).toBe(true);
+  assertReplayFacts(validation);
   expect(input.playerView.stateVersion).toBe(stateVersion);
   restoreAiRuntimeCheckpoint(input, deckSnapshotId, runtime);
   const projected = buildAiDecisionInputDto(input);
@@ -51,7 +52,7 @@ function capturedInput(fixture: unknown, credits?: number) {
 
 function cheaperBreakerInstall(input: AiDecisionInputWithDeckCapabilities) {
   const answer = input.playerView.own.gripOrHq.find(
-    (card) => card.title === "Loony Goon",
+    (card) => card.definitionId === 252,
   );
   const install = input.legalActions.find(
     (action) =>
@@ -107,10 +108,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 describe("Runner contest recovery", () => {
   it("restores options before spending either of the two remaining hand cards at decision 97", () => {
     const input = capturedInput(efficientBreakerReplay);
-    expect(input.playerView.own.gripOrHq.map((c) => c.title).sort()).toEqual([
-      "Loony Goon",
-      "Wizard\u2019s Book",
-    ]);
+    expect(input.playerView.own.gripOrHq.map((c) => c.definitionId).sort((a,b) => a! - b!)).toEqual([252, 285]);
     const decision = chooseAiAction(input);
     expect(
       input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
@@ -143,11 +141,9 @@ describe("Runner contest recovery", () => {
     expect(
       getPlayerView(result.state, "runner").own.rig!.find(
         (c) => c.instanceId === install.source,
-      )?.title,
-    ).toBe("Loony Goon");
-    expect(input.playerView.own.gripOrHq.map((c) => c.title)).toEqual([
-      "Wizard\u2019s Book",
-    ]);
+      )?.definitionId,
+    ).toBe(252);
+    expect(input.playerView.own.gripOrHq.map((c) => c.definitionId)).toEqual([285]);
     expect(input.playerView.own.credits).toBe(12);
     expect(centralAndRemoteRoutes(input).hq.pathCost).toBe(7);
     const decision = chooseAiAction(input);
@@ -236,12 +232,12 @@ describe("Runner contest recovery", () => {
       );
       expect(recovery).toMatchObject({
         totalRecoveryCost: 11,
-        visibleAnswer: { title: "Loony Goon" },
+        visibleAnswer: { definitionId: 252 },
       });
       expect(recovery?.installActionId).toBe(install.actionId);
       if (reason === "equal installation plus run cost") {
         input.playerView.own.gripOrHq.find(
-          (c) => c.title === "Loony Goon",
+          (c) => c.definitionId === 252,
         )!.installCost = 5;
         install.costs.find((c) => c.credits === 4)!.credits = 5;
         const after = runnerCostEffectiveCoverageRecovery(
@@ -251,7 +247,7 @@ describe("Runner contest recovery", () => {
           deck,
           minimumHandBuffer,
         );
-        expect(after?.visibleAnswer?.title).not.toBe("Loony Goon");
+        expect(after?.visibleAnswer?.definitionId).not.toBe(252);
       } else {
         input.playerView.own.clicks = 1;
         const after = runnerCostEffectiveCoverageRecovery(
@@ -521,7 +517,7 @@ describe("Runner contest recovery", () => {
     const input = capturedInput(efficientBreakerReplay);
     const nonInstallableCard =
       terminalSpendReplay.input.playerView.own.gripOrHq.find(
-        (card) => card.title === "Desperate Competitor",
+        (card) => card.definitionId === 295,
       )!;
     input.playerView.own.gripOrHq.push(
       structuredClone(nonInstallableCard) as VisibleCard,
@@ -554,7 +550,7 @@ describe("Runner contest recovery", () => {
       const hiddenIce = remoteServer.ice.find((card) => !card.known)!;
       hqServer.ice.push({ ...hiddenIce, instanceId: "review_hidden_hq_ice" });
       const additionalDefense = remoteServer.ice.find(
-        (card) => card.title === "Cinderella",
+        (card) => card.definitionId === 440,
       )!;
       for (const copy of [1, 2]) {
         const iceInstanceId = additionalDefense.instanceId + "_review_" + copy;

@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -82,10 +83,7 @@ function decide(index: number) {
   expect(capture.provenance).toBe(
     "reconstructed_from_persisted_decision_sources",
   );
-  expect(
-    Object.values(capture.validation).every((value) => value === true),
-  ).toBe(true);
-  expect(capture.validation.humanPrivateHandExcluded).toBe(true);
+  assertReplayFacts(capture.validation);
 
   const current = useCurrentMaterialSampleOffer(capture.input);
   const input: AiDecisionInputWithDeckCapabilities = {
@@ -198,8 +196,10 @@ it.each([99, 129, 145, 155])(
       n === 129 ? "runner.rig_and_coverage" : "runner.economy",
     );
     if (n === 155) {
+      const remote = input.legalActions.find(a => a.type === "start_run" && a.source === "basic_action" && a.payload?.serverId === "r1");
+      expect(remote).toBeDefined();
       const target = evaluateRunnerRunTargets({ input }).find(
-        (t) => t.actionId === "rs.r1",
+        (t) => t.actionId === remote!.actionId,
       )!;
       expect(target.prerunReserveQuote).toMatchObject({
         status: "blocked",
@@ -211,6 +211,7 @@ it.each([99, 129, 145, 155])(
 );
 it.each([88, 222])("D%i never spends an unfunded route", (n) => {
   const { action, input } = decide(n);
-  expect(input.legalActions.some((a) => a.actionId === "rs.r1")).toBe(true);
-  expect(action.actionId).not.toBe("rs.r1");
+  const remote = input.legalActions.find(a => a.type === "start_run" && a.source === "basic_action" && a.payload?.serverId === "r1");
+  expect(remote).toBeDefined();
+  expect(action.actionId).not.toBe(remote!.actionId);
 });

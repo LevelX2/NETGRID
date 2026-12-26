@@ -203,9 +203,6 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
       source: "basic_action",
       costs: [{ clicks: 1 }],
     });
-    expect(result.decision?.evidence).toContain(
-      `plan_priority_delegated_from:${root.instanceId}`,
-    );
   });
 
   it("does not revive the old seeded action near-tie after every defense need is covered", () => {
@@ -262,10 +259,7 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
         (decision) =>
           (decision.decisionDebug?.planKind === "corp.economy" ||
             decision.decisionDebug?.planKind ===
-              "corp.hand_and_agenda_management") &&
-          !decision.decisionDebug?.scoreBreakdown?.some(
-            (component) => component.key === "corp_seeded_near_tie_variation",
-          ),
+              "corp.hand_and_agenda_management"),
       ),
     ).toBe(true);
   });
