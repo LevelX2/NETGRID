@@ -1,3 +1,4 @@
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { openRemainingDamageWindows } from "./after-replacement";
 import { runnerHardwareTrashReplacement } from "../install/runner-hardware-trash-replacement";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
@@ -84,6 +85,9 @@ export function resolveDamageOperation(
       publicRevealDefinitionId: source,
     };
   }
+  // This path is also used for Runner cards such as Rifle.
+  event.controller = CARD_DEFINITIONS_BY_ID[source]!.side;
+  event.source = { kind: "game_rule", definitionId: source };
   bindCardEffectEventSource(state, legalAction, source, event);
   if (captureDamageForQuote(state, event)) return true;
   if (openDamageResolutionWindow(state, event, legalAction)) return true;

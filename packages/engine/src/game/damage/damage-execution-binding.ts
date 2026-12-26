@@ -9,8 +9,9 @@ import { traceCounterEffectDefinitionFor } from "../trace/runner-counter-effects
 import {
   damageResolutionId,
   corpScoredMeatDamageBonus,
+  scoredPdcaAgendaIds,
 } from "./damage-event-resolution";
-import { isChoiceSourceOf } from "@netgrid/shared";
+import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import { accessSourceActive } from "../access/access-source-activation";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -50,6 +51,30 @@ function markerWindowMatches(state: GameState) {
     imminentEvent: event,
     pendingChoice: choice,
   } = state;
+  if (event && choice && isChoiceSourceOf(choice.source, "damage_replacement")) {
+    const binding = readChoiceBindings(choice.source, "damage_replacement");
+    const id = binding?.sourceCardId;
+    const amount = event.payload.amount;
+    return (
+      !modification && !replacement && !!id &&
+      binding.eventId === event.eventId &&
+      scoredPdcaAgendaIds(state)[0] === id &&
+      state.activeSide === "corp" && choice.side === "corp" &&
+      event.payload.pdcaReturnPhase === state.phase &&
+      event.payload.pdcaReturnTimingPoint === state.timingPoint &&
+      event.payload.pdcaReturnActiveSide === "runner" &&
+      event.modificationWindowId === state.stateVersion &&
+      choice.stateVersion === state.stateVersion &&
+      choice.choiceId === `damage_replacement_${state.stateVersion}_${id}` &&
+      choice.presentationKey === "pdca_damage_replacement" &&
+      choice.minSelections === 1 && choice.maxSelections === 1 &&
+      typeof amount === "number" &&
+      Array.isArray(choice.options) && choice.options.length === amount + 1 &&
+      choice.options.every((option, i) =>
+        option?.id === `replace_${id}_${i}` && option.value === String(i) &&
+        option.metadata?.amount === i)
+    );
+  }
   const window = modification ?? replacement;
   if (
     !event ||

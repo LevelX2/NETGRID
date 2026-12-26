@@ -514,6 +514,27 @@ Vorrücken, Murphy-Würfen, Reserve, Korp-Installationsmarkern und
 Fortabgängen. 64 Engine- und 5 Root-Fälle bestanden. Die Review ergab
 keinen Änderungsbedarf an der getrennten Erfassung der Listen.
 
+### A-05 · Herkunft und Ersatz des Schadens
+
+Ausgangsstand `f9819a84af`. [Agenda 64](../../../packages/cards/src/specs/proteus/onr_proteus_006_please-dont-choke-anyone.card-spec.ts)
+und die Errata zu *Please Don't Choke Anyone* geben dem Runner Vorrang.
+Die Engine bindet die Korp-Quelle an die registrierte Markerdefinition.
+Die Wahl speichert die verbleibende Menge am bisherigen Paket. Ereignis,
+gewertete Agenda, Optionen, Version und Rückkehrseite müssen zusammenpassen.
+Der Markerzuwachs ist eine eigene öffentliche Änderung auf der Agenda.
+
+[Alle fünf Typen](../../../tests/project-lion/marker-pdca.test.ts) mit 0 bis
+zum vollen Ersatz geprüft. Nach 340 bleibt bei Cerberus ein Punkt, nach 342
+bei Mastiff keiner. Vollersatz verbraucht weder Karte noch Zufallsziehung
+und löst die Apotheke nicht aus. SQLite mit Restbetrag und Replay geprüft.
+Die unabhängige Review deckte zusätzlich auf, dass ein Fehlwurf von Rifle
+über denselben Aufruf wie eine Operation fälschlich PDCA anbot. Mit Wurf 5
+reproduziert, am Erzeuger korrigiert und zusammen mit Paid Stress Test
+gegengeprüft. Auch der zuvor fehlende öffentliche Auswahlbeginn ist jetzt
+mit Quelle und Restbetrag belegt. Zweitprüfung ohne offenen Befund.
+8 Root-, 11 Engine- und 14 Web-Fälle einschließlich Beginn, Verzicht,
+Teil- und Vollersatz in DE/EN/FR für beide Sichten, live und im Replay.
+
 ## Grundlage und Nachweisgrenzen
 
 Beide Instanzen prüften dieselbe Planfassung 1 und den Code

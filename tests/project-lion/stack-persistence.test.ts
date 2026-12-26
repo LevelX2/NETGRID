@@ -921,3 +921,14 @@ it.each([false, true])(
   },
   30000,
 );
+
+it("reopens the remaining PDCA point after Runner prevention", async () => {
+  const game = await markerGame(markerFixture({ hardware: 340, count: 1, agendas: [64] }));
+  await game.step();
+  const paid = await game.step("use");
+  expect(paid.state.pendingChoice?.side).toBe("corp");
+  const agenda = paid.state.corp.scoreArea[0]!;
+  const { state } = await game.step(`replace_${agenda}_1`);
+  expect(state.cardInstances[agenda]!.counters?.pdca).toBe(1);
+  expect(state.run?.approachedIceId).toBeTruthy();
+}, 30000);

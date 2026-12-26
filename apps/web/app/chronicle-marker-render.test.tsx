@@ -53,6 +53,7 @@ function renderedChronicleText(
 }
 
 const cards = {
+  64: { title: "Please Don't Choke Anyone", type: "agenda" },
   342: { title: "Lifesaver Nanosurgeons", type: "hardware" },
   340: { title: "Green Knight Surge Buffers", type: "hardware" },
   439: { title: "Cerberus", type: "ice" },
@@ -86,6 +87,10 @@ const cases = () => {
   const pass = start(markerFixture({ kind: "mastiff", hardware: 342 }));
   const first = answer(pass, "pass");
   const decline = answer(first, "decline");
+  const pdca = start(markerFixture({ kind: "mastiff", count: 1, agendas: [64], hardware: 342 }));
+  const corp = answer(pdca, "pass");
+  const direct = start(markerFixture({ count: 1, agendas: [64] }));
+  const partial = answer(start(markerFixture({ count: 1, agendas: [64], hardware: 340 })), "use");
   const mixed = markerFixture({ copies: 0, count: 1, hand: 5 });
   setCardCounterForTest(mixed, mixed.runner.identity, "mastiff", 1);
   return {
@@ -95,6 +100,11 @@ const cases = () => {
     decline,
     draw: answer(first, "draw"),
     lethal: answer(decline, "pass"),
+    pdcaDirect: direct,
+    pdcaAfterProtection: partial,
+    pdcaPass: answer(corp, corp.pendingChoice!.options[0]!.id),
+    pdcaPartial: answer(direct, direct.pendingChoice!.options[1]!.id),
+    pdca: answer(corp, corp.pendingChoice!.options[1]!.id),
     mix: start(mixed),
     tag: answer(
       answer(
@@ -184,6 +194,26 @@ for (const side of ["runner", "corp"] as const)
                   }[locale]
                 : { de: "verzichtet", en: "declined", fr: "renonce" }[locale],
             );
+          } else if (key === "pdcaDirect" || key === "pdcaAfterProtection") {
+            expect(text).toContain("Cerberus");
+            expect(text).toContain("Please Don't Choke Anyone");
+            expect(text).toContain("PDCA");
+            expect(text).toContain((key === "pdcaDirect" ? "2 " : "1 ") + net);
+          } else if (key === "pdcaPass") {
+            expect(text).toContain("Mastiff");
+            expect(text).toContain("1 " + core);
+            expect(text).not.toContain("PDCA");
+          } else if (key === "pdcaPartial") {
+            expect(text).toContain("Cerberus");
+            expect(text).toContain("1 " + net);
+            expect(text).toContain("PDCA");
+            expect(receipt.cardsTrashed).toBe(1);
+          } else if (key === "pdca") {
+            expect(text).toContain("Mastiff");
+            expect(text).toContain("Please Don't Choke Anyone");
+            expect(text).toContain("PDCA");
+            expect(text).toContain("0 " + core);
+            expect(text).not.toContain("All-Night Pharmacy");
           } else if (key === "mix") {
             expect(text).toContain("Cerberus");
             expect(text).toContain("Mastiff");

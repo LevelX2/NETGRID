@@ -2,7 +2,8 @@ import { getLegalActions, getPlayerView, hashState, replayEvents, validateGameSt
 import { RandomPurposeCode, type GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { rifleBoost, rifleFixture, riflePass, rifleRoll } from "../../../../tests/cards/rifle/fixture";
-import { apply } from "../test-fixtures/mechanic-smoke-fixtures";
+import { addCorpCardToHqForTest } from "../test-fixtures/index-test-helpers";
+import { apply, scoreCorpAgendaForTest } from "../test-fixtures/mechanic-smoke-fixtures";
 import { projectLegalActionTransitionForQuote } from "../game/action-quote-projection";
 
 function dieEvents(s: GameState) {
@@ -53,6 +54,18 @@ it.each([1, 4, 5, 6] as const)("uses the actual die %s and drains each Stealth s
     ))).toBe(true);
   expect(validateGameState(after).ok).toBe(true);
   expect(replayEvents(before, after.eventLog.slice(before.eventLog.length)).actualFinalStateHash).toBe(hashState(after));
+});
+
+it("does not offer PDCA on the Runner's preventable Rifle backfire", () => {
+  const { encounter } = rifleRoll(5);
+  addCorpCardToHqForTest(encounter, 64, "pdca");
+  const agenda = scoreCorpAgendaForTest(encounter, 64);
+  const after = apply(encounter, "runner", a => a.payload?.runnerAbility === riflePass);
+  expect(after.pendingChoice).toBeUndefined();
+  expect(after.runner.coreDamage).toBe(encounter.runner.coreDamage + 1);
+  expect(after.cardInstances[agenda]!.counters?.pdca).toBeUndefined();
+  expect(replayEvents(encounter, after.eventLog.slice(encounter.eventLog.length)).actualFinalStateHash)
+    .toBe(hashState(after));
 });
 
 it("spends exactly three to boost above a stronger ICE without a die or Stealth loss", () => {
