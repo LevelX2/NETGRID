@@ -19,6 +19,7 @@ export function firstDamageRewardFixture(
     crash?: boolean;
     rdInterface?: boolean;
     tagAnswers?: boolean;
+    hiddenResources?: boolean;
     virus?: boolean;
   } = {},
 ) {
@@ -34,6 +35,12 @@ export function firstDamageRewardFixture(
       { id: 40, quantity: 2 },
       { id: 383, quantity: 2 },
       { id: 730, quantity: 1 },
+      ...(options.hiddenResources
+        ? [
+            { id: 190, quantity: 1 },
+            { id: 198, quantity: 1 },
+          ]
+        : []),
       ...(options.tagAnswers
         ? [
             { id: 373, quantity: 1 },

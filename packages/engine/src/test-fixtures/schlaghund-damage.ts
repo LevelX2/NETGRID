@@ -13,6 +13,7 @@ export function schlaghundHit({
   grip = 3,
   tags = 6,
   replacement = true,
+  extraRunnerCards = [] as number[],
   pharmacy = false,
   response = false,
   fridge = false,
@@ -27,6 +28,7 @@ export function schlaghundHit({
         ...runner,
         cards: [
           ...runner.cards,
+          ...extraRunnerCards.map((id) => ({ id, quantity: 1 })),
           ...(poppy ? [{ id: 1269, quantity: 1 }] : []),
           ...(pharmacy ? [{ id: 732, quantity: 1 }] : []),
           ...(response ? [{ id: 199, quantity: 1 }] : []),

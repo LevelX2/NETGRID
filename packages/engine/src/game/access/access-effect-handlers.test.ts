@@ -600,7 +600,7 @@ describe("access effect handlers", () => {
     const { host, state } = makeHost(action);
     host.damage.resolveDamageOperation = () => {
       state.imminentEvent = {
-        eventId: "imminent_damage_8_damage.7.557",
+        eventId: "imminent_damage_8",
         eventType: "damage",
         source: { kind: "card", instanceId: "trap", definitionId: 557 },
         controller: "corp",

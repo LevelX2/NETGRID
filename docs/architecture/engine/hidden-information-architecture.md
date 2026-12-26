@@ -1,6 +1,6 @@
 # Verdeckte Spielinformationen
 
-Stand: 2026-12-25
+Stand: 2026-12-26
 
 NETGRID ist ein Spiel mit verdeckten Informationen. Dieses Dokument legt fest,
 welche Angaben die Engine veröffentlicht, wie öffentliche Bezeichner entstehen
@@ -269,6 +269,24 @@ Auswahl für dieselbe Stufe in den Optionen.
 | HQ, F&E, Nebenforts und Archiv                                           | Tatsächlicher Zugriff; `access-breach-lifecycle.ts` überspringt keine entscheidungslosen Kartentypen und keine Archivkarten. Der Runner bestätigt deren Abschluss.                                                                              |
 | Schaden, Tagaufnahme und Trash installierter Runner-Karten               | Öffentlich anstehendes Ereignis; `prevention-window.ts` erhält bei fehlenden Präventionsmöglichkeiten ein reines Passangebot. Pflichtwirkungen werden dadurch nicht freiwillig.                                                                 |
 
+Bei verhinderbarem Schaden kann der Runner bereits vor der Prävention
+eine Handkarte zum Ersatz einsetzen. Der verstärkte Halt bietet bei
+nicht leerer Hand deshalb auch ohne passende Karte einen Verzicht an,
+wenn das Paket die Handgröße übersteigt oder im Zug der Korp
+Fleischschaden ansteht. Maßgeblich sind Schadensart und Zugphase.
+Ignorierter oder aufgeschobener Schaden erhält dadurch kein Ersatzfenster.
+Nach dem Verzicht gelten die üblichen Präventionsregeln. In `off` und
+`normal` bleibt ein Halt bei einer vorhandenen Antwort beobachtbar.
+
+Für Schaden und Tags können mehrere Reaktionsstufen anstehen. Liegt eine
+verdeckte Runner-Ressource, richtet sich auch die Reihenfolge der geschützten
+Haltepunkte nach dem [öffentlichen Anlass](damage-runtime-architecture.md#nicht-offensichtliche-verträge).
+Die Frage nach einer Zahlung für Full Body Conversion erreicht die Korp
+daher auch bei fehlendem Unterschlupf erst nach der frühen Runner-Stufe.
+Dasselbe gilt für eine spätere offene Tag-Vermeidung. Die Korp erhält aus
+der Zahl der Halte und dem Wechsel des Entscheidungsrechts in diesen
+Verläufen keinen Hinweis auf eine ungenutzte verdeckte Fähigkeit.
+
 Kartenspezifische Aktionen bleiben an ihre bestehenden Legalitäts-, Kosten-,
 Ziel- und Choice-Owner gebunden. Eine Auswahl nach dem bewussten Nutzen und
 Aufdecken einer Fähigkeit darf deren tatsächliche Folgen zeigen. Die Stufe
@@ -324,6 +342,14 @@ bleiben Teil der gezielten Prüfung. Serverfälle prüfen private Metadaten,
 SQLite-Wiederöffnung, Reconnect und bestätigtes Undo. Webfälle prüfen
 Run-Autopass-Sperre und Profilform; der Firefox-Fall prüft Umschalten,
 Tooltip und Neuladen. Zusätzliche Geheimnisscans gibt es nicht.
+
+Die [Schadensvergleiche](../../../tests/project-lion/hidden-damage-options.test.ts)
+prüfen private Ersatzmöglichkeiten auf der Hand, verdeckte Prävention,
+Tag-Vermeidung und vertauschte ICE-Kopien. Die öffentlichen Belege geben
+keine verdeckten Optionszahlen und keine physischen ICE-Kennungen aus.
+Der Vergleich endet dort, wo die Regeln Karten aufdecken oder eine andere
+Seite tatsächlich eine Entscheidung treffen muss. So legt das Programm
+234 bei Benutzung die Hand offen in die Ablage.
 
 Der Schutz gilt jeweils für die Seite, die `reinforced` gewählt hat. Reale
 Aktionen, Aufdeckungen und Folgen bleiben sichtbar. Die Einstellung selbst

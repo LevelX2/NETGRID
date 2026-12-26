@@ -1,15 +1,16 @@
 # Engine-Architektur
 
-Stand: 2026-12-24
+Stand: 2026-12-26
 
 Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturverträge der NETGRID Rules Engine. Abgeschlossene Extraktions-, Migrations-, Audit- und Remediation-Prozesse werden nicht als zweite Architekturhistorie konserviert; ihre Historie liegt in Git.
 
 ## Project Lion
 
-Der [Projektplan mit Arbeitsstand](project-lion.md) führt die Kapselung der
-Engine gegenüber den Spielern und die anschließende Einführung des
-Ausführungsstapels. Der [Spielervertrag](player-contract.md) beschreibt
-Wissen, Angebot, Eingabe und Rückfragen für Mensch, KI und Testspieler.
+Der [Spielervertrag](player-contract.md) beschreibt Wissen, Angebot, Eingabe
+und Rückfragen für Mensch, KI und Testspieler. Der
+[Ausführungsstapel](execution-stack.md) hält unterbrochene Aktionen innerhalb
+der Engine fest. Die [Abnahme](project-lion.md#lion-11--gesamtprojekt-abnehmen)
+belegt beide Verträge und verlinkt die Entscheidung über den Umfang.
 
 ## Führende Architektur
 

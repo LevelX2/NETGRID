@@ -1,14 +1,19 @@
 # Project Lion – Kapselung und Ausführungsstapel der NETGRID Engine
 
-Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
+Stand 26.12.2026 · Projektplan und Abnahmen · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-11 läuft.** Drei wartende Aufrufer teilen sich den Stapel. Zum Abschluss prüfen wir den unveränderten Spielervertrag, Speichern und Laden, Undo, Zufallsfolge und Replay.
+**LION-11 ist abgeschlossen.** Der [Spielervertrag](player-contract.md)
+trennt die Entscheidungen von Mensch und KI von Anzeige und Regelausführung.
+Beim Bezahlten Stresstest, bei TRAP und bei Schlaghund setzt die Engine
+unterbrochene Aktionen über den [Stapel](execution-stack.md) fort. Beide
+ursprünglichen Fehler sind behoben.
 
-Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
-Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
-Die Übernahme nach `main` steht aus. Jedes Paket erhält eine eigene Prüfung,
-ein unabhängiges Review und einen lokalen Commit. Die [Tabelle](#arbeitsstand)
-führt die Nachweise. Die Schritte bleiben über ihre Kennung in Git auffindbar.
+Die [Gesamtabnahme](#lion-11--gesamtprojekt-abnehmen) gilt für
+`codex/project-lion` auf Basis von `268a32d805`. Die Übernahme nach
+`main` steht aus. Die [Tabelle](#arbeitsstand) führt Aufgabe, Abhängigkeit
+und Nachweis. Zu jedem der 13 Pakete ab LION-01 gibt es eine gezielte
+Prüfung, ein unabhängiges Review und einen lokalen Commit mit der Kennung
+des Schritts.
 
 ## Ziel und Reihenfolge
 
@@ -75,28 +80,17 @@ werden gesondert behandelt.
 | LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | Erledigt | 26.12.2026 · [Erster Pilot](#lion-08--pilot-mit-dem-bezahlten-stresstest) ab `379b50a51d`. Auszahlung 5/5. 134 Engine-, 12 Web-, 8 KI- und drei Tiefenfälle grün. Typen, Struktur, Credit- und Paketgrenzen geprüft. Nachreview zu Verteilung, Reihenfolge, Fenstern und Bindungen freigegeben. |
 | LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | Erledigt | 26.12.2026 · [Zweiter Pilot und Messungen](project-lion-piloten.md) ab `1838b2be75`. 244 Engine-, 16 KI- und 7 Chronikfälle grün. Typen, Struktur, Credit- und Paketgrenzen geprüft. Nachreview zu Belegen, Aktivierung und Tagfenster freigegeben. |
 | LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | Erledigt | 26.12.2026 · [Schlaghund und Abgrenzung](#lion-10--umfang-festlegen-und-gezielt-umstellen) ab `1e707ae69d`. 129 Engine-Fälle plus ein direkter Treffer, 4 Webfälle, Typen, i18n und Struktur grün. Unabhängige Nachprüfung von Bindung und Abbruch freigegeben. |
-| LION-11 | Teil 2 und Gesamtprojekt abnehmen | 10 | In Arbeit | Erneuter Nachweis von LION-05 und geprüfte Ablaufverträge |
+| LION-11 | Teil 2 und Gesamtprojekt abnehmen | 10 | Erledigt | 26.12.2026 · [Gesamtabnahme](#lion-11--gesamtprojekt-abnehmen) ab `67f7738f21`. 285 gezielte Tests bestanden, davon 21 paketübergreifende Vergleiche, 236 Engine-, fünf Server-, 15 Web- und acht KI-Fälle. Typ- und Strukturprüfungen bestanden. Das unabhängige Abschlussreview hat die Korrekturen am Schutz verdeckter Angaben und an der Reihenfolge der Halte nachgeprüft und freigegeben. |
 
 ### Fortsetzung in einem neuen Chat
 
-Bei „Project Lion“ zuerst diese Tabelle lesen. Für eine Statusfrage den
-erreichten Stand, offene Punkte und den nächsten Schritt nennen. Bei einem
-Fortsetzungsauftrag die Belege mit dem aktuellen Code abgleichen und am ersten
-offenen Schritt mit erfüllten Voraussetzungen weiterarbeiten, sofern der
-Auftrag keinen bestimmten Schritt nennt. LION-01a und LION-01b können sofort
-beginnen. Ein abgeschlossenes LION-01a bestätigt nur den Testnachweis.
-Der Auszahlungsfehler bleibt bis zur Abnahme von LION-08 offen.
-LION-03 und LION-04 können unabhängig voneinander bearbeitet werden.
-
-Beim Beginn den Status auf **In Arbeit** setzen. Bei einer **Blockade** die
-Ursache und die nächste mögliche Handlung eintragen. **Erledigt** setzt das
-unten beschriebene Ergebnis voraus. In der letzten Spalte Datum, konkreten
-Beleg und geprüften Stand vermerken. Bei Codeänderungen gehören dazu die
-gezielten Prüfergebnisse und die Angabe, ob die Änderung nur im Arbeitszweig
-oder bereits auf `main` vorliegt. Eine offene Integration bleibt sichtbar.
-Den nächsten Schritt oben nachführen. Teilaufgaben bei Bedarf mit eigener
-Kennung wie `LION-10a` in die Tabelle aufnehmen. Bei Rückschritten den
-betroffenen Schritt wieder öffnen und die Folgeabhängigkeiten prüfen.
+Bei „Project Lion“ zuerst diese Tabelle und die
+[Gesamtabnahme](#lion-11--gesamtprojekt-abnehmen) lesen. Für die Frage nach
+der Übernahme den Commitstand von `main` prüfen. Die Tabelle unterscheidet
+Nachweis und Korrektur. LION-01a hat die fehlenden fünf Credits reproduziert,
+LION-08 hat den Auslöser über den Stapel behoben. LION-01b gehört zur
+Spielergrenze. Bei einem Rückschritt den betroffenen Schritt und seine
+Abhängigkeiten am aktuellen Code prüfen und den Stand mit Beleg nachführen.
 
 ## Ausgangsstand
 
@@ -109,8 +103,8 @@ Spielablauf dem Gegner eine Handlungsmöglichkeit verraten.
 
 Die [Zwillingstests der Engine](../../../packages/engine/src/index-tests/mechanics/hidden-information-boundary.test.ts)
 und der [KI-Eingaben](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
-sind vorhandene Nachweise für einzelne Pfade. Die vollständige Trennung von
-Regelausführung, Darstellung und Entscheidung bleibt für Lion zu prüfen.
+belegten bereits einzelne Pfade. Lion ergänzte die Prüfung der Trennung von
+Regelausführung, Darstellung und Entscheidung.
 
 ### Reviewbefunde
 
@@ -122,10 +116,9 @@ und `7481ec2e92` änderten sich ausschließlich Webtests.
 
 **Entscheidung zur Reihenfolge.** Der Moderator empfahl, beide Fehler vor
 dem Umbau separat zu beheben. Für die KI-Rückfrage gilt diese Empfehlung.
-Bei der Auszahlung soll der Pilot zeigen, dass der Stapel den unterbrochenen
-Vorgang selbst wieder aufnimmt. Eine vorgezogene Reparatur würde genau
-diesen Unterschied verdecken. LION-01a sichert den Ausgangsfall, LION-08
-übernimmt die Korrektur. Bis dahin kann der Fehler in Partien weiter auftreten.
+Bei der Auszahlung diente die fehlende Rückkehr als Nachweis für den Stapel.
+Deshalb sicherte LION-01a den Ausgangsfall. Erst LION-08 änderte den Ablauf
+und behob den Fehler.
 
 Die drei Berichte liegen lokal unter `docs/Berichte/Project-Lion/` und sind
 von Git ausgenommen. Die folgenden Aufgaben enthalten die entscheidenden
@@ -214,16 +207,16 @@ verursacht zwei Netzwerkschaden und bringt danach fünf Credits. Die
 lässt den Runner nach dem ersten Schaden ziehen. Würfelt die
 [Ressourcenkontrolle](../../../packages/engine/src/game/corp/resource-control-draw.ts)
 eine Eins, kann die Korp über die Investmentgesellschaft den Credit umleiten.
-Nach ihrer Antwort erhält der Runner bereits neue Aktionen, obwohl die fünf
-Credits ausstehen und `pendingOnPlayDamageContinuation` noch offen ist.
+Im Ausgangsstand erhielt der Runner nach der Antwort bereits neue Aktionen,
+obwohl die fünf Credits ausstanden und `pendingOnPlayDamageContinuation`
+noch offen war.
 
 Die [Auswahlauflösung](../../../packages/engine/src/game/choices/pending-choice-resolution.ts)
-prüft die Rückkehr, während die Ziehfolge noch wartet. Erst die
+prüfte die Rückkehr, während die Ziehfolge noch wartete. Erst die
 [Nachbereitung](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts)
-schließt das Ziehen ab. Die [Schadensbelohnung](../../../packages/engine/src/game/damage/first-damage-rewards.ts)
-endet dann, ohne die [ursprüngliche Effektfolge](../../../packages/engine/src/ability-engine/onplay-damage-continuation.ts)
-fortzusetzen. LION-01a hält fest, an welcher Stelle die Rückkehr ausbleibt.
-Der produktive Ablauf bleibt in diesem Schritt unverändert.
+schloss das Ziehen ab. Die [Schadensbelohnung](../../../packages/engine/src/game/damage/first-damage-rewards.ts)
+endete dann, ohne die [ursprüngliche Effektfolge](../../../packages/engine/src/ability-engine/onplay-damage-continuation.ts)
+fortzusetzen. Der produktive Ablauf blieb in diesem Schritt unverändert.
 
 **Nachstellung.** In den [Testdecks](../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts)
 `ONR_V1_1_2K_RUNNER_DECK` und `ONR_V1_1_2K_CORP_DECK` die beteiligten
@@ -395,7 +388,7 @@ Engine-Interna durchlaufen. Bei gleicher Fenstersteuerung Wissen und legale
 Alternativen vergleichen. Bei gleichzeitigen Angeboten die Auswahl des
 KI-Sitzes durch den Server gesondert vom Angebot beider Seiten prüfen.
 Beim Vorrücken auch die Zahlungsquellen der Einzelschritte vergleichen.
- Vorgegebene gleiche Entscheidungen müssen dieselben
+Vorgegebene gleiche Entscheidungen müssen dieselben
 Kosten, Ziele, öffentlichen Folgen und nächsten Angebote ergeben. Ein Wechsel
 des Spielers mitten in einer laufenden Partie gehört nicht zur Abnahme.
 
@@ -632,3 +625,80 @@ Die [Testregeln](../../runbooks/testing.md) gelten für alle Schritte.
 Gezielt die betroffenen Pfade prüfen und das Ergebnis beim jeweiligen Schritt
 vermerken. Beim Abschluss die gültigen Regeln in den führenden Verträgen
 festhalten und den Verweis auf Project Lion zum abschließenden Stand führen.
+
+**Ergebnis der Spielervergleiche.** Die drei Dateien des Vergleichs aus
+[LION-05](#lion-05--kapselung-abnehmen) sind seit `7a3c5a6d94` unverändert.
+Nach dem Umbau bestehen dieselben neun fachlichen Vergleiche, 24 Engine-Fälle
+zu Angeboten, Fensterhalt und Vorrücken sowie drei Serverfälle zu Sitzwahl,
+privater Wiederverbindung und Undo mit wiederkehrender Aktionsnummer.
+Beide [Worker-Fälle](../../../apps/server/src/ai-turn-plan-quote.native.test.ts)
+aus LION-01b bestehen weiterhin. Alle fünf Ausgangsverläufe des Stresstests
+zahlen fünf Credits und enden ohne offene Frage oder wartenden Eintrag.
+
+**Nacharbeit aus dem Abschlussreview.** Die
+[neun Gegenproben](../../../tests/project-lion/hidden-damage-options.test.ts)
+prüfen die Angaben für beide Seiten, die KI und das Spieler-Replay.
+
+- Vor der Korrektur unterschieden sich die öffentlichen Belege zum Ersatz
+  durch eine oder zwei Möglichkeiten, je nachdem, ob Karte 290 auf der
+  Hand war. Die Zahl der möglichen Präventionen und der Tag-Vermeidung
+  verriet ebenfalls eine verdeckte Ressource. Die private Wahl behält
+  alle Optionen. Für die eigene Korp-Zahlung zählen nur offene Quellen
+  der aktuellen Stufe, unabhängig von der persönlichen Einstellung.
+- Der [verstärkte Halt](hidden-information-architecture.md#persönlicher-fensterhalt)
+  wechselte bei sonst gleicher Stellung je nach Handinhalt zwischen
+  Ersatz und Prävention. Jetzt bestimmt der öffentliche Anlass auch den
+  reinen Verzicht auf Ersatz. Damit kann vor der Prävention eine weitere
+  Passentscheidung anstehen. Bei einer verdeckten Ressource erhalten beide
+  Vergleichsstellungen dieselbe Reihenfolge der geschützten Halte bis zur
+  Korp-Zahlung, der späteren Prävention oder dem Tag. Vor der Korrektur
+  verrieten diese drei Abläufe die frühere Antwortmöglichkeit. `off` und
+  `normal` behalten ihr bisheriges Verhalten. Tatsächliche Aufdeckungen
+  bleiben sichtbar.
+- Bei einem Tausch zweier ICE-Kopien von 469 unterschied sich die
+  öffentliche `originalEventId` im Schaden. Die [Kennung des Pakets](damage-runtime-architecture.md#nicht-offensichtliche-verträge)
+  bindet jetzt an die Eröffnungsversion. Die physische Kopie bleibt in
+  der internen Schadenszuordnung. Vom Ersatzfenster bis zur Auflösung
+  stimmen die Ausgaben für den Runner in beiden Stellungen überein.
+
+**Unterbrochene Partien.** Der [Integrationstest](../../../tests/project-lion/stack-persistence.test.ts)
+setzt für jede der drei Stellungen ein eigenes SQLite-Spiel auf. Er beginnt
+mit dem vorbereiteten Brett als Anfangszustand. Ab dort wird jede Aktion
+aus dem aktuellen Angebot über den Matchdienst eingereicht. Der Test
+schließt den Speicher, öffnet ihn neu und verbindet beide Sitze wieder.
+
+| Ablauf | Nachweis bei Wiederaufnahme |
+| --- | --- |
+| Bezahlter Stresstest | Undo über den verdeckten Schaden ist gesperrt. Die zulässige Rücknahme der späteren Korp-Entscheidung stellt beide Stapeleinträge, die offene Frage und alle bisherigen Zufallsziehungen wieder her. Ein Credit im Pool oder zwei auf der Investmentgesellschaft, jeweils genau fünf beim Runner. |
+| TRAP | Nach dem Laden wartet die bezahlte Karte auf die Ziehentscheidung. Die Korp zahlt einmal vier Credits. Der Runner erhält einen Tag. Nach Verzicht auf Trashing steht die zweite Zugriffskarte an der richtigen Position. |
+| Schlaghund | Der Wurf liegt vor der Unterbrechung. Nach dem Laden ersetzt der Runner den Schaden. Die Quelle landet genau einmal im Archiv. Es gibt keinen zweiten Wurf. |
+
+In allen drei Fällen stimmen Wiederholung ab dem Anfangszustand, StateHash,
+Zufallszähler und Ziehungsbelege mit dem gespeicherten Stand überein. Beide
+Spielersichten bleiben über erneutes Öffnen gleich. Aktionen, Bootstrap,
+Wiederverbindung, Spieler-Replay, KI-Eingaben und Undo geben in den geprüften
+Stellungen keine Stapelstruktur aus. Für diese Fragen mit bereits sichtbaren
+Fakten wurden beide Spielersichten, nummerierten Webangebote und KI-Eingaben
+zusätzlich mit denen einer Kopie ohne `executionStack` verglichen. Alle
+stimmten überein. Die Kopie diente ausschließlich zur Prüfung der Ausgabe.
+
+**Technische Prüfungen.** Die Typprüfungen für Shared, Engine, KI, Server,
+Web und die Vergleichsdateien sind grün. Bestanden sind die Prüfungen
+für Engine-Struktur, Zugriff auf Auswahlquellen, Credit-Zuwachs und
+Paketgrenzen sowie für KI-Hinweise, KI-Struktur und generische Zugriffe
+auf Kartenkennungen. Der Abgleich mit der Bestandsaufnahme bestätigt
+47 verbleibende Felder und die drei in LION-10 benannten Ablösungen.
+Ein erneuter Messlauf bestätigte für alle acht Zeilen aus LION-09 die
+Ausgangsstände, Speichergrößen und fachlichen Ergebnisse einschließlich
+der Korp-Auswahl. Die Laufzeiten schwanken weiterhin.
+
+**Gültige Verträge.** Der [Spielervertrag](player-contract.md) beschreibt
+die Kapselung. Die Engine besitzt den [Stapel](execution-stack.md) und
+speichert ihn gemäß [Persistenzvertrag](../maintenance/action-persistence-contract.md#unterbrochene-aktionen).
+Die [Messungen](project-lion-piloten.md) und der
+[Umfang](project-lion-ablaeufe.md#umfang-nach-den-piloten) begründen die drei
+umgestellten Aufrufer. Gleichrangige Listen, Phasen und eigenständige
+Reaktionen behalten ihre fachliche Reihenfolge. Ältere Spielstände mit
+abgelösten Fortsetzungen und frühere v1-Zugplanauswahlen wurden nicht
+migriert. Die Nachweise betreffen denselben Engine-Stand. Ein Gesamtlauf
+oder eine Übernahme nach `main` war nicht Teil der Prüfung.
