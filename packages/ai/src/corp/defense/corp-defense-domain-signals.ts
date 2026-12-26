@@ -1,6 +1,6 @@
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
-import { visibleBreakerCoverageQuote } from "@netgrid/engine";
+import { settleCorpCreditGainDebt, visibleBreakerCoverageQuote } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { readCorpIceInstallFacts } from "./ice-install-facts";
@@ -250,6 +250,12 @@ export function corpGlobalDefenseInstallRoute(
     : undefined;
 }
 
+export type CorpDefensePaymentBudget = Readonly<{
+  credits: number;
+  clicks: number;
+  corpCreditGainDebt: number;
+}>;
+
 export function corpQualitativeIceStagingSignal(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
@@ -258,7 +264,7 @@ export function corpQualitativeIceStagingSignal(
   facts: CorpDefenseDomainSignalFacts,
   layeredParent?: CorpLayeredIceStagingParent,
   options?: {
-    paymentBudget?: Readonly<{ credits: number; clicks: number }>;
+    paymentBudget?: CorpDefensePaymentBudget;
     requestedLayer?: string;
     observe?: (review: CorpIceStagingReview) => void;
   },
@@ -413,12 +419,11 @@ export function corpQualitativeIceStagingSignal(
   if (rezFundingGap > 3 && !boundedRemoteFundingHorizon)
     return reject("funding_horizon", budget);
   if (
-    corpSpendConsumesKnownCentralRezReserve(
-      input,
-      centralAllocation,
-      creditsAfterInstall,
-      clicksLeft,
-    )
+    corpCentralRezShortfall(input, centralAllocation, {
+      credits: creditsAfterInstall,
+      clicks: clicksLeft,
+      corpCreditGainDebt: available.corpCreditGainDebt ?? 0,
+    })
   ) {
     return reject("central_reserve", budget);
   }
@@ -682,8 +687,11 @@ export function corpSpendConsumesKnownCentralRezReserve(
     corpCentralRezShortfall(
       input,
       centralAllocation,
-      creditsAfterInstall,
-      clicksAfterInstall,
+      {
+        credits: creditsAfterInstall,
+        clicks: clicksAfterInstall,
+        corpCreditGainDebt: input.playerView.own.corpCreditGainDebt ?? 0,
+      },
       claimScope,
     ) !== undefined
   );
@@ -700,8 +708,7 @@ export type CentralRezShortfall = Readonly<{
 export function corpCentralRezShortfall(
   input: AiDecisionInput,
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
-  creditsAfterInstall: number,
-  clicksAfterInstall: number,
+  after: CorpDefensePaymentBudget,
   claimScope?: Parameters<typeof corpSpendConsumesKnownCentralRezReserve>[4],
 ): CentralRezShortfall | undefined {
   const { credits, clicks } = input.playerView.own;
@@ -711,7 +718,7 @@ export function corpCentralRezShortfall(
     input,
     centralAllocation,
     credits,
-    creditsAfterInstall,
+    after.credits,
     claimScope,
     "current",
   );
@@ -743,7 +750,7 @@ export function corpCentralRezShortfall(
     return [{ gain, clicks: costs.clickCost }];
   });
 
-  function fundedCredits(balance: number, remainingClicks: number) {
+  function fundedCredits(balance: number, remainingClicks: number, debt: number) {
     const additional = Math.max(
       0,
       ...basicFunding.map(
@@ -752,11 +759,14 @@ export function corpCentralRezShortfall(
           funding.gain,
       ),
     );
-    return balance + additional;
+    // A prior payout may already have settled all or part of the debt.
+    return balance + settleCorpCreditGainDebt(additional, debt).poolGain;
   }
-  const availableBefore = fundedCredits(credits, clicks);
-  const availableAfter = fundedCredits(creditsAfterInstall, clicksAfterInstall);
-  if (availableBefore === credits && availableAfter === creditsAfterInstall)
+  const availableBefore = fundedCredits(
+    credits, clicks, input.playerView.own.corpCreditGainDebt ?? 0,
+  );
+  const availableAfter = fundedCredits(after.credits, after.clicks, after.corpCreditGainDebt);
+  if (availableBefore === credits && availableAfter === after.credits)
     return undefined;
   return centralProtectionClaimLost(
     input,
@@ -976,7 +986,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
   serverId: string,
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
   facts: CorpDefenseDomainSignalFacts,
-  paymentBudget?: Readonly<{ credits: number; clicks: number }>,
+  paymentBudget?: CorpDefensePaymentBudget,
 ): CorpGlobalDefenseInstallRouteAssessment {
   if (serverId === "new_remote") {
     return {
@@ -1062,12 +1072,11 @@ export function corpGlobalDefenseInstallRouteAssessment(
   const sourceDefense = install.profile;
   const threatenedCentralWithLostReserve =
     (server?.ice.length ?? 0) > 0
-      ? corpCentralRezShortfall(
-          input,
-          centralAllocation,
-          available.credits - projectedInstallCredits,
-          available.clicks - projectedInstallClicks,
-        )
+      ? corpCentralRezShortfall(input, centralAllocation, {
+          credits: available.credits - projectedInstallCredits,
+          clicks: available.clicks - projectedInstallClicks,
+          corpCreditGainDebt: available.corpCreditGainDebt ?? 0,
+        })
       : undefined;
   if (threatenedCentralWithLostReserve !== undefined) {
     return {
@@ -1327,12 +1336,11 @@ export function corpGlobalDefenseInstallRouteAssessment(
   }
   if (
     projection.certifiedZeroBidTraceStopId &&
-    corpSpendConsumesKnownCentralRezReserve(
-      input,
-      centralAllocation,
-      projection.creditsAfterDefense,
-      projection.clicksAfterDefense,
-    )
+    corpCentralRezShortfall(input, centralAllocation, {
+      credits: projection.creditsAfterDefense,
+      clicks: projection.clicksAfterDefense,
+      corpCreditGainDebt: available.corpCreditGainDebt ?? 0,
+    })
   )
     return {
       knowledge: "known",

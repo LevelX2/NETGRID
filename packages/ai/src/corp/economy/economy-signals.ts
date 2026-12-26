@@ -744,12 +744,11 @@ export function corpEconomyDevelopmentCampaigns(
       // including its click, must preserve the same reachable reserve as Defense.
       if (
         runIncome &&
-        corpCentralRezShortfall(
-          input,
-          centralDefenseAllocation,
-          creditsAfterSetup,
-          input.playerView.own.clicks - paybackInput.setupActionCost,
-        )
+        corpCentralRezShortfall(input, centralDefenseAllocation, {
+          credits: creditsAfterSetup,
+          clicks: input.playerView.own.clicks - paybackInput.setupActionCost,
+          corpCreditGainDebt: input.playerView.own.corpCreditGainDebt ?? 0,
+        })
       )
         continue;
       let payback = assessCorpEconomyAssetPayback(paybackInput);

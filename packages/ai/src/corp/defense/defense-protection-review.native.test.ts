@@ -555,3 +555,52 @@ it.each([
     ).toBe(veto);
   },
 );
+
+it.each([3, 2])("carries debt through payout of %i, installation and the last funding click", (stored) => {
+  const model = currentPosition("bank-reserve", [530, 449, 450, 691]);
+  model.board
+    .withCorpHqSize(0)
+    .withCorpCredits(2)
+    .withRunnerCredits(0)
+    .withCorpIceOnServer("rd", 691)
+    .withCorpRemoteRoot("r1", 530, 0, { rezzed: true, faceup: true })
+    .withRezzedCorpIceOnServer("r1", 449)
+    .withCorpCardInHq(450);
+  const state = model.state;
+  const bank = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
+  state.cardInstances[bank]!.counters = { bit: stored };
+  state.corp.clicks = 3;
+  state.actionEconomy = { ...state.actionEconomy, corpCreditForfeitDebt: { remaining: 1 } };
+  const input = model.readInput();
+  const reserve = input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!;
+  expect(reserve.effectiveRezCostQuote).toMatchObject({ complete: true, finalCredits: 4 });
+  const payout = input.legalActions.find((a) =>
+    a.source === bank && a.payload?.hostedCreditTakeAmount === stored
+  )!;
+  const place = (a: LegalAction) =>
+    a.type === "install_card" && a.payload?.placement === "ice" && a.payload.serverId === "r1";
+  const install = input.legalActions.find(place)!;
+  const candidate = buildActionSemanticCandidates(input).find(
+    (entry) => entry.actionId === install.actionId,
+  )!;
+  const paid = apply(structuredClone(state), payout);
+  const own = model.readInput(paid).playerView.own;
+  expect(own.credits).toBe(2 + stored - 1);
+  expect(own.corpCreditGainDebt ?? 0).toBe(0);
+  const placed = apply(paid, getLegalActions(paid, "corp").find(place)!);
+  const funded = apply(placed, getLegalActions(placed, "corp").find((a) => a.type === "gain_credit")!);
+  expect(funded.corp.credits).toBe(stored + 1);
+  const replay = replayEvents(state, funded.eventLog.slice(state.eventLog.length));
+  expect(replay.ok && hashState(replay.state)).toBe(hashState(funded));
+  const result = corpGlobalDefenseInstallRouteAssessment(
+    input, candidate, "r1", allocateCorpCentralDefenseFromAiFacts({ input }),
+    CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+    { credits: own.credits, clicks: own.clicks, corpCreditGainDebt: own.corpCreditGainDebt ?? 0 },
+  );
+  expect(result).toMatchObject({
+    knowledge: "known",
+    evidenceCode: stored === 3
+      ? "corp_ice_install_cannot_reduce_engine_certified_zero_access_probability"
+      : "corp_additional_ice_install_consumes_known_central_rez_reserve:rd",
+  });
+});

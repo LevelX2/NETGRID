@@ -243,6 +243,7 @@ it.each([
           remoteProjects: p.remoteProjects,
           available: {
             credits: p.input.playerView.own.credits + 1,
+            corpCreditGainDebt: 0,
             clicks: p.input.playerView.own.clicks - 1,
           },
         }),

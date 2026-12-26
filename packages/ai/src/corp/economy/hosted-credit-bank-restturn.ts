@@ -108,6 +108,10 @@ export function corpHostedBankRestTurnDevelopment(params: {
           return false;
         alternativeCredits = 1;
       }
+      const payout = settleCorpCreditGainDebt(
+        alternativeCredits,
+        params.input.playerView.own.corpCreditGainDebt ?? 0,
+      );
       const window = corpFundedDefenseContinuationWindow({
         input: params.input,
         candidates: params.candidates,
@@ -115,12 +119,8 @@ export function corpHostedBankRestTurnDevelopment(params: {
         remoteProjects: params.remoteProjects,
         scoreProjects: params.scoreProjects,
         available: {
-          credits:
-            q.currentCredits +
-            settleCorpCreditGainDebt(
-              alternativeCredits,
-              params.input.playerView.own.corpCreditGainDebt ?? 0,
-            ).poolGain,
+          credits: q.currentCredits + payout.poolGain,
+          corpCreditGainDebt: payout.remainingDebt,
           clicks: q.currentClicks - 1,
         },
       });

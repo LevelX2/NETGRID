@@ -5,6 +5,7 @@ import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import type { CorpDrawAdmissionAssessment } from "../../runtime/corp-draw-admission";
 import { turnKey } from "../../runtime/runtime-identifiers";
 import {
+  type CorpDefensePaymentBudget,
   corpGlobalDefenseInstallRouteAssessment,
   corpOrderedRemoteInstallPathAssessment,
   corpQualitativeIceStagingSignal,
@@ -73,7 +74,7 @@ export function corpFundedDefenseContinuationWindow(params: {
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"];
   remoteProjects: CorpCorePlanDomain["remoteProjects"];
   scoreProjects: CorpCorePlanDomain["scoreProjects"];
-  available: Readonly<{ credits: number; clicks: number }>;
+  available: CorpDefensePaymentBudget;
 }) {
   const actionIds: string[] = [];
   const unknown: string[] = [];

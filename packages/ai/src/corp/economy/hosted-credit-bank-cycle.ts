@@ -232,15 +232,15 @@ function admitsIncrementalInstallFunding(
   )
     return false;
   for (let basicActions = 1; basicActions < q.totalClickCost; basicActions++) {
+    const payout = settleCorpCreditGainDebt(
+      q.currentHostedCredits > 0
+        ? q.currentHostedCredits + basicActions - 1
+        : basicActions,
+      input.playerView.own.corpCreditGainDebt ?? 0,
+    );
     const available = {
-      credits:
-        q.currentCredits +
-        settleCorpCreditGainDebt(
-          q.currentHostedCredits > 0
-            ? q.currentHostedCredits + basicActions - 1
-            : basicActions,
-          input.playerView.own.corpCreditGainDebt ?? 0,
-        ).poolGain,
+      credits: q.currentCredits + payout.poolGain,
+      corpCreditGainDebt: payout.remainingDebt,
       clicks: q.currentClicks - basicActions,
     };
     const window = corpFundedDefenseContinuationWindow({
