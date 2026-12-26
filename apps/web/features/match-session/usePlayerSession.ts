@@ -18,11 +18,12 @@ export function usePlayerSession() {
     sessionStorage.getSnapshot,
   );
   const { sessionRef, setSession } = sessionState;
-  const { session, view } = useSyncExternalStore(
+  const matchSnapshot = useSyncExternalStore(
     sessionState.subscribe,
     sessionState.getSnapshot,
     sessionState.getSnapshot,
   );
+  const { session, view } = matchSnapshot;
   useEffect(
     () =>
       subscribeToRecoverableSessionChanges((storedSession) => {
@@ -41,6 +42,7 @@ export function usePlayerSession() {
     setSession,
     sessionRef,
     sessionState,
+    matchSnapshot,
     sessionStorage,
     storageSnapshot,
     payload: view && "playerView" in view ? view : null,

@@ -41,6 +41,7 @@ import { useBoardCardStyles } from "../features/game-board/useBoardCardStyles";
 import { useBoardChoices } from "../features/game-board/useBoardChoices";
 import { useMatchLists } from "../features/games/useMatchLists";
 import { matchEntry } from "../features/match-session/match-entry";
+import { bindHumanAction, humanOfferKey } from "../features/match-session/human-action";
 import { matchLifecycle } from "../features/match-session/match-lifecycle";
 import { applyMatchMessage } from "../features/match-session/match-messages";
 import { AiFailureDialog } from "../features/match-session/AiFailureDialog";
@@ -439,6 +440,7 @@ function GamePage({
     session,
     sessionRef,
     sessionState,
+    matchSnapshot,
     sessionStorage,
     storageSnapshot,
     payload,
@@ -1006,6 +1008,7 @@ function GamePage({
   });
   const actionInputDisabled =
     betaAccess.seatBlocked ||
+    session?.mode === "ai_vs_ai" ||
     Boolean(payload?.winner) ||
     connection !== "online" ||
     actionPending ||
@@ -1188,7 +1191,9 @@ function GamePage({
     payload?.winner,
   ]);
 
+  const offerKey = humanOfferKey(matchSnapshot);
   const {
+    choiceAction: activeFieldCardChoiceAction,
     activeFieldCardChoice,
     fieldChoiceOptionsForCard,
     selectedFieldCardChoiceOptionIds,
@@ -1200,7 +1205,7 @@ function GamePage({
     selectedDiscardOptionIdSet,
     toggleDiscardOption,
     clearFieldCardChoiceSelection,
-  } = useBoardChoices(activeView);
+  } = useBoardChoices(activeView, offerKey);
   const {
     publicGamesSettings,
     setPublicGamesSettings,
@@ -1232,16 +1237,9 @@ function GamePage({
   });
 
   const boardChoice = activeView?.pendingChoice;
-  const activeFieldCardChoiceAction = boardChoice
-    ? payload?.playerView.legalActions.find(
-        (action) =>
-          action.type === "resolve_choice" &&
-          action.payload?.choiceId === boardChoice.choiceId,
-      )
-    : undefined;
   const iceCounterRepairSelection = useIceCounterRepairSelection({
     view: activeView,
-    matchId: payload?.matchId,
+    offerKey,
     disabled: actionInputDisabled,
     locale,
     onBegin: () => setSelectedActionContext(null),
@@ -1759,7 +1757,7 @@ function GamePage({
   const activeCueHighlight = currentActionCue?.highlight ?? null;
   const hasDecisionCue = Boolean(
     !matchEnded &&
-    (activeView?.pendingChoice ||
+    (activeFieldCardChoiceAction ||
       (activeView?.activeSide === activeView?.side &&
         payload?.playerView.legalActions.length)),
   );
@@ -2573,20 +2571,15 @@ function GamePage({
       selectedChoices?: MatchChoiceSelection;
     } = {},
   ): boolean => {
-    if (
-      (outermostIceReviewOpen && !options.selectedChoices) ||
-      actionPending ||
-      !session ||
-      !payload ||
-      payload.matchResumePending ||
-      payload.matchInterruption ||
-      !isMatchOfferId(action.actionId) ||
-      !payload.playerView.legalActions.some(
-        (candidate) => candidate === action,
-      ) ||
-      !ensureSocketConnected()
-    )
+    if ((outermostIceReviewOpen && !options.selectedChoices) || actionPending)
       return false;
+    const submission = bindHumanAction(
+      matchSnapshot,
+      sessionState.getSnapshot(),
+      action,
+      options.selectedChoices,
+    );
+    if (!submission || !ensureSocketConnected()) return false;
     if (
       !options.confirmed &&
       !options.selectedChoices &&
@@ -2602,18 +2595,11 @@ function GamePage({
       });
       return false;
     }
-    const stateVersion = payload.playerView.stateVersion;
+    const { clientKnownStateVersion: stateVersion, side, matchId } = submission;
     const sent = submitMatchAction(
       {
-        matchId: session.matchId,
-        side: session.side,
-        actionId: action.actionId,
-        clientKnownStateVersion: stateVersion,
-        clientKnownMatchVersion: payload.matchVersion,
-        ...(options.selectedChoices
-          ? { selectedChoices: options.selectedChoices }
-          : {}),
-        idempotencyKey: `${session.side}-${stateVersion}-${action.actionId}-${runtimeRandomId()}`,
+        ...submission,
+        idempotencyKey: `${side}-${stateVersion}-${submission.actionId}-${runtimeRandomId()}`,
       },
       options.confirmationAudio !== false
         ? () => playConfirmedActionAudio(action, stateVersion)
@@ -2625,7 +2611,7 @@ function GamePage({
       actionMatchesContext(action, selectedActionContext)
     )
       setSelectedActionContext(null);
-    recordPaymentAction(session.matchId, action, stateVersion);
+    recordPaymentAction(matchId, action, stateVersion);
     return true;
   };
 
@@ -3787,6 +3773,7 @@ function GamePage({
     !floatingPanelNeededDuringRun &&
     !iceCounterRepairSelection.active ? null : (
       <LegalActionsPanel
+        key={offerKey}
         cardPreview={{
           cardDetailsById: catalogDetailsById,
           cardDetailRequests: catalogDetailRequests,
@@ -4218,6 +4205,7 @@ function GamePage({
               onDock={() => setActionPanelMode("docked")}
             >
               <LegalActionsPanel
+                key={offerKey}
                 cardPreview={{
                   cardDetailsById: catalogDetailsById,
                   cardDetailRequests: catalogDetailRequests,

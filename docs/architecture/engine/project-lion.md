@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-04 läuft.** Wir trennen die Anzeige von der menschlichen Eingabe und prüfen den Rückweg über Sitzung, Angebot und beide Versionen. Die Auszahlung bleibt bis LION-08 offen.
+**LION-05 läuft.** Die Kapselung wird jetzt über denselben Spielervertrag an beiden Sitzen verglichen. Die Auszahlung bleibt bis LION-08 offen.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -68,8 +68,8 @@ werden gesondert behandelt.
 | LION-01b | KI-Rückfrage zur gewichteten Zugplanauswahl kapseln | 00a | Erledigt | 26.12.2026 · [Rückfrage v2](#lion-01b--gegnerische-kartenkennung) ab `6faa9be797`. 5 Engine-, 31 KI- und 2 Servertests bestanden, Typprüfung Shared, Engine, KI und Server grün. Unabhängiges Review ohne offene Befunde. |
 | LION-02 | Gemeinsamen Spielervertrag festlegen | 01 | Erledigt | 26.12.2026 · [Spielervertrag](player-contract.md) auf `4f6ba1b983`. Review zu Sitzwahl, Undo-Quittungen, Zufall und Strafroute nach Codeabgleich eingearbeitet. Verweise geprüft. |
 | LION-03 | Spielerzugriffe und Regelabfragen kapseln | 02 | Erledigt | 26.12.2026 · [Zugriffe und Vergleiche](project-lion-spielerwege.md#ergebnis-der-kapselung-in-lion-03) ab `ecb80b0778`. Gebührenbeleg und Vorschau nach unabhängiger Prüfung korrigiert, Nachreview ohne Befund. 85 Engine-Fälle, Programmtausch, 23 KI-Fälle, 6 Maestro-Prüfungen, beide Simulationswege, Worker und Matchdienst grün. Typprüfungen in vier Paketen sowie Paket- und KI-Grenzen bestanden. |
-| LION-04 | Anzeige, menschliche Bedienung und Transport trennen | 02 | In Arbeit | Anzeige ohne Eingaberecht und geprüfter Rückweg der Auswahl |
-| LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | Offen | Gleiche Taktung, gesonderte Passfenster und alte Eingaben nach Undo |
+| LION-04 | Anzeige, menschliche Bedienung und Transport trennen | 02 | Erledigt | 26.12.2026 · [Anzeige und Bedienung](#lion-04--anzeige-und-eingabe-im-webclient-trennen) ab `bd0c058e82`. Sitzungsbindung, alte Markierungen und reine Anzeigeoptionen nach Review abgesichert. Nachprüfung freigegeben. Gezielte Web-, Render- und sechs Servertests sowie beide Typprüfungen grün. |
+| LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | In Arbeit | Gleiche Taktung, gesonderte Passfenster und alte Eingaben nach Undo |
 | LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | Offen | Bestandsliste mit Zuordnung und Migrationsreihenfolge |
 | LION-07 | Stapelmodell und Übergänge festlegen | 06 | Offen | Typen, Lebensdauer, Reihenfolge und Abbruchregeln |
 | LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | Offen | Alle fünf Fälle mit einmaliger Auszahlung zum richtigen Zeitpunkt, gültigem Endzustand und Replay |
@@ -374,6 +374,18 @@ Die Bedienung bindet eine Auswahl an das aktuelle Angebot. Nur die Engine
 bestimmt die Legalität. Nach Wiederverbindung und Undo müssen Brett, Chronik
 und Eingaberecht wieder zusammenpassen. Veraltete Angebote und Eingaben der
 falschen Seite müssen ohne Zustandsänderung scheitern.
+
+**Ergebnis im Arbeitszweig.** Die [Bedienung](../../../apps/web/features/match-session/human-action.ts)
+bindet den angezeigten Stand vor dem Versand an die noch aktive Sitzung.
+Die [Anzeige beider Hände](../../../apps/web/features/game-board/playable-hand-highlight.test.tsx)
+funktioniert ohne Aktion. Eine sichtbare [Abwurffrage](../../../apps/web/features/actions/hand-discard-choice.test.tsx)
+ohne Auflösungsaktion erzeugt keine wählbaren Karten. Auch die Vormerkungen
+für Feldwahl, Dialog und [ICE-Reparatur](../../../apps/web/features/actions/ice-counter-repair-selection.test.tsx)
+gelten nur für das aktuelle Angebot. Reine Statusänderungen des Gegners
+lassen es bestehen. [Sitzungswechsel und wiederkehrende Nummern](../../../apps/web/features/match-session/human-action.test.ts)
+wurden mit den [Transportfällen](../../../apps/web/features/match-session/match-transport-connection.test.ts)
+geprüft. Der [Matchdienst](../../../apps/server/src/multiplayer.test.ts)
+verweigert fremde und alte Eingaben ohne Änderung der Sicht und MatchVersion.
 
 ### LION-05 – Kapselung abnehmen
 
