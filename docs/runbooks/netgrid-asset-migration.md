@@ -1,6 +1,10 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 25.12.2026 · Schritte 1–7 sowie 8a/8b in `main` · 8c geliefert, lokale Abnahme läuft getrennt
+Stand 26.12.2026 · Schritte 1–8c in `main` · Paketbau für beide Plattformen bestanden
+
+**Nächster Auftrag** ist der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+mit Build 1.0.13079. Die vollständige Installationsprobe und die separate
+DEB-Prüfung stehen aus. Die Bilddateien bleiben bis Schritt 10 in Git.
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -364,7 +368,6 @@ bestätigt. Der Text-Checkout enthielt keine materialisierten Git-Bilder.
 Neue Indizes und Plan sind zusätzlich im privaten OneDrive gesichert und
 cloudbestätigt. Die festen Tags, Index-SHA und Bytezahlen stehen im
 [Veröffentlichungsnachweis](card-asset-publication.md#veröffentlichter-und-anonym-geprüfter-bestand).
-Schritt 8 zur Auslieferungsanbindung steht aus.
 
 **Lokale Vorbereitung vom 25.12.2026.** Auf dem integrierten Stand
 `9e36c702f846df0cdb8b4364aad30bc89360915c` wurden beide Bestände erneut
@@ -431,24 +434,32 @@ Pfade beziehen. Kein ungeprüfter Stand wird in das Software-Manifest
 
 ### 8. Auslieferungswege umstellen
 
-Die [gemeinsame versionierte Bildbindung, der inkrementelle Bezug und CI](card-asset-delivery.md)
-aus 8a sowie die Windows-Anbindung aus 8b sind am 25.12.2026 auf dem
-Codekandidaten `9e3e90041d` vollständig lokal abgenommen. Drei konkrete
-Windows-Ursachen im Cachebezug, CLI-Test und Typmodell des neuen
-Windows-Routentests sind korrigiert. Der eigene Zweig ist
-`codex/bildabnahme-8`. Der vollständig abgenommene Stand bis `cd10fdb83f`
-ist nach ausdrücklichem Nutzerauftrag in `main` übernommen. Für die
-Linux-Anbindung aus 8c hat der Nutzer ebenfalls die Integration nach `main`
-und anschließend einen vollständigen regulären GitHub-CI-Lauf freigegeben.
-Integration und vollständige Plattformabnahme bleiben getrennt. Die laufende
-Hauptinstanz, veröffentlichte Software und der VPS wurden nicht umgestellt.
+Die [Bildauslieferung](card-asset-delivery.md) aus 8a–8c ist in `main`
+integriert. [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
+hat für `24073d97e1a357f1148a6d01928abc4d3750f974` alle 15 Jobs bestanden.
+Build **1.0.13079** erschien mit Linux-x64-Tar, Windows-x64-Setup und MSI,
+Launcher-Metadaten und signiertem Entwicklungsmanifest im Entwicklungskatalog.
+Die Prüfung bestätigt die Bereitstellung. Ob dieser Build auf dem VPS aktiv ist
+und welche Update-Steuerung dort läuft, wurde hier nicht geprüft.
+
+**CI und Linux.** Die 114 Web-Bildfälle verwenden die Spielauswahl.
+Die statische Prüfung kontrolliert die Produktionsbindungen getrennt.
+Die vollständigen anonymen Abrufe in den Läufen #430 und #431 gelangen
+aus leeren Speichern. Die Ursache des früheren HTTP 403 ist unbekannt.
+In #432 wurden alle 983 Produktionsdateien geprüft und die 2.930 Spielbilder
+aus dem Cache verifiziert. Das Linux-Paket meldete `LINUX_PACKAGE_OK` und
+`LINUX_SMOKE_OK` einschließlich Bildabrufen über HTTP und der Prüfung
+nach einer Rücksicherung. Das belegt weder eine Neuinstallation mit DEB
+noch einen Wechsel der installierten Update-Steuerung.
+
+**Frühere lokale Abnahme von 8a/8b.** Die folgenden Messungen stammen vom
+25.12.2026. Die Windows-Installationsdateien gehören zu Build 1.0.12985.
 
 Der echte normale Bezug hat alle 2.930 Spiel- und 983 Produktionsbindungen
 aus getrennten leeren Speichern mit null Git-Bilddateien bereitgestellt.
 Beide Folgeläufe benötigen null Netzabrufe und null Archivbytes. 56 gezielte
 Node-Tests, 55 Web-Bildtests, der vollständige Web-Typecheck sowie die vier
 Workflowverträge mit sieben echten synthetischen Sparse-Proben sind grün.
-Es wurde kein GitHub-Workflow gestartet.
 
 Der echte Windows-Build enthält alle 2.930 Spielbilder. MSI und Setup sind
 gebaut, administrativ entpackt und mit 14.667 Dateien vollständig geprüft.
@@ -462,28 +473,12 @@ echten Pakete gegen den vollständigen Quellcommit.
 Der lokale Bericht steht unter
 `docs/Berichte/NETGRID-Bildverwaltung-Schritt8-20261225/Abnahme-8a-8b.md`,
 der maschinenlesbare Nachweis unter
-`output/asset-pilot-dot/step8-final-acceptance.json`. Rückgabe, geprüfter
-lokaler Korrekturpatch und Stand von 8c sind im
+`output/asset-pilot-dot/step8-final-acceptance.json`. Im selben lokalen
+Berichtsordner dokumentiert `Abnahme-8c.md` die früheren Linux-Prüfungen.
+Für die späteren Ergebnisse von #432 gilt der Abschnitt „Gemeinsamer Nachweis“
+in `CI-13019-W01-Bildpruefungen.md`. Die ursprüngliche Rückgabe ist im
 [P2-Auftrag im Netgrid-Space](https://chatgpt.com/space/page_ffe68e368db48191bf2d049ed97e3f9d)
-gebunden. Dot hat 8c geliefert; dessen vollständige Plattformabnahme ist offen.
-Die native Rückgabe vom 25.12. hat einen echten Exportfehler aufgedeckt:
-Das nur über ein Muster klassifizierte deutsche Textmanifest fehlte im
-Quellarchiv. Der eigene 8c-Zweig ergänzt es explizit und bindet die
-Git-Attribute an den Quellcommit, ohne ausgeschlossene Bildblobs für den
-Attribute-Index nachzuladen. Die gezielte Exportregression verwendet die
-reale Produktklassifikation und einen echten Partial Clone. Die vollständige
-native Build-/HTTP-/DEB-Abnahme bleibt erforderlich. Die korrigierte native
-Rückgabe auf `91badd3a50` bestätigt 5.169 exakte Quellblobs, 2.930
-Bildbindungen und 77 Node- plus zwei Bildroutentests ohne Skip. Der Quell-Tar
-ist byteidentisch mit dem lokal geprüften Export. Zwei echte Produktbuilds
-kompilieren Webpack erfolgreich und enden danach während TypeScript mit
-SIGKILL; ein TypeScript-Quellfehler oder Kernel-OOM ist dadurch nicht belegt.
-Ein fertiges Software-Tar, echte Bild-HTTP-/Offline-Proben und das DEB fehlen
-weiterhin. Der freigegebene CI-Lauf prüft den integrierten Gesamtstand;
-verbleibende Plattformnachweise werden daraus beziehungsweise separat
-abgenommen. Kein grünes Gesamtgate aus Teilprüfungen ableiten.
-Die Installations-/Updateprobe aus Schritt 9 und die Git-Bildbereinigung aus
-Schritt 10 bleiben gesonderte Schritte.
+nachvollziehbar.
 
 1. **CI.** [CI](../../.github/workflows/ci.yml),
    [Nachtlauf](../../.github/workflows/nightly.yml) und
@@ -514,19 +509,96 @@ VPS-Installation und keine Aktivierung durch einen bloßen Paketbau.
 
 ### 9. Pilot vor dem Entfernen der Git-Bilder abnehmen
 
-1. Einen gemeinsamen Kandidaten mit festem Commit und Paketindex wählen.
-   Git-Pfad und Paketpfad getrennt prüfen. Den zweiten Aufbau ohne die
-   auszulagernden Dateien durchführen. Gleiche Hashes pro Bindung, Anzahl,
-   Downloadvolumen, Laufzeit und Platzbedarf protokollieren.
-2. Nach ausdrücklichem Auftrag die Releaseprobe für Windows und Linux
-   durchführen. Neuinstallation, Update und Offline-Start mit dem aktuellen
-   Bildstand nachweisen. Ein fehlendes Delta oder eine falsche Prüfsumme
-   muss die Umschaltung verhindern und die laufende Installation intakt lassen.
-   Keine automatische Veröffentlichung, kein VPS-Update.
-3. Den aktuellen Stand aus leerem Bestand wiederherstellen.
-   Die gesicherten Quellen und Pakete zusätzlich unabhängig von GitHub
-   kontrollieren. Die Produktprüfung gilt erst mit echten Bildern als
-   abgeschlossen. Fehlende Plattformnachweise explizit offenhalten.
+#### Ausgangspunkt für die Fortsetzung
+
+Der Pilot ist geplant. Verbindlicher Kandidat ist [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
+mit Build `1.0.13079` und Commit `24073d97e1a357f1148a6d01928abc4d3750f974`.
+Den Commit explizit auswählen, da `main` bereits weitergelaufen ist.
+Die [Bildauswahl](../../data/card-assets/delivery-selection.json) **dieses
+Commits** legt Indexnamen, Größen, SHA-256 und die getrennten Releases
+`assets-game-v1` und `assets-production-v1` in `LevelX2/NETGRID-Assets` fest.
+Beide beziehen sich auf die Bildbasis `9e36c702f846df0cdb8b4364aad30bc89360915c`.
+
+Zuerst die Verfügbarkeit der fünf CI-Artefakte prüfen und die benötigten
+Dateien mit Prüfsummen lokal außerhalb der Versionierung sichern. Das erste
+Artefakt aus #432 läuft laut GitHub am **09.01.2027 um 01:32 UTC** ab.
+Beim Bezug Lauf, Commit, Kanal, Version, Signatur und Paketdigests über
+den vorgesehenen Vertrauenspfad prüfen. Einen Neubau oder anderen Commit
+als eigenen Kandidaten ausweisen. Keine Ergebnisse verschiedener Builds
+als gemeinsamen Installationsnachweis zählen.
+
+| Bestand | Erwartete Bindungen | Gegenstand der Prüfung |
+| --- | ---: | --- |
+| Spiel | 2.930 | Je 976 WebP-Vollkarten für DE, EN und FR sowie zwei Systembilder |
+| Produktion | 983 | 976 Basisillustrationen, zwei Renderquellen und fünf Ausschnittquellen |
+
+Alle 3.913 Pfade waren am 26.12.2026 auf `7cebb3ff04` weiterhin in Git
+und stimmten in der Größe mit den Indizes überein. Das sind 4.329.035.562
+Byte (4,03 GiB). Der Größenvergleich ersetzt den Hashvergleich in 9a
+nicht. Die übrigen Rasterdateien sind gesondert zu klassifizieren.
+
+#### Arbeitsfolge und Abnahme
+
+1. **9a – Git und Pakete vergleichen.** Zwei neue isolierte
+   [Full-Worktrees](card-asset-workspaces.md#worktree-und-auswahl) mit
+   identischer Basis und jeweils `-AssetSource Git` bzw. `-AssetSource Packages`
+   einrichten. Im zweiten die Abwesenheit der verwalteten Git-Bilder prüfen.
+   Spiel und Produktion getrennt aus leerem Speicher bereitstellen. Pfade,
+   Zuordnungen, Größen und SHA-256 aller Bindungen mit Git abgleichen.
+   Kartenanzeige und einen Produktionslauf mit echter Illustration in
+   isolierten Ausgabeverzeichnissen prüfen. Beim erneuten Bezug keine
+   Bildübertragung erwarten. Dauer, Netzvolumen und Platzbedarf für beide
+   Läufe festhalten.
+2. **9b – Unabhängig wiederherstellen.** Die [private Sicherung](#bildsicherung-im-privaten-onedrive)
+   einschließlich der Archiv- und Indexkopien aus Schritt 7 mit der
+   Kandidatenauswahl abgleichen. Bereits belegte identische Prüfungen
+   übernehmen. Fehlende Nachweise aus leerem Ziel ohne GitHub und ohne
+   vorhandenen Bildspeicher ergänzen. Quellen, Pakete und alle 3.913
+   wiederhergestellten Dateien prüfen. Die lokale OneDrive-Kopie und
+   einen tatsächlich erneuten Cloudabruf getrennt ausweisen. Keine
+   Cachefreigabe oder Änderung der Sicherungen.
+3. **9c – Windows.** Die [Installerprobe](windows-release-output.md) mit
+   dem [Updateverfahren](windows-updates.md) in einer eigenen sauberen
+   Windows Sandbox oder Test-VM durchführen. Für den Wechsel einen
+   kompatiblen, geprüften Vorgänger samt Setup, MSI, Metadaten und
+   Prüfsummen festlegen. `scripts/run-windows-installer-sandbox.ps1`
+   unterstützt die Vorbereitung mit `-PrepareOnly` und die Rückkehrprobe
+   mit `-IncludeRollback`. Die Sandbox-Liste war beim Vorabcheck leer.
+   Gaststart und Installation sind noch nachzuweisen. Neuinstallation
+   des Zielstands, Update mit Testprofil und Testpartie, Offline-Neustart,
+   Vollbilder und Vorschauen sowie Rückkehr bei Fehlern prüfen.
+4. **9d – Linux.** Auf diesem Windows-Rechner war WSL nicht eingerichtet.
+   Für native Prüfungen einen isolierten Linux-Runner vorsehen. Einen
+   zusätzlichen GitHub-Prüflauf nur im beauftragten Umfang ausführen.
+   Gemäß [Linux-Runbook](linux-release-output.md#einmalige-einrichtung-auf-dem-vps)
+   die aktuelle Update-Steuerung vor dem Wechsel bereitstellen. Den
+   Wechsel von einer kompatiblen Installation mit Protokoll 2 auf 3
+   einschließlich Bildvorbereitung und Datenverträglichkeit prüfen.
+   Neuinstallation, HTTP-Bildabruf, Neustart ohne externes Netz und
+   [Rückweg](#rückweg-bei-fehlgeschlagener-abnahme) mit zugehörigem
+   Bildstand nachweisen. DEB gesondert bauen und prüfen. Die Paketverwaltung
+   benötigt eine isolierte Umgebung mit systemd. Das CI-Tar allein deckt
+   diese Prüfung nicht ab.
+5. **9e – Fehler und Deltas.** An separaten Testkopien fehlendes Delta,
+   beschädigte Datei, falsche Prüfsumme und abgebrochenen Download prüfen.
+   Ein unvollständiges Ziel darf nicht aktiviert werden. Die bestehende
+   Version muss mit ihren Bildern weiterlaufen. Einen Ausfall von GitHub
+   nach vollständiger Vorbereitung simulieren. Bei unveränderten Bildern
+   darf kein neues ZIP entstehen. Bei einem geänderten Motiv nur neue
+   Inhalte einschließlich betroffener Sprachfassungen ins Delta aufnehmen.
+   Keine Veröffentlichung für diese Probe.
+6. **9f – Entscheidung vorbereiten.** Pro Plattform und Prüfung Kandidat,
+   Voraussetzungen, Befehle, Messwerte, Ergebnis und offene Grenzen unter
+   `docs/Berichte/` lokal festhalten. Die Liste der nachweislich
+   ausgelagerten Pfade nach Spielbildern und Produktionsquellen trennen.
+   Abhängigkeiten, Ausnahmen und ungeklärte Dateien einzeln kennzeichnen.
+   Die Entscheidung über Schritt 10 mit den Belegen begründen.
+
+Nur isolierte Testdaten und freie Testports verwenden. Die Hauptinstanz,
+der VPS, öffentliche Releases, die Sicherungen und die Git-Bildbestände
+bleiben unverändert. Erforderliche Korrekturen in einem eigenen Worktree
+vornehmen und gegen den betroffenen Fehler prüfen. Das signierte Paket
+aus #432 bleibt unverändert.
 
 **Abnahme.** Die vollständige Releaseprobe ist Voraussetzung für das
 Herauslösen. Ein Zeitablauf oder nur grüne synthetische Tests genügen nicht.
@@ -538,8 +610,10 @@ Herauslösen. Ein Zeitablauf oder nur grüne synthetische Tests genügen nicht.
    Freigaben für Entfernung, Übernahme und Veröffentlichung einholen.
 2. Nur die nachweislich ausgelagerten Binärdateien aus der Versionierung
    nehmen. Die fachlichen Bindungen und der Paketindex bleiben in Git.
-   Quellbilder, nachgewiesene Ausnahmen,
-   UI-Dateien und Testdaten behalten. Git-Regeln und die prüfenden Skripte
+   Gesicherte Basisillustrationen mit vollständigem Wiederherstellungsnachweis
+   wie die Spielbilder in die Freigabeliste aufnehmen. Nicht abgedeckte
+   Quellen, nachgewiesene Ausnahmen, UI-Dateien und Testdaten behalten.
+   Git-Regeln und die prüfenden Skripte
    zusammen anpassen. Frühere Commits und Tags bleiben unverändert.
 3. Einen frischen Checkout ohne Restdateien mit kaltem und warmem
    Bildspeicher prüfen. Zahlen aus Schritt 1 erneut erheben. Bei Abweichung
@@ -578,8 +652,7 @@ Historie und kein Überschreiben bereits veröffentlichter Archive.
 ## Arbeitsteilung mit Dot
 
 Die Einheiten A bis E und die Veröffentlichung aus Schritt 7 sind lokal
-abgeschlossen. Einheit F ist als P2-Auftrag mit drei getrennt lieferbaren
-Etappen für die Build-Anbindung eingereiht. Die Releaseprobe aus Schritt 9
+abgeschlossen. Die Build-Anbindung aus Einheit F ist integriert. Die Releaseprobe aus Schritt 9
 und die Entfernung aus Schritt 10 bleiben gesonderte Schritte. Vor jeder Übergabe
 die aktuelle Liste und betroffene Seiten im Space **Netgrid** prüfen.
 Bestehende Testarbeiten an Kartenbildern, Manifest und Auslieferung abgleichen.
