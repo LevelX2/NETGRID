@@ -4,7 +4,8 @@ Stand 26.12.2026 · Schritte 1–8c in `main` · Paketbau für beide Plattformen
 
 **In Arbeit** ist der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
 mit Build 1.0.13079. Die Linux-Probe einschließlich Debian-Paket ist
-abgeschlossen. Unter Windows steht die gebundene Launcher-Rückkehr aus.
+abgeschlossen. Der Windows-Updater von 1.0.12954 hat nach dem absichtlich
+gestörten Start die automatische Rückkehr vorzeitig abgebrochen.
 Die Bilddateien bleiben bis zur gesonderten Freigabe von Schritt 10 in Git.
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
@@ -580,10 +581,22 @@ mit den bisherigen Bildhashes. Der echte Launcher lud die geprüfte
 Beta von GitHub. Bei deaktivierter Benutzerkontensteuerung scheiterte die
 Übergabe vor der Installation an `updater_restart_user_context_invalid`.
 Für die [gebundene Rückkehr](windows-updates.md#fehlschlag-und-rollback)
-eine isolierte Windows-11-x64-VM mit eingeschalteter Benutzerkontensteuerung
-und normal gestartetem Launcher verwenden. Die UAC-Bestätigung übernimmt
-der Nutzer. Weder der Alt-Harness mit synthetischer Parent-PID noch ein
-direkter MSI-Lauf belegt diese Übergabe.
+genügte eine weitere Windows Sandbox mit im Gast aktivierter
+Benutzerkontensteuerung und internem Neustart. Vor dem Installieren
+die normale Sitzung, mittlere Integritätsstufe, sicheren Desktop und
+dieselbe Gastkennung prüfen. Den Launcher normal starten. Die
+Windows-Bestätigungen übernimmt der Nutzer ausschließlich im Gast.
+
+Der Übergang von 12954 auf die geprüfte Beta 13079 erreichte den
+erfolgreichen MSI-Commit nach regulärer Übergabe und bestätigter Sicherung.
+Die gezielte Störung von Port 32141 führte beim anschließenden Start zu
+`installation_gate_verification_start_invalid_state_cleanup_ok`.
+Der Updater des Ausgangsstands brach vor dem automatischen Downgrade ab.
+Die Korrektur in `9d79967a3b` unterscheidet einen geordnet gescheiterten
+Kandidatenstart von unsicheren Protokoll- oder Stoppfehlern. Sie ist
+separat geprüft und in keinem der beiden ursprünglichen Pakete enthalten.
+Für eine unterbrochene Transaktion den [regulären Reparatureinstieg](windows-release-output.md)
+verwenden. Keine manuelle Freigabe der Installationssperre.
 
 #### Arbeitsfolge und Abnahme
 
