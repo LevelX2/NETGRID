@@ -239,6 +239,31 @@ test("weist ungültige Startparameter vor dem Prozessstart ab", () => {
   assert.throws(() => configuration("../other", env), /linux_role_required/);
 });
 
+test("runs the Linux entry point through the current symlink", async (t) => {
+  const { spawnSync } = await import("node:child_process");
+  const { mkdtemp, rmdir, symlink, unlink } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const root = await mkdtemp(path.join(tmpdir(), "netgrid-entry-"));
+  const current = path.join(root, "current");
+  await symlink(import.meta.dirname, current, "junction");
+  t.after(async () => {
+    await unlink(current);
+    await rmdir(root);
+  });
+  // An unknown role must reach validation without starting a service.
+  for (const script of ["runtime.mjs", path.join(current, "runtime.mjs")]) {
+    const result = spawnSync(process.execPath, [script, "invalid-role"], {
+      cwd: current,
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 1, script);
+    assert.match(
+      result.stderr,
+      /Error: linux_(role_required|x64_glibc_node24_required)/,
+    );
+  }
+});
+
 test("requires every updater component and only relocatable package links", async (t) => {
   const { mkdir, mkdtemp, rename, rm, symlink, writeFile } =
     await import("node:fs/promises");

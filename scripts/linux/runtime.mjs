@@ -1,4 +1,5 @@
 import {
+  existsSync,
   readdirSync,
   readFileSync,
   readlinkSync,
@@ -6,7 +7,7 @@ import {
   statSync,
 } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import {
   readLinuxGameBinding,
@@ -218,9 +219,11 @@ export function superviseChild(role, child, parent = process) {
   });
 }
 
+// Node resolves the module path but keeps the current symlink in argv[1].
 if (
   process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
+  existsSync(process.argv[1]) &&
+  import.meta.filename === realpathSync(process.argv[1])
 ) {
   checkPlatform();
   const root = fileURLToPath(new URL(".", import.meta.url));
