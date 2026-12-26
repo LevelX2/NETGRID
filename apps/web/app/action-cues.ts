@@ -886,7 +886,11 @@ export function actionSoundForActionType(
   payload?: Record<string, unknown> & Pick<PublicEventPayload, "resumedBreaker">,
 ): ActionSoundKind | undefined {
   if (payload) {
-    if (breakerPause(actionType, payload) || runStartFunding(actionType, payload))
+    if (
+      breakerPause(actionType, payload) ||
+      runStartFunding(actionType, payload) ||
+      (actionType === "jack_out" && payload.runnerCostPenaltySupportWindowOpened === true)
+    )
       return undefined;
     if (actionType === "resolve_choice" && payload.canceledBreaker)
       return "rez_card";

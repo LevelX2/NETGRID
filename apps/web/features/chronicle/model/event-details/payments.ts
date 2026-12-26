@@ -240,7 +240,7 @@ export function creditGainReplacementDetail(
         .join(" · "),
       category: "economy",
       replaceCardContext: true,
-      ...(action === "jack_out" || action === "score_agenda"
+      ...(action === "score_agenda"
         ? { includeActionTitle: true as const }
         : {}),
       chips: gainTitle ? [gainTitle] : [],

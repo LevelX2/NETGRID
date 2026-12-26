@@ -101,6 +101,7 @@ const TEST_CARD_PRESENTATIONS = {
     type: "resource",
   },
   453: { title: "Fang 2.0", type: "ice" },
+  488: { title: "Viral 15", type: "ice" },
   537: { title: "Hacker Tracker Central", type: "asset" },
   377: {
     title: "Junkyard BBS",
@@ -1219,22 +1220,26 @@ describe("formatChronicleEvent", () => {
       makeEvent("jack_out", {
         actor: "runner",
         serverLabel: "R&D",
-        v1922CorpIceAbility: "viral_15_jack_out_tax",
-        sourceDefinitionId: 488,
+        serverId: "rd",
+        jackOutBeforeAccess: true,
+        abilityId: "jack_out_tax_after_passed_rezzed_ice",
+        runCreditPayments: [{
+          purpose: "jackOut", runId: 1, amount: 1, poolCredits: 1,
+          hiddenHostedCredits: 0, temporaryCredits: 0, badPublicityCredits: 0,
+          reserves: [],
+        }],
+        jackOutAvoidedProgramTrashDefinitionIds: [488],
         jackOutAdditionalCost: 1,
         runnerCreditsAfter: 4,
       }),
       "corp",
     );
 
-    expect(item.title).toBe("Der Runner hat den Run für 1 Credit abgebrochen.");
-    expect(item.description).toBe(
-      "Viral 15: Der Runner hat bezahlt, um den Run abzubrechen. Auf F&E wurde keine Karte zugegriffen und kein Programm getrasht.",
-    );
+    expect(item.title).toContain("Run auf F&E vor dem Zugriff abgebrochen");
+    expect(item.title).toContain("1 Credit bezahlt");
+    expect(item.title).toContain("Durch Viral 15 wurde kein Programm getrasht");
+    expect(item.description).toBe("Auf F&E wurde keine Karte zugegriffen.");
     expect(item.cardDefinitionId).toBe(488);
-    expect(item.chips).toEqual(
-      expect.arrayContaining(["Viral 15", "1 Credit", "Rig geschützt"]),
-    );
   });
 
   it("shows Viral 15 program-trash choice opening and resolution", () => {

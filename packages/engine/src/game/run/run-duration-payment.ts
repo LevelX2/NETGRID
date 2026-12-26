@@ -489,7 +489,7 @@ export function payRunnerRunStartCreditAmount(
 function recordBreakerCreditPayment(
   action: LegalAction | undefined,
   amount: number,
-  sources: Array<{ definitionId: number; amount: number }>,
+  sources: PublicRunCreditPayment["reserves"],
   hiddenHosted: number,
   pool: number,
   temporary: number,
@@ -501,7 +501,7 @@ function recordBreakerCreditPayment(
     ...action.payload,
     breakerCreditsPaid: amount,
     breakerCreditSourceDefinitionIds: sources
-      .map((s) => s.definitionId)
+      .map((s) => s.sourceDefinitionId)
       .join(","),
     breakerCreditSourceAmounts: sources.map((s) => s.amount).join(","),
     breakerHiddenHostedCreditsPaid: hiddenHosted,
@@ -516,6 +516,11 @@ export function spendRunnerRunCredits(
   amount: number,
   breakerId?: CardInstanceId,
   legalAction?: LegalAction,
+  // Capture the result independently of eligibility for payment support.
+  receipt?: {
+    action: LegalAction;
+    purpose: "jackOut";
+  },
 ): RunnerRunCreditSpendResult {
   if (!Number.isSafeInteger(amount) || amount < 0)
     throw new Error("runner_run_credit_amount_invalid");
@@ -590,8 +595,7 @@ export function spendRunnerRunCredits(
   }
   let hostedCreditsSpent = 0;
   let recurringCreditsSpent = 0;
-  const publicHostedPayments: Array<{ definitionId: number; amount: number }> =
-    [];
+  const publicHostedPayments: PublicRunCreditPayment["reserves"] = [];
   let hiddenHostedCreditsSpent = 0;
   for (const cardId of runnerRunRecurringCreditSourceIds(host, breakerId)) {
     if (remaining <= 0) break;
@@ -602,8 +606,10 @@ export function spendRunnerRunCredits(
       const source = host.state.cardInstances[cardId]!;
       if (source.faceup)
         publicHostedPayments.push({
-          definitionId: source.definitionId,
+          sourceDefinitionId: source.definitionId,
           amount: spent,
+          remaining: available - spent,
+          counterType,
         });
       else hiddenHostedCreditsSpent += spent;
       spendHostedPaymentCredits(host.state, cardId, spent);
@@ -636,6 +642,17 @@ export function spendRunnerRunCredits(
     }
   }
   spendRunnerPoolCredits(host.state, remaining);
+  if (receipt)
+    recordRunCreditPayment(receipt.action, {
+      purpose: receipt.purpose,
+      runId: run.runId,
+      amount,
+      poolCredits: remaining,
+      hiddenHostedCredits: hiddenHostedCreditsSpent,
+      temporaryCredits: fromRunTemporaryCredits,
+      badPublicityCredits: fromBadPublicity,
+      reserves: publicHostedPayments,
+    });
   recordBreakerCreditPayment(
     legalAction,
     amount,
@@ -759,6 +776,7 @@ export function payJackOutAdditionalCost(
       jackOutAdditionalCost,
       undefined,
       legalAction,
+      { action: legalAction, purpose: "jackOut" },
     );
     if (payment.handled && payment.paid === false)
       return {
@@ -769,6 +787,7 @@ export function payJackOutAdditionalCost(
       };
     legalAction.payload = {
       ...payload,
+      ...legalAction.payload,
       jackOutAdditionalCost,
       runnerCreditsAfter: host.state.runner.credits,
     };

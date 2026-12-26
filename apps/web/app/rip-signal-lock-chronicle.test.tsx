@@ -107,15 +107,11 @@ it.each([
           "$1",
         ),
       );
+      const t = createTranslator({ locale, messages, namespace: "Chronicle" });
+      const paid = t("event.breakerPaymentPoolOnly", { amount: 3 }).replace(/\.$/u, "");
+      expect(plain(html).split(paid)).toHaveLength(2);
       expect(plain(html)).toContain(
-        details("jackOutPaidNoAccess", {
-          server: createTranslator({
-            locale,
-            messages,
-            namespace: "Chronicle.server",
-          })("rd"),
-          amount: 3,
-        }).replace(/\s+([:.;])/gu, "$1"),
+        details("jackOutNoAccess", { server: t("server.rd") }).replace(/\s+([:.;])/gu, "$1"),
       );
     }
   },

@@ -1468,8 +1468,22 @@
         "actor": "runner",
         "actionType": "jack_out",
         "serverLabel": "R&D",
-        "v1922CorpIceAbility": "viral_15_jack_out_tax",
-        "sourceDefinitionId": 488,
+        "serverId": "rd",
+        "jackOutBeforeAccess": true,
+        "abilityId": "jack_out_tax_after_passed_rezzed_ice",
+        "runCreditPayments": [
+          {
+            "purpose": "jackOut",
+            "runId": 1,
+            "amount": 1,
+            "poolCredits": 1,
+            "hiddenHostedCredits": 0,
+            "temporaryCredits": 0,
+            "badPublicityCredits": 0,
+            "reserves": []
+          }
+        ],
+        "jackOutAvoidedProgramTrashDefinitionIds": [488],
         "jackOutAdditionalCost": 1,
         "runnerCreditsAfter": 4
       },

@@ -89,7 +89,9 @@ export function chronicleEventSupplement(
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
   const activationIncome: string[] = [];
-  const runStartOutcomes = runCreditPaymentText(event, name, t);
+  const runStartOutcomes = (p.actionType ?? event.type) === "jack_out"
+    ? []
+    : runCreditPaymentText(event, name, t);
   const activation = activatedRun(event);
   const activatedSource = activation && name(activation.source);
   if (activation) {

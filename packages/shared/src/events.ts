@@ -284,8 +284,6 @@ export type PublicCreditChange = {
 
 /** Settled Runner debit. Hidden reserves have no per-card rows. */
 export type PublicRunCreditPayment = {
-  purpose: "startTax";
-  causeDefinitionIds: CardDefinitionId[];
   amount: number;
   poolCredits: number;
   hiddenHostedCredits: number;
@@ -295,7 +293,15 @@ export type PublicRunCreditPayment = {
     remaining: number;
     counterType: "bit" | "recurring_credit";
   }>;
-};
+} & (
+  | { purpose: "startTax"; causeDefinitionIds: CardDefinitionId[] }
+  | {
+      purpose: "jackOut";
+      runId: RunId;
+      temporaryCredits: number;
+      badPublicityCredits: number;
+    }
+);
 
 export type PublicCreditGainWindow = {
   serverId?: Exclude<ServerId, "new_remote">;
@@ -359,6 +365,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   paymentSupport?: { gainEffectId: number; paidCredits: number };
   /** Payment order within this event, independent of the action's actor. */
   runCreditPayments?: PublicRunCreditPayment[];
+  jackOutAvoidedProgramTrashDefinitionIds?: CardDefinitionId[];
   /** Execution order when a run start includes both a loss and an advance. */
   runStartLossAfterAdvance?: boolean;
   /** The paid attempt was stopped, independently of any later trash prevention. */

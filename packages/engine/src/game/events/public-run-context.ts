@@ -21,6 +21,11 @@ export function applyPublicRunStartAndAccessContext(
   const p = legalAction.payload;
   if (legalAction.runCreditPayments)
     context.runCreditPayments = legalAction.runCreditPayments;
+  if (legalAction.type === "jack_out" && p?.runnerCostPenaltySupportWindowOpened === true) {
+    if (!state.run) throw Error("jack_out_funding_without_run");
+    context.serverId = state.run.attackedServerId;
+    context.serverLabel = publicServerLabel(state, state.run.attackedServerId);
+  }
   if (
     p?.startOfRunRedirectDecision === "apply" ||
     ((p?.startOfRunRedirectWindowOpened === true ||

@@ -1,3 +1,4 @@
+import { jackOutProgramOutcome, runCreditPaymentText } from "../run-credit-payment";
 import { rezPayment } from "../rez-payment";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { FORGED_ACTIVATION_ORDERS_ID } from "../card-ids";
@@ -355,6 +356,18 @@ export function passAndRunContinuationDetail(
       "run",
     );
   if (action === "jack_out") {
+    const payments = runCreditPaymentText(facts.event, name, t);
+    const avoided = jackOutProgramOutcome(facts.event, name, t);
+    if (avoided) payments.push(avoided.outcome);
+    if (b("runnerCostPenaltySupportWindowOpened") === true)
+      return {
+        title: t("event.jackOutFunding", {
+          subject,
+          server,
+          amount: known(n("jackOutAdditionalCost")),
+        }),
+        category: "run",
+      };
     const number = n("jackOutIcePosition");
     const titleKey =
       number !== undefined
@@ -362,16 +375,16 @@ export function passAndRunContinuationDetail(
         : b("jackOutBeforeAccess") === true
           ? "event.runJackedOutBeforeAccess"
           : "event.runJackedOut";
+    const title = t(titleKey, { subject, server, number: known(number) });
     return {
-      title: t(titleKey, { subject, server, number: known(number) }),
-      description: detail(
-        ability === "viral_15_jack_out_tax"
-          ? "viralJackOut"
-          : (n("jackOutAdditionalCost") ?? 0) > 0
-            ? "jackOutPaidNoAccess"
-            : "jackOutNoAccess",
-        { server, amount: known(n("jackOutAdditionalCost")) },
-      ),
+      ...avoided?.card,
+      title: payments.length
+        ? t("details.actionWithOutcomes", {
+            action: title.replace(/\.$/u, ""),
+            outcomes: payments.map((payment) => payment.replace(/\.$/u, "")).join(" · "),
+          })
+        : title,
+      description: detail("jackOutNoAccess", { server }),
     };
   }
   if (ability === "rio_de_janeiro_passed_ice") {

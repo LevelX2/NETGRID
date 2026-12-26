@@ -677,38 +677,9 @@ export function describeContinueRun(facts: EventFacts, item: EventDraft): void {
 }
 
 export function describeJackOut(facts: EventFacts, item: EventDraft): void {
-  const {
-    serverLabel,
-    abilityId,
-    payload,
-    sourceDefinitionId,
-    titleForDefinitionId,
-    sourceTitle,
-    subject,
-  } = facts;
+  const { serverLabel, subject } = facts;
   const target = serverLabel ?? "dem angegriffenen Server";
   item.category = "run";
-  if (abilityId === "viral_15_jack_out_tax") {
-    const jackOutAdditionalCost = numberValue(payload.jackOutAdditionalCost);
-    const cost = jackOutAdditionalCost ?? 1;
-    item.cardDefinitionId = sourceDefinitionId ?? VIRAL_15_ID;
-    item.cardTitle =
-      titleForDefinitionId(item.cardDefinitionId) ??
-      sourceTitle ??
-      item.cardTitle ??
-      "Viral 15";
-    item.title = phrase(subject, `den Run für ${creditText(cost)} abgebrochen`);
-    item.description = `Viral 15: Der Runner hat bezahlt, um den Run abzubrechen. Auf ${target} wurde keine Karte zugegriffen und kein Programm getrasht.`;
-    item.chips.push(
-      "Run",
-      "Run abgebrochen",
-      "Viral 15",
-      creditText(cost),
-      "Rig geschützt",
-      ...(serverLabel ? [serverLabel] : []),
-    );
-    return;
-  }
   item.title = phrase(subject, "den Run abgebrochen");
   item.description = `Auf ${target} wurde keine Karte zugegriffen.`;
   item.chips.push(

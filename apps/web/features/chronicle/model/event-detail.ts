@@ -237,6 +237,11 @@ const BASE_DETAIL_PRESENTERS: readonly ((
 function baseEventDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
+  if (facts.action === "jack_out")
+    return appendEventDetail(
+      passAndRunContinuationDetail(facts),
+      creditGainReplacementDetail(facts),
+    );
   for (const present of BASE_DETAIL_PRESENTERS) {
     const detail = present(facts);
     if (detail !== undefined) return detail;

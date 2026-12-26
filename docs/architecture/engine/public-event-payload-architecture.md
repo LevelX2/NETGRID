@@ -323,8 +323,17 @@ erzeugen noch keinen Beleg für den Run. Kartenpreis, Gutschrift und
 anschließender Verlust bei Runbeginn sind eigene Vorgänge. Der Saldo des
 Creditpools kann deshalb trotz Zahlung steigen.
 
+Bei `jackOut` bezeichnet `runId` den verlassenen Run. Während der
+Finanzierung bleibt er offen. Erst der Abbruch belegt die Position vor
+dem nächsten ICE oder vor dem Zugriff und bei einem Aufpreis den Einzug.
+`jackOutAvoidedProgramTrashDefinitionIds` nennt unabhängig vom Preis die
+offenen Quellen einer noch ausstehenden Programmwahl, sofern Programme im
+Rig liegen. Aus einem Aufpreis allein folgt kein drohender Programmverlust.
+
 `amount` setzt sich aus `poolCredits`, der Summe der offenen Beiträge
 in `reserves` und dem Gesamtbetrag `hiddenHostedCredits` zusammen.
+Im laufenden Run zählen außerdem `temporaryCredits` und
+`badPublicityCredits` zum bezahlten Betrag.
 Offene Beiträge enthalten Kartendefinition, Markerart, Betrag und Rest.
 Ihre Sortierung hängt nur von diesen öffentlichen Angaben ab. Verdeckte
 Beiträge enthalten weder Einzelzeilen noch Kartenreferenzen. Die

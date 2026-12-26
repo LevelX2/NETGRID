@@ -311,6 +311,26 @@ export function buildEventWithHost(
       previousState.run.accessServerOverride ??
       previousState.run.attackedServerId;
   }
+  if (
+    legalAction.type === "jack_out" &&
+    previousState.run &&
+    !state.run &&
+    previousState.runner.rig.programs.length
+  ) {
+    // The price and a pending program loss are independent subroutines.
+    const run = previousState.run;
+    const sources = [];
+    if (run.activeIceProgramTrashPendingPassedIceId && run.activeIceProgramTrashSourceIceId)
+      sources.push(previousState.cardInstances[run.activeIceProgramTrashSourceIceId]!.definitionId);
+    for (const id of run.passRezzedIceProgramTrashPending?.remainingModifierIds ?? []) {
+      const modifier = run.passRezzedIceProgramTrashModifiers?.find(
+        (entry) => entry.modifierId === id,
+      );
+      if (!modifier) throw Error("jack_out_program_trash_modifier_missing");
+      sources.push(modifier.sourceDefinitionId);
+    }
+    if (sources.length) actionContext.jackOutAvoidedProgramTrashDefinitionIds = sources;
+  }
   const installedPositionContext = publicInstalledPositionContext(
     previousState,
     state,
@@ -546,7 +566,8 @@ function runnerCostPenaltySupportEventContext(
   if (legalAction.payload?.runnerCostPenaltySupportWindowOpened !== true) {
     const prior = previousState.runnerCostPenaltySupportWindow;
     if (
-      prior?.paymentContext === "runner_run_start" &&
+      (prior?.paymentContext === "runner_run_start" ||
+        (prior?.paymentContext === "runner_run" && legalAction.type === "jack_out")) &&
       legalAction.payload?.runnerCostPenaltySupportWindowClosed === true
     )
       return { runnerCostPenaltySupportWindowId: prior.windowId };

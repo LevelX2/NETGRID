@@ -1,5 +1,6 @@
 import {
   isCardDefinitionId,
+  isRunId,
   isPublicResolvedGameEffectId,
   publicEventIdentity,
   type CardDefinitionId,
@@ -27,6 +28,10 @@ export function hasRunPaymentContext(event: PublicGameEvent) {
   const p = event.publicPayload;
   return (
     p.runCreditPayments !== undefined ||
+    p.jackOutAvoidedProgramTrashDefinitionIds !== undefined ||
+    ((p.actionType ?? event.type) === "jack_out" &&
+      (p.jackOutAdditionalCost !== undefined ||
+        p.runnerCostPenaltySupportWindowOpened === true)) ||
     p.runStartTaxPaid !== undefined ||
     p.runStartTaxCredits !== undefined ||
     p.runStartTaxSourceDefinitionIds !== undefined ||
@@ -41,7 +46,13 @@ function amount(value: unknown, min = 0) {
 }
 
 type RunPayment = RunnerReservePayment &
-  Pick<PublicRunCreditPayment, "purpose" | "causeDefinitionIds">;
+  (
+    | { purpose: "startTax"; causeDefinitionIds: CardDefinitionId[] }
+    | Pick<
+        Extract<PublicRunCreditPayment, { purpose: "jackOut" }>,
+        "purpose" | "runId"
+      >
+  );
 
 function readPayment(
   event: PublicGameEvent,
@@ -49,9 +60,7 @@ function readPayment(
 ): RunPayment {
   if (
     !receipt ||
-    receipt.purpose !== "startTax" ||
-    !Array.isArray(receipt.causeDefinitionIds) ||
-    !receipt.causeDefinitionIds.every(isCardDefinitionId) ||
+    (receipt.purpose !== "startTax" && receipt.purpose !== "jackOut") ||
     !Array.isArray(receipt.reserves)
   )
     throw Error("chronicle_run_payment_invalid");
@@ -76,21 +85,46 @@ function readPayment(
     (sum, row) => sum + row.amount,
     hiddenHostedCredits,
   );
-  if (total !== poolCredits + hostedCredits)
+  const beforeRun = receipt.purpose === "startTax";
+  const temporaryCredits = beforeRun ? 0 : amount(receipt.temporaryCredits);
+  const badPublicityCredits = beforeRun
+    ? 0
+    : amount(receipt.badPublicityCredits);
+  if (
+    total !==
+    poolCredits + hostedCredits + temporaryCredits + badPublicityCredits
+  )
     throw Error("chronicle_run_payment_sum_invalid");
-  return {
+  const debit: RunnerReservePayment = {
     origin: publicEventIdentity(event),
     payer: "runner",
-    purpose: receipt.purpose,
-    causeDefinitionIds: receipt.causeDefinitionIds,
     total,
     poolCredits,
     hiddenHostedCredits,
     hostedCredits,
     reserves,
-    temporaryCredits: 0,
-    badPublicityCredits: 0,
+    temporaryCredits,
+    badPublicityCredits,
   };
+  if (receipt.purpose === "startTax") {
+    if (
+      !Array.isArray(receipt.causeDefinitionIds) ||
+      !receipt.causeDefinitionIds.every(isCardDefinitionId) ||
+      "temporaryCredits" in receipt ||
+      "badPublicityCredits" in receipt ||
+      "runId" in receipt
+    )
+      throw Error("chronicle_run_payment_invalid");
+    return {
+      ...debit,
+      purpose: receipt.purpose,
+      causeDefinitionIds: receipt.causeDefinitionIds,
+    };
+  }
+  const { runId } = receipt;
+  if (!isRunId(runId) || "causeDefinitionIds" in receipt)
+    throw Error("chronicle_run_payment_invalid");
+  return { ...debit, purpose: receipt.purpose, runId };
 }
 
 export function runCreditPayments(event: PublicGameEvent): RunPayment[] {
@@ -101,6 +135,22 @@ export function runCreditPayments(event: PublicGameEvent): RunPayment[] {
   if (raw !== undefined && (!Array.isArray(raw) || !raw.length))
     throw Error("chronicle_run_payment_invalid");
   const payments = raw?.map((r) => readPayment(event, r)) ?? [];
+  const exits = payments.filter((r) => r.purpose === "jackOut");
+  if (action === "jack_out") {
+    const due =
+      p.jackOutAdditionalCost === undefined
+        ? 0
+        : amount(p.jackOutAdditionalCost);
+    const opening = p.runnerCostPenaltySupportWindowOpened === true;
+    if (
+      p.actor !== "runner" ||
+      !p.serverId ||
+      (opening && !due) ||
+      exits.length !== (opening || !due ? 0 : 1) ||
+      (exits.length && exits[0]!.total !== due)
+    )
+      throw Error("chronicle_jack_out_payment_unbound");
+  } else if (exits.length) throw Error("chronicle_jack_out_payment_unbound");
   const tax = payments.filter((r) => r.purpose === "startTax");
   const price =
     p.runStartTaxCredits === undefined
@@ -232,12 +282,36 @@ export function runStartLossText(
   });
 }
 
+export function jackOutProgramOutcome(
+  event: PublicGameEvent,
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+) {
+  const p = event.publicPayload;
+  const ids = p.jackOutAvoidedProgramTrashDefinitionIds;
+  if (ids === undefined) return;
+  if (
+    !Array.isArray(ids) ||
+    !ids.length ||
+    !ids.every(isCardDefinitionId) ||
+    p.runnerCostPenaltySupportWindowOpened === true
+  )
+    throw Error("chronicle_jack_out_source_invalid");
+  const source = runCauses(ids, name);
+  return {
+    outcome: t("details.jackOutProgramKept", { source }),
+    card: ids.length === 1 ? { cardDefinitionId: ids[0]!, cardTitle: source } : {},
+  };
+}
+
 export function runCreditPaymentText(
   event: PublicGameEvent,
   name: (id: CardDefinitionId) => string | undefined,
   t: ChronicleTranslate,
 ) {
   return runCreditPayments(event).map((payment) => {
+    if (payment.purpose === "jackOut")
+      return runnerReservePaymentText(payment, name, t);
     return t("event.runStartTax", {
       sources: runCauses(payment.causeDefinitionIds, name),
       payment: runnerReservePaymentText(payment, name, t),
