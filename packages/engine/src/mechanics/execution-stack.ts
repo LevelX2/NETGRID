@@ -8,6 +8,15 @@ export function currentExecution(state: ExecutionState) {
 
 export function suspendExecution(state: ExecutionState, frame: ExecutionFrame) {
   if (state.winner) throw Error("execution_after_game_end");
+  const parent = currentExecution(state);
+  if (
+    (frame.kind === "run_start_damage" && parent) ||
+    (parent?.kind === "run_start_damage" &&
+      (parent.step !== "continue_effects" ||
+        frame.kind !== "first_damage_draw" ||
+        frame.damageId !== parent.damageId))
+  )
+    throw Error("run_start_damage_stack_invalid");
   (state.executionStack ??= []).push(frame);
 }
 
@@ -34,7 +43,9 @@ export function advanceExecutionStack(
     if (state.winner) {
       delete state.executionStack;
       if (
-        (frame.kind === "on_play_damage" || frame.kind === "access_damage") &&
+        (frame.kind === "on_play_damage" ||
+          frame.kind === "access_damage" ||
+          frame.kind === "run_start_damage") &&
         frame.step === "finish_damage"
       )
         driver.finishTerminal(frame);

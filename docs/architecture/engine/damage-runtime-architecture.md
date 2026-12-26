@@ -319,3 +319,17 @@ Die öffentliche Öffnung führt ausschließlich die anstehende Tagmenge als
 `imminentTagAmount`. Die gemeinsame Chronik ergänzt damit auch einen
 abgeschlossenen Trace um die noch offene Tagentscheidung, ohne den
 verdeckten Vermeidungsträger vorwegzunehmen.
+
+## Markerschaden bei Run-Beginn
+
+[Die Schadensregel](../../../packages/engine/src/game/damage/marker-result.ts)
+unterscheidet erlittenen, verhinderten, ignorierten, aufgeschobenen und
+ersetzten Schaden. Eine offene Prävention hat noch kein Ergebnis.
+Direkte und unterbrochene Pakete verwenden denselben Abschluss.
+Der öffentliche Effekt bindet Markerdefinition, Typ, Nummer, Betrag und
+Schadensabwürfe. Der Ersatz und die aufgeschobene Schuld haben eigene
+Belege. Schutzquelle, Kosten und Ursache bleiben getrennt. Nur neu
+abgeschlossene Pakete zählen zur Aktionssumme. Bei mehreren Paketen
+entfallen die Handwerte eines isolierten Treffers, bei gemischten Arten
+auch die gemeinsame Art. Die [Erstschadenreaktion](execution-stack.md#run-beginn-und-erstschaden)
+kann spätere Aktionen beanspruchen, ohne früheren Schaden erneut auszugeben.

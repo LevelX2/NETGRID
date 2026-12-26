@@ -1,3 +1,4 @@
+import { damageExecutionBindingError } from "./damage/damage-execution-binding";
 import { concealedReferenceProjection } from "./view/concealed-references";
 import { settleActingSide } from "../mechanics/acting-side";
 import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
@@ -297,6 +298,12 @@ function performLegalActionTransition(
   beginRunnerDepartureJournal(next);
   if (!quoteOnly) beginTrashedProgramReserveJournal(next);
   try {
+    // A missing choice must not turn a suspended return into a main action.
+    if (legalAction.type !== "resolve_choice" &&
+        (next.run?.startDamage || next.pendingFirstDamageRewards?.drawing || next.executionStack)) {
+      const error = damageExecutionBindingError(next);
+      if (error) throw Error(error);
+    }
     if (legalAction.type === "set_hosted_credit_reservation") {
       host.actions.performAction(next, legalAction, playerAction);
     } else {

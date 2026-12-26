@@ -1,3 +1,4 @@
+import { recordMarkerResult } from "./marker-result";
 import { discardRunAtGameEnd } from "../../mechanics/discard-run-at-game-end";
 import {
   deferResidualRunnerDamage,
@@ -574,6 +575,8 @@ export function resolveDamageImminentEvent(
         ? { ignoredRunDamage: numberPayload(event, "ignoredRunDamage") }
         : {}),
     };
+    if (deferred) summary.deferred = true;
+    recordMarkerResult(state, event, summary);
     recordDeferredDamageRepayment(state, event, summary);
     recordRunnerOwnDepartureDamageReceipt(state, event, summary);
     return summary;
@@ -590,6 +593,7 @@ export function resolveDamageImminentEvent(
         }
       : {}),
   });
+  recordMarkerResult(state, event, summary);
   recordDeferredDamageRepayment(state, event, summary);
   recordRunnerOwnDepartureDamageReceipt(state, event, summary);
   return summary;

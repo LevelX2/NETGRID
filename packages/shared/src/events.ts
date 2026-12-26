@@ -123,6 +123,9 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   damageCannotBePrevented?: boolean;
   damageType?: DamageType;
   cardsTrashed?: number;
+  markerOrdinal?: number;
+  markerSourceDefinitionId?: CardDefinitionId;
+  markerOutcome?: "suffered" | "prevented" | "ignored";
   coreDamageAfter?: number;
   flatline?: boolean;
   endedRun?: boolean;

@@ -338,6 +338,7 @@ it.each(["definition", "terminal", "event", "copy", "amount", "type"])(
       (a) => a.type === "resolve_choice",
     )!;
     const frame = opened.executionStack![0]!;
+    if (frame.kind !== "trash_damage_source") throw Error("missing_damage_source");
     if (part === "definition") frame.sourceDefinitionId = 557;
     if (part === "amount") opened.imminentEvent!.payload.amount = 1;
     if (part === "type") opened.imminentEvent!.payload.damageType = "net";

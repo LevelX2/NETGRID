@@ -25,7 +25,13 @@ function record(
   debt: DeferredDamageDebt,
   detail: Pick<
     ResolvedGameEffect,
-    "kind" | "reason" | "amount" | "cardsTrashed" | "flatline"
+    | "kind"
+    | "reason"
+    | "amount"
+    | "cardsTrashed"
+    | "flatline"
+    | "markerSourceDefinitionId"
+    | "markerOrdinal"
   >,
 ): void {
   const effects = actionReceipts.get(state) ?? [];
@@ -110,6 +116,13 @@ export function deferResidualRunnerDamage(
     record(state, debt, {
       kind: "damage_pending",
       reason: "damage_deferred_until_turn_end",
+      ...(typeof event.payload.markerOrdinal === "number" &&
+      event.source.kind === "game_rule"
+        ? {
+            markerSourceDefinitionId: event.source.definitionId!,
+            markerOrdinal: event.payload.markerOrdinal,
+          }
+        : {}),
       amount,
     });
   return true;

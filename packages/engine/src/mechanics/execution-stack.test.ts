@@ -74,6 +74,7 @@ it("checks a newly opened window before its parent can continue", () => {
   const driver = {
     ready: () => !open,
     resume(frame: ExecutionFrame) {
+      if (frame.kind === "run_start_damage") throw Error("unexpected_marker");
       order.push(frame.sourceCardId);
       if (frame.sourceCardId === "pharmacy") {
         open = true;
@@ -84,7 +85,7 @@ it("checks a newly opened window before its parent can continue", () => {
   };
   advanceExecutionStack(state, driver);
   expect(order).toEqual(["pharmacy"]);
-  expect(currentExecution(state)?.sourceCardId).toBe("next");
+  expect(currentExecution(state)).toMatchObject({sourceCardId:"next"});
   open = false;
   advanceExecutionStack(state, driver);
   expect(order).toEqual(["pharmacy", "next", "trap"]);
@@ -102,6 +103,7 @@ it("retains the terminal result once and cancels all dependent work", () => {
     ready: unexpected,
     resume: unexpected,
     finishTerminal(frame: ExecutionFrame) {
+      if (frame.kind === "run_start_damage") throw Error("unexpected_marker");
       receipts.push(frame.sourceCardId);
     },
   };
@@ -135,6 +137,7 @@ it("propagates a binding error without executing a waiting parent", () => {
     advanceExecutionStack(work, {
       ready: () => true,
       resume(frame) {
+        if (frame.kind === "run_start_damage") throw Error("unexpected_marker");
         receipts.push(frame.sourceCardId);
         throw Error("invalid_child_binding");
       },

@@ -108,6 +108,12 @@ export type LastIcePassageConditionQuote = {
 );
 
 export type RunState = {
+  /** Private input order and expected caller while a marker is interrupted. */
+  startDamage?: {
+    windowAmount?: number;
+    damageId: string;
+    order: { counterType: import("./game-types").CounterType; count: number }[];
+  };
   /** Own fort's public retaliation is spent even if the Corp declines. */
   fortTrashDamageUsedDefinitionIds?: CardDefinitionId[];
   fortTrashSeenCardIdsByServer?: Partial<Record<Exclude<ServerId, "new_remote">, CardInstanceId[]>>;

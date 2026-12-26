@@ -363,6 +363,8 @@ export type {
 } from "./draw-state";
 export type {
   ExecutionFrame,
+  RunStartDamageFrame,
+  MarkerResult,
   OnPlayDamageFrame,
   AccessDamageFrame,
   FirstDamageDrawFrame,

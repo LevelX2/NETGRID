@@ -124,3 +124,25 @@ Trashen gegnerischer Karten. Für die spätere Bewegung der Quelle geht
 ein eigener öffentlicher `trash_source`-Beleg an beide Seiten. Bis dahin
 meldet die [Chronik](../../../apps/web/app/chronicle-schlaghund.test.ts)
 nur den Wurf und den jeweiligen Stand der Schadensentscheidung.
+
+## Run-Beginn und Erstschaden
+
+[Run-Start-Schaden](../../../packages/engine/src/game/run/run-start-damage.ts)
+legt nur bei einer Unterbrechung einen `run_start_damage`-Eintrag ab.
+`run.startDamage` bindet die Eingangsfolge und die erwartete Kennung
+außerhalb des Stapels. Der Run hält während der Prävention den gebundenen Restbetrag. Eine angeforderte Beendigung bindet ihre Quelle auch am wartenden Marker. Der Eintrag bezeichnet Run, Zug, Definition, Typ
+und laufende Nummer. `finish_damage` erhält den Ausgang der Schadensregel
+noch in der abschließenden Aktion. Beim Spielende genügt dafür der
+verbliebene Eintrag. `continue_effects` wartet ausschließlich auf die
+zugehörige Erstschadenreaktion und erhält keinen zweiten Schadensbeleg.
+
+Einziges mögliches Kind ist `first_damage_draw`. Die Belohnung führt
+die gestartete Kopie in `drawing` mit der noch laufenden Ziehfolgenkennung.
+Der Ziehabschluss entfernt diese Kennung gemeinsam mit der am Kind. Die
+Kopie bleibt bis zur letzten Folgeentscheidung gebunden. Die geparkte
+Elternziehung des separaten Tag-Stapels ist dabei zulässig. Die nächste
+Kopie kommt aus der verbleibenden Quellenliste. Die erfasste Instanzfolge
+und die Zahl der Antworten binden die verbleibenden Quellen. Die Ziehzahl
+bleibt auch während einer Wahl nach Abschluss der Ziehsequenz prüfbar. Fehlende Einträge, fremde
+Quellen und vertauschte Reihenfolgen scheitern beim Import und vor der
+Antwort. Beim Spielende verfallen abhängige Arbeiten.

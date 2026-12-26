@@ -1,3 +1,5 @@
+import { markerDamageId } from "./marker-result";
+import { traceCounterEffectDefinitionFor } from "../trace/runner-counter-effects";
 import {
   damageResolutionId,
   corpScoredMeatDamageBonus,
@@ -19,6 +21,7 @@ function validDamageReturnOrder(stack: ExecutionFrame[]): boolean {
   if (
     caller?.kind !== "on_play_damage" &&
     caller?.kind !== "access_damage" &&
+    caller?.kind !== "run_start_damage" &&
     caller?.kind !== "trash_damage_source"
   )
     return false;
@@ -40,7 +43,150 @@ export function damageExecutionBindingError(
 ): string | undefined {
   const stack = state.executionStack;
   const rewards = state.pendingFirstDamageRewards;
+  const marker = stack?.[0];
+  const waiting = state.run?.startDamage;
+  if (marker?.kind === "run_start_damage") {
+    const run = state.run;
+    const rule = traceCounterEffectDefinitionFor(marker.counterType);
+    if (
+      !waiting ||
+      !run ||
+      !rule?.runStart ||
+      run.runId !== marker.runId ||
+      state.turnSerial !== marker.turnSerial ||
+      state.phase !== "run" ||
+      run.phase !== "approach_ice" ||
+      run.successful ||
+      run.approachedIceId ||
+      run.endAfterPrevention?.sourceDefinitionId !== marker.endSource ||
+      run.accessedCardId ||
+      (run.endAfterPrevention &&
+        (marker.endSource === undefined ||
+          run.endAfterPrevention.runId !== marker.runId)) ||
+      marker.sourceDefinitionId !== rule.sourceDefinitionId ||
+      waiting.damageId !== marker.damageId ||
+      !Array.isArray(waiting.order) ||
+      waiting.order.some(
+        (entry, i, all) =>
+          !entry ||
+          !Number.isSafeInteger(entry.count) ||
+          entry.count < 1 ||
+          !traceCounterEffectDefinitionFor(entry.counterType)?.runStart ||
+          all.findIndex((x) => x.counterType === entry.counterType) !== i,
+      ) ||
+      !Number.isSafeInteger(marker.ordinal) ||
+      marker.ordinal < 1 ||
+      !waiting.order.some(
+        (x) =>
+          x.counterType === marker.counterType && x.count >= marker.ordinal,
+      ) ||
+      marker.damageId !==
+        markerDamageId(
+          marker.runId,
+          marker.counterType,
+          marker.ordinal,
+          waiting.order,
+        ) ||
+      "sourceCardId" in marker ||
+      "result" in marker ||
+      !state.pendingChoice
+    )
+      return "run_start_damage_binding_invalid";
+    if (marker.step === "finish_damage") {
+      const event = state.imminentEvent;
+      if (
+        rewards ||
+        event?.eventType !== "damage" ||
+        event.source.kind !== "game_rule" ||
+        event.source.instanceId !== undefined ||
+        event.source.definitionId !== marker.sourceDefinitionId ||
+        event.payload.source !== `counter:${marker.sourceDefinitionId}` ||
+        event.payload.damageType !==
+          (rule.runStart.damageType === "brain" ? "core" : "net") ||
+        event.payload.damageId !== marker.damageId ||
+        event.controller !== "corp" ||
+        event.affectedSide !== "runner" ||
+        event.payload.markerOrdinal !== marker.ordinal ||
+        event.payload.amount !== waiting.windowAmount ||
+        !Number.isSafeInteger(waiting.windowAmount) ||
+        waiting.windowAmount! <= 0 ||
+        !Array.isArray(event.payload.randomSource) ||
+        event.payload.randomSource.length !== 2 ||
+        event.payload.randomSource[0] !== "c" ||
+        event.payload.randomSource[1] !== marker.sourceDefinitionId ||
+        (state.eventModificationWindow &&
+          (event.eventId !== state.eventModificationWindow.eventId ||
+            event.modificationWindowId !==
+              state.eventModificationWindow.windowId)) ||
+        (state.replacementWindow &&
+          (event.eventId !== state.replacementWindow.originalEventId ||
+            event.payload.amount !== rule.runStart.amountPerCounter)) ||
+        !(state.eventModificationWindow || state.replacementWindow)
+      )
+        return "run_start_damage_event_invalid";
+    }
+  } else if (
+    waiting ||
+    (state.imminentEvent?.eventType === "damage" &&
+      String(state.imminentEvent.payload.source).startsWith("counter:"))
+  )
+    return "run_start_damage_caller_missing";
   if (rewards) {
+    if (
+      !Array.isArray(rewards.remaining) ||
+      !Array.isArray(rewards.sourceOrder) ||
+      !Number.isSafeInteger(rewards.answered) ||
+      rewards.answered < 0 ||
+      rewards.remaining.length + rewards.answered !==
+        rewards.sourceOrder.length ||
+      (rewards.drawing &&
+        rewards.sourceOrder[rewards.answered - 1] !==
+          rewards.drawing.sourceCardId) ||
+      (stack !== undefined && !Array.isArray(stack))
+    )
+      return "first_damage_reward_order_invalid";
+    const child = stack?.at(-1);
+    const drawing = rewards.drawing;
+    if (
+      (child?.kind === "first_damage_draw") !== !!drawing ||
+      (drawing &&
+        (child?.kind !== "first_damage_draw" ||
+          child.sourceCardId !== drawing.sourceCardId ||
+          child.drawnCount !== drawing.drawnCount ||
+          child.drawSequenceId !== drawing.drawSequenceId ||
+          state.cardInstances[child.sourceCardId]?.definitionId !==
+            child.sourceDefinitionId ||
+          cardImplementationForDefinitionId(child.sourceDefinitionId)
+            ?.firstDamageReward?.effect.amount !== child.amount))
+    )
+      return "first_damage_draw_child_invalid";
+    const choice = state.pendingChoice;
+    if (
+      choice?.source === "damage.first_suffered_draw" &&
+      (drawing ||
+        !rewards.remaining[0] ||
+        choice.sourceCardInstanceId !== rewards.remaining[0].sourceCardId ||
+        choice.sourceCardDefinitionId !==
+          rewards.remaining[0].sourceDefinitionId)
+    )
+      return "first_damage_reward_source_invalid";
+    if (
+      rewards.turnSerial !== state.turnSerial ||
+      state.firstRunnerDamageThisTurn?.turnSerial !== state.turnSerial ||
+      rewards.damageId !== state.firstRunnerDamageThisTurn?.damageId ||
+      rewards.remaining.some(
+        (reward, i, list) =>
+          !reward ||
+          rewards.sourceOrder[rewards.answered + i] !== reward.sourceCardId ||
+          (i > 0 && list[i - 1]!.sourceCardId >= reward.sourceCardId) ||
+          (drawing && drawing.sourceCardId >= reward.sourceCardId) ||
+          state.cardInstances[reward.sourceCardId]?.definitionId !==
+            reward.sourceDefinitionId ||
+          cardImplementationForDefinitionId(reward.sourceDefinitionId)
+            ?.firstDamageReward?.effect.amount !== reward.amount,
+      )
+    )
+      return "first_damage_reward_order_invalid";
     const first = stack?.[0];
     const caller =
       first && first.kind !== "first_damage_draw" ? first.kind : "standalone";
@@ -49,6 +195,8 @@ export function damageExecutionBindingError(
   if (stack === undefined) return;
   if (!validDamageReturnOrder(stack)) return "execution_return_order_invalid";
   const caller = stack[0]!;
+  if (caller.kind === "run_start_damage" && caller.step === "finish_damage")
+    return;
   if (caller.kind === "trash_damage_source") {
     const source = state.cardInstances[caller.sourceCardId];
     const rule = cardImplementationForDefinitionId(
@@ -158,13 +306,16 @@ export function damageExecutionBindingError(
   if (
     caller.kind === "trash_damage_source"
       ? !state.pendingFirstDamageRewards
-      : caller.kind !== "first_damage_draw" && caller.step === "finish_damage"
+      : caller.kind !== "run_start_damage" &&
+        caller.kind !== "first_damage_draw" &&
+        caller.step === "finish_damage"
   ) {
     const event = state.imminentEvent;
     if (
       event?.eventType !== "damage" ||
       event.payload.damageId !== caller.damageId ||
       event.source.definitionId !== caller.sourceDefinitionId ||
+      !("sourceCardId" in caller) ||
       event.source.instanceId !== caller.sourceCardId
     )
       return "execution_damage_window_mismatch";

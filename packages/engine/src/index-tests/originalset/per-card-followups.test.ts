@@ -3797,12 +3797,10 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
       (action) =>
         action.type === "start_run" && action.payload?.serverId === "rd",
     );
-    expect(state.pendingRunStartDamageContinuation).toMatchObject({
-      counterType: "cerberus",
-      nextCounterOrdinal: 1,
-      counterCount: 2,
-      amountPerCounter: 2,
-    });
+    expect(state.executionStack).toMatchObject([{
+      kind: "run_start_damage", step: "finish_damage", counterType: "cerberus", ordinal: 1,
+    }]);
+    expect(state.run?.startDamage?.order).toEqual([{counterType:"cerberus",count:2}]);
     expect(state.pendingChoice).toMatchObject({
       side: "runner",
       source: expect.stringContaining("event_modification"),
@@ -3813,7 +3811,7 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
     if (!preventOne) throw new Error("Cerberus-Prevention fehlt.");
     state = applyChoice(state, "runner", preventOne.id);
 
-    expect(state.pendingRunStartDamageContinuation).toBeUndefined();
+    expect(state.run?.startDamage).toBeUndefined();
     expect(state.runner.grip).toHaveLength(gripBefore - 3);
     expect(state.run?.phase).toBe("approach_ice");
     expect(state.run?.approachedIceId).toBeDefined();
@@ -3863,13 +3861,10 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
       (action) =>
         action.type === "start_run" && action.payload?.serverId === "rd",
     );
-    expect(state.pendingRunStartDamageContinuation).toMatchObject({
-      counterType: "mastiff",
-      damageType: "core",
-      nextCounterOrdinal: 1,
-      counterCount: 2,
-      amountPerCounter: 1,
-    });
+    expect(state.executionStack).toMatchObject([{
+      kind: "run_start_damage", step: "finish_damage", counterType: "mastiff", ordinal: 1,
+    }]);
+    expect(state.run?.startDamage?.order).toEqual([{counterType:"mastiff",count:2}]);
     expect(state.pendingChoice).toMatchObject({
       side: "runner",
       source: expect.stringContaining("event_modification"),
@@ -3880,7 +3875,7 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
     if (!preventOne) throw new Error("Mastiff-Core-Damage-Prevention fehlt.");
     state = applyChoice(state, "runner", preventOne.id);
 
-    expect(state.pendingRunStartDamageContinuation).toBeUndefined();
+    expect(state.run?.startDamage).toBeUndefined();
     expect(state.runner.grip).toHaveLength(gripBefore - 1);
     expect(state.runner.coreDamage).toBe(1);
     expect(state.runner.heap).toContain(lifesaverId);

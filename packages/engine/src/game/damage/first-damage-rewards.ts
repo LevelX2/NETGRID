@@ -67,10 +67,13 @@ export function recordFirstRunnerDamage(
   state.pendingFirstDamageRewards = {
     turnSerial: turnSerial!,
     damageId,
-    returnTo: caller?.kind === "trash_damage_source" && caller.damageId === damageId
-      ? caller.kind
-      : "standalone",
+    returnTo:
+      caller?.kind === "trash_damage_source" && caller.damageId === damageId
+        ? caller.kind
+        : "standalone",
     returnActiveSide: state.activeSide,
+    sourceOrder: remaining.map((reward) => reward.sourceCardId),
+    answered: 0,
     remaining,
   };
 }
@@ -164,6 +167,14 @@ export function completeFirstDamageDraw(
     frame.drawnCount < 0
   )
     throw Error("first_damage_draw_return_unbound");
+  const pending = state.pendingFirstDamageRewards;
+  if (
+    pending.drawing?.sourceCardId !== frame.sourceCardId ||
+    pending.drawing.drawnCount !== frame.drawnCount ||
+    pending.drawing.drawSequenceId !== frame.drawSequenceId
+  )
+    throw Error("first_damage_draw_binding_invalid");
+  delete pending.drawing;
   resultPayload(action, frame, "completed", frame.drawnCount);
   resumeFirstDamageRewards(state, action);
 }
@@ -239,6 +250,7 @@ export function resolveFirstDamageDrawChoice(
   )
     throw Error("first_damage_draw_choice_binding_invalid");
   pending.remaining.shift();
+  pending.answered++;
   delete state.pendingChoice;
   action.payload = {
     ...action.payload,
@@ -252,6 +264,13 @@ export function resolveFirstDamageDrawChoice(
   const summary = draw.drawRunnerCards(state, reward.amount);
   draw.applyRunnerDrawSummaryPayload(state, action, summary);
   if (!state.winner && firstDamageDrawPending(state)) {
+    pending.drawing = {
+      drawnCount: summary.drawnCount,
+      sourceCardId: reward.sourceCardId,
+      ...(state.runnerDrawSequence
+        ? { drawSequenceId: state.runnerDrawSequence.sequenceId }
+        : {}),
+    };
     suspendExecution(state, {
       kind: "first_damage_draw",
       damageId: pending.damageId,
