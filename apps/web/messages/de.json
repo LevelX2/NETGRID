@@ -3649,6 +3649,7 @@
     },
     "group": {
       "turn": "Zug {number} - {side}",
+      "partialTurn": "Zug - {side}",
       "run": "Run auf {server}",
       "economy": "Economy",
       "card": "Karten",
@@ -5160,6 +5161,9 @@
       "randomFortRunnerChoice": "{source}: Die Korp bezahlt {paid, plural, one {einen Credit} other {# Credits}} für Subroutine {number}. Der Runner muss den Run abbrechen oder sich zufällig umleiten lassen.",
       "randomFortRedirected": "{source}: Subroutine {number} leitet den Run zufällig auf {server} um. {hasIce, select, yes {Der Runner nähert sich dem äußersten ICE.} other {Der Runner gilt dort als am letzten ICE vorbeigekommen.}}",
       "randomFortJackOut": "{source}: Bei Subroutine {number} bricht der Runner den Run ab.",
+      "redirectDecision": "{subject}: Mit {source} (Subroutine {number}) den Run auf {server} umgeleitet{paid, plural, =0 {} one { und # Credit bezahlt} other { und # Credits bezahlt}}.",
+      "groupedRedirectDecision": "{subject}: Mit {source} (Subroutine {number}) den Run umgeleitet{paid, plural, =0 {} one { und # Credit bezahlt} other { und # Credits bezahlt}}.",
+      "redirectRefused": "{subject}: Für {source} (Subroutine {number}) keine Credits bezahlt. Der Run geht ohne Umleitung weiter.",
       "redirectChoice": "{source}: Subroutine {number} eröffnet eine Umleitung für {paid} {paid, select, 1 {Credit} other {Credits}}.",
       "redirectDeclined": "{source}: Subroutine {number} leitet den Run nicht um.",
       "redirectRezzed": "Der Runner begegnet dem äußersten gerezzten ICE des Zielservers.",

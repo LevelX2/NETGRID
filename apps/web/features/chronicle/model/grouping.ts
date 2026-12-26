@@ -102,7 +102,7 @@ export function chronicleTurnGroupLabel(
   translate?: ChronicleTranslate,
 ): string {
   if (translate)
-    return translate("group.turn", {
+    return translate(turnNumber == null ? "group.partialTurn" : "group.turn", {
       side: translate(`side.${side}`),
       number: turnNumber ?? "",
     });
@@ -164,6 +164,7 @@ export function chronicleRunGroupFromEvent(event: PublicGameEvent) {
   const { eventId, historyRevision } = publicEventIdentity(event);
   return {
     key: `run:${historyRevision}:${eventId}`,
+    startedByRunner: !redirectsRun && event.publicPayload.actor === "runner",
     serverId: serverId ?? null,
     target:
       serverId ??

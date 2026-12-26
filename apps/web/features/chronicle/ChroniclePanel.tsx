@@ -43,7 +43,7 @@ import {
 } from "./model/grouping";
 import { encounterTax, runStartFunding } from "./model/run-credit-payment";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
-import { chronicleTurnWindows, windowTurns } from "./model/turn-windows";
+import { chronicleTurnWindows, turnStartSuccessor, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
 import { coalesceAiPumpPresentationEvents } from "./model/ai-pump-presentation";
 import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
@@ -380,7 +380,8 @@ export function ChroniclePanel({
       sequences.present(
         projectionPlan.eventOverridesById[event.eventId] ?? event,
       );
-    const windows = chronicleTurnWindows(delivery.events, turns).map((window) =>
+    const segments = chronicleTurnWindows(delivery.events, turns);
+    const windows = segments.map((window) =>
       coalesceAiPumpPresentationEvents(
         coalesceForcedRezTargetPresentationEvents(window),
       ).map(projectEvent),
@@ -408,6 +409,7 @@ export function ChroniclePanel({
         chronicleAccessOutcomePlan(window),
         translate,
         index,
+        turnStartSuccessor(segments, index, turns),
       ),
     );
   }, [
@@ -639,9 +641,11 @@ function chronicleEntriesWithRunGroups(
   accessOutcomePlan: ReturnType<typeof chronicleAccessOutcomePlan>,
   translate: ChronicleTranslate,
   partialTurn: number,
+  successor: ReturnType<typeof turnStartSuccessor>,
 ): GroupedEntry[] {
   const entries: GroupedEntry[] = [];
-  const { openings: runOpenings, settledExits, settledEntries } = chronicleRunOpenings(events);
+  const { openings: runOpenings, settledExits, settledEntries, hasRunnerStart } =
+    chronicleRunOpenings(events);
   let activeRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
   let runEndPending = false;
 
@@ -650,7 +654,6 @@ function chronicleEntriesWithRunGroups(
       payloadString(event.publicPayload, "actionType") ?? event.type;
     const actor = payloadSide(event.publicPayload, "actor");
     const turnNumber = contextByEventId[event.eventId]?.turnNumber ?? null;
-    const turnSide = contextByEventId[event.eventId]?.turnSide ?? actor;
     if (
       runEndPending &&
       !chronicleActionContinuesCompletedRun(event, actionType)
@@ -668,6 +671,10 @@ function chronicleEntriesWithRunGroups(
       (activeRun && chronicleEventBelongsToActiveRun(event, actionType)
         ? activeRun
         : null);
+    // Each call covers a single continuous turn window. Only navigation
+    // inherits its visible opening. Reactions still name their own actor.
+    const turnSide = contextByEventId[event.eventId]?.turnSide ??
+      (hasRunnerStart ? "runner" : run ? undefined : actor);
     const runFundingSettled =
       !!start && runStartFunding(actionType, event.publicPayload);
     const eventItem = formatChronicleEvent(event, side, {
@@ -712,16 +719,21 @@ function chronicleEntriesWithRunGroups(
         translate,
       );
       const owner = startTurnEffectGroup?.kind ?? turnSide;
-      const offset = startTurnEffectGroup ? 1 : 0;
+      const groupNumber = startTurnEffectGroup
+        ? turnNumber !== null
+          ? turnNumber + 1
+          : typeof successor === "number" ? successor : null
+        : turnNumber;
+      const windowKey = startTurnEffectGroup && successor === "gap"
+        ? `window-${partialTurn}-start`
+        : `window-${partialTurn + (startTurnEffectGroup ? 1 : 0)}`;
       const turn: ChronicleTurnGroup | null =
         belongsToSystemSetup || !owner
           ? null
           : {
               side: owner,
-              key: `turn:${owner}:${turnNumber === null ? `window-${partialTurn + offset}` : turnNumber + offset}`,
-              label:
-                startTurnEffectGroup?.label ??
-                chronicleTurnGroupLabel(owner, turnNumber, translate),
+              key: `turn:${owner}:${groupNumber ?? windowKey}`,
+              label: chronicleTurnGroupLabel(owner, groupNumber, translate),
             };
       const itemRun = belongsToSystemSetup || startTurnEffectGroup ? null : run;
       const groupKind = belongsToSystemSetup
@@ -785,6 +797,7 @@ function chronicleEntriesWithRunGroups(
 function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
   type Run = NonNullable<ReturnType<typeof chronicleRunGroupFromEvent>>;
   const openings = new Map<PublicGameEvent, Run>();
+  let hasRunnerStart = false;
   const settledExits = new Set<PublicGameEvent>();
   const settledEntries = new Set<PublicGameEvent>();
   for (const [index, event] of events.entries()) {
@@ -793,7 +806,10 @@ function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
     const entry = event.publicPayload.runnerCostPenaltySupportWindowId !== undefined
       ? encounterTax(event) : undefined;
     if (!run && !exit && entry?.status !== "paid") continue;
-    if (run) openings.set(event, run);
+    if (run) {
+      openings.set(event, run);
+      hasRunnerStart ||= run.startedByRunner;
+    }
     let next = event;
     for (let i = index - 1; i >= 0; i--) {
       const previous = events[i]!;
@@ -831,7 +847,7 @@ function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
       next = previous;
     }
   }
-  return { openings, settledExits, settledEntries };
+  return { openings, settledExits, settledEntries, hasRunnerStart };
 }
 
 function chronicleEventBelongsToActiveRun(

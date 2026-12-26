@@ -175,6 +175,20 @@ it.each([true, false])(
             const isolated = render([exit], context, locale, side, new Set(), loaded);
             expect(markupText(isolated)).toContain(t("server.hq"));
             expect(labels(isolated)).not.toContain(collapse(runGroup));
+            // The public excerpt has a real opening but no turn number.
+            const partial = (keys: Set<string>) =>
+              render(events, events, locale, side, keys, loaded);
+            const excerpt = partial(new Set());
+            const parent = t("group.partialTurn", { side: t("side.runner") });
+            expect(labels(excerpt)).toEqual([collapse(parent), collapse(runGroup)]);
+            expect(ids(excerpt)).toEqual(ids(open));
+            const opponent = events.find(e => e.publicPayload.actionType === "rez_ice")!;
+            expect(ids(excerpt)).toContain(String(opponent.eventId));
+            expect(markupText(excerpt)).toContain(t(side === "corp" ? "actor.you" : "actor.corp"));
+            expect(ids(partial(runClosed))).toEqual(creditIds);
+            const hidden = partial(new Set(["turn:runner:window-0"]));
+            expect(labels(hidden)).toEqual([expand(parent)]);
+            expect(ids(hidden)).toEqual([]);
             const onlyTurn = show(runClosed);
             expect(labels(onlyTurn)).toEqual([
               collapse(turnGroup),
@@ -551,3 +565,61 @@ it("starts counting again after an inferred turn and a later explicit turn", () 
   });
   expect(labels.map((label) => label[0])).toEqual(["1", "1"]);
 });
+
+// Synthetic split directly after an unnumbered change of turn.
+it.each(["gap", "versions", "connected", "numbered"] as const)(
+  "binds start effects only to a contiguous successor (%s)",
+  (kind) => {
+    const unnumbered = (
+      id: number,
+      type: string,
+      facts: Record<string, unknown>,
+    ) => {
+      const event = windowEvent(id, type, 2, facts);
+      delete event.publicPayload.chronicleTurnNumber;
+      delete event.publicPayload.chronicleTurnSide;
+      return event;
+    };
+    const boundary = unnumbered(10, "end_turn", {
+      actor: "corp",
+      nextTurnSide: "runner",
+      runnerStartOrderOpened: true,
+      turnStartOrderOpened: { side: "runner", stateVersion: 10 },
+      runnerStartOrderSourceDefinitionIds: "",
+      runnerStartOrderHiddenSourceCount: 2,
+    });
+    const id = kind === "gap" ? 30 : 11;
+    const start =
+      kind === "numbered"
+        ? windowEvent(id, "start_run", 6, { serverId: "hq" })
+        : unnumbered(id, "start_run", { serverId: "hq" });
+    const rez = unnumbered(id + 1, "rez_ice", {
+      actor: "corp",
+      sourceDefinitionId: 434,
+    });
+    if (kind === "versions")
+      for (const e of [start, rez]) {
+        e.stateVersionBefore += 3;
+        e.stateVersionAfter += 3;
+      }
+    const events = [boundary, start, rez];
+    const read = (key?: string) =>
+      markupAttributes(
+        render(events, events, "de", "runner", new Set(key ? [key] : []), true),
+        "div",
+        "data-read-key",
+      );
+    const opening = "10:turn-start-order";
+    expect(read()).toEqual(
+      expect.arrayContaining([opening, String(id), String(id + 1)]),
+    );
+    const collapsed = read(
+      kind === "numbered" ? "turn:runner:6" : "turn:runner:window-1",
+    );
+    expect(collapsed).not.toContain(String(id));
+    expect(collapsed).not.toContain(String(id + 1));
+    expect(collapsed.includes(opening)).toBe(
+      kind === "gap" || kind === "versions",
+    );
+  },
+);

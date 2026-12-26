@@ -145,8 +145,16 @@ Run-Überschrift trägt die gemeinsame Ortsangabe. Gegenproben sind der
 Abbruch vor dem Zugriff und der kostenpflichtige Abbruch vor ICE 2 nach
 dem Wurf von Stadtnetz von Shanghai. Ohne Kopf bleibt das Fort bei der
 Meldung. Ein abweichender Ort bleibt auch innerhalb der Gruppe stehen.
-Weitere Prüfpfade sind der Zugkopf in einem Ausschnitt, der Start durch
-eine Karte sowie Zugriffe, Fortwechsel und eigenständige Karteneffekte.
+Die [Navigation](../../ui/ui-structure-guide.md) hält auch ohne übergebenen
+Zugbeginn eine Reaktion der Korp im selben sichtbaren Run (04a.12.4d).
+Bei Fangfalle trifft die Korp die Wahl und zahlt gegebenenfalls zwei
+Credits. Die Wirkung nennt den Runner als Betroffenen. In der Gruppe
+steht das gewählte Ziel im neuen Kopf, im Einzeltext bei der Wahl.
+Für das Eröffnen der Wahl fehlt im öffentlichen Ereignis noch der in
+`startClassicDeflectorChoice` gesetzte Preis `deflectorCost`. Diesen
+und die automatische Umleitung getrennt von der Zahlung prüfen (04a.12.4e).
+Weitere Prüfpfade sind der Start durch eine Karte sowie Zugriffe,
+Fortwechsel und eigenständige Karteneffekte.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten

@@ -3649,6 +3649,7 @@
     },
     "group": {
       "turn": "Turn {number} - {side}",
+      "partialTurn": "Turn - {side}",
       "run": "Run on {server}",
       "economy": "Economy",
       "card": "Cards",
@@ -5160,6 +5161,9 @@
       "randomFortRunnerChoice": "{source}: the Corp pays {paid, plural, one {one credit} other {# credits}} for subroutine {number}. The Runner chooses between jacking out and a random redirect.",
       "randomFortRedirected": "{source}: subroutine {number} randomly redirects the run to {server}. {hasIce, select, yes {The Runner approaches the outermost ICE.} other {The Runner is considered to have passed the last ICE there.}}",
       "randomFortJackOut": "{source}: the Runner chooses to jack out when resolving subroutine {number}.",
+      "redirectDecision": "{subject}: Redirected the run to {server} with {source} (subroutine {number}){paid, plural, =0 {} one { and paid # credit} other { and paid # credits}}.",
+      "groupedRedirectDecision": "{subject}: Redirected the run with {source} (subroutine {number}){paid, plural, =0 {} one { and paid # credit} other { and paid # credits}}.",
+      "redirectRefused": "{subject}: Declined payment for {source} (subroutine {number}). The run continues without redirection.",
       "redirectChoice": "{source}: subroutine {number} opens a redirect choice for {paid} {paid, select, 1 {credit} other {credits}}.",
       "redirectDeclined": "{source}: subroutine {number} does not redirect the run.",
       "redirectRezzed": "The Runner encounters the outermost rezzed ICE of the target server.",

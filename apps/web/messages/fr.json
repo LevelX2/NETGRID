@@ -3648,7 +3648,8 @@
       "hidden": "Caché"
     },
     "group": {
-      "turn": "Tourner {number} - {side}",
+      "turn": "Tour {number} - {side}",
+      "partialTurn": "Tour - {side}",
       "run": "Piratage de {server}",
       "economy": "Économie",
       "card": "Cartes",
@@ -5160,6 +5161,9 @@
       "randomFortRunnerChoice": "{source} : la Corpo paie {paid, plural, one {un crédit} other {# crédits}} pour la routine {number}. Le Runner choisit entre se déconnecter et une redirection aléatoire.",
       "randomFortRedirected": "{source} : la routine {number} redirige aléatoirement le piratage vers {server}. {hasIce, select, yes {Le Runner approche la GLACE la plus externe.} other {Le Runner est considéré comme ayant franchi la dernière GLACE à cet endroit.}}",
       "randomFortJackOut": "{source} : le Runner choisit de se déconnecter lors de la résolution de la routine {number}.",
+      "redirectDecision": "{subject} : piratage redirigé vers {server} avec {source} (routine {number}){paid, plural, =0 {} one { pour # crédit} other { pour # crédits}}.",
+      "groupedRedirectDecision": "{subject} : piratage redirigé avec {source} (routine {number}){paid, plural, =0 {} one { pour # crédit} other { pour # crédits}}.",
+      "redirectRefused": "{subject} : paiement refusé pour {source} (routine {number}). Le piratage continue sans redirection.",
       "redirectChoice": "{source} : la routine {number} ouvre un choix de redirection pour {paid} {paid, select, 1 {crédit} other {crédits}}.",
       "redirectDeclined": "{source} : la routine {number} ne redirige pas le piratage.",
       "redirectRezzed": "Le Runner rencontre la glace activée la plus extérieure du serveur cible.",
