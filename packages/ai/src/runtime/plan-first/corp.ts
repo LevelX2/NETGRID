@@ -783,6 +783,7 @@ function buildCorpDomain(
     input,
     candidates,
     centralDefenseAllocation,
+    ownAgendas,
     strategy?.ownerDecisions && observeAgendaSearch(strategy.ownerDecisions),
   );
   let { defenseNeeds } = buildCorpDefenseNeeds({

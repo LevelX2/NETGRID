@@ -46,6 +46,7 @@ export function agendaSearchSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   allocation: CorpCentralDefenseAllocation | undefined,
+  agendaCount: number,
   note?: ReturnType<typeof observeAgendaSearch>,
 ) {
   const { own, timingPoint, corpMandatoryGrossDrawCount } = input.playerView;
@@ -57,7 +58,12 @@ export function agendaSearchSignals(
   if (!corpMandatoryGrossDrawCount)
     return note?.("capacity", "missing_mandatory_draw", "unknown");
   const central = corpFundedCentralProtectionReserve(input);
-  const need = scoreAgendaSearchNeed(input, central, allocation);
+  const need = scoreAgendaSearchNeed(
+    input,
+    central,
+    allocation,
+    agendaCount > 0,
+  );
   const window = need.kind === "funded_fort" ? need.window : undefined;
   const reuse = need.kind === "funded_fort" && need.reuse;
   const opening = need.kind === "opening";
@@ -209,7 +215,7 @@ export function agendaSearchSignals(
           ...(candidate.sourceCardInstanceId
             ? { sourceInstanceId: candidate.sourceCardInstanceId }
             : {}),
-          agendaCount: 0,
+          agendaCount,
           handSize: own.gripOrHq.length,
           maximumHandSize: own.maxHandSize,
           priorityClass: "P5",

@@ -250,14 +250,15 @@ export function reconcileCorpScoreProjects({
   const currentInstalledScore = nextTurnScoreContinuationProjects.find(
     (project) => project.sameTurnCloseout,
   );
+  const hqAgendas = input.playerView.own.gripOrHq.filter((card) =>
+    visibleCardIsAgenda(input, card),
+  );
+  const ownAgendas = hqAgendas.length;
   // Finish an already certified recycling route before spending its progress
   // clicks on another nonwinning emergency agenda. A terminal sibling keeps
   // its own admission; stale, incomplete and unfundable quotes confer no claim.
   const preparedRecycleScore =
-    input.playerView.own.stackOrRdCount <= 6 &&
-    input.playerView.own.gripOrHq.filter((card) =>
-      visibleCardIsAgenda(input, card),
-    ).length >= 2
+    input.playerView.own.stackOrRdCount <= 6 && ownAgendas >= 2
       ? nextTurnScoreContinuationProjects.find((project) => {
           if (
             !project.feasible ||
@@ -332,9 +333,6 @@ export function reconcileCorpScoreProjects({
     project.serverId !== undefined &&
     recentlyCompromisedRemoteIds.has(project.serverId) &&
     !corpScoreProjectHasCurrentProtectionRequote(input, project);
-  const ownAgendas = input.playerView.own.gripOrHq.filter(
-    (card) => card.known && visibleCardIsAgenda(input, card),
-  ).length;
   const preparedSites = proposedScoreProjects.filter(
     (project) =>
       project.phase === "install_agenda" &&
@@ -389,11 +387,7 @@ export function reconcileCorpScoreProjects({
       .filter((project) => actionableSites.has(project))
       .map((project) => project.agendaInstanceId!),
   );
-  const hqAgendaIds = new Set(
-    input.playerView.own.gripOrHq
-      .filter((card) => card.known && visibleCardIsAgenda(input, card))
-      .map((card) => card.instanceId),
-  );
+  const hqAgendaIds = new Set(hqAgendas.map((card) => card.instanceId));
   const agendaInstancesWithPreparedConversion = new Set(
     proposedScoreProjects
       .filter(
