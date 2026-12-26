@@ -1,0 +1,400 @@
+import { describe, expect, it } from "vitest";
+import {
+  projectChronicleSequences,
+  readPublicChroniclePart,
+  type PublicChroniclePart,
+  type PublicGameEvent,
+} from "./index";
+
+const part = (
+  originStateVersion: number,
+  step: number,
+  status: PublicChroniclePart["status"] = "open",
+  startId = 0,
+  effectId = 0,
+): PublicChroniclePart => ({
+  originStateVersion,
+  startId,
+  step,
+  status,
+  owner: "corp",
+  sourceDefinitionId: 1233,
+  receipt: { kind: "effect", effectId },
+});
+
+function event(
+  version: number,
+  ...parts: PublicChroniclePart[]
+): PublicGameEvent {
+  return {
+    eventId: version + 1,
+    stateVersionBefore: version - 1,
+    stateVersionAfter: version,
+    type: "resolve_choice",
+    publicPayload: {
+      ...(parts.length ? { chronicleParts: parts } : {}),
+      resolvedEffects: [0, 2].map((effectId) => ({
+        effectId,
+        sourceDefinitionId: 1233,
+        kind: "gain_credits",
+        visibility: "public",
+        amount: 2,
+      })),
+    },
+  };
+}
+
+describe("chronicle projection of accepted public event windows (synthetic)", () => {
+  it("uses explicit binding for interleaved sequences of one source, without joining their facts", () => {
+    const input = [
+      event(10, part(10, 0)),
+      event(11, part(11, 0)),
+      event(12),
+      event(13, part(11, 1)),
+      event(14, part(11, 2, "completed")),
+      event(15, part(10, 1)),
+      event(16, part(10, 2)),
+      event(17, part(10, 3, "completed")),
+      event(18, part(18, 0, "declined")),
+    ];
+    const before = structuredClone(input);
+    const plan = projectChronicleSequences(input);
+    expect(plan.diagnostics).toEqual([]);
+    expect(
+      plan.sequences.map((g) => g.steps.map((s) => s.event.eventId)),
+    ).toEqual([[11, 16, 17, 18], [12, 14, 15], [19]]);
+    expect(plan.sequences[2]!.steps[0]!.part.status).toBe("declined");
+    expect(plan.byEventId.has(13)).toBe(false);
+    expect(input).toEqual(before);
+  });
+
+  it("keeps effect ids across visibility gaps, two starts and a replacement on a later revision", () => {
+    const start = event(10, part(10, 0), part(10, 0, "open", 1, 2));
+    const end = {
+      ...event(11, part(10, 1, "aborted", 1, 2), part(10, 1, "declined")),
+      historyRevision: 3,
+    };
+    const plan = projectChronicleSequences([start, end]);
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.byEventId.get(12)?.map((s) => s.part.startId)).toEqual([1, 0]);
+    expect(plan.sequences.map((s) => s.steps.at(-1)?.part.status)).toEqual([
+      "declined",
+      "aborted",
+    ]);
+    expect(plan.sequences[1]!.anchor).toEqual({
+      eventId: 11,
+      historyRevision: 0,
+    });
+    expect(plan.sequences[1]!.steps).toMatchObject([
+      {
+        event: { eventId: 11, historyRevision: 0 },
+        part: { receipt: { effectId: 2 } },
+      },
+      {
+        event: { eventId: 12, historyRevision: 3 },
+        part: { receipt: { effectId: 2 } },
+      },
+    ]);
+  });
+
+  it("rejects competing claims on the same receipt and preserves an independent receipt", () => {
+    const input = event(
+      10,
+      part(10, 0, "open", 0, 2),
+      part(10, 0, "open", 1, 2),
+      part(10, 0, "completed", 2, 0),
+    );
+    const plan = projectChronicleSequences([input]);
+    expect(plan.diagnostics).toEqual([
+      { eventId: 11, historyRevision: 0, code: "duplicate_receipt" },
+    ]);
+    expect(plan.sequences).toHaveLength(1);
+    expect(plan.byEventId.get(11)?.map((s) => s.part.startId)).toEqual([2]);
+    expect(input.publicPayload.resolvedEffects?.map((e) => e.effectId)).toEqual(
+      [0, 2],
+    );
+  });
+
+  it("quarantines both claims even when the competing step is malformed", () => {
+    for (const reverse of [false, true]) {
+      const bad = Object.assign(part(10, 0, "open", 1), { extra: "SECRET" });
+      const input = event(10, part(10, 0), bad, part(10, 0, "completed", 2, 2));
+      if (reverse) input.publicPayload.chronicleParts!.reverse();
+      const plan = projectChronicleSequences([input]);
+      expect(plan.diagnostics.map((d) => d.code)).toContain("invalid_part");
+      expect(plan.byEventId.get(11)?.map((s) => s.part.startId)).toEqual([2]);
+    }
+  });
+
+  it("preserves unrelated steps, reports a missing start once, and never assigns a borrowed anchor", () => {
+    const input = [event(11, part(10, 1)), event(12, part(10, 2, "completed"))];
+    const plan = projectChronicleSequences(input);
+    expect(plan.sequences[0]?.condition).toBe("incomplete");
+    expect(plan.sequences[0]?.anchor).toBeUndefined();
+    expect(plan.diagnostics.map((d) => d.code)).toEqual(["missing_start"]);
+    const open = projectChronicleSequences([event(10, part(10, 0)), input[0]!]);
+    expect(open.sequences[0]!.condition).toBe("continuous");
+    expect(open.sequences[0]!.steps.at(-1)!.part.status).toBe("open");
+    expect(open.diagnostics).toEqual([]);
+  });
+
+  it("keeps separate fragments for a step, event or version gap even without an opening", () => {
+    for (const events of [
+      [event(10, part(10, 0)), event(11, part(10, 2))],
+      [event(10, part(10, 0)), event(12, part(10, 1))],
+      [event(10, part(10, 0)), { ...event(11, part(10, 1)), eventId: 13 }],
+      [event(10, part(10, 0)), { ...event(12, part(10, 1)), eventId: 12 }],
+      [event(11, part(10, 1)), event(12, part(10, 3))],
+      [event(9), event(11, part(10, 1))],
+      [
+        event(10, part(10, 0)),
+        { ...event(10), eventId: 12, stateVersionBefore: 10 },
+        { ...event(11, part(10, 1)), eventId: 13 },
+      ],
+    ]) {
+      const plan = projectChronicleSequences(events);
+      expect(plan.diagnostics.map((d) => d.code)).toEqual(["step_gap"]);
+      expect(plan.sequences[0]?.condition).toBe("fragment");
+      expect(plan.sequences[0]?.anchor).toBeUndefined();
+      expect(plan.sequences[0]?.steps).toHaveLength(
+        events.filter((e) => e.publicPayload.chronicleParts).length,
+      );
+    }
+  });
+
+  it("rejects an incorrect origin, owner, source, step or continuation after closure", () => {
+    const first = event(10, part(10, 0));
+    for (const events of [
+      [event(10, part(9, 0))],
+      [event(10, part(10, 1))],
+      [event(10, part(12, 1))],
+      [event(10), event(11, part(10, 1))],
+      [first, event(11, { ...part(10, 1), owner: "runner" as const })],
+      [first, event(11, { ...part(10, 1), sourceDefinitionId: 555 })],
+      [first, event(11, part(10, 0))],
+      [first, event(11, part(10, 1)), event(12, part(10, 1))],
+      [first, event(11, part(10, 2)), event(12, part(10, 1))],
+      [first, event(11, part(10, 1, "completed")), event(12, part(10, 2))],
+      [event(10, part(10, 0), part(10, 1, "open", 0, 2))],
+    ]) {
+      const plan = projectChronicleSequences(events);
+      expect(plan.diagnostics).toHaveLength(1);
+      expect(plan.diagnostics[0]!.code).toMatch(
+        /^(invalid_receipt|binding_mismatch|unexpected_part)$/,
+      );
+      expect(plan.sequences).toEqual([]);
+      expect(plan.byEventId.size).toBe(0);
+    }
+  });
+
+  it("requires a real single action transition for a sequence step", () => {
+    const first = event(10, part(10, 0));
+    const jump = {
+      ...event(12, part(10, 1, "completed")),
+      eventId: 12,
+      stateVersionBefore: 10,
+    };
+    const expired = {
+      ...event(10, part(10, 0)),
+      stateVersionBefore: 10,
+      type: "time_expired",
+    };
+    const created = { ...event(10, part(10, 0)), type: "game_created" };
+    for (const events of [[first, jump], [expired], [created]]) {
+      const plan = projectChronicleSequences(events);
+      expect(plan.diagnostics.map((d) => d.code)).toEqual(["binding_mismatch"]);
+      expect(plan.sequences).toEqual([]);
+    }
+    const before = { ...event(0), stateVersionBefore: 0, type: "game_created" };
+    const after = {
+      ...event(1),
+      eventId: 3,
+      stateVersionBefore: 1,
+      type: "time_expired",
+    };
+    expect(
+      projectChronicleSequences([before, event(1, part(1, 0)), after])
+        .diagnostics,
+    ).toEqual([]);
+  });
+
+  it("requires a named effect at the claimed position", () => {
+    for (const kind of [undefined, "", "  "]) {
+      const input = event(10, part(10, 0, "completed"));
+      Object.assign(input.publicPayload.resolvedEffects![0]!, { kind });
+      const plan = projectChronicleSequences([input]);
+      expect(plan.diagnostics.map((d) => d.code)).toEqual(["invalid_receipt"]);
+      expect(plan.sequences).toEqual([]);
+    }
+  });
+
+  it("rejects invalid receipt addresses and private or absent effects without echoing payloads", () => {
+    const good = part(10, 0);
+    for (const input of [
+      null,
+      {},
+      { ...good, startId: -1 },
+      { ...good, originStateVersion: 0 },
+      { ...good, status: "success" },
+      { ...good, owner: "other" },
+      { ...good, sourceDefinitionId: 0 },
+      { ...good, step: 1.5 },
+      { ...good, sourceCardInstanceId: "SECRET" },
+      { ...good, receipt: { kind: "path", field: "SECRET" } },
+      { ...good, receipt: { kind: "effect", effectId: 2, extra: true } },
+    ])
+      expect(readPublicChroniclePart(input)).toBeUndefined();
+    const hidden = event(10, part(10, 0));
+    hidden.publicPayload.resolvedEffects![0]!.visibility = "private_to_side";
+    const malformed = event(10, { ...good });
+    Object.assign(malformed.publicPayload.chronicleParts![0]!, {
+      private: "SECRET",
+    });
+    const missing = event(10, part(10, 0, "open", 0, 1));
+    const ambiguous = event(10, part(10, 0));
+    ambiguous.publicPayload.resolvedEffects![1]!.effectId = 0;
+    for (const [input, code] of [
+      [hidden, "invalid_receipt"],
+      [malformed, "invalid_part"],
+      [missing, "invalid_receipt"],
+      [ambiguous, "invalid_receipt"],
+    ] as const) {
+      const plan = projectChronicleSequences([input]);
+      expect(plan.sequences).toEqual([]);
+      expect(plan.diagnostics).toEqual([
+        { eventId: 11, historyRevision: 0, code },
+      ]);
+      expect(JSON.stringify(plan)).not.toContain("SECRET");
+    }
+  });
+});
+
+describe("receipt consistency at one public transition (synthetic)", () => {
+  function window() {
+    const a = { choiceId: "a", requestedCredits: 2, sourceDefinitionId: 1233 };
+    const b = { choiceId: "b", requestedCredits: 2, sourceDefinitionId: 1233 };
+    const open = (v: number): PublicChroniclePart => ({
+      ...part(v, 0),
+      receipt: { kind: "creditGainOpened" },
+    });
+    const close = (v: number): PublicChroniclePart => ({
+      ...part(v, 1, "completed"),
+      receipt: { kind: "creditGainResolved" },
+    });
+    const first = event(10, open(10));
+    const both = event(11, close(10), open(11));
+    const last = event(12, close(11));
+    first.publicPayload.creditGainReplacement = { opened: a };
+    both.publicPayload.creditGainReplacement = {
+      resolved: {
+        ...a,
+        poolCredits: 1,
+        redirectedCredits: 1,
+        hostedCredits: 2,
+        interceptedCredits: 0,
+        targetDefinitionId: 541,
+        targetCardInstanceId: "firm",
+      },
+      opened: b,
+    };
+    last.publicPayload.creditGainReplacement = {
+      resolved: {
+        ...b,
+        poolCredits: 2,
+        redirectedCredits: 0,
+        hostedCredits: 0,
+        interceptedCredits: 0,
+      },
+    };
+    return [first, both, last] as const;
+  }
+  it("completes one gain before opening another and does not collapse either slot", () => {
+    const plan = projectChronicleSequences(window());
+    expect(plan.diagnostics).toEqual([]);
+    expect(plan.byEventId.get(12)?.map((s) => s.part.receipt.kind)).toEqual([
+      "creditGainResolved",
+      "creditGainOpened",
+    ]);
+    expect(
+      plan.sequences.map((g) => g.steps.map((s) => s.event.eventId)),
+    ).toEqual([
+      [11, 12],
+      [12, 13],
+    ]);
+  });
+  it("keeps a newly disclosed source on the result only, without rebinding the opening", () => {
+    const input = window();
+    delete input[0].publicPayload.chronicleParts![0]!.sourceDefinitionId;
+    delete input[0].publicPayload.creditGainReplacement!.opened!
+      .sourceDefinitionId;
+    delete input[1].publicPayload.chronicleParts![0]!.sourceDefinitionId;
+    const plan = projectChronicleSequences(input);
+    expect(plan.diagnostics).toEqual([]);
+    expect(
+      plan.sequences[0]?.steps.map((s) => s.part.sourceDefinitionId),
+    ).toEqual([undefined, undefined]);
+    expect(
+      input[1].publicPayload.creditGainReplacement!.resolved!
+        .sourceDefinitionId,
+    ).toBe(1233);
+    const resolved = input[1].publicPayload.creditGainReplacement!.resolved!;
+    resolved.sourceDefinitionId = 0;
+    expect(
+      projectChronicleSequences(input).diagnostics.map((d) => d.code),
+    ).toEqual(["invalid_receipt"]);
+  });
+  it("rejects both claims on one opened receipt without affecting the preceding gain", () => {
+    const input = window();
+    const parts = input[1].publicPayload.chronicleParts!;
+    parts.push({ ...parts[1]!, startId: 1 });
+    const plan = projectChronicleSequences(input);
+    expect(plan.diagnostics.map((d) => d.code)).toEqual(["duplicate_receipt"]);
+    expect(plan.byEventId.get(12)?.map((s) => s.part.receipt.kind)).toEqual([
+      "creditGainResolved",
+    ]);
+    expect(plan.sequences).toHaveLength(1);
+  });
+  it("does not accept an unrelated allocation, an absent result or changed amounts", () => {
+    for (const override of [
+      { choiceId: "b" },
+      { requestedCredits: 3, poolCredits: 2 },
+      { poolCredits: 0 },
+      { hostedCredits: -1 },
+      { targetDefinitionId: undefined },
+      { targetCardInstanceId: "" },
+      { sourceDefinitionId: undefined },
+      undefined,
+    ]) {
+      const input = window();
+      const p = input[1].publicPayload.creditGainReplacement!;
+      if (override) Object.assign(p.resolved!, override);
+      else delete p.resolved;
+      const plan = projectChronicleSequences(input);
+      expect(plan.diagnostics).toHaveLength(1);
+      expect(
+        plan.sequences.map((g) => g.steps.map((s) => s.event.eventId)),
+      ).toEqual([[12, 13]]);
+    }
+  });
+  it("does not stitch a closed sequence through a malformed step", () => {
+    const malformed = event(11, part(10, 1));
+    Object.assign(malformed.publicPayload.chronicleParts![0]!, {
+      private: "SECRET",
+    });
+    const plan = projectChronicleSequences([
+      event(10, part(10, 0)),
+      malformed,
+      event(12, part(10, 1, "completed")),
+    ]);
+    expect(plan.diagnostics.map((d) => d.code)).toEqual(["invalid_part"]);
+    expect(plan.sequences).toEqual([]);
+  });
+  it("marks a hole after a cut-off start even when it precedes the first visible receipt", () => {
+    const plan = projectChronicleSequences([
+      event(10),
+      event(13, part(8, 2, "completed")),
+    ]);
+    expect(plan.sequences[0]?.condition).toBe("fragment");
+    expect(plan.diagnostics.map((d) => d.code)).toEqual(["step_gap"]);
+  });
+});

@@ -238,6 +238,18 @@ export {
   type RunnerVirusPurgeWindowState,
 } from "./turn-state";
 export {
+  readPublicChroniclePart,
+  type ChronicleSequenceStatus,
+  type PublicChroniclePart,
+  type ChronicleReceipt,
+} from "./chronicle-sequence";
+export {
+  projectChronicleSequences,
+  type ChronicleSequenceDiagnostic,
+  type ChronicleStep,
+  type ChronicleSequence,
+} from "./chronicle-sequence-projection";
+export {
   type ResolvedGameEffectKind,
   type ResolvedGameEffect,
   type PublicAbilityFamily,

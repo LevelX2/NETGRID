@@ -1,0 +1,125 @@
+import type { Side } from "./game-types";
+import { isCardDefinitionId, type CardDefinitionId } from "./identifiers";
+
+export type ChronicleSequenceStatus =
+  | "open"
+  | "completed"
+  | "declined"
+  | "aborted";
+
+export type ChronicleReceipt =
+  | { kind: "effect"; effectId: number }
+  | { kind: "creditGainOpened" }
+  | { kind: "creditGainResolved" };
+
+export type PublicChroniclePart = {
+  originStateVersion: number;
+  startId: number;
+  step: number;
+  status: ChronicleSequenceStatus;
+  owner: Side;
+  sourceDefinitionId?: CardDefinitionId;
+  receipt: ChronicleReceipt;
+};
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function fields(value: Record<string, unknown>, expected: readonly string[]) {
+  return (
+    Object.keys(value).length === expected.length &&
+    expected.every((key) => Object.hasOwn(value, key))
+  );
+}
+
+export function integer(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function readReceipt(value: unknown): ChronicleReceipt | undefined {
+  if (!record(value)) return;
+  const { kind, effectId } = value;
+  if (
+    kind === "effect" &&
+    fields(value, ["kind", "effectId"]) &&
+    integer(effectId)
+  )
+    return { kind, effectId };
+  if (
+    (kind === "creditGainOpened" || kind === "creditGainResolved") &&
+    fields(value, ["kind"])
+  )
+    return { kind };
+  return;
+}
+
+/** A malformed part can still identify a sequence to quarantine. */
+export function chronicleSequenceKey(value: unknown): string | undefined {
+  if (
+    !record(value) ||
+    !integer(value.originStateVersion) ||
+    !integer(value.startId)
+  )
+    return;
+  return `${value.originStateVersion}:${value.startId}`;
+}
+
+/** A malformed claim still blocks a second assignment to its slot. */
+export function chronicleReceiptSlot(value: unknown): string | undefined {
+  if (!record(value) || !record(value.receipt)) return;
+  const { kind, effectId } = value.receipt;
+  if (kind === "effect" && integer(effectId)) return `effect:${effectId}`;
+  if (kind === "creditGainOpened" || kind === "creditGainResolved") return kind;
+  return;
+}
+
+/** Closed shape at the public boundary. Never copy unrecognised keys. */
+export function readPublicChroniclePart(
+  value: unknown,
+): PublicChroniclePart | undefined {
+  if (!record(value)) return;
+  const {
+    originStateVersion,
+    startId,
+    step,
+    status,
+    owner,
+    sourceDefinitionId,
+  } = value;
+  const keys = [
+    "originStateVersion",
+    "startId",
+    "step",
+    "status",
+    "owner",
+    "receipt",
+  ];
+  if (sourceDefinitionId !== undefined) keys.push("sourceDefinitionId");
+  const receipt = readReceipt(value.receipt);
+  if (
+    !fields(value, keys) ||
+    !receipt ||
+    !integer(originStateVersion) ||
+    originStateVersion === 0 ||
+    !integer(startId) ||
+    !integer(step) ||
+    (sourceDefinitionId !== undefined &&
+      !isCardDefinitionId(sourceDefinitionId)) ||
+    (owner !== "corp" && owner !== "runner") ||
+    (status !== "open" &&
+      status !== "completed" &&
+      status !== "declined" &&
+      status !== "aborted")
+  )
+    return;
+  return {
+    originStateVersion,
+    startId,
+    step,
+    status,
+    owner,
+    receipt,
+    ...(sourceDefinitionId !== undefined ? { sourceDefinitionId } : {}),
+  };
+}

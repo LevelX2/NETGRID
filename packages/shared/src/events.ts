@@ -1,3 +1,4 @@
+import type { PublicChroniclePart } from "./chronicle-sequence";
 import type { EventVisibilityClass } from "./event-windows";
 import type { Side, CounterType, DamageType, Winner } from "./game-types";
 import type {
@@ -323,6 +324,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Only on the action that actually started this side's turn. */
   nextTurnSide?: Side;
   resolvedEffects?: PublicResolvedGameEffect[];
+  /** Ordered references to public receipts from this transition. */
+  chronicleParts?: PublicChroniclePart[];
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };

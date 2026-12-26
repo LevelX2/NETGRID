@@ -1,6 +1,6 @@
 # Öffentliche Abläufe der Spielchronik
 
-**CHR-03b.1 · Vertragsentwurf für die Umsetzung** auf `eab83915ca`.
+**CHR-03b · Öffentlicher Vertrag** aus dem Entwurf auf `eab83915ca`.
 [Umsetzungsplan](Umsetzungsplan.md) · [Migrationskarte](Migrationskarte.md) ·
 [Öffentliche Ereignisse](../../engine/public-event-payload-architecture.md) ·
 [Präsentation](../engine-presentation-boundaries.md).
@@ -84,6 +84,18 @@ Anzahlen sind als Bindung ausgeschlossen. Kartennamen und erlaubte Verweise
 entstehen weiterhin aus der Empfängersicht des Originalbelegs. Eine neu
 sichtbare Karte kann im Abschlussbeleg stehen, ohne die Quellenbindung des
 Anfangs zu ändern.
+
+### Zuständigkeiten in Shared
+
+`chronicle-sequence.ts` definiert die geschlossene Struktur und liest die
+Bindungen. Der fachliche Leser `chronicle-receipt.ts` löst sie am
+öffentlichen Beleg auf. `projectChronicleSequences` in
+`chronicle-sequence-projection.ts` erhält den bereits abgeglichenen,
+sichtgefilterten Verlauf und liefert Abläufe, Schritte je Ereignis und
+Diagnosen. Der Index über Ereignisnummern gilt nur innerhalb dieser Eingabe.
+Jeder Schritt behält die vollständige öffentliche Identität. Eine erkennbare
+Doppelbelegung sperrt beide Zuordnungen auch bei einem beschädigten Schritt.
+Der Sammler verändert weder die Belege noch deren Reihenfolge.
 
 ## Gegenprobe mit zwei Auszahlungen
 
