@@ -425,10 +425,13 @@ export function startRun(
   };
   if (legalAction) {
     if (
-      legalAction.type === "activated_card_ability" &&
-      (legalAction.runEncounterProjectionQuote || legalAction.runnerPrepaidRunQuote)
+      (legalAction.type === "activated_card_ability" &&
+        (legalAction.runEncounterProjectionQuote || legalAction.runnerPrepaidRunQuote)) ||
+      (legalAction.type === "play_event" && legalAction.payload?.runnerEventRun === true) ||
+      (legalAction.type === "resolve_choice" && legalAction.payload?.autoPassChosenIce === true) ||
+      (legalAction.type === "start_run" && legalAction.payload?.requiredInstallRun === "start")
     )
-      legalAction.activatedRunStart = {
+      legalAction.cardRunStart = {
         runId: state.run.runId,
         attackedServerId: server.id,
         accessServerOverride: accessServerId,

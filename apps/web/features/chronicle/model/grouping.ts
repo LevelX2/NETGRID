@@ -1,4 +1,5 @@
 import { isRemoteServerId, publicEventIdentity } from "@netgrid/shared";
+import { cardRunOpening } from "./card-run-opening";
 import type {
   PublicGameEvent,
   Side,
@@ -115,6 +116,8 @@ export function chronicleTurnGroupLabel(
 export function resolvedRunStartServer(
   event: PublicGameEvent,
 ): string | undefined {
+  const opening = cardRunOpening(event);
+  if (opening) return opening.start?.serverId;
   const effect = resolvedEffectsFromPayload(
     event.publicPayload.resolvedEffects,
   ).find(

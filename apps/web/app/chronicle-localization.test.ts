@@ -1,4 +1,5 @@
 import { createTranslator } from "use-intl/core";
+import { chronicleRunGroupFromEvent } from "../features/chronicle/model/grouping";
 import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it } from "vitest";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -154,31 +155,69 @@ describe("semantic chronicle localization", () => {
         serverId: "rd",
         resolvedEffects: [
           {
-            effectId: 0,
-            kind: "start_run",
-            visibility: "public",
-            side: "runner",
-            serverId: "rd",
+            effectId: 1, runId: 1, kind: "start_run", visibility: "public", side: "runner", serverId: "hq",
           },
           {
-            effectId: 1,
-            kind: "start_run",
-            visibility: "public",
-            side: "runner",
-            serverId: "hq",
+            effectId: 2, runId: 2, kind: "start_run", visibility: "public", side: "runner", serverId: "rd",
+          },
+          {
+            effectId: 3, runId: 4, kind: "counter_change", visibility: "public", side: "runner",
+            reason: "cyber_psychosis_run_die", serverId: "hq", attackedServerId: "rd",
+            sourceDefinitionId: 1308, sourceTitle: "Cyber-Psychosis", dieRoll: 2,
+          },
+          {
+            effectId: 4, runId: 4, kind: "start_run", visibility: "public", side: "runner", serverId: "rd",
           },
         ],
       });
       const choiceItem = formatChronicleEvent(result, "corp", { translate: t });
-      expect(choiceItem.title).toContain(locale === "de" ? "F&E" : "R&D");
+      expect(choiceItem.title).toContain(t("server.hq"));
+      expect(choiceItem.title).toContain(t("server.rd"));
+      expect(choiceItem.title).toContain("Cyber-Psychosis");
+      expect(choiceItem.description ?? "").toBe("");
+      expect(chronicleRunGroupFromEvent(result)?.serverId).toBe("rd");
       expect(choiceItem.title).toContain(
         locale === "fr" ? "Ingénierie sociale" : "Social Engineering",
       );
       const effects = formatChronicleEffectItems(result, "corp", undefined, t);
-      expect(effects).toHaveLength(1);
+      expect(effects).toHaveLength(2);
       expect(effects[0]).toMatchObject({ category: "run" });
       expect(effects[0]!.title).toContain(locale === "fr" ? "QG" : "HQ");
       expect(effects[0]!.cardTitle).toBeUndefined();
+      expect(effects[1]!.id).toBe(result.eventId + ":effect:2");
+      expect(effects[1]!.title).toContain(t("server.rd"));
+      const grouped = formatChronicleEffectItems(result, "corp", undefined, t, { runGroupServerId: "rd" });
+      expect(grouped[0]!.title).toContain(t("server.hq"));
+      expect(grouped[1]!.title).not.toContain(t("server.rd"));
+    },
+  );
+
+  it.each(["de", "en", "fr"] as const)(
+    "keeps another run's die separate from the required start in %s",
+    (locale) => {
+      const t = translate(locale);
+      const cards = { 1178: { title: "AutoCyph" } };
+      const result = event("start_run", {
+        sourceDefinitionId: 1178, requiredInstallRun: "start", serverId: "hq",
+        resolvedEffects: [
+          {
+            effectId: 1, runId: 2, kind: "counter_change", visibility: "public", side: "runner",
+            reason: "cyber_psychosis_run_die", serverId: "hq", attackedServerId: "rd",
+            sourceDefinitionId: 1308, sourceTitle: "Earlier", dieRoll: 2,
+          },
+          {
+            effectId: 2, runId: 4, kind: "counter_change", visibility: "public", side: "runner",
+            reason: "cyber_psychosis_run_die", serverId: "hq", attackedServerId: "hq",
+            sourceDefinitionId: 1308, sourceTitle: "Current", dieRoll: 4,
+          },
+        ],
+      });
+      const main = formatChronicleEvent(result, "corp", { translate: t, cardPresentationsById: cards });
+      expect(main.title).toContain("Current");
+      expect(main.title).not.toContain("Earlier");
+      const effects = formatChronicleEffectItems(result, "corp", cards, t);
+      expect(effects).toHaveLength(1);
+      expect(effects[0]!.title).toContain("Earlier");
     },
   );
 

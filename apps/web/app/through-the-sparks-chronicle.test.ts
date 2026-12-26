@@ -87,7 +87,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(state.run).toBeUndefined();
         }
         for (const side of ["runner", "corp"] as const)
-          for (const detailMode of ["simple", "full"] as const) {
+          for (const detailMode of ["simple", "medium", "full"] as const) {
             const events = getPlayerView(state, side).publicEvents.slice(
               before.eventLog.length,
             );
@@ -130,7 +130,20 @@ it.each(["de", "en", "fr"] as const)(
                 server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
               );
             }
-            expect(text.split(damageTitles[0]!).length - 1).toBe(1);
+            if (hand) {
+              const target = translate("server." + server);
+              const heading = translate("group.run", { server: target });
+              expect(text.split(target), text).toHaveLength(2);
+              expect(text).toContain(heading);
+              const groupedTitle = formatChronicleEvent(played, side, {
+                ...contexts[played.eventId], omitTurnActorPrefix: true,
+                translate, cardPresentationsById: presentations, runGroupServerId: server,
+              }).title;
+              expect(groupedTitle).toContain(presentations[731]!.title);
+              expect(groupedTitle).toContain(`1 ${translate("damageType.net")}`);
+              expect(groupedTitle).not.toContain(target);
+              expect(text.split(groupedTitle)).toHaveLength(2);
+            } else expect(text.split(damageTitles[0]!).length - 1).toBe(1);
             expect(text).toContain(presentations[731]!.title);
             expect(text).toContain(`1 ${translate("damageType.net")}`);
             if (hand) {

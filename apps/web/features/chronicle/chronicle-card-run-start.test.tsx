@@ -210,6 +210,7 @@ it.each([
   { bank: false, die: 1 },
   { bank: true, die: 1 },
   { bank: true, die: 3 },
+  { bank: false, die: 4 },
 ])("keeps the original and actual prepaid target distinct (bank $bank, die $die)", ({ bank, die }) => {
   const f = allAtOnceFixture();
   if (bank) {
@@ -233,7 +234,7 @@ it.each([
     after = activateAllAtOnce(after, "rd");
   }
   if (die === 3) expect(after.run).toBeUndefined();
-  else expect(after.run?.attackedServerId).toBe("hq");
+  else expect(after.run?.attackedServerId).toBe(die === 1 ? "hq" : "rd");
   const steps = after.eventLog.slice(before.eventLog.length);
   const replay = replayEvents(before, steps);
   expect(replay.ok).toBe(true);
@@ -244,7 +245,7 @@ it.each([
     expect(getPlayerView(replay.state, side).publicEvents.slice(-events.length)).toEqual(events);
     const final = events.at(-1)!;
     const p = final.publicPayload;
-    const target = die === 3 ? "rd" : "hq";
+    const target = die === 1 ? "hq" : "rd";
     expect(p.serverId).toBe(target);
     expect(p.serverLabel).toBe(after.corp.servers.find(s => s.id === target)!.label);
     expect(p.resolvedEffects?.find(e => e.kind === "start_run")).toMatchObject({
@@ -270,7 +271,7 @@ it.each([
       const actual = t("server." + target);
       const declared = t("server.rd");
       expect(title).toContain(declared);
-      expect(title).toContain(actual);
+      expect(title.split(actual), title).toHaveLength(2);
       expect(title).toContain(cards[701]!.title);
       expect(title.split(cards[1308]!.title)).toHaveLength(2);
       const cues = deriveOpponentActionCues({

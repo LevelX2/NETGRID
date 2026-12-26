@@ -1,3 +1,4 @@
+import { cardRunOpening } from "./card-run-opening";
 import { runStartFunding } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { breakerPauseTitle, breakerPause } from "./breaker-payment";
@@ -298,12 +299,17 @@ export function formatSemanticChronicleEvent(
         total: Math.max(accessNumber, accessTotal),
       })}: `
     : "";
+  const opening = cardRunOpening(event);
+  const declared = opening?.redirectedFrom;
+  const groupedTarget = runTargetInHeading(context.runGroupServerId, payload);
   const socialEngineeringPresentation = socialEngineeringChoice
     ? semanticSocialEngineeringChoicePresentation(
         payload,
         subject,
-        server,
+        declared ? semanticServerLabel(declared, translate) : server,
         translate,
+        !declared && groupedTarget,
+        !!declared || !!opening?.ended,
       )
     : undefined;
   const criticalPathStatus = stringValue(payload.criticalPathStatus);
@@ -866,7 +872,17 @@ export function formatSemanticChronicleEvent(
       titleKey = "event.cardAccessedInServer";
     }
   }
-  const groupedTarget = runTargetInHeading(context.runGroupServerId, payload);
+  if (titleKey === "event.requiredInstallRunStarted" && opening) {
+    // An Archives breach may redact the access in this same event. Only the
+    // public source of the required action can identify the installed card.
+    const source = publicCardTitle(sourceDefinitionId, context.cardPresentationsById);
+    if (!source) throw Error("chronicle_required_run_source_missing");
+    explicitTitle = translate(
+      declared ? "event.requiredInstallRunDeclared" :
+        groupedTarget ? "event.groupedRequiredInstallRunStarted" : titleKey,
+      { subject: titleSubject, card: source, server: declared ? semanticServerLabel(declared, translate) : server },
+    );
+  }
   if (titleKey === "event.runStarted" && groupedTarget)
     titleKey = "event.groupedRunStarted";
   if (
@@ -1189,6 +1205,7 @@ export function formatSemanticChronicleEvent(
       reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
+      ...(opening?.roll ? { runStartRoll: opening.roll } : {}),
       ...(runStartTollOffer ? { runStartTollOffer } : {}),
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
@@ -1247,6 +1264,10 @@ export function formatSemanticChronicleEvent(
     if (source)
       supplemented.title += ` ${translate("details.mandatoryRunOnlyReceipt", { source })}`;
   }
+  if (opening?.ended && opening.roll?.dieRoll !== 3)
+    supplemented.title += " " + translate(
+      payload.runBecameSuccessful ? "details.activatedRunCompleted" : "details.runEnded",
+    );
   const storedAccessTrash = storedAccessTrashChronicle(event,context);
   if (storedAccessTrash) supplemented.title += ` ${storedAccessTrash}`;
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);

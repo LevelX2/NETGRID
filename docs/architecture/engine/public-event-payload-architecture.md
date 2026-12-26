@@ -394,6 +394,21 @@ Run-ID erhalten. `endedRun` und `runBecameSuccessful` unterscheiden den
 Sofortabbruch vom erfolgreichen Abschluss im leeren Archiv. Auch nach
 Bankhilfe bleibt die vorherige Aktivierung eine eigene Handlung.
 
+### Run aus Ereignis, Installation oder ICE-Wahl
+
+`cardRunStart` hält das angegriffene Fort, das Zugriffsziel und die
+Run-ID innerhalb der Ausführung fest. Die Run-ID entspricht der
+`stateVersionAfter` der erzeugenden Aktion. Sie bindet den Wurf und
+den Start auch neben Ergebnissen anderer Runs im selben Ereignis.
+Bei einem ausgespielten Ereignis
+oder einer ICE-Wahl führt `build-event.ts` den Start als öffentlichen
+Effekt. Bei einem Pflicht-Run nach Installation ist bereits die Handlung
+`start_run` der Beleg. Endet der Run im selben Schritt, trägt der Effekt
+`endedRun` beziehungsweise die Starthandlung `result: "ended"`.
+`runBecameSuccessful` kennzeichnet den Erfolg auch bei automatischem
+Archivzugriff. Der Sichtschutz des Zugriffs bleibt bestehen. Das
+installierte Programm ist über `sourceDefinitionId` öffentlich bekannt.
+
 ### Aktivierter Run mit geänderter ICE-Stärke
 
 Bei einem aktivierten Run mit gebundener Begegnungsstärke nennt der

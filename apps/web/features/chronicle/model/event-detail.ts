@@ -1,4 +1,5 @@
 import { activatedRun } from "./activated-run";
+import { cardRunOpening } from "./card-run-opening";
 import { breakerPause } from "./breaker-payment";
 import { deckHostDetail } from "./chronicle-deck-host";
 import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
@@ -472,6 +473,7 @@ export function chronicleEventDetail(
     toll?.title &&
     p.scoredRunStartTollStatus === "offered" &&
     (activatedRun(event) !== undefined ||
+      cardRunOpening(event) !== undefined ||
       p.runStartLossApplied !== undefined ||
       p.runStartAdvanceGrantedCredits !== undefined ||
       p.runCreditPayments?.some((payment) => payment.purpose === "startTax"))

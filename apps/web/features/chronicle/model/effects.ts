@@ -10,16 +10,9 @@ import type {
   ChronicleItem,
   ChronicleViewer,
 } from "./types";
-import {
-  resolvedEffectsFromPayload,
-  stringValue,
-  payloadNumberValue,
-  payloadBooleanValue,
-} from "./payload";
-import { SOCIAL_ENGINEERING_ID } from "./card-ids";
-import {
-  chronicleStartTurnEffectGroupFromEvent,
-} from "./grouping";
+import { resolvedEffectsFromPayload, stringValue } from "./payload";
+import { cardRunOpening } from "./card-run-opening";
+import { chronicleStartTurnEffectGroupFromEvent } from "./grouping";
 import {
   endTurnTrashChronicleItems,
   recurringCreditPayoutCounterEffects,
@@ -58,19 +51,7 @@ export function formatChronicleEffectItems(
   );
   const payload = event.publicPayload;
   const actionType = stringValue(payload.actionType) ?? event.type;
-  const chosenIcePosition = payloadNumberValue(payload, "chosenIcePosition");
-  const socialEngineeringStart =
-    actionType === "resolve_choice" &&
-    payload.sourceDefinitionId === SOCIAL_ENGINEERING_ID &&
-    payloadBooleanValue(payload, "autoPassChosenIce") === true &&
-    chosenIcePosition !== undefined &&
-    Number.isInteger(chosenIcePosition) &&
-    chosenIcePosition >= 0;
-  const shownRunStartServer =
-    ((actionType === "play_event" && payload.runnerEventRun === true) ||
-    socialEngineeringStart
-      ? stringValue(payload.serverId)
-      : undefined);
+  const opening = cardRunOpening(event);
   const turnEndTrashItems = endTurnTrashChronicleItems(
     event,
     cardPresentationsById,
@@ -115,12 +96,8 @@ export function formatChronicleEffectItems(
         (payload.advancementCounterChoiceResolved === true ||
           payload.normalAdvanceOutcomes !== undefined)
       ) &&
-      !(
-        shownRunStartServer !== undefined &&
-        effect.kind === "start_run" &&
-        effect.visibility === "public" &&
-        effect.serverId === shownRunStartServer
-      ) &&
+      effect.effectId !== opening?.start?.effectId &&
+      effect.effectId !== opening?.roll?.effectId &&
       !mergedRecurringCreditPayoutCounters.has(effect) &&
       !(
         translate &&
@@ -186,6 +163,7 @@ export function formatChronicleEffectItems(
         side,
         translate,
         cardPresentationsById,
+        context.runGroupServerId,
       );
       return {
         ...item,

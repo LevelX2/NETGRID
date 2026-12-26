@@ -728,6 +728,21 @@ Wiedereinstieg ab dem Einzug. Das Angebot vor einer noch ausstehenden
 Finanzierung hat seinen eigenen Ort. Ein abgeschlossener Einzug verknüpft
 die Kartenaktivierung nur im lückenlosen Verlauf mit dem Run-Kopf.
 
+Bei einem Ereignis, einer ICE-Wahl oder einem Pflicht-Run nach Installation
+steht das angegriffene Fort ebenfalls im Run-Kopf. Bei einer Umleitung
+gehört die Position des gewählten ICE zum angesagten Fort. Bei Wechsel
+oder sofortigem Abbruch entfällt der Ausblick auf Rez und automatisches
+Passieren. Nur der zugehörige Start und Wurf gehen im Haupttext auf.
+Der Wurf wiederholt auch im Einzelhinweis kein bereits genanntes Ziel.
+Ein Schadenspreis beim Ausspielen steht vor dem Wurf. Eine anschließende
+Zahlungsforderung ergänzt den Start nach dem Wurf. Nur das Ende des
+gerade erzeugten Runs darf dessen Gruppe schließen und das zugehörige
+Tonsignal auslösen.
+Weitere Starts bleiben einzeln erkennbar. Ein gleichzeitiger geschützter
+Archivzugriff erlaubt im Titel nur die öffentliche Quelle der Pflichtaktion,
+keine Kartendetails aus dem Zugriff. Auch das Tonsignal unterscheidet
+bei der Pflichtaktion Beginn, Sofortabbruch und sofortigen Erfolg.
+
 Bei `deflect_run` benennt die Chronik die Wahl der Korp, ihren Preis
 und die spätere Entscheidung getrennt. Auch ein obligatorisches Ziel
 ohne Zahlung, ein automatischer Wechsel und eine ausgebliebene Umleitung

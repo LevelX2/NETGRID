@@ -273,8 +273,8 @@ export function buildEventWithHost(
     state.lastSuccessfulRunId !== previousState.lastSuccessfulRunId
   )
     actionContext.runBecameSuccessful = true;
-  // An activated run can already have finished (e.g. empty Archives).
-  const startedRun = legalAction.activatedRunStart ??
+  // A run started through a card can end in this same transition.
+  const startedRun = legalAction.cardRunStart ??
     (state.run && state.run.runId !== previousState.run?.runId
       ? state.run
       : undefined);
@@ -282,6 +282,8 @@ export function buildEventWithHost(
     actionContext.serverId = startedRun.attackedServerId;
     actionContext.abilityFamily = "run-access";
     actionContext.effectKind = "run";
+    const ended = legalAction.cardRunStart && state.run?.runId !== startedRun.runId;
+    if (legalAction.type === "start_run" && ended) actionContext.result = "ended";
     if (legalAction.type !== "start_run") {
       resolvedEffects ??= [];
       resolvedEffects.push({
@@ -290,9 +292,7 @@ export function buildEventWithHost(
         visibility: "public",
         side: "runner",
         runId: startedRun.runId,
-        ...(legalAction.activatedRunStart && state.run?.runId !== startedRun.runId
-          ? { endedRun: true }
-          : {}),
+        ...(ended ? { endedRun: true } : {}),
         ...(legalAction.runnerPrepaidRunQuote
           ? { sourceDefinitionId: legalAction.runnerPrepaidRunQuote.sourceDefinitionId }
           : {}),

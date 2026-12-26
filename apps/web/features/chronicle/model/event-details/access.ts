@@ -1,6 +1,7 @@
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { cardRunOpening } from "../card-run-opening";
 import { chronicleServerLabel } from "../chronicle-public-location";
 import { isRunCreditLossReplacementPayload } from "../../../actions/action-payload";
 
@@ -189,9 +190,14 @@ export function runReplacementAndStartDetail(
       detail("accessReplaced"),
       "run",
     );
+  function eventRun() {
+    const declared = cardRunOpening(facts.event)?.redirectedFrom;
+    const grouped = p.serverId !== undefined && p.serverId === facts.context.runGroupServerId;
+    const key = declared ? "eventRunDeclared" : grouped ? "groupedEventRun" : "eventRun";
+    return say(key, declared ? { server: chronicleServerLabel(declared, t) } : {}, undefined, "run");
+  }
   if (isRunCreditLossReplacementPayload(p)) {
-    if (action === "play_event" && b("runnerEventRun") === true)
-      return say("eventRun", {}, undefined, "run");
+    if (action === "play_event" && b("runnerEventRun") === true) return eventRun();
     if (action === "resolve_choice" && s("choiceVisibility") === "public") {
       const paid = n("runnerPaidAmount");
       const lost = n("corpLostCredits");
@@ -235,5 +241,5 @@ export function runReplacementAndStartDetail(
     );
   }
   if (action === "play_event" && b("runnerEventRun") === true)
-    return say("eventRun", {}, undefined, "run");
+    return eventRun();
 }

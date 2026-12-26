@@ -19,7 +19,7 @@ import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outco
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
 import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
-import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
+import { cardRunDieText, cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
 import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
 import { localInstallDieChronicleText } from "./local-install-die-receipt";
 import { resourceControlChronicleText } from "./resource-control-receipt";
@@ -65,6 +65,7 @@ export function chronicleEventSupplement(
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
     reportedInstallCost?: number;
+    runStartRoll?: PublicResolvedGameEffect;
     runStartTollOffer?: string;
     reportedTraceTrash?: boolean;
   },
@@ -88,7 +89,7 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
-  const activationIncome: string[] = [];
+  const beforeRun: string[] = [];
   const runStartOutcomes = (p.actionType ?? event.type) === "jack_out"
     ? []
     : runCreditPaymentText(event, name, t);
@@ -100,6 +101,10 @@ export function chronicleEventSupplement(
       ...activatedRunOutcomes(activation, t, context.cardPresentationsById, context.runGroupServerId),
     );
   }
+  if (presentation.runStartRoll)
+    runStartOutcomes.push(cardRunDieText(
+      presentation.runStartRoll, context.cardPresentationsById, t, context.runGroupServerId,
+    ));
   const loss = runStartLoss(event);
   if (loss && !loss.afterAdvance)
     runStartOutcomes.push(runStartLossText(loss, name, t));
@@ -1352,9 +1357,14 @@ export function chronicleEventSupplement(
       if (compact) hasCompactOutcomes = true;
       continue;
     }
-    // Prepaid income is available for the start tax. Reactions such as
-    // redirection and ICE strength offers are opened only after the debit.
-    const destination = prepaidIncome ? activationIncome : outcomes;
+    // The event's damage price and prepaid activation income are settled
+    // before the die, the credit loss and any new payment offer.
+    const damagePrice =
+      action === "play_event" && p.runnerEventRun === true &&
+      p.unpreventableDamage === true && effect.kind === "damage" &&
+      effect.preventable === false && effect.side === "runner" &&
+      effect.sourceDefinitionId === p.cardDefinitionId;
+    const destination = prepaidIncome || damagePrice ? beforeRun : outcomes;
     if (compactKey) {
       const result = t(`details.${compactKey}`, {
         amount: known(amount),
@@ -1394,8 +1404,8 @@ export function chronicleEventSupplement(
       }),
     );
   }
-  if (activationIncome.length || runStartOutcomes.length)
-    outcomes.unshift(...activationIncome, ...runStartOutcomes);
+  if (beforeRun.length || runStartOutcomes.length)
+    outcomes.unshift(...beforeRun, ...runStartOutcomes);
   if (
     n("hostedCreditsAfter") !== undefined &&
     n("hostedCreditsAfter") !==

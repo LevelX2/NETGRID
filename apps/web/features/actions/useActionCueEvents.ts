@@ -224,6 +224,7 @@ export function useActionCueEvents({
         actionType,
         item.visibility,
         event.publicPayload,
+        event.stateVersionAfter,
       );
       if (
         sound &&

@@ -336,6 +336,7 @@ export function deriveOpponentActionCues(
       actionType,
       visibility,
       payload,
+      event.stateVersionAfter,
     );
     const sound =
       hasDedicatedImpactEffect ||
@@ -922,6 +923,7 @@ export function actionSoundForActionType(
   actionType: string,
   visibility: ChronicleVisibility,
   payload?: Record<string, unknown> & Pick<PublicEventPayload, "resumedBreaker">,
+  stateVersionAfter?: number,
 ): ActionSoundKind | undefined {
   if (payload) {
     if (
@@ -951,9 +953,12 @@ export function actionSoundForActionType(
     )
       return "shield";
     const effects = resolvedEffectsFromPayload(payload.resolvedEffects).filter(
-      (effect) => effect.visibility === "public",
+      (effect) => effect.visibility === "public" &&
+        (effect.kind !== "start_run" || effect.runId === stateVersionAfter),
     );
     if (actionType === "jack_out") return "jack_out";
+    if (actionType === "start_run" && payload.result === "ended")
+      return payload.runBecameSuccessful === true ? "run_success" : "run_stopped";
     if (
       payload.runBecameSuccessful === true &&
       effects.some((e) => e.kind === "start_run" && e.endedRun === true)

@@ -33,6 +33,7 @@ export function formatSemanticChronicleEffect(
   side: ChronicleViewer,
   translate: ChronicleTranslate,
   cardPresentationsById?: PublicCardPresentationsById,
+  runGroupServerId?: string | null,
 ): ChronicleItem {
   const actor = sideValue(effect.side);
   const amount = numberValue(effect.amount) ?? 0;
@@ -240,7 +241,11 @@ export function formatSemanticChronicleEffect(
       importance: "normal",
       visibility,
       ...(actor ? { actor } : {}),
-      title: translate("event.runStarted", { subject, server }),
+      title: translate(
+        effect.serverId && effect.serverId === runGroupServerId
+          ? "event.groupedRunStarted" : "event.runStarted",
+        { subject, server },
+      ),
       ...(showAccessCount
         ? {
             description: translate("details.storedAccessCount", {

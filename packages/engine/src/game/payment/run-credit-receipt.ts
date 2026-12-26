@@ -10,7 +10,7 @@ import type {
 export type RunPaymentAction = LegalAction &
   Pick<PublicEventPayload, "runCreditPayments"> & {
     /** Created before any encounter, access or immediate run cleanup. */
-    activatedRunStart?: Pick<
+    cardRunStart?: Pick<
       RunState,
       "runId" | "attackedServerId" | "accessServerOverride"
     >;

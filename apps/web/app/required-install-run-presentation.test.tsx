@@ -8,6 +8,8 @@ import {
   applyMatchActionOffer,
   buildMatchPlayerOffer,
   createGameAfterSetup,
+  hashState,
+  replayEvents,
   getLegalActions,
   getPlayerView,
 } from "@netgrid/engine";
@@ -84,6 +86,28 @@ it.each(
         expect(title).toContain(wording);
         expect(title).toContain(cardTitle);
         if (fort) expect(title).toContain(fort);
+        if (stage === "start") {
+          const label = translate("server." + event.publicPayload.serverId);
+          const alternate = formatChronicleEvent(event, side, {
+            translate, cardPresentationsById, runGroupServerId: "r7",
+          });
+          expect(alternate.title).toBe(title);
+          expect(title).toContain(label);
+          for (const detailMode of ["simple", "medium", "full"] as const) {
+            const panel = renderToStaticMarkup(
+              <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC" onError={e => { throw e; }}>
+                <ChroniclePanel events={[event]} side={side} cardDetailsById={{}}
+                  cardPresentationsById={cardPresentationsById} displayMode="text-card"
+                  detailMode={detailMode} cardLanguage={locale} onFocusCard={() => {}} />
+              </IntlProvider>,
+            );
+            const text = markupText(panel);
+            expect(text.split(label), text).toHaveLength(2);
+            expect(text).toContain(translate("group.run", { server: label }));
+            expect(text).toContain(cardTitle);
+            expect(text.toLowerCase()).toContain(wording.toLowerCase());
+          }
+        }
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}
@@ -166,6 +190,9 @@ it.each(
     expect(noRun.runner.rig.programs).toContain(card);
     verify(noRun, "unavailable", unavailable);
     const alternate = apply(state, "runner", (a) => a.payload?.serverId === "rd" && a.payload?.requiredInstallRun === "start");
+    const replay = replayEvents(state, alternate.eventLog.slice(state.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(alternate));
     expect(alternate.run?.attackedServerId).toBe("rd");
     expect(alternate.runner.clicks).toBe(state.runner.clicks);
     expect(alternate.runnerTurnFlags?.requiredInstallRuns).toBeUndefined();
@@ -182,6 +209,9 @@ it.each(
       idempotencyKey: "required-install-run-numbered",
     });
     if (!submitted.ok) throw Error(submitted.error.message);
+    const numberedReplay = replayEvents(state, submitted.state.eventLog.slice(state.eventLog.length));
+    expect(numberedReplay.ok).toBe(true);
+    expect(numberedReplay.actualFinalStateHash).toBe(hashState(submitted.state));
     const clicksBefore = state.runner.clicks;
     state = submitted.state;
     expect(state.run?.attackedServerId).toBe("hq");

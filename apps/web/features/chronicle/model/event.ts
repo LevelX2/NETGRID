@@ -1,3 +1,4 @@
+import { cardRunOpening } from "./card-run-opening";
 import { hasRunPaymentContext } from "./run-credit-payment";
 import { isPaymentSupport } from "./payment-support";
 import { breakerPause, hasPumpDebt } from "./breaker-payment";
@@ -20,9 +21,12 @@ export function formatChronicleEvent(
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
+  const opening = context.translate ? undefined : cardRunOpening(event);
   if (
     context.translate ||
     hasRunPaymentContext(event) ||
+    opening?.roll || opening?.ended ||
+    event.publicPayload.requiredInstallRun === "start" ||
     event.publicPayload.encounterTaxServerId !== undefined ||
     ((event.publicPayload.actionType ?? event.type) === "jack_out" &&
       (event.publicPayload.jackOutIcePosition !== undefined ||

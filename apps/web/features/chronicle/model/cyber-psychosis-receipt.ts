@@ -3,11 +3,24 @@ import { publicCardTitle, type PublicCardPresentationsById } from "../../cards/p
 import { chronicleServerLabel } from "./chronicle-public-location";
 import type { ChronicleTranslate } from "./types";
 
+/** The opening already identifies the declared fort, even without a heading. */
+export function cardRunDieText(
+  roll: PublicResolvedGameEffect,
+  catalog: PublicCardPresentationsById | undefined,
+  t: ChronicleTranslate,
+  groupServerId?: string | null,
+) {
+  const named = roll.attackedServerId === roll.serverId ? roll.serverId : groupServerId;
+  const result = cyberPsychosisChronicleText(roll, catalog, t, named);
+  if (!result) throw Error("chronicle_card_run_die_unbound");
+  return result;
+}
+
 export function cyberPsychosisChronicleText(
   effect: PublicResolvedGameEffect,
   catalog: PublicCardPresentationsById | undefined,
   t: ChronicleTranslate,
-  groupServerId?: string | null,
+  namedServerId?: string | null,
 ): string | undefined {
   if (effect.visibility !== "public" || !effect.reason?.startsWith("cyber_psychosis_")) return;
   const source = publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
@@ -23,7 +36,7 @@ export function cyberPsychosisChronicleText(
   if (effect.reason !== "cyber_psychosis_run_die" || die === undefined || !Number.isInteger(die) || die < 1 || die > 6)
     throw Error("chronicle_cyber_psychosis_result_unbound");
   if (die === 3) return t("details.cyberPsychosisJackOut", { source, die });
-  if (effect.attackedServerId && effect.attackedServerId === groupServerId) {
+  if (effect.attackedServerId && effect.attackedServerId === namedServerId) {
     const key = effect.randomEffectOutcome === "run_destination_locked"
       ? "details.groupedCyberPsychosisRedirectProhibited"
       : die <= 2 && effect.serverId !== effect.attackedServerId

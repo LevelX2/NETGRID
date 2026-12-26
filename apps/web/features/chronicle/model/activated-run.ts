@@ -5,7 +5,7 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
-import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
+import { cardRunDieText } from "./cyber-psychosis-receipt";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import type { ChronicleTranslate } from "./types";
 
@@ -151,9 +151,7 @@ export function activatedRunOutcomes(
     );
   }
   if (run.roll) {
-    const die = cyberPsychosisChronicleText(run.roll, catalog, t, groupServerId);
-    if (!die) throw Error("chronicle_activated_run_die_unbound");
-    outcomes.push(die);
+    outcomes.push(cardRunDieText(run.roll, catalog, t, groupServerId));
     if (run.roll.dieRoll === 3) return outcomes;
   }
   if (run.kind === "prepaid") return outcomes;

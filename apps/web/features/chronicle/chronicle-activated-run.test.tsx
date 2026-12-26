@@ -253,10 +253,10 @@ it.each([
                   die === 3
                     ? "cyberPsychosisJackOut"
                     : locked
-                      ? "cyberPsychosisRedirectProhibited"
+                      ? "groupedCyberPsychosisRedirectProhibited"
                       : die === 1
                         ? "cyberPsychosisRedirect"
-                        : "cyberPsychosisContinues",
+                        : "groupedCyberPsychosisContinues",
                   {
                     source: cardPresentationsById[1308]!.title,
                     die,
@@ -294,6 +294,7 @@ it.each([
         };
         verify(item);
         const headingTarget = translate("server." + fort);
+        expect(item.split(headingTarget), item).toHaveLength(2);
         const otherGroup = formatChronicleEvent(final, side, {
           ...ctx,
           runGroupServerId: "r7",
@@ -325,6 +326,7 @@ it.each([
             contextByEventId: { [final.eventId]: ctx },
           })[0]!;
           verify(normalize(cue.title));
+          expect(cue.title.split(headingTarget), cue.title).toHaveLength(2);
           expect(cue.sound).toBe(
             die === 3 ? "run_stopped" : archive ? "run_success" : "run_start",
           );

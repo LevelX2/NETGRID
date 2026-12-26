@@ -163,6 +163,8 @@ export function semanticSocialEngineeringChoicePresentation(
   subject: string,
   server: string,
   translate: ChronicleTranslate,
+  grouped: boolean,
+  targetMissed: boolean,
 ): Pick<
   ChronicleItem,
   "title" | "description" | "chips" | "category" | "visibility"
@@ -176,15 +178,14 @@ export function semanticSocialEngineeringChoicePresentation(
   if (payloadBooleanValue(payload, "autoPassChosenIce") === true) {
     const position = payloadNumberValue(payload, "chosenIcePosition");
     if (position !== undefined && Number.isInteger(position) && position >= 0) {
+      const key = targetMissed
+        ? grouped ? "socialEngineering.groupedIceChosen" : "socialEngineering.iceChosen"
+        : grouped ? "socialEngineering.groupedTargetChosen" : "socialEngineering.targetChosen";
       return {
         ...base,
         category: "run",
-        title: translate("socialEngineering.targetChosen", {
-          subject,
-          server,
-          number: position + 1,
-        }),
-        description: translate("socialEngineering.rezOpportunity"),
+        title: translate(key, { subject, server, number: position + 1 }),
+        ...(!targetMissed ? { description: translate("socialEngineering.rezOpportunity") } : {}),
       };
     }
     return { ...base, title: translate("socialEngineering.resultMissing") };

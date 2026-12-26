@@ -170,8 +170,21 @@ im leeren Archiv samt Verlust und Aufpreis. `chronicle-activated-run.test.tsx`
 prüft Ansage, Umleitung, gesperrtes oder unverändertes Ziel und Abbruch
 für die Varianten mit geänderter ICE-Stärke.
 
-Weitere Prüfpfade sind Runs aus Ereignissen, Auswahl und zusätzlichen
-Aktionen, das Run-Paar, Zugriffe, Fortwechsel und eigenständige Karteneffekte.
+**Ereignis-, Pflicht- und Zielwahlstarts (04a.12.4f.2).** Der Beleg aus
+`run-core-execution.ts` und `build-event.ts` erreicht über
+`card-run-opening.ts` die Hauptmeldung und die einzelnen Effekte.
+`chronicle-targeted-run.test.tsx` prüft das gewählte ICE vor dem
+ursprünglichen Fort, den tatsächlichen Run, den Abbruch und den
+automatischen Archivzugriff samt Sichtschutz und Signal. Die Forderung
+durch 1106 bleibt nach der Ansage und einem möglichen Wurf sichtbar.
+Die Tests
+`required-install-run-presentation.test.tsx` und
+`through-the-sparks-chronicle.test.ts` prüfen zusätzlich nummerierte
+Pflichtaktionen, Schaden und Flatline. `chronicle-localization.test.ts`
+hält einen zweiten Start auch bei gleichem Fort getrennt.
+
+Weitere Prüfpfade sind zusätzliche Aktionen, das Run-Paar, Zugriffe,
+Fortwechsel und eigenständige Karteneffekte.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten
