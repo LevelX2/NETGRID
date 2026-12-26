@@ -177,20 +177,46 @@ beanspruchte 6,68 von 16,72 bzw. 6,30 von 19,10 Sekunden. In den
 738 bzw. 1.085 projizierten Folgezuständen wurden die legalen Aktionen
 1.180 bzw. 1.763 Mal gelesen und je Zustand nur einmal neu erzeugt.
 Die vorhandene Wiederverwendung ist damit für diese beiden Fälle wirksam.
-Weitere Untersuchungen sollten die erstmalige Ermittlung der Angebote und
-die Sicht auf die Karten pro Folgezustand getrennt messen. Gleiche Zustandsversionen
-verschiedener Vorschauen erlauben keine gemeinsame Zwischenspeicherung.
+Gleiche Zustandsversionen verschiedener Vorschauen erlauben keine gemeinsame
+Zwischenspeicherung.
 
-In `real-engine-live-runtime.test.ts` verwenden drei Tests je 53 Szenarien.
-Ein lokaler Versuch im Arbeitsspeicher behielt den vollständigen Engine-Aufbau
-für die Live-Auswahl. Vor der ersten Auswahl wurden die Szenariodaten ohne
-`engineOptions` und `applyEngineSelection` kopiert. Die beiden übrigen
-Tests erhielten je eine eigene tiefe Kopie dieser Daten. Mit einem Worker
-und dem CI-Zeitlimit von 60 Sekunden sank die reine Testzeit im Einzelvergleich
-von 16,14 auf 5,94 Sekunden. Alle drei Fälle bestanden in beiden Varianten.
-Beide Verfahren trafen in 20 Szenarien je zweimal dieselbe Auswahl. Auch
-die drei zusätzlichen Zielentscheidungen waren identisch. Der Versuch
-ändert den regulären Testaufbau nicht.
+Für den Vergleich mit `f6156c92ad` liefen beide Fälle je dreimal pro Fassung
+unter Windows mit Node 24.22.3. Ein erster Vergleich in getrennten Prozessen
+war langsamer (25,50 gegenüber 41,84 Sekunden für beide Fälle zusammen).
+Wegen der schwankenden Laufzeiten wurden die geänderten Engine-Funktionen
+danach innerhalb eines Workers pro Fall in der Reihenfolge alt, neu, alt,
+neu, neu, alt aufgerufen. Die folgenden Werte sind die Mittelwerte für beide
+Partien zusammen, ohne Importe. Die Messung der Kartensichten innerhalb
+der Risikoberechnung umfasst auch die Erzeugung der legalen Aktionen.
+
+| Messung | Vorher | Nachher |
+| --- | ---: | ---: |
+| Simulationen mit Replays | 26,72 s | 25,03 s |
+| CPU-Zeit des ausführenden Threads | 26,10 s | 24,42 s |
+| Korp-Risikoberechnung | 9,44 s | 8,60 s |
+| Darin enthaltene Spielersichten der Folgezustände | 5,38 s | 4,63 s |
+
+Bei jedem Durchlauf stimmten die Prüfsummen aller 307 KI-Eingaben und
+der zugehörigen Entscheidungen einschließlich Aktions-ID und Zustandshash
+nach jeder Aktion mit der Ausgangsfassung überein. Alle Replays gelangen.
+Auf einer festen Stellung (Seed `known-rezzed-ice-run-quote`, Demo-Decks
+001 nach Pflichtziehen, ICE 589 verdeckt vor F&E) sank der Median für
+250 Abfragen der 17 Korp-Aktionen von 520 auf 408 ms. Für 7.500 Abfragen
+der elf bekannten Karten aus beiden Händen und der ICE waren es 366
+gegenüber 197 ms. Pro Fassung wurden nach zwei Aufwärmblöcken acht Blöcke
+mit wechselnder Reihenfolge gemessen. Diese lokalen Stichproben erlauben
+keine Hochrechnung auf einen ganzen CI-Shard.
+
+[Die drei Live-Korpustests](../../packages/ai/src/evaluation/real-engine-live-runtime.test.ts)
+bauen ihre 53 Szenarien einmal vor dem ersten Fall auf. Nur die Live-Auswahl
+erhält den Engine-Zustand mit den zugehörigen Rückruffunktionen. Die beiden
+anderen Tests bekommen jeweils eine eigene Kopie von Szenarienkennung,
+Eingabe und Erwartung aus dem Zustand vor der ersten Entscheidung.
+Die Testzeit einschließlich Aufbau lag lokal bei 6,14 gegenüber zuvor
+16,14 Sekunden. Auch in gemischter Reihenfolge (Seed 8321) stimmten die
+83 Aktionsauswahlen mit dem vorherigen Stand überein. Dazu gehören die
+jeweils zwei Auswahlen beider Verfahren für 20 Szenarien und die drei
+zusätzlichen Zielentscheidungen.
 
 Für Superserum (`rd-express-corp-panel-10`) und die Dr.-Dreff-Entscheidung
 bei R&D Express auch die Eingabeaufbereitung profilieren.

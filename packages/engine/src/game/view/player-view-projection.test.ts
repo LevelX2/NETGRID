@@ -54,6 +54,7 @@ import {
 } from "../../card-implementations/registry";
 import {
   overadvanceViewFields,
+  visibleCorpCard,
   visibleFreeNetOrCoreDamagePreventionRemaining,
 } from "./card-view";
 
@@ -64,6 +65,56 @@ const TEST_CARD_IMPLEMENTATIONS_BY_DEFINITION_ID =
       NonNullable<ReturnType<typeof cardImplementationForDefinitionId>>
     >
   >;
+
+it("keeps counter order, labels and hidden ICE views independent of previous reads", () => {
+  const state = createGameAfterSetup({
+    seed: "counter-display-isolation",
+    runnerDeck: DEMO_DECKS.demo_runner_001,
+    corpDeck: DEMO_DECKS.demo_corp_001,
+  });
+  const id = putCorpIceOnServer(state, "rd", 589);
+  const instance = state.cardInstances[id]!;
+  const hidden = () => visibleCorpCard(state, id, "runner", "ice");
+  const known = () => visibleCorpCard(state, id, "corp", "ice");
+  const initial = hidden();
+  expect(initial.known).toBe(false);
+  instance.counters = {
+    mark: 2,
+    rip: 1,
+    remap: 0,
+    quality: 3,
+    puzzle: 1,
+    shell: 2,
+  };
+  const first = known().counterDisplays!;
+  expect(first.map((entry) => entry.id)).toEqual([
+    "shell",
+    "puzzle",
+    "quality",
+    "rip",
+    "ice_mark_modifier",
+  ]);
+  expect(first[2]).toMatchObject({ amount: 3, usageHint: "spendable" });
+  expect(first[3]).toMatchObject({ label: "RIP", ariaLabel: "1 RIP-Marker" });
+  expect(hidden()).toStrictEqual(initial);
+
+  first[0]!.label = "mutated";
+  expect(known().counterDisplays![0]).toMatchObject({
+    label: "Shell-Counter",
+    amount: 2,
+  });
+  instance.counters = { shell: 4, bug: 1 };
+  expect(
+    known().counterDisplays?.map(({ id, amount }) => [id, amount]),
+  ).toEqual([
+    ["shell", 4],
+    ["bug", 1],
+  ]);
+  expect(hidden().counterDisplays?.map((entry) => entry.id)).toEqual(["bug"]);
+  instance.counters = {};
+  expect(known().counterDisplays).toBeUndefined();
+  expect(hidden()).toStrictEqual(initial);
+});
 
 describe("public next-turn basic run preparation", () => {
   it("projects a resolved public access destination for both sides without exposing either opposing hand", () => {

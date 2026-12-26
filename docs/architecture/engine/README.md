@@ -275,6 +275,21 @@ Runner-Abfrage werden die verfügbaren Credits für Installieren, Runstart,
 Events und Kostensupport jeweils höchstens einmal berechnet. Diese Werte
 gelten nur für die einzelne Abfrage.
 
+Für [Aktionsangebote](../../../packages/engine/src/game/turn/action-builders.ts)
+leitet `publicAbilityMetadata` die drei stabilen Felder `abilityFamily`,
+`abilityId` und `effectKind` aus dem ursprünglichen Payload ab.
+Die Ereignisprojektion ermittelt zusätzlich öffentliche Beträge, Ziele
+und Sichtbarkeit. Die Aktions-ID verwendet weiterhin den ursprünglichen
+Payload. Die erneute Prüfung durch `applyAction` bleibt vollständig erhalten.
+
+Die [Kartensicht](../../../packages/engine/src/game/view/card-view.ts) teilt
+nur feste Zählerbeschriftungen und deren Reihenfolge. Beträge, Sichtrechte,
+Markierungen und Kreditquellen werden für die aktuelle Karte im jeweiligen
+Zustand ermittelt. Ein leerer erneuerbarer Pool im Rig kann weiterhin
+Kapazität und Auffrischung anzeigen. Jede Sicht erhält eigene Anzeigeobjekte.
+Die [Vergleichsmessung](../test-tiers-and-package-boundaries-2026-07-10.md#laufzeitgewichtete-ci-shards)
+erfasst auch die KI-Eingaben und Replays.
+
 Zustandsinvarianten für Board, Run, Trace, Zug und Fenster gehören in ihre
 jeweiligen Prüfmodule unter `game/state-validation`. Die zentrale Prüfung
 führt sie in fester Reihenfolge aus und bündelt ihre Diagnosen. Deckprüfung
