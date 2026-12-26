@@ -279,6 +279,33 @@ erfüllen teilweise bereits die aktuellen Zustandsverträge nicht oder besitzen
 keine nativen Nachherfakten. Diese Quellenlücken werden nicht durch produktive
 Altformatleser, kopierte Ausgangsquotes oder Ersatzaktionen geschlossen.
 
+### Sichtbare Angriffswege vor und nach dem Agendaeinbau
+
+Der [native Vergleich](../../../packages/ai/src/corp/defense/agenda-access-routes.native.test.ts)
+spielt aus derselben Ausgangsstellung das Warten und jeden angebotenen
+Agendaeinbau am neuen Fort bis zum Runner-Fenster. Er vergleicht die
+Prognose mit der dort neu abgefragten Bewertung und führt die
+kontrollierten Angriffe nach dem Warten tatsächlich aus. Die Decks
+bilden festgelegte technische Stellungen. Die Runner-Befehle sind
+vorgegeben. Die Proben messen keine Häufigkeit im freien Spiel.
+
+- Bei `route274` greift das sichtbare Programm über das Archiv auf HQ zu.
+  Der gewöhnliche Angriff auf HQ scheitert am dortigen ICE. Ohne Programm
+  führt der gewöhnliche Angriff auf das leere Archiv zu keinen Punkten.
+- Bei `route701` decken zwei Geldklicks die Erhöhung der Breakerstärke
+  und das Brechen der Subroutine. Die Programmaktivierung verbraucht einen
+  Klick und versetzt die Quelle in Wartung. Von drei möglichen Zugriffen
+  reichen zwei zum Sieg. Der gewöhnliche Angriff erreicht mit und ohne das
+  Zusatzprogramm eine Agenda. Die beiden Einbauten aus HQ haben verschiedene
+  Quellen und Bindungen.
+
+Beim Vergleich den geschützten Eintritt, den erreichten Kartenbestand,
+die gebundene Aktivierung und den tatsächlich ausgeführten Befehl getrennt
+prüfen. Ein korrekt projizierter Brettzustand belegt noch keine vollständige
+Angriffsbewertung. Die [Wertung](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+verwendet für Warten und Einbau die gemeinsame
+[Risikorechnung der Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts).
+
 ### Historischer Kontrollpunkt D86
 
 Der über die read-only Maintenance-API exportierte
