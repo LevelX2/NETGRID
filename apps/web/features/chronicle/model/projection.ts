@@ -32,6 +32,7 @@ import { describeChoice } from "./actions";
 import { successfulRunCreditLossChronicleSummary } from "./access";
 import { payloadAbilityId } from "../../actions/action-payload";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
+import { chronicleTurnWindows, windowTurns } from "./turn-windows";
 import { formatActionUse } from "./action-use";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
@@ -477,27 +478,29 @@ export function chronicleTurnSideByEventId(
 export function chronicleActionUseByEventId(
   events: PublicGameEvent[],
   translate?: ChronicleTranslate,
+  turns = windowTurns(events),
 ): Record<MatchEventId, ChronicleActionUse> {
-  const spentBySide: Partial<Record<Side, number>> = {};
   const result: Record<MatchEventId, ChronicleActionUse> = {};
+  for (const window of chronicleTurnWindows(events, turns)) {
+    const spentBySide: Partial<Record<Side, number>> = {};
+    for (const event of window) {
+      const payload = event.publicPayload ?? {};
+      const actor = sideValue(payload.actor);
+      if (!actor) continue;
 
-  for (const event of events) {
-    const payload = event.publicPayload ?? {};
-    const actor = sideValue(payload.actor);
-    if (!actor) continue;
-
-    const clicks = positiveIntegerValue(payload.actionCostClicks);
-    if (clicks !== undefined) {
-      const runningStart = (spentBySide[actor] ?? 0) + 1;
-      const payloadStart = positiveIntegerValue(payload.turnActionOrdinalStart);
-      const start = Math.max(runningStart, payloadStart ?? 0);
-      const payloadEnd = positiveIntegerValue(payload.turnActionOrdinalEnd);
-      const end = Math.max(start + clicks - 1, payloadEnd ?? 0);
-      result[event.eventId] = formatActionUse(clicks, start, end, translate);
-      spentBySide[actor] = end;
+      const clicks = positiveIntegerValue(payload.actionCostClicks);
+      if (clicks !== undefined) {
+        const runningStart = (spentBySide[actor] ?? 0) + 1;
+        const payloadStart = positiveIntegerValue(
+          payload.turnActionOrdinalStart,
+        );
+        const start = Math.max(runningStart, payloadStart ?? 0);
+        const payloadEnd = positiveIntegerValue(payload.turnActionOrdinalEnd);
+        const end = Math.max(start + clicks - 1, payloadEnd ?? 0);
+        result[event.eventId] = formatActionUse(clicks, start, end, translate);
+        spentBySide[actor] = end;
+      }
     }
-
-    if (payload.nextTurnSide) spentBySide[payload.nextTurnSide] = 0;
   }
 
   return result;
@@ -506,8 +509,13 @@ export function chronicleActionUseByEventId(
 export function chronicleEventProjectionPlan(
   events: PublicGameEvent[],
   translate?: ChronicleTranslate,
+  turns = windowTurns(events),
 ): ChronicleEventProjectionPlan {
-  const actionUseByEventId = chronicleActionUseByEventId(events, translate);
+  const actionUseByEventId = chronicleActionUseByEventId(
+    events,
+    translate,
+    turns,
+  );
   const pendingSingleExposeActivations = new Map<string, PublicGameEvent[]>();
   const { eventOverridesById, supersededByEventId } =
     chronicleChoiceProgressProjection(events);

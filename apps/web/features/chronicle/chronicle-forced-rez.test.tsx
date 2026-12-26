@@ -1,4 +1,4 @@
-import { markupText } from "../../test-utils/markup";
+import { markupText, markupElementTexts } from "../../test-utils/markup";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -260,6 +260,32 @@ describe("Forged Activation Orders chronicle", () => {
     expect(chronicleDeliveries([enriched, otherTurn]).diagnostic?.code).toBe(
       "conflicting_delivery",
     );
+  });
+
+  it("keeps an isolated target in its delivered turn even when the context folds it", () => {
+    const [opening, target] = pair() as [PublicGameEvent, PublicGameEvent];
+    target.publicPayload.chronicleTurnSide = "runner";
+    target.publicPayload.chronicleTurnNumber = 8;
+    for (const side of ["runner", "corp"] as const)
+      for (const locale of ["de", "en", "fr"] as const) {
+        const html = panel([target], locale, side, "simple", [opening, target]);
+        expect(html).toEqual(panel([target], locale, side));
+        expect(html).not.toContain('class="turnActionBadge ');
+        if (locale === "en") expect(html).toContain("Collapse Turn 8 - Runner");
+      }
+  });
+
+  it("counts a subsequent action after a folded play and target", () => {
+    const [opening, target] = pair() as [PublicGameEvent, PublicGameEvent];
+    const credit = event(13, "gain_credit", { actionCostClicks: 1 });
+    delete credit.publicPayload.abilityId;
+    const html = panel([opening, target, credit]);
+    expect(
+      markupElementTexts(html, "span", {
+        name: "class",
+        value: "turnActionBadge side-runner",
+      }).map((l) => l[0]),
+    ).toEqual(["2", "1"]);
   });
 
   it("uses the only delivered turn context before folding a target (synthetic)", () => {

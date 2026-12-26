@@ -13,7 +13,11 @@ import {
 import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { addAllAtOnceGripCard } from "../../../../packages/engine/src/test-fixtures/all-at-once-fixture";
 import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
-import { markupAttributes, markupText } from "../../test-utils/markup";
+import {
+  markupAttributes,
+  markupText,
+  markupElementTexts,
+} from "../../test-utils/markup";
 import type { CatalogCardDetail } from "../catalog/catalog-types";
 import { ReadingPosition } from "../match-rail/reading-position";
 import { ChroniclePanel } from "./ChroniclePanel";
@@ -360,4 +364,156 @@ it("waits for the natively funded HQ run and collapses the support together with
       ).toEqual([]);
     }
   }
+});
+
+function windowEvent(
+  eventId: number,
+  actionType: string,
+  turn: number,
+  facts: Record<string, unknown> = {},
+): PublicGameEvent {
+  return {
+    eventId,
+    type: actionType,
+    stateVersionBefore: eventId - 1,
+    stateVersionAfter: eventId,
+    publicPayload: {
+      actor: "runner",
+      actionType,
+      chronicleTurnSide: "runner",
+      chronicleTurnNumber: turn,
+      ...facts,
+    },
+  };
+}
+
+it.each(["gap", "turn", "versions"] as const)(
+  "ends a run at a break in the accepted window (%s)",
+  (kind) => {
+    const start = windowEvent(11, "start_run", 2, { serverId: "hq" });
+    const abort = windowEvent(
+      kind === "gap" ? 16 : 12,
+      "jack_out",
+      kind === "turn" ? 4 : 2,
+      { jackOutBeforeAccess: true },
+    );
+    if (kind === "versions") {
+      abort.stateVersionBefore += 3;
+      abort.stateVersionAfter += 3;
+    }
+    const events = [start, abort];
+    for (const locale of ["de", "en", "fr"] as const)
+      for (const side of ["runner", "corp"] as const) {
+        const html = render(
+          events,
+          events,
+          locale,
+          side,
+          new Set(["run:0:11"]),
+          false,
+        );
+        expect(markupAttributes(html, "div", "data-read-key")).toEqual([
+          String(abort.eventId),
+        ]);
+        expect(
+          html.match(/<button class="chronicleGroup run\b/gu),
+        ).toHaveLength(1);
+      }
+  },
+);
+
+it("keeps a run across two deliberately folded pumps", () => {
+  const pump = (id: number) =>
+    windowEvent(id, "pump_breaker", 2, {
+      aiReasonCode: "runner.encounter.pump_breaker",
+      pumpBreakerId: "breaker_1",
+      pumpStrengthAmount: 1,
+      pumpBreakerCreditCost: 2,
+      breakerStrengthAfter: id - 11,
+    });
+  const events = [
+    windowEvent(11, "start_run", 2, { serverId: "hq" }),
+    pump(12),
+    pump(13),
+    windowEvent(14, "jack_out", 2, { jackOutBeforeAccess: true }),
+  ];
+  const keys = (groups: Set<string>) =>
+    markupAttributes(
+      render(events, events, "en", "runner", groups, false),
+      "div",
+      "data-read-key",
+    );
+  expect(keys(new Set())).toEqual(["14", "12", "11"]);
+  expect(keys(new Set(["run:0:11"]))).toEqual([]);
+});
+
+it.each([
+  [12, 4],
+  [17, 4],
+  [17, 2],
+])(
+  "does not count clicks across a break before event %i in turn %i",
+  (id, turn) => {
+    const credit = (n: number, t: number) =>
+      windowEvent(n, "gain_credit", t, {
+        actionCostClicks: 1,
+        turnActionOrdinalStart: 1,
+        turnActionOrdinalEnd: 1,
+      });
+    const events = [credit(11, 2), credit(id, turn)];
+    for (const locale of ["de", "en", "fr"] as const)
+      for (const side of ["runner", "corp"] as const) {
+        const html = render(events, events, locale, side, new Set(), false);
+        const labels = markupElementTexts(html, "span", {
+          name: "class",
+          value: "turnActionBadge side-runner",
+        });
+        expect(labels.map((l) => l[0])).toEqual(["1", "1"]);
+      }
+  },
+);
+
+it("retains the earlier turn anchor when only the run is visible", () => {
+  const credit = windowEvent(10, "gain_credit", 2, { actionCostClicks: 1 });
+  const start = windowEvent(11, "start_run", 2, { serverId: "hq" });
+  delete start.publicPayload.chronicleTurnSide;
+  delete start.publicPayload.chronicleTurnNumber;
+  const abort = windowEvent(12, "jack_out", 4, { jackOutBeforeAccess: true });
+  const events = [start, abort];
+  for (const locale of ["de", "en", "fr"] as const)
+    for (const side of ["runner", "corp"] as const) {
+      const html = render(
+        events,
+        [credit, ...events],
+        locale,
+        side,
+        new Set(["run:0:11"]),
+        false,
+      );
+      expect(markupAttributes(html, "div", "data-read-key")).toEqual(["12"]);
+    }
+});
+
+it("starts counting again after an inferred turn and a later explicit turn", () => {
+  const end = windowEvent(10, "end_turn", 1, {
+    actor: "corp",
+    chronicleTurnSide: "corp",
+    nextTurnSide: "runner",
+  });
+  const click = {
+    actionCostClicks: 1,
+    turnActionOrdinalStart: 1,
+    turnActionOrdinalEnd: 1,
+  };
+  const first = windowEvent(11, "gain_credit", 2, click);
+  delete first.publicPayload.chronicleTurnSide;
+  delete first.publicPayload.chronicleTurnNumber;
+  const last = windowEvent(12, "gain_credit", 4, click);
+  const events = [end, first, last];
+  const html = render(events, events, "en", "runner", new Set(), false);
+  const labels = markupElementTexts(html, "span", {
+    name: "class",
+    value: "turnActionBadge side-runner",
+  });
+  expect(labels.map((label) => label[0])).toEqual(["1", "1"]);
 });

@@ -1,10 +1,6 @@
 "use client";
 
 import {
-  advanceChronicleTurnContext,
-  initialChronicleTurnCursor,
-  type ChronicleTurnContext,
-  type ChronicleTurnCursor,
   isCardDefinitionId,
   type CardDefinitionId,
   type MatchEventId,
@@ -46,6 +42,7 @@ import {
   chronicleRunGroupLabel,
 } from "./model/grouping";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
+import { chronicleTurnWindows, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
 import { coalesceAiPumpPresentationEvents } from "./model/ai-pump-presentation";
 import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
@@ -252,49 +249,6 @@ function eventCardDetail(
 
 // Resolve the uncompressed window. An anchor on a later receipt can also
 // identify the preceding actions of that same uninterrupted turn.
-function windowTurns(events: readonly PublicGameEvent[]) {
-  const turns: Partial<Record<MatchEventId, Partial<ChronicleTurnContext>>> =
-    {};
-  let knownSide: Side | undefined;
-  let cursor: ChronicleTurnCursor | undefined;
-  let start = 0;
-  for (const [index, event] of events.entries()) {
-    const previous = events[index - 1];
-    if (
-      previous &&
-      (previous.eventId + 1 !== event.eventId ||
-        previous.stateVersionAfter !== event.stateVersionBefore)
-    ) {
-      cursor = undefined;
-      knownSide = undefined;
-      start = index;
-    }
-    const payload = event.publicPayload;
-    if (event.type === "game_created" || payload.actionType === "game_created")
-      cursor = initialChronicleTurnCursor();
-    const turnNumber = payloadPositiveInteger(payload, "chronicleTurnNumber");
-    const activeSide = payloadSide(payload, "chronicleTurnSide");
-    if (turnNumber && activeSide) {
-      cursor = { turnNumber, activeSide };
-      for (let i = start; i < index; i++) {
-        const earlier = events[i]!;
-        const { context } = advanceChronicleTurnContext(cursor, earlier);
-        if (context) turns[earlier.eventId] = context;
-      }
-    }
-    if (cursor) {
-      const next = advanceChronicleTurnContext(cursor, event);
-      cursor = next.cursor;
-      if (next.context) turns[event.eventId] = next.context;
-    } else {
-      if (knownSide && payload.actor)
-        turns[event.eventId] = { turnSide: knownSide };
-      if (payload.nextTurnSide) knownSide = payload.nextTurnSide;
-    }
-    if (cursor || payload.nextTurnSide) start = index + 1;
-  }
-  return turns;
-}
 
 export function chronicleContextByEventId(
   events: PublicGameEvent[],
@@ -304,7 +258,7 @@ export function chronicleContextByEventId(
     cardPresentationsById?: PublicCardPresentationsById;
     translate?: ChronicleTranslate;
     projectionPlan?: ChronicleEventProjectionPlan;
-    turnEvents?: readonly PublicGameEvent[];
+    turns?: ReturnType<typeof windowTurns>;
   } = {},
 ): Record<MatchEventId, Omit<ChronicleContext, "side">> {
   const language = options.cardLanguage ?? "en";
@@ -330,10 +284,10 @@ export function chronicleContextByEventId(
         title,
       };
   }
-  const turns = windowTurns(options.turnEvents ?? events);
+  const turns = options.turns ?? windowTurns(events);
   const projectionPlan =
     options.projectionPlan ??
-    chronicleEventProjectionPlan(events, options.translate);
+    chronicleEventProjectionPlan(events, options.translate, turns);
   return Object.fromEntries(
     events.map((event) => {
       const card = eventCardDetail(event, detailsById);
@@ -415,38 +369,45 @@ export function ChroniclePanel({
   );
   const entries = useMemo(() => {
     if (cardPresentationStatus !== "ready" || delivery.diagnostic) return [];
-    const presentationEvents = coalesceAiPumpPresentationEvents(
-      coalesceForcedRezTargetPresentationEvents(delivery.events),
-    );
-    const presentationTurnContextEvents =
-      coalesceForcedRezTargetPresentationEvents(delivery.context);
+    const turns = windowTurns(delivery.context);
     const projectionPlan = chronicleEventProjectionPlan(
-      presentationTurnContextEvents,
+      delivery.context,
       translate,
+      turns,
     );
     const projectEvent = (event: PublicGameEvent) =>
       sequences.present(
         projectionPlan.eventOverridesById[event.eventId] ?? event,
       );
+    const windows = chronicleTurnWindows(delivery.events, turns).map((window) =>
+      coalesceAiPumpPresentationEvents(
+        coalesceForcedRezTargetPresentationEvents(window),
+      ).map(projectEvent),
+    );
+    // The full history supplies turns and clicks. Index the actual displayed
+    // events: the visible window may start inside a folded pair.
     const contextByEventId = chronicleContextByEventId(
-      presentationTurnContextEvents.map(projectEvent),
+      windows.flat(),
       cardDetailsById,
       {
         cardLanguage,
         translate,
         projectionPlan,
-        turnEvents: delivery.context,
+        turns,
         ...(cardPresentationsById ? { cardPresentationsById } : {}),
       },
     );
-    return chronicleEntriesWithRunGroups(
-      presentationEvents.map(projectEvent),
-      side,
-      contextByEventId,
-      cardDetailsById,
-      projectionPlan.suppressedEventIds,
-      chronicleAccessOutcomePlan(presentationEvents),
-      translate,
+    return windows.flatMap((window, index) =>
+      chronicleEntriesWithRunGroups(
+        window,
+        side,
+        contextByEventId,
+        cardDetailsById,
+        projectionPlan.suppressedEventIds,
+        chronicleAccessOutcomePlan(window),
+        translate,
+        index,
+      ),
     );
   }, [
     delivery,
@@ -676,14 +637,14 @@ function chronicleEntriesWithRunGroups(
   projectionSuppressedEventIds: ReadonlySet<MatchEventId>,
   accessOutcomePlan: ReturnType<typeof chronicleAccessOutcomePlan>,
   translate: ChronicleTranslate,
+  partialTurn: number,
 ): GroupedEntry[] {
   const entries: GroupedEntry[] = [];
   const runOpenings = chronicleRunOpenings(events);
   let activeRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
-  let partialTurn = 0;
   let runEndPending = false;
 
-  for (const [eventIndex, event] of events.entries()) {
+  for (const event of events) {
     const actionType =
       payloadString(event.publicPayload, "actionType") ?? event.type;
     const actor = payloadSide(event.publicPayload, "actor");
@@ -804,12 +765,7 @@ function chronicleEntriesWithRunGroups(
       });
     }
 
-    if (event.publicPayload.nextTurnSide) {
-      activeRun = null;
-      partialTurn++;
-      runEndPending = false;
-    } else if (chronicleActionCompletesRun(event, actionType))
-      runEndPending = true;
+    if (chronicleActionCompletesRun(event, actionType)) runEndPending = true;
   }
 
   return entries;

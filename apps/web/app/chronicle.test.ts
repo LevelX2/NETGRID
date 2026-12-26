@@ -7815,7 +7815,11 @@ describe("formatChronicleEvent", () => {
         turnActionOrdinalStart: 3,
         turnActionOrdinalEnd: 3,
       }),
-    ];
+    ].map((event) => ({
+      ...event,
+      stateVersionBefore: event.eventId - 1,
+      stateVersionAfter: event.eventId,
+    }));
     const actionUseByEventId = chronicleActionUseByEventId(events);
     const firstExtraActionUse = actionUseByEventId[108];
     const secondExtraActionUse = actionUseByEventId[109];
