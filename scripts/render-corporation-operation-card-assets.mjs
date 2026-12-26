@@ -210,35 +210,53 @@ if (process.argv.includes("--check")) {
     "Operation renderer changed",
   );
   assert.equal(manifest.cards.length, 38);
+  // Activation adds the separately typeset French faces after the English render.
+  const activated = manifest.languages.includes("fr");
+  assert.deepEqual(manifest.languages, activated ? ["en", "fr"] : ["en"]);
   for (const expected of records) {
     const actual = manifest.cards.find(
       (card) => card.cardId === expected.cardId,
     );
     assert.ok(actual, `Missing Operation: ${expected.printingId}`);
-    const { en, ...binding } = actual;
+    const { en, fr, ...binding } = actual;
+    const title = { ...expected.title };
+    if (activated) {
+      title.fr = getPublicCardView(expected.cardId).localizations?.fr?.title;
+      assert.ok(
+        title.fr && fr,
+        `Missing French Operation: ${expected.printingId}`,
+      );
+    } else {
+      assert.equal(fr, undefined);
+    }
     assert.deepEqual(
       binding,
-      expected,
+      { ...expected, title },
       `Stale Operation source: ${expected.printingId}`,
     );
-    assert.equal(
-      en.file,
-      `${assetDirectory}/${actual.printingId}-en-${en.sha256.slice(0, 16)}.webp`,
-    );
-    const png = await access.readGame(
-      path.join(root, "data/local-assets/card-images", en.file),
-      en.sha256,
-      en.byteSize,
-      actual.printingId,
-      "en",
-    );
-    assert.equal(hash(png), en.sha256);
-    await validateFullCardImage(png);
+    for (const language of manifest.languages) {
+      const face = actual[language];
+      assert.match(face.sha256, /^[a-f0-9]{64}$/u);
+      assert.equal(
+        face.file,
+        `${assetDirectory}/${actual.printingId}-${language}-${face.sha256.slice(0, 16)}.webp`,
+      );
+      const bytes = await access.readGame(
+        path.join(root, "data/local-assets/card-images", face.file),
+        face.sha256,
+        face.byteSize,
+        actual.printingId,
+        language,
+      );
+      assert.equal(bytes.length, face.byteSize, face.file);
+      assert.equal(hash(bytes), face.sha256, face.file);
+      await validateFullCardImage(bytes, face.file);
+    }
     assert.ok(en.layout.ruleFont >= 28 && en.layout.titleFont >= 38);
     assert.ok(en.layout.bottom <= en.layout.limit);
   }
   console.log(
-    "Verified 38 English Operation faces, unchanged German faces, reused illustrations and current CardSpec/frame sources.",
+    `Verified 38 Operations (${manifest.languages.join(", ")}), unchanged German faces, reused illustrations and current CardSpec/frame sources.`,
   );
   process.exit(0);
 }

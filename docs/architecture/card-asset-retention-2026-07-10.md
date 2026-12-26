@@ -242,6 +242,14 @@ Bestand aus; der Status lautet `complete_localized_cards_display_only`.
 `scripts/generate-localized-card-skin-data.mjs` erhält die Illustrationsbindungen
 und aktualisiert die Anzeige aus den kanonischen Autorenquellen.
 
+Für die 38 Operations prüft
+`node --import tsx scripts/render-corporation-operation-card-assets.mjs --check`
+die gemeinsamen Renderquellen, den Renderer und die Bindung an die deutschen
+Vorlagen. Direkt nach der Produktion enthält das Manifest nur Englisch.
+Nach der Übernahme der französischen Fassungen prüft derselbe Aufruf auch
+deren Titel gegen den Katalog und für beide Sprachen den Dateipfad, die
+Bytezahl, die Prüfsumme und das vollständige WebP-Bild.
+
 Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
 Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren
 pixelgleich mit diesen Importbildern. Sie dienen als Originalreferenz und
