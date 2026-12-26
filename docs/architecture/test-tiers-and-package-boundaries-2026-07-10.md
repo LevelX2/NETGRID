@@ -255,6 +255,34 @@ nur die Planung. `node --test scripts/ci-package-shards.test.mjs` vergleicht
 die disjunkte Vereinigung der echten Shards mit der regulären Vitest-Discovery,
 ohne Testfälle auszuführen.
 
+#### Gemischte Servertests messen
+
+Beim Vergleich der Vitest-Projekte `isolated` und `shared` die Zeit bis zum
+ersten Test jeder Gruppe getrennt erfassen. Die Transformationszeit steckt
+bereits in Setup und Import. Ein Zurücksetzen des KI-Plan-Gedächtnisses
+kann beim ersten Import die Kosten seiner Abhängigkeiten enthalten.
+Die folgenden Dateien bilden eine kleine Vergleichsgruppe mit einem Worker.
+Im Serverpaket einmal regulär und einmal mit
+`--config ../../scripts/vitest.ci.mjs` ausführen.
+
+- `src/account-decks.test.ts` und `src/web-update.test.ts` laufen isoliert.
+- `src/account-match-start-preferences-http.test.ts`,
+  `src/account-statistics-http.test.ts` und
+  `src/account-ui-preferences-http.test.ts` teilen einen Worker.
+
+Auf Stand `f65954a41f` hatten die beiden Vite-Projekte unter Windows 3.506
+gemeinsame Module aus den Paketen und Serverquellen. Die gemischte Gruppe
+brauchte einschließlich Start 55,6 bis 59,9 Sekunden. In einem lokalen
+Versuch bündelte esbuild die verwendeten Pakete für KI, Engine, Katalog,
+Decks, Laufzeitdaten und Shared sowie das KI-Plan-Gedächtnis gemeinsam
+mit ESM-Code-Splitting. Die Serverquellen blieben in Vitest. Zwei Läufe
+brauchten einschließlich Bündelung 20,5 und 18,2 Sekunden bei gleichen
+153 Fällen, Ergebnissen und Isolationsgruppen. Die Bündelung ist ein
+Versuch. Vor einer Übernahme insbesondere Modul-Mocks, direkte Quellimporte
+und die gemeinsame Instanz des KI-Plan-Gedächtnisses prüfen. Die fünf
+Dateien verteilen sich in der CI auf beide Shards. Die Stichprobe erlaubt
+keine Hochrechnung auf deren Gesamtlaufzeit.
+
 Ein grüner Testzähler reicht nicht: Auch der Sammelbefehl einschließlich
 Prozessende und Cleanup muss erfolgreich abschließen. Temporäre Dateisperren
 dürfen nach beendetem Testprozess begrenzt abgewartet werden; dauerhaft
