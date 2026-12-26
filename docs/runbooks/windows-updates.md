@@ -893,6 +893,26 @@ Produktablauf bleiben Teil der nativen Abnahme.
 
 ## Fehlschlag und Rollback
 
+Bei der ersten Prüfung nach dem MSI-Commit unterscheidet der Updater
+einen fehlgeschlagenen Programmstart von einem Fehler des Prüfprotokolls.
+Ein bestätigtes Startproblem (Phase `start`, Ursache `invalid_state`,
+`io`, `access_denied` oder `timeout`, Bereinigung `ok`, Exitcode 2)
+löst nach erfolgreicher Freigabe und Rücknahme der Prüfberechtigung den
+Rückweg aus. Der Updater protokolliert die geprüfte Diagnose und verlangt
+weiterhin die Abwesenheit der Produktprozesse vor dem Downgrade. Ein
+Timeout des Updaters selbst, widersprüchliche Diagnosen, gescheiterte
+Prozessstopps oder unbewiesene Bereinigung erlauben diesen Übergang
+nicht. Direkte MSI-Prüfungen und Prüfungen während der Wiederherstellung
+reichen den Fehler weiter.
+
+Für die native Probe ist der Updater des **Ausgangsstands** maßgeblich.
+Bei 1.0.12954 → 1.0.13079 blieb nach dem absichtlich blockierten Webstart
+die Transaktion mit `installation_gate_verification_start_invalid_state_cleanup_ok`
+stehen. Eine Korrektur allein im Zielpaket erreicht diesen bereits laufenden
+Updater nicht. Den [Reparatureinstieg](windows-release-output.md) über
+die registrierte Installation verwenden und die Sperre erhalten, bis
+Programm, Daten und Startprüfung bestätigt sind.
+
 Scheitert Windows Installer, greift zunächst seine Transaktionsrücknahme; der
 Updater startet nur einen weiterhin verifizierbaren alten Stand. Scheitert der
 nachgelagerte Healthcheck, installiert der vor dem Update gecachte Setuphost

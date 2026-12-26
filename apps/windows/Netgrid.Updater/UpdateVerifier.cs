@@ -7,15 +7,16 @@ namespace Netgrid.Updater;
 
 internal static class UpdateVerifier
 {
-    public static async Task<bool> RunAsync(string programRoot, string environmentFile, string lease)
+    public static async Task<bool> RunAsync(string programRoot, string environmentFile, string lease,
+        Action<string>? reportUpgradeStartFailure = null)
     {
         using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
         return await RunAsync(machine, programRoot, environmentFile, lease,
-            start => Process.Start(start) ?? throw new InvalidOperationException("update_verifier_start_failed"), TimeSpan.FromMinutes(3));
+            start => Process.Start(start) ?? throw new InvalidOperationException("update_verifier_start_failed"), TimeSpan.FromMinutes(3), reportUpgradeStartFailure);
     }
 
     internal static async Task<bool> RunAsync(RegistryKey machine, string programRoot, string environmentFile, string lease,
-        Func<ProcessStartInfo, Process> startProcess, TimeSpan timeout)
+        Func<ProcessStartInfo, Process> startProcess, TimeSpan timeout, Action<string>? reportUpgradeStartFailure = null)
     {
         using var owner = InstallationGate.OpenVerificationOwner(machine, programRoot, lease);
         if (owner.Id != Environment.ProcessId) throw new InvalidOperationException("update_verifier_not_lease_owner");
@@ -65,9 +66,17 @@ internal static class UpdateVerifier
         catch (Exception error) { failures.Add(error); }
         try
         {
-            var code = await diagnostic;
-            if (code is not null)
-                failures.Add(new InvalidOperationException(healthy ? "installation_gate_verification_diagnostic_success_conflict" : code));
+            var failure = await diagnostic;
+            if (failure is not null)
+            {
+                // Only the candidate check can initiate rollback. Protocol,
+                // revocation and exit errors always keep the transaction stopped.
+                if (reportUpgradeStartFailure is not null && failures.Count == 0 && granted &&
+                    child.ExitCode == 2 && failure.CleanStartFailure)
+                    reportUpgradeStartFailure(failure.Diagnostic);
+                else
+                    failures.Add(new InvalidOperationException(healthy ? "installation_gate_verification_diagnostic_success_conflict" : failure.Diagnostic));
+            }
         }
         catch (Exception error) when (error is OperationCanceledException && deadline.IsCancellationRequested)
         {
