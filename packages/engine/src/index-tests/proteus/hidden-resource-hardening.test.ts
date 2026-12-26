@@ -376,8 +376,14 @@ describe("PRO011 hidden resource timing hardening", () => {
         expect(state.eventLog.at(-1)?.publicPayload).not.toHaveProperty(
           "runnerCostPenaltySupportOpeningCreditAmount",
         );
-        if (bankAvailable)
+        if (bankAvailable) {
           expect(state.runnerCostPenaltySupportWindow).toBeDefined();
+          for (const side of ["corp", "runner"] as const) {
+            const opening = getPlayerView(state, side).publicEvents.at(-1)!;
+            expect(opening.publicPayload.runnerCostPenaltySupportWindowOpened).toBe(true);
+            expect(opening.publicPayload.breakerCreditsPaid).toBeUndefined();
+          }
+        }
         const useBank =
           credits <= 2 ? type === "pump_breaker" : type === "break_subroutine";
         if (useBank)
@@ -395,6 +401,14 @@ describe("PRO011 hidden resource timing hardening", () => {
             (action) =>
               action.payload?.runnerCostPenaltySupportContinuation === true,
           );
+        for (const side of ["corp", "runner"] as const) {
+          const paid = getPlayerView(state, side).publicEvents.at(-1)!;
+          expect(paid.publicPayload).toMatchObject({
+            actionType: type,
+            breakerCreditsPaid: 2,
+            breakerPoolCreditsPaid: 2,
+          });
+        }
       }
       expect(state.runner.credits).toBe(credits - 1);
       expectHiddenResourceTrashed(

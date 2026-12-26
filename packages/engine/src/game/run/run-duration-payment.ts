@@ -473,7 +473,8 @@ function recordBreakerCreditPayment(
   temporary: number,
   badPublicity: number,
 ): void {
-  if (action?.type !== "break_subroutine") return;
+  if (action?.type !== "break_subroutine" && action?.type !== "pump_breaker")
+    return;
   action.payload = {
     ...action.payload,
     breakerCreditsPaid: amount,

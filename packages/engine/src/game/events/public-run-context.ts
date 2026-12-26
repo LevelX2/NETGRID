@@ -300,7 +300,10 @@ export function applyPublicSubroutineBreakContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
-  if (legalAction.type === "break_subroutine") {
+  if (
+    legalAction.type === "break_subroutine" ||
+    legalAction.type === "pump_breaker"
+  ) {
     if (legalAction.payload?.breakerCreditsPaid !== undefined) {
       const payload = legalAction.payload;
       const keys = [
@@ -335,6 +338,8 @@ export function applyPublicSubroutineBreakContext(
       context.breakerCreditSourceDefinitionIds = ids;
       context.breakerCreditSourceAmounts = amounts;
     }
+  }
+  if (legalAction.type === "break_subroutine") {
     if (legalAction.payload?.cardImplementationMaintenanceSourceCost === true) {
       if (
         legalAction.payload.maintenanceSourceCardId !== legalAction.source ||

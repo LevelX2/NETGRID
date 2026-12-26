@@ -9,6 +9,8 @@ import { hiddenTwin } from "@netgrid/engine/test-fixtures/hidden-information-twi
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import * as anika from "../../../tests/maintenance-window/anika-pell/fixture";
+import { paidPump } from "../../../tests/maintenance-window/final-support/chronicle-pump.fixture";
+import * as support from "../../../tests/maintenance-window/final-support/fixture";
 import * as reserve from "../../../tests/chrysalid-matrix/lady-butterfield/fixture";
 import * as channel from "../../../tests/maintenance-window/return-channel/fixture";
 import * as cycles from "../../../tests/maintenance-window/cycles-for-lease/fixture";
@@ -447,5 +449,63 @@ it.each([0, 1, 2])(
     const alternate = hiddenTwin(pending, f.source, other);
     expect(alternate.pendingChoice?.sourceCardInstanceId).toBe(other);
     expect(complete(alternate)).toEqual(complete(pending));
+  },
+);
+
+it.each(["mixed", "hidden", "run"] as const)(
+  "keeps pump payment sources public and copy-independent for %s",
+  (kind) => {
+    const { before, after, core, breaker } = paidPump(kind);
+    const copy = Object.keys(before.cardInstances).find(
+      (id) => id !== core && before.cardInstances[id]!.definitionId === 668,
+    )!;
+    expect(copy).toBeDefined();
+    const twin =
+      kind === "hidden"
+        ? hiddenTwin(before, "concealed-reserve", "concealed-twin")
+        : hiddenTwin(before, core, copy);
+    twin.seed = "unpublished-twin-seed";
+    const other = support.apply(
+      twin,
+      support.offered(twin, "runner", (a) => a.type === "pump_breaker" && a.source === breaker),
+    );
+    expect(hashState(other)).not.toBe(hashState(after));
+    if (kind === "hidden") {
+      for (const [initial, final, id, definition] of [
+        [before, after, "concealed-reserve", 398],
+        [twin, other, "concealed-twin", 54],
+      ] as const) {
+        expect(initial.cardInstances[id]).toMatchObject({
+          definitionId: definition,
+          faceup: false,
+          counters: { recurring_credit: 1 },
+        });
+        expect(final.cardInstances[id]!.counters?.recurring_credit ?? 0).toBe(0);
+      }
+    }
+    const visible = projection(after, before.eventLog.length);
+    const alternate = projection(other, before.eventLog.length);
+    expect(alternate.corp).toEqual(visible.corp);
+    expect(alternate.observer).toEqual(visible.observer);
+    expect(alternate.runner.replay).toEqual(visible.runner.replay);
+    for (const feed of [
+      visible.corp.events,
+      visible.runner.replay,
+      visible.corp.replay,
+      visible.observer,
+    ]) {
+      const payload = feed[0]!.publicPayload;
+      expect(payload).toMatchObject({
+        breakerCreditsPaid: 2,
+        breakerCreditSourceDefinitionIds: kind === "mixed" ? "668" : "",
+        breakerHiddenHostedCreditsPaid: kind === "hidden" ? 1 : 0,
+        breakerTemporaryCreditsPaid: kind === "run" ? 1 : 0,
+        breakerBadPublicityCreditsPaid: kind === "run" ? 1 : 0,
+      });
+      const json = JSON.stringify(feed);
+      expect(json).not.toMatch(/unpublished-twin-seed|concealed-reserve|concealed-twin|stateHash|ownerBindings/);
+      for (const id of [core, copy, breaker])
+        expect(json).not.toContain(JSON.stringify(id));
+    }
   },
 );
