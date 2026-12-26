@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-08 läuft.** Vor der ersten Anbindung die Kontrollen und Korp-Entscheidung messen. Die Auszahlung wird nun im ersten Piloten korrigiert.
+**LION-09 läuft.** Die fünf Credits werden über den gemeinsamen Stapel ausgezahlt. Nun folgt der zweite Aufrufer beim Zugriff auf TRAP und die Bilanz beider Piloten.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -72,8 +72,8 @@ werden gesondert behandelt.
 | LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | Erledigt | 26.12.2026 · [Abnahme](#lion-05--kapselung-abnehmen) ab `e0c2c34929`. Neun Vergleiche, 24 Engine- und drei Serverfälle sowie Typprüfung des Vergleichs bestanden. Eigene KI-Auswahl, Kartendaten und öffentliche Resultate nach Review verschärft, Nachprüfung freigegeben. |
 | LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | Erledigt | 26.12.2026 · [Bestandsaufnahme](project-lion-ablaeufe.md) auf `7a3c5a6d94`. Namen gegen beide Zustandstypen geprüft. Review zu Vorauszahlung, verzögertem Erfolg, Trace, Reserve, Tags, Fälligkeit, Hardware und Lizenzen am Code eingearbeitet. |
 | LION-07 | Stapelmodell und Übergänge festlegen | 06 | Erledigt | 26.12.2026 · [Stapelvertrag](execution-stack.md) ab `71b1972b34`. Fünf isolierte Stapeltests, Typprüfung Shared und Engine sowie Struktur- und Paketgrenzen bestanden. Review zum Beleg bei Spielende eingearbeitet und freigegeben. |
-| LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | In Arbeit | Alle fünf Fälle mit einmaliger Auszahlung zum richtigen Zeitpunkt, gültigem Endzustand und Replay |
-| LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | Offen | Rückkehrstellen, Kosten und Entscheidung über weitere Umstellungen |
+| LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | Erledigt | 26.12.2026 · [Erster Pilot](#lion-08--pilot-mit-dem-bezahlten-stresstest) ab `379b50a51d`. Auszahlung 5/5. 134 Engine-, 12 Web-, 8 KI- und drei Tiefenfälle grün. Typen, Struktur, Credit- und Paketgrenzen geprüft. Nachreview zu Verteilung, Reihenfolge, Fenstern und Bindungen freigegeben. |
+| LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | In Arbeit | Rückkehrstellen, Kosten und Entscheidung über weitere Umstellungen |
 | LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | Offen | Begründete Begrenzung oder je Mechanik ein eigener Nachweis |
 | LION-11 | Teil 2 und Gesamtprojekt abnehmen | 10 | Offen | Erneuter Nachweis von LION-05 und geprüfte Ablaufverträge |
 
@@ -515,6 +515,29 @@ Der [Reißleinen-Test](../../../packages/engine/src/index-tests/maintenance-wind
 belegt das Run-Ende **ohne Ziehen**. Das [verschachtelte Ziehen bei Tag-Vermeidung](../../../tests/maintenance-window/repair-reactive-group/runner-engine.test.ts)
 verwendet eine [veränderte Testkarte](../../../tests/maintenance-window/repair-reactive-group/avoidance-draw-fixture.ts).
 Es dient als zusätzliche Tiefenprüfung für zwei unterbrochene Ziehvorgänge.
+
+**Ergebnis im Arbeitszweig.** Auf `379b50a51d` ergab der
+[unveränderte Vergleich](../../../packages/engine/src/index-tests/mechanics/paid-stress-test-return.test.ts)
+zweimal null statt fünf Credits. Die drei Kontrollen zahlten korrekt. Nach
+der Anbindung liefert derselbe Sollvergleich fünfmal genau eine Auszahlung
+am Ende der Reaktion. Auch die gespeicherten Zwischenstände und Replays
+stimmen. Die beiden Korp-Antworten stammen aus derselben Ausgangsstellung.
+
+Der [gemeinsame Rückweg](../../../packages/engine/src/game/choices/advance-execution.ts)
+führt die abgeschlossene Ziehung über die geordnete Liste der Quellen zum
+folgenden Effekt der bezahlten Karte. Die Korp-Wahl kennt den Stresstest
+nicht. Die [Chronik](../../../apps/web/app/paid-stress-test-presentation.test.tsx)
+belegt den Wurf, die Korp-Verteilung und die fünf Runner-Credits aus beiden
+Sichten in DE, EN und FR. Bei einer falschen Ziehnummer, veränderter Anzahl
+oder doppeltem Rückweg wird die Antwort abgelehnt.
+
+Die Gegenproben aus dem Review sichern zwei angrenzende Fenster. Nach dem
+Verzicht auf einen vollständigen Ersatz darf [Shield](../../../packages/engine/src/index-tests/mechanics/paid-stress-test.test.ts)
+weiterhin Schaden verhindern. Die unabhängige [Reaktion nach Fleischschaden](../../../packages/engine/src/index-tests/mechanics/field-operations-budget.test.ts)
+bleibt auch beim letzten bezahlten Effekt bedienbar. Die
+[Schadensauflösung](damage-runtime-architecture.md#geordnete-on-play-effekte)
+hält die Reihenfolge fest. Die [Kostenmessung](../../../tests/project-lion/measure-pilots.ts)
+lief vor dem Umbau und wird mit dem zweiten Piloten wiederholt.
 
 ### LION-09 – TRAP und Entscheidung über den Umfang
 

@@ -236,13 +236,6 @@ export type GameState = {
       sourceDefinitionId: CardDefinitionId;
       amount: number;
     }>;
-    drawing?: {
-      sourceCardId: CardInstanceId;
-      sourceDefinitionId: CardDefinitionId;
-      amount: number;
-      drawnCount: number;
-      drawSequenceId?: number;
-    };
   };
   /** The first completed program install from grip on the Runner’s own turn. */
   firstRunnerGripProgramInstallTurnSerial?: number;
@@ -572,15 +565,6 @@ export type GameState = {
     amountPerCounter: number;
     totalDamageAmount: number;
     totalCardsTrashed: number;
-  };
-  pendingOnPlayDamageContinuation?: {
-    sourceCardId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    originAction: LegalAction;
-    damageEffectIndex: number;
-    nextEffectIndex: number;
-    creditGainOrdinal: number;
-    damageResolved?: true;
   };
   pendingDamageFollowup?: {
     kind: "trash_corp_source";
