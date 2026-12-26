@@ -1,3 +1,6 @@
+import { compareMove } from "./players";
+import { departure } from "./departure-fixture";
+import { paidReturnFixture } from "./paid-return-fixture";
 import { markerFixture, start, answer, concealedPair } from "./marker-fixture";
 import { setCardCounterForTest } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { setGripCount } from "../../packages/engine/src/test-fixtures/first-damage-reward-fixture";
@@ -127,17 +130,19 @@ async function sqliteGame(fixture: GameState) {
   }
 
   let attempt = 0;
-  async function play(side: Side, move: Move, optionId?: string) {
+  async function play(side: Side, move: Move, optionId?: string | string[]) {
     const before = await view(side);
     const input = scriptedPlayer(matchId, before.playerView, move);
     if (optionId) {
       const choice = before.playerView.pendingChoice!;
-      expect(
-        choice.options.some((o) => o.id === optionId && o.selectable !== false),
-      ).toBe(true);
+      const ids = Array.isArray(optionId) ? optionId : [optionId];
+      for (const id of ids)
+        expect(
+          choice.options.some((o) => o.id === id && o.selectable !== false),
+        ).toBe(true);
       input.selectedChoices = {
         choiceId: choice.choiceId,
-        selectedOptionIds: [optionId],
+        selectedOptionIds: ids,
       };
     }
     const result = await service.submitAction({
@@ -952,4 +957,148 @@ it("reloads an interleaved marker order across PDCA, the pharmacy and the last a
   expect(end.state.runner.grip).toHaveLength(2);
   expect(end.state.runner.coreDamage).toBe(0);
   expect(end.state.run?.approachedIceId).toBeTruthy();
+}, 30000);
+
+it.each([false, true])(
+  "LION-21 reloads tax, first damage and PDCA before the next marker or run end (%s)",
+  async (endRun) => {
+    const initial = markerFixture({
+      hand: 5,
+      agendas: [64, 724],
+      tax: true,
+      ...(endRun ? { copies: 2, install: [1226] } : {}),
+    });
+    initial.agendaPointsToWin = 7;
+    setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+    const game = await markerGame(initial);
+    const id = initial.corp.scoreArea[0]!;
+    let expected = game.initial;
+    async function check(option?: string) {
+      const choice = expected.pendingChoice;
+      const index = choice?.options.findIndex((o) =>
+        option === "use" ? o.id !== "pass" : o.id === option,
+      );
+      expected = compareMove(
+        expected,
+        expected.activeSide,
+        index === undefined
+          ? { type: "start_run", server: "rd" }
+          : { type: "resolve_choice", optionIndex: index },
+      );
+      const result = await game.step(option);
+      expect(hashState(result.state)).toBe(hashState(expected));
+      return result;
+    }
+    await check();
+    await check("marker_cerberus");
+    await check(`replace_${id}_0`);
+    const draw = await check("draw");
+    await game.undo("runner", draw.event, true);
+    await game.checkpoint();
+    await check("take_tag");
+    if (endRun) {
+      const pass = compareMove(expected, "runner", {
+        type: "resolve_choice",
+        optionIndex: expected.pendingChoice!.options.findIndex(
+          (o) => o.id === "pass",
+        ),
+      });
+      expect(pass.runner.tags).toBe(1);
+      expect(pass.run?.endAfterPrevention).toBeUndefined();
+      await check("use");
+      expect(expected.runner.tags).toBe(0);
+      await check("draw");
+      await check("take_tag");
+      expect(expected.run?.endAfterPrevention?.runId).toBe(expected.run!.runId);
+    }
+    expect(expected.executionStack?.map((f) => f.kind)).toEqual([
+      "run_start_damage",
+      "first_damage_draw",
+    ]);
+    expect(
+      expected.pendingTagDamageReactions?.resolving?.sourceDefinitionId,
+    ).toBe(724);
+    const version = (await game.view("corp")).matchVersion;
+    await check(`replace_${id}_1`);
+    if (!endRun) {
+      await game.stale("corp", version, "marker_mastiff");
+      await game.checkpoint();
+      await check("marker_mastiff");
+      await check(`replace_${id}_1`);
+      await check(`replace_${id}_0`);
+      expect(expected.run?.approachedIceId).toBeTruthy();
+    } else expect(expected.run).toBeUndefined();
+    expect(expected.runner.grip).toHaveLength(endRun ? 4 : 1);
+    expect(expected.runner.tags).toBe(1);
+    finishedTax(expected);
+  },
+  30000,
+);
+
+it("LION-21 reopens both Mateo departures before the first damage draw", async () => {
+  const { s, event, ids } = departure(2, 3);
+  const game = await sqliteGame(s);
+  await game.play("runner", { type: "play_event", source: event });
+  const opened = await game.reopen();
+  const options = ids.map(
+    (id) => opened.pendingChoice!.options.find((o) => o.value === id)!.id,
+  );
+  await game.play("runner", { type: "resolve_choice" }, options);
+  const held = await game.reopen();
+  expect(
+    held.pendingRunnerOwnDepartureDamage?.map((r) => [
+      r.sourceCardId,
+      r.nextPacket,
+    ]),
+  ).toEqual([
+    [ids[0], 1],
+    [ids[1], 0],
+  ]);
+  expect(held.runner.heap).toEqual(expect.arrayContaining(ids));
+  expect(held.runner.credits).toBe(s.runner.credits + 6);
+  await game.play("runner", { type: "resolve_choice" }, "draw");
+  const end = await game.reopen();
+  expect(end.runner.grip).toHaveLength(0);
+  expect(end.winner).toBeNull();
+  expect(end.pendingRunnerOwnDepartureDamage).toBeUndefined();
+  expect(end.runner.coreDamage).toBe(2);
+  expect(
+    end.eventLog
+      .flatMap((e) => e.publicPayload.resolvedEffects ?? [])
+      .filter((e) => e.reason === "runner_own_departure_damage")
+      .map((e) => e.damageType),
+  ).toEqual(["core", "meat", "core", "meat"]);
+}, 30000);
+
+it("LION-21 restores the pharmacy across both Anika replacements in SQLite", async () => {
+  const { initial, source, cash } = paidReturnFixture();
+  const game = await sqliteGame(initial);
+  await game.play("runner", { type: "play_event", source, server: "hq" });
+  let next = await game.reopen();
+  for (let n = 0; n < 8 && next.run; n++) {
+    const side = next.activeSide;
+    const actions = getPlayerView(next, side).legalActions;
+    const move =
+      actions.find((a) => a.type === "jack_out") ??
+      actions.find(
+        (a) => a.type === "continue_run" || a.type === "decline_rez",
+      );
+    if (!move) throw Error("missing_run_offer");
+    await game.play(side, { type: move.type });
+    next = await game.reopen();
+  }
+  const saved = next.pendingRunEndCreditRewards!.suspendedChoice!;
+  await game.play("corp", { type: "resolve_choice" }, "redirect_1");
+  expect(
+    (await game.reopen()).pendingRunEndCreditRewards!.suspendedChoice,
+  ).toEqual(saved);
+  await game.play("corp", { type: "resolve_choice" }, "redirect_0");
+  const resumed = await game.reopen();
+  expect(resumed.pendingChoice?.options).toEqual(saved.options);
+  expect(resumed.pendingChoice?.choiceId).not.toBe(saved.choiceId);
+  await game.play("runner", { type: "resolve_choice" }, "draw");
+  const end = await game.reopen();
+  expect(end.runner.grip.length).toBe(resumed.runner.grip.length + 1);
+  expect(end.corp.credits).toBe(cash + 3);
+  finishedTax(end);
 }, 30000);

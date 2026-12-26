@@ -1,6 +1,6 @@
 # Project Lion 3 – Wie tief müssen Spielaktionen verschachtelt werden?
 
-**Planfassung 1 vom 26.12.2026 · Zwei unabhängige Untersuchungen abgeschlossen**
+**Planfassung 1 vom 26.12.2026 · Gegenproben abgeschlossen**
 
 ## Entscheidungsfrage
 
@@ -58,7 +58,7 @@ die Ablehnung einer ungültigen Struktur.
 | --- | --- | --- | --- |
 | LION-19 | Prüfbasis und Begriffe | Gemeinsame Fälle, Erwartungen, Quellen und Messverfahren | Abgeschlossen |
 | LION-20 | Zwei unabhängige Untersuchungen | Getrennte Berichte über Spielabläufe und technische Bindungen | Abgeschlossen |
-| LION-21 | Gegenproben und Alternativen | Reproduzierbare Befunde und Vergleich je Ablauf | Geplant |
+| LION-21 | Gegenproben und Alternativen | Reproduzierbare Befunde und Vergleich je Ablauf | Abgeschlossen |
 | LION-22 | Unabhängige Abnahme | Begründete Entscheidung mit Grenzen und gegebenenfalls Folgeauftrag | Geplant |
 
 ### LION-19 – Prüfbasis festlegen
@@ -321,6 +321,218 @@ automatischem Zugende nötig sein.
 
 **Urteil B.** Aufteilung beibehalten, vier lokale Bindungen nachschärfen.
 Die Stapeltiefe erklärt die Fehler in beschädigten Kopien nicht.
+
+### LION-21 · Reproduktion und Gegenproben
+
+**Spielentscheidender Fehler im Verkauf.** Die unabhängige Wiederholung von
+A braucht keine nachträgliche Änderung an Hand, Zonen oder Guthaben.
+[Messprogramm](../../../tests/project-lion/measure-depth.ts), Block
+`lion3-loan-563`, Testdecks mit 45 Runnerkarten und Korp aus
+`globalModifiers`. Ab Spielaufbau zum ersten Runner-Zug, 380 installieren,
+dann 278 oder 223. Aus derselben Stellung entweder 312 spielen und in
+v6 nur 380 verkaufen oder 380 zum Zugende abgeben.
+
+| Vorher | Soll Verkauf laut Errata | Tatsächlicher Verkauf in v7 mit Replay-Hash | Kontrolle zum Zugende |
+| --- | --- | --- | --- |
+| 7 nach 278 | Korp gewinnt vor Auszahlung | 380 im Heap, 10, Partie läuft, `fnv1a:a376463d` | Korp gewinnt, 7 |
+| 10 nach 223 | 10 bezahlen, 3 erhalten | 380 im Heap, 13, Partie läuft, `fnv1a:c8351d25` | Partie läuft, 0 |
+
+Die [Verkaufswahl](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts)
+ruft in Zeilen 877–905 für jede gewählte Karte den Helfer ab Zeile 1287.
+Dieser verschiebt die Ressource direkt in den Heap. Damit umgeht er
+[`on_leave_play`](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts)
+vor dem Entfernen. Dasselbe Replay reproduziert den Regelfehler.
+Der ausführbare Gegenversuch zeigt das Ist auch nach einer künftigen
+Korrektur an, ohne das falsche Ergebnis als Testsoll festzuschreiben.
+
+#### Ablaufprotokoll am Stand 49aaf742b8
+
+`node --import tsx tests/project-lion/measure-depth.ts` erzeugt je Schritt
+eine Zeile mit Fall, Seite, Eingabe, erreichter Version, nächster Seite
+und Frage oder Phase, Handgröße, Stapellänge und belegten Feldern in Bytes.
+Die folgenden Zeilen ergänzen das fachliche Soll je Halt. R steht für
+Runner, C für Korp. Die Aufgaben laufen von außen nach innen. Die Wahl
+rechts ist der aktuelle Stopp. Eine bloße Frage zählt nicht als Aufrufer.
+Bei T und M stammen Karten, Marker und Handgröße aus dem
+[vorbereiteten Aufbau](../../../tests/project-lion/marker-fixture.ts)
+mit Seed `spotcheck-cerberus-preventable-sources`. Ab dort nur angebotene
+Aktionen. Ziel sieben außer beim ausdrücklich künstlichen M99.
+
+| Fall und Version nach Eingabe | Handlung | Ausstehende Folge und erwartetes Angebot | Stapel |
+| --- | --- | --- | --- |
+| T v5 | R zieht | Ziehung abrechnen → R Steuer | 0 |
+| T v6 | R nimmt Tag | Ziehung → Tag-Folge mit zweitem Treffer → R Apotheke nach Verlust von zwei Karten | 0 |
+| T v7 | R zieht | Ziehung → Tag-Folge → Apothekenziehung abrechnen → R Steuer | 1 |
+| T340 v6 | R nimmt Tag | Ziehung → Tag-Folge → R erster Schutz. Pass führt zu T v6–7 um eine Version versetzt | 0 |
+| T340 v9 | R zahlt | Ziehung → Tag-Folge → R zweiter Schutz. Pass wie T v8 | 0 |
+| T-paid v6 | R aktiviert 732 | Dreierziehung mit zwei Restkarten → R Steuer | 0 |
+| T-paid v7 | R nimmt Tag | Dreierziehung → Tag-Folge → R erster Schutz | 0 |
+| T-paid v8 | R passt | Dreierziehung → Tag-Folge → R erste Apotheke | 0 |
+| T-paid v9 | R zieht | Dreierziehung → Tag-Folge → Apothekenziehung → R Steuer | 1 |
+| T-paid v10 | R zahlt | Dreierziehung → Tag-Folge → R zweite Apotheke | 0 |
+| T-paid v11 | R verzichtet | Dreierziehung → Tag-Folge → R zweiter Schutz | 0 |
+| T-paid v12 | R passt | Erst jetzt zweite äußere Karte → R Steuer | 0 |
+| T-paid v13 | R zahlt | Dritte äußere Karte → R Steuer. Tag in v14 löst keinen erneuten Ersttag aus | 0 |
+| M7 v5 | R startet Run auf F&E | Markerfolge → C Reihenfolge | 0 |
+| M7 v6 | C wählt Cerberus | Marker übernimmt Schaden → C PDCA | 1 |
+| M7 v7 | C ersetzt nichts | Marker wartet nach zwei Schaden → R Apotheke | 1 |
+| M7 v8 | R zieht | Marker → Apothekenziehung → R Steuer | 2 |
+| M7 v9 | R nimmt Tag | Marker → Apothekenziehung → Fortsetzung der Steuer nach dem Tag → 724 übernimmt Schaden → C PDCA | 2 |
+| M7 v10 | C ersetzt einen Punkt | Eine Karte verloren, Markerfolge → C neue Reihenfolge | 0 |
+| M7 v11 | C wählt Mastiff | Marker übernimmt Schaden → C PDCA | 1 |
+| M7 v12 | C ersetzt alles | Letzter Cerberus übernimmt Schaden → C PDCA. Kein Ersatz führt zur ICE-Annäherung in v13 | 1 |
+| M99 v10 | C ersetzt einen Punkt | Wie v9 mit zweiter 724 statt erster → C PDCA. Vollersatz führt zu M7 v10–12 um eine Version versetzt | 2 |
+| M-end v11 | Nach M7 v5–8 um zwei Versionen versetzt nimmt R den Tag | Marker → erste Apothekenziehung → Steuer → R Tag-Vermeidung | 2 |
+| M-end v12 | R nutzt 1226 | Marker → R zweite Apotheke. Run-Ende vorgemerkt | 1 |
+| M-end v13 | R zieht | Marker → zweite Apothekenziehung → R Steuer | 2 |
+| M-end v14 | R nimmt Tag | Wie M7 v9, zusätzlich vorgemerktes Ende. C ersetzt einen Punkt, danach endet der Run in v15 | 2 |
+| P v12 | R hat den Run verlassen | Ertragsfolge mit geparkter Apothekenwahl → C erster Ersatz | 0 |
+| P v13 | C leitet um | Ertragsfolge → C zweiter Ersatz | 0 |
+| P v14 | C verzichtet | R erhält die geparkte Wahl mit neuer Bindung. Ziehen ergibt fünf Handkarten | 0 |
+| D1 v6, D2 v7 | R spielt 312 | R wählt eine bzw. zwei installierte Karten | 0 |
+| D1 v7, D2 v8 | R verkauft | Abgangsfolge wartet nach erstem Hirnschaden → R Apotheke. Ziehen rettet mit leerer Hand | 0 |
+
+**Auflösung der Streitpunkte.** T endet in v8 mit einem Tag, einer
+Credit-Ausgabe und leerer Hand. Bei T-paid fehlen einschließlich
+Aktivierung drei Credits. Die äußere Ziehung ist in der Apotheke in
+`tagReturn` enthalten. Die zweite Apothekenkopie ist eine weitere Quelle.
+M7 mit fünf Punkten endet bei einer Handkarte und zwei PDCA-Markern.
+M99 mit acht Punkten bei Ziel 99 endet bei vier PDCA-Markern. M-end
+verwendet wieder fünf Punkte und Ziel sieben. Die [Anforderung von 1226](../../../packages/engine/src/game/run/run-end-after-prevention.ts)
+entsteht erst während des Markers. Sie löst weder diesen noch die zweite
+Apotheke aus. Sie wartet separat auf das Ende der gebundenen Arbeit
+und ruft einmal `finishRun` auf. Vier verschachtelte Aufrufer und ein
+weiterer offener Auftrag erklären damit beide Zählweisen. Keine Aussage
+über eine absolute Obergrenze.
+
+Bei [P](../../../tests/project-lion/paid-return-fixture.ts) ist die Zahlung
+abgeschlossen. Es fehlen weder Credits noch eine Entscheidung.
+Beim [Mateo-Verkauf](../../../tests/project-lion/departure-fixture.ts)
+mit Seed `lion3-departure` liegen bereits beide Karten im Heap,
+sechs Credits sind gutgeschrieben und die Paketindizes stehen auf 1 und 0.
+Umgekehrte Auswahl kehrt die Quellenfolge um. Der Code bewegt beide Karten
+nacheinander in einer Antwort. Ein atomarer gleichzeitiger Abgang ist damit
+offen. Ob der Erlös hier vor dem ersten Schaden verfügbar sein darf, folgt
+nicht aus der speziellen Chiba-Errata. Die letzte Antwort enthält Fleisch,
+Hirn und Fleisch in `resolvedEffects`. Die Kurzfelder melden nur den letzten
+Punkt Fleischschaden. [Die Summierung](../../../packages/engine/src/game/events/public-damage-context.ts)
+erfasst Marker und Tag, aber keine Abgänge. Ungeklärt ist der Anspruch
+an diese Kurzfelder. Kein Verlust eines Pakets im Spiel nachgewiesen.
+
+#### Messung und gezielte Prüfungen
+
+Pro Übergang zwei Aufrufe für Direktlauf und JSON-Kopie, dann neunmal
+dieselbe Aktion auf derselben Ausgangslage. Median aller Einzelzeiten
+pro Fall in ms einschließlich Aktionsauswahl, ohne Rücklesen, Replay
+und Kontrollhash. Bei gerader Anzahl der obere mittlere Messwert.
+Halte zählen neu erreichte Choices. P startet bereits am ersten Ersatz.
+Hashes mit Präfix `fnv1a:`. Die Messwerte stammen aus einem lokalen Lauf.
+
+| Fall | Halte | Höchster Stapel | ms je Aktion | Endhash |
+| --- | ---: | ---: | ---: | --- |
+| T | 3 | 1 | 1,723 | 4b2cd68e |
+| T340 | 5 | 1 | 2,217 | c573d8c9 |
+| T-paid | 8 | 1 | 1,272 | b3793873 |
+| M7 | 8 | 2 | 1,374 | 538d03d4 |
+| M99 | 9 | 2 | 1,956 | 5b86656d |
+| M-end | 8 | 2 | 1,885 | b6fd880e |
+| P | 2 | 0 | 1,173 | 7cd5ccf1 |
+| D1 | 2 | 0 | 2,030 | f86d5193 |
+| D2 | 2 | 0 | 2,151 | 80c932cf |
+
+Wie in LION-17 nur UTF-8-Bytes des jeweiligen JSON-Werts. T v6 und
+T340 v7 bestätigen 863 für die Belohnung einschließlich Rückweg. T-paid
+v9 belegt 962 dafür, 248 für die neue Ziehung und 166 für den Stapel.
+M7 v6 bestätigt 728 Wahl, 169 Markerrest, 207 Stapel und 532 Ereignis.
+In v9 sind es 728, 152, 399 und 512, dazu 248 Ziehung, 261 Belohnung,
+151 Tag-Reaktion und 204 Tag-Fortsetzung. M-end v14 belegt 417 im
+Stapel und 37 für den Endauftrag. P v12 speichert 915 für die Folge
+einschließlich 701 für die Wahl. In v14 steht die Wahl allein wieder
+mit 701. D1 und D2 belegen 66 und 131 für die Liste neben jeweils 217
+für die Belohnung. Es handelt sich um unterschiedliche Arbeit. Daraus
+folgt kein Geschwindigkeitsvergleich der Varianten.
+
+**Wiederaufnahme und Spieler.** JSON-Prüfung mit beiden Sichten,
+Ereignissen, Zufallsbelegen und Endhash gegen Replay. Die
+[SQLite-Proben](../../../tests/project-lion/stack-persistence.test.ts)
+beginnen am jeweiligen vorbereiteten Brett mit eigener Match-ID und
+Version null. Daher innerhalb derselben Partie vergleichen. M7 und M-end
+nach jedem Schritt gegen den direkten Lauf und die drei
+[Spielereingaben](../../../tests/project-lion/players.ts), D2 und P
+mit Wiederöffnung einschließlich Journal, Replay und Reconnect beider
+Seiten. Bei 1226 fehlt der KI das Webfeld `optionKind`. Der erste
+Feldvergleich schlug deshalb fehl. Beide nativen Angebote binden über
+`runnerPreventionQuote` dieselbe Option für null bzw. einen verhinderten
+Tag. Die Prüfung kontrolliert diese Zuordnung vor dem Vergleich. Pass und
+Einsatz führen jeweils zum gleichen Ergebnis für alle drei Controller.
+Keine Strategieaussage. Bei M-end endet der Run erst nach der zweiten
+Ziehung und PDCA mit vier Karten und einem Tag.
+
+Gezielte Vitest-Läufe auf diesem Stand, jeweils mit Namensfilter.
+20 Fälle zu Persistenz und Marker-Spielern einschließlich erlaubtem Undo,
+Sperre nach Kartengewinn, erneuter Version mit alter Eingabe und verdeckten
+Zwillingen 373/397. 21 weitere zu Trace, Tausch, verschachtelten Markern,
+Tag-Priorität, PDCA und bezahlten Folgen. Acht Engine-Fälle zu Second
+Spine, Mateo und regulärer Chiba-Abgabe. Alle 49 bestanden. Vier Dateien
+der Untersuchung per TypeScript-API ohne Diagnose. Keine allgemeine
+Abdeckung aller Spielersichten, Decks oder Kombinationen behauptet.
+
+#### Einzelne Änderungen an Kopien
+
+Jeweils `validateGameState` und dann die aktuelle Antwort auf der Kopie,
+auch bei negativem Prüfergebnis. Kein Eingriff in SQLite. Die abgelehnten
+Versuche ließen Eingabehash und Zufallszähler unverändert. Erfolgreich
+eingelesene Kopien sind kein Nachweis einer erreichbaren Spieleraktion,
+die diese Veränderung hervorbringt.
+
+| Halt und Änderung | Importprüfung und Antwort | Vergleich zur intakten Stellung |
+| --- | --- | --- |
+| M7 v9, fremde Quelle, Typ, Menge 90, fehlende Tag-Reaktion, umgedrehter oder dritter Eintrag, alte Choice-Version jeweils einzeln | Beide lehnen ab | Teilersatz um eins ist zulässig |
+| M7 v9, nur `pdcaReturnPhase` wie in B | Beide akzeptieren. Ein Zufallszug, danach `run_start_marker_order_invalid` | Bei M99 folgt stattdessen noch eine 724 und dann der von B gemeldete Bindungsfehler. Allein eine ältere Fensterkennung hatte in M7 keinen beobachtbaren Effekt |
+| T v6, `resumeTurn` wie in B | Beide akzeptieren. Nach Zahlung `tag_damage_return_unbound` und Runner in Korp-Phase | Unverändert kehrt der Runner zur Aktionsphase zurück |
+| P v12, Rest leeren oder Betrag 2 auf 5 erhöhen | Beide akzeptieren. Nach den verbleibenden Antworten ein bzw. sechs Poolcredits | Drei regulär. Fehlende Option in geparkter Wahl wird zweifach abgewiesen |
+| D1 v7, Index zurücksetzen oder Liste löschen | Beide akzeptieren. Nach Ziehen falscher Korp-Sieg bzw. kein Fleischschaden | Regulär überlebt der Runner mit leerer Hand |
+| D2 v8, Reihenfolge umkehren oder kürzen | Beide akzeptieren. Abweichender Replay-Hash bzw. fehlende Pakete | Fremde Definition wird zweifach abgewiesen. Duplikat scheitert an der Importprüfung, die Antwort allein verarbeitet es |
+
+#### Architekturvergleich
+
+Alle Aussagen zu Varianten ohne Implementierung sind Aufwandsschätzungen.
+Ein verschobener Rückweg spart nur dann Daten, wenn der bisherige
+Speicherort entfällt. Die fachlichen Restlisten, Preise, Auswahlrechte
+und Ergebnisse bleiben erforderlich.
+
+| Fall | Bestehende Zuständigkeit | Nur wartenden Aufrufer verschieben | Weitere Eltern und Kinder zulassen |
+| --- | --- | --- | --- |
+| T | Die Apotheke parkt die äußere Ziehung samt Tag-Folge und gibt sie vor dem nächsten Treffer zurück. Zugabschluss lokal binden | Eigener Eintrag für die Tag-Folge könnte `tagReturn` ersetzen. Er braucht Restquellen, ursprüngliche Steuer und Beleg auch ohne Ziehen | Unter Marker und Ziehung wäre ein zusätzlicher Tag-Aufrufer nötig. Zahlung, freiwilliger Verzicht und erster Tag müssen weiterhin getrennt bleiben |
+| M | Marker und Erstschadenziehung besitzen bereits Einträge. Tag-Modul verbucht 724, Run-Modul den Endauftrag. Phase lokal binden | Nur 724 übertragen würde bei M7 schon einen dritten Platz erfordern. Die Herkunft der PDCA-Frage und die Markerreihenfolge bleiben | Konkreter Ablauf unten. Eine Stelle weniger für die Rückgabe des Treffers, neue Bindungen über drei Ebenen und Fälle ohne Marker |
+| P | Bereits bezahlte Aktion bleibt abgeschlossen. Ertragsliste stellt die Wahl einmal neu gebunden her. Betrag und Quelle prüfen | Gemeinsamer Eintrag für unterbrochenen Ertrag könnte das Parken in Wartung und Run-Ende vereinheitlichen. Die 701 Bytes der Wahl bleiben fachlich nötig | Zusätzliche Kinder für Ersatz und Wartung brauchen getrennte Abschlussbedingungen. Kein verlorener Rückweg wie beim [Stresstest oder Zugriff](project-lion-piloten.md) |
+| D | Abgangsliste behält Quelle und nächsten Paketindex, stoppt bei Wahl und Spielende. Verkauf muss den Abgang korrekt auslösen | Ein Abgangseintrag könnte die Bereitschaft vor dem nächsten Paket übernehmen. Reihenfolge und Index bleiben nötig | Eintrag unter Apotheke und etwaiger Tag-Reaktion erfordert auch nach letztem Paket eine klare Trennung von Beleg und Rest. Der übersprungene Abgang von 380 bleibt ungelöst |
+| K | Erfolgreiche Trace hält ihre Zielbindung nach Run-Ende. Tausch besitzt seine Speicherwahl. Überlastung folgt nach Installation | Eine ausstehende Trace-Folge könnte ihren eigenen Rückweg ersetzen. Run und Installation dürften nicht wiederbelebt werden | Kein gezeigter gemeinsamer Elternauftrag für diese drei Fälle. Zusätzliche Kombinationen hätten keine belegte Wiederverwendung |
+
+**Konkrete Erweiterungsprobe als Entwurf.** M7 v9 könnte über
+`run_start_damage` und `first_damage_draw` einen typisierten Eintrag für
+den aktuellen Agenda-Treffer erhalten. Nur die aktive, an Tag und Quelle
+gebundene Steuer dürfte ihn erzeugen. Das oberste Ergebnis wäre genau
+einmal zu verbuchen, auch bei vollständigem Ersatz. Erst die restlichen
+Agenden abarbeiten, dann Steuer und Ziehung schließen, dann den Marker
+zurückgeben. Bei 1226 stattdessen nach den verdienten Folgen den Run
+beenden. Bei Flatline nur den letzten Beleg sichern und alle abhängigen
+Rückwege verwerfen. Einfügen, Nachbarprüfung, Kopie, JSON-Validierung,
+Wiederaufnahme, Replay und Undo müssten diese Kombination und die
+kürzeren T-Varianten kennen. Dazu kommt ein weiterer kopierter und
+gespeicherter Eintrag, abzüglich tatsächlich abgelöster Felder. Für die
+drei Varianten sind gleich viele fachliche Entscheidungen zu erwarten.
+Ein messbarer Gewinn pro Aktion ist offen.
+
+**Weitere Karte als Prüfstein.** Für eine zweite Wirkung wie Mateo mit
+anderer Paketfolge deklariert der Autor heute die geordneten Pakete am
+Abgang und prüft Schutz, gezogene Karte, zweite Quelle und Tod. Mit einem
+Abgangseintrag müsste der gemeinsame Treiber zusätzlich Quelle und
+Paketübergabe garantieren. Ein tieferer Stapel verlangte zusätzlich den
+Nachweis aller erlaubten Eltern bei unterbrochener Ziehung. Keine dieser
+Varianten entscheidet, ob die Karte überhaupt abgegangen ist. Das
+Schrittprotokoll genügte für die Diagnose. Kein Bedarf für zusätzliche
+Laufzeitprotokolle.
 
 ## Startprompt für einen neuen Chat
 

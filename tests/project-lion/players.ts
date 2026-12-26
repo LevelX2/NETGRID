@@ -80,7 +80,10 @@ export function human(
   return { ...input, idempotencyKey: `human-${playerView.stateVersion}` };
 }
 
-function knowledge(view: OfferedPlayerView) {
+function knowledge(
+  view: OfferedPlayerView,
+  raw: ReturnType<typeof getPlayerView>,
+) {
   const own = view.own;
   function cardFacts(c: VisibleCard) {
     return [
@@ -181,7 +184,7 @@ function knowledge(view: OfferedPlayerView) {
       })),
     choice: view.pendingChoice && {
       ...question,
-      options: options?.map(({ card, metadata, ...option }) => {
+      options: options?.map(({ card, metadata, ...option }, index) => {
         const {
           sourceTitle: _title,
           cardTitle: _cardTitle,
@@ -190,6 +193,25 @@ function knowledge(view: OfferedPlayerView) {
         if (fields.optionKind === "do_not_prevent") {
           expect(option.presentation).toBe("pass");
           delete fields.optionKind;
+        }
+        // The AI uses a typed quote for the two Ripcord options. Numbered
+        // offers omit quotes, so check the corresponding input before mapping.
+        if (
+          view.pendingChoice?.source === "v120.event_modification.avoid" &&
+          options?.some((o) => o.card?.definitionId === 1226)
+        ) {
+          const native = raw.pendingChoice!.options[index]!;
+          const q = native.runnerPreventionQuote!;
+          expect(q.optionId).toBe(native.id);
+          expect(q.eventType).toBe("add_tag");
+          expect(q.packetAmount).toBe(1);
+          expect(q.preventedAmount).toBe(
+            option.presentation === "pass" ? 0 : 1,
+          );
+          const kind = q.preventedAmount ? "prevent_tag" : "receive_tag";
+          if (fields.optionKind !== undefined)
+            expect(fields.optionKind).toBe(kind);
+          fields.optionKind = kind;
         }
         // Placement value encodes target and amount. The AI reads the fort
         // and root position from the same visible board, not the web label.
@@ -228,9 +250,9 @@ export function offersFor(state: GameState, side: Side) {
   // The AI omits presentation details. Every retained event fact must also
   // belong to the controller's public chronicle.
   expect(web.publicEvents).toMatchObject(ai.playerView.publicEvents);
-  expect(knowledge(buildMatchPlayerOffer(ai.playerView))).toEqual(
-    knowledge(web),
-  );
+  expect(
+    knowledge(buildMatchPlayerOffer(ai.playerView), ai.playerView),
+  ).toEqual(knowledge(web, view));
   expect(ai.legalActions).toEqual(ai.playerView.legalActions);
   return { view, web, ai };
 }
