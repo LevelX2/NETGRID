@@ -222,14 +222,8 @@ function assessBudget(
     creditClicks,
     { atRunnerTurnStart: true },
   );
-  // Finite pools and prepared installs are included by each single-run quote.
-  // Their cross-run state is deliberately relaxed to a zero cash lower bound;
-  // this can increase the exposure bound, never certify additional protection.
-  const relaxedCashCost =
-    publicPreparations.length > 0 ||
-    rig.some((card) =>
-      card.counterDisplays?.some((display) => display.creditPool !== undefined),
-    );
+  // Public recovery routes include absolute cash after installation.
+  // Only a preparation that actually offers one needs its own bound.
   const paths: CorpAccessPathLedger = new WeakMap();
   const rezCosts = new Map<string, number>();
   const serverFacts = new Map<
@@ -336,7 +330,9 @@ function assessBudget(
       const quote = assessBestFundedCorpScoreProtection(
         protection,
         subsetEvidence,
-        runSlots > 1 ? paths : undefined,
+        runSlots > 1 && availableStarts.some((route) => route.exposure.maximumPoints)
+          ? paths
+          : undefined,
       );
       if (quote.knowledge !== "known") {
         const failure = unknown(
@@ -387,9 +383,10 @@ function assessBudget(
       }
       const probability = quote.protection.runnerAccessSuccessProbability;
       const variants = paths.get(quote.protection);
-      if (variants === "probability_overflow")
-        return unknown("cross_run_probability_overflow");
+      if (typeof variants === "string") return unknown(`cross_run_${variants}`);
       if (runSlots > 1 && probability.numerator > 0) {
+        if (prepared.length)
+          crossRunLimits.add("cross_run_preparation_cash_cost_relaxed");
         if (!variants && quote.protection.spentBreakerIds?.length)
           return unknown("cross_run_prepared_breaker_availability_uncertain");
         if (
@@ -436,9 +433,11 @@ function assessBudget(
           attacks.push({
             route,
             consumed: path.consumed,
+            ...(path.pay ? { pay: path.pay } : {}),
             cost:
               price +
-              (relaxedCashCost ||
+              (path.pay ||
+              prepared.length ||
               path.probability.numerator !== path.probability.denominator
                 ? 0
                 : Math.max(0, available - path.remaining)),
@@ -503,9 +502,6 @@ function assessBudget(
       "unseen_hand_and_future_draws_not_simulated",
       "central_repeat_access_uses_inventory_bound",
       ...crossRunLimits,
-      ...(relaxedCashCost
-        ? ["cross_run_pools_and_preparation_cash_cost_relaxed"]
-        : []),
     ],
   };
   ledger?.set(result, rezCosts);
