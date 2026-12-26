@@ -72,12 +72,14 @@ it(
     expect(d.competition!.execution!.followUps).toHaveLength(1);
     expect(d.options[0]).toMatchObject({
       command: "draw_card",
+      category: "not_chosen",
       value: null,
       behind: null,
     });
     expect(d.options[1]!.value).toBeCloseTo(4.8);
     expect(d.options[3]).toMatchObject({
       value: 18.8,
+      category: null,
       selected: true,
       contributions: null,
       deterministic: null,
