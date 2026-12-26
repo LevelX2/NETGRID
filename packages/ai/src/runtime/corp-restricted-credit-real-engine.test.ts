@@ -428,6 +428,94 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     assertReplay(state, apply(structuredClone(state), head));
   });
 
+  it.each([
+    { credits: 5, clicks: 1, debt: 0, active: true, basic: 6 },
+    { credits: 5, clicks: 1, debt: 1, active: true, basic: 5 },
+    { credits: 4, clicks: 2, debt: 0, active: false, basic: 6 },
+    { credits: 4, clicks: 2, debt: 1, active: false, basic: 5 },
+    { credits: 5, clicks: 2, debt: 1, active: false, basic: 6 },
+    { credits: 5, clicks: 2, debt: 2, active: false, basic: 5 },
+  ])("compares setup to the same $clicks clicks at $credits credits and $debt debt", ({
+    credits, clicks, debt, active, basic,
+  }) => {
+    const state = preparedOriginalTerminalReserve(credits, clicks);
+    const contract = contractId(state);
+    if (!active)
+      Object.assign(state.cardInstances[contract]!, { rezzed: false, faceup: false });
+    if (debt)
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    const input = decisionInput(state, ORIGINAL_DECK);
+    let cash = structuredClone(state);
+    let setup = structuredClone(state);
+    for (let i = 0; i < clicks; i++) {
+      cash = apply(cash, getLegalActions(cash, "corp").find((a) => a.type === "gain_credit")!);
+      setup = apply(setup, getLegalActions(setup, "corp").find(
+        (a) => a.type === "advance_card" && a.source === contract,
+      )!);
+    }
+    expect(cash.corp.credits).toBe(basic);
+    assertReplay(state, cash);
+    if (!active)
+      setup = apply(setup, getLegalActions(setup, "corp").find(
+        (a) => a.type === "rez_card" && a.source === contract,
+      )!);
+    setup = apply(setup, getLegalActions(setup, "corp").find((a) => a.type === "end_turn")!);
+    setup = apply(setup, getLegalActions(setup, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    )!);
+    for (let i = 0; i < clicks; i++)
+      setup = apply(setup, getLegalActions(setup, "corp").find(
+        (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+      )!);
+    const target = setup.run!.approachedIceId!;
+    setup = apply(setup, getLegalActions(setup, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === target,
+    )!);
+    expect(setup.cardInstances[target]!.rezzed).toBe(true);
+    assertReplay(state, setup);
+
+    // Only the six credits needed by this ICE count. No preference over
+    // other funding offers follows from beating the basic action.
+    const options = preparationsForOriginal(input);
+    if (basic < 6) {
+      expect(options).toMatchObject([{
+        targetIceInstanceId: target, capacityGain: 6 - credits,
+        remainingGeneralCreditGap: 0,
+      }]);
+      expect(options[0]!.setupRoute?.setupClicks ?? options[0]!.clickCost).toBe(clicks);
+      const missing = structuredClone(input);
+      missing.legalActions = missing.legalActions.filter((a) => a.type !== "gain_credit");
+      expect(preparationsForOriginal(missing)).toEqual([]);
+    } else {
+      expect(options).toEqual([]);
+    }
+    const choosesSetup = credits === 4 && debt === 1;
+    const { action, root, executor } = expectCurrentPlanBinding(input, chooseCorpAction(input),
+      choosesSetup ? { root: "corp.defend_servers", executor: "corp.economy" } : { root: expect.any(String) },
+    );
+    if (choosesSetup) {
+      const context = corpContext(input, buildActionSemanticCandidates(input), undefined, undefined);
+      const needId = `defense-reserve:rd:${target}`;
+      const signal = domain(context).economyNeeds.find((need) => need.needId === needId);
+      expect(signal).toMatchObject({
+        kind: "parent_funding",
+        parentPlanInstanceId: root.instanceId,
+        incrementalDefenseReserve: { serverId: "rd", iceInstanceId: target, targetCredits: 6 },
+        restrictedCreditPreparations: options,
+      });
+      expect(executor.instanceId).toBe(planInstanceIdForProposal({
+        moduleId: "corp.economy", dedupeKey: needId,
+      }));
+      expect(action).toMatchObject({
+        actionId: options[0]!.actionId, source: contract, type: "advance_card",
+      });
+    }
+    assertReplay(state, apply(structuredClone(state), action));
+  });
+
   it("requires a finite useful capacity delta, exact source, and enough remaining clicks", () => {
     const state = preparedOriginalTerminalReserve(3, 2);
     const input = decisionInput(state, ORIGINAL_DECK);

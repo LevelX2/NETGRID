@@ -1,4 +1,4 @@
-import { basicCorpPoolGain } from "./corp-basic-credit-facts";
+import { basicCorpPoolGain, corpBasicCreditOffers } from "./corp-basic-credit-facts";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   AiDecisionInput,
@@ -61,6 +61,33 @@ export function corpRestrictedRezPreparationCandidates(
     input.playerView.run
   )
     return [];
+  const debt = input.playerView.own.corpCreditGainDebt ?? 0;
+  function basicGain(clicks: number): number | undefined {
+    for (const { action, gain } of corpBasicCreditOffers(input)) {
+      if (gain !== 1 || !actionMatchesCurrentDecision(input, action)) continue;
+      const entry = candidates.find((candidate) => candidate.actionId === action.actionId);
+      if (
+        entry?.economyProjection?.reliability === "guaranteed" &&
+        entry.economyProjection.netLiquidCreditGain === gain &&
+        entry.costProfile.costKnownStatus === "known" &&
+        entry.costProfile.additionalCosts.length === 0 &&
+        entry.costProfile.clickCost === 1 &&
+        entry.costProfile.creditCost === 0
+      )
+        return basicCorpPoolGain({ clicks: 1, gain }, clicks, debt);
+    }
+    return undefined;
+  }
+
+  function improvesOverBasic(capacityGain: number, clicks: number) {
+    // One credit per click is an upper bound. Only a current offer can
+    // show that debt lowers it enough to break a nominal tie.
+    if (capacityGain > clicks) return true;
+    if (capacityGain <= 0 || !debt) return false;
+    const gain = basicGain(clicks);
+    return gain !== undefined && capacityGain > gain;
+  }
+
   const existingBankPreparations = currentCorpRestrictedCreditBanks(
     input,
   ).flatMap((bank) => {
@@ -106,32 +133,17 @@ export function corpRestrictedRezPreparationCandidates(
         0,
         target.requiredRezCredits - afterCapacity,
       );
-      const canCloseWithBasicCredits = remainingGeneralCreditGap > 0 && candidates.some((entry) => {
-        const head = input.legalActions.find(
-          (legal) => legal.actionId === entry.actionId,
-        );
-        return (
-          head?.type === "gain_credit" &&
-          actionMatchesCurrentDecision(input, head) &&
-          entry.economyProjection?.reliability === "guaranteed" &&
-          entry.economyProjection.netLiquidCreditGain === 1 &&
-          entry.costProfile.clickCost === 1 &&
-          entry.costProfile.creditCost === 0 &&
-          basicCorpPoolGain(
-            { clicks: entry.costProfile.clickCost, gain: entry.economyProjection.netLiquidCreditGain },
-            input.playerView.own.clicks - clickCost,
-            input.playerView.own.corpCreditGainDebt ?? 0,
-          ) >= remainingGeneralCreditGap
-        );
-      });
+      if (remainingGeneralCreditGap > 0) {
+        const gain = basicGain(input.playerView.own.clicks - clickCost);
+        if (gain === undefined || gain < remainingGeneralCreditGap) return [];
+      }
       // Compare one preparation to the same clicks spent gaining general credits.
       // The remaining finite gap may use the remaining normal clicks. This is
       // conditional capacity, never a bound future invocation or liquid payout.
       if (
         !Number.isSafeInteger(afterCapacity) ||
         !Number.isSafeInteger(capacityGain) ||
-        (remainingGeneralCreditGap > 0 && !canCloseWithBasicCredits) ||
-        capacityGain <= clickCost
+        !improvesOverBasic(capacityGain, clickCost)
       )
         return [];
       return [
@@ -208,7 +220,7 @@ export function corpRestrictedRezPreparationCandidates(
           if (
             !Number.isSafeInteger(afterCapacity) ||
             afterCapacity < target.requiredRezCredits ||
-            capacityGain <= setupRoute.setupClicks
+            !improvesOverBasic(capacityGain, setupRoute.setupClicks)
           )
             return [];
           return [
