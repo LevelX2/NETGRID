@@ -1291,6 +1291,7 @@ describe("semantic chronicle localization", () => {
       translate: translate("de"),
     });
     const aspResultItem = formatChronicleEvent(aspResult, "corp", {
+      cardPresentationsById: { 433: { title: "Asp" } },
       translate: translate("de"),
     });
     const lockClearedItem = formatChronicleEvent(lockCleared, "corp", {
@@ -1304,9 +1305,9 @@ describe("semantic chronicle localization", () => {
     });
     expect(hiddenBidItem.title).not.toMatch(/\b0\b/);
     expect(aspResultItem).toMatchObject({
-      title: "Trace-Stärke 2 gegen Runner-Link 1: Trace erfolgreich.",
+      title: "Trace-Stärke 2 gegen Runner-Link 1: Trace erfolgreich. Asp hat den Run beendet. Für weitere Runs muss der Runner eine Aktion ausgeben und 1 Credit bezahlen.",
       description:
-        "Gebote: Du 2 Credits, Runner 1 Credit. Endstand: Trace 2 gegen Runner-Stärke 1; der Karteneffekt beendet den Run und sperrt weitere Runs bis zur Zahlung von 1 Credit.",
+        "Gebote: Du 2 Credits, Runner 1 Credit. Endstand: Trace 2 gegen Runner-Stärke 1.",
       category: "danger",
       visibility: "public",
     });

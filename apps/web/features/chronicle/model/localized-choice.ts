@@ -128,18 +128,10 @@ export function semanticTraceChoicePresentation(
     }),
     ...(traceValue !== undefined && runnerStrength !== undefined
       ? {
-          description: `${bidDescription} ${translate(
-            runEnded && runLockCreditCost !== undefined
-              ? "trace.resolvedStatusWithRunLock"
-              : runEnded
-                ? "trace.resolvedStatusRunEnded"
-                : "trace.resolvedStatus",
-            {
-              traceValue,
-              runnerStrength,
-              ...(runLockCreditCost !== undefined ? { runLockCreditCost } : {}),
-            },
-          )}`,
+          description: `${bidDescription} ${translate("trace.resolvedStatus", {
+            traceValue,
+            runnerStrength,
+          })}`,
         }
       : { description: bidDescription }),
     chips: [

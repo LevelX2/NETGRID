@@ -1619,12 +1619,12 @@ export function chronicleEventSupplement(
       throw Error("chronicle_trace_resource_trash_missing");
     outcomes.push(t("details.traceResourceLost", { source, target }));
   }
-  if (p.traceStep === "program_trash") {
+  if (p.runnerRunEnded === true || p.fangRunEnded === true || p.traceStep === "program_trash") {
     const source = name(firstDefinitionId(p, ["sourceDefinitionId"]));
     const cost = n("runnerRunLockCreditCost");
     if (!source || cost === undefined || !Number.isSafeInteger(cost) || cost <= 0)
       throw Error("chronicle_trace_run_lock_missing");
-    outcomes.push(t("details.fangLock", { source, cost }));
+    outcomes.push(t("details.traceRunLock", { source, cost }));
     if (p.trashedCardType === "program" && p.trashedCount === 1) {
       const card = name(firstDefinitionId(p, ["trashedCardDefinitionId"]));
       if (!card) throw Error("chronicle_trace_program_missing");

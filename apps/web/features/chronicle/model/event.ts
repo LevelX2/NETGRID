@@ -22,6 +22,10 @@ export function formatChronicleEvent(
   if (
     context.translate ||
     isPaymentSupport(event) ||
+    event.publicPayload.runnerRunEnded === true ||
+    event.publicPayload.fangRunEnded === true ||
+    event.publicPayload.traceStep === "program_trash" ||
+    event.publicPayload.abilityId === "pay_to_remove_run_lock" ||
     event.publicPayload.hiddenZoneAction === "breaker_reaction_declined" ||
     event.publicPayload.hiddenZoneAction === "aardvark_rez_trash_worm" ||
     (event.publicPayload.imminentEventType === "runner_installed_trash" &&

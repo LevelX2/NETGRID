@@ -574,10 +574,11 @@ export function formatSemanticChronicleEvent(
     }
   } else if (
     (actionType === "trigger_ability" || actionType === "gain_credit") &&
-    abilityId === "pay_to_remove_run_lock" &&
-    payload.runnerRunLockCleared === true
+    abilityId === "pay_to_remove_run_lock"
   ) {
-    const paid = numberValue(payload.runnerRunLockCreditCost) ?? 0;
+    const paid = positiveIntegerValue(payload.runnerRunLockCreditCost);
+    if (actor !== "runner" || !paid || payload.runnerRunLockCleared !== true)
+      throw Error("chronicle_trace_run_lock_payment_missing");
     explicitTitle = translate(
       actor === side ? "trace.runLockClearedYou" : "trace.runLockClearedOther",
       { subject, amount: paid },

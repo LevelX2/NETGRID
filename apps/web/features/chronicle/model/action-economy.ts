@@ -22,17 +22,6 @@ export function describeGainCredit(facts: EventFacts, item: EventDraft): void {
     hiddenZoneAction,
     titleForDefinitionId,
   } = facts;
-  if (abilityId === "pay_to_remove_run_lock") {
-    const paid = numberValue(payload.runnerRunLockCreditCost) ?? 0;
-    item.category = "run";
-    item.importance = "important";
-    item.title = phrase(
-      subject,
-      `die Run-Sperre für ${creditText(paid)} entfernt`,
-    );
-    item.chips.push("Run-Sperre weg", `${paid} ${creditLabel(paid)}`);
-    return;
-  }
   if (abilityId === "remove_runner_trace_counter") {
     describeTraceCounterRemoval(facts, item);
     return;

@@ -100,6 +100,8 @@ const TEST_CARD_PRESENTATIONS = {
     title: "Crash Everett, Inventive Fixer",
     type: "resource",
   },
+  453: { title: "Fang 2.0", type: "ice" },
+  537: { title: "Hacker Tracker Central", type: "asset" },
   377: {
     title: "Junkyard BBS",
     type: "resource",
@@ -7302,7 +7304,8 @@ describe("formatChronicleEvent", () => {
         traceSuccessful: true,
         tagsAdded: 0,
         fangRunEnded: true,
-        fangRunLockCreditCost: 2,
+        runnerRunEnded: true,
+        runnerRunLockCreditCost: 2,
         hackerTrackerCountersAdded: 1,
       }),
       "runner",
@@ -7310,7 +7313,8 @@ describe("formatChronicleEvent", () => {
     const lockCleared = formatChronicleEvent(
       makeEvent("trigger_ability", {
         actor: "runner",
-        v1920RunnerRunLockAbility: "pay_to_remove_run_lock",
+        abilityId: "pay_to_remove_run_lock",
+        actionCostClicks: 1,
         runnerRunLockCreditCost: 2,
         runnerRunLockCleared: true,
       }),
@@ -7332,10 +7336,11 @@ describe("formatChronicleEvent", () => {
       { cardTitle: "Arasaka Owns You" },
     );
 
-    expect(trace.description).toContain("Karteneffekt beendet den Run");
-    expect(trace.chips).toContain("HTC +1");
+    expect(trace.title).toContain("Fang 2.0 hat den Run beendet.");
+    expect(trace.title).toContain("eine Aktion ausgeben und 2 Credits bezahlen");
+    expect(trace.title).toContain("Hacker Tracker Central erhält 1 Credit");
     expect(lockCleared.title).toBe(
-      "Du hast die Run-Sperre für 2 Credits entfernt.",
+      "Du: 2 Credits bezahlt und die Run-Sperre entfernt.",
     );
     expect(arasaka.title).toBe(
       "Du hast Arasaka Owns You gespielt und 4 Schaden ersetzt.",

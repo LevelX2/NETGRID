@@ -27,6 +27,7 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  433: { title: "Asp", type: "ice" },
   588: { title: "Simple Agenda", type: "agenda" },
   589: { title: "Simple Barrier ICE", type: "ice" },
   591: { title: "Simple Decoder", type: "program" },
@@ -746,6 +747,7 @@ describe("deriveOpponentActionCues", () => {
           runnerStrength: 1,
           traceSuccessful: true,
           tagsAdded: 0,
+          sourceDefinitionId: 433,
           runnerRunEnded: true,
           runnerRunLockCreditCost: 1,
         }),
@@ -762,8 +764,8 @@ describe("deriveOpponentActionCues", () => {
         "trace.payments":
           "Bids: {corp} {corpBid} credits, {runner} {runnerBid} credits.",
         "trace.successful": "successful",
-        "trace.resolvedStatusWithRunLock":
-          "Final: {traceValue}:{runnerStrength}; run ended; lock {runLockCreditCost}.",
+        "trace.resolvedStatus": "Final: {traceValue}:{runnerStrength}.",
+        "details.traceRunLock": "{source} ended the run. Lock {cost}.",
         "trace.label": "Trace",
         "trace.corpBidChip": "Corp {amount}",
         "trace.runnerBidChip": "Runner {amount}",
@@ -781,9 +783,8 @@ describe("deriveOpponentActionCues", () => {
       presentationKind: "trace_result",
       presentationLabel: "Trace result",
       iconBadge: "2:1",
-      title: "Trace strength 2 against Runner link 1: successful.",
-      description:
-        "Bids: Corp 2 credits, You 1 credits. Final: 2:1; run ended; lock 1.",
+      title: "Trace strength 2 against Runner link 1: successful. Asp ended the run. Lock 1.",
+      description: "Bids: Corp 2 credits, You 1 credits. Final: 2:1.",
     });
   });
 
