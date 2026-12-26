@@ -412,6 +412,11 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       value: actual ?? null,
       behind:
         highest !== null && actual !== undefined ? highest - actual : null,
+      // Selection in a free comparison is independent of price knowledge.
+      // An earlier admission and the applied command have their own receipts.
+      ...(w.observation?.procedure && !c.block
+        ? { category: i === c.selected ? null : ("not_chosen" as const) }
+        : {}),
       selected: i === c.selected,
     };
   });
@@ -429,7 +434,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
           })
           .filter((c) => c.delta !== 0)
       : [];
-  const expanded = competition ? null : explainComparedPaths(c, input, previews);
+  const expanded = competition
+    ? null
+    : explainComparedPaths(c, input, previews);
   const linear =
     input && (!expanded || expanded.fixed) ? inspectLinearEndings(input) : null;
   const original = expanded?.fixed && inspectLinearEndings(expanded.fixed);

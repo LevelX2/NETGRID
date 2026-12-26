@@ -40,7 +40,8 @@ gewählte Alternative. Bei Gleichstand, einer gesperrten Änderung oder
 offener Referenz bleibt die Vorauswahl bestehen. `competition.execution`
 zeigt, wie viele Schritte der ausgewählten bewerteten Folge die Engine
 bestätigt hat. `preview` verweist auf den Eintrag in
-`observation.previews`, `followUps` bewahrt die zugehörigen Quellen und
+`observation.previews` mit demselben nullbasierten Index wie die
+Agendenliste. `followUps` bewahrt die zugehörigen Quellen und
 Orte. Endet die Aufzeichnung nach dem bestätigten Anfang, steht dort
 `prefix`. Bei einem abweichenden nächsten Schritt steht dort `replanned`. Für einen Gleichstand gibt es
 keinen solchen Folgeauftrag. Die ausgeführte Aktion steht immer unter
@@ -111,7 +112,12 @@ Für einen angebotenen Weg verbinden `subject` und `action` die Stufen
 `route` und `admission`. `retained` gilt nur an dieser Stelle. Ein
 zulässiger Weg hat dort keine Ablehnungskategorie. Eine fehlende Prognose
 ist unbekannt, ein freiwilliger Sicherheitspuffer eine Empfehlung.
-Über die Wahl geben erst Plan, Ausführer und Ausführungsbeleg Auskunft.
+Im freien Planvergleich von Oldboy und Maestro trägt eine unterlegene
+Option `decision.options[].category = not_chosen`. Das gilt auch bei
+unbekanntem Ausgang. Die gewählte Option hat dort `null`. Gebundene
+Schritte und frühere Zulassungen erhalten dadurch keine neue Kategorie.
+Über den tatsächlichen Vollzug geben Plan, Ausführer und
+Ausführungsbeleg Auskunft.
 Der [native Vergleich](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
 prüft auch vertauschte verdeckte Ziehkarten.
 
@@ -170,7 +176,27 @@ eigenen Nachweis. Sie erhält keinen weiteren Planvergleich. Ein
 `corpStrategyCapture` ist für die Detailausgabe erforderlich. Einzelne
 Versuchsindizes, Strategieversuche und Projektvarianten laufen getrennt.
 
-Mit `--standard` untersucht derselbe Bericht die reguläre Planwahl.
+## Oldboy und Maestro getrennt beobachten
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 24 --standard
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 24 --maestro
+```
+
+Diese kurzen Entwicklungsproben enden an der Aktionsgrenze. Für eine
+vollständige Probe dient die Startdatei mit Deckprüfsummen und der
+gewünschten Grenze. Die Kontrolle vergleicht **innerhalb** einer Variante.
+Sie prüft die Wirkung der Beobachtung. Die Ergebnisse verschiedener
+Varianten können sich ab der ersten anderen Entscheidung auseinanderentwickeln.
+
+`--maestro` verwendet für beide Läufe die [H-Konfiguration der
+Laufzeit](../../../packages/ai/src/runtime/maestro.ts) einschließlich
+ICE-Vorprüfung und Wertungshorizont. Der Bericht weist Preise, Gründe,
+Gleichstände und Vollzug aus der vorhandenen Abrechnung aus. Die früheren
+Versuche `--plan-competition` und `--ice-destination` vergleichen jeweils
+eine veränderte Variante mit der Referenz. Sie bleiben eigene Aufträge.
+
+Mit `--standard` untersucht derselbe Bericht die reguläre Planwahl von Oldboy.
 In beiden Läufen bleibt der strategische Bewerter aus.
 Nur der zweite aktiviert `corpDecisionDetails`. Ein Bewertungsaufruf
 in der Standardspur bricht die Prüfung ab.

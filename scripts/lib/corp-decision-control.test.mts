@@ -8,6 +8,7 @@ import {
 } from "../../tests/chrysalid-matrix/voicemail/fixture";
 import {
   simulateAiGame,
+  explainCorpDecisions,
   maestroPlanCompetition,
   type CorpStrategyBatch,
 } from "../../packages/ai/src/simulation";
@@ -34,27 +35,61 @@ import {
   compareDecisionControls,
 } from "./corp-decision-control.mts";
 
-function sample(mode: "reference" | "maestro", details: boolean) {
-  const commands: ReturnType<typeof recordCommand>[] = [];
-  const batches: CorpStrategyBatch[] = [];
-  const game = simulateAiGame({
-    ...(mode === "reference"
-      ? { ...developmentStart(), maxActions: 24 }
-      : iceOpening(1, "two_incomes")),
-    ...(mode === "maestro" ? { corpOrderTrial: maestroPlanCompetition } : {}),
-    ...(details ? { corpDecisionDetails: true } : {}),
-    corpStrategyCapture: (b) => batches.push(b),
-    diagnosticAppliedActionCapture: (d) => commands.push(recordCommand(d)),
+import { renderCorpDecisions } from "./corp-decision-markdown.mjs";
+
+const dev = {
+  ...developmentStart(),
+  matchId: "dev01-control-match",
+  maxActions: 24,
+};
+function sample(
+  mode: "reference" | "maestro",
+  start: typeof dev | ReturnType<typeof iceOpening>,
+) {
+  function run(details: boolean) {
+    const commands: ReturnType<typeof recordCommand>[] = [];
+    const batches: CorpStrategyBatch[] = [];
+    const game = simulateAiGame({
+      ...start,
+      ...(mode === "maestro" ? { corpOrderTrial: maestroPlanCompetition } : {}),
+      ...(details ? { corpDecisionDetails: true } : {}),
+      corpStrategyCapture: (b) => batches.push(b),
+      diagnosticAppliedActionCapture: (d) => commands.push(recordCommand(d)),
+    });
+    assert(game.replayOk && !game.errors.length && batches.length === 1);
+    assert.equal(commands.length, game.actions);
+    return {
+      game,
+      batch: batches[0]!,
+      audit: decisionControl(batches[0]!, commands),
+    };
+  }
+  const base = run(false).audit,
+    { batch, game, audit: detailed } = run(true);
+  compareDecisionControls(base, detailed);
+  assert(game.matchId);
+  const markdown = renderCorpDecisions({
+    standard: mode === "reference",
+    ...(mode === "maestro" ? { maestro: maestroPlanCompetition } : {}),
+    start: game.matchId,
+    version: "native",
+    actions: game.actions,
+    windows: explainCorpDecisions(batch),
+    audit: detailed,
+    termination: game.terminationKind,
   });
-  assert(game.replayOk && !game.errors.length && batches.length === 1);
-  assert.equal(commands.length, game.actions);
-  return decisionControl(batches[0]!, commands);
+  assert.doesNotMatch(markdown, /undefined|NaN|#null/);
+  assert.match(markdown, /Angebot · .*Journal · .*Kasse .*Klicks/);
+  assert.match(markdown, /Danach · Aktion/);
+  return { base, detailed, markdown };
 }
 
 test("reference control binds costs and the following command as well as plan, executor, route and step", () => {
-  const base = sample("reference", false),
-    detailed = sample("reference", true);
-  compareDecisionControls(base, detailed);
+  const { base, detailed, markdown } = sample("reference", dev);
+  assert.match(markdown, /Oldboy entscheidet/);
+  assert.match(markdown, /nicht gewählt/);
+  assert.match(markdown, /Agendasuche[\s\S]*Agenda bereits in HQ/);
+  assert.doesNotMatch(markdown, /Maestro H/);
   const window = detailed.windows.find(
     (w) => w.resolution.kind === "plan" && w.next,
   );
@@ -97,9 +132,22 @@ test("reference control binds costs and the following command as well as plan, e
 });
 
 test("Maestro control binds actual ICE and plan continuations", () => {
-  const base = sample("maestro", false),
-    detailed = sample("maestro", true);
-  compareDecisionControls(base, detailed);
+  const { base, detailed, markdown } = sample(
+    "maestro",
+    iceOpening(1, "two_incomes"),
+  );
+  assert.match(markdown, /ICE-Zielwahl bei zwei Klicks/);
+  assert.match(
+    markdown,
+    /Geplantes Ziel · Neues Fort\. Tatsächlicher Einbau dieses ICE · Neues Fort\. Folge bestätigt/,
+  );
+  assert.match(markdown, /Aktion 5 · Einbau · r1/);
+  const central = sample("maestro", iceOpening(3, "two_incomes"));
+  assert.match(
+    central.markdown,
+    /Geplantes Ziel · HQ\. Tatsächlicher Einbau dieses ICE · HQ\. Folge bestätigt/,
+  );
+  assert.match(central.markdown, /Aktion 5 · Einbau · F&E/);
   assert.equal(detailed.iceDestinations?.[0]?.execution, "confirmed");
   assert(detailed.planExecutions?.length);
   for (const key of ["iceDestinations", "planExecutions"] as const) {
@@ -197,4 +245,38 @@ test("a paid jack-out binds the extra price only at resolution", () => {
   assert.equal(receipt.journal.credits, 2);
   assert.equal(receipt.before.credits - receipt.after.credits, 2);
   assertReplay(encounter, after);
+});
+
+test("H keeps original slots and the real switch even when a draw has no price", () => {
+  const { markdown } = sample("maestro", iceOpening(1, true));
+  assert.match(
+    markdown,
+    /Vollständige Bewertung · Wechsel\. Vorauswahl #0 → Auswahl \*\*#2/,
+  );
+  assert.match(
+    markdown,
+    /Teilbewertung · Wechsel\. Vorauswahl #1 → Auswahl \*\*#3/,
+  );
+  assert.match(markdown, /Ohne Wert wegen unbekannter Ziehung · #0/);
+  assert.match(markdown, /\| #0 \| .*nicht gewählt.*Ziehen .*\| – \| – \|/);
+  assert.match(markdown, /\| \*\*#3\*\* .*\| 18,8 \| 0 \|/);
+  assert.match(markdown, /2 von 2 Schritten bestätigt/);
+  assert.doesNotMatch(
+    markdown,
+    /Enthaltung|enthält sich|nach Gleichstandsprüfung/,
+  );
+});
+test("H distinguishes a tie, an open reference and a replanned ICE continuation", () => {
+  const { markdown } = sample("maestro", dev);
+  assert.match(markdown, /gemeinsame Agendareserve von 3 Credits/);
+  assert.match(markdown, /Vorschau #19 · 2 von 2 Schritten bestätigt/);
+  assert.match(markdown, /#2, Vorschau #19 · Grundgeld → Einbau/);
+  assert.match(markdown, /Vollständige Bewertung · Gleichstand/);
+  assert.match(
+    markdown,
+    /Offener Vergleich · Der ursprünglich gewählte Weg ist offen/,
+  );
+  const other = sample("maestro", iceOpening(4, "two_incomes"));
+  assert.match(other.markdown, /ICE-Zielwahl · Neu geplant/);
+  assert.match(other.markdown, /Aktion 5 · Operation/);
 });
