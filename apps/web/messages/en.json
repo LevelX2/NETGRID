@@ -3616,6 +3616,7 @@
       "collapse": "Collapse game chronicle",
       "empty": "No entries yet.",
       "catalogLoading": "Loading card titles for the game chronicle …",
+      "historyConflict": "The game history contains conflicting information. The chronicle cannot be displayed.",
       "catalogLoadFailed": "The game chronicle could not be loaded: card titles are missing.",
       "expandGroup": "Expand {group}",
       "collapseGroup": "Collapse {group}"

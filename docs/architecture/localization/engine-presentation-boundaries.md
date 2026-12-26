@@ -634,6 +634,34 @@ Spielbrett werden die öffentlichen Positionen nur während der offenen Ansicht
 und in der zum Ereignis gehörenden Zustandsversion aufgedeckt. „Gesehen“
 bestätigt die Ansicht lokal.
 
+## Lieferungen der Spielchronik
+
+Für eine Partie und eine Sicht gilt der angenommene Vollstand mit seinen
+angeschlossenen Deltas oder der aktuelle Replay-Ausschnitt. Nach Undo ersetzt
+dieser Verlauf den bisherigen. `chronicleDeliveries` prüft ihn vor der ersten
+Zusammenfassung. Ein gesondertes Anzeigefenster darf aus dem übergebenen
+Zugkontext auswählen. Beide Eingaben gehören zur selben Sicht.
+
+- Die erste Lieferung bestimmt die Reihenfolge. Die öffentliche Identität
+  aus `historyRevision` und `eventId` erlaubt identische Wiederholungen auch
+  später im Fenster. Verschiedene IDs behalten eigene Belege. Ein älterer
+  Anfang mit neuerem Ende bleibt gültig. Eine zusammengefasste Darstellung
+  behält die Identität des Anfangs.
+- Nur bei wiederholter Identität die öffentlichen Fakten einschließlich der
+  geordneten Folgen vergleichen. Die Feldreihenfolge eines JSON-Objekts
+  ist unerheblich. Bei sonst gleicher Lieferung kann das von
+  `visibleEventTail` ergänzte Paar `chronicleTurnNumber` und
+  `chronicleTurnSide` erhalten bleiben. Der Zugkontext entsteht vor der
+  Verdichtung. Ein nachgelieferter Beleg gilt auch rückwärts innerhalb
+  desselben lückenlosen Zuges. Ohne Zugnummer kann `nextTurnSide` die
+  Seite für nachfolgende Handlungen belegen. Das Journal bleibt unverändert.
+- Abweichende Fakten (`conflicting_delivery`), gemischte Historien
+  (`ambiguous_history`) oder eine Auswahl außerhalb des angenommenen
+  Verlaufs (`outside_history`) sperren die Projektion des widersprüchlichen
+  Fensters. Die Diagnose enthält Code und öffentliche Identität. Die
+  Oberfläche zeigt eine übersetzte Fehlermeldung ohne Ereignisinhalt.
+  Lücken allein sind zulässig.
+
 ## Zuggrenze in der Spielchronik
 
 `completeDiscardPhase` veröffentlicht `nextTurnSide` erst beim tatsächlichen

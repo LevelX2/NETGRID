@@ -3616,6 +3616,7 @@
       "collapse": "Spielchronik einklappen",
       "empty": "Noch keine Einträge.",
       "catalogLoading": "Kartentitel für die Spielchronik werden geladen …",
+      "historyConflict": "Der Spielverlauf enthält widersprüchliche Angaben. Die Chronik kann nicht angezeigt werden.",
       "catalogLoadFailed": "Die Spielchronik konnte nicht geladen werden: Kartentitel fehlen.",
       "expandGroup": "{group} ausklappen",
       "collapseGroup": "{group} einklappen"

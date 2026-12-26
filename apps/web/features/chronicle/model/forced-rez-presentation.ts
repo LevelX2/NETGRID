@@ -36,9 +36,6 @@ export function coalesceForcedRezTargetPresentationEvents(
     result.push({
       ...play,
       stateVersionAfter: target.stateVersionAfter,
-      ...(target.historyRevision !== undefined
-        ? { historyRevision: target.historyRevision }
-        : {}),
       publicPayload: {
         ...playPayload,
         targetIcePositionLabel: targetPayload.targetIcePositionLabel,
