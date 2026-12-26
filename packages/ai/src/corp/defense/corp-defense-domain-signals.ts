@@ -1,6 +1,6 @@
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
-import { settleCorpCreditGainDebt, visibleBreakerCoverageQuote } from "@netgrid/engine";
+import { visibleBreakerCoverageQuote } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { readCorpIceInstallFacts } from "./ice-install-facts";
@@ -23,7 +23,7 @@ import type {
   VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
-import { costProfileForAction } from "../../actions/action-cost-timing";
+import { basicCorpPoolGain, exactCorpBasicFunding } from "../../runtime/corp-basic-credit-facts";
 
 import {
   assessBestFundedCorpScoreProtection,
@@ -711,7 +711,7 @@ export function corpCentralRezShortfall(
   after: CorpDefensePaymentBudget,
   claimScope?: Parameters<typeof corpSpendConsumesKnownCentralRezReserve>[4],
 ): CentralRezShortfall | undefined {
-  const { credits, clicks } = input.playerView.own;
+  const { credits } = input.playerView.own;
   // Keep the currently funded portfolio available throughout this step. Check
   // additional, reachable reserve separately using the remaining normal clicks.
   const currentLoss = centralProtectionClaimLost(
@@ -724,48 +724,15 @@ export function corpCentralRezShortfall(
   );
   if (currentLoss || claimScope?.kind === "funded_terminal_score_admission")
     return currentLoss;
-  const basicFunding = input.legalActions.flatMap((action) => {
-    if (
-      action.side !== "corp" ||
-      action.type !== "gain_credit" ||
-      action.source !== "basic_action" ||
-      action.expiresAtStateVersion !== input.playerView.stateVersion ||
-      action.payload?.effectKind !== "gain_credits"
-    )
-      return [];
-    const gain = action.payload.gainCreditsAmount;
-    const costs = costProfileForAction(action);
-    if (
-      typeof gain !== "number" ||
-      !Number.isSafeInteger(gain) ||
-      gain <= 0 ||
-      costs.costKnownStatus !== "known" ||
-      costs.additionalCosts.length !== 0 ||
-      costs.creditCost !== 0 ||
-      typeof costs.clickCost !== "number" ||
-      !Number.isSafeInteger(costs.clickCost) ||
-      costs.clickCost <= 0
-    )
-      return [];
-    return [{ gain, clicks: costs.clickCost }];
-  });
-
-  function fundedCredits(balance: number, remainingClicks: number, debt: number) {
-    const additional = Math.max(
-      0,
-      ...basicFunding.map(
-        (funding) =>
-          Math.floor(Math.max(0, remainingClicks) / funding.clicks) *
-          funding.gain,
-      ),
-    );
-    // A prior payout may already have settled all or part of the debt.
-    return balance + settleCorpCreditGainDebt(additional, debt).poolGain;
-  }
-  const availableBefore = fundedCredits(
-    credits, clicks, input.playerView.own.corpCreditGainDebt ?? 0,
+  const offers = exactCorpBasicFunding(input);
+  const fundedCredits = (budget: Pick<AiDecisionInput["playerView"]["own"], "credits" | "clicks" | "corpCreditGainDebt">) => budget.credits + Math.max(
+    0,
+    ...offers.map((offer) =>
+      basicCorpPoolGain(offer, budget.clicks, budget.corpCreditGainDebt ?? 0),
+    ),
   );
-  const availableAfter = fundedCredits(after.credits, after.clicks, after.corpCreditGainDebt);
+  const availableBefore = fundedCredits(input.playerView.own);
+  const availableAfter = fundedCredits(after);
   if (availableBefore === credits && availableAfter === after.credits)
     return undefined;
   return centralProtectionClaimLost(

@@ -1,4 +1,4 @@
-import { settleCorpCreditGainDebt } from "@netgrid/engine";
+import { basicCorpPoolGain } from "./corp-basic-credit-facts";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   AiDecisionInput,
@@ -106,7 +106,7 @@ export function corpRestrictedRezPreparationCandidates(
         0,
         target.requiredRezCredits - afterCapacity,
       );
-      const basicCreditAvailable = candidates.some((entry) => {
+      const canCloseWithBasicCredits = remainingGeneralCreditGap > 0 && candidates.some((entry) => {
         const head = input.legalActions.find(
           (legal) => legal.actionId === entry.actionId,
         );
@@ -116,7 +116,12 @@ export function corpRestrictedRezPreparationCandidates(
           entry.economyProjection?.reliability === "guaranteed" &&
           entry.economyProjection.netLiquidCreditGain === 1 &&
           entry.costProfile.clickCost === 1 &&
-          entry.costProfile.creditCost === 0
+          entry.costProfile.creditCost === 0 &&
+          basicCorpPoolGain(
+            { clicks: entry.costProfile.clickCost, gain: entry.economyProjection.netLiquidCreditGain },
+            input.playerView.own.clicks - clickCost,
+            input.playerView.own.corpCreditGainDebt ?? 0,
+          ) >= remainingGeneralCreditGap
         );
       });
       // Compare one preparation to the same clicks spent gaining general credits.
@@ -125,13 +130,7 @@ export function corpRestrictedRezPreparationCandidates(
       if (
         !Number.isSafeInteger(afterCapacity) ||
         !Number.isSafeInteger(capacityGain) ||
-        (remainingGeneralCreditGap > 0 &&
-          (!basicCreditAvailable ||
-            remainingGeneralCreditGap >
-              settleCorpCreditGainDebt(
-                input.playerView.own.clicks - clickCost,
-                input.playerView.own.corpCreditGainDebt ?? 0,
-              ).poolGain)) ||
+        (remainingGeneralCreditGap > 0 && !canCloseWithBasicCredits) ||
         capacityGain <= clickCost
       )
         return [];

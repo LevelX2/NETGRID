@@ -1,8 +1,10 @@
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 import { corpZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
+import { decisionDerivedValue } from "../../decision-derived-cache";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import { basicCorpPoolGain, corpBasicCreditOffers } from "../corp-basic-credit-facts";
 import { buildCorpIceDensityProfile } from "./corp-ice-density";
 import { corpScoreDefenseEffectSuitableIceDensity } from "./corp-score-defense-draw-density";
 import type { CorpFundedRemoteAccessRiskNeed } from "../corp-funded-score-protection";
@@ -14,7 +16,6 @@ import {
 } from "@netgrid/cards/planning";
 import {
   minimumCorpIceInstallCredits,
-  settleCorpCreditGainDebt,
   quoteAgendaDefinitionSelfStealCreditCost,
 } from "@netgrid/engine";
 import { assessBestFundedCorpScoreProtection } from "../corp-funded-score-protection";
@@ -425,6 +426,22 @@ export function corpOptionalDrawCapacity(
   };
 }
 
+function firstBasicFunding(input: AiDecisionInput) {
+  return decisionDerivedValue(input, firstBasicFunding, () => {
+    for (const { action, gain } of corpBasicCreditOffers(input)) {
+      const clicks = exactLegalActionClickCost(action);
+      if (
+        clicks !== undefined && clicks > 0 &&
+        action.costs.every((cost) =>
+          Object.entries(cost).every(([key, value]) => key === "clicks" || value === 0),
+        )
+      )
+        return { actionId: action.actionId, gain, clicks };
+    }
+    return undefined;
+  });
+}
+
 export function corpMissingConcreteDefenseDrawNeed(
   input: AiDecisionInput,
   action: LegalAction,
@@ -462,29 +479,10 @@ export function corpMissingConcreteDefenseDrawNeed(
   const server = input.playerView.servers.find(
     (entry) => entry.id === target.serverId,
   )!;
-  const basicFunding = input.legalActions.find(
-    (head) =>
-      head.side === "corp" &&
-      head.type === "gain_credit" &&
-      head.source === "basic_action" &&
-      head.expiresAtStateVersion === input.playerView.stateVersion &&
-      head.payload?.effectKind === "gain_credits" &&
-      positiveSafeInteger(head.payload.gainCreditsAmount) &&
-      exactLegalActionClickCost(head) !== undefined &&
-      exactLegalActionClickCost(head)! > 0 &&
-      head.costs.every((cost) =>
-        Object.entries(cost).every(
-          ([key, value]) => key === "clicks" || value === 0,
-        ),
-      ),
-  );
+  const basicFunding = firstBasicFunding(input);
   const liquidBasicGain = (clicks: number) =>
     basicFunding
-      ? settleCorpCreditGainDebt(
-          Math.floor(Math.max(0, clicks) / exactLegalActionClickCost(basicFunding)!) *
-            (basicFunding.payload!.gainCreditsAmount as number),
-          input.playerView.own.corpCreditGainDebt ?? 0,
-        ).poolGain
+      ? basicCorpPoolGain(basicFunding, clicks, input.playerView.own.corpCreditGainDebt ?? 0)
       : 0;
   if (basicFunding) {
     const creditsAfterBasicFunding = (clicks: number) =>

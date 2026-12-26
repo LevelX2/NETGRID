@@ -1,3 +1,9 @@
+import { withDecisionDerivedCache } from "../../decision-derived-cache";
+import {
+  corpBasicCreditOffers,
+  exactCorpBasicFunding,
+  basicCorpPoolGain,
+} from "../corp-basic-credit-facts";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import {
   apply,
@@ -166,3 +172,43 @@ it.each([
     );
   },
 );
+
+it("shares the current basic funding facts only within one decision and one input", () => {
+  const { input } = fixture(0, 1, 1);
+  const action = input.legalActions.find((a) => a.type === "gain_credit")!;
+  const prior = exactCorpBasicFunding(input);
+  const projected = structuredClone(input);
+  projected.legalActions = [
+    {
+      ...action,
+      actionId: "stale",
+      expiresAtStateVersion: action.expiresAtStateVersion - 1,
+    },
+    { ...action, actionId: "paid", costs: [{ clicks: 1, credits: 1 }] },
+    {
+      ...action,
+      actionId: "slow",
+      costs: [{ clicks: 2 }],
+      payload: { ...action.payload, gainCreditsAmount: 3 },
+    },
+    action,
+  ];
+  withDecisionDerivedCache(() => {
+    const current = exactCorpBasicFunding(input);
+    expect(current).not.toBe(prior);
+    expect(current).toEqual([{ gain: 1, clicks: 1 }]);
+    expect(exactCorpBasicFunding(input)).toBe(current);
+    expect(
+      corpBasicCreditOffers(projected).map((x) => x.action.actionId),
+    ).toEqual(["paid", "slow", action.actionId]);
+    const offers = exactCorpBasicFunding(projected);
+    expect(offers).toEqual([
+      { gain: 3, clicks: 2 },
+      { gain: 1, clicks: 1 },
+    ]);
+    expect(basicCorpPoolGain(offers[0]!, 5, 1)).toBe(5);
+    expect(basicCorpPoolGain(offers[0]!, 1, 0)).toBe(0);
+    expect(basicCorpPoolGain(offers[1]!, 3, 1)).toBe(2);
+    expect(basicCorpPoolGain(offers[1]!, 3, 0)).toBe(3);
+  });
+});
