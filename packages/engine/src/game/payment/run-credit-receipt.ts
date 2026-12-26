@@ -1,5 +1,6 @@
 import type {
   LegalAction,
+  RunState,
   PublicEventPayload,
   PublicRunCreditPayment,
 } from "@netgrid/shared";
@@ -7,7 +8,13 @@ import type {
 // Only an execution result. It cannot change an offer, a payment option or
 // the scalar parameters that identify a legal action.
 export type RunPaymentAction = LegalAction &
-  Pick<PublicEventPayload, "runCreditPayments">;
+  Pick<PublicEventPayload, "runCreditPayments"> & {
+    /** Created before any encounter, access or immediate run cleanup. */
+    activatedRunStart?: Pick<
+      RunState,
+      "runId" | "attackedServerId" | "accessServerOverride"
+    >;
+  };
 
 export function recordRunCreditPayment(
   action: RunPaymentAction,

@@ -143,6 +143,21 @@ function check(
           expect(normalize(cue.title)).toContain(lossLine);
         }
       }
+      if (final.publicPayload.protectedRunEncounterStrengthIncrease !== undefined) {
+        expect(pending?.publicPayload.sourceTrashed).toBeUndefined();
+        expect(pending?.publicPayload.resolvedEffects?.some(e => e.kind === "start_run")).not.toBe(true);
+        const source = cardPresentationsById[1279]!.title;
+        const trash = normalize(translate("details.runActivationTrashed")).replace(/\.$/u, "");
+        const start = normalize(translate("details.activatedRunStarted", {
+          server: translate("server.rd"),
+        })).replace(/\.$/u, "");
+        expect(item.split(source), item).toHaveLength(2);
+        expect(item.split(trash), item).toHaveLength(2);
+        expect(item.split(start), item).toHaveLength(2);
+        expect(item.indexOf(payment)).toBeLessThan(item.indexOf(trash));
+        expect(item.indexOf(trash)).toBeLessThan(item.indexOf(start));
+        expect(item.indexOf(start)).toBeLessThan(item.indexOf(lossLine!));
+      }
       if (final.publicPayload.runStartStrengthDecision === "offered") {
         const offer = cardPresentationsById[699]!.title;
         expect(item).toContain(offer);

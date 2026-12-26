@@ -1,3 +1,4 @@
+import { activatedRun } from "./activated-run";
 import { runStartLoss } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { endTurnSourceTrash } from "./leave-play-payment";
@@ -91,6 +92,7 @@ export function formatChronicleEffectItems(
   const endTurnTrashId = endTurnSourceTrash(payload)?.effectId;
   const supportId = paymentSupport(event, side)?.effectId;
   const runLossId = runStartLoss(event)?.effectId;
+  const activation = activatedRun(event);
   const displayedEffects = effects.filter(
     (effect) =>
       effect.effectId !== endTurnTrashId &&
@@ -135,6 +137,8 @@ export function formatChronicleEffectItems(
         effect.subroutineIndex === payload.subroutineIndex
       ) &&
       !shouldMergeCardResolverEffect(event, effect) &&
+      effect.effectId !== activation?.effectId &&
+      effect.effectId !== activation?.roll?.effectId &&
       effect.effectId !== runLossId &&
       effect.effectId !== supportId,
   );

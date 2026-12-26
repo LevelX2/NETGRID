@@ -1,3 +1,4 @@
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import { bindPublicEventCards } from "./public-card-bindings";
 import { concealedReferenceProjection } from "../view/concealed-references";
 import { SUCCESSFUL_RUN_TAG_TOLL } from "../run/successful-run-tag-toll";
@@ -101,7 +102,7 @@ export function buildEventWithHost(
   stateHashAfter: StateHash,
   previousState: GameState,
   state: GameState,
-  legalAction: LegalAction,
+  legalAction: RunPaymentAction,
   playerAction: PlayerAction,
 ): GameEvent {
   const actor = legalAction.side;
@@ -264,10 +265,11 @@ export function buildEventWithHost(
     state.lastSuccessfulRunId !== previousState.lastSuccessfulRunId
   )
     actionContext.runBecameSuccessful = true;
-  const startedRun =
-    state.run && state.run.runId !== previousState.run?.runId
+  // A signed activation can already have finished (e.g. empty Archives).
+  const startedRun = legalAction.activatedRunStart ??
+    (state.run && state.run.runId !== previousState.run?.runId
       ? state.run
-      : undefined;
+      : undefined);
   if (startedRun) {
     actionContext.serverId = startedRun.attackedServerId;
     actionContext.abilityFamily = "run-access";
@@ -280,6 +282,18 @@ export function buildEventWithHost(
         visibility: "public",
         side: "runner",
         runId: startedRun.runId,
+        ...(legalAction.type === "activated_card_ability" &&
+        legalAction.runEncounterProjectionQuote &&
+        typeof legalAction.payload?.runActivationCreditsPaid === "number"
+          ? {
+              sourceDefinitionId: legalAction.runEncounterProjectionQuote.sourceDefinitionId,
+              paidCredits: legalAction.payload.runActivationCreditsPaid,
+              ...(state.run?.runId !== startedRun.runId ? { endedRun: true } : {}),
+              ...(legalAction.payload.sourceTrashed === true
+                ? { sourceTrashed: true }
+                : {}),
+            }
+          : {}),
         serverId: startedRun.attackedServerId,
         accessServerId:
           startedRun.accessServerOverride ?? startedRun.attackedServerId,

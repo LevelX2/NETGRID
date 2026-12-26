@@ -428,6 +428,8 @@ export function payActivatedCardImplementationCosts(
     deps.spendClick(state, side);
   }
   if (creditCost > 0) deps.spendCredits(state, side, creditCost);
+  if (legalAction.runEncounterProjectionQuote)
+    publicPayload.runActivationCreditsPaid = creditCost;
   if (hasMaintenanceSourceCostForActivatedAbility(ability)) {
     payMaintenanceEntryCost(state, cardId);
     publicPayload.cardImplementationMaintenanceSourceCost = true;

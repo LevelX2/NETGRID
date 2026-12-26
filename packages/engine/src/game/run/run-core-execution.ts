@@ -1,3 +1,4 @@
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import { openRunnerRunCounterBypassAllocation } from "./runner-run-counter-bypass";
 import { beginRunStartRootSupport } from "../install/corp-sysop-root-support";
 import { rollRunnerCyberPsychosis } from "../turn/runner-cyber-psychosis";
@@ -139,7 +140,7 @@ export function startRun(
   pendingSuccessBonusCredits?: number,
   accessCount = 1,
   options?: StartRunOptions,
-  legalAction?: LegalAction,
+  legalAction?: RunPaymentAction,
 ): void {
   assertRequiredHostGroups(host);
   const { state } = host;
@@ -422,6 +423,15 @@ export function startRun(
     ...(pendingSuccessBonusCredits ? { pendingSuccessBonusCredits } : {}),
   };
   if (legalAction) {
+    if (
+      legalAction.type === "activated_card_ability" &&
+      legalAction.runEncounterProjectionQuote
+    )
+      legalAction.activatedRunStart = {
+        runId: state.run.runId,
+        attackedServerId: server.id,
+        accessServerOverride: accessServerId,
+      };
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       serverId: server.id,

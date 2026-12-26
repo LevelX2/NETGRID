@@ -1,0 +1,341 @@
+import { addRunnerHandCard } from "../../../../tests/cards/electronic-interference/fixture";
+import {
+  installRunnerHardwareForTest,
+  keepOnlyCorpArchivesCards,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { rollDeterministicDie } from "../../../../packages/engine/src/game/state/draw-random";
+import { RandomPurposeCode } from "../../../../packages/shared/src/index";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { getPlayerView, replayEvents, hashState } from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { createTranslator } from "use-intl/core";
+import { expect, it } from "vitest";
+import { removeFromAllZones } from "../../../../packages/engine/src/game/state/zone-mutation";
+import {
+  addCorpCardToHqForTest,
+  addRezzedCorpRootForTest,
+} from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { apply } from "../../../../tests/maintenance-window/front-money/fixture";
+import {
+  arasakaFixture,
+  arasakaRun,
+} from "../../../../tests/cards/arasaka-license/fixture";
+import {
+  trodesFixture,
+  protectedRunOffer,
+} from "../../../../tests/cards/skin-inductance-trodes/fixture";
+import { deriveOpponentActionCues } from "../../app/action-cues";
+import type { GameState, PublicGameEvent } from "@netgrid/shared";
+import { projectEngineEventToPublicEvent } from "../../../server/src/event-projection";
+import { spectatorEvent } from "../../../server/src/spectator-view";
+import { accessibleCreditText } from "../../test-utils/markup";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { ChroniclePanel } from "./ChroniclePanel";
+import {
+  formatChronicleEvent,
+  formatChronicleEffectItems,
+  type ChronicleTranslate,
+} from "./chronicle";
+import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
+
+const messages = { de, en, fr };
+const cards = listPublicCardViews();
+const normalize = (text: string) =>
+  text.replace(/\s+/gu, " ").replace(/\s+:/gu, ":").trim();
+
+it.each([
+  ["hardware", 0],
+  ["reduction", 0],
+  ["wall", 0],
+  ["code_gate", 0],
+  ["hardware", 1],
+  ["reduction", 1],
+  ["hardware", 3],
+  ["reduction", 3],
+  ["archives", 0],
+  ["empty", 0],
+] as const)(
+  "binds the actual %s start to the attacked fort (Cyber-Psychosis roll %i, zero if absent)",
+  (mode, die) => {
+    const hardware = mode === "hardware";
+    const fixture = hardware ? trodesFixture() : arasakaFixture();
+    const { source } = fixture;
+    const before = "installed" in fixture ? fixture.installed : fixture.state;
+    if (die) {
+      before.runnerCyberPsychosis = { sourceDefinitionId: 1308, markers: 1 };
+      const purpose = [
+        RandomPurposeCode.CyberPsychosisRunDie,
+        1308,
+        before.stateVersion + 1,
+      ] as const;
+      for (let n = 0; n < 80; n++) {
+        before.seed = "activated-run-" + n;
+        if (rollDeterministicDie(structuredClone(before), purpose) === die)
+          break;
+      }
+    }
+    const archive = mode === "archives" || mode === "empty";
+    if (mode === "empty") {
+      keepOnlyCorpArchivesCards(before, []);
+      addRunnerHandCard(before, "immediate-injector", 1277);
+      installRunnerHardwareForTest(before, 1277);
+    }
+    const declared = archive ? "archives" : "rd";
+    const fort = die === 1 ? "hq" : declared;
+    const taxed = mode === "wall" || die === 3;
+    if (taxed) addRezzedCorpRootForTest(before, 544, "hq", "run-tax");
+    const scored = mode === "code_gate";
+    if (scored) {
+      before.runner.tags = 1;
+      const id = addCorpCardToHqForTest(before, 1106, "run-toll");
+      removeFromAllZones(before, id);
+      before.corp.scoreArea.push(id);
+      Object.assign(before.cardInstances[id]!, {
+        faceup: true,
+        zone: { side: "corp", zone: "scoreArea" },
+      });
+    }
+    const offer = hardware
+      ? protectedRunOffer(before, source)
+      : arasakaRun(
+          before,
+          source,
+          mode === "reduction" || archive ? undefined : mode,
+          declared,
+        );
+    const after = apply(before, offer!);
+    const paid = hardware ? 0 : 2;
+    const clicks = mode === "wall" || mode === "code_gate" ? 2 : 1;
+    expect(after.runner.credits).toBe(
+      before.runner.credits - paid - Number(taxed),
+    );
+    expect(after.runner.clicks).toBe(before.runner.clicks - clicks);
+    expect(after.runner.heap.includes(source)).toBe(hardware);
+    if (die === 3 || archive) expect(after.run).toBeUndefined();
+    else expect(after.run?.attackedServerId).toBe(fort);
+
+    expect(
+      after.randomDrawRecords
+        .slice(before.randomDrawRecords.length)
+        .filter((r) => r.purpose[0] === RandomPurposeCode.CyberPsychosisRunDie),
+    ).toHaveLength(die ? 1 : 0);
+    const steps = after.eventLog.slice(before.eventLog.length);
+    const replay = replayEvents(before, steps);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(after));
+    for (const side of ["corp", "runner", "observer"] as const) {
+      const read = (state: GameState) =>
+        side === "observer"
+          ? state.eventLog
+              .slice(-steps.length)
+              .map((e) => spectatorEvent(projectEngineEventToPublicEvent(e)))
+          : getPlayerView(state, side).publicEvents.slice(-steps.length);
+      const events = read(after);
+      expect(read(replay.state)).toEqual(events);
+      const final = events.at(-1)!;
+      const p = final.publicPayload;
+      if (die) {
+        const rolls = p.resolvedEffects!.filter(
+          (e) => e.reason === "cyber_psychosis_run_die",
+        );
+        expect(rolls).toHaveLength(1);
+        expect(rolls[0]).toMatchObject({
+          dieRoll: die,
+          runId: before.stateVersion + 1,
+          serverId: "rd",
+          attackedServerId: fort,
+        });
+      }
+      const start = p.resolvedEffects!.find((e) => e.kind === "start_run")!;
+      expect(p.actionCostClicks).toBe(clicks);
+      if (mode === "empty")
+        expect(p).toMatchObject({
+          runStartAdvanceGrantedCredits: 3,
+          runStartAdvanceRepaymentDue: 3,
+          runRepaymentCreditsPaid: 3,
+          runRepaymentCreditsDue: 3,
+          runRepaymentCreditsShortfall: 0,
+        });
+      expect(start).toMatchObject({
+        paidCredits: paid,
+        sourceDefinitionId: hardware ? 1279 : 1281,
+        serverId: fort,
+        accessServerId: fort,
+        runId: before.stateVersion + 1,
+      });
+      expect(start.endedRun === true).toBe(die === 3 || archive);
+      expect(p.runBecameSuccessful === true).toBe(archive || die === 1);
+      expect(start.sourceTrashed === true).toBe(hardware);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const translate = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError(e) {
+            throw e;
+          },
+        }) as unknown as ChronicleTranslate;
+        const ids = events.flatMap(publicChronicleCardDefinitionIds);
+        const cardPresentationsById = Object.fromEntries(
+          cards
+            .filter((c) => ids.includes(c.cardDefinitionId))
+            .map((c) => [
+              c.cardDefinitionId,
+              { title: c.localizations?.[locale]?.title ?? c.title },
+            ]),
+        );
+        const ctx = { cardPresentationsById, translate };
+        const title = (e: PublicGameEvent) =>
+          normalize(formatChronicleEvent(e, side, ctx).title);
+        const item = title(final);
+        if (side === "corp") {
+          const incomplete = structuredClone(final);
+          delete incomplete.publicPayload.resolvedEffects!.find(
+            (e) => e.kind === "start_run",
+          )!.paidCredits;
+          expect(() => title(incomplete)).toThrow(
+            "chronicle_activated_run_unbound",
+          );
+        }
+
+        const name = cardPresentationsById[hardware ? 1279 : 1281]!.title;
+        function phrase(
+          key: string,
+          values: Record<string, string | number> = {},
+        ) {
+          return normalize(translate("details." + key, values)).replace(
+            /\.$/u,
+            "",
+          );
+        }
+        const cost = hardware
+          ? phrase("runActivationTrashed")
+          : phrase("runActivationPaid", { amount: 2 });
+        const run = phrase(
+          die === 1 ? "activatedRunDeclared" : "activatedRunStarted",
+          {
+            server: translate("server." + declared),
+          },
+        );
+        const effect = hardware
+          ? phrase("protectedRun", { strength: 2 })
+          : mode === "reduction" || archive
+            ? phrase("licenseRunReduce", { strength: 1 })
+            : phrase("licenseRunBaseZero", {
+                ice: phrase(
+                  mode === "wall" ? "licenseWalls" : "licenseCodeGates",
+                ),
+              });
+        const parts = [
+          name,
+          ...(taxed ? [cardPresentationsById[544]!.title] : []),
+          cost,
+          run,
+          ...(die
+            ? [
+                phrase(
+                  die === 3
+                    ? "cyberPsychosisJackOut"
+                    : "cyberPsychosisRedirect",
+                  {
+                    source: cardPresentationsById[1308]!.title,
+                    die,
+                    fort: translate("server." + fort),
+                  },
+                ),
+              ]
+            : []),
+          ...(die === 3 ? [] : [effect]),
+          ...(mode === "empty"
+            ? [
+                phrase("runCreditAdvance", {
+                  source: cardPresentationsById[1277]!.title,
+                  runNumber: 1,
+                  granted: 3,
+                  due: 3,
+                }),
+                phrase("runCreditRepayment", {
+                  source: cardPresentationsById[1277]!.title,
+                  due: 3,
+                  paid: 3,
+                }),
+              ]
+            : []),
+          ...(archive ? [phrase("activatedRunCompleted")] : []),
+          ...(scored ? [cardPresentationsById[1106]!.title] : []),
+        ];
+        const verify = (text: string) => {
+          let previous = -1;
+          for (const token of parts) {
+            expect(text.split(token), text).toHaveLength(2);
+            expect(text.indexOf(token), text).toBeGreaterThan(previous);
+            previous = text.indexOf(token);
+          }
+        };
+        verify(item);
+        if (die === 3) expect(item).not.toContain(effect);
+        expect(
+          formatChronicleEffectItems(
+            final,
+            side,
+            cardPresentationsById,
+            translate,
+          ),
+        ).toEqual([]);
+        if (locale === "de")
+          verify(
+            normalize(
+              formatChronicleEvent(final, side, { cardPresentationsById })
+                .title,
+            ),
+          );
+        if (side !== "observer") {
+          const cue = deriveOpponentActionCues({
+            viewerSide: side,
+            playerView: getPlayerView(after, side),
+            events: [final],
+            includeOwnActions: true,
+            translate,
+            contextByEventId: { [final.eventId]: ctx },
+          })[0]!;
+          verify(normalize(cue.title));
+          expect(cue.sound).toBe(
+            die === 3 ? "run_stopped" : archive ? "run_success" : "run_start",
+          );
+        }
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const text = normalize(
+            accessibleCreditText(
+              renderToStaticMarkup(
+                <IntlProvider
+                  locale={locale}
+                  messages={messages[locale]}
+                  timeZone="UTC"
+                  onError={(e) => {
+                    throw e;
+                  }}
+                >
+                  <ChroniclePanel
+                    events={events}
+                    cardPresentationsById={cardPresentationsById}
+                    side={side}
+                    cardDetailsById={{}}
+                    displayMode="text-card"
+                    detailMode={detailMode}
+                    cardLanguage={locale}
+                    onFocusCard={() => {}}
+                  />
+                </IntlProvider>,
+              ),
+            ),
+          );
+
+          verify(text);
+        }
+      }
+    }
+  },
+);

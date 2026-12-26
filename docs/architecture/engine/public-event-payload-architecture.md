@@ -340,6 +340,23 @@ bezahlten Start. Dafür müssen die Fenster-ID und der lückenlose Verlauf
 über die Bankaktionen im sichtbaren Ausschnitt zusammenpassen. Die
 Aktivierung selbst und die Bankaktionen bleiben erhalten.
 
+### Aktivierter Run mit geänderter ICE-Stärke
+
+Bei einem aktivierten Run mit gebundener Begegnungsstärke nennt der
+öffentliche `start_run`-Effekt zusätzlich `sourceDefinitionId`, die tatsächlich
+für die Aktivierung eingesetzten Poolcredits in `paidCredits` (auch null)
+und gegebenenfalls `sourceTrashed`. Der reguläre Aufpreis für den Run
+bleibt ein eigener Beleg in `runCreditPayments`. Bei offener Finanzierung
+ist noch keine Aktivierung bezahlt. Nach dem Einzug verbindet die Chronik
+die Kosten, das angegriffene Fort, die gewählte Stärkeänderung und ein
+eventuelles Folgeangebot in dieser Reihenfolge. Nur der gebundene
+Starteffekt wird über seine `effectId` im Haupteintrag aufgeführt.
+Die Runerzeugung hält Run-ID und Ziel auch dann fest, wenn der Run noch
+in derselben Aktion endet. Dann trägt der Effekt `endedRun`. Bei
+`runBecameSuccessful` zeigt die Chronik den erfolgreichen Abschluss.
+Eine Umleitung oder ein Sofortabbruch durch einen Wurf wird über dieselbe
+Run-ID zugeordnet. Die Ansage und das tatsächliche Ziel sind getrennt.
+
 ### Verlust bei Runbeginn
 
 Bei einem Verlust durch Tags bezeichnen `runStartLossSourceDefinitionIds`

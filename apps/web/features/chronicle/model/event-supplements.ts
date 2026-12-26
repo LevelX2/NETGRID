@@ -8,6 +8,7 @@ import {
   pumpDebtText,
   pumpPayment,
 } from "./breaker-payment";
+import { activatedRun, activatedRunEnd, activatedRunOutcomes } from "./activated-run";
 import { runCreditPaymentText, runStartLoss, runStartLossText } from "./run-credit-payment";
 import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment, runnerReservePaymentText } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
@@ -89,6 +90,14 @@ export function chronicleEventSupplement(
   const outcomes: string[] = trashProtectionOutcomes(p, context);
   const activationIncome: string[] = [];
   const runStartOutcomes = runCreditPaymentText(event, name, t);
+  const activation = activatedRun(event);
+  const activatedSource = activation && name(activation.source);
+  if (activation) {
+    if (!activatedSource) throw Error("chronicle_activated_run_source_missing");
+    runStartOutcomes.push(
+      ...activatedRunOutcomes(activation, t, context.cardPresentationsById),
+    );
+  }
   const loss = runStartLoss(event);
   if (loss && !loss.afterAdvance)
     runStartOutcomes.push(runStartLossText(loss, name, t));
@@ -164,7 +173,7 @@ export function chronicleEventSupplement(
   const accessedIceOutcomes = chronicleAccessedIceInstallation(p, context);
   const sacrificeRunOutcomes = chronicleResourceSacrificeRemoteRun(p, context);
   outcomes.push(...discardOutcomes, ...accessedIceOutcomes, ...sacrificeRunOutcomes);
-  let hasCompactOutcomes = discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
+  let hasCompactOutcomes = !!activation || discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
   if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
     const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
       sourceDefinitionId: number;
@@ -718,29 +727,6 @@ export function chronicleEventSupplement(
       hasCompactOutcomes = true;
     }
   }
-  const licenseRunSource = name(
-    firstDefinitionId(p, ["licenseRunSourceDefinitionId"]),
-  );
-  const licenseRunSubtype = s("licenseRunIceBaseStrengthZeroSubtype");
-  if (
-    licenseRunSource &&
-    (licenseRunSubtype === "code_gate" || licenseRunSubtype === "wall")
-  ) {
-    outcomes.push(
-      t("details.licenseRunBaseZero", {
-        source: licenseRunSource,
-        ice: t(
-          licenseRunSubtype === "code_gate"
-            ? "details.licenseCodeGates"
-            : "details.licenseWalls",
-        ),
-      }),
-    );
-    hasCompactOutcomes = true;
-  } else if (licenseRunSource && n("licenseRunIceStrengthDelta") === -1) {
-    outcomes.push(t("details.licenseRunReduce", { source: licenseRunSource }));
-    hasCompactOutcomes = true;
-  }
   const heapSource = name(
     firstDefinitionId(p, ["runnerHeapTopPlayGrantDefinitionId"]),
   );
@@ -851,19 +837,9 @@ export function chronicleEventSupplement(
   const protectedRunSource = firstDefinitionId(p, [
     "protectedRunSourceDefinitionId",
   ]);
-  const protectedRunStrength = n("protectedRunEncounterStrengthIncrease");
   const protectedRunTitle = name(protectedRunSource);
   const ignoredSubroutines = n("protectedRunIgnoredApSubroutines");
   const ignoredRunDamage = n("ignoredRunDamage");
-  if (protectedRunTitle && protectedRunStrength) {
-    outcomes.push(
-      t("details.protectedRun", {
-        source: protectedRunTitle,
-        strength: protectedRunStrength,
-      }),
-    );
-    hasCompactOutcomes = true;
-  }
   if (protectedRunTitle && ignoredSubroutines) {
     outcomes.push(
       t("details.protectedRunIgnoredAp", {
@@ -1428,6 +1404,7 @@ export function chronicleEventSupplement(
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
   if (
     boolean(p, "sourceTrashed") === true &&
+    !activation?.trashed &&
     !endTurnSourceTrash(p) &&
     !isPaymentSupport(event) &&
     !presentation.reportedTraceTrash &&
@@ -1682,6 +1659,8 @@ export function chronicleEventSupplement(
       paid: known(n("actionDebtPaid")),
       before: n("corpActionDebtTotalBefore")!,
     });
+  const completed = activation && activatedRunEnd(activation, t);
+  if (completed) outcomes.push(completed);
   if (!lines.length && !outcomes.length) return item;
   return {
     ...item,
@@ -1689,7 +1668,7 @@ export function chronicleEventSupplement(
       presentation.replaceGenericTitle && hasCompactOutcomes
         ? t("details.abilityWithOutcomes", {
             subject: presentation.actorSubject,
-            source,
+            source: activatedSource ?? source,
             outcomes: outcomes
               .map((outcome) => outcome.replace(/\.$/u, ""))
               .join(" · "),

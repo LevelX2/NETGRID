@@ -912,6 +912,11 @@ export function actionSoundForActionType(
     );
     if (actionType === "jack_out") return "jack_out";
     if (
+      payload.runBecameSuccessful === true &&
+      effects.some((e) => e.kind === "start_run" && e.endedRun === true)
+    )
+      return "run_success";
+    if (
       payload.runSuccessful === true ||
       payload.successfulRunFinalizedAfterIntervention === true ||
       (payload.runSuccessful !== false &&
