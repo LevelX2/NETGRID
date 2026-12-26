@@ -19,12 +19,20 @@ Das gilt auch gegenüber der Kontrolle vor Phase 2. Die [private Diagnose](corp-
 trennt die ursprüngliche Prüfung, eine spätere Zulassung über einen
 anderen Weg, den ausgewählten Auftrag und den bestätigten Einbau.
 
-**A4 ist begonnen.** Die gemeinsame Korrektur der Finanzierung und der
-Verteidigung ändert einzelne gezielt nachgestellte Züge. Auf `c266d1644f`
-blieben bei der Wiederholung der acht Ausführungen alle Befehle und
-196 vollständige Diagnosefenster gegenüber `b501428abc` gleich.
-Die KI-Auskunft behandelt einen weiteren Zahlungsanteil nun als
-ungebunden. Die Planung einer gemischten Zahlung bleibt unter A8 offen.
+**A4 ist teilweise umgesetzt.** Der [private Bericht](corp-decision-diagnostics.md)
+erklärt geprüfte Investitionen, eigenständige Soforteinnahmen und die
+Wahl eines Wertungsforts. Auf `c21d7cfe91` stimmen die 830 verglichenen
+Befehle und die Planbindungen aller 196 Hauptentscheidungen nach erneuter
+Ausführung mit dem Stand vor Phase 2 überein. Alle acht Replays bestätigen
+den jeweiligen Verlauf. Die gezielten Gegenfälle zur Finanzierung und
+Verteidigung ändern einzelne Züge beider Verfahren. Die Auswahlregeln
+und Gewichte bleiben erhalten.
+
+**Nächster Schritt** ist [A4](#a4--investition-und-fortausbau) für
+Geldquellen, die kein Angebot erreichen, und Fortaufträge ohne belegten
+Ausbauschritt. Danach folgt A5. Die gemischte Zahlung gehört zu A8.
+Die [Pflichtzahlung am Zugende](#paket-2--gemeinsame-berechnungen-und-ausführung)
+bleibt ein separater Regelfehler der Engine.
 
 Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
 ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
@@ -35,7 +43,7 @@ erforderlich.
 
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
-| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2/A3 abgeschlossen, A4 begonnen, A5 offen |
+| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2/A3 abgeschlossen, A4 teilweise umgesetzt, A5 offen |
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 mit Einzelfällen zu Frage 4 und 5, B2 offen |
 | [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
 | [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
@@ -127,10 +135,16 @@ Verteidigung legt weiterhin fest, welche Wege sie anbietet und wie
 dringlich sie sind. Die frühe Zentrumsprüfung und die Prüfung nach
 der Abstimmung mit der Wertung bleiben getrennt.
 
+Die [angebotenen Einbauorte](../../../packages/ai/src/runtime/visible-agenda-facts.ts)
+werden für alle Forts derselben Entscheidung einmal ermittelt. Die Abfrage
+braucht nur die bekannte eigene Agenda und den legalen Einbaubefehl.
+Die Wertung benötigt zusätzlich die Kartendefinition. Auch bei gleicher
+Zustandsversion erhalten unterschiedliche Projektionen eigene Ergebnisse.
+
 Beim wirtschaftlichen Aufbau liefern [Einbaupreis und Ort](../../../packages/ai/src/corp/economy/economy-installation-facts.ts)
 und [Auszahlungsbedingungen](../../../packages/ai/src/corp/economy/campaign-income-facts.ts)
 die Angaben für die Ertragsprüfung. Die Verteidigung benennt den ersten
-[ungedeckten Schutzanspruch](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts#L708).
+[ungedeckten Schutzanspruch](../../../packages/ai/src/corp/defense/corp-defense-domain-signals.ts#L710).
 [Grundgeld nach Pfändung](../../../packages/ai/src/runtime/corp-basic-credit-facts.ts),
 [gespeicherte Marken](../../../packages/ai/src/runtime/corp-restricted-credit-reserve.ts)
 und [auf Karten liegende Credits](../../../packages/ai/src/actions/corp-ice-rez-pools.ts)
@@ -178,7 +192,7 @@ bleibt Sache der Engine.
 ### A0 · Handplanung und Beobachtung beider Varianten
 
 Die private [Entscheidungsdiagnose](corp-decision-diagnostics.md) nutzt den
-[vorhandenen Meldeweg](../../../packages/ai/src/plans/corp-decision-observation.ts#L15).
+[vorhandenen Meldeweg](../../../packages/ai/src/plans/corp-decision-observation.ts#L235).
 Die [Gegenprobe](../../../packages/ai/src/simulation/corp-agenda-search-counterfactual.native.test.ts)
 zeigt, wann eine derzeit nicht wertbare Agenda in HQ die Suche nach einer
 anderen verhindert. Im Vergleich bleibt der Zustand gleich. Nur die
@@ -193,7 +207,7 @@ Die offene Folge bleibt sichtbar. Keine Diagnose fließt in die Wahl ein.
 
 **Technische Umsetzung.** Im [Simulator](../../../packages/ai/src/simulation/ai-game-simulator.ts#L329)
 aktiviert `corpDecisionDetails` die private Aufzeichnung unabhängig von
-der Wahl des Verfahrens. Der [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts#L419)
+der Wahl des Verfahrens. Der [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts#L407)
 erfasst die tatsächliche Entscheidung. Die Beobachtung löst keine zweite
 Bewertung aus.
 
@@ -228,7 +242,7 @@ Gemeinsame Bestände und einmalige Mittel über mehrere Runs nur einmal zählen.
 Die reale Ausführung belegt den möglichen Verlauf, keine Eintrittswahrscheinlichkeit.
 
 Für die gezielte Prüfung die [Beobachtung der Referenzwahl](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts#L560),
-die [ausgelagerte Diagnoseprüfung](../../../packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts#L631)
+die [ausgelagerte Diagnoseprüfung](../../../packages/ai/src/simulation/corp-strategy-choice-review.native.test.ts#L605)
 und den [Vergleich mit Maestro](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts#L571)
 heranziehen. Weitere Fälle nach dem betroffenen Modul und den
 [Testregeln](../../runbooks/testing.md#prüftiefe-wählen) auswählen.
@@ -251,7 +265,7 @@ Ab der ersten abweichenden Entscheidung reicht ein gleicher Index nicht aus.
 | A2.1 · Herkunft und Vollzug | Je Entscheidung Karte, Ort, Aktionskennung, Zweck und lokalen Ursprung bis zum tatsächlich gebundenen Kandidaten verfolgen. Beim Zusammenführen die weiterführende Route nennen. Fast 28–31 zeigt bei beiden Verfahren zwei Ursprünge für Corporate Downsizing in r1. Nur der Abschluss über Management Shake-Up wird gespielt. Ein Einbau, keine belegte P3-Verdrängung. |
 | A2.2 · Risikovergleich zuordnen | Den vorhandenen Beleg für Quelle, Ort, Version, Prüfzweck und Ursprung bis zum privaten Bericht erhalten. In Fast 5 bei beiden Verfahren vertauschte Aktionen, eine fremde legale Asset-Installation und eine alte Version erkennen. Die unveränderte Beobachtung zählt zwei Einbauten als Alternativen und drei identifizierte Punkte. Eine fehlende Bindung darf keinen gültigen Vergleich ergeben. |
 | A2.3 · Vorsorgliche Sicherung | In Ivory H 236 die drei bereits berechneten Sicherungsvergleiche zur Wertungsreserve null und die zwei Zulassungen sichtbar machen. Die normale Wertungsfortsetzung bleibt offen. Superior Net Barriers wird in r1 eingebaut. Schutzreserve und spätere Wertung getrennt führen. Mit wirksamem Breaker bleibt der Vergleich bekannt (`comparable_contested_window`), ein Sicherungsangebot entfällt. |
-| A3.1 · Verteidigung | Fehlende Angaben, fehlende Wirkung, zu wenig Geld, unterlegenen Schutz und vorbereitenden Einbau unterscheiden. Bei Ivory 170 (Oldboy) und 78 (H) folgt auf die fehlende exakte Projektion ein HQ-Einbau für zwei Credits. Andere Orte mit gleichem Einwand prüfen. Rez und erfolgreicher Stopp brauchen eigene Ereignisse. In Ivory 3 bei beiden Varianten die HQ-Empfehlung für Data Wall 2.0 vom tatsächlich ausgelosten Ziel F&E unterscheiden. |
+| A3.1 · Verteidigung | Fehlende Angaben, fehlende Wirkung, zu wenig Geld, unterlegenen Schutz und vorbereitenden Einbau unterscheiden. Bei Ivory 170 (Oldboy) und 78 (H) kann der reguläre Schutz die bereits mit null bewertete Zugriffschance nicht weiter senken. Der gesonderte vorbereitende HQ-Einbau kostet zwei Credits. Für den Rez fehlen danach drei Credits. Andere Orte mit gleichem Einwand prüfen. Rez und erfolgreicher Stopp brauchen eigene Ereignisse. In Ivory 3 bei beiden Varianten die HQ-Empfehlung für Data Wall 2.0 vom tatsächlich ausgelosten Ziel F&E unterscheiden. |
 | A3.2 · Gemeinsame Abnahme | Beide Starts mit Oldboy und H je mit und ohne Aufzeichnung auf derselben Fassung ausführen. Eingaben, Befehle, Plan, Schritt, Weg, Kosten, Folgeauftrag, Replay und Hash je Variante abgleichen. Daneben die fachlichen Aussagen aller benannten Fälle im fertigen Bericht prüfen. |
 
 **Zusätzliche Kontrollen für A2.** Bei Fast 3 bleiben die Folgen der
@@ -260,7 +274,7 @@ die Karte bleibt unbestimmt. Das Warten hat den Grund `pending_resolution`.
 Den wirklichen Einbau von Snowbank vor HQ getrennt ausweisen. Für einen
 unmöglichen Einbau eine nachweislich fehlende Voraussetzung belegen.
 
-Bei Fast 3 bindet die [Projektion](../../../packages/ai/src/corp/defense/agenda-install-risk-projection.ts#L77)
+Bei Fast 3 bindet die [Projektion](../../../packages/ai/src/corp/defense/agenda-install-risk-projection.ts#L113)
 das angebotene Ziel `new_remote` an das neu entstehende Fort `r1`. Beide
 Orte getrennt mitführen. Als negative Fälle jeweils nur einen der beiden
 Orte, den Vorschlagsursprung oder den Zweck ändern. Ein Vergleich für
@@ -308,6 +322,44 @@ Beim Fortausbau die aktuelle Platzierungsmöglichkeit, die spätere
 Eignung eines Ortes, den bereits gebundenen Wertungsplatz und den
 tatsächlich ausgewählten Ausbau auseinanderhalten. Die bestehende
 Zulassung und der Rhythmus des Ausbaus bleiben erhalten.
+
+**Geprüft.** Die [private Auswertung](../../../packages/ai/src/simulation/corp-economy-routes.ts)
+bindet die ursprüngliche Auskunft an Quelle, Ort und Zustandsversion.
+In Ivory 5 blieben Oldboy beim vorgesehenen Aufbau zwei Credits. Die
+Zentralenreserve ist gedeckt, der erwartete Ertrag nach Kosten ist
+negativ. Bei H fehlen dagegen zwei Credits für die Reserve. Eine spätere
+Ertragsrechnung ist dort nicht belegt. Bei Fast 59 trennt der Bericht
+drei eigenständige Einnahmen und den ausgeführten Auftrag. Die Ausführung zählt nur für den gewählten Plan, selbst wenn ein
+anderer Plan denselben Befehl vorgeschlagen hat.
+
+Die [Fortwahl](../../../scripts/lib/corp-remote-report.mts) erklärt bei
+Ivory H 236 sieben Kombinationen aus Ort und Anspruch. Am gewählten
+Ort r1 kommen drei Projekte infrage. Die Bindung gilt für genau eines.
+Bei H 52 bleibt die Hilfe für r1 als Folgeschritt möglich. Bei H 77
+geht die Wertung P4 dem konkreten Schutzweg P6 vor. Die Zuordnung setzt
+verschiedene Befehle und die belegte Teilnahme am Vergleich voraus.
+
+**Offene Abnahme.**
+
+- Bei weiteren Einnahmequellen auch den ersten Ausschluss vor einem
+  Angebot erfassen. Bei bedingten Einnahmen die auslösende Bedingung
+  und den frühesten Eingang nachweisen. Nur aus bereits ermittelten
+  Beträgen einen Fehlbetrag ausweisen. Echte Zahlungspflicht und
+  freiwillige Reserve trennen.
+- Bei Fast 59 steht als Einbau nur Superserum zur Wahl. Trotz
+  Unterstützungsbedarf gibt es keinen legalen ICE-Einbau. Als
+  Gegenprobe Ivory H 50 bis 52 verwenden. Zuerst lehnt die allgemeine
+  Verteidigung den ungebundenen Neubau ab. Danach wird Data Wall über
+  die Wertung eingebaut. Erst am bestehenden Ort r1 ist ein eigener
+  Fortauftrag belegt. An der Übergabe zur Verteidigung den ersten
+  Grund für fehlende Fortangebote erfassen. Bei Oldboy 56 ist die
+  Rez-Folge offen, bei 79 würde die bekannte HQ-Reserve angegriffen.
+  Diese Urteile der allgemeinen Verteidigung erklären für sich noch
+  keinen fehlenden Fortauftrag. In B1 erst dann eine Verdrängung
+  zählen, wenn ein konkreter, ausführbarer Auftrag unterlegen ist.
+- Für die spätere Aktivierung neu vorbereiteter Marken und für gemischte
+  Zahlweisen die Bindung in A8 nachweisen. Die Abnahme mit bereits
+  gespeicherten Marken deckt diese Fälle nur teilweise ab.
 
 ## Phase B · Ursachen messen
 
@@ -412,6 +464,12 @@ Zahlungsquelle belegt keinen eindeutigen Weg aus den gespeicherten Marken.
   Eine mögliche Aktivierung belegt weder ihre Auswahl noch einen
   gestoppten Run. Die fällige Zahlung am Zugende mit ausschließlich
   zweckgebundenen Mitteln ist ein eigener Regelfall der Engine.
+  [Die Abrechnung](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts#L619)
+  akzeptiert derzeit bei null freien Credits einen ausschließlich für
+  Einbau oder Aktivierung vorgesehenen Betrag. Bei einer fälligen Zahlung von
+  einem Credit ändert das den Sieger. Vor einer Korrektur null und einen freien Credit
+  mit und ohne vorherige Auszahlung bei Vorschau, realer Abrechnung und
+  Replay unterscheiden. Die KI darf das Ergebnis der Engine nicht ersetzen.
 
 ## Phasen C und D · Maestro schrittweise ändern
 
@@ -529,9 +587,9 @@ erst bei wiederkehrenden, belegten Fehlern des linearen Modells erproben.
 Das Modell bewertet die Angebote. Der Zugplaner wahrt Pflichten, wählt
 den Weg und bindet die Ausführung. Die Engine prüft jede reale Aktion.
 
-**Austauschbare Bewertung.** Der [vorhandene Bewerter](../../../packages/ai/src/plans/corp-strategy-choice.ts#L39)
+**Austauschbare Bewertung.** Der [vorhandene Bewerter](../../../packages/ai/src/plans/corp-strategy-choice.ts#L153)
 erhält die Stellung aus Corp-Sicht und die angebotenen Wege. Er liefert
-für jeden Eintrag einen Wert. [Maestro H](../../../packages/ai/src/plans/corp-strategy-choice.ts#L668)
+für jeden Eintrag einen Wert. [Maestro H](../../../packages/ai/src/plans/corp-strategy-choice.ts#L695)
 kann auch bei nur teilweise bewerteten Angeboten wechseln. Beim Vergleich
 verschiedener Modelle müssen dieselben Angebote, Informationen, Fristen und
 Suchgrenzen gelten. Für eine unbekannte Ziehkarte bleibt erkennbar, welche
