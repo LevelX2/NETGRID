@@ -1,5 +1,7 @@
 import { parseAccessProgramInstallRoute } from "../../access/access-program-install-route";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
+  ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID,
   type AiDecisionInput,
   type LegalAction,
   isBoundChoiceSource,
@@ -8,6 +10,7 @@ import {
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { selectedDiscardChoiceOptionIds } from "../../runtime/discard-choice-selection";
+import { isRunnerInstalledProgramCard } from "../../runtime/runner-installed-program";
 import {
   PendingChoice,
   PendingChoiceOptions,
@@ -222,7 +225,14 @@ export function selectedRunnerAccessProgramInstallMemoryOptionIds(
   const { targetCardId, originalChoiceId, originalChoiceSource } = continuation;
   const accessRoute = parseAccessProgramInstallRoute(originalChoiceSource);
   const installedRigCardIds = new Set(
-    (input.playerView.own.rig ?? []).map((card) => card.instanceId),
+    (input.playerView.own.rig ?? [])
+      .filter(
+        (card) =>
+          card.known &&
+          card.controller === "runner" &&
+          isRunnerInstalledProgramCard(card),
+      )
+      .map((card) => card.instanceId),
   );
   const exactOptions =
     selectableOptions.length > 0 &&
@@ -247,11 +257,57 @@ export function selectedRunnerAccessProgramInstallMemoryOptionIds(
     requirement.optionIds.every(
       (optionId, index) => optionId === selectableOptions[index]?.id,
     );
+  const run = input.playerView.run;
+  const accessed = run?.accessedCard;
+  const replacement =
+    accessed?.known && accessed.definitionId !== undefined
+      ? planningCardByDefinitionId(accessed.definitionId)?.engine
+          .agendaAccessReplacement
+      : undefined;
+  const receipt = input.eventTail?.at(-1);
+  const { memoryUsed, memoryLimit } = input.playerView.own;
   const exactWindow =
+    input.side === "runner" &&
+    input.playerView.timingPoint === "access.resolve_card" &&
+    run?.phase === "access" &&
+    run.successful === true &&
+    run.breach?.completed === false &&
+    run.breach.serverId ===
+      (run.accessServerOverride ?? run.attackedServerId) &&
+    accessed?.known === true &&
+    accessed.type === "agenda" &&
+    accessed.instanceId === targetCardId &&
+    /^(?:current-access|installed-position-v2:[1-9]\d*|archives-[1-9]\d*)$/.test(
+      targetCardId,
+    ) &&
     continuation.kind === "access" &&
-    originalChoiceId.startsWith(`rt.${targetCardId}.`) &&
+    continuation.automaticFreedMemory === 0 &&
+    originalChoiceId === ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID &&
     accessRoute?.cardId === targetCardId &&
     accessRoute.memoryCost > 0 &&
+    replacement?.kind === "install_as_runner_program" &&
+    replacement.memoryCost === accessRoute.memoryCost &&
+    typeof memoryUsed === "number" &&
+    Number.isSafeInteger(memoryUsed) &&
+    memoryUsed >= 0 &&
+    typeof memoryLimit === "number" &&
+    Number.isSafeInteger(memoryLimit) &&
+    memoryLimit >= 0 &&
+    memoryUsed + accessRoute.memoryCost > memoryLimit &&
+    receipt?.stateVersionBefore === input.playerView.stateVersion - 1 &&
+    receipt.stateVersionAfter === input.playerView.stateVersion &&
+    receipt.publicPayload.actor === "runner" &&
+    receipt.publicPayload.actionType === "steal_agenda" &&
+    receipt.publicPayload.serverId === run.breach.serverId &&
+    receipt.publicPayload.cardDefinitionId === accessed.definitionId &&
+    (!targetCardId.startsWith("installed-position-v2:") ||
+      receipt.publicPayload.installedPositionKey === targetCardId) &&
+    choice.choiceId ===
+      `runner_program_install_memory_${input.playerView.stateVersion}` &&
+    input.playerView.pendingChoice?.source === choice.source &&
+    input.playerView.pendingChoice.choiceId === choice.choiceId &&
+    choice.kind === "select_cards" &&
+    exactCurrentChoiceAction(input, choice) === action &&
     choice.side === "runner" &&
     choice.stateVersion === input.playerView.stateVersion &&
     choice.visibility === "hidden_info_barrier" &&

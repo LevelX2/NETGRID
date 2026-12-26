@@ -3,6 +3,7 @@ import { eventCardFields } from "../events/public-card-bindings";
 // Keine State-Mutation, keine LegalAction-Erzeugung, kein Import aus index.ts,
 // keine PublicPayload-Vertragsaenderung.
 import {
+  isRunnerPaymentWindowId,
   type GameEvent,
   type LegalAction,
   type PublicGameEvent,
@@ -38,6 +39,11 @@ export function toPublicEventForSide(
   const privateProjection = sidePrivatePublicPayload(event, viewerSide);
   if (privateProjection) {
     Object.assign(publicEvent.publicPayload, privateProjection);
+  }
+  const paymentOrigin = runnerPaymentOriginForSide(event, viewerSide);
+  if (paymentOrigin !== undefined) {
+    publicEvent.publicPayload.runnerCostPenaltySupportOriginalActionId =
+      paymentOrigin;
   }
   return redactPublicEventForSide(publicEvent, viewerSide);
 }
@@ -84,6 +90,28 @@ export function redactPublicEventForSide(
   };
 }
 
+function runnerPaymentOriginForSide(
+  event: GameEvent,
+  viewerSide: Side,
+): string | undefined {
+  const payload = event.publicPayload;
+  const windowId = payload.runnerCostPenaltySupportWindowId;
+  if (
+    viewerSide !== "runner" ||
+    payload.runnerCostPenaltySupportWindowOpened !== true ||
+    !isRunnerPaymentWindowId(windowId) ||
+    windowId !== event.stateVersionAfter ||
+    event.stateVersionAfter !== event.stateVersionBefore + 1
+  )
+    return undefined;
+  const recipient = event.privatePayload?.runner?.paymentOriginActionId;
+  if (event.privatePayload?.corp?.paymentOriginActionId !== undefined)
+    return undefined;
+  return typeof recipient === "string" && recipient.length > 0
+    ? recipient
+    : undefined;
+}
+
 function sidePrivatePublicPayload(
   event: GameEvent,
   viewerSide: Side,
@@ -113,14 +141,8 @@ function sidePrivatePublicPayload(
     legalAction,
     action,
   });
-  // The paying side continues its own offer. For the opponent, the action ID
-  // would name the still concealed card that is being installed or played.
-  const paymentOriginActionId = privatePayload?.paymentOriginActionId;
   const result: Record<string, unknown> = {
     ...(sourceCardInstanceId ? { sourceCardInstanceId } : {}),
-    ...(typeof paymentOriginActionId === "string"
-      ? { runnerCostPenaltySupportOriginalActionId: paymentOriginActionId }
-      : {}),
   };
   const zone = payload?.privateLookZone;
   if (
