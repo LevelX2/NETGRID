@@ -261,10 +261,10 @@ function assessBudget(
       });
   }
   const crossRunLimits = new Set<string>();
-  if (runnerClicks > 1)
-    crossRunLimits.add("cross_run_encounter_click_losses_not_projected");
   let maximumAccessiblePoints = 0;
   let conditionalPointExposure = 0;
+  let possibleAfterStop = 0;
+  let conditionalAfterStop = 0;
   for (
     let preparationClicks = 0;
     preparationClicks <= creditClicks;
@@ -287,6 +287,7 @@ function assessBudget(
             atRunnerTurnStart: true,
           });
     const attacks: AccessAttack[] = [];
+    const afterStop: AccessAttack[] = [];
     for (const { server, price, routes } of open) {
       if (price > cash) continue;
       const availableStarts = routes.filter(
@@ -311,6 +312,7 @@ function assessBudget(
           ? {}
           : { runnerMemoryLimit: view.opponent.memoryLimit }),
         runnerCredits: available,
+        runnerActionsAfterRunStart: runSlots - 1,
         runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
         runnerCreditPoolHorizon: saving ? "next_runner_turn" : "current",
         runnerPublicPreparedBreakers: prepared,
@@ -330,7 +332,8 @@ function assessBudget(
       const quote = assessBestFundedCorpScoreProtection(
         protection,
         subsetEvidence,
-        runSlots > 1 && availableStarts.some((route) => route.exposure.maximumPoints)
+        runSlots > 1 &&
+          availableStarts.some((route) => route.exposure.maximumPoints)
           ? paths
           : undefined,
       );
@@ -425,14 +428,22 @@ function assessBudget(
             conditionalExpectedPoints: exposure.expectedPoints,
             maximumPoints: exposure.maximumPoints,
           });
-        if (probability.numerator === 0 || exposure.maximumPoints === 0)
-          continue;
+        if (!exposure.maximumPoints) continue;
+        if (quote.protection.possibleOverloadStop && route.clicks < runSlots)
+          afterStop.push({
+            route,
+            cost: price,
+            consumed: [],
+            pointExposure: exposure.expectedPoints,
+          });
+        if (probability.numerator === 0) continue;
         for (const path of pathsToEntry) {
           if (!Number.isSafeInteger(path.remaining) || path.remaining < 0)
             return unknown("invalid_runner_path_balance");
           attacks.push({
             route,
             consumed: path.consumed,
+            ...(path.actionsLost ? { actionsLost: path.actionsLost } : {}),
             ...(path.breakerUses ? { breakerUses: path.breakerUses } : {}),
             ...(path.pay ? { pay: path.pay } : {}),
             cost:
@@ -457,6 +468,21 @@ function assessBudget(
       conditionalPointExposure,
       bound.exposure,
     );
+    if (afterStop.length) {
+      // A stopped attempt costs at least one action. Test whether
+      // ignoring that entry's protection afterwards could raise either
+      // bound. This deliberately generous probe never certifies a route.
+      const probe = boundAgendaAccess(
+        [...attacks, ...afterStop],
+        runSlots - 1,
+        cash,
+        rig,
+      );
+      if (!probe || probe.reason !== undefined)
+        return unknown("cross_run_defender_overload");
+      possibleAfterStop = Math.max(possibleAfterStop, probe.maximum);
+      conditionalAfterStop = Math.max(conditionalAfterStop, probe.exposure);
+    }
   }
   const jointRezCredits = [...rezCosts.values()].reduce(
     (sum, cost) => sum + cost,
@@ -485,6 +511,11 @@ function assessBudget(
     }
     return failure;
   }
+  if (
+    possibleAfterStop > maximumAccessiblePoints ||
+    conditionalAfterStop > conditionalPointExposure
+  )
+    return unknown("cross_run_defender_overload");
   const result: CorpAgendaWindowRisk = {
     knowledge: "known",
     stateVersion: view.stateVersion,

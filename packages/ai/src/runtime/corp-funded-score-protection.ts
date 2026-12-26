@@ -253,6 +253,7 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   runnerMemoryLimit?: number;
   runnerPreparationCreditClicks?: number;
   runnerCreditPoolHorizon?: "current" | "next_runner_turn" | "depleted";
+  runnerActionsAfterRunStart?: number;
   runnerPublicPreparedBreakers?: readonly PublicHeapBreakerPreparation[];
   runnerCredits: number;
   runnerRunOnlyCredits?: number;
@@ -701,6 +702,9 @@ export function assessBestFundedCorpScoreProtection(
         : {}),
       ...(input.runnerPreparationCreditClicks !== undefined
         ? { runnerPreparationCreditClicks: input.runnerPreparationCreditClicks }
+        : {}),
+      ...(input.runnerActionsAfterRunStart !== undefined
+        ? { runnerActionsAfterRunStart: input.runnerActionsAfterRunStart }
         : {}),
       maximumRunnerAccessSuccessProbability:
         objective.maximumRunnerAccessSuccessProbability,

@@ -27,6 +27,7 @@ export type AccessAttack = {
   cost: number;
   pointExposure: number;
   consumed: readonly string[];
+  actionsLost?: number;
   breakerUses?: ReadonlyMap<string, boolean>;
   pay?: CorpAccessPayment;
 };
@@ -136,7 +137,7 @@ export function boundAgendaAccess(
   let missingRepair = false;
   const spent = new Set<number>();
   const unavailable = new Set<string>();
-  const ordered = attacks.some((attack) => attack.pay);
+  const ordered = attacks.some((attack) => attack.pay || attack.actionsLost);
   const piles = new Map<
     string,
     { count: number; maximum: number; exposure: number }
@@ -215,7 +216,9 @@ export function boundAgendaAccess(
             : cumulative
               ? i
               : i + 1,
-          remaining,
+          // The run has already begun. Only remaining actions can be
+          // lost, so an otherwise costly encounter can be left until last.
+          Math.max(0, remaining - (attacks[i]!.actionsLost ?? 0)),
           paid ? paid.traceEligibleCredits : cashLeft,
           points + (gain - (previous?.maximum ?? 0)),
           conditional + (expected - (previous?.exposure ?? 0)),

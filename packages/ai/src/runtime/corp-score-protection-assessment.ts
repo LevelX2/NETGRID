@@ -98,6 +98,7 @@ export type KnownCorpScoreProtectionAssessment =
       randomBreaks: readonly CorpScoreProtectionRandomBreak[];
       runnerCreditsRemainingOnBestAccessPath: number;
       runnerActionsLost?: number;
+      possibleOverloadStop?: true;
       spentBreakerIds?: readonly string[];
     }>;
 
@@ -113,6 +114,7 @@ type CrossRunIssue =
   | "probability_overflow"
   | "prepared_consumption"
   | "pool_refresh"
+  | "restricted_action_payment"
   | "breaker_repair";
 
 export type CorpAccessPathLedger = WeakMap<
@@ -121,6 +123,7 @@ export type CorpAccessPathLedger = WeakMap<
     probability: ExactProbability;
     remaining: number;
     consumed: readonly string[];
+    actionsLost?: number;
     breakerUses?: ReadonlyMap<string, boolean>;
     pay?: CorpAccessPayment;
   }[] | CrossRunIssue
@@ -819,9 +822,10 @@ export function assessCorpScoreProtection(
                   ...(breakModal
                     ? branch
                     : applyUnbrokenModalPressure(branch, ice)),
-                  actionsLost: preventLoss
-                    ? branch.actionsLost
-                    : Math.min(actionLimit, branch.actionsLost + loss),
+                  actionsLost: Math.min(
+                    actionLimit,
+                    branch.actionsLost + (preventLoss ? 0 : loss),
+                  ),
                   nextEncounterCannotBreak:
                     !breakLock && ice.nextBreakLockSubroutines.length > 0,
                 })),
@@ -910,6 +914,10 @@ export function assessCorpScoreProtection(
     maximumRunnerAccessSuccessProbability: exactThreshold,
     protectsScore,
     requiredRandomBreakSuccesses,
+    ...(supportedIce.some((ice) =>
+      !ice.card.selectedPrintedMode &&
+      (ice.modalPressure?.kind === "end_run" || ice.modalPressure?.kind === "pay_or_end_run")
+    ) ? { possibleOverloadStop: true as const } : {}),
     randomBreaks: randomBreaks.filter(
       (choice): choice is CorpScoreProtectionRandomBreak =>
         choice !== undefined,
@@ -957,10 +965,26 @@ export function assessCorpScoreProtection(
     }
   }
   if (paths && accessProbability.numerator && states.some((s) =>
+    s.actionsLost ||
     s.spentBreakerIds.length ||
     s.remainingStrengthStock.length < strengthStock.length ||
     s.payments?.length
   )) {
+    // Forgoing an action may consume a run-only source before a basic
+    // action. Its remaining balance is not part of the basic click quote.
+    if (states.some((s) => s.actionsLost && s.probability.numerator) &&
+        runnerRig.some((card) => {
+          if (!card.known || !card.definitionId) return false;
+          const hint = AI_HINTS_BY_CARD.get(card.definitionId);
+          return hint?.actionCapacityProfiles?.some(
+            (profile) => profile.restriction === "run_only",
+          ) || hint?.effects?.some(
+            (effect) => effect.target === "mandatory_run_only_action",
+          );
+        })) {
+      paths.set(result, "restricted_action_payment");
+      return result;
+    }
     const charges = [];
     for (const state of states) {
       const probability = exactProbabilityFromRational(
@@ -983,6 +1007,7 @@ export function assessCorpScoreProtection(
       }
       charges.push({
         probability,
+        ...(state.actionsLost ? { actionsLost: state.actionsLost } : {}),
         ...(breakerUses.size ? { breakerUses } : {}),
         remaining: state.creditBudget.traceEligibleCredits,
         ...(state.payments?.length
@@ -1679,7 +1704,7 @@ function accessPreservingBreakStates(params: {
       nextStrengths.delete(id);
     }
     states.push({
-      actionsLost: params.state.actionsLost,
+      actionsLost: params.state.actionsLost + (assessment.futureClicksLost ?? 0),
       spentBreakerIds:
         spent && !params.state.spentBreakerIds.includes(id)
           ? [...params.state.spentBreakerIds, id]
@@ -1916,7 +1941,7 @@ function pruneDominatedStates(
         ),
     ].join(",");
     const debtKey = state.breakerRig.map((c) => c.strengthDebt ?? 0).join(",");
-    const key = `${state.spentBreakerIds.join(",")}|${budgetKey}|${strengthKey}|${debtKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
+    const key = `${state.actionsLost}|${state.spentBreakerIds.join(",")}|${budgetKey}|${strengthKey}|${debtKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
     const current = bestByResources.get(key);
     if (!current || accessPathIsBetter(state, current)) {
       bestByResources.set(key, state);

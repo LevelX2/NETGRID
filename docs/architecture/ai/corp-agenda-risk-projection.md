@@ -431,10 +431,38 @@ gebunden ist, bleibt der kombinierte Wert offen. Das gilt auch dann,
 wenn eine andere Quelle den ersten Durchbruch ebenso günstig schafft.
 Die Prüfung berücksichtigt deshalb alle sichtbaren Vorbereitungen.
 
-Der mögliche Klickverlust im Encounter bleibt in dieser Fassung
-ungesichert. Die Unsicherheiten des Fensters sind beim Vergleich
-mitzuführen. Keinen weiteren Angriff allein aus einem solchen
-Zahlenwert als ausführbar ableiten.
+Die [Proben zur Sanduhr](../../../packages/ai/src/corp/defense/agenda-access-actions.native.test.ts)
+unterscheiden den Verlust einer noch vorhandenen Aktion vom Brechen
+der zugehörigen Subroutine. Bei zwei Aktionen und sechs Credits ist
+im Beispiel ein Durchbruch finanzierbar. Der siebte Credit bezahlt
+auch das Verhindern des Aktionsverlusts. Eine dritte Aktion reicht
+ebenfalls für den zweiten Angriff. Eine bereits verbrauchte letzte
+Aktion geht kein zweites Mal verloren. Darum kann die umgekehrte
+Reihenfolge zweier Ziele entscheidend sein.
+
+Auch eine [Stärkeerhöhung](../../../packages/ai/src/corp/defense/agenda-access-consumption.native.test.ts)
+kann spätere Aktionen kosten. Der Pfad übernimmt `futureClicksLost`
+aus derselben Brecherbewertung wie die Zahlung. Für Steter Tropfen
+gegen Fire Wall beanspruchen Start und zwei Erhöhungen drei Aktionen.
+Erst die vierte erlaubt einen weiteren Angriff. Die Rechnung begrenzt
+den Abzug auf das aktuelle Fenster. Besteht eine zusätzliche zweckgebundene
+Run-Aktion, kann sie die Schuld begleichen. Ohne verlässlichen Restbestand
+bleibt die Bewertung mit `cross_run_restricted_action_payment` offen.
+
+Die Corp kann einen Angriff unter Umständen nur durch Überlastung
+stoppen. Dann kann dieselbe Abwehr im nächsten Run fehlen. Für die
+Prüfung reserviert die Rechnung mindestens eine Aktion für den
+gescheiterten Angriff. Auf den betroffenen Wegen prüft sie großzügig,
+ob freier Durchgang danach das Maximum oder die bedingte Exposition
+anheben könnte. Dabei bleiben derselbe Kartenbestand, die Zugriffsziele
+und die verfügbare Zeit gebunden. Bei einem möglichen Anstieg bleibt
+die Bewertung mit `cross_run_defender_overload` offen. Der Prüfwert
+wird keinem ausführbaren Angriff zugeschrieben. Welche Option die Corp
+tatsächlich wählt, zeigen die Engine-Aktionen an Sanduhr und Iris.
+
+Die Unsicherheiten des Fensters sind beim Vergleich mitzuführen.
+Keinen weiteren Angriff allein aus einem solchen Zahlenwert als
+ausführbar ableiten.
 
 ### Historischer Kontrollpunkt D86
 
