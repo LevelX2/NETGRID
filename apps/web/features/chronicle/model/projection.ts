@@ -124,6 +124,7 @@ export function shouldSuppressChronicleEventItem(
   const payload = event.publicPayload ?? {};
   if (isCardDefinitionId(payload.discardPriceHqSource))
     return projectionSuppressedEventIds.has(event.eventId);
+  if (payload.hiddenResourcePostMeatDamageDecision === "apply") return false;
   // HQ identities stay actor-only, but these dedicated Engine receipts contain
   // only public counts and the printed event source.
   if (

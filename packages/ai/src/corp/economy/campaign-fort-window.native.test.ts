@@ -90,7 +90,7 @@ it.each([
     expect(assertAiInputIsSideSafe(input)).toBe(true);
     const decision = chooseAiAction(
       input,
-      simulationEngineRuntimeOptions(state),
+      simulationEngineRuntimeOptions(state, "corp"),
     );
     const action = input.legalActions.find(
       (a) => a.actionId === decision.actionId,
@@ -199,7 +199,7 @@ it("collects the two current BBS payouts before searching for ICE with five card
     input.planningStateIdentity = buildPlanningStateIdentity(input);
     const decision = chooseAiAction(
       input,
-      simulationEngineRuntimeOptions(state),
+      simulationEngineRuntimeOptions(state, "corp"),
     );
     const action = input.legalActions.find(
       (a) => a.actionId === decision.actionId,

@@ -183,7 +183,7 @@ describe("public selected auto-pass and Corp rez", () => {
       const counter = s.state().randomCounter;
       const decision = chooseAiAction(
         input(s.state()),
-        simulationEngineRuntimeOptions(s.state()),
+        simulationEngineRuntimeOptions(s.state(), "corp"),
       );
       if (decision.selectionKind !== "engine_randomized_trace_bid_selection")
         throw new Error("Expected atomic secret guess");
@@ -195,6 +195,7 @@ describe("public selected auto-pass and Corp rez", () => {
       expect(hashState(s.state())).toBe(before);
       const result = applySimulationEngineSelection(
         s.state(),
+        "corp",
         decision,
         "native-relay-" + seed,
       );

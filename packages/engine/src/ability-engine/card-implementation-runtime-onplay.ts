@@ -1,3 +1,4 @@
+import { suspendDamageCaller } from "../mechanics/suspend-damage-caller";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
@@ -588,17 +589,22 @@ export function executeOnPlayCardImplementationAbility(
     );
   if (result.suspendedAtEffectIndex !== undefined) {
     if (damageSuspended) {
-      if (state.pendingOnPlayDamageContinuation)
-        throw new Error("on_play_damage_continuation_already_pending");
-      state.pendingOnPlayDamageContinuation = {
+      const damageId = damageResolved
+        ? state.pendingFirstDamageRewards?.damageId
+        : state.imminentEvent?.payload.damageId;
+      if (typeof damageId !== "string" || !damageId)
+        throw Error("on_play_damage_event_missing");
+      suspendDamageCaller(state, {
+        kind: "on_play_damage",
+        step: damageResolved ? "continue_effects" : "finish_damage",
+        damageId,
         sourceCardId: cardId,
         sourceDefinitionId: definition.id,
         originAction,
         damageEffectIndex: result.suspendedAtEffectIndex,
         nextEffectIndex: result.suspendedAtEffectIndex + 1,
         creditGainOrdinal: result.creditGainOrdinal,
-        ...(damageResolved ? { damageResolved: true as const } : {}),
-      };
+      });
       return;
     }
     if (

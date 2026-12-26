@@ -22,7 +22,7 @@ import { inspectIceOffer } from "./corp-linear-rez.mts";
 
 function choose(s: GameState, defense = false) {
   const input = inputFor(s);
-  const ai = chooseAiAction(input, simulationEngineRuntimeOptions(s));
+  const ai = chooseAiAction(input, simulationEngineRuntimeOptions(s, "corp"));
   assert(!ai.timeoutUsed && !ai.fallbackUsed);
   const action = input.legalActions.find((a) => a.actionId === ai.actionId);
   assert(action);

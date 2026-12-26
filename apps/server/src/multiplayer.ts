@@ -102,9 +102,7 @@ import {
   normalizeTraceRulesProfile,
   replayEvents,
   quoteCorpPunishRoute,
-  quoteRandomizedIceInstallSelection,
-  quoteRandomizedTurnPlanSelection,
-  quoteRandomizedTraceBidSelection,
+  playerRuleQueries,
   CARD_DEFINITIONS_BY_ID,
 } from "@netgrid/engine";
 import {
@@ -1649,13 +1647,7 @@ export class MultiplayerService {
       ...(record.match.corpAiVariant === "maestro" && isMaestroWindow(input)
         ? { quoteMaestro: createMaestroQuote(state, input, recordAiDeckSnapshot(record, "corp")) }
         : {}),
-      quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
-      quoteRandomizedIceInstallSelection: (request) =>
-        quoteRandomizedIceInstallSelection(state, request),
-      quoteRandomizedTurnPlanSelection: (request) =>
-        quoteRandomizedTurnPlanSelection(state, request),
-      quoteRandomizedTraceBidSelection: (request) =>
-        quoteRandomizedTraceBidSelection(state, request),
+      ...playerRuleQueries(state, input.side),
     };
     if (!this.aiDecisionWorkers)
       return chooseLiveAiAction(input, quotes, true, this.chooseAiAction);
@@ -5848,7 +5840,10 @@ export class MultiplayerService {
         };
       const legalAction =
         decision.selectionKind === "engine_randomized_turn_plan_selection"
-          ? decision.engineCommand.quote.legalActions[0]
+          ? legalActions.find(
+              (action) =>
+                action.actionId === decision.engineCommand.quote.candidates[0]?.actionId,
+            )
           : decision.selectionKind === "engine_randomized_trace_bid_selection"
             ? decision.engineCommand.quote.legalAction
             : legalActionForAiDecision(decision, legalActions);
@@ -8737,6 +8732,11 @@ export class MultiplayerService {
         ...(diagnosticCode ? { diagnosticCode } : {}),
       };
     };
+    if (decision.engineCommand && decision.engineCommand.quote.side !== side)
+      return rejectedActionResult({
+        code: "ERR_WRONG_SIDE",
+        message: "Die Auswahl gehört zur anderen Spielseite.",
+      });
     let result: Extract<EngineResult, { ok: true }>;
     let legalAction: LegalAction;
     if (decision.selectionKind === "engine_randomized_ice_install_selection") {

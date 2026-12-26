@@ -123,7 +123,7 @@ function choose(
     });
   const offers = vi.spyOn(hand, "agendaSearchSignals");
   try {
-    const options = simulationEngineRuntimeOptions(state);
+    const options = simulationEngineRuntimeOptions(state, "corp");
     const mode =
       player === "H"
         ? maestroDecisionOptions(

@@ -1,10 +1,13 @@
 import { buildAiDecisionInput, chooseCorpAction } from "@netgrid/ai";
 import {
   applyAction,
+  applyRandomizedIceInstallSelection,
+  applyRandomizedTraceBidSelection,
+  applyRandomizedTurnPlanSelection,
   createGame,
   getLegalActions,
   getPlayerView,
-  quoteCorpPunishRoute,
+  playerRuleQueries,
 } from "@netgrid/engine";
 import type { EngineResult, GameState, PlayerAction } from "@netgrid/shared";
 import { pathToFileURL } from "node:url";
@@ -58,7 +61,6 @@ export function runCorpAiStep(state: GameState): EngineResult | null {
   const decision = chooseCorpAction(
     buildAiDecisionInput(state, "corp", {
       difficulty: "easy",
-      eventTail: state.eventLog.map((event) => event),
       ownDeckSnapshot: LOCAL_DEMO_DECK_SETUP.corpSnapshot,
       expectedDeckSnapshot: {
         deckSnapshotId: LOCAL_DEMO_DECK_SETUP.corpSnapshot.deckSnapshotId,
@@ -73,15 +75,28 @@ export function runCorpAiStep(state: GameState): EngineResult | null {
           LOCAL_DEMO_DECK_SETUP.corpSnapshot.deckHash,
       },
     }),
-    {
-      quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
-    },
+    playerRuleQueries(state, "corp"),
   );
+  if (decision.engineCommand && decision.engineCommand.quote.side !== "corp")
+    return {
+      ok: false,
+      state,
+      error: { code: "ERR_WRONG_SIDE", message: "Diese Auswahl gehört zur Runner-Seite." },
+    };
+  switch (decision.selectionKind) {
+    case "engine_randomized_ice_install_selection":
+      return applyRandomizedIceInstallSelection(state, decision.engineCommand);
+    case "engine_randomized_trace_bid_selection":
+      return applyRandomizedTraceBidSelection(state, decision.engineCommand);
+    case "engine_randomized_turn_plan_selection":
+      return applyRandomizedTurnPlanSelection(state, decision.engineCommand);
+  }
   if (!decision.actionId) return null;
   return applyAction(state, {
     matchId: state.matchId,
     side: "corp",
     actionId: decision.actionId,
+    ...(decision.selectedChoices ? { selectedChoices: decision.selectedChoices } : {}),
     clientKnownStateVersion: state.stateVersion,
     idempotencyKey: `ai-${state.stateVersion}`,
   });

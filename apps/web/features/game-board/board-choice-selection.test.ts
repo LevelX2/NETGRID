@@ -2,7 +2,7 @@ import { it, expect } from "vitest";
 import { reconcileBoardSelection } from "./board-choice-selection";
 it("preserves selection order and drops options that are no longer offered", () => {
   const selected = {
-    choiceId: "choice",
+    offerKey: "choice",
     selectedOptionIds: ["last", "removed", "first"],
   };
   expect(
@@ -11,7 +11,7 @@ it("preserves selection order and drops options that are no longer offered", () 
   ).toEqual(["last", "first"]);
 });
 it("does not transfer selections when an offer ends or the identifier type changes", () => {
-  const selected = { choiceId: "choice", selectedOptionIds: ["1"] };
+  const selected = { offerKey: "choice", selectedOptionIds: ["1"] };
   expect(reconcileBoardSelection(selected, undefined, new Set())).toBeNull();
   expect(
     reconcileBoardSelection(selected, "choice", new Set([1]))

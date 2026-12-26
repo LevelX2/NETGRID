@@ -10,7 +10,7 @@ export const ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION =
   "engine-randomized-ice-install-selection-v1" as const;
 
 export const ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION =
-  "engine-randomized-turn-plan-selection-v1" as const;
+  "engine-randomized-turn-plan-selection-v2" as const;
 
 export const ENGINE_RANDOMIZED_TRACE_BID_SELECTION_SCHEMA_VERSION =
   "engine-randomized-trace-bid-selection-v1" as const;
@@ -113,7 +113,6 @@ export type EngineRandomizedTurnPlanSelectionQuote = {
   opportunityKey: string;
   candidates: EngineRandomizedTurnPlanCandidate[];
   candidateFingerprint: string;
-  legalActions: LegalAction[];
 };
 
 export type EngineRandomizedTurnPlanSelectionQuoteResult =

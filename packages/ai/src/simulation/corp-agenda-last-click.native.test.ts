@@ -25,7 +25,7 @@ function decide(state: GameState) {
   const input = nativeInput(state, "corp");
   const probe: CorpAgendaProbe = { strategy: {} };
   const decision = chooseAiAction(input, {
-    ...simulationEngineRuntimeOptions(state),
+    ...simulationEngineRuntimeOptions(state, "corp"),
     corpAgendaProbe: probe,
   });
   const action = offered(

@@ -289,7 +289,7 @@ function freeStep(
   const view = input(s, side, rd ? rdRunner : runnerDeck);
   const review = trial?.prepare(view);
   const decision = chooseAiAction(view, {
-    ...simulationEngineRuntimeOptions(s),
+    ...simulationEngineRuntimeOptions(s, side),
     ...(review ? { corpScoreReview: review } : {}),
   });
   assert(!decision.fallbackUsed && !decision.timeoutUsed);
@@ -307,7 +307,7 @@ function freeStep(
             ? { selectedChoices: decision.selectedChoices }
             : {}),
         })
-      : applySimulationEngineSelection(s, decision, "race-" + s.stateVersion);
+      : applySimulationEngineSelection(s, side, decision, "race-" + s.stateVersion);
   assert(result?.ok, s.timingPoint);
   trial?.applied(
     view,
@@ -512,7 +512,7 @@ function compare(x: Scenario, mode: Mode = "attack") {
   assert.equal(offer.agendas.find((a) => a.site === "r1")?.timing, "lose_next");
   const choice = (() => {
     try {
-      const ai = chooseAiAction(view, simulationEngineRuntimeOptions(s));
+      const ai = chooseAiAction(view, simulationEngineRuntimeOptions(s, "corp"));
       assert(!ai.fallbackUsed && !ai.timeoutUsed);
       const action = view.legalActions.find((a) => a.actionId === ai.actionId);
       assert(action);

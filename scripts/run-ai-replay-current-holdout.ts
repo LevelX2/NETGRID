@@ -212,10 +212,11 @@ function evaluateTrace(
     failureStage = "ai_error";
     const decision = chooseAiAction(
       input,
-      simulationEngineRuntimeOptions(state),
+      simulationEngineRuntimeOptions(state, input.side),
     );
     const randomizedResult = applySimulationEngineSelection(
       state,
+      input.side,
       decision,
       `holdout:${base.caseKey}`,
     );

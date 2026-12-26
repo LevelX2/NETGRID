@@ -55,7 +55,7 @@ Verträge direkt.
   `RandomDrawRecords`, Replay und StateHash deterministisch.
 - Eine unterbrochene On-Play-Schadensfolge speichert die ursprüngliche
   `LegalAction` mit ihrer Capability- und Modusbindung in
-  `pendingOnPlayDamageContinuation`. Nach Prevention und einer möglichen
+  `executionStack` als `on_play_damage`. Nach Prevention und einer möglichen
   Erstschadens-Ziehfolge revalidiert sie diese Bindung und setzt genau deren
   nächste Effekte fort. In das aktuelle Choice-Ereignis gelangen nur neue
   Ergebnisse; ursprüngliche Kosten, Effekte und Projektionen werden nicht
@@ -73,12 +73,51 @@ Verträge direkt.
   Fensterzustand gespeichert. Choice-Auflösung revalidiert Quelle und Kosten,
   leitet aber die Reihenfolge nicht aus veränderlicher Registry-Iteration neu
   ab.
+- Die öffentliche Kennung eines anstehenden Schadenspakets verwendet die
+  Eröffnungsversion. Pro Übergang kann nur ein Paket auf eine Antwort
+  warten. Die Kennung bleibt von der Ersatzfrage bis zur Prävention gleich.
+  Die interne `damageId` bindet weiterhin den Regelvorgang und kann die
+  physische Kennung eines ICE enthalten. Sie gehört nicht in den Beleg.
+- Die Zahl der Ersatzmöglichkeiten und die Kandidatenzahl privater
+  Runner-Entscheidungen bleiben intern. An einer Korp-Entscheidung zählen
+  nur die bereits offenen Karten der aktuellen Stufe. Die Reihenfolge
+  weiterer Quellen und die Kosten der aktuellen Wahl bleiben erhalten.
+  Der [persönliche Fensterhalt](hidden-information-architecture.md#persönlicher-fensterhalt)
+  erlaubt bei einem öffentlichen Anlass auch einen reinen Verzicht auf
+  Ersatz, bevor eine mögliche Prävention beginnt.
+- Bei einer Erhöhung durch die Cybertech-Denkfabrik entscheidet zuerst die
+  Korp. Nach Erhöhung oder Verzicht wird automatischer Schutz einmal
+  verrechnet. Für jeden verbleibenden verhinderbaren Schaden bestimmt die
+  [Prävention](../../../packages/engine/src/game/damage/prevention-sources.ts)
+  die manuellen Antworten des Runners, auch wenn kein automatischer Schutz
+  gegriffen hat. Eine Teilabwehr darf ab derselben Stufe erneut angeboten
+  werden. Bereits abgeschlossene Erhöhungen, frühere Passentscheidungen
+  und Zahlungen für Vollkörper-Konversion bleiben abgeschlossen. Erst nach
+  der letzten Antwort folgen gegebenenfalls PDCA und die Schadensauflösung.
+- Der [Ablauf der Stufen](../../../packages/engine/src/game/damage/prevention-stages.ts)
+  unterscheidet verfügbare Fähigkeiten von geschützten Zeitpunkten.
+  Bei verstärktem Runner-Halt und einer verdeckt installierten Ressource
+  legt die Engine die zu Schaden oder Tag passenden Prioritäten aus den
+  öffentlichen Kartenspezifikationen fest. Die tatsächliche Karte bestimmt
+  nur, welche konkreten Antworten verfügbar sind. Der Stand des Fensters
+  hält die verbleibenden Prioritäten in `protectedRunnerPriorities` fest.
+  Beim Pass entfällt die aktuelle Stufe. Die nächste Korp-Zahlung oder
+  spätere Runner-Prävention bleibt verfügbar. Die Engine wertet die
+  Prioritäten beim Nutzen einer Fähigkeit für das verbleibende Paket neu
+  aus, beginnend mit der aktuellen Stufe. Der Beleg für einen Pass nennt
+  ausschließlich sichtbare Quellen, die in dieser Stufe zur Wahl standen.
+  Ohne persönlichen Halt bleibt nur die reguläre Kandidatenfolge.
 - Öffnet eine fortgesetzte Effektfolge im selben Aktionsschritt ein weiteres
   Prevention-Fenster, behält der öffentliche Choice-Payload die Identität,
   Art und Menge der gerade aufgelösten Modification. Das neue Fenster liegt
   mit seiner eigenen Bindung im aktuellen Zustand und PlayerView. So bleibt
   etwa vollständig verhinderter TRAP-Schaden seinem Damage-Ereignis
   zugeordnet, auch wenn anschließend die Tag-Vermeidung offen ist.
+  Der [Zugriff](access-runtime-architecture.md) wartet auf demselben
+  [Stapel](execution-stack.md) wie eine bezahlte On-Play-Folge. Ein
+  Ersatz führt zu einem Ersatzbeleg. Bei vollständiger Prävention beträgt
+  der tatsächliche Schaden null. Beide Ergebnisse lassen zugehörige
+  Folgeeffekte zu, solange die Partie weiterläuft.
 - Direkte Tag-Erhöhungen bleiben ausschließlich in den finalen Tag- und
   Replacement-Resolvern. Der ausführbare Boundary-Test schützt diese Autorität.
 - Hidden Runner Resources werden erst über den gemeinsamen Reveal-Payload
@@ -177,17 +216,33 @@ Runbeginn, einschließlich der Quelle und tatsächlichen Schadensfolge.
 
 ## Geordnete On-Play-Effekte
 
-Ein verhinderbarer `damage`-Effekt unterbricht die deklarative On-Play-Folge
-bis zum Abschluss aller Replacement- und Prevention-Fenster. Die
-`pendingOnPlayDamageContinuation` bindet Quellinstanz, Definition,
-Schadenseffekt, nächsten Effekt und Credit-Gain-Ordinal an den gespeicherten
-Zustand. Der bestehende Choice-Owner setzt die Folge über
-`onplay-damage-continuation.ts` fort, ohne Spielkosten, Kartenbewegung oder
-Schaden zu wiederholen. Er übernimmt nur das tatsächliche Schadensresultat
-oder eine ausdrücklich abgeschlossene Ersetzung. Bei Spielende endet die
-Folge; auch der gemeinsame Effektinterpreter führt danach keine weiteren
-Effekte aus. Vollständige Prävention erlaubt die Folge bei null Schaden,
-ohne Schadenszufall oder einen Tatsächlich-Schaden-Auslöser zu erzeugen.
+Ein verhinderbarer Schadenseffekt unterbricht die deklarative Folge beim
+Ausspielen. Die [Auflösung nach einem möglichen Ersatz](../../../packages/engine/src/game/damage/after-replacement.ts)
+prüft auch bei einem Verzicht die reguläre Prävention, danach PDCA. Solange
+eine Entscheidung offen ist, wartet `on_play_damage` auf dem
+[Ausführungsstapel](execution-stack.md). Die gebundene `LegalAction`
+enthält den bezahlten Modus. Quellinstanz, Definition, Schadenskennung,
+Effektindex, nächster Effekt und Credit-Index bleiben erhalten.
+
+Die [Rückkehr](../../../packages/engine/src/game/choices/advance-execution.ts)
+übergibt nur das noch ausstehende Ergebnis an
+`onplay-damage-continuation.ts`. Der Schaden wird genau einmal verbucht.
+Eine vollständige Verhinderung verbraucht keinen Schadenszufall. Sie löst
+keine Belohnung für tatsächlichen Schaden aus. Ein vollständiger Ersatz
+bleibt als solcher erkennbar. Bei Spielende entfällt die Folge. Ist der
+Schaden bereits der letzte Effekt, kann die bezahlte Aktion enden, während
+eine unabhängige Reaktion auf Fleischschaden offen bleibt.
+
+`pendingFirstDamageRewards.remaining` hält gleichrangige Quellen in
+Reihenfolge. Bereits beim Angebot steht mit `returnTo` fest, was nach der
+letzten Quelle fortgesetzt werden muss. Die [Aufrufbindung](../../../packages/engine/src/mechanics/suspend-damage-caller.ts)
+bleibt über alle Kopien erhalten. Eine unterbrochene Belohnungsziehung legt `first_damage_draw`
+über den wartenden Aufrufer. Die Bindung folgt der Ziehfolge auch während
+einer Tag-Vermeidung. Wenn die Ziehfolge bereits abgeschlossen ist, kann
+eine private Abschlusswahl wie die von Crash Everett noch ausstehen. Der
+Wurfbeleg der Ressourcenkontrolle wird vor dem Folgeeffekt veröffentlicht.
+Nach der letzten Wahl oder automatischen Auflösung kehrt die Engine zur
+nächsten Quelle und anschließend zum nächsten Effekt zurück.
 
 Die Schadenruntime erhält den Controller der Quellkarte ausdrücklich vom
 On-Play- beziehungsweise Activated-Owner. Die Seite der gerade antwortenden
@@ -201,15 +256,14 @@ Quellentrash, verhinderter Schaden, Handverlust, entfernte Hirnschäden,
 Handlimit, Aktionszahl und dauerhafter Fleischschadenschutz stammen aus dem
 öffentlichen Ergebnis. Verdeckte Handkarten bleiben privat.
 
-Der gemeinsame Vertrag `PendingChoiceResolutionHost` bindet über
-`createPendingChoiceRuntimeHosts` sowohl die On-Play-Fortsetzung als auch die
-unabhängige Hosted-Credit-Entnahme an ihre bestehenden Owner. Im
-Choice-Dispatcher `pending-choice-damage.ts` werden Replacement,
-Event-Modification und PDCA zuerst über den Damage-Owner einschließlich
-anstehender Tag-Schadensreaktionen abgeschlossen. Die On-Play-Fortsetzung
-räumt auch bei Flatline ihre Bindung auf, bevor der Dispatcher wegen Spielende
-abbricht; weitere Effekte und andere Fortsetzungen bleiben dann aus.
-Die getrennten Fensterinvarianten prüfen beide Fortsetzungsarten.
+Der gemeinsame Vertrag `PendingChoiceResolutionHost` bindet die
+Schadensfortsetzung und die unabhängige Entnahme gespeicherter Credits
+an ihre Fachmodule. Der Aufrufer übergibt den abgenommenen Eintrag.
+Die [Fensterbindung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+prüft beim Laden und vor dem Verbrauch der Antwort die Zuordnung zum
+laufenden Ergebnis. Doppelte Rückkehr zum selben Auftrag, fremde Quelle,
+falsche Ziehnummer und abweichender Zählstand einer aktiven Ziehfolge sind
+Fehler. Bei ungültiger Spieleraktion bleibt der Ausgangsstand unverändert.
 
 Die nativen Szenarien in `paid-stress-test.test.ts` prüfen Reihenfolge,
 Teil-/Vollprävention, Flatline, Ersetzung, Quellenzuordnung, gespeicherte

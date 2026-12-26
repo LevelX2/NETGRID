@@ -219,6 +219,11 @@ it("continues the prebound ordinary MU replacement with zero remaining actions",
   expect(opened.pendingChoice?.continuation?.family).toBe(
     "runner_program_trash_before_install",
   );
+  expect(opened.pendingChoice?.continuation).toHaveProperty("programSwapOriginActionId");
+  const cause = getPlayerView(opened, "runner").pendingChoice?.continuation;
+  expect(cause).toMatchObject({ family: "runner_program_trash_before_install" });
+  expect(cause).not.toHaveProperty("preEncounterInstallOriginActionId");
+  expect(cause).not.toHaveProperty("programSwapOriginActionId");
   expect(opened.pendingChoice?.minSelections).toBe(1);
   const option = opened.pendingChoice!.options.find((o) => o.value === extra)!;
   expect(option).toBeDefined();

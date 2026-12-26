@@ -1,5 +1,5 @@
 import type {
-  ChoiceContinuation,
+  VisibleChoiceRequest,
   ChoiceOption,
   CorpArchivesRootInstallQuote,
   LegalAction,
@@ -91,7 +91,7 @@ export function sanitizeCorpArchivesRootRezQuote(
 }
 
 export function isCorpArchivesRootContinuation(
-  value: ChoiceContinuation,
+  value: NonNullable<VisibleChoiceRequest["continuation"]>,
   sourceId: string | undefined,
   definitionId: number | undefined,
 ): boolean {

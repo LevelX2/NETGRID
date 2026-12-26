@@ -1,4 +1,13 @@
-import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import {
+  currentExecution,
+  suspendExecution,
+} from "../../mechanics/execution-stack";
+import type {
+  FirstDamageDrawFrame,
+  GameState,
+  LegalAction,
+  PlayerAction,
+} from "@netgrid/shared";
 import { RUNNER_DRAW_PROJECTION_SCHEMA_VERSION } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
@@ -52,9 +61,15 @@ export function recordFirstRunnerDamage(
   if (!remaining.length) return;
   if (state.pendingFirstDamageRewards)
     throw Error("first_damage_reward_window_occupied");
+  // A dependent trash stays on the stack throughout prevention. Other
+  // callers bind when they suspend their remaining effects after damage.
+  const caller = currentExecution(state);
   state.pendingFirstDamageRewards = {
     turnSerial: turnSerial!,
     damageId,
+    returnTo: caller?.kind === "trash_damage_source" && caller.damageId === damageId
+      ? caller.kind
+      : "standalone",
     returnActiveSide: state.activeSide,
     remaining,
   };
@@ -79,7 +94,7 @@ export function openFirstDamageReward(state: GameState): void {
   const pending = state.pendingFirstDamageRewards;
   if (
     !pending ||
-    pending.drawing ||
+    currentExecution(state)?.kind === "first_damage_draw" ||
     state.winner ||
     state.pendingChoice ||
     state.runnerDrawSequence ||
@@ -124,6 +139,35 @@ export function openFirstDamageReward(state: GameState): void {
   state.activeSide = "runner";
 }
 
+export function firstDamageDrawPending(state: GameState): boolean {
+  return !!(
+    state.pendingChoice ||
+    state.runnerDrawSequence ||
+    state.eventModificationWindow ||
+    state.replacementWindow ||
+    state.pendingAddTagContinuation ||
+    state.tagAvoidanceDrawFrames?.length
+  );
+}
+
+export function completeFirstDamageDraw(
+  state: GameState,
+  action: LegalAction,
+  frame: FirstDamageDrawFrame,
+) {
+  if (
+    frame.damageId !== state.pendingFirstDamageRewards?.damageId ||
+    frame.damageId !== state.firstRunnerDamageThisTurn?.damageId ||
+    state.cardInstances[frame.sourceCardId]?.definitionId !==
+      frame.sourceDefinitionId ||
+    !Number.isSafeInteger(frame.drawnCount) ||
+    frame.drawnCount < 0
+  )
+    throw Error("first_damage_draw_return_unbound");
+  resultPayload(action, frame, "completed", frame.drawnCount);
+  resumeFirstDamageRewards(state, action);
+}
+
 /** Finish ordinary draw/tax/replacement before the next independently bound copy. */
 export function resumeFirstDamageRewards(
   state: GameState,
@@ -137,21 +181,11 @@ export function resumeFirstDamageRewards(
     delete state.pendingFirstDamageRewards;
     return;
   }
-  if (pending.drawing) {
-    const interrupted = !!(
-      state.pendingChoice ||
-      state.runnerDrawSequence ||
-      state.eventModificationWindow ||
-      state.pendingAddTagContinuation
-    );
-    resultPayload(
-      action,
-      pending.drawing,
-      interrupted ? "pending" : "completed",
-      pending.drawing.drawnCount,
-    );
-    if (interrupted) return;
-    delete pending.drawing;
+  const drawing = currentExecution(state);
+  if (drawing?.kind === "first_damage_draw") {
+    if (firstDamageDrawPending(state))
+      resultPayload(action, drawing, "pending", drawing.drawnCount);
+    return;
   }
   if (!pending.remaining.length) {
     // Damage can end the run; its last window no longer decides who acts.
@@ -188,7 +222,7 @@ export function resolveFirstDamageDrawChoice(
     !choice ||
     choice.source !== FIRST_DAMAGE_DRAW_SOURCE ||
     !pending ||
-    pending.drawing ||
+    currentExecution(state)?.kind === "first_damage_draw" ||
     !reward ||
     pending.turnSerial !== state.turnSerial ||
     pending.damageId !== state.firstRunnerDamageThisTurn?.damageId ||
@@ -215,10 +249,19 @@ export function resolveFirstDamageDrawChoice(
     resultPayload(action, reward, "declined", 0);
     return;
   }
-  pending.drawing = { ...reward, drawnCount: 0 };
   const summary = draw.drawRunnerCards(state, reward.amount);
-  pending.drawing.drawnCount = summary.drawnCount;
-  if (state.runnerDrawSequence)
-    pending.drawing.drawSequenceId = state.runnerDrawSequence.sequenceId;
   draw.applyRunnerDrawSummaryPayload(state, action, summary);
+  if (!state.winner && firstDamageDrawPending(state)) {
+    suspendExecution(state, {
+      kind: "first_damage_draw",
+      damageId: pending.damageId,
+      ...reward,
+      drawnCount: summary.drawnCount,
+      ...(state.runnerDrawSequence
+        ? { drawSequenceId: state.runnerDrawSequence.sequenceId }
+        : {}),
+    });
+  } else {
+    resultPayload(action, reward, "completed", summary.drawnCount);
+  }
 }

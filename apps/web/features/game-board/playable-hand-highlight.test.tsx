@@ -134,6 +134,17 @@ describe.each(["corp", "runner"] as const)("%s playable hand cards", (side) => {
     },
   );
 
+  it("renders the same hand without a human controller or action menu", () => {
+    const active = buildMatchPlayerOffer(getPlayerView(handState(side), side));
+    const passive = { ...active, legalActions: [] };
+    const html = renderHand(passive);
+    const cards = (markup: string) => [...markup.matchAll(/class="card\b/g)].length;
+    expect(cards(html)).toBeGreaterThan(0);
+    expect(cards(html)).toBe(cards(renderHand(active)));
+    expect(highlightCount(html)).toBe(0);
+    expect(html).not.toMatch(/class="card\b[^"]*\bhasActions\b/);
+  });
+
   it("removes the outline when disabled without removing card actions", () => {
     const view = getPlayerView(handState(side), side);
     for (const options of [{ enabled: false }, { disabled: true }]) {

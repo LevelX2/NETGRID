@@ -2,38 +2,26 @@ import {
   applyRandomizedIceInstallSelection,
   applyRandomizedTraceBidSelection,
   applyRandomizedTurnPlanSelection,
-  quoteCorpPunishRoute,
-  quoteRandomizedIceInstallSelection,
-  quoteRandomizedTraceBidSelection,
-  quoteRandomizedTurnPlanSelection,
 } from "@netgrid/engine";
-import type { AiDecision, GameState } from "@netgrid/shared";
-import type { AiDecisionRuntimeOptions } from "../runtime/choose-ai-action";
+import type { AiDecision, GameState, Side } from "@netgrid/shared";
 
-export function simulationEngineRuntimeOptions(
-  state: GameState,
-): Pick<
-  AiDecisionRuntimeOptions,
-  | "quoteCorpPunishRoute"
-  | "quoteRandomizedIceInstallSelection"
-  | "quoteRandomizedTraceBidSelection"
-  | "quoteRandomizedTurnPlanSelection"
-> {
-  return {
-    quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
-    quoteRandomizedIceInstallSelection: (request) =>
-      quoteRandomizedIceInstallSelection(state, request),
-    quoteRandomizedTraceBidSelection: (request) =>
-      quoteRandomizedTraceBidSelection(state, request),
-    quoteRandomizedTurnPlanSelection: (request) =>
-      quoteRandomizedTurnPlanSelection(state, request),
-  };
-}
+export { playerRuleQueries as simulationEngineRuntimeOptions } from "@netgrid/engine";
+
 export function applySimulationEngineSelection(
   state: GameState,
+  side: Side,
   decision: AiDecision,
   idempotencyKey: string,
 ) {
+  if (decision.engineCommand && decision.engineCommand.quote.side !== side)
+    return {
+      ok: false as const,
+      state,
+      error: {
+        code: "ERR_WRONG_SIDE" as const,
+        message: "Die Auswahl gehört zur anderen Spielseite.",
+      },
+    };
   if (decision.selectionKind === "engine_randomized_ice_install_selection")
     return applyRandomizedIceInstallSelection(state, {
       ...decision.engineCommand,
