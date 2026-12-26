@@ -1,0 +1,45 @@
+diff --git a/scripts/linux/runtime.mjs b/scripts/linux/runtime.mjs
+index 6eac20f607..763eaa78e1 100644
+--- a/scripts/linux/runtime.mjs
++++ b/scripts/linux/runtime.mjs
+@@ -1,0 +2 @@ import {
++  existsSync,
+@@ -9 +10 @@ import path from "node:path";
+-import { fileURLToPath, pathToFileURL } from "node:url";
++import { fileURLToPath } from "node:url";
+@@ -220,0 +222 @@ export function superviseChild(role, child, parent = process) {
++// Node resolves the module path but keeps the current symlink in argv[1].
+@@ -223 +225,2 @@ if (
+-  import.meta.url === pathToFileURL(process.argv[1]).href
++  existsSync(process.argv[1]) &&
++  import.meta.filename === realpathSync(process.argv[1])
+diff --git a/scripts/linux/runtime.test.mjs b/scripts/linux/runtime.test.mjs
+index c88f4a33f2..e94e96dcb8 100644
+--- a/scripts/linux/runtime.test.mjs
++++ b/scripts/linux/runtime.test.mjs
+@@ -241,0 +242,25 @@ test("weist ungültige Startparameter vor dem Prozessstart ab", () => {
++test("runs the Linux entry point through the current symlink", async (t) => {
++  const { spawnSync } = await import("node:child_process");
++  const { mkdtemp, rmdir, symlink, unlink } = await import("node:fs/promises");
++  const { tmpdir } = await import("node:os");
++  const root = await mkdtemp(path.join(tmpdir(), "netgrid-entry-"));
++  const current = path.join(root, "current");
++  await symlink(import.meta.dirname, current, "junction");
++  t.after(async () => {
++    await unlink(current);
++    await rmdir(root);
++  });
++  // An unknown role must reach validation without starting a service.
++  for (const script of ["runtime.mjs", path.join(current, "runtime.mjs")]) {
++    const result = spawnSync(process.execPath, [script, "invalid-role"], {
++      cwd: current,
++      encoding: "utf8",
++    });
++    assert.equal(result.status, 1, script);
++    assert.match(
++      result.stderr,
++      /Error: linux_(role_required|x64_glibc_node24_required)/,
++    );
++  }
++});
++
