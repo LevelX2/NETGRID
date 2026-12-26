@@ -1,5 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
-import { corpIceInstallHasCurrentCompleteRezQuote } from "../corp/defense/corp-defense-domain-signals";
+import { corpIceInstallHasCurrentCompleteRezQuote } from "../corp/defense/ice-install-facts";
 import { corpAvailableRemoteRezCredits } from "../corp/defense/corp-defense-remote-rez-budget";
 import type { CorpStrategicOffer } from "../plans/corp-strategic-offers";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";

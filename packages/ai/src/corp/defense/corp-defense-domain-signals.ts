@@ -3,7 +3,7 @@ import { isRemoteServerId } from "@netgrid/shared";
 import { visibleBreakerCoverageQuote } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
-import { readPostInstallEffectiveRunQuote } from "../../runtime/post-install-ice-run-quote";
+import { readCorpIceInstallFacts } from "./ice-install-facts";
 import {
   readPostInstallFortForRezPlanning,
   readPostInstallRezQuoteDomain,
@@ -19,7 +19,6 @@ import type {
   AiDecisionInput,
   LegalAction,
   VisibleCard,
-  VisibleCorpRezCostQuote,
   VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -43,10 +42,7 @@ import { compareExactProbabilities } from "../../runtime/corp-score-protection-a
 import { scorePreservesHqAccessProtection } from "./score-hq-access-protection";
 import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
 import { terminalOffServerTraceBudget } from "./terminal-off-server-trace";
-import {
-  corpIceEffectsOnlyReachFutureEncounters,
-  visibleCorpIceDefenseProfile,
-} from "../../runtime/semantic-runtime-corp-effective-defense";
+import { visibleCorpIceDefenseProfile } from "../../runtime/semantic-runtime-corp-effective-defense";
 import {
   assessKnownRezzedIcePath,
   runnerRunPathCreditBudgetWithVisiblePools,
@@ -137,129 +133,6 @@ export function corpScoredAgendaIceMarkDefenseTarget(params: {
         right.effectiveStrength - left.effectiveStrength ||
         left.ice.instanceId.localeCompare(right.ice.instanceId),
     )[0]?.ice;
-}
-
-export function corpIceInstallHasCurrentCompleteRezQuote(
-  input: AiDecisionInput,
-  action: LegalAction,
-  sourceCardInstanceId: string,
-  targetServerId: string,
-): boolean {
-  const payload = action.payload;
-  return (
-    payload?.postInstallRezQuoteComplete === true &&
-    payload.postInstallRezQuoteCardId === sourceCardInstanceId &&
-    payload.postInstallRezQuoteTargetServerId === targetServerId &&
-    payload.postInstallRezQuoteExpiresAtStateVersion ===
-      input.playerView.stateVersion &&
-    typeof payload.postInstallRezQuoteFinalCredits === "number" &&
-    Number.isSafeInteger(payload.postInstallRezQuoteFinalCredits) &&
-    payload.postInstallRezQuoteFinalCredits >= 0
-  );
-}
-
-/** Position facts only; the existing defense owner still admits and selects routes. */
-export function corpIceInstallPositionEffect(
-  input: AiDecisionInput,
-  action: LegalAction,
-  sourceCard: VisibleCard | undefined,
-  serverId: string,
-): "not_excluded_by_position" | "untargeted_future_only" | "unknown" {
-  const server = input.playerView.servers.find(
-    (entry) => entry.id === serverId,
-  );
-  if (
-    !sourceCard ||
-    sourceCard.type !== "ice" ||
-    sourceCard.known === false ||
-    action.side !== "corp" ||
-    action.type !== "install_card" ||
-    action.source !== sourceCard.instanceId ||
-    action.expiresAtStateVersion !== input.playerView.stateVersion ||
-    action.payload?.placement !== "ice" ||
-    action.payload.serverId !== serverId ||
-    (serverId !== "new_remote" && !server) ||
-    !corpIceInstallHasCurrentCompleteRezQuote(
-      input,
-      action,
-      sourceCard.instanceId,
-      serverId,
-    ) ||
-    (serverId === "new_remote"
-      ? typeof action.payload.postInstallRezQuoteProjectedServerId !==
-          "string" ||
-        !isRemoteServerId(action.payload.postInstallRezQuoteProjectedServerId)
-      : action.payload.postInstallRezQuoteProjectedServerId !== serverId)
-  )
-    return "unknown";
-  const quote = currentPostInstallEffectiveRunQuote(
-    input,
-    action,
-    sourceCard,
-    serverId,
-  );
-  if (!quote) return "unknown";
-  const conditional = quote.conditionalEncounterEffects;
-  if (conditional !== undefined && !Array.isArray(conditional))
-    return "unknown";
-  if (
-    conditional?.some(
-      (effect) =>
-        !effect ||
-        typeof effect !== "object" ||
-        (effect.kind === "corp_paid_add_end_the_run_subroutine" &&
-          (!Number.isSafeInteger(effect.creditCost) || effect.creditCost < 0)),
-    )
-  )
-    return "unknown";
-  const hasQuotedCurrentPaidStop =
-    conditional?.some(
-      (effect) => effect.kind === "corp_paid_add_end_the_run_subroutine",
-    ) === true;
-  return (server?.ice.length ?? 0) === 0 &&
-    !hasQuotedCurrentPaidStop &&
-    corpIceEffectsOnlyReachFutureEncounters(
-      quote.subroutines.map((subroutine) => subroutine.type),
-    )
-    ? "untargeted_future_only"
-    : "not_excluded_by_position";
-}
-
-/** Current, bound Engine effects supply qualitative installation value.
- * Printed future potential never adds a missing current subroutine. An explicit
- * conditional paid stop remains potential for the existing funding assessment.
- */
-export function corpIceInstallDefenseProfile(
-  input: AiDecisionInput,
-  action: LegalAction | undefined,
-  source: VisibleCard | undefined,
-  serverId: string,
-) {
-  if (
-    !action ||
-    !source ||
-    corpIceInstallPositionEffect(input, action, source, serverId) !==
-      "not_excluded_by_position"
-  )
-    return undefined;
-  const quote = currentPostInstallEffectiveRunQuote(
-    input,
-    action,
-    source,
-    serverId,
-  );
-  if (!quote) return undefined;
-  const profile = visibleCorpIceDefenseProfile(source, quote.subroutines);
-  return {
-    ...profile,
-    hasImmediateStop:
-      profile.hasImmediateStop ||
-      quote.conditionalEncounterEffects?.some(
-        (effect) =>
-          effect.kind === "corp_paid_add_end_the_run_subroutine" ||
-          effect.kind === "random_encounter_run_end",
-      ) === true,
-  };
 }
 
 export function knownInstallRouteHasUsefulEffectBlockedByFunding(
@@ -456,21 +329,11 @@ export function corpQualitativeIceStagingSignal(
   const sourceCard = input.playerView.own.gripOrHq.find(
     (card) => card.instanceId === action?.source,
   );
-  const sourceDefense = corpIceInstallDefenseProfile(
-    input,
-    action,
-    sourceCard,
-    serverId,
-  );
+  const install = readCorpIceInstallFacts(input, action, sourceCard, serverId);
+  if (!action || !sourceCard || install.position !== "not_excluded_by_position")
+    return undefined;
+  const { profile: sourceDefense, rezCredits } = install;
   if (
-    !action ||
-    !sourceCard ||
-    !sourceDefense ||
-    action.side !== "corp" ||
-    action.type !== "install_card" ||
-    action.expiresAtStateVersion !== input.playerView.stateVersion ||
-    action.payload?.placement !== "ice" ||
-    action.payload.serverId !== serverId ||
     action.targetRequirements.length > 0 ||
     (action.choiceRequirements?.length ?? 0) > 0 ||
     !candidate.sourceDefinitionId ||
@@ -481,31 +344,10 @@ export function corpQualitativeIceStagingSignal(
     !facts.hasExactNonNegativeCostProfile(candidate) ||
     candidate.costProfile.clickCost !== 1 ||
     candidate.costProfile.creditCost === undefined ||
-    candidate.costProfile.creditCost > available.credits ||
-    !corpIceInstallHasCurrentCompleteRezQuote(
-      input,
-      action,
-      action.source,
-      serverId,
-    ) ||
-    typeof action.payload.postInstallRezQuoteFinalCredits !== "number"
+    candidate.costProfile.creditCost > available.credits
   ) {
     return undefined;
   }
-  if (
-    isBoundNewRemote &&
-    (typeof action.payload.postInstallRezQuoteProjectedServerId !== "string" ||
-      !isRemoteServerId(action.payload.postInstallRezQuoteProjectedServerId))
-  ) {
-    return undefined;
-  }
-  if (
-    corpIceInstallPositionEffect(input, action, sourceCard, serverId) !==
-    "not_excluded_by_position"
-  ) {
-    return undefined;
-  }
-  const rezCredits = action.payload.postInstallRezQuoteFinalCredits;
   if (
     layeredParent?.kind === "remote" &&
     !orderedRemotePathImproves(input, serverIce, sourceCard, action)
@@ -757,59 +599,13 @@ function completeCurrentPostRezRunQuote(
     : undefined;
 }
 
-function currentPostInstallEffectiveRunQuote(
-  input: AiDecisionInput,
-  action: LegalAction,
-  sourceIce: VisibleCard,
-  targetServerId: string,
-): VisibleEffectiveIceRunQuote | undefined {
-  if (
-    !sourceIce.definitionId ||
-    !actionMatchesCurrentDecision(input, action) ||
-    action.type !== "install_card" ||
-    action.source !== sourceIce.instanceId ||
-    action.payload?.placement !== "ice" ||
-    action.payload.serverId !== targetServerId ||
-    !isInstallQuoteTarget(targetServerId)
-  )
-    return undefined;
-  const result = readPostInstallEffectiveRunQuote(
-    action,
-    sourceIce.instanceId,
-    sourceIce.definitionId,
-    targetServerId,
-    input.playerView.stateVersion,
-  );
-  return result?.status === "known" ? result.quote : undefined;
-}
-
-function isInstallQuoteTarget(
-  value: string,
-): value is VisibleCorpRezCostQuote["targetServerId"] {
-  return (
-    value === "hq" ||
-    value === "rd" ||
-    value === "archives" ||
-    value === "new_remote" ||
-    /^r[0-9]+$/.test(value)
-  );
-}
-
 function noVisibleBreakerAnswerForInstall(
   input: AiDecisionInput,
-  action: LegalAction,
   source: VisibleCard | undefined,
-  serverId: string,
+  encounter: VisibleEffectiveIceRunQuote,
 ): boolean {
   const rig = input.playerView.opponent.rig;
   if (!source?.definitionId || !rig) return false;
-  const encounter = currentPostInstallEffectiveRunQuote(
-    input,
-    action,
-    source,
-    serverId,
-  );
-  if (!encounter) return false;
   return rig.every((breaker) => {
     if (
       !breaker.known ||
@@ -1198,21 +994,9 @@ export function corpGlobalDefenseInstallRouteAssessment(
   const sourceCard = input.playerView.own.gripOrHq.find(
     (card) => card.instanceId === action.source,
   );
-  const sourceDefense = corpIceInstallDefenseProfile(
-    input,
-    action,
-    sourceCard,
-    serverId,
-  );
-  const positionEffect = corpIceInstallPositionEffect(
-    input,
-    action,
-    sourceCard,
-    serverId,
-  );
-  if (!sourceDefense || positionEffect !== "not_excluded_by_position") {
-    return positionEffect === "unknown" ||
-      (positionEffect === "not_excluded_by_position" && !sourceDefense)
+  const install = readCorpIceInstallFacts(input, action, sourceCard, serverId);
+  if (install.position !== "not_excluded_by_position") {
+    return install.position === "unknown"
       ? {
           knowledge: "unknown",
           evidenceCode: "corp_ice_install_position_effect_quote_unknown",
@@ -1224,6 +1008,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
             "corp_ice_install_future_effect_has_no_following_encounter",
         };
   }
+  const sourceDefense = install.profile;
   const threatenedCentralWithLostReserve =
     (server?.ice.length ?? 0) > 0
       ? centralRezReserveConsumedBySpend(
@@ -1250,23 +1035,20 @@ export function corpGlobalDefenseInstallRouteAssessment(
     (serverId === "hq" || serverId === "rd") &&
     (server?.ice.length ?? Number.MAX_SAFE_INTEGER) ===
       Math.min(...centralIceCounts);
+  const hasStructuredDefenseValue =
+    sourceDefense.hasImmediateStop ||
+    sourceDefense.hasMeaningfulTaxOrDamage ||
+    sourceDefense.hasEncounterDisruption;
+  const hasVisibleDefenseValue =
+    sourceDefense.isVisibleIce && hasStructuredDefenseValue;
   const boundedUnknownCentralCoverage =
     (serverId === "hq" || serverId === "rd") &&
     centralAllocation?.status !== "known" &&
     server?.ice.length === 0 &&
     available.clicks >= 1 &&
-    sourceDefense.isVisibleIce &&
-    (sourceDefense.hasImmediateStop ||
-      sourceDefense.hasMeaningfulTaxOrDamage ||
-      sourceDefense.hasEncounterDisruption) &&
+    hasVisibleDefenseValue &&
     action.source !== "basic_action" &&
-    action.source !== "game_rule" &&
-    corpIceInstallHasCurrentCompleteRezQuote(
-      input,
-      action,
-      action.source,
-      serverId,
-    );
+    action.source !== "game_rule";
   const scoreMaterialCapacityRelease =
     input.playerView.own.gripOrHq.length > input.playerView.own.maxHandSize &&
     !input.playerView.own.gripOrHq.some(
@@ -1287,10 +1069,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
         legalAction.source === "basic_action" &&
         legalAction.expiresAtStateVersion === input.playerView.stateVersion,
     ) &&
-    sourceDefense.isVisibleIce &&
-    (sourceDefense.hasImmediateStop ||
-      sourceDefense.hasMeaningfulTaxOrDamage ||
-      sourceDefense.hasEncounterDisruption) &&
+    hasVisibleDefenseValue &&
     (facts.archivesHasVisibleKnownAgenda(input)
       ? serverId === "archives"
       : (centralAllocation?.status === "known" &&
@@ -1298,13 +1077,7 @@ export function corpGlobalDefenseInstallRouteAssessment(
         (centralAllocation?.status !== "known" &&
           structurallyLeastProtectedCentral)) &&
     action.source !== "basic_action" &&
-    action.source !== "game_rule" &&
-    corpIceInstallHasCurrentCompleteRezQuote(
-      input,
-      action,
-      action.source,
-      serverId,
-    );
+    action.source !== "game_rule";
   const agendaCapacityDefenseConversion =
     (serverId === "hq" || serverId === "rd") &&
     input.playerView.own.gripOrHq.length >= input.playerView.own.maxHandSize &&
@@ -1312,22 +1085,13 @@ export function corpGlobalDefenseInstallRouteAssessment(
       (card) => card.known && card.type === "agenda",
     ) &&
     available.clicks >= 1 &&
-    sourceDefense.isVisibleIce &&
-    (sourceDefense.hasImmediateStop ||
-      sourceDefense.hasMeaningfulTaxOrDamage ||
-      sourceDefense.hasEncounterDisruption) &&
+    hasVisibleDefenseValue &&
     (centralAllocation?.status === "known"
       ? centralAllocation.selectedServerId === serverId &&
         centralDefenseAllocationHasMaterialPressure(centralAllocation, serverId)
       : boundedUnknownCentralCoverage) &&
     action.source !== "basic_action" &&
-    action.source !== "game_rule" &&
-    corpIceInstallHasCurrentCompleteRezQuote(
-      input,
-      action,
-      action.source,
-      serverId,
-    );
+    action.source !== "game_rule";
   if (
     (serverId === "hq" || serverId === "rd") &&
     centralAllocation?.status !== "known" &&
@@ -1390,15 +1154,9 @@ export function corpGlobalDefenseInstallRouteAssessment(
     !sourceDefense.hasImmediateStop &&
     (sourceDefense.hasMeaningfulTaxOrDamage ||
       sourceDefense.hasEncounterDisruption) &&
-    noVisibleBreakerAnswerForInstall(input, action, sourceCard, serverId) &&
+    noVisibleBreakerAnswerForInstall(input, sourceCard, install.quote) &&
     action.source !== "basic_action" &&
-    action.source !== "game_rule" &&
-    corpIceInstallHasCurrentCompleteRezQuote(
-      input,
-      action,
-      action.source,
-      serverId,
-    );
+    action.source !== "game_rule";
   const baseline = assessGlobalDefenseEntrance(input, server, available);
   if (baseline.knowledge === "unknown") {
     return {
@@ -1463,10 +1221,6 @@ export function corpGlobalDefenseInstallRouteAssessment(
       targetCentralEvidence.recentSuccessfulAccessRunnerTurns > 0 ||
       targetCentralEvidence.serverBoundEffectIds.length > 0) &&
     (selectedCentralEvidence !== undefined || otherCentralAlreadyProtected);
-  const hasStructuredDefenseValue =
-    sourceDefense.hasImmediateStop ||
-    sourceDefense.hasMeaningfulTaxOrDamage ||
-    sourceDefense.hasEncounterDisruption;
   const establishesMissingCentralCoverage =
     isEmptyCentral &&
     otherCentralAlreadyProtected &&

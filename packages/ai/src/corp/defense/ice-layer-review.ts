@@ -1,10 +1,8 @@
 import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import type { InstallationReview } from "../../plans/corp-installation-review";
-import {
-  corpQualitativeIceStagingSignal,
-  corpIceInstallDefenseProfile,
-} from "./corp-defense-domain-signals";
+import { corpQualitativeIceStagingSignal } from "./corp-defense-domain-signals";
+import { readCorpIceInstallFacts } from "./ice-install-facts";
 import {
   CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
   corpLayeredIceStagingParent,
@@ -129,7 +127,8 @@ export function centralCover(context: PlanSchedulerContext, expand: boolean) {
         return [];
       const source = v.own.gripOrHq.find((c) => c.instanceId === a.source);
       if (
-        !corpIceInstallDefenseProfile(input, a, source, site)?.hasImmediateStop
+        !readCorpIceInstallFacts(input, a, source, site).profile
+          ?.hasImmediateStop
       )
         return [];
       const layer = reviewIceLayer(

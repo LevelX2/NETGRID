@@ -1,5 +1,5 @@
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
-import { corpIceInstallPositionEffect } from "../../corp/defense/corp-defense-domain-signals";
+import { readCorpIceInstallFacts } from "../../corp/defense/ice-install-facts";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -145,7 +145,7 @@ describe("position-bound ICE installation", () => {
       ];
       action.payload.postInstallEffectiveRunQuoteJson = JSON.stringify(quote);
     }
-    expect(corpIceInstallPositionEffect(input, action, source, "hq")).toBe(
+    expect(readCorpIceInstallFacts(input, action, source, "hq").position).toBe(
       "unknown",
     );
   });
@@ -171,7 +171,7 @@ describe("position-bound ICE installation", () => {
     const quote = JSON.parse(action.payload.postInstallEffectiveRunQuoteJson);
     quote.subroutines = [{ id: "quoted-future", type }];
     action.payload.postInstallEffectiveRunQuoteJson = JSON.stringify(quote);
-    expect(corpIceInstallPositionEffect(input, action, source, "hq")).toBe(
+    expect(readCorpIceInstallFacts(input, action, source, "hq").position).toBe(
       "untargeted_future_only",
     );
   });
@@ -191,7 +191,7 @@ describe("position-bound ICE installation", () => {
       { kind: "corp_paid_add_end_the_run_subroutine", creditCost: 1 },
     ];
     action.payload.postInstallEffectiveRunQuoteJson = JSON.stringify(quote);
-    expect(corpIceInstallPositionEffect(input, action, source, "hq")).toBe(
+    expect(readCorpIceInstallFacts(input, action, source, "hq").position).toBe(
       "not_excluded_by_position",
     );
   });

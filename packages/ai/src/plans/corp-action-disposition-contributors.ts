@@ -48,9 +48,9 @@ import {
 } from "../corp/economy/economy-domain-signals";
 import {
   corpGlobalDefenseInstallRouteAssessment,
-  corpIceInstallHasCurrentCompleteRezQuote,
   type CorpDefenseDomainSignalFacts,
 } from "../corp/defense/corp-defense-domain-signals";
+import { corpIceInstallHasCurrentCompleteRezQuote } from "../corp/defense/ice-install-facts";
 import { corpSameTurnScoreConversionPaths } from "./tactical-plan-corp-score-conversion";
 import type { PlanActionDisposition } from "./plan-scheduler";
 import { planInstanceIdForProposal } from "./plan-instance";

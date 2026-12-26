@@ -5,11 +5,11 @@ import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import type { CorpDrawAdmissionAssessment } from "../../runtime/corp-draw-admission";
 import { turnKey } from "../../runtime/runtime-identifiers";
 import {
-  corpIceInstallHasCurrentCompleteRezQuote,
   corpGlobalDefenseInstallRouteAssessment,
   corpOrderedRemoteInstallPathAssessment,
   corpQualitativeIceStagingSignal,
 } from "./corp-defense-domain-signals";
+import { corpIceInstallHasCurrentCompleteRezQuote } from "./ice-install-facts";
 import {
   CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
   corpLayeredIceStagingParent,
