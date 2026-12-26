@@ -243,6 +243,7 @@ export {
   type PublicChroniclePart,
   type ChronicleReceipt,
 } from "./chronicle-sequence";
+export { isValidCreditGainReceipt } from "./chronicle-receipt";
 export {
   projectChronicleSequences,
   type ChronicleSequenceDiagnostic,

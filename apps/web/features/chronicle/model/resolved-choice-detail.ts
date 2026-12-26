@@ -126,7 +126,7 @@ export function resolvedChoiceDetail({
       );
       if (summary.gain > 0)
         parts.push(t("details.compactGain", { amount: summary.gain }));
-      if (p.creditGainReplacement?.opened)
+      if (p.creditGainReplacement?.opened && !event.settledCreditGain)
         parts.push(
           t("details.discardAllocation", {
             target: title(INVESTMENT_FIRM_ID),

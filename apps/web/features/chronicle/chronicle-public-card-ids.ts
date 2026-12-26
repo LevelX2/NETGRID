@@ -19,7 +19,10 @@ export function publicChronicleCardDefinitionIds(
   collectPublicCardDefinitionIds(event.publicPayload, ids);
   if (payloadAbilityId(event.publicPayload) === "force_rez_or_trash_ice")
     ids.add(FORGED_ACTIVATION_ORDERS_ID);
-  if (event.publicPayload.creditGainReplacement?.opened)
+  if (
+    event.publicPayload.creditGainReplacement?.opened ||
+    event.publicPayload.creditGainReplacement?.resolved?.redirectedCredits === 0
+  )
     ids.add(INVESTMENT_FIRM_ID);
   if (typeof event.publicPayload.hackerTrackerCountersAdded === "number")
     ids.add(HACKER_TRACKER_CENTRAL_ID);
@@ -38,6 +41,8 @@ function collectPublicCardDefinitionIds(
     return;
   }
   for (const [key, entry] of Object.entries(value)) {
+    // Only the original receipt can disclose a card, never its sequence reference.
+    if (key === "chronicleParts") continue;
     if (key.endsWith("DefinitionId") && isCardDefinitionId(entry)) {
       ids.add(entry);
     } else if (key.endsWith("DefinitionIds")) {

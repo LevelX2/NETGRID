@@ -620,8 +620,13 @@ und die ICE-Bedingung von Sicherheit zahlt sich aus werden nicht veröffentlicht
 
 Der semantische Chronikformatter und das gerenderte ChroniclePanel zeigen
 Beginn, Verzicht, Teil- und Vollumleitung in DE/EN/FR aus beiden Sichten.
-Noch offene Gewinne erscheinen nicht als ausgezahlte Credits, und
-bestätigte Auswahlereignisse werden nicht als allgemeine Choices unterdrückt.
+Eine offene Verteilung ist keine Gutschrift. Nach dem Lieferabgleich
+prüft `chronicleSequencePresentation` das sichtbare Fenster vor der
+Verdichtung. Nur eine durchgehend belegte Auflösung entfernt die zugehörige
+Frage. Die auslösende Handlung und die Abrechnung bleiben sichtbar, auch
+wenn dieselbe Aktion eine neue Frage eröffnet. Beim Verzicht bleibt das
+Anlageziel erkennbar. Siehe [Ablaufvertrag](chronik-rework/Ablaufvertrag.md)
+und `apps/web/features/chronicle/chronicle-credit-gain-window.test.tsx`.
 Die native Regression liegt in
 `apps/web/app/maintenance-window-security-pays-chronicle.test.ts`.
 

@@ -45,6 +45,7 @@ import {
   chronicleRunGroupFromEvent,
   chronicleRunGroupLabel,
 } from "./model/grouping";
+import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
 import { coalesceAiPumpPresentationEvents } from "./model/ai-pump-presentation";
 import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
@@ -407,6 +408,11 @@ export function ChroniclePanel({
     () => chronicleDeliveries(events, turnContextEvents),
     [events, turnContextEvents],
   );
+  const sequences = useMemo(
+    () =>
+      chronicleSequencePresentation(delivery.diagnostic ? [] : delivery.events),
+    [delivery],
+  );
   const entries = useMemo(() => {
     if (cardPresentationStatus !== "ready" || delivery.diagnostic) return [];
     const presentationEvents = coalesceAiPumpPresentationEvents(
@@ -419,7 +425,9 @@ export function ChroniclePanel({
       translate,
     );
     const projectEvent = (event: PublicGameEvent) =>
-      projectionPlan.eventOverridesById[event.eventId] ?? event;
+      sequences.present(
+        projectionPlan.eventOverridesById[event.eventId] ?? event,
+      );
     const contextByEventId = chronicleContextByEventId(
       presentationTurnContextEvents.map(projectEvent),
       cardDetailsById,
@@ -442,6 +450,7 @@ export function ChroniclePanel({
     );
   }, [
     delivery,
+    sequences,
     side,
     cardDetailsById,
     cardPresentationsById,
@@ -523,6 +532,30 @@ export function ChroniclePanel({
           ) : entries.length === 0 ? (
             <p className="meta">{t("panel.empty")}</p>
           ) : null}
+          {cardPresentationStatus === "ready" &&
+            sequences.diagnostics.map(
+              ({ code, eventId, historyRevision }, index) => {
+                const notice = code === "missing_start" || code === "step_gap";
+                return (
+                  <p
+                    className="meta"
+                    role={notice ? "status" : "alert"}
+                    key={`${historyRevision}:${eventId}:${code}:${index}`}
+                    data-chronicle-diagnostic={code}
+                    data-chronicle-origin={`${historyRevision}:${eventId}`}
+                  >
+                    {t(
+                      code === "missing_start"
+                        ? "panel.sequenceStartMissing"
+                        : code === "step_gap"
+                          ? "panel.sequenceGap"
+                          : "panel.sequenceInvalid",
+                      { eventId },
+                    )}
+                  </p>
+                );
+              },
+            )}
           {groupedEntries.map((group) => {
             const groupKey = group.groupInstanceKey;
             const groupRenderKey = `${groupKey}:${group.oldestItemId}`;

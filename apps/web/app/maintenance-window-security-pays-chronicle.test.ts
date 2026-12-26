@@ -178,6 +178,13 @@ describe("Security Pays chronicle", () => {
       ).toMatchObject({
         opened: { ...opened, sourceCardInstanceId: source },
       });
+      verifyDisplay(state, before.eventLog.length, (_items, html, locale) => {
+        expect(html).toMatch(
+          { de: /wählt/i, en: /choosing/i, fr: /choisit/i }[locale],
+        );
+        expect(html).toContain("Investment Firm");
+        expect(accessibleCreditText(html)).toMatch(creditAmount(gain));
+      });
       state = applyChoices(state, "corp", ["redirect_" + redirect]);
       expect(state.pendingChoice).toBeUndefined();
       const net = gain - redirect - debt;
@@ -223,7 +230,8 @@ describe("Security Pays chronicle", () => {
           expect(
             events.every((e) => !shouldSuppressChronicleEventItem(e)),
           ).toBe(true);
-          expect(html).toMatch(choosing);
+          expect(html).not.toMatch(choosing);
+          expect(accessibleCreditText(html)).toMatch(creditAmount(net));
           expect(html).toContain("Investment Firm");
           if (redirect)
             expect(accessibleCreditText(html)).toMatch(

@@ -33,23 +33,41 @@ export function chronicleReceiptBinding(
   if (
     !facts ||
     owner !== "corp" ||
+    !isValidCreditGainReceipt(gain, receipt.kind) ||
+    ((opening || sourceDefinitionId !== undefined) &&
+      sourceDefinitionId !== facts.sourceDefinitionId) ||
+    (opening
+      ? step !== 0 || status !== "open"
+      : step !== 1 || status !== "completed")
+  )
+    return;
+  return JSON.stringify([facts.choiceId, facts.requestedCredits]);
+}
+
+/** A broken sequence must never turn a valid, independent receipt into an
+ * inferred payment or allow an invalid amount to reach the renderer. */
+export function isValidCreditGainReceipt(
+  gain: PublicEventPayload["creditGainReplacement"],
+  kind: "creditGainOpened" | "creditGainResolved",
+): boolean {
+  const opening = kind === "creditGainOpened";
+  const facts = opening ? gain?.opened : gain?.resolved;
+  if (
+    !facts ||
     typeof facts.choiceId !== "string" ||
     !facts.choiceId.trim() ||
     !integer(facts.requestedCredits) ||
     facts.requestedCredits === 0 ||
     (facts.sourceDefinitionId !== undefined &&
       !isCardDefinitionId(facts.sourceDefinitionId)) ||
-    ((opening || sourceDefinitionId !== undefined) &&
-      sourceDefinitionId !== facts.sourceDefinitionId)
+    (facts.serverLabel !== undefined &&
+      typeof facts.serverLabel !== "string") ||
+    (facts.serverId !== undefined && typeof facts.serverId !== "string")
   )
-    return;
-  if (opening) {
-    if (step !== 0 || status !== "open") return;
-  } else {
+    return false;
+  if (!opening) {
     const result = gain?.resolved;
     if (
-      step !== 1 ||
-      status !== "completed" ||
       !result ||
       !integer(result.poolCredits) ||
       !integer(result.interceptedCredits) ||
@@ -59,7 +77,9 @@ export function chronicleReceiptBinding(
         ? !isCardDefinitionId(result.targetDefinitionId) ||
           typeof result.targetCardInstanceId !== "string" ||
           !result.targetCardInstanceId.trim() ||
-          !result.hostedCredits
+          // Investment Firm receipts always contain a 2:1 allocation.
+          // Never infer or repair either reported amount.
+          result.hostedCredits !== result.redirectedCredits * 2
         : result.targetDefinitionId !== undefined ||
           result.targetCardInstanceId !== undefined ||
           result.hostedCredits !== 0) ||
@@ -68,7 +88,7 @@ export function chronicleReceiptBinding(
         result.redirectedCredits !==
         result.requestedCredits
     )
-      return;
+      return false;
   }
-  return JSON.stringify([facts.choiceId, facts.requestedCredits]);
+  return true;
 }

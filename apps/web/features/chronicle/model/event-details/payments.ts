@@ -136,9 +136,37 @@ export function creditGainReplacementDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, p, action, hidden, n, name, known, say, detail } = facts;
+  if (
+    facts.event.invalidCreditGain &&
+    (action === "resolve_choice" ||
+      action === "gain_credit" ||
+      action === "gain_credits" ||
+      action === "corp_gain_credit")
+  )
+    return {
+      title: t("panel.receiptInvalid"),
+      category: "system",
+      visibility: "system",
+      chips: [],
+      replaceCardContext: true,
+    };
   const replacement = p.creditGainReplacement;
   if (replacement) {
-    const { opened, resolved } = replacement;
+    const { resolved } = replacement;
+    const opened = facts.event.settledCreditGain
+      ? undefined
+      : replacement.opened;
+    if (!opened && !resolved && facts.event.settledCreditGain) {
+      if (hidden === "draw_discard")
+        return say("corpDiscardAllocated", { count: known(n("movedCount")) });
+      if (
+        action === "gain_credit" ||
+        action === "corp_gain_credit" ||
+        action === "gain_credits"
+      )
+        return say("creditAllocationAction", {}, undefined, "economy");
+      return;
+    }
     const describeSource = (gain: PublicCreditGainWindow) => {
       const card = name(gain.sourceDefinitionId);
       if (gain.sourceDefinitionId !== undefined && !card?.trim())
@@ -171,8 +199,14 @@ export function creditGainReplacementDetail(
         },
       );
     }
-    const destination = name(resolved?.targetDefinitionId);
-    if (resolved && resolved.redirectedCredits > 0 && !destination?.trim())
+    const destination =
+      resolved &&
+      name(
+        resolved.redirectedCredits === 0
+          ? INVESTMENT_FIRM_ID
+          : resolved.targetDefinitionId,
+      );
+    if (resolved && !destination?.trim())
       throw Error("chronicle_credit_gain_target_unbound");
     const completion = resolved
       ? detail(
@@ -211,6 +245,9 @@ export function creditGainReplacementDetail(
         .join(" · "),
       category: "economy",
       replaceCardContext: true,
+      ...(action === "jack_out" || action === "score_agenda"
+        ? { includeActionTitle: true as const }
+        : {}),
       chips: gainTitle ? [gainTitle] : [],
       ...(gainSourceId && gainTitle
         ? { cardDefinitionId: gainSourceId, cardTitle: gainTitle }

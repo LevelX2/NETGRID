@@ -1035,7 +1035,7 @@ export function formatSemanticChronicleEvent(
     groupLabel,
   };
   const detail = chronicleEventDetail(event, side, context, subject, server);
-  const { replaceCardContext, ...fields } = detail ?? {};
+  const { replaceCardContext, includeActionTitle, ...fields } = detail ?? {};
   if (
     replaceCardContext &&
     (!fields.cardDefinitionId || fields.cardDefinitionId !== item.cardDefinitionId)
@@ -1049,6 +1049,8 @@ export function formatSemanticChronicleEvent(
     ...item,
     ...fields,
   };
+  if (includeActionTitle && fields.title)
+    result.title = `${item.title} ${fields.title}`;
   if (
     actionType === "repair_card" &&
     payload.normalMaintenancePayment &&

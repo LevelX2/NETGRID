@@ -104,7 +104,9 @@ Der Sammler verändert weder die Belege noch deren Reihenfolge.
 `packages/engine/src/index-tests/mechanics/chronicle-credit-gain.test.ts`
 prüft beide Sichten nach jedem Schritt, die wiedergegebenen Ereignisse und
 den Endhash jedes Teilverlaufs. Er prüft auch den Abschluss nach gekürzter
-Historie. Die Webdarstellung folgt in 03b.4.
+Historie. Der Web-Test `chronicle-credit-gain-window.test.tsx` prüft
+im gerenderten Panel Beginn, Zwischenstand und Ende, Ausschnitte mit und
+ohne zusätzlichen Zugkontext, Versionswechsel und beschädigte Belege.
 
 | Aktion | Öffentliche Belege und Reihenfolge | Erwartung |
 |---|---|---|
@@ -170,6 +172,23 @@ Kartenzweig im Sammler. Die Piloten in 05b/c übernehmen die gespeicherte
 Herkunft aus `runner-discard-price-hq-inspection.ts` und
 `revealed-search-install-chronicle.ts` aus der Pilothistorie. Die Familien-
 und Phasenvergleiche aus D gehören in die jeweiligen fachlichen Leser.
+
+## Umsetzung im sichtbaren Fenster
+
+`ChroniclePanel` gibt den abgeglichenen Ausschnitt vor der ersten
+Zusammenfassung an `chronicleSequencePresentation`. Ein längerer
+Zugkontext liefert keine zusätzlichen Belege. Ein vollständiger Ablauf
+kennzeichnet die ersetzte offene Frage in der Anzeigekopie. Die Zuordnung
+der Auszahlung bleibt beim erzeugenden Ereignis. Eine andere, dort neu
+eröffnete Frage hat ihren eigenen Ursprung. Die vorherige Sonderprüfung
+für direkt benachbarte Abwurf- und Gewinnentscheidungen entfällt.
+
+Die öffentliche Herkunft einer Diagnose besteht aus Revision und
+Ereignisnummer. Das Panel unterscheidet einen fehlenden Anfang, eine Lücke
+und einen Widerspruch. Bei ungültiger Zuordnung prüft der vorhandene
+Shared-Leser den ursprünglichen Beleg einzeln. Eine unmögliche Aufteilung
+liefert keine Erfolgsmeldung. Kartenverweise stammen aus den erlaubten
+Quittungen des Empfängers. Ablaufbezüge liefern keine zusätzlichen Namen.
 
 ## Prüfschritte und Überschneidungen
 

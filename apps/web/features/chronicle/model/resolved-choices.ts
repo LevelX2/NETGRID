@@ -11,6 +11,8 @@ import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement"
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
 export type ChoiceEvent = PublicGameEvent & {
+  settledCreditGain?: true;
+  invalidCreditGain?: true;
   choiceSummary?:
     | {
         kind: "search";
@@ -297,7 +299,6 @@ function projectDrawDecisions({
   action,
   same,
   source,
-  current,
   replace,
   remove,
   runner,
@@ -306,18 +307,6 @@ function projectDrawDecisions({
   independent,
   payment,
 }: ChoicePair) {
-  const allocation = p.creditGainReplacement?.opened;
-  if (
-    corp &&
-    sameActor &&
-    current.choiceSummary?.kind === "discard" &&
-    allocation &&
-    allocation.choiceId === q.creditGainReplacement?.resolved?.choiceId &&
-    allocation.sourceDefinitionId ===
-      q.creditGainReplacement.resolved.sourceDefinitionId
-  )
-    remove("creditGainReplacement", "corpDiscardCreditGainPending");
-
   if (
     runner &&
     same(
