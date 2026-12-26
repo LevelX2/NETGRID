@@ -85,6 +85,15 @@ Verträge direkt.
   Der [persönliche Fensterhalt](hidden-information-architecture.md#persönlicher-fensterhalt)
   erlaubt bei einem öffentlichen Anlass auch einen reinen Verzicht auf
   Ersatz, bevor eine mögliche Prävention beginnt.
+- Bei einer Erhöhung durch die Cybertech-Denkfabrik entscheidet zuerst die
+  Korp. Nach Erhöhung oder Verzicht wird automatischer Schutz einmal
+  verrechnet. Für jeden verbleibenden verhinderbaren Schaden bestimmt die
+  [Prävention](../../../packages/engine/src/game/damage/prevention-sources.ts)
+  die manuellen Antworten des Runners, auch wenn kein automatischer Schutz
+  gegriffen hat. Eine Teilabwehr darf ab derselben Stufe erneut angeboten
+  werden. Bereits abgeschlossene Erhöhungen, frühere Passentscheidungen
+  und Zahlungen für Vollkörper-Konversion bleiben abgeschlossen. Erst nach
+  der letzten Antwort folgen gegebenenfalls PDCA und die Schadensauflösung.
 - Der [Ablauf der Stufen](../../../packages/engine/src/game/damage/prevention-stages.ts)
   unterscheidet verfügbare Fähigkeiten von geschützten Zeitpunkten.
   Bei verstärktem Runner-Halt und einer verdeckt installierten Ressource
@@ -95,7 +104,9 @@ Verträge direkt.
   Beim Pass entfällt die aktuelle Stufe. Die nächste Korp-Zahlung oder
   spätere Runner-Prävention bleibt verfügbar. Die Engine wertet die
   Prioritäten beim Nutzen einer Fähigkeit für das verbleibende Paket neu
-  aus. Ohne persönlichen Halt bleibt nur die reguläre Kandidatenfolge.
+  aus, beginnend mit der aktuellen Stufe. Der Beleg für einen Pass nennt
+  ausschließlich sichtbare Quellen, die in dieser Stufe zur Wahl standen.
+  Ohne persönlichen Halt bleibt nur die reguläre Kandidatenfolge.
 - Öffnet eine fortgesetzte Effektfolge im selben Aktionsschritt ein weiteres
   Prevention-Fenster, behält der öffentliche Choice-Payload die Identität,
   Art und Menge der gerade aufgelösten Modification. Das neue Fenster liegt
@@ -223,7 +234,9 @@ Schaden bereits der letzte Effekt, kann die bezahlte Aktion enden, während
 eine unabhängige Reaktion auf Fleischschaden offen bleibt.
 
 `pendingFirstDamageRewards.remaining` hält gleichrangige Quellen in
-Reihenfolge. Eine unterbrochene Belohnungsziehung legt `first_damage_draw`
+Reihenfolge. Bereits beim Angebot steht mit `returnTo` fest, was nach der
+letzten Quelle fortgesetzt werden muss. Die [Aufrufbindung](../../../packages/engine/src/mechanics/suspend-damage-caller.ts)
+bleibt über alle Kopien erhalten. Eine unterbrochene Belohnungsziehung legt `first_damage_draw`
 über den wartenden Aufrufer. Die Bindung folgt der Ziehfolge auch während
 einer Tag-Vermeidung. Wenn die Ziehfolge bereits abgeschlossen ist, kann
 eine private Abschlusswahl wie die von Crash Everett noch ausstehen. Der

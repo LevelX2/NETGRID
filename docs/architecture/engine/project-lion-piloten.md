@@ -116,3 +116,20 @@ Wiederholungen belegen keinen anhaltenden Einbruch. Die Schwankungen
 erlauben keine verlässliche Aussage über kleine Laufzeitunterschiede.
 Aus den beiden Piloten folgt keine Geschwindigkeitszusage für andere
 Mechaniken oder vollständige Partien.
+
+### Nachprüfung der Rückkehrbindung
+
+Aufbauend auf `ca3d403c32` bindet die Erstschadenfolge bereits beim
+Angebot ihren Aufrufer mit `returnTo`. Die erneute Messung verwendet
+dieselben acht Fälle. Nur die Größe und die Kennung der sieben wartenden
+Zustände ändern sich. Alle Ausgangsstellungen, Übergangszahlen und
+Endkennungen sowie die Korp-Wahl bleiben gleich.
+
+| Wartezustand | Byte vorher | Byte danach | Änderung |
+| --- | ---: | ---: | ---: |
+| Stresstest, eine Apotheke ohne Umleitung | 20 047 | 20 075 | +28 |
+| Stresstest, eine Apotheke mit Umleitung, beide Antworten | 20 726 | 20 754 | +28 |
+| Stresstest, zwei Apotheken mit Umleitung, beide Antworten | 20 834 | 20 862 | +28 |
+| TRAP direkt | 24 532 | 24 559 | +27 |
+| TRAP mit Prävention | 24 611 | 24 638 | +27 |
+| Korp ohne Unterbrechung | 15 611 | 15 611 | 0 |

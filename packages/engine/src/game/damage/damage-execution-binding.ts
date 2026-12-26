@@ -39,6 +39,13 @@ export function damageExecutionBindingError(
   state: GameState,
 ): string | undefined {
   const stack = state.executionStack;
+  const rewards = state.pendingFirstDamageRewards;
+  if (rewards) {
+    const first = stack?.[0];
+    const caller =
+      first && first.kind !== "first_damage_draw" ? first.kind : "standalone";
+    if (rewards.returnTo !== caller) return "execution_return_order_invalid";
+  }
   if (stack === undefined) return;
   if (!validDamageReturnOrder(stack)) return "execution_return_order_invalid";
   const caller = stack[0]!;

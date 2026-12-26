@@ -1,4 +1,4 @@
-import { suspendExecution } from "../../mechanics/execution-stack";
+import { suspendDamageCaller } from "../../mechanics/suspend-damage-caller";
 import { damageResolutionId } from "../damage/damage-event-resolution";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
@@ -305,7 +305,7 @@ function handleSchlaghundAction(
     definition.id,
   );
   if (host.state.pendingChoice) {
-    suspendExecution(host.state, {
+    suspendDamageCaller(host.state, {
       kind: "trash_damage_source",
       origin: {
         source: legalAction.source,

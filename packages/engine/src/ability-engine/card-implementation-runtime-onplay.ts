@@ -1,4 +1,4 @@
-import { suspendExecution } from "../mechanics/execution-stack";
+import { suspendDamageCaller } from "../mechanics/suspend-damage-caller";
 import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
@@ -594,7 +594,7 @@ export function executeOnPlayCardImplementationAbility(
         : state.imminentEvent?.payload.damageId;
       if (typeof damageId !== "string" || !damageId)
         throw Error("on_play_damage_event_missing");
-      suspendExecution(state, {
+      suspendDamageCaller(state, {
         kind: "on_play_damage",
         step: damageResolved ? "continue_effects" : "finish_damage",
         damageId,

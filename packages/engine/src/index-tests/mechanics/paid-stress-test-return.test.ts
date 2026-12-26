@@ -10,6 +10,12 @@ import {
 } from "../../index";
 import { paidStressTestFixture } from "../../test-fixtures/paid-stress-test";
 import {
+  firstDamageRewardFixture,
+  startDamageEncounter,
+  sufferEncounterDamage,
+} from "../../test-fixtures/first-damage-reward-fixture";
+import { addRezzedCorpRootForTest } from "../../test-fixtures/index-test-helpers";
+import {
   apply,
   applyChoice,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
@@ -189,7 +195,14 @@ it.each([
   },
 );
 
-it.each(["draw", "count", "missing", "damage", "effect"] as const)(
+it.each([
+  "draw",
+  "count",
+  "missing",
+  "damage",
+  "effect",
+  "lost caller",
+] as const)(
   "rejects an altered %s binding without consuming the Corp answer",
   (part) => {
     const { initial, event } = paidStressTestFixture(1, true);
@@ -198,7 +211,9 @@ it.each(["draw", "count", "missing", "damage", "effect"] as const)(
       "runner",
       (a) => a.type === "play_event" && a.source === event,
     );
-    const state = applyChoice(damaged, "runner", "draw");
+    const state: GameState = JSON.parse(
+      JSON.stringify(applyChoice(damaged, "runner", "draw")),
+    );
     const [parent, child] = state.executionStack!;
     if (
       parent?.kind !== "on_play_damage" ||
@@ -209,6 +224,7 @@ it.each(["draw", "count", "missing", "damage", "effect"] as const)(
     else if (part === "count") child.drawnCount = 99;
     else if (part === "missing") delete child.drawSequenceId;
     else if (part === "damage") parent.damageId += ".wrong";
+    else if (part === "lost caller") state.executionStack = [child];
     else parent.nextEffectIndex += 1;
     expect(validateGameState(state).ok).toBe(false);
     const before = structuredClone(state);
@@ -232,6 +248,63 @@ it.each(["draw", "count", "missing", "damage", "effect"] as const)(
     expect(state).toEqual(before);
   },
 );
+
+it("restores a standalone pharmacy draw after ICE damage with no paid caller", () => {
+  const { state } = firstDamageRewardFixture(1);
+  addRezzedCorpRootForTest(state, 1304, "r1", "control");
+  addRezzedCorpRootForTest(state, 541, "r2", "firm");
+  const initial = startDamageEncounter(state, 469);
+  const damaged = sufferEncounterDamage(initial);
+  expect(damaged.executionStack).toBeUndefined();
+  const after = applyChoice(damaged, "runner", "draw");
+  const restored: GameState = JSON.parse(JSON.stringify(after));
+  expect(restored.executionStack).toMatchObject([
+    { kind: "first_damage_draw" },
+  ]);
+  expect(restored.pendingFirstDamageRewards?.returnTo).toBe("standalone");
+  expect(validateGameState(restored).errors).toEqual([]);
+  const end = applyChoice(restored, "corp", "redirect_1");
+  expect(end.runner.credits).toBe(damaged.runner.credits);
+  expect(end.randomDrawRecords).toEqual(after.randomDrawRecords);
+  expect(end.executionStack).toBeUndefined();
+  expect(end.pendingFirstDamageRewards).toBeUndefined();
+  expect(validateGameState(end).errors).toEqual([]);
+  replay(initial, end);
+  replay(restored, end);
+});
+
+it("rejects a missing caller even before draw and a completely lost stack after draw", () => {
+  const { initial, event } = paidStressTestFixture(1, true);
+  const offered = apply(
+    initial,
+    "runner",
+    (a) => a.type === "play_event" && a.source === event,
+  );
+  const interrupted = applyChoice(offered, "runner", "draw");
+  for (const original of [offered, interrupted]) {
+    const broken: GameState = JSON.parse(JSON.stringify(original));
+    delete broken.executionStack;
+    expect(validateGameState(broken).ok).toBe(false);
+    const side = broken.pendingChoice!.side;
+    const action = getLegalActions(broken, side).find(
+      (a) => a.type === "resolve_choice",
+    )!;
+    const before = structuredClone(broken);
+    expect(
+      applyAction(broken, {
+        matchId: broken.matchId,
+        side,
+        actionId: action.actionId,
+        clientKnownStateVersion: broken.stateVersion,
+        selectedChoices: {
+          choiceId: broken.pendingChoice!.choiceId,
+          selectedOptionIds: [side === "runner" ? "draw" : "redirect_1"],
+        },
+      }).ok,
+    ).toBe(false);
+    expect(broken).toEqual(before);
+  }
+});
 
 it("refuses duplicate parents, reversed returns and unbound imported frames", () => {
   const { initial, event } = paidStressTestFixture(1, true);

@@ -61,9 +61,15 @@ export function recordFirstRunnerDamage(
   if (!remaining.length) return;
   if (state.pendingFirstDamageRewards)
     throw Error("first_damage_reward_window_occupied");
+  // A dependent trash stays on the stack throughout prevention. Other
+  // callers bind when they suspend their remaining effects after damage.
+  const caller = currentExecution(state);
   state.pendingFirstDamageRewards = {
     turnSerial: turnSerial!,
     damageId,
+    returnTo: caller?.kind === "trash_damage_source" && caller.damageId === damageId
+      ? caller.kind
+      : "standalone",
     returnActiveSide: state.activeSide,
     remaining,
   };
