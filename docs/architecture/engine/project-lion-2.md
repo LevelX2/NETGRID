@@ -477,6 +477,25 @@ genau eine Karte, ein Aktionsverbrauch und bei Umleitung von einem der
 vier Credits drei neue Poolcredits. 8 Root- und 44 Engine-Fälle einschließlich
 Korp-Ziehtransaktion, Abwurf, Runner-Ereignis, Aktionsfähigkeit und Replay.
 
+### LION-15 · Getrennte Rückwege
+
+Ausgangsstand `e579714e36`. [Fragmentation Storm](../../../tests/project-lion/trace-program.test.ts)
+behält nach Run-Ende den erfolgreichen Trace über Korp-Zielwahl und
+Runner-Schutz. Erst danach gilt die Runsperre für einen Credit. Bei
+Cinderella sind Trace und Run schon vor dem Hardwareziel geschlossen.
+Die unabhängige Review verlangte eine native Gegenprobe bei Verzicht
+auf Aardvark. Beide Zweige zahlen drei Credits genau einmal. Nur beim
+Verzicht erhält Worm seine Stärke von +1. Beide schließen den Rückweg.
+
+Beim Testadapter entfällt die Erhöhung nach verhinderter Selbstzerstörung.
+Mystery Box, Reservetausch, Bio-Feedback und Programmtausch behalten
+ihre eigenen Folgen. Beim bezahlten Tausch ist eine erforderliche
+Speicherwahl von der unmittelbar möglichen Installation getrennt.
+[Second Spine](../../../packages/engine/src/index-tests/maintenance-window/second-spine.native.test.ts)
+behält beim Speichern beide Aufträge derselben Quelle. Vor der Überlastung
+endet allein die Handinstallation, bei Verzicht enden beide. 17 Root-
+und 71 Engine-Fälle einschließlich Replay. Keine Produktänderung.
+
 ## Grundlage und Nachweisgrenzen
 
 Beide Instanzen prüften dieselbe Planfassung 1 und den Code

@@ -1,0 +1,32 @@
+import { expect, it } from "vitest";
+import { validateGameState } from "../../packages/engine/src/index";
+import { applyChoice } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { preventBoxTrash } from "../../packages/engine/src/test-fixtures/mystery-box";
+import { apply, assertReplay, encounter, fortFixture, offered } from "../maintenance-window/fort-strength-relay/fixture";
+
+it("keeps the successful Trace after run end until the chosen program's protection finishes", () => {
+  const f = fortFixture([631, 250], 458);
+  const [target, guard] = f.ids;
+  if (!target || !guard) throw Error("missing Trace targets");
+  let state = encounter(f);
+  state = apply(state, offered(state, "runner", a => a.type === "continue_run"));
+  state = applyChoice(state, "corp", "bid_1");
+  state = applyChoice(state, "runner", "bid_0");
+  expect(state.run).toBeUndefined();
+  expect(state.trace?.status).toBe("trace_success_program_trash");
+  const traceId = state.trace!.traceId;
+  expect(state.pendingTraceProgramTrashContinuation?.traceId).toBe(traceId);
+  state = applyChoice(JSON.parse(JSON.stringify(state)), "corp", `card_${target}`);
+  expect(state.trace?.traceId).toBe(traceId);
+  expect(state.pendingTraceProgramTrashContinuation?.traceId).toBe(traceId);
+  expect(state.runnerTurnFlags?.runnerRunLockCreditCost ?? 0).toBe(0);
+  expect(validateGameState(state).errors).toEqual([]);
+  state = preventBoxTrash(state, guard, target);
+  expect(state.runner.rig.programs).toContain(target);
+  expect(state.runnerTurnFlags?.runnerRunLockCreditCost).toBe(1);
+  expect(state.pendingTraceProgramTrashContinuation).toBeUndefined();
+  expect(state.trace).toBeUndefined();
+  expect(state.pendingChoice).toBeUndefined();
+  expect(validateGameState(state).errors).toEqual([]);
+  assertReplay(f.before, state);
+});
