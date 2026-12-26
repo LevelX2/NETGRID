@@ -303,12 +303,23 @@ Retries. Keine Deckwertung; nextFirst: 203000. Neue Installationszwilling-
 Befunde ergänzen die vorhandene lokale Prüfvertrags-Vorbereitung; gemeinsame
 Produktursache weiter ungeklärt. Die alten drei Nachspielsperren bleiben.
 
-17 neue KI-Fehlstarts sind in 10 P2-Paarungspaketen VORBEREITET. Mit den
-fünf offenen Vorbereitungen vom 25.12. warten 15 Laborpakete mit 22 Fällen;
-noch keine neue BEREIT-Einreihung. GitHub-main ist 24073d97e1; drei fremde
-ausgehende Chronik-/CI 430/431-Commits verhindern den zusätzlichen Laborpush.
-Kein Push oder Deployment, kein Quellenpaket-Workaround. Die frühere
-Bildmigrations-Pushlücke ist dagegen bereits geschlossen. Details und
+Die 17 neuen KI-Fehlstarts und fünf älteren Vorbereitungen sind am 26.12.
+nach ausdrücklicher Nutzerfreigabe privat als 15 P2-Paarungspakete mit
+22 Fällen an Dot übergeben. Hinzu kommt eine gemeinsame P2-Vorprüfung
+des Installationszwilling-Prüfvertrags mit 30 getrennten Befunden aus den
+Tagesblöcken vom 25./26.12.; zunächst null neue Vollpartien. 16 Seiten,
+17 private Anlagen und alle offenen BEREIT/P2-Listeneinträge zurückgelesen.
+
+Der zuvor dokumentierte Veröffentlichungsblocker ist geschlossen: Lui hat
+die vier ausgehenden Commits einschließlich Chronikplanung und CI 430/431
+ausdrücklich zum normalen Push freigegeben. GitHub-main
+`d8363e8ef70e37020236027d18fdcab52f2e2e2b` / Build 13083 bestätigt.
+Offene fremde Änderungen bleiben unberührt; kein Deployment. Keine
+Originalnachspiele, Erfolgswiederholungen oder Aufhebung einer Sperre.
+Die 0-Start-Prüfhilfe bindet die ursprünglichen Plan-Generatoren; deren
+InputHash bleibt trotz später hinzugekommenem replayPolicy unverändert.
+Führende Übergabe mit Seitenlinks und fortgesetzten Manifesten:
+`docs/Berichte/Decklabor/Betreuung/2026-12-26/Dot-Uebergabe/Ergebnis.json`.
 Fortsetzung: `docs/Berichte/Decklabor/Betreuung/2026-12-26/Bericht.md`.
 
 
