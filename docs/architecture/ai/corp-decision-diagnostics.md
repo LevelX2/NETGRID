@@ -337,6 +337,26 @@ oder Reihenfolge. Eine ungeklärte Bewertung liefert keinen Beleg für
 null erreichbare Punkte. Die großzügige Gegenrechnung nach einem
 möglichen Stopp kann keinen beobachteten Weg erzeugen.
 
+Die [Auswertung nach dem Spiel](../../../packages/ai/src/simulation/corp-agenda-exposure.ts)
+fasst diese Paare unter `agendaExposure` zusammen. Ohne Vergleich bleibt
+das Feld leer (`null`). Pro Entscheidung zählt `actions` jeden geprüften
+Einbaubefehl einmal. `identifiedPoints` summiert bekannte Punktwerte pro
+physischer Kopie genau einmal über alle Alternativen und Orte. Gleiche
+Titel können verschiedene Kopien bezeichnen. Die Summe ist ein Inventar.
+Die Höchstwerte der einzelnen Wege werden niemals addiert. `rd` meldet
+zusätzlich einen erreichbaren Bestand in F&E ohne einzelne Kopien.
+`open` kennzeichnet eine ungeklärte Bewertung, einen fehlenden
+Mitschnitt oder fehlende Punkte. Ohne bezifferbare Kopie ist die
+Summe in diesen Fällen und bei erreichbarer F&E offen.
+
+`terminal` ist wahr, sobald der Runner in mindestens einer bekannten
+Lage die Siegschwelle erreichen kann. Solange diese Möglichkeit nur
+wegen einer ungeklärten Bewertung offen bleibt, ist der Wert `null`.
+Der Bericht zählt Entscheidungen mit Vergleichen einmal. Die Angaben
+zu Sieg, unvollständiger Auskunft und F&E können sich überschneiden.
+Fehlende Vergleiche außerhalb dieser Auswahl, etwa eine bereits
+abgebrochene Projektion, gehören weiter zur noch offenen Erfassung A2.
+
 Die [Wertungsprüfung](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
 bricht bei einer unbekannten Wartealternative mit ihrem Grund ab. Die
 Diagnose erhält auch den bereits berechneten Befund zum Einbau. Bleibt
