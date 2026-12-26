@@ -1,8 +1,11 @@
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  isKnownCorpCard,
+  readCorpIceRezPools,
+  type CorpIceRezPool,
+} from "./corp-ice-rez-pools";
 import type {
   AiDecisionInput,
   ChoiceOption,
-  CorpIceRezPaymentSource,
   CorpPrintedModeFollowupRoute,
   CorpPrintedModeSourceState,
   VisibleCard,
@@ -11,13 +14,6 @@ import { sanitizePrintedModeFollowupQuote } from "./printed-mode-followup-facts"
 
 type ModeQuote = NonNullable<ChoiceOption["subroutineModeQuote"]>;
 type Repair = { actions: number; credits: number };
-type Pool = {
-  card: VisibleCard;
-  available: number;
-  availability: CorpIceRezPaymentSource["availability"];
-  onEmpty: CorpIceRezPaymentSource["onEmpty"];
-  automatic: boolean;
-};
 const same = (left: unknown, right: unknown) =>
   JSON.stringify(left) === JSON.stringify(right);
 const effectIdentity = (subroutine: ModeQuote["subroutine"]) => [
@@ -31,11 +27,6 @@ const repairMatches = (left: Repair | undefined, right: Repair | undefined) =>
   left === undefined || right === undefined
     ? left === right
     : left.actions === right.actions && left.credits === right.credits;
-const ownKnown = (card: VisibleCard) =>
-  card.known === true &&
-  card.owner === "corp" &&
-  card.controller === "corp" &&
-  card.definitionId !== undefined;
 
 /** Relational boundary for the current Corp actor's Engine facts. It validates
  * source transitions and one finite ledger; it never chooses a mode or price. */
@@ -87,7 +78,7 @@ export function printedModeFollowupMatchesView(
     )!;
   if (
     server.id !== followup.serverId ||
-    !ownKnown(current) ||
+    !isKnownCorpCard(current) ||
     current.type !== "ice" ||
     current.definitionId !== quote.sourceDefinitionId ||
     current.rezzed !== true ||
@@ -122,12 +113,15 @@ export function printedModeFollowupMatchesView(
   );
   if (
     originals.size !== ids.length ||
-    [...originals.values()].some((ice) => !ownKnown(ice) || ice.type !== "ice")
+    [...originals.values()].some((ice) => !isKnownCorpCard(ice) || ice.type !== "ice")
   )
     return false;
   // An explicit unknown retains its binding; its absent routes are not a zero.
   if (followup.status === "unknown") return true;
-  const pools = currentRezPools(input);
+  const pools = readCorpIceRezPools(
+    view.own.scoreArea,
+    view.servers.flatMap((server) => server.root),
+  );
   if (!pools) return false;
   const frontier = quote.outcomeQuote?.trace?.publicResponseFrontier;
   const responseKeys = new Set<string>();
@@ -173,7 +167,7 @@ function routeMatchesOriginals(
   quote: ModeQuote,
   ids: string[],
   originals: Map<string, VisibleCard>,
-  pools: Map<string, Pool>,
+  pools: ReadonlyMap<string, CorpIceRezPool>,
 ): boolean {
   if (
     !exactSources(route.sourcesBefore, ids) ||
@@ -299,54 +293,4 @@ function routeMatchesOriginals(
         : source.automaticAmount === undefined)
     );
   });
-}
-
-function currentRezPools(
-  input: AiDecisionInput,
-): Map<string, Pool> | undefined {
-  const result = new Map<string, Pool>();
-  const scored = input.playerView.own.scoreArea;
-  const root = input.playerView.servers.flatMap((server) => server.root);
-  for (const card of [...scored, ...root]) {
-    if (!ownKnown(card) || card.maintenance) continue;
-    const profile = planningCardByDefinitionId(card.definitionId!)?.engine
-      .restrictedHostedCreditSource;
-    if (
-      !profile ||
-      !profile.usableFor.includes("rez_ice") ||
-      (profile.availability !== "corp_scored" &&
-        profile.availability !== "corp_rezzed_root")
-    )
-      continue;
-    if (
-      profile.availability === "corp_scored"
-        ? !scored.includes(card)
-        : !root.includes(card) || card.rezzed !== true
-    )
-      continue;
-    if (
-      profile.counterType !== "bit" ||
-      profile.usableFor.length !== 1 ||
-      profile.usableFor[0] !== "rez_ice"
-    )
-      return undefined;
-    const amount = card.counters?.bit;
-    if (amount === undefined || amount === 0) continue;
-    if (
-      !Number.isSafeInteger(amount) ||
-      amount < 0 ||
-      result.has(card.instanceId)
-    )
-      return undefined;
-    result.set(card.instanceId, {
-      card,
-      available: amount,
-      availability: profile.availability,
-      onEmpty: profile.onEmpty,
-      automatic:
-        "spendPolicy" in profile &&
-        profile.spendPolicy === "automatic_scoring_order",
-    });
-  }
-  return result;
 }
