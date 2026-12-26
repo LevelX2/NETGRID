@@ -182,7 +182,11 @@ export function applyPublicRunStartAndAccessContext(
   }
   const prepaid = legalAction.runnerPrepaidRunQuote;
   if (prepaid) {
-    const serverLabel = publicServerLabel(state, prepaid.targetServerId);
+    const pending = state.runnerCostPenaltySupportWindow?.prepaidRunContinuation
+      ?.sourceCardInstanceId === prepaid.sourceCardInstanceId;
+    // The quote carries the declared target. Execution can redirect the run.
+    const serverId = pending ? prepaid.targetServerId : p?.serverId;
+    const serverLabel = publicServerLabel(state, serverId);
     if (
       legalAction.type !== "activated_card_ability" ||
       legalAction.side !== "runner" ||
@@ -192,11 +196,9 @@ export function applyPublicRunStartAndAccessContext(
     )
       throw Error("public_prepaid_run_binding_missing");
     context.prepaidRunActivationPaid = prepaid.stage === "activation";
-    context.prepaidRunPaymentPending =
-      state.runnerCostPenaltySupportWindow?.prepaidRunContinuation
-        ?.sourceCardInstanceId === prepaid.sourceCardInstanceId;
+    context.prepaidRunPaymentPending = pending;
     context.sourceDefinitionId = prepaid.sourceDefinitionId;
-    context.serverId = prepaid.targetServerId;
+    context.serverId = serverId;
     context.serverLabel = serverLabel;
   }
   if (legalAction.type === "start_run" && state.run) {

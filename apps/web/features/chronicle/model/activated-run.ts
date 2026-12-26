@@ -14,10 +14,12 @@ import type { ChronicleTranslate } from "./types";
 export function activatedRun(event: PublicGameEvent) {
   const p = event.publicPayload;
   if ((p.actionType ?? event.type) !== "activated_card_ability") return;
+  const prepaid = p.prepaidRunPaymentPending === false;
   const protection = p.protectedRunEncounterStrengthIncrease;
   const delta = p.licenseRunIceStrengthDelta;
   const subtype = p.licenseRunIceBaseStrengthZeroSubtype;
   if (
+    !prepaid &&
     protection === undefined &&
     delta === undefined &&
     subtype === undefined &&
@@ -46,12 +48,7 @@ export function activatedRun(event: PublicGameEvent) {
     start.serverId !== p.serverId ||
     !isCardDefinitionId(source) ||
     start.sourceDefinitionId !== source ||
-    (p.cardDefinitionId !== undefined && p.cardDefinitionId !== source) ||
-    typeof start.paidCredits !== "number" ||
-    !Number.isSafeInteger(start.paidCredits) ||
-    start.paidCredits < 0 ||
-    start.sourceTrashed !== p.sourceTrashed ||
-    (start.sourceTrashed && p.trashedCardDefinitionId !== source)
+    (p.cardDefinitionId !== undefined && p.cardDefinitionId !== source)
   )
     throw Error("chronicle_activated_run_unbound");
   const rolls = effects.filter(
@@ -70,16 +67,34 @@ export function activatedRun(event: PublicGameEvent) {
       (roll.dieRoll === 3 && start.endedRun !== true))
   )
     throw Error("chronicle_activated_run_die_unbound");
-  const payment = {
+  const receipt = {
     roll,
     ended: start.endedRun === true,
     successful: p.runBecameSuccessful === true,
     effectId: start.effectId,
     source,
     server: start.serverId,
-    paid: start.paidCredits,
     trashed: start.sourceTrashed === true,
   };
+  if (prepaid) {
+    if (
+      typeof p.prepaidRunActivationPaid !== "boolean" ||
+      start.paidCredits !== undefined || start.sourceTrashed ||
+      protection !== undefined || delta !== undefined || subtype !== undefined ||
+      p.licenseRunSourceDefinitionId !== undefined
+    )
+      throw Error("chronicle_prepaid_run_binding_missing");
+    return { ...receipt, kind: "prepaid" as const };
+  }
+  if (
+    typeof start.paidCredits !== "number" ||
+    !Number.isSafeInteger(start.paidCredits) ||
+    start.paidCredits < 0 ||
+    start.sourceTrashed !== p.sourceTrashed ||
+    (start.sourceTrashed && p.trashedCardDefinitionId !== source)
+  )
+    throw Error("chronicle_activated_run_unbound");
+  const payment = { ...receipt, paid: start.paidCredits };
   if (protection !== undefined) {
     if (
       typeof protection !== "number" ||
@@ -114,27 +129,34 @@ export function activatedRunOutcomes(
   run: NonNullable<ReturnType<typeof activatedRun>>,
   t: ChronicleTranslate,
   catalog: PublicCardPresentationsById | undefined,
+  groupServerId?: string | null,
 ) {
   const outcomes: string[] = [];
-  if (run.paid > 0)
-    outcomes.push(t("details.runActivationPaid", { amount: run.paid }));
-  if (run.trashed) outcomes.push(t("details.runActivationTrashed"));
-  const declared = run.roll?.serverId;
-  outcomes.push(
-    declared && declared !== run.server
-      ? t("details.activatedRunDeclared", {
-          server: chronicleServerLabel(declared, t),
-        })
-      : t("details.activatedRunStarted", {
-          server: chronicleServerLabel(run.server, t),
-        }),
-  );
+  // The prepaid activation and its start are already named by prepaidRunDetail.
+  if (run.kind !== "prepaid") {
+    if (run.paid > 0)
+      outcomes.push(t("details.runActivationPaid", { amount: run.paid }));
+    if (run.trashed) outcomes.push(t("details.runActivationTrashed"));
+    const declared = run.roll?.serverId;
+    outcomes.push(
+      declared && declared !== run.server
+        ? t("details.activatedRunDeclared", {
+            server: chronicleServerLabel(declared, t),
+          })
+        : run.server === groupServerId
+          ? t("details.groupedActivatedRunStarted")
+          : t("details.activatedRunStarted", {
+              server: chronicleServerLabel(run.server, t),
+            }),
+    );
+  }
   if (run.roll) {
-    const die = cyberPsychosisChronicleText(run.roll, catalog, t);
+    const die = cyberPsychosisChronicleText(run.roll, catalog, t, groupServerId);
     if (!die) throw Error("chronicle_activated_run_die_unbound");
     outcomes.push(die);
     if (run.roll.dieRoll === 3) return outcomes;
   }
+  if (run.kind === "prepaid") return outcomes;
   if (run.kind === "base")
     outcomes.push(
       t("details.licenseRunBaseZero", {

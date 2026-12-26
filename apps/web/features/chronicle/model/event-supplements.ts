@@ -97,7 +97,7 @@ export function chronicleEventSupplement(
   if (activation) {
     if (!activatedSource) throw Error("chronicle_activated_run_source_missing");
     runStartOutcomes.push(
-      ...activatedRunOutcomes(activation, t, context.cardPresentationsById),
+      ...activatedRunOutcomes(activation, t, context.cardPresentationsById, context.runGroupServerId),
     );
   }
   const loss = runStartLoss(event);
@@ -175,7 +175,7 @@ export function chronicleEventSupplement(
   const accessedIceOutcomes = chronicleAccessedIceInstallation(p, context);
   const sacrificeRunOutcomes = chronicleResourceSacrificeRemoteRun(p, context);
   outcomes.push(...discardOutcomes, ...accessedIceOutcomes, ...sacrificeRunOutcomes);
-  let hasCompactOutcomes = !!activation || discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
+  let hasCompactOutcomes = (!!activation && activation.kind !== "prepaid") || discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
   if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
     const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
       sourceDefinitionId: number;
@@ -1327,8 +1327,14 @@ export function chronicleEventSupplement(
       effect.kind === "add_hosted_credits" ||
       effect.kind === "trash_source" ||
       effect.kind === "trash_source_when_empty";
+    // The prepaid activation already names the source, also in a single cue.
+    const prepaidIncome =
+      p.prepaidRunActivationPaid === true &&
+      effect.kind === "gain_credits" &&
+      effect.sourceDefinitionId === p.sourceDefinitionId &&
+      effect.side === "runner";
     const compactKey =
-      context.omitTurnActorPrefix &&
+      (context.omitTurnActorPrefix || prepaidIncome) &&
       item.cardDefinitionId !== undefined &&
       effect.sourceDefinitionId === item.cardDefinitionId &&
       (sourceCardResult || effect.side !== undefined)
@@ -1348,13 +1354,7 @@ export function chronicleEventSupplement(
     }
     // Prepaid income is available for the start tax. Reactions such as
     // redirection and ICE strength offers are opened only after the debit.
-    const destination =
-      p.prepaidRunActivationPaid === true &&
-      effect.kind === "gain_credits" &&
-      effect.sourceDefinitionId === p.sourceDefinitionId &&
-      effect.side === "runner"
-        ? activationIncome
-        : outcomes;
+    const destination = prepaidIncome ? activationIncome : outcomes;
     if (compactKey) {
       const result = t(`details.${compactKey}`, {
         amount: known(amount),

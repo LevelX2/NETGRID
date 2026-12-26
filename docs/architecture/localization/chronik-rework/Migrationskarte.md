@@ -158,8 +158,20 @@ gerezztes ICE im Archiv, 18 ohne, mit einem und mit zwei Zusatz-Forts und
 [Darstellung](../engine-presentation-boundaries.md#fortangaben-und-begegnungskosten-in-der-chronik)
 samt Aktionshinweisen, mehreren sichtbaren Exemplaren und einer offenen
 Wahl vor dem Einzug (04a.12.4e.2).
-Weitere Prüfpfade sind der Start durch eine Karte sowie Zugriffe,
-Fortwechsel und eigenständige Karteneffekte.
+**Aktivierte und vorausbezahlte Runs (04a.12.4f.1).** Der Start in
+`run-core-execution.ts` bindet das tatsächliche Ziel vor einem möglichen
+Sofortende. Bei Panorama und Vorschuss hält `public-run-context.ts` die
+offene Finanzierung am angesagten Fort. Bei Ausführung folgen Kennung und
+Name dem angegriffenen Fort. Der öffentliche Effekt in `build-event.ts`
+erreicht über `activated-run.ts` Kopf, Einzelmeldung und Aktionshinweis.
+`chronicle-card-run-start.test.tsx` prüft Wurf und Bankhilfe mit und ohne
+Vorlauf. `chronicle-run-start-tax.test.tsx` belegt den sofortigen Erfolg
+im leeren Archiv samt Verlust und Aufpreis. `chronicle-activated-run.test.tsx`
+prüft Ansage, Umleitung, gesperrtes oder unverändertes Ziel und Abbruch
+für die Varianten mit geänderter ICE-Stärke.
+
+Weitere Prüfpfade sind Runs aus Ereignissen, Auswahl und zusätzlichen
+Aktionen, das Run-Paar, Zugriffe, Fortwechsel und eigenständige Karteneffekte.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten

@@ -273,7 +273,7 @@ export function buildEventWithHost(
     state.lastSuccessfulRunId !== previousState.lastSuccessfulRunId
   )
     actionContext.runBecameSuccessful = true;
-  // A signed activation can already have finished (e.g. empty Archives).
+  // An activated run can already have finished (e.g. empty Archives).
   const startedRun = legalAction.activatedRunStart ??
     (state.run && state.run.runId !== previousState.run?.runId
       ? state.run
@@ -290,13 +290,18 @@ export function buildEventWithHost(
         visibility: "public",
         side: "runner",
         runId: startedRun.runId,
+        ...(legalAction.activatedRunStart && state.run?.runId !== startedRun.runId
+          ? { endedRun: true }
+          : {}),
+        ...(legalAction.runnerPrepaidRunQuote
+          ? { sourceDefinitionId: legalAction.runnerPrepaidRunQuote.sourceDefinitionId }
+          : {}),
         ...(legalAction.type === "activated_card_ability" &&
         legalAction.runEncounterProjectionQuote &&
         typeof legalAction.payload?.runActivationCreditsPaid === "number"
           ? {
               sourceDefinitionId: legalAction.runEncounterProjectionQuote.sourceDefinitionId,
               paidCredits: legalAction.payload.runActivationCreditsPaid,
-              ...(state.run?.runId !== startedRun.runId ? { endedRun: true } : {}),
               ...(legalAction.payload.sourceTrashed === true
                 ? { sourceTrashed: true }
                 : {}),

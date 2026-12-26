@@ -382,6 +382,18 @@ bezahlten Start. Dafür müssen die Fenster-ID und der lückenlose Verlauf
 über die Bankaktionen im sichtbaren Ausschnitt zusammenpassen. Die
 Aktivierung selbst und die Bankaktionen bleiben erhalten.
 
+### Vorausbezahlter Run
+
+Bei einer ausstehenden Finanzierung enthält das Ereignis das angesagte
+Fort. Erst bei der Ausführung hält die Engine den Start vor einem möglichen
+Sofortende fest. Der öffentliche `start_run`-Effekt trägt die offene
+`sourceDefinitionId`, die Run-ID und beide Fortkennungen. `serverId` und
+`serverLabel` des Ereignisses benennen dann das tatsächlich angegriffene
+Fort. Bei einer Umleitung bleibt die Ansage am Würfelergebnis derselben
+Run-ID erhalten. `endedRun` und `runBecameSuccessful` unterscheiden den
+Sofortabbruch vom erfolgreichen Abschluss im leeren Archiv. Auch nach
+Bankhilfe bleibt die vorherige Aktivierung eine eigene Handlung.
+
 ### Aktivierter Run mit geänderter ICE-Stärke
 
 Bei einem aktivierten Run mit gebundener Begegnungsstärke nennt der

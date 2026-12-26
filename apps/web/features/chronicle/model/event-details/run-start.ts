@@ -1,6 +1,7 @@
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+import { activatedRun } from "../activated-run";
 import { chronicleServerLabel } from "../chronicle-public-location";
 
 export function runStartRedirectDetail(
@@ -61,18 +62,25 @@ export function prepaidRunDetail(
       typeof p.serverId !== "string"
     )
       throw Error("chronicle_prepaid_run_binding_missing");
-    return say(
-      p.prepaidRunPaymentPending
-        ? facts.context.runFundingSettled
-          ? "overloadedRunActivation"
-          : "overloadedRunPaymentPending"
-        : p.prepaidRunActivationPaid
-          ? "overloadedRunStarted"
-          : "prepaidRunStarted",
-      {},
-      undefined,
-      "run",
-    );
+    const grouped = p.serverId === facts.context.runGroupServerId;
+    if (p.prepaidRunPaymentPending) {
+      if (!facts.context.runFundingSettled)
+        return say("overloadedRunPaymentPending", {}, undefined, "run");
+      return say(
+        grouped ? "groupedOverloadedRunActivation" : "overloadedRunActivation",
+        {}, undefined, "run",
+      );
+    }
+    const declared = activatedRun(facts.event)?.roll?.serverId;
+    if (declared && declared !== p.serverId)
+      return say(
+        p.prepaidRunActivationPaid ? "overloadedRunDeclared" : "prepaidRunDeclared",
+        { server: chronicleServerLabel(declared, facts.t) }, undefined, "run",
+      );
+    const key = p.prepaidRunActivationPaid
+      ? grouped ? "groupedOverloadedRunStarted" : "overloadedRunStarted"
+      : grouped ? "groupedPrepaidRunStarted" : "prepaidRunStarted";
+    return say(key, {}, undefined, "run");
   }
 }
 

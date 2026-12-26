@@ -102,6 +102,29 @@ function check(
       const title = (e: PublicGameEvent) =>
         normalize(formatChronicleEvent(e, side, ctx).title);
       const item = title(final);
+      if (final.publicPayload.prepaidRunPaymentPending === false) {
+        const source = cardPresentationsById[651]!.title;
+        const activation = pending ?? final;
+        const income = normalize(translate("details.compactGain", { amount: 4 }));
+        const activated = title(activation);
+        expect(activated.split(source), activated).toHaveLength(2);
+        expect(activated.split(income), activated).toHaveLength(2);
+        if (pending) {
+          expect(item.split(source), item).toHaveLength(2);
+          expect(item).not.toContain(income);
+        }
+        if (side !== "observer") {
+          const cue = deriveOpponentActionCues({
+            viewerSide: side,
+            playerView: getPlayerView(after, side),
+            events: [activation],
+            includeOwnActions: true,
+            translate,
+            contextByEventId: { [activation.eventId]: ctx },
+          })[0]!;
+          expect(normalize(cue.title)).toBe(activated);
+        }
+      }
       const tax = cardPresentationsById[544]!.title;
       const payment = normalize(
         translate("event.breakerPaymentPoolOnly", { amount }),
@@ -231,6 +254,20 @@ function check(
           ),
         );
         expect(text).toContain(tax);
+        const { prepaidRunPaymentPending, serverId } = final.publicPayload;
+        if (prepaidRunPaymentPending === false ||
+            final.publicPayload.protectedRunEncounterStrengthIncrease !== undefined) {
+          const target = translate("server." + serverId);
+          expect(item).toContain(target);
+          expect(text.split(target), text).toHaveLength(2);
+          expect(text).toContain(normalize(translate("group.run", { server: target })));
+          if (pending) expect(title(pending)).toContain(target);
+        }
+        if (prepaidRunPaymentPending === false && serverId === "archives") {
+          const success = normalize(translate("details.activatedRunCompleted")).replace(/\.$/u, "");
+          expect(text.split(success), text).toHaveLength(2);
+          expect(text.indexOf(success)).toBeGreaterThan(text.indexOf(payment));
+        }
         // Chiba's activation can cost exactly as much as the subsequent run.
         const taxLine = normalize(
           translate("event.runStartTax", {
@@ -243,10 +280,9 @@ function check(
           expect(text).not.toMatch(/steht noch aus|pending|reste à effectuer/u);
           if (pending.publicPayload.prepaidRunActivationPaid) {
             const activation = normalize(
-              translate("details.overloadedRunActivation", {
+              translate("details.groupedOverloadedRunActivation", {
                 subject: "R",
                 source: cardPresentationsById[651]!.title,
-                server: translate("server.hq"),
               }),
             )
               .replace(/^R:\s*/u, "")
@@ -279,7 +315,17 @@ it("separates the actual tax from income and loss on one activation", () => {
   placeCorpRoot(state, 544, "rd", 1);
   placeCorpRoot(state, 30, "archives");
   state.runner.tags = 1;
-  check(state, apply(state, strong(state, source)), 2, 1);
+  const after = apply(state, strong(state, source));
+  expect(after.run).toBeUndefined();
+  const p = getPlayerView(after, "corp").publicEvents.at(-1)!.publicPayload;
+  expect(p.runBecameSuccessful).toBe(true);
+  expect(p.resolvedEffects?.filter((e) => e.kind === "start_run")).toEqual([
+    expect.objectContaining({
+      serverId: "archives", accessServerId: "archives",
+      runId: state.stateVersion + 1, endedRun: true, sourceDefinitionId: 651,
+    }),
+  ]);
+  check(state, after, 2, 1);
 });
 
 it("shows each start tax separately from the price of Aubrey", () => {

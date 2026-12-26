@@ -53,6 +53,9 @@ it.each([
   ["code_gate", 0],
   ["hardware", 1],
   ["reduction", 1],
+  ["locked", 1],
+  ["hardware", 4],
+  ["reduction", 2],
   ["hardware", 3],
   ["reduction", 3],
   ["archives", 0],
@@ -84,7 +87,17 @@ it.each([
       installRunnerHardwareForTest(before, 1277);
     }
     const declared = archive ? "archives" : "rd";
-    const fort = die === 1 ? "hq" : declared;
+    const locked = mode === "locked";
+    // Controlled public Jar lock. The die points to HQ, the run must stay at R&D.
+    if (locked)
+      before.runnerRunDestinationLock = {
+        serverId: "rd",
+        sourceDefinitionId: 1011,
+        sourceAbilityId: "access_persistent_fort_run_lock",
+        counterType: "jar",
+        placedDuringRunId: before.stateVersion,
+      };
+    const fort = die === 1 && !locked ? "hq" : declared;
     const taxed = mode === "wall" || die === 3;
     if (taxed) addRezzedCorpRootForTest(before, 544, "hq", "run-tax");
     const scored = mode === "code_gate";
@@ -103,7 +116,7 @@ it.each([
       : arasakaRun(
           before,
           source,
-          mode === "reduction" || archive ? undefined : mode,
+          mode === "reduction" || locked || archive ? undefined : mode,
           declared,
         );
     const after = apply(before, offer!);
@@ -167,7 +180,7 @@ it.each([
         runId: before.stateVersion + 1,
       });
       expect(start.endedRun === true).toBe(die === 3 || archive);
-      expect(p.runBecameSuccessful === true).toBe(archive || die === 1);
+      expect(p.runBecameSuccessful === true).toBe(archive || fort === "hq");
       expect(start.sourceTrashed === true).toBe(hardware);
       for (const locale of ["de", "en", "fr"] as const) {
         const translate = createTranslator({
@@ -215,14 +228,14 @@ it.each([
           ? phrase("runActivationTrashed")
           : phrase("runActivationPaid", { amount: 2 });
         const run = phrase(
-          die === 1 ? "activatedRunDeclared" : "activatedRunStarted",
+          declared !== fort ? "activatedRunDeclared" : "activatedRunStarted",
           {
             server: translate("server." + declared),
           },
         );
         const effect = hardware
           ? phrase("protectedRun", { strength: 2 })
-          : mode === "reduction" || archive
+          : mode === "reduction" || locked || archive
             ? phrase("licenseRunReduce", { strength: 1 })
             : phrase("licenseRunBaseZero", {
                 ice: phrase(
@@ -239,7 +252,11 @@ it.each([
                 phrase(
                   die === 3
                     ? "cyberPsychosisJackOut"
-                    : "cyberPsychosisRedirect",
+                    : locked
+                      ? "cyberPsychosisRedirectProhibited"
+                      : die === 1
+                        ? "cyberPsychosisRedirect"
+                        : "cyberPsychosisContinues",
                   {
                     source: cardPresentationsById[1308]!.title,
                     die,
@@ -267,15 +284,21 @@ it.each([
           ...(archive ? [phrase("activatedRunCompleted")] : []),
           ...(scored ? [cardPresentationsById[1106]!.title] : []),
         ];
-        const verify = (text: string) => {
+        const verify = (text: string, expected = parts) => {
           let previous = -1;
-          for (const token of parts) {
+          for (const token of expected) {
             expect(text.split(token), text).toHaveLength(2);
             expect(text.indexOf(token), text).toBeGreaterThan(previous);
             previous = text.indexOf(token);
           }
         };
         verify(item);
+        const headingTarget = translate("server." + fort);
+        const otherGroup = formatChronicleEvent(final, side, {
+          ...ctx,
+          runGroupServerId: "r7",
+        });
+        expect(normalize(otherGroup.title)).toBe(item);
         if (die === 3) expect(item).not.toContain(effect);
         expect(
           formatChronicleEffectItems(
@@ -333,7 +356,22 @@ it.each([
             ),
           );
 
-          verify(text);
+          expect(text.split(headingTarget), text).toHaveLength(2);
+          expect(text).toContain(normalize(translate("group.run", { server: headingTarget })));
+          const grouped = [...parts];
+          const startIndex = grouped.indexOf(run);
+          if (declared === fort)
+            grouped[startIndex] = phrase("groupedActivatedRunStarted");
+          if (die && die !== 3)
+            grouped[startIndex + 1] = phrase(
+              locked
+                ? "groupedCyberPsychosisRedirectProhibited"
+                : die === 1
+                  ? "groupedCyberPsychosisRedirect"
+                  : "groupedCyberPsychosisContinues",
+              { source: cardPresentationsById[1308]!.title, die },
+            );
+          verify(text, grouped);
         }
       }
     }

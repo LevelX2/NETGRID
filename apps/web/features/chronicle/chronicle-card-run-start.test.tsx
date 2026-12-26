@@ -1,7 +1,9 @@
 import { markupAttributes, markupText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getPlayerView, getLegalActions, hashState } from "@netgrid/engine";
-import type { PublicGameEvent, Side } from "@netgrid/shared";
+import { getPlayerView, getLegalActions, hashState, replayEvents } from "@netgrid/engine";
+import { RandomPurposeCode, type PublicGameEvent, type Side } from "@netgrid/shared";
+import { rollDeterministicDie } from "../../../../packages/engine/src/game/state/draw-random";
+import { deriveOpponentActionCues } from "../../app/action-cues";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -19,6 +21,7 @@ import { apply } from "../../../../packages/engine/src/test-fixtures/mechanic-sm
 import {
   chronicleRunGroupLabelFromEvent,
   formatChronicleEffectItems,
+  formatChronicleEvent,
   type ChronicleTranslate,
 } from "./chronicle";
 import { ChroniclePanel } from "./ChroniclePanel";
@@ -32,7 +35,7 @@ function render(
   events: PublicGameEvent[],
   side: Side,
   locale: keyof typeof messages,
-  detailMode: "simple" | "full",
+  detailMode: "simple" | "medium" | "full",
 ) {
   const cards = Object.fromEntries(
     publicCards.map((card) => [
@@ -102,6 +105,9 @@ it.each(["de", "en", "fr"] as const)(
       expect(continuedByRunner).toBe(true);
       expect(continued.run?.runId).toBe(runId);
       const before = hashState(continued);
+      const replay = replayEvents(f.state, continued.eventLog.slice(f.state.eventLog.length));
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(before);
       const translate = createTranslator({
         locale,
         messages: messages[locale],
@@ -141,7 +147,9 @@ it.each(["de", "en", "fr"] as const)(
               item.id === `${activation.eventId}:effect:${start.effectId}`,
           ),
         ).toBe(false);
-        for (const mode of ["simple", "full"] as const) {
+        expect(getPlayerView(replay.state, side).publicEvents.slice(-events.length)).toEqual(events);
+        const target = translate("server." + server);
+        for (const mode of ["simple", "medium", "full"] as const) {
           const initial = render([activation], side, locale, mode);
           expect(markupText(initial)).toContain("Panorama 2.0");
           const html = render(events, side, locale, mode);
@@ -150,6 +158,8 @@ it.each(["de", "en", "fr"] as const)(
           expect(markupAttributes(initial, "button", "aria-label").filter(label => label === groupControl)).toHaveLength(1);
           expect(markupAttributes(html, "button", "aria-label").filter(label => label === groupControl)).toHaveLength(1);
           expect(markupText(html)).toContain("Panorama 2.0");
+          for (const panel of [initial, html])
+            expect(markupText(panel).split(target), markupText(panel)).toHaveLength(2);
           for (const id of [...continued.corp.hq, ...continued.corp.rd])
             expect(html).not.toContain('"' + id + '"');
         }
@@ -180,7 +190,7 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(events[0]!.publicPayload.prepaidRunPaymentPending).toBe(true);
       expect(chronicleRunGroupLabelFromEvent(events[0]!)).toBeNull();
-      for (const mode of ["simple", "full"] as const) {
+      for (const mode of ["simple", "medium", "full"] as const) {
         const html = render(events, side, locale, mode);
         const groups = markupAttributes(html, "button", "class")
           .map((classes) => classes.split(/\s+/u))
@@ -190,7 +200,94 @@ it.each(["de", "en", "fr"] as const)(
         expect(groups[0]).not.toContain("run");
         expect(html.match(/<article class="chronicleEntry /g)).toHaveLength(1);
         expect(html).toContain("Panorama 2.0");
+        expect(markupText(html)).toContain(locale === "fr" ? "QG" : "HQ");
       }
     }
   },
 );
+
+it.each([
+  { bank: false, die: 1 },
+  { bank: true, die: 1 },
+  { bank: true, die: 3 },
+])("keeps the original and actual prepaid target distinct (bank $bank, die $die)", ({ bank, die }) => {
+  const f = allAtOnceFixture();
+  if (bank) {
+    addAllAtOnceGripCard(f.state, 210, "bank");
+    f.state = apply(f.state, "runner", (a) => a.type === "install_card" && a.source === "bank");
+    addRezzedCorpRootForTest(f.state, 544, "r1", "run_tax");
+    f.state.runner.credits = 0;
+  }
+  const before = f.state;
+  before.runnerCyberPsychosis = { sourceDefinitionId: 1308, markers: 1 };
+  const runId = before.stateVersion + (bank ? 3 : 1);
+  const purpose = [RandomPurposeCode.CyberPsychosisRunDie, 1308, runId] as const;
+  for (let n = 0; n < 80; n++) {
+    before.seed = "prepaid-" + n;
+    if (rollDeterministicDie(structuredClone(before), purpose) === die) break;
+  }
+  let after = activateAllAtOnce(before, "rd");
+  if (bank) {
+    expect(after.run).toBeUndefined();
+    after = apply(after, "runner", (a) => a.source === "bank" && a.costs.every((c) => !c.credits));
+    after = activateAllAtOnce(after, "rd");
+  }
+  if (die === 3) expect(after.run).toBeUndefined();
+  else expect(after.run?.attackedServerId).toBe("hq");
+  const steps = after.eventLog.slice(before.eventLog.length);
+  const replay = replayEvents(before, steps);
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(after));
+  for (const side of ["corp", "runner"] as const) {
+    const view = getPlayerView(after, side);
+    const events = view.publicEvents.slice(-steps.length);
+    expect(getPlayerView(replay.state, side).publicEvents.slice(-events.length)).toEqual(events);
+    const final = events.at(-1)!;
+    const p = final.publicPayload;
+    const target = die === 3 ? "rd" : "hq";
+    expect(p.serverId).toBe(target);
+    expect(p.serverLabel).toBe(after.corp.servers.find(s => s.id === target)!.label);
+    expect(p.resolvedEffects?.find(e => e.kind === "start_run")).toMatchObject({
+      runId, sourceDefinitionId: 701, serverId: target, ...(die === 3 ? { endedRun: true } : {}),
+    });
+    expect(p.resolvedEffects?.find(e => e.reason === "cyber_psychosis_run_die")).toMatchObject({
+      runId, dieRoll: die, serverId: "rd", attackedServerId: target,
+    });
+    if (bank) {
+      expect(events[0]!.publicPayload.prepaidRunPaymentPending).toBe(true);
+      expect(events[0]!.publicPayload.resolvedEffects?.some(e => e.kind === "start_run")).not.toBe(true);
+    }
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = createTranslator({
+        locale, messages: messages[locale], namespace: "Chronicle",
+        onError(e) { throw e; },
+      }) as unknown as ChronicleTranslate;
+      const cards = Object.fromEntries(publicCards.map(card => [
+        card.cardDefinitionId, { title: card.localizations?.[locale]?.title ?? card.title },
+      ]));
+      const ctx = { cardPresentationsById: cards, translate: t };
+      const title = formatChronicleEvent(final, side, ctx).title;
+      const actual = t("server." + target);
+      const declared = t("server.rd");
+      expect(title).toContain(declared);
+      expect(title).toContain(actual);
+      expect(title).toContain(cards[701]!.title);
+      expect(title.split(cards[1308]!.title)).toHaveLength(2);
+      const cues = deriveOpponentActionCues({
+        viewerSide: side, playerView: view, events: [final], includeOwnActions: true,
+        translate: t, contextByEventId: { [final.eventId]: ctx },
+      });
+      expect(cues[0]?.title).toBe(title);
+      for (const mode of ["simple", "medium", "full"] as const) {
+        for (const window of bank ? [events, [final]] : [events]) {
+          const text = markupText(render(window, side, locale, mode));
+          expect(text).toContain(t("group.run", { server: actual }));
+          expect(text.split(actual), text).toHaveLength(2);
+          expect(text).toContain(declared);
+          expect(text.split(cards[1308]!.title), text).toHaveLength(2);
+          expect(text).not.toMatch(/steht noch aus|pending|reste à effectuer/u);
+        }
+      }
+    }
+  }
+});

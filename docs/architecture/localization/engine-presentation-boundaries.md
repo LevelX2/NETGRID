@@ -721,6 +721,13 @@ Position der aktivierten Karte. Den Zahlungsvorgang bindet allein
 `encounterTaxServerId` an das angegriffene Fort. Eine Umleitung eröffnet
 eine neue Gruppe. Kartennamen und andere Ortsangaben bleiben erhalten.
 
+Bei einem aktivierten oder vorausbezahlten Start bindet die Chronik
+Start und Wurf an dieselbe Run-ID. Die Überschrift nennt das tatsächliche
+Ziel. Eine abweichende Ansage bleibt in der Meldung. Das gilt auch beim
+Wiedereinstieg ab dem Einzug. Das Angebot vor einer noch ausstehenden
+Finanzierung hat seinen eigenen Ort. Ein abgeschlossener Einzug verknüpft
+die Kartenaktivierung nur im lückenlosen Verlauf mit dem Run-Kopf.
+
 Bei `deflect_run` benennt die Chronik die Wahl der Korp, ihren Preis
 und die spätere Entscheidung getrennt. Auch ein obligatorisches Ziel
 ohne Zahlung, ein automatischer Wechsel und eine ausgebliebene Umleitung

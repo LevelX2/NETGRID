@@ -426,7 +426,7 @@ export function startRun(
   if (legalAction) {
     if (
       legalAction.type === "activated_card_ability" &&
-      legalAction.runEncounterProjectionQuote
+      (legalAction.runEncounterProjectionQuote || legalAction.runnerPrepaidRunQuote)
     )
       legalAction.activatedRunStart = {
         runId: state.run.runId,

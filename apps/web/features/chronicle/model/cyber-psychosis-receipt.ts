@@ -4,7 +4,10 @@ import { chronicleServerLabel } from "./chronicle-public-location";
 import type { ChronicleTranslate } from "./types";
 
 export function cyberPsychosisChronicleText(
-  effect: PublicResolvedGameEffect, catalog: PublicCardPresentationsById | undefined, t: ChronicleTranslate,
+  effect: PublicResolvedGameEffect,
+  catalog: PublicCardPresentationsById | undefined,
+  t: ChronicleTranslate,
+  groupServerId?: string | null,
 ): string | undefined {
   if (effect.visibility !== "public" || !effect.reason?.startsWith("cyber_psychosis_")) return;
   const source = publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
@@ -20,8 +23,21 @@ export function cyberPsychosisChronicleText(
   if (effect.reason !== "cyber_psychosis_run_die" || die === undefined || !Number.isInteger(die) || die < 1 || die > 6)
     throw Error("chronicle_cyber_psychosis_result_unbound");
   if (die === 3) return t("details.cyberPsychosisJackOut", { source, die });
+  if (effect.attackedServerId && effect.attackedServerId === groupServerId) {
+    const key = effect.randomEffectOutcome === "run_destination_locked"
+      ? "details.groupedCyberPsychosisRedirectProhibited"
+      : die <= 2 && effect.serverId !== effect.attackedServerId
+        ? "details.groupedCyberPsychosisRedirect"
+        : "details.groupedCyberPsychosisContinues";
+    return t(key, { source, die });
+  }
   const fort = chronicleServerLabel(effect.attackedServerId, t);
   if (effect.randomEffectOutcome === "run_destination_locked")
     return t("details.cyberPsychosisRedirectProhibited", { source, die, fort });
-  return t(die <= 2 ? "details.cyberPsychosisRedirect" : "details.cyberPsychosisContinues", { source, die, fort });
+  return t(
+    die <= 2 && effect.serverId !== effect.attackedServerId
+      ? "details.cyberPsychosisRedirect"
+      : "details.cyberPsychosisContinues",
+    { source, die, fort },
+  );
 }

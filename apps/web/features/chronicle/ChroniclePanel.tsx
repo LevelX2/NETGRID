@@ -912,6 +912,9 @@ function chronicleActionCompletesRun(
   event: PublicGameEvent,
   actionType: string,
 ): boolean {
+  if (event.publicPayload.resolvedEffects?.some(
+    (effect) => effect.kind === "start_run" && effect.visibility === "public" && effect.endedRun,
+  )) return true;
   if (event.publicPayload.encounterTaxServerId && event.publicPayload.result === "ended")
     return true;
   if (actionType === "jack_out")

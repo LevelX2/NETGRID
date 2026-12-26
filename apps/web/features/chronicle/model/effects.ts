@@ -18,7 +18,6 @@ import {
 } from "./payload";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import {
-  resolvedRunStartServer,
   chronicleStartTurnEffectGroupFromEvent,
 } from "./grouping";
 import {
@@ -67,13 +66,7 @@ export function formatChronicleEffectItems(
     chosenIcePosition !== undefined &&
     Number.isInteger(chosenIcePosition) &&
     chosenIcePosition >= 0;
-  const prepaidRunStartServer =
-    typeof payload.prepaidRunActivationPaid === "boolean" &&
-    payload.prepaidRunPaymentPending === false
-      ? resolvedRunStartServer(event)
-      : undefined;
   const shownRunStartServer =
-    prepaidRunStartServer ??
     ((actionType === "play_event" && payload.runnerEventRun === true) ||
     socialEngineeringStart
       ? stringValue(payload.serverId)
