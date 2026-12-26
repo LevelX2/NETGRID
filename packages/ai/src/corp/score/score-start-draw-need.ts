@@ -24,23 +24,43 @@ export function runnerHasNoVisibleBreakerPreparation(input: AiDecisionInput) {
   );
 }
 
-export function searchForOpeningAgenda(
+// A funded vacant fort can justify a draw independently of the inferred
+// R&D population. All other purposes require known remaining points.
+export function scoreAgendaSearchNeed(
   input: AiDecisionInput,
-  reserve: number,
+  central: number,
+  allocation: CorpCentralDefenseAllocation | undefined,
 ) {
-  if (
-    hasCurrentAgenda(input) ||
-    !runnerHasNoVisibleBreakerPreparation(input) ||
-    !hasFinancedOpeningStop(input, reserve)
-  )
-    return false;
+  const block = currentAgendaBlock(input);
+  if (block) return { kind: block } as const;
+  const window = cheapestAgendaSearchStop(input, central);
+  if (window)
+    return {
+      kind: "funded_fort",
+      window,
+      reuse:
+        window.rez === 0 && searchAfterScore(input, window.serverId, central),
+    } as const;
+  if (input.playerView.own.clicks < 3)
+    return { kind: "no_two_click_fort" } as const;
   const remaining = readCorpCentralAgendaPointTotal(input, "rd");
-  return remaining !== undefined && remaining > 0;
+  if (remaining === undefined) return { kind: "unknown_rd" } as const;
+  if (remaining <= 0) return { kind: "no_rd_points" } as const;
+  if (
+    runnerHasNoVisibleBreakerPreparation(input) &&
+    hasFinancedOpeningStop(input, central)
+  )
+    return { kind: "opening" } as const;
+  const site = vacantContractSearchTarget(input, central, allocation);
+  if (site !== undefined) return { kind: "staged", site } as const;
+  return {
+    kind: corpFastAdvanceRace(input) ? "race" : "check_transfer",
+  } as const;
 }
 
 // Only a previously certified empty fort can be reused. Do not promise
 // income from the agenda we hope to find.
-export function searchAfterScore(
+function searchAfterScore(
   input: AiDecisionInput,
   serverId: string,
   central: number,
@@ -53,34 +73,15 @@ export function searchAfterScore(
   return remaining !== undefined && remaining > 0;
 }
 
-export function searchForStagedScore(
-  input: AiDecisionInput,
-  reserve: number,
-  allocation: CorpCentralDefenseAllocation | undefined,
-) {
-  if (input.playerView.own.clicks < 3 || !hasAgendaSearchMaterial(input))
-    return;
-  return vacantContractSearchTarget(input, reserve, allocation);
-}
-
-export function searchForFastAdvance(input: AiDecisionInput) {
-  return corpFastAdvanceRace(input) && hasAgendaSearchMaterial(input);
-}
-
-export function hasAgendaSearchMaterial(input: AiDecisionInput) {
-  if (hasCurrentAgenda(input)) return false;
-  const remaining = readCorpCentralAgendaPointTotal(input, "rd");
-  return remaining !== undefined && remaining > 0;
-}
-
 /** Score owns the concrete agenda-search purpose; Hand owns draw capacity. */
 export function corpStartDrawAgendaSearchServerId(
   input: AiDecisionInput,
 ): string | undefined {
+  if (currentAgendaBlock(input)) return;
   return agendaSearchServers(input)[0]?.id;
 }
 
-export function cheapestAgendaSearchStop(
+function cheapestAgendaSearchStop(
   input: AiDecisionInput,
   centralReserve: number,
 ) {
@@ -92,20 +93,21 @@ export function cheapestAgendaSearchStop(
     .sort((a, b) => a.rez - b.rez)[0];
 }
 
-function hasCurrentAgenda(input: AiDecisionInput) {
-  return (
-    input.playerView.own.gripOrHq.some(
-      (card) => card.known && card.type === "agenda",
-    ) ||
-    input.playerView.servers.some(
-      (server) =>
-        isRemoteServerId(server.id) &&
-        server.root.some((card) => card.known && card.type === "agenda"),
-    )
+function currentAgendaBlock(input: AiDecisionInput) {
+  const inHq = input.playerView.own.gripOrHq.some(
+    (card) => card.known && card.type === "agenda",
   );
+  const installed = input.playerView.servers.some(
+    (server) =>
+      isRemoteServerId(server.id) &&
+      server.root.some((card) => card.known && card.type === "agenda"),
+  );
+  if (inHq)
+    return installed ? ("hq_and_remote" as const) : ("hq_agenda" as const);
+  if (installed) return "remote_agenda" as const;
 }
+
 function agendaSearchServers(input: AiDecisionInput) {
-  if (hasCurrentAgenda(input)) return [];
   return input.playerView.servers.filter(
     (server) =>
       isRemoteServerId(server.id) &&

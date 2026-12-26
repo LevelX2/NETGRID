@@ -28,7 +28,7 @@ import {
 import { buildCorpDeckPlaybook } from "../../corp-deck-playbook";
 import { buildDeckStrategyProfile } from "../../deck-doctrine-strategy";
 import { addInstalledRunnerProgramForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
-import { cheapestAgendaSearchStop } from "../../corp/score/score-start-draw-need";
+import { scoreAgendaSearchNeed } from "../../corp/score/score-start-draw-need";
 import { corpFundedCentralProtectionReserve } from "../../corp/defense/corp-server-protection-reserve";
 
 afterEach(() => resetResidentPlanPortfolioMemory());
@@ -61,6 +61,18 @@ function select(input: AiDecisionInputWithDeckCapabilities, owner: string) {
   }).action;
 }
 
+it("keeps a funded vacant fort as a search purpose without a known R&D inventory", () => {
+  const { ownDeckSnapshot, ...input } = position(46).input;
+  expect(ownDeckSnapshot).toBeDefined();
+  expect(
+    scoreAgendaSearchNeed(input, corpFundedCentralProtectionReserve(input), undefined),
+  ).toMatchObject({
+    kind: "funded_fort",
+    window: { serverId: "r1", rez: 4 },
+    reuse: false,
+  });
+});
+
 it.each([40, 46, 71, 86])(
   "replays Corp decision %i with its real portfolio",
   (index) => {
@@ -73,11 +85,12 @@ it.each([40, 46, 71, 86])(
     if (index === 40 || index === 46) {
       expect(input.playerView.own.gripOrHq).toHaveLength(6);
       expect(
-        cheapestAgendaSearchStop(
+        scoreAgendaSearchNeed(
           input,
           corpFundedCentralProtectionReserve(input),
+          undefined,
         ),
-      ).toEqual({ serverId: "r1", rez: 4 });
+      ).toMatchObject({ kind: "funded_fort", window: { serverId: "r1", rez: 4 } });
       expect(select(input, hand).type).toBe("draw_card");
     } else if (index === 71) {
       const action = select(input, score);
@@ -255,11 +268,12 @@ it.each(["matching", "cash", "last_click", "excess"])(
     expect(draw).toBeDefined();
     if (mode === "matching")
       expect(
-        cheapestAgendaSearchStop(
+        scoreAgendaSearchNeed(
           input,
           corpFundedCentralProtectionReserve(input),
+          undefined,
         ),
-      ).toBeUndefined();
+      ).not.toMatchObject({ kind: "funded_fort" });
     expect(chooseAiAction(input).actionId).not.toBe(draw.actionId);
   },
 );
