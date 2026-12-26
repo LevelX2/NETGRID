@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { iceQuoteReason, showIceRoutes } from "./corp-ice-report.mjs";
-import { showInvestments } from "./corp-economy-report.mjs";
+import { showIncome, showInvestments } from "./corp-economy-report.mjs";
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
 import type { HandReview } from "./corp-hand-review.mts";
 import type { DevelopmentReview } from "./corp-development-review.mts";
@@ -2132,6 +2132,7 @@ function details(
   if (development?.index === w.index) showDevelopment(w, development, lines);
   showIceRoutes(w, lines, label, cell, (id) => action(w, id));
   showInvestments(w, lines, label, cell);
+  showIncome(w, lines, label, cell, (id) => action(w, id));
   showScoreRoutes(w, lines);
   showSafekeeping(w, lines);
   showAgendaWindows(w, lines);

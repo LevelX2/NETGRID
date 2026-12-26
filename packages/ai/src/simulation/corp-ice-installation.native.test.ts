@@ -7,6 +7,7 @@ import {
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
 import { explainIceInstallation } from "./corp-ice-installation";
+import { explainIncome } from "./corp-economy-routes";
 import { explainIceRoutes } from "./corp-ice-routes";
 
 function ivory(maestro: boolean) {
@@ -153,6 +154,76 @@ it.each([false, true])(
     const batch = ivory(maestro);
     checkDraw(batch);
     const windows = explainCorpDecisions(batch);
+    const index = maestro ? 52 : 45;
+    const shared = windows.find((w) => w.index === index)!;
+    const row = shared.income.find(
+      (v) => v.action === shared.execution.action,
+    )!;
+    expect(row.otherOrder).toBe(true);
+    expect(row.order.heads).toMatchObject([{ executed: false }]);
+    const frame = batch.windows.find((w) => w.index === index)!;
+    const applied = batch.study.agendaWindows.find(
+      (w) => w.actionIndex === index,
+    )!;
+    for (const corrupt of [
+      "funding",
+      "balance",
+      "source",
+      "proposal",
+      "stage",
+      "kind",
+      "target",
+      "remaining",
+    ]) {
+      const copy = structuredClone(frame);
+      const head = copy.domain!.search.heads.find(
+        (h) => h.candidate === row.order.heads[0]!.candidate,
+      )!;
+      if (corrupt === "funding")
+        head.fundingOrder = { ...head.fundingOrder!, funding: "wrong" };
+      if (corrupt === "balance")
+        head.fundingOrder = { ...head.fundingOrder!, balance: 0 };
+      if (
+        corrupt === "kind" ||
+        corrupt === "target" ||
+        corrupt === "remaining"
+      ) {
+        const f = head.fundingOrder!;
+        if (f.kind === "remaining_capacity") {
+          if (corrupt !== "kind") continue;
+          head.fundingOrder = {
+            ...f,
+            kind: "liquidity",
+            target: 9,
+            remaining: 9 - f.balance,
+          };
+        } else if (f.kind === "liquidity") {
+          head.fundingOrder =
+            corrupt === "kind"
+              ? {
+                  kind: "remaining_capacity",
+                  funding: f.funding,
+                  gain: f.gain,
+                  balance: f.balance,
+                }
+              : { ...f, [corrupt]: f[corrupt] + 1 };
+        } else throw Error("expected a basic funding receipt");
+      }
+      if (corrupt === "source")
+        copy.observation!.legal.find((a) => a.action === row.action)!.source =
+          "other";
+      if (corrupt === "proposal")
+        copy.planOffers!.bindings[row.order.proposal]!.project = "wrong";
+      if (corrupt === "stage")
+        copy.planOffers!.trace[row.order.proposal]!.stage = "central_scan";
+      expect(() => explainIncome(copy, applied)).toThrow(
+        corrupt === "source" || corrupt === "proposal"
+          ? "income_binding"
+          : corrupt === "stage"
+            ? "economy_order"
+            : "economy_receipt",
+      );
+    }
     const prep = windows.find((w) => w.index === (maestro ? 78 : 170))!;
     const ice = prep.defense!.installation!;
     expect(prep.execution.selection).toBe("direct");

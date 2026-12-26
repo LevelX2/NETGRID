@@ -209,3 +209,61 @@ export function showInvestments(
     );
   }
 }
+
+export function showIncome(
+  w: Window,
+  lines: string[],
+  label: Label,
+  cell: Label,
+  actionName: Label,
+) {
+  if (!w.income.length) return;
+  lines.push(
+    "",
+    "**Sofortige Einnahmen**",
+    "",
+    "Eine Pfändung kann den angebotenen Ertrag mindern. Die Prognose zeigt den gebundenen Geldeingang. Die tatsächliche Kasse steht im Journal.",
+    "",
+    "| Eigenständige Geldquelle | Einsatz | Netto laut Angebot | Bestätigte Prognose | Weiterer Verlauf |",
+    "| --- | --- | --- | --- | --- |",
+  );
+  for (const r of w.income) {
+    const forecasts = r.order.heads.flatMap((h) => {
+      const f = h.funding;
+      if (!f) return [];
+      return [
+        "Kasse " +
+          w.credits +
+          " → " +
+          f.balance +
+          " (+" +
+          f.gain +
+          ")" +
+          (f.kind === "liquidity"
+            ? " · Ziel " + f.target + ", Lücke danach " + f.remaining
+            : ""),
+      ];
+    });
+    lines.push(
+      "| " +
+        [
+          actionName(r.action) + (r.residual ? " · Restkapazität" : ""),
+          r.cost
+            ? r.cost.credits +
+              " Credits · " +
+              r.cost.clicks +
+              (r.cost.clicks === 1 ? " Klick" : " Klicks")
+            : "Kosten offen",
+          String(r.gain),
+          forecasts.length ? forecasts.join(" / ") : "keine gebundene Prognose",
+          orderStatus(w, r.order, label) +
+            (r.otherOrder
+              ? " · gleicher Befehl für anderen Auftrag ausgeführt"
+              : ""),
+        ]
+          .map(cell)
+          .join(" | ") +
+        " |",
+    );
+  }
+}

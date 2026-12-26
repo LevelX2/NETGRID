@@ -502,6 +502,32 @@ test("the report distinguishes the route that survived from an earlier refusal a
   assert.deepEqual(receipt(31), receipt(28));
   assert.match(section(59), /2 von 2 Schritten bestätigt/);
   assert.match(section(59), /\*\*Ausgeführt\*\* · Grundgeld/);
+  assert.match(
+    section(59),
+    /Accounts Receivable .*5 Credits · 1 Klick \| 4 \| Kasse 5 → 9 .*P4 im Vergleich unterlegen/,
+  );
+  assert.match(
+    section(59),
+    /Efficiency Experts .*0 Credits · 1 Klick \| 3 \| Kasse 5 → 8 .*P4 im Vergleich unterlegen/,
+  );
+  assert.match(
+    section(59),
+    /Grundgeld .*Restkapazität .*Kasse 5 → 6 .*P6 ausgeführt/,
+  );
+});
+
+test("standalone income distinguishes a comparison from a priority exclusion", () => {
+  const { markdown } = sample("reference", fastAdvance(62));
+  const section = markdown.split("### Aktion 59\n")[1]!.split("### Aktion")[0]!;
+  assert.match(section, /Accounts Receivable .*Kasse 5 → 9 .*P4 ausgeführt/);
+  assert.match(
+    section,
+    /Efficiency Experts .*Kasse 5 → 8 .*P4 im Vergleich unterlegen/,
+  );
+  assert.match(
+    section,
+    /Grundgeld .*Restkapazität .*Kasse 5 → 6 .*P6 Andere Priorität/,
+  );
 });
 
 test("Maestro control binds actual ICE and plan continuations", () => {

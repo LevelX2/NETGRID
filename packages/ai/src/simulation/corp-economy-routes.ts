@@ -12,7 +12,15 @@ function economicOrder(w: Frame, applied: CorpAgendaWindow, proposal: number) {
   const offers = w.planOffers!;
   const { actionId, project, parent, need } = offers.bindings[proposal]!;
   const p = offers.offers[proposal]!.purpose;
-  if (!project || !actionId || parent || need !== project || p.module !== owner)
+  const stage = offers.trace[proposal]!.stage;
+  if (
+    !project ||
+    !actionId ||
+    parent ||
+    need !== project ||
+    p.module !== owner ||
+    (stage !== "economy_demand" && stage !== "economy_route")
+  )
     throw Error("corp_explanation:economy_order");
 
   const heads = d.search.heads.filter(
@@ -46,7 +54,17 @@ function economicOrder(w: Frame, applied: CorpAgendaWindow, proposal: number) {
         )
       )
         throw Error("corp_explanation:economy_admission");
+      const funding = h.fundingOrder;
+      if (
+        funding &&
+        (funding.funding !== project ||
+          funding.balance !== w.features.corpCredits + funding.gain ||
+          funding.gain <= 0 ||
+          (p.milestone !== "develop_liquidity" && funding.kind !== "income"))
+      )
+        throw Error("corp_explanation:economy_receipt");
       return {
+        ...(funding ? { funding } : {}),
         candidate: h.candidate,
         searched: h.searched,
         executed:
@@ -128,5 +146,80 @@ export function explainInvestments(w: Frame, applied: CorpAgendaWindow) {
       throw Error("corp_explanation:investment_offer");
     const order = link === undefined ? null : economicOrder(w, applied, link);
     return { check, card: legal.card, cost: step.cost, order };
+  });
+}
+
+export function explainIncome(w: Frame, applied: CorpAgendaWindow) {
+  const r = w.domain?.resources;
+  if (!r) return [];
+  const offers = w.planOffers!;
+  return offers.offers.flatMap(({ purpose: p, step }, proposal) => {
+    if (p.module !== owner || p.netGain === null) return [];
+    const { actionId, project } = offers.bindings[proposal]!;
+    if (actionId === null) return [];
+    const legal = w.observation!.legal.find((a) => a.action === actionId);
+    const action = r.steps.find((s) => s.actionId === actionId);
+    const original =
+      offers.trace[proposal]!.stage === "economy_demand"
+        ? r.income
+        : r.admittedIncome;
+    const source = original.find(
+      (n) =>
+        n.id === project &&
+        n.kind === p.milestone &&
+        n.actions.includes(actionId),
+    );
+    if (
+      !source ||
+      source.parent ||
+      source.gain !== p.netGain ||
+      source.target !== p.target ||
+      source.gap !== offers.offers[proposal]!.budget.creditGap ||
+      !legal ||
+      !step ||
+      step.type !== legal.type ||
+      !action ||
+      action.source !== legal.source ||
+      action.type !== legal.type ||
+      action.version !== applied.stateVersion ||
+      step.cost?.credits !== action.cost?.credits ||
+      step.cost?.clicks !== action.cost?.clicks
+    )
+      throw Error("corp_explanation:income_binding");
+    const order = economicOrder(w, applied, proposal);
+    if (source.kind === "develop_liquidity") {
+      for (const { funding } of order.heads) {
+        if (!funding) continue;
+        if (
+          source.residual
+            ? funding.kind !== "remaining_capacity"
+            : funding.kind !== "liquidity" ||
+              funding.target !== source.target ||
+              funding.remaining !==
+                Math.max(0, funding.target - funding.balance)
+        )
+          throw Error("corp_explanation:economy_receipt");
+      }
+    }
+    const appliedPlan =
+      applied.resolution.kind === "plan" ? applied.resolution.planId : null;
+    const otherOrder =
+      applied.selection === "direct" &&
+      applied.actionId === actionId &&
+      appliedPlan !== null &&
+      w.domain!.admission.plans.some(
+        (a) =>
+          a.plan === appliedPlan && (a.key !== project || a.module !== owner),
+      );
+    return [
+      {
+        action: actionId,
+        cost: step.cost,
+        gain: p.netGain,
+        residual: source.residual,
+        order,
+        otherOrder,
+      },
+    ];
   });
 }

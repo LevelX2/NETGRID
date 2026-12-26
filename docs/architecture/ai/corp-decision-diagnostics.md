@@ -74,6 +74,15 @@ Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Überlegungen rekonstruieren, für die ein Modul kein Signal erzeugt hat.
 Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
 
+**Sofortige Einnahmen** verbindet eigenständige Geldangebote mit ihrem
+Wirtschaftsplan. Das Netto des Angebots und der gebundene Geldeingang
+können sich etwa durch Pfändung unterscheiden. Eine fehlende Prognose
+erhält keinen errechneten Ersatz. Bei Grundgeld für verbleibende Klicks
+gibt es keine Zusage, eine bestimmte Zielsumme zu erreichen. Ein unter
+anderem Auftrag ausgeführter Befehl bleibt diesem Auftrag zugeordnet.
+Die Ausführung, eine unterlegene Alternative im Vergleich und ein
+Ausschluss wegen anderer Priorität werden separat gezeigt.
+
 Der Abschnitt **Investitionen in Geldquellen** beschreibt die im
 Hauptaktionsfenster geprüften direkten Einbauten und Aktivierungen der
 Wirtschaft. Jede Zeile in `investments` verbindet die Prüfung über Aktion,

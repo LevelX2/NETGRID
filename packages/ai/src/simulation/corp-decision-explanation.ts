@@ -8,7 +8,7 @@ import {
   verifyAgendaOrigins,
 } from "./corp-agenda-exposure";
 import { matchesExecutedHead } from "./corp-ice-competition";
-import { explainInvestments } from "./corp-economy-routes";
+import { explainIncome, explainInvestments } from "./corp-economy-routes";
 import { explainIceRoutes } from "./corp-ice-routes";
 import { explainIceDestination } from "./corp-ice-destination-explanation";
 import { compareCorpFirstClick } from "./corp-first-click-comparison";
@@ -755,6 +755,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       credits: w.features.corpCredits,
       protectionDraws: explainProtectionDraws(w),
       investments: explainInvestments(w, applied),
+      income: explainIncome(w, applied),
       creditUse: credits.get(w.index) ?? null,
       clicks: w.features.clicks,
       agendaExposure,
