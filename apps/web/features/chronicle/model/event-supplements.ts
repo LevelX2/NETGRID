@@ -1,7 +1,7 @@
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
 import { isPaymentSupport } from "./payment-support";
-import { breakerPayment, breakerPaymentText, opensBreakerFunding, pumpPayment } from "./breaker-payment";
+import { breakerPayment, breakerPaymentText, breakerPause, pumpPayment } from "./breaker-payment";
 import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
@@ -62,7 +62,8 @@ export function chronicleEventSupplement(
 ): ChronicleItem {
   const t = context.translate!;
   const p = event.publicPayload;
-  if (opensBreakerFunding(p.actionType ?? event.type, p)) return item;
+  const pause = breakerPause(p.actionType ?? event.type, p);
+  if (pause === "funding") return item;
   const n = (...keys: string[]) => firstNumber(p, keys);
   const s = (...keys: string[]) => firstString(p, keys);
   const name = (id: CardDefinitionId | undefined) =>
@@ -1475,7 +1476,7 @@ export function chronicleEventSupplement(
         sources: s("stealCostSourceTitles") ?? "",
       });
   }
-  if (action === "pump_breaker") {
+  if (action === "pump_breaker" && !pause) {
     if (boolean(p, "aiPumpPresentation") === true)
       add("pumpTotal", {
         count: known(n("pumpCount")),
@@ -1499,7 +1500,14 @@ export function chronicleEventSupplement(
     const abilityUse = n("breakAbilityUseAdditionalCost") ?? 0;
     const remainder =
       (n("breakSubroutineAdditionalCost") ?? 0) - selective - abilityUse;
-    if (remainder > 0) add("breakSurcharge", { amount: remainder });
+    // The remaining surcharge may combine hardware, ICE and fort modifiers.
+    if (remainder > 0)
+      add(
+        s("runnerHardwareAbility") === "runner_hardware_break_cost_modifier"
+          ? "breakHardwareSurcharge"
+          : "breakSurcharge",
+        { amount: remainder },
+      );
     if (selective > 0) {
       const ids = cardDefinitionIdsFromCsv(
         s("breakSubroutineSelectedCostSourceDefinitionIds"),

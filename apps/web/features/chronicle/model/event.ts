@@ -1,5 +1,5 @@
 import { isPaymentSupport } from "./payment-support";
-import { opensBreakerFunding } from "./breaker-payment";
+import { breakerPause } from "./breaker-payment";
 import { germanChronicleTranslate } from "./german-chronicle";
 import { visibleCardFields } from "./card-details";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -22,7 +22,7 @@ export function formatChronicleEvent(
   if (
     context.translate ||
     isPaymentSupport(event) ||
-    opensBreakerFunding(
+    breakerPause(
       event.publicPayload.actionType ?? event.type,
       event.publicPayload,
     )

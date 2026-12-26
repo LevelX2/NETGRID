@@ -23,17 +23,17 @@ export type BreakerPayment = RunnerPayment & {
   badPublicityCredits: number;
 };
 
-export function opensBreakerFunding(
+export function breakerPause(
   action: unknown,
   payload: Record<string, unknown>,
-): boolean {
-  return (
-    (action === "pump_breaker" || action === "break_subroutine") &&
-    payload.runnerCostPenaltySupportWindowOpened === true
-  );
+): "funding" | "reaction" | undefined {
+  if (action !== "pump_breaker" && action !== "break_subroutine") return;
+  if (payload.hiddenZoneAction === "breaker_reaction_opened") return "reaction";
+  if (payload.runnerCostPenaltySupportWindowOpened === true) return "funding";
 }
 
-export function breakerFundingTitle(
+export function breakerPauseTitle(
+  pause: "funding" | "reaction",
   event: PublicGameEvent,
   subject: string,
   breaker: string,
@@ -41,12 +41,22 @@ export function breakerFundingTitle(
   translate: ChronicleTranslate,
 ): string {
   const p = event.publicPayload;
-  if (p.actor !== "runner" || readBreakerPayment(event))
-    throw Error("chronicle_breaker_funding_conflict");
+  const paid = pause === "reaction";
+  if (paid && p.runnerCostPenaltySupportWindowOpened === true)
+    throw Error("chronicle_breaker_pause_conflict");
+  if (p.actor !== "runner" || Boolean(readBreakerPayment(event)) !== paid)
+    throw Error(
+      paid
+        ? "chronicle_breaker_reaction_conflict"
+        : "chronicle_breaker_funding_conflict",
+    );
   if (!breaker || breaker === translate("card.unknown"))
-    throw Error("chronicle_breaker_funding_source_missing");
+    throw Error("chronicle_breaker_pause_source_missing");
   if ((p.actionType ?? event.type) === "pump_breaker")
-    return translate("event.pumpFundingOpened", { subject, breaker });
+    return translate(
+      paid ? "event.pumpReactionOpened" : "event.pumpFundingOpened",
+      { subject, breaker },
+    );
   const indexes = p.subroutineIndexes ?? [p.subroutineIndex];
   if (
     !ice ||
@@ -57,14 +67,17 @@ export function breakerFundingTitle(
     ) ||
     new Set(indexes).size !== indexes.length
   )
-    throw Error("chronicle_breaker_funding_target_missing");
-  return translate("event.breakFundingOpened", {
-    subject,
-    breaker,
-    ice,
-    count: indexes.length,
-    numbers: indexes.map((index) => Number(index) + 1).join(", "),
-  });
+    throw Error("chronicle_breaker_pause_target_missing");
+  return translate(
+    paid ? "event.breakReactionOpened" : "event.breakFundingOpened",
+    {
+      subject,
+      breaker,
+      ice,
+      count: indexes.length,
+      numbers: indexes.map((index) => Number(index) + 1).join(", "),
+    },
+  );
 }
 
 function amount(value: unknown) {

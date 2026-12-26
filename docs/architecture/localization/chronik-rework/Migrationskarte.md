@@ -90,6 +90,15 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
   `per-card-longtail.test.ts`, Zahlung und Schuld bis zum tatsächlichen
   Aktionsverlust mit 12.2 und 12.8 abgleichen.
 
+- Bei der Reaktion auf einen Bruch enthält der bezahlte Preis auch die
+  Zusatzkosten. 04a.11.2.2b2.1 belegt einen Credit für die Runner-Hardware
+  344 am Rauschwall, der selbst keinen Aufschlag erhebt. Die öffentliche
+  Kennung `runnerHardwareAbility` bestätigt die Beteiligung. Der Rest nach
+  Abzug der ausgewählten Subroutinen und der Kosten pro Fähigkeit kann
+  mehrere Ursachen haben. In 12.2 die Einzelquellen aus der Kostenberechnung
+  bis zur Anzeige prüfen, insbesondere die Kombination mit Fort- und
+  ICE-Effekten. Die Summe allein belegt keinen Betrag je Quelle.
+
 ### Zahlung beim Verlassen des Spiels
 
 - Bei der freiwilligen Ablage am Zugende gehören die öffentliche Wirkung

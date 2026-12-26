@@ -1,5 +1,5 @@
 import { paymentSupport } from "./payment-support";
-import { breakerFundingTitle, opensBreakerFunding } from "./breaker-payment";
+import { breakerPauseTitle, breakerPause } from "./breaker-payment";
 import { basicResourceTrashPayment } from "./chronicle-corp-resource-trash";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { storedAccessTrashChronicle } from "./stored-access-trash";
@@ -262,7 +262,7 @@ export function formatSemanticChronicleEvent(
     translate,
   );
   const support = paymentSupport(event, side);
-  const funding = opensBreakerFunding(actionType, payload);
+  const pause = breakerPause(actionType, payload);
   let titleKey = semanticChronicleTitleKey(actionType);
   if (payload.requiredInstallRun === "start" && actionType === "start_run")
     titleKey = "event.requiredInstallRunStarted";
@@ -670,8 +670,9 @@ export function formatSemanticChronicleEvent(
         : "event.cardAdvancedBeforeServer";
     else if (stringValue(payload.serverLabel) || stringValue(payload.serverId))
       titleKey = "event.cardAdvancedAtServer";
-  } else if (funding) {
-    explicitTitle = breakerFundingTitle(
+  } else if (pause === "funding" || (pause && actionType === "pump_breaker")) {
+    explicitTitle = breakerPauseTitle(
+      pause,
       event,
       subject,
       cardTitle,
@@ -699,7 +700,17 @@ export function formatSemanticChronicleEvent(
         context.cardPresentationsById,
       ) ?? cardTitle;
     const indexes = payload.subroutineIndexes;
-    if (indexes !== undefined) {
+    // Payment and overload are final even when the break itself can still fail.
+    if (pause === "reaction") {
+      explicitTitle = breakerPauseTitle(
+        pause,
+        event,
+        subject,
+        boundBreakerTitle,
+        targetIceTitle,
+        translate,
+      );
+    } else if (indexes !== undefined) {
       if (
         !Array.isArray(indexes) ||
         indexes.length === 0 ||
