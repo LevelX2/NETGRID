@@ -2,6 +2,16 @@
 
 Stand: 2026-12-26
 
+## Project Lion 2
+
+Für **Lion 2**, **Projekt Lion 2** oder **Engine Lion 2** den
+[Projektplan mit Arbeitsstand](../architecture/engine/project-lion-2.md#arbeitsstand)
+öffnen. Planfassung 2 enthält die [Entscheidungen zu beiden Reviews](../architecture/engine/project-lion-2.md#entscheidungen-zu-allen-17-befunden).
+LION-12a bis 12c sind mit der Teilabnahme LION-18a
+[lokal in `main` integriert](../architecture/engine/project-lion-2.md#lokale-übernahme).
+Die Tag-Folge ohne Run-Marker in LION-13 bleibt einem eigenen Auftrag
+vorbehalten. Agenda 64 und die Korp-Wahl der Reihenfolge bleiben offen.
+
 ## Project Lion – Engine Lion
 
 Bei **Project Lion** oder **Projekt Lion** zuerst den
