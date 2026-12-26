@@ -157,9 +157,13 @@ const labels: Record<string, string> = {
   prepared_install: "Vorbereiteter Ort bevorzugt",
   corp_resident_score_parent_dominates_sibling_route:
     "Bestehender Schutzauftrag hat Vorrang",
-  corp_comparable_contested_score_window: "Zugriffslage vergleichbar",
+  corp_comparable_contested_score_window: "Einbau trotz möglichem Zugriff",
+  step_replaced: "Anderer Schritt im selben Projekt",
   corp_funded_protected_score_install: "Geschützter Einbau finanziert",
   same_project: "Mit gleichem Projekt zusammengeführt",
+  corp_contested_install_trial: "Einbau zusätzlich zugelassen",
+  corp_agenda_safekeeping: "Vorsorgliche Sicherung",
+  corp_funded_protected_score_advance: "Entwicklung geschützt und finanziert",
   no_install_projection: "Einbaufolge ungeklärt",
   corp_score_horizon_unbounded: "Wertung nicht rechtzeitig belegt",
   corp_score_protection_funding_gap: "Schutz noch nicht finanziert",
@@ -1509,10 +1513,7 @@ function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
   }
 }
 
-function scoreRoute(w: W, p: W["proposals"][number]) {
-  if (p.scoreOrigin === undefined) return null;
-  const q = w.score[p.scoreOrigin]!;
-  if (q.phase !== "install_agenda") return null;
+function scoreCost(q: W["score"][number]) {
   const same = q.sameTurn;
   const cost = same
     ? "Abschlussweg mit " +
@@ -1533,18 +1534,133 @@ function scoreRoute(w: W, p: W["proposals"][number]) {
         ? "Abschluss im laufenden Zug"
         : "Einbau";
   return [
-    "Vorschlag " + p.scoreOrigin,
     cost,
     q.fundingGap !== null &&
       q.fundingGap > 0 &&
       "Finanzierungslücke " +
         q.fundingGap +
         (q.fundingGap === 1 ? " Credit" : " Credits"),
-    q.feasible ? "zunächst machbar" : "Voraussetzungen offen",
-    q.disposition && q.disposition !== p.reason && label(q.disposition),
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+function proposalNames(origins: readonly number[]) {
+  return origins.map((i) => "Vorschlag " + i).join(" + ");
+}
+
+function installOrigin(w: W, origin: number | undefined) {
+  return origin !== undefined && w.score[origin]!.phase === "install_agenda";
+}
+
+function showScoreRoutes(w: W, lines: string[]) {
+  const installs = w.proposals.filter((p) => installOrigin(w, p.scoreOrigin));
+  if (!installs.length) return;
+  lines.push(
+    "",
+    "**Wege zur Wertung**",
+    "",
+    "| Vorschlag und Einbau | Erste Prüfung | Weiterer Verlauf |",
+    "| --- | --- | --- |",
+  );
+  for (const p of installs) {
+    const i = p.scoreOrigin!;
+    const q = w.score[i]!;
+    const { via, cut, reconciled } = q.selection;
+    const heads = w.candidates.filter(
+      (h) =>
+        h.score?.origins.includes(i) &&
+        (h.score.support || h.action === p.binding.actionId),
+    );
+    const prior = heads.find((h) => h.beforeScoreTrial)?.beforeScoreTrial;
+    const first = prior ?? q;
+    const initial = [
+      scoreCost(q),
+      first.feasible ? "zunächst machbar" : "zunächst nicht zugelassen",
+      first.disposition && label(first.disposition),
+      ...w.observation.ownerDecisions
+        .filter(
+          (e) =>
+            e.scoreOrigin === i &&
+            e.action === p.binding.actionId &&
+            e.reason !== first.disposition,
+        )
+        .map((e) => label(e.reason)),
+    ];
+    const next: string[] = [];
+    if (reconciled === null)
+      next.push(
+        cut === "same_project"
+          ? "Anderer Ort oder andere Agenda im selben Projekt"
+          : label(p.reason),
+      );
+    else if (!via.includes(i))
+      next.push("Projekt weiter über " + proposalNames(via));
+    else {
+      const current = w.scoreRoutes[reconciled]!;
+      if (via.length > 1)
+        next.push("Gemeinsam mit " + proposalNames(via.filter((v) => v !== i)));
+      if (current.disposition && first.disposition !== current.disposition)
+        next.push(label(current.disposition));
+      if (p.outcome !== "retained")
+        next.push(
+          p.reason === "step_replaced" ? label(p.reason) : label(p.outcome),
+        );
+      for (const h of heads) {
+        if (h.option === null) continue;
+        const kind = h.score!.additional
+          ? "Zusatzangebot"
+          : h.score!.support
+            ? "Vorbereitung durch " + label(h.executor)
+            : "Einbau";
+        next.push(
+          kind +
+            " als Weg #" +
+            h.option +
+            (h.score!.additional && !w.decision?.evaluated
+              ? " ohne abschließende Bewertung"
+              : ""),
+        );
+      }
+      if (!next.length)
+        next.push(current.feasible ? "Nach Abgleich machbar" : "Offen");
+    }
+    const command = "Vorschlag " + i + " · " + action(w, p.binding.actionId);
+    lines.push(
+      "| " +
+        [command, initial.filter(Boolean).join(" · "), next.join(" · ")]
+          .map(cell)
+          .join(" | ") +
+        " |",
+    );
+  }
+}
+
+function scoreReceipt(w: W) {
+  const head = w.candidates.find((h) => h.score?.executed);
+  if (!head?.score) return "";
+  const { origins, support, additional } = head.score;
+  const purpose = support
+    ? "Vorbereitung durch " + label(head.executor)
+    : additional
+      ? "Zusatzangebot"
+      : "Wertungsweg";
+  const route =
+    head.score.route === null ? null : w.scoreRoutes[head.score.route]!;
+  const target = [
+    route?.agenda && "Agenda #" + route.agenda,
+    route?.fort && "Ziel " + label(route.fort),
+    "Plan `" + head.root + "`",
+  ].filter(Boolean);
+  return (
+    " · " +
+    purpose +
+    (origins.length
+      ? " für " + proposalNames(origins)
+      : " ohne ursprünglichen Vorschlag") +
+    " · " +
+    cell(target.join(" · "))
+  );
 }
 
 function showProtectionDraws(w: W, lines: string[]) {
@@ -1819,6 +1935,7 @@ function details(
   showProtectionDraws(w, lines);
   if (hand?.index === w.index) showHand(w, hand, lines);
   if (development?.index === w.index) showDevelopment(w, development, lines);
+  showScoreRoutes(w, lines);
   showAgendaWindows(w, lines);
   showAgendaSites(w, lines);
   if (d) explainInstallations(w, d, lines);
@@ -1911,7 +2028,7 @@ function details(
     );
   const cuts: string[] = [];
   for (const p of w.proposals)
-    if (p.outcome !== "retained") {
+    if (p.outcome !== "retained" && !installOrigin(w, p.scoreOrigin)) {
       const b = p.binding;
       cuts.push(
         [
@@ -1920,7 +2037,6 @@ function details(
           b.agenda,
           b.fort && label(b.fort),
           action(w, b.actionId),
-          scoreRoute(w, p),
           p.consolidation &&
             p.consolidation !== p.reason &&
             label(p.consolidation),
@@ -1932,7 +2048,7 @@ function details(
       );
     }
   for (const e of w.observation.ownerDecisions)
-    if (!e.retained && !e.assessment)
+    if (!e.retained && !e.assessment && !installOrigin(w, e.scoreOrigin))
       cuts.push(
         [
           label(e.module),
@@ -1980,23 +2096,13 @@ function details(
       "",
       "**Zurückgestellte, verworfene oder ungeklärte Wege**",
       "",
-      ...(w.proposals.some(
-        (p) =>
-          p.scoreOrigin !== undefined &&
-          p.outcome !== "retained" &&
-          w.score[p.scoreOrigin]?.phase === "install_agenda",
-      )
-        ? [
-            "Die Vorschlagsnummer verweist auf die erste Prüfung im Wertungsmodul. Ein Einbau kann mehrere Fortsetzungen haben. Entwicklungsklicks zählen nur einfache Entwicklungen. Der Preis für einen ganzen Abschlussweg umfasst auch die übrigen Schritte. Dahinter steht das Ergebnis des weiteren Abgleichs.",
-            "",
-          ]
-        : []),
       ...cuts.map((s) => "- " + cell(s)),
     );
   lines.push(
     "",
     "**Ausgeführt** · " +
       cell(action(w, w.execution.action)) +
+      scoreReceipt(w) +
       " · Zustand danach `" +
       w.execution.hash +
       "`.",

@@ -79,10 +79,33 @@ Bei der ersten Prüfung eines Wertungswegs verweist
 Entscheidung. Projekt, Agenda, Fort und erster Befehl können für einen
 normalen Ausbau und einen sofortigen Abschluss identisch sein. Der Bericht
 prüft deshalb auch Phase, Machbarkeit, Abschluss, Punkte und Kosten gegen
-den Ursprung. Bei zurückgestellten Einbauten nennt er die erste Einschätzung
-und anschließend das Ergebnis des Abgleichs. `feasible` gilt für die
-ursprüngliche Prüfung. Eine Zusammenführung (`consolidation`), ein anderer
-Standort oder ein Vorrang kann den Weg danach noch aus dem Vergleich nehmen.
+den Ursprung. Die erste Einschätzung bezieht sich auf den jeweiligen Vorschlag.
+`score[].selection.reconciled` verweist auf den Eintrag in
+`scoreRoutes` nach dem Abgleich. Der Wert `null` bedeutet, dass es
+für diese Agenda an diesem Ort keinen solchen Nachfolger gibt.
+`selection.via` nennt die Ursprünge, die der Abgleich tatsächlich
+übernommen hat. Beim Zusammenführen zweier gleichwertiger Aktionen
+oder beim Ergänzen einer Reserve können mehrere Vorschläge beitragen.
+`same_project` allein belegt das Fortbestehen des ersten Weges
+nicht. Auch ein identischer Einbau kann über eine andere Fortsetzung
+zustande kommen.
+
+`candidates[].score` bindet einen Wertungsauftrag an den Plan und
+den Bedarf des Ausführers. Für einen direkten Einbau müssen zudem
+die Karte und das angebotene Fort passen. Die Vorbereitung
+(`support`) kann einen anderen Befehl für dasselbe Projekt erfordern.
+Bei einem Zusatzangebot (`additional`) bewahrt `beforeScoreTrial`
+die vorherige Einschätzung auch dann, wenn der neue Weg gewinnt.
+`origins` bezieht sich auf die Vorschlagsnummern dieser Entscheidung.
+Erst `executed` verbindet den Kandidaten mit dem tatsächlichen Befehl
+unter `execution` und mit dessen Plan, Schritt und Weg. Die
+Vorschlagsnummern gelten nur innerhalb einer Entscheidung. Für das
+Weiterverfolgen eines Projekts über mehrere Aktionen den gebundenen
+Plan und die jeweils bestätigten Befehle verwenden.
+
+Die erste Prüfung in der Tabelle zu den Wertungswegen zeigt die
+ursprüngliche Machbarkeit. Eine Zusammenführung, ein anderer Standort
+oder ein Vorrang kann den Weg danach noch aus dem Vergleich nehmen.
 Erst im Abgleich entstandene Wege haben keinen solchen Ursprung.
 Der Preis unter `sameTurn` gilt für den gesamten Abschlussweg. Ohne
 diesen Beleg bezeichnet `advanceClicks` die verbleibenden einfachen

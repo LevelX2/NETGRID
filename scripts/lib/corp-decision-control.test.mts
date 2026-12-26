@@ -171,19 +171,23 @@ test("the report distinguishes a redirected run from two separate runs", () => {
   assert.equal(describeAgendaAccess(null), "Weg nicht aufgezeichnet");
 });
 
-test("the private report counts a decision once across two agenda offers and a partially open wait", () => {
+function fastAdvance(maxActions: number) {
   const seed = "meister-observation-fast-20261226-01";
-  const { markdown } = sample("reference", {
+  return {
     ...dev,
     seed,
     simulationRngSeed: seed + "-rng",
     matchId: "meister-dev-A0-2",
-    maxActions: 6,
+    maxActions,
     deckSnapshots: {
       corp: standardSnapshot("standard_corp_universal_fast_advance"),
       runner: standardSnapshot("standard_runner_bit_denial_lock"),
     },
-  });
+  };
+}
+
+test("the private report counts a decision once across two agenda offers and a partially open wait", () => {
+  const { markdown } = sample("reference", fastAdvance(6));
   assert.match(
     markdown,
     /Entscheidungen mit Vergleich 3 · Runner-Sieg in mindestens einer Lage möglich 3 · unvollständige Angaben 1 · F&E erreichbar 3/,
@@ -196,6 +200,58 @@ test("the private report counts a decision once across two agenda offers and a p
   assert.match(markdown, /F&E ohne Kartenidentität/);
   assert.match(markdown, /Weg .*Tiefe 1/);
   assert.match(markdown, /\| Offen \(1\) \| Max\. \d+ · Exposition/);
+});
+
+test("the report distinguishes the route that survived from an earlier refusal and an extra offer", () => {
+  const { markdown } = sample("maestro", fastAdvance(62));
+  const section = (index: number) =>
+    markdown.split("### Aktion " + index + "\n")[1]!.split("### Aktion")[0]!;
+  assert.match(section(3), /\*\*Ausgeführt\*\* · Einbau Snowbank HQ/);
+  const setup = section(5);
+  assert.match(
+    setup,
+    /Vorschlag 1 · Einbau Corporate Downsizing.*zurückgestellt.*Zusatzangebot als Weg #\d+ ohne abschließende Bewertung/,
+  );
+  assert.match(setup, /Offener Vergleich · Weitere Wirkung/);
+  assert.match(
+    setup,
+    /\*\*Ausgeführt\*\* · Einbau Vapor Ops.*Vorbereitung durch Hand für Vorschlag 1/,
+  );
+  const install = section(28);
+  assert.match(
+    install,
+    /Vorschlag 1 · Einbau Corporate Downsizing r1.*Schutz erforderlich.*weiter über Vorschlag 3/,
+  );
+  assert.match(
+    install,
+    /Vorschlag 3 · Einbau Corporate Downsizing r1.*2 Klicks und 10 Credits.*Einbau als Weg #0/,
+  );
+  assert.equal(install.match(/\*\*Ausgeführt\*\*/g)?.length, 1);
+  assert.match(
+    install,
+    /\*\*Ausgeführt\*\* · Einbau Corporate Downsizing r1.*Wertungsweg für Vorschlag 3/,
+  );
+  assert.doesNotMatch(
+    install.split("**Zurückgestellte")[1]!,
+    /Wertung · Einbau Corporate Downsizing r1/,
+  );
+  assert.match(
+    section(29),
+    /\*\*Ausgeführt\*\* · Operation Management Shake-Up.*Wertungsweg für Vorschlag 2/,
+  );
+  assert.match(
+    section(31),
+    /\*\*Ausgeführt\*\* · Agenda werten.*Wertungsweg für Vorschlag 0/,
+  );
+  const receipt = (index: number) =>
+    section(index)
+      .match(/\*\*Ausgeführt\*\*.*Agenda #(\S+) · Ziel r1 · Plan `([^`]+)`/)
+      ?.slice(1);
+  assert.equal(receipt(28)?.length, 2);
+  assert.deepEqual(receipt(29), receipt(28));
+  assert.deepEqual(receipt(31), receipt(28));
+  assert.match(section(59), /2 von 2 Schritten bestätigt/);
+  assert.match(section(59), /\*\*Ausgeführt\*\* · Grundgeld/);
 });
 
 test("Maestro control binds actual ICE and plan continuations", () => {
