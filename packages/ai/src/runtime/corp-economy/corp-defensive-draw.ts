@@ -20,7 +20,7 @@ import {
 } from "@netgrid/engine";
 import { assessBestFundedCorpScoreProtection } from "../corp-funded-score-protection";
 import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../corp-draw-admission";
-import type { CorpRestrictedRezPreparation } from "../corp-restricted-credit-reserve";
+import { hasSingleStoredRezPayment, type CorpRestrictedRezPreparation } from "../corp-restricted-credit-reserve";
 import {
   assessCorpScoreProtection,
   compareExactProbabilities,
@@ -520,6 +520,8 @@ export function corpMissingConcreteDefenseDrawNeed(
     const availableAfterFunding = creditsAfterBasicFunding(
       input.playerView.own.clicks,
     );
+    // Stored payouts belong only to this installed ICE's rez. They cannot
+    // finance the draw, a future placement or another receiver as well.
     for (const ice of server.ice) {
       const quote = ice.effectiveRezCostQuote;
       if (
@@ -532,7 +534,8 @@ export function corpMissingConcreteDefenseDrawNeed(
         quote.expiresAtStateVersion !== input.playerView.stateVersion ||
         quote.mandatoryAdditionalCosts.agendaPoints !== 0 ||
         !nonNegativeSafeInteger(quote.finalCredits) ||
-        quote.finalCredits > availableAfterFunding
+        (quote.finalCredits > availableAfterFunding &&
+          !hasSingleStoredRezPayment(input, availableAfterFunding, quote))
       )
         continue;
       if (
@@ -540,7 +543,7 @@ export function corpMissingConcreteDefenseDrawNeed(
           input,
           server,
           ice.instanceId,
-          availableAfterFunding,
+          Math.max(availableAfterFunding, quote.finalCredits),
         )
       )
         return undefined;

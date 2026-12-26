@@ -1,9 +1,11 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { basicCorpPoolGain, corpBasicCreditOffers } from "./corp-basic-credit-facts";
 import { decisionDerivedValue } from "../decision-derived-cache";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   AiDecisionInput,
   LegalAction,
+  VisibleCorpRezCostQuote,
   CorpRestrictedCreditBankQuote,
 } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
@@ -66,6 +68,54 @@ export function storedCorpRestrictedRezCredits(input: AiDecisionInput): number {
         .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
     ),
   );
+}
+
+// A fixed price does not exclude other activation actions. Only flag
+// visible alternatives here. Their prices and legality belong to the Engine.
+function hasVisibleRezAlternative(
+  input: AiDecisionInput,
+  quote: Extract<VisibleCorpRezCostQuote, { complete: true }>,
+): boolean {
+  const servers = input.playerView.servers;
+  if (quote.costKind === "fixed" && servers.some((server) =>
+    server.id === quote.targetServerId &&
+    server.statuses?.some((status) => status.kind === "during_run_ice_rez_support"),
+  )) return true;
+
+  return servers.some((server) =>
+    visibleInstalledRoot(server).some((card) =>
+      card.known && card.definitionId !== undefined && card.rezzed && !card.maintenance &&
+      planningCardByDefinitionId(card.definitionId)?.engine.fortRunWindows?.some(
+        (window) => window.kind === "derez_other_fort_ice_for_rez_discount",
+      ),
+    ),
+  ) && servers.some((server) =>
+    server.id !== quote.targetServerId &&
+    server.ice.some((ice) =>
+      ice.known && ice.rezzed && !ice.maintenance && ice.rezCost !== undefined && ice.rezCost > 0,
+    ),
+  );
+}
+
+/** The current payout contract binds the first affordable prefix to one
+ * unambiguous rez. A second affordable mode needs a separate binding. */
+export function hasSingleStoredRezPayment(
+  input: AiDecisionInput,
+  credits: number,
+  quote: Extract<VisibleCorpRezCostQuote, { complete: true }>,
+): boolean {
+  const gap = quote.finalCredits - credits;
+  if (gap <= 0 || gap > storedCorpRestrictedRezCredits(input)) return false;
+  if (hasVisibleRezAlternative(input, quote)) return false;
+  if (quote.costKind === "fixed") return true;
+  const mode = quote.variableParameter;
+  if (mode.kind !== "alternate_subtype" || mode.baseSubtypesFinalCredits !== quote.finalCredits)
+    return false;
+  return currentCorpRestrictedCreditBanks(input).some((bank) => {
+    const count = Math.ceil(gap / bank.creditsPerCounter);
+    return count <= bank.advancementCounters &&
+      credits + count * bank.creditsPerCounter < mode.alternateSubtypesFinalCredits;
+  });
 }
 
 /** A missing funding quote alone cannot rule out a consumer. */

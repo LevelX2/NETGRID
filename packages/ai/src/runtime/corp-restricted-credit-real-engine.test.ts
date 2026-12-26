@@ -1,3 +1,8 @@
+import {
+  addRezzedCorpIceForTest,
+  addRezzedCorpRootForTest,
+} from "../../../engine/src/test-fixtures/index-test-helpers";
+import { corpMissingConcreteDefenseDrawNeed } from "./corp-economy/corp-defensive-draw";
 import { corpContext } from "./plan-first/corp";
 import { domain } from "../plans/corp-core-module-support";
 import { economyModule } from "../corp/economy/economy-plan-module";
@@ -38,7 +43,12 @@ import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.
 import { corpRestrictedRezDefenseSignals } from "../corp/defense/corp-restricted-rez-defense";
 import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
 import { withDecisionDerivedCache } from "../decision-derived-cache";
-import { corpPayoutExpiresUnused, corpRestrictedRezPreparationCandidates, storedCorpRestrictedRezCredits } from "./corp-restricted-credit-reserve";
+import {
+  corpPayoutExpiresUnused,
+  corpRestrictedRezPreparationCandidates,
+  hasSingleStoredRezPayment,
+  storedCorpRestrictedRezCredits,
+} from "./corp-restricted-credit-reserve";
 import { corpFundedCentralProtectionReserve } from "../corp/defense/corp-server-protection-reserve";
 
 const CONTRACT = 117;
@@ -752,6 +762,118 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
       ORIGINAL_DECK,
     );
     expect(preparationsForOriginal(alreadyFunded)).toEqual([]);
+  });
+
+  it.each([
+    { debt: 0, breaker: false, needsDraw: false },
+    { debt: 1, breaker: false, needsDraw: false },
+    { debt: 2, breaker: false, needsDraw: true },
+    { debt: 1, breaker: true, needsDraw: true },
+  ])("checks existing stored funds before a defensive draw, debt $debt breaker $breaker", ({
+    debt, breaker, needsDraw,
+  }) => {
+    const state = preparedOriginalTerminalReserve(3, 3);
+    if (debt)
+      state.actionEconomy = { ...state.actionEconomy, corpCreditForfeitDebt: { remaining: debt } };
+    if (breaker)
+      RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(248).withRunnerCredits(30);
+    const contract = contractId(state);
+    const raised = apply(state, getLegalActions(state, "corp").find(
+      (a) => a.type === "advance_card" && a.source === contract,
+    )!);
+    const input = decisionInput(raised, ORIGINAL_DECK);
+    const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
+    expect(allocation).toMatchObject({ status: "known", selectedServerId: "rd" });
+    const check = (view: AiDecisionInput) => corpMissingConcreteDefenseDrawNeed(
+      view, view.legalActions.find((a) => a.type === "draw_card")!, undefined,
+      allocation, { knowledge: "known", disposition: "effect_missing" },
+    );
+    expect(preparationsForOriginal(input)).toHaveLength(0);
+    expect(check(input)?.serverId).toBe(needsDraw ? "rd" : undefined);
+    const stale = structuredClone(input);
+    contractCard(stale).restrictedCreditBankQuote!.expiresAtStateVersion--;
+    expect(check(stale)?.serverId).toBe("rd");
+    const unknown = structuredClone(input);
+    const ice = unknown.playerView.servers.find((s) => s.id === "rd")!.ice[0]!;
+    delete ice.effectiveRezCostQuote;
+    expect(check(unknown)?.serverId).toBe("rd");
+    const { action, executor } = expectCurrentPlanBinding(input, chooseCorpAction(input), {
+      root: "corp.defend_servers", executor: needsDraw ? "corp.defend_servers" : "corp.economy",
+    });
+    if (!needsDraw) expect(executor.instanceId).toBe(planInstanceIdForProposal({
+      moduleId: "corp.economy", dedupeKey: `defense-reserve:rd:${ice.instanceId}`,
+    }));
+    expect(action.type).toBe(needsDraw ? "draw_card" : "gain_credit");
+    assertReplay(state, apply(raised, action));
+  });
+
+  it.each([
+    { credits: 0, count: 2, options: 1 },
+    { credits: 1, count: 2, options: 2 },
+    { credits: 3, count: 1, options: 1 },
+  ])("requires a single actual rez after $count withdrawals from $credits starting credits", ({
+    credits, count, options,
+  }) => {
+    const state = preparedOriginalTerminalReserve(credits, 2, 98);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = 2;
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const draw = input.legalActions.find((a) => a.type === "draw_card")!;
+    const need = corpMissingConcreteDefenseDrawNeed(
+      input, draw, undefined, allocateCorpCentralDefenseFromAiFacts({ input }),
+      { knowledge: "known", disposition: "effect_missing" },
+    );
+    let next = startRdRunAfterTwoGains(state);
+    const routes = decisionInput(next, ORIGINAL_DECK).corpRestrictedCreditRouteQuotes ?? [];
+    for (let i = 0; i < count; i++) {
+      expect(getLegalActions(next, "corp").some((a) => a.type === "rez_ice")).toBe(false);
+      next = apply(next, getLegalActions(next, "corp").find(
+        (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+      )!);
+    }
+    const offers = getLegalActions(next, "corp").filter((a) => a.type === "rez_ice");
+    expect(offers).toHaveLength(options);
+    if (options === 1) {
+      expect(routes).toMatchObject([{ payoutCount: count, consumer: { creditCost: 8 } }]);
+      expect(need).toBeUndefined();
+      next = apply(next, offers[0]!);
+    } else {
+      expect(routes).toEqual([]);
+      expect(need?.serverId).toBe("rd");
+    }
+    assertReplay(state, next);
+  });
+
+  it.each([
+    { support: 575, donor: false, options: 2 },
+    { support: 671, donor: true, options: 2 },
+    { support: 671, donor: false, options: 1 },
+  ])("checks fixed-price rez alternatives with support $support and donor $donor", ({
+    support, donor, options,
+  }) => {
+    const state = preparedOriginalTerminalReserve(1, 2);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = 1;
+    addRezzedCorpRootForTest(state, support, support === 575 ? "rd" : "r2", "support");
+    if (donor) addRezzedCorpIceForTest(state, 449, "hq", "donor");
+    const deck = {
+      ...ORIGINAL_DECK,
+      cards: [...ORIGINAL_DECK.cards, { id: support, quantity: 1 },
+        ...(donor ? [{ id: 449, quantity: 1 }] : [])],
+    };
+    const input = decisionInput(state, deck);
+    const quote = input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!.effectiveRezCostQuote;
+    if (!quote?.complete || quote.costKind !== "fixed") throw Error("missing fixed quote");
+    let next = startRdRunAfterTwoGains(state);
+    const routes = decisionInput(next, deck).corpRestrictedCreditRouteQuotes ?? [];
+    const single = hasSingleStoredRezPayment(input, next.corp.credits, quote);
+    next = apply(next, getLegalActions(next, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!);
+    expect(getLegalActions(next, "corp").filter((a) => a.type === "rez_ice")).toHaveLength(options);
+    expect(routes).toHaveLength(options === 1 ? 1 : 0);
+    expect(single).toBe(options === 1);
+    assertReplay(state, next);
   });
 
   it("does not replace defense draw with a bank preparation for visibly breakable ICE", () => {
@@ -1631,6 +1753,17 @@ function decisionInput(state: GameState, deck: DeckDefinition = CORP_DECK) {
       })),
     },
   });
+}
+
+function startRdRunAfterTwoGains(state: GameState): GameState {
+  let next = structuredClone(state);
+  for (let i = 0; i < 2; i++)
+    next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "gain_credit")!);
+  next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "end_turn")!);
+  next = apply(next, getLegalActions(next, "runner").find(
+    (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+  )!);
+  return next;
 }
 
 function preparedOriginalCorp(): GameState {
