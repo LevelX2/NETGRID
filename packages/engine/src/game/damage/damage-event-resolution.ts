@@ -524,6 +524,31 @@ export function resolveAddTagImminentEvent(
   state.runner.tags += tagsAdded;
   recordPendingTagReceipt(state, String(event.payload.source), tagsAdded);
   recordRunnerReceivedTags(state, tagsAdded);
+  // A scored reaction may suspend this draw through another taxed draw.
+  // Book the actual receipt now, never from a later difference in tag totals.
+  const tax = state.pendingAddTagContinuation;
+  if (tagsAdded && state.pendingTagDamageReactions && tax?.kind === "runner_draw_tax") {
+    const draw = state.runnerDrawSequence;
+    if (!draw || draw.sequenceId !== tax.sequenceId || tax.receiptPublished ||
+        String(state.cardInstances[tax.sourceCardId]?.definitionId) !== event.payload.source)
+      throw Error("draw_tax_receipt_unbound");
+    draw.drawTaxTagsAdded += tagsAdded;
+    tax.receiptPublished = {
+      remainingDrawCount: draw.remainingDrawCount,
+      drawnCardIds: [...draw.drawnCardIds],
+      taxSources: [...draw.currentDrawTaxSourceIds],
+      tagsAdded: draw.drawTaxTagsAdded,
+    };
+    legalAction.payload = {
+      ...legalAction.payload,
+      sourceDefinitionId: definitionFor(state, tax.sourceCardId).id,
+      drawTaxDecision: "tag",
+      drawTaxSourceCount: draw.currentDrawTaxSourceIds.length,
+      drawTaxCreditsPaid: 0,
+      drawTaxTagsAdded: tagsAdded,
+      drawTaxTags: tagsAdded,
+    };
+  }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     tagsAdded,
@@ -542,6 +567,8 @@ export function recordPendingTagReceipt(
   if (
     !pending ||
     !(
+      ("runnerTagsBefore" in pending && pending.kind !== "runner_draw_tax" &&
+        pending.kind !== "successful_run_tag_toll") ||
       (pending.kind === "successful_run_tag_credit" && pending.tagSource === source) ||
       ((pending.kind === "successful_run_tag_toll" || pending.kind === "access_effect") &&
         String(pending.sourceDefinitionId) === source)

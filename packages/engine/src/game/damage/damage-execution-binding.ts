@@ -1,3 +1,4 @@
+import { scoredTagDamageReactions } from "./tag-receipt";
 import {
   FIRST_DAMAGE_DRAW_SOURCE,
   firstDamageChoiceId,
@@ -87,12 +88,104 @@ function markerWindowMatches(state: GameState) {
   );
 }
 
+function sameOrder(left: readonly string[], right: readonly string[]) {
+  return (
+    Array.isArray(left) &&
+    Array.isArray(right) &&
+    left.length === right.length &&
+    left.every((id, i) => id === right[i])
+  );
+}
+
+function tagRewardError(
+  state: GameState,
+  rewards: GameState["pendingFirstDamageRewards"],
+) {
+  const parent = rewards?.tagReturn;
+  const active = state.pendingTagDamageReactions;
+  if (!parent && !active) return;
+  const resolving = active?.resolving;
+  const sourceCardId = parent?.sourceCardId ?? resolving?.sourceCardId;
+  const remaining = parent ? parent.remaining : active?.remaining;
+  const draw = parent ? parent.draw : state.runnerDrawSequence;
+  const tax = parent ? parent.continuation : state.pendingAddTagContinuation;
+  if (
+    !state.pendingChoice ||
+    !sourceCardId ||
+    (parent &&
+      (active ||
+        parent.callerKind !== (tax?.kind ?? "none") ||
+        (!rewards?.drawing &&
+          state.pendingChoice.source !== FIRST_DAMAGE_DRAW_SOURCE) ||
+        !rewards?.damageId.endsWith(`.${sourceCardId}.first_runner_tag`))) ||
+    (active &&
+      (!resolving ||
+        state.imminentEvent?.eventType !== "damage" ||
+        state.imminentEvent.source.instanceId !== resolving.sourceCardId ||
+        state.imminentEvent.payload.damageId !== resolving.damageId ||
+        !resolving.damageId?.endsWith(`.${sourceCardId}.first_runner_tag`))) ||
+    state.runnerTagReceiptTurnSerial !== state.turnSerial ||
+    !Array.isArray(remaining)
+  )
+    return "tag_damage_return_unbound";
+  const scored = scoredTagDamageReactions(state);
+  const position = scored.findIndex((r) => r.sourceCardId === sourceCardId);
+  if (
+    position < 0 ||
+    remaining.length !== scored.length - position - 1 ||
+    remaining.some((r, i) => {
+      const expected = scored[position + i + 1]!;
+      return (
+        !r ||
+        r.sourceCardId !== expected.sourceCardId ||
+        r.sourceDefinitionId !== expected.sourceDefinitionId ||
+        r.amount !== expected.amount ||
+        r.damageType !== expected.damageType
+      );
+    })
+  )
+    return "tag_damage_return_source_mismatch";
+  if (tax?.kind === "runner_draw_tax" || draw) {
+    if (
+      !draw ||
+      tax?.kind !== "runner_draw_tax" ||
+      !tax.receiptPublished ||
+      tax.receiptPublished.remainingDrawCount !== draw.remainingDrawCount ||
+      tax.receiptPublished.tagsAdded !== draw.drawTaxTagsAdded ||
+      !sameOrder(draw.drawnCardIds, tax.receiptPublished.drawnCardIds) ||
+      !sameOrder(
+        draw.currentDrawTaxSourceIds,
+        tax.receiptPublished.taxSources,
+      ) ||
+      !draw.originActionId ||
+      draw.sequenceId !== tax.sequenceId ||
+      !Number.isSafeInteger(draw.sequenceId) ||
+      draw.sequenceId <= 0 ||
+      (parent && draw.sequenceId === state.runnerDrawSequence?.sequenceId) ||
+      !Number.isSafeInteger(tax.sourceIndex) ||
+      tax.sourceIndex < 0 ||
+      draw.currentDrawTaxSourceIndex !== tax.sourceIndex + 1 ||
+      draw.currentDrawTaxSourceIds?.[tax.sourceIndex] !== tax.sourceCardId ||
+      !state.cardInstances[tax.sourceCardId]?.rezzed ||
+      !Array.isArray(draw.drawnCardIds) ||
+      !draw.drawnCardIds.length ||
+      !Number.isSafeInteger(draw.remainingDrawCount) ||
+      draw.remainingDrawCount < 0 ||
+      !Number.isSafeInteger(draw.drawTaxTagsAdded) ||
+      draw.drawTaxTagsAdded < 1
+    )
+      return "tag_damage_tax_return_invalid";
+  }
+}
+
 /** Check the specific answered window before it is consumed, or at import. */
 export function damageExecutionBindingError(
   state: GameState,
 ): string | undefined {
   const stack = state.executionStack;
   const rewards = state.pendingFirstDamageRewards;
+  const issue = tagRewardError(state, rewards);
+  if (issue) return issue;
   const marker = stack?.[0];
   const waiting = state.run?.startDamage;
   if (marker?.kind === "run_start_damage") {
@@ -243,9 +336,16 @@ export function damageExecutionBindingError(
       )
     )
       return "first_damage_reward_order_invalid";
+
     const first = stack?.[0];
     const caller =
-      first && first.kind !== "first_damage_draw" ? first.kind : "standalone";
+      first && first.kind !== "first_damage_draw"
+        ? first.kind
+        : rewards.tagReturn
+          ? rewards.tagReturn.continuation?.kind === "runner_draw_tax"
+            ? "draw_tax_damage"
+            : "tag_damage"
+          : "standalone";
     if (rewards.returnTo !== caller) return "execution_return_order_invalid";
   }
   if (stack === undefined) return;

@@ -25,6 +25,10 @@ export function firstTagReceiptDamageReactions(state: GameState) {
   if (!Number.isSafeInteger(serial) || serial! < 0)
     throw Error("tag_receipt_turn_serial_missing");
   if (state.runnerTagReceiptTurnSerial === serial) return [];
+  return scoredTagDamageReactions(state);
+}
+
+export function scoredTagDamageReactions(state: GameState) {
   const reactions: NonNullable<
     GameState["pendingTagDamageReactions"]
   >["remaining"] = [];

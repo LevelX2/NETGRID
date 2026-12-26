@@ -187,6 +187,7 @@ export type GameState = {
       amount: number;
     }>;
     resolving?: {
+      damageId: string;
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
       damageType: "net";
@@ -232,8 +233,17 @@ export type GameState = {
     sourceOrder: CardInstanceId[];
     answered: number;
     drawing?: { sourceCardId: CardInstanceId; drawSequenceId?: number; drawnCount: number };
+    /** Unfinished first-tag effects. The child owns the active draw slots. */
+    tagReturn?: {
+      callerKind: PendingAddTagContinuation["kind"] | "none";
+      sourceCardId: CardInstanceId;
+      remaining: NonNullable<GameState["pendingTagDamageReactions"]>["remaining"];
+      continuation?: PendingAddTagContinuation;
+      draw?: RunnerDrawSequence;
+      removal?: NonNullable<GameState["pendingRunTagReceiptRemoval"]>;
+    };
     /** A nested reward must retain its caller across offer, draw and reload. */
-    returnTo: "standalone" | Exclude<ExecutionFrame["kind"], "first_damage_draw">;
+    returnTo: "standalone" | "tag_damage" | "draw_tax_damage" | Exclude<ExecutionFrame["kind"], "first_damage_draw">;
     returnActiveSide: Side;
     resumeTurn?: "runner_start" | "runner_end";
     remaining: Array<{

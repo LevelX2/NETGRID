@@ -28,7 +28,7 @@ der Startprompt dokumentieren die Ausgangslage vor dieser Lieferung.
 | [LION-12c](#lion-12c--übergänge-nachweisen) | 12b geprüft | Abgenommen | [Übergänge und Kosten](#nachweis-12c). |
 | [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Abgenommen | [Teilabnahme und Grenzen](#teilabnahme-18a). Hier endet der Startauftrag. |
 | [Lokale Übernahme](#lokale-übernahme) | Separater Übernahmeauftrag | In `main` | Merge `52a30530c3` mit dem Decklabor-Stand `5fc45cb704`. |
-| [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Untersuchung abgenommen | [Untersuchung B-08](#nachweis-lion-13). Erstschadenreaktion vor der nächsten 724. Korrektur offen. |
+| [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Untersuchung abgenommen | [Untersuchung B-08](#nachweis-lion-13). Korrektur in [13b](#lion-13b--tag-schaden-korrekt-fortsetzen). |
 | [LION-14 bis 17](#weitere-arbeit-außerhalb-der-ersten-lieferung) | Eigener Nutzen und Auftrag | Zurückgestellt | Kein pauschaler Umbau der 47 Felder. |
 | LION-18 für weitere Pakete | Tatsächlich beauftragte Folgearbeiten | Außerhalb dieser Lieferung | Nur deren zusätzliche oder veränderte Nachweise abnehmen. |
 
@@ -376,7 +376,7 @@ kosten jeweils einen Credit. Vier zusätzliche Karten, null Tags,
 anschließend Annäherung. Der [Spezialstapel](../../../packages/engine/src/game/damage/tag-avoidance-followup.ts)
 bleibt für Vermeidung erhalten. B-08 hat bereits einen tatsächlichen Empfang.
 
-**Umsetzung offen.** Am Abschluss jedes Pakets die neue Erstschadenbindung
+**Vorgabe für 13b zum Abschluss der Untersuchung.** Am Abschluss jedes Pakets die neue Erstschadenbindung
 von einer schon laufenden Ziehung unterscheiden. Restquellen, ursprüngliche
 Ziehung und einmaligen Tag-Empfang vor der Zwischenziehung gebunden
 aufbewahren. Den Steuerbeleg je Entscheidung erhalten, auch bei gemeinsamem
@@ -390,7 +390,7 @@ Beide Hinweise sind eingearbeitet. Der Test prüft die drei anfänglichen
 Ziehzahlen bei der künstlichen 373 jeweils gegen eins und die Handzuwächse
 separat. Bei der bezahlten 732 protokolliert er die bereits versteuerten
 äußeren Karten beim Öffnen der Apothekenwahl. Beide Fälle wurden gezielt
-nachgeprüft. Die Abnahme gilt für die Untersuchung. B-08 bleibt in der Engine offen.
+nachgeprüft. Die Abnahme gilt für die Untersuchung. B-08 war auf diesem Stand in der Engine offen.
 
 **Gezielte Prüfungen.** 24 ausgewählte Root-Fälle einschließlich B-02,
 B-08, SQLite, TRAP und künstlicher Vermeidung sowie 45 Engine-Fälle
@@ -405,6 +405,57 @@ corepack pnpm exec vitest run --config vitest.root.config.mjs tests/project-lion
 corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/mechanics/trap-damage-return.test.ts src/index-tests/mechanics/maintenance-window-emergency-mandate.test.ts src/index-tests/mechanics/maintenance-window-first-damage.test.ts
 corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/releases/card-release-smokes-v123.test.ts -t "Silver Lining advancement history"
 ```
+
+## Restprogramm ab 61d0c86bb8
+
+Der Folgeauftrag umfasst acht Schritte im bestehenden Worktree
+`codex/project-lion-2`. Jeder Schritt setzt den vorherigen geprüften
+Stand voraus. Die Zeilen benennen zugleich das Ziel des Paketcommits.
+Je Schritt die betroffenen Pfade prüfen, eine frische unabhängige Review
+einholen, relevante Befunde korrigieren und nachprüfen. Die Diagnose von
+13 bleibt am damaligen Commit reproduzierbar. Keine Integration, kein
+Push, keine Bereinigung und keine breiten Testläufe.
+
+| Schritt | Abnahmekriterium |
+| --- | --- |
+| 13b · Tag-Schaden fortsetzen | B-08 nativ, Steuer und Abwürfe je Quelle, beschädigte Bindungen, SQLite, Replay und Chronik. |
+| 14 · Bezahlte Folgen prüfen | Nach Credit-Ersatz richtige Wahl, Seite und Version, keine doppelten Kosten. |
+| 15 · Getrennte Rückwege prüfen | Trace und Aardvark, Zerstörungskosten und Installation mit gezielten Kontrollen zu Abbruch, Zahlung und Folgewahl. |
+| 16 · Listen prüfen | Wartung, Installation und Abgänge behalten Quellen und Reihenfolge über Unterbrechungen. |
+| A-05 · Korp-Schadensquelle binden | PDCA nur für verbleibenden Korp-Schaden nach Schutz, Abwürfe und Ersatz korrekt. |
+| A-06 · Gemischte Marker ordnen | Echte Korp-Wahl nach Runner-Quellen, gleichartige Kopien automatisch, beide Run-Einstiege, Spieler, KI und Chronik. |
+| 17 · Zustandszuordnung abschließen | Geänderte Varianten und Speicherbedarf am Endstand prüfen. |
+| 18 · Restprogramm abnehmen | Unabhängig gegen Plan und Nachweise prüfen. Änderungen seit der Teilabnahme abdecken, Grenzen benennen. |
+
+Für 14 bis 16 gilt die [fachliche Eingrenzung](#weitere-arbeit-außerhalb-der-ersten-lieferung).
+Ein nachgewiesener Fehler wird an der zuständigen Stelle behoben.
+Unveränderte korrekte Abläufe behalten ihre eigenen Zuständigkeiten.
+
+### LION-13b · Tag-Schaden korrekt fortsetzen
+
+Auf Basis `61d0c86bb8` löst die Engine [B-08](#nachweis-lion-13)
+jetzt [nativ](../../../tests/project-lion/tag-priority.test.ts).
+Die frühere Versuchsanordnung entfällt. Bei zwei 724 folgt auf 2/2
+die Wahl der Apotheke. Nach Zahlung oder einem weiteren Tag überlebt
+der Runner 2/2 mit leerer Hand, nach Verzicht endet 2/1 tödlich.
+Eine bezahlte Dreifachziehung hält vor Karte zwei an. Die äußere
+Entscheidung wird beim tatsächlichen Empfang verbucht. Die innere
+Zahlung bleibt im selben Ereignis wie der zweite Treffer sichtbar.
+
+Die unabhängige Review identifizierte vier Lücken. Die Korrekturen
+binden Restziehung und Steuerquellen, prüfen auch beide aktiven
+340-Fenster, ordnen verschachtelte Tags ihrer Quelle zu und halten
+den Abschluss einer durch Danshi ausgelösten Ziehung bis zur zweiten
+Karte an. Nachgeprüft mit beschädigten Zuständen vor Import und
+Antwort, 448 am Zugbeginn und Lizenz 1282. [SQLite](../../../tests/project-lion/stack-persistence.test.ts)
+prüft beide Seiten vor und nach der Zwischenzahlung einschließlich
+Replay. Der Spezialstapel für die künstliche 373 bleibt erhalten.
+
+35 gezielte Root-Fälle, 70 Engine-Fälle und 29 Webfälle einschließlich
+[Chronik](../../../apps/web/app/chronicle-marker-render.test.tsx) in
+DE/EN/FR aus beiden Sichten. Shared, Engine und Lion-Testdateien typgeprüft.
+Struktur, Choice-Zugriff und Paketgrenzen grün. Die Nachreview bestätigte
+alle vier Korrekturen.
 
 ## Grundlage und Nachweisgrenzen
 
@@ -969,7 +1020,7 @@ Registrierung als endgültige Norm ausgeben.
 ### LION-13 – Tag-Schaden ohne Run-Marker
 
 **Untersuchungsauftrag nach 18a, ursprünglich etwa 1–2 Tage.**
-[Ergebnis und offene Umsetzung](#nachweis-lion-13). Ausgangsfrage aus der Planreview.
+[Untersuchung und Umsetzungsvorgabe](#nachweis-lion-13). Ausgangsfrage aus der Planreview.
 B-08 ist ein eigener, regulär erreichbarer Gegenfall. Zwei Handkarten,
 eine Apotheke, aktive 525 und zwei gewertete 724, keine Marker.
 `draw_card` erhöht die Hand auf drei. Nach `take_tag` entstehen zweimal

@@ -12,8 +12,8 @@ LION-12a bis 12c sind mit der Teilabnahme LION-18a
 [LION-13](../architecture/engine/project-lion-2.md#nachweis-lion-13)
 klärt die Priorität ohne Run-Marker. Der Runner darf nach dem ersten
 Treffer die Nachtapotheke nutzen, bevor die nächste Notfallvollmacht
-Schaden verursacht. Die Korrektur der Engine, Agenda 64 und die Korp-Wahl
-der Reihenfolge bleiben offen.
+Schaden verursacht. [LION-13b](../architecture/engine/project-lion-2.md#lion-13b--tag-schaden-korrekt-fortsetzen)
+setzt dies im Arbeitszweig um.
 
 ## Project Lion – Engine Lion
 

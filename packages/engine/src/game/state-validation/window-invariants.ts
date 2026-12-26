@@ -507,6 +507,7 @@ export function validateChoiceContinuations(
     if (
       !current ||
       state.imminentEvent?.eventType !== "damage" ||
+      state.imminentEvent.payload.damageId !== current.damageId ||
       state.imminentEvent.source.instanceId !== current.sourceCardId ||
       state.imminentEvent.source.definitionId !== current.sourceDefinitionId ||
       !state.pendingChoice ||

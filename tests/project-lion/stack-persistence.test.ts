@@ -38,7 +38,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 
@@ -754,8 +754,7 @@ it.each(["pay_credit", "take_tag"])(
   30000,
 );
 
-// Record priority for the investigation without prescribing the bug.
-// Without an extra draw the second packet must be lethal in either order.
+// The first hit must interrupt both direct and preventable damage.
 it.each([false, true])(
   "LION-13: B-08 without drawing between hits, 340 = %s",
   async (protectedHit) => {
@@ -769,26 +768,14 @@ it.each([false, true])(
         tax.corp.scoreArea[0],
       );
     const afterFirst = protectedHit ? await step("pass") : receipt;
-    console.info(
-      "B-08 native",
-      protectedHit,
-      afterFirst.runner.grip.length,
-      afterFirst.pendingFirstDamageRewards?.remaining.map(
-        (r) => r.sourceDefinitionId,
-      ),
-      afterFirst.pendingChoice?.source,
-      afterFirst.winner,
-    );
-    if (!afterFirst.winner) {
-      expect(afterFirst.runner.grip).toHaveLength(1);
-      expect(afterFirst.pendingFirstDamageRewards?.remaining).toMatchObject([
-        { sourceDefinitionId: 732 },
-      ]);
-    }
-    const second =
-      afterFirst.pendingChoice?.source === "damage.first_suffered_draw"
-        ? await step("decline")
-        : afterFirst;
+    expect(afterFirst.winner).toBeNull();
+    expect(afterFirst.runner.grip).toHaveLength(1);
+    expect(afterFirst.pendingChoice?.source).toBe("damage.first_suffered_draw");
+    expect(
+      afterFirst.pendingFirstDamageRewards?.tagReturn?.remaining[0]
+        ?.sourceCardId,
+    ).toBe(tax.corp.scoreArea[1]);
+    const second = await step("decline");
     if (protectedHit) {
       expect(second.pendingTagDamageReactions?.resolving?.sourceCardId).toBe(
         tax.corp.scoreArea[1],
@@ -865,13 +852,8 @@ it("LION-13: distinguish all three outer taxes from the first-damage draw on a p
   expect(first.runner.credits).toBe(initial.runner.credits - 1);
   await game.play("runner", { type: "resolve_choice" }, "take_tag");
   let next = await game.reopen();
-  console.info(
-    "LION-13 paid 732 after receipt",
-    next.runner.grip.length,
-    next.runnerDrawSequence?.drawnCardIds.length,
-    next.pendingFirstDamageRewards?.remaining.length,
-    next.pendingChoice?.presentationKey,
-  );
+  expect(next.runner.grip).toHaveLength(1);
+  expect(next.pendingChoice?.source).toBe("damage.first_suffered_draw");
   const outerOrdinals: number[] = [];
   let childCount = 0;
   // Accept the reward when offered and pay for each new card. Distinguish
@@ -879,10 +861,7 @@ it("LION-13: distinguish all three outer taxes from the first-damage draw on a p
   for (let i = 0; i < 4; i++) {
     const reward = next.pendingChoice?.source === "damage.first_suffered_draw";
     if (reward) {
-      console.info("LION-13 outer cards taxed before 732", [
-        1,
-        ...outerOrdinals,
-      ]);
+      expect(outerOrdinals).toEqual([]);
     } else {
       expect(next.pendingChoice?.presentationKey).toBe("runner_draw_tax");
       const sequence = next.runnerDrawSequence!;
@@ -915,3 +894,30 @@ it("LION-13: distinguish all three outer taxes from the first-damage draw on a p
   expect(next.pendingCardEffectDrawContinuation).toBeUndefined();
   finishedTax(next);
 }, 30000);
+
+it.each([false, true])(
+  "LION-13b: reopen both sides of the nested payment, 340 = %s",
+  async (protect) => {
+    const { tax, step } = await drawTaxGame(
+      [724, 724],
+      protect ? 340 : undefined,
+    );
+    const receipt = await step("take_tag");
+    const first = protect ? await step("pass") : receipt;
+    const child = await step("draw", true);
+    expect(child.pendingFirstDamageRewards!.tagReturn).toEqual(
+      first.pendingFirstDamageRewards!.tagReturn,
+    );
+    expect(child.runnerDrawSequence!.sequenceId).not.toBe(
+      tax.runnerDrawSequence!.sequenceId,
+    );
+    const paid = await step("pay_credit");
+    const end = protect ? await step("pass") : paid;
+    expect(end.runner.credits).toBe(tax.runner.credits - 1);
+    expect(end.runner.tags).toBe(1);
+    expect(end.runner.grip).toHaveLength(0);
+    expect(end.winner).toBeNull();
+    finishedTax(end);
+  },
+  30000,
+);

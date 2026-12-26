@@ -300,7 +300,7 @@ function performLegalActionTransition(
   try {
     // A missing choice must not turn a suspended return into a main action.
     if (legalAction.type !== "resolve_choice" &&
-        (next.run?.startDamage || next.pendingFirstDamageRewards?.drawing || next.executionStack)) {
+        (next.run?.startDamage || next.pendingFirstDamageRewards || next.pendingTagDamageReactions || next.executionStack)) {
       const error = damageExecutionBindingError(next);
       if (error) throw Error(error);
     }

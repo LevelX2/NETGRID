@@ -4,6 +4,10 @@ import {
   damageResolutionId,
   resolveDamageImminentEvent,
 } from "./damage-event-resolution";
+import {
+  FIRST_DAMAGE_DRAW_SOURCE,
+  openFirstDamageReward,
+} from "./first-damage-rewards";
 import { definitionFor, type DamageSummary } from "./damage-runtime-context";
 
 type Reaction = NonNullable<
@@ -80,6 +84,34 @@ function publish(
   ];
 }
 
+/** Park only the caller that earned this reward, never a draw already
+ * resolving a different first hit (notably a run-start marker). */
+function awaitReward(state: GameState, reaction: Reaction, damageId: unknown) {
+  const reward = state.pendingFirstDamageRewards;
+  if (!reward || reward.damageId !== damageId) return false;
+  const {
+    pendingAddTagContinuation: continuation,
+    runnerDrawSequence: draw,
+    pendingRunTagReceiptRemoval: removal,
+  } = state;
+  reward.returnTo =
+    continuation?.kind === "runner_draw_tax" ? "draw_tax_damage" : "tag_damage";
+  reward.tagReturn = {
+    callerKind: continuation?.kind ?? "none",
+    sourceCardId: reaction.sourceCardId,
+    remaining: state.pendingTagDamageReactions!.remaining,
+    ...(continuation ? { continuation } : {}),
+    ...(draw ? { draw } : {}),
+    ...(removal ? { removal } : {}),
+  };
+  delete state.pendingTagDamageReactions;
+  delete state.pendingAddTagContinuation;
+  delete state.runnerDrawSequence;
+  delete state.pendingRunTagReceiptRemoval;
+  openFirstDamageReward(state);
+  return true;
+}
+
 /** Runs between actual tag receipt and its paid continuation. Each copy owns a
  * separate ordinary damage window; only its completion advances the queue. */
 export function resolveTagDamageReactions(
@@ -95,7 +127,8 @@ export function resolveTagDamageReactions(
   if (!pending) return false;
   if (deferredQuotes.has(state)) return true;
   if (
-    state.pendingChoice ||
+    (state.pendingChoice &&
+      state.pendingChoice.source !== FIRST_DAMAGE_DRAW_SOURCE) ||
     state.imminentEvent ||
     state.eventModificationWindow ||
     state.replacementWindow
@@ -132,17 +165,22 @@ export function resolveTagDamageReactions(
       },
       payload.replacementOutcome === "replaced",
     );
+    const resolved = pending.resolving;
     delete pending.resolving;
+    if (awaitReward(state, resolved, resolved.damageId)) return true;
   }
   while (pending.remaining.length && !state.winner) {
     const reaction = pending.remaining.shift()!;
     const event = tagDamageReactionEvent(state, reaction);
     if (openWindow(state, event, action)) {
-      pending.resolving = reaction;
+      const damageId = event.payload.damageId;
+      if (typeof damageId !== "string") throw Error("tag_damage_id_missing");
+      pending.resolving = { ...reaction, damageId };
       publish(state, action, reaction);
       return true;
     }
     publish(state, action, reaction, resolveDamageImminentEvent(state, event));
+    if (awaitReward(state, reaction, event.payload.damageId)) return true;
   }
   delete state.pendingTagDamageReactions;
   if (state.winner) {

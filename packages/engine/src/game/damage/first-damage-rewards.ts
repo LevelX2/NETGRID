@@ -209,6 +209,17 @@ export function resumeFirstDamageRewards(
   if (!pending.remaining.length) {
     // Damage can end the run; its last window no longer decides who acts.
     returnActingSide(state, pending.returnActiveSide);
+    const parent = pending.tagReturn;
+    if (parent) {
+      if (state.pendingTagDamageReactions || state.pendingAddTagContinuation ||
+          state.runnerDrawSequence || state.pendingRunTagReceiptRemoval)
+        throw Error("tag_damage_child_pending");
+      if (parent.remaining.length)
+        state.pendingTagDamageReactions = { remaining: parent.remaining };
+      if (parent.continuation) state.pendingAddTagContinuation = parent.continuation;
+      if (parent.draw) state.runnerDrawSequence = parent.draw;
+      if (parent.removal) state.pendingRunTagReceiptRemoval = parent.removal;
+    }
     delete state.pendingFirstDamageRewards;
     return;
   }

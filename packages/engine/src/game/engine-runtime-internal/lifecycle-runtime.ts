@@ -1118,12 +1118,20 @@ export function createLifecycleRuntime(
         sourceIndex: Number(sourceIndex),
         runnerTagsBefore,
       };
+      const tax = state.pendingAddTagContinuation;
       const suspended = deps.addRunnerTagsWithPrevention(
         state,
         legalAction,
         1,
         deps.definitionFor(state, sourceCardId as CardInstanceId).id,
       );
+      if (tax.receiptPublished) {
+        if (!suspended && !state.winner) {
+          delete state.pendingAddTagContinuation;
+          publishDrawRemainder(state, legalAction);
+        }
+        return;
+      }
       if (suspended) {
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
@@ -1180,6 +1188,14 @@ export function createLifecycleRuntime(
     };
   }
 
+  function publishDrawRemainder(state: GameState, action: LegalAction): void {
+    const summary = continueRunnerDrawSequence(state);
+    action.payload = {
+      ...action.payload,
+      ...runnerDrawContinuationPayload(state, summary),
+    };
+  }
+
   function resumeRunnerDrawSequenceAfterTagPrevention(
     state: GameState,
     legalAction: LegalAction,
@@ -1196,6 +1212,7 @@ export function createLifecycleRuntime(
     )
       throw new Error("Die Runner-Zieh-Tag-Fortsetzung ist veraltet.");
     delete state.pendingAddTagContinuation;
+    if (continuation.receiptPublished) return publishDrawRemainder(state, legalAction);
     const tagsAdded = Math.max(
       0,
       state.runner.tags - continuation.runnerTagsBefore,

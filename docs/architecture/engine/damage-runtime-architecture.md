@@ -159,6 +159,23 @@ Tödlicher Schaden beendet die Folge; ausstehende Credits oder Trace-Folgen
 dürfen danach nicht mehr ausgeführt werden. Fenster- und Zug-Invarianten prüfen
 die Quellenbindung und den Empfangszeitpunkt auch nach Snapshot/Replay.
 
+Verdient ein Treffer eine [Erstschadenreaktion](../card-rules/first-damage-draw.md),
+parkt `pendingFirstDamageRewards.tagReturn` die Restquellen, den äußeren
+Tag-Auftrag und gegebenenfalls die zugehörige Ziehung und Tag-Entfernung.
+Nur das auslösende Schadensereignis darf diese Rückkehr binden. Bei einer
+bereits laufenden Apothekenziehung nach einem Marker gehört die Reaktion
+weiterhin dem Marker. Jede neue Apothekenziehung belegt die aktiven
+Ziehfelder selbst. Erst nach allen Kopien folgen weitere Agenda-Treffer
+und danach die restlichen Karten der äußeren Ziehung. Auch eine aktivierte
+Mehrfachziehung hält vor der nächsten Karte.
+
+Die Ziehsteuer verbucht den tatsächlichen Tag beim Empfang. Dieser Beleg
+bindet bereits gezogene Karten, Steuerquellen und Restmenge. Bei der
+Rückkehr bleibt eine innere Steuerentscheidung im Ereignis erhalten.
+Ein späterer Tag aus einer anderen Ziehung erhöht den früheren Beleg nicht.
+[Native Gegenproben](../../../tests/project-lion/tag-priority.test.ts)
+prüfen Steuer, Zugbeginn, Lizenz und beschädigte Bindungen.
+
 Öffnungsereignisse verwenden `damage_pending`, tatsächliche Ergebnisse
 `damage` mit der wirklich aufgelösten Menge. Die öffentliche gewertete Quelle,
 Runner als Empfänger, Schadensart und Folge bleiben auch bei verdeckter

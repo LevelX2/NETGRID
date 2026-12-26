@@ -1077,9 +1077,9 @@ function applySuccessfulRunAccessReplacement(
     0,
     Math.floor(run.successfulRunRunnerTagGain ?? 0),
   );
-  let resolvedRunnerTagGain = tagContinuation
-    ? Math.max(0, host.state.runner.tags - tagContinuation.runnerTagsBefore)
-    : runnerTagGain;
+  if (tagContinuation && tagContinuation.receivedTags === undefined)
+    throw Error("run_replacement_tag_receipt_missing");
+  let resolvedRunnerTagGain = tagContinuation ? tagContinuation.receivedTags! : runnerTagGain;
   if (!resumeAfterTag && runnerTagGain > 0) {
     if (!legalAction)
       throw new Error("Successful-run Add-Tag braucht eine LegalAction.");

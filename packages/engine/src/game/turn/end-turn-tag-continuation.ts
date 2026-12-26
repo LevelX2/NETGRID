@@ -114,10 +114,11 @@ export function resumeEndTurnTagSequence(
     !host.sources.activeSourceIds().includes(resolvedSource)
   )
     throw new Error("Die End-turn-Tag-Fortsetzung ist veraltet.");
+  if (continuation.receivedTags === undefined) throw Error("end_turn_tag_receipt_missing");
   const tagsAdded =
     validatedAccumulatedTagsAdded(
       continuation.accumulatedTagsAddedBeforeCurrentSource,
-    ) + Math.max(0, host.state.runner.tags - continuation.runnerTagsBefore);
+    ) + continuation.receivedTags;
   setEndTurnTagPayload(
     host.state,
     legalAction,

@@ -1,4 +1,7 @@
-import { setCardCounterForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply,
+  setCardCounterForTest,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { expect, it } from "vitest";
 import { chroniclePerspectives } from "../../../tests/project-lion/schlaghund-chronicle";
 import {
@@ -200,3 +203,43 @@ for (const side of ["runner", "corp"] as const)
         }
       });
     }
+
+it("renders both taxed tag hits and the intervening pharmacy in live and replay", () => {
+  const initial = markerFixture({
+    hand: 2,
+    count: 0,
+    ice: false,
+    tax: true,
+    agendas: [724, 724],
+  });
+  const first = answer(
+    apply(initial, "runner", (a) => a.type === "draw_card"),
+    "take_tag",
+  );
+  const end = answer(answer(first, "draw"), "pay_credit");
+  for (const side of ["runner", "corp"] as const)
+    for (const locale of ["de", "en", "fr"] as const)
+      for (const mode of ["simple", "full"] as const) {
+        const texts = chroniclePerspectives(
+          end,
+          initial.eventLog.length,
+          side,
+        ).map((events) =>
+          renderedChronicleText(events, side, locale, mode, cards),
+        );
+        expect(texts[0]).toBe(texts[1]);
+        const text = texts[0]!;
+        expect(text.split("Emergency Mandate")).toHaveLength(3);
+        expect(text.split("Emergency Mandate")[1]).toContain(
+          "All-Night Pharmacy",
+        );
+        if (locale === "en" && side === "runner") {
+          expect(text).toContain("paid 1, received 0 tags");
+          expect(text).toContain("paid 0, received 1 tag");
+        }
+        expect(text).toContain("All-Night Pharmacy");
+        expect(text).toContain("Emergency Mandate");
+        expect(text).toContain("City Surveillance");
+        expect(text).not.toMatch(/flatlin|tagReturn|receiptPublished/i);
+      }
+});
