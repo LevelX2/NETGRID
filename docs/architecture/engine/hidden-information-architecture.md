@@ -94,6 +94,17 @@ Engine löst den Slot nur unter den in diesem Fenster fälligen Agenden auf.
 
 ## Referenzen auf gegnerische Karten
 
+Bei verschachtelten Speicherentscheidungen für eine zu installierende
+Agenda verwenden die äußere Zielbindung und die kodierte Zugriffsroute
+dieselbe sichtbare Referenz. Die Projektion unterscheidet vollständige
+physische Kennungen einschließlich Kopiensuffixen. Eine kürzere fremde
+Kennung darf keine eigene Karte umbenennen.
+
+Öffnet eine Korp-Reaktion ein Zahlungsfenster des Runners, erhält allein
+der Runner die Kennung seiner unterbrochenen Aktion. Die Engine schreibt
+sie direkt in dessen privaten Ereignisteil. Die Projektion prüft Fenster
+und Zustandsübergang und übernimmt keine Kennung aus dem Korp-Anteil.
+
 Beim Zugriff auf HQ, F&E oder eine verdeckte Archivkarte bezeichnet `current-access` die
 gerade bearbeitete Karte. Der Webclient ordnet die Anzeige der Ereignisnummer
 oder der aktuellen Zustandsversion zu. Bei einer Einsicht bezeichnen
@@ -225,6 +236,12 @@ corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/mechanics
 ```
 
 ## Zwillingstest
+
+Der Vergleich einer verdeckten Installation setzt vor der Aktion dieselbe
+vollständige Runner-Ausgabe voraus. Nachher müssen beide Installationen
+nach den nativen Wissensregeln verborgen sein. Ein Spy-Counter kann eine
+verdeckte Installation rechtmäßig offenlegen. Die Gegenprobe ohne Counter
+muss selbst eine zusätzliche öffentliche Angabe im Ereignis erkennen.
 
 `hiddenTwin` tauscht zwei Karten vollständig, einschließlich Kennung und
 Vorgeschichte. Danach folgt in beiden Stellungen dieselbe öffentliche Handlung.

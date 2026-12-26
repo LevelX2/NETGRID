@@ -298,6 +298,17 @@ describe("Runner cost/penalty support plan continuation", () => {
           gapId: "rig-fracter",
           requiredRole: "breaker_wall",
           handAnswerDefinitionId: 223,
+          answerInHand: true,
+          deckHasAnswer: true,
+          evidenceCode: "bound_income",
+          priorityClass: "P4",
+          fundingActionIds: ["other-income"],
+          directSearchActionIds: [],
+          searchEngineSetupActionIds: [],
+          drawForAnswerActionIds: [],
+          installActionIds: ["previous-install"],
+          rejectedSearchActionIds: ["rejected-in-main-window"],
+          programInstallMemoryRejectedActionIds: ["old-memory-choice"],
           preparationActionIds: [action.actionId],
           preInstallIncome: {
             actionId: action.actionId,
@@ -324,7 +335,15 @@ describe("Runner cost/penalty support plan continuation", () => {
         expect(claimed).toBeUndefined();
         return;
       }
+      // The scheduler may classify only the payment window's current
+      // offers. The ordinary main-phase rejections are not candidates.
+      expect(claimed).not.toHaveProperty("rejectedSearchActionIds");
+      expect(claimed).not.toHaveProperty("programInstallMemoryRejectedActionIds");
+      expect(claimed).not.toHaveProperty("installActionIds");
       expect(claimed).toMatchObject({
+        fundingActionIds: [],
+        handAnswerDefinitionId: 223,
+        answerInHand: true,
         gapId: "rig-fracter",
         preparationActionIds: [action.actionId],
         preInstallIncome: {

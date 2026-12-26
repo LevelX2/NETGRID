@@ -16,6 +16,9 @@ import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { runnerTerminalContestThreat } from "../../runtime/runner-terminal-contest-threat";
 import { currentRunnerBreakerRepairFacts } from "../../actions/maintenance-breaker-repair-facts";
 import { currentMaintenanceRepairEffectFacts } from "../../actions/maintenance-repair-effect-facts";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
+import { runnerCoverageOwnedActionIds } from "./coverage-actions";
 type CoverageDispositionDomain = {
   coverageGaps: RunnerCoverageGapSignal[];
   developments: readonly {
@@ -26,11 +29,15 @@ type CoverageDispositionDomain = {
     supportNeedId?: string;
     pressureId: string;
     marginalValue: number;
+    reachable?: boolean;
+    preparationActionIds?: readonly string[];
   }[];
   remoteContests: readonly {
     supportNeedId?: string;
     contestId: string;
     marginalValue: number;
+    reachable?: boolean;
+    preparationActionIds?: readonly string[];
   }[];
 };
 type AddDisposition = (
@@ -74,6 +81,89 @@ export function runnerCoverageInstallDeferrals(
     turnKey: currentTurnKey,
     domain,
   };
+  // The explicitly bound memory installation is a preparation, not the
+  // breaker installation quoted by the immediate run conversion. While that
+  // conversion is short of funds, the materializer offers funding first.
+  // Keep the memory need owned but defer only its exact current preparation;
+  // a different executable coverage or independent plan must remain eligible.
+  const deferredSameTurnMemoryPreparationActionIds = new Set(
+    domain.coverageGaps
+      .flatMap((gap) => gap.memorySupportActionIds ?? [])
+      .filter((actionId) => {
+        const action = input.legalActions.find((a) => a.actionId === actionId);
+        if (
+          action?.type !== "install_card" ||
+          !actionMatchesCurrentDecision(input, action) ||
+          !candidates.some(
+            (c) =>
+              c.actionId === actionId &&
+              c.semanticActionType === "install.card",
+          ) ||
+          domain.developments.some((signal) =>
+            signal.actionIds.includes(actionId),
+          ) ||
+          [...domain.centralPressure, ...domain.remoteContests].some(
+            (parent) =>
+              parent.reachable &&
+              parent.marginalValue > 0 &&
+              parent.preparationActionIds?.includes(actionId),
+          )
+        )
+          return false;
+        const owningGaps = domain.coverageGaps.filter(
+          (gap) =>
+            runnerCoverageOwnedActionIds(input, candidates, [gap]).has(
+              actionId,
+            ) ||
+            gap.installActionIds?.includes(actionId) ||
+            gap.fundingActionIds.includes(actionId),
+        );
+        return (
+          owningGaps.length > 0 &&
+          owningGaps.every((gap) => {
+            const conversion = gap.sameTurnRunConversion;
+            return (
+              gap.memorySupportActionIds?.includes(actionId) === true &&
+              gap.preparationActionIds?.includes(actionId) === true &&
+              !gap.installActionIds?.includes(actionId) &&
+              !gap.fundingActionIds.includes(actionId) &&
+              conversion !== undefined &&
+              gap.answerInHand &&
+              !gap.bankFunding &&
+              (gap.fundingGap ?? 0) > 0 &&
+              conversion.requiredCredits > input.playerView.own.credits &&
+              actionMatchesCurrentDecision(
+                input,
+                input.legalActions.find(
+                  (a) => a.actionId === conversion.targetRunActionId,
+                ),
+              ) &&
+              runnerCoverageCurrentPhase({
+                context: coveragePlanningContext,
+                gap,
+                rolesForDefinitionId: rolesForDeckDoctrineCard,
+              }) === "fund_answer" &&
+              candidates.some(
+                (funding) =>
+                  gap.fundingActionIds.includes(funding.actionId) &&
+                  runnerFundingRouteCandidateIsMaterializable(funding) &&
+                  actionMatchesCurrentDecision(
+                    input,
+                    input.legalActions.find(
+                      (a) => a.actionId === funding.actionId,
+                    ),
+                  ) &&
+                  !dispositions.some(
+                    (d) =>
+                      d.actionId === funding.actionId &&
+                      d.disposition === "explicitly_nonproductive",
+                  ),
+              )
+            );
+          })
+        );
+      }),
+  );
   const coverageGapsByAssignedPlanId = new Map(
     domain.coverageGaps.map((gap) => [
       `runner.rig_and_coverage:${gap.gapId}`,
@@ -111,6 +201,7 @@ export function runnerCoverageInstallDeferrals(
   );
   return {
     deferredSameTurnCoverageInstallActionIds,
+    deferredSameTurnMemoryPreparationActionIds,
     deferredCoveragePreparationInstallActionIds,
     coveragePlanningContext,
     coverageGapsByAssignedPlanId,
@@ -131,6 +222,7 @@ export function applyRunnerCoverageCandidateDisposition(
   const { input, candidate, domain, coverageOwnedActionIds } = params;
   const {
     deferredSameTurnCoverageInstallActionIds,
+    deferredSameTurnMemoryPreparationActionIds,
     deferredCoveragePreparationInstallActionIds,
   } = params.deferrals;
   const boundCoverageInstallGaps =
@@ -186,6 +278,14 @@ export function applyRunnerCoverageCandidateDisposition(
       candidate.actionId,
       "runner.rig_and_coverage",
       "runner_coverage_install_deferred_for_current_preparation_phase",
+    );
+    return true;
+  }
+  if (deferredSameTurnMemoryPreparationActionIds.has(candidate.actionId)) {
+    add(
+      candidate.actionId,
+      "runner.rig_and_coverage",
+      "runner_coverage_memory_preparation_waits_for_bound_same_turn_funding",
     );
     return true;
   }

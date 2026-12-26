@@ -1,11 +1,16 @@
+import {
+  apply,
+  mustAction,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import type {
   DeckDefinition,
   GameState,
   LegalAction,
   PlayerAction,
   Side,
-} from "@netgrid/shared";
+} from "../../../packages/shared/src";
 import { expect, it } from "vitest";
 import { createRuntimeCardsById } from "../../../packages/catalog/src";
 import {
@@ -16,6 +21,12 @@ import {
   hashState,
   replayEvents,
 } from "../../../packages/engine/src";
+import { persistentFortCounterExposureActive } from "../../../packages/engine/src/game/mechanics/fort-counter-exposure";
+import { isTurnDerezLocked } from "../../../packages/engine/src/mechanics/turn-ice-derez-state";
+import {
+  runnerRemembersInstalledExposure,
+  runnerRemembersInstalledRootAccess,
+} from "../../../packages/engine/src/game/view/installed-exposure-memory";
 import {
   exchangeReferences,
   hiddenTwin,
@@ -162,8 +173,55 @@ const hasCombinedSelection = (state: GameState) =>
   state.pendingChoice!.corpIceRezPayment !== undefined ||
   state.pendingChoice!.traceCorpPayment !== undefined;
 
-/** Repeats a face-down installation with another card from the deck in the same
- * place of the hand and compares everything the Runner receives. */
+/** Native eligibility, independent of the projected VisibleCard. A normal
+ * HQ installation starts a new public lifetime: old exposures, accesses and
+ * turn-rez locks cannot grant knowledge of this new copy/placement. */
+function installedSlot(state: GameState, id: string) {
+  const card = state.cardInstances[id]!;
+  const zone = card.zone;
+  if (
+    zone.side !== "corp" ||
+    (zone.zone !== "serverIce" && zone.zone !== "serverRoot")
+  )
+    return undefined;
+  const area = zone.zone === "serverIce" ? "ice" : "root";
+  const server = state.corp.servers.find(({ id }) => id === zone.serverId)!;
+  const index = server[area].indexOf(id);
+  expect(index).toBeGreaterThanOrEqual(0);
+  return { card, area, serverId: server.id, index } as const;
+}
+
+function installationKnowledge(
+  before: GameState,
+  after: GameState,
+  id: string,
+  slot: NonNullable<ReturnType<typeof installedSlot>>,
+): boolean {
+  // A fresh HQ installation cannot inherit a previous observation or lock.
+  expect(before.cardInstances[id]!.publicInstallation).toBeUndefined();
+  expect(slot.card.publicInstallation).toBeDefined();
+  const freshEvents = {
+    ...after,
+    eventLog: after.eventLog.slice(before.eventLog.length),
+  };
+  return (
+    slot.card.publiclyKnownInstallation === true ||
+    persistentFortCounterExposureActive(after, slot.serverId) ||
+    (slot.area === "ice" &&
+      !isTurnDerezLocked(before, id) &&
+      isTurnDerezLocked(after, id)) ||
+    after.run?.accessedCardId === id ||
+    after.run?.approachIceExposeViewingIceId === id ||
+    runnerRemembersInstalledExposure(freshEvents, id, slot.area) ||
+    (slot.area === "root" &&
+      runnerRemembersInstalledRootAccess(freshEvents, id))
+  );
+}
+
+const excludedInstallComparisons = { lawfullyKnown: 0, unequalBefore: 0 };
+
+/** Repeat only a genuinely concealed installation from indistinguishable
+ * pre-states; compare the complete output, never a masked projection. */
 function compareConcealedInstall(
   before: GameState,
   after: GameState,
@@ -179,17 +237,39 @@ function compareConcealedInstall(
     !faceDown(after, installed)
   )
     return 0;
-  const known = JSON.stringify(playerOutput(before, "runner"));
-  if (known.includes(`"${installed}"`)) return 0;
+  const actualSlot = installedSlot(after, installed);
+  if (!actualSlot) return 0;
+  if (installationKnowledge(before, after, installed, actualSlot)) {
+    excludedInstallComparisons.lawfullyKnown++;
+    return 0;
+  }
+
+  const originalBefore = playerOutput(before, "runner");
+  const actual = playerOutput(after, "runner");
+  expect(
+    actual.view.servers.find(({ id }) => id === actualSlot.serverId)![
+      actualSlot.area
+    ][actualSlot.index]!.known,
+    where,
+  ).toBe(false);
+
   for (const other of before.corp.rd) {
     if (
-      known.includes(`"${other}"`) ||
       installKind(before, other) !== installKind(before, installed) ||
       before.cardInstances[other]!.definitionId ===
         before.cardInstances[installed]!.definitionId
     )
       continue;
-    const twin = applyAction(hiddenTwin(before, installed, other), {
+    const twinBefore = hiddenTwin(before, installed, other);
+    // Exchanging references can also change the already published chronicle.
+    // Such a twin never represented the same knowledge before this install.
+    if (
+      !isDeepStrictEqual(playerOutput(twinBefore, "runner"), originalBefore)
+    ) {
+      excludedInstallComparisons.unequalBefore++;
+      continue;
+    }
+    const twin = applyAction(twinBefore, {
       matchId: before.matchId,
       side: "corp",
       actionId: exchangeReferences(offer.actionId, installed, other),
@@ -197,9 +277,20 @@ function compareConcealedInstall(
     });
     // A region is rezzed at once.
     if (!twin.ok || !faceDown(twin.state, other)) continue;
-    expect(playerOutput(twin.state, "runner"), where).toEqual(
-      playerOutput(after, "runner"),
-    );
+    const twinSlot = installedSlot(twin.state, other);
+    if (!twinSlot) continue;
+    if (installationKnowledge(twinBefore, twin.state, other, twinSlot)) {
+      excludedInstallComparisons.lawfullyKnown++;
+      continue;
+    }
+    const alternative = playerOutput(twin.state, "runner");
+    expect(
+      alternative.view.servers.find(({ id }) => id === twinSlot.serverId)![
+        twinSlot.area
+      ][twinSlot.index]!.known,
+      where,
+    ).toBe(false);
+    expect(alternative, where).toEqual(actual);
     return 1;
   }
   return 0;
@@ -303,5 +394,47 @@ it.each(games)(
 );
 
 it("compared face-down installations in these games", () => {
-  expect(comparedInstalls).toBeGreaterThan(GAMES);
+  expect(
+    comparedInstalls,
+    JSON.stringify(excludedInstallComparisons),
+  ).toBeGreaterThan(GAMES);
+});
+
+// One installation, no random game. Only the Spy counter differs.
+it("excludes a Spy fort and still detects a hidden receipt leak", () => {
+  const initial = createGame({
+    seed: "spy-install-control",
+    setupMode: "completed",
+    corpDeck: {
+      ...corpDecks[0]!,
+      cards: [449, 473, 456, 415].map((id) => ({ id, quantity: 4 })),
+    },
+    runnerDeck: runnerDecks[0]!,
+  });
+  const state = apply(initial, "corp", (a) => a.type === "mandatory_draw");
+  const offer = mustAction(
+    state,
+    "corp",
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.serverId === "hq" &&
+      typeof a.payload.cardId === "string" &&
+      installKind(state, a.payload.cardId) === "ice",
+  );
+  const install = (before: GameState) =>
+    apply(before, "corp", (a) => a.actionId === offer.actionId);
+  const hidden = install(state);
+  expect(compareConcealedInstall(state, hidden, offer, "hidden")).toBe(1);
+  const leaked = structuredClone(hidden);
+  Object.assign(leaked.eventLog.at(-1)!.publicPayload, { title: "unexpected disclosure" });
+  expect(() => compareConcealedInstall(state, leaked, offer, "leak")).toThrow();
+
+  const watched = structuredClone(state);
+  watched.spyCountersByServer = { hq: 1 };
+  const exposed = install(watched);
+  expect(
+    playerOutput(exposed, "runner").view.servers.find((s) => s.id === "hq")!
+      .ice[0]!.known,
+  ).toBe(true);
+  expect(compareConcealedInstall(watched, exposed, offer, "spy")).toBe(0);
 });
