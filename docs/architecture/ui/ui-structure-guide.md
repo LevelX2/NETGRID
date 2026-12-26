@@ -1758,6 +1758,10 @@ Im Aktionspanel brechen die Symbole bei Platzmangel neben der Restzahl
 auf weitere Zeilen um. Überschrift und Bedienelemente bleiben im Panel.
 „Zug beenden“ ist rot hinterlegt, solange die Zugseite noch Aktionen hat.
 Nach der letzten Aktion wechselt die Schaltfläche zur Standardfarbe.
+Die Automatik darf nur das reguläre Zugende (`end_turn` mit Quelle
+`game_rule`) absenden, wenn es die einzige eigene Aktion ist.
+Auch Karten wie Kredit aus Chiba und Aubrey verwenden `end_turn`.
+Solange eine solche Wahl offen ist, entscheidet die spielende Person.
 Die Chronik unterscheidet den Gewinn der Valu-Pak-Aktionen, die einzelnen
 Installationen und den Verzicht auf verbleibende Aktionen.
 `valu-pak-install.test.tsx` prüft die Hostwahl und die sichtbaren Ergebnisse
