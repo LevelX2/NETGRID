@@ -335,6 +335,24 @@ Die Runner-Fortsetzung meldet dieselbe Fensterkennung und die tatsächlich
 bezahlten Anteile. Null als Zahlung bedeutet, dass der Preis unbezahlbar
 war und der Run endet. In diesem Fall gibt es keinen Einzugsbeleg.
 
+Bei einer Umleitung durch `deflect_run` bezeichnet `deflectorCost` den
+öffentlichen Preis der Wahl. Null verlangt eine kostenlose Zielwahl, falls
+mehrere Forts zulässig sind. Während `deflectorChoiceOpened` bleibt der
+Runner beim bisherigen ICE. Die aktuelle Position ist kein neues Ziel.
+Deshalb fehlen zunächst `runDestination`, `runDestinationIcePosition`
+und der Zahlungsbeleg. Bei der Entscheidung ist die Korp der Akteur.
+`paidCredits` beziffert die ausgeführte Zahlung. Die Wirkung selbst
+betrifft den Runner. Eine automatische Umleitung oder ein Verzicht kosten
+nichts. `selectedServerId` bindet das Ziel nach der Umleitung.
+
+`deflectorBlocked` trennt ein fehlendes legales Ziel (`noTarget`) von
+einem unbezahlbaren Angebot (`insufficientCredits`). Für Letzteres gilt
+weiterhin der ausgewiesene Preis, der Einzug beträgt null. Der offene
+Preis stammt ausschließlich aus der abgewickelten Subroutine. Bei fehlender
+Bindung stoppt die Projektion mit `public_deflector_cost_missing`, damit
+kein kostenloser Vorgang vorgetäuscht wird. Private Ziele, Instanzkennungen
+und Listen verfügbarer Zahlungsquellen bleiben außerhalb des Belegs.
+
 Bei `jackOut` bezeichnet `runId` den verlassenen Run. Während der
 Finanzierung bleibt er offen. Erst der Abbruch belegt die Position vor
 dem nächsten ICE oder vor dem Zugriff und bei einem Aufpreis den Einzug.

@@ -150,9 +150,12 @@ Zugbeginn eine Reaktion der Korp im selben sichtbaren Run (04a.12.4d).
 Bei Fangfalle trifft die Korp die Wahl und zahlt gegebenenfalls zwei
 Credits. Die Wirkung nennt den Runner als Betroffenen. In der Gruppe
 steht das gewählte Ziel im neuen Kopf, im Einzeltext bei der Wahl.
-Für das Eröffnen der Wahl fehlt im öffentlichen Ereignis noch der in
-`startClassicDeflectorChoice` gesetzte Preis `deflectorCost`. Diesen
-und die automatische Umleitung getrennt von der Zahlung prüfen (04a.12.4e).
+Der [öffentliche Beleg](../../engine/public-event-payload-architecture.md#bezahlte-run-kosten)
+trennt die offene Wahl zum Preis von zwei oder null Credits von der
+Zahlung und dem Verzicht. 04a.12.4e.1 prüft außerdem 13 mit und ohne
+gerezztes ICE im Archiv, 18 ohne, mit einem und mit zwei Zusatz-Forts und
+19 mit zu wenig Credits. 04a.12.4e.2 übernimmt die Darstellung und
+Aktionshinweise für diese Fälle.
 Weitere Prüfpfade sind der Start durch eine Karte sowie Zugriffe,
 Fortwechsel und eigenständige Karteneffekte.
 

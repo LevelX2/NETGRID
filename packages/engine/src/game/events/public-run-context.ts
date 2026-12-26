@@ -678,11 +678,14 @@ export function applyPublicRunContinuationContext(
     context.result = state.run ? "continued" : "ended";
     if (state.run) {
       context.serverId = state.run.attackedServerId;
-      if (state.run.position.kind === "ice") {
-        context.runDestination = "ice";
-        context.runDestinationIcePosition = state.run.position.iceIndex + 1;
-      } else {
-        context.runDestination = "root";
+      // While the Corp chooses, the current ICE is still the source.
+      if (legalAction.payload?.deflectorChoiceOpened !== true) {
+        if (state.run.position.kind === "ice") {
+          context.runDestination = "ice";
+          context.runDestinationIcePosition = state.run.position.iceIndex + 1;
+        } else {
+          context.runDestination = "root";
+        }
       }
       const attackedServerLabel = publicServerLabel(
         state,

@@ -370,6 +370,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runCreditPayments?: PublicRunCreditPayment[];
   /** A Corp rez that triggers entry can be in a different fort. */
   encounterTaxServerId?: Exclude<ServerId, "new_remote">;
+  /** Quoted by a public ICE subroutine, separately from any actual payment. */
+  deflectorCost?: number;
+  deflectorBlocked?: "noTarget" | "insufficientCredits";
   jackOutAvoidedProgramTrashDefinitionIds?: CardDefinitionId[];
   /** Execution order when a run start includes both a loss and an advance. */
   runStartLossAfterAdvance?: boolean;

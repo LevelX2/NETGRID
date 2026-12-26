@@ -870,6 +870,14 @@ export function publicContextForAction(
   }
   if (legalAction.payload?.classicDeflector === true) {
     context.classicDeflector = true;
+    const { deflectorBlocked, deflectorChoiceOpened, deflectorCost } = legalAction.payload;
+    if (deflectorBlocked === "noTarget" || deflectorBlocked === "insufficientCredits")
+      context.deflectorBlocked = deflectorBlocked;
+    if (deflectorChoiceOpened === true || deflectorBlocked === "insufficientCredits") {
+      if (typeof deflectorCost !== "number" || !Number.isSafeInteger(deflectorCost) || deflectorCost < 0)
+        throw Error("public_deflector_cost_missing");
+      context.deflectorCost = deflectorCost;
+    }
     for (const key of [
       "deflectedRun",
       "deflectorChoiceOpened",

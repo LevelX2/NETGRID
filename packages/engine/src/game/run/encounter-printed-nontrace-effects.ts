@@ -505,6 +505,7 @@ function resolveClassicDeflectorSubroutine(
       classicDeflector: true,
       sourceDefinitionId: options.definition.id,
       deflectedRun: false,
+      deflectorBlocked: "noTarget",
       ...(options.subroutine.deflectorAutoBreakIfNoTarget
         ? { deflectorAutoBroken: true }
         : {}),
@@ -526,6 +527,8 @@ function resolveClassicDeflectorSubroutine(
         classicDeflector: true,
         sourceDefinitionId: options.definition.id,
         deflectedRun: false,
+        deflectorBlocked: "insufficientCredits",
+        deflectorCost: cost,
         paidCredits: 0,
       });
       return { handled: true, ...options.source, stateChanged: false };

@@ -544,6 +544,25 @@ describe("publicContextForAction", () => {
     });
   });
 
+  it.each([0, 3])("publishes only the Deflector quote of %i while choosing (synthetic)", (deflectorCost) => {
+    const action = {
+      side: "runner",
+      type: "continue_run",
+      payload: {
+        classicDeflector: true, deflectorChoiceOpened: true,
+        deflectorCost, sourceDefinitionId: 14,
+        deflectorTargetProfile: "private-profile", redirectedToIceId: "private-target",
+      },
+    } as unknown as LegalAction;
+    const project = () => publicContextForAction({} as GameState, action, traceTestDeps());
+    const context = project();
+    expect(context).toMatchObject({deflectorChoiceOpened:true, deflectorCost});
+    expect(context).not.toHaveProperty("paidCredits");
+    expect(JSON.stringify(context)).not.toContain("private-");
+    delete action.payload!.deflectorCost;
+    expect(project).toThrow("public_deflector_cost_missing");
+  });
+
   it("publishes a paid Classic Deflector redirect without ICE instance details", () => {
     const state = {
       corp: {

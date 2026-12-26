@@ -10,6 +10,7 @@ import {
   toRunnerTurn,
   v181CardReleaseGame,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { hiddenTwin } from "../../../../packages/engine/src/test-fixtures/hidden-information-twin";
 import { addRezzedCorpIceForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import { projectEngineEventToPublicEvent } from "../../../server/src/event-projection";
 import { spectatorEvent } from "../../../server/src/spectator-view";
@@ -73,7 +74,17 @@ it.each(["rd", "archives", "decline"] as const)(
           : getPlayerView(state, viewer).publicEvents.slice(-3);
       const events = read(after);
       expect(read(replay.state)).toEqual(events);
+      const opening = events.at(-2)!.publicPayload;
+      expect(opening).toMatchObject({
+        deflectorChoiceOpened: true,
+        deflectorCost: 2,
+        serverId: "hq",
+      });
+      expect(opening.paidCredits).toBeUndefined();
+      expect(opening.runDestination).toBeUndefined();
+      expect(opening.runDestinationIcePosition).toBeUndefined();
       const decision = events.at(-1)!;
+      expect(decision.publicPayload.deflectorCost).toBeUndefined();
       expect(decision.publicPayload).toMatchObject({
         actor: "corp",
         deflectedRun: redirected,
@@ -121,7 +132,8 @@ it.each(["rd", "archives", "decline"] as const)(
         expect(item.chips).not.toContain(translate("side.runner"));
         expect(item.title).toContain(subject);
         expect(item.title).toContain(source);
-        if (redirected) expect(normalize(item.title)).toMatch(/2 (?:[cC]redits|crédits)/u);
+        if (redirected)
+          expect(normalize(item.title)).toMatch(/2 (?:[cC]redits|crédits)/u);
         else expect(item.title).not.toMatch(/\d+\s+(?:[cC]redits|crédits)/u);
         const server = translate(redirected ? "server." + target : "server.hq");
         if (redirected) expect(item.title).toContain(server);
@@ -179,3 +191,101 @@ it.each(["rd", "archives", "decline"] as const)(
     }
   },
 );
+
+it.each([
+  ["archives", 13],
+  ["fixedIce", 13],
+  ["oneRemote", 18],
+  ["chooseRemote", 18],
+  ["noRemote", 18],
+  ["insufficient", 19],
+] as const)("projects the actual deflector transition (%s)", (mode, id) => {
+  const before = toRunnerTurn(v181CardReleaseGame("chronicle-deflector"));
+  const blocked = mode === "insufficient" || mode === "noRemote";
+  const choice = mode === "chooseRemote";
+  const target = blocked ? "hq" : id === 13 ? "archives" : "r1";
+  const toIce = !blocked && mode !== "archives";
+  before.corp.credits = mode === "insufficient" ? 1 : 12;
+  addRezzedCorpIceForTest(before, id, "hq", "deflector");
+  if (toIce) addRezzedCorpIceForTest(before, 440, target, "deflected");
+  if (choice) addRezzedCorpIceForTest(before, 434, "r2", "alternate");
+  const act = (initial: typeof before) => {
+    const started = apply(
+      initial,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    const encounter = apply(
+      started,
+      "runner",
+      (a) => a.type === "continue_run",
+    );
+    if (choice)
+      expect(encounter.pendingChoice?.options.map((o) => o.id).sort()).toEqual([
+        "server_r1",
+        "server_r2",
+      ]);
+    else expect(encounter.pendingChoice).toBeUndefined();
+    return choice ? applyChoice(encounter, "corp", "server_r1") : encounter;
+  };
+  const after = act(before);
+  expect(after.corp.credits).toBe(before.corp.credits);
+  expect(after.run?.attackedServerId).toBe(target);
+  expect(after.run?.phase).toBe(toIce ? "encounter_ice" : "movement");
+  const steps = after.eventLog.slice(before.eventLog.length);
+  const replay = replayEvents(before, steps);
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(after));
+  const [left, right] = before.corp.hq;
+  const twin = act(hiddenTwin(before, left!, right!));
+  for (const viewer of ["corp", "runner", "observer"] as const) {
+    const read = (state: typeof before) =>
+      viewer === "observer"
+        ? state.eventLog
+            .slice(-steps.length)
+            .map((e) => spectatorEvent(projectEngineEventToPublicEvent(e)))
+        : getPlayerView(state, viewer).publicEvents.slice(-steps.length);
+    const events = read(after);
+    expect(read(replay.state)).toEqual(events);
+    if (viewer !== "corp") expect(read(twin)).toEqual(events);
+    if (choice) {
+      const opening = events.at(-2)!.publicPayload;
+      expect(opening).toMatchObject({
+        deflectorChoiceOpened: true,
+        deflectorCost: 0,
+        serverId: "hq",
+      });
+      expect(opening.paidCredits).toBeUndefined();
+      expect(opening.runDestination).toBeUndefined();
+      expect(opening.runDestinationIcePosition).toBeUndefined();
+    }
+    const result = events.at(-1)!.publicPayload;
+    expect(result).toMatchObject({
+      classicDeflector: true,
+      deflectedRun: !blocked,
+      sourceDefinitionId: id,
+    });
+    expect(result.deflectorChoiceOpened).toBeUndefined();
+    if (!blocked) {
+      expect(result).toMatchObject({
+        actor: choice ? "corp" : "runner",
+        selectedServerId: target,
+        redirectedToRezzedIce: toIce,
+        paidCredits: 0,
+      });
+      expect(result.deflectorCost).toBeUndefined();
+      expect(result.deflectorBlocked).toBeUndefined();
+    } else if (mode === "noRemote") {
+      expect(result).toMatchObject({
+        deflectorAutoBroken: true,
+        deflectorBlocked: "noTarget",
+      });
+    } else {
+      expect(result).toMatchObject({
+        deflectorBlocked: "insufficientCredits",
+        deflectorCost: 2,
+        paidCredits: 0,
+      });
+    }
+  }
+});
