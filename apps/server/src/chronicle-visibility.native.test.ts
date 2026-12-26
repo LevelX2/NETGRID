@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import * as anika from "../../../tests/maintenance-window/anika-pell/fixture";
 import {
   publicBreakerSteps,
+  settleCrowbar,
   strengthAfterPump,
   respond,
   useWorm,
@@ -737,5 +738,52 @@ it.each([
         else expect(p.breakerStrengthAfter).toBe(strength);
       }
     }
+  },
+);
+
+it.each([false, true])(
+  "binds trash prevention to a public packet across all windows (protect %s)",
+  (protect) => {
+    const { before, aardvarkId } = wormEncounter({
+      matchId: "chronicle-prevention",
+      extraBreaker: 710,
+      protection: true,
+    });
+    const copy = Object.keys(before.cardInstances).find(
+      (id) => id !== aardvarkId && before.cardInstances[id]!.definitionId === 561,
+    )!;
+    const other = hiddenTwin(before, aardvarkId, copy);
+    other.seed = "private-reacting-card";
+    function act(initial: GameState, source: string) {
+      const { revealed, target, end } = settleCrowbar(initial, protect);
+      expect(revealed.cardInstances[source]!.rezzed).toBe(true);
+      expect(end.runner.rig.programs.includes(target)).toBe(protect);
+      expect(end.imminentEvent).toBeUndefined();
+      const steps = end.eventLog.slice(initial.eventLog.length);
+      const replay = replayEvents(initial, steps);
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(end));
+      const visible = projection(end, initial.eventLog.length);
+      expect(
+        projection(replay.state, replay.state.eventLog.length - steps.length),
+      ).toEqual(visible);
+      const packet = `imminent_runner_trash_${revealed.stateVersion}`;
+      expect(revealed.imminentEvent?.eventId).toBe(packet);
+      for (const feed of [
+        visible.runner.events,
+        visible.corp.events,
+        visible.observer,
+        visible.corp.replay,
+        visible.runner.replay,
+      ]) {
+        expect(feed.slice(1).map((e) => e.publicPayload.imminentEventId)).toEqual(
+          protect ? [packet, packet, packet] : [packet, packet],
+        );
+      }
+      for (const id of [aardvarkId, copy, "private-reacting-card"])
+        expect(JSON.stringify(visible)).not.toContain(id);
+      return visible;
+    }
+    expect(act(before, aardvarkId)).toEqual(act(other, copy));
   },
 );

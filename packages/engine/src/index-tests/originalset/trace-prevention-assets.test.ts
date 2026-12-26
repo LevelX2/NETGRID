@@ -540,7 +540,7 @@ describe("Originalset Spotcheck 2026-05-15 Trace/Prevention/Asset hardening", ()
       expect(traceResult?.publicPayload).toMatchObject({
         traceSuccessful: true,
         imminentEventType: "add_tag",
-        imminentEventId: expect.any(String),
+        imminentEventId: `imminent_tag_${state.stateVersion}`,
         eventModificationWindowOpened: true,
       });
       expect(

@@ -157,6 +157,15 @@ Ergebnis enthält für alle vier Mengen ausdrücklich null.
 
 ## Sichtbarkeit und Determinismus
 
+`imminentEventId` verknüpft die Fenster desselben drohenden Schadens,
+Tags oder Verlusts installierter Runner-Karten. Pro Übergang kann nur ein
+solcher Vorgang offen bleiben. Seine Kennung verwendet Art und
+Zustandsversion bei Eröffnung, auch wenn weitere Entscheidungen die
+Fensternummer ändern. Die Zuordnung gilt innerhalb des jeweiligen
+Verlaufs. Interne Quellen und Karteninstanzen bleiben in der Engine.
+Mehrere sofort abgewickelte Schadenspakete beim Verlassen des Spiels
+erhalten eigene Effektkennungen in ihrer tatsächlichen Reihenfolge.
+
 Bei einer Reaktion auf einen bezahlten Icebreaker-Einsatz bleiben die
 Zahlung und die Kosten an der Runner-Aktion. Die Korp-Antwort trägt den
 tatsächlichen Ausgang in `resumedBreaker`, wenn der Einsatz fortgesetzt wird.

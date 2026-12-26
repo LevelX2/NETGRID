@@ -11,7 +11,8 @@ export function recordRunnerOwnDepartureDamageReceipt(
     throw Error("runner_own_departure_damage_receipt_unbound");
   const effects = receipts.get(state) ?? [];
   effects.push({
-    effectId: `${event.eventId}.runner_own_departure_damage`,
+    // Multiple packets can resolve without a pause within one transition.
+    effectId: `${event.eventId}.runner_own_departure_damage.${effects.length}`,
     kind: "damage",
     reason: "runner_own_departure_damage",
     visibility: "public",

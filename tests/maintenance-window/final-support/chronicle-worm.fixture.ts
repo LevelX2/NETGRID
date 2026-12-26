@@ -4,6 +4,7 @@ import {
   ONR_V1_9_9_CORP_DECK,
   ONR_V1_9_9_RUNNER_DECK,
   installRunnerProgramForTest,
+  installRunnerResourceForTest,
   moveCorpCardToHq,
   putCorpRootInRemote,
   putCorpIceOnServer,
@@ -22,6 +23,7 @@ export function wormEncounter(withAlternative?: {
   extraBreaker?: 242 | 243 | 710 | 664;
   immediate?: boolean;
   countertrace?: boolean;
+  protection?: boolean;
 }) {
   let state = toRunnerTurn(
     withAlternative
@@ -43,6 +45,7 @@ export function wormEncounter(withAlternative?: {
             ...ONR_V1_9_9_RUNNER_DECK,
             cards: [
               ...ONR_V1_9_9_RUNNER_DECK.cards,
+              ...(withAlternative.protection ? [{ id: 398, quantity: 1 }] : []),
               { id: withAlternative.extraBreaker ?? 243, quantity: 1 },
             ],
           },
@@ -54,6 +57,7 @@ export function wormEncounter(withAlternative?: {
   const wormId = installRunnerProgramForTest(state, 286);
   if (withAlternative)
     installRunnerProgramForTest(state, withAlternative.extraBreaker ?? 243);
+  if (withAlternative?.protection) installRunnerResourceForTest(state, 398);
   if (withAlternative?.countertrace) moveCorpCardToHq(state, 1037);
   const aardvarkId = withAlternative?.immediate
     ? moveCorpCardToHq(state, 561)
@@ -155,4 +159,26 @@ export function strengthAfterPump(breaker: 286 | 664, reaction: boolean) {
     paid,
     after: reaction ? respond(paid, "decline") : paid,
   };
+}
+
+export function interruptCrowbar(before: GameState) {
+  const paid = apply(
+    before,
+    "runner",
+    (action) =>
+      action.type === "pump_breaker" &&
+      before.cardInstances[String(action.source)]?.definitionId === 710,
+  );
+  const target = paid.pendingAardvarkBreakerContinuation!.breakerId;
+  return { paid, target, revealed: respond(paid, "rez_trash_worm") };
+}
+
+export function settleCrowbar(before: GameState, protect: boolean) {
+  const { paid, target, revealed } = interruptCrowbar(before);
+  const option = revealed.pendingChoice!.options.find((o) =>
+    protect ? o.id !== "pass" : o.id === "pass",
+  )!;
+  const decision = applyChoice(revealed, "runner", option.id);
+  const end = protect ? applyChoice(decision, "runner", target) : decision;
+  return { paid, target, revealed, decision, end };
 }

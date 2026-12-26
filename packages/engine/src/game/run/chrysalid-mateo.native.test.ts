@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { applyAction, getLegalActions, getPlayerView, hashState } from "../../index";
-import { nontraceSubroutineDealsDamage, type SubroutineDefinition } from "@netgrid/shared";
+import { nontraceSubroutineDealsDamage, type LegalAction, type SubroutineDefinition } from "@netgrid/shared";
 import { toRunnerTurnFromCorpMain } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   apply, assertReplay, bank, bankOffers, choose, damageReceipts, enterEncounter, finishRun,
@@ -158,6 +158,9 @@ it("physical departure delivers ordered brain and meat damage exactly once", () 
   expect(next.runner.grip).toHaveLength(before.runner.grip.length - 2);
   expect(damageReceipts(next).map(({ damageType, amount }) => [damageType, amount]))
     .toEqual([["core", 1], ["meat", 1]]);
+  const action = next.eventLog.at(-1)!.privatePayload?.corp?.legalAction as LegalAction;
+  const packets = action.resolvedEffects!.filter((e) => e.reason === "runner_own_departure_damage");
+  expect(new Set(packets.map((e) => e.effectId)).size).toBe(2);
   expect(next.pendingRunnerOwnDepartureDamage).toBeUndefined();
   assertReplay(before, next);
 });
@@ -168,6 +171,9 @@ it("opens and resolves both independent prevention windows in printed order", ()
   expect(next.imminentEvent?.payload.damageType).toBe("core");
   const meat = settleNormalPrevention(next, true);
   expect(meat.imminentEvent?.payload.damageType).toBe("meat");
+  expect(next.imminentEvent?.eventId).toBe(`imminent_damage_${next.stateVersion}`);
+  expect(meat.imminentEvent?.eventId).toBe(`imminent_damage_${meat.stateVersion}`);
+  expect(meat.imminentEvent?.eventId).not.toBe(next.imminentEvent?.eventId);
   const done = settleNormalPrevention(meat, true);
   expect(done.runner.heap).toEqual(expect.arrayContaining([f.source, f.lifeSaver, f.meatSource]));
   expect(done.runner.coreDamage).toBe(before.runner.coreDamage);
