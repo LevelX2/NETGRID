@@ -53,6 +53,15 @@ Prüfvorgaben und lokale Betriebsabläufe bleiben in Architektur und Runbooks.
 Zwischen beiden Bereichen verlinken, statt Erklärungen doppelt zu pflegen.
 Die Veröffentlichung im GitHub-Wiki benötigt einen ausdrücklichen Auftrag.
 
+### NETGRID-Releases
+
+Für Releaseinfos, Tags, Entwürfe und Veröffentlichungen das
+[Release-Runbook](docs/runbooks/github-releases.md) verwenden. Nur Beta und
+Stable erhalten eine englische Releaseinfo auf GitHub und einen Eintrag in
+der [Release History](docs/wiki/Release-History.md). Entwicklungsstände
+bleiben über Git nachvollziehbar. Ein Entwurfsauftrag erlaubt keine
+Veröffentlichung. Die Freigaben für Wiki und VPS gelten getrennt.
+
 ## Direkt ausführen oder über den Netgrid-Space an Dot übergeben
 
 - Um Abo-Kontingent zu schonen, schätze vor größeren Aufträgen kurz ab,
