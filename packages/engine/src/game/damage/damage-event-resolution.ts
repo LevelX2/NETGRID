@@ -294,6 +294,17 @@ export function isSide(value: unknown): value is Side {
   return value === "corp" || value === "runner";
 }
 
+/** The waiting caller owns the residual amount across protection and PDCA. */
+export function bindDamageWindowAmount(state: GameState, event: ImminentEvent) {
+  if (event.eventType !== "damage") return;
+  const marker = state.run?.startDamage;
+  if (marker && marker.damageId === event.payload.damageId)
+    marker.windowAmount = numberPayload(event, "amount");
+  const tag = state.pendingTagDamageReactions?.resolving;
+  if (tag && tag.damageId === event.payload.damageId)
+    tag.amount = numberPayload(event, "amount");
+}
+
 export function openPdcaDamageReplacementChoice(
   state: GameState,
   event: ImminentEvent,
@@ -325,9 +336,7 @@ export function openPdcaDamageReplacementChoice(
     });
   }
   state.imminentEvent = pdcaEventWithReturnContext(state, event);
-  const marker = state.run?.startDamage;
-  if (marker && marker.damageId === event.payload.damageId)
-    marker.windowAmount = amount;
+  bindDamageWindowAmount(state, event);
   state.pendingChoice = {
     choiceId: `damage_replacement_${state.stateVersion + 1}_${sourceCardId}`,
     side: "corp",

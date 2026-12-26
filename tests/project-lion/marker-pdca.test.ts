@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
 import { hashState, replayEvents, validateGameState } from "../../packages/engine/src/index";
+import {
+  apply,
+  setCardCounterForTest,
+} from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { answer, kinds, markerFixture, markers, packets, start } from "./marker-fixture";
 
 it.each(kinds)("binds the Corp's scored agenda to the actual %s counter", kind => {
@@ -66,3 +70,55 @@ it.each([[342, "mastiff"], [340, "cerberus"]] as const)(
     expect(saved.pendingChoice).toBeUndefined();
   },
 );
+
+function resume(state: ReturnType<typeof markerFixture>, ...choices: string[]) {
+  for (const id of choices) {
+    const restored = JSON.parse(JSON.stringify(state));
+    expect(validateGameState(restored).errors).toEqual([]);
+    state = answer(restored, id);
+  }
+  return state;
+}
+
+function checkReturn(initial: ReturnType<typeof markerFixture>, end: typeof initial) {
+  expect(validateGameState(end).errors).toEqual([]);
+  expect(end.runner.grip).toHaveLength(1);
+  expect(end.runner.tags).toBe(1);
+  expect(end.winner).toBeNull();
+  expect(end.pendingChoice).toBeUndefined();
+  expect(end.pendingFirstDamageRewards).toBeUndefined();
+  expect(end.pendingAddTagContinuation).toBeUndefined();
+  expect(end.pendingTagDamageReactions).toBeUndefined();
+  expect(end.runnerDrawSequence).toBeUndefined();
+  expect(end.executionStack).toBeUndefined();
+  const replay = replayEvents(initial, end.eventLog.slice(initial.eventLog.length));
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(end));
+}
+
+it("returns to the Corp marker order only after both PDCA choices on taxed pharmacy damage", () => {
+  const initial = markerFixture({ hand: 5, agendas: [64, 724, 724], tax: true });
+  setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+  const id = initial.corp.scoreArea[0]!;
+  const again = resume(
+    start(initial), "marker_cerberus", `replace_${id}_0`, "draw", "take_tag",
+    `replace_${id}_1`, `replace_${id}_2`,
+  );
+  expect(again.runner.grip).toHaveLength(3);
+  expect(again.pendingChoice?.presentationKey).toBe("corp_run_start_marker_order");
+  expect(again.run?.approachedIceId).toBeUndefined();
+  const end = resume(again, "marker_mastiff", `replace_${id}_1`, `replace_${id}_0`);
+  expect(end.run?.approachedIceId).toBeTruthy();
+  expect(end.cardInstances[id]!.counters?.pdca).toBe(4);
+  checkReturn(initial, end);
+});
+
+it("B-08 pays for the pharmacy before PDCA replaces part of the second agenda hit", () => {
+  const initial = markerFixture({ hand: 2, count: 0, agendas: [64, 724, 724], tax: true });
+  const id = initial.corp.scoreArea[0]!;
+  const tax = apply(initial, "runner", a => a.type === "draw_card");
+  const end = resume(tax, "take_tag", `replace_${id}_0`, "draw", "pay_credit", `replace_${id}_1`);
+  expect(end.runner.credits).toBe(initial.runner.credits - 1);
+  expect(end.cardInstances[id]!.counters?.pdca).toBe(1);
+  checkReturn(initial, end);
+});

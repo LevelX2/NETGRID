@@ -68,6 +68,15 @@ it("LION-14 restores the pharmacy after both run-end replacements", () => {
   expect(getPlayerView(s, "runner").pendingChoice).toBeUndefined();
   s = applyChoice(JSON.parse(JSON.stringify(s)), "corp", "redirect_1");
   expect(s.pendingRunEndCreditRewards!.suspendedChoice).toEqual(parked);
+  const missingDraw = structuredClone(s);
+  const saved = missingDraw.pendingRunEndCreditRewards!.suspendedChoice!;
+  saved.options = saved.options.filter(o => o.id !== "draw");
+  expect(validateGameState(missingDraw).errors).toContain(
+    "first_damage_suspended_choice_invalid",
+  );
+  expect(() => applyChoice(missingDraw, "corp", "redirect_0")).toThrow(
+    "first_damage_suspended_choice_invalid",
+  );
   const wrongSide = structuredClone(s);
   wrongSide.pendingRunEndCreditRewards!.returnActiveSide = "corp";
   expect(validateGameState(wrongSide).errors).toContain(

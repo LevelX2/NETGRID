@@ -177,10 +177,16 @@ it("tag priority rejects corrupted returns before taking a choice", () => {
 it("tag priority binds the open 340 damage and its paid parent on both passes", () => {
   const { first, receipt } = firstHit(true);
   for (const window of [receipt, steps(first, "draw", "take_tag")]) {
-    for (const field of ["damage", "receipt"]) {
+    for (const field of ["damage", "receipt", "amount", "type", "queue", "random", "source", "reaction"]) {
       const s = structuredClone(window);
       if (field === "damage")
         s.pendingTagDamageReactions!.resolving!.damageId += ".wrong";
+      else if (field === "amount") s.imminentEvent!.payload.amount = 90;
+      else if (field === "type") s.imminentEvent!.payload.damageType = "core";
+      else if (field === "queue") delete s.pendingTagDamageReactions;
+      else if (field === "random") s.imminentEvent!.payload.randomSource = ["c", 439];
+      else if (field === "source") s.imminentEvent!.source.definitionId = 439;
+      else if (field === "reaction") s.pendingTagDamageReactions!.resolving!.amount = 1;
       else {
         const tax = s.pendingAddTagContinuation!;
         if (tax.kind !== "runner_draw_tax") throw Error("tax missing");
@@ -204,6 +210,30 @@ it("tag priority binds the open 340 damage and its paid parent on both passes", 
     }
   }
 });
+it("binds the remaining tag damage after 340 before the Corp uses PDCA", () => {
+  const initial = markerFixture({
+    hand: 2, count: 0, ice: false, tax: true, hardware: 340, agendas: [64, 724],
+  });
+  const tax = apply(initial, "runner", a => a.type === "draw_card");
+  const residual = steps(tax, "take_tag", "use");
+  const agenda = initial.corp.scoreArea[0]!;
+  expect(residual.imminentEvent!.payload.amount).toBe(1);
+  expect(residual.pendingChoice!.side).toBe("corp");
+  expect(validateGameState(residual).errors).toEqual([]);
+  const bad = structuredClone(residual);
+  bad.imminentEvent!.payload.amount = 2;
+  expect(validateGameState(bad).ok).toBe(false);
+  expect(() => answer(bad, `replace_${agenda}_1`)).toThrow();
+  const end = answer(JSON.parse(JSON.stringify(residual)), `replace_${agenda}_1`);
+  expect(end.runner.grip).toEqual(tax.runner.grip);
+  expect(end.cardInstances[agenda]!.counters?.pdca).toBe(1);
+  expect(end.pendingTagDamageReactions).toBeUndefined();
+  expect(end.pendingChoice).toBeUndefined();
+  expect(validateGameState(end).errors).toEqual([]);
+  expect(replayEvents(initial, end.eventLog.slice(initial.eventLog.length)).actualFinalStateHash)
+    .toBe(hashState(end));
+});
+
 it("tag priority accounts for the Data Raven and pharmacy tags separately", () => {
   const s = markerFixture({
     hand: 4,

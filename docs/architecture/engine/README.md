@@ -8,8 +8,9 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 Die [erste Lieferung von Project Lion 2](project-lion-2.md#lokale-übernahme)
 ist lokal in `main` integriert. Die Engine wartet beim Run-Beginn auf die
-Reaktionen zum jeweiligen Marker. Die [Teilabnahme](project-lion-2.md#teilabnahme-18a)
-grenzt die geprüften Fälle von den verbleibenden Regelentscheidungen ab.
+Reaktionen zum jeweiligen Marker. Die [Gesamtabnahme](project-lion-2.md#lion-18--gesamtabnahme)
+dokumentiert die Folgearbeiten zu Tag-Schaden, ausgesetzten Entscheidungen,
+Schadensersatz und Reihenfolge der Marker auf `codex/project-lion-2`.
 
 Der [Spielervertrag](player-contract.md) beschreibt Wissen, Angebot, Eingabe
 und Rückfragen für Mensch, KI und Testspieler. Der

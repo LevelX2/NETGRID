@@ -1,6 +1,10 @@
 # Project Lion 2 – Unterbrochene Spielaktionen zuverlässig fortsetzen
 
-**Planfassung 2 vom 26.12.2026 · Erste Lieferung abgenommen und lokal in `main` integriert**
+**Planfassung 2 vom 26.12.2026 · Im Arbeitszweig vollständig abgenommen**
+
+Die [Gesamtabnahme](#lion-18--gesamtabnahme) führt die Ergebnisse des
+[Restprogramms](#restprogramm-ab-61d0c86bb8) zusammen. LION-13 und alle
+Folgearbeiten liegen auf `codex/project-lion-2`.
 
 Die erste Lieferung umfasst **LION-12a bis 12c und die Teilabnahme LION-18a**.
 Die Engine schließt beim Run-Beginn jeden Marker samt seinen Reaktionen
@@ -29,8 +33,10 @@ der Startprompt dokumentieren die Ausgangslage vor dieser Lieferung.
 | [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Abgenommen | [Teilabnahme und Grenzen](#teilabnahme-18a). Hier endet der Startauftrag. |
 | [Lokale Übernahme](#lokale-übernahme) | Separater Übernahmeauftrag | In `main` | Merge `52a30530c3` mit dem Decklabor-Stand `5fc45cb704`. |
 | [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Untersuchung abgenommen | [Untersuchung B-08](#nachweis-lion-13). Korrektur in [13b](#lion-13b--tag-schaden-korrekt-fortsetzen). |
-| [LION-14 bis 17](#weitere-arbeit-außerhalb-der-ersten-lieferung) | Eigener Nutzen und Auftrag | Zurückgestellt | Kein pauschaler Umbau der 47 Felder. |
-| LION-18 für weitere Pakete | Tatsächlich beauftragte Folgearbeiten | Außerhalb dieser Lieferung | Nur deren zusätzliche oder veränderte Nachweise abnehmen. |
+| [13b bis 16](#restprogramm-ab-61d0c86bb8) | LION-13 | Abgenommen | Tag-Schaden und bezahlte Folgen korrigiert, getrennte Rückwege und Listen geprüft. |
+| [A-05](#a-05--herkunft-und-ersatz-des-schadens) und [A-06](#a-06--korp-reihenfolge-am-run-beginn) | Gesonderter Folgeauftrag | Abgenommen | Korp-Ersatz und Reihenfolge gemischter Marker. |
+| [LION-17](#lion-17--zustände-und-speicherbedarf) | Geänderte Varianten | Abgenommen | Zuordnung und Messung am Produktstand. |
+| [LION-18](#lion-18--gesamtabnahme) | Teilabnahme und Restprogramm | Abgenommen | Alle acht Schritte abgeschlossen. Folgearbeiten nur im Arbeitszweig. |
 
 Nach einem Start je Schritt Status, Revision, Belege, Reviewurteil,
 Korrekturen, Nachprüfung und Restpunkte hier nachführen. Eine angenommene
@@ -605,7 +611,76 @@ Apotheke sowie den Verfall der Fenster. Nachprüfung erfolgreich, 14 gezielte
 Fälle für Tag-Priorität und bezahlte Folgen bestanden. Die drei Dateien
 für Messung, gemeinsamen Aufbau und bezahlte Folgen sind typgeprüft.
 
+### LION-18 · Gesamtabnahme
+
+Geprüft wurde `a1b90e084a` mit den nachstehenden Korrekturen im
+Abnahmecommit auf `codex/project-lion-2`. Ausgang ist die
+[lokale Übernahme](#lokale-übernahme) mit Abschlussvermerk `2ac3543897`.
+Die [Teilabnahme](#teilabnahme-18a) trägt die unveränderten Nachweise
+für F1 bis F3 und 14 der 17 Reviewentscheidungen. Die drei damals
+ausgenommenen Punkte sind im Folgeauftrag geprüft.
+
+| Nachweis | Revision | Ergebnis |
+| --- | --- | --- |
+| [B-08](#nachweis-lion-13) und [13b](#lion-13b--tag-schaden-korrekt-fortsetzen) | `61d0c86bb8`, `04e5679436` | Die Nachtapotheke kann den Runner vor dem zweiten Treffer retten. Die Zwischenziehung trägt ihre eigene Steuer. Der ursprüngliche Tag wird einmal verbucht. |
+| [14](#lion-14--bezahlte-folgen) | `e579714e36` | Nach dem letzten Credit-Ersatz erhält der Runner die ausgesetzte Wahl zur aktuellen Version. Widersprüchliche Rückwege scheitern vor der Fortsetzung. |
+| [15](#lion-15--getrennte-rückwege) und [16](#lion-16--reihenfolge-der-listen) | `7ff505a4b8`, `f9819a84af` | Die geprüften Trace-, Installations-, Wartungs- und Abgangsfolgen behalten ihre getrennten Zuständigkeiten. |
+| [A-05](#a-05--herkunft-und-ersatz-des-schadens) | `e6319aa76c` | Nach Runner-Schutz darf die Korp nur den verbleibenden eigenen Schaden ersetzen. |
+| [A-06](#a-06--korp-reihenfolge-am-run-beginn) | `46e976c264` | Die Korp bestimmt jeweils den nächsten unterscheidbaren Marker. Reaktionen schließen vor der nächsten Wahl ab. |
+| [17](#lion-17--zustände-und-speicherbedarf) | `a1b90e084a` | Gespeicherte Rückwege, Größe, Wiederaufnahme und Verfall sind an vier Abläufen belegt. |
+
+Die Paketnachweise einschließlich unabhängiger Reviews, Korrekturen und
+Nachprüfungen stehen jeweils beim Schritt. Nach A-06 bestanden auch die
+Typprüfungen für Shared, Engine, KI und Web.
+
+**Befunde der unabhängigen Gesamtreview.** Bei 724 mit Schutzfenster
+ließ sich in einer beschädigten Kopie die Menge von zwei auf 90 setzen.
+Nach Pass gewann die Korp. Die Änderung der Art auf Hirnschaden erzeugte
+zwei falsche Hirnschäden. Bei fehlender Reaktionsliste scheiterte der
+Import bereits, die direkte Antwort verlor dagegen den zweiten Treffer.
+Außerdem akzeptierte die Engine eine ausgesetzte Apothekenwahl ohne
+Ziehoption. Drei gezielte Testfälle schlugen vor der Korrektur fehl.
+
+- Der [aktive Treffer](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+  braucht den zugehörigen Auftrag und die gewertete Quelle. Art,
+  Zufallsquelle und Restbetrag müssen übereinstimmen. `resolving.amount`
+  hält den aktuellen Rest über Schutz und PDCA, die Folgequellen
+  behalten ihre ursprüngliche Menge. [Beide 340-Fenster](../../../tests/project-lion/tag-priority.test.ts)
+  lehnen verfälschte Stände beim Import und vor der Antwort ab.
+  Nach regulärer Prävention bleibt ein ersetzbarer Punkt.
+- Die [ausgesetzte Wahl](../../../tests/project-lion/paid-returns.test.ts)
+  muss Ziehen und Verzicht anbieten. Eine unvollständige Wahl scheitert
+  vor der Rückgabe. Die [Kombinationsfälle](../../../tests/project-lion/marker-pdca.test.ts)
+  verbinden zwei 724 mit PDCA, Ziehsteuer und Apotheke. Mit gemischten
+  Markern wartet die erneute Wahl auf beide Agenda-Entscheidungen.
+  Beide Fälle enden mit einer Handkarte und einem Tag. Das Replay
+  bestätigt jeweils den Endhash.
+
+Die unabhängige Nachreview bestätigte alle vier Korrekturen. Auf dem
+korrigierten Stand bestanden 48 gezielte Fälle aus sechs Lion-Testdateien
+einschließlich SQLite, Replay und verschachtelten Rückwegen sowie 45
+Engine-Fälle zu Notfallvollmacht, Erstschaden, Tag-Abbau und Ziehsteuer.
+Die Engine und die drei ergänzten Testdateien sind typgeprüft.
+Engine-Struktur, Choice-Zugriff und Paketgrenzen sind grün. Die erneute
+Messung bestätigt sämtliche Werte und Endpunkte aus LION-17.
+
+**Urteil.** Project Lion 2 ist im beauftragten Umfang abgenommen.
+Alle 17 Reviewentscheidungen sind zugeordnet. Es bleibt kein offener
+Befund zu Spielausgang, Rückkehr, Belegen oder Sichtschutz im geprüften
+Umfang. LION-13 und das Restprogramm bleiben im Arbeitszweig.
+
+**Grenzen.** Die Abnahme bezieht sich auf die dokumentierten Kombinationen.
+Zwei Mateo-Pakete stammen von derselben Quelle. Die künstliche 373 prüft
+den Spezialfall der Vermeidung. Bei der Korp-KI ist die Reaktion auf einen
+vorgegebenen Run geprüft. Die Sprachprüfungen betreffen die gerenderte
+Chronik in DE/EN/FR. Kein Browser- oder Gesamttestlauf. Überschneidende
+Testzahlen der Pakete werden nicht addiert.
+
 ## Grundlage und Nachweisgrenzen
+
+Die folgenden Abschnitte halten die ursprüngliche Prüflage und die
+Auftragsgrenzen der ersten Lieferung fest. Die [Gesamtabnahme](#lion-18--gesamtabnahme)
+führt die späteren Entscheidungen und die zugehörigen Nachweise.
 
 Beide Instanzen prüften dieselbe Planfassung 1 und den Code
 `60358295c231e9fc95cdf273cbd4baa3b79d3073`. Die untersuchten Engine-,
@@ -1133,6 +1208,10 @@ einzelner Befunde nicht pauschal addieren.
 
 ### Zusatzentscheidungen zu Korp-Effekten
 
+Die folgenden Zurückstellungen galten bis zum Folgeauftrag. Die Ergebnisse
+stehen bei [A-05](#a-05--herkunft-und-ersatz-des-schadens) und
+[A-06](#a-06--korp-reihenfolge-am-run-beginn).
+
 **A-05 · Eigenständiger Fehler, zurückgestellt.** Bei gewerteter
 [Bitte niemanden würgen 64](../../../packages/cards/src/specs/proteus/onr_proteus_006_please-dont-choke-anyone.card-spec.ts)
 fehlt die Korp-Wahl für verbleibenden Markerschaden. `isCorpDamageSource`
@@ -1147,7 +1226,7 @@ Cerberus höchstens ein Ersatzpunkt. Nach 342 bei Mastiff und bei
 Runner-Eigenschaden keine solche Wahl. Als eigenes Paket geschätzt
 0,5–1,5 Tage. In 12 keine zusätzliche Korp-Entscheidung einführen.
 
-**A-06 · Gemischte Marker.** Die [aktuelle Reihenfolge](../../../packages/engine/src/game/trace/runner-counter-effects.ts)
+**A-06 · Gemischte Marker.** Die [damalige Reihenfolge](../../../packages/engine/src/game/trace/runner-counter-effects.ts)
 folgt der Registrierung. Die [Quellenhinweise](../../source/README.md)
 geben aktuellen CardSpecs Vorrang. Die ergänzenden Timingregeln in den
 Errata sprechen für die Wahl des jeweiligen Spielers bei gleichzeitigen

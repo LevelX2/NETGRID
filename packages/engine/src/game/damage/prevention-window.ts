@@ -32,6 +32,7 @@ import {
 } from "./damage-runtime-context";
 import {
   addTagPublicContextFromPayload,
+  bindDamageWindowAmount,
   openPdcaDamageReplacementChoice,
   resolveAddTagImminentEvent,
   resolveDamageImminentEvent,
@@ -206,7 +207,7 @@ export function openEventModificationWindow(
     throw new Error("Event-Modification-Konflikt blockiert.");
   const window = modificationWindow(state, event, sorted, "opening");
   if (!window) return false;
-  bindMarkerWindowAmount(state, event);
+  bindDamageWindowAmount(state, event);
   state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
   state.pendingChoice = eventModificationChoice(
@@ -1494,7 +1495,7 @@ export function continueEventModificationWindow(
     throw new Error("Event-Modification-Konflikt blockiert.");
   const window = modificationWindow(state, event, sorted, stage);
   if (!window) return false;
-  bindMarkerWindowAmount(state, event);
+  bindDamageWindowAmount(state, event);
   state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
   state.pendingChoice = eventModificationChoice(
@@ -1586,10 +1587,4 @@ export function isCorpDamagePreventionBypassCandidate(
     candidate.bypassPaymentSide === "corp" &&
     candidate.bypassCostPerDamage === source.corpMayPayToBypass.costPerDamage
   );
-}
-
-function bindMarkerWindowAmount(state: GameState, event: ImminentEvent) {
-  const marker = state.run?.startDamage;
-  if (marker && marker.damageId === event.payload.damageId)
-    marker.windowAmount = numberPayload(event, "amount");
 }

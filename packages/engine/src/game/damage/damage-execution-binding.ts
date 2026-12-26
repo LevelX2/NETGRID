@@ -129,6 +129,11 @@ function tagRewardError(
 ) {
   const parent = rewards?.tagReturn;
   const active = state.pendingTagDamageReactions;
+  const event = state.imminentEvent;
+  if (!active && event?.eventType === "damage" &&
+      typeof event.payload?.damageId === "string" &&
+      event.payload.damageId.endsWith(".first_runner_tag"))
+    return "tag_damage_return_unbound";
   if (!parent && !active) return;
   const resolving = active?.resolving;
   const sourceCardId = parent?.sourceCardId ?? resolving?.sourceCardId;
@@ -146,10 +151,21 @@ function tagRewardError(
         !rewards?.damageId.endsWith(`.${sourceCardId}.first_runner_tag`))) ||
     (active &&
       (!resolving ||
-        state.imminentEvent?.eventType !== "damage" ||
-        state.imminentEvent.source.instanceId !== resolving.sourceCardId ||
-        state.imminentEvent.payload.damageId !== resolving.damageId ||
-        !resolving.damageId?.endsWith(`.${sourceCardId}.first_runner_tag`))) ||
+        event?.eventType !== "damage" ||
+        event.controller !== "corp" || event.affectedSide !== "runner" ||
+        event.source?.kind !== "card" ||
+        event.source.instanceId !== resolving.sourceCardId ||
+        event.source.definitionId !== resolving.sourceDefinitionId ||
+        event.payload?.source !== `scored_agenda:${sourceCardId}` ||
+        event.payload.damageType !== resolving.damageType ||
+        event.payload.amount !== resolving.amount ||
+        !Array.isArray(event.payload.randomSource) ||
+        event.payload.randomSource.length !== 2 ||
+        event.payload.randomSource[0] !== "c" ||
+        event.payload.randomSource[1] !== resolving.sourceDefinitionId ||
+        event.payload.damageId !== resolving.damageId ||
+        typeof resolving.damageId !== "string" ||
+        !resolving.damageId.endsWith(`.${sourceCardId}.first_runner_tag`))) ||
     state.runnerTagReceiptTurnSerial !== state.turnSerial ||
     !Array.isArray(remaining)
   )
@@ -158,6 +174,12 @@ function tagRewardError(
   const position = scored.findIndex((r) => r.sourceCardId === sourceCardId);
   if (
     position < 0 ||
+    (resolving &&
+      (resolving.sourceDefinitionId !== scored[position]!.sourceDefinitionId ||
+        resolving.damageType !== scored[position]!.damageType ||
+        !Number.isSafeInteger(resolving.amount) ||
+        resolving.amount <= 0 ||
+        resolving.amount > scored[position]!.amount)) ||
     remaining.length !== scored.length - position - 1 ||
     remaining.some((r, i) => {
       const expected = scored[position + i + 1]!;

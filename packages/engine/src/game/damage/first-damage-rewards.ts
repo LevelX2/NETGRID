@@ -117,7 +117,16 @@ export function firstDamageChoiceBound(
     choice.stateVersion === version &&
     choice.choiceId === firstDamageChoiceId(reward, version) &&
     choice.sourceCardInstanceId === source.sourceCardId &&
-    choice.sourceCardDefinitionId === source.sourceDefinitionId
+    choice.sourceCardDefinitionId === source.sourceDefinitionId &&
+    choice.presentationKey === "first_damage_draw" &&
+    choice.kind === "select_option" && choice.visibility === "public" &&
+    choice.minSelections === 1 && choice.maxSelections === 1 &&
+    Array.isArray(choice.options) && choice.options.length === 2 &&
+    choice.options[0]?.id === "draw" && choice.options[0].value === "draw" &&
+    choice.options[0].metadata?.amount === source.amount &&
+    choice.options[0].selectable !== false &&
+    choice.options[1]?.id === "decline" && choice.options[1].value === "decline" &&
+    choice.options[1].selectable !== false
   );
 }
 

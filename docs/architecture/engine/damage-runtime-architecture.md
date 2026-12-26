@@ -169,6 +169,12 @@ Ziehfelder selbst. Erst nach allen Kopien folgen weitere Agenda-Treffer
 und danach die restlichen Karten der äußeren Ziehung. Auch eine aktivierte
 Mehrfachziehung hält vor der nächsten Karte.
 
+Bei offenem Treffer hält `pendingTagDamageReactions.resolving.amount`
+den Restbetrag nach Schutz auch beim Übergang zur Korp-Wahl. Für die
+noch ausstehenden Quellen gilt jeweils der volle Betrag der gewerteten
+Agenda. Beim Laden und vor der Antwort müssen offener Treffer und Auftrag
+einander mit denselben Quellen, Schadensart und Restbetrag zugeordnet sein.
+
 Die Ziehsteuer verbucht den tatsächlichen Tag beim Empfang. Dieser Beleg
 bindet bereits gezogene Karten, Steuerquellen und Restmenge. Bei der
 Rückkehr bleibt eine innere Steuerentscheidung im Ereignis erhalten.

@@ -8,7 +8,7 @@ import {
   FIRST_DAMAGE_DRAW_SOURCE,
   openFirstDamageReward,
 } from "./first-damage-rewards";
-import { definitionFor, type DamageSummary } from "./damage-runtime-context";
+import { definitionFor, numberPayload, type DamageSummary } from "./damage-runtime-context";
 
 type Reaction = NonNullable<
   GameState["pendingTagDamageReactions"]
@@ -175,7 +175,7 @@ export function resolveTagDamageReactions(
     if (openWindow(state, event, action)) {
       const damageId = event.payload.damageId;
       if (typeof damageId !== "string") throw Error("tag_damage_id_missing");
-      pending.resolving = { ...reaction, damageId };
+      pending.resolving = { ...reaction, damageId, amount: numberPayload(event, "amount") };
       publish(state, action, reaction);
       return true;
     }
