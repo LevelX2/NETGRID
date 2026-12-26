@@ -33,21 +33,27 @@ verwendet ausschließlich frei verfügbare Credits. In gezielten
 Gegenfällen ändern die Korrekturen am Bedarf und am Schutz der Zahlung
 Züge beider Verfahren. Auswahlregeln und Gewichte bleiben erhalten.
 
-**Nächster Schritt** ist [B1](#b1--entscheidungsbericht-über-mehrere-partien).
-Dort prüfen, wann ein Vorrang tatsächlich eine ausführbare Alternative
-verdrängt. Die Bindung gemischter Zahlungen bleibt bei A8.
+**B1 ist auf den zwei Entwicklungsstarts mit Lion 3 geprüft.** Der
+[Serienbericht](corp-decision-diagnostics.md#mehrere-partien-auswerten)
+trennt die sechs Fragen nach Verfahren. Von 20 ausgeführten P3 ohne Frist
+verdrängte keiner nachweislich einen ausführbaren Agendaeinbau.
+Die [Einzelheiten zu B1](#befund-auf-den-entwicklungsstarts) begründen
+noch keine Änderung der Gewichte.
+
+**Nächster Schritt** ist die Vorbereitung von
+[B2](#b2--oldboy-und-maestro-h-vergleichen). Die Bindung gemischter
+Zahlungen bleibt bei A8.
 
 Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
 ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
 vor dem Vergleich, eine offene Seite des Vergleichs und ein bekanntes
 Urteil. Die Zahl der untersuchten Wege ist kein Maß für die Zahl
-verpasster Gelegenheiten. Für diese Frage ist weiterhin [B1](#b1--entscheidungsbericht-über-mehrere-partien)
-erforderlich.
+verpasster Gelegenheiten.
 
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
 | [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2 bis A5 abgeschlossen |
-| [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 mit Einzelfällen zu Frage 4 und 5, B2 offen |
+| [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 auf zwei Entwicklungsstarts abgeschlossen, B2 offen |
 | [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
 | [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
 | [E](#phase-e--lernen) | Der Lernplan prüft den Nutzen einer gelernten Bewertung. | Nach den relevanten Schritten aus C und D |
@@ -420,6 +426,47 @@ Für Frage 5 im identischen Zustand allein die HQ-Sperre rechnerisch lösen.
 Ziehhistorie, installierte Agenden, Finanzierung, Pflichtreserve und
 verdeckte Reihenfolge dabei konstant halten. HQ allein, installierte Agenda
 allein, beide und fehlendes Geld als getrennte Ausgangsfälle prüfen.
+
+#### Befund auf den Entwicklungsstarts
+
+Auf `da8498cd3e` liefen beide Starts mit Oldboy und Maestro H, jeweils
+mit und ohne Aufzeichnung. Alle acht Replays bestätigen die Verläufe.
+Gegenüber dem gemeinsamen Stand `4d7e4d0c6f` stimmen alle 830 Befehle
+und 196 Corp-Hauptentscheidungen einschließlich der Bindungen überein.
+
+| Merkmal in Entscheidungen | Oldboy | Maestro H |
+| --- | ---: | ---: |
+| Corp-Hauptentscheidungen | 125 | 71 |
+| Legaler Agendaeinbau mit mindestens einem Einwand | 85 | 45 |
+| Davon Einwand mit bekanntem Risikovergleich und zeitlich begrenzter Folge ohne ausgewiesene Lücke | 5 | 5 |
+| Nach erstem Einwand über einen Weg zum selben Einbau zugelassen | 1 | 3 |
+| Tatsächlich nach Einwand eingebaut | 1 | 2 |
+| P3 ohne Frist bei legalem, nicht ausgeführtem Einbau | 7 | 7 |
+| HQ-Sperre der Suche | 55 | 28 |
+| Davon nach Aufheben des Vetos zum Ziehen zugelassen | 0 | 0 |
+
+Die fünf belegten Einwände je Verfahren liegen im zweiten Start bei
+den Aktionen 4, 5, 28, 59 und 60. Über diese Entscheidungen sind je
+Verfahren zwölf gefährdete Agendapunkte identifiziert. Die Punkte
+einer Karte können in mehreren Stellungen erneut gefährdet sein.
+Bei Aktion 28 führt jeweils Vorschlag 3 den zunächst mit Vorschlag 1
+beanstandeten Einbau aus. Bei Aktion 3 ist nur die Einbauseite
+bekannt. Das Risiko beim Warten bleibt offen.
+
+In allen 14 P3-Fällen der Tabelle entfielen die Einbauten vor der Wahl.
+Für das isolierte Entfernen des P3-Vorrangs blieb kein vergleichbares
+Paar. Nach dem Aufheben der HQ-Sperre fehlte 39-mal ein finanziertes
+Fort bei zwei Klicks und 43-mal ein finanzierter Such- oder
+Übertragungsweg. Ein Angebot scheiterte am Handlimit. Die positiven
+gezielten Gegenproben bleiben von diesen Häufigkeiten getrennt.
+
+Die zwei Starts zeigen keine positive Einnahme, die nachweislich
+nur wegen Risiko oder Reserve entfiel. Bei Oldboy bleibt in Aktion 201
+des ersten Starts die Finanzierung am Standort offen. Für ein später
+fehlendes Fort ist kein verdrängter, finanzierbarer Ausbau mit belegter Schutzwirkung belegt.
+In Aktion 77 desselben Starts hat der zurückgestellte P6-Auftrag von
+Maestro H eine Finanzierungslücke von zwei Credits. Die offenen
+Schutzwege bleiben Bestandteil des Berichts.
 
 ### B2 · Oldboy und Maestro H vergleichen
 

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { showRemote } from "./corp-remote-report.mjs";
 import { test } from "node:test";
+import { reviewDecision } from "./corp-decision-questions.mts";
+import { tally } from "./corp-decision-series.mts";
 import {
   voicemail,
   enter,
@@ -321,6 +323,23 @@ test("the private report keeps early stops separate from the three safekeeping c
   assert.equal(reserve.check.reserveComparison?.unadjustedProjectedNetCredits, -1);
   assert.equal(reserve.check.reserveComparison?.projectedNetCredits, -7);
   assert.equal(reserve.order, null);
+  const review = (index: number) =>
+    reviewDecision(windows.find(w => w.index === index)!, windows);
+  const campaign = review(5).income;
+  assert.equal(campaign.campaigns[0]!.gap, 2);
+  assert.equal(campaign.campaigns[0]!.netBeforeRisk, -1);
+  assert.equal(campaign.payment, null);
+  assert.equal(campaign.open, false);
+  assert.equal(review(51).fort.routes.filter(r => r.executed).length, 1);
+  assert.equal(review(51).fort.installation?.installed,"r1");
+  const deferred = review(77).fort.routes.find(r => r.lost)!;
+  assert.equal(deferred.assessment?.status, "funding_only");
+  assert.equal(deferred.alternatives[0]!.funded, false);
+  const held = review(236);
+  assert.equal(held.exposure.points, 9);
+  assert.equal(held.exposure.comparisons.filter(c => c.wait).length, 3);
+  assert.equal(held.score.executedAfterObjection, true);
+  assert.equal(held.installs.filter(a => a.executed).length, 1);
   const remote = windows.find((w) => w.index === 77)!;
   const defense = remote.defense!;
   const decision = defense.band.decision!;
@@ -520,7 +539,31 @@ test("the private report counts a decision once across two agenda offers and a p
 });
 
 test("the report distinguishes the route that survived from an earlier refusal and an extra offer", () => {
-  const { markdown } = sample("maestro", fastAdvance(62));
+  const { markdown, windows } = sample("maestro", fastAdvance(62));
+  const review = (index: number) =>
+    reviewDecision(windows.find(w => w.index === index)!, windows);
+  const score = review(28);
+  assert.equal(score.score.executedAfterObjection, true);
+  const same = score.installs.find(x => x.executed)!;
+  assert.deepEqual(same.selectedBy, [3]);
+  assert.equal(same.paths[0]!.first, "increases_access_exposure");
+  assert.equal(score.priority.opportunity, false);
+  const clash = review(3);
+  assert.equal(clash.priority.finding, "already_excluded");
+  assert(clash.score.objection && clash.score.open && !clash.score.affected);
+  assert.equal(clash.installs[0]!.paths[0]!.wait, "unknown");
+  assert.equal(clash.installs[0]!.paths[0]!.install, "known");
+  assert.equal(review(4).score.affected, true);
+  const two = review(5);
+  const counts = tally([two], "exposure");
+  assert.equal(counts.opportunities, 1);
+  assert.equal(counts.affected, 1);
+  assert.equal(counts.atRisk.points, 3);
+  assert.equal(counts.atRisk.terminal, 1);
+  assert.equal(two.exposure.comparisons.length, 2);
+  assert.equal(tally([score], "score").affected, 1);
+  assert.equal(tally([score], "score").atRisk.points, 2);
+  assert.equal(review(6).score.opportunity, false);
   const section = (index: number) =>
     markdown.split("### Aktion " + index + "\n")[1]!.split("### Aktion")[0]!;
   assert.match(markdown, /Drohende Niederlage · 1 \(1\)/);

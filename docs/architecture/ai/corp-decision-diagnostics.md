@@ -410,6 +410,51 @@ neuen lokalen Verzeichnis in `docs/Berichte/`. Die Daten enthalten
 private Corp-Informationen. Sie bleiben außerhalb von Spieleransichten,
 öffentlichen Replays, normalen Logs, Trainingsmerkmalen und Git.
 
+### Mehrere Partien auswerten
+
+Für [Meister B1](projekt-meister.md#b1--entscheidungsbericht-über-mehrere-partien)
+die Verzeichnisse vollständiger Berichte aus `--standard` und `--maestro`
+übergeben. Das Beispiel verwendet die Pfade zweier Paare.
+
+```powershell
+node --import tsx scripts/corp-decision-series.mts $oldboy1 $maestro1 $oldboy2 $maestro2
+```
+
+Der [Serienbericht](../../../scripts/corp-decision-series.mts) schreibt
+`Bericht.md` und `Serie.json` in ein neues lokales Verzeichnis unter
+`docs/Berichte/Projekt-Meister/Phase-2/`. Die [Eingangsprüfung](../../../scripts/lib/corp-decision-series.mts)
+verlangt je Start ein vollständiges Paar mit gleicher Spielkennung,
+Deckständen und Prüfsumme über Seeds und Decks. Beide Replays, dieselbe
+Codefassung und die Bindung an das Aktionsjournal sind Voraussetzung.
+Der Digest erkennt versehentliche Änderungen der lokalen Daten. Er
+ist kein Herkunftsnachweis. Identische Aktionsnummern aus verschiedenen
+Verläufen sind keine gemeinsamen Stellungen.
+
+Die [Auswertung](../../../scripts/lib/corp-decision-questions.mts)
+zählt pro Verfahren, Start, Aktionsindex und Frage einmal. Die
+Punktespalten beziehen sich auf alle in dieser Stellung identifizierten
+gefährdeten Exemplare. Maximaler Gewinn, bedingte Punkterwartung und
+Siegmöglichkeit bleiben je Einbau und Warten separat. Ein bekannter Weg
+und ein ungeklärter anderer Weg können in derselben Entscheidung liegen.
+
+- Bei der Wertung bindet die [ursprüngliche Prüfung](../../../scripts/lib/corp-score-review.mts)
+  den Risikovergleich an Zweck, Ursprung und Befehl. Ein späterer
+  Sicherungsvergleich kann fehlende Angaben des ersten Weges nicht ersetzen.
+- `observation.withoutHqVeto` enthält den getrennten Versuch vom
+  unveränderten Eingang bis zur Ziehzulassung. Nur die Wertung sieht
+  bei der Bedarfsfrage das HQ-Veto als aufgehoben. Anzahl und Identität
+  der eigenen Agenden, Ziehhistorie, installierte Karten und Budgets
+  bleiben am Eingang gleich. Abgeleitete Finanzierungsaufträge können
+  sich im Versuch ändern. Es gibt keine zweite Zugwahl oder Kartenziehung.
+- `reserveComparison` enthält bei einem frühen Stopp an der zentralen
+  Reserve die gesonderte Ertragsauskunft. Beide Nettozahlen berücksichtigen
+  die zum jeweiligen Zeitraum gehörenden Auszahlungsklicks. Ein aktueller
+  Fehlbetrag bei der Pflichtzahlung bleibt separat.
+- Die Fragen 2, 3 und 6 liefern Kandidaten für eine Ursachenprüfung.
+  Ein gleichzeitiges Angebot, ein positiver Überschuss oder ein späterer
+  Schutzbedarf allein beweisen keine Verdrängung. Den Einzelfall anhand
+  derselben Bindungen nachprüfen und bis dahin als offen führen.
+
 ### Was eine Handkarte in einem Schritt bewirkt
 
 `--hand-at <Index>` ergänzt an einer ausgewählten Corp-Hauptentscheidung

@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { iceQuoteReason, showIceRoutes } from "./corp-ice-report.mjs";
+import { firstScoreReview } from "./corp-score-review.mts";
 import { showRemote } from "./corp-remote-report.mjs";
 import { showIncome, showInvestments } from "./corp-economy-report.mjs";
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
@@ -341,7 +342,7 @@ const owners: Record<string, string> = {
   hand_and_agenda_management: "Hand",
   complete_turn: "Zugabschluss",
 };
-const label = (s: string) =>
+export const label = (s: string) =>
   s.startsWith("corp.")
     ? (owners[s.slice(5)] ?? s)
     : s
@@ -1754,19 +1755,7 @@ function showScoreRoutes(w: W, lines: string[]) {
     const i = p.scoreOrigin!;
     const q = w.score[i]!;
     const { via, cut, reconciled } = q.selection;
-    const heads = w.candidates.filter(
-      (h) =>
-        h.score?.origins.includes(i) &&
-        (h.score.support || h.action === p.binding.actionId),
-    );
-    const prior = heads.find((h) => h.beforeScoreTrial)?.beforeScoreTrial;
-    const first = prior ?? q;
-    const check = w.observation.windowChecks.find(
-      (c) =>
-        c.purpose !== "safekeeping" &&
-        c.origins.includes(i) &&
-        c.action === p.binding.actionId,
-    );
+    const { heads, prior, first, check } = firstScoreReview(w, p);
     const initial = [
       scoreCost(q),
       first.feasible ? "zunächst machbar" : "zunächst nicht zugelassen",

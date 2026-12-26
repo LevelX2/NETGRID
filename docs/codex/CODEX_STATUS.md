@@ -369,17 +369,16 @@ bei 203000. Der lokale Abnahmebericht liegt unter
 ## Projekt Meister
 
 Im [Projektplan für die Corp-KI](../architecture/ai/projekt-meister.md#arbeitsstand)
-sind A0 und A2 bis A5 abgeschlossen. Der Prüfstand `1e5c612e46` enthält
-Lion 2 und die Korrektur der Pflichtzahlung. Engine und KI unterscheiden
-freies Guthaben von Einbau- und Rez-Mitteln. Acht Ausführungen mit Replay
-bestätigen für Oldboy und Maestro H auf zwei festen Starts unveränderte
-Befehle und Planbindungen gegenüber `738611b02a`. Die gezielten
-Zahlungsfälle ändern einzelne Entscheidungen beider Verfahren. Ein
-Spielstärkegewinn ist noch nicht belegt.
+sind A0, A2 bis A5 und die [B1-Auswertung](../architecture/ai/projekt-meister.md#befund-auf-den-entwicklungsstarts)
+auf zwei Entwicklungsstarts abgeschlossen. Mit Lion 3 blieben für Oldboy
+und Maestro H alle 830 Befehle und die Planbindungen der 196 Entscheidungen
+gegenüber `4d7e4d0c6f` unverändert. Alle acht Replays auf `da8498cd3e`
+bestätigten die Verläufe. Keine belegte P3-Verdrängung und kein
+zugelassener Suchweg nach Aufheben der HQ-Sperre in diesen Partien.
+Für eine Aussage zur Spielstärke reicht die Stichprobe nicht aus.
 
-Als Nächstes [B1](../architecture/ai/projekt-meister.md#b1--entscheidungsbericht-über-mehrere-partien)
-über mehrere Partien auswerten. Zu Frage 4 und 5 liegen Einzelfälle vor.
-Gemischte Zahlungswege bleiben bei A8.
+Als Nächstes [B2](../architecture/ai/projekt-meister.md#b2--oldboy-und-maestro-h-vergleichen)
+vorbereiten. Gemischte Zahlungswege bleiben bei A8.
 
 ## Lernende Corporation
 

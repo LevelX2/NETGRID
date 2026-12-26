@@ -24,6 +24,49 @@ const state: Record<string, string> = {
   protect: "Schutz ausbauen",
 };
 
+type RemoteRoute = NonNullable<Window["defense"]>["routes"][number];
+
+function remoteOrderParent(w: Window, proposal: number) {
+  const s = w.defense?.sites;
+  if (s?.gate !== "open" || !s.need) return;
+  const b = w.proposals[proposal]!.binding;
+  const parent = w.observation.admission?.plans.find(
+    (p) =>
+      p.module === "corp.establish_scoring_remote" &&
+      p.key === "strategic-score-remote",
+  );
+  if (
+    parent &&
+    b.parent?.module === parent.module &&
+    b.parent.plan === parent.plan &&
+    b.parent.need === s.need &&
+    b.need === s.need &&
+    b.project === parent.key &&
+    b.fort === s.target
+  )
+    return parent;
+}
+
+export function scoreBeforeRemote(
+  w: Window,
+  route: RemoteRoute,
+  order: RemoteRoute["orders"][number],
+) {
+  const decision = w.defense?.band.decision;
+  const action = w.proposals[order.proposal]!.binding.actionId;
+  if (
+    !order.eligible &&
+    route.orders.length === 1 &&
+    remoteOrderParent(w, order.proposal) &&
+    decision?.kind === "score" &&
+    decision.reason === "ordinary_reference" &&
+    action !== null &&
+    decision.actions.includes(action) &&
+    decision.scoreAction !== action
+  )
+    return decision;
+}
+
 export function showRemote(
   w: Window,
   lines: string[],
@@ -82,24 +125,11 @@ export function showRemote(
   lines.push("");
   if (!s.need) return;
 
-  const parent = w.observation.admission?.plans.find(
-    (p) =>
-      p.module === "corp.establish_scoring_remote" &&
-      p.key === "strategic-score-remote",
-  );
   let found = false;
   for (const [i, p] of w.proposals.entries()) {
     const b = p.binding;
-    if (
-      !parent ||
-      b.parent?.module !== parent.module ||
-      b.parent.plan !== parent.plan ||
-      b.parent.need !== s.need ||
-      b.need !== s.need ||
-      b.project !== parent.key ||
-      b.fort !== s.target
-    )
-      continue;
+    const parent = remoteOrderParent(w, i);
+    if (!parent) continue;
     found = true;
     const steps = [
       "Fortauftrag " + i,
@@ -111,15 +141,8 @@ export function showRemote(
         if (order.proposal !== i) continue;
         if (!order.eligible) {
           steps.push("nicht in der engeren Wahl");
-          const decision = d.band.decision;
-          if (
-            decision?.kind === "score" &&
-            decision.reason === "ordinary_reference" &&
-            b.actionId !== null &&
-            decision.actions.includes(b.actionId) &&
-            decision.scoreAction !== b.actionId &&
-            route.orders.length === 1
-          )
+          const decision = scoreBeforeRemote(w, route, order);
+          if (decision)
             steps.push(
               "Vorauswahl für Wertung " +
                 decision.score +

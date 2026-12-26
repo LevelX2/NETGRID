@@ -1,10 +1,11 @@
+import assert from "node:assert/strict";
 import type { CorpDecisionExplanation as Window } from "../../packages/ai/src/simulation";
 
 type Investment = Window["investments"][number];
 type Check = Investment["check"];
 type Label = (text: string) => string;
 
-const reason: Record<Check["result"], string> = {
+export const campaignReason: Record<Check["result"], string> = {
   campaign_price_unavailable: "Aufbau nicht bestätigt",
   campaign_consumes_rez_reserve: "Rez-Reserve unterschritten",
   campaign_loses_central_protection: "Schutz der Zentrale gefährdet",
@@ -104,22 +105,41 @@ function investmentIncome(c: Check) {
     .join(" · ");
 }
 
+export function reserveGap(
+  c: Pick<Check, "result" | "credits" | "setup" | "shortfall" | "score">,
+) {
+  if (c.result === "campaign_score_reserve") {
+    assert(
+      c.score && !c.score.preservesMilestone,
+      "series:missing_score_reserve",
+    );
+    return Math.max(0, c.score.protectedCredits - (c.credits - c.score.spend));
+  }
+  if (c.result === "campaign_loses_central_protection") {
+    assert(c.shortfall, "series:missing_central_shortfall");
+    return c.shortfall.gap;
+  }
+  return c.setup
+    ? Math.max(0, c.setup.centralReserve - c.setup.remainingGeneral)
+    : null;
+}
+
 function investmentResult(c: Check, label: Label) {
+  const gap = reserveGap(c);
   const s = c.shortfall,
     b = c.setup,
     v = c.score;
   const reserved = c.result === "campaign_consumes_rez_reserve" && b;
   return [
-    reason[c.result],
-    reserved &&
-      "Lücke " + (reserved.centralReserve - reserved.remainingGeneral),
+    campaignReason[c.result],
+    reserved && "Lücke " + gap,
     s &&
       label(s.server) +
         (s.window === "current" ? " jetzt" : " nach Geldaktionen") +
         " benötigt " +
         s.claimCredits +
         ", Lücke " +
-        s.gap,
+        gap,
     ...(c.siteGaps ?? []).map(
       (g) =>
         g.project +
@@ -129,9 +149,7 @@ function investmentResult(c: Check, label: Label) {
         (g.required === null ? "offen" : g.required),
     ),
     v && v.protectedCredits > 0 && "Wertungsreserve " + v.protectedCredits,
-    v &&
-      !v.preservesMilestone &&
-      "Lücke " + (v.protectedCredits + v.spend - c.credits),
+    v && !v.preservesMilestone && "Lücke " + gap,
   ]
     .filter(Boolean)
     .join(" · ");
