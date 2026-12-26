@@ -421,6 +421,7 @@ describe("deriveOpponentActionCues", () => {
         }),
         event(113, "trash_resource", {
           actor: "corp",
+          trashCostPaid: 2,
           cardDefinitionId: 598,
           title: "Simple Killer",
         }),

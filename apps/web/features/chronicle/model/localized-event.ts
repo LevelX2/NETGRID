@@ -1,3 +1,4 @@
+import { basicResourceTrashPayment } from "./chronicle-corp-resource-trash";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { storedAccessTrashChronicle } from "./stored-access-trash";
 import { aubreyRunPairChronicle } from "./chronicle-aubrey-run-pair";
@@ -126,11 +127,11 @@ function semanticChronicleTitleKey(actionType: string): string {
   if (actionType === "jack_out") return "event.runJackedOut";
   if (actionType.includes("end_the_run")) return "event.runEnded";
   if (actionType === "access_card") return "event.cardAccessed";
+  if (actionType === "trash_resource") return "details.corpResourceTrashed";
   if (
     [
       "trash_card",
       "trash_accessed_card",
-      "trash_resource",
       "trash_source",
       "trash_source_when_empty",
       "trash_installed_program",
@@ -234,7 +235,12 @@ export function formatSemanticChronicleEvent(
             effect.sourceDefinitionId === cardDefinitionId &&
             effect.sourceTitle,
         )?.sourceTitle;
+  const paidTrash =
+    actionType === "trash_resource"
+      ? basicResourceTrashPayment(event, context)
+      : undefined;
   const cardTitle =
+    paidTrash?.card ??
     (socialEngineeringChoice ? "Social Engineering" : undefined) ??
     context.cardTitle ??
     publicCardTitle(cardDefinitionId, context.cardPresentationsById) ??
@@ -860,6 +866,7 @@ export function formatSemanticChronicleEvent(
       "access_card",
       "steal_agenda",
       "trash_accessed_card",
+      "trash_resource",
       "score_agenda",
       "play_event",
       "play_operation",
@@ -923,7 +930,7 @@ export function formatSemanticChronicleEvent(
     explicitTitle ??
     translate(titleKey, {
       subject: titleSubject,
-      amount,
+      amount: paidTrash?.amount ?? amount,
       count: titleCount,
       card: visibility === "redacted" ? translate("card.unknown") : cardTitle,
       server,

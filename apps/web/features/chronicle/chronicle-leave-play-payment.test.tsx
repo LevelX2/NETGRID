@@ -14,6 +14,7 @@ import {
   moveRunnerCardToGrip,
   toRunnerTurn,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { underworldFixture } from "../../../../tests/cards/underworld-resources/fixture";
 import { accessibleCreditText } from "../../test-utils/markup";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -273,10 +274,142 @@ it.each([9, 10])(
             ),
           },
         ]);
+        const cards = { 380: { title: source } };
+        expect(event.publicPayload.trashCostPaid).toBe(2);
+        expect(
+          formatChronicleEvent(event, side, { cardPresentationsById: cards })
+            .title,
+        ).toContain("Loan from Chiba für 2 Credits getrasht");
+        const paid = t("details.corpResourceTrashed", {
+          subject: t(side === "corp" ? "actor.you" : "actor.corp"),
+          card: source,
+          amount: 2,
+        });
+        if (side === "runner") {
+          const cues = deriveOpponentActionCues({
+            viewerSide: side,
+            playerView: getPlayerView(final, side),
+            events: [event],
+            translate: t,
+            contextByEventId: {
+              [event.eventId]: {
+                cardPresentationsById: cards,
+                turnSide: "corp",
+              },
+            },
+          });
+          expect(cues[0]?.title).toBe(paid);
+        }
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={[event]}
+                turnContextEvents={getPlayerView(final, side).publicEvents}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          expect(html.match(/data-credit-amount="2"/gu)).toHaveLength(1);
+          const text = accessibleCreditText(html);
+          const main = paid
+            .replace(/^.*?:\s*/u, "")
+            .replace(/^trashed /u, "Trashed ");
+          expect(text.split(main), text).toHaveLength(2);
+          expect(text.split(effects[0]!.title)).toHaveLength(2);
+          expect(text.match(/\b2 (?:Credits|crédits)/gi)).toHaveLength(1);
+        }
       }
     }
   },
 );
+it("binds the base payment to the actual reveal of the hidden resource", () => {
+  const { state, hidden } = underworldFixture();
+  state.runner.tags = 1;
+  const before = getPlayerView(state, "corp").legalActions.find(
+    (a) => a.type === "trash_resource" && a.payload?.hiddenRunnerResource,
+  )!;
+  expect(JSON.stringify(before)).not.toContain(hidden);
+  expect(JSON.stringify(before)).not.toContain("Sandbox Dig");
+  const final = apply(
+    state,
+    "corp",
+    (a) =>
+      a.type === "trash_resource" && a.payload?.hiddenRunnerResource === true,
+  );
+  expect(final.runner.heap).toContain(hidden);
+  const replay = replayEvents(
+    state,
+    final.eventLog.slice(state.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(final));
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(final, side).publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({
+      trashCostPaid: 2,
+      cardDefinitionId: 54,
+      hiddenRunnerResourceRevealed: true,
+      publicRevealDefinitionId: 54,
+    });
+    expect(getPlayerView(replay.state, side).publicEvents.at(-1)).toEqual(
+      event,
+    );
+    expect(JSON.stringify(event)).not.toContain(hidden);
+    expect(publicChronicleCardDefinitionIds(event)).toContain(54);
+    const cards = { 54: { title: "Sandbox Dig" } };
+    expect(
+      formatChronicleEvent(event, side, { cardPresentationsById: cards }).title,
+    ).toContain("Sandbox Dig für 2 Credits getrasht");
+    // Controlled corruptions must not infer the price from the debit or publish a concealed target.
+    for (const [patch, code] of [
+      [
+        { trashCostPaid: undefined },
+        "chronicle_corp_resource_trash_payment_missing",
+      ],
+      [
+        { hiddenRunnerResourceRevealed: false },
+        "chronicle_corp_resource_trash_result_missing",
+      ],
+    ] as const) {
+      const invalid = {
+        ...event,
+        publicPayload: { ...event.publicPayload, ...patch },
+      };
+      expect(() =>
+        formatChronicleEvent(invalid, side, { cardPresentationsById: cards }),
+      ).toThrow(code);
+    }
+    for (const locale of ["de", "en", "fr"] as const) {
+      const translate = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle",
+      }) as unknown as ChronicleTranslate;
+      const item = formatChronicleEvent(event, side, {
+        translate,
+        cardPresentationsById: { 54: { title: "Sandbox Dig" } },
+      });
+      expect(item.title).toBe(
+        translate("details.corpResourceTrashed", {
+          subject: translate(side === "corp" ? "actor.you" : "actor.corp"),
+          card: "Sandbox Dig",
+          amount: 2,
+        }),
+      );
+    }
+  }
+});
 it("rejects a partial payment falsely reporting a settled obligation (controlled corruption)", () => {
   const event = getPlayerView(leave(10).final, "corp").publicEvents.at(-1)!;
   event.publicPayload.resolvedEffects![0]!.paidCredits = 9;

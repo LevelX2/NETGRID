@@ -165,6 +165,9 @@ describe("formatChronicleEvent", () => {
   it("formats all current action types without technical metadata", () => {
     for (const actionType of ACTION_TYPES) {
       const event = makeEvent(actionType, {
+        ...(actionType === "trash_resource"
+          ? { actor: "corp", cardDefinitionId: 377, trashCostPaid: 2 }
+          : {}),
         idempotencyKey: "technical-idempotency-sentinel",
         clientInstanceId: "technical-instance-sentinel", stateHashAfter: "technical-state-hash-sentinel",
       });

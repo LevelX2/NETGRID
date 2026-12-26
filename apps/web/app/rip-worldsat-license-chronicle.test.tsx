@@ -39,8 +39,8 @@ it.each([
     "Break all subroutines",
     "4 subroutines",
     "adds 2 forfeited actions",
-    "lost 1 action",
-    "lost 2 actions",
+    "Lost 1 action",
+    "Lost 2 actions",
   ],
   [
     "fr",
@@ -95,6 +95,7 @@ it.each([
       (o) => o.type === "trash_resource" && o.payload?.resourceId === f.source,
     );
     expect(trashed.runner.heap).toContain(f.source);
+    expect(trashed.eventLog.at(-1)?.publicPayload.trashCostPaid).toBe(2);
     expect(trashed.runnerTurnFlags?.forgoNextActionsPending).toBe(3);
     expect(trashed.eventLog.at(-1)?.publicPayload).toMatchObject({ licenseActionDebtAdded: 2, licenseActionDebtPending: 3 });
     const next = toRunnerTurnFromCorpMain(trashed);

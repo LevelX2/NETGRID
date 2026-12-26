@@ -265,6 +265,10 @@ export function publicContextForAction(
       context.choiceVisibility = legalAction.payload.choiceVisibility;
   }
   if (legalAction.type === "trash_resource") {
+    const paid = legalAction.payload?.trashCostPaid;
+    if (typeof paid !== "number" || !Number.isSafeInteger(paid) || paid < 0)
+      throw Error("public_corp_resource_trash_payment_missing");
+    context.trashCostPaid = paid;
     context.zoneLabel = "Resource";
     if (legalAction.payload?.hiddenRunnerResource === true) {
       // Trash events for hidden resources keep the same redacted slot contract

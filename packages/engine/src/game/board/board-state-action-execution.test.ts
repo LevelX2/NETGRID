@@ -302,6 +302,7 @@ describe("board-state-action-execution", () => {
       hiddenRunnerResource: true,
       hiddenRunnerResourceRevealed: true,
       publicRevealDefinitionId: RESOURCE_DEFINITION_ID,
+      trashCostPaid: 2,
       redactedKind: "hidden_runner_resource",
     });
     expect(calls).toEqual([

@@ -1,5 +1,6 @@
 import { spendCardCounter } from "../state/turn-flags-counters";
 import { retireScoredAgendaHostedOperations } from "../state/zone-mutation";
+import { basicTagActionCosts } from "../turn/basic-tag-action-costs";
 import { isRunnerTerritory } from "../turn/runner-territory";
 import {
   basicAdvanceQuote,
@@ -172,7 +173,8 @@ function trashResource(
 ): void {
   if (host.state.runner.tags <= 0)
     throw new Error("Der Runner ist nicht getaggt.");
-  if (corpGeneralCreditAvailability(host.state) < 2)
+  const cost = basicTagActionCosts().trashResource.credits;
+  if (corpGeneralCreditAvailability(host.state) < cost)
     throw new Error(
       "Resource-Trash benötigt zwei nicht zweckgebundene Credits.",
     );
@@ -198,7 +200,8 @@ function trashResource(
   const hiddenResourceSlotId =
     host.runner.hiddenRunnerResourceSlotId(resolvedCardId);
   host.payment.spendClick("corp");
-  host.payment.spendCredits("corp", 2);
+  host.payment.spendCredits("corp", cost);
+  legalAction.payload = { ...legalAction.payload, trashCostPaid: cost };
   host.runner.trashInstalledCardToHeap(resolvedCardId, legalAction);
   if (wasConcealedHiddenResource) {
     legalAction.payload = {

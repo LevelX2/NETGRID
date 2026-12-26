@@ -1,3 +1,4 @@
+import { basicResourceTrashPayment } from "./chronicle-corp-resource-trash";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import type { EventFacts, EventDraft } from "./event-facts";
 import {
@@ -50,7 +51,13 @@ export function describeTrashResource(
   const { subject } = facts;
   item.category = "danger";
   item.importance = "important";
-  item.title = phrase(subject, `${item.cardTitle ?? "eine Resource"} getrasht`);
+  const { amount: paid, card } = basicResourceTrashPayment(facts.event, facts.context);
+  item.cardTitle = card;
+  item.visibility = "public";
+  item.title = phrase(
+    subject,
+    `${card} für ${paid} ${paid === 1 ? "Credit" : "Credits"} getrasht`,
+  );
   item.chips.push("Resource", "Trashen");
 }
 
