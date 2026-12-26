@@ -1831,14 +1831,14 @@ describe("deriveOpponentActionCues", () => {
         event(5, "gain_credit", {
           actor: "corp",
           actionCostClicks: 1,
-          turnActionOrdinalStart: 1,
-          turnActionOrdinalEnd: 1,
+          turnActionOrdinalStart: 4,
+          turnActionOrdinalEnd: 4,
         }),
         event(6, "gain_credit", {
           actor: "corp",
           actionCostClicks: 1,
-          turnActionOrdinalStart: 1,
-          turnActionOrdinalEnd: 1,
+          turnActionOrdinalStart: 5,
+          turnActionOrdinalEnd: 5,
         }),
         event(7, "draw_card", {
           actor: "corp",

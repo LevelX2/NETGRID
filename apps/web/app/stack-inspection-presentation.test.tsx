@@ -311,17 +311,20 @@ it.each(
           const payment = paid
             ? " " + translate("effect.creditsPaidChip", { amount: paid }) + "."
             : "";
-          const summary = `${titles[0]} ${result}${payment}`;
+          const cost = translate("details.installCost", { total: 0 });
+          expect(titles[0]!.endsWith(" " + cost)).toBe(true);
+          const opening = titles[0]!.slice(0, -cost.length - 1);
+          const summary = `${opening} ${result}${payment}`;
           const remaining = { count: inspected - count };
           expect(render(2, detailMode)).toBe(
             summary +
               " " +
-              translate("details.stackInspectionOrderPending", remaining),
+              translate("details.stackInspectionOrderPending", remaining) + " " + cost,
           );
           expect(render(3, detailMode)).toBe(
             summary +
               " " +
-              translate("details.stackInspectionBottomDone", remaining),
+              translate("details.stackInspectionBottomDone", remaining) + " " + cost,
           );
         }
         expect(events).toEqual(originalEvents);
@@ -406,7 +409,13 @@ it.each(
           </IntlProvider>,
         ),
       );
-      expect(html).toContain(item.title);
+      const grouped = formatChronicleEffectItems(
+        event, side, presentations, translate,
+        { omitTurnActorPrefix: true },
+      ).find((entry) => entry.id === item.id)!;
+      expect(grouped.title).toContain(presentations[1236]!.title);
+      expect(grouped.title).toContain(String(inspected));
+      expect(html).toContain(grouped.title);
       for (const id of [591, 602, 227, 381])
         expect(html).not.toContain(presentations[id]!.title);
     }

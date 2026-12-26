@@ -93,13 +93,15 @@ it.each(["de", "en", "fr"] as const)(
               side,
               context,
             ).title;
-            expect(formatChronicleEvent(event, side, context).title).toContain(
-              originalTitle,
-            );
-            // Inline currency words are rendered as icons; retain the paid number.
-            expect(text).toContain(
-              originalTitle.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""),
-            );
+            // The reinstallation and draw choice precede the final payment detail.
+            const cost = t("details.installCost", { total: 0 });
+            const hasCost = originalTitle.endsWith(" " + cost);
+            const action = hasCost ? originalTitle.slice(0, -cost.length - 1) : originalTitle;
+            const combined = formatChronicleEvent(event, side, context).title;
+            expect(combined).toContain(action);
+            if (hasCost) expect(combined.endsWith(" " + cost)).toBe(true);
+            for (const part of hasCost ? [action, cost] : [action])
+              expect(text).toContain(part.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""));
           }
           expect(formatChronicleEvent(event, side, context).title).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,

@@ -1,3 +1,4 @@
+import type { CorpIceStagingReview } from "../../plans/corp-defense-contracts";
 import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import type { InstallationReview } from "../../plans/corp-installation-review";
@@ -79,6 +80,7 @@ export function reviewIceLayer(
     }).preservesMilestone
   )
     return reject("layer_consumes_score_budget");
+  let staging: CorpIceStagingReview | undefined;
   const signal = corpQualitativeIceStagingSignal(
     input,
     candidate,
@@ -86,13 +88,18 @@ export function reviewIceLayer(
     allocation,
     CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
     parent,
-    central ? { requestedLayer: review.action } : undefined,
+    {
+      ...(central ? { requestedLayer: review.action } : {}),
+      observe: (result) => {
+        staging = result;
+      },
+    },
   );
   if (!signal || signal.kind !== "generic" || signal.urgent)
     return reject("no_viable_staging_path");
   review.stage = "route";
   review.reason = "staging_not_admitted";
-  return signal;
+  return { layer: signal, ...(staging ? { staging } : {}) };
 }
 
 // The reference offers one stop per exposed central in the first three
@@ -130,7 +137,7 @@ export function centralCover(context: PlanSchedulerContext, expand: boolean) {
           ?.hasImmediateStop
       )
         return [];
-      const layer = reviewIceLayer(
+      const reviewed = reviewIceLayer(
         context,
         {
           action: a.actionId,
@@ -140,13 +147,13 @@ export function centralCover(context: PlanSchedulerContext, expand: boolean) {
         },
         true,
       );
-      if (!layer) return [];
+      if (!reviewed) return [];
       const cost =
         context.actionCandidates.find((c) => c.actionId === a.actionId)!
           .costProfile.creditCost! +
         (a.payload.postInstallRezQuoteFinalCredits as number);
       return [
-        { defenseId: layer.defenseId, actionId: a.actionId, layer, cost },
+        { defenseId: reviewed.layer.defenseId, actionId: a.actionId, ...reviewed, cost },
       ];
     });
     candidates.sort((a, b) => a.cost - b.cost);

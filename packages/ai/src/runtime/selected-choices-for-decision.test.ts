@@ -21,6 +21,8 @@ import type {
   Side,
 } from "@netgrid/shared";
 import {
+  ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID,
+  formatAccessProgramInstallRoute,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
 } from "@netgrid/shared";
@@ -432,20 +434,19 @@ describe("selectedChoicesForDecision", () => {
 
   it("accepts an Engine-offered installed agenda that occupies a Runner program slot", () => {
     const installedAgendaProgramId = "installed-theorem-proof";
-    const targetAgendaId = "accessed-theorem-proof";
+    const targetAgendaId = "current-access";
     const retainedProgramId = "runner-program";
     const input = inputWithChoice(
       {
+        choiceId: "runner_program_install_memory_7",
         kind: "select_cards",
         source: [
           "runner.program_install_memory",
           "access",
           targetAgendaId,
           "0",
-          encodeURIComponent(`rt.${targetAgendaId}.${targetAgendaId}`),
-          encodeURIComponent(
-            `access.agenda_install_as_runner_program:${targetAgendaId}:2`,
-          ),
+          ACCESSED_AGENDA_PROGRAM_INSTALL_ACTION_ID,
+          encodeURIComponent(formatAccessProgramInstallRoute(targetAgendaId, 2)),
         ].join(":"),
         minSelections: 1,
         maxSelections: 2,
@@ -476,6 +477,12 @@ describe("selectedChoicesForDecision", () => {
           },
           {
             instanceId: installedAgendaProgramId,
+            installedAsRunnerProgram: {
+              memoryCost: 2,
+              scoreAsAgendaAction: true,
+              removeFromGameOnLeavePlay: true,
+              originalType: "agenda",
+            },
             definitionId: 8,
             known: true,
             type: "agenda",
@@ -484,6 +491,28 @@ describe("selectedChoicesForDecision", () => {
         ] as never,
       },
     );
+    input.playerView.timingPoint = "access.resolve_card";
+    Object.assign(input.playerView.own, { memoryUsed: 3, memoryLimit: 4 });
+    input.playerView.run = {
+      runId: 3,
+      successful: true,
+      phase: "access",
+      attackedServerId: "rd",
+      breach: { completed: false, serverId: "rd" },
+      accessedCard: { instanceId: targetAgendaId, known: true, type: "agenda", definitionId: 8 },
+    } as NonNullable<typeof input.playerView.run>;
+    input.eventTail = [{
+      eventId: 7,
+      type: "steal_agenda",
+      stateVersionBefore: 6,
+      stateVersionAfter: 7,
+      publicPayload: {
+        actor: "runner",
+        actionType: "steal_agenda",
+        serverId: "rd",
+        cardDefinitionId: 8,
+      },
+    }];
     const dependencies = {
       ...unusedDependencies(),
       selectedRunnerProgramInstallTrashOptionIds: () => [

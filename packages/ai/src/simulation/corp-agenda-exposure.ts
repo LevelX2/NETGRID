@@ -1,3 +1,4 @@
+import { addExposure } from "../corp/defense/agenda-access-budget";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import type { CorpDecisionObservation } from "../plans/corp-decision-observation";
@@ -211,14 +212,12 @@ export function summarizeAgendaWindows(observation: Observation) {
       }
       for (const metric of ["maximum", "exposure"] as const) {
         const path = access[metric];
-        const sum =
-          path?.steps.reduce(
-            (total, step) =>
-              total +
-              (metric === "maximum" ? step.maximumGain : step.exposureGain),
-            0,
-          ) ?? 0;
-        if (sum !== window[metric])
+        let total = { sum: 0, error: 0 };
+        for (const step of path?.steps ?? []) {
+          const gain = metric === "maximum" ? step.maximumGain : step.exposureGain;
+          total = addExposure(total.sum, total.error, gain);
+        }
+        if (total.sum + total.error !== window[metric])
           throw Error("corp_explanation:agenda_access_path");
       }
       rd ||= access.rd;

@@ -153,10 +153,21 @@ describe.each(["de", "en", "fr"] as const)(
     });
 
     it("shortens detail titles without changing embedded card names", () => {
-      const entry = event("trigger_ability", "runner", {
-        sourceTitle: "Du: Signal",
-        hostedCreditsTaken: 2,
-        hostedCreditsRemaining: 3,
+      const entry = event("activated_card_ability", "runner", {
+        title: "Du: Signal",
+        cardDefinitionId: 421,
+        cardImplementationAbility: "activated",
+        resolvedEffects: [{
+          effectId: 0,
+          kind: "take_hosted_credits",
+          visibility: "public",
+          side: "runner",
+          amount: 2,
+          remainingCounters: 3,
+          sourceDefinitionId: 421,
+          sourceTitle: "Du: Signal",
+          reason: "card_resolver",
+        }],
       });
       const compact = formatChronicleEvent(entry, "runner", {
         translate: t,

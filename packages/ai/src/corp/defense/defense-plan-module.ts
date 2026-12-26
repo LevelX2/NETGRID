@@ -1239,10 +1239,11 @@ function evaluateDefensePortfolio(
   return evaluation;
 }
 
-type DefenseInvestment = {
+export type DefenseInvestment = {
   defenseId: string;
   actionId: string;
   layer?: CorpGenericDefenseSignal;
+  staging?: import("../../plans/corp-defense-contracts").CorpIceStagingReview;
 };
 
 // Enumerate executable investments before the single portfolio instance
@@ -1402,12 +1403,12 @@ export function strategicDefenseInvestments(
     !remoteOnly &&
     !offers.some((x) => x.actionId === review.action)
   ) {
-    const layer = reviewIceLayer(context, review);
-    if (layer)
+    const reviewed = reviewIceLayer(context, review);
+    if (reviewed)
       offers.push({
-        defenseId: layer.defenseId,
+        defenseId: reviewed.layer.defenseId,
         actionId: review.action,
-        layer,
+        ...reviewed,
       });
   }
   if (cover && !remoteOnly) {

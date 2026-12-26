@@ -129,6 +129,15 @@ export function agendaRunStarts(routes: Route[], clicks: number) {
   return groups;
 }
 
+// Neumaier summation keeps the low bits across repeated central accesses.
+// Moving an unchanged agenda from HQ to a remote can reverse the order of
+// the same gains. A rounding difference must not promote the score plan.
+export function addExposure(sum: number, error: number, gain: number) {
+  const next = sum + gain;
+  const lost = sum >= gain ? (sum - next) + gain : (gain - next) + sum;
+  return { sum: next, error: error + lost };
+}
+
 export function boundAgendaAccess(
   attacks: AccessAttack[],
   clicks: number,
@@ -155,11 +164,13 @@ export function boundAgendaAccess(
     slots: number,
     credits: number,
     points: number,
-    conditional: number,
+    sum: number,
+    error: number,
     pools?: ReturnType<CorpAccessPayment>,
     disabled?: ReadonlySet<string>,
   ): boolean {
     if (++visited > 4096) return false;
+    const conditional = sum + error;
     if (sample && path) {
       if (points > maximum) sample.maximum = path.slice();
       if (conditional > exposure) sample.exposure = path.slice();
@@ -230,6 +241,7 @@ export function boundAgendaAccess(
       for (const id of consumed) unavailable.add(id);
       const maximumGain = gain - (previous?.maximum ?? 0);
       const exposureGain = expected - (previous?.exposure ?? 0);
+      const next = addExposure(sum, error, exposureGain);
       if (sample && path) {
         sample.reached.add(access);
         path.push({
@@ -254,7 +266,8 @@ export function boundAgendaAccess(
           lastRunOnly ? 0 : Math.max(0, remaining - (actionsLost ?? 0)),
           paid ? paid.traceEligibleCredits : cashLeft,
           points + maximumGain,
-          conditional + exposureGain,
+          next.sum,
+          next.error,
           paid ?? pools,
           after,
         )
@@ -268,7 +281,7 @@ export function boundAgendaAccess(
     }
     return true;
   }
-  if (!visit(0, clicks, cash, 0, 0))
+  if (!visit(0, clicks, cash, 0, 0, 0))
     return missingRepair ? { reason: "cross_run_breaker_repair" } : undefined;
   return { maximum, exposure };
 }

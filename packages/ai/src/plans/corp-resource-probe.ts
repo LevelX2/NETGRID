@@ -120,7 +120,7 @@ export function supportClaims(signals: readonly CorpDefenseSignal[]) {
 type Route = ReturnType<typeof protectionBudget>;
 type Project = CorpScoreProjectSignal;
 type Funding = ReturnType<typeof fundingClaims>;
-function serviceClaims(signals: readonly CorpDefenseSignal[]) {
+export function serviceClaims(signals: readonly CorpDefenseSignal[]) {
   return signals.map((s) => ({
     id: s.defenseId,
     fort: s.serverId,

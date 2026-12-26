@@ -475,10 +475,9 @@ export function choosePlanFirstLiveAction(
                   ? "opening"
                   : "reuse"
                 : undefined,
-            ).map(({ defenseId, actionId, layer }) => ({
-              variant: withStrategicDefense(base, defenseId, layer),
-              actionId,
-              strategy,
+            ).map((investment) => ({
+              ...withStrategicDefense(base, strategy, investment),
+              actionId: investment.actionId,
               alternativeSite: base !== context,
               scoreVariant: false,
             })),

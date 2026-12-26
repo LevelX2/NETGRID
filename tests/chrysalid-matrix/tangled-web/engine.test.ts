@@ -1,3 +1,4 @@
+import { choose } from "../../maintenance-window/repair-reactive-group/fixture";
 import { expect, it } from "vitest";
 import { getPlayerView } from "../../../packages/engine/src/index";
 import {
@@ -54,6 +55,8 @@ it("resolves distinct NET and core packages from a single run start and keeps ea
       (a) => a.type === "start_run" && a.payload?.serverId === "archives",
     ),
   );
+  expect(s.pendingChoice?.side).toBe("corp");
+  s = choose(s, "marker_tangle");
   expect(s.runner.coreDamage).toBe(1);
   expect(s.runner.heap.length - before.runner.heap.length).toBe(4);
   expect(counter(s)).toBe(1);

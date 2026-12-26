@@ -1046,7 +1046,13 @@ describe("V1.9.15 Run/Access/Multiaccess WIP", () => {
     expect(state.runner.grip.length).toBe(gripBefore - 4);
     expect(cardCounterAmount(state, state.runner.identity, "cerberus")).toBe(2);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
-      sourceDefinitionId: 439,
+      resolvedEffects: [1, 2].map((markerOrdinal) => ({
+        reason: "runner_counter_run_start_damage",
+        sourceDefinitionId: 439,
+        markerOrdinal,
+        amount: 2,
+        cardsTrashed: 2,
+      })),
       cerberusCounterCount: 2,
       damageResolved: true,
       damageType: "net",

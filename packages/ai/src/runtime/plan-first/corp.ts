@@ -1,3 +1,4 @@
+import type { DefenseInvestment } from "../../corp/defense/defense-plan-module";
 import { isChoiceSourceOf } from "@netgrid/shared";
 import { startOverloadAdvanceScoreSignals } from "../../corp/score/start-overload-advance";
 import { corpResourceIntelligenceSignals } from "../../corp/hand-management/resource-intelligence-signals";
@@ -11,6 +12,7 @@ import { currentTurnKey as commitmentTurnKey } from "../../plans/corp-turn-plann
 import { turnKey } from "../runtime-identifiers";
 import {
   observeCorpResources,
+  serviceClaims,
   type CorpResourceObserver,
 } from "../../plans/corp-resource-probe";
 import {
@@ -470,9 +472,9 @@ export function contestedScoreFrame(
 
 export function withStrategicDefense(
   context: PlanSchedulerContext,
-  defenseId: string,
-  layer?: CorpPlanDomain["defenseNeeds"][number],
-): PlanSchedulerContext {
+  strategy: CorpStrategyProbe,
+  { defenseId, actionId, layer, staging }: DefenseInvestment,
+): { variant: PlanSchedulerContext; strategy: CorpStrategyProbe } {
   const domain: CorpPlanDomain = {
     ...(context.domain as CorpPlanDomain),
     strategicDefenseId: defenseId,
@@ -487,7 +489,7 @@ export function withStrategicDefense(
         }
       : {}),
   };
-  return {
+  const variant = {
     ...context,
     domain,
     actionDispositions: collectCorpActionDispositions(
@@ -497,6 +499,27 @@ export function withStrategicDefense(
       CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
     ),
   };
+  if (!layer) return { variant, strategy };
+
+  // The reviewed branch can add a service or replace an existing central
+  // allocation. Keep the incumbent and sibling observations independent.
+  if (!strategy.resources) throw Error("corp_strategy:missing_defense_resources");
+  const observed: CorpStrategyProbe = {
+    ...strategy,
+    resources: {
+      ...strategy.resources,
+      services: serviceClaims(domain.defenseNeeds),
+    },
+    defense: observeIceClaims(context.input, domain.defenseNeeds),
+  };
+  if (staging && strategy.exclusions) {
+    observed.exclusions = strategy.exclusions.map((row) =>
+      row.actionId === actionId && row.reason === "no_install_projection"
+        ? { ...row, staging }
+        : row,
+    );
+  }
+  return { variant, strategy: observed };
 }
 
 function corpTransientPlanSignals(

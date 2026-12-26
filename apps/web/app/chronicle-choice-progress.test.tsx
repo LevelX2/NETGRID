@@ -470,6 +470,11 @@ it.each(scenarios)(
             const projected = plan.eventOverridesById[event.eventId] ?? event;
             const context = {
               ...contexts[event.eventId],
+              runGroupServerId:
+                projected.publicPayload.actionType === "start_run" &&
+                typeof projected.publicPayload.serverId === "string"
+                  ? projected.publicPayload.serverId
+                  : null,
               translate,
               omitTurnActorPrefix: true,
             };

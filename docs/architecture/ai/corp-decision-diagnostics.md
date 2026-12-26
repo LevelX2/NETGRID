@@ -152,6 +152,11 @@ Prüfschritt erhalten. Im frühen Vorschlag bedeutet `uncertified`, dass
 die Quelle den Grund geliefert hat. Ohne diesen Beleg bleibt der Befund
 `unresolved`. Fehlt bei einer bekannten Zugriffschance von null die
 zusätzliche Schutzwirkung, bleibt eine Vorbereitung möglich.
+Prüft die Verteidigung eine weitere ICE-Schicht, übernimmt nur diese
+Variante den neu geprüften Auftrag und dessen Kosten. Die Rangfolge,
+der Einbauort und die zugehörigen Angebote beziehen sich auf dieselbe
+Variante. Andere Varianten behalten ihre eigenen Aufträge.
+
 Die allgemeine Prüfung und ein konkreter Wertungsschutz können auch
 verschiedene Ziele für denselben Ort haben.
 

@@ -1,3 +1,4 @@
+import { compareCorpAgendaInstallWindow } from "../score/score-agenda-window-comparison";
 import { afterEach, expect, it } from "vitest";
 import { applyAction } from "@netgrid/engine";
 import { CARD_DEFINITIONS } from "../../../../engine/src/card-definitions";
@@ -79,6 +80,21 @@ it.each([false, true])(
       expect(decision.actionId).not.toBe(action.actionId);
       return;
     }
+    // The last click cannot both draw and install ICE. Moving the sole
+    // two-point agenda out of HQ leaves the same exposure, including R&D.
+    const install = input.legalActions.find(
+      (a) => a.type === "install_card" && a.source === f.state.corp.hq[0] &&
+        a.payload?.serverId === "r1",
+    )!;
+    expect(install).toBeDefined();
+    const risk = compareCorpAgendaInstallWindow(input, install, 3);
+    expect(risk).toMatchObject({
+      knowledge: "known",
+      disposition: "comparable_contested_window",
+      before: { maximumAccessiblePoints: 6, conditionalPointExposure: 2.3 },
+      after: { maximumAccessiblePoints: 6, conditionalPointExposure: 2.3 },
+    });
+    expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
     expect(need).toMatchObject({
       kind: "restore_hq_access_safeguard",
       requiredUses: 0,

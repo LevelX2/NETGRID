@@ -511,6 +511,17 @@ auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
 Gesamtexposition, die Wertungsreserve am letzten Klick und die Bedingungen
 für einen Wechsel bleiben bestehen.
 
+#### Vergleich der Punktexposition
+
+Für wiederholte Zugriffe addieren Bewertung und Diagnose die einzelnen
+Punktbeiträge mit kompensierter Summation nach Neumaier. So bleibt der
+Vergleich zwischen HQ und einem ungeschützten Fort bei gleicher Exposition
+stabil. Im [Aktentresor-Fall](../../../packages/ai/src/corp/hand-management/records-vault-repair.native.test.ts)
+ergeben zwei Punkte und drei F&E-Zugriffe zu je 0,1 Punkten in beiden
+Reihenfolgen 2,3 Punkte. Die ICE-Suche erbt daraus keinen Vorrang vor
+der sofort verfügbaren Reparatur. Eine tatsächliche Senkung der
+Punktexposition bleibt entscheidungswirksam.
+
 #### Einbau am letzten Klick
 
 Nur mit dem zusätzlichen Schalter `contestedInstall: true` darf der
