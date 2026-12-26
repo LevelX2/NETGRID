@@ -13,6 +13,7 @@ import { buildDeckStrategyProfile } from "./deck-doctrine-strategy";
 import {
   analyzeFirstBlood,
   deriveFirstBloodPaths,
+  selectionChance,
   type FirstBloodRules,
 } from "./first-blood";
 
@@ -61,6 +62,159 @@ function variant(id: "R2-7" | "R2-6" | "R2-1" | "R2-0" | "K2a" | "K2b") {
   deck.cards = deck.cards.filter((c) => c.quantity > 0);
   return deck;
 }
+
+function runnerUses(deck: EditableDeck) {
+  const result = deriveFirstBloodPaths(ready(deck));
+  if (result.side !== "runner") throw Error("runner expected");
+  return result.directives;
+}
+
+describe("First Blood – phase directives without a playing AI", () => {
+  it("separates setup, support targets, activation and the cost of delayed damage", () => {
+    const uses = runnerUses(standard("R2"));
+    const find = (purpose: string) => uses.find((d) => d.purpose === purpose);
+    expect(find("reserve_extra_actions")).toMatchObject({
+      cardId: 383,
+      use: "install",
+      phases: { setup: "prioritize" },
+    });
+    expect(find("bridge_action_gap")).toMatchObject({
+      cardId: 383,
+      use: "activate",
+      phases: { setup: "hold", preparation: "hold", finish: "prioritize" },
+      effect: {
+        actions: 1,
+        endOfTurnDamage: 1,
+        preventable: false,
+        limit: "once_per_turn_per_source",
+      },
+    });
+    expect(find("extend_hand_limit")).toMatchObject({
+      cardId: 345,
+      effect: { increase: 3 },
+      conditions: expect.arrayContaining(["not_damage_prevention"]),
+    });
+    expect(find("fund_sequence")).toMatchObject({
+      cardId: 380,
+      effect: { gain: 12, lossPerTurn: 1, payOnExitOrLose: 10 },
+    });
+    expect(find("find_missing_component")).toMatchObject({
+      cardId: 311,
+      targetIds: [166, 345, 380, 381, 383],
+    });
+    expect(find("take_needed_components")).toMatchObject({
+      cardId: 381,
+      targetIds: [166, 311, 380, 383],
+    });
+    expect(find("concentrate_remaining_hits")).toMatchObject({
+      hitIds: [166],
+      nonHitIds: [311, 380, 381, 383],
+      phases: { finish: "hold" },
+    });
+    expect(find("replenish_damage_buffer")).toMatchObject({
+      eligibleIds: [166, 311, 380, 381, 383],
+      phases: { setup: "hold", finish: "prioritize" },
+    });
+  });
+  it("accounts for the observed four-hit finish without requiring its exact order", () => {
+    const uses = runnerUses(standard("R2"));
+    const hit = uses.find((d) => d.purpose === "credit_publicity");
+    const selection = uses.find((d) => d.purpose === "replenish_damage_buffer");
+    const extra = uses.find((d) => d.purpose === "bridge_action_gap");
+    const loan = uses.find((d) => d.purpose === "fund_sequence");
+    const need = hit?.requirements?.find((row) => row.plays === 4);
+    if (!need || !selection || !extra || !loan || need.credits === null)
+      throw Error("missing inputs");
+    expect(need).toEqual({
+      plays: 4,
+      credits: 20,
+      cardsToSurvive: 12,
+      cardsIfFinalCreditWinsDespiteFlatline: 10,
+      handLimitLossWithoutPrevention: 8,
+    });
+    // Aggregate observations only. No private state, deck order or match key.
+    const taken = [4, 2, 3, 4].reduce((n, count) => n + count, 0);
+    expect(1 + taken - 1 - need.cardsToSurvive).toBe(1);
+    expect(
+      27 +
+        loan.effect.gain -
+        taken * selection.effect.creditsPerCard -
+        need.credits,
+    ).toBe(6);
+    expect(need.plays + 4 * selection.effect.actions + 1).toBe(
+      4 + 5 * extra.effect.actions,
+    );
+    expect(hit?.requirements?.[0]?.cardsIfFinalCreditWinsDespiteFlatline).toBe(
+      1,
+    );
+    expect(hit?.requirements?.[0]?.cardsToSurvive).toBe(3);
+  });
+  it("estimates selection only from remaining counts, not a known order", () => {
+    for (const hits of [9, 10]) {
+      expect(selectionChance(23, hits, 4)).toBeGreaterThan(
+        selectionChance(39, hits, 4)!,
+      );
+    }
+    expect(selectionChance(23, 9, 4)).toBeCloseTo(0.887, 4);
+    expect(selectionChance(23, 10, 4)).toBeCloseTo(0.9193, 4);
+    expect(selectionChance(3, 2, 4)).toBeNull();
+  });
+  it("follows a different hand-limit card and drops selection that cannot reach a single card", () => {
+    const deck = standard("R2");
+    deck.deckId = "edited";
+    deck.cards.find((c) => c.cardId === 345)!.cardId = 346;
+    deck.cards.find((c) => c.cardId === 381)!.cardId = 363;
+    const uses = runnerUses(deck);
+    expect(
+      uses.find((d) => d.purpose === "find_missing_component"),
+    ).toMatchObject({
+      targetIds: [166, 346, 380, 383],
+    });
+    expect(uses.find((d) => d.purpose === "extend_hand_limit")).toMatchObject({
+      cardId: 346,
+      effect: { increase: 2 },
+    });
+    expect(
+      uses.some(
+        (d) => d.cardId === 363 || d.cardId === 345 || d.cardId === 381,
+      ),
+    ).toBe(false);
+  });
+  it("keeps a shortage visible and does not apply the whole plan to incidental hits", () => {
+    expect(
+      runnerUses(variant("R2-6")).find((d) => d.purpose === "credit_publicity"),
+    ).toMatchObject({ missingFromSinglePass: 1 });
+    for (const deck of [variant("R2-1"), variant("R2-0"), standard("R3")])
+      expect(runnerUses(deck)).toEqual([]);
+  });
+  it("requires a matching damage use, preserves external tags and charges a dual trigger once", () => {
+    const uses = (deck: EditableDeck) =>
+      deriveFirstBloodPaths(ready(deck, { ...rules, format: "unlimited" }))
+        .directives;
+    const base = uses(standard("K2"));
+    expect(base.filter((d) => d.cardId === 557)).toMatchObject([
+      {
+        use: "on_access",
+        createsTagWindow: true,
+        source: { trigger: { cost: { amount: 4 } } },
+      },
+    ]);
+    expect(base.find((d) => d.cardId === 496)).toMatchObject({
+      purpose: "create_tag_window",
+      source: { needsSuccessfulTrace: true },
+      payoffIds: [513, 514],
+    });
+    expect(uses(variant("K2a")).find((d) => d.cardId === 514)).toMatchObject({
+      purpose: "convert_existing_tag",
+      phases: { setup: "hold", finish: "prioritize" },
+    });
+    const noPayoff = uses(variant("K2b"));
+    expect(noPayoff.every((d) => d.use === "on_access")).toBe(true);
+    expect(noPayoff.find((d) => d.cardId === 557)).toMatchObject({
+      createsTagWindow: false,
+    });
+  });
+});
 
 describe("First Blood – partial paths from effects, without a guide", () => {
   it.each([

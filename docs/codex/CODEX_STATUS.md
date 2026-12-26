@@ -52,8 +52,9 @@ stehen bereit. [FB-02](../architecture/deck-library/projekt-first-blood.md#erste
 ist abgeschlossen. Für 139 Standarddecks sind die Kartenfakten vorberechnet.
 Der Editor nutzt dieselbe Auswertung für Konto-, Gast- und Importlisten.
 [FB-03](../architecture/deck-library/projekt-first-blood.md#erste-muster-in-fb-03)
-hat mit direkter Publicity, Tag-Verwertung und Zugriffsschaden begonnen.
-Die Gewichtung der Wege und weitere Kartenrollen sind offen.
+liefert [phasenabhängige Kartendirektiven](../architecture/deck-library/first-blood-phasendirektiven.md)
+für direkte Publicity, Tag-Verwertung und Zugriffsschaden.
+Die Gewichtung konkurrierender Wege und weitere Kartenrollen sind offen.
 Hinweise auf belegte KI-Lücken folgen später. Die spielende KI bleibt unverändert.
 
 ## Deckleistung

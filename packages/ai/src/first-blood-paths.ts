@@ -1,4 +1,4 @@
-import type { FirstBloodProfile } from "./first-blood";
+import type { FirstBloodProfile } from "./first-blood-facts";
 
 // The same input works for catalogue entries and on-demand profiles.
 // No deck ID, guide, match state or AI capability is part of this judgement.
@@ -9,41 +9,54 @@ function copies(cards: readonly { quantity: number }[]) {
   return cards.reduce((sum, c) => sum + c.quantity, 0);
 }
 
-// A sample from the unmodified deck, without replacement, search or redraw.
-// Below five cards there is no such sample, even in the editor.
+// A sample without replacement. Pass the known remaining counts after
+// removing selected cards, never a hidden order or an opponent's stack.
+function miss(size: number, count: number, draws: number) {
+  let p = 1;
+  for (let i = 0; i < draws; i++)
+    p *= Math.max(0, size - count - i) / (size - i);
+  return p;
+}
+export function selectionChance(size: number, targets: number, draws: number) {
+  if (
+    size < draws ||
+    targets > size ||
+    targets < 0 ||
+    draws < 0 ||
+    ![size, targets, draws].every(Number.isSafeInteger)
+  )
+    return null;
+  return 1 - miss(size, targets, draws);
+}
 function openingFive(size: number, a: number, b?: number) {
   if (size < 5) return null;
-  function miss(count: number) {
-    let p = 1;
-    for (let i = 0; i < 5; i++) p *= Math.max(0, size - count - i) / (size - i);
-    return p;
-  }
-  if (b === undefined) return 1 - miss(a);
+  if (b === undefined) return selectionChance(size, a, 5);
   if (!a || !b) return 0;
   // Inclusion-exclusion for two disjoint sets of cards.
-  return 1 - miss(a) - miss(b) + miss(a + b);
+  return 1 - miss(size, a, 5) - miss(size, b, 5) + miss(size, a + b, 5);
 }
 
-function publicity(facts: Facts) {
+export function publicity(facts: Facts) {
   const direct = facts.directPublicity;
   if (!direct || direct.printedPoints === 0) return null;
   const { printedPoints, threshold } = direct;
   const sources = facts.cards.flatMap((card) => {
     if (card.side !== "runner" || !card.directPublicity.length) return [];
     const points = card.directPublicity.reduce((n, e) => n + e.points, 0);
+    if (points <= 0) return [];
     const plays = Math.ceil(threshold / points);
+    const creditsPerPlay =
+      card.playCost?.kind === "fixed" ? card.playCost.credits : null;
     return [
       {
         cardId: card.cardId,
         quantity: card.quantity,
+        creditsPerPlay,
         effects: card.directPublicity,
         // Budget if using only this source, even if a copy is missing.
         fromZero: {
           plays,
-          credits:
-            card.playCost?.kind === "fixed"
-              ? plays * card.playCost.credits
-              : null,
+          credits: creditsPerPlay === null ? null : plays * creditsPerPlay,
         },
       },
     ];
@@ -82,7 +95,7 @@ function accessRoles(card: Extract<Card, { side: "corp" }>) {
   });
 }
 
-function flatline(facts: Facts) {
+export function flatline(facts: Facts) {
   const cards = facts.cards.filter((c) => c.side === "corp");
   const access = cards.flatMap(accessRoles);
   const operations = cards.flatMap((c) =>
@@ -143,14 +156,5 @@ function flatline(facts: Facts) {
   } as const;
 }
 
-/** Partial explanations, never a promise of victory or a play recommendation. */
-export function deriveFirstBloodPaths(facts: Facts) {
-  const revision = "fb03-paths-v1";
-  return facts.side === "runner"
-    ? ({
-        revision,
-        side: facts.side,
-        directPublicity: publicity(facts),
-      } as const)
-    : ({ revision, side: facts.side, ...flatline(facts) } as const);
-}
+export type PublicityPath = ReturnType<typeof publicity>;
+export type FlatlinePaths = ReturnType<typeof flatline>;

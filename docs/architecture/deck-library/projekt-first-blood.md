@@ -56,8 +56,9 @@ entscheidet weiterhin die jeweilige KI.
 beide Planreviews, die Zuordnung aller 24 Ziele und die Referenzfälle
 liegen vor. **[FB-02 ist abgeschlossen](#erster-auswertungsschritt).**
 Standarddecks und eigene Listen nutzen dieselbe Auswertung der Kartenfakten.
-**[FB-03 läuft](#erste-muster-in-fb-03).** Die ersten Muster prüfen direkte
-Publicity, Tag-Verwertung und Zugriffsschaden.
+**[FB-03 läuft](#erste-muster-in-fb-03).** Die ersten Muster für direkte
+Publicity, Tag-Verwertung und Zugriffsschaden liefern
+[phasenabhängige Kartendirektiven](first-blood-phasendirektiven.md).
 Ein Release ist nicht festgelegt.
 
 **Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
@@ -455,8 +456,8 @@ bis FB-05. Ein ermittelter Kartenwert allein belegt keine KI-Fähigkeit.
 
 ### Erste Muster in FB-03
 
-[Die erste Ableitung](../../../packages/ai/src/first-blood-paths.ts)
-mit Revision `fb03-paths-v1` liest die Fakten aus FB-02. Sie ist separat
+[Die Ableitung](../../../packages/ai/src/first-blood.ts)
+mit Revision `fb03-paths-v2` liest die Fakten aus FB-02. Sie ist separat
 aufrufbar und bekommt weder Decknamen noch Anleitung oder KI-Profil.
 Die [Gegenproben](../../../packages/ai/src/first-blood.test.ts) prüfen
 auch umbenannte und importierte Listen. Der Editor und die spielende KI
@@ -487,6 +488,14 @@ direkten Beitrag. Unter 74 Korp-Listen verbinden neun eine erkannte
 Tag-Quelle mit einer Verwertung. 21 enthalten Zugriffsschaden. Diese
 Gruppen können sich überschneiden. Die Zahlen beschreiben die gefundenen
 Muster und erlauben keine Aussage über die Trefferquote oder die KI.
+
+**Direktiven je Verwendung.** Die [Auswertung der Fixer-Partie](first-blood-phasendirektiven.md)
+trennt Aufbau, Vorbereitung und Abschluss. Sie begründet, wann zusätzliche
+Handkarten einen Schadenspuffer bilden, warum eine installierte Karte mit
+der Aktivierung warten kann und welche Kosten zum Abschluss gehören.
+Für die Korp gelten dieselben Phasen und Prioritäten. Eine Direktive
+beschreibt einen möglichen Nutzen unter Bedingungen. Die spielende KI
+liest sie weiterhin nicht.
 
 **Noch offen.** In K4 richtet sich die Tag-Zahl von
 [Manhunt](../../../packages/cards/src/specs/proteus/onr_proteus_050_manhunt.card-spec.ts)
