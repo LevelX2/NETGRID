@@ -9,6 +9,7 @@ import {
   applyChoice,
   applyChoices,
   installRunnerHardwareForTest,
+  moveRunnerCardToGrip,
   installRunnerProgramForTest,
   putCorpIceCopyOnServer,
   putCorpRootInRemote,
@@ -181,4 +182,18 @@ describe("cards leaving play", () => {
     expect(state.cardInstances[agenda]!.advancementCounters).toBe(0);
     assertCorpDiscardReplay(start, state);
   });
+});
+
+it("LION-23 removes a sold agenda program from the game without paying for a trash", () => {
+  const start = runnerTurn(THEOREM_PROOF, [312]);
+  const agenda = putCorpRootInRemote(start, THEOREM_PROOF);
+  const event = moveRunnerCardToGrip(start, 312);
+  const installed = apply(accessRemoteAgenda(start), "runner", (a) => a.type === "steal_agenda");
+  const open = apply(installed, "runner", (a) => a.type === "play_event" && a.source === event);
+  const end = applyChoice(open, "runner", "card_" + agenda);
+  expect(end.specialZones?.removedFromGame).toContain(agenda);
+  expect(end.runner.heap).not.toContain(agenda);
+  expect(end.runner.memoryUsed).toBe(start.runner.memoryUsed);
+  expect(end.runner.credits).toBe(open.runner.credits);
+  assertCorpDiscardReplay(start, end);
 });

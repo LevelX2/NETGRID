@@ -1,4 +1,9 @@
 import {
+  createRunnerInstalledTrashImminentEvent,
+  openEventModificationWindow,
+  resolveRunnerInstalledTrashImminentEvent,
+} from "../damage/damage-core";
+import {
   bindChoiceSource,
   isChoiceSourceOf,
   readChoiceBindings,
@@ -86,6 +91,17 @@ export function createHiddenZoneNonSearchRuntime(
       zones: {
         discardCorpHqCard: (cardId) => discardHandCard(state, "corp", cardId),
         removeFromAllZones: (cardId) => deps.removeFromAllZones(state, cardId),
+        sellInstallations: (ids, gainPerTrashed, hiddenZoneAction) => {
+          const event = createRunnerInstalledTrashImminentEvent(
+            state, ids, "runner_installation_sale", "ordered_batch",
+          );
+          event.controller = "runner";
+          event.payload.gainPerTrashed = gainPerTrashed;
+          event.payload.hiddenZoneAction = hiddenZoneAction;
+          if (ids.length && openEventModificationWindow(state, event, legalAction))
+            return;
+          resolveRunnerInstalledTrashImminentEvent(state, event, legalAction, []);
+        },
         trashRunnerInstalledCardToHeap: (cardId) =>
           deps.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
       },

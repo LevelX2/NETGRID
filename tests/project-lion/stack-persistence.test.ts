@@ -1,3 +1,4 @@
+import { loanSetup } from "./loan-fixture";
 import { compareMove } from "./players";
 import { departure } from "./departure-fixture";
 import { paidReturnFixture } from "./paid-return-fixture";
@@ -1102,3 +1103,20 @@ it("LION-21 restores the pharmacy across both Anika replacements in SQLite", asy
   expect(end.corp.credits).toBe(cash + 3);
   finishedTax(end);
 }, 30000);
+
+it.each([278, 223])(
+  "LION-23 reopens the loan sale before and after payment (%i)",
+  async (def) => {
+    const { s, loan, event } = loanSetup(def);
+    const game = await sqliteGame(s);
+    await game.play("runner", { type: "play_event", source: event });
+    const open = await game.reopen();
+    const id = open.pendingChoice!.options.find((o) => o.value === loan)!.id;
+    await game.play("runner", { type: "resolve_choice" }, id);
+    const end = await game.reopen();
+    expect(end.runner.credits).toBe(def === 278 ? 7 : 3);
+    expect(end.winner).toBe(def === 278 ? "corp" : null);
+    expect(end.runner.heap).toContain(loan);
+  },
+  30000,
+);

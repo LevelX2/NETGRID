@@ -206,6 +206,9 @@ function makeHost(
         state.corp.hq = state.corp.hq.filter((id) => id !== cardId);
         state.corp.archives = state.corp.archives.filter((id) => id !== cardId);
       },
+      sellInstallations: () => {
+        throw Error("Unexpected sale in invalid-choice fixture");
+      },
       trashRunnerInstalledCardToHeap: (cardId) => {
         state.runner.rig.resources = state.runner.rig.resources.filter(
           (id) => id !== cardId,

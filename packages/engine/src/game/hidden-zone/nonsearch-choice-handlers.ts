@@ -8,7 +8,6 @@ import {
   choiceResolverFor,
   type ChoiceResolverTable,
 } from "../choices/choice-resolver-table";
-import { runnerHardwareTrashReplacement } from "../install/runner-hardware-trash-replacement";
 import { trashRunnerGripCardToHeap } from "../state/zone-mutation";
 import {
   CORP_ORDERED_HQ_ON_RD,
@@ -72,6 +71,11 @@ export type HiddenZoneNonSearchChoiceHandlerHost = {
   zones: {
     removeFromAllZones: (cardId: CardInstanceId) => void;
     discardCorpHqCard: (cardId: CardInstanceId) => void;
+    sellInstallations: (
+      ids: CardInstanceId[],
+      gainPerTrashed: number,
+      hiddenZoneAction: string,
+    ) => void;
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
   };
   servers: {
@@ -892,31 +896,13 @@ function resolveRunnerInstalledTrashForCreditsChoice(
     selectedIds.some((cardId) => !installed.includes(cardId))
   )
     throw new Error("Die Installed-Auswahl enthaelt ungueltige Karten.");
-  for (const cardId of selectedIds) moveRunnerInstalledCardToHeap(host, cardId);
-  const actuallyTrashed = selectedIds.filter(
-    (id) => !host.state.runner.grip.includes(id),
-  );
-  const gainedCredits = actuallyTrashed.length * parameters.gainPerTrashed;
-  if (gainedCredits > 0) host.callbacks.gainRunnerCredits(gainedCredits);
   delete host.state.pendingChoice;
-  const payload = {
-    hiddenZoneBarrier: true,
-    hiddenZoneAction: parameters.hiddenZoneAction,
-    trashedCount: actuallyTrashed.length,
-    gainedCredits,
-    runnerCreditsAfter: host.state.runner.credits,
-  };
-  host.legalAction.payload = {
-    ...(host.legalAction.payload ?? {}),
-    ...payload,
-  };
-  return {
-    handled: true,
-    stateChanged: true,
-    trashedCardIds: actuallyTrashed,
-    gainedCredits,
-    resolvedPayload: payload,
-  };
+  host.zones.sellInstallations(
+    selectedIds,
+    parameters.gainPerTrashed,
+    parameters.hiddenZoneAction,
+  );
+  return { handled: true, stateChanged: true };
 }
 
 function resolveInstalledResourceTrashForCreditsChoice(
@@ -1282,23 +1268,6 @@ function moveRunnerGripCardToHeap(
   trashRunnerGripCardToHeap(host.state, cardId, (id) =>
     host.zones.removeFromAllZones(id),
   );
-}
-
-function moveRunnerInstalledCardToHeap(
-  host: HiddenZoneNonSearchChoiceHandlerHost,
-  cardId: CardInstanceId,
-): void {
-  if (runnerHardwareTrashReplacement(host.state, cardId)) {
-    host.zones.trashRunnerInstalledCardToHeap(cardId);
-    return;
-  }
-  host.zones.removeFromAllZones(cardId);
-  host.state.runner.heap.push(cardId);
-  host.state.cardInstances[cardId] = {
-    ...host.cards.mustInstance(cardId),
-    faceup: true,
-    zone: { side: "runner", zone: "heap" },
-  };
 }
 
 function runnerInstalledCardIds(

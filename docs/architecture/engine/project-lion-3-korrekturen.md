@@ -1,6 +1,6 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Geplant, Umsetzung noch nicht begonnen**
+**Planfassung 1 · Bis LION-23 abgenommen**
 
 ## Auftrag und Reihenfolge
 
@@ -14,7 +14,7 @@ Stapeltiefe, keine neue KI-Strategie, keine Datenmigration oder neue Karte.
 
 | Paket | Ziel | Voraussetzung | Aufwand geschätzt | Stand |
 | --- | --- | --- | --- | --- |
-| [LION-23](#lion-23) | Fällige Niederlage und Rückzahlung bei 312 und 380 | Sofort eigenständig prüfbar | Klein bis mittel | Geplant |
+| [LION-23](#lion-23) | Fällige Niederlage und Rückzahlung bei 312 und 380 | Sofort eigenständig prüfbar | Klein bis mittel | Abgenommen |
 | [LION-24](#lion-24) | Reihenfolge, Erlös und Schadensbelege bei Abgängen | Verkauf aus 23 als Kontrollfall | Mittel | Geplant |
 | [LION-25](#lion-25) | Ladewege und tatsächlichen Fortschritt der Abgangsfolge absichern | Reihenfolge aus 24 | Mittel, abhängig vom verfügbaren Nachweis | Geplant |
 | [LION-26](#lion-26) | Falsche Zug- und Phasenrückkehr verhindern | Prüfmethode aus 25, fachlich unabhängig von 24 | Klein bis mittel | Geplant |
@@ -203,6 +203,27 @@ Eine reine Änderung des Messprogramms schließt keinen Produktfehler.
 - Dokumentierte Grenzen und Entscheidungen in den betroffenen Verträgen
   nachführen. Ergebnis unabhängig von der späteren lokalen Integration
   abnehmen.
+
+### Abnahme LION-23
+
+Ausgangsstand nach Fast-forward von `5d68c8e949` auf `0899dcc1f1`.
+Beide neuen Kreditproben schlugen zuerst mit ausbleibendem Sieg bzw.
+13 statt 3 Credits fehl. Jetzt endet die Partie mit sieben Credits für
+den Runner und Korp-Sieg (`fnv1a:6d15ce27`). Bei zehn Credits läuft sie
+mit drei weiter (`fnv1a:3bac5ab2`). Die Zugendkontrollen bleiben gleich.
+
+Die Verkaufswahl übergibt die gesamte legale Auswahl dem gemeinsamen
+Trash-Vorgang des Runners. Nach Schutz und Abgangspflichten zählen nur
+tatsächlich in den Heap getrashte Ziele. Bei Spielende entfällt der Erlös.
+Die unabhängige Review beanstandete zuerst das als Programm installierte
+Theorem Proof, fehlenden Schutz durch Joan of Arc und die Magpie-Reserve.
+Alle drei Pfade wurden korrigiert, getestet und unabhängig nachgeprüft.
+
+20 ausgewählte Engine-Fälle, sieben Root-Fälle zu Verkauf, Wiederöffnung
+und D2 sowie zwei Webfälle bestanden. Dazu gehören die Spielerangebote
+bei Kreditverkauf, beide Verkaufsreihenfolgen, Hardware-Ersatz, beide
+Schutzarten und die gerenderte Zahlung bzw. Niederlage in drei Sprachen
+aus beiden Sichten. Zehn Dateien typgeprüft. D1 und D2 blieben hashgleich.
 
 ## Startprompt für einen neuen Chat
 

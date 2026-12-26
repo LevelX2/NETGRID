@@ -1,3 +1,4 @@
+import { loanSetup, sellCards } from "../../../../tests/project-lion/loan-fixture";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -417,3 +418,60 @@ it("rejects a partial payment falsely reporting a settled obligation (controlled
     formatChronicleEffectItems(event, "corp", { 380: { title: source } }),
   ).toThrow("chronicle_leave_play_payment_invalid");
 });
+
+it.each([278, 223])(
+  "LION-23 renders the sale and the payment outcome after %i",
+  (def) => {
+    const { s, loan, event } = loanSetup(def);
+    const open = apply(
+      s,
+      "runner",
+      (a) => a.type === "play_event" && a.source === event,
+    );
+    const end = sellCards(open, [loan]);
+    const lost = def === 278;
+    for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(end, side).publicEvents;
+      for (const locale of ["de", "en", "fr"] as const) {
+        const t = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError(e) {
+            throw e;
+          },
+        });
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={events.slice(-2)}
+              turnContextEvents={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={{
+                380: { title: source },
+                312: { title: "misc.for-sale" },
+              }}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage="en"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        const text = accessibleCreditText(html);
+        const outcome = t(
+          lost ? "details.leavePlayLost" : "details.leavePlayPaid",
+          { subject: t("actor.you"), source, amount: 10, paid: lost ? 0 : 10 },
+        ).replace(/^.*?:\s*/u, "");
+        expect(text.split(outcome)).toHaveLength(2);
+        expect(text).toContain("misc.for-sale");
+        expect(text).not.toContain(loan);
+      }
+    }
+  },
+);
