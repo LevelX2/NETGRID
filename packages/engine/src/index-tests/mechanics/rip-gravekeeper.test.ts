@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../game/state/public-installation";
 import { expect, it } from "vitest";
 import { getPlayerView, hashState, replayEvents } from "../../index";
 import {
@@ -42,7 +43,12 @@ it.each([false, true])(
           expect.objectContaining({
             sourceDefinitionId: gravekeeper,
             counterMutation: expect.objectContaining({
-              scope: expect.objectContaining({ cardInstanceId: target }),
+              scope: expect.objectContaining({
+                kind: "public_card",
+                side: "runner",
+                cardInstanceId:
+                  side === "runner" ? target : publicInstallationOf(next, target),
+              }),
             }),
             addedCounterAmount: 3,
             counterType: "rip",
