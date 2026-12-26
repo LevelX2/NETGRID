@@ -1,4 +1,5 @@
 import {
+  addCorpCardToHqForTest,
   addRezzedCorpIceForTest,
   addRezzedCorpRootForTest,
 } from "../../../engine/src/test-fixtures/index-test-helpers";
@@ -6,7 +7,7 @@ import { corpMissingConcreteDefenseDrawNeed } from "./corp-economy/corp-defensiv
 import { corpContext } from "./plan-first/corp";
 import { domain } from "../plans/corp-core-module-support";
 import { economyModule } from "../corp/economy/economy-plan-module";
-import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import { apply as applyWithChoice, assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import {
@@ -873,6 +874,60 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     expect(getLegalActions(next, "corp").filter((a) => a.type === "rez_ice")).toHaveLength(options);
     expect(routes).toHaveLength(options === 1 ? 1 : 0);
     expect(single).toBe(options === 1);
+    assertReplay(state, next);
+  });
+
+  it.each([
+    { ice: 98, credits: 0, reserve: 657, bits: 3 },
+    { ice: 91, credits: 1, reserve: 657, bits: 1 },
+    { ice: 91, credits: 1, reserve: 656, bits: 1 },
+  ])("keeps a hosted payment separate from an exact payout for ICE $ice and source $reserve", ({
+    ice, credits, reserve, bits,
+  }) => {
+    const state = preparedOriginalTerminalReserve(credits, 2, ice);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = 2;
+    const source = reserve === 657
+      ? addRezzedCorpRootForTest(state, reserve, "r2", "rack")
+      : addCorpCardToHqForTest(state, reserve, "agenda");
+    if (reserve === 656) {
+      expect(scoreCorpAgendaForTest(state, reserve)).toBe(source);
+      state.cardInstances[source]!.scoredAtStateVersion = state.stateVersion;
+    }
+    state.cardInstances[source]!.counters = { bit: bits };
+    const deck = { ...ORIGINAL_DECK, cards: [...ORIGINAL_DECK.cards, { id: reserve, quantity: 1 }] };
+    let next = startRdRunAfterTwoGains(state);
+    const payout = getLegalActions(next, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!;
+    const target = next.run!.approachedIceId!;
+    const before = hashState(next);
+    expect(quoteCorpRestrictedCreditRoute(next, {
+      matchId: next.matchId, side: "corp", stateVersion: next.stateVersion,
+      timingPoint: next.timingPoint, payoutActionId: payout.actionId,
+      consumer: { actionType: "rez_ice", sourceCardInstanceId: target, serverId: "rd" },
+    })).toEqual({ status: "unavailable", reason: "consumer_invocation_not_exact" });
+    expect(decisionInput(next, deck).corpRestrictedCreditRouteQuotes ?? []).toEqual([]);
+    expect(hashState(next)).toBe(before);
+    next = apply(next, payout);
+    const options = getLegalActions(next, "corp").filter((a) => a.type === "rez_ice");
+    expect(options).toHaveLength(1);
+    expect(options[0]!.corpIceRezPaymentQuote?.sources).toMatchObject([
+      { sourceCardInstanceId: source, available: bits },
+    ]);
+    next = apply(next, options[0]!);
+    if (reserve === 657) {
+      expect(next.pendingChoice?.source).toBe("corp.ice_rez_payment");
+      next = applyWithChoice(next, getLegalActions(next, "corp").find(
+        (a) => a.type === "resolve_choice",
+      )!, {
+        choiceId: next.pendingChoice!.choiceId,
+        selectedOptionIds: [`ice_rez_credit:${source}`],
+        selectedOptionAmounts: [bits],
+      });
+    }
+    expect(next.cardInstances[target]!.rezzed).toBe(true);
+    expect(next.corp.credits).toBe(ice === 98 ? 0 : 1);
     assertReplay(state, next);
   });
 

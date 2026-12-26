@@ -23,7 +23,8 @@ anderen Weg, den ausgewählten Auftrag und den bestätigten Einbau.
 Verteidigung ändert einzelne gezielt nachgestellte Züge. Auf `c266d1644f`
 blieben bei der Wiederholung der acht Ausführungen alle Befehle und
 196 vollständige Diagnosefenster gegenüber `b501428abc` gleich.
-Die gemischte Zahlung mit einer dritten Quelle ist unter A8 offen.
+Die KI-Auskunft behandelt einen weiteren Zahlungsanteil nun als
+ungebunden. Die Planung einer gemischten Zahlung bleibt unter A8 offen.
 
 Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
 ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
@@ -397,11 +398,13 @@ späteren Auszahlungen zu je drei bleiben sieben für eine Aktivierung.
   Zahlweise kann auch bei festem ICE-Preis auftreten.
 - Die [Engine-Auskunft](../../../packages/engine/src/game/view/corp-restricted-credit-route-quote.ts)
   über die Zahlung aus freien und ausgezahlten Mitteln kann eine dritte
-  Quelle nicht ausdrücken. Mit zwei freien Credits, drei auf Altem
-  Serverrack und einer Auszahlung für Sumo bricht die KI-Eingabe ab.
-  Erst diese Bindung klären, dann die Verteidigungssuche bei mehreren
-  Quellen anpassen. Eine Änderung der Geldfolge kann den Abbruch
-  sonst auf eine andere Stellung verschieben.
+  Quelle nicht ausdrücken. Bei verfügbarem Guthaben auf einer weiteren
+  Karte meldet sie `consumer_invocation_not_exact`. Das gilt auch bei
+  verpflichtender Beteiligung einer Agenda. Zwei freie Credits, drei
+  auf Altem Serverrack und eine Auszahlung für Sumo müssen ohne Abbruch
+  zur Entscheidung führen. Eine echte Zahlungswahl bleibt Aufgabe der
+  Engine. Für die spätere Planung einer gemischten Zahlung muss A8 die
+  weiteren Quellen und Varianten ausdrücklich binden.
 - A9 muss die gewählte Variante bis zur tatsächlichen Zahlung verfolgen.
   Eine mögliche Aktivierung belegt weder ihre Auswahl noch einen
   gestoppten Run. Die fällige Zahlung am Zugende mit ausschließlich
