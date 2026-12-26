@@ -1,3 +1,7 @@
+import {
+  explainPlanCompetition,
+  matchesPlanPreview,
+} from "./corp-plan-comparison-explanation";
 import { compareCorpFirstClick } from "./corp-first-click-comparison";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
@@ -204,12 +208,8 @@ function explainComparedPaths(
       (p, j) =>
         !visits.has(j) &&
         (i >= n || original[i] === j) &&
-        p.option === option &&
-        p.stop === outlook.stop &&
-        JSON.stringify(p.path) ===
-          JSON.stringify(outlook.steps.map((s) => s.type)) &&
-        JSON.stringify(p.followUps) === JSON.stringify(followUps) &&
-        JSON.stringify(p.position?.after) === JSON.stringify(outlook.after),
+        !!followUps &&
+        matchesPlanPreview(p, option, outlook, followUps),
     );
     if (
       !binding ||
@@ -307,10 +307,11 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
     c.options.length !== c.bindings.length ||
     !c.options[c.reference] ||
     !c.options[c.selected] ||
-    !!values !== !!scoring ||
+    (!c.competition && !!values !== !!scoring) ||
     (values && (c.block || values.length !== c.options.length))
   )
     throw Error("corp_explanation:comparison_binding");
+  const competition = explainPlanCompetition(batch, w, c);
   // Use only the same frozen pre-choice facts and the recorded offers. Never
   // call the configured evaluator twice or reconstruct from the full state.
   const { active, phase, decisions, reserve } = w.intent;
@@ -350,8 +351,16 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       },
     ];
   });
-  const highest = values ? Math.max(...values) : null;
-  const leaders = values?.flatMap((v, i) => (v === highest ? [i] : [])) ?? [];
+  const prices = competition?.rows;
+  const highest = prices
+    ? Math.max(...prices.map((p) => p.total))
+    : values
+      ? Math.max(...values)
+      : null;
+  const leaders =
+    competition?.leaders ??
+    values?.flatMap((v, i) => (v === highest ? [i] : [])) ??
+    [];
   if (
     scoring &&
     (!leaders.includes(scoring.byValue) || !leaders.includes(scoring.afterTie))
@@ -360,7 +369,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   const options = c.options.map((o, i) => {
     const binding = c.bindings[i]!;
     const base = deterministic?.[i];
-    const actual = values?.[i];
+    const actual = competition
+      ? prices?.find((p) => p.index === i)?.total
+      : values?.[i];
     if (
       base &&
       (Object.values(base.components).reduce((a, b) => a + b, 0) !==
@@ -416,7 +427,7 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
           })
           .filter((c) => c.delta !== 0)
       : [];
-  const expanded = explainComparedPaths(c, input, previews);
+  const expanded = competition ? null : explainComparedPaths(c, input, previews);
   const linear =
     input && (!expanded || expanded.fixed) ? inspectLinearEndings(input) : null;
   const original = expanded?.fixed && inspectLinearEndings(expanded.fixed);
@@ -472,7 +483,8 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   }
   return {
     block: c.block,
-    evaluated: !!values,
+    evaluated: !!values || !!prices,
+    ...(competition ? { competition } : {}),
     ...(firstClick ? { firstClick } : {}),
     ...(c.agendaAfterIce
       ? { agendaAfterIce: explainAgendaAfterIce(c, w.observation!) }
@@ -660,8 +672,14 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       };
     });
     if (
-      w.kind === "plan" &&
+      (w.kind === "plan" || decision?.competition) &&
       (applied.resolution.kind !== "plan" ||
+        (decision?.competition &&
+          (decision.options[decision.selected]?.binding.plan !==
+            applied.resolution.planId ||
+            w.comparison?.winner.step !== applied.resolution.stepId ||
+            w.comparison.winner.rootPlan !==
+              decision.options[decision.selected]?.binding.root)) ||
         decision?.options[decision.selected]?.binding.action !==
           applied.actionId ||
         decision.options[decision.selected]!.binding.candidate !==

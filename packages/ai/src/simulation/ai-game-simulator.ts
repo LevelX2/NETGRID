@@ -996,6 +996,7 @@ export function createAiGameSimulator(
         action,
         (decision.selectionKind ?? "direct") === "direct",
         measurement?.probe.strategy?.search?.strategicChoice,
+        strategyRequest?.observation,
       );
       continuation?.applied(
         input,

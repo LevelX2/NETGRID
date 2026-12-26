@@ -20,10 +20,32 @@ und ersten Befehl zusammen lesen.
 | Was hat die Suche erreicht? | `decision.origins` zählt für die zehn Rollen Pläne, verfügbare Pläne, Wege, erste Schritte, die Bündelung und die Abgabe als Ausführer oder Begünstigter. `observation.admission.plans` ordnet Blockaden, Elternbedarf und Aktions-IDs zu. Zusätzliche Verteidigungsvarianten erscheinen getrennt in `candidates` oder `observation.missedDefense`. |
 | Was wurde zusammengelegt? | `candidates` zeigt den Auftrag samt Zweck, Ausführer und Ergebnis. `into` verweist auf den beibehaltenen Kandidaten. Ein gleicher erster Befehl kann zwei unterschiedliche Absichten bündeln. `equivalent_facts` bedeutet Gleichheit der verwendeten Vergleichsmerkmale. |
 | Wer gab die erste Präferenz vor? | Die reguläre Restzugsuche liefert `decision.reference`. `observation.lines` enthält für den ersten berücksichtigten Weg je Kandidat Priorität, Pflichten, Präferenz, Beiträge und Suchwert. Dieser Suchwert und die spätere Stellungsbewertung haben unterschiedliche Skalen. |
-| Wurde bewertet? | `decision.block` nennt z. B. einen Vorrang, einen laufenden Auftrag oder ein einziges verbleibendes Angebot. Nur `evaluated` belegt einen Aufruf. Ein reines Engine-Fenster kann ohne Planvergleich bleiben. |
+| Wurde bewertet? | `decision.block` nennt z. B. einen Vorrang, einen laufenden Auftrag oder ein einziges verbleibendes Angebot. `evaluated` zeigt, ob tatsächlich Werte vorliegen. Beim Planvergleich kann ein Aufruf ohne Werte enden. Dann nennt `competition.reason` die Ursache. Ein reines Engine-Fenster kann ohne Planvergleich bleiben. |
 | Wo endet die Vorschau? | `observation.previews` verknüpft Wegnummer, Folge, Quellen und Orte der Anschlüsse mit ihrem Prüfgrund. Bei `value: null` trennt `visit` unbekannte Ergebnisse von unbesuchten Wegen. [Suchbudget je Einstieg](#wie-die-24-schritte-verteilt-sind) in `decision.coverage`. `preferred` gilt zum Zeitpunkt des Besuchs. Die übernommene Folge steht in `decision.options[].projected`. |
 | Wie kam der Wert zustande? | Je Weg zeigen `before`, `after`, `cost` und `income` die verfügbaren Merkmale. `contributions` zerlegt den deterministischen Wert. `adjustment` ist die Differenz zum tatsächlich verwendeten Wert eines ggf. anderen Bewerters. `behind` misst den Abstand zur Spitze. `changes` vergleicht die Beiträge der endgültigen Wahl mit der Vorauswahl. |
 | Was wurde wirklich getan? | `reviews` verbindet die spätere Prüfung mit dem Ursprungsindex. `execution` enthält die bestätigte Auflösung, die Aktion und den Zustandshash danach. Bei einem bereits gebundenen Befehl kann die erneute Suche eine andere Vorauswahl liefern. |
+
+Beim Planvergleich von Maestro liefert `decision.competition` die
+ursprüngliche Abrechnung. `scope` unterscheidet vollständig bewertete
+Angebote (`complete`), eine Teilbewertung (`partial`) und einen offenen
+Vergleich ohne Preise (`open`). `rows[].index` bleibt der Platz im
+ursprünglichen Angebot. Die Wertanteile stehen in `rows[].components`.
+Für eine unbekannte Ziehung in `hidden` bleiben der Wert und der Abstand
+zur Spitze leer. Die bekannten Pläne können trotzdem wechseln.
+
+`leaders` nennt die Spitze nach einer gegebenenfalls gesondert belegten
+Entscheidung zwischen gleich bewerteten ICE an einer Zentrale.
+`selected` nennt die tatsächlich
+gewählte Alternative. Bei Gleichstand, einer gesperrten Änderung oder
+offener Referenz bleibt die Vorauswahl bestehen. `competition.execution`
+zeigt, wie viele Schritte der ausgewählten bewerteten Folge die Engine
+bestätigt hat. `preview` verweist auf den Eintrag in
+`observation.previews`, `followUps` bewahrt die zugehörigen Quellen und
+Orte. Endet die Aufzeichnung nach dem bestätigten Anfang, steht dort
+`prefix`. Bei einem abweichenden nächsten Schritt steht dort `replanned`. Für einen Gleichstand gibt es
+keinen solchen Folgeauftrag. Die ausgeführte Aktion steht immer unter
+`execution` am Fenster. Die [nativen Beispiele](../../../packages/ai/src/simulation/corp-maestro-explanation.native.test.ts)
+prüfen unter anderem den Wechsel von Platz 1 auf 3 bei offenem Platz 0.
 
 Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Übergängen. Sie kann weder unbesuchte Kombinationen bewerten noch interne
