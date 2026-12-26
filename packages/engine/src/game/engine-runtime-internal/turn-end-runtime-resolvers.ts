@@ -1,4 +1,5 @@
 import { discardRunAtGameEnd } from "../../mechanics/discard-run-at-game-end";
+import { holdsEmptyWindows } from "../window-hold";
 import { resolveTaggedRunnerEndSourceTrash } from "../turn/tagged-runner-end-source-trash";
 import { beginRunnerEndRunPair, resolveRunnerEndRunPairCompletionAction } from "../run/runner-end-run-pair";
 import { advanceTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
@@ -43,7 +44,10 @@ import {
 import { deferredDamageRepaymentEvent } from "../damage/damage-event-resolution";
 import { recordDeferredDamageDue } from "../damage/turn-end-deferred-damage";
 import { maxHandSize } from "../../ability-engine/effective-values";
-import { resolveCardImplementationEndOfRunnerTurnAction } from "../../ability-engine/card-implementation-runtime";
+import {
+  pushCardImplementationEndOfRunnerTurnActions,
+  resolveCardImplementationEndOfRunnerTurnAction,
+} from "../../ability-engine/card-implementation-runtime";
 import type { AutomaticEffectCollector, RuntimeDeps } from "./runtime-shared";
 import { currentTurnSerial } from "./turn-action-economy-runtime";
 import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
@@ -261,8 +265,37 @@ export function createTurnEndRuntimeResolvers(
     legalAction: LegalAction,
   ): void {
     if (side === "runner") {
-      if (beginRunnerEndRunPair(state, legalAction)) return;
+      // The server can confirm a new hold setting between offer and execution.
+      if (
+        legalAction.type === "end_turn" &&
+        legalAction.source === "game_rule" &&
+        !state.runnerTurnFlags?.runnerEndTurnCommitted &&
+        (legalAction.payload?.runnerEndTurnActionsForgone !== undefined ||
+          holdsEmptyWindows(state, "runner"))
+      ) {
+        legalAction.payload = { runnerEndTurnActionsForgone: state.runner.clicks };
+        state.runner.clicks = 0;
+        ensureRunnerTurnFlags(state).runnerEndTurnCommitted = true;
+        return;
+      }
+      if (beginRunnerEndRunPair(state, legalAction)) {
+        delete ensureRunnerTurnFlags(state).runnerEndTurnCommitted;
+        return;
+      }
       resolveRunnerEndRunPairCompletionAction(state, legalAction);
+      if (legalAction.payload?.runnerEndRunPairCompleted === true) {
+        // Runs may change both the installed sources and their payment quotes.
+        const remaining: LegalAction[] = [];
+        pushCardImplementationEndOfRunnerTurnActions(
+          deps.cardImplementationRuntimeDeps,
+          state,
+          remaining,
+        );
+        if (remaining.length || holdsEmptyWindows(state, "runner")) {
+          ensureRunnerTurnFlags(state).runnerEndTurnCommitted = true;
+          return;
+        }
+      }
       const resolvedOptionalSource =
         resolveCardImplementationEndOfRunnerTurnAction(
           deps.cardImplementationRuntimeDeps,
@@ -270,10 +303,10 @@ export function createTurnEndRuntimeResolvers(
           legalAction,
         );
       if (state.winner) return;
-      // Optional card sources resolve one at a time while the Runner action
-      // window remains open. A later plain end_turn action closes the window
-      // and starts automatic end-of-turn processing.
-      if (resolvedOptionalSource) return;
+      if (resolvedOptionalSource) {
+        ensureRunnerTurnFlags(state).runnerEndTurnCommitted = true;
+        return;
+      }
       resolveFieldReporterEndOfRunnerTurn(state, legalAction);
       resumeRunnerEndTurnAfterDamage(state, legalAction);
       return;
@@ -360,6 +393,7 @@ export function createTurnEndRuntimeResolvers(
       flags.runAttemptsLastTurn = flags.runAttemptsThisTurn ?? 0;
       flags.runAttemptsThisTurn = 0;
       delete flags.runnerRunQuotaResolvedThisTurn;
+      delete flags.runnerEndTurnCommitted;
       flags.trashedNodeLastTurn = flags.trashedNodeThisTurn === true;
       flags.trashedNodeThisTurn = false;
       flags.trashedAdvertisementThisTurn = false;

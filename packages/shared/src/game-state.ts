@@ -894,6 +894,8 @@ export type GameState = {
     stoleBlackOpsAgendaThisTurn?: boolean;
     runAttemptsThisTurn?: number;
     runnerRunQuotaResolvedThisTurn?: true;
+    /** The Runner has committed to turn end. Only closing abilities and the final pass remain. */
+    runnerEndTurnCommitted?: true;
     runAttemptsLastTurn?: number;
     runAttemptsThisGame?: number;
     trashedNodeThisTurn?: boolean;

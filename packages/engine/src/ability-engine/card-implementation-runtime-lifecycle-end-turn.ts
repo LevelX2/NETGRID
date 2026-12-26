@@ -129,7 +129,12 @@ export function resolveCardImplementationEndOfRunnerTurnAction(
     return false;
   if (legalAction.side !== "runner")
     throw new Error("Nur der Runner darf diese End-of-turn-Faehigkeit nutzen.");
-  if (state.phase !== "runner_action_phase" || state.activeSide !== "runner")
+  if (
+    state.phase !== "runner_action_phase" ||
+    state.timingPoint !== "runner_action.main" ||
+    state.activeSide !== "runner" ||
+    state.runner.clicks !== 0
+  )
     throw new Error(
       "Diese End-of-turn-Faehigkeit ist nur am Ende des Runner-Zugs nutzbar.",
     );

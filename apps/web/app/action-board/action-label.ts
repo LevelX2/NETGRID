@@ -83,6 +83,17 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (
+    action.type === "end_turn" &&
+    action.payload?.runnerEndTurnActionsForgone !== undefined
+  )
+    return actionPresentationText(locale, "actionBeginTurnEnd");
+  if (
+    action.payload?.runnerEndRunPairAction !== undefined ||
+    (action.type === "end_turn" &&
+      action.payload?.runnerRunHistoryEndTurnGainQuote !== undefined)
+  )
+    return localizedActionButtonLabel(action, locale, cardPresentationsById, actionCard);
   if (action.payload?.runnerAbility === "bank_hardware_trash_restricted_run") {
     const target = action.payload.targetDefinitionId;
     const hardware = publicCardTitle(typeof target === "number" ? target : undefined,

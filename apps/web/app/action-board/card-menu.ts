@@ -305,6 +305,7 @@ export function boardCardActionLabel(
     action,
     cardPresentationsById,
     locale,
+    "card",
   );
   if (installed) return installed;
   const mode = cardActionModePresentation(

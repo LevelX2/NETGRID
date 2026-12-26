@@ -109,6 +109,7 @@ export function mixedDeparture(corpTrash = false, pool = 7) {
     ids.push(id);
   }
   if (corpTrash) {
+    s = apply(s, "runner", (a) => a.payload?.runnerEndTurnActionsForgone === s.runner.clicks);
     s = apply(
       s,
       "runner",

@@ -3883,6 +3883,7 @@
       "hiddenRootMaintained": "{subject}: performed maintenance on a hidden card in the root of {server} · removed the overload counter.",
       "hiddenCardMaintained": "{subject}: performed maintenance on a hidden card · removed the overload counter.",
       "endTurnSourceTrashed": "{subject}: trashed {card} at the end of the turn.",
+      "runnerTurnEndStarted": "{subject}: {count, plural, =0 {moved to the end of the turn} one {moved to the end of the turn and gave up # action} other {moved to the end of the turn and gave up # actions}}.",
       "turnEnded": "{subject}: ended the turn.",
       "actionForgone": "{subject}: skipped an action.",
       "actionResolved": "{subject}: performed an action."

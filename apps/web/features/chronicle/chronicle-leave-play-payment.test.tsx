@@ -45,14 +45,55 @@ function installedLoan(credits: number) {
     }),
   );
   const id = moveRunnerCardToGrip(initial, 380);
-  const before = apply(
+  const installed = apply(
     initial,
     "runner",
     (a) => a.type === "install_card" && a.source === id,
   );
-  before.runner.credits = credits;
+  installed.runner.credits = credits;
+  const before = apply(
+    installed,
+    "runner",
+    (a) => a.payload?.runnerEndTurnActionsForgone === installed.runner.clicks,
+  );
   return { before, id };
 }
+it("reports an early move to turn end separately from the final pass", () => {
+  const { before } = installedLoan(10);
+  for (const side of ["runner", "corp"] as const) {
+    const event = getPlayerView(before, side).publicEvents.at(-1)!;
+    expect(event.publicPayload.runnerEndTurnActionsForgone).toBe(3);
+    expect(event.publicPayload.nextTurnSide).toBeUndefined();
+    for (const locale of ["de", "en", "fr"] as const) {
+      const html = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <ChroniclePanel
+            events={[event]}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={{ 380: { title: source } }}
+            displayMode="text-card"
+            detailMode="simple"
+            cardLanguage="en"
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      );
+      expect(accessibleCreditText(html)).toContain(
+        {
+          de: "auf 3 Aktionen verzichtet",
+          en: "gave up 3 actions",
+          fr: "renonce à 3 actions",
+        }[locale],
+      );
+    }
+  }
+});
+
 function leave(credits: number) {
   const { before, id } = installedLoan(credits);
   const final = apply(

@@ -352,6 +352,8 @@ export function makeActionId(
     parts.push(String(payload.cardImplementationAbilityId));
   if (payload?.cardImplementationLifecycleAction)
     parts.push(String(payload.cardImplementationLifecycleAction));
+  if (payload?.runnerEndTurnActionsForgone !== undefined)
+    parts.push("begin_end_turn", String(payload.runnerEndTurnActionsForgone));
   if (payload?.actionEconomyAbility)
     parts.push(String(payload.actionEconomyAbility));
   if (payload?.iceInstallTotalCost !== undefined)

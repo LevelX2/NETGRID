@@ -2542,6 +2542,7 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     expect(state.runner.credits).toBe(32);
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;
+    state = apply(state, "runner", (a) => a.payload?.runnerEndTurnActionsForgone === 3);
     state = apply(
       state,
       "runner",
@@ -2574,6 +2575,7 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
 
     state.runner.credits = 0;
     state.corp.maxHandSize = 100;
+    state = apply(state, "runner", (a) => a.payload?.runnerEndTurnActionsForgone === 4);
     state = apply(
       state,
       "runner",
@@ -2612,6 +2614,7 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     );
     expect(loanId).toBeDefined();
     if (!loanId) throw new Error("Missing Loan from Chiba");
+    state = apply(state, "runner", (a) => a.payload?.runnerEndTurnActionsForgone === 3);
     const trashAction = mustAction(
       state,
       "runner",
@@ -2724,6 +2727,7 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
         sourceDefinition(state, action) === 380,
     );
     state.runner.credits = 9;
+    state = apply(state, "runner", (a) => a.payload?.runnerEndTurnActionsForgone === 3);
     const leavePlayAction = mustAction(
       state,
       "runner",
@@ -2801,8 +2805,21 @@ describe("V1.9.20 Global Modifier/Special-State WIP", () => {
     state.runner.credits = 25;
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;
+    const open = mustAction(state, "runner", (a) => a.payload?.runnerEndTurnActionsForgone === 3);
+    expect(getLegalActions(state, "runner").filter((a) => a.type === "end_turn")).toEqual([open]);
+    state = apply(state, "runner", (a) => a.actionId === open.actionId);
+    expect(state.runner.clicks).toBe(0);
+    expect(state.runner.credits).toBe(25);
+    const trash = mustAction(state, "runner", (a) => a.source === firstLoanId);
+    expect(applyAction(initial, {
+      matchId: initial.matchId,
+      side: "runner",
+      actionId: trash.actionId,
+      clientKnownStateVersion: initial.stateVersion,
+    })).toMatchObject({ ok: false, error: { code: "ERR_UNKNOWN_ACTION" } });
 
     for (const loanId of [firstLoanId, secondLoanId]) {
+      expect(getLegalActions(state, "runner").every((a) => a.type === "end_turn")).toBe(true);
       state = apply(
         state,
         "runner",

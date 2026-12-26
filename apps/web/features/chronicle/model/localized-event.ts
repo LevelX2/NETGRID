@@ -482,6 +482,12 @@ export function formatSemanticChronicleEvent(
       { subject, card, price: support.price, gain: support.gain },
     );
     category = "economy";
+  } else if (typeof payload.runnerEndTurnActionsForgone === "number") {
+    explicitTitle = translate("event.runnerTurnEndStarted", {
+      subject,
+      count: payload.runnerEndTurnActionsForgone,
+    });
+    category = "turn";
   } else if (endTurnSourceTrash(payload)) {
     const card = publicCardTitle(sourceDefinitionId, context.cardPresentationsById);
     if (!card) throw Error("chronicle_end_turn_trash_source_missing");

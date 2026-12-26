@@ -285,6 +285,27 @@ Neue Dokumente gehören nur dauerhaft in diesen Ordner, wenn sie einen aktuellen
 
 Abgeschlossene Prozesspläne, Paketfortschritte, Statusaudits, Kartenfixes und Implementierungsreviews werden nach Abschluss und Referenzprüfung gelöscht. Git-Historie ersetzt diese Ausführungschronik.
 
+### Freiwillige Aktionen am Runner-Zugende
+
+`appendRunnerTurnEnd` in `runner-main-actions.ts` sammelt die aktuell
+ausführbaren Zugende-Fähigkeiten, einschließlich der beiden Runs von Aubrey
+und des freiwilligen Trashens von Kredit aus Chiba. Sind noch Aktionen übrig
+und ist eine solche Fähigkeit verfügbar, bietet die Engine zunächst nur den
+Übergang zum Zugende neben den normalen Aktionen an. Bei verstärktem
+[Fensterhalt](hidden-information-architecture.md#persönlicher-fensterhalt)
+gilt dieser Zwischenschritt auch ohne Fähigkeit und bei null Restaktionen.
+Sonst stehen die Fähigkeiten nach der letzten Aktion direkt zur Verfügung.
+
+Der Übergang lässt die restlichen Aktionen verfallen. Der öffentliche
+Beleg `runnerEndTurnActionsForgone` nennt ihre Zahl. Der Übergang und
+das erste freiwillige Trashen binden den Runner mit `runnerEndTurnCommitted`
+an die verbleibenden Zugende-Entscheidungen. Nach jeder Zahlung wird das
+Angebot neu berechnet. Aubreys Runfolge hat eine eigene Fortsetzung.
+Danach bleiben ausstehende optionale Abgänge und ein verstärkter Halt
+erhalten. Erst der Abschluss löst die automatischen Zugende-Effekte aus.
+Der gewöhnliche Wechsel zur Korp bleibt bei Verzicht ohne offene Entscheidung
+unverändert.
+
 ### Asset-/Upgrade-Rez nach der letzten Corp-Aktion
 
 `turn/corp-main-actions.ts` bietet bezahlbare installierte Assets und Upgrades

@@ -11,6 +11,7 @@ import {
 } from "../run/stored-access-trash-run";
 import { SPEND_HARDWARE_TRASH_RUN, hasHardwareTrashRestrictedRun, hardwareTrashRunPreparationActions, hardwareTrashRestrictedRunActions } from "../run/hardware-trash-restricted-run";
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
+import { holdsEmptyWindows } from "../window-hold";
 import {
   runnerEndRunPairActivationActions,
   runnerEndRunPairContinuationActions,
@@ -362,6 +363,39 @@ function runnerEventCapabilityBinding(
   };
 }
 
+function appendRunnerTurnEnd(
+  host: RunnerMainActionGenerationHost,
+  actions: LegalAction[],
+): void {
+  const { state } = host;
+  const optional = runnerEndRunPairActivationActions(state);
+  host.cardImplementation.pushEndOfRunnerTurnActions(state, optional);
+  if (
+    !state.runnerTurnFlags?.runnerEndTurnCommitted &&
+    (holdsEmptyWindows(state, "runner") ||
+      (state.runner.clicks > 0 && optional.length > 0))
+  ) {
+    // Give up the remaining actions before choosing any optional departure.
+    // Income and automatic effects are due only on the final pass.
+    actions.push(
+      host.actions.buildLegalAction(
+        state,
+        "runner",
+        "end_turn",
+        "Zum Zugende gehen",
+        "game_rule",
+        [],
+        { runnerEndTurnActionsForgone: state.runner.clicks },
+      ),
+    );
+    return;
+  }
+  const end = host.actions.buildRunnerEndTurnAction(state);
+  if (state.runnerTurnFlags?.runnerEndTurnCommitted)
+    end.payload = { ...end.payload, runnerEndTurnFinal: true };
+  actions.push(...optional, end);
+}
+
 export function buildRunnerMainActions(
   host: RunnerMainActionGenerationHost,
 ): LegalAction[] {
@@ -415,7 +449,6 @@ export function buildRunnerMainActions(
     }));
   }
   const action = host.actions.buildLegalAction;
-  const buildRunnerEndTurnAction = host.actions.buildRunnerEndTurnAction;
   const buildRunnerGainCreditAction = host.actions.buildRunnerGainCreditAction;
   const buildRunnerRemoveTagAction = host.actions.buildRunnerRemoveTagAction;
   const buildRunnerDrawCardActions = host.actions.buildRunnerDrawCardActions;
@@ -472,8 +505,6 @@ export function buildRunnerMainActions(
     host.install.pickRunnerAgendaForAgendaPointCost;
   const requiresDataFortInstallTarget =
     host.install.requiresDataFortInstallTarget;
-  const pushCardImplementationEndOfRunnerTurnActions =
-    host.cardImplementation.pushEndOfRunnerTurnActions;
   const canPlayPrintedCostOnPlayImplementation =
     host.cardImplementation.canPlayPrintedCostOnPlayImplementation;
   const cardImplementationRunnerEventResolver =
@@ -490,6 +521,11 @@ export function buildRunnerMainActions(
 
   const runPair = runnerEndRunPairContinuationActions(state);
   if (runPair) return runPair;
+  if (state.runnerTurnFlags?.runnerEndTurnCommitted) {
+    const closing: LegalAction[] = [];
+    appendRunnerTurnEnd(host, closing);
+    return closing;
+  }
   const requiredInstallActions = buildRequiredInstallRunActions(state, action);
   if (requiredInstallActions !== undefined) return requiredInstallActions;
   const actions: LegalAction[] = [
@@ -645,9 +681,7 @@ export function buildRunnerMainActions(
     !hasStoredAccessTrashRunAction(state) &&
     !hasHardwareTrashRestrictedRun(state)
   ) {
-    actions.push(...runnerEndRunPairActivationActions(state));
-    pushCardImplementationEndOfRunnerTurnActions(state, actions);
-    actions.push(buildRunnerEndTurnAction(state));
+    appendRunnerTurnEnd(host, actions);
     return actions;
   }
   const valuPakRestrictedActionsRemaining =
@@ -680,7 +714,6 @@ export function buildRunnerMainActions(
           ),
         );
     }
-    pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(
       buildRunnerValuPakSequenceEndAction(
         state,
@@ -1741,11 +1774,7 @@ export function buildRunnerMainActions(
   const mandatoryRunCanBeUsed = actions.some(
     (a) => a.payload?.mandatoryRunOnlyAction === true,
   );
-  if (!mandatoryRunCanBeUsed) {
-    actions.push(...runnerEndRunPairActivationActions(state));
-    pushCardImplementationEndOfRunnerTurnActions(state, actions);
-    actions.push(buildRunnerEndTurnAction(state));
-  }
+  if (!mandatoryRunCanBeUsed) appendRunnerTurnEnd(host, actions);
   // Unpayable extra play costs must be gone before a forced action is checked.
   const eligibleActions = filterActionsForRestrictedExtraActions(
     state,

@@ -30,7 +30,9 @@ export function automaticEndTurnAction(
   // Optional card abilities also use end_turn and require a player's decision.
   if (ownActions.length !== 1) return undefined;
   const [action] = ownActions;
-  return action?.type === "end_turn" && action.source === "game_rule"
+  return action?.type === "end_turn" &&
+    action.source === "game_rule" &&
+    action.payload?.runnerEndTurnActionsForgone === undefined
     ? action
     : undefined;
 }

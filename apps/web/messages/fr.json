@@ -3883,6 +3883,7 @@
       "hiddenRootMaintained": "{subject} : maintenance d’une carte cachée dans la racine de {server} effectuée · pion Surcharge retiré.",
       "hiddenCardMaintained": "{subject} : maintenance d’une carte cachée effectuée · pion Surcharge retiré.",
       "endTurnSourceTrashed": "{subject} : a effacé {card} à la fin du tour.",
+      "runnerTurnEndStarted": "{subject} : {count, plural, =0 {passe à la fin du tour} one {passe à la fin du tour et renonce à # action} other {passe à la fin du tour et renonce à # actions}}.",
       "turnEnded": "{subject} : fin du tour.",
       "actionForgone": "{subject} : une action a été ignorée.",
       "actionResolved": "{subject} : effectué une action."

@@ -1762,6 +1762,16 @@ Die Automatik darf nur das reguläre Zugende (`end_turn` mit Quelle
 `game_rule`) absenden, wenn es die einzige eigene Aktion ist.
 Auch Karten wie Kredit aus Chiba und Aubrey verwenden `end_turn`.
 Solange eine solche Wahl offen ist, entscheidet die spielende Person.
+„Zum Zugende gehen“ leitet das [Runner-Zugende](../engine/README.md#freiwillige-aktionen-am-runner-zugende)
+ein. Diese Aktion wird nie automatisch abgesendet. Bei verstärktem
+Fensterhalt bestätigt der Runner auch „Zug beenden“ immer selbst.
+Die Chronik zeigt den Verzicht auf Restaktionen getrennt vom Abschluss.
+Beim freiwilligen Trashen von Kredit aus Chiba nennt die Aktionsliste
+den Kartentitel in der gewählten Kartensprache und bei mehreren Exemplaren
+dieselbe Nummer wie im Rig. Der Button zeigt den fälligen Betrag und warnt
+bei fehlender Deckung vor dem Spielverlust. Beides folgt dem aktuellen
+Zahlungsangebot der Engine. `end-turn-trash.test.tsx` prüft die Anzeige
+vor und nach dem Trashen eines Exemplars in DE/EN/FR.
 Die Chronik unterscheidet den Gewinn der Valu-Pak-Aktionen, die einzelnen
 Installationen und den Verzicht auf verbleibende Aktionen.
 `valu-pak-install.test.tsx` prüft die Hostwahl und die sichtbaren Ergebnisse

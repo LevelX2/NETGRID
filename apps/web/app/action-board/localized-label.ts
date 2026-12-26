@@ -45,6 +45,8 @@ export function localizedActionButtonLabel(
       const credits = action.costs[0]?.credits;
       if (typeof credits !== "number")
         throw Error("aubrey_action_presentation_cost_missing");
+      if (cardContext)
+        return actionPresentationText(locale, "aubreyActivateOnCard", { credits });
       return actionPresentationText(locale, "aubreyActivate", {
         source,
         credits,

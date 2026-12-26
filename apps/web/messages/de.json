@@ -3883,6 +3883,7 @@
       "hiddenRootMaintained": "{subject}: Wartung an einer verdeckten Karte im Root von {server} durchgeführt · Überlastungsmarker entfernt.",
       "hiddenCardMaintained": "{subject}: Wartung an einer verdeckten Karte durchgeführt · Überlastungsmarker entfernt.",
       "endTurnSourceTrashed": "{subject}: {card} am Zugende getrasht.",
+      "runnerTurnEndStarted": "{subject}: {count, plural, =0 {Zugende eingeleitet} one {Zugende eingeleitet und auf # Aktion verzichtet} other {Zugende eingeleitet und auf # Aktionen verzichtet}}.",
       "turnEnded": "{subject}: Zug beendet.",
       "actionForgone": "{subject}: Aktion übersprungen.",
       "actionResolved": "{subject}: Aktion ausgeführt."

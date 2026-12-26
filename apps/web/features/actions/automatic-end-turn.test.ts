@@ -16,7 +16,10 @@ import { automaticEndTurnAction } from "../../app/action-board/automatic-actions
 import type { PlayerView } from "../../lib/presented-player-view";
 import { submitAutomaticAction } from "./useAutomaticActions";
 
-function automaticSubmission(playerView: PlayerView) {
+function automaticSubmission(
+  playerView: PlayerView,
+  reinforcedWindowHoldEnabled = false,
+) {
   const session = { matchId: "auto-end-turn", side: "runner" as const };
   const submitAction = vi.fn(() => true);
   submitAutomaticAction(
@@ -26,6 +29,7 @@ function automaticSubmission(playerView: PlayerView) {
       connection: "online",
       corpRunAutoPassKey: null,
       gameplaySettingsLoaded: true,
+      reinforcedWindowHoldEnabled,
       autoCorpMandatoryDrawEnabled: false,
       autoEndTurnEnabled: true,
       autoDiscardEnabled: false,
@@ -104,6 +108,7 @@ it("waits for the Runner to choose Aubrey's paid runs and ends automatically whe
   expect(automaticSubmission(funded)).not.toHaveBeenCalled();
 
   const short = offered(1);
+  expect(automaticSubmission(short, true)).not.toHaveBeenCalled();
   const submit = automaticSubmission(short);
   expect(submit).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ type: "end_turn", source: "game_rule" }),

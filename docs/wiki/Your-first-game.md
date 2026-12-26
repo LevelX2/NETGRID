@@ -63,6 +63,14 @@ second copy of this control in Options.
 | Normal        | Automatic AI advancement pauses. This is the previous window-hold behaviour; it does not conceal whether a response is available.                                 |
 | Reinforced    | You also explicitly pass or continue at protected reaction windows when there is no other legal action. This helps conceal which hidden responses you could make. |
 
+As the Runner, choose **Go to end of turn** to give up your remaining actions
+and decide which end-of-turn abilities to use. For example, you can trash one
+copy of Loan from Chiba, pay 10 credits and keep the other copy. Choose
+**End turn** to finish. With Off or Normal, the choices appear directly after
+your last action. If there are no choices, you can finish in one step.
+With Reinforced, you confirm both steps even when no card offers an ability.
+The Corp's turn ends as usual.
+
 Reinforced hold applies to your side independently. Your opponent is not sent
 your setting. They see the same waiting step whether you can act or only pass;
 only legal actions appear on your screen. Runs, rez opportunities, reactions
