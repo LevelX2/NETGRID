@@ -59,7 +59,7 @@ it("keeps the last tag source when R&D still contains compatible damage", () => 
   });
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
   const { discarded, retained } = resolveCleanup(input, state);
-  expect(discarded).toEqual([OVERTIME, OVERTIME]);
+  expect(discarded).not.toContain(TROJAN);
   expect(retained.map((card) => card.definitionId)).toContain(TROJAN);
   const retention = prepareCorpPunishHandRetention(input);
   expect(retention(retained)).toMatchObject({

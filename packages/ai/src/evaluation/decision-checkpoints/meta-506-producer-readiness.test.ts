@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -24,7 +25,7 @@ function native(game: number, decision: number) {
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input = {
     ...cp.input,
     ...buildAiDecisionInputDto(cp.input),

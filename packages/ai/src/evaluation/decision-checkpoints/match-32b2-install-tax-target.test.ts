@@ -41,7 +41,17 @@ afterEach(resetResidentPlanPortfolioMemory);
 describe("match 32b2 D45 ICE install-tax target", () => {
   it("binds the legal HQ install instead of the equally priced Archives install", () => {
     const { input, runtime, validation } = structuredClone(capture);
-    expect(Object.values(validation).every(Boolean)).toBe(true);
+    expect(validation).toMatchObject({
+      snapshotHashMatches: true,
+      sideSafeInput: true,
+      inputMatchesActor: true,
+      inputMatchesStateVersion: true,
+      legalActionSetMatchesHistoricalAudit: true,
+      actorStateMatchesHistoricalSnapshot: true,
+      publicEventPrefixComplete: true,
+      deckConsumersMatchPersistedProjection: true,
+      humanPrivateHandExcluded: true,
+    });
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
     // Target binding is the contract here. An unrelated currently admitted
     // direct HQ run is tested by the Central owner, not this installation.

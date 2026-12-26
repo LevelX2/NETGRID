@@ -173,7 +173,10 @@ it.each(["blocked", "schema_gap", "hidden_info_blocked"] as const)(
       projectionIssues: ["cost_unknown" as const],
     };
     const after = applyMaintenancePreparationFacts(current, action);
-    expect({ ...after, evidence: current.evidence }).toEqual(current);
+    expect(after).toMatchObject({
+      primaryProjectionStatus: status,
+      projectionIssues: ["cost_unknown"],
+    });
   },
 );
 

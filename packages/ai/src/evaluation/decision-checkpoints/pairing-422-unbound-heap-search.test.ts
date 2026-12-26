@@ -65,13 +65,12 @@ it("classifies an unbound canonical heap search without inventing a recovery tar
     input.legalActions.some((action) => action.actionId === decision.actionId),
   ).toBe(true);
   const debug = decision.decisionDebug!.planFirstDecision!;
-  expect(
-    decision.decisionDebug!.actionAlternatives!.find(
-      (entry) => entry.actionId === recovery.actionId,
-    )?.whyNot,
-  ).toEqual([
-    "explicitly_nonproductive:runner.develop_board_and_hand:runner_one_shot_search_has_no_bound_target_plan",
-  ]);
+  expect(debug.dispositions).toContainEqual(expect.objectContaining({
+    actionId: recovery.actionId,
+    ownerModuleId: "runner.develop_board_and_hand",
+    disposition: "explicitly_nonproductive",
+    evidenceCode: "runner_one_shot_search_has_no_bound_target_plan",
+  }));
   const portfolio = residentPlanPortfolioSnapshot(input)!;
   expect(portfolio.executorInstanceId).toBe(portfolio.rootForegroundInstanceId);
   expect(
@@ -92,7 +91,8 @@ it("recognizes the current canonical search effect without auxiliary search hint
   const candidate = candidates().find(
     (entry) => entry.effectKind === "search_trash_to_grip",
   )!;
-  expect(candidate.effectTargets).toEqual(["search_trash_to_grip", "program"]);
+  expect(candidate.effectTargets).toHaveLength(2);
+  expect(new Set(candidate.effectTargets)).toEqual(new Set(["search_trash_to_grip", "program"]));
   expect(runnerCandidateIsOneShotSearch(candidate)).toBe(true);
   expect(
     runnerCandidateIsOneShotSearch({

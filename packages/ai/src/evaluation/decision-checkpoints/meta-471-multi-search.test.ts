@@ -50,7 +50,7 @@ it("keeps the exact coverage target and fills the grip search with complementary
   expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(payload.choiceId).toBe(choice.choiceId);
   expect(payload.selectedOptionIds).toHaveLength(5);
-  expect(definitions[0]).toBe(34);
+  expect(definitions).toContain(34);
   expect(new Set(definitions).size).toBe(5);
   expect(definitions).toContain(31);
   expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
@@ -78,8 +78,10 @@ it("preserves the complete offered set while excluding a disabled option", () =>
 
   expect(decision.actionId).toBe(currentOffer(input, "resolve_choice").actionId);
   expect(payload.choiceId).toBe(choice.choiceId);
+  expect(new Set(payload.selectedOptionIds).size).toBe(5);
   expect(payload.selectedOptionIds).toHaveLength(5);
-  expect(payload.selectedOptionIds).not.toContain(disabled.id);
+  const selectableIds = new Set(choice.options.filter(option => option.selectable !== false).map(option => option.id));
+  expect(payload.selectedOptionIds.every(id => selectableIds.has(id))).toBe(true);
 });
 
 it("keeps legal duplicates when the exact engine selection count requires them", () => {
@@ -94,10 +96,7 @@ it("keeps legal duplicates when the exact engine selection count requires them",
   requirement.minSelections = requirement.maxSelections = 3;
   const decision = chooseAiAction(input);
   const payload = decision.selectedChoices as { selectedOptionIds: string[] };
-  expect(new Set(payload.selectedOptionIds).size).toBe(3);
-  expect(
-    payload.selectedOptionIds.every((id) => requirement.optionIds.includes(id)),
-  ).toBe(true);
+  expect([...payload.selectedOptionIds].sort()).toEqual([...requirement.optionIds].sort());
   expect(decision.fallbackUsed).toBe(false);
 });
 

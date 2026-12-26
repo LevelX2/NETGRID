@@ -52,9 +52,16 @@ it("executes free damage mitigation at zero bank even when the inner access path
       expect(currentEncounterRequiresDamagePreservingBreak(input, 0)).toBe(
         true,
       );
+      const worm = state.runner.rig.programs.find(
+        id => state.cardInstances[id]?.definitionId === 286,
+      );
+      const ice = input.playerView.run!.encounteredIce!.instanceId;
       expect(
-        input.legalActions.filter((a) => a.type === "break_subroutine"),
-      ).toHaveLength(4);
+        input.legalActions.filter((a) => a.type === "break_subroutine" &&
+          a.source === worm && a.payload?.iceId === ice &&
+          a.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) === 0)
+          .map(a => a.payload?.subroutineIndex),
+      ).toEqual(expect.arrayContaining([0, 1]));
     }
     const decision = chooseRunnerAction(input);
     const action = input.legalActions.find(

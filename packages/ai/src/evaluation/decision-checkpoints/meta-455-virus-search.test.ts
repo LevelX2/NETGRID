@@ -139,6 +139,6 @@ it("retains an affordable bound search despite an unaffordable breaker in hand",
   ).toBe("runner.rig_and_coverage");
   expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
     actionId: search.actionId,
-    stateVersion: 59,
+    stateVersion: input.playerView.stateVersion,
   });
 });

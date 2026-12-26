@@ -17,7 +17,8 @@ import {
   buildAiDecisionInput,
   type AiDecisionInputWithDeckCapabilities,
 } from "../../runtime/ai-decision-input";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { resetResidentPlanPortfolioMemory, residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
+import type { PunishState } from "../../corp/punish/punish-types";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
 import { shadoeTagAndBagDeckForTest } from "../meta-ten-standard-decks.test-support";
@@ -35,7 +36,17 @@ const POLITICAL = 421;
 const ON_CALL = 420;
 const FILLER = 404;
 const LAB = 7;
-const DRAW = "c8";
+function drawId(input: AiDecisionInputWithDeckCapabilities) {
+  const offer = input.legalActions.find(a => a.type === "draw_card" && a.source === "basic_action");
+  expect(offer).toBeDefined();
+  return offer!.actionId;
+}
+function selectedDrawNeed(input: AiDecisionInputWithDeckCapabilities, decision: ReturnType<typeof chooseAiAction>) {
+  const root = residentPlanPortfolioSnapshot(input)?.instances.find(instance =>
+    instance.instanceId === decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId &&
+    instance.moduleId === "corp.punish_campaign");
+  return (root?.moduleState as PunishState | undefined)?.signal.developmentDrawNeed;
+}
 
 const testedMatches = new Set<string>();
 afterEach(() => {
@@ -62,20 +73,15 @@ it("samples once for six compatible damage cards with the exact Hand leaf and Pu
     parentInstanceId: plan.rootPlanInstanceId,
     parentNeedId: "draw-tag-damage-component:corp:0",
   });
-  expect(plan.portfolio).toContainEqual(
-    expect.objectContaining({
-      moduleId: "corp.punish_campaign",
-      instanceId: plan.rootPlanInstanceId,
-      evidenceCodes: expect.arrayContaining([
-        "corp_punish_draw_hits:6/42",
-        "corp_punish_draw_missing_roles:damage",
-        "corp_punish_draw_line_min_credits:4",
-        "corp_punish_draw_line_min_clicks:3",
-      ]),
-    }),
-  );
+  expect(selectedDrawNeed(input, decision)).toMatchObject({
+    hits: 6,
+    population: 42,
+    missingRoles: ["damage"],
+    leastLineCredits: 4,
+    leastLineClicks: 3,
+  });
   expect(plan.route).toMatchObject({
-    actionId: DRAW,
+    actionId: drawId(input),
     stateVersion,
     semanticActionType: "draw.card",
   });
@@ -95,15 +101,8 @@ it("can look for the tag when the held damage is already sufficient", () => {
     extras: [AUDIT, CHANCE],
   });
   const { action, decision } = select(input);
-  expect(action.actionId).toBe(DRAW);
-  expect(decision.decisionDebug?.planFirstDecision?.portfolio).toContainEqual(
-    expect.objectContaining({
-      moduleId: "corp.punish_campaign",
-      evidenceCodes: expect.arrayContaining([
-        "corp_punish_draw_missing_roles:tag",
-      ]),
-    }),
-  );
+  expect(action.actionId).toBe(drawId(input));
+  expect(selectedDrawNeed(input, decision)?.missingRoles).toEqual(["tag"]);
 });
 
 it.each([
@@ -125,12 +124,12 @@ it.each([
 ])("blocks the sample for $variant", ({ blocker, ...options }) => {
   const { input } = fixture(options);
   const { decision } = select(input);
-  expect(decision.actionId).not.toBe(DRAW);
+  expect(decision.actionId).not.toBe(drawId(input));
   expect(
     decision.decisionDebug?.planFirstDecision?.dispositions,
   ).toContainEqual(
     expect.objectContaining({
-      actionId: DRAW,
+      actionId: drawId(input),
       evidenceCode: `corp_draw_admission:${blocker}:punish_component_search`,
     }),
   );
@@ -143,7 +142,7 @@ it("does not spend the last click on a draw when a concrete score can close", ()
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.score_agenda");
-  expect(drawBlockedForCompetition(decision)).toBe(true);
+  expect(drawBlockedForCompetition(decision, input)).toBe(true);
   const advanced = apply(state, action);
   const score = getLegalActions(advanced, "corp").find(
     (candidate) => candidate.type === "score_agenda",
@@ -164,7 +163,7 @@ it("keeps the last click for an acute open central with a real affordable stop",
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.defend_servers");
-  expect(drawBlockedForCompetition(decision)).toBe(true);
+  expect(drawBlockedForCompetition(decision, input)).toBe(true);
   expect(
     apply(state, action).corp.servers.find((server) => server.id === "rd")?.ice,
   ).toContain(action.source);
@@ -180,14 +179,14 @@ it.each([FILLER, SCORCHED])(
     });
     const before = hashState(state);
     const { action } = select(input);
-    expect(action.actionId).toBe(DRAW);
+    expect(action.actionId).toBe(drawId(input));
     expect(hashState(state)).toBe(before);
     const drawn = apply(state, action);
     expect(drawn.corp.hq).toHaveLength(4);
     expect(drawn.cardInstances[drawn.corp.hq.at(-1)!]?.definitionId).toBe(top);
     const next = buildInput(drawn);
-    expect(next.legalActions.some((a) => a.actionId === DRAW)).toBe(true);
-    expect(select(next).decision.actionId).not.toBe(DRAW);
+    const nextDraw = drawId(next);
+    expect(select(next).decision.actionId).not.toBe(nextDraw);
   },
 );
 
@@ -202,7 +201,7 @@ it.each([
 ])("does not draw for $variant", (options) => {
   const { input } = fixture(options);
   const { decision } = select(input);
-  expect(decision.actionId).not.toBe(DRAW);
+  expect(decision.actionId).not.toBe(drawId(input));
   expect(
     decision.decisionDebug?.planFirstDecision?.portfolio,
   ).not.toContainEqual(
@@ -214,10 +213,11 @@ it.each([
 
 function drawBlockedForCompetition(
   decision: ReturnType<typeof chooseAiAction>,
+  input: AiDecisionInputWithDeckCapabilities,
 ) {
   return decision.decisionDebug?.planFirstDecision?.dispositions.some(
     (item) =>
-      item.actionId === DRAW &&
+      item.actionId === drawId(input) &&
       item.evidenceCode ===
         "corp_draw_admission:blocked_competing_score_or_defense:punish_component_search",
   );
