@@ -323,6 +323,18 @@ erzeugen noch keinen Beleg für den Run. Kartenpreis, Gutschrift und
 anschließender Verlust bei Runbeginn sind eigene Vorgänge. Der Saldo des
 Creditpools kann deshalb trotz Zahlung steigen.
 
+Bei `encounterTax` zahlt der Runner für den Eintritt in die nächste
+Begegnung. Das Ereignis kann von der Korp stammen, auch nach Wahl der
+Rez-Reserven. Rez- und Runner-Zahlung bleiben getrennt. Bei einem Rez
+in einem anderen Fort bezeichnet `serverId` weiterhin die Position der
+aktivierten Karte. Das angegriffene Fort `encounterTaxServerId`, das
+ICE `targetIceDefinitionId`, die offene Ursache `encounterTaxSource`
+und der Gesamtpreis `encounterTaxForFutureIce` sind bereits bei der
+Finanzierungsfrage bekannt. Im offenen Fenster fehlt `encounterTaxPaid`.
+Die Runner-Fortsetzung meldet dieselbe Fensterkennung und die tatsächlich
+bezahlten Anteile. Null als Zahlung bedeutet, dass der Preis unbezahlbar
+war und der Run endet. In diesem Fall gibt es keinen Einzugsbeleg.
+
 Bei `jackOut` bezeichnet `runId` den verlassenen Run. Während der
 Finanzierung bleibt er offen. Erst der Abbruch belegt die Position vor
 dem nächsten ICE oder vor dem Zugriff und bei einem Aufpreis den Einzug.

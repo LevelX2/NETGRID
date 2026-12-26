@@ -615,7 +615,9 @@ function runnerCostPenaltySupportEventContext(
     const prior = previousState.runnerCostPenaltySupportWindow;
     if (
       (prior?.paymentContext === "runner_run_start" ||
-        (prior?.paymentContext === "runner_run" && legalAction.type === "jack_out")) &&
+        (prior?.paymentContext === "runner_run" &&
+          (legalAction.type === "jack_out" ||
+            previousState.run?.pendingEncounterEntryIceId !== undefined))) &&
       legalAction.payload?.runnerCostPenaltySupportWindowClosed === true
     )
       return { runnerCostPenaltySupportWindowId: prior.windowId };

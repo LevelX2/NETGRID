@@ -140,6 +140,18 @@ wiederkehrenden Credits eine Zweckbindung, die den regulären Start
 ausschließt. Den tatsächlichen Einzug belegt inzwischen
 [`runCreditPayments`](../../engine/public-event-payload-architecture.md#bezahlte-run-kosten).
 
+**Offene Spielsteuerung bei Ghost Town (04a.12.4).** Ghost Town (1323)
+mit zwei Virusmarkern, Ball and Chain (434) außen vor aktivem ICE 589 in
+HQ. Nach `spend_1`, zweimal „Normal fortsetzen“ und dem Passieren des
+äußeren ICE sind für den Eintritt 2 Credits fällig. Mit 5 Poolcredits
+gelingt die Zahlung in der letzten Auswahl. Mit einem Poolcredit und
+Chiba (191) öffnet sich die Finanzierung, aber `getLegalActions` bricht
+vor dem Angebot ab. Die Bankhilfe ist in `encounter-entry.ts` noch
+an `resolve_choice` (`rn`) gebunden. `legal-actions.ts` verlangt für
+den offenen Eintritt `continue_run` (`r5`). Dieser bereits in der Basis
+vorhandene Fehler braucht eine eigene Korrektur der Aktionsbindung.
+Die Chronik darf keinen erfolgten Einzug für das offene Fenster anzeigen.
+
 **Weitere Einzüge außerhalb dieser beiden Funktionen.** 04a.13 prüft
 `payment/runner-event-payment.ts`, `spendRunnerTagRemovalCredits` in
 `state-runtime-resolvers.ts` und `spendRunnerAccessTrashCredits` in

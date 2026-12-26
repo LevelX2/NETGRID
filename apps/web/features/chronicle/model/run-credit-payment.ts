@@ -1,6 +1,8 @@
 import {
   isCardDefinitionId,
+  isRemoteServerId,
   isRunId,
+  isRunnerPaymentWindowId,
   isPublicResolvedGameEffectId,
   publicEventIdentity,
   type CardDefinitionId,
@@ -49,7 +51,7 @@ type RunPayment = RunnerReservePayment &
   (
     | { purpose: "startTax"; causeDefinitionIds: CardDefinitionId[] }
     | Pick<
-        Extract<PublicRunCreditPayment, { purpose: "jackOut" }>,
+        Extract<PublicRunCreditPayment, { runId: unknown }>,
         "purpose" | "runId"
       >
   );
@@ -60,7 +62,9 @@ function readPayment(
 ): RunPayment {
   if (
     !receipt ||
-    (receipt.purpose !== "startTax" && receipt.purpose !== "jackOut") ||
+    (receipt.purpose !== "startTax" &&
+      receipt.purpose !== "jackOut" &&
+      receipt.purpose !== "encounterTax") ||
     !Array.isArray(receipt.reserves)
   )
     throw Error("chronicle_run_payment_invalid");
@@ -135,6 +139,15 @@ export function runCreditPayments(event: PublicGameEvent): RunPayment[] {
   if (raw !== undefined && (!Array.isArray(raw) || !raw.length))
     throw Error("chronicle_run_payment_invalid");
   const payments = raw?.map((r) => readPayment(event, r)) ?? [];
+  const entries = payments.filter((r) => r.purpose === "encounterTax");
+  if (
+    entries.length &&
+    (entries.length !== 1 ||
+      entries[0]!.total !== p.encounterTaxForFutureIce ||
+      entries[0]!.total !== p.encounterTaxPaid ||
+      p.runnerCostPenaltySupportWindowOpened === true)
+  )
+    throw Error("chronicle_encounter_tax_payment_unbound");
   const exits = payments.filter((r) => r.purpose === "jackOut");
   if (action === "jack_out") {
     const due =
@@ -191,6 +204,48 @@ export function runCreditPayments(event: PublicGameEvent): RunPayment[] {
       throw Error("chronicle_run_payment_binding_invalid");
   }
   return payments;
+}
+
+export function encounterTax(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  if (
+    p.encounterTaxForFutureIce === undefined &&
+    p.encounterTaxPaid === undefined &&
+    p.encounterTaxSource === undefined &&
+    p.encounterTaxServerId === undefined &&
+    !p.runCreditPayments?.some((r) => r.purpose === "encounterTax")
+  )
+    return;
+  const payment = runCreditPayments(event).find(
+    (r) => r.purpose === "encounterTax",
+  );
+  const due = amount(p.encounterTaxForFutureIce, 1);
+  const source = p.encounterTaxSource,
+    ice = p.targetIceDefinitionId;
+  const server = p.encounterTaxServerId;
+  if (
+    !isCardDefinitionId(source) ||
+    !isCardDefinitionId(ice) ||
+    (server !== "hq" &&
+      server !== "rd" &&
+      server !== "archives" &&
+      !isRemoteServerId(server))
+  )
+    throw Error("chronicle_encounter_tax_context_invalid");
+  const context = { source, ice, server, due };
+  if (p.runnerCostPenaltySupportWindowOpened === true) {
+    if (
+      p.encounterTaxPaid !== undefined ||
+      !isRunnerPaymentWindowId(p.runnerCostPenaltySupportWindowId) ||
+      p.result !== "continued"
+    )
+      throw Error("chronicle_encounter_tax_opening_invalid");
+    return { ...context, status: "pending" as const };
+  }
+  if (payment) return { ...context, status: "paid" as const, payment };
+  if (p.encounterTaxPaid !== 0 || p.result !== "ended")
+    throw Error("chronicle_encounter_tax_payment_unbound");
+  return { ...context, status: "unpaid" as const };
 }
 
 function runCauses(
@@ -300,7 +355,8 @@ export function jackOutProgramOutcome(
   const source = runCauses(ids, name);
   return {
     outcome: t("details.jackOutProgramKept", { source }),
-    card: ids.length === 1 ? { cardDefinitionId: ids[0]!, cardTitle: source } : {},
+    card:
+      ids.length === 1 ? { cardDefinitionId: ids[0]!, cardTitle: source } : {},
   };
 }
 
@@ -309,12 +365,15 @@ export function runCreditPaymentText(
   name: (id: CardDefinitionId) => string | undefined,
   t: ChronicleTranslate,
 ) {
-  return runCreditPayments(event).map((payment) => {
-    if (payment.purpose === "jackOut")
-      return runnerReservePaymentText(payment, name, t);
-    return t("event.runStartTax", {
-      sources: runCauses(payment.causeDefinitionIds, name),
-      payment: runnerReservePaymentText(payment, name, t),
+  // Encounter entry has its own Runner item, even on a Corp rez event.
+  return runCreditPayments(event)
+    .filter((p) => p.purpose !== "encounterTax")
+    .map((payment) => {
+      if (payment.purpose !== "startTax")
+        return runnerReservePaymentText(payment, name, t);
+      return t("event.runStartTax", {
+        sources: runCauses(payment.causeDefinitionIds, name),
+        payment: runnerReservePaymentText(payment, name, t),
+      });
     });
-  });
 }

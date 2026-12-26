@@ -1,3 +1,4 @@
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import {
   corpIceRezPaymentBalance,
   type CorpIceRezPaymentSelection,
@@ -67,7 +68,7 @@ export function openCorpIceRezPaymentChoice(
 
 export function resolveCorpIceRezPaymentChoice(
   state: GameState,
-  legalAction: LegalAction,
+  legalAction: RunPaymentAction,
   playerAction: PlayerAction,
   complete: (
     action: LegalAction,
@@ -121,9 +122,11 @@ export function resolveCorpIceRezPaymentChoice(
   });
   if (!corpIceRezPaymentBalance(current, selection)?.canPay)
     throw new Error("corp_ice_rez_payment_selection_unpayable");
-  const original = structuredClone(continuation.rezAction);
+  const original: RunPaymentAction = structuredClone(continuation.rezAction);
   delete state.pendingChoice;
   complete(original, selection, continuation.runContinuation);
+  if (original.runCreditPayments)
+    legalAction.runCreditPayments = original.runCreditPayments;
   // The committed result is no longer the opening of this payment window.
   delete original.payload?.corpIceRezPaymentChoiceOpened;
   legalAction.payload = {

@@ -88,11 +88,13 @@ export function beginEncounter(
   const encounterTaxPayment = payEncounterTaxForFutureIce(
     runDurationPaymentHost(host.state),
     paymentAction,
+    legalAction,
   );
   if (encounterTaxPayment.handled && legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...(paymentAction?.payload ?? {}),
+      encounterTaxServerId: run.attackedServerId,
       targetIceDefinitionId: entryDefinition.id,
     };
   }
