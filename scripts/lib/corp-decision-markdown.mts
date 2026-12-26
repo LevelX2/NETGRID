@@ -923,10 +923,23 @@ function showSafekeeping(w: W, lines: string[]) {
   const { safekeeping, windowChecks } = w.observation;
   if (!safekeeping.length) return;
   const checks = windowChecks.filter((c) => c.purpose === "safekeeping");
+  const stages = checks.map((c) => {
+    if (c.pair === null) return "stopped";
+    const pair = w.observation.windowPairs[c.pair]!;
+    return pair.wait.knowledge === "known" && pair.install.knowledge === "known"
+      ? "complete"
+      : "open";
+  });
   lines.push(
     "",
-    "**Vorsorgliche Sicherung** · Geprüft " +
-      safekeeping.length +
+    "**Vorsorgliche Sicherung** · Wege " +
+      checks.length +
+      " · Vor dem Vergleich abgebrochen " +
+      stages.filter((s) => s === "stopped").length +
+      " · Vergleich offen " +
+      stages.filter((s) => s === "open").length +
+      " · Vergleich vollständig " +
+      stages.filter((s) => s === "complete").length +
       " · Zugelassen " +
       safekeeping.filter((s) => s.outcome === "offered").length,
     "",
@@ -953,7 +966,11 @@ function showSafekeeping(w: W, lines: string[]) {
           (row.protectionUnknown ? " · " + label(row.protectionUnknown) : "");
     const verdict = {
       offered: "Als Sicherung zugelassen",
-      risk: "Nach Risikoprüfung zurückgestellt",
+      risk: {
+        stopped: "Vor dem Risikovergleich zurückgestellt",
+        open: "Bei offenem Risikovergleich zurückgestellt",
+        complete: "Nach Risikoprüfung zurückgestellt",
+      }[stages[i]!],
       protection: "Nach Schutzprüfung zurückgestellt",
     }[row.outcome];
     lines.push(

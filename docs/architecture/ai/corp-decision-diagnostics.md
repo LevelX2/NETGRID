@@ -411,7 +411,10 @@ Die [vorsorgliche Sicherung](../../../packages/ai/src/corp/score/agenda-safekeep
 kann für dasselbe Projekt später eine eigene Rechnung auslösen.
 `observation.safekeeping` hält je Sicherungsprüfung das Risikourteil
 und den erreichten Schritt fest. `risk` endet vor der Prüfung des
-Schutzes am Ziel. `protection` endet bei dieser Prüfung und
+Schutzes am Ziel. Dabei unterscheidet der Bericht einen Abbruch
+vor dem Vergleich (`pair` ist null), ein offenes Ergebnis für
+Warten oder Einbau und einen vollständigen Risikovergleich.
+`protection` endet bei der Schutzprüfung und
 `offered` lässt den Einbau als Sicherung zu. Erst der ausgeführte
 Befehl belegt den Vollzug. Jede Sicherungsprüfung gehört genau zu
 dem beim Abgleich verbliebenen Projekt und seinen Ursprüngen.

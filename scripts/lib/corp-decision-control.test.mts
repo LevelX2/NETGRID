@@ -248,6 +248,15 @@ test("the private report distinguishes an unfunded defense, a rejected preparati
   );
   assert.match(tie, /1 \| Data Wall #\w+ HQ \| 400 .*\| 1\/1 \| 0 \| 1/);
   assert.match(tie, /2 \| Wall of Static #\w+ HQ \| 400 .*\| 1\/1 \| 0 \| 1/);
+  const mixed = markdown.split("### Aktion 122\n")[1]!.split("### Aktion")[0]!;
+  assert.match(
+    mixed,
+    /Wege 2 · Vor dem Vergleich abgebrochen 0 · Vergleich offen 1 · Vergleich vollständig 1 · Zugelassen 0/,
+  );
+  assert.match(
+    mixed,
+    /Superior Net Barriers r2 .*Zugriffsrisiko nach Einbau ungeklärt .*Bei offenem Risikovergleich zurückgestellt/,
+  );
   const prep = iceSection(markdown, 170);
   assert.match(
     prep,
@@ -311,12 +320,30 @@ test("the private report keeps early stops separate from the three safekeeping c
   );
   assert.doesNotMatch(first, /Geprüfte Einbaubefehle/);
 
+  const stopped = markdown
+    .split("### Aktion 198\n")[1]!
+    .split("### Aktion")[0]!;
+  assert.match(
+    stopped,
+    /Wege 3 · Vor dem Vergleich abgebrochen 3 · Vergleich offen 0 · Vergleich vollständig 0 · Zugelassen 0/,
+  );
+  assert.equal(
+    stopped.match(
+      /Abbruch beim Übergang zum Runner .*Vor dem Risikovergleich zurückgestellt/g,
+    )?.length,
+    3,
+  );
+  assert.doesNotMatch(stopped, /Nach Risikoprüfung zurückgestellt/);
+  assert.match(
+    markdown,
+    /Risiko beim Warten in HQ ungeklärt .*Bei offenem Risikovergleich zurückgestellt/,
+  );
   const section = markdown
     .split("### Aktion 236\n")[1]!
     .split("### Aktion")[0]!;
   assert.match(
     section,
-    /\*\*Vorsorgliche Sicherung\*\* · Geprüft 3 · Zugelassen 2/,
+    /\*\*Vorsorgliche Sicherung\*\* · Wege 3 · Vor dem Vergleich abgebrochen 0 · Vergleich offen 0 · Vergleich vollständig 3 · Zugelassen 2/,
   );
   assert.match(section, /Geprüfte Einbaubefehle 3 · Identifizierte Punkte 9/);
   assert.equal(
