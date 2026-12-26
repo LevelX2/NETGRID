@@ -1426,7 +1426,7 @@ describe("private strategic Corp observation", () => {
     expect(second?.blockers).toContain("corp_score_route_unavailable");
     expect(second?.enumerated).toEqual([]);
     expect(
-      domain.resources.central.some(
+      domain.resources.installations.some(
         (x) =>
           x.assessment.reason ===
           "corp_ice_install_cannot_reduce_engine_certified_zero_access_probability",
@@ -1776,7 +1776,7 @@ describe("same ICE for a central and a scoring remote", () => {
         initialCenters: [],
         scoreDefense: [],
         services: [],
-        central: [],
+        installations: [],
         scans: [],
         selected: [],
         finalSupport: [],

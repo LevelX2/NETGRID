@@ -34,17 +34,23 @@ export type CorpStrategyProbe = {
   };
   legalIce?: ReturnType<typeof observeLegalIce>;
   protection?: ReturnType<typeof observeIceClaims>;
-  exclusions?: {
-    actionId: string;
-    reason:
-      | "score_precedes_layer"
-      | "score_precedes_capacity"
-      | "no_install_projection"
-      | "stalled_funding"
-      | "funded_search_first"
-      | "protected_opening_first"
-      | "existing_stop";
-  }[];
+  exclusions?: ({ actionId: string } & (
+    | {
+        reason: "no_install_projection";
+        staging: import("./corp-defense-contracts").CorpIceStagingReview;
+      }
+    | {
+        reason:
+          | "score_precedes_layer"
+          | "score_precedes_capacity"
+          | "stalled_funding"
+          | "funded_search_first"
+          | "protected_opening_first"
+          | "existing_stop"
+          | "other_remote_target"
+          | "last_click_income";
+      }
+  ))[];
   central?: ReturnType<typeof observeCentralAllocation>;
   direct?: ReturnType<typeof observeScoreClaims>;
   reconciled?: ReturnType<typeof observeScoreClaims>;

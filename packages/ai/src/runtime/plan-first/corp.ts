@@ -794,7 +794,7 @@ function buildCorpDomain(
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
     ...(alternativeSite ? { comparisonSite: alternativeSite } : {}),
-    ...(resources ? { observeCentral: resources.central } : {}),
+    ...(resources ? { observeInstallation: resources.installation } : {}),
     ...(strategy?.exclusions ? { exclusions: strategy.exclusions } : {}),
     financedSearch: agendaSearch?.canDeferCentralFunding === true,
     terminalRezReserveSignals,

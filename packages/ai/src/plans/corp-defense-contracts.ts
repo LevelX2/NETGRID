@@ -9,6 +9,58 @@ import type { CorpRunStartIceMoveTarget } from "../actions/run-start-ice-move-fa
 import type { CorpRunStartIceStrengthTarget } from "../actions/run-start-ice-strength-facts";
 import type { CorpScorePriorityClass } from "./corp-score-contracts";
 
+/** A preparation is a proposal to install. It certifies neither rez nor protection. */
+type IceStagingBudget = Readonly<{
+  install: number;
+  remaining: number;
+  clicksLeft: number;
+  rez: number;
+  gap: number;
+}>;
+
+export type CorpIceStagingReview =
+  | {
+      status: "skipped";
+      reason:
+        | "after_draw"
+        | "same_site_alternative"
+        | "other_site_alternative"
+        | "score_plan"
+        | "bound_protection"
+        | "secured_project";
+    }
+  | {
+      status: "declined";
+      reason:
+        | "no_site_objective"
+        | "missing_site"
+        | "existing_layer"
+        | "central_precedence"
+        | "no_remote_pressure"
+        | "unknown_quote"
+        | "future_only"
+        | "pending_choice"
+        | "no_current_effect"
+        | "ineligible_cost"
+        | "install_unfunded"
+        | "unknown_remote_path"
+        | "no_path_improvement"
+        | "terminal_rez_gap"
+        | "funding_horizon"
+        | "central_reserve"
+        | "limited_layer_value";
+      budget?: IceStagingBudget;
+    }
+  | {
+      status: "offered";
+      service: string;
+      budget: IceStagingBudget;
+      pressure: NonNullable<CorpGenericDefenseSignal["centralPressure"]> | null;
+      stop: boolean;
+      taxOrDamage: boolean;
+      disruption: boolean;
+    };
+
 export type CorpDefenseSignalBase = {
   defenseId: string;
   serverId: string;

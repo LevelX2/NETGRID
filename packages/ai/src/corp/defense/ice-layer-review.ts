@@ -86,8 +86,7 @@ export function reviewIceLayer(
     allocation,
     CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
     parent,
-    undefined,
-    central ? review.action : undefined,
+    central ? { requestedLayer: review.action } : undefined,
   );
   if (!signal || signal.kind !== "generic" || signal.urgent)
     return reject("no_viable_staging_path");

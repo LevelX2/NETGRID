@@ -43,7 +43,7 @@ function protectionBudget(p: CorpFundedIceInstallRouteProjection) {
   };
 }
 
-function centralResult(a: CorpGlobalDefenseInstallRouteAssessment) {
+function installationResult(a: CorpGlobalDefenseInstallRouteAssessment) {
   if (a.knowledge === "unknown" || a.disposition === "effect_missing")
     return {
       status: a.knowledge === "unknown" ? ("unknown" as const) : a.disposition,
@@ -132,13 +132,15 @@ export type CorpResourceTrace = {
   steps: ReturnType<typeof observeOfferSteps>;
   income: ReturnType<typeof observeIncome>;
   admittedIncome: ReturnType<typeof observeIncome>;
-  initialCenters: CorpResourceTrace["central"];
+  initialCenters: CorpResourceTrace["installations"];
   scoreDefense: ReturnType<typeof observeDefenseScoreCosts>;
   allocation: CorpAllocationOffers;
-  central: Array<{
+  installations: Array<{
     actionId: string;
     fort: string;
-    assessment: ReturnType<typeof centralResult>;
+    source: string;
+    version: number;
+    assessment: ReturnType<typeof installationResult>;
   }>;
   scans: Array<{
     project: string;
@@ -165,11 +167,11 @@ export function observeCorpResources(
 ) {
   const steps = observeOfferSteps(input, candidates);
   let examined = 0;
-  const initialCenters: CorpResourceTrace["central"] = [];
+  const initialCenters: CorpResourceTrace["installations"] = [];
   const scoreDefense: CorpResourceTrace["scoreDefense"] = [];
   let income: ReturnType<typeof observeIncome> | undefined;
   let fundingSources: FundingSources | undefined;
-  const central: CorpResourceTrace["central"] = [],
+  const installations: CorpResourceTrace["installations"] = [],
     scans: CorpResourceTrace["scans"] = [];
   let allocation: CorpAllocationOffers | undefined;
   let offers: Funding | undefined,
@@ -207,7 +209,9 @@ export function observeCorpResources(
       initialCenters.push({
         actionId,
         fort,
-        assessment: centralResult(assessment),
+        source: install.source,
+        version: install.expiresAtStateVersion,
+        assessment: installationResult(assessment),
       });
     },
     beforeSelection(offers: CorpAllocationOffers) {
@@ -219,14 +223,19 @@ export function observeCorpResources(
         throw Error("corp_allocation:observation_order");
       allocation = offers;
     },
-    central(
+    installation(
       actionId: string,
       fort: string,
       assessment: CorpGlobalDefenseInstallRouteAssessment,
     ) {
-      if (fort !== "hq" && fort !== "rd") return;
-      verify(actionId, fort);
-      central.push({ actionId, fort, assessment: centralResult(assessment) });
+      const action = verify(actionId, fort);
+      installations.push({
+        actionId,
+        fort,
+        source: action.source,
+        version: action.expiresAtStateVersion,
+        assessment: installationResult(assessment),
+      });
     },
     route(project: Project, p: CorpFundedIceInstallRouteProjection) {
       verify(p.actionId, project.serverId);
@@ -307,7 +316,7 @@ export function observeCorpResources(
         admittedIncome: observeIncome(economy, fundingSources),
         services: serviceClaims(defense),
         allocation,
-        central,
+        installations,
         scans,
         selected,
         offers,

@@ -188,7 +188,7 @@ export function corpFundedDefenseContinuationWindow(params: {
       params.centralAllocation,
       CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
       parent,
-      params.available,
+      { paymentBudget: params.available },
     );
     if (
       staging ||

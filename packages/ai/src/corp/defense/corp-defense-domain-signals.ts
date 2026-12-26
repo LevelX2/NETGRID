@@ -14,6 +14,7 @@ import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import type {
   CorpDefenseSignal,
   CorpGenericDefenseSignal,
+  CorpIceStagingReview,
 } from "../../plans/corp-defense-contracts";
 import type {
   AiDecisionInput,
@@ -256,19 +257,32 @@ export function corpQualitativeIceStagingSignal(
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
   facts: CorpDefenseDomainSignalFacts,
   layeredParent?: CorpLayeredIceStagingParent,
-  paymentBudget?: Readonly<{ credits: number; clicks: number }>,
-  requestedLayer?: string,
+  options?: {
+    paymentBudget?: Readonly<{ credits: number; clicks: number }>;
+    requestedLayer?: string;
+    observe?: (review: CorpIceStagingReview) => void;
+  },
 ): CorpDefenseSignal | undefined {
+  const observe = options?.observe;
+  type Declined = Extract<CorpIceStagingReview, { status: "declined" }>;
+  function reject(
+    reason: Declined["reason"],
+    budget?: Declined["budget"],
+  ): undefined {
+    observe?.({ status: "declined", reason, ...(budget ? { budget } : {}) });
+    return undefined;
+  }
   const isCentral = serverId === "hq" || serverId === "rd";
   const isExistingRemote = isRemoteServerId(serverId);
   const isBoundNewRemote =
     serverId === "new_remote" && layeredParent?.kind === "remote";
-  if (!isCentral && !isExistingRemote && !isBoundNewRemote) return undefined;
-  const available = paymentBudget ?? input.playerView.own;
+  if (!isCentral && !isExistingRemote && !isBoundNewRemote)
+    return reject("no_site_objective");
+  const available = options?.paymentBudget ?? input.playerView.own;
   const server = input.playerView.servers.find(
     (candidateServer) => candidateServer.id === serverId,
   );
-  if (!server && !isBoundNewRemote) return undefined;
+  if (!server && !isBoundNewRemote) return reject("missing_site");
   const serverIce = server?.ice ?? [];
   const serverRoot = visibleInstalledRoot(server);
   const terminalCentralAdditionalLayer =
@@ -281,7 +295,7 @@ export function corpQualitativeIceStagingSignal(
     })?.threat === "terminal";
   const extraCentral =
     isCentral &&
-    requestedLayer === candidate.actionId &&
+    options?.requestedLayer === candidate.actionId &&
     centralAllocation?.status === "known";
   if (
     serverIce.length > 0 &&
@@ -289,7 +303,7 @@ export function corpQualitativeIceStagingSignal(
     !terminalCentralAdditionalLayer &&
     !(isExistingRemote && layeredParent)
   ) {
-    return undefined;
+    return reject("existing_layer");
   }
   const bothCentralsEmpty = ["hq", "rd"].every(
     (centralServerId) =>
@@ -305,7 +319,7 @@ export function corpQualitativeIceStagingSignal(
         ? centralAllocation.selectedServerId !== serverId
         : !bothCentralsEmpty)
     ) {
-      return undefined;
+      return reject("central_precedence");
     }
   } else {
     const handOverflow =
@@ -320,7 +334,7 @@ export function corpQualitativeIceStagingSignal(
       !layeredParent &&
       (!handOverflow || serverRoot.length === 0 || !bothCentralsCovered)
     ) {
-      return undefined;
+      return reject("no_remote_pressure");
     }
   }
   const action = input.legalActions.find(
@@ -331,32 +345,54 @@ export function corpQualitativeIceStagingSignal(
   );
   const install = readCorpIceInstallFacts(input, action, sourceCard, serverId);
   if (!action || !sourceCard || install.position !== "not_excluded_by_position")
-    return undefined;
+    return reject(
+      install.position === "untargeted_future_only"
+        ? "future_only"
+        : "unknown_quote",
+    );
   const { profile: sourceDefense, rezCredits } = install;
   if (
     action.targetRequirements.length > 0 ||
-    (action.choiceRequirements?.length ?? 0) > 0 ||
-    !candidate.sourceDefinitionId ||
-    !sourceDefense.isVisibleIce ||
-    (!sourceDefense.hasImmediateStop &&
-      !sourceDefense.hasMeaningfulTaxOrDamage &&
-      !sourceDefense.hasEncounterDisruption) ||
+    (action.choiceRequirements?.length ?? 0) > 0
+  )
+    return reject("pending_choice");
+  if (!candidate.sourceDefinitionId || !sourceDefense.isVisibleIce)
+    return reject("unknown_quote");
+  if (
+    !sourceDefense.hasImmediateStop &&
+    !sourceDefense.hasMeaningfulTaxOrDamage &&
+    !sourceDefense.hasEncounterDisruption
+  )
+    return reject("no_current_effect");
+  if (
     !facts.hasExactNonNegativeCostProfile(candidate) ||
     candidate.costProfile.clickCost !== 1 ||
-    candidate.costProfile.creditCost === undefined ||
-    candidate.costProfile.creditCost > available.credits
-  ) {
-    return undefined;
-  }
-  if (
-    layeredParent?.kind === "remote" &&
-    !orderedRemotePathImproves(input, serverIce, sourceCard, action)
-  ) {
-    return undefined;
+    candidate.costProfile.creditCost === undefined
+  )
+    return reject("ineligible_cost");
+  if (candidate.costProfile.creditCost > available.credits)
+    return reject("install_unfunded");
+  if (layeredParent?.kind === "remote") {
+    const path = corpOrderedRemoteInstallPathAssessment(
+      input,
+      serverIce,
+      sourceCard,
+      action,
+    );
+    if (path.knowledge === "unknown") return reject("unknown_remote_path");
+    if (!path.improves) return reject("no_path_improvement");
   }
   const creditsAfterInstall =
     available.credits - candidate.costProfile.creditCost;
   const rezFundingGap = Math.max(0, rezCredits - creditsAfterInstall);
+  const clicksLeft = available.clicks - candidate.costProfile.clickCost;
+  const budget = observe && {
+    install: candidate.costProfile.creditCost,
+    remaining: creditsAfterInstall,
+    clicksLeft,
+    rez: rezCredits,
+    gap: rezFundingGap,
+  };
   // An added layer cannot answer the terminal access before the next Runner
   // turn when its installation consumes the last click and leaves rez unfunded.
   // Earlier staging retains its funding-prefix contract; funded layers remain
@@ -367,23 +403,24 @@ export function corpQualitativeIceStagingSignal(
         available.clicks === candidate.costProfile.clickCost)) &&
     rezFundingGap > 0
   ) {
-    return undefined;
+    return reject("terminal_rez_gap", budget);
   }
   const boundedRemoteFundingHorizon =
     layeredParent?.kind === "remote" &&
     Number.isSafeInteger(layeredParent.targetRecoveryTurns) &&
     (layeredParent.targetRecoveryTurns ?? 0) > 0 &&
     rezFundingGap <= (layeredParent.targetRecoveryTurns ?? 0) * 3;
-  if (rezFundingGap > 3 && !boundedRemoteFundingHorizon) return undefined;
+  if (rezFundingGap > 3 && !boundedRemoteFundingHorizon)
+    return reject("funding_horizon", budget);
   if (
     corpSpendConsumesKnownCentralRezReserve(
       input,
       centralAllocation,
       creditsAfterInstall,
-      available.clicks - candidate.costProfile.clickCost,
+      clicksLeft,
     )
   ) {
-    return undefined;
+    return reject("central_reserve", budget);
   }
   const unrezzedLayerCount = serverIce.filter(
     (ice) => ice.rezzed !== true,
@@ -396,16 +433,28 @@ export function corpQualitativeIceStagingSignal(
       rezFundingGap
     : undefined;
   if (layeredRemoteValue !== undefined && layeredRemoteValue < 6) {
-    return undefined;
+    return reject("limited_layer_value", budget);
   }
   const centralPressure = terminalCentralAdditionalLayer
     ? "terminal"
     : isCentral && centralAllocation?.status === "known"
       ? centralAllocation.evidence[serverId].threat
       : undefined;
+  const defenseId = `qualitative-ice-staging:${serverId}:${candidate.actionId}`;
+  if (observe && budget)
+    observe({
+      status: "offered",
+      service: defenseId,
+      budget,
+      pressure:
+        centralPressure && centralPressure !== "none" ? centralPressure : null,
+      stop: sourceDefense.hasImmediateStop,
+      taxOrDamage: sourceDefense.hasMeaningfulTaxOrDamage,
+      disruption: sourceDefense.hasEncounterDisruption,
+    });
   return {
     kind: "generic",
-    defenseId: `qualitative-ice-staging:${serverId}:${candidate.actionId}`,
+    defenseId,
     serverId,
     phase: "install_defense_support",
     sourceDefinitionIds: [candidate.sourceDefinitionId],
@@ -437,21 +486,6 @@ export function corpQualitativeIceStagingSignal(
         ? `corp_layered_remote_ice_staging:${layeredParent.kind}:${layeredParent.parentProjectId}:${serverId}:${candidate.actionId}:layers_${serverIce.length}:unrezzed_${unrezzedLayerCount}:rez_gap_${rezFundingGap}`
         : `corp_qualitative_ice_staging:${serverId}:${candidate.actionId}:rez_gap_${rezFundingGap}`,
   };
-}
-
-function orderedRemotePathImproves(
-  input: AiDecisionInput,
-  currentIce: readonly VisibleCard[],
-  sourceIce: VisibleCard,
-  action: LegalAction,
-): boolean {
-  const comparison = corpOrderedRemoteInstallPathAssessment(
-    input,
-    currentIce,
-    sourceIce,
-    action,
-  );
-  return comparison.knowledge === "known" && comparison.improves;
 }
 
 /** The same Defense path comparison serves staging and its funding window.
