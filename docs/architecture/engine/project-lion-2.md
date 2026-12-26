@@ -1,0 +1,743 @@
+# Project Lion 2 – Unterbrochene Spielaktionen zuverlässig fortsetzen
+
+**Planfassung 2 vom 26.12.2026 · Beide Planreviews ausgewertet · Erste Lieferung in Arbeit**
+
+Die erste Lieferung umfasst **LION-12a bis 12c und die Teilabnahme LION-18a**.
+Sie soll die Reihenfolge der Schadenspakete beim Run-Beginn korrigieren.
+Wenn die Engine eine Entscheidung überspringt, kann sie die Partie
+vorzeitig beenden oder einen zweiten Run zulassen. Die Korrekturen
+stehen noch aus.
+
+[Arbeitsstand](#arbeitsstand) · [17 Reviewentscheidungen](#entscheidungen-zu-allen-17-befunden) ·
+[Regeln und Architektur](#regeln-und-architektur-für-die-erste-lieferung) ·
+[Prüffälle](#reproduktion-und-befunde) · [Arbeitsaufträge](#arbeitsaufträge) ·
+[Aufwand](#aufwand-und-grenzen) · [Startprompt](#startprompt-für-einen-neuen-chat)
+
+## Arbeitsstand
+
+| Schritt | Voraussetzung | Stand | Ergebnis oder nächster Nachweis |
+| --- | --- | --- | --- |
+| [Lion 1](project-lion.md#lokale-übernahme) | LION-01 bis 11 mit 01a und 01b | Abgeschlossen | Lokaler Merge `e2368b0682` einschließlich fünf nachgeprüfter Korrekturen. |
+| Diagnose und Planfassung 1 | Zusammengeführte Engine | Abgeschlossen | F1 bis F3 auf `e2368b0682` mit synthetischen Spielstellungen beobachtet. |
+| Review A und Review B | Identische Prüffassung 1 auf `60358295c2` | Abgeschlossen | Acht Regel- und neun Architekturbefunde. Beide Instanzen halten LION-12 nach Anpassungen für startklar. |
+| Gemeinsame Auswertung | Beide Berichte und Gegenproben | Eingearbeitet | Planfassung 2 grenzt die erste Lieferung ab. Die Auswertung ist keine Abnahme des künftigen Codes. |
+| [LION-12a](#lion-12a--fehler-sichern) | Startauftrag für die erste Lieferung | Abgenommen | [Vorher-Nachweise](#nachweis-12a) auf `15b4a32f22`. |
+| [LION-12b](#lion-12b--rückkehr-und-belege-korrigieren) | 12a geprüft | Offen | Ein Empfänger für beide Einstiege, korrekte Paketbelege, Reaktionsfolge, Abbruch und Bindungsprüfung. |
+| [LION-12c](#lion-12c--übergänge-nachweisen) | 12b geprüft | Offen | Persistenz, Rücknahme, Sichtschutz, Chronik und Kosten an den geänderten Übergängen. |
+| [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Offen | Unabhängige Abnahme allein für LION-12. Hier endet der Startauftrag. |
+| [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Zurückgestellt | Die konkrete Priorität von Ziehsteuer und Erstschaden ohne Marker untersuchen. |
+| [LION-14 bis 17](#weitere-arbeit-außerhalb-der-ersten-lieferung) | Eigener Nutzen und Auftrag | Zurückgestellt | Kein pauschaler Umbau der 47 Felder. |
+| LION-18 für weitere Pakete | Tatsächlich beauftragte Folgearbeiten | Außerhalb dieser Lieferung | Nur deren zusätzliche oder veränderte Nachweise abnehmen. |
+
+Nach einem Start je Schritt Status, Revision, Belege, Reviewurteil,
+Korrekturen, Nachprüfung und Restpunkte hier nachführen. Eine angenommene
+Empfehlung ist noch kein behobener Fehler. Eine Teilabnahme schließt
+weder Folgeaufträge noch das gesamte Projekt ab.
+
+### Nachweis 12a
+
+Basis `15b4a32f22` wie im Vergleich mit `60358295c2`. Plan aus dem Hauptcheckout
+mit SHA-256 `D09FEC62A9BBCD50BD4E29A08A95E3A073071505D1A795DD36B2024DAD0C99E7`
+übernommen. Die folgenden Beobachtungen gelten für diese Engine vor 12b.
+[Diagnose](../../../tests/project-lion/marker-diagnosis.ts) mit
+`corepack pnpm exec tsx tests/project-lion/marker-diagnosis.ts` auf dem
+12a-Commit wiederholen. Die [Stellungen](../../../tests/project-lion/marker-fixture.ts)
+verwenden die Sollwerte der fünf CardSpecs aus der Grundtabelle.
+Jede Zeile enthält nach jeder Aktion Version, Hand, Hirnschaden, Tags,
+Credits, Klicks, Zufallsdifferenz, Sieger, Run, Phase, Annäherung, Wahl,
+Optionen, Seite, Angebote, D/A, Art, Pakete in Reihenfolge, Restkopien,
+Endauftrag, Stapel, Schadensnummer, Markerposition, Anzahl und weitere Effekte. JSON vor Antworten und Replay gegen Endhash.
+
+- F1 bei allen fünf Quellen, mit 214 und 396 auch nach Quellenwahl.
+  Direkt stets Korp-Sieg. Bei 439 und 467 mit persönlichem Halt öffnet
+  nach Pass die Apotheke mit einer bzw. null Karten. Ziehen rettet,
+  Verzicht tötet. Bei 679 ersetzt der eingereichte HQ-Run nach dem
+  Ziehen Run 6 durch Run 8. Bei 342 steht die Annäherung schon während
+  der Ziehwahl fest.
+- F2 mit Halt oder Hardware fehlt der Markerbeleg beim Treffer, die
+  Ziehantwort erzeugt 0/0. Ohne Apotheke liefern zwei Pässe bei 439
+  nacheinander 2/2 und 4/4. F3 nach Verzicht und letztem Pass fehlt
+  der tödliche Beleg trotz Korp-Sieg. Auch diese Fehler spielen deterministisch ab.
+- Nach 373 oder 724 öffnet mit einer Restkarte und wartender zweiter
+  Apotheke bereits die nächste Prävention. Bei 724 wird der Tag-Schaden
+  zusätzlich 439 zugerechnet. Nach 1226 bleibt der gebundene Endauftrag
+  neben der nächsten Prävention stehen, Pass tötet. Laut 1226 endet der
+  Run, laut 732 und Erstschadenvertrag sind die Ansprüche bereits entstanden.
+  Deren Vorrang folgt der Planentscheidung. Die Registrierung in
+  `runner-counter-effects.ts` liefert die Eingabe, keine Regel zur Wahl.
+  Die Mastiff-Erwähnung der Errata betrifft A-05 separat.
+- [Kontrollen](../../../tests/project-lion/marker-controls.test.ts) 6/6 grün
+  einschließlich zweier regulärer Yank-Zugriffe und Replay. Keine Produktänderung.
+  Nachschätzung für 12b 2,5–3 Tage einschließlich Ereignisvertrag,
+  zusätzlich etwa 0,5 Tag für die gemeinsame Präventionsdarstellung.
+  Sprach- und Projektionsprüfungen in 12c. Gesamtspanne etwa 5,5–8,5 Tage.
+- Unabhängiges Review 12a verlangte Korrekturen am Aufbau und Protokoll.
+  Für die Assets 1004 und 1005 schützt nun ICE 439 F&E. Diagnose inklusive
+  aller Quellen und Restposition erneut ausgeführt, Befunde unverändert,
+  alle Endhashes gleich zum Replay, erneut 6/6 Kontrollen. Separate
+  Sollproben rot für F1 (erste Wahl), F2 (2/2 am Pass) und F3 (2/1
+  beim letzten Pass). Mischfall 439 und 467 meldete als Gesamtart Hirn.
+  Nachprüfung abgeschlossen, kein offener Befund für 12a.
+
+## Grundlage und Nachweisgrenzen
+
+Beide Instanzen prüften dieselbe Planfassung 1 und den Code
+`60358295c231e9fc95cdf273cbd4baa3b79d3073`. Die untersuchten Engine-,
+Shared-, Karten- und Lion-Testdateien stimmten mit der ersten Diagnose
+überein. Bis zum Abgleich auf `15b4a32f22` betrafen die Änderungen nur
+Anweisungen und Release-Dokumentation. Beim tatsächlichen Start die neue
+lokale Basis vergleichen.
+
+Die Originale liegen lokal unter `docs/Berichte/Project-Lion-2/Planreview-1/`.
+Der Ordner wird nicht versioniert. Die Dateinamen und die folgenden
+Entscheidungen genügen zur Zuordnung in einem anderen Worktree.
+
+| Original | Beitrag |
+| --- | --- |
+| `Prueffassung-1.md` | Bytegleiche Sicherung vor der Überarbeitung. Die relativen Links beziehen sich auf das ursprüngliche Verzeichnis `docs/architecture/engine/`. |
+| `A-Spielregeln.md` | Unabhängige Regelableitung, native Fälle, Spieleransichten und gerenderte Chronik. |
+| `B-Architektur.md` | Unabhängige Abläufe, manipulierte Zustandskopien, Schnittstellen, Alternativen und Aufwand. |
+| `Auswertungsvorschlag.md` | Gemeinsame Gegenproben, darunter sechs Läufe zum Fensterhalt, acht Vergleiche mit nummerierten Angeboten und der tatsächlich ausgeführte zweite Run. |
+
+SHA-256 der Prüffassung 1 lautet
+`CCDB72F8E4B2018912618CAD0DAE6B69C3F13831B22FA97C9E19AE496F6F27B9`.
+Die Aussagen zum bisherigen Verhalten stammen aus der Diagnose, den beiden
+Prüfberichten und den Gegenproben. Beide Instanzen reproduzierten F1 bis F3.
+Die Chronik wurde als HTML geprüft. Die damaligen Replays bestätigten
+auch falsche Ergebnisse. Die Prüfungen belegen weder eine Fehlerhäufigkeit
+noch einen Datenverlust durch SQLite. Die Nachweise für Wiederöffnung,
+Undo, Kosten und den korrigierten Ablauf stehen aus.
+
+## Entscheidungen zu allen 17 Befunden
+
+Die Zuordnung verbindet die ursprünglichen Kennungen mit dem jeweiligen
+Abnahmekriterium. Blockierende Punkte aus B-01 bis B-05 und A-02 sind im
+[Arbeitsvertrag für LION-12](#regeln-und-architektur-für-die-erste-lieferung)
+entschieden. Für A-06 beschränkt sich die erste Abnahme auf die sichere
+Ausführung einer gegebenen Reihenfolge.
+
+| Kennungen | Entscheidung und Grund | Nachweis |
+| --- | --- | --- |
+| A-01, B-01 | Übernehmen. Beide Einstiege und auch der letzte Marker müssen warten. Die frühe Phase `approach_ice` beweist keine korrekte Annäherung. | [Run-Fortschritt](#run-fortschritt-und-erreichbarkeit) mit Lampenwahl, ungeschütztem Fort und tatsächlich abgewiesenem zweiten Run. |
+| A-02, B-04 | Übernehmen. Die spätere Ziehantwort ist keine Schadensquelle. Die Summe einer Aktion darf keine älteren Treffer nochmals enthalten. | [Paket und Aktion](#paket-und-aktion) mit direktem und unterbrochenem Doppeltreffer, Mischfall und Ersatz. |
+| A-03 | Übernehmen. Die gerenderte Chronik verwechselt die als Kosten zerstörte Hardware mit Mastiff. Die nötige Korrektur der gemeinsamen Darstellung gehört zur Lieferung. | [Chronik](#chronik-und-sichtschutz) mit 342 sowie dem Unterschied zwischen Vollprävention und falschem Nulltreffer. |
+| A-04 | Übernehmen. Ein unterbrochener tödlicher Treffer braucht seinen Quellenbeleg auch nach Entfernung des Runs. | [Spielende](#spielende-und-angefordertes-run-ende) am ersten, mittleren und letzten Paket. |
+| A-05 | Als eigenen Fehler anerkennen und separat zurückstellen. Das fehlende Korp-Angebot hat eine eigene Ursache in der Zuordnung der Schadensquelle. | [Korp-Ersatz](#zusatzentscheidungen-zu-korp-effekten) mit Agenda 64, Restschaden und Gegenproben. |
+| A-06 | Die Registrierungsreihenfolge begründet keine Spielregel. Als Regelziel die Korp-Wahl für unterscheidbare gleichzeitige Korp-Effekte vorsehen. Neue Wahl und deren Regelabnahme separat planen. | [Gemischte Marker](#zusatzentscheidungen-zu-korp-effekten) jetzt ohne Vorgriff auf die Reihenfolge prüfen. |
+| A-07 | Übernehmen. Alle fünf Definitionen verwenden dieselbe Schleife. | [Grundfälle](#grundfälle-mit-zwei-markern) und ein regulärer Mehrfachzugriff im selben Zug. |
+| A-08 | Übernehmen. Eine angenommene Ziehung kann leer, ersetzt, steuerpflichtig oder privat unterbrochen sein. | [Ziehungen](#ziehungen-und-tag-reaktionen), Handbewegung und [verdeckte Vergleichsfälle](#chronik-und-sichtschutz). |
+| B-02 | Übernehmen in 12. Der nachgewiesene Tag-Umweg unterbricht einen laufenden Marker und darf die zweite Apotheke nicht überspringen. | [Echte Fälle mit 525, 373 und 724](#ziehungen-und-tag-reaktionen). Der Konflikt ohne Marker bleibt bei 13. |
+| B-03 | Übernehmen mit ausdrücklicher Planentscheidung. Ein angefordertes Run-Ende lässt die Partie weiterlaufen. Bereits verdiente Ziehentscheidungen bleiben gebunden. | [Reißleine 1226](#spielende-und-angefordertes-run-ende) mit einer und zwei Kopien, Verzicht und fremder Run-ID. |
+| B-05 | Übernehmen. Auch das Fehlen eines erwarteten Eltern- oder Kindeintrags muss vor der ersten betroffenen Antwort auffallen. | [Beschädigte Kopien](#bindung-und-beschädigte-kopien) einschließlich des Bezahlten Stresstests. |
+| B-06 | Begrenzten Stapel wählen. Das Ziehkind benutzt ihn bereits. Ein zweiter unabhängiger Entscheider für den Rückweg entfällt. | [Ein Rückweg](#ein-rückweg-für-beide-einstiege) und Messung der tatsächlich belegten Tiefe. |
+| B-07 | Inventar behalten, Aufgaben ergänzen. Ein Feld kann mehrere Rückgaben enthalten oder eine ausgesetzte Wahl halten. | [47 Felder](#welche-daten-die-engine-behalten-muss) und zulässige Kombinationen je betroffener Variante. |
+| B-08 | Als nächste Untersuchung nach 12 einplanen. Der beobachtete Konflikt besteht ohne Run-Marker. Die korrekte Priorität ist ungeklärt. | [LION-13](#lion-13--tag-schaden-ohne-run-marker) mit einer und zwei 724. |
+| B-09 | Übernehmen. Die alte Pilotmessung und JSON allein decken die neuen Unterbrechungen nicht ab. | [LION-12c](#lion-12c--übergänge-nachweisen) und [Teilabnahme](#lion-18a--erste-lieferung-unabhängig-abnehmen) mit eigener Kostenschätzung. |
+
+## Regeln und Architektur für die erste Lieferung
+
+Die Engine bleibt alleinige Regelautorität. Mensch, KI und Testspieler
+reichen nur aus `LegalActions` abgeleitete Entscheidungen ein. Der
+[Spielervertrag](player-contract.md) gilt auch für Rückfragen und Simulation.
+Der [Stapel](execution-stack.md) ist privat. Seine Inhalte, Reihenfolge und
+Tiefe dürfen kein Teil der Spielerentscheidung werden.
+
+### Ein Rückweg für beide Einstiege
+
+1. [`continueRunStartAfterScoredToll`](../../../packages/engine/src/game/run/run-core-execution.ts)
+   und [`resolveRunnerRunStartOrder`](../../../packages/engine/src/game/choices/pending-choice-resolution.ts)
+   benutzen dieselbe Entscheidung über Halt, Abschluss und Abbruch.
+   Vorbereitung, Quellenwahl, Kosten und Run-Zähler werden nicht wiederholt.
+2. Beim Eintritt in die Markerfolge die fällige Anzahl je Typ und die für
+   diesen Run geltende Reihenfolge einmal binden. Das ist eine Planentscheidung.
+   Die Run-Regel führt genau eine Position nach Typ und laufender Nummer.
+   Schadensart und Betrag ergeben sich aus der geprüften Kartendefinition.
+   Prävention, Handgröße, Kosten und Gewinner jeweils am aktuellen Paket
+   bestimmen. Keinen weiteren frei veränderlichen Katalogindex und keine
+   fortlaufende Schadenssumme in den gespeicherten Zustand übernehmen.
+3. [Die Markerschleife](../../../packages/engine/src/game/engine-runtime-internal/damage-trace-runtime-hosts.ts)
+   verwendet direkt und nach einem Fenster denselben Paketabschluss.
+   Nur bei Unterbrechung einen typisierten Marker-Aufrufer auf
+   `executionStack` legen. Er wartet entweder auf sein konkretes Ergebnis
+   oder nach einmaliger Verbuchung noch auf seine Reaktion. Oberhalb ist
+   höchstens die zugehörige `first_damage_draw`-Fortsetzung aktiv.
+   Weitere Apotheken bleiben eine geordnete Liste. Die Tag-Vermeidung
+   behält vorerst ihren eigenen Stapel.
+4. [Stapeloperationen](../../../packages/engine/src/mechanics/execution-stack.ts),
+   [Typen](../../../packages/shared/src/execution-stack.ts),
+   [Treiber](../../../packages/engine/src/game/choices/advance-execution.ts)
+   und [Bindungen](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+   gemeinsam anpassen. Nur bei tatsächlich gebundener Erstschadenreaktion
+   deren Kennung verlangen. Ein verhinderter, späterer oder anderweitig
+   abgeschlossener Treffer ist zulässig. Neben einem wartenden Marker
+   keinen weiteren Marker oder fremden Aufrufer auf den Stapel legen.
+   Ein bereiter Eintrag wird vor der Rückgabe einmal entnommen.
+5. Die vier direkten Aufrufe von `resumeRunStartDamageIfReady` in
+   [pending-choice-damage](../../../packages/engine/src/game/choices/pending-choice-damage.ts)
+   und den überholten eigenständigen Rückweg `pendingRunStartDamageContinuation`
+   durch diesen Empfänger ablösen. Bereitschaft nach einer Antwort
+   **und** nach automatischer Arbeit prüfen. Nur der reguläre Abschluss darf
+   `resumeRunAfterStartEffects` genau einmal auslösen.
+
+Ein lokaler Ablauf mit eigenem Rückweg könnte die Grundfälle ebenfalls
+lösen. Er müsste den wartenden Ziehstapel zusätzlich koordinieren. Die
+gemeinsame Lösung vermeidet diese konkurrierende Entscheidung. Sie braucht
+weder einen allgemeinen neuen Ablaufinterpreter noch einen Umbau anderer
+Stapel. Die vorhandenen drei Aufrufer aus Lion 1 bleiben geschützt.
+
+### Paket und Aktion
+
+Ein Paket ist die Wirkung **eines** Markers. Eine Aktion ist ein akzeptierter
+Spielerauftrag mit genau einem Versionsschritt und einem Ereignis. Eine
+Aktion kann null, ein oder mehrere Pakete abschließen. Die Folge umfasst
+alle tatsächlich abgeschlossenen Marker dieses Run-Beginns.
+
+- [Schadensauflösung](../../../packages/engine/src/game/damage/damage-event-resolution.ts)
+  oder [Ersatz](../../../packages/engine/src/game/damage/damage-replacement.ts)
+  liefern beim Abschluss einen typisierten Ausgang. Tatsächlich erlitten,
+  vollständig verhindert, ersetzt, ignoriert und aufgeschoben unterscheiden.
+  Die Wirkung eines angekündigten Folgefensters ist noch kein Ergebnis.
+- In der abschließenden Aktion genau einen zuordenbaren öffentlichen Beleg
+  je Paket ausgeben. Bei Treffer oder Prävention den Markereffekt
+  `runner_counter_run_start_damage` mit richtiger Quelle, Typ, Reihenfolge,
+  tatsächlichem Schaden und Schadensabwürfen verwenden. Bei vollständigem
+  Ersatz dessen eigenen Beleg nutzen. Keinen zusätzlichen Nulltreffer
+  erfinden. Ein später fälliger Schaden hat einen eigenen Abschluss.
+- `damageAmount` und `cardsTrashed` umfassen nur in **dieser Aktion** neu
+  aufgelöste Schadensmengen. Kosten und andere Handbewegungen bleiben
+  getrennt. Bei gemischten Typen oder Quellen darf keine einzelne Art oder
+  Quelle die gesamte Summe beanspruchen. Handwerte müssen denselben
+  Bezugsbereich beschreiben, sonst am Einzelpaket ausweisen. Die gesamte
+  Markerfolge aus ihren einzelnen Belegen ableiten. Fehlende Ergebnisdaten an der Quelle beheben. Die spätere Ziehantwort
+  darf sie weder liefern noch durch null ersetzen.
+- Private Schadenskennung und öffentliche Zuordnung trennen. Die
+  Eröffnungsversion allein unterscheidet mehrere direkte Pakete derselben
+  Aktion nicht. Reihenfolge im Ereignis und öffentliche Quelleneffekte
+  eindeutig halten. [Öffentliche Projektion](../../../packages/engine/src/game/events/public-damage-context.ts)
+  und Empfänger an der gemeinsamen Grenze prüfen.
+
+### Spielende und angefordertes Run-Ende
+
+| Ausgang | Entscheidung und Abnahme |
+| --- | --- |
+| Regulär | Nächster Marker erst nach abgeschlossener innerer Arbeit. Nach dem letzten Marker dieselbe Regel für die Rückkehr zum Run. |
+| Run-Ende angefordert | Nur ein gebundenes `run.endAfterPrevention` desselben Runs legitimiert diesen Abbruchpfad. Laufende Antwort und bereits gebundene Erstschadenansprüche abschließen. Keine neuen Marker, keine Annäherung, kein Zugriff. Bestehende Run-Bereinigung genau einmal ausführen. |
+| Spielende | Den unmittelbar tödlichen Treffer samt Quelle genau einmal belegen, auch wenn der Run schon entfernt ist. Bei tödlicher Kindwirkung keinen früheren Treffer erneut publizieren. Alle abhängigen Fragen und Restaufträge schließen. Keine Aktion beider Seiten. |
+| Ungültige Bindung | Ein verschwundener Run ohne erklärenden Abschluss oder eine fremde Run-ID sind Fehler. Vor Übernahme der Aktion strukturiert ablehnen. |
+
+**Reißleine 1226.** Die [Karte](../../../packages/cards/src/specs/maintenance-window/mw_r63_not-my-address.card-spec.ts)
+vermeidet einen Tag und beendet den Run. Der [Abschlussauftrag](../../../packages/engine/src/game/run/run-end-after-prevention.ts)
+wartet auf die gebundene Antwort. Die [Erstschadenregel](../card-rules/first-damage-draw.md)
+bindet jede damals aktive Apotheke unabhängig vom Run. Daraus folgt für
+diese Umsetzung die folgende **Planentscheidung zur Priorität**. Nach der
+laufenden Tag-Antwort die zugehörige Ziehung und alle bereits verdienten
+Kopien in Reihenfolge abschließen. Währenddessen bleibt das Run-Ende
+vorgemerkt. Danach genau ein erfolgloser Run-Abschluss und bei verfügbaren
+Aktionen zurück zur Runner-Hauptaktion. Andere echte Spielendegründe haben
+Vorrang. Die Berichte zeigen den Konflikt. Die Entscheidung über die zweite
+Kopie ist eine fachliche Ableitung, keine bereits beobachtete Lösung.
+
+Gegenprobe mit zwei Cerberus-Markern, zwei Handkarten, 340, 525, einer
+Nachtapotheke und 1226. Nach Pass, Ziehen, `take_tag` und Reißleine ist der
+Schutz verbraucht, der Runner hat null Tags und eine Handkarte. Heute kann
+Paket 2 dennoch töten. Mit und ohne ICE, mit Verzicht auf 1226 sowie mit
+zweiter Apotheke prüfen. Bei Verzicht gelten die tatsächlichen Tag-Folgen.
+Bei zweiter Kopie deren Ziehung wahlweise bezahlen oder ablehnen. Kein
+zweites Run-Ende auslösen.
+
+**Flatline.** Tödliches erstes, mittleres und letztes Paket direkt und nach
+Pass prüfen. Beispielsweise Cerberus mit einer Startkarte oder drei Markern
+und tödlichem zweitem Treffer. Bei Mastiff mit leerer Hand ein Schaden,
+kein zufälliger Abwurf und keine weitere Erhöhung des Hirnschadens.
+Nur bis einschließlich des tödlichen Pakets Effekte und Zufall zählen.
+Nach Laden oder Replay keine fortsetzbare Arbeit dieses Runs.
+
+### Bindung und beschädigte Kopien
+
+Bei offenem Marker muss außerhalb des entfernbaren Eintrags erkennbar sein,
+welchen Aufrufer der laufende Vorgang erwartet. Ebenso muss die Phase der
+Belohnung eine angefangene Ziehung mit Quelle und, soweit vorhanden,
+Ziehfolgenkennung erkennen lassen. [`returnTo` und Schadensbindung](../../../packages/engine/src/mechanics/suspend-damage-caller.ts)
+allein erkennen ein verlorenes Ziehkind nicht. Erwartung und tatsächlichen
+Eintrag in beide Richtungen prüfen.
+
+- Marker an Run-ID, `game_rule`, `counter:<Definition>`, Definition,
+  Markertyp, Position, Phase und Schadenskennung binden. Keine erfundene
+  Karteninstanz. Bereits abgearbeitete Kopien dürfen nicht erneut offen
+  sein. Eine gültige eigenständige Ziehung oder durch Tag-Vermeidung
+  geparkte Elternziehung bleibt zulässig.
+- **Fachlicher Import** über [`validateGameState`](../../../packages/engine/src/game/validation.ts)
+  und die [Erstschadenprüfung](../../../packages/engine/src/game/state-validation/first-damage-invariants.ts).
+  **Antwort** vor dem Verbrauch der betroffenen Wahl in
+  [`resolvePendingChoice`](../../../packages/engine/src/game/choices/pending-choice-resolution.ts)
+  sowie am zuständigen automatischen Wiedereinstieg prüfen. Keine globale
+  Gesamtprüfung im normalen Aktionspfad. [`decodeStoredGameState`](../../../apps/server/src/storage-sqlite.ts)
+  dekodiert das Speicherformat. Ein erfolgreicher Decode belegt keine
+  fachliche Abnahme. Importprüfung und Wiedereintritt getrennt nachweisen.
+- In Kopien genau eine Bindung entfernen, verdoppeln, vertauschen oder
+  ändern. Unter anderem am ersten Cerberus-Fenster Position 0 bzw. 2
+  statt 1, Quelle 467 statt 439, fremde Run-ID, falscher Zug oder Zustand.
+  Die frühere Manipulation der Summe auf 90 darf keinen Beleg mit 92
+  erzeugen. Bei entfallenen Summen die Unabhängigkeit vom alten Wert zeigen.
+- Nur das Kind `first_damage_draw` entfernen, einmal vor `pay_credit` mit
+  525 und einmal bei `paidStressTestFixture(1, true)` vor `redirect_0`.
+  Die frühere Probe verlor das Ziehergebnis trotz korrekter fünf Credits.
+  Auch fehlenden Elternteil und vollständig entfernten Stapel prüfen.
+  Fachlich beschädigte Bindungen beim Import und beim ersten betroffenen
+  Übergang abweisen. Stand, Ereignisse und Zufallszähler bleiben bei
+  Ablehnung unverändert. Journal und Hash bleiben für die gesamte Historie
+  zuständig.
+
+## Reproduktion und Befunde
+
+Die ersten drei Fehler betreffen verschiedene Übergänge.
+**F1.** Die direkte Schleife setzte nach einem überlebten Treffer trotz
+offener Ziehwahl fort. **F2.** Die Wiederaufnahme las das Ergebnis aus der
+nächsten Antwort mit einem Ersatzwert null oder trug ältere Beträge in die
+neue Aktion ein. **F3.** Der tödliche Treffer entfernte den Run, bevor der
+reguläre Rückweg seinen Markereffekt abschließen konnte. Die folgenden
+Vergleiche unterscheiden diese Fehler. Ihre Sollwerte gelten auch bei
+einer anderen internen Darstellung.
+
+### Grundfälle mit zwei Markern
+
+`D/A` bedeutet tatsächlich erlittener Schaden und zufällig dafür abgeworfene
+Handkarten. Bei Handgröße `H` vor dem Treffer gilt `A = min(D, H)`. Nur
+`D > H` führt zur Flatline. Voraussetzung ist der erste Schaden des
+Seitenzuges mit einer aktiven [Nachtapotheke 732](../../../packages/cards/src/specs/maintenance-window/mw_r52_all-night-pharmacy.card-spec.ts).
+Bei Annahme wird in dieser Tabelle genau eine Karte gezogen. Kein Schutz
+wird eingesetzt. Die Marker wirken unabhängig vom angegriffenen Fort.
+
+| Quelle und Code | Hand zu Beginn | Schaden je Marker | Hand nach Paket 1 → Ziehen → Paket 2 | D/A mit Ziehen | D/A bei Verzicht |
+| --- | ---: | --- | --- | --- | --- |
+| [Cerberus 439](../../../packages/cards/src/specs/originalset-v1/onr_v1_227_cerberus.card-spec.ts) · `cerberus` | 3 | 2 Netz | 1 → 2 → 0 | 4/4 | 4/3, Flatline |
+| [Mastiff 467](../../../packages/cards/src/specs/originalset-v1/onr_v1_255_mastiff.card-spec.ts) · `mastiff` | 1 | 1 Hirn | 0 → 1 → 0 | 2/2 | 2/1, Flatline |
+| [Baskerville 9](../../../packages/cards/src/specs/classic/onr_classic_005_baskerville.card-spec.ts) · `baskerville` | 3 | 2 Netz | 1 → 2 → 0 | 4/4 | 4/3, Flatline |
+| [Lobe Yank 1004](../../../packages/cards/src/specs/chrysalid-matrix/cm_c004_lobe-yank.card-spec.ts) · `yank` | 1 | 1 Hirn | 0 → 1 → 0 | 2/2 | 2/1, Flatline |
+| [Tangled Web 1005](../../../packages/cards/src/specs/chrysalid-matrix/cm_c005_tangled-web.card-spec.ts) · `tangle` | 5 | 3 Netz | 2 → 3 → 0 | 6/6 | 6/5, Flatline |
+
+In allen fünf direkten Fehlerfällen kam die Flatline vor der Entscheidung.
+Beim Überleben nach zwei Hirntreffern sind zwei Hirnschaden und im
+Grundaufbau Handlimit drei zu erwarten. Beim tödlichen zweiten Treffer
+bleibt es bei einem vorherigen Hirnschaden. Vollständige Prävention und
+Ersatz erhalten die erste Gelegenheit. Erster tatsächlich erlittener
+Schaden verbraucht sie auch ohne aktive Apotheke, bei Verzicht oder
+Ziehung von null Karten. Ein neuer Seitenzug eröffnet eine neue Gelegenheit.
+
+### Aufbau für beide Reviewer
+
+1. Die [Mechanik-Fixtures](../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts)
+   mit `MECHANIC_SMOKE_DECKS.damagePrevention`, `createGameAfterSetup`,
+   `agendaPointsToWin: 99` und `toRunnerTurn` verwenden. Im Runnerdeck eine
+   Kopie der Definition 732 vorsehen, vorhandene Einträge dieser Definition
+   zuvor aus der Deckliste herausfiltern. Das Korpdeck um eine Kopie des
+   angegebenen ICE ergänzen. Die Nummern sind Laufzeit-IDs der Definitionen.
+2. Für Cerberus den Seed `spotcheck-cerberus-preventable-sources` und das
+   Korpdeck `spotcheck_cerberus_preventable_sources_corp` verwenden. Für
+   Mastiff jeweils `cerberus` durch `mastiff` ersetzen. Runner auf 40 Credits
+   setzen, die 732 über `moveRunnerCardCopyToGrip` auf die Hand nehmen und
+   mit `apply` und der angebotenen Aktion `install_card` installieren.
+3. In der Vergleichsstellung mit `installRunnerHardwareForTest` bei Cerberus
+   die 340 und bei Mastiff die 342 installieren. Für den direkten Pfad
+   diese Hardware weglassen. Mit [setGripCount](../../../packages/engine/src/test-fixtures/first-damage-reward-fixture.ts)
+   die Handgröße aus der Tabelle einstellen. Mit `setCardCounterForTest`
+   auf `state.runner.identity` den Zähler `cerberus` bzw. `mastiff`
+   auf 2 setzen. Über `putCorpIceOnServer` die 439 bzw. 467
+   auf `rd` legen. Es gab in diesem Zug noch keinen Schaden.
+4. Ausgangsstand kopieren. Über `apply` einen legalen `start_run` auf `rd`
+   wählen. Über `applyChoice` jeweils für die angebotene Seite bei
+   Prävention `pass`, bei `damage.first_suffered_draw` einmal `draw` und
+   in einem getrennten Lauf `decline` wählen. Zum Vergleich vor jeder
+   Antwort den Zustand als JSON speichern und wieder laden. Wenn keine
+   Wahl erscheint, Zeitpunkt und Spielausgang protokollieren. Keine
+   fehlende Wahl künstlich einsetzen.
+5. Nach jeder Aktion Hand, Schadensart, Hirnschaden, Gewinner, Run-Phase,
+   Wahlquelle, Paketnummer und Restauftrag aufzeichnen. Im öffentlichen
+   Ereignis `damageAmount`, `cardsTrashed` und `resolvedEffects` je
+   Schadensquelle getrennt auswerten. `replayEvents` ab der Kopie mit den
+   neu entstandenen Ereignissen gegen `hashState` des Endstands prüfen.
+
+**Wichtigster Paarvergleich.** Für Cerberus und Mastiff ohne Hardware
+dieselbe vorbereitete Stellung kopieren. Über `applyAction` einmal ohne
+verstärkten Halt und einmal mit `reinforcedWindowHold = { runner: true }`
+spielen. Dieselbe Regelantwort wählen und sämtliche reinen Präventions-
+und Ersatzfenster passieren, auch zusätzliche Pässe. Ziehen und Verzicht
+als getrennte Verläufe prüfen. Die Gegenproben zeigten schon durch den
+Halt unterschiedliche Sieger. Die Korrektur muss Wahlzeitpunkt, Ergebnis,
+Schaden, Kosten und nächsten Schritt für dieselbe Antwort angleichen.
+Ereigniszahl, Versionsnummern und Hashs dürfen zwischen den Wegen abweichen.
+
+**Kontrollwerte.** Ohne weiteren Schutz vor Paket 2 genau zwei bzw. eine
+Zufallsauswahl für den Schaden aus Paket 1. Mit fünf bzw. vier Startkarten
+jeweils drei Handkarten bei der ersten Wahl. Im Grundaufbau nach einer
+Installation und dem Run noch zwei Aktionen und 37 Credits. Während der
+Apothekenwahl nur `resolve_choice` für den Runner. Nach dem letzten
+Paket im unveränderten F&E-Aufbau nur `decline_rez` für die Korp. Bei
+Flatline keine Angebote. Zusätzliche Karten können andere Angebote begründen.
+
+### Run-Fortschritt und Erreichbarkeit
+
+- **Beide Einstiege.** Ein und zwei Marker direkt sowie nach der Wahl
+  eigener Runner-Quellen prüfen. Die [vorhandenen Einzeltests](../../../packages/engine/src/index-tests/originalset/per-card-followups.test.ts)
+  liefern die Ausgangsfälle. Bei offener Apotheke weder `approachedIceId`
+  noch Zugriff, neues Präventionsfenster für den nächsten Marker, `start_run`
+  oder `end_turn`. Run-ID, Kosten, Zähler und aktive Seite verfolgen.
+  Ohne ICE auf HQ bzw. F&E erst nach Abschluss zum Zugriff übergehen.
+- **Lichtbogenlampe 679.** Ein Cerberus, Hand fünf, 732 und 679 regulär
+  installiert, ICE vor F&E. Direkt nach `draw` blieben in der Gegenprobe
+  Run 6 und Hauptaktionen gleichzeitig bestehen. Ein neu eingereichtes
+  `start_run` ersetzte Run 6 durch Run 8. Mit 340 und Pass kam korrekt
+  `runner_run_start.expose_ice`. Nach der Korrektur muss die
+  [Aufklärungswahl](../../../packages/engine/src/game/run/run-start-exposure.ts)
+  in beiden Fällen genau einmal zum ursprünglichen Run gehören. Auch eine
+  direkt eingereichte unzulässige Zweitaktion muss unverändert scheitern.
+  Die konkreten Nummern der Gegenprobe sind keine Testvorgabe.
+- **Regulärer Erwerb.** Mindestens einen Fall mit 1004 oder 1005 dauerhaft
+  sichern. Seed `lion2-a-yank`, Präventionsdecks wie oben, 732 und 351
+  regulär installieren. Zwei Exemplare der gewählten Korp-Karte oben
+  auf F&E, Hand eins bzw. fünf. Danach ohne Eingriff Run auf F&E,
+  zwei Zugriffe mit R&D Interface, zweimal `decline_trash`, letzter Klick
+  für HQ. Zähler 0 → 1 → 2, beide Marker schon im zweiten Run prüfen.
+  Regulären Verfall am Zugende beibehalten. [Yank](../../../tests/chrysalid-matrix/lobe-yank/engine.test.ts)
+  und [Prävention](../../../tests/chrysalid-matrix/martyr/engine.test.ts) liefern Kontrollen.
+
+### Ergebnismatrix für Schaden und Quellen
+
+| Gegenprobe | Abnahme |
+| --- | --- |
+| Zwei Cerberus ohne Apotheke, Hand fünf, 340, zweimal passen | Zwei Aktionen mit je 2/2. Kein zweiter Betrag von 4/4. Gesamt 4/4 statt rechnerisch 6/6. Direkt in einer Aktion bleiben 4/4 richtig. |
+| Zwei Cerberus, Hand fünf, 340 schützt erst, Apotheke zieht | Erst 1/1, dann 2/2, Hand 5 → 4 → 5 → 3. Auf der Ziehantwort nur ein dort neu abgeschlossener Treffer. Ohne Zwischenwahl sind 3/3 in einer Aktion möglich. |
+| Zwei Mastiff, Hand eins, 342 schützt erst | Erst 0/0 mit 342 als Kosten, dann 1/1. Eine Zufallsauswahl, ein Hirnschaden, Handlimit vier. Erst jetzt Apotheke, Hand eins oder null. |
+| Schutz auf Paket 2 aufsparen | Im jeweiligen Grundfall nach Verzicht kann 340 bzw. 342 auf Paket 2 noch retten. Ergebnis Hand null, keine Flatline. |
+| Notfall-Selbstkonstrukt 234, ein Cerberus, Hand eins | Bei Ersatz keine Apotheke und kein Schadenszufall. Verlorene Handkarte und Kosten separat. Nach Ersatzpass, Schutz durch 340 und Ziehen Hand eins. Bei zwei Markern den zweiten Treffer unabhängig prüfen. |
+| Aufschub durch 1049 | Aufgeschobenen Netzwerkschaden als Aufschub führen. Erst die fällige tatsächliche Wirkung darf einen Schadensabwurf oder eine Erstschadenreaktion auslösen. |
+| Je ein Cerberus und Mastiff, Hand fünf, direkt ohne Apotheke | Einzeleffekte 2 Netz und 1 Hirn. Gesamt 3/3 darf nicht als drei Hirnschaden erscheinen. Bei zwei Cerberus und einem Mastiff 4 Netz und 1 Hirn. |
+| Gemischte Marker, Hand zwei, 342 und 732 | Wenn Cerberus zuerst kommt, zuerst die Ziehentscheidung bei Hand null abschließen. Erst dann darf die Mastiff-Prävention öffnen. Bei zuerst verhindertem Mastiff bleibt die Apotheke für Cerberus frei. |
+| Terminaler Treffer | Die [Fälle für Spielende](#spielende-und-angefordertes-run-ende) müssen unabhängig von einem vorherigen Pass denselben letzten Quellenbeleg und Sieger liefern. |
+
+### Ziehungen und Tag-Reaktionen
+
+Jede damals aktive, offene, gerezzte und nicht überlastete Apotheke ist
+in Instanzreihenfolge einmal berechtigt. Eine Bindung erlaubt noch keinen
+Vorgriff auf ihre Entscheidung. Der normale [Ziehweg](../../../packages/engine/src/game/damage/first-damage-rewards.ts)
+muss auch seine Steuer, Ersatzwahl und Abschlussreaktion beenden.
+
+1. **Leerer Stack und Crash Everett 369.** Bei leerem Stack bedeutet `draw`
+   null Karten. Ohne Schutz töten die zweiten Treffer der beiden Grundfälle.
+   Mit zwei Apotheken und 369 im Cerberus-Fall zuerst zwei Karten ziehen,
+   privat eine abwerfen, dann die zweite Kopie beantworten. Bei Verzicht
+   auf die zweite Ziehung vier Schadensabwürfe und ein Crash-Abwurf.
+2. **City Surveillance 525 und 373.** Zwei Cerberus, zwei Handkarten, 340,
+   zwei Apotheken, aktive 525 und reguläre 373. Pass → Ziehen → `take_tag`
+   → mit 373 vermeiden. Null Tags und eine Handkarte. Der nächste Empfänger
+   ist die zweite Apotheke. Heute öffnet Paket 2 zu früh. Zweite Ziehung
+   annehmen und bezahlen, dann vor Paket 2 zwei Karten, danach null.
+   Bei Ablehnung erst durch Paket 2 Flatline. Beide Steuern direkt bezahlen
+   als Gegenprobe. Keine Wiederholung der ersten Steuer.
+3. **525 und gewertete 724 statt 373.** Wie zuvor mit vier Handkarten.
+   Auf den ersten Tag kommen zwei Netzwerkschaden aus 724. Beim Pass dazu
+   fällt die Hand von drei auf eins. Genau ein 2/2-Beleg der 724, kein
+   zeitgleicher fiktiver Markertreffer. Danach die zweite Apotheke wie in
+   Fall 2. Bei tödlicher Tag-Reaktion verfallen die wartenden Marker.
+4. **Reißleine statt 373.** Den [gesonderten Run-Abschluss](#spielende-und-angefordertes-run-ende)
+   prüfen. Im Vergleich zu 373 fehlt die Berechtigung, weitere Marker
+   dieses Runs zu starten.
+
+Zusätzliche Karten in den Ausgangsdecks vorsehen und über legale Angebote
+installieren. 525 über `putCorpRootInRemote` aktivieren, 724 über
+`scoreCorpAgendaForTest` werten. An Steuer, Tag, Folgeschaden und zweiter
+Apotheke jeweils nach Speichern fortsetzen. Die [Tag-Antwort](../../../packages/engine/src/game/engine-runtime-internal/pending-choice-runtime-hosts.ts)
+darf ihre eigene Arbeit einschließlich Reaktionen beenden. Erst danach
+kehrt die laufende Ziehung zurück, anschließend die nächste Kopie und
+zuletzt der Run. Keine wechselseitige Warteschleife erzeugen.
+
+### Chronik und Sichtschutz
+
+Die [gemeinsame Darstellung der Prävention](../../../apps/web/features/chronicle/model/event-details/prevention.ts)
+erst nach der korrekten Bindung von Schaden, Schutz und Kosten anpassen.
+Im beobachteten Fehlerfall meldete die Chronik die Zerstörung von Mastiff,
+obwohl der Runner die Hardware 342 für die Prävention geopfert hatte.
+Der beobachtete Fehler macht diese eng begrenzte Darstellungsarbeit in
+LION-12 erforderlich. Die [Chronik](../localization/engine-presentation-boundaries.md)
+für beide Seiten, Live- und Replay-Projektion, DE/EN/FR sowie „Kurz“ und
+„Mit Regeln“ an den belasteten Verläufen prüfen. Bei 342 wird die Hardware
+einmal zerstört, Mastiff bleibt die Schadensquelle. Bei voller Prävention
+ist null richtig. Auf eine reine Ziehantwort folgt keine Meldung eines
+früheren Nulltreffers. Teilprävention, Verzicht, Mischfall und letzten
+tödlichen Treffer gegen Ereignisse und wirkliche Kartenbewegungen abgleichen.
+
+Für die Sichtprobe dieselbe Cerberus-Stellung ohne Hardware auch mit
+persönlichem Halt verwenden. Die verdeckten oberen Karten 373 und 397
+vertauschen. Bis zur ersten regelgerechten Offenlegung dürfen sich die
+entsprechenden Korp-Sichten und Angebote nicht unterscheiden. Nur der
+Runner erhält seine privaten Optionen. Der später offene Heap kann
+unterschiedliche Informationen begründen. Auf beiden Seiten
+[Spielersicht, KI-Eingabe, Transport, Reconnect, Undo-Vorschau und öffentliches Replay](hidden-information-architecture.md)
+auf private Kennungen, Ziehoptionen, neue Rückwege und Stapeldaten prüfen.
+
+## Arbeitsaufträge
+
+**Vorgehen nach einem ausdrücklichen Startauftrag.** Genau einen Schritt
+bearbeiten. Zuerst seine Gegenprobe und den betroffenen Vertrag festhalten.
+Danach mit den engsten aussagekräftigen Tests prüfen, einen frischen
+unabhängigen Reviewer mit dem tatsächlichen Stand beauftragen, Befunde
+bewerten, relevante Abweichungen korrigieren und nachprüfen. Nur zugehörige
+Dateien nach `git diff --check` im Arbeitszweig committen. Fortschritt
+mit Belegen im [Arbeitsstand](#arbeitsstand) nachführen. Das Review der
+Planung ersetzt kein Review der Umsetzung.
+
+### LION-12a – Fehler sichern
+
+- Synthetische Ausgangsstellungen, echte angebotene Aktionen und die
+  fachlichen Sollwerte getrennt festhalten. F1 bis F3, Halt ohne Hardware,
+  beide Run-Einstiege, 679, 373, 724, 1226 und die fehlerhaften Belege
+  reproduzieren. Alle fünf Markerarten einbeziehen. Den regulären Erwerb
+  wenigstens einer Art vorbereiten.
+- Fälle unmittelbar vor und nach den offenen Entscheidungen protokollieren.
+  Beim Vergleich den tatsächlich ausführbaren nächsten Schritt prüfen.
+  Keine fehlende Wahl künstlich einsetzen. Die Planentscheidung zur
+  Reißleine und die Abgrenzung der Korp-Wahl mit den Quellen gegenprüfen.
+- **Abnahme.** Vorher-Nachweise mit Revision, reproduzierbaren Stellungen,
+  erwarteten Abweichungen und Kontrollen. Keine Produktänderung. Die Fehler
+  nicht als dauerhafte Sollwerte festschreiben. Fixtures, Diagnose und grüne
+  Kontrollen separat sichern. Rot belegte Solltests mit der Korrektur in
+  12b grün einbringen. Aufwand vor 12b anhand der benötigten Eingriffe
+  nachschätzen. Vorgeschlagener Commit `LION-12a Run-Start-Fälle und Gegenproben sichern`.
+
+### LION-12b – Rückkehr und Belege korrigieren
+
+- Beide Einstiege, Paketabschluss, Reaktion, Bindungen und alle Abbrucharten
+  nach den [Architekturentscheidungen](#regeln-und-architektur-für-die-erste-lieferung)
+  bearbeiten. Die echten Tag-Reaktionen innerhalb der Markerfolge gehören
+  dazu. Ändert sich ein gemeinsamer Weg, gegen den unabhängigen Verlauf
+  ohne Marker prüfen. Kein Umbau der allgemeinen Tag-Vermeidung.
+- Schaden, Schutzobjekt und Kosten an ihrer Quelle binden. Bestehende
+  Mechaniken für die [Chronik](#chronik-und-sichtschutz) gezielt korrigieren.
+  Keine Sonderbehandlung in KI, Anzeige oder Matchdienst zum Ausgleich
+  eines falschen Regelablaufs. Gemeinsame [Schadens-](damage-runtime-architecture.md),
+  [Run-](run-runtime-architecture.md) und [Stapelverträge](execution-stack.md)
+  im Umfang tatsächlich geänderter Pfade nachführen.
+- **Abnahme.** Alle fachlichen Fälle aus der [Prüfmatrix](#reproduktion-und-befunde)
+  im Umfang von 12 einschließlich echter und falscher Nullwerte, Abbruch,
+  Gegenproben zu fehlerhaften Eingaben und beschädigten Kopien. Nachweis
+  des einmaligen Rückwegs und der entfallenen konkurrierenden Aufrufe.
+  Vorgeschlagener Commit `LION-12b Markerpakete und Reaktionen vor der Run-Fortsetzung abschließen`.
+
+### LION-12c – Übergänge nachweisen
+
+| Bereich | Gezielte Abnahme auf dem umgesetzten Stand |
+| --- | --- |
+| Spieler und Eingaben | Native Schritte mit [nummerierten Angeboten](../../../packages/engine/src/game/player-offer.ts) und [Einreichung](../../../packages/engine/src/game/apply-action.ts) je Seite vergleichen. [Mensch, KI und Testspieler](../../../tests/project-lion/player-contract.test.ts) bei gleicher Fenstersteuerung einbeziehen. Kosten, Seite, Zeitpunkt, Aktion, Version, Ziel und Wahl prüfen. Alte und doppelte Eingaben müssen ohne Wirkung scheitern. |
+| Speicherung und Wiederverbindung | [Isolierte SQLite-Proben](../../../tests/project-lion/stack-persistence.test.ts) vor Prävention, Apothekenantwort, privatem Abwurf, Steuer, Tag bzw. Folgeschaden, Korp-Credit-Ersatz, zweiter Kopie und zweitem Paket. Pro erreichbarem Halt Wiederöffnung und Reconnect beider Seiten gegen das ununterbrochene Gegenstück prüfen. Bindungen im Kernzustand, Angebote, Zufallsbelege und nächste Aktion vergleichen. |
+| Undo | Nach verborgenem Handverlust oder Ziehen sperren. An einem nachweislich öffentlichen Schritt ohne neue Informationsbarriere erlauben, früheren Zustand wiederherstellen, anders antworten und alte Matchversion ablehnen. Korp-Verteilung mit wartender zweiter Apotheke als Kandidat, tatsächliche Zulässigkeit nach [Persistenzvertrag](../maintenance/action-persistence-contract.md#unterbrochene-aktionen) prüfen. |
+| Replay | Pro akzeptierter Aktion ein Versionsschritt und ein Ereignis. Für denselben Stand und Start Endhash, Zufallsprotokoll und Folgen vergleichen. Zwischen Revisionen und verschiedenen Fensterhalten die fachlichen Ergebnisse vergleichen. Kein Ziehen oder Würfeln wiederholen. Keine starre Bindung an historische Hashwerte. |
+| Sicht und Darstellung | [Chronik und Sichtschutz](#chronik-und-sichtschutz) an den betroffenen Übergängen. Bei einer reinen HTML-Prüfung keine Browserabnahme behaupten. |
+| Aufwand | Die [Pilotmessung](../../../tests/project-lion/measure-pilots.ts) um passende Fälle ergänzen oder gleichwertig messen. Alle Haltepunkte, maximale Tiefe von Ausführungs- und Tag-Stapel getrennt, JSON-Bytes ohne Journal, Übergangszahl, Median und Streuung bei gleicher Umgebung und Wiederholungszahl. Eine nichttödliche Folge gleicher Arbeit und einen normalen Run ohne Marker vergleichen. Ein zu früh beendeter Fehlerlauf ist keine Geschwindigkeitsreferenz. |
+
+**Abnahme.** Nachweise für die neue Markerfolge mit festgehaltenen
+Prüfgrenzen und [Lion-1-Kontrollen](project-lion-piloten.md). Bei Bezahltem
+Stresstest müssen alle fünf Varianten genau fünf Credits einmal auszahlen.
+TRAP behält die nächste Zugriffskarte. Schlaghund zerstört seine Quelle
+genau einmal, sofern die Regel es nach dem Treffer noch verlangt.
+Keine pauschale Migration alter Speicherstände. Vorgeschlagener Commit
+`LION-12c Wiederaufnahme, Sichtschutz und Kosten der Markerfolge belegen`.
+
+### LION-18a – Erste Lieferung unabhängig abnehmen
+
+Ein frischer Reviewer vergleicht den kompletten Stand von 12a bis 12c
+mit Planfassung 2. Zu jeder Entscheidung die zugehörigen Prüfungen und
+offenen Ausnahmen zuordnen. In Zweifelsfällen den betroffenen Ablauf
+gezielt nachstellen. Gültige Nachweise wiederverwenden. Korrekturen und
+Nachprüfung vor dem Abschluss dokumentieren.
+
+**Abnahme.** F1 bis F3 und die Zusatzfälle im beauftragten Umfang sind
+belegt. Kein offener Fehler beim Spielausgang, Rückweg, Beleg oder
+Sichtschutz in diesem Umfang. Die Zusatzthemen A-05, A-06 und B-08 mit
+ihren Grenzen ausdrücklich separat ausweisen. Keine Aussage über die
+vollständige Regelkonformität aller Markerkombinationen. Vorgeschlagener
+Commit `LION-18a Erste Lieferung zu Lion 2 abnehmen`. Hier endet die
+Umsetzung des ersten Auftrags. Kein automatischer Beginn von LION-13.
+
+### Gezielte Einstiegstests für die spätere Arbeit
+
+Die [Testregeln](../../runbooks/testing.md), der [stabile Testvertrag](../test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme),
+die [Paketregeln](../../../packages/engine/AGENTS.md) und die
+[Mechanikverträge](../../../packages/engine/mechanic-contracts.md) führen die
+Auswahl. Die vorhandenen Einzeltests enthalten noch keine vollständige
+Kombination mit der Nachtapotheke. Neue gezielte Fälle separat ergänzen.
+Die folgenden Befehle sind Beispiele aus dem Repository-Stamm. Nur die
+jeweils betroffenen Prüfungen auswählen.
+
+```powershell
+corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/originalset/per-card-followups.test.ts -t "resolves every (Cerberus|Mastiff) counter"
+corepack pnpm --filter @netgrid/engine exec vitest run src/mechanics/execution-stack.test.ts src/index-tests/mechanics/paid-stress-test-return.test.ts src/index-tests/mechanics/schlaghund-damage-return.test.ts
+corepack pnpm exec vitest run --config vitest.root.config.mjs tests/project-lion/hidden-damage-options.test.ts tests/project-lion/stack-persistence.test.ts
+```
+
+Bei geänderten gemeinsamen Typen die direkt betroffenen Paket-Typechecks
+auswählen, etwa `corepack pnpm --filter @netgrid/shared typecheck` und
+`corepack pnpm --filter @netgrid/engine typecheck`. Bei Änderungen der
+Struktur oder Paketgrenzen `corepack pnpm check:engine-source-structure`
+bzw. `corepack pnpm check:package-boundaries` verwenden. Bei Änderungen an
+der Korp-Creditvergabe `corepack pnpm check:engine-credit-gain-boundary`
+berücksichtigen. Fehlende neue Tests je Paket in der Tabelle nachtragen.
+Kein breiter Testlauf oder Release-Build aus diesem Plan.
+
+## Aufwand und Grenzen
+
+Schätzung aus B-09 für eine eingearbeitete Entwicklungskraft in Personentagen.
+Die Werte umfassen gezielte Nachweise und Dokumentation. Sie sind keine
+Laufzeitprognose für einen Agenten.
+
+| Arbeit | Personentage |
+| --- | ---: |
+| 12a · Reproduktion und Gegenproben | 0,5–1 |
+| 12b · Paketabschluss, Bindung und Run-Ende | 2–3 |
+| 12c · Wiederaufnahme, Sichtschutz, Chronikprüfung und Messung | 1,5–3 |
+| 18a · Unabhängige Abnahme des ersten Umfangs | 0,5–1 |
+| **Erste Lieferung gemäß Basisschätzung** | **4,5–8** |
+
+Die Spanne enthält keinen eigenständigen Darstellungs- oder Serverumbau.
+Die Korrektheit der Chronik gehört zur Abnahme. Für A-03 veranschlagt
+Review A 0,5–1,5 Tage einschließlich Sprachprüfungen. Diese können sich
+mit 12b und 12c überschneiden. Nach 12a den tatsächlich zusätzlichen
+Aufwand für Darstellung und Ereignisvertrag benennen. Eine darüber
+hinausgehende Erweiterung getrennt entscheiden. Die Schätzungen
+einzelner Befunde nicht pauschal addieren.
+
+### Zusatzentscheidungen zu Korp-Effekten
+
+**A-05 · Eigenständiger Fehler, zurückgestellt.** Bei gewerteter
+[Bitte niemanden würgen 64](../../../packages/cards/src/specs/proteus/onr_proteus_006_please-dont-choke-anyone.card-spec.ts)
+fehlt die Korp-Wahl für verbleibenden Markerschaden. `isCorpDamageSource`
+erkennt die Quelle `counter:467` bzw. `counter:439` nicht. Die
+[Errata](../../source/Netrunner%20Errata%201.70.md) nennen Mastiff
+ausdrücklich. Die Herkunft an die wirkliche Definition binden, nicht jeden
+Zähler als Korp-Quelle behandeln. Erst Runner-Prävention, dann nur für
+verbleibenden Korp-Schaden die Korp entscheiden lassen. Gegenprobe
+Mastiff nach Pass mit 0 oder 1 Ersatzpunkt. Bei Ersatz ein PDCA-Marker,
+kein Handverlust, keine Apotheke und kein Schadenszufall. Nach 340 bei
+Cerberus höchstens ein Ersatzpunkt. Nach 342 bei Mastiff und bei
+Runner-Eigenschaden keine solche Wahl. Als eigenes Paket geschätzt
+0,5–1,5 Tage. In 12 keine zusätzliche Korp-Entscheidung einführen.
+
+**A-06 · Gemischte Marker.** Die [aktuelle Reihenfolge](../../../packages/engine/src/game/trace/runner-counter-effects.ts)
+folgt der Registrierung. Die [Quellenhinweise](../../source/README.md)
+geben aktuellen CardSpecs Vorrang. Die ergänzenden Timingregeln in den
+Errata sprechen für die Wahl des jeweiligen Spielers bei gleichzeitigen
+Effekten. Nach den eigenen Runner-Quellen soll die Korp bei unterscheidbaren
+gleichzeitigen Korp-Wirkungen die Reihenfolge bestimmen können. Identische
+Kopien brauchen keine leere Wahl. Die endgültige Regelentscheidung und
+die Einführung einer neuen Spielerwahl bleiben gesondert zu beauftragen
+(0,25 Tage zur Regelklärung, gegebenenfalls 1–3 Tage Umsetzung).
+
+**Für die erste Lieferung** die bestehende Eingangssortierung
+unverändert übernehmen und pro Run binden. Nur Reihenfolgetreue,
+Paketgrenzen, Ergebnisarten und Belege abnehmen. Mit kontrollierten
+Folgen beide Reihenfolgen prüfen, soweit die Regelkomponente sie
+entgegennimmt. Eine künstlich vorgegebene Folge als solche kennzeichnen.
+Keine heute fehlende Korp-Wahl als ausgeführten Spielzug oder die
+Registrierung als endgültige Norm ausgeben.
+
+### LION-13 – Tag-Schaden ohne Run-Marker
+
+**Nächster sinnvoller Untersuchungsauftrag nach 18a, etwa 1–2 Tage.**
+B-08 ist ein eigener, regulär erreichbarer Gegenfall. Zwei Handkarten,
+eine Apotheke, aktive 525 und zwei gewertete 724, keine Marker.
+`draw_card` erhöht die Hand auf drei. Nach `take_tag` entstehen zweimal
+zwei Netzwerkschaden. Direkt endet die Partie. Mit 340 und zweimal Pass
+steht nach dem ersten Treffer eine Apotheke in der Quellenliste, doch
+die zweite Prävention wird zuerst angeboten. Beide Wege liefern 2/2 und
+2/1. Ob eine steuerpflichtige Zwischenziehung hier vor der noch offenen
+äußeren Ziehsteuer stattfinden darf, bleibt eine Regelfrage. Ein möglicher
+anderer Sieger ist eine Hypothese.
+
+Die [Tag-Schadensliste](../../../packages/engine/src/game/damage/tag-damage-reactions.ts)
+zusammen mit der [geparkten Ziehung](../../../packages/engine/src/game/damage/tag-avoidance-followup.ts)
+untersuchen. Eine zusätzliche Wartebedingung kann einen gegenseitigen
+Stillstand verursachen. Mit einer und zwei 724, Vermeidung, tatsächlichem
+Empfang, Abbruch und Wiederöffnung die Priorität klären. Äußere Steuer
+einmal bezahlen. Den [künstlichen Ziehfall](../../../tests/maintenance-window/repair-reactive-group/avoidance-draw-fixture.ts)
+mit veränderter 373 von den regulären Fällen trennen. Bestehenden Spezialstapel
+bis zu einem belegten Vorteil erhalten.
+
+### Weitere Arbeit außerhalb der ersten Lieferung
+
+| Paket | Entscheidung |
+| --- | --- |
+| LION-14 | Bezahlte Folgen und ausgesetzte Wahl nur bei eigenem Befund untersuchen. Nach Credit-Ersatz die richtige Wahl, Seite und neue Version herstellen. Bereits gemeinsamer Einstieg für [Abwurf und Ziehen](../../../packages/engine/src/game/card-implementation/resume-card-effect-draw.ts). |
+| LION-15 | Trace und Aardvark, Zerstörung als Kosten und Installation getrennt betrachten. Ein Trace kann den Run überleben. Ein Programmtausch kann eine neue Benutzerauswahl erfordern. Kein gemeinsamer Umbau allein wegen ähnlicher Feldnamen. |
+| LION-16 | Listen nach Bedarf vergleichen. Die Tag-Schadensliste ist bereits 13 zugeordnet. Reihenfolge von Wartung, Installation und Abgängen bewahren. Gleiche Ziehlogik begründet keine gemeinsame Quellenreihenfolge. |
+| LION-17 | Als laufende Zuordnung pflegen. Eigenständigen Umbau des gesamten GameState zurückstellen. Pro Änderung nur die betroffenen Varianten und ihren Speicherbedarf nachweisen. |
+
+## Welche Daten die Engine behalten muss
+
+Der [GameState](../../../packages/shared/src/game-state.ts) der Prüfgrundlage
+hat 151 direkte Felder, 132 optionale und 47 optionale mit Präfix `pending`.
+Die ursprünglichen 16 hervorgehobenen Felder waren eine Arbeitsaufteilung.
+Sie bilden keine abgeschlossene Menge aller Rückwege. Die neun Namen
+mit dem Suffix `Continuation` sind ebenfalls kein verlässliches Auswahlkriterium.
+Die [ursprüngliche Bestandsaufnahme](project-lion-ablaeufe.md) erklärt
+den Stand vor Lion 1. Diese Tabelle nennt jedes verbleibende Feld einmal.
+Die Paketnummern ordnen den Prüfbedarf zu. Die Freigabe richtet sich nach dem Auftrag.
+
+| Hauptaufgabe | Anzahl | Prüfbezug und Felder |
+| --- | ---: | --- |
+| Markerfolge mit Rückkehr | 1 | 12 · `pendingRunStartDamageContinuation` |
+| Tag-Fortsetzung mit mehreren Varianten | 1 | 12 an der Tag-Grenze, danach 13 · `pendingAddTagContinuation` |
+| Rückkehr | 2 | 14 · `pendingCardEffectDrawContinuation`, `pendingCardEffectDiscardContinuation` |
+| Rückkehr | 5 | 15 · `pendingAardvarkBreakerContinuation`, `pendingTraceProgramTrashContinuation`, `pendingPreventableTrashCostContinuation`, `pendingRevealedStackProgramInstall`, `pendingRunnerProgramSwap` |
+| Liste mit Rückkehr | 1 | 12 · `pendingFirstDamageRewards` |
+| Phase mit Rückkehr | 2 | 14 · `pendingRunnerOnPlay`, `pendingCorpCreditGainReplacement` |
+| Phase mit Rückkehr | 2 | 15 · `pendingTraceHardwareWreckerContinuation`, `pendingCorpHardwareTrashThenDamage` |
+| Liste mit Rückkehr | 2 | 15 · `pendingRunEndTrashContinuation`, `pendingCorpMulticompile` |
+| Tag-Folgen mit Zwischenstand und Rückgabe | 2 | 12 bei Markerbezug, sonst 13 · `pendingTagDamageReactions`, `pendingRunTagReceiptRemoval` |
+| Reihenfolge vor den Markern | 1 | 12 · `pendingRunStartSourceOrder` |
+| Präventionsliste | 1 | 16 · `pendingVirusCounterPrevention` |
+| Liste mit ausgesetzter Wahl | 1 | 14 · `pendingRunEndCreditRewards` |
+| Listen · Installation und Vergütung | 3 | 16 · `pendingRunnerInstallationRewards`, `pendingCorpMaintenanceRewards`, `pendingNormalAdvanceRewards` |
+| Listen · Reserve und Abgänge | 5 | 16 · `pendingTrashedProgramReserve`, `pendingRunnerLicenseCorpTrash`, `pendingRunnerHardwareTrashCollateral`, `pendingRunnerOwnDepartureDamage`, `pendingRunnerDepartureReactions` |
+| Listen · Wartung | 2 | 16 · `pendingNormalMaintenanceFollowup`, `pendingNormalMaintenanceRewards` |
+| Liste mit ausgesetzter Wahl | 1 | 14 · `pendingMaintenanceEntryCreditRewards` |
+| Listen · Korp und Aufdecken | 5 | 16 · `pendingCorpRootDepartures`, `pendingMurphyProgramChecks`, `pendingCorpProgramInstallMarkers`, `pendingScopedExposure`, `pendingSwappedIceRez` |
+| Ziehtransaktion mit Fortsetzung | 1 | 14 · `pendingCorpDraw` |
+| Wahl mit möglicher Ursprungsbindung und ICE-Phasen | 3 | 17 · `pendingChoice`, `pendingBrokenIceVirusCounterChoice`, `pendingCorpIceRedistribution` |
+| Installation, Reserve und Rückkehr | 3 | 15 · `pendingRunnerReserveTrade`, `pendingRunnerStartGripInstall`, `pendingRunnerDrawInstall` |
+| Modus und Auswahl | 2 | 17 · `pendingRunnerDeckHostSwitch`, `pendingRunnerInstalledMultiTrash` |
+| Zähler | 1 | 17 · `pendingRunnerHackCounterDecay` |
+
+- `pendingAddTagContinuation` hat 15 Varianten einschließlich eines
+  terminalen Ausgangs. `pendingTagDamageReactions.resolving` hält selbst
+  ein Ergebnis offen. `pendingRunTagReceiptRemoval` gibt die Seite zurück.
+- `pendingCorpDraw` hat einen eigenen Empfänger mit acht Varianten.
+  `pendingRunEndCreditRewards` und `pendingMaintenanceEntryCreditRewards`
+  können eine ausgesetzte Wahl und die zurückkehrende Seite speichern.
+- `pendingRunnerStartGripInstall` und `pendingRunnerDrawInstall` können
+  gleichzeitig vorliegen. Eine technische Zusammenlegung darf ihre
+  Eltern-Kind-Beziehung nicht ausschließen. `pendingRunnerReserveTrade`
+  kann zum Zugbeginn zurückkehren. Die [gemeinsame Ziehlogik](../../../packages/engine/src/game/turn/normal-maintenance-rewards.ts)
+  für Wartung und Installation behält getrennte Zustände.
+- Bei jeder tatsächlich geänderten Variante Erzeuger, erwartetes Ergebnis,
+  Abschluss, zulässige Nachbarn und Verfall dokumentieren. Wiederholte
+  Aufrufe in [`applyAction`](../../../packages/engine/src/game/apply-action.ts)
+  können nötig sein, wenn zwischenzeitlich neue Arbeit entstanden ist.
+
+## Startprompt für einen neuen Chat
+
+Der Text im folgenden Block ist zum Kopieren bestimmt. Die Umsetzung
+beginnt erst mit dem Aufruf im neuen Chat. Im Projektplan sind alle
+entscheidungsrelevanten Informationen enthalten.
+
+```text
+/Goal Setze Project Lion 2 ausschließlich für die erste Lieferung um. Arbeite LION-12a, 12b, 12c und die eigenständige Teilabnahme LION-18a in dieser Reihenfolge ab. Schließe nach 18a mit dem geprüften lokalen Arbeitszweig ab.
+
+Lies zuerst im Hauptcheckout C:/Projekte/NETGRID die AGENTS.md, AGENTS.local.md, docs/codex/CODEX_STATUS.md, docs/runbooks/testing.md und den vollständigen Plan docs/architecture/engine/project-lion-2.md, Planfassung 2 vom 26.12.2026. Maßgeblich sind die dort entschiedenen 17 Reviewbefunde, die Prüfmatrix und die Abnahmebedingungen. Die drei Originalberichte unter docs/Berichte/Project-Lion-2/Planreview-1/ sind ergänzende lokale Belege. Beachte die betroffenen Paketregeln und Verträge.
+
+Nutze paketprozess-worktree-goal. Vergleiche das aktuelle lokale main mit der Reviewbasis 60358295c2. Prüfe Eigentum und Zustand eines eventuell vorhandenen Zweigs und Worktrees. Lege andernfalls mit ./scripts/new-netgrid-worktree.ps1 -Name project-lion-2 -Profile AI den eigenen Worktree C:/Users/Lui/.codex/worktrees/project-lion-2/NETGRID auf codex/project-lion-2 an. Nur dort umsetzen. Falls der Plan noch uncommittet im Hauptcheckout liegt, übernimm ausschließlich die geprüfte Planfassung in den Arbeitszweig, ohne fremde Arbeit zu überschreiben. Den alten Lion-Worktree erhalten.
+
+Sichere zuerst die Fehlerbilder ohne Produktänderung. Korrigiere danach die Markerfolge mit einem gemeinsamen Rückweg für beide Run-Einstiege, eindeutigen Paketbelegen und den vereinbarten Abbruchregeln. Prüfe alle fünf Markerarten, die echte Tag-Verschachtelung, Reißleine, beschädigte Bindungen, Chronik und die vollständige Teilabnahme laut Plan. Behalte die Lion-1-Gegenproben bei. Keine neue Korp-Wahl, keine Korrektur der Agenda 64 und keine Umsetzung von LION-13 bis 17.
+
+Arbeite selbstständig ohne Routinefragen. Je Schritt gezielt prüfen, einen frischen unabhängigen Review-Agenten einsetzen, Hinweise bewerten, relevante Befunde korrigieren und nachprüfen. Arbeitsstand und Belege im Plan nachführen, git diff --check ausführen und jedes abgenommene Paket separat lokal committen. Kein breiter Testlauf. Bei einem echten Blocker nur den betroffenen Weg aussetzen und unabhängige Arbeiten innerhalb des aktuellen Schritts fortführen.
+
+Berichte nach 18a Commitstand, Prüfungen, Reviewentscheidungen, Messwerte, Restpunkte und Grenzen. Keine Integration nach main, kein Push, keine Veröffentlichung, kein Deployment, keine Bereinigung.
+```
