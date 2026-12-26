@@ -315,6 +315,28 @@ die bedingte Punktexposition, den möglichen Runner-Sieg und die
 gemeinsamen Rez-Kosten. Diese Größen beantworten verschiedene Fragen.
 Die Zahlen sind keine Vorhersage des nachfolgenden Diebstahls.
 
+Das private Feld `access` bindet bei bekanntem Ergebnis zwei Beispiele
+aus der bereits ausgeführten [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts).
+`maximum` und `exposure` zeigen jeweils eine Folge, welche die zugehörige
+Grenze erreicht. Bei Gleichstand bleibt die erste erhalten. Die Werte
+können aus verschiedenen Folgen stammen. Eine Nullgrenze braucht keine
+Folge. Ein fehlender Mitschnitt (`access = null`) ist gesondert kenntlich
+zu machen. Das gilt, wenn die schon verwendete Wartebewertung zuerst
+ohne Beobachtung entstanden ist. `preparationClicks` erfasst die
+Vorbereitung, jeder Schritt den Eintritt, den erreichten Bestand
+und die neu hinzukommenden Punkte.
+`depth` bezeichnet die Zugriffstiefe einer Zentrale vor Begrenzung auf
+die vorhandenen Karten. Das Beispiel zeigt einen Weg im Modell.
+Nur ein gesondertes Replay belegt einen tatsächlich gespielten Angriff.
+
+`agendas` umfasst die der Corp bekannten Agenden mit positivem Punktwert
+in allen erreichbaren Beständen. Eine Kopie in HQ ist damit unter den
+möglichen Treffern. Ob der Runner sie zieht, bleibt offen. `rd` zeigt
+einen erreichbaren Bestand mit Punkten in F&E ohne Kartenidentitäten
+oder Reihenfolge. Eine ungeklärte Bewertung liefert keinen Beleg für
+null erreichbare Punkte. Die großzügige Gegenrechnung nach einem
+möglichen Stopp kann keinen beobachteten Weg erzeugen.
+
 Die [Wertungsprüfung](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
 bricht bei einer unbekannten Wartealternative mit ihrem Grund ab. Die
 Diagnose erhält auch den bereits berechneten Befund zum Einbau. Bleibt

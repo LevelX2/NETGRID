@@ -23,6 +23,10 @@ import {
   boundAgendaAccess,
 } from "./agenda-access-budget";
 import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
+import {
+  agendaAccessRecorder,
+  type AgendaAccessObservation,
+} from "./agenda-access-observation";
 
 export type CorpAgendaWindowRisk =
   | {
@@ -74,7 +78,11 @@ export type AgendaRiskObstacle =
       shortfall: number;
       items: { source: string; server: string; credits: number }[];
     };
-export type AgendaRiskNotes = WeakMap<CorpAgendaWindowRisk, AgendaRiskObstacle>;
+export type AgendaRiskNotes = WeakMap<CorpAgendaWindowRisk, AgendaRiskObstacle> & {
+  // Only for the private install/wait comparison. Other users of
+  // obstacle notes (including draw pricing) need no path recording.
+  access?: WeakMap<CorpAgendaWindowRisk, AgendaAccessObservation>;
+};
 // Optional receipt for private re-pricing. This is the union actually used
 // in the upper bound, not a plan to activate every eligible ICE.
 export type AgendaRezLedger = WeakMap<
@@ -260,6 +268,7 @@ function assessBudget(
         maximumPoints: exposure.maximumPoints,
       });
   }
+  const recorder = notes?.access ? agendaAccessRecorder() : undefined;
   const crossRunLimits = new Set<string>();
   let maximumAccessiblePoints = 0;
   let conditionalPointExposure = 0;
@@ -461,9 +470,17 @@ function assessBudget(
         }
       }
     }
-    const bound = boundAgendaAccess(attacks, runSlots, cash, rig);
+    const sample = recorder?.sample();
+    const bound = boundAgendaAccess(attacks, runSlots, cash, rig, sample);
     if (!bound) return unknown("access_combination_search_bound_exceeded");
     if (bound.reason !== undefined) return unknown(bound.reason);
+    if (recorder && sample)
+      recorder.keep(
+        sample,
+        preparationClicks,
+        bound.maximum > maximumAccessiblePoints,
+        bound.exposure > conditionalPointExposure,
+      );
     maximumAccessiblePoints = Math.max(maximumAccessiblePoints, bound.maximum);
     conditionalPointExposure = Math.max(
       conditionalPointExposure,
@@ -538,6 +555,7 @@ function assessBudget(
       ...crossRunLimits,
     ],
   };
+  if (recorder) notes?.access?.set(result, recorder.finish(view));
   ledger?.set(result, rezCosts);
   return result;
 }
