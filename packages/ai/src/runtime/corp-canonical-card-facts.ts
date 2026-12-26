@@ -106,6 +106,7 @@ export function corpPublicDirectCentralRunProfiles(
     clicks: number;
     accessCount: number;
     entersMaintenance: boolean;
+    repair?: { clicks: number; credits: number };
   }[] = [];
   if (card?.side !== "runner") return runs;
   for (const ability of card.engine.abilities ?? []) {
@@ -149,12 +150,30 @@ export function corpPublicDirectCentralRunProfiles(
         : !effect.target.allowedServers?.includes(serverId))
     )
       continue;
+    const entersMaintenance = ability.costs.some(
+      (cost) => cost.kind === "enter_maintenance",
+    );
+    // Only an isolated active run has the same passive rig before and
+    // after overload. Mixed sources require a new board quote.
+    const repair = card.engine.maintenance?.repair;
+    const plainRepair =
+      entersMaintenance &&
+      repair?.timing === "owner_main_outside_run" &&
+      Number.isSafeInteger(repair.actions) &&
+      repair.actions >= 0 &&
+      Number.isSafeInteger(repair.credits) &&
+      repair.credits >= 0 &&
+      card.engine.abilities?.length === 1 &&
+      Object.keys(card.engine).every((key) =>
+        ["schemaVersion", "characteristics", "maintenance", "abilities"].includes(key),
+      );
     runs.push({
       clicks,
       accessCount: effect.accessCount,
-      entersMaintenance: ability.costs.some(
-        (cost) => cost.kind === "enter_maintenance",
-      ),
+      entersMaintenance,
+      ...(plainRepair
+        ? { repair: { clicks: repair.actions, credits: repair.credits } }
+        : {}),
     });
   }
   return runs;

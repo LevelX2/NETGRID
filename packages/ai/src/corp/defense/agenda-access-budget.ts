@@ -14,11 +14,14 @@ type Route = {
   exposure: Exposure;
   // Only a central pile can offer further cards after a successful attack.
   cumulative?: (count: number) => Exposure | undefined;
-  overload?: number;
+  overload?: ReturnType<typeof publicDirectCentralRuns>[number];
 };
 
+// Absent for an active use. Zero means the source starts in maintenance.
+type RunStart = Route & { repairAfterClicks?: number };
+
 export type AccessAttack = {
-  route: Route;
+  route: RunStart;
   cost: number;
   pointExposure: number;
 };
@@ -40,7 +43,7 @@ export function agendaAccessEntries(
       id: "hq" | "rd",
       clicks: number,
       base: number,
-      overload?: number,
+      overload?: Route["overload"],
     ) => {
       const stock = stocks[id];
       const count = stock.ordinary + (base - 1);
@@ -67,7 +70,7 @@ export function agendaAccessEntries(
             id,
             run.clicks,
             run.accessCount,
-            run.entersMaintenance ? run.slot : undefined,
+            run.entersMaintenance ? run : undefined,
           )
         )
           return { reason: `missing_agenda_exposure:${id}` };
@@ -88,9 +91,34 @@ export function agendaAccessEntries(
   return { entries };
 }
 
-// Costs are additive for this fixed preparation. Enumerate multisets,
-// not permutations. Distinct ways into HQ still share a single HQ. An
-// overload slot spent at HQ is unavailable for an additional R&D attack.
+// A different pre-run bill can change the best breaker and the chance
+// of access. Share a quote only across starts with the same cash left.
+export function agendaRunStarts(routes: Route[], clicks: number) {
+  const groups = new Map<number, RunStart[]>();
+  const add = (price: number, route: RunStart) => {
+    const group = groups.get(price);
+    if (group) group.push(route);
+    else groups.set(price, [route]);
+  };
+  for (const route of routes) {
+    const { overload } = route;
+    if (route.clicks > clicks) continue;
+    if (!overload?.inMaintenance) add(0, route);
+    if (!overload || !route.exposure.maximumPoints) continue;
+    const { inMaintenance, repair, needsQuote } = overload;
+    const first = inMaintenance ? 0 : route.clicks;
+    if (first + route.clicks > clicks) continue;
+    if (repair && first + route.clicks + repair.clicks > clicks) continue;
+    if (!repair || needsQuote) return;
+    add(repair.credits, {
+      ...route,
+      clicks: route.clicks + repair.clicks,
+      repairAfterClicks: first,
+    });
+  }
+  return groups;
+}
+
 export function boundAgendaAccess(
   attacks: AccessAttack[],
   clicks: number,
@@ -117,10 +145,11 @@ export function boundAgendaAccess(
     for (let i = index; i < attacks.length; i++) {
       const { route, cost, pointExposure } = attacks[i]!;
       const { access, overload, cumulative } = route;
+      if (route.clicks > slots || cost > credits) continue;
       if (
-        route.clicks > slots ||
-        cost > credits ||
-        (overload !== undefined && spent.has(overload))
+        overload &&
+        (route.repairAfterClicks !== undefined) !==
+          (overload.inMaintenance || spent.has(overload.slot))
       )
         continue;
       const previous = piles.get(access);
@@ -140,10 +169,12 @@ export function boundAgendaAccess(
       )
         continue;
       piles.set(access, { count, maximum: gain, exposure: expected });
-      if (overload !== undefined) spent.add(overload);
+      const firstUse = overload && !spent.has(overload.slot);
+      if (firstUse) spent.add(overload.slot);
       if (
         !visit(
-          cumulative && overload === undefined ? i : i + 1,
+          // A first use can unlock a paid route to an earlier pile.
+          firstUse && !overload.inMaintenance ? 0 : cumulative ? i : i + 1,
           slots - route.clicks,
           credits - cost,
           points + (gain - (previous?.maximum ?? 0)),
@@ -151,7 +182,7 @@ export function boundAgendaAccess(
         )
       )
         return false;
-      if (overload !== undefined) spent.delete(overload);
+      if (firstUse) spent.delete(overload.slot);
       if (previous) piles.set(access, previous);
       else piles.delete(access);
     }

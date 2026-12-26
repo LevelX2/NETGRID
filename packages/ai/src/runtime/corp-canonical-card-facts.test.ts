@@ -2,6 +2,7 @@ import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthet
 import { describe, expect, it, vi } from "vitest";
 import * as planning from "@netgrid/cards/planning";
 
+import { agendaRunStarts } from "../corp/defense/agenda-access-budget";
 import { createAiHintsByCard } from "../ai-hints";
 import {
   corpArchivesToHqOperationProfile,
@@ -54,13 +55,49 @@ describe("canonical Corp card facts", () => {
     const original = planning.planningCardByDefinitionId;
     const alias = syntheticCardDefinitionId("central-run-probe");
     const redirected = syntheticCardDefinitionId("off-server-probe");
+    const noClick = syntheticCardDefinitionId("zero-repair-click-probe");
+    const base = original(701)!;
+    const freeAction = {
+      ...base,
+      engine: {
+        ...base.engine,
+        maintenance: { repair: { ...base.engine.maintenance!.repair, actions: 0 } },
+      },
+    };
     const spy = vi.spyOn(planning, "planningCardByDefinitionId").mockImplementation(
-      (id) => original(id === alias ? 701 : id === redirected ? 274 : id),
+      (id) => id === noClick
+        ? freeAction
+        : original(id === alias ? 701 : id === redirected ? 274 : id),
     );
     try {
       expect(corpPublicDirectCentralRunProfiles(alias, "hq")).toEqual([
-        { clicks: 1, accessCount: 3, entersMaintenance: true },
+        {
+          clicks: 1,
+          accessCount: 3,
+          entersMaintenance: true,
+          repair: { clicks: 1, credits: 2 },
+        },
       ]);
+      expect(corpPublicDirectCentralRunProfiles(noClick, "hq")).toEqual([
+        {
+          clicks: 1,
+          accessCount: 3,
+          entersMaintenance: true,
+          repair: { clicks: 0, credits: 2 },
+        },
+      ]);
+      const [run] = corpPublicDirectCentralRunProfiles(noClick, "hq");
+      const starts = agendaRunStarts([{
+        access: "hq",
+        clicks: run!.clicks,
+        count: run!.accessCount,
+        exposure: { maximumPoints: 6, expectedPoints: 6 },
+        overload: { ...run!, inMaintenance: true, needsQuote: false, slot: 0 },
+      }], 1);
+      expect(starts?.get(2)).toMatchObject([
+        { clicks: 1, count: 3, repairAfterClicks: 0 },
+      ]);
+      expect(starts?.has(0)).toBe(false);
       expect(corpPublicDirectCentralRunProfiles(alias, "rd")).toEqual(
         corpPublicDirectCentralRunProfiles(701, "rd"),
       );

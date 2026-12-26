@@ -338,6 +338,26 @@ dasselbe ICE und zwei Angriffswege auf denselben HQ-Bestand. Ein
 Verbrauch einer verfügbaren Kopie bindet alle ihre Zielvarianten.
 Der lokale Platz im sichtbaren Rig genügt zur Zuordnung.
 
+Die [Wartungsproben](../../../packages/ai/src/corp/defense/agenda-access-maintenance.native.test.ts)
+unterscheiden zwei Fragen. Die einfache Zentralenauskunft betrachtet die
+aktuell einsatzbereiten Quellen. Das Zugfenster berücksichtigt zusätzlich
+die normale Reparatur eines reinen Run-Programms. Der erste Einsatz aus
+der Wartung und jeder weitere Einsatz derselben Kopie kosten die im
+Kartentext hinterlegten Klicks und Credits. Vorbereitende Einnahmen,
+Wartung und Durchbruch teilen sich ein Budget. Die Schutzbewertung
+erhält den nach der Reparatur verfügbaren Betrag. Gegen Fire Wall kann
+damit ein sicherer Durchbruch entfallen und ein Würfelversuch mit
+halber Erfolgschance verbleiben. Argus kann höchstens das vorhandene
+Geld abziehen. Bei Iris kann eine vorher bezahlbare Gebühr nun den
+Zugriff verhindern. Die Höhe der Wartungskosten folgt den unabhängigen
+Kartenparametern, auch bei einer Reparatur ohne Klickkosten.
+
+Für eine sichtbare
+Ermäßigung, zweckgebundene Bezahlung oder weitere Wirkung der Wartung
+braucht die Corp eine neue Auskunft der Engine. Soweit diese Kombination
+für einen weiteren Zugriff infrage kommt, bleibt das Fenster offen.
+Ein realer Folgezug liest die neu beobachtete Stellung.
+
 Die [zusätzlichen Entscheidungsproben](../../../packages/ai/src/corp/defense/agenda-access-decision.native.test.ts)
 ergänzen im eigenen Punktebereich der Corp so viele Exemplare, dass sie
 noch acht Punkte erreichen kann. In den ursprünglichen Stellungen
@@ -350,8 +370,7 @@ nach dem gewählten Einbau zeigt in beiden Fällen einen möglichen
 Runner-Sieg. Vergleichbares Risiko belegt keinen sicheren Schutz.
 
 Bei mehreren Angriffen sind allgemeine Mittel und Sonderfälle
-unterschiedlich gut belegt. Das Modell der sofort verfügbaren Angriffe
-enthält keine bezahlte Reaktivierung. Der mögliche Klickverlust im
+unterschiedlich gut belegt. Der mögliche Klickverlust im
 Encounter und Verbrauch von Breakern über die Grenze eines Angriffs
 hinaus bleiben in dieser Fassung ungesichert. Zufallsabhängige Kosten,
 endliche Kreditquellen und die Vorbereitung aus dem Heap unterliegen
