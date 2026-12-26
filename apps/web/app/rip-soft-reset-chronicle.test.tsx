@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -37,6 +38,8 @@ it.each([
       ]),
     );
     for (const side of ["corp", "runner"] as const) {
+      const targetRef = (id: string) =>
+        side === "runner" ? id : publicInstallationOf(next, id);
       const events = getPlayerView(next, side).publicEvents.slice(-1);
       const replenishments = events[0]?.publicPayload.resolvedEffects?.flatMap(e =>
         e.sourceDefinitionId === softReset && e.counterMutation?.counterType === "bit" &&
@@ -44,9 +47,9 @@ it.each([
           ? [{ target: e.counterMutation.scope.cardInstanceId, amount: e.counterMutation.amount }]
           : []) ?? [];
       expect(replenishments.sort((a, b) => a.target.localeCompare(b.target))).toEqual([
-        { target: f.empty, amount: 3 },
-        { target: f.partly, amount: 2 },
-        { target: f.first, amount: 3 },
+        { target: targetRef(f.empty), amount: 3 },
+        { target: targetRef(f.partly), amount: 2 },
+        { target: targetRef(f.first), amount: 3 },
       ].sort((a, b) => a.target.localeCompare(b.target)));
       for (const detailMode of ["simple", "medium", "full"] as const) {
         const html = renderToStaticMarkup(

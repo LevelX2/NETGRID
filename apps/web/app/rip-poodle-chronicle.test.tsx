@@ -1,3 +1,4 @@
+import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { accessibleCreditText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -98,7 +99,14 @@ it.each([
             operation: "remove",
             amount: 1,
             after: remaining,
-            scope: { cardInstanceId: f.stealthSources[index] },
+            scope: {
+              kind: "public_card",
+              side: "runner",
+              cardInstanceId:
+                side === "runner"
+                  ? f.stealthSources[index]
+                  : publicInstallationOf(result, f.stealthSources[index]!),
+            },
           },
         });
         const expected = details("stealthSourceCreditLoss", {
