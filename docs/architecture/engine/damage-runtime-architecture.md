@@ -169,6 +169,13 @@ Ziehfelder selbst. Erst nach allen Kopien folgen weitere Agenda-Treffer
 und danach die restlichen Karten der äußeren Ziehung. Auch eine aktivierte
 Mehrfachziehung hält vor der nächsten Karte.
 
+Die geparkte Tag-Reaktion schließt eine zusätzliche Rückkehr über
+`resumeTurn` aus. Bei PDCA über einem Agenda-Treffer bleiben Phase und
+Timingpunkt des Aufrufers erhalten. Dies gilt auch innerhalb einer
+Markerfolge. Die Zugrückkehr und die PDCA-Rückkehr werden beim Import
+und vor der Antwort geprüft. Die Kennung eines älteren Fensters allein
+entscheidet nicht über diesen Rückweg.
+
 Bei offenem Treffer hält `pendingTagDamageReactions.resolving.amount`
 den Restbetrag nach Schutz auch beim Übergang zur Korp-Wahl. Für die
 noch ausstehenden Quellen gilt jeweils der volle Betrag der gewerteten

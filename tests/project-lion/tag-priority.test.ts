@@ -290,3 +290,27 @@ it("tag priority keeps the Danshi draw active through pharmacy tax", () => {
     replayEvents(c, end.eventLog.slice(c.eventLog.length)).actualFinalStateHash,
   ).toBe(hashState(end));
 });
+
+it("LION-26 rejects a foreign turn boundary on either pharmacy before drawing", () => {
+  for (const copies of [1, 2]) {
+    const { first } = firstHit(false, copies);
+    expect(first.stateVersion).toBe(copies === 1 ? 6 : 7);
+    const held = copies === 1 ? first : steps(first, "draw", "pay_credit");
+    for (const turn of ["runner_start", "runner_end"] as const) {
+      const bad = structuredClone(held);
+      bad.pendingFirstDamageRewards!.resumeTurn = turn;
+      const before = structuredClone(bad);
+      expect(validateGameState(bad).errors).toContain(
+        "tag_damage_turn_return_invalid",
+      );
+      expect(() => answer(bad, "draw")).toThrow(
+        "tag_damage_turn_return_invalid",
+      );
+      expect(bad).toEqual(before);
+    }
+    const end = steps(held, "draw", "pay_credit");
+    expect(end.phase).toBe("runner_action_phase");
+    expect(end.turnSerial).toBe(first.turnSerial);
+    expect(end.activeSide).toBe("runner");
+  }
+});

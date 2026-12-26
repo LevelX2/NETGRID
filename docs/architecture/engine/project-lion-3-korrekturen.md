@@ -1,6 +1,6 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Bis LION-25 abgenommen**
+**Planfassung 1 · Bis LION-26 abgenommen**
 
 ## Auftrag und Reihenfolge
 
@@ -17,7 +17,7 @@ Stapeltiefe, keine neue KI-Strategie, keine Datenmigration oder neue Karte.
 | [LION-23](#lion-23) | Fällige Niederlage und Rückzahlung bei 312 und 380 | Sofort eigenständig prüfbar | Klein bis mittel | Abgenommen |
 | [LION-24](#lion-24) | Reihenfolge, Erlös und Schadensbelege bei Abgängen | Verkauf aus 23 als Kontrollfall | Mittel | Abgenommen |
 | [LION-25](#lion-25) | Ladewege und tatsächlichen Fortschritt der Abgangsfolge absichern | Reihenfolge aus 24 | Mittel, abhängig vom verfügbaren Nachweis | Abgenommen |
-| [LION-26](#lion-26) | Falsche Zug- und Phasenrückkehr verhindern | Prüfmethode aus 25, fachlich unabhängig von 24 | Klein bis mittel | Geplant |
+| [LION-26](#lion-26) | Falsche Zug- und Phasenrückkehr verhindern | Prüfmethode aus 25, fachlich unabhängig von 24 | Klein bis mittel | Abgenommen |
 | [LION-27](#lion-27) | Erträge am Run-Ende an Quelle und Betrag binden | Prüfmethode aus 25, fachlich unabhängig von 26 | Mittel | Geplant |
 | [LION-28](#lion-28) | Unabhängige Gesamtabnahme aller Befunde | 23 bis 27 | Klein bei vollständigen Einzelnachweisen | Geplant |
 
@@ -292,6 +292,23 @@ Wiederöffnung und Replay. Acht Dateien typgeprüft, neun Messreihen und
 vier 498-Varianten bestätigt. Nach unabhängiger Review auch fehlende
 PDCA-Phase, Sichtschutz der Referenz und die getrennt verschobene
 Snapshot-Versionsspalte geprüft. Nachprüfung ohne offenen Befund.
+
+### Abnahme LION-26
+
+T v6 wies vor der Korrektur nach Ziehen und Zahlung in den Korp-Zug.
+Ein Tag-Aufrufer schließt nun die zusätzliche Zugrückkehr aus. M7 v9
+konnte mit falscher Phase aus einem laufenden Run zurückkehren. Die
+Agenda-PDCA behält Phase und Timingpunkt des Aufrufers. Beide Eingriffe
+scheitern bei Import und erster Antwort vor der Wirkung. Der v6-Marker
+behält seine eigene Bindung. Die ältere Fensterkennung allein bleibt bei
+M7 wirkungsgleich, M99 ein künstlicher Stressfall.
+
+21 ausgewählte Root-Fälle, reguläres Zugende mit zwei verzögerten
+Treffern, Typprüfung und neun Messreihen mit vier 498-Varianten bestanden.
+Nach unabhängiger Review zwei direkte tödliche Agenda-PDCA-Fälle ergänzt
+und zusammen mit Teil- und Vollersatz geprüft. Auch nach Ripcord-Pass
+endet die Partie ohne offene Rückkehr. Einsatz, zweite Apotheke und
+bezahlte Dreierziehung bleiben intakt. Nachprüfung ohne offenen Befund.
 
 ## Startprompt für einen neuen Chat
 

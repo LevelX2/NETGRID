@@ -156,13 +156,8 @@ for (const protect of [false, true]) {
     );
     const broken = structuredClone(received);
     broken.pendingFirstDamageRewards!.resumeTurn = "runner_end";
-    const continued = answer(answer(broken, "draw"), "pay_credit");
-    console.log(
-      "T after pay",
-      continued.phase,
-      continued.activeSide,
-      validateGameState(continued).errors,
-    );
+    assert.ok(validateGameState(broken).errors.includes("tag_damage_turn_return_invalid"));
+    assert.throws(() => answer(broken, "draw"), /tag_damage_turn_return_invalid/);
   }
   if (protect) t.step("pass");
   t.step("draw");
@@ -281,7 +276,7 @@ function damageProbe(
   const copy = structuredClone(pause);
   edit(copy);
   const errors = validateGameState(copy).errors;
-  if (/^D[12]/.test(name)) assert.ok(errors.length, name);
+  if (/^(D[12]|M-phase|T-resumeTurn)/.test(name)) assert.ok(errors.length, name);
   const before = hashState(copy),
     random = copy.randomCounter;
   let next: GameState;
@@ -293,7 +288,7 @@ function damageProbe(
     console.log("copy", name, errors, "reject", String(e).slice(0, 100));
     return;
   }
-  assert(!/^D[12]/.test(name), name);
+  assert(!/^(D[12]|M-phase|T-resumeTurn)/.test(name), name);
   const replay = replayEvents(
     initial,
     next.eventLog.slice(initial.eventLog.length),
