@@ -8,10 +8,13 @@ import {
   type CounterType,
   type GameState,
   type LegalAction,
+  type PublicRunCreditPayment,
 } from "@netgrid/shared";
 import type { RestrictedHostedCreditUse } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { limitRunActionSpendingCapacity } from "../payment/run-action-spending-cap";
+import { recordRunCreditPayment } from "../payment/run-credit-receipt";
+import { runStartTaxForCorpRootAssets } from "./run-start-cost-facts";
 import {
   closeRunnerCostPenaltySupportWindowForPayment,
   openRunnerCostPenaltySupportWindow,
@@ -440,6 +443,8 @@ export function payRunnerRunStartCreditAmount(
   let remaining = amount;
   let hostedCreditsSpent = 0;
   let recurringCreditsSpent = 0;
+  const reserves: PublicRunCreditPayment["reserves"] = [];
+  let hiddenHostedCredits = 0;
   for (const cardId of runnerRunRecurringCreditSourceIds(host)) {
     if (remaining <= 0) break;
     const available = hostedPaymentCredits(host.state, cardId);
@@ -447,11 +452,28 @@ export function payRunnerRunStartCreditAmount(
     if (spent <= 0) continue;
     const counterType = hostedPaymentCounterTypeForSource(host.state, cardId);
     spendHostedPaymentCredits(host.state, cardId, spent);
+    const card = host.state.cardInstances[cardId]!;
+    if (card.faceup)
+      reserves.push({
+        sourceDefinitionId: card.definitionId,
+        counterType,
+        amount: spent,
+        remaining: available - spent,
+      });
+    else hiddenHostedCredits += spent;
     hostedCreditsSpent += spent;
     if (counterType === "recurring_credit") recurringCreditsSpent += spent;
     remaining -= spent;
   }
   spendRunnerPoolCredits(host.state, remaining);
+  recordRunCreditPayment(legalAction, {
+    purpose: "startTax",
+    causeDefinitionIds: runStartTaxForCorpRootAssets(host.state).sourceDefinitionIds,
+    amount,
+    poolCredits: remaining,
+    hiddenHostedCredits,
+    reserves,
+  });
   return {
     handled: true,
     paid: true,

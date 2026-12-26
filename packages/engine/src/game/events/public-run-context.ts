@@ -5,11 +5,12 @@ import {
   type LegalAction,
 } from "@netgrid/shared";
 import { publicServerLabel } from "../view/server-view";
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import type { PublicContextForActionDependencies } from "./public-context-dependencies";
 
 export function applyPublicRunStartAndAccessContext(
   state: GameState,
-  legalAction: LegalAction,
+  legalAction: RunPaymentAction,
   context: Record<string, unknown>,
   cardId: CardInstanceId | undefined,
   deps: Pick<
@@ -18,6 +19,8 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (legalAction.runCreditPayments)
+    context.runCreditPayments = legalAction.runCreditPayments;
   if (
     p?.startOfRunRedirectDecision === "apply" ||
     ((p?.startOfRunRedirectWindowOpened === true ||

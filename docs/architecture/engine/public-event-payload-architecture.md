@@ -308,6 +308,29 @@ Beim Aufladen aus der Bank fehlt diese Transfergebühr. In der Gegenrichtung
 zeigt `take_hosted_credits` die tatsächliche Entnahme. Die Buchung im Pool
 kann von einer Folgeentscheidung oder einem Einbehalt abhängen.
 
+## Bezahlte Run-Kosten
+
+`runCreditPayments` enthält die tatsächlich ausgeführten Zahlungen des
+Runners in ihrer Reihenfolge innerhalb des Ereignisses. Die Engine sammelt
+sie beim Einzug auf der ausgeführten Aktion. Der Beleg gehört weder zum
+Angebot noch zu den vom Client übermittelten Parametern.
+
+Für `startTax` nennen die `causeDefinitionIds` die aktiven öffentlichen
+Quellen des Aufpreises einschließlich mehrfacher Exemplare. Ein normaler
+Run, ein Run aus einer Kartenfähigkeit und ein vorausbezahlter Run verwenden
+denselben Einzug. Das Öffnen eines Zahlungsfensters und die Bankhilfe
+erzeugen noch keinen Beleg für den Run. Kartenpreis, Gutschrift und
+anschließender Verlust bei Runbeginn sind eigene Vorgänge. Der Saldo des
+Creditpools kann deshalb trotz Zahlung steigen.
+
+`amount` setzt sich aus `poolCredits`, der Summe der offenen Beiträge
+in `reserves` und dem Gesamtbetrag `hiddenHostedCredits` zusammen.
+Offene Beiträge enthalten Kartendefinition, Markerart, Betrag und Rest.
+Ihre Sortierung hängt nur von diesen öffentlichen Angaben ab. Verdeckte
+Beiträge enthalten weder Einzelzeilen noch Kartenreferenzen. Die
+Sichtprobe setzt gezielt freie Guthaben auf Testkarten. Die gedruckten
+wiederkehrenden Credits des aktuellen Kartenbestands sind zweckgebunden.
+
 ## Bankhilfe im Zahlungsfenster
 
 Die Eröffnung über `runnerCostPenaltySupportWindowOpened` enthält bei

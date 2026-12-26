@@ -282,6 +282,21 @@ export type PublicCreditChange = {
   after: number;
 };
 
+/** Settled Runner debit. Hidden reserves have no per-card rows. */
+export type PublicRunCreditPayment = {
+  purpose: "startTax";
+  causeDefinitionIds: CardDefinitionId[];
+  amount: number;
+  poolCredits: number;
+  hiddenHostedCredits: number;
+  reserves: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    remaining: number;
+    counterType: "bit" | "recurring_credit";
+  }>;
+};
+
 export type PublicCreditGainWindow = {
   serverId?: Exclude<ServerId, "new_remote">;
   serverLabel?: string;
@@ -342,6 +357,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Paid bank activation. The grant remains in gainedCredits even when the
    * observer does not receive the hidden-info barrier effect itself. */
   paymentSupport?: { gainEffectId: number; paidCredits: number };
+  /** Payment order within this event, independent of the action's actor. */
+  runCreditPayments?: PublicRunCreditPayment[];
   /** The paid attempt was stopped, independently of any later trash prevention. */
   canceledBreaker?:
     | { kind: "strength"; breakerDefinitionId: CardDefinitionId }

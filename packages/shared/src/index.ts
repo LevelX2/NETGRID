@@ -263,6 +263,7 @@ export {
   type PublicResolvedGameEffect,
   isPublicResolvedGameEffectId,
   type PublicCreditChange,
+  type PublicRunCreditPayment,
   type PublicIceMeasurementChange,
   type PublicCreditGainWindow,
   type PublicEventPayload,

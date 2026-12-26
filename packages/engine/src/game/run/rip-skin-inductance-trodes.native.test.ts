@@ -213,6 +213,19 @@ it.each([false, true])(
       );
     }
     expect(s.runner.credits).toBe(useBank ? 3 : 0);
+    for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(s, side).publicEvents.slice(
+        start.eventLog.length - s.eventLog.length,
+      );
+      for (const opening of events.slice(0, -1))
+        expect(opening.publicPayload.runCreditPayments).toBeUndefined();
+      expect(events.at(-1)?.publicPayload.runCreditPayments).toEqual([
+        {
+          purpose: "startTax", amount: 1, poolCredits: 1,
+          hiddenHostedCredits: 0, reserves: [], causeDefinitionIds: [544],
+        },
+      ]);
+    }
     expect(s.runner.clicks).toBe(startingClicks - 1);
     expect(s.runner.heap).toContain(f.source);
     expect(s.run?.ignoreApSubroutinesAndNetCoreDamage).toBe(true);

@@ -10,6 +10,8 @@ import { hiddenTwin } from "@netgrid/engine/test-fixtures/hidden-information-twi
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import * as anika from "../../../tests/maintenance-window/anika-pell/fixture";
+import * as front from "../../../tests/maintenance-window/front-money/fixture";
+import { fixtureInstalled } from "../../../tests/cards/interface-upgrade/fixture";
 import {
   interceptedBreak,
   publicBreakerSteps,
@@ -864,3 +866,83 @@ it.each([286, 710] as const)(
     }
   },
 );
+
+it("attributes the visible part of a run tax and keeps the remaining payer hidden", () => {
+  const { state } = front.fixture(1);
+  for (const [i, server] of ["hq", "rd", "archives", "hq", "rd"].entries())
+    front.placeCorpRoot(state, 544, server, i);
+  // Controlled counters. No claim that these cards print unrestricted recurring credits.
+  const visible = fixtureInstalled(state, "visible-reserve", 631, "program");
+  const other = fixtureInstalled(state, "other-visible", 631, "program");
+  const hidden = fixtureInstalled(state, "hidden-reserve", 398, "resource");
+  const copy = fixtureInstalled(state, "hidden-other", 54, "resource");
+  for (const id of [hidden, copy])
+    Object.assign(state.cardInstances[id]!, { faceup: false, rezzed: false });
+  for (const id of [visible, hidden])
+    state.cardInstances[id]!.counters = { recurring_credit: 1 };
+  state.cardInstances[other]!.counters = { recurring_credit: 2 };
+  const twin = hiddenTwin(hiddenTwin(state, hidden, copy), visible, other);
+  twin.seed = "unpublished-twin-seed";
+  const start = (s: GameState) => {
+    const action = support.offered(
+      s,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    );
+    const after = support.apply(s, action);
+    expect(after.runner.credits).toBe(0);
+    for (const id of [visible, other, hidden, copy])
+      expect(after.cardInstances[id]!.counters?.recurring_credit ?? 0).toBe(0);
+    const replay = replayEvents(s, after.eventLog.slice(s.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(after));
+    const feeds = projection(after, s.eventLog.length);
+    expect(after.eventLog.length - s.eventLog.length).toBe(1);
+    expect(projection(replay.state, replay.state.eventLog.length - 1)).toEqual(
+      feeds,
+    );
+    for (const feed of [
+      feeds.corp.events,
+      feeds.runner.events,
+      feeds.corp.replay,
+      feeds.runner.replay,
+      feeds.observer,
+    ]) {
+      expect(feed[0]!.publicPayload.runCreditPayments).toEqual([
+        {
+          purpose: "startTax",
+          amount: 5,
+          poolCredits: 1,
+          hiddenHostedCredits: 1,
+          causeDefinitionIds: [544, 544, 544, 544, 544],
+          reserves: [
+            {
+              sourceDefinitionId: 631,
+              amount: 1,
+              remaining: 0,
+              counterType: "recurring_credit",
+            },
+            {
+              sourceDefinitionId: 631,
+              amount: 2,
+              remaining: 0,
+              counterType: "recurring_credit",
+            },
+          ],
+        },
+      ]);
+      expect(JSON.stringify(feed)).not.toMatch(
+        /hidden-reserve|hidden-other|visible-reserve|other-visible|unpublished-twin-seed/,
+      );
+    }
+    for (const dto of [feeds.corp, feeds.runner])
+      for (const e of [...dto.tail, ...dto.history])
+        expect(e.publicPayload).not.toHaveProperty("runCreditPayments");
+    return feeds;
+  };
+  const first = start(state),
+    second = start(twin);
+  expect(second.corp).toEqual(first.corp);
+  expect(second.observer).toEqual(first.observer);
+  expect(second.runner.replay).toEqual(first.runner.replay);
+});
