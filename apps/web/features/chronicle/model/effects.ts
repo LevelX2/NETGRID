@@ -1,3 +1,4 @@
+import { paymentSupport } from "./payment-support";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import type { PublicGameEvent } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
@@ -21,7 +22,6 @@ import {
 import {
   endTurnTrashChronicleItems,
   recurringCreditPayoutCounterEffects,
-  shouldSuppressPaymentSupportCreditEffect,
   successfulRunCreditGainChronicleItem,
   aiBoonRunStrengthChronicleItem,
   encounterTaxChronicleItem,
@@ -88,6 +88,7 @@ export function formatChronicleEffectItems(
     ? maintenancePaymentParts(payload)?.reserve?.effectId
     : undefined;
   const endTurnTrashId = endTurnSourceTrash(payload)?.effectId;
+  const supportId = paymentSupport(event, side)?.effectId;
   const displayedEffects = effects.filter(
     (effect) =>
       effect.effectId !== endTurnTrashId &&
@@ -132,7 +133,7 @@ export function formatChronicleEffectItems(
         effect.subroutineIndex === payload.subroutineIndex
       ) &&
       !shouldMergeCardResolverEffect(event, effect) &&
-      !shouldSuppressPaymentSupportCreditEffect(event, effect),
+      effect.effectId !== supportId,
   );
   const successfulRunCreditItem = successfulRunCreditGainChronicleItem(
     event,

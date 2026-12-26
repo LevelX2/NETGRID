@@ -1,3 +1,4 @@
+import { paymentSupport } from "./payment-support";
 import { breakerFundingTitle, opensBreakerFunding } from "./breaker-payment";
 import { basicResourceTrashPayment } from "./chronicle-corp-resource-trash";
 import { endTurnSourceTrash } from "./leave-play-payment";
@@ -260,6 +261,7 @@ export function formatSemanticChronicleEvent(
       undefined,
     translate,
   );
+  const support = paymentSupport(event, side);
   const funding = opensBreakerFunding(actionType, payload);
   let titleKey = semanticChronicleTitleKey(actionType);
   if (payload.requiredInstallRun === "start" && actionType === "start_run")
@@ -470,6 +472,15 @@ export function formatSemanticChronicleEvent(
     );
     detailChips = [sourceTitle, cardTitle];
     category = "card";
+  } else if (support) {
+    const card = publicCardTitle(support.source, context.cardPresentationsById) ??
+      stringValue(payload.title);
+    if (!card) throw Error("chronicle_payment_support_source_missing");
+    explicitTitle = translate(
+      support.price === 0 ? "event.freeSupport" : "event.paidSupport",
+      { subject, card, price: support.price, gain: support.gain },
+    );
+    category = "economy";
   } else if (endTurnSourceTrash(payload)) {
     const card = publicCardTitle(sourceDefinitionId, context.cardPresentationsById);
     if (!card) throw Error("chronicle_end_turn_trash_source_missing");

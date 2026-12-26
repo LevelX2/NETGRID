@@ -957,6 +957,11 @@ export function resolveActivatedCardImplementationAbility(
       : {}),
     ...costPublicPayload,
     ...result.publicPayload,
+    // The bank's first effect pays out the credits. The public builder
+    // numbers appended effects after those already collected on this action.
+    ...(!continuation && match.ability.timing === "runner_cost_penalty_support"
+      ? { supportGainEffectId: legalAction.resolvedEffects?.length ?? 0 }
+      : {}),
   };
   deps.appendResolvedEffectsToPayload(legalAction, result.resolvedEffects);
   if (state.pendingChoice?.source === HAND_DISCARD_SOURCE) {

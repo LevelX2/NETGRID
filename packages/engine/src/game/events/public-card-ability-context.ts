@@ -4,6 +4,7 @@ import {
   isCardDefinitionId,
   isRandomPurposeCode,
   type LegalAction,
+  type PublicEventPayload,
 } from "@netgrid/shared";
 import { applyPublicRunStartIceMoveContext } from "./public-run-start-ice-move-context";
 import { applyPublicRunStartIceStrengthContext } from "./public-run-start-ice-strength-context";
@@ -1019,6 +1020,17 @@ export function applyPublicCardAbilityContext(
   }
   if (typeof legalAction.payload?.gainedActions === "number")
     context.gainedActions = legalAction.payload.gainedActions;
+  if (
+    legalAction.type === "activated_card_ability" &&
+    legalAction.payload?.cardImplementationAbilityTiming === "runner_cost_penalty_support" &&
+    typeof legalAction.payload.supportActivationFee === "number" &&
+    typeof legalAction.payload.supportGainEffectId === "number"
+  ) {
+    context.paymentSupport = {
+      gainEffectId: legalAction.payload.supportGainEffectId,
+      paidCredits: legalAction.payload.supportActivationFee,
+    } satisfies PublicEventPayload["paymentSupport"];
+  }
   if (typeof legalAction.payload?.cardImplementationAbility === "string") {
     context.cardImplementationAbility =
       legalAction.payload.cardImplementationAbility;

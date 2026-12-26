@@ -1,3 +1,4 @@
+import { isPaymentSupport } from "./payment-support";
 import { opensBreakerFunding } from "./breaker-payment";
 import { germanChronicleTranslate } from "./german-chronicle";
 import { visibleCardFields } from "./card-details";
@@ -20,6 +21,7 @@ export function formatChronicleEvent(
 ): ChronicleItem {
   if (
     context.translate ||
+    isPaymentSupport(event) ||
     opensBreakerFunding(
       event.publicPayload.actionType ?? event.type,
       event.publicPayload,

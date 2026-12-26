@@ -630,6 +630,7 @@ export function payActivatedCardImplementationCosts(
       .join(",");
   }
   if (ability.timing === "runner_cost_penalty_support") {
+    publicPayload.supportActivationFee = creditCost;
     deps.syncPendingChoiceAfterRunnerCostPenaltySupport(state);
   }
   return publicPayload;

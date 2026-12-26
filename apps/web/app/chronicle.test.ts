@@ -6347,7 +6347,11 @@ describe("formatChronicleEvent", () => {
       cardDefinitionId: 210,
       cardImplementationAbility: "activated",
       cardImplementationAbilityTiming: "runner_cost_penalty_support",
-      costPenaltySupportWindowId: 217,
+      sourceDefinitionId: 210,
+      sourceTrashed: true,
+      trashedCardDefinitionId: 210,
+      gainedCredits: 6,
+      paymentSupport: { gainEffectId: 0, paidCredits: 3 },
       resolvedEffects: [
         {
           effectId: 0,
@@ -6367,7 +6371,9 @@ describe("formatChronicleEvent", () => {
     });
     const effects = formatChronicleEffectItems(event, "runner");
 
-    expect(item.title).toBe("Du hast Swiss Bank Account genutzt.");
+    expect(item.title).toBe(
+      "Du: 3 Credits bezahlt und Swiss Bank Account getrasht, um 6 Credits zu erhalten.",
+    );
     expect(effects).toEqual([]);
   });
 

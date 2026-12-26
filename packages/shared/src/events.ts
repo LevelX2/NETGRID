@@ -339,6 +339,9 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Only on the action that actually started this side's turn. */
   nextTurnSide?: Side;
   resolvedEffects?: PublicResolvedGameEffect[];
+  /** Paid bank activation. The grant remains in gainedCredits even when the
+   * observer does not receive the hidden-info barrier effect itself. */
+  paymentSupport?: { gainEffectId: number; paidCredits: number };
   /** Ordered references to public receipts from this transition. */
   chronicleParts?: PublicChroniclePart[];
   /** Public progress of a turn-start ordering; contains no private source identities. */

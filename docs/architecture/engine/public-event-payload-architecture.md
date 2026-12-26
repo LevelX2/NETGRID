@@ -273,6 +273,26 @@ Beim Aufladen aus der Bank fehlt diese Transfergebühr. In der Gegenrichtung
 zeigt `take_hosted_credits` die tatsächliche Entnahme. Die Buchung im Pool
 kann von einer Folgeentscheidung oder einem Einbehalt abhängen.
 
+## Bankhilfe im Zahlungsfenster
+
+Die Eröffnung über `runnerCostPenaltySupportWindowOpened` enthält bei
+Verstärkung und Brechen bereits Angaben zur beabsichtigten Aktion.
+Die Chronik zeigt an dieser Stelle nur den Zahlungsbeginn mit dem Ziel.
+
+Bei der Aktivierung einer Bank mit `runner_cost_penalty_support` enthält
+`paymentSupport` den tatsächlich gezahlten Aktivierungspreis (`paidCredits`,
+einschließlich null). `gainEffectId` bindet die erste Kartenwirkung
+`gain_credits` an die öffentliche Auszahlung `gainedCredits`. Die
+Zuschauerprojektion enthält die gemeinsamen Beträge und den Verweis,
+während sie die Wirkung mit Sichtschranke herausfiltert.
+Das gilt für Chiba Bank Account,
+Liberated Savings Account und beide Varianten von Swiss Bank Account.
+Die Chronik bindet daran die aufgedeckte und getrashte Quelle. Nur diese
+`effectId` ist damit bereits berichtet. Der Sichtstatus der Wirkung bleibt
+`hidden_info_barrier`. Die vor der Aktivierung verdeckte Karte bleibt
+im Eröffnungsereignis unbekannt. Die spätere Bezahlung der ursprünglichen
+Aktion ist eine eigene Buchung.
+
 ## Normale Wartung
 
 Bei `repair_card` weist `normalMaintenancePayment` den tatsächlich gezahlten

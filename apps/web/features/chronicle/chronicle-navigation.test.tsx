@@ -1,3 +1,4 @@
+import { freeBankSupport } from "../../test-utils/chronicle-support";
 import { poolPump } from "../../test-utils/chronicle-pump";
 import { getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -225,10 +226,7 @@ it("binds support and an ICE reaction to the actual start across revisions and l
     runnerCostPenaltySupportWindowOpened: true,
     serverId: "hq",
   });
-  const support = event(2, "activated_card_ability", {
-    cardImplementationAbility: "activated",
-    cardImplementationAbilityTiming: "runner_cost_penalty_support",
-  });
+  const support = event(2, "activated_card_ability", freeBankSupport());
   const start = event(3, "start_run", { serverId: "hq" });
   const reaction = event(4, "trigger_ability", {
     actor: "corp",

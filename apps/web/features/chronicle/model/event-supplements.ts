@@ -1,5 +1,6 @@
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
+import { isPaymentSupport } from "./payment-support";
 import { breakerPayment, breakerPaymentText, opensBreakerFunding, pumpPayment } from "./breaker-payment";
 import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
@@ -1397,6 +1398,7 @@ export function chronicleEventSupplement(
   if (
     boolean(p, "sourceTrashed") === true &&
     !endTurnSourceTrash(p) &&
+    !isPaymentSupport(event) &&
     !presentation.reportedTraceTrash &&
     !mergedEffects.some(
       (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",
