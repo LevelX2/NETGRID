@@ -521,6 +521,27 @@ test("8a: mismatched index, old release, missing/corrupt delta and corrupt local
   f.select(g2, first.p);
   const negative = [
     [
+      "interrupted",
+      (url, response) => {
+        if (!url.endsWith("/" + g2.plan.assets[0].name)) return response;
+        const prefix = f.remote
+          .get("assets-game-v2")
+          .files.get(g2.plan.assets[0].name)
+          .subarray(0, 32);
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(prefix);
+            },
+            pull(controller) {
+              controller.error(new Error("connection reset"));
+            },
+          }),
+        );
+      },
+      /transfer_interrupted/,
+    ],
+    [
       "missing",
       (url, r) =>
         url.endsWith("/" + g2.plan.assets[0].name)
@@ -573,6 +594,15 @@ test("8a: mismatched index, old release, missing/corrupt delta and corrupt local
       configureWorkspace: "web",
     };
     await assert.rejects(deliverCardAssets(request), match, name);
+    assert.equal(
+      existsSync(path.join(request.target, "game", g2.choice.indexSha256)),
+      false,
+    );
+    assert.deepEqual(readdirSync(request.packages), []);
+    const active = readCardAssetWorkspace({ root: f.root });
+    for (const row of first.game) {
+      assert.equal(active.resolveGameImage(row).sha256, row.sha256);
+    }
     assert.deepEqual(
       readFileSync(path.join(f.root, workspaceConfigPath)),
       oldConfig,
@@ -894,5 +924,64 @@ globalThis.fetch=async (url,options)=>{
         stdio: "pipe",
       }),
     /conflicting_shared_and_kind_basis/,
+  );
+});
+
+test("motif replacement packages only the new source and its three language editions", async (t) => {
+  const f = fixture(t);
+  const old = await initial(f);
+  const game = [
+    ...old.game,
+    gameRow(f.root, 900, "identity_corp", "identity", colors[4]),
+  ];
+  const baseGame = await f.pack("game", "base-with-other", game);
+  const unchanged = await f.pack(
+    "game",
+    "unchanged",
+    game,
+    next,
+    baseGame.indexFile,
+  );
+  assert.deepEqual(unchanged.newArchives, []);
+  assert.deepEqual(unchanged.newContentHashes, []);
+
+  const changedArt = artRow(f.root, arts[1]);
+  const production = await f.pack(
+    "production",
+    "changed-motif",
+    [changedArt],
+    next,
+    old.p.indexFile,
+    old.p.choice.indexSha256,
+  );
+  assert.deepEqual(production.newContentHashes, [hash(arts[1])]);
+  assert.equal(production.newArchives.length, 1);
+
+  const editions = await Promise.all(
+    ["#aabbcc", "#ccddee", "#eeeeff"].map((background) =>
+      sharp({ create: { width: 756, height: 1056, channels: 3, background } })
+        .composite([{ input: arts[1] }])
+        .webp({ lossless: true })
+        .toBuffer(),
+    ),
+  );
+  const rows = [...gameRows(f.root, editions), game[3]];
+  const changed = await f.pack(
+    "game",
+    "changed-editions",
+    rows,
+    next,
+    baseGame.indexFile,
+  );
+  const expected = editions.map(hash).sort();
+  assert.equal(changed.newArchives.length, 1);
+  assert.deepEqual([...changed.newContentHashes].sort(), expected);
+  assert.deepEqual(
+    [...changed.newArchives[0].containedHashes].sort(),
+    expected,
+  );
+  assert.deepEqual(
+    changed.index.sources[game[3].sha256],
+    baseGame.index.sources[game[3].sha256],
   );
 });
