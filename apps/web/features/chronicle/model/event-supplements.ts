@@ -1,3 +1,4 @@
+import { breakerPayment, breakerPaymentText } from "./breaker-payment";
 import { installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
@@ -72,6 +73,20 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  const breaker = breakerPayment(event);
+  const breakCost = n("breakSubroutineTotalCost", "breakSubroutineCreditCost");
+  if (breaker) {
+    if (breakCost !== undefined && breakCost !== breaker.total)
+      throw Error("chronicle_breaker_payment_price_conflict");
+    outcomes.push(
+      breaker.total === 0 &&
+        (p.breakerTrashedAsCost === true || p.breakerEnteredMaintenance === true)
+        ? t("event.breakerPaymentPoolOnly", { amount: 0 })
+        : breakCost && breaker.poolCredits === breaker.total
+          ? t("details.breakCost", { amount: breakCost })
+          : breakerPaymentText(breaker, name, t),
+    );
+  }
   if (p.corpIceRezContributionsJson !== undefined) {
     const raw = p.corpIceRezContributionsJson;
     const regular = n("corpIceRezRegularCreditsPaid");
@@ -1502,13 +1517,8 @@ export function chronicleEventSupplement(
         cost: known(n("pumpBreakerCreditCost")),
       });
   }
-  if (
-    action === "break_subroutine" &&
-    n("breakSubroutineTotalCost", "breakSubroutineCreditCost") !== undefined
-  ) {
-    add("breakCost", {
-      amount: n("breakSubroutineTotalCost", "breakSubroutineCreditCost")!,
-    });
+  if (action === "break_subroutine" && breakCost !== undefined) {
+    if (!breaker) add("breakCost", { amount: breakCost });
     const selective = n("breakSubroutineSelectedAdditionalCost") ?? 0;
     const abilityUse = n("breakAbilityUseAdditionalCost") ?? 0;
     const remainder =

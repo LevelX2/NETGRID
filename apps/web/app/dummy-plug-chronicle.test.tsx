@@ -84,9 +84,12 @@ it.each(
       expect(item.title).toContain(iceTitle);
       expect(item.title).toContain("2");
       expect(item.title).toMatch(/getrasht|trashed|effacé/);
-      if (price === 0)
-        expect(item.title).toMatch(/Kostenfrei|Free of charge|Sans frais/);
-      else expect(item.title).toContain(String(price));
+      if (price === 0) {
+        expect(item.title).toContain(
+          translate("event.breakerPaymentPoolOnly", { amount: 0 }),
+        );
+        expect(item.title).not.toContain(translate("event.breakerPaymentFree"));
+      } else expect(item.title).toContain(String(price));
       for (const detailMode of ["simple", "full"] as const) {
         const html = renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">

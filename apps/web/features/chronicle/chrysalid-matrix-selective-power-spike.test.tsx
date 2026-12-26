@@ -9,6 +9,7 @@ import {
   spikeFixture,
 } from "../../../../tests/chrysalid-matrix/selective-power-spike/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import de from "../../messages/de.json";
@@ -50,6 +51,39 @@ it.each(
       (e) => e.publicPayload.paidBreakerReactionWindow === true,
     );
     expect(opening).toBeDefined();
+    const t = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+    });
+    const payment = opening!.publicPayload;
+    const cost = Number(payment.breakerCreditsPaid);
+    expect(cost).toBeGreaterThan(0);
+    expect(payment.breakerPoolCreditsPaid).toBe(cost);
+    const window = accessibleCreditText(
+      renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+          <ChroniclePanel
+            events={[opening!]}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={presentations}
+            cardLanguage={locale}
+            displayMode="text-card"
+            detailMode="full"
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      ),
+    );
+    expect(window).toContain(t("details.paidBreakCountertraceWindow"));
+    const costLabel = t(
+      payment.breakSubroutineTotalCost === undefined
+        ? "event.breakerPaymentPoolOnly"
+        : "details.breakCost",
+      { amount: cost },
+    );
+    expect(window.split(costLabel)).toHaveLength(2);
     expect(JSON.stringify(opening)).not.toContain(f.source);
     expect(
       events.find((e) => e.publicPayload.paidBreakerCountertracePlayed === true)

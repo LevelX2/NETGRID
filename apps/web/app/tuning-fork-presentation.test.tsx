@@ -137,8 +137,11 @@ it.each(["de", "en", "fr"] as const)(
       );
       for (const item of items.slice(1)) {
         expect(item.title).toContain(target);
-        expect(item.description).toContain(
-          translate("details.breakCost", { amount: 1 }),
+        const cost = translate("details.breakCost", { amount: 1 });
+        expect(item.title).toContain(cost);
+        expect(item.description ?? "").not.toContain(cost);
+        expect(item.title).not.toContain(
+          translate("event.breakerPaymentPoolOnly", { amount: 1 }),
         );
       }
       expect(items[1]!.title).toMatch(/1/);

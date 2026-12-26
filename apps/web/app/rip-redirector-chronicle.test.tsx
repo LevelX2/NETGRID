@@ -132,7 +132,7 @@ it.each([
           normalize(
             eventText("breakerPayment", {
               amount: f.spec.breakPrice,
-              sources: source,
+              sources: `${source} (${eventText("breakerReserveLeft", { remaining: 0 })})`,
             }),
           ),
         );

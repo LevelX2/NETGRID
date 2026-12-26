@@ -1,0 +1,161 @@
+import {
+  isPublicResolvedGameEffectId,
+  publicEventIdentity,
+  type CardDefinitionId,
+  type PublicGameEvent,
+} from "@netgrid/shared";
+import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
+import type { RunnerPayment } from "./credit-payment";
+import type { ChronicleTranslate } from "./types";
+
+type Reserve = {
+  effectId: number;
+  definitionId: CardDefinitionId;
+  amount: number;
+  counter: "bit" | "recurring_credit";
+  remaining: number;
+};
+
+export type BreakerPayment = RunnerPayment & {
+  kind: "breaker";
+  reserves: Reserve[];
+  hiddenHostedCredits: number;
+  badPublicityCredits: number;
+};
+
+function amount(value: unknown) {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
+    throw Error("chronicle_breaker_payment_amount_missing");
+  return value;
+}
+
+// spendRunnerRunCredits writes one ordered pair (source row and counter
+// effect) per face-up installation in the very same loop. The other
+// contributions have no such pairing, even when the amounts coincide.
+export function breakerPayment(
+  event: PublicGameEvent,
+): BreakerPayment | undefined {
+  const p = event.publicPayload;
+  if ((p.actionType ?? event.type) !== "break_subroutine") return;
+  if (
+    p.breakerCreditsPaid === undefined &&
+    p.breakerCreditSourceDefinitionIds === undefined &&
+    p.breakerCreditSourceAmounts === undefined &&
+    p.breakerHiddenHostedCreditsPaid === undefined &&
+    p.breakerPoolCreditsPaid === undefined &&
+    p.breakerTemporaryCreditsPaid === undefined &&
+    p.breakerBadPublicityCreditsPaid === undefined &&
+    p.paidBreakerReactionWindow !== true
+  )
+    return;
+  const total = amount(p.breakerCreditsPaid);
+  const poolCredits = amount(p.breakerPoolCreditsPaid);
+  const hiddenHostedCredits = amount(p.breakerHiddenHostedCreditsPaid);
+  const temporaryCredits = amount(p.breakerTemporaryCreditsPaid);
+  const badPublicityCredits = amount(p.breakerBadPublicityCreditsPaid);
+  const raw = p.breakerCreditSourceDefinitionIds;
+  const csv = p.breakerCreditSourceAmounts;
+  if (typeof raw !== "string" || typeof csv !== "string")
+    throw Error("chronicle_breaker_payment_missing");
+  const ids = cardDefinitionIdsFromCsv(raw);
+  const amounts = csv ? csv.split(",") : [];
+  const effects = (p.resolvedEffects ?? []).filter(
+    (e) => e.reason === "icebreaker_payment",
+  );
+  if (
+    (raw && !ids.length) ||
+    ids.length !== amounts.length ||
+    effects.length !== ids.length
+  )
+    throw Error("chronicle_breaker_payment_sources_invalid");
+  const seen = new Set<string>();
+  const reserves = ids.map((definitionId, i): Reserve => {
+    const e = effects[i]!;
+    const spent = amount(Number(amounts[i]));
+    if (
+      !spent ||
+      String(spent) !== amounts[i] ||
+      e.kind !== "counter_change" ||
+      e.visibility !== "public" ||
+      e.side !== "runner" ||
+      e.sourceDefinitionId !== definitionId ||
+      !e.sourceCardInstanceId ||
+      seen.has(e.sourceCardInstanceId) ||
+      !isPublicResolvedGameEffectId(e.effectId) ||
+      (p.resolvedEffects ?? []).filter((other) => other.effectId === e.effectId)
+        .length !== 1 ||
+      (e.counterType !== "bit" && e.counterType !== "recurring_credit") ||
+      !e.cardDefinitionId ||
+      e.cardDefinitionId !== (p.breakerDefinitionId ?? p.cardDefinitionId) ||
+      e.amount !== spent ||
+      e.removedCounterAmount !== spent
+    )
+      throw Error("chronicle_breaker_payment_effect_invalid");
+    seen.add(e.sourceCardInstanceId);
+    return {
+      definitionId,
+      effectId: e.effectId,
+      amount: spent,
+      counter: e.counterType,
+      remaining: amount(e.remainingCounters),
+    };
+  });
+  const hostedCredits = reserves.reduce(
+    (sum, r) => sum + r.amount,
+    hiddenHostedCredits,
+  );
+  if (
+    total !==
+    hostedCredits + poolCredits + temporaryCredits + badPublicityCredits
+  )
+    throw Error("chronicle_breaker_payment_total_invalid");
+  return {
+    kind: "breaker",
+    origin: publicEventIdentity(event),
+    payer: "runner",
+    total,
+    poolCredits,
+    hostedCredits,
+    temporaryCredits,
+    badPublicityCredits,
+    hiddenHostedCredits,
+    reserves,
+  };
+}
+
+export function breakerPaymentText(
+  payment: BreakerPayment,
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+) {
+  const { total, poolCredits } = payment;
+  if (total === 0) return t("event.breakerPaymentFree");
+  if (total === poolCredits)
+    return t("event.breakerPaymentPoolOnly", { amount: total });
+  const sources = payment.reserves.map((r) => {
+    const source = name(r.definitionId);
+    if (!source) throw Error("chronicle_breaker_payment_source_missing");
+    const contribution = t("event.breakerPaymentSource", {
+      amount: r.amount,
+      source,
+    });
+    const remaining = t(
+      r.counter === "bit"
+        ? "event.breakerReserveLeft"
+        : "event.breakerRecurringLeft",
+      { remaining: r.remaining },
+    );
+    return `${contribution} (${remaining})`;
+  });
+  for (const [amount, key] of [
+    [payment.hiddenHostedCredits, "event.breakerPaymentHidden"],
+    [poolCredits, "event.breakerPaymentPool"],
+    [payment.temporaryCredits, "event.breakerPaymentTemporary"],
+    [payment.badPublicityCredits, "event.breakerPaymentBadPublicity"],
+  ] as const)
+    if (amount > 0) sources.push(t(key, { amount }));
+  return t("event.breakerPayment", {
+    amount: total,
+    sources: sources.join(", "),
+  });
+}

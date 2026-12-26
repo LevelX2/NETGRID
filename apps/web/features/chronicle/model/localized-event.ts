@@ -264,6 +264,7 @@ export function formatSemanticChronicleEvent(
   let titleCount = amount;
   let icon: ChronicleIcon | undefined;
   let explicitTitle: string | undefined;
+  let breakerConsequences = "";
   let description: string | undefined;
   let detailChips: string[] = [];
   const payloadAccessIndex = numberValue(payload.accessIndex);
@@ -702,66 +703,6 @@ export function formatSemanticChronicleEvent(
     } else if (targetIceTitle && rawSubroutineIndex !== undefined) {
       titleKey = "event.numberedSubroutineBroken";
     }
-    if (explicitTitle && payload.breakerCreditsPaid !== undefined) {
-      const paid = numberValue(payload.breakerCreditsPaid);
-      const ids = stringValue(payload.breakerCreditSourceDefinitionIds);
-      const amounts = stringValue(payload.breakerCreditSourceAmounts);
-      if (
-        paid === undefined ||
-        !Number.isSafeInteger(paid) ||
-        paid < 0 ||
-        typeof payload.breakerCreditSourceDefinitionIds !== "string" ||
-        typeof payload.breakerCreditSourceAmounts !== "string"
-      )
-        throw new Error("chronicle_breaker_payment_missing");
-      const sourceIds = ids ? ids.split(",").map(Number) : [];
-      const sourceAmounts = amounts ? amounts.split(",").map(Number) : [];
-      if (
-        sourceIds.length !== sourceAmounts.length ||
-        !sourceAmounts.every((n) => Number.isSafeInteger(n) && n > 0)
-      )
-        throw new Error("chronicle_breaker_payment_sources_invalid");
-      let total = sourceAmounts.reduce((sum, n) => sum + n, 0);
-      const sources = sourceIds.map((id, index) => {
-        const source = publicCardTitle(
-          cardDefinitionIdValue(id),
-          context.cardPresentationsById,
-        );
-        if (!source)
-          throw new Error("chronicle_breaker_payment_source_missing");
-        return translate("event.breakerPaymentSource", {
-          amount: sourceAmounts[index]!,
-          source,
-        });
-      });
-      for (const [field, key] of [
-        ["breakerHiddenHostedCreditsPaid", "event.breakerPaymentHidden"],
-        ["breakerPoolCreditsPaid", "event.breakerPaymentPool"],
-        ["breakerTemporaryCreditsPaid", "event.breakerPaymentTemporary"],
-        ["breakerBadPublicityCreditsPaid", "event.breakerPaymentBadPublicity"],
-      ] as const) {
-        const amount = numberValue(payload[field]);
-        if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
-          throw new Error("chronicle_breaker_payment_amount_missing");
-        total += amount;
-        if (amount > 0) sources.push(translate(key, { amount }));
-      }
-      if (total !== paid)
-        throw new Error("chronicle_breaker_payment_total_invalid");
-      explicitTitle +=
-        " " +
-        translate(
-          paid === 0
-            ? "event.breakerPaymentFree"
-            : numberValue(payload.breakerPoolCreditsPaid) === paid
-              ? "event.breakerPaymentPoolOnly"
-              : "event.breakerPayment",
-          {
-            amount: paid,
-            sources: sources.join(", "),
-          },
-        );
-    }
     const abilityUseSurcharge = numberValue(
       payload.breakAbilityUseAdditionalCost,
     );
@@ -777,7 +718,7 @@ export function formatSemanticChronicleEvent(
       );
       if (!sources?.length || sources.some((source) => !source))
         throw Error("chronicle_break_ability_use_surcharge_sources_unbound");
-      explicitTitle +=
+      breakerConsequences +=
         " " +
         translate("details.breakAbilityUseSurcharge", {
           amount: abilityUseSurcharge,
@@ -787,13 +728,13 @@ export function formatSemanticChronicleEvent(
     if (payload.breakerTrashedAsCost === true) {
       if (!explicitTitle || !boundBreakerTitle)
         throw new Error("chronicle_breaker_trash_result_missing");
-      explicitTitle +=
+      breakerConsequences +=
         " " + translate("details.sourceTrashed", { source: boundBreakerTitle });
     }
     if (payload.breakerReturnedToGrip === true) {
       if (!explicitTitle || !boundBreakerTitle)
         throw Error("chronicle_breaker_return_to_grip_result_missing");
-      explicitTitle +=
+      breakerConsequences +=
         " " +
         translate("details.breakerReturnedToGrip", {
           source: boundBreakerTitle,
@@ -802,7 +743,7 @@ export function formatSemanticChronicleEvent(
     if (payload.breakerRemovedOnLeavingPlay === true) {
       if (!explicitTitle || !boundBreakerTitle)
         throw Error("chronicle_breaker_removed_on_leaving_play_result_missing");
-      explicitTitle +=
+      breakerConsequences +=
         " " +
         translate("details.breakerRemovedOnLeavingPlay", {
           source: boundBreakerTitle,
@@ -811,7 +752,7 @@ export function formatSemanticChronicleEvent(
     if (payload.breakerEnteredMaintenance === true) {
       if (!explicitTitle)
         throw new Error("chronicle_breaker_maintenance_result_missing");
-      explicitTitle +=
+      breakerConsequences +=
         " " +
         translate("event.breakerOverloadConsequence", {
           breaker: boundBreakerTitle,
@@ -1130,6 +1071,8 @@ export function formatSemanticChronicleEvent(
 
   const paidHqReview = discardPriceHqChronicle(event, context);
   if (paidHqReview) result.title = paidHqReview;
+  // A reaction window can replace the result, but the costs are already paid.
+  if (breakerConsequences) result.title += breakerConsequences;
   const supplemented = chronicleEventSupplement(
     event,
     result,

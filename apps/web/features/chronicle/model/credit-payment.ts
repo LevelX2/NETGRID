@@ -7,19 +7,22 @@ import {
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import type { ChronicleTranslate } from "./types";
 
-/** The installation debit is one receipt. Only poolCredits moves the pool.
- * runnerInstallPaymentPublicPayload reports a set of definitions for the
- * entire hosted share, without an amount per definition or physical copy. */
-export type InstallPayment = {
-  kind: "runnerInstall";
+export type RunnerPayment = {
   origin: PublicEventIdentity;
   payer: "runner";
   total: number;
   poolCredits: number;
   hostedCredits: number;
+  temporaryCredits: number;
+};
+
+/** The installation debit is one receipt. Only poolCredits moves the pool.
+ * runnerInstallPaymentPublicPayload reports a set of definitions for the
+ * entire hosted share, without an amount per definition or physical copy. */
+export type InstallPayment = RunnerPayment & {
+  kind: "runnerInstall";
   recurringWithinHosted: number;
   sourceDefinitionIds: readonly CardDefinitionId[];
-  temporaryCredits: number;
 };
 
 function paymentAmount(value: unknown): number {
