@@ -40,9 +40,8 @@ verdrängte keiner nachweislich einen ausführbaren Agendaeinbau.
 Die [Einzelheiten zu B1](#befund-auf-den-entwicklungsstarts) begründen
 noch keine Änderung der Gewichte.
 
-**Nächster Schritt** ist die Vorbereitung von
-[B2](#b2--oldboy-und-maestro-h-vergleichen). Die Bindung gemischter
-Zahlungen bleibt bei A8.
+Für [B2](#b2--oldboy-und-maestro-h-vergleichen) ist der Messplan für
+80 neue Starts festgelegt. Die Bindung gemischter Zahlungen bleibt bei A8.
 
 Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
 ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
@@ -53,7 +52,7 @@ verpasster Gelegenheiten.
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
 | [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2 bis A5 abgeschlossen |
-| [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 auf zwei Entwicklungsstarts abgeschlossen, B2 offen |
+| [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 abgeschlossen, B2 mit 80 gepaarten Starts beauftragt |
 | [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
 | [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
 | [E](#phase-e--lernen) | Der Lernplan prüft den Nutzen einer gelernten Bewertung. | Nach den relevanten Schritten aus C und D |
@@ -470,11 +469,22 @@ Schutzwege bleiben Bestandteil des Berichts.
 
 ### B2 · Oldboy und Maestro H vergleichen
 
-**Vor dem Lauf** Deckfamilien und Versionen beider Seiten, Verteilung der
-Paarungen, Startzahl und Umgang mit Ausfällen festhalten. Vorgeschlagen
-sind 80 frische Startstellungen für die Diagnose. Beide Varianten spielen
-je Start frei mit denselben Decks, Seeds, Regeln und derselben Runner-Fassung.
-Die für B2 verwendete Codefassung bleibt über den Lauf fest.
+**Messplan.** 80 frische Starts aus den acht Corp- und vier Runnerlisten
+des [Entwicklungspools](../../../scripts/corp-paired-decks.mts).
+Pro Corp zehn Starts, pro Runner zwanzig. Jede der 32 Paarungen kommt
+zwei- oder dreimal vor. Jede Variante beginnt bei der Hälfte der Starts
+jeder Deckliste den Vergleich. Die Spielreihenfolge innerhalb der
+Partien richtet sich weiter nach den Regeln.
+
+Beide Varianten spielen frei mit denselben Decks, Seeds, Regeln und
+derselben Runner-Fassung auf festem Commit. Die [Aufzeichnung](corp-decision-diagnostics.md#mehrere-partien-auswerten)
+prüft jede Partie zusätzlich gegen einen Kontrolllauf ohne Detaildaten.
+Die Kontrollläufe zählen nicht als weitere Partien. Deckversionen,
+Prüfsummen, beide Seeds und Startreihenfolge stehen vor Beginn im
+lokalen Manifest. Die Aktionsgrenze beträgt 600. Nach 30 Minuten pro
+Variante einschließlich Kontrolllauf gilt der Versuch als ausgefallen.
+Abbrüche, technische Fehler und unbestätigte Replays separat ausweisen.
+Nur vollständige Paare vergleichen, keine Ersatzstarts.
 
 **Auswertung.** Die sechs Fragen je Variante und Deckfamilie beantworten.
 Vollständige Paare, Ausfälle, Siegerwechsel in beide Richtungen, eigene
@@ -707,8 +717,7 @@ ist eine strategische Entscheidung. Diese Abwägung wird nur in Maestro erprobt.
 
 ## Offene Entscheidungen
 
-- **Vor B2** Deckauswahl, Verteilung der Starts und Diagnoseumfang festlegen.
-  Beim [Decklabor](../../../scripts/deck-lab/capture-worker.mjs#L11) ist die
+- Beim [Decklabor](../../../scripts/deck-lab/capture-worker.mjs#L11) ist die
   Aufzeichnung ausgeführter Aktionen belegt. Ob sich dort auch verworfene
   Angebote erfassen lassen, separat klären. Der Simulator trägt die Messung.
 - **Vor dem ersten Verhaltensvergleich** die Zahl der Starts und die

@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { CARD_DEFINITIONS_BY_ID } from "../packages/engine/src/index";
+import { agendaPointsForScoredCard } from "../packages/engine/src/game/win-conditions";
 import {
   simulateAiGame,
   maestroPlanCompetition,
@@ -342,6 +344,8 @@ function run(
   const inputs: string[] = [];
   const commands: string[] = [];
   const receipts: ReturnType<typeof recordCommand>[] = [];
+  const times = new Map<number, number>();
+  let stolenPoints = 0;
   const hqTracking = hqHold ? observeHqTurns() : undefined;
   const played: {
     index: number;
@@ -406,6 +410,13 @@ function run(
     corpDifficulty: "hard",
     deckSnapshots,
     corpStrategyCapture: (b) => batches.push(b),
+    ...(plannerReport && !explain
+      ? {
+          diagnosticDecisionTime(index: number, side: "corp" | "runner", ms: number) {
+            if (side === "corp") times.set(index, ms);
+          },
+        }
+      : {}),
     ...(plannerReport && explain ? { corpDecisionDetails: true } : {}),
     ...(maestro ? { corpOrderTrial: maestroPlanCompetition } : {}),
     ...(experiment ? { corpStrategyExperiment: experiment } : {}),
@@ -465,7 +476,19 @@ function run(
         });
       }
       hqTracking?.follow(d);
-      if (plannerReport) receipts.push(recordCommand(d));
+      if (plannerReport) {
+        receipts.push(recordCommand(d));
+        // Count agenda copies at entry. Later bonuses or points spent by
+        // the Runner can make the final score differ from gross thefts.
+        for (const id of d.stateAfter.runner.scoreArea) {
+          if (d.stateBefore.runner.scoreArea.includes(id)) continue;
+          const card = d.stateAfter.cardInstances[id]!;
+          const def = CARD_DEFINITIONS_BY_ID[card.definitionId];
+          assert(def, "corp_report:score_card");
+          if (def.type === "agenda")
+            stolenPoints += agendaPointsForScoredCard(d.stateAfter, id);
+        }
+      }
       commands.push(
         hash([
           d.application.kind,
@@ -520,6 +543,8 @@ function run(
   return {
     control,
     audit,
+    times,
+    stolenPoints,
     simulationMs,
     game,
     batch,
@@ -546,6 +571,7 @@ const {
   batch,
   control,
   audit,
+  stolenPoints,
   simulationMs,
   commands,
   played,
@@ -566,6 +592,7 @@ const {
 if (plannerReport) {
   assert(baseline.audit && audit, "corp_report:missing_control");
   compareDecisionControls(baseline.audit, audit);
+  assert.equal(stolenPoints, baseline.stolenPoints, "corp_report:theft_drift");
 }
 if (!orderTrial)
   assert.equal(control, baseline.control, "corp_report:decision_drift");
@@ -1109,12 +1136,18 @@ const report = {
           winner: game.winner,
           reason: game.gameEndReason,
           points: game.finalAgendaPoints,
+          stolenPoints,
           turns: game.turns,
         },
         decks: {
           corp: deckSnapshots.corp.deckHash,
           runner: deckSnapshots.runner.deckHash,
         },
+        mainDecisionMs: audit.windows.map(({ index }) => {
+          const ms = baseline.times.get(index);
+          assert(ms !== undefined && Number.isFinite(ms) && ms >= 0, "corp_report:time_binding");
+          return { index, ms };
+        }),
         simulationMs: {
           baseline: baseline.simulationMs,
           details: simulationMs,

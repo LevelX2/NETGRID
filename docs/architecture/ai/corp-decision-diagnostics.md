@@ -455,6 +455,20 @@ und ein ungeklärter anderer Weg können in derselben Entscheidung liegen.
   Schutzbedarf allein beweisen keine Verdrängung. Den Einzelfall anhand
   derselben Bindungen nachprüfen und bis dahin als offen führen.
 
+Bei [B2](projekt-meister.md#b2--oldboy-und-maestro-h-vergleichen)
+bindet `mainDecisionMs` jede Zeit an den Aktionsindex des bestätigten
+Corp-Hauptfensters. Gemessen wird im Kontrolllauf ab bereitgestellter
+Eingabe bis zur Auswahl einschließlich Grundbeobachtung und Vorschau.
+Engine-Ausführung, Journalerfassung und Replay liegen außerhalb. Die
+Messwerte fließen weder in die Entscheidung noch in den Vergleich der
+beiden Befehlsfolgen ein. Parallel laufende Prozesse können sie beeinflussen.
+
+`result.stolenPoints` summiert den Engine-Punktwert neu in die
+Runner-Wertung aufgenommener Agenden unmittelbar nach der Aktion.
+Spätere Boni, Punkteausgaben und andersartige gewertete Karten können
+den Runner-Endstand davon unterscheiden. Beide Läufe müssen dieselbe
+Summe bestätigen.
+
 ### Was eine Handkarte in einem Schritt bewirkt
 
 `--hand-at <Index>` ergänzt an einer ausgewählten Corp-Hauptentscheidung

@@ -378,8 +378,10 @@ bestätigten die Verläufe. Keine belegte P3-Verdrängung und kein
 zugelassener Suchweg nach Aufheben der HQ-Sperre in diesen Partien.
 Für eine Aussage zur Spielstärke reicht die Stichprobe nicht aus.
 
-Als Nächstes [B2](../architecture/ai/projekt-meister.md#b2--oldboy-und-maestro-h-vergleichen)
-vorbereiten. Gemischte Zahlungswege bleiben bei A8.
+Für [B2](../architecture/ai/projekt-meister.md#b2--oldboy-und-maestro-h-vergleichen)
+sind 80 neue Starts mit beiden Verfahren beauftragt. Die Messung
+verwendet acht Corp- und vier Runnerlisten auf festem Stand.
+Gemischte Zahlungswege bleiben bei A8.
 
 ## Lernende Corporation
 

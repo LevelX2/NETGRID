@@ -55,16 +55,26 @@ function sample(
 ) {
   function run(details: boolean) {
     const commands: ReturnType<typeof recordCommand>[] = [];
+    const measured: { index: number; side: string; ms: number }[] = [];
     const batches: CorpStrategyBatch[] = [];
     const game = simulateAiGame({
       ...start,
       ...(mode === "maestro" ? { corpOrderTrial: maestroPlanCompetition } : {}),
-      ...(details ? { corpDecisionDetails: true } : {}),
+      ...(details ? { corpDecisionDetails: true } : {
+        diagnosticDecisionTime(index: number, side: "corp" | "runner", ms: number) {
+          measured.push({ index, side, ms });
+        },
+      }),
       corpStrategyCapture: (b) => batches.push(b),
       diagnosticAppliedActionCapture: (d) => commands.push(recordCommand(d)),
     });
     assert(game.replayOk && !game.errors.length && batches.length === 1);
     assert.equal(commands.length, game.actions);
+    assert.equal(measured.length, details ? 0 : game.actions);
+    for (const [k, d] of measured.entries()) {
+      assert(d.index === k && d.side === commands[k]!.side);
+      assert(Number.isFinite(d.ms) && d.ms >= 0);
+    }
     return {
       game,
       batch: batches[0]!,

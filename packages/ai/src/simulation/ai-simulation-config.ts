@@ -49,6 +49,9 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Private wall time after building the input, including previews and plan
+   * selection. Never attached to an action, strategy, summary or replay. */
+  diagnosticDecisionTime?: (index: number, side: Side, ms: number) => void;
   /** Default: deterministic 1% sample. Use always for explicit replay evidence. */
   replayPolicy?: "sample" | "always";
   /** Private post-HQ decision trial, scoped to this match. */

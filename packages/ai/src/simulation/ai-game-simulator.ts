@@ -660,6 +660,9 @@ export function createAiGameSimulator(
             : (config.corpProfileId ??
               `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`),
       });
+      const decisionStart = config.diagnosticDecisionTime
+        ? globalThis.performance.now()
+        : undefined;
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
@@ -888,6 +891,12 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (decisionStart !== undefined)
+        config.diagnosticDecisionTime!(
+          index,
+          side,
+          globalThis.performance.now() - decisionStart,
+        );
       if (projectTrial) {
         const search = measurement?.probe.strategy?.search;
         const next = search?.sequence;
