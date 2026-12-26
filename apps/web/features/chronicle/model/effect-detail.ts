@@ -933,6 +933,15 @@ export function chronicleEffectDetail(
       }),
     };
   if (
+    effect.visibility === "public" &&
+    effect.kind === "trash_source_when_empty" &&
+    effect.reason === "empty_credit_reserve"
+  ) {
+    const source = publicCardTitle(effect.sourceDefinitionId, catalog);
+    if (!source) throw Error("chronicle_empty_credit_reserve_source_missing");
+    return { title: t("details.hostedWithdrawalEmpty", { source }) };
+  }
+  if (
     effect.kind === "trash_source_when_empty" ||
     effect.kind === "trash_source"
   )

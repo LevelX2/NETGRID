@@ -70,16 +70,8 @@ export function reportedChoiceEffect(
       e.paidCredits === p.upgradeExchangeCreditsPaid
     );
   const withdrawal = p.hostedCreditWithdrawal?.resolved;
-  if (withdrawal && e.sourceDefinitionId === withdrawal.sourceDefinitionId) {
-    return (
-      (e.kind === "take_hosted_credits" &&
-        e.reason === "start_of_turn" &&
-        e.amount === withdrawal.amount) ||
-      (e.kind === "trash_source_when_empty" &&
-        e.reason === "empty_credit_reserve" &&
-        withdrawal.storedCredits === 0)
-    );
-  }
+  if (withdrawal && e.kind === "take_hosted_credits")
+    return e.effectId === withdrawal.effectId;
   if (e.reason !== "card_resolver") return false;
   return (
     (e.kind === "remove_tags" &&
@@ -203,7 +195,6 @@ export function projectResolvedChoice(
   )
     return projectNormalAdvance(pair);
   projectDrawDecisions(pair);
-  projectWithdrawal(pair, previous, plan);
   if (!pair.clean) return;
   projectRecovery(pair);
   projectRevealedInstall(pair);
@@ -431,36 +422,6 @@ function projectDrawDecisions({
         count: q.movedCount,
         gain: q.corpDiscardCreditsGained,
       });
-  }
-}
-function projectWithdrawal(
-  { p, q, action, current, replace, remove, corp, clean }: ChoicePair,
-  previous: ChoiceEvent,
-  plan: ChronicleChoiceProgressProjection,
-) {
-  const opened = p.hostedCreditWithdrawal?.opened,
-    resolved = q.hostedCreditWithdrawal?.resolved;
-  if (
-    corp &&
-    opened &&
-    resolved &&
-    opened.sourceDefinitionId === resolved.sourceDefinitionId &&
-    resolved.amount <= opened.maximum &&
-    opened.storedCredits === resolved.storedCredits + resolved.amount
-  ) {
-    if (p.hostedCreditWithdrawal?.resolved) {
-      plan.eventOverridesById[previous.eventId] = {
-        ...current,
-        publicPayload: {
-          ...current.publicPayload,
-          hostedCreditWithdrawal: {
-            resolved: p.hostedCreditWithdrawal.resolved,
-          },
-        },
-      };
-    } else if (clean && action === "end_turn" && p.actor === "runner")
-      replace();
-    else remove("hostedCreditWithdrawal");
   }
 }
 function projectRecovery({ p, q, action, same, replace, corp }: ChoicePair) {

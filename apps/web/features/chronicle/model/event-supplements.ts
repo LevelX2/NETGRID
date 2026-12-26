@@ -141,19 +141,6 @@ export function chronicleEventSupplement(
     );
   }
 
-  if (!p.hostedCreditWithdrawal) {
-    for (const effect of p.resolvedEffects ?? []) {
-      if (
-        effect.kind === "trash_source_when_empty" &&
-        effect.reason === "empty_credit_reserve"
-      ) {
-        const source = name(effect.sourceDefinitionId);
-        if (!source)
-          throw Error("chronicle_empty_credit_reserve_source_missing");
-        outcomes.push(t("details.hostedWithdrawalEmpty", { source }));
-      }
-    }
-  }
   const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
   const accessedIceOutcomes = chronicleAccessedIceInstallation(p, context);
   const sacrificeRunOutcomes = chronicleResourceSacrificeRemoteRun(p, context);

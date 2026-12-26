@@ -65,6 +65,15 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
 | 12.9 | Öffentliche Meldungen und Effekte der vorigen Zeilen · Aktionshinweise und deutscher Direktaufruf | Getrennte Aufrufer aus der Stationstabelle. Die Erkennung erzwungener Folgen über die deutschen Chips in `localizedForcedEffectCueItems` durch strukturierte Daten ablösen. `chronicle-actor-prefix.test.tsx`, `action-cues.test.ts` und deutscher Aufruf mit identischer Eingabe. |
 | 13 | Erlaubte Fakten aller Zeilen, `messages/{de,en,fr}.json` | `Chronicle`, Menü und Kartentexte. Französische Titel für Zug, Run, Agenda sowie Anzahl 0/1/mehrere prüfen. |
 
+### Freiwillige und automatische Entnahmen
+
+- CHR-04a.10.2.3 prüft den Abschluss der freiwilligen Entnahme von
+  lady@butterfield.bm mit anschließendem automatischem Einkommen von Nordkai
+  Leasing. Gegenprobe aus 04a.10.2.2 mit je zwei Credits und anschließend
+  leerem Leasing. Der Pool steigt von 10 auf 14. Im öffentlichen Ereignis
+  fehlt die zweite Auszahlung vor der Ablage. Die Fortsetzung am Zugbeginn
+  muss beide tatsächlichen Entnahmen in ihrer Reihenfolge belegen.
+
 ### Abhängigkeiten der Trace-Zahlung
 
 - 04a.6 und 12.6 prüfen die vollständige Abrechnung mit vertauschten Kopien und identischer öffentlicher Zahlung. Bei gleicher öffentlicher Zuordnung von 2 und 0 Credits muss auch der Beleg gleich sein. Die laufende öffentliche Auswahl in Modern Open nennt dagegen die tatsächlich gewählte Teilmenge. In beiden Blind-Profilen bleiben diese Angaben bis zum Reveal privat.

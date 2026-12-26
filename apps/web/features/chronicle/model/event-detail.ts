@@ -147,7 +147,15 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   ({ event, context, server }) =>
     accessInstalledTrashDetail(event, context, server),
   corpResourceTrashDetail,
-  hostedCreditWithdrawalDetail,
+  (facts) => {
+    const withdrawal = hostedCreditWithdrawalDetail(facts);
+    if (!withdrawal) return;
+    // A credit decision can settle while the other one is just opening.
+    const gain = creditGainReplacementDetail(facts);
+    return facts.p.creditGainReplacement?.resolved
+      ? appendEventDetail(gain, withdrawal)
+      : appendEventDetail(withdrawal, gain);
+  },
   firstDamageDrawDecisionDetail,
   corpDrawProgressDetail,
   revealedStackInstallationDetail,

@@ -11,8 +11,11 @@ export function hostedCreditWithdrawalDetail(
   const { context, t, p } = facts;
   if (p.hostedCreditWithdrawal) {
     const { opened, resolved } = p.hostedCreditWithdrawal;
-    const sourceName = (id: number) =>
-      publicCardTitle(id, context.cardPresentationsById) ?? t("card.unknown");
+    const sourceName = (id: number) => {
+      const title = publicCardTitle(id, context.cardPresentationsById);
+      if (!title) throw Error("chronicle_withdrawal_source_missing");
+      return title;
+    };
     const parts: string[] = [];
     if (resolved)
       parts.push(
@@ -23,17 +26,6 @@ export function hostedCreditWithdrawalDetail(
           pool: resolved.poolCredits,
         }),
       );
-    for (const effect of p.resolvedEffects ?? []) {
-      if (
-        effect.kind === "trash_source_when_empty" &&
-        effect.sourceDefinitionId
-      )
-        parts.push(
-          t("details.hostedWithdrawalEmpty", {
-            source: sourceName(effect.sourceDefinitionId),
-          }),
-        );
-    }
     if (opened)
       parts.push(
         t("details.hostedWithdrawalOpened", {
