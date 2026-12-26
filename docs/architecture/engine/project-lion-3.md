@@ -1,6 +1,6 @@
 # Project Lion 3 – Wie tief müssen Spielaktionen verschachtelt werden?
 
-**Planfassung 1 vom 26.12.2026 · Untersuchung geplant, noch nicht begonnen**
+**Planfassung 1 vom 26.12.2026 · Prüfbasis festgelegt**
 
 ## Entscheidungsfrage
 
@@ -56,7 +56,7 @@ die Ablehnung einer ungültigen Struktur.
 
 | Schritt | Gegenstand | Ergebnis | Stand |
 | --- | --- | --- | --- |
-| LION-19 | Prüfbasis und Begriffe | Gemeinsame Fälle, Erwartungen, Quellen und Messverfahren | Geplant |
+| LION-19 | Prüfbasis und Begriffe | Gemeinsame Fälle, Erwartungen, Quellen und Messverfahren | Abgeschlossen |
 | LION-20 | Zwei unabhängige Untersuchungen | Getrennte Berichte über Spielabläufe und technische Bindungen | Geplant |
 | LION-21 | Gegenproben und Alternativen | Reproduzierbare Befunde und Vergleich je Ablauf | Geplant |
 | LION-22 | Unabhängige Abnahme | Begründete Entscheidung mit Grenzen und gegebenenfalls Folgeauftrag | Geplant |
@@ -193,6 +193,40 @@ Abgleich, Nachprüfung und unabhängiges Urteil am selben Prüfstand vorliegen.
 Bei Bedarf einen kleinen Folgeauftrag mit betroffenen Modulen, Risiken,
 Aufwand und Abnahmekriterien vorschlagen. Eine Umsetzung erfordert einen
 eigenen Auftrag.
+
+## Untersuchung am Stand 49aaf742b8
+
+### LION-19 · Prüfbasis und Regelerwartungen
+
+Der Abgleich von `fca46a2683` mit dem lokalen `main` auf `6347383838`
+ergab `49aaf742b8`. Seit der Planung änderten sich auf `main` nur
+KI-Tests zu F32 und F33. Engine, Shared, Karten und Vergleichsfälle
+sind unverändert. Der Abgleich mit den Quellen bestätigt die fünf
+Eintragsarten und die Beschränkung in `validDamageReturnOrder`.
+Die Schleife in `advanceExecutionStack` allein bestimmt keine zulässige Tiefe.
+Beim Wiederöffnen zählen auch die gespeicherten Zustände neben dem Stapel.
+
+**Gemeinsames Soll vor Versuchsbeginn.** Die Nummern bezeichnen die
+Definitionen der aktuellen [CardSpecs](../../../packages/cards/src/specs).
+Für die Priorität gelten die [Timingregeln](../../source/Netrunner%20Errata%201.70.md)
+ab Zeile 164, der [Erstschadenvertrag](../card-rules/first-damage-draw.md)
+und die [Regelentscheidung zu B-08](project-lion-2.md#nachweis-lion-13).
+
+| Fall | Eingabe und erwartete Wirkung |
+| --- | --- |
+| T | Zwei Handkarten, aktive 525 und 732, zweimal 724. Ziehen und ersten Tag nehmen. Der erste Treffer kostet zwei Karten. Die Apotheke muss vor dem zweiten Treffer entscheiden. Die neue Karte für einen Credit oder einen weiteren Tag rettet mit leerer Hand, Verzicht führt zur Flatline. 340 mit Pass darf das Ergebnis nicht verändern. |
+| M | Fünf Handkarten, zwei Cerberus, ein Mastiff, 64, 732, 525 und zweimal 724. Die Korp wählt Cerberus. Nach zwei Netzschäden zieht der Runner und nimmt einen Tag. Ersetzt die Korp von den zwei Agenda-Treffern einen und zwei Punkte, bleiben drei Karten. Erst jetzt darf sie erneut wählen. Ersatz für Mastiff und kein Ersatz für Cerberus lassen eine Karte und vier PDCA-Marker. Vollersatz beim ersten Paket lässt die erste Gelegenheit ungenutzt. Bei angefordertem Run-Ende verdiente Reaktionen abschließen, bei Tod nur den letzten Beleg erhalten. |
+| P | 310, zwei Anika Pell und 541. Nach erfolglosem Run und Hirnschaden einmal umleiten, einmal verzichten. Drei Poolcredits und zwei auf 541, ursprüngliche Runner-Wahl einmal zur aktuellen Version. Beim Wartungsertrag bleibt stattdessen der Trace gebunden. |
+| D | [Diverses zu verkaufen](../../../packages/cards/src/specs/originalset-v1/onr_v1_100_misc-for-sale.card-spec.ts) mit einer bzw. zwei installierten [Mateo-Kopien](../../../packages/cards/src/specs/chrysalid-matrix/cm_r027_mateo-apprentice-incompetent.card-spec.ts). Pro wirklich getrashter Karte drei Credits. Pro Mateo ein Hirn- und ein Fleischschaden. Erstschaden oder Schutz am ersten Paket darf die weiteren Pakete weder verlieren noch verdoppeln. Auswahl in einer Aktion und Gleichzeitigkeit des Abgangs getrennt nachweisen. |
+| K | Fragmentation Storm beendet den Run vor Abschluss der Trace-Folge. Der Programmtausch bindet seine eigene Speicherentscheidung. Bei Second Spine endet die Installation vor dem optionalen Aktionsgewinn durch [Überlastung](../card-rules/maintenance-state.md). |
+
+Je Halt die noch ausstehende Folge in Worten notieren. Nur Aufgaben
+zählen, die nach einem inneren Vorgang selbst noch etwas erledigen.
+Lesereihenfolge außen nach innen. Den Stopp vor dem ersten Schaden
+vom Stopp nach seinem Ergebnis trennen. Die Tiefe wird fallbezogen
+berichtet. Die Verfahren aus [Lion 2](project-lion-2.md#lion-17--zustände-und-speicherbedarf)
+für JSON und Hash sowie die SQLite- und Spielerprüfungen sind die
+Vergleichsbasis. Beide Reviews erhalten diesen Stand getrennt.
 
 ## Startprompt für einen neuen Chat
 

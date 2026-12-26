@@ -6,7 +6,7 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 ## Project Lion
 
-[Project Lion 3](project-lion-3.md) plant eine unabhängige Untersuchung
+[Project Lion 3](project-lion-3.md) dokumentiert die unabhängige Untersuchung
 zur Verschachtelung unterbrochener Aktionen. Welche Rückwege einen
 gemeinsamen Stapel brauchen, ist offen.
 

@@ -5,8 +5,7 @@ Stand: 2026-12-26
 ## Project Lion 3
 
 Für **Lion 3** den [Untersuchungsplan](../architecture/engine/project-lion-3.md)
-öffnen. LION-19 bis LION-22 sind geplant. Die Untersuchung hat noch nicht
-begonnen. Der Spielervertrag bleibt verbindlich. Eine Änderung der Engine
+öffnen. Die Prüfbasis für LION-19 bis LION-22 ist festgelegt. Der Spielervertrag bleibt verbindlich. Eine Änderung der Engine
 ist ein möglicher Folgeauftrag.
 
 ## Project Lion 2
