@@ -8,6 +8,7 @@ import {
   apply,
   fixture,
   installSecondReserve,
+  mixedWithdrawals,
   load,
   offered,
   startNextCorpTurn,
@@ -40,7 +41,16 @@ function twoReserves(amount: number) {
 }
 const source = "lady@butterfield.bm";
 const locales = ["de", "en", "fr"] as const;
-function display(locale: keyof typeof messages, side: "corp" | "runner") {
+const leasingTitle = {
+  de: "Nordkai Leasing",
+  en: "North Quay Leasing",
+  fr: "Location du quai nord",
+};
+function display(
+  locale: keyof typeof messages,
+  side: "corp" | "runner",
+  cardLanguage: keyof typeof messages = "en",
+) {
   const t = createTranslator({
     locale,
     messages: messages[locale],
@@ -62,23 +72,23 @@ function display(locale: keyof typeof messages, side: "corp" | "runner") {
           side={side}
           cardDetailsById={{}}
           cardPresentationsById={Object.fromEntries(
-            events
-              .flatMap(publicChronicleCardDefinitionIds)
-              .map((id) => [
-                id,
-                {
-                  title:
-                    id === 1016
-                      ? source
-                      : id === 541
-                        ? "Investment Firm"
+            events.flatMap(publicChronicleCardDefinitionIds).map((id) => [
+              id,
+              {
+                title:
+                  id === 1016
+                    ? source
+                    : id === 541
+                      ? "Investment Firm"
+                      : id === 1227
+                        ? leasingTitle.en
                         : "Other reserve",
-                },
-              ]),
+              },
+            ]),
           )}
           displayMode="text-card"
           detailMode={detailMode}
-          cardLanguage="en"
+          cardLanguage={cardLanguage}
           onFocusCard={() => {}}
         />
       </IntlProvider>,
@@ -298,3 +308,56 @@ it("reports a missing opening binding independently of a truncated earlier withd
   ]);
   expect(broken.text).not.toContain("99");
 });
+
+it.each([
+  { amount: 0, stored: 2, automatic: 2 },
+  { amount: 1, stored: 4, automatic: 3 },
+  { amount: 2, stored: 2, automatic: 2 },
+])(
+  "pairs the withdrawal of $amount with the resumed automatic income",
+  ({ amount, stored, automatic }) => {
+    const { final } = mixedWithdrawals(amount, stored);
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(final, side).publicEvents.slice(-2);
+      for (const locale of locales) {
+        const { render, t } = display(locale, side, locale);
+        const leasing = leasingTitle[locale];
+        const outcome = t("details.hostedWithdrawalResolved", {
+          source,
+          amount,
+          stored: 2 - amount,
+          pool: 10 + amount + automatic,
+        });
+        const income = t("effect.hostedCreditsTaken", {
+          subject: t(side === "corp" ? "actor.you" : "actor.corp"),
+          amount: automatic,
+          source: leasing,
+        });
+        const trash = t("details.hostedWithdrawalEmpty", { source: leasing });
+        for (const mode of ["simple", "medium", "full"] as const) {
+          const opening = render(events.slice(0, 1), mode, events);
+          expect(opening.text).not.toContain(leasing);
+          const shown = render(events, mode);
+          expect(shown.issues).toBe(0);
+          expect(shown.text.split(outcome)).toHaveLength(2);
+          expect(shown.text.split(income)).toHaveLength(2);
+          expect(shown.text.split(trash)).toHaveLength(
+            stored === automatic ? 2 : 1,
+          );
+          // The panel displays the newest entry first.
+          expect(shown.text.indexOf(income)).toBeLessThan(
+            shown.text.indexOf(outcome),
+          );
+          if (stored === automatic)
+            expect(shown.text.indexOf(trash)).toBeLessThan(
+              shown.text.indexOf(income),
+            );
+          if (mode === "full")
+            expect(shown.text).toContain(
+              t("details.hostedRemaining", { amount: stored - automatic }),
+            );
+        }
+      }
+    }
+  },
+);

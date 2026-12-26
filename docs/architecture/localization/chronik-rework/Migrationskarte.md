@@ -67,12 +67,13 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
 
 ### Freiwillige und automatische Entnahmen
 
-- CHR-04a.10.2.3 prüft den Abschluss der freiwilligen Entnahme von
-  lady@butterfield.bm mit anschließendem automatischem Einkommen von Nordkai
-  Leasing. Gegenprobe aus 04a.10.2.2 mit je zwei Credits und anschließend
-  leerem Leasing. Der Pool steigt von 10 auf 14. Im öffentlichen Ereignis
-  fehlt die zweite Auszahlung vor der Ablage. Die Fortsetzung am Zugbeginn
-  muss beide tatsächlichen Entnahmen in ihrer Reihenfolge belegen.
+- CHR-04a.10.2.3 prüft in `chronicle-withdrawal.test.ts` und
+  `chronicle-withdrawal-window.test.tsx` den Abschluss der freiwilligen
+  Entnahme von lady@butterfield.bm vor Nordkai Leasing. Die Fortsetzung
+  sammelt die automatische Auszahlung nach der Wahl und vor der Ablage
+  der leeren Karte. Die Gegenprobe mit zwei gleichen Auszahlungen erhöht
+  den Pool von 10 auf 14. Bei Verzicht bleibt die automatische Auszahlung
+  erhalten. Bei Restguthaben entfällt die Ablage.
 
 ### Abhängigkeiten der Trace-Zahlung
 
