@@ -239,17 +239,18 @@ it("separates a run-triggered source from a pool fixed for the turn", () => {
 });
 
 it.each([
-  { cash: 4, maximum: 2 },
-  { cash: 5, maximum: 4 },
+  { cash: 4, clicks: 2, maximum: 2 },
+  { cash: 5, clicks: 2, maximum: 4 },
+  { cash: 4, clicks: 4, maximum: 6 },
 ])(
-  "checks Iris again with the unspent part of $cash credits",
-  ({ cash, maximum }) => {
+  "checks Iris again with the unspent part of $cash credits over $clicks runs",
+  ({ cash, clicks, maximum }) => {
     let before!: GameState;
     const game = agendaRiskFixture({
-      name: "repeat-iris-" + cash,
+      name: `repeat-iris-${cash}-${clicks}`,
       runnerProgramId: 233,
-      agendaCount: 2,
-      agendasInHq: 2,
+      agendaCount: clicks,
+      agendasInHq: clicks,
       handIceCount: 0,
       iceDefinitionId: 659,
       initializeRunner(s) {
@@ -260,8 +261,8 @@ it.each([
     game.installIce("hq");
     game.perform("end_turn");
     const any = () => true;
-    game.perform("draw_card", any, "runner");
-    game.perform("draw_card", any, "runner");
+    while (game.state.runner.clicks > clicks)
+      game.perform("draw_card", any, "runner");
     const risk = () => assessCorpAgendaWindowRisk(game.input());
     const initial = risk();
     for (let n = 0; n < 2; n++) {
@@ -294,23 +295,45 @@ it.each([
         game.perform("access_card", any, "runner");
         game.perform("steal_agenda", any, "runner");
       }
-      if (n === 0)
+      if (n === 0 && clicks === 2)
         expect(risk()).toMatchObject({
           knowledge: "known",
           runnerCredits: cash - 1,
           maximumAccessiblePoints: maximum - 2,
         });
     }
+    if (clicks === 4) {
+      expect(risk()).toMatchObject({
+        knowledge: "known",
+        runnerClicks: 2,
+        maximumAccessiblePoints: 4,
+      });
+      for (let n = 0; n < 2; n++) {
+        game.perform(
+          "start_run",
+          (a) => a.payload?.serverId === "hq",
+          "runner",
+        );
+        game.perform("continue_run", any, "runner");
+        game.perform("continue_run", any, "runner");
+        game.perform("access_card", any, "runner");
+        game.perform("steal_agenda", any, "runner");
+      }
+    }
     expect(game.state.runner.scoreArea.length * 2).toBe(maximum);
     expect(game.state.runner.credits).toBe(3);
     expect(validateGameState(before).ok).toBe(true);
     expect(validateGameState(game.state).ok).toBe(true);
     verifyReplay(before, game.state);
-    expect(initial).toMatchObject({
-      knowledge: "known",
-      maximumAccessiblePoints: maximum,
-      conditionalPointExposure: maximum,
-    });
+    expect(initial).toMatchObject(
+      clicks === 4
+        ? { knowledge: "unknown", reason: "cross_run_defender_overload" }
+        : {
+            knowledge: "known",
+            maximumAccessiblePoints: maximum,
+            conditionalPointExposure: maximum,
+          },
+    );
   },
 );
 

@@ -1,7 +1,10 @@
 import { expect, it } from "vitest";
 import { isOverload } from "../../../../../tests/maintenance-window/crowbar/fixture";
 import { getLegalActions, validateGameState } from "@netgrid/engine";
-import { installRunnerProgramCopyForTest } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  installRunnerProgramCopyForTest,
+  installRunnerResourceForTest,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type { GameState } from "@netgrid/shared";
 import { agendaRiskFixture } from "../score/agenda-risk.native.test-support";
 import { verifyReplay } from "../../simulation/corp-fort.test-support";
@@ -18,7 +21,7 @@ function breachFixture(
   const cards: string[] = [];
   const hq = rig.includes(701) ? 4 : 2;
   const game = agendaRiskFixture({
-    name: "repeat-rent-" + rig.join("-") + "-" + cash,
+    name: "repeat-rent-" + rig.join("-") + "-" + cash + "-" + clicks,
     runnerDeckCards: [...new Set(rig)].map((id) => ({ id, quantity: 20 })),
     credits: ice === 99 || layers > 1 ? 20 : 12,
     handIceCount: layers - 1,
@@ -27,6 +30,10 @@ function breachFixture(
     iceDefinitionId: ice,
     initializeRunner(s) {
       for (const id of rig) {
+        if (id === 399) {
+          installRunnerResourceForTest(s, id);
+          continue;
+        }
         cards.push(installRunnerProgramCopyForTest(s, id));
         // The helper books one unit. Rent-I-Con requires two.
         if (id === 35) s.runner.memoryUsed++;
@@ -413,3 +420,65 @@ it.each([
     });
   },
 );
+
+it.each([1, 2, 3, 4])(
+  "pays the quoted future actions after pumping with %i action(s) left at the start",
+  (clicks) => {
+    const { game, cards, risk, run, pass, take, finish } = breachFixture(
+      457,
+      [249],
+      4,
+      clicks,
+    );
+    const initial = risk();
+    run();
+    game.perform("rez_ice");
+    pass(cards[0]!, 2, 1);
+    take(1);
+    expect(game.state.runner.clicks).toBe(Math.max(0, clicks - 3));
+    expect(game.state.runnerTurnFlags?.forgoNextActionsPending).toBe(
+      Math.max(0, 3 - clicks),
+    );
+    const maximum = clicks === 4 ? 4 : 2;
+    if (clicks === 4) {
+      expect(risk()).toMatchObject({
+        knowledge: "known",
+        maximumAccessiblePoints: 2,
+      });
+      run();
+      pass(cards[0]!, 2, 1);
+      take(1);
+    }
+    expect(game.state.runner.scoreArea.length * 2).toBe(maximum);
+    finish();
+    expect(initial).toMatchObject({
+      knowledge: "known",
+      maximumAccessiblePoints: maximum,
+      conditionalPointExposure: maximum,
+    });
+  },
+);
+
+it("leaves action debt open when a restricted action can pay it", () => {
+  const { game, cards, risk, run, pass, take, finish } = breachFixture(
+    457,
+    [249, 399],
+    4,
+    3,
+  );
+  const initial = risk();
+  run();
+  game.perform("rez_ice");
+  pass(cards[0]!, 2, 1);
+  take(1);
+  expect(game.state.runner.clicks).toBe(1);
+  run();
+  pass(cards[0]!, 2, 1);
+  take(1);
+  expect(game.state.runner.scoreArea.length).toBe(2);
+  finish();
+  expect(initial).toMatchObject({
+    knowledge: "unknown",
+    reason: "cross_run_restricted_action_payment",
+  });
+});
