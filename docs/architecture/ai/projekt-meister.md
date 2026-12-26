@@ -554,6 +554,39 @@ durch Zentralenschutz bleibt offen. Die 226 möglichen entgangenen
 Einnahmen verteilen sich auf 21 Starts. Vor einer Entscheidung über D2
 oder D3 bei einer freien Wahl den ersten Ausschluss isolieren.
 
+**Wie oft verändert H die Vorauswahl?** Eine Nachzählung der gespeicherten
+H-Berichte der 79 vollständigen B2-Paare ergibt 4.960 Hauptentscheidungen.
+3.897 haben einen ausgewiesenen Grund gegen einen freien Vergleich,
+29 betreffen die ICE-Vorbereitung ohne Zielvergleich. Von 1.034 übrigen
+Vergleichen blieben 573 offen. 410 erhielten eine vollständige und 51 eine
+teilweise Bewertung. Unter diesen 461 Fällen gab es 311 Gleichstände,
+66 eindeutige Bestätigungen, elf verhinderte Wechsel und 73 tatsächlich
+geänderte erste Befehle in 25 Starts. Bei allen 25 stimmte die Vorauswahl
+am ersten abweichenden Befehl mit Oldboys Aktion überein. Spätere Wechsel
+erfolgen in veränderten Stellungen.
+
+**Prüffrage vor C1 und D3.** Bei 308 von 311 Gleichständen lag die
+Vorauswahl mit vorn. In den Starts 5, 45 und 62 lag sie jeweils einmal
+hinter mehreren gleich bewerteten Spitzenangeboten. Die
+[Gleichstandsregel](../../../packages/ai/src/simulation/corp-plan-ranking.ts#L162)
+erlaubte dann keinen Wechsel. Das allein belegt keinen Fehler.
+
+Bei 294 Gleichständen waren sämtliche ausgewiesenen Wertbeiträge der
+führenden Wege gleich. In 114 davon aus 44 Starts unterschieden sich
+ihre prognostizierten freien Credits. Alle führenden Wege dieser 114 Fälle
+behielten mindestens zwei. Der [Liquiditätsbeitrag](../../../packages/ai/src/simulation/corp-linear-comparison.ts#L80)
+steigt ab zwei Credits Puffer nicht weiter. Bei Start 3, Befehl 20,
+lassen die Kampagne und Grundgeld neun beziehungsweise acht freie
+Credits bei jeweils −9 Bewertungseinheiten. Vor einer Gewichtungsänderung
+prüfen, ob ein zusätzlicher Credit eine konkrete, rechtzeitige Folge
+ermöglicht. Einen Fall ohne solchen Nutzen als Gegenprobe heranziehen.
+
+Zur Nachzählung je H-Hauptentscheidung `competition.reason` und `scope`
+auswerten. Bei `tie` alle `leaders` über ihren ursprünglichen Index an
+`rows[].components` und `options[].after.free` binden. Die Zahlen beziehen
+sich auf die drei B2-Messstände. Spätere Änderungen an Risikosummierung
+und Verteidigungsvarianten auf `main` sind darin nicht enthalten.
+
 **Einzelversuch zur HQ-Sperre.** Beide Treffer je Verfahren stammen aus
 Start 37. In Entscheidung 129 zog die Corp über einen anderen Auftrag.
 In Entscheidung 142 entfiel für die Gegenprobe allein die HQ-Sperre
