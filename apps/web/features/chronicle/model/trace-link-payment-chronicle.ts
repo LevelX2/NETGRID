@@ -8,9 +8,7 @@ import type { ChronicleTranslate } from "./types";
 /** Receipt values come from the completed payment, never from a pending choice. */
 export function traceLinkPaymentSources(payload: Record<string, unknown>) {
   if (payload.traceLinkCreditPayments === undefined) return [];
-  if (typeof payload.traceLinkCreditPayments !== "string")
-    throw Error("chronicle_trace_link_payment_receipt_invalid");
-  const sources: unknown = JSON.parse(payload.traceLinkCreditPayments);
+  const sources = payload.traceLinkCreditPayments;
   if (!Array.isArray(sources) || sources.length === 0)
     throw Error("chronicle_trace_link_payment_sources_missing");
   return sources.map((source: unknown) => {

@@ -311,6 +311,13 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   traceSourceRunId?: RunId;
   traceSourceCardInstanceId?: CardInstanceId;
   traceSourceSubroutineIndex?: number;
+  /** Settled runner link sources, including declined contributions. */
+  traceLinkCreditPayments?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    remaining: number;
+  }>;
   actionType?: string;
   label?: string;
   abilityFamily?: PublicAbilityFamily;

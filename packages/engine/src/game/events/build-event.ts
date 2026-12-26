@@ -20,6 +20,7 @@ import { pendingCorpDrawPublicResultContext } from "../hidden-zone/corp-draw-pub
 import {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
   runnerMaintenancePayment,
+  isChoiceSourceOf,
   isRunnerPaymentWindowId,
   type CardDefinition,
   type CardInstanceId,
@@ -400,9 +401,16 @@ export function buildEventWithHost(
       publicPayload.redactedKind = "hidden_resource_source";
     }
   }
+  const priorChoice = previousState.pendingChoice;
+  // The runner's private payment key embeds a physical card ID. The public
+  // allocation is identified by its event and trace, not that command key.
+  if (
+    legalAction.type === "resolve_choice" &&
+    isChoiceSourceOf(priorChoice?.source, "trace_runner_bid_payment")
+  )
+    delete publicPayload.choiceId;
   // The public toll receipt must name the same event-time source as its
   // public pending choice, not the physical card key in the native command.
-  const priorChoice = previousState.pendingChoice;
   if (
     legalAction.type === "resolve_choice" &&
     priorChoice?.source === SUCCESSFUL_RUN_TAG_TOLL &&

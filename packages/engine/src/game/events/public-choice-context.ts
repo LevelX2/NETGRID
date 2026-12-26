@@ -4,12 +4,38 @@ import {
   isTraceId,
   type GameState,
   type LegalAction,
+  type PublicEventPayload,
   isChoiceSourceOf,
   bindChoiceSource,
 } from "@netgrid/shared";
 import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/public-payload-schema";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
 import { dueCorpStartIceConvoy } from "../play/corp-start-ice-convoy";
+
+// The action keeps a scalar payload. Only the four receipt fields enter the
+// public event, as structured data for the transition's reference binding.
+function traceLinkReceipts(
+  encoded: unknown,
+): NonNullable<PublicEventPayload["traceLinkCreditPayments"]> {
+  if (typeof encoded !== "string") throw Error("trace_link_receipt_invalid");
+  const entries: unknown = JSON.parse(encoded);
+  if (!Array.isArray(entries) || !entries.length)
+    throw Error("trace_link_receipt_invalid");
+  return entries.map((entry: unknown) => {
+    if (!entry || typeof entry !== "object")
+      throw Error("trace_link_receipt_invalid");
+    const { sourceCardInstanceId, sourceDefinitionId, amount, remaining } =
+      entry as Record<string, unknown>;
+    if (
+      typeof sourceCardInstanceId !== "string" ||
+      !isCardDefinitionId(sourceDefinitionId) ||
+      typeof amount !== "number" ||
+      typeof remaining !== "number"
+    )
+      throw Error("trace_link_receipt_invalid");
+    return { sourceCardInstanceId, sourceDefinitionId, amount, remaining };
+  });
+}
 
 export function applyPublicChoiceContext(
   state: GameState,
@@ -201,13 +227,10 @@ export function applyPublicChoiceContext(
       "baseLinkValue",
       "traceLinkPaymentChoiceOpened",
       "corpTracePaymentChoiceOpened",
-      "traceLinkPaymentSourceDefinitionId",
-      "traceLinkPaymentAmount",
       "traceLinkCreditsSpent",
       "bonusTraceLinkCreditsSpent",
       "runnerCreditsSpent",
       "traceLinkCreditSourceDefinitionIds",
-      "traceLinkCreditPayments",
       "corpCreditBid",
       "fortTraceBitPoolSpent",
       "fortTraceBitPoolRemaining",
@@ -352,13 +375,10 @@ export function applyPublicChoiceContext(
       "baseLinkValue",
       "runnerBid",
       "traceLinkPaymentChoiceOpened",
-      "traceLinkPaymentSourceDefinitionId",
-      "traceLinkPaymentAmount",
       "traceLinkCreditsSpent",
       "bonusTraceLinkCreditsSpent",
       "runnerCreditsSpent",
       "traceLinkCreditSourceDefinitionIds",
-      "traceLinkCreditPayments",
       "runnerStrength",
       "postBidTraceLinkChoiceOpened",
       "postBidTraceLinkSourceDefinitionId",
@@ -421,6 +441,21 @@ export function applyPublicChoiceContext(
         !(hiddenTraceCommit && hiddenTracePayloadFields.has(key))
       )
         context[key] = value;
+    }
+    if (!hiddenTraceCommit) {
+      const payment = legalAction.payload?.traceLinkCreditPayments;
+      if (payment !== undefined) {
+        // A final allocation would disclose which private source was last.
+        context.traceLinkCreditPayments = traceLinkReceipts(payment);
+      } else {
+        for (const key of [
+          "traceLinkPaymentSourceDefinitionId",
+          "traceLinkPaymentAmount",
+        ]) {
+          const value = legalAction.payload?.[key];
+          if (value !== undefined) context[key] = value;
+        }
+      }
     }
     if (legalAction.payload?.runnerMemoryCheckpointResolved === true) {
       context.runnerMemoryCheckpointResolved = true;

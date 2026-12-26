@@ -215,9 +215,19 @@ Installation befüllt ihn über den deklarierten Lifecycle;
 Runnerzugbeginn nur die fehlende Menge. Runende und Korpzugbeginn füllen nicht
 auf. Der MU-Bonus einer Hardware bleibt vom Vorratsstand unabhängig.
 
-Der öffentliche Zahlungsbeleg `traceLinkCreditPayments` enthält je verwendbarer
-Quelle ihre Instanz, Definition, den tatsächlich bezahlten Betrag und den
-Restvorrat. Eine bei dieser Zahlung vollständig geleerte Quelle bleibt im Beleg enthalten.
+Der öffentliche Zahlungsbeleg `traceLinkCreditPayments` enthält als strukturierte
+Liste je verwendbarer Quelle die beim Ereignis gebundene Referenz,
+Definition, den tatsächlich bezahlten Betrag und den Restvorrat. Eine bei
+dieser Zahlung vollständig geleerte Quelle bleibt im Beleg enthalten.
+Im öffentlichen Journal, für die Korp, im Zuschauerverlauf und im öffentlichen
+Replay gilt die öffentliche Referenz. Nur die Live-Sicht des Eigentümers
+erhält die eigene Instanzkennung. Der öffentliche Beleg ist nach öffentlichen
+Referenzen geordnet. Die native Choice-ID einer Quellenwahl mit eingebetteter
+Kartenkennung bleibt im privaten Aktionsprotokoll. Die Zuordnung im
+öffentlichen Verlauf erfolgt über Ereignis und Trace. Die letzte Einzelwahl
+erscheint im vollständigen Beleg nur als Teil der Abrechnung. Verlässt eine
+Quelle im selben Übergang das Spielbrett, gilt die Installationsreferenz
+von der Zahlung vor der Erfolgswirkung.
 Nullanteile sind ausdrücklich erlaubt. Auch beim Nullgebot erfasst die
 öffentliche Chronik-Kartensammlung diese Belegquellen für den Replay-Katalog;
 sie verlangt keinen positiven Verbrauch als Voraussetzung für den Kartentitel.

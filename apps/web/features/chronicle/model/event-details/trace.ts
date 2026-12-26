@@ -136,7 +136,7 @@ export function tracePaymentAndStartDetail(
   if (
     tracePaymentVisible &&
     s("traceStep") === "runner_bid_payment" &&
-    !s("traceLinkCreditPayments")
+    facts.event.publicPayload.traceLinkCreditPayments === undefined
   )
     return say(
       "traceLinkPaymentAllocated",

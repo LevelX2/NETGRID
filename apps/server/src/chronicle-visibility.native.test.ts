@@ -3,11 +3,13 @@ import {
   CARD_DEFINITIONS_BY_ID,
   getPlayerView,
   hashState,
+  replayEvents,
 } from "@netgrid/engine";
 import { hiddenTwin } from "@netgrid/engine/test-fixtures/hidden-information-twin";
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import * as anika from "../../../tests/maintenance-window/anika-pell/fixture";
+import * as channel from "../../../tests/maintenance-window/return-channel/fixture";
 import * as cycles from "../../../tests/maintenance-window/cycles-for-lease/fixture";
 import {
   projectEngineEventToServerRecord,
@@ -176,4 +178,220 @@ describe("chronicle visibility at public and owner boundaries", () => {
         ).toEqual(payload.resolvedEffects!.map((e) => e.effectId));
     }
   });
+});
+
+it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
+  "binds Trace link receipts to public installations in %s",
+  (profile) => {
+    const f = channel.fixture(2, profile, false, profile !== "modern_open");
+    const [first, second] = f.sources as [string, string];
+    const paidPosition = f.state.cardInstances[first]!.publicInstallation;
+    function complete(state: GameState, bid: number, split: number) {
+      let open = channel.amount(channel.beginTrace(state), 0);
+      if (profile !== "modern_open")
+        open = channel.select(
+          open,
+          open.pendingChoice!.options.find((o) => o.value === f.link)!.id,
+        );
+      open = channel.amount(open, bid);
+      if (!bid) return open;
+      // Keep the paid installation constant across twins, even when the
+      // native source menu asks for the contributions in reverse order.
+      const current = open.pendingChoice!.sourceCardInstanceId!;
+      const chosen =
+        state.cardInstances[current]!.publicInstallation === paidPosition
+          ? split
+          : bid - split;
+      const partial = channel.amount(open, chosen);
+      for (const pending of [open, partial]) {
+        const shown = projection(pending, pending.eventLog.length - 1);
+        for (const feed of [
+          shown.corp.events,
+          shown.runner.events,
+          shown.corp.replay,
+          shown.runner.replay,
+          shown.observer,
+        ]) {
+          const payload = feed[0]!.publicPayload;
+          for (const id of f.sources)
+            expect(JSON.stringify(feed)).not.toContain(id);
+          expect(payload.traceLinkCreditPayments).toBeUndefined();
+          if (profile !== "modern_open") {
+            expect(payload.runnerBid).toBeUndefined();
+            expect(payload.traceLinkPaymentAmount).toBeUndefined();
+            expect(payload.traceLinkPaymentSourceDefinitionId).toBeUndefined();
+          } else if (pending === partial) {
+            expect(payload.traceLinkPaymentAmount).toBe(chosen);
+          }
+        }
+      }
+      return channel.amount(partial, bid - chosen);
+    }
+    for (const [bid, split] of [
+      [2, 2],
+      [2, 1],
+      [0, 0],
+    ] as const) {
+      const done = complete(f.state, bid, split);
+      const other = complete(hiddenTwin(f.state, first, second), bid, split);
+      const replay = replayEvents(
+        f.state,
+        done.eventLog.slice(f.state.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(done));
+      const last = (state: GameState) =>
+        projection(state, state.eventLog.length - 1);
+      const shown = last(done);
+      expect(last(replay.state)).toEqual(shown);
+      const expected = f.sources.map((id) => ({
+        sourceCardInstanceId: f.state.cardInstances[id]!.publicInstallation!,
+        sourceDefinitionId: channel.CHANNEL,
+        amount: id === first ? split : bid - split,
+        remaining: 2 - (id === first ? split : bid - split),
+      }));
+      for (const feed of [
+        shown.corp.events,
+        shown.corp.replay,
+        shown.runner.replay,
+        shown.observer,
+      ]) {
+        for (const id of f.sources)
+          expect(JSON.stringify(feed)).not.toContain(id);
+        expect(feed[0]!.publicPayload.traceLinkCreditPayments).toEqual(
+          expect.arrayContaining(expected),
+        );
+        expect(feed[0]!.publicPayload.traceLinkCreditPayments).toHaveLength(2);
+        expect(feed[0]!.publicPayload.traceLinkPaymentAmount).toBeUndefined();
+        expect(
+          feed[0]!.publicPayload.traceLinkPaymentSourceDefinitionId,
+        ).toBeUndefined();
+      }
+      expect(
+        shown.runner.events[0]!.publicPayload.traceLinkCreditPayments,
+      ).toEqual(
+        expect.arrayContaining(
+          expected.map((entry, i) => ({
+            ...entry,
+            sourceCardInstanceId: f.sources[i],
+          })),
+        ),
+      );
+      for (const feed of [shown.corp.history, shown.corp.tail])
+        for (const id of f.sources)
+          expect(JSON.stringify(feed)).not.toContain(id);
+      const swapped = last(other);
+      expect(swapped.observer).toEqual(shown.observer);
+      expect(swapped.corp).toEqual(shown.corp);
+      expect(swapped.runner.replay).toEqual(shown.runner.replay);
+    }
+  },
+);
+
+it("keeps emptied sources and post-bid link payments bound to the installation at payment time", () => {
+  const f = channel.fixture(1, "modern_open", false, true);
+  const id = f.sources[0]!;
+  const ref = f.state.cardInstances[id]!.publicInstallation!;
+  const open = channel.runnerBid(channel.beginTrace(f.state), 2);
+  const empty = channel.amount(open, 2);
+  const zero = channel.runnerBid(channel.beginTrace(f.state), 0);
+  const link = channel.select(
+    zero,
+    zero.pendingChoice!.options.find((o) => o.value === f.link)!.id,
+  );
+  const post = channel.amount(link, 1);
+  for (const [done, amount] of [
+    [empty, 2],
+    [post, 1],
+  ] as const) {
+    const start = f.state.eventLog.length;
+    const steps = done.eventLog.slice(start);
+    const replay = replayEvents(f.state, steps);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(done));
+    const shown = projection(done, start);
+    expect(
+      projection(replay.state, replay.state.eventLog.length - steps.length),
+    ).toEqual(shown);
+    for (const feed of [
+      shown.corp.events,
+      shown.corp.replay,
+      shown.runner.replay,
+      shown.observer,
+    ]) {
+      for (const source of [id, f.link!])
+        expect(JSON.stringify(feed)).not.toContain(source);
+      expect(feed.at(-1)!.publicPayload.traceLinkCreditPayments).toEqual([
+        {
+          sourceCardInstanceId: ref,
+          sourceDefinitionId: channel.CHANNEL,
+          amount,
+          remaining: 2 - amount,
+        },
+      ]);
+    }
+    expect(
+      shown.runner.events.at(-1)!.publicPayload.traceLinkCreditPayments?.[0]
+        ?.sourceCardInstanceId,
+    ).toBe(id);
+  }
+});
+
+it("binds Phone Freak to the paying installation when Underworld Mole trashes it in the same event", () => {
+  const f = channel.fixture(1);
+  const id = f.sources[0]!;
+  // Controlled grip, then native installation, turn boundary, operation and payment.
+  f.initial.cardInstances[id]!.definitionId = 58;
+  const installed = channel.apply(
+    f.initial,
+    channel.offer(
+      f.initial,
+      "runner",
+      (a) => a.type === "install_card" && a.source === id,
+    ),
+  );
+  const ref = installed.cardInstances[id]!.publicInstallation;
+  expect(ref).toBeDefined();
+  let state = channel.endTurn(installed);
+  state = channel.apply(
+    state,
+    channel.offer(state, "corp", (a) => a.type === "mandatory_draw"),
+  );
+  state = channel.apply(
+    state,
+    channel.offer(
+      state,
+      "corp",
+      (a) => a.type === "play_operation" && a.source === f.operation,
+    ),
+  );
+  const done = channel.amount(channel.runnerBid(state, 1), 1);
+  expect(done.runner.heap).toContain(id);
+  expect(done.runner.tags).toBeGreaterThan(0);
+  const steps = done.eventLog.slice(f.initial.eventLog.length);
+  const replay = replayEvents(f.initial, steps);
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(done));
+  const shown = projection(done, done.eventLog.length - 1);
+  expect(projection(replay.state, replay.state.eventLog.length - 1)).toEqual(
+    shown,
+  );
+  for (const feed of [
+    shown.corp.events,
+    shown.corp.replay,
+    shown.runner.replay,
+    shown.observer,
+    shown.runner.events,
+  ]) {
+    const p = feed[0]!.publicPayload;
+    expect(p.trashedCardDefinitionId).toBe(58);
+    expect(p.traceLinkCreditPayments).toEqual([
+      {
+        sourceCardInstanceId: feed === shown.runner.events ? id : ref,
+        sourceDefinitionId: 58,
+        amount: 1,
+        remaining: 2,
+      },
+    ]);
+  }
 });
