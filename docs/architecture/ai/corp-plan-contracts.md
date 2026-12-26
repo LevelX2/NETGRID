@@ -7538,6 +7538,43 @@ und R&D auffüllen. Zentralverteidigung kann den aktuellen Draw zur Antwortsuche
 nutzen, wenn seine Klickkosten und die übrigen Bedarfs- und Kapazitätsgrenzen
 passen. Zurückgemischte HQ-Karten zählen danach nicht als bekannte Abwurfreserve.
 
+**Wer über die Agendasuche entscheidet**
+
+Bei einem freien Corp-Klick arbeiten drei Module zusammen. Im
+[Panzer-Fall](../../../packages/ai/src/simulation/panzer-search.native.test.ts)
+mit `searchPrefix` bei Version 300 sucht die Handplanung, die Verteidigung
+aktiviert nach dem Treffer ICE per Vertrag und die Wertung baut die Agenda
+in r1 ein. Der [native Vollzug](../../../packages/ai/src/simulation/panzer-position.test-support.ts)
+prüft die Planbindung und vergleicht den Folgehash mit dem Replay.
+Mit sechs Credits bleibt Ziehen legal, die Corp nimmt einen
+Credit. Bei vertauschten obersten Karten beginnt dieselbe Suche und endet
+nach dem Fehlschlag ohne Vertrag. Vor dem Ziehen ist der Treffer unbekannt.
+
+| Stufe | Zuständigkeit und Aussage |
+| --- | --- |
+| Bedarf | [Wertung](../../../packages/ai/src/corp/score/score-start-draw-need.ts) prüft bekannte Agenden in HQ und den Wurzeln der Nebenforts. Dieser Bestand kann die Suche auch dann sperren, wenn die Agenda nicht sofort wertbar ist. Die verbleibenden Punkte in F&E sind eine eigene Voraussetzung einzelner Wege. |
+| Schutz und Finanzierung | [Verteidigung](../../../packages/ai/src/corp/defense/corp-server-protection-reserve.ts) prüft die finanzierbare Reserve und den Stopp im leeren Fort. Eine [vorbereitete Vertragsroute](../../../packages/ai/src/corp/defense/financed-score-ice.ts) prüft Zentralenschutz, Raten und Folgeaktionen. Ein offenes HQ verlangt zusätzliche Nachweise. Bei zwei aktiven Stopps kann im ersten Wertungswettlauf die Reserve für die zweite Rate entfallen. |
+| Angebot | [Handplanung](../../../packages/ai/src/corp/hand-management/agenda-search.ts) prüft Suchanlass, Ziehhistorie, Kosten und verfügbare Aktionen. Sie erkennt reine Ziehoperationen an ihrer Wirkung. Eine weitere Operation mit gleicher Wirkung und gleichen Kosten braucht keine eigene Strategie. Eine zusätzliche Wirkung oder fehlende Projektion ändert die Zulassung. |
+| Wechselwirkung | Schon vor der [Ziehzulassung](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts) kann ein finanziertes Suchangebot in der [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts) längerfristige Finanzierung einer Zentrale verdrängen (`funded_search_first`). Das belegt weder die spätere Zulassung noch die Wahl. Eine unmittelbare Sieggefahr ist von dieser Sperre ausgenommen. |
+| Auswahl | Erst die zugelassenen Pläne konkurrieren im Zugplaner. Maestro kann nur die dort verbliebenen Alternativen abwägen. Nach dem Ziehen entscheidet der Planer mit dem neuen Wissen erneut. |
+
+**Grenzen der Zusammenführung.** Die wiederholte Bestandsprüfung für die
+Suchanlässe lässt sich pro Entscheidung bündeln. Der
+[Gesamtbestand stehlbarer Punkte](../../../packages/ai/src/runtime/corp-known-agenda-inventory.ts)
+unterscheidet HQ und Nebenforte nicht. Für die Bedarfsprüfung ist der Ort
+entscheidend. Die gesonderte Prüfung eines offenen HQ beim Vertragsweg bleibt
+auch bei einer Gegenrechnung zur allgemeinen HQ-Sperre bestehen.
+
+Die [Handbewertung](../../../packages/ai/src/corp/hand-management/hand-disposition-score.ts)
+zählt bei der Abgabe einer Agenda in Richtung F&E aktiviertes ICE doppelt.
+Bei gleicher Anzahl und Aktivierung bleibt dieser Beitrag gleich, selbst
+wenn nur ein Fort einen finanzierbaren Stopp gegen den sichtbaren Brecher
+hat. Für eine mögliche Siegagenda beim Mischen ohne verbleibenden Klick
+fragt die Hand bereits die Verteidigung nach der Gefahr eines gegnerischen
+Sieges im nächsten Zug. Das ist eine eigene Prüfung. Ein Ersatz der
+ICE-Zählung durch die Schutzwirkung braucht einen eigenen Vergleich.
+Die Verteidigung entscheidet über das ICE.
+
 Bei einer freien Nebenfestung mit finanzierbarem Run-Ende und ohne
 eigene Agenda in HQ oder einer Nebenfestung kann die Corp einmal pro Zug
 nach einer Agenda suchen. Die KI prüft das sichtbare Rig sowie bekannte
