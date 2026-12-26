@@ -33,7 +33,7 @@ in einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
 der serielle Diagnosebefehl verwenden weiterhin die Originalquellen.
 
 Der gebündelte Runner akzeptiert optional genau einen Shard aus der lokalen
-Dreiergruppe oder der CI-Fünfergruppe. Der Index beginnt bei eins und darf
+Dreiergruppe oder der CI-Sechsergruppe. Der Index beginnt bei eins und darf
 die Gruppengröße nicht überschreiten. Beispielsweise startet
 `corepack pnpm test:ai:shards --shard=3/3` ausschließlich den dritten Shard
 mit derselben Bündelung, Dateiauswahl, Vitest-Konfiguration und einem Worker.
@@ -45,7 +45,7 @@ auch wenn sie wegen Speicherdruck getrennt ausgeführt werden.
 
 ### Laufzeitgewichtete CI-Shards
 
-Die fünf CI-Shards des gebündelten Runners verwenden
+Die sechs CI-Shards des gebündelten Runners verwenden
 `scripts/ai-test-sequencer.mjs`. Statt gleich vieler Dateien erhalten die
 Gruppen möglichst gleich viel gemessene Arbeit: Die längsten Dateien werden
 zuerst der aktuell am wenigsten belasteten Gruppe zugeordnet; Dateipfad,
@@ -59,7 +59,13 @@ weiterhin die bisherige Vitest-Auswahl.
 [435](https://github.com/LevelX2/NETGRID/actions/runs/52006367764)
 auf zuletzt `a370ae4adf97d4477bf8f7e3765959f89eaa6c33`. Für Gruppe 4 in
 Lauf 435 zählt der zweite Versuch. Die 1.796 Dateien dieses Laufs ergeben
-durch die Aufteilung von Manhunt 1.797 Gewichte.
+durch die Aufteilung von Manhunt 1.797 Gewichte. Drei weitere Teilungen
+ergeben 1.800 Gewichte. Für die Dateien zu Korp-Strategie, Nachprüfung und
+Benchmark-Berichten wurden die bisherigen Fallzeiten ungefähr im Verhältnis
+52:48, 47:53 und 41:59 aufgeteilt. Die Anteile folgen den Einzelzeiten aus
+[Lauf 437](https://github.com/LevelX2/NETGRID/actions/runs/52019391383).
+Jede Teildatei behält den Aufschlag für den isolierten Prozess. Alle
+Spielverläufe, Vergleiche und Replay-Prüfungen bleiben vollständig erhalten.
 
 Bei parallelen Workern überlappen sich die Abschlussintervalle. Deshalb
 führt die Vitest-Zeit je Datei. Die Normalisierung startet mit Faktor 1
@@ -91,19 +97,20 @@ keine Spiel-, Konto- oder Geheimdaten.
 
 `node --test scripts/ai-shard-partition.test.mjs` prüft die Gewichtung,
 Wachstum und Entfernung, Eingabefehler, Reproduzierbarkeit und die echte
-Vitest-Discovery. Für die CI-Fünfergruppe muss die disjunkte Vereinigung
+Vitest-Discovery. Für die CI-Sechsergruppe muss die disjunkte Vereinigung
 exakt der regulären KI-Auswahl entsprechen; die lokale Dreiergruppe muss
 der unveränderten Vitest-Auswahl entsprechen. Es werden dabei keine
 KI-Testkörper ausgeführt. Diese Prüfung gehört zu `test:ci-tools`.
 
 Für die bisherige Verteilung von Lauf 435 ergeben sich mit den
 normalisierten Zeiten und den bisherigen Prozessgrenzen 886 bis 1.364
-addierte Arbeitssekunden je Gruppe. Die neue Verteilung ergibt inklusive
-der zusätzlichen Prozessstarts je rund 1.148 Sekunden. Das sind Schätzungen
+addierte Arbeitssekunden je Gruppe. Die fünf Gruppen ergaben mit den
+zusätzlichen Prozessstarts je rund 1.148 Sekunden. Bei sechs Gruppen
+und 1.801 entdeckten Dateien entfallen je rund 960 Sekunden auf eine Gruppe. Das sind Schätzungen
 über alle Worker. Erst ein neuer CI-Lauf zeigt die tatsächliche Dauer
 einschließlich Einrichtung und Bündelung.
 
-Seit dem 25.12.2026 nutzen die fünf CI-Shards bis zu vier Worker, je
+Die sechs CI-Shards nutzen bis zu vier Worker, je
 nach Kernen und 3,5 GiB Arbeitsspeicher pro Worker, und
 verwenden sie für kurze gebündelte Dateien weiter (Projekt `shared`,
 `isolate: false`). Dateien mit Modul-Mocks, Spies oder Quellimporten und Dateien ab
@@ -160,6 +167,30 @@ waren in Gruppe 2 auch außerhalb der Simulationen 95 von 123 vergleichbaren
 Dateien langsamer als in Lauf 435 (Messbasis ab 500 ms, gleiches Vitest-Projekt).
 Der Median der Zeitverhältnisse lag bei 1,27. Alle fünf Gruppen hatten vier Worker.
 Die Dateiverteilung und das Ausführungstempo getrennt bewerten.
+
+**Weitere Messung zur Korp-Vorschau und zum Szenarienkorpus**
+
+Zwei lokale Simulationen mit Zeitmessung auf Basis von `51e5d93614`
+ergaben für `opening_scope` (138 Aktionen) und den späten CODE-ROT-Zug
+(169 Aktionen) vollständige, erfolgreiche Replays. Die Risikoberechnung
+beanspruchte 6,68 von 16,72 bzw. 6,30 von 19,10 Sekunden. In den
+738 bzw. 1.085 projizierten Folgezuständen wurden die legalen Aktionen
+1.180 bzw. 1.763 Mal gelesen und je Zustand nur einmal neu erzeugt.
+Die vorhandene Wiederverwendung ist damit für diese beiden Fälle wirksam.
+Weitere Untersuchungen sollten die erstmalige Ermittlung der Angebote und
+die Sicht auf die Karten pro Folgezustand getrennt messen. Gleiche Zustandsversionen
+verschiedener Vorschauen erlauben keine gemeinsame Zwischenspeicherung.
+
+In `real-engine-live-runtime.test.ts` verwenden drei Tests je 53 Szenarien.
+Ein lokaler Versuch im Arbeitsspeicher behielt den vollständigen Engine-Aufbau
+für die Live-Auswahl. Vor der ersten Auswahl wurden die Szenariodaten ohne
+`engineOptions` und `applyEngineSelection` kopiert. Die beiden übrigen
+Tests erhielten je eine eigene tiefe Kopie dieser Daten. Mit einem Worker
+und dem CI-Zeitlimit von 60 Sekunden sank die reine Testzeit im Einzelvergleich
+von 16,14 auf 5,94 Sekunden. Alle drei Fälle bestanden in beiden Varianten.
+Beide Verfahren trafen in 20 Szenarien je zweimal dieselbe Auswahl. Auch
+die drei zusätzlichen Zielentscheidungen waren identisch. Der Versuch
+ändert den regulären Testaufbau nicht.
 
 Für Superserum (`rd-express-corp-panel-10`) und die Dr.-Dreff-Entscheidung
 bei R&D Express auch die Eingabeaufbereitung profilieren.
@@ -359,7 +390,7 @@ wurde. Der Nachtlauf verwendet dieselben Prüfgruppen ohne Regressionsvergleich
 und Paketbau. Mit `additional_only` laufen nur seine Zusatzprüfungen, Build und
 Browser. Den Erfolg beider Läufe getrennt prüfen.
 
-`Test suite` verlangt alle 14 Matrixjobs. Fünf KI-, drei Engine-, zwei Server-
+`Test suite` verlangt alle 15 Matrixjobs. Sechs KI-, drei Engine-, zwei Server-
 und zwei Web-Shards laufen neben Root samt Discovery und den übrigen
 Workspace-Paketen. Der gefilterte Workspace-Job schließt alle verteilten
 Pakete sowie `netgrid-app` aus, damit der rekursive Root-Befehl keine
@@ -393,7 +424,12 @@ Die beiden Projekte teilen das Übersetzungsergebnis mit Source Maps.
 Die ESM-Teilstücke verbinden Paketexporte, direkte Quellimporte und den
 Server-Reset mit denselben Modulinstanzen innerhalb eines Workers. Die
 Anwendungsquellen von Web und Server sowie die Testdateien lädt Vitest selbst.
-Bei neuen Modul-Mocks die Zuordnung zu `source` prüfen.
+Webtests mit einem statischen `vi.mock("react-dom", …)` für Portale können
+die Paketabhängigkeiten vorbündeln. React DOM und die App-Komponenten
+bleiben außerhalb des Bündels. Jede solche Datei läuft weiterhin in einem
+eigenen Worker. Weitere Modul-Mocks oder Paket-Spies, auch in importierten
+Testhilfen, erfordern weiterhin `source`. Bei neuen Modul-Mocks die Zuordnung
+prüfen.
 Beim Server bleibt es bei einem Worker je Shard. Vor jeder geteilten
 Serverdatei wird wie bei der KI das Plan-Gedächtnis zurückgesetzt.
 Engine und Web verwenden dieselbe CPU- und RAM-Grenze wie die CI-KI-Shards.
@@ -441,6 +477,12 @@ Imports, beim Server auch die des KI-Resets. Für den Vergleich mit Stand
   isoliert, dazu `chrysalid-matrix-jukebox`, `chrysalid-matrix-surge-suppressor`,
   `classic-psychic-friend-turn-duration`, `trace-payment`, `rez-card` und
   `scored-agenda-flow`.
+
+Für die 14 Webdateien, die ausschließlich `react-dom` als Modul ersetzen
+und jetzt isoliert mit vorgebündelten Paketen laufen, benötigte ein einzelner lokaler Worker
+ab `startVitest` 117,93 Sekunden mit Originalimporten und 55,99 Sekunden
+mit Vorbündelung. Alle 106 vollständigen Testnamen und Ergebnisse stimmten
+überein. Während des Vergleichs liefen weitere lokale Prüfungen.
 
 Die Dateien verteilen sich in der CI auf mehrere Shards. Die Stichproben
 erlauben keine Hochrechnung auf deren Gesamtlaufzeit.

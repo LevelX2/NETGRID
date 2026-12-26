@@ -283,6 +283,11 @@ class ComparisonUnavailable extends Error {
 // The last unsplit main run is still comparable: engine failures used the
 // pnpm package prefix, and the old static job contained all three checks.
 const typechecks = ["Typecheck (AI)", "Typecheck (workspace and E2E)"];
+const aiGroups = (count) =>
+  Array.from(
+    { length: count },
+    (_, i) => "AI tests (shard " + (i + 1) + "/" + count + ")",
+  );
 const splitGroups = [
   "Architecture and contracts",
   ...typechecks,
@@ -302,7 +307,7 @@ export function compareRuns(current, runs, jobsFor, logFor) {
   const split = names.some((name) => splitGroups.includes(name));
   if (
     (split
-      ? !splitGroups.every((name) => names.includes(name))
+      ? ![...splitGroups, ...aiGroups(6)].every((name) => names.includes(name))
       : !names.includes("Web tests")) ||
     new Set(names).size !== names.length ||
     !complete(jobs, names)
@@ -360,6 +365,16 @@ export function compareRuns(current, runs, jobsFor, logFor) {
       expected = [
         ...names.filter((name) => !typechecks.includes(name)),
         "Typecheck",
+      ];
+    }
+    // The last five-way run is comparable only with its entire AI matrix.
+    if (
+      expected.includes("AI tests (shard 6/6)") &&
+      baseline.some(({ name }) => name === "AI tests (shard 1/5)")
+    ) {
+      expected = [
+        ...expected.filter((name) => !aiGroups(6).includes(name)),
+        ...aiGroups(5),
       ];
     }
     if (!complete(baseline, expected)) continue;

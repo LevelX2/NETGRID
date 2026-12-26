@@ -200,20 +200,23 @@ jobs:
       matrix:
         include:
           - suite: ai
-            name: AI tests (shard 1/5)
-            command: pnpm test:ai:shards --shard=1/5
+            name: AI tests (shard 1/6)
+            command: pnpm test:ai:shards --shard=1/6
           - suite: ai
-            name: AI tests (shard 2/5)
-            command: pnpm test:ai:shards --shard=2/5
+            name: AI tests (shard 2/6)
+            command: pnpm test:ai:shards --shard=2/6
           - suite: ai
-            name: AI tests (shard 3/5)
-            command: pnpm test:ai:shards --shard=3/5
+            name: AI tests (shard 3/6)
+            command: pnpm test:ai:shards --shard=3/6
           - suite: ai
-            name: AI tests (shard 4/5)
-            command: pnpm test:ai:shards --shard=4/5
+            name: AI tests (shard 4/6)
+            command: pnpm test:ai:shards --shard=4/6
           - suite: ai
-            name: AI tests (shard 5/5)
-            command: pnpm test:ai:shards --shard=5/5
+            name: AI tests (shard 5/6)
+            command: pnpm test:ai:shards --shard=5/6
+          - suite: ai
+            name: AI tests (shard 6/6)
+            command: pnpm test:ai:shards --shard=6/6
           - suite: root
             name: Root tests and discovery
             command: pnpm check:test-discovery && pnpm test:root
@@ -255,6 +258,7 @@ jobs:
             !/data/card-assets/**/*.png
             !/data/card-assets/**/*.webp
             !/docs/ui-designsets/
+            ${{ matrix.suite == 'web' && '!/data/scenarios/ai-decision-checkpoints/' || '' }}
       - uses: ./.github/actions/setup
       - name: Prepare bound game images for Web tests
         if: matrix.suite == 'web'

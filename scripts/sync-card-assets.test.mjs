@@ -333,6 +333,37 @@ test("5a: production separate deterministic basis/delta, original bytes, repeate
   );
 });
 
+test("game store checks every batch and rejects damaged hits before publication", async (t) => {
+  const f = fixture(t);
+  const rows = [];
+  for (const color of ["red", "green", "blue", "white", "yellow", "black"]) {
+    const bytes = await image(color, "webp", 756, 1056);
+    const id = rows.length + 1;
+    for (const language of ["de", "en", "fr"])
+      rows.push(game(f, id, color, language, bytes));
+  }
+  const pack = await f.pack("game", "batches", rows);
+  const selection = f.choose(pack, "game");
+  assert.equal(selection.hashes.size, 6);
+  const cold = await syncCardAssets({ ...f, selection });
+  await assertFiles(cold, rows, f.root);
+  const target = path.join(f.temp, "warm");
+  const warm = await syncCardAssets({ ...f, selection, target });
+  assert.deepEqual(warm.archiveReads, []);
+  await assertFiles(warm, rows, f.root);
+  const hashes = [...selection.hashes.keys()];
+  const last = path.join(f.store, "sha256", hashes.at(-1));
+  const content = readFileSync(last);
+  content[content.length - 1] ^= 1;
+  writeFileSync(last, content);
+  const damaged = path.join(f.temp, "damaged");
+  await assert.rejects(
+    syncCardAssets({ ...f, selection, target: damaged }),
+    /content_digest/,
+  );
+  assert.deepEqual(readdirSync(path.join(damaged, "game")), []);
+});
+
 test("5b: both kinds cold, partial and warm select exact current bytes, no older index or archive access on full store", async (t) => {
   const f = fixture(t),
     rowsByKind = {
