@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-07 läuft.** Der gemeinsame Rückweg wird als typisierter, serialisierbarer Stapel festgelegt. Die Auszahlung bleibt bis LION-08 offen.
+**LION-08 läuft.** Vor der ersten Anbindung die Kontrollen und Korp-Entscheidung messen. Die Auszahlung wird nun im ersten Piloten korrigiert.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -71,8 +71,8 @@ werden gesondert behandelt.
 | LION-04 | Anzeige, menschliche Bedienung und Transport trennen | 02 | Erledigt | 26.12.2026 · [Anzeige und Bedienung](#lion-04--anzeige-und-eingabe-im-webclient-trennen) ab `bd0c058e82`. Sitzungsbindung, alte Markierungen und reine Anzeigeoptionen nach Review abgesichert. Nachprüfung freigegeben. Gezielte Web-, Render- und sechs Servertests sowie beide Typprüfungen grün. |
 | LION-05 | Austauschbarkeit belegen und Teil 1 abnehmen | 03, 04, 01b | Erledigt | 26.12.2026 · [Abnahme](#lion-05--kapselung-abnehmen) ab `e0c2c34929`. Neun Vergleiche, 24 Engine- und drei Serverfälle sowie Typprüfung des Vergleichs bestanden. Eigene KI-Auswahl, Kartendaten und öffentliche Resultate nach Review verschärft, Nachprüfung freigegeben. |
 | LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | Erledigt | 26.12.2026 · [Bestandsaufnahme](project-lion-ablaeufe.md) auf `7a3c5a6d94`. Namen gegen beide Zustandstypen geprüft. Review zu Vorauszahlung, verzögertem Erfolg, Trace, Reserve, Tags, Fälligkeit, Hardware und Lizenzen am Code eingearbeitet. |
-| LION-07 | Stapelmodell und Übergänge festlegen | 06 | In Arbeit | Typen, Lebensdauer, Reihenfolge und Abbruchregeln |
-| LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | Offen | Alle fünf Fälle mit einmaliger Auszahlung zum richtigen Zeitpunkt, gültigem Endzustand und Replay |
+| LION-07 | Stapelmodell und Übergänge festlegen | 06 | Erledigt | 26.12.2026 · [Stapelvertrag](execution-stack.md) ab `71b1972b34`. Fünf isolierte Stapeltests, Typprüfung Shared und Engine sowie Struktur- und Paketgrenzen bestanden. Review zum Beleg bei Spielende eingearbeitet und freigegeben. |
+| LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | In Arbeit | Alle fünf Fälle mit einmaliger Auszahlung zum richtigen Zeitpunkt, gültigem Endzustand und Replay |
 | LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | Offen | Rückkehrstellen, Kosten und Entscheidung über weitere Umstellungen |
 | LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | Offen | Begründete Begrenzung oder je Mechanik ein eigener Nachweis |
 | LION-11 | Teil 2 und Gesamtprojekt abnehmen | 10 | Offen | Erneuter Nachweis von LION-05 und geprüfte Ablaufverträge |
@@ -484,6 +484,11 @@ festlegen, welche abhängigen Schritte entfallen und welche Belege erhalten blei
 | Reaktion oder Belohnung offen | Den Folgeeffekt zurückhalten und alle regelkonformen Eingaben zulassen. |
 | Letzte Reaktion beendet | Das Ergebnis an den wartenden Vorgang zurückgeben und genau einmal am nächsten Schritt fortsetzen. |
 | Spielende durch Schaden | Schadensbeleg erhalten, keine entfallenen Effekte starten. |
+
+**Ergebnis.** [Typen, Rückkehr und Abbruch](execution-stack.md) sind
+festgelegt und isoliert geprüft. Nur bei einem offenen Schadensresultat am
+obersten Eintrag wird nach Spielende noch dessen Beleg abgeschlossen. Die
+Fachmodule werden in den beiden folgenden Schritten nacheinander angebunden.
 
 ### LION-08 – Pilot mit dem Bezahlten Stresstest
 

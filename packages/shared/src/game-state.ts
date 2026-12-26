@@ -1,3 +1,4 @@
+import type { ExecutionFrame } from "./execution-stack";
 import type { MatchRandomAlgorithm } from "./random-algorithm";
 import type { CardToGripSearchFilter } from "./visible-choices";
 import type {
@@ -71,6 +72,8 @@ import type { TraceState } from "./trace-state";
 import type { ArchiveServiceState } from "./archive-service";
 
 export type GameState = {
+  /** Private, oldest caller first. Absent outside a suspended execution. */
+  executionStack?: ExecutionFrame[];
   /** Private execution policy captured at the preceding real action. */
   reinforcedWindowHold?: Partial<Record<Side, boolean>>;
   archiveService?: ArchiveServiceState;

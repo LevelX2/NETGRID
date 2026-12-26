@@ -1,0 +1,68 @@
+# Ausführungsstapel der Engine
+
+[Project Lion](project-lion.md#lion-07--gemeinsame-stapeloperationen-festlegen)
+verwendet den Stapel für unterbrochene Aufrufer. Die
+[Bestandsaufnahme](project-lion-ablaeufe.md) erklärt, warum die gleichrangigen
+Quellen einer Belohnung und die Zugriffskarten ihre Reihenfolge behalten.
+
+## Speichern und Fortsetzen
+
+`GameState.executionStack` enthält nur [typisierte Daten](../../../packages/shared/src/execution-stack.ts).
+Der älteste Aufrufer steht zuerst. Außerhalb einer Unterbrechung fehlt das
+Feld. Die [Aktionskopie](../../../packages/engine/src/game/apply-action-state.ts)
+umfasst alle Einträge. Sie gehören zum gespeicherten Zustand und zum Hash.
+Sie gehören weder zur [Spielersicht](player-contract.md) noch zum öffentlichen
+Ereignis. Die Anzeige erhält die projizierte Frage und die öffentlichen Folgen.
+Die Anzahl der Fortsetzungen und ihre Reihenfolge sind intern.
+
+Die [Stapeloperationen](../../../packages/engine/src/mechanics/execution-stack.ts)
+benötigen nur den Stapel und das Spielergebnis. Die Regelmodule liefern zur
+Laufzeit die Funktionen für Bereitschaft, Rückkehr und Abschluss bei Spielende.
+Keine Funktion oder Referenz auf eine laufende Partie wird gespeichert.
+
+1. `suspendExecution` hält eine tatsächlich unterbrochene Arbeit mit ihrem
+   nächsten Schritt fest. Der Schaden kann bereits verbucht sein. In diesem
+   Fall wartet nur noch der Folgeeffekt.
+2. `currentExecution` zeigt ausschließlich den innersten Eintrag. Solange
+   dessen Eingabe, Prävention, Ersatz oder abhängige Ziehung aussteht, bleibt
+   der äußere Auftrag unberührt.
+3. `advanceExecutionStack` nimmt einen bereiten Eintrag vor der Rückgabe ab.
+   Der Empfänger prüft seine Bindungen und darf weitere Arbeit unterbrechen.
+   Danach entscheidet der neue oberste Eintrag. Ein weiterer Wartezustand muss
+   an ein tatsächlich offenes Fenster oder einen inneren Vorgang gebunden sein.
+   Kein Eintrag darf sich unverändert als sofort ausführbar zurücklegen.
+4. Bei Spielende erhält nur ein oben liegender `finish_damage`-Eintrag
+   das noch zu verbuchende Schadens- oder Ersetzungsergebnis. Alle
+   abhängigen Restaufträge entfallen. Kein weiterer Eintrag wird angelegt.
+   Eine Flatline darf den Schadensbeleg auch nach dem Entfernen des Runs
+   nicht verlieren.
+5. Scheitert eine Bindung, geht die Diagnose an die
+   [Aktionsgrenze](../../../packages/engine/src/game/apply-action.ts).
+   Dort scheitert die Aktion strukturiert mit dem unveränderten Ausgangsstand.
+   Die teilweise bearbeitete Kopie wird verworfen. Ein erfolgreicher Aufruf
+   erzeugt weiterhin genau einen Versionsschritt und ein Ereignis, unabhängig
+   von der Zahl der inneren Rückgaben.
+
+## Bindungen der beiden Piloten
+
+| Eintrag | Gebundene Arbeit und Ergebnis | Abbruch und Rest |
+| --- | --- | --- |
+| `on_play_damage` | Bezahlte Ursprungsaktion mit Quelle, Definition, Wahl, Schadensindex, nächstem Effekt und Credit-Index. | Die regelgerechte Kartenbewegung beim Ausspielen lässt die Bindung bestehen. Bei anderer Definition oder ungültigem Index scheitert die Aktion. Der nächste Effekt verwendet die bezahlte Aktion ohne erneutes Ausspielen. |
+| `first_damage_draw` | Ein wartender Ziehvorgang der gebundenen Erstschadenquelle mit Schadenskennung, Menge, tatsächlich gezogenen Karten als Anzahl und gegebenenfalls Ziehfolgenkennung. | Die Ziehung gehört zum erfassten Auslöser. Sie bleibt auch nach einer Zwischenentscheidung an ihre Quelle gebunden. Nach dem Ergebnis entscheidet die nächste Kopie oder der Aufrufer. Verzicht startet keine Ziehung. |
+| `access_damage` | Run, Zugriffskarte, Definition, Ursprungszone, bezahlte Credits, Effekt, Schadensschritt und Folgeschritt. | Beim normalen Fortsetzen müssen Run und aktuelle Zugriffskarte zusammenpassen. Eine verlorene Bindung ist ein Fehler. Nach tödlichem Schaden bleibt nur der Beleg. Kein Tag, kein neuer Zugriff. |
+
+Bei beiden Schadensaufrufern darf nur `finish_damage` das Ergebnis der
+Prävention oder Ersetzung entgegennehmen. Die Schadenskennung bezeichnet
+den auslösenden Vorgang. `continue_effects` hält fest, dass die Entscheidung
+schon verbucht ist. Die tatsächlichen Werte stehen im zugehörigen Ereignis.
+Ein Ersatz erzeugt keinen erfundenen Schadenswurf. Ein späterer Antwortender
+übernimmt weder die Quelle noch den Zahlungsauftrag. Welche Reaktionen
+nach Schaden, Ersatz oder vollständiger Prävention zulässig sind, entscheidet
+weiter die [Schadensauflösung](damage-runtime-architecture.md).
+
+Die [Prüfung der Stapeloperationen](../../../packages/engine/src/mechanics/execution-stack.test.ts)
+deckt eine blockierte Rückgabe über Speichern und Laden, eine neu geöffnete
+Wahl, Spielende und den Abbruch durch eine ungültige Bindung ab. Die
+Integration der Regelmodule und der Nachweis über echte Spieleraktionen
+gehören zu [LION-08](project-lion.md#lion-08--pilot-mit-dem-bezahlten-stresstest)
+und [LION-09](project-lion.md#lion-09--trap-und-entscheidung-über-den-umfang).
