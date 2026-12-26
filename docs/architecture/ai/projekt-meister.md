@@ -12,19 +12,23 @@ Verfahren jeweils mit und ohne Aufzeichnung geprüft. Alle acht Replays
 bestätigten den jeweiligen Verlauf. Die Aufzeichnung änderte keine
 Entscheidung. Ein Spielstärkegewinn ist noch nicht belegt.
 
-**A2 ist in den Entwicklungsstellungen geprüft.** In Fast 3 lässt sich der
-Einwand gegen eine Wertung bis zur gespielten Aktion verfolgen. Das sofortige
-Zugende würde eine Abwurfwahl erfordern. Die [Risikorechnung](corp-agenda-risk-projection.md)
-lässt die Wahl offen.
+**A2 und A3 sind auf `b501428abc` gemeinsam geprüft.** Auf denselben
+Entwicklungsstarts blieben in acht Ausführungen mit Replay alle 830
+verglichenen Befehle und 196 Corp-Hauptentscheidungen unverändert.
+Das gilt auch gegenüber der Kontrolle vor Phase 2. Die [private Diagnose](corp-decision-diagnostics.md)
+trennt die ursprüngliche Prüfung, eine spätere Zulassung über einen
+anderen Weg, den ausgewählten Auftrag und den bestätigten Einbau.
 
-**A3 erklärt die Schutzwege in den Entwicklungsstellungen.** Die
-[private Diagnose](corp-decision-diagnostics.md) trennt die exakte Prüfung,
-ein späteres Vorbereitungsangebot, die Auswahl und den bestätigten
-Einbau. Die gemeinsame Abnahme A3.2 steht aus.
+Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
+ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
+vor dem Vergleich, eine offene Seite des Vergleichs und ein bekanntes
+Urteil. Die Zahl der untersuchten Wege ist kein Maß für die Zahl
+verpasster Gelegenheiten. Für diese Frage ist weiterhin [B1](#b1--entscheidungsbericht-über-mehrere-partien)
+erforderlich.
 
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
-| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 abgeschlossen, A2/A3 in Einzelprüfungen, A4/A5 offen |
+| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2/A3 abgeschlossen, A4/A5 offen |
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 mit Einzelfällen zu Frage 4 und 5, B2 offen |
 | [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
 | [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
@@ -136,8 +140,7 @@ Schutz zu A7, Finanzierung zu A8 und Ausführung zu A9.
 
 [Lions Spielervertrag](../engine/player-contract.md) gilt für Simulation und
 Spielbetrieb. Meister verwendet die für die handelnde Seite zulässige Sicht,
-Angebote
-und bestätigte Antworten. Interne Fortsetzungsnummern, Stapeltiefe,
+Angebote und bestätigte Antworten. Interne Fortsetzungsnummern, Stapeltiefe,
 gegnerische Kopienkennungen, Seed und vollständiger Zustand gehören
 außerhalb der Entscheidung. Die private Simulation darf Replay und
 Zustandshashes prüfen. Eine Vorschau endet bei unbekannter Information,
