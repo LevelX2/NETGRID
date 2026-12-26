@@ -1,6 +1,6 @@
 # Project Lion 3 – Wie tief müssen Spielaktionen verschachtelt werden?
 
-**Planfassung 1 vom 26.12.2026 · Prüfbasis festgelegt**
+**Planfassung 1 vom 26.12.2026 · Zwei unabhängige Untersuchungen abgeschlossen**
 
 ## Entscheidungsfrage
 
@@ -57,7 +57,7 @@ die Ablehnung einer ungültigen Struktur.
 | Schritt | Gegenstand | Ergebnis | Stand |
 | --- | --- | --- | --- |
 | LION-19 | Prüfbasis und Begriffe | Gemeinsame Fälle, Erwartungen, Quellen und Messverfahren | Abgeschlossen |
-| LION-20 | Zwei unabhängige Untersuchungen | Getrennte Berichte über Spielabläufe und technische Bindungen | Geplant |
+| LION-20 | Zwei unabhängige Untersuchungen | Getrennte Berichte über Spielabläufe und technische Bindungen | Abgeschlossen |
 | LION-21 | Gegenproben und Alternativen | Reproduzierbare Befunde und Vergleich je Ablauf | Geplant |
 | LION-22 | Unabhängige Abnahme | Begründete Entscheidung mit Grenzen und gegebenenfalls Folgeauftrag | Geplant |
 
@@ -227,6 +227,100 @@ vom Stopp nach seinem Ergebnis trennen. Die Tiefe wird fallbezogen
 berichtet. Die Verfahren aus [Lion 2](project-lion-2.md#lion-17--zustände-und-speicherbedarf)
 für JSON und Hash sowie die SQLite- und Spielerprüfungen sind die
 Vergleichsbasis. Beide Reviews erhalten diesen Stand getrennt.
+
+### LION-20 · Bericht A zu Regeln und sichtbaren Folgen
+
+Eigenständiges Urteil der ersten Instanz auf `49aaf742b8` mit Aufgabenstand
+`3d93ab8ba6`. Die folgenden Ergebnisse stammen aus ihren eigenen Node-Proben
+über `node --import tsx --input-type=module` und angebotene Aktionen. Beide
+Instanzen lieferten ihr Urteil vor Einsicht in den anderen Bericht.
+
+**Hoch · falscher Spielausgang bei 312 und 380.** Der
+[Kredit aus Chiba](../../../packages/cards/src/specs/originalset-v1/onr_v1_168_loan-from-chiba.card-spec.ts)
+verlangt beim Verlassen zehn Credits oder die Niederlage. Die
+[Errata](../../source/Netrunner%20Errata%201.70.md) schließen in Zeilen
+2058–2060 die Verwendung des Verkaufserlöses ausdrücklich aus. Seed
+`lion3-380`, Testdecks `damagePrevention` mit 380 und 312, beide in die
+Hand, 380 installieren, vor dem Verkauf in v4 sieben bzw. zehn Credits
+setzen. 312 spielen und nur 380 verkaufen. In v6 lagen zehn bzw. dreizehn
+Credits im Pool, 380 im Heap und zehn Runner-Angebote vor. Die Replay-Hashes
+`fnv1a:cd49ded5` und `fnv1a:a35fd9a6` bestätigen beide falschen Verläufe.
+Der Abgang am Zugende führte zur Niederlage bzw. zum Abzug auf null.
+Die [Verkaufsauflösung](../../../packages/engine/src/game/hidden-zone/nonsearch-choice-handlers.ts)
+umgeht bei der Ressource die Abgangspflicht. Lokal korrigieren.
+
+**T.** Alle sechs Kombinationen aus Schutzpass oder direktem Treffer und
+Zahlung, erneutem Tag oder Verzicht entsprechen dem Soll. Die Vermutung,
+die äußere Ziehung sei längst fertig, scheitert an der bezahlten
+Dreierziehung mit zwei Apotheken und 340. In v9 warten zwei Restkarten,
+die Fortsetzung nach dem Tag und die laufende Apothekenziehung. Drei
+Aufgaben bei einem Eintrag. Nach Zahlung, Verzicht und Schutzpass folgen
+die beiden äußeren Steuerfragen. Zwei Handkarten, zwei Tags, drei Credits
+einschließlich Aktivierung ausgegeben.
+
+**M.** 64 und zweimal 724 ergeben acht Punkte. Bei normalem Ziel sieben
+bestätigte die Siegprüfung das Ende. Der Aufbau mit Ziel 99 erreichte
+die geplanten Ergebnisse, auch für Vollersatz, tödlichen Treffer und
+1226 mit zweiter Apotheke. Bei `lion3-2tax` mit zwei 525 in getrennten
+Forts und zwei Apotheken waren am ersten Agenda-Ersatz vier Aufgaben
+sichtbar. Markerfolge, Erstschadenfolge, Ziehung mit weiterer Steuer,
+Tag-Schaden. Zwei Stapelplätze. Auch mit einer 724 bei Ziel sieben kam
+die zweite Steuer vor der nächsten Apotheke und der Markerwahl zurück.
+Die Marker waren vorbereitet.
+
+**P, D und K.** Beide Umleitungsreihenfolgen mit `lion14` ergeben drei
+Poolcredits, zwei auf 541 und die Wahl in v14. Wartung gibt die
+Trace-Reaktion zurück. Bei `lion3-review-A` lagen beide Mateo vor der
+ersten Apothekenentscheidung im Heap. Umgekehrte Auswahl kehrt die
+Quellenfolge um. Zwei Hirn- und zwei Fleischpakete, sechs Credits.
+Mit Steuer warten Abgangsfolge und Apothekenziehung bei einem Eintrag.
+Bei null Startcredits war der Verkaufserlös schon für die Steuer nutzbar.
+Ob die Chiba-Regel auf diese Reaktion übertragbar ist, bleibt offen.
+Trace, Programmtausch mit Speicherwahl und Second Spine mit anschließender
+Überlastung behielten eigene Folgen ohne Stapeleinträge.
+
+**Urteil A.** Die zusätzliche Verschachtelung ist real. Der Fehler bei 380
+braucht die bestehende Abgangsregel. Ein Vorteil eines tieferen gemeinsamen
+Stapels ist dadurch nicht belegt.
+
+### LION-20 · Bericht B zu Zuständen und Rückkehr
+
+Eigenständiges Urteil der zweiten Instanz auf `49aaf742b8` mit Aufgabenstand
+`3d93ab8ba6`. Node-Proben über angebotene Aktionen wie in A. Bei Kopien
+wurden `validateGameState` und erste Antwort getrennt geprüft. Hier wurde
+keine SQLite-Datenbank verändert.
+
+**Hohe Auswirkung bei manipulierten Kopien.** Für keine der folgenden
+Änderungen hat B einen regulären Erzeuger nachgewiesen.
+
+| Fall | Einzeländerung und beobachtete Folge |
+| --- | --- |
+| M | In v9 bei Agenda-PDCA `pdcaReturnPhase` auf `runner_action_phase` setzen. Importprüfung und erster Ersatz gelingen, ein Zufallszug, eine Karte verloren. Der nächste Ersatz scheitert an `run_start_damage_binding_invalid`. Am Marker in v6 scheitert dieselbe Änderung sofort. Die [Bindungsprüfung](../../../packages/engine/src/game/damage/damage-execution-binding.ts) deckt den Rückkehrkontext beim Tag nicht gleichwertig ab. |
+| T | In v6 vor der Apothekenantwort `resumeTurn = "runner_end"` ergänzen. Nach Ziehen und Bezahlen steht der Runner in `corp_draw_phase`. Die [Rückkehr nach der Wahl](../../../packages/engine/src/game/choices/pending-choice-damage.ts) übernimmt einen fremden Zugabschluss. |
+| D | Nach dem ersten Hirnschaden `nextPacket` von eins auf null setzen und verzichten. Bereits ein Mateo verursacht erneut Hirnschaden. Bei zwei Quellen bleiben auch Vertauschen, Kürzen und Löschen unentdeckt. Die [Zugprüfung](../../../packages/engine/src/game/state-validation/turn-invariants.ts) begrenzt Index und Duplikate. |
+| P | In v12 verbleibenden Anika-Ertrag von zwei auf fünf setzen. Die [Ertragsfolge](../../../packages/engine/src/game/economy/run-end-credit-rewards.ts) schreibt insgesamt sechs statt drei Credits gut. Leeren der Liste ergibt einen Credit. Bei einer fremden Quelle widersprechen sich Importprüfung und erste Antwort. |
+
+**Reguläre Gegenproben.** Bei T parkt [die Agenda](../../../packages/engine/src/game/damage/tag-damage-reactions.ts)
+nur ihren eigenen Erstschaden. Die [Apotheke](../../../packages/engine/src/game/damage/first-damage-rewards.ts)
+stellt nach der letzten Kopie die ursprüngliche Ziehung wieder her.
+Drei Aufgaben bei einem Eintrag, auch mit 340. Bei M warten Markerabschluss,
+Ziehung, Steuer und Übernahme des aktuellen Agenda-Schadens, vier Aufgaben
+bei zwei Einträgen. Die zweite Agenda ist eine gleichrangige Quelle.
+Bei zwei Apotheken und 1226 bleibt zusätzlich ein
+[Run-Endauftrag](../../../packages/engine/src/game/run/run-end-after-prevention.ts)
+bis v16 gebunden. Ob dieser als fünfter Aufrufer zählt, hängt von seiner
+Rolle gegenüber der Markerfolge ab. Vollersatz, tödlicher Treffer und
+eine künstliche dritte Stapelposition wurden ebenfalls geprüft.
+
+P stellt die Wahl in v14 wieder her. D mit Seed `lion3-B`, 732 und
+einem oder zwei Mateo bestätigt auch mit 342 und Pass die Quellenfolge.
+Der Verkauf bewegt die Karten nacheinander innerhalb einer Antwort.
+K und Wartung wurden von B nur im Code geprüft. Mehrere Aufrufe in
+`applyAction` können wegen zwischenzeitlicher Erträge, Abgänge und
+automatischem Zugende nötig sein.
+
+**Urteil B.** Aufteilung beibehalten, vier lokale Bindungen nachschärfen.
+Die Stapeltiefe erklärt die Fehler in beschädigten Kopien nicht.
 
 ## Startprompt für einen neuen Chat
 
