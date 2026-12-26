@@ -16,6 +16,7 @@ awk -v path="$nodefile" '$2==path' SHASUMS256.txt > node.check
 test "$(wc -l < node.check)" -eq 1
 sha256sum -c node.check
 cat node.check
+if [[ "$MODE" = tar ]]; then exit 0; fi
 python3 "$GITHUB_WORKSPACE/scripts/linux/build-deb.py" --release "$PWD"/input/*.tar.gz --release-sha256 e52158e692e438060626db77ca41e152f2f60ce824e0169f54480ec967ac0e3f --node "$PWD/$nodefile" --node-sha256 "$(cut -d' ' -f1 node.check)" --output "$PWD/built"
 sha256sum built/*.deb
 dpkg-deb -f built/*.deb Version
