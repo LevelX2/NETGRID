@@ -2,6 +2,10 @@
 
 **Planfassung 1 vom 26.12.2026 · LION-19 bis LION-22 unabhängig abgenommen**
 
+Die Untersuchung ist [lokal integriert](#lokale-übernahme).
+Der [Korrekturplan](project-lion-3-korrekturen.md) führt die offenen
+Befunde ab LION-23 weiter.
+
 ## Entscheidungsfrage
 
 Kann die Engine eine neue, mehrfach unterbrochene Kartenwirkung korrekt
@@ -661,6 +665,28 @@ dabei die ersten 49 auf 51. Keine Änderung des Produktcodes.
 **Ergebnis.** LION-19 bis LION-22 sind abgeschlossen. Die Entscheidung
 gilt für die nachgewiesenen Abläufe. Der erste empfohlene Folgeauftrag
 ist die Korrektur des Verkaufs. Die Umsetzung liegt außerhalb der Untersuchung.
+
+## Lokale Übernahme
+
+Der Merge `b4f616feb7` integriert `5d68c8e949` auf dem lokalen
+`main` mit Chronikstand `f3b1a903ab`. Alle sieben Dateien wurden
+konfliktfrei und unverändert aus dem Untersuchungsbranch übernommen.
+Produktcode blieb unverändert.
+
+Zwölf gezielte Fälle in `stack-persistence.test.ts` und
+`marker-players.test.ts` bestanden. Geprüft wurden die vier neuen
+LION-21-Fälle, verdeckte Zwillinge bei Wiederverbindung und Ziehung,
+nummerierte Angebote, Kosten, Markerwahl und Undo nach Verteilung.
+Das Messprogramm bestätigte alle neun Endhashes und alle vier
+Replay-Hashes der Detektei. Die letzte Antwort in D2 lieferte drei
+verschiedene interne Effektkennungen und die öffentlichen Belege
+0, 1 und 2 für Fleisch, Hirn und Fleisch. Der Endhash blieb
+`fnv1a:80c932cf`. Beide fehlerhaften Chiba-Verkäufe und die
+Zugendkontrollen ließen sich auf dem Integrationsstand wiederholen.
+
+Die [Korrekturplanung](project-lion-3-korrekturen.md) beginnt mit
+diesem Spielfehler. Der folgende Startprompt gehört zur abgeschlossenen
+Untersuchung.
 
 ## Startprompt für einen neuen Chat
 
