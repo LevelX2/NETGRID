@@ -6,10 +6,7 @@ import {
   createGameAfterSetup,
   getLegalActions,
   hashState,
-  quoteCorpPunishRoute,
-  quoteRandomizedIceInstallSelection,
-  quoteRandomizedTraceBidSelection,
-  quoteRandomizedTurnPlanSelection,
+  playerRuleQueries,
 } from "@netgrid/engine";
 import {
   exchangeReferences,
@@ -55,15 +52,7 @@ function inputFor(state: GameState, side: Side) {
 }
 
 function decide(state: GameState, input: ReturnType<typeof inputFor>) {
-  return chooseAiAction(input, {
-    quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
-    quoteRandomizedIceInstallSelection: (request) =>
-      quoteRandomizedIceInstallSelection(state, request),
-    quoteRandomizedTurnPlanSelection: (request) =>
-      quoteRandomizedTurnPlanSelection(state, request),
-    quoteRandomizedTraceBidSelection: (request) =>
-      quoteRandomizedTraceBidSelection(state, request),
-  });
+  return chooseAiAction(input, playerRuleQueries(state, input.side));
 }
 
 function advance(
@@ -119,7 +108,7 @@ describe("AI input and hidden state", () => {
           expect(seen.variationKey, context).not.toBe(input.variationKey);
         const comparable = { ...seen, variationKey: input.variationKey };
         expect(comparable, context).toEqual(input);
-        return { context, decision: decide(state, comparable) };
+        return { context, decision: decide(variant.state, comparable) };
       });
       restoreAiRuntimeCheckpoint(input, deckId, memory, {
         preserveLiveCommitment: true,

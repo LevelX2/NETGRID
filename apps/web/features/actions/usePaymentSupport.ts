@@ -71,7 +71,7 @@ export function usePaymentSupport({
     card: VisibleCard,
     ability: VisibleRunnerPaymentSupportAbility,
   ) => {
-    if (!payload || !activeView || activeView.side !== "runner") return;
+    if (!payload || !activeView || activeView.side !== "runner" || session?.mode === "ai_vs_ai") return;
     if (
       hiddenResourcePaymentPreselectionEquals(
         paymentSupportPreselection,
@@ -99,6 +99,7 @@ export function usePaymentSupport({
     if (!paymentSupportPreselection) return;
     if (
       !session ||
+      session.mode === "ai_vs_ai" ||
       !payload ||
       !isCurrentPlay(session, payload) ||
       session.side !== "runner"
@@ -158,6 +159,7 @@ export function usePaymentSupport({
     if (!paymentSupportContinuation) return;
     if (
       !session ||
+      session.mode === "ai_vs_ai" ||
       !payload ||
       session.side !== "runner" ||
       !isCurrentPlay(session, payload) ||

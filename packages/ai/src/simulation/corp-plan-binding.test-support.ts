@@ -161,7 +161,7 @@ export function openingLine(
       draw || forced || attack
         ? undefined
         : chooseAiAction(input, {
-            ...simulationEngineRuntimeOptions(state),
+            ...simulationEngineRuntimeOptions(state, side),
             ...(main ? { corpAgendaProbe: probe } : {}),
           });
     const action = input.legalActions.find((a) =>

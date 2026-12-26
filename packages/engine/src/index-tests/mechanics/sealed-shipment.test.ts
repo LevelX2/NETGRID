@@ -122,7 +122,11 @@ describe("Sealed Shipment", () => {
     const shield = installRunnerProgramForTest(state, 240);
     const initial = structuredClone(state);
     let final = applyChoice(access(state), "corp", "pay");
-    expect(final.pendingAccessEffectDamageContinuation).toBeDefined();
+    expect(final.executionStack?.at(-1)).toMatchObject({
+      kind: "access_damage",
+      step: "finish_damage",
+      paidCredits: 2,
+    });
     expect(
       final.imminentEvent?.payload.eventModificationCauseDefinitionId,
     ).toBe(CARD);
@@ -141,7 +145,7 @@ describe("Sealed Shipment", () => {
     while (final.pendingChoice) final = applyChoice(final, "runner", "pass");
     expect(final.runner.grip).toHaveLength(initial.runner.grip.length - 1);
     expect(final.runner.rig.programs).toContain(shield);
-    expect(final.pendingAccessEffectDamageContinuation).toBeUndefined();
+    expect(final.executionStack).toBeUndefined();
     expect(
       getLegalActions(final, "runner").some(
         (action) => action.type === "trash_accessed_card",

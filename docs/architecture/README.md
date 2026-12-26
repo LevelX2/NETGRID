@@ -6,9 +6,9 @@ Stand: 2026-12-26
 
 ## Project Lion
 
-[Project Lion](engine/project-lion.md) beschreibt die Trennung von
-Regelausführung, Anzeige und Spielereingabe für Mensch und KI sowie die
-anschließende Einführung des Ausführungsstapels innerhalb der Rules Engine.
+Die [Abnahme von Project Lion](engine/project-lion.md#lion-11--gesamtprojekt-abnehmen)
+verbindet den [Spielervertrag](engine/player-contract.md) für Mensch und KI
+mit der Prüfung des [Ausführungsstapels](engine/execution-stack.md) in der Engine.
 
 ## Spielchronik
 

@@ -20,6 +20,13 @@ export function validateChoiceAction(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): string | undefined {
+  if (
+    legalAction.type !== "resolve_choice" &&
+    playerAction.selectedChoices !== undefined
+  )
+    return choice
+      ? "Solange eine Choice offen ist, sind keine anderen Aktionen legal."
+      : "Für diese Aktion ist keine Auswahl vorgesehen.";
   const amounts = playerAction.selectedChoices?.selectedOptionAmounts;
   if (
     amounts !== undefined &&
@@ -144,16 +151,28 @@ function selectedChoiceIdsValue(
 function hasMalformedSelectedChoiceIds(
   selectedChoices: PlayerAction["selectedChoices"],
 ): boolean {
-  const values = [
-    selectedChoices?.selectedOptionIds,
-    selectedChoices?.optionIds,
-    selectedChoices?.options,
-    selectedChoices?.selectedOptions,
-  ];
-  return values.some(
-    (value) =>
-      value !== undefined &&
-      (!Array.isArray(value) ||
-        value.some((selected) => typeof selected !== "string")),
-  );
+  if (
+    !selectedChoices ||
+    typeof selectedChoices !== "object" ||
+    Array.isArray(selectedChoices)
+  )
+    return true;
+  // Only one list may bind the answer. A second alias or a free-form
+  // attribute would put unconfirmed data into the actor's receipt.
+  let found = false;
+  for (const [key, ids] of Object.entries(selectedChoices)) {
+    if (key === "choiceId" || key === "selectedOptionAmounts") continue;
+    if (
+      found ||
+      (key !== "selectedOptionIds" &&
+        key !== "optionIds" &&
+        key !== "options" &&
+        key !== "selectedOptions") ||
+      !Array.isArray(ids) ||
+      ids.some((id) => typeof id !== "string")
+    )
+      return true;
+    found = true;
+  }
+  return false;
 }

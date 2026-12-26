@@ -85,7 +85,9 @@ describe("All-Night Pharmacy", () => {
         "runner",
         (a) => a.source === f.sources[0] && a.type === "activated_card_ability",
       );
-      const drawn = before.runner.stack.filter((id) => !state.runner.stack.includes(id));
+      const drawn = before.runner.stack.filter(
+        (id) => !state.runner.stack.includes(id),
+      );
       expect(drawn).toHaveLength(3);
       expect(state.runner.grip).toEqual([...before.runner.grip, ...drawn]);
       expect(state.runner.credits).toBe(before.runner.credits - 1);
@@ -279,9 +281,14 @@ describe("All-Night Pharmacy", () => {
     },
   );
 
-  it.each([false, true])(
-    "resumes TRAP after its damage reward before adding its tag (prevention %s)",
-    (box) => {
+  it.each([
+    { box: true, reward: "draw" },
+    { box: false, reward: "draw" },
+    { box: true, reward: "decline" },
+    { box: false, reward: "decline" },
+  ])(
+    "resumes TRAP after $reward before adding its tag (prevention $box)",
+    ({ box, reward }) => {
       const f = firstDamageRewardFixture(1, { box });
       const ambushId = putCorpRootInRemote(f.state, 557);
       const initial = structuredClone(f.state);
@@ -298,17 +305,40 @@ describe("All-Night Pharmacy", () => {
       );
       state = passRootRezWindowBeforeAccessIfOpen(state);
       state = apply(state, "runner", (a) => a.type === "access_card");
+      const credits = state.corp.credits;
       state = applyChoice(state, "corp", "pay");
-      if (box) state = applyChoice(state, "runner", "pass");
+      const caller = {
+        kind: "access_damage",
+        sourceCardId: ambushId,
+        sourceDefinitionId: 557,
+        runId: state.run!.runId,
+        accessZone: "installed",
+        damageStepIndex: 0,
+        nextStepIndex: 1,
+        paidCredits: 4,
+      };
+      if (box) {
+        expect(state.executionStack).toMatchObject([
+          { ...caller, step: "finish_damage" },
+        ]);
+        expect(validateGameState(state).errors).toEqual([]);
+        state = applyChoice(state, "runner", "pass");
+      }
       expect(state.pendingChoice?.source).toBe(source);
       expect(state.runner.tags).toBe(0);
-      expect(state.pendingAccessEffectDamageContinuation?.damageResolved).toBe(
-        true,
-      );
-      state = applyChoice(state, "runner", "draw");
+      expect(state.executionStack).toMatchObject([
+        { ...caller, step: "continue_effects" },
+      ]);
+      expect(validateGameState(state).errors).toEqual([]);
+      const waiting = structuredClone(state);
+      state = applyChoice(state, "runner", reward);
       expect(state.runner.tags).toBe(1);
-      expect(state.runner.grip).toHaveLength(initial.runner.grip.length - 2);
-      expect(state.pendingAccessEffectDamageContinuation).toBeUndefined();
+      expect(state.runner.grip).toHaveLength(
+        initial.runner.grip.length - (reward === "draw" ? 2 : 3),
+      );
+      expect(state.corp.credits).toBe(credits - 4);
+      expect(state.executionStack).toBeUndefined();
+      replay(waiting, state);
       expect(state.pendingChoice).toBeUndefined();
       replay(initial, state);
     },
@@ -332,7 +362,10 @@ describe("All-Night Pharmacy", () => {
       if (box) state = applyChoice(state, "runner", "pass");
       expect(state.pendingChoice?.source).toBe(source);
       expect(state.runner.credits).toBe(0);
-      expect(state.pendingOnPlayDamageContinuation).toBeDefined();
+      expect(state.executionStack?.at(-1)).toMatchObject({
+        kind: "on_play_damage",
+        step: "continue_effects",
+      });
       const checkpoint = structuredClone(state);
       state = applyChoice(state, "runner", "draw");
       expect(state.pendingChoice?.source).toContain("runner_draw.draw_tax:");
@@ -350,7 +383,7 @@ describe("All-Night Pharmacy", () => {
       expect(state.runner.tags).toBe(1);
       expect(state.runner.grip).toHaveLength(initial.runner.grip.length - 2);
       expect(state.runner.clicks).toBe(initial.runner.clicks - 1);
-      expect(state.pendingOnPlayDamageContinuation).toBeUndefined();
+      expect(state.executionStack).toBeUndefined();
       expect(state.pendingFirstDamageRewards).toBeUndefined();
       expect(state.pendingChoice).toBeUndefined();
       const effects = state.eventLog

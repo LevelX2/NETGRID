@@ -4,10 +4,11 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
+  validateGameState,
 } from "../../index";
 import { selectedOnPlayBinding } from "../../ability-engine/on-play-ability-selection";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
-import { fixture, modes, play, prevent, assertReplay } from "../../../../../tests/maintenance-window/field-operations-budget/fixture";
+import { fixture, modes, play, prevent, assertReplay, choose } from "../../../../../tests/maintenance-window/field-operations-budget/fixture";
 
 describe("Field Operations Budget", () => {
   it.each([0, 1, 3])(
@@ -135,6 +136,31 @@ describe("Field Operations Budget", () => {
     },
   );
 
+  it.each(["pass", "use"] as const)("returns to the private post-damage reaction (%s)", (decision) => {
+    const before = fixture({ tags: 1, prevention: true, grip: 5, copies: 3 });
+    const id = "field_rumble";
+    before.runner.rig.resources.push(id);
+    before.cardInstances[id] = {
+      instanceId: id, definitionId: 199, owner: "runner", controller: "runner",
+      zone: { side:"runner", zone: "rig" },
+      faceup: false, rezzed: false, advancementCounters: 0, strengthModifier: 0,
+    };
+    const pending = play(before, "damage");
+    const reacted = choose(pending, "pass");
+    expect(reacted.pendingChoice?.source).toContain("hidden_resource.post_meat_damage");
+    expect(getPlayerView(reacted,"corp").pendingChoice).toBeUndefined();
+    expect(JSON.stringify(getPlayerView(reacted,"corp"))).not.toContain(id);
+    const end = choose(reacted, decision === "pass" ? "pass" : "post_meat_damage_" + id);
+    expect(reacted.executionStack).toBeUndefined();
+    expect(validateGameState(reacted)).toMatchObject({ok:true});
+    expect(end.runner.grip).toHaveLength(2);
+    expect(end.corp.hq).toHaveLength(decision === "pass" ? 2 : 0);
+    expect(end.pendingChoice).toBeUndefined();
+    const sequence=end.eventLog.slice(before.eventLog.length).flatMap(e=>e.publicPayload.resolvedEffects??[]);
+    expect(sequence.filter(e=>e.kind==="damage" && e.sourceDefinitionId===727)).toHaveLength(1);
+    assertReplay(before, end);
+  });
+
   it("rejects replacing the paid damage mode during its prevention continuation", () => {
     const before = fixture({ tags: 1, prevention: true });
     const income = modes(before).find(
@@ -142,8 +168,9 @@ describe("Field Operations Budget", () => {
         action.payload?.cardImplementationEffectKind === "gain_credits",
     )!;
     const pending = play(before, "damage");
-    pending.pendingOnPlayDamageContinuation!.originAction =
-      structuredClone(income);
+    const caller = pending.executionStack?.at(-1);
+    if (caller?.kind !== "on_play_damage") throw Error("missing_damage");
+    caller.originAction = structuredClone(income);
     const action = getLegalActions(pending, "runner").find(
       (entry) => entry.type === "resolve_choice",
     )!;

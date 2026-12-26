@@ -121,7 +121,7 @@ import {
   applyPrintedTraceCreditLoss,
 } from "../run/encounter-printed-effects";
 import {
-  resumeAccessEffectAfterDamagePrevention,
+  resumeAccessEffectAfterDamage,
   resumeAccessEffectAfterTagPrevention,
 } from "../access/access-effect-handlers";
 import {
@@ -1772,9 +1772,10 @@ export function createPendingChoiceRuntimeHosts(
           deps.applyRunnerTraceCounterRunStartEffects,
       },
       access: {
-        resumeAccessEffectAfterDamagePrevention: (state, legalAction) =>
-          resumeAccessEffectAfterDamagePrevention(
+        resumeAccessEffectAfterDamage: (state, legalAction, frame) =>
+          resumeAccessEffectAfterDamage(
             deps.accessEffectHandlerHost(state, legalAction),
+            frame,
           ),
         resolveAccessProgramInstallMemoryChoice: (
           state,
@@ -1900,11 +1901,12 @@ export function createPendingChoiceRuntimeHosts(
             action,
             deps.selectedChoiceIds(playerAction.selectedChoices),
           ),
-        resumeOnPlayAfterDamage: (state, legalAction) =>
+        resumeOnPlayAfterDamage: (state, legalAction, caller) =>
           resumeOnPlayCardImplementationAfterDamage(
             deps.cardImplementationRuntimeDeps,
             state,
             legalAction,
+            caller,
           ),
         resumePreventableTrashCostContinuation,
         resolveCardImplementationAccessPaymentChoice,

@@ -731,6 +731,13 @@ Formatters werden dabei nicht automatisch übernommen. Der produktive Pfad
 bindet deshalb `chronicle-detail-presentation.ts` für strukturierte
 Ereignisdetails, Zusatzinformationen und Effektergebnisse ein.
 
+Bei Schlaghund gehören Wurf, Tags und das aktuelle Ergebnis in den
+sichtbaren Titel. Eine offene Schadensentscheidung meldet noch keine
+endgültige Schadenshöhe. Ein späteres Trashing erhält seinen eigenen
+Beleg. Der [Rendertest](../../../apps/web/app/chronicle-schlaghund-render.test.tsx)
+prüft Kurzansicht und Regelansicht für beide Seiten in DE, EN und FR anhand
+der Live-Ereignisse und der öffentlichen Replay-Projektion.
+
 Die Spielchronik setzt `omitTurnActorPrefix`: Der Formatter lässt das führende
 Akteurspräfix nur weg, wenn die handelnde Seite mit der gespeicherten Zugseite
 übereinstimmt. Aktionen der anderen Seite bleiben auch innerhalb einer

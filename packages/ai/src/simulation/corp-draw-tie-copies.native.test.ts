@@ -72,7 +72,7 @@ function inspect(state: GameState) {
   });
   const probe: CorpAgendaProbe = { strategy: {} };
   chooseAiAction(input, {
-    ...simulationEngineRuntimeOptions(state),
+    ...simulationEngineRuntimeOptions(state, "corp"),
     corpAgendaProbe: probe,
   });
   expect(hashState(state)).toBe(before);

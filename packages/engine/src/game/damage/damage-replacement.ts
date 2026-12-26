@@ -1,3 +1,4 @@
+import { openRemainingDamageWindows } from "./after-replacement";
 import { recordRunnerOwnDepartureDamageReceipt } from "./runner-own-departure-damage-receipts";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import {
@@ -15,6 +16,7 @@ import type {
   ReplacementWindow,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
+import { holdsEmptyWindows } from "../window-hold";
 import { recordRunnerReceivedTags } from "./tag-receipt";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { maxHandSize } from "../../ability-engine/effective-values";
@@ -36,7 +38,6 @@ import {
   damageTypePayload,
 } from "./damage-runtime-context";
 import {
-  openPdcaDamageReplacementChoice,
   resolveDamageImminentEvent,
   setDamagePayload,
 } from "./damage-event-resolution";
@@ -85,18 +86,33 @@ export function openReplacementWindow(
   legalAction: LegalAction,
 ): boolean {
   if (
-    event.eventType === "damage" &&
-    typeof event.payload.ignoredRunDamage === "number"
+    event.eventType !== "damage" ||
+    typeof event.payload.ignoredRunDamage === "number" ||
+    event.payload.cannotBePrevented === true ||
+    runnerDamageDeferralSource(state, event)
   )
     return false;
-  const candidates = collectReplacementCandidates(state, event).sort(
+  const amount = numberPayload(event, "amount");
+  if (amount <= 0) return false;
+  // The public trigger determines both eligibility and a protected pass.
+  // Whether a particular card is in the grip is private to the Runner.
+  const trigger = {
+    corpTurnMeat:
+      event.affectedSide === "runner" &&
+      damageTypePayload(event) === "meat" &&
+      isCorpTurnDamageWindow(state),
+    lethal: event.affectedSide === "runner" && amount > state.runner.grip.length,
+  };
+  const candidates = collectReplacementCandidates(state, trigger).sort(
     compareReplacementCandidate,
   );
-  if (candidates.length === 0) return false;
+  const protectedPass =
+    (trigger.corpTurnMeat || trigger.lethal) &&
+    state.runner.grip.length > 0 &&
+    holdsEmptyWindows(state, "runner");
+  if (candidates.length === 0 && !protectedPass) return false;
   if (hasReplacementConflict(candidates))
     throw new Error("Replacement-Konflikt blockiert.");
-  const candidate = candidates[0];
-  if (!candidate) return false;
   const windowId = state.stateVersion + 1;
   const window: ReplacementWindow = {
     windowId,
@@ -105,7 +121,7 @@ export function openReplacementWindow(
     candidates,
     consumedCandidateIds: [],
     createdAtStateVersion: windowId,
-    optional: candidate.optional,
+    optional: candidates.length === 0 || candidates[0]!.optional,
   };
   state.imminentEvent = { ...event, modificationWindowId: windowId };
   state.replacementWindow = window;
@@ -116,43 +132,30 @@ export function openReplacementWindow(
   );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    ...(event.eventType === "damage" && event.source.definitionId !== undefined
+    ...(event.source.definitionId !== undefined
       ? {
           damagePreventionCauseDefinitionId: event.source.definitionId,
           damagePreventionType: damageTypePayload(event),
-          damagePreventionAmount: numberPayload(event, "amount"),
+          damagePreventionAmount: amount,
         }
       : {}),
     replacementWindowOpened: true,
     replacementWindowId: window.windowId,
     originalEventId: event.eventId,
     originalEventType: event.eventType,
-    ...(event.eventType === "damage"
-      ? { damageType: damageTypePayload(event) }
-      : {}),
-    replacementCandidateCount: window.candidates.length,
+    damageType: damageTypePayload(event),
     affectedSide: event.affectedSide ?? "",
     redactedKind: "replacement",
   };
   return true;
 }
 
-export function collectReplacementCandidates(
+function collectReplacementCandidates(
   state: GameState,
-  event: ImminentEvent,
+  trigger: { corpTurnMeat: boolean; lethal: boolean },
 ): ReplacementCandidate[] {
-  if (event.eventType !== "damage") return [];
-  if (event.payload.cannotBePrevented === true) return [];
-  if (runnerDamageDeferralSource(state, event)) return [];
   const candidates: ReplacementCandidate[] = [];
-  const damageAmount = numberPayload(event, "amount");
-  const damageType = damageTypePayload(event);
-  if (
-    event.affectedSide === "runner" &&
-    damageAmount > 0 &&
-    damageType === "meat" &&
-    isCorpTurnDamageWindow(state)
-  ) {
+  if (trigger.corpTurnMeat) {
     const identityDonorIds = state.runner.grip.filter((cardId) => {
       const definition = definitionFor(state, cardId);
       return flatlineReplacementSourcesForDefinition(definition).some(
@@ -184,10 +187,7 @@ export function collectReplacementCandidates(
       });
     }
   }
-  if (
-    event.affectedSide === "runner" &&
-    damageAmount > state.runner.grip.length
-  ) {
+  if (trigger.lethal) {
     const gripFlatlineReplacementIds = state.runner.grip.filter((cardId) => {
       const definition = definitionFor(state, cardId);
       return flatlineReplacementSourcesForDefinition(definition).some(
@@ -246,8 +246,7 @@ export function collectReplacementCandidates(
     }
   }
   const harness = state.eventModificationHarness?.damageReplacement;
-  const amount = numberPayload(event, "amount");
-  if (!harness || amount <= 0) return candidates;
+  if (!harness) return candidates;
   const base: ReplacementCandidate = {
     candidateId: `v121_damage_replace_${sanitizeId(String(harness.sourceLabel ?? "test_harness"))}_${harness.tagAmount}`,
     controller: harness.side,
@@ -288,11 +287,10 @@ export function replacementChoice(
   window: ReplacementWindow,
   stateVersion: number,
 ): ChoiceRequest {
-  const candidate = mustArrayValue(
-    window.candidates,
-    0,
-    "Replacement-Kandidat fehlt.",
-  );
+  const choiceOwner =
+    window.candidates.length === 0 && holdsEmptyWindows(state, "runner")
+      ? ({ controller: "runner", visibility: "hidden_info_barrier" } as const)
+      : mustArrayValue(window.candidates, 0, "Replacement-Kandidat fehlt.");
   for (const availableCandidate of window.candidates) {
     if (
       availableCandidate.sourceRef.kind === "card" &&
@@ -303,7 +301,7 @@ export function replacementChoice(
   }
   return {
     choiceId: `v121_choice_${window.windowId}`,
-    side: candidate.controller,
+    side: choiceOwner.controller,
     source: "v121.replacement.damage",
     prompt: "Damage Replacement",
     presentationKey: "damage_replacement",
@@ -339,7 +337,7 @@ export function replacementChoice(
     minSelections: 1,
     maxSelections: 1,
     stateVersion,
-    visibility: candidate.visibility,
+    visibility: choiceOwner.visibility,
   };
 }
 
@@ -378,11 +376,15 @@ export function resolveReplacementChoice(
     legalAction.payload = {
       ...basePayload,
       replacementDecision: "pass",
-      replacementOutcome: "original_resolved",
       originalAmount: numberPayload(event, "amount"),
     };
     clearReplacementState(state);
-    if (openPdcaDamageReplacementChoice(state, event, legalAction)) return;
+    const suspended = openRemainingDamageWindows(state, event, legalAction);
+    legalAction.payload = {
+      ...legalAction.payload,
+      replacementOutcome: suspended ? "original_pending" : "original_resolved",
+    };
+    if (suspended) return;
     const summary = resolveDamageImminentEvent(state, event);
     setDamagePayload(legalAction, summary);
     return;

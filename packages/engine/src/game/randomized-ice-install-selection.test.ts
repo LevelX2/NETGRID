@@ -13,6 +13,7 @@ import {
   candidateFingerprint,
   createGame,
   getLegalActions,
+  playerRuleQueries,
   quoteRandomizedIceInstallSelection,
   replayGameEvents,
 } from "../index";
@@ -27,10 +28,23 @@ describe("Engine-randomized ICE install near ties", () => {
       state,
       requestFor(state, candidates),
     );
+    expect(
+      playerRuleQueries(state, "runner").quoteRandomizedIceInstallSelection(
+        requestFor(state, candidates),
+      ),
+    ).toMatchObject({ ok: false, error: { code: "ERR_WRONG_SIDE" } });
 
     expect(quoted.ok).toBe(true);
     expect(state).toEqual(snapshot);
     if (!quoted.ok) return;
+    const twin = structuredClone(state);
+    twin.runner.stack.reverse();
+    expect(twin.runner.stack).not.toEqual(state.runner.stack);
+    expect(
+      playerRuleQueries(twin, "corp").quoteRandomizedIceInstallSelection(
+        requestFor(state, candidates),
+      ),
+    ).toStrictEqual(quoted);
     expect(quoted.quote.candidates).toEqual(
       [...quoted.quote.candidates].sort((left, right) =>
         left.actionId.localeCompare(right.actionId),
