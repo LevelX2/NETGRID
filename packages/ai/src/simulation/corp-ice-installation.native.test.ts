@@ -7,7 +7,7 @@ import {
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
 import { explainIceInstallation } from "./corp-ice-installation";
-import { explainIncome } from "./corp-economy-routes";
+import { explainIncome, explainIncomeChecks } from "./corp-economy-routes";
 import { explainIceRoutes } from "./corp-ice-routes";
 
 function ivory(maestro: boolean) {
@@ -154,6 +154,33 @@ it.each([false, true])(
     const batch = ivory(maestro);
     checkDraw(batch);
     const windows = explainCorpDecisions(batch);
+    const opening = structuredClone(batch.windows.find((w) => w.index === 3)!);
+    const step = opening.domain!.resources.steps.find(
+      (s) => s.type === "play_operation" && s.conversion,
+    )!;
+    const receipt = batch.study.agendaWindows.find((w) => w.actionIndex === 3)!;
+    const checks = opening.domain!.resources;
+    checks.refusals.push({
+      action: step.actionId,
+      kind: "play_operation",
+      source: step.source,
+      version: receipt.stateVersion,
+      reason: "low_yield",
+    });
+    // The operation has an actual offer. A rejected standalone route is inconsistent.
+    expect(() => explainIncomeChecks(opening, receipt)).toThrow(
+      "conversion_binding",
+    );
+    checks.refusals.pop();
+    checks.payment = {
+      free: 0,
+      restricted: 3,
+      due: 1,
+      version: receipt.stateVersion,
+    };
+    expect(() => explainIncomeChecks(opening, receipt)).toThrow(
+      "payment_balance",
+    );
     const stage = maestro ? 50 : 56;
     const observed = batch.windows.find((w) => w.index === stage)!;
     const verified = batch.study.agendaWindows.find(

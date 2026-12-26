@@ -18,7 +18,12 @@ export type CampaignCheck = {
   credits: number;
   actionCost: number;
   installation?: ReturnType<typeof readEconomyInstallationPrice>;
-  setup?: { credits: number; clicks: number; remainingGeneral: number; centralReserve: number };
+  setup?: {
+    credits: number;
+    clicks: number;
+    remainingGeneral: number;
+    centralReserve: number;
+  };
   shortfall?: CentralRezShortfall;
   payback?: CorpEconomyAssetPaybackRisk;
   siteGaps?: { project: string; required: number | null; available: number }[];
@@ -40,4 +45,24 @@ export type CampaignCheck = {
     | "campaign_grouped"
     | "campaign_score_reserve"
     | "campaign_admitted";
+};
+
+// Only the first failed condition for a standalone conversion. Funding a
+// different plan through the same command remains a separate decision.
+export type IncomeRefusal = {
+  action: string;
+  source: string;
+  version: number;
+  kind: "play_operation" | "activated_card_ability";
+  reason:
+    | "source"
+    | "action"
+    | "payout"
+    | "draw_horizon"
+    | "terms"
+    | "low_yield"
+    | "capacity"
+    | "demand_met"
+    | "grouped"
+    | "bank_retained";
 };

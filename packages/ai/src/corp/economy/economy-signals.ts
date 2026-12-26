@@ -10,7 +10,7 @@ import {
   readEconomyInstallationPrice,
 } from "./economy-installation-facts";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
-import type { CampaignCheck } from "./campaign-review";
+import type { CampaignCheck, IncomeRefusal } from "./campaign-review";
 import { readCampaignIncome } from "./campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
@@ -1139,9 +1139,30 @@ function corpCounterCashoutProfile(
   return { creditsPerCounter: creditEffects[0]!.amount as number };
 }
 
+function refusedConversion(
+  checks: IncomeRefusal[] | undefined,
+  candidate: ActionSemanticCandidate,
+  kind: IncomeRefusal["kind"],
+  reason: IncomeRefusal["reason"],
+): never[] {
+  if (checks && candidate.actionType === kind && candidate.sourceCardInstanceId &&
+      candidate.semanticActionType === "economy.gain_credit") {
+    if (candidate.stateVersion === undefined) throw Error("corp_offers:missing_conversion_version");
+    checks.push({
+      action: candidate.actionId,
+      source: candidate.sourceCardInstanceId,
+      version: candidate.stateVersion,
+      kind,
+      reason,
+    });
+  }
+  return [];
+}
+
 export function corpImmediateOperationEconomyConversions(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
+  checks?: IncomeRefusal[],
 ): CorpEconomyImmediateOperationSignal[] {
   const legalActionsById = new Map(
     input.legalActions.map((action) => [action.actionId, action]),
@@ -1163,20 +1184,28 @@ export function corpImmediateOperationEconomyConversions(
       visibleKnownCardType(input, sourceCard) !== "operation" ||
       action?.type !== "play_operation" ||
       candidate.sourceKind !== "card" ||
-      candidate.semanticActionType !== "economy.gain_credit" ||
+      candidate.semanticActionType !== "economy.gain_credit"
+    ) return refusedConversion(checks, candidate, "play_operation", "source");
+    if (
       candidate.costProfile.costKnownStatus !== "known" ||
       candidate.costProfile.additionalCosts.length > 0 ||
       candidate.targetContext?.selectedTargets.length ||
       candidate.projectionIssues.length > 0 ||
-      candidate.hardGates.some((gate) => gate.status === "block") ||
+      candidate.hardGates.some((gate) => gate.status === "block")
+    ) return refusedConversion(checks, candidate, "play_operation", "action");
+    if (
       projection?.kind !== "immediate_liquid" ||
       projection.timing !== "immediate" ||
       projection.creditRestriction !== "general" ||
       projection.payoutMode !== "fixed" ||
       projection.reliability !== "guaranteed" ||
       projection.source !== "legal_action_payload" ||
-      projection.confidence !== "high" ||
-      !corpCandidatePreservesVoluntaryDrawHorizon(input, candidate) ||
+      projection.confidence !== "high"
+    ) return refusedConversion(checks, candidate, "play_operation", "payout");
+    if (
+      !corpCandidatePreservesVoluntaryDrawHorizon(input, candidate)
+    ) return refusedConversion(checks, candidate, "play_operation", "draw_horizon");
+    if (
       projection.cardsConsumed !== origin?.handConsumption ||
       !Number.isSafeInteger(projection.clickCost) ||
       projection.clickCost !== candidate.costProfile.clickCost ||
@@ -1187,27 +1216,31 @@ export function corpImmediateOperationEconomyConversions(
       typeof grossLiquidCreditGain !== "number" ||
       !Number.isSafeInteger(grossLiquidCreditGain) ||
       typeof netLiquidCreditGain !== "number" ||
-      !Number.isSafeInteger(netLiquidCreditGain) ||
-      netLiquidCreditGain < 2 ||
+      !Number.isSafeInteger(netLiquidCreditGain)
+    ) return refusedConversion(checks, candidate, "play_operation", "terms");
+    if (
+      netLiquidCreditGain < 2
+    ) return refusedConversion(checks, candidate, "play_operation", "low_yield");
+    if (
       grossLiquidCreditGain - projection.creditCost !== netLiquidCreditGain ||
       !Number.isSafeInteger(projection.cardsDrawn) ||
       projection.cardsDrawn < 0 ||
       projection.cardsDrawn > input.playerView.own.stackOrRdCount ||
       !Number.isSafeInteger(projection.netHandDelta) ||
       projection.netHandDelta !==
-        projection.cardsDrawn - projection.cardsConsumed ||
+        projection.cardsDrawn - projection.cardsConsumed
+    ) return refusedConversion(checks, candidate, "play_operation", "terms");
+    if (
       input.playerView.own.credits < projection.creditCost ||
       input.playerView.own.clicks < projection.clickCost
-    ) {
-      return [];
-    }
+    ) return refusedConversion(checks, candidate, "play_operation", "capacity");
     if (
       projection.cardsDrawn === 0 &&
       projection.netHandDelta >= 0 &&
       corpVisibleLiquidityDemandTarget(input) > 0 &&
       input.playerView.own.credits >= corpVisibleLiquidityDemandTarget(input)
     ) {
-      return [];
+      return refusedConversion(checks, candidate, "play_operation", "demand_met");
     }
     return [
       {
@@ -1240,13 +1273,33 @@ export function corpImmediateOperationEconomyConversions(
       } satisfies CorpEconomyImmediateOperationSignal,
     ];
   });
-  return uniqueBy(signals, (signal) => signal.needId);
+  return groupedConversions(input, signals, checks, "play_operation");
+}
+
+function groupedConversions<T extends CorpEconomyImmediateOperationSignal | CorpEconomyVisibleCardWithdrawalSignal>(
+  input: AiDecisionInput,
+  signals: T[],
+  checks: IncomeRefusal[] | undefined,
+  kind: IncomeRefusal["kind"],
+) {
+  const kept = uniqueBy(signals, (signal) => signal.needId);
+  if (checks && kept.length !== signals.length) {
+    for (const signal of signals) {
+      if (kept.includes(signal)) continue;
+      checks.push({
+        action: signal.actionIds[0]!, source: signal.sourceInstanceId,
+        version: input.playerView.stateVersion, kind, reason: "grouped",
+      });
+    }
+  }
+  return kept;
 }
 
 export function corpVisibleCardEconomyWithdrawals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   options?: {
+    checks?: IncomeRefusal[];
     slotReleaseActionIds?: ReadonlySet<string>;
     reservedNextTurnClicks?: number;
   },
@@ -1446,21 +1499,27 @@ export function corpVisibleCardEconomyWithdrawals(
       !admittedPayout ||
       (hostedCreditTakeMode === "all" && !exactCurrentAllHostedCreditPayout) ||
       candidate.sourceKind !== "card" ||
-      candidate.semanticActionType !== "economy.gain_credit" ||
+      candidate.semanticActionType !== "economy.gain_credit"
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "source");
+    if (
       candidate.costProfile.costKnownStatus !== "known" ||
       (candidate.costProfile.additionalCosts.length > 0 && !renewablePayout) ||
       candidate.targetContext?.selectedTargets.length ||
       candidate.projectionIssues.some(
         (issue) => issue !== "ability_unresolved",
       ) ||
-      candidate.hardGates.some((gate) => gate.status === "block") ||
+      candidate.hardGates.some((gate) => gate.status === "block")
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "action");
+    if (
       projection?.kind !== "immediate_liquid" ||
       projection.timing !== "immediate" ||
       projection.creditRestriction !== "general" ||
       projection.payoutMode !== expectedPayoutMode ||
       projection.reliability !== "guaranteed" ||
       projection.source !== "legal_action_payload" ||
-      projection.confidence !== "high" ||
+      projection.confidence !== "high"
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "payout");
+    if (
       projection.cardsConsumed !== 0 ||
       projection.cardsDrawn !== 0 ||
       projection.netHandDelta !== 0 ||
@@ -1474,15 +1533,19 @@ export function corpVisibleCardEconomyWithdrawals(
       !Number.isSafeInteger(grossLiquidCreditGain) ||
       grossLiquidCreditGain !== admittedPayout.expectedGrossCreditGain ||
       typeof netLiquidCreditGain !== "number" ||
-      !Number.isSafeInteger(netLiquidCreditGain) ||
+      !Number.isSafeInteger(netLiquidCreditGain)
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "terms");
+    if (
       (netLiquidCreditGain <= projection.clickCost &&
-        !options?.slotReleaseActionIds?.has(candidate.actionId)) ||
-      grossLiquidCreditGain - projection.creditCost !== netLiquidCreditGain ||
+        !options?.slotReleaseActionIds?.has(candidate.actionId))
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "low_yield");
+    if (
+      grossLiquidCreditGain - projection.creditCost !== netLiquidCreditGain
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "terms");
+    if (
       input.playerView.own.credits < projection.creditCost ||
       input.playerView.own.clicks < projection.clickCost
-    ) {
-      return [];
-    }
+    ) return refusedConversion(options?.checks, candidate, "activated_card_ability", "capacity");
     const payoutServer = input.playerView.servers.find((server) =>
       server.root.some((card) => card.instanceId === sourceInstanceId),
     );
@@ -1560,7 +1623,7 @@ export function corpVisibleCardEconomyWithdrawals(
       } satisfies CorpEconomyVisibleCardWithdrawalSignal,
     ];
   });
-  return uniqueBy(signals, (signal) => signal.needId);
+  return groupedConversions(input, signals, options?.checks, "activated_card_ability");
 }
 
 export function corpImmediateOperationThresholdPreparations(

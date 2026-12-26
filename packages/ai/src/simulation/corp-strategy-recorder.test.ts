@@ -1838,6 +1838,8 @@ describe("same ICE for a central and a scoring remote", () => {
         allocation: { version: 1, index: 0, centers: [], scores: [] },
         steps: [],
         campaigns: [],
+        payment: null,
+        refusals: [],
         income: [],
         admittedIncome: [],
         initialCenters: [],

@@ -1,3 +1,6 @@
+import type { CorpStrategyProbe } from "../../plans/corp-strategy-probe";
+import { corpContext } from "../../runtime/plan-first/corp";
+import { candidates as visibleCandidates } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import {
   applyAction,
@@ -213,6 +216,14 @@ it("quotes installation, rez, the sold layer and the actual remaining path witho
       a.source === id &&
       a.payload?.serverId === "r1",
   )!;
+  const strategy: CorpStrategyProbe = {};
+  corpContext(input, visibleCandidates(input), undefined, undefined, strategy, undefined, undefined, true);
+  expect(strategy.resources!.admittedIncome.find(n =>
+    n.actions.includes(install.actionId) && n.kind === "develop_campaign"
+  )?.campaign).toMatchObject({
+    source: id, definition: SYD, projectedCredits: 0, cadence: "ice_sale_preparation",
+    sale: { credits: 4, clicks: 1 },
+  });
   const q = install.corpIceSaleQuote;
   if (!q?.complete) throw Error("missing sale forecast");
   expect(q.choices).toHaveLength(2);

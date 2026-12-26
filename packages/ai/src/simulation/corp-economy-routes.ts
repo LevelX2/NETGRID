@@ -159,10 +159,10 @@ export function explainIncome(w: Frame, applied: CorpAgendaWindow) {
     if (actionId === null) return [];
     const legal = w.observation!.legal.find((a) => a.action === actionId);
     const action = r.steps.find((s) => s.actionId === actionId);
-    const original =
-      offers.trace[proposal]!.stage === "economy_demand"
-        ? r.income
-        : r.admittedIncome;
+    const stage = offers.trace[proposal]!.stage;
+    if (stage !== "economy_route" && stage !== "economy_demand")
+      throw Error("corp_explanation:income_binding");
+    const original = stage === "economy_demand" ? r.income : r.admittedIncome;
     const source = original.find(
       (n) =>
         n.id === project &&
@@ -222,4 +222,114 @@ export function explainIncome(w: Frame, applied: CorpAgendaWindow) {
       },
     ];
   });
+}
+
+/** A failed standalone conversion can still provide funding for another need. */
+export function explainIncomeChecks(w: Frame, applied: CorpAgendaWindow) {
+  const r = w.domain?.resources;
+  if (!r) return { payment: null, refusals: [], conditional: [] };
+  const payment = r.payment;
+  if (
+    payment &&
+    (payment.version !== applied.stateVersion ||
+      payment.free + payment.restricted !== w.features.corpCredits ||
+      payment.due <= 0 ||
+      payment.free < 0 ||
+      payment.restricted < 0)
+  )
+    throw Error("corp_explanation:payment_balance");
+  const seen = new Set<string>();
+  const refusals = r.refusals.map((check) => {
+    const { action, source, kind, version } = check;
+    const legal = w.observation!.legal.find((a) => a.action === action);
+    const step = r.steps.find((s) => s.actionId === action);
+    if (
+      seen.has(action) ||
+      version !== applied.stateVersion ||
+      !legal ||
+      legal.source !== source ||
+      legal.type !== kind ||
+      !step?.conversion ||
+      step.version !== version ||
+      step.type !== kind ||
+      step.source !== source ||
+      r.income.some(
+        (n) =>
+          (n.kind === "convert_immediate_operation" ||
+            n.kind === "convert_visible_card_payout") &&
+          n.actions.includes(action),
+      )
+    )
+      throw Error("corp_explanation:conversion_binding");
+    seen.add(action);
+    return {
+      ...check,
+      cost: step.cost,
+      quote: step.conversion,
+      executedElsewhere:
+        applied.selection === "direct" && applied.actionId === action,
+    };
+  });
+  const offers = w.planOffers!;
+  const conditional = offers.offers.flatMap(
+    ({ purpose, step: offered }, index) => {
+      if (purpose.module !== owner || purpose.milestone !== "develop_campaign")
+        return [];
+      const { actionId: action, project } = offers.bindings[index]!;
+      if (
+        action === null ||
+        r.campaigns.some((c) => c.need === project && c.action === action)
+      )
+        return [];
+      const stage = offers.trace[index]!.stage;
+      if (stage !== "economy_route" && stage !== "economy_demand")
+        throw Error("corp_explanation:campaign_binding");
+      const sources = stage === "economy_demand" ? r.income : r.admittedIncome;
+      const source = sources.find(
+        (n) => n.id === project && n.kind === purpose.milestone,
+      );
+      const campaign = source?.campaign;
+      const step = r.steps.find((s) => s.actionId === action);
+      const legal = w.observation!.legal.find((a) => a.action === action);
+      if (
+        !source ||
+        !campaign ||
+        !source.actions.includes(action) ||
+        !source.phase ||
+        source.phase !== purpose.phase ||
+        !legal ||
+        !step ||
+        !offered ||
+        offered.type !== step.type ||
+        offered.cost?.credits !== step.cost?.credits ||
+        offered.cost?.clicks !== step.cost?.clicks ||
+        step.source !== legal.source ||
+        step.source !== campaign.source ||
+        step.definition !== campaign.definition ||
+        step.version !== applied.stateVersion ||
+        step.type !== legal.type ||
+        step.type !==
+          (
+            {
+              install: "install_card",
+              rez: "rez_card",
+              advance: "advance_card",
+              load: "activated_card_ability",
+            } as const
+          )[source.phase] ||
+        step.fort !== legal.site ||
+        (campaign.cadence === "ice_sale_preparation") !== !!campaign.sale
+      )
+        throw Error("corp_explanation:campaign_binding");
+      return [{ action, phase: source.phase, ...campaign }];
+    },
+  );
+  return {
+    payment: payment && {
+      ...payment,
+      gap: Math.max(0, payment.due - payment.free),
+    },
+    refusals,
+    conditional,
+  };
 }

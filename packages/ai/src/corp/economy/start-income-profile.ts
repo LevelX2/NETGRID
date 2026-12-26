@@ -53,9 +53,11 @@ export function corpStartIncomeProfile(
       return fail(
         "Require the visible exact hosted-credit balance before pricing payout.",
       );
-    return currentStart
-      ? { credits: fortBank.amount!, currentStartPayoutCredits: hosted }
-      : { credits: fortBank.amount! };
+    return {
+      credits: fortBank.amount!,
+      condition: "bank_cleared_on_success" as const,
+      ...(currentStart ? { currentStartPayoutCredits: hosted } : {}),
+    };
   }
   const terms = effects.filter(
     (e) =>
@@ -96,7 +98,14 @@ export function corpStartIncomeProfile(
     return fail(
       "Bind current conditional-income eligibility to its source, fort and stateVersion.",
     );
-  return currentStart
-    ? { credits, currentStartPayoutCredits: q!.baseCreditsDue }
-    : { credits };
+  return {
+    credits,
+    condition: "no_success_last_runner_turn" as const,
+    conditionalCredits: terms.reduce(
+      (n, e) =>
+        n + (e.kind === "conditional_start_of_turn_economy" ? e.amount! : 0),
+      0,
+    ),
+    ...(currentStart ? { currentStartPayoutCredits: q!.baseCreditsDue } : {}),
+  };
 }

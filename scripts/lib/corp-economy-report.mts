@@ -52,15 +52,26 @@ function investmentIncome(c: Check) {
   const terms = c.income,
     q = c.payback;
   const cadence = {
-    finite_pool: "je Entnahme",
-    automatic_start_of_turn: "zu Zugbeginn",
-    repeatable_action_income: "je Nutzung",
+    finite_pool:
+      "je Entnahme nach Aktivierung, frühestens mit der ersten Auszahlungsaktion",
+    automatic_start_of_turn:
+      "zu Zugbeginn, frühestens beim nächsten eigenen Zugbeginn mit aktiver Quelle",
+    repeatable_action_income:
+      "je Nutzung, frühestens mit der nächsten Aktion der aktiven Quelle",
     unsuccessful_run:
-      "bei erfolglosem Run auf dieses Fort (Prognose höchstens einmal je Zug)",
+      "frühestens beim ersten erfolglosen Run auf dieses Fort mit aktiver Quelle (Prognose höchstens einmal je Zug)",
   };
   const payment = [
     terms.payoutCreditsPerExecution + " " + cadence[terms.cadence],
     terms.finitePoolCredits > 0 && "Vorrat " + terms.finitePoolCredits,
+    terms.cadence === "automatic_start_of_turn" &&
+      terms.startCondition === "bank_cleared_on_success" &&
+      "Guthaben entsteht zu Beginn des Runner-Zugs und verfällt bei einem erfolgreichen Run auf dieses Fort",
+    terms.cadence === "automatic_start_of_turn" &&
+      terms.startCondition === "no_success_last_runner_turn" &&
+      "Davon " +
+        terms.conditionalCredits +
+        " nur ohne erfolgreichen Run auf dieses Fort im vorigen Runner-Zug",
     terms.payoutActionCost > 0 &&
       "Klicks je Auszahlung " + terms.payoutActionCost,
   ]
@@ -217,6 +228,100 @@ export function showIncome(
   cell: Label,
   actionName: Label,
 ) {
+  const { payment, refusals, conditional } = w.incomeChecks;
+  if (payment) {
+    lines.push(
+      "",
+      "**Pflichtzahlung am Zugende** · Fällig " +
+        payment.due +
+        " · frei " +
+        payment.free +
+        " · nur für Einbau oder Rez " +
+        payment.restricted +
+        " · Fehlbetrag " +
+        payment.gap +
+        " · Bei Nichtzahlung verliert die Corporation.",
+    );
+  }
+  if (conditional.length) {
+    const trigger = {
+      finite_pool: "erste Entnahme aus dem aktiven Vorrat",
+      automatic_start_of_turn: "nächster eigener Zugbeginn mit aktiver Quelle",
+      repeatable_action_income: "erste Nutzung der aktiven Quelle",
+      unsuccessful_run:
+        "erster erfolgloser Run auf das geschützte Fort bei aktiver Quelle",
+      immediate_on_rez: "sofort beim Rez",
+      renewable_counter_on_rez: "erst beim Abruf der Marke nach Rez",
+      hosted_start_reserve:
+        "nächster zulässiger Abruf der gespeicherten Reserve",
+      hosted_credit_bank_cycle: "erst bei der Entnahme nach dem Aufladen",
+      hosted_credit_bank_investment: "erst bei der Entnahme nach dem Aufladen",
+      counter_cashout_development:
+        "erst beim Einlösen der Marken an der aktiven Quelle",
+      fixed_source_cashout:
+        "erst bei der Aktion zum Verkauf der aktiven Quelle",
+      ice_sale_preparation: "erst bei einem zulässigen ICE-Verkauf",
+    };
+    lines.push("", "**Ertrag weiterer Geldquellen**", "");
+    for (const x of conditional)
+      lines.push(
+        "- " +
+          actionName(x.action) +
+          " · Frühester Eingang · " +
+          trigger[x.cadence] +
+          " · Prognose für " +
+          x.horizonTurns +
+          " Folgezüge " +
+          x.projectedCredits +
+          " · Aufbau " +
+          x.setupCreditCost +
+          (x.projectedOpportunityCostCredits === undefined
+            ? ""
+            : " · Klickwert " + x.projectedOpportunityCostCredits) +
+          (x.cadence === "hosted_credit_bank_investment"
+            ? " · Mehrertrag gegenüber der Alternative "
+            : " · netto ") +
+          x.projectedNetCredits +
+          (x.sale
+            ? " · Möglicher Verkaufserlös " +
+              x.sale.credits +
+              " für " +
+              x.sale.clicks +
+              " Klicks bei " +
+              x.sale.available +
+              " zulässigen ICE-Schichten"
+            : ""),
+      );
+  }
+  if (refusals.length) {
+    const why = {
+      source: "Quelle oder Auszahlungsart für diesen Weg nicht bestätigt",
+      action: "Aktion oder Preis nicht vollständig gebunden",
+      payout: "keine garantierte freie Sofortzahlung belegt",
+      draw_horizon: "verbleibende Pflichtzüge gefährdet",
+      terms: "Kosten, Auszahlung oder Kartenverbrauch nicht schlüssig",
+      low_yield: "Ertrag unter der Schwelle für eine eigenständige Einnahme",
+      capacity: "Geld oder Klicks für die Ausführung fehlen",
+      demand_met: "sichtbarer Geldbedarf bereits gedeckt",
+      grouped: "mit einer anderen Variante derselben Quelle gebündelt",
+      bank_retained: "Guthaben für die weitere Anlage belassen",
+    };
+    lines.push("", "**Vor dem eigenständigen Geldangebot ausgeschieden**", "");
+    for (const x of refusals)
+      lines.push(
+        "- " +
+          actionName(x.action) +
+          " · " +
+          why[x.reason] +
+          (x.cost
+            ? " · Kosten " + x.cost.credits + ", Klicks " + x.cost.clicks
+            : " · Kosten offen") +
+          (x.quote.net === null
+            ? " · Ertrag offen"
+            : " · ausgewiesener Nettoertrag " + x.quote.net) +
+          (x.executedElsewhere ? " · für anderen Auftrag ausgeführt" : ""),
+      );
+  }
   if (!w.income.length) return;
   lines.push(
     "",

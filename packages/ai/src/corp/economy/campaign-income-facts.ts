@@ -66,6 +66,10 @@ export function readCampaignIncome(
   return {
     ...common,
     cadence: "automatic_start_of_turn" as const,
+    ...(start && { startCondition: start.condition }),
+    ...(start?.condition === "no_success_last_runner_turn" && {
+      conditionalCredits: start.conditionalCredits,
+    }),
     payoutCreditsPerExecution: automatic,
     payoutActionCost: 0,
   };

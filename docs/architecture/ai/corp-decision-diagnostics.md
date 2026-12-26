@@ -98,6 +98,15 @@ anderem Auftrag ausgeführter Befehl bleibt diesem Auftrag zugeordnet.
 Die Ausführung, eine unterlegene Alternative im Vergleich und ein
 Ausschluss wegen anderer Priorität werden separat gezeigt.
 
+`incomeChecks` hält den ersten Ausschluss vor einem eigenständigen
+Angebot für eine Geldoperation oder eine Entnahme fest. Ein solcher
+Befehl kann weiterhin einem anderen Auftrag dienen. Der ausgewiesene
+Ertrag ist an die ursprüngliche Auskunft gebunden. Bei bedingten
+Einnahmen nennt der Bericht die früheste auslösende Gelegenheit.
+Für eine Pflichtzahlung am Zugende zählt nur freies Guthaben.
+Die daneben ausgewiesene freiwillige Schutzreserve ist kein fälliger
+Betrag. Ohne belegte Pflicht bleibt `payment` leer.
+
 Der Abschnitt **Investitionen in Geldquellen** beschreibt die im
 Hauptaktionsfenster geprüften direkten Einbauten und Aktivierungen der
 Wirtschaft. Jede Zeile in `investments` verbindet die Prüfung über Aktion,

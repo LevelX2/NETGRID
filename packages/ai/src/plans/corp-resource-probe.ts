@@ -9,7 +9,10 @@ import type { CorpAllocationOffers } from "../corp/defense/corp-allocation-offer
 import type { PlanInstance } from "./plan-kernel-types";
 import type { PlanActionDisposition } from "./plan-early-end-turn";
 import type { CorpGlobalDefenseInstallRouteAssessment } from "../corp/defense/corp-defense-domain-signals";
-import type { CampaignCheck } from "../corp/economy/campaign-review";
+import type {
+  CampaignCheck,
+  IncomeRefusal,
+} from "../corp/economy/campaign-review";
 import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import type { CorpFundedIceInstallRouteProjection } from "../runtime/corp-funded-score-protection";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
@@ -135,6 +138,13 @@ export type CorpResourceTrace = {
   services: ReturnType<typeof serviceClaims>;
   steps: ReturnType<typeof observeOfferSteps>;
   campaigns: CampaignCheck[];
+  refusals: IncomeRefusal[];
+  payment: {
+    version: number;
+    free: number;
+    restricted: number;
+    due: number;
+  } | null;
   income: ReturnType<typeof observeIncome>;
   admittedIncome: ReturnType<typeof observeIncome>;
   initialCenters: CorpResourceTrace["installations"];
@@ -175,6 +185,8 @@ export function observeCorpResources(
   const initialCenters: CorpResourceTrace["installations"] = [];
   const scoreDefense: CorpResourceTrace["scoreDefense"] = [];
   const campaigns: CampaignCheck[] = [];
+  const refusals: IncomeRefusal[] = [];
+  let payment: CorpResourceTrace["payment"] = null;
   let income: ReturnType<typeof observeIncome> | undefined;
   let fundingSources: FundingSources | undefined;
   const installations: CorpResourceTrace["installations"] = [],
@@ -203,6 +215,7 @@ export function observeCorpResources(
   }
   return {
     campaigns,
+    refusals,
     initialCenter(
       actionId: string,
       fort: string,
@@ -295,7 +308,9 @@ export function observeCorpResources(
       before: readonly CorpEconomyNeedSignal[],
       after: readonly CorpEconomyNeedSignal[],
       sources: FundingSources,
+      balance: CorpResourceTrace["payment"],
     ) {
+      payment = balance;
       offers = fundingClaims(before);
       fundingSources = sources;
       income = observeIncome(before, sources);
@@ -320,6 +335,8 @@ export function observeCorpResources(
         initialCenters,
         scoreDefense,
         campaigns,
+        refusals,
+        payment,
         income,
         admittedIncome: observeIncome(economy, fundingSources),
         services: serviceClaims(defense),

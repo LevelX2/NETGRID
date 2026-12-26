@@ -228,7 +228,7 @@ test("the private report distinguishes an unfunded defense, a rejected preparati
   checkIceDraw(markdown);
   assert.match(
     iceSection(markdown, 3),
-    /Braindance Campaign #\w+ · Neues Fort .*Rez 6 · Fehlbetrag 1.*2 zu Zugbeginn · Vorrat 12.*Aufbau nicht bestätigt/,
+    /Braindance Campaign #\w+ · Neues Fort .*Rez 6 · Fehlbetrag 1.*2 zu Zugbeginn, frühestens beim nächsten eigenen Zugbeginn mit aktiver Quelle · Vorrat 12.*Aufbau nicht bestätigt/,
   );
   const five = markdown.split("### Aktion 5\n")[1]!.split("### Aktion")[0]!;
   assert.match(

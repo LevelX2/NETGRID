@@ -850,7 +850,8 @@ function buildCorpDomain(
   const economyNeeds = buildCorpEconomySignals({
     input,
     ...(resources
-      ? { observeFunding: resources.funding, campaignChecks: resources.campaigns }
+      ? { observeFunding: resources.funding, campaignChecks: resources.campaigns,
+          refusals: resources.refusals }
       : {}),
     candidates,
     scoreProjects,

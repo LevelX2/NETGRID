@@ -205,6 +205,7 @@ it("keeps a native unpaid rez separate from an absent or incomplete price", () =
   expect(examined).toMatchObject({
     source, site: fort, version: state.stateVersion, definition: 706, phase: "install",
     result: "campaign_price_unavailable", credits: 1,
+    income: { cadence: "automatic_start_of_turn", startCondition: "bank_cleared_on_success" },
     installation: { status: "unpayable", rezCredits: 2 },
   });
   expect(examined.payback).toBeUndefined();
@@ -355,7 +356,7 @@ it.each(["first", "none", "local", "elsewhere"] as const)(
         .find((c) => c.instanceId === f.sources[0])!;
     expect(card.corpStartIncomeQuote).toBeUndefined();
     expect(card.counters?.bit ?? 0).toBe(0);
-    expect(corpStartIncomeProfile(r.i, card, true)).toEqual({ credits: 2, currentStartPayoutCredits: 0 });
+    expect(corpStartIncomeProfile(r.i, card, true)).toEqual({ credits: 2, currentStartPayoutCredits: 0, condition: "bank_cleared_on_success" });
     expect(r.a).toMatchObject({ type: "rez_card", source: f.sources[0] });
     expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
     expect(r.after.corp.credits).toBe(6);
