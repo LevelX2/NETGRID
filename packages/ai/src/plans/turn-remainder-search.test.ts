@@ -776,6 +776,40 @@ describe("deterministic remainder-turn search", () => {
     expect(selected?.scalarValue).toBe(21);
   });
 
+  it.each([0, 1])(
+    "uses the install pool once before a rez with %i free credits due at turn end",
+    (free) => {
+      const setup = searchSetup({ clicks: 2, credits: free + 3, installRez: 3 });
+      const install = offer(setup, "install", {
+        root: "root:defense", milestone: "install", actionType: "install_card",
+        semanticActionType: "install.card",
+      });
+      const rez = offer(setup, "rez", {
+        root: "root:defense", milestone: "rez", actionType: "rez_card",
+        semanticActionType: "corp_window.rez",
+        dependencyCandidateIds: [install.head.candidateId], defense: 5,
+      });
+      install.candidate.costProfile.creditCost = 1;
+      for (const step of [install, rez]) {
+        step.creditObligationAfterAction = 0;
+        step.generalCreditPayment = 1;
+      }
+      const search = (price: number) => {
+        rez.candidate.costProfile.creditCost = price;
+        return searchDeterministicRemainderTurnPlans({
+          entryFrame: setup.frame, offers: [install, rez],
+        });
+      };
+      const paid = search(2);
+      const full = paid.lines.find((line) => line.steps.length === 2);
+      expect(full?.projectedFrame.ownCredits.minimum).toBe(free);
+      expect(full?.projectedFrame.installRezOnlyCredits).toBeUndefined();
+      const short = search(3);
+      expect(short.lines.some((line) => line.steps.length === 2)).toBe(false);
+      expect(short.lines[0]?.projectedFrame.installRezOnlyCredits).toBe(2);
+    },
+  );
+
   it("projects an existing obligation even when it cannot start a new search line", () => {
     const setup = searchSetup({ clicks: 2, credits: 5 });
     const step = offer(setup, "operation", {
@@ -1187,8 +1221,15 @@ describe("deterministic remainder-turn search", () => {
   });
 });
 
-function searchSetup(overrides: { clicks?: number; credits?: number } = {}) {
+function searchSetup(overrides: { clicks?: number; credits?: number; installRez?: number } = {}) {
   const input = decisionInput(overrides);
+  if (overrides.installRez) {
+    input.playerView.own.installRezOnlyCredits = overrides.installRez;
+    input.playerView.own.corpEndTurnCreditObligation = {
+      creditsDue: 1, deadline: "end_of_corp_turn", consequence: "lose_game",
+      expiresAtStateVersion: input.playerView.stateVersion,
+    };
+  }
   const stateIdentity = buildPlanningStateIdentity(input);
   const rulesContext = buildPlanningRulesContext({
     rulesBaseline: CURRENT_RULES_BASELINE,

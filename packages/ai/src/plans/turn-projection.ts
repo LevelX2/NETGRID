@@ -1312,6 +1312,8 @@ export type ProjectedDecisionFrame = {
   };
   ownCredits: ProjectionValueRange;
   corpCreditGainDebt?: number;
+  /** Included in ownCredits. Only tracked for an active Corp payment deadline. */
+  installRezOnlyCredits?: number;
   ownAgendaPoints: ProjectionValueRange;
   ownHand: {
     count: ProjectionValueRange;
@@ -1364,6 +1366,7 @@ export type TurnProjectionDelta = {
   }>;
   creditDelta: ProjectionValueRange;
   corpCreditGainDebtPaid?: number;
+  installRezCreditsSpent?: number;
   /** Omitted when the certified step leaves agenda points unchanged. */
   agendaPointDelta?: ProjectionValueRange;
   handCountDelta: ProjectionValueRange;
@@ -1442,6 +1445,11 @@ export function buildProjectedDecisionFrame(params: {
       restrictedTokens: [],
     },
     ownCredits: exactRange(params.input.playerView.own.credits),
+    ...(params.input.side === "corp" &&
+    params.input.playerView.own.corpEndTurnCreditObligation &&
+    params.input.playerView.own.installRezOnlyCredits
+      ? { installRezOnlyCredits: params.input.playerView.own.installRezOnlyCredits }
+      : {}),
     ...(params.input.playerView.own.corpCreditGainDebt !== undefined
       ? { corpCreditGainDebt: params.input.playerView.own.corpCreditGainDebt }
       : {}),
@@ -1549,6 +1557,7 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
       params.currentStepProjection?.encounterEntryCreditDelta ??
       exactRange(exactCreditDelta(candidate, params.currentStepProjection, debt)),
     ...(debtPaid > 0 ? { corpCreditGainDebtPaid: debtPaid } : {}),
+    ...installRezPayment(params.frame, candidate, params.currentStepProjection),
     ...(candidate.costProfile.additionalCosts.includes("agendaPointCost")
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }
       : {}),
@@ -1604,6 +1613,20 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
         : []),
     ],
   };
+}
+
+// A native Corp install/rez uses the temporary pool first. The ordinary
+// credit delta already debits the total, so only change its composition.
+export function installRezPayment(
+  frame: ProjectedDecisionFrame,
+  candidate: ActionSemanticCandidate,
+  projection?: BoundCurrentStepProjection,
+) {
+  if (!frame.installRezOnlyCredits ||
+      (candidate.actionType !== "install_card" && candidate.actionType !== "rez_card"))
+    return undefined;
+  const cost = projection?.liquidCreditCost ?? candidate.costProfile.creditCost;
+  return cost ? { installRezCreditsSpent: Math.min(frame.installRezOnlyCredits, cost) } : undefined;
 }
 
 export function exactCreditDelta(
@@ -1777,6 +1800,11 @@ export function applyCertifiedTurnProjectionDelta(
       : {}),
     uncertainty: [...frame.uncertainty, ...delta.uncertainty],
   };
+  if (delta.installRezCreditsSpent !== undefined) {
+    const remaining = (frame.installRezOnlyCredits ?? 0) - delta.installRezCreditsSpent;
+    if (remaining > 0) nextWithoutKey.installRezOnlyCredits = remaining;
+    else delete nextWithoutKey.installRezOnlyCredits;
+  }
   if (delta.corpCreditGainDebtPaid !== undefined) {
     const debt = frame.corpCreditGainDebt ?? 0;
     if (
@@ -1891,6 +1919,10 @@ function validateProjectionDelta(
     }
   }
   validateRestrictedCapacityDelta(frame, delta, issues);
+  if (delta.installRezCreditsSpent !== undefined &&
+      (!isNonNegativeInteger(delta.installRezCreditsSpent) ||
+       delta.installRezCreditsSpent > (frame.installRezOnlyCredits ?? 0)))
+    issues.push("invalid_install_rez_credit_payment");
   if (
     delta.handCapacityDelta !== undefined &&
     (!Number.isSafeInteger(delta.handCapacityDelta) ||

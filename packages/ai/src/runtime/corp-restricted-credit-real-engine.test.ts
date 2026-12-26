@@ -21,6 +21,7 @@ import {
 } from "@netgrid/engine";
 import {
   DEMO_DECKS,
+  CURRENT_RULES_BASELINE,
   type AiDecisionInput,
   type DeckDefinition,
   type GameState,
@@ -36,6 +37,10 @@ import {
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { chooseCorpAction } from "../index";
+import { buildPlanningRulesContext, buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
+import { applyCertifiedTurnProjectionDelta, buildProjectedDecisionFrame,
+  certifiedTurnProjectionDeltaFromCandidate } from "../plans/turn-projection";
+import { candidatePreservesMandatoryCreditObligation } from "../plans/turn-remainder-search";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { buildAiDecisionInputDto } from "../input-dto";
@@ -133,6 +138,86 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
       assertReplay(state, after);
     },
   );
+
+  it.each([[64, 1], [64, 2], [60, 1], [60, 2]] as const)(
+    "preserves the last general credit before advancing agenda %i with %i free",
+    (agenda, free) => {
+      const state = preparedOriginalCorp();
+      RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot("r2", agenda, 3);
+      state.corp.credits = free;
+      state.corp.clicks = 1;
+      state.activeObligationDebtCount = 1;
+      const source = contractId(state);
+      state.cardInstances[source]!.advancementCounters = 1;
+      const paid = apply(state, getLegalActions(state, "corp").find(
+        (a) => a.type === "activated_card_ability" && a.source === source,
+      )!);
+      const input = decisionInput(paid, ORIGINAL_DECK);
+      expect(input.playerView.own.installRezOnlyCredits).toBe(3);
+      expect(input.legalActions.some((a) => a.type === "advance_card")).toBe(true);
+      let current = paid;
+      for (const type of free === 1
+        ? ["gain_credit", "end_turn"]
+        : ["advance_card", "score_agenda", "end_turn"]) {
+        const view = decisionInput(current, ORIGINAL_DECK);
+        const decision = chooseCorpAction(view);
+        const action = view.legalActions.find((a) => a.actionId === decision.actionId)!;
+        expect(action.type).toBe(type);
+        current = apply(current, action);
+      }
+      expect(current.winner).toBeNull();
+      expect(current.activeSide).toBe("runner");
+      expect(current.corpTemporaryInstallRezCredits).toBeUndefined();
+      assertReplay(state, current);
+    },
+  );
+
+  it("spends only the install pool on HQ and still pays the general deadline", () => {
+    const state = preparedInstallWindow();
+    state.corp.credits = 1;
+    state.corp.clicks = 1;
+    state.activeObligationDebtCount = 1;
+    const paid = apply(state, getLegalActions(state, "corp").find(
+      (a) => a.type === "activated_card_ability" && a.source === contractId(state),
+    )!);
+    const input = decisionInput(paid);
+    const install = hqInstall(paid)!;
+    const candidate = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: input.playerView.stateVersion,
+    }).find(
+      (c) => c.actionId === install.actionId,
+    )!;
+    const frame = buildProjectedDecisionFrame({
+      input,
+      stateIdentity: buildPlanningStateIdentity(input),
+      turnKey: "corp:1",
+      rulesContext: buildPlanningRulesContext({
+        rulesBaseline: CURRENT_RULES_BASELINE,
+        formatProfileId: "unlimited",
+        cardPoolSnapshotId: "test-corp-payment",
+      }),
+    });
+    const delta = certifiedTurnProjectionDeltaFromCandidate({ frame, candidate });
+    expect(delta.installRezCreditsSpent).toBe(1);
+    expect(candidatePreservesMandatoryCreditObligation(
+      candidate, frame.ownCredits.minimum, 0, undefined, undefined,
+      { due: 1, restricted: frame.installRezOnlyCredits!, spent: delta.installRezCreditsSpent! },
+    )).toBe(true);
+    const projected = applyCertifiedTurnProjectionDelta(frame, delta);
+    const installed = apply(paid, install);
+    expect(projected.ownCredits.minimum).toBe(installed.corp.credits);
+    expect(projected.installRezOnlyCredits).toBe(installed.corpTemporaryInstallRezCredits?.remaining);
+    expect(projected.installRezOnlyCredits).toBe(2);
+    expect(() => applyCertifiedTurnProjectionDelta(frame, {
+      ...delta, installRezCreditsSpent: 4,
+    })).toThrow(/invalid_install_rez_credit_payment/);
+    const end = apply(installed, getLegalActions(installed, "corp").find((a) => a.type === "end_turn")!);
+    expect(end.winner).toBeNull();
+    expect(end.corp.credits).toBe(0);
+    assertReplay(state, end);
+  });
 
   it("does not admit a zero-click terminal funding need without an executable head", () => {
     const state = preparedOriginalTerminalReserve(3, 0);

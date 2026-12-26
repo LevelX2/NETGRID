@@ -17,6 +17,7 @@ import {
   applyCertifiedTurnProjectionDelta,
   assessTurnObservationBoundary,
   exactCreditDelta,
+  installRezPayment,
   type BoundaryActionAssessment,
   type BoundCurrentStepProjection,
   type ProjectedDecisionFrame,
@@ -54,6 +55,8 @@ export type TurnRemainderSearchOffer = {
   scoreDevelopment?: ScoreDevelopmentProjection;
   /** Validated payment/protection liquidity reserve after this action, allowing funding progress. */
   creditObligationAfterAction?: number;
+  /** Payment that must be met from general credits, independent of protection. */
+  generalCreditPayment?: number;
   /** Earmarked resources that later steps in this projected line may not spend. */
   reserveAfterAction?: ResponseDeadline;
 };
@@ -532,6 +535,7 @@ function applyOffer(params: {
     frame.corpCreditGainDebt,
   );
   const obligation = params.offer.creditObligationAfterAction;
+  const payment = installRezPayment(frame, candidate, currentStepProjection);
   if (
     !candidatePreservesMandatoryCreditObligation(
       candidate,
@@ -539,6 +543,13 @@ function applyOffer(params: {
       obligation,
       currentStepProjection,
       frame.corpCreditGainDebt,
+      params.offer.generalCreditPayment
+        ? {
+            due: params.offer.generalCreditPayment,
+            restricted: frame.installRezOnlyCredits ?? 0,
+            spent: payment?.installRezCreditsSpent ?? 0,
+          }
+        : undefined,
     )
   ) {
     return { ok: false, reasonCode: "priority_obligation_violated" };
@@ -622,6 +633,7 @@ function applyOffer(params: {
       : {}),
     creditDelta:
       currentStepProjection?.encounterEntryCreditDelta ?? exactRange(creditDelta),
+    ...payment,
     agendaPointDelta: exactRange(-agendaPointCost),
     handCountDelta: currentStepProjection?.randomBreakHandDelta ?? exactRange(handDelta),
     ...(currentStepProjection?.randomBreakHandDelta
@@ -884,16 +896,17 @@ export function candidatePreservesMandatoryCreditObligation(
   requiredCredits: number | undefined,
   currentStepProjection?: BoundCurrentStepProjection,
   corpCreditGainDebt?: number,
+  payment?: { due: number; restricted: number; spent: number },
 ): boolean {
-  if (requiredCredits === undefined) return true;
-  return (
-    candidateCostsAreExact(candidate, currentStepProjection !== undefined) &&
-    Number.isSafeInteger(requiredCredits) &&
-    requiredCredits >= 0 &&
-    currentCredits +
-      exactCreditDelta(candidate, currentStepProjection, corpCreditGainDebt) >=
-      Math.min(currentCredits, requiredCredits)
-  );
+  if (requiredCredits === undefined && !payment) return true;
+  const minimum = requiredCredits ?? 0;
+  if (!candidateCostsAreExact(candidate, currentStepProjection !== undefined) ||
+      !Number.isSafeInteger(minimum) || minimum < 0) return false;
+  const after = currentCredits + exactCreditDelta(candidate, currentStepProjection, corpCreditGainDebt);
+  return after >= Math.min(currentCredits, minimum) &&
+    (!payment ||
+      after - (payment.restricted - payment.spent) >=
+        Math.min(currentCredits - payment.restricted, payment.due));
 }
 
 /** Apply one certified prefix as a frame delta. Its suffix has no bindings
