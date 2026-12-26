@@ -57,6 +57,7 @@ function synthetic(
     | "wrongTag"
     | "wrongCommit"
     | "development",
+  mode: "linux" | "full" = "full",
 ) {
   const packages = [
     {
@@ -77,7 +78,9 @@ function synthetic(
       platform: "windows",
       runtime: "windows",
     },
-  ].map((p) => ({ ...p, arch: "x64", size: pkg.length, sha256 }));
+  ]
+    .filter((p) => mode === "full" || p.platform === "linux")
+    .map((p) => ({ ...p, arch: "x64", size: pkg.length, sha256 }));
   const manifest = Buffer.from(
     JSON.stringify({
       schemaVersion: 1,
@@ -568,12 +571,16 @@ it.each(["workflow_dispatch", "push"] as const)(
   },
 );
 
-it.each(["workflow_dispatch", "push"] as const)(
-  "verifies and downloads a signed development package from a %s run",
-  async (event) => {
+it.each([
+  ["workflow_dispatch", "linux"],
+  ["workflow_dispatch", "full"],
+  ["push", "full"],
+] as const)(
+  "verifies and downloads a signed development package from a %s run (%s)",
+  async (event, mode) => {
     const incoming = await mkdtemp(join(tmpdir(), "netgrid-dev-update-test-"));
     temp.push(incoming);
-    const files = synthetic("development");
+    const files = synthetic("development", mode);
     const manifest = Buffer.from(
       await (
         await files(
@@ -622,8 +629,7 @@ it.each(["workflow_dispatch", "push"] as const)(
           artifacts: [
             "development",
             "linux-x64-tar.gz",
-            "windows-x64-exe",
-            "windows-x64-msi",
+            ...(mode === "full" ? ["windows-x64-exe", "windows-x64-msi"] : []),
           ].map((name, i) => ({
             id: 20 + i,
             name: "netgrid-update-" + name,

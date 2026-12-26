@@ -6,6 +6,14 @@ on:
       - main
   workflow_dispatch:
     inputs:
+      package_mode:
+        description: checks = tests only, linux = server update, full = Linux and Windows
+        type: choice
+        options:
+          - checks
+          - linux
+          - full
+        default: linux
       verify_production:
         description: Verify the full production image packages (required for source or binding changes)
         type: boolean
@@ -24,8 +32,30 @@ permissions:
   contents: read
 
 jobs:
-  static-and-contracts:
-    name: Static checks and contracts
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/local-assets/
+            !/data/card-assets/**/*.png
+            !/data/card-assets/**/*.webp
+            !/docs/ui-designsets/
+      - uses: ./.github/actions/setup
+        id: install
+
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm typecheck
+
+  assets:
+    name: Asset checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -50,14 +80,6 @@ jobs:
       - uses: ./.github/actions/setup
         id: install
 
-      - name: Test selection and CI comparison
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm test:ci-tools
-
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm typecheck
-
       - name: Card image manifest and delivery self-tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:display-assets && pnpm test:asset-delivery
@@ -80,7 +102,7 @@ jobs:
             if git diff --quiet --no-renames HEAD^1 HEAD -- data/card-assets data/local-assets/card-images \
               docs/ui-designsets/french-card-shells docs/ui-designsets/maintenance-window-studio/art \
               scripts/card-image-manifests.json 'scripts/*card-asset*' 'scripts/lib/card-*' \
-              'apps/web/app/*-card-images.test.tsx' .github/workflows/ci.yml; then
+              'apps/web/app/*-card-images.test.tsx' apps/web/test-utils/bound-card-image.ts .github/workflows/ci.yml; then
               echo "No production image inputs changed."
               exit 0
             else
@@ -99,6 +121,28 @@ jobs:
       - name: Card image manifest activation
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.game-assets.outcome == 'success' }}
         run: pnpm check:display-assets
+
+  contracts:
+    name: Architecture and contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/local-assets/
+            !/data/card-assets/**/*.png
+            !/data/card-assets/**/*.webp
+            !/docs/ui-designsets/
+      - uses: ./.github/actions/setup
+        id: install
+
+      - name: Test selection and CI comparison
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm test:ci-tools
 
       - name: AI architecture checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -123,6 +167,16 @@ jobs:
       - name: Contract tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:contracts
+
+  static-and-contracts:
+    name: Static checks and contracts
+    if: ${{ !cancelled() }}
+    needs: [typecheck, assets, contracts]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every static check
+        run: test "${{ needs.typecheck.result }}" = success && test "${{ needs.assets.result }}" = success && test "${{ needs.contracts.result }}" = success
 
   package-tests:
     name: ${{ matrix.name }}
@@ -150,15 +204,30 @@ jobs:
           - suite: root
             name: Root tests and discovery
             command: pnpm check:test-discovery && pnpm test:root
+          - suite: engine
+            name: Engine tests (shard 1/3)
+            command: pnpm --filter @netgrid/engine --fail-if-no-match exec vitest run --config ../../scripts/vitest.ci.mjs --shard=1/3
+          - suite: engine
+            name: Engine tests (shard 2/3)
+            command: pnpm --filter @netgrid/engine --fail-if-no-match exec vitest run --config ../../scripts/vitest.ci.mjs --shard=2/3
+          - suite: engine
+            name: Engine tests (shard 3/3)
+            command: pnpm --filter @netgrid/engine --fail-if-no-match exec vitest run --config ../../scripts/vitest.ci.mjs --shard=3/3
           - suite: server
-            name: Server tests
-            command: pnpm --filter @netgrid/server --fail-if-no-match test --maxWorkers=1
+            name: Server tests (shard 1/2)
+            command: pnpm --filter @netgrid/server --fail-if-no-match exec vitest run --config ../../scripts/vitest.ci.mjs --shard=1/2
+          - suite: server
+            name: Server tests (shard 2/2)
+            command: pnpm --filter @netgrid/server --fail-if-no-match exec vitest run --config ../../scripts/vitest.ci.mjs --shard=2/2
           - suite: web
-            name: Web tests
-            command: pnpm --filter @netgrid/web --fail-if-no-match test
+            name: Web tests (shard 1/2)
+            command: pnpm --filter @netgrid/web --fail-if-no-match exec vitest run --config ../../scripts/vitest.ci.mjs --shard=1/2
+          - suite: web
+            name: Web tests (shard 2/2)
+            command: pnpm --filter @netgrid/web --fail-if-no-match exec vitest run --config ../../scripts/vitest.ci.mjs --shard=2/2
           - suite: workspace
             name: Remaining workspace tests
-            command: pnpm -r --filter '!@netgrid/ai' --filter '!@netgrid/server' --filter '!@netgrid/web' --filter '!netgrid-app' --no-bail --if-present test
+            command: pnpm -r --filter '!@netgrid/engine' --filter '!@netgrid/ai' --filter '!@netgrid/server' --filter '!@netgrid/web' --filter '!netgrid-app' --no-bail --if-present test
 
     steps:
       # All test groups use a text checkout. Only the Web suite receives the
@@ -183,7 +252,7 @@ jobs:
   regression-comparison:
     name: CI regression comparison
     if: ${{ !cancelled() && !inputs.nightly }}
-    needs: [static-and-contracts, package-tests]
+    needs: [typecheck, assets, contracts, package-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -214,11 +283,101 @@ jobs:
       - name: Require every test group to pass
         run: test "${{ needs.package-tests.result }}" = "success"
 
+  # The Linux software archive binds only the public text index. Image bytes
+  # are prepared and verified separately before activation.
+  linux:
+    name: Verified update packages for protected main / linux
+    if: github.repository == 'LevelX2/NETGRID' && github.event_name == 'workflow_dispatch' && !inputs.nightly && github.ref == 'refs/heads/main' && github.ref_protected && (inputs.package_mode == 'linux' || inputs.package_mode == 'full')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/local-assets/
+            !/data/card-assets/**/*.png
+            !/data/card-assets/**/*.webp
+            !/docs/ui-designsets/
+      - uses: ./.github/actions/setup
+      - name: Validate release inputs and exporter
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse --is-shallow-repository)" = false
+          test -z "$(git status --porcelain)"
+          test ! -e data/local/deck-lab/index.sqlite
+          pnpm check:release-boundary
+          pnpm check:release-card-index
+          node --test scripts/linux/{runtime,update-access,update-plan,update-stage,update-archive,prepare-game-index,update-game-assets}.test.mjs scripts/release/update-manifest.test.mjs
+      - name: Read image-cache identity for Linux HTTP smoke
+        id: linux-game-binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import {readDeliverySelection} from "./scripts/lib/card-asset-delivery-selection.mjs";
+            console.log("index_sha256=" + readDeliverySelection(process.cwd()).game.indexSha256);
+          ' >> "$GITHUB_OUTPUT"
+      - name: Restore public game image content for Linux smoke
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/netgrid-card-assets-game/store/sha256
+            ${{ runner.temp }}/netgrid-card-assets-game/packages/*.index.json
+          key: netgrid-game-assets-v1-${{ runner.os }}-${{ steps.linux-game-binding.outputs.index_sha256 }}
+          restore-keys: |
+            netgrid-game-assets-v1-${{ runner.os }}-
+      - name: Build, unpack and start Linux x64 package
+        shell: bash
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NODE_OPTIONS: --max-old-space-size=6200
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/netgrid-linux-update"
+          mkdir -p "$work/src" "$work/probe"
+          node scripts/linux/export.mjs > "$work/source.tar.gz"
+          tar -xzf "$work/source.tar.gz" -C "$work/src"
+          cd "$work/src"
+          pnpm install --frozen-lockfile
+          node scripts/linux/prepare-game-index.mjs --root "$PWD" --out "$work/game-index"
+          export NETGRID_BUILD_GAME_INDEX="$(find "$work/game-index" -maxdepth 1 -type f -name '*.index.json' -print)"
+          test -f "$NETGRID_BUILD_GAME_INDEX"
+          pnpm build:linux-release-output
+          shopt -s nullglob
+          packages=(output/netgrid-linux-x64-*.tar.gz)
+          test "${#packages[@]}" -eq 1
+          tar -xzf "${packages[0]}" -C "$work/probe" --no-same-owner
+          directs=("$work"/probe/netgrid-linux-x64-*)
+          test "${#directs[@]}" -eq 1
+          test -z "$(find "${directs[0]}" -type l -lname '/*' -print -quit)"
+          node "${directs[0]}/runtime.mjs" check
+          node "${directs[0]}/runtime.mjs" prepare-images "$RUNNER_TEMP/netgrid-card-assets-game"
+          pnpm smoke:linux-release-output "${directs[0]}"
+          cd "$GITHUB_WORKSPACE"
+          node scripts/release/update-build-identity.mjs linux "${directs[0]}" "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/netgrid-linux-signed-input"
+          cp "$work/src/${packages[0]}" "$RUNNER_TEMP/netgrid-linux-signed-input/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netgrid-update-linux-x64-tar.gz
+          path: ${{ runner.temp }}/netgrid-linux-signed-input/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
   update-packages:
     name: Verified update packages for protected main
-    # Nightly reuses these tests and never produces update packages.
-    if: github.repository == 'LevelX2/NETGRID' && github.event_name == 'workflow_dispatch' && !inputs.nightly && github.ref == 'refs/heads/main' && github.ref_protected
-    needs: [static-and-contracts, package-tests]
+    # The Linux job only runs on manually selected, protected main builds.
+    # A skipped or failed prerequisite prevents signing.
+    needs: [static-and-contracts, tests, regression-comparison, linux]
     uses: ./.github/workflows/netgrid-update-packages.yml
+    with:
+      package_mode: ${{ inputs.package_mode }}
     secrets:
       NETGRID_UPDATE_SIGNING_KEY_PEM: ${{ secrets.NETGRID_UPDATE_SIGNING_KEY_PEM }}

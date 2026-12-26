@@ -15,6 +15,12 @@ test("a fixture that replaces modules isolates its tests, others share", (t) => 
     return path.join(directory, name);
   };
   file("spy.ts", 'import { vi } from "vitest"; vi.spyOn(a, "b");');
+  file("environment.ts", "process.env.NETGRID_TEST_MODE = 'changed';");
+  const usesProcess = file("env.test.ts", 'import "./environment";');
+  assert.equal(
+    needsOwnWorker(usesProcess, new Map(), { isolateProcessState: true }),
+    true,
+  );
   file("plain.ts", 'import "./cycle"; export const a = 1;');
   file("cycle.ts", 'import "./plain";');
   file("through.ts", 'export * from "./spy";');

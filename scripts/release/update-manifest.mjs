@@ -104,10 +104,22 @@ async function hashPackage(dir, spec) {
   return { ...spec, size, sha256: digest.digest("hex") };
 }
 
-export async function collectUpdateManifest({ channel, meta, packageDir }) {
+export async function collectUpdateManifest({
+  channel,
+  meta,
+  packageDir,
+  packageMode = "full",
+}) {
   requireFact(channels.has(channel), "update_manifest_channel_invalid");
   const source = sourceMetadata(meta);
-  const specs = packageSpecs(source.build, source.commit);
+  requireFact(
+    packageMode === "full" ||
+      (packageMode === "linux" && channel === "development"),
+    "update_manifest_package_mode_invalid",
+  );
+  const specs = packageSpecs(source.build, source.commit).filter(
+    (spec) => packageMode === "full" || spec.platform === "linux",
+  );
   const fileNames = await readdir(packageDir);
   requireFact(
     fileNames.length === specs.length &&
@@ -197,10 +209,11 @@ export function gitSourceMetadata(cwd, expectedCommit) {
 async function main(args) {
   const [mode, ...rest] = args;
   const privateKey = process.env.NETGRID_UPDATE_SIGNING_KEY_PEM;
-  if (mode === "build" && rest.length === 3) {
-    const [expectedCommit, packageDir, outDir] = rest;
+  if (mode === "build" && rest.length === 4) {
+    const [packageMode, expectedCommit, packageDir, outDir] = rest;
     const manifest = await collectUpdateManifest({
       channel: "development",
+      packageMode,
       meta: gitSourceMetadata(process.cwd(), expectedCommit),
       packageDir,
     });

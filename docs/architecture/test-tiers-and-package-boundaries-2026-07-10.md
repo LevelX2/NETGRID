@@ -213,35 +213,47 @@ CI-Setup deklariert werden; ein lokal vorhandener Browser ist keine CI-Garantie.
 Ein bereits als erwarteter Fehler markierter Test ist separat auszuweisen und
 kein Nachweis funktionierender Produktfunktion, auch wenn der Sammelbefehl grün ist.
 
-Der Abstraktionsguard einschließlich seiner Selbsttests läuft bereits in der
-normalen Push-/PR-CI. In CI und Nachtlauf werden unabhängige Prüfungen nach erfolgreicher
-Installation auch bei einem vorherigen Prüffehler ausgeführt, außer der Lauf wurde
-abgebrochen. Fehler werden nicht mit `continue-on-error` umgewertet: Jeder rote
-Schritt hält den Job rot. So bleiben nachgelagerte Befunde im selben Lauf sichtbar.
+### Parallele CI-Prüfungen und Pakettests
 
-Der Nachtlauf ruft die Push-CI als wiederverwendbaren Workflow auf.
-Der Vergleich mit früheren Pushes läuft nur in der direkten CI. Die
-Paketmatrix deckt auch nachts den Gesamtbestand ab. Ein zusätzlicher
-serieller Workspace-Lauf entfällt. Build, Zusatzprüfungen und Browser
-laufen unabhängig davon. Bei manueller Auslösung mit `additional_only`
-werden nur diese drei Ergänzungen ausgeführt, etwa parallel zur Push-CI
-desselben Commits. Den Erfolg beider Läufe getrennt prüfen.
+Die manuelle CI und die PR-Prüfung führen Typecheck, Bildprüfungen und
+Architektur samt Verträgen parallel aus. Der Sammelcheck `Static checks and contracts`
+verlangt alle drei Ergebnisse. Unabhängige Schritte laufen nach erfolgreicher
+Installation auch bei vorherigen Fehlern weiter, sofern der Lauf nicht abgebrochen
+wurde. Der Nachtlauf verwendet dieselben Prüfgruppen ohne Regressionsvergleich
+und Paketbau. Mit `additional_only` laufen nur seine Zusatzprüfungen, Build und
+Browser. Den Erfolg beider Läufe getrennt prüfen.
 
-GitHub-CI und Nightly führen die AI-Shards mit
-`pnpm test:ai:shards --shard=1/5` bis `--shard=5/5` auf fünf getrennten
-Runnern aus. Der KI-Checkout spart Bilddateien und UI-Entwürfe aus. Bündelung, Testbestand und ein Vitest-Worker je Shard entsprechen
-dem lokalen Gesamtgate. Jeder Shard muss erfolgreich einschließlich
-Cleanup enden; die Job-Zeitlimits und Testbudgets bleiben unverändert.
-`fail-fast: false` und `pnpm -r --no-bail` lassen
-andere Testgruppen beziehungsweise Pakete auch nach einem Fehler auswerten;
-kein Fehler wird dabei ignoriert. Die Push-/PR-CI prüft Server, Web,
-übrige Pakete sowie Discovery mit Root-Suite in vier weiteren Jobs.
-Der Gesamtcheck `Test suite` verlangt den Erfolg aller neun Matrix-Jobs.
-So verdeckt ein früher AI- oder Webfehler nicht mehr die nachgelagerte
-Serverdiagnose. Der lokale Gesamtlauf verwendet dieselbe Fehlerbehandlung.
-Der gefilterte Workspace-Job schließt auch das Root-Paket `netgrid-app`
-explizit aus: Ein negativer pnpm-Filter würde dessen rekursives `test`-Script
-sonst mit auswählen und die AI-Suite unbeabsichtigt nochmals starten.
+`Test suite` verlangt alle 14 Matrixjobs. Fünf KI-, drei Engine-, zwei Server-
+und zwei Web-Shards laufen neben Root samt Discovery und den übrigen
+Workspace-Paketen. Der gefilterte Workspace-Job schließt alle verteilten
+Pakete sowie `netgrid-app` aus, damit der rekursive Root-Befehl keine
+Gruppen erneut startet. `fail-fast: false` und `--no-bail` bewahren die
+Diagnose aller Gruppen. Nur die Web-Shards beziehen Spielbilder.
+
+[Die CI-Konfiguration](../../scripts/vitest.ci.mjs) übernimmt die jeweilige
+Vitest-Paketkonfiguration. Lokal bleibt der normale Paketaufruf unverändert.
+Zur gezielten Diagnose im Paket etwa
+`corepack pnpm --filter @netgrid/engine exec vitest run --config ../../scripts/vitest.ci.mjs <Datei>`
+verwenden. Kurze Dateien teilen geladene Module. Native Tests, Bildtests,
+Web-API-Tests unter `app/api/`, bekannte Dateien ab zehn Sekunden und
+Tests mit erkannten Modul-Mocks, Spies oder Prozesszustand bleiben isoliert.
+Das gilt auch für erkannte Eingriffe in importierten Testhilfen.
+Beim Server bleibt es bei einem Worker je Shard. Vor jeder geteilten
+Serverdatei wird wie bei der KI das Plan-Gedächtnis zurückgesetzt.
+Engine und Web verwenden dieselbe CPU- und RAM-Grenze wie die CI-KI-Shards.
+Bei Reihenfolgefehlern die betroffenen Dateien einzeln und zusammen prüfen
+und den gemeinsam genutzten Zustand beim Verursacher bereinigen.
+
+Die [Zeitgewichte](../../scripts/ci-test-timings.json) stammen aus
+[Lauf 432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536).
+Erfasst wurden 579 Engine-, 101 Server- und 603 Web-Dateien. Die Datei enthält
+die Vitest-Testdauer ab einer Sekunde. Kürzere und neue Dateien erhalten für
+die Verteilung den jeweiligen Paketmedian. Für isolierte Dateien kommen
+geschätzt drei Sekunden Importzeit hinzu. Die längsten Dateien werden zuerst
+der Gruppe mit der geringsten geschätzten Last zugeteilt. Die Zeiten steuern
+nur die Planung. `node --test scripts/ci-package-shards.test.mjs` vergleicht
+die disjunkte Vereinigung der echten Shards mit der regulären Vitest-Discovery,
+ohne Testfälle auszuführen.
 
 Ein grüner Testzähler reicht nicht: Auch der Sammelbefehl einschließlich
 Prozessende und Cleanup muss erfolgreich abschließen. Temporäre Dateisperren
@@ -266,8 +278,10 @@ Vorhandene Push-Läufe bleiben als Vergleichsbasis gültig. Er liest die
 abschließenden Vitest-Fehlerlisten, kontrolliert ihre Anzahl und ordnet sie
 nach Paket beziehungsweise Prüfgruppe, Dateipfad und vollständigem Testnamen
 zu. Erst danach bündelt die Anzeige Sprachvarianten derselben Kategorie
-und nennt die tatsächlich betroffenen Sprachkombinationen. Die Nummer des
-KI-Shards gehört nicht zur Identität. Derselbe Vertrag
+und nennt die tatsächlich betroffenen Sprachkombinationen. Die Nummer eines
+Shards gehört nicht zur Identität. Der erste aufgeteilte Lauf kann gegen
+die vorherigen vollständigen Gruppen verglichen werden. Engine-Fehler
+behalten dabei die Paketkennung `packages/engine`. Derselbe Vertrag
 kann in der Root- und der Vertragsprüfung separat auftreten. Die Meldung
 „nicht mehr als Fehler gemeldet“ kann auch eine Umbenennung oder Entfernung
 bedeuten. Abbrüche oder fehlende Ergebnisse sind kein grüner Nachweis.

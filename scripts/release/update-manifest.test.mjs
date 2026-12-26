@@ -389,3 +389,84 @@ test("source identity is pinned to HEAD and the complete Git history", async (t)
     /exact_full_history_required/,
   );
 });
+
+test("Linux-only development is explicit, signed and cannot become a release draft", async (t) => {
+  const { root, manifestDir, specs, packageDir } = await fixture(t);
+  const linuxDir = join(root, "linux");
+  await mkdir(linuxDir);
+  await writeFile(join(linuxDir, specs[0].filename), "Linux package");
+  const input = {
+    channel: "development",
+    meta: exact,
+    packageDir: linuxDir,
+    packageMode: "linux",
+  };
+  const manifest = await collectUpdateManifest(input);
+  assert.deepEqual(
+    manifest.packages.map((p) => p.id),
+    ["linux-x64-tar.gz"],
+  );
+  await assert.rejects(
+    collectUpdateManifest({ ...input, packageMode: "full" }),
+    /package_set_invalid/,
+  );
+  await assert.rejects(
+    collectUpdateManifest({ ...input, packageDir }),
+    /package_set_invalid/,
+  );
+  const full = await collectUpdateManifest({
+    channel: "development",
+    meta: exact,
+    packageDir,
+  });
+  for (const channel of ["stable", "beta"]) {
+    await assert.rejects(
+      collectUpdateManifest({ ...input, channel }),
+      /package_mode_invalid/,
+    );
+  }
+  for (const [name, candidate] of Object.entries({
+    linux: manifest,
+    stable: { ...manifest, channel: "stable" },
+    beta: { ...manifest, channel: "beta" },
+    empty: { ...manifest, packages: [] },
+    windows: { ...manifest, packages: [full.packages[1]] },
+    partial: { ...manifest, packages: full.packages.slice(0, 2) },
+  })) {
+    const outDir = join(manifestDir, name);
+    await writeSignedManifest({
+      outDir,
+      manifest: candidate,
+      privateKey: keys.privateKey,
+    });
+    const bytes = {
+      manifestBytes: await readFile(join(outDir, manifestFilename)),
+      signatureBytes: await readFile(join(outDir, signatureFilename)),
+      publicKeyPem: keys.publicKey,
+    };
+    if (name === "linux") {
+      assert.deepEqual(verifyUpdateManifest(bytes), manifest);
+      // The draft path reconstructs the full package set before signing.
+      await assert.rejects(
+        verifyBuiltManifest({
+          manifestDir: outDir,
+          packageDir: linuxDir,
+          publicKey: keys.publicKey,
+        }),
+        /package_set_invalid/,
+      );
+      await assert.rejects(
+        verifyBuiltManifest({
+          manifestDir: outDir,
+          packageDir,
+          publicKey: keys.publicKey,
+        }),
+        /package_binding_invalid/,
+      );
+    } else
+      assert.throws(
+        () => verifyUpdateManifest(bytes),
+        /invalid_update_manifest/,
+      );
+  }
+});
