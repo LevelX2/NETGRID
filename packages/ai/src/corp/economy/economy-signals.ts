@@ -5,7 +5,10 @@ import {
 } from "./renewable-source-counter-payout";
 import { corpSpendConsumesKnownCentralRezReserve } from "../defense/corp-defense-domain-signals";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
-import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import {
+  economyCampaignTarget,
+  readEconomyInstallationPrice,
+} from "./economy-installation-facts";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
 import { corpStartIncomeProfile } from "./start-income-profile";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
@@ -718,22 +721,16 @@ export function corpEconomyDevelopmentCampaigns(
       ...restrictedQuotes.map((quote) => ({ candidate: undefined, quote })),
     ];
     for (const { candidate, quote } of routes) {
+      const action = candidate && actionsById.get(candidate.actionId);
       const targetServerId =
         currentServerId ??
-        (candidate
-          ? corpEconomyCampaignTargetServerId(input, candidate)
-          : undefined);
+        (candidate ? economyCampaignTarget(action, candidate) : undefined);
       if (!targetServerId) continue;
-      const installation =
+      const price =
         phase === "install" && candidate
-          ? readEconomyInstallationPrice(
-              input,
-              actionsById.get(candidate.actionId),
-              candidate,
-              card,
-              targetServerId,
-            )
+          ? readEconomyInstallationPrice(input, action, candidate, card, targetServerId)
           : undefined;
+      const installation = price?.status === "payable" ? price : undefined;
       const requested =
         review && candidate?.actionId === review.action ? review : undefined;
       if (phase === "install" && !installation) {
@@ -1120,80 +1117,6 @@ export function corpEconomyDevelopmentCampaigns(
     if (actionIds.length > 0) admitted.push({ ...signal, actionIds });
   }
   return admitted;
-}
-
-export function readEconomyInstallationPrice(
-  input: AiDecisionInput,
-  action: import("@netgrid/shared").LegalAction | undefined,
-  candidate: ActionSemanticCandidate,
-  card: VisibleCard,
-  targetServerId: string,
-): { rezCredits: number; generalCreditsAfterSetup: number } | undefined {
-  const raw = action?.payload?.corpEconomyRootInstallationPriceJson;
-  if (!action || typeof raw !== "string") return;
-  const invalid = () =>
-    new PlanResolutionFailure("engine_quote_contract_failed", {
-      side: input.side,
-      stateVersion: input.playerView.stateVersion,
-      timingPoint: input.playerView.timingPoint,
-      legalActionTypes: input.legalActions.map((a) => a.type),
-      unresolvedActionIds: [action.actionId],
-      owner: "rules_contract",
-      removalCondition:
-        "Bind the Economy installation price to the current source, offered fort and paid setup.",
-    });
-  let quote: Record<string, unknown>;
-  try {
-    quote = JSON.parse(raw);
-  } catch {
-    throw invalid();
-  }
-  if (
-    !quote ||
-    quote.schemaVersion !== "corp-economy-root-installation-price-v1" ||
-    !actionMatchesCurrentDecision(input, action) ||
-    action.type !== "install_card" ||
-    action.payload?.placement !== "root" ||
-    action.payload.serverId !== targetServerId ||
-    action.source !== card.instanceId ||
-    quote.sourceCardId !== card.instanceId ||
-    quote.sourceDefinitionId !== card.definitionId ||
-    quote.targetServerId !== targetServerId ||
-    quote.actionId !== action.actionId ||
-    quote.stateVersion !== input.playerView.stateVersion ||
-    typeof quote.complete !== "boolean"
-  )
-    throw invalid();
-  if (!quote.complete) return;
-  if (
-    typeof quote.payable !== "boolean" ||
-    quote.installCredits !== candidate.costProfile.creditCost ||
-    typeof quote.rezCredits !== "number" ||
-    !Number.isSafeInteger(quote.rezCredits) ||
-    quote.rezCredits < 0
-  )
-    throw invalid();
-  if (!quote.payable) return;
-  const after = quote.generalCreditsAfterSetup;
-  if (typeof after !== "number" || !Number.isSafeInteger(after) || after < 0)
-    throw invalid();
-  return { rezCredits: quote.rezCredits, generalCreditsAfterSetup: after };
-}
-
-function corpEconomyCampaignTargetServerId(
-  input: AiDecisionInput,
-  candidate: ActionSemanticCandidate,
-): string | undefined {
-  const action = input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
-  );
-  const payloadServerId = action?.payload?.serverId;
-  if (typeof payloadServerId === "string" && payloadServerId.length > 0) {
-    return payloadServerId;
-  }
-  return candidate.targetContext?.selectedTargets.find(
-    (target) => target.targetKind === "server" && target.targetId.length > 0,
-  )?.targetId;
 }
 
 function corpCounterCashoutProfile(

@@ -7,7 +7,7 @@ import { actionCreditCost } from "../../runtime/action-cost";
 import { corpReservedScoreServerIds } from "../../runtime/corp-scoreline/score-hand-support";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { inspectIceSaleLayers } from "../defense/corp-ice-liquidation";
-import { readEconomyInstallationPrice } from "./economy-signals";
+import { readEconomyInstallationPrice } from "./economy-installation-facts";
 import type { CorpEconomyDevelopmentSignal } from "./economy-types";
 
 // Only the current setup step is an executable offer. A future sale requires
@@ -88,11 +88,6 @@ export function iceSalePreparations(
           !view.servers.some((s) => s.id === site && s.root.length === 0)
         )
           continue;
-        if (
-          typeof action.payload?.corpEconomyRootInstallationPriceJson !==
-          "string"
-        )
-          throw Error("corp_ice_sale:missing_setup_price");
         const quote = readEconomyInstallationPrice(
           input,
           action,
@@ -100,7 +95,9 @@ export function iceSalePreparations(
           card,
           site,
         );
-        if (!quote) continue;
+        if (quote.status === "missing")
+          throw Error("corp_ice_sale:missing_setup_price");
+        if (quote.status !== "payable") continue;
         rezCredits = quote.rezCredits;
       }
       const layers = inspectIceSaleLayers(input, action, id);
