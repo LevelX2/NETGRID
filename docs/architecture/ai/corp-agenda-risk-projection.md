@@ -316,6 +316,14 @@ passiver Effekte. Eine direkte aktivierbare Fähigkeit kann einen höheren
 Grundwert haben. Sie gehört ausschließlich zu ihrem eigenen Angriff. Die
 aktuelle Auflösung eines bereits begonnenen Runs hat weiter Vorrang.
 
+Auch die [gemeinsame Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+vergleicht nur Eintritte, die einzeln beim selben Zugriffsziel
+die Siegschwelle erreichen können. Bei zwei Agenden zu je zwei Punkten
+in HQ und drei fehlenden Punkten genügt Panorama 2.0. Der Zugriff
+über Schredder-Uplink erreicht in dieser Stellung nur eine Agenda.
+Fehlt noch ein Punkt, können beide Wege für den Sieg reichen. Eine
+Bedrohung durch mehrere Angriffe prüft die Fensterrechnung getrennt.
+
 Eine [öffentliche Startsperre](../../../packages/ai/src/corp/defense/agenda-access-restrictions.native.test.ts)
 blockiert den betroffenen Eintritt. Ein noch offener anderer Eintritt
 zum selben Bestand bleibt prüfbar. Ein für den Rest des Zuges

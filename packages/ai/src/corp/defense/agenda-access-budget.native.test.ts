@@ -8,6 +8,7 @@ import { assessCorpAgendaWindowRisk } from "./corp-agenda-window-risk";
 import {
   readCorpCentralAgendaExposure,
   readCorpPublicOffServerAccessThreat,
+  readCorpTerminalEntrances,
 } from "./corp-central-defense-facts-adapter";
 
 function prepare(options: {
@@ -291,3 +292,34 @@ it("does not grant a fresh attack after the last click", () => {
     terminalAccessPossible: false,
   });
 });
+
+it.each([
+  { scored: 2, panorama: true, direct: ["hq"], diverted: [] },
+  { scored: 2, panorama: false, direct: [], diverted: [] },
+  {
+    scored: 3,
+    panorama: true,
+    direct: ["hq", "archives"],
+    diverted: ["hq", "archives"],
+  },
+  {
+    scored: 3,
+    panorama: false,
+    direct: ["hq", "archives"],
+    diverted: ["hq", "archives"],
+  },
+])(
+  "groups only independently terminal entrances with $scored scored agendas and Panorama=$panorama",
+  ({ scored, panorama, direct, diverted }) => {
+    const { start } = prepare({
+      rig: panorama ? [274, 701] : [274],
+      hq: 2,
+      scored,
+      clicks: 1,
+    });
+    const entrances = (primary: string) =>
+      readCorpTerminalEntrances(start, primary).map((s) => s.id);
+    expect(entrances("hq")).toEqual(direct);
+    expect(entrances("archives")).toEqual(diverted);
+  },
+);
