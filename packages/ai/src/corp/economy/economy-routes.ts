@@ -2,6 +2,7 @@ import {
   currentCorpRenewableCounterPayout,
   currentCorpRenewableCounterRez,
 } from "./renewable-source-counter-payout";
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { currentRepairDraw } from "../../actions/maintenance-reserve";
 import { automaticRunIncomeFacts } from "./automatic-run-income-choice";
 import { decisionDerivedValue } from "../../decision-derived-cache";
@@ -410,7 +411,10 @@ export function assessCorpEconomyFundingRoute(
     liquidationAdmitted = true;
     return true;
   });
-  const currentCredits = context.input.playerView.own.credits;
+  const currentCredits =
+    signal.kind === "reserve" && signal.mandatoryCreditObligation
+      ? corpGeneralCredits(context.input)
+      : context.input.playerView.own.credits;
   const demandForTarget = (
     targetCredits: number,
     evidence: readonly string[],

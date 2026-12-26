@@ -86,6 +86,54 @@ const CORP_DECK: DeckDefinition = {
 describe("Corp restricted install/rez credit real-Engine capability", () => {
   afterEach(resetResidentPlanPortfolioMemory);
 
+  it.each([[0, 1], [1, 1], [1, 2]] as const)(
+    "funds the turn deadline from free credits only (free %i, due %i)",
+    (free, due) => {
+      const state = preparedOriginalCorp();
+      state.corp.credits = free;
+      state.corp.clicks = 1;
+      state.activeObligationDebtCount = due;
+      const source = contractId(state);
+      state.cardInstances[source]!.advancementCounters = 1;
+      const paid = apply(state, getLegalActions(state, "corp").find(
+        (a) => a.type === "activated_card_ability" && a.source === source,
+      )!);
+      const input = decisionInput(paid, ORIGINAL_DECK);
+      expect(input.playerView.own).toMatchObject({
+        credits: free + 3, installRezOnlyCredits: 3,
+        corpEndTurnCreditObligation: { creditsDue: due },
+      });
+      const { action, plan, root } = expectCurrentPlanBinding(
+        input, chooseCorpAction(input), { root: "corp.economy" },
+      );
+      expect(action.type).toBe("gain_credit");
+      if (free < due) {
+        expect(plan.priority).toMatchObject({ effectiveClass: "P1" });
+        expect(root.moduleState).toMatchObject({
+          signal: {
+            kind: "reserve", gap: due - free, targetCredits: due,
+            mandatoryCreditObligation: { creditsDue: due, stateVersion: paid.stateVersion },
+            fundingRouteAssessment: {
+              headActionId: action.actionId,
+              fundingProgress: { projectedCredits: free + 1, targetCredits: due },
+            },
+          },
+        });
+        const lost = apply(paid, input.legalActions.find((a) => a.type === "end_turn")!);
+        expect(lost.winner).toBe("runner");
+        assertReplay(state, lost);
+      } else {
+        expect(plan.priority).not.toMatchObject({ effectiveClass: "P1" });
+      }
+      const funded = apply(paid, action);
+      const after = apply(funded, getLegalActions(funded, "corp").find((a) => a.type === "end_turn")!);
+      expect(after.winner).toBeNull();
+      expect(after.corp.credits).toBe(free + 1 - due);
+      expect(after.corpTemporaryInstallRezCredits).toBeUndefined();
+      assertReplay(state, after);
+    },
+  );
+
   it("does not admit a zero-click terminal funding need without an executable head", () => {
     const state = preparedOriginalTerminalReserve(3, 0);
     const input = decisionInput(state, ORIGINAL_DECK);

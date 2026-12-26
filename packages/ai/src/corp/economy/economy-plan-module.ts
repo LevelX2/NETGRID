@@ -10,7 +10,7 @@ import {
 } from "../../plans/corp-core-module-support";
 import { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import { uncoveredFundingRouteId } from "../../plans/funding-route";
-import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import { corpGeneralCredits, currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import {
   corpGenericDefensePriorityClass,
@@ -189,7 +189,7 @@ function validatedEconomyNeeds(
       signal.mandatoryCreditObligation.stateVersion !==
         context.input.playerView.stateVersion ||
       signal.targetCredits !== requiredCredits ||
-      signal.gap !== requiredCredits - context.input.playerView.own.credits ||
+      signal.gap !== requiredCredits - corpGeneralCredits(context.input) ||
       signal.gap <= 0 ||
       signal.actionIds.some(
         (id) =>

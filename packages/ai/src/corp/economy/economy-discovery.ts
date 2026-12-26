@@ -2,7 +2,7 @@ import { automaticRunIncomeSignals } from "./automatic-run-income-choice";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
-import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import { corpGeneralCredits, currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { corpTurnLiquidityDevelopmentNeed } from "./economy-domain-signals";
 import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
@@ -170,13 +170,15 @@ export function buildCorpEconomySignals({
       ...corpMaintenanceIncomeRepairs(input, candidates, scoreProjects),
       ...((): CorpCorePlanDomain["economyNeeds"] => {
         const due = currentCorpCreditObligation(input);
-        if (due === undefined || input.playerView.own.credits >= due) return [];
+        if (due === undefined) return [];
+        const free = corpGeneralCredits(input);
+        if (free >= due) return [];
         return [
           {
             kind: "reserve",
             needId: `mandatory-credit-obligation:${currentTurnKey}`,
             targetCredits: due,
-            gap: due - input.playerView.own.credits,
+            gap: due - free,
             actionIds: terminalFundingActionIds.filter((id) =>
               candidates.some(
                 (candidate) =>
