@@ -2,6 +2,8 @@ import {
   explainPlanCompetition,
   matchesPlanPreview,
 } from "./corp-plan-comparison-explanation";
+import { matchesExecutedHead } from "./corp-ice-competition";
+import { explainIceDestination } from "./corp-ice-destination-explanation";
 import { compareCorpFirstClick } from "./corp-first-click-comparison";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
@@ -648,7 +650,8 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
         ))
     )
       throw Error("corp_explanation:requested_ice_binding");
-    if (w.domain && (!c || !observation.admission))
+    const iceDestination = explainIceDestination(batch, k);
+    if (w.domain && ((!c && !iceDestination) || !observation.admission))
       throw Error("corp_explanation:missing_search");
     const decision = c ? explainOptions(batch, w, c) : null;
     const candidates = observation.heads.map((h) => {
@@ -672,12 +675,14 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       };
     });
     if (
+      !iceDestination &&
       (w.kind === "plan" || decision?.competition) &&
       (applied.resolution.kind !== "plan" ||
         (decision?.competition &&
           (decision.options[decision.selected]?.binding.plan !==
             applied.resolution.planId ||
-            w.comparison?.winner.step !== applied.resolution.stepId ||
+            !w.comparison ||
+            !matchesExecutedHead(w.comparison.winner, applied) ||
             w.comparison.winner.rootPlan !==
               decision.options[decision.selected]?.binding.root)) ||
         decision?.options[decision.selected]?.binding.action !==
@@ -749,6 +754,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       proposals,
       candidates,
       decision,
+      ...(iceDestination ? { iceDestination } : {}),
       defense: w.domain
         ? {
             band: w.domain.band,

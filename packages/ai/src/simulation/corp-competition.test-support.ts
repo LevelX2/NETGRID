@@ -2,7 +2,10 @@ import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { standardSnapshot } from "./rd-express.test-support";
 
-export function iceOpening(suffix: number, threePoints = false) {
+export function iceOpening(
+  suffix: number,
+  threePoints: boolean | "two_incomes" = false,
+) {
   const base = standardSnapshot("standard_corp_original_speed_v10");
   const profile = classicFormatProfile("unlimited");
   const corp = createDeckSnapshot(
@@ -15,7 +18,12 @@ export function iceOpening(suffix: number, threePoints = false) {
         ? [
             { cardId: 402, quantity: 7 },
             { cardId: 449, quantity: 8 },
-            { cardId: 502, quantity: 30 },
+            ...(threePoints === "two_incomes"
+              ? [
+                  { cardId: 493, quantity: 15 },
+                  { cardId: 502, quantity: 15 },
+                ]
+              : [{ cardId: 502, quantity: 30 }]),
           ]
         : [
             { cardId: 65, quantity: 10 },

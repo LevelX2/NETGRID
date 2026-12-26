@@ -29,6 +29,19 @@ function bound(head: Head, route: Route) {
   );
 }
 
+export function matchesExecutedHead(head: Head, window: CorpAgendaWindow) {
+  const resolution = window.resolution;
+  return (
+    resolution.kind === "plan" &&
+    resolution.stateVersion === window.stateVersion &&
+    head.candidate === resolution.candidateId &&
+    head.plan === resolution.planId &&
+    head.step === resolution.stepId &&
+    head.actionId === resolution.actionId &&
+    (window.selection !== "direct" || window.actionId === resolution.actionId)
+  );
+}
+
 export function inspectIceCompetition(
   domain: Domain,
   window: CorpAgendaWindow,
@@ -40,13 +53,7 @@ export function inspectIceCompetition(
   const winner = search.heads.find(
     (h) => h.candidate === resolution.candidateId,
   );
-  if (
-    !winner ||
-    winner.plan !== resolution.planId ||
-    winner.step !== resolution.stepId ||
-    winner.actionId !== resolution.actionId ||
-    (window.selection === "direct" && window.actionId !== resolution.actionId)
-  )
+  if (!winner || !matchesExecutedHead(winner, window))
     throw Error("corp_strategy:unbound_winner");
   // The protected agenda can still be blocked at the moment when its
   // prerequisite is executable. Record that first step before looking for

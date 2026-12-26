@@ -47,6 +47,27 @@ keinen solchen Folgeauftrag. Die ausgeführte Aktion steht immer unter
 `execution` am Fenster. Die [nativen Beispiele](../../../packages/ai/src/simulation/corp-maestro-explanation.native.test.ts)
 prüfen unter anderem den Wechsel von Platz 1 auf 3 bei offenem Platz 0.
 
+Bei zwei Klicks kann die Verteidigung dasselbe ICE für die Zentrale
+und für einen Wertungsplan am Außenfort prüfen. Dann beschreibt
+`iceDestination` die Zielwahl, `decision` bleibt leer.
+`result.target` bezeichnet die geprüfte Zentrale, `target` den gewählten
+Ort und `appliedTarget` den Einbauort dieser ICE-Kopie. Ein offener
+Vergleich gibt kein Ziel vor. `next` zeigt den unmittelbar anschließenden
+Corp-Schritt im selben Zug, sofern die Folge so weit gespielt wurde.
+
+| `iceDestination.execution` | Aussage |
+| --- | --- |
+| `abstained` | Der Zielvergleich blieb offen. |
+| `other_plan` | Die Corp führte den vorgeschlagenen ersten Schritt nicht direkt aus. |
+| `first_only` | Der Lauf endete mit dem ICE-Einbau. |
+| `replanned` | Die Partie ging weiter und der anschließende Befehl bestätigte die vorgesehene Folge nicht. |
+| `confirmed` | Beide Befehle wurden mit der richtigen Quelle am vorgesehenen Ort ausgeführt. |
+
+Eine neue Regelentscheidung zwischen den Klicks unterbricht die Bestätigung.
+Für die Prüfung zählt der nächste echte Befehl mit passender Version und
+frischer legaler Aktion. Interne Schritte der Engine bleiben unsichtbar.
+Ein zufallsabhängiger Einbau allein belegt keine Zielwahl.
+
 Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Übergängen. Sie kann weder unbesuchte Kombinationen bewerten noch interne
 Überlegungen rekonstruieren, für die ein Modul kein Signal erzeugt hat.
