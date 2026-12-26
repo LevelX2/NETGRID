@@ -13,8 +13,15 @@ import {
 } from "../../plans/resident-plan-portfolio-memory";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison";
-import { beginCorpObservation } from "../../plans/corp-decision-observation";
-import { summarizeAgendaWindows } from "../../simulation/corp-agenda-exposure";
+import {
+  beginCorpObservation,
+  observedCorpProbe,
+} from "../../plans/corp-decision-observation";
+import {
+  explainAgendaExposure,
+  summarizeAgendaWindows,
+  verifyAgendaOrigins,
+} from "../../simulation/corp-agenda-exposure";
 import { corpAgendaSafekeepingCreditReserve } from "../defense/agenda-safekeeping-reserve";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { candidatePreservesMandatoryCreditObligation } from "../../plans/turn-remainder-search";
@@ -272,15 +279,43 @@ it("keeps current protection reserved when the native future scoring window is u
   expect(() => summarizeAgendaWindows(missingTarget)).toThrow(
     "agenda_window_binding",
   );
-  expect(
-    compareCorpAgendaInstallWindow(game.input(), install, 0, "safekeeping"),
-  ).toMatchObject({
-    knowledge: "known",
-    disposition: "improves_access_exposure",
-    reservedScoreCredits: 0,
-  });
-  const chosen = game.decide();
+  const receipt = beginCorpObservation(game.input());
+  const strategy = observedCorpProbe(receipt);
+  const chosen = game.decide({ strategy });
   expect(chosen.action.actionId).toBe(install.actionId);
+  const check = receipt.windowChecks.find((c) => c.purpose === "safekeeping")!;
+  expect(check).toMatchObject({
+    action: install.actionId,
+    source: install.source,
+    site: "r1",
+    reserve: 0,
+    pair: expect.any(Number),
+  });
+  expect(receipt.safekeeping).toMatchObject([
+    {
+      action: install.actionId,
+      reason: "improves_access_exposure",
+      outcome: "offered",
+      protection: { rez: 2, reserve: 0, remaining: 0 },
+    },
+  ]);
+  expect(explainAgendaExposure(receipt)?.actions).toBe(1);
+  verifyAgendaOrigins(receipt, strategy.discovered!, strategy.reconciled!);
+  const removed = structuredClone(receipt);
+  removed.safekeeping.pop();
+  expect(() => explainAgendaExposure(removed)).toThrow(
+    "agenda_safekeeping_binding",
+  );
+  const inconsistent = structuredClone(receipt);
+  inconsistent.safekeeping[0]!.reason = "comparable_contested_window";
+  expect(() => explainAgendaExposure(inconsistent)).toThrow(
+    "agenda_safekeeping_binding",
+  );
+  const invalid = structuredClone(receipt);
+  invalid.safekeeping[0]!.outcome = "risk";
+  expect(() =>
+    verifyAgendaOrigins(invalid, strategy.discovered!, strategy.reconciled!),
+  ).toThrow("agenda_safekeeping_origin");
   game.apply(chosen.action, chosen.decision.selectedChoices);
   game.nextCorpTurn();
   const held = game.decide();
@@ -499,13 +534,43 @@ it("does not offer safekeeping against an installed public breaker that reaches 
       action.payload?.placement === "root" &&
       action.payload.serverId === "r1",
   )!;
-  expect(
-    compareCorpAgendaInstallWindow(input, install, 0, "safekeeping"),
-  ).toMatchObject({
-    knowledge: "known",
-    disposition: "comparable_contested_window",
-  });
-  const chosen = game.decide();
+  const receipt = beginCorpObservation(input);
+  const strategy = observedCorpProbe(receipt);
+  const chosen = game.decide({ strategy });
+  expect(receipt.safekeeping).toContainEqual(
+    expect.objectContaining({
+      action: install.actionId,
+      reason: "comparable_contested_window",
+      outcome: "risk",
+      protection: null,
+    }),
+  );
+  expect(receipt.windowChecks).toContainEqual(
+    expect.objectContaining({
+      action: install.actionId,
+      purpose: "safekeeping",
+      reserve: 0,
+    }),
+  );
+  expect(explainAgendaExposure(receipt)).not.toBeNull();
+  verifyAgendaOrigins(receipt, strategy.discovered!, strategy.reconciled!);
+  // Duplicating a rejected comparison leaves the offer count unchanged.
+  const duplicate = structuredClone(receipt);
+  const check = duplicate.windowChecks.find(
+    (row) => row.action === install.actionId && row.purpose === "safekeeping",
+  )!;
+  duplicate.windowChecks.push(check);
+  duplicate.safekeeping.push(
+    receipt.safekeeping.find((row) => row.action === install.actionId)!,
+  );
+  expect(() =>
+    verifyAgendaOrigins(duplicate, strategy.discovered!, strategy.reconciled!),
+  ).toThrow("agenda_safekeeping_origin");
+  receipt.safekeeping.find((row) => row.action === install.actionId)!.outcome =
+    "protection";
+  expect(() => explainAgendaExposure(receipt)).toThrow(
+    "agenda_safekeeping_binding",
+  );
   expect(
     chosen.trace.turnPlanning?.agendaComparison?.lines.some(
       (line) => line.family === "safekeeping",

@@ -10,7 +10,7 @@ import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import {
   beginCorpObservation,
   type CorpDecisionObservation,
-  type ObservedCorpProbe,
+  observedCorpProbe,
 } from "../plans/corp-decision-observation";
 import type { CorpDeckPreparation } from "./corp-deck-preparation";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
@@ -431,17 +431,7 @@ export function createCorpStrategyRecorder(
           observation.procedure = details;
         }
       }
-      const probe: ObservedCorpProbe = observation
-        ? {
-            ownerDecisions: observation.ownerDecisions,
-            agendaWindows: {
-              notes: new WeakMap(),
-              pairs: observation.windowPairs,
-              checks: observation.windowChecks,
-            },
-            draws: observation.draws,
-          }
-        : {};
+      const probe = observation ? observedCorpProbe(observation) : {};
       measurement.probe.strategy = probe;
       const hand = handSupply(input, preparation);
       frames.push({

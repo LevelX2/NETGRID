@@ -571,7 +571,11 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
     )
       throw Error("corp_explanation:missing_or_stale_observation");
     const agendaExposure = explainAgendaExposure(observation);
-    verifyAgendaOrigins(observation, w.domain?.discovered ?? []);
+    verifyAgendaOrigins(
+      observation,
+      w.domain?.discovered ?? [],
+      w.domain?.reconciled ?? [],
+    );
     const c = w.domain?.search.strategicChoice;
     const validateSites = (
       scope: typeof observation.waitWindow,

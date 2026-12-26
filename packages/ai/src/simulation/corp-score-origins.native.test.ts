@@ -140,7 +140,11 @@ function checkAgendaWindows(batch: CorpStrategyBatch) {
   );
   check.origins = [0];
   expect(() =>
-    verifyAgendaOrigins(frame.observation!, frame.domain!.discovered),
+    verifyAgendaOrigins(
+      frame.observation!,
+      frame.domain!.discovered,
+      frame.domain!.reconciled,
+    ),
   ).toThrow("agenda_window_origin");
 }
 

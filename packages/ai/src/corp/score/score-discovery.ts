@@ -44,6 +44,7 @@ import { corpConditionalScoreCreditFunding } from "./score-conditional-credit-fu
 import { withCorpFirstAdvanceRezFunding } from "./score-first-advance-timing";
 import { withCorpDeferredAdvanceBudget } from "./score-deferred-advance-window";
 import {
+  type SafekeepingObserver,
   withCorpAgendaSafekeeping,
   corpSafekeepingProjectsWithoutAdvance,
 } from "./agenda-safekeeping";
@@ -200,6 +201,7 @@ export function discoverCorpDirectScoreProjects({
 }
 
 export function reconcileCorpScoreProjects({
+  agendaWindows,
   observeAlternatives,
   input,
   candidates,
@@ -226,6 +228,7 @@ export function reconcileCorpScoreProjects({
   residentProjectIdentities: ReadonlyMap<string, string>;
   centralDefenseAllocation: CorpCentralDefenseAllocation;
   previous: ResidentPlanPortfolio | undefined;
+  agendaWindows?: SafekeepingObserver;
   observeAlternatives?: (alternatives: readonly ScoreAlternative[]) => void;
 }): {
   requiredScoreCreditFloor: number;
@@ -623,8 +626,21 @@ export function reconcileCorpScoreProjects({
         centralDefenseAllocation,
       ),
     )
-    .map((project) =>
-      withCorpAgendaSafekeeping(input, project, candidates, previous),
+    .map((project, index) =>
+      withCorpAgendaSafekeeping(
+        input,
+        project,
+        candidates,
+        previous,
+        agendaWindows && origins
+          ? {
+              ...agendaWindows,
+              origins: origins.sources(
+                concreteScoreProjectsBeforeOpeningRush[index]!,
+              ),
+            }
+          : undefined,
+      ),
     );
   const scoreProjects = preparedProjects.filter((project) => {
     const server = project.counterBank?.serverId;

@@ -14,7 +14,30 @@ import {
   corpScoreProtectionNeedIsSatisfied,
   remainingAgendaAdvancementCreditsAfterAction,
 } from "./score-protection-needs";
-import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison";
+import {
+  compareCorpAgendaInstallWindow,
+  type CorpAgendaWindowObserver,
+} from "./score-agenda-window-comparison";
+
+export type SafekeepingReview = {
+  action: string;
+  project: string;
+  reason: string;
+  outcome: "risk" | "protection" | "offered";
+  protection: {
+    rez: number;
+    reserve: number;
+    remaining: number;
+    pointsAfterDefense: number;
+    preservesCredits: boolean;
+    preservesClicks: boolean;
+  } | null;
+  protectionUnknown: string | null;
+};
+
+export type SafekeepingObserver = CorpAgendaWindowObserver & {
+  safekeeping: SafekeepingReview[];
+};
 
 /** A distinct current purpose. Missing score funding is never itself evidence. */
 export function withCorpAgendaSafekeeping(
@@ -22,6 +45,7 @@ export function withCorpAgendaSafekeeping(
   project: CorpScoreProjectSignal,
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
+  observation?: SafekeepingObserver & { origins: readonly number[] },
 ): CorpScoreProjectSignal {
   if (
     !project.agendaInstanceId ||
@@ -67,12 +91,42 @@ export function withCorpAgendaSafekeeping(
     action,
     0,
     "safekeeping",
+    observation ? { ...observation, project: project.projectId } : undefined,
   );
+  function record(
+    outcome: SafekeepingReview["outcome"],
+    assessment?: ReturnType<typeof corpScoringProtectionAssessment>,
+  ) {
+    observation?.safekeeping.push({
+      action: comparison.actionId,
+      project: project.projectId,
+      reason:
+        comparison.knowledge === "known"
+          ? comparison.disposition
+          : comparison.reason,
+      outcome,
+      protection:
+        assessment?.knowledge === "known"
+          ? {
+              rez: assessment.totalSelectedRezCost,
+              reserve: assessment.totalScoreReserveCredits,
+              remaining: assessment.creditsAfterDefense,
+              pointsAfterDefense: assessment.agendaPointsAfterDefense,
+              preservesCredits: assessment.preservesScoreCreditReserve,
+              preservesClicks: assessment.preservesHardClickReserve,
+            }
+          : null,
+      protectionUnknown:
+        assessment?.knowledge === "unknown" ? assessment.unknownReason : null,
+    });
+  }
   if (
     comparison.knowledge !== "known" ||
     comparison.disposition !== "improves_access_exposure"
-  )
+  ) {
+    if (observation) record("risk");
     return project;
+  }
   const need = corpFundedScoreProtectionNeed(
     input,
     candidate,
@@ -90,8 +144,11 @@ export function withCorpAgendaSafekeeping(
     protection.agendaPointsAfterDefense < 0 ||
     !protection.preservesScoreCreditReserve ||
     !protection.preservesHardClickReserve
-  )
+  ) {
+    if (observation) record("protection", protection);
     return project;
+  }
+  if (observation) record("offered", protection);
   const {
     fundingGap,
     fundingMilestone,

@@ -9,9 +9,12 @@ import type { observeIceInstall } from "./corp-installation-review";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
 import type {
   CorpAgendaWindowCheck,
-  CorpAgendaWindowObserver,
   CorpAgendaWindowPair,
 } from "../corp/score/score-agenda-window-comparison";
+import type {
+  SafekeepingObserver,
+  SafekeepingReview,
+} from "../corp/score/agenda-safekeeping";
 import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 import type { CorpScoreDrawObservation } from "../runtime/corp-economy/corp-defensive-draw";
 
@@ -80,8 +83,23 @@ export function observeAgendaSearch(rows: CorpOwnerObservation[]) {
 export type ObservedCorpProbe = CorpStrategyProbe & {
   draws?: CorpScoreDrawObservation[];
   ownerDecisions?: CorpOwnerObservation[];
-  agendaWindows?: CorpAgendaWindowObserver;
+  agendaWindows?: SafekeepingObserver;
 };
+
+export function observedCorpProbe(
+  observation: CorpDecisionObservation,
+): ObservedCorpProbe {
+  return {
+    ownerDecisions: observation.ownerDecisions,
+    agendaWindows: {
+      notes: new WeakMap(),
+      pairs: observation.windowPairs,
+      checks: observation.windowChecks,
+      safekeeping: observation.safekeeping,
+    },
+    draws: observation.draws,
+  };
+}
 
 export function observeHead(
   h: TurnPlanningHeadCandidate,
@@ -166,6 +184,7 @@ export type CorpDecisionObservation = {
   }[];
   merged: { candidate: string; into: string; reason: string }[];
   ownerDecisions: CorpOwnerObservation[];
+  safekeeping: SafekeepingReview[];
   windowChecks: CorpAgendaWindowCheck[];
   windowPairs: CorpAgendaWindowPair[];
   draws: CorpScoreDrawObservation[];
@@ -231,6 +250,7 @@ export function beginCorpObservation(
       site: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
     })),
     ownerDecisions: [],
+    safekeeping: [],
     windowChecks: [],
     windowPairs: [],
     draws: [],

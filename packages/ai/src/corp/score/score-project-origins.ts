@@ -78,5 +78,8 @@ export function trackScoreOrigins(
       };
     });
   }
-  return { merge, finish };
+  function sources(project: Project): readonly number[] {
+    return origins.get(project)!;
+  }
+  return { merge, finish, sources };
 }

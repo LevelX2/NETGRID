@@ -605,6 +605,7 @@ function buildCorpDomain(
     exactLastClickLiquidityHeadAvailable,
     ownAgendas,
   } = reconcileCorpScoreProjects({
+    ...(strategy?.agendaWindows ? { agendaWindows: strategy.agendaWindows } : {}),
     ...(strategy
       ? {
           observeAlternatives(rows) {

@@ -70,7 +70,10 @@ function verifyInstallations(o: Observation) {
 export function verifyAgendaOrigins(
   o: CorpDecisionObservation,
   discovered: NonNullable<CorpStrategyProbe["discovered"]>,
+  reconciled: NonNullable<CorpStrategyProbe["reconciled"]>,
 ) {
+  const examined = new Set<number>();
+  let safety = 0;
   for (const check of o.windowChecks) {
     const source = discovered[check.origins[0]!];
     if (
@@ -79,10 +82,42 @@ export function verifyAgendaOrigins(
       source.project !== check.project ||
       source.agenda !== check.source ||
       source.fort !== check.site ||
-      !source.actions.includes(check.action)
+      !check.origins.some((id) =>
+        discovered[id]?.actions.includes(check.action),
+      )
     )
       throw Error("corp_explanation:agenda_window_origin");
+    if (check.purpose !== "safekeeping") continue;
+    // The later comparison belongs to the surviving proposal, including
+    // all actual contributors if the reducer combined two install routes.
+    const { via, reconciled: index } = source.selection;
+    const final = index === null ? undefined : reconciled[index];
+    const review = o.safekeeping[safety++];
+    if (
+      !review ||
+      index === null ||
+      examined.has(index) ||
+      !final ||
+      final.project !== check.project ||
+      final.agenda !== check.source ||
+      final.fort !== check.site ||
+      !final.actions.includes(check.action) ||
+      via.length !== check.origins.length ||
+      via.some((id, k) => id !== check.origins[k]) ||
+      (review.outcome === "offered") !==
+        (final.disposition === "corp_agenda_safekeeping")
+    )
+      throw Error("corp_explanation:agenda_safekeeping_origin");
+    examined.add(index);
   }
+  if (
+    reconciled.some(
+      (project, index) =>
+        project.disposition === "corp_agenda_safekeeping" &&
+        !examined.has(index),
+    )
+  )
+    throw Error("corp_explanation:agenda_safekeeping_origin");
 }
 
 type Copy = { source: string; title: string | null; points: number | null };
@@ -95,11 +130,29 @@ export function explainAgendaExposure(o: CorpDecisionObservation) {
     (row) =>
       row.module === "corp.score_agenda" && row.scoreOrigin !== undefined,
   );
-  if (owners.length !== o.windowChecks.length)
-    throw Error("corp_explanation:agenda_window_origin");
-  for (const [index, check] of o.windowChecks.entries()) {
-    const owner = owners[index]!;
+  let direct = 0;
+  let safety = 0;
+  for (const check of o.windowChecks) {
+    if (check.purpose === "safekeeping") {
+      const row = o.safekeeping[safety++];
+      if (
+        !row ||
+        row.project !== check.project ||
+        row.action !== check.action ||
+        (row.reason === "improves_access_exposure") !==
+          (row.outcome !== "risk") ||
+        (check.pair === null
+          ? row.reason !== check.reason || row.outcome !== "risk"
+          : check.reserve !== 0) ||
+        (row.outcome === "offered" && !row.protection) ||
+        (row.outcome === "risk" && row.protection !== null)
+      )
+        throw Error("corp_explanation:agenda_safekeeping_binding");
+      continue;
+    }
+    const owner = owners[direct++];
     if (
+      !owner ||
       check.origins.length !== 1 ||
       owner.scoreOrigin !== check.origins[0] ||
       owner.subject !== check.project ||
@@ -109,6 +162,8 @@ export function explainAgendaExposure(o: CorpDecisionObservation) {
     )
       throw Error("corp_explanation:agenda_window_origin");
   }
+  if (direct !== owners.length || safety !== o.safekeeping.length)
+    throw Error("corp_explanation:agenda_window_origin");
   return summary;
 }
 
