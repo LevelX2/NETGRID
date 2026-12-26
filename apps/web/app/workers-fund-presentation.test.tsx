@@ -112,7 +112,11 @@ it.each(["de", "en", "fr"] as const)(
         const effect = event.publicPayload.resolvedEffects?.find(
           (e) => e.kind === "take_hosted_credits",
         );
-        if (effect) expect(item.title).toContain(String(effect.amount));
+        if (effect?.amount === 0)
+          expect(item.title).toContain(
+            { de: "keine Entnahme", en: "no withdrawal", fr: "aucun retrait" }[locale],
+          );
+        else if (effect) expect(item.title).toContain(String(effect.amount));
         for (const detailMode of ["simple", "full"] as const) {
           const html = renderToStaticMarkup(
             <IntlProvider
@@ -138,7 +142,9 @@ it.each(["de", "en", "fr"] as const)(
               e.kind === "take_hosted_credits" ||
               e.kind === "add_hosted_credits",
           );
-          if (creditEffect)
+          if (creditEffect?.kind === "take_hosted_credits" && creditEffect.amount === 0)
+            expect(html).not.toContain('data-credit-amount="0"');
+          else if (creditEffect)
             expect(html).toContain(
               `data-credit-amount="${creditEffect.amount}"`,
             );

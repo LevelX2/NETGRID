@@ -195,10 +195,7 @@ export function formatSemanticChronicleEvent(
     actionType === "access_card" && payload.publicRevealKind === "reveal"
       ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
       : undefined;
-  const hostedCreditsTaken = numberValue(payload.hostedCreditsTaken);
-  const hostedCreditsAdded = positiveIntegerValue(payload.hostedCreditsAdded);
-  const hostedCreditAbility =
-    actionType === "trigger_ability" || actionType === "activated_card_ability";
+
   let category =
     actionType === "play_event" && payload.runnerEventRun === true
       ? "run"
@@ -224,6 +221,9 @@ export function formatSemanticChronicleEvent(
   const mergedEffects = resolvedEffectsFromPayload(
     payload.resolvedEffects,
   ).filter((effect) => shouldMergeCardResolverEffect(event, effect));
+  const firstResult =
+    actionType === "activated_card_ability" ? mergedEffects[0] : undefined;
+  let reportedHostedEffectId: number | undefined;
   const resolverTitle =
     cardDefinitionId === undefined
       ? undefined
@@ -460,22 +460,30 @@ export function formatSemanticChronicleEvent(
     );
     detailChips = [sourceTitle, cardTitle];
     category = "card";
-  } else if (hostedCreditAbility && hostedCreditsTaken !== undefined) {
+  } else if (
+    firstResult?.kind === "take_hosted_credits" ||
+    firstResult?.kind === "add_hosted_credits"
+  ) {
+    const take = firstResult.kind === "take_hosted_credits";
+    const amount = numberValue(firstResult.amount);
+    if (
+      amount === undefined ||
+      !cardDefinitionId ||
+      firstResult.sourceDefinitionId !== cardDefinitionId
+    )
+      throw Error("chronicle_hosted_action_binding_missing");
     explicitTitle = translate(
-      payload.hostedCreditsAfter === 0
-        ? "effect.allHostedCreditsTaken"
-        : "effect.hostedCreditsTaken",
-      { subject, amount: hostedCreditsTaken, source: cardTitle },
+      !take
+        ? "effect.hostedCreditsAdded"
+        : amount === 0
+          ? "effect.hostedWithdrawalDeclined"
+          : firstResult.remainingCounters === 0
+            ? "effect.allHostedCreditsTaken"
+            : "effect.hostedCreditsTaken",
+      { subject, amount, source: cardTitle },
     );
-    detailChips = [cardTitle, `+${hostedCreditsTaken}`];
-    category = "economy";
-  } else if (hostedCreditAbility && hostedCreditsAdded !== undefined) {
-    explicitTitle = translate("effect.hostedCreditsAdded", {
-      subject,
-      amount: hostedCreditsAdded,
-      source: cardTitle,
-    });
-    detailChips = [cardTitle];
+    reportedHostedEffectId = firstResult.effectId;
+    detailChips = take && amount > 0 ? [cardTitle, `+${amount}`] : [cardTitle];
     category = "economy";
   } else if (
     context.accessContext &&
@@ -1097,7 +1105,11 @@ export function formatSemanticChronicleEvent(
     event,
     result,
     context,
-    mergedEffects,
+    reportedHostedEffectId === undefined
+      ? mergedEffects
+      : mergedEffects.filter(
+          (effect) => effect.effectId !== reportedHostedEffectId,
+        ),
     {
       viewerSide: side,
       actorSubject: subject,

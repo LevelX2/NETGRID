@@ -3878,6 +3878,7 @@
       "icebreakerStrengthEnded": "Stärkebeitrag von {source} für {card} endet (−{amount}).",
       "redacted": "Ein verdeckter Effekt wurde aufgelöst.",
       "creditsGained": "{subject}: {amount, plural, one {# Credit} other {# Credits}} durch {source} erhalten.",
+      "hostedWithdrawalDeclined": "{subject} · {source} · keine Entnahme.",
       "hostedCreditsTaken": "{subject}: {amount, plural, one {# Credit} other {# Credits}} von {source} erhalten.",
       "allHostedCreditsTaken": "{subject}: alle {amount} {amount, select, 1 {Credit} other {Credits}} von {source} genommen.",
       "hostedCreditsAdded": "{subject}: {amount, plural, one {# Credit} other {# Credits}} auf {source} gelegt.",

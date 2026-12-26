@@ -1321,14 +1321,16 @@ export function chronicleEventSupplement(
         : undefined) ?? MERGED_EFFECT_KEYS[effect.kind];
     if (!key) continue;
     if (
-      (effect.kind === "take_hosted_credits" &&
-        n("hostedCreditsTaken") !== undefined) ||
-      (effect.kind === "add_hosted_credits" &&
-        n("hostedCreditsAdded") !== undefined &&
-        !["install_card", "rez_card", "rez_ice"].includes(action) &&
-        s("drawInstallStatus") !== "installed")
-    )
+      action === "activated_card_ability" &&
+      effect.kind === "take_hosted_credits" &&
+      amount === 0
+    ) {
+      outcomes.push(t("effect.hostedWithdrawalDeclined", {
+        subject: presentation.actorSubject,
+        source,
+      }));
       continue;
+    }
     const sourceCardResult =
       effect.kind === "add_hosted_credits" ||
       effect.kind === "trash_source" ||
