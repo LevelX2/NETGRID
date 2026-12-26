@@ -141,10 +141,10 @@ export function rezAndTrashDetail(
   }
   if (
     hidden === "aardvark_rez_trash_worm" ||
-    hidden === "aardvark_declined_worm_use"
+    hidden === "breaker_reaction_declined"
   )
     return say(
-      hidden === "aardvark_rez_trash_worm" ? "aardvarkRez" : "aardvarkDeclined",
+      hidden === "aardvark_rez_trash_worm" ? "aardvarkRez" : "breakerReactionDeclined",
       {},
       undefined,
       "run",

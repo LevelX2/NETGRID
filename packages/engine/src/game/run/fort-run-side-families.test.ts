@@ -351,7 +351,7 @@ describe("fort run side families", () => {
       visibility: "private_to_side",
     });
     expect(action.payload).toMatchObject({
-      hiddenZoneAction: "aardvark_interception_window",
+      hiddenZoneAction: "breaker_reaction_opened",
       aardvarkWindowOpened: true,
     });
 
@@ -406,7 +406,7 @@ describe("fort run side families", () => {
     }
     const waiting = getPlayerView(state, "runner");
     expect(waiting.pendingChoice?.options ?? []).toEqual([]);
-    expect(JSON.stringify(waiting)).not.toContain("Aardvark");
+    expect(JSON.stringify(waiting)).not.toMatch(/aardvark/iu);
     expect(JSON.stringify(waiting)).not.toContain(aardvark);
     expect(JSON.stringify(waiting)).not.toContain(decoy);
     const offered = getLegalActions(state, "corp").find((a) => a.type === "resolve_choice")!;

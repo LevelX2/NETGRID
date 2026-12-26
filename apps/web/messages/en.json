@@ -4693,7 +4693,7 @@
       "forcedTrash": "{subject}: trashed {target} at {location} for {source}.",
       "forcedRezTarget": "{subject}: chose {location} for {source}; the Corp must choose to rez or trash it.",
       "aardvarkRez": "{subject}: rezzed Aardvark and trashed Worm.",
-      "aardvarkDeclined": "{subject}: did not rez Aardvark; Worm was used.",
+      "breakerReactionDeclined": "{subject}: declined to react.",
       "priorityRez": "{subject}: rezzed {target} through Priority Requisition; rez cost {amount} {amount, select, 1 {credit} other {credits}}.",
       "paidIceTrash": "{subject}: trashed {target} at {location} with {source} and paid {amount} {amount, select, 1 {credit} other {credits}}.",
       "retainHq": "{subject}: Synchronized Attack on HQ: kept {retained} HQ {retained, select, 1 {card} other {cards}}, discarded {discarded} face down and paid {amount} {amount, select, 1 {credit} other {credits}}.",

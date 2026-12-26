@@ -4693,7 +4693,7 @@
       "forcedTrash": "{subject}: für {source} {target} bei {location} getrasht.",
       "forcedRezTarget": "{subject}: {location} für {source} gewählt; die Korp entscheidet zwischen Rezzen und Trashen.",
       "aardvarkRez": "{subject}: Aardvark gerezzt und Worm getrasht.",
-      "aardvarkDeclined": "{subject}: Aardvark nicht gerezzt; Worm wurde genutzt.",
+      "breakerReactionDeclined": "{subject}: auf eine Reaktion verzichtet.",
       "priorityRez": "{subject}: {target} durch Priority Requisition gerezzt; Rez-Kosten {amount} {amount, select, 1 {Credit} other {Credits}}.",
       "paidIceTrash": "{subject}: {target} bei {location} mit {source} getrasht und {amount} {amount, select, 1 {Credit} other {Credits}} bezahlt.",
       "retainHq": "{subject}: Synchronized Attack on HQ: {retained} {retained, select, 1 {HQ-Karte} other {HQ-Karten}} behalten, {discarded} verdeckt abgeworfen, {amount} {amount, select, 1 {Credit} other {Credits}} bezahlt.",

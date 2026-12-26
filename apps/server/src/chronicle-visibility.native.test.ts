@@ -9,6 +9,7 @@ import { hiddenTwin } from "@netgrid/engine/test-fixtures/hidden-information-twi
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import * as anika from "../../../tests/maintenance-window/anika-pell/fixture";
+import { respond, useWorm, wormEncounter } from "../../../tests/maintenance-window/final-support/chronicle-worm.fixture";
 import { paidPump } from "../../../tests/maintenance-window/final-support/chronicle-pump.fixture";
 import * as support from "../../../tests/maintenance-window/final-support/fixture";
 import * as reserve from "../../../tests/chrysalid-matrix/lady-butterfield/fixture";
@@ -509,3 +510,60 @@ it.each(["mixed", "hidden", "run"] as const)(
     }
   },
 );
+
+it("keeps the identity of an unrezzed reaction private through both paid breaker actions", () => {
+  const { before, aardvarkId } = wormEncounter();
+  const copy = Object.keys(before.cardInstances).find(
+    (id) => id !== aardvarkId && before.cardInstances[id]!.definitionId === 561,
+  )!;
+  expect(copy).toBeDefined();
+  const other = hiddenTwin(before, aardvarkId, copy);
+  other.seed = "private-reacting-card";
+  function act(initial: GameState, source: string) {
+    const first = useWorm(initial, "pump_breaker");
+    expect(first.pendingAardvarkBreakerContinuation?.aardvarkId).toBe(source);
+    expect(getPlayerView(first, "corp").pendingChoice?.options).toHaveLength(2);
+    expect(getPlayerView(first, "runner").pendingChoice?.options ?? []).toEqual(
+      [],
+    );
+    const second = useWorm(respond(first, "decline"), "break_subroutine");
+    const final = respond(second, "decline");
+    expect(final.cardInstances[source]!.rezzed).toBe(false);
+    const steps = final.eventLog.slice(initial.eventLog.length);
+    const replay = replayEvents(initial, steps);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(final));
+    const visible = projection(final, initial.eventLog.length);
+    expect(
+      projection(replay.state, replay.state.eventLog.length - steps.length),
+    ).toEqual(visible);
+    for (const feed of [
+      visible.corp.events,
+      visible.runner.events,
+      visible.observer,
+      visible.corp.replay,
+      visible.runner.replay,
+      visible.corp.tail,
+      visible.runner.tail,
+    ]) {
+      expect(feed).toHaveLength(4);
+      expect(JSON.stringify(feed)).not.toMatch(
+        /aardvark|private-reacting-card|:561\b/iu,
+      );
+      for (const id of [aardvarkId, copy])
+        expect(JSON.stringify(feed)).not.toContain(JSON.stringify(id));
+    }
+    expect(
+      visible.observer.map((e) => e.publicPayload.hiddenZoneAction),
+    ).toEqual([
+      "breaker_reaction_opened",
+      "breaker_reaction_declined",
+      "breaker_reaction_opened",
+      "breaker_reaction_declined",
+    ]);
+    for (const e of visible.observer)
+      expect(e.publicPayload.abilityId).toBe(e.publicPayload.hiddenZoneAction);
+    return visible;
+  }
+  expect(act(before, aardvarkId)).toEqual(act(other, copy));
+});

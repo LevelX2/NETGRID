@@ -4693,7 +4693,7 @@
       "forcedTrash": "{subject} : {target} effacé à {location} pour {source}.",
       "forcedRezTarget": "{subject} : {location} choisi pour {source} ; la Corpo doit choisir entre activer et effacer.",
       "aardvarkRez": "{subject} : Oryctérope activé et Ver effacé.",
-      "aardvarkDeclined": "{subject} : Oryctérope non activé ; Ver a été utilisé.",
+      "breakerReactionDeclined": "{subject} : aucune réaction.",
       "priorityRez": "{subject} : {target} activé grâce à Réquisition prioritaire ; coût d'activation de {amount} {amount, select, 1 {crédit} other {crédits}}.",
       "paidIceTrash": "{subject} : {target} effacé à {location} avec {source} ; {amount} {amount, select, 1 {crédit} other {crédits}} payés.",
       "retainHq": "{subject} : Attaque synchronisée sur le HQ : {retained} {retained, select, 1 {carte} other {cartes}} du QG conservées, {discarded} défaussées face cachée et {amount} {amount, select, 1 {crédit payé} other {crédits payés}}.",

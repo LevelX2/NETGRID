@@ -93,6 +93,15 @@ export function portraitForSide(
   return { portraitId };
 }
 
+// The stored record also feeds the private decision timeline. Only the
+// public explanation and reason code belong in a player's chronicle.
+export function chronicleEventWithoutAiDebug(event: PublicGameEvent): PublicGameEvent {
+  if (!Object.hasOwn(event.publicPayload, "aiDecisionDebug")) return event;
+  const { aiDecisionDebug: _aiDecisionDebug, ...publicPayload } =
+    event.publicPayload;
+  return { ...event, publicPayload };
+}
+
 export function visibleEventTail(
   record: Pick<StoredMatch, "eventLog" | "publicHistoryPrefix">,
   project: (event: PublicGameEvent) => PublicGameEvent,
@@ -127,7 +136,7 @@ export function buildSidePayload(
   const opponentSide = opposite(side);
   const opponentIsAi = deps.isAiSide(opponentSide);
   const eventTail = visibleEventTail(record, (event) =>
-    redactPublicEventForSide(event, side),
+    chronicleEventWithoutAiDebug(redactPublicEventForSide(event, side)),
   );
   const engineView = getPlayerView(record.gameState, side, { publicEventLimit: 0 });
   const playerView = {

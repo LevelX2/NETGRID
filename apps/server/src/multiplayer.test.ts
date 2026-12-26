@@ -16511,6 +16511,10 @@ describe("MVP 0.2 multiplayer service", () => {
       expect(payload.requesterPayload?.side).toBe("runner");
       expect(payload.opponentPayload).toBeUndefined();
       expect(payload.publicEvent?.publicPayload.aiExplanation).toBeTruthy();
+      expect(payload.publicEvent).toEqual(
+        payload.requesterPayload?.playerView.publicEvents.at(-1),
+      );
+      expect(JSON.stringify(payload)).not.toContain("aiDecisionDebug");
       expect(JSON.stringify(payload)).not.toContain("cardInstances");
       expect(JSON.stringify(payload)).not.toContain("Simple Agenda");
     } finally {

@@ -199,6 +199,7 @@ import {
 } from "./internet-hardening";
 import {
   buildSidePayload,
+  chronicleEventWithoutAiDebug,
   visibleEventTail,
   allowsMatchChat,
   playerSlotForSession,
@@ -5678,7 +5679,7 @@ export class MultiplayerService {
         requesterPayload: this.payloadFor(record, input.side),
         opponentPayload: this.payloadFor(record, opposite(input.side)),
       };
-      const publicEvent = record.eventLog.at(-1)?.publicPayload;
+      const publicEvent = result.requesterPayload.playerView.publicEvents.at(-1);
       if (publicEvent) result.publicEvent = publicEvent;
       return result;
     });
@@ -6546,7 +6547,7 @@ export class MultiplayerService {
     const checks = replayStateHashChecks(record);
     const metadata = replayIndexEntryFor(record, checks);
     const projectedEvents = replayEventsForPerspective(record, perspective);
-    const publicEvents = projectedEvents.map(replayChronicleEvent);
+    const publicEvents = projectedEvents.map(chronicleEventWithoutAiDebug);
     const localAnalysis = perspective === "local_analysis";
     const timeline = projectedEvents.map((event, index) =>
       replayTimelineStepFor({
@@ -9881,12 +9882,6 @@ function replayEventsForPerspective(
   perspective: ReplayPerspective,
 ): PublicGameEvent[] {
   return projectReplayEventsForPerspective(record.eventLog, perspective);
-}
-
-function replayChronicleEvent(event: PublicGameEvent): PublicGameEvent {
-  const { aiDecisionDebug: _aiDecisionDebug, ...publicPayload } =
-    event.publicPayload;
-  return { ...event, publicPayload };
 }
 
 function replayStateHashChecks(record: StoredMatch): {
