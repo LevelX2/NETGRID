@@ -7558,6 +7558,25 @@ nach dem Fehlschlag ohne Vertrag. Vor dem Ziehen ist der Treffer unbekannt.
 | Wechselwirkung | Schon vor der [Ziehzulassung](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts) kann ein finanziertes Suchangebot in der [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts) längerfristige Finanzierung einer Zentrale verdrängen (`funded_search_first`). Das belegt weder die spätere Zulassung noch die Wahl. Eine unmittelbare Sieggefahr ist von dieser Sperre ausgenommen. |
 | Auswahl | Erst die zugelassenen Pläne konkurrieren im Zugplaner. Maestro kann nur die dort verbliebenen Alternativen abwägen. Nach dem Ziehen entscheidet der Planer mit dem neuen Wissen erneut. |
 
+**Vorrang vor der Finanzierung einer Zentrale.** Ein Suchangebot prüft
+zuerst, ob nach dem Ziehen noch zwei Pflichtziehungen gedeckt sind.
+Für den Vorrang gegenüber mehrzügigem Ansparen gilt zusätzlich die
+[gemeinsame Grenze für freiwilliges Ziehen](../../../packages/ai/src/runtime/corp-draw-admission.ts).
+Die Handplanung verwendet dafür die aktuelle Ziehprojektion. Bleiben
+nach dem Ziehen nur zwei Karten bei einer Pflichtkarte pro Zug, bleibt
+das Suchangebot in der Diagnose sichtbar. Es verdrängt keine Finanzierung.
+Die reguläre Zulassung weist es als `blocked_deckout_horizon` zurück.
+Die gesonderte Prüfung von zwei Pflichtziehungen bleibt nötig, etwa
+wenn bei zwei Pflichtkarten pro Zug nur drei Karten übrig blieben.
+
+Die [Vertragsprobe](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
+unterscheidet auch eine finanzierte, zulässige Suche von der tatsächlichen
+Wahl. Bei drei Klicks und vier fehlenden Credits weicht die langfristige
+HQ-Finanzierung der Suche, wenn nach dem Ziehen noch drei Karten verbleiben.
+Bei einer Lücke von drei Credits bleibt die Finanzierung im Vergleich
+und gewinnt in dieser Stellung. Der Geldklick muss dem konkreten
+HQ-Auftrag zugeordnet sein.
+
 **Gemeinsamer Bestand.** Bei der [Abstimmung der Wertungsprojekte](../../../packages/ai/src/corp/score/score-discovery.ts)
 ermittelt die Wertung aus der sichtbaren Hand die Kopien für den Abgleich
 vorbereiteter Einbauten. Dieselbe Liste liefert die Anzahl für die

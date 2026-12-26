@@ -791,7 +791,7 @@ function buildCorpDomain(
     ...(alternativeSite ? { comparisonSite: alternativeSite } : {}),
     ...(resources ? { observeCentral: resources.central } : {}),
     ...(strategy?.exclusions ? { exclusions: strategy.exclusions } : {}),
-    financedSearch: agendaSearch?.financedSearch === true,
+    financedSearch: agendaSearch?.canDeferCentralFunding === true,
     terminalRezReserveSignals,
     candidates,
     scoreProjects,

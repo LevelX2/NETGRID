@@ -9,6 +9,7 @@ import {
   corpCandidateProjectsCardDraw,
   exactCurrentCorpDrawAdmissionProjection,
 } from "../../runtime/corp-draw-action-facts";
+import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../../runtime/corp-draw-admission";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
 import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
@@ -132,6 +133,7 @@ export function agendaSearchSignals(
     currentCorpPlaybook(input)?.preferFourAdvanceWindow === true &&
     own.clicks >= 3 &&
     spendable >= 3;
+  let canDeferCentralFunding = false;
   let rejectedDraw = false;
   function reject(
     action: string,
@@ -206,6 +208,21 @@ export function agendaSearchSignals(
         )
           return reject(action, "not_pure_draw");
       }
+      // Defense sees the offer before draw admission. A funded search
+      // already blocked by the deck horizon cannot displace HQ or R&D
+      // funding. Keep the offer for the full hand arbitration and trace.
+      canDeferCentralFunding ||=
+        financedSearch &&
+        !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+          remainingDeckCardsBeforeDraw: own.stackOrRdCount,
+          netDeckConsumption: q.netDeckConsumption,
+          mandatoryBaseDrawCount:
+            q.mandatoryBaseDrawCount ??
+            input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
+          mandatoryGrossDrawCount:
+            q.mandatoryGrossDrawCount ?? corpMandatoryGrossDrawCount,
+          terminalNeedBeforeMandatoryDraw: false,
+        });
       return [
         {
           phase: "search_agenda",
@@ -263,5 +280,5 @@ export function agendaSearchSignals(
         { site: window?.serverId ?? staged, financedSearch },
       );
   }
-  return signals.length ? { signals, financedSearch } : undefined;
+  return signals.length ? { signals, canDeferCentralFunding } : undefined;
 }
