@@ -1,10 +1,13 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 26.12.2026 · Schritte 1–8c in `main` · Paketbau für beide Plattformen bestanden
+Stand 27.12.2026 · Schritte 1–8c in `main` · Schritt 9 lokal abgeschlossen
 
-**Nächster Auftrag** ist der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
-mit Build 1.0.13079. Die vollständige Installationsprobe und die separate
-DEB-Prüfung stehen aus. Die Bilddateien bleiben bis Schritt 10 in Git.
+Der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+belegt den Bildbestand und die Rückwege für die unten genannten Prüfstände.
+Die automatische Windows-Rückkehr gelang mit dem korrigierten Updater
+des Ausgangsstands. Beim unveränderten Paketpaar war die Reparatur nötig.
+Die Nachweise für die Korrekturen gelten jeweils für den separaten Testbau.
+Die Bilddateien bleiben bis zur gesonderten Freigabe von Schritt 10 in Git.
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -509,9 +512,9 @@ VPS-Installation und keine Aktivierung durch einen bloßen Paketbau.
 
 ### 9. Pilot vor dem Entfernen der Git-Bilder abnehmen
 
-#### Ausgangspunkt für die Fortsetzung
+#### Prüfstände und Ergebnis
 
-Der Pilot ist geplant. Verbindlicher Kandidat ist [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
+Referenz für den Pilotversuch ist [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
 mit Build `1.0.13079` und Commit `24073d97e1a357f1148a6d01928abc4d3750f974`.
 Den Commit explizit auswählen, da `main` bereits weitergelaufen ist.
 Die [Bildauswahl](../../data/card-assets/delivery-selection.json) **dieses
@@ -519,9 +522,11 @@ Commits** legt Indexnamen, Größen, SHA-256 und die getrennten Releases
 `assets-game-v1` und `assets-production-v1` in `LevelX2/NETGRID-Assets` fest.
 Beide beziehen sich auf die Bildbasis `9e36c702f846df0cdb8b4364aad30bc89360915c`.
 
-Zuerst die Verfügbarkeit der fünf CI-Artefakte prüfen und die benötigten
-Dateien mit Prüfsummen lokal außerhalb der Versionierung sichern. Das erste
-Artefakt aus #432 läuft laut GitHub am **09.01.2027 um 01:32 UTC** ab.
+Die fünf Artefakte pro Lauf aus #432 und [#425](https://github.com/LevelX2/NETGRID/actions/runs/51683400452)
+sind mit Prüfsummen außerhalb der Versionierung gesichert. Die
+Entwicklungsmanifeste und das eigene Beta-Manifest von 1.0.13079 sind
+signaturgeprüft. Vor einem erneuten Lauf die Paketidentität mit den
+gesicherten Prüfsummen vergleichen.
 Beim Bezug Lauf, Commit, Kanal, Version, Signatur und Paketdigests über
 den vorgesehenen Vertrauenspfad prüfen. Einen Neubau oder anderen Commit
 als eigenen Kandidaten ausweisen. Keine Ergebnisse verschiedener Builds
@@ -532,10 +537,88 @@ als gemeinsamen Installationsnachweis zählen.
 | Spiel | 2.930 | Je 976 WebP-Vollkarten für DE, EN und FR sowie zwei Systembilder |
 | Produktion | 983 | 976 Basisillustrationen, zwei Renderquellen und fünf Ausschnittquellen |
 
-Alle 3.913 Pfade waren am 26.12.2026 auf `7cebb3ff04` weiterhin in Git
-und stimmten in der Größe mit den Indizes überein. Das sind 4.329.035.562
-Byte (4,03 GiB). Der Größenvergleich ersetzt den Hashvergleich in 9a
-nicht. Die übrigen Rasterdateien sind gesondert zu klassifizieren.
+Am Referenzcommit von #432 sind **3.913 Bindungen auf 3.908 verschiedene
+Git-Pfade** verteilt. Beide Auswahlen summieren sich auf 4.329.035.562 Byte.
+Einmal pro Git-Pfad gezählt sind es 4.326.219.066 Byte. Die DE- und
+EN-Vollkarten von MW-C69 dienen auch als Renderquellen. Die EN-Vollkarten
+von MW-C71, MW-C74 und MW-R73 sind zugleich Ausschnittquellen. Die zwei
+weiteren historischen Ausschnittquellen für MW-C69 und MW-C72 stehen nur
+im Produktionsindex. Bei Schritt 10 jeden Pfad einmal betrachten und
+sämtliche Rollen prüfen. Keine pauschale Entfernung ganzer Verzeichnisse.
+
+9a und 9b sind für diesen Kandidaten geprüft. Git-Objekte, Full-Checkout,
+beide öffentlichen Paketauswahlen, Inhaltsdateien und private Rücksicherung
+stimmen in Pfadzuordnung, Größe und SHA-256 überein. Das Neurendern mit der
+echten Illustration von Karte 400 war bytegleich. Die aktuelle Rücksicherung
+verwendete die synchronisierten OneDrive-Dateien. Der separate Cloud-Neuabruf
+aus Schritt 1 deckt laut Inventarabgleich alle heutigen Bildbindungen ab.
+Die neueren Archivkopien wurden nicht erneut aus der Cloud angefordert.
+
+Die lokalen Messwerte, Pfadlisten und offenen Punkte stehen in
+`docs/Berichte/NETGRID-Bildverwaltung-Schritt9-20261226/Abnahme-Schritt-9.md`.
+Die Fehler- und Delta-Proben mit separaten Testkopien haben bestanden.
+Für 9f liegen zwei getrennte Pfadlisten und eine gemeinsame Liste vor.
+Die 4.195 weiteren Rasterdateien einschließlich der 71 ungeklärten
+Nutzungen bleiben außerhalb der Auswahl. Vor Schritt 10 die Auswahlen
+aus den aktuellen Dateien neu ermitteln und einschließlich ihrer Rollen
+mit den gesicherten Indizes vergleichen. Offene Änderungen in den
+Worktrees einbeziehen. Den tatsächlich einzusetzenden Softwarestand
+mit seinen Korrekturen gesondert prüfen und freigeben.
+
+Für Linux sind die [Neuinstallation](https://github.com/LevelX2/NETGRID/actions/runs/51917554108)
+und der [Wechsel von 12954 auf 13079](https://github.com/LevelX2/NETGRID/actions/runs/51917468293)
+mit separat aktualisierter Steuerung, fehlgeschlagenem Zielstart,
+Rückkehr und anschließendem erfolgreichem Wechsel geprüft. Bei diesen
+Paketen im Arbeitsverzeichnis des Releases relativ mit `node runtime.mjs`
+und der jeweiligen Rolle starten. Ein absoluter Einstieg über den Link
+`current` kann ohne Dienststart Exit 0 melden. Die
+[Korrektur](https://github.com/LevelX2/NETGRID/actions/runs/51918324730) ist
+separat geprüft. Der signierte Kandidat bleibt unverändert.
+Das private DEB mit korrigierter Prüfung des Anzeigenamens bestand auf
+[Debian 12 und Ubuntu 22.04](https://github.com/LevelX2/NETGRID/actions/runs/51916092468)
+sowie [Debian 13 und Ubuntu 24.04](https://github.com/LevelX2/NETGRID/actions/runs/51916768980).
+Alle sechs Gäste starteten ohne externe Netzverbindung erneut und lieferten
+die erwarteten 2.930 Vollbilder mit acht Vorschauen.
+
+In Windows Sandbox gelangen Neuinstallation und direktes MSI-Update mit
+Testpartie sowie der Offline-Neustart. Eine absichtlich gescheiterte
+Startprüfung nach dem Programmaustausch führte zum MSI-Rollback. Nach
+Wiederherstellung des Datensnapshots liefen 12954, Anmeldung und Testpartie
+mit den bisherigen Bildhashes. Der echte Launcher lud die geprüfte
+Beta von GitHub. Bei deaktivierter Benutzerkontensteuerung scheiterte die
+Übergabe vor der Installation an `updater_restart_user_context_invalid`.
+Für die [gebundene Rückkehr](windows-updates.md#fehlschlag-und-rollback)
+genügte eine weitere Windows Sandbox mit im Gast aktivierter
+Benutzerkontensteuerung und internem Neustart. Vor dem Installieren
+die normale Sitzung, mittlere Integritätsstufe, sicheren Desktop und
+dieselbe Gastkennung prüfen. Den Launcher normal starten. Die
+Windows-Bestätigungen übernimmt der Nutzer ausschließlich im Gast.
+
+Der Übergang von 12954 auf die geprüfte Beta 13079 erreichte den
+erfolgreichen MSI-Commit nach regulärer Übergabe und bestätigter Sicherung.
+Die gezielte Störung von Port 32141 führte beim anschließenden Start zu
+`installation_gate_verification_start_invalid_state_cleanup_ok`.
+Der Updater des Ausgangsstands brach vor dem automatischen Downgrade ab.
+Die Korrektur in `9d79967a3b` unterscheidet einen geordnet gescheiterten
+Kandidatenstart von unsicheren Protokoll- oder Stoppfehlern. Sie ist
+separat geprüft und in keinem der beiden ursprünglichen Pakete enthalten.
+Für eine unterbrochene Transaktion den [regulären Reparatureinstieg](windows-release-output.md)
+verwenden. Keine manuelle Freigabe der Installationssperre.
+Im Gast stellte die vom Nutzer bestätigte Reparatur den gesicherten
+Stand wieder her. Nach dem Healthcheck und Start als normaler Benutzer
+stimmten erneut Build 12954, Konto, Spielzustand, die 2.930 Bildhashes
+und acht Vorschauen.
+
+In einer zweiten Launcher-Transaktion lief ausschließlich der Updater
+des Ausgangsstands als privater Testbau `1.0.12954-ng9.1` aus
+`9d79967a3b`. Das Zielsetup war bytegleich mit #432. Bei derselben
+Startstörung installierte der Updater automatisch die gesicherte
+Vorversion, stellte die Daten wieder her und meldete `rollback_verified`.
+Er startete den ursprünglichen Launcher in der Benutzersitzung.
+Programmdateien, registriertes Setup, Konfiguration, Testkonto, Spielstand,
+2.930 Bildhashes, acht Vorschauen und beide Sicherungspaare wurden geprüft.
+Die Korrektur muss im bereits installierten Updater wirksam sein.
+Ein neues Zielsetup allein ändert den laufenden Updater nicht.
 
 #### Arbeitsfolge und Abnahme
 
@@ -562,11 +645,11 @@ nicht. Die übrigen Rasterdateien sind gesondert zu klassifizieren.
    Windows Sandbox oder Test-VM durchführen. Für den Wechsel einen
    kompatiblen, geprüften Vorgänger samt Setup, MSI, Metadaten und
    Prüfsummen festlegen. `scripts/run-windows-installer-sandbox.ps1`
-   unterstützt die Vorbereitung mit `-PrepareOnly` und die Rückkehrprobe
-   mit `-IncludeRollback`. Die Sandbox-Liste war beim Vorabcheck leer.
-   Gaststart und Installation sind noch nachzuweisen. Neuinstallation
-   des Zielstands, Update mit Testprofil und Testpartie, Offline-Neustart,
-   Vollbilder und Vorschauen sowie Rückkehr bei Fehlern prüfen.
+   unterstützt die Vorbereitung mit `-PrepareOnly`. Für `-IncludeRollback`
+   die [Grenzen der direkten Aufrufe](windows-updates.md#fehlschlag-und-rollback)
+   beachten und den Rückweg über den echten Launcher prüfen.
+   Neuinstallation des Zielstands, Update mit Testprofil und Testpartie,
+   Offline-Neustart, Vollbilder und Vorschauen sowie Rückkehr bei Fehlern prüfen.
 4. **9d – Linux.** Auf diesem Windows-Rechner war WSL nicht eingerichtet.
    Für native Prüfungen einen isolierten Linux-Runner vorsehen. Einen
    zusätzlichen GitHub-Prüflauf nur im beauftragten Umfang ausführen.
