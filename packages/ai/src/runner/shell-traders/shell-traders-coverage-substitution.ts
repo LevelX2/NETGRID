@@ -102,6 +102,34 @@ export function shellCoverageSubstitution(
     );
   });
   if (!installs.length) return undefined;
+  // Coverage has already bound the preparation head to the exact hand copy.
+  // A delayed completion is not a substitute for an install that is not yet
+  // the current step. Let the certified profitable income execute first.
+  const income = gap.preInstallIncome;
+  if (
+    income?.stateVersion === input.playerView.stateVersion &&
+    income.targetDefinitionId === target.definitionId &&
+    gap.preparationActionIds?.includes(income.actionId) &&
+    installs.some((install) => install.source === income.targetCardInstanceId)
+  ) {
+    const head = input.legalActions.find(
+      (offer) =>
+        offer.actionId === income.actionId &&
+        offer.side === "runner" &&
+        offer.type === "play_event" &&
+        offer.source === income.sourceCardInstanceId &&
+        offer.timingPoint === input.playerView.timingPoint &&
+        offer.expiresAtStateVersion === input.playerView.stateVersion,
+    );
+    const cost = head && quotedCost(head);
+    if (
+      cost &&
+      cost.credits <= input.playerView.own.credits &&
+      cost.clicks <= input.playerView.own.clicks &&
+      income.netLiquidCreditGain > 0
+    )
+      return undefined;
+  }
   return {
     stateVersion: input.playerView.stateVersion,
     gapId: gap.gapId,

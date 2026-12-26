@@ -270,10 +270,13 @@ describe("game event builder", () => {
         setupMode: "completed",
       });
       const next = nextState(previous);
+      const runnerActs = origin === "same_action";
       const legalAction = {
         ...mandatoryDrawLegalAction(previous),
-        type: "break_subroutine",
-        label: "Rent-I-Con: Subroutine brechen",
+        side: runnerActs ? "runner" : "corp",
+        type: runnerActs ? "break_subroutine" : "decline_rez",
+        actionId: runnerActs ? "r5" : "cd",
+        label: runnerActs ? "Rent-I-Con: Subroutine brechen" : "Nicht rezzen",
         payload: {
           runnerCostPenaltySupportWindowOpened: true,
           runnerCostPenaltySupportWindowId: 1,
@@ -301,25 +304,26 @@ describe("game event builder", () => {
       );
 
       expect(event.publicPayload).toMatchObject({
-        actionType: "break_subroutine",
+        actor: legalAction.side,
+        actionType: legalAction.type,
         label: "Kostenfenster geöffnet.",
         runnerCostPenaltySupportWindowOpened: true,
         runnerCostPenaltySupportWindowId: 1,
       });
-      // The action ID may bind a concealed card: only the payer receives it.
-      const originActionId = {
-        runnerCostPenaltySupportOriginalActionId:
-          next.runnerCostPenaltySupportWindow.originalActionId,
-      };
-      expect(event.publicPayload).not.toMatchObject(originActionId);
-      const payer = legalAction.side;
-      const opponent = payer === "corp" ? "runner" : "corp";
-      expect(toPublicEventForSide(event, payer).publicPayload).toMatchObject(
-        originActionId,
+      // Only the Runner pays, even when a Corp reaction opens the window.
+      const field = "runnerCostPenaltySupportOriginalActionId";
+      const original = next.runnerCostPenaltySupportWindow.originalActionId;
+      expect(event.privatePayload?.runner?.paymentOriginActionId).toBe(original);
+      expect(event.privatePayload?.corp?.paymentOriginActionId).toBeUndefined();
+      expect(toPublicEventForSide(event, "runner").publicPayload[field]).toBe(
+        original,
       );
-      expect(
-        toPublicEventForSide(event, opponent).publicPayload,
-      ).not.toMatchObject(originActionId);
+      for (const payload of [
+        event.publicPayload,
+        toPublicEvent(event).publicPayload,
+        toPublicEventForSide(event, "corp").publicPayload,
+      ])
+        expect(payload).not.toHaveProperty(field);
     },
   );
 

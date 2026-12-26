@@ -324,6 +324,23 @@ Führende Übergabe mit Seitenlinks und fortgesetzten Manifesten:
 `docs/Berichte/Decklabor/Betreuung/2026-12-26/Dot-Uebergabe/Ergebnis.json`.
 Fortsetzung: `docs/Berichte/Decklabor/Betreuung/2026-12-26/Bericht.md`.
 
+**Lokale Abnahme der 16 P2-Rückgaben am 26.12.** Alle Auftragsseiten
+und die Liste sind abgeglichen. Die [privaten Textanlagen](../runbooks/deck-lab.md#private-textanlagen-für-dot)
+waren für Dot lesbar. Die gemeinsamen Patches wurden in `2be5014df1`
+(Build 13140) jeweils einmal integriert. Vier reguläre Dot-Ergebnisse
+ließen sich anhand der Ereignisprotokolle ohne neuen Spielstart bestätigen.
+Von 18 offenen Laborfällen endeten 17 im ersten Nachlauf regulär.
+Bei P2-03 vom 26.12. übernahm die KI eine veraltete Suchaktion in das
+Zahlungsfenster. Nach der Korrektur in `f6cca04e62` (Build 13141) bestand
+auch dieser letzte Fall. Alle 22 Messungen sind jeweils einmal gewertet.
+Die 1.440 Referenzpartien und alle Nachspielsperren blieben unverändert.
+
+Die 17 offenen gemischten Zufallsfälle vom 25.12. und die 13 vom 26.12.
+bestanden jeweils einen gezielten Nachlauf ohne Deckwertung. Die Nummern
+200341, 200589 und 200875 bleiben gesperrt. Der nächste Tagesblock beginnt
+bei 203000. Der lokale Abnahmebericht liegt unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-26/Rueckgaben/Bericht.md`.
+
 
 ## Projekt Meister
 

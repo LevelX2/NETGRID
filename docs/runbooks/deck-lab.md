@@ -206,7 +206,7 @@ keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
    Den Auftrag an genau diesen GitHub-Commit samt Build binden. Private
    Berichte, Datenbanken, Spielprotokolle, Seeds, Trainings-/Analysedaten und
    Zugangsdaten gehören nicht in diesen Code-Push. Benötigte Fehlstartdaten
-   separat im privaten Netgrid-Space bereitstellen. Bei fehlgeschlagenem
+   separat als [private Textanlagen](#private-textanlagen-für-dot) bereitstellen. Bei fehlgeschlagenem
    Push, unklarem Upstream oder abweichendem Commit die Übergabe blockiert
    melden; keinen neuen Auftrag als BEREIT einreihen und die fehlende
    GitHub-Codebasis nicht durch einen Patchanhang ersetzen.
@@ -326,6 +326,29 @@ Freigabe sind dort nur statische Analyse und Quellen-/Importprüfung mit
 null Spielstarts zulässig. Die täglich freigegebenen neuen Nummernblöcke
 bleiben davon unabhängig. Die Sperre steht auch auf allen drei privaten
 Auftragsseiten und im gespeicherten Betreuungsauftrag.
+
+### Private Textanlagen für Dot
+
+Dot kann gewöhnliche ZIP-Dateien über den Seitenzugriff nicht auslesen.
+Jede benötigte Datei einzeln als UTF-8-Quelltext auf der privaten Auftragsseite
+im Space Netgrid verlinken. Für den Transport bei Bedarf `.txt` anhängen.
+Originalbytes und Zeilenenden erhalten. Zu jedem Link den ursprünglichen
+relativen Pfad, die Bytezahl und SHA-256 angeben.
+
+- Für Laborfälle `Originale.json`, `Labor-Paket-Pruefung.mts`,
+  `Generator-Bindung.json` und die darin genannten Generatorquellen mitgeben.
+- Für gemischte Zufallstests die Originalbefunde je Nummer sowie Manifest,
+  Nummern- und Quellenbindung, Test, Deckkatalog und Ergebnisübersicht je
+  Tagesblock getrennt bereitstellen.
+
+Vor **BEREIT** jede Dateireferenz über `read_page_reference` als Quelltext
+vollständig lesen. Bei mehrseitigen Antworten alle Cursor verfolgen.
+Die Summe der gelesenen UTF-8-Bytes, die Dateigröße und SHA-256 mit dem
+lokalen Original vergleichen. Links und Status auf Seite und Liste zurücklesen.
+Uploadbestätigung und Link allein belegen die Lesbarkeit nicht.
+Fehlende oder unlesbare Anlagen auf derselben Seite nachreichen. Nur eine
+dadurch behobene Anlagensperre aufheben. Die Korrektur erlaubt keine weiteren
+Spielstarts und ändert weder bestehende Nachspielsperren noch die Abnahme.
 
 ### Quellenzugriff für Dot
 
