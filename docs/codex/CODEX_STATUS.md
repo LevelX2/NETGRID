@@ -13,9 +13,10 @@ LION-12a bis 12c sind mit der Teilabnahme LION-18a
 klärt die Priorität ohne Run-Marker. Der Runner darf nach dem ersten
 Treffer die Nachtapotheke nutzen, bevor die nächste Notfallvollmacht
 Schaden verursacht. [LION-13b](../architecture/engine/project-lion-2.md#lion-13b--tag-schaden-korrekt-fortsetzen)
-setzt dies im Arbeitszweig um. Die [Gesamtabnahme](../architecture/engine/project-lion-2.md#lion-18--gesamtabnahme)
-fasst die geprüften Folgearbeiten bis LION-18 einschließlich A-05 und
-A-06 auf `codex/project-lion-2` zusammen.
+setzt dies um. Die [Gesamtabnahme](../architecture/engine/project-lion-2.md#lion-18--gesamtabnahme)
+und die [zweite lokale Übernahme](../architecture/engine/project-lion-2.md#übernahme-des-restprogramms)
+belegen den Abschluss bis LION-18 einschließlich A-05 und A-06 in
+`main` mit `4dc5251dae`.
 
 ## Project Lion – Engine Lion
 

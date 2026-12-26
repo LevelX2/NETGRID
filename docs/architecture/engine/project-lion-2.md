@@ -1,10 +1,11 @@
 # Project Lion 2 – Unterbrochene Spielaktionen zuverlässig fortsetzen
 
-**Planfassung 2 vom 26.12.2026 · Im Arbeitszweig vollständig abgenommen**
+**Planfassung 2 vom 26.12.2026 · Vollständig abgenommen und lokal in `main` integriert**
 
 Die [Gesamtabnahme](#lion-18--gesamtabnahme) führt die Ergebnisse des
-[Restprogramms](#restprogramm-ab-61d0c86bb8) zusammen. LION-13 und alle
-Folgearbeiten liegen auf `codex/project-lion-2`.
+[Restprogramms](#restprogramm-ab-61d0c86bb8) zusammen. Die
+[zweite lokale Übernahme](#übernahme-des-restprogramms) umfasst LION-13
+bis LION-18 einschließlich A-05 und A-06.
 
 Die erste Lieferung umfasst **LION-12a bis 12c und die Teilabnahme LION-18a**.
 Die Engine schließt beim Run-Beginn jeden Marker samt seinen Reaktionen
@@ -36,7 +37,8 @@ der Startprompt dokumentieren die Ausgangslage vor dieser Lieferung.
 | [13b bis 16](#restprogramm-ab-61d0c86bb8) | LION-13 | Abgenommen | Tag-Schaden und bezahlte Folgen korrigiert, getrennte Rückwege und Listen geprüft. |
 | [A-05](#a-05--herkunft-und-ersatz-des-schadens) und [A-06](#a-06--korp-reihenfolge-am-run-beginn) | Gesonderter Folgeauftrag | Abgenommen | Korp-Ersatz und Reihenfolge gemischter Marker. |
 | [LION-17](#lion-17--zustände-und-speicherbedarf) | Geänderte Varianten | Abgenommen | Zuordnung und Messung am Produktstand. |
-| [LION-18](#lion-18--gesamtabnahme) | Teilabnahme und Restprogramm | Abgenommen | Alle acht Schritte abgeschlossen. Folgearbeiten nur im Arbeitszweig. |
+| [LION-18](#lion-18--gesamtabnahme) | Teilabnahme und Restprogramm | Abgenommen | Alle acht Schritte abgeschlossen. |
+| [Übernahme des Restprogramms](#übernahme-des-restprogramms) | Separater Übernahmeauftrag | In `main` | Merge `4dc5251dae` mit zwölf gezielten Integrationsfällen. |
 
 Nach einem Start je Schritt Status, Revision, Belege, Reviewurteil,
 Korrekturen, Nachprüfung und Restpunkte hier nachführen. Eine angenommene
@@ -667,7 +669,7 @@ Messung bestätigt sämtliche Werte und Endpunkte aus LION-17.
 **Urteil.** Project Lion 2 ist im beauftragten Umfang abgenommen.
 Alle 17 Reviewentscheidungen sind zugeordnet. Es bleibt kein offener
 Befund zu Spielausgang, Rückkehr, Belegen oder Sichtschutz im geprüften
-Umfang. LION-13 und das Restprogramm bleiben im Arbeitszweig.
+Umfang. Die Abnahme endete im Arbeitszweig mit `53abe92ee5`.
 
 **Grenzen.** Die Abnahme bezieht sich auf die dokumentierten Kombinationen.
 Zwei Mateo-Pakete stammen von derselben Quelle. Die künstliche 373 prüft
@@ -675,6 +677,23 @@ den Spezialfall der Vermeidung. Bei der Korp-KI ist die Reaktion auf einen
 vorgegebenen Run geprüft. Die Sprachprüfungen betreffen die gerenderte
 Chronik in DE/EN/FR. Kein Browser- oder Gesamttestlauf. Überschneidende
 Testzahlen der Pakete werden nicht addiert.
+
+### Übernahme des Restprogramms
+
+Am 26.12.2026 wurde das lokale `main` per Fast-Forward auf den geprüften
+Merge `4dc5251dae` vorgezogen. Gegenüber `53abe92ee5` unterscheiden sich
+ausschließlich die drei README-Dateien. Sie stimmen mit `eea76f97f3`
+überein. Der Abnahmecommit ist in `main` enthalten.
+
+Am Merge bestanden zwölf gezielte Fälle aus vier Dateien. Der
+[Spielervergleich](../../../tests/project-lion/marker-players.test.ts)
+prüft Angebote, persönlichen Fensterhalt und verdeckte Karten.
+Die [SQLite-Fälle](../../../tests/project-lion/stack-persistence.test.ts)
+prüfen die Wiederaufnahme bei Zwischenzahlung und erneuter Markerwahl.
+Die [Kombinationen mit PDCA](../../../tests/project-lion/marker-pdca.test.ts)
+und die [Rückgabe der Apothekenwahl](../../../tests/project-lion/paid-returns.test.ts)
+decken die Schnittstellen der letzten Korrekturen ab. Für alle übrigen
+Pfade gelten die Nachweise der Gesamtabnahme.
 
 ## Grundlage und Nachweisgrenzen
 
