@@ -584,7 +584,10 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
         " · " +
         label(o.provider) +
         funding(o) +
-        (o.goal === "score" && o.provider === "hand" && o.command === "install_card" && o.binding.site
+        (o.goal === "score" &&
+        (o.provider === "hand" || o.provider === "economy") &&
+        o.command === "install_card" &&
+        o.binding.site
           ? " · Wertungsziel " + label(o.binding.site)
           : "") +
         " | " +

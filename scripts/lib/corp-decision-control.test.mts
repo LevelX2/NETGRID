@@ -792,46 +792,60 @@ test("unpriced ICE preparation keeps priority and cannot mask a lost comparison"
   );
 });
 
-test("hand setup keeps its own install command and its beneficiary's scoring fort", () => {
-  const { batch, windows, markdown } = sample(
-    "maestro",
-    diagnosisStart(
+for (const { provider, target, indices, start } of [
+  {
+    provider: "hand", target: "r1", indices: [65, 79],
+    start: diagnosisStart(
       "standard_corp_universal_fast_advance",
       "standard_runner_ice_destruction_runner",
       "c19f3413bb735a3ed44d8f342617c2c26caf2f2da147e2631d643a2af0ad12e5",
       "43e774e29b166ec0e0788bf650d20c312d7b1b4cead8e61c95e35bf96b2232c7",
       80,
     ),
-  );
-  assert.match(markdown, /Wertungsziel r1/);
-  for (const index of [65, 79]) {
-    const w = windows.find((x) => x.index === index)!;
-    const o = w.decision!.options.find(
-      (x) =>
-        x.goal === "score" &&
-        x.provider === "hand" &&
-        x.command === "install_card",
-    )!;
-    assert.equal(o.binding.site, "r1");
-    assert.equal(
-      w.observation.legal.find((a) => a.action === o.binding.action)?.site,
-      "new_remote",
-    );
-    for (const field of ["goal", "site", "source", "need"]) {
-      const copy = structuredClone(batch);
-      const frame = copy.windows.find((x) => x.index === index)!;
-      const b = frame.domain!.search.strategicChoice!.bindings[o.index]!;
-      const command = frame.observation!.legal.find(
-        (a) => a.action === b.action,
+  },
+  {
+    provider: "economy", target: "r2", indices: [118],
+    start: diagnosisStart(
+      "standard_proteus_corp_hidden_node_control_2026_05_25",
+      "standard_runner_rd_express",
+      "4aec59c80332c11c9c7fe1205b50a55e82247ca133785c1a95c3654979acd41a",
+      "9e9b659550c8186004782de1bfd10495cea05a66836aff71be8485dee3b3475e",
+      119,
+    ),
+  },
+] as const) {
+  test(`${provider} support keeps its own install command and its beneficiary's scoring fort`, () => {
+    const { batch, windows, markdown } = sample("maestro", start);
+    assert(markdown.includes("Wertungsziel " + target));
+    for (const index of indices) {
+      const w = windows.find((x) => x.index === index)!;
+      const o = w.decision!.options.find(
+        (x) =>
+          x.goal === "score" &&
+          x.provider === provider &&
+          x.command === "install_card",
       )!;
-      if (field === "goal") b.site = "new_remote";
-      if (field === "site") command.site = "r1";
-      if (field === "source") command.source = "wrong";
-      if (field === "need") b.need = "other";
-      assert.throws(() => explainCorpDecisions(copy), /competition_binding/);
+      assert.equal(o.binding.site, target);
+      assert.equal(
+        w.observation.legal.find((a) => a.action === o.binding.action)?.site,
+        "new_remote",
+      );
+      for (const field of ["goal", "site", "source", "need"]) {
+        const copy = structuredClone(batch);
+        const frame = copy.windows.find((x) => x.index === index)!;
+        const b = frame.domain!.search.strategicChoice!.bindings[o.index]!;
+        const command = frame.observation!.legal.find(
+          (a) => a.action === b.action,
+        )!;
+        if (field === "goal") b.site = "new_remote";
+        if (field === "site") command.site = target;
+        if (field === "source") command.source = "wrong";
+        if (field === "need") b.need = "other";
+        assert.throws(() => explainCorpDecisions(copy), /competition_binding/);
+      }
     }
-  }
-});
+  });
+}
 
 test("retained ICE service can add its installation after enumerating only a draw", () => {
   const { batch, windows } = sample(

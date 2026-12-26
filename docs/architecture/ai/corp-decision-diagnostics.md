@@ -75,9 +75,11 @@ Corp-Schritt im selben Zug, sofern die Folge so weit gespielt wurde.
 
 Beim Vergleich einer Hilfskarte für die Wertung zeigt das Angebot das
 Ziel der Agenda. Der Befehl nennt den tatsächlichen Einbauort der
-Hilfskarte. Das können verschiedene Forts sein. Der Bericht ordnet den
-Bedarf über das endgültige Wertungsprojekt zu und prüft Version, Quelle
-und Einbauort anhand des bereits erfassten Aktionsangebots.
+Hilfskarte. Das können verschiedene Forts sein. Der Bericht ordnet
+die Vorbereitung durch die Handplanung dem endgültigen Wertungsprojekt
+zu. Bei einer Einnahmequelle belegt der zugelassene Finanzierungsauftrag,
+welcher Plan und welcher Bedarf den Einbau veranlassen. Für beide Wege
+prüft der Bericht Version, Quelle und Einbauort am erfassten Aktionsangebot.
 
 Eine neue Regelentscheidung zwischen den Klicks unterbricht die Bestätigung.
 Für die Prüfung zählt der nächste echte Befehl mit passender Version und

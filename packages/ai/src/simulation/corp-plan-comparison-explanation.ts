@@ -133,32 +133,48 @@ function checkPaths(c: Receipt, observation: Observation) {
   }
 }
 
-// A setup card occupies its own site. The score binding keeps the agenda's
-// destination, independently of the legal command for the supporting hand.
+// A card supporting a score can occupy a different site. Match its own
+// installation to the command and its purpose to the final score project.
 function matchesInstallation(
   w: Frame,
   binding: Receipt["bindings"][number],
   option: Receipt["options"][number],
   action: Observation["legal"][number],
 ) {
-  if (option.role !== "score" || option.provider !== "hand")
+  if (
+    option.role !== "score" ||
+    (option.provider !== "hand" && option.provider !== "economy")
+  )
     return action.site === binding.site;
   const parent = w.domain?.final.find(
     (p) =>
-      p.setup?.need === binding.need &&
       planInstanceIdForProposal({
         moduleId: "corp.score_agenda",
         dedupeKey: p.project,
       }) === binding.root,
   );
+  if (!parent || parent.fort !== binding.site) return false;
+  const support =
+    option.provider === "hand"
+      ? parent.setup?.need === binding.need &&
+        parent.setup.action === binding.action &&
+        parent.setup.source === action.source
+      : w.domain?.resources.admittedIncome.some(
+          (n) =>
+            n.parent?.module === "corp.score_agenda" &&
+            n.parent.plan === binding.root &&
+            n.parent.need === binding.need &&
+            n.actions.includes(binding.action) &&
+            planInstanceIdForProposal({
+              moduleId: "corp.economy",
+              dedupeKey: n.id,
+            }) === binding.plan,
+        );
   const step = w.domain?.resources.steps.find(
     (s) => s.actionId === binding.action,
   );
   return (
-    !!parent?.setup &&
-    parent.fort === binding.site &&
-    parent.setup.action === binding.action &&
-    parent.setup.source === action.source &&
+    support &&
     step?.version === w.before.stateVersion &&
     step.type === action.type &&
     step.source === action.source &&
