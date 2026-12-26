@@ -360,6 +360,7 @@ export function shouldSuppressChronicleEventItem(
     // The chosen card remains private; only the paid cost and public counter
     // placement are shown. Do not hide this outcome as a generic choice.
     if (payload.corpStartOverloadAdvancePaid === true) return false;
+    if (payload.traceStep === "program_trash") return false;
     if (
       typeof payload.runnerConnectionProgrammeDefinitionId === "number" &&
       (typeof payload.runnerConnectionUpkeepMode === "string" ||

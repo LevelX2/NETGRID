@@ -1,3 +1,4 @@
+import { installRunnerProgramForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
@@ -293,6 +294,61 @@ it.each(["de", "en", "fr"] as const)(
       });
       // The credit result appears once; separate counter entries remain valid.
       expect(text.split(credited)).toHaveLength(2);
+    }
+  },
+);
+it.each(["de", "en", "fr"] as const)(
+  "reports Fragmentation Storm's run lock without bidding again in %s",
+  (locale) => {
+    const f = fixture();
+    f.state.cardInstances[f.ice]!.definitionId = 458;
+    installRunnerProgramForTest(f.state, 591);
+    const paid = amount(runnerBid(beginTrace(f.state), 1), 1);
+    const resumed = select(paid, paid.pendingChoice!.options[0]!.id);
+    const cards = listPublicCardViews();
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(resumed, side).publicEvents.slice(-2);
+      const presentations = Object.fromEntries(
+        events.flatMap(publicChronicleCardDefinitionIds).map((id) => {
+          const card = cards.find((c) => c.cardDefinitionId === id)!;
+          return [
+            id,
+            { title: card.localizations?.[locale]?.title ?? card.title },
+          ];
+        }),
+      );
+      const render = (window: typeof events) =>
+        accessibleCreditText(
+          renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={window}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={presentations}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
+      const text = render(events.slice(-1));
+      expect(text).toContain(presentations[458]!.title);
+      expect(text).toContain(presentations[591]!.title);
+      expect(text).toMatch(/1 (Credit|credit|crédit)\b/);
+      expect(text).not.toMatch(
+        /unbekannt|unknown|inconnu|Gebote|Bids|Enchères|Trace mit Stärke|started a trace|traque lancée|Auswahl aufgelöst|Choice resolved/i,
+      );
+      expect(text).not.toContain(presentations[1216]!.title);
+      const combined = render(events);
+      expect(combined).toContain(presentations[1216]!.title);
+      expect(combined).toContain(presentations[591]!.title);
     }
   },
 );

@@ -1597,8 +1597,18 @@ export function chronicleEventSupplement(
     boolean(p, "agendaPurgeTargetChoiceOpened") === true
   )
     add("pendingTrash", { count: n("pendingTrashCount")! });
-  if (boolean(p, "fangRunEnded") === true)
-    add("fangLock", { cost: known(n("fangRunLockCreditCost")) });
+  if (p.traceStep === "program_trash") {
+    const source = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+    const cost = n("runnerRunLockCreditCost");
+    if (!source || cost === undefined || !Number.isSafeInteger(cost) || cost <= 0)
+      throw Error("chronicle_trace_run_lock_missing");
+    outcomes.push(t("details.fangLock", { source, cost }));
+    if (p.trashedCardType === "program" && p.trashedCount === 1) {
+      const card = name(firstDefinitionId(p, ["trashedCardDefinitionId"]));
+      if (!card) throw Error("chronicle_trace_program_missing");
+      outcomes.push(t("details.traceProgramLost", { card }));
+    }
+  }
   const trackerCounters = n("hackerTrackerCountersAdded");
   if (trackerCounters !== undefined) {
     const source = name(HACKER_TRACKER_CENTRAL_ID);

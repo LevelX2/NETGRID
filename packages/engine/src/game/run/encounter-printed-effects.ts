@@ -591,6 +591,31 @@ export function applyPrintedTraceSuccessFollowups(
           options.runnerLinkFallback ?? host.callbacks.calculateRunnerLink(),
       });
   const successful = beforePayments ? false : result!.successful;
+  const traceOrigin = {
+    traceId: trace.traceId,
+    ...runOrigin,
+    sourceDefinitionId: trace.sourceDefinitionId,
+    traceSuccessful: successful,
+  };
+  // Publish the settlement with the action that paid, even if an effect pauses.
+  const traceOutcome = {
+    ...traceOrigin,
+    traceStep,
+    traceLimit: trace.traceLimit,
+    ...(result
+      ? {
+          corpBid: result.corpBid,
+          traceValue: result.traceValue,
+          runnerLink: result.runnerLink,
+          runnerBid: result.runnerBid,
+          runnerStrength: result.runnerStrength,
+        }
+      : {}),
+    ...(options.extraPayload ?? {}),
+    ...(traceStep === "post_bid_link"
+      ? { postBidTraceLinkBonus: trace.postBidLinkBonus ?? 0 }
+      : {}),
+  };
   if (
     successful &&
     trace.successEffect.type === "end_run_trash_program_and_run_lock" &&
@@ -605,6 +630,7 @@ export function applyPrintedTraceSuccessFollowups(
         legalAction,
       );
     if (trashChoice.suspended) {
+      legalAction.payload = { ...legalAction.payload, ...traceOutcome };
       state.pendingTraceProgramTrashContinuation = {
         traceId: trace.traceId,
         traceStep,
@@ -620,7 +646,7 @@ export function applyPrintedTraceSuccessFollowups(
         hackerTrackerCountersAdded: 0,
         runnerRunEnded: true,
         runnerRunLockCreditCost: 0,
-        payload: legalAction.payload ?? {},
+        payload: legalAction.payload,
         stateChanged: true,
       };
     }
@@ -683,11 +709,7 @@ export function applyPrintedTraceSuccessFollowups(
     if (host.callbacks.openDamageResolutionWindow(event, legalAction)) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
-        traceId: trace.traceId,
-        ...runOrigin,
-        traceStep,
-        sourceDefinitionId: trace.sourceDefinitionId,
-        traceSuccessful: true,
+        ...traceOutcome,
         traceNetDamageAmount: damageAmount,
         damagePreventionWindowOpened: true,
         ...temporaryTraceCreditReturnPayload,
@@ -757,13 +779,10 @@ export function applyPrintedTraceSuccessFollowups(
       if (hardwareWrecker.suspended) {
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
-          traceId: trace.traceId,
-          ...runOrigin,
+          ...traceOutcome,
+          ...temporaryTraceCreditReturnPayload,
           traceSourceCardInstanceId: trace.sourceCardInstanceId,
           traceSourceSubroutineIndex: trace.subroutineIndex,
-          traceStep,
-          sourceDefinitionId: trace.sourceDefinitionId,
-          traceSuccessful: true,
           tagsAdded: 0,
           ...traceHardwareWreckerPayload,
         };
@@ -803,25 +822,15 @@ export function applyPrintedTraceSuccessFollowups(
     state.phase = trace.returnPhase;
   }
   const payload = {
-    traceId: trace.traceId,
-    ...runOrigin,
-    traceStep,
-    traceLimit: trace.traceLimit,
-    sourceDefinitionId: trace.sourceDefinitionId,
-    ...(result
+    // Program trash resumes the effect of an already revealed trace.
+    ...(options.programTrashChoiceResolved
       ? {
-          corpBid: result.corpBid,
-          traceValue: result.traceValue,
-          runnerLink: result.runnerLink,
-          runnerBid: result.runnerBid,
-          runnerStrength: result.runnerStrength,
+          ...traceOrigin,
+          traceStep: "program_trash",
+          // The run host requires this index before opening the program choice.
+          traceSourceSubroutineIndex: trace.subroutineIndex!,
         }
-      : {}),
-    ...(options.extraPayload ?? {}),
-    ...(traceStep === "post_bid_link"
-      ? { postBidTraceLinkBonus: trace.postBidLinkBonus ?? 0 }
-      : {}),
-    traceSuccessful: successful,
+      : traceOutcome),
     tagsAdded: 0,
     ...temporaryTraceCreditReturnPayload,
     ...traceCounterPayload,

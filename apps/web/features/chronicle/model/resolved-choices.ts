@@ -46,6 +46,20 @@ export function reportedChoiceEffect(
   const p = event.publicPayload;
   if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
     return false;
+  if (
+    p.traceStep === "program_trash" &&
+    e.kind === "resolve_subroutine" &&
+    e.reason === "ice_subroutine" &&
+    e.subroutineType === "initiate_trace" &&
+    e.sourceDefinitionId === p.sourceDefinitionId &&
+    e.subroutineIndex === p.traceSourceSubroutineIndex
+  )
+    return (
+      e.cardsTrashed === 1 &&
+      p.trashedCount === 1 &&
+      p.trashedCardType === "program" &&
+      e.cardDefinitionId === p.trashedCardDefinitionId
+    );
   if (e.kind === "rez_card" && e.reason === "region_install")
     return (
       p.hiddenZoneAction === "upgrade_exchange" &&
