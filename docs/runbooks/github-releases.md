@@ -1,0 +1,80 @@
+# NETGRID auf GitHub veröffentlichen
+
+Die vollständige englische Releaseinfo steht beim jeweiligen
+[GitHub-Release](https://github.com/LevelX2/NETGRID/releases). Die englische
+[Release History](../wiki/Release-History.md) gibt einen kurzen Überblick
+und verlinkt auf die Releaseinfo und Downloads.
+
+## Vergleichsstand wählen
+
+| Kanal | Darstellung auf GitHub | Grundlage der Releaseinfo |
+| --- | --- | --- |
+| Entwicklung | Temporäre CI-Pakete | Git-Historie. Kein eigener Release- oder Wiki-Eintrag, auch beim Einsatz auf einem Server. |
+| Beta | Pre-release | Änderungen seit der letzten veröffentlichten Beta. |
+| Stable | Reguläres Release | Änderungen seit der letzten veröffentlichten Stable einschließlich der zwischenzeitlichen Betas. Die erste Stable beschreibt den gesamten verfügbaren Funktionsumfang. |
+
+Die Vergleichsversion aus den veröffentlichten NETGRID-Releases ermitteln.
+Entwürfe und alleinstehende Tags zählen nicht. Änderungen zwischen dem
+Vergleichstag und dem ausgewählten CI-Commit anhand der tatsächlichen
+Produktänderungen prüfen. Spätere Änderungen auf `main` gehören nicht dazu.
+
+## Tag und Entwurf vorbereiten
+
+1. Den gewählten erfolgreichen [CI-Lauf](../../.github/workflows/ci.yml)
+   auf dem geschützten `main` von `LevelX2/NETGRID` prüfen. Laufnummer,
+   numerische ID aus der Lauf-URL und vollständigen Commit auseinanderhalten.
+   Die Version ist `1.0.<Build>`. Die Buildnummer liefert
+   `git rev-list --count <Commit>` bei vollständiger Historie.
+2. Die [CI-Artefakte](../../.github/workflows/netgrid-update-packages.yml)
+   desselben Laufs auf Verfügbarkeit prüfen. Windows-Setup, MSI, Linux-Paket,
+   Launcher-Metadaten und signiertes Entwicklungsmanifest werden derzeit
+   14 Tage aufbewahrt. Ein Git-Tag markiert den Quellstand und verlängert
+   diese Frist nicht. Fehlen Pakete, den Entwurf anhalten und einen
+   möglichen Ersatzbuild als eigenen Kandidaten ausweisen.
+3. Den Tag `v1.0.<Build>` lokal und auf GitHub prüfen. Bei passendem Ziel
+   wiederverwenden, bei abweichendem Ziel anhalten. Wenn beauftragt, den
+   fehlenden Tag direkt auf den CI-Commit setzen, nur diesen Tag pushen und
+   sein Ziel auf GitHub bestätigen.
+4. Vorhandene Entwürfe und Veröffentlichungen für den Tag prüfen. Für einen
+   neuen Entwurf [Prepare an approved NETGRID release draft](../../.github/workflows/publish-netgrid-update.yml)
+   auf `main` mit `run_id`, `commit`, `tag` und `channel` (`beta` oder
+   `stable`) ausführen. Die Lauf-ID gehört zum ursprünglichen Paketbau.
+   Den erfolgreichen Abschluss einschließlich Paket- und Signaturprüfung
+   abwarten. Bei Wiederaufnahme denselben Entwurf verwenden.
+5. Den automatisch eingesetzten Commit-Betreff im Beschreibungstext durch die englische Releaseinfo
+   ersetzen. Für die Beta den Titel `NETGRID v1.0.<Build> – Public Beta <Nummer>`
+   verwenden. Im Entwurf Titel, Text, Tag, Kanal und Vorabversionsmarkierung
+   zurücklesen. Größen und SHA-256 der drei Pakete mit dem signierten
+   Manifest vergleichen. Zusätzlich müssen `update-manifest.json`,
+   `update-manifest.sig`, `release-metadata.json` und `SHA256SUMS.txt` vorliegen.
+
+## Releaseinfo schreiben
+
+Mit den wichtigsten Änderungen für Spielende beginnen. In einfachem
+Englisch erklären, was sie jetzt tun können und woran sie eine Korrektur
+erkennen. Nach Themen gruppieren und interne Testpflege weglassen.
+Hinweise zu laufenden Partien oder erforderlichen Schritten vor dem Update
+gut sichtbar machen. Besonderheiten für Windows und Linux getrennt nennen.
+Auf Anleitung, Feedback und den GitHub-Vergleich verlinken, soweit vorhanden.
+
+## Veröffentlichen und Wiki aktualisieren
+
+- Bei einem reinen Entwurfsauftrag den Entwurfslink zurückgeben. Eine
+  ausdrücklich beauftragte Wiki-Vorschau darf den Stand als `Upcoming`
+  führen. Kein Veröffentlichungsdatum vorwegnehmen.
+- Erst mit ausdrücklichem Veröffentlichungsauftrag den geprüften Entwurf
+  freigeben. Auf GitHub Kanal, öffentlichen Link, englischen Text und alle
+  sieben Dateien prüfen. Die öffentliche URL lautet
+  `https://github.com/LevelX2/NETGRID/releases/tag/v1.0.<Build>`.
+- Für die Release History die neueste Version oben mit Link, Status,
+  tatsächlichem GitHub-Veröffentlichungsdatum (`published_at`) und kurzen
+  Highlights eintragen. Eine vorhandene Vorschau aktualisieren. Die
+  [Wiki-Quelle](../wiki/Release-History.md) und das separate GitHub-Wiki
+  abgleichen. Nur im beauftragten Umfang ins Wiki veröffentlichen und die
+  öffentliche Seite samt Release-Link prüfen.
+- Release, Wiki-Veröffentlichung, Übernahme der lokalen Quelle nach `main`
+  und VPS-Aktualisierung haben getrennte Freigaben. Offene Schritte benennen.
+  Es gelten die [Projektregeln](../../AGENTS.md).
+
+Technische Details stehen bei den [Linux-Serverupdates](linux-release-output.md#github-pakete-in-administration--serverupdate)
+und [Windows-Paketen](windows-release-output.md#abgrenzung-github-serverupdates).
