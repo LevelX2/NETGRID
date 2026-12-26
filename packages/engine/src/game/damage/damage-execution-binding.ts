@@ -1,3 +1,4 @@
+import { markerOrderBound, validMarkerOrder } from "../run/marker-order";
 import { scoredTagDamageReactions } from "./tag-receipt";
 import {
   FIRST_DAMAGE_DRAW_SOURCE,
@@ -226,6 +227,8 @@ export function damageExecutionBindingError(
   if (issue) return issue;
   const marker = stack?.[0];
   const waiting = state.run?.startDamage;
+  if (isChoiceSourceOf(state.pendingChoice?.source, "corp_run_start.marker_order"))
+    return markerOrderBound(state) ? undefined : "run_start_marker_order_invalid";
   if (marker?.kind === "run_start_damage") {
     const run = state.run;
     const rule = traceCounterEffectDefinitionFor(marker.counterType);
@@ -246,20 +249,13 @@ export function damageExecutionBindingError(
           run.endAfterPrevention.runId !== marker.runId)) ||
       marker.sourceDefinitionId !== rule.sourceDefinitionId ||
       waiting.damageId !== marker.damageId ||
-      !Array.isArray(waiting.order) ||
-      waiting.order.some(
-        (entry, i, all) =>
-          !entry ||
-          !Number.isSafeInteger(entry.count) ||
-          entry.count < 1 ||
-          !traceCounterEffectDefinitionFor(entry.counterType)?.runStart ||
-          all.findIndex((x) => x.counterType === entry.counterType) !== i,
-      ) ||
+      !validMarkerOrder(waiting.order) ||
       !Number.isSafeInteger(marker.ordinal) ||
       marker.ordinal < 1 ||
       !waiting.order.some(
         (x) =>
-          x.counterType === marker.counterType && x.count >= marker.ordinal,
+          x.counterType === marker.counterType && x.count >= marker.ordinal &&
+          (x.completed ?? 0) + 1 === marker.ordinal,
       ) ||
       marker.damageId !==
         markerDamageId(

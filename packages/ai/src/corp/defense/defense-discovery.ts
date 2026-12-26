@@ -1,3 +1,4 @@
+import { markerOrderSignals } from "./marker-order";
 import {
   visibleCorpIceDefenseProfile,
 } from "../../runtime/semantic-runtime-corp-effective-defense";
@@ -1066,6 +1067,7 @@ export function buildCorpDefenseNeeds({
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpPaidRunSubroutineDefenseSignals(input, candidates),
       ...corpPaidBreakCountertraceSignals(input, candidates),
+      ...markerOrderSignals(input, candidates),
       ...corpAardvarkInterceptionSignals(input, candidates),
       ...corpCriticalPathChoiceSignal(input, candidates),
       ...runnerBadPublicityDefenseSignal(input, candidates),

@@ -1,8 +1,11 @@
+import { openMarkerOrder, remainingMarkers } from "./marker-order";
+import { selectedChoiceIds } from "../choices/choice-validation";
 import { appendDeferredDamageReceipts } from "../damage/turn-end-deferred-damage";
 import type {
   GameState,
   LegalAction,
   MarkerResult,
+  PlayerAction,
   RunStartDamageFrame,
   RunState,
 } from "@netgrid/shared";
@@ -69,7 +72,11 @@ export function resumeRunnerTraceCounterRunStartEffects(
   if (state.winner) return false;
   delete state.run!.startDamage;
   if (state.run!.endAfterPrevention) return false;
-  return resolveMarkers(state, action, pending!.order, frame);
+  const completed = pending!.order.find(
+    (entry) => entry.counterType === frame.counterType,
+  )!;
+  completed.completed = frame.ordinal;
+  return resolveMarkers(state, action, pending!.order);
 }
 
 function waitForReaction(
@@ -101,66 +108,86 @@ function waitForReaction(
   return true;
 }
 
+/** The pending-choice boundary checked the exact run, version and remaining multiset. */
+export function resolveMarkerOrder(
+  state: GameState,
+  action: LegalAction,
+  player: PlayerAction,
+) {
+  const order = state.run!.startDamage!.order;
+  const [id] = selectedChoiceIds(player.selectedChoices);
+  const option = state.pendingChoice!.options.find((o) => o.id === id);
+  const entry = remainingMarkers(order).find(
+    (row) => row.counterType === option?.value,
+  );
+  if (!entry || player.side !== "corp" || action.side !== "corp")
+    throw Error("run_start_marker_selection_invalid");
+  delete state.pendingChoice;
+  delete state.run!.startDamage;
+  state.activeSide = "runner";
+  return resolveMarkers(state, action, order, entry);
+}
+
 function resolveMarkers(
   state: GameState,
   action: LegalAction,
   order: Order,
-  completed?: RunStartDamageFrame,
+  selected?: Order[number],
 ): boolean {
   const run = state.run;
   if (!run || state.turnSerial === undefined)
     throw Error("run_start_damage_unbound");
-  const first = completed
-    ? order.findIndex((item) => item.counterType === completed.counterType)
-    : 0;
-  if (first < 0) throw Error("run_start_damage_position_missing");
-  for (let i = first; i < order.length; i++) {
-    const { counterType, count } = order[i]!;
-    const rule = traceCounterEffectDefinitionFor(counterType);
-    if (!rule?.runStart) throw Error("run_start_damage_definition_missing");
-    const { sourceDefinitionId } = rule;
-    const damageType = rule.runStart.damageType === "brain" ? "core" : "net";
-    for (
-      let ordinal = completed && i === first ? completed.ordinal + 1 : 1;
-      ordinal <= count;
-      ordinal++
-    ) {
-      const damageId = markerDamageId(run.runId, counterType, ordinal, order);
-      const frame: RunStartDamageFrame = {
-        kind: "run_start_damage",
-        runId: run.runId,
-        turnSerial: state.turnSerial,
-        damageId,
-        sourceDefinitionId,
-        counterType,
-        ordinal,
-        step: "finish_damage",
-      };
-      const event = createDamageImminentEvent(state, {
-        damageId,
-        damageType,
-        amount: rule.runStart.amountPerCounter,
-        source: `counter:${sourceDefinitionId}`,
-        randomSource: ["c", sourceDefinitionId],
-      });
-      event.payload.markerOrdinal = ordinal;
-      event.source = { kind: "game_rule", definitionId: sourceDefinitionId };
-      const payload = (action.payload ??= {});
-      payload[`${counterType}CounterCount`] = count;
-      if (openDamageResolutionWindow(state, event, action)) {
-        const windowAmount = state.imminentEvent?.payload.amount;
-        if (typeof windowAmount !== "number")
-          throw Error("run_start_damage_window_missing");
-        run.startDamage = { damageId, order, windowAmount };
-        suspendDamageCaller(state, frame);
-        return true;
-      }
-      const summary = resolveDamageImminentEvent(state, event);
-      setDamagePayload(action, summary);
-      publishPacket(state, action, frame, markerResult(summary));
-      if (state.winner) return false;
-      if (waitForReaction(state, frame, order)) return true;
+  const remaining = remainingMarkers(order);
+  if (!selected && remaining.length > 1) {
+    openMarkerOrder(state, action, order);
+    return true;
+  }
+  const entry = selected ?? remaining[0];
+  if (!entry) return false;
+  const { counterType, count } = entry;
+  const rule = traceCounterEffectDefinitionFor(counterType);
+  if (!rule?.runStart) throw Error("run_start_damage_definition_missing");
+  const { sourceDefinitionId } = rule;
+  const damageType = rule.runStart.damageType === "brain" ? "core" : "net";
+  for (let ordinal = (entry.completed ?? 0) + 1; ordinal <= count; ordinal++) {
+    const damageId = markerDamageId(run.runId, counterType, ordinal, order);
+    const frame: RunStartDamageFrame = {
+      kind: "run_start_damage",
+      runId: run.runId,
+      turnSerial: state.turnSerial,
+      damageId,
+      sourceDefinitionId,
+      counterType,
+      ordinal,
+      step: "finish_damage",
+    };
+    const event = createDamageImminentEvent(state, {
+      damageId,
+      damageType,
+      amount: rule.runStart.amountPerCounter,
+      source: `counter:${sourceDefinitionId}`,
+      randomSource: ["c", sourceDefinitionId],
+    });
+    event.payload.markerOrdinal = ordinal;
+    event.source = { kind: "game_rule", definitionId: sourceDefinitionId };
+    const payload = (action.payload ??= {});
+    payload[`${counterType}CounterCount`] = count;
+    if (openDamageResolutionWindow(state, event, action)) {
+      const windowAmount = state.imminentEvent?.payload.amount;
+      if (typeof windowAmount !== "number")
+        throw Error("run_start_damage_window_missing");
+      run.startDamage = { damageId, order, windowAmount };
+      suspendDamageCaller(state, frame);
+      return true;
     }
+    const summary = resolveDamageImminentEvent(state, event);
+    setDamagePayload(action, summary);
+    publishPacket(state, action, frame, markerResult(summary));
+    if (state.winner) return false;
+    if (waitForReaction(state, frame, order)) return true;
+    entry.completed = ordinal;
+    // One answer selects one packet. The last homogeneous tail needs no further answers.
+    if (selected) return resolveMarkers(state, action, order);
   }
   return false;
 }

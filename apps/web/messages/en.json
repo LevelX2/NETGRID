@@ -4968,6 +4968,7 @@
       "countersRemoved": "{subject}: removed {changed} {counter} from {target}; {remaining} remain.",
       "countersAdded": "{subject}: added {changed} {counter} to {target} through {source}; total {remaining}.",
       "countersRefreshed": "Refreshed {counter} on {target}; {remaining} available.",
+      "runStartMarkerOrder": "The Corp chooses the order of the run-start counters.",
       "pdcaMarkerChoice": "The Corp may use {source} to convert up to {amount} {damage} from {marker} into PDCA counters.",
       "tagDamagePending": "{source}: After the first tag received, the Runner faces {amount} {damage}; the damage window is open.",
       "tagDamageReplaced": "{source}: The damage after the Runner received their first tag was replaced.",

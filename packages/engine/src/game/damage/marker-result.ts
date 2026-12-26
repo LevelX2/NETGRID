@@ -30,14 +30,20 @@ export function recordMarkerResult(
     summary === "replaced" ? { kind: "replaced" } : markerResult(summary);
 }
 
+export function markerSequenceKey(
+  order: NonNullable<NonNullable<GameState["run"]>["startDamage"]>["order"],
+) {
+  return order.map(({ counterType, count, completed }) =>
+    `${counterType}:${count}${completed === undefined ? "" : ":" + completed}`,
+  ).join(",");
+}
+
 export function markerDamageId(
   runId: number,
   counterType: string,
   ordinal: number,
   order: NonNullable<NonNullable<GameState["run"]>["startDamage"]>["order"],
 ) {
-  const sequence = order
-    .map((entry) => `${entry.counterType}:${entry.count}`)
-    .join(",");
+  const sequence = markerSequenceKey(order);
   return `${runId}.${counterType}_counter_${ordinal}_start_damage.${sequence}`;
 }

@@ -932,3 +932,24 @@ it("reopens the remaining PDCA point after Runner prevention", async () => {
   expect(state.cardInstances[agenda]!.counters?.pdca).toBe(1);
   expect(state.run?.approachedIceId).toBeTruthy();
 }, 30000);
+
+it("reloads an interleaved marker order across PDCA, the pharmacy and the last automatic packet", async () => {
+  const initial = markerFixture({ agendas: [64], hand: 5 });
+  setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+  const game = await markerGame(initial);
+  const opening = await game.step();
+  const id = opening.state.corp.scoreArea[0]!;
+  const old = (await game.view("corp")).matchVersion;
+  await game.step("marker_cerberus");
+  await game.step(`replace_${id}_0`);
+  const second = await game.step("draw");
+  expect(second.state.pendingChoice?.side).toBe("corp");
+  await game.stale("corp", old, "marker_mastiff");
+  await game.checkpoint();
+  await game.step("marker_mastiff");
+  await game.step(`replace_${id}_1`);
+  const end = await game.step(`replace_${id}_0`);
+  expect(end.state.runner.grip).toHaveLength(2);
+  expect(end.state.runner.coreDamage).toBe(0);
+  expect(end.state.run?.approachedIceId).toBeTruthy();
+}, 30000);

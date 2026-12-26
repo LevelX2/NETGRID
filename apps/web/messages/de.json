@@ -4968,6 +4968,7 @@
       "countersRemoved": "{subject}: {changed} {counter} von {target} entfernt; {remaining} übrig.",
       "countersAdded": "{subject}: durch {source} {changed} {counter} auf {target} gelegt; insgesamt {remaining}.",
       "countersRefreshed": "{counter} auf {target} aufgefrischt; {remaining} verfügbar.",
+      "runStartMarkerOrder": "Die Korp bestimmt die Reihenfolge der Marker zu Beginn des Runs.",
       "pdcaMarkerChoice": "Die Korp kann mit {source} bis zu {amount} {damage} durch {marker} in PDCA-Marker umwandeln.",
       "tagDamagePending": "{source}: Nach dem ersten Tag-Erhalt drohen dem Runner {amount} {damage}; das Schadensfenster ist offen.",
       "tagDamageReplaced": "{source}: Der Schaden nach dem ersten Tag-Erhalt des Runners wurde ersetzt.",

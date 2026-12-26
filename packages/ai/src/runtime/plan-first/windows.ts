@@ -96,7 +96,8 @@ export function resolveEngineWindow(
   if (
     protectionChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE ||
     (context.input.side === "corp" &&
-      isChoiceSourceOf(protectionChoice?.source, "v199.aardvark"))
+      (isChoiceSourceOf(protectionChoice?.source, "corp_run_start.marker_order") ||
+        isChoiceSourceOf(protectionChoice?.source, "v199.aardvark")))
   )
     return undefined;
   if (

@@ -4968,6 +4968,7 @@
       "countersRemoved": "{subject} : {changed} {counter} retirés de {target} ; il en reste {remaining}.",
       "countersAdded": "{subject} : {changed} {counter} placés sur {target} grâce à {source} ; total {remaining}.",
       "countersRefreshed": "{counter} renouvelés sur {target} ; {remaining} disponibles.",
+      "runStartMarkerOrder": "La Corpo choisit l’ordre des pions au début du piratage.",
       "pdcaMarkerChoice": "La Corpo peut utiliser {source} pour convertir jusqu’à {amount} {damage} de {marker} en pions PDCA.",
       "tagDamagePending": "{source} : après le premier tag reçu, le Runner risque {amount} {damage} ; la fenêtre de dégâts est ouverte.",
       "tagDamageReplaced": "{source} : les dégâts après le premier tag reçu par le Runner ont été remplacés.",

@@ -192,6 +192,8 @@ export function chronicleEffectDetail(
       ),
     };
   }
+  if (effect.kind === "damage_pending" && effect.reason === "run_start_marker_order")
+    return { title: t("details.runStartMarkerOrder"), category: "run" };
   if (effect.kind === "damage_pending" && effect.reason === "pdca_marker_choice") {
     const source = publicCardTitle(effect.sourceDefinitionId, catalog);
     const marker = publicCardTitle(effect.markerSourceDefinitionId, catalog);

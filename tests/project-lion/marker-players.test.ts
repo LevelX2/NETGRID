@@ -120,13 +120,16 @@ it("rejects foreign, stale, duplicate, mistargeted and unaffordable replies", ()
     { side: "corp" as const },
     { clientKnownStateVersion: choice.stateVersion - 1 },
     { selectedTargets: { serverId: "hq" } },
-    { selectedChoices: undefined },
   ]) {
     expect(applyMatchActionOffer(choice, { ...input, ...invalid }).ok).toBe(
       false,
     );
     expect(applyAction(choice, { ...native, ...invalid }).ok).toBe(false);
   }
+  const { selectedChoices: _webSelection, ...withoutWebChoice } = input;
+  const { selectedChoices: _nativeSelection, ...withoutNativeChoice } = native;
+  expect(applyMatchActionOffer(choice, withoutWebChoice).ok).toBe(false);
+  expect(applyAction(choice, withoutNativeChoice).ok).toBe(false);
   expect(applyMatchActionOffer(choice, { ...input, actionId: 99 }).ok).toBe(
     false,
   );
@@ -206,3 +209,35 @@ it.each([false, true])(
     }
   },
 );
+
+it("offers the same numbered mixed marker decisions after either entry, without leaking the stack", () => {
+  for (const ordered of [true, false]) {
+    const initial = markerFixture({
+      count: 2,
+      copies: 0,
+      hand: 5,
+      install: ordered ? [214, 396] : [],
+    });
+    setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+    const opened = start(initial);
+    const state = ordered ? answer(opened, "order") : opened;
+    expect(state.runner.grip).toEqual(initial.runner.grip);
+    expect(state.pendingChoice?.side).toBe("corp");
+    inspect(state);
+    const first = compareMove(state, "corp", {
+      type: "resolve_choice",
+      option: "cerberus",
+    });
+    expect(first.runner.grip).toHaveLength(3);
+    inspect(first);
+    const second = compareMove(first, "corp", {
+      type: "resolve_choice",
+      option: "mastiff",
+    });
+    expect(second.runner.grip).toHaveLength(0);
+    expect(second.runner.clicks).toBe(initial.runner.clicks - 1);
+    expect(second.runner.credits).toBe(state.runner.credits);
+    expect(second.run?.approachedIceId).toBeTruthy();
+    expect(second.run?.startDamage).toBeUndefined();
+  }
+});

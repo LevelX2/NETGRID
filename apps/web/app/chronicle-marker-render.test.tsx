@@ -1,3 +1,6 @@
+import { getPlayerView } from "../../../packages/engine/src/index";
+import { choiceOptionPresentationLabel } from "./action-board/choice-option";
+import { choicePromptPresentationLabel } from "./action-board/choice-prompt";
 import {
   apply,
   setCardCounterForTest,
@@ -91,6 +94,8 @@ const cases = () => {
   const corp = answer(pdca, "pass");
   const direct = start(markerFixture({ count: 1, agendas: [64] }));
   const partial = answer(start(markerFixture({ count: 1, agendas: [64], hardware: 340 })), "use");
+  const triple = markerFixture({ copies: 0, count: 2, hand: 5 });
+  setCardCounterForTest(triple, triple.runner.identity, "mastiff", 1);
   const mixed = markerFixture({ copies: 0, count: 1, hand: 5 });
   setCardCounterForTest(mixed, mixed.runner.identity, "mastiff", 1);
   return {
@@ -105,7 +110,10 @@ const cases = () => {
     pdcaPass: answer(corp, corp.pendingChoice!.options[0]!.id),
     pdcaPartial: answer(direct, direct.pendingChoice!.options[1]!.id),
     pdca: answer(corp, corp.pendingChoice!.options[1]!.id),
-    mix: start(mixed),
+    mixAgain: answer(start(triple), "marker_cerberus"),
+    mixReverse: answer(start(mixed), "marker_mastiff"),
+    mixOrder: start(mixed),
+    mix: answer(start(mixed), "marker_cerberus"),
     tag: answer(
       answer(
         start(markerFixture({ hand: 4, tax: true, agendas: [724], copies: 2 })),
@@ -123,6 +131,16 @@ const cases = () => {
   };
 };
 const outcomes = cases();
+it.each(["de", "en", "fr"] as const)("names both public marker options in %s", locale => {
+  const view = getPlayerView(outcomes.mixOrder, "corp");
+  const choice = view.pendingChoice!;
+  expect(choicePromptPresentationLabel(choice, locale, cards)).toContain({
+    de: "Welcher Marker", en: "Which run-start counter", fr: "Quel pion",
+  }[locale]);
+  const labels = choice.options.map(option => choiceOptionPresentationLabel(choice, option, locale, cards, view));
+  expect(labels).toContainEqual(expect.stringMatching(locale === "fr" ? /Cerbère · 2 / : /Cerberus · 2 /));
+  expect(labels).toContainEqual(expect.stringMatching(locale === "fr" ? /Molosse · 1 / : /Mastiff · 1 /));
+});
 for (const side of ["runner", "corp"] as const)
   for (const locale of ["de", "en", "fr"] as const)
     for (const mode of ["simple", "full"] as const) {
@@ -214,7 +232,20 @@ for (const side of ["runner", "corp"] as const)
             expect(text).toContain("PDCA");
             expect(text).toContain("0 " + core);
             expect(text).not.toContain("All-Night Pharmacy");
-          } else if (key === "mix") {
+          } else if (key === "mixOrder") {
+            expect(text).toContain({ de: "Reihenfolge", en: "order", fr: "ordre" }[locale]);
+            expect(receipt.damageAmount).toBeUndefined();
+          } else if (key === "mixAgain") {
+            expect(text).toContain({ de: "Reihenfolge", en: "order", fr: "ordre" }[locale]);
+            expect(text).toContain("Cerberus");
+            expect(text).toContain("2 " + net);
+            expect(receipt.damageAmount).toBe(2);
+          } else if (key === "mix" || key === "mixReverse") {
+            expect(receipt.resolvedEffects?.map(e => e.sourceDefinitionId)).toEqual(
+              key === "mix" ? [439, 467] : [467, 439],
+            );
+            // ChroniclePanel renders newest first. Read the packets bottom-up.
+            expect(text.indexOf("Cerberus") > text.indexOf("Mastiff")).toBe(key === "mix");
             expect(text).toContain("Cerberus");
             expect(text).toContain("Mastiff");
             expect(text).toContain("2 " + net);

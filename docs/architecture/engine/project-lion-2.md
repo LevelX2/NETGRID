@@ -535,6 +535,34 @@ mit Quelle und Restbetrag belegt. Zweitprüfung ohne offenen Befund.
 8 Root-, 11 Engine- und 14 Web-Fälle einschließlich Beginn, Verzicht,
 Teil- und Vollersatz in DE/EN/FR für beide Sichten, live und im Replay.
 
+### A-06 · Korp-Reihenfolge am Run-Beginn
+
+Ausgangsstand `e6319aa76c`. Nach den [Timingregeln](../../source/Netrunner%20Errata%201.70.md)
+zu gleichzeitigen Wirkungen (Zeilen 164–175) hat der Runner Vorrang.
+Die fünf CardSpecs lösen pro Marker ein eigenes Paket aus. Bei mehreren
+übrigen Typen wählt die Korp [das nächste Paket](../../../packages/engine/src/game/run/marker-order.ts).
+Auch Cerberus, Mastiff, Cerberus ist legal. Gleiche Kopien derselben
+Quelle allein laufen automatisch. Jede Antwort bleibt an Run, erfasste
+Mengen und aktuelle Version gebunden. Die Engine verarbeitet erst Schutz,
+PDCA und Erstschaden. Danach folgen gegebenenfalls die nächste Wahl,
+Aufdeckung 679 und Annäherung. Der Run kostet weiterhin eine Aktion.
+
+Die nummerierten Angebote, Skript und KI-Eingaben führen bei gleicher
+Auswahl zum gleichen Hash. Unabhängig davon entscheidet der
+[Verteidigungsplan](../ai/corp-plan-contracts.md#reihenfolge-der-marker-am-run-beginn)
+im nativen KI-Test bei einer Handkarte für Cerberus, bei vier für Mastiff.
+Das prüft die Reaktion auf einen vorgegebenen Run. Die freie Entscheidung
+des Runners zum Run war kein Gegenstand dieser Prüfung.
+
+Die unabhängige Review bestätigte Regel, Rückwege und Zuständigkeit.
+Ergänzt wurden beide Chronikreihenfolgen sowie die erneute Wahl mit
+erstem Treffer. Im Ereignis stehen die Pakete in Spielreihenfolge,
+die Chronik zeigt den jüngsten Eintrag oben. 86 Root-Fälle zu Markern,
+Schadensfolgen und Spielerangeboten, zusätzlich eine SQLite-Folge mit
+PDCA, Apotheke, erneuter Wahl und veralteter Antwort. 3 Engine-, 7 Shared-,
+3 KI- und 17 Web-Fälle bestanden. KI-Struktur und Hints, Engine-Struktur,
+Choice-Zugriff und Paketgrenzen geprüft.
+
 ## Grundlage und Nachweisgrenzen
 
 Beide Instanzen prüften dieselbe Planfassung 1 und den Code

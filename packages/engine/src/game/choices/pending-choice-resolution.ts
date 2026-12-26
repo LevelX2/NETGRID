@@ -1,4 +1,4 @@
-import {finishRunStart} from "../run/run-start-damage";
+import { finishRunStart, resolveMarkerOrder } from "../run/run-start-damage";
 import { damageExecutionBindingError } from "../damage/damage-execution-binding";
 import { resolveMaintenancePairStrainRepair } from "../play/corp-maintenance-pair-strain-repair";
 import { resolveCorpStartOverloadAdvance } from "../turn/corp-start-overload-advance";
@@ -658,6 +658,10 @@ const CHOICE_RESOLVERS: Record<ChoiceSourceKind, ChoiceResolver> = {
   "corp.run_start_counter_rez": hosted(
     (host) => host.run.resolveCorpRunStartCounterRez,
   ),
+  "corp_run_start.marker_order": ({ host, state, legalAction, playerAction }) => {
+    const suspended = resolveMarkerOrder(state, legalAction, playerAction);
+    finishRunStart(state, suspended, () => host.run.resumeRunStart(state, legalAction));
+  },
   "runner_run_start.order": resolveRunnerRunStartOrder,
   "runner_run_start.expose_ice": direct(resolveRunnerRunStartExposureChoice),
   "runner_run_start.scored_tag_toll": hosted(

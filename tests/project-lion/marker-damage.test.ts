@@ -1,5 +1,3 @@
-import * as counterEffects from "../../packages/engine/src/game/trace/runner-counter-effects";
-import { vi } from "vitest";
 import { it, expect } from "vitest";
 import {
   getLegalActions,
@@ -162,7 +160,7 @@ it.each([true, false])(
       install: [679],
       hand: 5,
       count: 1,
-      hardware: hardware ? 340 : undefined,
+      ...(hardware ? { hardware: 340 } : {}),
     });
     const run = getLegalActions(initial, "runner").find(
       (a) => a.type === "start_run" && a.payload?.serverId === "hq",
@@ -240,13 +238,26 @@ it("sums only this action and separates different types", () => {
       cardsTrashed: 2 * count,
     });
     setCardCounterForTest(mixed, mixed.runner.identity, "mastiff", 1);
-    const end = start(mixed);
+    const choice = checked(start(mixed));
+    expect(choice.pendingChoice?.side).toBe("corp");
+    let end = answer(choice, "marker_cerberus");
+    if (count === 2) {
+      expect(packets(end)).toMatchObject([
+        { sourceDefinitionId: 439, amount: 2 },
+      ]);
+      end = answer(checked(end), "marker_cerberus");
+    }
+    expect(end.runner.grip).toHaveLength(5 - count * 2 - 1);
+    replay(mixed, end);
     expect(
       packets(end).map((e) => [e.sourceDefinitionId, e.damageType, e.amount]),
-    ).toEqual([...Array(count).fill([439, "net", 2]), [467, "core", 1]]);
+    ).toEqual([
+      [439, "net", 2],
+      [467, "core", 1],
+    ]);
     expect(last(end)).toMatchObject({
-      damageAmount: 2 * count + 1,
-      cardsTrashed: 2 * count + 1,
+      damageAmount: 3,
+      cardsTrashed: 3,
     });
     for (const key of [
       "damageType",
@@ -315,7 +326,7 @@ it.each(["mastiff", "cerberus"] as const)(
 it("does not offer the second type until the pharmacy returns", () => {
   const i = markerFixture({ count: 1, hardware: 342, hand: 2 });
   setCardCounterForTest(i, i.runner.identity, "mastiff", 1);
-  const first = start(i);
+  const first = answer(start(i), "marker_cerberus");
   expect(first.pendingChoice?.source).toBe("damage.first_suffered_draw");
   const next = answer(first, "draw");
   expect(next.imminentEvent?.payload.source).toBe("counter:467");
@@ -362,39 +373,31 @@ it("ignores protected run damage from 1279 without consuming the trigger", () =>
   done(end);
 });
 
-it("controlled reversed input: preventing Mastiff leaves the reaction for Cerberus", () => {
+it("Corp chooses Mastiff first: preventing Mastiff leaves the reaction for Cerberus", () => {
   const i = markerFixture({ count: 1, hardware: 342, hand: 2 });
   setCardCounterForTest(i, i.runner.identity, "mastiff", 1);
-  const reversed = [
-    ...counterEffects.runnerTraceCounterEffectDefinitions(),
-  ].reverse();
-  const input = vi
-    .spyOn(counterEffects, "runnerTraceCounterEffectDefinitions")
-    .mockReturnValue(reversed);
-  try {
-    const first = start(i);
-    expect(first.imminentEvent?.payload.source).toBe("counter:467");
-    input.mockRestore();
-    const after = answer(first, "use");
-    expect(packets(after)).toMatchObject([
-      { sourceDefinitionId: 467, amount: 0 },
-      { sourceDefinitionId: 439, amount: 2 },
-    ]);
-    expect(after.pendingChoice?.source).toBe("damage.first_suffered_draw");
-    expect(answer(after, "draw").runner.grip).toHaveLength(1);
-  } finally {
-    input.mockRestore();
-  }
+  const first = answer(start(i), "marker_mastiff");
+  expect(first.imminentEvent?.payload.source).toBe("counter:467");
+  const after = answer(first, "use");
+  expect(packets(after)).toMatchObject([
+    { sourceDefinitionId: 467, amount: 0 },
+    { sourceDefinitionId: 439, amount: 2 },
+  ]);
+  expect(after.pendingChoice?.source).toBe("damage.first_suffered_draw");
+  expect(answer(after, "draw").runner.grip).toHaveLength(1);
+  replay(i, after);
 });
 
 it("ties each deferral to its own counter, even in a mixed action", () => {
   const initial = markerFixture({ copies: 0, install: [1049], hand: 3 });
   setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
-  const end = start(initial);
+  const first = answer(start(initial), "marker_cerberus");
+  const end = answer(first, "marker_cerberus");
+  replay(initial, end);
   expect(
-    last(end).resolvedEffects?.filter(
-      (e) => e.reason === "damage_deferred_until_turn_end",
-    ),
+    [first, end]
+      .flatMap((s) => last(s).resolvedEffects ?? [])
+      .filter((e) => e.reason === "damage_deferred_until_turn_end"),
   ).toMatchObject([
     {
       sourceDefinitionId: 1049,
@@ -423,7 +426,11 @@ it("ties each deferral to its own counter, even in a mixed action", () => {
 it("publishes deferred and immediate damage in the order played", () => {
   const initial = markerFixture({ copies: 0, count: 1, install: [1049] });
   setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
-  expect(last(start(initial)).resolvedEffects?.map((e) => e.reason)).toEqual([
+  expect(
+    last(answer(start(initial), "marker_cerberus")).resolvedEffects?.map(
+      (e) => e.reason,
+    ),
+  ).toEqual([
     "damage_deferred_until_turn_end",
     "runner_counter_run_start_damage",
   ]);
@@ -438,7 +445,7 @@ it("keeps a later deferral separate from the actual core hit", () => {
     copies: 0,
   });
   setCardCounterForTest(initial, initial.runner.identity, "tangle", 1);
-  const end = start(initial);
+  const end = answer(start(initial), "marker_mastiff");
   expect(last(end)).toMatchObject({
     damageAmount: 1,
     cardsTrashed: 1,
@@ -461,5 +468,67 @@ it("keeps a later deferral separate from the actual core hit", () => {
     ],
   });
   expect(end.runner.grip).toHaveLength(3);
+  replay(initial, end);
+});
+
+it("rejects foreign, repeated and damaged marker orders before payment or damage", () => {
+  const initial = markerFixture({ hand: 5, copies: 0 });
+  setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+  const state = start(initial);
+  const original = hashState(state);
+  const action = getLegalActions(state, "corp")[0]!;
+  const reply = {
+    side: "corp" as const,
+    matchId: state.matchId,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: {
+      choiceId: state.pendingChoice!.choiceId,
+      selectedOptionIds: ["marker_cerberus"],
+    },
+  };
+  expect(applyAction(state, { ...reply, side: "runner" }).ok).toBe(false);
+  const next = answer(state, "marker_cerberus");
+  expect(applyAction(next, reply).ok).toBe(false);
+  expect(hashState(state)).toBe(original);
+  for (const mutate of [
+    (s: GameState) => s.run!.startDamage!.order[0]!.count++,
+    (s: GameState) => s.pendingChoice!.options.pop(),
+    (s: GameState) => {
+      s.activeSide = "runner";
+    },
+    (s: GameState) => {
+      s.pendingChoice!.options[0]!.metadata!.amount = 7;
+    },
+    (s: GameState) => {
+      s.run!.startDamage!.order[0]!.completed = 1;
+    },
+  ]) {
+    const invalid = structuredClone(state);
+    mutate(invalid);
+    const before = hashState(invalid);
+    expect(validateGameState(invalid).ok).toBe(false);
+    expect(applyAction(invalid, reply).ok).toBe(false);
+    expect(hashState(invalid)).toBe(before);
+  }
+  const end = answer(next, "marker_mastiff");
+  expect(
+    packets(end).map((e) => [e.sourceDefinitionId, e.markerOrdinal]),
+  ).toEqual([
+    [467, 1],
+    [439, 2],
+  ]);
+  replay(initial, end);
+});
+
+it("resumes exposure after mixed markers, including an intervening draw", () => {
+  const initial = markerFixture({ install: [679], count: 1, hand: 4 });
+  setCardCounterForTest(initial, initial.runner.identity, "mastiff", 1);
+  const expose = steps(start(initial), "marker_mastiff", "draw");
+  expect(expose.pendingChoice?.source).toBe("runner_run_start.expose_ice");
+  const end = steps(expose, "use", "done");
+  expect(end.runner.clicks).toBe(initial.runner.clicks - 1);
+  expect(end.runner.credits).toBe(initial.runner.credits - 1);
+  expect(end.run?.approachedIceId).toBeTruthy();
   replay(initial, end);
 });

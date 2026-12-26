@@ -248,6 +248,7 @@ export type ChoicePresentationKey =
   | "investment_firm_redirect"
   | "jack_out_after_rez"
   | "paid_source_return"
+  | "corp_run_start_marker_order"
   | "pdca_damage_replacement"
   | "playful_ai_split"
   | "rd_cut"
