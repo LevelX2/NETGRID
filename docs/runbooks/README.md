@@ -12,6 +12,7 @@ Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 - [Gebundene Bildauswahl und CI vorbereiten](card-asset-delivery.md) – inkrementeller Bezug und getrennte Bildbasen.
 - [KI-Selbstspiel-Evidenzregistrierung](ai-selfplay-evidence-registry.md)
 - [KI-Paarungsmatrix aus vorhandener Evidence](ai-pairing-matrix.md)
+- [NETGRID auf GitHub veröffentlichen und die Release History pflegen](github-releases.md)
 - [Windows-Releaseoutput erzeugen und prüfen](windows-release-output.md)
 - [Windows-Updates](windows-updates.md)
 - [Windows-Diagnosepakete](windows-diagnostics.md)
