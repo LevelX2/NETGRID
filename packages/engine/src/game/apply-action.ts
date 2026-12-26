@@ -93,6 +93,7 @@ export type ApplyActionCoreHost = {
       state: GameState,
       legalAction: LegalAction,
     ) => boolean;
+    resolveDeparturePayment?: import("./install/runner-departure-order").ResolveDeparturePayment;
     afterRunnerDepartureReactions?: (
       state: GameState,
       legalAction: LegalAction,
@@ -337,7 +338,7 @@ function performLegalActionTransition(
       resumeNormalMaintenanceRewards(next, legalAction);
       resumeNormalAdvanceRewards(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
-      resumeRunnerOwnDepartureDamage(next, legalAction);
+      resumeRunnerOwnDepartureDamage(next, legalAction, host.actions.resolveDeparturePayment);
       resumeRunnerDrawInstall(
         next,
         legalAction,
@@ -348,7 +349,7 @@ function performLegalActionTransition(
       resolveRunEndCreditRewards(next, legalAction);
       if (!quoteOnly) resumePaidMurphyProgramChecks(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
-      resumeRunnerOwnDepartureDamage(next, legalAction);
+      resumeRunnerOwnDepartureDamage(next, legalAction, host.actions.resolveDeparturePayment);
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
       resumeRunnerDeckHostSwitchChoice(next, legalAction);
       appendResourceControlDrawReceipts(next, legalAction);
@@ -362,6 +363,7 @@ function performLegalActionTransition(
   if (next.winner) {
     delete next.pendingRunnerOwnDepartureDamage;
     delete next.pendingRunnerSale;
+    delete next.pendingRunnerDeparturePayments;
   }
   resumeHackCounterDecayAfterRun(next, legalAction);
   advanceCorpRootDepartures(next, legalAction);
@@ -388,7 +390,7 @@ function performLegalActionTransition(
         trashEmptyRunnerCreditSources(next, legalAction);
         resumeFirstDamageRewards(next, legalAction);
         resolveRunnerDepartureReactions(next, legalAction);
-        resumeRunnerOwnDepartureDamage(next, legalAction);
+        resumeRunnerOwnDepartureDamage(next, legalAction, host.actions.resolveDeparturePayment);
         host.actions.afterRunnerDepartureReactions?.(next, legalAction);
         cleanupUninstalledMaintenance(next);
         appendResourceControlDrawReceipts(next, legalAction);
@@ -403,6 +405,7 @@ function performLegalActionTransition(
       if (next.winner) {
         delete next.pendingRunnerOwnDepartureDamage;
         delete next.pendingRunnerSale;
+        delete next.pendingRunnerDeparturePayments;
       }
       advanceCorpRootDepartures(next, legalAction);
       openNextDamageControlReaction(next);

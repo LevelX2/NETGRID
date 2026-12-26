@@ -1,3 +1,4 @@
+import { runnerSaleRate } from "../install/runner-sale";
 import {
   createRunnerInstalledTrashImminentEvent,
   openEventModificationWindow,
@@ -92,6 +93,8 @@ export function createHiddenZoneNonSearchRuntime(
         discardCorpHqCard: (cardId) => discardHandCard(state, "corp", cardId),
         removeFromAllZones: (cardId) => deps.removeFromAllZones(state, cardId),
         sellInstallations: (ids, gainPerTrashed, hiddenZoneAction, sourceCardId) => {
+          if (runnerSaleRate(state, sourceCardId) !== gainPerTrashed)
+            throw Error("runner_sale_binding_invalid");
           const event = createRunnerInstalledTrashImminentEvent(
             state, ids, "runner_installation_sale", "ordered_batch",
           );

@@ -289,14 +289,29 @@ export function createLifecycleRuntime(
     for (const snapshot of snapshots) {
       if (snapshot.definition.type === "program" && !orderedHostCollateral.has(snapshot.cardId))
         noteTrashedProgramForReserve(state, snapshot.cardId);
-      deps.executeCardImplementationLifecycleEffects(
-        deps.cardImplementationRuntimeDeps,
-        state,
-        legalAction,
-        snapshot.definition,
-        snapshot.cardId,
-        "on_leave_play",
-      );
+      // A simultaneous payment is the Runner's own consequence, just like
+      // the damage. Neither player's heap order decides which happens first.
+      const simultaneousPayment =
+        (state.pendingRunnerOwnDepartureDamage?.length ?? 0) > previousCount &&
+        !snapshot.instance.maintenance &&
+        cardImplementationForDefinitionId(snapshot.definition.id)?.lifecycle
+          ?.on_leave_play?.some(effect => effect.kind === "pay_credits_or_lose_game");
+      if (simultaneousPayment) {
+        const payments = (state.pendingRunnerDeparturePayments ??= { sources: [] });
+        payments.sources.push({
+          sourceCardId: snapshot.cardId,
+          sourceDefinitionId: snapshot.definition.id,
+        });
+      } else {
+        deps.executeCardImplementationLifecycleEffects(
+          deps.cardImplementationRuntimeDeps,
+          state,
+          legalAction,
+          snapshot.definition,
+          snapshot.cardId,
+          "on_leave_play",
+        );
+      }
       for (const hostedId of snapshot.hostedIds) {
         const hostedDefinition = deps.definitionFor(state, hostedId);
         if (snapshot.microtechBackedIds.includes(hostedId))

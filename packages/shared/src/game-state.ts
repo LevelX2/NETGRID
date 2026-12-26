@@ -379,6 +379,11 @@ export type GameState = {
     sourceCardId: CardInstanceId;
     trashedCardIds: CardInstanceId[];
   };
+  /** Concurrent leave-play payments awaiting the Runner's order with damage. */
+  pendingRunnerDeparturePayments?: {
+    sources: Array<{ sourceCardId: CardInstanceId; sourceDefinitionId: CardDefinitionId }>;
+    next?: "payment" | "damage";
+  };
   pendingRunnerOwnDepartureDamage?: Array<{
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;

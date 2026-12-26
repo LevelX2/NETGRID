@@ -6210,7 +6210,13 @@ function checkSuspendedState(
   snapshot?: { stateHash: string; stateVersion: number },
 ) {
   if (!state.pendingRunnerOwnDepartureDamage && !state.pendingRunnerSale &&
+      !state.pendingRunnerDeparturePayments &&
+      state.pendingChoice?.source !== "runner.departure_order" &&
+      !state.imminentEvent?.runnerDepartureDamage &&
       !state.pendingFirstDamageRewards && !state.pendingRunEndCreditRewards &&
+      !(state.imminentEvent?.eventType === "runner_installed_trash" &&
+        state.imminentEvent.controller === "runner") &&
+      state.imminentEvent?.payload.source !== "runner_installation_sale" &&
       state.pendingChoice?.presentationKey !== "pdca_damage_replacement" &&
       state.imminentEvent?.payload.pdcaReturnPhase === undefined) return;
   if (!last || last.stateVersionAfter !== state.stateVersion ||

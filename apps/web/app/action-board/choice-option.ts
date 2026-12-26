@@ -722,6 +722,9 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     }
     case "extra_draw":
       return extraDrawOption(data);
+    case "runner_departure_order":
+      if (!isCardDefinitionId(option.value)) throw Error("runner_departure_option_invalid");
+      return requirePublicCardTitle(option.value, cardPresentationsById, normalizedLocale);
     case "corp_run_start_marker_order": {
       const { sourceDefinitionId, amount, secondaryAmount, optionKind } = metadata ?? {};
       if (!isCardDefinitionId(sourceDefinitionId) || !amount || !secondaryAmount ||

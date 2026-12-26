@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { loanSetup } from "./loan-fixture";
+import { loanSetup, programSale, mixedDeparture } from "./loan-fixture";
 import { compareMove } from "./players";
 import { departure } from "./departure-fixture";
 import { paidReturnFixture } from "./paid-return-fixture";
@@ -43,7 +43,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /runEndCreditProgress|pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /pendingRunnerDeparturePayments|runEndCreditProgress|pendingRunnerSale|departureProgress|pendingRunnerOwnDepartureDamage|tagReturn|receiptPublished|startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 
@@ -1246,3 +1246,64 @@ it("LION-25 checks the tag return at load and snapshot restore", async () => {
   const end = await game.reopen();
   expect(end.phase).toBe("runner_action_phase");
 }, 30000);
+
+it("LION-28 binds a sale during Joan protection in SQLite", async () => {
+  const { s, event, p } = programSale(250);
+  const game = await sqliteGame(s);
+  await game.play("runner", { type: "play_event", source: event });
+  const open = await game.reopen();
+  const id = open.pendingChoice!.options.find((o) => o.value === p)!.id;
+  await game.play("runner", { type: "resolve_choice" }, id);
+  const held = await game.reopen();
+  const inflate = (s: GameState) => {
+    s.imminentEvent!.payload.gainPerTrashed = 8;
+  };
+  await game.checkStoredCopy("game_states", held, inflate);
+  await game.checkStoredCopy("game_states", held, (s) => {
+    s.imminentEvent!.payload.source = "other";
+  });
+  await game.play("runner", { type: "resolve_choice" }, "pass");
+  await game.checkStoredCopy("state_snapshots", held, inflate);
+  await game.play("runner", { type: "resolve_choice" }, "pass");
+  const sold = await game.reopen();
+  expect(sold.runner.credits).toBe(s.runner.credits + 3);
+  expect(sold.runner.heap).toContain(p);
+}, 30000);
+
+it.each([false, true])(
+  "LION-28 resumes both mixed departure windows with the debt still bound (Corp trash %s)",
+  async (corp) => {
+    const { s, source, ids, side } = mixedDeparture(corp);
+    const game = await sqliteGame(s);
+    await game.play(side, {
+      type: corp ? "play_operation" : "play_event",
+      source,
+    });
+    const open = await game.reopen();
+    // Corp receives opaque option IDs. Submit the same positions through the seat offer.
+    await game.play(side, {
+      type: "resolve_choice",
+      optionIndices: ids.map((id) =>
+        open.pendingChoice!.options.findIndex((o) => o.value === id),
+      ),
+    });
+    const held = await game.reopen();
+    expect(held.pendingChoice?.source).toBe("runner.departure_order");
+    const omit = (x: GameState) => {
+      delete x.pendingRunnerDeparturePayments;
+    };
+    await game.checkStoredCopy("game_states", held, omit);
+    await game.play("runner", { type: "resolve_choice" }, "damage");
+    const repl = await game.reopen();
+    await game.checkStoredCopy("game_states", repl, omit);
+    await game.play(
+      "runner",
+      { type: "resolve_choice" },
+      repl.pendingChoice!.options.find((o) => o.id !== "pass")!.id,
+    );
+    const end = await game.reopen();
+    expect(end.runner.credits).toBe(corp ? 7 : 13);
+    expect(end.pendingRunnerDeparturePayments).toBeUndefined();
+  },
+  30000,
+);

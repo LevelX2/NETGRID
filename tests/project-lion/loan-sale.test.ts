@@ -1,7 +1,6 @@
 import { compareMove } from "./players";
 import { it, expect } from "vitest";
 import {
-  createGameAfterSetup,
   getLegalActions,
   hashState,
   replayEvents,
@@ -10,12 +9,8 @@ import {
 import {
   apply,
   applyChoice,
-  installRunnerProgramForTest,
-  moveRunnerCardToGrip,
-  toRunnerTurn,
-  MECHANIC_SMOKE_DECKS,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { loanSetup, sellCards } from "./loan-fixture";
+import { loanSetup, programSale, sellCards } from "./loan-fixture";
 import { chroniclePerspectives } from "./schlaghund-chronicle";
 it.each([278, 223])(
   "LION-23 pays before sale proceeds after installing %i",
@@ -30,7 +25,9 @@ it.each([278, 223])(
     );
     const numbered = compareMove(open, "runner", {
       type: "resolve_choice",
-      optionIndex: open.pendingChoice!.options.findIndex((o) => o.value === loan),
+      optionIndex: open.pendingChoice!.options.findIndex(
+        (o) => o.value === loan,
+      ),
     });
     expect(hashState(numbered)).toBe(hashState(sellCards(open, [loan])));
     for (const ids of [[loan], [loan, other], [other, loan]]) {
@@ -76,25 +73,7 @@ it.each([278, 223])(
 it.each([250, 1324])(
   "LION-23 resolves program protection or storage by %i",
   (extra) => {
-    const { runner, corp } = MECHANIC_SMOKE_DECKS.globalModifiers;
-
-    const cards = [extra, 312, 223];
-    const s = toRunnerTurn(
-      createGameAfterSetup({
-        seed: "lion3-joan",
-        runnerDeck: {
-          ...runner,
-          cards: [
-            ...runner.cards.filter((c) => !cards.includes(c.id)),
-            ...cards.map((id) => ({ id, quantity: 1 })),
-          ],
-        },
-        corpDeck: corp,
-      }),
-    );
-    const guard = installRunnerProgramForTest(s, extra),
-      p = installRunnerProgramForTest(s, 223),
-      event = moveRunnerCardToGrip(s, 312);
+    const { s, guard, p, event } = programSale(extra);
     const sel = apply(
       s,
       "runner",
@@ -110,6 +89,23 @@ it.each([250, 1324])(
     };
     if (extra === 250) {
       expect(held.runner.credits).toBe(s.runner.credits);
+      for (const patch of [
+        { gainPerTrashed: 8 },
+        { saleSourceCardId: p },
+        { targetCardIds: guard },
+        { source: "other" },
+      ]) {
+        const bad = structuredClone(held);
+        Object.assign(bad.imminentEvent!.payload, patch);
+        const before = structuredClone(bad);
+        const reason =
+          "targetCardIds" in patch || "source" in patch
+            ? "runner_departure_progress_invalid"
+            : "runner_sale_binding_invalid";
+        expect(validateGameState(bad).errors).toContain(reason);
+        expect(() => applyChoice(bad, "runner", "pass")).toThrow(reason);
+        expect(bad).toEqual(before);
+      }
       const second = applyChoice(held, "runner", "pass");
       const sold = applyChoice(second, "runner", "pass");
       expect(sold.runner.credits).toBe(s.runner.credits + 3);

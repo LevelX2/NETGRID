@@ -350,6 +350,35 @@ Die öffentliche Öffnung führt ausschließlich die anstehende Tagmenge als
 abgeschlossenen Trace um die noch offene Tagentscheidung, ohne den
 verdeckten Vermeidungsträger vorwegzunehmen.
 
+## Abgänge und Verkauf
+
+Die [Regelentscheidung](project-lion-3-korrekturen.md#regelentscheidungen-vor-der-umsetzung)
+trennt die Reihenfolge im Heap und die anschließenden Effekte. Bei
+mehreren gleichwertigen Mateo-Kopien gilt die ausdrückliche
+`simultaneousResolution` der Abgangsfähigkeit. Das Rig vor dem Abgang
+bestimmt die Zuordnung zur Zufallsquelle. Nur die neu gebildete Folge
+wird geordnet. Die Engine setzt unterschiedliche Schadensquellen
+nicht automatisch gleich.
+
+Gehen Kredit aus Chiba und Mateo gemeinsam ab, bestimmt der Runner
+[die Reihenfolge](project-lion-3-korrekturen.md#ergänzende-regelentscheidung-bei-der-gesamtabnahme)
+über `runner.departure_order`. Die Wahl gilt auch nach einer Ablage
+durch die Korp. Die beiden Pakete einer gewählten Mateo-Quelle bleiben
+zusammen. Ein Gewinn aus einer abgeschlossenen Ersatzwahl steht für
+die spätere Rückzahlung zur Verfügung. Erst wenn wieder beide Arten
+von Folgen anstehen, fragt die Engine erneut nach der Reihenfolge.
+Die [KI](../../../packages/ai/src/runtime/selected-choices-for-decision.ts)
+beantwortet dieselbe Pflichtwahl aus dem sichtbaren Guthaben und den
+angebotenen Karten. Sie zahlt bei Deckung zuerst. Andernfalls lässt sie
+zunächst die Schadensfolge mit ihren möglichen Ersatzentscheidungen zu.
+
+Schutz und Ersatz entscheiden, welche verkauften Ziele tatsächlich in
+den Heap gelangen. Rückzahlung oder Niederlage und die einzelnen
+Schadenspakete gehen dem Erlös vor. Eine letzte Ersatzwahl kann noch
+offen sein, wenn bereits alle Pakete begonnen haben. Der Verkauf bleibt
+bis zum Abschluss dieser Wahl gebunden. Die [Persistenzprüfung](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
+schützt auch diesen Zwischenstand.
+
 ## Markerschaden bei Run-Beginn
 
 [Die Schadensregel](../../../packages/engine/src/game/damage/marker-result.ts)

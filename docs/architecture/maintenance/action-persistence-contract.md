@@ -184,7 +184,7 @@ dieser Aufrufer, ist der importierte Zustand ungültig. Eine Antwort kann
 die beschädigte Ziehung nicht abschließen. StateHash und Journal bleiben
 für die Prüfung des vollständigen Spielverlaufs erforderlich.
 
-Bei offenem Abgang, Erstschaden, PDCA-Ersatz oder Run-End-Ertrag
+Bei Verkaufsprävention, offenem Abgang, Erstschaden, PDCA-Ersatz oder Run-End-Ertrag
 vergleicht SQLite den dekodierten Stand mit Version und Hash des
 letzten Journaleintrags. Die Verbindung nutzt den Hash der gespeicherten
 öffentlichen Ereigniszeile intern. Beim vollständigen Laden gilt die
@@ -196,7 +196,12 @@ Für die erste Antwort und den Import enthält das private Engine-Ereignis
 bei unterbrochenen Abgängen zusätzlich `departureProgress`. Es hält
 Instanzen, Definitionen und nächste Paketindizes in Ausführungsreihenfolge
 sowie Verkaufsquelle und tatsächlich getrashte Ziele getrennt von den
-veränderlichen Listen fest. Die Prüfung kostet nur einen Vergleich mit
+veränderlichen Listen fest. Während der Verkaufsprävention bindet es auch
+Ereignis, Wahl, Ziele, Quelle und Satz pro Karte. Bei gemischten Abgängen
+bindet es die ausstehenden Zahlungen und die angebotene Reihenfolge.
+Das letzte offene Schadensfenster löst die SQLite-Prüfung auch aus,
+wenn die Zahlungsliste in der gespeicherten Kopie fehlt.
+Die Prüfung kostet nur einen Vergleich mit
 dem letzten Eintrag und bei offenen Abgängen Arbeit für die betroffenen
 Karten. Kein Spieler erhält die Referenz. Die Nachweise setzen ein
 unverändertes Journal voraus. Ein gemeinsam umgeschriebener vollständiger

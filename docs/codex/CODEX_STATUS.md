@@ -7,9 +7,10 @@ Stand: 2026-12-26
 LION-19 bis LION-22 sind unabhängig abgenommen und mit `b4f616feb7`
 [lokal integriert](../architecture/engine/project-lion-3.md#lokale-übernahme).
 Der gemeinsame Stapel bleibt unverändert. [LION-23 bis LION-28](../architecture/engine/project-lion-3-korrekturen.md)
-sind geplant. Die Umsetzung beginnt mit der fälligen Niederlage beim
-Verkauf von Kredit aus Chiba. Es folgen die Reihenfolge bei der
-Konzern-Detektei, die Schadensbelege und die Prüfung unterbrochener Aktionen.
+sind im Worktree `codex/project-lion-3` unabhängig abgenommen. Die
+[Nachweismatrix](../architecture/engine/project-lion-3-korrekturen.md#nachweismatrix-zur-gesamtabnahme)
+enthält die korrigierten Abgänge, Schadensbelege und unterbrochenen
+Aktionen. Die lokale Integration der Korrekturen steht aus.
 
 ## Project Lion 2
 

@@ -1,4 +1,8 @@
-import { loanSetup, sellCards } from "../../../../tests/project-lion/loan-fixture";
+import {
+  loanSetup,
+  sellCards,
+  mixedDeparture,
+} from "../../../../tests/project-lion/loan-fixture";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -11,6 +15,7 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   apply,
+  applyChoice,
   MECHANIC_SMOKE_DECKS,
   moveRunnerCardToGrip,
   toRunnerTurn,
@@ -430,48 +435,74 @@ it.each([278, 223])(
     );
     const end = sellCards(open, [loan]);
     const lost = def === 278;
-    for (const side of ["runner", "corp"] as const) {
-      const events = getPlayerView(end, side).publicEvents;
-      for (const locale of ["de", "en", "fr"] as const) {
-        const t = createTranslator({
-          locale,
-          messages: messages[locale],
-          namespace: "Chronicle",
-          onError(e) {
-            throw e;
-          },
-        });
-        const html = renderToStaticMarkup(
-          <IntlProvider
-            locale={locale}
-            messages={messages[locale]}
-            timeZone="UTC"
-          >
-            <ChroniclePanel
-              events={events.slice(-2)}
-              turnContextEvents={events}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={{
-                380: { title: source },
-                312: { title: "misc.for-sale" },
-              }}
-              displayMode="text-card"
-              detailMode="full"
-              cardLanguage="en"
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        );
-        const text = accessibleCreditText(html);
-        const outcome = t(
-          lost ? "details.leavePlayLost" : "details.leavePlayPaid",
-          { subject: t("actor.you"), source, amount: 10, paid: lost ? 0 : 10 },
-        ).replace(/^.*?:\s*/u, "");
-        expect(text.split(outcome)).toHaveLength(2);
-        expect(text).toContain("misc.for-sale");
-        expect(text).not.toContain(loan);
-      }
-    }
+    checkSaleChronicle(end, loan, lost, 2);
   },
 );
+it.each([true, false])(
+  "LION-28 renders ordered payment and sale outcomes (immediate loss %s)",
+  (lost) => {
+    const { opening, ids } = mixedDeparture();
+    const held = sellCards(opening, ids);
+    let end = applyChoice(held, "runner", lost ? "payment" : "damage");
+    if (!lost)
+      end = applyChoice(
+        end,
+        "runner",
+        end.pendingChoice!.options.find((o) => o.id !== "pass")!.id,
+      );
+    checkSaleChronicle(end, ids[1]!, lost, lost ? 3 : 4);
+  },
+);
+function checkSaleChronicle(
+  end: ReturnType<typeof sellCards>,
+  loan: string,
+  lost: boolean,
+  count: number,
+) {
+  for (const side of ["runner", "corp"] as const) {
+    const events = getPlayerView(end, side).publicEvents;
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle",
+        onError(e) {
+          throw e;
+        },
+      });
+      const html = renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <ChroniclePanel
+            events={events.slice(-count)}
+            turnContextEvents={events}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={{
+              380: { title: source },
+              1064: { title: "Mateo, Apprentice Incompetent" },
+              290: { title: "Arasaka" },
+              402: { title: "Agenda" },
+              312: { title: "misc.for-sale" },
+            }}
+            displayMode="text-card"
+            detailMode="full"
+            cardLanguage="en"
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      );
+      const text = accessibleCreditText(html);
+      const outcome = t(
+        lost ? "details.leavePlayLost" : "details.leavePlayPaid",
+        { subject: t("actor.you"), source, amount: 10, paid: lost ? 0 : 10 },
+      ).replace(/^.*?:\s*/u, "");
+      expect(text.split(outcome)).toHaveLength(2);
+      expect(text).toContain("misc.for-sale");
+      expect(text).not.toContain(loan);
+    }
+  }
+}

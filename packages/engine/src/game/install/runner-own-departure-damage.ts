@@ -1,3 +1,4 @@
+import { nextDepartureEffect, type ResolveDeparturePayment } from "./runner-departure-order";
 import { runnerSaleProceeds } from "./runner-sale";
 import { recordRunnerSaleReceipt } from "../damage/runner-own-departure-damage-receipts";
 import { credits } from "../state/economy-mutation";
@@ -15,17 +16,21 @@ import { runnerInstallationType } from "./runner-departure-journal";
 
 /** Open each printed packet independently. The next one must not overtake any
  * prevention, replacement, post-damage reaction, or first-packet flatline. */
-export function resumeRunnerOwnDepartureDamage(state: GameState, action: LegalAction) {
+export function resumeRunnerOwnDepartureDamage(state: GameState, action: LegalAction, pay?: ResolveDeparturePayment) {
   const rows = state.pendingRunnerOwnDepartureDamage;
-  if (!rows && !state.pendingRunnerSale) return;
-  while (rows?.length) {
+  if (!rows && !state.pendingRunnerSale && !state.pendingRunnerDeparturePayments) return;
+  while (rows?.length || state.pendingRunnerDeparturePayments) {
     if (state.winner) {
-      rows.length = 0;
+      delete state.pendingRunnerDeparturePayments;
       break;
     }
     if (state.pendingChoice || state.eventModificationWindow ||
       state.imminentEvent || state.pendingFirstDamageRewards)
       return;
+    const next = nextDepartureEffect(state, action, pay);
+    if (next === "wait") return;
+    if (next === "payment") continue;
+    if (!rows?.length) throw Error("runner_departure_damage_missing");
     const row = rows[0]!;
     if (runnerInstallationType(state, row.sourceCardId)) {
       // Rehosting/composition changed zones without actually leaving the rig.

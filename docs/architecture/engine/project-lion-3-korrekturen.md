@@ -1,6 +1,6 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Bis LION-27 abgenommen**
+**Planfassung 1 · Unabhängig abgenommen**
 
 ## Auftrag und Reihenfolge
 
@@ -19,7 +19,7 @@ Stapeltiefe, keine neue KI-Strategie, keine Datenmigration oder neue Karte.
 | [LION-25](#lion-25) | Ladewege und tatsächlichen Fortschritt der Abgangsfolge absichern | Reihenfolge aus 24 | Mittel, abhängig vom verfügbaren Nachweis | Abgenommen |
 | [LION-26](#lion-26) | Falsche Zug- und Phasenrückkehr verhindern | Prüfmethode aus 25, fachlich unabhängig von 24 | Klein bis mittel | Abgenommen |
 | [LION-27](#lion-27) | Erträge am Run-Ende an Quelle und Betrag binden | Prüfmethode aus 25, fachlich unabhängig von 26 | Mittel | Abgenommen |
-| [LION-28](#lion-28) | Unabhängige Gesamtabnahme aller Befunde | 23 bis 27 | Klein bei vollständigen Einzelnachweisen | Geplant |
+| [LION-28](#lion-28) | Unabhängige Gesamtabnahme aller Befunde | 23 bis 27 | Klein bei vollständigen Einzelnachweisen | Abgenommen |
 
 Die Reihenfolge priorisiert regulär erreichbare Fehler. Danach folgt
 der beschädigte Abgang, weil er den Sieger ändern kann. Ein offener
@@ -331,6 +331,84 @@ Neun ausgewählte Root-Fälle einschließlich Wartung mit Trace und SQLite,
 vier Replay-Proben, zehn typgeprüfte Dateien sowie die Messreihen bestanden.
 Die drei LION-27-Fälle wurden mit der zusätzlichen ID-Mutation erneut
 geprüft. Nachprüfung ohne offenen Befund.
+
+### Ergänzende Regelentscheidung bei der Gesamtabnahme
+
+Die unabhängige Review hat einen zusätzlichen Mischfall belegt.
+Wenn 380 und 1064 gemeinsam abgehen, sind Zahlung und Schaden zwei
+unterschiedliche eigene Folgen des Runners. Nach Errata 170–176 und
+204–208 entscheidet er über die Reihenfolge nach dem gemeinsamen
+Abgang. Das gilt auch bei Ablage durch die Korp. Die Gutschrift der
+verkauften Karten bleibt gesperrt. Die Errata 2058–2060 zu Chiba
+schließen den unabhängigen Ersatzgewinn aus 290 nicht aus.
+Daher ist die Entscheidung zwischen Zahlung und Schaden gesondert
+anzubieten. Bei identischen Mateo-Kopien bleibt die bisherige
+Gleichwertigkeitsentscheidung maßgeblich.
+
+### Nachweismatrix zur Gesamtabnahme
+
+Die Ausgangswerte stammen aus [LION-22](project-lion-3.md#abschlussbericht-lion-22).
+Die folgenden Nachweise beziehen sich auf den Korrekturstand im Worktree.
+
+| Ausgangsfall und Ursache | Soll und Ergebnis | Commit und gezielte Prüfung | Grenze |
+| --- | --- | --- | --- |
+| 312 umging die Abgangspflicht von 380 | Bei 7 gewinnt die Korp, bei 10 bleiben 3 | `dd39b6da8c` [Verkauf](../../../tests/project-lion/loan-sale.test.ts) | Nach Schutz zählen nur getrashte Ziele |
+| 498 übertrug die Zielreihenfolge auf die Zufallsquellen | Beide Ablagen ergeben ab Zähler 42 denselben ersten Verlust 600 und dieselben Folgeziehungen | `9c52054824` [Messung](../../../tests/project-lion/measure-depth.ts), [Spielervergleich](../../../tests/project-lion/correction-acceptance.test.ts) | Gleichwertigkeit nur für ausdrücklich deklarierte Kopien |
+| 312 finanzierte 525 vor dem letzten Mateo-Paket | Mit 0 nur Tag, mit 1 auch Zahlung. Bei Niederlage kein Erlös | `9c52054824` [Steuer und Ersatz](../../../tests/project-lion/departure-order.test.ts) | Lokale Auslegung der allgemeinen Timingregeln |
+| D2 meldete nur das letzte Paket | Letzte Antwort 3 Schaden und 3 Karten ohne gemeinsamen Typ, jedes Paket einmal sichtbar | `9c52054824` [Chronik](../../../apps/web/features/chronicle/chrysalid-mateo.test.tsx) | Aktionssumme, getrennte Erlösquelle |
+| D1/D2 konnten abgewickelte Pakete wiederholen oder auslassen | Import und Antwort prüfen die erteilte Reihenfolge samt Fortschritt | `05b32e817e` [Index und Quellen](../../../tests/project-lion/departure-order.test.ts) | Unverändertes privates Journal vorausgesetzt |
+| SQLite akzeptierte beschädigte Unterbrechungen | D, T, M und P werden bei Laden, Reconnect und Aktionsladen erkannt. Undo-Stand beim vollständigen Laden | `05b32e817e` [Ladewege](../../../tests/project-lion/stack-persistence.test.ts) | Einzeländerungen in isolierten Partien |
+| T v6 ließ einen zusätzlichen Zugabschluss zu | Erste und zweite Apotheke weisen den fremden Zugwechsel vor der Ziehung ab | `0f53762703` [Tag-Reaktion](../../../tests/project-lion/tag-priority.test.ts) | Reguläres Zugende separat bestätigt |
+| M7 v9 ließ den Run über eine falsche Phase fortsetzen | Ablehnung vor Ersatz und Kartenverlust, Teil- und Vollersatz sowie tödlicher Treffer intakt | `0f53762703` [PDCA](../../../tests/project-lion/marker-pdca.test.ts) | M99 nur Stressfall |
+| P v12 akzeptierte fremde Quellen, erhöhte Beträge und fehlende Erträge | Beide Reihenfolgen ergeben +3 im Pool und +2 auf 541. Einmalige Rückkehr in v14 | `9795d4cf07` [Umleitungen](../../../tests/project-lion/paid-returns.test.ts) | Die Berechtigung gilt zum Run-Ende |
+| Replay ab einem Halt behielt das Erstellungsereignis | Wiederaufnahme ab D1, D2 und P nutzt das Ereignis des Halts | `9795d4cf07` [Wiederaufnahme](../../../tests/project-lion/paid-returns.test.ts) | Eingangsstand mit Journalanker |
+| Im Joan-Schutzfenster war die Rate eines kopierten Verkaufs veränderbar | Satz aus CardSpec, Ereignis und Ziele vor der Antwort gebunden | LION-28 im vorliegenden Commit, [Joan](../../../tests/project-lion/loan-sale.test.ts) und [SQLite](../../../tests/project-lion/stack-persistence.test.ts) | Kontrollierte Beschädigung, kein regulärer Spielzug |
+| 380 und 1064 lösten bei 312 und 498 immer zuerst die Zahlung aus | Bei sieben Credits verliert der Runner mit Zahlung zuerst. Mit Mateo und Ersatz durch 290 bleiben 13 bzw. 7 | LION-28 im vorliegenden Commit, [Reihenfolge und Replay](../../../tests/project-lion/mixed-departure.test.ts), [Chronik](../../../apps/web/features/chronicle/chronicle-leave-play-payment.test.tsx) und [SQLite](../../../tests/project-lion/stack-persistence.test.ts) | [Lokale Regelentscheidung](#ergänzende-regelentscheidung-bei-der-gesamtabnahme) für zwei verschiedene Folgen |
+
+Die [Messung](../../../tests/project-lion/measure-depth.ts) bestätigt die
+folgenden Endhashes jeweils gegen das zugehörige Replay. Alle Angaben
+verwenden `fnv1a`.
+
+| T | T340 | M7 | M99 | P | D1 | D2 | M-end | T-paid |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4b2cd68e | c573d8c9 | 538d03d4 | 5b86656d | 7cd5ccf1 | 64feb58c | fea932c6 | b6fd880e | b3793873 |
+
+Bei 498 enden Ziehen und Verzicht mit `fba82292` und `ee00bf81`,
+bei umgekehrter Ablage mit `da93a6e0` und `3e98d3fb`. Der Heap bildet
+die jeweilige Eingabe ab. Die Zufallsprotokolle und verlorenen Handkarten
+stimmen je Runnerantwort überein.
+
+### Abnahme LION-28
+
+**LION-23 bis LION-28 sind unabhängig abgenommen.** Jedes Paket hatte
+einen eigenen Reviewer. Die abschließende Review bestätigte die
+Ausgangsfälle und fand zusätzlich den veränderbaren Verkaufssatz im
+Joan-Fenster und die fehlende Wahl zwischen Kredit und Mateo. Beide
+Befunde sind behoben. Die Nachprüfung bestätigte 14 direkte Varianten
+des Mischfalls einschließlich Verzicht und Ersatz mit identischem Replay.
+Die letzte Ersatzwahl bei 498 löst die SQLite-Prüfung auch bei
+vollständig entfernter Zahlungsliste aus. Die Gegenprobe für 312 und
+498 weist den Eingriff bei Laden, Reconnect und Aktionsladen ab.
+
+Im abschließenden Lauf bestanden 31 gezielte Fälle in sechs Root-Dateien
+und 15 Chronikfälle in drei Web-Dateien. Die Nachweise umfassen die
+nummerierte menschliche Eingabe, KI und Testspieler, ungültige Antworten,
+Sichtschutz, Undo, unterbrochene Aktionen und die gerenderte Chronik
+in DE, EN und FR aus beiden Sichten. Die neue Pflichtwahl wird auch
+über `chooseAiAction` bei sieben und zehn Credits geprüft. Die KI
+benutzt dafür nur die angebotenen Folgen und den sichtbaren Pool.
+Die neun Messreihen und vier Varianten von 498 stimmen mit ihren
+Replays überein. Die gezielte TypeScript-Prüfung der 53 geänderten
+Dateien ergab keine Diagnose. Die Einzelprüfungen der Pakete gelten
+für unveränderte Pfade weiter.
+
+Die ältere Fensterkennung allein blieb wie in LION-22 ohne Auswirkung.
+Für die Prüfung beschädigter Kopien wird ein intaktes Journal
+vorausgesetzt. Die Regeln zu gemischten Abgängen sind oben als lokale
+Auslegung dokumentiert. Am Spielervertrag und an der allgemeinen
+Stapeltiefe war keine Änderung erforderlich. Die Abnahme gilt für
+`codex/project-lion-3` auf Basis von `0899dcc1f1`. Der inzwischen
+fortgeschrittene lokale Hauptbranch wurde nicht integriert.
 
 ## Startprompt für einen neuen Chat
 

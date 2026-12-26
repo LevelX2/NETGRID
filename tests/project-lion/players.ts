@@ -70,11 +70,18 @@ export function human(
     rendered,
     store.getSnapshot(),
     offers[0]!,
-    (move.option !== undefined || move.optionIndex !== undefined) &&
-      choice &&
-      option
-      ? { choiceId: choice.choiceId, selectedOptionIds: [option.id] }
-      : undefined,
+    move.optionIndices && choice
+      ? {
+          choiceId: choice.choiceId,
+          selectedOptionIds: move.optionIndices.map(
+            (i) => choice.options[i]!.id,
+          ),
+        }
+      : (move.option !== undefined || move.optionIndex !== undefined) &&
+          choice &&
+          option
+        ? { choiceId: choice.choiceId, selectedOptionIds: [option.id] }
+        : undefined,
   );
   if (!input) throw Error("missing_human_action");
   return { ...input, idempotencyKey: `human-${playerView.stateVersion}` };
@@ -153,7 +160,18 @@ function knowledge(
     trace: view.trace,
     hand: own.gripOrHq.map((c) => [c.instanceId, c.definitionId]),
     deckSize: own.stackOrRdCount,
-    opponent: view.opponent,
+    opponent: {
+      ...view.opponent,
+      // Turn-start preference menus are a browser setting, not a current
+      // offer. Validate the annotation separately, retaining every other fact.
+      rig: view.opponent.rig?.map(({ turnStartOrderSide, ...card }) => {
+        if (turnStartOrderSide !== undefined) {
+          expect(card.known).toBe(true);
+          expect(turnStartOrderSide).toBe(card.controller);
+        }
+        return card;
+      }),
+    },
     servers: view.servers.map((server) => ({
       id: server.id,
       advance: server.corpAdvancePlanQuote,
@@ -295,6 +313,12 @@ export function compareMove(state: GameState, side: Side, move: Move) {
         }
       : {}),
   };
+  if (move.optionIndices && choice) {
+    decision.selectedChoices = {
+      choiceId: choice.choiceId,
+      selectedOptionIds: move.optionIndices.map((i) => choice.options[i]!.id),
+    };
+  }
   expect(decision).toEqual(scripted);
   const actual = checked(state, applyMatchActionOffer(state, selection));
   for (const command of [scripted, decision]) {
