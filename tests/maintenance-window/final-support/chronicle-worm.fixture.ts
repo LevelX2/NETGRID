@@ -182,3 +182,29 @@ export function settleCrowbar(before: GameState, protect: boolean) {
   const end = protect ? applyChoice(decision, "runner", target) : decision;
   return { paid, target, revealed, decision, end };
 }
+
+export function interceptedBreak(breaker: 286 | 710) {
+  const { before, wallId } = wormEncounter({
+    matchId: "chronicle-reaction-break",
+    extraBreaker: 710,
+  });
+  if (breaker === 710) before.cardInstances[wallId]!.definitionId = 635;
+  const paid = apply(
+    before,
+    "runner",
+    (a) =>
+      a.type === "pump_breaker" &&
+      before.cardInstances[String(a.source)]?.definitionId === breaker,
+  );
+  const pumped = respond(paid, "decline");
+  const attempt = apply(
+    pumped,
+    "runner",
+    (a) =>
+      a.type === "break_subroutine" &&
+      pumped.cardInstances[String(a.source)]?.definitionId === breaker &&
+      (breaker === 286 ||
+        a.costs.some((c) => c.maintenanceSourceCardId === a.source)),
+  );
+  return { before, attempt, end: respond(attempt, "rez_trash_worm") };
+}

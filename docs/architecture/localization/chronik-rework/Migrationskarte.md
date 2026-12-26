@@ -99,6 +99,13 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
   bis zur Anzeige prüfen, insbesondere die Kombination mit Fort- und
   ICE-Effekten. Die Summe allein belegt keinen Betrag je Quelle.
 
+- Bei der Gegen-Trace nach einem bezahlten Bruch (1037) in 12.2
+  `paid-break-countertrace.ts` und `chronicle-paid-break-countertrace.ts`
+  zusammen prüfen. Das Ziel muss bis zum tatsächlichen Ergebnis erkennbar
+  bleiben. Beim direkten Öffnen mit `paidBreakerReactionWindow` auch den
+  vorzeitigen Erfolgston prüfen. Der Weg über den Verzicht der Korp
+  meldet in 04a.11.2.2b2.2.2 bereits den noch offenen Versuch.
+
 ### Zahlung beim Verlassen des Spiels
 
 - Bei der freiwilligen Ablage am Zugende gehören die öffentliche Wirkung

@@ -11,6 +11,7 @@ import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import * as anika from "../../../tests/maintenance-window/anika-pell/fixture";
 import {
+  interceptedBreak,
   publicBreakerSteps,
   settleCrowbar,
   strengthAfterPump,
@@ -755,7 +756,11 @@ it.each([false, true])(
     const other = hiddenTwin(before, aardvarkId, copy);
     other.seed = "private-reacting-card";
     function act(initial: GameState, source: string) {
-      const { revealed, target, end } = settleCrowbar(initial, protect);
+      const { paid, revealed, target, end } = settleCrowbar(initial, protect);
+      expect(end.corp.credits).toBe(paid.corp.credits);
+      expect(end.runner.credits).toBe(paid.runner.credits);
+      expect(revealed.runner.rig.programs).toContain(target);
+      expect(revealed.pendingAardvarkBreakerContinuation).toBeUndefined();
       expect(revealed.cardInstances[source]!.rezzed).toBe(true);
       expect(end.runner.rig.programs.includes(target)).toBe(protect);
       expect(end.imminentEvent).toBeUndefined();
@@ -779,11 +784,83 @@ it.each([false, true])(
         expect(feed.slice(1).map((e) => e.publicPayload.imminentEventId)).toEqual(
           protect ? [packet, packet, packet] : [packet, packet],
         );
+        const rez = feed[1]!.publicPayload;
+        expect(rez).toMatchObject({
+          actor: "corp",
+          cardDefinitionId: 561,
+          rezCostPaid: 0,
+          canceledBreaker: { kind: "strength", breakerDefinitionId: 710 },
+          eventModificationWindowOpened: true,
+        });
+        expect(rez.trashedCount).toBeUndefined();
+        expect(rez.breakerCreditsPaid).toBeUndefined();
+        for (const e of feed.slice(1)) {
+          expect(e.publicPayload.trashPreventionCauseDefinitionId).toBe(561);
+          expect(e.publicPayload.trashPreventionTargetDefinitionIds).toBe("710");
+          expect(e.publicPayload.resumedBreaker).toBeUndefined();
+        }
+        for (const e of feed.slice(2)) {
+          expect(e.publicPayload.rezCostPaid).toBeUndefined();
+          expect(e.publicPayload.canceledBreaker).toBeUndefined();
+        }
+        expect(feed.at(-1)!.publicPayload).toMatchObject({
+          trashedCount: protect ? 0 : 1,
+          preventedTrashCount: protect ? 1 : 0,
+          trashedCardDefinitionId: protect ? 398 : 710,
+        });
       }
       for (const id of [aardvarkId, copy, "private-reacting-card"])
         expect(JSON.stringify(visible)).not.toContain(id);
       return visible;
     }
     expect(act(before, aardvarkId)).toEqual(act(other, copy));
+  },
+);
+
+it.each([286, 710] as const)(
+  "reports the canceled break and immediate loss of %s without another Runner payment",
+  (breaker) => {
+    const { before, attempt, end } = interceptedBreak(breaker);
+    const target = attempt.pendingAardvarkBreakerContinuation!.breakerId;
+    expect(end.runner.heap).toContain(target);
+    expect(end.runner.credits).toBe(attempt.runner.credits);
+    expect(end.corp.credits).toBe(attempt.corp.credits);
+    expect(end.run!.brokenSubroutineIndexes).toEqual([]);
+    const steps = end.eventLog.slice(before.eventLog.length);
+    const replay = replayEvents(before, steps);
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(end));
+    const visible = projection(end, before.eventLog.length);
+    expect(
+      projection(replay.state, replay.state.eventLog.length - steps.length),
+    ).toEqual(visible);
+    for (const feed of [
+      visible.corp.events,
+      visible.runner.events,
+      visible.observer,
+      visible.corp.replay,
+      visible.runner.replay,
+    ]) {
+      const p = feed.at(-1)!.publicPayload;
+      expect(p).toMatchObject({
+        actor: "corp",
+        cardDefinitionId: 561,
+        rezCostPaid: 0,
+        canceledBreaker: {
+          kind: "break",
+          breakerDefinitionId: breaker,
+          iceDefinitionId: breaker === 286 ? 491 : 635,
+          subroutineIndexes: breaker === 286 ? [0] : [0, 1],
+        },
+        trashedCount: 1,
+        trashedCardDefinitionId: breaker,
+      });
+      expect(p.resumedBreaker).toBeUndefined();
+      expect(p.breakerCreditsPaid).toBeUndefined();
+      for (const prior of feed.slice(0, -1)) {
+        expect(prior.publicPayload.canceledBreaker).toBeUndefined();
+        expect(prior.publicPayload.rezCostPaid).toBeUndefined();
+      }
+    }
   },
 );

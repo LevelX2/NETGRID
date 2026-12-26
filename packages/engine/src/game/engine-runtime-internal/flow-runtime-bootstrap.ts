@@ -1095,6 +1095,7 @@ export function configureFlowRuntimeBootstrap() {
             legalAction.payload = {
               ...(legalAction.payload ?? {}),
               ...rezAction.payload,
+              rezCostPaid: quote.finalCredits,
             };
           },
           resumePaidRunnerBreakerAction: (state, legalAction, countertrace) =>

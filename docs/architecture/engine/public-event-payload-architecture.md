@@ -177,6 +177,15 @@ Aktionsschlüssel und physische Kartenkennungen bleiben aus dem Beleg heraus.
 Die Projektion nutzt die gebundene Fortsetzung sowie den Zustand vor und nach
 der Antwort. Sie benötigt keinen Zugriff auf frühere Chronikeinträge.
 
+Beim Rez der Reaktionskarte verknüpft `canceledBreaker` das Programm
+mit dem abgebrochenen Versuch. Bei einem Bruch nennt der Beleg das
+ICE und die ausgewählten Subroutinen. `rezCostPaid` gehört zur Korp
+und enthält auch einen Preis von null. Ob das Programm verloren geht,
+entscheidet die Ablage. Öffnet sich ein Schutzfenster, bleibt die
+aufgedeckte Reaktionskarte als `trashPreventionCauseDefinitionId`
+gebunden. Die Schutzkarte und die bedrohten Ziele haben eigene Felder.
+Die abschließende Schutzentscheidung setzt den Einsatz nicht fort.
+
 Direkte und fortgesetzte Verstärkungen verwenden während der Begegnung
 `runnerCurrentEncounterBreakerStrength`. Damit gehen unter anderem
 ICE-Position, permanente Marker und Verschleiß in derselben Reihenfolge

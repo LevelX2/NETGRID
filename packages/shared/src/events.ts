@@ -342,6 +342,15 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Paid bank activation. The grant remains in gainedCredits even when the
    * observer does not receive the hidden-info barrier effect itself. */
   paymentSupport?: { gainEffectId: number; paidCredits: number };
+  /** The paid attempt was stopped, independently of any later trash prevention. */
+  canceledBreaker?:
+    | { kind: "strength"; breakerDefinitionId: CardDefinitionId }
+    | {
+        kind: "break";
+        breakerDefinitionId: CardDefinitionId;
+        iceDefinitionId: CardDefinitionId;
+        subroutineIndexes: number[];
+      };
   /** Result of a previously paid Runner action. A further reaction defers the break. */
   resumedBreaker?:
     | {

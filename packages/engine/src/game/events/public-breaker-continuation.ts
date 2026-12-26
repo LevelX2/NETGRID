@@ -5,16 +5,17 @@ import type {
 } from "@netgrid/shared";
 import type { PublicContextForActionDependencies } from "./public-context-dependencies";
 
-// The paid action belongs to the Runner. The answering Corp's private card
-// and the original action's costs must not be copied onto this transition.
+// The Runner paid on the earlier action. Only a completed rez discloses
+// the reacting card and the Corp's own payment.
 export function publicBreakerContinuation(
   before: GameState,
   after: GameState,
   answer: LegalAction,
   deps: PublicContextForActionDependencies,
-): Pick<PublicEventPayload, "resumedBreaker"> {
-  if (answer.payload?.hiddenZoneAction !== "breaker_reaction_declined")
-    return {};
+): Pick<PublicEventPayload, "resumedBreaker" | "canceledBreaker"> {
+  const reaction = answer.payload?.hiddenZoneAction;
+  const canceled = reaction === "aardvark_rez_trash_worm";
+  if (!canceled && reaction !== "breaker_reaction_declined") return {};
   const pending = before.pendingAardvarkBreakerContinuation;
   if (!pending) throw Error("public_breaker_continuation_missing");
   const { breakerId, encounteredIceId, originalLegalAction: action } = pending;
@@ -29,7 +30,18 @@ export function publicBreakerContinuation(
   )
     throw Error("public_breaker_continuation_unbound");
   const breakerDefinitionId = breaker.definitionId;
+  if (canceled) {
+    const source = after.cardInstances[pending.aardvarkId];
+    if (
+      !source?.rezzed ||
+      !source.faceup ||
+      source.definitionId !== answer.payload?.publicRevealDefinitionId
+    )
+      throw Error("public_breaker_interception_unbound");
+  }
   if (action.type === "pump_breaker") {
+    if (canceled)
+      return { canceledBreaker: { kind: "strength", breakerDefinitionId } };
     const duration = action.payload?.pumpStrengthDuration;
     const strengthAfter = deps.breakerStrengthAfter(after, breakerId);
     if (
@@ -58,6 +70,24 @@ export function publicBreakerContinuation(
     throw Error("public_breaker_ice_unbound");
   const next = run.paidBreakerTraceInterruption;
   const target = { breakerDefinitionId, iceDefinitionId: ice.definitionId };
+  if (canceled) {
+    const single = action.payload?.subroutineIndex;
+    const indexes =
+      action.subroutineIndexes ??
+      (typeof single === "number" ? [single] : undefined);
+    if (
+      !indexes?.length ||
+      indexes.some((i) => !Number.isSafeInteger(i) || i < 0)
+    )
+      throw Error("public_breaker_canceled_targets_missing");
+    return {
+      canceledBreaker: {
+        kind: "break",
+        ...target,
+        subroutineIndexes: [...indexes],
+      },
+    };
+  }
   if (next && next.originalAction.actionId === action.actionId)
     return {
       resumedBreaker: {
