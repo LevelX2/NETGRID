@@ -1,3 +1,4 @@
+import type { CampaignCheck } from "./campaign-review";
 import { corpEconomyDevelopmentCampaigns } from "./economy-signals";
 import { addCorpCardToHqForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -233,11 +234,28 @@ it.each([
     expect(quote).toMatchObject({ complete: true, finalCredits: 4 });
     if (!quote.complete) throw Error("Missing central rez price");
     expect(available < quote.finalCredits || after >= quote.finalCredits).toBe(offered);
+    const checks: CampaignCheck[] = [];
     const campaigns = corpEconomyDevelopmentCampaigns(
-      context,
-      candidates(context),
-      [],
+      context, candidates(context), [], [], undefined, checks,
     );
+    const check = checks.find((row) => row.action === action.actionId);
+    expect(check).toMatchObject({
+      site: fort, source, phase: "install", version: state.stateVersion,
+      income: { cadence: "unsuccessful_run" },
+      setup: { credits: sourceRezCost, clicks: 1, remainingGeneral: active.corp.credits },
+      result: offered ? "campaign_admitted" : "campaign_loses_central_protection",
+    });
+    if (offered) {
+      expect(check?.shortfall).toBeUndefined();
+      expect(check?.score?.preservesMilestone).toBe(true);
+      expect(check?.payback?.projectedNetCredits).toBeGreaterThan(0);
+    } else {
+      expect(check?.shortfall).toEqual({
+        server: "rd", window: "reachable", claimCredits: 4, gap: 4 - after,
+      });
+      expect(check?.payback).toBeUndefined();
+      expect(check?.score).toBeUndefined();
+    }
     expect(
       campaigns.some(
         (campaign) =>

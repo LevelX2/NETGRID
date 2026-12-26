@@ -19,6 +19,10 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseCorpAction } from "../../index";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import type { CampaignCheck } from "./campaign-review";
+import type { CorpStrategyProbe } from "../../plans/corp-strategy-probe";
+import { corpContext } from "../../runtime/plan-first/corp";
+import { inspectInstallation } from "../../plans/corp-installation-review";
 import { corpEconomyDevelopmentCampaigns } from "./economy-signals";
 import { readEconomyInstallationPrice } from "./economy-installation-facts";
 import {
@@ -194,7 +198,29 @@ it("keeps a native unpaid rez separate from an absent or incomplete price", () =
     status: "unpayable",
     rezCredits: 2,
   });
+  const strategy: CorpStrategyProbe = {};
+  const context = corpContext(i, candidates(i), undefined, undefined, strategy);
+  const checks = strategy.resources!.campaigns;
+  const examined = checks.find((row) => row.action === a.actionId)!;
+  expect(examined).toMatchObject({
+    source, site: fort, version: state.stateVersion, definition: 706, phase: "install",
+    result: "campaign_price_unavailable", credits: 1,
+    installation: { status: "unpayable", rezCredits: 2 },
+  });
+  expect(examined.payback).toBeUndefined();
+  expect(examined.setup).toBeUndefined();
   expect(corpEconomyDevelopmentCampaigns(i, [c], [])).toEqual([]);
+  expect(inspectInstallation(context, a, "economy", checks).reason).toBe(examined.result);
+  expect(() => inspectInstallation(context, a, "economy", undefined))
+    .toThrow("corp_position:missing_campaign_review");
+  for (const change of [
+    { version: state.stateVersion - 1 }, { site: "new_remote" },
+    { source: "foreign" }, { definition: 117 }, { phase: "rez" as const },
+  ])
+    expect(() => inspectInstallation(context, a, "economy", [{ ...examined, ...change }]))
+      .toThrow("corp_position:campaign_binding");
+  expect(() => inspectInstallation(context, a, "economy", [examined, examined]))
+    .toThrow("corp_position:campaign_binding");
   expect(readEconomyInstallationPrice(i, undefined, c, card, fort)).toEqual({
     status: "missing",
   });
@@ -246,6 +272,7 @@ it("installs, rezzes and earns the surviving bank payout through the native Econ
     ),
   ).toBe(true);
   expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
+  const checks: CampaignCheck[] = [];
   const reserve = corpEconomyDevelopmentCampaigns(r.i, candidates(r.i), [
     {
       projectId: "reserved-score-budget",
@@ -267,7 +294,14 @@ it("installs, rezzes and earns the surviving bank payout through the native Econ
         releaseCondition: "parent_invalidated_or_higher_priority_preemption",
       },
     },
-  ]);
+  ], [], undefined, checks);
+  const evaluated = checks.find((row) => row.action === r.a.actionId)!;
+  expect(evaluated).toMatchObject({
+    source, site: fort, result: "campaign_score_reserve",
+    setup: { credits: 2, remainingGeneral: 6 },
+    score: { projectId: "reserved-score-budget", spend: 2, protectedCredits: 7, preservesMilestone: false },
+  });
+  expect(evaluated.payback?.projectedNetCredits).toBeGreaterThan(0);
   expect(reserve.some((s) => s.actionIds.includes(r.a.actionId))).toBe(false);
   state = r.after;
   const next = decide(state);

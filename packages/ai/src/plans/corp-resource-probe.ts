@@ -9,6 +9,7 @@ import type { CorpAllocationOffers } from "../corp/defense/corp-allocation-offer
 import type { PlanInstance } from "./plan-kernel-types";
 import type { PlanActionDisposition } from "./plan-early-end-turn";
 import type { CorpGlobalDefenseInstallRouteAssessment } from "../corp/defense/corp-defense-domain-signals";
+import type { CampaignCheck } from "../corp/economy/campaign-review";
 import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import type { CorpFundedIceInstallRouteProjection } from "../runtime/corp-funded-score-protection";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
@@ -130,6 +131,7 @@ function serviceClaims(signals: readonly CorpDefenseSignal[]) {
 export type CorpResourceTrace = {
   services: ReturnType<typeof serviceClaims>;
   steps: ReturnType<typeof observeOfferSteps>;
+  campaigns: CampaignCheck[];
   income: ReturnType<typeof observeIncome>;
   admittedIncome: ReturnType<typeof observeIncome>;
   initialCenters: CorpResourceTrace["installations"];
@@ -169,6 +171,7 @@ export function observeCorpResources(
   let examined = 0;
   const initialCenters: CorpResourceTrace["installations"] = [];
   const scoreDefense: CorpResourceTrace["scoreDefense"] = [];
+  const campaigns: CampaignCheck[] = [];
   let income: ReturnType<typeof observeIncome> | undefined;
   let fundingSources: FundingSources | undefined;
   const installations: CorpResourceTrace["installations"] = [],
@@ -196,6 +199,7 @@ export function observeCorpResources(
     return a;
   }
   return {
+    campaigns,
     initialCenter(
       actionId: string,
       fort: string,
@@ -312,6 +316,7 @@ export function observeCorpResources(
         steps,
         initialCenters,
         scoreDefense,
+        campaigns,
         income,
         admittedIncome: observeIncome(economy, fundingSources),
         services: serviceClaims(defense),

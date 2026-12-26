@@ -376,6 +376,7 @@ export function choosePlanFirstLiveAction(
         options.corpStrategyRequest.plan!.inspect(
           context,
           options.corpStrategyRequest.observation,
+          options.corpAgendaProbe?.strategy?.resources?.campaigns,
         );
       const prepared = prepareCorpTurnPlanner({
         input,

@@ -118,7 +118,7 @@ export function projectedPlanReview(
         )
           return "hand_route_blocked";
       }
-      const review = inspectInstallation(context, action, provider);
+      const review = inspectInstallation(context, action, provider, strategy.resources?.campaigns);
       if (
         step.openingScore &&
         provider === "defense" &&
@@ -192,7 +192,7 @@ export function projectedPlanReview(
           !need ||
           need.targetServerId !== action.payload?.serverId ||
           frame.project.agendaInstanceId !== action.source ||
-          inspectInstallation(frame.variant, action, provider).stage !== "route"
+          inspectInstallation(frame.variant, action, provider, undefined).stage !== "route"
         )
           return review.reason;
         // A projected opportunity may not borrow a mandatory defense click.

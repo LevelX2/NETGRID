@@ -10,6 +10,7 @@ import {
   readEconomyInstallationPrice,
 } from "./economy-installation-facts";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
+import type { CampaignCheck } from "./campaign-review";
 import { readCampaignIncome } from "./campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
@@ -246,9 +247,10 @@ export function corpEconomyDevelopmentCampaigns(
   scoreProjects: readonly CorpScoreProjectSignal[],
   remoteProjects: CorpCorePlanDomain["remoteProjects"] = [],
   centralDefenseAllocation?: CorpCorePlanDomain["centralDefenseAllocation"],
-  review?: { action: string; reason: string },
+  campaignChecks?: CampaignCheck[],
 ): CorpCorePlanDomain["economyNeeds"] {
   const signals: CorpCorePlanDomain["economyNeeds"] = [];
+  const observed = campaignChecks && new Map<(typeof signals)[number], CampaignCheck>();
   const actionsById = new Map(
     input.legalActions.map((action) => [action.actionId, action]),
   );
@@ -696,19 +698,25 @@ export function corpEconomyDevelopmentCampaigns(
           ? readEconomyInstallationPrice(input, action, candidate, card, targetServerId)
           : undefined;
       const installation = price?.status === "payable" ? price : undefined;
-      const requested =
-        review && candidate?.actionId === review.action ? review : undefined;
-      if (phase === "install" && !installation) {
-        if (requested) requested.reason = "campaign_price_unavailable";
-        continue;
-      }
-      const setupCreditCost =
-        (startRezChoiceBinding
-          ? (startRezOption!.metadata!.creditCost as number)
-          : quote
-            ? quote.consumer.creditCost + quote.payoutGeneralCreditCost
-            : (candidate!.costProfile.creditCost as number)) +
-        (installation?.rezCredits ?? 0);
+      const actionCost = startRezChoiceBinding
+        ? (startRezOption!.metadata!.creditCost as number)
+        : quote
+          ? quote.consumer.creditCost + quote.payoutGeneralCreditCost
+          : (candidate!.costProfile.creditCost as number);
+      const check: CampaignCheck | undefined = campaignChecks && candidate
+        ? {
+            version: input.playerView.stateVersion, action: candidate.actionId,
+            source: card.instanceId, definition: card.definitionId, site: targetServerId, phase,
+            ...(startRezChoiceBinding ? { option: startRezChoiceBinding.selectedOptionId } : {}),
+            income, credits: input.playerView.own.credits,
+            actionCost,
+            ...(price ? { installation: price } : {}),
+            result: "campaign_price_unavailable",
+          }
+        : undefined;
+      if (check) campaignChecks!.push(check);
+      if (phase === "install" && !installation) continue;
+      const setupCreditCost = actionCost + (installation?.rezCredits ?? 0);
       // Installation alone is not a funded economy route. Future payouts cannot
       // pay the rez that makes them available.
       // Delayed income cannot pay for protection needed before that payout.
@@ -722,11 +730,16 @@ export function corpEconomyDevelopmentCampaigns(
                 (input.playerView.own.installRezOnlyCredits ?? 0),
               input.playerView.own.credits - setupCreditCost,
             );
-      if (
-        creditsAfterSetup <
-        (centralReserve ??= corpFundedCentralProtectionReserve(input))
-      ) {
-        if (requested) requested.reason = "campaign_consumes_rez_reserve";
+      centralReserve ??= corpFundedCentralProtectionReserve(input);
+      const setupActionCost = quote
+        ? quote.consumer.clickCost + quote.payoutClickCost
+        : (candidate!.costProfile.clickCost as number);
+      if (check) check.setup = {
+        credits: setupCreditCost, clicks: setupActionCost,
+        remainingGeneral: creditsAfterSetup, centralReserve,
+      };
+      if (creditsAfterSetup < centralReserve) {
+        if (check) check.result = "campaign_consumes_rez_reserve";
         continue;
       }
       const paybackInput = {
@@ -736,32 +749,32 @@ export function corpEconomyDevelopmentCampaigns(
         baselineHorizonTurns,
         reservedNextTurnClicks,
         setupCreditCost,
-        setupActionCost: quote
-          ? quote.consumer.clickCost + quote.payoutClickCost
-          : (candidate!.costProfile.clickCost as number),
+        setupActionCost,
       };
       // Conditional run income cannot fund a central stop. The full setup,
       // including its click, must preserve the same reachable reserve as Defense.
-      if (
-        runIncome &&
-        corpCentralRezShortfall(input, centralDefenseAllocation, {
-          credits: creditsAfterSetup,
-          clicks: input.playerView.own.clicks - paybackInput.setupActionCost,
-          corpCreditGainDebt: input.playerView.own.corpCreditGainDebt ?? 0,
-        })
-      )
+      const shortfall = runIncome && corpCentralRezShortfall(input, centralDefenseAllocation, {
+        credits: creditsAfterSetup,
+        clicks: input.playerView.own.clicks - paybackInput.setupActionCost,
+        corpCreditGainDebt: input.playerView.own.corpCreditGainDebt ?? 0,
+      });
+      if (shortfall) {
+        if (check) {
+          check.shortfall = shortfall;
+          check.result = "campaign_loses_central_protection";
+        }
         continue;
-      let payback = assessCorpEconomyAssetPayback(paybackInput);
-      if (requested && phase === "install") {
-        requested.reason = !payback
-          ? "campaign_horizon_unknown"
-          : payback.projectedNetCredits === 0
-            ? "campaign_break_even"
-            : payback.projectedNetCredits < 0
-              ? "campaign_net_loss"
-              : "campaign_reserve_or_site";
       }
-      if (!payback || payback.projectedNetCredits < 0) continue;
+      let payback = assessCorpEconomyAssetPayback(paybackInput);
+      if (!payback) {
+        if (check) check.result = "campaign_horizon_unknown";
+        continue;
+      }
+      if (check) check.payback = payback;
+      if (payback.projectedNetCredits < 0) {
+        if (check) check.result = "campaign_net_loss";
+        continue;
+      }
       // Break-even is useful only for an already installed, reusable source
       // that can repay the entire rez before the next opposing action.
       if (
@@ -777,8 +790,10 @@ export function corpEconomyDevelopmentCampaigns(
           !reservedScoreServerIds.has(targetServerId) &&
           payback.unadjustedProjectedCredits > payback.projectedCredits
         )
-      )
+      ) {
+        if (check) check.result = "campaign_break_even";
         continue;
+      }
       // The fort's funded path already accounts for the Central rez reserve.
       // A paid setup would change that quote before the Runner gets a turn.
       const maturity =
@@ -825,8 +840,10 @@ export function corpEconomyDevelopmentCampaigns(
               project.deadlinePressure ||
               project.sameTurnCloseout,
           )
-        )
+        ) {
+          if (check) check.result = "campaign_reserved_site";
           continue;
+        }
         const emptiesBeforeScore =
           exhaustion !== undefined &&
           exhaustion.remainingFlexibleClicks >= 1 &&
@@ -834,6 +851,9 @@ export function corpEconomyDevelopmentCampaigns(
           sameFortScores.some((project) => {
             const gap =
               project.fundingMilestone?.remainingGap ?? project.fundingGap;
+            if (check) (check.siteGaps ??= []).push({
+              project: project.projectId, required: gap ?? null, available: netCash,
+            });
             return typeof gap === "number" && gap > 0 && gap <= netCash;
           });
         if (!emptiesBeforeScore) {
@@ -841,17 +861,24 @@ export function corpEconomyDevelopmentCampaigns(
             !fundedLightProtection ||
             input.playerView.own.stackOrRdCount <= 1 ||
             sameFortScores.length === 0
-          )
+          ) {
+            if (check) check.result = "campaign_site_funding_unproven";
             continue;
+          }
           // A later agenda can replace the asset in its ordinary install action.
           // Credit only the income earned before the next Runner gets priority.
           const current = assessCorpEconomyAssetPayback({
             ...paybackInput,
             baselineHorizonTurns: 1,
           });
+          if (check) check.beforeReplacement = current ?? null;
+          if (!current || current.projectedNetCredits <= 0) {
+            if (check) check.result = current
+              ? "campaign_replacement_no_profit"
+              : "campaign_replacement_horizon_unknown";
+            continue;
+          }
           if (
-            !current ||
-            current.projectedNetCredits <= 0 ||
             !sameFortScores.every((project) =>
               scoreInstallWaitsBeyondCampaignPayouts(
                 project,
@@ -865,12 +892,14 @@ export function corpEconomyDevelopmentCampaigns(
                     maturity.minimumRezFundingGap > current.projectedCredits),
               ),
             )
-          )
+          ) {
+            if (check) check.result = "campaign_score_wait_unproven";
             continue;
+          }
           payback = current;
         }
       }
-      signals.push({
+      const campaign: (typeof signals)[number] = {
         kind: "develop_campaign",
         needId: `economy-campaign:${card.instanceId}:${phase}:${targetServerId}`,
         sourceInstanceId: card.instanceId,
@@ -920,7 +949,13 @@ export function corpEconomyDevelopmentCampaigns(
         evidenceCode: reservedFortFunding
           ? `corp_finite_campaign_funds_reserved_fort:${targetServerId}`
           : `corp_visible_economy_campaign:${phase}:${targetServerId}:${payback.protectionState}`,
-      });
+      };
+      signals.push(campaign);
+      if (check) {
+        check.need = campaign.needId;
+        check.result = "campaign_grouped";
+        observed!.set(campaign, check);
+      }
     }
   };
 
@@ -1043,16 +1078,22 @@ export function corpEconomyDevelopmentCampaigns(
     const actionIds = signal.actionIds.filter((actionId) => {
       const candidate = candidatesById.get(actionId);
       if (!candidate) return false;
-      return assessCorpSpendAgainstScoreFundingMilestones({
+      const actionCreditCost =
+        signal.phase === "install" || signal.startRezChoiceBinding !== undefined
+          ? signal.payback.setupCreditCost
+          : candidate.costProfile.creditCost;
+      const assessment = assessCorpSpendAgainstScoreFundingMilestones({
         currentCredits: input.playerView.own.credits,
-        actionCreditCost:
-          signal.phase === "install" ||
-          signal.startRezChoiceBinding !== undefined
-            ? signal.payback.setupCreditCost
-            : candidate.costProfile.creditCost,
+        actionCreditCost,
         actionPriorityClass,
         scoreProjects,
-      }).preservesMilestone;
+      });
+      const check = observed?.get(signal);
+      if (check) {
+        check.score = { ...assessment, spend: actionCreditCost! };
+        check.result = assessment.preservesMilestone ? "campaign_admitted" : "campaign_score_reserve";
+      }
+      return assessment.preservesMilestone;
     });
     if (actionIds.length > 0) admitted.push({ ...signal, actionIds });
   }
