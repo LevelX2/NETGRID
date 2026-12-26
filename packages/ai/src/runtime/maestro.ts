@@ -15,7 +15,7 @@ import { projectedPlanReview } from "../simulation/corp-projected-plan-check";
 
 // The H comparison from corp-linear-fort-dev07. Reactions, choices and
 // committed lines keep their existing owners in the common TurnPlanner.
-const maestro = {
+export const maestroPlanCompetition = Object.freeze({
   mode: "plan_competition",
   centralDefense: true,
   developmentDiscount: 0.5,
@@ -23,7 +23,7 @@ const maestro = {
   contestedInstall: true,
   earlyFort: true,
   scoreHorizon: true,
-} as const;
+} as const);
 
 export function isMaestroWindow(input: Input) {
   const view = input.playerView;
@@ -110,13 +110,13 @@ export function maestroDecisionOptions(
       return reply.value;
     },
     false,
-    maestro.developmentDiscount,
+    maestroPlanCompetition.developmentDiscount,
   );
   return {
     corpAgendaProbe,
     corpStrategyRequest: {
       ...context.value,
-      ...preparePlanCompetition(forecast, review, maestro),
+      ...preparePlanCompetition(forecast, review, maestroPlanCompetition),
     },
   };
 }

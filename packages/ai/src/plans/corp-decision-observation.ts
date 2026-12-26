@@ -121,6 +121,7 @@ export function observeHandInventory(facts: CorpHandInventoryFacts) {
 }
 
 export type CorpDecisionObservation = {
+  procedure?: "reference" | "plan_competition" | "ice_destination";
   index: number;
   version: number;
   legal: {

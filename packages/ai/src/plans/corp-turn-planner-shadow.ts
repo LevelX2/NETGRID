@@ -441,7 +441,9 @@ export function prepareCorpTurnPlanner(params: {
       record.head.moduleId,
   );
   const heads = headRecords.map((record) => record.head);
-  const observation = params.strategyRequest?.observation;
+  const observation = params.strategyRequest
+    ? params.strategyRequest.observation
+    : params.agendaProbe?.iceObservation;
   if (observation) {
     if (domain?.handInventoryFacts)
       observation.hand = observeHandInventory(domain.handInventoryFacts);

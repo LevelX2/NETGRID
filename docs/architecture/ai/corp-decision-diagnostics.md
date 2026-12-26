@@ -118,6 +118,15 @@ Werte von B. Eine Abweichung bricht den Lauf ab. Erst danach wird der
 gemeinsame Anfang mit dem gegebenenfalls älteren Archiv ermittelt. Ein
 früherer abweichender Zustand beendet die Vergleichbarkeit nach Index.
 
+Die private Simulatoroption `corpDecisionDetails: true` zeichnet die
+reguläre Wahl oder den für die ganze Partie gesetzten Planvergleich auf.
+`maestroPlanCompetition` enthält dieselben Einstellungen wie im Spiel,
+einschließlich `scoreHorizon`. Das gewählte Verfahren bleibt auch ohne
+Aufzeichnung aktiv. Die ICE-Zielwahl bei zwei Klicks verwendet ihren
+eigenen Nachweis. Sie erhält keinen weiteren Planvergleich. Ein
+`corpStrategyCapture` ist für die Detailausgabe erforderlich. Einzelne
+Versuchsindizes, Strategieversuche und Projektvarianten laufen getrennt.
+
 Mit `--standard` untersucht derselbe Bericht die reguläre Planwahl.
 Die Kontrolle läuft ohne Strategieversuch. Für die Beobachtung erhält
 der Simulator `mode: "observe"` und `explainDecisions: true`, ohne

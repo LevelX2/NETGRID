@@ -88,6 +88,8 @@ export type AiSimulationConfig = {
       };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;
+  /** Private detail for the ordinary planner or a full-match plan competition. */
+  corpDecisionDetails?: true;
   /** Private opt-in study. Includes preparation and the confirmed agenda batch. */
   corpStrategyCapture?: (
     batch: import("./corp-strategy-recorder").CorpStrategyBatch,

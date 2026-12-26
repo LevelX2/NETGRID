@@ -365,6 +365,7 @@ export function createCorpStrategyRecorder(
   preparation: CorpDeckPreparation,
   advice?: CorpReviewedDeckAdvice,
   experiment?: import("../plans/corp-strategy-choice").CorpStrategyExperiment,
+  details?: "reference" | "plan_competition",
 ) {
   const offerDeck = corpOfferDeck(preparation, advice);
   const drawComparisons: DrawComparison[] | undefined =
@@ -417,10 +418,19 @@ export function createCorpStrategyRecorder(
       if (measurement.probe.strategy || (frames.at(-1)?.index ?? -1) >= index)
         throw Error("corp_strategy:duplicate_observation");
       const observation =
-        (experiment?.mode === "evaluate" || experiment?.mode === "observe") &&
-        experiment.explainDecisions
+        details ||
+        ((experiment?.mode === "evaluate" || experiment?.mode === "observe") &&
+          experiment.explainDecisions)
           ? beginCorpObservation(input)
           : undefined;
+      if (observation && details) {
+        if (details === "plan_competition" && !competition) {
+          observation.procedure = "ice_destination";
+          measurement.probe.iceObservation = observation;
+        } else {
+          observation.procedure = details;
+        }
+      }
       const probe: ObservedCorpProbe = observation
         ? {
             ownerDecisions: observation.ownerDecisions,
@@ -439,7 +449,9 @@ export function createCorpStrategyRecorder(
         probe,
         ...(observation ? { observation } : {}),
       });
-      if (experiment || competition) {
+      // A reference request describes the ordinary winner without a scorer.
+      // An ICE trial must never acquire a second portfolio comparison.
+      if (experiment || competition || details === "reference") {
         return {
           ...corpStrategyContext(
             input,
@@ -536,6 +548,24 @@ export function createCorpStrategyRecorder(
       const windows = frames.map((frame, i) =>
         completeFrame(frame, frames[i - 1], study, i),
       );
+      if (details) {
+        for (const w of windows) {
+          if (!w.domain) continue;
+          const ice = w.observation?.procedure === "ice_destination";
+          if (ice) {
+            if (
+              w.domain.search.strategicChoice ||
+              w.features.clicks !== 2 ||
+              !w.domain.band.decision?.iceDestination ||
+              !iceDestinations?.some(
+                (d) => d.index === w.index && d.version === w.before.stateVersion,
+              )
+            )
+              throw Error("corp_strategy:missing_ice_destination");
+          } else if (!w.domain.search.strategicChoice)
+            throw Error("corp_strategy:missing_comparison");
+        }
+      }
       if (experiment) {
         if (experiment.mode === "protection" || experiment.mode === "opening") {
           const idx = windows.findIndex(
