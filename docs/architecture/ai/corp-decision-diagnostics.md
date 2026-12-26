@@ -328,10 +328,32 @@ prüft auch fehlende oder veraltete Beobachtungen.
 
 ## Bei einer Agenda beide Schutzprüfungen lesen
 
-`observation.windowPairs` enthält für direkt geprüfte Agendaeinbauten
-die beiden bereits berechneten Runner-Fenster. Jede Zeile bindet die
+Bei einer Agenda in HQ belegt die eigene Sicht die Karteninstanz.
+`agendaGaps` nennt fehlende direkte Wertungsvorschläge. Bei einer
+legalen Installation ohne Vorschlag bleibt die Ursache offen.
+Wenn zum Zugende kein Klick und kein Einbaubefehl für die Karte
+übrig ist, scheidet der gewöhnliche [Einbau aus HQ](../../../packages/engine/src/game/turn/corp-main-actions.ts)
+jetzt aus. Bezahlte Fähigkeiten und Rez können weiterhin möglich sein.
+Die Aussage gilt nur für die aktuelle Entscheidung.
+
+`observation.windowChecks` ordnet den Beginn jeder Risikoprüfung
+dem Vorschlag, Zweck, legalen Befehl, der Quelle, dem angebotenen
+Ziel und der aktuellen Version zu. Die Engine liefert das konkrete
+Fort für ein neues Ziel. Der ursprüngliche Vorschlag kann beim
+Abgleich einem anderen Weg zum selben Projekt weichen. Ohne Prüfung
+gibt es keine Aussage über das Risiko. Bei einem Abbruch vor der
+Rechnung sind `stoppedAt` und `reason` gesetzt und `pair` ist leer.
+Eine offene Wertungsfortsetzung ist kein Nachweis eines unmöglichen
+Einbaus. Eine offene Wartebewertung kann mit einem Pflichtabwurf
+zusammentreffen. Die Handplanung liefert die Zahl der nötigen
+Abwürfe bei sofortigem Zugende. Die auszuwählende Karte bleibt offen.
+
+Bei erreichter Rechnung verweist `pair` auf beide vorhandenen
+Ergebnisse in `observation.windowPairs`. Der private Bericht prüft
+die Zuordnung zu den direkten Urteilen der Wertungsplanung in beiden
+Richtungen. Er verwirft widersprüchliche Belege. Jede Zeile bindet die
 Ausgangsversion, den legalen Einbaubefehl, das Projekt und die dafür
-vorgesehene Reserve. `wait` zeigt Warten mit der Agenda in HQ,
+vorgesehene Wertungsreserve. `wait` zeigt Warten mit der Agenda in HQ,
 `install` den Zustand nach Einbau. Jedes Ergebnis trägt seine eigene
 Version. Bei bekannter Lage nennt es die maximal erreichbaren Punkte,
 die bedingte Punktexposition, den möglichen Runner-Sieg und die
@@ -353,7 +375,9 @@ die vorhandenen Karten. Das Beispiel zeigt einen Weg im Modell.
 Nur ein gesondertes Replay belegt einen tatsächlich gespielten Angriff.
 
 `agendas` umfasst die der Corp bekannten Agenden mit positivem Punktwert
-in allen erreichbaren Beständen. Eine Kopie in HQ ist damit unter den
+in allen erreichbaren Beständen. Eine vollständig geschützte Agenda
+kann darin fehlen. Ihren Standort belegt die Einbauprojektion.
+Eine erreichbare Kopie in HQ ist unter den
 möglichen Treffern. Ob der Runner sie zieht, bleibt offen. `rd` zeigt
 einen erreichbaren Bestand mit Punkten in F&E ohne Kartenidentitäten
 oder Reihenfolge. Eine ungeklärte Bewertung liefert keinen Beleg für

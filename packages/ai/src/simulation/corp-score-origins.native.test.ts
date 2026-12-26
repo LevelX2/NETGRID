@@ -7,7 +7,7 @@ import {
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
 import { developmentStart } from "./corp-competition.test-support";
-import { explainScoreRoutes } from "./corp-score-routes";
+import { explainAgendaGaps, explainScoreRoutes } from "./corp-score-routes";
 import {
   explainAgendaExposure,
   verifyAgendaOrigins,
@@ -43,7 +43,12 @@ function fastAdvance(maestro: boolean) {
 function checkAgendaWindows(batch: CorpStrategyBatch) {
   const at = (index: number) => batch.windows.find((w) => w.index === index)!;
   const start = at(3).observation!;
-  expect(start.hand).toMatchObject({ size: 6, limit: 5 });
+  expect(start.hand).toMatchObject({ size: 6, limit: 5, requiredDiscards: 1 });
+  const stale = structuredClone(batch);
+  stale.windows.find((w) => w.index === 3)!.observation!.hand!.version++;
+  expect(() => explainCorpDecisions(stale)).toThrow(
+    "missing_or_stale_observation",
+  );
   expect(start.windowPairs).toHaveLength(2);
   for (const pair of start.windowPairs) {
     expect(pair.wait).toMatchObject({
@@ -206,6 +211,40 @@ it.each([false, true])(
       "new_remote",
     ]);
     const waiting = byIndex(5);
+    const end = byIndex(6);
+    expect(waiting.agendaGaps).toEqual([]);
+    expect(end.clicks).toBe(0);
+    expect(end.observation.legal.map((a) => a.type).sort()).toEqual([
+      "end_turn",
+      "rez_card",
+    ]);
+    expect(end.observation.hqAgendas).toEqual(waiting.observation.hqAgendas);
+    expect(end.agendaGaps).toEqual(
+      waiting.observation.hqAgendas.map((card) => ({
+        ...card,
+        category: "impossible",
+        reason: "no_click",
+        action: null,
+      })),
+    );
+    expect(end.agendaGaps).toHaveLength(2);
+    expect(end.agendaExposure).toBeNull();
+
+    const unobserved = structuredClone(
+      batch.windows.find((w) => w.index === 5)!,
+    );
+    unobserved.domain!.discovered = [];
+    const missed = explainAgendaGaps(unobserved, unobserved.observation!);
+    expect(missed).toHaveLength(2);
+    expect(
+      missed.every(
+        (g) => g.category === "unknown" && g.reason === "no_project",
+      ),
+    ).toBe(true);
+    unobserved.observation!.hqAgendas.pop();
+    expect(() =>
+      explainAgendaGaps(unobserved, unobserved.observation!),
+    ).toThrow("agenda_hand_binding");
     const setup = played(5);
     expect(setup).toHaveLength(1);
     expect(setup[0]).toMatchObject({

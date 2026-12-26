@@ -862,6 +862,12 @@ export function describeAgendaAccess(access: Access | null) {
   ].join(" · ");
 }
 
+const windowPurpose = {
+  score: "Wertung",
+  funded_development: "Finanzierte Entwicklung",
+  safekeeping: "Vorsorgliche Sicherung",
+};
+
 function showAgendaWindows(w: W, lines: string[]) {
   const pairs = w.observation.windowPairs;
   const summary = w.agendaExposure;
@@ -881,6 +887,17 @@ function showAgendaWindows(w: W, lines: string[]) {
     const note = r.obstacle?.kind === "protection" ? r.obstacle : null;
     const detail = [
       label(r.reason),
+      ...(r.reason === "wait_window:pending_resolution" &&
+      w.observation.hand?.requiredDiscards &&
+      w.observation.legal.some((a) => a.type === "end_turn")
+        ? [
+            "Bei sofortigem Zugende muss die Corp " +
+              w.observation.hand.requiredDiscards +
+              (w.observation.hand.requiredDiscards === 1
+                ? " Karte abwerfen. Die Wahl ist offen."
+                : " Karten abwerfen. Die Wahl ist offen."),
+          ]
+        : []),
       ...(r.obstacle?.kind === "joint_budget"
         ? [explainBudget(r.obstacle)]
         : []),
@@ -928,19 +945,31 @@ function showAgendaWindows(w: W, lines: string[]) {
       ...(summary.open ? ["Angaben unvollständig"] : []),
     ].join(" · "),
     "",
-    "| Legaler Einbau | Reserve | Warten | Nach Einbau |",
+    "| Vorschlag und legaler Einbau | Wertungsreserve | Warten | Nach Einbau |",
     "| --- | ---: | --- | --- |",
-    ...pairs.map(
-      (p) =>
+    ...w.observation.windowChecks.flatMap((check) => {
+      if (check.pair === null) return [];
+      const p = pairs[check.pair]!;
+      const command = [
+        proposalNames(check.origins),
+        windowPurpose[check.purpose],
+        action(w, p.action),
+        check.site !== check.projectedSite &&
+          "Ziel in der Vorschau " + check.projectedSite,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return [
         "| " +
-        [
-          cell(action(w, p.action)),
-          p.reserve,
-          describe(p.wait),
-          describe(p.install),
-        ].join(" | ") +
-        " |",
-    ),
+          [
+            cell(command),
+            p.reserve,
+            describe(p.wait),
+            describe(p.install),
+          ].join(" | ") +
+          " |",
+      ];
+    }),
   );
   if (reasons.size) {
     lines.push(
@@ -1554,6 +1583,21 @@ function installOrigin(w: W, origin: number | undefined) {
 }
 
 function showScoreRoutes(w: W, lines: string[]) {
+  if (w.agendaGaps.length) {
+    lines.push("", "**Agenden ohne direkten Wertungsvorschlag**", "");
+    for (const gap of w.agendaGaps) {
+      const offer = gap.action
+        ? action(w, gap.action)
+        : (gap.card ?? "Agenda") + " #" + gap.source;
+      const reason =
+        gap.reason === "no_click"
+          ? "Gewöhnlicher Einbau jetzt unmöglich. Kein Klick übrig und kein legaler Einbaubefehl für diese Karte."
+          : gap.reason === "no_offer"
+            ? "Kein Einbaubefehl angeboten. Ursache offen."
+            : "Legal. Kein direkter Vorschlag der Wertungsplanung erfasst.";
+      lines.push("- " + cell(offer) + " · " + reason);
+    }
+  }
   const installs = w.proposals.filter((p) => installOrigin(w, p.scoreOrigin));
   if (!installs.length) return;
   lines.push(
@@ -1574,10 +1618,36 @@ function showScoreRoutes(w: W, lines: string[]) {
     );
     const prior = heads.find((h) => h.beforeScoreTrial)?.beforeScoreTrial;
     const first = prior ?? q;
+    const check = w.observation.windowChecks.find(
+      (c) =>
+        c.purpose !== "safekeeping" &&
+        c.origins.includes(i) &&
+        c.action === p.binding.actionId,
+    );
     const initial = [
       scoreCost(q),
       first.feasible ? "zunächst machbar" : "zunächst nicht zugelassen",
       first.disposition && label(first.disposition),
+      !check
+        ? "Kein direkter Risikovergleich begonnen"
+        : check.pair === null
+          ? [
+              windowPurpose[check.purpose],
+              check.projectedSite &&
+                check.site !== check.projectedSite &&
+                "Ziel in der Vorschau " + check.projectedSite,
+              {
+                installation: "Abbruch bei der Einbauprojektion",
+                runner_window: "Abbruch beim Übergang zum Runner",
+                score: "Abbruch bei der Wertungsfortsetzung",
+                funded_development:
+                  "Abbruch bei der Finanzierung der Entwicklung",
+              }[check.stoppedAt],
+              "Noch kein Risikovergleich",
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : null,
       ...w.observation.ownerDecisions
         .filter(
           (e) =>

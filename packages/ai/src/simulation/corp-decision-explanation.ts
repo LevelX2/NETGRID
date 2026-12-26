@@ -2,7 +2,7 @@ import {
   explainPlanCompetition,
   matchesPlanPreview,
 } from "./corp-plan-comparison-explanation";
-import { explainScoreRoutes } from "./corp-score-routes";
+import { explainAgendaGaps, explainScoreRoutes } from "./corp-score-routes";
 import {
   explainAgendaExposure,
   verifyAgendaOrigins,
@@ -563,6 +563,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       observation.index !== w.index ||
       applied.actionIndex !== w.index ||
       observation.version !== applied.stateVersion ||
+      (observation.hand && observation.hand.version !== observation.version) ||
       w.before.stateVersion !== applied.stateVersion ||
       !observation.legal.some(
         (a) => a.action === applied.actionId && a.type === applied.actionType,
@@ -750,6 +751,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       creditUse: credits.get(w.index) ?? null,
       clicks: w.features.clicks,
       agendaExposure,
+      agendaGaps: explainAgendaGaps(w, observation),
       observation,
       proposals,
       candidates,

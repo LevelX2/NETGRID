@@ -136,6 +136,7 @@ export function observeHandInventory(facts: CorpHandInventoryFacts) {
     version: facts.stateVersion,
     size: facts.pressure.handSize,
     limit: facts.pressure.maximumHandSize,
+    requiredDiscards: facts.cleanupProjection.requiredDiscardsIfTurnEndedNow,
     releases: facts.pressure.exactCapacityReleaseActions,
     projections: facts.records.flatMap((card) =>
       card.actionHandDeltas.map((entry) => ({
@@ -155,6 +156,7 @@ export type CorpDecisionObservation = {
   iceFollowUpAction?: string | null;
   index: number;
   version: number;
+  hqAgendas: { source: string; card: string | null }[];
   legal: {
     action: string;
     source: string;
@@ -218,6 +220,9 @@ export function beginCorpObservation(
   return {
     index: input.actionNumber,
     version: input.playerView.stateVersion,
+    hqAgendas: ownCards
+      .filter((card) => card.type === "agenda")
+      .map((card) => ({ source: card.instanceId, card: card.title ?? null })),
     legal: input.legalActions.map((a) => ({
       action: a.actionId,
       source: a.source,

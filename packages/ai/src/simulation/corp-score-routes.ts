@@ -43,6 +43,66 @@ function boundOrigins(d: Domain) {
   return sources;
 }
 
+// An omitted plan alone never proves that an installation was impossible.
+// Restrict the zero-click finding to the ordinary action in this window.
+export function explainAgendaGaps(
+  frame: Frame,
+  o: NonNullable<Frame["observation"]>,
+) {
+  const gaps: {
+    source: string;
+    card: string | null;
+    action: string | null;
+    reason: "no_click" | "no_offer" | "no_project";
+    category: "impossible" | "unknown";
+  }[] = [];
+  if (!frame.domain) return gaps;
+  const { clicks, hqAgendas } = frame.features;
+  const hand = new Set(o.hqAgendas.map((a) => a.source));
+  if (
+    hand.size !== hqAgendas ||
+    hand.size !== o.hqAgendas.length ||
+    o.windowChecks.some((check) => !hand.has(check.source))
+  )
+    throw Error("corp_explanation:agenda_hand_binding");
+  const projects = frame.domain.discovered.filter(
+    (p) => p.phase === "install_agenda",
+  );
+  for (const card of o.hqAgendas) {
+    const offers = o.legal.filter(
+      (a) => a.source === card.source && a.type === "install_card",
+    );
+    if (!offers.length) {
+      const noClick =
+        clicks === 0 && o.legal.some((a) => a.type === "end_turn");
+      gaps.push({
+        ...card,
+        action: null,
+        reason: noClick ? "no_click" : "no_offer",
+        category: noClick ? "impossible" : "unknown",
+      });
+      continue;
+    }
+    for (const offer of offers) {
+      if (
+        !projects.some(
+          (p) =>
+            p.agenda === card.source &&
+            p.fort === offer.site &&
+            p.actions.includes(offer.action),
+        )
+      )
+        gaps.push({
+          ...card,
+          action: offer.action,
+          reason: "no_project",
+          category: "unknown",
+        });
+    }
+  }
+  return gaps;
+}
+
 // A project may move between forts. Resolve the actual parent in the final
 // portfolio first, then follow the recorded reduction for this agenda/site.
 // A supporter's own card and site need not be the agenda and its destination.

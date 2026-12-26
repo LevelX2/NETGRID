@@ -186,8 +186,33 @@ function fastAdvance(maxActions: number) {
   };
 }
 
+function ivoryBastion(maxActions: number) {
+  const seed = "meister-observation-ivory-20261226-01";
+  return {
+    ...dev,
+    seed,
+    simulationRngSeed: seed + "-rng",
+    matchId: "meister-dev-A0-1",
+    maxActions,
+    deckSnapshots: {
+      corp: standardSnapshot("standard_corp_ivory_bastion"),
+      runner: standardSnapshot("standard_runner_rd_express"),
+    },
+  };
+}
+
+test("the private report keeps the projected site when scoring stops before pricing", () => {
+  const { markdown } = sample("maestro", ivoryBastion(6));
+  const first = markdown.split("### Aktion 3\n")[1]!.split("### Aktion")[0]!;
+  assert.match(
+    first,
+    /Superior Net Barriers Neues Fort .*Ziel in der Vorschau r1 · Abbruch bei der Wertungsfortsetzung · Noch kein Risikovergleich/,
+  );
+  assert.doesNotMatch(first, /Geprüfte Einbaubefehle/);
+});
+
 test("the private report counts a decision once across two agenda offers and a partially open wait", () => {
-  const { markdown } = sample("reference", fastAdvance(6));
+  const { markdown } = sample("reference", fastAdvance(7));
   assert.match(
     markdown,
     /Entscheidungen mit Vergleich 3 · Runner-Sieg in mindestens einer Lage möglich 3 · unvollständige Angaben 1 · F&E erreichbar 3/,
@@ -200,6 +225,21 @@ test("the private report counts a decision once across two agenda offers and a p
   assert.match(markdown, /F&E ohne Kartenidentität/);
   assert.match(markdown, /Weg .*Tiefe 1/);
   assert.match(markdown, /\| Offen \(1\) \| Max\. \d+ · Exposition/);
+  assert.match(
+    markdown,
+    /Bei sofortigem Zugende muss die Corp 1 Karte abwerfen\. Die Wahl ist offen\./,
+  );
+  assert.match(
+    markdown,
+    /Vorschlag 1 · Wertung · Einbau Corporate Downsizing Neues Fort .*Ziel in der Vorschau r1/,
+  );
+  const end = markdown.split("### Aktion 6\n")[1]!;
+  assert.equal(end.match(/Gewöhnlicher Einbau jetzt unmöglich/g)?.length, 2);
+  assert.match(
+    end,
+    /Corporate Downsizing #\w+ · Gewöhnlicher Einbau jetzt unmöglich\. Kein Klick/,
+  );
+  assert.doesNotMatch(end, /Geprüfte Einbaubefehle/);
 });
 
 test("the report distinguishes the route that survived from an earlier refusal and an extra offer", () => {
@@ -218,6 +258,18 @@ test("the report distinguishes the route that survived from an earlier refusal a
     /\*\*Ausgeführt\*\* · Einbau Vapor Ops.*Vorbereitung durch Hand für Vorschlag 1/,
   );
   const install = section(28);
+  assert.match(
+    install,
+    /Vorschlag 3 · Einbau Corporate Downsizing r1.*Kein direkter Risikovergleich begonnen/,
+  );
+  assert.match(
+    install,
+    /Vorschlag 1 · Wertung · Einbau Corporate Downsizing r1/,
+  );
+  assert.doesNotMatch(
+    install,
+    /Vorschlag 3 · Wertung · Einbau Corporate Downsizing r1/,
+  );
   assert.match(
     install,
     /Vorschlag 1 · Einbau Corporate Downsizing r1.*Schutz erforderlich.*weiter über Vorschlag 3/,
