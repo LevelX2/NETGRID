@@ -21,4 +21,5 @@
 **About NETGRID**
 
 - [Technical overview](Technical-overview.md)
+- [Release History](Release-History.md)
 - [Roadmap](Roadmap.md)
