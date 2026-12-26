@@ -17,6 +17,30 @@ export function visibleHqAgendas(input: AiDecisionInput): readonly VisibleCard[]
   );
 }
 
+// A live install offer is stronger evidence than an empty root. The
+// placement check only needs visible identities and the declared type.
+export function visibleAgendaInstallTargets(input: AiDecisionInput): ReadonlySet<string> {
+  return decisionDerivedValue(input, visibleAgendaInstallTargets, () => {
+    const targets = new Set<string>();
+    const agendas = new Set<string>();
+    for (const card of input.playerView.own.gripOrHq) {
+      if (card.known && card.type === "agenda") agendas.add(card.instanceId);
+    }
+    if (agendas.size === 0) return targets;
+    for (const action of input.legalActions) {
+      if (
+        action.side === "corp" &&
+        action.type === "install_card" &&
+        action.expiresAtStateVersion === input.playerView.stateVersion &&
+        agendas.has(action.source) &&
+        action.payload?.placement === "root" &&
+        typeof action.payload.serverId === "string"
+      ) targets.add(action.payload.serverId);
+    }
+    return targets;
+  });
+}
+
 export function requireVisibleAgendaPoints(
   input: AiDecisionInput,
   card: VisibleCard,
