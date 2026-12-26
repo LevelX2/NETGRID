@@ -1766,6 +1766,9 @@ describe("same ICE for a central and a scoring remote", () => {
         actions: ["z"],
         project: null,
         need: null,
+        eligible: [],
+        services: [],
+        placement: null,
       },
       admission: { excluded: [], plans: [] },
       resources: {

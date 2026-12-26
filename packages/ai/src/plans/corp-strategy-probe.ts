@@ -9,19 +9,49 @@ import {
   type TurnRemainderSearchResult,
 } from "./turn-remainder-search";
 
+type DefensePortfolio = ReturnType<
+  typeof import("../corp/defense/defense-plan-module").corpDefensePlanningPortfolio
+>;
+
+/** The placement order precedes preparation and expansion of central options.
+ * Neither membership in the band nor its first choice proves execution.
+ */
+export function observeDefenseBand({
+  band,
+  actions,
+  signals,
+}: DefensePortfolio) {
+  const order = band.kind === "generic" ? band.placement : undefined;
+  const eligible =
+    band.kind === "generic" ? band.eligibleSignals : [band.route.signal];
+  return {
+    kind: band.kind,
+    priority: band.priorityClass,
+    ...(band.decision ? { decision: structuredClone(band.decision) } : {}),
+    actions: [...actions],
+    project: band.kind === "score" ? band.route.signal.parentProjectId : null,
+    need: band.kind === "score" ? band.route.signal.parentNeedId : null,
+    eligible: eligible.map((s) => s.defenseId),
+    services: signals.map((s) => s.defenseId),
+    placement: order
+      ? {
+          basis: order.basis,
+          ranked: order.ranked.map(({ candidate, stepValue }) => ({
+            action: candidate.actionId,
+            value: stepValue,
+          })),
+          selected: order.selected.map(({ candidate }) => candidate.actionId),
+        }
+      : null,
+  };
+}
+
 export type CorpStrategyProbe = {
   sites?: import("../corp/scoring-remote/scoring-remote-types").CorpRemoteSiteObservation;
   discovered?: (ReturnType<typeof observeScoreClaims>[number] & {
     selection: ScoreSelection;
   })[];
-  band?: {
-    kind: "score" | "generic";
-    priority: string;
-    decision?: import("./corp-protection-allocation").CorpProtectionDecision;
-    actions: string[];
-    project: string | null;
-    need: string | null;
-  };
+  band?: ReturnType<typeof observeDefenseBand>;
   admission?: ReturnType<
     typeof import("./corp-resource-probe").observeCorpAdmission
   >;

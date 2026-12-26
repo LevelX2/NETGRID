@@ -22,7 +22,7 @@ import {
   compareCorpScoreSupport,
   selectedIceDestinationLine,
 } from "./corp-score-support-comparison";
-import { observeStrategySearch } from "./corp-strategy-probe";
+import { observeDefenseBand, observeStrategySearch } from "./corp-strategy-probe";
 import {
   compareScoreSites,
   observeScoreSiteCosts,
@@ -354,17 +354,8 @@ export function prepareCorpTurnPlanner(params: {
         domain.centralDefenseAllocation,
       )
     : undefined;
-  if (strategyProbe && defense) {
-    const { band, actions } = defense;
-    strategyProbe.band = {
-      kind: band.kind,
-      priority: band.priorityClass,
-      ...(band.decision ? { decision: structuredClone(band.decision) } : {}),
-      actions: [...actions],
-      project: band.kind === "score" ? band.route.signal.parentProjectId : null,
-      need: band.kind === "score" ? band.route.signal.parentNeedId : null,
-    };
-  }
+  if (strategyProbe && defense)
+    strategyProbe.band = observeDefenseBand(defense);
   const defenseSlice =
     domain && defense
       ? buildCorpDefenseTurnPlanningSlice({
