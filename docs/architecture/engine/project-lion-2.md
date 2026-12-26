@@ -496,6 +496,24 @@ behält beim Speichern beide Aufträge derselben Quelle. Vor der Überlastung
 endet allein die Handinstallation, bei Verzicht enden beide. 17 Root-
 und 71 Engine-Fälle einschließlich Replay. Keine Produktänderung.
 
+### LION-16 · Reihenfolge der Listen
+
+Ausgangsstand `7ff505a4b8`. [Wartung](../../../packages/engine/src/index-tests/mechanics/maintenance-window-back-online.test.ts)
+bindet die beiden Verschleißquellen vor dem Bonus-Run. Nach dem
+ersten Abgang und dem Speichern bleibt nur die zweite Kopie. Auf
+Empfehlung der unabhängigen Review ist nach deren Verzicht auch
+das konkrete legale Run-Angebot geprüft. Bei der [Neuinstallation](../../../packages/engine/src/index-tests/mechanics/runner-installation-rewards.test.ts)
+bleiben aktive und übrige Quelle über jede Crash-Unterbrechung getrennt.
+Die Ziehmengen 1 und 3 sind Testvarianten. Der Wartungsauftrag bleibt leer.
+
+[Mateo](../../../packages/engine/src/game/run/chrysalid-mateo.native.test.ts)
+belegt zwei geordnete Pakete einer abgegangenen Quelle, einschließlich
+Schutz, Speichergrenze und Abbruch nach Flatline. Kein Nachweis beliebiger
+gleichzeitiger Abgänge. Ergänzende Fälle zu mehreren Kelp Tanks, Lizenzen,
+Vorrücken, Murphy-Würfen, Reserve, Korp-Installationsmarkern und
+Fortabgängen. 64 Engine- und 5 Root-Fälle bestanden. Die Review ergab
+keinen Änderungsbedarf an der getrennten Erfassung der Listen.
+
 ## Grundlage und Nachweisgrenzen
 
 Beide Instanzen prüften dieselbe Planfassung 1 und den Code

@@ -205,10 +205,18 @@ it.each([1, 3])(
       "runner",
       (a) => a.type === "install_card" && a.source === f.target,
     );
+    const sources = [...f.sources].sort();
     for (let copy = 0; copy < 2; copy++) {
+      expect(state.pendingChoice?.sourceCardInstanceId).toBe(sources[copy]);
       expect(state.pendingChoice?.options[0]?.metadata?.amount).toBe(amount);
       state = applyChoice(state, "runner", "draw");
       expect(state.pendingChoice?.source).toContain("crash");
+      const rewards = state.pendingRunnerInstallationRewards!;
+      expect(rewards.drawing?.sourceCardId).toBe(sources[copy]);
+      expect(rewards.remaining.map(r => r.sourceCardId)).toEqual(sources.slice(copy + 1));
+      expect(state.pendingNormalMaintenanceRewards).toBeUndefined();
+      expect(validateGameState(state).errors).toEqual([]);
+      state = JSON.parse(JSON.stringify(state));
       state = applyChoice(
         state,
         "runner",
