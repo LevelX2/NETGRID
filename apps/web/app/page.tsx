@@ -4160,7 +4160,7 @@ function GamePage({
               queued={Math.max(0, damageImpactQueue.length - 1)}
               onDismiss={() =>
                 setDamageImpactQueue((queue) =>
-                  dismissDamageImpact(queue, standaloneDamageImpact?.eventId),
+                  dismissDamageImpact(queue, standaloneDamageImpact),
                 )
               }
             />
@@ -4560,7 +4560,7 @@ function GamePage({
               onChoiceOption={submitChoiceOption}
               onDamageDismiss={() =>
                 setDamageImpactQueue((queue) =>
-                  dismissDamageImpact(queue, accessDamageImpact?.eventId),
+                  dismissDamageImpact(queue, accessDamageImpact),
                 )
               }
               onDismiss={() => dismissAccessPresentation(accessReveal.identity)}

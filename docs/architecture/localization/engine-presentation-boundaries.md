@@ -662,6 +662,26 @@ Zugkontext auswählen. Beide Eingaben gehören zur selben Sicht.
   Oberfläche zeigt eine übersetzte Fehlermeldung ohne Ereignisinhalt.
   Lücken allein sind zulässig.
 
+### Aktionshinweise und Schaden
+
+`actionCueWindow` verwendet dieselben angenommenen Lieferungen für die
+Aktionshinweise, ihre Geräusche und Schadensanzeigen. Beim Einstieg ist
+die letzte Identität die Ausgangsposition. Ein angeschlossener Verlauf
+liefert nur jüngere Ereignisse. Fehlt der bisherige Endpunkt, erhält die
+Anzeige ausschließlich Ereignisse aus neueren Revisionen. So bleibt der
+gültige Anfang als Kontext für eine spätere Auflösung verfügbar. Eine
+Rücknahme allein spielt keine früheren Aktionen erneut ab.
+
+Die Revision gehört zum Hinweisschlüssel. Eine eigenständige Folge
+verwendet zusätzlich die ID ihres Chronikeintrags. Eine Schadensbestätigung
+und ihre Zuordnung zu einem Zugriff gelten nur bei gleicher öffentlicher
+Ereignisidentität. Eine widersprüchliche Lieferung bewegt die letzte
+gültige Position nicht. Solange der Katalog noch lädt, bleiben bereits
+abgespielte Quittungen an der bestätigten öffentlichen Identität gebunden.
+Nach einer Rücknahme behalten unbestätigte Zugriffe und Schäden des
+gültigen Anfangs ihren Platz. Aus dem Fenster gerückte ältere Ereignisse
+bleiben bis zur Bestätigung erhalten.
+
 ## Zuggrenze in der Spielchronik
 
 `completeDiscardPhase` veröffentlicht `nextTurnSide` erst beim tatsächlichen

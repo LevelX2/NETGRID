@@ -2,11 +2,17 @@
 import { damagePresentation, dismissDamageImpact } from "../../app/action-cues";
 
 import { useMatchPresentationDismissals } from "../match-session/useMatchPresentationDismissals";
+import { chronicleDeliveries } from "../chronicle/model/chronicle-deliveries";
+import { pendingInHistory } from "../actions/action-cue-window";
 import { accessPresentationIdentity } from "./match-presentation-dismissals";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { isChoiceSourceOf, type PublicGameEvent } from "@netgrid/shared";
+import {
+  isChoiceSourceOf,
+  samePublicEvent,
+  type PublicGameEvent,
+} from "@netgrid/shared";
 
 import {
   approachIceExposeViewingIceId,
@@ -49,7 +55,7 @@ import type { RefObject } from "react";
 
 /** Owns review/damage/result ordering and the blockers consumed by automation. */
 export function useMatchPresentation({
-  payload,
+  payload: received,
   locale,
   activeMatchIsGame,
   catalogDetailsById,
@@ -63,7 +69,21 @@ export function useMatchPresentation({
   >["catalogDetailsById"];
   pendingAccessContinuationRef: RefObject<PendingAccessContinuation | null>;
 }) {
-  const activeView = payload?.playerView;
+  // Access lookup, identity and confirmation must use the same history.
+  // A conflict blocks event-derived overlays, not a previously accepted hit
+  // or the server's match status. ChroniclePanel displays the diagnostic.
+  const activeView = received?.playerView;
+  const delivery = useMemo(
+    () => activeView && chronicleDeliveries(activeView.publicEvents),
+    [activeView?.publicEvents],
+  );
+  const payload =
+    received && delivery && !delivery.diagnostic
+      ? {
+          ...received,
+          playerView: { ...received.playerView, publicEvents: delivery.events },
+        }
+      : null;
   const [pendingAccessPresentationEvents, setPendingAccessPresentationEvents] =
     useState<PublicGameEvent[]>([]);
   const {
@@ -95,16 +115,16 @@ export function useMatchPresentation({
         : null,
     [matchPublicEvents, dismissedSuccessfulRunOutcomeEventId],
   );
-  const resultSummary = payload?.resultSummary ?? null;
+  const resultSummary = received?.resultSummary ?? null;
   const resultKey = resultSummary
-    ? `${payload?.matchId ?? "match"}:${resultSummary.finalStateHash}:${resultSummary.series?.status ?? ""}`
+    ? `${received?.matchId ?? "match"}:${resultSummary.finalStateHash}:${resultSummary.series?.status ?? ""}`
     : null;
   const matchEnded = Boolean(
-    payload?.winner ||
+    received?.winner ||
     resultSummary ||
-    payload?.matchStatus === "finished" ||
-    payload?.matchStatus === "forfeited" ||
-    payload?.matchStatus === "cancelled",
+    received?.matchStatus === "finished" ||
+    received?.matchStatus === "forfeited" ||
+    received?.matchStatus === "cancelled",
   );
   const showSuccessfulRunOutcome = Boolean(successfulRunOutcome && !matchEnded);
   const successfulRunOutcomeCard = successfulRunOutcome
@@ -140,20 +160,30 @@ export function useMatchPresentation({
         payload.playerView.publicEvents,
       )
     : null;
+  // A render can precede the effect that prunes the stored queue.
+  const currentPendingAccesses = useMemo(
+    () =>
+      pendingInHistory(
+        pendingAccessPresentationEvents,
+        matchPublicEvents ?? [],
+      ),
+    [pendingAccessPresentationEvents, matchPublicEvents],
+  );
   const queuedAccessRevealEvent =
     (pendingAccessContinuationRef.current &&
     latestAccessRevealEvent?.eventId !==
       pendingAccessContinuationRef.current.access.eventId
       ? latestAccessRevealEvent
       : null) ??
-    pendingAccessPresentationEvents.find(
+    currentPendingAccesses.find(
       (event) => !dismissedAccessEventIds.includes(event.eventId),
     ) ??
     null;
   const accessRevealEvent = queuedAccessRevealEvent ?? retainedAccessReveal;
   const accessRevealUsesCurrentState = Boolean(
     accessRevealEvent &&
-    latestAccessRevealEvent?.eventId === accessRevealEvent.eventId,
+    latestAccessRevealEvent &&
+    samePublicEvent(latestAccessRevealEvent, accessRevealEvent),
   );
   const hqAgendaRevealEvent = payload
     ? retainedHqAgendaRevealEvent(
@@ -264,25 +294,29 @@ export function useMatchPresentation({
         ? null
         : accessPresentationIdentity(accessId, [
             ...(matchPublicEvents ?? []),
-            ...pendingAccessPresentationEvents,
+            ...currentPendingAccesses,
           ]),
-    [accessId, matchPublicEvents, pendingAccessPresentationEvents],
+    [accessId, matchPublicEvents, currentPendingAccesses],
   );
   const dismissAccessPresentation = useCallback(
     (identity: AccessPresentationIdentity) => {
       dismissAccessEvent(identity);
-      const { eventId } = identity;
-      setPendingAccessPresentationEvents((events) =>
-        dismissPendingAccessPresentationEvent(events, eventId),
-      );
-      setDamageImpactQueue((queue) => dismissDamageImpact(queue, eventId));
+      if ("historyRevision" in identity) {
+        setPendingAccessPresentationEvents((events) =>
+          dismissPendingAccessPresentationEvent(events, identity),
+        );
+        setDamageImpactQueue((queue) => dismissDamageImpact(queue, identity));
+      }
     },
     [dismissAccessEvent],
   );
   const { accessDamageImpact, standaloneDamageImpact } = damagePresentation(
     currentDamageImpact,
-    accessReveal?.kind === "access" && showAccessReveal
-      ? accessReveal.eventId
+    accessReveal?.kind === "access" &&
+      showAccessReveal &&
+      accessIdentity &&
+      "historyRevision" in accessIdentity
+      ? accessIdentity
       : undefined,
   );
   const accessOutcomeAwaitingConfirmation = Boolean(

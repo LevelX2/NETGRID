@@ -2,6 +2,12 @@ import {
   payloadBooleanValue,
   resolvedEffectsFromPayload,
 } from "../features/chronicle/model/payload";
+import {
+  publicEventIdentity,
+  samePublicEvent,
+  type PublicEventIdentity,
+} from "@netgrid/shared";
+export { actionCueWindow } from "../features/actions/action-cue-window";
 import type { ActionClip } from "../lib/audio-manifest";
 import { cardDefinitionIdValue } from "../features/cards/card-definition-id";
 import type {
@@ -98,9 +104,8 @@ export function filterActionCues(
     : { current, queue };
 }
 
-export type DamageImpactCue = {
+export type DamageImpactCue = PublicEventIdentity & {
   cueId: string;
-  eventId: MatchEventId;
   viewerSide: Side;
   damageType: "net" | "meat" | "core";
   amount: number;
@@ -185,6 +190,11 @@ export type TurnStartAudioCue = {
   side: Side;
   sound: ActionSoundKind;
 };
+
+function cueKey(side: Side, event: PublicGameEvent) {
+  const { historyRevision, eventId } = publicEventIdentity(event);
+  return `${side}:${historyRevision}:${eventId}`;
+}
 
 export type CueDerivationInput = {
   viewerSide: Side;
@@ -319,7 +329,7 @@ export function deriveOpponentActionCues(
       : 1;
 
     const cue: OpponentActionCue = {
-      cueId: `${input.viewerSide}:${event.eventId}`,
+      cueId: cueKey(input.viewerSide, event),
       eventId: event.eventId,
       viewerSide: input.viewerSide,
       ...(actor ? { actor } : {}),
@@ -357,7 +367,7 @@ export function deriveOpponentActionCues(
       ...(traceTagOutcome ? { traceTagOutcome } : {}),
     };
     const effectCues = forcedEffectCueEntries.map(
-      ({ item: effectItem, tagGain, damage }, index): OpponentActionCue => {
+      ({ item: effectItem, tagGain, damage }): OpponentActionCue => {
         const tagGainAmount = tagGain
           ? tagGainAmountFromPublicPayload(payload)
           : 0;
@@ -373,7 +383,7 @@ export function deriveOpponentActionCues(
             ? undefined
             : "tag_or_damage";
         return {
-          cueId: `${input.viewerSide}:${event.eventId}:effect:${index}`,
+          cueId: `${cueKey(input.viewerSide, event)}:effect:${effectItem.id}`,
           eventId: event.eventId,
           viewerSide: input.viewerSide,
           ...(effectItem.actor
@@ -628,8 +638,8 @@ export function deriveDamageImpactCues(
             ? cardDefinitionIdValue(resolvedDamageEffect?.sourceDefinitionId)
             : undefined;
       return {
-        cueId: `${input.viewerSide}:${event.eventId}:damage-impact`,
-        eventId: event.eventId,
+        cueId: `${cueKey(input.viewerSide, event)}:damage-impact`,
+        ...publicEventIdentity(event),
         viewerSide: input.viewerSide,
         damageType,
         amount,
@@ -707,7 +717,7 @@ export function eventsAfter(
   events: PublicGameEvent[],
   lastPresentedEventId?: MatchEventId | null,
 ): PublicGameEvent[] {
-  if (!lastPresentedEventId) return events;
+  if (lastPresentedEventId == null) return events;
   const index = events.findIndex(
     (event) => event.eventId === lastPresentedEventId,
   );
@@ -1228,9 +1238,11 @@ function currentRunnerMaxHandSize(
 
 export function dismissDamageImpact(
   queue: DamageImpactCue[],
-  eventId: number | string | undefined,
+  identity: PublicEventIdentity | null | undefined,
 ) {
-  return queue.length && queue[0]?.eventId === eventId ? queue.slice(1) : queue;
+  return queue[0] && identity && samePublicEvent(queue[0], identity)
+    ? queue.slice(1)
+    : queue;
 }
 
 export function deriveEventPresentation(
@@ -1248,9 +1260,9 @@ export function deriveEventPresentation(
 
 export function damagePresentation(
   cue: DamageImpactCue | null,
-  accessEventId: number | string | undefined,
+  access: PublicEventIdentity | undefined,
 ) {
-  const inAccess = cue !== null && cue.eventId === accessEventId;
+  const inAccess = cue && access && samePublicEvent(cue, access);
   return {
     accessDamageImpact: inAccess ? cue : null,
     standaloneDamageImpact: inAccess ? null : cue,

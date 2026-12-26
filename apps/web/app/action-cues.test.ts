@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "use-intl/core";
 import enMessages from "../messages/en.json";
+import { pendingInHistory } from "../features/actions/action-cue-window";
 import { localActionSoundKind } from "../features/actions/local-action-sounds";
 import type { PlayerView, PublicGameEvent, Side } from "@netgrid/shared";
 import {
+  actionCueWindow,
   actionSoundCountForAction,
   actionSoundForActionType,
   coalesceActionCues,
@@ -295,7 +297,7 @@ describe("deriveOpponentActionCues", () => {
     });
 
     expect(cues).toHaveLength(1);
-    expect(cues[0]?.cueId).toBe("runner:2");
+    expect(cues[0]?.cueId).toBe("runner:0:2");
     expect(cues[0]?.source).toBe("ai");
     expect(cues[0]?.title).toBe("Die Korp-KI hat ihre Pflichtkarte gezogen.");
     expect(cues[0]?.description).toBeUndefined();
@@ -647,7 +649,7 @@ describe("deriveOpponentActionCues", () => {
     const corpTagCue = corpCues.find((cue) => cue.cueId.includes(":effect:"));
 
     expect(runnerTagCue).toMatchObject({
-      cueId: `runner:${tagEvent.eventId}:effect:0`,
+      cueId: `runner:0:${tagEvent.eventId}:effect:${tagEvent.eventId}:tag-gain`,
       actor: "runner",
       source: "system",
       title: "Du hast 6 Tags erhalten.",
@@ -711,7 +713,7 @@ describe("deriveOpponentActionCues", () => {
       iconBadge: "6:0",
     });
     expect(localizedTagCue).toMatchObject({
-      cueId: `corp:${tagEvent.eventId}:effect:0`,
+      cueId: `corp:0:${tagEvent.eventId}:effect:${tagEvent.eventId}:tag-gain`,
       title: "The Runner gained 6 tags.",
       description: "The Runner now has 6 tags.",
       iconBadge: "+6",
@@ -767,7 +769,7 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]).toMatchObject({
-      cueId: "runner:119",
+      cueId: "runner:0:119",
       opponent: false,
       presentationKind: "trace_result",
       presentationLabel: "Trace result",
@@ -928,7 +930,8 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toEqual([
       {
-        cueId: "runner:125:damage-impact",
+        cueId: "runner:0:125:damage-impact",
+        historyRevision: 0,
         eventId: 125,
         viewerSide: "runner",
         damageType: "net",
@@ -986,12 +989,9 @@ describe("deriveOpponentActionCues", () => {
     ).toEqual([]);
     expect(cues).toHaveLength(1);
     const previous = { ...cues[0]!, eventId: 125, flatline: false };
-    const remaining = dismissDamageImpact(
-      [previous, ...cues],
-      previous.eventId,
-    );
-    expect(dismissDamageImpact(remaining, previous.eventId)).toEqual(cues);
-    expect(dismissDamageImpact(remaining, cues[0]!.eventId)).toEqual([]);
+    const remaining = dismissDamageImpact([previous, ...cues], previous);
+    expect(dismissDamageImpact(remaining, previous)).toEqual(cues);
+    expect(dismissDamageImpact(remaining, cues[0])).toEqual([]);
     expect(cues[0]).toMatchObject({
       damageType: "meat",
       amount: 4,
@@ -1897,6 +1897,139 @@ describe("deriveOpponentActionCues", () => {
       undefined,
       undefined,
     ]);
+  });
+
+  it("uses the accepted cue delivery once, including a replacement without an intermediate undo frame", () => {
+    const prefix = event(41, "gain_credit", { actor: "corp", amount: 1 });
+    const old = event(42, "draw_card", { actor: "corp" });
+    const open = actionCueWindow(
+      [prefix, old, structuredClone(prefix)],
+      undefined,
+    );
+    expect(open.newEvents).toEqual([]);
+    expect(open.latest).toEqual({ eventId: 42, historyRevision: 0 });
+    const replacement = {
+      ...event(42, "gain_credit", { actor: "corp", amount: 1 }),
+      historyRevision: 2,
+    };
+    const accepted = [
+      prefix,
+      replacement,
+      structuredClone(replacement),
+      structuredClone(prefix),
+    ];
+    const step = actionCueWindow(accepted, open.latest);
+    if (step.diagnostic) throw Error(step.diagnostic.code);
+    expect(step.replaced).toBe(true);
+    expect(step.newEvents).toEqual([replacement]);
+    expect(step.events).toEqual([prefix, replacement]);
+    expect(step.lastPresentedEventId).toBe(41);
+    const cues = deriveOpponentActionCues({
+      viewerSide: "runner",
+      playerView: view("runner"),
+      events: step.events,
+      lastPresentedEventId: step.lastPresentedEventId,
+    });
+    expect(cues).toHaveLength(1);
+    expect(cues[0]).toMatchObject({ cueId: "runner:2:42", sound: "credit" });
+    expect(actionCueWindow(accepted, step.latest).newEvents).toEqual([]);
+    const undo = actionCueWindow([prefix], open.latest);
+    expect(undo.replaced).toBe(true);
+    expect(undo.newEvents).toEqual([]);
+    expect(actionCueWindow(accepted, undo.latest).newEvents).toEqual([
+      replacement,
+    ]);
+    expect(actionCueWindow([replacement], open.latest).newEvents).toEqual([
+      replacement,
+    ]);
+    expect(
+      actionCueWindow([event(124, "draw_card", { actor: "corp" })], open.latest)
+        .newEvents,
+    ).toEqual([]);
+    expect(
+      actionCueWindow([old, replacement], open.latest).diagnostic?.code,
+    ).toBe("ambiguous_history");
+    expect(
+      actionCueWindow([old, { ...old, type: "gain_credit" }], open.latest)
+        .diagnostic?.code,
+    ).toBe("conflicting_delivery");
+  });
+
+  it("keeps the last good anchor through a conflicting cue delivery until damage is confirmed", () => {
+    const prefix = event(41, "gain_credit", { actor: "corp" });
+    const damage = event(42, "play_operation", {
+      actor: "corp",
+      damageResolved: true,
+      damageType: "meat",
+      damageAmount: 2,
+      cardsTrashed: 2,
+      runnerGripBefore: 3,
+      runnerGripAfter: 1,
+    });
+    const baseline = actionCueWindow([prefix], undefined);
+    const rejected = actionCueWindow(
+      [prefix, damage, { ...damage, type: "other" }],
+      baseline.latest,
+    );
+    expect(rejected.diagnostic?.code).toBe("conflicting_delivery");
+    expect(rejected.latest).toEqual(baseline.latest);
+    const repaired = actionCueWindow([prefix, damage], rejected.latest);
+    if (repaired.diagnostic) throw Error(repaired.diagnostic.code);
+    expect(repaired.newEvents).toEqual([damage]);
+    expect(
+      deriveDamageImpactCues({
+        viewerSide: "runner",
+        playerView: view("runner"),
+        events: repaired.events,
+        lastPresentedEventId: repaired.lastPresentedEventId,
+      }),
+    ).toHaveLength(1);
+  });
+
+  it("distinguishes a reused event number after undo for both action and damage confirmations", () => {
+    const old = event(42, "play_operation", {
+      actor: "corp",
+      damageResolved: true,
+      damageType: "meat",
+      damageAmount: 2,
+      cardsTrashed: 2,
+      runnerGripBefore: 3,
+      runnerGripAfter: 1,
+    });
+    const replacement = { ...old, historyRevision: 3 };
+    const present = (receipt: PublicGameEvent) =>
+      deriveEventPresentation(
+        {
+          viewerSide: "runner",
+          playerView: view("runner"),
+          events: [receipt],
+        },
+        { matchEnded: false, actionCuesEnabled: true },
+      );
+    const before = present(old);
+    const after = present(replacement);
+    const retained = { ...old, eventId: 41 };
+    const pending = [
+      ...present(retained).damageImpacts,
+      ...before.damageImpacts,
+    ];
+    for (const events of [[retained], [retained, replacement]]) {
+      const current = pendingInHistory(pending, events);
+      expect(current).toEqual([pending[0]]);
+      expect(dismissDamageImpact(current, pending[0])).toEqual([]);
+    }
+    expect(before.cues[0]?.cueId).toBeDefined();
+    expect(before.cues[0]?.cueId).not.toEqual(after.cues[0]?.cueId);
+    expect(before.damageImpacts[0]?.cueId).toBeDefined();
+    expect(before.damageImpacts[0]?.cueId).not.toEqual(
+      after.damageImpacts[0]?.cueId,
+    );
+    expect(
+      dismissDamageImpact(after.damageImpacts, before.damageImpacts[0]),
+    ).toBe(after.damageImpacts);
+    expect(
+      dismissDamageImpact(after.damageImpacts, after.damageImpacts[0]),
+    ).toEqual([]);
   });
 
   it("does not replay an older event tail when undo removes the last presented event", () => {

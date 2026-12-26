@@ -1,5 +1,10 @@
 import type { AccessPresentationId } from "../actions/access-reveal-ui";
-import { isCardDefinitionId, type PublicGameEvent } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  samePublicEvent,
+  type PublicEventIdentity,
+  type PublicGameEvent,
+} from "@netgrid/shared";
 
 export function appendPendingAccessPresentationEvents(
   current: PublicGameEvent[],
@@ -21,9 +26,9 @@ export function appendPendingAccessPresentationEvents(
 
 export function dismissPendingAccessPresentationEvent(
   current: PublicGameEvent[],
-  eventId: AccessPresentationId,
+  identity: PublicEventIdentity,
 ): PublicGameEvent[] {
-  return current.filter((event) => event.eventId !== eventId);
+  return current.filter((event) => !samePublicEvent(event, identity));
 }
 
 function isPublicCardAccessEvent(event: PublicGameEvent): boolean {

@@ -1,4 +1,8 @@
-import { type CardDefinitionId } from "@netgrid/shared";
+import {
+  actionCueWindow,
+  pendingInHistory,
+} from "../features/actions/action-cue-window";
+import { publicEventIdentity, type CardDefinitionId } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import type { PublicGameEvent } from "@netgrid/shared";
 
@@ -58,15 +62,49 @@ describe("access presentation queue", () => {
     ).toEqual([]);
   });
 
+  it("never rebinds a queued access to a different damage event after undo", () => {
+    const old = access(42, 9143, "Data Wall", 0);
+    const prior = publicEventIdentity(old);
+    const damage = {
+      ...event(42, "play_operation", { damageAmount: 2 }),
+      historyRevision: 1,
+    };
+    expect(pendingInHistory([old], [damage])).toEqual([]);
+    expect(pendingInHistory([old], [event(41, "draw_card")])).toEqual([]);
+    expect(pendingInHistory([old], [event(43, "draw_card")])).toEqual([old]);
+    const replacement = {
+      ...access(42, 9144, "Urban Renewal", 0),
+      historyRevision: 1,
+    };
+    const batch = actionCueWindow([replacement], prior);
+    if (batch.diagnostic) throw Error(batch.diagnostic.code);
+    const queue = appendPendingAccessPresentationEvents(
+      pendingInHistory([old], batch.events),
+      batch.newEvents,
+      [],
+    );
+    expect(queue).toEqual([replacement]);
+    expect(dismissPendingAccessPresentationEvent(queue, prior)).toEqual([
+      replacement,
+    ]);
+    expect(
+      dismissPendingAccessPresentationEvent(
+        queue,
+        publicEventIdentity(replacement),
+      ),
+    ).toEqual([]);
+  });
+
   it("removes only the acknowledged access", () => {
     const pending = [
       access(14, 9143, "Data Wall", 2),
       access(15, 9144, "Urban Renewal", 3),
     ];
     expect(
-      dismissPendingAccessPresentationEvent(pending, 14).map(
-        (item) => item.eventId,
-      ),
+      dismissPendingAccessPresentationEvent(
+        pending,
+        publicEventIdentity(pending[0]!),
+      ).map((item) => item.eventId),
     ).toEqual([15]);
   });
 });

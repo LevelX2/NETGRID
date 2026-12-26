@@ -1,4 +1,11 @@
-import type { MatchEventId, PublicGameEvent, Side } from "@netgrid/shared";
+import {
+  publicEventIdentity,
+  samePublicEvent,
+  type PublicEventIdentity,
+  type MatchEventId,
+  type PublicGameEvent,
+  type Side,
+} from "@netgrid/shared";
 import type { LegalAction } from "../../lib/presented-player-view";
 
 import {
@@ -27,6 +34,31 @@ export function localActionSoundKey(
   actionType: string,
 ): string {
   return `${side}:${stateVersion}:${actionType}`;
+}
+
+// The receipt can precede both the public event and the presentation
+// catalog. Bind it as soon as the event arrives, before an undo can reuse
+// the same state version and action type.
+export function takeConfirmedActionSounds(
+  events: readonly PublicGameEvent[],
+  side: Side,
+  receipts: Set<string>,
+  buffered: readonly PublicEventIdentity[],
+): PublicEventIdentity[] {
+  return events
+    .filter(
+      (event) =>
+        event.publicPayload.actor === side &&
+        (receipts.delete(
+          localActionSoundKey(
+            side,
+            event.stateVersionBefore,
+            eventActionType(event),
+          ),
+        ) ||
+          buffered.some((prior) => samePublicEvent(event, prior))),
+    )
+    .map(publicEventIdentity);
 }
 
 export function localActionSoundKind(
