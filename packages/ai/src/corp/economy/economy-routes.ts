@@ -30,7 +30,7 @@ import {
 } from "./hosted-credit-bank-cycle";
 import { domain } from "../../plans/corp-core-module-support";
 import { createCreditDemand } from "../../plans/credit-demand";
-import { searchFundingRoutes } from "../../plans/funding-route";
+import { searchFundingRoutes, uncoveredFundingRouteId } from "../../plans/funding-route";
 import type { PlanInstance } from "../../plans/plan-kernel-types";
 import type {
   PlanMaterialization,
@@ -476,7 +476,7 @@ export function assessCorpEconomyFundingRoute(
     };
   if (!Number.isFinite(currentCredits) || !Number.isFinite(fullTargetCredits)) {
     return {
-      routeId: `${signal.needId}:uncovered`,
+      routeId: uncoveredFundingRouteId(signal.needId),
       status: "uncovered",
       reliability: "contingent",
       evidence: [signal.evidenceCode, "corp_funding_target_invalid"],

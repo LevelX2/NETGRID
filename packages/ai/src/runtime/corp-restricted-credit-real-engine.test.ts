@@ -1,3 +1,7 @@
+import { corpContext } from "./plan-first/corp";
+import { domain } from "../plans/corp-core-module-support";
+import { economyModule } from "../corp/economy/economy-plan-module";
+import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import {
@@ -309,6 +313,71 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     expect(
       nextChoice.decisionDebug?.planFirstDecision?.selectedStep?.needId ?? "",
     ).not.toContain("defense-reserve:");
+  });
+
+  it.each([0, 1])("keeps the original defense reserve bound after preparation with debt %i", (debt) => {
+    const before = preparedOriginalTerminalReserve(3, 2);
+    if (debt)
+      before.actionEconomy = {
+        ...before.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    // Controlled native preparation. The subsequent decision is free.
+    const state = apply(before, getLegalActions(before, "corp").find(
+      (a) => a.type === "advance_card" && a.source === contractId(before),
+    )!);
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const context = corpContext(input, buildActionSemanticCandidates(input), undefined, undefined);
+    const signal = domain(context).economyNeeds.find(
+      (s) => s.kind === "parent_funding" && s.incrementalDefenseReserve?.serverId === "rd",
+    );
+    if (signal?.kind !== "parent_funding") throw Error("Missing R&D reserve");
+    const basic = input.legalActions.find((a) => a.type === "gain_credit")!;
+    expect(signal.actionIds).toEqual(debt ? [] : [basic.actionId]);
+    expect(signal.fundingRouteAssessment).toMatchObject({
+      status: debt ? "uncovered" : "covered_guaranteed",
+      fundingProgress: { targetCredits: 3, projectedCredits: 3 - debt },
+    });
+    const owner = economyModule();
+    const proposal = () => owner.discover(context).find((p) => p.dedupeKey === signal.needId);
+    expect(proposal()).toMatchObject({
+      initialViability: debt ? "blocked" : "ready",
+      parentNeedId: signal.parentNeedId,
+    });
+    const decision = chooseCorpAction(input);
+    const { action, executor } = expectCurrentPlanBinding(input, decision,
+      debt ? { root: expect.any(String) } : { root: "corp.defend_servers", executor: "corp.economy" },
+    );
+    const fundingId = planInstanceIdForProposal({ moduleId: "corp.economy", dedupeKey: signal.needId });
+    if (debt) expect(executor.instanceId).not.toBe(fundingId);
+    else {
+      expect(executor.instanceId).toBe(fundingId);
+      expect(action.actionId).toBe(basic.actionId);
+    }
+    assertReplay(before, apply(state, action));
+    if (!debt) return;
+    const original = signal.fundingRouteAssessment!;
+    signal.fundingRouteAssessment = { ...original, status: "search_incomplete" };
+    expect(proposal()?.initialViability).toBe("blocked");
+    for (const change of [
+      { headActionId: basic.actionId },
+      { routeId: "other-defense:uncovered" },
+      { reliability: "guaranteed" as const },
+      { fundingProgress: { targetCredits: 3, projectedCredits: 3 } },
+      { status: "covered_guaranteed" as const },
+      { fundingProgress: { targetCredits: 4, projectedCredits: 2 } },
+    ]) {
+      signal.fundingRouteAssessment = { ...original, ...change };
+      expect(proposal).toThrow(/missing_plan_module_coverage/);
+    }
+    delete signal.fundingRouteAssessment;
+    expect(proposal).toThrow(/missing_plan_module_coverage/);
+    signal.fundingRouteAssessment = original;
+    signal.parentPlanModuleId = "corp.punish_campaign";
+    expect(proposal).toThrow(/missing_plan_module_coverage/);
+    signal.parentPlanModuleId = "corp.defend_servers";
+    signal.parentNeedId = "foreign";
+    expect(proposal).toThrow(/missing_plan_module_coverage/);
   });
 
   it("requires a finite useful capacity delta, exact source, and enough remaining clicks", () => {
