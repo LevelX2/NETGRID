@@ -177,10 +177,12 @@ Pflicht. Der aktive Updater bezieht die Referenz aus dem geschützten
 normalen Rollback. Ein Archiv darf seine eigene Prüfsumme nicht als
 Wiederherstellungsfreigabe liefern. Das vorherige Setup liegt zusätzlich
 prüfsummengebunden im Snapshot, unabhängig vom inzwischen ersetzten Cache.
-Der explizite Reparatureinstieg ist komponentenweise implementiert; seine
-native erhöhte Abnahme bleibt offen. Direkte MSI-Versionswechsel verwenden
-inzwischen ebenfalls Snapshot, gebundene Prüfung und Datenrestore; die
-vollständige native Transaktion ist noch nicht abgenommen.
+Im [Bildpilot 9c](netgrid-asset-migration.md#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+wurden der erhöhte Reparatureinstieg und die direkte MSI-Rücknahme getrennt
+unter Windows 11 geprüft. Beim Wechsel von 1.0.12954 auf 1.0.13079 betraf
+die Störung einmal die Startprüfung innerhalb der MSI-Transaktion und
+einmal den Start nach erfolgreichem MSI-Commit. Im zweiten Fall blieb
+der ursprüngliche Updater gestoppt und hielt die Sperre.
 Archive nicht manuell in eine laufende Runtime
 kopieren; insbesondere darf dabei kein Credentialstore überschrieben werden.
 
@@ -223,8 +225,25 @@ verbleibende Produktprozesse oder ein unvollständiges/verändertes Archiv
 verhindern die Reparatur. Registry-Sperren nicht manuell löschen. Der erhöhte
 Helfer stellt die gebundene Vorversion und Daten wieder her und prüft sie vor
 der Freigabe. Erst nach der Erfolgsmeldung NETGRID über die normale Verknüpfung
-starten; der Helfer startet keine Administrator-Runtime. Diese native
-Gesamtstrecke ist noch nicht als Release-Nachweis abgenommen.
+starten. Der Helfer startet keine Administrator-Runtime.
+
+Am 26.12.2026 bestätigte die reguläre Reparatur im Gast nach Zustimmung
+auf dem sicheren Desktop die Vorversion 1.0.12954 und ihre Daten mit
+`recovery_health_verified`. Der anschließende Start über den registrierten
+Programmpfad in der normalen Sitzung bestätigte Anmeldung, gespeicherte
+Testpartie, 2.930 Bildhashes und acht Vorschauen. Das gilt für die
+ausdrücklich bestätigte Wiederherstellung. Die [automatische Rückkehr](windows-updates.md#fehlschlag-und-rollback)
+hängt vom Updater des Ausgangsstands ab.
+
+Am 27.12.2026 gelang sie im selben Gast bei erneut blockiertem Webstart
+nach dem MSI-Commit. Nur der Updater in der Vorversion war vor dem
+Versuch durch den privaten Testbau aus `9d79967a3b` ersetzt worden.
+Der Updater stellte Programm und Daten wieder her, bestätigte
+`rollback_verified` und startete den Launcher selbst in der ursprünglichen
+Benutzersitzung. Der installierte Updater entsprach danach wieder dem
+Original aus 1.0.12954. Der [Bildpilot](netgrid-asset-migration.md#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+belegt diesen Rückweg für den Testbau. Für die Abnahme eines neuen
+Paketpaars muss der auslieferbare Ausgangsstand die Korrektur enthalten.
 
 Die Deckbibliothek liegt im Releaseprofil nun unter
 `NETGRID_DATA_ROOT/runtime/decks`; ein expliziter Bibliothekspfad muss innerhalb
