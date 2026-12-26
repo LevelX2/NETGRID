@@ -1,3 +1,4 @@
+import { runnerSaleBindingError } from "../install/runner-sale";
 import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
@@ -74,6 +75,8 @@ export function validateTurnState(errors: string[], state: GameState): void {
         canonicalCapabilityId(sourceDefinitionId, rule.capabilityKey) !== sourceAbilityId)
       errors.push("nontrace_damage_break_restriction_unbound");
   }
+  const saleError = runnerSaleBindingError(state);
+  if (saleError) errors.push(saleError);
   const departureDamage = state.pendingRunnerOwnDepartureDamage;
   if (departureDamage && (
     state.winner || departureDamage.length === 0 ||

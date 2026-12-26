@@ -1,3 +1,4 @@
+import { orderBatchDepartureDamage } from "../install/runner-departure-journal";
 import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
 import { currentExecution } from "../../mechanics/execution-stack";
 import {
@@ -246,6 +247,8 @@ export function createLifecycleRuntime(
     // hosted-card, memory, or other consequential processing begins.
     // Clear ordered hosts in the simultaneous zone-move stage first. A
     // separately targeted active child is then already removed as collateral.
+    const resources = state.runner.rig.resources.slice();
+    const previousCount = state.pendingRunnerOwnDepartureDamage?.length ?? 0;
     const hostFirst = snapshots
       .slice()
       .sort(
@@ -282,6 +285,7 @@ export function createLifecycleRuntime(
         );
     }
 
+    orderBatchDepartureDamage(state, previousCount, resources);
     for (const snapshot of snapshots) {
       if (snapshot.definition.type === "program" && !orderedHostCollateral.has(snapshot.cardId))
         noteTrashedProgramForReserve(state, snapshot.cardId);

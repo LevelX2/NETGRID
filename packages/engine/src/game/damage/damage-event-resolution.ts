@@ -900,22 +900,27 @@ export function resolveRunnerInstalledTrashImminentEvent(
   // Resolve the complete selection before paying. A protected or replaced
   // card earns nothing. Proceeds cannot fund a leave-play obligation.
   if (sale) {
-    const trashedCount = resolvedTargetIds.filter((id) =>
-      state.runner.heap.includes(id),
-    ).length;
+    const trashedCardIds = resolvedTargetIds.filter((id) => state.runner.heap.includes(id));
+    const trashedCount = trashedCardIds.length;
     const returnedCount = resolvedTargetIds.filter((id) =>
       state.runner.grip.includes(id),
     ).length;
-    const gainedCredits = state.winner
+    const proceeds = state.winner
       ? 0
       : trashedCount * numberPayload(event, "gainPerTrashed");
+    const defer = proceeds > 0 && !!state.pendingRunnerOwnDepartureDamage?.length;
+    if (defer) state.pendingRunnerSale = {
+      sourceCardId: stringPayload(event, "saleSourceCardId"),
+      trashedCardIds,
+    };
+    const gainedCredits = defer ? 0 : proceeds;
     if (gainedCredits) credits(state, "runner", gainedCredits);
     legalAction.payload = {
       ...legalAction.payload,
       hiddenZoneBarrier: true,
       hiddenZoneAction: stringPayload(event, "hiddenZoneAction"),
       trashedCount,
-      gainedCredits,
+      ...(defer ? {} : { gainedCredits }),
       runnerCreditsAfter: state.runner.credits,
     };
     return { originalCount: targetIds.length, preventedCount: prevented.size, trashedCount, returnedCount };
@@ -1031,7 +1036,7 @@ export function resolveRunnerInstalledTrashImminentEvent(
     ...(stringPayload(event, "resolutionMode") === "ordered_batch"
       ? {
           runnerInstalledMultiTrashTargetCount: targetIds.length,
-          runnerInstalledMultiTrashOrdering: "ordered",
+          runnerInstalledMultiTrashOrdering: effectKind === "trash_runner_resources" ? "unordered" : "ordered",
         }
       : {}),
     ...(effectKind === "installed_hardware_trash_by_counter" ||

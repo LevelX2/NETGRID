@@ -75,6 +75,7 @@ export type HiddenZoneNonSearchChoiceHandlerHost = {
       ids: CardInstanceId[],
       gainPerTrashed: number,
       hiddenZoneAction: string,
+      sourceCardId: CardInstanceId,
     ) => void;
     trashRunnerInstalledCardToHeap: (cardId: CardInstanceId) => void;
   };
@@ -480,6 +481,7 @@ export function startRunnerInstalledTrashForCreditsChoice(
       stateVersion: host.state.stateVersion + 1,
     }),
     prompt: "Installierte Karten trashen",
+    selectionOrdering: "ordered",
     kind: "select_cards",
     options: installed.map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
@@ -524,6 +526,7 @@ export function startCardImplementationTrashOwnInstalledCardsForCreditsChoice(
       stateVersion: host.state.stateVersion + 1,
     }),
     prompt: "Installierte Karten trashen",
+    selectionOrdering: "ordered",
     kind: "select_cards",
     options: installed.map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
@@ -901,6 +904,7 @@ function resolveRunnerInstalledTrashForCreditsChoice(
     selectedIds,
     parameters.gainPerTrashed,
     parameters.hiddenZoneAction,
+    parameters.sourceCardId,
   );
   return { handled: true, stateChanged: true };
 }
@@ -1228,6 +1232,7 @@ function runnerGripTrashChoiceParameters(choice: ChoiceRequest): {
 }
 
 function runnerInstalledTrashChoiceParameters(choice: ChoiceRequest): {
+  sourceCardId: CardInstanceId;
   min: number;
   gainPerTrashed: number;
   hiddenZoneAction: string;
@@ -1247,10 +1252,17 @@ function runnerInstalledTrashChoiceParameters(choice: ChoiceRequest): {
     return {
       min,
       gainPerTrashed,
+      sourceCardId: bindings.sourceCardId,
       hiddenZoneAction: "p3_47_runner_installed_trash_for_credits",
     };
   }
+  const source = readCompleteChoiceBindings(
+    choice.source, "v1922.runner_installed_trash_gain_credits",
+  );
+  if (source?.stateVersion !== choice.stateVersion)
+    throw new Error(INVALID_RUNNER_INSTALLED_TRASH_CHOICE_SOURCE);
   return {
+    sourceCardId: source.sourceCardId,
     min: 0,
     gainPerTrashed: 3,
     hiddenZoneAction: "v1922_runner_installed_trash_gain_credits",

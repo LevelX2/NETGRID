@@ -1056,12 +1056,15 @@ it("LION-21 reopens both Mateo departures before the first damage draw", async (
     [ids[1], 0],
   ]);
   expect(held.runner.heap).toEqual(expect.arrayContaining(ids));
-  expect(held.runner.credits).toBe(s.runner.credits + 6);
+  expect(held.runner.credits).toBe(s.runner.credits);
+  expect(held.pendingRunnerSale?.trashedCardIds).toEqual(ids);
   await game.play("runner", { type: "resolve_choice" }, "draw");
   const end = await game.reopen();
   expect(end.runner.grip).toHaveLength(0);
   expect(end.winner).toBeNull();
   expect(end.pendingRunnerOwnDepartureDamage).toBeUndefined();
+  expect(end.runner.credits).toBe(s.runner.credits + 6);
+  expect(end.pendingRunnerSale).toBeUndefined();
   expect(end.runner.coreDamage).toBe(2);
   expect(
     end.eventLog

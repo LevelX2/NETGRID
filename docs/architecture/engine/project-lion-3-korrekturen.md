@@ -1,6 +1,6 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Bis LION-23 abgenommen**
+**Planfassung 1 · Bis LION-24 abgenommen**
 
 ## Auftrag und Reihenfolge
 
@@ -15,7 +15,7 @@ Stapeltiefe, keine neue KI-Strategie, keine Datenmigration oder neue Karte.
 | Paket | Ziel | Voraussetzung | Aufwand geschätzt | Stand |
 | --- | --- | --- | --- | --- |
 | [LION-23](#lion-23) | Fällige Niederlage und Rückzahlung bei 312 und 380 | Sofort eigenständig prüfbar | Klein bis mittel | Abgenommen |
-| [LION-24](#lion-24) | Reihenfolge, Erlös und Schadensbelege bei Abgängen | Verkauf aus 23 als Kontrollfall | Mittel | Geplant |
+| [LION-24](#lion-24) | Reihenfolge, Erlös und Schadensbelege bei Abgängen | Verkauf aus 23 als Kontrollfall | Mittel | Abgenommen |
 | [LION-25](#lion-25) | Ladewege und tatsächlichen Fortschritt der Abgangsfolge absichern | Reihenfolge aus 24 | Mittel, abhängig vom verfügbaren Nachweis | Geplant |
 | [LION-26](#lion-26) | Falsche Zug- und Phasenrückkehr verhindern | Prüfmethode aus 25, fachlich unabhängig von 24 | Klein bis mittel | Geplant |
 | [LION-27](#lion-27) | Erträge am Run-Ende an Quelle und Betrag binden | Prüfmethode aus 25, fachlich unabhängig von 26 | Mittel | Geplant |
@@ -103,6 +103,28 @@ endet tödlich. Eine geschützte Ressource löst keinen Abgang aus.
 Bei derselben fachlichen Entscheidung identische Folgen und
 Zufallsziehungen prüfen. Unterschiedliche vollständige Eingaben dürfen
 unterschiedliche Replay-Hashes haben.
+
+### Regelentscheidungen vor der Umsetzung
+
+- Errata 181–188, 197–208, 568 ff. und 1115–1122 geben dem Verursacher
+  Zielwahl und Ablagereihenfolge. Schutz geht vor. Die Korp ordnet bei 498
+  die Ablage, der Runner bei 312. Alle Abgänge erfolgen vor den Folgen.
+- Nach 164–176 ordnet der Runner seine gleichzeitig ausgelösten Effekte.
+  Die einzigen eigenen Schadensfolgen sind hier identische Kopien von
+  1064. Jede verlangt zwingend Hirn vor Fleisch, ohne instanzbezogene
+  Kosten, Optionen oder variable Werte. Die Wahl zwischen Kopien hat
+  damit keinen Spielinhalt. Für diese ausdrücklich als gleichwertig
+  deklarierten Kopien bindet die Engine die Zufallsquellen in der
+  bisherigen Reihenfolge im Rig. Die Ablage darf keinen anderen Verlust
+  wählen. Bei unterschiedlichen Folgen wäre eine Runnerwahl erforderlich.
+- 312 nennt zuerst Trash, dann Erlös. Nach 186–188 und 204–208 umfasst der
+  erste Schritt die unmittelbaren Folgen des Abgangs einschließlich
+  der Ziehung mit Steuer durch 525. Lokale Auslegung der allgemeinen
+  Timingregeln, keine ausdrückliche Einzelentscheidung zu Mateo.
+  Bis zum Abschluss ist nur vorhandenes Guthaben einsetzbar.
+- Die Aktionssumme umfasst die abgeschlossenen Schadenspakete dieser
+  Antwort. Ein gemeinsamer Typ ist nur bei Gleichheit zulässig. Die
+  Chronik zeigt den einzelnen öffentlichen Effekt je Paket.
 
 ## LION-25
 
@@ -224,6 +246,27 @@ und D2 sowie zwei Webfälle bestanden. Dazu gehören die Spielerangebote
 bei Kreditverkauf, beide Verkaufsreihenfolgen, Hardware-Ersatz, beide
 Schutzarten und die gerenderte Zahlung bzw. Niederlage in drei Sprachen
 aus beiden Sichten. Zehn Dateien typgeprüft. D1 und D2 blieben hashgleich.
+
+### Abnahme LION-24
+
+Bei 498 bestimmen beide geordneten Eingaben die Ablage. Von Zähler 42
+aus fällt jeweils 600 statt wahlweise 595. Die vier Läufe vergleichen
+Zufallsprotokoll, verlorene Karten, Pakete, Sieger und Replay. Schutz
+durch Time to Collect lässt nur eine Quelle abgehen. D1 und D2 enden
+bei `64feb58c` und `fea932c6`. D2 meldet 3/3 ohne gemeinsamen Typ.
+Bei 525 kann der Runner nur mit eigenem Guthaben bezahlen.
+
+Die unabhängige Review beanstandete eine ungebundene Erlöshöhe und die
+Überschreibung eines gleichzeitigen Gewinns. Beide Korrekturen sind
+nachgeprüft. 402 mit 290 belegt getrennt zehn Credits Ersatz und drei
+Verkaufserlös. Die erweiterte Auswahl fand zudem zwei Testfälle mit einem
+unpassenden Verkaufs-Dummy aus 23. Sie prüfen jetzt die vollständige
+Übergabe, die nativen Tests Bewegung und Kontostand.
+
+Bestanden sind 16 Verkaufsfälle, der Detektei-Fall, 22 KI-Bindungsfälle,
+vier neue Verkaufsproben, Wiederöffnung D2, sieben Chronikfälle und
+Typprüfung von 26 Dateien. Neun Messreihen und alle vier Detektei-Läufe
+stimmen mit dem Replay überein. LION-25 prüft auch entfernte Restaufträge.
 
 ## Startprompt für einen neuen Chat
 

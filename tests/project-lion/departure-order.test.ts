@@ -1,0 +1,129 @@
+import { expect, it } from "vitest";
+import { departure } from "./departure-fixture";
+import { sellCards } from "./loan-fixture";
+import {
+  apply,
+  applyChoice,
+  putCorpRootInRemote,
+  scoreCorpAgendaForTest,
+} from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "../../packages/engine/src/index";
+
+it.each([0, 1])(
+  "holds proceeds across Pharmacy and tax with %i credit",
+  (pool) => {
+    const { s, ids, event } = departure(2, 3);
+    Object.assign(s.cardInstances[putCorpRootInRemote(s, 525)]!, {
+      faceup: true,
+      rezzed: true,
+    });
+    s.runner.credits = pool;
+    const open = apply(
+      s,
+      "runner",
+      (a) => a.type === "play_event" && a.source === event,
+    );
+    expect(open.pendingChoice?.selectionOrdering).toBe("ordered");
+    for (const order of [ids, ids.slice().reverse()]) {
+      const pause = sellCards(open, order);
+      expect(pause.runner.credits).toBe(pool);
+      expect(pause.pendingRunnerSale).toEqual({
+        sourceCardId: event,
+        trashedCardIds: order,
+      });
+      const lethal = applyChoice(pause, "runner", "decline");
+      expect(lethal.winner).toBe("corp");
+      expect(lethal.runner.credits).toBe(pool);
+      expect(lethal.pendingRunnerSale).toBeUndefined();
+      const tax = applyChoice(pause, "runner", "draw");
+      expect(tax.runner.credits).toBe(pool);
+      expect(tax.pendingChoice?.options.map((o) => o.id).sort()).toEqual(
+        pool ? ["pay_credit", "take_tag"] : ["take_tag"],
+      );
+      const end = applyChoice(tax, "runner", pool ? "pay_credit" : "take_tag");
+      expect(end.runner.credits).toBe(6);
+      expect(end.runner.tags).toBe(1 - pool);
+      expect(end.winner).toBeNull();
+      expect(end.pendingRunnerSale).toBeUndefined();
+      expect(end.runner.grip).toHaveLength(0);
+      expect(end.runner.coreDamage).toBe(2);
+      expect(validateGameState(end).errors).toEqual([]);
+      const p = end.eventLog.at(-1)!.publicPayload;
+      expect(p).toMatchObject({
+        damageAmount: 3,
+        cardsTrashed: 3,
+      });
+      expect(p.resolvedEffects?.at(-1)).toMatchObject({
+        sourceDefinitionId: 312,
+        reason: "runner_installation_sale",
+        kind: "gain_credits",
+        amount: 6,
+      });
+      expect(p.damageType).toBeUndefined();
+      expect(
+        replayEvents(s, end.eventLog.slice(s.eventLog.length))
+          .actualFinalStateHash,
+      ).toBe(hashState(end));
+    }
+  },
+);
+
+it("separates the last packet replacement gain from sale proceeds", () => {
+  const { s, event, ids } = departure(1, 2);
+  for (const id of s.runner.grip)
+    if (id !== event) s.cardInstances[id]!.definitionId = 290;
+  s.cardInstances[s.corp.hq[0]!]!.definitionId = 402;
+  scoreCorpAgendaForTest(s, 402);
+  const open = apply(
+    s,
+    "runner",
+    (a) => a.type === "play_event" && a.source === event,
+  );
+  const pause = sellCards(open, ids);
+  const replacement = applyChoice(pause, "runner", "decline");
+  expect(replacement.pendingRunnerOwnDepartureDamage).toBeUndefined();
+  expect(replacement.pendingRunnerSale?.sourceCardId).toBe(event);
+  expect(replacement.runner.credits).toBe(s.runner.credits);
+  const option = replacement.pendingChoice!.options.find(
+    (o) => o.id !== "pass",
+  )!;
+  const end = applyChoice(replacement, "runner", option.id);
+  expect(end.runner.credits).toBe(s.runner.credits + 13);
+  expect(end.pendingRunnerSale).toBeUndefined();
+  const p = end.eventLog.at(-1)!.publicPayload;
+  expect(p.gainedCredits).toBe(10);
+  expect(p.resolvedEffects?.at(-1)).toMatchObject({
+    reason: "runner_installation_sale",
+    sourceDefinitionId: 312,
+    amount: 3,
+  });
+  expect(
+    replayEvents(s, end.eventLog.slice(s.eventLog.length)).actualFinalStateHash,
+  ).toBe(hashState(end));
+});
+
+it("rejects a foreign or truncated sale before the pharmacy draw", () => {
+  const { s, event, ids } = departure(2, 3);
+  const open = apply(
+    s,
+    "runner",
+    (a) => a.type === "play_event" && a.source === event,
+  );
+  for (const mode of ["source", "targets"]) {
+    const held = sellCards(open, ids);
+    if (mode === "source") held.pendingRunnerSale!.sourceCardId = ids[1]!;
+    else held.pendingRunnerSale!.trashedCardIds.pop();
+    const before = structuredClone(held);
+    expect(validateGameState(held).errors).toContain(
+      "runner_sale_binding_invalid",
+    );
+    expect(() => applyChoice(held, "runner", "draw")).toThrow(
+      "runner_sale_binding_invalid",
+    );
+    expect(held).toEqual(before);
+  }
+});

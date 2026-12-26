@@ -111,7 +111,8 @@ export function applyPublicDamageContext(
   const packets = legalAction.resolvedEffects?.filter(
     (e) =>
       e.reason === "runner_counter_run_start_damage" ||
-      e.reason === "first_runner_tag_damage",
+      e.reason === "first_runner_tag_damage" ||
+      e.reason === "runner_own_departure_damage",
   );
   if (!packets?.length) return;
   const first = packets[0]!;

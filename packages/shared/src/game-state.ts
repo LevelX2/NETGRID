@@ -374,6 +374,11 @@ export type GameState = {
     sourceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
   }>;
+  /** Proceeds held until the last departure and its reactions finish. */
+  pendingRunnerSale?: {
+    sourceCardId: CardInstanceId;
+    trashedCardIds: CardInstanceId[];
+  };
   pendingRunnerOwnDepartureDamage?: Array<{
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;

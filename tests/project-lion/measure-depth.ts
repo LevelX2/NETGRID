@@ -326,7 +326,7 @@ for (const n of [1, 2]) {
       ),
     );
   const pause = d.step("sell", (s) => select(s, ids));
-  assert.equal(pause.runner.credits, s.runner.credits + 3 * n);
+  assert.equal(pause.runner.credits, s.runner.credits);
   assert(ids.every((id) => pause.runner.heap.includes(id)));
   assert.deepEqual(
     pause.pendingRunnerOwnDepartureDamage!.map((r) => [
@@ -338,13 +338,14 @@ for (const n of [1, 2]) {
   const rev = select(open, [...ids].reverse());
   assert.deepEqual(
     rev.pendingRunnerOwnDepartureDamage!.map((r) => r.sourceCardId),
-    [...ids].reverse(),
+    ids,
   );
   d.step("draw");
   const end = d.finish();
   assert.equal(end.winner, null);
   assert.equal(end.runner.grip.length, 0);
   assert.equal(end.runner.coreDamage, n);
+  assert.equal(end.runner.credits, s.runner.credits + 3 * n);
   const last = end.eventLog.at(-1)!.publicPayload;
   const packets = end.eventLog
     .slice(s.eventLog.length)
@@ -521,7 +522,7 @@ for (const n of [1, 2]) {
 }
 
 // Corporate Detective Agency moves both resources before resolving either
-// departure. Compare both permutations of the same unordered selection.
+// departure. Compare both heap orders with the same simultaneous consequences.
 {
   const { demo_runner_001: runner, demo_corp_001: corp } = DEMO_DECKS;
   let state = toRunnerTurn(
@@ -566,7 +567,30 @@ for (const n of [1, 2]) {
     "corp",
     (a) => a.type === "play_operation" && a.source === op,
   );
-  assert.equal(selection.pendingChoice?.selectionOrdering, "unordered");
+  assert.equal(selection.pendingChoice?.selectionOrdering, "ordered");
+  // Time to Collect protects exactly one of the two targets before either leaves.
+  const protectedBase = structuredClone(base);
+  const shield = "lion-shield" as CardInstanceId;
+  protectedBase.runner.rig.resources.push(shield);
+  protectedBase.cardInstances[shield] = {
+    instanceId: shield, definitionId: 211, owner: "runner", controller: "runner",
+    zone: { side: "runner", zone: "rig" }, faceup: false, rezzed: false,
+    advancementCounters: 0, strengthModifier: 0,
+  };
+  const offered = apply(protectedBase, "corp", a => a.type === "play_operation" && a.source === op);
+  const window = applyChoices(offered, "corp", ids.map(id =>
+    offered.pendingChoice!.options.find(o => o.value === id)!.id));
+  const protect = answer(window, window.eventModificationWindow!.candidates[0]!.candidateId);
+  const single = answer(protect, ids[1]!);
+  assert(single.runner.rig.resources.includes(ids[1]!));
+  assert(single.runner.heap.includes(ids[0]!));
+  assert.deepEqual(single.pendingRunnerOwnDepartureDamage?.map(r => r.sourceCardId), [ids[0]]);
+  const survived = answer(single, "decline");
+  assert.equal(survived.runner.coreDamage, 1);
+  assert.equal(survived.runner.grip.length, 1);
+  assert.deepEqual(validateGameState(survived).errors, []);
+  assert.equal(replayEvents(protectedBase, survived.eventLog.slice(base.eventLog.length)).actualFinalStateHash, hashState(survived));
+  const results = new Map<string, unknown>();
   for (const pair of [ids, ids.slice().reverse()]) {
     const pause = applyChoices(
       selection,
@@ -577,7 +601,8 @@ for (const n of [1, 2]) {
       ),
     );
     assert.deepEqual(validateGameState(pause).errors, []);
-    assert(ids.every((id) => pause.runner.heap.includes(id)));
+    assert.deepEqual(pause.runner.heap.filter(id => ids.includes(id)), pair);
+    assert.equal(pause.eventLog.at(-1)!.publicPayload.runnerInstalledMultiTrashOrdering, "ordered");
     const hit = pause.runner.heap.find(
       (id) => !base.runner.heap.includes(id) && !ids.includes(id),
     )!;
@@ -595,8 +620,8 @@ for (const n of [1, 2]) {
       [1, 0],
     );
     assert.deepEqual(
-      new Set(queue.map((row) => row.sourceCardId)),
-      new Set(ids),
+      queue.map((row) => row.sourceCardId),
+      ids,
     );
     assert.equal(pause.executionStack?.length ?? 0, 0);
     for (const option of ["draw", "decline"]) {
@@ -622,6 +647,13 @@ for (const n of [1, 2]) {
       );
       assert(replay.ok);
       assert.equal(replay.actualFinalStateHash, hashState(end));
+      const result = {
+        random: end.randomDrawRecords,
+        lost: end.runner.heap.filter(id => !ids.includes(id)),
+        packets,
+      };
+      if (results.has(option)) assert.deepEqual(result, results.get(option));
+      results.set(option, result);
       console.log(
         "batch",
         base.stateVersion,

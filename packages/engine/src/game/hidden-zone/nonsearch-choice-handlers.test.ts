@@ -12,7 +12,7 @@ import type {
   ServerId,
 } from "@netgrid/shared";
 import type { CardCorpUtilityImplementation } from "../../ability-engine/definition-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   handleHiddenZoneNonSearchChoice,
   startCorpArchivesToHqChoice,
@@ -206,9 +206,7 @@ function makeHost(
         state.corp.hq = state.corp.hq.filter((id) => id !== cardId);
         state.corp.archives = state.corp.archives.filter((id) => id !== cardId);
       },
-      sellInstallations: () => {
-        throw Error("Unexpected sale in invalid-choice fixture");
-      },
+      sellInstallations: vi.fn(),
       trashRunnerInstalledCardToHeap: (cardId) => {
         state.runner.rig.resources = state.runner.rig.resources.filter(
           (id) => id !== cardId,
@@ -501,14 +499,10 @@ describe("hidden-zone nonsearch choice handlers", () => {
     const result = handleHiddenZoneNonSearchChoice(host);
 
     expect(result.handled).toBe(true);
-    expect(host.state.runner.rig.resources).toEqual([]);
-    expect(host.state.runner.heap).toEqual([installed]);
-    expect(host.state.runner.credits).toBe(9);
-    expect(host.legalAction.payload).toMatchObject({
-      hiddenZoneAction: "v1922_runner_installed_trash_gain_credits",
-      trashedCount: 1,
-      gainedCredits: 3,
-    });
+    expect(host.state.pendingChoice).toBeUndefined();
+    expect(host.zones.sellInstallations).toHaveBeenCalledExactlyOnceWith(
+      [installed], 3, "v1922_runner_installed_trash_gain_credits", sourceId,
+    );
   });
 
   it("starts and resolves strict P3.47 Runner trash-for-credit choices", () => {
@@ -546,10 +540,11 @@ describe("hidden-zone nonsearch choice handlers", () => {
     installedHost.playerAction = playerAction([`card_${installed}`]);
     expect(handleHiddenZoneNonSearchChoice(installedHost)).toMatchObject({
       handled: true,
-      gainedCredits: 3,
+      stateChanged: true,
     });
-    expect(installedHost.state.runner.rig.resources).toEqual([]);
-    expect(installedHost.state.runner.heap).toEqual([installed]);
+    expect(installedHost.zones.sellInstallations).toHaveBeenCalledExactlyOnceWith(
+      [installed], 3, "p3_47_runner_installed_trash_for_credits", sourceId,
+    );
   });
 
   it.each([
@@ -665,6 +660,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
       "runtime_invalid_runner_installed_trash_choice_source",
     );
     expect(host.state.pendingChoice).toBe(choice);
+    expect(host.zones.sellInstallations).not.toHaveBeenCalled();
     expect(host.state.runner.rig.resources).toEqual([installed]);
     expect(host.state.runner.heap).toEqual([]);
     expect(host.state.runner.credits).toBe(6);

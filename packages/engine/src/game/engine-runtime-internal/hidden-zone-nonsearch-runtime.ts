@@ -91,11 +91,12 @@ export function createHiddenZoneNonSearchRuntime(
       zones: {
         discardCorpHqCard: (cardId) => discardHandCard(state, "corp", cardId),
         removeFromAllZones: (cardId) => deps.removeFromAllZones(state, cardId),
-        sellInstallations: (ids, gainPerTrashed, hiddenZoneAction) => {
+        sellInstallations: (ids, gainPerTrashed, hiddenZoneAction, sourceCardId) => {
           const event = createRunnerInstalledTrashImminentEvent(
             state, ids, "runner_installation_sale", "ordered_batch",
           );
           event.controller = "runner";
+          event.payload.saleSourceCardId = sourceCardId;
           event.payload.gainPerTrashed = gainPerTrashed;
           event.payload.hiddenZoneAction = hiddenZoneAction;
           if (ids.length && openEventModificationWindow(state, event, legalAction))

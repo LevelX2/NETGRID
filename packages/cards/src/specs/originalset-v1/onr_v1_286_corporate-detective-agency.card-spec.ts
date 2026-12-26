@@ -63,7 +63,7 @@ export const cardSpec = {
       kind: "trash_runner_resources_if_tagged",
       min: 0,
       max: 2,
-      selectionOrdering: "unordered",
+      selectionOrdering: "ordered",
       visibility: "public",
     },
   },

@@ -1,3 +1,4 @@
+import { runnerSaleBindingError } from "./install/runner-sale";
 import { damageExecutionBindingError } from "./damage/damage-execution-binding";
 import { concealedReferenceProjection } from "./view/concealed-references";
 import { settleActingSide } from "../mechanics/acting-side";
@@ -354,7 +355,10 @@ function performLegalActionTransition(
   }
   advanceRunnerBadPublicityResponse(next, legalAction);
   checkWinConditions(next, legalAction);
-  if (next.winner) delete next.pendingRunnerOwnDepartureDamage;
+  if (next.winner) {
+    delete next.pendingRunnerOwnDepartureDamage;
+    delete next.pendingRunnerSale;
+  }
   resumeHackCounterDecayAfterRun(next, legalAction);
   advanceCorpRootDepartures(next, legalAction);
   openNextDamageControlReaction(next);
@@ -392,7 +396,10 @@ function performLegalActionTransition(
     if (ended) {
       advanceRunnerBadPublicityResponse(next, legalAction);
       checkWinConditions(next, legalAction);
-      if (next.winner) delete next.pendingRunnerOwnDepartureDamage;
+      if (next.winner) {
+        delete next.pendingRunnerOwnDepartureDamage;
+        delete next.pendingRunnerSale;
+      }
       advanceCorpRootDepartures(next, legalAction);
       openNextDamageControlReaction(next);
     }
@@ -470,6 +477,8 @@ function applyLegalAction(
   );
   if (choiceError) return fail(state, "ERR_INVALID_CHOICE", choiceError);
 
+  const saleError = runnerSaleBindingError(state);
+  if (saleError) return fail(state, "ERR_INVALID_TARGET", saleError);
   playerAction = confirmedPlayerAction(playerAction);
   const previous = withPublicInstallations(state);
   const next = cloneGameStateForAction(previous);
