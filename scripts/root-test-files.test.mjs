@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { needsOwnWorker } from "./lib/root-test-files.mjs";
+import { needsOwnWorker, inspectTest } from "./lib/root-test-files.mjs";
 
 test("a fixture that replaces modules isolates its tests, others share", (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-root-tests-"));
@@ -15,6 +15,30 @@ test("a fixture that replaces modules isolates its tests, others share", (t) => 
     return path.join(directory, name);
   };
   file("spy.ts", 'import { vi } from "vitest"; vi.spyOn(a, "b");');
+  file("environment.ts", "process.env.NETGRID_TEST_MODE = 'changed';");
+  const usesProcess = file("env.test.ts", 'import "./environment";');
+  assert.equal(
+    needsOwnWorker(usesProcess, new Map(), { isolateProcessState: true }),
+    true,
+  );
+  file(
+    "namespace.ts",
+    "import * as ai from '@netgrid/ai'; vi.spyOn(ai, 'chooseAiAction');",
+  );
+  const calls = file("calls.test.ts", 'import "./namespace";');
+  assert.equal(inspectTest(calls, new Map()).source, true);
+  const timers = inspectTest(
+    file("clock.test.ts", "vi.useFakeTimers();"),
+    new Map(),
+  );
+  assert.equal(timers.replaces, true);
+  assert.equal(timers.source, false);
+  const instance = inspectTest(
+    file("instance.test.ts", "vi.spyOn(service, 'apply');"),
+    new Map(),
+  );
+  assert.equal(instance.replaces, true);
+  assert.equal(instance.source, false);
   file("plain.ts", 'import "./cycle"; export const a = 1;');
   file("cycle.ts", 'import "./plain";');
   file("through.ts", 'export * from "./spy";');

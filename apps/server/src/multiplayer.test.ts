@@ -17037,13 +17037,17 @@ function currentMatchFixture(
   return snapshot;
 }
 
+// These snapshots depend only on the checked-in decks and card catalog.
+const matchSnapshotTemplates = new Map<string, DeckSnapshot>();
 function matchSnapshotFixture(snapshotId: string): DeckSnapshot {
+  const template = matchSnapshotTemplates.get(snapshotId);
+  if (template) return structuredClone(template);
   const source = [
     ...snapshotsData.snapshots,
     ...snapshotsData08.snapshots,
   ].find((entry) => entry.deckSnapshotId === snapshotId);
   if (!source) throw Error(`match_fixture_missing:${snapshotId}`);
-  return currentMatchFixture(
+  const snapshot = currentMatchFixture(
     {
       ...source,
       deckId: source.sourceDeckId,
@@ -17052,6 +17056,8 @@ function matchSnapshotFixture(snapshotId: string): DeckSnapshot {
     } as EditableDeck,
     snapshotId,
   );
+  matchSnapshotTemplates.set(snapshotId, snapshot);
+  return structuredClone(snapshot);
 }
 
 async function joinedMatch(

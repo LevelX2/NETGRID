@@ -402,3 +402,49 @@ test("excludes a prior infrastructure-failed baseline even with a complete Vites
   );
   assert.match(report, /Web tests \| 1 \| 0 \| 1 \|/);
 });
+
+test("matches every new shard against a complete unsplit main run and rejects a missing shard", () => {
+  const oldNames = [
+    "Web tests",
+    "Server tests",
+    "Static checks and contracts",
+    "Remaining workspace tests",
+  ];
+  const newNames = [
+    "Typecheck",
+    "Asset checks",
+    "Architecture and contracts",
+    "Static checks and contracts",
+    "Remaining workspace tests",
+    ...["Engine", "Server", "Web"].flatMap((group) => {
+      const count = group === "Engine" ? 3 : 2;
+      return Array.from(
+        { length: count },
+        (_, i) => group + " tests (shard " + (i + 1) + "/" + count + ")",
+      );
+    }),
+  ];
+  const jobs = (id) =>
+    (id === 1 ? oldNames : newNames).map((name) => ({
+      ...failed(id),
+      name,
+      conclusion:
+        name ===
+        (id === 1 ? "Remaining workspace tests" : "Engine tests (shard 2/3)")
+          ? "failure"
+          : "success",
+    }));
+  const logs = (id) =>
+    id === 1
+      ? "packages/engine test: FAIL src/a.test.ts > case\npackages/engine test: Tests 1 failed"
+      : "FAIL |shared| src/a.test.ts > case\nTests 1 failed";
+  assert.match(
+    compareRuns(run(2), [run(1)], jobs, logs),
+    /packages\/engine \| 0 \| 1 \| 0/,
+  );
+  newNames.pop();
+  assert.throws(
+    () => compareRuns(run(2), [run(1)], jobs, logs),
+    /unvollständig/,
+  );
+});

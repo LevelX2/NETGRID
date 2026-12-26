@@ -897,7 +897,7 @@ ersetzt aber keinen nativen Hashvergleich nach Upgrade und Downgrade.
 
 ### Abgrenzung GitHub-Serverupdates
 
-Der NETGRID-Paketworkflow baut die Windows-x64-Installer als Teil eines
+Der NETGRID-Paketworkflow baut nur mit `package_mode=full` die Windows-x64-Installer als Teil eines
 gemeinsam signierten Paketsatzes, ohne einen Server zu aktualisieren. Ein
 separater, geschützter Workflow kann die geprüften Artefakte in einen
 Release-Entwurf übernehmen. Die Veröffentlichung bleibt eine Betreiberfreigabe.

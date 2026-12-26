@@ -21,7 +21,9 @@ Produktänderungen prüfen. Spätere Änderungen auf `main` gehören nicht dazu.
 ## Tag und Entwurf vorbereiten
 
 1. Den gewählten erfolgreichen [CI-Lauf](../../.github/workflows/ci.yml)
-   auf dem geschützten `main` von `LevelX2/NETGRID` prüfen. Laufnummer,
+   auf dem geschützten `main` von `LevelX2/NETGRID` prüfen. Für neue
+   Releasekandidaten [`package_mode=full`](linux-release-output.md#prüfungen-und-updatepakete-manuell-starten)
+   wählen. Reine Linux-Entwicklungspakete sind für Entwürfe ungeeignet. Laufnummer,
    numerische ID aus der Lauf-URL und vollständigen Commit auseinanderhalten.
    Die Version ist `1.0.<Build>`. Die Buildnummer liefert
    `git rev-list --count <Commit>` bei vollständiger Historie.

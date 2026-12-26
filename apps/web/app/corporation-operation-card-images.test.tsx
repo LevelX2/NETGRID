@@ -3,7 +3,7 @@ import { hiddenRunnerResourceSlotId } from "../../../packages/engine/src/game/vi
 import { markupText } from "../test-utils/markup";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
-import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
+import { boundCardImageCheck } from "../test-utils/bound-card-image";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -67,6 +67,7 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
     const personalRoot = await mkdtemp(
       path.join(tmpdir(), "netgrid-operation-images-"),
     );
+    const checkImage = boundCardImageCheck();
     const personalStore = new CardImageStore({ root: personalRoot });
     try {
       for (const entry of entries) {
@@ -144,9 +145,7 @@ describe("English old-set Operations reuse existing artwork and frames", () => {
             );
             const face = language === "en" ? entry.en : entry.existingGermanFace;
             expect(result!.contentHash).toBe(face.sha256);
-            const bytes = readFileSync(result!.absolutePath);
-            expect(sha256(bytes)).toBe(face.sha256);
-            await validateFullCardImage(bytes);
+            await checkImage(result!.absolutePath, face.sha256);
           }
       }
     } finally {
