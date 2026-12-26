@@ -3,8 +3,9 @@
 Stand 26.12.2026 · Schritte 1–8c in `main` · Paketbau für beide Plattformen bestanden
 
 **In Arbeit** ist der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
-mit Build 1.0.13079. Die vollständige Installationsprobe und die separate
-DEB-Prüfung stehen aus. Die Bilddateien bleiben bis Schritt 10 in Git.
+mit Build 1.0.13079. Die Linux-Probe einschließlich Debian-Paket ist
+abgeschlossen. Unter Windows steht die gebundene Launcher-Rückkehr aus.
+Die Bilddateien bleiben bis zur gesonderten Freigabe von Schritt 10 in Git.
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
 Alle 2.930 Bildbindungen wurden
@@ -519,9 +520,11 @@ Commits** legt Indexnamen, Größen, SHA-256 und die getrennten Releases
 `assets-game-v1` und `assets-production-v1` in `LevelX2/NETGRID-Assets` fest.
 Beide beziehen sich auf die Bildbasis `9e36c702f846df0cdb8b4364aad30bc89360915c`.
 
-Zuerst die Verfügbarkeit der fünf CI-Artefakte prüfen und die benötigten
-Dateien mit Prüfsummen lokal außerhalb der Versionierung sichern. Das erste
-Artefakt aus #432 läuft laut GitHub am **09.01.2027 um 01:32 UTC** ab.
+Die fünf Artefakte pro Lauf aus #432 und [#425](https://github.com/LevelX2/NETGRID/actions/runs/51683400452)
+sind mit Prüfsummen außerhalb der Versionierung gesichert. Die
+Entwicklungsmanifeste und das eigene Beta-Manifest von 1.0.13079 sind
+signaturgeprüft. Vor einem erneuten Lauf die Paketidentität mit den
+gesicherten Prüfsummen vergleichen.
 Beim Bezug Lauf, Commit, Kanal, Version, Signatur und Paketdigests über
 den vorgesehenen Vertrauenspfad prüfen. Einen Neubau oder anderen Commit
 als eigenen Kandidaten ausweisen. Keine Ergebnisse verschiedener Builds
@@ -549,16 +552,38 @@ verwendete die synchronisierten OneDrive-Dateien. Der separate Cloud-Neuabruf
 aus Schritt 1 deckt laut Inventarabgleich alle heutigen Bildbindungen ab.
 Die neueren Archivkopien wurden nicht erneut aus der Cloud angefordert.
 
-Der [isolierte Linux-Lauf](https://github.com/LevelX2/NETGRID/actions/runs/51906840630)
-prüfte die Bildauswahl aus #432 und den erneuten Bezug ohne externes Netz.
-Die Installation und Rückkehr auf beiden Plattformen bleiben eigene Gates.
-Die lokalen Pfadlisten und Messwerte liegen unter
-`docs/Berichte/NETGRID-Bildverwaltung-Schritt9-20261226/`. Für die Probe
-von Protokoll 2 auf 3 ist [CI #425](https://github.com/LevelX2/NETGRID/actions/runs/51683400452)
-mit Build 1.0.12954 vorgesehen. Die nginx-Konfiguration beider Tars ist
-bytegleich. Das alte Windows-Skript mit synthetischer Parent-PID reicht
-gemäß [Rollback-Vertrag](windows-updates.md#fehlschlag-und-rollback)
-für die gebundene Übergabe nicht aus.
+Die lokalen Messwerte, Pfadlisten und offenen Punkte stehen in
+`docs/Berichte/NETGRID-Bildverwaltung-Schritt9-20261226/Abnahme-Schritt-9.md`.
+Die Fehler- und Delta-Proben mit separaten Testkopien haben bestanden.
+Das Herauslösen bleibt bis zum vollständigen Nachweis gesperrt.
+
+Für Linux sind die [Neuinstallation](https://github.com/LevelX2/NETGRID/actions/runs/51917554108)
+und der [Wechsel von 12954 auf 13079](https://github.com/LevelX2/NETGRID/actions/runs/51917468293)
+mit separat aktualisierter Steuerung, fehlgeschlagenem Zielstart,
+Rückkehr und anschließendem erfolgreichem Wechsel geprüft. Bei diesen
+Paketen im Arbeitsverzeichnis des Releases relativ mit `node runtime.mjs`
+und der jeweiligen Rolle starten. Ein absoluter Einstieg über den Link
+`current` kann ohne Dienststart Exit 0 melden. Die
+[Korrektur](https://github.com/LevelX2/NETGRID/actions/runs/51918324730) ist
+separat geprüft. Der signierte Kandidat bleibt unverändert.
+Das private DEB mit korrigierter Prüfung des Anzeigenamens bestand auf
+[Debian 12 und Ubuntu 22.04](https://github.com/LevelX2/NETGRID/actions/runs/51916092468)
+sowie [Debian 13 und Ubuntu 24.04](https://github.com/LevelX2/NETGRID/actions/runs/51916768980).
+Alle sechs Gäste starteten ohne externe Netzverbindung erneut und lieferten
+die erwarteten 2.930 Vollbilder mit acht Vorschauen.
+
+In Windows Sandbox gelangen Neuinstallation und direktes MSI-Update mit
+Testpartie sowie der Offline-Neustart. Eine absichtlich gescheiterte
+Startprüfung nach dem Programmaustausch führte zum MSI-Rollback. Nach
+Wiederherstellung des Datensnapshots liefen 12954, Anmeldung und Testpartie
+mit den bisherigen Bildhashes. Der echte Launcher lud die geprüfte
+Beta von GitHub. Bei deaktivierter Benutzerkontensteuerung scheiterte die
+Übergabe vor der Installation an `updater_restart_user_context_invalid`.
+Für die [gebundene Rückkehr](windows-updates.md#fehlschlag-und-rollback)
+eine isolierte Windows-11-x64-VM mit eingeschalteter Benutzerkontensteuerung
+und normal gestartetem Launcher verwenden. Die UAC-Bestätigung übernimmt
+der Nutzer. Weder der Alt-Harness mit synthetischer Parent-PID noch ein
+direkter MSI-Lauf belegt diese Übergabe.
 
 #### Arbeitsfolge und Abnahme
 
@@ -587,8 +612,8 @@ für die gebundene Übergabe nicht aus.
    Prüfsummen festlegen. `scripts/run-windows-installer-sandbox.ps1`
    unterstützt die Vorbereitung mit `-PrepareOnly`. Für `-IncludeRollback`
    gilt die oben beschriebene Einschränkung der Launcher-Übergabe.
-   Gaststart und Installation sind noch nachzuweisen. Neuinstallation
-   des Zielstands, Update mit Testprofil und Testpartie, Offline-Neustart,
+   Neuinstallation des Zielstands, Update mit Testprofil und Testpartie,
+   Offline-Neustart,
    Vollbilder und Vorschauen sowie Rückkehr bei Fehlern prüfen.
 4. **9d – Linux.** Auf diesem Windows-Rechner war WSL nicht eingerichtet.
    Für native Prüfungen einen isolierten Linux-Runner vorsehen. Einen
