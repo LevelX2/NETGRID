@@ -1,4 +1,6 @@
 import { it, expect } from "vitest";
+import { beginCorpObservation } from "../../plans/corp-decision-observation";
+import { explainAgendaExposure } from "../../simulation/corp-agenda-exposure";
 import { withDecisionDerivedCache } from "../../decision-derived-cache";
 import { agendaRiskFixture } from "../score/agenda-risk.native.test-support";
 import {
@@ -141,6 +143,21 @@ it.each([
       );
     }
     expect(trace.pairs.at(-1)!.wait).toEqual(trace.pairs[0]!.wait);
+    const observation = beginCorpObservation(input);
+    expect(explainAgendaExposure(observation)).toBeNull();
+    observation.windowPairs = [...trace.pairs, trace.pairs[0]!];
+    const summary = explainAgendaExposure(observation)!;
+    expect(summary).toMatchObject({
+      actions: installs.length,
+      identifiedPoints: program === 274 ? 2 : 4,
+      rd: false,
+      open: false,
+      terminal: true,
+    });
+    expect(summary.agendas.map((a) => a.source).sort()).toEqual(
+      installs.map((i) => i.action.source).sort(),
+    );
+    expect(new Set(summary.agendas.map((a) => a.title)).size).toBe(1);
   },
 );
 
@@ -247,6 +264,14 @@ it("leaves a previously unobserved wait path missing instead of pricing it again
     });
     expect(watched).toEqual(plain);
   });
+  const observation = beginCorpObservation(input);
+  observation.windowPairs = trace.pairs;
+  expect(explainAgendaExposure(observation)).toMatchObject({
+    actions: 1,
+    open: true,
+    terminal: true,
+    identifiedPoints: 2,
+  });
   expect(trace.pairs[0]).toMatchObject({
     wait: { knowledge: "known", maximum: 2, access: null },
     install: {
@@ -254,5 +279,52 @@ it("leaves a previously unobserved wait path missing instead of pricing it again
       maximum: 2,
       access: { agendas: expect.any(Array) },
     },
+  });
+});
+
+it("leaves unpriced risks open and rejects inconsistent private access evidence", () => {
+  const scene = visibleRoute(701, true);
+  const input = scene.game.input();
+  const observation = beginCorpObservation(input);
+  const { action } = compareRouteBranches(scene).installs[0]!;
+  compareCorpAgendaInstallWindow(input, action, 0, "score", {
+    notes: new WeakMap(),
+    pairs: observation.windowPairs,
+    project: action.source!,
+  });
+  const pair = observation.windowPairs[0]!;
+  if (pair.wait.knowledge !== "known" || pair.install.knowledge !== "known")
+    throw Error("missing comparison");
+  const receipt = pair.wait.access!;
+  const witness = receipt.maximum!.steps[0]!;
+  witness.maximumGain++;
+  expect(() => explainAgendaExposure(observation)).toThrow(
+    "agenda_access_path",
+  );
+  witness.maximumGain--;
+  const copy = receipt.agendas[0]!;
+  receipt.agendas.push(copy);
+  expect(() => explainAgendaExposure(observation)).toThrow(
+    "agenda_access_copy",
+  );
+  receipt.agendas.pop();
+  copy.points = 3;
+  expect(() => explainAgendaExposure(observation)).toThrow(
+    "agenda_access_copy",
+  );
+  const unknown = {
+    knowledge: "unknown" as const,
+    version: pair.wait.version,
+    reason: "missing_central_access_stock",
+    obstacle: null,
+  };
+  observation.windowPairs = [{ ...pair, wait: unknown, install: unknown }];
+  expect(explainAgendaExposure(observation)).toEqual({
+    actions: 1,
+    open: true,
+    terminal: null,
+    rd: false,
+    identifiedPoints: null,
+    agendas: [],
   });
 });

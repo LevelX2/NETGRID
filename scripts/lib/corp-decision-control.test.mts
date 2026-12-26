@@ -16,6 +16,7 @@ import {
   developmentStart,
   iceOpening,
 } from "../../packages/ai/src/simulation/corp-competition.test-support";
+import { standardSnapshot } from "../../packages/ai/src/simulation/rd-express.test-support";
 import { applyAction } from "../../packages/engine/src/index";
 import { putCorpRootInRemote } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -35,7 +36,10 @@ import {
   compareDecisionControls,
 } from "./corp-decision-control.mts";
 
-import { renderCorpDecisions } from "./corp-decision-markdown.mjs";
+import {
+  renderCorpDecisions,
+  describeAgendaAccess,
+} from "./corp-decision-markdown.mjs";
 
 const dev = {
   ...developmentStart(),
@@ -44,7 +48,7 @@ const dev = {
 };
 function sample(
   mode: "reference" | "maestro",
-  start: typeof dev | ReturnType<typeof iceOpening>,
+  start: Omit<typeof dev, "seed"> & { seed: string },
 ) {
   function run(details: boolean) {
     const commands: ReturnType<typeof recordCommand>[] = [];
@@ -129,6 +133,69 @@ test("reference control binds costs and the following command as well as plan, e
     () => compareDecisionControls(base, different),
     /command_drift:0/,
   );
+});
+
+test("the report distinguishes a redirected run from two separate runs", () => {
+  const hq = {
+    entry: "hq",
+    target: "hq",
+    depth: 1,
+    maximumGain: 2,
+    exposureGain: 1,
+  };
+  const redirected = { ...hq, entry: "archives", maximumGain: 3 };
+  const archives = {
+    ...redirected,
+    target: "archives",
+    depth: null,
+    maximumGain: 1,
+    exposureGain: 1,
+  };
+  const access = {
+    maximum: { preparationClicks: 0, steps: [redirected] },
+    exposure: { preparationClicks: 0, steps: [archives, hq] },
+    agendas: [],
+    rd: false,
+  };
+  assert.equal(
+    describeAgendaAccess(access),
+    "Weg zum Maximum Archiv → HQ (Tiefe 1) · Weg zur Exposition Archiv, dann HQ (Tiefe 1)",
+  );
+  assert.equal(
+    describeAgendaAccess({
+      ...access,
+      exposure: structuredClone(access.maximum),
+    }),
+    "Weg Archiv → HQ (Tiefe 1)",
+  );
+  assert.equal(describeAgendaAccess(null), "Weg nicht aufgezeichnet");
+});
+
+test("the private report counts a decision once across two agenda offers and a partially open wait", () => {
+  const seed = "meister-observation-fast-20261226-01";
+  const { markdown } = sample("reference", {
+    ...dev,
+    seed,
+    simulationRngSeed: seed + "-rng",
+    matchId: "meister-dev-A0-2",
+    maxActions: 6,
+    deckSnapshots: {
+      corp: standardSnapshot("standard_corp_universal_fast_advance"),
+      runner: standardSnapshot("standard_runner_bit_denial_lock"),
+    },
+  });
+  assert.match(
+    markdown,
+    /Entscheidungen mit Vergleich 3 · Runner-Sieg in mindestens einer Lage möglich 3 · unvollständige Angaben 1 · F&E erreichbar 3/,
+  );
+  assert.equal(
+    markdown.match(/Geprüfte Einbaubefehle 2 · Identifizierte Punkte/g)?.length,
+    3,
+  );
+  assert.match(markdown, /Angaben unvollständig/);
+  assert.match(markdown, /F&E ohne Kartenidentität/);
+  assert.match(markdown, /Weg .*Tiefe 1/);
+  assert.match(markdown, /\| Offen \(1\) \| Max\. \d+ · Exposition/);
 });
 
 test("Maestro control binds actual ICE and plan continuations", () => {

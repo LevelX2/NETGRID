@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
 import type { HandReview } from "./corp-hand-review.mts";
 import type { DevelopmentReview } from "./corp-development-review.mts";
@@ -198,6 +199,7 @@ const labels: Record<string, string> = {
     "Zufällige Stärke oder Deaktivierung mit automatischem Passieren",
   rd: "F&E",
   hq: "HQ",
+  archives: "Archiv",
   corp_additional_central_ice_deferred_without_exact_route:
     "Kein konkreter Auftrag für zusätzliches Zentral-ICE",
   corp_additional_remote_ice_deferred_without_exact_route:
@@ -815,9 +817,51 @@ function iceReview(quote: NonNullable<W["observation"]["requestedIce"]>) {
   ].join(" · ");
 }
 
+type Access = NonNullable<
+  Extract<
+    W["observation"]["windowPairs"][number]["wait"],
+    { knowledge: "known" }
+  >["access"]
+>;
+
+export function describeAgendaAccess(access: Access | null) {
+  if (!access) return "Weg nicht aufgezeichnet";
+  const path = (line: Access["maximum"]) => {
+    if (!line) return null;
+    const steps = line.steps.map(
+      ({ entry, target, depth }) =>
+        (entry === target
+          ? label(target)
+          : label(entry) + " → " + label(target)) +
+        (depth === null ? "" : " (Tiefe " + depth + ")"),
+    );
+    if (line.preparationClicks)
+      steps.unshift(
+        line.preparationClicks +
+          (line.preparationClicks === 1
+            ? " Vorbereitungsklick"
+            : " Vorbereitungsklicks"),
+      );
+    return steps.join(", dann ");
+  };
+  const max = path(access.maximum),
+    exposure = path(access.exposure);
+  return [
+    ...access.agendas.map((a) => label(a.site) + " #" + a.source),
+    ...(access.rd ? ["F&E ohne Kartenidentität"] : []),
+    ...(max && isDeepStrictEqual(access.maximum, access.exposure)
+      ? ["Weg " + max]
+      : [
+          ...(max ? ["Weg zum Maximum " + max] : []),
+          ...(exposure ? ["Weg zur Exposition " + exposure] : []),
+        ]),
+  ].join(" · ");
+}
+
 function showAgendaWindows(w: W, lines: string[]) {
   const pairs = w.observation.windowPairs;
-  if (!pairs.length) return;
+  const summary = w.agendaExposure;
+  if (!summary) return;
   const reasons = new Map<string, number>();
   const describe = (r: (typeof pairs)[number]["wait"]) => {
     if (r.knowledge === "known")
@@ -826,7 +870,10 @@ function showAgendaWindows(w: W, lines: string[]) {
         "Exposition " + Number(r.exposure.toFixed(3)).toLocaleString("de-DE"),
         "Rez " + r.rez,
         r.terminal ? "Runner-Sieg möglich" : "unter Siegschwelle",
-      ].join(" · ");
+        cell(describeAgendaAccess(r.access)),
+      ]
+        .filter(Boolean)
+        .join(" · ");
     const note = r.obstacle?.kind === "protection" ? r.obstacle : null;
     const detail = [
       label(r.reason),
@@ -860,7 +907,22 @@ function showAgendaWindows(w: W, lines: string[]) {
     "",
     "**Agenda in HQ lassen oder einbauen**",
     "",
-    "Die Verteidigung prüft beide Lagen für den nächsten Runner-Zug. Die Reserve gehört zum Einbau. Ein mögliches Punktemaximum sagt keinen Diebstahl voraus.",
+    [
+      "Geprüfte Einbaubefehle " + summary.actions,
+      "Identifizierte Punkte " + (summary.identifiedPoints ?? "offen"),
+      ...summary.agendas.map((a) =>
+        cell(
+          (a.title ?? "Agenda") +
+            " #" +
+            a.source +
+            " (" +
+            (a.points ?? "offen") +
+            ")",
+        ),
+      ),
+      ...(summary.rd ? ["F&E separat"] : []),
+      ...(summary.open ? ["Angaben unvollständig"] : []),
+    ].join(" · "),
     "",
     "| Legaler Einbau | Reserve | Warten | Nach Einbau |",
     "| --- | ---: | --- | --- |",
@@ -2161,6 +2223,7 @@ export function renderCorpDecisions(d: {
   windows: W[];
 }) {
   const scored = d.windows.filter((w) => w.decision?.evaluated);
+  const exposures = d.windows.flatMap((w) => w.agendaExposure ?? []);
   return [
     "# Planvergleich der Corporation",
     "",
@@ -2187,6 +2250,24 @@ export function renderCorpDecisions(d: {
             (d.termination === "action_limit"
               ? "Aktionsgrenze erreicht. Die Partie ist unvollständig."
               : "Partie beendet."),
+          "",
+        ]
+      : []),
+    ...(exposures.length
+      ? [
+          "**Agenda in HQ lassen oder einbauen**",
+          "",
+          "Entscheidungen mit Vergleich " +
+            exposures.length +
+            " · Runner-Sieg in mindestens einer Lage möglich " +
+            exposures.filter((x) => x.terminal).length +
+            " · unvollständige Angaben " +
+            exposures.filter((x) => x.open).length +
+            " · F&E erreichbar " +
+            exposures.filter((x) => x.rd).length +
+            ". Die Gruppen können sich überschneiden.",
+          "",
+          "Die Verteidigung vergleicht den nächsten Runner-Zug mit und ohne Einbau. Die Reserve gehört zum Einbau. Jede bekannte Agenda in den erreichbaren Beständen zählt je Entscheidung einmal. F&E bleibt anonym. Das Maximum und die bedingte Punktexposition können auf verschiedenen Wegen entstehen. Die Tiefe gilt vor Begrenzung auf den Bestand. Die Wege zeigen Möglichkeiten im Modell. Ob der Runner sie nutzt und welche Karten er stiehlt, bleibt offen.",
           "",
         ]
       : []),

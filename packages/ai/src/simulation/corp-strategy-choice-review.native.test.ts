@@ -77,10 +77,25 @@ describe("Corp strategic offer review after the choice", () => {
       137,
       "openingScope",
     );
-    const window = batch.windows.find((w) => w.index === 136)!;
-    expect(window.features.clicks).toBe(1);
-    expect(window.observation!.windowPairs).toHaveLength(3);
-    for (const pair of window.observation!.windowPairs) {
+    const window = explainCorpDecisions(batch).find((w) => w.index === 136)!;
+    expect(window.clicks).toBe(1);
+    expect(window.agendaExposure).toMatchObject({
+      actions: 3,
+      identifiedPoints: 2,
+      agendas: [{ title: "Marine Arcology", points: 2 }],
+      rd: true,
+      open: false,
+      terminal: false,
+    });
+    const pairs = window.observation.windowPairs;
+    expect(pairs).toHaveLength(3);
+    const sites = pairs.flatMap(({ install }) =>
+      install.knowledge === "known"
+        ? install.access!.agendas.map((a) => a.site)
+        : [],
+    );
+    expect(sites.sort()).toEqual(["r1", "r2", "r3"]);
+    for (const pair of pairs) {
       expect(pair.wait).toMatchObject({
         knowledge: "known",
         maximum: 3,
@@ -723,8 +738,16 @@ describe("Corp strategic offer review after the choice", () => {
         "corp_explanation:score_origin",
       );
       claim.scoreOrigin = origin;
-      const pair = windows.find((w) => w.index === 29)!.observation
-        .windowPairs[0]!;
+      const at29 = windows.find((w) => w.index === 29)!;
+      expect(at29.agendaExposure).toMatchObject({
+        actions: 1,
+        identifiedPoints: 2,
+        agendas: [{ title: "Corporate Downsizing", points: 2 }],
+        rd: false,
+        open: false,
+        terminal: false,
+      });
+      const pair = at29.observation.windowPairs[0]!;
       expect(pair).toMatchObject({
         version: 29,
         reserve: 3,

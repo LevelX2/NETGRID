@@ -2,6 +2,7 @@ import {
   explainPlanCompetition,
   matchesPlanPreview,
 } from "./corp-plan-comparison-explanation";
+import { explainAgendaExposure } from "./corp-agenda-exposure";
 import { matchesExecutedHead } from "./corp-ice-competition";
 import { explainIceDestination } from "./corp-ice-destination-explanation";
 import { compareCorpFirstClick } from "./corp-first-click-comparison";
@@ -564,29 +565,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       )
     )
       throw Error("corp_explanation:missing_or_stale_observation");
-    for (const pair of observation.windowPairs) {
-      if (
-        pair.version !== observation.version ||
-        !observation.legal.some(
-          (a) => a.action === pair.action && a.type === "install_card",
-        ) ||
-        !Number.isSafeInteger(pair.reserve) ||
-        pair.reserve < 0 ||
-        [pair.wait, pair.install].some(
-          (r) =>
-            !Number.isSafeInteger(r.version) ||
-            r.version < pair.version ||
-            (r.knowledge === "known" &&
-              (!Number.isFinite(r.exposure) ||
-                r.exposure < 0 ||
-                !Number.isSafeInteger(r.maximum) ||
-                r.maximum < 0 ||
-                !Number.isSafeInteger(r.rez) ||
-                r.rez < 0)),
-        )
-      )
-        throw Error("corp_explanation:agenda_window_binding");
-    }
+    const agendaExposure = explainAgendaExposure(observation);
     const c = w.domain?.search.strategicChoice;
     const validateSites = (
       scope: typeof observation.waitWindow,
@@ -757,6 +736,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       protectionDraws: explainProtectionDraws(w),
       creditUse: credits.get(w.index) ?? null,
       clicks: w.features.clicks,
+      agendaExposure,
       observation,
       proposals,
       candidates,
