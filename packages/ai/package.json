@@ -9,6 +9,7 @@
     "./deck-performance": "./src/deck-performance.ts",
     "./deck-performance-local": "./src/deck-performance-local.ts",
     "./deck-performance-transfer": "./src/deck-performance-transfer.ts",
+    "./first-blood": "./src/first-blood.ts",
     "./product-simulation": "./src/product-simulation.ts",
     "./simulation": "./src/simulation.ts"
   },

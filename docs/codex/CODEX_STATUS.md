@@ -48,10 +48,10 @@ enthält die Bestandsaufnahme für 65 Runner- und 74 Korp-Listen sowie die
 Ergebnisse beider Planreviews. [FB-01](../architecture/deck-library/first-blood-fb-01.md)
 ist abgeschlossen. Die 24 Ziele und bisherigen Berechnungen sind zugeordnet.
 39 offene Listenfassungen und je ein zurückgehaltener Fall mit Gegenprobe
-stehen bereit. FB-02 beginnt mit R2-6 und K2.
+stehen bereit. FB-02 hat mit der getrennten Auswertung für R2-6 und K2
+begonnen. Katalogerzeugung sowie Konto- und Gastzugänge sind noch offen.
 Die geplante Analyse erklärt Kartenrollen und warnt bei belegten KI-Lücken
-auch für eigene Listen. Die spielende KI bleibt unverändert. Die Umsetzung
-hat noch nicht begonnen.
+auch für eigene Listen. Die spielende KI bleibt unverändert.
 
 ## Deckleistung
 

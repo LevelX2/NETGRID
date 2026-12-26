@@ -54,8 +54,8 @@ entscheidet weiterhin die jeweilige KI.
 
 **[FB-01 ist abgeschlossen](first-blood-fb-01.md).** Die Bestandsaufnahme,
 beide Planreviews, die Zuordnung aller 24 Ziele und die Referenzfälle
-liegen vor. FB-02 kann mit den offenen Fällen R2-6 und K2 beginnen.
-Die Umsetzung hat noch nicht begonnen. Ein Release ist nicht festgelegt.
+liegen vor. **FB-02 läuft.** Der [erste Auswertungsschritt](#erster-auswertungsschritt)
+deckt R2-6 und K2 ab. Ein Release ist nicht festgelegt.
 
 **Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
 Der bestehende Leitfaden kann den erkannten Plan und bekannte KI-Lücken
@@ -375,6 +375,36 @@ Vorberechnung und frische Berechnung müssen fachlich übereinstimmen.
 Für unveränderte Listen, Mengenänderungen und Variantenwechsel die Zahl
 der tatsächlichen Berechnungen prüfen. Die statische Analyse benötigt
 weder eine laufende Partie noch eine eigene dauerhafte Datenbank.
+
+### Erster Auswertungsschritt
+
+Der eigene Einstieg [`@netgrid/ai/first-blood`](../../../packages/ai/src/first-blood.ts)
+liest eine eigene editierbare Liste und den ausdrücklich gewählten
+Regelkontext. Die Aufrufer bestimmen Pool und Format unabhängig von der
+gespeicherten Vorliebe des Decks. Ein unbekanntes Verfolgungsprofil
+bleibt offen. Die gemeinsame Deckprüfung unterscheidet gültige Listen,
+unvollständige Entwürfe und nicht auswertbare Eingaben.
+
+Die Kartenrollen und Funktionssignale nutzen dieselben Hint-Felder wie
+DeckDoctrine V2. Die alten Ranglisten, Taktiken und Nachweise gelangen
+nicht in den Befund. R2-6 trennt unmittelbare Publicity, Preis und
+Eigenschaden. R3 hält den Verbrauch von Connections gesondert fest.
+K2 trennt Operationen zur Tag-Vergabe, Schaden bei vorhandenem Tag
+und Effekte beim Zugriff samt Kosten und ausgeschlossenen Orten.
+Die aktuelle Auswahl an Wirkungen ist ein erster Ausschnitt. Ein fehlender
+Treffer in diesem Ausschnitt erlaubt keinen Ausschluss eines Siegwegs.
+
+Die [gezielten Vergleiche](../../../packages/ai/src/first-blood.test.ts)
+prüfen frische und wiederverwendete Befunde, Kopien, Importe und die
+vorhandenen Profile. Nur vertrauenswürdige Vorberechnungen aus dem
+Katalog oder der eigenen Sitzung dürfen übergeben werden. Es gibt keinen
+globalen Speicher für private Listen. Der bestehende KI-Einstieg nutzt
+die neue Auswertung nicht.
+
+**Noch offen in FB-02** sind die Erzeugung und Auslieferung der
+Katalogbefunde, die Anbindung der tatsächlichen Konto- und Gastlisten
+sowie die Messung der Berechnungen über diese Zugänge. Die spätere
+Strategiezuordnung und KI-Hinweise bleiben FB-03 bis FB-05 vorbehalten.
 
 ## Erste Siegwege und Gegenproben
 
