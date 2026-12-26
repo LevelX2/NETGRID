@@ -1,6 +1,6 @@
 # NETGRID-Dokumentation
 
-Stand: 2026-12-24
+Stand: 2026-12-26
 
 `docs/` enthält ausschließlich den aktuell relevanten Dokumentationsstand des Projekts. Historische Arbeitsstände, abgeschlossene Releasepakete und Reviews werden nicht zusätzlich im Arbeitsbaum archiviert; dafür reicht die Git-Historie.
 
@@ -8,6 +8,8 @@ Stand: 2026-12-24
 
 - [Project Lion – Kapselung und Ausführungsstapel der Engine](architecture/engine/project-lion.md)
   führt die Aufgaben, den Arbeitsstand und die Nachweise für beide Projektteile.
+- [Projekt Meister – Bessere Entscheidungen für die Corp-KI](architecture/ai/projekt-meister.md)
+  legt die Schritte und Abnahmekriterien für Diagnose, Planwahl und Spielstärkenvergleich fest.
 
 ## Bereiche
 
