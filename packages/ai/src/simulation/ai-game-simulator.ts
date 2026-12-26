@@ -990,6 +990,7 @@ export function createAiGameSimulator(
           ? corpProtectionOrder
           : undefined,
         measurement?.probe.strategy?.band?.decision?.iceDestination,
+        measurement?.probe.iceObservation,
       );
       planTrace?.applied(
         input,

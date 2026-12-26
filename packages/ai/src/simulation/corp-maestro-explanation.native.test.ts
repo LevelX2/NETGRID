@@ -309,3 +309,204 @@ it(
     expect(() => first(stop.batch)).toThrow("corp_explanation:plan_execution");
   },
 );
+
+it.each([
+  {
+    suffix: 1,
+    choice: "fort",
+    target: "new_remote",
+    execution: "confirmed",
+    next: "install_card",
+  },
+  {
+    suffix: 3,
+    choice: "central",
+    target: "hq",
+    execution: "confirmed",
+    next: "install_card",
+  },
+  {
+    suffix: 4,
+    choice: "central",
+    target: "hq",
+    execution: "replanned",
+    next: "play_operation",
+  },
+])(
+  "explains the two-click ICE destination $choice with $execution execution (start $suffix)",
+  { timeout: 60000 },
+  ({ suffix, choice, target, execution, next }) => {
+    const start = iceOpening(suffix, "two_incomes");
+    const baseline = maestro(start, false);
+    const { game, batch } = maestro(start);
+    expect(game.actionSequence).toEqual(baseline.game.actionSequence);
+    expect(batch.iceDestinations).toEqual(baseline.batch.iceDestinations);
+    expect(batch.study.agendaWindows).toEqual(
+      baseline.batch.study.agendaWindows,
+    );
+    const windows = explainCorpDecisions(batch);
+    const first = windows.find((w) => w.index === 4)!;
+    const second = windows.find((w) => w.index === 5)!;
+    expect(first).toMatchObject({
+      clicks: 2,
+      observation: { procedure: "ice_destination" },
+      decision: null,
+      iceDestination: {
+        result: { status: "decided", target: "hq", choice },
+        target,
+        appliedTarget: target,
+        execution,
+        next: {
+          index: 5,
+          command: { type: next, action: second.execution.action },
+        },
+      },
+      execution: { command: "install_card", resolution: { kind: "plan" } },
+    });
+    expect(first.observation.scoring).toBeUndefined();
+    expect(first.observation.admission).toBeDefined();
+    expect(second.observation.procedure).toBe("plan_competition");
+    if (execution === "confirmed") {
+      const expected = first.observation.plannedFollowUps![0]!;
+      expect(first.iceDestination!.next!.command).toMatchObject({
+        site: expected.server,
+        source: expected.source,
+      });
+      expect(expected.server).toBe(choice === "fort" ? "r1" : "rd");
+    } else {
+      const expected = first.observation.iceFollowUpAction;
+      expect(
+        second.observation.legal.find((a) => a.action === expected)?.type,
+      ).toBe("gain_credit");
+      const other = second.observation.legal.find(
+        (a) => a.action !== expected && a.action !== second.execution.action,
+      )!;
+      expect(other).toBeDefined();
+      for (const id of ["wrong", other.action]) {
+        Object.assign(batch.windows[1]!.observation!, {
+          iceFollowUpAction: id,
+        });
+        expect(() => explainCorpDecisions(batch)).toThrow(
+          "corp_explanation:ice_execution",
+        );
+      }
+    }
+  },
+);
+
+it(
+  "keeps a truncated ICE pair separate from a randomized placement",
+  { timeout: 60000 },
+  () => {
+    const { batch } = maestro({
+      ...iceOpening(1, "two_incomes"),
+      maxActions: 5,
+    });
+    const first = explainCorpDecisions(batch).find((w) => w.index === 4)!;
+    expect(first.iceDestination).toMatchObject({
+      execution: "first_only",
+      target: "new_remote",
+      next: null,
+    });
+    const random = maestro(iceOpening(2));
+    expect(random.batch.iceDestinations).toEqual([]);
+    const placement = explainCorpDecisions(random.batch).find(
+      (w) => w.index === 4,
+    )!;
+    expect(placement.kind).toBe("randomized");
+    expect(placement.iceDestination).toBeUndefined();
+    expect(placement.decision?.block).toBe("priority");
+  },
+);
+
+it(
+  "rejects a stale or competing ICE receipt and a wrong target or continuation",
+  { timeout: 60000 },
+  () => {
+    const { batch } = maestro(iceOpening(1, "two_incomes"));
+    const broken = (change: (b: CorpStrategyBatch) => void, reason: string) => {
+      const copy = structuredClone(batch);
+      change(copy);
+      expect(() => explainCorpDecisions(copy)).toThrow(
+        "corp_explanation:" + reason,
+      );
+    };
+    broken((b) => Object.assign(b, { iceDestinations: [] }), "ice_procedure");
+    broken(
+      (b) =>
+        Object.assign(b, {
+          planExecutions: [
+            ...b.planExecutions!,
+            {
+              index: 4,
+              expectedSteps: 1,
+              confirmedSteps: 1,
+              status: "confirmed",
+            },
+          ],
+        }),
+      "ice_procedure",
+    );
+    broken(
+      (b) => Object.assign(b.iceDestinations![0]!, { execution: "replanned" }),
+      "ice_execution",
+    );
+    broken(
+      (b) =>
+        Object.assign(b.windows[1]!.observation!, {
+          iceFollowUpAction: "wrong",
+        }),
+      "ice_execution",
+    );
+    broken(
+      (b) => Object.assign(b.iceDestinations![0]!, { version: 0 }),
+      "ice_procedure",
+    );
+    broken(
+      (b) =>
+        Object.assign(b.windows[1]!.domain!.search, {
+          strategicChoice: b.windows[0]!.domain!.search.strategicChoice,
+        }),
+      "ice_procedure",
+    );
+    broken(
+      (b) =>
+        Object.assign(b.windows[1]!.observation!, {
+          procedure: "plan_competition",
+        }),
+      "ice_procedure",
+    );
+    broken(
+      (b) =>
+        Object.assign(b.windows[1]!.domain!.band.decision!.scoreInstall!, {
+          fort: "hq",
+        }),
+      "ice_pair",
+    );
+    broken(
+      (b) =>
+        Object.assign(b.study.agendaWindows[1]!.resolution, {
+          planId: "stale",
+        }),
+      "ice_procedure",
+    );
+    broken(
+      (b) => Object.assign(b.iceDestinations![0]!, { execution: "first_only" }),
+      "ice_execution",
+    );
+    broken(
+      (b) =>
+        Object.assign(b.windows[1]!.observation!.plannedFollowUps![0]!, {
+          server: "r8",
+        }),
+      "ice_execution",
+    );
+    broken(
+      (b) =>
+        Object.assign(b.windows[0]!.domain!.search, {
+          strategicChoice: undefined,
+        }),
+      "missing_search",
+    );
+  },
+);

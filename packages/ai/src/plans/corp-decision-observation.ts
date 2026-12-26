@@ -124,6 +124,8 @@ export type CorpDecisionObservation = {
   procedure?: "reference" | "plan_competition" | "ice_destination";
   /** Private scalar projection of the continuation checked by the engine. */
   plannedFollowUps?: { source: string; server: string | null }[];
+  /** A fresh match on the next real command, never the projected ID. */
+  iceFollowUpAction?: string | null;
   index: number;
   version: number;
   legal: {
