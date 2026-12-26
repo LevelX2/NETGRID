@@ -284,12 +284,6 @@ export function describePreventionAndRezChoice(
     item.chips.push("Aardvark", "Rez", "Worm Trash");
     return true;
   }
-  if (hiddenZoneAction === "breaker_reaction_declined") {
-    item.category = "run";
-    item.visibility = "public";
-    item.title = phrase(subject, "auf eine Reaktion verzichtet");
-    return true;
-  }
   if (abilityId === "successful_hq_run_pay_rez_cost_trash_rezzed_ice") {
     const targetDefinitionId = cardDefinitionIdValue(
       payload.targetCardDefinitionId,

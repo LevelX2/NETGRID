@@ -152,6 +152,7 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (
+    payload.resumedBreaker !== undefined ||
     payload.paidBreakerReactionWindow === true ||
     payload.paidBreakerReactionDeclined === true ||
     payload.paidBreakerCountertracePlayed === true ||

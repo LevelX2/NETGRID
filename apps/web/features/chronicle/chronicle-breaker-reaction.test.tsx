@@ -8,6 +8,8 @@ import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
+  publicBreakerSteps,
+  strengthAfterPump,
   respond,
   useWorm,
   wormEncounter,
@@ -48,17 +50,25 @@ it("keeps the responding card private before reveal, including a declined reacti
             .slice(-4)
             .map((e) => spectatorEvent(projectEngineEventToPublicEvent(e)))
         : getPlayerView(second, side).publicEvents.slice(-4);
+    const ids = events.flatMap(publicChronicleCardDefinitionIds);
+    const german = presentedCards(ids, "de");
     for (const event of events) {
       expect(publicChronicleCardDefinitionIds(event)).not.toContain(561);
-      expect(JSON.stringify(formatChronicleEvent(event, side))).not.toMatch(
-        /aardvark/iu,
-      );
+      expect(
+        JSON.stringify(
+          formatChronicleEvent(event, side, { cardPresentationsById: german }),
+        ),
+      ).not.toMatch(/aardvark/iu);
     }
     for (const locale of ["de", "en", "fr"] as const) {
       const translate = translator(locale);
+      const cards = presentedCards(ids, locale);
       const hidden = /aardvark|oryctérope|erdferkel/iu;
       for (const event of events) {
-        const item = formatChronicleEvent(event, side, { translate });
+        const item = formatChronicleEvent(event, side, {
+          translate,
+          cardPresentationsById: cards,
+        });
         expect(JSON.stringify(item)).not.toMatch(hidden);
         if (event.publicPayload.actionType === "resolve_choice") {
           expect(item.title).toContain(
@@ -73,6 +83,9 @@ it("keeps the responding card private before reveal, including a declined reacti
               viewerSide: side,
               playerView: getPlayerView(second, side),
               events: [event],
+              contextByEventId: {
+                [event.eventId]: { cardPresentationsById: cards },
+              },
               translate,
             });
             expect(JSON.stringify(cues)).not.toMatch(hidden);
@@ -88,6 +101,7 @@ it("keeps the responding card private before reveal, including a declined reacti
           >
             <ChroniclePanel
               events={events}
+              cardPresentationsById={cards}
               side={side}
               cardDetailsById={{}}
               displayMode="text-card"
@@ -317,6 +331,159 @@ it("includes the hardware surcharge once in the paid attempt without attributing
       expect(item.description).toContain("1");
       if (locale === "de")
         expect(formatChronicleEvent(event, side)).toEqual(item);
+    }
+  }
+});
+
+it("shows the real Runner result when only the Corp response remains in the chronicle", () => {
+  const { pumped: grubb } = publicBreakerSteps(242);
+  const { continued: broken } = publicBreakerSteps(710);
+  const { continued: pending } = publicBreakerSteps(710, true);
+  const { after: deep } = strengthAfterPump(664, true);
+  const { after: worm } = strengthAfterPump(286, true);
+  for (const [state, id, sound, amount, strength] of [
+    [grubb, 242, "pump", 1, 1],
+    [deep, 664, "pump", 3, 6],
+    [worm, 286, "pump", 1, 4],
+    [broken!, 710, "break_subroutine"],
+    [pending!, 710, undefined],
+  ] as const) {
+    for (const side of ["runner", "corp", "observer"] as const) {
+      const event = lastEvent(state, side);
+      const ids = publicChronicleCardDefinitionIds(event);
+      expect(ids).toContain(id);
+      expect(ids).not.toContain(561);
+      expect(ids).not.toContain(1037);
+      if (id === 710) expect(ids).toContain(491);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const translate = translator(locale);
+        const cards = presentedCards(ids, locale);
+        const context = { cardPresentationsById: cards };
+        const item = formatChronicleEvent(event, side, {
+          ...context,
+          translate,
+        });
+        expect(item.actor).toBe("corp");
+        expect(item.title).toContain(cards[id]!.title);
+        expect(item.title).not.toMatch(
+          /credit|crédit|aardvark|power spike|Kostenfrei|Sans frais|Free of charge/iu,
+        );
+        if (locale === "de")
+          expect(formatChronicleEvent(event, side, context)).toEqual(item);
+        if (id === 710) {
+          expect(item.title).toContain(cards[491]!.title);
+          expect(item.title).toContain("1");
+          if (sound) {
+            expect(item.title).toMatch(/bricht|breaks|neutralise/iu);
+          } else {
+            expect(item.title).not.toMatch(/bricht|breaks|neutralise/iu);
+            expect(item.title).toMatch(
+              /erneut reagieren|respond again|réagir à nouveau/iu,
+            );
+          }
+        } else {
+          expect(item.title).toContain("+" + amount);
+          expect(item.title).toContain(
+            { de: "Stärke ", en: "strength ", fr: "force de " }[locale] +
+              strength,
+          );
+          expect(item.title).toMatch(
+            id === 242
+              ? /Runende|end of the run|fin du piratage/iu
+              : /Begegnung|encounter|rencontre/iu,
+          );
+        }
+        if (side === "runner") {
+          const cue = deriveOpponentActionCues({
+            viewerSide: side,
+            playerView: getPlayerView(state, side),
+            events: [event],
+            translate,
+            contextByEventId: { [event.eventId]: context },
+          })[0]!;
+          expect(cue.title).toBe(item.title);
+          expect(cue.sound).toBe(sound);
+        }
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={[event]}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const shown = normalize(accessibleCreditText(html));
+          const result = normalize(
+            item.title.slice(item.title.indexOf(". ") + 2),
+          );
+          expect(shown.split(result), shown).toHaveLength(2);
+          expect(shown).not.toMatch(/aardvark|power spike|credit|crédit/iu);
+        }
+      }
+    }
+  }
+});
+
+it("reports both actual Bastion targets once and requires the public result and names", () => {
+  const { before, wallId } = wormEncounter({
+    matchId: "chronicle-two-breaks",
+    extraBreaker: 710,
+  });
+  before.cardInstances[wallId]!.definitionId = 635;
+  const paid = apply(
+    before,
+    "runner",
+    (a) =>
+      a.type === "pump_breaker" &&
+      before.cardInstances[String(a.source)]?.definitionId === 710,
+  );
+  const attempt = apply(
+    respond(paid, "decline"),
+    "runner",
+    (a) =>
+      a.type === "break_subroutine" &&
+      a.costs.some((c) => !!c.maintenanceSourceCardId),
+  );
+  const after = respond(attempt, "decline");
+  expect(after.run!.brokenSubroutineIndexes).toEqual([0, 1]);
+  for (const side of ["corp", "runner", "observer"] as const) {
+    const event = lastEvent(after, side);
+    const ids = publicChronicleCardDefinitionIds(event);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const cards = presentedCards(ids, locale);
+      const context = {
+        cardPresentationsById: cards,
+        translate: translator(locale),
+      };
+      const item = formatChronicleEvent(event, side, context);
+      expect(item.title.split("1, 2")).toHaveLength(2);
+      expect(item.title).toContain(cards[635]!.title);
+      expect(item.title).toContain(cards[710]!.title);
+      expect(item.title).toMatch(/Subroutinen|subroutines|routines/iu);
+      const missing = structuredClone(event);
+      delete missing.publicPayload.resumedBreaker;
+      expect(() => formatChronicleEvent(missing, side, context)).toThrow(
+        "chronicle_breaker_continuation_missing",
+      );
+      delete cards[635];
+      expect(() => formatChronicleEvent(event, side, context)).toThrow(
+        "chronicle_breaker_continuation_target_missing",
+      );
+      delete cards[710];
+      expect(() => formatChronicleEvent(event, side, context)).toThrow(
+        "chronicle_breaker_continuation_source_missing",
+      );
     }
   }
 });

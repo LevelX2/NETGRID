@@ -22,6 +22,7 @@ export function formatChronicleEvent(
   if (
     context.translate ||
     isPaymentSupport(event) ||
+    event.publicPayload.hiddenZoneAction === "breaker_reaction_declined" ||
     breakerPause(
       event.publicPayload.actionType ?? event.type,
       event.publicPayload,

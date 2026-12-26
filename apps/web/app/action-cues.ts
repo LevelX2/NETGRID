@@ -16,6 +16,7 @@ import type {
   MatchEventId,
   PublicCreditChange,
   PublicGameEvent,
+  PublicEventPayload,
   Side,
   VisibleCard,
 } from "@netgrid/shared";
@@ -881,10 +882,20 @@ function serverHighlight(payload: Record<string, unknown>): BoardHighlight {
 export function actionSoundForActionType(
   actionType: string,
   visibility: ChronicleVisibility,
-  payload?: Record<string, unknown>,
+  payload?: Record<string, unknown> & Pick<PublicEventPayload, "resumedBreaker">,
 ): ActionSoundKind | undefined {
   if (payload) {
     if (breakerPause(actionType, payload)) return undefined;
+    if (actionType === "resolve_choice" && payload.resumedBreaker) {
+      switch (payload.resumedBreaker.kind) {
+        case "strength":
+          return "pump";
+        case "broken":
+          return "break_subroutine";
+        case "reaction":
+          return undefined;
+      }
+    }
     if (tagGainAmountFromPublicPayload(payload) > 0) return "gain_tag";
     if (damageAudioCueFromPublicPayload(payload)) return undefined;
     if (

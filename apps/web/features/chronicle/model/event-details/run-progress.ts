@@ -103,6 +103,46 @@ export function rezSubtypeDetail(
   }
 }
 
+function resumedBreakerDetail(facts: EventDetailContext): ChronicleDetail {
+  const { p, name, say, detail } = facts;
+  const result = p.resumedBreaker;
+  if (!result || p.actor !== "corp" || facts.action !== "resolve_choice")
+    throw Error("chronicle_breaker_continuation_missing");
+  const breaker = name(result.breakerDefinitionId);
+  if (!breaker) throw Error("chronicle_breaker_continuation_source_missing");
+  const decision = say("breakerReactionDeclined", {}, undefined, "run");
+  let outcome: string;
+  if (result.kind === "strength") {
+    outcome = detail("resumedBreakerStrength", {
+      breaker,
+      change: `${result.amount > 0 ? "+" : ""}${result.amount}`,
+      duration: result.duration,
+      after: result.strengthAfter,
+    });
+  } else {
+    const ice = name(result.iceDefinitionId);
+    const indexes = result.subroutineIndexes;
+    if (!ice || !indexes.length)
+      throw Error("chronicle_breaker_continuation_target_missing");
+    outcome = detail(
+      result.kind === "broken" ? "resumedBreakerBreak" : "anotherBreakerReaction",
+      {
+        breaker,
+        ice,
+        count: indexes.length,
+        numbers: indexes.map((index) => index + 1).join(", "),
+      },
+    );
+  }
+  return {
+    ...decision,
+    title: `${decision.title} ${outcome}`,
+    replaceCardContext: true,
+    cardDefinitionId: result.breakerDefinitionId,
+    cardTitle: breaker,
+  };
+}
+
 export function rezAndTrashDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -139,16 +179,9 @@ export function rezAndTrashDetail(
       ? { ...result, reportedRezPayment: true }
       : result;
   }
-  if (
-    hidden === "aardvark_rez_trash_worm" ||
-    hidden === "breaker_reaction_declined"
-  )
-    return say(
-      hidden === "aardvark_rez_trash_worm" ? "aardvarkRez" : "breakerReactionDeclined",
-      {},
-      undefined,
-      "run",
-    );
+  if (hidden === "breaker_reaction_declined") return resumedBreakerDetail(facts);
+  if (hidden === "aardvark_rez_trash_worm")
+    return say("aardvarkRez", {}, undefined, "run");
   if (hidden === "v162_priority_requisition_free_rez")
     return say("priorityRez", {
       target: name(d("priorityRequisitionTargetDefinitionId")) ?? target,
