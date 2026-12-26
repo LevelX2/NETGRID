@@ -4,11 +4,17 @@ import {
   quoteCorpAgendaInstallRisk,
 } from "@netgrid/engine";
 import { afterEach, describe, expect, it } from "vitest";
-import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-risk-projection";
+import { withDecisionDerivedCache } from "../../decision-derived-cache";
+import {
+  assessCorpAgendaInstallProtection,
+  readCorpAgendaInstallFacts,
+  readCorpAgendaInstallRiskProjection,
+} from "../defense/agenda-install-risk-projection";
 import { readCorpCentralAgendaExposure } from "../defense/corp-central-defense-facts-adapter";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { agendaRiskFixture } from "./agenda-risk.native.test-support";
+import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -28,9 +34,20 @@ describe("native agenda-install risk facts", () => {
         offered.payload?.placement === "root" &&
         offered.payload.serverId === "r1",
     )!;
-    const projection = readCorpAgendaInstallRiskProjection(input, action);
+    const [projection, facts] = withDecisionDerivedCache(
+      () => [
+        readCorpAgendaInstallRiskProjection(input, action),
+        readCorpAgendaInstallFacts(input, action),
+      ] as const,
+    );
+    expect(projection).toBe(facts.projection);
     expect(projection.complete).toBe(true);
     if (!projection.complete) throw new Error(projection.reason);
+    expect(facts.installed).toMatchObject({ instanceId: action.source });
+    expect(facts.installed).toBe(
+      projection.projectedView.servers.find((s) => s.id === "r1")!
+        .root.find((c) => c.instanceId === action.source),
+    );
     expect(
       projection.projectedView.own.gripOrHq.filter(
         (card) => card.type === "agenda",
@@ -99,11 +116,71 @@ describe("native agenda-install risk facts", () => {
       targetServerId: "new_remote",
       projectedServerId: "r1",
     });
+    expect(readCorpAgendaInstallFacts(input, action).installed?.instanceId).toBe(
+      action.source,
+    );
     game.apply(action);
     expect(game.state.cardInstances[action.source]!.zone).toMatchObject({
       serverId: "r1",
       zone: "serverRoot",
     });
+  });
+
+  it("preserves an incomplete install and never substitutes the immediate card at Runner timing", () => {
+    const input = agendaRiskFixture({ name: "risk-facts-views" }).input();
+    const action = input.legalActions.find(
+      (offer) => offer.payload?.corpAgendaInstallRiskProjectionJson !== undefined,
+    )!;
+    const quote = readCorpAgendaInstallRiskProjection(input, action);
+    if (!quote.complete || !quote.runnerWindow.complete) throw new Error("fixture");
+    const withQuote = (value: unknown) => ({
+      ...action,
+      payload: {
+        ...action.payload,
+        corpAgendaInstallRiskProjectionJson: JSON.stringify(value),
+      },
+    });
+    const incomplete = withQuote({
+      schemaVersion: quote.schemaVersion,
+      actionId: quote.actionId,
+      agendaCardId: quote.agendaCardId,
+      targetServerId: quote.targetServerId,
+      stateVersion: quote.stateVersion,
+      complete: false,
+      reason: "invalid_action_binding",
+    });
+    expect(readCorpAgendaInstallFacts(input, incomplete).installed).toBeUndefined();
+    expect(compareCorpAgendaInstallWindow(input, incomplete, 0)).toMatchObject({
+      knowledge: "unknown",
+      reason: "invalid_action_binding",
+    });
+
+    const pending = withQuote({
+      ...quote,
+      runnerWindow: { complete: false, reason: "pending_resolution" },
+    });
+    expect(readCorpAgendaInstallFacts(input, pending).installed?.instanceId).toBe(
+      action.source,
+    );
+    expect(compareCorpAgendaInstallWindow(input, pending, 0)).toMatchObject({
+      knowledge: "unknown",
+      reason: "pending_resolution",
+    });
+
+    const later = quote.runnerWindow.projectedView.servers.find(
+      (server) => server.id === quote.projectedServerId,
+    )!;
+    later.root = [];
+    const missing = withQuote(quote);
+    expect(readCorpAgendaInstallFacts(input, missing).installed).toBeDefined();
+    expect(() =>
+      assessCorpAgendaInstallProtection(
+        input,
+        missing,
+        { creditBreakdown: [], hardClickReserve: 0 },
+        { numerator: 0, denominator: 1 },
+      ),
+    ).toThrow(/engine_quote_contract_failed/);
   });
 
   it("rejects stale action and changed source/target bindings with structured diagnostics", () => {

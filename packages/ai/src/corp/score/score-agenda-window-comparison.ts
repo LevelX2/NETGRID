@@ -4,7 +4,10 @@ import {
   type AgendaRiskNotes,
   type CorpAgendaWindowRisk,
 } from "../defense/corp-agenda-window-risk";
-import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-risk-projection";
+import {
+  readCorpAgendaInstallFacts,
+  readCorpAgendaInstallRiskProjection,
+} from "../defense/agenda-install-risk-projection";
 
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -206,14 +209,14 @@ export function compareCorpAgendaInstallWindow(
     knowledge: "unknown",
     reason,
   });
-  const projection = readCorpAgendaInstallRiskProjection(input, action);
-  if (!projection.complete) return unknown(projection.reason);
+  const { projection, installed: agenda } = readCorpAgendaInstallFacts(
+    input,
+    action,
+  );
+  if (!agenda) return unknown(projection.reason);
   if (!projection.runnerWindow.complete)
     return unknown(projection.runnerWindow.reason);
   const view = projection.projectedView;
-  const agenda = view.servers
-    .find((server) => server.id === projection.projectedServerId)!
-    .root.find((card) => card.instanceId === action.source)!;
   const continuation = agenda.scoreContinuationQuote;
   let reservedScoreCredits = 0;
   if (purpose === "funded_development") {
