@@ -1,3 +1,4 @@
+import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -25,6 +26,8 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  561: { title: "Erdferkel", type: "upgrade" },
+  710: { title: "Brechstange", type: "program" },
   588: { title: "Simple Agenda", type: "agenda" },
   589: { title: "Simple Barrier ICE", type: "ice" },
   590: { title: "Simple Code Gate ICE", type: "ice" },
@@ -97,6 +100,9 @@ const TEST_CARD_PRESENTATIONS = {
     title: "Crash Everett, Inventive Fixer",
     type: "resource",
   },
+  453: { title: "Fang 2.0", type: "ice" },
+  488: { title: "Viral 15", type: "ice" },
+  537: { title: "Hacker Tracker Central", type: "asset" },
   377: {
     title: "Junkyard BBS",
     type: "resource",
@@ -165,6 +171,10 @@ describe("formatChronicleEvent", () => {
   it("formats all current action types without technical metadata", () => {
     for (const actionType of ACTION_TYPES) {
       const event = makeEvent(actionType, {
+        ...(actionType === "pump_breaker" ? poolPump(2) : {}),
+        ...(actionType === "trash_resource"
+          ? { actor: "corp", cardDefinitionId: 377, trashCostPaid: 2 }
+          : {}),
         idempotencyKey: "technical-idempotency-sentinel",
         clientInstanceId: "technical-instance-sentinel", stateHashAfter: "technical-state-hash-sentinel",
       });
@@ -1210,22 +1220,26 @@ describe("formatChronicleEvent", () => {
       makeEvent("jack_out", {
         actor: "runner",
         serverLabel: "R&D",
-        v1922CorpIceAbility: "viral_15_jack_out_tax",
-        sourceDefinitionId: 488,
+        serverId: "rd",
+        jackOutBeforeAccess: true,
+        abilityId: "jack_out_tax_after_passed_rezzed_ice",
+        runCreditPayments: [{
+          purpose: "jackOut", runId: 1, amount: 1, poolCredits: 1,
+          hiddenHostedCredits: 0, temporaryCredits: 0, badPublicityCredits: 0,
+          reserves: [],
+        }],
+        jackOutAvoidedProgramTrashDefinitionIds: [488],
         jackOutAdditionalCost: 1,
         runnerCreditsAfter: 4,
       }),
       "corp",
     );
 
-    expect(item.title).toBe("Der Runner hat den Run für 1 Credit abgebrochen.");
-    expect(item.description).toBe(
-      "Viral 15: Der Runner hat bezahlt, um den Run abzubrechen. Auf F&E wurde keine Karte zugegriffen und kein Programm getrasht.",
-    );
+    expect(item.title).toContain("Run auf F&E vor dem Zugriff abgebrochen");
+    expect(item.title).toContain("1 Credit bezahlt");
+    expect(item.title).toContain("Durch Viral 15 wurde kein Programm getrasht");
+    expect(item.description).toBe("Auf F&E wurde keine Karte zugegriffen.");
     expect(item.cardDefinitionId).toBe(488);
-    expect(item.chips).toEqual(
-      expect.arrayContaining(["Viral 15", "1 Credit", "Rig geschützt"]),
-    );
   });
 
   it("shows Viral 15 program-trash choice opening and resolution", () => {
@@ -4532,7 +4546,14 @@ describe("formatChronicleEvent", () => {
         actor: "corp",
         hiddenZoneBarrier: true,
         hiddenZoneAction: "aardvark_rez_trash_worm",
-        publicRevealDefinitionId: 11028,
+        publicRevealDefinitionId: 561,
+        cardDefinitionId: 561,
+        serverId: "r1",
+        serverLabel: "Remote 1",
+        canceledBreaker: { kind: "strength", breakerDefinitionId: 710 },
+        rezCostPaid: 0,
+        trashedCount: 1,
+        trashedCardDefinitionId: 710,
       }),
       "runner",
     );
@@ -4555,13 +4576,11 @@ describe("formatChronicleEvent", () => {
     expect(dataFortRez.chips).toEqual(
       expect.arrayContaining(["Data Fort", "2 Rez", "4 Temp", "2 Credits"]),
     );
-    expect(aardvark.title).toBe(
-      "Die Korp hat Aardvark gerezzt und Worm getrasht.",
-    );
-    expect(aardvark.cardDefinitionId).toBe(11028);
-    expect(aardvark.chips).toEqual(
-      expect.arrayContaining(["Aardvark", "Rez", "Worm Trash"]),
-    );
+    expect(aardvark.title).toContain("Die Korp: Erdferkel");
+    expect(aardvark.title).toContain("für 0 Credits gerezzt.");
+    expect(aardvark.title).toContain("Verstärkung von Brechstange abgebrochen. Das Programm wurde getrasht.");
+    expect(aardvark.cardDefinitionId).toBe(561);
+    expect(aardvark.chips).toContain("Erdferkel");
   });
 
   it("names the ICE rezzed by Priority Requisition", () => {
@@ -4764,7 +4783,7 @@ describe("formatChronicleEvent", () => {
         title: "Krash",
         aiReasonCode: "runner.encounter.pump_breaker",
         pumpStrengthAmount: 1,
-        pumpBreakerCreditCost: 2,
+        ...poolPump(2),
         breakerStrengthAfter: 1,
       }),
       "corp",
@@ -4782,13 +4801,13 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(pump.title).toBe(
-      "Die Runner-KI hat Krash gepumpt (+1 Stärke, Stärke 1, Kosten 2 Credits).",
+      "Die Runner-KI hat Krash gepumpt (+1 Stärke, Stärke 1). 2 Credits bezahlt.",
     );
     expect(pump.description).toBe(
-      "2 Credits: +1 Stärke für diese Begegnung; Stärke danach 1.",
+      "+1 Stärke für diese Begegnung; Stärke danach 1.",
     );
     expect(pump.chips).toEqual(
-      expect.arrayContaining(["Breaker", "+1 Stärke", "Stärke 1", "2 Credits"]),
+      expect.arrayContaining(["Breaker", "+1 Stärke", "Stärke 1"]),
     );
     expect(breakAction.title).toBe(
       "Die Runner-KI hat mit Krash Subroutine 1 auf Filter gebrochen.",
@@ -4818,6 +4837,7 @@ describe("formatChronicleEvent", () => {
         pumpCount: 3,
         pumpStrengthStart: 0,
         pumpStrengthTotal: 3,
+        ...poolPump(6),
         pumpCreditCostTotal: 6,
         breakerStrengthAfter: 3,
       }),
@@ -4828,7 +4848,7 @@ describe("formatChronicleEvent", () => {
       "Die Runner-KI hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
     );
     expect(item.description).toBe(
-      "3× gepumpt: +3 Stärke für diese Begegnung; 6 Credits insgesamt.",
+      "3× gepumpt: +3 Stärke für diese Begegnung.",
     );
     expect(item.chips).toEqual(
       expect.arrayContaining([
@@ -4836,7 +4856,6 @@ describe("formatChronicleEvent", () => {
         "3× gepumpt",
         "+3 Stärke",
         "Stärke 0 → 3",
-        "6 Credits insgesamt",
       ]),
     );
   });
@@ -6342,7 +6361,11 @@ describe("formatChronicleEvent", () => {
       cardDefinitionId: 210,
       cardImplementationAbility: "activated",
       cardImplementationAbilityTiming: "runner_cost_penalty_support",
-      costPenaltySupportWindowId: 217,
+      sourceDefinitionId: 210,
+      sourceTrashed: true,
+      trashedCardDefinitionId: 210,
+      gainedCredits: 6,
+      paymentSupport: { gainEffectId: 0, paidCredits: 3 },
       resolvedEffects: [
         {
           effectId: 0,
@@ -6362,7 +6385,9 @@ describe("formatChronicleEvent", () => {
     });
     const effects = formatChronicleEffectItems(event, "runner");
 
-    expect(item.title).toBe("Du hast Swiss Bank Account genutzt.");
+    expect(item.title).toBe(
+      "Du: 3 Credits bezahlt und Swiss Bank Account getrasht, um 6 Credits zu erhalten.",
+    );
     expect(effects).toEqual([]);
   });
 
@@ -6564,7 +6589,7 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
     expect(paidItems[0]?.title).toBe(
-      "Loan from Chiba verlässt das Spiel; Runner zahlt 10 Credits.",
+      "Loan from Chiba verlässt das Spiel. Runner zahlt 10 Credits.",
     );
     expect(paidItems[0]?.chips).toEqual(
       expect.arrayContaining(["10 Credits gezahlt"]),
@@ -6594,7 +6619,7 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
     expect(lostItems[0]?.title).toBe(
-      "Loan from Chiba verlässt das Spiel; Runner verliert das Spiel.",
+      "Loan from Chiba verlässt das Spiel. Runner kann 10 Credits nicht zahlen und verliert das Spiel.",
     );
     expect(lostItems[0]?.importance).toBe("critical");
     expect(lostItems[0]?.chips).toEqual(
@@ -7284,7 +7309,8 @@ describe("formatChronicleEvent", () => {
         traceSuccessful: true,
         tagsAdded: 0,
         fangRunEnded: true,
-        fangRunLockCreditCost: 2,
+        runnerRunEnded: true,
+        runnerRunLockCreditCost: 2,
         hackerTrackerCountersAdded: 1,
       }),
       "runner",
@@ -7292,7 +7318,8 @@ describe("formatChronicleEvent", () => {
     const lockCleared = formatChronicleEvent(
       makeEvent("trigger_ability", {
         actor: "runner",
-        v1920RunnerRunLockAbility: "pay_to_remove_run_lock",
+        abilityId: "pay_to_remove_run_lock",
+        actionCostClicks: 1,
         runnerRunLockCreditCost: 2,
         runnerRunLockCleared: true,
       }),
@@ -7314,10 +7341,11 @@ describe("formatChronicleEvent", () => {
       { cardTitle: "Arasaka Owns You" },
     );
 
-    expect(trace.description).toContain("Karteneffekt beendet den Run");
-    expect(trace.chips).toContain("HTC +1");
+    expect(trace.title).toContain("Fang 2.0 hat den Run beendet.");
+    expect(trace.title).toContain("eine Aktion ausgeben und 2 Credits bezahlen");
+    expect(trace.title).toContain("Hacker Tracker Central erhält 1 Credit");
     expect(lockCleared.title).toBe(
-      "Du hast die Run-Sperre für 2 Credits entfernt.",
+      "Du: 2 Credits bezahlt und die Run-Sperre entfernt.",
     );
     expect(arasaka.title).toBe(
       "Du hast Arasaka Owns You gespielt und 4 Schaden ersetzt.",
@@ -7815,7 +7843,11 @@ describe("formatChronicleEvent", () => {
         turnActionOrdinalStart: 3,
         turnActionOrdinalEnd: 3,
       }),
-    ];
+    ].map((event) => ({
+      ...event,
+      stateVersionBefore: event.eventId - 1,
+      stateVersionAfter: event.eventId,
+    }));
     const actionUseByEventId = chronicleActionUseByEventId(events);
     const firstExtraActionUse = actionUseByEventId[108];
     const secondExtraActionUse = actionUseByEventId[109];
@@ -7878,6 +7910,7 @@ describe("formatChronicleEvent", () => {
       makeEvent("resolve_choice", {
         actor: "corp",
         eventId: 113,
+        nextTurnSide: "runner",
         discardResolved: true,
         hiddenZoneAction: "discard_phase",
       }),
@@ -7896,6 +7929,7 @@ describe("formatChronicleEvent", () => {
       makeEvent("resolve_choice", {
         actor: "runner",
         eventId: 118,
+        nextTurnSide: "corp",
         discardResolved: true,
         hiddenZoneAction: "discard_phase",
       }),
@@ -7903,8 +7937,8 @@ describe("formatChronicleEvent", () => {
         actor: "corp",
         eventId: 119,
       }),
-      makeEvent("end_turn", { actor: "corp", eventId: 120 }),
-      makeEvent("end_turn", { actor: "runner", eventId: 121 }),
+      makeEvent("end_turn", { actor: "corp", eventId: 120, nextTurnSide: "runner" }),
+      makeEvent("end_turn", { actor: "runner", eventId: 121, nextTurnSide: "corp" }),
     ];
     const turnNumbers = chronicleTurnNumberByEventId(events);
     const turnSides = chronicleTurnSideByEventId(events);
@@ -7932,8 +7966,10 @@ describe("formatChronicleEvent", () => {
       actor: "runner",
       discardResolved: true,
       hiddenZoneAction: "discard_phase",
+      nextTurnSide: "corp",
       resolvedEffects: [
         {
+          atTurnStart: true,
           effectId: 0,
           kind: "draw_cards",
           visibility: "public",
@@ -8078,8 +8114,10 @@ describe("formatChronicleEvent", () => {
     const damageEvent = makeEvent("end_turn", {
       actor: "corp",
       eventId: 122,
+      nextTurnSide: "runner",
       resolvedEffects: [
         {
+          atTurnStart: true,
           effectId: 0,
           kind: "damage",
           visibility: "public",
@@ -8098,8 +8136,10 @@ describe("formatChronicleEvent", () => {
     const noEffectEvent = makeEvent("end_turn", {
       actor: "corp",
       eventId: 123,
+      nextTurnSide: "runner",
       resolvedEffects: [
         {
+          atTurnStart: true,
           effectId: 0,
           kind: "counter_change",
           visibility: "public",

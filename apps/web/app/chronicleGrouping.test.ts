@@ -4,7 +4,6 @@ import {
   chronicleActionTypeBelongsToRunContext,
   chronicleAccessCompletesRun,
   chroniclePaymentSupportBelongsToRunPayload,
-  chroniclePaymentSupportFollowingRunGroupLabel,
   chronicleRunnerAbilityBelongsToRunPayload,
   chronicleResolveChoiceBelongsToRunPayload,
   groupChronicleEntriesForRender,
@@ -21,8 +20,13 @@ function entry(
   return {
     groupLabel,
     groupKind,
-    turnGroupLabel: "Zug 2 - Runner",
-    ...(groupInstanceKey ? { groupInstanceKey } : {}),
+    turn:
+      groupKind === "corp"
+        ? { key: "turn:corp:1", side: "corp", label: "Zug 1 - Korp" }
+        : { key: "turn:runner:2", side: "runner", label: "Zug 2 - Runner" },
+    groupInstanceKey:
+      groupInstanceKey ??
+      (groupKind === "corp" ? "turn:corp:1" : "turn:runner:2"),
     item: { id },
   };
 }
@@ -36,7 +40,8 @@ function debtEntry(
   return {
     groupLabel: "Zug 7 - Korp",
     groupKind: "corp",
-    turnGroupLabel: "Zug 7 - Korp",
+    turn: { key: "turn:corp:7", side: "corp", label: "Zug 7 - Korp" },
+    groupInstanceKey: "turn:corp:7",
     actionType,
     ...(actionDebtAdded ? { actionDebtAdded } : {}),
     item: {
@@ -127,24 +132,6 @@ describe("groupChronicleEntriesForRender", () => {
         cardImplementationAbilityTiming: "runner_main",
       }),
     ).toBe(false);
-    expect(
-      chroniclePaymentSupportFollowingRunGroupLabel(
-        {
-          cardImplementationAbility: "activated",
-          cardImplementationAbilityTiming: "runner_cost_penalty_support",
-        },
-        "Run auf HQ",
-      ),
-    ).toBe("Run auf HQ");
-    expect(
-      chroniclePaymentSupportFollowingRunGroupLabel(
-        {
-          cardImplementationAbility: "activated",
-          cardImplementationAbilityTiming: "runner_cost_penalty_support",
-        },
-        null,
-      ),
-    ).toBeNull();
   });
 
   it("keeps runner run-strength abilities in the active run group", () => {
@@ -178,10 +165,10 @@ describe("groupChronicleEntriesForRender", () => {
     ]);
   });
 
-  it("still merges adjacent non-run groups by their visible label", () => {
+  it("merges adjacent entries of one turn despite different labels", () => {
     const groups = groupChronicleEntriesForRender([
       entry("evt_gain_1", "Zug 1 - Korp", "corp"),
-      entry("evt_gain_2", "Zug 1 - Korp", "corp"),
+      entry("evt_gain_2", "Tour 1 - Corpo", "corp"),
     ]);
 
     expect(groups).toHaveLength(1);

@@ -259,7 +259,7 @@ export function startAardvarkInterceptionChoice(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
-    hiddenZoneAction: "aardvark_interception_window",
+    hiddenZoneAction: "breaker_reaction_opened",
     aardvarkWindowOpened: true,
   };
   return {
@@ -320,7 +320,9 @@ export function resolveAardvarkInterceptionChoice(
       );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      publicRevealDefinitionId: host.cards.definitionFor(aardvarkId).id,
+      cardId: aardvarkId,
+      sourceDefinitionId: aardvark.definitionId,
+      publicRevealDefinitionId: aardvark.definitionId,
       hiddenZoneBarrier: true,
       hiddenZoneAction: "aardvark_rez_trash_worm",
       aardvarkRezzed: true,
@@ -364,7 +366,7 @@ export function resolveAardvarkInterceptionChoice(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
-    hiddenZoneAction: "aardvark_declined_worm_use",
+    hiddenZoneAction: "breaker_reaction_declined",
     aardvarkRezzed: false,
   };
   delete host.state.pendingChoice;

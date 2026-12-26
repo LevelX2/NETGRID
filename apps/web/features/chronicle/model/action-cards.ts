@@ -452,7 +452,7 @@ export function describeRepairCard(facts: EventFacts, item: EventDraft): void {
     subject,
   } = facts;
   item.category = "card";
-  item.description = maintenancePaymentChronicle(
+  const payment = maintenancePaymentChronicle(
     payload,
     context.cardPresentationsById,
   );
@@ -473,7 +473,7 @@ export function describeRepairCard(facts: EventFacts, item: EventDraft): void {
     : item.cardTitle;
   item.title = phrase(
     subject,
-    `Wartung an ${target} durchgeführt · Überlastungsmarker entfernt${item.description ? `. ${item.description}` : ""}`,
+    `Wartung an ${target} durchgeführt · Überlastungsmarker entfernt${payment ? `. ${payment}` : ""}`,
   );
 }
 

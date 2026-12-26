@@ -1,4 +1,5 @@
 import { createTranslator } from "use-intl/core";
+import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it } from "vitest";
 import type { PublicGameEvent } from "@netgrid/shared";
 
@@ -885,10 +886,12 @@ describe("semantic chronicle localization", () => {
         aiReasonCode: "runner.encounter.pump_breaker",
         pumpBreakerId: "loony_goon_1",
         pumpStrengthAmount: 1,
-        pumpBreakerCreditCost: 1,
+        ...poolPump(1, 7 - index),
         breakerStrengthAfter: strengthAfter,
       }),
       eventId: index + 2,
+      stateVersionBefore: index + 3,
+      stateVersionAfter: index + 4,
     }));
     const [coalesced] = coalesceAiPumpPresentationEvents(pumpEvents);
 
@@ -901,12 +904,12 @@ describe("semantic chronicle localization", () => {
       formatChronicleEvent(coalesced!, "corp", {
         translate: translate("de"),
       }).title,
-    ).toBe("Die Runner-KI: Stärke von Loony Goon um 3 erhöht.");
+    ).toBe("Die Runner-KI: Stärke von Loony Goon um 3 erhöht. 3 Credits bezahlt.");
     expect(
       formatChronicleEvent(coalesced!, "corp", {
         translate: translate("en"),
       }).title,
-    ).toBe("The Runner AI: increased Loony Goon's strength by 3.");
+    ).toBe("The Runner AI: increased Loony Goon's strength by 3. Paid 3 credits.");
   });
 
   it("uses public card semantics without changing technical identity", () => {
@@ -1288,6 +1291,7 @@ describe("semantic chronicle localization", () => {
       translate: translate("de"),
     });
     const aspResultItem = formatChronicleEvent(aspResult, "corp", {
+      cardPresentationsById: { 433: { title: "Asp" } },
       translate: translate("de"),
     });
     const lockClearedItem = formatChronicleEvent(lockCleared, "corp", {
@@ -1301,9 +1305,9 @@ describe("semantic chronicle localization", () => {
     });
     expect(hiddenBidItem.title).not.toMatch(/\b0\b/);
     expect(aspResultItem).toMatchObject({
-      title: "Trace-Stärke 2 gegen Runner-Link 1: Trace erfolgreich.",
+      title: "Trace-Stärke 2 gegen Runner-Link 1: Trace erfolgreich. Asp hat den Run beendet. Für weitere Runs muss der Runner eine Aktion ausgeben und 1 Credit bezahlen.",
       description:
-        "Gebote: Du 2 Credits, Runner 1 Credit. Endstand: Trace 2 gegen Runner-Stärke 1; der Karteneffekt beendet den Run und sperrt weitere Runs bis zur Zahlung von 1 Credit.",
+        "Gebote: Du 2 Credits, Runner 1 Credit. Endstand: Trace 2 gegen Runner-Stärke 1.",
       category: "danger",
       visibility: "public",
     });
@@ -1551,6 +1555,7 @@ describe("semantic chronicle localization", () => {
     const pump = formatChronicleEvent(
       event("pump_breaker", {
         cardDefinitionId: 11018,
+        ...poolPump(2),
         pumpStrengthAmount: 1,
       }),
       "runner",
@@ -1619,7 +1624,7 @@ describe("semantic chronicle localization", () => {
       item.id.includes(":game-end:"),
     );
 
-    expect(pump.title).toBe("Du: Stärke von Krash um 1 erhöht.");
+    expect(pump.title).toBe("Du: Stärke von Krash um 1 erhöht. 2 Credits bezahlt.");
     expect(broken.title).toBe(
       "Du: Subroutine 1 von Brain Wash mit Krash gebrochen.",
     );

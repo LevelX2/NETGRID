@@ -1,3 +1,7 @@
+import { hasRunPaymentContext } from "./run-credit-payment";
+import { isPaymentSupport } from "./payment-support";
+import { breakerPause, hasPumpDebt } from "./breaker-payment";
+import { germanChronicleTranslate } from "./german-chronicle";
 import { visibleCardFields } from "./card-details";
 import type { PublicGameEvent } from "@netgrid/shared";
 import type { ChronicleContext, ChronicleItem, ChronicleViewer } from "./types";
@@ -16,10 +20,32 @@ export function formatChronicleEvent(
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
-  if (context.translate)
+  if (
+    context.translate ||
+    hasRunPaymentContext(event) ||
+    ((event.publicPayload.actionType ?? event.type) === "jack_out" &&
+      (event.publicPayload.jackOutIcePosition !== undefined ||
+        event.publicPayload.jackOutBeforeAccess === true)) ||
+    event.publicPayload.runStartLossApplied !== undefined ||
+    event.publicPayload.runStartAdvanceGrantedCredits !== undefined ||
+    isPaymentSupport(event) ||
+    hasPumpDebt(event) ||
+    event.publicPayload.runnerRunEnded === true ||
+    event.publicPayload.fangRunEnded === true ||
+    event.publicPayload.traceStep === "program_trash" ||
+    event.publicPayload.abilityId === "pay_to_remove_run_lock" ||
+    event.publicPayload.hiddenZoneAction === "breaker_reaction_declined" ||
+    event.publicPayload.hiddenZoneAction === "aardvark_rez_trash_worm" ||
+    (event.publicPayload.imminentEventType === "runner_installed_trash" &&
+      event.publicPayload.trashPreventionCauseDefinitionId !== undefined) ||
+    breakerPause(
+      event.publicPayload.actionType ?? event.type,
+      event.publicPayload,
+    )
+  )
     return formatSemanticChronicleEvent(event, side, {
       ...context,
-      translate: context.translate,
+      translate: context.translate ?? germanChronicleTranslate,
     });
   const { facts, item } = prepareEvent(event, side, context);
   const { payload, actor, actionUse, subject, label, turnNumber, turnSide } =

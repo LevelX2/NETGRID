@@ -66,7 +66,6 @@ import {
   recordRunnerDamageDuringCurrentAction,
   removeFromAllZones,
   requireDamageCoreHost,
-  sanitizeId,
   scoredAgendaKindForDefinition,
   scoredCorpAgendaIds,
   stringPayload,
@@ -521,7 +520,7 @@ export function createAddTagImminentEvent(
   publicContext: Record<string, unknown> = {},
 ): ImminentEvent {
   return {
-    eventId: `imminent_tag_${state.stateVersion + 1}_${sanitizeId(source)}`,
+    eventId: `imminent_tag_${state.stateVersion + 1}`,
     eventType: "add_tag",
     source: { kind: "game_rule" },
     controller: "corp",
@@ -821,7 +820,7 @@ export function createRunnerInstalledTrashImminentEvent(
   sourceDefinitionId?: CardDefinitionId,
 ): ImminentEvent {
   return {
-    eventId: `imminent_runner_trash_${state.stateVersion + 1}_${sanitizeId(source)}`,
+    eventId: `imminent_runner_trash_${state.stateVersion + 1}`,
     eventType: "runner_installed_trash",
     source:
       sourceCardId && sourceDefinitionId

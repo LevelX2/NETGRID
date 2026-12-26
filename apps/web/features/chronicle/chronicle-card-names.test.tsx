@@ -266,7 +266,7 @@ describe("chronicle names follow the displayed card language", () => {
         hackerTrackerCountersAdded: 1,
       });
       expect(items(gain, language, locale)[0]!.title).toContain(firm);
-      expect(items(trace, language, locale)[0]!.description).toContain(tracker);
+      expect(items(trace, language, locale)[0]!.title).toContain(tracker);
     },
   );
 

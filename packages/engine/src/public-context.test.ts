@@ -210,7 +210,7 @@ describe("publicContextForAction", () => {
       publicContextForAction(state, action, {
         agendaPointsForScoredCard: (_state, cardId) => points.get(cardId) ?? 0,
         cardCounter: () => 0,
-        cardStrengthModifier: () => 0,
+        breakerStrengthAfter: () => 0,
         creditCostForAction: () => 0,
         definitionFor: () => ({ type: "agenda", agendaPoints: 3 }) as never,
         pumpAmountForLegalAction: () => 0,
@@ -236,7 +236,7 @@ describe("publicContextForAction", () => {
       publicContextForAction(state, action, {
         agendaPointsForScoredCard: () => 0,
         cardCounter: () => 0,
-        cardStrengthModifier: () => 0,
+        breakerStrengthAfter: () => 0,
         creditCostForAction: () => 0,
         definitionFor: () => {
           throw new Error("not needed");
@@ -269,7 +269,7 @@ describe("publicContextForAction", () => {
       publicContextForAction(state, action, {
         agendaPointsForScoredCard: () => 0,
         cardCounter: () => 0,
-        cardStrengthModifier: () => 0,
+        breakerStrengthAfter: () => 0,
         creditCostForAction: () => 0,
         definitionFor: () => {
           throw new Error("not needed");
@@ -304,7 +304,7 @@ describe("publicContextForAction", () => {
     const context = publicContextForAction(state, action, {
       agendaPointsForScoredCard: () => 0,
       cardCounter: () => 0,
-      cardStrengthModifier: () => 0,
+      breakerStrengthAfter: () => 0,
       creditCostForAction: () => 0,
       definitionFor: () => {
         throw new Error("hidden install identity must not be read");
@@ -357,7 +357,7 @@ describe("publicContextForAction", () => {
         publicContextForAction(state, action, {
           agendaPointsForScoredCard: () => 0,
           cardCounter: () => 0,
-          cardStrengthModifier: () => 0,
+          breakerStrengthAfter: () => 0,
           creditCostForAction: () => 0,
           definitionFor: () => {
             throw new Error("not needed");
@@ -490,7 +490,7 @@ describe("publicContextForAction", () => {
       publicContextForAction(state, action, {
         agendaPointsForScoredCard: () => 0,
         cardCounter: () => 0,
-        cardStrengthModifier: () => 0,
+        breakerStrengthAfter: () => 0,
         creditCostForAction: () => 0,
         definitionFor: () => ({ title: "Mastermind" }) as never,
         pumpAmountForLegalAction: () => 0,
@@ -525,7 +525,7 @@ describe("publicContextForAction", () => {
       publicContextForAction(state, action, {
         agendaPointsForScoredCard: () => 0,
         cardCounter: () => 0,
-        cardStrengthModifier: () => 0,
+        breakerStrengthAfter: () => 0,
         creditCostForAction: () => 0,
         definitionFor: () => {
           throw new Error("not needed");
@@ -579,7 +579,7 @@ describe("publicContextForAction", () => {
     const context = publicContextForAction(state, action, {
       agendaPointsForScoredCard: () => 0,
       cardCounter: () => 0,
-      cardStrengthModifier: () => 0,
+      breakerStrengthAfter: () => 0,
       creditCostForAction: () => 0,
       definitionFor: () => {
         throw new Error("not needed");
@@ -634,7 +634,7 @@ describe("publicContextForAction", () => {
     const context = publicContextForAction(state, action, {
       agendaPointsForScoredCard: () => 0,
       cardCounter: () => 0,
-      cardStrengthModifier: () => 0,
+      breakerStrengthAfter: () => 0,
       creditCostForAction: () => 0,
       definitionFor: () => {
         throw new Error("not needed");
@@ -666,7 +666,7 @@ function traceTestDeps() {
   return {
     agendaPointsForScoredCard: () => 0,
     cardCounter: () => 0,
-    cardStrengthModifier: () => 0,
+    breakerStrengthAfter: () => 0,
     creditCostForAction: () => 0,
     definitionFor: () => {
       throw new Error("not needed");

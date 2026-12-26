@@ -77,11 +77,6 @@ export function isStoredPublicEventHistory(
   const cursor = before.chronicle;
   if (!cursor || !Number.isSafeInteger(cursor.turnNumber) || cursor.turnNumber < 1 ||
     (cursor.activeSide !== "corp" && cursor.activeSide !== "runner")) return false;
-  if (cursor.justEndedTurn && (
-    (cursor.justEndedTurn.side !== "corp" && cursor.justEndedTurn.side !== "runner") ||
-    !Number.isSafeInteger(cursor.justEndedTurn.turnNumber) || cursor.justEndedTurn.turnNumber < 1 ||
-    cursor.justEndedTurn.turnNumber !== cursor.turnNumber - 1
-  )) return false;
   return !history.context || (
     Number.isSafeInteger(history.context.turnNumber) && history.context.turnNumber >= 1 &&
     (history.context.turnSide === "corp" || history.context.turnSide === "runner")

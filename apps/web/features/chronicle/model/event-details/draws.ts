@@ -391,6 +391,7 @@ export function drawAndInstallDetail(
     )
       throw Error("chronicle_hardware_install_discount_unbound");
     return {
+      reportedInstallCost: paid,
       title: t("details.hardwareInstallCostDiscount", {
         sources: sources.join(", "),
         target,
@@ -503,6 +504,10 @@ export function drawAndInstallDetail(
       ),
     );
     return {
+      ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),
+      ...(status === "installed" && credits !== undefined
+        ? { reportedInstallCost: credits }
+        : {}),
       title: parts.join(" "),
       category: "card",
       visibility: "public",
@@ -595,11 +600,18 @@ export function completionDrawDetail(
       if (!source || amount === undefined)
         throw Error("chronicle_normal_maintenance_offer_missing");
       parts.push(
-        t(`details.${completionPrefix}Draw_opened`, { source, target, amount }),
+        completionPrefix === "normalMaintenance" &&
+          facts.event.publicPayload.actionType === "repair_card"
+          ? t("details.maintenanceDrawOffer", { source, amount })
+          : t(`details.${completionPrefix}Draw_opened`, { source, target, amount }),
       );
     }
     const cardDefinitionId = resultId ?? openedId!;
     return {
+      ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),
+      ...(facts.event.publicPayload.actionType === "repair_card"
+        ? { includeActionTitle: true }
+        : {}),
       title: parts.join(" "),
       category: "card",
       visibility: "public",

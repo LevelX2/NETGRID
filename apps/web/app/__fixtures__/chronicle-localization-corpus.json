@@ -271,7 +271,15 @@
       "side": "runner",
       "payload": {
         "actor": "runner",
-        "actionType": "pump_breaker"
+        "actionType": "pump_breaker",
+        "pumpBreakerCreditCost": 2,
+        "breakerCreditsPaid": 2,
+        "breakerPoolCreditsPaid": 2,
+        "breakerTemporaryCreditsPaid": 0,
+        "breakerBadPublicityCreditsPaid": 0,
+        "breakerHiddenHostedCreditsPaid": 0,
+        "breakerCreditSourceDefinitionIds": "",
+        "breakerCreditSourceAmounts": ""
       },
       "context": {},
       "catalog": 0
@@ -354,8 +362,10 @@
       "kind": "event",
       "side": "runner",
       "payload": {
-        "actor": "runner",
-        "actionType": "trash_resource"
+        "actor": "corp",
+        "actionType": "trash_resource",
+        "cardDefinitionId": 398,
+        "trashCostPaid": 2
       },
       "context": {},
       "catalog": 0
@@ -1458,8 +1468,22 @@
         "actor": "runner",
         "actionType": "jack_out",
         "serverLabel": "R&D",
-        "v1922CorpIceAbility": "viral_15_jack_out_tax",
-        "sourceDefinitionId": 488,
+        "serverId": "rd",
+        "jackOutBeforeAccess": true,
+        "abilityId": "jack_out_tax_after_passed_rezzed_ice",
+        "runCreditPayments": [
+          {
+            "purpose": "jackOut",
+            "runId": 1,
+            "amount": 1,
+            "poolCredits": 1,
+            "hiddenHostedCredits": 0,
+            "temporaryCredits": 0,
+            "badPublicityCredits": 0,
+            "reserves": []
+          }
+        ],
+        "jackOutAvoidedProgramTrashDefinitionIds": [488],
         "jackOutAdditionalCost": 1,
         "runnerCreditsAfter": 4
       },
@@ -3955,6 +3979,8 @@
         "installCostPaid": 2,
         "runnerInstallNormalCreditsPaid": 1,
         "runnerInstallHostedCreditsPaid": 1,
+        "runnerInstallRecurringCreditsPaid": 1,
+        "runnerInstallTemporaryCreditsPaid": 0,
         "runnerInstallPaymentSourceDefinitionIds": "287"
       },
       "context": {
@@ -4101,7 +4127,18 @@
         "actionType": "resolve_choice",
         "hiddenZoneBarrier": true,
         "hiddenZoneAction": "aardvark_rez_trash_worm",
-        "publicRevealDefinitionId": 561
+        "publicRevealDefinitionId": 561,
+        "sourceDefinitionId": 561,
+        "cardDefinitionId": 561,
+        "serverId": "r1",
+        "serverLabel": "Remote 1",
+        "rezCostPaid": 0,
+        "canceledBreaker": {
+          "kind": "strength",
+          "breakerDefinitionId": 710
+        },
+        "trashedCount": 1,
+        "trashedCardDefinitionId": 710
       },
       "context": {},
       "catalog": 0
@@ -4271,6 +4308,13 @@
         "aiReasonCode": "runner.encounter.pump_breaker",
         "pumpStrengthAmount": 1,
         "pumpBreakerCreditCost": 2,
+        "breakerCreditsPaid": 2,
+        "breakerPoolCreditsPaid": 2,
+        "breakerTemporaryCreditsPaid": 0,
+        "breakerBadPublicityCreditsPaid": 0,
+        "breakerHiddenHostedCreditsPaid": 0,
+        "breakerCreditSourceDefinitionIds": "",
+        "breakerCreditSourceAmounts": "",
         "breakerStrengthAfter": 1
       },
       "context": {},
@@ -4308,6 +4352,13 @@
         "pumpStrengthStart": 0,
         "pumpStrengthTotal": 3,
         "pumpCreditCostTotal": 6,
+        "breakerCreditsPaid": 6,
+        "breakerPoolCreditsPaid": 6,
+        "breakerTemporaryCreditsPaid": 0,
+        "breakerBadPublicityCreditsPaid": 0,
+        "breakerHiddenHostedCreditsPaid": 0,
+        "breakerCreditSourceDefinitionIds": "",
+        "breakerCreditSourceAmounts": "",
         "breakerStrengthAfter": 3
       },
       "context": {},
@@ -7399,6 +7450,15 @@
         "cardImplementationAbility": "activated",
         "cardImplementationAbilityTiming": "runner_cost_penalty_support",
         "costPenaltySupportWindowId": 217,
+        "sourceDefinitionId": 210,
+        "publicRevealDefinitionId": 210,
+        "sourceTrashed": true,
+        "trashedCardDefinitionId": 210,
+        "gainedCredits": 6,
+        "paymentSupport": {
+          "gainEffectId": 0,
+          "paidCredits": 3
+        },
         "resolvedEffects": [
           {
             "effectId": 0,
@@ -7430,6 +7490,15 @@
         "cardImplementationAbility": "activated",
         "cardImplementationAbilityTiming": "runner_cost_penalty_support",
         "costPenaltySupportWindowId": 217,
+        "sourceDefinitionId": 210,
+        "publicRevealDefinitionId": 210,
+        "sourceTrashed": true,
+        "trashedCardDefinitionId": 210,
+        "gainedCredits": 6,
+        "paymentSupport": {
+          "gainEffectId": 0,
+          "paidCredits": 3
+        },
         "resolvedEffects": [
           {
             "effectId": 0,
@@ -8355,7 +8424,8 @@
         "traceSuccessful": true,
         "tagsAdded": 0,
         "fangRunEnded": true,
-        "fangRunLockCreditCost": 2,
+        "runnerRunEnded": true,
+        "runnerRunLockCreditCost": 2,
         "hackerTrackerCountersAdded": 1
       },
       "context": {},
@@ -8369,7 +8439,8 @@
       "payload": {
         "actor": "runner",
         "actionType": "trigger_ability",
-        "v1920RunnerRunLockAbility": "pay_to_remove_run_lock",
+        "abilityId": "pay_to_remove_run_lock",
+        "actionCostClicks": 1,
         "runnerRunLockCreditCost": 2,
         "runnerRunLockCleared": true
       },

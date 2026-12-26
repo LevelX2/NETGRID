@@ -60,6 +60,8 @@ import {
   ensureSpecialZones,
   removeFromAllZones,
 } from "../state/zone-mutation";
+import { runnerCurrentEncounterBreakerStrength } from "../run/encounter-actions";
+import { visibleOwnCard } from "../view/card-view";
 import { configureEventContextHostComposition } from "../events/event-context-hosts";
 import { BAD_PUBLICITY_LOSS_THRESHOLD } from "../win-conditions";
 import {
@@ -1093,6 +1095,7 @@ export function configureFlowRuntimeBootstrap() {
             legalAction.payload = {
               ...(legalAction.payload ?? {}),
               ...rezAction.payload,
+              rezCostPaid: quote.finalCredits,
             };
           },
           resumePaidRunnerBreakerAction: (state, legalAction, countertrace) =>
@@ -1114,7 +1117,14 @@ export function configureFlowRuntimeBootstrap() {
     cards: {
       agendaPointsForScoredCard,
       cardCounter,
-      hostedProgramStrengthModifier: runtimePorts.hostedProgramStrengthModifier,
+      breakerStrengthAfter: (state, id) =>
+        state.run?.encounteredIceId && state.run.phase === "encounter_ice"
+          ? runnerCurrentEncounterBreakerStrength(
+              runtimePorts.runnerEncounterActionHostForState(state),
+              id,
+              state.run.encounteredIceId,
+            )
+          : visibleOwnCard(state, id).strength,
     },
     publicContext: {
       creditCostForAction: runtimePorts.creditCostForAction,

@@ -620,8 +620,13 @@ und die ICE-Bedingung von Sicherheit zahlt sich aus werden nicht veröffentlicht
 
 Der semantische Chronikformatter und das gerenderte ChroniclePanel zeigen
 Beginn, Verzicht, Teil- und Vollumleitung in DE/EN/FR aus beiden Sichten.
-Noch offene Gewinne erscheinen nicht als ausgezahlte Credits, und
-bestätigte Auswahlereignisse werden nicht als allgemeine Choices unterdrückt.
+Eine offene Verteilung ist keine Gutschrift. Nach dem Lieferabgleich
+prüft `chronicleSequencePresentation` das sichtbare Fenster vor der
+Verdichtung. Nur eine durchgehend belegte Auflösung entfernt die zugehörige
+Frage. Die auslösende Handlung und die Abrechnung bleiben sichtbar, auch
+wenn dieselbe Aktion eine neue Frage eröffnet. Beim Verzicht bleibt das
+Anlageziel erkennbar. Siehe [Ablaufvertrag](chronik-rework/Ablaufvertrag.md)
+und `apps/web/features/chronicle/chronicle-credit-gain-window.test.tsx`.
 Die native Regression liegt in
 `apps/web/app/maintenance-window-security-pays-chronicle.test.ts`.
 
@@ -633,6 +638,73 @@ Jede Position behält ihre eigene Karte, auch bei gleicher Definition. Auf dem
 Spielbrett werden die öffentlichen Positionen nur während der offenen Ansicht
 und in der zum Ereignis gehörenden Zustandsversion aufgedeckt. „Gesehen“
 bestätigt die Ansicht lokal.
+
+## Lieferungen der Spielchronik
+
+Für eine Partie und eine Sicht gilt der angenommene Vollstand mit seinen
+angeschlossenen Deltas oder der aktuelle Replay-Ausschnitt. Nach Undo ersetzt
+dieser Verlauf den bisherigen. `chronicleDeliveries` prüft ihn vor der ersten
+Zusammenfassung. Ein gesondertes Anzeigefenster darf aus dem übergebenen
+Zugkontext auswählen. Beide Eingaben gehören zur selben Sicht.
+
+- Die erste Lieferung bestimmt die Reihenfolge. Die öffentliche Identität
+  aus `historyRevision` und `eventId` erlaubt identische Wiederholungen auch
+  später im Fenster. Verschiedene IDs behalten eigene Belege. Ein älterer
+  Anfang mit neuerem Ende bleibt gültig. Eine zusammengefasste Darstellung
+  behält die Identität des Anfangs.
+- Nur bei wiederholter Identität die öffentlichen Fakten einschließlich der
+  geordneten Folgen vergleichen. Die Feldreihenfolge eines JSON-Objekts
+  ist unerheblich. Bei sonst gleicher Lieferung kann das von
+  `visibleEventTail` ergänzte Paar `chronicleTurnNumber` und
+  `chronicleTurnSide` erhalten bleiben. Der Zugkontext entsteht vor der
+  Verdichtung. Ein nachgelieferter Beleg gilt auch rückwärts innerhalb
+  desselben lückenlosen Zuges. Ohne Zugnummer kann `nextTurnSide` die
+  Seite für nachfolgende Handlungen belegen. Das Journal bleibt unverändert.
+- Abweichende Fakten (`conflicting_delivery`), gemischte Historien
+  (`ambiguous_history`) oder eine Auswahl außerhalb des angenommenen
+  Verlaufs (`outside_history`) sperren die Projektion des widersprüchlichen
+  Fensters. Die Diagnose enthält Code und öffentliche Identität. Die
+  Oberfläche zeigt eine übersetzte Fehlermeldung ohne Ereignisinhalt.
+  Lücken allein sind zulässig.
+
+### Aktionshinweise und Schaden
+
+`actionCueWindow` verwendet dieselben angenommenen Lieferungen für die
+Aktionshinweise, ihre Geräusche und Schadensanzeigen. Beim Einstieg ist
+die letzte Identität die Ausgangsposition. Ein angeschlossener Verlauf
+liefert nur jüngere Ereignisse. Fehlt der bisherige Endpunkt, erhält die
+Anzeige ausschließlich Ereignisse aus neueren Revisionen. So bleibt der
+gültige Anfang als Kontext für eine spätere Auflösung verfügbar. Eine
+Rücknahme allein spielt keine früheren Aktionen erneut ab.
+
+Die Revision gehört zum Hinweisschlüssel. Eine eigenständige Folge
+verwendet zusätzlich die ID ihres Chronikeintrags. Eine Schadensbestätigung
+und ihre Zuordnung zu einem Zugriff gelten nur bei gleicher öffentlicher
+Ereignisidentität. Eine widersprüchliche Lieferung bewegt die letzte
+gültige Position nicht. Solange der Katalog noch lädt, bleiben bereits
+abgespielte Quittungen an der bestätigten öffentlichen Identität gebunden.
+Nach einer Rücknahme behalten unbestätigte Zugriffe und Schäden des
+gültigen Anfangs ihren Platz. Aus dem Fenster gerückte ältere Ereignisse
+bleiben bis zur Bestätigung erhalten.
+
+## Zuggrenze in der Spielchronik
+
+`completeDiscardPhase` veröffentlicht `nextTurnSide` erst beim tatsächlichen
+Wechsel. Eine Zahlung für zwei Runs, eine offene Reaktion und ein noch
+ausstehender Abwurf gehören zum bisherigen Zug. Das gilt auch für den
+abschließenden Eintrag selbst. Die Engine kennzeichnet nur die während des
+neuen Zugbeginns angefügten Wirkungen mit `atTurnStart`. Die beginnende
+Seite kann vom Empfänger der Wirkung abweichen.
+
+Serverpräfix, Live-Ausschnitt und Web-Replay verwenden den gemeinsamen
+Cursor in `packages/shared/src/chronicle-turn-context.ts`. Die Korp beginnt
+mit Zug 1. Der Cursor rückt nach dem markierten Ereignis einmal weiter.
+Im Ereignis selbst gehören die markierten Wirkungen und die geöffnete
+Zugbeginnwahl bereits zum nächsten Zug, auch innerhalb eines Runabschlusses.
+`chrysalid-matrix-aubrey-run-pair.test.tsx` prüft beide Archiv-Runs im
+Runner-Zug 2 einschließlich Wiedereinstieg ab dem ersten Run und Pflichtzug
+der Korp. Die Tests für Zugbeginnreihenfolge und Einkommen prüfen den
+unmittelbaren und den durch Abwurf verzögerten Wechsel.
 
 ## Zugbeginnreihenfolge
 

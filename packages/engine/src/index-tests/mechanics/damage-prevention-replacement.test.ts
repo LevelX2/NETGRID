@@ -697,6 +697,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     );
     expect(preventionOption).toBeDefined();
     const eventId = state.imminentEvent?.eventId;
+    expect(eventId).toBe(`imminent_damage_${state.stateVersion}`);
     state = applyChoice(
       state,
       "runner",
@@ -784,6 +785,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
       state = apply(state, "runner", (action) => action.type === "access_card");
       state = applyChoice(state, "corp", "pay");
       const damageId = state.imminentEvent?.eventId;
+      expect(damageId).toBe(`imminent_damage_${state.stateVersion}`);
       let damageWindowId = state.eventModificationWindow?.windowId;
       expect(damageWindowId).toBe(state.stateVersion);
       expect(state.imminentEvent?.eventType).toBe("damage");
@@ -825,6 +827,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
       );
       expect(state.imminentEvent?.eventType).toBe("add_tag");
       const tagId = state.imminentEvent?.eventId;
+      expect(tagId).toBe(`imminent_tag_${state.stateVersion}`);
       expect(tagId).not.toBe(damageId);
       expect(state.eventModificationWindow?.eventId).toBe(tagId);
       const tagOption = state.pendingChoice?.options.find((entry) =>

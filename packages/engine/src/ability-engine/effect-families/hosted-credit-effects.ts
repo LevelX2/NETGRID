@@ -140,6 +140,9 @@ export function executeHostedCreditEffect(
           visibility: effect.visibility,
           side: context.controller,
           amount: addResult.amount,
+          ...(context.depositActivationFee !== undefined
+            ? { paidCredits: context.depositActivationFee }
+            : {}),
           counterType: "bit",
           addedCounterAmount: addResult.amount,
           remainingCounters: addResult.hostedCreditsAfter,

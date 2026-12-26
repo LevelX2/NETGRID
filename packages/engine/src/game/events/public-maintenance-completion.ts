@@ -1,5 +1,7 @@
 import type { GameState, LegalAction, PublicGameEvent } from "@netgrid/shared";
 
+import { maintenanceReserveEffectId } from "../turn/corp-maintenance-rewards";
+
 export function publicMaintenanceCompletion(
   before: GameState,
   after: GameState,
@@ -14,7 +16,13 @@ export function publicMaintenanceCompletion(
   if (typeof p?.maintenanceReserveId === "string") {
     const card = before.cardInstances[p.maintenanceReserveId],
       target = before.cardInstances[action.source];
+    // buildEventWithHost maps the native effect list to public indices in order.
+    const reserveEffectId = action.resolvedEffects?.findIndex(
+      (effect) => effect.effectId === maintenanceReserveEffectId(before),
+    );
     if (
+      reserveEffectId === undefined ||
+      reserveEffectId < 0 ||
       !card?.rezzed ||
       !target ||
       card.advancementCounters !==
@@ -24,6 +32,7 @@ export function publicMaintenanceCompletion(
       throw Error("maintenance_public_reserve_invalid");
     changes.push({
       status: "reserve",
+      reserveEffectId,
       sourceDefinitionId: card.definitionId,
       ...(target.rezzed || target.faceup
         ? { targetDefinitionId: target.definitionId }

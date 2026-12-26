@@ -1,3 +1,5 @@
+import { activatedRun } from "./activated-run";
+import { breakerPause } from "./breaker-payment";
 import { deckHostDetail } from "./chronicle-deck-host";
 import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
 import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
@@ -149,7 +151,15 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   ({ event, context, server }) =>
     accessInstalledTrashDetail(event, context, server),
   corpResourceTrashDetail,
-  hostedCreditWithdrawalDetail,
+  (facts) => {
+    const withdrawal = hostedCreditWithdrawalDetail(facts);
+    if (!withdrawal) return;
+    // A credit decision can settle while the other one is just opening.
+    const gain = creditGainReplacementDetail(facts);
+    return facts.p.creditGainReplacement?.resolved
+      ? appendEventDetail(gain, withdrawal)
+      : appendEventDetail(withdrawal, gain);
+  },
   firstDamageDrawDecisionDetail,
   corpDrawProgressDetail,
   revealedStackInstallationDetail,
@@ -229,6 +239,11 @@ const BASE_DETAIL_PRESENTERS: readonly ((
 function baseEventDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
+  if (facts.action === "jack_out")
+    return appendEventDetail(
+      passAndRunContinuationDetail(facts),
+      creditGainReplacementDetail(facts),
+    );
   for (const present of BASE_DETAIL_PRESENTERS) {
     const detail = present(facts);
     if (detail !== undefined) return detail;
@@ -422,6 +437,8 @@ export function chronicleEventDetail(
   subject: string,
   server: string,
 ): ChronicleDetail | undefined {
+  const p = event.publicPayload;
+  if (breakerPause(p.actionType ?? event.type, p)) return;
   // A completion change already carries the complete public outcome.
   const completion = maintenanceCompletionDetail(event, context);
   if (completion) return completion;
@@ -438,7 +455,16 @@ export function chronicleEventDetail(
       baseEventDetail(facts),
     automaticDamagePreventionDetail(facts),
   );
-  const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));
+  const toll = scoredRunStartTagTollDetail(facts);
+  const withToll =
+    toll?.title &&
+    p.scoredRunStartTollStatus === "offered" &&
+    (activatedRun(event) !== undefined ||
+      p.runStartLossApplied !== undefined ||
+      p.runStartAdvanceGrantedCredits !== undefined ||
+      p.runCreditPayments?.some((payment) => payment.purpose === "startTax"))
+      ? { ...base, runStartTollOffer: toll.title }
+      : appendEventDetail(base, toll);
   const withDifficulty = appendEventDetail(withToll, scoredTitleDifficultyDetail(facts));
   return appendEventDetail(appendEventDetail(withDifficulty, measurement), discount);
 }

@@ -1,3 +1,5 @@
+import { accessibleCreditText } from "../test-utils/markup";
+import { publicChronicleCardDefinitionIds } from "../features/chronicle/chronicle-public-card-ids";
 import { publicInstallationOf } from "../../../packages/engine/src/game/state/public-installation";
 import { expect, it } from "vitest";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
@@ -20,6 +22,7 @@ import {
   fixture,
   install,
   repair,
+  replay,
   start,
 } from "../../../tests/maintenance-window/for-the-next-breakdown/fixture";
 import de from "../messages/de.json";
@@ -53,6 +56,7 @@ it.each(["de", "en", "fr"] as const)(
     f.state.runner.credits = 2;
     const paid = apply(f.state, repair(f.state, f.target, [1]));
     const empty = apply(paid, repair(paid, f.second, [1]));
+    replay(f.state, empty);
     expect(paid.runner.credits).toBe(1);
     expect(paid.cardInstances[f.sources[0]!]!.counters?.bit).toBe(1);
     expect(paid.cardInstances[f.target]!.maintenance).not.toBe(true);
@@ -129,11 +133,12 @@ it.each(["de", "en", "fr"] as const)(
           expect(item.title).toContain(
             cards[kind === "paid" ? 701 : 689]!.title,
           );
-          expect(item.description).toMatch(/Credits|credits|crédits/);
-          expect(item.title).toContain(item.description);
+          expect(item.title).toMatch(/Credits|credits|crédits/);
+          expect(item.description ?? "").not.toContain(cards[715]!.title);
+          expect(publicChronicleCardDefinitionIds(event)).toContain(715);
           expect(html).toContain("1");
           if (kind === "empty") {
-            expect(item.description).toMatch(/getrasht|trashed|effacé/);
+            expect(item.title).toMatch(/getrasht|trashed|effacé/);
             expect(html).toMatch(/getrasht|trashed|effacé/);
           }
         }
@@ -212,3 +217,128 @@ it.each(["de", "en", "fr"] as const)(
     }
   },
 );
+
+it.each(["de", "en", "fr"] as const)(
+  "keeps actual maintenance splits, copies and trash once per event in %s",
+  (locale) => {
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (e) => {
+        throw e;
+      },
+    }) as unknown as ChronicleTranslate;
+    for (const amounts of [
+      [0, 0],
+      [1, 1],
+      [0, 2],
+      [0, 1],
+    ]) {
+      const f = fixture(2);
+      const done = apply(f.state, repair(f.state, f.target, amounts));
+      replay(f.state, done);
+      const pool = 2 - amounts[0]! - amounts[1]!;
+      expect(f.state.runner.credits - done.runner.credits).toBe(pool);
+      expect(done.cardInstances[f.target]!.maintenance).not.toBe(true);
+      for (const side of ["corp", "runner"] as const) {
+        const event = getPlayerView(done, side).publicEvents.at(-1)!;
+        const ids = new Set(publicChronicleCardDefinitionIds(event));
+        expect(ids.has(715)).toBe(pool !== 2);
+        const cards = Object.fromEntries(
+          listPublicCardViews()
+            .filter((c) => ids.has(c.cardDefinitionId))
+            .map((c) => [
+              c.cardDefinitionId,
+              { title: c.localizations?.[locale]?.title ?? c.title },
+            ]),
+        );
+        const payment = event.publicPayload.normalMaintenancePayment!;
+        expect(payment.poolCredits).toBe(pool);
+        expect(payment.sources.map((s) => s.amount)).toEqual(amounts);
+        const parts: string[] = [];
+        const trash: string[] = [];
+        for (const [i, amount] of amounts.entries()) {
+          const id = f.sources[i]!;
+          const remaining = 2 - amount;
+          expect(done.cardInstances[id]!.counters?.bit ?? 0).toBe(remaining);
+          expect(done.runner.heap.includes(id)).toBe(remaining === 0);
+          if (!amount) continue;
+          const card = cards[715]!.title,
+            copy = i + 1;
+          parts.push(
+            translate("event.maintenancePaymentSource", {
+              card,
+              amount,
+              copy,
+              remaining,
+            }),
+          );
+          if (!remaining)
+            trash.push(
+              translate("event.maintenancePaymentEmpty", { card, copy }),
+            );
+        }
+        if (pool === 1)
+          parts.push(translate("event.breakerPaymentPool", { amount: pool }));
+        const label =
+          pool === 2
+            ? translate("event.maintenancePaymentPool", { amount: pool })
+            : translate("event.breakerPayment", {
+                amount: 2,
+                sources: parts.join(", "),
+              });
+        const normalize = (s: string) =>
+          s.replace(/\s+/gu, " ").replace(/\s+([:.;])/gu, "$1");
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+              onError={(e) => {
+                throw e;
+              }}
+            >
+              <ChroniclePanel
+                events={[event]}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const text = normalize(accessibleCreditText(html));
+          for (const fragment of [label, ...trash])
+            expect(text.split(normalize(fragment))).toHaveLength(2);
+          if (!amounts[0]) expect(text).not.toContain("#1");
+          if (!amounts[1]) expect(text).not.toContain("#2");
+        }
+      }
+    }
+  },
+);
+
+it("rejects ambiguous maintenance contributions before assigning a copy", () => {
+  const f = fixture(2);
+  const done = apply(f.state, repair(f.state, f.target, [1, 1]));
+  const event = getPlayerView(done, "corp").publicEvents.at(-1)!;
+  const payment = event.publicPayload.normalMaintenancePayment!;
+  const source = payment.sources[0]!;
+  for (const invalid of [source, { ...payment.sources[1]!, amount: -1 }]) {
+    const changed = {
+      ...event,
+      publicPayload: {
+        ...event.publicPayload,
+        normalMaintenancePayment: { ...payment, sources: [source, invalid] },
+      },
+    };
+    expect(() => publicChronicleCardDefinitionIds(changed)).toThrow(
+      "chronicle_maintenance_payment_source_invalid",
+    );
+  }
+});

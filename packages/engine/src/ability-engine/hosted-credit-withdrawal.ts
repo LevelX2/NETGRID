@@ -120,6 +120,9 @@ export function resolveHostedCreditWithdrawal(
     sourceDefinitionId: q.definition.id,
     cardId: id,
     hostedCreditWithdrawalResolved: true,
+    // This choice executes one take effect. Public effect IDs are allocated
+    // in append order by buildEventWithHost before recipient filtering.
+    hostedCreditWithdrawalEffectId: action.resolvedEffects?.length ?? 0,
     ...result.publicPayload,
   };
   deps.appendResolvedEffectsToPayload(action, result.resolvedEffects);

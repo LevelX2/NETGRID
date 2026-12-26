@@ -532,7 +532,7 @@ export function runnerTracePaymentPublicPayload(
           receipt.sourceDefinitionIds.join(","),
         traceLinkCreditPayments: JSON.stringify(receipt.sourcePayments),
       }
-    : {};
+    : { runnerCreditsSpent: receipt.runnerCreditsSpent };
 }
 
 export function postBidLinkPaymentPublicPayload(

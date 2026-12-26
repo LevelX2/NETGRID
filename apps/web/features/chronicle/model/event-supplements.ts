@@ -1,3 +1,16 @@
+import { endTurnSourceTrash } from "./leave-play-payment";
+import { rezPayment, rezPaymentText } from "./rez-payment";
+import { isPaymentSupport } from "./payment-support";
+import {
+  breakerPayment,
+  breakerPause,
+  hasPumpDebt,
+  pumpDebtText,
+  pumpPayment,
+} from "./breaker-payment";
+import { activatedRun, activatedRunEnd, activatedRunOutcomes } from "./activated-run";
+import { runCreditPaymentText, runStartLoss, runStartLossText } from "./run-credit-payment";
+import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment, runnerReservePaymentText } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
@@ -51,10 +64,15 @@ export function chronicleEventSupplement(
     actorSubject: string;
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
+    reportedInstallCost?: number;
+    runStartTollOffer?: string;
+    reportedTraceTrash?: boolean;
   },
 ): ChronicleItem {
   const t = context.translate!;
   const p = event.publicPayload;
+  const pause = breakerPause(p.actionType ?? event.type, p);
+  if (pause === "funding") return item;
   const n = (...keys: string[]) => firstNumber(p, keys);
   const s = (...keys: string[]) => firstString(p, keys);
   const name = (id: CardDefinitionId | undefined) =>
@@ -70,28 +88,42 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
-  if (p.corpIceRezContributionsJson !== undefined) {
-    const raw = p.corpIceRezContributionsJson;
-    const regular = n("corpIceRezRegularCreditsPaid");
-    const records: unknown = typeof raw === "string" && JSON.parse(raw);
-    if (!Array.isArray(records) || !records.length || regular === undefined ||
-        !Number.isSafeInteger(regular) || regular < 0)
-      throw Error("chronicle_ice_rez_payment_invalid");
-    let hosted = 0;
-    for (const entry of records) {
-      if (!isCardDefinitionId(entry?.sourceDefinitionId) ||
-          !Number.isSafeInteger(entry.amount) || entry.amount <= 0)
-        throw Error("chronicle_ice_rez_source_invalid");
-      const source = name(entry.sourceDefinitionId);
-      if (!source) throw Error("chronicle_ice_rez_source_missing");
-      hosted += entry.amount;
-      outcomes.push(t("details.rezFromCard", { source, amount: entry.amount }));
-    }
-    if (hosted !== n("corpIceRezHostedCreditsPaid") ||
-        hosted + regular !== n("rezCostPaid"))
-      throw Error("chronicle_ice_rez_total_invalid");
-    if (regular > 0) outcomes.push(t("details.paymentPool", { amount: regular }));
+  const activationIncome: string[] = [];
+  const runStartOutcomes = (p.actionType ?? event.type) === "jack_out"
+    ? []
+    : runCreditPaymentText(event, name, t);
+  const activation = activatedRun(event);
+  const activatedSource = activation && name(activation.source);
+  if (activation) {
+    if (!activatedSource) throw Error("chronicle_activated_run_source_missing");
+    runStartOutcomes.push(
+      ...activatedRunOutcomes(activation, t, context.cardPresentationsById),
+    );
   }
+  const loss = runStartLoss(event);
+  if (loss && !loss.afterAdvance)
+    runStartOutcomes.push(runStartLossText(loss, name, t));
+  const pump = pumpPayment(event);
+  if (pump) outcomes.push(runnerReservePaymentText(pump, name, t));
+  const breaker = breakerPayment(event);
+  const breakCost = n("breakSubroutineTotalCost", "breakSubroutineCreditCost");
+  if (breaker) {
+    if (breakCost !== undefined && breakCost !== breaker.total)
+      throw Error("chronicle_breaker_payment_price_conflict");
+    outcomes.push(
+      breaker.total === 0 &&
+        (p.breakerTrashedAsCost === true || p.breakerEnteredMaintenance === true)
+        ? t("event.breakerPaymentPoolOnly", { amount: 0 })
+        : breakCost && breaker.poolCredits === breaker.total
+          ? t("details.breakCost", { amount: breakCost })
+          : runnerReservePaymentText(breaker, name, t),
+    );
+  }
+  const rez = rezPayment(event);
+  if (rez)
+    outcomes.push(
+      ...rezPaymentText(rez, !!presentation.rezPaymentPresentedInTitle, name, t),
+    );
   for (const [field, key] of [
     ["runnerCentralRunCreditBanksPaidJson", "centralRunBankPaid"],
     ["runnerCentralRunCreditBanksExpiredJson", "centralRunBankExpired"],
@@ -139,24 +171,11 @@ export function chronicleEventSupplement(
     );
   }
 
-  if (!p.hostedCreditWithdrawal) {
-    for (const effect of p.resolvedEffects ?? []) {
-      if (
-        effect.kind === "trash_source_when_empty" &&
-        effect.reason === "empty_credit_reserve"
-      ) {
-        const source = name(effect.sourceDefinitionId);
-        if (!source)
-          throw Error("chronicle_empty_credit_reserve_source_missing");
-        outcomes.push(t("details.hostedWithdrawalEmpty", { source }));
-      }
-    }
-  }
   const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
   const accessedIceOutcomes = chronicleAccessedIceInstallation(p, context);
   const sacrificeRunOutcomes = chronicleResourceSacrificeRemoteRun(p, context);
   outcomes.push(...discardOutcomes, ...accessedIceOutcomes, ...sacrificeRunOutcomes);
-  let hasCompactOutcomes = discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
+  let hasCompactOutcomes = !!activation || discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
   if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
     const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
       sourceDefinitionId: number;
@@ -562,13 +581,19 @@ export function chronicleEventSupplement(
       due <= 0
     )
       throw Error("chronicle_run_advance_receipt_invalid");
-    outcomes.push(
+    runStartOutcomes.push(
       t("details.runCreditAdvance", { source, granted, due, runNumber }),
     );
     if (scheduledDamage > 0)
-      outcomes.push(
+      runStartOutcomes.push(
         t("details.runCreditAdvanceDamageDue", { amount: scheduledDamage }),
       );
+    hasCompactOutcomes = true;
+  }
+  if (loss?.afterAdvance)
+    runStartOutcomes.push(runStartLossText(loss, name, t));
+  if (presentation.runStartTollOffer) {
+    runStartOutcomes.push(presentation.runStartTollOffer);
     hasCompactOutcomes = true;
   }
   const collateralSourceDefinitionId = firstDefinitionId(p, [
@@ -704,29 +729,6 @@ export function chronicleEventSupplement(
       hasCompactOutcomes = true;
     }
   }
-  const licenseRunSource = name(
-    firstDefinitionId(p, ["licenseRunSourceDefinitionId"]),
-  );
-  const licenseRunSubtype = s("licenseRunIceBaseStrengthZeroSubtype");
-  if (
-    licenseRunSource &&
-    (licenseRunSubtype === "code_gate" || licenseRunSubtype === "wall")
-  ) {
-    outcomes.push(
-      t("details.licenseRunBaseZero", {
-        source: licenseRunSource,
-        ice: t(
-          licenseRunSubtype === "code_gate"
-            ? "details.licenseCodeGates"
-            : "details.licenseWalls",
-        ),
-      }),
-    );
-    hasCompactOutcomes = true;
-  } else if (licenseRunSource && n("licenseRunIceStrengthDelta") === -1) {
-    outcomes.push(t("details.licenseRunReduce", { source: licenseRunSource }));
-    hasCompactOutcomes = true;
-  }
   const heapSource = name(
     firstDefinitionId(p, ["runnerHeapTopPlayGrantDefinitionId"]),
   );
@@ -837,19 +839,9 @@ export function chronicleEventSupplement(
   const protectedRunSource = firstDefinitionId(p, [
     "protectedRunSourceDefinitionId",
   ]);
-  const protectedRunStrength = n("protectedRunEncounterStrengthIncrease");
   const protectedRunTitle = name(protectedRunSource);
   const ignoredSubroutines = n("protectedRunIgnoredApSubroutines");
   const ignoredRunDamage = n("ignoredRunDamage");
-  if (protectedRunTitle && protectedRunStrength) {
-    outcomes.push(
-      t("details.protectedRun", {
-        source: protectedRunTitle,
-        strength: protectedRunStrength,
-      }),
-    );
-    hasCompactOutcomes = true;
-  }
   if (protectedRunTitle && ignoredSubroutines) {
     outcomes.push(
       t("details.protectedRunIgnoredAp", {
@@ -1331,15 +1323,6 @@ export function chronicleEventSupplement(
         ? MERGED_ABILITY_EFFECT_KEYS[effect.kind]
         : undefined) ?? MERGED_EFFECT_KEYS[effect.kind];
     if (!key) continue;
-    if (
-      (effect.kind === "take_hosted_credits" &&
-        n("hostedCreditsTaken") !== undefined) ||
-      (effect.kind === "add_hosted_credits" &&
-        n("hostedCreditsAdded") !== undefined &&
-        !["install_card", "rez_card", "rez_ice"].includes(action) &&
-        s("drawInstallStatus") !== "installed")
-    )
-      continue;
     const sourceCardResult =
       effect.kind === "add_hosted_credits" ||
       effect.kind === "trash_source" ||
@@ -1351,12 +1334,33 @@ export function chronicleEventSupplement(
       (sourceCardResult || effect.side !== undefined)
         ? COMPACT_MERGED_EFFECT_KEYS[effect.kind]
         : undefined;
+    if (
+      action === "activated_card_ability" &&
+      ((effect.kind === "take_hosted_credits" && amount === 0) ||
+        (effect.kind === "add_hosted_credits" && effect.paidCredits !== undefined))
+    ) {
+      const compact = compactKey !== undefined && effect.side === item.actor;
+      outcomes.push(
+        hostedCreditActionTitle(effect, presentation.actorSubject, source, t, compact),
+      );
+      if (compact) hasCompactOutcomes = true;
+      continue;
+    }
+    // Prepaid income is available for the start tax. Reactions such as
+    // redirection and ICE strength offers are opened only after the debit.
+    const destination =
+      p.prepaidRunActivationPaid === true &&
+      effect.kind === "gain_credits" &&
+      effect.sourceDefinitionId === p.sourceDefinitionId &&
+      effect.side === "runner"
+        ? activationIncome
+        : outcomes;
     if (compactKey) {
       const result = t(`details.${compactKey}`, {
         amount: known(amount),
         damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
       });
-      outcomes.push(
+      destination.push(
         !sourceCardResult && effect.side !== item.actor
           ? t("details.compactForSide", {
               subject:
@@ -1370,7 +1374,7 @@ export function chronicleEventSupplement(
       hasCompactOutcomes = true;
       continue;
     }
-    outcomes.push(
+    destination.push(
       t(`details.${key}`, {
         damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
         amount: known(amount),
@@ -1390,6 +1394,8 @@ export function chronicleEventSupplement(
       }),
     );
   }
+  if (activationIncome.length || runStartOutcomes.length)
+    outcomes.unshift(...activationIncome, ...runStartOutcomes);
   if (
     n("hostedCreditsAfter") !== undefined &&
     n("hostedCreditsAfter") !==
@@ -1400,6 +1406,10 @@ export function chronicleEventSupplement(
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
   if (
     boolean(p, "sourceTrashed") === true &&
+    !activation?.trashed &&
+    !endTurnSourceTrash(p) &&
+    !isPaymentSupport(event) &&
+    !presentation.reportedTraceTrash &&
     p.damageProtectionDefinitionId === undefined &&
     p.hiddenResourcePostMeatDamageDecision !== "apply" &&
     !mergedEffects.some(
@@ -1413,11 +1423,19 @@ export function chronicleEventSupplement(
       const reaction = name(firstDefinitionId(p, ["sourceDefinitionId"]));
       if (!reaction) throw Error("chronicle_tag_reaction_source_missing");
       outcomes.push(t("details.sourceTrashed", { source: reaction }));
+    } else if (
+      p.imminentEventType === "runner_installed_trash" &&
+      p.eventModificationDecision === "apply"
+    ) {
+      const protection = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+      if (!protection) throw Error("chronicle_trash_prevention_source_missing");
+      outcomes.push(t("details.protectionConsumed", { source: protection }));
     } else if (action === "activated_card_ability")
       outcomes.push(t("details.sourceTrashed", { source }));
     else add("sourceTrashed", { source });
   }
   if (
+    !rez &&
     s("hiddenZoneAction") === "successful_run_temporary_encounter" &&
     n("rezCostPaid") !== undefined &&
     !presentation.rezPaymentPresentedInTitle
@@ -1429,35 +1447,24 @@ export function chronicleEventSupplement(
   )
     add("revealedCount", { count: n("revealedCount")! });
   if (action === "install_card" || s("drawInstallStatus") === "installed") {
-    const total = n("installCostPaid", "iceInstallTotalCost");
-    if (
-      total !== undefined &&
-      !(
-        event.choiceSummary?.kind === "search" && total === p.drawInstallCredits
-      )
-    )
-      add("installCost", { total });
-    const payments = [
-      ["runnerInstallNormalCreditsPaid", "paymentPool"],
-      ["runnerInstallHostedCreditsPaid", "paymentHosted"],
-      ["runnerInstallTemporaryCreditsPaid", "paymentTemporary"],
-      ["iceInstallAdditionalCost", "paymentExtra"],
-    ] as const;
-    for (const [field, key] of payments)
-      if (n(field) !== undefined && n(field)! > 0)
-        add(key, { amount: n(field)! });
+    const payment = runnerInstallPayment(event);
+    if (payment) {
+      outcomes.push(
+        ...installPaymentText(payment, presentation.reportedInstallCost, name, t),
+      );
+    } else {
+      const total = n("installCostPaid", "iceInstallTotalCost");
+      if (total !== undefined && presentation.reportedInstallCost === undefined)
+        add("installCost", { total });
+    }
+    const extra = n("iceInstallAdditionalCost");
+    if (extra !== undefined && extra > 0) add("paymentExtra", { amount: extra });
     const replacements = cardDefinitionIdsFromCsv(p.trashedDeckDefinitionIds)
       .map(name)
       .filter(Boolean)
       .join(", ");
     if (replacements) add("replacedDecks", { cards: replacements });
   }
-  if (
-    (action === "rez_card" || action === "rez_ice") &&
-    n("rezCostPaid") !== undefined &&
-    !presentation.rezPaymentPresentedInTitle
-  )
-    add("rezPaid", { amount: n("rezCostPaid")! });
   if (action === "score_agenda" || action === "steal_agenda") {
     if (
       s("agendaAccessReplacement") !==
@@ -1487,14 +1494,14 @@ export function chronicleEventSupplement(
         sources: s("stealCostSourceTitles") ?? "",
       });
   }
-  if (action === "pump_breaker") {
+  if (action === "pump_breaker" && !pause) {
+    if (hasPumpDebt(event)) outcomes.push(pumpDebtText(event, t));
     if (boolean(p, "aiPumpPresentation") === true)
       add("pumpTotal", {
         count: known(n("pumpCount")),
         strength: known(n("pumpStrengthTotal")),
         before: known(n("pumpStrengthStart")),
         after: known(n("breakerStrengthAfter")),
-        paid: known(n("pumpCreditCostTotal")),
       });
     else
       add("pumpDetails", {
@@ -1504,21 +1511,22 @@ export function chronicleEventSupplement(
             : `${n("pumpStrengthAmount")! >= 0 ? "+" : "−"}${Math.abs(n("pumpStrengthAmount")!)}`,
         duration: s("pumpStrengthDuration") ?? "current_encounter",
         after: known(n("breakerStrengthAfter")),
-        cost: known(n("pumpBreakerCreditCost")),
       });
   }
-  if (
-    action === "break_subroutine" &&
-    n("breakSubroutineTotalCost", "breakSubroutineCreditCost") !== undefined
-  ) {
-    add("breakCost", {
-      amount: n("breakSubroutineTotalCost", "breakSubroutineCreditCost")!,
-    });
+  if (action === "break_subroutine" && breakCost !== undefined) {
+    if (!breaker) add("breakCost", { amount: breakCost });
     const selective = n("breakSubroutineSelectedAdditionalCost") ?? 0;
     const abilityUse = n("breakAbilityUseAdditionalCost") ?? 0;
     const remainder =
       (n("breakSubroutineAdditionalCost") ?? 0) - selective - abilityUse;
-    if (remainder > 0) add("breakSurcharge", { amount: remainder });
+    // The remaining surcharge may combine hardware, ICE and fort modifiers.
+    if (remainder > 0)
+      add(
+        s("runnerHardwareAbility") === "runner_hardware_break_cost_modifier"
+          ? "breakHardwareSurcharge"
+          : "breakSurcharge",
+        { amount: remainder },
+      );
     if (selective > 0) {
       const ids = cardDefinitionIdsFromCsv(
         s("breakSubroutineSelectedCostSourceDefinitionIds"),
@@ -1613,13 +1621,33 @@ export function chronicleEventSupplement(
     boolean(p, "agendaPurgeTargetChoiceOpened") === true
   )
     add("pendingTrash", { count: n("pendingTrashCount")! });
-  if (boolean(p, "fangRunEnded") === true)
-    add("fangLock", { cost: known(n("fangRunLockCreditCost")) });
+  if (
+    p.traceSuccessEffect === "trash_runner_resource_and_add_tag" &&
+    p.trashedCount === 1
+  ) {
+    const source = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+    const target = name(firstDefinitionId(p, ["trashedCardDefinitionId"]));
+    if (!source || !target || p.trashedCardType !== "resource")
+      throw Error("chronicle_trace_resource_trash_missing");
+    outcomes.push(t("details.traceResourceLost", { source, target }));
+  }
+  if (p.runnerRunEnded === true || p.fangRunEnded === true || p.traceStep === "program_trash") {
+    const source = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+    const cost = n("runnerRunLockCreditCost");
+    if (!source || cost === undefined || !Number.isSafeInteger(cost) || cost <= 0)
+      throw Error("chronicle_trace_run_lock_missing");
+    outcomes.push(t("details.traceRunLock", { source, cost }));
+    if (p.trashedCardType === "program" && p.trashedCount === 1) {
+      const card = name(firstDefinitionId(p, ["trashedCardDefinitionId"]));
+      if (!card) throw Error("chronicle_trace_program_missing");
+      outcomes.push(t("details.traceProgramLost", { card }));
+    }
+  }
   const trackerCounters = n("hackerTrackerCountersAdded");
   if (trackerCounters !== undefined) {
     const source = name(HACKER_TRACKER_CENTRAL_ID);
     if (!source) throw Error("chronicle_hacker_tracker_source_unbound");
-    add("hackerTracker", { source, amount: trackerCounters });
+    outcomes.push(t("details.hackerTracker", { source, amount: trackerCounters }));
   }
   if (s("purgedCounterSummary"))
     for (const entry of s("purgedCounterSummary")!.split(";")) {
@@ -1635,6 +1663,8 @@ export function chronicleEventSupplement(
       paid: known(n("actionDebtPaid")),
       before: n("corpActionDebtTotalBefore")!,
     });
+  const completed = activation && activatedRunEnd(activation, t);
+  if (completed) outcomes.push(completed);
   if (!lines.length && !outcomes.length) return item;
   return {
     ...item,
@@ -1642,7 +1672,7 @@ export function chronicleEventSupplement(
       presentation.replaceGenericTitle && hasCompactOutcomes
         ? t("details.abilityWithOutcomes", {
             subject: presentation.actorSubject,
-            source,
+            source: activatedSource ?? source,
             outcomes: outcomes
               .map((outcome) => outcome.replace(/\.$/u, ""))
               .join(" · "),

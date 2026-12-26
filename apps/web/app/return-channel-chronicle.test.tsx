@@ -1,3 +1,4 @@
+import { installRunnerProgramForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
@@ -105,7 +106,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(allocationText).not.toMatch(/bezahlt|paid|payés/);
       const paidText = render(paid);
       expect(paidText).toContain(presentations[1216]!.title);
-      expect(paidText).toMatch(/bezahlt|paid|payés/);
+      expect(paidText).toMatch(/bezahlt|paid|payé/);
       const linkText = render(linkPaid);
       expect(render(link)).toContain(presentations[1216]!.title);
       expect(linkText).toContain(presentations[215]!.title);
@@ -185,13 +186,44 @@ it.each(["de", "en", "fr"] as const)(
         expect(openingText).toMatch(/Link|link|liaison/);
         const paidText = render(paid, side, paid.eventLog.length - 1);
         expect(paidText).toContain(presentations[1216]!.title);
+        const channel = presentations[1216]!.title;
+        const remaining = 2 - contribution;
+        const left = {
+          de: remaining === 1 ? "1 Credit übrig" : remaining + " Credits übrig",
+          en: remaining === 1 ? "1 credit left" : remaining + " credits left",
+          fr:
+            remaining <= 1
+              ? remaining + " crédit restant"
+              : "2 crédits restants",
+        }[locale];
         expect(paidText).toContain(
           {
-            de: `${contribution} Credits für die Linkerhöhung bezahlt; ${2 - contribution} Credits verbleiben`,
-            en: `paid ${contribution} credits to increase link; ${2 - contribution} credits remain`,
-            fr: `${contribution} crédits payés pour augmenter la liaison ; ${2 - contribution} crédits restants`,
+            de: "Der Runner bezahlt für sein Gebot 2 Credits",
+            en: "The Runner paid 2 credits",
+            fr: "Le Runner a payé 2 crédits",
           }[locale],
         );
+        expect(paidText).toContain(
+          contribution === 0
+            ? {
+                de: `${channel} nicht genutzt (${left})`,
+                en: `${channel} not used (${left})`,
+                fr: `${channel} non utilisé (${left})`,
+              }[locale]
+            : {
+                de: `${contribution} von ${channel} (${left})`,
+                en: `${contribution} from ${channel} (${left})`,
+                fr: `${contribution} de ${channel} (${left})`,
+              }[locale],
+        );
+        const pool = {
+          de: "aus dem Creditpool",
+          en: "from the credit pool",
+          fr: "de la réserve de crédits",
+        }[locale];
+        if (contribution === 0) expect(paidText).toContain(pool);
+        else if (contribution === 1) expect(paidText).toContain("1 " + pool);
+        else expect(paidText).not.toContain(pool);
         expect(paidText).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
         );
@@ -293,6 +325,61 @@ it.each(["de", "en", "fr"] as const)(
       });
       // The credit result appears once; separate counter entries remain valid.
       expect(text.split(credited)).toHaveLength(2);
+    }
+  },
+);
+it.each(["de", "en", "fr"] as const)(
+  "reports Fragmentation Storm's run lock without bidding again in %s",
+  (locale) => {
+    const f = fixture();
+    f.state.cardInstances[f.ice]!.definitionId = 458;
+    installRunnerProgramForTest(f.state, 591);
+    const paid = amount(runnerBid(beginTrace(f.state), 1), 1);
+    const resumed = select(paid, paid.pendingChoice!.options[0]!.id);
+    const cards = listPublicCardViews();
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(resumed, side).publicEvents.slice(-2);
+      const presentations = Object.fromEntries(
+        events.flatMap(publicChronicleCardDefinitionIds).map((id) => {
+          const card = cards.find((c) => c.cardDefinitionId === id)!;
+          return [
+            id,
+            { title: card.localizations?.[locale]?.title ?? card.title },
+          ];
+        }),
+      );
+      const render = (window: typeof events) =>
+        accessibleCreditText(
+          renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={window}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={presentations}
+                displayMode="text-card"
+                detailMode="simple"
+                cardLanguage="en"
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          ),
+        );
+      const text = render(events.slice(-1));
+      expect(text).toContain(presentations[458]!.title);
+      expect(text).toContain(presentations[591]!.title);
+      expect(text).toMatch(/1 (Credit|credit|crédit)\b/);
+      expect(text).not.toMatch(
+        /unbekannt|unknown|inconnu|Gebote|Bids|Enchères|Trace mit Stärke|started a trace|traque lancée|Auswahl aufgelöst|Choice resolved/i,
+      );
+      expect(text).not.toContain(presentations[1216]!.title);
+      const combined = render(events);
+      expect(combined).toContain(presentations[1216]!.title);
+      expect(combined).toContain(presentations[591]!.title);
     }
   },
 );

@@ -215,9 +215,27 @@ Installation befüllt ihn über den deklarierten Lifecycle;
 Runnerzugbeginn nur die fehlende Menge. Runende und Korpzugbeginn füllen nicht
 auf. Der MU-Bonus einer Hardware bleibt vom Vorratsstand unabhängig.
 
-Der öffentliche Zahlungsbeleg `traceLinkCreditPayments` enthält je verwendbarer
-Quelle ihre Instanz, Definition, den tatsächlich bezahlten Betrag und den
-Restvorrat. Eine bei dieser Zahlung vollständig geleerte Quelle bleibt im Beleg enthalten.
+Der öffentliche Zahlungsbeleg `traceLinkCreditPayments` enthält als strukturierte
+Liste je verwendbarer Quelle die beim Ereignis gebundene Referenz,
+Definition, den tatsächlich bezahlten Betrag und den Restvorrat. Eine bei
+dieser Zahlung vollständig geleerte Quelle bleibt im Beleg enthalten.
+Im öffentlichen Journal, für die Korp, im Zuschauerverlauf und im öffentlichen
+Replay gilt die öffentliche Referenz. Nur die Live-Sicht des Eigentümers
+erhält die eigene Instanzkennung. Der öffentliche Beleg ist nach öffentlichen
+Referenzen geordnet. Die native Choice-ID einer Quellenwahl mit eingebetteter
+Kartenkennung bleibt im privaten Aktionsprotokoll. Die Zuordnung im
+öffentlichen Verlauf erfolgt über Ereignis und Trace. Die letzte Einzelwahl
+erscheint im vollständigen Beleg nur als Teil der Abrechnung. Verlässt eine
+Quelle im selben Übergang das Spielbrett, gilt die Installationsreferenz
+von der Zahlung vor der Erfolgswirkung.
+Bei jedem abgerechneten Runner-Gebot und jedem bezahlten Link nach dem Gebot
+steht der tatsächliche Poolanteil in `runnerCreditsSpent`, auch wenn keine
+Kartenquelle verfügbar ist. Der Betrag gehört nur zusammen mit dem
+entsprechenden Trace-Schritt zur Linkzahlung. Bei der Tag-Entfernung und beim
+Trash nach Zugriff hat das Feld einen eigenen Kontext. Für die Abrechnung
+gilt Pool plus Summe der Kartenanteile. `bonusTraceLinkCreditsSpent` ist
+bereits in der Kartensumme enthalten. Die Endauswertung nach einem Pass
+kann die Gebote als Vergleichsdaten wiederholen, ohne erneut abzurechnen.
 Nullanteile sind ausdrücklich erlaubt. Auch beim Nullgebot erfasst die
 öffentliche Chronik-Kartensammlung diese Belegquellen für den Replay-Katalog;
 sie verlangt keinen positiven Verbrauch als Voraussetzung für den Kartentitel.
@@ -339,6 +357,25 @@ einen neutralen gegnerischen Wartezustand. Die vorher erklärte Base-Link-Karte
 ist davon ausgenommen. Nach Reveal zeigt die UI die offengelegten
 Zahlungsbeträge, Modifier, finalen Stärken und das Ergebnis. Rationale
 AI-Zielwerte und Gewichtungen bleiben privat.
+
+## Zahlungsbelege der Korp
+
+`corpTracePaymentChoiceOpened` eröffnet die öffentliche Auswahl in Modern Open.
+Erst `corpCreditBid` markiert die Zahlung einschließlich Nullgebot. In beiden
+Blind-Profilen erscheinen die Belege erst mit der Aufdeckung. Die Gebote beim
+späteren Stärkenvergleich lösen keine weitere Buchung aus.
+
+Der gewöhnliche Poolanteil ist `corpCreditBid`. Hinzu kommen für den
+tatsächlichen Poolabgang die im Pool liegenden `traceGrantCreditsSpent` mit
+`traceGrantPaymentSourceDefinitionId` und `traceGrantCreditsRemaining`.
+Die separate ICE-Reserve führt `temporaryTraceCreditsSpent` mit
+`encounterPaymentSourceDefinitionId` und `temporaryTraceCreditsRemaining`.
+Jeder Rest gilt unmittelbar nach der Zahlung. Eine Rückgabe ungenutzter
+Mittel am Trace-Ende hat mit `temporaryTraceCreditsReturned` und
+`temporaryTraceCreditsSourceDefinitionId` einen eigenen Beleg, auch bei
+gleichzeitiger Aufdeckung. Fort-Guthaben, wiederkehrende Mittel und Tracker
+zählen jeweils einmal zum Gebot. Der Tracker erhöht zugleich das Limit,
+ohne dafür eine zweite Zahlung zu erzeugen.
 
 ## Technische Anker
 

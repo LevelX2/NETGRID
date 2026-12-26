@@ -506,11 +506,7 @@ function resolveTraceCorpBid(
         tracePaymentQuote,
       );
   const tracePaymentPayload = tracePaymentReceipt
-    ? corpTracePaymentPublicPayload(
-        trace,
-        tracePaymentQuote,
-        tracePaymentReceipt,
-      )
+    ? corpTracePaymentPublicPayload(tracePaymentQuote, tracePaymentReceipt)
     : {};
   const traceValue = traceCorpBaseStrength(trace) + bid;
   const effectiveTraceLimit =
@@ -1177,7 +1173,7 @@ function revealCommittedCorpTracePayment(
     quote,
   );
   return {
-    publicPayload: corpTracePaymentPublicPayload(trace, quote, receipt),
+    publicPayload: corpTracePaymentPublicPayload(quote, receipt),
   };
 }
 

@@ -179,8 +179,10 @@ describe.each(["de", "en", "fr"] as const)(
       const entry = event({
         actor: "runner",
         actionType: "end_turn",
+        nextTurnSide: "corp",
         resolvedEffects: [
           {
+            atTurnStart: true,
             effectId: 0,
             kind: "gain_credits",
             visibility: "public",

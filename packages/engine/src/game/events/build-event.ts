@@ -1,3 +1,4 @@
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import { bindPublicEventCards } from "./public-card-bindings";
 import { concealedReferenceProjection } from "../view/concealed-references";
 import { SUCCESSFUL_RUN_TAG_TOLL } from "../run/successful-run-tag-toll";
@@ -20,6 +21,7 @@ import { pendingCorpDrawPublicResultContext } from "../hidden-zone/corp-draw-pub
 import {
   ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,
   runnerMaintenancePayment,
+  isChoiceSourceOf,
   isRunnerPaymentWindowId,
   type CardDefinition,
   type CardInstanceId,
@@ -37,8 +39,8 @@ import {
 } from "@netgrid/shared";
 import type { PublicContextForActionDependencies } from "../../public-context";
 import { publicInstalledPositionContext } from "./public-installed-position-context";
-import { publicHostedCreditWithdrawalContext } from "./public-hosted-credit-withdrawal-context";
-import { publicCreditGainContext } from "./public-credit-gain-context";
+import { publicBreakerContinuation } from "./public-breaker-continuation";
+import { publicCreditChoiceContext } from "./public-hosted-credit-withdrawal-context";
 import {
   buildPublicAbilitySchemaContext,
   abilityPayloadDiscriminatorEntries,
@@ -101,14 +103,22 @@ export function buildEventWithHost(
   stateHashAfter: StateHash,
   previousState: GameState,
   state: GameState,
-  legalAction: LegalAction,
+  legalAction: RunPaymentAction,
   playerAction: PlayerAction,
 ): GameEvent {
   const actor = legalAction.side;
   const publicEventType = publicEventTypeForAction(state, legalAction);
   const reveal = revealForPublicEvent(state, legalAction);
   const visibilityClass = eventVisibilityForAction(legalAction);
-  const actionUseContext = publicActionUseContext(previousState, legalAction);
+  // A prepaid activation has already spent its click. Ordinary and signed
+  // starts leave it unspent while the Runner can still activate a bank.
+  const awaitingRunCost =
+    legalAction.payload?.runnerCostPenaltySupportWindowOpened === true &&
+    state.runnerCostPenaltySupportWindow?.paymentContext === "runner_run_start" &&
+    legalAction.runnerPrepaidRunQuote?.stage !== "activation";
+  const actionUseContext = awaitingRunCost
+    ? {}
+    : publicActionUseContext(previousState, legalAction);
   // Public context is constructed after action resolution from already-public
   // payload data. Event building owns final PublicPayload assembly, while
   // public-context.ts remains read-only and free of state mutation.
@@ -263,10 +273,11 @@ export function buildEventWithHost(
     state.lastSuccessfulRunId !== previousState.lastSuccessfulRunId
   )
     actionContext.runBecameSuccessful = true;
-  const startedRun =
-    state.run && state.run.runId !== previousState.run?.runId
+  // A signed activation can already have finished (e.g. empty Archives).
+  const startedRun = legalAction.activatedRunStart ??
+    (state.run && state.run.runId !== previousState.run?.runId
       ? state.run
-      : undefined;
+      : undefined);
   if (startedRun) {
     actionContext.serverId = startedRun.attackedServerId;
     actionContext.abilityFamily = "run-access";
@@ -279,6 +290,18 @@ export function buildEventWithHost(
         visibility: "public",
         side: "runner",
         runId: startedRun.runId,
+        ...(legalAction.type === "activated_card_ability" &&
+        legalAction.runEncounterProjectionQuote &&
+        typeof legalAction.payload?.runActivationCreditsPaid === "number"
+          ? {
+              sourceDefinitionId: legalAction.runEncounterProjectionQuote.sourceDefinitionId,
+              paidCredits: legalAction.payload.runActivationCreditsPaid,
+              ...(state.run?.runId !== startedRun.runId ? { endedRun: true } : {}),
+              ...(legalAction.payload.sourceTrashed === true
+                ? { sourceTrashed: true }
+                : {}),
+            }
+          : {}),
         serverId: startedRun.attackedServerId,
         accessServerId:
           startedRun.accessServerOverride ?? startedRun.attackedServerId,
@@ -296,6 +319,26 @@ export function buildEventWithHost(
       previousState.run.accessServerOverride ??
       previousState.run.attackedServerId;
   }
+  if (
+    legalAction.type === "jack_out" &&
+    previousState.run &&
+    !state.run &&
+    previousState.runner.rig.programs.length
+  ) {
+    // The price and a pending program loss are independent subroutines.
+    const run = previousState.run;
+    const sources = [];
+    if (run.activeIceProgramTrashPendingPassedIceId && run.activeIceProgramTrashSourceIceId)
+      sources.push(previousState.cardInstances[run.activeIceProgramTrashSourceIceId]!.definitionId);
+    for (const id of run.passRezzedIceProgramTrashPending?.remainingModifierIds ?? []) {
+      const modifier = run.passRezzedIceProgramTrashModifiers?.find(
+        (entry) => entry.modifierId === id,
+      );
+      if (!modifier) throw Error("jack_out_program_trash_modifier_missing");
+      sources.push(modifier.sourceDefinitionId);
+    }
+    if (sources.length) actionContext.jackOutAvoidedProgramTrashDefinitionIds = sources;
+  }
   const installedPositionContext = publicInstalledPositionContext(
     previousState,
     state,
@@ -312,6 +355,12 @@ export function buildEventWithHost(
     return before === after ? [] : [{ side, before, after }];
   });
   const maintenancePayment = runnerMaintenancePayment(legalAction);
+  // A reserve already reports the final pool amount with the counter debit.
+  // Other ordinary repairs pay the bound price even without a hosted offer.
+  const poolRepair =
+    legalAction.type === "repair_card" &&
+    !maintenancePayment &&
+    !maintenanceChanges.some((change) => change.status === "reserve");
   const normalMaintenancePayment: PublicEventPayload["normalMaintenancePayment"] =
     maintenancePayment
       ? {
@@ -335,13 +384,15 @@ export function buildEventWithHost(
             };
           }),
         }
-      : undefined;
+      : poolRepair
+        ? { poolCredits: legalAction.costs[0]!.credits!, sources: [] }
+        : undefined;
   const publicPayload: PublicEventPayload = {
     actor,
     actionType: publicEventType,
     label: publicLabel(legalAction),
     ...actionUseContext,
-    ...runnerCostPenaltySupportEventContext(state, legalAction),
+    ...runnerCostPenaltySupportEventContext(previousState, state, legalAction),
     ...actionContext,
     ...runnerConnectionProgrammePublicContext(legalAction),
     ...archiveServicePublicEvent(previousState, state, legalAction),
@@ -350,8 +401,10 @@ export function buildEventWithHost(
     ...publicResourceSacrificeRemoteRunResult(legalAction),
     ...storedAccessTrashPublicContext(legalAction),
     ...publicAccessedIceInstallationResult(state, legalAction),
-    ...publicCreditGainContext(previousState, state, legalAction),
-    ...publicHostedCreditWithdrawalContext(previousState, state, legalAction),
+    ...publicCreditChoiceContext(previousState, state, legalAction),
+    ...publicBreakerContinuation(
+      previousState, state, legalAction, host.publicContext.deps,
+    ),
     ...installedPositionContext,
     ...publicCorpZoneObservations(
       previousState,
@@ -400,9 +453,17 @@ export function buildEventWithHost(
       publicPayload.redactedKind = "hidden_resource_source";
     }
   }
+  const priorChoice = previousState.pendingChoice;
+  // These private command keys embed physical card IDs. Their public
+  // receipts carry the allocation or withdrawal independently.
+  if (
+    legalAction.type === "resolve_choice" &&
+    (isChoiceSourceOf(priorChoice?.source, "trace_runner_bid_payment") ||
+      publicPayload.hostedCreditWithdrawal?.resolved !== undefined)
+  )
+    delete publicPayload.choiceId;
   // The public toll receipt must name the same event-time source as its
   // public pending choice, not the physical card key in the native command.
-  const priorChoice = previousState.pendingChoice;
   if (
     legalAction.type === "resolve_choice" &&
     priorChoice?.source === SUCCESSFUL_RUN_TAG_TOLL &&
@@ -546,10 +607,18 @@ function publicCorpZoneObservations(
 }
 
 function runnerCostPenaltySupportEventContext(
+  previousState: GameState,
   state: GameState,
   legalAction: LegalAction,
 ): Record<string, unknown> {
   if (legalAction.payload?.runnerCostPenaltySupportWindowOpened !== true) {
+    const prior = previousState.runnerCostPenaltySupportWindow;
+    if (
+      (prior?.paymentContext === "runner_run_start" ||
+        (prior?.paymentContext === "runner_run" && legalAction.type === "jack_out")) &&
+      legalAction.payload?.runnerCostPenaltySupportWindowClosed === true
+    )
+      return { runnerCostPenaltySupportWindowId: prior.windowId };
     return {};
   }
   const windowId = legalAction.payload.runnerCostPenaltySupportWindowId;

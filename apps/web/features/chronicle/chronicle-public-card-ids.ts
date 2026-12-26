@@ -10,6 +10,8 @@ import {
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../cards/card-definition-id";
+import { maintenancePaymentParts } from "./model/maintenance-payment-chronicle";
+import { rezPayment } from "./model/rez-payment";
 import { traceLinkPaymentSources } from "./model/trace-link-payment-chronicle";
 
 export function publicChronicleCardDefinitionIds(
@@ -19,10 +21,21 @@ export function publicChronicleCardDefinitionIds(
   collectPublicCardDefinitionIds(event.publicPayload, ids);
   if (payloadAbilityId(event.publicPayload) === "force_rez_or_trash_ice")
     ids.add(FORGED_ACTIVATION_ORDERS_ID);
-  if (event.publicPayload.creditGainReplacement?.opened)
+  if (
+    event.publicPayload.creditGainReplacement?.opened ||
+    event.publicPayload.creditGainReplacement?.resolved?.redirectedCredits === 0
+  )
     ids.add(INVESTMENT_FIRM_ID);
-  if (typeof event.publicPayload.hackerTrackerCountersAdded === "number")
+  if (
+    typeof event.publicPayload.hackerTrackerCountersAdded === "number" ||
+    typeof event.publicPayload.hackerTrackerCountersSpent === "number"
+  )
     ids.add(HACKER_TRACKER_CENTRAL_ID);
+  for (const source of maintenancePaymentParts(event.publicPayload)?.sources ??
+    [])
+    if (source.amount) ids.add(source.definitionId);
+  for (const source of rezPayment(event)?.contributions ?? [])
+    ids.add(source.sourceDefinitionId);
   for (const source of traceLinkPaymentSources(event.publicPayload))
     ids.add(source.sourceDefinitionId);
   return Array.from(ids);
@@ -38,6 +51,8 @@ function collectPublicCardDefinitionIds(
     return;
   }
   for (const [key, entry] of Object.entries(value)) {
+    // Only the original receipt can disclose a card, never its sequence reference.
+    if (key === "chronicleParts") continue;
     if (key.endsWith("DefinitionId") && isCardDefinitionId(entry)) {
       ids.add(entry);
     } else if (key.endsWith("DefinitionIds")) {

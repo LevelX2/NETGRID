@@ -1,3 +1,7 @@
+import { activatedRun } from "./activated-run";
+import { runStartLoss } from "./run-credit-payment";
+import { paymentSupport } from "./payment-support";
+import { endTurnSourceTrash } from "./leave-play-payment";
 import type { PublicGameEvent } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type {
@@ -20,7 +24,6 @@ import {
 import {
   endTurnTrashChronicleItems,
   recurringCreditPayoutCounterEffects,
-  shouldSuppressPaymentSupportCreditEffect,
   successfulRunCreditGainChronicleItem,
   aiBoonRunStrengthChronicleItem,
   encounterTaxChronicleItem,
@@ -39,6 +42,8 @@ import { formatSemanticChronicleEffect } from "./localized-effect";
 import { chronicleEffectDetail } from "./effect-detail";
 import { chronicleTurnNarration } from "./chronicle-narration";
 import { formatChronicleEffect } from "./effect";
+import { maintenancePaymentParts } from "./maintenance-payment-chronicle";
+import { breakerPayment, pumpPayment } from "./breaker-payment";
 import { reportedChoiceEffect } from "./resolved-choices";
 
 export function formatChronicleEffectItems(
@@ -79,8 +84,20 @@ export function formatChronicleEffectItems(
   );
   const mergedRecurringCreditPayoutCounters =
     recurringCreditPayoutCounterEffects(effects);
+  const paidReserves = pumpPayment(event)?.reserves ??
+    (translate ? breakerPayment(event)?.reserves : undefined);
+  const reserveEffectId = actionType === "repair_card"
+    ? maintenancePaymentParts(payload)?.reserve?.effectId
+    : undefined;
+  const endTurnTrashId = endTurnSourceTrash(payload)?.effectId;
+  const supportId = paymentSupport(event, side)?.effectId;
+  const runLossId = runStartLoss(event)?.effectId;
+  const activation = activatedRun(event);
   const displayedEffects = effects.filter(
     (effect) =>
+      effect.effectId !== endTurnTrashId &&
+      effect.effectId !== reserveEffectId &&
+      !paidReserves?.some((source) => source.effectId === effect.effectId) &&
       !(translate && reportedChoiceEffect(event, effect)) &&
       !(
         payload.eventModificationWindowOpened === true &&
@@ -120,7 +137,10 @@ export function formatChronicleEffectItems(
         effect.subroutineIndex === payload.subroutineIndex
       ) &&
       !shouldMergeCardResolverEffect(event, effect) &&
-      !shouldSuppressPaymentSupportCreditEffect(event, effect),
+      effect.effectId !== activation?.effectId &&
+      effect.effectId !== activation?.roll?.effectId &&
+      effect.effectId !== runLossId &&
+      effect.effectId !== supportId,
   );
   const successfulRunCreditItem = successfulRunCreditGainChronicleItem(
     event,

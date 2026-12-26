@@ -195,7 +195,6 @@ export function breakerOutcomeDetail(
     b,
     name,
     target,
-    known,
     say,
     detail,
   } = facts;
@@ -204,7 +203,6 @@ export function breakerOutcomeDetail(
       "breakEndsRun",
       {
         ice: name(d("targetIceDefinitionId")) ?? s("targetIceTitle") ?? target,
-        cost: known(n("breakSubroutineCreditCost", "breakSubroutineBaseCost")),
       },
       detail("iceNotPassed"),
       "run",

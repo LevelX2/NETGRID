@@ -17,6 +17,18 @@ ein Wert, der aus der Karte berechnet ist, verrät sie. Kartenkennungen und
 Deckinhalte haben einen kleinen, bekannten Wertebereich. Ein Hash darüber lässt
 sich durch Ausprobieren umkehren und ist deshalb keine Verschleierung.
 
+Ein Reaktionsfenster nach bezahltem Icebreaker-Einsatz ist sichtbar. Solange
+die Korp die reagierende Karte nicht aufdeckt, bleiben auch die technischen
+Felder `hiddenZoneAction` und `abilityId` bei Öffnung und Verzicht neutral.
+Die konkrete Entscheidung mit Quelle und Rez-Option gehört ausschließlich
+in das Angebot der Korp. Erst das tatsächliche Rez benennt die Karte öffentlich.
+
+Die Diagnose `aiDecisionDebug` im gespeicherten Serverereignis gehört nur
+in die berechtigte Analyse. In der Chronik von Spielenden, beim Wiedereinstieg
+und im öffentlichen Ereignis von `ai-advance` fehlt sie. Der Einzelschritt
+verwendet dasselbe projizierte Ereignis wie die anfragende Seite. Die
+öffentliche KI-Erklärung und der Grundcode bleiben erhalten.
+
 ## Fünf Arten von Wissen
 
 | Wissen                      | Beispiel                                                           | Träger                                          |

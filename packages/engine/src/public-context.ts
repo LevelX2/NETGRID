@@ -1,7 +1,3 @@
-import {
-  breakerStrengthAfterStrain,
-  breakerStrain,
-} from "./ability-engine/effective-values";
 import { applyPublicRezStateCostContext } from "./game/events/public-rez-state-cost-context";
 import type { GameState, LegalAction, ServerId } from "@netgrid/shared";
 import {
@@ -52,6 +48,9 @@ export function publicContextForAction(
     };
   }
   const context: Record<string, unknown> = {};
+  const nextTurnSide = legalAction.payload?.nextTurnSide;
+  if (nextTurnSide === "corp" || nextTurnSide === "runner")
+    context.nextTurnSide = nextTurnSide;
   for (const key of [
     "runnerBadPublicityResponseOffered",
     "runnerBadPublicityAttempted",
@@ -201,13 +200,8 @@ export function publicContextForAction(
     // consecutive pumps of different copies without inferring game state.
     if (breakerId) context.pumpBreakerId = breakerId;
     if (breakerId && state.cardInstances[breakerId]) {
-      const definition = deps.definitionFor(state, breakerId);
-      if (typeof definition.strength === "number") {
-        context.breakerStrengthAfter = breakerStrengthAfterStrain(
-          definition.strength + deps.cardStrengthModifier(state, breakerId),
-          breakerStrain(state.cardInstances[breakerId]!),
-        );
-      }
+      const strength = deps.breakerStrengthAfter(state, breakerId);
+      if (strength !== undefined) context.breakerStrengthAfter = strength;
     }
   }
   const serverLabel =
@@ -262,6 +256,10 @@ export function publicContextForAction(
       context.choiceVisibility = legalAction.payload.choiceVisibility;
   }
   if (legalAction.type === "trash_resource") {
+    const paid = legalAction.payload?.trashCostPaid;
+    if (typeof paid !== "number" || !Number.isSafeInteger(paid) || paid < 0)
+      throw Error("public_corp_resource_trash_payment_missing");
+    context.trashCostPaid = paid;
     context.zoneLabel = "Resource";
     if (legalAction.payload?.hiddenRunnerResource === true) {
       // Trash events for hidden resources keep the same redacted slot contract

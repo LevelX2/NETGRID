@@ -384,8 +384,17 @@ describe("V1.9.9 Mechanikpaket R", () => {
     );
     expect(state.pendingChoice?.source).toContain("v199.aardvark");
     expect(state.runner.credits).toBe(17);
+    for (const side of ["corp", "runner"] as const) {
+      const payment = getPlayerView(state, side).publicEvents.at(-1)!;
+      expect(payment.publicPayload).toMatchObject({
+        actionType: "pump_breaker",
+        breakerCreditsPaid: 3,
+        breakerPoolCreditsPaid: 3,
+      });
+    }
 
     state = applyChoice(state, "corp", "rez_trash_worm");
+    expect(state.eventLog.at(-1)?.publicPayload.breakerCreditsPaid).toBeUndefined();
     expect(state.cardInstances[aardvarkId]?.rezzed).toBe(true);
     expect(state.runner.heap).toContain(wormId);
     expect(

@@ -7308,6 +7308,20 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     );
     expect(jackOutBranch.run).toBeUndefined();
     expect(jackOutBranch.runner.rig.programs).toContain(programId);
+    // Isolate the two independently breakable subroutines.
+    const freeExit = structuredClone(state);
+    delete freeExit.run!.jackOutAdditionalCostForRun;
+    const free = apply(freeExit, "runner", (a) => a.type === "jack_out");
+    expect(free.runner.credits).toBe(state.runner.credits);
+    expect(free.eventLog.at(-1)!.publicPayload.runCreditPayments).toBeUndefined();
+    expect(free.eventLog.at(-1)!.publicPayload.jackOutAvoidedProgramTrashDefinitionIds)
+      .toEqual([488]);
+    const priceOnly = structuredClone(state);
+    delete priceOnly.run!.passRezzedIceProgramTrashPending;
+    const paid = apply(priceOnly, "runner", (a) => a.type === "jack_out");
+    expect(paid.runner.credits).toBe(state.runner.credits - 1);
+    expect(paid.eventLog.at(-1)!.publicPayload.jackOutAvoidedProgramTrashDefinitionIds)
+      .toBeUndefined();
     expect(jackOutBranch.eventLog.at(-1)?.publicPayload).toMatchObject({
       actionType: "jack_out",
       jackOutAdditionalCost: 1,
@@ -7450,6 +7464,12 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
       abilityId: "jack_out_tax_after_passed_rezzed_ice",
       jackOutAdditionalCost: 1,
       runnerCreditsAfter: 4,
+      runCreditPayments: [{
+        purpose: "jackOut", amount: 1, poolCredits: 1,
+        hiddenHostedCredits: 0, temporaryCredits: 0, badPublicityCredits: 0,
+        reserves: [],
+      }],
+      jackOutAvoidedProgramTrashDefinitionIds: [488],
     });
     expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toMatch(
       /"cardInstances"|"privatePayload"/,
@@ -7457,6 +7477,14 @@ describe("V1.9.22 Per-card Longtail WIP", () => {
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(state));
+    for (const side of ["corp", "runner"] as const) {
+      const event = getPlayerView(state, side).publicEvents.at(-1)!;
+      expect(event.publicPayload.jackOutAvoidedProgramTrashDefinitionIds).toEqual([488]);
+      expect(event.publicPayload.runCreditPayments).toEqual(
+        state.eventLog.at(-1)!.publicPayload.runCreditPayments,
+      );
+      expect(getPlayerView(replay.state, side).publicEvents.at(-1)).toEqual(event);
+    }
   });
 
   it("keeps V1.9.22 Corp longtail runtime WIPs out of release promotion until gates close", () => {

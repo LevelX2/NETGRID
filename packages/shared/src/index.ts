@@ -243,6 +243,19 @@ export {
   type RunnerVirusPurgeWindowState,
 } from "./turn-state";
 export {
+  readPublicChroniclePart,
+  type ChronicleSequenceStatus,
+  type PublicChroniclePart,
+  type ChronicleReceipt,
+} from "./chronicle-sequence";
+export { isValidCreditGainReceipt, isValidWithdrawalReceipt } from "./chronicle-receipt";
+export {
+  projectChronicleSequences,
+  type ChronicleSequenceDiagnostic,
+  type ChronicleStep,
+  type ChronicleSequence,
+} from "./chronicle-sequence-projection";
+export {
   type ResolvedGameEffectKind,
   type ResolvedGameEffect,
   type PublicAbilityFamily,
@@ -255,6 +268,7 @@ export {
   type PublicResolvedGameEffect,
   isPublicResolvedGameEffectId,
   type PublicCreditChange,
+  type PublicRunCreditPayment,
   type PublicIceMeasurementChange,
   type PublicCreditGainWindow,
   type PublicEventPayload,
@@ -668,6 +682,13 @@ export {
   type PublicEventIdentity,
   type MatchChronicleCursor,
 } from "./match-chronicle";
+export {
+  advanceChronicleTurnContext,
+  chronicleTurnContextByEventId,
+  initialChronicleTurnCursor,
+  type ChronicleTurnContext,
+  type ChronicleTurnCursor,
+} from "./chronicle-turn-context";
 export {
   applyMatchViewDeltaV1,
   buildMatchViewDeltaV1,

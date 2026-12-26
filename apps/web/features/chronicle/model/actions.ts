@@ -54,15 +54,15 @@ import {
 } from "./action-access";
 
 // Choice conditions can overlap. Apply only the first matching description.
-function describeChoice(facts: EventFacts, item: EventDraft): void {
-  if (describeCardChoice(facts, item)) return;
-  if (describeSetupAndBidChoice(facts, item)) return;
-  if (describeProgramAndAccessChoice(facts, item)) return;
-  if (describeTraceChoice(facts, item)) return;
-  if (describePreventionAndRezChoice(facts, item)) return;
-  if (describeSearchChoice(facts, item)) return;
-  if (describeRevealAndRunChoice(facts, item)) return;
-  describeRemainingChoice(facts, item);
+export function describeChoice(facts: EventFacts, item: EventDraft): boolean {
+  if (describeCardChoice(facts, item)) return true;
+  if (describeSetupAndBidChoice(facts, item)) return true;
+  if (describeProgramAndAccessChoice(facts, item)) return true;
+  if (describeTraceChoice(facts, item)) return true;
+  if (describePreventionAndRezChoice(facts, item)) return true;
+  if (describeSearchChoice(facts, item)) return true;
+  if (describeRevealAndRunChoice(facts, item)) return true;
+  return describeRemainingChoice(facts, item);
 }
 
 export function describeAction(facts: EventFacts, item: EventDraft): void {

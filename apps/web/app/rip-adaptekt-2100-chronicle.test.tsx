@@ -85,7 +85,8 @@ it.each([
         sources: cards[adaptekt]!.title,
         amount: base - paid,
       });
-      expect(plain).toContain(outcome);
+      expect(plain.split(outcome)).toHaveLength(2);
+      expect(plain).not.toContain(t("installCost", { total: paid }).replace(/\.$/u, ""));
     }
   },
 );

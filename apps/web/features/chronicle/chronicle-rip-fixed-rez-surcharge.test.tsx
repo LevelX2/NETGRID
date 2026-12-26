@@ -129,10 +129,20 @@ describe("RIP fixed rez surcharge chronicle", () => {
             context,
           );
           const item = formatChronicleEvent(event, side, context);
-          expect(item.title).toContain(base.title);
+          const plainPrice = translate("details.rezPaid", { amount: 2 });
+          const action = event === rez
+            ? base.title.replace(plainPrice, "").trim()
+            : base.title;
+          expect(action).not.toBe("");
+          if (event === rez) {
+            expect(base.title.split(plainPrice)).toHaveLength(2);
+            expect(item.title).not.toContain(plainPrice);
+            expect(item.description ?? "").not.toContain(plainPrice);
+          }
+          expect(item.title).toContain(action);
           expect(item.title).toContain(suffix);
           expect(item.title.indexOf(suffix)).toBeGreaterThan(
-            item.title.indexOf(base.title),
+            item.title.indexOf(action),
           );
           for (const detailMode of ["simple", "full"] as const) {
             const html = renderEvent(event, side, locale, detailMode);

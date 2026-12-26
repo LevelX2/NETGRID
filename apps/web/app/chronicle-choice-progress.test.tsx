@@ -414,6 +414,21 @@ it.each(scenarios)(
           expect(
             projected!.publicPayload[scenario.removedPrompt],
           ).toBeUndefined();
+          if (scenario.parentAction === "repair_card") {
+            const opening = events[0]!;
+            const p = opening.publicPayload;
+            const target = titles[Number(p.normalMaintenanceTargetDefinitionId)]!.title;
+            const source = titles[Number(p.normalMaintenanceDrawOpenedSourceDefinitionId)]!.title;
+            const { title } = formatChronicleEvent(opening, side, {
+              translate,
+              cardPresentationsById: titles,
+            });
+            expect(title.split(target), title).toHaveLength(2);
+            expect(title).toContain(source);
+            expect(title).toMatch(/Überlastungsmarker entfernt|removed the overload counter|pion Surcharge retiré/u);
+            expect(title).toMatch(/2 Karten|2 cards|2 cartes/u);
+            expect(title).toMatch(/Credit|credit|crédit/u);
+          }
           const pending = chronicleEventProjectionPlan(
             events.slice(0, 1),
             translate,

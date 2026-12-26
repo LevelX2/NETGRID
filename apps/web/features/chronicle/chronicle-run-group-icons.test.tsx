@@ -1,3 +1,4 @@
+import { freeBankSupport } from "../../test-utils/chronicle-support";
 import { markupAttributes } from "../../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import * as zone from "../game-board/ZoneFrame";
@@ -162,10 +163,7 @@ describe.each(["de", "en", "fr"] as const)(
       const headings = runHeadings(
         render(
           [
-            event(1, "activated_card_ability", {
-              cardImplementationAbility: "activated",
-              cardImplementationAbilityTiming: "runner_cost_penalty_support",
-            }),
+            event(1, "activated_card_ability", freeBankSupport()),
             event(2, "start_run", {
               serverId: "archives",
               serverLabel: "Archives",

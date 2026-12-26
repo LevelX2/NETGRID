@@ -13,11 +13,18 @@ export function testCardTitle(
   return title;
 }
 
-// Shared by the two audits of the recorded Chronicle corpus. These abilities
-// name a public card even when their choice events omit its definition ID.
+// Both audits need localized titles for public cards absent from the
+// recorded catalogs, including implicit sources of choice events.
 export function chronicleCorpusTitles(language: "de" | "en" | "fr") {
   return {
+    210: { title: testCardTitle(210, language) },
+    287: { title: testCardTitle(287, language) },
     298: { title: testCardTitle(298, language) },
+    398: { title: testCardTitle(398, language) },
+    453: { title: testCardTitle(453, language) },
+    488: { title: testCardTitle(488, language) },
     537: { title: testCardTitle(537, language) },
+    561: { title: testCardTitle(561, language) },
+    710: { title: testCardTitle(710, language) },
   };
 }

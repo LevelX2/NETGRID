@@ -2,13 +2,13 @@ import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ApiSidePayload,
-  MatchEventId,
+  PublicEventIdentity,
   PublicGameEvent,
 } from "@netgrid/shared";
 import { appendPendingAccessPresentationEvents } from "../../app/access-presentation-queue";
 import { type PendingAccessContinuation } from "../../app/access-reveal-ui";
 import { exposedCardInstanceIdsForEvent } from "../../app/action-board-ui";
-import { publicEventsAfter } from "./local-action-sounds";
+import { actionCueWindow, pendingInHistory } from "./action-cue-window";
 
 export function useAccessEvents({
   payload,
@@ -30,8 +30,8 @@ export function useAccessEvents({
   const [exposedCardHighlightIds, setExposedCardHighlightIds] = useState<
     string[]
   >([]);
-  const lastSeenAccessPresentationEventIdRef = useRef<MatchEventId | null>(
-    null,
+  const lastSeenAccess = useRef<PublicEventIdentity | null | undefined>(
+    undefined,
   );
   const exposedCardHighlightTimerRef = useRef<ReturnType<
     typeof setTimeout
@@ -44,8 +44,9 @@ export function useAccessEvents({
     setExposedCardHighlightIds([]);
   }, []);
   useEffect(() => {
-    lastSeenAccessPresentationEventIdRef.current =
-      payload?.playerView.publicEvents.at(-1)?.eventId ?? null;
+    lastSeenAccess.current = payload
+      ? actionCueWindow(payload.playerView.publicEvents, undefined).latest
+      : undefined;
     setPendingAccessPresentationEvents([]);
     pendingAccessContinuationRef.current = null;
     clearExposedCardHighlights();
@@ -65,15 +66,18 @@ export function useAccessEvents({
 
   useEffect(() => {
     if (!payload) return;
-    const events = payload.playerView.publicEvents;
-    const lastSeen = lastSeenAccessPresentationEventIdRef.current;
-    const newEvents = publicEventsAfter(events, lastSeen);
-    lastSeenAccessPresentationEventIdRef.current =
-      events.at(-1)?.eventId ?? null;
-    if (!newEvents.length) return;
+    const batch = actionCueWindow(
+      payload.playerView.publicEvents,
+      lastSeenAccess.current,
+    );
+    if (batch.diagnostic) return;
+    lastSeenAccess.current = batch.latest;
+    const { events, newEvents } = batch;
+    if (batch.replaced) clearExposedCardHighlights();
+    if (!batch.replaced && !newEvents.length) return;
     setPendingAccessPresentationEvents((current) =>
       appendPendingAccessPresentationEvents(
-        current,
+        pendingInHistory(current, events),
         newEvents,
         dismissedAccessEventIds,
       ),
@@ -94,6 +98,7 @@ export function useAccessEvents({
     payload?.side,
     payload?.playerView.publicEvents,
     dismissedAccessEventIds,
+    clearExposedCardHighlights,
     exposedCardHighlightEnabled,
   ]);
   return exposedCardHighlightIds;

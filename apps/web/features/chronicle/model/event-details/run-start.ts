@@ -63,7 +63,9 @@ export function prepaidRunDetail(
       throw Error("chronicle_prepaid_run_binding_missing");
     return say(
       p.prepaidRunPaymentPending
-        ? "overloadedRunPaymentPending"
+        ? facts.context.runFundingSettled
+          ? "overloadedRunActivation"
+          : "overloadedRunPaymentPending"
         : p.prepaidRunActivationPaid
           ? "overloadedRunStarted"
           : "prepaidRunStarted",

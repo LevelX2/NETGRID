@@ -3,7 +3,7 @@ import type { SessionInfo } from "../../app/session-recovery";
 import { useCardPreferences } from "../settings/useCardPreferences";
 import { useActionCuePreferences } from "../settings/useActionCuePreferences";
 import { useEffect, useRef } from "react";
-import type { ApiSidePayload, MatchEventId } from "@netgrid/shared";
+import type { ApiSidePayload, PublicEventIdentity } from "@netgrid/shared";
 import {
   formatChronicleEvent,
   type ChronicleTranslate,
@@ -14,7 +14,6 @@ import {
   coalesceActionCues,
   damageAudioCueFromPublicPayload,
   deriveEventPresentation,
-  filterActionCues,
   turnStartAudioCue,
   type ActionCuePresentation,
   type DamageImpactCue,
@@ -24,10 +23,10 @@ import { playActionCueSound } from "../../lib/audio";
 import { useCatalogWorkspace } from "../catalog/useCatalogWorkspace";
 import {
   eventActionType,
-  localActionSoundKey,
-  publicEventsAfter,
+  takeConfirmedActionSounds,
   resourceEffectSounds,
 } from "./local-action-sounds";
+import { actionCueWindow, pendingInHistory } from "./action-cue-window";
 import { chronicleContextByEventId } from "../chronicle/ChroniclePanel";
 
 type CueInput = Pick<
@@ -75,18 +74,21 @@ export function useActionCueEvents({
   automaticEffectCuesEnabled,
   chronicleTranslate,
 }: CueInput) {
-  const lastSeenCueEventIdRef = useRef<MatchEventId | null>(null);
+  const lastSeenCue = useRef<PublicEventIdentity | null | undefined>(undefined);
+  const confirmedWhileLoading = useRef<PublicEventIdentity[]>([]);
   const lastTurnStartAudioStateRef = useRef<TurnStartAudioState | null>(null);
   const lastTurnStartAudioCueKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    lastSeenCueEventIdRef.current =
-      payload?.playerView.publicEvents.at(-1)?.eventId ?? null;
+    lastSeenCue.current = payload
+      ? actionCueWindow(payload.playerView.publicEvents, undefined).latest
+      : undefined;
     lastTurnStartAudioStateRef.current = null;
     lastTurnStartAudioCueKeyRef.current = null;
     setActionCuePresentation({ current: null, queue: [] });
     lastCueSoundIdRef.current = null;
     locallyPlayedActionSoundKeysRef.current.clear();
     setDamageImpactQueue([]);
+    confirmedWhileLoading.current = [];
 
     pendingAiAdvanceKeyRef.current = null;
     setFocusedCard(null);
@@ -129,48 +131,38 @@ export function useActionCueEvents({
   ]);
 
   useEffect(() => {
-    if (!payload || presentationIndexStatus !== "ready") return;
-    const latestId = payload.playerView.publicEvents.at(-1)?.eventId ?? null;
-    const lastSeen = lastSeenCueEventIdRef.current;
-    if (lastSeen === latestId) return;
-    if (
-      lastSeen !== null &&
-      !payload.playerView.publicEvents.some(
-        (event) => event.eventId === lastSeen,
-      )
-    ) {
-      // Undo removes the previous end of the event history. Replayed choices
-      // must derive their display from the new history.
-      lastSeenCueEventIdRef.current = latestId;
-      lastCueSoundIdRef.current = null;
-      setActionCuePresentation((presentation) =>
-        filterActionCues(
-          presentation,
-          (cue) => !cue.traceTagOutcome && !cue.creditChanges?.length,
-        ),
-      );
+    if (!payload) return;
+    const batch = actionCueWindow(
+      payload.playerView.publicEvents,
+      lastSeenCue.current,
+    );
+    // Keep the last accepted cursor and outstanding confirmations until a
+    // consistent update arrives. ChroniclePanel owns the visible diagnostic.
+    if (batch.diagnostic) return;
+    const { events, newEvents, lastPresentedEventId } = batch;
+    const confirmed = takeConfirmedActionSounds(
+      newEvents,
+      payload.side,
+      locallyPlayedActionSoundKeysRef.current,
+      confirmedWhileLoading.current,
+    );
+    if (presentationIndexStatus !== "ready") {
+      confirmedWhileLoading.current = confirmed;
       return;
     }
-    const newEvents = publicEventsAfter(
-      payload.playerView.publicEvents,
-      lastSeen,
-    );
-    const locallySoundedEventIds = new Set<MatchEventId>();
-    for (const event of newEvents) {
-      if (
-        event.publicPayload.actor === payload.side &&
-        locallyPlayedActionSoundKeysRef.current.delete(
-          localActionSoundKey(
-            payload.side,
-            event.stateVersionBefore,
-            eventActionType(event),
-          ),
-        )
-      )
-        locallySoundedEventIds.add(event.eventId);
+    confirmedWhileLoading.current = [];
+    if (batch.replaced) {
+      lastCueSoundIdRef.current = null;
+      setActionCuePresentation({ current: null, queue: [] });
+      setDamageImpactQueue((queue) => pendingInHistory(queue, events));
     }
+    lastSeenCue.current = batch.latest;
+    if (!newEvents.length) return;
+    const locallySoundedEventIds = new Set(
+      confirmed.map((event) => event.eventId),
+    );
     const contextByEventId = chronicleContextByEventId(
-      payload.playerView.publicEvents,
+      events,
       catalogDetailsById,
       {
         cardLanguage,
@@ -181,8 +173,8 @@ export function useActionCueEvents({
       {
         viewerSide: payload.side,
         playerView: payload.playerView,
-        events: payload.playerView.publicEvents,
-        lastPresentedEventId: lastSeen,
+        events,
+        lastPresentedEventId,
         includeOwnCreditChanges: actionCueDisplayMode === "floating",
         locallySoundedEventIds,
         includeAutomaticEffectCues: automaticEffectCuesEnabled,
@@ -191,7 +183,6 @@ export function useActionCueEvents({
       },
       { matchEnded, actionCuesEnabled },
     );
-    lastSeenCueEventIdRef.current = latestId;
     if (cues.length > 0) {
       setActionCuePresentation(({ current, queue }) =>
         coalesceActionCues(current, queue, cues),
@@ -199,7 +190,7 @@ export function useActionCueEvents({
     }
     if (damageImpacts.length > 0)
       setDamageImpactQueue((current) => [...current, ...damageImpacts]);
-    if (!audioEnabled || newEvents.length === 0) return;
+    if (!audioEnabled) return;
     const overlayEventIds = new Set(cues.map((cue) => cue.eventId));
     for (const event of newEvents) {
       let delay = ["play_event", "play_operation"].includes(

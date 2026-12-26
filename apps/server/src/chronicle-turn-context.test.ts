@@ -17,9 +17,9 @@ describe("chronicle turn context", () => {
       event(2, "runner", "resolve_choice"),
       event(3, "corp", "end_turn"),
       event(4, "corp", "resolve_choice", { discardResolved: true }),
-      event(5, "corp", "resolve_choice", { hiddenZoneAction: "discard_phase" }),
+      event(5, "corp", "resolve_choice", { hiddenZoneAction: "discard_phase", nextTurnSide: "runner" }),
       event(6, "runner", "gain_credit"),
-      event(7, "runner", "end_turn"),
+      event(7, "runner", "end_turn", { nextTurnSide: "corp" }),
       event(8, "corp", "mandatory_draw"),
     ];
     const expected = {
@@ -57,9 +57,9 @@ describe("chronicle turn context", () => {
     const events = [
       event(1, "corp", "mandatory_draw"),
       event(2, "corp", "gain_credit"),
-      event(3, "corp", "end_turn"),
+      event(3, "corp", "end_turn", { nextTurnSide: "runner" }),
       event(4, "runner", "gain_credit"),
-      event(5, "runner", "end_turn"),
+      event(5, "runner", "end_turn", { nextTurnSide: "corp" }),
       event(6, "corp", "mandatory_draw"),
       event(7, "corp", "gain_credit"),
     ];
@@ -90,6 +90,7 @@ describe("chronicle turn context", () => {
       event(1, "corp", "end_turn"),
       event(2, "corp", "resolve_choice", {
         discardResolved: true,
+        nextTurnSide: "runner",
       }),
       event(3, "runner", "gain_credit"),
     ];

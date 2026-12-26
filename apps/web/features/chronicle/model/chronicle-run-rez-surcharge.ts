@@ -8,6 +8,7 @@ import type { ChronicleContext, ChronicleTranslate } from "./types";
 export function runRezSurchargeChronicle(
   event: PublicGameEvent,
   context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
+  reportedRezPayment?: boolean,
 ): string | undefined {
   const payload = event.publicPayload;
   const fixedStart = payload.corpRezCostSurchargeKind === "fixed";
@@ -32,6 +33,8 @@ export function runRezSurchargeChronicle(
   if (paid !== undefined) {
     if (!Number.isSafeInteger(paid) || paid < 0)
       throw Error("chronicle_run_rez_surcharge_payment_invalid");
+    if (reportedRezPayment)
+      return t("details.rezSurchargeModifier", { source, amount });
     return t("details.runRezSurchargePaid", { source, amount, total: paid });
   }
   return t("details.runRezSurchargeStarted", { source, amount });

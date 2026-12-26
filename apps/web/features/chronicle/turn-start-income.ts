@@ -10,7 +10,7 @@ type IncomeEntry = {
   event: PublicGameEvent;
   item: ChronicleItem;
   groupKind: string;
-  turnGroupLabel: string | null;
+  turn: { key: string } | null;
 };
 
 type Income = PublicResolvedGameEffect & {
@@ -124,7 +124,7 @@ export function compactTurnStartIncomeEntries<T extends IncomeEntry>(
         !consecutive ||
         entry.event.turnSerial !== previousEvent.turnSerial ||
         entry.groupKind !== previous.entry.groupKind ||
-        entry.turnGroupLabel !== previous.entry.turnGroupLabel ||
+        entry.turn?.key !== previous.entry.turn?.key ||
         effect.side !== previous.effect.side ||
         effect.kind !== previous.effect.kind ||
         effect.sourceDefinitionId !== previous.effect.sourceDefinitionId ||

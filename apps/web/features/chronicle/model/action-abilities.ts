@@ -207,17 +207,6 @@ export function describeTriggerAbility(
     );
     return;
   }
-  if (abilityId === "pay_to_remove_run_lock") {
-    const paid = numberValue(payload.runnerRunLockCreditCost) ?? 0;
-    item.category = "run";
-    item.importance = "important";
-    item.title = phrase(
-      subject,
-      `die Run-Sperre für ${creditText(paid)} entfernt`,
-    );
-    item.chips.push("Run-Sperre weg", `${paid} ${creditLabel(paid)}`);
-    return;
-  }
   if (shellTradersAbility === "set_aside_from_grip") {
     const counters =
       numberValue(payload.shellCounterAmount) ??

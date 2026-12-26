@@ -24,6 +24,17 @@ Kartenfähigkeiten, Advancement und öffentliche Kartenpositionen haben eigene
 Projektionsmodule unter `game/events`. Die Module lesen den Zustand und
 schreiben in den Kontext des aktuellen Ereignisses.
 
+Bei öffentlicher Creditverteilung erzeugt `public-credit-gain-context.ts`
+zu jedem Beleg in `creditGainReplacement` einen Bezug in `chronicleParts`.
+Ein Abschluss kann im selben Ereignis vor einer neuen Verteilung stehen.
+Die Herkunft stammt jeweils aus der typisierten öffentlichen Auswahl.
+Endet die Partie schon in der auslösenden Aktion, beendet
+`clearTerminalChoices` auch die ausstehende Verteilung. Für sie entstehen
+weder eine offene Frage noch eine Gutschrift.
+Die Chronik referenziert den Beleg im selben Ereignis. Kartenpositionen
+und private Auswahlparameter sind kein Teil des Bezuges. Siehe
+[Ablaufvertrag](../localization/chronik-rework/Ablaufvertrag.md).
+
 Die private Replay-Aktion bleibt unverändert im `privatePayload`. Sie wird beim
 Replay strukturell validiert und darf deshalb nicht mit dem side-sicheren
 öffentlichen Payload verwechselt werden.
@@ -146,6 +157,41 @@ Ergebnis enthält für alle vier Mengen ausdrücklich null.
 
 ## Sichtbarkeit und Determinismus
 
+`imminentEventId` verknüpft die Fenster desselben drohenden Schadens,
+Tags oder Verlusts installierter Runner-Karten. Pro Übergang kann nur ein
+solcher Vorgang offen bleiben. Seine Kennung verwendet Art und
+Zustandsversion bei Eröffnung, auch wenn weitere Entscheidungen die
+Fensternummer ändern. Die Zuordnung gilt innerhalb des jeweiligen
+Verlaufs. Interne Quellen und Karteninstanzen bleiben in der Engine.
+Mehrere sofort abgewickelte Schadenspakete beim Verlassen des Spiels
+erhalten eigene Effektkennungen in ihrer tatsächlichen Reihenfolge.
+
+Bei einer Reaktion auf einen bezahlten Icebreaker-Einsatz bleiben die
+Zahlung und die Kosten an der Runner-Aktion. Die Korp-Antwort trägt den
+tatsächlichen Ausgang in `resumedBreaker`, wenn der Einsatz fortgesetzt wird.
+`strength` nennt die eingesetzte Verstärkung, die Dauer und die danach wirksame
+Stärke. `broken` nennt ausschließlich die in diesem Schritt durch den Breaker
+gebrochenen Subroutinen. Bei einer weiteren Reaktionsmöglichkeit nennt
+`reaction` die noch offenen Ziele. Quelle der Reaktion, private Optionen,
+Aktionsschlüssel und physische Kartenkennungen bleiben aus dem Beleg heraus.
+Die Projektion nutzt die gebundene Fortsetzung sowie den Zustand vor und nach
+der Antwort. Sie benötigt keinen Zugriff auf frühere Chronikeinträge.
+
+Beim Rez der Reaktionskarte verknüpft `canceledBreaker` das Programm
+mit dem abgebrochenen Versuch. Bei einem Bruch nennt der Beleg das
+ICE und die ausgewählten Subroutinen. `rezCostPaid` gehört zur Korp
+und enthält auch einen Preis von null. Ob das Programm verloren geht,
+entscheidet die Ablage. Öffnet sich ein Schutzfenster, bleibt die
+aufgedeckte Reaktionskarte als `trashPreventionCauseDefinitionId`
+gebunden. Die Schutzkarte und die bedrohten Ziele haben eigene Felder.
+Die abschließende Schutzentscheidung setzt den Einsatz nicht fort.
+
+Direkte und fortgesetzte Verstärkungen verwenden während der Begegnung
+`runnerCurrentEncounterBreakerStrength`. Damit gehen unter anderem
+ICE-Position, permanente Marker und Verschleiß in derselben Reihenfolge
+wie bei der Freigabe des Bruchs ein. Außerhalb der Begegnung gilt die
+verbleibende sichtbare Kartenstärke.
+
 Stärkeänderungen tragen die tatsächliche Ablaufgrenze des erzeugenden Effekts
 in `iceStrengthBonusExpires`: `encounter_end` oder `turn_end`. Der öffentliche
 Projektor darf diese Grenze nicht aus dem gemeinsamen Mengenfeld
@@ -250,6 +296,127 @@ bleiben verborgen; ein Verzicht enthält keine Reveal-Identität.
    keine versteckten Karteninstanzdaten oder private Choices veröffentlichen.
 6. Entfernte Version-0-Felder erhalten ohne aktuellen Consumer keinen
    Kompatibilitätsalias.
+
+## Einzahlung aus dem Creditpool
+
+Beim Transfer vom Pool auf die aktivierte Karte trägt die öffentliche Wirkung
+`add_hosted_credits` zwei Beträge. `amount` ist die übertragene Menge,
+`paidCredits` der bereits bezahlte Aktivierungspreis aus den validierten
+Kosten. Beide belasten den Pool. Nur `amount` erhöht das Kartenguthaben.
+Der Saldo belegt die Gesamtänderung und ist keine weitere Zahlung.
+Beim Aufladen aus der Bank fehlt diese Transfergebühr. In der Gegenrichtung
+zeigt `take_hosted_credits` die tatsächliche Entnahme. Die Buchung im Pool
+kann von einer Folgeentscheidung oder einem Einbehalt abhängen.
+
+## Bezahlte Run-Kosten
+
+`runCreditPayments` enthält die tatsächlich ausgeführten Zahlungen des
+Runners in ihrer Reihenfolge innerhalb des Ereignisses. Die Engine sammelt
+sie beim Einzug auf der ausgeführten Aktion. Der Beleg gehört weder zum
+Angebot noch zu den vom Client übermittelten Parametern.
+
+Für `startTax` nennen die `causeDefinitionIds` die aktiven öffentlichen
+Quellen des Aufpreises einschließlich mehrfacher Exemplare. Ein normaler
+Run, ein Run aus einer Kartenfähigkeit und ein vorausbezahlter Run verwenden
+denselben Einzug. Das Öffnen eines Zahlungsfensters und die Bankhilfe
+erzeugen noch keinen Beleg für den Run. Kartenpreis, Gutschrift und
+anschließender Verlust bei Runbeginn sind eigene Vorgänge. Der Saldo des
+Creditpools kann deshalb trotz Zahlung steigen.
+
+Bei `jackOut` bezeichnet `runId` den verlassenen Run. Während der
+Finanzierung bleibt er offen. Erst der Abbruch belegt die Position vor
+dem nächsten ICE oder vor dem Zugriff und bei einem Aufpreis den Einzug.
+`jackOutAvoidedProgramTrashDefinitionIds` nennt unabhängig vom Preis die
+offenen Quellen einer noch ausstehenden Programmwahl, sofern Programme im
+Rig liegen. Aus einem Aufpreis allein folgt kein drohender Programmverlust.
+
+`amount` setzt sich aus `poolCredits`, der Summe der offenen Beiträge
+in `reserves` und dem Gesamtbetrag `hiddenHostedCredits` zusammen.
+Im laufenden Run zählen außerdem `temporaryCredits` und
+`badPublicityCredits` zum bezahlten Betrag.
+Offene Beiträge enthalten Kartendefinition, Markerart, Betrag und Rest.
+Ihre Sortierung hängt nur von diesen öffentlichen Angaben ab. Verdeckte
+Beiträge enthalten weder Einzelzeilen noch Kartenreferenzen. Die
+Sichtprobe setzt gezielt freie Guthaben auf Testkarten. Die gedruckten
+wiederkehrenden Credits des aktuellen Kartenbestands sind zweckgebunden.
+
+Öffnet der Runstart ein Zahlungsfenster, erscheint die öffentliche
+`runnerCostPenaltySupportWindowId` beim Öffnen und erneut beim Einzug.
+Der für eine vorausbezahlte Aktivierung verbrauchte Klick gehört zur
+Aktivierung. Normale und gebundene Starts verbrauchen ihren Klick erst
+beim Abschluss. Die Chronik zeigt den offenen Status bis zum zugehörigen
+bezahlten Start. Dafür müssen die Fenster-ID und der lückenlose Verlauf
+über die Bankaktionen im sichtbaren Ausschnitt zusammenpassen. Die
+Aktivierung selbst und die Bankaktionen bleiben erhalten.
+
+### Aktivierter Run mit geänderter ICE-Stärke
+
+Bei einem aktivierten Run mit gebundener Begegnungsstärke nennt der
+öffentliche `start_run`-Effekt zusätzlich `sourceDefinitionId`, die tatsächlich
+für die Aktivierung eingesetzten Poolcredits in `paidCredits` (auch null)
+und gegebenenfalls `sourceTrashed`. Der reguläre Aufpreis für den Run
+bleibt ein eigener Beleg in `runCreditPayments`. Bei offener Finanzierung
+ist noch keine Aktivierung bezahlt. Nach dem Einzug verbindet die Chronik
+die Kosten, das angegriffene Fort, die gewählte Stärkeänderung und ein
+eventuelles Folgeangebot in dieser Reihenfolge. Nur der gebundene
+Starteffekt wird über seine `effectId` im Haupteintrag aufgeführt.
+Die Runerzeugung hält Run-ID und Ziel auch dann fest, wenn der Run noch
+in derselben Aktion endet. Dann trägt der Effekt `endedRun`. Bei
+`runBecameSuccessful` zeigt die Chronik den erfolgreichen Abschluss.
+Eine Umleitung oder ein Sofortabbruch durch einen Wurf wird über dieselbe
+Run-ID zugeordnet. Die Ansage und das tatsächliche Ziel sind getrennt.
+
+### Verlust bei Runbeginn
+
+Bei einem Verlust durch Tags bezeichnen `runStartLossSourceDefinitionIds`
+die beim Start gebundenen offenen Quellen im angegriffenen Fort.
+`runStartLossCredits` nennt den möglichen Verlust. Den tatsächlichen
+Abgang belegen `runStartLossApplied` und der öffentliche Effekt
+`lose_credits` mit `reason: start_of_run`. Er kann auch null betragen.
+Die Engine begrenzt den Gesamtverlust auf die verfügbaren Poolcredits.
+Treffen Verlust und Vorschuss zusammen, bindet `runStartLossAfterAdvance`
+die Reihenfolge an den Zeitpunkt der Abbuchung. Bei einem vorgezogenen
+Verlust bleiben die später gewährten Credits verfügbar. Die Chronik zeigt
+das anschließende Zahlungsangebot der Agenda erst nach beiden Buchungen.
+Mehrere Auslöser teilen sich dieses Ergebnis. Die Chronik übernimmt
+die Wirkung anhand ihrer `effectId` genau einmal, unabhängig vom
+Preis des Runs und vom Saldo der ganzen Aktion.
+
+## Bankhilfe im Zahlungsfenster
+
+Die Eröffnung über `runnerCostPenaltySupportWindowOpened` enthält bei
+Verstärkung und Brechen bereits Angaben zur beabsichtigten Aktion.
+Die Chronik zeigt an dieser Stelle nur den Zahlungsbeginn mit dem Ziel.
+
+Bei der Aktivierung einer Bank mit `runner_cost_penalty_support` enthält
+`paymentSupport` den tatsächlich gezahlten Aktivierungspreis (`paidCredits`,
+einschließlich null). `gainEffectId` bindet die erste Kartenwirkung
+`gain_credits` an die öffentliche Auszahlung `gainedCredits`. Die
+Zuschauerprojektion enthält die gemeinsamen Beträge und den Verweis,
+während sie die Wirkung mit Sichtschranke herausfiltert.
+Das gilt für Chiba Bank Account,
+Liberated Savings Account und beide Varianten von Swiss Bank Account.
+Die Chronik bindet daran die aufgedeckte und getrashte Quelle. Nur diese
+`effectId` ist damit bereits berichtet. Der Sichtstatus der Wirkung bleibt
+`hidden_info_barrier`. Die vor der Aktivierung verdeckte Karte bleibt
+im Eröffnungsereignis unbekannt. Die spätere Bezahlung der ursprünglichen
+Aktion ist eine eigene Buchung.
+
+## Normale Wartung
+
+Bei `repair_card` weist `normalMaintenancePayment` den tatsächlich gezahlten
+Poolanteil aus, auch bei null Credits. Ohne angebotenes Kartenguthaben ist
+`sources` leer. Bei angebotenen Karten bleibt die Reihenfolge einschließlich
+der abgelehnten Kopien erhalten. Nur die zahlenden Quellen erscheinen mit
+ihrem Beitrag, Rest und gegebenenfalls Ablage in der Chronik.
+
+Beim Einsatz einer Korp-Reserve steht der endgültige Poolpreis ausschließlich
+in `maintenanceCompletionChanges` beim Eintrag `reserve`. Dessen
+`reserveEffectId` bindet die öffentliche Markerentfernung im selben Ereignis.
+Sie liefert Position und Restbestand der Reserve. Weitere Markeränderungen
+behalten ihre eigenen Effekt-IDs. Das gewartete Ziel bleibt bei verdeckter
+Karte auf die öffentliche Ortsangabe beschränkt. Zahlungsbeleg und Entfernung
+der Überlastung bleiben auch vor einer weiteren Wahl sichtbar.
 
 ## Wartungsoperationen
 

@@ -578,10 +578,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       },
       trash: {
         resolveRunnerInstalledProgramTrash: (cardId, source, legalAction) => {
-          legalAction.payload = {
-            ...(legalAction.payload ?? {}),
-            cardId,
-          };
+          // The action identifies the source. Its threatened program is a target.
           if (
             host.choices.openRunnerInstalledTrashPreventionWindow(
               state,

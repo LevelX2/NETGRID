@@ -5,11 +5,12 @@ import {
   type LegalAction,
 } from "@netgrid/shared";
 import { publicServerLabel } from "../view/server-view";
+import type { RunPaymentAction } from "../payment/run-credit-receipt";
 import type { PublicContextForActionDependencies } from "./public-context-dependencies";
 
 export function applyPublicRunStartAndAccessContext(
   state: GameState,
-  legalAction: LegalAction,
+  legalAction: RunPaymentAction,
   context: Record<string, unknown>,
   cardId: CardInstanceId | undefined,
   deps: Pick<
@@ -18,6 +19,13 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (legalAction.runCreditPayments)
+    context.runCreditPayments = legalAction.runCreditPayments;
+  if (legalAction.type === "jack_out" && p?.runnerCostPenaltySupportWindowOpened === true) {
+    if (!state.run) throw Error("jack_out_funding_without_run");
+    context.serverId = state.run.attackedServerId;
+    context.serverLabel = publicServerLabel(state, state.run.attackedServerId);
+  }
   if (
     p?.startOfRunRedirectDecision === "apply" ||
     ((p?.startOfRunRedirectWindowOpened === true ||
@@ -300,7 +308,10 @@ export function applyPublicSubroutineBreakContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
-  if (legalAction.type === "break_subroutine") {
+  if (
+    legalAction.type === "break_subroutine" ||
+    legalAction.type === "pump_breaker"
+  ) {
     if (legalAction.payload?.breakerCreditsPaid !== undefined) {
       const payload = legalAction.payload;
       const keys = [
@@ -335,6 +346,8 @@ export function applyPublicSubroutineBreakContext(
       context.breakerCreditSourceDefinitionIds = ids;
       context.breakerCreditSourceAmounts = amounts;
     }
+  }
+  if (legalAction.type === "break_subroutine") {
     if (legalAction.payload?.cardImplementationMaintenanceSourceCost === true) {
       if (
         legalAction.payload.maintenanceSourceCardId !== legalAction.source ||

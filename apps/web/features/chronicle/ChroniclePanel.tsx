@@ -2,7 +2,6 @@
 
 import {
   isCardDefinitionId,
-  isRemoteServerId,
   type CardDefinitionId,
   type MatchEventId,
   type PublicGameEvent,
@@ -26,11 +25,8 @@ import {
   chronicleEventProjectionPlan,
   chronicleGroupLabel,
   chronicleItemBelongsToSystemSetup,
-  chronicleRunGroupLabelFromEvent,
   chronicleStartTurnEffectGroupFromEvent,
   chronicleTurnGroupLabel,
-  chronicleTurnNumberByEventId,
-  chronicleTurnSideByEventId,
   formatChronicleEffectItems,
   formatChronicleEvent,
   isISpySuccessfulRunFollowupPayload,
@@ -41,6 +37,14 @@ import {
   type ChronicleTranslate,
   type ChronicleViewer,
 } from "./chronicle";
+import {
+  chronicleRunGroupFromEvent,
+  chronicleRunGroupLabel,
+} from "./model/grouping";
+import { runStartFunding } from "./model/run-credit-payment";
+import { chronicleSequencePresentation } from "./model/sequence-presentation";
+import { chronicleTurnWindows, windowTurns } from "./model/turn-windows";
+import { chronicleDeliveries } from "./model/chronicle-deliveries";
 import { coalesceAiPumpPresentationEvents } from "./model/ai-pump-presentation";
 import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
 import { payloadHasAbility } from "../actions/action-payload";
@@ -52,10 +56,11 @@ import {
   chronicleActionTypeBelongsToRunContext,
   chronicleAccessCompletesRun,
   chroniclePaymentSupportBelongsToRunPayload,
-  chroniclePaymentSupportFollowingRunGroupLabel,
   chronicleRunnerAbilityBelongsToRunPayload,
   chronicleResolveChoiceBelongsToRunPayload,
   groupChronicleEntriesForRender,
+  includeRunTurnHeaders,
+  type ChronicleTurnGroup,
   orderChronicleEntriesForDisplay,
 } from "./chronicle-grouping";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
@@ -243,6 +248,9 @@ function eventCardDetail(
   return cardId ? (detailsById[cardId] ?? null) : null;
 }
 
+// Resolve the uncompressed window. An anchor on a later receipt can also
+// identify the preceding actions of that same uninterrupted turn.
+
 export function chronicleContextByEventId(
   events: PublicGameEvent[],
   detailsById: Record<string, CatalogCardDetail>,
@@ -251,6 +259,7 @@ export function chronicleContextByEventId(
     cardPresentationsById?: PublicCardPresentationsById;
     translate?: ChronicleTranslate;
     projectionPlan?: ChronicleEventProjectionPlan;
+    turns?: ReturnType<typeof windowTurns>;
   } = {},
 ): Record<MatchEventId, Omit<ChronicleContext, "side">> {
   const language = options.cardLanguage ?? "en";
@@ -276,30 +285,16 @@ export function chronicleContextByEventId(
         title,
       };
   }
-  const turnNumberByEventId = chronicleTurnNumberByEventId(events);
-  const turnSideByEventId = chronicleTurnSideByEventId(events);
+  const turns = options.turns ?? windowTurns(events);
   const projectionPlan =
     options.projectionPlan ??
-    chronicleEventProjectionPlan(events, options.translate);
-  const hasServerTurnContext = events.some((event) =>
-    payloadPositiveInteger(event.publicPayload, "chronicleTurnNumber"),
-  );
-  const firstEvent = events[0];
-  const tailLikelyTruncated =
-    firstEvent !== undefined &&
-    !hasServerTurnContext &&
-    firstEvent.type !== "game_created" &&
-    payloadString(firstEvent.publicPayload, "actionType") !== "game_created";
+    chronicleEventProjectionPlan(events, options.translate, turns);
   return Object.fromEntries(
     events.map((event) => {
       const card = eventCardDetail(event, detailsById);
       const cardId = card?.catalogCardId ?? revealedEventCardId(event);
       const cardTitle =
         publicCardTitle(cardId ?? undefined, cardPresentationsById) ?? null;
-      const serverTurnNumber = payloadPositiveInteger(
-        event.publicPayload,
-        "chronicleTurnNumber",
-      );
       return [
         event.eventId,
         {
@@ -317,14 +312,8 @@ export function chronicleContextByEventId(
             typeof card?.numeric.agendaPoints === "number"
               ? card.numeric.agendaPoints
               : null,
-          turnNumber:
-            serverTurnNumber ??
-            (tailLikelyTruncated ? null : turnNumberByEventId[event.eventId]) ??
-            null,
-          turnSide:
-            payloadSide(event.publicPayload, "chronicleTurnSide") ??
-            turnSideByEventId[event.eventId] ??
-            null,
+          turnNumber: turns[event.eventId]?.turnNumber ?? null,
+          turnSide: turns[event.eventId]?.turnSide ?? null,
           actionUse: projectionPlan.actionUseByEventId[event.eventId] ?? null,
         },
       ];
@@ -370,41 +359,60 @@ export function ChroniclePanel({
   const collapsed = rail?.collapsed ?? localCollapsed;
   const localGroups = useState<Set<string>>(() => new Set());
   const [collapsedGroups, setCollapsedGroups] = rail?.groups ?? localGroups;
+  const delivery = useMemo(
+    () => chronicleDeliveries(events, turnContextEvents),
+    [events, turnContextEvents],
+  );
+  const sequences = useMemo(
+    () =>
+      chronicleSequencePresentation(delivery.diagnostic ? [] : delivery.events),
+    [delivery],
+  );
   const entries = useMemo(() => {
-    if (cardPresentationStatus !== "ready") return [];
-    const presentationEvents = coalesceAiPumpPresentationEvents(
-      coalesceForcedRezTargetPresentationEvents(events),
-    );
-    const presentationTurnContextEvents =
-      coalesceForcedRezTargetPresentationEvents(turnContextEvents);
+    if (cardPresentationStatus !== "ready" || delivery.diagnostic) return [];
+    const turns = windowTurns(delivery.context);
     const projectionPlan = chronicleEventProjectionPlan(
-      presentationTurnContextEvents,
+      delivery.context,
       translate,
+      turns,
     );
     const projectEvent = (event: PublicGameEvent) =>
-      projectionPlan.eventOverridesById[event.eventId] ?? event;
+      sequences.present(
+        projectionPlan.eventOverridesById[event.eventId] ?? event,
+      );
+    const windows = chronicleTurnWindows(delivery.events, turns).map((window) =>
+      coalesceAiPumpPresentationEvents(
+        coalesceForcedRezTargetPresentationEvents(window),
+      ).map(projectEvent),
+    );
+    // The full history supplies turns and clicks. Index the actual displayed
+    // events: the visible window may start inside a folded pair.
     const contextByEventId = chronicleContextByEventId(
-      presentationTurnContextEvents.map(projectEvent),
+      windows.flat(),
       cardDetailsById,
       {
         cardLanguage,
         translate,
         projectionPlan,
+        turns,
         ...(cardPresentationsById ? { cardPresentationsById } : {}),
       },
     );
-    return chronicleEntriesWithRunGroups(
-      presentationEvents.map(projectEvent),
-      side,
-      contextByEventId,
-      cardDetailsById,
-      projectionPlan.suppressedEventIds,
-      chronicleAccessOutcomePlan(presentationEvents),
-      translate,
+    return windows.flatMap((window, index) =>
+      chronicleEntriesWithRunGroups(
+        window,
+        side,
+        contextByEventId,
+        cardDetailsById,
+        projectionPlan.suppressedEventIds,
+        chronicleAccessOutcomePlan(window),
+        translate,
+        index,
+      ),
     );
   }, [
-    events,
-    turnContextEvents,
+    delivery,
+    sequences,
     side,
     cardDetailsById,
     cardPresentationsById,
@@ -416,14 +424,18 @@ export function ChroniclePanel({
     () =>
       collapsed
         ? []
-        : groupChronicleEntriesForRender(
-            orderChronicleEntriesForDisplay(
-              [...compactTurnStartIncomeEntries(entries, translate)].reverse(),
+        : includeRunTurnHeaders(
+            groupChronicleEntriesForRender(
+              orderChronicleEntriesForDisplay(
+                [
+                  ...compactTurnStartIncomeEntries(entries, translate),
+                ].reverse(),
+              ),
             ),
           ),
     [collapsed, entries, translate],
   );
-  const shownChronicleGroupLabels = new Set<string>();
+  const shownGroups = new Set<string>();
   const reading = rail?.reading;
   const description =
     collapsed && entries.length > 0
@@ -471,37 +483,53 @@ export function ChroniclePanel({
                   : "panel.catalogLoading",
               )}
             </p>
+          ) : delivery.diagnostic ? (
+            <p
+              className="meta"
+              role="alert"
+              data-chronicle-error={delivery.diagnostic.code}
+            >
+              {t("panel.historyConflict")}
+            </p>
           ) : entries.length === 0 ? (
             <p className="meta">{t("panel.empty")}</p>
           ) : null}
+          {cardPresentationStatus === "ready" &&
+            sequences.diagnostics.map(
+              ({ code, eventId, historyRevision }, index) => {
+                const notice = code === "missing_start" || code === "step_gap";
+                return (
+                  <p
+                    className="meta"
+                    role={notice ? "status" : "alert"}
+                    key={`${historyRevision}:${eventId}:${code}:${index}`}
+                    data-chronicle-diagnostic={code}
+                    data-chronicle-origin={`${historyRevision}:${eventId}`}
+                  >
+                    {t(
+                      code === "missing_start"
+                        ? "panel.sequenceStartMissing"
+                        : code === "step_gap"
+                          ? "panel.sequenceGap"
+                          : "panel.sequenceInvalid",
+                      { eventId },
+                    )}
+                  </p>
+                );
+              },
+            )}
           {groupedEntries.map((group) => {
-            const groupKey = chronicleGroupCollapseKey(
-              group.label,
-              group.kind,
-              group.turnGroupLabel,
-              group.oldestItemId,
-            );
+            const groupKey = group.groupInstanceKey;
             const groupRenderKey = `${groupKey}:${group.oldestItemId}`;
-            const turnKey = group.turnGroupLabel
-              ? chronicleTurnGroupCollapseKey(group.turnGroupLabel)
-              : null;
-            const isTurnGroup = Boolean(
-              group.turnGroupLabel && group.label === group.turnGroupLabel,
-            );
-            const turnCollapsed = Boolean(
-              turnKey && collapsedGroups.has(turnKey),
-            );
+            const turnCollapsed =
+              !!group.turn && collapsedGroups.has(group.turn.key);
             const groupCollapsed = collapsedGroups.has(groupKey);
             const runServerId = group.entries[0]?.runServerId;
             const hiddenByParent = group.kind === "run" && turnCollapsed;
-            const entriesCollapsed = isTurnGroup
-              ? groupCollapsed
-              : groupCollapsed || turnCollapsed;
+            const entriesCollapsed = groupCollapsed || turnCollapsed;
             if (hiddenByParent) return null;
-            const shouldRenderGroup = chronicleGroupShouldRender(
-              group.label,
-              shownChronicleGroupLabels,
-            );
+            const shouldRenderGroup = !shownGroups.has(groupKey);
+            shownGroups.add(groupKey);
             return (
               <div
                 className={`chronicleGroupBlock group-${group.kind} ${entriesCollapsed ? "entriesCollapsed" : ""}`}
@@ -518,11 +546,7 @@ export function ChroniclePanel({
                         : "panel.collapseGroup",
                       { group: group.label },
                     )}
-                    onClick={() =>
-                      toggleChronicleGroup(
-                        isTurnGroup && turnKey ? turnKey : groupKey,
-                      )
-                    }
+                    onClick={() => toggleChronicleGroup(groupKey)}
                   >
                     {group.kind === "run" && runServerId ? (
                       <ZoneIdentityIcon
@@ -592,49 +616,19 @@ export function ChroniclePanel({
   );
 }
 
-function chronicleTurnGroupCollapseKey(label: string): string {
-  return `turn:${label}`;
-}
-
-function chronicleGroupCollapseKey(
-  label: string,
-  kind: ChronicleGroupKind,
-  turnGroupLabel: string | null,
-  oldestItemId: string,
-): string {
-  if (turnGroupLabel && label === turnGroupLabel)
-    return chronicleTurnGroupCollapseKey(label);
-  return `${kind}:${turnGroupLabel ?? "none"}:${label}:${oldestItemId}`;
-}
-
-function chronicleGroupShouldRender(
-  label: string,
-  shownLabels: Set<string>,
-): boolean {
-  if (!chronicleDeduplicatedGroupLabel(label)) return true;
-  if (shownLabels.has(label)) return false;
-  shownLabels.add(label);
-  return true;
-}
-
-function chronicleDeduplicatedGroupLabel(label: string): boolean {
-  return /^(?:Zug|Turn)(?:\s+\d+)?\s+-\s+(?:Korp|Corp|Runner)$/.test(label);
-}
-
-function chronicleRunServerId(event: PublicGameEvent): string | null {
-  const serverId =
-    payloadString(event.publicPayload, "selectedServerId") ??
-    payloadString(event.publicPayload, "serverId");
-  if (
-    serverId === null ||
-    serverId === "hq" ||
-    serverId === "rd" ||
-    serverId === "archives" ||
-    isRemoteServerId(serverId)
-  )
-    return serverId;
-  throw new Error("chronicle_run_server_binding_invalid");
-}
+type GroupedEntry = {
+  event: PublicGameEvent;
+  card: CatalogCardDetail | null;
+  cardReferences: ChronicleEntryCardReference[];
+  item: ChronicleItem;
+  groupLabel: string;
+  groupKind: ChronicleGroupKind;
+  groupInstanceKey: string;
+  runServerId: string | null;
+  actionType: string;
+  actionDebtAdded: number | null;
+  turn: ChronicleTurnGroup | null;
+};
 
 function chronicleEntriesWithRunGroups(
   events: PublicGameEvent[],
@@ -644,78 +638,43 @@ function chronicleEntriesWithRunGroups(
   projectionSuppressedEventIds: ReadonlySet<MatchEventId>,
   accessOutcomePlan: ReturnType<typeof chronicleAccessOutcomePlan>,
   translate: ChronicleTranslate,
-): Array<{
-  event: PublicGameEvent;
-  card: CatalogCardDetail | null;
-  cardReferences: ChronicleEntryCardReference[];
-  item: ChronicleItem;
-  groupLabel: string;
-  groupKind: ChronicleGroupKind;
-  turnGroupLabel: string | null;
-  groupInstanceKey: string | null;
-  runServerId: string | null;
-  actionType: string;
-  actionDebtAdded: number | null;
-}> {
-  const entries: Array<{
-    event: PublicGameEvent;
-    card: CatalogCardDetail | null;
-    cardReferences: ChronicleEntryCardReference[];
-    item: ChronicleItem;
-    groupLabel: string;
-    groupKind: ChronicleGroupKind;
-    turnGroupLabel: string | null;
-    groupInstanceKey: string | null;
-    runServerId: string | null;
-    actionType: string;
-    actionDebtAdded: number | null;
-  }> = [];
-  let activeRunGroupLabel: string | null = null;
-  let activeRunGroupKey: string | null = null;
-  let activeRunServerId: string | null = null;
-  let activeRunServerLabel: string | null = null;
+  partialTurn: number,
+): GroupedEntry[] {
+  const entries: GroupedEntry[] = [];
+  const { openings: runOpenings, settledExits } = chronicleRunOpenings(events);
+  let activeRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
   let runEndPending = false;
 
-  for (const [eventIndex, event] of events.entries()) {
+  for (const event of events) {
     const actionType =
       payloadString(event.publicPayload, "actionType") ?? event.type;
     const actor = payloadSide(event.publicPayload, "actor");
     const turnNumber = contextByEventId[event.eventId]?.turnNumber ?? null;
     const turnSide = contextByEventId[event.eventId]?.turnSide ?? actor;
-    const turnGroup = turnSide
-      ? {
-          label: chronicleTurnGroupLabel(turnSide, turnNumber, translate),
-          kind: turnSide,
-        }
-      : null;
     if (
       runEndPending &&
       !chronicleActionContinuesCompletedRun(event, actionType)
     ) {
-      activeRunGroupLabel = null;
-      activeRunGroupKey = null;
-      activeRunServerId = null;
-      activeRunServerLabel = null;
+      activeRun = null;
       runEndPending = false;
     }
-    const startedRunGroupLabel = chronicleRunGroupLabelFromEvent(
-      event,
-      translate,
-    );
-    if (startedRunGroupLabel) {
-      activeRunGroupLabel = startedRunGroupLabel;
-      activeRunGroupKey = `run:${event.eventId}`;
-      activeRunServerId = chronicleRunServerId(event);
-      activeRunServerLabel =
-        payloadString(event.publicPayload, "serverLabel") ??
-        payloadString(event.publicPayload, "serverId");
+    const start = runOpenings.get(event);
+    if (start) {
+      activeRun = start;
       runEndPending = false;
     }
-
+    const run =
+      start ??
+      (activeRun && chronicleEventBelongsToActiveRun(event, actionType)
+        ? activeRun
+        : null);
+    const runFundingSettled =
+      !!start && runStartFunding(actionType, event.publicPayload);
     const eventItem = formatChronicleEvent(event, side, {
+      runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
       omitTurnActorPrefix: true,
-      runServerLabel: activeRunServerLabel,
+      runServerLabel: run?.target ?? null,
       accessContext:
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
       translate,
@@ -731,42 +690,12 @@ function chronicleEntriesWithRunGroups(
       },
     );
     const items =
+      settledExits.has(event) ||
+      (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
       shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds) ||
       accessOutcomePlan.suppressedAccessEventIds.has(event.eventId)
         ? effectItems
         : [eventItem, ...effectItems];
-    const followingEvent = events[eventIndex + 1];
-    const followingRunGroupLabel = !activeRunGroupLabel
-      ? chroniclePaymentSupportFollowingRunGroupLabel(
-          event.publicPayload,
-          followingEvent
-            ? chronicleRunGroupLabelFromEvent(followingEvent, translate)
-            : null,
-        )
-      : null;
-    const belongsToActiveRun =
-      activeRunGroupLabel &&
-      chronicleEventBelongsToActiveRun(
-        event,
-        actionType,
-        items,
-        cardDetailsById,
-      );
-    const eventGroupLabel =
-      followingRunGroupLabel ??
-      (belongsToActiveRun ? activeRunGroupLabel : null);
-    const eventGroupInstanceKey =
-      followingRunGroupLabel && followingEvent
-        ? `run:${followingEvent.eventId}`
-        : eventGroupLabel
-          ? activeRunGroupKey
-          : null;
-    const runServerId =
-      followingRunGroupLabel && followingEvent
-        ? chronicleRunServerId(followingEvent)
-        : eventGroupLabel
-          ? activeRunServerId
-          : null;
     for (const item of items) {
       const card = item.cardDefinitionId
         ? (cardDetailsById[item.cardDefinitionId] ?? null)
@@ -778,19 +707,27 @@ function chronicleEntriesWithRunGroups(
         item,
         translate,
       );
-      const groupLabel = belongsToSystemSetup
-        ? chronicleGroupLabel(item)
-        : (eventGroupLabel ??
-          startTurnEffectGroup?.label ??
-          turnGroup?.label ??
-          chronicleGroupLabel(item));
+      const owner = startTurnEffectGroup?.kind ?? turnSide;
+      const offset = startTurnEffectGroup ? 1 : 0;
+      const turn: ChronicleTurnGroup | null =
+        belongsToSystemSetup || !owner
+          ? null
+          : {
+              side: owner,
+              key: `turn:${owner}:${turnNumber === null ? `window-${partialTurn + offset}` : turnNumber + offset}`,
+              label:
+                startTurnEffectGroup?.label ??
+                chronicleTurnGroupLabel(owner, turnNumber, translate),
+            };
+      const itemRun = belongsToSystemSetup || startTurnEffectGroup ? null : run;
       const groupKind = belongsToSystemSetup
         ? "system"
-        : eventGroupLabel
+        : itemRun
           ? "run"
-          : (startTurnEffectGroup?.kind ??
-            turnGroup?.kind ??
-            chronicleGroupKindFromItem(item));
+          : (turn?.side ?? "neutral");
+      const groupLabel = itemRun
+        ? chronicleRunGroupLabel(itemRun, translate)
+        : (turn?.label ?? chronicleGroupLabel(item));
       entries.push({
         event,
         card,
@@ -820,11 +757,12 @@ function chronicleEntriesWithRunGroups(
         item,
         groupLabel,
         groupKind,
-        turnGroupLabel: belongsToSystemSetup
-          ? null
-          : (startTurnEffectGroup?.label ?? turnGroup?.label ?? null),
-        groupInstanceKey: eventGroupInstanceKey,
-        runServerId,
+        turn,
+        groupInstanceKey:
+          itemRun?.key ??
+          turn?.key ??
+          (belongsToSystemSetup ? "system" : `neutral:${item.category}`),
+        runServerId: itemRun?.serverId ?? null,
         actionType,
         actionDebtAdded: payloadPositiveInteger(
           event.publicPayload,
@@ -839,66 +777,82 @@ function chronicleEntriesWithRunGroups(
   return entries;
 }
 
-function chronicleGroupKindFromItem(item: ChronicleItem): ChronicleGroupKind {
-  if (item.groupLabel.startsWith("Run")) return "run";
-  if (item.category === "system") return "system";
-  if (
-    item.actor === "corp" ||
-    /^Zug(?:\s+\d+)?\s+-\s+Korp$/.test(item.groupLabel)
-  )
-    return "corp";
-  if (
-    item.actor === "runner" ||
-    /^Zug(?:\s+\d+)?\s+-\s+Runner$/.test(item.groupLabel)
-  )
-    return "runner";
-  return "neutral";
+/** Only contiguous support and the bound opening share a real start’s control. */
+function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
+  type Run = NonNullable<ReturnType<typeof chronicleRunGroupFromEvent>>;
+  const openings = new Map<PublicGameEvent, Run>();
+  const settledExits = new Set<PublicGameEvent>();
+  for (const [index, event] of events.entries()) {
+    const run = chronicleRunGroupFromEvent(event);
+    const exit = event.publicPayload.runCreditPayments?.some((p) => p.purpose === "jackOut");
+    if (!run && !exit) continue;
+    if (run) openings.set(event, run);
+    let next = event;
+    for (let i = index - 1; i >= 0; i--) {
+      const previous = events[i]!;
+      if (
+        previous.eventId + 1 !== next.eventId ||
+        previous.stateVersionAfter !== next.stateVersionBefore ||
+        previous.publicPayload.nextTurnSide
+      )
+        break;
+      const windowId = event.publicPayload.runnerCostPenaltySupportWindowId;
+      if (
+        windowId !== undefined &&
+        previous.publicPayload.runnerCostPenaltySupportWindowOpened === true &&
+        previous.publicPayload.runnerCostPenaltySupportWindowId === windowId
+      ) {
+        if (exit && (previous.publicPayload.actionType ?? previous.type) === "jack_out" &&
+            previous.publicPayload.serverId === event.publicPayload.serverId)
+          settledExits.add(previous);
+        else if (run && event.publicPayload.runCreditPayments?.some((p) => p.purpose === "startTax"))
+          openings.set(previous, run);
+        break;
+      }
+      if (!chroniclePaymentSupportBelongsToRunPayload(previous.publicPayload))
+        break;
+      if (run) openings.set(previous, run);
+      next = previous;
+    }
+  }
+  return { openings, settledExits };
 }
 
 function chronicleEventBelongsToActiveRun(
   event: PublicGameEvent,
   actionType: string,
-  items: ChronicleItem[],
-  cardDetailsById: Record<string, CatalogCardDetail>,
 ): boolean {
+  const payload = event.publicPayload;
   if (actionType === "end_turn" || actionType === "mandatory_draw")
     return false;
   if (
-    actionType === "play_event" &&
-    event.publicPayload.runnerEventRun === true
-  )
-    return true;
-  if (
-    actionType === "resolve_choice" &&
-    (event.publicPayload.maintenanceCompletionChanges?.some((change) =>
-      change.status.startsWith("hardware_"),
-    ) ||
-      chronicleResolveChoiceBelongsToRunPayload(event.publicPayload))
-  )
-    return true;
-  if (
-    actionType === "trigger_ability" ||
-    actionType === "activated_card_ability"
-  ) {
-    const card = eventCardDetail(event, cardDetailsById);
-    return (
-      chronicleRunnerAbilityBelongsToRunPayload(event.publicPayload) ||
-      (actionType === "activated_card_ability" &&
-        chroniclePaymentSupportBelongsToRunPayload(event.publicPayload)) ||
-      card?.type === "ice" ||
-      items.some(
-        (item) =>
-          chronicleGroupLabel(item).startsWith("Run") ||
-          item.category === "run",
-      )
-    );
-  }
-  return (
     chronicleActionTypeBelongsToRunContext(actionType) ||
-    items.some(
-      (item) =>
-        chronicleGroupLabel(item).startsWith("Run") || item.category === "run",
+    (chronicleActionContinuesCompletedRun(event, actionType) &&
+      actionType === "trigger_ability") ||
+    payload.abilityFamily === "run-access" ||
+    typeof payload.runPhase === "string" ||
+    typeof payload.subroutineIndex === "number" ||
+    payload.resolvedEffects?.some(
+      (effect) =>
+        effect.runId !== undefined ||
+        effect.kind === "resolve_subroutine" ||
+        effect.reason === "access_effect",
     )
+  )
+    return true;
+  if (actionType === "resolve_choice")
+    return (
+      payload.maintenanceCompletionChanges?.some((change) =>
+        change.status.startsWith("hardware_"),
+      ) === true || chronicleResolveChoiceBelongsToRunPayload(payload)
+    );
+  return (
+    (actionType === "trigger_ability" ||
+      actionType === "activated_card_ability") &&
+    (chronicleRunnerAbilityBelongsToRunPayload(payload) ||
+      chroniclePaymentSupportBelongsToRunPayload(payload) ||
+      payload.cardType === "ice" ||
+      payload.sourceCardType === "ice")
   );
 }
 

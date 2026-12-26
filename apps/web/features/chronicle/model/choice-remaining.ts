@@ -5,7 +5,7 @@ import { cardCountText, phrase } from "./wording";
 export function describeRemainingChoice(
   facts: EventFacts,
   item: EventDraft,
-): void {
+): boolean {
   const { payload, titleForDefinitionId, subject, mergedCardResolverEffect } =
     facts;
   const progress = corpDrawPublicProgress(payload);
@@ -15,7 +15,7 @@ export function describeRemainingChoice(
     item.category = "card";
     item.visibility = "public";
     item.title = `${source}: ${subject} — ${cardCountText(progress.drawnCount)} gezogen; die anschließende Auswahl ist noch offen.`;
-    return;
+    return true;
   }
   if (mergedCardResolverEffect && mergedCardResolverEffect.suffix) {
     item.category = "card";
@@ -24,10 +24,11 @@ export function describeRemainingChoice(
       `${item.cardTitle ?? mergedCardResolverEffect.sourceTitle ?? "eine Karte"} genutzt und ${mergedCardResolverEffect.suffix}`,
     );
     item.chips.push(...mergedCardResolverEffect.chips);
-    return;
+    return true;
   }
   item.category = "system";
   item.visibility = "system";
   item.title = phrase(subject, "eine Entscheidung beantwortet");
   item.chips.push("Choice");
+  return false;
 }

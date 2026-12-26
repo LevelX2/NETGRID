@@ -107,6 +107,10 @@ it.each([
       };
       const shown = render(paidState);
       const shownLoss = render(lostState);
+      expect(shown.split(chipTitle)).toHaveLength(2);
+      expect(shown).toContain(
+        normalize(eventText("breakerReserveLeft", { remaining: 0 })),
+      );
       expect(shown).toContain(
         normalize(
           eventText("breakerPaymentSource", { amount: 1, source: chipTitle }),

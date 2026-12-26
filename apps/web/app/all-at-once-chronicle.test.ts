@@ -88,7 +88,11 @@ describe.each(["de", "en", "fr"] as const)(
         const started = getPlayerView(state, side).publicEvents.at(-1)!;
         expect(shouldSuppressChronicleEventItem(started)).toBe(false);
         expect(formatChronicleEvent(started, side, context).title).toBe(
-          translate("details.prepaidRunStarted", values),
+          translate("details.prepaidRunStarted", values) + " " +
+            translate("event.runStartTax", {
+              sources: presentations[544]!.title,
+              payment: translate("event.breakerPaymentPoolOnly", { amount: 1 }),
+            }),
         );
         expect(state.run?.accessCount).toBe(3);
       },
@@ -161,7 +165,7 @@ describe.each(["de", "en", "fr"] as const)(
               side === "runner" ? "actor.you" : "actor.runner",
             ),
             card: presentations[701]!.title,
-          }),
+          }) + " " + translate("event.maintenancePaymentPool", { amount: 2 }),
         );
       },
     );

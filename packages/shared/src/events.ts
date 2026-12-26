@@ -1,3 +1,4 @@
+import type { PublicChroniclePart } from "./chronicle-sequence";
 import type { EventVisibilityClass } from "./event-windows";
 import type { Side, CounterType, DamageType, Winner } from "./game-types";
 import type {
@@ -72,6 +73,8 @@ export type ResolvedGameEffectKind =
 
 export type ResolvedGameEffect<Id extends string | number = string> = {
   effectId: Id;
+  /** Produced during the next turn's opening within the same action. */
+  atTurnStart?: true;
   kind: ResolvedGameEffectKind;
   visibility: EventVisibilityClass;
   side?: Side;
@@ -282,6 +285,27 @@ export type PublicCreditChange = {
   after: number;
 };
 
+/** Settled Runner debit. Hidden reserves have no per-card rows. */
+export type PublicRunCreditPayment = {
+  amount: number;
+  poolCredits: number;
+  hiddenHostedCredits: number;
+  reserves: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    remaining: number;
+    counterType: "bit" | "recurring_credit";
+  }>;
+} & (
+  | { purpose: "startTax"; causeDefinitionIds: CardDefinitionId[] }
+  | {
+      purpose: "jackOut";
+      runId: RunId;
+      temporaryCredits: number;
+      badPublicityCredits: number;
+    }
+);
+
 export type PublicCreditGainWindow = {
   serverId?: Exclude<ServerId, "new_remote">;
   serverLabel?: string;
@@ -311,6 +335,21 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   traceSourceRunId?: RunId;
   traceSourceCardInstanceId?: CardInstanceId;
   traceSourceSubroutineIndex?: number;
+  /** Trace-window grant spent from the Corp credit pool, before returns. */
+  traceGrantCreditsSpent?: number;
+  traceGrantCreditsRemaining?: number;
+  traceGrantPaymentSourceDefinitionId?: CardDefinitionId;
+  /** Separate ICE encounter reserve, never part of the Corp credit pool. */
+  temporaryTraceCreditsSpent?: number;
+  temporaryTraceCreditsRemaining?: number;
+  encounterPaymentSourceDefinitionId?: CardDefinitionId;
+  /** Settled runner link sources, including declined contributions. */
+  traceLinkCreditPayments?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    amount: number;
+    remaining: number;
+  }>;
   actionType?: string;
   label?: string;
   abilityFamily?: PublicAbilityFamily;
@@ -321,7 +360,43 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   amounts?: Record<string, number>;
   targets?: Record<string, string | number | boolean>;
   visibility?: PublicAbilityVisibility;
+  /** Only on the action that actually started this side's turn. */
+  nextTurnSide?: Side;
   resolvedEffects?: PublicResolvedGameEffect[];
+  /** Paid bank activation. The grant remains in gainedCredits even when the
+   * observer does not receive the hidden-info barrier effect itself. */
+  paymentSupport?: { gainEffectId: number; paidCredits: number };
+  /** Payment order within this event, independent of the action's actor. */
+  runCreditPayments?: PublicRunCreditPayment[];
+  jackOutAvoidedProgramTrashDefinitionIds?: CardDefinitionId[];
+  /** Execution order when a run start includes both a loss and an advance. */
+  runStartLossAfterAdvance?: boolean;
+  /** The paid attempt was stopped, independently of any later trash prevention. */
+  canceledBreaker?:
+    | { kind: "strength"; breakerDefinitionId: CardDefinitionId }
+    | {
+        kind: "break";
+        breakerDefinitionId: CardDefinitionId;
+        iceDefinitionId: CardDefinitionId;
+        subroutineIndexes: number[];
+      };
+  /** Result of a previously paid Runner action. A further reaction defers the break. */
+  resumedBreaker?:
+    | {
+        kind: "strength";
+        breakerDefinitionId: CardDefinitionId;
+        amount: number;
+        duration: "current_encounter" | "current_run" | "current_turn";
+        strengthAfter: number;
+      }
+    | {
+        kind: "broken" | "reaction";
+        breakerDefinitionId: CardDefinitionId;
+        iceDefinitionId: CardDefinitionId;
+        subroutineIndexes: number[];
+      };
+  /** Ordered references to public receipts from this transition. */
+  chronicleParts?: PublicChroniclePart[];
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };
@@ -380,6 +455,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "hardware_installed"
       | "hardware_not_found"
       | "hardware_declined";
+    /** For a reserve discount, the public advancement debit in this event. */
+    reserveEffectId?: number;
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;
@@ -446,6 +523,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     };
     resolved?: {
       sourceDefinitionId: CardDefinitionId;
+      effectId: number;
+      maximum: number;
       amount: number;
       storedCredits: number;
       poolCredits: number;
@@ -482,6 +561,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runnerCostPenaltySupportOriginalActionId?: string;
   hostedCreditsReserved?: boolean;
   hostedCreditsAfter?: number;
+  /** Ordinary repair without a reserve discount, including an empty offer. */
   normalMaintenancePayment?: {
     poolCredits: number;
     sources: {

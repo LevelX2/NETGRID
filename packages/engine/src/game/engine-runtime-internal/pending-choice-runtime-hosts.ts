@@ -1937,8 +1937,11 @@ export function createPendingChoiceRuntimeHosts(
         resolveCorpStartOfTurnOrderChoice:
           deps.resolveCorpStartOfTurnOrderChoice,
         resolveCorpStartOfTurnRezChoice: deps.resolveCorpStartOfTurnRezChoice,
-        resumeCorpStartOfTurnOrdering: (state, legalAction) =>
-          deps.resumeCorpStartOfTurnOrdering(state, undefined, legalAction),
+        resumeCorpStartOfTurnOrdering: (state, legalAction) => {
+          const effects: ResolvedGameEffect[] = [];
+          deps.resumeCorpStartOfTurnOrdering(state, effects, legalAction);
+          deps.appendResolvedEffectsToPayload(legalAction, effects);
+        },
         resolveRunnerConnectionUpkeep: (state, action, player) =>
           resolveRunnerConnectionUpkeep(
             state,

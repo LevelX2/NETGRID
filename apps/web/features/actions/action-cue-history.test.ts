@@ -1,0 +1,229 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { PublicGameEvent } from "@netgrid/shared";
+import { useMatchPresentation } from "../match-session/useMatchPresentation";
+import { deriveDamageImpactCues } from "../../app/action-cues";
+import { getPlayerView } from "@netgrid/engine";
+import type { ChronicleTranslate } from "../../app/chronicle";
+import { createTranslator } from "use-intl/core";
+import { expect, it, vi } from "vitest";
+import {
+  apply,
+  toRunnerTurn,
+  v181CardReleaseGame,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import {
+  actionCueWindow,
+  deriveEventPresentation,
+} from "../../app/action-cues";
+import {
+  localActionSoundKey,
+  takeConfirmedActionSounds,
+} from "./local-action-sounds";
+import { chronicleContextByEventId } from "../chronicle/ChroniclePanel";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+
+const messages = { de, en, fr };
+
+it("announces only the new credit after replacing a draw at the same event number", () => {
+  const initial = toRunnerTurn(v181CardReleaseGame("cue-history"));
+  const draw = apply(
+    initial,
+    "runner",
+    (action) => action.type === "draw_card",
+  );
+  const gain = apply(
+    initial,
+    "runner",
+    (action) => action.type === "gain_credit",
+  );
+  assertReplay(initial, draw);
+  assertReplay(initial, gain);
+  expect(gain.runner.credits).toBe(initial.runner.credits + 1);
+  for (const viewerSide of ["corp", "runner"] as const) {
+    const original = getPlayerView(draw, viewerSide);
+    const playerView = getPlayerView(gain, viewerSide);
+    const baseline = actionCueWindow(original.publicEvents, undefined);
+    expect(baseline.newEvents).toEqual([]);
+    // Native timelines with a controlled server revision and redelivery.
+    const receipt = { ...playerView.publicEvents.at(-1)!, historyRevision: 1 };
+    expect(receipt.eventId).toBe(baseline.latest?.eventId);
+    const deliveries = [
+      ...playerView.publicEvents.slice(0, -1),
+      receipt,
+      structuredClone(receipt),
+    ];
+    const step = actionCueWindow(deliveries, baseline.latest);
+    if (step.diagnostic) throw Error(step.diagnostic.code);
+    expect(step.newEvents).toEqual([receipt]);
+    expect(actionCueWindow(deliveries, step.latest).newEvents).toEqual([]);
+    const receipts = new Set(
+      viewerSide === "runner"
+        ? [
+            localActionSoundKey(
+              viewerSide,
+              receipt.stateVersionBefore,
+              "gain_credit",
+            ),
+          ]
+        : [],
+    );
+    const buffered = takeConfirmedActionSounds(
+      step.newEvents,
+      viewerSide,
+      receipts,
+      [],
+    );
+    expect(receipts.size).toBe(0);
+    const confirmed = takeConfirmedActionSounds(
+      step.newEvents,
+      viewerSide,
+      receipts,
+      buffered,
+    );
+    expect(confirmed).toEqual(viewerSide === "runner" ? [step.latest] : []);
+    expect(
+      takeConfirmedActionSounds(
+        [{ ...receipt, historyRevision: 2 }],
+        viewerSide,
+        receipts,
+        buffered,
+      ),
+    ).toEqual([]);
+    for (const locale of ["de", "en", "fr"] as const) {
+      const translate = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle",
+      }) as unknown as ChronicleTranslate;
+      const { cues, damageImpacts } = deriveEventPresentation(
+        {
+          viewerSide,
+          playerView,
+          events: step.events,
+          lastPresentedEventId: step.lastPresentedEventId,
+          includeOwnCreditChanges: true,
+          locallySoundedEventIds: new Set(
+            confirmed.map((item) => item.eventId),
+          ),
+          contextByEventId: chronicleContextByEventId(
+            step.events,
+            {},
+            { translate },
+          ),
+          translate,
+        },
+        { matchEnded: false, actionCuesEnabled: true },
+      );
+      expect(damageImpacts).toEqual([]);
+      expect(cues).toHaveLength(1);
+      expect(cues[0]).toMatchObject({
+        actionType: "gain_credit",
+        actor: "runner",
+        creditChanges: [
+          {
+            side: "runner",
+            before: initial.runner.credits,
+            after: gain.runner.credits,
+          },
+        ],
+        actionUse: { label: "1" },
+      });
+      expect(cues[0]!.sound).toBe(
+        viewerSide === "runner" ? undefined : "credit",
+      );
+      expect(cues[0]!.title).toContain(
+        translate("event.creditsGained", {
+          subject: translate(
+            viewerSide === "runner" ? "actor.you" : "actor.runner",
+          ),
+          amount: 1,
+        }),
+      );
+    }
+  }
+});
+
+it("keeps an accepted impact separate from a conflicting access in the rendered match hook (synthetic)", () => {
+  const { pendingChoice, ...view } = getPlayerView(
+    toRunnerTurn(v181CardReleaseGame("cue-conflict")),
+    "runner",
+  );
+  expect(pendingChoice).toBeUndefined();
+  const operation = {
+    eventId: 42,
+    historyRevision: 0,
+    type: "play_operation",
+    stateVersionBefore: 40,
+    stateVersionAfter: 41,
+    publicPayload: {
+      actionType: "play_operation",
+      actor: "corp",
+      damageResolved: true,
+      damageType: "meat",
+      damageAmount: 2,
+      cardsTrashed: 2,
+    },
+  } satisfies PublicGameEvent;
+  const access = {
+    ...operation,
+    type: "access_card",
+    historyRevision: 1,
+    publicPayload: {
+      actor: "runner",
+      actionType: "access_card",
+      cardDefinitionId: 552,
+      title: "Setup!",
+      serverLabel: "HQ",
+    },
+  } satisfies PublicGameEvent;
+  const [hit] = deriveDamageImpactCues({
+    viewerSide: "runner",
+    playerView: { ...view, legalActions: [] },
+    events: [operation],
+  });
+  expect(hit).toBeDefined();
+  function Probe({ events }: { events: PublicGameEvent[] }) {
+    const model = useMatchPresentation({
+      payload: {
+        matchId: "cue-conflict",
+        matchStatus: "active",
+        matchVersion: 3,
+        isPublic: false,
+        side: "runner",
+        opponentStatus: { side: "corp", connected: true },
+        playerView: { ...view, legalActions: [], publicEvents: events },
+      },
+      locale: "en",
+      activeMatchIsGame: true,
+      catalogDetailsById: {},
+      pendingAccessContinuationRef: { current: null },
+    });
+    if (!model.currentDamageImpact) {
+      model.setDamageImpactQueue([hit!]);
+      return null;
+    }
+    return JSON.stringify([
+      model.accessReveal?.identity,
+      model.accessDamageImpact?.cueId,
+      model.standaloneDamageImpact?.cueId,
+    ]);
+  }
+  const render = (events: PublicGameEvent[]) => {
+    vi.stubGlobal("window", { localStorage: { getItem: () => null } });
+    try {
+      return renderToStaticMarkup(createElement(Probe, { events }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  };
+  expect(render([operation, access])).toBe(render([operation]));
+  expect(render([access, operation])).toBe(render([operation]));
+  expect(render([access, structuredClone(access)])).toBe(render([access]));
+  expect(render([operation])).toContain(hit!.cueId);
+  expect(render([access])).not.toBe(render([operation]));
+  expect(render([access])).toContain("historyRevision");
+});

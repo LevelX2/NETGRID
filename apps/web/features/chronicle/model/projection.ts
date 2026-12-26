@@ -1,4 +1,5 @@
 import {
+  chronicleTurnContextByEventId,
   type MatchEventId,
   type PublicGameEvent,
   isCardDefinitionId,
@@ -26,10 +27,12 @@ import {
 } from "./chronicle-access-trash";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { corpDrawPublicProgress } from "./chronicle-corp-draw";
-import { formatChronicleEvent } from "./event";
+import { prepareEvent } from "./event-facts";
+import { describeChoice } from "./actions";
+import { successfulRunCreditLossChronicleSummary } from "./access";
 import { payloadAbilityId } from "../../actions/action-payload";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
-import { isDiscardPhaseResolution } from "./grouping";
+import { chronicleTurnWindows, windowTurns } from "./turn-windows";
 import { formatActionUse } from "./action-use";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
 import { isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
@@ -150,6 +153,8 @@ export function shouldSuppressChronicleEventItem(
   )
     return false;
   if (
+    payload.canceledBreaker !== undefined ||
+    payload.resumedBreaker !== undefined ||
     payload.paidBreakerReactionWindow === true ||
     payload.paidBreakerReactionDeclined === true ||
     payload.paidBreakerCountertracePlayed === true ||
@@ -203,7 +208,11 @@ export function shouldSuppressChronicleEventItem(
     (isCardDefinitionId(payload.traceLinkPaymentSourceDefinitionId) &&
       (payload.traceLinkPaymentChoiceOpened === true ||
         typeof payload.traceLinkPaymentAmount === "number")) ||
-    typeof payload.traceLinkCreditPayments === "string" ||
+    payload.corpTracePaymentChoiceOpened === true ||
+    payload.corpCreditBid !== undefined ||
+    payload.traceLinkCreditPayments !== undefined ||
+    ((payload.traceStep === "runner_bid" || payload.traceStep === "post_bid_link") &&
+      typeof payload.runnerCreditsSpent === "number") ||
     typeof payload.upgradeBuildStatus === "string" ||
     typeof payload.upgradeExchangeStatus === "string" ||
     typeof payload.scoreBuildStatus === "string" ||
@@ -340,8 +349,8 @@ export function shouldSuppressChronicleEventItem(
     return !payload.counterMutations?.some(
       (mutation) => mutation.counterType === "bug",
     );
-  if (actionType === "jack_out")
-    return payload.runnerCostPenaltySupportWindowOpened === true;
+  if (actionType === "start_run") return false;
+  if (actionType === "jack_out") return false;
   if (isSocialEngineeringHiddenAmountSelectionEvent(event)) return true;
   if (
     actionType === "resolve_choice" &&
@@ -358,6 +367,7 @@ export function shouldSuppressChronicleEventItem(
     // The chosen card remains private; only the paid cost and public counter
     // placement are shown. Do not hide this outcome as a generic choice.
     if (payload.corpStartOverloadAdvancePaid === true) return false;
+    if (payload.traceStep === "program_trash") return false;
     if (
       typeof payload.runnerConnectionProgrammeDefinitionId === "number" &&
       (typeof payload.runnerConnectionUpkeepMode === "string" ||
@@ -410,8 +420,10 @@ export function shouldSuppressChronicleEventItem(
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;
-    const item = formatChronicleEvent(event, "runner");
-    if (item.title.includes("eine Entscheidung beantwortet")) return true;
+    const { facts, item } = prepareEvent(event, "runner", {});
+    if (successfulRunCreditLossChronicleSummary(payload, item.cardTitle))
+      return false;
+    return !describeChoice(facts, item);
   }
   if (actionType !== "continue_run" || payload.encounterContinue !== true)
     return false;
@@ -449,135 +461,54 @@ export function isSocialEngineeringHiddenAmountSelectionEvent(
   );
 }
 
-function chronicleEndedSide(
-  event: PublicGameEvent,
-  actionType: string,
-  actor: Side,
-): Side | undefined {
-  if (event.publicPayload.runnerEndRunPairTurnClosed === true) return "runner";
-  if (event.publicPayload.runnerEndRunPairReceipt === "paid") return;
-  return actionType === "end_turn" ? actor : undefined;
-}
-
 export function chronicleTurnNumberByEventId(
   events: PublicGameEvent[],
 ): Record<MatchEventId, number> {
-  const numbers: Record<MatchEventId, number> = {};
-  let activeSide: Side = "corp";
-  let activeTurnNumber = 1;
-  let justEndedTurn: { side: Side; turnNumber: number } | null = null;
-
-  for (const event of events) {
-    const actionType =
-      stringValue(event.publicPayload.actionType) ?? event.type;
-    const actor = sideValue(event.publicPayload.actor);
-    if (!actor) continue;
-
-    if (
-      justEndedTurn &&
-      actor === justEndedTurn.side &&
-      isDiscardPhaseResolution(event)
-    ) {
-      numbers[event.eventId] = justEndedTurn.turnNumber;
-      continue;
-    }
-    justEndedTurn = null;
-
-    if (actionType === "mandatory_draw" && actor === "corp") {
-      if (activeSide !== "corp") {
-        activeSide = "corp";
-        activeTurnNumber += 1;
-      }
-      numbers[event.eventId] = activeTurnNumber;
-      continue;
-    }
-
-    numbers[event.eventId] = activeTurnNumber;
-
-    const ending: Side | undefined = chronicleEndedSide(
-      event,
-      actionType,
-      actor,
-    );
-    if (ending) {
-      if (activeSide !== ending) activeSide = ending;
-      justEndedTurn = { side: ending, turnNumber: activeTurnNumber };
-      activeSide = ending === "corp" ? "runner" : "corp";
-      activeTurnNumber += 1;
-    }
-  }
-
-  return numbers;
+  return Object.fromEntries(
+    Object.entries(chronicleTurnContextByEventId(events)).map(([id, turn]) => [
+      id,
+      turn.turnNumber,
+    ]),
+  );
 }
 
 export function chronicleTurnSideByEventId(
   events: PublicGameEvent[],
 ): Record<MatchEventId, Side> {
-  const sides: Record<MatchEventId, Side> = {};
-  let activeSide: Side = "corp";
-  let justEndedTurn: { side: Side } | null = null;
-
-  for (const event of events) {
-    const actionType =
-      stringValue(event.publicPayload.actionType) ?? event.type;
-    const actor = sideValue(event.publicPayload.actor);
-    if (!actor) continue;
-
-    if (
-      justEndedTurn &&
-      actor === justEndedTurn.side &&
-      isDiscardPhaseResolution(event)
-    ) {
-      sides[event.eventId] = justEndedTurn.side;
-      continue;
-    }
-    justEndedTurn = null;
-
-    if (actionType === "mandatory_draw" && actor === "corp") {
-      activeSide = "corp";
-      sides[event.eventId] = activeSide;
-      continue;
-    }
-
-    const ending = chronicleEndedSide(event, actionType, actor);
-    if (ending && activeSide !== ending) activeSide = ending;
-    sides[event.eventId] = activeSide;
-
-    if (ending) {
-      justEndedTurn = { side: ending };
-      activeSide = ending === "corp" ? "runner" : "corp";
-    }
-  }
-
-  return sides;
+  return Object.fromEntries(
+    Object.entries(chronicleTurnContextByEventId(events)).map(([id, turn]) => [
+      id,
+      turn.turnSide,
+    ]),
+  );
 }
 
 export function chronicleActionUseByEventId(
   events: PublicGameEvent[],
   translate?: ChronicleTranslate,
+  turns = windowTurns(events),
 ): Record<MatchEventId, ChronicleActionUse> {
-  const spentBySide: Partial<Record<Side, number>> = {};
   const result: Record<MatchEventId, ChronicleActionUse> = {};
+  for (const window of chronicleTurnWindows(events, turns)) {
+    const spentBySide: Partial<Record<Side, number>> = {};
+    for (const event of window) {
+      const payload = event.publicPayload ?? {};
+      const actor = sideValue(payload.actor);
+      if (!actor) continue;
 
-  for (const event of events) {
-    const payload = event.publicPayload ?? {};
-    const actionType = stringValue(payload.actionType) ?? event.type;
-    const actor = sideValue(payload.actor);
-    if (!actor) continue;
-
-    const clicks = positiveIntegerValue(payload.actionCostClicks);
-    if (clicks !== undefined) {
-      const runningStart = (spentBySide[actor] ?? 0) + 1;
-      const payloadStart = positiveIntegerValue(payload.turnActionOrdinalStart);
-      const start = Math.max(runningStart, payloadStart ?? 0);
-      const payloadEnd = positiveIntegerValue(payload.turnActionOrdinalEnd);
-      const end = Math.max(start + clicks - 1, payloadEnd ?? 0);
-      result[event.eventId] = formatActionUse(clicks, start, end, translate);
-      spentBySide[actor] = end;
+      const clicks = positiveIntegerValue(payload.actionCostClicks);
+      if (clicks !== undefined) {
+        const runningStart = (spentBySide[actor] ?? 0) + 1;
+        const payloadStart = positiveIntegerValue(
+          payload.turnActionOrdinalStart,
+        );
+        const start = Math.max(runningStart, payloadStart ?? 0);
+        const payloadEnd = positiveIntegerValue(payload.turnActionOrdinalEnd);
+        const end = Math.max(start + clicks - 1, payloadEnd ?? 0);
+        result[event.eventId] = formatActionUse(clicks, start, end, translate);
+        spentBySide[actor] = end;
+      }
     }
-
-    const ending = chronicleEndedSide(event, actionType, actor);
-    if (ending) spentBySide[ending] = 0;
   }
 
   return result;
@@ -586,8 +517,13 @@ export function chronicleActionUseByEventId(
 export function chronicleEventProjectionPlan(
   events: PublicGameEvent[],
   translate?: ChronicleTranslate,
+  turns = windowTurns(events),
 ): ChronicleEventProjectionPlan {
-  const actionUseByEventId = chronicleActionUseByEventId(events, translate);
+  const actionUseByEventId = chronicleActionUseByEventId(
+    events,
+    translate,
+    turns,
+  );
   const pendingSingleExposeActivations = new Map<string, PublicGameEvent[]>();
   const { eventOverridesById, supersededByEventId } =
     chronicleChoiceProgressProjection(events);

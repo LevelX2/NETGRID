@@ -1,3 +1,5 @@
+import { basicResourceTrashPayment } from "./chronicle-corp-resource-trash";
+import { endTurnSourceTrash } from "./leave-play-payment";
 import type { EventFacts, EventDraft } from "./event-facts";
 import {
   sideLabel,
@@ -49,7 +51,13 @@ export function describeTrashResource(
   const { subject } = facts;
   item.category = "danger";
   item.importance = "important";
-  item.title = phrase(subject, `${item.cardTitle ?? "eine Resource"} getrasht`);
+  const { amount: paid, card } = basicResourceTrashPayment(facts.event, facts.context);
+  item.cardTitle = card;
+  item.visibility = "public";
+  item.title = phrase(
+    subject,
+    `${card} für ${paid} ${paid === 1 ? "Credit" : "Credits"} getrasht`,
+  );
   item.chips.push("Resource", "Trashen");
 }
 
@@ -228,6 +236,14 @@ export function describeEndTurn(facts: EventFacts, item: EventDraft): void {
     shellTradersTargetTitle,
     turnChip,
   } = facts;
+  const trash = endTurnSourceTrash(payload);
+  if (trash) {
+    const source = facts.titleForDefinitionId(trash.sourceDefinitionId) ?? trash.sourceTitle;
+    if (!source) throw Error("chronicle_end_turn_trash_source_missing");
+    item.title = phrase(subject, `${source} am Zugende getrasht`);
+    item.category = "card";
+    return;
+  }
   if (hiddenZoneAction === "temporary_program_install_end_turn_return") {
     const returnedTitles = titlesForDefinitionIds(
       stringValue(payload.returnedCardDefinitionIds),

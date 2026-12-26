@@ -7,6 +7,8 @@ import {
   replayEvents,
 } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
+import { accessibleCreditText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -107,8 +109,12 @@ describe("Valu-Pak program hosting", () => {
     expect(plain.runner.clicks).toBe(state.runner.clicks - 1);
     expect(plain.cardInstances[clown]?.hostedOn).toBeUndefined();
     expect(plain.runner.memoryUsed).toBeGreaterThan(after.runner.memoryUsed);
-    expect(plain.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(2);
-    expect(stopped.runnerTurnFlags?.valuPakProgramInstallActionsRemaining ?? 0).toBe(0);
+    expect(plain.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
+      2,
+    );
+    expect(
+      stopped.runnerTurnFlags?.valuPakProgramInstallActionsRemaining ?? 0,
+    ).toBe(0);
     expect(stopped.runner.grip).toContain(clown);
     expect(after.runnerTurnFlags?.valuPakProgramInstallActionsRemaining).toBe(
       2,
@@ -130,6 +136,11 @@ describe("Valu-Pak program hosting", () => {
           { title: card.localizations?.[locale]?.title ?? card.title },
         ]),
       );
+      const t = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle.details",
+      });
       const hostTitle = presentations[281]!.title;
       const native = getPlayerView(state, "runner");
       for (const view of [native, buildMatchPlayerOffer(native)]) {
@@ -177,6 +188,22 @@ describe("Valu-Pak program hosting", () => {
               />
             </IntlProvider>,
           );
+        const mixed = getPlayerView(state, side).publicEvents.at(-1)!;
+        expect(mixed.publicPayload).toMatchObject({
+          installCostPaid: 3,
+          runnerInstallNormalCreditsPaid: 0,
+          runnerInstallHostedCreditsPaid: 2,
+          runnerInstallTemporaryCreditsPaid: 1,
+          runnerInstallPaymentSourceDefinitionIds: "287",
+        });
+        expect(mixed.publicPayload.creditChanges).toBeUndefined();
+        const payment = accessibleCreditText(renderEvent(mixed));
+        for (const fact of [
+          t("installCost", { total: 3 }),
+          t("paymentTemporary", { amount: 1 }),
+          t("paymentHosted", { amount: 2, sources: presentations[287]!.title }),
+        ])
+          expect(payment.split(fact.replace(/\.$/u, "")), fact).toHaveLength(2);
         const html = renderEvent(event);
         const plainEvent = getPlayerView(plain, side).publicEvents.at(-1)!;
         expect(plainEvent.publicPayload.cardDefinitionId).toBe(224);

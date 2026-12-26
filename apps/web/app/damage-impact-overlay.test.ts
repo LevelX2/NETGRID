@@ -9,6 +9,7 @@ import { damagePresentation, type DamageImpactCue } from "./action-cues";
 import { interactionPresentationBlocksAi } from "./access-presentation";
 
 const cue: DamageImpactCue = {
+  historyRevision: 1,
   cueId: "hit",
   eventId: 1,
   damageType: "meat",
@@ -65,7 +66,7 @@ describe("DamageImpactOverlay", () => {
     expect(fatal).toContain("3 → 0 Karten auf der Hand");
   });
   it("presents damage once and blocks AI until the hit is acknowledged", () => {
-    const presentation = damagePresentation(cue, cue.eventId);
+    const presentation = damagePresentation(cue, cue);
     expect(render(presentation.standaloneDamageImpact)).toBe("");
     expect(presentation.accessDamageImpact).toBe(cue);
     expect(
@@ -74,8 +75,12 @@ describe("DamageImpactOverlay", () => {
         accessOutcomeOpen: false,
       }),
     ).toBe(true);
-    for (const id of [undefined, 2]) {
-      const separate = damagePresentation(cue, id);
+    for (const identity of [
+      undefined,
+      { ...cue, eventId: 2 },
+      { ...cue, historyRevision: 0 },
+    ]) {
+      const separate = damagePresentation(cue, identity);
       expect(separate.accessDamageImpact).toBeNull();
       expect(render(separate.standaloneDamageImpact)).toContain(
         "2 Meat Damage",

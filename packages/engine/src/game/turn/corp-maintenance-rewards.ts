@@ -37,6 +37,10 @@ export function maintenanceDiscounts(state: GameState) {
         : [];
     });
 }
+export function maintenanceReserveEffectId(state: GameState) {
+  return "maintenance-reserve:" + state.stateVersion;
+}
+
 export function payMaintenanceReserve(state: GameState, action: LegalAction) {
   const id = action.payload?.maintenanceReserveId;
   if (typeof id !== "string") return;
@@ -54,7 +58,7 @@ export function payMaintenanceReserve(state: GameState, action: LegalAction) {
   action.resolvedEffects = [
     ...(action.resolvedEffects ?? []),
     {
-      effectId: "maintenance-reserve:" + state.stateVersion,
+      effectId: maintenanceReserveEffectId(state),
       kind: "counter_change",
       visibility: "public",
       side: "corp",

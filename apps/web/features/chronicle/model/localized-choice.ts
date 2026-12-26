@@ -24,6 +24,16 @@ export function semanticTraceChoicePresentation(
       payload.traceRulesProfile === "classic_blind_corp_ties") &&
     payload.traceBidsRevealed === false
   ) {
+    // The blind source selection is only a redacted choice. Its amounts
+    // and sources remain private until the Runner reveals both bids.
+    if (
+      payload.traceStep === "corp_bid" &&
+      payload.choiceKind === "select_option"
+    )
+      return {
+        title: translate("trace.corpHiddenChoice"),
+        chips: [translate("trace.label")],
+      };
     const subject = semanticChronicleSubject(actor, side, isAi, translate);
     return {
       title: translate(
@@ -34,7 +44,13 @@ export function semanticTraceChoicePresentation(
     };
   }
   if (payload.traceStep === "corp_bid") {
-    const corpBid = numberValue(payload.corpBid) ?? 0;
+    const corpBid = numberValue(payload.corpBid);
+    if (corpBid === undefined) throw Error("chronicle_corp_bid_missing");
+    if (payload.corpTracePaymentChoiceOpened === true)
+      return {
+        title: translate("trace.corpPending", { amount: corpBid }),
+        chips: [translate("trace.label")],
+      };
     const traceValue = numberValue(payload.traceValue);
     const runnerLink = numberValue(payload.runnerLink);
     const subject = semanticChronicleSubject(actor, side, isAi, translate);
@@ -112,18 +128,10 @@ export function semanticTraceChoicePresentation(
     }),
     ...(traceValue !== undefined && runnerStrength !== undefined
       ? {
-          description: `${bidDescription} ${translate(
-            runEnded && runLockCreditCost !== undefined
-              ? "trace.resolvedStatusWithRunLock"
-              : runEnded
-                ? "trace.resolvedStatusRunEnded"
-                : "trace.resolvedStatus",
-            {
-              traceValue,
-              runnerStrength,
-              ...(runLockCreditCost !== undefined ? { runLockCreditCost } : {}),
-            },
-          )}`,
+          description: `${bidDescription} ${translate("trace.resolvedStatus", {
+            traceValue,
+            runnerStrength,
+          })}`,
         }
       : { description: bidDescription }),
     chips: [

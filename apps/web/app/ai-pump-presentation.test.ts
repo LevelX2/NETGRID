@@ -1,4 +1,6 @@
 import type { PublicGameEvent } from "@netgrid/shared";
+import { chronicleDeliveries } from "../features/chronicle/model/chronicle-deliveries";
+import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it } from "vitest";
 import { coalesceAiPumpPresentationEvents } from "./ai-pump-presentation";
 
@@ -28,6 +30,20 @@ describe("coalesceAiPumpPresentationEvents", () => {
     expect(presentationEvents[0]?.historyRevision).toBe(3);
     expect(presentationEvents[1]?.eventId).toBe(14);
     expect(events[0]?.publicPayload).not.toHaveProperty("aiPumpPresentation");
+  });
+
+  it("counts a redelivered pump once and retains the opening identity after undo", () => {
+    const first = pumpEvent(11, 1, 1);
+    const second = { ...pumpEvent(12, 2, 1), historyRevision: 4 };
+    const accepted = chronicleDeliveries([first, structuredClone(first), second]);
+    if (accepted.diagnostic) throw Error(accepted.diagnostic.code);
+    const grouped = coalesceAiPumpPresentationEvents(accepted.events);
+    expect(grouped).toHaveLength(1);
+    expect(grouped[0]).toMatchObject({
+      eventId: 11,
+      historyRevision: 3,
+      publicPayload: { pumpCount: 2, pumpStrengthTotal: 2, pumpCreditCostTotal: 4 },
+    });
   });
 
   it("keeps pumps separate when the source changes or an effect occurs", () => {
@@ -76,7 +92,7 @@ function pumpEvent(
     aiReasonCode: "runner.encounter.pump_breaker",
     pumpBreakerId: "breaker_1",
     pumpStrengthAmount,
-    pumpBreakerCreditCost: 2,
+    ...poolPump(2, 9 - 2 * breakerStrengthAfter),
     breakerStrengthAfter,
   });
 }
@@ -94,3 +110,21 @@ function event(
     publicPayload: { actionType, ...payload },
   };
 }
+
+it("keeps a second payment separate across a gap, changed duration, or further public consequence", () => {
+  const first = pumpEvent(11, 1, 1);
+  const second = pumpEvent(12, 2, 1);
+  const distinct = (next: PublicGameEvent) =>
+    expect(coalesceAiPumpPresentationEvents([first, next])).toEqual([first, next]);
+  distinct({ ...second, stateVersionBefore: 12, stateVersionAfter: 13 });
+  const { creditChanges: _omitted, ...missing } = second.publicPayload;
+  distinct({ ...second, publicPayload: missing });
+  for (const patch of [
+    { creditChanges: [{ side: "runner" as const, before: 4, after: 2 }] },
+    { pumpStrengthDuration: "current_turn" },
+    { futureActionDebtAdded: 1 },
+    { creditChanges: [{ side: "corp" as const, before: 1, after: 2 }] },
+    { creditChanges: [{ side: "runner" as const, before: 4, after: 3 }] },
+  ])
+    distinct({ ...second, publicPayload: { ...second.publicPayload, ...patch } });
+});

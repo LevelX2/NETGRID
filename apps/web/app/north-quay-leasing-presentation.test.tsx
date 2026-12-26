@@ -112,9 +112,9 @@ it.each(["de", "en", "fr"] as const)(
           if (amount !== undefined)
             expect(html).toContain('data-credit-amount="' + amount + '"');
           if (state === final || state === checkpoint)
-            expect(rendered).toContain(
-              translate("details.hostedWithdrawalEmpty", { source: title }),
-            );
+            expect(
+              rendered.split(translate("details.hostedWithdrawalEmpty", { source: title })),
+            ).toHaveLength(2);
         }
       }
     }

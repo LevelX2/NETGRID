@@ -79,6 +79,7 @@ it.each([
         expect(item.title).toContain(locale === "de" ? "F&E" : "R&D");
         expect(item.title).toContain(labels[index]);
         if (locale === "de") {
+          expect(formatChronicleEvent(visible, side).title).toEqual(item.title);
           expect(item.title).toContain("abgebrochen");
           expect(JSON.stringify(item)).not.toMatch(/stöps|ausjack|jack[ -]out/i);
         }

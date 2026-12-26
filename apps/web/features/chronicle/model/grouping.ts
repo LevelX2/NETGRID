@@ -1,3 +1,4 @@
+import { isRemoteServerId, publicEventIdentity } from "@netgrid/shared";
 import type {
   PublicGameEvent,
   Side,
@@ -5,7 +6,6 @@ import type {
 } from "@netgrid/shared";
 import {
   stringValue,
-  sideValue,
   resolvedEffectsFromPayload,
   payloadBooleanValue,
 } from "./payload";
@@ -16,14 +16,6 @@ import type {
 } from "./types";
 import { runTargetFromLabel, displayServerLabel } from "./locations";
 import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
-
-export function isDiscardPhaseResolution(event: PublicGameEvent): boolean {
-  const payload = event.publicPayload ?? {};
-  return (
-    payload.discardResolved === true ||
-    stringValue(payload.hiddenZoneAction) === "discard_phase"
-  );
-}
 
 export function chronicleGroupLabel(item: ChronicleItem): string {
   return item.groupLabel;
@@ -41,53 +33,29 @@ export function chronicleStartTurnEffectGroupFromEvent(
   item: ChronicleItem,
   translate?: ChronicleTranslate,
 ): { label: string; kind: Side } | null {
-  const payload = event.publicPayload ?? {};
-  const actionType = stringValue(payload.actionType) ?? event.type;
-  const eventActor = sideValue(payload.actor);
-  if (
-    !chronicleEventCanCarryNextTurnStartEffects(event, actionType) ||
-    !eventActor ||
-    !item.actor ||
-    item.actor === eventActor
-  )
-    return null;
-  if (!chronicleItemIsStartTurnEffectFromEvent(event, item)) return null;
-  const label = chronicleTurnGroupLabel(
-    item.actor,
-    eventTurnNumber ? eventTurnNumber + 1 : null,
-    translate,
-  );
-  return { label, kind: item.actor };
-}
-
-function chronicleEventCanCarryNextTurnStartEffects(
-  event: PublicGameEvent,
-  actionType: string,
-): boolean {
-  return actionType === "end_turn" || isDiscardPhaseResolution(event);
-}
-
-function chronicleItemIsStartTurnEffectFromEvent(
-  event: PublicGameEvent,
-  item: ChronicleItem,
-): boolean {
-  if (item.id === `${event.eventId}:turn-start-order`)
-    return (
-      (item.actor === "corp" &&
-        event.publicPayload.corpStartOrderSourceDefinitionIds !== undefined) ||
-      (item.actor === "runner" &&
-        event.publicPayload.runnerStartOrderOpened === true)
+  const { nextTurnSide, turnStartOrderOpened, resolvedEffects } =
+    event.publicPayload;
+  if (!nextTurnSide) return null;
+  const atTurnStart =
+    // A flatline before the switch ends play without ever opening the next turn.
+    (item.id === `${event.eventId}:game-end:flatline` &&
+      event.publicPayload.gameEndReason === "flatline") ||
+    (item.id === `${event.eventId}:turn-start-order` &&
+      turnStartOrderOpened?.side === nextTurnSide) ||
+    resolvedEffectsFromPayload(resolvedEffects).some(
+      (effect) =>
+        effect.atTurnStart &&
+        item.id === `${event.eventId}:effect:${effect.effectId}`,
     );
-  const effectPrefix = `${event.eventId}:effect:`;
-  if (!item.id.startsWith(effectPrefix)) return false;
-  return resolvedEffectsFromPayload(event.publicPayload.resolvedEffects).some(
-    (effect) =>
-      item.id === `${effectPrefix}${effect.effectId}` &&
-      (effect.reason === "start_of_turn" ||
-        effect.reason === "central_run_credit_bank_filled" ||
-        effect.reason === "installed_economy_start_of_corp_turn") &&
-      sideValue(effect.side) === item.actor,
-  );
+  if (!atTurnStart) return null;
+  return {
+    label: chronicleTurnGroupLabel(
+      nextTurnSide,
+      eventTurnNumber ? eventTurnNumber + 1 : null,
+      translate,
+    ),
+    kind: nextTurnSide,
+  };
 }
 
 export function startTurnRandomEffectOutcome(
@@ -158,10 +126,7 @@ export function resolvedRunStartServer(
   return server;
 }
 
-export function chronicleRunGroupLabelFromEvent(
-  event: PublicGameEvent,
-  translate?: ChronicleTranslate,
-): string | null {
+export function chronicleRunGroupFromEvent(event: PublicGameEvent) {
   const actionType = stringValue(event.publicPayload.actionType) ?? event.type;
   const redirectsRun =
     event.publicPayload.startOfRunRedirectDecision === "apply" ||
@@ -178,23 +143,52 @@ export function chronicleRunGroupLabelFromEvent(
         payloadBooleanValue(event.publicPayload, "autoPassChosenIce") ===
           true)) ||
     redirectsRun;
-  if (!startsRun) return null;
-  const serverLabel =
+  if (
+    !startsRun ||
+    event.publicPayload.prepaidRunPaymentPending === true ||
+    event.publicPayload.runnerCostPenaltySupportWindowOpened === true
+  )
+    return null;
+  const serverId =
+    stringValue(event.publicPayload.selectedServerId) ??
     resolvedServer ??
-    stringValue(event.publicPayload.selectedServerLabel) ??
-    stringValue(event.publicPayload.serverLabel);
-  const label = stringValue(event.publicPayload.label);
-  if (translate) {
-    const target = serverLabel
-      ? semanticServerLabel(serverLabel, translate)
-      : translate("server.unknown");
-    return translate("group.run", { server: target });
-  }
-  const target =
-    (serverLabel
-      ? displayServerLabel(serverLabel)
-      : runTargetFromLabel(label)) ?? "einen Server";
-  return `Run auf ${target}`;
+    stringValue(event.publicPayload.serverId);
+  if (
+    serverId !== undefined &&
+    serverId !== "hq" &&
+    serverId !== "rd" &&
+    serverId !== "archives" &&
+    !isRemoteServerId(serverId)
+  )
+    throw new Error("chronicle_run_server_binding_invalid");
+  const { eventId, historyRevision } = publicEventIdentity(event);
+  return {
+    key: `run:${historyRevision}:${eventId}`,
+    serverId: serverId ?? null,
+    target:
+      serverId ??
+      stringValue(event.publicPayload.selectedServerLabel) ??
+      stringValue(event.publicPayload.serverLabel),
+  };
+}
+
+export function chronicleRunGroupLabelFromEvent(
+  event: PublicGameEvent,
+  translate?: ChronicleTranslate,
+): string | null {
+  const run = chronicleRunGroupFromEvent(event);
+  return run && chronicleRunGroupLabel(run, translate);
+}
+
+export function chronicleRunGroupLabel(
+  run: NonNullable<ReturnType<typeof chronicleRunGroupFromEvent>>,
+  translate?: ChronicleTranslate,
+): string {
+  if (translate)
+    return translate("group.run", {
+      server: semanticServerLabel(run.target, translate),
+    });
+  return `Run auf ${displayServerLabel(run.target) ?? "einen Server"}`;
 }
 
 export function turnLabel(

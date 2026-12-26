@@ -1,9 +1,12 @@
+import { poolPump } from "../test-utils/chronicle-pump";
 import { describe, expect, it } from "vitest";
 import { createTranslator } from "use-intl/core";
 import enMessages from "../messages/en.json";
+import { pendingInHistory } from "../features/actions/action-cue-window";
 import { localActionSoundKind } from "../features/actions/local-action-sounds";
 import type { PlayerView, PublicGameEvent, Side } from "@netgrid/shared";
 import {
+  actionCueWindow,
   actionSoundCountForAction,
   actionSoundForActionType,
   coalesceActionCues,
@@ -24,6 +27,7 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  433: { title: "Asp", type: "ice" },
   588: { title: "Simple Agenda", type: "agenda" },
   589: { title: "Simple Barrier ICE", type: "ice" },
   591: { title: "Simple Decoder", type: "program" },
@@ -138,7 +142,7 @@ describe("deriveOpponentActionCues", () => {
           aiReasonCode: "runner.encounter.pump_breaker",
           pumpBreakerId: "breaker_1",
           pumpStrengthAmount: 1,
-          pumpBreakerCreditCost: 2,
+          ...poolPump(2),
           breakerStrengthAfter: 1,
           creditChanges: [{ side: "runner", before: 7, after: 5 }],
         }),
@@ -148,8 +152,9 @@ describe("deriveOpponentActionCues", () => {
           aiReasonCode: "runner.encounter.pump_breaker",
           pumpBreakerId: "breaker_1",
           pumpStrengthAmount: 1,
-          pumpBreakerCreditCost: 2,
+          ...poolPump(2),
           breakerStrengthAfter: 2,
+          creditChanges: [{ side: "runner", before: 5, after: 3 }],
         }),
         event(103, "pump_breaker", {
           actor: "runner",
@@ -157,22 +162,26 @@ describe("deriveOpponentActionCues", () => {
           aiReasonCode: "runner.encounter.pump_breaker",
           pumpBreakerId: "breaker_1",
           pumpStrengthAmount: 1,
-          pumpBreakerCreditCost: 2,
+          ...poolPump(2),
           breakerStrengthAfter: 3,
-          creditChanges: [{ side: "runner", before: 5, after: 3 }],
+          creditChanges: [{ side: "runner", before: 3, after: 1 }],
         }),
-      ],
+      ].map((entry, i) => ({
+        ...entry,
+        stateVersionBefore: i + 1,
+        stateVersionAfter: i + 2,
+      })),
     });
 
     expect(cues).toHaveLength(1);
     expect(cues[0]).toMatchObject({
       eventId: 101,
       source: "ai",
-      creditChanges: [{ side: "runner", before: 7, after: 3 }],
+      creditChanges: [{ side: "runner", before: 7, after: 1 }],
       title:
         "Die Runner-KI hat Krash von Stärke 0 auf 3 gepumpt (3× gepumpt, +3 Stärke, 6 Credits insgesamt).",
       description:
-        "3× gepumpt: +3 Stärke für diese Begegnung; 6 Credits insgesamt.",
+        "3× gepumpt: +3 Stärke für diese Begegnung.",
     });
   });
 
@@ -295,7 +304,7 @@ describe("deriveOpponentActionCues", () => {
     });
 
     expect(cues).toHaveLength(1);
-    expect(cues[0]?.cueId).toBe("runner:2");
+    expect(cues[0]?.cueId).toBe("runner:0:2");
     expect(cues[0]?.source).toBe("ai");
     expect(cues[0]?.title).toBe("Die Korp-KI hat ihre Pflichtkarte gezogen.");
     expect(cues[0]?.description).toBeUndefined();
@@ -419,6 +428,7 @@ describe("deriveOpponentActionCues", () => {
         }),
         event(113, "trash_resource", {
           actor: "corp",
+          trashCostPaid: 2,
           cardDefinitionId: 598,
           title: "Simple Killer",
         }),
@@ -647,7 +657,7 @@ describe("deriveOpponentActionCues", () => {
     const corpTagCue = corpCues.find((cue) => cue.cueId.includes(":effect:"));
 
     expect(runnerTagCue).toMatchObject({
-      cueId: `runner:${tagEvent.eventId}:effect:0`,
+      cueId: `runner:0:${tagEvent.eventId}:effect:${tagEvent.eventId}:tag-gain`,
       actor: "runner",
       source: "system",
       title: "Du hast 6 Tags erhalten.",
@@ -711,7 +721,7 @@ describe("deriveOpponentActionCues", () => {
       iconBadge: "6:0",
     });
     expect(localizedTagCue).toMatchObject({
-      cueId: `corp:${tagEvent.eventId}:effect:0`,
+      cueId: `corp:0:${tagEvent.eventId}:effect:${tagEvent.eventId}:tag-gain`,
       title: "The Runner gained 6 tags.",
       description: "The Runner now has 6 tags.",
       iconBadge: "+6",
@@ -737,6 +747,7 @@ describe("deriveOpponentActionCues", () => {
           runnerStrength: 1,
           traceSuccessful: true,
           tagsAdded: 0,
+          sourceDefinitionId: 433,
           runnerRunEnded: true,
           runnerRunLockCreditCost: 1,
         }),
@@ -753,8 +764,8 @@ describe("deriveOpponentActionCues", () => {
         "trace.payments":
           "Bids: {corp} {corpBid} credits, {runner} {runnerBid} credits.",
         "trace.successful": "successful",
-        "trace.resolvedStatusWithRunLock":
-          "Final: {traceValue}:{runnerStrength}; run ended; lock {runLockCreditCost}.",
+        "trace.resolvedStatus": "Final: {traceValue}:{runnerStrength}.",
+        "details.traceRunLock": "{source} ended the run. Lock {cost}.",
         "trace.label": "Trace",
         "trace.corpBidChip": "Corp {amount}",
         "trace.runnerBidChip": "Runner {amount}",
@@ -767,14 +778,13 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toHaveLength(1);
     expect(cues[0]).toMatchObject({
-      cueId: "runner:119",
+      cueId: "runner:0:119",
       opponent: false,
       presentationKind: "trace_result",
       presentationLabel: "Trace result",
       iconBadge: "2:1",
-      title: "Trace strength 2 against Runner link 1: successful.",
-      description:
-        "Bids: Corp 2 credits, You 1 credits. Final: 2:1; run ended; lock 1.",
+      title: "Trace strength 2 against Runner link 1: successful. Asp ended the run. Lock 1.",
+      description: "Bids: Corp 2 credits, You 1 credits. Final: 2:1.",
     });
   });
 
@@ -928,7 +938,8 @@ describe("deriveOpponentActionCues", () => {
 
     expect(cues).toEqual([
       {
-        cueId: "runner:125:damage-impact",
+        cueId: "runner:0:125:damage-impact",
+        historyRevision: 0,
         eventId: 125,
         viewerSide: "runner",
         damageType: "net",
@@ -986,12 +997,9 @@ describe("deriveOpponentActionCues", () => {
     ).toEqual([]);
     expect(cues).toHaveLength(1);
     const previous = { ...cues[0]!, eventId: 125, flatline: false };
-    const remaining = dismissDamageImpact(
-      [previous, ...cues],
-      previous.eventId,
-    );
-    expect(dismissDamageImpact(remaining, previous.eventId)).toEqual(cues);
-    expect(dismissDamageImpact(remaining, cues[0]!.eventId)).toEqual([]);
+    const remaining = dismissDamageImpact([previous, ...cues], previous);
+    expect(dismissDamageImpact(remaining, previous)).toEqual(cues);
+    expect(dismissDamageImpact(remaining, cues[0])).toEqual([]);
     expect(cues[0]).toMatchObject({
       damageType: "meat",
       amount: 4,
@@ -1897,6 +1905,139 @@ describe("deriveOpponentActionCues", () => {
       undefined,
       undefined,
     ]);
+  });
+
+  it("uses the accepted cue delivery once, including a replacement without an intermediate undo frame", () => {
+    const prefix = event(41, "gain_credit", { actor: "corp", amount: 1 });
+    const old = event(42, "draw_card", { actor: "corp" });
+    const open = actionCueWindow(
+      [prefix, old, structuredClone(prefix)],
+      undefined,
+    );
+    expect(open.newEvents).toEqual([]);
+    expect(open.latest).toEqual({ eventId: 42, historyRevision: 0 });
+    const replacement = {
+      ...event(42, "gain_credit", { actor: "corp", amount: 1 }),
+      historyRevision: 2,
+    };
+    const accepted = [
+      prefix,
+      replacement,
+      structuredClone(replacement),
+      structuredClone(prefix),
+    ];
+    const step = actionCueWindow(accepted, open.latest);
+    if (step.diagnostic) throw Error(step.diagnostic.code);
+    expect(step.replaced).toBe(true);
+    expect(step.newEvents).toEqual([replacement]);
+    expect(step.events).toEqual([prefix, replacement]);
+    expect(step.lastPresentedEventId).toBe(41);
+    const cues = deriveOpponentActionCues({
+      viewerSide: "runner",
+      playerView: view("runner"),
+      events: step.events,
+      lastPresentedEventId: step.lastPresentedEventId,
+    });
+    expect(cues).toHaveLength(1);
+    expect(cues[0]).toMatchObject({ cueId: "runner:2:42", sound: "credit" });
+    expect(actionCueWindow(accepted, step.latest).newEvents).toEqual([]);
+    const undo = actionCueWindow([prefix], open.latest);
+    expect(undo.replaced).toBe(true);
+    expect(undo.newEvents).toEqual([]);
+    expect(actionCueWindow(accepted, undo.latest).newEvents).toEqual([
+      replacement,
+    ]);
+    expect(actionCueWindow([replacement], open.latest).newEvents).toEqual([
+      replacement,
+    ]);
+    expect(
+      actionCueWindow([event(124, "draw_card", { actor: "corp" })], open.latest)
+        .newEvents,
+    ).toEqual([]);
+    expect(
+      actionCueWindow([old, replacement], open.latest).diagnostic?.code,
+    ).toBe("ambiguous_history");
+    expect(
+      actionCueWindow([old, { ...old, type: "gain_credit" }], open.latest)
+        .diagnostic?.code,
+    ).toBe("conflicting_delivery");
+  });
+
+  it("keeps the last good anchor through a conflicting cue delivery until damage is confirmed", () => {
+    const prefix = event(41, "gain_credit", { actor: "corp" });
+    const damage = event(42, "play_operation", {
+      actor: "corp",
+      damageResolved: true,
+      damageType: "meat",
+      damageAmount: 2,
+      cardsTrashed: 2,
+      runnerGripBefore: 3,
+      runnerGripAfter: 1,
+    });
+    const baseline = actionCueWindow([prefix], undefined);
+    const rejected = actionCueWindow(
+      [prefix, damage, { ...damage, type: "other" }],
+      baseline.latest,
+    );
+    expect(rejected.diagnostic?.code).toBe("conflicting_delivery");
+    expect(rejected.latest).toEqual(baseline.latest);
+    const repaired = actionCueWindow([prefix, damage], rejected.latest);
+    if (repaired.diagnostic) throw Error(repaired.diagnostic.code);
+    expect(repaired.newEvents).toEqual([damage]);
+    expect(
+      deriveDamageImpactCues({
+        viewerSide: "runner",
+        playerView: view("runner"),
+        events: repaired.events,
+        lastPresentedEventId: repaired.lastPresentedEventId,
+      }),
+    ).toHaveLength(1);
+  });
+
+  it("distinguishes a reused event number after undo for both action and damage confirmations", () => {
+    const old = event(42, "play_operation", {
+      actor: "corp",
+      damageResolved: true,
+      damageType: "meat",
+      damageAmount: 2,
+      cardsTrashed: 2,
+      runnerGripBefore: 3,
+      runnerGripAfter: 1,
+    });
+    const replacement = { ...old, historyRevision: 3 };
+    const present = (receipt: PublicGameEvent) =>
+      deriveEventPresentation(
+        {
+          viewerSide: "runner",
+          playerView: view("runner"),
+          events: [receipt],
+        },
+        { matchEnded: false, actionCuesEnabled: true },
+      );
+    const before = present(old);
+    const after = present(replacement);
+    const retained = { ...old, eventId: 41 };
+    const pending = [
+      ...present(retained).damageImpacts,
+      ...before.damageImpacts,
+    ];
+    for (const events of [[retained], [retained, replacement]]) {
+      const current = pendingInHistory(pending, events);
+      expect(current).toEqual([pending[0]]);
+      expect(dismissDamageImpact(current, pending[0])).toEqual([]);
+    }
+    expect(before.cues[0]?.cueId).toBeDefined();
+    expect(before.cues[0]?.cueId).not.toEqual(after.cues[0]?.cueId);
+    expect(before.damageImpacts[0]?.cueId).toBeDefined();
+    expect(before.damageImpacts[0]?.cueId).not.toEqual(
+      after.damageImpacts[0]?.cueId,
+    );
+    expect(
+      dismissDamageImpact(after.damageImpacts, before.damageImpacts[0]),
+    ).toBe(after.damageImpacts);
+    expect(
+      dismissDamageImpact(after.damageImpacts, after.damageImpacts[0]),
+    ).toEqual([]);
   });
 
   it("does not replay an older event tail when undo removes the last presented event", () => {

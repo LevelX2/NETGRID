@@ -144,13 +144,17 @@ describe("Maintenance Window state-action chronicle", () => {
         for (const viewer of ["corp", "runner"] as const) {
           const event = toPublicEventForSide(lastEvent(after), viewer);
           const item = formatChronicleEvent(event, viewer, ctx);
+          const amount = state[card.side].credits - after[card.side].credits;
+          expect(event.publicPayload.normalMaintenancePayment).toEqual({
+            poolCredits: amount, sources: [],
+          });
           expect(item.title).toBe(
             ctx.translate("event.cardMaintained", {
               subject: ctx.translate(
                 card.side === viewer ? "actor.you" : `actor.${card.side}`,
               ),
               card: ctx.cardPresentationsById[card.cardDefinitionId]!.title,
-            }),
+            }) + " " + ctx.translate("event.maintenancePaymentPool", { amount }),
           );
           expect(item.cardDefinitionId).toBe(card.cardDefinitionId);
           expect(item.category).toBe("card");
@@ -198,6 +202,7 @@ describe("Maintenance Window state-action chronicle", () => {
           (a) => a.type === "repair_card" && a.source === source,
         ),
       );
+      assertReplay(state, after);
       for (const viewer of ["corp", "runner"] as const) {
         const event = toPublicEventForSide(lastEvent(after), viewer);
         expect(event.publicPayload).not.toHaveProperty("cardDefinitionId");
@@ -213,6 +218,9 @@ describe("Maintenance Window state-action chronicle", () => {
           expect(item.cardDefinitionId).toBeUndefined();
           expect(item.cardTitle).toBeUndefined();
           expect(item.title).not.toContain(card.title);
+          expect(item.title).toContain(ctx.translate("event.maintenancePaymentPool", {
+            amount: state.corp.credits - after.corp.credits,
+          }));
           expect(item.title).not.toBe(
             ctx.translate("event.actionResolved", {
               subject: ctx.translate("actor.you"),

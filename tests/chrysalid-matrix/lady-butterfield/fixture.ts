@@ -14,10 +14,12 @@ import {
   type PlayerAction,
 } from "../../../packages/shared/src/index";
 import {
+  putCorpRootInRemote,
   moveCorpCardToHq,
   moveRunnerCardToGrip,
   keepOnlyCorpHqCards,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { LEASING } from "../../../packages/engine/src/test-fixtures/north-quay-leasing-fixture";
 export function offered(
   s: GameState,
   side: Side,
@@ -209,4 +211,26 @@ export function publicEvents(
   return getPlayerView(state, side).publicEvents.filter(
     (e) => e.stateVersionAfter > since,
   );
+}
+
+export function mixedWithdrawals(amount: number, stored: number) {
+  const f = fixture(10, true, true, [LEASING]);
+  const leasing = putCorpRootInRemote(f.state, LEASING);
+  Object.assign(f.state.cardInstances[leasing]!, {
+    faceup: true,
+    rezzed: true,
+    counters: { bit: stored },
+  });
+  const loaded = apply(f.state, load(f.state, f.source));
+  const initial = startNextCorpTurn(loaded);
+  const choice = initial.pendingChoice!;
+  const open = apply(
+    initial,
+    offered(initial, "corp", (a) => a.type === "resolve_choice"),
+    {
+      choiceId: choice.choiceId,
+      selectedOptionIds: [choice.options.find((o) => o.value === f.source)!.id],
+    },
+  );
+  return { initial, open, final: withdraw(open, amount), leasing };
 }

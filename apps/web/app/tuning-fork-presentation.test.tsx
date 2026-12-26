@@ -132,13 +132,18 @@ it.each(["de", "en", "fr"] as const)(
           strength: "+1",
           duration: "current_encounter",
           after: 3,
-          cost: 2,
         }),
       );
+      const payment = translate("event.breakerPaymentPoolOnly", { amount: 2 });
+      expect(items[0]!.title.split(payment)).toHaveLength(2);
+      expect(items[0]!.description).not.toContain(payment);
       for (const item of items.slice(1)) {
         expect(item.title).toContain(target);
-        expect(item.description).toContain(
-          translate("details.breakCost", { amount: 1 }),
+        const cost = translate("details.breakCost", { amount: 1 });
+        expect(item.title).toContain(cost);
+        expect(item.description ?? "").not.toContain(cost);
+        expect(item.title).not.toContain(
+          translate("event.breakerPaymentPoolOnly", { amount: 1 }),
         );
       }
       expect(items[1]!.title).toMatch(/1/);

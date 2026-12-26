@@ -1,3 +1,4 @@
+import type { PublicCreditGainWindow } from "@netgrid/shared";
 import { INVESTMENT_FIRM_ID } from "../card-ids";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
@@ -10,8 +11,11 @@ export function hostedCreditWithdrawalDetail(
   const { context, t, p } = facts;
   if (p.hostedCreditWithdrawal) {
     const { opened, resolved } = p.hostedCreditWithdrawal;
-    const sourceName = (id: number) =>
-      publicCardTitle(id, context.cardPresentationsById) ?? t("card.unknown");
+    const sourceName = (id: number) => {
+      const title = publicCardTitle(id, context.cardPresentationsById);
+      if (!title) throw Error("chronicle_withdrawal_source_missing");
+      return title;
+    };
     const parts: string[] = [];
     if (resolved)
       parts.push(
@@ -22,17 +26,6 @@ export function hostedCreditWithdrawalDetail(
           pool: resolved.poolCredits,
         }),
       );
-    for (const effect of p.resolvedEffects ?? []) {
-      if (
-        effect.kind === "trash_source_when_empty" &&
-        effect.sourceDefinitionId
-      )
-        parts.push(
-          t("details.hostedWithdrawalEmpty", {
-            source: sourceName(effect.sourceDefinitionId),
-          }),
-        );
-    }
     if (opened)
       parts.push(
         t("details.hostedWithdrawalOpened", {
@@ -114,20 +107,23 @@ export function rezStateCostsDetail(
       !fort
     )
       throw Error("chronicle_rez_state_cost_binding_missing");
-    return say(
-      "iceRezStateCosts",
-      {
-        source: name(sourceId)!,
-        donor: name(donorId)!,
-        target: name(targetId)!,
-        amount,
-        credits: paid,
-        position,
-        donorServer: chronicleServerLabel(fort, t),
-      },
-      undefined,
-      "run",
-    );
+    return {
+      reportedRezPayment: true,
+      ...say(
+        "iceRezStateCosts",
+        {
+          source: name(sourceId)!,
+          donor: name(donorId)!,
+          target: name(targetId)!,
+          amount,
+          credits: paid,
+          position,
+          donorServer: chronicleServerLabel(fort, t),
+        },
+        undefined,
+        "run",
+      ),
+    };
   }
 }
 
@@ -135,49 +131,90 @@ export function creditGainReplacementDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { subject, t, p, action, hidden, n, name, known, say, detail } = facts;
+  if (
+    facts.event.invalidCreditGain &&
+    (action === "resolve_choice" ||
+      action === "gain_credit" ||
+      action === "gain_credits" ||
+      action === "corp_gain_credit")
+  )
+    return {
+      title: t("panel.receiptInvalid"),
+      category: "system",
+      visibility: "system",
+      chips: [],
+      replaceCardContext: true,
+    };
   const replacement = p.creditGainReplacement;
   if (replacement) {
-    const { opened, resolved } = replacement;
-    const gainSourceId =
-      resolved?.sourceDefinitionId ?? opened?.sourceDefinitionId;
-    const gainFort = resolved?.serverLabel ?? opened?.serverLabel;
-    const gainSource = [name(gainSourceId) ?? t("card.unknown"), gainFort]
-      .filter(Boolean)
-      .join(" · ");
+    const { resolved } = replacement;
+    const opened = facts.event.settledCreditGain
+      ? undefined
+      : replacement.opened;
+    if (!opened && !resolved && facts.event.settledCreditGain) {
+      if (hidden === "draw_discard")
+        return say("corpDiscardAllocated", { count: known(n("movedCount")) });
+      if (
+        action === "gain_credit" ||
+        action === "corp_gain_credit" ||
+        action === "gain_credits"
+      )
+        return say("creditAllocationAction", {}, undefined, "economy");
+      return;
+    }
+    const describeSource = (gain: PublicCreditGainWindow) => {
+      const card = name(gain.sourceDefinitionId);
+      if (gain.sourceDefinitionId !== undefined && !card?.trim())
+        throw Error("chronicle_credit_gain_source_unbound");
+      const fort = gain.serverId ?? gain.serverLabel;
+      const source = [card, fort ? chronicleServerLabel(fort, t) : undefined]
+        .filter(Boolean)
+        .join(" · ");
+      return { source, sourceKnown: source ? "yes" : "no" };
+    };
+    const primary = resolved ?? opened;
+    const gainSourceId = primary?.sourceDefinitionId;
+    const gainTitle = name(gainSourceId);
     let opening: string | undefined;
     if (opened) {
       const target = name(INVESTMENT_FIRM_ID);
-      if (!target) throw Error("chronicle_credit_gain_target_unbound");
+      if (!target?.trim()) throw Error("chronicle_credit_gain_target_unbound");
       opening = detail(
-        action === "play_operation"
+        action === "play_operation" && opened.sourceDefinitionId !== undefined
           ? "creditGainChoicePlayed"
           : "creditGainChoiceOpened",
         {
           subject:
-            opened.reason === "unsuccessful_run" ? t("side.corp") : subject,
-          source: [
-            name(opened.sourceDefinitionId) ?? t("card.unknown"),
-            opened.serverLabel,
-          ]
-            .filter(Boolean)
-            .join(" · "),
+            p.actor === "corp" && opened.reason !== "unsuccessful_run"
+              ? subject
+              : t("side.corp"),
+          ...describeSource(opened),
           target,
           amount: opened.requestedCredits,
         },
       );
     }
+    const destination =
+      resolved &&
+      name(
+        resolved.redirectedCredits === 0
+          ? INVESTMENT_FIRM_ID
+          : resolved.targetDefinitionId,
+      );
+    if (resolved && !destination?.trim())
+      throw Error("chronicle_credit_gain_target_unbound");
     const completion = resolved
       ? detail(
           resolved.redirectedCredits > 0
             ? "creditGainRedirected"
             : "creditGainKept",
           {
-            subject,
-            source: gainSource,
+            subject: p.actor === "corp" ? subject : t("side.corp"),
+            ...describeSource(resolved),
             pool: resolved.poolCredits,
             redirected: resolved.redirectedCredits,
             hosted: resolved.hostedCredits,
-            target: name(resolved.targetDefinitionId) ?? t("card.unknown"),
+            ...(destination ? { target: destination } : {}),
           },
         )
       : undefined;
@@ -202,9 +239,13 @@ export function creditGainReplacementDetail(
         .filter(Boolean)
         .join(" · "),
       category: "economy",
-      chips: [gainSource],
-      ...(gainSourceId
-        ? { cardDefinitionId: gainSourceId, cardTitle: gainSource }
+      replaceCardContext: true,
+      ...(action === "score_agenda"
+        ? { includeActionTitle: true as const }
+        : {}),
+      chips: gainTitle ? [gainTitle] : [],
+      ...(gainSourceId && gainTitle
+        ? { cardDefinitionId: gainSourceId, cardTitle: gainTitle }
         : {}),
     };
   }

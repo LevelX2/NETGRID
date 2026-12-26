@@ -1,3 +1,4 @@
+import { leavePlayPayment } from "./leave-play-payment";
 import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
@@ -947,6 +948,15 @@ export function chronicleEffectDetail(
       }),
     };
   if (
+    effect.visibility === "public" &&
+    effect.kind === "trash_source_when_empty" &&
+    effect.reason === "empty_credit_reserve"
+  ) {
+    const source = publicCardTitle(effect.sourceDefinitionId, catalog);
+    if (!source) throw Error("chronicle_empty_credit_reserve_source_missing");
+    return { title: t("details.hostedWithdrawalEmpty", { source }) };
+  }
+  if (
     effect.kind === "trash_source_when_empty" ||
     effect.kind === "trash_source"
   )
@@ -957,15 +967,17 @@ export function chronicleEffectDetail(
           ? "sourceTrashedTaggedTurnEndUnpreventably"
           : "sourceTrashed",
     );
-  if (effect.kind === "pay_credits_or_lose_game")
+  if (effect.kind === "pay_credits_or_lose_game") {
+    const payment = leavePlayPayment(effect);
     return {
       ...say(
-        p.gameLost === true ? "leavePlayLost" : "leavePlayPaid",
-        { paid: known(n("paidCredits")) },
-        p.gameLost === true ? "danger" : "economy",
+        payment.lost ? "leavePlayLost" : "leavePlayPaid",
+        { amount: payment.amount, paid: payment.paid },
+        payment.lost ? "danger" : "economy",
       ),
-      importance: p.gameLost === true ? "critical" : "important",
+      importance: payment.lost ? "critical" : "important",
     };
+  }
   if (
     effect.kind === "counter_change" &&
     effect.reason === "damage_control_virus_counter_removed"

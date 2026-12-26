@@ -1,6 +1,9 @@
 import { accessibleCreditText } from "../test-utils/markup";
 import { parseFragment, serializeOuter, type DefaultTreeAdapterTypes } from "parse5";
-import { getPlayerView } from "@netgrid/engine";
+import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
+import { DEMO_DECKS } from "@netgrid/shared";
+import { assertReplay } from "../../../tests/maintenance-window/repair-reactive-group/fixture";
+import { installRunnerResourceForTest, toRunnerTurnFromCorpMain } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { GameState, PublicGameEvent } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -239,3 +242,90 @@ it.each(["de", "en", "fr"] as const)(
     }
   },
 );
+
+it("keeps a fatal opening roll together with its result, distinct from a flatline before the switch", () => {
+  const deck = DEMO_DECKS.demo_runner_001;
+  const setup = createGameAfterSetup({
+    seed: "chronicle-turn-5",
+    runnerDeck: {
+      ...deck,
+      id: "cattekin",
+      cards: [...deck.cards, { id: 384, quantity: 1 }],
+    },
+  });
+  const before = cycles.apply(
+    setup,
+    cycles.offer(setup, "corp", (a) => a.type === "mandatory_draw"),
+  );
+  const ending = toRunnerTurnFromCorpMain(before);
+  ending.runner.coreDamage = 6;
+  const flatlineBefore = cycles.endRunnerTurn(ending);
+  expect(flatlineBefore.gameEndReason).toBe("flatline");
+  expect(flatlineBefore.eventLog.at(-1)?.publicPayload).not.toHaveProperty(
+    "nextTurnSide",
+  );
+  assertReplay(ending, flatlineBefore);
+
+  installRunnerResourceForTest(before, 384);
+  for (const id of before.runner.grip.splice(0)) {
+    before.runner.stack.push(id);
+    before.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+  }
+  const opening = toRunnerTurnFromCorpMain(before);
+  expect(opening.gameEndReason).toBe("flatline");
+  expect(opening.eventLog.at(-1)?.publicPayload).toMatchObject({
+    nextTurnSide: "runner",
+    resolvedEffects: [
+      {
+        kind: "damage",
+        atTurnStart: true,
+        flatline: true,
+        sourceDefinitionId: 384,
+      },
+    ],
+  });
+  assertReplay(before, opening);
+  for (const state of [opening, flatlineBefore]) {
+    for (const viewer of ["corp", "runner"] as const) {
+      const events = getPlayerView(state, viewer).publicEvents;
+      const t = createTranslator({
+        locale: "de",
+        messages: de,
+        namespace: "Chronicle",
+      }) as unknown as ChronicleTranslate;
+      const groups = semanticGroups(
+        renderToStaticMarkup(
+          <IntlProvider
+            locale="de"
+            messages={de}
+            timeZone="UTC"
+            onError={(e) => {
+              throw e;
+            }}
+          >
+            <ChroniclePanel
+              events={events}
+              side={viewer}
+              cardDetailsById={{}}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage="de"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        ),
+        t,
+      );
+      const runner = groups.find((g) =>
+        g.startsWith(chronicleTurnGroupLabel("runner", 2, t)),
+      );
+      const result = t(
+        viewer === "runner" ? "outcome.flatlineLost" : "outcome.flatlineWon",
+      );
+      expect(groups.filter((g) => g.includes(result))).toEqual([runner]);
+      if (state === opening) {
+        expect(runner).toMatch(/Die Suche nach Cattekin.*1 Hirnschaden/u);
+      }
+    }
+  }
+});

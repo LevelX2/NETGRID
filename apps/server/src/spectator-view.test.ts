@@ -242,10 +242,10 @@ describe("spectator events", () => {
       ...event,
       publicPayload: {
         ...event.publicPayload,
-        resolvedEffects: [effect(0, "public"), effect(1, "private_to_side")],
+        resolvedEffects: [effect(0, "public"), effect(1, "private_to_side"), effect(2, "public")],
       },
     });
-    expect(publicPayload.resolvedEffects).toEqual([effect(0, "public")]);
+    expect(publicPayload.resolvedEffects).toEqual([effect(0, "public"), effect(2, "public")]);
   });
 
   it("names a card both players saw, without the reasoning of an AI", () => {

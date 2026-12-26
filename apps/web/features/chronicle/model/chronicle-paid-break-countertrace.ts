@@ -15,7 +15,7 @@ export function paidBreakCountertraceChronicle(
   let title: string | undefined;
   let cleanup: string | undefined;
   if (p.paidBreakerReactionWindow === true) {
-    title = t("details.paidBreakCountertraceWindow", { credits: numberValue(p.breakerCreditsPaid) ?? 0 });
+    title = t("details.paidBreakCountertraceWindow");
   } else if (p.paidBreakerReactionDeclined === true) {
     title = t("details.paidBreakCountertraceDeclined");
   } else if (p.paidBreakerCountertracePlayed === true) {

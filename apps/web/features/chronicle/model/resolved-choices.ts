@@ -11,6 +11,8 @@ import { isAdvancementPlacementEffect } from "./chronicle-advancement-placement"
 // Only the display copy carries facts from earlier steps. Keep the final event's
 // identity, grouping and effects, including reactions with a different source.
 export type ChoiceEvent = PublicGameEvent & {
+  settledCreditGain?: true;
+  invalidCreditGain?: true;
   choiceSummary?:
     | {
         kind: "search";
@@ -44,6 +46,20 @@ export function reportedChoiceEffect(
   const p = event.publicPayload;
   if (e.visibility !== "public" || !isCardDefinitionId(e.sourceDefinitionId))
     return false;
+  if (
+    p.traceStep === "program_trash" &&
+    e.kind === "resolve_subroutine" &&
+    e.reason === "ice_subroutine" &&
+    e.subroutineType === "initiate_trace" &&
+    e.sourceDefinitionId === p.sourceDefinitionId &&
+    e.subroutineIndex === p.traceSourceSubroutineIndex
+  )
+    return (
+      e.cardsTrashed === 1 &&
+      p.trashedCount === 1 &&
+      p.trashedCardType === "program" &&
+      e.cardDefinitionId === p.trashedCardDefinitionId
+    );
   if (e.kind === "rez_card" && e.reason === "region_install")
     return (
       p.hiddenZoneAction === "upgrade_exchange" &&
@@ -54,16 +70,8 @@ export function reportedChoiceEffect(
       e.paidCredits === p.upgradeExchangeCreditsPaid
     );
   const withdrawal = p.hostedCreditWithdrawal?.resolved;
-  if (withdrawal && e.sourceDefinitionId === withdrawal.sourceDefinitionId) {
-    return (
-      (e.kind === "take_hosted_credits" &&
-        e.reason === "start_of_turn" &&
-        e.amount === withdrawal.amount) ||
-      (e.kind === "trash_source_when_empty" &&
-        e.reason === "empty_credit_reserve" &&
-        withdrawal.storedCredits === 0)
-    );
-  }
+  if (withdrawal && e.kind === "take_hosted_credits")
+    return e.effectId === withdrawal.effectId;
   if (e.reason !== "card_resolver") return false;
   return (
     (e.kind === "remove_tags" &&
@@ -187,7 +195,6 @@ export function projectResolvedChoice(
   )
     return projectNormalAdvance(pair);
   projectDrawDecisions(pair);
-  projectWithdrawal(pair, previous, plan);
   if (!pair.clean) return;
   projectRecovery(pair);
   projectRevealedInstall(pair);
@@ -297,7 +304,6 @@ function projectDrawDecisions({
   action,
   same,
   source,
-  current,
   replace,
   remove,
   runner,
@@ -306,18 +312,6 @@ function projectDrawDecisions({
   independent,
   payment,
 }: ChoicePair) {
-  const allocation = p.creditGainReplacement?.opened;
-  if (
-    corp &&
-    sameActor &&
-    current.choiceSummary?.kind === "discard" &&
-    allocation &&
-    allocation.choiceId === q.creditGainReplacement?.resolved?.choiceId &&
-    allocation.sourceDefinitionId ===
-      q.creditGainReplacement.resolved.sourceDefinitionId
-  )
-    remove("creditGainReplacement", "corpDiscardCreditGainPending");
-
   if (
     runner &&
     same(
@@ -428,36 +422,6 @@ function projectDrawDecisions({
         count: q.movedCount,
         gain: q.corpDiscardCreditsGained,
       });
-  }
-}
-function projectWithdrawal(
-  { p, q, action, current, replace, remove, corp, clean }: ChoicePair,
-  previous: ChoiceEvent,
-  plan: ChronicleChoiceProgressProjection,
-) {
-  const opened = p.hostedCreditWithdrawal?.opened,
-    resolved = q.hostedCreditWithdrawal?.resolved;
-  if (
-    corp &&
-    opened &&
-    resolved &&
-    opened.sourceDefinitionId === resolved.sourceDefinitionId &&
-    resolved.amount <= opened.maximum &&
-    opened.storedCredits === resolved.storedCredits + resolved.amount
-  ) {
-    if (p.hostedCreditWithdrawal?.resolved) {
-      plan.eventOverridesById[previous.eventId] = {
-        ...current,
-        publicPayload: {
-          ...current.publicPayload,
-          hostedCreditWithdrawal: {
-            resolved: p.hostedCreditWithdrawal.resolved,
-          },
-        },
-      };
-    } else if (clean && action === "end_turn" && p.actor === "runner")
-      replace();
-    else remove("hostedCreditWithdrawal");
   }
 }
 function projectRecovery({ p, q, action, same, replace, corp }: ChoicePair) {

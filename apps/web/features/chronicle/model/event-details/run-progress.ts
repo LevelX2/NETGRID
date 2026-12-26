@@ -1,3 +1,6 @@
+import { jackOutProgramOutcome, runCreditPaymentText } from "../run-credit-payment";
+import { rezPayment } from "../rez-payment";
+import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { FORGED_ACTIVATION_ORDERS_ID } from "../card-ids";
 import type { EventDetailContext } from "../event-detail-context";
 import { type CardDefinitionId } from "@netgrid/shared";
@@ -103,6 +106,107 @@ export function rezSubtypeDetail(
   }
 }
 
+function breakTargets(
+  { name }: EventDetailContext,
+  breaker: string,
+  result: {
+    iceDefinitionId: CardDefinitionId;
+    subroutineIndexes: readonly number[];
+  },
+) {
+  const ice = name(result.iceDefinitionId);
+  const indexes = result.subroutineIndexes;
+  if (!ice || !indexes.length)
+    throw Error("chronicle_breaker_continuation_target_missing");
+  return {
+    breaker,
+    ice,
+    count: indexes.length,
+    numbers: indexes.map((index) => index + 1).join(", "),
+  };
+}
+
+function canceledBreakerDetail(facts: EventDetailContext): ChronicleDetail {
+  const { event, p, sourceId, name, d, b, n, say, detail } = facts;
+  const result = p.canceledBreaker;
+  const payment = rezPayment(event);
+  if (
+    !result ||
+    !payment ||
+    p.actor !== "corp" ||
+    facts.action !== "resolve_choice" ||
+    !sourceId ||
+    !name(sourceId) ||
+    d("publicRevealDefinitionId") !== sourceId
+  )
+    throw Error("chronicle_breaker_rez_missing");
+  const breaker = name(result.breakerDefinitionId);
+  if (!breaker) throw Error("chronicle_breaker_continuation_source_missing");
+  const rez = say(
+    "breakerReactionRez",
+    { amount: payment.total },
+    undefined,
+    "run",
+  );
+  const attempt =
+    result.kind === "strength"
+      ? detail("canceledStrength", { breaker })
+      : detail("canceledBreak", breakTargets(facts, breaker, result));
+  const pending = b("eventModificationWindowOpened") === true;
+  if (
+    pending
+      ? p.imminentEventType !== "runner_installed_trash" ||
+        d("trashPreventionCauseDefinitionId") !== sourceId ||
+        !cardDefinitionIdsFromCsv(
+          p.trashPreventionTargetDefinitionIds,
+        ).includes(result.breakerDefinitionId) ||
+        n("trashedCount") !== undefined
+      : n("trashedCount") !== 1 ||
+        d("trashedCardDefinitionId") !== result.breakerDefinitionId
+  )
+    throw Error("chronicle_breaker_trash_unbound");
+  return {
+    ...rez,
+    title: `${rez.title} ${attempt} ${detail(pending ? "breakerTrashPending" : "breakerLost")}`,
+    reportedRezPayment: true,
+    importance: "important",
+    replaceCardContext: true,
+  };
+}
+
+function resumedBreakerDetail(facts: EventDetailContext): ChronicleDetail {
+  const { p, name, say, detail } = facts;
+  const result = p.resumedBreaker;
+  if (!result || p.actor !== "corp" || facts.action !== "resolve_choice")
+    throw Error("chronicle_breaker_continuation_missing");
+  const breaker = name(result.breakerDefinitionId);
+  if (!breaker) throw Error("chronicle_breaker_continuation_source_missing");
+  const decision = say("breakerReactionDeclined", {}, undefined, "run");
+  let outcome: string;
+  if (result.kind === "strength") {
+    outcome = detail("resumedBreakerStrength", {
+      breaker,
+      change: `${result.amount > 0 ? "+" : ""}${result.amount}`,
+      duration: result.duration,
+      after: result.strengthAfter,
+    });
+  } else {
+    outcome = detail(
+      result.kind === "broken"
+        ? "resumedBreakerBreak"
+        : "anotherBreakerReaction",
+      breakTargets(facts, breaker, result),
+    );
+  }
+  return {
+    ...decision,
+    title: `${decision.title} ${outcome}`,
+    replaceCardContext: true,
+    cardDefinitionId: result.breakerDefinitionId,
+    cardTitle: breaker,
+  };
+}
+
 export function rezAndTrashDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -122,10 +226,11 @@ export function rezAndTrashDetail(
   if (ability === "force_rez_or_trash_ice") {
     const source = name(FORGED_ACTIVATION_ORDERS_ID);
     if (!source) throw Error("chronicle_forced_rez_source_unbound");
-    return say(
-      s("corpDecision") === "rez_ice"
+    const decision = s("corpDecision");
+    const result = say(
+      decision === "rez_ice"
         ? "forcedRez"
-        : s("corpDecision") === "trash_ice"
+        : decision === "trash_ice"
           ? "forcedTrash"
           : "forcedRezTarget",
       {
@@ -134,17 +239,13 @@ export function rezAndTrashDetail(
         amount: known(n("rezCostPaid")),
       },
     );
+    return decision === "rez_ice"
+      ? { ...result, reportedRezPayment: true }
+      : result;
   }
-  if (
-    hidden === "aardvark_rez_trash_worm" ||
-    hidden === "aardvark_declined_worm_use"
-  )
-    return say(
-      hidden === "aardvark_rez_trash_worm" ? "aardvarkRez" : "aardvarkDeclined",
-      {},
-      undefined,
-      "run",
-    );
+  if (hidden === "breaker_reaction_declined")
+    return resumedBreakerDetail(facts);
+  if (hidden === "aardvark_rez_trash_worm") return canceledBreakerDetail(facts);
   if (hidden === "v162_priority_requisition_free_rez")
     return say("priorityRez", {
       target: name(d("priorityRequisitionTargetDefinitionId")) ?? target,
@@ -255,6 +356,18 @@ export function passAndRunContinuationDetail(
       "run",
     );
   if (action === "jack_out") {
+    const payments = runCreditPaymentText(facts.event, name, t);
+    const avoided = jackOutProgramOutcome(facts.event, name, t);
+    if (avoided) payments.push(avoided.outcome);
+    if (b("runnerCostPenaltySupportWindowOpened") === true)
+      return {
+        title: t("event.jackOutFunding", {
+          subject,
+          server,
+          amount: known(n("jackOutAdditionalCost")),
+        }),
+        category: "run",
+      };
     const number = n("jackOutIcePosition");
     const titleKey =
       number !== undefined
@@ -262,16 +375,16 @@ export function passAndRunContinuationDetail(
         : b("jackOutBeforeAccess") === true
           ? "event.runJackedOutBeforeAccess"
           : "event.runJackedOut";
+    const title = t(titleKey, { subject, server, number: known(number) });
     return {
-      title: t(titleKey, { subject, server, number: known(number) }),
-      description: detail(
-        ability === "viral_15_jack_out_tax"
-          ? "viralJackOut"
-          : (n("jackOutAdditionalCost") ?? 0) > 0
-            ? "jackOutPaidNoAccess"
-            : "jackOutNoAccess",
-        { server, amount: known(n("jackOutAdditionalCost")) },
-      ),
+      ...avoided?.card,
+      title: payments.length
+        ? t("details.actionWithOutcomes", {
+            action: title.replace(/\.$/u, ""),
+            outcomes: payments.map((payment) => payment.replace(/\.$/u, "")).join(" · "),
+          })
+        : title,
+      description: detail("jackOutNoAccess", { server }),
     };
   }
   if (ability === "rio_de_janeiro_passed_ice") {
@@ -333,29 +446,35 @@ export function passAndRunContinuationDetail(
   if (s("runnerUtilityAbility") === "i_spy_put_spy_counter")
     return say("iSpy", {}, detail("iSpyVisibility", { server }), "run");
   if (action === "rez_ice" && b("oliviaSalazarTemporaryDerez") === true)
-    return say(
-      "oliviaRez",
-      {
-        card: context.cardTitle ?? s("title") ?? source,
-        amount: known(n("rezCostPaid")),
-        cost: known(n("oliviaSalazarRezCostBase")),
-      },
-      undefined,
-      "run",
-    );
+    return {
+      reportedRezPayment: true,
+      ...say(
+        "oliviaRez",
+        {
+          card: context.cardTitle ?? s("title") ?? source,
+          amount: known(n("rezCostPaid")),
+          cost: known(n("oliviaSalazarRezCostBase")),
+        },
+        undefined,
+        "run",
+      ),
+    };
   if (action === "rez_ice" && s("selectedSubtypesAfterRez"))
-    return say(
-      "variableRez",
-      {
-        card: context.cardTitle ?? s("title") ?? source,
-        amount: known(n("rezCostPaid")),
-        extra: known(n("variableRezAdditionalCost")),
-        subtype: s("selectedSubtypesAfterRez")!
-          .split(",")
-          .map((v) => t(`details.subtype_${v}`))
-          .join(" / "),
-      },
-      undefined,
-      "run",
-    );
+    return {
+      reportedRezPayment: true,
+      ...say(
+        "variableRez",
+        {
+          card: context.cardTitle ?? s("title") ?? source,
+          amount: known(n("rezCostPaid")),
+          extra: known(n("variableRezAdditionalCost")),
+          subtype: s("selectedSubtypesAfterRez")!
+            .split(",")
+            .map((v) => t(`details.subtype_${v}`))
+            .join(" / "),
+        },
+        undefined,
+        "run",
+      ),
+    };
 }

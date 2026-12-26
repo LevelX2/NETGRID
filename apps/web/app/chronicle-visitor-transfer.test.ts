@@ -174,6 +174,8 @@ describe("synthetic conditional transfer: public chronicle", () => {
           expect(items[1]!.title).toContain("Investment Firm");
         }
         expect(html).toContain("Investment Firm");
+        expect(html).not.toMatch(choosing[locale]);
+        expect(html).toMatch(/verloren|lost|perdu/u);
         expect(html).not.toMatch(
           /Entscheidung beantwortet|choice resolved|choix résolu/i,
         );

@@ -132,9 +132,6 @@ export function describeTraceChoice(
       addedCounterAmount > 0 ? counterLabel(payload.counterType) : undefined;
     const hackerTrackerCountersAdded =
       numberValue(payload.hackerTrackerCountersAdded) ?? 0;
-    const runnerRunLockCreditCost =
-      numberValue(payload.runnerRunLockCreditCost) ??
-      numberValue(payload.fangRunLockCreditCost);
     const successful = payload.traceSuccessful === true;
     const hardwareWreckerEffect =
       successful &&
@@ -147,7 +144,7 @@ export function describeTraceChoice(
     item.title = `Trace entschieden: ${traceParticipantLabel("corp", side)} ${creditText(corpBid)}, ${traceParticipantLabel("runner", side)} ${creditText(runnerBid)}; ${successful ? "Trace erfolgreich" : "Trace abgewehrt"}${tagsAdded > 0 ? `; ${runnerTagGainOutcomeText(side, tagsAdded)}` : ""}`;
     item.description =
       traceValue !== undefined && runnerStrength !== undefined
-        ? `Endstand: Trace ${traceValue} gegen Runner-Stärke ${runnerStrength}${payload.runnerRunEnded === true || payload.fangRunEnded === true ? `; Karteneffekt beendet den Run und sperrt weitere Runs bis zur Zahlung von ${creditText(runnerRunLockCreditCost ?? 2)}` : ""}${addedCounterAmount > 0 && addedCounterLabel ? `; Runner erhält ${addedCounterAmount} ${addedCounterLabel}` : ""}${hardwareWreckerEffect ? `; Karteneffekt: ${trashedCount} Hardware getrasht, ${damageAmount} Meat-Schaden${payload.damageCannotBePrevented === true ? " nicht verhinderbar" : ""}, Run endet` : ""}${hackerTrackerCountersAdded > 0 ? `; Hacker Tracker Central erhält ${hackerTrackerCountersAdded} Counter` : ""}.`
+        ? `Endstand: Trace ${traceValue} gegen Runner-Stärke ${runnerStrength}${addedCounterAmount > 0 && addedCounterLabel ? `; Runner erhält ${addedCounterAmount} ${addedCounterLabel}` : ""}${hardwareWreckerEffect ? `; Karteneffekt: ${trashedCount} Hardware getrasht, ${damageAmount} Meat-Schaden${payload.damageCannotBePrevented === true ? " nicht verhinderbar" : ""}, Run endet` : ""}${hackerTrackerCountersAdded > 0 ? `; Hacker Tracker Central erhält ${hackerTrackerCountersAdded} Counter` : ""}.`
         : undefined;
     item.cardDefinitionId = item.cardDefinitionId ?? sourceDefinitionId;
     item.chips.push(
@@ -166,9 +163,6 @@ export function describeTraceChoice(
         : []),
       ...(hardwareWreckerEffect
         ? [`Hardware -${trashedCount}`, `${damageAmount} Schaden`, "Run endet"]
-        : []),
-      ...(payload.runnerRunEnded === true || payload.fangRunEnded === true
-        ? ["Run endet", `Run-Sperre ${runnerRunLockCreditCost ?? 2}`]
         : []),
       ...(hackerTrackerCountersAdded > 0
         ? [`HTC +${hackerTrackerCountersAdded}`]

@@ -1,0 +1,285 @@
+# Spielchronik · Migrationskarte
+
+**CHR-01a · Inventar** für `9414023c88` ab lokalem main, 165 Commits nach dem nächstgelegenen lokalen Tag `v1.0.12913`. Pilot D ist ein eigener Vergleichsstand. Die Proben unten sind Abnahmeziele. Eine Zuordnung bedeutet noch keine erfolgreiche Umstellung.
+
+[Umsetzungsplan](Umsetzungsplan.md) · [Präsentation](../engine-presentation-boundaries.md) · [Ereignisse](../../engine/public-event-payload-architecture.md) · [Sichtschutz](../../engine/hidden-information-architecture.md) · [Bedienung](../../ui/ui-structure-guide.md)
+
+## Weg eines Ereignisses
+
+Pfade relativ zu `packages/engine/src/game`, `packages/shared/src`, `apps/server/src` und `apps/web/features`. Im Web liegen die Formatierer unter `chronicle/model`. Die folgenden Stationen gelten für alle Fachtabellen. **Öffentlich** bedeutet an der jeweiligen Station nach Sichtfilter für Korp, Runner und Beobachter. Private Ergebnisse kommen nur in der berechtigten Sicht vor. Jede Probe umfasst die bis dahin zulässigen Angaben im Live-Fenster und im Replay, für beide Spielseiten in DE/EN/FR. Menütexte und die Beschriftung der Gruppe dürfen keine Fakten erzeugen.
+
+| Station und Erzeuger | Eingabe, Empfänger und bestehende Ausgabe | Ziel und Gegenprobe |
+|---|---|---|
+| Engine `apply-action.ts`, `events/build-event.ts` | `buildEventWithHost` bündelt aufgelöste Aktion, `../public-context.ts` mit geordneten Projektionen, Kosten, Aktionsverbrauch, `resolvedEffects` und erlaubte Kartenbindungen aus `public-card-bindings.ts`. Shared `events.ts` trennt Journal und öffentliches Ereignis. | [03b.1–4](Ablaufvertrag.md) und 03c · Gleichzeitiger Abschluss und Neubeginn, zwei Wirkungen derselben Quelle. Endhash nur intern gegen Replay vergleichen. |
+| Engine `view/public-event-view.ts` | `toPublicEventForSide` kann eigene Bindungen und private Angaben ergänzen. `redactPublicEventForSide` entfernt beim verdeckten F&E-Zugriff Name und Definition für Korp. | 03c · Zwillinge mit anderer verdeckter Karte, auch Kartenlinks und Effektkennungen vergleichen. |
+| Server `event-projection.ts`, `public-event-history.ts` | `projectEngineEventToServerRecord` versieht den öffentlichen Teil mit der damaligen Revision. Der Hash bleibt am internen Datensatz. Verlauf vor/nach der Aktion und Zugkontext im Server. | 02a, 03a · Grenze bei späterem Abwurf, gleicher Index nach Undo mit gültigem alten Anfang. |
+| `multiplayer-payload.ts`, `chronicle-turn-context.ts` | `buildSidePayload` holt die Brettsicht ohne Ereignisse. `visibleEventTail` projiziert die letzten 80 Serverereignisse je Seite, ergänzt gespeicherten Kontext oder berechnet ab Präfix. Dieser Weg ergänzt nicht automatisch die privaten Felder aus `toPublicEventForSide`. | 02a, 03c · Vollstand und erneuter Beitritt ab erstem Aubrey-Run mit und ohne gespeicherten Kontext. Private Auswahl getrennt im erlaubten PlayerView prüfen. |
+| `http-server.ts` → Shared `match-chronicle.ts` → `match-session/match-transport-connection.ts` | Socketcursor, `buildMatchChronicleDelta` und `applyMatchChronicleDelta` binden Match, Seite, Versionen, Vorereignis mit Revision und Anzahl. `state_update_delta` nutzt latestState. Bei Opt-in prüft der Server zudem `buildMatchViewDeltaV1` in Shared `match-view-delta.ts` und sendet die kleinere Variante. `state_update_view_delta_v1` nutzt wireState und denselben Chronikabgleich. Bei fehlendem Anschluss fordert der Client den Vollstand an. | 03a/c · Beide Varianten, 80→80, falscher Anker, Wiedereinstieg und Undo über isolierte Verbindung. Nur den angenommenen Verlauf projizieren. |
+| `spectator-view.ts`, `multiplayer.ts` → `spectate/SpectatorMatch.tsx`, `SpectatorTable.tsx` | `spectatorEvent` wendet beide Redaktionen an, entfernt KI-Metadaten und behält öffentliche Effekte. `spectatorViewAfter` liefert Nachlauf oder sichtbaren Stand. `useSpectatorMatch.ts` hängt in `nextSpectatorState` nur bei onlyNewEvents an, begrenzt auf 80 und verwirft bei Unterbrechung die Sicht. Betrachter observer. | 03c · Wechsel des Cursors bei Undo, privater Effekt zwischen zwei öffentlichen, keine neue Nummerierung. |
+| `multiplayer.ts`, `event-projection.ts` → `app/replays/page.tsx`, `replay/ReplayBoard.tsx` | `projectReplayEventsForPerspective` filtert nach Seite, lokale Analyse ist gesondert. `replayChronicleEvent` entfernt KI-Debug. `replay-player-model.ts` begrenzt mit `publicEventsThroughReplayFrame` auf die aktuelle StateVersion. Das Board reicht publicEvents auch als Zugkontext durch. | 02a/b, 03c · Gleicher Verlauf bis Replayposition, gleiche Gruppen und Ergebnisse wie live. Keine spätere Kenntnis vorziehen. |
+| `app/page.tsx` → `match-rail/MatchPanels.tsx` → `ChroniclePanel.tsx` | Nach Katalogbereitschaft zwei Eingaben für Anzeige und Zugkontext. `forced-rez-presentation.ts` verdichtet beide, `ai-pump-presentation.ts` die Anzeige. | 03a.1, 12.2 · [Lieferungen](../engine-presentation-boundaries.md#lieferungen-der-spielchronik) vor beiden Schritten abgleichen. Der Konfliktvergleich aus D liegt jetzt vor der ersten Zusammenfassung und gilt auch außerhalb der Pilotfamilien. Karte 298 mit doppeltem Start bzw. Ziel, zwei echte Pumpaktionen mit Nebenwirkung. |
+| `projection.ts`, `chronicle-choice-progress.ts` | `chronicleEventProjectionPlan` verlagert Aktionsmarken, überschreibt und unterdrückt Fortschritt. Zugbeginnreihenfolge, Wartung, Zugriff, Installation/MU, Programmtausch, Stack-Rest, Wertung, Root-Rückgabe, Begegnung, Rez, Subroutinenmodus, ICE-Verstärkung, Versetzen, Tausch und Aufdecken am Runstart. Weitere Sonderwege für HQ-Preis, Ziehen mit Installation und Einzelenthüllung. | 03b, 05b/c, 06b, 07b, 12.7 · Unterbrechung und Lücke je Verbindung, eigenständige Folge am ersetzten Schritt erhalten. |
+| `chronicleAccessOutcomePlan`, `shouldSuppressChronicleEventItem` | Zugriff geht ggf. in Trash oder Übernahme auf. Offene, verdeckte, abgelehnte und bereits gemeldete Ergebnisse werden unterschiedlich behandelt. Zusätzlich deutsche Titelsuche in projection.ts:413. | 02b, 12.3, 12.7 · Wahl ohne Ergebnis gegen offene Wahl und Verzicht mit eigener Mutation abgrenzen. |
+| `chronicleContextByEventId`, `action-use.ts`, `grouping.ts`, `chronicle-grouping.ts` | Zugnummer, Zugseite, handelnde Seite, Klicks, Kartenwissen und Run-Fort. Panel bestimmt Run-Zugehörigkeit, Ende und Klappschlüssel teilweise aus Text und Katalog. | 02a/b, 12.1 · Credit, HQ, Abbruch, Credit. Zwei Archiv-Runs, Umleitung, Sprachwechsel und nachgeladene Karten. Auch `orderChronicleEntriesForDisplay` für Virusbereinigung und ausgesetzte Aktionen sowie `locations.ts` für Fort und Bereich prüfen. `chronicle-public-location.ts` übersetzt das angezeigte Fort. Ältesten Eintrag im React-Schlüssel und Fort-Symbol erhalten. **02b** · `chronicle-navigation.test.tsx` prüft die [strukturierten Gruppen](../../ui/ui-structure-guide.md) und den Filter anhand des Ergebnisses von `describeChoice`. Die frühere Titelsuche, `chronicleDeduplicatedGroupLabel` und `chroniclePaymentSupportFollowingRunGroupLabel` sind entfallen. |
+| `chronicle.ts`, `event.ts`, `localized-event.ts` | Mit Übersetzer Basistitel, `event-detail.ts` mit Fakten aus `event-detail-context.ts`, `detail-payload.ts` und `payload.ts`, Teilangaben laut `detail-types.ts`, erstem Treffer und geordneten Ergänzungen, Titelersatz, `event-supplements.ts`, weitere Nachträge und `chronicle-narration.ts`. Quelle, Ziel und fremder Akteur bleiben unterscheidbar. | 05a · Hauptmeldung ersetzen, weitere Belege vorher und nachher einmal erhalten. `chronicle-detail-composition.test.ts` und `chronicle-merged-outcomes.test.tsx`. |
+| `effects.ts`, `effect-outcomes.ts`, `card-summary.ts`, `resolved-choices.ts` | Sicht, bereits gemeldete Choices, Quellenzusammenfassung, Zahlungsunterstützung, Zugende und zusätzliche Einträge. `localized-effect.ts`, `effect-detail.ts`, `effect-details.ts` liefern Text. | 03b, 05a · Original-effectId am Ursprung, nicht Position nach Filter. Zwei echte gleiche Effekte und mehrere Belege einer Folge. |
+| `event-facts.ts`, `actions.ts`, `effect.ts` | Ohne Übersetzer eigener deutscher Pfad mit action-abilities, action-access, action-cards, action-economy, action-encounter, action-run, action-turn, choice-*, `access.ts`, `installation.ts`, `purge.ts`, `counters.ts`, `wording.ts`. Er wird auch außerhalb des Panels ausgewertet. | 02b, 12.9 · Gleiche Fakten ohne Textsteuerung, Beschreibungen und Kategorien vor Ablösung mit der lokalisierten Ausgabe vergleichen. |
+| `actions/useActionCueEvents.ts`, `app/action-cues.ts`, `OpponentCueTitle.tsx`, `TurnActionBadge.tsx` | Eigene Auswahl und Verdichtung, Aktionsverbrauch, direkter Ereignisaufruf und lokalisierte sowie deutsche Effekte. Hinweise behalten Akteurspräfix. 03a.2 verwendet für Hinweis, Schadensbestätigung und Aktionsgeräusch den angenommenen Verlauf. Vorgemerkte Zugriffe in `useAccessEvents` und ihre Schadensbestätigungen sind an dieselbe Identität gebunden. In 12.3 die Zugriffsergebnisse prüfen und in 12.9 die bisher numerische Auswahl von `useActionCardPreview` nach Rücknahme prüfen. | 03a.2, 12.9 · Gleiche letzte Nummer nach Undo prüfen. `app/action-cues.test.ts` mit Fremdaktion, verborgenem Ziel und automatischer Folge. Keine doppelte Benachrichtigung. |
+| `turn-start-income.ts`, Panel und `ChronicleEntry.tsx` | Benachbarte Einkünfte verschiedener öffentlicher Kopien derselben Definition mit passender Effektart und gleichem Grund, ausklappbare Einzelquellen und Summen, Effekt kann bereits zum nächsten Zug gehören. | 12.5 · `turn-start-income.test.tsx` mit gleicher vs. unterschiedlicher Definition, derselben Kopie und dazwischenliegender Reaktion. |
+| `chronicle-public-card-ids.ts`, `chronicle-card-references.ts`, `card-details.ts`, `card-titles.ts` | `catalog/useCatalogWorkspace.ts`, SpectatorMatch und die Replayseite sammeln Detailanfragen. Replay sammelt aus dem gesamten übergebenen Verlauf vor dem Framefilter. Sichtbare Links, Übersetzungen, `ChronicleCardTrigger.tsx`, Detailkontext, Tooltip und `chronicle-interaction.ts`. Redigierte Einträge verlieren Kartenfelder. | 03c, 14a · `chronicle-card-references.test.tsx` und `chronicle-tooltip-interactions.spec.ts`. Hover, Fokus, Nachladen und private Identität. |
+| `match-rail/reading-position.ts`, Panel, Entry | data-read-key aus item.id, lokaler oder übergebener Klappzustand. | 14a · Im stummen Firefox breit und schmal bei Zusammenfassung, Fensterwechsel und Undo derselben Handlung folgen. |
+| `settings/settings-model.ts`, `useCardPreferences.ts`, `OptionsPanel.tsx` | simple, medium, full über `lib/storage-keys.ts`, `profile-storage.ts`, `PreferenceStorageNotice.tsx`, `replay/replay-board-settings.ts`, Seiten und Zuschauer. `usePersistentPreference.ts` und `replay/useReplayBoardSettings.ts` berücksichtigen Konto oder lokalen Speicher. Shared `profile-options.ts` prüft über `isProfileOptions` in `account-ui-preferences.ts` sämtliche Optionsschlüssel einschließlich chronicle. Breite und Rail-Layout sind unabhängig. | 14b · Nach Vollständigkeitsprüfung nur Modus entfernen, Einstellungen und Replay neu öffnen, in einem Testprofil mit chronicle und weiterer Option die unabhängige Einstellung prüfen. Persönliche Daten unverändert lassen. |
+
+## Fachliche Ergebnisse und Gegenproben
+
+Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche Anschluss vor `buildEventWithHost`. Kurzformen wie `run` bezeichnen `events/public-run-context.ts`, analog für install, choice, advancement, hidden-zone, trace, damage und card-ability. Die Ausgabe nennt das jeweilige Modul unter `event-details/` oder den direkten Leser. Nach der Umstellung gehört ein Einzelergebnis in eine Zeile, mehrere Folgen in geordnete Punkte unter ihrer Quelle. Eigene Reaktionen und offene Entscheidungen erhalten eigene Einträge. Der jeweilige Schritt prüft auch den entsprechenden deutschen Pfad in action-* oder choice-* und die Effekte in `effects.ts`.
+
+| Schritt | Erzeuger und sichtbare Fakten | Bisherige Ausgabe und konkrete Probe |
+|---|---|---|
+| 04a | `run/run-duration-payment.ts`, install, rez-state-cost, hosted-credit-withdrawal, trace · Zahlung, Poolanteil, Kartenguthaben, wiederkehrender Teil, temporär, Publicity | payments, trace-link-payment-chronicle, Supplement und Saldo. Interface Upgrade 8+2, wiederkehrender Anteil mit Markerabgang einmal, verdeckte Kopien nicht zuordnen. |
+| 04b | `public-credit-gain-context.ts`, card-ability, creditChanges und aufgelöste Beträge | payments, card-summary, effect-outcomes, event-supplements. WuTech, Insider Trading, kontrollierter Tausch 2 gegen 6 mit 4→10, zwei eigenständige Gewinne zu 6. |
+| 05a | Ereignisbau, Choice und Effekte · Aktion, unabhängige Zusatzfolgen, Quelle und Reihenfolge | localized-event, resolved-choice-detail, event-supplements, effects. C1/D1/D2 an jeder Position und ohne Ablaufbindung, je ein Gewinn und eine fremde Reaktion. |
+| 05b | `turn/runner-discard-price-hq-inspection.ts`, run · Preis und Anzahl öffentlich, Einsicht nur Runner | chronicle-discard-price-hq. Thane Kent mit Druckpreis 5 bei 0/1/2 HQ-Karten, offene und bestätigte Ansicht. |
+| 05c | `hidden-zone/search-choice-activations.ts`, `search-choice-handlers.ts`, `install/runner-draw-install*.ts` · Suche, Vorzeigen, Hand, Mischen, Angebot, Installation | search-reveal, draws, resolved-choices. Ersatzteilkatalog mit Pico, zweiter Fund bleibt auf der Hand, private Folge nur Runner. Alle Fensterschnitte, leer, unmöglich, behalten. |
+| 06a | hidden-zone und Suchauswahl · Stack, Heap, Grip, erlaubte Funde und Rest | search-reveal, choice-search, chronicle-runner-title-recall. `chronicle-stack-search.test.ts`, null/ein/mehrere, zurückgelegter Rest und verdeckter Fund. |
+| 06b | hidden-zone, choice, run · Vorzeigen, Aufdecken, Reihenfolge, Mischvorgang | search-reveal, choice-reveal-and-run, projection, chronicle-hq-operation-review. Eine Enthüllung mit Aktivierung, private Durchsicht, Abbruch und zweite Quelle. |
+| 07a | install, hidden-zone, installed-position · Installation, Fort/Position, Abgang und Rückkehr | card-movement, installation, accessed-ice-installation, central-pile-shunt-receipt, local-install-die-receipt. Sichtbarer Ortswechsel, verdecktes Root und Suche ohne Vorzeigen aus `spare-parts-catalogue/parameters.test.ts`. |
+| 07b | install, ordered-program-host, runner-deck-host, program-reserve und ice-reserve · Speicher, Ersatz, Hosting und Reserve | card-movement, chronicle-deck-host, ordered-program-host-outcome, chronicle-program-reserve, chronicle-ice-reserve, chronicle-hosted-operations. MU-Wahl, Abbruch, Tausch und ersetzte Decks mit Kosten. |
+| 07c | card-ability, run, corp-resource-trash und choice · Trash, Kontrolle, Ersatz oder Schutz | chronicle-trash-protection, fort-trash-protection-receipt, chronicle-installed-ice-protection, resource-control-receipt, chronicle-corp-resource-trash, chronicle-runner-trash-reward. Erfolg und Verhinderung mit eigener Auszahlung. |
+| 08a | card-ability, advancement, counterMutations · Typ, Ziel, Zu-/Abgang, Bestand | counters, counter-detail, software-marker-receipt, rip-counter-sink-receipt, chronicle-strength-counter-transfer. Bugmarker neben Auszahlung, Quality-/LDL-Verbrauch, Umleitung. |
+| 08b | card-ability und choice · Säuberung, Auswahl und Sabotage | purge, counters, chronicle-selective-virus-removal, chronicle-counter-sabotage. Mehrere Arten, Teilmenge, null und Kosten. |
+| 09a | hidden-zone, choice, card-ability · Ziehen, Ersatz, Steuer, zusätzliche offene Ziehentscheidung | draws, chronicle-corp-draw, chronicle-first-damage-draw. `chronicle-runner-draw.test.ts`, leere Zone, unterbrochene Teilmenge. |
+| 09b | Hand-/Archivprojektion und Zugende · Abwurf, offene Korp-Ablage und Rückholung | draws, faceup-corp-hq-discards, archive-service-chronicle. Später Abwurf, öffentlich bekannte gegen private Karten, weitere Wirkung. |
+| 10a | damage, run und choice · Schaden, Ersatz, Prävention, Rest und Verbrauch | damage-tags, prevention, damage-and-tags, cyber-psychosis-receipt, effect-detail. Fenster offen, ganz/teilweise verhindert, Quellentrash und Flatline. Offene Gegenprobe aus 02a für 10a und 12.5 bei Quest for Cattekin in `turn-start-order-chronicle.test.tsx` ergänzen. Der native Startwurf steht in `dieRoll`, die bisherigen Leser in `effect.ts` und `effect-detail.ts` erwarten `v1921DieRoll` und zeigen „unbekannt“. Tatsächlichen Wurf für alle Ergebnisse in DE/EN/FR prüfen. |
+| 10b | run, damage und card-ability · Schadensreaktionen, Zugriff, Hardware und Folgezahlung | effect-outcomes, corpHardwareThenDamageDetail, effect-details. Zugriffsschaden mit verdeckter Quelle und zusätzlicher Reaktion, unverhinderbarer Schaden. |
+| 11 | choice, run, card-ability · Tags, Schutz, Entfernung, Zahlung | damage-tags, chronicle-tag-shield, tagGainChronicleItem. Freiwilliger Tag gegen Credits, Verzicht, Tag-Maut und Bestand. |
+| 12 | `../public-context.ts`, card-ability, choice · Publicity, Verhinderung und Tausch | chronicle-runner-bad-publicity, event-supplements, effect-detail. Beide Richtungen, Null und Marker, Kontrolle aus 04b. |
+| 12.1 | run und Runstartänderungen · Fort, Start, Umleitung, Ende, Erfolg, Sperre und Rückzahlung | run-start, run-progress, run-details, resource-sacrifice-remote-run, fort-last-ice-loop-receipt, chronicle-aubrey-run-pair, chronicle-cyberpunk-breach. Zweimal gleiches Fort, Umleitung und Abbruch ohne Zugriff. 02b prüft die Navigation vor und nach Finanzierung eines HQ-Runs. In 12.1 außerdem bei mehreren Zahlungsquellen das Fenster bis zur tatsächlichen Ausführung, Beträge und Aktionshinweise mit 04 abgleichen. |
+| 12.2 | run, rez-state-cost, ice-measurement, icebreaker-strength-changes · ICE, Position, Rez, Brechen, Stärke, Subroutine | encounters, run-progress, encounter-rd-exchange-receipt, chronicle-random-break, chronicle-ice-measurements, chronicle-temporary-named-ice-rez, chronicle-run-rez-surcharge, chronicle-next-approach-rez-discount. `blink-chronicle.test.tsx`, Aufschlag, gewählter Subtyp, tatsächliche Subroutine. |
+| 12.3 | run, stored-access-trash und choice · Zugriffsziel, Ersatz, private Alternative, Trash | access, choice-program-and-access, chronicle-access-trash, stored-access-trash. `chronicle-access-source-visibility.test.ts`, Verzicht, Übernahme und verdecktes F&E-Ziel. |
+| 12.4 | advancement, choice und card-ability · Fortschritt, Wertung, Raub, Tausch und Punkte | advancement, chronicle-advancement-placement, event-supplements. Corporate Downsizing vor Wahl und nach leerer/bestätigter Wahl, Punktebonus und fremde Reaktion. |
+| 12.5 | Zugstartresolver, maintenance-completion, run · Einkünfte, Reparatur und Wartungsabschluss | maintenance, maintenance-payment-chronicle, maintenance-completion-detail, chronicle-turn-start-order und Einkommensgruppe. Hardware-Suche bis Verzicht bzw. Fund, erste Auszahlung des nächsten Zuges. |
+| 12.6 | trace, run, choice · gedruckter Wert, Link, Gebote und Ausgang | trace, choice-trace, localized-choice, chronicle-paid-break-countertrace. `barn-owl-chronicle.test.tsx`, verdecktes Gebot, Offenlegung, Gegen-Trace und Folgeschaden. |
+| 12.7 | choice, card-ability · Auswahlbeginn, Unterbrechung, Würfel, geheime Ausgabe und Abschluss | resolved-choices, resolved-choice-detail, choice-card, choice-remaining, choice-prevention-and-rez, murphy-receipt. Zwei gleichzeitige Übergänge, Social Engineering vor und nach Raten, verdeckter Betrag. |
+| 12.8 | `create-game.ts` für game_created, Server `multiplayer.ts` mit `timeExpiredEventRecord` für time_expired (gleiche StateVersion, eventId = StateVersion + 2), beide außerhalb applyAction. Sonst Ereignisbau, Zugende, runner-connection-programme · Vorbereitung, Mulligan, Uhr, Aktionsschuld, Zusatzaktionen und Spielende | turn-actions, action-turn, choice-setup-and-bid, runner-connection-programme, terminalFlatlineChronicleItem. `chronicle-system-grouping.test.ts`, Aktion aussetzen, Zeitablauf und letzte Folge. |
+| 12.9 | Öffentliche Meldungen und Effekte der vorigen Zeilen · Aktionshinweise und deutscher Direktaufruf | Getrennte Aufrufer aus der Stationstabelle. Die Erkennung erzwungener Folgen über die deutschen Chips in `localizedForcedEffectCueItems` durch strukturierte Daten ablösen. `chronicle-actor-prefix.test.tsx`, `action-cues.test.ts` und deutscher Aufruf mit identischer Eingabe. |
+| 13 | Erlaubte Fakten aller Zeilen, `messages/{de,en,fr}.json` | `Chronicle`, Menü und Kartentexte. Französische Titel für Zug, Run, Agenda sowie Anzahl 0/1/mehrere prüfen. |
+
+### Freiwillige und automatische Entnahmen
+
+- CHR-04a.10.2.3 prüft in `chronicle-withdrawal.test.ts` und
+  `chronicle-withdrawal-window.test.tsx` den Abschluss der freiwilligen
+  Entnahme von lady@butterfield.bm vor Nordkai Leasing. Die Fortsetzung
+  sammelt die automatische Auszahlung nach der Wahl und vor der Ablage
+  der leeren Karte. Die Gegenprobe mit zwei gleichen Auszahlungen erhöht
+  den Pool von 10 auf 14. Bei Verzicht bleibt die automatische Auszahlung
+  erhalten. Bei Restguthaben entfällt die Ablage.
+
+### Run-Kosten und angrenzende Zahlungen
+
+04a.12.1 grenzt die Aufrufe von `payRunnerRunStartCreditAmount` vor dem
+Run und `spendRunnerRunCredits` im Run ab. Stand der Erhebung ist
+`69a86a4361`. Reproduzierbar mit
+`rg -n 'spendRunnerRunCredits\(|payRunnerRunStartCreditAmount\(' packages/engine/src -g '*.ts' -g '!*.test.ts'`.
+Die Zahlen unten zählen Aufrufstellen im Quelltext. Mehrere können zu
+derselben Familie gehören. Sie sagen nichts über die Häufigkeit im Spiel.
+
+- Vor dem Run gibt es drei Aufrufe. Im Run bleiben nach Abzug der Definition,
+  der Weiterleitung in `encounter-movement-runtime-hosts.ts` und der drei
+  reinen Berechnungen 23 Aufrufstellen mit Ausführungspfad. Die Berechnungen
+  sind die Kandidatensuche in `prevention-sources.ts` auf einer Kopie,
+  `view/printed-subroutine-followup-quote.ts` und
+  `view/runner-run-payment-quote.ts`. Auch Hilfsfunktionen mit echtem
+  Ausführungspfad können auf einer Kopie laufen, etwa beim Ermitteln der
+  Kosten für Cavitation. Nur die ausgeführte Aktion liefert eine Meldung.
+- Beim Start werden Kartenguthaben und Pool belastet. Im Run können vorher
+  Bad-Publicity-Credits und befristete Run-Credits verbraucht werden.
+  Die Abrechnung bindet die zulässigen Teile beim tatsächlichen Abzug.
+  Wiederkehrende Credits sind in der Kartensumme enthalten. Bei verdeckten
+  Quellen nur den gemeinsamen Betrag melden. Öffentliche Quellen und
+  zugehörige Markerabgänge genau einmal nennen. Die interne Reihenfolge
+  der Kartenkennungen ist kein öffentliches Merkmal.
+- Ein Zahlungsvorgang erhält seinen fachlichen Bezug beim Erzeuger.
+  Mehrere Zahlungen in einer Aktion getrennt erhalten. Ein gemeinsamer
+  Einzug für mehrere Subroutinen belegt keine Aufteilung der Quellen nach
+  Subroutine. Bei unterbrochener Finanzierung erst die Ausführung buchen.
+  Wer die übergeordnete Aktion ausgelöst hat, kann vom Zahler abweichen.
+
+Die Pfade beziehen sich auf `packages/engine/src/game` und auf das
+Webmodell unter `apps/web/features/chronicle/model`. Die Prüffälle nennen
+Einstiege für die nachfolgenden Schritte. Offen sind jeweils die
+vollständige Quellenzuordnung bei der Ausführung und der Nachweis im
+sichtbaren Eintrag in DE/EN/FR aus beiden Sichten und im Replay, soweit
+kein abgeschlossener Schritt angegeben ist.
+
+| Schritt und Aufrufe | Ausführung und Bindung | Leser und Gegenprobe |
+|---|---|---|
+| 04a.12.2 · Start, 3 vor dem Run | `run-duration-payment.ts` über `start-run-action-execution.ts`, ferner `fundSignedActivatedRun` und der vorausbezahlte Start in `card-implementation-run-deps.ts`. `runStartTaxCredits` ist der Preis. `runStartTaxPaid` erreicht über `public-card-ability-context.ts` nur einzelne Zweige. | `event-details/run-start.ts`, `chronicle-aubrey-run-pair.ts`, 12.1. Newsgroup Taunting aus `agenda-global-random.test.ts`, Front Money mit und ohne Nachfinanzierung und `rip-skin-inductance-trodes.native.test.ts` mit 544 direkt und nach Bankhilfe. Aktivierung, Gebühr, anschließenden Creditverlust und Start trennen. Beide Runs des Paars prüfen. |
+| 04a.11 und 12.2 · Verstärkung und Bruch, 4 | `runner-breaker-action-execution.ts` für Pump, Einzelbruch und erneuten Versuch beim nächsten Wächter, `card-runtime-deps-hosts.ts` für Mehrfachbruch. `recordBreakerCreditPayment` schreibt nur für `pump_breaker` und `break_subroutine`. | `breaker-payment.ts`, `effects.ts`. Grundfälle in 04a.2 und 04a.11 geprüft. In 12.2 beim nächsten freien Bruch die tatsächlich angebotene Wiederholung mit Aufpreis gegen den kostenlosen Fall prüfen, auch bei Gegen-Trace. |
+| 04a.12.2c · Verlust beim Start | `applyRunStartCreditLoss` schreibt `lose_credits` mit `reason: start_of_run`. Beim vorausbezahlten Start fehlt der offene Auslöser im Ereignis trotz vorhandener Bindung im Angebot. | Gegenprobe in `chronicle-run-start-tax.test.tsx` mit Front Money, zweimal 544 und 30 im Archiv. Nach +4 und Zahlung 2 steht aktuell „1 Credits durch eine Karte verloren“. Die offene Ursache und den tatsächlichen Verlust (auch 0) in beiden Sichten und im Replay belegen. |
+| 04a.12.2d · Run aus aktivierter Hardware | `fundSignedActivatedRun`, öffentliches Ziel und tatsächlich bezahlte Aktivierung. | Nach Bankhilfe bei 1279 wird der Kartentitel in `event-supplements.ts` mehrfach ausgegeben. Ziel, einmalige Aktivierung, Folge und Trash im Zusammenhang mit dem Aufpreis prüfen. Weitere gebundene Starts derselben Familie einbeziehen. |
+| 04a.12.3 · Ausstöpseln, 1 | `run-movement.ts` über `payJackOutAdditionalCost`. Nach dem Einzug ersetzt eine ältere Kopie des Payloads die Aktionsdaten. Neue Belege dabei erhalten. | `event-details/run-progress.ts`, `action-run.ts`, 12.1. `rip-shanghai-city-grid-chronicle.test.tsx` und `rip-signal-lock-chronicle.test.tsx`. Kostenlos, Aufschlag, Finanzierung und Abbruch vor dem Zugriff unterscheiden. |
+| 04a.12.4 · Eintritt, 1 | `encounter-entry.ts` über `payEncounterTaxForFutureIce`. Auch nach einem Rez der Korp zahlt der Runner, gegebenenfalls über eine eigene Fortsetzung. Beim Kopieren der Daten der Zwischenaktion den Bezug erhalten. | `effect-details.ts` und `effects.ts`, 12.2. Ball and Chain mit 434 vor 488 in `encounter-resolution.test.ts` (kontrollierte Stellung), unbezahlbar vor 589 in `per-card-followups.test.ts`. `encounter-entry.test.ts` prüft die Weitergabe mit Quellenplatzhalter. Offene Finanzierung eigens prüfen. |
+| 04a.12.5 · Subroutinen, 2 | `encounter-resolution.ts` über `payEncounterSubroutineRunCost` für die Summe aus Runende und Programmverlust, `printed-subroutine-modes.ts` für die einzelne Wahl. | `event-details/encounters.ts`, `localized-effect.ts`, 12.2. `variable-ice.test.ts`, `chronicle-sibyl-payment.test.ts` und die Moduswahl bei Iris. Zahlung neben abgelehnter und gebrochener Subroutine, tatsächliche Zielpositionen und Fortsetzung prüfen. |
+| 04a.12.6 · Nach dem Passieren, 2 | `run-movement.ts` mit `resolvePostPassPayOrEndRun` und `resolvePostPassCancellableFutureStrength`. `paidCredits` und Angebot getrennt halten. | `event-details/run-progress.ts`, 12.2. `run-movement.test.ts`, `fort-pass-post-pass.test.ts` und `variable-ice.test.ts` zur künftigen Stärke. Abbruch und Fortsetzung sowie unterbundene und eintretende Verstärkung gegenüberstellen. |
+| 04a.12.7 · Marker und Subtyp, 3 | `fully-broken-pass-counters.ts`, `strength-counter-transfer.ts`, `passed-ice-subtype-conversion.ts`. Kosten neben Zielwahl und Markermutation erhalten. | 08a und 12.2. `cavitation-chronicle.test.tsx`, `chinese-finger-puzzle-chronicle.test.ts` und `chrysalid-matrix-muzzle-to-puzzle.test.tsx`. Bei Cavitation ist der gedruckte Preis 0. Die positiven Preise im Test sind synthetisch. Die vorhandene Aufteilung in `fully-broken-pass-counters.ts` erhalten. Bei der Übertragung von Stärke Zahlung und Aktionsverzicht vergleichen. |
+| 04a.12.8 · Durchlass und Lizenz, 2 | `strength-bound-bypass.ts` und `runner-license-encounter-break.ts`. Der erste Pfad schreibt die Kosten an den Effekt, der zweite verbucht gegebenenfalls Wiederholungskosten neben der Aktionsschuld. | `effect-detail.ts`, `event-supplements.ts`, 12.2 und 12.5. Rifle mit Erfolg und Rückschlag, Camouflage mit Stealth, WorldSat License mit und ohne Wiederholung prüfen. |
+| 04a.12.9 · Tags und Run, 2 | `scored-run-start-tag-toll.ts` und `successful-run-tag-toll.ts`. `scoredRunStartTollCreditsPaid` bzw. `tagTollCreditsPaid` an die jeweilige Entscheidung binden. | `event-detail.ts`, `resolved-choices.ts`, 12.1 und 12.7. Net Matrix mit weiterer offener Forderung und `identification-please-chronicle.test.tsx` mit Tag, Verhinderung oder Zahlung. |
+| 04a.12.10 · Zugriffsersatz, 3 | `successful-run-counter-sabotage.ts` mit zwei Einzügen in alternativen Zweigen und `successful-run-hq-operation-review.ts`. Alle drei rufen die Zahlung ohne Aktionsobjekt auf. Das Ergebnis am Aufrufer übernehmen. Durch bloßes Weiterreichen der Aktion würde auch die Logik für Finanzierungsfenster angesprochen. | `chronicle-counter-sabotage.ts`, `chronicle-hq-operation-review.ts`, 08b und 12.3. Spite or Malice mit beiden bezahlten Varianten und Verschiebung. Raldo's Request mit leerer und bezahlter Auswahl. Verdeckten HQ-Inhalt schützen. |
+| 04a.12.11 · Schutz, 3 | `hidden-subroutine-prevention.ts`, `prevention-sources.ts` mit Zuschlag zur Schadensverhinderung ohne Aktionsobjekt sowie Zahlung zum Schutz einer installierten Karte. Den Zuschlag nicht nochmals zum Gesamtpreis addieren. | 07c, 12.2 und 12.7. Inside Information mit Aufdeckung und Kosten-Trash, Malicious AI mit 3 Credits Zuschlag und Grundpreis 0 oder 1 sowie Verzicht in `rip-malicious-ai.native.test.ts` und `rip-malicious-ai-chronicle.test.tsx`, Bodyguard mit Wartung. Quellen und Ziel trotz mehrerer beteiligter Karten unterscheiden. |
+
+**Gegenprobe zum Start.** Aus der Stellung für Newsgroup Taunting (544)
+mit einem Poolcredit und Run auf R&D wurden drei Varianten mit
+`applyAction` und Replay ausgeführt. Beim Pool blieb 0, bei je einem
+kontrolliert gesetzten wiederkehrenden Credit auf einer offenen bzw.
+verdeckten Karte blieb 1 und der Marker verschwand. Die letzten beiden
+öffentlichen Ereignisse der Korp meldeten denselben Preis und Saldo,
+ohne Beleg der offenen Quelle. Die beiden Marker sind synthetische
+Prüfdaten. Beim Abgleich in 04a.12.2a hatten alle 27 Definitionen mit
+wiederkehrenden Credits eine Zweckbindung, die den regulären Start
+ausschließt. Den tatsächlichen Einzug belegt inzwischen
+[`runCreditPayments`](../../engine/public-event-payload-architecture.md#bezahlte-run-kosten).
+
+**Weitere Einzüge außerhalb dieser beiden Funktionen.** 04a.13 prüft
+`payment/runner-event-payment.ts`, `spendRunnerTagRemovalCredits` in
+`state-runtime-resolvers.ts` und `spendRunnerAccessTrashCredits` in
+`card-runtime-deps-hosts.ts` jeweils mit Pool und zugelassenem
+Kartenguthaben, zusammen mit 07, 12.7 bzw. 12.3. Die Stealth-Verluste in
+`fort-run-side-families.ts` gehören zu 04b und 12.2. Installation,
+Wartung und Trace verwenden die bereits unter 04a.1, 04a.4–5 und
+04a.6–9 geprüften eigenen Zahlungsfunktionen. Der Poolpreis von Aubrey
+in `runner-end-run-pair.ts` ist von den Startgebühren getrennt.
+
+### Icebreaker verstärken
+
+- 04a.11.1 bindet die abgebuchten Beträge. 04a.11.2.1 verdichtet die
+  Anzeige mehrerer KI-Verstärkungen nur bei durchgehenden, reinen
+  Poolzahlungen oder einer durchgehend kostenlosen Folge. Marker und
+  verdeckte Beiträge bleiben bei ihrer jeweiligen Aktion.
+- 04a.11.2.2 trennt Finanzierung (Chiba) und ausstehende Wirkung nach
+  Zahlung (Aardvark). 04a.11.2.3 zieht die Gegenprobe für variable
+  Stärke aus 12.2 vor. Bei Japanese Water Torture (249) vor ICE 444
+  in den Archiven prüft `chronicle-variable-pump.test.tsx` aus beiden
+  Sichten einmal +3 und dreimal +1 mit Zahlungen und ausstehenden
+  Aktionen. Der ausgeführte Betrag ersetzt in der Meldung den Einzelwert.
+  Die effektive Stärke aus `runnerCurrentEncounterBreakerStrength` bleibt
+  auch mit zwei oder drei Strafmarkern erhalten. Bei Stärke 3 ist der
+  Bruch möglich, bei Stärke 2 gesperrt. In 12.2 die Wirkungsdauer und
+  Endstärke bei der Umstellung der Detailansicht erhalten. In 12.8 die
+  tatsächlichen Verluste beim Runende und beim nächsten Zug mit
+  `per-card-longtail.test.ts` abgleichen (zwei Aktionen, dann eine).
+
+- Bei der Reaktion auf einen Bruch enthält der bezahlte Preis auch die
+  Zusatzkosten. 04a.11.2.2b2.1 belegt einen Credit für die Runner-Hardware
+  344 am Rauschwall, der selbst keinen Aufschlag erhebt. Die öffentliche
+  Kennung `runnerHardwareAbility` bestätigt die Beteiligung. Der Rest nach
+  Abzug der ausgewählten Subroutinen und der Kosten pro Fähigkeit kann
+  mehrere Ursachen haben. In 12.2 die Einzelquellen aus der Kostenberechnung
+  bis zur Anzeige prüfen, insbesondere die Kombination mit Fort- und
+  ICE-Effekten. Die Summe allein belegt keinen Betrag je Quelle.
+
+- Bei der Gegen-Trace nach einem bezahlten Bruch (1037) in 12.2
+  `paid-break-countertrace.ts` und `chronicle-paid-break-countertrace.ts`
+  zusammen prüfen. Das Ziel muss bis zum tatsächlichen Ergebnis erkennbar
+  bleiben. Beim direkten Öffnen mit `paidBreakerReactionWindow` auch den
+  vorzeitigen Erfolgston prüfen. Der Weg über den Verzicht der Korp
+  meldet in 04a.11.2.2b2.2.2 bereits den noch offenen Versuch.
+
+### Schutz vor dem Verlust installierter Karten
+
+04a.11.2.2b3 belegt nach einem abgebrochenen Einsatz den Rez-Preis,
+den unmittelbaren Verlust, ein offenes Fenster und bei Umbrella Policy
+Zielwahl, Verzicht oder Schutz mit Verbrauch der Quelle. In 07c die
+übrigen Schutzkosten in `damage/prevention-sources.ts` einschließlich
+Rückgabe in die Hand, Tap, Überlastung, Marker und Folgefenster mit
+04a und 08 abgleichen. Auch den Wechsel des Ablageorts über Microtech
+Backup Drive in `damage/prevention-window.ts` vom Schutz und vom
+tatsächlichen Verlust trennen. Leere Auswahl und mehrere Programme prüfen.
+
+### Zahlung beim Verlassen des Spiels
+
+- Bei der freiwilligen Ablage am Zugende gehören die öffentliche Wirkung
+  `trash_source` mit Grund `end_of_turn` und die Hauptmeldung zur selben
+  Handlung. Bei erfolgreicher Zahlung bleibt der Runner in der Aktionsphase.
+  CHR-04a.10.4 prüft den Verlust bei neun und die Zahlung bei zehn Credits.
+- Die Korp kann die Ressource bei einem getaggten Runner durch
+  `trash_resource` entfernen. In derselben Aktion betrifft die Zahlung für die
+  Ablage die Korp und die Verpflichtung beim Verlassen des Spiels den Runner.
+  CHR-04a.10.5 prüft den getrennten Preis der Korp und die Abgrenzung zum
+  bereits belegten Fähigkeitsweg über `trigger_ability`. Gegenprobe
+  `chronicle-leave-play-payment.test.tsx` mit 5 → 3 bei der Korp und
+  10 → 0 oder 9 → 9 beim Runner. CHR-07c prüft die tatsächliche Kartenbewegung.
+
+### Abhängigkeiten der Trace-Zahlung
+
+- 04a.6 und 12.6 prüfen die vollständige Abrechnung mit vertauschten Kopien und identischer öffentlicher Zahlung. Bei gleicher öffentlicher Zuordnung von 2 und 0 Credits muss auch der Beleg gleich sein. Die laufende öffentliche Auswahl in Modern Open nennt dagegen die tatsächlich gewählte Teilmenge. In beiden Blind-Profilen bleiben diese Angaben bis zum Reveal privat.
+- Die Reihenfolge der Zahlungsfragen in `runnerTraceLinkPaymentSourceIds` folgt den nach interner Kennung sortierten Quellen aus `engine-runtime-internal/runtime-bootstrap-support.ts`. Die beobachtbare Reihenfolge in Modern Open kann dadurch von der internen Sortierung abhängen. Eine Umstellung auf Brettreihenfolge betrifft die Betragsangebote in `openRunnerBidPaymentChoice` und die zuerst genutzte Karte bei der KI-Auswahl in `selected-choices-for-decision.ts`. Die Zuständigkeit für Angebote und KI liegt gemäß [Projektblatt](Projektblatt.md) außerhalb der Chronikumstellung. Bei einer Änderung dort die Zwischenstände für unterschiedliche Guthaben und Kartentypen sowie die tatsächliche KI- und Replay-Zahlung mitprüfen.
+- 04a.7 prüft den Zeitpunkt der Zahlung vor ausgesetzten Erfolgsfolgen in `run/encounter-printed-effects.ts` bei Programm-Trash, Net-Schadensprävention und Hardware Wrecker. 12.6 prüft den anschließenden Trace-Verlauf.
+- Die Gegenprobe aus 04a.7 mit Return Channel und Cinderella (440) öffnet nur eine Hardware-Auswahl. In 12.6 die vorzeitige Zeile mit 0 Hardware und 0 Schaden in `effect-details.ts` ausschließen und die tatsächliche Wahl getrennt prüfen. Bei Fragmentation Storm (458) mit Rundumversicherung (398) in 12.6/12.7 die Zielwahl, die Auflösung ohne erneuten Trace-Start und die Quelle der Verhinderung prüfen. Bei Verhinderung schützt die Versicherung das Programm. Die Run-Sperre stammt vom ICE.
+- 04a.9 und 08 prüfen bei ausgesetzter Net-Schadensprävention (72) und Hardware-Auswahl (440) den tatsächlich gebuchten Zuwachs für Hacker Tracker Central. Der frühe Rückgabewert in `encounter-printed-effects.ts` belegt noch keine öffentliche Countermeldung.
+
+## Vom Detail in den sichtbaren Eintrag
+
+Heute zeigt `ChronicleEntry` Titel und Aktionsmarke, ab medium auch Beschreibung, Kategorie, Chips und ergänzende Quelle, bei full zusätzlich Kartentext. Bei zusammengefassten Einkünften ist die vorhandene Beschreibung auch in simple außerhalb des Klappbereichs sichtbar. Nur die Einzelposten liegen darin. Für 14a ist je Zeile die Darstellung **ohne Öffnen** gegen die früheren Angaben zu prüfen. Beträge über die zugängliche Münzdarstellung vergleichen. Reine Kategorie, wiederholte Seite, Satzdaten und Regeltext dürfen als Metadaten oder Karteninformation erreichbar bleiben.
+
+| Leser der Basis | Ergebnis und Ziel der Prüfung |
+|---|---|
+| `event-supplements.ts` · lines, add und dynamische payments | 04a/07a/b · hostedRemaining, recurringLoaded, rezPaid, installCost, paymentPool/Hosted/Temporary/Extra, replacedDecks, memoryAfter/Freed, returnedPrograms, sourceTrashed in Zahlungs- oder Bewegungsfolge. |
+| derselbe Leser | 06/12.3/12.4 · revealedCount, exposedPosition, stackShuffled, storedAccessCount, highlighterAccess, freeAccessTrash, selectedServer, selectedIce, pendingTrash, mergedGain/Lose, zurich, stealCost am konkreten Ziel. |
+| derselbe Leser | 08/09/11/12.1/12.2/12.8 · fortIceMoveOffered, pumpTotal/Details, breakCost/Surcharge, passedIce, fangLock, hackerTracker, purgedType, citySurveillance, Tagbestand und debtPaid bei ihrer Handlung. |
+| `localized-event.ts`, `localized-choice.ts`, `event-details/run-progress.ts` | 12.1, 12.2, 12.5, 12.6, 12.7 · temporäre Begegnung, Stealth offen/verloren, Abbruchkosten und kein Zugriff, Wartungszahlung, Gebote, Trace-Ausgang und Social Engineering. Quelle und Ziel aus Chips erhalten. |
+| `effect-detail.ts`, `localized-effect.ts`, `effect-details.ts`, `effect-outcomes.ts` | 04/08/10/11/12.1–12.3, 12.6, 12.8 · Restguthaben, dauerhafte Aktion, Skivviss, Ziel und Marker, Schaden und Ablagezahl, unverhinderbarer Anteil, Tags und aktueller Bestand, Umleitung, Begegnungssteuer und Fortsetzung, automatisches Passieren, Zugriffszahl, Hardware und Runende. |
+| `event.ts`, `effect.ts`, action-* und choice-* ohne Übersetzer | 12.9 · Abweichende Zusatzangaben wie Verlust nach erfolgreichem Run, Ablaufdauer, Countergrund, Subroutinenfortsetzung und Restschaden mit obigen Fachzeilen abgleichen. Erklärung der Kartenregel und tatsächlich eingetretenes Ergebnis trennen. |
+
+## Zuordnung der aufgelösten Effekte
+
+Der Ereignisbau vergibt lokale Nummern vor dem Sichtfilter. `chronicleEffectVisibility` unterscheidet öffentlich, eigene Seite und redigiert. Die Tabelle ordnet den gesamten Typ `ResolvedGameEffectKind` den Proben oben zu. Die Dateinamen nennen Einstiegspunkte unter `packages/engine/src`. Nicht jede Karte erzeugt eine eigene Effektzeile. Der Leser kann einen Beleg an eine bestehende Handlung binden.
+
+| Schritt | Effektarten | Beispiele für Erzeuger |
+|---|---|---|
+| 04a | `add_hosted_credits`, `take_hosted_credits`, `pay_credits_or_lose_game` | `ability-engine/hosted-credit-addition.ts`, `ability-engine/effect-families/hosted-credit-effects.ts`, `ability-engine/effect-families/credit-effects.ts` |
+| 04b | `gain_credits`, `lose_credits` | `ability-engine/effect-families/credit-effects.ts` |
+| 06a | `look_top_stack_take_matching`, `runner_stack_recall` | `ability-engine/card-implementation-runtime-lifecycle-immediate.ts`, `game/state/runner-stack-recall.ts` |
+| 07a | `corp_hq_install_sequence` | `game/install/corp-hq-install-sequence.ts` |
+| 07b | `ordered_runner_program_host` | `game/turn/runner-ordered-program-host.ts` |
+| 07c | `prevent_runner_ice_trash`, `prohibit_installed_runner_trash`, `return_installed_hardware_instead_of_trash`, `trash_card`, `trash_source_when_empty`, `trash_source` | `game/corp/damage-control-reactions.ts`, `game/install/runner-corp-trash-prohibition.ts`, `game/install/runner-hardware-trash-replacement.ts`, `ability-engine/card-implementation-runtime-activated-costs.ts`, `ability-engine/hosted-credit-checkpoint.ts`, `game/turn/tagged-runner-end-source-trash.ts` |
+| 08a | `counter_change` | `mechanics/single-virus-counter-removal.ts` |
+| 08b | `purge_counters` | Säuberung über Aktionspayload, siehe unten |
+| 09a | `draw_cards` | `ability-engine/effect-families/draw-effects.ts` |
+| 09b | `discard_cards`, `matched_hand_discard`, `corp_root_departure` | `game/corp/resource-control-draw.ts`, `ability-engine/matched-hand-discard-window.ts`, `game/install/corp-root-departure.ts` |
+| 10a | `damage`, `damage_pending` | `ability-engine/onplay-damage-continuation.ts`, `game/damage/turn-end-deferred-damage.ts` |
+| 10b | `run_unbroken_subroutine_damage`, `fort_trash_damage` | `game/run/run-unbroken-subroutine-damage.ts`, `game/run/fort-trash-damage.ts` |
+| 11 | `add_tags`, `remove_tags` | `ability-engine/effect-families/tag-effects.ts` |
+| 12 | `add_bad_publicity`, `remove_bad_publicity`, `bad_publicity` | `ability-engine/effect-families/bad-publicity-effects.ts`, `game/corp/damage-control-reactions.ts` |
+| 12.1 | `prohibit_server_run`, `required_install_run_pending`, `start_run` | `game/access/access-effect-execution.ts`, `ability-engine/card-implementation-runtime-lifecycle-immediate.ts`, `game/run/hardware-trash-restricted-run.ts` |
+| 12.2 | `rez_card`, `icebreaker_strength_change`, `ice_strength_copy`, `runner_strength_bound_bypass`, `runner_breaker_stealth_drain`, `runner_strength_bound_ice_trash`, `runner_run_ice_rez_lock`, `bypass_ice`, `prevent_ice_subroutine`, `resolve_subroutine` | `game/install/install-card.ts`, `game/events/public-icebreaker-strength-changes.ts`, `game/run/encounter-strength-copy.ts`, `game/run/strength-bound-bypass.ts`, `game/engine-runtime-internal/card-runtime-deps-hosts.ts`, `game/run/strength-bound-stealth-trash.ts`, `game/card-implementation/card-implementation-run-deps.ts`, `game/run/next-approach-bypass.ts`, `game/run/hidden-subroutine-prevention.ts`, `game/run/encounter-resolution.ts` |
+| 12.4 | `score_agenda`, `prevent_scored_agenda_bonus`, `steal_agenda` | `game/engine-runtime-internal/turn-effect-runtime-resolvers.ts`, `game/corp/scored-agenda/runner-score-bonus-interrupt.ts` |
+| 12.7 | `negotiated_exchange` | `game/choices/negotiated-exchange.ts` |
+| 12.8 | `lose_actions`, `gain_actions` | `game/turn/corp-start-overload-advance.ts`, `ability-engine/effect-families/resource-cost-link-effects.ts` |
+
+Für `purge_counters`, `steal_agenda` und `bad_publicity` gibt es Leser in `effect-detail.ts`. Die Suche nach literalen kind-Zuweisungen in der Engine belegt für diese drei keinen eigenen Erzeuger. Die Fachprobe prüft die tatsächliche Mutation bzw. Aktion (Säuberung, `access/access-resolution-actions.ts`, Publicity-Zu-/Abgang) und trennt kontrollierte Effektproben davon. `negotiated_exchange` mit Punkten bzw. Publicity gehört zusätzlich in 12.4 bzw. 12, `resolve_subroutine` mit Trace in 12.6.
+
+Zusätzliche Zeilen aus `effects.ts` außerhalb der Abbildung einzelner Effekte mitprüfen. 12.2 übernimmt AI Boon, Begegnungssteuer und automatisches Passieren. 04b übernimmt Erfolgsgewinn und Zugendauszahlung, 12.6 den Hardwareverlust nach Trace, 11 den Tagbestand, 09b den Zugendtrash, 12.5 die Reihenfolgewahl, 12.8 das Aussetzen und 10a Flatline. Auch bei entfallender Hauptmeldung müssen eigenständige Folgen sichtbar bleiben.
+
+## Drei durchgehende Proben
+
+1. **Aubrey** · `run/runner-end-run-pair.ts` erzeugt bei zwei Credits und null regulären Klicks `end_turn` mit `runnerEndRunPairReceipt=paid`. Erst `engine-runtime-internal/turn-end-runtime-resolvers.ts` kann `runnerEndRunPairTurnClosed` setzen. Der Servercursor reagiert bereits auf die Aktion, die Webberechnung in `chronicleEndedSide` unterscheidet den Beleg. Die Kontextüberschreibung im Panel beeinflusst beide Seiten live, im Replay wird neu gerechnet. Zwei Archiv-Runs müssen unter Runner-Zug 2 verschwinden. D ändert diese Grenze nicht. Einstieg `chrysalid-matrix-aubrey-run-pair.test.tsx` plus Serverkontext. **02a umgesetzt** · [Gemeinsame Zuggrenze](../engine-presentation-boundaries.md#zuggrenze-in-der-spielchronik) über `nextTurnSide` und `atTurnStart`. Native Gegenprobe mit beiden Sichten, allen drei Modi, gespeichertem und berechnetem Präfix, Replay und Einklappen.
+2. **Angel Gibson** · Die Engine veröffentlicht über `public-run-context.ts` Quelle, abgeworfene Definition, Druckpreis, HQ-Anzahl und choose/empty, danach shown/done. Bei positivem count wählt die Korp privat die Karten aus. Der Runner sieht sie anschließend privat und bestätigt. Serverfenster, Delta und Replay brauchen nur die erlaubten Quittungen. `isCompletedDiscardPriceHqReview` bindet drei benachbarte Schritte, `projection.ts` verschiebt die Aktionsmarke und `discardPriceHqChronicle` ersetzt den Titel. D erzeugt stattdessen `paid_hq_review` und bindet im Sequenzmodell. Einstieg `rip-angel-gibson-chronicle.test.tsx` und `rip-angel-gibson.native.test.ts`.
+3. **Ersatzteilkatalog** · `applyResolvedSearchToGripMoves` in der Suchauflösung, Mischen und `queueFoundGripInstall` führen von der Suche zur optionalen Installation. Auf der Basis lesen search-reveal und draws Einzelmeldungen, `isSupersededDrawInstallProgress` prüft die Fortsetzung. D führt `revealed_search_install` über Suchzustand und Installationswahl bis `chronicle-sequence-format.ts`. Die gemeinsame sichtbare Folge braucht bei zwei Credits den Suchpreis 1, beide vorgezeigten Handkarten, Mischen, kostenlose aktionsfreie Installation von Pico und Verbleib der F&E-Schnittstelle. Die folgende private Inspektion darf bei Fensterwechsel und Replay keine fremden Referenzen erzeugen. Einstieg `app/spare-parts-catalogue.test.tsx` und `tests/maintenance-window/spare-parts-catalogue/engine.test.ts`.
+
+## Herkunft des Piloten und Abgleich
+
+**D vom Erzeuger bis zur Anzeige** · Bei beiden Piloten prüft `events/build-event.ts` die einzelne legalAction.chronicleSequence über `readPublicChronicleSequence`. Im damaligen `event-projection.ts` gelangt stateHashAfter ins öffentliche Ereignis. D projiziert den Ausschnitt direkt in `buildSidePayload`, die Delta-Prüfung in `match-chronicle.ts` verwendet previousStateHash. Der Replaypfad redigiert je Seite. Das D-Panel erwartet Side, die Basis zusätzlich den Beobachter über ChronicleViewer. In D liefert `projectChronicleSequences` aus projection.ts die Angaben für sequencePresentation und sequenceOpeningCredits. `formatChronicleSequence` übersetzt den Verlauf, retainSequenceSupplement schützt Zusatzfolgen beim Ausblenden. Erst nach der Verdichtung prüft deliveredEvents nur eventId. Bei wiederholtem Ausspielen vor der Zielwahl kann dadurch das konkrete ICE entfallen. Diese Transport- und Identitätsannahmen nicht übernehmen. Für Aubrey nutzt D weiterhin die bisherige Serverfortschreibung.
+
+Keiner der drei Produktcommits ist Vorfahr der Basis. Der Vergleich ab `e874dea3a6` ergibt 26 beidseitig geänderte Dateien einschließlich Nichtproduktdateien. `git merge-file --object-id -p` mit Basisstand, gemeinsamem Vorfahren und D meldet sieben Konflikte.
+
+| Stand | Gezielte Übernahme und Grenzen |
+|---|---|
+| `8506e00d45` | Shared `chronicle-sequence.ts`, Bindung in Engine und Choices, Kartenverweise, Projektion, Lokalisierung, Tests beider Piloten. 03b übernimmt den Ablaufgedanken mit mehreren Bezügen je Ereignis und eigenen Folgen. Ein einzelnes family/data-Feld und Gruppierung nur nach originStateVersion reichen nicht. 05b/c ersetzen die bisherigen Wege erst mit Nachweis. |
+| `ce13ac0f89` | 05a · Hauptmeldung von Zusatzwirkung trennen, `replaced_step` und Übertragung der Aktionsmarke prüfen. Ergänzungen aus demselben Ereignis behalten. |
+| `c567325660` | 03a/b, 04a, 05a–c · Lücken, Teilfenster, Zusatzfolgen, Poolanteil und native Fensterproben. `chronicle-sequences.ts:62` liest zweimal den hier internen stateHashAfter. In der aktuellen Oberfläche öffentliche Identität vor Verdichtung verwenden. D löst weder C3/C4 noch den Verbleib des zweiten Fundes. |
+| Webkonflikte | `app/rip-angel-gibson-chronicle.test.tsx`, `features/chronicle/model/localized-event.ts` und `types.ts`. Aktuelle öffentliche Typen, weitere Ergebnisse und beide Sprach-/Sichtproben erhalten. |
+| Enginekonflikte | `events/build-event.ts`, `hidden-zone/search-choice-activations.ts`, `hidden-zone/search-choice-handlers.ts`, `install/runner-draw-install-state.ts`. Sichtbindungen, bestehende Suchparameter und Fortsetzungen einschließlich Speicherwahl prüfen. |
+| Parallelstand | Lion von `ecb80b0778` bis `bd0c058e82` berührt u. a. multiplayer.ts, replay-action-payload.ts, Shared index.ts und im Ereignisbau private actorReferences. Spielerzugriff, Eingabe und private Replay-Aktion bleiben getrennt von der Chronik. Keine Übernahme von Lion, Auftrags-, CI- oder Übernahmecommits. |
+
+Zur Gegenprüfung alle Module unter `apps/web/features/chronicle` ohne Tests, Aufrufer von `formatChronicleEvent`, `formatChronicleEffectItems` und `ChroniclePanel`, Discriminatoren in `events.ts` und Schreibstellen von description/chips gegen diese Karte abgleichen. Die Zuordnung führt keine Laufzeitliste ein.

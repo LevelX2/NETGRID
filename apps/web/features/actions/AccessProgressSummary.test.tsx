@@ -47,6 +47,7 @@ function renderProgress(
           withDamage
             ? {
                 eventId: 1,
+                historyRevision: 0,
                 cueId: "hit",
                 sourceLabel: "Testquelle",
                 viewerSide: "runner",

@@ -182,7 +182,12 @@ it.each(["de", "en", "fr"] as const)(
       expect(chronicleRunGroupLabelFromEvent(events[0]!)).toBeNull();
       for (const mode of ["simple", "full"] as const) {
         const html = render(events, side, locale, mode);
-        expect(html).not.toContain('class="chronicleGroup run');
+        const groups = markupAttributes(html, "button", "class")
+          .map((classes) => classes.split(/\s+/u))
+          .filter((classes) => classes.includes("chronicleGroup"));
+        expect(groups).toHaveLength(1);
+        expect(groups[0]).toContain("runner");
+        expect(groups[0]).not.toContain("run");
         expect(html.match(/<article class="chronicleEntry /g)).toHaveLength(1);
         expect(html).toContain("Panorama 2.0");
       }

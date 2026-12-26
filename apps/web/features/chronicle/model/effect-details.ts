@@ -257,23 +257,6 @@ export function runnerForgoneActionChronicleItem(
   };
 }
 
-export function shouldSuppressPaymentSupportCreditEffect(
-  event: PublicGameEvent,
-  effect: PublicResolvedGameEffect,
-): boolean {
-  const payload = event.publicPayload ?? {};
-  const actionType = stringValue(payload.actionType) ?? event.type;
-  return (
-    actionType === "activated_card_ability" &&
-    stringValue(payload.cardImplementationAbility) === "activated" &&
-    stringValue(payload.cardImplementationAbilityTiming) ===
-      "runner_cost_penalty_support" &&
-    effect.kind === "gain_credits" &&
-    effect.reason === "card_resolver" &&
-    effect.visibility === "hidden_info_barrier"
-  );
-}
-
 export function encounterTaxChronicleItem(
   event: PublicGameEvent,
   side: ChronicleViewer,

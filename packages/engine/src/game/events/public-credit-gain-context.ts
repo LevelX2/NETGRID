@@ -1,7 +1,8 @@
-import { isChoiceSourceOf } from "@netgrid/shared";
+import { readCompleteChoiceBindings } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
+  PublicChroniclePart,
   PublicCreditGainWindow,
   PublicEventPayload,
 } from "@netgrid/shared";
@@ -34,22 +35,54 @@ function windowFacts(
   };
 }
 
+function gainWindow(state: GameState, pending: PendingGain, step: 0 | 1) {
+  const choice = state.pendingChoice;
+  const origin = readCompleteChoiceBindings(
+    choice?.source,
+    "investment_firm.credit_gain",
+  );
+  if (
+    !choice ||
+    choice.side !== "corp" ||
+    choice.visibility !== "public" ||
+    !choice.choiceId ||
+    !origin ||
+    origin.stateVersion !== state.stateVersion ||
+    origin.stateVersion <= 0
+  )
+    throw Error("public_credit_gain_origin_binding_invalid");
+  const window = windowFacts(state, pending, choice.choiceId);
+  const part: PublicChroniclePart = {
+    originStateVersion: origin.stateVersion,
+    // At most one new allocation can be pending at the end of an action.
+    startId: 0,
+    step,
+    owner: choice.side,
+    ...(window.sourceDefinitionId !== undefined
+      ? { sourceDefinitionId: window.sourceDefinitionId }
+      : {}),
+    status: step === 0 ? "open" : "completed",
+    receipt:
+      step === 0
+        ? { kind: "creditGainOpened" }
+        : { kind: "creditGainResolved" },
+  };
+  return { window, part };
+}
+
 export function publicCreditGainContext(
   before: GameState,
   state: GameState,
   action: LegalAction,
-): Pick<PublicEventPayload, "creditGainReplacement"> {
+): Pick<PublicEventPayload, "creditGainReplacement" | "chronicleParts"> {
   const previous = before.pendingCorpCreditGainReplacement;
   const next = state.pendingCorpCreditGainReplacement;
+  if (!previous && !next) return {};
+  const chronicleParts: PublicChroniclePart[] = [];
   const result: NonNullable<PublicEventPayload["creditGainReplacement"]> = {};
-  if (
-    action.type === "resolve_choice" &&
-    isChoiceSourceOf(
-      before.pendingChoice?.source,
-      "investment_firm.credit_gain",
-    ) &&
-    previous
-  ) {
+  if (action.type === "resolve_choice" && previous) {
+    const { window: opened, part } = gainWindow(before, previous, 1);
+    chronicleParts.push(part);
     const redirected = action.payload?.investmentFirmRedirectedAmount;
     const hosted = action.payload?.investmentFirmCreditsAddedTotal;
     const intercepted = action.payload?.creditGainInterceptedAmount;
@@ -73,7 +106,9 @@ export function publicCreditGainContext(
     if (redirected > 0 && (!target?.rezzed || !target.faceup))
       throw Error("public_credit_gain_target_binding_invalid");
     result.resolved = {
-      ...windowFacts(state, previous, before.pendingChoice.choiceId),
+      ...(opened.sourceDefinitionId !== undefined
+        ? opened
+        : windowFacts(state, previous, opened.choiceId)),
       poolCredits: previous.requestedAmount - redirected - intercepted,
       redirectedCredits: redirected,
       hostedCredits: hosted,
@@ -86,16 +121,12 @@ export function publicCreditGainContext(
         : {}),
     };
   }
-  if (
-    next &&
-    isChoiceSourceOf(
-      state.pendingChoice?.source,
-      "investment_firm.credit_gain",
-    ) &&
-    state.pendingChoice.choiceId !== before.pendingChoice?.choiceId
-  )
-    result.opened = windowFacts(state, next, state.pendingChoice.choiceId);
-  return result.opened || result.resolved
-    ? { creditGainReplacement: result }
+  if (next && (!previous || result.resolved)) {
+    const { window, part } = gainWindow(state, next, 0);
+    result.opened = window;
+    chronicleParts.push(part);
+  }
+  return chronicleParts.length
+    ? { creditGainReplacement: result, chronicleParts }
     : {};
 }

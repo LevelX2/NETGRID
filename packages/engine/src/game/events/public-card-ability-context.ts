@@ -4,6 +4,7 @@ import {
   isCardDefinitionId,
   isRandomPurposeCode,
   type LegalAction,
+  type PublicEventPayload,
 } from "@netgrid/shared";
 import { applyPublicRunStartIceMoveContext } from "./public-run-start-ice-move-context";
 import { applyPublicRunStartIceStrengthContext } from "./public-run-start-ice-strength-context";
@@ -1019,6 +1020,17 @@ export function applyPublicCardAbilityContext(
   }
   if (typeof legalAction.payload?.gainedActions === "number")
     context.gainedActions = legalAction.payload.gainedActions;
+  if (
+    legalAction.type === "activated_card_ability" &&
+    legalAction.payload?.cardImplementationAbilityTiming === "runner_cost_penalty_support" &&
+    typeof legalAction.payload.supportActivationFee === "number" &&
+    typeof legalAction.payload.supportGainEffectId === "number"
+  ) {
+    context.paymentSupport = {
+      gainEffectId: legalAction.payload.supportGainEffectId,
+      paidCredits: legalAction.payload.supportActivationFee,
+    } satisfies PublicEventPayload["paymentSupport"];
+  }
   if (typeof legalAction.payload?.cardImplementationAbility === "string") {
     context.cardImplementationAbility =
       legalAction.payload.cardImplementationAbility;
@@ -1338,6 +1350,11 @@ export function applyPublicCardAbilityContext(
     context.runStartLossCredits = legalAction.payload.runStartLossCredits;
   if (typeof legalAction.payload?.runStartLossApplied === "number")
     context.runStartLossApplied = legalAction.payload.runStartLossApplied;
+  if (
+    typeof legalAction.payload?.runStartAdvanceGrantedCredits === "number" &&
+    typeof legalAction.payload?.runStartLossAfterAdvance === "boolean"
+  )
+    context.runStartLossAfterAdvance = legalAction.payload.runStartLossAfterAdvance;
   if (typeof legalAction.payload?.runStartLossSourceDefinitionIds === "string")
     context.runStartLossSourceDefinitionIds =
       legalAction.payload.runStartLossSourceDefinitionIds;
@@ -1489,8 +1506,6 @@ export function applyPublicCardAbilityContext(
     if (typeof legalAction.payload.futureActionDebtPending === "number")
       context.futureActionDebtPending =
         legalAction.payload.futureActionDebtPending;
-    if (typeof legalAction.payload.breakerStrengthAfter === "number")
-      context.breakerStrengthAfter = legalAction.payload.breakerStrengthAfter;
   }
   if (typeof legalAction.payload?.v1922RunnerHardwareAbility === "string") {
     context.v1922RunnerHardwareAbility =

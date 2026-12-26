@@ -1,3 +1,8 @@
+import { runStartFunding } from "./run-credit-payment";
+import { paymentSupport } from "./payment-support";
+import { breakerPauseTitle, breakerPause } from "./breaker-payment";
+import { basicResourceTrashPayment } from "./chronicle-corp-resource-trash";
+import { endTurnSourceTrash } from "./leave-play-payment";
 import { storedAccessTrashChronicle } from "./stored-access-trash";
 import { aubreyRunPairChronicle } from "./chronicle-aubrey-run-pair";
 import { runnerConnectionProgrammeChronicle } from "./runner-connection-programme";
@@ -47,7 +52,9 @@ import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
 import { actionUseFromPayload } from "./action-use";
 import { chronicleEventDetail } from "./event-detail";
+import { hostedCreditActionTitle } from "./credit-payment";
 import { chronicleEventSupplement } from "./event-supplements";
+import { corpTracePaymentChronicle } from "./corp-trace-payment";
 import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
 import { chronicleTurnNarration } from "./chronicle-narration";
 
@@ -123,11 +130,11 @@ function semanticChronicleTitleKey(actionType: string): string {
   if (actionType === "jack_out") return "event.runJackedOut";
   if (actionType.includes("end_the_run")) return "event.runEnded";
   if (actionType === "access_card") return "event.cardAccessed";
+  if (actionType === "trash_resource") return "details.corpResourceTrashed";
   if (
     [
       "trash_card",
       "trash_accessed_card",
-      "trash_resource",
       "trash_source",
       "trash_source_when_empty",
       "trash_installed_program",
@@ -194,10 +201,7 @@ export function formatSemanticChronicleEvent(
     actionType === "access_card" && payload.publicRevealKind === "reveal"
       ? cardDefinitionIdValue(payload.publicRevealDefinitionId)
       : undefined;
-  const hostedCreditsTaken = numberValue(payload.hostedCreditsTaken);
-  const hostedCreditsAdded = positiveIntegerValue(payload.hostedCreditsAdded);
-  const hostedCreditAbility =
-    actionType === "trigger_ability" || actionType === "activated_card_ability";
+
   let category =
     actionType === "play_event" && payload.runnerEventRun === true
       ? "run"
@@ -223,6 +227,9 @@ export function formatSemanticChronicleEvent(
   const mergedEffects = resolvedEffectsFromPayload(
     payload.resolvedEffects,
   ).filter((effect) => shouldMergeCardResolverEffect(event, effect));
+  const firstResult =
+    actionType === "activated_card_ability" ? mergedEffects[0] : undefined;
+  let reportedHostedEffectId: number | undefined;
   const resolverTitle =
     cardDefinitionId === undefined
       ? undefined
@@ -231,7 +238,12 @@ export function formatSemanticChronicleEvent(
             effect.sourceDefinitionId === cardDefinitionId &&
             effect.sourceTitle,
         )?.sourceTitle;
+  const paidTrash =
+    actionType === "trash_resource"
+      ? basicResourceTrashPayment(event, context)
+      : undefined;
   const cardTitle =
+    paidTrash?.card ??
     (socialEngineeringChoice ? "Social Engineering" : undefined) ??
     context.cardTitle ??
     publicCardTitle(cardDefinitionId, context.cardPresentationsById) ??
@@ -250,6 +262,8 @@ export function formatSemanticChronicleEvent(
       undefined,
     translate,
   );
+  const support = paymentSupport(event, side);
+  const pause = breakerPause(actionType, payload);
   let titleKey = semanticChronicleTitleKey(actionType);
   if (payload.requiredInstallRun === "start" && actionType === "start_run")
     titleKey = "event.requiredInstallRunStarted";
@@ -264,6 +278,7 @@ export function formatSemanticChronicleEvent(
   let titleCount = amount;
   let icon: ChronicleIcon | undefined;
   let explicitTitle: string | undefined;
+  let breakerConsequences = "";
   let description: string | undefined;
   let detailChips: string[] = [];
   const payloadAccessIndex = numberValue(payload.accessIndex);
@@ -458,22 +473,35 @@ export function formatSemanticChronicleEvent(
     );
     detailChips = [sourceTitle, cardTitle];
     category = "card";
-  } else if (hostedCreditAbility && hostedCreditsTaken !== undefined) {
+  } else if (support) {
+    const card = publicCardTitle(support.source, context.cardPresentationsById) ??
+      stringValue(payload.title);
+    if (!card) throw Error("chronicle_payment_support_source_missing");
     explicitTitle = translate(
-      payload.hostedCreditsAfter === 0
-        ? "effect.allHostedCreditsTaken"
-        : "effect.hostedCreditsTaken",
-      { subject, amount: hostedCreditsTaken, source: cardTitle },
+      support.price === 0 ? "event.freeSupport" : "event.paidSupport",
+      { subject, card, price: support.price, gain: support.gain },
     );
-    detailChips = [cardTitle, `+${hostedCreditsTaken}`];
     category = "economy";
-  } else if (hostedCreditAbility && hostedCreditsAdded !== undefined) {
-    explicitTitle = translate("effect.hostedCreditsAdded", {
-      subject,
-      amount: hostedCreditsAdded,
-      source: cardTitle,
-    });
-    detailChips = [cardTitle];
+  } else if (endTurnSourceTrash(payload)) {
+    const card = publicCardTitle(sourceDefinitionId, context.cardPresentationsById);
+    if (!card) throw Error("chronicle_end_turn_trash_source_missing");
+    explicitTitle = translate("event.endTurnSourceTrashed", { subject, card });
+    category = "card";
+  } else if (
+    firstResult?.kind === "take_hosted_credits" ||
+    firstResult?.kind === "add_hosted_credits"
+  ) {
+    const take = firstResult.kind === "take_hosted_credits";
+    const amount = numberValue(firstResult.amount);
+    if (
+      amount === undefined ||
+      !cardDefinitionId ||
+      firstResult.sourceDefinitionId !== cardDefinitionId
+    )
+      throw Error("chronicle_hosted_action_binding_missing");
+    explicitTitle = hostedCreditActionTitle(firstResult, subject, cardTitle, translate);
+    reportedHostedEffectId = firstResult.effectId;
+    detailChips = take && amount > 0 ? [cardTitle, `+${amount}`] : [cardTitle];
     category = "economy";
   } else if (
     context.accessContext &&
@@ -547,10 +575,11 @@ export function formatSemanticChronicleEvent(
     }
   } else if (
     (actionType === "trigger_ability" || actionType === "gain_credit") &&
-    abilityId === "pay_to_remove_run_lock" &&
-    payload.runnerRunLockCleared === true
+    abilityId === "pay_to_remove_run_lock"
   ) {
-    const paid = numberValue(payload.runnerRunLockCreditCost) ?? 0;
+    const paid = positiveIntegerValue(payload.runnerRunLockCreditCost);
+    if (actor !== "runner" || !paid || payload.runnerRunLockCleared !== true)
+      throw Error("chronicle_trace_run_lock_payment_missing");
     explicitTitle = translate(
       actor === side ? "trace.runLockClearedYou" : "trace.runLockClearedOther",
       { subject, amount: paid },
@@ -577,11 +606,6 @@ export function formatSemanticChronicleEvent(
       : "event.hostedCreditsReleased";
     titleCount = remaining;
   } else if (actionType === "repair_card") {
-    description = maintenancePaymentChronicle(
-      payload,
-      context.cardPresentationsById,
-      translate,
-    );
     if (cardDefinitionId === undefined || payload.redactedKind) {
       const placement = stringValue(payload.installPlacement);
       titleKey =
@@ -648,6 +672,18 @@ export function formatSemanticChronicleEvent(
         : "event.cardAdvancedBeforeServer";
     else if (stringValue(payload.serverLabel) || stringValue(payload.serverId))
       titleKey = "event.cardAdvancedAtServer";
+  } else if (pause === "funding" || (pause && actionType === "pump_breaker")) {
+    explicitTitle = breakerPauseTitle(
+      pause,
+      event,
+      subject,
+      cardTitle,
+      publicCardTitle(
+        cardDefinitionIdValue(payload.targetIceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? stringValue(payload.targetIceTitle),
+      translate,
+    );
   } else if (actionType === "pump_breaker") {
     titleKey =
       (numberValue(payload.pumpStrengthAmount) ?? 0) < 0
@@ -666,7 +702,17 @@ export function formatSemanticChronicleEvent(
         context.cardPresentationsById,
       ) ?? cardTitle;
     const indexes = payload.subroutineIndexes;
-    if (indexes !== undefined) {
+    // Payment and overload are final even when the break itself can still fail.
+    if (pause === "reaction") {
+      explicitTitle = breakerPauseTitle(
+        pause,
+        event,
+        subject,
+        boundBreakerTitle,
+        targetIceTitle,
+        translate,
+      );
+    } else if (indexes !== undefined) {
       if (
         !Array.isArray(indexes) ||
         indexes.length === 0 ||
@@ -702,66 +748,6 @@ export function formatSemanticChronicleEvent(
     } else if (targetIceTitle && rawSubroutineIndex !== undefined) {
       titleKey = "event.numberedSubroutineBroken";
     }
-    if (explicitTitle && payload.breakerCreditsPaid !== undefined) {
-      const paid = numberValue(payload.breakerCreditsPaid);
-      const ids = stringValue(payload.breakerCreditSourceDefinitionIds);
-      const amounts = stringValue(payload.breakerCreditSourceAmounts);
-      if (
-        paid === undefined ||
-        !Number.isSafeInteger(paid) ||
-        paid < 0 ||
-        typeof payload.breakerCreditSourceDefinitionIds !== "string" ||
-        typeof payload.breakerCreditSourceAmounts !== "string"
-      )
-        throw new Error("chronicle_breaker_payment_missing");
-      const sourceIds = ids ? ids.split(",").map(Number) : [];
-      const sourceAmounts = amounts ? amounts.split(",").map(Number) : [];
-      if (
-        sourceIds.length !== sourceAmounts.length ||
-        !sourceAmounts.every((n) => Number.isSafeInteger(n) && n > 0)
-      )
-        throw new Error("chronicle_breaker_payment_sources_invalid");
-      let total = sourceAmounts.reduce((sum, n) => sum + n, 0);
-      const sources = sourceIds.map((id, index) => {
-        const source = publicCardTitle(
-          cardDefinitionIdValue(id),
-          context.cardPresentationsById,
-        );
-        if (!source)
-          throw new Error("chronicle_breaker_payment_source_missing");
-        return translate("event.breakerPaymentSource", {
-          amount: sourceAmounts[index]!,
-          source,
-        });
-      });
-      for (const [field, key] of [
-        ["breakerHiddenHostedCreditsPaid", "event.breakerPaymentHidden"],
-        ["breakerPoolCreditsPaid", "event.breakerPaymentPool"],
-        ["breakerTemporaryCreditsPaid", "event.breakerPaymentTemporary"],
-        ["breakerBadPublicityCreditsPaid", "event.breakerPaymentBadPublicity"],
-      ] as const) {
-        const amount = numberValue(payload[field]);
-        if (amount === undefined || !Number.isSafeInteger(amount) || amount < 0)
-          throw new Error("chronicle_breaker_payment_amount_missing");
-        total += amount;
-        if (amount > 0) sources.push(translate(key, { amount }));
-      }
-      if (total !== paid)
-        throw new Error("chronicle_breaker_payment_total_invalid");
-      explicitTitle +=
-        " " +
-        translate(
-          paid === 0
-            ? "event.breakerPaymentFree"
-            : numberValue(payload.breakerPoolCreditsPaid) === paid
-              ? "event.breakerPaymentPoolOnly"
-              : "event.breakerPayment",
-          {
-            amount: paid,
-            sources: sources.join(", "),
-          },
-        );
-    }
     const abilityUseSurcharge = numberValue(
       payload.breakAbilityUseAdditionalCost,
     );
@@ -777,7 +763,7 @@ export function formatSemanticChronicleEvent(
       );
       if (!sources?.length || sources.some((source) => !source))
         throw Error("chronicle_break_ability_use_surcharge_sources_unbound");
-      explicitTitle +=
+      breakerConsequences +=
         " " +
         translate("details.breakAbilityUseSurcharge", {
           amount: abilityUseSurcharge,
@@ -787,13 +773,13 @@ export function formatSemanticChronicleEvent(
     if (payload.breakerTrashedAsCost === true) {
       if (!explicitTitle || !boundBreakerTitle)
         throw new Error("chronicle_breaker_trash_result_missing");
-      explicitTitle +=
+      breakerConsequences +=
         " " + translate("details.sourceTrashed", { source: boundBreakerTitle });
     }
     if (payload.breakerReturnedToGrip === true) {
       if (!explicitTitle || !boundBreakerTitle)
         throw Error("chronicle_breaker_return_to_grip_result_missing");
-      explicitTitle +=
+      breakerConsequences +=
         " " +
         translate("details.breakerReturnedToGrip", {
           source: boundBreakerTitle,
@@ -802,7 +788,7 @@ export function formatSemanticChronicleEvent(
     if (payload.breakerRemovedOnLeavingPlay === true) {
       if (!explicitTitle || !boundBreakerTitle)
         throw Error("chronicle_breaker_removed_on_leaving_play_result_missing");
-      explicitTitle +=
+      breakerConsequences +=
         " " +
         translate("details.breakerRemovedOnLeavingPlay", {
           source: boundBreakerTitle,
@@ -811,7 +797,7 @@ export function formatSemanticChronicleEvent(
     if (payload.breakerEnteredMaintenance === true) {
       if (!explicitTitle)
         throw new Error("chronicle_breaker_maintenance_result_missing");
-      explicitTitle +=
+      breakerConsequences +=
         " " +
         translate("event.breakerOverloadConsequence", {
           breaker: boundBreakerTitle,
@@ -917,6 +903,7 @@ export function formatSemanticChronicleEvent(
       "access_card",
       "steal_agenda",
       "trash_accessed_card",
+      "trash_resource",
       "score_agenda",
       "play_event",
       "play_operation",
@@ -976,11 +963,21 @@ export function formatSemanticChronicleEvent(
       category = "run";
     }
   }
+  if (runStartFunding(actionType, payload) && payload.prepaidRunPaymentPending !== true) {
+    if (!payload.serverLabel && !payload.serverId)
+      throw Error("chronicle_run_funding_target_missing");
+    const fromCard = actionType === "activated_card_ability";
+    if (fromCard && (!cardDefinitionId || !publicCardTitle(cardDefinitionId, context.cardPresentationsById)))
+      throw Error("chronicle_run_funding_source_missing");
+    explicitTitle = translate(fromCard ? "event.cardRunFunding" : "event.runFunding", {
+      subject, server, card: cardTitle,
+    });
+  }
   const title =
     explicitTitle ??
     translate(titleKey, {
       subject: titleSubject,
-      amount,
+      amount: paidTrash?.amount ?? amount,
       count: titleCount,
       card: visibility === "redacted" ? translate("card.unknown") : cardTitle,
       server,
@@ -1034,31 +1031,44 @@ export function formatSemanticChronicleEvent(
     }),
     groupLabel,
   };
+  if (actionType === "repair_card") {
+    const payment = maintenancePaymentChronicle(
+      payload,
+      context.cardPresentationsById,
+      translate,
+    );
+    if (payment) item.title += ` ${payment}`;
+  }
   const detail = chronicleEventDetail(event, side, context, subject, server);
+  const {
+    replaceCardContext,
+    includeActionTitle,
+    reportedInstallCost,
+    runStartTollOffer,
+    reportedRezPayment,
+    ...fields
+  } = detail ?? {};
+  if (
+    replaceCardContext &&
+    (!fields.cardDefinitionId || fields.cardDefinitionId !== item.cardDefinitionId)
+  ) {
+    delete item.cardDefinitionId;
+    delete item.cardTitle;
+    delete item.cardText;
+    item.cardDetailLines = [];
+  }
   const result = {
     ...item,
-    ...detail,
+    ...fields,
   };
-  if (
-    actionType === "repair_card" &&
-    payload.normalMaintenancePayment &&
-    description
-  )
-    result.title = `${result.title} ${description}`;
+  if (includeActionTitle && fields.title)
+    result.title = `${item.title} ${fields.title}`;
   if (result.visibility === "redacted") {
     delete result.cardDefinitionId;
     delete result.cardTitle;
     delete result.cardText;
     result.cardDetailLines = [];
   }
-  const tracePayment = traceLinkPaymentChronicle(
-    payload,
-    context.cardPresentationsById,
-    translate,
-  );
-  if (tracePayment) result.title = `${result.title} ${tracePayment}`;
-  const runRezSurcharge = runRezSurchargeChronicle(event, context);
-  if (runRezSurcharge) result.title = `${result.title} ${runRezSurcharge}`;
   const cyberpunk = cyberpunkBreachChronicle(event, context);
   if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
   const privateReview = hqOperationReviewChronicle(event, context);
@@ -1117,19 +1127,54 @@ export function formatSemanticChronicleEvent(
 
   const paidHqReview = discardPriceHqChronicle(event, context);
   if (paidHqReview) result.title = paidHqReview;
+  // A reaction window can replace the result, but the costs are already paid.
+  if (breakerConsequences) result.title += breakerConsequences;
+  const runRezSurcharge = runRezSurchargeChronicle(event, context, reportedRezPayment);
+  if (runRezSurcharge) result.title += " " + runRezSurcharge;
+  // A reaction may own the title while its settling action also paid for Link.
+  const tracePayment = traceLinkPaymentChronicle(
+    event,
+    context.cardPresentationsById,
+    translate,
+  );
+  if (tracePayment)
+    result.title =
+      titleKey === "event.choiceResolved" &&
+      !explicitTitle &&
+      !detail?.title &&
+      !countertrace.title
+        ? tracePayment.text
+        : `${result.title} ${tracePayment.text}`;
+  const corpPayment = corpTracePaymentChronicle(
+    event,
+    context.cardPresentationsById,
+    translate,
+  );
+  if (corpPayment)
+    result.title = payload.traceStep === "corp_bid"
+      ? corpPayment
+      : `${result.title} ${corpPayment}`;
   const supplemented = chronicleEventSupplement(
     event,
     result,
     context,
-    mergedEffects,
+    reportedHostedEffectId === undefined
+      ? mergedEffects
+      : mergedEffects.filter(
+          (effect) => effect.effectId !== reportedHostedEffectId,
+        ),
     {
       viewerSide: side,
       actorSubject: subject,
-      rezPaymentPresentedInTitle: runRezSurcharge !== undefined,
+      reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
+      rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
+      ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
+      ...(runStartTollOffer ? { runStartTollOffer } : {}),
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&
-            (typeof payload.runTagReceiptRemovalAccepted === "boolean" ||
+            (payload.traceStep === "program_trash" ||
+              typeof payload.runTagReceiptRemovalAccepted === "boolean" ||
               (mergedEffects.length > 0 &&
                 mergedEffects.every((e) => e.kind === "draw_cards"))))) &&
         !explicitTitle &&
@@ -1172,7 +1217,11 @@ export function formatSemanticChronicleEvent(
   const serviceDetails = archiveServiceChronicle(event, context);
   if (serviceDetails.length)
     supplemented.title += " " + serviceDetails.join(" ");
-  if (payload.mandatoryRunOnlyAction === true && actionType === "start_run") {
+  if (
+    payload.mandatoryRunOnlyAction === true &&
+    actionType === "start_run" &&
+    !runStartFunding(actionType, payload)
+  ) {
     const id = cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
     const source = publicCardTitle(id, context.cardPresentationsById);
     if (source)

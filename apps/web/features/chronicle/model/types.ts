@@ -37,6 +37,8 @@ export type ChronicleContext = {
   turnNumber?: number | null;
   turnSide?: Side | null;
   omitTurnActorPrefix?: boolean;
+  /** This opening has a matching paid start inside the visible, contiguous window. */
+  runFundingSettled?: boolean;
   runServerLabel?: string | null;
   actionUse?: ChronicleActionUse | null;
   accessContext?: ChronicleAccessContext | null;

@@ -5,6 +5,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import { publicCardReferences } from "../view/public-card-references";
+import { publicInstallationOf } from "../state/public-installation";
 
 // These are the receipts that bind cards, including their nested sources.
 // Resolve them once, while both ends of this transition are available.
@@ -50,7 +51,28 @@ export function bindPublicEventCards(
     bindings.set(id, name);
     return name;
   }
+  if (payload.traceLinkCreditPayments) {
+    for (const payment of payload.traceLinkCreditPayments) {
+      const source = before.cardInstances[payment.sourceCardInstanceId];
+      if (
+        !source?.faceup ||
+        source.controller !== "runner" ||
+        source.definitionId !== payment.sourceDefinitionId ||
+        !Object.hasOwn(after.cardInstances, payment.sourceCardInstanceId)
+      )
+        throw Error("public_trace_link_payment_source_invalid");
+      // The success effect may already have moved the payer to the heap.
+      // Keep the identity held when the link payment was made.
+      bindings.set(source.instanceId, publicInstallationOf(before, source.instanceId));
+    }
+  }
   Object.assign(payload, eventCardFields(payload, reference));
+  // Native selection order is sorted by private instance key. Canonicalize
+  // only the public receipt. Owner projection preserves that same order.
+  payload.traceLinkCreditPayments?.sort((a, b) => {
+    if (a.sourceCardInstanceId === b.sourceCardInstanceId) return 0;
+    return a.sourceCardInstanceId < b.sourceCardInstanceId ? -1 : 1;
+  });
   const owners: Partial<Record<Side, Record<string, string>>> = {};
   for (const [id, ref] of bindings) {
     const owner = after.cardInstances[id]!.owner;
@@ -114,6 +136,8 @@ export function eventCardFields(
         ? { counterMutation: counterMutation(entry.counterMutation) }
         : {}),
     }));
+  if (p.traceLinkCreditPayments)
+    fields.traceLinkCreditPayments = p.traceLinkCreditPayments.map(sources);
   if (p.iceMeasurementChanges)
     fields.iceMeasurementChanges = p.iceMeasurementChanges.map(sources);
   if (p.counterMutations)
