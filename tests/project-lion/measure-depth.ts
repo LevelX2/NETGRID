@@ -239,20 +239,12 @@ for (const twice of [false, true]) {
   );
   const inflated = structuredClone(state);
   inflated.pendingRunEndCreditRewards!.remaining[0]!.amount = 5;
-  const extra = answer(answer(inflated, "redirect_1"), "redirect_0");
-  console.log(
-    "P raised",
-    validateGameState(inflated).errors,
-    extra.corp.credits - cash,
-  );
+  assert.ok(validateGameState(inflated).errors.includes("run_end_credit_progress_invalid"));
+  assert.throws(() => answer(inflated, "redirect_1"), /run_end_credit_progress_invalid/);
   const truncated = structuredClone(state);
   truncated.pendingRunEndCreditRewards!.remaining = [];
-  const early = answer(truncated, "redirect_1");
-  console.log(
-    "P truncated",
-    early.corp.credits - cash,
-    early.pendingChoice?.source,
-  );
+  assert.ok(validateGameState(truncated).errors.includes("run_end_credit_progress_invalid"));
+  assert.throws(() => answer(truncated, "redirect_1"), /run_end_credit_progress_invalid/);
   p.step("redirect_1");
   p.step("redirect_0");
   p.step("draw");

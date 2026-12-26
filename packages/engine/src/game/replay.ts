@@ -104,7 +104,9 @@ export function buildReplayEvents(
 ): ReplayResult {
   let current = structuredClone({
     ...initialState,
-    eventLog: initialState.eventLog.slice(0, 1),
+    // A replay can start at a suspended action. Keep its actual journal
+    // anchor, including private progress, without copying the entire history.
+    eventLog: initialState.eventLog.slice(-1),
   });
   const errors: string[] = [];
   const onEventChecked = options?.onEventChecked;

@@ -1,3 +1,4 @@
+import { runEndCreditBindingError } from "../economy/run-end-credit-rewards";
 import { departureBindingError } from "../install/runner-sale";
 import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -380,13 +381,15 @@ export function validateTurnState(errors: string[], state: GameState): void {
     errors.push(
       "pendingRunnerHackCounterDecay must count strictly positive completed-run obligations.",
     );
+  const creditError = runEndCreditBindingError(state);
+  if (creditError) errors.push(creditError);
   const runRewards = state.pendingRunEndCreditRewards;
   if (
     runRewards &&
     (!Array.isArray(runRewards.remaining) ||
       runRewards.remaining.some(
         (r) =>
-          state.cardInstances[r.sourceCardId]?.definitionId !==
+          !r || state.cardInstances[r.sourceCardId]?.definitionId !==
             r.sourceDefinitionId ||
           !Number.isSafeInteger(r.amount) ||
           r.amount <= 0 ||

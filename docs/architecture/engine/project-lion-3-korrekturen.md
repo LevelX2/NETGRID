@@ -1,6 +1,6 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Bis LION-26 abgenommen**
+**Planfassung 1 · Bis LION-27 abgenommen**
 
 ## Auftrag und Reihenfolge
 
@@ -18,7 +18,7 @@ Stapeltiefe, keine neue KI-Strategie, keine Datenmigration oder neue Karte.
 | [LION-24](#lion-24) | Reihenfolge, Erlös und Schadensbelege bei Abgängen | Verkauf aus 23 als Kontrollfall | Mittel | Abgenommen |
 | [LION-25](#lion-25) | Ladewege und tatsächlichen Fortschritt der Abgangsfolge absichern | Reihenfolge aus 24 | Mittel, abhängig vom verfügbaren Nachweis | Abgenommen |
 | [LION-26](#lion-26) | Falsche Zug- und Phasenrückkehr verhindern | Prüfmethode aus 25, fachlich unabhängig von 24 | Klein bis mittel | Abgenommen |
-| [LION-27](#lion-27) | Erträge am Run-Ende an Quelle und Betrag binden | Prüfmethode aus 25, fachlich unabhängig von 26 | Mittel | Geplant |
+| [LION-27](#lion-27) | Erträge am Run-Ende an Quelle und Betrag binden | Prüfmethode aus 25, fachlich unabhängig von 26 | Mittel | Abgenommen |
 | [LION-28](#lion-28) | Unabhängige Gesamtabnahme aller Befunde | 23 bis 27 | Klein bei vollständigen Einzelnachweisen | Geplant |
 
 Die Reihenfolge priorisiert regulär erreichbare Fehler. Danach folgt
@@ -309,6 +309,28 @@ Nach unabhängiger Review zwei direkte tödliche Agenda-PDCA-Fälle ergänzt
 und zusammen mit Teil- und Vollersatz geprüft. Auch nach Ripcord-Pass
 endet die Partie ohne offene Rückkehr. Einsatz, zweite Apotheke und
 bezahlte Dreierziehung bleiben intakt. Nachprüfung ohne offenen Befund.
+
+### Abnahme LION-27
+
+Der Run-Abschluss erteilt den Auftrag je berechtigter Quelle im
+angegriffenen Fort. An der offenen Verteilung bleibt die Run-ID erhalten.
+Die private Referenz belegt diese Verteilung und die noch ausstehenden
+Erträge. Eine falsche Quelle, 5 statt 2, ein fremder Run oder eine
+gelöschte Restliste scheitern in v12 bei Import und erster Antwort.
+Beide Reihenfolgen enden mit drei zusätzlichen Poolcredits und zwei
+auf 541. Die Apotheke kehrt einmal in v14 zurück. Öffnung und Abschluss
+verweisen auf verschiedene Verteilungen.
+
+Die unabhängige Review fand eine mögliche Kollision der aktuellen mit
+der nachfolgenden Wahlkennung. ID und Version gehören nun zur Bindung.
+Die Messung zeigte außerdem einen Replay-Fehler ab einer Unterbrechung.
+Das Replay behält dafür den letzten Journaleintrag des Eingangszustands.
+D1, D2 und P prüfen auch diesen Einstieg.
+
+Neun ausgewählte Root-Fälle einschließlich Wartung mit Trace und SQLite,
+vier Replay-Proben, zehn typgeprüfte Dateien sowie die Messreihen bestanden.
+Die drei LION-27-Fälle wurden mit der zusätzlichen ID-Mutation erneut
+geprüft. Nachprüfung ohne offenen Befund.
 
 ## Startprompt für einen neuen Chat
 

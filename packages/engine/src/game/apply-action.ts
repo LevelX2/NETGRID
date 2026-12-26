@@ -70,7 +70,11 @@ import { checkWinConditions } from "./win-conditions";
 import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
 import { trashEmptyRunnerCreditSources } from "./payment/runner-hosted-credit-lifecycle";
 import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
-import { resolveRunEndCreditRewards } from "./economy/run-end-credit-rewards";
+import {
+  resolveRunEndCreditRewards,
+  runEndCreditProgress,
+  runEndCreditBindingError,
+} from "./economy/run-end-credit-rewards";
 import { resumeNormalMaintenanceRewards } from "./turn/normal-maintenance-rewards";
 import { resumeFirstDamageRewards } from "./damage/first-damage-rewards";
 import { resumeNormalAdvanceRewards } from "./turn/normal-advance-rewards";
@@ -479,6 +483,8 @@ function applyLegalAction(
 
   const departureError = departureBindingError(state);
   if (departureError) return fail(state, "ERR_INVALID_TARGET", departureError);
+  const creditError = runEndCreditBindingError(state);
+  if (creditError) return fail(state, "ERR_INVALID_TARGET", creditError);
   playerAction = confirmedPlayerAction(playerAction);
   const previous = withPublicInstallations(state);
   const next = cloneGameStateForAction(previous);
@@ -520,6 +526,8 @@ function applyLegalAction(
   );
   const progress = departureProgress(next);
   if (progress !== undefined) event.departureProgress = progress;
+  const runCredits = runEndCreditProgress(next);
+  if (runCredits !== undefined) event.runEndCreditProgress = runCredits;
   next.eventLog.push(event);
   if (
     options.reinforcedWindowHold !== undefined &&

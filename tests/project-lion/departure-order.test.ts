@@ -141,6 +141,9 @@ it.each([1, 2])("LION-25 binds the complete packet cursor for D%i", (n) => {
   const runnerDraw = (state: typeof s) => applyChoice(state, "runner", "draw");
   const intact = runnerDraw(pause);
   expect(intact.winner).toBeNull();
+  const resumed = replayEvents(pause, intact.eventLog.slice(-1));
+  expect(resumed.ok).toBe(true);
+  expect(resumed.actualFinalStateHash).toBe(hashState(intact));
   expect(hashState(intact)).toBe(
     hashState(runnerDraw(JSON.parse(JSON.stringify(pause)))),
   );
