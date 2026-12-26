@@ -30,7 +30,8 @@ import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import { corpRestrictedRezDefenseSignals } from "../corp/defense/corp-restricted-rez-defense";
 import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
-import { corpRestrictedRezPreparationCandidates } from "./corp-restricted-credit-reserve";
+import { withDecisionDerivedCache } from "../decision-derived-cache";
+import { corpRestrictedRezPreparationCandidates, storedCorpRestrictedRezCredits } from "./corp-restricted-credit-reserve";
 import { corpFundedCentralProtectionReserve } from "../corp/defense/corp-server-protection-reserve";
 
 const CONTRACT = 117;
@@ -641,6 +642,37 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
         (action) => action.actionId === followup.actionId,
       )?.source,
     ).not.toBe(source.instanceId);
+  });
+
+  it("counts the largest current single source without carrying a quote into a projection", () => {
+    const state = preparedOriginalTerminalReserve(1, 2, 98);
+    state.cardInstances[contractId(state)]!.advancementCounters = 2;
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const server = input.playerView.servers.find((s) => s.id === "r1")!;
+    const extra = structuredClone(contractCard(input));
+    extra.instanceId = "other";
+    extra.advancementCounters = 1;
+    // Synthetic projection with the smaller source first.
+    Object.assign(extra.restrictedCreditBankQuote!, {
+      serverId: "r2", sourceCardInstanceId: "other", advancementCounters: 1,
+    });
+    input.playerView.servers.unshift({ ...server, id: "r2", root: [extra], ice: [] });
+    withDecisionDerivedCache(() => {
+      expect(storedCorpRestrictedRezCredits(input)).toBe(6);
+      for (const change of [
+        { expiresAtStateVersion: input.playerView.stateVersion - 1 },
+        { serverId: "rd" }, { sourceCardInstanceId: "other" },
+        { advancementCounters: 1 }, { generalCreditsAvailable: 2 },
+      ]) {
+        const projected = structuredClone(input);
+        Object.assign(contractCard(projected).restrictedCreditBankQuote!, change);
+        expect(storedCorpRestrictedRezCredits(projected)).toBe(3);
+      }
+      const later = structuredClone(input);
+      later.playerView.stateVersion++;
+      expect(storedCorpRestrictedRezCredits(later)).toBe(0);
+      expect(storedCorpRestrictedRezCredits(input)).toBe(6);
+    });
   });
 
   it("keeps restricted-bank capacity private, current, source-bound and allowlisted", () => {

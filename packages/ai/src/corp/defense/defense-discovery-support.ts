@@ -21,7 +21,7 @@ import { type CorpCentralDefenseAllocation } from "./corp-central-defense-alloca
 import { type CorpCentralDefenseDirectInstallRouteState } from "../../runtime/corp-economy/corp-defensive-draw";
 import {
   corpRestrictedRezPreparationCandidates,
-  currentCorpRestrictedCreditBanks,
+  storedCorpRestrictedRezCredits,
 } from "../../runtime/corp-restricted-credit-reserve";
 import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
 import { technicalIdCompare } from "../../runtime/runtime-identifiers";
@@ -199,16 +199,7 @@ function corpTerminalServerRezReserveSignals(
       hasActiveCentralStop(input, serverId))
   )
     return [];
-  const storedRestrictedCredits = Math.max(
-    0,
-    ...currentCorpRestrictedCreditBanks(input)
-      .filter(
-        (bank) =>
-          bank.advancementCounters > 0 &&
-          bank.generalCreditsAvailable === input.playerView.own.credits,
-      )
-      .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
-  );
+  const storedRestrictedCredits = storedCorpRestrictedRezCredits(input);
   const reserveCandidate = server.ice
     .flatMap((ice) => {
       const quote = ice.effectiveRezCostQuote;

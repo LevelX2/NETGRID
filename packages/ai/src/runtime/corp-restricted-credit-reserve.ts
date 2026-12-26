@@ -1,4 +1,5 @@
 import { basicCorpPoolGain, corpBasicCreditOffers } from "./corp-basic-credit-facts";
+import { decisionDerivedValue } from "../decision-derived-cache";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   AiDecisionInput,
@@ -24,23 +25,39 @@ export type CorpRestrictedRezPreparation = {
   >[number];
 };
 
-export function currentCorpRestrictedCreditBanks(
+function currentCorpRestrictedCreditBanks(
   input: AiDecisionInput,
-): CorpRestrictedCreditBankQuote[] {
-  if (input.side !== "corp") return [];
-  return input.playerView.servers.flatMap((server) =>
-    visibleInstalledRoot(server).flatMap((card) => {
-      const quote = card.restrictedCreditBankQuote;
-      return card.known &&
-        card.rezzed === true &&
-        quote &&
-        quote.sourceCardInstanceId === card.instanceId &&
-        quote.serverId === server.id &&
-        quote.expiresAtStateVersion === input.playerView.stateVersion &&
-        quote.advancementCounters === card.advancementCounters
-        ? [quote]
-        : [];
-    }),
+): readonly CorpRestrictedCreditBankQuote[] {
+  return decisionDerivedValue(input, currentCorpRestrictedCreditBanks, () => {
+    if (input.side !== "corp") return [];
+    return input.playerView.servers.flatMap((server) =>
+      visibleInstalledRoot(server).flatMap((card) => {
+        const quote = card.restrictedCreditBankQuote;
+        return card.known &&
+          card.rezzed === true &&
+          quote &&
+          quote.sourceCardInstanceId === card.instanceId &&
+          quote.serverId === server.id &&
+          quote.expiresAtStateVersion === input.playerView.stateVersion &&
+          quote.advancementCounters === card.advancementCounters &&
+          quote.generalCreditsAvailable === input.playerView.own.credits
+          ? [quote]
+          : [];
+      }),
+    );
+  });
+}
+
+// Conditional capacity for one rez from one source, never liquid credits.
+// The source must still be installed and active at the paid window.
+export function storedCorpRestrictedRezCredits(input: AiDecisionInput): number {
+  return decisionDerivedValue(input, storedCorpRestrictedRezCredits, () =>
+    Math.max(
+      0,
+      ...currentCorpRestrictedCreditBanks(input)
+        .filter((bank) => bank.advancementCounters > 0)
+        .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
+    ),
   );
 }
 
@@ -92,11 +109,7 @@ export function corpRestrictedRezPreparationCandidates(
     input,
   ).flatMap((bank) => {
     // One prepared payout for this one consumer. Do not keep stockpiling counters.
-    if (
-      bank.advancementCounters !== 0 ||
-      bank.generalCreditsAvailable !== input.playerView.own.credits
-    )
-      return [];
+    if (bank.advancementCounters !== 0) return [];
     return candidates.flatMap((candidate) => {
       const action = input.legalActions.find(
         (action) => action.actionId === candidate.actionId,

@@ -1,4 +1,4 @@
-import { currentCorpRestrictedCreditBanks } from "../runtime/corp-restricted-credit-reserve";
+import { storedCorpRestrictedRezCredits } from "../runtime/corp-restricted-credit-reserve";
 import type { CorpGenericDefenseSignal } from "./corp-defense-contracts";
 import type { PlanSchedulerContext } from "./plan-scheduler";
 
@@ -220,17 +220,6 @@ export function genericDefenseFundingRequirementIsCurrent(
     quote.complete === true &&
     quote.mandatoryAdditionalCosts.agendaPoints === 0 &&
     quote.finalCredits === reserve.requiredCredits &&
-    (reserve.storedRestrictedCredits ?? 0) ===
-      Math.max(
-        0,
-        ...currentCorpRestrictedCreditBanks(context.input)
-          .filter(
-            (bank) =>
-              bank.advancementCounters > 0 &&
-              bank.generalCreditsAvailable ===
-                context.input.playerView.own.credits,
-          )
-          .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
-      )
+    (reserve.storedRestrictedCredits ?? 0) === storedCorpRestrictedRezCredits(context.input)
   );
 }
