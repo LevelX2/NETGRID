@@ -8,7 +8,9 @@ Bei **Project Lion** oder **Projekt Lion** zuerst den
 [Arbeitsstand im Projektplan](../architecture/engine/project-lion.md#arbeitsstand)
 lesen. Die [Gesamtabnahme](../architecture/engine/project-lion.md#lion-11--gesamtprojekt-abnehmen)
 führt zu den gültigen Verträgen für Mensch und KI, zum internen Stapel und
-zu den geprüften Abläufen. Arbeitszweig, Übernahme und Nachweise im Plan pflegen.
+zu den geprüften Abläufen. Für den Stand vor der Übernahme auch die
+[fünf Korrekturen aus der Nachprüfung](../architecture/engine/project-lion.md#nachprüfung-vor-der-übernahme)
+beachten. Arbeitszweig, Übernahme und Nachweise im Plan pflegen.
 
 ## Deckleistung
 
