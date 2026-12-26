@@ -4646,7 +4646,7 @@
       "postMeatDamageDiscard": "The Runner trashed {source}. The Corp discarded {count, plural, one {one card} other {# cards}} at random from HQ.",
       "schlaghundPending": "Enough tags. Meat damage is still being resolved.",
       "schlaghundDamageOnly": "Enough tags. {amount} meat damage.",
-      "schlaghundDamage": "Enough tags: {amount} meat damage; Schlaghund is trashed.",
+      "schlaghundDamage": "The Runner suffers {amount} meat damage. Schlaghund is trashed.",
       "schlaghundNoDamage": "Not enough tags; no damage.",
       "dieProbe": "{subject}: activated {source} and rolled {roll}.",
       "gypsyReady": "{subject}: {source} is ready – reveal R&D one card at a time instead of normal access.",
