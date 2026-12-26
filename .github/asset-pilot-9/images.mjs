@@ -13,13 +13,18 @@ const origin=process.env.ORIGIN;
 const loginName="testadmin";
 const password=readFileSync("/root/pilot-password","utf8").trim();
 assert.deepEqual(readFileSync("/proc/net/dev","utf8").trim().split("\n").slice(2).map(x=>x.split(":")[0].trim()),["lo"]);
-let ready=false;
-for(let i=0;i<180;i++){
+let ready=false, seen;
+const healthLimit=Date.now()+95000;
+for(let i=0;Date.now()<healthLimit;i++){
  try {
    const r=await fetch(api+"/health");
    const h=await r.json();
-   if(h.ok && h.storage?.ok && String(h.build?.buildNumber)===build && !h.updateHeld && (await fetch(web)).ok){ready=true;break;}
- }catch(e){if(e.cause?.code!=="ECONNREFUSED")throw e;}
+   const page=await fetch(web,{signal:AbortSignal.timeout(6000)});
+   const observation=JSON.stringify({health:r.status,storage:h.storage?.ok,build:h.build?.buildNumber,hold:h.updateHeld,web:page.status});
+   await page.body?.cancel();
+   if(seen!==observation)console.log("READINESS",seen=observation);
+   if(h.ok && h.storage?.ok && String(h.build?.buildNumber)===build && !h.updateHeld && page.ok){ready=true;break;}
+ }catch(e){if(e.cause?.code!=="ECONNREFUSED")throw e;if(seen!==e.cause.port)console.log("WAITING",seen=e.cause.port);}
  await delay(500);
 }
 assert(ready,phase);

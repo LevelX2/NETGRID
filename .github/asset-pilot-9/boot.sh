@@ -4,7 +4,12 @@ echo PILOT_SYSTEMD
 if ! test -d /run/systemd/system || ! test "$(cat /etc/hostname)" = pilot; then echo PILOT_WRONG_GUEST; exit 1; fi
 echo PILOT_CONTEXT
 trap 'rc=$?; echo PILOT_EXIT "$rc" at "$LINENO"; sync; systemctl --no-block poweroff' EXIT
-trap 'echo PILOT_FAIL "$LINENO" "$BASH_SOURCE" "$SECONDS"' ERR
+function report_failure {
+  echo PILOT_FAIL "$1" "$2" "$SECONDS"
+  systemctl show netgrid-{server,web,updater,package-server,package-web}.service -p Id -p ActiveState -p Result -p ExecMainStatus
+  journalctl --no-pager -u "netgrid*" -o cat | python3 -c "import re,sys; print(sorted(set(re.findall(r'\b(?:[a-z][a-z0-9]+(?:_[a-z0-9]+){1,7}|E[A-Z]{3,20}|[A-Za-z]+Error)\b',sys.stdin.read()))))"
+}
+trap 'report_failure "$LINENO" "$BASH_SOURCE"' ERR
 cd /pilot
 . /etc/os-release
 echo PILOT_OS "$PRETTY_NAME" "$(uname -r)" "$(cat /proc/sys/kernel/random/boot_id)"
