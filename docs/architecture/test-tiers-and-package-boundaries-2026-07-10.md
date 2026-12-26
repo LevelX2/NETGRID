@@ -188,12 +188,40 @@ Bei 3.290 bzw. 2.462 [Vorschauen](../../packages/engine/src/game/view/corp-actio
 wiederholte sich keine Kombination aus Zustandsobjekt, Aktions-ID und
 Fortsetzungsoption. Erneutes Lesen der bereits bekannten Karten im
 Ausgangszustand kostete jeweils nur 0,7 Prozent der Risikozeit.
-Für einen Optimierungsversuch zuerst die [legalen Aktionen](../../packages/engine/src/game/legal-actions.ts)
-der Zwischenzustände untersuchen. Rund 90 Prozent der Zeit für
-`legalActionsFor` in den Spielersichten entfielen auf Aufrufe außerhalb der
-rekursiven Zugabschlüsse. Die Angebote bestimmen auch Rez-Kosten,
-Zugabschlüsse und Agenda-Folgeaktionen. Beim Vergleich alle Projektionen
-einschließlich unvollständiger Ergebnisse und ihrer Gründe prüfen.
+Rund 90 Prozent der Zeit für `legalActionsFor` in den Spielersichten
+entfielen auf Aufrufe außerhalb der rekursiven Zugabschlüsse. Die Angebote
+bestimmen auch Rez-Kosten, Zugabschlüsse und Agenda-Folgeaktionen.
+
+**Lokaler Vergleich der Korp-Vorschauen**
+
+Für den Vergleich mit `16871dbd7f` liefen beide Referenzpartien je Fassung
+nacheinander mit einem Vitest-Worker unter Windows und Node 24.22.3.
+Die Messung umfasst die Simulation mit Replay und Prüfsummen, ohne Importe.
+Die Zeiten innerhalb der Risikoermittlung zeigen Teilmessungen. Die
+[Engine-Dokumentation](engine/README.md#aufwand-je-aktion) beschreibt die
+gemeinsame ICE-Vorschau, die Aktionskopien und das Hashverfahren.
+
+| Gemessene Zeit für beide Partien       | Vorher   | Nachher  |
+| -------------------------------------- | -------: | -------: |
+| Simulationen insgesamt                  | 114,94 s | 106,42 s |
+| Korp-Risikoberechnung                   |  45,64 s |  38,46 s |
+| Legale Aktionen in den Spielersichten   |  11,84 s |   9,22 s |
+| Sichtbare Server in den Spielersichten  |   6,90 s |   6,67 s |
+| Kopieren der Aktionszustände            |   3,73 s |   1,40 s |
+| Berechnen der Zustandshashes            |   4,18 s |   3,35 s |
+
+Die CPU-Zeit des ausführenden Threads sank von 112,31 auf 103,94 Sekunden.
+Je Fassung liegt eine serielle Messung vor. Besonders bei den sichtbaren
+Servern ist der Zeitunterschied klein. Die Werte hängen von der Rechnerlast
+ab und erlauben keine direkte Hochrechnung auf eine CI-Gruppe.
+
+Bei Änderungen erneut die vollständigen serialisierten KI-Eingaben und
+Entscheidungen sowie Rückgaben der Risikoermittlung vergleichen. Im Vergleich
+waren alle 580 je Kategorie identisch, einschließlich unvollständiger
+Vorschauen und ihrer Gründe. Die 5.752 Vorschauen umfassten 2.069 erste
+Aktionen, 2.713 Zugabschlüsse und 970 Folgeaktionen. Auch die Prüfsummen
+der 6.955 erfassten `applyAction`-Ergebnisse (Zustandshash und Ereignis
+bei Erfolg oder Fehler bei Ablehnung) und beide Replays stimmten überein.
 
 **Gemeinsame Szenarien in den KI-Gruppen 2 und 5**
 

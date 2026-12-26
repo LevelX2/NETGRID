@@ -28,6 +28,29 @@ describe("apply action state clone", () => {
     expect(JSON.stringify(state)).toBe(before);
   });
 
+  it("preserves shared references within each branch and isolates it from siblings", () => {
+    const state = createGame({
+      seed: "action-branch-copy",
+      setupMode: "completed",
+    });
+    const [a, b] = state.corp.hq;
+    const counters = { bug: 3 };
+    state.cardInstances[a!]!.counters = counters;
+    state.cardInstances[b!]!.counters = counters;
+    const first = cloneGameStateForAction(state);
+    const second = cloneGameStateForAction(state);
+    expect(first).toStrictEqual(structuredClone(state));
+    expect(first.cardInstances[a!]!.counters).toBe(
+      first.cardInstances[b!]!.counters,
+    );
+    first.cardInstances[a!]!.counters!.bug = 7;
+    first.corp.servers[0]!.ice.push(a!);
+    expect(first.cardInstances[b!]!.counters!.bug).toBe(7);
+    expect(counters.bug).toBe(3);
+    expect(second).toStrictEqual(state);
+    expect(state.corp.servers[0]!.ice).not.toContain(a!);
+  });
+
   it("keeps EventLog as a new array with existing event object references", () => {
     const state = createGame({
       seed: "arch-62-apply-action-state-eventlog",
