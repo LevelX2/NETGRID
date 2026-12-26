@@ -2097,7 +2097,11 @@ Suchfeldbedienung im Firefox.
 schwebendes Aktionsfenster und mobile Leiste. Die Taste zeigt aktuelle Stufe,
 Stufenmarkierung und erklärenden NETGRID-Tooltip; Tastatur und Zeiger verwenden
 dieselbe Folge. Eine ausstehende Bestätigung sperrt weiteres Umschalten und
-Spielaktionen. Der Run-Autopass liest denselben Kontext und bleibt in
+Spielaktionen. Die Spielverbindung wartet beim ersten Beitritt auf die
+geladenen Einstellungen. Beim Speichern im Profil bleibt sie offen und
+übermittelt die gespeicherte Stufe mit `set_window_hold` über denselben
+WebSocket. Erst `window_hold_updated` bestätigt den Wechsel für die Partie.
+Der Run-Autopass liest denselben Kontext und bleibt in
 `reinforced` gesperrt. Die automatisierte Ausführung prüft dieselbe Einstellung.
 Der [Engine-Vertrag](../engine/hidden-information-architecture.md#persönlicher-fensterhalt)
 führt die geschützten Fenster und privaten Datenwege; die

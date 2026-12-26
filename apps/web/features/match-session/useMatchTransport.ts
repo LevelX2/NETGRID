@@ -24,6 +24,7 @@ import type {
 
 type MatchTransportOptions = {
   windowHoldMode: import("@netgrid/shared").WindowHoldMode;
+  gameplaySettingsInitialized: boolean;
   gameplaySettingsLoaded: boolean;
   session: SessionInfo | null;
   sessionState: MatchSessionState;
@@ -38,6 +39,7 @@ type MatchTransportOptions = {
 
 export function useMatchTransport({
   windowHoldMode,
+  gameplaySettingsInitialized,
   gameplaySettingsLoaded,
   session,
   sessionState,
@@ -84,7 +86,7 @@ export function useMatchTransport({
     setActionPending(false);
     setPendingOrder(null);
     setConfirmedHold(null);
-    if (!session || !gameplaySettingsLoaded) return;
+    if (!session || !gameplaySettingsInitialized) return;
     const source = sessionState.captureSession();
     if (source.session !== session) return;
     const connection = openMatchConnection({
@@ -184,7 +186,7 @@ export function useMatchTransport({
     setNotice,
     playerClockUpdates,
     chat,
-    gameplaySettingsLoaded,
+    gameplaySettingsInitialized,
   ]);
 
   useEffect(() => {
