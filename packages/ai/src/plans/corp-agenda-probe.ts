@@ -43,6 +43,8 @@ export type CorpAgendaComparison = {
 };
 
 export type CorpAgendaProbe = {
+  /** Two-click ICE allocation has no strategic request of its own. */
+  iceObservation?: import("./corp-decision-observation").CorpDecisionObservation;
   strategy?: import("./corp-strategy-probe").CorpStrategyProbe;
   projects?: CorpAgendaComparison[];
   unnamed?: number;

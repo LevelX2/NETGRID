@@ -36,6 +36,7 @@ export {
   CORP_STRATEGY_RULE,
 } from "./plans/corp-strategy-evaluation";
 export type { CorpStrategicOffer } from "./plans/corp-strategic-offers";
+export { maestroPlanCompetition } from "./runtime/maestro";
 export type { CorpStrategyBatch } from "./simulation/corp-strategy-recorder";
 export {
   explainCorpDecisions,

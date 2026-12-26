@@ -315,6 +315,7 @@ export function createAiGameSimulator(
       corpDeckPreparationCapture,
       corpStrategyAdvice,
       corpStrategyCapture,
+      corpDecisionDetails,
       corpOrderTrial,
       corpProjectTrial,
       corpScoreTrial,
@@ -323,6 +324,15 @@ export function createAiGameSimulator(
     } = settings;
     const choosePlans = corpOrderTrial?.mode === "plan_competition";
     const chooseIce = choosePlans || corpOrderTrial?.mode === "ice_destination";
+    if (
+      corpDecisionDetails !== undefined &&
+      (corpDecisionDetails !== true ||
+        !corpStrategyCapture ||
+        corpStrategyExperiment ||
+        corpProjectTrial ||
+        (corpOrderTrial && (!choosePlans || corpOrderTrial.actionIndex !== undefined)))
+    )
+      throw Error("corp_strategy:detail_config");
     const trialIndex =
       corpStrategyExperiment?.mode === "evaluate"
         ? corpStrategyExperiment.measuredAt ??
@@ -541,6 +551,11 @@ export function createAiGameSimulator(
             preparation,
             corpStrategyAdvice,
             corpStrategyExperiment,
+            corpDecisionDetails
+              ? choosePlans
+                ? "plan_competition"
+                : "reference"
+              : undefined,
           )
         : undefined;
     let state = createGame({
