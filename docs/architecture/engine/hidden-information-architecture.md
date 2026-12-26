@@ -116,6 +116,12 @@ des aktuellen Angebots. Die Engine ordnet Antworten der KI anhand der
 projizierten Optionen derselben Zustandsversion zu und prüft die Auswahl
 vor der Ausführung. Interne Zustände und Replay behalten die Kartenbindung.
 
+Die öffentliche Wahlkennung zum ersten erlittenen Schaden bezeichnet
+Zug, laufende Antwort und Zustandsversion. Die konkrete Apothekenkopie
+ist separat im internen Auftrag und im eigenen Angebot des Runners gebunden.
+Ihre Instanzkennung darf auch im öffentlichen Ergebnis einer bestätigten
+oder abgelehnten Ziehung nicht erscheinen.
+
 ## Rechtmäßig erworbenes Wissen
 
 Ein Spieler verliert nichts, was er regelgerecht erfahren hat. Zugriff und

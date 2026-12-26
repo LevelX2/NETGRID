@@ -1,10 +1,10 @@
+import { setCardCounterForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { expect, it } from "vitest";
 import { chroniclePerspectives } from "../../../tests/project-lion/schlaghund-chronicle";
 import {
   markerFixture,
   start,
   answer,
-  steps,
 } from "../../../tests/project-lion/marker-fixture";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -72,3 +72,108 @@ it("sacrifices the protection, not the marker source", () => {
     expect(text).toContain("0 Schaden");
   }
 });
+
+const cases = () => {
+  const full = start(
+    markerFixture({ kind: "mastiff", hardware: 342, count: 1 }),
+  );
+  const part = start(markerFixture({ hand: 5, hardware: 340, count: 1 }));
+  const pass = start(markerFixture({ kind: "mastiff", hardware: 342 }));
+  const first = answer(pass, "pass");
+  const decline = answer(first, "decline");
+  const mixed = markerFixture({ copies: 0, count: 1, hand: 5 });
+  setCardCounterForTest(mixed, mixed.runner.identity, "mastiff", 1);
+  return {
+    full: answer(full, "use"),
+    part: answer(part, "use"),
+    first,
+    decline,
+    draw: answer(first, "draw"),
+    lethal: answer(decline, "pass"),
+    mix: start(mixed),
+  };
+};
+const outcomes = cases();
+for (const side of ["runner", "corp"] as const)
+  for (const locale of ["de", "en", "fr"] as const)
+    for (const mode of ["simple", "full"] as const) {
+      it(`renders marker packets in live and replay for ${side} ${locale} ${mode}`, () => {
+        for (const [key, state] of Object.entries(outcomes)) {
+          const versions = chroniclePerspectives(
+            state,
+            state.eventLog.length - 1,
+            side,
+          );
+          const texts = versions.map((events) =>
+            renderedChronicleText(events, side, locale, mode, cards),
+          );
+          const text = texts[0]!;
+          const [net, core] = {
+            de: ["Netzwerkschaden", "Hirnschaden"],
+            en: ["net damage", "core damage"],
+            fr: ["dégâts réseau", "dégâts cérébraux"],
+          }[locale];
+          const receipt = state.eventLog.at(-1)!.publicPayload;
+          expect(texts[1]).toEqual(text);
+          if (key === "full" || key === "part") {
+            const hardware =
+              key === "full" ? cards[342].title : cards[340].title;
+            const source = key === "full" ? "Mastiff" : "Cerberus";
+            const verb = {
+              de: "wurde getrasht",
+              en: "was trashed",
+              fr: "a été effacé",
+            }[locale];
+            expect(text.split(hardware + " " + verb)).toHaveLength(
+              key === "full" ? 2 : 1,
+            );
+            expect(text).not.toContain(source + " " + verb);
+            expect(text).toContain(source);
+            expect(text).toContain(key === "full" ? "0 " + core : "1 " + net);
+            expect(receipt.damageProtectionDefinitionId).toBe(
+              key === "full" ? 342 : 340,
+            );
+            expect(
+              state.runner.heap.filter(
+                (id) => state.cardInstances[id]!.definitionId === 342,
+              ),
+            ).toHaveLength(key === "full" ? 1 : 0);
+            if (key === "part")
+              expect(
+                state.runner.rig.hardware.some(
+                  (id) => state.cardInstances[id]!.definitionId === 340,
+                ),
+              ).toBe(true);
+          } else if (key === "decline" || key === "draw") {
+            expect(text).toContain("All-Night Pharmacy");
+            expect(text).not.toContain("0 " + core);
+            expect(receipt.damageAmount).toBeUndefined();
+            expect(state.runner.grip).toHaveLength(key === "draw" ? 1 : 0);
+            expect(text).toContain(
+              key === "draw"
+                ? {
+                    de: "1 Karte gezogen",
+                    en: "drew 1 card",
+                    fr: "a pioché 1 carte",
+                  }[locale]
+                : { de: "verzichtet", en: "declined", fr: "renonce" }[locale],
+            );
+          } else if (key === "mix") {
+            expect(text).toContain("Cerberus");
+            expect(text).toContain("Mastiff");
+            expect(text).toContain("2 " + net);
+            expect(text).toContain("1 " + core);
+            expect(text).not.toContain("3 " + core);
+            expect(state.runner.grip).toHaveLength(2);
+          } else {
+            expect(text).toContain("Mastiff");
+            expect(receipt.damageAmount).toBe(1);
+            expect(receipt.cardsTrashed).toBe(key === "lethal" ? 0 : 1);
+            if (key === "lethal") {
+              expect(text).toMatch(/flatlin/i);
+              expect(state.winner).toBe("corp");
+            } else expect(text).toContain("1 " + core);
+          }
+        }
+      });
+    }

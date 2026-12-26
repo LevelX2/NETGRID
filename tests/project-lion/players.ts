@@ -61,13 +61,18 @@ export function human(
   );
   expect(offers).toHaveLength(1);
   const choice = playerView.pendingChoice;
-  const option = choice?.options.find((o) => o.value === move.option);
+  const option =
+    move.optionIndex !== undefined
+      ? choice?.options[move.optionIndex]
+      : choice?.options.find((o) => o.value === move.option);
   const rendered = store.getSnapshot();
   const input = bindHumanAction(
     rendered,
     store.getSnapshot(),
     offers[0]!,
-    move.option !== undefined && choice && option
+    (move.option !== undefined || move.optionIndex !== undefined) &&
+      choice &&
+      option
       ? { choiceId: choice.choiceId, selectedOptionIds: [option.id] }
       : undefined,
   );
@@ -99,7 +104,19 @@ function knowledge(view: OfferedPlayerView) {
   function parameters(action: OfferedPlayerView["legalActions"][number]) {
     // Transport hints and duplicated fields. The matching choice, timing,
     // resource costs and source-by-source quote are compared independently.
+    if (action.payload?.drawCardsRequestedAmount !== undefined)
+      expect(action.payload.drawCardsRequestedAmount).toBe(
+        action.payload.drawCardsAmount,
+      );
+    if (action.payload?.counterRemoveCreditCost !== undefined)
+      expect(action.costs).toContainEqual(
+        expect.objectContaining({
+          credits: action.payload.counterRemoveCreditCost,
+        }),
+      );
     const {
+      drawCardsRequestedAmount: _requested,
+      counterRemoveCreditCost: _removal,
       corpActionRiskProjectionJson: _forecast,
       choiceId: _id,
       choiceKind: _kind,
@@ -165,7 +182,15 @@ function knowledge(view: OfferedPlayerView) {
     choice: view.pendingChoice && {
       ...question,
       options: options?.map(({ card, metadata, ...option }) => {
-        const { sourceTitle: _title, ...fields } = metadata ?? {};
+        const {
+          sourceTitle: _title,
+          cardTitle: _cardTitle,
+          ...fields
+        } = metadata ?? {};
+        if (fields.optionKind === "do_not_prevent") {
+          expect(option.presentation).toBe("pass");
+          delete fields.optionKind;
+        }
         // Placement value encodes target and amount. The AI reads the fort
         // and root position from the same visible board, not the web label.
         const {
@@ -228,13 +253,18 @@ export function compareMove(state: GameState, side: Side, move: Move) {
   const offered = candidates[0];
   if (!offered || !ai.matchId) throw Error("missing_ai_action");
   const choice = ai.playerView.pendingChoice;
-  const answer = choice?.options.find((o) => o.value === move.option);
+  const answer =
+    move.optionIndex !== undefined
+      ? choice?.options[move.optionIndex]
+      : choice?.options.find((o) => o.value === move.option);
   const decision: PlayerAction = {
     side: ai.side,
     actionId: offered.actionId,
     matchId: ai.matchId,
     clientKnownStateVersion: ai.playerView.stateVersion,
-    ...(move.option !== undefined && choice && answer
+    ...((move.option !== undefined || move.optionIndex !== undefined) &&
+    choice &&
+    answer
       ? {
           selectedChoices: {
             choiceId: choice.choiceId,

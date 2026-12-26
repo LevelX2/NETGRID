@@ -1400,6 +1400,7 @@ export function chronicleEventSupplement(
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
   if (
     boolean(p, "sourceTrashed") === true &&
+    p.damageProtectionDefinitionId === undefined &&
     p.hiddenResourcePostMeatDamageDecision !== "apply" &&
     !mergedEffects.some(
       (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",

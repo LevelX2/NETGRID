@@ -109,7 +109,8 @@ export function openFirstDamageReward(state: GameState): void {
   if (!reward) return;
   const projection = runnerDirectDrawProjectionPayload(state, [reward.amount]);
   state.pendingChoice = {
-    choiceId: `first_damage_draw_${pending.turnSerial}_${reward.sourceCardId}_${state.stateVersion + 1}`,
+    // Public choice IDs identify the decision, never the physical copy.
+    choiceId: `first_damage_draw_${pending.turnSerial}_${pending.answered + 1}_${state.stateVersion + 1}`,
     source: FIRST_DAMAGE_DRAW_SOURCE,
     sourceCardInstanceId: reward.sourceCardId,
     sourceCardDefinitionId: reward.sourceDefinitionId,

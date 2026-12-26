@@ -9,6 +9,7 @@ export type Move = {
   server?: string;
   source?: string;
   option?: string | number;
+  optionIndex?: number;
 };
 
 /** A player that knows only its own view and an instruction for this one move. */
@@ -32,9 +33,12 @@ export function scriptedPlayer(
     clientKnownStateVersion: view.stateVersion,
     actionId: action.actionId,
   };
-  if (move.option !== undefined) {
+  if (move.option !== undefined || move.optionIndex !== undefined) {
     const choice = view.pendingChoice;
-    const option = choice?.options.find((o) => o.value === move.option);
+    const option =
+      move.optionIndex !== undefined
+        ? choice?.options[move.optionIndex]
+        : choice?.options.find((o) => o.value === move.option);
     if (!choice || !option || option.selectable === false)
       throw Error("script_requires_option");
     answer.selectedChoices = {

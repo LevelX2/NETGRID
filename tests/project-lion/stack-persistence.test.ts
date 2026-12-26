@@ -1,3 +1,6 @@
+import { markerFixture, start, answer, concealedPair } from "./marker-fixture";
+import { setCardCounterForTest } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { setGripCount } from "../../packages/engine/src/test-fixtures/first-damage-reward-fixture";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -34,7 +37,7 @@ const sides = ["runner", "corp"] as const;
 
 function publicOnly(value: unknown) {
   const internal =
-    /executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
+    /startDamage|windowAmount|counter_\d+_start_damage|"damageId":|"sourceOrder":|"endSource":|executionStack|stackDepth|stackOrder|"returnTo":|"kind":"(?:on_play_damage|access_damage|trash_damage_source|first_damage_draw)"|continue_effects|finish_damage|damageEffectIndex|damageStepIndex|creditGainOrdinal|drawSequenceId/;
   expect(JSON.stringify(value).match(internal)?.[0]).toBeUndefined();
 }
 
@@ -77,6 +80,8 @@ async function sqliteGame(fixture: GameState) {
   ];
   expect(validateGameState(initial).errors).toEqual([]);
   record.gameState = initial;
+  if (initial.reinforcedWindowHold?.runner)
+    record.windowHoldModes = { runner: "reinforced" };
   record.match.baseline = initial.baseline;
   record.eventLog = initial.eventLog.map((event) =>
     projectEngineEventToServerRecord(matchId, event, false, 0),
@@ -99,6 +104,16 @@ async function sqliteGame(fixture: GameState) {
   onTestFinished(() => service.closeStorage());
   await storage.save(record);
 
+  const pharmacyIds = Object.values(initial.cardInstances)
+    .filter((card) => card.owner === "runner" && card.definitionId === 732)
+    .map((card) => card.instanceId);
+  function sideSafe(value: unknown, side: Side) {
+    publicOnly(value);
+    if (side === "corp")
+      for (const id of pharmacyIds)
+        expect(JSON.stringify(value)).not.toContain(id);
+  }
+
   async function view(side: Side) {
     const payload = await service.bootstrap(
       matchId,
@@ -106,7 +121,7 @@ async function sqliteGame(fixture: GameState) {
       seats[side].sessionToken,
     );
     if ("error" in payload) throw Error(payload.error.message);
-    publicOnly(payload);
+    sideSafe(payload, side);
     return payload;
   }
 
@@ -131,8 +146,9 @@ async function sqliteGame(fixture: GameState) {
       idempotencyKey: "lion-" + ++attempt,
     });
     if (!result.ok) throw Error(result.error.message);
-    publicOnly(result.actorPayload);
-    publicOnly(result.opponentPayload);
+    sideSafe(result.actorPayload, side);
+    sideSafe(result.opponentPayload, side === "runner" ? "corp" : "runner");
+    sideSafe(result.publicEvent, "corp");
     return result.publicEvent!.eventId;
   }
 
@@ -176,10 +192,10 @@ async function sqliteGame(fixture: GameState) {
       });
       if ("error" in reconnect) throw Error(reconnect.error.message);
       expect(reconnect.playerView).toEqual(views[index]!.playerView);
-      publicOnly(reconnect);
-      publicOnly(projectReplayEventsForPerspective(loaded.eventLog, side));
+      sideSafe(reconnect, side);
+      sideSafe(projectReplayEventsForPerspective(loaded.eventLog, side), side);
       const input = nativeInput(state, side);
-      publicOnly(input);
+      sideSafe(input, side);
       if (state.executionStack) {
         const view = getPlayerView(state, side);
         const comparison = getPlayerView(projection, side);
@@ -211,6 +227,13 @@ async function sqliteGame(fixture: GameState) {
     }
     if (!result.ok) throw Error(result.error.code);
     const opponent = side === "corp" ? "runner" : "corp";
+    for (const seat of sides)
+      expect((await view(seat)).pendingUndo).toEqual({
+        undoRequestId: result.undoRequest!.undoRequestId,
+        requestedBy: side,
+        targetEventId,
+        needsResponse: seat === opponent,
+      });
     const accepted = await service.acceptUndo({
       matchId,
       side: opponent,
@@ -220,7 +243,26 @@ async function sqliteGame(fixture: GameState) {
     expect(accepted.ok).toBe(true);
     publicOnly(accepted);
   }
-  return { play, reopen, undo, view };
+  async function stale(side: Side, oldVersion: number, optionId: string) {
+    const current = await view(side);
+    expect(current.matchVersion).toBeGreaterThan(oldVersion);
+    const input = scriptedPlayer(matchId, current.playerView, {
+      type: "resolve_choice",
+    });
+    const result = await service.submitAction({
+      ...input,
+      selectedChoices: {
+        choiceId: current.playerView.pendingChoice!.choiceId,
+        selectedOptionIds: [optionId],
+      },
+      sessionToken: seats[side].sessionToken,
+      clientKnownMatchVersion: oldVersion,
+      idempotencyKey: "stale-" + ++attempt,
+    });
+    expect(result).toMatchObject({ ok: false, error: { code: "stale_state" } });
+    publicOnly(result);
+  }
+  return { play, reopen, undo, view, stale, initial: structuredClone(initial) };
 }
 
 it("restores both frames on Undo, keeps hidden damage private and pays once on either branch", async () => {
@@ -298,3 +340,232 @@ it("applies the source trash after resuming replaced damage", async () => {
   expect(after.corp.archives.filter((c) => c === id)).toHaveLength(1);
   expect(after.randomDrawRecords).toEqual(rolled.randomDrawRecords);
 });
+
+async function markerGame(fixture: GameState) {
+  const service = await sqliteGame(fixture);
+  let native = service.initial;
+  async function checkpoint() {
+    const actual = await service.reopen(
+      ...(native.executionStack ?? []).map((f) => f.kind),
+    );
+    expect(actual.stateVersion).toBe(native.stateVersion);
+    expect(actual.randomDrawRecords).toEqual(native.randomDrawRecords);
+    expect(actual.executionStack).toEqual(native.executionStack);
+    expect(actual.pendingFirstDamageRewards).toEqual(
+      native.pendingFirstDamageRewards,
+    );
+    expect(hashState(actual)).toBe(hashState(native));
+    for (const side of sides) {
+      const a = buildMatchPlayerOffer(getPlayerView(actual, side)),
+        b = buildMatchPlayerOffer(getPlayerView(native, side));
+      expect(a).toEqual(b);
+      publicOnly(a);
+      if (actual.pendingChoice && side !== actual.pendingChoice.side)
+        expect(a.pendingChoice).toBeUndefined();
+    }
+    return actual;
+  }
+  async function step(option?: string) {
+    const side = native.pendingChoice?.side ?? native.activeSide;
+    const choice = native.pendingChoice;
+    const id =
+      option === "use"
+        ? choice!.options.find((o) => o.id !== "pass")!.id
+        : option;
+    const event = id
+      ? await service.play(side, { type: "resolve_choice" }, id)
+      : await service.play(side, { type: "start_run", server: "rd" });
+    native = id ? answer(native, id) : start(native);
+    return { event, state: await checkpoint() };
+  }
+  return {
+    ...service,
+    step,
+    checkpoint,
+    resetNative(s: GameState) {
+      native = s;
+    },
+  };
+}
+
+it.each([373, 724, 1226])(
+  "reopens every marker, tax and tag stop around %i",
+  async (id) => {
+    const game = await markerGame(
+      markerFixture({
+        hardware: 340,
+        hand: id === 724 ? 4 : 2,
+        copies: 2,
+        tax: true,
+        install: id === 724 ? [] : [id],
+        agendas: id === 724 ? [724] : [],
+      }),
+    );
+    await game.step();
+    const damage = await game.step("pass");
+    await game.undo("runner", damage.event, true);
+    await game.checkpoint();
+    const draw = await game.step("draw");
+    await game.undo("runner", draw.event, true);
+    await game.checkpoint();
+    await game.step("take_tag");
+    const second = await game.step(id === 724 ? "pass" : "use");
+    expect(second.state.pendingChoice?.source).toBe(
+      "damage.first_suffered_draw",
+    );
+    await game.step("draw");
+    const paid = await game.step("pay_credit");
+    if (id === 1226) {
+      expect(paid.state.run).toBeUndefined();
+      return;
+    }
+    const end = await game.step("pass");
+    expect(end.state.runner.grip).toHaveLength(0);
+    expect(end.state.run?.approachedIceId).toBeTruthy();
+  },
+  30000,
+);
+
+it("reopens the private Crash choice, remaining copy and final lethal packet", async () => {
+  const game = await markerGame(
+    markerFixture({ copies: 2, install: [369], hand: 2, hardware: 340 }),
+  );
+  await game.step();
+  await game.step("pass");
+  const discard = await game.step("draw");
+  expect(
+    discard.state.pendingChoice?.options.some((o) => o.id.startsWith("trash_")),
+  ).toBe(true);
+  await game.undo("runner", discard.event, true);
+  const corp = JSON.stringify([
+    await game.view("corp"),
+    nativeInput(discard.state, "corp"),
+    projectReplayEventsForPerspective(
+      discard.state.eventLog.map((event) =>
+        projectEngineEventToServerRecord(
+          discard.state.matchId,
+          event,
+          false,
+          0,
+        ),
+      ),
+      "corp",
+    ),
+  ]);
+  for (const id of discard.state.runner.grip) {
+    expect(corp).not.toContain(id);
+    expect(corp).not.toContain("trash_" + id);
+    expect(corp).not.toContain("top_" + id);
+  }
+  expect(corp).not.toContain("p3_61.crash_draw:");
+  const trashed = await game.step("use");
+  await game.undo("runner", trashed.event, true);
+  await game.step("decline");
+  const end = await game.step("pass");
+  expect(end.state.winner).toBe("corp");
+  expect(end.state.executionStack).toBeUndefined();
+}, 30000);
+
+it("restores the marker and draw after public allocation, rejects the stale match and redirects without another die", async () => {
+  const { initial, firm } = paidStressTestFixture(2, true);
+  setGripCount(initial, 5);
+  setCardCounterForTest(initial, initial.runner.identity, "cerberus", 2);
+
+  const game = await markerGame(initial);
+  await game.step();
+  const draw = await game.step("draw");
+  expect(draw.state.pendingChoice?.side).toBe("corp");
+  const oldVersion = (await game.view("corp")).matchVersion;
+  const allocated = await game.step("redirect_0");
+  expect(allocated.state.pendingChoice?.source).toBe(
+    "damage.first_suffered_draw",
+  );
+  expect(allocated.state.corp.credits).toBe(initial.corp.credits + 1);
+  await game.undo("corp", allocated.event, false);
+  game.resetNative(draw.state);
+  await game.checkpoint();
+  await game.stale("corp", oldVersion, "redirect_1");
+  await game.checkpoint();
+  const redirected = await game.step("redirect_1");
+  expect(redirected.state.cardInstances[firm]!.counters?.recurring_credit).toBe(
+    2,
+  );
+  expect(redirected.state.corp.credits).toBe(initial.corp.credits);
+  expect(redirected.state.randomDrawRecords).toEqual(
+    draw.state.randomDrawRecords,
+  );
+  const end = await game.step("decline");
+  expect(end.state.runner.grip).toHaveLength(2);
+  expect(end.state.randomCounter - initial.randomCounter).toBe(5);
+}, 30000);
+
+it.each([false, true])(
+  "reconnects indistinguishable Corp views for concealed 373/397 (hold %s)",
+  async (hold) => {
+    const [a, b] = concealedPair(hold);
+    const left = await markerGame(a),
+      right = await markerGame(b);
+    async function same() {
+      const l = (await left.view("corp")).playerView,
+        r = (await right.view("corp")).playerView;
+      expect(l).toEqual(r);
+      expect(l.pendingChoice).toBeUndefined();
+    }
+    await same();
+    await left.step();
+    await right.step();
+    await same();
+    if (hold) {
+      await left.step("pass");
+      await right.step("pass");
+      await same();
+    }
+    expect((await left.view("runner")).playerView.pendingChoice?.source).toBe(
+      "damage.first_suffered_draw",
+    );
+    const l = await left.step("draw"),
+      r = await right.step("draw");
+    if (hold) {
+      await same();
+      expect(l.state.runner.grip).not.toEqual(r.state.runner.grip);
+      await left.step("pass");
+      await right.step("pass");
+    }
+  },
+  30000,
+);
+
+it("reopens replacement, protection and the original exposure choice", async () => {
+  const game = await markerGame(
+    markerFixture({ install: [234, 679], hand: 1, count: 1, hardware: 340 }),
+  );
+  const open = await game.step();
+  await game.step("pass");
+  await game.step("use");
+  const exposed = await game.step("draw");
+  expect(exposed.state.pendingChoice?.source).toBe(
+    "runner_run_start.expose_ice",
+  );
+  await game.step("use");
+  const finished = await game.step("done");
+  expect(finished.state.run?.runId).toBe(open.state.run?.runId);
+  expect(finished.state.run?.approachedIceId).toBeTruthy();
+}, 30000);
+
+it("blocks Undo for each new card in a taxed Crash draw", async () => {
+  const game = await markerGame(
+    markerFixture({ copies: 1, install: [369], hand: 3, tax: true }),
+  );
+  await game.step();
+  const first = await game.step("draw");
+  expect(first.state.runner.grip).toHaveLength(2);
+  await game.undo("runner", first.event, true);
+  const second = await game.step("pay_credit");
+  expect(second.state.runner.grip).toHaveLength(3);
+  await game.undo("runner", second.event, true);
+  const discard = await game.step("pay_credit");
+  expect(discard.state.pendingChoice?.source).toContain("crash_draw");
+  const end = await game.step("use");
+  expect(end.state.runner.grip).toHaveLength(0);
+  expect(end.state.run?.approachedIceId).toBeTruthy();
+}, 30000);

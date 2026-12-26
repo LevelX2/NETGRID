@@ -50,6 +50,29 @@ describe("game event builder", () => {
     }
   });
 
+  it.each([0, 1])("sets the barrier for %i newly drawn first-damage cards", (count) => {
+    const previous = createGame({ seed: "first-damage-barrier", setupMode: "completed" });
+    const next = nextState(previous);
+    const action = {
+      ...mandatoryDrawLegalAction(previous),
+      type: "resolve_choice",
+      side: "runner",
+      payload: { choiceVisibility: "public" },
+    } satisfies LegalAction;
+    const event = buildEventWithHost(
+      testBuildEventHost({ firstDamageDrawnCount: count }),
+      previous.stateVersion,
+      next.stateVersion,
+      hashState(next),
+      previous,
+      next,
+      action,
+      playerActionFor(previous, action),
+    );
+    expect(isHiddenInfoBarrierEvent(event)).toBe(count === 1);
+    expect(toPublicEvent(event)).not.toHaveProperty("privatePayload");
+  });
+
   it("reports both public credit pools at the actual boundaries of a payment", () => {
     const previous = createGame({
       seed: "public-credit-changes",
@@ -189,6 +212,7 @@ describe("game event builder", () => {
       expect(event.privatePayload?.runner).toEqual({
         action: playerActionFor(previous, action),
         legalAction: action,
+        actorReferences: { source: "game_rule" },
       });
     },
   );
@@ -233,6 +257,7 @@ describe("game event builder", () => {
     expect(event.privatePayload?.corp).toEqual({
       action: playerAction,
       legalAction,
+      actorReferences: { source: "game_rule" },
     });
     expect(toPublicEvent(event)).not.toHaveProperty("privatePayload");
   });

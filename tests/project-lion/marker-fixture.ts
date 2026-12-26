@@ -158,3 +158,21 @@ export const packets = (s: GameState) =>
     .publicPayload.resolvedEffects?.filter(
       (e) => e.reason === "runner_counter_run_start_damage",
     ) ?? [];
+
+export function concealedPair(hold: boolean) {
+  const a = markerFixture({ hold });
+  if (hold) a.reinforcedWindowHold = { runner: true, corp: false };
+  for (const d of [397, 373]) {
+    const index = a.runner.stack.findIndex(
+      (id) => a.cardInstances[id]!.definitionId === d,
+    );
+    if (index < 0) throw Error("missing_hidden_card_" + d);
+    a.runner.stack.unshift(a.runner.stack.splice(index, 1)[0]!);
+  }
+  const b = structuredClone(a);
+  [b.runner.stack[0], b.runner.stack[1]] = [
+    b.runner.stack[1]!,
+    b.runner.stack[0]!,
+  ];
+  return [a, b] as const;
+}
