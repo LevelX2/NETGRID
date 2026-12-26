@@ -1319,7 +1319,16 @@ doppeltes Antippen heftet die Ansicht an; erneutes Auslösen, ein Klick auf die
 Ansicht oder außerhalb sowie Escape schließen sie. Das gilt auch für die
 Tisch-Bibliothek; Karten werden dort per Drag-and-drop hinzugefügt.
 Chronikgruppen behalten beim Voranstellen neuer Einträge den ältesten
-Eintrag als Teil ihres React-Schlüssels.
+Eintrag als Teil ihres React-Schlüssels. Der gemeinsame Klappzustand
+eines Zugs ist an Zugseite und Zugnummer gebunden. In einem unnummerierten
+Ausschnitt trennt jeder veröffentlichte Wechsel die Abschnitte. Der
+Run-Schalter gehört zur öffentlichen Identität des Start- bzw.
+Umleitungsereignisses mit Revision und Ereignisnummer. Hat der neueste
+Abschnitt eines Zugs nur Run-Einträge, steht der Zugschalter darüber.
+Der Zugschalter erscheint einmal, auch wenn weitere Aktionen desselben
+Zugs unterhalb eines Runs stehen. Sprache und nachgeladene Kartendetails
+ändern die Zuordnung nicht. `chronicle-navigation.test.tsx` prüft die
+Schalter und sichtbaren Einträge bei eingeklapptem Zug oder Run.
 Run-Gruppen zeigen vor dem Text dasselbe Fort-Symbol wie das Spielbrett für
 HQ, F&E, Archiv oder Zusatz-Fort. Die Identität stammt aus der öffentlichen
 `serverId` beziehungsweise bei Umleitung aus `selectedServerId` und bleibt

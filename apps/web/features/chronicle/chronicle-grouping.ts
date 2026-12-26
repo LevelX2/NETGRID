@@ -1,8 +1,14 @@
+export type ChronicleTurnGroup = {
+  key: string;
+  side: "corp" | "runner";
+  label: string;
+};
+
 export type ChronicleGroupableEntry = {
   groupLabel: string;
   groupKind: string;
-  turnGroupLabel: string | null;
-  groupInstanceKey?: string | null;
+  turn: ChronicleTurnGroup | null;
+  groupInstanceKey: string;
   actionType?: string;
   actionDebtAdded?: number | null;
   item?: {
@@ -18,7 +24,7 @@ export type ChronicleGroupableEntry = {
 export type ChronicleRenderGroup<T extends ChronicleGroupableEntry> = {
   label: string;
   kind: T["groupKind"];
-  turnGroupLabel: string | null;
+  turn: ChronicleTurnGroup | null;
   groupInstanceKey: string;
   oldestItemId: string;
   entries: T[];
@@ -30,12 +36,12 @@ export function groupChronicleEntriesForRender<
   const groupedEntries: Array<ChronicleRenderGroup<T>> = [];
   for (const entry of entries) {
     const label = entry.groupLabel;
-    const entryInstanceKey = chronicleEntryGroupInstanceKey(entry);
+    const entryInstanceKey = entry.groupInstanceKey;
     const currentGroup = groupedEntries[groupedEntries.length - 1];
     if (
-      currentGroup?.label === label &&
-      currentGroup.turnGroupLabel === entry.turnGroupLabel &&
-      chronicleEntriesShareRenderGroup(currentGroup, entry, entryInstanceKey)
+      currentGroup?.groupInstanceKey === entryInstanceKey &&
+      currentGroup.kind === entry.groupKind &&
+      currentGroup.turn?.key === entry.turn?.key
     ) {
       currentGroup.entries.push(entry);
       if (entry.item?.id) currentGroup.oldestItemId = entry.item.id;
@@ -43,7 +49,7 @@ export function groupChronicleEntriesForRender<
       groupedEntries.push({
         label,
         kind: entry.groupKind,
-        turnGroupLabel: entry.turnGroupLabel,
+        turn: entry.turn,
         groupInstanceKey: entryInstanceKey,
         oldestItemId: entry.item?.id ?? "empty",
         entries: [entry],
@@ -53,34 +59,30 @@ export function groupChronicleEntriesForRender<
   return groupedEntries;
 }
 
-/** A retained window can start with a run and contain no other entry for its turn. */
-export function includeRunOnlyTurns<
-  T extends ChronicleGroupableEntry & {
-    turn: { side: "corp" | "runner"; number: number | null } | null;
-  },
->(groups: ChronicleRenderGroup<T>[]): ChronicleRenderGroup<T>[] {
+/** If the newest block of a turn is a run, its parent must still be operable above it. */
+export function includeRunTurnHeaders<T extends ChronicleGroupableEntry>(
+  groups: ChronicleRenderGroup<T>[],
+): ChronicleRenderGroup<T>[] {
   const represented = new Set<string>();
+  const result: ChronicleRenderGroup<T>[] = [];
   for (const group of groups) {
-    const turn = group.entries[0]?.turn;
-    if (turn && group.kind !== "run")
-      represented.add(`${turn.side}:${turn.number}`);
+    const { turn } = group;
+    if (turn && !represented.has(turn.key)) {
+      represented.add(turn.key);
+      if (group.kind === "run") {
+        result.push({
+          label: turn.label,
+          kind: turn.side,
+          turn,
+          groupInstanceKey: turn.key,
+          oldestItemId: group.oldestItemId,
+          entries: [],
+        });
+      }
+    }
+    result.push(group);
   }
-  return groups.flatMap((group) => {
-    const turn = group.entries[0]?.turn;
-    if (!turn || !group.turnGroupLabel || group.kind !== "run") return [group];
-    const key = `${turn.side}:${turn.number}`;
-    if (represented.has(key)) return [group];
-    represented.add(key);
-    const header: ChronicleRenderGroup<T> = {
-      label: group.turnGroupLabel,
-      kind: turn.side,
-      turnGroupLabel: group.turnGroupLabel,
-      groupInstanceKey: key,
-      oldestItemId: group.oldestItemId,
-      entries: [],
-    };
-    return [header, group];
-  });
+  return result;
 }
 
 export function orderChronicleEntriesForDisplay<
@@ -103,7 +105,7 @@ export function orderChronicleEntriesForDisplay<
         ({ candidate, candidateIndex }) =>
           candidateIndex !== index &&
           candidate.actionType === "forgo_action" &&
-          candidate.turnGroupLabel === entry.turnGroupLabel &&
+          candidate.turn?.key === entry.turn?.key &&
           candidate.groupKind === entry.groupKind &&
           candidate.item?.actor === entry.item?.actor &&
           Boolean(candidate.item?.actionUse?.start) &&
@@ -215,16 +217,6 @@ export function chronicleRunnerAbilityBelongsToRunPayload(
   return payload.runnerAbility === "boost_icebreaker_for_run";
 }
 
-export function chroniclePaymentSupportFollowingRunGroupLabel(
-  payload: Record<string, unknown>,
-  followingRunGroupLabel: string | null,
-): string | null {
-  return followingRunGroupLabel &&
-    chroniclePaymentSupportBelongsToRunPayload(payload)
-    ? followingRunGroupLabel
-    : null;
-}
-
 /**
  * An access event ends its run only after the final card of a multi-access
  * sequence. Older or single-access events without progress fields remain
@@ -237,25 +229,6 @@ export function chronicleAccessCompletesRun(
   const effectiveAccessCount = positiveInteger(payload.effectiveAccessCount);
   if (accessIndex === null || effectiveAccessCount === null) return true;
   return accessIndex >= effectiveAccessCount - 1;
-}
-
-function chronicleEntriesShareRenderGroup<T extends ChronicleGroupableEntry>(
-  currentGroup: ChronicleRenderGroup<T>,
-  entry: T,
-  entryInstanceKey: string,
-): boolean {
-  if (entry.groupKind !== "run") return true;
-  return currentGroup.groupInstanceKey === entryInstanceKey;
-}
-
-function chronicleEntryGroupInstanceKey(
-  entry: ChronicleGroupableEntry,
-): string {
-  return (
-    entry.groupInstanceKey ??
-    entry.item?.id ??
-    `${entry.groupKind}:${entry.turnGroupLabel ?? "none"}:${entry.groupLabel}`
-  );
 }
 
 function positiveInteger(value: unknown): number | null {

@@ -1,0 +1,363 @@
+import { getPlayerView } from "@netgrid/engine";
+import type { PublicGameEvent, Side } from "@netgrid/shared";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import {
+  apply,
+  putCorpIceOnServer,
+  toRunnerTurn,
+  v181CardReleaseGame,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { addRezzedCorpRootForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { addAllAtOnceGripCard } from "../../../../packages/engine/src/test-fixtures/all-at-once-fixture";
+import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import { markupAttributes, markupText } from "../../test-utils/markup";
+import type { CatalogCardDetail } from "../catalog/catalog-types";
+import { ReadingPosition } from "../match-rail/reading-position";
+import { ChroniclePanel } from "./ChroniclePanel";
+import { shouldSuppressChronicleEventItem } from "./chronicle";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+
+const messages = { de, en, fr };
+
+function detail(cardId: number): CatalogCardDetail {
+  return {
+    catalogCardId: cardId,
+    title: String(cardId),
+    side: "corp",
+    type: "ice",
+    subtypes: [],
+    faction: "test",
+    setId: "test",
+    statuses: {
+      imported: true,
+      validated: true,
+      catalog_ready: true,
+      implemented: true,
+      engine_supported: true,
+      playable: true,
+      human_playable: true,
+      ai_supported: true,
+      deck_legal: true,
+      format_legal: true,
+      blocked: false,
+    },
+    blockReasons: [],
+    setName: "Test",
+    collectorNumber: "1",
+    text: "",
+    numeric: { rezCost: 1, strength: 1 },
+    engineCardId: cardId,
+  };
+}
+
+function render(
+  events: PublicGameEvent[],
+  context: PublicGameEvent[],
+  locale: keyof typeof messages,
+  side: Side,
+  groups: Set<string>,
+  loaded: boolean,
+) {
+  return renderToStaticMarkup(
+    <IntlProvider
+      locale={locale}
+      messages={messages[locale]}
+      timeZone="UTC"
+      onError={(e) => {
+        throw e;
+      }}
+    >
+      <ChroniclePanel
+        events={events}
+        turnContextEvents={context}
+        side={side}
+        cardDetailsById={loaded ? { 434: detail(434) } : {}}
+        displayMode="text-card"
+        detailMode="simple"
+        cardLanguage={locale}
+        onFocusCard={() => {}}
+        rail={{
+          header: () => null,
+          collapsed: false,
+          groups: [groups, () => {}],
+          reading: new ReadingPosition("top"),
+        }}
+      />
+    </IntlProvider>,
+  );
+}
+
+it.each([true, false])(
+  "keeps one Runner turn and independent controls across languages and delayed card details, HQ run = %s",
+  (run) => {
+    const initial = toRunnerTurn(v181CardReleaseGame("chronicle-navigation"));
+    initial.corp.credits = 20;
+    const ice = putCorpIceOnServer(initial, "hq", 434);
+    let state = apply(initial, "runner", (a) => a.type === "gain_credit");
+    if (run) {
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+      );
+      state = apply(
+        state,
+        "corp",
+        (a) => a.type === "rez_ice" && a.source === ice,
+      );
+      state = apply(state, "runner", (a) => a.type === "continue_run");
+      state = apply(state, "runner", (a) => a.type === "jack_out");
+      expect(state.run).toBeUndefined();
+    }
+    state = apply(state, "runner", (a) => a.type === "gain_credit");
+    assertReplay(initial, state);
+    for (const side of ["corp", "runner"] as const) {
+      const context = getPlayerView(state, side).publicEvents;
+      const events = context.slice(initial.eventLog.length);
+      const start = events.find(
+        (e) => e.publicPayload.actionType === "start_run",
+      );
+      const runClosed = new Set([`run:0:${start?.eventId}`]);
+      const turnClosed = new Set(["turn:runner:2"]);
+      const credits = events.filter(
+        (e) => e.publicPayload.actionType === "gain_credit",
+      );
+      expect(credits).toHaveLength(2);
+      for (const locale of ["fr", "en", "de"] as const) {
+        const t = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+        });
+        const turnGroup = t("group.turn", {
+          side: t("side.runner"),
+          number: 2,
+        });
+        const runGroup = t("group.run", { server: t("server.hq") });
+        const collapse = (group: string) => t("panel.collapseGroup", { group });
+        const expand = (group: string) => t("panel.expandGroup", { group });
+        const labels = (html: string) =>
+          markupAttributes(html, "button", "aria-label");
+        const ids = (html: string) =>
+          markupAttributes(html, "div", "data-read-key");
+        for (const loaded of [false, true]) {
+          const show = (keys: Set<string>) =>
+            render(events, context, locale, side, keys, loaded);
+          const open = show(new Set());
+          expect(labels(open)).toEqual(
+            run
+              ? [collapse(turnGroup), collapse(runGroup)]
+              : [collapse(turnGroup)],
+          );
+          const closed = show(turnClosed);
+          expect(labels(closed)).toEqual([expand(turnGroup)]);
+          expect(ids(closed)).toEqual([]);
+          const creditIds = credits.map((e) => String(e.eventId)).reverse();
+          expect(ids(open)).toEqual(expect.arrayContaining(creditIds));
+          if (run) {
+            expect(ids(open)).toContain(String(start!.eventId));
+            const onlyTurn = show(runClosed);
+            expect(labels(onlyTurn)).toEqual([
+              collapse(turnGroup),
+              expand(runGroup),
+            ]);
+            expect(ids(onlyTurn)).toEqual(creditIds);
+          }
+        }
+      }
+    }
+  },
+);
+
+it("distinguishes a concrete public choice from a generic acknowledgement regardless of source wording", () => {
+  // Synthetic public receipts keep the old German filter phrase in the source itself.
+  const choice: PublicGameEvent = {
+    type: "resolve_choice",
+    eventId: 5,
+    stateVersionBefore: 4,
+    stateVersionAfter: 5,
+    publicPayload: { actor: "corp", actionType: "resolve_choice" },
+  };
+  expect(shouldSuppressChronicleEventItem(choice)).toBe(true);
+  expect(
+    shouldSuppressChronicleEventItem({
+      ...choice,
+      publicPayload: {
+        ...choice.publicPayload,
+        strategicPlanningGroupChoiceResolved: true,
+        drawReplacementSourceTitle: "eine Entscheidung beantwortet",
+      },
+    }),
+  ).toBe(false);
+});
+
+it("binds support and an ICE reaction to the actual start across revisions and late details", () => {
+  // Synthetic receipts isolate the public association independently of the card catalogue.
+  const event = (
+    eventId: number,
+    actionType: string,
+    data: Record<string, unknown>,
+  ): PublicGameEvent => ({
+    eventId,
+    type: actionType,
+    stateVersionBefore: eventId - 1,
+    stateVersionAfter: eventId,
+    historyRevision: eventId < 3 ? 0 : 7,
+    publicPayload: {
+      actor: "runner",
+      chronicleTurnSide: "runner",
+      chronicleTurnNumber: 2,
+      actionType,
+      ...data,
+    },
+  });
+  const pending = event(1, "start_run", {
+    runnerCostPenaltySupportWindowOpened: true,
+    serverId: "hq",
+  });
+  const support = event(2, "activated_card_ability", {
+    cardImplementationAbility: "activated",
+    cardImplementationAbilityTiming: "runner_cost_penalty_support",
+  });
+  const start = event(3, "start_run", { serverId: "hq" });
+  const reaction = event(4, "trigger_ability", {
+    actor: "corp",
+    sourceDefinitionId: 434,
+    runPhase: "encounter",
+  });
+  const abort = event(5, "jack_out", { jackOutBeforeAccess: true });
+  const earlier = event(1, "activated_card_ability", support.publicPayload);
+  const events = [earlier, support, start, reaction, abort];
+  for (const locale of ["de", "en", "fr"] as const) {
+    for (const loaded of [false, true]) {
+      const ids = (keys: Set<string>) =>
+        markupAttributes(
+          render(events, events, locale, "runner", keys, loaded),
+          "div",
+          "data-read-key",
+        );
+      expect(ids(new Set(["run:0:3"]))).toEqual(["5", "4", "3", "2", "1"]);
+      const gap = [earlier, start, reaction, abort];
+      expect(
+        markupAttributes(
+          render(gap, gap, locale, "runner", new Set(["run:7:3"]), loaded),
+          "div",
+          "data-read-key",
+        ),
+      ).toEqual(["1"]);
+      expect(ids(new Set(["run:7:3"]))).toEqual([]);
+      const unopened = render(
+        [pending, support],
+        [pending, support],
+        locale,
+        "runner",
+        new Set(),
+        loaded,
+      );
+      expect(unopened).not.toMatch(/<button class="chronicleGroup run\b/u);
+    }
+  }
+});
+
+it("waits for the natively funded HQ run and collapses the support together with that start", () => {
+  const initial = toRunnerTurn(v181CardReleaseGame("chronicle-payment"));
+  const bank = addAllAtOnceGripCard(initial, 210, "bank");
+  const before = apply(
+    initial,
+    "runner",
+    (a) => a.type === "install_card" && a.source === bank,
+  );
+  addRezzedCorpRootForTest(before, 544, "hq", "run_tax");
+  before.runner.credits = 0;
+  const opened = apply(
+    before,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  const supported = apply(
+    opened,
+    "runner",
+    (a) =>
+      a.payload?.cardId === bank &&
+      a.payload?.cardImplementationAbilityTiming ===
+        "runner_cost_penalty_support",
+  );
+  const started = apply(
+    supported,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  assertReplay(before, started);
+  expect(opened.run).toBeUndefined();
+  expect(opened.runner.clicks).toBe(before.runner.clicks);
+  expect(opened.runnerCostPenaltySupportWindow?.paymentContext).toBe(
+    "runner_run_start",
+  );
+  expect(started.run?.attackedServerId).toBe("hq");
+  expect(started.runner.clicks).toBe(before.runner.clicks - 1);
+  expect(started.runner.credits).toBe(1);
+  for (const viewer of ["runner", "corp"] as const) {
+    const events = getPlayerView(started, viewer).publicEvents;
+    const window = events.slice(before.eventLog.length);
+    expect(window).toHaveLength(3);
+    const [pending, payment, run] = window;
+    expect(pending!.publicPayload.runnerCostPenaltySupportWindowOpened).toBe(
+      true,
+    );
+    expect(run!.publicPayload.actionType).toBe("start_run");
+    for (const locale of ["de", "en", "fr"] as const) {
+      const ids = (html: string) =>
+        markupAttributes(html, "div", "data-read-key");
+      const t = createTranslator({
+        locale,
+        messages: messages[locale],
+        namespace: "Chronicle",
+      });
+      const startText = t("event.runStarted", {
+        subject: "",
+        server: t("server.hq"),
+      })
+        .replace(/^[\s:]+/u, "")
+        .toLocaleLowerCase(locale);
+      const partial = getPlayerView(supported, viewer).publicEvents;
+      const during = render(
+        partial.slice(before.eventLog.length),
+        partial,
+        locale,
+        viewer,
+        new Set(),
+        false,
+      );
+      expect(during).not.toMatch(/<button class="chronicleGroup run\b/u);
+      expect(ids(during)).toEqual([String(payment!.eventId)]);
+      expect(markupText(during).toLocaleLowerCase(locale)).not.toContain(
+        startText,
+      );
+      const after = render(window, events, locale, viewer, new Set(), false);
+      expect(
+        markupText(after).toLocaleLowerCase(locale).split(startText),
+      ).toHaveLength(2);
+      expect(ids(after)).toEqual([
+        String(run!.eventId),
+        String(payment!.eventId),
+      ]);
+      expect(
+        ids(
+          render(
+            window,
+            events,
+            locale,
+            viewer,
+            new Set([`run:0:${run!.eventId}`]),
+            false,
+          ),
+        ),
+      ).toEqual([]);
+    }
+  }
+});

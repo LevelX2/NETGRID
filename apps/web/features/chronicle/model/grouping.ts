@@ -1,3 +1,4 @@
+import { isRemoteServerId, publicEventIdentity } from "@netgrid/shared";
 import type {
   PublicGameEvent,
   Side,
@@ -125,10 +126,7 @@ export function resolvedRunStartServer(
   return server;
 }
 
-export function chronicleRunGroupLabelFromEvent(
-  event: PublicGameEvent,
-  translate?: ChronicleTranslate,
-): string | null {
+export function chronicleRunGroupFromEvent(event: PublicGameEvent) {
   const actionType = stringValue(event.publicPayload.actionType) ?? event.type;
   const redirectsRun =
     event.publicPayload.startOfRunRedirectDecision === "apply" ||
@@ -145,23 +143,52 @@ export function chronicleRunGroupLabelFromEvent(
         payloadBooleanValue(event.publicPayload, "autoPassChosenIce") ===
           true)) ||
     redirectsRun;
-  if (!startsRun) return null;
-  const serverLabel =
+  if (
+    !startsRun ||
+    event.publicPayload.prepaidRunPaymentPending === true ||
+    event.publicPayload.runnerCostPenaltySupportWindowOpened === true
+  )
+    return null;
+  const serverId =
+    stringValue(event.publicPayload.selectedServerId) ??
     resolvedServer ??
-    stringValue(event.publicPayload.selectedServerLabel) ??
-    stringValue(event.publicPayload.serverLabel);
-  const label = stringValue(event.publicPayload.label);
-  if (translate) {
-    const target = serverLabel
-      ? semanticServerLabel(serverLabel, translate)
-      : translate("server.unknown");
-    return translate("group.run", { server: target });
-  }
-  const target =
-    (serverLabel
-      ? displayServerLabel(serverLabel)
-      : runTargetFromLabel(label)) ?? "einen Server";
-  return `Run auf ${target}`;
+    stringValue(event.publicPayload.serverId);
+  if (
+    serverId !== undefined &&
+    serverId !== "hq" &&
+    serverId !== "rd" &&
+    serverId !== "archives" &&
+    !isRemoteServerId(serverId)
+  )
+    throw new Error("chronicle_run_server_binding_invalid");
+  const { eventId, historyRevision } = publicEventIdentity(event);
+  return {
+    key: `run:${historyRevision}:${eventId}`,
+    serverId: serverId ?? null,
+    target:
+      serverId ??
+      stringValue(event.publicPayload.selectedServerLabel) ??
+      stringValue(event.publicPayload.serverLabel),
+  };
+}
+
+export function chronicleRunGroupLabelFromEvent(
+  event: PublicGameEvent,
+  translate?: ChronicleTranslate,
+): string | null {
+  const run = chronicleRunGroupFromEvent(event);
+  return run && chronicleRunGroupLabel(run, translate);
+}
+
+export function chronicleRunGroupLabel(
+  run: NonNullable<ReturnType<typeof chronicleRunGroupFromEvent>>,
+  translate?: ChronicleTranslate,
+): string {
+  if (translate)
+    return translate("group.run", {
+      server: semanticServerLabel(run.target, translate),
+    });
+  return `Run auf ${displayServerLabel(run.target) ?? "einen Server"}`;
 }
 
 export function turnLabel(

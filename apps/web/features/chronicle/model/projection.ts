@@ -27,7 +27,9 @@ import {
 } from "./chronicle-access-trash";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { corpDrawPublicProgress } from "./chronicle-corp-draw";
-import { formatChronicleEvent } from "./event";
+import { prepareEvent } from "./event-facts";
+import { describeChoice } from "./actions";
+import { successfulRunCreditLossChronicleSummary } from "./access";
 import { payloadAbilityId } from "../../actions/action-payload";
 import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { formatActionUse } from "./action-use";
@@ -339,7 +341,7 @@ export function shouldSuppressChronicleEventItem(
     return !payload.counterMutations?.some(
       (mutation) => mutation.counterType === "bug",
     );
-  if (actionType === "jack_out")
+  if (actionType === "jack_out" || actionType === "start_run")
     return payload.runnerCostPenaltySupportWindowOpened === true;
   if (isSocialEngineeringHiddenAmountSelectionEvent(event)) return true;
   if (
@@ -409,8 +411,10 @@ export function shouldSuppressChronicleEventItem(
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;
-    const item = formatChronicleEvent(event, "runner");
-    if (item.title.includes("eine Entscheidung beantwortet")) return true;
+    const { facts, item } = prepareEvent(event, "runner", {});
+    if (successfulRunCreditLossChronicleSummary(payload, item.cardTitle))
+      return false;
+    return !describeChoice(facts, item);
   }
   if (actionType !== "continue_run" || payload.encounterContinue !== true)
     return false;

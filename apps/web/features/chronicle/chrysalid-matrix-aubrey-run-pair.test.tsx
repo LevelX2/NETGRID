@@ -275,7 +275,7 @@ it("keeps both Archives runs in Runner turn 2 across replay, live tails and rejo
                   header: () => null,
                   collapsed: false,
                   groups: [
-                    new Set(closed ? ["turn:Zug 2 - Runner"] : []),
+                    new Set(closed ? ["turn:runner:2"] : []),
                     () => {},
                   ],
                   reading: new ReadingPosition("top"),

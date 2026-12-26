@@ -271,7 +271,7 @@ it("does not combine income across a payment, an event gap, another source, priv
       translate,
     )[0]!,
     groupKind: "corp",
-    turnGroupLabel: "Zug 3 - Korp",
+    turn: { key: "turn:corp:3" },
   });
   const first = entry(event(1));
   const next = entry(event(2));
@@ -298,6 +298,7 @@ it("does not combine income across a payment, an event gap, another source, priv
   for (const changed of [
     entry(event(4)),
     entry(event(2, { turnSerial: 4 })),
+    { ...next, turn: { key: "turn:corp:5" } },
     entry(
       event(2, {
         publicPayload: {
