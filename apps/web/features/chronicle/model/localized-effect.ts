@@ -383,7 +383,8 @@ export function formatSemanticChronicleEffect(
     };
   }
   const flatline =
-    effect.reason === "runner_counter_run_start_damage"
+    effect.reason === "runner_counter_run_start_damage" ||
+    effect.reason === "first_runner_tag_damage"
       ? effect.flatline === true
       : publiclyRevealedDamage && event.publicPayload.flatline === true;
   const damageType = semanticDamageTypeLabel(

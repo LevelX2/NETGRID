@@ -145,4 +145,8 @@ Kopie kommt aus der verbleibenden Quellenliste. Die erfasste Instanzfolge
 und die Zahl der Antworten binden die verbleibenden Quellen. Die Ziehzahl
 bleibt auch während einer Wahl nach Abschluss der Ziehsequenz prüfbar. Fehlende Einträge, fremde
 Quellen und vertauschte Reihenfolgen scheitern beim Import und vor der
-Antwort. Beim Spielende verfallen abhängige Arbeiten.
+Antwort. Bei einem offenen Marker müssen Art, Seite und Kennung der
+Wahl zum konkreten Präventions- oder Ersatzfenster und zu dessen
+Eröffnungsversion passen. Die anschließende Erstschadenreaktion darf
+keinen Auftrag zum Zugwechsel übernehmen. Beim Spielende verfallen
+abhängige Arbeiten.

@@ -92,6 +92,14 @@ function resultPayload(
   };
 }
 
+export function firstDamageChoiceId(
+  pending: NonNullable<GameState["pendingFirstDamageRewards"]>,
+  version: number,
+) {
+  // Public IDs identify the decision, never the physical copy.
+  return `first_damage_draw_${pending.turnSerial}_${pending.answered + 1}_${version}`;
+}
+
 /** Open immediately so the existing damage/effect/run owners can suspend. */
 export function openFirstDamageReward(state: GameState): void {
   const pending = state.pendingFirstDamageRewards;
@@ -109,8 +117,7 @@ export function openFirstDamageReward(state: GameState): void {
   if (!reward) return;
   const projection = runnerDirectDrawProjectionPayload(state, [reward.amount]);
   state.pendingChoice = {
-    // Public choice IDs identify the decision, never the physical copy.
-    choiceId: `first_damage_draw_${pending.turnSerial}_${pending.answered + 1}_${state.stateVersion + 1}`,
+    choiceId: firstDamageChoiceId(pending, state.stateVersion + 1),
     source: FIRST_DAMAGE_DRAW_SOURCE,
     sourceCardInstanceId: reward.sourceCardId,
     sourceCardDefinitionId: reward.sourceDefinitionId,

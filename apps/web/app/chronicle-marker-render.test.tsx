@@ -54,6 +54,8 @@ const cards = {
   340: { title: "Green Knight Surge Buffers", type: "hardware" },
   439: { title: "Cerberus", type: "ice" },
   467: { title: "Mastiff", type: "ice" },
+  724: { title: "Emergency Mandate", type: "agenda" },
+  525: { title: "City Surveillance", type: "asset" },
   732: { title: "All-Night Pharmacy", type: "resource" },
 };
 it("sacrifices the protection, not the marker source", () => {
@@ -91,6 +93,20 @@ const cases = () => {
     draw: answer(first, "draw"),
     lethal: answer(decline, "pass"),
     mix: start(mixed),
+    tag: answer(
+      answer(
+        start(markerFixture({ hand: 4, tax: true, agendas: [724], copies: 2 })),
+        "draw",
+      ),
+      "take_tag",
+    ),
+    tagLethal: answer(
+      answer(
+        start(markerFixture({ hand: 2, tax: true, agendas: [724], copies: 2 })),
+        "draw",
+      ),
+      "take_tag",
+    ),
   };
 };
 const outcomes = cases();
@@ -115,7 +131,14 @@ for (const side of ["runner", "corp"] as const)
           }[locale];
           const receipt = state.eventLog.at(-1)!.publicPayload;
           expect(texts[1]).toEqual(text);
-          if (key === "full" || key === "part") {
+          if (key === "tag" || key === "tagLethal") {
+            expect(text).toContain("Emergency Mandate");
+            expect(text).toContain("2 " + net);
+            expect(text).not.toContain("Cerberus");
+            expect(receipt.cardsTrashed).toBe(key === "tag" ? 2 : 1);
+            if (key === "tagLethal") expect(text).toMatch(/flatlin/i);
+            else expect(text).not.toMatch(/flatlin/i);
+          } else if (key === "full" || key === "part") {
             const hardware =
               key === "full" ? cards[342].title : cards[340].title;
             const source = key === "full" ? "Mastiff" : "Cerberus";
