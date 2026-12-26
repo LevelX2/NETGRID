@@ -116,6 +116,8 @@ kein abgeschlossener Schritt angegeben ist.
 |---|---|---|
 | 04a.12.2 · Start, 3 vor dem Run | `run-duration-payment.ts` über `start-run-action-execution.ts`, ferner `fundSignedActivatedRun` und der vorausbezahlte Start in `card-implementation-run-deps.ts`. `runStartTaxCredits` ist der Preis. `runStartTaxPaid` erreicht über `public-card-ability-context.ts` nur einzelne Zweige. | `event-details/run-start.ts`, `chronicle-aubrey-run-pair.ts`, 12.1. Newsgroup Taunting aus `agenda-global-random.test.ts`, Front Money mit und ohne Nachfinanzierung und `rip-skin-inductance-trodes.native.test.ts` mit 544 direkt und nach Bankhilfe. Aktivierung, Gebühr, anschließenden Creditverlust und Start trennen. Beide Runs des Paars prüfen. |
 | 04a.11 und 12.2 · Verstärkung und Bruch, 4 | `runner-breaker-action-execution.ts` für Pump, Einzelbruch und erneuten Versuch beim nächsten Wächter, `card-runtime-deps-hosts.ts` für Mehrfachbruch. `recordBreakerCreditPayment` schreibt nur für `pump_breaker` und `break_subroutine`. | `breaker-payment.ts`, `effects.ts`. Grundfälle in 04a.2 und 04a.11 geprüft. In 12.2 beim nächsten freien Bruch die tatsächlich angebotene Wiederholung mit Aufpreis gegen den kostenlosen Fall prüfen, auch bei Gegen-Trace. |
+| 04a.12.2c · Verlust beim Start | `applyRunStartCreditLoss` schreibt `lose_credits` mit `reason: start_of_run`. Beim vorausbezahlten Start fehlt der offene Auslöser im Ereignis trotz vorhandener Bindung im Angebot. | Gegenprobe in `chronicle-run-start-tax.test.tsx` mit Front Money, zweimal 544 und 30 im Archiv. Nach +4 und Zahlung 2 steht aktuell „1 Credits durch eine Karte verloren“. Die offene Ursache und den tatsächlichen Verlust (auch 0) in beiden Sichten und im Replay belegen. |
+| 04a.12.2d · Run aus aktivierter Hardware | `fundSignedActivatedRun`, öffentliches Ziel und tatsächlich bezahlte Aktivierung. | Nach Bankhilfe bei 1279 wird der Kartentitel in `event-supplements.ts` mehrfach ausgegeben. Ziel, einmalige Aktivierung, Folge und Trash im Zusammenhang mit dem Aufpreis prüfen. Weitere gebundene Starts derselben Familie einbeziehen. |
 | 04a.12.3 · Ausstöpseln, 1 | `run-movement.ts` über `payJackOutAdditionalCost`. Nach dem Einzug ersetzt eine ältere Kopie des Payloads die Aktionsdaten. Neue Belege dabei erhalten. | `event-details/run-progress.ts`, `action-run.ts`, 12.1. `rip-shanghai-city-grid-chronicle.test.tsx` und `rip-signal-lock-chronicle.test.tsx`. Kostenlos, Aufschlag, Finanzierung und Abbruch vor dem Zugriff unterscheiden. |
 | 04a.12.4 · Eintritt, 1 | `encounter-entry.ts` über `payEncounterTaxForFutureIce`. Auch nach einem Rez der Korp zahlt der Runner, gegebenenfalls über eine eigene Fortsetzung. Beim Kopieren der Daten der Zwischenaktion den Bezug erhalten. | `effect-details.ts` und `effects.ts`, 12.2. Ball and Chain mit 434 vor 488 in `encounter-resolution.test.ts` (kontrollierte Stellung), unbezahlbar vor 589 in `per-card-followups.test.ts`. `encounter-entry.test.ts` prüft die Weitergabe mit Quellenplatzhalter. Offene Finanzierung eigens prüfen. |
 | 04a.12.5 · Subroutinen, 2 | `encounter-resolution.ts` über `payEncounterSubroutineRunCost` für die Summe aus Runende und Programmverlust, `printed-subroutine-modes.ts` für die einzelne Wahl. | `event-details/encounters.ts`, `localized-effect.ts`, 12.2. `variable-ice.test.ts`, `chronicle-sibyl-payment.test.ts` und die Moduswahl bei Iris. Zahlung neben abgelehnter und gebrochener Subroutine, tatsächliche Zielpositionen und Fortsetzung prüfen. |
@@ -133,8 +135,10 @@ kontrolliert gesetzten wiederkehrenden Credit auf einer offenen bzw.
 verdeckten Karte blieb 1 und der Marker verschwand. Die letzten beiden
 öffentlichen Ereignisse der Korp meldeten denselben Preis und Saldo,
 ohne Beleg der offenen Quelle. Die beiden Marker sind synthetische
-Prüfdaten. Für 04a.12.2 zusätzlich die tatsächlich erreichbaren
-Guthabenarten anhand der Quellenfilter prüfen.
+Prüfdaten. Beim Abgleich in 04a.12.2a hatten alle 27 Definitionen mit
+wiederkehrenden Credits eine Zweckbindung, die den regulären Start
+ausschließt. Den tatsächlichen Einzug belegt inzwischen
+[`runCreditPayments`](../../engine/public-event-payload-architecture.md#bezahlte-run-kosten).
 
 **Weitere Einzüge außerhalb dieser beiden Funktionen.** 04a.13 prüft
 `payment/runner-event-payment.ts`, `spendRunnerTagRemovalCredits` in

@@ -41,6 +41,7 @@ import {
   chronicleRunGroupFromEvent,
   chronicleRunGroupLabel,
 } from "./model/grouping";
+import { runStartFunding } from "./model/run-credit-payment";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -667,7 +668,10 @@ function chronicleEntriesWithRunGroups(
       (activeRun && chronicleEventBelongsToActiveRun(event, actionType)
         ? activeRun
         : null);
+    const runFundingSettled =
+      !!start && runStartFunding(actionType, event.publicPayload);
     const eventItem = formatChronicleEvent(event, side, {
+      runFundingSettled,
       ...(contextByEventId[event.eventId] ?? {}),
       omitTurnActorPrefix: true,
       runServerLabel: run?.target ?? null,
@@ -686,6 +690,7 @@ function chronicleEntriesWithRunGroups(
       },
     );
     const items =
+      (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
       shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds) ||
       accessOutcomePlan.suppressedAccessEventIds.has(event.eventId)
         ? effectItems
@@ -771,7 +776,7 @@ function chronicleEntriesWithRunGroups(
   return entries;
 }
 
-/** Only adjacent support receipts immediately before a real start share its control. */
+/** Only contiguous support and the bound opening share a real start’s control. */
 function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
   type Run = NonNullable<ReturnType<typeof chronicleRunGroupFromEvent>>;
   const openings = new Map<PublicGameEvent, Run>();
@@ -785,9 +790,20 @@ function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
       if (
         previous.eventId + 1 !== next.eventId ||
         previous.stateVersionAfter !== next.stateVersionBefore ||
-        previous.publicPayload.nextTurnSide ||
-        !chroniclePaymentSupportBelongsToRunPayload(previous.publicPayload)
+        previous.publicPayload.nextTurnSide
       )
+        break;
+      const windowId = event.publicPayload.runnerCostPenaltySupportWindowId;
+      if (
+        windowId !== undefined &&
+        event.publicPayload.runCreditPayments?.some((p) => p.purpose === "startTax") &&
+        previous.publicPayload.runnerCostPenaltySupportWindowOpened === true &&
+        previous.publicPayload.runnerCostPenaltySupportWindowId === windowId
+      ) {
+        openings.set(previous, run);
+        break;
+      }
+      if (!chroniclePaymentSupportBelongsToRunPayload(previous.publicPayload))
         break;
       openings.set(previous, run);
       next = previous;

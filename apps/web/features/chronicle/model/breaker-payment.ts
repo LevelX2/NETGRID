@@ -1,26 +1,17 @@
 import {
   isPublicResolvedGameEffectId,
   publicEventIdentity,
-  type CardDefinitionId,
   type PublicGameEvent,
 } from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
-import type { RunnerPayment } from "./credit-payment";
+import type { RunnerReservePayment } from "./credit-payment";
 import type { ChronicleTranslate } from "./types";
 
-type Reserve = {
-  effectId: number;
-  definitionId: CardDefinitionId;
-  amount: number;
-  counter: "bit" | "recurring_credit";
-  remaining: number;
-};
+type Reserve = RunnerReservePayment["reserves"][number] & { effectId: number };
 
-export type BreakerPayment = RunnerPayment & {
+export type BreakerPayment = RunnerReservePayment & {
   kind: "breaker";
   reserves: Reserve[];
-  hiddenHostedCredits: number;
-  badPublicityCredits: number;
 };
 
 export function hasPumpDebt(event: PublicGameEvent): boolean {
@@ -240,41 +231,4 @@ function readBreakerPayment(
     hiddenHostedCredits,
     reserves,
   };
-}
-
-export function breakerPaymentText(
-  payment: BreakerPayment,
-  name: (id: CardDefinitionId) => string | undefined,
-  t: ChronicleTranslate,
-) {
-  const { total, poolCredits } = payment;
-  if (total === 0) return t("event.breakerPaymentFree");
-  if (total === poolCredits)
-    return t("event.breakerPaymentPoolOnly", { amount: total });
-  const sources = payment.reserves.map((r) => {
-    const source = name(r.definitionId);
-    if (!source) throw Error("chronicle_breaker_payment_source_missing");
-    const contribution = t("event.breakerPaymentSource", {
-      amount: r.amount,
-      source,
-    });
-    const remaining = t(
-      r.counter === "bit"
-        ? "event.breakerReserveLeft"
-        : "event.breakerRecurringLeft",
-      { remaining: r.remaining },
-    );
-    return `${contribution} (${remaining})`;
-  });
-  for (const [amount, key] of [
-    [payment.hiddenHostedCredits, "event.breakerPaymentHidden"],
-    [poolCredits, "event.breakerPaymentPool"],
-    [payment.temporaryCredits, "event.breakerPaymentTemporary"],
-    [payment.badPublicityCredits, "event.breakerPaymentBadPublicity"],
-  ] as const)
-    if (amount > 0) sources.push(t(key, { amount }));
-  return t("event.breakerPayment", {
-    amount: total,
-    sources: sources.join(", "),
-  });
 }

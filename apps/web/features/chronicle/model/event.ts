@@ -1,3 +1,4 @@
+import { hasRunPaymentContext } from "./run-credit-payment";
 import { isPaymentSupport } from "./payment-support";
 import { breakerPause, hasPumpDebt } from "./breaker-payment";
 import { germanChronicleTranslate } from "./german-chronicle";
@@ -21,6 +22,7 @@ export function formatChronicleEvent(
 ): ChronicleItem {
   if (
     context.translate ||
+    hasRunPaymentContext(event) ||
     isPaymentSupport(event) ||
     hasPumpDebt(event) ||
     event.publicPayload.runnerRunEnded === true ||

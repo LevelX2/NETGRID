@@ -1,4 +1,5 @@
-import { pumpPayment, breakerPaymentText } from "./breaker-payment";
+import { runnerReservePaymentText } from "./credit-payment";
+import { pumpPayment } from "./breaker-payment";
 import { germanChronicleTranslate } from "./german-chronicle";
 import type { EventFacts, EventDraft } from "./event-facts";
 import { numberValue, stringValue } from "./payload";
@@ -64,7 +65,7 @@ export function describePumpBreaker(facts: EventFacts, item: EventDraft): void {
       `${item.cardTitle ?? "einen Icebreaker"} gepumpt (${strength.join(", ")})`,
     );
     if (payment)
-      item.title += `. ${breakerPaymentText(payment, facts.titleForDefinitionId, germanChronicleTranslate)}`;
+      item.title += `. ${runnerReservePaymentText(payment, facts.titleForDefinitionId, germanChronicleTranslate)}`;
   }
 }
 

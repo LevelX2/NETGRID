@@ -1,3 +1,4 @@
+import { runStartFunding } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { breakerPauseTitle, breakerPause } from "./breaker-payment";
 import { basicResourceTrashPayment } from "./chronicle-corp-resource-trash";
@@ -962,6 +963,16 @@ export function formatSemanticChronicleEvent(
       category = "run";
     }
   }
+  if (runStartFunding(actionType, payload) && payload.prepaidRunPaymentPending !== true) {
+    if (!payload.serverLabel && !payload.serverId)
+      throw Error("chronicle_run_funding_target_missing");
+    const fromCard = actionType === "activated_card_ability";
+    if (fromCard && (!cardDefinitionId || !publicCardTitle(cardDefinitionId, context.cardPresentationsById)))
+      throw Error("chronicle_run_funding_source_missing");
+    explicitTitle = translate(fromCard ? "event.cardRunFunding" : "event.runFunding", {
+      subject, server, card: cardTitle,
+    });
+  }
   const title =
     explicitTitle ??
     translate(titleKey, {
@@ -1204,7 +1215,11 @@ export function formatSemanticChronicleEvent(
   const serviceDetails = archiveServiceChronicle(event, context);
   if (serviceDetails.length)
     supplemented.title += " " + serviceDetails.join(" ");
-  if (payload.mandatoryRunOnlyAction === true && actionType === "start_run") {
+  if (
+    payload.mandatoryRunOnlyAction === true &&
+    actionType === "start_run" &&
+    !runStartFunding(actionType, payload)
+  ) {
     const id = cardDefinitionIdValue(payload.mandatoryRunSourceDefinitionId);
     const source = publicCardTitle(id, context.cardPresentationsById);
     if (source)

@@ -1,3 +1,4 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
 import { freeBankSupport } from "../../test-utils/chronicle-support";
 import { poolPump } from "../../test-utils/chronicle-pump";
 import { getPlayerView } from "@netgrid/engine";
@@ -29,6 +30,7 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 
 const messages = { de, en, fr };
+const taxSource = listPublicCardViews().find((card) => card.cardDefinitionId === 544)!;
 
 function detail(cardId: number): CatalogCardDetail {
   return {
@@ -82,6 +84,7 @@ function render(
         events={events}
         turnContextEvents={context}
         side={side}
+        cardPresentationsById={{ 544: taxSource }}
         cardDetailsById={loaded ? { 434: detail(434) } : {}}
         displayMode="text-card"
         detailMode="simple"
@@ -337,11 +340,16 @@ it("waits for the natively funded HQ run and collapses the support together with
         false,
       );
       expect(during).not.toMatch(/<button class="chronicleGroup run\b/u);
-      expect(ids(during)).toEqual([String(payment!.eventId)]);
+      expect(ids(during)).toEqual([
+        String(payment!.eventId),
+        String(pending!.eventId),
+      ]);
+      expect(markupText(during)).toMatch(/steht noch aus|pending|reste à effectuer/u);
       expect(markupText(during).toLocaleLowerCase(locale)).not.toContain(
         startText,
       );
       const after = render(window, events, locale, viewer, new Set(), false);
+      expect(markupText(after)).toContain(taxSource.localizations?.[locale]?.title ?? taxSource.title);
       expect(
         markupText(after).toLocaleLowerCase(locale).split(startText),
       ).toHaveLength(2);
@@ -349,6 +357,20 @@ it("waits for the natively funded HQ run and collapses the support together with
         String(run!.eventId),
         String(payment!.eventId),
       ]);
+      // A context-only payment is not evidence in the displayed window.
+      const gap = render([pending!, run!], events, locale, viewer, new Set(), false);
+      expect(ids(gap)).toEqual([String(run!.eventId), String(pending!.eventId)]);
+      expect(markupText(gap)).toMatch(/steht noch aus|pending|reste à effectuer/u);
+      const other = {
+        ...run!,
+        publicPayload: {
+          ...run!.publicPayload,
+          runnerCostPenaltySupportWindowId: pending!.publicPayload.runnerCostPenaltySupportWindowId! + 1,
+        },
+      };
+      const mismatch = [pending!, payment!, other];
+      expect(ids(render(mismatch, mismatch, locale, viewer, new Set(), false)))
+        .toContain(String(pending!.eventId));
       expect(
         ids(
           render(

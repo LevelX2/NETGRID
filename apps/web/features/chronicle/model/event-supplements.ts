@@ -3,13 +3,13 @@ import { rezPayment, rezPaymentText } from "./rez-payment";
 import { isPaymentSupport } from "./payment-support";
 import {
   breakerPayment,
-  breakerPaymentText,
   breakerPause,
   hasPumpDebt,
   pumpDebtText,
   pumpPayment,
 } from "./breaker-payment";
-import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment } from "./credit-payment";
+import { runCreditPaymentText } from "./run-credit-payment";
+import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment, runnerReservePaymentText } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
@@ -86,8 +86,10 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  const activationIncome: string[] = [];
+  const runPayments = runCreditPaymentText(event, name, t);
   const pump = pumpPayment(event);
-  if (pump) outcomes.push(breakerPaymentText(pump, name, t));
+  if (pump) outcomes.push(runnerReservePaymentText(pump, name, t));
   const breaker = breakerPayment(event);
   const breakCost = n("breakSubroutineTotalCost", "breakSubroutineCreditCost");
   if (breaker) {
@@ -99,7 +101,7 @@ export function chronicleEventSupplement(
         ? t("event.breakerPaymentPoolOnly", { amount: 0 })
         : breakCost && breaker.poolCredits === breaker.total
           ? t("details.breakCost", { amount: breakCost })
-          : breakerPaymentText(breaker, name, t),
+          : runnerReservePaymentText(breaker, name, t),
     );
   }
   const rez = rezPayment(event);
@@ -1356,12 +1358,21 @@ export function chronicleEventSupplement(
       if (compact) hasCompactOutcomes = true;
       continue;
     }
+    // Prepaid income is available for the start tax. Reactions such as
+    // redirection and ICE strength offers are opened only after the debit.
+    const destination =
+      p.prepaidRunActivationPaid === true &&
+      effect.kind === "gain_credits" &&
+      effect.sourceDefinitionId === p.sourceDefinitionId &&
+      effect.side === "runner"
+        ? activationIncome
+        : outcomes;
     if (compactKey) {
       const result = t(`details.${compactKey}`, {
         amount: known(amount),
         damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
       });
-      outcomes.push(
+      destination.push(
         !sourceCardResult && effect.side !== item.actor
           ? t("details.compactForSide", {
               subject:
@@ -1375,7 +1386,7 @@ export function chronicleEventSupplement(
       hasCompactOutcomes = true;
       continue;
     }
-    outcomes.push(
+    destination.push(
       t(`details.${key}`, {
         damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
         amount: known(amount),
@@ -1395,6 +1406,8 @@ export function chronicleEventSupplement(
       }),
     );
   }
+  if (activationIncome.length || runPayments.length)
+    outcomes.unshift(...activationIncome, ...runPayments);
   if (
     n("hostedCreditsAfter") !== undefined &&
     n("hostedCreditsAfter") !==

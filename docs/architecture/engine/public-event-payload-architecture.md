@@ -331,6 +331,15 @@ Beiträge enthalten weder Einzelzeilen noch Kartenreferenzen. Die
 Sichtprobe setzt gezielt freie Guthaben auf Testkarten. Die gedruckten
 wiederkehrenden Credits des aktuellen Kartenbestands sind zweckgebunden.
 
+Öffnet der Runstart ein Zahlungsfenster, erscheint die öffentliche
+`runnerCostPenaltySupportWindowId` beim Öffnen und erneut beim Einzug.
+Der für eine vorausbezahlte Aktivierung verbrauchte Klick gehört zur
+Aktivierung. Normale und gebundene Starts verbrauchen ihren Klick erst
+beim Abschluss. Die Chronik zeigt den offenen Status bis zum zugehörigen
+bezahlten Start. Dafür müssen die Fenster-ID und der lückenlose Verlauf
+über die Bankaktionen im sichtbaren Ausschnitt zusammenpassen. Die
+Aktivierung selbst und die Bankaktionen bleiben erhalten.
+
 ## Bankhilfe im Zahlungsfenster
 
 Die Eröffnung über `runnerCostPenaltySupportWindowOpened` enthält bei

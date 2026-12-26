@@ -1,3 +1,4 @@
+import { runStartFunding } from "../features/chronicle/model/run-credit-payment";
 import { breakerPause } from "../features/chronicle/model/breaker-payment";
 import {
   payloadBooleanValue,
@@ -885,7 +886,8 @@ export function actionSoundForActionType(
   payload?: Record<string, unknown> & Pick<PublicEventPayload, "resumedBreaker">,
 ): ActionSoundKind | undefined {
   if (payload) {
-    if (breakerPause(actionType, payload)) return undefined;
+    if (breakerPause(actionType, payload) || runStartFunding(actionType, payload))
+      return undefined;
     if (actionType === "resolve_choice" && payload.canceledBreaker)
       return "rez_card";
     if (actionType === "resolve_choice" && payload.resumedBreaker) {

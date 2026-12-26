@@ -17,6 +17,54 @@ export type RunnerPayment = {
   temporaryCredits: number;
 };
 
+export type RunnerReservePayment = RunnerPayment & {
+  hiddenHostedCredits: number;
+  badPublicityCredits: number;
+  reserves: Array<{
+    definitionId: CardDefinitionId;
+    amount: number;
+    counter: "bit" | "recurring_credit";
+    remaining: number;
+  }>;
+};
+
+export function runnerReservePaymentText(
+  payment: RunnerReservePayment,
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+) {
+  const { total, poolCredits } = payment;
+  if (total === 0) return t("event.breakerPaymentFree");
+  if (total === poolCredits)
+    return t("event.breakerPaymentPoolOnly", { amount: total });
+  const sources = payment.reserves.map((r) => {
+    const source = name(r.definitionId);
+    if (!source) throw Error("chronicle_runner_payment_source_missing");
+    const contribution = t("event.breakerPaymentSource", {
+      amount: r.amount,
+      source,
+    });
+    const remaining = t(
+      r.counter === "bit"
+        ? "event.breakerReserveLeft"
+        : "event.breakerRecurringLeft",
+      { remaining: r.remaining },
+    );
+    return `${contribution} (${remaining})`;
+  });
+  for (const [amount, key] of [
+    [payment.hiddenHostedCredits, "event.breakerPaymentHidden"],
+    [poolCredits, "event.breakerPaymentPool"],
+    [payment.temporaryCredits, "event.breakerPaymentTemporary"],
+    [payment.badPublicityCredits, "event.breakerPaymentBadPublicity"],
+  ] as const)
+    if (amount > 0) sources.push(t(key, { amount }));
+  return t("event.breakerPayment", {
+    amount: total,
+    sources: sources.join(", "),
+  });
+}
+
 /** The installation debit is one receipt. Only poolCredits moves the pool.
  * runnerInstallPaymentPublicPayload reports a set of definitions for the
  * entire hosted share, without an amount per definition or physical copy. */

@@ -108,7 +108,15 @@ export function buildEventWithHost(
   const publicEventType = publicEventTypeForAction(state, legalAction);
   const reveal = revealForPublicEvent(state, legalAction);
   const visibilityClass = eventVisibilityForAction(legalAction);
-  const actionUseContext = publicActionUseContext(previousState, legalAction);
+  // A prepaid activation has already spent its click. Ordinary and signed
+  // starts leave it unspent while the Runner can still activate a bank.
+  const awaitingRunCost =
+    legalAction.payload?.runnerCostPenaltySupportWindowOpened === true &&
+    state.runnerCostPenaltySupportWindow?.paymentContext === "runner_run_start" &&
+    legalAction.runnerPrepaidRunQuote?.stage !== "activation";
+  const actionUseContext = awaitingRunCost
+    ? {}
+    : publicActionUseContext(previousState, legalAction);
   // Public context is constructed after action resolution from already-public
   // payload data. Event building owns final PublicPayload assembly, while
   // public-context.ts remains read-only and free of state mutation.
@@ -342,7 +350,7 @@ export function buildEventWithHost(
     actionType: publicEventType,
     label: publicLabel(legalAction),
     ...actionUseContext,
-    ...runnerCostPenaltySupportEventContext(state, legalAction),
+    ...runnerCostPenaltySupportEventContext(previousState, state, legalAction),
     ...actionContext,
     ...runnerConnectionProgrammePublicContext(legalAction),
     ...archiveServicePublicEvent(previousState, state, legalAction),
@@ -517,10 +525,17 @@ function publicCorpZoneObservations(
 }
 
 function runnerCostPenaltySupportEventContext(
+  previousState: GameState,
   state: GameState,
   legalAction: LegalAction,
 ): Record<string, unknown> {
   if (legalAction.payload?.runnerCostPenaltySupportWindowOpened !== true) {
+    const prior = previousState.runnerCostPenaltySupportWindow;
+    if (
+      prior?.paymentContext === "runner_run_start" &&
+      legalAction.payload?.runnerCostPenaltySupportWindowClosed === true
+    )
+      return { runnerCostPenaltySupportWindowId: prior.windowId };
     return {};
   }
   const windowId = legalAction.payload.runnerCostPenaltySupportWindowId;
