@@ -3864,6 +3864,7 @@
       "hiddenIceMaintained": "{subject}: Wartung an einem verdeckten ICE vor {server} durchgeführt · Überlastungsmarker entfernt.",
       "hiddenRootMaintained": "{subject}: Wartung an einer verdeckten Karte im Root von {server} durchgeführt · Überlastungsmarker entfernt.",
       "hiddenCardMaintained": "{subject}: Wartung an einer verdeckten Karte durchgeführt · Überlastungsmarker entfernt.",
+      "endTurnSourceTrashed": "{subject}: {card} am Zugende getrasht.",
       "turnEnded": "{subject}: Zug beendet.",
       "actionForgone": "{subject}: Aktion übersprungen.",
       "actionResolved": "{subject}: Aktion ausgeführt."
@@ -4828,8 +4829,8 @@
       "scoreWithPreviouslyScoredTitleDifficulty": "{agenda} benötigte wegen {sources} insgesamt {requirement} Entwicklungen ({amount} zusätzlich).",
       "sourceTrashedTaggedTurnEndUnpreventably": "{source} wurde am Ende des Runner-Zugs wegen einer Markierung getrasht. Das konnte nicht verhindert werden.",
       "sourceTrashedRunStart": "{source} wurde wegen des Runstarts getrasht.",
-      "leavePlayLost": "{subject}: {source} verlässt das Spiel; Spiel verloren.",
-      "leavePlayPaid": "{subject}: {source} verlässt das Spiel; {paid} {paid, select, 1 {Credit} other {Credits}} bezahlt.",
+      "leavePlayLost": "{subject}: {source} verlässt das Spiel. Zahlung von {amount, plural, one {# Credit} other {# Credits}} nicht möglich. Spiel verloren.",
+      "leavePlayPaid": "{subject}: {source} verlässt das Spiel. {paid, plural, one {# Credit} other {# Credits}} bezahlt.",
       "actionsGained": "{subject}: durch {source} {amount} {amount, select, 1 {zusätzliche Aktion} other {zusätzliche Aktionen}} erhalten.",
       "franchiseFunded": "{source}: {amount} Franchisemarker erhalten. Bestand: {balance}.",
       "franchiseSkipped": "{source}: {amount} Franchisemarker eingesetzt; Pflichtziehen ausgelassen. Noch {balance} Marker.",

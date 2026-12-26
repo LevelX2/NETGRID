@@ -3864,6 +3864,7 @@
       "hiddenIceMaintained": "{subject}: performed maintenance on a hidden piece of ice protecting {server} · removed the overload counter.",
       "hiddenRootMaintained": "{subject}: performed maintenance on a hidden card in the root of {server} · removed the overload counter.",
       "hiddenCardMaintained": "{subject}: performed maintenance on a hidden card · removed the overload counter.",
+      "endTurnSourceTrashed": "{subject}: trashed {card} at the end of the turn.",
       "turnEnded": "{subject}: ended the turn.",
       "actionForgone": "{subject}: skipped an action.",
       "actionResolved": "{subject}: performed an action."
@@ -4828,8 +4829,8 @@
       "scoreWithPreviouslyScoredTitleDifficulty": "{agenda} required {requirement} advancement counters due to {sources} ({amount} extra).",
       "sourceTrashedTaggedTurnEndUnpreventably": "{source} was trashed at the end of the Runner turn because the Runner was tagged. This could not be prevented.",
       "sourceTrashedRunStart": "{source} was trashed because a run started.",
-      "leavePlayLost": "{subject}: {source} leaves play; lost the game.",
-      "leavePlayPaid": "{subject}: {source} leaves play; paid {paid} {paid, select, 1 {credit} other {credits}}.",
+      "leavePlayLost": "{subject}: {source} leaves play. Unable to pay the required {amount, plural, one {# credit} other {# credits}}. Game lost.",
+      "leavePlayPaid": "{subject}: {source} leaves play. Paid {paid, plural, one {# credit} other {# credits}}.",
       "actionsGained": "{subject}: gained {amount} {amount, select, 1 {additional action} other {additional actions}} through {source}.",
       "franchiseFunded": "{source}: placed {amount} franchise counters. Total: {balance}.",
       "franchiseSkipped": "{source}: spent {amount} franchise counter; skipped the mandatory draw. {balance} remaining.",

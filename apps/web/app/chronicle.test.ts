@@ -6564,7 +6564,7 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
     expect(paidItems[0]?.title).toBe(
-      "Loan from Chiba verlässt das Spiel; Runner zahlt 10 Credits.",
+      "Loan from Chiba verlässt das Spiel. Runner zahlt 10 Credits.",
     );
     expect(paidItems[0]?.chips).toEqual(
       expect.arrayContaining(["10 Credits gezahlt"]),
@@ -6594,7 +6594,7 @@ describe("formatChronicleEvent", () => {
       "runner",
     );
     expect(lostItems[0]?.title).toBe(
-      "Loan from Chiba verlässt das Spiel; Runner verliert das Spiel.",
+      "Loan from Chiba verlässt das Spiel. Runner kann 10 Credits nicht zahlen und verliert das Spiel.",
     );
     expect(lostItems[0]?.importance).toBe("critical");
     expect(lostItems[0]?.chips).toEqual(

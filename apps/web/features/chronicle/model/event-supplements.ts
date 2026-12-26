@@ -1,3 +1,4 @@
+import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
 import { breakerPayment, breakerPaymentText } from "./breaker-payment";
 import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment } from "./credit-payment";
@@ -1392,6 +1393,7 @@ export function chronicleEventSupplement(
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
   if (
     boolean(p, "sourceTrashed") === true &&
+    !endTurnSourceTrash(p) &&
     !presentation.reportedTraceTrash &&
     !mergedEffects.some(
       (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",

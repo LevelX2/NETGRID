@@ -1,3 +1,4 @@
+import { endTurnSourceTrash } from "./leave-play-payment";
 import type { PublicGameEvent } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type {
@@ -85,8 +86,10 @@ export function formatChronicleEffectItems(
   const reserveEffectId = actionType === "repair_card"
     ? maintenancePaymentParts(payload)?.reserve?.effectId
     : undefined;
+  const endTurnTrashId = endTurnSourceTrash(payload)?.effectId;
   const displayedEffects = effects.filter(
     (effect) =>
+      effect.effectId !== endTurnTrashId &&
       effect.effectId !== reserveEffectId &&
       !paidReserves?.some((source) => source.effectId === effect.effectId) &&
       !(translate && reportedChoiceEffect(event, effect)) &&

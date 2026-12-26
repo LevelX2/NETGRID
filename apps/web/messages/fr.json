@@ -3864,6 +3864,7 @@
       "hiddenIceMaintained": "{subject} : maintenance d’une glace cachée protégeant {server} effectuée · pion Surcharge retiré.",
       "hiddenRootMaintained": "{subject} : maintenance d’une carte cachée dans la racine de {server} effectuée · pion Surcharge retiré.",
       "hiddenCardMaintained": "{subject} : maintenance d’une carte cachée effectuée · pion Surcharge retiré.",
+      "endTurnSourceTrashed": "{subject} : a effacé {card} à la fin du tour.",
       "turnEnded": "{subject} : fin du tour.",
       "actionForgone": "{subject} : une action a été ignorée.",
       "actionResolved": "{subject} : effectué une action."
@@ -4828,8 +4829,8 @@
       "scoreWithPreviouslyScoredTitleDifficulty": "{agenda} nécessitait {requirement} pions d'avancement à cause de {sources} ({amount} de plus).",
       "sourceTrashedTaggedTurnEndUnpreventably": "{source} a été effacé en fin de tour du Runner, car le Runner était marqué. Cet effacement ne pouvait pas être empêché.",
       "sourceTrashedRunStart": "{source} a été effacé à cause du lancement d'un piratage.",
-      "leavePlayLost": "{subject} : {source} quitte le jeu ; partie perdue.",
-      "leavePlayPaid": "{subject} : {source} quitte le jeu ; {paid} {paid, select, 1 {crédit payé} other {crédits payés}}.",
+      "leavePlayLost": "{subject} : {source} quitte le jeu. Paiement impossible de {amount, plural, one {# crédit} other {# crédits}}. Partie perdue.",
+      "leavePlayPaid": "{subject} : {source} quitte le jeu. {paid, plural, one {# crédit payé} other {# crédits payés}}.",
       "actionsGained": "{subject} : {amount} {amount, select, 1 {action} other {actions}} supplémentaires reçues grâce à {source}.",
       "franchiseFunded": "{source} : {amount} marqueurs de franchise placés. Total : {balance}.",
       "franchiseSkipped": "{source} : {amount} marqueur dépensé ; pioche obligatoire ignorée. {balance} restants.",

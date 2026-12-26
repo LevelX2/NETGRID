@@ -75,6 +75,20 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
   den Pool von 10 auf 14. Bei Verzicht bleibt die automatische Auszahlung
   erhalten. Bei Restguthaben entfällt die Ablage.
 
+### Zahlung beim Verlassen des Spiels
+
+- Bei der freiwilligen Ablage am Zugende gehören die öffentliche Wirkung
+  `trash_source` mit Grund `end_of_turn` und die Hauptmeldung zur selben
+  Handlung. Bei erfolgreicher Zahlung bleibt der Runner in der Aktionsphase.
+  CHR-04a.10.4 prüft den Verlust bei neun und die Zahlung bei zehn Credits.
+- Die Korp kann die Ressource bei einem getaggten Runner durch
+  `trash_resource` entfernen. In derselben Aktion betrifft die Zahlung für die
+  Ablage die Korp und die Verpflichtung beim Verlassen des Spiels den Runner.
+  CHR-04a.10.5 prüft den getrennten Preis der Korp und die Abgrenzung zum
+  bereits belegten Fähigkeitsweg über `trigger_ability`. Gegenprobe
+  `chronicle-leave-play-payment.test.tsx` mit 5 → 3 bei der Korp und
+  10 → 0 oder 9 → 9 beim Runner. CHR-07c prüft die tatsächliche Kartenbewegung.
+
 ### Abhängigkeiten der Trace-Zahlung
 
 - 04a.6 und 12.6 prüfen die vollständige Abrechnung mit vertauschten Kopien und identischer öffentlicher Zahlung. Bei gleicher öffentlicher Zuordnung von 2 und 0 Credits muss auch der Beleg gleich sein. Die laufende öffentliche Auswahl in Modern Open nennt dagegen die tatsächlich gewählte Teilmenge. In beiden Blind-Profilen bleiben diese Angaben bis zum Reveal privat.

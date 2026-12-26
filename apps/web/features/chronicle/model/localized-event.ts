@@ -1,3 +1,4 @@
+import { endTurnSourceTrash } from "./leave-play-payment";
 import { storedAccessTrashChronicle } from "./stored-access-trash";
 import { aubreyRunPairChronicle } from "./chronicle-aubrey-run-pair";
 import { runnerConnectionProgrammeChronicle } from "./runner-connection-programme";
@@ -460,6 +461,11 @@ export function formatSemanticChronicleEvent(
       { subject, source: sourceTitle, program: cardTitle },
     );
     detailChips = [sourceTitle, cardTitle];
+    category = "card";
+  } else if (endTurnSourceTrash(payload)) {
+    const card = publicCardTitle(sourceDefinitionId, context.cardPresentationsById);
+    if (!card) throw Error("chronicle_end_turn_trash_source_missing");
+    explicitTitle = translate("event.endTurnSourceTrashed", { subject, card });
     category = "card";
   } else if (
     firstResult?.kind === "take_hosted_credits" ||

@@ -13,6 +13,7 @@ import type {
   ChronicleVisibility,
   ChronicleViewer,
 } from "./types";
+import { leavePlayPayment } from "./leave-play-payment";
 import { sideValue, stringValue, numberValue } from "./payload";
 import {
   subjectFor,
@@ -500,13 +501,14 @@ export function formatChronicleEffect(
       chips.push("Quelle getrasht", "Automatisch");
       break;
     case "pay_credits_or_lose_game": {
-      const paid = numberValue(effect.paidCredits) ?? 0;
+      const { amount: due, paid } = leavePlayPayment(effect);
+      if (!sourceTitle) throw Error("chronicle_leave_play_source_missing");
       category = effect.gameLost === true ? "danger" : "economy";
       importance = effect.gameLost === true ? "critical" : "important";
       title =
         effect.gameLost === true
-          ? `${sourceTitle ?? cardTitle ?? "Eine Karte"} verlässt das Spiel; ${sideLabel(actor)} verliert das Spiel`
-          : `${sourceTitle ?? cardTitle ?? "Eine Karte"} verlässt das Spiel; ${sideLabel(actor)} zahlt ${creditText(paid)}`;
+          ? `${sourceTitle} verlässt das Spiel. ${sideLabel(actor)} kann ${creditText(due)} nicht zahlen und verliert das Spiel`
+          : `${sourceTitle} verlässt das Spiel. ${sideLabel(actor)} zahlt ${creditText(paid)}`;
       chips.push(
         effect.gameLost === true
           ? "Spielverlust"
