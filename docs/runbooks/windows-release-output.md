@@ -235,6 +235,16 @@ Testpartie, 2.930 Bildhashes und acht Vorschauen. Das gilt für die
 ausdrücklich bestätigte Wiederherstellung. Die [automatische Rückkehr](windows-updates.md#fehlschlag-und-rollback)
 hängt vom Updater des Ausgangsstands ab.
 
+Am 27.12.2026 gelang sie im selben Gast bei erneut blockiertem Webstart
+nach dem MSI-Commit. Nur der Updater in der Vorversion war vor dem
+Versuch durch den privaten Testbau aus `9d79967a3b` ersetzt worden.
+Der Updater stellte Programm und Daten wieder her, bestätigte
+`rollback_verified` und startete den Launcher selbst in der ursprünglichen
+Benutzersitzung. Der installierte Updater entsprach danach wieder dem
+Original aus 1.0.12954. Der [Bildpilot](netgrid-asset-migration.md#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+belegt diesen Rückweg für den Testbau. Für die Abnahme eines neuen
+Paketpaars muss der auslieferbare Ausgangsstand die Korrektur enthalten.
+
 Die Deckbibliothek liegt im Releaseprofil nun unter
 `NETGRID_DATA_ROOT/runtime/decks`; ein expliziter Bibliothekspfad muss innerhalb
 dieses Roots liegen. `APPDATA` entscheidet nur weiterhin über die bisherige

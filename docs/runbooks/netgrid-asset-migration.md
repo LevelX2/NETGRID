@@ -1,11 +1,12 @@
 # NETGRID-Spielbilder auf Basis- und Delta-Pakete umstellen
 
-Stand 26.12.2026 · Schritte 1–8c in `main` · Paketbau für beide Plattformen bestanden
+Stand 27.12.2026 · Schritte 1–8c in `main` · Schritt 9 lokal abgeschlossen
 
-**In Arbeit** ist der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
-mit Build 1.0.13079. Die Linux-Probe einschließlich Debian-Paket ist
-abgeschlossen. Der Windows-Updater von 1.0.12954 hat nach dem absichtlich
-gestörten Start die automatische Rückkehr vorzeitig abgebrochen.
+Der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+belegt den Bildbestand und die Rückwege für die unten genannten Prüfstände.
+Die automatische Windows-Rückkehr gelang mit dem korrigierten Updater
+des Ausgangsstands. Beim unveränderten Paketpaar war die Reparatur nötig.
+Die Nachweise für die Korrekturen gelten jeweils für den separaten Testbau.
 Die Bilddateien bleiben bis zur gesonderten Freigabe von Schritt 10 in Git.
 
 Der lokal abgenommene Commit `633b505436` ist in `main` integriert.
@@ -511,9 +512,9 @@ VPS-Installation und keine Aktivierung durch einen bloßen Paketbau.
 
 ### 9. Pilot vor dem Entfernen der Git-Bilder abnehmen
 
-#### Ausgangspunkt für die Fortsetzung
+#### Prüfstände und Ergebnis
 
-Der Pilot läuft. Verbindlicher Kandidat ist [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
+Referenz für den Pilotversuch ist [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
 mit Build `1.0.13079` und Commit `24073d97e1a357f1148a6d01928abc4d3750f974`.
 Den Commit explizit auswählen, da `main` bereits weitergelaufen ist.
 Die [Bildauswahl](../../data/card-assets/delivery-selection.json) **dieses
@@ -556,7 +557,13 @@ Die neueren Archivkopien wurden nicht erneut aus der Cloud angefordert.
 Die lokalen Messwerte, Pfadlisten und offenen Punkte stehen in
 `docs/Berichte/NETGRID-Bildverwaltung-Schritt9-20261226/Abnahme-Schritt-9.md`.
 Die Fehler- und Delta-Proben mit separaten Testkopien haben bestanden.
-Das Herauslösen bleibt bis zum vollständigen Nachweis gesperrt.
+Für 9f liegen zwei getrennte Pfadlisten und eine gemeinsame Liste vor.
+Die 4.195 weiteren Rasterdateien einschließlich der 71 ungeklärten
+Nutzungen bleiben außerhalb der Auswahl. Vor Schritt 10 die Auswahlen
+aus den aktuellen Dateien neu ermitteln und einschließlich ihrer Rollen
+mit den gesicherten Indizes vergleichen. Offene Änderungen in den
+Worktrees einbeziehen. Den tatsächlich einzusetzenden Softwarestand
+mit seinen Korrekturen gesondert prüfen und freigeben.
 
 Für Linux sind die [Neuinstallation](https://github.com/LevelX2/NETGRID/actions/runs/51917554108)
 und der [Wechsel von 12954 auf 13079](https://github.com/LevelX2/NETGRID/actions/runs/51917468293)
@@ -602,6 +609,17 @@ Stand wieder her. Nach dem Healthcheck und Start als normaler Benutzer
 stimmten erneut Build 12954, Konto, Spielzustand, die 2.930 Bildhashes
 und acht Vorschauen.
 
+In einer zweiten Launcher-Transaktion lief ausschließlich der Updater
+des Ausgangsstands als privater Testbau `1.0.12954-ng9.1` aus
+`9d79967a3b`. Das Zielsetup war bytegleich mit #432. Bei derselben
+Startstörung installierte der Updater automatisch die gesicherte
+Vorversion, stellte die Daten wieder her und meldete `rollback_verified`.
+Er startete den ursprünglichen Launcher in der Benutzersitzung.
+Programmdateien, registriertes Setup, Konfiguration, Testkonto, Spielstand,
+2.930 Bildhashes, acht Vorschauen und beide Sicherungspaare wurden geprüft.
+Die Korrektur muss im bereits installierten Updater wirksam sein.
+Ein neues Zielsetup allein ändert den laufenden Updater nicht.
+
 #### Arbeitsfolge und Abnahme
 
 1. **9a – Git und Pakete vergleichen.** Zwei neue isolierte
@@ -628,10 +646,10 @@ und acht Vorschauen.
    kompatiblen, geprüften Vorgänger samt Setup, MSI, Metadaten und
    Prüfsummen festlegen. `scripts/run-windows-installer-sandbox.ps1`
    unterstützt die Vorbereitung mit `-PrepareOnly`. Für `-IncludeRollback`
-   gilt die oben beschriebene Einschränkung der Launcher-Übergabe.
+   die [Grenzen der direkten Aufrufe](windows-updates.md#fehlschlag-und-rollback)
+   beachten und den Rückweg über den echten Launcher prüfen.
    Neuinstallation des Zielstands, Update mit Testprofil und Testpartie,
-   Offline-Neustart,
-   Vollbilder und Vorschauen sowie Rückkehr bei Fehlern prüfen.
+   Offline-Neustart, Vollbilder und Vorschauen sowie Rückkehr bei Fehlern prüfen.
 4. **9d – Linux.** Auf diesem Windows-Rechner war WSL nicht eingerichtet.
    Für native Prüfungen einen isolierten Linux-Runner vorsehen. Einen
    zusätzlichen GitHub-Prüflauf nur im beauftragten Umfang ausführen.
