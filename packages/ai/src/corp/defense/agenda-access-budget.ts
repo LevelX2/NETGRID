@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import type { AccessStep, AccessSample } from "./agenda-access-observation";
 import type { CorpAccessPayment } from "../../runtime/corp-score-protection-assessment";
 import {
   publicBreakerRepair,
@@ -10,6 +11,7 @@ import { corpServerAgendaExposure } from "./corp-server-protection-reserve";
 
 type Exposure = { expectedPoints: number; maximumPoints: number };
 type Route = {
+  entry: string;
   access: string;
   clicks: number;
   count: number;
@@ -58,6 +60,7 @@ export function agendaAccessEntries(
       if (!exposure) return false;
       if (exposure.maximumPoints || id === vacantSite)
         routes.push({
+          entry: server.id,
           access: id,
           clicks,
           count,
@@ -86,7 +89,7 @@ export function agendaAccessEntries(
       const exposure = corpServerAgendaExposure(input, id);
       if (!exposure) return { reason: `missing_agenda_exposure:${id}` };
       if (exposure.maximumPoints || id === vacantSite)
-        routes.push({ access: id, clicks: 1, count: 1, exposure });
+        routes.push({ entry: id, access: id, clicks: 1, count: 1, exposure });
     }
     if (id === "archives" || id === "hq" || id === "rd") {
       for (const target of publicOffServerTargets(rig, id))
@@ -131,7 +134,9 @@ export function boundAgendaAccess(
   clicks: number,
   cash: number,
   rig: NonNullable<AiDecisionInput["playerView"]["opponent"]["rig"]>,
+  sample?: AccessSample,
 ) {
+  const path: AccessStep[] | undefined = sample ? [] : undefined;
   let maximum = 0;
   let exposure = 0;
   let visited = 0;
@@ -155,6 +160,10 @@ export function boundAgendaAccess(
     disabled?: ReadonlySet<string>,
   ): boolean {
     if (++visited > 4096) return false;
+    if (sample && path) {
+      if (points > maximum) sample.maximum = path.slice();
+      if (conditional > exposure) sample.exposure = path.slice();
+    }
     maximum = Math.max(maximum, points);
     exposure = Math.max(exposure, conditional);
     for (let i = index; i < attacks.length; i++) {
@@ -219,6 +228,18 @@ export function boundAgendaAccess(
       const firstUse = overload && !spent.has(overload.slot);
       if (firstUse) spent.add(overload.slot);
       for (const id of consumed) unavailable.add(id);
+      const maximumGain = gain - (previous?.maximum ?? 0);
+      const exposureGain = expected - (previous?.exposure ?? 0);
+      if (sample && path) {
+        sample.reached.add(access);
+        path.push({
+          entry: route.entry,
+          target: access,
+          depth: cumulative ? route.count : null,
+          maximumGain,
+          exposureGain,
+        });
+      }
       if (
         !visit(
           // A first use can unlock a paid route to an earlier pile.
@@ -232,13 +253,14 @@ export function boundAgendaAccess(
           // A run ban closes only this search for more attacks.
           lastRunOnly ? 0 : Math.max(0, remaining - (actionsLost ?? 0)),
           paid ? paid.traceEligibleCredits : cashLeft,
-          points + (gain - (previous?.maximum ?? 0)),
-          conditional + (expected - (previous?.exposure ?? 0)),
+          points + maximumGain,
+          conditional + exposureGain,
           paid ?? pools,
           after,
         )
       )
         return false;
+      path?.pop();
       if (firstUse) spent.delete(overload.slot);
       for (const id of consumed) unavailable.delete(id);
       if (previous) piles.set(access, previous);

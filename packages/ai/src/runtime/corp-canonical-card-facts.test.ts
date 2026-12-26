@@ -88,6 +88,7 @@ describe("canonical Corp card facts", () => {
       ]);
       const [run] = corpPublicDirectCentralRunProfiles(noClick, "hq");
       const starts = agendaRunStarts([{
+        entry: "hq",
         access: "hq",
         clicks: run!.clicks,
         count: run!.accessCount,
@@ -95,7 +96,7 @@ describe("canonical Corp card facts", () => {
         overload: { ...run!, inMaintenance: true, needsQuote: false, slot: 0 },
       }], 1);
       expect(starts?.get(2)).toMatchObject([
-        { clicks: 1, count: 3, repairAfterClicks: 0 },
+        { entry: "hq", access: "hq", clicks: 1, count: 3, repairAfterClicks: 0 },
       ]);
       expect(starts?.has(0)).toBe(false);
       expect(corpPublicDirectCentralRunProfiles(alias, "rd")).toEqual(
