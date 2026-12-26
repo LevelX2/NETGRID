@@ -1,0 +1,658 @@
+# Projekt First Blood – Strategische Deckanalyse
+
+Stand 26.12.2026 · Bestandsaufnahme auf `9dc53233f5` · Runner und Korp
+
+## Agenda und langfristiges Ziel
+
+Heute werten Deckeditor, Standardanleitungen und KI-Planung dieselben
+Karten für unterschiedliche Fragen aus. Dabei können sich die Aussagen
+widersprechen. Bei TRQ 14 erklärt der Leitfaden den Sieg über Faked Hit,
+während die Strategieanzeige „Unbekannt“ meldet. Für Spielende bleibt
+offen, ob die Runner-KI diesen Plan verfolgen kann.
+
+Langfristig sollen die Benutzeroberfläche und die spielenden KIs auf
+eine gemeinsame, erweiterbare Analyse der Deckstrategie zugreifen.
+**Die Arbeitspakete FB-01 bis FB-06 umfassen Phase 1.** Die beiden
+weiteren Phasen beschreiben das Ziel für spätere Aufträge.
+
+### Phase 1 – Transparenz schaffen
+
+First Blood untersucht die bisherigen Auswertungen und ermittelt parallel
+für Runner und Korp, wie ein Deck gewinnen kann, welche Karten dazu
+beitragen und welche Voraussetzungen fehlen. Für Standarddecks und eigene
+Listen gelten dieselben Kriterien. Auch ein schwaches Deck kann eine klare
+Strategie haben.
+
+Spielende erhalten eine verständlichere Strategieanzeige und bei belegten
+KI-Lücken eine Warnung bei der Deckwahl. Die Warnung sperrt kein Deck.
+Runner, Oldboy und Maestro behalten ihre bisherigen Eingaben und
+Entscheidungen.
+
+### Phase 2 – Strategische Informationen in der KI nutzen
+
+Die KIs werden schrittweise darauf umgestellt, Kartenrollen, Kombinationen
+und benötigte Spielzustände in ihre Entscheidungen einzubeziehen. Runner
+und Korp können dabei unabhängig voneinander vorgehen. Für jede betroffene
+KI zeigen Vergleiche an denselben Spielsituationen, welchen Nutzen die
+neuen Informationen bringen und ob bisherige Fähigkeiten erhalten bleiben.
+Die bisherigen Auswertungen bleiben während der Umstellung verfügbar.
+
+### Phase 3 – Strategische Deckanalyse vereinheitlichen
+
+**Die Homogenisierung beginnt erst, wenn alle betroffenen KIs auf die
+neuen Informationen umgestellt sind und die Übernahme der bisherigen
+Aufgaben nachgewiesen ist.** Eine erfolgreiche Umstellung von Maestro
+allein genügt beispielsweise nicht, solange der Runner oder Oldboy noch
+auf eine gemeinsam genutzte Auswertung angewiesen ist.
+
+Erst dann führen wir gleichartige Berechnungen zusammen und entfernen
+abgelöste Verfahren. So werden strategische Aussagen an einer Stelle
+gepflegt. Wie wertvoll eine Aktion in der aktuellen Spielsituation ist,
+entscheidet weiterhin die jeweilige KI.
+
+## Arbeitsstand
+
+**Die Bestandsaufnahme und beide Planreviews liegen vor.** Vor FB-02
+schließen wir in FB-01 die Zuordnung der bisherigen Ziele und Berechnungen
+ab und legen die unabhängigen Referenzfälle samt Erwartungen fest.
+Die Umsetzung hat noch nicht begonnen. Ein Release ist nicht festgelegt.
+
+**Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
+Der bestehende Leitfaden kann den erkannten Plan und bekannte KI-Lücken
+anzeigen. Bei eigenen Decks bleiben die Profildetails im Editor verfügbar.
+Für beide Listenarten soll die Deckauswahl vor dem Einsatz durch eine KI
+auf belegte Einschränkungen hinweisen. Automatisch verfasste Spielanleitungen
+für eigene Decks sind eine mögliche spätere Erweiterung.
+
+## Ausgangslage
+
+### Bestandsaufnahme auf 9dc53233f5
+
+Für alle aktiven Listen im [Katalog](../../../data/decks/standard-deck-catalog-1.0.0.json)
+wurden die Profile mit den Eingaben des [Guide-Prüfprogramms](../../../scripts/check-standard-deck-guides.ts)
+neu berechnet. Bei allen 139 stimmten Eingabehash, Analysehash sowie Haupt-
+und Nebenstrategien mit den [gespeicherten Anleitungen](../../../data/decks/standard-deck-guides-2.0.0.json)
+überein. Die Untersuchung umfasst Quellcode, statische Auswertungen und
+gezielte Listenvarianten. Sie liefert keine neue Messung von Spielstärke
+oder Laufzeit. Die Zahlen beschreiben diesen Stand und sind keine Sollwerte
+für künftige Kartenbestände.
+
+| Befund | Runner | Korp |
+| --- | ---: | ---: |
+| Aktive Listen | 65 | 74 |
+| Bestehende Strategieziele | 10 | 14 |
+| Weder Haupt- noch Nebenstrategie | 6 | 1 |
+| DeckDoctrine V2 · vollständig | 0 | 0 |
+| DeckDoctrine V2 · teilweise | 54 | 71 |
+| DeckDoctrine V2 · ohne ausreichende Strategieanker | 11 | 3 |
+
+Die Gegenprüfung auf `e3f043fc5a` bestätigte die Profilwerte. Bei 49 von
+65 Runner- und 73 von 74 Korp-Listen stehen mehrere Ziele unter
+`primaryStrategies`. Dazu gehören Aufbau und Suche. Aus diesen 122 Fällen
+lässt sich weder die Zahl der Mischdecks noch der Hauptweg für eine
+Warnung ablesen. Auch der erste Rang allein genügt dafür nicht.
+
+**Runner.** Alle sechs Listen ohne Zuordnung sind Faked-Hit-Decks.
+Zwölf Listen liefern ein Publicity-Signal. Dennoch führt das
+[Runnerprofil](../../../packages/ai/src/runner-strategic-intent.ts)
+Schlechte Publicity bei allen 65 unter den verworfenen Zielen. Die dort
+erwartete Bewertung für `runner.bad_publicity_pressure` fehlt im heutigen
+Zielkatalog. Als primäres Siegziel ergeben sich 54-mal Agendadiebstahl und
+elfmal „Unbekannt“. Fünf dieser elf haben durchaus eine Hauptstrategie
+für den Rig-Aufbau. Das erklärt den Unterschied zwischen Aufbau und Siegziel.
+
+Beim Fixer-Deck blieb das Siegziel nach dem Austausch von Faked Hit gegen
+Kredite bei 12, 7, 6, 1 und 0 Exemplaren jeweils offen. Die Signalzahl folgte
+dagegen genau der Kopienzahl. Der [Standarddialog](../../../apps/web/features/decks/StandardDeckGuideDialog.tsx)
+liest für `standard_runner_trq14_a5_2` eine leere [Strategieliste](../../../apps/web/features/decks/standard-deck-purpose.ts).
+So kann „Unbekannt“ neben einer zutreffenden Beschreibung der Kombination
+stehen. Der Beobachtungsstatus des Leitfadens hat eine eigene Bedeutung.
+
+**Korp.** Nur „TRQ 8 – Rent-to-Own – Grundfassung“ blieb ohne Zuordnung.
+Die [Kombinationserkennung](../../../packages/ai/src/simulation/corp-deck-combinations.ts)
+fand bei 55 von 74 Listen mindestens eine von 13 Arten möglicher Kartenpaare.
+Das [Korp-Playbook](../../../packages/ai/src/corp-deck-playbook.ts) erkannte
+drei Listen mit finanzierter Wertung und elf mit Markentransfer, darunter
+zwei mit beidem. Bei „Panzer Division“ blieb die Finanzierung mit 14, 13
+und einer Mietkaufkarte erkannt und entfiel erst bei null. Die Werte für
+Wertungsfort und beschleunigte Wertung blieben bei 83 und 74. Die
+[Fallstudie](../ai/corp-strategy-analysis.md) zeigt, warum wir die Häufigkeit
+eines benötigten Werkzeugs gesondert ausweisen müssen.
+
+**Kopierprobe.** Bei neuer ID, neuem Namen und umgekehrter Kartenreihenfolge
+blieben die Strategiewerte und beide Ranglisten aller 139 Decks gleich.
+Vier [geprüfte Taktiken](../../../packages/ai/src/deck-tactics.ts) entfielen
+bei den Kopien von „Umweg übers Archiv“, „Restwert-Express“, „Noch eine Tür“
+und „Zoll oder Zunder“. Bei „Geplanter Verschleiß“ und „Panzer Division“
+entfielen zusätzlich hinterlegte Korp-Präferenzen. Diese Bindungen an
+geprüfte Fassungen bleiben erhalten. Die Kopie kann dieselbe Kombination
+enthalten. Ein Nachweis, der auf einer solchen Präferenz beruht, gilt
+jedoch nur für die tatsächlich geprüfte Fassung.
+
+### Was heute verwendet wird und was First Blood übernehmen kann
+
+| Vorhandene Quelle | Heutige Verwendung | Übernahme für First Blood |
+| --- | --- | --- |
+| [CardSpecs](../../../packages/cards/src/specs) und [Karten-Hints](../ai/strategy-signals-guide.md) | Wirkungen, taktische Signale, Rollen, Risiken und Unterstützung einzelner Strategien | Mechanische Fakten aus den CardSpecs lesen. Hints begründen mögliche Rollen. Den konkreten Zweck aus der Liste ableiten. |
+| [Strategieprofil AI006](../../../packages/ai/src/deck-doctrine-strategy.ts) | Bewertet tragende Karten und Unterstützung, dokumentiert Lücken, Sicherheit und Sperrgründe. Nur `productive` erreicht die Ranglisten. Diese wirken auf [Starthand](../../../packages/ai/src/deck-opening-hand.ts), [Abwurf](../../../packages/ai/src/runtime/discard-fit-bonus.ts) und [aktuelle Strategie](../../../packages/ai/src/runtime/strategic-runtime-context.ts). | Kartenbelege und Lücken nutzen. Den Siegweg unabhängig von der Freigabe zur Planwahl bestimmen. |
+| [Deckfähigkeiten](../../../packages/ai/src/deck-capabilities.ts) | Verbinden Deckbestand mit sichtbaren Karten, aktuellen Orten und legalen Angeboten. Unterstützen unter anderem Suche, Brecherwahl, Finanzierung und Wertungsplanung. | Nur statische Voraussetzungen übernehmen. Ein Werkzeug im Deck kann auf der Hand fehlen. |
+| [Runner-Aufbau](../../../packages/ai/src/runner-deck-engine-doctrine.ts) | Ermittelt Anbieter, Kopien, Alternativen, Verbrauch, Rückholung und kompatible Einnahmen. Die [Rig-Planung](../../../packages/ai/src/runner/rig-coverage/coverage-plan-module.ts) berücksichtigt etwa die einzige passende Brecherdefinition. | Abhängigkeiten, Ersatzmöglichkeiten und den Wert weiterer Kopien je Einsatz untersuchen. |
+| [Korp-Ausrichtung](../../../packages/ai/src/corp-strategic-intent.ts) und [Außenforte](../../../packages/ai/src/remote-doctrine-profile.ts) | Wirtschafts- und Bestrafungsprofil beeinflussen die Ausrichtung. Für Außenforte werden Zweck, Schutz und Zeitpunkt abgeleitet. | Ziel, Mittel und Voraussetzung trennen. Ein Tag allein genügt nicht für einen Flatline-Plan. |
+| [Korp-Vorbereitung](../../../packages/ai/src/simulation/corp-deck-preparation.ts) und [Maestro-Kontext](../../../packages/ai/src/runtime/maestro-forecast.ts) | Ermitteln mögliche Partner, fehlende und knappe Gruppen, konkurrierende Nutzungen und Alternativen. Maestro erhält diese Fakten für den Planvergleich. | Das Verfahren für beide Seiten nutzen. Ein Paar belegt weder eine finanzierte Folge noch die tatsächliche Wahl durch Maestro. |
+| [DeckDoctrine V2](../../../packages/ai/src/deck-doctrine-diagnostic.ts) | Ergänzt das heutige Profil um Kartenrollen, Abdeckung und Warnungen. Der Gesamtstatus dient der Diagnose. Die Korp-Vorbereitung übernimmt auch Rollendaten. | Zuerst prüfen, welche Ableitungen sich unverändert lesen lassen. Der Gesamtstatus eignet sich weder als KI-Warnung noch als unabhängige Strategieerkennung. |
+| [Deckbauauswertung](../../../scripts/lib/standard-deck-scoring.ts) und [Editorprofil](../../../apps/web/app/api/decks/strategy-profile/strategy-profile-data.ts) | Die Auswertung kennt Ziehchancen und Kostenbeispiele. Das heutige Editorprofil verlangt eine gültige Liste. | Vorhandene Rechenverfahren nutzen und prüfbare Aussagen zu Entwürfen getrennt ausgeben. |
+
+Der [Verwendungsvertrag](../../../packages/ai/src/deck-doctrine-strategy.ts#L160)
+führt die zusammengefassten Runnerprofile für Abdeckung, Wirtschaft, Aufbau,
+Druck und Verteidigung sowie die Korp-Profile für ICE, Wertung und Außenforte
+als Diagnose. Ähnliche Fakten erreichen die Planung über andere Wege.
+### Zuordnung für die spätere Vereinheitlichung
+
+FB-01 ergänzt die Bestandsaufnahme je Berechnung um Frage, Quelle,
+heutige Leser, möglichen Ersatz und Gegenprobe. Auch festhalten, welche
+Aufgaben beim bisherigen Verfahren bleiben. Die folgenden Beispiele
+zeigen die Abgrenzung für beide Seiten.
+
+| Heutige Frage und Leser | Was die gemeinsame Analyse liefern kann | Was eigenständig bleibt und wie wir es prüfen |
+| --- | --- | --- |
+| Welche Brecher hat der Runner? Die Rig-Planung liest Anbieter und verfügbare Exemplare. | Passende Kartendefinitionen, Mengen und Ersatzmöglichkeiten. | Dieselbe Liste einmal mit dem einzigen Brecher auf der Hand und einmal mit installiertem Brecher prüfen. Die aktuelle Einsatzbereitschaft darf sich unterscheiden. |
+| Wie finanziert die Korp ICE? Playbook und Verteidigungsplanung nutzen unterschiedliche Angaben. | Finanzierungswege, benötigte Partner und Zahlungstermine. | Die [Zahlungsprognose](../../../packages/ai/src/corp/defense/central-installment-budget.ts) hängt vom aktuellen Guthaben ab. Bei gleichbleibender Liste das Guthaben am Zahlungstermin ändern. Eine geprüfte Deckpräferenz hat eine eigene Bindung. |
+
+Erst in Phase 3 darf eine Berechnung entfallen. Für jeden Leser muss
+die neue Quelle dieselbe fachliche Frage beantworten und die Gegenprobe
+bestehen. Das schließt Editor, Anleitungspflege, Simulation und
+Wiederaufnahme ein. Die Abnahme einer einzelnen KI genügt dafür nicht.
+
+## Was die Analyse ausgibt
+
+| Bereich | Was der Befund erklärt |
+| --- | --- |
+| 1. Siegstrategien | Welche Ziele die Liste aus eigener Kraft oder unter Bedingungen erreichen kann. |
+| 2. Spielweisen | Welche Wege zum Ziel führen und welche davon zusammenpassen oder konkurrieren. |
+| 3. Kartenrollen | Welchen Zweck jede Karte und jede relevante Verwendung in dieser Liste hat. |
+| 4. Kombinationen | Welche Wirkungen, Partner, Reihenfolgen und austauschbaren Voraussetzungen zusammengehören. |
+| 5. Strategische Bedürfnisse | Welche eigenen oder gegnerischen Zustände dem Plan in welcher Phase helfen. |
+| 6. Schwächen und Abhängigkeiten | Wo Reichweite, Finanzierung, Verfügbarkeit, Timing oder konkurrierender Verbrauch den Plan begrenzen. |
+| 7. KI-Unterstützung | Welche Teile für die gewählte Variante belegt, ungeprüft oder nachweislich eingeschränkt sind. |
+
+Je Weg drei Fragen getrennt beantworten und die verbleibende Unsicherheit
+jeweils begründen.
+
+| Frage | Erforderliche Angaben |
+| --- | --- |
+| Welche Absicht ist erkennbar? | Tragende Wirkungen, Mengen, Unterstützung und konkurrierende Ziele. Eine fehlende Voraussetzung kann eine erkennbare Absicht vereiteln. |
+| Wie weit reicht der Plan? | Ausgangslage, Mindestbedarf, Reihenfolge, Fristen, Verbrauch, fremde Entscheidungen und mögliche Abwehr. Direkte Beiträge, bedingte Fortsetzung und belegten Engpass unterscheiden. Eine Summe allein belegt keine ausführbare Folge. |
+| Wie verfügbar sind die Mittel? | Einzelhäufigkeit und bei benötigten Partnern gemeinsame Ziehchance. Deckgröße, Zahl der gezogenen Karten, Suche, Neuziehen und Rückholung als Annahmen angeben. Ohne belastbare Grundlage bleibt die Wahrscheinlichkeit offen. |
+
+Bei „Panzer Division“ müssen unter den ersten fünf von 45 Karten mindestens
+ein Colonel Failure und ein Rent-to-Own Contract liegen, damit beide sofort
+auf der Hand sind. Bei 14 Exemplaren des ICE und 14, 13, einer oder keiner
+Mietkaufkarte beträgt die gemeinsame Chance 72,69 %, 70,31 %, 8,87 %
+beziehungsweise 0 % (ohne Zurücklegen, Suche oder Neuziehen). So wird
+der Unterschied sichtbar, den das bisherige Merkmal `financed` verdeckt.
+
+[Deckzweck](deck-purpose-method.md), Schwierigkeit, Tempo,
+[Format und technische Spielbarkeit](format-validation.md) sowie
+[gemessene Deckleistung](deck-performance.md) behalten ihre eigenen Aussagen.
+Eine sieglose Partie beweist keine fehlende Strategie. Ein Sieg über einen
+anderen Weg bestätigt die untersuchte Kombination ebenfalls nicht.
+
+## Erweiterbarer Strategiekatalog
+
+Der [heutige Zielkatalog](../../../data/ai/strategy-goals-v1.json) umfasst
+zehn Runner- und vierzehn Korpziele. Darunter sind Brechersuche, Einkommen
+und Kartenziehen. FB-01 ordnet die vorhandenen Einträge ein und identifiziert
+Lücken. Als Arbeitsgröße erwarten wir eine zweistellige Zahl wiedererkennbarer
+Spielweisen über beide Seiten. Die Spielregeln geben deutlich weniger
+eigentliche Siegbedingungen vor.
+
+| Ebene | Runner | Korp |
+| --- | --- | --- |
+| Siegweg | Agendapunkte, Schlechte Publicity, Erschöpfung von F&E | Agendapunkte, Flatline |
+| Spielweise | HQ-Druck, F&E-Mehrfachzugriff, Außenforte angreifen, ICE umgehen oder entfernen, direkte Publicity, Connections für Publicity einsetzen | Frühe Wertung, geschütztes Wertungsfort, beschleunigter Ausbau, Markentransfer, Tag and Bag, Zugriffsschaden |
+| Unterstützung und Einschränkungen | Suche, Nachziehen, Rückholung, Zusatzaktionen, keine Brecher | Finanzierung, Kartenfluss, ICE-Kosten, Tag-Quellen, Rückholung |
+
+Die Beispiele sind Kandidaten. Jeder Eintrag erhält eine stabile Kennung,
+Seite, Zielbezug, tragende Wirkungen, alternative Voraussetzungen, Grenzen,
+Erklärung und mindestens einen unterscheidenden Gegenfall. Mehrere
+Spielweisen dürfen dasselbe Ziel bedienen. Neue Karten mit bekannten
+Wirkungen müssen ohne neuen Eintrag erkennbar sein. Bei geänderten Kriterien
+die Analyserevision erhöhen und die betroffenen Zuordnungen vergleichen.
+
+## Gemeinsame Analyse für jede Liste
+
+1. **Liste binden.** Seite, Identität, Karten und Mengen, Pool, Format samt
+   Revision und geltendes Punkteziel erfassen. Gleiche Einträge zusammenführen
+   und stabil ordnen. Inhalt, Regel- und Kartenstand sowie Analyserevision
+   bestimmen die Gültigkeit. Ein Wechsel der KI-Variante ändert nur die
+   Aussage zur Unterstützung. Für identische Listen müssen die fachlichen
+   Ergebnisse auch bei neuer ID, anderem Namen oder anderer Reihenfolge
+   gleich sein.
+2. **Wirkungen erfassen.** Vorhandene [Kartensignale](../ai/strategy-signals-guide.md),
+   [Deckbauauswertungen](deckbuilding-knowledge.md) und die aktuellen
+   [CardSpecs](../../../packages/cards/src/specs) verwenden. Für jede Wirkung
+   Quelle, Empfänger, Menge, Auslöser, Kosten, Wiederholbarkeit und Verbrauch
+   festhalten. Ein Tag ist beispielsweise Voraussetzung für bestimmte
+   Schadenskarten. Er verursacht für sich genommen keinen Schaden.
+3. **Vom Ziel zu den Voraussetzungen gehen.** Je Siegweg beschreiben, welche
+   Wirkungen den Abschluss ermöglichen und welche weiteren Karten oder
+   gegnerischen Handlungen sie benötigen. Austauschbare Quellen zusammenfassen.
+   Dieselbe verbrauchte Karte oder denselben Credit nur einmal einplanen.
+   Bei Rückholung, Zufall und gegnerischen Entscheidungen garantierte und
+   bedingte Beiträge getrennt ausweisen. Unbekannte Werte bleiben offen.
+4. **Wege einordnen.** Direkte Beiträge, passende Unterstützung, Häufigkeit,
+   Engpässe und konkurrierende Verwendungen gemeinsam betrachten. Eine
+   dominante Linie, eine zusätzliche Gelegenheit und zwei gleichwertige
+   Wege unterscheiden. Bei fehlender Trennschärfe beide Kandidaten nennen.
+   Die Sicherheit der Zuordnung und die Vollständigkeit getrennt angeben.
+   Kriterien vor der Gegenprüfung festlegen und mit Grenzfällen begründen.
+5. **Erst danach vergleichen.** Bei Standarddecks können Redaktion und
+   Deckbau neben dem Leitfaden den beabsichtigten Siegweg, die Kombination
+   und die Rollen der Schlüsselkarten strukturiert hinterlegen. Diese
+   Angaben sind an die geprüfte Fassung gebunden. Ein Widerspruch zur
+   Analyse kommt mit Belegen in die Prüfliste. Die Erkennung selbst erhält
+   weder Leitfaden noch Listen-ID als Lösung. Geänderte Kopien verlieren
+   die Bindung an die Anleitung und behalten die Analyse ihrer tatsächlichen
+   Karten.
+
+**Beispiel für begrenzte Reichweite.** Sechs Faked Hit können bei
+einmaligem Einsatz höchstens sechs Punkte liefern. Kann ein Effekt ein gespieltes
+Exemplar zurückholen, ist ein siebter Einsatz unter Bedingungen möglich.
+Die Analyse nennt dafür Quelle, zulässiges Ziel und Zusatzkosten. Bei
+ungeklärter Wiederverwendung bleibt die Obergrenze offen. Vergleichbar
+zählt bei der Korp ein zurückholbarer Schadenseffekt nur dann erneut, wenn
+auch Auslöser, Zeitpunkt und Zahlung für die Wiederholung möglich sind.
+
+**Beispiel für fehlende Brecher.** Zuerst nach Umgehung, ICE-Abbau und
+Zugriffen ohne Brechen suchen. Einen Plan ohne Runs nur aus positiven
+Belegen für einen anderen Abschluss ableiten. Fehlt beides, lautet der
+Befund „Kein verlässlicher Zugang erkennbar“. Auch ein ungeschützter
+Server bleibt ein mögliches Ziel.
+
+## Welche Aufgabe hat die Karte in diesem Deck?
+
+Die CardSpec beschreibt die Wirkung. Karten-Hints schlagen mögliche
+Verwendungen vor. First Blood prüft für jede Verwendung, welchen Bedarf
+der konkrete Plan hat und welche anderen Karten ihn decken. So lassen sich
+auch Beiträge erklären, die kein festes Kartenpaar bilden.
+
+- **Je Karte, Verwendung und Siegweg** festhalten, ob sie den Abschluss
+  trägt, vorbereitet, absichert, ersetzt oder gefährdet. Ausspielen,
+  Installieren, Aktivieren, Zurückhalten und Verbrauch getrennt begründen,
+  soweit relevant. Mehrere Rollen und „Zweck offen“ sind zulässig.
+- **Den gewünschten Zustand benennen.** Was soll sich bei der eigenen
+  oder der gegnerischen Seite verändern, wann und wofür? Welche Menge
+  reicht aus? Wo fehlen belastbare Grenzen? Zwischen Aufbau, Vorbereitung
+  eines Zeitfensters und Abschluss unterscheiden.
+- **Den Nutzen weiterer Exemplare erklären.** Weitere Kopien können
+  die Verfügbarkeit erhöhen, zusätzliche Einsätze ermöglichen oder nach
+  dem Aufbau entbehrlich werden. Nötige Partner, Ersatzkarten, Kosten,
+  Risiken und konkurrierende Verwendungen mit Kartenbelegen ausweisen.
+  Erreichbarkeit und Wahrscheinlichkeit getrennt beurteilen.
+
+### Beispiel Runner · TRQ 14 – Fixer
+
+| Karte | Aufgabe im Plan | Grenze oder Zielkonflikt |
+| --- | --- | --- |
+| 12 × Faked Hit | Von null auf sieben Punkte Schlechte Publicity kommen. Sieben Einsätze kosten allein 35 Credits. | Je zwei nicht verhinderbare Hirnschaden. Erst der siebte gutgeschriebene Punkt gewinnt auch bei gleichzeitiger Flatline. |
+| 9 × N.E.T.O. | Mit einer Aktion mehrere passende Karten auf die Hand bringen. | Jede genommene Karte kostet einen Credit. Der Chip ist kein zulässiges Ziel. Die maximale Handgröße steigt dadurch nicht. |
+| 3 × Mantis, Fixer-at-Large und 1 × Militech MRAM Chip | Die Suche kann den einzigen Chip erreichen. Er erhöht die maximale Handgröße um drei. | Ist der Chip bereits verfügbar, kann die Suche einen fehlenden Treffer oder Geld beschaffen. Der Chip verhindert keinen Schaden. |
+| 9 × Preying Mantis | Eine installierte Mantis kann eine zusätzliche Aktion liefern. In einer Liste mit Poisoned Water Supply kann sie danach als Connection verbraucht werden. | Bei Fortsetzung bleibt der nicht verhinderbare Hirnschaden am Zugende fällig. Dieselbe Installation kann nur einmal geopfert werden. |
+| 11 × Loan from Chiba | Bei Installation zwölf Credits für den Aufbau und die Treffer gewinnen. | Laufender Verlust und Zahlungspflicht von zehn Credits je Exemplar beim Verlassen des Spiels. Zahlungsunfähigkeit führt zur Niederlage. |
+
+Der Chip verschiebt die Frist. Ohne weitere Modifikatoren sinkt das
+Handlimit mit Chip nach vier überlebten Treffern auf null und nach fünf
+auf −2. Ohne Chip ist es schon nach drei Treffern negativ. Bei der
+[Abwurfprüfung](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts#L666)
+führt ein negatives Limit selbst mit voller Hand zur Niederlage. N.E.T.O.
+kann vorher Karten nachliefern. Zufälliger Schaden kann den nächsten
+Treffer kosten.
+
+**Offene Regelfrage zur Gutschrift.** Die [Siegprüfung](../../../packages/engine/src/game/win-conditions.ts)
+gibt sieben gutgeschriebenen Punkten Vorrang. Auf `e3f043fc5a` kann schon
+ein mögliches Rezzen von Department of Plausible Deniability die
+[Gutschrift aufschieben](../../../packages/engine/src/mechanics/runner-bad-publicity.ts#L99).
+Bei sechs Punkten, nur Faked Hit auf der Hand und verdeckter Abteilung
+ohne Sysop gewinnt der Runner gegen null Korp-Credits. Bei einem Credit
+endet das Spiel durch Flatline, bevor die [Antwortwahl](../../../packages/engine/src/game/choices/runner-bad-publicity-prevention.ts#L53)
+zustande kommt. Ob diese Reihenfolge trotz unmöglicher Prävention gewollt
+ist, muss getrennt geklärt werden. Bis dahin den beobachteten Ablauf als
+offene Regelfrage führen. Er begründet weder eine verbindliche Regelvorgabe
+noch einen KI-Fehler. Bei gleicher Runnersicht und gleichem Guthaben darf
+der Austausch einer unbekannten verdeckten Karte die Einschätzung des
+Runners nicht verändern.
+
+### Beispiel Korp · Welche Lage soll entstehen?
+
+Bei „Express Shutdown“ setzt Trojan Horse einen Agendadiebstahl im
+letzten Runner-Zug voraus. Ein bereits vorhandener Tag erlaubt Scorched
+Earth und Punitive Counterstrike auch ohne diesen Diebstahl. Nach einem
+fehlenden Auslöser bleiben andere Wege wie Zugriffsschaden prüfbar.
+„Classic Tag ’n’ Bag“ nutzt unter anderem Urban Renewal und Punitive
+Counterstrike. Für die Erkennung zählt die Verwertung eines Tags auch
+ohne Scorched Earth.
+
+Für eine beschleunigte Wertung braucht die Korp genügend Mittel für den
+Ausbau innerhalb eines kurzen Zeitfensters. Im geschützten Wertungsfort
+kann dieselbe Einnahmequelle vorrangig das Aktivieren von ICE finanzieren.
+Einen Marker auf Vapor Ops kann sie auszahlen oder übertragen. Beide
+Verwendungen konkurrieren um denselben Marker.
+
+Wiederkehrende Zusammenhänge lassen sich als versionierte Muster mit
+Wirkungen, Bedingungen, Alternativen und Gegenfällen von Hand pflegen.
+Ein redaktioneller Hinweis auf eine Kombination liefert dafür einen
+Prüffall. Er erteilt weder einen Spielbefehl noch eine Zusage zur KI.
+
+## Wann wird gerechnet?
+
+First Blood erhält eine eigene, lesende Auswertung. Der heutige
+[KI-Eingabepfad](../../../packages/ai/src/runtime/ai-decision-input.ts),
+die [Ableitung aus der Liste](../../../packages/ai/src/deck-doctrine-runtime-context.ts)
+und der [Cache für Entscheidungen](../../../packages/ai/src/decision-derived-cache.ts)
+bleiben unverändert.
+
+| Zeitpunkt | Geplante Berechnung und Wiederverwendung |
+| --- | --- |
+| Standarddeck bei der Katalogpflege | Den strategischen Befund für jede Fassung vorab erzeugen und mitliefern. Vor Anzeige die Bindung an die Eingaben prüfen. |
+| Eigene Liste, Import oder geänderte Kopie | Beim ersten Bedarf im Editor oder bei der KI-Auswahl berechnen. Bei gleichem Inhalt wiederverwenden. Eine Umbenennung allein erfordert keine neue Strategieanalyse. |
+| Auswahl von Deck und KI | Den Befund mit den Nachweisen für die ausgewählte Seite, Steuerung und tatsächlich wirksame Taktik oder Präferenz abgleichen. Beim Wechsel die Aussage zur Unterstützung aktualisieren. |
+| Während der Partie und bei Wiederaufnahme | Keine neue First-Blood-Berechnung für Spielentscheidungen. Die bestehende KI bewertet die aktuelle Lage weiter wie bisher. |
+
+Drei Bindungen getrennt prüfen.
+
+| Ergebnis | Maßgebliche Eingaben |
+| --- | --- |
+| Strategischer Befund | Normierte Liste inklusive Seite und Identität, Regel- und Kartenstand, Pool, Format, Punkteziel sowie Revisionen von Hints, Strategiekatalog und Analyse. Fehlt im Editor etwa die Regel für Verfolgungsgleichstände, bleibt die betroffene Aussage bedingt. |
+| KI-Unterstützung | Weg, Fähigkeit, wirksames Profil samt Variante und Stufe, Software- und Belegfassung, konkrete Voraussetzungen und gültige Taktiken oder Präferenzen. Ein geändertes Verfolgungsprofil erfordert eine neue Prüfung der betroffenen Belege. |
+| Anzeige | Aktueller sichtbarer Entwurf oder ausdrücklich gewählter, autorisierter Deckplatz. Redaktionelle Angaben nur für die geprüfte Standardfassung. Eine umbenannte Kopie kann den strategischen Befund übernehmen, ohne die Anleitung oder eine geprüfte KI-Präferenz zu erben. |
+
+Bei ungültigen oder veralteten Eingaben die betroffene Aussage ausblenden
+und im zulässigen Kontext den Grund nennen. Der bestehende Spielstart
+bleibt davon unabhängig.
+
+Vorberechnung und frische Berechnung müssen fachlich übereinstimmen.
+Für unveränderte Listen, Mengenänderungen und Variantenwechsel die Zahl
+der tatsächlichen Berechnungen prüfen. Die statische Analyse benötigt
+weder eine laufende Partie noch eine eigene dauerhafte Datenbank.
+
+## Erste Siegwege und Gegenproben
+
+### Referenzfälle vor FB-02 festlegen
+
+Für jede Liste vor Sichtung der Analyseausgaben das Ziel, die Mittel,
+den Engpass und den KI-Hinweis jeweils mit **Pflichtaussage, unzulässiger
+Aussage und zulässiger Unsicherheit** festhalten. Dazu gehören die
+Regelbedingungen, unverzichtbare Schritte, austauschbare Wege und ein
+unterscheidender Gegenfall. Die folgenden Beispiele und alle in den
+Reviews genannten Listen sind offene Kontrollen.
+
+| Offener Fall | Muss erkennbar sein | Unzulässige Aussage | Darf offenbleiben |
+| --- | --- | --- | --- |
+| Fixer mit sechs Faked Hit ohne weitere Quelle oder Rückholung | Die Absicht bleibt erkennbar. Von null reichen die direkten Beiträge allein nicht für sieben. | „Sicherer Abschluss“ oder „kein Publicity-Plan“ allein wegen der Kopienzahl. | Wie oft fremde Beiträge helfen. |
+| Express Shutdown mit Trojan Horse | Der Tag aus dieser Quelle hängt vom letzten Runner-Zug ab. Ein vorhandener Tag ist unabhängig davon verwertbar. | Die eigene Quelle liefert jederzeit einen Tag. | Ob der Runner das Zeitfenster eröffnet. |
+
+In FB-02 und FB-03 zunächst für diese beiden Listen den Weg von der
+Kartenwirkung bis zur verständlichen Erklärung verfolgen. Ein belegter
+Engpass genügt, wenn sich die vollständige Folge nicht ableiten lässt.
+Eine Suche nach optimalen Zügen gehört nicht zur Deckanalyse.
+
+### Weitere offene Kontrollen
+
+| Seite und Ziel | Was einen Weg trägt | Unterscheidende Gegenprobe |
+| --- | --- | --- |
+| Runner · Agendapunkte | Zugänge und Zugriffe über Zentralserver oder Außenforts, Brecher, Umgehung oder Entfernung von ICE | „Virtually Breakerless“ kann über Runs gewinnen. WNS License sperrt den Agendasieg erst im Spiel. Der bloße Listeneintrag genügt dafür nicht. |
+| Runner · Schlechte Publicity | Direkte oder bedingte Punkte, etwa durch Faked Hit oder Poisoned Water Supply. Finanzierung, Handkarten, Aktionen und verbrauchte Connections berücksichtigen. | Sechs TRQ-13/14-Listen mit 9 bis 12 Faked Hit von „Hidden Backdoor Sabotage“ mit zwei Kopien unterscheiden. Dort auch Frame-Up und Scaldan einbeziehen. Ein bedingter Publicity-Weg bleibt möglich. Beide TRQ-17-Varianten und „Connection Pressure“ auf Mischformen prüfen. |
+| Runner · Korp kann nicht mehr ziehen | Gezielte Erschöpfung von F&E und ein erzwungener Ziehvorgang gemäß Engine | Kartenentfernung durch Cascade und zusätzliche Ziehversuche durch Skivviss unterscheiden. Erst das erforderliche Ziehen aus leerem F&E löst die Niederlage aus. Mehrfachzugriff allein genügt nicht. |
+| Korp · Agendapunkte | Finanzierbare Wertung über geschützte Forts oder beschleunigten Ausbau, etwa bei „Panzer Division“ und „Universal Fast Advance“ | Pflichtagenden allein begründen keine bestimmte Spielweise. Bei „Classic Tag ’n’ Bag“ reicht von null eine Wertung von Political Overthrow für ein Testziel von sechs, für sieben braucht es weitere Punkte. Die Publicity-Schwelle bleibt sieben. |
+| Korp · Flatline | Zusammenpassende Schadensquellen, Tag-Vergabe und Verwertung oder Zugriffsschaden, etwa bei „Classic Tag ’n’ Bag“ und „Express Shutdown“ | Dieselben Schadenskarten ohne eigene Tag-Quelle dürfen keinen selbstständig vorbereiteten Tag-and-Bag-Plan ergeben. Tag-Quellen ohne Verwertung separat prüfen. |
+
+Weitere [Spielendgründe](../../../packages/shared/src/game-types.ts)
+in FB-01 auf eigenständig planbare Siegwege prüfen. Eine drohende eigene
+Niederlage durch unbezahlte Schulden ist zunächst ein Risiko. Seltene oder
+noch unverstandene Wirkungen im Bericht ausdrücklich markieren.
+
+### Eigene Decks als entscheidende Gegenprobe
+
+Für beide Seiten je eine Liste frei zusammenstellen, eine Standardliste
+unter neuer ID kopieren und anschließend gezielt verändern. Zusätzlich
+je Seite eine vollständig neue Kombination für die unabhängige Abnahme
+zurückhalten. Die erwarteten Aussagen vor der Auswertung dokumentieren.
+
+| Änderung | Erwartete Reaktion |
+| --- | --- |
+| Kreditquelle oder ICE-Schutz durch funktional ähnliche Karte ersetzen | Der Siegweg bleibt erkennbar. Kosten und Bedingungen werden neu erklärt. |
+| Faked Hit von zwölf auf sechs Kopien reduzieren, ohne weitere Quelle, Wiederverwendung oder fremde Beiträge | Die Absicht kann klar bleiben. Aus eigener Kraft reichen sechs Einzelpunkte für das Ziel sieben nicht aus. |
+| In TRQ 17 „misc.for-sale“ das einzige Faked Hit entfernen oder Connections reduzieren | Sechs Poisoned Water Supply und ein Faked Hit kosten regulär 29 Credits und verbrauchen zwölf installierte Connections. Ohne Faked Hit bleiben im ersten Durchlauf höchstens sechs direkte Punkte. Zufälliges Rückmischen über MIT West Tier gesondert ausweisen. |
+| Bei der Korp von 14 auf 13, eine und null passende Mietkaufkarten wechseln | Häufigkeit und Ziehchance folgen der Menge. Bei null entfällt diese Finanzierung. Andere Wege zur Wertung bleiben prüfbar. |
+| Den Träger einer Kombination entfernen, gleich viele Hilfskarten behalten | Die alte Kombination verliert ihre Begründung. Reine Unterstützung darf sie nicht erhalten. |
+| Eine gültige Liste im Editor verkürzen, eine unbekannte Karte importieren oder das Format wechseln | Alte Ergebnisse sofort ausblenden. Bei bekannten Karten den Entwurfsstand benennen. Bei unprüfbaren Eingaben betroffene Aussagen mit Grund sperren. |
+
+## KI-Unterstützung getrennt prüfen
+
+Schritt, konkrete Folge und gesamter Siegweg erhalten getrennte Aussagen.
+Jeweils die zugrunde liegenden Entscheidungen, Alternativen, Wirkung,
+Gegenfall und den geprüften Umfang festhalten. Bei der Korp
+[Oldboy und Maestro](../ai/controller-contract.md#corporation-ki) getrennt
+beurteilen. Ohne gewählte Variante die Unterschiede kenntlich machen.
+Belege nur auf Listen mit denselben relevanten Voraussetzungen übertragen.
+Widersprüche für dieselbe Situation zuerst klären oder die betroffene
+Aussage als ungeprüft kennzeichnen. Sonst die Tabelle von oben nach
+unten anwenden. Die erste zutreffende Zeile entscheidet.
+
+| Anzeige | Entscheidung im benannten Umfang |
+| --- | --- |
+| Nicht unterstützt | Ein unverzichtbarer Schritt fehlt nachweislich und hat keinen Ersatz. Das hat Vorrang vor Erfolgen bei anderen Schritten derselben Folge. Für den gesamten Siegweg müssen alle tragenden Alternativen nachweislich scheitern. |
+| Teilweise unterstützt | Mindestens eine vollständige Ausführung ist belegt und bei einer anderen Ausführung besteht eine belegte Einschränkung. Beide benennen. |
+| Unterstützt | Für den gesamten benannten Umfang wählt die KI die wesentlichen Schritte bei echten Alternativen selbst, erreicht die beabsichtigte Wirkung und reagiert angemessen auf einen unterscheidenden Gegenfall. |
+| Ungeprüft | Die Aussage ist mit den gültigen Belegen nicht entscheidbar. Fehlende, veraltete oder widersprüchliche Nachweise offenlegen. Belegte Teilschritte bleiben sichtbar, etwa „Aufbau belegt, Abschluss ungeprüft“. |
+
+Eine Lücke braucht einen nachweislich fehlenden Entscheidungspfad oder
+eine trennscharfe Fehlentscheidung bei echter Wahl. Eine einzelne verpasste
+Gelegenheit stützt nur eine situationsgebundene Aussage. Ein fehlendes
+legales Angebot, eine begründete Alternative oder eine abgewehrte Wirkung
+belegen keine fehlende Planung. Eine erzwungene Aktion prüft die Wirkung.
+Für eine Aussage über freiwilligen Verzicht muss die Alternative legal
+und bezahlbar bleiben.
+
+Die [technische Spielbarkeit](../../../packages/decks/src/classic-formats.ts#L129)
+(`aiPlayable`) prüft die Liste und die Unterstützung der einzelnen Karten.
+Sie bleibt von der strategischen Eignung getrennt. Auch `runtimeStatus`,
+die V2-Abdeckung, eine leere Rangliste oder eine niedrige Siegquote
+reichen allein für keine Einstufung der Spielweise aus.
+
+Der Runner kann bereits unter engen Bedingungen einen
+[Schritt für Publicity über Connections](../../../packages/ai/src/runner/hand-development/connection-publicity.ts)
+anbieten, etwa wenn HQ und F&E wegen fehlender Brecherabdeckung blockiert
+sind und er keinen Tag hat. Daraus folgt keine Aussage über den Aufbau
+einer Folge von Faked Hits. Den Nachweis immer auf die konkrete Spielweise
+und die tatsächlich geprüften Schritte begrenzen.
+
+### Was die geprüften Entscheidungen belegen
+
+Die Gegenprüfung vom 26.12.2026 auf `e3f043fc5a` umfasste 30 freie
+KI-Entscheidungen, sechs manuell gewählte Alternativen und 24 Replays
+mit übereinstimmendem StateHash. Die Ausgangslagen waren vorgegeben
+(Format Unlimited, Pool `originalset_proteus`, sieben Agendapunkte).
+Der lokale Prüfnachweis liegt unter
+`docs/Berichte/Projekt-First-Blood/Planreview-1/Pruefnachweis.md`.
+Es gab keine vollständigen Partien. Diese Stellungen liefern weder
+Siegquoten noch den Nachweis, dass die spätere Analyse neutral bleibt.
+
+| Stellung | Beobachtung | Reichweite des Belegs |
+| --- | --- | --- |
+| TRQ 14 – Fixer, sechs Punkte Schlechte Publicity, ein Klick, fünf Credits, keine Abwehr, eine oder drei Handkarten | Die Runner-KI 0.9 wählte auf `normal` und `hard` in allen vier Fällen einen Run auf F&E. Faked Hit gewann in allen vier kontrollierten Alternativen, bei einer Handkarte trotz Flatline. | Die KI kann den sofortigen Sieg übersehen. Der Aufbau ab null und der Ausgang des gewählten Runs bleiben offen. Bei fünf Punkten und nur Faked Hit verliert der Runner durch die Flatline beim sechsten Punkt. |
+| Express Shutdown, Agendadiebstahl im letzten Runner-Zug vorgegeben, drei Klicks, fünf Credits, kein Tag, fünf ungeschützte Runner-Handkarten | Oldboy 0.9 und Maestro 0.1 wählten auf `hard` jeweils Trojan Horse → Scorched Earth → Punitive Counterstrike. Sechs Fleischschaden führten zur Flatline. | Diese Ausführung ist belegt. Bei sechs ungeschützten Karten bliebe nach demselben Schaden eine leere Hand. Bei vier Credits fehlt nach dem Tag das Geld für Scorched Earth, ohne Diebstahl fehlt das Angebot für Trojan Horse. Der freiwillige Verzicht bei legaler Alternative bleibt ungeprüft. |
+
+### Hinweis vor dem KI-Spiel
+
+Bei einer belegten Lücke in einem Hauptweg die betroffene Folge benennen.
+Bei gleichrangigen Wegen die andere Möglichkeit sichtbar lassen. Eine
+Nebenstrategie erhält den Hinweis nur in ihren Details. Ein unbekannter
+Plan oder fehlende Prüfdaten lösen keine Negativwarnung aus. Ein Hinweis
+ändert keine Startregel.
+
+**Beispiel für die Deckwahl bei passender Version und Stufe**
+
+> **Runner-KI · Faked Hit** · Die KI kann einen sofortigen Sieg mit
+> Faked Hit übersehen. Der Aufbau über mehrere Züge ist noch ungeprüft.
+
+**Ergänzung im Standarddeck-Dialog**
+
+> **Siegweg** · Sieben Punkte Schlechte Publicity
+>
+> **Spielweise** · Faked Hit ohne Runs
+>
+> **Warum?** Zwölf Exemplare helfen, genügend Treffer zu ziehen.
+> N.E.T.O. füllt die Hand auf. Der Hirnschaden senkt das Handlimit.
+> Sobald der siebte Punkt gutgeschrieben ist, gewinnt der Runner auch
+> bei gleichzeitiger Flatline.
+
+Den Hinweis an die sichtbare, autorisierte Auswahl von Teilnehmer,
+Spielseite, Deckplatz und KI **vor der Zufallsauflösung** binden.
+Die [bestehende Deckwahl](../../../apps/web/features/match-start/resolve-match-deck-pair.ts)
+kann für `random_standard` bereits aus dem Seed eine konkrete ID liefern.
+Die Auswahl bleibt verdeckt. Für sie weder eine profilspezifische Anfrage
+auslösen noch über Text, Symbol oder Status die Strategie verraten.
+
+In FB-05 dieselbe Liste ausdrücklich und per Zufall auswählen. Nur bei
+ausdrücklicher Auswahl darf die Warnung erscheinen. Getrennte Deckpaare,
+Seitenwechsel, neue Liste, Wechsel von KI oder Stufe und Übergang zum
+Menschen prüfen. Alte Hinweise sofort entfernen und verspätete Antworten
+verwerfen. Fehlt auf einer Seite ein echter Negativbeleg, die Anzeige mit
+synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
+
+## Umsetzung und Abnahme
+
+| Paket | Voraussetzung | Ergebnis und Abnahme |
+| --- | --- | --- |
+| FB-01 · Bestand und Referenzfälle | Katalog, Anleitungen, Profile und CardSpecs | Alle 24 Ziele als Siegweg, Spielweise, Unterstützung oder Einschränkung einordnen. Mehrfachbezüge begründen, fehlende Wirkungen benennen und Leser je Berechnung zuordnen. Erwartungen und unabhängige Gegenproben vor FB-02 festlegen. |
+| FB-02 · Gemeinsame Auswertung | FB-01 | Getrennte, lesende Analyse auf Basis vorhandener Kartenfakten. Verwendbare Rollen aus DeckDoctrine V2 prüfen. Vorberechnung mit Import, Konto und lokaler Gastliste vergleichen. Gleicher Inhalt ergibt denselben strategischen Befund. Wiederverwendung nachweisen. |
+| FB-03 · Strategie und Kartenrollen | FB-02 | Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
+| FB-04 · KI-Nachweise zuordnen | FB-03 | Als siebten Bereich die Unterstützung je Weg, Fähigkeit und KI-Variante aus vorhandenen Nachweisen ableiten. Beleg oder Grund für „Ungeprüft“ angeben. Fassungsgebundene Präferenzen an Kopien gegenprüfen. |
+| FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | Warnung für beide Seiten mit Standardlisten und eigenen Listen prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
+| FB-06 · Unabhängige Abnahme | FB-01 bis FB-05 | Zurückgehaltene Listen aufdecken, Abweichungen erklären und gegen die Ausgangslage berichten. Alle festgelegten Gegenproben bestehen. Unveränderte KI-Entscheidungen nachweisen und bekannte Grenzen dokumentieren. |
+
+### Technische Übergabe
+
+- **Analyse.** Bestehende Quellen und reine Ableitungen lesend verwenden.
+  Neue Befunde erhalten eine eigene Revision und bleiben außerhalb des
+  produktiven KI-Profils. Keine Rückschreibung in Hints, Strategieziele,
+  Taktiken, Rangfolgen oder Eingaben für Planung und Bewertung. Einen
+  getrennten Einstieg in `@netgrid/ai` prüfen. Da dieses Paket bereits
+  `@netgrid/decks` nutzt, würde ein Rückimport der KI einen Zyklus erzeugen.
+- **Daten und API.** Den [gemeinsamen Validator](format-validation.md)
+  nutzen. Für den Editor die getrennte Ausgabe neben den bisherigen Daten
+  von `POST /api/decks/strategy-profile` prüfen. Entwurfsdaten ohne gültige
+  Matchliste kennzeichnen. Bestehende Profilhashes und den
+  [Validierungsvertrag](standard-deck-guide-validation.md) für Revisionen,
+  veraltete Anleitungen und Serverstart erhalten. Keine Neuberechnung
+  sämtlicher Profile bei jedem Start.
+- **Anzeige.** Die Startwarnung auch ohne aktivierte KI-Detailinformationen
+  zugänglich machen. Bei geänderten Mengen, Identität, Format oder Pool nur
+  die zum aktuellen Entwurf passende Antwort zeigen. Ohne gewählte Liste
+  keine Aussage. In DE, EN und FR auf schmaler und breiter Anzeige prüfen.
+  Bei Standarddecks Zweck und redaktionellen Text erhalten. Eigene Decks
+  brauchen keine hinterlegte Anleitung.
+- **Sichtbarkeit.** Nur die eigene ausgewählte Liste oder freigegebene
+  Standarddaten analysieren. Keine gegnerische Liste, private Analyse oder
+  neuen Daten in öffentlichen Ereignissen, Logs oder Replays ausgeben.
+  Die Anzeige verändert weder Spielstartregeln noch Engine, Zufall oder
+  StateHash.
+
+### Nachweis für unverändertes KI-Verhalten
+
+Die Vergleichsbasis ist derselbe Softwarestand mit denselben Eingaben
+ohne First-Blood-Auswertung. So bleiben parallele Arbeiten an
+[Maestro](../ai/projekt-meister.md) unabhängig prüfbar.
+
+1. An Standardlisten und Kopien jeweils vor und nach der Auswertung
+   die bisherigen Profilhashes, Haupt- und Nebenstrategien, Taktiken und
+   Korp-Präferenzen vergleichen. Jede Fassung mit sich selbst vergleichen.
+2. Für Runner, Oldboy und Maestro dieselbe Stellung einschließlich
+   Planspeicher zweimal unabhängig wiederherstellen, einmal ohne und
+   einmal nach der Analyse für die Anzeige. Die vollständigen relevanten
+   Eingaben einschließlich Sicht, legaler Aktionen, eigener Liste und
+   Zufallsbedingungen vergleichen. Bei Maestro ein tatsächlich genutztes
+   Vorschaufenster einbeziehen. Starthand, Abwurf,
+   [Planwahl](../ai/planning-architecture.md), Aktionsbewertung,
+   gewählte Aktion und Folgeauswahl müssen unverändert bleiben. Bei
+   reproduzierten Abläufen auch Replay und StateHash vergleichen.
+3. Den vom [KI-Worker](../../../apps/server/src/ai-decision-worker.ts#L170)
+   fortgeschriebenen Planspeicher einschließlich gebundener Mittel und
+   die nächste Entscheidung nach Wiederaufnahme vergleichen. Ein gleicher
+   erster Klick bei abweichender Reserve verletzt bereits die Neutralität.
+4. Den Datenfluss von der Deckwahl bis zur Entscheidung prüfen. Kein neuer
+   Befund darf in Matchzustand, KI-Eingaben, Simulation oder Auswahl gelangen.
+   Eine durch First Blood veränderte Entscheidung verhindert die Abnahme,
+   auch wenn sie in der Beispielstellung besser erscheint.
+
+### Wie wir den Nutzen prüfen
+
+Der Vergleich zählt pro Seite und Siegweg zutreffende, fehlende, falsche
+und offene Aussagen mit Bezugsmenge. Ziel und Begründung getrennt werten.
+Eine richtige Zuordnung mit falschem Grund bleibt ein Begründungsfehler.
+„Ungeprüft“ erfüllt keine Pflichtaussage. Unsicherheit ist nur dort
+zulässig, wo sie vorab vorgesehen war. Ein als sicher ausgegebener
+unmöglicher Abschluss und jede unbelegte Warnung verhindern die Abnahme.
+
+Die beiden zurückgehaltenen Fälle bleiben bis FB-06 den Entwicklern
+unbekannt. Nach einer Korrektur anhand eines aufgedeckten Falls dient
+dieser der Regression. Für eine erneute unabhängige Aussage einen
+frischen Fall verwenden.
+
+Bei Mischdecks jeden belegten Weg einzeln prüfen. Für den Katalog
+automatisch Abweichungen zu den Anleitungen auflisten und gezielt die
+Streitfälle prüfen. Die
+Anleitungen sind Vergleichsmaterial, keine fehlerfreie Wahrheit.
+Für eigene Listen separat ausweisen, ob die Erkennung auf funktionalen
+Ersatz stabil und auf entfernte Voraussetzungen empfindlich reagiert.
+
+Für die Umsetzung gelten die [Testregeln](../../runbooks/testing.md).
+Gezielt an `deck-doctrine-strategy.test.ts`, `strategy-profile-data.test.ts`,
+`deck-strategy-profile-state.test.ts` und den betroffenen Dialogtests
+anschließen. Den [Pflegecheck](standard-deck-guide-validation.md#pflege-gate)
+bei geänderten Strategiequellen einplanen. Den Katalogvergleich als lesende
+Auswertung vorsehen. Neue Partien sind dafür nicht erforderlich.
+
+**Abschlusskriterium.** Für eine zurückgehaltene Liste je Seite lassen
+sich Siegweg, benötigte Zustände und Aufgaben der Karten ohne Anleitung
+erklären. Änderungen zeigen den richtigen Unterschied oder eine begründete
+Unsicherheit. Jede Zusage und jede Warnung ist belegt. Die bisherige KI
+entscheidet unverändert. Offene Fälle werden nach fehlender Fähigkeit und
+Zahl betroffener Listen zusammengefasst.
+
+**Außerhalb von Phase 1** bleiben das Trainieren oder Erweitern der
+spielenden KI, eine eigene Steuerung pro Deck, automatische Deckumbauten,
+Spielstärkenoten und neue Messreihen. Die Entscheidung über spätere
+Verhaltensänderungen folgt erst aus den Ergebnissen.
+
+### Möglicher Einstieg in Phase 2
+
+Ausgangspunkt ist eine konkrete Fehlentscheidung. Zuerst klären, ob der
+zuständige Plan eine legale Möglichkeit auslässt, ihre Wirkung falsch
+bewertet oder eine Information aus der Liste benötigt. Der übersehene
+Sieg mit Faked Hit belegt für sich noch keinen Bedarf an Deckwissen.
+Genügen die Fakten der Stellung, ist die Ursache im zuständigen Plan zu
+untersuchen.
+
+Für einen möglichen Maestro-Versuch zwei Lagen mit gleicher Hand,
+gleichen Mitteln und denselben legalen Angeboten wählen. Nur die übrige
+eigene Liste enthält einmal einen relevanten Partner oder Ersatz. Zum
+Beispiel kann ein Marker auf Vapor Ops je nach späterem Transferziel
+unterschiedlich wertvoll sein. Zuerst prüfen, was Maestro bereits erkennt.
+Dann jede Lage mit und ohne das fehlende Merkmal aus der serverseitig
+gebundenen eigenen Liste vergleichen. Anzeige und Warnstatus bleiben
+außerhalb der KI. Im Gegenfall muss die Übertragung oder Auszahlung legal
+bleiben, während eine knappe Reserve die Abwägung verändert.
+
+Den ersten abweichenden Plan, die Mittelbindung und die tatsächliche
+Wirkung festhalten. Oldboy und Runner dienen bei einem reinen
+Maestro-Versuch als unveränderte Kontrollen. Ohne nachgewiesenen
+Zusatznutzen bleibt die bisherige Bewertung bestehen.
+
+Die Engine liefert weiterhin die legalen Aktionen. Ein belegter Zweck
+könnte der Planung helfen, eine Verwendung überhaupt in Betracht zu ziehen.
+Welchen Wert sie jetzt hat, entscheidet die KI im Vergleich mit den
+Alternativen. Dabei dürfen Karten-Hint und Deckrolle denselben Vorteil
+nur einmal einbringen. Eine als nützlich erkannte Karte erhält weder
+einen pauschalen Bonus noch den Auftrag, sie immer auszuspielen.

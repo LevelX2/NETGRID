@@ -41,6 +41,16 @@ umfasst die
 [fünf Korrekturen aus der Nachprüfung](../architecture/engine/project-lion.md#nachprüfung-vor-der-übernahme)
 und die gezielten Prüfungen am zusammengeführten Stand. Nachweise im Plan pflegen.
 
+## Projekt First Blood
+
+Der [Projektplan zur strategischen Deckanalyse](../architecture/deck-library/projekt-first-blood.md)
+enthält die Bestandsaufnahme für 65 Runner- und 74 Korp-Listen sowie die
+Ergebnisse beider Planreviews. Vor FB-02 sind die bisherigen Ziele und
+Berechnungen zuzuordnen und unabhängige Referenzfälle festzulegen.
+Die geplante Analyse erklärt Kartenrollen und warnt bei belegten KI-Lücken
+auch für eigene Listen. Die spielende KI bleibt unverändert. Die Umsetzung
+hat noch nicht begonnen.
+
 ## Deckleistung
 
 Der [Grundplan zur Deckleistung](../architecture/deck-library/deck-performance.md#grundplan)

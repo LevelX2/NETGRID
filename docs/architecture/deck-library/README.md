@@ -78,6 +78,12 @@ zusätzlichen Freigabeprozess.
 
 ### Deckzweck und Strategie
 
+[Projekt First Blood](projekt-first-blood.md) dokumentiert die Bestandsaufnahme
+für Runner und Korp. Eine getrennte Analyse soll Siegwege, Kartenrollen und
+Voraussetzungen für Standarddecks und eigene Listen nach denselben Kriterien
+erklären. Belegte KI-Lücken sollen vor dem Spiel eine Warnung auslösen.
+Die KI entscheidet unverändert. Anleitungen bleiben Standarddecks vorbehalten.
+
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer
 Absicht bleibt der Zweck offen. Deckauswahl und Editor zeigen die Hauptklasse,
