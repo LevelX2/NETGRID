@@ -324,10 +324,11 @@ it("waits for the natively funded HQ run and collapses the support together with
         messages: messages[locale],
         namespace: "Chronicle",
       });
-      const startText = t("event.runStarted", {
-        subject: "",
-        server: t("server.hq"),
-      })
+      const server = t("server.hq");
+      const standaloneStart = t("event.runStarted", { subject: "", server })
+        .replace(/^[\s:]+/u, "")
+        .toLocaleLowerCase(locale);
+      const startText = t("event.groupedRunStarted", { subject: "" })
         .replace(/^[\s:]+/u, "")
         .toLocaleLowerCase(locale);
       const partial = getPlayerView(supported, viewer).publicEvents;
@@ -348,7 +349,14 @@ it("waits for the natively funded HQ run and collapses the support together with
       expect(markupText(during).toLocaleLowerCase(locale)).not.toContain(
         startText,
       );
+      expect(markupText(during).toLocaleLowerCase(locale)).not.toContain(
+        standaloneStart,
+      );
+      expect(markupText(during)).toContain(server);
       const after = render(window, events, locale, viewer, new Set(), false);
+      expect(markupText(after)).toContain(t("group.run", { server }));
+      expect(markupText(after).split(server)).toHaveLength(2);
+      expect(markupText(after).toLocaleLowerCase(locale)).not.toContain(standaloneStart);
       expect(markupText(after)).toContain(taxSource.localizations?.[locale]?.title ?? taxSource.title);
       expect(
         markupText(after).toLocaleLowerCase(locale).split(startText),

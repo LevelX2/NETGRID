@@ -271,16 +271,16 @@ export function deriveOpponentActionCues(
       input.includeOwnCreditChanges &&
       actor === input.viewerSide &&
       creditChanges?.length;
-    if (
+    const effectsOnly =
       !input.includeOwnActions &&
       !ownCreditCue &&
       !opponent &&
       !systemCue &&
       !forcedPublicEffectCue &&
-      tracePresentation?.kind !== "trace_result" &&
-      forcedEffectCueItems.length === 0
-    )
-      return [];
+      tracePresentation?.kind !== "trace_result";
+    if (effectsOnly && forcedEffectCueItems.length === 0) return [];
+    const entryOnly = effectsOnly &&
+      forcedEffectCueItems.every((item) => item.encounterTaxStatus !== undefined);
     if (
       actionType === "end_turn" &&
       opponent &&
@@ -369,22 +369,31 @@ export function deriveOpponentActionCues(
         : {}),
       ...(traceTagOutcome ? { traceTagOutcome } : {}),
     };
+    const omitActionCue =
+      entryOnly || item.coveredByEncounterTax || technicalRezPassEvent(actionType, payload);
     const effectCues = forcedEffectCueEntries.map(
       ({ item: effectItem, tagGain, damage }): OpponentActionCue => {
         const tagGainAmount = tagGain
           ? tagGainAmountFromPublicPayload(payload)
           : 0;
-        const relatedCard = effectItem.cardDefinitionId
+        // A run-wide surcharge identifies the causing definition only.
+        // The current board cannot identify the original physical ICE.
+        const relatedCard = effectItem.cardDefinitionId && !effectItem.encounterTaxStatus
           ? visibleCards.get(effectItem.cardDefinitionId)
           : undefined;
         const relatedCardPositionBadge = relatedCard
           ? relatedIcePositionBadge(input.playerView, relatedCard)
           : undefined;
-        const effectSound = tagGain
-          ? "gain_tag"
-          : damage
-            ? undefined
-            : "tag_or_damage";
+        const effectSound = effectItem.encounterTaxStatus
+          ? effectItem.encounterTaxStatus === "unpaid" &&
+            (sound !== "run_stopped" || omitActionCue)
+            ? "run_stopped"
+            : undefined
+          : tagGain
+            ? "gain_tag"
+            : damage
+              ? undefined
+              : "tag_or_damage";
         return {
           cueId: `${cueKey(input.viewerSide, event)}:effect:${effectItem.id}`,
           eventId: event.eventId,
@@ -405,6 +414,18 @@ export function deriveOpponentActionCues(
           ),
           source: "system",
           actionType,
+          // The entry can replace a bare continuation, but never repeats
+          // the account changes already shown with a simultaneous rez.
+          ...(effectItem.encounterTaxStatus && omitActionCue && creditChanges?.length
+            ? { creditChanges }
+            : {}),
+          ...(effectItem.encounterTaxStatus && payload.encounterTaxServerId
+            ? { highlight: {
+                kind: "run" as const,
+                serverId: payload.encounterTaxServerId,
+                ...(typeof payload.runPhase === "string" ? { phase: payload.runPhase } : {}),
+              } }
+            : {}),
           title: effectItem.title,
           ...(effectItem.description
             ? { description: effectItem.description }
@@ -422,9 +443,7 @@ export function deriveOpponentActionCues(
         };
       },
     );
-    return technicalRezPassEvent(actionType, payload)
-      ? effectCues
-      : [cue, ...effectCues];
+    return omitActionCue ? effectCues : [cue, ...effectCues];
   });
 
   return cues;
@@ -1102,16 +1121,13 @@ function isForcedPublicEffectCue(
   );
 }
 
-function isForcedEffectCueItem(item: {
-  chips: string[];
-  category: string;
-  visibility: ChronicleVisibility;
-}): boolean {
+function isForcedEffectCueItem(item: ChronicleItem): boolean {
   return (
     item.visibility === "public" &&
-    item.category === "danger" &&
-    (item.chips.includes("Access-Effekt") ||
-      item.chips.includes("Tag erhalten"))
+    (item.encounterTaxStatus !== undefined ||
+      (item.category === "danger" &&
+        (item.chips.includes("Access-Effekt") ||
+          item.chips.includes("Tag erhalten"))))
   );
 }
 

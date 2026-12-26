@@ -41,7 +41,7 @@ import {
   chronicleRunGroupFromEvent,
   chronicleRunGroupLabel,
 } from "./model/grouping";
-import { runStartFunding } from "./model/run-credit-payment";
+import { encounterTax, runStartFunding } from "./model/run-credit-payment";
 import { chronicleSequencePresentation } from "./model/sequence-presentation";
 import { chronicleTurnWindows, windowTurns } from "./model/turn-windows";
 import { chronicleDeliveries } from "./model/chronicle-deliveries";
@@ -641,7 +641,7 @@ function chronicleEntriesWithRunGroups(
   partialTurn: number,
 ): GroupedEntry[] {
   const entries: GroupedEntry[] = [];
-  const { openings: runOpenings, settledExits } = chronicleRunOpenings(events);
+  const { openings: runOpenings, settledExits, settledEntries } = chronicleRunOpenings(events);
   let activeRun: ReturnType<typeof chronicleRunGroupFromEvent> = null;
   let runEndPending = false;
 
@@ -675,6 +675,7 @@ function chronicleEntriesWithRunGroups(
       ...(contextByEventId[event.eventId] ?? {}),
       omitTurnActorPrefix: true,
       runServerLabel: run?.target ?? null,
+      runGroupServerId: run?.serverId ?? null,
       accessContext:
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
       translate,
@@ -687,9 +688,12 @@ function chronicleEntriesWithRunGroups(
       {
         ...(contextByEventId[event.eventId] ?? {}),
         omitTurnActorPrefix: true,
+        runGroupServerId: run?.serverId ?? null,
+        encounterFundingSettled: settledEntries.has(event),
       },
     );
     const items =
+      eventItem.coveredByEncounterTax ||
       settledExits.has(event) ||
       (runFundingSettled && event.publicPayload.prepaidRunActivationPaid !== true) ||
       shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds) ||
@@ -782,10 +786,13 @@ function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
   type Run = NonNullable<ReturnType<typeof chronicleRunGroupFromEvent>>;
   const openings = new Map<PublicGameEvent, Run>();
   const settledExits = new Set<PublicGameEvent>();
+  const settledEntries = new Set<PublicGameEvent>();
   for (const [index, event] of events.entries()) {
     const run = chronicleRunGroupFromEvent(event);
     const exit = event.publicPayload.runCreditPayments?.some((p) => p.purpose === "jackOut");
-    if (!run && !exit) continue;
+    const entry = event.publicPayload.runnerCostPenaltySupportWindowId !== undefined
+      ? encounterTax(event) : undefined;
+    if (!run && !exit && entry?.status !== "paid") continue;
     if (run) openings.set(event, run);
     let next = event;
     for (let i = index - 1; i >= 0; i--) {
@@ -805,7 +812,16 @@ function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
         if (exit && (previous.publicPayload.actionType ?? previous.type) === "jack_out" &&
             previous.publicPayload.serverId === event.publicPayload.serverId)
           settledExits.add(previous);
-        else if (run && event.publicPayload.runCreditPayments?.some((p) => p.purpose === "startTax"))
+        else if (entry?.status === "paid") {
+          const opening = encounterTax(previous);
+          if (
+            opening?.status === "pending" &&
+            opening.source === entry.source &&
+            opening.ice === entry.ice &&
+            opening.server === entry.server &&
+            opening.due === entry.due
+          ) settledEntries.add(previous);
+        } else if (run && event.publicPayload.runCreditPayments?.some((p) => p.purpose === "startTax"))
           openings.set(previous, run);
         break;
       }
@@ -815,7 +831,7 @@ function chronicleRunOpenings(events: readonly PublicGameEvent[]) {
       next = previous;
     }
   }
-  return { openings, settledExits };
+  return { openings, settledExits, settledEntries };
 }
 
 function chronicleEventBelongsToActiveRun(
@@ -826,6 +842,7 @@ function chronicleEventBelongsToActiveRun(
   if (actionType === "end_turn" || actionType === "mandatory_draw")
     return false;
   if (
+    payload.encounterTaxServerId !== undefined ||
     chronicleActionTypeBelongsToRunContext(actionType) ||
     (chronicleActionContinuesCompletedRun(event, actionType) &&
       actionType === "trigger_ability") ||
@@ -879,6 +896,8 @@ function chronicleActionCompletesRun(
   event: PublicGameEvent,
   actionType: string,
 ): boolean {
+  if (event.publicPayload.encounterTaxServerId && event.publicPayload.result === "ended")
+    return true;
   if (actionType === "jack_out")
     return event.publicPayload.runnerCostPenaltySupportWindowOpened !== true;
   if (

@@ -9,6 +9,7 @@ import {
 } from "../../cards/public-card-presentation";
 import type {
   ChronicleTranslate,
+  ChronicleContext,
   ChronicleItem,
   ChronicleViewer,
 } from "./types";
@@ -29,12 +30,15 @@ import {
   ensurePeriod,
   uniqueChips,
   baseChips,
-  creditLabel,
   damageTypeLabel,
 } from "./wording";
 import { groupLabelFor } from "./grouping";
 import { choiceReportsTags } from "./resolved-choices";
-import { BALL_AND_CHAIN_ID, INSIDE_JOB_ID } from "./card-ids";
+import { INSIDE_JOB_ID } from "./card-ids";
+import { encounterTax } from "./run-credit-payment";
+import { runnerReservePaymentText } from "./credit-payment";
+import { chronicleServerLabel } from "./chronicle-public-location";
+import { germanChronicleTranslate } from "./german-chronicle";
 import { displayServerLabel } from "./locations";
 import {
   payloadRandomRoll,
@@ -260,87 +264,57 @@ export function runnerForgoneActionChronicleItem(
 export function encounterTaxChronicleItem(
   event: PublicGameEvent,
   side: ChronicleViewer,
-  cardPresentationsById?: PublicCardPresentationsById,
-  translate?: ChronicleTranslate,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  translate: ChronicleTranslate = germanChronicleTranslate,
+  context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem | undefined {
-  const payload = event.publicPayload ?? {};
-  const requiredAmount = positiveIntegerValue(payload.encounterTaxForFutureIce);
-  const paidAmount = numberValue(payload.encounterTaxPaid);
-  if (!requiredAmount || paidAmount === undefined) return undefined;
-
-  const sourceDefinitionId =
-    cardDefinitionIdValue(payload.encounterTaxSource) ?? BALL_AND_CHAIN_ID;
-  const sourceTitle =
-    publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
-    "Ball and Chain";
-  const encounteredIceDefinitionId =
-    cardDefinitionIdValue(payload.targetIceDefinitionId) ??
-    cardDefinitionIdValue(payload.cardDefinitionId);
-  const encounteredIceTitle =
-    publicCardTitle(encounteredIceDefinitionId, cardPresentationsById) ??
-    stringValue(payload.targetIceTitle) ??
-    stringValue(payload.title);
-  const encounteredIceSuffix =
-    encounteredIceTitle && encounteredIceTitle !== sourceTitle
-      ? ` mit ${encounteredIceTitle}`
-      : "";
-  const serverLabel = displayServerLabel(stringValue(payload.serverLabel));
-  const paid = paidAmount > 0;
-  const runnerSubject = side === "runner" ? "Du hast" : "Der Runner hat";
-  const runnerCouldNotPay =
-    side === "runner" ? "Du konntest" : "Der Runner konnte";
-
+  const tax = encounterTax(event);
+  if (!tax || (tax.status === "pending" && context.encounterFundingSettled))
+    return;
+  const name = (id: typeof tax.source) => publicCardTitle(id, cardPresentationsById);
+  const source = name(tax.source);
+  const card = name(tax.ice);
+  if (!source || !card) throw Error("chronicle_encounter_tax_card_missing");
+  const server = chronicleServerLabel(tax.server, translate);
+  const p = event.publicPayload;
+  // After an immediate pass, runDestination describes the *next* ICE.
+  const position =
+    (p.actionType ?? event.type) !== "continue_run" || p.serverId !== tax.server
+      ? undefined
+      : p.runPhase === "movement"
+        ? positiveIntegerValue(p.passedIcePosition)
+        : p.runPhase === "encounter_ice" && p.runDestination === "ice"
+          ? positiveIntegerValue(p.runDestinationIcePosition)
+          : undefined;
+  const grouped = context.runGroupServerId === tax.server;
+  const ice = position
+    ? grouped
+      ? translate("details.numberedNamedIce", { number: position, ice: card })
+      : translate("details.namedIcePosition", { card, server, position })
+    : grouped ? card : translate("details.cardAtFort", { card, server });
+  const subject = semanticChronicleSubject("runner", side, false, translate);
+  const title = tax.status === "paid"
+    ? translate("details.encounterTaxPaid", {
+        subject, source, ice,
+        payment: runnerReservePaymentText(tax.payment, name, translate),
+      })
+    : translate(
+        tax.status === "pending" ? "details.encounterTaxPending" : "details.encounterTaxUnpaid",
+        { subject, source, ice, amount: tax.due },
+      );
   return {
     id: `${event.eventId}:encounter-tax`,
     category: "run",
-    importance: paid ? "important" : "critical",
+    importance: tax.status === "unpaid" ? "critical" : "important",
     visibility: "public",
     actor: "runner",
-    title: translate
-      ? translate(
-          paid ? "details.encounterTaxPaid" : "details.encounterTaxUnpaid",
-          {
-            source: sourceTitle,
-            amount: paid ? paidAmount : requiredAmount,
-            ice: encounteredIceTitle ?? translate("card.unknown"),
-          },
-        )
-      : paid
-        ? `${runnerSubject} wegen ${sourceTitle} ${creditText(paidAmount)} für die Begegnung${encounteredIceSuffix} bezahlt.`
-        : `${runnerCouldNotPay} die von ${sourceTitle} verlangten ${creditText(requiredAmount)} nicht bezahlen; der Run endete bei der Begegnung${encounteredIceSuffix}.`,
-    description: translate
-      ? translate("details.encounterTaxRule", {
-          source: sourceTitle,
-          amount: requiredAmount,
-        })
-      : paid
-        ? `Die ungebrochene Subroutine von ${sourceTitle} gilt für den restlichen Run; nach der Zahlung läuft der Run weiter.`
-        : `Die ungebrochene Subroutine von ${sourceTitle} verlangt bei jeder weiteren ICE-Begegnung ${creditText(requiredAmount)}; ohne Zahlung endet der Run.`,
-    chips: translate
-      ? [
-          sourceTitle,
-          translate(paid ? "details.runContinues" : "details.runEnded"),
-        ]
-      : uniqueChips([
-          ...baseChips("runner", false),
-          sourceTitle,
-          paid
-            ? `${paidAmount} ${creditLabel(paidAmount)} bezahlt`
-            : `${requiredAmount} ${creditLabel(requiredAmount)} fehlen`,
-          ...(encounteredIceTitle && encounteredIceTitle !== sourceTitle
-            ? [encounteredIceTitle]
-            : []),
-          ...(serverLabel ? [serverLabel] : []),
-          paid ? "Run läuft weiter" : "Run endet",
-        ]),
-    cardDefinitionId: sourceDefinitionId,
-    cardTitle: sourceTitle,
+    encounterTaxStatus: tax.status,
+    title,
+    chips: [],
+    cardDefinitionId: tax.source,
+    cardTitle: source,
     cardDetailLines: [],
-    groupLabel: translate
-      ? translate("group.run", {
-          server: serverLabel ?? translate("server.newRemote"),
-        })
-      : groupLabelFor("run", "runner", undefined, serverLabel),
+    groupLabel: translate("group.run", { server }),
   };
 }
 

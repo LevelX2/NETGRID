@@ -23,6 +23,7 @@ export function formatChronicleEvent(
   if (
     context.translate ||
     hasRunPaymentContext(event) ||
+    event.publicPayload.encounterTaxServerId !== undefined ||
     ((event.publicPayload.actionType ?? event.type) === "jack_out" &&
       (event.publicPayload.jackOutIcePosition !== undefined ||
         event.publicPayload.jackOutBeforeAccess === true)) ||

@@ -78,19 +78,24 @@ it.each(["de", "en", "fr"] as const)(
             translate,
           ).map((i) => i.title);
           if (phase !== "ended") {
+            const result = translate(
+              phase === "opened"
+                ? "details.encounterStrengthOpened"
+                : phase === "accepted"
+                  ? "details.encounterStrengthAccepted"
+                  : "details.encounterStrengthDeclined",
+              {
+                source,
+                strength: phase === "declined" ? 0 : 3,
+                amount: phase === "declined" ? 0 : 1,
+              },
+            );
+            const rez = translate("event.cardRezzed", {
+              subject: translate(side === "corp" ? "actor.you" : "actor.corp"),
+              card: source,
+            });
             expect(item.title).toBe(
-              translate(
-                phase === "opened"
-                  ? "details.encounterStrengthOpened"
-                  : phase === "accepted"
-                    ? "details.encounterStrengthAccepted"
-                    : "details.encounterStrengthDeclined",
-                {
-                  source,
-                  strength: phase === "declined" ? 0 : 3,
-                  amount: phase === "declined" ? 0 : 1,
-                },
-              ),
+              phase === "opened" && !temporary ? `${rez} ${result}` : result,
             );
           } else {
             expect(effects).toContain(

@@ -148,6 +148,9 @@ export function formatChronicleEffectItems(
     cardPresentationsById,
     translate,
   );
+  const encounterTaxItem = encounterTaxChronicleItem(
+    event, side, cardPresentationsById, translate, context,
+  );
   if (translate) {
     const turnStartOrderItem = turnStartOrderChronicleItem(
       event,
@@ -157,7 +160,7 @@ export function formatChronicleEffectItems(
     );
     const extraItems = [
       aiBoonRunStrengthChronicleItem(event, translate),
-      encounterTaxChronicleItem(event, side, cardPresentationsById, translate),
+      encounterTaxItem,
       endTurnCreditPayoutChronicleItem(
         event,
         side,
@@ -255,11 +258,6 @@ export function formatChronicleEffectItems(
   );
   const aiBoonRunStrengthItem = aiBoonRunStrengthChronicleItem(event);
   const insideJobAutoPassItem = insideJobAutoPassChronicleItem(
-    event,
-    side,
-    cardPresentationsById,
-  );
-  const encounterTaxItem = encounterTaxChronicleItem(
     event,
     side,
     cardPresentationsById,

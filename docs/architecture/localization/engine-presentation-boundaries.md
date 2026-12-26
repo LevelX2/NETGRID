@@ -706,6 +706,32 @@ Runner-Zug 2 einschließlich Wiedereinstieg ab dem ersten Run und Pflichtzug
 der Korp. Die Tests für Zugbeginnreihenfolge und Einkommen prüfen den
 unmittelbaren und den durch Abwurf verzögerten Wechsel.
 
+## Fortangaben und Begegnungskosten in der Chronik
+
+Im Panel bezeichnet `runGroupServerId` das Fort der sichtbaren
+Run-Überschrift. Stimmen die öffentlichen Fortkennungen überein, genügt
+dieser Ort bei Runbeginn, Fortsetzung und Begegnungsgebühr. Ein
+Einzelereignis, ein Ausschnitt ohne Runbeginn und ein Aktionshinweis
+brauchen ihren eigenen Ort. Ein Rez in einem anderen Fort nennt die
+Position der aktivierten Karte. Den Zahlungsvorgang bindet allein
+`encounterTaxServerId` an das angegriffene Fort. Eine Umleitung eröffnet
+eine neue Gruppe. Kartennamen und andere Ortsangaben bleiben erhalten.
+
+Die Zahlung für eine Begegnung ist eine Wirkung des Runners, auch wenn
+sie aus einer Aktion der Korp folgt. Der Eintrag nennt Quelle, ICE und
+die tatsächlichen Anteile des Einzugs. Die Position der unmittelbaren
+Run-Fortsetzung gehört dann zur Begegnung. Andere Ergebnisse wie der Rez
+der Korp bleiben gesondert sichtbar. Eine offene Bankfinanzierung weicht
+erst bei passender Fensterkennung, Gebühr, Quelle, ICE und Fort im
+lückenlosen Ausschnitt der Zahlung. Ein unbezahlbarer Eintritt beendet
+den Run. Der Preis ist kein Beleg für die Höhe des Fehlbetrags.
+Bei sofortiger Passage bezeichnet die Zielposition der Weiterbewegung
+das nächste ICE. Die Zahlung betrifft die gerade passierte Position.
+Die Definition der Gebührenquelle erlaubt keinen Rückschluss auf ein
+bestimmtes Exemplar im heutigen Spielfeld. Der schwebende Hinweis
+übernimmt die öffentlichen Kontostände, wenn er die bloße Fortsetzung
+ersetzt. Bei gleichzeitig sichtbarem Rez erscheinen sie nur einmal.
+
 ## Zugbeginnreihenfolge
 
 Runner- und Korp-Zugbeginnwahlen liefern `presentationKey: turn_start_order`.

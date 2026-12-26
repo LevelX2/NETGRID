@@ -140,6 +140,18 @@ wiederkehrenden Credits eine Zweckbindung, die den regulären Start
 ausschließt. Den tatsächlichen Einzug belegt inzwischen
 [`runCreditPayments`](../../engine/public-event-payload-architecture.md#bezahlte-run-kosten).
 
+**Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
+`chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten
+entfernten Fort den Eintritt im HQ aus. Der gleichzeitige Zählwert von
+1026 ist auch bei 0 sichtbar. Beim Sofortpass von 93 nach Wurf 6 gehört
+die Zahlung an Position 2, die Weiterbewegung führt zu Position 1.
+Für 12.2 und 12.5 die eigenständige Darstellung des Wurfs, des
+Derez und der automatischen Passage gegen die Stärkeänderung bei 1 bis 5
+prüfen. Der native Sofortpass belegt die Positionen über
+`passedIcePosition` und `runDestinationIcePosition`. Für die Würfelfolge
+alle tatsächlichen öffentlichen Angaben einschließlich `amounts.dieRoll`
+prüfen. Ein Kartenname oder der bloße Zielwechsel belegt keine Folge.
+
 **Offene Spielsteuerung bei Ghost Town (04a.12.4).** Ghost Town (1323)
 mit zwei Virusmarkern, Ball and Chain (434) außen vor aktivem ICE 589 in
 HQ. Nach `spend_1`, zweimal „Normal fortsetzen“ und dem Passieren des

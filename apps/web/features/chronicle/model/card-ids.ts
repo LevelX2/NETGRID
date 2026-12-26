@@ -18,7 +18,6 @@ export const INSIDE_JOB_ID = 306;
 
 export const SOCIAL_ENGINEERING_ID = 323;
 
-export const BALL_AND_CHAIN_ID = 434;
 
 export const VIRAL_15_ID = 488;
 

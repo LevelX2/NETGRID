@@ -51,12 +51,17 @@ it.each(["de", "en", "fr"] as const)(
       for (const viewer of ["runner", "corp"] as const) {
         const opened = toPublicEventForSide(f.state.eventLog.at(-1)!, viewer);
         expect(shouldSuppressChronicleEventItem(opened)).toBe(false);
+        const question = translate("details.encounterStrengthOpened", {
+          source,
+          strength: 4,
+          amount: 1,
+        });
+        const rez = translate("event.cardRezzed", {
+          subject: translate(viewer === "corp" ? "actor.you" : "actor.corp"),
+          card: source,
+        });
         expect(formatChronicleEvent(opened, viewer, context).title).toBe(
-          translate("details.encounterStrengthOpened", {
-            source,
-            strength: 4,
-            amount: 1,
-          }),
+          temporary ? question : `${rez} ${question}`,
         );
         for (const option of ["use", "decline"]) {
           const s = choose(f.state, option);

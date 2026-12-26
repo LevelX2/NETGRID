@@ -65,6 +65,10 @@
         "title": "Corporate War",
         "type": "agenda"
       },
+      "434": {
+        "title": "Ball and Chain",
+        "type": "ice"
+      },
       "504": {
         "title": "Management Shake-Up",
         "type": "operation"
@@ -1392,9 +1396,23 @@
         "actor": "runner",
         "actionType": "continue_run",
         "targetIceDefinitionId": 589,
+        "encounterTaxServerId": "rd",
         "serverLabel": "R&D",
         "encounterTaxForFutureIce": 2,
         "encounterTaxPaid": 2,
+        "result": "continued",
+        "runCreditPayments": [
+          {
+            "purpose": "encounterTax",
+            "runId": 1,
+            "amount": 2,
+            "poolCredits": 2,
+            "temporaryCredits": 0,
+            "badPublicityCredits": 0,
+            "hiddenHostedCredits": 0,
+            "reserves": []
+          }
+        ],
         "encounterTaxSource": 434
       },
       "context": {},
@@ -1409,6 +1427,7 @@
         "actor": "corp",
         "actionType": "rez_ice",
         "targetIceDefinitionId": 590,
+        "encounterTaxServerId": "rd",
         "serverLabel": "R&D",
         "encounterTaxForFutureIce": 2,
         "encounterTaxPaid": 0,

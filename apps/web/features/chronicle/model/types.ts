@@ -40,6 +40,9 @@ export type ChronicleContext = {
   /** This opening has a matching paid start inside the visible, contiguous window. */
   runFundingSettled?: boolean;
   runServerLabel?: string | null;
+  /** Only the panel can establish a visible run heading with this exact target. */
+  runGroupServerId?: string | null;
+  encounterFundingSettled?: boolean;
   actionUse?: ChronicleActionUse | null;
   accessContext?: ChronicleAccessContext | null;
 };
@@ -66,6 +69,9 @@ export type ChronicleItem = {
   importance: ChronicleImportance;
   visibility: ChronicleVisibility;
   icon?: ChronicleIcon;
+  encounterTaxStatus?: "pending" | "paid" | "unpaid";
+  /** A bare continuation has no separate outcome beside its entry effect. */
+  coveredByEncounterTax?: boolean;
   actor?: Side;
   actionUse?: ChronicleActionUse;
   title: string;

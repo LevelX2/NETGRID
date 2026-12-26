@@ -866,6 +866,27 @@ export function formatSemanticChronicleEvent(
       titleKey = "event.cardAccessedInServer";
     }
   }
+  const groupedTarget = context.runGroupServerId != null &&
+    context.runGroupServerId === payload.serverId;
+  if (titleKey === "event.runStarted" && groupedTarget)
+    titleKey = "event.groupedRunStarted";
+  if (
+    titleKey === "event.cardRezzed" && !explicitTitle &&
+    payload.encounterTaxServerId && payload.serverId &&
+    payload.serverId !== payload.encounterTaxServerId
+  )
+    explicitTitle = translate("event.cardRezzed", {
+      subject: titleSubject,
+      card: translate("details.cardAtFort", {
+        card: cardTitle,
+        server: semanticServerLabel(payload.serverId, translate),
+      }),
+    });
+  const entryContinuation =
+    titleKey === "event.runContinued" && !explicitTitle &&
+    payload.encounterTaxServerId !== undefined;
+  if (entryContinuation && payload.result === "ended")
+    titleKey = "event.runEnded";
   if (titleKey === "event.runContinued" && !explicitTitle) {
     const destinationIcePosition = positiveIntegerValue(
       payload.runDestinationIcePosition,
@@ -874,17 +895,17 @@ export function formatSemanticChronicleEvent(
       payload.runDestination === "ice" &&
       destinationIcePosition !== undefined
     ) {
-      explicitTitle = translate("event.runContinuedToIce", {
+      explicitTitle = translate(groupedTarget ? "event.groupedRunToIce" : "event.runContinuedToIce", {
         subject: titleSubject,
         server,
         number: destinationIcePosition,
       });
     } else if (payload.runDestination === "root") {
-      explicitTitle = translate("event.runContinuedToRoot", {
+      explicitTitle = translate(groupedTarget ? "event.groupedRunToRoot" : "event.runContinuedToRoot", {
         subject: titleSubject,
         server,
       });
-    }
+    } else if (groupedTarget) titleKey = "event.groupedRunContinued";
   }
   const targetIceTitle =
     publicCardTitle(
@@ -1232,5 +1253,15 @@ export function formatSemanticChronicleEvent(
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);
   if (programmeDetails.length)
     supplemented.title += " " + programmeDetails.join(" ");
+  if (
+    entryContinuation &&
+    !detail && !actionUse && !supplemented.description && !mergedEffects.length &&
+    (payload.runDestination === undefined ||
+      (payload.runDestination === "ice" &&
+        payload.runPhase === "encounter_ice" &&
+        payload.serverId === payload.encounterTaxServerId)) &&
+    (payload.result !== "ended" || payload.encounterTaxPaid === 0) &&
+    supplemented.title === title
+  ) supplemented.coveredByEncounterTax = true;
   return chronicleTurnNarration(supplemented, side, context, translate);
 }
