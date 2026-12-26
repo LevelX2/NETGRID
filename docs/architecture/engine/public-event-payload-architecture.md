@@ -126,6 +126,23 @@ Die native Regression unter `tests/maintenance-window/barn-owl/` und
 `apps/web/app/barn-owl-chronicle.test.tsx` prüft öffentliche Projektion,
 Replay und gerenderte DE-/EN-/FR-Einträge aus beiden Sichten.
 
+## Schadenspakete und Verkaufserlös
+
+Bei Abgangs-, Marker- und Tag-Schaden summieren `damageAmount` und
+`cardsTrashed` die abgeschlossenen Schadensbelege der jeweiligen Aktion.
+`damageType` ist nur bei gleicher Art gesetzt. Eine spätere Antwort zählt
+frühere Pakete nicht erneut. Die Chronik zeigt die einzelnen Effekte aus
+`resolvedEffects` in Auflösungsreihenfolge. Der separate Effekt
+`runner_installation_sale` mit `kind: gain_credits` belegt eine nachgeholte
+Gutschrift aus der Verkaufskarte. Er lässt einen gleichzeitig vom
+Schadensersatz gemeldeten Gewinn unberührt.
+
+Bei zwei aufeinanderfolgenden Umleitungen beschreibt
+`creditGainReplacement.resolved` die beantwortete Verteilung und
+`creditGainReplacement.opened` die neue. Die Wahlkennungen sind verschieden.
+Die privaten Journalfelder `departureProgress` und `runEndCreditProgress`
+gehören ausschließlich zum Engine-Ereignis.
+
 ## Auswahlbeginn und Effektergebnis
 
 Zugbeginn-Reihenfolgen veröffentlichen `turnStartOrderOpened` mit Seite und

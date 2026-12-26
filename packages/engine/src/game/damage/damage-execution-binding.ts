@@ -135,6 +135,16 @@ function tagRewardError(
       event.payload.damageId.endsWith(".first_runner_tag"))
     return "tag_damage_return_unbound";
   if (!parent && !active) return;
+  // A parked tag reaction resumes its own draw/continuation. It never
+  // authorizes a second return through a turn boundary.
+  if (parent && rewards.resumeTurn !== undefined)
+    return "tag_damage_turn_return_invalid";
+  // PDCA borrows priority, leaving the caller's phase and timing intact.
+  // A tag hit can interrupt a marker without being the marker hit itself.
+  if (active && isChoiceSourceOf(state.pendingChoice?.source, "damage_replacement") &&
+      (event?.payload.pdcaReturnPhase !== state.phase ||
+       event.payload.pdcaReturnTimingPoint !== state.timingPoint))
+    return "tag_damage_pdca_return_invalid";
   const resolving = active?.resolving;
   const sourceCardId = parent?.sourceCardId ?? resolving?.sourceCardId;
   const remaining = parent ? parent.remaining : active?.remaining;

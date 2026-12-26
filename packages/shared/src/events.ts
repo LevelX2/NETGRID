@@ -598,6 +598,10 @@ export type AiPublicEvent = Omit<PublicGameEvent, "historyRevision">;
 /** Journal entry of the Engine. The state hash covers the seed and every
  * hidden card, so it stays with the Engine, storage and replay checks. */
 export type GameEvent = PublicGameEvent & {
+  /** Engine journal only. Ordered pending sources, cursor and sale at this stop. */
+  departureProgress?: string;
+  /** Engine journal only. Current allocation and ordered unpaid run rewards. */
+  runEndCreditProgress?: string;
   stateHashAfter: StateHash;
   /** Engine/storage only. Neither player receives the other controller's policy. */
   reinforcedWindowHold?: Partial<Record<Side, boolean>>;

@@ -53,6 +53,7 @@ export type CardLifecycleImplementation = {
   };
   /** Preventable packets bound at the source's physical departure from the Runner rig. */
   on_own_runner_installation_departure_damage?: {
+    simultaneousResolution: { kind: "order_independent_between_copies" };
     packets: readonly { damageType: DamageType; amount: number }[];
     visibility: "public";
   };
@@ -225,7 +226,7 @@ export type CardCorpUtilityImplementation = (
       kind: "trash_runner_resources_if_tagged";
       min: 0;
       max: 2;
-      selectionOrdering: "unordered";
+      selectionOrdering: "ordered";
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {

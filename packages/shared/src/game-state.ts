@@ -374,6 +374,16 @@ export type GameState = {
     sourceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
   }>;
+  /** Proceeds held until the last departure and its reactions finish. */
+  pendingRunnerSale?: {
+    sourceCardId: CardInstanceId;
+    trashedCardIds: CardInstanceId[];
+  };
+  /** Concurrent leave-play payments awaiting the Runner's order with damage. */
+  pendingRunnerDeparturePayments?: {
+    sources: Array<{ sourceCardId: CardInstanceId; sourceDefinitionId: CardDefinitionId }>;
+    next?: "payment" | "damage";
+  };
   pendingRunnerOwnDepartureDamage?: Array<{
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -561,6 +571,8 @@ export type GameState = {
     targetHardwareId?: CardInstanceId;
   };
   pendingCorpCreditGainReplacement?: {
+    /** Preserved after an unsuccessful run has left the board. */
+    runId?: RunId;
     requestedAmount: number;
     baseAmount: number;
     bonusAmount: number;

@@ -808,6 +808,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptJackOutAfterRez");
     case "paid_source_return":
       return actionPresentationText(locale, "choicePromptPaidSourceReturn");
+    case "runner_departure_order":
+      return actionPresentationText(locale, "choicePromptRunnerDepartureOrder");
     case "corp_run_start_marker_order":
       return actionPresentationText(locale, "choicePromptCorpMarkerOrder");
     case "pdca_damage_replacement":

@@ -100,6 +100,18 @@ gewählten Wirkung der Karte gebunden. Die Verarbeitung einer nachträglichen
 Tag-Vermeidung und die Reihenfolge weiterer Zugriffskarten behalten eigene
 Zuständigkeiten.
 
+Beim erfolglosen Run ermittelt der [Run-Abschluss](../../../packages/engine/src/game/run/run-end-counter-triggers.ts)
+die berechtigten Quellen im angegriffenen Fort und die Kartenbeträge.
+Erstmaligkeit und Aktivität gelten für diesen Zeitpunkt. Bei Umleitung
+bleibt die Run-ID auch am laufenden Ertrag erhalten. Das private
+Engine-Journal bindet mit `runEndCreditProgress` diese Verteilung und
+die ausstehenden Quellen samt Beträgen in der erteilten Reihenfolge.
+Import und erste Antwort vergleichen nur den offenen Auftrag. Die Prüfung
+verhindert eine falsche Gutschrift und eine vorzeitige Rückgabe der
+geparkten Entscheidung auch bei entfernter Restliste. Bei der letzten
+Verteilung ist eine leere Restliste korrekt. Die [Auflösung](../../../packages/engine/src/game/economy/run-end-credit-rewards.ts)
+gibt die geparkte Wahl danach einmal mit neuer Versionsbindung zurück.
+
 ## Schlaghund nach einem Treffer
 
 Der dritte Aufrufer [Schlaghund](../../../packages/engine/src/game/corp/special-damage-abilities.ts)

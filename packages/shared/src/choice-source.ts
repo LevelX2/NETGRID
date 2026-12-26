@@ -197,6 +197,7 @@ export const CHOICE_SOURCE_KINDS = [
   "runner_run.counter_bypass_approach",
   "runner_run_start.expose_ice",
   "corp_run_start.marker_order",
+  "runner.departure_order",
   "runner_run_start.order",
   "runner_run_start.scored_tag_toll",
   "runner_start.connection_upkeep",

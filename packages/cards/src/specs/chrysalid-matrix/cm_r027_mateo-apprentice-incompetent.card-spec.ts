@@ -60,6 +60,7 @@ export const cardSpec = {
         effects: [{ kind: "gain_credits", recipient: "controller", amount: 1, visibility: "public" }],
       }],
       on_own_runner_installation_departure_damage: {
+        simultaneousResolution: { kind: "order_independent_between_copies" },
         packets: [{ damageType: "core", amount: 1 }, { damageType: "meat", amount: 1 }],
         visibility: "public",
       },

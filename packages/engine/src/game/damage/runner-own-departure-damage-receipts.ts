@@ -34,3 +34,19 @@ export function appendRunnerOwnDepartureDamageReceipts(state: GameState, action:
   receipts.delete(state);
   action.resolvedEffects = [...(action.resolvedEffects ?? []), ...effects];
 }
+
+export function recordRunnerSaleReceipt(state: GameState, sourceCardId: string, amount: number) {
+  const effects = receipts.get(state) ?? [];
+  const source = definitionFor(state, sourceCardId);
+  effects.push({
+    effectId: `runner_sale_${state.stateVersion + 1}`,
+    kind: "gain_credits",
+    reason: "runner_installation_sale",
+    visibility: "public",
+    side: "runner",
+    sourceDefinitionId: source.id,
+    sourceTitle: source.title,
+    amount,
+  });
+  receipts.set(state, effects);
+}

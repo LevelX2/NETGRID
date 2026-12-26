@@ -8282,6 +8282,11 @@ prüfen optionale leere Mengen, mehrere Ziele und ungültige Grenzen; native
 Tests von Wir kennen deine Freunde 663 sichern weiterhin den unveränderten
 Punish-Owner, öffentliche und verdeckte Slots, Zahlung und Replay.
 
+Bei 498 bestimmt die Korp die Ablagereihenfolge. Der Resolver übernimmt
+die vorab gebundenen Slots in dieser Reihenfolge und prüft die Ordnung
+gegen den Kartenvertrag. Die Schadensfolgen ordnet die Engine getrennt
+von den Zielen. Die ungeordnete Auswahl von 663 bleibt unverändert.
+
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
 
 Die `root`-Liste des Archives-Forts projiziert den Abwurf und ist kein Nachweis

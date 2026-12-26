@@ -169,6 +169,13 @@ Ziehfelder selbst. Erst nach allen Kopien folgen weitere Agenda-Treffer
 und danach die restlichen Karten der äußeren Ziehung. Auch eine aktivierte
 Mehrfachziehung hält vor der nächsten Karte.
 
+Die geparkte Tag-Reaktion schließt eine zusätzliche Rückkehr über
+`resumeTurn` aus. Bei PDCA über einem Agenda-Treffer bleiben Phase und
+Timingpunkt des Aufrufers erhalten. Dies gilt auch innerhalb einer
+Markerfolge. Die Zugrückkehr und die PDCA-Rückkehr werden beim Import
+und vor der Antwort geprüft. Die Kennung eines älteren Fensters allein
+entscheidet nicht über diesen Rückweg.
+
 Bei offenem Treffer hält `pendingTagDamageReactions.resolving.amount`
 den Restbetrag nach Schutz auch beim Übergang zur Korp-Wahl. Für die
 noch ausstehenden Quellen gilt jeweils der volle Betrag der gewerteten
@@ -342,6 +349,35 @@ Die öffentliche Öffnung führt ausschließlich die anstehende Tagmenge als
 `imminentTagAmount`. Die gemeinsame Chronik ergänzt damit auch einen
 abgeschlossenen Trace um die noch offene Tagentscheidung, ohne den
 verdeckten Vermeidungsträger vorwegzunehmen.
+
+## Abgänge und Verkauf
+
+Die [Regelentscheidung](project-lion-3-korrekturen.md#regelentscheidungen-vor-der-umsetzung)
+trennt die Reihenfolge im Heap und die anschließenden Effekte. Bei
+mehreren gleichwertigen Mateo-Kopien gilt die ausdrückliche
+`simultaneousResolution` der Abgangsfähigkeit. Das Rig vor dem Abgang
+bestimmt die Zuordnung zur Zufallsquelle. Nur die neu gebildete Folge
+wird geordnet. Die Engine setzt unterschiedliche Schadensquellen
+nicht automatisch gleich.
+
+Gehen Kredit aus Chiba und Mateo gemeinsam ab, bestimmt der Runner
+[die Reihenfolge](project-lion-3-korrekturen.md#ergänzende-regelentscheidung-bei-der-gesamtabnahme)
+über `runner.departure_order`. Die Wahl gilt auch nach einer Ablage
+durch die Korp. Die beiden Pakete einer gewählten Mateo-Quelle bleiben
+zusammen. Ein Gewinn aus einer abgeschlossenen Ersatzwahl steht für
+die spätere Rückzahlung zur Verfügung. Erst wenn wieder beide Arten
+von Folgen anstehen, fragt die Engine erneut nach der Reihenfolge.
+Die [KI](../../../packages/ai/src/runtime/selected-choices-for-decision.ts)
+beantwortet dieselbe Pflichtwahl aus dem sichtbaren Guthaben und den
+angebotenen Karten. Sie zahlt bei Deckung zuerst. Andernfalls lässt sie
+zunächst die Schadensfolge mit ihren möglichen Ersatzentscheidungen zu.
+
+Schutz und Ersatz entscheiden, welche verkauften Ziele tatsächlich in
+den Heap gelangen. Rückzahlung oder Niederlage und die einzelnen
+Schadenspakete gehen dem Erlös vor. Eine letzte Ersatzwahl kann noch
+offen sein, wenn bereits alle Pakete begonnen haben. Der Verkauf bleibt
+bis zum Abschluss dieser Wahl gebunden. Die [Persistenzprüfung](../maintenance/action-persistence-contract.md#unterbrochene-aktionen)
+schützt auch diesen Zwischenstand.
 
 ## Markerschaden bei Run-Beginn
 

@@ -1,3 +1,4 @@
+import { resolveDepartureOrder } from "../install/runner-departure-order";
 import { finishRunStart, resolveMarkerOrder } from "../run/run-start-damage";
 import { damageExecutionBindingError } from "../damage/damage-execution-binding";
 import { resolveMaintenancePairStrainRepair } from "../play/corp-maintenance-pair-strain-repair";
@@ -662,6 +663,7 @@ const CHOICE_RESOLVERS: Record<ChoiceSourceKind, ChoiceResolver> = {
     const suspended = resolveMarkerOrder(state, legalAction, playerAction);
     finishRunStart(state, suspended, () => host.run.resumeRunStart(state, legalAction));
   },
+  "runner.departure_order": ({ state, playerAction }) => resolveDepartureOrder(state, playerAction),
   "runner_run_start.order": resolveRunnerRunStartOrder,
   "runner_run_start.expose_ice": direct(resolveRunnerRunStartExposureChoice),
   "runner_run_start.scored_tag_toll": hosted(

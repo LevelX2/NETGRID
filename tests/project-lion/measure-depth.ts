@@ -17,14 +17,11 @@ import {
   apply,
   applyChoices,
   moveRunnerCardCopyToGrip,
-  moveCorpCardToHq,
-  toCorpTurnFromRunnerMain,
   MECHANIC_SMOKE_DECKS,
   setCardCounterForTest,
   toRunnerTurn,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { DEMO_DECKS } from "../../packages/shared/src/index";
-import { setGripCount } from "../../packages/engine/src/test-fixtures/first-damage-reward-fixture";
+import { detectiveBatch } from "./batch-fixture";
 import { departure } from "./departure-fixture";
 import { markerFixture, start, answer } from "./marker-fixture";
 import { paidReturnFixture } from "./paid-return-fixture";
@@ -156,13 +153,8 @@ for (const protect of [false, true]) {
     );
     const broken = structuredClone(received);
     broken.pendingFirstDamageRewards!.resumeTurn = "runner_end";
-    const continued = answer(answer(broken, "draw"), "pay_credit");
-    console.log(
-      "T after pay",
-      continued.phase,
-      continued.activeSide,
-      validateGameState(continued).errors,
-    );
+    assert.ok(validateGameState(broken).errors.includes("tag_damage_turn_return_invalid"));
+    assert.throws(() => answer(broken, "draw"), /tag_damage_turn_return_invalid/);
   }
   if (protect) t.step("pass");
   t.step("draw");
@@ -244,20 +236,12 @@ for (const twice of [false, true]) {
   );
   const inflated = structuredClone(state);
   inflated.pendingRunEndCreditRewards!.remaining[0]!.amount = 5;
-  const extra = answer(answer(inflated, "redirect_1"), "redirect_0");
-  console.log(
-    "P raised",
-    validateGameState(inflated).errors,
-    extra.corp.credits - cash,
-  );
+  assert.ok(validateGameState(inflated).errors.includes("run_end_credit_progress_invalid"));
+  assert.throws(() => answer(inflated, "redirect_1"), /run_end_credit_progress_invalid/);
   const truncated = structuredClone(state);
   truncated.pendingRunEndCreditRewards!.remaining = [];
-  const early = answer(truncated, "redirect_1");
-  console.log(
-    "P truncated",
-    early.corp.credits - cash,
-    early.pendingChoice?.source,
-  );
+  assert.ok(validateGameState(truncated).errors.includes("run_end_credit_progress_invalid"));
+  assert.throws(() => answer(truncated, "redirect_1"), /run_end_credit_progress_invalid/);
   p.step("redirect_1");
   p.step("redirect_0");
   p.step("draw");
@@ -281,6 +265,7 @@ function damageProbe(
   const copy = structuredClone(pause);
   edit(copy);
   const errors = validateGameState(copy).errors;
+  if (/^(D[12]|M-phase|T-resumeTurn)/.test(name)) assert.ok(errors.length, name);
   const before = hashState(copy),
     random = copy.randomCounter;
   let next: GameState;
@@ -292,6 +277,7 @@ function damageProbe(
     console.log("copy", name, errors, "reject", String(e).slice(0, 100));
     return;
   }
+  assert(!/^(D[12]|M-phase|T-resumeTurn)/.test(name), name);
   const replay = replayEvents(
     initial,
     next.eventLog.slice(initial.eventLog.length),
@@ -326,7 +312,7 @@ for (const n of [1, 2]) {
       ),
     );
   const pause = d.step("sell", (s) => select(s, ids));
-  assert.equal(pause.runner.credits, s.runner.credits + 3 * n);
+  assert.equal(pause.runner.credits, s.runner.credits);
   assert(ids.every((id) => pause.runner.heap.includes(id)));
   assert.deepEqual(
     pause.pendingRunnerOwnDepartureDamage!.map((r) => [
@@ -338,13 +324,14 @@ for (const n of [1, 2]) {
   const rev = select(open, [...ids].reverse());
   assert.deepEqual(
     rev.pendingRunnerOwnDepartureDamage!.map((r) => r.sourceCardId),
-    [...ids].reverse(),
+    ids,
   );
   d.step("draw");
   const end = d.finish();
   assert.equal(end.winner, null);
   assert.equal(end.runner.grip.length, 0);
   assert.equal(end.runner.coreDamage, n);
+  assert.equal(end.runner.credits, s.runner.credits + 3 * n);
   const last = end.eventLog.at(-1)!.publicPayload;
   const packets = end.eventLog
     .slice(s.eventLog.length)
@@ -521,52 +508,33 @@ for (const n of [1, 2]) {
 }
 
 // Corporate Detective Agency moves both resources before resolving either
-// departure. Compare both permutations of the same unordered selection.
+// departure. Compare both heap orders with the same simultaneous consequences.
 {
-  const { demo_runner_001: runner, demo_corp_001: corp } = DEMO_DECKS;
-  let state = toRunnerTurn(
-    createGameAfterSetup({
-      seed: "lion3-batch",
-      runnerDeck: {
-        ...runner,
-        cards: [
-          ...runner.cards.filter((c) => ![732, 1064].includes(c.id)),
-          { id: 732, quantity: 1 },
-          { id: 1064, quantity: 2 },
-        ],
-      },
-      corpDeck: {
-        ...corp,
-        cards: [
-          ...corp.cards.filter((c) => c.id !== 498),
-          { id: 498, quantity: 1 },
-        ],
-      },
-    }),
-  );
-  state.runner.credits = 40;
-  const ids: CardInstanceId[] = [];
-  for (const definition of [732, 1064, 1064]) {
-    const id = moveRunnerCardCopyToGrip(state, definition);
-    state = apply(
-      state,
-      "runner",
-      (a) => a.type === "install_card" && a.source === id,
-    );
-    if (definition === 1064) ids.push(id);
-  }
-  const base = toCorpTurnFromRunnerMain(state);
-  const op = moveCorpCardToHq(base, 498);
-  base.corp.credits = 12;
-  base.runner.tags = 1;
-  setGripCount(base, 3);
-  assert.deepEqual(validateGameState(base).errors, []);
-  const selection = apply(
-    base,
-    "corp",
-    (a) => a.type === "play_operation" && a.source === op,
-  );
-  assert.equal(selection.pendingChoice?.selectionOrdering, "unordered");
+  const { base, op, selection, ids } = detectiveBatch();
+  assert.equal(selection.pendingChoice?.selectionOrdering, "ordered");
+  // Time to Collect protects exactly one of the two targets before either leaves.
+  const protectedBase = structuredClone(base);
+  const shield = "lion-shield" as CardInstanceId;
+  protectedBase.runner.rig.resources.push(shield);
+  protectedBase.cardInstances[shield] = {
+    instanceId: shield, definitionId: 211, owner: "runner", controller: "runner",
+    zone: { side: "runner", zone: "rig" }, faceup: false, rezzed: false,
+    advancementCounters: 0, strengthModifier: 0,
+  };
+  const offered = apply(protectedBase, "corp", a => a.type === "play_operation" && a.source === op);
+  const window = applyChoices(offered, "corp", ids.map(id =>
+    offered.pendingChoice!.options.find(o => o.value === id)!.id));
+  const protect = answer(window, window.eventModificationWindow!.candidates[0]!.candidateId);
+  const single = answer(protect, ids[1]!);
+  assert(single.runner.rig.resources.includes(ids[1]!));
+  assert(single.runner.heap.includes(ids[0]!));
+  assert.deepEqual(single.pendingRunnerOwnDepartureDamage?.map(r => r.sourceCardId), [ids[0]]);
+  const survived = answer(single, "decline");
+  assert.equal(survived.runner.coreDamage, 1);
+  assert.equal(survived.runner.grip.length, 1);
+  assert.deepEqual(validateGameState(survived).errors, []);
+  assert.equal(replayEvents(protectedBase, survived.eventLog.slice(base.eventLog.length)).actualFinalStateHash, hashState(survived));
+  const results = new Map<string, unknown>();
   for (const pair of [ids, ids.slice().reverse()]) {
     const pause = applyChoices(
       selection,
@@ -577,7 +545,8 @@ for (const n of [1, 2]) {
       ),
     );
     assert.deepEqual(validateGameState(pause).errors, []);
-    assert(ids.every((id) => pause.runner.heap.includes(id)));
+    assert.deepEqual(pause.runner.heap.filter(id => ids.includes(id)), pair);
+    assert.equal(pause.eventLog.at(-1)!.publicPayload.runnerInstalledMultiTrashOrdering, "ordered");
     const hit = pause.runner.heap.find(
       (id) => !base.runner.heap.includes(id) && !ids.includes(id),
     )!;
@@ -589,14 +558,19 @@ for (const n of [1, 2]) {
       pause.randomCounter,
       pause.cardInstances[hit]!.definitionId,
     );
+    assert.equal(pause.pendingRunnerSale, undefined);
+    const missing = structuredClone(pause);
+    delete missing.pendingRunnerOwnDepartureDamage;
+    assert.ok(validateGameState(missing).errors.includes("runner_departure_progress_invalid"));
+    assert.throws(() => answer(missing, "draw"), /runner_departure_progress_invalid/);
     const queue = pause.pendingRunnerOwnDepartureDamage!;
     assert.deepEqual(
       queue.map((row) => row.nextPacket),
       [1, 0],
     );
     assert.deepEqual(
-      new Set(queue.map((row) => row.sourceCardId)),
-      new Set(ids),
+      queue.map((row) => row.sourceCardId),
+      ids,
     );
     assert.equal(pause.executionStack?.length ?? 0, 0);
     for (const option of ["draw", "decline"]) {
@@ -622,6 +596,13 @@ for (const n of [1, 2]) {
       );
       assert(replay.ok);
       assert.equal(replay.actualFinalStateHash, hashState(end));
+      const result = {
+        random: end.randomDrawRecords,
+        lost: end.runner.heap.filter(id => !ids.includes(id)),
+        packets,
+      };
+      if (results.has(option)) assert.deepEqual(result, results.get(option));
+      results.set(option, result);
       console.log(
         "batch",
         base.stateVersion,

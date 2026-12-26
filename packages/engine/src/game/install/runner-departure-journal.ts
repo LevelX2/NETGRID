@@ -87,3 +87,24 @@ export function noteRunnerInstallationDeparture(
     });
   }
 }
+
+/** The effect controller chooses heap order. Only interchangeable Runner
+ * packets may be linearized here, using the pre-departure rig for RNG identity. */
+export function orderBatchDepartureDamage(
+  state: GameState,
+  previousCount: number,
+  resources: readonly CardInstanceId[],
+) {
+  const rows = state.pendingRunnerOwnDepartureDamage;
+  if (!rows || rows.length <= previousCount + 1) return;
+  const batch = rows.slice(previousCount);
+  const definition = batch[0]!.sourceDefinitionId;
+  const rule = cardImplementationForDefinitionId(definition)
+    ?.lifecycle?.on_own_runner_installation_departure_damage;
+  if (rule?.simultaneousResolution.kind !== "order_independent_between_copies" ||
+      batch.some(row => row.sourceDefinitionId !== definition ||
+        !resources.includes(row.sourceCardId)))
+    throw Error("runner_departure_order_choice_required");
+  batch.sort((a, b) => resources.indexOf(a.sourceCardId) - resources.indexOf(b.sourceCardId));
+  rows.splice(previousCount, batch.length, ...batch);
+}

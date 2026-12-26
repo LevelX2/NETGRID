@@ -1812,7 +1812,7 @@ describe("V1.7.2 Mechanikpaket F", () => {
       side: "corp",
       minSelections: 0,
       maxSelections: 2,
-      selectionOrdering: "unordered",
+      selectionOrdering: "ordered",
     });
     const declineAll = applyChoices(structuredClone(state), "corp", []);
     expect(declineAll.runner.rig.resources).toHaveLength(3);

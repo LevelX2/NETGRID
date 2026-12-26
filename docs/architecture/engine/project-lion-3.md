@@ -3,8 +3,9 @@
 **Planfassung 1 vom 26.12.2026 · LION-19 bis LION-22 unabhängig abgenommen**
 
 Die Untersuchung ist [lokal integriert](#lokale-übernahme).
-Der [Korrekturplan](project-lion-3-korrekturen.md) führt die offenen
-Befunde ab LION-23 weiter.
+Die folgenden Beobachtungen beziehen sich auf die Untersuchung vor den
+Korrekturen. Der [Korrekturplan](project-lion-3-korrekturen.md) dokumentiert
+die anschließenden Entscheidungen und Nachweise.
 
 ## Entscheidungsfrage
 
