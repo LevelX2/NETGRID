@@ -123,15 +123,18 @@ describe("private card image packs", () => {
       const entry = built.manifest.entries.find(
         (row) => row.printingId === card.printingId,
       )!;
-      const source = await readFile(fixture.imageFiles[index]!);
-      expect(entry.bytes).toBe(source.length);
-      expect(entry.sourceSha256).toBe(
-        createHash("sha256").update(source).digest("hex"),
-      );
-      const actual = await readFile(
+      const packed = await readFile(
         path.join(built.outputDirectory, entry.relativePath),
       );
-      expect(actual.equals(source)).toBe(true);
+      expect(entry.bytes).toBe(packed.length);
+      expect(entry.sourceSha256).toBe(
+        createHash("sha256").update(packed).digest("hex"),
+      );
+      const expected = await sharp(fixture.imageFiles[index]!)
+        .rotate()
+        .raw()
+        .toBuffer();
+      expect((await sharp(packed).raw().toBuffer()).equals(expected)).toBe(true);
     }
     expect(built.manifest.entries[0]?.cropPixels).toEqual({
       left: 10,
@@ -514,7 +517,7 @@ async function expectExactImportedImages(
     fixture.cards.map((card) => card.printingId).sort(),
   );
   for (const [index, card] of fixture.cards.entries()) {
-    const source = sharp(await readFile(fixture.imageFiles[index]!));
+    const source = sharp(fixture.imageFiles[index]!).rotate();
     // The fixture requests a 10-pixel crop on all four sides only for card one.
     if (index === 0)
       source.extract({ left: 10, top: 10, width: 280, height: 400 });
