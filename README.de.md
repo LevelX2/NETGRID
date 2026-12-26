@@ -2,11 +2,13 @@
 
 # NETGRID
 
-**[Online spielen](https://netgrid-game.de/) · V1.0 Öffentliche Beta** · [Downloads für Windows und Linux](https://github.com/LevelX2/NETGRID/releases) · [Spielhandbuch auf Englisch](https://github.com/LevelX2/NETGRID/wiki)
+**[Online spielen](https://netgrid-game.de/)** · [Öffentliche Beta 2 (v1.0.13079) – Neuerungen und Downloads](https://github.com/LevelX2/NETGRID/releases/tag/v1.0.13079) · [Spielhandbuch auf Englisch](https://github.com/LevelX2/NETGRID/wiki)
 
 Die Korp hat gerade eine verdeckte Karte weiterentwickelt. Nur ein ICE schützt das Fort. Liegt dort eine Agenda, die du stehlen kannst, oder läufst du in eine Falle? Du hast noch eine Aktion.
 
 NETGRID bringt das klassische Kartenspiel **Netrunner** in deinen Browser. Spiele als Runner oder Korp gegen einen Freund oder die integrierte KI. NETGRID achtet auf die Spielregeln und zeigt dir, welche Aktionen du gerade ausführen kannst.
+
+**Wechsel von Beta 1 auf Beta 2?** Spiele laufende Partien vor dem Update zu Ende. Möglicherweise kannst du sie in Beta 2 nicht fortsetzen.
 
 **Lust auf die Beta?** Klicke auf **Registrieren**. Falls du nach deiner E-Mail-Adresse gefragt wirst, folge dem Link in der Bestätigungsmail. Wähle Anmeldenamen, Anzeigenamen und Passwort. Danach bist du automatisch angemeldet. Du brauchst weder eine Installation noch einen Einladungscode. Mit einer bestätigten E-Mail-Adresse kannst du dein Passwort selbst zurücksetzen. Du kannst sie auch später unter **Sicherheit** ergänzen.
 
@@ -33,6 +35,8 @@ Unter Windows kannst du **KI gegen KI** lokal verfolgen. Auf anderen Servern hä
 ## Allein oder mit Freunden spielen
 
 - **Zu zweit spielen.** Öffne **Spiel → Mensch gegen Mensch**. Soll der Beitritt nur per Link möglich sein, wähle unter **Zugang** die Option **Privat**. Klicke auf **Lobby erstellen** und dann auf **Link kopieren**. In einer Serie könnt ihr nach jeder Partie die Seiten wechseln. **Mit PIN** schützt nur den Beitritt. Zuschauen und Replays bleiben öffentlich.
+- **Eine Pause machen.** Wähle **Pause anfragen**. Sobald dein Gegenüber zustimmt, speichert NETGRID die Partie und hält beide Uhren an. Unter **Meine Spiele** siehst du, wie viel Zeit euch bleibt. Dort könnt ihr weiterspielen, sobald ihr beide wieder online und verfügbar seid.
+- **Den Runner im Ungewissen lassen.** Stelle in deiner Spielerleiste den **Fensterhalt** auf **Verstärkt**. Dann hält das Spiel zum Beispiel kurz vor dem Zugriff an, selbst wenn du nur passen kannst. So verrät der Halt allein noch keine Falle.
 - **Offline unter Windows 11 x64 spielen.** Das Installationsprogramm findest du unter [GitHub Releases](https://github.com/LevelX2/NETGRID/releases). Spiele auf deinem PC gegen die KI oder aktiviere den LAN-Zugriff. Dann können andere in deinem Heimnetz direkt im Browser mitspielen.
 - **Einen eigenen Server betreiben.** Die [Installationsanleitung](https://github.com/LevelX2/NETGRID/wiki/Installation) erklärt die Einrichtung unter Debian oder Ubuntu. In der [Serververwaltung](https://github.com/LevelX2/NETGRID/wiki/Server-administration) kannst du die Registrierung öffnen oder nur eingeladene Spieler zulassen.
 
@@ -41,6 +45,8 @@ Jede Installation verwaltet ihre eigenen Konten, Decks und Spielverläufe. Die S
 ## Karten und Decks
 
 Entdecke **976 Karten aus sechs Sets**. Fang mit dem Originalset an, kombiniere es mit Proteus und Classic oder probiere Wartungsfenster, Chrysalid Matrix und Repeat Intrusion Patterns aus. Kopiere ein Standarddeck, tausche ein paar Karten und teste deine Idee gegen die KI.
+
+Du kannst Kartentypen und Untertypen auf Englisch oder in der angezeigten Sprache suchen. Auf Deutsch findest du etwa mit *Research* und *Forschung* dieselben Karten. Beim Tabwechsel bleiben Suche und Filter erhalten.
 
 Auf dem Smartphone, Tablet oder Computer kannst du selbst spielen oder live zuschauen. Für die Oberfläche und die Karten kannst du unabhängig voneinander Deutsch, Englisch oder Französisch wählen. Neben den NETGRID-Illustrationen kannst du auch [eigene Scans der Originalkarten](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images) verwenden.
 

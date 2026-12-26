@@ -2,11 +2,13 @@
 
 # NETGRID
 
-**[Jouer en ligne](https://netgrid-game.de/) · V1.0 Bêta publique** · [Téléchargements Windows et Linux](https://github.com/LevelX2/NETGRID/releases) · [Guide de jeu en anglais](https://github.com/LevelX2/NETGRID/wiki)
+**[Jouer en ligne](https://netgrid-game.de/)** · [Bêta publique 2 (v1.0.13079) – nouveautés et téléchargements](https://github.com/LevelX2/NETGRID/releases/tag/v1.0.13079) · [Guide de jeu en anglais](https://github.com/LevelX2/NETGRID/wiki)
 
 La Corp vient d’avancer une carte face cachée. Une seule glace protège le fort. Un agenda à voler ou un piège ? Il ne vous reste qu’une action.
 
 Retrouvez le jeu de cartes classique **Netrunner** dans votre navigateur. Incarnez le Runner ou la Corp face à un ami ou à l’IA intégrée. NETGRID applique les règles et vous indique les actions possibles à chaque étape.
+
+**Vous passez de la bêta 1 à la bêta 2 ?** Terminez vos parties en cours avant la mise à jour. Vous risquez de ne plus pouvoir les reprendre ensuite.
 
 **Envie d’essayer la bêta ?** Cliquez sur **S’inscrire**. Si votre adresse e-mail est demandée, suivez le lien reçu par e-mail. Choisissez un nom d’utilisateur, un nom affiché et un mot de passe. La connexion est automatique. Aucune installation ni aucun code d’invitation ne sont nécessaires. Une adresse vérifiée vous permet de réinitialiser votre mot de passe. Vous pouvez aussi l’ajouter plus tard dans **Sécurité**.
 
@@ -33,6 +35,8 @@ Sous Windows, vous pouvez suivre une partie **IA contre IA** en local. Sur les a
 ## Jouer en solo ou entre amis
 
 - **Inviter un ami.** Ouvrez **Jouer → Humain contre humain**. Pour réserver la partie aux personnes disposant du lien, choisissez **Privé** sous **Accès**. Cliquez sur **Créer un lobby**, puis sur **Copier le lien**. Dans une série, vous pouvez changer de camp après chaque partie. L’option **Avec code PIN** protège uniquement l’entrée dans la partie. Le mode spectateur et le replay restent publics.
+- **Faire une pause.** Choisissez **Demander une pause**. Dès que votre adversaire accepte, NETGRID sauvegarde la partie et arrête les deux chronomètres. Consultez **Mes parties** pour connaître le délai de reprise. Vous pourrez reprendre la partie dès que vous serez tous les deux en ligne et disponibles.
+- **Laisser planer le doute.** Dans votre barre de joueur, réglez **Arrêt des fenêtres** sur **Renforcé**. Le jeu s’arrête à certains moments, par exemple juste avant l’accès à une carte, même si vous pouvez seulement passer. Cet arrêt ne suffit donc plus à trahir un piège.
 - **Jouer hors ligne sous Windows 11 x64.** Téléchargez le programme d’installation depuis [GitHub Releases](https://github.com/LevelX2/NETGRID/releases). Jouez contre l’IA sur votre PC ou activez l’accès au réseau local pour que vos amis puissent vous rejoindre depuis leur navigateur.
 - **Héberger votre propre serveur.** Suivez le [guide d’installation du serveur](https://github.com/LevelX2/NETGRID/wiki/Installation) pour Debian ou Ubuntu. Vous pouvez [gérer les accès](https://github.com/LevelX2/NETGRID/wiki/Server-administration) et ouvrir les inscriptions ou les réserver aux personnes invitées.
 
@@ -41,6 +45,8 @@ Chaque installation conserve ses propres comptes, decks et historiques de partie
 ## Cartes et decks
 
 Découvrez **976 cartes réparties en six ensembles**. Commencez par le Set original, ajoutez Proteus et Classic ou essayez Fenêtre de maintenance, Chrysalid Matrix et Repeat Intrusion Patterns. Copiez un deck standard, remplacez quelques cartes et testez votre idée face à l’IA.
+
+Vous pouvez rechercher un type ou un sous-type de carte en anglais ou dans la langue affichée. En français, *Research* et *Recherche* donnent les mêmes résultats. Votre recherche et vos filtres sont conservés quand vous changez d’onglet.
 
 Sur téléphone, tablette ou ordinateur, vous pouvez jouer ou suivre une partie en direct. Choisissez le français, l’anglais ou l’allemand séparément pour l’interface et les cartes. Vous pouvez utiliser les illustrations de NETGRID ou [vos propres scans des cartes originales](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images).
 
