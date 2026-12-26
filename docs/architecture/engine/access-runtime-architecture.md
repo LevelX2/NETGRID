@@ -75,13 +75,31 @@ azyklischer interner Implementierungsschnitt.
   dem Trashing der Quelle für denselben Run bestehen; ein neuer Run übernimmt
   ihn nicht. Die verzögerte Wertung am nächsten Runner-Zugbeginn bleibt an die
   im selben Remote verbliebene Agenda gebunden.
-- Bei Zugriffsschaden mit offenem Präventions- oder Replacement-Fenster
-  bleibt die Effektfortsetzung bis zur endgültigen Schadensauflösung gebunden.
-  Eine bestätigte Flatline beendet den Run schon im Damage-Resolver. Der
-  Access-Handler schließt danach die gebundene Schadensfortsetzung ab und
-  protokolliert den Zugriffsschaden. Weitere Effektschritte enden mit dem Spiel.
-  Bei laufendem Spiel braucht die Fortsetzung weiterhin dieselbe aktuelle
-  Zugriffskarte.
+- [Zugriffsschaden](execution-stack.md#bindungen-der-beiden-piloten)
+  unterbricht ausschließlich die Folge der aktuellen Karte. Der Eintrag
+  `access_damage` bindet Run, Zone, Karte, Definition, Aktivierung, Preis und
+  nächsten Schritt. Die Warteschlange des Zugriffs bleibt unverändert. Bei
+  gestaffelten Preisen bleibt die ursprünglich gekaufte Schadensmenge am
+  Ereignis erhalten. Teilprävention senkt den Schaden. Der Preis bleibt gleich.
+  Die [Prüfung der Bindung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+  verwirft bei der Antwort einen unpassenden Beleg, bevor das Fenster
+  verschwindet. Das gilt auch beim Einlesen gespeicherter Partien.
+- Ein Zahlungsvorschlag für die Korp kann am Schadenspaket enden. Diese
+  [Vorschau](../../../packages/engine/src/game/view/visible-corp-access-damage-payment-quote.ts)
+  hinterlässt keinen fortsetzbaren Auftrag. Im Spiel liefert `finish_damage`
+  den Beleg für den tatsächlichen Schaden oder den Ersatz. Bei einer Flatline
+  hat die Schadensauflösung den Run bereits beendet. Danach bleibt nur der
+  Beleg. Wartet die Nachtapotheke, führt `continue_effects` erst nach der
+  letzten Reaktion den Folgeeffekt aus. Dieser erhält wieder den öffentlichen
+  Zugriffskontext der Quelle. Bei TRAP kann anschließend ein eigenes
+  Tagfenster öffnen. Maßgeblich für den Beleg ist die Zahl erhaltener Tags
+  vor einem möglichen Entfernen.
+- Die [TRAP-Fälle](../../../packages/engine/src/index-tests/mechanics/trap-damage-return.test.ts)
+  sichern auch die nächste R&D-Karte, den Verzicht auf Zahlung, die Zuordnung
+  der Quelle und den Abbruch ohne weitere Folge. Die
+  [gestaffelte Zahlung](../../../packages/engine/src/mechanics/rip-lingering-brain-death.native.test.ts)
+  und die [feste Zahlung](../../../packages/engine/src/index-tests/mechanics/sealed-shipment.test.ts)
+  durchlaufen dieselbe Schadensauflösung.
 - Archives-Autozugriffe verwenden dieselbe Queue und denselben Abschluss wie
   interaktive Zugriffe; nur Karten ohne Entscheidung oder Effekt werden
   automatisch übersprungen.

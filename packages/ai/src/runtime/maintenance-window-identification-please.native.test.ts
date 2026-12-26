@@ -347,6 +347,15 @@ it.each([
       }
       seen.push(action.type);
       state = apply(state, action, d.selectedChoices);
+      if (action.type === "resolve_choice" || action.type === "trash_accessed_card") {
+        const observed = input(state).observedTurnPlanAction!;
+        expect(observed.source).toBe(action.source);
+        if (action.type === "resolve_choice")
+          expect(observed.boundChoices[0]?.choiceId).toBe(
+            current.playerView.pendingChoice!.choiceId,
+          );
+        expect(JSON.stringify(observed)).not.toContain(f.sources[0]!);
+      }
     }
     expect(seen).toContain(expected);
     expect(state.run).toBeFalsy();

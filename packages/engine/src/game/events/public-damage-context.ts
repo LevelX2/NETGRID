@@ -60,7 +60,8 @@ export function applyPublicDamageContext(
     context.imminentEventId = legalAction.payload.imminentEventId;
     context.imminentEventType = legalAction.payload.imminentEventType;
     context.affectedSide = legalAction.payload.affectedSide;
-    context.candidateCount = legalAction.payload.candidateCount;
+    if (typeof legalAction.payload.candidateCount === "number")
+      context.candidateCount = legalAction.payload.candidateCount;
     context.redactedKind = "event_modification";
     for (const key of [
       "imminentTagAmount",
@@ -95,8 +96,8 @@ export function applyPublicDamageContext(
     context.originalEventType = legalAction.payload.originalEventType;
     if (legalAction.payload.originalEventType === "damage")
       context.damageType = legalAction.payload.damageType;
-    context.replacementCandidateCount =
-      legalAction.payload.replacementCandidateCount;
+    // Replacement alternatives can come from the grip. Only the private
+    // choice describes them, including their number.
     context.affectedSide = legalAction.payload.affectedSide;
     context.redactedKind = "replacement";
   }

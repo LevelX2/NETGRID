@@ -1,6 +1,7 @@
 "use client";
 import {
   reconcileBoardSelection,
+  offeredBoardChoice,
   type BoardSelection,
 } from "./board-choice-selection";
 import { type SelectionId } from "../../lib/presented-player-view";
@@ -15,15 +16,19 @@ import {
 type VisibleChoiceOption = NonNullable<
   PlayerView["pendingChoice"]
 >["options"][number];
-export function useBoardChoices(activeView: PlayerView | undefined) {
+export function useBoardChoices(
+  activeView: PlayerView | undefined,
+  offerKey: string | undefined,
+) {
+  const offered = offerKey ? offeredBoardChoice(activeView) : undefined;
+  const choice = offered?.choice;
   const [discardChoiceSelection, setDiscardChoiceSelection] =
     useState<BoardSelection | null>(null);
   const [fieldCardChoiceSelection, setFieldCardChoiceSelection] =
     useState<BoardSelection | null>(null);
   const activeDiscardChoice =
-    activeView?.pendingChoice && isHandDiscardChoice(activeView.pendingChoice)
-      ? activeView.pendingChoice
-      : null;
+    choice && isHandDiscardChoice(choice) ? choice : null;
+  const discardKey = activeDiscardChoice ? offerKey : undefined;
   const activeDiscardOptionIds = useMemo(
     () =>
       new Set<SelectionId>(
@@ -35,24 +40,20 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
     () =>
       reconcileBoardSelection(
         discardChoiceSelection,
-        activeDiscardChoice?.choiceId,
+        discardKey,
         activeDiscardOptionIds,
       )?.selectedOptionIds ?? [],
-    [
-      discardChoiceSelection,
-      activeDiscardChoice?.choiceId,
-      activeDiscardOptionIds,
-    ],
+    [discardChoiceSelection, discardKey, activeDiscardOptionIds],
   );
   const selectedDiscardOptionIdSet = useMemo(
     () => new Set(selectedDiscardOptionIds),
     [selectedDiscardOptionIds],
   );
   const activeFieldCardChoice =
-    activeView?.pendingChoice &&
-    shouldUseFieldCardChoice(activeView.pendingChoice, activeView)
-      ? activeView.pendingChoice
+    choice && activeView && shouldUseFieldCardChoice(choice, activeView)
+      ? choice
       : null;
+  const fieldKey = activeFieldCardChoice ? offerKey : undefined;
   const activeFieldCardChoiceOptionIds = useMemo(
     () =>
       new Set<SelectionId>(
@@ -66,14 +67,10 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
     () =>
       reconcileBoardSelection(
         fieldCardChoiceSelection,
-        activeFieldCardChoice?.choiceId,
+        fieldKey,
         activeFieldCardChoiceOptionIds,
       )?.selectedOptionIds ?? [],
-    [
-      fieldCardChoiceSelection,
-      activeFieldCardChoice?.choiceId,
-      activeFieldCardChoiceOptionIds,
-    ],
+    [fieldCardChoiceSelection, fieldKey, activeFieldCardChoiceOptionIds],
   );
   const selectedFieldCardChoiceOptionIdSet = useMemo(
     () => new Set(selectedFieldCardChoiceOptionIds),
@@ -97,11 +94,11 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
       : [];
   };
   const toggleDiscardOption = (optionId: SelectionId) => {
-    if (!activeDiscardChoice) return;
+    if (!activeDiscardChoice || !discardKey) return;
     const required = activeDiscardChoice.maxSelections;
     setDiscardChoiceSelection((current) => {
       const currentSelected =
-        current?.choiceId === activeDiscardChoice.choiceId
+        current?.offerKey === discardKey
           ? current.selectedOptionIds.filter((id) =>
               activeDiscardOptionIds.has(id),
             )
@@ -112,13 +109,13 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
           ? currentSelected
           : [...currentSelected, optionId];
       return {
-        choiceId: activeDiscardChoice.choiceId,
+        offerKey: discardKey,
         selectedOptionIds: nextSelected,
       };
     });
   };
   const toggleFieldCardChoiceCardOptions = (optionIds: SelectionId[]) => {
-    if (!activeFieldCardChoice || optionIds.length === 0) return;
+    if (!activeFieldCardChoice || !fieldKey || optionIds.length === 0) return;
     const minSelections = Math.max(
       0,
       Math.floor(activeFieldCardChoice.minSelections),
@@ -129,7 +126,7 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
     );
     setFieldCardChoiceSelection((current) => {
       const currentSelected =
-        current?.choiceId === activeFieldCardChoice.choiceId
+        current?.offerKey === fieldKey
           ? current.selectedOptionIds.filter((id) =>
               activeFieldCardChoiceOptionIds.has(id),
             )
@@ -141,7 +138,7 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
         selectedForCard.length === optionIds.length;
       if (allCardOptionsSelected) {
         return {
-          choiceId: activeFieldCardChoice.choiceId,
+          offerKey: fieldKey,
           selectedOptionIds: currentSelected.filter(
             (id) => !optionIds.includes(id),
           ),
@@ -153,55 +150,52 @@ export function useBoardChoices(activeView: PlayerView | undefined) {
       if (!nextOptionId || currentSelected.length >= maxSelections) {
         if (nextOptionId && maxSelections === 1) {
           return {
-            choiceId: activeFieldCardChoice.choiceId,
+            offerKey: fieldKey,
             selectedOptionIds: [nextOptionId],
           };
         }
         return {
-          choiceId: activeFieldCardChoice.choiceId,
+          offerKey: fieldKey,
           selectedOptionIds: currentSelected,
         };
       }
       return {
-        choiceId: activeFieldCardChoice.choiceId,
+        offerKey: fieldKey,
         selectedOptionIds: [...currentSelected, nextOptionId],
       };
     });
   };
   const clearFieldCardChoiceSelection = () => {
-    if (!activeFieldCardChoice) return;
+    if (!activeFieldCardChoice || !fieldKey) return;
     setFieldCardChoiceSelection({
-      choiceId: activeFieldCardChoice.choiceId,
+      offerKey: fieldKey,
       selectedOptionIds: [],
     });
   };
   useEffect(() => {
-    if (!activeDiscardChoice) {
+    if (!discardKey) {
       setDiscardChoiceSelection(null);
       return;
     }
     setDiscardChoiceSelection((current) =>
-      reconcileBoardSelection(
-        current,
-        activeDiscardChoice?.choiceId,
-        activeDiscardOptionIds,
-      ),
+      reconcileBoardSelection(current, discardKey, activeDiscardOptionIds),
     );
-  }, [activeDiscardChoice?.choiceId, activeDiscardOptionIds]);
+  }, [discardKey, activeDiscardOptionIds]);
   useEffect(() => {
-    if (!activeFieldCardChoice) {
+    if (!fieldKey) {
       setFieldCardChoiceSelection(null);
       return;
     }
     setFieldCardChoiceSelection((current) =>
       reconcileBoardSelection(
         current,
-        activeFieldCardChoice?.choiceId,
+        fieldKey,
         activeFieldCardChoiceOptionIds,
       ),
     );
-  }, [activeFieldCardChoice?.choiceId, activeFieldCardChoiceOptionIds]);
+  }, [fieldKey, activeFieldCardChoiceOptionIds]);
   return {
+    choiceAction: offered?.action,
     activeFieldCardChoice,
     fieldChoiceOptionsForCard,
     selectedFieldCardChoiceOptionIds,

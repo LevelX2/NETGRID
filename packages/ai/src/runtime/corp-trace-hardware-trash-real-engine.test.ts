@@ -35,7 +35,7 @@ it("resolves the native Cinderella hardware choice from its numeric definition",
     },
   });
 
-  const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state));
+  const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state, "corp"));
   const selected = decision.selectedChoices;
   if (
     decision.actionId !== currentOffer(input, "resolve_choice").actionId ||

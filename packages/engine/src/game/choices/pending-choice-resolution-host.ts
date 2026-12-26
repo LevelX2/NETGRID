@@ -1,4 +1,6 @@
 import type {
+  AccessDamageFrame,
+  OnPlayDamageFrame,
   CardCreditGainContinuation,
   CardInstanceId,
   CorpDrawContinuation,
@@ -27,6 +29,7 @@ export type PendingChoiceResolutionHost = {
       cardId: CardInstanceId,
       legalAction: LegalAction,
       visibility?: "preserve" | "overwrite",
+      attribution?: "direct" | "rule" | "corp_rule",
     ) => void;
     resolveFortCapacityCleanupChoice: ResolveChoice;
     resolveInstalledIceTrashAttempt?: ResolveChoice;
@@ -176,7 +179,11 @@ export type PendingChoiceResolutionHost = {
     resolveRunHardwareSearch?: ResolveChoice;
     resolveSuccessfulRunSparePart?: ResolveChoice;
     resolveSuccessfulRunCounterSabotage?: ResolveChoice;
-    resumeAccessEffectAfterDamagePrevention: ResumeChoice;
+    resumeAccessEffectAfterDamage: (
+      state: GameState,
+      legalAction: LegalAction,
+      frame: AccessDamageFrame,
+    ) => void;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;
     resolveSuccessfulRunCreditReplacementChoice: ResolveChoice;
@@ -186,7 +193,9 @@ export type PendingChoiceResolutionHost = {
   };
   cardImplementation: {
     resolveHostedCreditWithdrawal?: ResolveChoice;
-    resumeOnPlayAfterDamage: ResumeChoice;
+    resumeOnPlayAfterDamage: (
+      state: GameState, action: LegalAction, caller: OnPlayDamageFrame,
+    ) => void;
     resumePreventableTrashCostContinuation: ResumeChoice;
     resolveCardImplementationAccessPaymentChoice: ResolveChoice;
     resolveCardImplementationAdvancementDistributionChoice: ResolveChoice;

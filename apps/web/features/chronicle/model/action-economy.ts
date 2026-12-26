@@ -176,16 +176,20 @@ export function describeGainCredit(facts: EventFacts, item: EventDraft): void {
     const dieRoll = payloadRandomRoll(payload);
     const runnerTags = numberValue(payload.runnerTags);
     const thresholdMet = payload.tagThresholdMet === true;
-    const damageAmount = numberValue(payload.damageAmount) ?? 0;
+    const damageAmount = numberValue(payload.damageAmount);
     item.category = thresholdMet ? "danger" : "card";
     item.importance = thresholdMet ? "critical" : "important";
     item.title = phrase(
       subject,
       `Schlaghund aktiviert${dieRoll !== undefined ? ` und eine ${dieRoll} gewürfelt` : ""}`,
     );
-    item.description = thresholdMet
-      ? `${runnerTags ?? 0} Tags reichen aus: ${damageAmount} Meat Damage und Schlaghund wird getrasht.`
-      : `${runnerTags ?? 0} Tags reichen nicht aus.`;
+    if (!thresholdMet) item.description = `${runnerTags} Tags reichen nicht aus.`;
+    else if (payload.damageResolved !== true)
+      item.description = "Die Tags reichen aus. Der Fleischschaden wird noch ermittelt.";
+    else
+      item.description = payload.selfTrashed === true
+        ? `${runnerTags} Tags reichen aus: ${damageAmount} Meat Damage und Schlaghund wird getrasht.`
+        : `${runnerTags} Tags reichen aus. ${damageAmount} Fleischschaden.`;
     item.cardDefinitionId = item.cardDefinitionId ?? sourceDefinitionId;
     item.chips.push(
       "Schlaghund",

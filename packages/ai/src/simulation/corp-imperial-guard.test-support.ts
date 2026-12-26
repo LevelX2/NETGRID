@@ -89,7 +89,7 @@ export function imperialGuardStudy() {
       });
       const probe: CorpAgendaProbe = { strategy: {} };
       const decision = chooseAiAction(input, {
-        ...simulationEngineRuntimeOptions(state),
+        ...simulationEngineRuntimeOptions(state, "corp"),
         corpAgendaProbe: probe,
       });
       const domain = requireCorpDomain(probe.strategy!);

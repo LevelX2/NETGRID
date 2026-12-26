@@ -195,7 +195,7 @@ describe("one Corp project decision before commitment", () => {
         expect(input.playerView.runnerNextTurnBasicClicks).toBe(1);
         const probe: CorpAgendaProbe = { strategy: {} };
         const d = chooseAiAction(input, {
-          ...simulationEngineRuntimeOptions(state),
+          ...simulationEngineRuntimeOptions(state, "corp"),
           corpAgendaProbe: probe,
           ...(index < 5
             ? {
@@ -507,7 +507,7 @@ describe("one Corp project decision before commitment", () => {
         });
         const probe: CorpAgendaProbe = { strategy: {} };
         const decision = chooseAiAction(input, {
-          ...simulationEngineRuntimeOptions(state),
+          ...simulationEngineRuntimeOptions(state, "corp"),
           ...(i === 5 ? { corpAgendaProbe: probe } : {}),
         });
         const a = input.legalActions.find(

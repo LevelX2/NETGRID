@@ -1,4 +1,5 @@
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
+import { awaitingRunnerPass, modificationWindow, type ModificationStage } from "./prevention-stages";
 import { RUNNER_STACK_RECALL_TRASH } from "../state/runner-stack-recall";
 import type {
   CardInstanceId,
@@ -25,7 +26,6 @@ import {
   damageTypePayload,
   definitionFor,
   hasEventModificationConflict,
-  mustArrayValue,
   numberPayload,
   spendCorpAgendaPointCost,
   spendCredits,
@@ -44,7 +44,7 @@ import {
   applyRuntimeTrashPreventionCost,
   applyAutomaticDamagePrevention,
   collectEventModificationCandidates,
-  collectRuntimeDamagePreventionCandidates,
+  collectDamagePreventionCandidates,
   damagePreventionSourceForEventCandidate,
   damagePreventionConnectionChoiceMetadata,
   revalidateDamagePreventionCandidateSource,
@@ -127,14 +127,16 @@ function damagePreventionPublicContext(
   state: GameState,
   event: ImminentEvent,
   window: EventModificationWindow,
+  phase: "opening" | "answer",
 ): Record<string, unknown> {
   if (event.eventType !== "damage" || window.kind !== "prevent") return {};
+  const sources = phase === "answer" ? eventModificationStageCandidates(window) : window.candidates;
   return {
     damageType: damageTypePayload(event),
     originalAmount: numberPayload(event, "amount"),
     damagePreventionSourceDefinitionIds: [
       ...new Set(
-        window.candidates
+        sources
           .filter(
             (c) =>
               c.sourceRef.kind === "card" &&
@@ -189,32 +191,14 @@ export function openEventModificationWindow(
     };
     return false;
   }
-  const protectedPass =
-    holdsEmptyWindows(state, "runner") &&
-    event.affectedSide === "runner" &&
-    numberPayload(event, "amount") > 0 &&
-    (event.eventType === "damage" ||
-      event.eventType === "add_tag" ||
-      event.eventType === "runner_installed_trash");
-  if (candidates.length === 0 && !protectedPass) return false;
   // Die sortierte Kandidatenfolge ist zugleich die persistierte Fensterfolge;
   // spätere Choices dürfen sie nicht aus Registry-Iteration neu ableiten.
   const sorted = candidates.slice().sort(compareEventModificationCandidate);
   if (hasEventModificationConflict(sorted))
     throw new Error("Event-Modification-Konflikt blockiert.");
-  const candidate = sorted[0];
-  const windowId = state.stateVersion + 1;
-  const window: EventModificationWindow = {
-    windowId,
-    eventId: event.eventId,
-    eventType: event.eventType,
-    kind: candidate?.kind ?? (event.eventType === "add_tag" ? "avoid" : "prevent"),
-    side: candidate?.controller ?? "runner",
-    candidates: sorted,
-    createdAtStateVersion: windowId,
-    optional: candidate?.optional ?? true,
-  };
-  state.imminentEvent = { ...event, modificationWindowId: windowId };
+  const window = modificationWindow(state, event, sorted, "opening");
+  if (!window) return false;
+  state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
   state.pendingChoice = eventModificationChoice(
     state,
@@ -233,7 +217,7 @@ export function openEventModificationWindow(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...eventModificationPublicContext(state, event),
-    ...damagePreventionPublicContext(state, event, window),
+    ...damagePreventionPublicContext(state, event, window, "opening"),
     ...(tagShield
       ? {
           tagShieldWindowDefinitionId: tagShield.sourceRef.definitionId!,
@@ -256,11 +240,18 @@ export function openEventModificationWindow(
     ...(event.eventType === "add_tag"
       ? { imminentTagAmount: numberPayload(event, "amount") }
       : {}),
-    ...(holdsEmptyWindows(state, window.side)
-      ? {}
-      : {
-          candidateCount: window.candidates.length,
-        }),
+    // Later stages can use hidden Runner resources. Only count the cards
+    // already visible at the Corp's own decision (e.g. Full Body Conversion).
+    ...(window.side === "corp"
+      ? {
+          candidateCount: eventModificationStageCandidates(window).filter(
+            ({ sourceRef }) =>
+              sourceRef.kind === "card" &&
+              sourceRef.instanceId &&
+              state.cardInstances[sourceRef.instanceId]?.faceup === true,
+          ).length,
+        }
+      : {}),
     redactedKind: "event_modification",
   };
   return true;
@@ -289,7 +280,9 @@ export function eventModificationChoice(
   event: ImminentEvent,
   stateVersion: number,
 ): ChoiceRequest {
-  if (window.candidates.length === 0) {
+  const stageCandidates = eventModificationStageCandidates(window);
+  const candidate = stageCandidates[0];
+  if (!candidate) {
     return {
       choiceId: `v120_choice_${window.windowId}`,
       side: window.side,
@@ -311,11 +304,6 @@ export function eventModificationChoice(
       visibility: "hidden_info_barrier",
     };
   }
-  const candidate = mustArrayValue(
-    window.candidates,
-    0,
-    "Event-Modification-Kandidat fehlt.",
-  );
   if (candidate.tagAvoidanceBypassCostPerTag !== undefined)
     return automaticTagAvoidanceChoice(
       state,
@@ -375,7 +363,6 @@ export function eventModificationChoice(
       visibility: candidate.visibility,
     };
   }
-  const stageCandidates = eventModificationStageCandidates(window);
   const options: ChoiceRequest["options"] = [
     {
       id: "pass",
@@ -604,7 +591,7 @@ export function resolveEventModificationChoice(
     ...(legalAction.payload ?? {}),
     ...addTagPublicContextFromPayload(event.payload),
     ...eventModificationPublicContext(state, event),
-    ...damagePreventionPublicContext(state, event, window),
+    ...damagePreventionPublicContext(state, event, window, "answer"),
     eventModificationWindowId: window.windowId,
     eventModificationKind: window.kind,
     imminentEventId: event.eventId,
@@ -643,6 +630,7 @@ export function resolveEventModificationChoice(
             eventModificationOutcome: "next_window_opened",
             originalAmount: numberPayload(event, "amount"),
           },
+          window,
         )
       )
         return;
@@ -670,6 +658,7 @@ export function resolveEventModificationChoice(
             eventModificationOutcome: "next_window_opened",
             originalAmount: numberPayload(event, "amount"),
           },
+          window,
         )
       )
         return;
@@ -745,6 +734,7 @@ export function resolveEventModificationChoice(
               }
             : {}),
         },
+        window,
       )
     )
       return;
@@ -844,6 +834,7 @@ export function resolveEventModificationChoice(
         remainingEventModificationCandidatesAfterStage(window, finalEvent),
         legalAction,
         legalAction.payload,
+        window,
       )
     )
       return;
@@ -1352,9 +1343,10 @@ export function resolveEventModificationChoice(
     continueEventModificationWindow(
       state,
       finalEvent,
-      collectFreshDamagePreventionCandidates(state, finalEvent),
+      collectDamagePreventionCandidates(state, finalEvent),
       legalAction,
       legalAction.payload,
+      { repeatFrom: candidate },
     )
   )
     return;
@@ -1369,28 +1361,19 @@ function finishBoostWithAutomaticPrevention(
   event: ImminentEvent,
   action: LegalAction,
 ): boolean {
-  const original = numberPayload(event, "amount");
   applyAutomaticDamagePrevention(state, event, action);
   return (
-    numberPayload(event, "amount") !== original &&
+    numberPayload(event, "amount") > 0 &&
+    event.payload.cannotBePrevented !== true &&
     continueEventModificationWindow(
       state,
       event,
-      collectRuntimeDamagePreventionCandidates(state, event),
+      collectDamagePreventionCandidates(state, event),
       action,
       action.payload ?? {},
+      "opening",
     )
   );
-}
-
-function collectFreshDamagePreventionCandidates(
-  state: GameState,
-  event: ImminentEvent,
-): EventModificationCandidate[] {
-  // Every later prevention stage is derived from the mutated authoritative
-  // state. Combining fresh runtime candidates with the previous window's
-  // remainder can duplicate a still-valid lower-priority source.
-  return collectEventModificationCandidates(state, event);
 }
 
 function selectedPreventAmountSelection(
@@ -1435,7 +1418,7 @@ export function eventModificationStageCandidates(
   window: EventModificationWindow,
 ): EventModificationCandidate[] {
   const first = window.candidates[0];
-  if (!first) return [];
+  if (!first || awaitingRunnerPass(window)) return [];
   return window.candidates.filter(
     (candidate) =>
       candidate.kind === first.kind &&
@@ -1488,6 +1471,7 @@ export function continueEventModificationWindow(
   candidates: EventModificationCandidate[],
   legalAction: LegalAction,
   payload: LegalAction["payload"],
+  stage: ModificationStage = "recalculated",
 ): boolean {
   const sorted = candidates
     .filter((candidate) => candidate.eventId === event.eventId)
@@ -1496,23 +1480,11 @@ export function continueEventModificationWindow(
         candidate.preventAmount === undefined || candidate.preventAmount > 0,
     )
     .sort(compareEventModificationCandidate);
-  if (sorted.length === 0) return false;
   if (hasEventModificationConflict(sorted))
     throw new Error("Event-Modification-Konflikt blockiert.");
-  const candidate = sorted[0];
-  if (!candidate) return false;
-  const windowId = state.stateVersion + 1;
-  const window: EventModificationWindow = {
-    windowId,
-    eventId: event.eventId,
-    eventType: event.eventType,
-    kind: candidate.kind,
-    side: candidate.controller,
-    candidates: sorted,
-    createdAtStateVersion: windowId,
-    optional: candidate.optional,
-  };
-  state.imminentEvent = { ...event, modificationWindowId: windowId };
+  const window = modificationWindow(state, event, sorted, stage);
+  if (!window) return false;
+  state.imminentEvent = { ...event, modificationWindowId: window.windowId };
   state.eventModificationWindow = window;
   state.pendingChoice = eventModificationChoice(
     state,
@@ -1604,4 +1576,3 @@ export function isCorpDamagePreventionBypassCandidate(
     candidate.bypassCostPerDamage === source.corpMayPayToBypass.costPerDamage
   );
 }
-import { holdsEmptyWindows } from "../window-hold";

@@ -1,3 +1,5 @@
+import { suspendDamageCaller } from "../../mechanics/suspend-damage-caller";
+import { damageResolutionId } from "../damage/damage-event-resolution";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -303,11 +305,16 @@ function handleSchlaghundAction(
     definition.id,
   );
   if (host.state.pendingChoice) {
-    host.state.pendingDamageFollowup = {
-      kind: "trash_corp_source",
-      sourceCardInstanceId: sourceCardId,
+    suspendDamageCaller(host.state, {
+      kind: "trash_damage_source",
+      origin: {
+        source: legalAction.source,
+        expiresAtStateVersion: legalAction.expiresAtStateVersion,
+      },
+      sourceCardId,
       sourceDefinitionId: definition.id,
-    };
+      damageId: damageResolutionId(host.state, definition.id),
+    });
   } else if (!host.state.winner) {
     host.trash.trashCorpInstalledCardToArchives(sourceCardId);
     legalAction.payload = {

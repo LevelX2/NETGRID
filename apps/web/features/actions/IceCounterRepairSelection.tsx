@@ -23,7 +23,7 @@ import {
 } from "./ice-counter-repair-selection";
 
 export type IceCounterRepairSelectionState = {
-  matchId: string;
+  offerKey: string;
   stateVersion: number;
   groupKey: string;
   targetIds: string[];
@@ -31,7 +31,7 @@ export type IceCounterRepairSelectionState = {
 
 type SelectionOptions = {
   view: PlayerView | undefined;
-  matchId: string | undefined;
+  offerKey: string | undefined;
   disabled: boolean;
   locale: string;
   onBegin(): void;
@@ -40,7 +40,7 @@ type SelectionOptions = {
 
 export function iceCounterRepairSelectionController({
   view,
-  matchId,
+  offerKey,
   disabled,
   locale,
   onBegin,
@@ -57,7 +57,7 @@ export function iceCounterRepairSelectionController({
       !view ||
       view.side !== "corp" ||
       view.pendingChoice ||
-      current.matchId !== matchId ||
+      current.offerKey !== offerKey ||
       current.stateVersion !== view.stateVersion
     )
       return [];
@@ -94,14 +94,14 @@ export function iceCounterRepairSelectionController({
         groupKey === null ||
         disabled ||
         !view ||
-        !matchId ||
+        !offerKey ||
         view.side !== "corp" ||
         view.pendingChoice ||
         !view.legalActions.includes(action)
       )
         return;
       setSelection({
-        matchId,
+        offerKey,
         stateVersion: view.stateVersion,
         groupKey,
         targetIds: [],

@@ -1,3 +1,4 @@
+import { currentExecution } from "../../mechanics/execution-stack";
 import {
   bindChoiceSource,
   isChoiceSourceOf,
@@ -845,6 +846,10 @@ export function createLifecycleRuntime(
           state.runner.grip.includes(id),
         );
         const originActionId = sequence.originActionId;
+        // The sequence has ended even when a final draw disposition still waits.
+        const drawing = currentExecution(state);
+        if (drawing?.kind === "first_damage_draw" && drawing.drawSequenceId === sequence.sequenceId)
+          delete drawing.drawSequenceId;
         delete state.runnerDrawSequence;
         if (crashSourceId && drawnCardIds.length > 0) {
           startCrashEverettDrawChoice(
@@ -884,8 +889,8 @@ export function createLifecycleRuntime(
         drawInstall.drawSequenceId === sequence.sequenceId
       )
         drawInstall.drawnCount = sequence.drawnCardIds.length;
-      const damageDraw = state.pendingFirstDamageRewards?.drawing;
-      if (damageDraw?.drawSequenceId === sequence.sequenceId)
+      const damageDraw = currentExecution(state);
+      if (damageDraw?.kind === "first_damage_draw" && damageDraw.drawSequenceId === sequence.sequenceId)
         damageDraw.drawnCount = sequence.drawnCardIds.length;
       const installationDraw = state.pendingRunnerInstallationRewards?.drawing;
       if (installationDraw?.drawSequenceId === sequence.sequenceId)

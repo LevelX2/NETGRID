@@ -152,7 +152,7 @@ it.each(["de", "en", "fr"] as const)(
               <IceCounterRepairSelectionContext.Provider
                 value={iceCounterRepairSelectionController({
                   view,
-                  matchId: f.state.matchId,
+                  offerKey: f.state.matchId,
                   locale,
                   disabled: false,
                   selection: null,

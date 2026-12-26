@@ -10,6 +10,7 @@ import {
   applyRandomizedTraceBidSelection,
   createGame,
   getLegalActions,
+  playerRuleQueries,
   quoteRandomizedTraceBidSelection,
   replayGameEvents,
 } from "../index";
@@ -23,6 +24,11 @@ describe("Engine-randomized Blind Trace bid selection", () => {
     expect(quoted.ok).toBe(true);
     expect(initial).toEqual(snapshot);
     if (!quoted.ok) return;
+    expect(
+      playerRuleQueries(initial, "runner").quoteRandomizedTraceBidSelection(
+        quoted.quote,
+      ),
+    ).toMatchObject({ ok: false, error: { code: "ERR_WRONG_SIDE" } });
 
     const applied = applyRandomizedTraceBidSelection(initial, {
       kind: "engine_randomized_trace_bid_selection",
@@ -174,6 +180,13 @@ describe("Engine-randomized Blind Trace bid selection", () => {
       });
       expect(quoted.ok).toBe(true);
       if (!quoted.ok) return;
+
+      const twin = structuredClone(initial);
+      twin.secretSpendGuessRunSecret!.hiddenAmount = 3;
+      const query = (state: GameState) =>
+        playerRuleQueries(state, "corp").quoteRandomizedTraceBidSelection(quoted.quote);
+      expect(query(initial)).toStrictEqual(quoted);
+      expect(query(twin)).toStrictEqual(quoted);
 
       const corrupted = structuredClone(initial);
       if (corruption === "missing counter")
