@@ -39,7 +39,12 @@ echo 'pilot' | sudo tee guest/etc/hostname
 echo "$MODE" | sudo tee guest/pilot/mode
 test "$MODE" = deb && sudo cp built/*.deb guest/pilot/
 if [[ "$MODE" = tar ]]; then
-  sudo cp -r input previous guest/pilot/
+  sudo cp -r input guest/pilot/
+  if [[ "${FRESH:-no}" = yes ]]; then
+    echo fresh | sudo tee guest/pilot/mode
+  else
+    sudo cp -r previous guest/pilot/
+  fi
   sudo cp node-v*-linux-x64.tar.xz guest/pilot/
   printf '%s\n' "$PUBLIC_PEM" | sudo tee guest/pilot/public.pem >/dev/null
 fi

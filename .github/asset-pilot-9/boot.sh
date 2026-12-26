@@ -36,6 +36,8 @@ function provision {
 }
 if test "$(cat mode)" = deb; then
   . /pilot/deb.sh
+elif test "$(cat mode)" = fresh; then
+  . /pilot/fresh.sh
 else
   . /pilot/tar.sh
 fi
