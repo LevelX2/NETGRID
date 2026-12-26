@@ -1,0 +1,174 @@
+# Öffentliche Abläufe der Spielchronik
+
+**CHR-03b.1 · Vertragsentwurf für die Umsetzung** auf `eab83915ca`.
+[Umsetzungsplan](Umsetzungsplan.md) · [Migrationskarte](Migrationskarte.md) ·
+[Öffentliche Ereignisse](../../engine/public-event-payload-architecture.md) ·
+[Präsentation](../engine-presentation-boundaries.md).
+
+## Drei Bindungen
+
+| Gegenstand | Bindung und Gültigkeit | Maßgebliche Stelle |
+|---|---|---|
+| Lieferung | Pro Partie und erlaubter Sicht die Revision des aufgezeichneten Ereignisses und seine Nummer. Ein neuer angenommener Stand ersetzt den vorherigen. | Shared `match-chronicle.ts`, Web `chronicle-deliveries.ts` vor Verdichtung, auch für den Zugkontext |
+| Ablauf | Innerhalb dieses Verlaufs die öffentliche Zustandsversion **nach** der eröffnenden Aktion und eine dort fest vergebene lokale Startnummer. Bei vorhandenem Anfang dessen öffentliche Ereignisidentität als Anker behalten. | Engine am Beginn, Übernahme derselben Bindung in den typisierten Fortsetzungsdaten. Shared `chronicle-sequence.ts` für die Struktur. |
+| Folge | Identität des tatsächlich erzeugenden Ereignisses und dessen unveränderte `effectId` für `resolvedEffects`. Für eine eigenständige öffentliche Quittung außerhalb der Effektliste der typisierte Belegplatz im erzeugenden Ereignis. | `game/events/build-event.ts`, `public-card-bindings.ts`, fachlicher Belegerzeuger und Sichtprojektion |
+
+Die Versionsbindung gilt für Übergänge durch `applyAction`. Erzeugung und
+Zeitablauf eröffnen keine solchen Abläufe. Der Zeitablauf kann dieselbe
+Zustandsversion wie die letzte Aktion besitzen. Für die spätere Anzeige
+bleibt seine Ereignisidentität eigenständig. Der Server vergibt die Revision.
+Die Engine benötigt weder die Revision noch einen Zugriff auf alte
+Journaleinträge, auch bei Simulation und Replay mit gekürzter Vorgeschichte.
+
+Beispiel mit einem gültigen Anfang in Revision 0 und einem Ende in Revision 2.
+Der Anfang bleibt derselbe, die neue Folge hat die Identität des Endes aus
+Revision 2. Die Lieferung aus Revision 1 gehört nach der Rücknahme nicht zum
+angenommenen Verlauf. Beim Ausschnitt ohne Ursprung bleibt die Bindung der
+vorhandenen Belege erhalten. Eine unbekannte Revision des Anfangs wird nicht
+ergänzt. Keine Auswahl nach der höchsten Revision, kein öffentlicher Hash.
+
+## Was transportiert wird
+
+Der Engine-Erzeuger kann an einem öffentlichen Ereignis mehrere geordnete
+Bezüge veröffentlichen. Das optionale Feld `PublicEventPayload.chronicleParts`
+ist bei Verwendung eine nichtleere Liste. Jeder Bezug enthält nur
+
+- `originStateVersion` als positive sichere Ganzzahl und `startId` als
+  nichtnegative sichere Ganzzahl, beide über den Ablauf konstant,
+- `step` ab 0, lückenlos je Ablauf und höchstens einmal je Ereignis und Ablauf,
+- `status` aus `open`, `completed`, `declined` und `aborted`,
+- `owner` für die zuständige Spielseite und nur bei bereits öffentlicher
+  Quelle deren `sourceDefinitionId`,
+- einen typisierten Verweis `receipt` auf den zugehörigen Beleg in **diesem**
+  Ereignis. Beispiele sind die Plätze für geöffneten oder abgerechneten
+  Creditgewinn und eine bereits nummerierte öffentliche Wirkung.
+
+Schritt 0 gehört genau zu `stateVersionAfter === originStateVersion`.
+Alle höheren Schritte haben eine strikt größere Version als der Ursprung
+und der jeweilige Vorgänger. Eine Verletzung ist ein Widerspruch, auch
+wenn der Anfang fehlt.
+
+Ein einzelner Schritt 0 kann bereits abgeschlossen sein. Die Rolle aus
+Pilot D folgt eindeutig aus Schritt und Status. Die Reihenfolge in der Liste
+folgt der Auflösung durch die Engine. Zwei gleichzeitige Starts der gleichen
+Quelle erhalten verschiedene Startnummern. Der Erzeuger reserviert diese
+anhand der öffentlichen Starts der Aktion und übernimmt sie in die Fortsetzung.
+Für eine Mechanik mit garantiert höchstens einem Start in der Aktion ist
+0 ausreichend. Bei Kombination mit weiteren Starts in derselben Aktion
+vergibt ein gemeinsamer Erzeuger die Nummern vor dem Speichern der
+Fortsetzungen. Eine doppelte Vergabe ist ein Bindungsfehler.
+Private Entscheidungen und nachträglich gefilterte Positionen beeinflussen
+diese Nummern nicht.
+
+Der Kern des Piloten `8506e00d45` liefert die Positivliste für Struktur,
+Zahlen, Seiten und Status. Für einen neuen Beleg kommt die fachliche
+Prüfung seines Verweises hinzu. Der Verweis trägt weder Nutzdaten noch
+beliebige Feldnamen oder Pfade. Die erlaubten Belegplätze sind als
+geschlossene Typen mit dezidierten Lesern definiert. Ein Leser prüft die
+Existenz, die Sicht und die für seinen Beleg erforderlichen Bindungen.
+Keine Kopie von Preisen, Mengen oder Zielen im Bezug. Für bereits vorhandene
+Wirkungen zuerst `resolvedEffects` verwenden. Bei mehreren Beweisen für
+dieselbe Zahlung ordnet CHR-04 diese am Erzeuger **einer** Folge zu.
+
+Ein Belegplatz oder eine `effectId` darf innerhalb seines Ursprungsereignisses
+nur einmal beansprucht werden. Mehrfachbeanspruchung sperrt die konkurrierenden
+Zuordnungen, auch bei verschiedenen Startnummern. Die gültige Originalquittung
+bleibt einmal als Einzelbeleg erhalten. Unabhängige Belege bleiben zugeordnet.
+
+Die Engine baut öffentliche Bezüge aus tatsächlich ausgeführten Übergängen.
+Sie übernimmt keine Liste aus Eingabepayloads. Nur für alle Empfänger erlaubte
+Belege dürfen über diese Liste referenziert werden. Eigene private Einblicke
+bleiben auf dem jeweiligen privaten Sichtweg. Ein verdeckter Quellname, die
+physische Kartenkennung, interne Auswahl- oder Aktionskennungen und private
+Anzahlen sind als Bindung ausgeschlossen. Kartennamen und erlaubte Verweise
+entstehen weiterhin aus der Empfängersicht des Originalbelegs. Eine neu
+sichtbare Karte kann im Abschlussbeleg stehen, ohne die Quellenbindung des
+Anfangs zu ändern.
+
+## Gegenprobe mit zwei Auszahlungen
+
+`tests/maintenance-window/anika-pell/fixture.ts` mit `fixture(2, true, true)`,
+`run`, `redirect_1`, `redirect_0` ist der native Prüfeinstieg. Die folgende
+Tabelle beschreibt die Erwartung anhand von `apps/web/app/anika-pell-chronicle.test.tsx`
+und den Erzeugern. Der Ausführungsnachweis folgt in 03b.3–4.
+
+| Aktion | Öffentliche Belege und Reihenfolge | Erwartung |
+|---|---|---|
+| Runende mit ausstehendem Gewinn | A(0, open) → `creditGainReplacement.opened` | Auswahl für 2, noch keine Auszahlung. Die auslösende Seite ist der Runner, die Verteilung gehört der Korp. |
+| Erste Wahl | A(1, completed) → `.resolved`, danach B(0, open) → `.opened` | 1 in den Pool, 1 umgeleitet und 2 auf Investment Firm gelegt. Die nächsten 2 sind offen. |
+| Zweite Wahl | B(1, completed) → `.resolved` | 2 in den Pool, insgesamt 3 liquide und 2 gehostet. Verzicht auf Umleitung schließt den Gewinn regulär ab. |
+
+`game/economy/credit-gain.ts` erzeugt die öffentliche Choice bereits mit
+`bindChoiceSource("investment_firm.credit_gain", { stateVersion })`.
+`game/events/public-credit-gain-context.ts` kann die Version mit
+`readCompleteChoiceBindings` aus der vorherigen und der aktuellen Auswahl übernehmen.
+Es gibt pro Zeitpunkt eine ausstehende solche Auswahl. Keine Auswertung des
+Textes der `choiceId`. Der Leser prüft die übereinstimmende öffentliche
+Auswahl und den angeforderten Betrag bei vorhandenem Anfang. Er vergleicht
+keine Positionsnamen von Karten über mehrere Ereignisse hinweg.
+Tatsächliche Beträge führen die vorhandenen Felder der Auflösung.
+Die Zusatzprobe für 03b.4 variiert die Quellen und Fortangaben beider
+Gewinne in `model/event-details/payments.ts`. Fehlen sie bei A, dürfen
+die Angaben der gleichzeitig eröffneten Wahl B nur bei B erscheinen.
+
+## Projektion und Fehler
+
+Nach dem Lieferabgleich die Bezüge in Originalreihenfolge auswerten, bevor
+ein Formatter zwei Schritte zusammenfasst. Der Sammler erhält pro Bezug
+dessen Herkunft sowie die geprüfte fachliche Quittung. Er gruppiert nur nach
+Ablaufbindung und kennt weder Karten noch Mechaniknamen noch Sprachtexte.
+Unabhängige Einträge behalten ihre Herkunft, auch wenn sie im selben Ereignis
+wie ein ersetzter Schritt entstanden sind. Die Eins-zu-eins-Zuordnung
+`presentationByEventId` aus D entfällt. Ein Ereignis hat eine geordnete
+Liste von Ergebnissen. Ein nachfolgender Filter darf nur nachweislich
+ersetzte Belege ausblenden. Die Aktionsmarke bleibt bei der zugehörigen
+Handlung und wird höchstens einmal dargestellt.
+
+| Kontrollierter Verlauf | Prüfung und Folge |
+|---|---|
+| A0, B0, B1, A1 | Zwei getrennte Abläufe. Eigenständige Reaktion B bleibt in ihrer Reihenfolge sichtbar. |
+| A0 und B0 in demselben Ereignis mit gleicher Quelle, verschiedene Startnummern | Zwei unabhängige Anker, beide Abschlüsse bleiben zuordenbar. |
+| A0 und B0 beanspruchen die Wirkungen 0 und 2 desselben Ereignisses | Zwei Anker. Beanspruchen beide Wirkung 2, gibt es eine Bindungsdiagnose und die Wirkungen 0 und 2 bleiben je einmal sichtbar. Das gilt auch bei zweimaliger Beanspruchung von `.opened`. |
+| A0, A1 offen | Die Entscheidung bleibt offen. Erst der Abschluss liefert das Ergebnis. |
+| A0, A1 abgelehnt oder abgebrochen | Beide Endzustände sind unterscheidbar. Keine nachträgliche Ausführung. |
+| Erstes sichtbares Stück A2 mit Ursprung vor dem Fenster | Ein Hinweis je Ablauf, nur vorhandene Belege. Keine erfundene Aktionsmarke oder Eröffnungszahlung. |
+| A0, A2 oder ein Loch in der Ereignis- oder Versionskette zwischen A0 und A1 | Einzelquittungen, keine vollständige Zusammenfassung. Ein zusätzlich fehlender Anfang erzeugt keinen zweiten Hinweis. |
+| Ursprung innerhalb des Fensters ohne entsprechenden Start bei vollständiger Kette, Zukunftsursprung, erneuter Start mit gleicher Kennung, doppelte Schrittnummer, Rücksprung, Fortsetzung nach Abschluss, anderer Besitzer oder abweichende feste Quelle | Widerspruch. Keine Zuweisung zum fremden Ablauf. Sichtbare sichere Diagnose mit Fehlercode und öffentlicher Herkunft. Unabhängige Belege bleiben erhalten. |
+| Unzulässiger Belegplatz oder fehlendes Pflichtfeld | Getrennte Diagnose am zuständigen Leser. Keine allgemeine Erfolgsmeldung. |
+| Effekte 0, 1, 2 mit privater 1 | Bleiben 0 und 2 sichtbar, lauten ihre Kennungen weiter 0 und 2. Derselbe Index in einem anderen Ereignis ist eine andere Folge. |
+
+Aus `c567325660` stammen die Behandlung des abgeschnittenen Anfangs und
+die Einzelbelege bei Schrittlücken. D sortiert die Gruppe nach Version
+und prüft dann die Schrittnummern. Die neue Projektion wahrt die angenommene
+Reihenfolge, erkennt auch fehlende Zwischenereignisse bei lückenloser
+Schrittnummerierung und wertet doppelte Schritte und Rücksprünge als
+Widersprüche. Die Übertragung der Hauptmeldung in
+`ce13ac0f89` wird in CHR-05a auf Belege begrenzt. Ein neuer Mechanismus
+benötigt einen Erzeuger, geprüfte Sicht und fachliche Bindung, bei neuen
+Fakten einen typisierten Ergebnisleser mit Übersetzungen sowie native Tests.
+Eine weitere Kombination bereits unterstützter Belege braucht keinen
+Kartenzweig im Sammler. Die Piloten in 05b/c übernehmen die gespeicherte
+Herkunft aus `runner-discard-price-hq-inspection.ts` und
+`revealed-search-install-chronicle.ts` aus der Pilothistorie. Die Familien-
+und Phasenvergleiche aus D gehören in die jeweiligen fachlichen Leser.
+
+## Prüfschritte und Überschneidungen
+
+1. **03b.2** nach Entwurfsreview · Shared-Vertrag, neutraler Sammler und
+   kontrollierte Gegenproben der Tabelle, einschließlich Filterung und Undo.
+2. **03b.3** · Geöffnete und abgeschlossene Creditgewinne nativ mit Mehrfachbezug
+   aus der Engine. Zwei echte Gewinne, unterbrochener Gewinn und Replay-Endhash.
+3. **03b.4** · Web-Projektion beider Belege vor bestehender Choice-Verdichtung.
+   Vollständige und abgeschnittene Ausschnitte in DE/EN/FR für beide Sichten.
+   Alle unabhängigen Belege müssen erhalten bleiben.
+4. **03c** · Empfänger und Kartenverweise einschließlich Beobachter, KI-Eingabe,
+   Vollstand, Delta, Wiederaufnahme und Replay. Die KI-Positivliste
+   `packages/ai/src/input-dto/public-event.ts` hat keinen Bedarf an neuen
+   Darstellungsdaten. Keine Erweiterung ihrer Entscheidungen.
+
+Beim Entwurf hat `main` den Stand `1549e2a508`. Projekt Lion
+`1838b2be75` ergänzt an `game/events/build-event.ts` private
+`actorReferences` und ändert unter anderem `shared/src/index.ts` und
+`game-state.ts`. Diese internen Ausführungsdaten bleiben außerhalb der
+öffentlichen Bindung. Vor gemeinsamen Schnittstellen und Etappen den
+Abstand neu prüfen. Keine Integration an dieser Stelle.
