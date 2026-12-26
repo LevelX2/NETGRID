@@ -75,6 +75,77 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
   den Pool von 10 auf 14. Bei Verzicht bleibt die automatische Auszahlung
   erhalten. Bei Restguthaben entfällt die Ablage.
 
+### Run-Kosten und angrenzende Zahlungen
+
+04a.12.1 grenzt die Aufrufe von `payRunnerRunStartCreditAmount` vor dem
+Run und `spendRunnerRunCredits` im Run ab. Stand der Erhebung ist
+`69a86a4361`. Reproduzierbar mit
+`rg -n 'spendRunnerRunCredits\(|payRunnerRunStartCreditAmount\(' packages/engine/src -g '*.ts' -g '!*.test.ts'`.
+Die Zahlen unten zählen Aufrufstellen im Quelltext. Mehrere können zu
+derselben Familie gehören. Sie sagen nichts über die Häufigkeit im Spiel.
+
+- Vor dem Run gibt es drei Aufrufe. Im Run bleiben nach Abzug der Definition,
+  der Weiterleitung in `encounter-movement-runtime-hosts.ts` und der drei
+  reinen Berechnungen 23 Aufrufstellen mit Ausführungspfad. Die Berechnungen
+  sind die Kandidatensuche in `prevention-sources.ts` auf einer Kopie,
+  `view/printed-subroutine-followup-quote.ts` und
+  `view/runner-run-payment-quote.ts`. Auch Hilfsfunktionen mit echtem
+  Ausführungspfad können auf einer Kopie laufen, etwa beim Ermitteln der
+  Kosten für Cavitation. Nur die ausgeführte Aktion liefert eine Meldung.
+- Beim Start werden Kartenguthaben und Pool belastet. Im Run können vorher
+  Bad-Publicity-Credits und befristete Run-Credits verbraucht werden.
+  Die Abrechnung bindet die zulässigen Teile beim tatsächlichen Abzug.
+  Wiederkehrende Credits sind in der Kartensumme enthalten. Bei verdeckten
+  Quellen nur den gemeinsamen Betrag melden. Öffentliche Quellen und
+  zugehörige Markerabgänge genau einmal nennen. Die interne Reihenfolge
+  der Kartenkennungen ist kein öffentliches Merkmal.
+- Ein Zahlungsvorgang erhält seinen fachlichen Bezug beim Erzeuger.
+  Mehrere Zahlungen in einer Aktion getrennt erhalten. Ein gemeinsamer
+  Einzug für mehrere Subroutinen belegt keine Aufteilung der Quellen nach
+  Subroutine. Bei unterbrochener Finanzierung erst die Ausführung buchen.
+  Wer die übergeordnete Aktion ausgelöst hat, kann vom Zahler abweichen.
+
+Die Pfade beziehen sich auf `packages/engine/src/game` und auf das
+Webmodell unter `apps/web/features/chronicle/model`. Die Prüffälle nennen
+Einstiege für die nachfolgenden Schritte. Offen sind jeweils die
+vollständige Quellenzuordnung bei der Ausführung und der Nachweis im
+sichtbaren Eintrag in DE/EN/FR aus beiden Sichten und im Replay, soweit
+kein abgeschlossener Schritt angegeben ist.
+
+| Schritt und Aufrufe | Ausführung und Bindung | Leser und Gegenprobe |
+|---|---|---|
+| 04a.12.2 · Start, 3 vor dem Run | `run-duration-payment.ts` über `start-run-action-execution.ts`, ferner `fundSignedActivatedRun` und der vorausbezahlte Start in `card-implementation-run-deps.ts`. `runStartTaxCredits` ist der Preis. `runStartTaxPaid` erreicht über `public-card-ability-context.ts` nur einzelne Zweige. | `event-details/run-start.ts`, `chronicle-aubrey-run-pair.ts`, 12.1. Newsgroup Taunting aus `agenda-global-random.test.ts`, Front Money mit und ohne Nachfinanzierung und `rip-skin-inductance-trodes.native.test.ts` mit 544 direkt und nach Bankhilfe. Aktivierung, Gebühr, anschließenden Creditverlust und Start trennen. Beide Runs des Paars prüfen. |
+| 04a.11 und 12.2 · Verstärkung und Bruch, 4 | `runner-breaker-action-execution.ts` für Pump, Einzelbruch und erneuten Versuch beim nächsten Wächter, `card-runtime-deps-hosts.ts` für Mehrfachbruch. `recordBreakerCreditPayment` schreibt nur für `pump_breaker` und `break_subroutine`. | `breaker-payment.ts`, `effects.ts`. Grundfälle in 04a.2 und 04a.11 geprüft. In 12.2 beim nächsten freien Bruch die tatsächlich angebotene Wiederholung mit Aufpreis gegen den kostenlosen Fall prüfen, auch bei Gegen-Trace. |
+| 04a.12.3 · Ausstöpseln, 1 | `run-movement.ts` über `payJackOutAdditionalCost`. Nach dem Einzug ersetzt eine ältere Kopie des Payloads die Aktionsdaten. Neue Belege dabei erhalten. | `event-details/run-progress.ts`, `action-run.ts`, 12.1. `rip-shanghai-city-grid-chronicle.test.tsx` und `rip-signal-lock-chronicle.test.tsx`. Kostenlos, Aufschlag, Finanzierung und Abbruch vor dem Zugriff unterscheiden. |
+| 04a.12.4 · Eintritt, 1 | `encounter-entry.ts` über `payEncounterTaxForFutureIce`. Auch nach einem Rez der Korp zahlt der Runner, gegebenenfalls über eine eigene Fortsetzung. Beim Kopieren der Daten der Zwischenaktion den Bezug erhalten. | `effect-details.ts` und `effects.ts`, 12.2. Ball and Chain mit 434 vor 488 in `encounter-resolution.test.ts` (kontrollierte Stellung), unbezahlbar vor 589 in `per-card-followups.test.ts`. `encounter-entry.test.ts` prüft die Weitergabe mit Quellenplatzhalter. Offene Finanzierung eigens prüfen. |
+| 04a.12.5 · Subroutinen, 2 | `encounter-resolution.ts` über `payEncounterSubroutineRunCost` für die Summe aus Runende und Programmverlust, `printed-subroutine-modes.ts` für die einzelne Wahl. | `event-details/encounters.ts`, `localized-effect.ts`, 12.2. `variable-ice.test.ts`, `chronicle-sibyl-payment.test.ts` und die Moduswahl bei Iris. Zahlung neben abgelehnter und gebrochener Subroutine, tatsächliche Zielpositionen und Fortsetzung prüfen. |
+| 04a.12.6 · Nach dem Passieren, 2 | `run-movement.ts` mit `resolvePostPassPayOrEndRun` und `resolvePostPassCancellableFutureStrength`. `paidCredits` und Angebot getrennt halten. | `event-details/run-progress.ts`, 12.2. `run-movement.test.ts`, `fort-pass-post-pass.test.ts` und `variable-ice.test.ts` zur künftigen Stärke. Abbruch und Fortsetzung sowie unterbundene und eintretende Verstärkung gegenüberstellen. |
+| 04a.12.7 · Marker und Subtyp, 3 | `fully-broken-pass-counters.ts`, `strength-counter-transfer.ts`, `passed-ice-subtype-conversion.ts`. Kosten neben Zielwahl und Markermutation erhalten. | 08a und 12.2. `cavitation-chronicle.test.tsx`, `chinese-finger-puzzle-chronicle.test.ts` und `chrysalid-matrix-muzzle-to-puzzle.test.tsx`. Bei Cavitation ist der gedruckte Preis 0. Die positiven Preise im Test sind synthetisch. Die vorhandene Aufteilung in `fully-broken-pass-counters.ts` erhalten. Bei der Übertragung von Stärke Zahlung und Aktionsverzicht vergleichen. |
+| 04a.12.8 · Durchlass und Lizenz, 2 | `strength-bound-bypass.ts` und `runner-license-encounter-break.ts`. Der erste Pfad schreibt die Kosten an den Effekt, der zweite verbucht gegebenenfalls Wiederholungskosten neben der Aktionsschuld. | `effect-detail.ts`, `event-supplements.ts`, 12.2 und 12.5. Rifle mit Erfolg und Rückschlag, Camouflage mit Stealth, WorldSat License mit und ohne Wiederholung prüfen. |
+| 04a.12.9 · Tags und Run, 2 | `scored-run-start-tag-toll.ts` und `successful-run-tag-toll.ts`. `scoredRunStartTollCreditsPaid` bzw. `tagTollCreditsPaid` an die jeweilige Entscheidung binden. | `event-detail.ts`, `resolved-choices.ts`, 12.1 und 12.7. Net Matrix mit weiterer offener Forderung und `identification-please-chronicle.test.tsx` mit Tag, Verhinderung oder Zahlung. |
+| 04a.12.10 · Zugriffsersatz, 3 | `successful-run-counter-sabotage.ts` mit zwei Einzügen in alternativen Zweigen und `successful-run-hq-operation-review.ts`. Alle drei rufen die Zahlung ohne Aktionsobjekt auf. Das Ergebnis am Aufrufer übernehmen. Durch bloßes Weiterreichen der Aktion würde auch die Logik für Finanzierungsfenster angesprochen. | `chronicle-counter-sabotage.ts`, `chronicle-hq-operation-review.ts`, 08b und 12.3. Spite or Malice mit beiden bezahlten Varianten und Verschiebung. Raldo's Request mit leerer und bezahlter Auswahl. Verdeckten HQ-Inhalt schützen. |
+| 04a.12.11 · Schutz, 3 | `hidden-subroutine-prevention.ts`, `prevention-sources.ts` mit Zuschlag zur Schadensverhinderung ohne Aktionsobjekt sowie Zahlung zum Schutz einer installierten Karte. Den Zuschlag nicht nochmals zum Gesamtpreis addieren. | 07c, 12.2 und 12.7. Inside Information mit Aufdeckung und Kosten-Trash, Malicious AI mit 3 Credits Zuschlag und Grundpreis 0 oder 1 sowie Verzicht in `rip-malicious-ai.native.test.ts` und `rip-malicious-ai-chronicle.test.tsx`, Bodyguard mit Wartung. Quellen und Ziel trotz mehrerer beteiligter Karten unterscheiden. |
+
+**Gegenprobe zum Start.** Aus der Stellung für Newsgroup Taunting (544)
+mit einem Poolcredit und Run auf R&D wurden drei Varianten mit
+`applyAction` und Replay ausgeführt. Beim Pool blieb 0, bei je einem
+kontrolliert gesetzten wiederkehrenden Credit auf einer offenen bzw.
+verdeckten Karte blieb 1 und der Marker verschwand. Die letzten beiden
+öffentlichen Ereignisse der Korp meldeten denselben Preis und Saldo,
+ohne Beleg der offenen Quelle. Die beiden Marker sind synthetische
+Prüfdaten. Für 04a.12.2 zusätzlich die tatsächlich erreichbaren
+Guthabenarten anhand der Quellenfilter prüfen.
+
+**Weitere Einzüge außerhalb dieser beiden Funktionen.** 04a.13 prüft
+`payment/runner-event-payment.ts`, `spendRunnerTagRemovalCredits` in
+`state-runtime-resolvers.ts` und `spendRunnerAccessTrashCredits` in
+`card-runtime-deps-hosts.ts` jeweils mit Pool und zugelassenem
+Kartenguthaben, zusammen mit 07, 12.7 bzw. 12.3. Die Stealth-Verluste in
+`fort-run-side-families.ts` gehören zu 04b und 12.2. Installation,
+Wartung und Trace verwenden die bereits unter 04a.1, 04a.4–5 und
+04a.6–9 geprüften eigenen Zahlungsfunktionen. Der Poolpreis von Aubrey
+in `runner-end-run-pair.ts` ist von den Startgebühren getrennt.
+
 ### Icebreaker verstärken
 
 - 04a.11.1 bindet die abgebuchten Beträge. 04a.11.2.1 verdichtet die
