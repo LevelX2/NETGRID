@@ -243,6 +243,7 @@ export class CorpPositionPlan {
   inspect(
     context: PlanSchedulerContext,
     observation?: import("./corp-decision-observation").CorpDecisionObservation,
+    campaigns?: readonly import("../corp/economy/campaign-review").CampaignCheck[],
   ) {
     const { input } = context;
     const id = this.requested(input);
@@ -251,7 +252,7 @@ export class CorpPositionPlan {
     if (action.type !== "install_card") return;
     const provider = this.pending!.path[0]!.provider;
     if (!provider) throw Error("corp_position:unknown_installation_provider");
-    this.installation = inspectInstallation(context, action, provider);
+    this.installation = inspectInstallation(context, action, provider, campaigns);
     if (
       observation &&
       provider === "defense" &&

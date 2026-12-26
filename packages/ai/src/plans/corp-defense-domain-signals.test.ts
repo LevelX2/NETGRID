@@ -14,10 +14,10 @@ import {
 } from "../runtime/corp-funded-score-protection";
 import {
   corpGlobalDefenseInstallRouteAssessment,
-  corpIceInstallHasCurrentCompleteRezQuote,
   corpQualitativeIceStagingSignal,
   type CorpDefenseDomainSignalFacts,
 } from "../corp/defense/corp-defense-domain-signals";
+import { corpIceInstallHasCurrentCompleteRezQuote } from "../corp/defense/ice-install-facts";
 
 vi.mock("../runtime/corp-funded-score-protection", async () => {
   const actual = await vi.importActual<
@@ -219,6 +219,33 @@ describe("corp defense domain signals", () => {
     ).toBeUndefined();
     expect(facts.hasExactNonNegativeCostProfile).not.toHaveBeenCalled();
   });
+
+  it.each(["unknown_quote", "no_current_effect", "install_unfunded", "funding_horizon"] as const)(
+    "reports %s at the staging decision without creating a service",
+    (reason) => {
+      const { input, candidate, facts } = layeredRemoteFixture(
+        1, reason === "funding_horizon" ? 8 : 1, reason === "install_unfunded" ? 0 : 2,
+      );
+      const payload = input.legalActions[0]!.payload!;
+      if (reason === "unknown_quote") payload.postInstallRezQuoteProjectedServerId = "r2";
+      if (reason === "no_current_effect") {
+        const quote = JSON.parse(String(payload.postInstallEffectiveRunQuoteJson));
+        quote.subroutines = [];
+        payload.postInstallEffectiveRunQuoteJson = JSON.stringify(quote);
+      }
+      const observe = vi.fn();
+      expect(corpQualitativeIceStagingSignal(
+        input, candidate, "r1", undefined, facts,
+        { kind: "score", parentProjectId: "score-project-1" }, { observe },
+      )).toBeUndefined();
+      expect(observe).toHaveBeenCalledExactlyOnceWith({
+        status: "declined", reason,
+        ...(reason === "funding_horizon"
+          ? { budget: { install: 1, remaining: 1, clicksLeft: 2, rez: 8, gap: 7 } }
+          : {}),
+      });
+    },
+  );
 
   it("admits a useful second or third unrezzed layer for a bound score remote", () => {
     const { input, candidate, facts } = layeredRemoteFixture(2, 1, 8);

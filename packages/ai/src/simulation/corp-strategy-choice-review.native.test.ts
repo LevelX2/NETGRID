@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { explainInvestments } from "./corp-economy-routes";
+import { explainIceRoutes } from "./corp-ice-routes";
 import { creditUse } from "../plans/corp-credit-use";
 import { discretionaryOpening } from "../plans/corp-opening-choice";
 import { compareProtectionTasks } from "../plans/corp-protection-allocation";
@@ -77,7 +79,101 @@ describe("Corp strategic offer review after the choice", () => {
       137,
       "openingScope",
     );
-    const window = explainCorpDecisions(batch).find((w) => w.index === 136)!;
+    const explained = explainCorpDecisions(batch);
+    const investments = (i: number) =>
+      explained.find((w) => w.index === i)!.investments;
+    const installed = investments(47).find((x) =>
+      x.order?.heads.some((h) => h.executed),
+    )!;
+    const activated = investments(48).find((x) =>
+      x.order?.heads.some((h) => h.executed),
+    )!;
+    expect(installed.check).toMatchObject({
+      result: "campaign_admitted",
+      phase: "install",
+      site: "r1",
+      payback: { projectedNetCredits: 5 },
+    });
+    expect(activated.check).toMatchObject({
+      phase: "rez",
+      source: installed.check.source,
+      site: installed.check.site,
+    });
+    const rivals = investments(134);
+    expect(
+      rivals
+        .filter((v) => v.order)
+        .map((v) => v.check.site)
+        .sort(),
+    ).toEqual(["new_remote", "r2"]);
+    expect(rivals.find((v) => v.check.site === "r1")).toMatchObject({
+      check: { result: "campaign_site_funding_unproven" },
+      order: null,
+    });
+    expect(
+      rivals.flatMap((v) => v.order?.heads.map((h) => h.executed) ?? []),
+    ).toEqual([false, false]);
+    const receipt = batch.study.agendaWindows.find(
+      (w) => w.actionIndex === 47,
+    )!;
+    for (const corrupt of [
+      "site",
+      "version",
+      "balance",
+      "price",
+      "definition",
+      "duplicate",
+      "need",
+    ]) {
+      const copy = structuredClone(batch.windows.find((w) => w.index === 47)!);
+      const rows = copy.domain!.resources.campaigns;
+      const check = rows.find((x) => x.action === installed.check.action)!;
+      if (corrupt === "site") check.site = "r2";
+      if (corrupt === "version") check.version++;
+      if (corrupt === "price") check.actionCost++;
+      if (corrupt === "balance") check.setup!.remainingGeneral--;
+      if (corrupt === "definition") check.definition++;
+      if (corrupt === "duplicate") rows.push(check);
+      if (corrupt === "need") check.need = "other";
+      expect(() => explainInvestments(copy, receipt)).toThrow(
+        corrupt === "need" ? "investment_offer" : "investment_binding",
+      );
+    }
+    const defense = explained.find((w) => w.index === 135)!.defense!;
+    const extra = defense.routes.find((r) =>
+      r.orders.some((o) => o.specialized),
+    )!;
+    const other = extra.command.action;
+    expect(extra.command.site).toBe("r1");
+    expect(extra.orders).toMatchObject([
+      {
+        eligible: false,
+        retained: false,
+        materialized: false,
+        specialized: true,
+        heads: [{ priority: "P4", searched: true, recommended: false }],
+      },
+    ]);
+    expect(defense.installation!.command.action).not.toBe(other);
+    expect(defense.installation!.command.site).toBe(extra.command.site);
+    const frame = batch.windows.find((w) => w.index === 135)!;
+    const applied = batch.study.agendaWindows.find(
+      (w) => w.actionIndex === 135,
+    )!;
+    for (const corrupt of ["route", "base", "parent", "submitted"]) {
+      const copy = structuredClone(frame);
+      const plan = copy.domain!.admission.plans.find((p) =>
+        p.specialized.includes(other),
+      )!;
+      if (corrupt === "route") plan.specialized = [];
+      if (corrupt === "base") plan.enumerated.push(other);
+      if (corrupt === "parent") plan.parent = "other";
+      if (corrupt === "submitted")
+        copy.observation!.heads.find((h) => h.action === other)!.stage =
+          "duplicate";
+      expect(() => explainIceRoutes(copy, applied)).toThrow("ice_admission");
+    }
+    const window = explained.find((w) => w.index === 136)!;
     expect(window.clicks).toBe(1);
     expect(window.agendaExposure).toMatchObject({
       actions: 3,
@@ -87,15 +183,35 @@ describe("Corp strategic offer review after the choice", () => {
       open: false,
       terminal: false,
     });
-    const pairs = window.observation.windowPairs;
-    expect(pairs).toHaveLength(3);
-    const sites = pairs.flatMap(({ install }) =>
-      install.knowledge === "known"
-        ? install.access!.agendas.map((a) => a.site)
-        : [],
+    const {
+      windowPairs: pairs,
+      windowChecks,
+      safekeeping,
+    } = window.observation;
+    expect(pairs).toHaveLength(5);
+    expect(windowChecks).toMatchObject([
+      { purpose: "score", pair: 0, projectedSite: "r3", reserve: 3 },
+      { purpose: "score", pair: 1, projectedSite: "r1", reserve: 3 },
+      { purpose: "score", pair: 2, projectedSite: "r2", reserve: 3 },
+      { purpose: "safekeeping", pair: 3, projectedSite: "r1", reserve: 0 },
+      { purpose: "safekeeping", pair: 4, projectedSite: "r2", reserve: 0 },
+    ]);
+    expect(safekeeping).toMatchObject(
+      [1, 2].map((j) => ({
+        action: pairs[j]!.action,
+        outcome: "risk",
+        reason: "increases_access_exposure",
+      })),
     );
-    expect(sites.sort()).toEqual(["r1", "r2", "r3"]);
-    for (const pair of pairs) {
+    for (const [j, pair] of pairs.entries()) {
+      const check = windowChecks[j]!;
+      expect(check).toMatchObject({
+        action: pair.action,
+        reserve: pair.reserve,
+      });
+      expect(pair.install).toMatchObject({
+        access: { agendas: [{ site: check.projectedSite }] },
+      });
       expect(pair.wait).toMatchObject({
         knowledge: "known",
         maximum: 3,

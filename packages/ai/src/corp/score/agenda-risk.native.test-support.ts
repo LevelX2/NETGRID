@@ -18,6 +18,7 @@ import {
 import { expect } from "vitest";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import type { CorpAgendaProbe } from "../../plans/corp-agenda-probe";
 
 export const RISK_AGENDA = 406;
 export const RISK_ICE = 473;
@@ -183,11 +184,15 @@ export function agendaRiskFixture(options: {
       },
     });
   }
-  function decision(observedState: GameState = state) {
+  function decision(
+    observedState: GameState = state,
+    corpAgendaProbe?: CorpAgendaProbe,
+  ) {
     const before = hashState(observedState);
     const currentInput = input(observedState);
     const inputBefore = JSON.stringify(currentInput);
     const decision = chooseAiAction(currentInput, {
+      ...(corpAgendaProbe ? { corpAgendaProbe } : {}),
       quoteRandomizedIceInstallSelection: (request) =>
         quoteRandomizedIceInstallSelection(observedState, request),
       quoteRandomizedTurnPlanSelection: (request) =>
@@ -206,8 +211,8 @@ export function agendaRiskFixture(options: {
       trace: decision.decisionDebug!.planFirstDecision!,
     };
   }
-  function decide() {
-    const current = decision();
+  function decide(corpAgendaProbe?: CorpAgendaProbe) {
+    const current = decision(state, corpAgendaProbe);
     const { input: currentInput, decision: chosenDecision } = current;
     const action = currentInput.legalActions.find(
       (offered) => offered.actionId === chosenDecision.actionId,

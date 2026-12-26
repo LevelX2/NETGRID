@@ -373,10 +373,23 @@ bei 203000. Der lokale Abnahmebericht liegt unter
 ## Projekt Meister
 
 Im [Projektplan für die Corp-KI](../architecture/ai/projekt-meister.md#arbeitsstand)
-ist A0 abgeschlossen. Nach der Zusammenführung mit Lion bestätigten acht
-Ausführungen auf zwei festen Starts die neutrale Aufzeichnung für Oldboy
-und Maestro H. A2 und A3 bei Wertung und Verteidigung fortsetzen. Zu B1
-liegen Einzelfälle für Frage 4 und 5 vor. Spielstärke und Training sind offen.
+sind A0, A2 bis A5 und die [B1-Auswertung](../architecture/ai/projekt-meister.md#befund-auf-den-entwicklungsstarts)
+auf zwei Entwicklungsstarts abgeschlossen. Mit Lion 3 blieben für Oldboy
+und Maestro H alle 830 Befehle und die Planbindungen der 196 Entscheidungen
+gegenüber `4d7e4d0c6f` unverändert. Alle acht Replays auf `da8498cd3e`
+bestätigten die Verläufe. Keine belegte P3-Verdrängung und kein
+zugelassener Suchweg nach Aufheben der HQ-Sperre in diesen Partien.
+Für eine Aussage zur Spielstärke reicht die Stichprobe nicht aus.
+
+[B2](../architecture/ai/projekt-meister.md#befund-der-80-starts) ist ausgewertet.
+Nach der Korrektur der drei Diagnosefehler sind 79 von 80 Paaren vollständig.
+Die Corp gewann 22-mal mit Oldboy und 21-mal mit Maestro H. Nur fünfmal
+wechselte der Sieger. Bei Start 63 erreichte Oldboy erneut die Grenze
+von 600 Befehlen. Beide Ergebnisse dieses Starts bleiben außerhalb des
+Vergleichs. Alle 158 gewerteten Partien bestätigten beide Replays.
+Die Ergebnisse belegen keinen Spielstärkeunterschied. Die Gegenprobe zur
+HQ-Sperre änderte bei Start 37 die Wahl. Beide Verfahren verloren weiterhin.
+Gemischte Zahlungswege bleiben bei A8.
 
 ## Lernende Corporation
 

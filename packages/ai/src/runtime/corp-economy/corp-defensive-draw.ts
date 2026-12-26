@@ -1,8 +1,11 @@
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 import { corpZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
+import { decisionDerivedValue } from "../../decision-derived-cache";
+import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import { basicCorpPoolGain, corpBasicCreditOffers } from "../corp-basic-credit-facts";
 import { buildCorpIceDensityProfile } from "./corp-ice-density";
 import { corpScoreDefenseEffectSuitableIceDensity } from "./corp-score-defense-draw-density";
 import type { CorpFundedRemoteAccessRiskNeed } from "../corp-funded-score-protection";
@@ -18,7 +21,7 @@ import {
 } from "@netgrid/engine";
 import { assessBestFundedCorpScoreProtection } from "../corp-funded-score-protection";
 import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../corp-draw-admission";
-import type { CorpRestrictedRezPreparation } from "../corp-restricted-credit-reserve";
+import { hasSingleStoredRezPayment, type CorpRestrictedRezPreparation } from "../corp-restricted-credit-reserve";
 import {
   assessCorpScoreProtection,
   compareExactProbabilities,
@@ -424,6 +427,22 @@ export function corpOptionalDrawCapacity(
   };
 }
 
+function firstBasicFunding(input: AiDecisionInput) {
+  return decisionDerivedValue(input, firstBasicFunding, () => {
+    for (const { action, gain } of corpBasicCreditOffers(input)) {
+      const clicks = exactLegalActionClickCost(action);
+      if (
+        clicks !== undefined && clicks > 0 &&
+        action.costs.every((cost) =>
+          Object.entries(cost).every(([key, value]) => key === "clicks" || value === 0),
+        )
+      )
+        return { actionId: action.actionId, gain, clicks };
+    }
+    return undefined;
+  });
+}
+
 export function corpMissingConcreteDefenseDrawNeed(
   input: AiDecisionInput,
   action: LegalAction,
@@ -461,27 +480,14 @@ export function corpMissingConcreteDefenseDrawNeed(
   const server = input.playerView.servers.find(
     (entry) => entry.id === target.serverId,
   )!;
-  const basicFunding = input.legalActions.find(
-    (head) =>
-      head.side === "corp" &&
-      head.type === "gain_credit" &&
-      head.source === "basic_action" &&
-      head.expiresAtStateVersion === input.playerView.stateVersion &&
-      head.payload?.effectKind === "gain_credits" &&
-      positiveSafeInteger(head.payload.gainCreditsAmount) &&
-      exactLegalActionClickCost(head) !== undefined &&
-      exactLegalActionClickCost(head)! > 0 &&
-      head.costs.every((cost) =>
-        Object.entries(cost).every(
-          ([key, value]) => key === "clicks" || value === 0,
-        ),
-      ),
-  );
+  const basicFunding = firstBasicFunding(input);
+  const liquidBasicGain = (clicks: number) =>
+    basicFunding
+      ? basicCorpPoolGain(basicFunding, clicks, input.playerView.own.corpCreditGainDebt ?? 0)
+      : 0;
   if (basicFunding) {
     const creditsAfterBasicFunding = (clicks: number) =>
-      input.playerView.own.credits +
-      Math.floor(clicks / exactLegalActionClickCost(basicFunding)!) *
-        (basicFunding.payload!.gainCreditsAmount as number);
+      input.playerView.own.credits + liquidBasicGain(clicks);
     // Even an unseen free-to-rez ICE needs a placement at this central.
     // Other funding or conversion offers require their own projection.
     if (
@@ -512,9 +518,14 @@ export function corpMissingConcreteDefenseDrawNeed(
       )
         return undefined;
     }
-    const availableAfterFunding = creditsAfterBasicFunding(
-      input.playerView.own.clicks,
-    );
+    // Only the free balance after expiry and the mandatory payment
+    // survives to a Runner approach. An unclaimed counter is separate.
+    const availableAfterFunding =
+      creditsAfterBasicFunding(input.playerView.own.clicks) -
+      (input.playerView.own.installRezOnlyCredits ?? 0) -
+      (currentCorpCreditObligation(input) ?? 0);
+    // Stored payouts belong only to this installed ICE's rez. They cannot
+    // finance the draw, a future placement or another receiver as well.
     for (const ice of server.ice) {
       const quote = ice.effectiveRezCostQuote;
       if (
@@ -527,7 +538,8 @@ export function corpMissingConcreteDefenseDrawNeed(
         quote.expiresAtStateVersion !== input.playerView.stateVersion ||
         quote.mandatoryAdditionalCosts.agendaPoints !== 0 ||
         !nonNegativeSafeInteger(quote.finalCredits) ||
-        quote.finalCredits > availableAfterFunding
+        (quote.finalCredits > availableAfterFunding &&
+          !hasSingleStoredRezPayment(input, availableAfterFunding, quote))
       )
         continue;
       if (
@@ -535,19 +547,16 @@ export function corpMissingConcreteDefenseDrawNeed(
           input,
           server,
           ice.instanceId,
-          availableAfterFunding,
+          Math.max(availableAfterFunding, quote.finalCredits),
         )
       )
         return undefined;
     }
   }
   for (const preparation of installedRezPreparations) {
-    const remainingCreditCapacity = basicFunding
-      ? Math.floor(
-          Math.max(0, input.playerView.own.clicks - preparation.clickCost) /
-            exactLegalActionClickCost(basicFunding)!,
-        ) * (basicFunding.payload!.gainCreditsAmount as number)
-      : 0;
+    const remainingCreditCapacity = liquidBasicGain(
+      input.playerView.own.clicks - preparation.clickCost,
+    );
     if (
       preparation.targetServerId !== target.serverId ||
       preparation.bank.expiresAtStateVersion !==

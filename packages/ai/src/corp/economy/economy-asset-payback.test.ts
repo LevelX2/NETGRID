@@ -110,6 +110,7 @@ describe("Corp economy asset payback", () => {
       riskAdjustedHorizonTurns: 1,
       projectedPayoutExecutions: 2,
       unadjustedProjectedCredits: 16,
+      unadjustedProjectedNetCredits: 7,
       projectedCredits: 4,
       projectedOpportunityCostCredits: 3,
       projectedNetCredits: 1,

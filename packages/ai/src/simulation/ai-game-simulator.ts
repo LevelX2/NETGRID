@@ -660,6 +660,9 @@ export function createAiGameSimulator(
             : (config.corpProfileId ??
               `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`),
       });
+      const decisionStart = config.diagnosticDecisionTime
+        ? globalThis.performance.now()
+        : undefined;
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
@@ -888,6 +891,12 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (decisionStart !== undefined)
+        config.diagnosticDecisionTime!(
+          index,
+          side,
+          globalThis.performance.now() - decisionStart,
+        );
       if (projectTrial) {
         const search = measurement?.probe.strategy?.search;
         const next = search?.sequence;
@@ -1058,6 +1067,27 @@ export function createAiGameSimulator(
           stateBeforeAction,
           result.state,
         );
+      if (
+        measurement && (corpDecisionDetails || strategyRequest?.observation) &&
+        action.type === "install_card" && action.payload?.placement === "ice"
+      ) {
+        const receipt = randomizedResult?.ok ? randomizedResult.receipt : undefined;
+        strategy?.recordIce(index, {
+          action: action.actionId,
+          version: result.event.stateVersionBefore,
+          ...(corpNewRemoteCreated && targetServerId ? { created: targetServerId } : {}),
+          source: action.source,
+          installed: result.state.corp.servers.find((s) => s.ice.includes(action.source))?.id ?? null,
+          draw: receipt && "planStepId" in receipt && !("choiceId" in receipt)
+            ? {
+                version: receipt.stateVersionBefore,
+                step: receipt.planStepId,
+                action: receipt.selectedCandidate.actionId,
+                target: receipt.selectedCandidate.targetServerId,
+              }
+            : null,
+        });
+      }
       const targetCardIds = targetCardIdsForSimulationAction(
         input,
         decision,

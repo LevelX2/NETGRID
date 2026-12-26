@@ -19,6 +19,8 @@ import {
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
+import { withDecisionDerivedCache } from "../decision-derived-cache";
+import { visibleAgendaInstallTargets } from "../runtime/visible-agenda-facts";
 import { buildCorpScoringRemoteDiscovery } from "../corp/scoring-remote/scoring-remote-discovery";
 import type { RemoteDoctrineProfile } from "../remote-doctrine-profile";
 import { buildCorpScoringRemoteProjectSignals } from "../corp/scoring-remote/scoring-remote-signals";
@@ -562,6 +564,55 @@ describe("resident Corp scoring remote project", () => {
     const reserved = discover(2);
     expect(reserved?.maturity).toMatchObject({ fundedTargetReached: false });
     expect(reserved?.phase).not.toBe("payload_ready");
+  });
+
+  it("shares only current root offers for visible HQ agendas in one input", () => {
+    const original = input();
+    const install = original.legalActions[0]!;
+    const extra = {
+      ...install,
+      actionId: "second",
+      payload: { placement: "root", serverId: "r1" },
+    };
+    original.legalActions.push(
+      extra,
+      { ...extra, actionId: "duplicate" },
+      {
+        ...extra,
+        actionId: "stale",
+        expiresAtStateVersion: 9,
+        payload: { placement: "root", serverId: "r3" },
+      },
+      {
+        ...extra,
+        actionId: "other",
+        source: "other",
+        payload: { placement: "root", serverId: "r4" },
+      },
+      {
+        ...extra,
+        actionId: "ice",
+        payload: { placement: "ice", serverId: "r5" },
+      },
+      {
+        ...extra,
+        actionId: "runner",
+        side: "runner",
+        payload: { placement: "root", serverId: "r6" },
+      },
+    );
+    const projected = structuredClone(original);
+    projected.playerView.own.gripOrHq = [
+      { instanceId: install.source, known: false },
+    ];
+    withDecisionDerivedCache(() => {
+      const current = visibleAgendaInstallTargets(original);
+      expect([...current]).toEqual(["r2", "r1"]);
+      expect(visibleAgendaInstallTargets(original)).toBe(current);
+      expect(visibleAgendaInstallTargets(projected).size).toBe(0);
+    });
+    original.playerView.stateVersion++;
+    expect(visibleAgendaInstallTargets(original).size).toBe(0);
   });
 
   it("prefers known funded protection over a larger fort", () => {

@@ -109,7 +109,7 @@ it("does not turn an uncertified composed installation into a window by adding c
     );
   const low = corpFundedDefenseContinuationWindow({
     ...params(8),
-    available: { credits: 8, clicks: 1 },
+    available: { credits: 8, clicks: 1, corpCreditGainDebt: 0 },
   });
   expect(low.actionIds).toEqual([]);
   expect(low.unknown).toContain(
@@ -117,7 +117,7 @@ it("does not turn an uncertified composed installation into a window by adding c
   );
   const funded = corpFundedDefenseContinuationWindow({
     ...params(32),
-    available: { credits: 32, clicks: 1 },
+    available: { credits: 32, clicks: 1, corpCreditGainDebt: 0 },
   });
   expect(funded.actionIds).not.toContain("cc.c311.hq.c311.5");
   expect(funded.actionIds).toContain("cc.c311.rd.c311.2");
@@ -136,7 +136,7 @@ it("retains a veto when the current Engine post-install quote is missing", () =>
   expect(
     corpFundedDefenseContinuationWindow({
       ...params,
-      available: { credits: 8, clicks: 1 },
+      available: { credits: 8, clicks: 1, corpCreditGainDebt: 0 },
     }).unknown,
   ).toContain(action.actionId + ":current_post_install_rez_quote_unknown");
 });

@@ -1,7 +1,18 @@
+import {
+  addCorpCardToHqForTest,
+  addRezzedCorpIceForTest,
+  addRezzedCorpRootForTest,
+} from "../../../engine/src/test-fixtures/index-test-helpers";
+import { corpMissingConcreteDefenseDrawNeed } from "./corp-economy/corp-defensive-draw";
+import { corpContext } from "./plan-first/corp";
+import { domain } from "../plans/corp-core-module-support";
+import { economyModule } from "../corp/economy/economy-plan-module";
+import { apply as applyWithChoice, assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { planInstanceIdForProposal } from "../plans/plan-instance";
 import {
   applyAction,
+  buildMatchPlayerOffer,
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
@@ -10,6 +21,7 @@ import {
 } from "@netgrid/engine";
 import {
   DEMO_DECKS,
+  CURRENT_RULES_BASELINE,
   type AiDecisionInput,
   type DeckDefinition,
   type GameState,
@@ -17,8 +29,18 @@ import {
   type CorpRestrictedCreditRouteRequest,
 } from "@netgrid/shared";
 import { afterEach, describe, expect, it } from "vitest";
+import {
+  installRunnerHardwareForTest,
+  installRunnerResourceForTest,
+  moveCorpCardToHq,
+  scoreCorpAgendaForTest,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { chooseCorpAction } from "../index";
+import { buildPlanningRulesContext, buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
+import { applyCertifiedTurnProjectionDelta, buildProjectedDecisionFrame,
+  certifiedTurnProjectionDeltaFromCandidate } from "../plans/turn-projection";
+import { candidatePreservesMandatoryCreditObligation } from "../plans/turn-remainder-search";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { buildAiDecisionInputDto } from "../input-dto";
@@ -26,7 +48,13 @@ import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import standardDeckCatalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import { corpRestrictedRezDefenseSignals } from "../corp/defense/corp-restricted-rez-defense";
 import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
-import { corpRestrictedRezPreparationCandidates } from "./corp-restricted-credit-reserve";
+import { withDecisionDerivedCache } from "../decision-derived-cache";
+import {
+  corpPayoutExpiresUnused,
+  corpRestrictedRezPreparationCandidates,
+  hasSingleStoredRezPayment,
+  storedCorpRestrictedRezCredits,
+} from "./corp-restricted-credit-reserve";
 import { corpFundedCentralProtectionReserve } from "../corp/defense/corp-server-protection-reserve";
 
 const CONTRACT = 117;
@@ -63,6 +91,134 @@ const CORP_DECK: DeckDefinition = {
 describe("Corp restricted install/rez credit real-Engine capability", () => {
   afterEach(resetResidentPlanPortfolioMemory);
 
+  it.each([[0, 1], [1, 1], [1, 2]] as const)(
+    "funds the turn deadline from free credits only (free %i, due %i)",
+    (free, due) => {
+      const state = preparedOriginalCorp();
+      state.corp.credits = free;
+      state.corp.clicks = 1;
+      state.activeObligationDebtCount = due;
+      const source = contractId(state);
+      state.cardInstances[source]!.advancementCounters = 1;
+      const paid = apply(state, getLegalActions(state, "corp").find(
+        (a) => a.type === "activated_card_ability" && a.source === source,
+      )!);
+      const input = decisionInput(paid, ORIGINAL_DECK);
+      expect(input.playerView.own).toMatchObject({
+        credits: free + 3, installRezOnlyCredits: 3,
+        corpEndTurnCreditObligation: { creditsDue: due },
+      });
+      const { action, plan, root } = expectCurrentPlanBinding(
+        input, chooseCorpAction(input), { root: "corp.economy" },
+      );
+      expect(action.type).toBe("gain_credit");
+      if (free < due) {
+        expect(plan.priority).toMatchObject({ effectiveClass: "P1" });
+        expect(root.moduleState).toMatchObject({
+          signal: {
+            kind: "reserve", gap: due - free, targetCredits: due,
+            mandatoryCreditObligation: { creditsDue: due, stateVersion: paid.stateVersion },
+            fundingRouteAssessment: {
+              headActionId: action.actionId,
+              fundingProgress: { projectedCredits: free + 1, targetCredits: due },
+            },
+          },
+        });
+        const lost = apply(paid, input.legalActions.find((a) => a.type === "end_turn")!);
+        expect(lost.winner).toBe("runner");
+        assertReplay(state, lost);
+      } else {
+        expect(plan.priority).not.toMatchObject({ effectiveClass: "P1" });
+      }
+      const funded = apply(paid, action);
+      const after = apply(funded, getLegalActions(funded, "corp").find((a) => a.type === "end_turn")!);
+      expect(after.winner).toBeNull();
+      expect(after.corp.credits).toBe(free + 1 - due);
+      expect(after.corpTemporaryInstallRezCredits).toBeUndefined();
+      assertReplay(state, after);
+    },
+  );
+
+  it.each([[64, 1], [64, 2], [60, 1], [60, 2]] as const)(
+    "preserves the last general credit before advancing agenda %i with %i free",
+    (agenda, free) => {
+      const state = preparedOriginalCorp();
+      RealEngineFixtureBuilder.forState(state).withCorpRemoteRoot("r2", agenda, 3);
+      state.corp.credits = free;
+      state.corp.clicks = 1;
+      state.activeObligationDebtCount = 1;
+      const source = contractId(state);
+      state.cardInstances[source]!.advancementCounters = 1;
+      const paid = apply(state, getLegalActions(state, "corp").find(
+        (a) => a.type === "activated_card_ability" && a.source === source,
+      )!);
+      const input = decisionInput(paid, ORIGINAL_DECK);
+      expect(input.playerView.own.installRezOnlyCredits).toBe(3);
+      expect(input.legalActions.some((a) => a.type === "advance_card")).toBe(true);
+      let current = paid;
+      for (const type of free === 1
+        ? ["gain_credit", "end_turn"]
+        : ["advance_card", "score_agenda", "end_turn"]) {
+        const view = decisionInput(current, ORIGINAL_DECK);
+        const decision = chooseCorpAction(view);
+        const action = view.legalActions.find((a) => a.actionId === decision.actionId)!;
+        expect(action.type).toBe(type);
+        current = apply(current, action);
+      }
+      expect(current.winner).toBeNull();
+      expect(current.activeSide).toBe("runner");
+      expect(current.corpTemporaryInstallRezCredits).toBeUndefined();
+      assertReplay(state, current);
+    },
+  );
+
+  it("spends only the install pool on HQ and still pays the general deadline", () => {
+    const state = preparedInstallWindow();
+    state.corp.credits = 1;
+    state.corp.clicks = 1;
+    state.activeObligationDebtCount = 1;
+    const paid = apply(state, getLegalActions(state, "corp").find(
+      (a) => a.type === "activated_card_ability" && a.source === contractId(state),
+    )!);
+    const input = decisionInput(paid);
+    const install = hqInstall(paid)!;
+    const candidate = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "corp",
+      stateVersion: input.playerView.stateVersion,
+    }).find(
+      (c) => c.actionId === install.actionId,
+    )!;
+    const frame = buildProjectedDecisionFrame({
+      input,
+      stateIdentity: buildPlanningStateIdentity(input),
+      turnKey: "corp:1",
+      rulesContext: buildPlanningRulesContext({
+        rulesBaseline: CURRENT_RULES_BASELINE,
+        formatProfileId: "unlimited",
+        cardPoolSnapshotId: "test-corp-payment",
+      }),
+    });
+    const delta = certifiedTurnProjectionDeltaFromCandidate({ frame, candidate });
+    expect(delta.installRezCreditsSpent).toBe(1);
+    expect(candidatePreservesMandatoryCreditObligation(
+      candidate, frame.ownCredits.minimum, 0, undefined, undefined,
+      { due: 1, restricted: frame.installRezOnlyCredits!, spent: delta.installRezCreditsSpent! },
+    )).toBe(true);
+    const projected = applyCertifiedTurnProjectionDelta(frame, delta);
+    const installed = apply(paid, install);
+    expect(projected.ownCredits.minimum).toBe(installed.corp.credits);
+    expect(projected.installRezOnlyCredits).toBe(installed.corpTemporaryInstallRezCredits?.remaining);
+    expect(projected.installRezOnlyCredits).toBe(2);
+    expect(() => applyCertifiedTurnProjectionDelta(frame, {
+      ...delta, installRezCreditsSpent: 4,
+    })).toThrow(/invalid_install_rez_credit_payment/);
+    const end = apply(installed, getLegalActions(installed, "corp").find((a) => a.type === "end_turn")!);
+    expect(end.winner).toBeNull();
+    expect(end.corp.credits).toBe(0);
+    assertReplay(state, end);
+  });
+
   it("does not admit a zero-click terminal funding need without an executable head", () => {
     const state = preparedOriginalTerminalReserve(3, 0);
     const input = decisionInput(state, ORIGINAL_DECK);
@@ -85,6 +241,152 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     expect(after.activeSide).toBe("runner");
     expect(after.corp.credits).toBe(state.corp.credits);
     expect(after.cardInstances[contractId(state)]!.advancementCounters).toBe(0);
+  });
+
+  it.each([1, 2])("preserves %i stored counters when every payout prefix expires unused", (count) => {
+    const state = preparedOriginalTerminalReserve(3, 0);
+    const source = contractId(state);
+    state.cardInstances[source]!.advancementCounters = count;
+    const before = hashState(state);
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const payout = input.legalActions.find((a) => a.source === source)!;
+    const exit = input.legalActions.find((a) => a.type === "end_turn")!;
+    expect(input.legalActions).toHaveLength(2);
+    expect(exit.corpTurnCompletionQuote?.payoutOnly).toEqual({
+      actionId: payout.actionId, source, ability: payout.abilityRef!.sourceAbilityId,
+      counters: count, creditsPerCounter: 3,
+    });
+    expect(hashState(state)).toBe(before);
+    const twin = structuredClone(state);
+    twin.runner.stack.reverse();
+    expect(decisionInput(twin, ORIGINAL_DECK).legalActions).toEqual(input.legalActions);
+    for (const side of ["corp", "runner"] as const) {
+      const view = getPlayerView(state, side);
+      expect(view.legalActions.some((a) => a.corpTurnCompletionQuote)).toBe(false);
+      if (side === "corp") view.legalActions = input.legalActions;
+      expect(JSON.stringify(buildMatchPlayerOffer(view))).not.toContain("payoutOnly");
+    }
+    const clean = buildAiDecisionInputDto(input);
+    const decision = chooseCorpAction(input);
+    const { action } = expectCurrentPlanBinding(input, decision, { root: "corp.complete_turn" });
+    expect(action.actionId).toBe(exit.actionId);
+    expect(decision.decisionDebug?.planFirstDecision?.dispositions).toContainEqual({
+      actionId: payout.actionId, disposition: "explicitly_nonproductive",
+      ownerModuleId: "corp.economy", evidenceCode: "corp_restricted_credit_expires_unused",
+    });
+    const after = apply(structuredClone(state), action);
+    expect(after.cardInstances[source]!.advancementCounters).toBe(count);
+    expect(after.activeSide).toBe("runner");
+    assertReplay(state, after);
+
+    // Check actual expiry at every prefix, including the last withdrawal.
+    let paid = structuredClone(state);
+    for (let i = 1; i <= count; i++) {
+      paid = apply(paid, getLegalActions(paid, "corp").find((a) => a.source === source)!);
+      expect(paid.corp.credits).toBe(3 + 3 * i);
+      if (i < count) {
+        const partiallyPaid = decisionInput(paid, ORIGINAL_DECK);
+        expect(partiallyPaid.playerView.own.installRezOnlyCredits).toBe(3 * i);
+        const choice = chooseCorpAction(partiallyPaid);
+        expect(expectCurrentPlanBinding(partiallyPaid, choice, {
+          root: "corp.complete_turn",
+        }).action.type).toBe("end_turn");
+      }
+      const ended = apply(structuredClone(paid), getLegalActions(paid, "corp").find(
+        (a) => a.type === "end_turn",
+      )!);
+      expect(ended.corp.credits).toBe(3);
+      expect(ended.corpTemporaryInstallRezCredits).toBeUndefined();
+      assertReplay(state, ended);
+    }
+    const offer = clean.legalActions.find((a) => a.actionId === payout.actionId)!;
+    expect(corpPayoutExpiresUnused(clean, offer)).toBe(true);
+    for (const change of [
+      { actionId: "foreign" }, { source: "foreign" }, { ability: 9999 },
+      { counters: count + 1 }, { creditsPerCounter: 2 },
+    ]) {
+      const altered = structuredClone(clean);
+      const end = altered.legalActions.find((a) => a.type === "end_turn")!;
+      Object.assign(end.corpTurnCompletionQuote!.payoutOnly!, change);
+      expect(corpPayoutExpiresUnused(altered, offer)).toBe(false);
+    }
+    const stale = structuredClone(clean);
+    stale.playerView.stateVersion++;
+    expect(corpPayoutExpiresUnused(stale, offer)).toBe(false);
+    delete exit.corpTurnCompletionQuote!.payoutOnly;
+    expect(corpPayoutExpiresUnused(input, payout)).toBe(false);
+  });
+
+  it("keeps a consumer reached only after the second payout open at zero clicks", () => {
+    const state = preparedEconomyWindow();
+    state.corp.credits = 0;
+    state.corp.clicks = 0;
+    const source = contractId(state);
+    state.cardInstances[source]!.advancementCounters = 2;
+    const input = decisionInput(state);
+    expect(input.legalActions).toHaveLength(2);
+    const end = input.legalActions.find((a) => a.type === "end_turn")!;
+    expect(end.corpTurnCompletionQuote?.transition).toBe("runner_turn_start");
+    expect(end.corpTurnCompletionQuote?.payoutOnly).toBeUndefined();
+    const [funding] = input.corpRestrictedCreditRouteQuotes!;
+    expect(funding).toMatchObject({ payoutCount: 2, consumer: { actionType: "rez_card" } });
+    let next = structuredClone(state);
+    for (let i = 0; i < 2; i++) {
+      expect(getLegalActions(next, "corp").some((a) => a.type === "rez_card")).toBe(false);
+      next = apply(next, getLegalActions(next, "corp").find((a) => a.source === source)!);
+    }
+    next = apply(next, getLegalActions(next, "corp").find(
+      (a) => a.type === "rez_card" && a.source === funding!.consumer.sourceCardInstanceId,
+    )!);
+    expect(next.cardInstances[funding!.consumer.sourceCardInstanceId]!.rezzed).toBe(true);
+    assertReplay(state, next);
+  });
+
+  it.each([false, true])("stops the exit quote before deferred damage with a draw reward %s", (reward) => {
+    const deck: DeckDefinition = {
+      ...CORP_DECK,
+      cards: [...CORP_DECK.cards, { id: 724, quantity: 1 }, { id: 505, quantity: 1 }],
+    };
+    const game = createGameAfterSetup({
+      seed: "bank-end-damage", corpDeck: deck,
+      runnerDeck: {
+        ...DEMO_DECKS.demo_runner_001,
+        cards: [...DEMO_DECKS.demo_runner_001.cards, { id: 1049, quantity: 1 }, { id: 732, quantity: 1 }],
+      },
+    });
+    const state = apply(game, getLegalActions(game, "corp").find((a) => a.type === "mandatory_draw")!);
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpHqSize(0)
+      .withCorpRemoteRoot("r1", CONTRACT, 1, { faceup: true, rezzed: true })
+      .withCorpCredits(10);
+    scoreCorpAgendaForTest(state, 724);
+    state.runner.tags = 1;
+    state.corp.clicks = 1;
+    installRunnerHardwareForTest(state, 1049);
+    if (reward) installRunnerResourceForTest(state, 732);
+    const operation = moveCorpCardToHq(state, 505);
+    const due = apply(state, getLegalActions(state, "corp").find(
+      (a) => a.type === "play_operation" && a.source === operation,
+    )!);
+    const input = decisionInput(due, deck);
+    expect(input.playerView.deferredRunnerDamage?.amount).toBe(2);
+    expect(input.legalActions).toHaveLength(2);
+    const end = input.legalActions.find((a) => a.type === "end_turn")!;
+    expect(end.corpTurnCompletionQuote).toEqual({
+      actionId: end.actionId, stateVersion: due.stateVersion, transition: "engine_continuation",
+    });
+    const paid = apply(due, input.legalActions.find((a) => a.source === contractId(due))!);
+    const after = apply(paid, getLegalActions(paid, "corp").find((a) => a.type === "end_turn")!);
+    expect(after.activeSide).toBe("runner");
+    if (reward) {
+      expect(after.pendingChoice?.source).toBe("damage.first_suffered_draw");
+      expect(after.turnSerial).toBe(due.turnSerial);
+      expect(after.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    } else {
+      expect(after.turnSerial).toBe(due.turnSerial! + 1);
+      expect(after.corpTemporaryInstallRezCredits).toBeUndefined();
+    }
+    assertReplay(state, after);
   });
 
   it("completes a profitable unrezzed bank prefix for the exact Defense consumer", () => {
@@ -311,6 +613,259 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     ).not.toContain("defense-reserve:");
   });
 
+  it.each([0, 1])("keeps the original defense reserve bound after preparation with debt %i", (debt) => {
+    const before = preparedOriginalTerminalReserve(3, 2);
+    if (debt)
+      before.actionEconomy = {
+        ...before.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    // Controlled native preparation. The subsequent decision is free.
+    const state = apply(before, getLegalActions(before, "corp").find(
+      (a) => a.type === "advance_card" && a.source === contractId(before),
+    )!);
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const context = corpContext(input, buildActionSemanticCandidates(input), undefined, undefined);
+    const signal = domain(context).economyNeeds.find(
+      (s) => s.kind === "parent_funding" && s.incrementalDefenseReserve?.serverId === "rd",
+    );
+    if (signal?.kind !== "parent_funding") throw Error("Missing R&D reserve");
+    const basic = input.legalActions.find((a) => a.type === "gain_credit")!;
+    expect(signal.actionIds).toEqual(debt ? [] : [basic.actionId]);
+    expect(signal.fundingRouteAssessment).toMatchObject({
+      status: debt ? "uncovered" : "covered_guaranteed",
+      fundingProgress: { targetCredits: 3, projectedCredits: 3 - debt },
+    });
+    const owner = economyModule();
+    const proposal = () => owner.discover(context).find((p) => p.dedupeKey === signal.needId);
+    expect(proposal()).toMatchObject({
+      initialViability: debt ? "blocked" : "ready",
+      parentNeedId: signal.parentNeedId,
+    });
+    const decision = chooseCorpAction(input);
+    const { action, executor } = expectCurrentPlanBinding(input, decision,
+      debt ? { root: expect.any(String) } : { root: "corp.defend_servers", executor: "corp.economy" },
+    );
+    const fundingId = planInstanceIdForProposal({ moduleId: "corp.economy", dedupeKey: signal.needId });
+    if (debt) expect(executor.instanceId).not.toBe(fundingId);
+    else {
+      expect(executor.instanceId).toBe(fundingId);
+      expect(action.actionId).toBe(basic.actionId);
+    }
+    assertReplay(before, apply(state, action));
+    if (!debt) return;
+    const original = signal.fundingRouteAssessment!;
+    signal.fundingRouteAssessment = { ...original, status: "search_incomplete" };
+    expect(proposal()?.initialViability).toBe("blocked");
+    for (const change of [
+      { headActionId: basic.actionId },
+      { routeId: "other-defense:uncovered" },
+      { reliability: "guaranteed" as const },
+      { fundingProgress: { targetCredits: 3, projectedCredits: 3 } },
+      { status: "covered_guaranteed" as const },
+      { fundingProgress: { targetCredits: 4, projectedCredits: 2 } },
+    ]) {
+      signal.fundingRouteAssessment = { ...original, ...change };
+      expect(proposal).toThrow(/missing_plan_module_coverage/);
+    }
+    delete signal.fundingRouteAssessment;
+    expect(proposal).toThrow(/missing_plan_module_coverage/);
+    signal.fundingRouteAssessment = original;
+    signal.parentPlanModuleId = "corp.punish_campaign";
+    expect(proposal).toThrow(/missing_plan_module_coverage/);
+    signal.parentPlanModuleId = "corp.defend_servers";
+    signal.parentNeedId = "foreign";
+    expect(proposal).toThrow(/missing_plan_module_coverage/);
+  });
+
+  it.each([
+    [3, 2, 0, 6], [3, 2, 1, 5], [3, 3, 1, 6], [3, 3, 2, 5], [4, 1, 1, 6],
+  ])("prices restricted preparation at %i credits, %i clicks and %i debt", (credits, clicks, debt, total) => {
+    const state = preparedOriginalTerminalReserve(credits, clicks);
+    if (debt)
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const contract = contractId(state);
+    const advance = input.legalActions.find((a) =>
+      a.type === "advance_card" && a.source === contract,
+    )!;
+    // Controlled line through the Runner's actual approach. The restricted
+    // withdrawal funds only the rez, even if a general debt is still open.
+    let next = apply(structuredClone(state), advance);
+    for (let click = 1; click < clicks; click++)
+      next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "gain_credit")!);
+    expect(next.corp.credits).toBe(total - 3);
+    next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "end_turn")!);
+    next = apply(next, getLegalActions(next, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    )!);
+    next = apply(next, getLegalActions(next, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!);
+    expect(next.corp.credits).toBe(total);
+    const rez = getLegalActions(next, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === next.run!.approachedIceId,
+    );
+    expect(!!rez).toBe(total === 6);
+    if (rez) {
+      next = apply(next, rez);
+      expect(next.cardInstances[rez.source]!.rezzed).toBe(true);
+      expect(next.corp.credits).toBe(0);
+    }
+    assertReplay(state, next);
+    const preparations = preparationsForOriginal(input);
+    expect(preparations.map((p) => p.actionId)).toEqual(rez ? [advance.actionId] : []);
+    const decision = chooseCorpAction(input);
+    const { action: head } = expectCurrentPlanBinding(input, decision,
+      rez ? { root: "corp.defend_servers", executor: "corp.economy" } : { root: expect.any(String) },
+    );
+    expect(head.actionId === advance.actionId).toBe(!!rez);
+    assertReplay(state, apply(structuredClone(state), head));
+  });
+
+  it.each([
+    { credits: 5, clicks: 1, debt: 0, active: true, basic: 6 },
+    { credits: 5, clicks: 1, debt: 1, active: true, basic: 5 },
+    { credits: 4, clicks: 2, debt: 0, active: false, basic: 6 },
+    { credits: 4, clicks: 2, debt: 1, active: false, basic: 5 },
+    { credits: 5, clicks: 2, debt: 1, active: false, basic: 6 },
+    { credits: 5, clicks: 2, debt: 2, active: false, basic: 5 },
+  ])("compares setup to the same $clicks clicks at $credits credits and $debt debt", ({
+    credits, clicks, debt, active, basic,
+  }) => {
+    const state = preparedOriginalTerminalReserve(credits, clicks);
+    const contract = contractId(state);
+    if (!active)
+      Object.assign(state.cardInstances[contract]!, { rezzed: false, faceup: false });
+    if (debt)
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    const input = decisionInput(state, ORIGINAL_DECK);
+    let cash = structuredClone(state);
+    let setup = structuredClone(state);
+    for (let i = 0; i < clicks; i++) {
+      cash = apply(cash, getLegalActions(cash, "corp").find((a) => a.type === "gain_credit")!);
+      setup = apply(setup, getLegalActions(setup, "corp").find(
+        (a) => a.type === "advance_card" && a.source === contract,
+      )!);
+    }
+    expect(cash.corp.credits).toBe(basic);
+    assertReplay(state, cash);
+    if (!active)
+      setup = apply(setup, getLegalActions(setup, "corp").find(
+        (a) => a.type === "rez_card" && a.source === contract,
+      )!);
+    setup = apply(setup, getLegalActions(setup, "corp").find((a) => a.type === "end_turn")!);
+    setup = apply(setup, getLegalActions(setup, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    )!);
+    for (let i = 0; i < clicks; i++)
+      setup = apply(setup, getLegalActions(setup, "corp").find(
+        (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+      )!);
+    const target = setup.run!.approachedIceId!;
+    setup = apply(setup, getLegalActions(setup, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === target,
+    )!);
+    expect(setup.cardInstances[target]!.rezzed).toBe(true);
+    assertReplay(state, setup);
+
+    // Only the six credits needed by this ICE count. No preference over
+    // other funding offers follows from beating the basic action.
+    const options = preparationsForOriginal(input);
+    if (basic < 6) {
+      expect(options).toMatchObject([{
+        targetIceInstanceId: target, capacityGain: 6 - credits,
+        remainingGeneralCreditGap: 0,
+      }]);
+      expect(options[0]!.setupRoute?.setupClicks ?? options[0]!.clickCost).toBe(clicks);
+      const missing = structuredClone(input);
+      missing.legalActions = missing.legalActions.filter((a) => a.type !== "gain_credit");
+      expect(preparationsForOriginal(missing)).toEqual([]);
+    } else {
+      expect(options).toEqual([]);
+    }
+    const choosesSetup = credits === 4 && debt === 1;
+    const { action, root, executor } = expectCurrentPlanBinding(input, chooseCorpAction(input),
+      choosesSetup ? { root: "corp.defend_servers", executor: "corp.economy" } : { root: expect.any(String) },
+    );
+    if (choosesSetup) {
+      const context = corpContext(input, buildActionSemanticCandidates(input), undefined, undefined);
+      const needId = `defense-reserve:rd:${target}`;
+      const signal = domain(context).economyNeeds.find((need) => need.needId === needId);
+      expect(signal).toMatchObject({
+        kind: "parent_funding",
+        parentPlanInstanceId: root.instanceId,
+        incrementalDefenseReserve: { serverId: "rd", iceInstanceId: target, targetCredits: 6 },
+        restrictedCreditPreparations: options,
+      });
+      expect(executor.instanceId).toBe(planInstanceIdForProposal({
+        moduleId: "corp.economy", dedupeKey: needId,
+      }));
+      expect(action).toMatchObject({
+        actionId: options[0]!.actionId, source: contract, type: "advance_card",
+      });
+    }
+    assertReplay(state, apply(structuredClone(state), action));
+  });
+
+  it.each([0, 1])("binds two existing counters to the same eight-credit rez with debt %i", (debt) => {
+    const state = preparedOriginalTerminalReserve(1, 1, 98);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = 2;
+    if (debt)
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const basic = input.legalActions.find((a) => a.type === "gain_credit")!;
+    let next = apply(structuredClone(state), basic);
+    next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "end_turn")!);
+    next = apply(next, getLegalActions(next, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    )!);
+    const ice = next.run!.approachedIceId!;
+    for (let i = 0; i < 2; i++)
+      next = apply(next, getLegalActions(next, "corp").find(
+        (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+      )!);
+    expect(next.corp.credits).toBe(8 - debt);
+    const rez = getLegalActions(next, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === ice,
+    );
+    expect(!!rez).toBe(!debt);
+    if (rez) next = apply(next, rez);
+    assertReplay(state, next);
+
+    const context = corpContext(input, buildActionSemanticCandidates(input), undefined, undefined);
+    const needId = `defense-reserve:rd:${ice}`;
+    const signal = domain(context).economyNeeds.find((need) => need.needId === needId);
+    expect(signal).toMatchObject({
+      kind: "parent_funding",
+      parentPlanModuleId: "corp.defend_servers",
+      incrementalDefenseReserve: { serverId: "rd", iceInstanceId: ice, targetCredits: 2 },
+      fundingRouteAssessment: {
+        status: debt ? "uncovered" : "covered_guaranteed",
+        fundingProgress: { targetCredits: 2, projectedCredits: 2 - debt },
+      },
+    });
+    const funding = economyModule().discover(context).find((p) => p.dedupeKey === needId);
+    expect(funding?.initialViability).toBe(debt ? "blocked" : "ready");
+    const { action, executor } = expectCurrentPlanBinding(input, chooseCorpAction(input),
+      debt ? { root: expect.any(String) } : { root: "corp.defend_servers", executor: "corp.economy" },
+    );
+    const id = planInstanceIdForProposal({ moduleId: "corp.economy", dedupeKey: needId });
+    expect(executor.instanceId === id).toBe(!debt);
+    if (!debt) expect(action.actionId).toBe(basic.actionId);
+    assertReplay(state, apply(structuredClone(state), action));
+  });
+
   it("requires a finite useful capacity delta, exact source, and enough remaining clicks", () => {
     const state = preparedOriginalTerminalReserve(3, 2);
     const input = decisionInput(state, ORIGINAL_DECK);
@@ -341,6 +896,251 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
       ORIGINAL_DECK,
     );
     expect(preparationsForOriginal(alreadyFunded)).toEqual([]);
+  });
+
+  it.each([
+    { debt: 0, breaker: false, needsDraw: false },
+    { debt: 1, breaker: false, needsDraw: false },
+    { debt: 2, breaker: false, needsDraw: true },
+    { debt: 1, breaker: true, needsDraw: true },
+  ])("checks existing stored funds before a defensive draw, debt $debt breaker $breaker", ({
+    debt, breaker, needsDraw,
+  }) => {
+    const state = preparedOriginalTerminalReserve(3, 3);
+    if (debt)
+      state.actionEconomy = { ...state.actionEconomy, corpCreditForfeitDebt: { remaining: debt } };
+    if (breaker)
+      RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(248).withRunnerCredits(30);
+    const contract = contractId(state);
+    const raised = apply(state, getLegalActions(state, "corp").find(
+      (a) => a.type === "advance_card" && a.source === contract,
+    )!);
+    const input = decisionInput(raised, ORIGINAL_DECK);
+    const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
+    expect(allocation).toMatchObject({ status: "known", selectedServerId: "rd" });
+    const check = (view: AiDecisionInput) => corpMissingConcreteDefenseDrawNeed(
+      view, view.legalActions.find((a) => a.type === "draw_card")!, undefined,
+      allocation, { knowledge: "known", disposition: "effect_missing" },
+    );
+    expect(preparationsForOriginal(input)).toHaveLength(0);
+    expect(check(input)?.serverId).toBe(needsDraw ? "rd" : undefined);
+    const stale = structuredClone(input);
+    contractCard(stale).restrictedCreditBankQuote!.expiresAtStateVersion--;
+    expect(check(stale)?.serverId).toBe("rd");
+    const unknown = structuredClone(input);
+    const ice = unknown.playerView.servers.find((s) => s.id === "rd")!.ice[0]!;
+    delete ice.effectiveRezCostQuote;
+    expect(check(unknown)?.serverId).toBe("rd");
+    const { action, executor } = expectCurrentPlanBinding(input, chooseCorpAction(input), {
+      root: "corp.defend_servers", executor: needsDraw ? "corp.defend_servers" : "corp.economy",
+    });
+    if (!needsDraw) expect(executor.instanceId).toBe(planInstanceIdForProposal({
+      moduleId: "corp.economy", dedupeKey: `defense-reserve:rd:${ice.instanceId}`,
+    }));
+    expect(action.type).toBe(needsDraw ? "draw_card" : "gain_credit");
+    assertReplay(state, apply(raised, action));
+  });
+
+  it.each([
+    { credits: 0, count: 2, options: 1 },
+    { credits: 1, count: 2, options: 2 },
+    { credits: 3, count: 1, options: 1 },
+  ])("requires a single actual rez after $count withdrawals from $credits starting credits", ({
+    credits, count, options,
+  }) => {
+    const state = preparedOriginalTerminalReserve(credits, 2, 98);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = 2;
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const draw = input.legalActions.find((a) => a.type === "draw_card")!;
+    const need = corpMissingConcreteDefenseDrawNeed(
+      input, draw, undefined, allocateCorpCentralDefenseFromAiFacts({ input }),
+      { knowledge: "known", disposition: "effect_missing" },
+    );
+    let next = startRdRunAfterTwoGains(state);
+    const routes = decisionInput(next, ORIGINAL_DECK).corpRestrictedCreditRouteQuotes ?? [];
+    for (let i = 0; i < count; i++) {
+      expect(getLegalActions(next, "corp").some((a) => a.type === "rez_ice")).toBe(false);
+      next = apply(next, getLegalActions(next, "corp").find(
+        (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+      )!);
+    }
+    const offers = getLegalActions(next, "corp").filter((a) => a.type === "rez_ice");
+    expect(offers).toHaveLength(options);
+    if (options === 1) {
+      expect(routes).toMatchObject([{ payoutCount: count, consumer: { creditCost: 8 } }]);
+      expect(need).toBeUndefined();
+      next = apply(next, offers[0]!);
+    } else {
+      expect(routes).toEqual([]);
+      expect(need?.serverId).toBe("rd");
+    }
+    assertReplay(state, next);
+  });
+
+  it.each([
+    { support: 575, donor: false, options: 2 },
+    { support: 671, donor: true, options: 2 },
+    { support: 671, donor: false, options: 1 },
+  ])("checks fixed-price rez alternatives with support $support and donor $donor", ({
+    support, donor, options,
+  }) => {
+    const state = preparedOriginalTerminalReserve(1, 2);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = 1;
+    addRezzedCorpRootForTest(state, support, support === 575 ? "rd" : "r2", "support");
+    if (donor) addRezzedCorpIceForTest(state, 449, "hq", "donor");
+    const deck = {
+      ...ORIGINAL_DECK,
+      cards: [...ORIGINAL_DECK.cards, { id: support, quantity: 1 },
+        ...(donor ? [{ id: 449, quantity: 1 }] : [])],
+    };
+    const input = decisionInput(state, deck);
+    const quote = input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!.effectiveRezCostQuote;
+    if (!quote?.complete || quote.costKind !== "fixed") throw Error("missing fixed quote");
+    let next = startRdRunAfterTwoGains(state);
+    const routes = decisionInput(next, deck).corpRestrictedCreditRouteQuotes ?? [];
+    const single = hasSingleStoredRezPayment(input, next.corp.credits, quote);
+    next = apply(next, getLegalActions(next, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!);
+    expect(getLegalActions(next, "corp").filter((a) => a.type === "rez_ice")).toHaveLength(options);
+    expect(routes).toHaveLength(options === 1 ? 1 : 0);
+    expect(single).toBe(options === 1);
+    assertReplay(state, next);
+  });
+
+  it.each([
+    { ice: 98, credits: 0, reserve: 657, bits: 3 },
+    { ice: 91, credits: 1, reserve: 657, bits: 1 },
+    { ice: 91, credits: 1, reserve: 656, bits: 1 },
+  ])("keeps a hosted payment separate from an exact payout for ICE $ice and source $reserve", ({
+    ice, credits, reserve, bits,
+  }) => {
+    const state = preparedOriginalTerminalReserve(credits, 2, ice);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = 2;
+    const source = reserve === 657
+      ? addRezzedCorpRootForTest(state, reserve, "r2", "rack")
+      : addCorpCardToHqForTest(state, reserve, "agenda");
+    if (reserve === 656) {
+      expect(scoreCorpAgendaForTest(state, reserve)).toBe(source);
+      state.cardInstances[source]!.scoredAtStateVersion = state.stateVersion;
+    }
+    state.cardInstances[source]!.counters = { bit: bits };
+    const deck = { ...ORIGINAL_DECK, cards: [...ORIGINAL_DECK.cards, { id: reserve, quantity: 1 }] };
+    let next = startRdRunAfterTwoGains(state);
+    const payout = getLegalActions(next, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!;
+    const target = next.run!.approachedIceId!;
+    const before = hashState(next);
+    expect(quoteCorpRestrictedCreditRoute(next, {
+      matchId: next.matchId, side: "corp", stateVersion: next.stateVersion,
+      timingPoint: next.timingPoint, payoutActionId: payout.actionId,
+      consumer: { actionType: "rez_ice", sourceCardInstanceId: target, serverId: "rd" },
+    })).toEqual({ status: "unavailable", reason: "consumer_invocation_not_exact" });
+    expect(decisionInput(next, deck).corpRestrictedCreditRouteQuotes ?? []).toEqual([]);
+    expect(hashState(next)).toBe(before);
+    next = apply(next, payout);
+    const options = getLegalActions(next, "corp").filter((a) => a.type === "rez_ice");
+    expect(options).toHaveLength(1);
+    expect(options[0]!.corpIceRezPaymentQuote?.sources).toMatchObject([
+      { sourceCardInstanceId: source, available: bits },
+    ]);
+    next = apply(next, options[0]!);
+    if (reserve === 657) {
+      expect(next.pendingChoice?.source).toBe("corp.ice_rez_payment");
+      next = applyWithChoice(next, getLegalActions(next, "corp").find(
+        (a) => a.type === "resolve_choice",
+      )!, {
+        choiceId: next.pendingChoice!.choiceId,
+        selectedOptionIds: [`ice_rez_credit:${source}`],
+        selectedOptionAmounts: [bits],
+      });
+    }
+    expect(next.cardInstances[target]!.rezzed).toBe(true);
+    expect(next.corp.credits).toBe(ice === 98 ? 0 : 1);
+    assertReplay(state, next);
+  });
+
+  it.each([
+    { credits: 1, remaining: 0, debt: 0, funded: false },
+    { credits: 1, remaining: 1, debt: 0, funded: true },
+    { credits: 1, remaining: 1, debt: 1, funded: false },
+    { credits: 2, remaining: 1, debt: 1, funded: true },
+  ])("separates expiring credits from $remaining stored payouts at $credits credits and debt $debt", ({
+    credits, remaining, debt, funded,
+  }) => {
+    const state = preparedOriginalTerminalReserve(credits, 2);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = remaining + 1;
+    if (debt)
+      state.actionEconomy = { ...state.actionEconomy, corpCreditForfeitDebt: { remaining: debt } };
+    const payout = (current: GameState) => getLegalActions(current, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!;
+    const paid = apply(state, payout(state));
+    const input = decisionInput(paid, ORIGINAL_DECK);
+    expect(input.playerView.own).toMatchObject({ credits: credits + 3, installRezOnlyCredits: 3 });
+    const draw = input.legalActions.find((a) => a.type === "draw_card")!;
+    const need = corpMissingConcreteDefenseDrawNeed(
+      input, draw, undefined, allocateCorpCentralDefenseFromAiFacts({ input }),
+      { knowledge: "known", disposition: "effect_missing" },
+    );
+    expect(need?.serverId).toBe(funded ? undefined : "rd");
+    const choice = chooseCorpAction(input);
+    expect(input.legalActions.find((a) => a.actionId === choice.actionId)?.type)
+      .toBe(funded ? "gain_credit" : "draw_card");
+    let next = startRdRunAfterTwoGains(paid);
+    expect(next.corp.credits).toBe(credits + 2 - debt);
+    if (remaining) next = apply(next, payout(next));
+    const rez = getLegalActions(next, "corp").find((a) => a.type === "rez_ice");
+    expect(!!rez).toBe(funded);
+    if (rez) next = apply(next, rez);
+    assertReplay(state, next);
+  });
+
+  it.each([
+    { due: 0, rack: 0, early: false, funded: true },
+    { due: 0, rack: 0, early: true, funded: true },
+    { due: 1, rack: 0, early: true, funded: false },
+    { due: 0, rack: 1, early: false, funded: false },
+    { due: 0, rack: 3, early: true, funded: false },
+  ])("requires an exact future payout for Sumo with due $due, rack $rack and early release $early", ({
+    due, rack, early, funded,
+  }) => {
+    const state = preparedOriginalTerminalReserve(0, 2, 98);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = early ? 3 : 2;
+    if (due) state.activeObligationDebtCount = due;
+    if (rack) {
+      const source = addRezzedCorpRootForTest(state, 657, "r2", "rack");
+      state.cardInstances[source]!.counters = { bit: rack };
+    }
+    const deck = rack
+      ? { ...ORIGINAL_DECK, cards: [...ORIGINAL_DECK.cards, { id: 657, quantity: 1 }] }
+      : ORIGINAL_DECK;
+    const payout = (current: GameState) => getLegalActions(current, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!;
+    const start = early ? apply(state, payout(state)) : state;
+    const input = decisionInput(start, deck);
+    const draw = input.legalActions.find((a) => a.type === "draw_card")!;
+    const need = corpMissingConcreteDefenseDrawNeed(
+      input, draw, undefined, allocateCorpCentralDefenseFromAiFacts({ input }),
+      { knowledge: "known", disposition: "effect_missing" },
+    );
+    expect(need?.serverId).toBe(funded ? undefined : "rd");
+    let next = startRdRunAfterTwoGains(start);
+    expect(next.corp.credits).toBe(2 - due);
+    const routes = decisionInput(next, deck).corpRestrictedCreditRouteQuotes ?? [];
+    expect(routes).toHaveLength(funded ? 1 : 0);
+    for (let i = 0; i < 2; i++) next = apply(next, payout(next));
+    const offers = getLegalActions(next, "corp").filter((a) => a.type === "rez_ice");
+    expect(offers).toHaveLength(due ? 0 : rack ? 2 : 1);
+    if (funded) next = apply(next, offers[0]!);
+    assertReplay(state, next);
   });
 
   it("does not replace defense draw with a bank preparation for visibly breakable ICE", () => {
@@ -384,6 +1184,37 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
         (action) => action.actionId === followup.actionId,
       )?.source,
     ).not.toBe(source.instanceId);
+  });
+
+  it("counts the largest current single source without carrying a quote into a projection", () => {
+    const state = preparedOriginalTerminalReserve(1, 2, 98);
+    state.cardInstances[contractId(state)]!.advancementCounters = 2;
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const server = input.playerView.servers.find((s) => s.id === "r1")!;
+    const extra = structuredClone(contractCard(input));
+    extra.instanceId = "other";
+    extra.advancementCounters = 1;
+    // Synthetic projection with the smaller source first.
+    Object.assign(extra.restrictedCreditBankQuote!, {
+      serverId: "r2", sourceCardInstanceId: "other", advancementCounters: 1,
+    });
+    input.playerView.servers.unshift({ ...server, id: "r2", root: [extra], ice: [] });
+    withDecisionDerivedCache(() => {
+      expect(storedCorpRestrictedRezCredits(input)).toBe(6);
+      for (const change of [
+        { expiresAtStateVersion: input.playerView.stateVersion - 1 },
+        { serverId: "rd" }, { sourceCardInstanceId: "other" },
+        { advancementCounters: 1 }, { generalCreditsAvailable: 2 },
+      ]) {
+        const projected = structuredClone(input);
+        Object.assign(contractCard(projected).restrictedCreditBankQuote!, change);
+        expect(storedCorpRestrictedRezCredits(projected)).toBe(3);
+      }
+      const later = structuredClone(input);
+      later.playerView.stateVersion++;
+      expect(storedCorpRestrictedRezCredits(later)).toBe(0);
+      expect(storedCorpRestrictedRezCredits(input)).toBe(6);
+    });
   });
 
   it("keeps restricted-bank capacity private, current, source-bound and allowlisted", () => {
@@ -1191,6 +2022,17 @@ function decisionInput(state: GameState, deck: DeckDefinition = CORP_DECK) {
   });
 }
 
+function startRdRunAfterTwoGains(state: GameState): GameState {
+  let next = structuredClone(state);
+  for (let i = 0; i < 2; i++)
+    next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "gain_credit")!);
+  next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "end_turn")!);
+  next = apply(next, getLegalActions(next, "runner").find(
+    (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+  )!);
+  return next;
+}
+
 function preparedOriginalCorp(): GameState {
   let state = createGameAfterSetup({
     seed: "hidden-node-prepared-defense",
@@ -1218,10 +2060,11 @@ function preparedOriginalCorp(): GameState {
 function preparedOriginalTerminalReserve(
   credits: number,
   clicks: number,
+  rdIce = 91,
 ): GameState {
   const state = preparedOriginalCorp();
   RealEngineFixtureBuilder.forState(state)
-    .withCorpIceOnServer("rd", 91)
+    .withCorpIceOnServer("rd", rdIce)
     .withCorpCardInHq(493)
     .withCorpCredits(credits);
   state.cardInstances[contractId(state)]!.advancementCounters = 0;

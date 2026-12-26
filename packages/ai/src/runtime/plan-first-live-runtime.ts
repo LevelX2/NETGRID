@@ -376,6 +376,7 @@ export function choosePlanFirstLiveAction(
         options.corpStrategyRequest.plan!.inspect(
           context,
           options.corpStrategyRequest.observation,
+          options.corpAgendaProbe?.strategy?.resources?.campaigns,
         );
       const prepared = prepareCorpTurnPlanner({
         input,
@@ -753,7 +754,22 @@ export function choosePlanFirstLiveAction(
           commitment.side !== "corp"
         )
           throw Error("corp_strategy:commitment_binding");
+        const deadline = "bindingDeadline" in turnPlannerCutover.planner
+          ? turnPlannerCutover.planner.bindingDeadline : undefined;
         probe.strategy.binding = {
+          ...(deadline?.kind === "second_central" &&
+          replanReason === "urgent_interrupt" &&
+          turnPlannerCutover.continuationDiagnostic?.evidenceCodes.includes(
+            "funded_second_central_deadline",
+          )
+            ? { interruption: {
+                candidate: deadline.candidateId,
+                service: deadline.defenseId,
+                fort: deadline.targetServerId,
+                credits: deadline.requiredCredits,
+                clicks: deadline.requiredClicks,
+              } }
+            : {}),
           previous: previous?.turnPlanCommitment?.commitmentId ?? null,
           current: commitment.commitmentId,
           predecessor: commitment.predecessorCommitmentId ?? null,

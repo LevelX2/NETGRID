@@ -203,7 +203,12 @@ function buildAiDecisionInputInFrame(
           action.timingPoint === "corp_action.main"
             ? {
                 ...action,
-                corpTurnCompletionQuote: quoteCorpTurnCompletion(state, action),
+                corpTurnCompletionQuote: quoteCorpTurnCompletion(
+                  state, action,
+                  riskQuotedActions.length === 2
+                    ? riskQuotedActions.find((a) => a.payload?.restrictedCreditGainComplete === true)?.actionId
+                    : undefined,
+                ),
               }
             : action,
         )

@@ -5,11 +5,12 @@ import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import type { CorpDrawAdmissionAssessment } from "../../runtime/corp-draw-admission";
 import { turnKey } from "../../runtime/runtime-identifiers";
 import {
-  corpIceInstallHasCurrentCompleteRezQuote,
+  type CorpDefensePaymentBudget,
   corpGlobalDefenseInstallRouteAssessment,
   corpOrderedRemoteInstallPathAssessment,
   corpQualitativeIceStagingSignal,
 } from "./corp-defense-domain-signals";
+import { corpIceInstallHasCurrentCompleteRezQuote } from "./ice-install-facts";
 import {
   CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
   corpLayeredIceStagingParent,
@@ -73,7 +74,7 @@ export function corpFundedDefenseContinuationWindow(params: {
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"];
   remoteProjects: CorpCorePlanDomain["remoteProjects"];
   scoreProjects: CorpCorePlanDomain["scoreProjects"];
-  available: Readonly<{ credits: number; clicks: number }>;
+  available: CorpDefensePaymentBudget;
 }) {
   const actionIds: string[] = [];
   const unknown: string[] = [];
@@ -188,7 +189,7 @@ export function corpFundedDefenseContinuationWindow(params: {
       params.centralAllocation,
       CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
       parent,
-      params.available,
+      { paymentBudget: params.available },
     );
     if (
       staging ||

@@ -1,12 +1,21 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import type { TurnRemainderSearchLine } from "./turn-remainder-search";
 import type { CorpStrategyProbe } from "./corp-strategy-probe";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 import type { observeCorpAdmission } from "./corp-resource-probe";
 import type { positionBoard, positionDelta } from "./corp-position-value";
 import type { observeIceInstall } from "./corp-installation-review";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
-import type { CorpAgendaWindowPair } from "../corp/score/score-agenda-window-comparison";
+import type {
+  CorpAgendaWindowCheck,
+  CorpAgendaWindowPair,
+} from "../corp/score/score-agenda-window-comparison";
+import type {
+  SafekeepingObserver,
+  SafekeepingReview,
+} from "../corp/score/agenda-safekeeping";
 import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 import type { CorpScoreDrawObservation } from "../runtime/corp-economy/corp-defensive-draw";
 
@@ -17,6 +26,7 @@ export type CorpOwnerObservation = {
   reason: string;
   action: string | null;
   subject: string;
+  scoreOrigin?: number;
   site?: string;
   retained: boolean;
   assessment?: {
@@ -72,13 +82,55 @@ export function observeAgendaSearch(rows: CorpOwnerObservation[]) {
 }
 
 export type ObservedCorpProbe = CorpStrategyProbe & {
+  compareReserves?: true;
   draws?: CorpScoreDrawObservation[];
   ownerDecisions?: CorpOwnerObservation[];
-  windowPairs?: CorpAgendaWindowPair[];
+  withoutHqVeto?: CorpOwnerObservation[];
+  agendaWindows?: SafekeepingObserver;
 };
 
-export function observeHead(h: TurnPlanningHeadCandidate) {
+export function observedCorpProbe(
+  observation: CorpDecisionObservation,
+): ObservedCorpProbe {
   return {
+    ownerDecisions: observation.ownerDecisions,
+    compareReserves: true,
+    ...(observation.withoutHqVeto
+      ? { withoutHqVeto: observation.withoutHqVeto }
+      : {}),
+    agendaWindows: {
+      notes: new WeakMap(),
+      pairs: observation.windowPairs,
+      checks: observation.windowChecks,
+      safekeeping: observation.safekeeping,
+    },
+    draws: observation.draws,
+  };
+}
+
+export function observeHead(
+  h: TurnPlanningHeadCandidate,
+  beforeScoreTrial?: readonly CorpScoreProjectSignal[],
+) {
+  // A winning trial replaces the search receipt. Keep the assessment
+  // that led to the additional offer, including its original target.
+  const prior = beforeScoreTrial?.find(
+    (p) =>
+      p.projectId === h.rootPlanDedupeKey &&
+      p.actionIds?.includes(h.currentBinding.actionId),
+  );
+  return {
+    ...(prior
+      ? {
+          beforeScoreTrial: {
+            project: prior.projectId,
+            agenda: prior.agendaInstanceId ?? null,
+            fort: prior.serverId ?? null,
+            feasible: prior.feasible,
+            disposition: prior.routeAssessment ?? null,
+          },
+        }
+      : {}),
     candidate: h.candidateId,
     action: h.currentBinding.actionId,
     root: h.rootPlanInstanceId,
@@ -109,6 +161,7 @@ export function observeHandInventory(facts: CorpHandInventoryFacts) {
     version: facts.stateVersion,
     size: facts.pressure.handSize,
     limit: facts.pressure.maximumHandSize,
+    requiredDiscards: facts.cleanupProjection.requiredDiscardsIfTurnEndedNow,
     releases: facts.pressure.exactCapacityReleaseActions,
     projections: facts.records.flatMap((card) =>
       card.actionHandDeltas.map((entry) => ({
@@ -121,22 +174,33 @@ export function observeHandInventory(facts: CorpHandInventoryFacts) {
 }
 
 export type CorpDecisionObservation = {
-  procedure?: "reference" | "plan_competition" | "ice_destination";
+  procedure?:
+    | "reference"
+    | "plan_competition"
+    | "ice_destination"
+    | "ice_priority";
+  icePriority?: import("../simulation/corp-ice-destination").IceDestinationReference;
   /** Private scalar projection of the continuation checked by the engine. */
   plannedFollowUps?: { source: string; server: string | null }[];
   /** A fresh match on the next real command, never the projected ID. */
   iceFollowUpAction?: string | null;
   index: number;
   version: number;
+  hqAgendas: { source: string; card: string | null }[];
   legal: {
     action: string;
     source: string;
     type: string;
+    timing?: ReturnType<typeof readCorpAgendaInstallTiming>;
     site: string | null;
     card: string | null;
   }[];
   merged: { candidate: string; into: string; reason: string }[];
   ownerDecisions: CorpOwnerObservation[];
+  /** A separate search trial, never part of the actual offers. */
+  withoutHqVeto?: CorpOwnerObservation[];
+  safekeeping: SafekeepingReview[];
+  windowChecks: CorpAgendaWindowCheck[];
   windowPairs: CorpAgendaWindowPair[];
   draws: CorpScoreDrawObservation[];
   admission?: ReturnType<typeof observeCorpAdmission>;
@@ -190,14 +254,23 @@ export function beginCorpObservation(
   return {
     index: input.actionNumber,
     version: input.playerView.stateVersion,
+    hqAgendas: ownCards
+      .filter((card) => card.type === "agenda")
+      .map((card) => ({ source: card.instanceId, card: card.title ?? null })),
     legal: input.legalActions.map((a) => ({
       action: a.actionId,
       source: a.source,
       type: a.type,
+      ...(a.type === "install_card"
+        ? { timing: readCorpAgendaInstallTiming(input, a) }
+        : {}),
       card: ownCards.find((c) => c.instanceId === a.source)?.title ?? null,
       site: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
     })),
     ownerDecisions: [],
+    withoutHqVeto: [],
+    safekeeping: [],
+    windowChecks: [],
     windowPairs: [],
     draws: [],
     merged: [],

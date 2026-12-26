@@ -137,6 +137,9 @@ export function quoteCorpRestrictedCreditRoute(
   const consumer = matches[0]!;
   if (
     matches.length !== 1 ||
+    // This quote can only account for restricted and general credits.
+    // Hosted ICE payments need a separate source, even when mandatory.
+    (consumer.corpIceRezPaymentQuote?.sources.length ?? 0) > 0 ||
     consumer.targetRequirements.length > 0 ||
     (consumer.choiceRequirements?.length ?? 0) > 0 ||
     consumer.costs.some((cost) =>

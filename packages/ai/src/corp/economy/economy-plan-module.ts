@@ -9,7 +9,8 @@ import {
   state,
 } from "../../plans/corp-core-module-support";
 import { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
-import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
+import { uncoveredFundingRouteId } from "../../plans/funding-route";
+import { corpGeneralCredits, currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import {
   corpGenericDefensePriorityClass,
@@ -188,7 +189,7 @@ function validatedEconomyNeeds(
       signal.mandatoryCreditObligation.stateVersion !==
         context.input.playerView.stateVersion ||
       signal.targetCredits !== requiredCredits ||
-      signal.gap !== requiredCredits - context.input.playerView.own.credits ||
+      signal.gap !== requiredCredits - corpGeneralCredits(context.input) ||
       signal.gap <= 0 ||
       signal.actionIds.some(
         (id) =>
@@ -516,6 +517,21 @@ function validatedEconomyNeeds(
       JSON.stringify(expectedPreparations)
     )
       return true;
+    // A real reserve can stay open when the last available gain would only
+    // service debt. Keep the assessed need blocked, with no executable route.
+    const route = signal.fundingRouteAssessment;
+    const blocked =
+      signal.parentPlanModuleId === "corp.defend_servers" &&
+      (route?.status === "uncovered" || route?.status === "search_incomplete") &&
+      route.routeId === uncoveredFundingRouteId(signal.needId) &&
+      route.reliability === "contingent" &&
+      route.headActionId === undefined &&
+      route.fundingProgress?.projectedCredits === context.input.playerView.own.credits &&
+      route.fundingProgress.targetCredits === requirement?.targetCredits &&
+      !route.hostedCreditBankCycle &&
+      !route.freeRezPayoutPreparation &&
+      !route.currentTurnDefenseFunding &&
+      expectedPreparations.length === 0;
     const exactNeedId = requirement
       ? `defense-reserve:${parentNeed!.serverId}:${requirement.iceInstanceId}`
       : undefined;
@@ -539,7 +555,7 @@ function validatedEconomyNeeds(
       signal.incrementalDefenseReserve?.serverId !== parentNeed.serverId ||
       signal.incrementalDefenseReserve?.iceInstanceId !==
         requirement.iceInstanceId ||
-      signal.actionIds.length === 0 ||
+      (signal.actionIds.length === 0 && !blocked) ||
       signal.actionIds.some((actionId) => !validFundingActions.has(actionId))
     );
   });

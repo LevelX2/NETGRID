@@ -9,7 +9,7 @@ import { isRemoteServerId } from "@netgrid/shared";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { corpFundedDefenseContinuationWindow } from "../defense/corp-funded-continuation-window";
-import { corpIceInstallHasCurrentCompleteRezQuote } from "../defense/corp-defense-domain-signals";
+import { corpIceInstallHasCurrentCompleteRezQuote } from "../defense/ice-install-facts";
 import {
   isCanonicalCapabilityId,
   type AiDecisionInput,
@@ -232,15 +232,15 @@ function admitsIncrementalInstallFunding(
   )
     return false;
   for (let basicActions = 1; basicActions < q.totalClickCost; basicActions++) {
+    const payout = settleCorpCreditGainDebt(
+      q.currentHostedCredits > 0
+        ? q.currentHostedCredits + basicActions - 1
+        : basicActions,
+      input.playerView.own.corpCreditGainDebt ?? 0,
+    );
     const available = {
-      credits:
-        q.currentCredits +
-        settleCorpCreditGainDebt(
-          q.currentHostedCredits > 0
-            ? q.currentHostedCredits + basicActions - 1
-            : basicActions,
-          input.playerView.own.corpCreditGainDebt ?? 0,
-        ).poolGain,
+      credits: q.currentCredits + payout.poolGain,
+      corpCreditGainDebt: payout.remainingDebt,
       clicks: q.currentClicks - basicActions,
     };
     const window = corpFundedDefenseContinuationWindow({

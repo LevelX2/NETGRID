@@ -19,7 +19,12 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseCorpAction } from "../../index";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import type { CampaignCheck } from "./campaign-review";
+import type { CorpStrategyProbe } from "../../plans/corp-strategy-probe";
+import { corpContext } from "../../runtime/plan-first/corp";
+import { inspectInstallation } from "../../plans/corp-installation-review";
 import { corpEconomyDevelopmentCampaigns } from "./economy-signals";
+import { readEconomyInstallationPrice } from "./economy-installation-facts";
 import {
   input,
   candidates,
@@ -143,7 +148,7 @@ it("retains generic typed support for legacy conditional start-credit cards", ()
   );
 });
 
-it("installs, rezzes and earns the surviving bank payout through the native Economy plan", () => {
+function campaignSetup(credits: number) {
   let state = createGameAfterSetup({
     seed: "conditional-income-native-install",
     corpDeck,
@@ -160,8 +165,82 @@ it("installs, rezzes and earns the surviving bank payout through the native Econ
   exactHq(state, [source]);
   const fort = createRemote(state).id;
   state = protect(state, fort);
-  state.corp.credits = 8;
+  state.corp.credits = credits;
   state.corp.clicks = 3;
+  return { state, source, fort };
+}
+
+it("keeps a native unpaid rez separate from an absent or incomplete price", () => {
+  const { state, source, fort } = campaignSetup(1);
+  const i = input(state, "corp");
+  const a = i.legalActions.find(
+    (x) => x.type === "install_card" && x.source === source && x.payload?.serverId === fort,
+  )!;
+  const card = i.playerView.own.gripOrHq.find((x) => x.instanceId === source)!;
+  const c = candidates(i).find((x) => x.actionId === a.actionId)!;
+  const price = JSON.parse(String(a.payload?.corpEconomyRootInstallationPriceJson));
+  const read = (update: Record<string, unknown>) =>
+    readEconomyInstallationPrice(
+      i,
+      {
+        ...a,
+        payload: {
+          ...a.payload,
+          corpEconomyRootInstallationPriceJson: JSON.stringify({ ...price, ...update }),
+        },
+      },
+      c,
+      card,
+      fort,
+    );
+  expect(price).toMatchObject({ complete: true, payable: false, rezCredits: 2 });
+  expect(readEconomyInstallationPrice(i, a, c, card, fort)).toEqual({
+    status: "unpayable",
+    rezCredits: 2,
+  });
+  const strategy: CorpStrategyProbe = {};
+  const context = corpContext(i, candidates(i), undefined, undefined, strategy);
+  const checks = strategy.resources!.campaigns;
+  const examined = checks.find((row) => row.action === a.actionId)!;
+  expect(examined).toMatchObject({
+    source, site: fort, version: state.stateVersion, definition: 706, phase: "install",
+    result: "campaign_price_unavailable", credits: 1,
+    income: { cadence: "automatic_start_of_turn", startCondition: "bank_cleared_on_success" },
+    installation: { status: "unpayable", rezCredits: 2 },
+  });
+  expect(examined.payback).toBeUndefined();
+  expect(examined.setup).toBeUndefined();
+  expect(corpEconomyDevelopmentCampaigns(i, [c], [])).toEqual([]);
+  expect(inspectInstallation(context, a, "economy", checks).reason).toBe(examined.result);
+  expect(() => inspectInstallation(context, a, "economy", undefined))
+    .toThrow("corp_position:missing_campaign_review");
+  for (const change of [
+    { version: state.stateVersion - 1 }, { site: "new_remote" },
+    { source: "foreign" }, { definition: 117 }, { phase: "rez" as const },
+  ])
+    expect(() => inspectInstallation(context, a, "economy", [{ ...examined, ...change }]))
+      .toThrow("corp_position:campaign_binding");
+  expect(() => inspectInstallation(context, a, "economy", [examined, examined]))
+    .toThrow("corp_position:campaign_binding");
+  expect(readEconomyInstallationPrice(i, undefined, c, card, fort)).toEqual({
+    status: "missing",
+  });
+  expect(read({ complete: false })).toEqual({ status: "incomplete" });
+  for (const change of [
+    { stateVersion: price.stateVersion - 1 },
+    { targetServerId: "new_remote" },
+    { sourceCardId: "foreign" },
+    { actionId: "other-offer" },
+  ])
+    expect(() => read(change)).toThrow(/engine_quote_contract_failed/);
+  expect(() =>
+    readEconomyInstallationPrice(i, a, { ...c, actionId: "other-offer" }, card, fort),
+  ).toThrow(/engine_quote_contract_failed/);
+});
+
+it("installs, rezzes and earns the surviving bank payout through the native Economy plan", () => {
+  const { state: start, source, fort } = campaignSetup(8);
+  let state = start;
   const initial = structuredClone(state),
     hash = hashState(state),
     r = decide(state);
@@ -194,6 +273,7 @@ it("installs, rezzes and earns the surviving bank payout through the native Econ
     ),
   ).toBe(true);
   expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
+  const checks: CampaignCheck[] = [];
   const reserve = corpEconomyDevelopmentCampaigns(r.i, candidates(r.i), [
     {
       projectId: "reserved-score-budget",
@@ -215,7 +295,14 @@ it("installs, rezzes and earns the surviving bank payout through the native Econ
         releaseCondition: "parent_invalidated_or_higher_priority_preemption",
       },
     },
-  ]);
+  ], [], undefined, checks);
+  const evaluated = checks.find((row) => row.action === r.a.actionId)!;
+  expect(evaluated).toMatchObject({
+    source, site: fort, result: "campaign_score_reserve",
+    setup: { credits: 2, remainingGeneral: 6 },
+    score: { projectId: "reserved-score-budget", spend: 2, protectedCredits: 7, preservesMilestone: false },
+  });
+  expect(evaluated.payback?.projectedNetCredits).toBeGreaterThan(0);
   expect(reserve.some((s) => s.actionIds.includes(r.a.actionId))).toBe(false);
   state = r.after;
   const next = decide(state);
@@ -269,7 +356,7 @@ it.each(["first", "none", "local", "elsewhere"] as const)(
         .find((c) => c.instanceId === f.sources[0])!;
     expect(card.corpStartIncomeQuote).toBeUndefined();
     expect(card.counters?.bit ?? 0).toBe(0);
-    expect(corpStartIncomeProfile(r.i, card, true)).toEqual({ credits: 2, currentStartPayoutCredits: 0 });
+    expect(corpStartIncomeProfile(r.i, card, true)).toEqual({ credits: 2, currentStartPayoutCredits: 0, condition: "bank_cleared_on_success" });
     expect(r.a).toMatchObject({ type: "rez_card", source: f.sources[0] });
     expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
     expect(r.after.corp.credits).toBe(6);

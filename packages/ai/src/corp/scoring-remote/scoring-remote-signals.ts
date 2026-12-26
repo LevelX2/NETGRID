@@ -20,6 +20,7 @@ import {
 import type { RemoteDoctrineProfile } from "../../remote-doctrine-profile";
 
 import { isCorpOpeningTurnSerial } from "../../runtime/corp-opening-rush";
+import { visibleAgendaInstallTargets } from "../../runtime/visible-agenda-facts";
 
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 
@@ -236,6 +237,7 @@ export function buildCorpScoringRemoteProjectSignals(
       target: targetServerId,
       lease: leasedConsumer?.project.projectId ?? null,
       need: need?.needId ?? null,
+      capability: need?.capability ?? null,
       policy: retainedServerId
         ? "retained"
         : scoreLeaseServerId
@@ -466,7 +468,7 @@ function preferredReusableRemote(
   const servers = input.playerView.servers.filter(
     (server) =>
       isRemoteServerId(server.id) &&
-      remoteHasEngineCertifiedVisibleAgendaTarget(input, server.id) &&
+      visibleAgendaInstallTargets(input).has(server.id) &&
       !claimed.has(server.id) &&
       !scoreTargets.has(server.id),
   );
@@ -523,33 +525,9 @@ function targetServerAvailability(
     return placement.canReceiveAgenda ? "available" : "unavailable";
   }
 
-  return remoteHasEngineCertifiedVisibleAgendaTarget(input, serverId)
+  return visibleAgendaInstallTargets(input).has(serverId)
     ? "available"
     : "unknown";
-}
-
-function remoteHasEngineCertifiedVisibleAgendaTarget(
-  input: AiDecisionInput,
-  serverId: string,
-): boolean {
-  const agendaIds = new Set(visibleAgendaInstanceIds(input));
-  if (agendaIds.size === 0) return false;
-  return input.legalActions.some(
-    (action) =>
-      action.side === "corp" &&
-      action.type === "install_card" &&
-      action.expiresAtStateVersion === input.playerView.stateVersion &&
-      typeof action.source === "string" &&
-      agendaIds.has(action.source) &&
-      action.payload?.placement === "root" &&
-      action.payload.serverId === serverId,
-  );
-}
-
-function visibleAgendaInstanceIds(input: AiDecisionInput): string[] {
-  return input.playerView.own.gripOrHq.flatMap((card) =>
-    card.known && card.type === "agenda" ? [card.instanceId] : [],
-  );
 }
 
 function reboundServerAfterNewRemoteIceInstall(

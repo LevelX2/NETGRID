@@ -2,6 +2,7 @@ import {
   currentCorpRenewableCounterPayout,
   currentCorpRenewableCounterRez,
 } from "./renewable-source-counter-payout";
+import { corpGeneralCredits } from "../../plans/corp-credit-obligation";
 import { currentRepairDraw } from "../../actions/maintenance-reserve";
 import { automaticRunIncomeFacts } from "./automatic-run-income-choice";
 import { decisionDerivedValue } from "../../decision-derived-cache";
@@ -30,7 +31,7 @@ import {
 } from "./hosted-credit-bank-cycle";
 import { domain } from "../../plans/corp-core-module-support";
 import { createCreditDemand } from "../../plans/credit-demand";
-import { searchFundingRoutes } from "../../plans/funding-route";
+import { searchFundingRoutes, uncoveredFundingRouteId } from "../../plans/funding-route";
 import type { PlanInstance } from "../../plans/plan-kernel-types";
 import type {
   PlanMaterialization,
@@ -410,7 +411,10 @@ export function assessCorpEconomyFundingRoute(
     liquidationAdmitted = true;
     return true;
   });
-  const currentCredits = context.input.playerView.own.credits;
+  const currentCredits =
+    signal.kind === "reserve" && signal.mandatoryCreditObligation
+      ? corpGeneralCredits(context.input)
+      : context.input.playerView.own.credits;
   const demandForTarget = (
     targetCredits: number,
     evidence: readonly string[],
@@ -476,7 +480,7 @@ export function assessCorpEconomyFundingRoute(
     };
   if (!Number.isFinite(currentCredits) || !Number.isFinite(fullTargetCredits)) {
     return {
-      routeId: `${signal.needId}:uncovered`,
+      routeId: uncoveredFundingRouteId(signal.needId),
       status: "uncovered",
       reliability: "contingent",
       evidence: [signal.evidenceCode, "corp_funding_target_invalid"],

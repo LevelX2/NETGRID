@@ -1,33 +1,87 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { CorpCentralDefenseAllocation } from "../corp/defense/corp-central-defense-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
-import type {
-  CorpScoreProjectSignal,
-  CorpScoreSelectionReason,
-} from "./corp-score-contracts";
+import type { CorpScoreProjectSignal } from "./corp-score-contracts";
+import type { CorpScorePressure } from "../corp/score/score-agenda-window-comparison";
+import {
+  corpScorePriorityBasis,
+  corpScorePriorityByBasis,
+} from "../corp/score/corp-score-priority";
+import type { ScoreSelection } from "../corp/score/score-project-origins";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import {
   compareTurnLinePriorities,
   type TurnRemainderSearchResult,
 } from "./turn-remainder-search";
 
+type DefensePortfolio = ReturnType<
+  typeof import("../corp/defense/defense-plan-module").corpDefensePlanningPortfolio
+>;
+
+/** The placement order precedes preparation and expansion of central options.
+ * Neither membership in the band nor its first choice proves execution.
+ */
+export function observeDefenseBand({
+  band,
+  actions,
+  signals,
+}: DefensePortfolio) {
+  const order = band.kind === "generic" ? band.placement : undefined;
+  const eligible =
+    band.kind === "generic" ? band.eligibleSignals : [band.route.signal];
+  return {
+    kind: band.kind,
+    priority: band.priorityClass,
+    ...(band.decision ? { decision: structuredClone(band.decision) } : {}),
+    actions: [...actions],
+    project: band.kind === "score" ? band.route.signal.parentProjectId : null,
+    need: band.kind === "score" ? band.route.signal.parentNeedId : null,
+    eligible: eligible.map((s) => s.defenseId),
+    services: signals.map((s) => s.defenseId),
+    placement: order
+      ? {
+          basis: order.basis,
+          ranked: order.ranked.map((route) => ({
+            action: route.candidate.actionId,
+            value: route.stepValue,
+            // A step value alone orders support, but not exact placements.
+            // Funding, effect and price belong to the same service's quote.
+            ...("projection" in route
+              ? {
+                  exact: {
+                    service: route.signal.defenseId,
+                    urgency: route.urgency,
+                    runnerCredits:
+                      route.projection.after.protection
+                        .runnerCreditsRemainingOnBestAccessPath,
+                  },
+                }
+              : {}),
+          })),
+          selected: order.selected.map(({ candidate }) => candidate.actionId),
+        }
+      : null,
+  };
+}
+
 export type CorpStrategyProbe = {
   sites?: import("../corp/scoring-remote/scoring-remote-types").CorpRemoteSiteObservation;
-  discovered?: ReturnType<typeof observeScoreClaims>;
-  scoreCuts?: (CorpScoreSelectionReason | null)[];
-  band?: {
-    kind: "score" | "generic";
-    priority: string;
-    decision?: import("./corp-protection-allocation").CorpProtectionDecision;
-    actions: string[];
-    project: string | null;
-    need: string | null;
-  };
+  discovered?: (ReturnType<typeof observeScoreClaims>[number] & {
+    selection: ScoreSelection;
+  })[];
+  band?: ReturnType<typeof observeDefenseBand>;
   admission?: ReturnType<
     typeof import("./corp-resource-probe").observeCorpAdmission
   >;
   resources?: import("./corp-resource-probe").CorpResourceTrace;
   binding?: {
+    interruption?: {
+      candidate: string;
+      service: string;
+      fort: string;
+      credits: number;
+      clicks: number;
+    };
     previous: string | null;
     current: string;
     predecessor: string | null;
@@ -35,17 +89,28 @@ export type CorpStrategyProbe = {
   };
   legalIce?: ReturnType<typeof observeLegalIce>;
   protection?: ReturnType<typeof observeIceClaims>;
-  exclusions?: {
-    actionId: string;
-    reason:
-      | "score_precedes_layer"
-      | "score_precedes_capacity"
-      | "no_install_projection"
-      | "stalled_funding"
-      | "funded_search_first"
-      | "protected_opening_first"
-      | "existing_stop";
-  }[];
+  exclusions?: ({ actionId: string } & (
+    | {
+        reason: "no_install_projection";
+        staging: import("./corp-defense-contracts").CorpIceStagingReview;
+        remote?: {
+          source: string;
+          need: import("../corp/scoring-remote/scoring-remote-types").CorpRemoteProjectNeed;
+          parent: "liquidity" | "executable_score" | "score" | "remote" | "none";
+        };
+      }
+    | {
+        reason:
+          | "score_precedes_layer"
+          | "score_precedes_capacity"
+          | "stalled_funding"
+          | "funded_search_first"
+          | "protected_opening_first"
+          | "existing_stop"
+          | "other_remote_target"
+          | "last_click_income";
+      }
+  ))[];
   central?: ReturnType<typeof observeCentralAllocation>;
   direct?: ReturnType<typeof observeScoreClaims>;
   reconciled?: ReturnType<typeof observeScoreClaims>;
@@ -99,6 +164,7 @@ export function observeCentralAllocation(value: CorpCentralDefenseAllocation) {
 export function observeScoreClaims(
   projects: readonly CorpScoreProjectSignal[],
   version: number,
+  pressure?: ReadonlyMap<string, CorpScorePressure>,
 ) {
   return projects.map((p) => {
     const cost = p.sameTurnConversionResourceCost;
@@ -113,8 +179,32 @@ export function observeScoreClaims(
         need.targetServerId !== p.serverId)
     )
       throw Error("corp_strategy:score_need_binding");
+    const causes =
+      pressure && p.deadlinePressure
+        ? (p.actionIds ?? []).flatMap((action) => {
+            const cause = pressure.get(action);
+            return cause?.project === p.projectId ? [{ action, ...cause }] : [];
+          })
+        : [];
+    const basis = pressure && corpScorePriorityBasis(p);
+    const setup = p.setupNeed;
     return {
       project: p.projectId,
+      ...(setup ? { setup: {
+        action: setup.actionId,
+        need: setup.needId,
+        source: setup.sourceCardInstanceId,
+      } } : {}),
+      ...(basis
+        ? {
+            urgency: {
+              version,
+              priority: corpScorePriorityByBasis[basis],
+              basis,
+              causes,
+            },
+          }
+        : {}),
       actions: [...(p.actionIds ?? [])],
       points: p.agendaPoints,
       sameTurn: cost ? { credits: cost.credits, clicks: cost.clicks } : null,
@@ -217,13 +307,115 @@ export function observeIceClaims(
   });
 }
 
+// Tactical owners do not appear in the reduced Score/Defense/Economy
+// admission list. Keep a witness only for an exact current trigger.
+function tacticalPriority(
+  domain: import("./corp-tactical-plan-contracts").CorpPlanDomain | undefined,
+  input: AiDecisionInput,
+  h: TurnPlanningHeadCandidate,
+) {
+  if (!domain || !["P1", "P2", "P3"].includes(h.priorityClass)) return;
+  const key = h.rootPlanDedupeKey;
+  const action = h.currentBinding.actionId;
+  const view = input.playerView;
+  const base = {
+    version: view.stateVersion,
+    action,
+    key,
+    owner: h.rootPlanModuleId,
+    priority: h.priorityClass,
+  };
+  switch (h.rootPlanModuleId) {
+    case "corp.respond_to_virus_pressure": {
+      const s = domain.virusPressure.find(
+        (s) => s.pressureId === key && s.actionId === action,
+      );
+      if (s?.critical && s.stateVersion === base.version)
+        return {
+          ...base,
+          reason: s.removesMandatoryDrawShortfall
+            ? "virus_draw"
+            : "virus_pressure",
+        } as const;
+      break;
+    }
+    case "corp.hand_and_agenda_management": {
+      const s = domain.handManagement.find(
+        (s) => s.handPlanId === key && s.actionIds.includes(action),
+      );
+      if (s?.phase !== "preserve_draw_horizon") break;
+      const required = view.corpMandatoryGrossDrawCount;
+      if (required !== undefined)
+        return {
+          ...base,
+          reason:
+            view.own.stackOrRdCount < required ? "restore_draw" : "draw_buffer",
+        } as const;
+      break;
+    }
+    case "corp.ambush_and_bluff": {
+      const s = domain.ambushes.find(
+        (s) => s.ambushId === key && s.actionIds.includes(action),
+      );
+      if (
+        s?.emptyRdRecovery?.observedAtStateVersion === base.version &&
+        view.own.stackOrRdCount === 0
+      )
+        return { ...base, reason: "empty_rd" } as const;
+      if (
+        s?.phase === "trigger" ||
+        s?.phase === "trigger_support" ||
+        s?.phase === "rez_support"
+      )
+        return { ...base, reason: "trigger_ambush" } as const;
+      break;
+    }
+    case "corp.punish_campaign": {
+      const matches = domain.punishCampaigns.filter(
+        (s) => s.campaignId === key,
+      );
+      const s = matches.length === 1 ? matches[0] : undefined;
+      const r = s?.routeContract;
+      if (
+        h.priorityClass !== "P1" ||
+        s?.terminalCondition !== "runner_flatline" ||
+        !s.visibleTerminalProjection ||
+        r?.quoteStatus !== "complete" ||
+        r.quoteStateVersion !== base.version ||
+        h.executorParentPlanInstanceId !== h.rootPlanInstanceId
+      )
+        return;
+      const execution =
+        r.horizon === "execute" &&
+        h.moduleId === "corp.execute_punish_sequence" &&
+        r.executionNeedId === h.executorParentNeedId &&
+        r.currentHeadActionId === action;
+      const funding =
+        r.horizon === "fund" &&
+        h.moduleId === "corp.economy" &&
+        r.fundingNeedId === h.executorParentNeedId &&
+        r.fundingActionIds.includes(action);
+      if (execution || funding)
+        return {
+          ...base,
+          reason: "flatline",
+          guarantee: s.guarantee,
+          route: r.routeId,
+          module: h.moduleId,
+          need: execution ? r.executionNeedId : r.fundingNeedId,
+        } as const;
+    }
+  }
+}
+
 export function observeStrategySearch(
   records: readonly {
     head: TurnPlanningHeadCandidate;
     route: { step: { stepId: string }; instance: { instanceId: string } };
   }[],
   search: TurnRemainderSearchResult,
-  version: number,
+  input: AiDecisionInput,
+  domain: import("./corp-tactical-plan-contracts").CorpPlanDomain | undefined,
   offers: readonly import("./turn-remainder-search").TurnRemainderSearchOffer[],
   scoreSites:
     | ReturnType<typeof import("./corp-score-site-costs").observeScoreSiteCosts>
@@ -256,6 +448,7 @@ export function observeStrategySearch(
     >;
   },
 ) {
+  const version = input.playerView.stateVersion;
   if (!scoreSites) throw Error("corp_strategy:missing_site_comparison");
   const starts = search.lines.map((line) => line.steps[0]?.candidateId);
   const selected = search.lines.find(
@@ -270,8 +463,10 @@ export function observeStrategySearch(
       h.moduleId === "corp.economy"
         ? search.lines.find((l) => l.steps[0]?.candidateId === h.candidateId)
         : undefined;
+    const tactical = tacticalPriority(domain, input, h);
     return {
       candidate: h.candidateId,
+      ...(tactical ? { tactical } : {}),
       ...(fundingOrders?.has(h.candidateId)
         ? { fundingOrder: fundingOrders.get(h.candidateId)! }
         : {}),

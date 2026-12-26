@@ -13,6 +13,7 @@ import type { RunnerAccessFacts } from "../access/runner-access-facts";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { reservedAccessTrashCredits } from "../runner/run-window/run-window-access";
 import { uniqueScoreProjects } from "../corp/score/score-project-reduction";
+import { trackScoreOrigins } from "../corp/score/score-project-origins";
 import { corpScoreProjectNeedsProtectionMaturity } from "../corp/score/score-protection-needs";
 import { accessCommitmentForEvaluation } from "../run-analysis/runner-plan-run-route-facts";
 
@@ -106,9 +107,18 @@ describe("typed Runner access facts", () => {
   it.each([
     undefined,
     { knownTargetDefinitionIds: [], trashBudget: 3 },
-    { knownTargetDefinitionIds: [syntheticCardDefinitionId("target")], trashBudget: "unknown" },
-    { knownTargetDefinitionIds: [syntheticCardDefinitionId("target")], trashBudget: -1 },
-    { knownTargetDefinitionIds: [syntheticCardDefinitionId("target")], trashBudget: Number.NaN },
+    {
+      knownTargetDefinitionIds: [syntheticCardDefinitionId("target")],
+      trashBudget: "unknown",
+    },
+    {
+      knownTargetDefinitionIds: [syntheticCardDefinitionId("target")],
+      trashBudget: -1,
+    },
+    {
+      knownTargetDefinitionIds: [syntheticCardDefinitionId("target")],
+      trashBudget: Number.NaN,
+    },
   ])(
     "rejects missing or invalid trash facts even if evidence claims a valid budget: %j",
     (facts) => {
@@ -162,9 +172,7 @@ function project(
 }
 
 describe("typed Corp protection and score proof", () => {
-  it.each([
-    "corp_score_horizon_unbounded",
-  ] as const)(
+  it.each(["corp_score_horizon_unbounded"] as const)(
     "retains %s protection independently of text",
     (routeAssessment) => {
       expect(
@@ -210,6 +218,55 @@ describe("typed Corp protection and score proof", () => {
     },
   );
 
+  it("does not carry a resident project across different sites or agendas", () => {
+    const kept = project({ serverId: "new_remote", actionIds: ["new"] });
+    const displaced = project({ serverId: "r1", actionIds: ["remote"] });
+    const other = project({ serverId: "new_remote", agendaInstanceId: "other" });
+    const sites = [kept, displaced, other];
+    const recorder = trackScoreOrigins(sites, new Set(), sites);
+    const reduced = uniqueScoreProjects(sites, recorder.merge);
+    expect(reduced).toEqual([kept]);
+    const rows = recorder.finish(sites, reduced, reduced, reduced);
+    expect(rows.map((r) => r.selection)).toEqual([
+      { cut: null, via: [0], reconciled: 0 },
+      { cut: "same_project", via: [], reconciled: null },
+      { cut: "same_project", via: [], reconciled: null },
+    ]);
+  });
+
+  it("reports all contributors to a merged route only while it survives", () => {
+    const a = project({ actionIds: ["a"] });
+    const b = project({ actionIds: ["b"] });
+    const c = project({ actionIds: ["c"] });
+    const other = project({ projectId: "asset", serverId: "r2" });
+    const alternative = project({ serverId: "new_remote" });
+    const winner = project({ feasible: true, actionIds: ["a"] });
+    for (const replace of [false, true]) {
+      const sites = replace ? [a, b, c, winner] : [a, b, c];
+      const proposed = [alternative, ...sites];
+      const recorder = trackScoreOrigins(
+        [other, ...proposed],
+        new Set(["asset"]),
+        proposed,
+      );
+      const reduced = uniqueScoreProjects(sites, recorder.merge);
+      expect(reduced).toEqual(uniqueScoreProjects(sites));
+      const rows = recorder.finish(sites, reduced, reduced, reduced);
+      expect(rows[0]!.selection).toEqual({
+        cut: "preserve_asset",
+        via: [],
+        reconciled: null,
+      });
+      expect(rows[1]!.selection).toEqual({
+        cut: "prepared_install",
+        via: [],
+        reconciled: null,
+      });
+      for (const row of rows.slice(2))
+        expect(row.selection.via).toEqual(replace ? [5] : [2, 3, 4]);
+    }
+  });
+
   it("merges equivalent action routes regardless of explanations, preserving target and proof boundaries", () => {
     const first = project({
       actionIds: ["a"],
@@ -248,8 +305,8 @@ describe("typed Corp protection and score proof", () => {
     ).toHaveLength(2);
   });
 
-  it("does not use nested protection evidence as a route compatibility key", () => {
-    const first = project({
+  function withProtection() {
+    return project({
       actionIds: ["a"],
       protectionNeed: {
         needId: "protect-agenda-1",
@@ -278,6 +335,10 @@ describe("typed Corp protection and score proof", () => {
         },
       },
     });
+  }
+
+  it("does not use nested protection evidence as a route compatibility key", () => {
+    const first = withProtection();
     const second = structuredClone(first);
     second.actionIds = ["b"];
     second.evidenceCode = "translated explanation";
@@ -288,6 +349,33 @@ describe("typed Corp protection and score proof", () => {
     expect(uniqueScoreProjects([first, second])[0]?.actionIds).toEqual([
       "a",
       "b",
+    ]);
+  });
+
+  it("keeps the source of the advance and of its added continuation reserve", () => {
+    const advance = { ...withProtection(), phase: "advance_agenda" as const };
+    const continuation = project({
+      phase: "advance_agenda",
+      continuationReserve: {
+        agendaCardId: "agenda-1",
+        serverId: "r1",
+        requiredCreditsBeforeNextCorpTurn: 2,
+        remainingAdvancementCounters: 2,
+        nextCorpTurnGuaranteedFlexibleClicks: 3,
+        certifiedCreditGainFromFreeClicks: 1,
+      },
+    });
+    delete continuation.actionIds;
+    const sites = [advance, continuation];
+    const recorder = trackScoreOrigins(sites, new Set(), sites);
+    const reduced = uniqueScoreProjects(sites, recorder.merge);
+    expect(reduced).toEqual([
+      { ...advance, continuationReserve: continuation.continuationReserve },
+    ]);
+    const origins = recorder.finish(sites, reduced, reduced, reduced);
+    expect(origins.map((row) => row.selection.via)).toEqual([
+      [0, 1],
+      [0, 1],
     ]);
   });
 });

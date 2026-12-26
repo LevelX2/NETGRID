@@ -1,4 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
+import { iceQuoteReason, showIceRoutes } from "./corp-ice-report.mjs";
+import { firstScoreReview } from "./corp-score-review.mts";
+import { showRemote } from "./corp-remote-report.mjs";
+import { showIncome, showInvestments } from "./corp-economy-report.mjs";
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
 import type { HandReview } from "./corp-hand-review.mts";
 import type { DevelopmentReview } from "./corp-development-review.mts";
@@ -157,18 +161,70 @@ const labels: Record<string, string> = {
   prepared_install: "Vorbereiteter Ort bevorzugt",
   corp_resident_score_parent_dominates_sibling_route:
     "Bestehender Schutzauftrag hat Vorrang",
-  corp_comparable_contested_score_window: "Zugriffslage vergleichbar",
+  corp_comparable_contested_score_window: "Einbau trotz möglichem Zugriff",
+  step_replaced: "Anderer Schritt im selben Projekt",
   corp_funded_protected_score_install: "Geschützter Einbau finanziert",
   same_project: "Mit gleichem Projekt zusammengeführt",
+  corp_contested_install_trial: "Einbau zusätzlich zugelassen",
+  corp_agenda_safekeeping: "Vorsorgliche Sicherung",
+  corp_funded_protected_score_advance: "Entwicklung geschützt und finanziert",
   no_install_projection: "Einbaufolge ungeklärt",
   corp_score_horizon_unbounded: "Wertung nicht rechtzeitig belegt",
   corp_score_protection_funding_gap: "Schutz noch nicht finanziert",
   no_progress: "Kein belegter Fortschritt",
-  existing_stop: "Bereits gestoppt",
+  existing_stop: "Stopp bereits vorhanden",
+  other_remote_target: "Anderes Fort im Schutzauftrag",
+  score_precedes_capacity: "Wertung vor zusätzlichem Handplatz",
+  last_click_income: "Geld für die Wertung am letzten Klick",
+  stalled_funding: "Ansparen kommt nicht voran",
+  funded_search_first: "Finanzierte Suche hat Vorrang",
+  protected_opening_first: "Geschützter Einbau hat Vorrang",
+  corp_global_defense_cannot_invent_an_unbound_new_remote_objective:
+    "kein eigenständiger Schutzauftrag für ein neues Fort",
+  corp_archives_ice_install_has_no_visible_agenda_pressure:
+    "kein sichtbarer Agendadruck im Archiv",
+  corp_ice_install_cannot_reduce_engine_certified_zero_access_probability:
+    "Zugriffschance laut Engine bereits null",
+  corp_additional_ice_install_consumes_known_central_rez_reserve:
+    "würde die Rez-Reserve verbrauchen",
+  corp_global_defense_cannot_overlayer_an_unbound_empty_remote:
+    "leeres Fort ohne Schutzauftrag",
+  corp_ice_install_position_effect_quote_unknown:
+    "Wirkung an dieser Position ungeklärt",
+  corp_ice_install_future_effect_has_no_following_encounter:
+    "keine weitere Begegnung für die Wirkung",
+  corp_off_server_access_threat_current_facts_unknown:
+    "Zugriff über anderen Eingang ungeklärt",
+  corp_off_server_ice_install_consumes_central_rez_reserve:
+    "würde die zentrale Rez-Reserve verbrauchen",
+  install_cost_semantics_unknown: "Einbaukosten ungeklärt",
+  action_or_server_binding_unknown: "Befehl oder Ziel ungeklärt",
+  central_defense_allocation_unknown: "zu schützende Zentrale ungeklärt",
+  post_install_rez_quote_missing_after_known_projection:
+    "Rez-Preis nach Einbau offen",
   new_remote: "Neues Fort",
   existing_site_binding: "Ort bereits gebunden",
   after_assessment_unknown: "Schutz nach Einbau offen",
+  post_install_fort_quote_incomplete:
+    "Angaben zum Fort nach Einbau unvollständig",
+  post_install_source_rez_branches_incomplete:
+    "Rez-Varianten nach Einbau unvollständig",
+  relative_ice_dependency: "abhängig von der Lage anderer ICE",
+  modifier_dependency: "abhängig von weiteren Modifikatoren",
+  rez_lifecycle_dependency: "abhängig vom Ablauf der Aktivierung",
+  variable_rez_choice_required: "variable Rez-Kosten erfordern eine Wahl",
+  mandatory_rez_cost_projection_required:
+    "zusätzliche Pflichtkosten für Rez zu klären",
+  non_fixed_run_facts: "Bedingungen des Runs noch offen",
+  post_install_source_rez_reserve_frame_unavailable:
+    "Reserve für Rez nach Einbau nicht belegt",
+  unsafe_price_and_reserve: "Preis und Reserve nicht sicher kombinierbar",
+  reserve_exceeds_certified_funding:
+    "Reserve übersteigt die bestätigten Mittel",
+  reserve_without_rez_branch: "keine passende Rez-Variante für die Reserve",
   post_install_rez_composition_not_certified: "Rez nach Einbau nicht belegt",
+  path_assessment_unknown: "Vergleich der Angriffswege offen",
+  incomplete_existing_path_quote: "Bestehende ICE-Folge unvollständig",
   unmodeled_card_mechanics: "Karteneffekt nicht abgebildet",
   corp_draw_has_no_exact_parent_need: "Kein konkreter Ziehauftrag",
   increases_access_exposure: "Höheres Zugriffsrisiko als beim Warten",
@@ -286,7 +342,7 @@ const owners: Record<string, string> = {
   hand_and_agenda_management: "Hand",
   complete_turn: "Zugabschluss",
 };
-const label = (s: string) =>
+export const label = (s: string) =>
   s.startsWith("corp.")
     ? (owners[s.slice(5)] ?? s)
     : s
@@ -389,6 +445,8 @@ function showCompetition(d: D, lines: string[]) {
 }
 function verdict(w: W) {
   const d = w.decision;
+  if (w.observation.procedure === "ice_priority")
+    return "ICE-Zielwahl vorbereitet · kein Zielvergleich · Vorrang bleibt bestehen";
   if (w.iceDestination)
     return "ICE-Zielwahl · " + label(w.iceDestination.execution);
   if (d?.competition) return maestroVerdict(d.competition);
@@ -498,7 +556,9 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
     );
   if (chosen.binding.action !== w.execution.action)
     lines.push(
-      "Der bereits gebundene Befehl wird ausgeführt. Die markierte Vorauswahl beschreibt die erneute Suche.",
+      w.defense?.installation?.draw
+        ? "Die markierte Vorauswahl beschreibt die Suche. Die Engine hat das tatsächliche Ziel ausgelost."
+        : "Der bereits gebundene Befehl wird ausgeführt. Die markierte Vorauswahl beschreibt die erneute Suche.",
     );
   if (!d.competition && d.evaluated && d.open.length)
     lines.push(
@@ -524,6 +584,12 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
         " · " +
         label(o.provider) +
         funding(o) +
+        (o.goal === "score" &&
+        (o.provider === "hand" || o.provider === "economy") &&
+        o.command === "install_card" &&
+        o.binding.site
+          ? " · Wertungsziel " + label(o.binding.site)
+          : "") +
         " | " +
         cell(action(w, o.binding.action)) +
         " | " +
@@ -858,6 +924,102 @@ export function describeAgendaAccess(access: Access | null) {
   ].join(" · ");
 }
 
+const windowPurpose = {
+  score: "Wertung",
+  funded_development: "Finanzierte Entwicklung",
+  safekeeping: "Vorsorgliche Sicherung",
+};
+
+type WindowCheck = W["observation"]["windowChecks"][number];
+
+function stoppedWindow(check: Extract<WindowCheck, { pair: null }>) {
+  return [
+    check.projectedSite &&
+      check.site !== check.projectedSite &&
+      "Ziel in der Vorschau " + check.projectedSite,
+    {
+      installation: "Abbruch bei der Einbauprojektion",
+      runner_window: "Abbruch beim Übergang zum Runner",
+      score: "Abbruch bei der Wertungsfortsetzung",
+      funded_development: "Abbruch bei der Finanzierung der Entwicklung",
+    }[check.stoppedAt],
+    "Noch kein Risikovergleich",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function showSafekeeping(w: W, lines: string[]) {
+  const { safekeeping, windowChecks } = w.observation;
+  if (!safekeeping.length) return;
+  const checks = windowChecks.filter((c) => c.purpose === "safekeeping");
+  const stages = checks.map((c) => {
+    if (c.pair === null) return "stopped";
+    const pair = w.observation.windowPairs[c.pair]!;
+    return pair.wait.knowledge === "known" && pair.install.knowledge === "known"
+      ? "complete"
+      : "open";
+  });
+  lines.push(
+    "",
+    "**Vorsorgliche Sicherung** · Wege " +
+      checks.length +
+      " · Vor dem Vergleich abgebrochen " +
+      stages.filter((s) => s === "stopped").length +
+      " · Vergleich offen " +
+      stages.filter((s) => s === "open").length +
+      " · Vergleich vollständig " +
+      stages.filter((s) => s === "complete").length +
+      " · Zugelassen " +
+      safekeeping.filter((s) => s.outcome === "offered").length,
+    "",
+    "| Vorschlag und Einbau | Risikourteil | Schutz am Ziel in Credits | Ergebnis |",
+    "| --- | --- | --- | --- |",
+  );
+  for (const [i, row] of safekeeping.entries()) {
+    const check = checks[i]!;
+    const p = row.protection;
+    const protection = p
+      ? [
+          "Rez " + p.rez,
+          "Nach Rez " + p.remaining,
+          "Reserve für Zentralen " + p.reserve,
+          !p.preservesCredits && "Geldreserve unterschritten",
+          !p.preservesClicks && "Klickreserve unterschritten",
+          p.pointsAfterDefense < 0 && "Agendapunkte fehlen",
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : row.outcome === "risk"
+        ? "Schutzprüfung nicht begonnen"
+        : "Schutz offen" +
+          (row.protectionUnknown ? " · " + label(row.protectionUnknown) : "");
+    const verdict = {
+      offered: "Als Sicherung zugelassen",
+      risk: {
+        stopped: "Vor dem Risikovergleich zurückgestellt",
+        open: "Bei offenem Risikovergleich zurückgestellt",
+        complete: "Nach Risikoprüfung zurückgestellt",
+      }[stages[i]!],
+      protection: "Nach Schutzprüfung zurückgestellt",
+    }[row.outcome];
+    lines.push(
+      "| " +
+        [
+          proposalNames(check.origins) + " · " + action(w, row.action),
+          [check.pair === null && stoppedWindow(check), label(row.reason)]
+            .filter(Boolean)
+            .join(" · "),
+          protection,
+          verdict,
+        ]
+          .map(cell)
+          .join(" | ") +
+        " |",
+    );
+  }
+}
+
 function showAgendaWindows(w: W, lines: string[]) {
   const pairs = w.observation.windowPairs;
   const summary = w.agendaExposure;
@@ -877,6 +1039,17 @@ function showAgendaWindows(w: W, lines: string[]) {
     const note = r.obstacle?.kind === "protection" ? r.obstacle : null;
     const detail = [
       label(r.reason),
+      ...(r.reason === "wait_window:pending_resolution" &&
+      w.observation.hand?.requiredDiscards &&
+      w.observation.legal.some((a) => a.type === "end_turn")
+        ? [
+            "Bei sofortigem Zugende muss die Corp " +
+              w.observation.hand.requiredDiscards +
+              (w.observation.hand.requiredDiscards === 1
+                ? " Karte abwerfen. Die Wahl ist offen."
+                : " Karten abwerfen. Die Wahl ist offen."),
+          ]
+        : []),
       ...(r.obstacle?.kind === "joint_budget"
         ? [explainBudget(r.obstacle)]
         : []),
@@ -924,19 +1097,31 @@ function showAgendaWindows(w: W, lines: string[]) {
       ...(summary.open ? ["Angaben unvollständig"] : []),
     ].join(" · "),
     "",
-    "| Legaler Einbau | Reserve | Warten | Nach Einbau |",
+    "| Vorschlag und legaler Einbau | Wertungsreserve | Warten | Nach Einbau |",
     "| --- | ---: | --- | --- |",
-    ...pairs.map(
-      (p) =>
+    ...w.observation.windowChecks.flatMap((check) => {
+      if (check.pair === null) return [];
+      const p = pairs[check.pair]!;
+      const command = [
+        proposalNames(check.origins),
+        windowPurpose[check.purpose],
+        action(w, p.action),
+        check.site !== check.projectedSite &&
+          "Ziel in der Vorschau " + check.projectedSite,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return [
         "| " +
-        [
-          cell(action(w, p.action)),
-          p.reserve,
-          describe(p.wait),
-          describe(p.install),
-        ].join(" | ") +
-        " |",
-    ),
+          [
+            cell(command),
+            p.reserve,
+            describe(p.wait),
+            describe(p.install),
+          ].join(" | ") +
+          " |",
+      ];
+    }),
   );
   if (reasons.size) {
     lines.push(
@@ -1509,10 +1694,7 @@ function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
   }
 }
 
-function scoreRoute(w: W, p: W["proposals"][number]) {
-  if (p.scoreOrigin === undefined) return null;
-  const q = w.score[p.scoreOrigin]!;
-  if (q.phase !== "install_agenda") return null;
+function scoreCost(q: W["score"][number]) {
   const same = q.sameTurn;
   const cost = same
     ? "Abschlussweg mit " +
@@ -1533,18 +1715,147 @@ function scoreRoute(w: W, p: W["proposals"][number]) {
         ? "Abschluss im laufenden Zug"
         : "Einbau";
   return [
-    "Vorschlag " + p.scoreOrigin,
     cost,
     q.fundingGap !== null &&
       q.fundingGap > 0 &&
       "Finanzierungslücke " +
         q.fundingGap +
         (q.fundingGap === 1 ? " Credit" : " Credits"),
-    q.feasible ? "zunächst machbar" : "Voraussetzungen offen",
-    q.disposition && q.disposition !== p.reason && label(q.disposition),
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+function proposalNames(origins: readonly number[]) {
+  return origins.map((i) => "Vorschlag " + i).join(" + ");
+}
+
+function installOrigin(w: W, origin: number | undefined) {
+  return origin !== undefined && w.score[origin]!.phase === "install_agenda";
+}
+
+function showScoreRoutes(w: W, lines: string[]) {
+  if (w.agendaGaps.length) {
+    lines.push("", "**Agenden ohne direkten Wertungsvorschlag**", "");
+    for (const gap of w.agendaGaps) {
+      const offer = gap.action
+        ? action(w, gap.action)
+        : (gap.card ?? "Agenda") + " #" + gap.source;
+      const reason =
+        gap.reason === "no_click"
+          ? "Gewöhnlicher Einbau jetzt unmöglich. Kein Klick übrig und kein legaler Einbaubefehl für diese Karte."
+          : gap.reason === "no_offer"
+            ? "Kein Einbaubefehl angeboten. Ursache offen."
+            : "Legal. Kein direkter Vorschlag der Wertungsplanung erfasst.";
+      lines.push("- " + cell(offer) + " · " + reason);
+    }
+  }
+  const installs = w.proposals.filter((p) => installOrigin(w, p.scoreOrigin));
+  if (!installs.length) return;
+  lines.push(
+    "",
+    "**Wege zur Wertung**",
+    "",
+    "| Vorschlag und Einbau | Erste Prüfung | Weiterer Verlauf |",
+    "| --- | --- | --- |",
+  );
+  for (const p of installs) {
+    const i = p.scoreOrigin!;
+    const q = w.score[i]!;
+    const { via, cut, reconciled } = q.selection;
+    const { heads, prior, first, check } = firstScoreReview(w, p);
+    const initial = [
+      scoreCost(q),
+      first.feasible ? "zunächst machbar" : "zunächst nicht zugelassen",
+      first.disposition && label(first.disposition),
+      !check
+        ? "Kein direkter Risikovergleich begonnen"
+        : check.pair === null
+          ? windowPurpose[check.purpose] + " · " + stoppedWindow(check)
+          : null,
+      ...w.observation.ownerDecisions
+        .filter(
+          (e) =>
+            e.scoreOrigin === i &&
+            e.action === p.binding.actionId &&
+            e.reason !== first.disposition,
+        )
+        .map((e) => label(e.reason)),
+    ];
+    const next: string[] = [];
+    if (reconciled === null)
+      next.push(
+        cut === "same_project"
+          ? "Anderer Ort oder andere Agenda im selben Projekt"
+          : label(p.reason),
+      );
+    else if (!via.includes(i))
+      next.push("Projekt weiter über " + proposalNames(via));
+    else {
+      const current = w.scoreRoutes[reconciled]!;
+      if (via.length > 1)
+        next.push("Gemeinsam mit " + proposalNames(via.filter((v) => v !== i)));
+      if (current.disposition && first.disposition !== current.disposition)
+        next.push(label(current.disposition));
+      if (p.outcome !== "retained")
+        next.push(
+          p.reason === "step_replaced" ? label(p.reason) : label(p.outcome),
+        );
+      for (const h of heads) {
+        if (h.option === null) continue;
+        const kind = h.score!.additional
+          ? "Zusatzangebot"
+          : h.score!.support
+            ? "Vorbereitung durch " + label(h.executor)
+            : "Einbau";
+        next.push(
+          kind +
+            " als Weg #" +
+            h.option +
+            (h.score!.additional && !w.decision?.evaluated
+              ? " ohne abschließende Bewertung"
+              : ""),
+        );
+      }
+      if (!next.length)
+        next.push(current.feasible ? "Nach Abgleich machbar" : "Offen");
+    }
+    const command = "Vorschlag " + i + " · " + action(w, p.binding.actionId);
+    lines.push(
+      "| " +
+        [command, initial.filter(Boolean).join(" · "), next.join(" · ")]
+          .map(cell)
+          .join(" | ") +
+        " |",
+    );
+  }
+}
+
+function scoreReceipt(w: W) {
+  const head = w.candidates.find((h) => h.score?.executed);
+  if (!head?.score) return "";
+  const { origins, support, additional } = head.score;
+  const purpose = support
+    ? "Vorbereitung durch " + label(head.executor)
+    : additional
+      ? "Zusatzangebot"
+      : "Wertungsweg";
+  const route =
+    head.score.route === null ? null : w.scoreRoutes[head.score.route]!;
+  const target = [
+    route?.agenda && "Agenda #" + route.agenda,
+    route?.fort && "Ziel " + label(route.fort),
+    "Plan `" + head.root + "`",
+  ].filter(Boolean);
+  return (
+    " · " +
+    purpose +
+    (origins.length
+      ? " für " + proposalNames(origins)
+      : " ohne ursprünglichen Vorschlag") +
+    " · " +
+    cell(target.join(" · "))
+  );
 }
 
 function showProtectionDraws(w: W, lines: string[]) {
@@ -1790,6 +2101,115 @@ function showCosts(step: Audit["windows"][number], lines: string[]) {
   );
 }
 
+type Priority = W["priorities"][number];
+const categories = {
+  win: "Sieg",
+  loss: "Drohende Niederlage",
+  deadline: "Auslaufende Frist",
+  urgency: "Sonstige Dringlichkeit",
+  unproven: "Beleg fehlt",
+} satisfies Record<Priority["cause"]["category"], string>;
+
+const triggers = {
+  win: "Mit der Wertung in diesem Zug reichen die Punkte zum Sieg",
+  prevent_steal: "Diebstahl würde dem Runner den Sieg bringen",
+  terminal_protection:
+    "Schutz gegen den entscheidenden Diebstahl installieren oder finanzieren",
+  last_draw_survival: "Letztes Ziehfenster für den Weg zum Sieg",
+  closeout: "Wertung in diesem Zug möglich",
+  safer_access: "Geringeres Zugriffsrisiko nach dem Einbau",
+  matchpoint: "Genug Punkte für einen späteren Sieg erreichbar",
+  last_draw_window: "Noch eine Pflichtziehung möglich",
+  current_turn_only: "Keine weitere Pflichtziehung möglich",
+  forced_discard: "Erzwungenen Agendaabwurf vermeiden",
+  exposed_agenda: "Eingebaute Agenda unzureichend geschützt",
+  agenda_flood: "Hoher Agendabestand bei knappem F&E-Stapel",
+  hq_exposure: "Agendarisiko nach Angriffen auf HQ",
+  hq_capacity: "Agenden füllen die Hand",
+  virus_draw: "Viren würden die nächste Pflichtziehung unmöglich machen",
+  virus_pressure: "Kritische Belastung durch Viren",
+  restore_draw: "Fehlende Karten für die Pflichtziehung zurücklegen",
+  draw_buffer: "Ziehvorrat über die nächste Pflichtziehung hinaus aufbauen",
+  empty_rd: "Leeres F&E vor der nächsten Pflichtziehung auffüllen",
+  trigger_ambush: "Falle auslösen oder ihre Aktivierung unterstützen",
+  flatline: "Sieg durch Schaden nach der aktuellen Projektion möglich",
+  second_central: "Der Schutz der zweiten Zentrale kann nicht länger warten",
+  block_steal: "Entscheidenden Diebstahl verhindern",
+  terminal_central: "Entscheidender Zugriff auf eine Zentrale droht",
+  archive_horizon: "Ziehvorrat über das Archiv sichern",
+  install_support: "Schutz sofort vorbereiten",
+  scoreline_tax: "Zugriff auf die Zentrale verteuern",
+  material: "Erhöhtes Risiko an der Zentrale",
+  acute: "Akutes Risiko an der Zentrale",
+  urgent_defense: "Dringende Verteidigungsaktion",
+  end_turn_payment: "Pflichtzahlung am Zugende",
+  resolve_reserve_withdrawal: "Entnahme festlegen",
+  resolve_automatic_run_income: "Run-Einkommen abwickeln",
+  resolve_normal_advance_reward: "Ertrag der Entwicklung abwickeln",
+  resolve_start_rez_choice: "Aktivierung zum Zugbeginn festlegen",
+  immediate_on_rez: "Sofortiger Ertrag durch Aktivierung",
+  missing_evidence: "Kein eindeutiger Fachgrund für dieses Angebot",
+} satisfies Record<Priority["cause"]["reason"], string>;
+
+function prioritySummary(windows: W[]) {
+  const offers = windows.flatMap((w) => w.priorities);
+  if (!offers.length) return [];
+  return [
+    "**Vorrang P1 bis P3**",
+    "",
+    "Angebote nach Hauptgrund, ohne Dubletten. In Klammern steht die Zahl der direkt ausgeführten Angebote.",
+    "",
+    ...Object.entries(categories).map(([category, name]) => {
+      const rows = offers.filter((o) => o.cause.category === category);
+      return (
+        "- " +
+        name +
+        " · " +
+        rows.length +
+        " (" +
+        rows.filter((o) => o.executed).length +
+        ")"
+      );
+    }),
+    "",
+  ];
+}
+
+function showPriorities(w: W, lines: string[]) {
+  if (!w.priorities.length) return;
+  lines.push("**Grund des Vorrangs**", "");
+  for (const p of w.priorities) {
+    const c = p.cause;
+    lines.push(
+      "- " +
+        [
+          p.priority,
+          categories[c.category],
+          triggers[c.reason],
+          "due" in c && c.due + " fällig, " + c.free + " frei",
+          "credits" in c &&
+            c.credits + " Credits und " + c.clicks + " Klick(s) nötig",
+          "install" in c && c.install && "Einbau " + action(w, c.install),
+          "currentDeckCount" in c &&
+            c.currentDeckCount +
+              " in F&E, " +
+              c.requiredDrawCount +
+              " zu ziehen",
+          "fort" in c && c.fort && label(c.fort),
+          "agenda" in c && c.agenda && "Agenda #" + c.agenda,
+          label(p.beneficiary ?? "unbekannt") +
+            (p.executor !== p.beneficiary ? " über " + label(p.executor) : ""),
+          action(w, p.action),
+          p.need && "Bedarf " + p.need,
+          p.executed ? "direkt ausgeführt" : "angeboten",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+    );
+  }
+  lines.push("");
+}
+
 function details(
   w: W,
   hand?: HandReview,
@@ -1815,10 +2235,17 @@ function details(
     "",
   ];
   showPlanner(w, lines);
+  showPriorities(w, lines);
   if (d) explainChoice(w, d, lines, linear);
   showProtectionDraws(w, lines);
   if (hand?.index === w.index) showHand(w, hand, lines);
   if (development?.index === w.index) showDevelopment(w, development, lines);
+  showRemote(w, lines, label, cell, (id) => action(w, id));
+  showIceRoutes(w, lines, label, cell, (id) => action(w, id));
+  showInvestments(w, lines, label, cell);
+  showIncome(w, lines, label, cell, (id) => action(w, id));
+  showScoreRoutes(w, lines);
+  showSafekeeping(w, lines);
   showAgendaWindows(w, lines);
   showAgendaSites(w, lines);
   if (d) explainInstallations(w, d, lines);
@@ -1911,7 +2338,21 @@ function details(
     );
   const cuts: string[] = [];
   for (const p of w.proposals)
-    if (p.outcome !== "retained") {
+    if (
+      p.outcome !== "retained" &&
+      !(p.stage === "remote_site" && w.defense?.sites.gate === "open") &&
+      !installOrigin(w, p.scoreOrigin) &&
+      !(
+        p.stage === "central_scan" &&
+        w.defense?.routes.some(
+          (r) =>
+            r.command.action === p.binding.actionId &&
+            r.initial &&
+            "reason" in r.initial &&
+            r.initial.reason === p.reason,
+        )
+      )
+    ) {
       const b = p.binding;
       cuts.push(
         [
@@ -1920,19 +2361,18 @@ function details(
           b.agenda,
           b.fort && label(b.fort),
           action(w, b.actionId),
-          scoreRoute(w, p),
           p.consolidation &&
             p.consolidation !== p.reason &&
             label(p.consolidation),
           label(p.reason),
-          p.quoteFailure && label(p.quoteFailure.reason),
+          p.quoteFailure && iceQuoteReason(p.quoteFailure, label),
         ]
           .filter(Boolean)
           .join(" · "),
       );
     }
   for (const e of w.observation.ownerDecisions)
-    if (!e.retained && !e.assessment)
+    if (!e.retained && !e.assessment && !installOrigin(w, e.scoreOrigin))
       cuts.push(
         [
           label(e.module),
@@ -1980,23 +2420,13 @@ function details(
       "",
       "**Zurückgestellte, verworfene oder ungeklärte Wege**",
       "",
-      ...(w.proposals.some(
-        (p) =>
-          p.scoreOrigin !== undefined &&
-          p.outcome !== "retained" &&
-          w.score[p.scoreOrigin]?.phase === "install_agenda",
-      )
-        ? [
-            "Die Vorschlagsnummer verweist auf die erste Prüfung im Wertungsmodul. Ein Einbau kann mehrere Fortsetzungen haben. Entwicklungsklicks zählen nur einfache Entwicklungen. Der Preis für einen ganzen Abschlussweg umfasst auch die übrigen Schritte. Dahinter steht das Ergebnis des weiteren Abgleichs.",
-            "",
-          ]
-        : []),
       ...cuts.map((s) => "- " + cell(s)),
     );
   lines.push(
     "",
     "**Ausgeführt** · " +
       cell(action(w, w.execution.action)) +
+      scoreReceipt(w) +
       " · Zustand danach `" +
       w.execution.hash +
       "`.",
@@ -2253,6 +2683,7 @@ export function renderCorpDecisions(d: {
           "",
         ]
       : []),
+    ...prioritySummary(d.windows),
     ...(exposures.length
       ? [
           "**Agenda in HQ lassen oder einbauen**",

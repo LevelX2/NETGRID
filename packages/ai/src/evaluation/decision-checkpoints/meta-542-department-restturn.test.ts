@@ -363,7 +363,7 @@ describe("SP-611 native Department rest-turn comparison", () => {
       centralAllocation: undefined,
       remoteProjects: [],
       scoreProjects: [],
-      available: { credits: 8, clicks: 1 },
+      available: { credits: 8, clicks: 1, corpCreditGainDebt: 0 },
     });
     expect(window.actionIds).toEqual([]);
     expect(window.unknown.length).toBeGreaterThan(0);

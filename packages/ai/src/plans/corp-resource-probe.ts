@@ -9,9 +9,15 @@ import type { CorpAllocationOffers } from "../corp/defense/corp-allocation-offer
 import type { PlanInstance } from "./plan-kernel-types";
 import type { PlanActionDisposition } from "./plan-early-end-turn";
 import type { CorpGlobalDefenseInstallRouteAssessment } from "../corp/defense/corp-defense-domain-signals";
+import type {
+  CampaignCheck,
+  IncomeRefusal,
+} from "../corp/economy/campaign-review";
 import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import type { CorpFundedIceInstallRouteProjection } from "../runtime/corp-funded-score-protection";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
+import type { CorpScorePressure } from "../corp/score/score-agenda-window-comparison";
+import { corpGenericDefensePriorityClass } from "./corp-defense-funding-contract";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 
 // The observer copies results of the real scans. It never requests another
@@ -43,11 +49,14 @@ function protectionBudget(p: CorpFundedIceInstallRouteProjection) {
   };
 }
 
-function centralResult(a: CorpGlobalDefenseInstallRouteAssessment) {
+function installationResult(a: CorpGlobalDefenseInstallRouteAssessment) {
   if (a.knowledge === "unknown" || a.disposition === "effect_missing")
     return {
       status: a.knowledge === "unknown" ? ("unknown" as const) : a.disposition,
       reason: a.evidenceCode,
+      ...(a.knowledge === "unknown" && a.quoteFailure
+        ? { quoteFailure: a.quoteFailure }
+        : {}),
     };
   return {
     status: a.disposition,
@@ -117,6 +126,31 @@ function serviceClaims(signals: readonly CorpDefenseSignal[]) {
     fort: s.serverId,
     kind: s.kind,
     phase: s.phase,
+    ...(s.kind === "generic"
+      ? {
+          urgency: {
+            priority: corpGenericDefensePriorityClass([s]),
+            pressure: s.centralPressure ?? null,
+            terminal: !!s.blocksCurrentTerminalSteal,
+            urgent: s.urgent,
+            horizon: s.handArchiveDrawHorizon
+              ? { ...s.handArchiveDrawHorizon }
+              : null,
+            ...(s.iceInstallCostSupportActionId
+              ? {
+                  preparation: {
+                    install: s.iceInstallCostSupportActionId,
+                    ice: s.followupIceInstanceId,
+                  },
+                }
+              : {}),
+            support: !!s.immediateInstallSupport && s.parentKind !== "remote",
+            tax:
+              s.installRoute?.progressKind ===
+              "scoreline_central_tax_allocation",
+          },
+        }
+      : {}),
     project: s.parentProjectId ?? null,
     need: s.parentNeedId ?? null,
     actions: s.kind === "generic" ? [...(s.actionIds ?? [])] : [s.actionId],
@@ -130,15 +164,25 @@ function serviceClaims(signals: readonly CorpDefenseSignal[]) {
 export type CorpResourceTrace = {
   services: ReturnType<typeof serviceClaims>;
   steps: ReturnType<typeof observeOfferSteps>;
+  campaigns: CampaignCheck[];
+  refusals: IncomeRefusal[];
+  payment: {
+    version: number;
+    free: number;
+    restricted: number;
+    due: number;
+  } | null;
   income: ReturnType<typeof observeIncome>;
   admittedIncome: ReturnType<typeof observeIncome>;
-  initialCenters: CorpResourceTrace["central"];
+  initialCenters: CorpResourceTrace["installations"];
   scoreDefense: ReturnType<typeof observeDefenseScoreCosts>;
   allocation: CorpAllocationOffers;
-  central: Array<{
+  installations: Array<{
     actionId: string;
     fort: string;
-    assessment: ReturnType<typeof centralResult>;
+    source: string;
+    version: number;
+    assessment: ReturnType<typeof installationResult>;
   }>;
   scans: Array<{
     project: string;
@@ -165,11 +209,14 @@ export function observeCorpResources(
 ) {
   const steps = observeOfferSteps(input, candidates);
   let examined = 0;
-  const initialCenters: CorpResourceTrace["central"] = [];
+  const initialCenters: CorpResourceTrace["installations"] = [];
   const scoreDefense: CorpResourceTrace["scoreDefense"] = [];
+  const campaigns: CampaignCheck[] = [];
+  const refusals: IncomeRefusal[] = [];
+  let payment: CorpResourceTrace["payment"] = null;
   let income: ReturnType<typeof observeIncome> | undefined;
   let fundingSources: FundingSources | undefined;
-  const central: CorpResourceTrace["central"] = [],
+  const installations: CorpResourceTrace["installations"] = [],
     scans: CorpResourceTrace["scans"] = [];
   let allocation: CorpAllocationOffers | undefined;
   let offers: Funding | undefined,
@@ -194,6 +241,9 @@ export function observeCorpResources(
     return a;
   }
   return {
+    pressure: new Map<string, CorpScorePressure>(),
+    campaigns,
+    refusals,
     initialCenter(
       actionId: string,
       fort: string,
@@ -207,7 +257,9 @@ export function observeCorpResources(
       initialCenters.push({
         actionId,
         fort,
-        assessment: centralResult(assessment),
+        source: install.source,
+        version: install.expiresAtStateVersion,
+        assessment: installationResult(assessment),
       });
     },
     beforeSelection(offers: CorpAllocationOffers) {
@@ -219,14 +271,19 @@ export function observeCorpResources(
         throw Error("corp_allocation:observation_order");
       allocation = offers;
     },
-    central(
+    installation(
       actionId: string,
       fort: string,
       assessment: CorpGlobalDefenseInstallRouteAssessment,
     ) {
-      if (fort !== "hq" && fort !== "rd") return;
-      verify(actionId, fort);
-      central.push({ actionId, fort, assessment: centralResult(assessment) });
+      const action = verify(actionId, fort);
+      installations.push({
+        actionId,
+        fort,
+        source: action.source,
+        version: action.expiresAtStateVersion,
+        assessment: installationResult(assessment),
+      });
     },
     route(project: Project, p: CorpFundedIceInstallRouteProjection) {
       verify(p.actionId, project.serverId);
@@ -279,7 +336,9 @@ export function observeCorpResources(
       before: readonly CorpEconomyNeedSignal[],
       after: readonly CorpEconomyNeedSignal[],
       sources: FundingSources,
+      balance: CorpResourceTrace["payment"],
     ) {
+      payment = balance;
       offers = fundingClaims(before);
       fundingSources = sources;
       income = observeIncome(before, sources);
@@ -303,11 +362,14 @@ export function observeCorpResources(
         steps,
         initialCenters,
         scoreDefense,
+        campaigns,
+        refusals,
+        payment,
         income,
         admittedIncome: observeIncome(economy, fundingSources),
         services: serviceClaims(defense),
         allocation,
-        central,
+        installations,
         scans,
         selected,
         offers,

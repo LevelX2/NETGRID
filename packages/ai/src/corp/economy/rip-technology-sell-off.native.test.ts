@@ -1,3 +1,6 @@
+import type { CorpStrategyProbe } from "../../plans/corp-strategy-probe";
+import { corpContext } from "../../runtime/plan-first/corp";
+import { candidates as visibleCandidates } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import { getLegalActions, replayEvents, hashState } from "@netgrid/engine";
 import { expect, it } from "vitest";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -23,6 +26,21 @@ it.each([
         cards: sellOffDeck,
       },
     });
+    const strategy: CorpStrategyProbe = {};
+    corpContext(input, visibleCandidates(input), undefined, undefined, strategy);
+    const refusals = strategy.resources!.refusals;
+    const binding = (n: number) => ({
+      action: input.legalActions.find(a => a.source === f.sellOff &&
+        a.payload?.operationRdTrashAmount === n)!.actionId,
+      version: f.state.stateVersion, source: f.sellOff, kind: "play_operation",
+    });
+    expect(refusals).toContainEqual({ ...binding(1), reason: "low_yield" });
+    if (size === 15)
+      for (const n of [2, 3, 4])
+        expect(refusals).toContainEqual({ ...binding(n), reason: "grouped" });
+    if (size === 5)
+      expect(refusals).toContainEqual({ ...binding(5), reason: "draw_horizon" });
+    expect(refusals.some(x => x.action === binding(best).action)).toBe(false);
     const decision = chooseAiAction(input);
     expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     const chosen = getLegalActions(f.state, "corp").find(

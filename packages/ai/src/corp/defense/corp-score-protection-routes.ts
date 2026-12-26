@@ -26,12 +26,13 @@ import {
 } from "../score/score-protection-needs";
 import { type CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import {
-  corpIceInstallDefenseProfile,
-  corpIceInstallHasCurrentCompleteRezQuote,
-  corpIceInstallPositionEffect,
   corpSpendConsumesKnownCentralRezReserve,
   knownInstallRouteHasUsefulEffectBlockedByFunding,
 } from "./corp-defense-domain-signals";
+import {
+  corpIceInstallHasCurrentCompleteRezQuote,
+  readCorpIceInstallFacts,
+} from "./ice-install-facts";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -404,12 +405,12 @@ export function corpScoreProtectionStagingInstallSignal(
     )
       return undefined;
   } else {
-    const sourceDefense = corpIceInstallDefenseProfile(
+    const sourceDefense = readCorpIceInstallFacts(
       input,
       action,
       source,
       serverId,
-    );
+    ).profile;
     if (!sourceDefense) return undefined;
     const reinforcesExistingIceRole =
       corpHandDuplicateCount(input, candidate.sourceDefinitionId) > 1 ||
@@ -445,19 +446,13 @@ export function corpScoreProtectionStagingInstallSignal(
     action.payload.serverId !== serverId ||
     action.targetRequirements.length > 0 ||
     (action.choiceRequirements?.length ?? 0) > 0 ||
-    !corpIceInstallHasCurrentCompleteRezQuote(
-      input,
-      action,
-      candidate.sourceCardInstanceId,
-      serverId,
-    )
-  ) {
-    return undefined;
-  }
-  if (
-    !concealedRig &&
-    corpIceInstallPositionEffect(input, action, source, serverId) !==
-      "not_excluded_by_position"
+    (concealedRig &&
+      !corpIceInstallHasCurrentCompleteRezQuote(
+        input,
+        action,
+        candidate.sourceCardInstanceId,
+        serverId,
+      ))
   ) {
     return undefined;
   }

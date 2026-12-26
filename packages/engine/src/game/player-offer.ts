@@ -220,6 +220,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         runnerStrengthBoostQuote: _runnerStrengthBoostQuote,
         runnerProgramSwapQuote: _runnerProgramSwapQuote,
         runnerSparePartMemoryQuote: _runnerSparePartMemoryQuote,
+        corpTurnCompletionQuote: _corpTurnCompletionQuote,
         corpScoreRecoveryQuote: _corpScoreRecoveryQuote,
         corpMaintenanceAccessQuote: _corpMaintenanceAccessQuote,
         corpMaintenancePreparationQuote: _corpMaintenancePreparationQuote,
