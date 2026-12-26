@@ -516,6 +516,58 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     assertReplay(state, apply(structuredClone(state), action));
   });
 
+  it.each([0, 1])("binds two existing counters to the same eight-credit rez with debt %i", (debt) => {
+    const state = preparedOriginalTerminalReserve(1, 1, 98);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = 2;
+    if (debt)
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const basic = input.legalActions.find((a) => a.type === "gain_credit")!;
+    let next = apply(structuredClone(state), basic);
+    next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "end_turn")!);
+    next = apply(next, getLegalActions(next, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    )!);
+    const ice = next.run!.approachedIceId!;
+    for (let i = 0; i < 2; i++)
+      next = apply(next, getLegalActions(next, "corp").find(
+        (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+      )!);
+    expect(next.corp.credits).toBe(8 - debt);
+    const rez = getLegalActions(next, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === ice,
+    );
+    expect(!!rez).toBe(!debt);
+    if (rez) next = apply(next, rez);
+    assertReplay(state, next);
+
+    const context = corpContext(input, buildActionSemanticCandidates(input), undefined, undefined);
+    const needId = `defense-reserve:rd:${ice}`;
+    const signal = domain(context).economyNeeds.find((need) => need.needId === needId);
+    expect(signal).toMatchObject({
+      kind: "parent_funding",
+      parentPlanModuleId: "corp.defend_servers",
+      incrementalDefenseReserve: { serverId: "rd", iceInstanceId: ice, targetCredits: 2 },
+      fundingRouteAssessment: {
+        status: debt ? "uncovered" : "covered_guaranteed",
+        fundingProgress: { targetCredits: 2, projectedCredits: 2 - debt },
+      },
+    });
+    const funding = economyModule().discover(context).find((p) => p.dedupeKey === needId);
+    expect(funding?.initialViability).toBe(debt ? "blocked" : "ready");
+    const { action, executor } = expectCurrentPlanBinding(input, chooseCorpAction(input),
+      debt ? { root: expect.any(String) } : { root: "corp.defend_servers", executor: "corp.economy" },
+    );
+    const id = planInstanceIdForProposal({ moduleId: "corp.economy", dedupeKey: needId });
+    expect(executor.instanceId === id).toBe(!debt);
+    if (!debt) expect(action.actionId).toBe(basic.actionId);
+    assertReplay(state, apply(structuredClone(state), action));
+  });
+
   it("requires a finite useful capacity delta, exact source, and enough remaining clicks", () => {
     const state = preparedOriginalTerminalReserve(3, 2);
     const input = decisionInput(state, ORIGINAL_DECK);
@@ -1423,10 +1475,11 @@ function preparedOriginalCorp(): GameState {
 function preparedOriginalTerminalReserve(
   credits: number,
   clicks: number,
+  rdIce = 91,
 ): GameState {
   const state = preparedOriginalCorp();
   RealEngineFixtureBuilder.forState(state)
-    .withCorpIceOnServer("rd", 91)
+    .withCorpIceOnServer("rd", rdIce)
     .withCorpCardInHq(493)
     .withCorpCredits(credits);
   state.cardInstances[contractId(state)]!.advancementCounters = 0;

@@ -230,7 +230,7 @@ export function genericDefenseFundingRequirementIsCurrent(
               bank.generalCreditsAvailable ===
                 context.input.playerView.own.credits,
           )
-          .map((bank) => bank.creditsPerCounter),
+          .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
       )
   );
 }
