@@ -10,12 +10,16 @@ import {
 } from "../../runtime/corp-funded-score-protection";
 import {
   type ExactProbability,
+  compareExactProbabilities,
   UNQUOTED_IN_RUN_INSTALL,
   visibleRunnerInRunStackInstallPotential,
 } from "../../runtime/corp-score-protection-assessment";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
-import { corpServerAgendaExposure } from "./corp-server-protection-reserve";
-import { readCorpCentralAgendaPointTotal } from "./corp-central-defense-facts-adapter";
+import {
+  type AccessAttack,
+  agendaAccessEntries,
+  boundAgendaAccess,
+} from "./agenda-access-budget";
 import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
 
 export type CorpAgendaWindowRisk =
@@ -75,15 +79,6 @@ export type AgendaRezLedger = WeakMap<
   CorpAgendaWindowRisk,
   ReadonlyMap<string, number>
 >;
-
-type AccessAttack = {
-  serverId: string;
-  cost: number;
-  maximumPoints: number;
-  pointExposure: number;
-  inventoryTotal: number;
-  repeatable: boolean;
-};
 
 /** Defense-owned finite access bound. Distinct runs share one cash and click
  * budget. Central inventory and installed agendas cap repeat-access payoff.
@@ -205,34 +200,20 @@ function assessBudget(
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
     return unknown("not_a_native_runner_window");
-  const creditClicks = Math.max(
-    0,
-    (saving ? saving.clicks : view.opponent.clicks) - 1,
-  );
+  const runnerClicks = saving ? saving.clicks : view.opponent.clicks;
   if (
     input.side !== "corp" ||
-    !Number.isSafeInteger(creditClicks) ||
-    creditClicks! < 0 ||
+    !Number.isSafeInteger(runnerClicks) ||
+    runnerClicks < 0 ||
     !Number.isSafeInteger(reservedScoreCredits) ||
     reservedScoreCredits < 0 ||
     reservedScoreCredits > view.own.credits ||
     !view.opponent.rig
   )
     return unknown("invalid_window_budget");
-  const targets = [];
-  for (const server of view.servers) {
-    const exposure = corpServerAgendaExposure(input, server.id);
-    if (!exposure) return unknown(`missing_agenda_exposure:${server.id}`);
-    if (exposure.maximumPoints === 0 && server.id !== vacantSite) continue;
-    const inventoryTotal =
-      server.id === "hq" || server.id === "rd"
-        ? readCorpCentralAgendaPointTotal(input, server.id)
-        : exposure.maximumPoints;
-    if (inventoryTotal === undefined)
-      return unknown(`missing_inventory:${server.id}`);
-    targets.push({ server, exposure, inventoryTotal });
-  }
-  const runnerClicks = creditClicks! + 1;
+  const targets = agendaAccessEntries(input, vacantSite);
+  if (!targets.entries) return unknown(targets.reason);
+  const creditClicks = Math.max(0, runnerClicks - 1);
   const rig = view.opponent.rig;
   const publicPreparations = visibleRunnerHeapBreakerPreparations(
     input,
@@ -252,11 +233,43 @@ function assessBudget(
     string,
     Extract<CorpAgendaWindowRisk, { knowledge: "known" }>["servers"][number]
   >();
+  const open = [];
+  for (const entry of targets.entries) {
+    const blocked = entry.server.statuses?.filter(
+      (status) => status.kind === "run_prohibited",
+    );
+    if (!blocked?.length) {
+      open.push(entry);
+      continue;
+    }
+    // A turn ban on HQ prohibits starting there. It cannot close
+    // Archives as another physical way into the very same pile.
+    if (
+      saving ||
+      (runnerClicks > 1 &&
+        !blocked.some(
+          (status) => status.reason === "access_prohibition_until_turn_end",
+        ))
+    )
+      return unknown("run_entry_release_uncertain");
+    for (const { access, exposure } of entry.routes)
+      serverFacts.set(access, {
+        serverId: access,
+        accessProbability: { numerator: 0, denominator: 1 },
+        conditionalExpectedPoints: exposure.expectedPoints,
+        maximumPoints: exposure.maximumPoints,
+      });
+  }
+  const crossRunLimits = new Set<string>();
+  if (runnerClicks > 1)
+    crossRunLimits.add(
+      "cross_run_repair_and_encounter_click_losses_not_projected",
+    );
   let maximumAccessiblePoints = 0;
   let conditionalPointExposure = 0;
   for (
     let preparationClicks = 0;
-    preparationClicks < runnerClicks;
+    preparationClicks <= creditClicks;
     preparationClicks += 1
   ) {
     const cash = saving
@@ -269,8 +282,15 @@ function assessBudget(
       : view.opponent.credits +
         visibleRunnerNextTurnPreparationCreditGain(rig, preparationClicks);
     const runSlots = runnerClicks - preparationClicks;
+    const prepared =
+      preparationClicks === creditClicks
+        ? publicPreparations
+        : visibleRunnerHeapBreakerPreparations(input, preparationClicks, {
+            atRunnerTurnStart: true,
+          });
     const attacks: AccessAttack[] = [];
-    for (const { server, exposure, inventoryTotal } of targets) {
+    for (const { server, routes } of open) {
+      if (!routes.some((route) => route.clicks <= runSlots)) continue;
       const subsetEvidence = notes ? new Set<string>() : undefined;
       const protection: CorpBestFundedScoreProtectionInput = {
         serverIce: server.ice,
@@ -288,11 +308,7 @@ function assessBudget(
         runnerCredits: cash,
         runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
         runnerCreditPoolHorizon: saving ? "next_runner_turn" : "current",
-        runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(
-          input,
-          preparationClicks,
-          { atRunnerTurnStart: true },
-        ),
+        runnerPublicPreparedBreakers: prepared,
         targetServerId: server.id,
         observedAtStateVersion: view.stateVersion,
         availableCorpCredits: view.own.credits,
@@ -358,77 +374,58 @@ function assessBudget(
         );
       }
       const probability = quote.protection.runnerAccessSuccessProbability;
-      const previous = serverFacts.get(server.id);
-      if (
-        !previous ||
-        probability.numerator / probability.denominator >
-          previous.accessProbability.numerator /
-            previous.accessProbability.denominator
-      )
-        serverFacts.set(server.id, {
-          serverId: server.id,
-          accessProbability: probability,
-          conditionalExpectedPoints: exposure.expectedPoints,
-          maximumPoints: exposure.maximumPoints,
-        });
-      if (probability.numerator === 0 || exposure.maximumPoints === 0) continue;
-      const remaining = quote.protection.runnerCreditsRemainingOnBestAccessPath;
-      if (!Number.isSafeInteger(remaining) || remaining < 0)
-        return unknown("invalid_runner_path_balance");
-      attacks.push({
-        serverId: server.id,
-        cost:
-          relaxedCashCost || probability.numerator !== probability.denominator
-            ? 0
-            : Math.max(0, cash - remaining),
-        maximumPoints: exposure.maximumPoints,
-        pointExposure:
-          (exposure.expectedPoints * probability.numerator) /
-          probability.denominator,
-        inventoryTotal,
-        repeatable: server.id === "hq" || server.id === "rd",
-      });
-    }
-    let visited = 0;
-    const visit = (
-      index: number,
-      slots: number,
-      credits: number,
-      points: number,
-      conditional: number,
-    ) => {
-      visited += 1;
-      if (visited > 4096) return;
-      maximumAccessiblePoints = Math.max(maximumAccessiblePoints, points);
-      conditionalPointExposure = Math.max(
-        conditionalPointExposure,
-        conditional,
-      );
-      if (slots === 0 || index === attacks.length) return;
-      const attack = attacks[index]!;
-      visit(index + 1, slots, credits, points, conditional);
-      for (
-        let count = 1;
-        count <= (attack.repeatable ? slots : Math.min(1, slots));
-        count += 1
-      ) {
-        if (attack.cost * count > credits) break;
-        const gain = Math.min(
-          attack.maximumPoints * count,
-          attack.inventoryTotal,
-        );
-        visit(
-          index + 1,
-          slots - count,
-          credits - attack.cost * count,
-          points + gain,
-          conditional + Math.min(gain, attack.pointExposure * count),
-        );
+      if (runSlots > 1 && probability.numerator > 0) {
+        if (quote.protection.spentBreakerIds?.length)
+          crossRunLimits.add("cross_run_breaker_availability_uncertain");
+        if (probability.numerator !== probability.denominator)
+          crossRunLimits.add("cross_run_random_break_cash_cost_relaxed");
       }
-    };
-    visit(0, runSlots, cash, 0, 0);
-    if (visited > 4096)
-      return unknown("access_combination_search_bound_exceeded");
+      for (const route of routes) {
+        if (route.clicks > runSlots) continue;
+        const { access, exposure } = route;
+        const previous = serverFacts.get(access);
+        const order =
+          previous &&
+          compareExactProbabilities(probability, previous.accessProbability);
+        // Report one coherent single attack per reached pile. A better
+        // access probability cannot borrow a different route's depth.
+        if (
+          !previous ||
+          order === 1 ||
+          (order === 0 &&
+            exposure.expectedPoints > previous.conditionalExpectedPoints)
+        )
+          serverFacts.set(access, {
+            serverId: access,
+            accessProbability: probability,
+            conditionalExpectedPoints: exposure.expectedPoints,
+            maximumPoints: exposure.maximumPoints,
+          });
+        if (probability.numerator === 0 || exposure.maximumPoints === 0)
+          continue;
+        const remaining =
+          quote.protection.runnerCreditsRemainingOnBestAccessPath;
+        if (!Number.isSafeInteger(remaining) || remaining < 0)
+          return unknown("invalid_runner_path_balance");
+        attacks.push({
+          route,
+          cost:
+            relaxedCashCost || probability.numerator !== probability.denominator
+              ? 0
+              : Math.max(0, cash - remaining),
+          pointExposure:
+            (exposure.expectedPoints * probability.numerator) /
+            probability.denominator,
+        });
+      }
+    }
+    const bound = boundAgendaAccess(attacks, runSlots, cash);
+    if (!bound) return unknown("access_combination_search_bound_exceeded");
+    maximumAccessiblePoints = Math.max(maximumAccessiblePoints, bound.maximum);
+    conditionalPointExposure = Math.max(
+      conditionalPointExposure,
+      bound.exposure,
+    );
   }
   const jointRezCredits = [...rezCosts.values()].reduce(
     (sum, cost) => sum + cost,
@@ -475,6 +472,7 @@ function assessBudget(
       "access_exposure_bound_not_steal_or_score_probability",
       "unseen_hand_and_future_draws_not_simulated",
       "central_repeat_access_uses_inventory_bound",
+      ...crossRunLimits,
       ...(relaxedCashCost
         ? ["cross_run_pools_and_preparation_cash_cost_relaxed"]
         : []),

@@ -97,14 +97,17 @@ export function corpPublicFixedOffServerRunProfiles(
 
 /** Visible installed abilities that can start a normal central breach with a
  * deeper base access. Commitments and encounter modifiers belong elsewhere. */
-export function corpPublicDirectCentralMultiaccess(
+export function corpPublicDirectCentralRunProfiles(
   definitionId: number | undefined,
   serverId: "hq" | "rd",
-  availableClicks: number,
-): number {
+) {
   const card = planningCard(definitionId);
-  let maximum = 1;
-  if (card?.side !== "runner") return maximum;
+  const runs: {
+    clicks: number;
+    accessCount: number;
+    entersMaintenance: boolean;
+  }[] = [];
+  if (card?.side !== "runner") return runs;
   for (const ability of card.engine.abilities ?? []) {
     if (
       ability.kind !== "activated" ||
@@ -125,7 +128,7 @@ export function corpPublicDirectCentralMultiaccess(
       (sum, cost) => sum + (cost.kind === "action" ? cost.amount : 0),
       0,
     );
-    if (clicks > availableClicks) continue;
+    if (!Number.isSafeInteger(clicks)) continue;
     const effect = ability.effects[0];
     if (
       effect?.kind !== "make_run" ||
@@ -146,9 +149,15 @@ export function corpPublicDirectCentralMultiaccess(
         : !effect.target.allowedServers?.includes(serverId))
     )
       continue;
-    maximum = Math.max(maximum, effect.accessCount);
+    runs.push({
+      clicks,
+      accessCount: effect.accessCount,
+      entersMaintenance: ability.costs.some(
+        (cost) => cost.kind === "enter_maintenance",
+      ),
+    });
   }
-  return maximum;
+  return runs;
 }
 export type CorpTaggedDamagePayoffProfile = Readonly<{
   requiredRunnerTags: number;

@@ -17,14 +17,22 @@ import {
 
 type Program = 274 | 701;
 
-export function visibleRoute(program: Program, installed: boolean) {
+export function visibleRoute(
+  program: Program,
+  installed: boolean,
+  winnable = false,
+) {
   const redirect = program === 274;
+  // The moderator positions leave the Corp only two or four points.
+  // In the controls only the Corp score area gains extra agenda copies.
+  const corpScoreAgendas = winnable ? (redirect ? 3 : 2) : 0;
   let before!: GameState;
   let source: string | undefined;
   const game = agendaRiskFixture({
     name: "route" + program,
     credits: 20,
-    agendaCount: 4,
+    agendaCount: 4 + corpScoreAgendas,
+    corpScoreAgendas,
     agendasInHq: redirect ? 1 : 2,
     handIceCount: 0,
     runnerScoreAgendas: redirect ? 3 : 2,
