@@ -970,6 +970,14 @@ export function formatSemanticChronicleEvent(
     }),
     groupLabel,
   };
+  if (actionType === "repair_card") {
+    const payment = maintenancePaymentChronicle(
+      payload,
+      context.cardPresentationsById,
+      translate,
+    );
+    if (payment) item.title += ` ${payment}`;
+  }
   const detail = chronicleEventDetail(event, side, context, subject, server);
   const {
     replaceCardContext,
@@ -993,14 +1001,6 @@ export function formatSemanticChronicleEvent(
   };
   if (includeActionTitle && fields.title)
     result.title = `${item.title} ${fields.title}`;
-  if (actionType === "repair_card") {
-    const payment = maintenancePaymentChronicle(
-      payload,
-      context.cardPresentationsById,
-      translate,
-    );
-    if (payment) result.title += ` ${payment}`;
-  }
   if (result.visibility === "redacted") {
     delete result.cardDefinitionId;
     delete result.cardTitle;

@@ -304,6 +304,12 @@ export function buildEventWithHost(
     return before === after ? [] : [{ side, before, after }];
   });
   const maintenancePayment = runnerMaintenancePayment(legalAction);
+  // A reserve already reports the final pool amount with the counter debit.
+  // Other ordinary repairs pay the bound price even without a hosted offer.
+  const poolRepair =
+    legalAction.type === "repair_card" &&
+    !maintenancePayment &&
+    !maintenanceChanges.some((change) => change.status === "reserve");
   const normalMaintenancePayment: PublicEventPayload["normalMaintenancePayment"] =
     maintenancePayment
       ? {
@@ -327,7 +333,9 @@ export function buildEventWithHost(
             };
           }),
         }
-      : undefined;
+      : poolRepair
+        ? { poolCredits: legalAction.costs[0]!.credits!, sources: [] }
+        : undefined;
   const publicPayload: PublicEventPayload = {
     actor,
     actionType: publicEventType,

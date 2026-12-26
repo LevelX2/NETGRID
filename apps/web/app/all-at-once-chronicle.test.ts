@@ -161,7 +161,7 @@ describe.each(["de", "en", "fr"] as const)(
               side === "runner" ? "actor.you" : "actor.runner",
             ),
             card: presentations[701]!.title,
-          }),
+          }) + " " + translate("event.maintenancePaymentPool", { amount: 2 }),
         );
       },
     );

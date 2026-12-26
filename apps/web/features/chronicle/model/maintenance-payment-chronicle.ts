@@ -1,4 +1,9 @@
-import { isCardDefinitionId, type PublicEventPayload } from "@netgrid/shared";
+import { installedCounterLocation } from "./counter-detail";
+import {
+  isCardDefinitionId,
+  isPublicResolvedGameEffectId,
+  type PublicEventPayload,
+} from "@netgrid/shared";
 import {
   publicCardTitle,
   type PublicCardPresentationsById,
@@ -7,6 +12,54 @@ import type { ChronicleTranslate } from "./types";
 
 export function maintenancePaymentParts(payload: PublicEventPayload) {
   const payment = payload.normalMaintenancePayment;
+  const discounts = payload.maintenanceCompletionChanges?.filter(
+    (change) => change.status === "reserve",
+  );
+  const discount = discounts?.[0];
+  if (discount) {
+    const { credits, sourceDefinitionId, reserveEffectId } = discount;
+    // A recipient can see a subsequence of the original effect list.
+    const matches = isPublicResolvedGameEffectId(reserveEffectId)
+      ? payload.resolvedEffects?.filter((e) => e.effectId === reserveEffectId)
+      : undefined;
+    const effect = matches?.length === 1 ? matches[0] : undefined;
+    const debit = effect?.counterMutation;
+    if (
+      payment ||
+      discounts?.length !== 1 ||
+      payload.actionType !== "repair_card" ||
+      payload.actor !== "corp" ||
+      credits === undefined ||
+      !Number.isSafeInteger(credits) ||
+      credits < 0 ||
+      !effect ||
+      effect.kind !== "counter_change" ||
+      effect.visibility !== "public" ||
+      effect.side !== "corp" ||
+      effect.sourceDefinitionId !== sourceDefinitionId ||
+      debit?.counterType !== "advancement" ||
+      debit.operation !== "remove" ||
+      debit.amount !== 1 ||
+      !Number.isSafeInteger(debit.after) ||
+      debit.after < 0 ||
+      debit.before !== debit.after + 1 ||
+      debit.scope.kind !== "installed_corp_card" ||
+      debit.scope.area !== "root"
+    )
+      throw Error("chronicle_maintenance_reserve_invalid");
+    return {
+      poolCredits: credits,
+      hostedCredits: 0,
+      total: credits,
+      sources: [],
+      reserve: {
+        sourceDefinitionId,
+        effectId: effect.effectId,
+        scope: debit.scope,
+        remaining: debit.after,
+      },
+    };
+  }
   if (payment === undefined) return;
   if (
     !Number.isSafeInteger(payment.poolCredits) ||
@@ -36,7 +89,7 @@ export function maintenancePaymentParts(payload: PublicEventPayload) {
   const total = payment.poolCredits + hostedCredits;
   if (!Number.isSafeInteger(total))
     throw Error("chronicle_maintenance_payment_invalid");
-  return { ...payment, hostedCredits, total };
+  return { ...payment, hostedCredits, total, reserve: undefined };
 }
 
 export function maintenancePaymentChronicle(
@@ -48,11 +101,24 @@ export function maintenancePaymentChronicle(
   if (!payment) return;
   const { poolCredits, hostedCredits, total } = payment;
   const credits = total === 1 ? "Credit" : "Credits";
-  if (!hostedCredits)
-    return (
+  if (!hostedCredits) {
+    const pool =
       translate?.("event.maintenancePaymentPool", { amount: poolCredits }) ??
-      `${poolCredits} ${credits} aus dem Creditpool bezahlt.`
-    );
+      `${poolCredits} ${credits} aus dem Creditpool bezahlt.`;
+    if (!payment.reserve) return pool;
+    const { sourceDefinitionId, scope, remaining } = payment.reserve;
+    const source = publicCardTitle(sourceDefinitionId, cards);
+    if (!source) throw Error("chronicle_maintenance_payment_title_missing");
+    const location = installedCounterLocation(scope, translate);
+    const spent =
+      translate?.("details.completion_reserve", {
+        source,
+        location,
+        remaining,
+      }) ??
+      `${source} (${location}) setzt 1 Entwicklungsmarker ein (${remaining} übrig).`;
+    return `${spent} ${pool}`;
+  }
   const parts: string[] = [];
   const consequences: string[] = [];
   const copies = new Map<number, number>();

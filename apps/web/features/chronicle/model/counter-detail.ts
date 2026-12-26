@@ -1,6 +1,9 @@
 import { createTranslator } from "use-intl/core";
 import deMessages from "../../../messages/de.json";
-import type { PublicResolvedGameEffect } from "@netgrid/shared";
+import type {
+  PublicCounterMutationScope,
+  PublicResolvedGameEffect,
+} from "@netgrid/shared";
 import type { ChronicleTranslate } from "./types";
 import {
   publicCardTitle,
@@ -97,6 +100,28 @@ const germanChronicleTranslate = createTranslator({
   },
 }) as unknown as ChronicleTranslate;
 
+export function installedCounterLocation(
+  scope: Extract<PublicCounterMutationScope, { kind: "installed_corp_card" }>,
+  t: ChronicleTranslate = germanChronicleTranslate,
+) {
+  const match = /^(ice|root):(0|[1-9]\d*)$/u.exec(scope.positionKey);
+  if (
+    !match ||
+    match[1] !== scope.area ||
+    !Number.isSafeInteger(Number(match[2]) + 1)
+  )
+    throw Error("chronicle_counter_position_invalid");
+  return t(
+    scope.area === "ice"
+      ? "details.counterTargetIce"
+      : "details.counterTargetRoot",
+    {
+      server: chronicleServerLabel(scope.serverId, t),
+      position: Number(match[2]) + 1,
+    },
+  );
+}
+
 export function chronicleCounterMutationResult(
   effect: PublicResolvedGameEffect,
   catalog?: PublicCardPresentationsById,
@@ -109,22 +134,7 @@ export function chronicleCounterMutationResult(
     publicCardTitle(effect.cardDefinitionId, catalog) ?? effect.cardTitle;
   let target: string;
   if (scope.kind === "installed_corp_card") {
-    const match = /^(ice|root):(0|[1-9]\d*)$/u.exec(scope.positionKey);
-    if (
-      !match ||
-      match[1] !== scope.area ||
-      !Number.isSafeInteger(Number(match[2]) + 1)
-    )
-      throw Error("chronicle_counter_position_invalid");
-    const location = t(
-      scope.area === "ice"
-        ? "details.counterTargetIce"
-        : "details.counterTargetRoot",
-      {
-        server: chronicleServerLabel(scope.serverId, t),
-        position: Number(match[2]) + 1,
-      },
-    );
+    const location = installedCounterLocation(scope, t);
     target = card
       ? t("details.counterTargetNamed", { card, location })
       : location;

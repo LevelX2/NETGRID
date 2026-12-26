@@ -384,6 +384,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "hardware_installed"
       | "hardware_not_found"
       | "hardware_declined";
+    /** For a reserve discount, the public advancement debit in this event. */
+    reserveEffectId?: number;
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;
@@ -486,6 +488,7 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runnerCostPenaltySupportOriginalActionId?: string;
   hostedCreditsReserved?: boolean;
   hostedCreditsAfter?: number;
+  /** Ordinary repair without a reserve discount, including an empty offer. */
   normalMaintenancePayment?: {
     poolCredits: number;
     sources: {

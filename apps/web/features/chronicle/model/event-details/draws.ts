@@ -600,12 +600,18 @@ export function completionDrawDetail(
       if (!source || amount === undefined)
         throw Error("chronicle_normal_maintenance_offer_missing");
       parts.push(
-        t(`details.${completionPrefix}Draw_opened`, { source, target, amount }),
+        completionPrefix === "normalMaintenance" &&
+          facts.event.publicPayload.actionType === "repair_card"
+          ? t("details.maintenanceDrawOffer", { source, amount })
+          : t(`details.${completionPrefix}Draw_opened`, { source, target, amount }),
       );
     }
     const cardDefinitionId = resultId ?? openedId!;
     return {
       ...(n("rezCostPaid") !== undefined ? { reportedRezPayment: true } : {}),
+      ...(facts.event.publicPayload.actionType === "repair_card"
+        ? { includeActionTitle: true }
+        : {}),
       title: parts.join(" "),
       category: "card",
       visibility: "public",

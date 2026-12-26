@@ -262,6 +262,22 @@ bleiben verborgen; ein Verzicht enthält keine Reveal-Identität.
 6. Entfernte Version-0-Felder erhalten ohne aktuellen Consumer keinen
    Kompatibilitätsalias.
 
+## Normale Wartung
+
+Bei `repair_card` weist `normalMaintenancePayment` den tatsächlich gezahlten
+Poolanteil aus, auch bei null Credits. Ohne angebotenes Kartenguthaben ist
+`sources` leer. Bei angebotenen Karten bleibt die Reihenfolge einschließlich
+der abgelehnten Kopien erhalten. Nur die zahlenden Quellen erscheinen mit
+ihrem Beitrag, Rest und gegebenenfalls Ablage in der Chronik.
+
+Beim Einsatz einer Korp-Reserve steht der endgültige Poolpreis ausschließlich
+in `maintenanceCompletionChanges` beim Eintrag `reserve`. Dessen
+`reserveEffectId` bindet die öffentliche Markerentfernung im selben Ereignis.
+Sie liefert Position und Restbestand der Reserve. Weitere Markeränderungen
+behalten ihre eigenen Effekt-IDs. Das gewartete Ziel bleibt bei verdeckter
+Karte auf die öffentliche Ortsangabe beschränkt. Zahlungsbeleg und Entfernung
+der Überlastung bleiben auch vor einer weiteren Wahl sichtbar.
+
 ## Wartungsoperationen
 
 Die native Auflösung von `repair_maintained_cards` auf einer Operation bindet

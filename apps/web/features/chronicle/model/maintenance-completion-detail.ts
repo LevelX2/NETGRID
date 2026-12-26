@@ -10,8 +10,12 @@ export function maintenanceCompletionDetail(
 ): ChronicleDetail | undefined {
   const t = context.translate!;
   const p = event.publicPayload;
-  if (p.maintenanceCompletionChanges?.length) {
-    const parts = p.maintenanceCompletionChanges.map((change) => {
+  // Reserve spending belongs to the repair receipt, before any follow-up offer.
+  const changes = p.maintenanceCompletionChanges?.filter(
+    (change) => change.status !== "reserve",
+  );
+  if (changes?.length) {
+    const parts = changes.map((change) => {
       const source = publicCardTitle(
         change.sourceDefinitionId,
         context.cardPresentationsById,
@@ -34,6 +38,8 @@ export function maintenanceCompletionDetail(
         ...(change.credits !== undefined ? { credits: change.credits } : {}),
       });
     });
+    if (p.actionType === "repair_card")
+      return { title: parts.join(" · "), includeActionTitle: true };
     return { title: parts.join(" · "), category: "card", visibility: "public" };
   }
 }
