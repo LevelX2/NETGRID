@@ -1,6 +1,6 @@
 # Künftige Verwaltung der NETGRID-Spielbilder
 
-Stand 25.12.2026 · Private Sicherung eingerichtet · Auslieferung in Planung
+Stand 26.12.2026 · Paketbau für Windows und Linux geprüft · Installationspilot offen
 
 Die [heutige Bildproduktion](../card-asset-retention-2026-07-10.md) bleibt
 bis zur Abnahme im [Umstellungsplan](../../runbooks/netgrid-asset-migration.md)
@@ -18,10 +18,13 @@ unveränderliche Releases im öffentlichen Repository
 [LevelX2/NETGRID-Assets](https://github.com/LevelX2/NETGRID-Assets)
 veröffentlicht. Der getrennte anonyme Abruf mit leeren Speichern und die
 anschließende Offline-Prüfung aller 3.913 Bindungen sind bestanden.
-Die CI- und Windows-Anbindung aus 8a/8b ist nach lokaler Abnahme in `main`
-integriert. Die Linux-Anbindung aus 8c bleibt bis zu ihrer getrennten
-Abnahme außerhalb von `main`. Den Plattformstand führt der
-[Umstellungsplan](../../runbooks/netgrid-asset-migration.md#8-auslieferungswege-umstellen).
+Die Anbindung von CI, Windows und Linux ist in `main` integriert.
+Windows liefert die Spielbilder im Installer mit. Unter Linux wird die
+zum Paket gehörende Bildauswahl vor der Aktivierung separat vorbereitet.
+Der [Umstellungsplan](../../runbooks/netgrid-asset-migration.md#8-auslieferungswege-umstellen)
+trennt den geprüften Paketbau von der noch offenen Installationsprobe.
+Bis zum Abschluss der Umstellung bleiben beide Bildbestände zusätzlich
+in Git. Neue Worktrees verwenden standardmäßig `-AssetSource Git`.
 
 Der [Schritt-8a-Vertrag](../../runbooks/card-asset-delivery.md) bindet
 die Softwaretextstände unabhängig an je einen festen Spiel-/Produktionsindex.
