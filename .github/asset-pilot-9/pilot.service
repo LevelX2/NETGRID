@@ -1,6 +1,6 @@
 [Unit]
 Description=Offline package pilot
-After=network.target nginx.service
+After=network.target nginx.service netgrid-server.service netgrid-web.service netgrid-updater.service netgrid-package-server.service netgrid-package-web.service
 [Service]
 Type=simple
 ExecStart=/bin/bash /pilot/boot.sh

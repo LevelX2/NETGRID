@@ -3,7 +3,7 @@ set -eEuo pipefail
 echo PILOT_SYSTEMD
 if ! test -d /run/systemd/system || ! test "$(cat /etc/hostname)" = pilot; then echo PILOT_WRONG_GUEST; exit 1; fi
 echo PILOT_CONTEXT
-trap 'rc=$?; echo PILOT_EXIT "$rc" at "$LINENO"; sync; systemctl --no-block poweroff' EXIT
+trap 'rc=$?; echo PILOT_EXIT "$rc" at "$LINENO"; sync' EXIT
 function report_failure {
   echo PILOT_FAIL "$1" "$2" "$SECONDS"
   systemctl show netgrid-{server,web,updater,package-server,package-web}.service -p Id -p ActiveState -p Result -p ExecMainStatus

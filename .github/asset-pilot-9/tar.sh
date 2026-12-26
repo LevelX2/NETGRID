@@ -59,7 +59,7 @@ User=netgrid
 Group=netgrid
 Environment=NETGRID_WEB_BASE_URL=$ORIGIN NETGRID_DATA_ROOT=$data PORT=19124 NETGRID_SERVER_PORT=19125
 WorkingDirectory=$current
-ExecStart=$node $current/runtime.mjs $role
+ExecStart=$node runtime.mjs $role
 KillMode=mixed
 [Install]
 WantedBy=multi-user.target
