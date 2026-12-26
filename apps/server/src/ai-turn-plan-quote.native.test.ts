@@ -2,9 +2,7 @@ import { once } from "node:events";
 import { MessageChannel, Worker } from "node:worker_threads";
 import {
   getPlayerView,
-  quoteCorpPunishRoute,
-  quoteRandomizedIceInstallSelection,
-  quoteRandomizedTraceBidSelection,
+  playerRuleQueries,
   quoteRandomizedTurnPlanSelection,
   validateGameState,
 } from "@netgrid/engine";
@@ -16,6 +14,7 @@ import {
   ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION,
   type EngineRandomizedTurnPlanSelectionRequest,
   type GameState,
+  type Side,
 } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { simulationEngineRuntimeOptions } from "../../../packages/ai/src/simulation/engine-selection";
@@ -33,6 +32,7 @@ import { answerWorkerQuote } from "./ai-decision-worker-pool";
 // Runner strategy only asks about central runs during its main phase.
 async function workerQuote(
   state: GameState,
+  side: Side,
   request: EngineRandomizedTurnPlanSelectionRequest,
 ) {
   const { port1, port2 } = new MessageChannel();
@@ -43,15 +43,7 @@ async function workerQuote(
     answerWorkerQuote(
       port1,
       signal,
-      {
-        quoteCorpPunishRoute: (q) => quoteCorpPunishRoute(state, q),
-        quoteRandomizedIceInstallSelection: (q) =>
-          quoteRandomizedIceInstallSelection(state, q),
-        quoteRandomizedTraceBidSelection: (q) =>
-          quoteRandomizedTraceBidSelection(state, q),
-        quoteRandomizedTurnPlanSelection: (q) =>
-          quoteRandomizedTurnPlanSelection(state, q),
-      },
+      playerRuleQueries(state, side),
       message,
     ),
   );
@@ -136,9 +128,13 @@ it("confirms two offered central runs without returning native actions", async (
   if (!result.ok) throw Error(result.error.message);
   expect(result.quote).not.toHaveProperty("legalActions");
   expect(result.quote.candidates).toEqual(request.candidates);
-  expect(await workerQuote(state, request)).toEqual(result);
+  expect(await workerQuote(state, "runner", request)).toEqual(result);
+  const denied = simulationEngineRuntimeOptions(state, "corp")
+    .quoteRandomizedTurnPlanSelection(request);
+  expect(denied).toMatchObject({ ok: false, error: { code: "ERR_WRONG_SIDE" } });
+  expect(await workerQuote(state, "corp", request)).toEqual(denied);
   expect(
-    simulationEngineRuntimeOptions(state).quoteRandomizedTurnPlanSelection!(
+    simulationEngineRuntimeOptions(state, "runner").quoteRandomizedTurnPlanSelection!(
       request,
     ),
   ).toEqual(result);
@@ -166,11 +162,11 @@ it("keeps the physical ICE copy private even in an off-window turn plan request"
     expect(validateGameState(state).ok).toBe(true);
     const direct = quoteRandomizedTurnPlanSelection(state, request);
     const simulated =
-      simulationEngineRuntimeOptions(state).quoteRandomizedTurnPlanSelection!(
+      simulationEngineRuntimeOptions(state, "runner").quoteRandomizedTurnPlanSelection!(
         request,
       );
     expect(simulated).toEqual(direct);
-    expect(await workerQuote(state, request)).toEqual(direct);
+    expect(await workerQuote(state, "runner", request)).toEqual(direct);
     results.push(direct);
   }
   expect(results[0]).toEqual(results[1]);

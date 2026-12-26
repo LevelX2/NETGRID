@@ -115,7 +115,7 @@ function variedAccess(state: GameState) {
   resetResidentPlanPortfolioMemory();
   const input = inputFor(state);
   const decision = chooseAiAction(input, {
-    ...simulationEngineRuntimeOptions(state),
+    ...simulationEngineRuntimeOptions(state, "runner"),
     runnerCentralAccessVariation: true,
   });
   if (decision.selectionKind !== "engine_randomized_turn_plan_selection")
@@ -130,8 +130,17 @@ function variedAccess(state: GameState) {
     [currentOffer(input, "start_run", "rd").actionId, 1],
   ]);
 
+  const foreign = applySimulationEngineSelection(
+    state,
+    "corp",
+    decision,
+    "foreign-seat",
+  );
+  expect(foreign).toMatchObject({ ok: false, error: { code: "ERR_WRONG_SIDE" } });
+  expect(foreign?.state).toBe(state);
   const result = applySimulationEngineSelection(
     state,
+    "runner",
     decision,
     "runner-central-pilot",
   );
@@ -151,7 +160,7 @@ it("varies equal access lines across paired seeds and binds the actual run owner
     const input = inputFor(state);
     const fixed = chooseAiAction(
       input,
-      simulationEngineRuntimeOptions(state),
+      simulationEngineRuntimeOptions(state, "runner"),
     );
     expect(fixed).toMatchObject({
       selectionKind: "direct",
@@ -188,7 +197,7 @@ it("varies equal access lines across paired seeds and binds the actual run owner
     ).toBeUndefined();
     expect(
       chooseAiAction(next, {
-        ...simulationEngineRuntimeOptions(result.state),
+        ...simulationEngineRuntimeOptions(result.state, "runner"),
         runnerCentralAccessVariation: true,
       }),
     ).toMatchObject({
@@ -222,7 +231,7 @@ it("chooses the clearly safer R&D route directly when HQ has ICE", () => {
   );
   const input = inputFor(state);
   const decision = chooseAiAction(input, {
-    ...simulationEngineRuntimeOptions(state),
+    ...simulationEngineRuntimeOptions(state, "runner"),
     runnerCentralAccessVariation: true,
   });
   expect(decision).toMatchObject({

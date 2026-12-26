@@ -20,6 +20,7 @@ import {
 } from "@netgrid/shared";
 import { buildApplyAction, type ApplyActionCoreHost } from "./apply-action";
 import { getLegalActions } from "./legal-actions";
+import { concealedReferenceProjection } from "./view/concealed-references";
 import { prepareAiSelectionDraw, prepareEngineSelectionDraw } from "./state/draw-random";
 
 let defaultHost: ApplyActionCoreHost | undefined;
@@ -189,7 +190,7 @@ export function quoteRandomizedTraceBidSelection(
       visibility: "private_to_actor",
       complete: true,
       candidateFingerprint: traceBidCandidateFingerprint(candidates),
-      legalAction: structuredClone(legalAction),
+      legalAction: structuredClone(concealedReferenceProjection(state, request.side)(legalAction)),
     },
   };
 }

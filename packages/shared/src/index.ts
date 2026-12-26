@@ -61,7 +61,7 @@ export type {
   RunnerReserveRunQuote,
   RunnerDelayedInstallHardwareQuote,
 } from "./runner-action-quotes";
-export type { PlayerAction, ReplayableEngineAction } from "./player-action";
+export type { ActorActionReferences, PlayerAction, ReplayableEngineAction } from "./player-action";
 export {
   ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION,
   ENGINE_RANDOMIZED_TURN_PLAN_SELECTION_SCHEMA_VERSION,
