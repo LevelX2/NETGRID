@@ -9,8 +9,11 @@ Für **Lion 2**, **Projekt Lion 2** oder **Engine Lion 2** den
 öffnen. Planfassung 2 enthält die [Entscheidungen zu beiden Reviews](../architecture/engine/project-lion-2.md#entscheidungen-zu-allen-17-befunden).
 LION-12a bis 12c sind mit der Teilabnahme LION-18a
 [lokal in `main` integriert](../architecture/engine/project-lion-2.md#lokale-übernahme).
-Die Tag-Folge ohne Run-Marker in LION-13 bleibt einem eigenen Auftrag
-vorbehalten. Agenda 64 und die Korp-Wahl der Reihenfolge bleiben offen.
+[LION-13](../architecture/engine/project-lion-2.md#nachweis-lion-13)
+klärt die Priorität ohne Run-Marker. Der Runner darf nach dem ersten
+Treffer die Nachtapotheke nutzen, bevor die nächste Notfallvollmacht
+Schaden verursacht. Die Korrektur der Engine, Agenda 64 und die Korp-Wahl
+der Reihenfolge bleiben offen.
 
 ## Project Lion – Engine Lion
 

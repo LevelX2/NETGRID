@@ -28,7 +28,7 @@ der Startprompt dokumentieren die Ausgangslage vor dieser Lieferung.
 | [LION-12c](#lion-12c--übergänge-nachweisen) | 12b geprüft | Abgenommen | [Übergänge und Kosten](#nachweis-12c). |
 | [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Abgenommen | [Teilabnahme und Grenzen](#teilabnahme-18a). Hier endet der Startauftrag. |
 | [Lokale Übernahme](#lokale-übernahme) | Separater Übernahmeauftrag | In `main` | Merge `52a30530c3` mit dem Decklabor-Stand `5fc45cb704`. |
-| [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Zurückgestellt | Die konkrete Priorität von Ziehsteuer und Erstschaden ohne Marker untersuchen. |
+| [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Untersuchung abgenommen | [Untersuchung B-08](#nachweis-lion-13). Erstschadenreaktion vor der nächsten 724. Korrektur offen. |
 | [LION-14 bis 17](#weitere-arbeit-außerhalb-der-ersten-lieferung) | Eigener Nutzen und Auftrag | Zurückgestellt | Kein pauschaler Umbau der 47 Felder. |
 | LION-18 für weitere Pakete | Tatsächlich beauftragte Folgearbeiten | Außerhalb dieser Lieferung | Nur deren zusätzliche oder veränderte Nachweise abnehmen. |
 
@@ -236,7 +236,7 @@ Reviewer hat die folgenden Ergänzungen ausgelöst.
 | B-07 | [Inventar](#welche-daten-die-engine-behalten-muss) der Ausgangsrevision erhalten. Die Markerfortsetzung ist im Run und Stapel gebunden. |
 | B-09 | [Messreihe](#messreihe) mit Vergleich gleicher Arbeit, Speicher je Halt und beiden Stapeltiefen. |
 
-**Getrennt zurückgestellt** bleiben drei weitere Entscheidungen.
+**Bei der Teilabnahme zurückgestellt** wurden drei weitere Entscheidungen.
 
 - **A-05** betrifft das fehlende Korp-Ersatzangebot von Agenda 64.
   Keine Korrektur oder Abnahme dieses Angebots.
@@ -285,7 +285,126 @@ Marker, Spieler, Sichtschutz, SQLite, Undo und Replay, 88 auf die
 KI-Fortsetzungen bei Run-Beginn und Zahlung sowie 13 auf die HTML-Chronik.
 Shared und Engine bestanden die Typprüfung. Engine-Struktur, Choice-Zugriff
 und Paketgrenzen waren grün. Für unveränderte Pfade gelten die Nachweise
-der Teilabnahme. LION-13 bleibt einem eigenen Auftrag vorbehalten.
+der Teilabnahme. Die Übernahme umfasste LION-12 und 18a.
+
+### Nachweis LION-13
+
+**Umfang.** Untersuchung von B-08 auf `2ac3543897`. Der bestehende Worktree
+wurde vor der Arbeit von `52a30530c3` per Fast-Forward auf lokales `main`
+gebracht. Karten, produktive Engine und Speicherformat blieben unverändert.
+
+**Regelentscheidung für NETGRID.** Die
+[Notfallvollmacht 724](../../../packages/cards/src/specs/maintenance-window/mw_c53_emergency-mandate.card-spec.ts)
+reagiert auf den ersten tatsächlichen Tag-Erhalt je Seitenzug. Jede Kopie
+verursacht ein [eigenes Schadensereignis](damage-runtime-architecture.md#schaden-nach-dem-ersten-tatsächlichen-tag-erhalt).
+Laut [Erstschadenregel](../card-rules/first-damage-draw.md#ausführung-und-unterbrechungen)
+warten weitere Treffer auf die Entscheidung aller gebundenen Apotheken
+und die vollständige Abwicklung angenommener Ziehungen. Auch die
+[Zwischenziehung von 732](../../../packages/cards/src/specs/maintenance-window/mw_r52_all-night-pharmacy.card-spec.ts)
+unterliegt [525](../../../packages/cards/src/specs/originalset-v1/onr_v1_313_city-surveillance.card-spec.ts).
+Die [Errata zu City Surveillance](../../source/Netrunner%20Errata%201.70.md)
+bestätigen die Steuer je tatsächlich gezogener Karte. Die Priorität
+folgt aus den NETGRID-Verträgen.
+
+Damit gilt nach `take_tag` und tatsächlichem Empfang die Folge **erstes
+Paket abschließen → 732 samt eigener Steuer → nächstes Paket → äußere
+Ziehung fortsetzen**. Die äußere Quelle ist schon beantwortet. Ein innerer
+Tag löst die Agenden nicht erneut aus. Vermeidung verbraucht den ersten
+Empfang nicht. Bei Flatline fallen alle offenen Folgeaufträge weg.
+
+**Beobachtung mit unveränderten Regeln.** In den
+[SQLite-Fällen](../../../tests/project-lion/stack-persistence.test.ts)
+beginnt der Runner ohne Run und Marker mit zwei Handkarten, einer installierten
+Apotheke und aktiver 525. Die Stellungen sind vorbereitet. Ab `draw_card`
+werden angebotene Aktionen gespielt. Nach jedem Schritt prüft ein neu geöffneter
+Dienst Zustand, Hash, Zufall, Replay und Reconnect beider Seiten.
+
+| Weg | Beobachtete Folge |
+| --- | --- |
+| Eine oder zwei 724, äußere Steuer bezahlt oder Tag mit regulärer 373 vermieden | Hand drei, null Tags, kein Treffer. Ein Credit bzw. die 373 verbraucht. |
+| Eine 724, Empfang und Ziehen | Nach 2/2 bei Hand eins öffnet 732. Hand zwei nach dem Ziehen. Ein Tag und ein Credit bezahlt oder zwei Tags ohne Zahlung. Kein weiterer Treffer. |
+| Zwei 724, direkt oder mit 340 und zweimal Pass | 2/2 und 2/1, drei Zufallsziehungen und Flatline. Direkt endet die Partie auf `take_tag`. Nach dem ersten Pass wartet 732 bei Hand eins, während schon die zweite Prävention offen ist. |
+| Zwei 724, anfangs leere Hand, Pass bei 373 | Erster Treffer 2/1 tödlich. Kein zweiter Treffer, keine Ziehung, keine offene Fortsetzung. |
+
+**Zusatzprobe mit einer 724.** Bei der aktivierten Dreifachziehung von
+732 kostet die Aktion einen Klick und einen Credit. Nach dem Tag für
+Karte eins und dem Treffer von 2/2 wartet die Apotheke. Die Engine
+zieht und versteuert erst Karte zwei und drei, dann die zusätzliche
+Karte der Apotheke. Insgesamt vier gezogene Karten, vier ausgegebene
+Credits samt Aktivierung, ein Tag und vier Karten auf der Hand. Das
+zeigt, wo die äußere Ziehung heute fortgesetzt wird. Für eine laufende
+aktivierte Mehrfachziehung ist die Reihenfolge weniger ausdrücklich
+festgelegt als zwischen zwei Treffern. Für die Umsetzung empfehle ich,
+auch hier die Apotheke vor der nächsten äußeren Karte abzuschließen.
+
+**Ursache.** Die [Schadensliste](../../../packages/engine/src/game/damage/tag-damage-reactions.ts)
+geht nach dem Beleg sofort zur nächsten Quelle. Die
+[Apotheke](../../../packages/engine/src/game/damage/first-damage-rewards.ts)
+wartet auf freie Felder für Ziehung und Tag-Auftrag. Beide bleiben bis
+zum Ende der Liste besetzt. Eine Wartebedingung auf die Apotheke allein
+würde den Rückweg sperren. Im [umgekehrten Markerfall B-02](../../../tests/project-lion/marker-nested.test.ts)
+gehört die Ziehung bereits zum Erstschaden. Dort muss die Tag-Folge zuerst
+enden, damit der Runner über die nächste Apotheke entscheiden kann.
+
+**Kontrollierter Versuch.** Nur [im Versuch](../../../tests/project-lion/tag-priority.test.ts)
+parkt ein Vitest-Spy die äußere Ziehung, ihren Tag-Auftrag und die restliche
+Schadensliste nach dem ersten Paket. Die normalen Karten, Angebote,
+Kosten, Treffer und Abwürfe bleiben wirksam. Die sechs Zweige verwenden
+JSON vor jeder Antwort und Replay mit demselben Eingriff. Das ist kein
+SQLite-Nachweis für einen neuen produktiven Zustand.
+
+- Direkt und mit 340 führt Verzicht auf 732 weiter zur Flatline.
+  Nach Ziehen und einem Credit oder einem weiteren Tag entsteht
+  **2/2 und 2/2**. Vier Abwürfe, Hand leer, kein Sieger. Die Partie geht
+  weiter. Ein späterer Runner-Sieg wurde nicht untersucht.
+- Der Versuch zeigt zugleich zwei Fehler einer bloßen Rückgabe an die
+  [bisherige Steuerfortsetzung](../../../packages/engine/src/game/engine-runtime-internal/lifecycle-runtime.ts).
+  Beim direkten Abschluss überschreibt die äußere Antwort im selben
+  Ereignis die innere Zahlung mit `tag` und null bezahlten Credits.
+  Bei einem inneren Tag zählt die Differenz zum alten Tag-Bestand für
+  die äußere Quelle zwei statt eines Tags. Diese Befunde gelten für
+  den Versuch. Der Produktionspfad erreicht diese Zwischenziehung noch nicht.
+
+**Getrennte Kontrolle mit künstlicher 373.** Nur die
+[Testvariante](../../../tests/maintenance-window/repair-reactive-group/avoidance-draw-fixture.ts)
+zieht bei Vermeidung zwei Karten im Run. Nach dem Marker zieht 732,
+zweimal wird bei 525 ein Tag gewählt und mit je einer 373 vermieden.
+SQLite erhält die drei verschiedenen Ziehkennungen, beide geparkten
+Ereignisse samt Quelle, Index und Tag-Auftrag und die Ziehzahlen
+außen bis innen von 1/1/1 über 1/1/2 zu 1/2. Drei weitere Steuerzahlungen
+kosten jeweils einen Credit. Vier zusätzliche Karten, null Tags,
+anschließend Annäherung. Der [Spezialstapel](../../../packages/engine/src/game/damage/tag-avoidance-followup.ts)
+bleibt für Vermeidung erhalten. B-08 hat bereits einen tatsächlichen Empfang.
+
+**Umsetzung offen.** Am Abschluss jedes Pakets die neue Erstschadenbindung
+von einer schon laufenden Ziehung unterscheiden. Restquellen, ursprüngliche
+Ziehung und einmaligen Tag-Empfang vor der Zwischenziehung gebunden
+aufbewahren. Den Steuerbeleg je Entscheidung erhalten, auch bei gemeinsamem
+Abschluss. Danach die Versuchsanordnung durch native Prioritätsprüfungen
+ersetzen und die neue Bindung nach SQLite, bei beschädigten Rückwegen
+und in der Chronik aus beiden Sichten prüfen.
+
+**Unabhängige Review.** Die lesende Gegenprüfung des Standes auf Basis
+`2ac3543897` ergab keine blockierenden Befunde für die Untersuchung.
+Beide Hinweise sind eingearbeitet. Der Test prüft die drei anfänglichen
+Ziehzahlen bei der künstlichen 373 jeweils gegen eins und die Handzuwächse
+separat. Bei der bezahlten 732 protokolliert er die bereits versteuerten
+äußeren Karten beim Öffnen der Apothekenwahl. Beide Fälle wurden gezielt
+nachgeprüft. Die Abnahme gilt für die Untersuchung. B-08 bleibt in der Engine offen.
+
+**Gezielte Prüfungen.** 24 ausgewählte Root-Fälle einschließlich B-02,
+B-08, SQLite, TRAP und künstlicher Vermeidung sowie 45 Engine-Fälle
+für Erstschaden, Notfallvollmacht, TRAP und die gesonderte Tag-Folge am
+Zugende. Typdiagnostik der drei geänderten TypeScript-Dateien und
+Formatprüfung ohne Befund. Bei ausführlicher Ausgabe zeigt der Versuch
+je Ereignis Steuerentscheidung, bezahlte Credits, der Steuer zugerechnete Tags
+und tatsächlich hinzugefügte Tags aus.
+
+```powershell
+corepack pnpm exec vitest run --config vitest.root.config.mjs tests/project-lion/stack-persistence.test.ts tests/project-lion/tag-priority.test.ts tests/project-lion/marker-nested.test.ts tests/maintenance-window/repair-reactive-group/runner-engine.test.ts -t "LION-13|synthetic 373|B-08|tag branch|terminal 724|regular non-marker|single tax reaction|generic tag avoidance|reopens every marker|prevents Undo across 724|paid TRAP" --silent=false --reporter=verbose
+corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/mechanics/trap-damage-return.test.ts src/index-tests/mechanics/maintenance-window-emergency-mandate.test.ts src/index-tests/mechanics/maintenance-window-first-damage.test.ts
+corepack pnpm --filter @netgrid/engine exec vitest run src/index-tests/releases/card-release-smokes-v123.test.ts -t "Silver Lining advancement history"
+```
 
 ## Grundlage und Nachweisgrenzen
 
@@ -339,7 +458,7 @@ Ausführung einer gegebenen Reihenfolge.
 | B-05 | Übernehmen. Auch das Fehlen eines erwarteten Eltern- oder Kindeintrags muss vor der ersten betroffenen Antwort auffallen. | [Beschädigte Kopien](#bindung-und-beschädigte-kopien) einschließlich des Bezahlten Stresstests. |
 | B-06 | Begrenzten Stapel wählen. Das Ziehkind benutzt ihn bereits. Ein zweiter unabhängiger Entscheider für den Rückweg entfällt. | [Ein Rückweg](#ein-rückweg-für-beide-einstiege) und Messung der tatsächlich belegten Tiefe. |
 | B-07 | Inventar behalten, Aufgaben ergänzen. Ein Feld kann mehrere Rückgaben enthalten oder eine ausgesetzte Wahl halten. | [47 Felder](#welche-daten-die-engine-behalten-muss) und zulässige Kombinationen je betroffener Variante. |
-| B-08 | Als nächste Untersuchung nach 12 einplanen. Der beobachtete Konflikt besteht ohne Run-Marker. Die korrekte Priorität ist ungeklärt. | [LION-13](#lion-13--tag-schaden-ohne-run-marker) mit einer und zwei 724. |
+| B-08 | Als nächste Untersuchung nach 12 einplanen. Der beobachtete Konflikt besteht ohne Run-Marker. Die Priorität war bei der Planreview ungeklärt. | [LION-13](#lion-13--tag-schaden-ohne-run-marker) mit einer und zwei 724. |
 | B-09 | Übernehmen. Die alte Pilotmessung und JSON allein decken die neuen Unterbrechungen nicht ab. | [LION-12c](#lion-12c--übergänge-nachweisen) und [Teilabnahme](#lion-18a--erste-lieferung-unabhängig-abnehmen) mit eigener Kostenschätzung. |
 
 ## Regeln und Architektur für die erste Lieferung
@@ -849,7 +968,8 @@ Registrierung als endgültige Norm ausgeben.
 
 ### LION-13 – Tag-Schaden ohne Run-Marker
 
-**Nächster sinnvoller Untersuchungsauftrag nach 18a, etwa 1–2 Tage.**
+**Untersuchungsauftrag nach 18a, ursprünglich etwa 1–2 Tage.**
+[Ergebnis und offene Umsetzung](#nachweis-lion-13). Ausgangsfrage aus der Planreview.
 B-08 ist ein eigener, regulär erreichbarer Gegenfall. Zwei Handkarten,
 eine Apotheke, aktive 525 und zwei gewertete 724, keine Marker.
 `draw_card` erhöht die Hand auf drei. Nach `take_tag` entstehen zweimal
@@ -857,8 +977,8 @@ zwei Netzwerkschaden. Direkt endet die Partie. Mit 340 und zweimal Pass
 steht nach dem ersten Treffer eine Apotheke in der Quellenliste, doch
 die zweite Prävention wird zuerst angeboten. Beide Wege liefern 2/2 und
 2/1. Ob eine steuerpflichtige Zwischenziehung hier vor der noch offenen
-äußeren Ziehsteuer stattfinden darf, bleibt eine Regelfrage. Ein möglicher
-anderer Sieger ist eine Hypothese.
+äußeren Ziehsteuer stattfinden darf, war die offene Regelfrage. Ein möglicher
+anderer Sieger bleibt eine Hypothese.
 
 Die [Tag-Schadensliste](../../../packages/engine/src/game/damage/tag-damage-reactions.ts)
 zusammen mit der [geparkten Ziehung](../../../packages/engine/src/game/damage/tag-avoidance-followup.ts)

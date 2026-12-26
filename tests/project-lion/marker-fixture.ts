@@ -58,7 +58,10 @@ export function markerFixture({
   const source = markers[kind][0];
   const cards = [...Array<number>(copies).fill(732), ...install];
   const extras = [...new Set([732, ...install])].filter(
-    (id) => id === 732 || !runner.cards.some((c) => c.id === id),
+    (id) =>
+      id === 732 ||
+      cards.filter((x) => x === id).length >
+        (runner.cards.find((c) => c.id === id)?.quantity ?? 0),
   );
   const guard = kind === "yank" || kind === "tangle" ? 439 : source;
   const additions = [
@@ -73,7 +76,7 @@ export function markerFixture({
       runnerDeck: {
         ...runner,
         cards: [
-          ...runner.cards.filter((c) => c.id !== 732),
+          ...runner.cards.filter((c) => !extras.includes(c.id)),
           ...extras.map((id) => ({
             id,
             quantity: Math.max(1, cards.filter((c) => c === id).length),
