@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Schritte 1–8c in `main` · Paketbau für beide Plattformen bestanden
 
-**Nächster Auftrag** ist der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
+**In Arbeit** ist der [Pilot 9a–9f](#9-pilot-vor-dem-entfernen-der-git-bilder-abnehmen)
 mit Build 1.0.13079. Die vollständige Installationsprobe und die separate
 DEB-Prüfung stehen aus. Die Bilddateien bleiben bis Schritt 10 in Git.
 
@@ -511,7 +511,7 @@ VPS-Installation und keine Aktivierung durch einen bloßen Paketbau.
 
 #### Ausgangspunkt für die Fortsetzung
 
-Der Pilot ist geplant. Verbindlicher Kandidat ist [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
+Der Pilot läuft. Verbindlicher Kandidat ist [CI #432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536)
 mit Build `1.0.13079` und Commit `24073d97e1a357f1148a6d01928abc4d3750f974`.
 Den Commit explizit auswählen, da `main` bereits weitergelaufen ist.
 Die [Bildauswahl](../../data/card-assets/delivery-selection.json) **dieses
@@ -532,10 +532,33 @@ als gemeinsamen Installationsnachweis zählen.
 | Spiel | 2.930 | Je 976 WebP-Vollkarten für DE, EN und FR sowie zwei Systembilder |
 | Produktion | 983 | 976 Basisillustrationen, zwei Renderquellen und fünf Ausschnittquellen |
 
-Alle 3.913 Pfade waren am 26.12.2026 auf `7cebb3ff04` weiterhin in Git
-und stimmten in der Größe mit den Indizes überein. Das sind 4.329.035.562
-Byte (4,03 GiB). Der Größenvergleich ersetzt den Hashvergleich in 9a
-nicht. Die übrigen Rasterdateien sind gesondert zu klassifizieren.
+Am Referenzcommit von #432 sind **3.913 Bindungen auf 3.908 verschiedene
+Git-Pfade** verteilt. Beide Auswahlen summieren sich auf 4.329.035.562 Byte.
+Einmal pro Git-Pfad gezählt sind es 4.326.219.066 Byte. Die DE- und
+EN-Vollkarten von MW-C69 dienen auch als Renderquellen. Die EN-Vollkarten
+von MW-C71, MW-C74 und MW-R73 sind zugleich Ausschnittquellen. Die zwei
+weiteren historischen Ausschnittquellen für MW-C69 und MW-C72 stehen nur
+im Produktionsindex. Bei Schritt 10 jeden Pfad einmal betrachten und
+sämtliche Rollen prüfen. Keine pauschale Entfernung ganzer Verzeichnisse.
+
+9a und 9b sind für diesen Kandidaten geprüft. Git-Objekte, Full-Checkout,
+beide öffentlichen Paketauswahlen, Inhaltsdateien und private Rücksicherung
+stimmen in Pfadzuordnung, Größe und SHA-256 überein. Das Neurendern mit der
+echten Illustration von Karte 400 war bytegleich. Die aktuelle Rücksicherung
+verwendete die synchronisierten OneDrive-Dateien. Der separate Cloud-Neuabruf
+aus Schritt 1 deckt laut Inventarabgleich alle heutigen Bildbindungen ab.
+Die neueren Archivkopien wurden nicht erneut aus der Cloud angefordert.
+
+Der [isolierte Linux-Lauf](https://github.com/LevelX2/NETGRID/actions/runs/51906840630)
+prüfte die Bildauswahl aus #432 und den erneuten Bezug ohne externes Netz.
+Die Installation und Rückkehr auf beiden Plattformen bleiben eigene Gates.
+Die lokalen Pfadlisten und Messwerte liegen unter
+`docs/Berichte/NETGRID-Bildverwaltung-Schritt9-20261226/`. Für die Probe
+von Protokoll 2 auf 3 ist [CI #425](https://github.com/LevelX2/NETGRID/actions/runs/51683400452)
+mit Build 1.0.12954 vorgesehen. Die nginx-Konfiguration beider Tars ist
+bytegleich. Das alte Windows-Skript mit synthetischer Parent-PID reicht
+gemäß [Rollback-Vertrag](windows-updates.md#fehlschlag-und-rollback)
+für die gebundene Übergabe nicht aus.
 
 #### Arbeitsfolge und Abnahme
 
@@ -562,8 +585,8 @@ nicht. Die übrigen Rasterdateien sind gesondert zu klassifizieren.
    Windows Sandbox oder Test-VM durchführen. Für den Wechsel einen
    kompatiblen, geprüften Vorgänger samt Setup, MSI, Metadaten und
    Prüfsummen festlegen. `scripts/run-windows-installer-sandbox.ps1`
-   unterstützt die Vorbereitung mit `-PrepareOnly` und die Rückkehrprobe
-   mit `-IncludeRollback`. Die Sandbox-Liste war beim Vorabcheck leer.
+   unterstützt die Vorbereitung mit `-PrepareOnly`. Für `-IncludeRollback`
+   gilt die oben beschriebene Einschränkung der Launcher-Übergabe.
    Gaststart und Installation sind noch nachzuweisen. Neuinstallation
    des Zielstands, Update mit Testprofil und Testpartie, Offline-Neustart,
    Vollbilder und Vorschauen sowie Rückkehr bei Fehlern prüfen.
