@@ -45,7 +45,17 @@ test("strict input and Unicode account labels", () => {
     assert.throws(() => portFrom(invalid));
   assert.throws(() => settingsFrom("x.example", 19124, 19124));
   assert.equal(nameFrom("  Jörg_2  ", true), "Jörg_2");
-  assert.equal(nameFrom("Jörg · Admin", false), "Jörg · Admin");
+  assert.equal(nameFrom("Jo\u0308rg2", false), "Jörg2");
+  assert.equal(nameFrom("ProbeSpieler", false), "ProbeSpieler");
+  for (const invalid of [
+    "Probe Admin",
+    "1Test",
+    "A",
+    "A\u115f",
+    "Abcdefghijklm",
+    " Hi ",
+  ])
+    assert.throws(() => nameFrom(invalid, false));
   assert.throws(() => nameFrom("x y", true));
   assert.throws(() => nameFrom("a\x01", false));
   assert.throws(() => passwordFrom("one", "two", "admin"));

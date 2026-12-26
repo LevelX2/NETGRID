@@ -49,9 +49,9 @@ export const setupMessages = {
     "Nom d’utilisateur : 3 à 32 lettres, chiffres, points, tirets bas ou traits d’union.",
   ],
   displayRule: [
-    "Anzeigename: 1 bis 60 sichtbare Zeichen.",
-    "Display name: 1 to 60 visible characters.",
-    "Nom affiché : 1 à 60 caractères visibles.",
+    "Der Anzeigename muss mit einem Buchstaben beginnen und 2 bis 12 Buchstaben oder Ziffern enthalten.",
+    "Use 2 to 12 letters or digits for the display name, starting with a letter.",
+    "Le nom affiché doit commencer par une lettre et contenir de 2 à 12 lettres ou chiffres.",
   ],
   passwordMatch: [
     "Beide Eingaben müssen übereinstimmen und das Passwort muss 15 bis 256 Zeichen haben.",

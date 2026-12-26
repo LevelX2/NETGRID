@@ -149,23 +149,20 @@ try {
     });
   assert.equal(account("status").stdout, "empty");
   assert.throws(() => passwordFrom(password, "different", "probe-admin"));
+  assert.equal(account("bootstrap", "", "probe-admin", "ProbeAdmin").status, 1);
+  assert.equal(account("status").stdout, "empty");
   assert.equal(
-    account("bootstrap", "", "probe-admin", "Probe Admin").status,
+    account("bootstrap", "zu kurz", "probe-admin", "ProbeAdmin").status,
     1,
   );
   assert.equal(account("status").stdout, "empty");
   assert.equal(
-    account("bootstrap", "zu kurz", "probe-admin", "Probe Admin").status,
-    1,
-  );
-  assert.equal(account("status").stdout, "empty");
-  assert.equal(
-    account("bootstrap", password, "probe-admin", "Probe Admin").status,
+    account("bootstrap", password, "probe-admin", "ProbeAdmin").status,
     0,
   );
   assert.equal(account("status").stdout, "has_admin");
   assert.equal(
-    account("bootstrap", playerPassword, "second-admin", "Other Admin").status,
+    account("bootstrap", playerPassword, "second-admin", "OtherAdmin").status,
     1,
   );
   console.log(
@@ -375,7 +372,7 @@ http {
   const accept = () =>
     post(`/api/account/invites/${inviteToken}/accept`, {
       loginName: "probe-player",
-      displayName: "Probe Spieler",
+      displayName: "ProbeSpieler",
       password: playerPassword,
     });
   assert.equal((await accept()).status, 200);
@@ -426,7 +423,7 @@ http {
   await stop(web);
   assert.equal(account("status").stdout, "has_admin");
   assert.equal(
-    account("bootstrap", playerPassword, "second-admin", "Other Admin").status,
+    account("bootstrap", playerPassword, "second-admin", "OtherAdmin").status,
     1,
   );
   server = start(node, [runtime, "server"], { env });

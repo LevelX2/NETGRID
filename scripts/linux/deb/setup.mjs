@@ -73,11 +73,17 @@ export function settingsFrom(
 }
 
 export function nameFrom(raw, login) {
-  const value = raw.trim().normalize("NFKC");
+  const value = login ? raw.trim().normalize("NFKC") : raw.normalize("NFC");
   const count = Array.from(value).length;
   if (login && (count < 3 || count > 32 || !/^[\p{L}\p{N}._-]+$/u.test(value)))
     throw new SetupError(t("loginRule"));
-  if (!login && (count < 1 || count > 60 || /\p{C}/u.test(value)))
+  if (
+    !login &&
+    (count < 2 ||
+      count > 12 ||
+      !/^\p{L}[\p{L}\p{Nd}]*$/u.test(value) ||
+      /\p{Default_Ignorable_Code_Point}/u.test(value))
+  )
     throw new SetupError(t("displayRule"));
   return value;
 }
