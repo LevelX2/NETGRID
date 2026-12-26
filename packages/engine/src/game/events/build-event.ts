@@ -37,8 +37,7 @@ import {
 } from "@netgrid/shared";
 import type { PublicContextForActionDependencies } from "../../public-context";
 import { publicInstalledPositionContext } from "./public-installed-position-context";
-import { publicHostedCreditWithdrawalContext } from "./public-hosted-credit-withdrawal-context";
-import { publicCreditGainContext } from "./public-credit-gain-context";
+import { publicCreditChoiceContext } from "./public-hosted-credit-withdrawal-context";
 import {
   buildPublicAbilitySchemaContext,
   abilityPayloadDiscriminatorEntries,
@@ -351,8 +350,7 @@ export function buildEventWithHost(
     ...publicResourceSacrificeRemoteRunResult(legalAction),
     ...storedAccessTrashPublicContext(legalAction),
     ...publicAccessedIceInstallationResult(state, legalAction),
-    ...publicCreditGainContext(previousState, state, legalAction),
-    ...publicHostedCreditWithdrawalContext(previousState, state, legalAction),
+    ...publicCreditChoiceContext(previousState, state, legalAction),
     ...installedPositionContext,
     ...publicCorpZoneObservations(
       previousState,

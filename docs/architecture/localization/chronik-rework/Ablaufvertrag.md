@@ -132,6 +132,24 @@ erscheinen. Die Karteninformationen für A dürfen nur bei übereinstimmender
 Kartenkennung aus der Haupthandlung stammen. Die Verteilung gehört auch bei
 Auslösung durch den Runner der Korp.
 
+## Entnahme von Kartenguthaben zu Zugbeginn
+
+Die optionale Entnahme der Korp verwendet `withdrawalOpened` und
+`withdrawalResolved`. Der Ursprung ist die Version der offenen Wahl. Am
+Ende einer Aktion kann jeweils eine Wahl ausstehen, deshalb genügt die
+Startnummer 0. Bei einem Wechsel zwischen Auszahlungswahl und Entnahme
+steht der Abschluss vor dem neuen Start. Die interne Auswahl-ID enthält
+eine physische Kartenkennung und bleibt in der privaten Aktion.
+
+Bei der Auflösung reserviert der Erzeuger die Position der einzelnen
+Entnahmewirkung vor dem Anfügen weiterer Zugbeginneffekte. Sie wird beim
+Aufbau des öffentlichen Ereignisses zur `effectId`. Der Abschluss belegt
+denselben Platz wie diese Wirkung. Ein zweiter Anspruch auf die Wirkung
+ist ein Konflikt. Das Maximum und der Anfangsbestand müssen zum vorherigen
+Angebot passen. Null bedeutet Verzicht. Der gemeldete Poolstand gilt am
+Ende der Aktion, auch wenn noch weitere Einkünfte angefallen sind.
+Gleich hohe Entnahmen und unabhängig getrashte Karten bleiben eigenständig.
+
 ## Projektion und Fehler
 
 Nach dem Lieferabgleich die Bezüge in Originalreihenfolge auswerten, bevor

@@ -467,6 +467,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     };
     resolved?: {
       sourceDefinitionId: CardDefinitionId;
+      effectId: number;
+      maximum: number;
       amount: number;
       storedCredits: number;
       poolCredits: number;

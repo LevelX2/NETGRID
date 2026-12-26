@@ -10,7 +10,9 @@ export type ChronicleSequenceStatus =
 export type ChronicleReceipt =
   | { kind: "effect"; effectId: number }
   | { kind: "creditGainOpened" }
-  | { kind: "creditGainResolved" };
+  | { kind: "creditGainResolved" }
+  | { kind: "withdrawalOpened" }
+  | { kind: "withdrawalResolved" };
 
 export type PublicChroniclePart = {
   originStateVersion: number;
@@ -22,7 +24,7 @@ export type PublicChroniclePart = {
   receipt: ChronicleReceipt;
 };
 
-function record(value: unknown): value is Record<string, unknown> {
+export function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -47,7 +49,10 @@ function readReceipt(value: unknown): ChronicleReceipt | undefined {
   )
     return { kind, effectId };
   if (
-    (kind === "creditGainOpened" || kind === "creditGainResolved") &&
+    (kind === "creditGainOpened" ||
+      kind === "creditGainResolved" ||
+      kind === "withdrawalOpened" ||
+      kind === "withdrawalResolved") &&
     fields(value, ["kind"])
   )
     return { kind };
@@ -63,15 +68,6 @@ export function chronicleSequenceKey(value: unknown): string | undefined {
   )
     return;
   return `${value.originStateVersion}:${value.startId}`;
-}
-
-/** A malformed claim still blocks a second assignment to its slot. */
-export function chronicleReceiptSlot(value: unknown): string | undefined {
-  if (!record(value) || !record(value.receipt)) return;
-  const { kind, effectId } = value.receipt;
-  if (kind === "effect" && integer(effectId)) return `effect:${effectId}`;
-  if (kind === "creditGainOpened" || kind === "creditGainResolved") return kind;
-  return;
 }
 
 /** Closed shape at the public boundary. Never copy unrecognised keys. */

@@ -1,58 +1,119 @@
 import type {
   GameState,
   LegalAction,
+  PublicChroniclePart,
   PublicEventPayload,
 } from "@netgrid/shared";
 import { HOSTED_CREDIT_WITHDRAWAL } from "../../ability-engine/hosted-credit-withdrawal";
+import { publicCreditGainContext } from "./public-credit-gain-context";
 
-export function publicHostedCreditWithdrawalContext(
+function withdrawalWindow(state: GameState) {
+  const choice = state.pendingChoice;
+  const source = choice?.sourceCardInstanceId
+    ? state.cardInstances[choice.sourceCardInstanceId]
+    : undefined;
+  const maximum = choice?.options.at(-1)?.value;
+  const storedCredits = source?.counters?.bit;
+  if (
+    !choice ||
+    choice.side !== "corp" ||
+    choice.visibility !== "public" ||
+    choice.stateVersion !== state.stateVersion ||
+    !source?.rezzed ||
+    !source.faceup ||
+    source.definitionId !== choice.sourceCardDefinitionId ||
+    typeof maximum !== "number" ||
+    typeof storedCredits !== "number" ||
+    maximum < 1 ||
+    maximum > storedCredits
+  )
+    throw Error("public_hosted_withdrawal_source_missing");
+  return { sourceDefinitionId: source.definitionId, maximum, storedCredits };
+}
+
+function publicHostedCreditWithdrawalContext(
   before: GameState,
   state: GameState,
   action: LegalAction,
-): Pick<PublicEventPayload, "hostedCreditWithdrawal"> {
+): Pick<PublicEventPayload, "hostedCreditWithdrawal" | "chronicleParts"> {
   const result: NonNullable<PublicEventPayload["hostedCreditWithdrawal"]> = {};
   const prior = before.pendingChoice,
     next = state.pendingChoice;
+  const chronicleParts: PublicChroniclePart[] = [];
   if (
     prior?.source === HOSTED_CREDIT_WITHDRAWAL &&
     action.type === "resolve_choice"
   ) {
-    // The public source can leave play at the empty-reserve checkpoint.
-    const source = before.cardInstances[prior.sourceCardInstanceId!];
-    const effect = action.resolvedEffects?.find(
-      (e) =>
-        e.kind === "take_hosted_credits" &&
-        e.sourceDefinitionId === prior.sourceCardDefinitionId,
-    );
+    // The source may have left play. Bind the exact effect reserved before
+    // further turn-start effects were appended and before visibility filtering.
+    const window = withdrawalWindow(before);
+    const effectId = action.payload?.hostedCreditWithdrawalEffectId;
+    if (typeof effectId !== "number")
+      throw Error("public_hosted_withdrawal_effect_missing");
+    const effect = action.resolvedEffects?.[effectId];
     if (
-      !source?.rezzed ||
-      !source.faceup ||
-      effect?.amount === undefined ||
-      effect.remainingCounters === undefined
+      effect?.kind !== "take_hosted_credits" ||
+      effect.sourceDefinitionId !== window.sourceDefinitionId ||
+      effect.amount === undefined ||
+      effect.remainingCounters === undefined ||
+      effect.amount + effect.remainingCounters !== window.storedCredits
     )
       throw Error("public_hosted_withdrawal_result_missing");
     result.resolved = {
-      sourceDefinitionId: source.definitionId,
+      ...window,
+      effectId,
       amount: effect.amount,
       storedCredits: effect.remainingCounters,
       poolCredits: state.corp.credits,
     };
+    chronicleParts.push({
+      originStateVersion: prior.stateVersion,
+      startId: 0,
+      step: 1,
+      owner: "corp",
+      sourceDefinitionId: window.sourceDefinitionId,
+      status: effect.amount === 0 ? "declined" : "completed",
+      receipt: { kind: "withdrawalResolved" },
+    });
   }
   if (
     next?.source === HOSTED_CREDIT_WITHDRAWAL &&
     next.choiceId !== prior?.choiceId
   ) {
-    const source = state.cardInstances[next.sourceCardInstanceId!];
-    const maximum = next.options.at(-1)?.value;
-    if (!source?.rezzed || !source.faceup || typeof maximum !== "number")
-      throw Error("public_hosted_withdrawal_source_missing");
-    result.opened = {
-      sourceDefinitionId: source.definitionId,
-      maximum,
-      storedCredits: source.counters?.bit ?? 0,
-    };
+    result.opened = withdrawalWindow(state);
+    chronicleParts.push({
+      originStateVersion: next.stateVersion,
+      startId: 0,
+      step: 0,
+      owner: "corp",
+      sourceDefinitionId: result.opened.sourceDefinitionId,
+      status: "open",
+      receipt: { kind: "withdrawalOpened" },
+    });
   }
-  return result.opened || result.resolved
-    ? { hostedCreditWithdrawal: result }
+  return chronicleParts.length
+    ? { hostedCreditWithdrawal: result, chronicleParts }
     : {};
+}
+
+// Only one choice can be pending before or after a transition. A switch
+// between families closes the earlier choice before it opens the next.
+export function publicCreditChoiceContext(
+  before: GameState,
+  state: GameState,
+  action: LegalAction,
+) {
+  const gain = publicCreditGainContext(before, state, action);
+  const withdrawal = publicHostedCreditWithdrawalContext(before, state, action);
+  if (!withdrawal.chronicleParts) return gain;
+  if (!gain.chronicleParts) return withdrawal;
+  const first = gain.chronicleParts,
+    second = withdrawal.chronicleParts;
+  return {
+    ...gain,
+    ...withdrawal,
+    chronicleParts: gain.creditGainReplacement?.resolved
+      ? [...first, ...second]
+      : [...second, ...first],
+  };
 }

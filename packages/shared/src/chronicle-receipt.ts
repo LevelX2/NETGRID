@@ -1,6 +1,31 @@
 import { isCardDefinitionId } from "./identifiers";
 import type { PublicEventPayload } from "./events";
-import { integer, type PublicChroniclePart } from "./chronicle-sequence";
+import {
+  integer,
+  record,
+  type PublicChroniclePart,
+} from "./chronicle-sequence";
+
+/** A malformed claim still blocks a second assignment to its slot. */
+export function chronicleReceiptSlot(
+  value: unknown,
+  payload: PublicEventPayload,
+): string | undefined {
+  if (!record(value) || !record(value.receipt)) return;
+  const { kind, effectId } = value.receipt;
+  if (kind === "effect" && integer(effectId)) return `effect:${effectId}`;
+  if (kind === "withdrawalResolved") {
+    const id = payload.hostedCreditWithdrawal?.resolved?.effectId;
+    return integer(id) ? `effect:${id}` : kind;
+  }
+  if (
+    kind === "creditGainOpened" ||
+    kind === "creditGainResolved" ||
+    kind === "withdrawalOpened"
+  )
+    return kind;
+  return;
+}
 
 /** A slot is local to this event. The binding is compared across steps,
  * never exposed in diagnostics or used as the sequence's identity. */
@@ -26,6 +51,31 @@ export function chronicleReceiptBinding(
     )
       return;
     return "effect";
+  }
+  if (
+    receipt.kind === "withdrawalOpened" ||
+    receipt.kind === "withdrawalResolved"
+  ) {
+    const opening = receipt.kind === "withdrawalOpened";
+    const withdrawal = payload.hostedCreditWithdrawal;
+    const facts = opening ? withdrawal?.opened : withdrawal?.resolved;
+    const amount = opening ? 0 : withdrawal?.resolved?.amount;
+    if (
+      !facts ||
+      !integer(amount) ||
+      !isValidWithdrawalReceipt(payload, receipt.kind) ||
+      owner !== "corp" ||
+      sourceDefinitionId !== facts.sourceDefinitionId ||
+      (opening
+        ? step !== 0 || status !== "open"
+        : step !== 1 || status !== (amount === 0 ? "declined" : "completed"))
+    )
+      return;
+    return JSON.stringify([
+      "withdrawal",
+      facts.maximum,
+      facts.storedCredits + amount,
+    ]);
   }
   const gain = payload.creditGainReplacement;
   const opening = receipt.kind === "creditGainOpened";
@@ -91,4 +141,55 @@ export function isValidCreditGainReceipt(
       return false;
   }
   return true;
+}
+
+export function isValidWithdrawalReceipt(
+  payload: PublicEventPayload,
+  kind: "withdrawalOpened" | "withdrawalResolved",
+): boolean {
+  const w = payload.hostedCreditWithdrawal;
+  if (kind === "withdrawalOpened") {
+    const o = w?.opened;
+    return (
+      !!o &&
+      isCardDefinitionId(o.sourceDefinitionId) &&
+      integer(o.maximum) &&
+      o.maximum > 0 &&
+      integer(o.storedCredits) &&
+      o.storedCredits >= o.maximum
+    );
+  }
+  const r = w?.resolved;
+  if (
+    !r ||
+    !isCardDefinitionId(r.sourceDefinitionId) ||
+    !integer(r.effectId) ||
+    !integer(r.maximum) ||
+    !r.maximum ||
+    !integer(r.amount) ||
+    r.amount > r.maximum ||
+    !integer(r.poolCredits) ||
+    !integer(r.storedCredits) ||
+    !integer(r.storedCredits + r.amount) ||
+    r.storedCredits + r.amount < r.maximum ||
+    !Array.isArray(payload.resolvedEffects)
+  )
+    return false;
+  const matches = payload.resolvedEffects.filter(
+    (e) => e?.effectId === r.effectId,
+  );
+  const effect = matches[0];
+  return (
+    matches.length === 1 &&
+    !!effect &&
+    effect.kind === "take_hosted_credits" &&
+    effect.visibility === "public" &&
+    effect.reason === "start_of_turn" &&
+    effect.side === "corp" &&
+    effect.sourceDefinitionId === r.sourceDefinitionId &&
+    effect.counterType === "bit" &&
+    effect.removedCounterAmount === r.amount &&
+    effect.amount === r.amount &&
+    effect.remainingCounters === r.storedCredits
+  );
 }

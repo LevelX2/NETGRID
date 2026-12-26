@@ -3,9 +3,11 @@ import {
   publicEventIdentity,
   type PublicEventIdentity,
 } from "./match-chronicle";
-import { chronicleReceiptBinding } from "./chronicle-receipt";
 import {
+  chronicleReceiptBinding,
   chronicleReceiptSlot,
+} from "./chronicle-receipt";
+import {
   chronicleSequenceKey,
   readPublicChroniclePart,
   type PublicChroniclePart,
@@ -79,7 +81,7 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
     const claims = new Map<string, string | undefined>();
     for (const raw of input) {
       const key = chronicleSequenceKey(raw);
-      const slot = chronicleReceiptSlot(raw);
+      const slot = chronicleReceiptSlot(raw, event.publicPayload);
       const duplicate = slot !== undefined && claims.has(slot);
       if (slot !== undefined) {
         if (duplicate) {

@@ -398,3 +398,92 @@ describe("receipt consistency at one public transition (synthetic)", () => {
     expect(plan.diagnostics.map((d) => d.code)).toEqual(["step_gap"]);
   });
 });
+
+describe("withdrawal receipts with an independent identical effect (synthetic)", () => {
+  function pair() {
+    const opening = event(10, {
+      ...part(10, 0),
+      receipt: { kind: "withdrawalOpened" },
+    });
+    const result = event(11, {
+      ...part(10, 1, "completed"),
+      receipt: { kind: "withdrawalResolved" },
+    });
+    opening.publicPayload.hostedCreditWithdrawal = {
+      opened: { sourceDefinitionId: 1233, storedCredits: 3, maximum: 2 },
+    };
+    result.publicPayload.hostedCreditWithdrawal = {
+      resolved: {
+        sourceDefinitionId: 1233,
+        storedCredits: 2,
+        maximum: 2,
+        poolCredits: 8,
+        amount: 1,
+        effectId: 2,
+      },
+    };
+    result.publicPayload.resolvedEffects = [0, 2].map((effectId) => ({
+      effectId,
+      visibility: "public",
+      kind: "take_hosted_credits",
+      counterType: "bit",
+      removedCounterAmount: 1,
+      reason: "start_of_turn",
+      side: "corp",
+      amount: 1,
+      remainingCounters: 2,
+      sourceDefinitionId: 1233,
+    }));
+    return [opening, result] as const;
+  }
+  it("claims the original effect ID despite equal amounts and a filtered slot", () => {
+    const [opening, result] = pair();
+    result.publicPayload.chronicleParts!.push(part(11, 0, "completed", 0, 0));
+    expect(projectChronicleSequences([opening, result]).sequences).toHaveLength(
+      2,
+    );
+    result.publicPayload.chronicleParts![1] = part(11, 0, "completed", 0, 2);
+    const projection = projectChronicleSequences([opening, result]);
+    expect(projection.sequences).toHaveLength(0);
+    expect(projection.diagnostics.map((d) => d.code)).toEqual([
+      "duplicate_receipt",
+    ]);
+  });
+  it.each([{ removedCounterAmount: 2 }, { counterType: "virus" }])(
+    "rejects a contradictory counter debit %j",
+    (change) => {
+      const [opening, result] = pair();
+      Object.assign(result.publicPayload.resolvedEffects![1]!, change);
+      expect(
+        projectChronicleSequences([opening, result]).diagnostics[0]?.code,
+      ).toBe("invalid_receipt");
+    },
+  );
+  it("rejects a missing, mismatched or private debit and an invalid decline", () => {
+    for (const bad of [
+      { effectId: 1 },
+      { maximum: 3 },
+      { amount: 0 },
+      { storedCredits: 4 },
+      { poolCredits: -1 },
+    ]) {
+      const [a, b] = pair();
+      Object.assign(b.publicPayload.hostedCreditWithdrawal!.resolved!, bad);
+      expect(projectChronicleSequences([a, b]).sequences).toHaveLength(0);
+    }
+    const [a, b] = pair();
+    b.publicPayload.resolvedEffects![1]!.visibility = "private_to_side";
+    expect(projectChronicleSequences([a, b]).diagnostics[0]?.code).toBe(
+      "invalid_receipt",
+    );
+    b.publicPayload.resolvedEffects!.splice(1);
+    expect(projectChronicleSequences([a, b]).diagnostics[0]?.code).toBe(
+      "invalid_receipt",
+    );
+    const [start, end] = pair();
+    end.publicPayload.chronicleParts![0]!.status = "declined";
+    expect(projectChronicleSequences([start, end]).diagnostics[0]?.code).toBe(
+      "invalid_receipt",
+    );
+  });
+});

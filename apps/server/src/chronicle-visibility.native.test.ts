@@ -433,6 +433,8 @@ it.each([0, 1, 2])(
         const p = feed[0]!.publicPayload;
         expect(p.hostedCreditWithdrawal?.resolved).toEqual({
           sourceDefinitionId: reserve.CARD,
+          effectId: 0,
+          maximum: 2,
           amount,
           storedCredits: 2 - amount,
           poolCredits: 10 + amount,
