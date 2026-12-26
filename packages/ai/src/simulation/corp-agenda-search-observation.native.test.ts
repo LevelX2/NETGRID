@@ -140,7 +140,7 @@ it("retains a qualified search in the trace when the subsequent draw buffer bloc
 });
 
 // Put the first HQ ICE on Archives instead. Each of the next two
-// HQ runs skips the rez and encounter. Bind the discard to its new turn.
+// HQ runs skips the rez and encounter. Bind the discard to its new state version.
 function openHq() {
   const { actions } = searchPrefix;
   const branch: typeof searchPrefix = {
@@ -179,11 +179,12 @@ function shorten(state: ReturnType<typeof openHq>, count: number) {
 }
 
 function searchAndFunding(state: ReturnType<typeof openHq>) {
-  const { action, plan, search, strategy, input } = observe(state);
+  const { action, plan, search, strategy, input, after } = observe(state);
   expect(input.playerView.own.clicks).toBe(3);
   const routes = strategy.resources!.central.filter((r) => r.fort === "hq");
   expect(routes).toHaveLength(2);
   const ids = routes.map((r) => r.actionId).sort();
+  expect(new Set(ids).size).toBe(2);
   for (const { actionId, assessment } of routes) {
     expect(assessment).toMatchObject({
       status: "funding_only",
@@ -223,6 +224,7 @@ function searchAndFunding(state: ReturnType<typeof openHq>) {
     ids,
     excluded,
     claims,
+    after,
     funding: strategy.resources!.finalFunding,
   };
 }
@@ -231,6 +233,13 @@ function expectHqFunding(s: ReturnType<typeof searchAndFunding>, gap: number) {
   expect(s.excluded).toEqual([]);
   expect(s.claims).toEqual(s.ids);
   expect(s.action.type).toBe("gain_credit");
+  expect(s.after.corp).toMatchObject({ credits: 17 - gap + 1, clicks: 2 });
+  expect(s.plan.selectedPlan).toMatchObject({
+    instanceId: s.plan.leafExecutorInstanceId,
+    moduleId: "corp.economy",
+    parentInstanceId: s.plan.rootPlanInstanceId,
+    parentNeedId: s.plan.selectedStep!.needId,
+  });
   expect(s.funding).toHaveLength(2);
   const selected = s.funding.find(
     (f) => f.id === s.plan.selectedPlan!.dedupeKey,
@@ -272,7 +281,7 @@ it("keeps funding within three clicks even with an admitted search", () => {
   expectHqFunding(s, 3);
 });
 
-it("records the same contract offer when the last three cards block the draw", () => {
+it("keeps HQ funding when the last three cards already rule out the search", () => {
   const state = openHq();
   shorten(state, 3);
   expect(state.corp.rd).toHaveLength(3);
@@ -282,4 +291,5 @@ it("records the same contract offer when the last three cards block the draw", (
     retained: false,
   });
   expect(s.action.actionId).not.toBe(s.search[0]!.action);
+  expectHqFunding(s, 4);
 });
