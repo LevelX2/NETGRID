@@ -11,6 +11,7 @@ import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
 import { apply } from "../../../../tests/maintenance-window/front-money/fixture";
 import {
+  shanghai,
   shanghaiRoll,
   enterShanghai,
   reachShanghaiPass,
@@ -48,6 +49,12 @@ it.each([
 ] as const)("shows actual jack-out payments (%s)", (mode) => {
   const { state } = shanghaiRoll(mode === "free" ? 2 : 1);
   const before = reachShanghaiPass(enterShanghai(state), 2);
+  // Some cases add a controlled payment source after the native passage.
+  // Replay both sections from their respective, exact starting state.
+  const approach = before.eventLog.slice(state.eventLog.length);
+  const firstReplay = replayEvents(state, approach);
+  expect(firstReplay.ok).toBe(true);
+  expect(firstReplay.actualFinalStateHash).toBe(hashState(before));
   const bankId = "bank";
   if (mode === "bank") {
     addRunnerHandCard(before, bankId, 191);
@@ -114,14 +121,19 @@ it.each([
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(after));
   for (const side of ["corp", "runner", "observer"] as const) {
-    const read = (state: GameState) =>
+    const read = (current: GameState, count: number) =>
       side === "observer"
-        ? state.eventLog
-            .slice(-steps.length)
+        ? current.eventLog
+            .slice(-count)
             .map((e) => spectatorEvent(projectEngineEventToPublicEvent(e)))
-        : getPlayerView(state, side).publicEvents.slice(-steps.length);
-    const events = read(after);
-    expect(read(replay.state)).toEqual(events);
+        : getPlayerView(current, side).publicEvents.slice(-count);
+    const wholeRun = read(after, approach.length + steps.length);
+    expect(wholeRun[0]!.publicPayload.actionType).toBe("start_run");
+    expect([
+      ...read(firstReplay.state, approach.length),
+      ...read(replay.state, steps.length),
+    ]).toEqual(wholeRun);
+    const events = wholeRun.slice(-steps.length);
     const final = events.at(-1)!;
     const pending = events.find(
       (e) => e.publicPayload.runnerCostPenaltySupportWindowOpened === true,
@@ -135,7 +147,7 @@ it.each([
           throw e;
         },
       }) as unknown as ChronicleTranslate;
-      const ids = events.flatMap(publicChronicleCardDefinitionIds);
+      const ids = wholeRun.flatMap(publicChronicleCardDefinitionIds);
       const cardPresentationsById = Object.fromEntries(
         cards
           .filter((c) => ids.includes(c.cardDefinitionId))
@@ -301,8 +313,36 @@ it.each([
           pendingText,
         );
       }
+      const source = cardPresentationsById[shanghai]!.title;
+      const loop = normalize(
+        mode === "free"
+          ? translate("details.groupedLoopMiss", { source, die: 2 })
+          : translate("details.groupedLoopReturn", { source, die: 1, credits: 4 }),
+      );
       for (const detail of ["simple", "medium", "full"] as const) {
         const displayed = render(events, detail);
+        expect(displayed).toContain(server);
+        const grouped = render(wholeRun, detail);
+        expect(grouped).toContain(translate("group.run", { server }));
+        expect(grouped.split(server), grouped).toHaveLength(2);
+        expect(grouped.split(loop), grouped).toHaveLength(2);
+        if (detail !== "simple") {
+          expect(grouped).toContain(translate("details.groupedJackOutNoAccess"));
+          expect(displayed).toContain(noAccess);
+        }
+        expect(grouped).toMatch(
+          mode === "free"
+            ? /vor dem Zugriff|before access|avant l’accès/u
+            : /vor ICE 2|before ICE 2|avant la GLACE 2/u,
+        );
+        if (mode === "bank") {
+          const open = render(wholeRun.slice(0, -2), detail);
+          expect(open.split(server), open).toHaveLength(2);
+          expect(open).toMatch(/stehen noch 4 Credits aus|4 credits.*pending|4 crédits.*reste à effectuer/u);
+          expect(grouped).not.toMatch(/stehen noch 4 Credits aus|4 credits.*pending|4 crédits.*reste à effectuer/u);
+        }
+        for (const token of tokens)
+          expect(grouped.split(token), grouped).toHaveLength(2);
         for (const token of tokens)
           expect(displayed.split(token), displayed).toHaveLength(2);
         if (mode === "bank") {

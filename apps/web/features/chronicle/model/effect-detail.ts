@@ -40,6 +40,7 @@ export function chronicleEffectDetail(
   side: ChronicleViewer,
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
+  runGroupServerId?: string | null,
 ): Partial<ChronicleItem> | undefined {
   if (
     base.visibility === "public" &&
@@ -77,7 +78,7 @@ export function chronicleEffectDetail(
   if (rdExchange) return { title: rdExchange, category: "run" };
   const fortTrashProtection = fortTrashProtectionChronicleText(effect, catalog, t);
   if (fortTrashProtection) return { title: fortTrashProtection, category: "run" };
-  const fortLastIceLoop = fortLastIceLoopChronicleText(effect, catalog, t);
+  const fortLastIceLoop = fortLastIceLoopChronicleText(effect, catalog, t, runGroupServerId);
   if (fortLastIceLoop) return { title: fortLastIceLoop, category: "run" };
   const cyberPsychosis = cyberPsychosisChronicleText(effect, catalog, t);
   if (cyberPsychosis) return { title: cyberPsychosis, category: "run" };

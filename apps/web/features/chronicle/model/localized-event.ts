@@ -39,7 +39,7 @@ import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { semanticChronicleSubject } from "./wording";
 import { shouldMergeCardResolverEffect } from "./card-summary";
 import { publicCardTitle } from "../../cards/public-card-presentation";
-import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-location";
+import { chronicleServerLabel as semanticServerLabel, runTargetInHeading } from "./chronicle-public-location";
 import {
   semanticSocialEngineeringChoicePresentation,
   semanticTraceChoicePresentation,
@@ -866,8 +866,7 @@ export function formatSemanticChronicleEvent(
       titleKey = "event.cardAccessedInServer";
     }
   }
-  const groupedTarget = context.runGroupServerId != null &&
-    context.runGroupServerId === payload.serverId;
+  const groupedTarget = runTargetInHeading(context.runGroupServerId, payload);
   if (titleKey === "event.runStarted" && groupedTarget)
     titleKey = "event.groupedRunStarted";
   if (

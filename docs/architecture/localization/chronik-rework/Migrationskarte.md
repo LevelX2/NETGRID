@@ -140,6 +140,14 @@ wiederkehrenden Credits eine Zweckbindung, die den regulären Start
 ausschließt. Den tatsächlichen Einzug belegt inzwischen
 [`runCreditPayments`](../../engine/public-event-payload-architecture.md#bezahlte-run-kosten).
 
+**Run-Kopf und Einzelmeldung (04a.12.4b–c).** Eine sichtbare
+Run-Überschrift trägt die gemeinsame Ortsangabe. Gegenproben sind der
+Abbruch vor dem Zugriff und der kostenpflichtige Abbruch vor ICE 2 nach
+dem Wurf von Stadtnetz von Shanghai. Ohne Kopf bleibt das Fort bei der
+Meldung. Ein abweichender Ort bleibt auch innerhalb der Gruppe stehen.
+Weitere Prüfpfade sind der Zugkopf in einem Ausschnitt, der Start durch
+eine Karte sowie Zugriffe, Fortwechsel und eigenständige Karteneffekte.
+
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten
 entfernten Fort den Eintritt im HQ aus. Der gleichzeitige Zählwert von

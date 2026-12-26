@@ -1,6 +1,17 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import type { ChronicleTranslate } from "./types";
 
+/** A continuation can refer implicitly to its group. An explicit different
+ * location or an unbound label must remain visible. Never compare UI text. */
+export function runTargetInHeading(
+  groupServerId: string | null | undefined,
+  payload: { serverId?: unknown; serverLabel?: unknown },
+): boolean {
+  return groupServerId != null &&
+    (payload.serverId === groupServerId ||
+      (payload.serverId === undefined && payload.serverLabel === undefined));
+}
+
 export function chronicleServerLabel(
   value: string | undefined,
   translate: ChronicleTranslate,

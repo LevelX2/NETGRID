@@ -198,6 +198,7 @@ export function formatChronicleEffectItems(
           side,
           translate,
           cardPresentationsById,
+          context.runGroupServerId,
         ),
       };
     });

@@ -1,3 +1,4 @@
+import { runTargetInHeading } from "../chronicle-public-location";
 import { jackOutProgramOutcome, runCreditPaymentText } from "../run-credit-payment";
 import { rezPayment } from "../rez-payment";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
@@ -356,12 +357,13 @@ export function passAndRunContinuationDetail(
       "run",
     );
   if (action === "jack_out") {
+    const grouped = runTargetInHeading(context.runGroupServerId, facts.p);
     const payments = runCreditPaymentText(facts.event, name, t);
     const avoided = jackOutProgramOutcome(facts.event, name, t);
     if (avoided) payments.push(avoided.outcome);
     if (b("runnerCostPenaltySupportWindowOpened") === true)
       return {
-        title: t("event.jackOutFunding", {
+        title: t(grouped ? "event.groupedJackOutFunding" : "event.jackOutFunding", {
           subject,
           server,
           amount: known(n("jackOutAdditionalCost")),
@@ -371,10 +373,10 @@ export function passAndRunContinuationDetail(
     const number = n("jackOutIcePosition");
     const titleKey =
       number !== undefined
-        ? "event.runJackedOutBeforeIce"
+        ? grouped ? "event.groupedJackOutBeforeIce" : "event.runJackedOutBeforeIce"
         : b("jackOutBeforeAccess") === true
-          ? "event.runJackedOutBeforeAccess"
-          : "event.runJackedOut";
+          ? grouped ? "event.groupedJackOutBeforeAccess" : "event.runJackedOutBeforeAccess"
+          : grouped ? "event.groupedJackOut" : "event.runJackedOut";
     const title = t(titleKey, { subject, server, number: known(number) });
     return {
       ...avoided?.card,
@@ -384,7 +386,7 @@ export function passAndRunContinuationDetail(
             outcomes: payments.map((payment) => payment.replace(/\.$/u, "")).join(" · "),
           })
         : title,
-      description: detail("jackOutNoAccess", { server }),
+      description: detail(grouped ? "groupedJackOutNoAccess" : "jackOutNoAccess", { server }),
     };
   }
   if (ability === "rio_de_janeiro_passed_ice") {

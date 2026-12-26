@@ -1,5 +1,5 @@
 import { freeBankSupport } from "../../test-utils/chronicle-support";
-import { markupAttributes } from "../../test-utils/markup";
+import { markupAttributes, markupText } from "../../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import * as zone from "../game-board/ZoneFrame";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -102,6 +102,13 @@ describe.each(["de", "en", "fr"] as const)(
             expect(markupAttributes(html, "button", "aria-label").filter(label => label === t("panel.collapseGroup", { group }))).toHaveLength(1);
             expect(markupAttributes(html, "span", "aria-label").filter(label => label === zoneT("icon", { label: group }))).toHaveLength(1);
             expect(runIdentity()).toEqual(original);
+            expect(markupText(html).split(expectedLabel)).toHaveLength(2);
+            const foreign = serverId === "hq" ? "rd" : "hq";
+            const unrelated = event(3, "jack_out", {
+              serverId: foreign, jackOutBeforeAccess: true,
+            });
+            expect(markupText(render([events[1]!, unrelated], locale, viewer)))
+              .toContain(t(`server.${foreign}`));
           } finally {
             spy.mockRestore();
           }

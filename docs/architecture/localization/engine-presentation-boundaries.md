@@ -710,8 +710,12 @@ unmittelbaren und den durch Abwurf verzögerten Wechsel.
 
 Im Panel bezeichnet `runGroupServerId` das Fort der sichtbaren
 Run-Überschrift. Stimmen die öffentlichen Fortkennungen überein, genügt
-dieser Ort bei Runbeginn, Fortsetzung und Begegnungsgebühr. Ein
-Einzelereignis, ein Ausschnitt ohne Runbeginn und ein Aktionshinweis
+dieser Ort bei Runbeginn, Fortsetzung, Begegnungsgebühr, Rückkehr zum
+äußersten ICE und Abbruch. Fehlt bei der Fortsetzung oder beim Abbruch
+eine eigene Ortsangabe, bezieht sich die Aktion auf den angezeigten Run.
+Eine bloße Ortsbezeichnung ohne Kennung bleibt erhalten. Wurf, Position,
+Abbruchpreis, offene Finanzierung und tatsächliche Zahlung bleiben lesbar.
+Ein Einzelereignis, ein Ausschnitt ohne Runbeginn und ein Aktionshinweis
 brauchen ihren eigenen Ort. Ein Rez in einem anderen Fort nennt die
 Position der aktivierten Karte. Den Zahlungsvorgang bindet allein
 `encounterTaxServerId` an das angegriffene Fort. Eine Umleitung eröffnet

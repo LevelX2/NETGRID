@@ -170,6 +170,11 @@ it.each([true, false])(
           expect(ids(open)).toEqual(expect.arrayContaining(creditIds));
           if (run) {
             expect(ids(open)).toContain(String(start!.eventId));
+            expect(markupText(open).split(t("server.hq"))).toHaveLength(2);
+            const exit = events.find(e => e.publicPayload.actionType === "jack_out")!;
+            const isolated = render([exit], context, locale, side, new Set(), loaded);
+            expect(markupText(isolated)).toContain(t("server.hq"));
+            expect(labels(isolated)).not.toContain(collapse(runGroup));
             const onlyTurn = show(runClosed);
             expect(labels(onlyTurn)).toEqual([
               collapse(turnGroup),
