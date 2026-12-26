@@ -7558,8 +7558,19 @@ nach dem Fehlschlag ohne Vertrag. Vor dem Ziehen ist der Treffer unbekannt.
 | Wechselwirkung | Schon vor der [Ziehzulassung](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts) kann ein finanziertes Suchangebot in der [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts) längerfristige Finanzierung einer Zentrale verdrängen (`funded_search_first`). Das belegt weder die spätere Zulassung noch die Wahl. Eine unmittelbare Sieggefahr ist von dieser Sperre ausgenommen. |
 | Auswahl | Erst die zugelassenen Pläne konkurrieren im Zugplaner. Maestro kann nur die dort verbliebenen Alternativen abwägen. Nach dem Ziehen entscheidet der Planer mit dem neuen Wissen erneut. |
 
-**Grenzen der Zusammenführung.** Die wiederholte Bestandsprüfung für die
-Suchanlässe lässt sich pro Entscheidung bündeln. Der
+**Gemeinsamer Bestand.** Bei der [Abstimmung der Wertungsprojekte](../../../packages/ai/src/corp/score/score-discovery.ts)
+ermittelt die Wertung aus der sichtbaren Hand die Kopien für den Abgleich
+vorbereiteter Einbauten. Dieselbe Liste liefert die Anzahl für die
+Rückführung in F&E und die reguläre Suche. Einzelne Umwandlungswege
+und die Handinventur vor der Ziehzulassung prüfen weiterhin ihre eigenen
+Voraussetzungen. Die
+[Schnittstelle zur Suche](../../../packages/ai/src/runtime/plan-first/corp.ts)
+übergibt die Anzahl unverändert. Für die Bedarfsprüfung zählt, ob sie
+positiv ist. Ein Suchangebot trägt immer den tatsächlichen Bestand.
+Beim optionalen Ziehen vor der Hauptphase gilt die zu diesem Zeitpunkt
+sichtbare Hand.
+
+**Grenzen der Zusammenführung.** Der
 [Gesamtbestand stehlbarer Punkte](../../../packages/ai/src/runtime/corp-known-agenda-inventory.ts)
 unterscheidet HQ und Nebenforte nicht. Für die Bedarfsprüfung ist der Ort
 entscheidend. Die gesonderte Prüfung eines offenen HQ beim Vertragsweg bleibt

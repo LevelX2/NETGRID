@@ -30,8 +30,9 @@ export function scoreAgendaSearchNeed(
   input: AiDecisionInput,
   central: number,
   allocation: CorpCentralDefenseAllocation | undefined,
+  inHq: boolean,
 ) {
-  const block = currentAgendaBlock(input);
+  const block = currentAgendaBlock(input, inHq);
   if (block) return { kind: block } as const;
   const window = cheapestAgendaSearchStop(input, central);
   if (window)
@@ -77,7 +78,7 @@ function searchAfterScore(
 export function corpStartDrawAgendaSearchServerId(
   input: AiDecisionInput,
 ): string | undefined {
-  if (currentAgendaBlock(input)) return;
+  if (currentAgendaBlock(input, hasCurrentHqAgenda(input))) return;
   return agendaSearchServers(input)[0]?.id;
 }
 
@@ -93,10 +94,14 @@ function cheapestAgendaSearchStop(
     .sort((a, b) => a.rez - b.rez)[0];
 }
 
-function currentAgendaBlock(input: AiDecisionInput) {
-  const inHq = input.playerView.own.gripOrHq.some(
+// The optional start draw uses the hand in its own choice window.
+export function hasCurrentHqAgenda(input: AiDecisionInput) {
+  return input.playerView.own.gripOrHq.some(
     (card) => card.known && card.type === "agenda",
   );
+}
+
+function currentAgendaBlock(input: AiDecisionInput, inHq: boolean) {
   const installed = input.playerView.servers.some(
     (server) =>
       isRemoteServerId(server.id) &&

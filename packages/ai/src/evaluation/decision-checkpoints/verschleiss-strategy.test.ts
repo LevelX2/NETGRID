@@ -28,7 +28,7 @@ import {
 import { buildCorpDeckPlaybook } from "../../corp-deck-playbook";
 import { buildDeckStrategyProfile } from "../../deck-doctrine-strategy";
 import { addInstalledRunnerProgramForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
-import { scoreAgendaSearchNeed } from "../../corp/score/score-start-draw-need";
+import { hasCurrentHqAgenda, scoreAgendaSearchNeed } from "../../corp/score/score-start-draw-need";
 import { corpFundedCentralProtectionReserve } from "../../corp/defense/corp-server-protection-reserve";
 
 afterEach(() => resetResidentPlanPortfolioMemory());
@@ -65,7 +65,12 @@ it("keeps a funded vacant fort as a search purpose without a known R&D inventory
   const { ownDeckSnapshot, ...input } = position(46).input;
   expect(ownDeckSnapshot).toBeDefined();
   expect(
-    scoreAgendaSearchNeed(input, corpFundedCentralProtectionReserve(input), undefined),
+    scoreAgendaSearchNeed(
+      input,
+      corpFundedCentralProtectionReserve(input),
+      undefined,
+      hasCurrentHqAgenda(input),
+    ),
   ).toMatchObject({
     kind: "funded_fort",
     window: { serverId: "r1", rez: 4 },
@@ -89,6 +94,7 @@ it.each([40, 46, 71, 86])(
           input,
           corpFundedCentralProtectionReserve(input),
           undefined,
+          hasCurrentHqAgenda(input),
         ),
       ).toMatchObject({ kind: "funded_fort", window: { serverId: "r1", rez: 4 } });
       expect(select(input, hand).type).toBe("draw_card");
@@ -272,6 +278,7 @@ it.each(["matching", "cash", "last_click", "excess"])(
           input,
           corpFundedCentralProtectionReserve(input),
           undefined,
+          hasCurrentHqAgenda(input),
         ),
       ).not.toMatchObject({ kind: "funded_fort" });
     expect(chooseAiAction(input).actionId).not.toBe(draw.actionId);
