@@ -18,7 +18,6 @@ export function resolveReplacementChoiceAndResume(
   const state = host.state;
   host.replacement.resolveReplacementChoice(state, legalAction, playerAction);
   if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
-  resumeAccessDamageIfReady(host, state, legalAction);
   resumeRunStartDamageIfReady(host, state, legalAction);
 }
 
@@ -71,7 +70,6 @@ export function resolveEventModificationAndResume(
     host.run.resumeRunEndTrashUsedBreakers(state, legalAction);
   resumeRunStartDamageIfReady(host, state, legalAction);
   resumeDamageFollowupIfReady(host, state, legalAction);
-  resumeAccessDamageIfReady(host, state, legalAction);
 }
 
 export function resolveDamageReplacementAndResume(
@@ -88,7 +86,6 @@ export function resolveDamageReplacementAndResume(
   if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
   resumeRunStartDamageIfReady(host, state, legalAction);
   resumeDamageFollowupIfReady(host, state, legalAction);
-  resumeAccessDamageIfReady(host, state, legalAction);
 }
 
 function resumeTagDamageBeforeContinuations(
@@ -99,11 +96,7 @@ function resumeTagDamageBeforeContinuations(
   const suspended = resumeTagDamageReactions(state, legalAction);
   if (suspended) return true;
   advanceExecution(host, legalAction);
-  // The access owner records the completed damage and clears its continuation
-  // even when that damage already ended the run. It never executes later steps
-  // after a winner, so terminal finalization must still reach that owner.
-  if (state.winner) resumeAccessDamageIfReady(host, state, legalAction);
-  return suspended || Boolean(state.winner);
+  return Boolean(state.winner);
 }
 
 /** A reaction may end in the choice itself or in an automatic substep. */
@@ -122,7 +115,6 @@ export function resumeDamageExecution(
   if (!rewards || state.pendingFirstDamageRewards || state.winner) return;
   resumeRunStartDamageIfReady(host, state, legalAction);
   resumeDamageFollowupIfReady(host, state, legalAction);
-  resumeAccessDamageIfReady(host, state, legalAction);
   if (state.winner || state.pendingChoice) return;
   if (rewards.resumeTurn === "runner_start")
     host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
@@ -157,26 +149,6 @@ function resumeDamageFollowupIfReady(
     sourceDefinitionId: followup.sourceDefinitionId,
     selfTrashed: true,
   };
-}
-
-function resumeAccessDamageIfReady(
-  host: PendingChoiceResolutionHost,
-  state: GameState,
-  legalAction: LegalAction,
-): void {
-  const continuation = state.pendingAccessEffectDamageContinuation;
-  if (!continuation) return;
-  const completedDamageBeforeReward =
-    !!state.pendingFirstDamageRewards &&
-    !continuation.damageResolved &&
-    legalAction.payload?.damageResolved === true;
-  if (
-    (state.pendingChoice && !completedDamageBeforeReward) ||
-    state.eventModificationWindow ||
-    state.replacementWindow
-  )
-    return;
-  host.access.resumeAccessEffectAfterDamagePrevention(state, legalAction);
 }
 
 function resumeRunStartDamageIfReady(

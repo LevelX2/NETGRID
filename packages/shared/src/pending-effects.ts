@@ -103,7 +103,8 @@ export type PendingAddTagContinuation =
       tagStepIndex: number;
       nextStepIndex: number;
       accessZone: "installed" | "hq" | "rd" | "archives";
-      runnerTagsBefore: number;
+      sourceDefinitionId: CardDefinitionId;
+      receivedTags?: number;
     }
   | {
       kind: "card_effect_on_play";

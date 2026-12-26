@@ -705,8 +705,8 @@ function pendingChoiceHost(
       ),
     },
     access: {
-      resumeAccessEffectAfterDamagePrevention: unexpected(
-        "resumeAccessEffectAfterDamagePrevention",
+      resumeAccessEffectAfterDamage: unexpected(
+        "resumeAccessEffectAfterDamage",
       ),
       resolveAccessProgramInstallMemoryChoice: unexpected(
         "resolveAccessProgramInstallMemoryChoice",

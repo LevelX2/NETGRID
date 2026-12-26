@@ -63,6 +63,26 @@ weiter die [Schadensauflösung](damage-runtime-architecture.md).
 Die [Prüfung der Stapeloperationen](../../../packages/engine/src/mechanics/execution-stack.test.ts)
 deckt eine blockierte Rückgabe über Speichern und Laden, eine neu geöffnete
 Wahl, Spielende und den Abbruch durch eine ungültige Bindung ab. Die
-Integration der Regelmodule und der Nachweis über echte Spieleraktionen
-gehören zu [LION-08](project-lion.md#lion-08--pilot-mit-dem-bezahlten-stresstest)
+Integration der Regelmodule ist über echte Spieleraktionen belegt in [LION-08](project-lion.md#lion-08--pilot-mit-dem-bezahlten-stresstest)
 und [LION-09](project-lion.md#lion-09--trap-und-entscheidung-über-den-umfang).
+
+## Ablauf im Spiel
+
+Die [gemeinsame Rückkehr](../../../packages/engine/src/game/choices/advance-execution.ts)
+prüft nach einer Antwort und nach automatischen Teilschritten den obersten
+Eintrag. Das ist wichtig, wenn die Korp-Entscheidung beendet ist, die
+zugehörige Ziehung aber erst danach abgeschlossen wird. Die Abfrage ohne
+Stapel kostet einen Feldzugriff. Nur bei einer wartenden Antwort prüft
+die [Bindung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+die zugehörigen Quellen und Kennungen. Diese Prüfung berührt bei den Piloten
+höchstens zwei Einträge. Sie verhindert zum Beispiel das Wiederholen
+derselben Zahlung bei einem doppelt gespeicherten Rückweg oder eine Antwort
+für eine andere Zugriffskarte. Ein unpassender Auftrag wird abgelehnt.
+Die ausführlichere Prüfung importierter Zustände bleibt getrennt.
+
+Die [Ausspielfolge](damage-runtime-architecture.md#geordnete-on-play-effekte)
+verwendet wieder die ursprünglich bezahlte Aktion. Der
+[Zugriff](access-runtime-architecture.md) bleibt am aktuellen Run und der
+gewählten Wirkung der Karte gebunden. Die Verarbeitung einer nachträglichen
+Tag-Vermeidung und die Reihenfolge weiterer Zugriffskarten behalten eigene
+Zuständigkeiten.

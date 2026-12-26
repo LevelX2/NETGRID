@@ -1,3 +1,4 @@
+import { suspendExecution } from "../../mechanics/execution-stack";
 import {
   isChoiceSourceOf,
   readChoiceBindings,
@@ -8,8 +9,9 @@ import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program
 import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
-import type { CardInstanceId, LegalAction } from "@netgrid/shared";
+import type { AccessDamageFrame, CardInstanceId, LegalAction } from "@netgrid/shared";
 import {
+  accessDamageReceipt,
   cardImplementationAccessZone,
   executeCardImplementationAccessEffectSteps,
   accessEffectApplies,
@@ -285,10 +287,11 @@ export function resumeAccessEffectAfterTagPrevention(
     effect,
     false,
   );
-  const tagsAdded = Math.max(
-    0,
-    host.state.runner.tags - continuation.runnerTagsBefore,
-  );
+  const tagsAdded = continuation.receivedTags;
+  if (definition.id !== continuation.sourceDefinitionId ||
+      tagsAdded === undefined || !Number.isSafeInteger(tagsAdded) ||
+      tagsAdded < 0 || tagsAdded > tagStep.amount)
+    throw Error("access_tag_receipt_missing");
   legalAction.resolvedEffects = [
     ...(legalAction.resolvedEffects ?? []),
     {
@@ -319,13 +322,11 @@ export function resumeAccessEffectAfterTagPrevention(
   );
 }
 
-export function resumeAccessEffectAfterDamagePrevention(
+export function resumeAccessEffectAfterDamage(
   host: AccessEffectHandlerHost,
+  continuation: AccessDamageFrame,
 ): void {
   const legalAction = requireLegalAction(host);
-  const continuation = host.state.pendingAccessEffectDamageContinuation;
-  if (!continuation)
-    throw new Error("Es ist keine Access-Damage-Fortsetzung offen.");
   // Lethal damage has already ended the run when the prevention choice closes.
   const flatlineEndedRun =
     host.state.gameEndReason === "flatline" &&
@@ -333,11 +334,12 @@ export function resumeAccessEffectAfterDamagePrevention(
     legalAction.payload?.damageResolved === true &&
     legalAction.payload.flatline === true;
   if (
-    (host.state.pendingChoice && !host.state.pendingFirstDamageRewards) ||
+    (host.state.pendingChoice && continuation.step !== "finish_damage") ||
     host.state.replacementWindow ||
     host.state.eventModificationWindow ||
     (!flatlineEndedRun &&
-      host.state.run?.accessedCardId !== continuation.sourceCardId)
+      (host.state.run?.accessedCardId !== continuation.sourceCardId ||
+        host.state.run.runId !== continuation.runId))
   )
     throw new Error("Der Access-Damage-Kontext ist nicht mehr gültig.");
   const definition = host.cards.definitionFor(continuation.sourceCardId);
@@ -351,6 +353,8 @@ export function resumeAccessEffectAfterDamagePrevention(
   const damageStep = effect?.effects[continuation.damageStepIndex];
   if (
     !effect ||
+    definition.id !== continuation.sourceDefinitionId ||
+    continuation.nextStepIndex !== continuation.damageStepIndex + 1 ||
     accessZone !== continuation.accessZone ||
     !effect.sourceZones.includes(accessZone) ||
     (effect.ignoreIfAccessedFrom ?? []).includes(accessZone) ||
@@ -360,39 +364,33 @@ export function resumeAccessEffectAfterDamagePrevention(
   )
     throw new Error("Die Access-Damage-Fortsetzung ist veraltet.");
 
-  if (!continuation.damageResolved) {
-    setAccessEffectBasePayload(
-      legalAction,
-      definition,
-      accessZone,
-      effect,
-      false,
-    );
-    legalAction.resolvedEffects = [
-      ...(legalAction.resolvedEffects ?? []),
-      {
-        effectId: accessEffectId(
+  setAccessEffectBasePayload(legalAction, definition, accessZone, effect, false);
+  if (continuation.step === "finish_damage") {
+    if (legalAction.payload?.damageResolved === true) {
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        accessDamageReceipt(
+          legalAction,
           definition,
           continuation.sourceCardId,
           continuation.damageStepIndex,
-          damageStep.kind,
+          damageStep,
         ),
-        kind: "damage",
-        visibility: damageStep.visibility,
-        side: "runner",
-        amount: Number(legalAction.payload?.damageAmount ?? 0),
-        damageType: damageStep.damageType,
-        cardsTrashed: Number(legalAction.payload?.cardsTrashed ?? 0),
-        reason: "access_effect",
-        sourceDefinitionId: definition.id,
-        sourceTitle: definition.title,
-      },
-    ];
-    continuation.damageResolved = true;
+      ];
+    } else if (
+      legalAction.payload?.originalEventType !== "damage" ||
+      legalAction.payload.replacementOutcome !== "replaced"
+    )
+      throw Error("access_damage_completion_missing");
   }
-  if (host.state.pendingChoice) return;
-  delete host.state.pendingAccessEffectDamageContinuation;
-  if (host.state.winner) return;
+  if (host.state.winner || continuation.nextStepIndex === effect.effects.length)
+    return;
+  if (host.state.pendingFirstDamageRewards) {
+    if (host.state.pendingFirstDamageRewards.damageId !== continuation.damageId)
+      throw Error("access_damage_reaction_mismatch");
+    suspendExecution(host.state, { ...continuation, step: "continue_effects" });
+    return;
+  }
   executeCardImplementationAccessEffectSteps(
     host,
     continuation.sourceCardId,

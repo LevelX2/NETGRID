@@ -525,6 +525,8 @@ export function validateChoiceContinuations(
       );
   }
   const onPlayDamage = state.executionStack?.[0];
+  if (onPlayDamage?.kind === "access_damage" && !state.pendingChoice)
+    errors.push("Access damage requires a pending choice.");
   if (onPlayDamage?.kind === "on_play_damage") {
     if (
       !onPlayDamage.originAction ||

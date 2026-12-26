@@ -14,7 +14,13 @@ import {
 export const PHARMACY = 732;
 export function firstDamageRewardFixture(
   copies = 2,
-  options: { box?: boolean; crash?: boolean } = {},
+  options: {
+    box?: boolean;
+    crash?: boolean;
+    rdInterface?: boolean;
+    tagAnswers?: boolean;
+    virus?: boolean;
+  } = {},
 ) {
   const runnerDeck = {
     ...ONR_V1_1_2K_RUNNER_DECK,
@@ -28,6 +34,13 @@ export function firstDamageRewardFixture(
       { id: 40, quantity: 2 },
       { id: 383, quantity: 2 },
       { id: 730, quantity: 1 },
+      ...(options.tagAnswers
+        ? [
+            { id: 373, quantity: 1 },
+            { id: 678, quantity: 1 },
+          ]
+        : []),
+      ...(options.rdInterface ? [{ id: 351, quantity: 1 }] : []),
     ],
   };
   let state = toRunnerTurn(
@@ -40,6 +53,7 @@ export function firstDamageRewardFixture(
           ...ONR_V1_1_2K_CORP_DECK.cards.filter(
             (c) => ![470, 469, 446, 514, 525, 62, 557].includes(c.id),
           ),
+          ...(options.virus ? [{ id: 560, quantity: 1 }] : []),
           ...[470, 469, 446, 514, 525, 62, 557].map((id) => ({
             id,
             quantity: 2,

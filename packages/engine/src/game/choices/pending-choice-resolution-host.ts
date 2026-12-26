@@ -1,4 +1,5 @@
 import type {
+  AccessDamageFrame,
   OnPlayDamageFrame,
   CardCreditGainContinuation,
   CardInstanceId,
@@ -177,7 +178,11 @@ export type PendingChoiceResolutionHost = {
     resolveRunHardwareSearch?: ResolveChoice;
     resolveSuccessfulRunSparePart?: ResolveChoice;
     resolveSuccessfulRunCounterSabotage?: ResolveChoice;
-    resumeAccessEffectAfterDamagePrevention: ResumeChoice;
+    resumeAccessEffectAfterDamage: (
+      state: GameState,
+      legalAction: LegalAction,
+      frame: AccessDamageFrame,
+    ) => void;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;
     resolveSuccessfulRunCreditReplacementChoice: ResolveChoice;

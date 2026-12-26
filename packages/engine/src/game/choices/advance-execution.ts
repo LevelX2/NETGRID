@@ -25,7 +25,7 @@ export function advanceExecution(
           frame,
         );
       case "access_damage":
-        throw Error("access_damage_execution_unbound");
+        return host.access.resumeAccessEffectAfterDamage(state, action, frame);
       default:
         throw Error("execution_kind_invalid");
     }

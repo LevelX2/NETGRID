@@ -1,3 +1,6 @@
+import { accessSourceActive } from "./access-source-activation";
+import { suspendExecution } from "../../mechanics/execution-stack";
+import { isCapturingDamageForQuote } from "../action-quote-projection";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import { executeCreditLoss } from "../../ability-engine/credit-loss";
 import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
@@ -18,6 +21,7 @@ import type {
   ChoiceRequest,
   DamageType,
   LegalAction,
+  PendingAddTagContinuation,
   ResolvedGameEffect,
 } from "@netgrid/shared";
 import type {
@@ -123,32 +127,12 @@ export function installedAccessActivationMet(
   effect: CardAccessEffectImplementation,
   accessZone: CardAccessZone,
 ): boolean {
-  if (host.cards.mustInstance(cardId).maintenance) return false;
-  if (accessZone !== "installed") return true;
-  const definition = host.cards.definitionFor(cardId);
-  const rezzed = host.cards.mustInstance(cardId).rezzed === true;
-  // Agendas cannot be rezzed.  Their printed on-access effect is therefore
-  // active while installed unless the CardSpec says otherwise.  Rezzable
-  // sources remain fail-closed on the established rezzed default.
-  const activation =
-    effect.installedSourceActivation ??
-    (definition.type === "agenda" ? "any_rez_state" : "requires_rezzed");
-  switch (activation) {
-    case "requires_rezzed":
-      return rezzed;
-    case "unrezzed_only":
-      return !rezzed;
-    case "any_rez_state":
-      return true;
-    default: {
-      const unknown = activation as string;
-      throw new Error(
-        `Unsupported CardImplementation installed access activation: ${
-          unknown
-        }`,
-      );
-    }
-  }
+  return accessSourceActive(
+    host.cards.mustInstance(cardId),
+    host.cards.definitionFor(cardId),
+    effect,
+    accessZone,
+  );
 }
 
 export function accessIcebreakerCounterAmount(
@@ -589,7 +573,7 @@ export function executeCardImplementationAccessEffectSteps(
   const resolvedEffects: ResolvedGameEffect[] = [];
   for (const [index, step] of effect.effects.entries()) {
     if (index < startStepIndex) continue;
-    executeCardImplementationAccessEffectStep(
+    const result = executeCardImplementationAccessEffectStep(
       host,
       cardId,
       definition,
@@ -607,7 +591,7 @@ export function executeCardImplementationAccessEffectSteps(
         "murphy.access_mark",
       ) ||
       host.state.pendingAddTagContinuation ||
-      host.state.pendingAccessEffectDamageContinuation
+      result === "suspended"
     ) {
       if (resolvedEffects.length > 0) {
         legalAction.resolvedEffects = [
@@ -636,6 +620,40 @@ export function accessEffectId(
   return `${definition.id}.${sanitizeId(cardId)}.access_effect.${index}.${kind}`;
 }
 
+export function accessDamageReceipt(
+  action: LegalAction,
+  definition: CardDefinition,
+  cardId: CardInstanceId,
+  index: number,
+  step: Extract<CardAccessEffectStepImplementation, {
+    kind: "damage" | "damage_with_runner_prevention_surcharge" | "damage_from_source_advancement_counters"
+  }>,
+): ResolvedGameEffect {
+  const { damageAmount, cardsTrashed, damageType } = action.payload ?? {};
+  if (
+    typeof damageAmount !== "number" ||
+    !Number.isSafeInteger(damageAmount) ||
+    damageAmount < 0 ||
+    typeof cardsTrashed !== "number" ||
+    !Number.isSafeInteger(cardsTrashed) ||
+    cardsTrashed < 0 ||
+    damageType !== step.damageType
+  )
+    throw Error("access_damage_result_invalid");
+  return {
+    effectId: accessEffectId(definition, cardId, index, step.kind),
+    kind: "damage",
+    visibility: step.visibility,
+    side: "runner",
+    amount: damageAmount,
+    damageType: step.damageType,
+    cardsTrashed,
+    reason: "access_effect",
+    sourceDefinitionId: definition.id,
+    sourceTitle: definition.title,
+  };
+}
+
 export function executeCardImplementationAccessEffectStep(
   host: AccessEffectHandlerHost,
   cardId: CardInstanceId,
@@ -645,7 +663,7 @@ export function executeCardImplementationAccessEffectStep(
   index: number,
   effectIndex: number,
   resolvedEffects: ResolvedGameEffect[],
-): void {
+): void | "suspended" {
   const legalAction = requireLegalAction(host);
   switch (step.kind) {
     case "allow_agenda_decline_for_credits":
@@ -751,96 +769,81 @@ export function executeCardImplementationAccessEffectStep(
       });
       return;
     }
+    case "damage_from_source_advancement_counters":
     case "damage_with_runner_prevention_surcharge":
     case "damage": {
+      let amount;
+      if (step.kind === "damage_from_source_advancement_counters") {
+        const advancementCounterCount = Math.max(
+          0,
+          Math.floor(host.cards.mustInstance(cardId).advancementCounters),
+        );
+        amount = advancementCounterCount > 0
+          ? advancementCounterCount * step.amountPerCounter
+          : step.minimumAmount;
+        legalAction.payload = {
+          ...legalAction.payload,
+          advancementCounterCount,
+          damageAmount: amount,
+        };
+        if (amount <= 0) return;
+      } else {
+        amount = step.amount;
+      }
       const suspended = host.damage.resolveDamageOperation(
         step.damageType,
-        step.amount,
+        amount,
         definition.id,
         step.kind === "damage_with_runner_prevention_surcharge"
           ? step.preventionSurcharge
           : undefined,
       );
-      if (suspended) {
-        host.state.pendingAccessEffectDamageContinuation = {
-          sourceCardId: cardId,
-          effectIndex,
-          damageStepIndex: index,
-          nextStepIndex: index + 1,
-          accessZone: cardImplementationAccessZone(host, cardId),
-          ...(legalAction.payload?.damageResolved === true
-            ? { damageResolved: true as const }
-            : {}),
-        };
+      const resolved = legalAction.payload?.damageResolved === true;
+      if (resolved) {
+        resolvedEffects.push(
+          accessDamageReceipt(legalAction, definition, cardId, index, step),
+        );
       }
-      if (legalAction.payload?.damageResolved === true) {
-        resolvedEffects.push({
-          effectId: accessEffectId(definition, cardId, index, "damage"),
-          kind: "damage",
-          visibility: step.visibility,
-          side: "runner",
-          amount: Number(legalAction.payload.damageAmount ?? step.amount),
-          damageType: step.damageType,
-          cardsTrashed: Number(legalAction.payload.cardsTrashed ?? 0),
-          reason: "access_effect",
-          sourceDefinitionId: definition.id,
-          sourceTitle: definition.title,
-        });
+      if (!suspended || host.state.winner) return;
+      if (isCapturingDamageForQuote(host.state)) return "suspended";
+      // After an immediate result, only a later effect needs this caller.
+      if (resolved && index + 1 === effect.effects.length) return "suspended";
+      const damageId = resolved
+        ? host.state.pendingFirstDamageRewards?.damageId
+        : host.state.imminentEvent?.payload.damageId;
+      if (typeof damageId !== "string" || !damageId)
+        throw Error("access_damage_event_missing");
+      const run = host.state.run;
+      if (!run || run.accessedCardId !== cardId)
+        throw Error("access_damage_run_missing");
+      const paidCredits = effect.cost?.kind === "corp_may_pay_credits"
+        ? legalAction.payload?.ambushPaidCost
+        : 0;
+      if (typeof paidCredits !== "number" || !Number.isSafeInteger(paidCredits) || paidCredits < 0)
+        throw Error("access_damage_payment_missing");
+      if (effect.cost?.kind === "corp_may_pay_credits" &&
+          effect.cost.repeat === "per_damage_increment") {
+        // Prevention will change the amount of this event. Keep the actual
+        // paid packet size for the whole window, including subsequent offers.
+        const event = host.state.imminentEvent;
+        if (event?.eventType !== "damage" || legalAction.payload?.ambushPaidDamage !== amount)
+          throw Error("access_damage_package_missing");
+        event.payload.ambushPaidDamage = amount;
       }
-      return;
-    }
-    case "damage_from_source_advancement_counters": {
-      const advancementCounterCount = Math.max(
-        0,
-        Math.floor(host.cards.mustInstance(cardId).advancementCounters),
-      );
-      const amount =
-        advancementCounterCount > 0
-          ? advancementCounterCount * step.amountPerCounter
-          : step.minimumAmount;
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        advancementCounterCount,
-        damageAmount: amount,
-      };
-      if (amount <= 0) return;
-      const suspended = host.damage.resolveDamageOperation(
-        step.damageType,
-        amount,
-        definition.id,
-      );
-      if (suspended) {
-        host.state.pendingAccessEffectDamageContinuation = {
-          sourceCardId: cardId,
-          effectIndex,
-          damageStepIndex: index,
-          nextStepIndex: index + 1,
-          accessZone: cardImplementationAccessZone(host, cardId),
-          ...(legalAction.payload?.damageResolved === true
-            ? { damageResolved: true as const }
-            : {}),
-        };
-      }
-      if (legalAction.payload?.damageResolved === true) {
-        resolvedEffects.push({
-          effectId: accessEffectId(
-            definition,
-            cardId,
-            index,
-            "damage_from_source_advancement_counters",
-          ),
-          kind: "damage",
-          visibility: step.visibility,
-          side: "runner",
-          amount: Number(legalAction.payload.damageAmount ?? amount),
-          damageType: step.damageType,
-          cardsTrashed: Number(legalAction.payload.cardsTrashed ?? 0),
-          reason: "access_effect",
-          sourceDefinitionId: definition.id,
-          sourceTitle: definition.title,
-        });
-      }
-      return;
+      suspendExecution(host.state, {
+        kind: "access_damage",
+        step: resolved ? "continue_effects" : "finish_damage",
+        damageId,
+        sourceDefinitionId: definition.id,
+        sourceCardId: cardId,
+        runId: run.runId,
+        effectIndex,
+        damageStepIndex: index,
+        nextStepIndex: index + 1,
+        accessZone: cardImplementationAccessZone(host, cardId),
+        paidCredits,
+      });
+      return "suspended";
     }
     case "trace": {
       const accessTraceStep = step as {
@@ -892,24 +895,21 @@ export function executeCardImplementationAccessEffectStep(
       return;
     }
     case "add_tags": {
-      const runnerTagsBefore = host.state.runner.tags;
-      const suspended = host.tags.addRunnerTagsWithPrevention(
-        step.amount,
-        definition.id,
-      );
-      if (suspended) {
-        host.state.pendingAddTagContinuation = {
-          kind: "access_effect",
-          sourceCardId: cardId,
-          effectIndex,
-          tagStepIndex: index,
-          nextStepIndex: index + 1,
-          accessZone: cardImplementationAccessZone(host, cardId),
-          runnerTagsBefore,
-        };
-        return;
-      }
-      const tagsAdded = Math.max(0, host.state.runner.tags - runnerTagsBefore);
+      const pending: Extract<PendingAddTagContinuation, { kind: "access_effect" }> = {
+        kind: "access_effect",
+        sourceCardId: cardId,
+        sourceDefinitionId: definition.id,
+        effectIndex,
+        tagStepIndex: index,
+        nextStepIndex: index + 1,
+        accessZone: cardImplementationAccessZone(host, cardId),
+      };
+      // The tag owner records receipt before any later removal or reaction.
+      host.state.pendingAddTagContinuation = pending;
+      if (host.tags.addRunnerTagsWithPrevention(step.amount, definition.id)) return;
+      delete host.state.pendingAddTagContinuation;
+      const tagsAdded = pending.receivedTags;
+      if (tagsAdded === undefined) throw Error("access_tag_receipt_missing");
       resolvedEffects.push({
         effectId: accessEffectId(definition, cardId, index, "add_tags"),
         kind: "add_tags",

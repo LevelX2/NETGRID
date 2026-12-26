@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-09 läuft.** Die fünf Credits werden über den gemeinsamen Stapel ausgezahlt. Nun folgt der zweite Aufrufer beim Zugriff auf TRAP und die Bilanz beider Piloten.
+**LION-10 läuft.** Die beiden Piloten sind abgenommen. Jetzt wird für die übrigen Wartezustände geprüft, wo eine Umstellung einen belegbaren Vorteil hat.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -73,8 +73,8 @@ werden gesondert behandelt.
 | LION-06 | Offene Abläufe nach ihrer Aufgabe ordnen | 05 | Erledigt | 26.12.2026 · [Bestandsaufnahme](project-lion-ablaeufe.md) auf `7a3c5a6d94`. Namen gegen beide Zustandstypen geprüft. Review zu Vorauszahlung, verzögertem Erfolg, Trace, Reserve, Tags, Fälligkeit, Hardware und Lizenzen am Code eingearbeitet. |
 | LION-07 | Stapelmodell und Übergänge festlegen | 06 | Erledigt | 26.12.2026 · [Stapelvertrag](execution-stack.md) ab `71b1972b34`. Fünf isolierte Stapeltests, Typprüfung Shared und Engine sowie Struktur- und Paketgrenzen bestanden. Review zum Beleg bei Spielende eingearbeitet und freigegeben. |
 | LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | Erledigt | 26.12.2026 · [Erster Pilot](#lion-08--pilot-mit-dem-bezahlten-stresstest) ab `379b50a51d`. Auszahlung 5/5. 134 Engine-, 12 Web-, 8 KI- und drei Tiefenfälle grün. Typen, Struktur, Credit- und Paketgrenzen geprüft. Nachreview zu Verteilung, Reihenfolge, Fenstern und Bindungen freigegeben. |
-| LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | In Arbeit | Rückkehrstellen, Kosten und Entscheidung über weitere Umstellungen |
-| LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | Offen | Begründete Begrenzung oder je Mechanik ein eigener Nachweis |
+| LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | Erledigt | 26.12.2026 · [Zweiter Pilot und Messungen](project-lion-piloten.md) ab `1838b2be75`. 244 Engine-, 16 KI- und 7 Chronikfälle grün. Typen, Struktur, Credit- und Paketgrenzen geprüft. Nachreview zu Belegen, Aktivierung und Tagfenster freigegeben. |
+| LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | In Arbeit | Begründete Begrenzung oder je Mechanik ein eigener Nachweis |
 | LION-11 | Teil 2 und Gesamtprojekt abnehmen | 10 | Offen | Erneuter Nachweis von LION-05 und geprüfte Ablaufverträge |
 
 ### Fortsetzung in einem neuen Chat
@@ -556,6 +556,17 @@ Wiederholungen, Größe der gespeicherten Zustände, Kopierzeit und Übergänge
 pro Sekunde festhalten.
 Auflisten, welche verteilten Entscheidungen über die Rückkehr entfallen sind,
 welche fachlich nötig bleiben und welche neuen Sonderfälle entstanden sind.
+
+**Ergebnis.** Die [Pilotbilanz](project-lion-piloten.md) dokumentiert
+Rückkehrstellen, Gegenproben und Messwerte. Auf [TRAP im R&D-Mehrfachzugriff](../../../packages/engine/src/index-tests/mechanics/trap-damage-return.test.ts)
+folgt bei fortgesetztem Run die zweite Karte in derselben Reihenfolge.
+Die [Zugriffsauflösung](access-runtime-architecture.md) unterscheidet
+Verzicht, vollständige Prävention, Ersatz, Erstschadenbelohnung und Flatline.
+Falsche Preise und ein Wechsel der Aktivierungsvariante scheitern vor
+dem Verbrauch des Fensters. Eine Tag-Vermeidung erhält auch nach dem
+Ziehfenster die ursprüngliche Quelle. Die Chronik unterscheidet das
+Vermeiden eines Tags von seinem späteren Entfernen. Die Korp-Vorschau
+erzeugt am Abbruchpunkt vor dem Schaden keine Spielerentscheidung.
 
 ### LION-10 – Umfang festlegen und gezielt umstellen
 
