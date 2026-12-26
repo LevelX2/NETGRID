@@ -33,9 +33,19 @@ permissions:
 
 jobs:
   typecheck:
-    name: Typecheck
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Typecheck (AI)
+            command: pnpm --filter @netgrid/ai --fail-if-no-match typecheck
+            e2e: false
+          - name: Typecheck (workspace and E2E)
+            command: pnpm -r --filter '!@netgrid/ai' --filter '!netgrid-app' --no-bail --if-present typecheck
+            e2e: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +62,10 @@ jobs:
 
       - name: Typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm typecheck
+        run: ${{ matrix.command }}
+      - name: Typecheck E2E
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && matrix.e2e }}
+        run: pnpm typecheck:e2e
 
   assets:
     name: Asset checks

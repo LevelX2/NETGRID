@@ -776,10 +776,10 @@ export function createAiGameSimulator(
         (!measurement || side !== "corp" || !measurement.probe.strategy)
       )
         throw Error("corp_project:main_window");
-      if (
-        config.testOnlyDecisionCheckpointCapture?.actionIndices.includes(index)
-      ) {
-        config.testOnlyDecisionCheckpointCapture.capture({
+      const checkpoint = config.testOnlyDecisionCheckpointCapture;
+      let captureRejected: (() => void) | undefined;
+      if (checkpoint) {
+        const capture = () => checkpoint.capture({
           seed,
           actionIndex: index,
           side,
@@ -787,6 +787,17 @@ export function createAiGameSimulator(
           input: structuredClone(input),
           deckSnapshot: structuredClone(deckSnapshots[side]),
         });
+        if ("actionIndices" in checkpoint) {
+          if (checkpoint.actionIndices.includes(index)) capture();
+        } else if (checkpoint.select({
+          actionIndex: index,
+          stateVersion: input.playerView.stateVersion,
+          choiceSource: input.playerView.pendingChoice?.source,
+        })) {
+          capture();
+        } else if (checkpoint.captureOnFailure) {
+          captureRejected = capture;
+        }
       }
       const scoreReview = continuation?.prepare(input);
       const evaluation = strategyRequest && corpStrategyExperiment?.mode === "evaluate" &&
@@ -887,6 +898,7 @@ export function createAiGameSimulator(
           stateVersion: state.stateVersion,
           timingPoint: state.timingPoint,
         });
+        captureRejected?.();
         runtimeFailures.push(failure);
         errors.push(simulationRuntimeFailureToken(failure));
         break;
@@ -950,6 +962,7 @@ export function createAiGameSimulator(
           stateVersion: state.stateVersion,
           timingPoint: state.timingPoint,
         });
+        captureRejected?.();
         runtimeFailures.push(failure);
         errors.push(simulationRuntimeFailureToken(failure));
         break;
@@ -978,6 +991,7 @@ export function createAiGameSimulator(
           stateVersion: state.stateVersion,
           timingPoint: action.timingPoint,
         });
+        captureRejected?.();
         runtimeFailures.push(failure);
         errors.push(simulationRuntimeFailureToken(failure));
         break;

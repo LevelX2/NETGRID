@@ -50,19 +50,34 @@ Die fünf CI-Shards des gebündelten Runners verwenden
 Gruppen möglichst gleich viel gemessene Arbeit: Die längsten Dateien werden
 zuerst der aktuell am wenigsten belasteten Gruppe zugeordnet; Dateipfad,
 Dateianzahl und Gruppenindex lösen Gleichstände deterministisch auf.
-Workerzahl, Isolation, Testzeitlimits und Testinhalte bleiben erhalten.
 Die lokale Dreiergruppe und die paketnahen Originalquellen-Shards verwenden
 weiterhin die bisherige Vitest-Auswahl.
 
-`scripts/ai-test-timings.json` bindet die Messwerte an sieben grüne CI-Läufe
-vom 23. Dezember 2026, zuletzt Lauf 51350911665 auf Commit
-`a01ccdd8ab66e5608cb7f3bca8d9a6c293dea908`. Erfasst sind 1.766 Dateien.
-Die Kosten einer Datei sind das Intervall zwischen den Zeitstempeln
-aufeinanderfolgender Dateiabschlüsse bei einem Worker, mindestens ihre
-gemeldete Ausführungszeit und eine Millisekunde. Dadurch fließen auch Laden
-und Importieren ein. Für die erste Datei beginnt das Intervall mit der
-Vitest-Startzeile. GitHub-Runner sind unterschiedlich schnell. Deshalb wird
-jeder Job auf ein gemeinsames Tempo normiert und je Datei der Median verwendet.
+`scripts/ai-test-timings.json` verwendet die erfolgreichen KI-Jobs der Läufe
+[432](https://github.com/LevelX2/NETGRID/actions/runs/51875778536),
+[434](https://github.com/LevelX2/NETGRID/actions/runs/52005143783) und
+[435](https://github.com/LevelX2/NETGRID/actions/runs/52006367764)
+auf zuletzt `a370ae4adf97d4477bf8f7e3765959f89eaa6c33`. Für Gruppe 4 in
+Lauf 435 zählt der zweite Versuch. Die 1.796 Dateien dieses Laufs ergeben
+durch die Aufteilung von Manhunt 1.797 Gewichte.
+
+Bei parallelen Workern überlappen sich die Abschlussintervalle. Deshalb
+führt die Vitest-Zeit je Datei. Die Normalisierung startet mit Faktor 1
+je Job. In 20 Schritten abwechselnd den Median der durch den Jobfaktor
+geteilten Dateizeiten und je Job den Median der Verhältnisse von Messung
+zu Dateimedian berechnen. Für die Faktoren nur Dateien mit Messungen in
+allen drei Läufen und mindestens 500 ms Median nutzen. Die Faktoren nach
+jedem Schritt auf Median 1 normieren. Dateizeiten auf ganze Millisekunden
+runden, mindestens 1 ms. Den normalisierten Median des einzelnen
+Vacuum-Link-Falls (94.214 ms) vom bisherigen Manhunt-Gewicht abziehen
+und der neuen Datei zuweisen.
+
+Für Quelltests, schon isolierte Dateien und Dateien ab zehn Sekunden
+kommen je 6.059 ms für Start und Importe hinzu. Das ist der Median über
+die 15 Jobs aus der Summe von Vitest-Setup und Importzeit geteilt durch
+die Anzahl isolierter Dateien plus vier gemeinsam genutzte Worker.
+Die Gewichtung erhält alle bisherigen Prozessgrenzen. 38 zuvor gemeinsam
+ausgeführte Dateien überschreiten jetzt die Isolationsgrenze.
 
 Neue Dateien werden vollständig ausgeführt und mit dem ausdrücklich
 hinterlegten Median der Messbasis geschätzt; jeder Shard meldet die Anzahl
@@ -81,10 +96,12 @@ exakt der regulären KI-Auswahl entsprechen; die lokale Dreiergruppe muss
 der unveränderten Vitest-Auswahl entsprechen. Es werden dabei keine
 KI-Testkörper ausgeführt. Diese Prüfung gehört zu `test:ci-tools`.
 
-Mit dieser Messbasis sinkt die geschätzte längste Dateiarbeit von
-17,9 auf 16,1 Minuten pro CI-Shard. Das ist eine rechnerische
-Planung; Checkout, Installation, Bündelung und die Geschwindigkeit des
-zugeteilten Runners kommen hinzu.
+Für die bisherige Verteilung von Lauf 435 ergeben sich mit den
+normalisierten Zeiten und den bisherigen Prozessgrenzen 886 bis 1.364
+addierte Arbeitssekunden je Gruppe. Die neue Verteilung ergibt inklusive
+der zusätzlichen Prozessstarts je rund 1.148 Sekunden. Das sind Schätzungen
+über alle Worker. Erst ein neuer CI-Lauf zeigt die tatsächliche Dauer
+einschließlich Einrichtung und Bündelung.
 
 Seit dem 25.12.2026 nutzen die fünf CI-Shards bis zu vier Worker, je
 nach Kernen und 3,5 GiB Arbeitsspeicher pro Worker, und
@@ -117,6 +134,23 @@ anteiligen Messwerte in `ai-test-timings.json` bis zur nächsten Messung geschä
 Singleton-Replay von Last Call at R&D nutzen dieselben Spielaufbauten wie
 die übrigen Fälle der jeweiligen Familie. Seeds, Zuggrenzen und die beiden
 Durchläufe für den Determinismusvergleich bleiben erhalten.
+
+[R&D Express](../../packages/ai/src/simulation/rd-express.test-support.ts)
+wählt Diagnosezeitpunkte vor dem Kopieren von Zustand, Eingabe und Deck
+aus. Erfasst werden die Zustandsversionen ab `maxActions - 2` und jede
+abgewiesene Entscheidung genau einmal. Last Call at R&D prüft die historische
+Version 153 sowie im Singleton-Fall die Startauswahl und die jeweils folgende
+Entscheidung. Die beiden vollständigen Singleton-Partien bleiben unabhängig.
+Die Fast-Advance-Fälle mit identischem Seed, Decks und Controllern
+teilen sich die ersten 50 Aktionen. Das Replay dieser 50 Aktionen muss
+sowohl zum eingefrorenen Zustand als auch zum aufgezeichneten Hash passen.
+Die Simulation mit 240 Aktionen behält ihr eigenes vollständiges Replay.
+
+Der lange Vacuum-Link-Fall läuft separat mit unverändertem Seed, bis zu
+286 Aktionen und vollständigem Replay. Er nutzt keine Diagnosekopien.
+Die bisherige Grenze von 120 Sekunden wurde im ersten Versuch von Lauf 435
+mit 128,7 Sekunden überschritten. Der Funktionstest hat jetzt 240 Sekunden
+Zeit. Die Dateizeit für die Verteilung stammt aus den erfolgreichen Versuchen.
 
 Lokaler Vergleich vom 12.12.2026 unter Windows mit Node 24.22.3 und Vitest
 4.1.5. Die Werte stammen aus je einem vollständigen Lauf einschließlich
@@ -215,9 +249,17 @@ kein Nachweis funktionierender Produktfunktion, auch wenn der Sammelbefehl grün
 
 ### Parallele CI-Prüfungen und Pakettests
 
-Die manuelle CI und die PR-Prüfung führen Typecheck, Bildprüfungen und
-Architektur samt Verträgen parallel aus. Der Sammelcheck `Static checks and contracts`
-verlangt alle drei Ergebnisse. Unabhängige Schritte laufen nach erfolgreicher
+Die manuelle CI und die PR-Prüfung führen zwei Typechecks, Bildprüfungen
+und Architektur samt Verträgen parallel aus. `Static checks and contracts`
+verlangt den Erfolg beider Typecheck-Jobs und der beiden weiteren Gruppen.
+`Typecheck (AI)` prüft ausschließlich `@netgrid/ai` mit dem Heaplimit des
+Pakets. `Typecheck (workspace and E2E)` prüft die übrigen Pakete einschließlich
+`next typegen` im Webpaket und anschließend separat `typecheck:e2e`. Der
+Filter schließt auch `netgrid-app` aus, damit der Root-Befehl die Workspace-Prüfung
+nicht nochmals startet. Der lokale Aufruf `corepack pnpm typecheck` bleibt
+unverändert.
+
+Unabhängige Schritte laufen nach erfolgreicher
 Installation auch bei vorherigen Fehlern weiter, sofern der Lauf nicht abgebrochen
 wurde. Der Nachtlauf verwendet dieselben Prüfgruppen ohne Regressionsvergleich
 und Paketbau. Mit `additional_only` laufen nur seine Zusatzprüfungen, Build und
@@ -334,7 +376,9 @@ nach Paket beziehungsweise Prüfgruppe, Dateipfad und vollständigem Testnamen
 zu. Erst danach bündelt die Anzeige Sprachvarianten derselben Kategorie
 und nennt die tatsächlich betroffenen Sprachkombinationen. Die Nummer eines
 Shards gehört nicht zur Identität. Der erste aufgeteilte Lauf kann gegen
-die vorherigen vollständigen Gruppen verglichen werden. Engine-Fehler
+die vorherigen vollständigen Gruppen verglichen werden. Ein einzelner
+`Typecheck` ist nur in einem früheren Lauf als Vergleichsbasis zulässig.
+Bei der neuen Matrix müssen beide Ergebnisse vorliegen. Engine-Fehler
 behalten dabei die Paketkennung `packages/engine`. Derselbe Vertrag
 kann in der Root- und der Vertragsprüfung separat auftreten. Die Meldung
 „nicht mehr als Fehler gemeldet“ kann auch eine Umbenennung oder Entfernung

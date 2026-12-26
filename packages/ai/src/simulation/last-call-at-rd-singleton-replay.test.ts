@@ -13,27 +13,36 @@ describe("Last Call at R&D exact choice-window regressions", () => {
   it("replays the frozen singleton variant deterministically and resolves its actual start windows legally", () => {
     const captures: AiSimulationDecisionCheckpointCapture[] = [];
     const appliedChoiceEvents = new Map<number, GameEvent>();
+    let followUpIndex: number | undefined;
     const first = simulateStandardGame({
       seed: "last-call-panel-fast-advance-batch-01-game-01",
       corpDeckId: "standard_corp_universal_fast_advance",
       runnerCards: singletonKeyCardRegressionCards(),
       runnerDeckHash: "standard-deck:a71c0dcc",
-      captures,
-      onCapture: (snapshot) => {
-        const event = snapshot.state.eventLog.at(-1);
-        if (
-          event &&
-          captures.some(
-            (capture) =>
-              capture.state.stateVersion === event.stateVersionBefore,
+      checkpoints: {
+        select: ({ actionIndex, choiceSource }) =>
+          actionIndex === followUpIndex ||
+          choiceSource?.startsWith("runner_start.order:") === true,
+        capture(snapshot) {
+          const event = snapshot.state.eventLog.at(-1);
+          if (
+            event &&
+            captures.some(
+              (capture) =>
+                capture.state.stateVersion === event.stateVersionBefore,
+            )
           )
-        )
-          appliedChoiceEvents.set(event.stateVersionBefore, event);
+            appliedChoiceEvents.set(event.stateVersionBefore, event);
+          if (
+            snapshot.input.playerView.pendingChoice?.source.startsWith(
+              "runner_start.order:",
+            )
+          ) {
+            captures.push(snapshot);
+            followUpIndex = snapshot.actionIndex + 1;
+          }
+        },
       },
-      capturePredicate: (snapshot) =>
-        snapshot.input.playerView.pendingChoice?.source.startsWith(
-          "runner_start.order:",
-        ) === true,
     });
     const second = simulateStandardGame({
       seed: "last-call-panel-fast-advance-batch-01-game-01",

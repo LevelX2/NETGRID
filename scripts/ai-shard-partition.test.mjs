@@ -270,6 +270,20 @@ test("real Vitest discovery has the same complete suite in five disjoint runtime
     pilotSpecs,
   );
   assert.deepEqual(keys(pilotOrder), keys(regular));
+  const longCases = [
+    "src/simulation/rd-express-manhunt-regressions.test.ts",
+    "src/simulation/rd-express-vacuum-link-rez-passes.test.ts",
+  ];
+  for (const key of longCases) {
+    const matches = pilotSpecs.filter(
+      (s) => aiTestPath(aiRoot, s.moduleId) === key,
+    );
+    assert.deepEqual(
+      matches.map((s) => s.project.name),
+      ["bundled"],
+      key,
+    );
+  }
   const firstShared = pilotOrder.findIndex((s) => s.project.name === "shared");
   assert.ok(firstShared > 0);
   assert.ok(
@@ -283,6 +297,11 @@ test("real Vitest discovery has the same complete suite in five disjoint runtime
     const part = await sequencer.shard(specs);
     const reversed = await sequencer.shard([...specs].reverse());
     assert.deepEqual(keys(part), keys(reversed));
+    const partKeys = new Set(keys(part));
+    assert.ok(
+      longCases.filter((key) => partKeys.has(key)).length <= 1,
+      "Schedule Vacuum Link and the remaining Manhunt cases separately",
+    );
     selected.push(...part);
     loads.push(
       part.reduce(

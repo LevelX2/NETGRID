@@ -144,9 +144,20 @@ export type AiSimulationConfig = {
    * Kopien und fließen nie in das redigierte Simulationsergebnis ein.
    */
   testOnlyDecisionCheckpointCapture?: {
-    actionIndices: number[];
     capture: (snapshot: AiSimulationDecisionCheckpointCapture) => void;
-  };
+  } & (
+    | { actionIndices: number[] }
+    | {
+        /** Filter on scalars before cloning the private state, input and deck. */
+        select: (window: {
+          actionIndex: number;
+          stateVersion: number;
+          choiceSource: string | undefined;
+        }) => boolean;
+        /** Include the rejected decision once, even outside the selected window. */
+        captureOnFailure?: true;
+      }
+  );
   /**
    * Optional local post-apply evidence sink. Receives defensive copies after a
    * successful Engine action; throwing aborts capture visibly. Does not alter
