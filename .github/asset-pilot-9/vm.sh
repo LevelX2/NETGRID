@@ -14,7 +14,7 @@ sudo apt-get update -qq
 sudo apt-get install -qq --no-install-recommends qemu-system-x86 seabios > host-packages.log
 docker run --name guest --env DEBIAN_FRONTEND=noninteractive --env "KERNEL=$kernel" "$DISTRO" bash -ec '
  apt-get -qq update
- apt-get -qq install --no-install-recommends systemd-sysv dbus ca-certificates nginx openssl python3-pexpect iproute2 procps libatomic1 libstdc++6 util-linux adduser kmod initramfs-tools zstd "$KERNEL" > /root/provision.log
+ apt-get -qq install --no-install-recommends systemd-sysv dbus xz-utils ca-certificates nginx openssl python3-pexpect iproute2 procps libatomic1 libstdc++6 util-linux adduser kmod initramfs-tools zstd "$KERNEL" > /root/provision.log
  echo MODULES=most > /etc/initramfs-tools/conf.d/pilot
  echo RESUME=none >> /etc/initramfs-tools/conf.d/pilot
  update-initramfs -u -k all
