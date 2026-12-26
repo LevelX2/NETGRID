@@ -318,6 +318,9 @@ it.each([333, 339])(
       const early = applyChoice(opened, "runner", "pass");
       expect(early.pendingChoice?.side).toBe("runner");
       const late = applyChoice(early, "runner", "pass");
+      expect(
+        late.eventLog.at(-1)?.publicPayload.damagePreventionSourceDefinitionIds,
+      ).toBe("");
       expect(late.pendingChoice?.side).toBe(
         hardware === 339 ? "corp" : "runner",
       );
@@ -325,6 +328,8 @@ it.each([333, 339])(
         hardware === 339
           ? applyChoice(late, "corp", "damage_prevention_bypass_pay_0")
           : applyChoice(late, "runner", "pass");
+      if (hardware === 333) expect(end.winner).toBe("corp");
+      else expect(end.runner.grip).toEqual(start.runner.grip);
       expect(end.pendingChoice).toBeUndefined();
       expect(end.executionStack).toBeUndefined();
       expect(validateGameState(end).errors).toEqual([]);
@@ -339,6 +344,89 @@ it.each([333, 339])(
     expect(protectedHit(family)).toEqual(protectedHit(bolt));
   },
 );
+
+it("keeps a concealed post-meat reaction private through both passes and trash", () => {
+  const { initial, id } = schlaghundHit({
+    grip: 10,
+    replacement: false,
+    response: true,
+    extraRunnerCards: [198],
+  });
+  const concealed = initial.runner.rig.resources.find(
+    (card) => initial.cardInstances[card]!.definitionId === 199,
+  )!;
+  const alternate = [...initial.runner.stack, ...initial.runner.grip].find(
+    (card) => initial.cardInstances[card]!.definitionId === 198,
+  )!;
+  const withCard = initial.runner.stack.includes(alternate)
+    ? initial
+    : hiddenTwin(initial, alternate, initial.runner.stack.at(-1)!);
+  const without = hiddenTwin(withCard, concealed, alternate);
+  function open(start: GameState) {
+    return apply(
+      start,
+      "corp",
+      (a) => a.payload?.v1921AssetAbility === "schlaghund_tag_damage",
+    );
+  }
+  expect(open(without).pendingChoice).toBeUndefined();
+  expect(open(withCard).pendingChoice?.source).toContain(
+    "hidden_resource.post_meat_damage",
+  );
+  function finish(start: GameState, canRespond: boolean) {
+    start.reinforcedWindowHold = { runner: true };
+    const hit = open(start);
+    const prevention = applyChoice(hit, "runner", "pass");
+    const response = applyChoice(prevention, "runner", "pass");
+    expect(response.pendingChoice?.source).toContain(
+      "hidden_resource.post_meat_damage",
+    );
+    expect(response.corp.archives).not.toContain(id);
+    const options = getPlayerView(response, "runner").pendingChoice!.options;
+    expect(options).toHaveLength(canRespond ? 2 : 1);
+    expect(validateGameState(response).errors).toEqual([]);
+    if (canRespond) {
+      const use = response.pendingChoice!.options.find((o) => o.id !== "pass")!;
+      const shown = applyChoice(response, "runner", use.id);
+      expect(shown.corp.hq).toHaveLength(start.corp.hq.length - 2);
+      expect(shown.corp.archives).toContain(id);
+      expect(shown.eventLog.at(-1)!.publicPayload.sourceDefinitionId).toBe(199);
+    }
+    const end = applyChoice(response, "runner", "pass");
+    expect(end.corp.archives.filter((card) => card === id)).toHaveLength(1);
+    expect(end.pendingChoice).toBeUndefined();
+    expect(end.executionStack).toBeUndefined();
+    expect(end.corp.hq).toEqual(start.corp.hq);
+    expect(validateGameState(end).errors).toEqual([]);
+    const replay = replayEvents(
+      start,
+      end.eventLog.slice(start.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(end));
+    return [start, hit, prevention, response, end].map(corpOutput);
+  }
+  expect(finish(without, false)).toEqual(finish(withCard, true));
+});
+
+it("does not hold a post-meat response on flatline despite a concealed resource", () => {
+  const { initial } = schlaghundHit({
+    grip: 3,
+    replacement: false,
+    response: true,
+  });
+  initial.reinforcedWindowHold = { runner: true };
+  const hit = apply(
+    initial,
+    "corp",
+    (a) => a.payload?.v1921AssetAbility === "schlaghund_tag_damage",
+  );
+  const prevent = applyChoice(hit, "runner", "pass");
+  const end = applyChoice(prevent, "runner", "pass");
+  expect(end.winner).toBe("corp");
+  expect(end.pendingChoice).toBeUndefined();
+  expect(end.executionStack).toBeUndefined();
+});
 
 it("keeps an extra tag avoidance private after resuming TRAP", () => {
   const { state } = firstDamageRewardFixture(1, {

@@ -287,6 +287,17 @@ Dasselbe gilt für eine spätere offene Tag-Vermeidung. Die Korp erhält aus
 der Zahl der Halte und dem Wechsel des Entscheidungsrechts in diesen
 Verläufen keinen Hinweis auf eine ungenutzte verdeckte Fähigkeit.
 
+Nach überlebtem Fleischschaden mit Kartenverlust und mindestens einer
+verdeckt installierten Ressource hält der Runner bei verstärktem Halt
+auch vor der [Nachreaktion](../../../packages/engine/src/game/engine-runtime-internal/card-runtime-resolvers.ts).
+Ohne nutzbare Fähigkeit erhält er nur die Möglichkeit zu passen. Bis zum
+gemeinsamen Verzicht bleiben beim Schlaghund somit auch Standort der Quelle
+und Handlungsrecht der Korp gleich. Bei vollständiger Prävention, Flatline
+oder ohne verdeckte Ressource entsteht kein zusätzlicher Halt. Die
+[Vergleichsstellungen](../../../tests/project-lion/hidden-damage-options.test.ts)
+prüfen Brett, Angebote, KI-Eingaben und Spieler-Replay. In `off` und
+`normal` bleibt eine tatsächlich mögliche Reaktion am Halt erkennbar.
+
 Kartenspezifische Aktionen bleiben an ihre bestehenden Legalitäts-, Kosten-,
 Ziel- und Choice-Owner gebunden. Eine Auswahl nach dem bewussten Nutzen und
 Aufdecken einer Fähigkeit darf deren tatsächliche Folgen zeigen. Die Stufe
