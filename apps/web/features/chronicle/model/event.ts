@@ -23,6 +23,8 @@ export function formatChronicleEvent(
   if (
     context.translate ||
     hasRunPaymentContext(event) ||
+    event.publicPayload.runStartLossApplied !== undefined ||
+    event.publicPayload.runStartAdvanceGrantedCredits !== undefined ||
     isPaymentSupport(event) ||
     hasPumpDebt(event) ||
     event.publicPayload.runnerRunEnded === true ||

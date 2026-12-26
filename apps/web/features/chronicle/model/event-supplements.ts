@@ -8,7 +8,7 @@ import {
   pumpDebtText,
   pumpPayment,
 } from "./breaker-payment";
-import { runCreditPaymentText } from "./run-credit-payment";
+import { runCreditPaymentText, runStartLoss, runStartLossText } from "./run-credit-payment";
 import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment, runnerReservePaymentText } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
@@ -64,6 +64,7 @@ export function chronicleEventSupplement(
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
     reportedInstallCost?: number;
+    runStartTollOffer?: string;
     reportedTraceTrash?: boolean;
   },
 ): ChronicleItem {
@@ -87,7 +88,10 @@ export function chronicleEventSupplement(
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
   const activationIncome: string[] = [];
-  const runPayments = runCreditPaymentText(event, name, t);
+  const runStartOutcomes = runCreditPaymentText(event, name, t);
+  const loss = runStartLoss(event);
+  if (loss && !loss.afterAdvance)
+    runStartOutcomes.push(runStartLossText(loss, name, t));
   const pump = pumpPayment(event);
   if (pump) outcomes.push(runnerReservePaymentText(pump, name, t));
   const breaker = breakerPayment(event);
@@ -566,13 +570,19 @@ export function chronicleEventSupplement(
       due <= 0
     )
       throw Error("chronicle_run_advance_receipt_invalid");
-    outcomes.push(
+    runStartOutcomes.push(
       t("details.runCreditAdvance", { source, granted, due, runNumber }),
     );
     if (scheduledDamage > 0)
-      outcomes.push(
+      runStartOutcomes.push(
         t("details.runCreditAdvanceDamageDue", { amount: scheduledDamage }),
       );
+    hasCompactOutcomes = true;
+  }
+  if (loss?.afterAdvance)
+    runStartOutcomes.push(runStartLossText(loss, name, t));
+  if (presentation.runStartTollOffer) {
+    runStartOutcomes.push(presentation.runStartTollOffer);
     hasCompactOutcomes = true;
   }
   const collateralSourceDefinitionId = firstDefinitionId(p, [
@@ -1406,8 +1416,8 @@ export function chronicleEventSupplement(
       }),
     );
   }
-  if (activationIncome.length || runPayments.length)
-    outcomes.unshift(...activationIncome, ...runPayments);
+  if (activationIncome.length || runStartOutcomes.length)
+    outcomes.unshift(...activationIncome, ...runStartOutcomes);
   if (
     n("hostedCreditsAfter") !== undefined &&
     n("hostedCreditsAfter") !==

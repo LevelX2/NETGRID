@@ -340,6 +340,22 @@ bezahlten Start. Dafür müssen die Fenster-ID und der lückenlose Verlauf
 über die Bankaktionen im sichtbaren Ausschnitt zusammenpassen. Die
 Aktivierung selbst und die Bankaktionen bleiben erhalten.
 
+### Verlust bei Runbeginn
+
+Bei einem Verlust durch Tags bezeichnen `runStartLossSourceDefinitionIds`
+die beim Start gebundenen offenen Quellen im angegriffenen Fort.
+`runStartLossCredits` nennt den möglichen Verlust. Den tatsächlichen
+Abgang belegen `runStartLossApplied` und der öffentliche Effekt
+`lose_credits` mit `reason: start_of_run`. Er kann auch null betragen.
+Die Engine begrenzt den Gesamtverlust auf die verfügbaren Poolcredits.
+Treffen Verlust und Vorschuss zusammen, bindet `runStartLossAfterAdvance`
+die Reihenfolge an den Zeitpunkt der Abbuchung. Bei einem vorgezogenen
+Verlust bleiben die später gewährten Credits verfügbar. Die Chronik zeigt
+das anschließende Zahlungsangebot der Agenda erst nach beiden Buchungen.
+Mehrere Auslöser teilen sich dieses Ergebnis. Die Chronik übernimmt
+die Wirkung anhand ihrer `effectId` genau einmal, unabhängig vom
+Preis des Runs und vom Saldo der ganzen Aktion.
+
 ## Bankhilfe im Zahlungsfenster
 
 Die Eröffnung über `runnerCostPenaltySupportWindowOpened` enthält bei

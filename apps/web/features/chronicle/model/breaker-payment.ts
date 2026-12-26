@@ -9,7 +9,7 @@ import type { ChronicleTranslate } from "./types";
 
 type Reserve = RunnerReservePayment["reserves"][number] & { effectId: number };
 
-export type BreakerPayment = RunnerReservePayment & {
+export type BreakerPayment = Omit<RunnerReservePayment, "reserves"> & {
   kind: "breaker";
   reserves: Reserve[];
 };

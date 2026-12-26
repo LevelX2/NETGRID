@@ -62,6 +62,8 @@ export function applyRunStartCreditLoss(
     ...action.payload,
     runStartLossCredits: amount,
     runStartLossApplied: lost,
+    runStartLossAfterAdvance:
+      typeof action.payload?.runStartAdvanceGrantedCredits === "number",
     runnerCreditsAfter: state.runner.credits,
   };
   action.resolvedEffects = [

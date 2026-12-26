@@ -128,14 +128,14 @@ export function startRunForCardImplementation(
     (options.encounterIceStrengthDelta !== undefined ||
       options.encounterIceBaseStrengthZeroSubtype !== undefined);
   const signedRunStartLoss = signedActivation
-    ? runStartCreditLossForServer(state, serverId).amount
+    ? runStartCreditLossForServer(state, serverId)
     : undefined;
   if (signedActivation) {
     const tax = runStartTaxForCorpRootAssets(state).amount;
     if (
       tax !== legalAction.payload?.runStartTaxCredits ||
       (tax > 0 && legalAction.payload?.runStartTaxPaid !== tax) ||
-      signedRunStartLoss !== legalAction.payload?.runStartLossCredits
+      signedRunStartLoss?.amount !== legalAction.payload?.runStartLossCredits
     )
       throw Error("activated_signed_run_start_cost_unbound");
   }
@@ -236,9 +236,21 @@ export function startRunForCardImplementation(
       })()
     : undefined;
   const payScoredToll = scoredRunStartTagTollTotal(state) > 0;
-  const startLoss = prepaid?.runStartCreditLoss ?? signedRunStartLoss;
-  if (startLoss !== undefined && payScoredToll)
-    applyRunStartCreditLoss(state, legalAction, serverId, startLoss);
+  // Bind the public causes before reactions can change the fort. A bank
+  // window returns above, before the loss is applied.
+  const startLoss = prepaid
+    ? {
+        amount: prepaid.runStartCreditLoss,
+        sourceDefinitionIds: prepaid.runStartLossSourceDefinitionIds,
+      }
+    : signedRunStartLoss;
+  if (startLoss?.amount)
+    legalAction.payload = {
+      ...legalAction.payload,
+      runStartLossSourceDefinitionIds: startLoss.sourceDefinitionIds.join(","),
+    };
+  if (startLoss && payScoredToll)
+    applyRunStartCreditLoss(state, legalAction, serverId, startLoss.amount);
   host.run.startRun(
     state,
     serverId,
@@ -493,8 +505,8 @@ export function startRunForCardImplementation(
       paidCredits: legalAction.costs[0]?.credits ?? 0,
     });
   }
-  if (startLoss !== undefined && !payScoredToll)
-    applyRunStartCreditLoss(state, legalAction, serverId, startLoss);
+  if (startLoss && !payScoredToll)
+    applyRunStartCreditLoss(state, legalAction, serverId, startLoss.amount);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...(signedActivation &&

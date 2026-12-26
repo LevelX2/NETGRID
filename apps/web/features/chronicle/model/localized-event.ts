@@ -1044,6 +1044,7 @@ export function formatSemanticChronicleEvent(
     replaceCardContext,
     includeActionTitle,
     reportedInstallCost,
+    runStartTollOffer,
     reportedRezPayment,
     ...fields
   } = detail ?? {};
@@ -1168,6 +1169,7 @@ export function formatSemanticChronicleEvent(
       reportedTraceTrash: tracePayment?.reportsSourceTrash === true,
       rezPaymentPresentedInTitle: reportedRezPayment || runRezSurcharge !== undefined,
       ...(reportedInstallCost !== undefined ? { reportedInstallCost } : {}),
+      ...(runStartTollOffer ? { runStartTollOffer } : {}),
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&

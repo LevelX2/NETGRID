@@ -1,5 +1,6 @@
 import {
   isCardDefinitionId,
+  isPublicResolvedGameEffectId,
   publicEventIdentity,
   type CardDefinitionId,
   type PublicGameEvent,
@@ -142,22 +143,103 @@ export function runCreditPayments(event: PublicGameEvent): RunPayment[] {
   return payments;
 }
 
+function runCauses(
+  ids: readonly CardDefinitionId[],
+  name: (id: CardDefinitionId) => string | undefined,
+) {
+  const counts = new Map<CardDefinitionId, number>();
+  for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const sources = Array.from(counts, ([id, count]) => {
+    const title = name(id);
+    if (!title) throw Error("chronicle_run_payment_cause_missing");
+    return count === 1 ? title : count + " × " + title;
+  });
+
+  return sources.join(", ");
+}
+
+// The engine applies one combined loss per start, even with multiple active
+// sources. This is separate from the optional debit and any other loss.
+export function runStartLoss(event: PublicGameEvent) {
+  const p = event.publicPayload;
+  const hasAdvance = p.runStartAdvanceGrantedCredits !== undefined;
+  if (
+    hasAdvance !== (p.runStartAdvanceSourceDefinitionIds !== undefined) ||
+    (hasAdvance && p.runStartLossApplied !== undefined
+      ? typeof p.runStartLossAfterAdvance !== "boolean"
+      : p.runStartLossAfterAdvance !== undefined)
+  )
+    throw Error("chronicle_run_loss_order_invalid");
+  if (
+    p.runStartLossCredits === undefined &&
+    p.runStartLossApplied === undefined &&
+    !p.resolvedEffects?.some((effect) => effect.reason === "start_of_run")
+  )
+    return;
+  const effects = p.resolvedEffects ?? [];
+  const losses = effects.filter(
+    (e) => e.kind === "lose_credits" && e.reason === "start_of_run",
+  );
+  const due = p.runStartLossCredits;
+  const lost = p.runStartLossApplied;
+  const pending = runStartFunding(p.actionType ?? event.type, p);
+  if (
+    !losses.length &&
+    lost === undefined &&
+    (pending || due === undefined || due === 0)
+  )
+    return;
+  const loss = losses[0];
+  const sources = cardDefinitionIdsFromCsv(p.runStartLossSourceDefinitionIds);
+  if (
+    pending ||
+    ((p.actionType ?? event.type) !== "start_run" &&
+      (p.actionType ?? event.type) !== "activated_card_ability") ||
+    p.actor !== "runner" ||
+    !loss ||
+    losses.length !== 1 ||
+    loss.visibility !== "public" ||
+    loss.side !== "runner" ||
+    !isPublicResolvedGameEffectId(loss.effectId) ||
+    effects.filter((e) => e.effectId === loss.effectId).length !== 1 ||
+    !sources.length ||
+    typeof due !== "number" ||
+    !Number.isSafeInteger(due) ||
+    due <= 0 ||
+    typeof lost !== "number" ||
+    !Number.isSafeInteger(lost) ||
+    lost < 0 ||
+    lost > due ||
+    lost !== loss.amount
+  )
+    throw Error("chronicle_run_loss_invalid");
+  return {
+    effectId: loss.effectId,
+    sources,
+    amount: lost,
+    afterAdvance: p.runStartLossAfterAdvance === true,
+  };
+}
+
+export function runStartLossText(
+  loss: NonNullable<ReturnType<typeof runStartLoss>>,
+  name: (id: CardDefinitionId) => string | undefined,
+  t: ChronicleTranslate,
+) {
+  return t("event.runStartLoss", {
+    source: runCauses(loss.sources, name),
+    amount: loss.amount,
+  });
+}
+
 export function runCreditPaymentText(
   event: PublicGameEvent,
   name: (id: CardDefinitionId) => string | undefined,
   t: ChronicleTranslate,
 ) {
   return runCreditPayments(event).map((payment) => {
-    const counts = new Map<CardDefinitionId, number>();
-    for (const id of payment.causeDefinitionIds)
-      counts.set(id, (counts.get(id) ?? 0) + 1);
-    const sources = Array.from(counts, ([id, count]) => {
-      const title = name(id);
-      if (!title) throw Error("chronicle_run_payment_cause_missing");
-      return count === 1 ? title : count + " × " + title;
-    });
     return t("event.runStartTax", {
-      sources: sources.join(", "),
+      sources: runCauses(payment.causeDefinitionIds, name),
       payment: runnerReservePaymentText(payment, name, t),
     });
   });

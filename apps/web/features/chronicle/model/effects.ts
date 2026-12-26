@@ -1,3 +1,4 @@
+import { runStartLoss } from "./run-credit-payment";
 import { paymentSupport } from "./payment-support";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -89,6 +90,7 @@ export function formatChronicleEffectItems(
     : undefined;
   const endTurnTrashId = endTurnSourceTrash(payload)?.effectId;
   const supportId = paymentSupport(event, side)?.effectId;
+  const runLossId = runStartLoss(event)?.effectId;
   const displayedEffects = effects.filter(
     (effect) =>
       effect.effectId !== endTurnTrashId &&
@@ -133,6 +135,7 @@ export function formatChronicleEffectItems(
         effect.subroutineIndex === payload.subroutineIndex
       ) &&
       !shouldMergeCardResolverEffect(event, effect) &&
+      effect.effectId !== runLossId &&
       effect.effectId !== supportId,
   );
   const successfulRunCreditItem = successfulRunCreditGainChronicleItem(

@@ -24,7 +24,10 @@ import {
   aubreyLaunch,
   driveAubreyRun,
 } from "../../../../tests/chrysalid-matrix/aubrey-apprentice-cowboy/fixture";
-import { addCorpCardToHqForTest } from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
+import {
+  addCorpCardToHqForTest,
+  addRezzedCorpRootForTest,
+} from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
 import {
   moveRunnerCardToGrip,
   putCorpRootInRemote,
@@ -43,14 +46,23 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { ChroniclePanel } from "./ChroniclePanel";
-import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import {
+  formatChronicleEvent,
+  formatChronicleEffectItems,
+  type ChronicleTranslate,
+} from "./chronicle";
 import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
 
 const messages = { de, en, fr };
 const cards = listPublicCardViews();
 const normalize = (text: string) =>
   text.replace(/\s+/gu, " ").replace(/\s+:/gu, ":").trim();
-function check(before: GameState, after: GameState, amount: number) {
+function check(
+  before: GameState,
+  after: GameState,
+  amount: number,
+  loss?: number,
+) {
   const steps = after.eventLog.slice(before.eventLog.length);
   const replay = replayEvents(before, steps);
   expect(replay.ok).toBe(true);
@@ -96,6 +108,41 @@ function check(before: GameState, after: GameState, amount: number) {
       ).replace(/\.$/u, "");
       expect(item).toContain(amount === 2 ? "2 × " + tax : tax);
       expect(item.split(payment)).toHaveLength(2);
+      let lossLine: string | undefined;
+      if (loss !== undefined) {
+        expect(final.publicPayload.runStartLossApplied).toBe(loss);
+        expect(final.publicPayload.runStartLossSourceDefinitionIds).toBe("30");
+        expect(pending?.publicPayload.runStartLossApplied).toBeUndefined();
+        if (pending)
+          expect(title(pending)).not.toMatch(/verloren|lost |perdu/u);
+        const source = cardPresentationsById[30]!.title;
+        lossLine = normalize(
+          translate("event.runStartLoss", { source, amount: loss }),
+        ).replace(/\.$/u, "");
+        expect(item).toContain(lossLine);
+        expect(item.indexOf(payment)).toBeLessThan(item.indexOf(lossLine));
+        expect(
+          formatChronicleEffectItems(
+            final,
+            side,
+            cardPresentationsById,
+            translate,
+          )
+            .map((e) => e.title)
+            .join(" "),
+        ).not.toMatch(/verloren|lost |perdu/iu);
+        if (side !== "observer") {
+          const cue = deriveOpponentActionCues({
+            viewerSide: side,
+            playerView: getPlayerView(after, side),
+            events: [final],
+            includeOwnActions: true,
+            translate,
+            contextByEventId: { [final.eventId]: ctx },
+          })[0]!;
+          expect(normalize(cue.title)).toContain(lossLine);
+        }
+      }
       if (final.publicPayload.runStartStrengthDecision === "offered") {
         const offer = cardPresentationsById[699]!.title;
         expect(item).toContain(offer);
@@ -197,11 +244,14 @@ function check(before: GameState, after: GameState, amount: number) {
             3,
           );
         }
-        if (amount === 2) {
-          expect(text).toMatch(/4 (Credits|credits|crédits)/u);
-          expect(text).toMatch(
-            /1 Credits? [^.]*verloren|lost 1 credits?|crédits 1 perdus|1 crédit perdu/iu,
-          );
+        if (amount === 2) expect(text).toMatch(/4 (Credits|credits|crédits)/u);
+        if (lossLine) {
+          expect(text.split(lossLine)).toHaveLength(2);
+          expect(text.match(/verloren|lost |perdu/giu)).toHaveLength(1);
+          if (loss === 1)
+            expect(text).toMatch(
+              /1 Credit verloren|lost 1 credit|1 crédit perdu/iu,
+            );
         }
       }
     }
@@ -214,7 +264,7 @@ it("separates the actual tax from income and loss on one activation", () => {
   placeCorpRoot(state, 544, "rd", 1);
   placeCorpRoot(state, 30, "archives");
   state.runner.tags = 1;
-  check(state, apply(state, strong(state, source)), 2);
+  check(state, apply(state, strong(state, source)), 2, 1);
 });
 
 it("shows each start tax separately from the price of Aubrey", () => {
@@ -243,6 +293,8 @@ it.each([false, true])(
     before.runner.credits = prepaid ? 0 : 1;
     before.runner.clicks = 4;
     placeCorpRoot(before, 544, "hq");
+    placeCorpRoot(before, 30, "hq");
+    before.runner.tags = 1;
     const offer = prepaid
       ? strong(before, source, "hq")
       : getLegalActions(before, "runner").find(
@@ -257,7 +309,7 @@ it.each([false, true])(
       (a) => a.actionId === offer.actionId,
     )!;
 
-    check(before, apply(support, resume), 1);
+    check(before, apply(support, resume), 1, 1);
   },
 );
 
@@ -267,6 +319,8 @@ it("waits for payment before reporting a signed hardware run", () => {
   addCorpCardToHqForTest(s, 544, "trodes-tax");
   const tax = putCorpRootInRemote(s, 544);
   s.cardInstances[tax]!.rezzed = s.cardInstances[tax]!.faceup = true;
+  addRezzedCorpRootForTest(s, 30, "rd", "street");
+  s.runner.tags = 1;
   const bank = "trodes-chiba-bank";
   addRunnerHandCard(s, bank, 191);
   s = apply(
@@ -289,7 +343,7 @@ it("waits for payment before reporting a signed hardware run", () => {
     )!,
   );
 
-  check(s, started, 1);
+  check(s, started, 1, 1);
 });
 
 it("uses the supplied breakdown and rejects missing or conflicting run receipts", () => {
@@ -446,4 +500,140 @@ it("consumes the mandatory grant only once, after funding", () => {
     expect(title(2)).toContain("Pflichtaktion von Hardwired genutzt");
   }
   check(before, started, 1);
+});
+
+it.each([0, 2])(
+  "limits a loss of three to the available %i credits, even without a start tax",
+  (credits) => {
+    const { state } = fixture(credits);
+    placeCorpRoot(state, 30, "hq");
+    state.runner.tags = 3;
+    const after = apply(
+      state,
+      getLegalActions(state, "runner").find(
+        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+      )!,
+    );
+    expect(after.runner.credits).toBe(0);
+    const replay = replayEvents(
+      state,
+      after.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(after));
+    for (const side of ["corp", "runner"] as const) {
+      const event = getPlayerView(after, side).publicEvents.at(-1)!;
+      expect(getPlayerView(replay.state, side).publicEvents.at(-1)).toEqual(
+        event,
+      );
+      expect(event.publicPayload).toMatchObject({
+        runStartLossCredits: 3,
+        runStartLossApplied: credits,
+      });
+      for (const locale of ["de", "en", "fr"] as const) {
+        const translate = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError(e) {
+            throw e;
+          },
+        }) as unknown as ChronicleTranslate;
+        const line = formatChronicleEvent(event, side, {
+          translate,
+          cardPresentationsById: { 30: { title: "Street Enforcer" } },
+        }).title;
+        expect(line).toContain(
+          translate("event.runStartLoss", {
+            source: "Street Enforcer",
+            amount: credits,
+          }),
+        );
+        expect(line).toMatch(
+          new RegExp(credits + " (Credits|credits|crédits)", "u"),
+        );
+      }
+      const cards = { 30: { title: "Straßen-Vollstrecker" } };
+      const show = (extra: Partial<typeof event.publicPayload>) =>
+        formatChronicleEvent(
+          { ...event, publicPayload: { ...event.publicPayload, ...extra } },
+          side,
+          { cardPresentationsById: cards },
+        ).title;
+      expect(show({})).toContain("Straßen-Vollstrecker");
+      expect(show({})).toContain(credits + " Credits verloren");
+      expect(show({})).not.toMatch(/bezahlt|3 Credits/);
+      expect(() => show({ runStartLossApplied: 1 })).toThrow(
+        /chronicle_run_loss/,
+      );
+      expect(() => show({ resolvedEffects: [] })).toThrow(/chronicle_run_loss/);
+      expect(() => show({ runStartLossSourceDefinitionIds: "" })).toThrow(
+        /chronicle_run_loss/,
+      );
+    }
+  },
+);
+
+it("preserves multiplicity, excludes an unrezzed copy and keeps another equal loss", () => {
+  const { state } = fixture(4);
+  state.runner.tags = 1;
+  // Deliberately duplicate public upgrades to exercise an aggregate binding.
+  placeCorpRoot(state, 30, "rd");
+  addRezzedCorpRootForTest(state, 30, "rd", "second");
+  const concealed = addRezzedCorpRootForTest(state, 30, "rd", "concealed");
+  state.cardInstances[concealed]!.faceup = state.cardInstances[
+    concealed
+  ]!.rezzed = false;
+  const after = apply(
+    state,
+    getLegalActions(state, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    )!,
+  );
+  expect(after.runner.credits).toBe(2);
+  const catalog = { 30: { title: "Street Enforcer" } };
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(after, side).publicEvents.at(-1)!;
+    expect(event.publicPayload.runStartLossSourceDefinitionIds).toBe("30,30");
+    const title = formatChronicleEvent(event, side, {
+      cardPresentationsById: catalog,
+    }).title;
+    expect(title).toContain("2 × Street Enforcer");
+    expect(title).toContain("2 Credits verloren");
+    const effect = event.publicPayload.resolvedEffects!.find(
+      (e) => e.reason === "start_of_run",
+    )!;
+    // Controlled additional effect with the same amount, but a separate identity.
+    const separate = {
+      ...effect,
+      effectId: effect.effectId + 1,
+      reason: "other_loss",
+    };
+    const injected = {
+      ...event,
+      publicPayload: {
+        ...event.publicPayload,
+        resolvedEffects: [effect, separate],
+      },
+    };
+    expect(
+      formatChronicleEffectItems(injected, side, catalog).map((i) => i.id),
+    ).toEqual([event.eventId + ":effect:" + separate.effectId]);
+    expect(() =>
+      formatChronicleEvent(
+        {
+          ...event,
+          publicPayload: {
+            ...event.publicPayload,
+            resolvedEffects: [
+              effect,
+              { ...separate, effectId: effect.effectId },
+            ],
+          },
+        },
+        side,
+        { cardPresentationsById: catalog },
+      ),
+    ).toThrow(/chronicle_run_loss/);
+  }
 });

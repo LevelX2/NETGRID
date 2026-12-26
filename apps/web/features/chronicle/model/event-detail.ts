@@ -447,7 +447,15 @@ export function chronicleEventDetail(
       baseEventDetail(facts),
     automaticDamagePreventionDetail(facts),
   );
-  const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));
+  const toll = scoredRunStartTagTollDetail(facts);
+  const withToll =
+    toll?.title &&
+    p.scoredRunStartTollStatus === "offered" &&
+    (p.runStartLossApplied !== undefined ||
+      p.runStartAdvanceGrantedCredits !== undefined ||
+      p.runCreditPayments?.some((payment) => payment.purpose === "startTax"))
+      ? { ...base, runStartTollOffer: toll.title }
+      : appendEventDetail(base, toll);
   const withDifficulty = appendEventDetail(withToll, scoredTitleDifficultyDetail(facts));
   return appendEventDetail(appendEventDetail(withDifficulty, measurement), discount);
 }

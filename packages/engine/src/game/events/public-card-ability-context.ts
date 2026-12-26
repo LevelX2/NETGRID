@@ -1350,6 +1350,11 @@ export function applyPublicCardAbilityContext(
     context.runStartLossCredits = legalAction.payload.runStartLossCredits;
   if (typeof legalAction.payload?.runStartLossApplied === "number")
     context.runStartLossApplied = legalAction.payload.runStartLossApplied;
+  if (
+    typeof legalAction.payload?.runStartAdvanceGrantedCredits === "number" &&
+    typeof legalAction.payload?.runStartLossAfterAdvance === "boolean"
+  )
+    context.runStartLossAfterAdvance = legalAction.payload.runStartLossAfterAdvance;
   if (typeof legalAction.payload?.runStartLossSourceDefinitionIds === "string")
     context.runStartLossSourceDefinitionIds =
       legalAction.payload.runStartLossSourceDefinitionIds;

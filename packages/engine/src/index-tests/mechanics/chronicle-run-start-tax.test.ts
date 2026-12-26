@@ -70,7 +70,15 @@ it("separates the actual tax from income and the later loss despite a positive n
   expect(offer).not.toHaveProperty("runCreditPayments");
   const after = apply(state, offer);
   expect(after.runner.credits).toBe(1);
-  expect(after.eventLog.at(-1)?.publicPayload.runStartLossApplied).toBe(1);
+  expect(after.eventLog.at(-1)?.publicPayload).toMatchObject({
+    runStartLossApplied: 1,
+    runStartLossSourceDefinitionIds: "30",
+    resolvedEffects: expect.arrayContaining([
+      expect.objectContaining({
+        kind: "lose_credits", reason: "start_of_run", amount: 1, side: "runner",
+      }),
+    ]),
+  });
   payments(state, after, [2]);
 });
 

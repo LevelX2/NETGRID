@@ -359,6 +359,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   paymentSupport?: { gainEffectId: number; paidCredits: number };
   /** Payment order within this event, independent of the action's actor. */
   runCreditPayments?: PublicRunCreditPayment[];
+  /** Execution order when a run start includes both a loss and an advance. */
+  runStartLossAfterAdvance?: boolean;
   /** The paid attempt was stopped, independently of any later trash prevention. */
   canceledBreaker?:
     | { kind: "strength"; breakerDefinitionId: CardDefinitionId }
