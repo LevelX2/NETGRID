@@ -122,10 +122,13 @@ export function observeHandInventory(facts: CorpHandInventoryFacts) {
 
 export type CorpDecisionObservation = {
   procedure?: "reference" | "plan_competition" | "ice_destination";
+  /** Private scalar projection of the continuation checked by the engine. */
+  plannedFollowUps?: { source: string; server: string | null }[];
   index: number;
   version: number;
   legal: {
     action: string;
+    source: string;
     type: string;
     site: string | null;
     card: string | null;
@@ -187,6 +190,7 @@ export function beginCorpObservation(
     version: input.playerView.stateVersion,
     legal: input.legalActions.map((a) => ({
       action: a.actionId,
+      source: a.source,
       type: a.type,
       card: ownCards.find((c) => c.instanceId === a.source)?.title ?? null,
       site: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
