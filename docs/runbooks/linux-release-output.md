@@ -346,9 +346,10 @@ wiederhergestellt werden. Signatur- und Paketprüfungen bleiben verbindlich.
 
 Neue Linux-Pakete benötigen `updateProtocol: 3` in `build.json`. Die neue Steuerung erkennt den bisherigen Protokoll-2-Stand als Rückkehrversion, akzeptiert ihn aber nicht als neues Zielpaket. Ältere Steuerungen dürfen Protokoll 3 nicht aktivieren.
 Das plattformübergreifende signierte Manifest behält sein eigenes Protokoll 1.
-Beim Übergang von Protokoll 2 auf 3 fehlt die automatische Aktualisierung
-der separat installierten Steuerung noch. Sie muss einmalig vor der
-Vorbereitung des ersten Protokoll-3-Pakets manuell aktualisiert werden.
+Für bestehende Installationen mit Protokoll 2 vor der ersten Vorbereitung
+eines Protokoll-3-Pakets den [Updater separat aktualisieren](#updater-von-protokoll-2-auf-3-umstellen).
+Die folgenden Befehle zur Ersteinrichtung würden aus `current` nochmals
+den alten Updater installieren.
 
 Vor dem ersten Betrieb den Pakettest oben ausführen. Die Freigabe bleibt
 eine Betreiberentscheidung. Beide entpackten Releases unter `/opt/netgrid`
@@ -397,6 +398,43 @@ Wechsel von `current`. Der Spielserver erreicht ihn über den lokalen
 Unix-Socket `/run/netgrid-updater/control.sock` mit Gruppe `netgrid`.
 Er erhält keine sudo-Rechte. Die Speicherbefehle laufen als Benutzer
 `netgrid` mit separater Umgebung.
+
+#### Updater von Protokoll 2 auf 3 umstellen
+
+Für diesen einmaligen Eingriff ist ein ausdrücklicher Auftrag erforderlich.
+Die Steuerung unter `/opt/netgrid/updater` läuft unabhängig vom Spiel.
+Zuerst die dort installierten Module prüfen. Die Protokollnummer in
+`current/build.json` allein gibt keine Auskunft über den aktiven Updater.
+
+1. Über `/run/netgrid-updater/control.sock` als Benutzer `netgrid` den
+   Status abfragen. Nur ohne laufenden Download, Vorbereitung, Auftrag,
+   Termin oder Sperre fortfahren. Ein abgeschlossener Auftrag mit Phase
+   `done` darf im Verlauf stehen. Build, Ziele von `current` und `candidate`,
+   Planerrevision und Prozess-IDs von Spielserver und Webclient festhalten.
+2. Die Module aus dem **geprüften Linux-Zielpaket** beziehen. Die Signatur
+   des Manifests mit dem installierten Vertrauensanker prüfen, anschließend
+   Paketgröße und SHA-256 mit dem Manifest sowie Commit, Build und
+   `updateProtocol: 3` in `build.json` mit dem Ziel abgleichen.
+3. Die installierten Dateien mit dem Paket vergleichen. Beim Wechsel von
+   Build 12913 auf 13079 ändern sich `update-service.mjs`, `update-plan.mjs`
+   und `update-stage.mjs`. Neu ist `update-game-assets.mjs`. Die bisherigen
+   Module in einem nur für root zugänglichen Verzeichnis sichern. Die neuen
+   Dateien vorab auf Prüfsummen und mit `node --check` auf Syntax prüfen.
+4. Den Leerlauf erneut bestätigen. Nur `netgrid-updater.service` stoppen,
+   den unveränderten Auftragsstand prüfen, die geprüften Module als
+   `root:root` mit Modus `0644` installieren und den Dienst starten.
+   Bei einem Fehler den gesicherten Modulsatz wiederherstellen und die
+   bisherige Steuerung starten. Beide Release-Links unverändert lassen.
+5. Dienststatus, installierte Prüfsummen und die Antwort des Planers prüfen.
+   Das bisherige Release muss als Rückkehrversion erkannt werden.
+   Planerrevision, Build und beide Spielprozesse müssen unverändert sein.
+   Unter `/health` Speicherbereitschaft und `updateHeld: false` bestätigen.
+   `sudo /opt/netgrid/node/bin/node /opt/netgrid/updater/update-access.mjs`
+   muss `NETGRID_ACCESS_OK` melden.
+
+Damit ist der Wechsel der Steuerung abgeschlossen. Der Betreiber kann das
+Spielupdate anschließend über **Administration → Serverupdate** vorbereiten
+und terminieren.
 
 #### Vorbereitung und Termin
 
