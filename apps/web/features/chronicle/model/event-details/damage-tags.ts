@@ -161,22 +161,25 @@ export function tagThresholdDamageDetail(
 ): ChronicleDetail | undefined {
   const { ability, n, b, known, say, detail, roll } = facts;
   if (ability === "schlaghund_tag_damage") {
+    const activation = say(
+      "schlaghund",
+      { roll: known(roll), tags: known(n("runnerTags")) },
+      undefined,
+      "danger",
+    );
+    const outcome = detail(
+      !b("tagThresholdMet")
+        ? "schlaghundNoDamage"
+        : !b("damageResolved")
+          ? "schlaghundPending"
+          : b("selfTrashed")
+            ? "schlaghundDamage"
+            : "schlaghundDamageOnly",
+      { amount: known(n("damageAmount")) },
+    );
     return {
-      ...say(
-        "schlaghund",
-        { roll: known(roll), tags: known(n("runnerTags")) },
-        detail(
-          !b("tagThresholdMet")
-            ? "schlaghundNoDamage"
-            : !b("damageResolved")
-              ? "schlaghundPending"
-              : b("selfTrashed")
-                ? "schlaghundDamage"
-                : "schlaghundDamageOnly",
-          { amount: known(n("damageAmount")) },
-        ),
-        "danger",
-      ),
+      ...activation,
+      title: `${activation.title} ${outcome}`,
       importance: b("tagThresholdMet") ? "critical" : "normal",
     };
   }

@@ -4646,7 +4646,7 @@
       "postMeatDamageDiscard": "Der Runner hat {source} getrasht. Die Korp hat {count, plural, one {eine zufällige Karte} other {# zufällige Karten}} aus dem HQ abgeworfen.",
       "schlaghundPending": "Die Tags reichen aus. Der Fleischschaden wird noch ermittelt.",
       "schlaghundDamageOnly": "Die Tags reichen aus. {amount} Fleischschaden.",
-      "schlaghundDamage": "Die Tags reichen aus: {amount} Meat Damage; Schlaghund wird getrasht.",
+      "schlaghundDamage": "Der Runner erleidet {amount} Fleischschaden. Schlaghund wird getrasht.",
       "schlaghundNoDamage": "Die Tags reichen nicht aus; kein Schaden.",
       "dieProbe": "{subject}: {source} aktiviert und eine {roll} gewürfelt.",
       "gypsyReady": "{subject}: {source} bereit – F&E wird Karte für Karte aufgedeckt statt eines normalen Zugriffs.",

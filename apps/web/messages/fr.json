@@ -4646,7 +4646,7 @@
       "postMeatDamageDiscard": "Le Runner a effacé {source}. La Corpo a défaussé {count, plural, =0 {0 carte} one {une carte} other {# cartes}} au hasard du HQ.",
       "schlaghundPending": "Assez de tags. Les dégâts physiques sont en cours de résolution.",
       "schlaghundDamageOnly": "Assez de tags. {amount} dégâts physiques.",
-      "schlaghundDamage": "Assez de tags : {amount} dégâts physiques ; Schlaghund est effacé.",
+      "schlaghundDamage": "Le Runner subit {amount} dégâts physiques. Schlaghund est effacé.",
       "schlaghundNoDamage": "Pas assez de tags ; aucun dégât.",
       "dieProbe": "{subject} : {source} activé et résultat de {roll} au dé.",
       "gypsyReady": "{subject} : {source} est prêt – révéler R&D carte par carte au lieu d'un accès normal.",
