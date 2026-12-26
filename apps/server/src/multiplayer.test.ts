@@ -8577,6 +8577,20 @@ describe("MVP 0.2 multiplayer service", () => {
     );
     if (!mandatory) throw new Error("Expected mandatory draw in the offer");
 
+    const wrongSeat = await service.submitActionOffer({
+      matchId,
+      side: "corp",
+      sessionToken: runner.sessionToken,
+      actionId: mandatory.actionId,
+      clientKnownMatchVersion: before.matchVersion,
+      clientKnownStateVersion: before.playerView.stateVersion,
+      idempotencyKey: "runner-cannot-accept-corp-offer",
+    });
+    expect(wrongSeat).toMatchObject({ ok: false, error: { code: "unauthorized" } });
+    const unchanged = await bootstrap(service, matchId, corp);
+    expect(unchanged.matchVersion).toBe(before.matchVersion);
+    expect(unchanged.playerView).toEqual(before.playerView);
+
     const first = await service.submitActionOffer({
       matchId,
       side: "corp",
@@ -8640,6 +8654,9 @@ describe("MVP 0.2 multiplayer service", () => {
     if (stale.ok) throw new Error("Expected stale rejection");
     expect(stale.error.code).toBe("stale_state");
     expect(stale.error.playerView?.side).toBe("corp");
+    const afterStale = await bootstrap(service, matchId, corp);
+    expect(afterStale.matchVersion).toBe(actorAfterRetry.matchVersion);
+    expect(afterStale.playerView).toEqual(actorAfterRetry.playerView);
 
     const stored = await service.loadForTest(matchId);
     expect(stored?.actionReceipts.length).toBeGreaterThanOrEqual(2);
