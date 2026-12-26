@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type WebSocket } from "@playwright/test";
 import type { ApiCreateMatchResponse } from "../../packages/shared/src/index";
 import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
@@ -259,6 +259,59 @@ for (const visibility of ["private", "excluded"] as const) {
     }
   });
 }
+
+test("Fensterhalt im Profil behält die laufende Spielverbindung", async ({
+  page,
+}) => {
+  await signedIn(page);
+  const joins: WebSocket[] = [];
+  page.on("websocket", (socket) => {
+    if (new URL(socket.url()).pathname !== "/ws") return;
+    socket.on("framesent", ({ payload }) => {
+      if (JSON.parse(String(payload)).type === "join_match") joins.push(socket);
+    });
+  });
+  await createHumanVsAiGame(page, "window-hold-profile", "corp");
+  await expect(page.getByTestId("match-start-logo-overlay")).toBeHidden();
+  const hold = page.locator(".priorityHoldToggle").first();
+  await expect(hold).toHaveAttribute("aria-disabled", "false");
+  await expect(hold).toHaveAttribute("data-window-hold-mode", "off");
+  const connection = joins.at(-1)!;
+  const initialJoins = joins.length;
+  expect(initialJoins).toBeGreaterThan(0);
+  const confirmed: string[] = [];
+  connection.on("framereceived", ({ payload }) => {
+    const message = JSON.parse(String(payload));
+    if (message.type === "window_hold_updated")
+      confirmed.push(message.payload.mode);
+  });
+  await page.route("**/api/account/ui-preferences", async (route) => {
+    const request = route.request();
+    if (request.method() === "PUT" && request.postDataJSON().options?.gameplay) {
+      // Keep the write pending until the controls have actually locked.
+      await expect(hold).toHaveAttribute("aria-disabled", "true");
+      expect(connection.isClosed()).toBe(false);
+    }
+    await route.continue();
+  });
+  for (const mode of ["normal", "reinforced", "off"]) {
+    const saved = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/account/ui-preferences") &&
+        response.request().method() === "PUT" &&
+        !!response.request().postDataJSON().options?.gameplay,
+    );
+    await hold.click();
+    expect((await saved).ok()).toBe(true);
+    await expect(hold).toHaveAttribute("data-window-hold-mode", mode);
+    await expect(hold).toHaveAttribute("aria-disabled", "false");
+    expect(connection.isClosed()).toBe(false);
+    expect(joins).toHaveLength(initialJoins);
+    await expect.poll(() => confirmed.at(-1)).toBe(mode);
+    await expect(page.getByText(de.Notices.serverOffline)).toHaveCount(0);
+  }
+  await abort(page);
+});
 
 test("first regular action removes abort, stale abort is rejected and concede remains a loss", async ({
   page,

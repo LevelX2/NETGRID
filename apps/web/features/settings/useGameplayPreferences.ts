@@ -7,7 +7,7 @@ import {
 import { useState } from "react";
 import { isWindowHoldMode, type WindowHoldMode } from "@netgrid/shared";
 import { DEFAULT_ACTION_PANEL_MODE } from "../../lib/player-defaults";
-import { useCanViewAiDiagnostics } from "./ProfilePreferences";
+import { useCanViewAiDiagnostics, useProfileStorage } from "./ProfilePreferences";
 import {
   ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
   AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY,
@@ -93,6 +93,7 @@ function parsePosition(raw: string) {
 
 export function useGameplayPreferences() {
   const canViewAiDiagnostics = useCanViewAiDiagnostics();
+  const profile = useProfileStorage();
   const preferences = usePersistentPreference({
     key: GAMEPLAY_SETTINGS_STORAGE_KEY,
     defaultValue: DEFAULT_GAMEPLAY_PREFERENCES,
@@ -136,7 +137,10 @@ export function useGameplayPreferences() {
     setHandInfo: setters.handInfo,
     statusPanelsVisible,
     setStatusPanelsVisible,
-    // Unread settings and a failed automation change cannot trigger actions.
+    // A profile write keeps the last confirmed settings available for joining.
+    gameplaySettingsInitialized:
+      profile === undefined ? preferences.loaded : profile !== null,
+    // Unread, pending or failed changes must not trigger actions.
     gameplaySettingsLoaded: preferences.loaded && preferences.issue === null,
     setAutoCorpMandatoryDrawEnabled: setters.autoCorpMandatoryDrawEnabled,
     setAutoDiscardEnabled: setters.autoDiscardEnabled,
