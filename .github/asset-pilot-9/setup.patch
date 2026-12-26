@@ -1,0 +1,44 @@
+diff --git a/scripts/linux/deb/setup-locale.mjs b/scripts/linux/deb/setup-locale.mjs
+index 25ee77be63..b105508f85 100644
+--- a/scripts/linux/deb/setup-locale.mjs
++++ b/scripts/linux/deb/setup-locale.mjs
+@@ -52,3 +52,3 @@ export const setupMessages = {
+-    "Anzeigename: 1 bis 60 sichtbare Zeichen.",
+-    "Display name: 1 to 60 visible characters.",
+-    "Nom affiché : 1 à 60 caractères visibles.",
++    "Der Anzeigename muss mit einem Buchstaben beginnen und 2 bis 12 Buchstaben oder Ziffern enthalten.",
++    "Use 2 to 12 letters or digits for the display name, starting with a letter.",
++    "Le nom affiché doit commencer par une lettre et contenir de 2 à 12 lettres ou chiffres.",
+diff --git a/scripts/linux/deb/setup.mjs b/scripts/linux/deb/setup.mjs
+index 54910075e8..2edb88d0f3 100644
+--- a/scripts/linux/deb/setup.mjs
++++ b/scripts/linux/deb/setup.mjs
+@@ -76 +76 @@ export function nameFrom(raw, login) {
+-  const value = raw.trim().normalize("NFKC");
++  const value = login ? raw.trim().normalize("NFKC") : raw.normalize("NFC");
+@@ -80 +80,7 @@ export function nameFrom(raw, login) {
+-  if (!login && (count < 1 || count > 60 || /\p{C}/u.test(value)))
++  if (
++    !login &&
++    (count < 2 ||
++      count > 12 ||
++      !/^\p{L}[\p{L}\p{Nd}]*$/u.test(value) ||
++      /\p{Default_Ignorable_Code_Point}/u.test(value))
++  )
+diff --git a/scripts/linux/deb/setup.test.mjs b/scripts/linux/deb/setup.test.mjs
+index ef26ca8c79..a0fc85ccff 100644
+--- a/scripts/linux/deb/setup.test.mjs
++++ b/scripts/linux/deb/setup.test.mjs
+@@ -48 +48,11 @@ test("strict input and Unicode account labels", () => {
+-  assert.equal(nameFrom("Jörg · Admin", false), "Jörg · Admin");
++  assert.equal(nameFrom("Jo\u0308rg2", false), "Jörg2");
++  assert.equal(nameFrom("ProbeSpieler", false), "ProbeSpieler");
++  for (const invalid of [
++    "Probe Admin",
++    "1Test",
++    "A",
++    "A\u115f",
++    "Abcdefghijklm",
++    " Hi ",
++  ])
++    assert.throws(() => nameFrom(invalid, false));

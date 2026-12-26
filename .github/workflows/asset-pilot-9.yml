@@ -12,7 +12,14 @@ jobs:
   deb:
     if: github.repository == 'LevelX2/NETGRID'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: ['ubuntu:24.04']
+    env:
+      MODE: deb
+      DISTRO: ${{ matrix.distro }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,14 +39,13 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/input
           merge-multiple: true
+      - name: Validate the isolated package candidate
+        run: |
+          git apply --unidiff-zero .github/asset-pilot-9/setup.patch
+          node --test scripts/linux/deb/setup.test.mjs
       - name: Verify the development manifest and Node release, build the private DEB
         env:
           PUBLIC_PEM: ${{ vars.NETGRID_UPDATE_PUBLIC_KEY_PEM }}
         run: bash .github/asset-pilot-9/build.sh
-      - name: Test extracted DEB with isolated proxy
-        run: |
-          set -euo pipefail
-          git apply --unidiff-zero .github/asset-pilot-9/smoke.patch
-          sudo apt-get -qq update
-          (cd "$RUNNER_TEMP" && apt-get download nginx && dpkg-deb -x nginx_*.deb nginx)
-          node scripts/linux/deb/smoke.mjs "$RUNNER_TEMP"/built/*.deb "$RUNNER_TEMP/nginx/usr/sbin/nginx"
+      - name: Boot the isolated guest twice
+        run: bash .github/asset-pilot-9/vm.sh
