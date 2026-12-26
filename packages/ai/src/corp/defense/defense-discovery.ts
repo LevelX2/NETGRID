@@ -617,6 +617,7 @@ export function buildCorpDefenseNeeds({
             // projects are competing proposals, not reasons to hide this one.
             const compareSite =
               comparisonSite === serverId && !!boundRemoteProtectionParent;
+            let skippedParent: "liquidity" | "executable_score" | undefined;
             const layeredRemoteParent = corpLayeredIceStagingParent(
               scoreProtectionProjects,
               remoteProjects,
@@ -627,6 +628,7 @@ export function buildCorpDefenseNeeds({
                   candidates,
                 ),
               !compareSite && exactExecutableScoreProjectAvailable,
+              exclusions && ((reason) => { skippedParent = reason; }),
             );
             const coherentScorePlanPrecedesQualitativeStaging =
               (serverId === "hq" || serverId === "rd") &&
@@ -724,6 +726,15 @@ export function buildCorpDefenseNeeds({
                   actionId: candidate.actionId,
                   reason: "no_install_projection",
                   staging,
+                  ...(boundRemoteProtectionParent?.need && candidate.sourceCardInstanceId
+                    ? {
+                        remote: {
+                          source: candidate.sourceCardInstanceId,
+                          need: boundRemoteProtectionParent.need,
+                          parent: skippedParent ?? layeredRemoteParent?.kind ?? "none",
+                        },
+                      }
+                    : {}),
                 });
               });
             if (blocked) {

@@ -1,3 +1,4 @@
+import { STRATEGIC_SCORE_REMOTE_PROJECT_ID } from "../corp/scoring-remote/scoring-remote-types";
 import type { CorpAgendaWindow } from "./corp-agenda-recorder";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import { iceCommands, explainIceInstallation } from "./corp-ice-installation";
@@ -208,6 +209,24 @@ export function explainIceRoutes(w: Frame, applied: CorpAgendaWindow) {
     });
     const issue = d.exclusions.find((e) => e.actionId === action);
     if (issue?.reason === "no_install_projection") {
+      const remote = issue.remote;
+      const sites = d.sites;
+      const requested =
+        sites.gate === "open" &&
+        sites.target === site &&
+        sites.capability === "improve_remote_protection_path";
+      if (
+        requested !== !!remote ||
+        (remote &&
+          (sites.gate !== "open" ||
+            remote.source !== source ||
+            remote.need.observedAtStateVersion !== applied.stateVersion ||
+            remote.need.targetServerId !== site ||
+            remote.need.needId !== sites.need ||
+            remote.need.capability !== sites.capability ||
+            remote.need.parentProjectId !== STRATEGIC_SCORE_REMOTE_PROJECT_ID))
+      )
+        throw Error("corp_explanation:ice_remote_need");
       const v = issue.staging;
       const budget = v.status === "skipped" ? null : v.budget;
       const staged = services.filter(
@@ -216,6 +235,23 @@ export function explainIceRoutes(w: Frame, applied: CorpAgendaWindow) {
           s.phase === "install_defense_support" &&
           !s.budget,
       );
+
+      if (
+        (v.status === "declined" &&
+          (v.reason === "unknown_remote_path" ||
+          v.reason === "no_path_improvement"
+            ? remote?.parent !== "remote"
+            : (v.reason === "no_site_objective" ||
+                v.reason === "no_remote_pressure") &&
+              remote?.parent === "remote")) ||
+        (v.status === "offered" &&
+          remote &&
+          (remote.parent === "remote"
+            ? staged[0]?.project !== remote.need.parentProjectId ||
+              staged[0]?.need !== remote.need.needId
+            : !!staged[0]?.project || !!staged[0]?.need))
+      )
+        throw Error("corp_explanation:ice_remote_need");
 
       if (
         (assessment?.status !== "unknown" &&

@@ -154,6 +154,39 @@ it.each([false, true])(
     const batch = ivory(maestro);
     checkDraw(batch);
     const windows = explainCorpDecisions(batch);
+    const stage = maestro ? 50 : 56;
+    const observed = batch.windows.find((w) => w.index === stage)!;
+    const verified = batch.study.agendaWindows.find(
+      (w) => w.actionIndex === stage,
+    )!;
+    for (const change of [
+      "source",
+      "site",
+      "version",
+      "need",
+      "missing",
+      "parent",
+    ]) {
+      const bad = structuredClone(observed);
+      const x = bad.domain!.exclusions.find(
+        (e) => e.reason === "no_install_projection" && e.remote,
+      );
+      if (x?.reason !== "no_install_projection" || !x.remote)
+        throw Error("missing_remote");
+      const need = x.remote.need;
+      if (change === "source") x.remote.source = "other";
+      if (change === "site") x.remote.need = { ...need, targetServerId: "rd" };
+      if (change === "version")
+        x.remote.need = {
+          ...need,
+          observedAtStateVersion: verified.stateVersion + 1,
+        };
+      if (change === "need") x.remote.need = { ...need, needId: "other" };
+      if (change === "missing") delete x.remote;
+      else if (change === "parent")
+        x.remote.parent = maestro ? "remote" : "liquidity";
+      expect(() => explainIceRoutes(bad, verified)).toThrow("ice_remote_need");
+    }
     const index = maestro ? 52 : 45;
     const shared = windows.find((w) => w.index === index)!;
     const row = shared.income.find(
@@ -165,6 +198,29 @@ it.each([false, true])(
     const applied = batch.study.agendaWindows.find(
       (w) => w.actionIndex === index,
     )!;
+    if (!maestro) {
+      // No preparation for this request. A real offer from a different
+      // window must not be presented as a service for the fort.
+      const bad = structuredClone(observed);
+      const x = bad.domain!.exclusions.find(
+        (a) => a.reason === "no_install_projection" && a.remote,
+      );
+      const offer = batch.windows
+        .flatMap((w) => w.domain?.exclusions ?? [])
+        .find(
+          (a) =>
+            a.reason === "no_install_projection" &&
+            a.staging.status === "offered",
+        );
+      if (
+        x?.reason !== "no_install_projection" ||
+        x.remote?.parent !== "remote" ||
+        offer?.reason !== "no_install_projection"
+      )
+        throw Error("missing_fixture");
+      x.staging = offer.staging;
+      expect(() => explainIceRoutes(bad, verified)).toThrow("ice_remote_need");
+    }
     for (const corrupt of [
       "funding",
       "balance",

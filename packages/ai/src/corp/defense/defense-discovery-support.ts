@@ -105,12 +105,11 @@ export function corpLayeredIceStagingParent(
   serverId: string,
   materialImmediateLiquidityAlternativeExists: boolean,
   exactExecutableScoreProjectAvailable: boolean,
+  onSkip?: (reason: "liquidity" | "executable_score") => void,
 ): CorpLayeredIceStagingParent | undefined {
-  if (
-    (serverId !== "new_remote" && !isRemoteServerId(serverId)) ||
-    materialImmediateLiquidityAlternativeExists ||
-    exactExecutableScoreProjectAvailable
-  ) {
+  if (serverId !== "new_remote" && !isRemoteServerId(serverId)) return undefined;
+  if (materialImmediateLiquidityAlternativeExists || exactExecutableScoreProjectAvailable) {
+    onSkip?.(materialImmediateLiquidityAlternativeExists ? "liquidity" : "executable_score");
     return undefined;
   }
   const scoreParent = scoreProjects.find(

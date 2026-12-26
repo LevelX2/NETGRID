@@ -81,7 +81,13 @@ Entscheidung. Die Auswahl des Forts belegt weder einen Einbau noch einen
 erfolgreichen Schutz. Der Bericht ordnet ein Angebot nur über Fort,
 Elternplan, Projekt und Bedarf zu. Bei einem ICE zeigt die Nummer des
 Vorschlags auf denselben Auftrag unter **Schutz durch ICE**. Eine fehlende
-Zuordnung lässt die Verfügbarkeit einer passenden Aktion offen.
+Zuordnung allein lässt die Verfügbarkeit einer passenden Aktion offen.
+Bei angefordertem Schutz zeigen die legalen ICE-Befehle, ob überhaupt
+ein Einbau am Ziel angeboten war. Die Tabelle zum ICE-Schutz trennt
+das allgemeine Urteil von der Bindung der Vorbereitung. Ein Geldangebot
+kann diese Bindung verhindern. Die Vorbereitung für eine Wertung und
+ein eigener Auftrag des Fortplans bleiben auch am selben Ort getrennt.
+Ein Finanzierungsbedarf ist keine Aufforderung zum ICE-Einbau.
 
 **Sofortige Einnahmen** verbindet eigenständige Geldangebote mit ihrem
 Wirtschaftsplan. Das Netto des Angebots und der gebundene Geldeingang

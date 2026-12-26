@@ -141,9 +141,38 @@ export function showRemote(
       }
     lines.push(cell(steps.filter(Boolean).join(" · ")), "");
   }
-  if (!found)
-    lines.push(
-      "Kein Angebot mit passender Bindung an Fort und Auftrag belegt.",
-      "",
-    );
+  if (found) return;
+  const target = d.routes.filter((r) => r.command.site === s.target);
+  const rows = target.flatMap((r) =>
+    r.orders.flatMap((o) =>
+      w.proposals[o.proposal]?.binding.parent?.module === "corp.score_agenda"
+        ? [o.proposal]
+        : [],
+    ),
+  );
+  lines.push("Kein Angebot mit passender Bindung an Fort und Auftrag belegt.");
+  if (s.capability === "improve_remote_protection_path") {
+    if (!target.length) {
+      lines.push(
+        d.routes.length
+          ? "Legale ICE-Einbauten nur an anderen Orten."
+          : "Kein legaler ICE-Einbau in dieser Entscheidung.",
+      );
+    } else {
+      if (rows.length)
+        lines.push(
+          "Schutz am selben Ort für die Wertung · Vorschläge " +
+            rows.join(", "),
+        );
+      if (
+        d.excluded.some((x) => x.reason === "no_install_projection" && x.remote)
+      )
+        lines.push(
+          "Die Tabelle zum ICE-Schutz zeigt die Bindung und den Ausgang der Vorbereitung am gewählten Ort.",
+        );
+    }
+  } else if (s.capability === "credits") {
+    lines.push("Das Fort benötigt Credits für den Rez.");
+  }
+  lines.push("");
 }

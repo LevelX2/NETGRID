@@ -81,6 +81,11 @@ export type CorpStrategyProbe = {
     | {
         reason: "no_install_projection";
         staging: import("./corp-defense-contracts").CorpIceStagingReview;
+        remote?: {
+          source: string;
+          need: import("../corp/scoring-remote/scoring-remote-types").CorpRemoteProjectNeed;
+          parent: "liquidity" | "executable_score" | "score" | "remote" | "none";
+        };
       }
     | {
         reason:

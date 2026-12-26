@@ -222,6 +222,8 @@ const labels: Record<string, string> = {
     "Reserve übersteigt die bestätigten Mittel",
   reserve_without_rez_branch: "keine passende Rez-Variante für die Reserve",
   post_install_rez_composition_not_certified: "Rez nach Einbau nicht belegt",
+  path_assessment_unknown: "Vergleich der Angriffswege offen",
+  incomplete_existing_path_quote: "Bestehende ICE-Folge unvollständig",
   unmodeled_card_mechanics: "Karteneffekt nicht abgebildet",
   corp_draw_has_no_exact_parent_need: "Kein konkreter Ziehauftrag",
   increases_access_exposure: "Höheres Zugriffsrisiko als beim Warten",

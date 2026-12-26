@@ -274,7 +274,7 @@ export function corpQualitativeIceStagingSignal(
   const observe = options?.observe;
   type Declined = Extract<CorpIceStagingReview, { status: "declined" }>;
   function reject(
-    reason: Declined["reason"],
+    reason: Exclude<Declined["reason"], "unknown_remote_path">,
     budget?: Declined["budget"],
   ): undefined {
     observe?.({ status: "declined", reason, ...(budget ? { budget } : {}) });
@@ -387,7 +387,14 @@ export function corpQualitativeIceStagingSignal(
       sourceCard,
       action,
     );
-    if (path.knowledge === "unknown") return reject("unknown_remote_path");
+    if (path.knowledge === "unknown") {
+      observe?.({
+        status: "declined",
+        reason: "unknown_remote_path",
+        pathReason: path.reason,
+      });
+      return undefined;
+    }
     if (!path.improves) return reject("no_path_improvement");
   }
   const creditsAfterInstall =

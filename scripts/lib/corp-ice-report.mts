@@ -81,28 +81,45 @@ function followUp(x: Defense["excluded"][number] | undefined, label: Label) {
   if (!x) return "–";
   if (x.reason !== "no_install_projection") return label(x.reason);
   const v = x.staging;
-  if (v.status === "skipped") return "Nicht geprüft · " + preparation[v.reason];
+  const assignment = x.remote
+    ? {
+        liquidity: "Fortvorbereitung ohne Bindung wegen sofortiger Einnahme",
+        executable_score:
+          "Fortvorbereitung ohne Bindung wegen eines ausführbaren Schritts im Wertungsprojekt",
+        score: "Vorbereitung für die Wertung",
+        remote: "Vorbereitung für das Wertungsfort",
+        none: "Keine Bindung für die Fortvorbereitung",
+      }[x.remote.parent] + " · "
+    : "";
+  if (v.status === "skipped")
+    return assignment + "Nicht geprüft · " + preparation[v.reason];
   const b = v.budget;
-  return [
-    v.status === "offered"
-      ? "Angeboten"
-      : "Abgelehnt · " + preparation[v.reason],
-    v.status === "offered" &&
-      v.pressure === "terminal" &&
-      "Druck durch möglichen Runner-Sieg",
-    b &&
-      "Einbau " +
-        b.install +
-        (b.install === 1 ? " Credit" : " Credits") +
-        ", danach " +
-        b.remaining +
-        (b.remaining === 1 ? " Credit und " : " Credits und ") +
-        b.clicksLeft +
-        (b.clicksLeft === 1 ? " Klick" : " Klicks"),
-    b && "Rez " + b.rez + ", Lücke " + b.gap,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  return (
+    assignment +
+    [
+      v.status === "offered"
+        ? "Angeboten"
+        : "Abgelehnt · " + preparation[v.reason],
+      v.status === "declined" &&
+        v.reason === "unknown_remote_path" &&
+        label(v.pathReason),
+      v.status === "offered" &&
+        v.pressure === "terminal" &&
+        "Druck durch möglichen Runner-Sieg",
+      b &&
+        "Einbau " +
+          b.install +
+          (b.install === 1 ? " Credit" : " Credits") +
+          ", danach " +
+          b.remaining +
+          (b.remaining === 1 ? " Credit und " : " Credits und ") +
+          b.clicksLeft +
+          (b.clicksLeft === 1 ? " Klick" : " Klicks"),
+      b && "Rez " + b.rez + ", Lücke " + b.gap,
+    ]
+      .filter(Boolean)
+      .join(" · ")
+  );
 }
 
 function service(

@@ -263,7 +263,15 @@ test("the private report distinguishes an unfunded defense, a rejected preparati
     bound,
     /r1 \| – \| Beurteilung offen \| Gewählt · Bisherige Bindung bleibt bestehen/,
   );
+  assert.match(
+    iceSection(markdown, 79),
+    /Wall of Static #\w+ · r1 .*Vorbereitung für das Wertungsfort · Abgelehnt · Angriffsweg am Fort ungeklärt/,
+  );
   const tie = iceSection(markdown, 56);
+  assert.match(
+    tie,
+    /Data Wall #\w+ · r1 .*Vorbereitung für das Wertungsfort · Abgelehnt · Angriffsweg am Fort ungeklärt · Rez nach Einbau nicht belegt/,
+  );
   assert.match(
     tie,
     /Preis umfasst den Einbau und nur die in der Prognose gewählten Rez/,
@@ -353,6 +361,15 @@ test("the private report keeps early stops separate from the three safekeeping c
     iceSection(markdown, 77),
     /Fortauftrag 7 .*Wall of Static r1 .*nicht in der engeren Wahl · Vorauswahl für Wertung P4 vor Verteidigung P6/,
   );
+  assert.match(
+    iceSection(markdown, 50),
+    /Data Wall #\w+ · Neues Fort .*Fortvorbereitung ohne Bindung wegen sofortiger Einnahme/,
+  );
+  assert.match(
+    iceSection(markdown, 51),
+    /Schutz am selben Ort für die Wertung · Vorschläge 8/,
+  );
+  assert.match(iceSection(markdown, 51), /Plan Neues Fort · eingebaut vor r1/);
   const prep = iceSection(markdown, 78);
   assert.match(
     prep,
@@ -567,6 +584,7 @@ test("the report distinguishes the route that survived from an earlier refusal a
     section(59),
     /Kein Angebot mit passender Bindung an Fort und Auftrag belegt/,
   );
+  assert.match(section(59), /Kein legaler ICE-Einbau in dieser Entscheidung/);
   assert.match(section(59), /2 von 2 Schritten bestätigt/);
   assert.match(section(59), /\*\*Ausgeführt\*\* · Grundgeld/);
   assert.match(

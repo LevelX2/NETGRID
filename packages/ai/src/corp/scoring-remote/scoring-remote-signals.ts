@@ -237,6 +237,7 @@ export function buildCorpScoringRemoteProjectSignals(
       target: targetServerId,
       lease: leasedConsumer?.project.projectId ?? null,
       need: need?.needId ?? null,
+      capability: need?.capability ?? null,
       policy: retainedServerId
         ? "retained"
         : scoreLeaseServerId

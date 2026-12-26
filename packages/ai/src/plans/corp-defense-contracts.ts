@@ -20,6 +20,12 @@ type IceStagingBudget = Readonly<{
 
 export type CorpIceStagingReview =
   | {
+      status: "declined";
+      reason: "unknown_remote_path";
+      pathReason: string;
+      budget?: never;
+    }
+  | {
       status: "skipped";
       reason:
         | "after_draw"
@@ -43,7 +49,6 @@ export type CorpIceStagingReview =
         | "no_current_effect"
         | "ineligible_cost"
         | "install_unfunded"
-        | "unknown_remote_path"
         | "no_path_improvement"
         | "terminal_rez_gap"
         | "funding_horizon"
