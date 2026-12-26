@@ -24,6 +24,17 @@ Kartenfähigkeiten, Advancement und öffentliche Kartenpositionen haben eigene
 Projektionsmodule unter `game/events`. Die Module lesen den Zustand und
 schreiben in den Kontext des aktuellen Ereignisses.
 
+Bei öffentlicher Creditverteilung erzeugt `public-credit-gain-context.ts`
+zu jedem Beleg in `creditGainReplacement` einen Bezug in `chronicleParts`.
+Ein Abschluss kann im selben Ereignis vor einer neuen Verteilung stehen.
+Die Herkunft stammt jeweils aus der typisierten öffentlichen Auswahl.
+Endet die Partie schon in der auslösenden Aktion, beendet
+`clearTerminalChoices` auch die ausstehende Verteilung. Für sie entstehen
+weder eine offene Frage noch eine Gutschrift.
+Die Chronik referenziert den Beleg im selben Ereignis. Kartenpositionen
+und private Auswahlparameter sind kein Teil des Bezuges. Siehe
+[Ablaufvertrag](../localization/chronik-rework/Ablaufvertrag.md).
+
 Die private Replay-Aktion bleibt unverändert im `privatePayload`. Sie wird beim
 Replay strukturell validiert und darf deshalb nicht mit dem side-sicheren
 öffentlichen Payload verwechselt werden.

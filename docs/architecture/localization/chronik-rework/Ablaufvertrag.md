@@ -100,9 +100,11 @@ Der Sammler verändert weder die Belege noch deren Reihenfolge.
 ## Gegenprobe mit zwei Auszahlungen
 
 `tests/maintenance-window/anika-pell/fixture.ts` mit `fixture(2, true, true)`,
-`run`, `redirect_1`, `redirect_0` ist der native Prüfeinstieg. Die folgende
-Tabelle beschreibt die Erwartung anhand von `apps/web/app/anika-pell-chronicle.test.tsx`
-und den Erzeugern. Der Ausführungsnachweis folgt in 03b.3–4.
+`run`, `redirect_1`, `redirect_0` ist der native Prüfeinstieg. Der Engine-Test
+`packages/engine/src/index-tests/mechanics/chronicle-credit-gain.test.ts`
+prüft beide Sichten nach jedem Schritt, die wiedergegebenen Ereignisse und
+den Endhash jedes Teilverlaufs. Er prüft auch den Abschluss nach gekürzter
+Historie. Die Webdarstellung folgt in 03b.4.
 
 | Aktion | Öffentliche Belege und Reihenfolge | Erwartung |
 |---|---|---|
@@ -112,10 +114,12 @@ und den Erzeugern. Der Ausführungsnachweis folgt in 03b.3–4.
 
 `game/economy/credit-gain.ts` erzeugt die öffentliche Choice bereits mit
 `bindChoiceSource("investment_firm.credit_gain", { stateVersion })`.
-`game/events/public-credit-gain-context.ts` kann die Version mit
-`readCompleteChoiceBindings` aus der vorherigen und der aktuellen Auswahl übernehmen.
-Es gibt pro Zeitpunkt eine ausstehende solche Auswahl. Keine Auswertung des
-Textes der `choiceId`. Der Leser prüft die übereinstimmende öffentliche
+`game/events/public-credit-gain-context.ts` liest die Version mit
+`readCompleteChoiceBindings` aus der vorherigen und der aktuellen Auswahl.
+Es gibt je Zeitpunkt höchstens eine solche Auswahl. Der Abschluss bezieht
+seine feste Quelle aus dem Zustand vor der Auflösung. Eine erst durch die
+Auflösung veröffentlichte Quelle bleibt auf den Abschlussbeleg beschränkt.
+Der Text der `choiceId` wird nicht zerlegt. Der Leser prüft die öffentliche
 Auswahl und den angeforderten Betrag bei vorhandenem Anfang. Er vergleicht
 keine Positionsnamen von Karten über mehrere Ereignisse hinweg.
 Tatsächliche Beträge führen die vorhandenen Felder der Auflösung.

@@ -62,6 +62,9 @@ function clearTerminalChoices(
   action?: Pick<LegalAction, "payload">,
 ): void {
   delete state.pendingChoice;
+  // A score bonus can offer allocation before this same action wins.
+  // Its pending gain has no independent lifetime after the choice closes.
+  delete state.pendingCorpCreditGainReplacement;
   // A run-end tag can open its prevention window during the winning steal.
   // The checkpoint ends the game first, so no part of that window survives.
   if (
