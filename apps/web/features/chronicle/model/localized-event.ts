@@ -47,6 +47,7 @@ import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
 import { actionUseFromPayload } from "./action-use";
 import { chronicleEventDetail } from "./event-detail";
+import { hostedCreditActionTitle } from "./credit-payment";
 import { chronicleEventSupplement } from "./event-supplements";
 import { corpTracePaymentChronicle } from "./corp-trace-payment";
 import { traceLinkPaymentChronicle } from "./trace-link-payment-chronicle";
@@ -472,16 +473,7 @@ export function formatSemanticChronicleEvent(
       firstResult.sourceDefinitionId !== cardDefinitionId
     )
       throw Error("chronicle_hosted_action_binding_missing");
-    explicitTitle = translate(
-      !take
-        ? "effect.hostedCreditsAdded"
-        : amount === 0
-          ? "effect.hostedWithdrawalDeclined"
-          : firstResult.remainingCounters === 0
-            ? "effect.allHostedCreditsTaken"
-            : "effect.hostedCreditsTaken",
-      { subject, amount, source: cardTitle },
-    );
+    explicitTitle = hostedCreditActionTitle(firstResult, subject, cardTitle, translate);
     reportedHostedEffectId = firstResult.effectId;
     detailChips = take && amount > 0 ? [cardTitle, `+${amount}`] : [cardTitle];
     category = "economy";

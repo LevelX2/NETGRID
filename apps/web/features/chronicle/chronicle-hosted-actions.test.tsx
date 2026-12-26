@@ -99,20 +99,37 @@ for (const take of [false, true]) {
               throw e;
             },
           }) as unknown as ChronicleTranslate;
-          const expected = t(
-            declined ? "effect.hostedWithdrawalDeclined" : key,
-            {
-              source,
-              amount,
-              subject: t(actor === side ? "actor.you" : `actor.${actor}`),
-            },
-          );
+          const subject = t(actor === side ? "actor.you" : `actor.${actor}`);
+          const expected = declined
+            ? t("effect.hostedAction", {
+                subject,
+                source,
+                outcome: t("effect.hostedWithdrawalDeclined"),
+              })
+            : t(key, { subject, amount, source });
           expect(
             formatChronicleEvent(event, side, {
               translate: t,
               cardPresentationsById: cards,
             }).title,
           ).toBe(expected);
+          if (declined)
+            expect(
+              formatChronicleEvent(event, side, {
+                translate: t,
+                cardPresentationsById: cards,
+                turnSide: actor,
+                omitTurnActorPrefix: true,
+              }).title,
+            ).toBe(
+              source +
+                " · " +
+                {
+                  de: "keine Entnahme.",
+                  en: "no withdrawal.",
+                  fr: "aucun retrait.",
+                }[locale],
+            );
           expect(formatChronicleEffectItems(event, side, cards, t)).toEqual([]);
           for (const detailMode of ["simple", "medium", "full"] as const) {
             const html = renderToStaticMarkup(
@@ -182,6 +199,8 @@ for (const take of [false, true]) {
               omitTurnActorPrefix,
             });
             expect(item.title.match(/2 (?:credits|crédits)/gi)).toHaveLength(2);
+            if (omitTurnActorPrefix)
+              expect(item.title.split(source)).toHaveLength(2);
             expect(item.description).toContain(
               t("details.hostedRemaining", { amount: 4 }),
             );

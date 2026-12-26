@@ -516,6 +516,10 @@ export function resolveActivatedCardImplementationAbility(
         ? { targetCardId: boundInstalledIceTarget(state, legalAction) }
         : {}),
       xValue: Math.floor(Number(effectPayload.xValue ?? 0)),
+      ...(!continuation &&
+      effectPayload.hostedCreditTransferDirection === "controller_to_source"
+        ? { depositActivationFee: legalAction.costs[0]?.credits ?? 0 }
+        : {}),
       ...(typeof effectPayload.hostedCreditTakeAmount === "number"
         ? { selectedHostedCreditAmount: effectPayload.hostedCreditTakeAmount }
         : {}),

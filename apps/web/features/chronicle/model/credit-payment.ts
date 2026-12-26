@@ -3,6 +3,7 @@ import {
   type CardDefinitionId,
   type PublicEventIdentity,
   type PublicGameEvent,
+  type PublicResolvedGameEffect,
 } from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import type { ChronicleTranslate } from "./types";
@@ -115,4 +116,30 @@ export function installPaymentText(
       t("details.paymentTemporary", { amount: payment.temporaryCredits }),
     );
   return result;
+}
+
+export function hostedCreditActionTitle(
+  effect: PublicResolvedGameEffect,
+  subject: string,
+  source: string,
+  t: ChronicleTranslate,
+  compact = false,
+): string {
+  const { amount, paidCredits: fee } = effect;
+  if (amount === undefined)
+    throw Error("chronicle_hosted_action_amount_missing");
+  const values = { subject, source, amount };
+  const describe = (outcome: string) =>
+    compact ? outcome : t("effect.hostedAction", { subject, source, outcome });
+  if (effect.kind === "add_hosted_credits")
+    return fee === undefined
+      ? t("effect.hostedCreditsAdded", values)
+      : describe(t("effect.hostedDeposit", { amount, fee }));
+  if (amount === 0) return describe(t("effect.hostedWithdrawalDeclined"));
+  return t(
+    effect.remainingCounters === 0
+      ? "effect.allHostedCreditsTaken"
+      : "effect.hostedCreditsTaken",
+    values,
+  );
 }

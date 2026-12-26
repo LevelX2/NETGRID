@@ -1,6 +1,6 @@
 import { rezPayment, rezPaymentText } from "./rez-payment";
 import { breakerPayment, breakerPaymentText } from "./breaker-payment";
-import { installPaymentText, runnerInstallPayment } from "./credit-payment";
+import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
@@ -1320,17 +1320,6 @@ export function chronicleEventSupplement(
         ? MERGED_ABILITY_EFFECT_KEYS[effect.kind]
         : undefined) ?? MERGED_EFFECT_KEYS[effect.kind];
     if (!key) continue;
-    if (
-      action === "activated_card_ability" &&
-      effect.kind === "take_hosted_credits" &&
-      amount === 0
-    ) {
-      outcomes.push(t("effect.hostedWithdrawalDeclined", {
-        subject: presentation.actorSubject,
-        source,
-      }));
-      continue;
-    }
     const sourceCardResult =
       effect.kind === "add_hosted_credits" ||
       effect.kind === "trash_source" ||
@@ -1342,6 +1331,18 @@ export function chronicleEventSupplement(
       (sourceCardResult || effect.side !== undefined)
         ? COMPACT_MERGED_EFFECT_KEYS[effect.kind]
         : undefined;
+    if (
+      action === "activated_card_ability" &&
+      ((effect.kind === "take_hosted_credits" && amount === 0) ||
+        (effect.kind === "add_hosted_credits" && effect.paidCredits !== undefined))
+    ) {
+      const compact = compactKey !== undefined && effect.side === item.actor;
+      outcomes.push(
+        hostedCreditActionTitle(effect, presentation.actorSubject, source, t, compact),
+      );
+      if (compact) hasCompactOutcomes = true;
+      continue;
+    }
     if (compactKey) {
       const result = t(`details.${compactKey}`, {
         amount: known(amount),

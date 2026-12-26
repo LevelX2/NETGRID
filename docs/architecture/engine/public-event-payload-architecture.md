@@ -262,6 +262,17 @@ bleiben verborgen; ein Verzicht enthält keine Reveal-Identität.
 6. Entfernte Version-0-Felder erhalten ohne aktuellen Consumer keinen
    Kompatibilitätsalias.
 
+## Einzahlung aus dem Creditpool
+
+Beim Transfer vom Pool auf die aktivierte Karte trägt die öffentliche Wirkung
+`add_hosted_credits` zwei Beträge. `amount` ist die übertragene Menge,
+`paidCredits` der bereits bezahlte Aktivierungspreis aus den validierten
+Kosten. Beide belasten den Pool. Nur `amount` erhöht das Kartenguthaben.
+Der Saldo belegt die Gesamtänderung und ist keine weitere Zahlung.
+Beim Aufladen aus der Bank fehlt diese Transfergebühr. In der Gegenrichtung
+zeigt `take_hosted_credits` die tatsächliche Entnahme. Die Buchung im Pool
+kann von einer Folgeentscheidung oder einem Einbehalt abhängen.
+
 ## Normale Wartung
 
 Bei `repair_card` weist `normalMaintenancePayment` den tatsächlich gezahlten

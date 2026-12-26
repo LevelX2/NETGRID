@@ -231,7 +231,9 @@ function cardResolverPlayEffectPart(
   if (effect.kind === "add_hosted_credits")
     return {
       category: "economy",
-      suffix: `${creditText(amount)} auf die Karte gelegt`,
+      suffix: effect.paidCredits === undefined
+        ? `${creditText(amount)} auf die Karte gelegt`
+        : `${creditText(effect.paidCredits)} für die Aktivierung bezahlt und ${creditText(amount)} aus dem Creditpool eingelagert`,
       chips: [`+${amount} ${creditLabel(amount)} auf Karte`],
     };
   if (effect.kind === "take_hosted_credits" && amount === 0) {
