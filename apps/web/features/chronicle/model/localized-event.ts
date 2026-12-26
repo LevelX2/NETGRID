@@ -1035,9 +1035,19 @@ export function formatSemanticChronicleEvent(
     groupLabel,
   };
   const detail = chronicleEventDetail(event, side, context, subject, server);
+  const { replaceCardContext, ...fields } = detail ?? {};
+  if (
+    replaceCardContext &&
+    (!fields.cardDefinitionId || fields.cardDefinitionId !== item.cardDefinitionId)
+  ) {
+    delete item.cardDefinitionId;
+    delete item.cardTitle;
+    delete item.cardText;
+    item.cardDetailLines = [];
+  }
   const result = {
     ...item,
-    ...detail,
+    ...fields,
   };
   if (
     actionType === "repair_card" &&

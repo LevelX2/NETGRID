@@ -123,9 +123,12 @@ Der Text der `choiceId` wird nicht zerlegt. Der Leser prüft die öffentliche
 Auswahl und den angeforderten Betrag bei vorhandenem Anfang. Er vergleicht
 keine Positionsnamen von Karten über mehrere Ereignisse hinweg.
 Tatsächliche Beträge führen die vorhandenen Felder der Auflösung.
-Die Zusatzprobe für 03b.4 variiert die Quellen und Fortangaben beider
-Gewinne in `model/event-details/payments.ts`. Fehlen sie bei A, dürfen
-die Angaben der gleichzeitig eröffneten Wahl B nur bei B erscheinen.
+Der Web-Test `model/credit-gain-labels.test.ts` variiert die Quellen und
+Fortangaben beider Gewinne in `model/event-details/payments.ts`. Fehlen
+sie bei A, dürfen die Angaben der gleichzeitig eröffneten Wahl B nur bei B
+erscheinen. Die Karteninformationen für A dürfen nur bei übereinstimmender
+Kartenkennung aus der Haupthandlung stammen. Die Verteilung gehört auch bei
+Auslösung durch den Runner der Korp.
 
 ## Projektion und Fehler
 
@@ -174,10 +177,12 @@ und Phasenvergleiche aus D gehören in die jeweiligen fachlichen Leser.
    kontrollierte Gegenproben der Tabelle, einschließlich Filterung und Undo.
 2. **03b.3** · Geöffnete und abgeschlossene Creditgewinne nativ mit Mehrfachbezug
    aus der Engine. Zwei echte Gewinne, unterbrochener Gewinn und Replay-Endhash.
-3. **03b.4** · Web-Projektion beider Belege vor bestehender Choice-Verdichtung.
+3. **03b.4.1** · Getrennte Quellen, Forts und Kartendetails bei Abschluss
+   und Neueröffnung in DE/EN/FR aus beiden Sichten.
+4. **03b.4.2** · Web-Projektion beider Belege vor bestehender Choice-Verdichtung.
    Vollständige und abgeschnittene Ausschnitte in DE/EN/FR für beide Sichten.
    Alle unabhängigen Belege müssen erhalten bleiben.
-4. **03c** · Empfänger und Kartenverweise einschließlich Beobachter, KI-Eingabe,
+5. **03c** · Empfänger und Kartenverweise einschließlich Beobachter, KI-Eingabe,
    Vollstand, Delta, Wiederaufnahme und Replay. Die KI-Positivliste
    `packages/ai/src/input-dto/public-event.ts` hat keinen Bedarf an neuen
    Darstellungsdaten. Keine Erweiterung ihrer Entscheidungen.

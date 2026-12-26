@@ -1,3 +1,4 @@
+import type { PublicCreditGainWindow } from "@netgrid/shared";
 import { INVESTMENT_FIRM_ID } from "../card-ids";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
@@ -138,46 +139,53 @@ export function creditGainReplacementDetail(
   const replacement = p.creditGainReplacement;
   if (replacement) {
     const { opened, resolved } = replacement;
-    const gainSourceId =
-      resolved?.sourceDefinitionId ?? opened?.sourceDefinitionId;
-    const gainFort = resolved?.serverLabel ?? opened?.serverLabel;
-    const gainSource = [name(gainSourceId) ?? t("card.unknown"), gainFort]
-      .filter(Boolean)
-      .join(" · ");
+    const describeSource = (gain: PublicCreditGainWindow) => {
+      const card = name(gain.sourceDefinitionId);
+      if (gain.sourceDefinitionId !== undefined && !card?.trim())
+        throw Error("chronicle_credit_gain_source_unbound");
+      const fort = gain.serverId ?? gain.serverLabel;
+      const source = [card, fort ? chronicleServerLabel(fort, t) : undefined]
+        .filter(Boolean)
+        .join(" · ");
+      return { source, sourceKnown: source ? "yes" : "no" };
+    };
+    const primary = resolved ?? opened;
+    const gainSourceId = primary?.sourceDefinitionId;
+    const gainTitle = name(gainSourceId);
     let opening: string | undefined;
     if (opened) {
       const target = name(INVESTMENT_FIRM_ID);
-      if (!target) throw Error("chronicle_credit_gain_target_unbound");
+      if (!target?.trim()) throw Error("chronicle_credit_gain_target_unbound");
       opening = detail(
-        action === "play_operation"
+        action === "play_operation" && opened.sourceDefinitionId !== undefined
           ? "creditGainChoicePlayed"
           : "creditGainChoiceOpened",
         {
           subject:
-            opened.reason === "unsuccessful_run" ? t("side.corp") : subject,
-          source: [
-            name(opened.sourceDefinitionId) ?? t("card.unknown"),
-            opened.serverLabel,
-          ]
-            .filter(Boolean)
-            .join(" · "),
+            p.actor === "corp" && opened.reason !== "unsuccessful_run"
+              ? subject
+              : t("side.corp"),
+          ...describeSource(opened),
           target,
           amount: opened.requestedCredits,
         },
       );
     }
+    const destination = name(resolved?.targetDefinitionId);
+    if (resolved && resolved.redirectedCredits > 0 && !destination?.trim())
+      throw Error("chronicle_credit_gain_target_unbound");
     const completion = resolved
       ? detail(
           resolved.redirectedCredits > 0
             ? "creditGainRedirected"
             : "creditGainKept",
           {
-            subject,
-            source: gainSource,
+            subject: p.actor === "corp" ? subject : t("side.corp"),
+            ...describeSource(resolved),
             pool: resolved.poolCredits,
             redirected: resolved.redirectedCredits,
             hosted: resolved.hostedCredits,
-            target: name(resolved.targetDefinitionId) ?? t("card.unknown"),
+            ...(destination ? { target: destination } : {}),
           },
         )
       : undefined;
@@ -202,9 +210,10 @@ export function creditGainReplacementDetail(
         .filter(Boolean)
         .join(" · "),
       category: "economy",
-      chips: [gainSource],
-      ...(gainSourceId
-        ? { cardDefinitionId: gainSourceId, cardTitle: gainSource }
+      replaceCardContext: true,
+      chips: gainTitle ? [gainTitle] : [],
+      ...(gainSourceId && gainTitle
+        ? { cardDefinitionId: gainSourceId, cardTitle: gainTitle }
         : {}),
     };
   }
