@@ -94,6 +94,30 @@ derzeit nur im freien Corp-Fenster. Gemeinsame Schnittstellen für Fakten,
 Vorschau und Bindung offenhalten. Runner-Angebote, Pflichten und Bewertungen
 vor einer eigenen Maestro-Variante gesondert untersuchen.
 
+### Informationsfunktionen aus den Planmodulen lösen
+
+Der erste Lauf hat [Angriffswege und gemeinsame Mittel](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+und [erreichbare Bestände](../../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter.ts#L154)
+gebündelt. Bei den [Merkmalen des Ziehbefehls](../../../packages/ai/src/runtime/corp-draw-action-facts.ts)
+entfielen doppelte Prüfungen. Die [Entscheidung über den Suchbedarf](../../../packages/ai/src/corp/score/score-start-draw-need.ts)
+verwendet den ermittelten Bestand. Sie bleibt fachlich bei der Wertung.
+
+Bei A2 und A3 je berührter Funktion prüfen, ob sie eine Frage nach einem
+sichtbaren Sachverhalt beantwortet oder bereits zwischen Angeboten wählt.
+Geeignete Abfragen dort herauslösen, wo sich dieselben Eingaben, Kosten,
+Orte oder Wirkungsvoraussetzungen sonst mehrfach finden. Die Funktion
+liefert die ermittelten Fakten samt Wissensgrenze. Das Planmodul behält
+Zulassung, Gewichtung, Vorrang und Entscheidung. Die private Diagnose
+verwendet die Ergebnisse desselben Aufrufs.
+
+Eine Auslagerung getrennt von einer fachlichen Änderung prüfen. Für jeden
+Fall einen nutzenden Aufrufer, entfallene Wiederholungen und die Grenze
+zu abweichenden Fällen benennen. Vor und nach dem Umbau dieselben
+Stellungen mit beiden Verfahren vergleichen. Bleibt ein Vergleich offen,
+darf die Auslagerung ihn nicht durch eine Schätzung schließen. Weitere
+Vereinfachungen gehören zu A1, die gemeinsame Risikorechnung zu A6,
+Schutz zu A7, Finanzierung zu A8 und Ausführung zu A9.
+
 ### Abgrenzung zu Project Lion
 
 [Lions Spielervertrag](../engine/player-contract.md) gilt für Simulation und
@@ -173,6 +197,54 @@ die [ausgelagerte Diagnoseprüfung](../../../packages/ai/src/simulation/corp-str
 und den [Vergleich mit Maestro](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts#L571)
 heranziehen. Weitere Fälle nach dem betroffenen Modul und den
 [Testregeln](../../runbooks/testing.md#prüftiefe-wählen) auswählen.
+
+#### Phase 2 · Abnahme von A2 und A3
+
+Auf dem Prüfstand `60358295c2` kann dieselbe Einbauaktion zu zwei
+Vorschlägen gehören. Das erste Urteil gilt für den geprüften Weg. Das
+Projekt kann über einen anderen Weg bestehen bleiben. Für [B1](#b1--entscheidungsbericht-über-mehrere-partien)
+schon beim Erfassen zwischen dem ursprünglichen Vorschlag, einer
+späteren Zulassung, der wirksamen Wahl und dem Vollzug unterscheiden.
+
+Die festen Entwicklungsstarts heißen hier **Fast** (Universal Fast Advance
+gegen Bit Denial Lock) und **Ivory** (Ivory Bastion gegen R&D Express).
+Aktionsindizes beginnen bei null. Stellungen anhand der Eingabe vergleichen.
+Ab der ersten abweichenden Entscheidung reicht ein gleicher Index nicht aus.
+
+| Schritt | Aufgabe und Gegenproben |
+| --- | --- |
+| A2.1 · Herkunft und Vollzug | Je Entscheidung Karte, Ort, Aktionskennung, Zweck und lokalen Ursprung bis zum tatsächlich gebundenen Kandidaten verfolgen. Beim Zusammenführen die weiterführende Route nennen. Fast 28–31 zeigt bei beiden Verfahren zwei Ursprünge für Corporate Downsizing in r1. Nur der Abschluss über Management Shake-Up wird gespielt. Ein Einbau, keine belegte P3-Verdrängung. |
+| A2.2 · Risikovergleich zuordnen | Den vorhandenen Beleg für Quelle, Ort, Version, Prüfzweck und Ursprung bis zum privaten Bericht erhalten. In Fast 5 bei beiden Verfahren vertauschte Aktionen, eine fremde legale Asset-Installation und eine alte Version erkennen. Die unveränderte Beobachtung zählt zwei Einbauten als Alternativen und drei identifizierte Punkte. Eine fehlende Bindung darf keinen gültigen Vergleich ergeben. |
+| A2.3 · Vorsorgliche Sicherung | In Ivory H 236 die beiden bereits berechneten Sicherungsvergleiche zur Wertungsreserve null sichtbar machen. Die normale Wertungsfortsetzung bleibt offen. Superior Net Barriers wird in r1 eingebaut. Schutzreserve und spätere Wertung getrennt führen. Mit wirksamem Breaker bleibt der Vergleich bekannt (`comparable_contested_window`), ein Sicherungsangebot entfällt. |
+| A3.1 · Verteidigung | Fehlende Angaben, fehlende Wirkung, zu wenig Geld, unterlegenen Schutz und vorbereitenden Einbau unterscheiden. Bei Ivory 170 (Oldboy) und 78 (H) folgt auf die fehlende exakte Projektion ein HQ-Einbau für zwei Credits. Andere Orte mit gleichem Einwand prüfen. Rez und erfolgreicher Stopp brauchen eigene Ereignisse. In Ivory 3 bei beiden Varianten die HQ-Empfehlung für Data Wall 2.0 vom tatsächlich ausgelosten Ziel F&E unterscheiden. |
+| A3.2 · Gemeinsame Abnahme | Beide Starts mit Oldboy und H je mit und ohne Aufzeichnung auf derselben Fassung ausführen. Eingaben, Befehle, Plan, Schritt, Weg, Kosten, Folgeauftrag, Replay und Hash je Variante abgleichen. Daneben die fachlichen Aussagen aller benannten Fälle im fertigen Bericht prüfen. |
+
+**Zusätzliche Kontrollen für A2.** Bei Fast 3 bleiben die Folgen der
+beiden Einbauten bekannt. Beim sofortigen Zugende ist ein Abwurf Pflicht,
+die Karte bleibt unbestimmt. Das Warten hat den Grund `pending_resolution`.
+Den wirklichen Einbau von Snowbank vor HQ getrennt ausweisen. Für einen
+unmöglichen Einbau eine nachweislich fehlende Voraussetzung belegen.
+
+Bei Fast 3 bindet die [Projektion](../../../packages/ai/src/corp/defense/agenda-install-risk-projection.ts#L77)
+das angebotene Ziel `new_remote` an das neu entstehende Fort `r1`. Beide
+Orte getrennt mitführen. Als negative Fälle jeweils nur einen der beiden
+Orte, den Vorschlagsursprung oder den Zweck ändern. Ein Vergleich für
+Entwicklung und einer zur Sicherung können dieselbe Aktion mit
+verschiedenen Reserven untersuchen.
+
+Bei Fast 5 bietet nur H die zunächst zurückgestellte Corporate Downsizing
+zusätzlich an. Der Vergleich bleibt wegen `other_effect` offen. Die
+Handplanung baut bei beiden Varianten Vapor Ops für das Wertungsprojekt
+ein. Die Vorschau allein belegt keine wirksame Bewertung. Als Gegenfall
+wechselt H bei Fast 59 von Accounts Receivable zum Grundgeld. Beide
+Schritte der gewählten Folge sind bestätigt.
+
+Bei Ivory H 236 ergeben sich für Warten, Superior Net Barriers und
+Corporate Coup Obergrenzen von 7, 6 und 7 Punkten bei bedingter
+Exposition von 3,6, 3,0 und 3,5. Der Runner kann in allen drei
+Bewertungen gewinnen. Eine nicht begonnene Prüfung, einen frühen
+Abbruch, eine bekannte Rechnung ohne Mitschnitt und eine unbekannte
+Folge auseinanderhalten. Die Diagnose darf keine Rechnung nachholen.
 
 ## Phase B · Ursachen messen
 
