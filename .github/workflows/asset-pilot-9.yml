@@ -9,57 +9,37 @@ permissions:
   contents: read
   actions: read
 jobs:
-  selection:
+  deb:
     if: github.repository == 'LevelX2/NETGRID'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /*
-            !/data/local-assets/
-            !/data/card-assets/**/*.png
-            !/data/card-assets/**/*.webp
-            !/docs/ui-designsets/
-      - uses: ./.github/actions/setup
+            .github/asset-pilot-9
+            scripts/linux
+            scripts/release
+            scripts/lib
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: actions/download-artifact@v4
         with:
-          name: netgrid-update-linux-x64-tar.gz
+          pattern: netgrid-update-{linux-x64-tar.gz,development}
           run-id: 51875778536
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/input
-      - name: Validate the pinned CI data without executing the downloaded software
-        shell: bash
+          merge-multiple: true
+      - name: Verify the development manifest and Node release, build the private DEB
+        env:
+          PUBLIC_PEM: ${{ vars.NETGRID_UPDATE_PUBLIC_KEY_PEM }}
+        run: bash .github/asset-pilot-9/build.sh
+      - name: Test extracted DEB with isolated proxy
         run: |
           set -euo pipefail
-          name=netgrid-linux-x64-13079-24073d97e
-          tarball="$RUNNER_TEMP/input/$name.tar.gz"
-          echo "e52158e692e438060626db77ca41e152f2f60ce824e0169f54480ec967ac0e3f  $tarball" | sha256sum -c -
-          mkdir -m 755 "$RUNNER_TEMP/fixture"
-          tar --extract --gzip --file="$tarball" --directory="$RUNNER_TEMP/fixture" \
-            "$name/build.json" "$name/game-assets/assets-game-v1.index.json" "$name/data/card-assets/delivery-selection.json"
-          chmod 755 "$RUNNER_TEMP/fixture/$name"
-          cmp data/card-assets/delivery-selection.json "$RUNNER_TEMP/fixture/$name/data/card-assets/delivery-selection.json"
-          node .github/asset-pilot-9/probe.mjs online "$RUNNER_TEMP/fixture/$name"
-      - name: Check the real image route under systemd without external networking
-        shell: bash
-        run: |
-          set -euo pipefail
-          name=netgrid-linux-x64-13079-24073d97e
-          fixture="$RUNNER_TEMP/fixture"
-          state="$RUNNER_TEMP/route-state"
-          pool=/opt/netgrid-pilot-9
-          test ! -e "$pool"
-          test "$(cat /proc/1/comm)" = systemd
-          mkdir -m 700 "$state"
-          sudo mkdir -m 755 "$pool"
-          sudo cp --no-preserve=ownership -R "$fixture/$name" "$fixture/game-assets" "$pool/"
-          for phase in first restart invalid; do
-            sudo systemd-run --wait --pipe --collect --quiet --uid="$(id -u)" --gid="$(id -g)" \
-              --unit="netgrid-pilot-$phase" --working-directory="$GITHUB_WORKSPACE" \
-              --property=PrivateNetwork=yes --property=NoNewPrivileges=yes --property=RuntimeMaxSec=480 \
-              "$(command -v node)" --import tsx .github/asset-pilot-9/route.mjs "$phase" "$pool/$name" "$state"
-          done
+          git apply --unidiff-zero .github/asset-pilot-9/smoke.patch
+          sudo apt-get -qq update
+          (cd "$RUNNER_TEMP" && apt-get download nginx && dpkg-deb -x nginx_*.deb nginx)
+          node scripts/linux/deb/smoke.mjs "$RUNNER_TEMP"/built/*.deb "$RUNNER_TEMP/nginx/usr/sbin/nginx"

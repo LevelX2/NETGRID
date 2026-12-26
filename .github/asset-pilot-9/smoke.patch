@@ -1,0 +1,37 @@
+diff --git a/scripts/linux/deb/smoke.mjs b/scripts/linux/deb/smoke.mjs
+index 02b13fd615..d3b18d0a54 100644
+--- a/scripts/linux/deb/smoke.mjs
++++ b/scripts/linux/deb/smoke.mjs
+@@ -6 +6 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
+-import { randomBytes } from "node:crypto";
++import { createHash, randomBytes } from "node:crypto";
+@@ -116,0 +117,6 @@ try {
++  // An extracted DEB has no running setup wizard. Prepare the real indexed
++  // selection as this unprivileged user before creating accounts or services.
++  execFileSync(node, [runtime, "prepare-images", join(temp, "asset-cache")], {
++    env,
++    stdio: "inherit",
++  });
+@@ -185,0 +192,22 @@ try {
++  const { readLinuxGameBinding } = await import(
++    pathToFileURL(join(base, "release/update-game-assets.mjs"))
++  );
++  const { bindings } = readLinuxGameBinding(join(base, "release"));
++  const sample = bindings.find((row) =>
++    row.logicalPath.startsWith("de/rendered/full/"),
++  );
++  assert.ok(sample);
++  const image = await fetch(
++    `http://${host}:${settings.web}/api/card-images/${sample.catalogCardId}?source=netgrid&skin=de`,
++    { signal: AbortSignal.timeout(10000) },
++  );
++  assert.equal(image.status, 200);
++  assert.equal(image.headers.get("content-type"), "image/webp");
++  const content = Buffer.from(await image.arrayBuffer());
++  assert.equal(content.length, sample.byteSize);
++  assert.equal(
++    createHash("sha256").update(content).digest("hex"),
++    sample.sha256,
++  );
++  console.log("DEB_IMAGE_OK", sample.catalogCardId, sample.sha256);
++
