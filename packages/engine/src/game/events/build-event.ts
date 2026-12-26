@@ -402,11 +402,12 @@ export function buildEventWithHost(
     }
   }
   const priorChoice = previousState.pendingChoice;
-  // The runner's private payment key embeds a physical card ID. The public
-  // allocation is identified by its event and trace, not that command key.
+  // These private command keys embed physical card IDs. Their public
+  // receipts carry the allocation or withdrawal independently.
   if (
     legalAction.type === "resolve_choice" &&
-    isChoiceSourceOf(priorChoice?.source, "trace_runner_bid_payment")
+    (isChoiceSourceOf(priorChoice?.source, "trace_runner_bid_payment") ||
+      publicPayload.hostedCreditWithdrawal?.resolved !== undefined)
   )
     delete publicPayload.choiceId;
   // The public toll receipt must name the same event-time source as its

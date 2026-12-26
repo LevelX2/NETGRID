@@ -9,6 +9,7 @@ import { hiddenTwin } from "@netgrid/engine/test-fixtures/hidden-information-twi
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import * as anika from "../../../tests/maintenance-window/anika-pell/fixture";
+import * as reserve from "../../../tests/chrysalid-matrix/lady-butterfield/fixture";
 import * as channel from "../../../tests/maintenance-window/return-channel/fixture";
 import * as cycles from "../../../tests/maintenance-window/cycles-for-lease/fixture";
 import {
@@ -395,3 +396,54 @@ it("binds Phone Freak to the paying installation when Underworld Mole trashes it
     ]);
   }
 });
+
+it.each([0, 1, 2])(
+  "keeps the physical reserve key private for a withdrawal of %i",
+  (amount) => {
+    const f = reserve.fixture(10);
+    const loaded = reserve.apply(f.state, reserve.load(f.state, f.source));
+    const pending = reserve.startNextCorpTurn(loaded);
+    const other = pending.corp.rd.find(
+      (id) => pending.cardInstances[id]!.definitionId === reserve.CARD,
+    )!;
+    expect(other).toBeDefined();
+    function complete(before: GameState) {
+      const choice = before.pendingChoice!;
+      const id = choice.sourceCardInstanceId!;
+      expect(choice.choiceId).toContain(":" + id + ":");
+      const done = reserve.withdraw(before, amount);
+      const record = done.eventLog.at(-1)!;
+      expect(record.privatePayload?.corp?.action).toMatchObject({
+        selectedChoices: { choiceId: choice.choiceId },
+      });
+      const replay = replayEvents(before, [record]);
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(done));
+      const shown = projection(done, done.eventLog.length - 1);
+      expect(
+        projection(replay.state, replay.state.eventLog.length - 1),
+      ).toEqual(shown);
+      for (const feed of [
+        shown.corp.events,
+        shown.runner.events,
+        shown.observer,
+        shown.runner.replay,
+        shown.corp.replay,
+      ]) {
+        const p = feed[0]!.publicPayload;
+        expect(p.hostedCreditWithdrawal?.resolved).toEqual({
+          sourceDefinitionId: reserve.CARD,
+          amount,
+          storedCredits: 2 - amount,
+          poolCredits: 10 + amount,
+        });
+        expect(p).not.toHaveProperty("choiceId");
+      }
+      expect(JSON.stringify(shown)).not.toContain(":" + id + ":");
+      return shown;
+    }
+    const alternate = hiddenTwin(pending, f.source, other);
+    expect(alternate.pendingChoice?.sourceCardInstanceId).toBe(other);
+    expect(complete(alternate)).toEqual(complete(pending));
+  },
+);
