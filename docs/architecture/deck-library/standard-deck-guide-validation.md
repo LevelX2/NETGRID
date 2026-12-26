@@ -38,6 +38,15 @@ Strategieprofile und vergleicht weiterhin deren Ausgaben mit
 `sourceAnalysisHash` sowie den hinterlegten Strategiezuordnungen. Dadurch
 bleibt auch eine vergessene Revisionserhöhung im Gate sichtbar.
 
+Der Befehl prüft vorab mit `corepack pnpm check:first-blood` die
+[getrennten Kartenbefunde](projekt-first-blood.md#erster-auswertungsschritt)
+aller aktiven Listen. Bei Änderungen der Faktenlogik
+`FIRST_BLOOD_REVISION` erhöhen. Nach Änderungen an Listen, Regeln,
+Karten oder Hints die betroffenen Befunde prüfen und bei Abweichungen
+mit `corepack pnpm generate:first-blood` neu erzeugen. Das Skript schreibt
+ausschließlich `data/decks/first-blood-v1.json`. Die Guide-Hashes und
+die redaktionelle Freigabe bleiben davon unabhängig.
+
 Bei einer semantischen Änderung von `buildDeckStrategyProfile` oder einer
 verwendeten Strategiequelle wird
 `DECK_STRATEGY_PROFILE_ANALYSIS_REVISION` erhöht. Nach redaktioneller Prüfung

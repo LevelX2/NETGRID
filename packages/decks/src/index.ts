@@ -1052,6 +1052,8 @@ function influenceCostForCard(
   );
 }
 
+export { normalizeCards as normalizeDeckCards };
+
 function normalizeCards(cards: DeckCardEntry[]): DeckCardEntry[] {
   if (!Array.isArray(cards)) throw new DeckCardIdentifierError();
   const byId = new Map<CardDefinitionId, number>();

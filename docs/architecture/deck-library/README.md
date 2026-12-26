@@ -80,9 +80,10 @@ zusätzlichen Freigabeprozess.
 
 [Projekt First Blood](projekt-first-blood.md) dokumentiert die Bestandsaufnahme
 für Runner und Korp. [FB-01](first-blood-fb-01.md) ordnet die bestehenden
-Ziele ein und legt die Referenzfälle fest. Eine getrennte Analyse soll
-Siegwege, Kartenrollen und Voraussetzungen für Standarddecks und eigene Listen nach denselben Kriterien
-erklären. Belegte KI-Lücken sollen vor dem Spiel eine Warnung auslösen.
+Ziele ein und legt die Referenzfälle fest. [FB-02](projekt-first-blood.md#erster-auswertungsschritt)
+wertet Kartenfakten für Standarddecks und eigene Listen nach denselben
+Kriterien aus. Darauf sollen die Erkennung von Siegwegen und Kartenrollen
+sowie Warnungen vor belegten KI-Lücken aufbauen.
 Die KI entscheidet unverändert. Anleitungen bleiben Standarddecks vorbehalten.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,

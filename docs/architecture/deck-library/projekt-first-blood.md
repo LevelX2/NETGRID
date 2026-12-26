@@ -54,8 +54,10 @@ entscheidet weiterhin die jeweilige KI.
 
 **[FB-01 ist abgeschlossen](first-blood-fb-01.md).** Die Bestandsaufnahme,
 beide Planreviews, die Zuordnung aller 24 Ziele und die Referenzfälle
-liegen vor. FB-02 kann mit den offenen Fällen R2-6 und K2 beginnen.
-Die Umsetzung hat noch nicht begonnen. Ein Release ist nicht festgelegt.
+liegen vor. **[FB-02 ist abgeschlossen](#erster-auswertungsschritt).**
+Standarddecks und eigene Listen nutzen dieselbe Auswertung der Kartenfakten.
+FB-03 ordnet diesen Fakten Siegwege und Aufgaben der Karten zu.
+Ein Release ist nicht festgelegt.
 
 **Ausführliche Deckbeschreibungen bleiben Standarddecks vorbehalten.**
 Der bestehende Leitfaden kann den erkannten Plan und bekannte KI-Lücken
@@ -376,6 +378,78 @@ Für unveränderte Listen, Mengenänderungen und Variantenwechsel die Zahl
 der tatsächlichen Berechnungen prüfen. Die statische Analyse benötigt
 weder eine laufende Partie noch eine eigene dauerhafte Datenbank.
 
+### Erster Auswertungsschritt
+
+Der eigene Einstieg [`@netgrid/ai/first-blood`](../../../packages/ai/src/first-blood.ts)
+liest eine eigene editierbare Liste und den ausdrücklich gewählten
+Regelkontext. Die Aufrufer bestimmen Pool und Format unabhängig von der
+gespeicherten Vorliebe des Decks. Ein unbekanntes Verfolgungsprofil
+bleibt offen. Die gemeinsame Deckprüfung unterscheidet gültige Listen,
+unvollständige Entwürfe und nicht auswertbare Eingaben.
+
+Die Kartenrollen und Funktionssignale nutzen dieselben Hint-Felder wie
+DeckDoctrine V2. Die alten Ranglisten, Taktiken und Nachweise gelangen
+nicht in den Befund. R2-6 trennt unmittelbare Publicity, Preis und
+Eigenschaden. R3 hält den Verbrauch von Connections gesondert fest.
+K2 trennt Operationen zur Tag-Vergabe, Schaden bei vorhandenem Tag
+und Effekte beim Zugriff samt Kosten und ausgeschlossenen Orten.
+Die aktuelle Auswahl an Wirkungen ist ein erster Ausschnitt. Ein fehlender
+Treffer in diesem Ausschnitt erlaubt keinen Ausschluss eines Siegwegs.
+
+Die [gezielten Vergleiche](../../../packages/ai/src/first-blood.test.ts)
+prüfen frische und wiederverwendete Befunde, Kopien, Importe und die
+vorhandenen Profile. Nur vertrauenswürdige Vorberechnungen aus dem
+Katalog oder der eigenen Sitzung dürfen übergeben werden. Es gibt keinen
+globalen Speicher für private Listen. Der bestehende KI-Einstieg nutzt
+die neue Auswertung nicht.
+
+#### Katalog und eigene Listen
+
+Der [Kataloglauf](../../../scripts/first-blood-catalog.ts) berechnet für
+alle aktiven Standardfassungen die Fakten vor. Beim Abschluss von FB-02
+waren es 65 Runner- und 74 Korp-Listen mit 139 verschiedenen Befunden.
+Der [Pflegecheck](standard-deck-guide-validation.md#pflege-gate) vergleicht
+die ausgelieferten Daten vollständig mit einer frischen Berechnung.
+Listen mit gleichem Inhalt und Regelkontext teilen sich einen Eintrag.
+Weder Deckname noch ID, Anleitung oder Kontozugehörigkeit sind Teil des Schlüssels.
+
+Für Katalog und Editor gilt [derselbe Kontext](../../../apps/web/app/api/decks/strategy-profile/first-blood-editor.ts).
+Der Editor prüft das Listenformat mit sieben Agendapunkten als Vergleichsziel.
+Partiepool und Verfolgungsprofil sind dort unbestimmt. Das gespeicherte
+Poolkürzel kann historisch sein, etwa bei „Mobile Werkstatt“. Ein ausdrücklich
+gewählter Partiepool ist dagegen verbindlich und ändert den Schlüssel.
+
+Beim Öffnen des internen KI-Deckprofils prüft der
+[Server](../../../apps/web/app/api/decks/strategy-profile/first-blood-data.ts)
+zuerst die aktuelle Eingabe. Er bildet den Schlüssel aus der normierten
+Liste und den wirksamen Regeln, Karten- und Hint-Fassungen. Bei einem
+Treffer verwendet er den Katalog oder bestätigt den letzten Befund im
+[geöffneten Editor](../../../apps/web/features/decks/deck-strategy-profile-request.ts).
+Der Browser erhält nur die Zusammenfassung der eigenen Liste und sendet
+zur Wiederverwendung nur deren Schlüssel neben dem aktuellen Deck.
+Bei einer neuen Liste berechnet der Server die Fakten auf Anfrage.
+Der Entwurfsstatus wird auch bei gleichem Schlüssel neu geprüft.
+Ungültige Eingaben liefern Fehlergründe ohne alten Befund.
+
+Die [Zugangsprüfungen](../../../apps/web/app/api/decks/strategy-profile/first-blood-data.test.ts)
+zählen vollständige Faktenberechnungen je Seite. Sie verwenden die
+Standardvorschau, den Kontoclient mit Testantwort, die Gastbibliothek mit
+simuliertem Speicher, Export und Import sowie die echte Profilroute.
+
+| Abruf je Seite | Zusätzliche Berechnungen |
+| --- | ---: |
+| R2 oder K2, auch als umbenannte Kopie aus Konto, Gastbibliothek oder Import | 0 |
+| Sechs Faked Hit gegen Karte 320 tauschen oder in K2 ein Exemplar von 518 durch 502 ersetzen | 1 |
+| Dieselbe geänderte Liste umbenennen, Einträge aufteilen und im selben Editor wieder aufrufen | 0 |
+| Die private Variante ohne vorherigen Editorbefund erneut öffnen | 1 |
+| Zur Standardliste zurückkehren | 0 |
+
+Die Antwort des bisherigen Profils bleibt separat und stimmt im Vergleich
+mit dem bisherigen Abruf überein. Spielstart, Entscheidungen, Planspeicher
+und Wiederaufnahme haben keinen First-Blood-Aufruf. Die Einordnung von
+Siegwegen, Unterstützungsnachweise und sichtbare Hinweise folgen in FB-03
+bis FB-05. Ein ermittelter Kartenwert allein belegt keine KI-Fähigkeit.
+
 ## Erste Siegwege und Gegenproben
 
 ### Festgelegte Referenzfälle
@@ -531,7 +605,7 @@ synthetischen Testdaten prüfen. Daraus entsteht keine ausgelieferte Warnung.
 | Paket | Voraussetzung | Ergebnis und Abnahme |
 | --- | --- | --- |
 | FB-01 · Bestand und Referenzfälle | Katalog, Anleitungen, Profile und CardSpecs | [Abgeschlossen](first-blood-fb-01.md). Alle 24 Ziele, Mehrfachbezüge, fehlenden Wirkungen und Leser eingeordnet. Offene und unabhängige Gegenproben vor FB-02 festgelegt. |
-| FB-02 · Gemeinsame Auswertung | FB-01 | Getrennte, lesende Analyse auf Basis vorhandener Kartenfakten. Verwendbare Rollen aus DeckDoctrine V2 prüfen. Vorberechnung mit Import, Konto und lokaler Gastliste vergleichen. Gleicher Inhalt ergibt denselben strategischen Befund. Wiederverwendung nachweisen. |
+| FB-02 · Gemeinsame Auswertung | FB-01 | [Abgeschlossen](#erster-auswertungsschritt). Kartenfakten und Rollensignale für beide Seiten getrennt von der spielenden KI ausgewertet. Vorberechnung, Gleichheit und Wiederverwendung über Konto, Gastliste und Import geprüft. |
 | FB-03 · Strategie und Kartenrollen | FB-02 | Die ersten sechs Bereiche des Befunds für beide Seiten erklären. Hauptweg, Nebenweg, fehlende Voraussetzungen, Mehrfachrollen, gewünschte Zustände und Zielkonflikte mit Gegenproben abdecken. Austausch, Verbrauch und Rückholung prüfen. |
 | FB-04 · KI-Nachweise zuordnen | FB-03 | Als siebten Bereich die Unterstützung je Weg, Fähigkeit und KI-Variante aus vorhandenen Nachweisen ableiten. Beleg oder Grund für „Ungeprüft“ angeben. Fassungsgebundene Präferenzen an Kopien gegenprüfen. |
 | FB-05 · KI-Hinweis und Standardanleitung | FB-03 und FB-04 | Warnung für beide Seiten mit Standardlisten und eigenen Listen prüfen. Verdeckte Zufallswahl, Seiten- und Steuerungswechsel, Stufen und Mischdecks abdecken. Standarddialog, Auswahl und Editor auf gleichen Befund prüfen. Keine Anleitung für eigene Decks erzeugen. |
