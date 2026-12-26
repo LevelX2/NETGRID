@@ -2,7 +2,9 @@
 
 Stand 26.12.2026 · Projektplan und Abnahmen · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-11 ist abgeschlossen.** Der [Spielervertrag](player-contract.md)
+**LION-11 einschließlich der [Nachprüfung vor der Übernahme](#nachprüfung-vor-der-übernahme) ist abgeschlossen.**
+Alle fünf Befunde zum Stand `ca3d403c32` sind behoben und unabhängig
+nachgeprüft. Der [Spielervertrag](player-contract.md)
 trennt die Entscheidungen von Mensch und KI von Anzeige und Regelausführung.
 Beim Bezahlten Stresstest, bei TRAP und bei Schlaghund setzt die Engine
 unterbrochene Aktionen über den [Stapel](execution-stack.md) fort. Beide
@@ -81,11 +83,13 @@ werden gesondert behandelt.
 | LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | Erledigt | 26.12.2026 · [Zweiter Pilot und Messungen](project-lion-piloten.md) ab `1838b2be75`. 244 Engine-, 16 KI- und 7 Chronikfälle grün. Typen, Struktur, Credit- und Paketgrenzen geprüft. Nachreview zu Belegen, Aktivierung und Tagfenster freigegeben. |
 | LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | Erledigt | 26.12.2026 · [Schlaghund und Abgrenzung](#lion-10--umfang-festlegen-und-gezielt-umstellen) ab `1e707ae69d`. 129 Engine-Fälle plus ein direkter Treffer, 4 Webfälle, Typen, i18n und Struktur grün. Unabhängige Nachprüfung von Bindung und Abbruch freigegeben. |
 | LION-11 | Teil 2 und Gesamtprojekt abnehmen | 10 | Erledigt | 26.12.2026 · [Gesamtabnahme](#lion-11--gesamtprojekt-abnehmen) ab `67f7738f21`. 285 gezielte Tests bestanden, davon 21 paketübergreifende Vergleiche, 236 Engine-, fünf Server-, 15 Web- und acht KI-Fälle. Typ- und Strukturprüfungen bestanden. Das unabhängige Abschlussreview hat die Korrekturen am Schutz verdeckter Angaben und an der Reihenfolge der Halte nachgeprüft und freigegeben. |
+| Nachprüfung | Fünf Befunde aus den beiden Fachreviews und der gemeinsamen Rückgabe prüfen und beheben | 11 | Erledigt | 26.12.2026 · [Korrekturen und Nachweise](#nachprüfung-vor-der-übernahme) bis `4ef1842277`. 296 gezielte Tests bestanden. Drei unabhängige Nachprüfungen abgeschlossen. |
 
 ### Fortsetzung in einem neuen Chat
 
 Bei „Project Lion“ zuerst diese Tabelle und die
-[Gesamtabnahme](#lion-11--gesamtprojekt-abnehmen) lesen. Für die Frage nach
+[Gesamtabnahme](#lion-11--gesamtprojekt-abnehmen) mit der
+[Nachprüfung](#nachprüfung-vor-der-übernahme) lesen. Für die Frage nach
 der Übernahme den Commitstand von `main` prüfen. Die Tabelle unterscheidet
 Nachweis und Korrektur. LION-01a hat die fehlenden fünf Credits reproduziert,
 LION-08 hat den Auslöser über den Stapel behoben. LION-01b gehört zur
@@ -702,3 +706,59 @@ Reaktionen behalten ihre fachliche Reihenfolge. Ältere Spielstände mit
 abgelösten Fortsetzungen und frühere v1-Zugplanauswahlen wurden nicht
 migriert. Die Nachweise betreffen denselben Engine-Stand. Ein Gesamtlauf
 oder eine Übernahme nach `main` war nicht Teil der Prüfung.
+
+### Nachprüfung vor der Übernahme
+
+Die beiden unabhängigen Fachreviews und die gemeinsame Rückgabe vom
+26.12.2026 beziehen sich auf `ca3d403c32`. Der frühere Teststand konnte
+die falsche Schadensfolge reproduzierbar wiederholen. Erst der Vergleich
+der tatsächlich angebotenen Antworten zeigte den Regelverstoß. Für die
+Nachprüfung zählt deshalb auch, wer zu welchem Zeitpunkt handeln darf.
+
+| Befund | Korrektur und Gegenprobe |
+| --- | --- |
+| Fehlende manuelle Abwehr | Nach Cybertech-Pass bei neun oder Erhöhung bei zehn Handkarten rettet ein Kühlschrankmarker den Runner. Verzicht führt jeweils zur Flatline. Auch bei mehreren verfügbaren Korp-Markern gibt es nur eine Erhöhung und bei Überleben genau ein Trashing. [Schlaghund](../../../packages/engine/src/index-tests/mechanics/schlaghund-damage-return.test.ts) |
+| Erkennbare Nachreaktion | Bei verstärktem Runner-Halt und verdeckter Ressource eröffnet überlebter Fleischschaden mit Kartenverlust die Nachreaktion. Mit 199 oder 198 bleiben Brett, Angebote, KI-Eingaben und Replay der Korp bis zum gemeinsamen Pass gleich. Der Einsatz von 199 zeigt die echte Folge. [Verdeckte Antworten](../../../tests/project-lion/hidden-damage-options.test.ts) |
+| Zusatzangaben zum Angebot | Native und nummerierte Einreichung lehnen zusätzliche Ziele und Auswahlen vor der Ausführung ab. Die normale Credit-Aktion bleibt legal. Bei einem Run darf die Eingabe das bereits gebundene Fort bestätigen. Die Engine besitzt ihre bestätigten Angaben unabhängig vom Eingabeobjekt. [Spieleraktionen](../../../tests/project-lion/action-submission.test.ts) |
+| Beschädigte Momentaufnahme | Die Erstschadenfolge bindet den Aufrufer außerhalb des Stapels. Bei Verlust des Aufrufers oder des ganzen Stapels vor oder nach der Ziehung scheitern Prüfung und Antwort. Eigenständige Ziehungen nach ICE-Schaden bleiben zulässig. [Bezahlter Stresstest](../../../packages/engine/src/index-tests/mechanics/paid-stress-test-return.test.ts) |
+| Fehlende Schadenshöhe | Die Kurzchronik zeigt neben Wurf und Tags das tatsächliche Ergebnis. Direkter Treffer, Verzicht auf Nachreaktion und Verzicht auf Prävention ergeben jeweils genau eine Schadensangabe. Der [Rendertest](../../../apps/web/app/chronicle-schlaghund-render.test.tsx) prüft beide Seiten in DE, EN und FR, jeweils live und im Replay sowie kurz und mit Regeln. |
+
+**Nacharbeit aus den drei unabhängigen Prüfungen.** Eine Teilabwehr
+öffnete die bereits abgerechnete Zahlung für Vollkörper-Konversion erneut.
+Im Gegenbeispiel zahlte die Korp drei Credits. Nach einem Schutzmarker
+blieben zwei Schadenspunkte bei einer Handkarte. Die erneute Zahlung mit
+null verfügbaren Credits verhinderte fälschlich beide Punkte. Jetzt endet
+die Partie korrekt. Bei ausreichend Handkarten kann der Runner weitere
+Marker einsetzen. Der erste reine Präventionspass nach Cybertech bleibt
+im verstärkten Halt erhalten. Die Chronik nennt beim Pass nur die Quellen
+der gerade beantworteten Stufe.
+
+Bei der Einreichung führten alternative Listennamen zu unterschiedlichen
+Ergebnissen. Außerdem konnte eine spätere Änderung des ursprünglichen
+Eingabeobjekts die Aufzeichnung verfälschen. Die vier zulässigen Formen
+führen nun zur gleichen ICE-Zahlung. Selbst wenn der Einreicher anschließend Ziel,
+Optionsliste oder Betrag ändert, bleiben Ereignis und Replay unverändert. Die Nachprüfung hat alle fünf Befunde freigegeben.
+
+**Prüfgrenzen.** Das Speicherproblem trat in absichtlich beschädigten
+Kopien auf. Ein Verlust bei regulärer Speicherung wurde nicht beobachtet.
+Laufende Erstschadenfolgen ohne die neue Rückkehrbindung werden abgewiesen.
+Die [erneute Pilotmessung](project-lion-piloten.md#nachprüfung-der-rückkehrbindung)
+belegt den Platzbedarf. Die Chronik wurde als HTML ohne Browser und
+CSS geprüft. Für `off` und `normal` bleibt ein echter Reaktionshalt
+beobachtbar. Bei der KI enthält `observedTurnPlanAction` weiterhin die
+ausgewählten Zahlungsquellen ohne die einzelnen Beträge. Die Beträge sind
+im privaten Engine-Beleg und im Replay erhalten. Eine Auswirkung auf eine
+reguläre KI-Entscheidung ist in diesen Prüfungen nicht belegt.
+
+**Nachweise für den Arbeitszweig.** Die vier Fachcommits sind
+`c0f5a34c60` für Eingaben, `69b3bea88d` für Schaden und verdeckte Reaktionen,
+`137515a159` für die Rückkehrbindung und `4ef1842277` für die Chronik.
+Alle 296 gezielt ausgewählten Tests sind bestanden. Dazu gehören 234
+Engine-Fälle, 33 paketübergreifende Vergleiche einschließlich dreier
+SQLite-Wiederaufnahmen, fünf Server-, 17 KI- und sieben Webfälle.
+Wiederholungen derselben Tests sind nicht mitgezählt. Die Typprüfungen für
+Shared, Engine, KI, Server, Web und die betroffenen paketübergreifenden
+Vergleiche sind bestanden. Das gilt auch für die Prüfungen zu
+Engine-Struktur, Auswahlquellen, Paketgrenzen, Credit-Zuwachs, KI-Hinweisen
+und den drei Sprachkatalogen. Es gab keinen Gesamtlauf und keine
+Integration nach `main`.
