@@ -14,6 +14,7 @@ import {
 } from "@netgrid/cards/planning";
 import {
   minimumCorpIceInstallCredits,
+  settleCorpCreditGainDebt,
   quoteAgendaDefinitionSelfStealCreditCost,
 } from "@netgrid/engine";
 import { assessBestFundedCorpScoreProtection } from "../corp-funded-score-protection";
@@ -477,11 +478,17 @@ export function corpMissingConcreteDefenseDrawNeed(
         ),
       ),
   );
+  const liquidBasicGain = (clicks: number) =>
+    basicFunding
+      ? settleCorpCreditGainDebt(
+          Math.floor(Math.max(0, clicks) / exactLegalActionClickCost(basicFunding)!) *
+            (basicFunding.payload!.gainCreditsAmount as number),
+          input.playerView.own.corpCreditGainDebt ?? 0,
+        ).poolGain
+      : 0;
   if (basicFunding) {
     const creditsAfterBasicFunding = (clicks: number) =>
-      input.playerView.own.credits +
-      Math.floor(clicks / exactLegalActionClickCost(basicFunding)!) *
-        (basicFunding.payload!.gainCreditsAmount as number);
+      input.playerView.own.credits + liquidBasicGain(clicks);
     // Even an unseen free-to-rez ICE needs a placement at this central.
     // Other funding or conversion offers require their own projection.
     if (
@@ -542,12 +549,9 @@ export function corpMissingConcreteDefenseDrawNeed(
     }
   }
   for (const preparation of installedRezPreparations) {
-    const remainingCreditCapacity = basicFunding
-      ? Math.floor(
-          Math.max(0, input.playerView.own.clicks - preparation.clickCost) /
-            exactLegalActionClickCost(basicFunding)!,
-        ) * (basicFunding.payload!.gainCreditsAmount as number)
-      : 0;
+    const remainingCreditCapacity = liquidBasicGain(
+      input.playerView.own.clicks - preparation.clickCost,
+    );
     if (
       preparation.targetServerId !== target.serverId ||
       preparation.bank.expiresAtStateVersion !==

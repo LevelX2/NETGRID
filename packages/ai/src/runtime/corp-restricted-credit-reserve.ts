@@ -1,3 +1,4 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   AiDecisionInput,
@@ -127,7 +128,10 @@ export function corpRestrictedRezPreparationCandidates(
         (remainingGeneralCreditGap > 0 &&
           (!basicCreditAvailable ||
             remainingGeneralCreditGap >
-              input.playerView.own.clicks - clickCost)) ||
+              settleCorpCreditGainDebt(
+                input.playerView.own.clicks - clickCost,
+                input.playerView.own.corpCreditGainDebt ?? 0,
+              ).poolGain)) ||
         capacityGain <= clickCost
       )
         return [];

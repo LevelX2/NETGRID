@@ -380,6 +380,54 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     expect(proposal).toThrow(/missing_plan_module_coverage/);
   });
 
+  it.each([
+    [3, 2, 0, 6], [3, 2, 1, 5], [3, 3, 1, 6], [3, 3, 2, 5], [4, 1, 1, 6],
+  ])("prices restricted preparation at %i credits, %i clicks and %i debt", (credits, clicks, debt, total) => {
+    const state = preparedOriginalTerminalReserve(credits, clicks);
+    if (debt)
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining: debt },
+      };
+    const input = decisionInput(state, ORIGINAL_DECK);
+    const contract = contractId(state);
+    const advance = input.legalActions.find((a) =>
+      a.type === "advance_card" && a.source === contract,
+    )!;
+    // Controlled line through the Runner's actual approach. The restricted
+    // withdrawal funds only the rez, even if a general debt is still open.
+    let next = apply(structuredClone(state), advance);
+    for (let click = 1; click < clicks; click++)
+      next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "gain_credit")!);
+    expect(next.corp.credits).toBe(total - 3);
+    next = apply(next, getLegalActions(next, "corp").find((a) => a.type === "end_turn")!);
+    next = apply(next, getLegalActions(next, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    )!);
+    next = apply(next, getLegalActions(next, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!);
+    expect(next.corp.credits).toBe(total);
+    const rez = getLegalActions(next, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === next.run!.approachedIceId,
+    );
+    expect(!!rez).toBe(total === 6);
+    if (rez) {
+      next = apply(next, rez);
+      expect(next.cardInstances[rez.source]!.rezzed).toBe(true);
+      expect(next.corp.credits).toBe(0);
+    }
+    assertReplay(state, next);
+    const preparations = preparationsForOriginal(input);
+    expect(preparations.map((p) => p.actionId)).toEqual(rez ? [advance.actionId] : []);
+    const decision = chooseCorpAction(input);
+    const { action: head } = expectCurrentPlanBinding(input, decision,
+      rez ? { root: "corp.defend_servers", executor: "corp.economy" } : { root: expect.any(String) },
+    );
+    expect(head.actionId === advance.actionId).toBe(!!rez);
+    assertReplay(state, apply(structuredClone(state), head));
+  });
+
   it("requires a finite useful capacity delta, exact source, and enough remaining clicks", () => {
     const state = preparedOriginalTerminalReserve(3, 2);
     const input = decisionInput(state, ORIGINAL_DECK);
