@@ -1,12 +1,13 @@
 # Project Lion 2 – Unterbrochene Spielaktionen zuverlässig fortsetzen
 
-**Planfassung 2 vom 26.12.2026 · Beide Planreviews ausgewertet · Erste Lieferung lokal abgenommen**
+**Planfassung 2 vom 26.12.2026 · Erste Lieferung abgenommen und lokal in `main` integriert**
 
 Die erste Lieferung umfasst **LION-12a bis 12c und die Teilabnahme LION-18a**.
 Die Engine schließt beim Run-Beginn jeden Marker samt seinen Reaktionen
 ab, bevor der nächste Marker, die Annäherung oder der Zugriff beginnt.
 Die [Teilabnahme](#teilabnahme-18a) gilt für die geprüften Abläufe
-auf `codex/project-lion-2`. Die ursprünglichen Fehlerbeschreibungen und
+auf `codex/project-lion-2`. Die [lokale Übernahme](#lokale-übernahme)
+führt die Prüfungen am gemeinsamen Stand. Die ursprünglichen Fehlerbeschreibungen und
 der Startprompt dokumentieren die Ausgangslage vor dieser Lieferung.
 
 [Arbeitsstand](#arbeitsstand) · [17 Reviewentscheidungen](#entscheidungen-zu-allen-17-befunden) ·
@@ -26,6 +27,7 @@ der Startprompt dokumentieren die Ausgangslage vor dieser Lieferung.
 | [LION-12b](#lion-12b--rückkehr-und-belege-korrigieren) | 12a geprüft | Abgenommen | [Schadensfolge und Belege](#nachweis-12b). |
 | [LION-12c](#lion-12c--übergänge-nachweisen) | 12b geprüft | Abgenommen | [Übergänge und Kosten](#nachweis-12c). |
 | [LION-18a](#lion-18a--erste-lieferung-unabhängig-abnehmen) | 12a bis 12c | Abgenommen | [Teilabnahme und Grenzen](#teilabnahme-18a). Hier endet der Startauftrag. |
+| [Lokale Übernahme](#lokale-übernahme) | Separater Übernahmeauftrag | In `main` | Merge `52a30530c3` mit dem Decklabor-Stand `5fc45cb704`. |
 | [LION-13](#lion-13--tag-schaden-ohne-run-marker) | Eigener Folgeauftrag | Zurückgestellt | Die konkrete Priorität von Ziehsteuer und Erstschaden ohne Marker untersuchen. |
 | [LION-14 bis 17](#weitere-arbeit-außerhalb-der-ersten-lieferung) | Eigener Nutzen und Auftrag | Zurückgestellt | Kein pauschaler Umbau der 47 Felder. |
 | LION-18 für weitere Pakete | Tatsächlich beauftragte Folgearbeiten | Außerhalb dieser Lieferung | Nur deren zusätzliche oder veränderte Nachweise abnehmen. |
@@ -259,8 +261,31 @@ Nachweisen und werden nicht über Pakete addiert.
 F1 bis F3 und die Zusatzfälle im beauftragten Umfang sind abgenommen.
 Kein offener Befund zu Ausgang, Rückweg, Beleg oder Sichtschutz in
 diesem Umfang. Keine Aussage zu allen möglichen Kombinationen,
-keine Browser- oder Gesamtabnahme. Die Arbeit endet mit dem lokalen
-Abnahmecommit. Keine Integration nach `main`.
+keine Browser- oder Gesamtabnahme. Der Startauftrag endete mit dem
+lokalen Abnahmecommit `1c51da3bbf`.
+
+### Lokale Übernahme
+
+Auf gesonderten Auftrag wurde `main` auf den geprüften Merge
+`52a30530c3` vorgezogen. Der gemeinsame Stand enthält LION-12a bis
+LION-18a und die Änderungen des Decklabors bis `5fc45cb704`.
+Die Ereignisbildung, die Typ-Exporte und der Sichtschutzvertrag ließen
+sich konfliktfrei zusammenführen.
+
+Zwei [Ereignistests](../../../packages/engine/src/game/events/build-event.test.ts)
+setzten die auslösende Seite mit der zahlenden Seite gleich. Der
+korrigierte Aufbau prüft die eigene Runner-Aktion und eine Korp-Reaktion
+getrennt. In beiden Fällen erhält allein der Runner die Kennung der
+unterbrochenen Aktion. Die öffentliche Undo-Sperre für neu gezogene
+Karten bleibt davon unabhängig.
+
+Am gemeinsamen Stand bestanden 235 gezielte Tests. Davon entfielen 34
+auf Engine-Ereignisse, Zahlungsfenster und Kartenreferenzen, 100 auf
+Marker, Spieler, Sichtschutz, SQLite, Undo und Replay, 88 auf die
+KI-Fortsetzungen bei Run-Beginn und Zahlung sowie 13 auf die HTML-Chronik.
+Shared und Engine bestanden die Typprüfung. Engine-Struktur, Choice-Zugriff
+und Paketgrenzen waren grün. Für unveränderte Pfade gelten die Nachweise
+der Teilabnahme. LION-13 bleibt einem eigenen Auftrag vorbehalten.
 
 ## Grundlage und Nachweisgrenzen
 
