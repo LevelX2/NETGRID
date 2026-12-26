@@ -73,6 +73,14 @@ export type CorpInstalledCardCostQuote = {
 };
 
 export type CorpTurnCompletionQuote = {
+  /** All native prefixes through the last counter permit only another payout or normal exit. */
+  payoutOnly?: {
+    actionId: string;
+    source: CardInstanceId;
+    ability: AbilityRef["sourceAbilityId"];
+    counters: number;
+    creditsPerCounter: number;
+  };
   actionId: string;
   stateVersion: number;
 } & (

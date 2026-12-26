@@ -3,6 +3,7 @@ import { decisionDerivedValue } from "../decision-derived-cache";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   AiDecisionInput,
+  LegalAction,
   CorpRestrictedCreditBankQuote,
 } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
@@ -25,10 +26,15 @@ export type CorpRestrictedRezPreparation = {
   >[number];
 };
 
-function currentCorpRestrictedCreditBanks(
+function currentCorpRestrictedCreditBanks(input: AiDecisionInput) {
+  // Existing preparation and reserve calculations require a general-only balance.
+  return input.playerView.own.installRezOnlyCredits ? [] : activeRestrictedCreditBanks(input);
+}
+
+function activeRestrictedCreditBanks(
   input: AiDecisionInput,
 ): readonly CorpRestrictedCreditBankQuote[] {
-  return decisionDerivedValue(input, currentCorpRestrictedCreditBanks, () => {
+  return decisionDerivedValue(input, activeRestrictedCreditBanks, () => {
     if (input.side !== "corp") return [];
     return input.playerView.servers.flatMap((server) =>
       visibleInstalledRoot(server).flatMap((card) => {
@@ -40,7 +46,8 @@ function currentCorpRestrictedCreditBanks(
           quote.serverId === server.id &&
           quote.expiresAtStateVersion === input.playerView.stateVersion &&
           quote.advancementCounters === card.advancementCounters &&
-          quote.generalCreditsAvailable === input.playerView.own.credits
+          quote.generalCreditsAvailable ===
+            input.playerView.own.credits - (input.playerView.own.installRezOnlyCredits ?? 0)
           ? [quote]
           : [];
       }),
@@ -58,6 +65,33 @@ export function storedCorpRestrictedRezCredits(input: AiDecisionInput): number {
         .filter((bank) => bank.advancementCounters > 0)
         .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
     ),
+  );
+}
+
+/** A missing funding quote alone cannot rule out a consumer. */
+export function corpPayoutExpiresUnused(input: AiDecisionInput, action: LegalAction): boolean {
+  const end = input.legalActions.find((a) => a.type === "end_turn" && a.source === "game_rule");
+  const exit = end?.corpTurnCompletionQuote;
+  const payout = exit?.payoutOnly;
+  return !!(
+    input.legalActions.length === 2 &&
+    input.playerView.own.clicks === 0 &&
+    input.playerView.timingPoint === "corp_action.main" &&
+    actionMatchesCurrentDecision(input, end) &&
+    actionMatchesCurrentDecision(input, action) &&
+    exit?.transition === "runner_turn_start" &&
+    exit.actionId === end.actionId &&
+    exit.stateVersion === input.playerView.stateVersion &&
+    payout && payout.actionId === action.actionId &&
+    payout.source === action.source &&
+    payout.ability === action.abilityRef?.sourceAbilityId &&
+    payout.creditsPerCounter === action.payload?.restrictedCreditGainAmount &&
+    action.payload?.cardImplementationAdvancementCounterCost === 1 &&
+    activeRestrictedCreditBanks(input).some((bank) =>
+      bank.sourceCardInstanceId === payout.source &&
+      bank.advancementCounters === payout.counters &&
+      bank.creditsPerCounter === payout.creditsPerCounter,
+    )
   );
 }
 

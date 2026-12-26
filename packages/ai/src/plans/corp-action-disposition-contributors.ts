@@ -7,6 +7,7 @@ import { corpMaintenanceAccessDispositionEvidence } from "../corp/ambush/corp-ma
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpPunishPreparationConflictsScoreServer } from "../corp/punish/punish-preparation";
 import { corpReservedScoreServerIds } from "../runtime/corp-scoreline/score-hand-support";
+import { corpPayoutExpiresUnused } from "../runtime/corp-restricted-credit-reserve";
 import { corpEconomyActionIsOwned } from "../corp/economy/economy-routes";
 import { corpHostedBankLoadRejectionEvidence } from "../corp/economy/hosted-credit-bank-facts";
 import { corpHandArchiveNoNeedDisposition } from "../corp/hand-management/hand-archive-owner";
@@ -649,11 +650,16 @@ function contributeCorpActionDispositionForCandidate(
   }
   if (candidate.economyProjection?.kind === "restricted_credit") {
     if (!facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId)) {
-      addUnknown(
-        candidate.actionId,
-        "corp.economy",
-        "corp_restricted_credit_no_admitted_exact_consumer",
-      );
+      if (action && candidate.economyProjection.restrictedCreditPayout &&
+          corpPayoutExpiresUnused(input, action)) {
+        add(candidate.actionId, "corp.economy", "corp_restricted_credit_expires_unused");
+      } else {
+        addUnknown(
+          candidate.actionId,
+          "corp.economy",
+          "corp_restricted_credit_no_admitted_exact_consumer",
+        );
+      }
     }
     return;
   }
