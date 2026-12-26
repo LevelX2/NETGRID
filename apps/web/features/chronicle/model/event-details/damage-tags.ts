@@ -136,6 +136,26 @@ export function tagCreditDetail(
   }
 }
 
+export function postMeatDamageDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { p, d, n, name, detail } = facts;
+  if (p.hiddenResourcePostMeatDamageDecision !== "apply") return;
+  const id = d("sourceDefinitionId");
+  const source = name(id);
+  const count = n("discardedHqCount");
+  if (!id || !source || count === undefined)
+    throw Error("chronicle_post_meat_damage_receipt_missing");
+  return {
+    title: detail("postMeatDamageDiscard", { source, count }),
+    category: "card",
+    visibility: "public",
+    cardDefinitionId: id,
+    cardTitle: source,
+    chips: [source],
+  };
+}
+
 export function tagThresholdDamageDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
@@ -146,7 +166,13 @@ export function tagThresholdDamageDetail(
         "schlaghund",
         { roll: known(roll), tags: known(n("runnerTags")) },
         detail(
-          b("tagThresholdMet") ? "schlaghundDamage" : "schlaghundNoDamage",
+          !b("tagThresholdMet")
+            ? "schlaghundNoDamage"
+            : !b("damageResolved")
+              ? "schlaghundPending"
+              : b("selfTrashed")
+                ? "schlaghundDamage"
+                : "schlaghundDamageOnly",
           { amount: known(n("damageAmount")) },
         ),
         "danger",

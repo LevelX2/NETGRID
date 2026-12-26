@@ -69,7 +69,6 @@ export function resolveEventModificationAndResume(
   )
     host.run.resumeRunEndTrashUsedBreakers(state, legalAction);
   resumeRunStartDamageIfReady(host, state, legalAction);
-  resumeDamageFollowupIfReady(host, state, legalAction);
 }
 
 export function resolveDamageReplacementAndResume(
@@ -85,7 +84,6 @@ export function resolveDamageReplacementAndResume(
   );
   if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
   resumeRunStartDamageIfReady(host, state, legalAction);
-  resumeDamageFollowupIfReady(host, state, legalAction);
 }
 
 function resumeTagDamageBeforeContinuations(
@@ -114,7 +112,6 @@ export function resumeDamageExecution(
   advanceExecution(host, legalAction);
   if (!rewards || state.pendingFirstDamageRewards || state.winner) return;
   resumeRunStartDamageIfReady(host, state, legalAction);
-  resumeDamageFollowupIfReady(host, state, legalAction);
   if (state.winner || state.pendingChoice) return;
   if (rewards.resumeTurn === "runner_start")
     host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
@@ -123,32 +120,6 @@ export function resumeDamageExecution(
       throw new MissingChoiceResolverError("runner.end.damage_continuation");
     host.turn.resumeRunnerEndTurnAfterDamage(state, legalAction);
   }
-}
-
-function resumeDamageFollowupIfReady(
-  host: PendingChoiceResolutionHost,
-  state: GameState,
-  legalAction: LegalAction,
-): void {
-  const followup = state.pendingDamageFollowup;
-  if (!followup || state.pendingChoice || state.eventModificationWindow) return;
-  delete state.pendingDamageFollowup;
-  if (state.winner) return;
-  const source = state.cardInstances[followup.sourceCardInstanceId];
-  const stillInstalled = state.corp.servers.some((server) =>
-    server.root.includes(followup.sourceCardInstanceId),
-  );
-  if (!source || !stillInstalled) return;
-  host.lifecycle.trashCorpInstalledCardToArchives(
-    state,
-    followup.sourceCardInstanceId,
-    legalAction,
-  );
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    sourceDefinitionId: followup.sourceDefinitionId,
-    selfTrashed: true,
-  };
 }
 
 function resumeRunStartDamageIfReady(

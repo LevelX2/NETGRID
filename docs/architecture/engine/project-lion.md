@@ -2,7 +2,7 @@
 
 Stand 26.12.2026 · Aktiver Projektplan · Auch unter **Engine Lion** und **Projekt Lion** zu finden
 
-**LION-10 läuft.** Die beiden Piloten sind abgenommen. Jetzt wird für die übrigen Wartezustände geprüft, wo eine Umstellung einen belegbaren Vorteil hat.
+**LION-11 läuft.** Drei wartende Aufrufer teilen sich den Stapel. Zum Abschluss prüfen wir den unveränderten Spielervertrag, Speichern und Laden, Undo, Zufallsfolge und Replay.
 
 Die Arbeiten laufen im Zweig `codex/project-lion` auf Basis von `268a32d805`.
 Alle hier seit LION-01 abgenommenen Änderungen sind lokal im Arbeitszweig.
@@ -74,8 +74,8 @@ werden gesondert behandelt.
 | LION-07 | Stapelmodell und Übergänge festlegen | 06 | Erledigt | 26.12.2026 · [Stapelvertrag](execution-stack.md) ab `71b1972b34`. Fünf isolierte Stapeltests, Typprüfung Shared und Engine sowie Struktur- und Paketgrenzen bestanden. Review zum Beleg bei Spielende eingearbeitet und freigegeben. |
 | LION-08 | Fehlende Auszahlung mit dem Ausführungsstapel beheben | 07, 01a | Erledigt | 26.12.2026 · [Erster Pilot](#lion-08--pilot-mit-dem-bezahlten-stresstest) ab `379b50a51d`. Auszahlung 5/5. 134 Engine-, 12 Web-, 8 KI- und drei Tiefenfälle grün. Typen, Struktur, Credit- und Paketgrenzen geprüft. Nachreview zu Verteilung, Reihenfolge, Fenstern und Bindungen freigegeben. |
 | LION-09 | TRAP beim Zugriff integrieren und beide Piloten bewerten | 08 | Erledigt | 26.12.2026 · [Zweiter Pilot und Messungen](project-lion-piloten.md) ab `1838b2be75`. 244 Engine-, 16 KI- und 7 Chronikfälle grün. Typen, Struktur, Credit- und Paketgrenzen geprüft. Nachreview zu Belegen, Aktivierung und Tagfenster freigegeben. |
-| LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | In Arbeit | Begründete Begrenzung oder je Mechanik ein eigener Nachweis |
-| LION-11 | Teil 2 und Gesamtprojekt abnehmen | 10 | Offen | Erneuter Nachweis von LION-05 und geprüfte Ablaufverträge |
+| LION-10 | Umfang nach Pilotbilanz festhalten und geeignete Abläufe umstellen | 09 | Erledigt | 26.12.2026 · [Schlaghund und Abgrenzung](#lion-10--umfang-festlegen-und-gezielt-umstellen) ab `1e707ae69d`. 129 Engine-Fälle plus ein direkter Treffer, 4 Webfälle, Typen, i18n und Struktur grün. Unabhängige Nachprüfung von Bindung und Abbruch freigegeben. |
+| LION-11 | Teil 2 und Gesamtprojekt abnehmen | 10 | In Arbeit | Erneuter Nachweis von LION-05 und geprüfte Ablaufverträge |
 
 ### Fortsetzung in einem neuen Chat
 
@@ -570,6 +570,26 @@ erzeugt am Abbruchpunkt vor dem Schaden keine Spielerentscheidung.
 
 ### LION-10 – Umfang festlegen und gezielt umstellen
 
+**Entscheidung am Stand `1e707ae69d`.** Ein weiterer Aufrufer hat einen
+nachgewiesen verlorenen Rückweg. Der Treffer von
+[Schlaghund](../../../packages/cards/src/specs/originalset-v1/onr_v1_339_schlaghund.card-spec.ts)
+verpflichtet die Korp, genau die auslösende Karte zu trashen, sofern das
+Spiel noch läuft. In einer gültigen Stellung mit sechs Tags, drei Handkarten
+und Emergency Self-Construct 234 (`lion-schlaghund`, Start
+`fnv1a:06f1406d`) endet der Ersatz am Stand `fnv1a:60d43192` mit der
+Karte im Fort und freien Korp-Aktionen. Der Verzicht endet bei
+`fnv1a:33578322` mit einer Flatline und einem verwaisten Auftrag. Die
+Schadensentscheidung selbst ist in beiden Fällen abgeschlossen.
+In einer [zweiten Stellung](../../../packages/engine/src/test-fixtures/schlaghund-damage.ts)
+mit zehn Handkarten bleibt nach der eigenständigen Reaktion von 199 der
+Auftrag sowohl bei Nutzung als auch bei Verzicht liegen. Die
+[Abgrenzung](project-lion-ablaeufe.md#umfang-nach-den-piloten) begründet,
+welche weiteren Rückwege und Reihenfolgen unverändert bleiben.
+
+| Ablauf | Abgelöstes Feld | Ziel und Vergleichsfälle |
+| --- | --- | --- |
+| Schlaghund nach einem Treffer | `pendingDamageFollowup` | `trash_damage_source` wartet auf die letzte Reaktion. Bei Ersatz, Prävention, Ziehen und Verzicht die Quelle genau einmal durch die Korp trashen. Bei Spielende nur den Auftrag verwerfen. Direktauflösung und Fehlwurf bleiben unverändert. |
+
 Nur weitere Abläufe mit belegter Rückkehr zum Aufrufer auswählen, wenn die
 Piloten den Spielervertrag und die Regelergebnisse erhalten, verteilte
 Rückkehrlogik vereinfachen und die gemessenen Kosten vertretbar sind.
@@ -581,6 +601,23 @@ ermöglicht den Abschluss in LION-11.
 Für jede weitere Umstellung den betroffenen Ablauf, die abzulösenden Felder
 und die gezielten Vergleichsfälle einzeln in der Tabelle führen. Jeder
 umgestellte Ablauf hat genau eine zuständige Fortsetzung.
+
+**Ergebnis.** Die
+[Vergleichsfälle](../../../packages/engine/src/index-tests/mechanics/schlaghund-damage-return.test.ts)
+belegen die einmalige Rückkehr nach Ersatz, Teilprävention, Erstschaden
+und der verdeckten Runner-Reaktion. Direkter Treffer, Fehlwurf und Spielende
+sind getrennt geprüft. Bei Poppy erhält der Runner keinen Bonus für das
+Trashing durch die Korp. Archive Storage Service löst bei der Korp-Karte
+einmal aus. Die Korp wirft bei aktiver Karte 199 zwei zufällige HQ-Karten ab.
+Die [Chronik](../../../apps/web/app/chronicle-schlaghund.test.ts) nennt bei
+Verzicht die verdeckte Ressource nicht.
+
+Der [dritte Aufrufer](execution-stack.md#schlaghund-nach-einem-treffer)
+ersetzt drei verteilte Rückfragen. Beschädigte Bindungen an Karte,
+Schadenspaket oder Abschluss bei Spielende werden abgelehnt. Der Abgleich
+mit LION-06 ergibt 47 verbleibende Felder mit Präfix `pending`, darunter
+neun mit Suffix `Continuation`. Für die übrigen Gruppen gilt die
+[begründete Begrenzung](project-lion-ablaeufe.md#umfang-nach-den-piloten).
 
 ### LION-11 – Gesamtprojekt abnehmen
 

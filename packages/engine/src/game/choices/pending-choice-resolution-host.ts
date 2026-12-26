@@ -29,6 +29,7 @@ export type PendingChoiceResolutionHost = {
       cardId: CardInstanceId,
       legalAction: LegalAction,
       visibility?: "preserve" | "overwrite",
+      attribution?: "direct" | "rule" | "corp_rule",
     ) => void;
     resolveFortCapacityCleanupChoice: ResolveChoice;
     resolveInstalledIceTrashAttempt?: ResolveChoice;

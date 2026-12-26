@@ -33,7 +33,10 @@ export function advanceExecutionStack(
     if (!frame) throw Error("execution_frame_missing");
     if (state.winner) {
       delete state.executionStack;
-      if ("step" in frame && frame.step === "finish_damage")
+      if (
+        (frame.kind === "on_play_damage" || frame.kind === "access_damage") &&
+        frame.step === "finish_damage"
+      )
         driver.finishTerminal(frame);
       return;
     }

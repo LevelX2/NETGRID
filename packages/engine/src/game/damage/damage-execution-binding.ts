@@ -1,3 +1,8 @@
+import {
+  damageResolutionId,
+  corpScoredMeatDamageBonus,
+} from "./damage-event-resolution";
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { accessSourceActive } from "../access/access-source-activation";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -8,12 +13,20 @@ import type { ExecutionFrame, GameState } from "@netgrid/shared";
 function validDamageReturnOrder(stack: ExecutionFrame[]): boolean {
   if (!Array.isArray(stack)) return false;
   const [caller, draw] = stack;
-  if (caller?.kind === "first_damage_draw") return stack.length === 1;
-  if (caller?.kind !== "on_play_damage" && caller?.kind !== "access_damage")
+  if (caller?.kind === "first_damage_draw")
+    return stack.length === 1 && !("step" in caller);
+  if (caller?.kind === "trash_damage_source" && "step" in caller) return false;
+  if (
+    caller?.kind !== "on_play_damage" &&
+    caller?.kind !== "access_damage" &&
+    caller?.kind !== "trash_damage_source"
+  )
     return false;
-  if (caller.step === "finish_damage") return stack.length === 1;
+  if (caller.kind !== "trash_damage_source" && caller.step === "finish_damage")
+    return stack.length === 1;
   return (
-    caller.step === "continue_effects" &&
+    (caller.kind === "trash_damage_source" ||
+      caller.step === "continue_effects") &&
     (stack.length === 1 ||
       (stack.length === 2 &&
         draw?.kind === "first_damage_draw" &&
@@ -29,6 +42,51 @@ export function damageExecutionBindingError(
   if (stack === undefined) return;
   if (!validDamageReturnOrder(stack)) return "execution_return_order_invalid";
   const caller = stack[0]!;
+  if (caller.kind === "trash_damage_source") {
+    const source = state.cardInstances[caller.sourceCardId];
+    const rule = cardImplementationForDefinitionId(
+      caller.sourceDefinitionId,
+    )?.uniqueDirectLongtail;
+    if (
+      !source ||
+      source.definitionId !== caller.sourceDefinitionId ||
+      rule?.kind !== "tag_threshold_meat_damage_asset" ||
+      !rule.trashSourceOnSuccess ||
+      caller.origin?.source !== caller.sourceCardId ||
+      !Number.isSafeInteger(caller.origin.expiresAtStateVersion) ||
+      caller.origin.expiresAtStateVersion < 0 ||
+      caller.origin.expiresAtStateVersion >= state.stateVersion ||
+      caller.damageId !==
+        damageResolutionId(
+          { stateVersion: caller.origin.expiresAtStateVersion },
+          caller.sourceDefinitionId,
+        ) ||
+      (!state.pendingFirstDamageRewards && stack.length !== 1) ||
+      !state.pendingChoice
+    )
+      return "damage_trash_source_unbound";
+    if (!state.pendingFirstDamageRewards && state.imminentEvent) {
+      const { damageType, amount } = state.imminentEvent.payload;
+      // Only the original replacement precedes modifications. A prevention
+      // answer or PDCA can refer to an already reduced packet.
+      if (
+        damageType !== rule.damageType ||
+        (state.replacementWindow &&
+          amount !== rule.damageAmount + corpScoredMeatDamageBonus(state))
+      )
+        return "damage_trash_packet_mismatch";
+    }
+    if (!state.pendingFirstDamageRewards && !state.imminentEvent) {
+      if (
+        !isChoiceSourceOf(
+          state.pendingChoice.source,
+          "hidden_resource.post_meat_damage",
+        )
+      )
+        return "damage_trash_window_missing";
+      return;
+    }
+  }
   if (caller.kind === "access_damage") {
     const run = state.run;
     const source = state.cardInstances[caller.sourceCardId];
@@ -37,7 +95,8 @@ export function damageExecutionBindingError(
       run.phase !== "access" ||
       run.runId !== caller.runId ||
       run.accessedCardId !== caller.sourceCardId ||
-      source?.definitionId !== caller.sourceDefinitionId ||
+      !source ||
+      source.definitionId !== caller.sourceDefinitionId ||
       source.zone.side !== "corp" ||
       (source.zone.zone === "serverRoot" ? "installed" : source.zone.zone) !==
         caller.accessZone ||
@@ -89,7 +148,11 @@ export function damageExecutionBindingError(
     )
       return "access_damage_payment_mismatch";
   }
-  if (caller.kind !== "first_damage_draw" && caller.step === "finish_damage") {
+  if (
+    caller.kind === "trash_damage_source"
+      ? !state.pendingFirstDamageRewards
+      : caller.kind !== "first_damage_draw" && caller.step === "finish_damage"
+  ) {
     const event = state.imminentEvent;
     if (
       event?.eventType !== "damage" ||

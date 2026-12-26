@@ -1,3 +1,4 @@
+import { finishDamageSourceTrash } from "../corp/damage-source-trash";
 import type { ExecutionFrame, LegalAction } from "@netgrid/shared";
 import { advanceExecutionStack } from "../../mechanics/execution-stack";
 import {
@@ -24,6 +25,8 @@ export function advanceExecution(
           action,
           frame,
         );
+      case "trash_damage_source":
+        return finishDamageSourceTrash(host, action, frame);
       case "access_damage":
         return host.access.resumeAccessEffectAfterDamage(state, action, frame);
       default:
@@ -41,6 +44,8 @@ export function advanceExecution(
         state.imminentEvent
       )
         return false;
+      if (frame.kind === "trash_damage_source")
+        return !state.pendingChoice && !state.pendingFirstDamageRewards;
       if (frame.step === "finish_damage") {
         // The last prevention answer can also open a reaction. Publish the
         // actual damage on that answer, then wait to run later effects.
