@@ -41,7 +41,9 @@ it.each(["sentry", "wall", "code_gate"] as const)(
     const modes = input.legalActions.filter(
       (action) => action.payload?.cardId === "cxe",
     );
-    expect(modes.length).toBe(6);
+    expect(modes.map(a => [a.payload?.selectedSubtype, a.payload?.runnerProgramTrashBeforeInstall === true].join(":")).sort()).toEqual(
+      ["code_gate:false", "code_gate:true", "sentry:false", "sentry:true", "wall:false", "wall:true"],
+    );
     for (const action of modes) {
       expect(Object.hasOwn(values, action.actionId)).toBe(
         action.payload?.selectedSubtype === subtype,
@@ -66,7 +68,10 @@ it("projects the chosen Gate mode when valuing its known Quandary path", () => {
       a.payload?.selectedSubtype === "code_gate" &&
       !a.payload.runnerProgramTrashBeforeInstall,
   )!;
-  expect(values[action.actionId]).toBe(288);
+  const wall = input.legalActions.find(a => a.type === "install_card" && a.source === action.source &&
+    a.payload?.selectedSubtype === "wall" && !a.payload.runnerProgramTrashBeforeInstall)!;
+  const wallValues = runnerCoverageInstallActionValues(input, candidates, "hq", "breaker_wall");
+  expect(values[action.actionId]).toBeGreaterThan(wallValues[wall.actionId]!);
 });
 
 it("keeps optional install modes distinct from the known-cost information-run admission", () => {

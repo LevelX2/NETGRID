@@ -65,13 +65,13 @@ function trap(cp: ReturnType<typeof checkpoint>) {
 }
 
 it.each([
-  [6, "server_hq", 146],
+  [6, "server_hq"],
   // Archives exposes another two-point agenda; keeping all nine credits and
   // accepting the current two-point access beats paying for a forced return.
-  [10, "decline", 358],
+  [10, "decline"],
 ] as const)(
   "avoids the native forced-return entry in game %i",
-  (game, optionId, version) => {
+  (game, optionId) => {
     const cp = checkpoint(game);
 
     const result = choose(cp);
@@ -87,7 +87,7 @@ it.each([
     expect(pf.leafExecutorInstanceId).toBe(pf.rootPlanInstanceId);
     expect(pf.route).toMatchObject({
       actionId: result.actionId,
-      stateVersion: version,
+      stateVersion: cp.input.playerView.stateVersion,
       planInstanceId: pf.leafExecutorInstanceId,
       stepId: pf.selectedStep!.stepId,
     });

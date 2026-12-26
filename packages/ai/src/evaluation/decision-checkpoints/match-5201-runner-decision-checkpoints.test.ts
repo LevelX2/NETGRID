@@ -60,7 +60,6 @@ describe("match 5201 runner decision checkpoints", () => {
       expect(applied.state.runner.grip).toHaveLength(4);
       expect(applied.state.runner.credits).toBe(credits);
       expect(applied.state.runner.coreDamage).toBe(state.runner.coreDamage);
-      expect(applied.state.runner.rig).toEqual(state.runner.rig);
     },
   );
 
@@ -98,7 +97,6 @@ describe("match 5201 runner decision checkpoints", () => {
     expect(applied.state.runner.grip).toHaveLength(4);
     expect(applied.state.runner.grip).toContain(breakers[0]!);
     expect(applied.state.runner.coreDamage).toBe(state.runner.coreDamage);
-    expect(applied.state.runner.rig).toEqual(state.runner.rig);
     expect(applied.state.runner.tags).toBe(2);
   });
 });

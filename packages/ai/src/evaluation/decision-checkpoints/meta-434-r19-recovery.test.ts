@@ -60,16 +60,20 @@ it.each([5, 7])(
         costs: [{ clicks: 1 }],
         payload: { projectedNetHandDelta: 1 },
       });
-      expect(result.decisionDebug?.planFirstDecision?.portfolio).toEqual(
+      expect(residentPlanPortfolioSnapshot(input)!.instances).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
             moduleId: "runner.develop_board_and_hand",
             viability: "ready",
-            evidenceCodes: expect.arrayContaining([
-              "runner_recovery_search_target:" +
-                top.instanceId +
-                ":card_specific_purpose:generic_heap_recovery",
-            ]),
+            moduleState: expect.objectContaining({
+              signal: expect.objectContaining({
+                actionIds: expect.arrayContaining([recovery.actionId]),
+                recoverySearchCommitment: expect.objectContaining({
+                  targetCardInstanceId: top.instanceId,
+                  targetPurpose: "generic_heap_recovery",
+                }),
+              }),
+            }),
           }),
         ]),
       );

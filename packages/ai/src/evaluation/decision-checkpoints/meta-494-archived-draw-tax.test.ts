@@ -1,7 +1,7 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { currentRunnerResourceModel } from "../../test-fixtures/current-runner-resource-model.test-support";
-import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -31,7 +31,7 @@ it.each([
         "utf8",
       ),
     );
-    expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+    assertReplayFacts(cp.validation);
     const historical = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
     expect(() => chooseAiAction(historical)).toThrow(
       /missing_action_semantics/,
@@ -40,9 +40,12 @@ it.each([
     const input = currentRunnerResourceModel(
       currentRuleTagRemovalCounterInput(cp.input),
     );
-    const meat = input.legalActions.find((a: { actionId: string }) =>
-      referencesDefaultDeckCard(a.actionId, 44),
+    const meat = input.legalActions.find((a) =>
+      a.type === "play_event" && input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === a.source && card.definitionId === 44,
+      ),
     )!;
+    expect(meat).toBeDefined();
     expect(visibleRunnerDrawTaxSourceCount(input)).toBe(0);
     expect(runnerDrawTaxLiabilityProjection(input, meat)).toMatchObject({
       drawCount: 3,

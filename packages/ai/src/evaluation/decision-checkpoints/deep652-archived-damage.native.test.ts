@@ -1,3 +1,4 @@
+import { assertReplayFacts } from "../../test-fixtures/compact-input.test-support";
 import type { LegalAction } from "@netgrid/shared";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { runnerInformationProbeKnownPathIsAdmitted } from "../../plans/runner-run-purpose";
@@ -17,7 +18,7 @@ function nativeInput() {
       "utf8",
     ),
   );
-  expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  assertReplayFacts(cp.validation);
   const input = currentRunnerResourceModel(cp.input);
   restoreAiRuntimeCheckpoint(
     input,
