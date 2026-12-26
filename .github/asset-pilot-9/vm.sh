@@ -48,7 +48,8 @@ curl -fsSL --retry 4 "https://github.com/LevelX2/NETGRID-Assets/releases/downloa
 echo "010296408110892cbdfc5c42dde3062005112b70510e77f19c0a8076af6b4f3c  guest/pilot/$zip" | sha256sum -c
 df -h . guest
 sudo umount guest
+echo PILOT_READY "$SECONDS"
 for boot in 1 2; do
-  timeout 38m sudo qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initrd -drive file=disk.img,if=virtio,format=raw -append 'root=/dev/vda rw console=ttyS0 quiet systemd.show_status=false' | tee "boot-$boot.log"
+  sudo timeout -k 15s 14m qemu-system-x86_64 -accel kvm -cpu host -smp 2 -m 4096 -nic none -display none -monitor none -serial stdio -no-reboot -kernel vmlinuz -initrd initrd -drive file=disk.img,if=virtio,format=raw -append 'root=/dev/vda rw console=ttyS0 panic=20 systemd.show_status=true systemd.mask=serial-getty@ttyS0.service' | tee "boot-$boot.log"
   grep -q "PILOT_BOOT_OK $boot" "boot-$boot.log"
 done

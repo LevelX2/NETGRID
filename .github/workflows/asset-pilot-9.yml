@@ -9,16 +9,16 @@ permissions:
   contents: read
   actions: read
 jobs:
-  upgrade:
+  deb:
     if: github.repository == 'LevelX2/NETGRID'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
-        distro: ['ubuntu:24.04']
+        distro: ['debian:12']
     env:
-      MODE: tar
+      MODE: deb
       DISTRO: ${{ matrix.distro }}
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +26,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .github/asset-pilot-9
+            apps/web/messages
             scripts/linux
             scripts/release
             scripts/lib
@@ -39,20 +40,13 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/input
           merge-multiple: true
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: netgrid-update-{linux-x64-tar.gz,development}
-          run-id: 51683400452
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/previous
-          merge-multiple: true
-      - name: Validate both signed releases and Node
-        env:
-          PUBLIC_PEM: ${{ vars.NETGRID_UPDATE_PUBLIC_KEY_PEM }}
+      - name: Validate the isolated package candidate
         run: |
-          node .github/asset-pilot-9/verify.mjs "$RUNNER_TEMP/previous" 12954
-          bash .github/asset-pilot-9/build.sh
-      - name: Verify the service switch, rollback and restart without an external interface
+          git apply --unidiff-zero .github/asset-pilot-9/setup.patch
+          node --test scripts/linux/deb/setup.test.mjs
+      - name: Verify the development manifest and Node release, build the private DEB
         env:
           PUBLIC_PEM: ${{ vars.NETGRID_UPDATE_PUBLIC_KEY_PEM }}
+        run: bash .github/asset-pilot-9/build.sh
+      - name: Boot the isolated guest twice
         run: bash .github/asset-pilot-9/vm.sh

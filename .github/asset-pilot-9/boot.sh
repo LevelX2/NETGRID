@@ -1,5 +1,6 @@
 #!/bin/bash
 set -eEuo pipefail
+echo PILOT_SYSTEMD
 test -d /run/systemd/system && test "$(cat /etc/hostname)" = pilot || exit 1
 trap 'rc=$?; echo PILOT_EXIT "$rc" at "$LINENO"; sync; systemctl --no-block poweroff' EXIT
 trap 'echo PILOT_FAIL "$LINENO" "$BASH_SOURCE" "$SECONDS"' ERR
