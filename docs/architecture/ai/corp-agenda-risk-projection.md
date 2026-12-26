@@ -147,11 +147,12 @@ weitere Runs ein einziges liquides Guthaben und das verbleibende Aktionsbudget.
 HQ, R&D und installierte Agenden begrenzen den erreichbaren Punktumfang.
 Die ausgewiesene bedingte Punktexposition ist eine Zugriffsobergrenze innerhalb
 dieses Modells; sie ist weder Steal- noch Verlust- oder Scorewahrscheinlichkeit.
-Zufällige Breaks, endliche Pools und öffentliche Heap-Vorbereitung werden für
-die Mehrfachangriffsgrenze konservativ gelockert. Diese Grenze zertifiziert
-keinen durch solche Mittel erkauften zusätzlichen Schutz. Verdeckte Hand und
-spätere Züge werden nicht simuliert. Übersteigt die gemeinsame Rez- plus
-Scoreverpflichtung das echte Fensterbudget, bleibt die Bewertung unbekannt.
+Die Rechnung berücksichtigt begrenzte Guthaben auf dem sichtbaren Brett.
+Bei zufälligen Breaks ohne vollständigen Zahlungsweg und öffentlicher
+Heap-Vorbereitung kann sie zu viele Angriffe zulassen. Daraus lässt sich
+kein zusätzlicher Schutz ableiten. Die verdeckte Hand und spätere Züge
+werden nicht simuliert. Übersteigt die gemeinsame Rez- und Scoreverpflichtung
+das tatsächliche Fensterbudget, bleibt die Bewertung unbekannt.
 
 Score lässt einen finanzierten kurzen Versuch mit Nichtnull Zugriff auch dann
 in den bestehenden Vergleich, wenn er die bekannte Exposition gegenüber HQ
@@ -382,13 +383,40 @@ oder Reparatur eines Breakers ist kein Teil dieser Rechnung.
 Bei einer abweichenden öffentlichen Vorbereitung ohne gebundene
 Verbrauchswege bleibt ein erkannter Breakerverbrauch offen.
 
-Bei mehreren Angriffen sind allgemeine Mittel und Sonderfälle
-unterschiedlich gut belegt. Der mögliche Klickverlust im
-Encounter bleibt in dieser Fassung ungesichert. Zufallsabhängige Kosten,
-endliche Kreditquellen und die Vorbereitung aus dem Heap unterliegen
-der oben beschriebenen Lockerung. Die Unsicherheiten des Fensters sind
-beim Vergleich mitzuführen. Keinen weiteren Angriff allein aus einem
-solchen Zahlenwert als ausführbar ableiten.
+Die [Proben zu begrenzten Guthaben](../../../packages/ai/src/corp/defense/agenda-access-pools.native.test.ts)
+beginnen mit drei eingeschränkt nutzbaren Credits. Bereits aktiviertes
+ICE kostet den Runner pro Angriff zwei Credits. Für den zweiten
+Durchbruch fehlt ein Credit, unabhängig davon, ob die Kosten auf
+Aufpumpen und Brechen oder zwei Begegnungen entfallen. Ein zusätzlicher
+freier Credit schließt die Lücke. Bei noch inaktivem ICE kann die
+bestehende Schutzwahl auf die Aktivierung verzichten. Dann sind
+beide Zugriffe ohne Verbrauch des Guthabens möglich.
+
+Die Schutzbewertung bewahrt dafür die Reihenfolge der Zahlungen auf.
+Jeder weitere Angriff verwendet die vorhandenen Zahlungsfunktionen mit
+den Restbeträgen. Die Suche prüft bei solchen Kosten auch die umgekehrte
+Reihenfolge. Für den Run gewährte allgemeine Credits werden beim nächsten
+Start erneut angesetzt. Begrenzte Beträge für Breaker bleiben verbraucht.
+Erfordert ein Weg eine neue Auskunft über eine Quelle beim Runstart
+oder die Verbindung von Verbrauch und verändertem Rig nach Vorbereitung,
+bleibt das Fenster offen. Die Bewertung eines einzelnen Runs bleibt
+davon unabhängig.
+
+Ein zunächst unbezahlbarer Angriff kann durch einen vorangehenden Run
+bezahlbar werden. Mit Ablenkung, Dwarf und zwei aktivierten Mauern wächst
+das verfügbare Guthaben von drei auf vier. Deshalb prüft die Rechnung
+eine solche Quelle auch vor dem Ausschluss eines Angriffs. Für den
+laufenden Runner-Zug zählen alle noch sichtbaren Shell-Counter. Eine
+automatische Entfernung zu Zugbeginn ist dort bereits berücksichtigt.
+Solange eine einmalige bezahlte Installation über mehrere Runs nicht
+gebunden ist, bleibt der kombinierte Wert offen. Das gilt auch dann,
+wenn eine andere Quelle den ersten Durchbruch ebenso günstig schafft.
+Die Prüfung berücksichtigt deshalb alle sichtbaren Vorbereitungen.
+
+Der mögliche Klickverlust im Encounter bleibt in dieser Fassung
+ungesichert. Die Unsicherheiten des Fensters sind beim Vergleich
+mitzuführen. Keinen weiteren Angriff allein aus einem solchen
+Zahlenwert als ausführbar ableiten.
 
 ### Historischer Kontrollpunkt D86
 

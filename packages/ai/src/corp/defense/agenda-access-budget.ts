@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import type { CorpAccessPayment } from "../../runtime/corp-score-protection-assessment";
 import {
   publicDirectCentralRuns,
   publicOffServerTargets,
@@ -25,6 +26,7 @@ export type AccessAttack = {
   cost: number;
   pointExposure: number;
   consumed: readonly string[];
+  pay?: CorpAccessPayment;
 };
 
 // Quote protection once per physical entry, including an empty server
@@ -130,6 +132,7 @@ export function boundAgendaAccess(
   let visited = 0;
   const spent = new Set<number>();
   const unavailable = new Set<string>();
+  const ordered = attacks.some((attack) => attack.pay);
   const piles = new Map<
     string,
     { count: number; maximum: number; exposure: number }
@@ -140,12 +143,13 @@ export function boundAgendaAccess(
     credits: number,
     points: number,
     conditional: number,
+    pools?: ReturnType<CorpAccessPayment>,
   ): boolean {
     if (++visited > 4096) return false;
     maximum = Math.max(maximum, points);
     exposure = Math.max(exposure, conditional);
     for (let i = index; i < attacks.length; i++) {
-      const { route, cost, pointExposure, consumed } = attacks[i]!;
+      const { route, cost, pointExposure, consumed, pay } = attacks[i]!;
       const { access, overload, cumulative } = route;
       if (route.clicks > slots || cost > credits) continue;
       if (consumed.some((id) => unavailable.has(id))) continue;
@@ -171,6 +175,8 @@ export function boundAgendaAccess(
         expected === previous.exposure
       )
         continue;
+      const paid = pay?.(credits - cost, pools);
+      if (pay && !paid) continue;
       piles.set(access, { count, maximum: gain, exposure: expected });
       const firstUse = overload && !spent.has(overload.slot);
       if (firstUse) spent.add(overload.slot);
@@ -178,11 +184,16 @@ export function boundAgendaAccess(
       if (
         !visit(
           // A first use can unlock a paid route to an earlier pile.
-          firstUse && !overload.inMaintenance ? 0 : cumulative ? i : i + 1,
+          ordered || (firstUse && !overload.inMaintenance)
+            ? 0
+            : cumulative
+              ? i
+              : i + 1,
           slots - route.clicks,
-          credits - cost,
+          paid ? paid.traceEligibleCredits : credits - cost,
           points + (gain - (previous?.maximum ?? 0)),
           conditional + (expected - (previous?.exposure ?? 0)),
+          paid ?? pools,
         )
       )
         return false;
