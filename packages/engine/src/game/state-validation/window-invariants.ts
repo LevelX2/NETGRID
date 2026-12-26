@@ -57,6 +57,8 @@ export function validatePendingDrawAndPayment(
       errors.push("Tag-avoidance draw progress must match its bound sequence.");
   }
   const cardDraw = state.pendingCardEffectDrawContinuation;
+  if (cardDraw && state.pendingCardEffectDiscardContinuation)
+    errors.push("card_effect_draw_discard_conflict");
   if (cardDraw) {
     const source = state.cardInstances[cardDraw.sourceCardId];
     if (

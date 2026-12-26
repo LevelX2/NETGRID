@@ -63,6 +63,14 @@ tatsächliche Ziehzahl, Verzicht und unterbrochener Abschluss. Gezogene Identit�
 werden nicht veröffentlicht; Schadens- und unterbrechende Ziehereignisse behalten
 ihre eigenen Ergebnisdaten.
 
+Automatische Korp-Erträge bei Run-Ende oder Wartungseintritt können die
+bereits eröffnete Wahl bis zum letzten Credit-Ersatz aussetzen. Nur der
+zuständige Ertrag gibt die Wahl mit unveränderter Quelle, Seite und Optionen
+zurück. Die neue Zustandsversion bestimmt die neue Wahlkennung. Eine
+ausgesetzte Wahl eröffnet während des Ersatzes keine zweite Gelegenheit.
+[Run-Ende und Wartung](../../../tests/project-lion/paid-returns.test.ts)
+prüfen Rückgabe, veraltete Antworten und Quellenbindung.
+
 ## Gezielte Regressionen
 
 - `packages/engine/src/index-tests/mechanics/maintenance-window-first-damage.test.ts`

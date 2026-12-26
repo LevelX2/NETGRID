@@ -3,6 +3,7 @@ import {
   suspendExecution,
 } from "../../mechanics/execution-stack";
 import type {
+  ChoiceRequest,
   FirstDamageDrawFrame,
   GameState,
   LegalAction,
@@ -100,6 +101,41 @@ export function firstDamageChoiceId(
   return `first_damage_draw_${pending.turnSerial}_${pending.answered + 1}_${version}`;
 }
 
+export function firstDamageChoiceBound(
+  state: GameState,
+  choice: ChoiceRequest,
+  version: number,
+) {
+  const reward = state.pendingFirstDamageRewards;
+  const source = reward?.remaining[0];
+  return (
+    !!reward &&
+    !reward.drawing &&
+    !!source &&
+    choice.source === FIRST_DAMAGE_DRAW_SOURCE &&
+    choice.side === "runner" &&
+    choice.stateVersion === version &&
+    choice.choiceId === firstDamageChoiceId(reward, version) &&
+    choice.sourceCardInstanceId === source.sourceCardId &&
+    choice.sourceCardDefinitionId === source.sourceDefinitionId
+  );
+}
+
+/** A credit replacement may span multiple answers. Only the income
+ * owner can release its suspended choice into the new action version. */
+export function restoreRewardChoice(
+  state: GameState,
+  choice: ChoiceRequest,
+): void {
+  if (choice.source === FIRST_DAMAGE_DRAW_SOURCE) {
+    const reward = state.pendingFirstDamageRewards;
+    if (!reward || !firstDamageChoiceBound(state, choice, choice.stateVersion))
+      throw Error("first_damage_suspended_choice_invalid");
+    choice.choiceId = firstDamageChoiceId(reward, state.stateVersion + 1);
+  }
+  state.pendingChoice = choice;
+}
+
 /** Open immediately so the existing damage/effect/run owners can suspend. */
 export function openFirstDamageReward(state: GameState): void {
   const pending = state.pendingFirstDamageRewards;
@@ -107,6 +143,10 @@ export function openFirstDamageReward(state: GameState): void {
     !pending ||
     currentExecution(state)?.kind === "first_damage_draw" ||
     state.winner ||
+    state.pendingRunEndCreditRewards?.suspendedChoice?.source ===
+      FIRST_DAMAGE_DRAW_SOURCE ||
+    state.pendingMaintenanceEntryCreditRewards?.suspendedChoice?.source ===
+      FIRST_DAMAGE_DRAW_SOURCE ||
     state.pendingChoice ||
     state.runnerDrawSequence ||
     state.eventModificationWindow ||
@@ -211,12 +251,17 @@ export function resumeFirstDamageRewards(
     returnActingSide(state, pending.returnActiveSide);
     const parent = pending.tagReturn;
     if (parent) {
-      if (state.pendingTagDamageReactions || state.pendingAddTagContinuation ||
-          state.runnerDrawSequence || state.pendingRunTagReceiptRemoval)
+      if (
+        state.pendingTagDamageReactions ||
+        state.pendingAddTagContinuation ||
+        state.runnerDrawSequence ||
+        state.pendingRunTagReceiptRemoval
+      )
         throw Error("tag_damage_child_pending");
       if (parent.remaining.length)
         state.pendingTagDamageReactions = { remaining: parent.remaining };
-      if (parent.continuation) state.pendingAddTagContinuation = parent.continuation;
+      if (parent.continuation)
+        state.pendingAddTagContinuation = parent.continuation;
       if (parent.draw) state.runnerDrawSequence = parent.draw;
       if (parent.removal) state.pendingRunTagReceiptRemoval = parent.removal;
     }

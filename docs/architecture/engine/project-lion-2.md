@@ -457,6 +457,26 @@ DE/EN/FR aus beiden Sichten. Shared, Engine und Lion-Testdateien typgeprüft.
 Struktur, Choice-Zugriff und Paketgrenzen grün. Die Nachreview bestätigte
 alle vier Korrekturen.
 
+### LION-14 · Bezahlte Folgen
+
+Ausgangsstand `04e5679436`. [Drei Gegenproben](../../../tests/project-lion/paid-returns.test.ts)
+erfassten zwei Fehler. Nach Lucidrine, erfolglosem Run und Hirnschaden
+öffnete die Engine zwischen den zwei Anika-Erträgen bei Investment Firm
+die bereits ausgesetzte Apotheke erneut (`run_end_reward_choice_conflict`).
+Außerdem akzeptierte der Import gleichzeitig Zieh- und Abwurfrest
+derselben bezahlten Aktion. Jetzt bleiben beide Rückwege gegenseitig
+ausgeschlossen. Die Apothekenwahl wartet auf den letzten Ertrag und
+erhält ihre neue Versionskennung. Beim Wartungsertrag blieb die
+Trace-Reaktion des Runners korrekt erhalten.
+
+Die unabhängige Review verlangte zusätzlich eine Prüfung der ausgesetzten
+Quelle und Rückkehrseite. Die gemeinsame [Bindungsprüfung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+lehnt falsche Definition und Seite beim Laden und vor der Antwort ab.
+Alte Version und alte Wahlkennung getrennt geprüft. Nach Wiederaufnahme
+genau eine Karte, ein Aktionsverbrauch und bei Umleitung von einem der
+vier Credits drei neue Poolcredits. 8 Root- und 44 Engine-Fälle einschließlich
+Korp-Ziehtransaktion, Abwurf, Runner-Ereignis, Aktionsfähigkeit und Replay.
+
 ## Grundlage und Nachweisgrenzen
 
 Beide Instanzen prüften dieselbe Planfassung 1 und den Code

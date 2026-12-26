@@ -1,7 +1,7 @@
 import { scoredTagDamageReactions } from "./tag-receipt";
 import {
   FIRST_DAMAGE_DRAW_SOURCE,
-  firstDamageChoiceId,
+  firstDamageChoiceBound,
 } from "./first-damage-rewards";
 import { markerDamageId } from "./marker-result";
 import { awaitingRunnerPass } from "./prevention-stages";
@@ -184,6 +184,19 @@ export function damageExecutionBindingError(
 ): string | undefined {
   const stack = state.executionStack;
   const rewards = state.pendingFirstDamageRewards;
+  for (const owner of [
+    state.pendingRunEndCreditRewards,
+    state.pendingMaintenanceEntryCreditRewards,
+  ]) {
+    const saved = owner?.suspendedChoice;
+    if (
+      saved?.source === FIRST_DAMAGE_DRAW_SOURCE &&
+      (owner?.returnActiveSide !== "runner" ||
+        saved.stateVersion > state.stateVersion ||
+        !firstDamageChoiceBound(state, saved, saved.stateVersion))
+    )
+      return "first_damage_suspended_choice_invalid";
+  }
   const issue = tagRewardError(state, rewards);
   if (issue) return issue;
   const marker = stack?.[0];
@@ -309,14 +322,7 @@ export function damageExecutionBindingError(
     const choice = state.pendingChoice;
     if (
       choice?.source === FIRST_DAMAGE_DRAW_SOURCE &&
-      (drawing ||
-        choice.side !== "runner" ||
-        choice.stateVersion !== state.stateVersion ||
-        choice.choiceId !== firstDamageChoiceId(rewards, state.stateVersion) ||
-        !rewards.remaining[0] ||
-        choice.sourceCardInstanceId !== rewards.remaining[0].sourceCardId ||
-        choice.sourceCardDefinitionId !==
-          rewards.remaining[0].sourceDefinitionId)
+      !firstDamageChoiceBound(state, choice, state.stateVersion)
     )
       return "first_damage_reward_source_invalid";
     if (

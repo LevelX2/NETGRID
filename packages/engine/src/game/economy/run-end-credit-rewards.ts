@@ -1,3 +1,4 @@
+import { restoreRewardChoice } from "../damage/first-damage-rewards";
 import { returnActingSide } from "../../mechanics/acting-side";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { applyCreditGain } from "./credit-gain";
@@ -63,7 +64,7 @@ export function resolveRunEndCreditRewards(
       },
     ];
   }
-  if (pending.suspendedChoice) state.pendingChoice = pending.suspendedChoice;
+  if (pending.suspendedChoice) restoreRewardChoice(state, pending.suspendedChoice);
   returnActingSide(state, pending.returnActiveSide);
   delete state.pendingRunEndCreditRewards;
 }
