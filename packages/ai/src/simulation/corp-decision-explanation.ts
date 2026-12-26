@@ -24,6 +24,7 @@ import {
   measuredTrial,
 } from "../plans/corp-measured-choice";
 import { explainCorpCredits } from "./corp-credit-follow-up";
+import { explainPriorities } from "./corp-priority-explanation";
 import { explainProtectionDraws } from "./corp-protection-draw";
 import { explainSearchCoverage } from "./corp-search-coverage";
 import {
@@ -757,6 +758,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       version: applied.stateVersion,
       kind: w.kind,
       credits: w.features.corpCredits,
+      priorities: explainPriorities(w, applied),
       protectionDraws: explainProtectionDraws(w),
       investments: explainInvestments(w, applied),
       income: explainIncome(w, applied),

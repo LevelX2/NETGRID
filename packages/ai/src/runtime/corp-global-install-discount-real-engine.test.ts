@@ -9,6 +9,10 @@ import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import catalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { chooseCorpAction } from "../index";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { beginCorpObservation, observedCorpProbe } from "../plans/corp-decision-observation";
+import { priorityCause } from "../simulation/corp-priority-explanation";
+import { requireCorpDomain } from "../simulation/corp-ice-competition";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "./visible-source-definitions";
@@ -235,3 +239,29 @@ it.each(["missing_quote", "stale_quote", "different_fort"] as const)(
     expect(input.legalActions).toContain(install);
   },
 );
+
+it("follows a free rez to the selected terminal HQ installation", () => {
+  const { state, inputFor, install, rez } = fixture();
+  state.agendaPointsToWin = 1;
+  const input = inputFor(state);
+  focus(input, install.source, rez.source);
+  const strategy = observedCorpProbe(beginCorpObservation(input));
+  const choice = chooseAiAction(input, { corpAgendaProbe: { strategy } });
+  const d = requireCorpDomain(strategy);
+  const h = d.search.heads.find((s) => s.candidate === d.search.selected)!;
+  expect(choice.actionId).toBe(rez.actionId);
+  expect(h.priority).toBe("P2");
+  const read = () => priorityCause(d, h, state.stateVersion);
+  expect(read()).toMatchObject({
+    category: "loss",
+    fort: "hq",
+    install: install.actionId,
+  });
+  const s = d.resources.services.find((s) => s.actions.includes(rez.actionId))!;
+  expect(s.urgency!.priority).toBe("P3");
+  s.urgency!.preparation!.ice = "other";
+  expect(read()).toMatchObject({ category: "unproven" });
+  expect(
+    execute(state, choice.actionId!).cardInstances[rez.source]!.rezzed,
+  ).toBe(true);
+});

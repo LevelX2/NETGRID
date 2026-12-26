@@ -2104,6 +2104,115 @@ function showCosts(step: Audit["windows"][number], lines: string[]) {
   );
 }
 
+type Priority = W["priorities"][number];
+const categories = {
+  win: "Sieg",
+  loss: "Drohende Niederlage",
+  deadline: "Auslaufende Frist",
+  urgency: "Sonstige Dringlichkeit",
+  unproven: "Beleg fehlt",
+} satisfies Record<Priority["cause"]["category"], string>;
+
+const triggers = {
+  win: "Mit der Wertung in diesem Zug reichen die Punkte zum Sieg",
+  prevent_steal: "Diebstahl würde dem Runner den Sieg bringen",
+  terminal_protection:
+    "Schutz gegen den entscheidenden Diebstahl installieren oder finanzieren",
+  last_draw_survival: "Letztes Ziehfenster für den Weg zum Sieg",
+  closeout: "Wertung in diesem Zug möglich",
+  safer_access: "Geringeres Zugriffsrisiko nach dem Einbau",
+  matchpoint: "Genug Punkte für einen späteren Sieg erreichbar",
+  last_draw_window: "Noch eine Pflichtziehung möglich",
+  current_turn_only: "Keine weitere Pflichtziehung möglich",
+  forced_discard: "Erzwungenen Agendaabwurf vermeiden",
+  exposed_agenda: "Eingebaute Agenda unzureichend geschützt",
+  agenda_flood: "Hoher Agendabestand bei knappem F&E-Stapel",
+  hq_exposure: "Agendarisiko nach Angriffen auf HQ",
+  hq_capacity: "Agenden füllen die Hand",
+  virus_draw: "Viren würden die nächste Pflichtziehung unmöglich machen",
+  virus_pressure: "Kritische Belastung durch Viren",
+  restore_draw: "Fehlende Karten für die Pflichtziehung zurücklegen",
+  draw_buffer: "Ziehvorrat über die nächste Pflichtziehung hinaus aufbauen",
+  empty_rd: "Leeres F&E vor der nächsten Pflichtziehung auffüllen",
+  trigger_ambush: "Falle auslösen oder ihre Aktivierung unterstützen",
+  flatline: "Sieg durch Schaden nach der aktuellen Projektion möglich",
+  second_central: "Der Schutz der zweiten Zentrale kann nicht länger warten",
+  block_steal: "Entscheidenden Diebstahl verhindern",
+  terminal_central: "Entscheidender Zugriff auf eine Zentrale droht",
+  archive_horizon: "Ziehvorrat über das Archiv sichern",
+  install_support: "Schutz sofort vorbereiten",
+  scoreline_tax: "Zugriff auf die Zentrale verteuern",
+  material: "Erhöhtes Risiko an der Zentrale",
+  acute: "Akutes Risiko an der Zentrale",
+  urgent_defense: "Dringende Verteidigungsaktion",
+  end_turn_payment: "Pflichtzahlung am Zugende",
+  resolve_reserve_withdrawal: "Entnahme festlegen",
+  resolve_automatic_run_income: "Run-Einkommen abwickeln",
+  resolve_normal_advance_reward: "Ertrag der Entwicklung abwickeln",
+  resolve_start_rez_choice: "Aktivierung zum Zugbeginn festlegen",
+  immediate_on_rez: "Sofortiger Ertrag durch Aktivierung",
+  missing_evidence: "Kein eindeutiger Fachgrund für dieses Angebot",
+} satisfies Record<Priority["cause"]["reason"], string>;
+
+function prioritySummary(windows: W[]) {
+  const offers = windows.flatMap((w) => w.priorities);
+  if (!offers.length) return [];
+  return [
+    "**Vorrang P1 bis P3**",
+    "",
+    "Angebote nach Hauptgrund, ohne Dubletten. In Klammern steht die Zahl der direkt ausgeführten Angebote.",
+    "",
+    ...Object.entries(categories).map(([category, name]) => {
+      const rows = offers.filter((o) => o.cause.category === category);
+      return (
+        "- " +
+        name +
+        " · " +
+        rows.length +
+        " (" +
+        rows.filter((o) => o.executed).length +
+        ")"
+      );
+    }),
+    "",
+  ];
+}
+
+function showPriorities(w: W, lines: string[]) {
+  if (!w.priorities.length) return;
+  lines.push("**Grund des Vorrangs**", "");
+  for (const p of w.priorities) {
+    const c = p.cause;
+    lines.push(
+      "- " +
+        [
+          p.priority,
+          categories[c.category],
+          triggers[c.reason],
+          "due" in c && c.due + " fällig, " + c.free + " frei",
+          "credits" in c &&
+            c.credits + " Credits und " + c.clicks + " Klick(s) nötig",
+          "install" in c && c.install && "Einbau " + action(w, c.install),
+          "currentDeckCount" in c &&
+            c.currentDeckCount +
+              " in F&E, " +
+              c.requiredDrawCount +
+              " zu ziehen",
+          "fort" in c && c.fort && label(c.fort),
+          "agenda" in c && c.agenda && "Agenda #" + c.agenda,
+          label(p.beneficiary ?? "unbekannt") +
+            (p.executor !== p.beneficiary ? " über " + label(p.executor) : ""),
+          action(w, p.action),
+          p.need && "Bedarf " + p.need,
+          p.executed ? "direkt ausgeführt" : "angeboten",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+    );
+  }
+  lines.push("");
+}
+
 function details(
   w: W,
   hand?: HandReview,
@@ -2129,6 +2238,7 @@ function details(
     "",
   ];
   showPlanner(w, lines);
+  showPriorities(w, lines);
   if (d) explainChoice(w, d, lines, linear);
   showProtectionDraws(w, lines);
   if (hand?.index === w.index) showHand(w, hand, lines);
@@ -2576,6 +2686,7 @@ export function renderCorpDecisions(d: {
           "",
         ]
       : []),
+    ...prioritySummary(d.windows),
     ...(exposures.length
       ? [
           "**Agenda in HQ lassen oder einbauen**",

@@ -191,7 +191,20 @@ export type CorpAgendaWindowPair = {
     purpose: WindowPurpose;
   };
 };
+export type CorpScorePressure = {
+  project: string;
+  version: number;
+  reason:
+    | "last_draw_window"
+    | "current_turn_only"
+    | "agenda_flood"
+    | "hq_exposure"
+    | "hq_capacity"
+    | "forced_discard"
+    | "exposed_agenda";
+};
 export type CorpAgendaWindowObserver = {
+  pressure?: Map<string, CorpScorePressure>;
   notes: AgendaRiskNotes;
   checks: CorpAgendaWindowCheck[];
   pairs: CorpAgendaWindowPair[];

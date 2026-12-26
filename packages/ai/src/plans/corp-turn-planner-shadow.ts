@@ -1148,7 +1148,8 @@ export function prepareCorpTurnPlanner(params: {
           params.agendaProbe.strategy.search = observeStrategySearch(
             headRecords,
             search,
-            input.playerView.stateVersion,
+            input,
+            domain,
             offers,
             scoreSites,
             centralOptions,

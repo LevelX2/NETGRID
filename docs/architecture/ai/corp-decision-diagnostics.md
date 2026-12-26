@@ -19,6 +19,7 @@ und ersten Befehl zusammen lesen.
 | Was haben die Fachmodule verworfen oder aufgeschoben? | `proposals` verbindet die fachlichen Angebote mit Bedarf, Agenda, Fort, Kosten, Bedingung, Risiko und Ausschlussgrund. `observation.ownerDecisions` ergänzt z. B. Ortswahl für Fallen, Kampagnen, Ziehen, Virusdruck und den Vergleich eines Einbaus mit Warten in HQ. `observation.admission.excluded` enthält die Ablehnungen der zuständigen Module. |
 | Was hat die Suche erreicht? | `decision.origins` zählt für die zehn Rollen Pläne, verfügbare Pläne, Wege, erste Schritte, die Bündelung und die Abgabe als Ausführer oder Begünstigter. `observation.admission.plans` ordnet Blockaden, Elternbedarf und Aktions-IDs zu. Zusätzliche Verteidigungsvarianten erscheinen getrennt in `candidates` oder `observation.missedDefense`. |
 | Was wurde zusammengelegt? | `candidates` zeigt den Auftrag samt Zweck, Ausführer und Ergebnis. `into` verweist auf den beibehaltenen Kandidaten. Ein gleicher erster Befehl kann zwei unterschiedliche Absichten bündeln. `equivalent_facts` bedeutet Gleichheit der verwendeten Vergleichsmerkmale. |
+| Warum hat der Weg P1, P2 oder P3? | `priorities` bindet den [Fachgrund](../../../packages/ai/src/simulation/corp-priority-explanation.ts) an Kandidat, Auftrag, Bedarf und Aktion. `executed` bestätigt die direkte Ausführung dieses Angebots. |
 | Wer gab die erste Präferenz vor? | Die reguläre Restzugsuche liefert `decision.reference`. `observation.lines` enthält für den ersten berücksichtigten Weg je Kandidat Priorität, Pflichten, Präferenz, Beiträge und Suchwert. Dieser Suchwert und die spätere Stellungsbewertung haben unterschiedliche Skalen. |
 | Wurde bewertet? | `decision.block` nennt z. B. einen Vorrang, einen laufenden Auftrag oder ein einziges verbleibendes Angebot. `evaluated` zeigt, ob tatsächlich Werte vorliegen. Beim Planvergleich kann ein Aufruf ohne Werte enden. Dann nennt `competition.reason` die Ursache. Ein reines Engine-Fenster kann ohne Planvergleich bleiben. |
 | Wo endet die Vorschau? | `observation.previews` verknüpft Wegnummer, Folge, Quellen und Orte der Anschlüsse mit ihrem Prüfgrund. Bei `value: null` trennt `visit` unbekannte Ergebnisse von unbesuchten Wegen. [Suchbudget je Einstieg](#wie-die-24-schritte-verteilt-sind) in `decision.coverage`. `preferred` gilt zum Zeitpunkt des Besuchs. Die übernommene Folge steht in `decision.options[].projected`. |
@@ -220,6 +221,30 @@ Entwicklungen. Null lässt einen Einbau und Operationen zu. Bei einer
 vorgeschalteten Finanzierung gibt `fundingGap` den Fehlbetrag vor
 dieser Finanzierung an. Daher kann das Modul einen Weg schon für
 machbar halten, der zunächst eine Geldaktion voraussetzt.
+
+### Welcher Grund den Vorrang erklärt
+
+Die Übersicht zählt eingereichte und zusätzlich angebotene Wege der
+Klassen P1 bis P3. Dubletten und Wege eines anderen Ausführers entfallen.
+Zwei Finanzierungen mit demselben Geldbefehl und unterschiedlichen
+Bedarfen sind zwei Angebote. Bei direkter Ausführung zählt nur der
+bestätigte Kandidat. Zur Zahl betroffener Entscheidungen die Einträge
+nach Partie und Aktionsindex zusammenfassen.
+
+Jeder Weg hat einen Hauptgrund. Ein möglicher Sieg (`win`) und die Abwehr
+einer drohenden Niederlage (`loss`) haben Vorrang bei der Einordnung.
+Beispielsweise belegt eine fällige Zahlung mit zu wenig freiem Guthaben
+auch bei P1 eine Verlustgefahr. Ein möglicher Sieg durch Schaden bleibt
+an die aktuelle Route und deren Annahmen gebunden.
+
+Eine belegte Frist (`deadline`) kann auch bei sofort möglicher Wertung
+vorliegen. Beispiele sind das letzte Ziehfenster und die nachgewiesene
+Unterbrechung einer laufenden Geldaktion für die zweite Zentrale.
+Handdruck, Angriffe auf HQ oder die Möglichkeit einer Wertung in diesem
+Zug allein zählen als sonstige Dringlichkeit (`urgency`). Fehlt ein
+eindeutiger Beleg, bleibt der Grund offen (`unproven`). Die P-Klasse
+ersetzt ihn nicht. Widersprüche bei Version oder Auftragsbindung stoppen
+die betroffene private Auswertung.
 
 ### Warum eine Agendasuche beginnt oder ausbleibt
 

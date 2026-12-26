@@ -226,6 +226,8 @@ function checkIceDraw(markdown: string) {
 test("the private report distinguishes an unfunded defense, a rejected preparation and an actual installation", () => {
   const { markdown } = sample("reference", ivoryBastion(172));
   checkIceDraw(markdown);
+  assert.match(markdown, /P3 · Sonstige Dringlichkeit · Agendarisiko nach Angriffen auf HQ/);
+  assert.match(markdown, /P2 · Drohende Niederlage · Entscheidender Zugriff auf eine Zentrale droht .*Verteidigung über Wirtschaft/);
   assert.match(
     iceSection(markdown, 3),
     /Braindance Campaign #\w+ · Neues Fort .*Rez 6 · Fehlbetrag 1.*2 zu Zugbeginn, frühestens beim nächsten eigenen Zugbeginn mit aktiver Quelle · Vorrat 12.*Aufbau nicht bestätigt/,
@@ -515,6 +517,10 @@ test("the report distinguishes the route that survived from an earlier refusal a
   const { markdown } = sample("maestro", fastAdvance(62));
   const section = (index: number) =>
     markdown.split("### Aktion " + index + "\n")[1]!.split("### Aktion")[0]!;
+  assert.match(markdown, /Drohende Niederlage · 1 \(1\)/);
+  assert.match(markdown, /Auslaufende Frist · 0 \(0\)/);
+  assert.match(markdown, /Sonstige Dringlichkeit · 4 \(4\)/);
+  assert.match(section(28), /P3 · Sonstige Dringlichkeit · Wertung in diesem Zug möglich/);
   assert.match(section(3), /\*\*Ausgeführt\*\* · Einbau Snowbank HQ/);
   assert.match(
     section(3),

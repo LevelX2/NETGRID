@@ -382,6 +382,7 @@ export function corpContext(
     strategy.final = observeScoreClaims(
       domain.scoreProjects,
       input.playerView.stateVersion,
+      resources?.pressure,
     );
     strategy.defense = observeIceClaims(input, domain.defenseNeeds);
   }
@@ -568,7 +569,14 @@ function buildCorpDomain(
     previous,
     scorelineFeasibility,
     centralDefenseAllocation,
-    ...(strategy?.agendaWindows ? { agendaWindows: strategy.agendaWindows } : {}),
+    ...(strategy?.agendaWindows
+      ? {
+          agendaWindows: {
+            ...strategy.agendaWindows,
+            ...(resources ? { pressure: resources.pressure } : {}),
+          },
+        }
+      : {}),
     ...(variant && "contestedAction" in variant ? variant : {}),
   });
   if (strategy)

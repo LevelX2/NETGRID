@@ -640,20 +640,39 @@ export function scoreProjectForCandidate(
         protectionNeed,
         certifiedNearTermScoreHorizon,
       );
-    const deadlinePressure =
+    // Preserve the first satisfied condition, including the original short circuit.
+    const pressure =
       scorelineFeasibility?.deadline === "last_draw_window" ||
-      scorelineFeasibility?.deadline === "current_turn_only" ||
-      corpDeckoutAgendaFloodRequiresScoreDevelopment(input) ||
-      corpCentralDefenseHqAgendaExposureIsDeadline(centralDefenseAllocation) ||
-      (corpHqAgendaCapacityPressure(input) &&
-        (hqCapacityScoreAttempt ||
-          corpScoreProtectionNeedIsSatisfied(
-            input,
-            protectionNeed,
-            projectId,
-            serverId,
-          ))) ||
-      forcedAgendaDiscardRelief;
+      scorelineFeasibility?.deadline === "current_turn_only"
+        ? scorelineFeasibility.deadline
+        : corpDeckoutAgendaFloodRequiresScoreDevelopment(input)
+          ? "agenda_flood"
+          : corpCentralDefenseHqAgendaExposureIsDeadline(
+                centralDefenseAllocation,
+              )
+            ? "hq_exposure"
+            : corpHqAgendaCapacityPressure(input) &&
+                (hqCapacityScoreAttempt ||
+                  corpScoreProtectionNeedIsSatisfied(
+                    input,
+                    protectionNeed,
+                    projectId,
+                    serverId,
+                  ))
+              ? "hq_capacity"
+              : forcedAgendaDiscardRelief
+                ? "forced_discard"
+                : undefined;
+    const deadlinePressure = pressure !== undefined;
+    if (pressure)
+      observation?.pressure?.set(candidate.actionId, {
+        project: projectId,
+        version: input.playerView.stateVersion,
+        // Discard relief was already checked. Retain the actual deadline
+        // even when an earlier HQ risk was sufficient for the same priority.
+        reason: forcedAgendaDiscardRelief && pressure!=="current_turn_only" &&
+          pressure!=="last_draw_window" ? "forced_discard" : pressure,
+      });
     const residentBoundedStagedScoreWindow =
       serverId !== undefined &&
       serverId !== "new_remote" &&
@@ -1158,10 +1177,14 @@ export function scoreProjectForCandidate(
         input.playerView.agendaPointsToWin;
     const deckoutAgendaFloodScoreWindow =
       corpDeckoutAgendaFloodRequiresScoreDevelopment(input);
-    const scorelineDeadlinePressure =
+    const scorelinePressure =
       scorelineFeasibility?.deadline === "last_draw_window" ||
-      scorelineFeasibility?.deadline === "current_turn_only" ||
-      deckoutAgendaFloodScoreWindow;
+      scorelineFeasibility?.deadline === "current_turn_only"
+        ? scorelineFeasibility.deadline
+        : deckoutAgendaFloodScoreWindow
+          ? "agenda_flood"
+          : undefined;
+    const scorelineDeadlinePressure = scorelinePressure !== undefined;
     const scoreActionSemanticsKnown =
       candidate.semanticActionType !== "score.advance_card" ||
       hasExactNonNegativeCostProfile(candidate);
@@ -1209,6 +1232,12 @@ export function scoreProjectForCandidate(
       !certifiedMatureRemoteScoreHorizon;
     const deadlinePressure =
       scorelineDeadlinePressure || exposedInstalledAgenda;
+    if (deadlinePressure)
+      observation?.pressure?.set(candidate.actionId, {
+        project: projectId,
+        version: input.playerView.stateVersion,
+        reason: scorelinePressure ?? "exposed_agenda",
+      });
     const fundingGap =
       lastViableDeckoutMatchpointWindow ||
       deckoutAgendaFloodScoreWindow ||

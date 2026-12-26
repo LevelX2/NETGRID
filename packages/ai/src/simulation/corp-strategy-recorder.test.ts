@@ -15,6 +15,7 @@ import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
 import { explainCorpCredits } from "./corp-credit-follow-up";
 import { imperialGuardStudy } from "./corp-imperial-guard.test-support";
+import { priorityCause } from "./corp-priority-explanation";
 import { openingLine } from "./corp-plan-binding.test-support";
 import { simulateCorpProbe } from "./corp-probe-opening.test-support";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
@@ -556,6 +557,15 @@ describe("private strategic Corp observation", () => {
         applied: { priority: "P3", module: "corp.defend_servers" },
         resolution: { continuation: false, replan: "urgent_interrupt" },
       });
+      const interruption = full.atFour.domain!.binding.interruption;
+      expect(interruption).toMatchObject({
+        candidate: full.atFour.applied!.candidate, fort: "hq", credits: 8,
+      });
+      const cause = () => priorityCause(full.atFour.domain!, full.atFour.applied!, full.atFour.view.stateVersion);
+      expect(cause()).toMatchObject({ category: "deadline", reason: "second_central" });
+      interruption!.service="other";
+      expect(cause).toThrow("interruption_binding");
+      expect(short.atFour.domain!.binding.interruption).toBeUndefined();
       expect(full.atFour.continuation?.evidenceCodes).toEqual(
         expect.arrayContaining([
           "funded_second_central_deadline",
@@ -586,6 +596,7 @@ describe("private strategic Corp observation", () => {
         1,
       );
       const waiting = play(8, 2);
+      expect(waiting.atFour.domain!.binding.interruption).toBeUndefined();
       expect(waiting.atFour.action).toBe("play_operation");
       expect(waiting.atFour.resolution).toMatchObject({ continuation: true });
       expect(

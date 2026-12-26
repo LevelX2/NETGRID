@@ -16,6 +16,8 @@ import type {
 import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import type { CorpFundedIceInstallRouteProjection } from "../runtime/corp-funded-score-protection";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
+import type { CorpScorePressure } from "../corp/score/score-agenda-window-comparison";
+import { corpGenericDefensePriorityClass } from "./corp-defense-funding-contract";
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 
 // The observer copies results of the real scans. It never requests another
@@ -124,6 +126,31 @@ function serviceClaims(signals: readonly CorpDefenseSignal[]) {
     fort: s.serverId,
     kind: s.kind,
     phase: s.phase,
+    ...(s.kind === "generic"
+      ? {
+          urgency: {
+            priority: corpGenericDefensePriorityClass([s]),
+            pressure: s.centralPressure ?? null,
+            terminal: !!s.blocksCurrentTerminalSteal,
+            urgent: s.urgent,
+            horizon: s.handArchiveDrawHorizon
+              ? { ...s.handArchiveDrawHorizon }
+              : null,
+            ...(s.iceInstallCostSupportActionId
+              ? {
+                  preparation: {
+                    install: s.iceInstallCostSupportActionId,
+                    ice: s.followupIceInstanceId,
+                  },
+                }
+              : {}),
+            support: !!s.immediateInstallSupport && s.parentKind !== "remote",
+            tax:
+              s.installRoute?.progressKind ===
+              "scoreline_central_tax_allocation",
+          },
+        }
+      : {}),
     project: s.parentProjectId ?? null,
     need: s.parentNeedId ?? null,
     actions: s.kind === "generic" ? [...(s.actionIds ?? [])] : [s.actionId],
@@ -214,6 +241,7 @@ export function observeCorpResources(
     return a;
   }
   return {
+    pressure: new Map<string, CorpScorePressure>(),
     campaigns,
     refusals,
     initialCenter(

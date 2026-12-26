@@ -144,6 +144,9 @@ export function observeIncome(
     )
       throw Error("corp_offers:draw_comparison_binding");
     return {
+      ...(n.kind === "reserve" && n.mandatoryCreditObligation
+        ? { obligation: { ...n.mandatoryCreditObligation } }
+        : {}),
       competingDraw: draw ?? null,
       fort: score?.serverId ?? defense?.serverId ?? remote?.serverId ?? null,
       reserveIce: parent?.incrementalDefenseReserve?.iceInstanceId ?? null,

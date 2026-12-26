@@ -155,6 +155,13 @@ it.each([false, true])(
     checkAgendaWindows(batch);
     const windows = explainCorpDecisions(batch);
     const install = windows.find((w) => w.index === 28)!;
+    expect(install.priorities).toMatchObject([
+      {
+        priority: "P3",
+        executed: true,
+        cause: { category: "urgency", reason: "closeout", fort: "r1" },
+      },
+    ]);
     const rows = install.proposals.filter(
       (p) =>
         p.binding.actionId === install.execution.action &&

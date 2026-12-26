@@ -8,6 +8,7 @@ import {
 import { standardSnapshot } from "./rd-express.test-support";
 import { explainIceInstallation } from "./corp-ice-installation";
 import { explainIncome, explainIncomeChecks } from "./corp-economy-routes";
+import { explainPriorities } from "./corp-priority-explanation";
 import { explainIceRoutes } from "./corp-ice-routes";
 
 function ivory(maestro: boolean) {
@@ -154,6 +155,58 @@ it.each([false, true])(
     const batch = ivory(maestro);
     checkDraw(batch);
     const windows = explainCorpDecisions(batch);
+    expect(windows[0]!.priorities).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          priority: "P3",
+          cause: expect.objectContaining({
+            category: "urgency",
+            reason: "material",
+          }),
+        }),
+      ]),
+    );
+    if (maestro) {
+      const row = structuredClone(batch.windows.find((w) => w.index === 52)!);
+      const applied = batch.study.agendaWindows.find(
+        (a) => a.actionIndex === 52,
+      )!;
+      const read = () => explainPriorities(row, applied);
+      expect(read()).toMatchObject([
+        {
+          beneficiary: "corp.score_agenda",
+          executor: "corp.economy",
+          executed: true,
+          cause: { category: "urgency", reason: "hq_exposure", fort: "r1" },
+        },
+      ]);
+      const h = row.observation!.heads.find(
+        (h) => h.stage === "submitted" && h.priority === "P3",
+      )!;
+      const source = row.domain!.search.heads.find(
+        (s) => s.candidate === h.candidate,
+      )!;
+      const funding = row.domain!.admission.plans.find(
+        (p) => p.plan === h.plan,
+      )!;
+      source.parent = "other";
+      expect(read).toThrow("root_binding");
+      source.parent = h.root;
+      const key = funding.key;
+      funding.key = "other";
+      expect(read).toThrow("root_binding");
+      funding.key = key;
+      h.need = "other";
+      expect(read).toThrow("head_binding");
+      expect(windows.find((w) => w.index === 79)!.priorities).toMatchObject([
+        {
+          beneficiary: "corp.defend_servers",
+          executor: "corp.economy",
+          priority: "P2",
+          cause: { category: "loss", reason: "terminal_central", fort: "hq" },
+        },
+      ]);
+    }
     const opening = structuredClone(batch.windows.find((w) => w.index === 3)!);
     const step = opening.domain!.resources.steps.find(
       (s) => s.type === "play_operation" && s.conversion,
@@ -300,11 +353,9 @@ it.each([false, true])(
       if (corrupt === "stage")
         copy.planOffers!.trace[row.order.proposal]!.stage = "central_scan";
       expect(() => explainIncome(copy, applied)).toThrow(
-        corrupt === "source" || corrupt === "proposal"
+        corrupt === "source" || corrupt === "proposal" || corrupt === "stage"
           ? "income_binding"
-          : corrupt === "stage"
-            ? "economy_order"
-            : "economy_receipt",
+          : "economy_receipt",
       );
     }
     const prep = windows.find((w) => w.index === (maestro ? 78 : 170))!;
