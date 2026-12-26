@@ -5,6 +5,7 @@ import {
 } from "@netgrid/engine";
 import { afterEach, describe, expect, it } from "vitest";
 import { withDecisionDerivedCache } from "../../decision-derived-cache";
+import { visibleHqAgendas } from "../../runtime/visible-agenda-facts";
 import {
   assessCorpAgendaInstallProtection,
   readCorpAgendaInstallFacts,
@@ -19,6 +20,38 @@ import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison
 afterEach(resetResidentPlanPortfolioMemory);
 
 describe("native agenda-install risk facts", () => {
+  it("binds the visible HQ inventory to one input and preserves distinct copies", () => {
+    const input = agendaRiskFixture({
+      name: "risk-facts-visible-agendas",
+      agendasInHq: 2,
+    }).input();
+    const expected = input.playerView.own.gripOrHq.filter(
+      (card) => card.type === "agenda",
+    );
+    expect(new Set(expected.map((card) => card.instanceId)).size).toBe(2);
+    const original = withDecisionDerivedCache(() => {
+      const inventory = visibleHqAgendas(input);
+      expect(inventory).toEqual(expected);
+      expect(visibleHqAgendas(input)).toBe(inventory);
+
+      const other = structuredClone(input);
+      other.playerView.own.gripOrHq = [
+        { ...expected[0]!, known: false },
+        expected[1]!,
+      ];
+      expect(visibleHqAgendas(other)).toEqual([expected[1]]);
+      const invalid = structuredClone(input);
+      invalid.playerView.own.gripOrHq = [{ ...expected[0]!, type: "ice" }];
+      expect(() => visibleHqAgendas(invalid)).toThrow(
+        /invalid_player_view_card_projection/,
+      );
+      return inventory;
+    });
+    expect(withDecisionDerivedCache(() => visibleHqAgendas(input))).not.toBe(
+      original,
+    );
+  });
+
   it("projects actual HQ removal, remaining agendas, resources and target without mutating state", () => {
     const game = agendaRiskFixture({
       name: "risk-facts-inventory",

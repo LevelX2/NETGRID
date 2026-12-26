@@ -4,7 +4,19 @@ import {
 } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId, type CardPlanningFacts } from "@netgrid/cards/planning";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
-import { visibleKnownCardType } from "./visible-action-facts";
+import { visibleCardIsAgenda, visibleKnownCardType } from "./visible-action-facts";
+import { decisionDerivedValue } from "../decision-derived-cache";
+
+// Keep identity, hand order and the native type check. A projected hand has
+// its own decision input, even if its version happens to match another view.
+export function visibleHqAgendas(input: AiDecisionInput): readonly VisibleCard[] {
+  return decisionDerivedValue(input, visibleHqAgendas, () =>
+    input.playerView.own.gripOrHq.filter((card) =>
+      visibleCardIsAgenda(input, card),
+    ),
+  );
+}
+
 export function requireVisibleAgendaPoints(
   input: AiDecisionInput,
   card: VisibleCard,

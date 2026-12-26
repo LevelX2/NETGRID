@@ -3,7 +3,10 @@ import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpFundedRemoteAccessRiskNeed } from "../../runtime/corp-funded-score-protection";
 import { visibleCardIsAgenda } from "../../runtime/visible-action-facts";
-import { requireVisibleAgendaPoints } from "../../runtime/visible-agenda-facts";
+import {
+  requireVisibleAgendaPoints,
+  visibleHqAgendas,
+} from "../../runtime/visible-agenda-facts";
 import { corpRemoteHasEngineQuotedReusableScoreFriction } from "./corp-score-defense-continuity";
 import { corpFloodInstallCreatesCombinedTerminalExposure } from "./score-flood-exposure";
 
@@ -14,9 +17,7 @@ export function corpHqAgendaCapacityPressure(input: AiDecisionInput): boolean {
   return (
     Number.isSafeInteger(capacity) &&
     capacity > 0 &&
-    input.playerView.own.gripOrHq.filter((card) =>
-      visibleCardIsAgenda(input, card),
-    ).length >= Math.max(2, capacity)
+    visibleHqAgendas(input).length >= Math.max(2, capacity)
   );
 }
 
@@ -36,8 +37,7 @@ function concealedRigCapacityAttempt(
   if (
     !view.opponent.rig?.some((card) => !card.known) ||
     own.gripOrHq.length <= own.maxHandSize ||
-    own.gripOrHq.filter((card) => visibleCardIsAgenda(input, card)).length <
-      Math.max(2, own.maxHandSize - 1) ||
+    visibleHqAgendas(input).length < Math.max(2, own.maxHandSize - 1) ||
     !isRemoteServerId(serverId) ||
     !servers.some(
       (s) => s.id === serverId && s.root.length === 0 && s.ice.length > 0,

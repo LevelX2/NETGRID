@@ -79,6 +79,7 @@ import {
   requireVisibleAgendaAdvancementRequirement,
   requireVisibleAgendaPoints,
   requireVisibleCardDefinition,
+  visibleHqAgendas,
 } from "../../runtime/visible-agenda-facts";
 import { corpCandidateIsAmbushInstall } from "../ambush/corp-ambush-plan-signals";
 import {
@@ -701,9 +702,7 @@ export function scoreProjectForCandidate(
       scorelineFeasibility?.deadline === "last_draw_window" &&
       certifiedNearTermScoreHorizon &&
       corpAgendaRecyclesHqAgendasIntoRd(agendaDefinitionId) &&
-      input.playerView.own.gripOrHq.filter((card) =>
-        visibleCardIsAgenda(input, card),
-      ).length >= 2;
+      visibleHqAgendas(input).length >= 2;
     const deckoutAgendaFloodScoreWindow =
       !sameTurnCloseout &&
       !preparedScoreContinuationAvailable &&
@@ -1367,9 +1366,7 @@ function corpDeckoutAgendaFloodRequiresScoreDevelopment(
   ) {
     return false;
   }
-  const agendas = input.playerView.own.gripOrHq.filter((card) =>
-    visibleCardIsAgenda(input, card),
-  );
+  const agendas = visibleHqAgendas(input);
   const visibleAgendaPoints = agendas.reduce(
     (sum, agenda) => sum + requireVisibleAgendaPoints(input, agenda),
     0,
@@ -1659,15 +1656,12 @@ function scoreConversionProjectsForCandidate(
     ) {
       continue;
     }
-    const visibleHqAgendas = input.playerView.own.gripOrHq.filter((card) =>
-      visibleCardIsAgenda(input, card),
-    );
     const preventsTerminalSteal = sameTurnScoreConversionPreventsTerminalSteal({
       targetServerId: path.targetServerId,
       opponentAgendaPoints: input.playerView.opponent.agendaPoints,
       agendaPoints: path.agendaPoints,
       agendaPointsToWin: input.playerView.agendaPointsToWin,
-      visibleHqAgendaIds: visibleHqAgendas.map((card) => card.instanceId),
+      visibleHqAgendaIds: visibleHqAgendas(input).map((card) => card.instanceId),
       agendaCardId: path.agendaCardId,
       installedAgendaId: input.playerView.servers
         .find((server) => server.id === path.targetServerId)

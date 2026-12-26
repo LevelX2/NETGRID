@@ -31,6 +31,7 @@ import {
 } from "../defense/corp-score-protection-routes";
 import { type CorpScorelineFeasibility } from "../../runtime/corp-scoreline-feasibility";
 import { visibleCardIsAgenda } from "../../runtime/visible-action-facts";
+import { visibleHqAgendas } from "../../runtime/visible-agenda-facts";
 import { corpExactCurrentBasicLiquidCreditCandidate } from "../economy/economy-domain-signals";
 import { corpCounterBankScoreProjects } from "./corp-counter-bank-score-plan";
 import { withCorpCounterBankReplacementPreparation } from "./score-counter-bank-replacement";
@@ -246,9 +247,7 @@ export function reconcileCorpScoreProjects({
   const currentInstalledScore = nextTurnScoreContinuationProjects.find(
     (project) => project.sameTurnCloseout,
   );
-  const hqAgendas = input.playerView.own.gripOrHq.filter((card) =>
-    visibleCardIsAgenda(input, card),
-  );
+  const hqAgendas = visibleHqAgendas(input);
   const ownAgendas = hqAgendas.length;
   // Finish an already certified recycling route before spending its progress
   // clicks on another nonwinning emergency agenda. A terminal sibling keeps
