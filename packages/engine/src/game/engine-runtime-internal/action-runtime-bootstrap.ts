@@ -25,6 +25,7 @@ import { resolveQueuedRunnerLicenseTrash } from "../install/runner-license-trash
 import { resumeExactFreeProgramReinstall } from "../turn/runner-program-swap-actions";
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
+import { resumeDamageExecution } from "../choices/pending-choice-damage";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
 import { resumeCorpHardwareTrashDamage } from "../play/corp-hardware-trash-damage";
 import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
@@ -721,6 +722,8 @@ export function configureActionRuntimeBootstrap({
             runtimePorts.installCardHost(state),
             legalAction,
           );
+        if (state.executionStack)
+          resumeDamageExecution(runtimePorts.pendingChoiceResolutionHost(state), legalAction);
         resumeAccessAfterRunnerDraw(state, () =>
           enterAccessFromSuccessfulRun(
             runtimePorts.runAccessTransitionHost(state),

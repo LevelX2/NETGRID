@@ -190,7 +190,7 @@ function run(
         : undefined;
     if (trial) modify?.(trial);
     const decision = chooseAiAction(input, {
-      ...simulationEngineRuntimeOptions(state),
+      ...simulationEngineRuntimeOptions(state, "corp"),
       ...(trial ? { corpProtectionOrder: trial } : {}),
       ...(side === "corp" && state.timingPoint === "corp_action.main"
         ? { corpAgendaProbe: probe }

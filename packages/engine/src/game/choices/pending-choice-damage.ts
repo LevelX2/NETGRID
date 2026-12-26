@@ -1,3 +1,7 @@
+import { appendResourceControlDrawReceipts } from "../corp/resource-control-draw";
+import { advanceExecution } from "./advance-execution";
+import { MissingChoiceResolverError } from "./choice-validation";
+import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 import { resumeTagDamageReactions } from "../damage/damage-core";
@@ -14,7 +18,6 @@ export function resolveReplacementChoiceAndResume(
   const state = host.state;
   host.replacement.resolveReplacementChoice(state, legalAction, playerAction);
   if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
-  resumeAccessDamageIfReady(host, state, legalAction);
   resumeRunStartDamageIfReady(host, state, legalAction);
 }
 
@@ -66,8 +69,6 @@ export function resolveEventModificationAndResume(
   )
     host.run.resumeRunEndTrashUsedBreakers(state, legalAction);
   resumeRunStartDamageIfReady(host, state, legalAction);
-  resumeDamageFollowupIfReady(host, state, legalAction);
-  resumeAccessDamageIfReady(host, state, legalAction);
 }
 
 export function resolveDamageReplacementAndResume(
@@ -83,8 +84,6 @@ export function resolveDamageReplacementAndResume(
   );
   if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
   resumeRunStartDamageIfReady(host, state, legalAction);
-  resumeDamageFollowupIfReady(host, state, legalAction);
-  resumeAccessDamageIfReady(host, state, legalAction);
 }
 
 function resumeTagDamageBeforeContinuations(
@@ -94,88 +93,33 @@ function resumeTagDamageBeforeContinuations(
   const state = host.state;
   const suspended = resumeTagDamageReactions(state, legalAction);
   if (suspended) return true;
-  resumeOnPlayDamageIfReady(host, state, legalAction);
-  // The access owner records the completed damage and clears its continuation
-  // even when that damage already ended the run. It never executes later steps
-  // after a winner, so terminal finalization must still reach that owner.
-  if (state.winner) resumeAccessDamageIfReady(host, state, legalAction);
-  return suspended || Boolean(state.winner);
+  advanceExecution(host, legalAction);
+  return Boolean(state.winner);
 }
 
-function resumeOnPlayDamageIfReady(
-  host: PendingChoiceResolutionHost,
-  state: GameState,
-  legalAction: LegalAction,
-): void {
-  const continuation = state.pendingOnPlayDamageContinuation;
-  if (!continuation) return;
-  const completedDamageBeforeReward =
-    !!state.pendingFirstDamageRewards &&
-    !continuation.damageResolved &&
-    legalAction.payload?.damageResolved === true;
-  if (
-    (state.pendingChoice && !completedDamageBeforeReward) ||
-    state.eventModificationWindow ||
-    state.replacementWindow
-  )
-    return;
-  host.cardImplementation.resumeOnPlayAfterDamage(state, legalAction);
-}
-
-export function resumeDamageContinuations(
+/** A reaction may end in the choice itself or in an automatic substep. */
+export function resumeDamageExecution(
   host: PendingChoiceResolutionHost,
   legalAction: LegalAction,
 ): void {
-  resumeOnPlayDamageIfReady(host, host.state, legalAction);
-  resumeRunStartDamageIfReady(host, host.state, legalAction);
-  resumeDamageFollowupIfReady(host, host.state, legalAction);
-  resumeAccessDamageIfReady(host, host.state, legalAction);
-}
-
-function resumeDamageFollowupIfReady(
-  host: PendingChoiceResolutionHost,
-  state: GameState,
-  legalAction: LegalAction,
-): void {
-  const followup = state.pendingDamageFollowup;
-  if (!followup || state.pendingChoice || state.eventModificationWindow) return;
-  delete state.pendingDamageFollowup;
-  if (state.winner) return;
-  const source = state.cardInstances[followup.sourceCardInstanceId];
-  const stillInstalled = state.corp.servers.some((server) =>
-    server.root.includes(followup.sourceCardInstanceId),
-  );
-  if (!source || !stillInstalled) return;
-  host.lifecycle.trashCorpInstalledCardToArchives(
-    state,
-    followup.sourceCardInstanceId,
-    legalAction,
-  );
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    sourceDefinitionId: followup.sourceDefinitionId,
-    selfTrashed: true,
-  };
-}
-
-function resumeAccessDamageIfReady(
-  host: PendingChoiceResolutionHost,
-  state: GameState,
-  legalAction: LegalAction,
-): void {
-  const continuation = state.pendingAccessEffectDamageContinuation;
-  if (!continuation) return;
-  const completedDamageBeforeReward =
-    !!state.pendingFirstDamageRewards &&
-    !continuation.damageResolved &&
-    legalAction.payload?.damageResolved === true;
-  if (
-    (state.pendingChoice && !completedDamageBeforeReward) ||
-    state.eventModificationWindow ||
-    state.replacementWindow
-  )
-    return;
-  host.access.resumeAccessEffectAfterDamagePrevention(state, legalAction);
+  const state = host.state;
+  const rewards = state.pendingFirstDamageRewards;
+  if (rewards) {
+    // The draw's roll precedes any effects of its returning caller.
+    appendResourceControlDrawReceipts(state, legalAction);
+    resumeFirstDamageRewards(state, legalAction);
+  }
+  advanceExecution(host, legalAction);
+  if (!rewards || state.pendingFirstDamageRewards || state.winner) return;
+  resumeRunStartDamageIfReady(host, state, legalAction);
+  if (state.winner || state.pendingChoice) return;
+  if (rewards.resumeTurn === "runner_start")
+    host.turn.resumeRunnerStartOfTurnOrdering(state, legalAction);
+  if (rewards.resumeTurn === "runner_end") {
+    if (!host.turn.resumeRunnerEndTurnAfterDamage)
+      throw new MissingChoiceResolverError("runner.end.damage_continuation");
+    host.turn.resumeRunnerEndTurnAfterDamage(state, legalAction);
+  }
 }
 
 function resumeRunStartDamageIfReady(

@@ -66,14 +66,14 @@ function play(
             },
             (preview) =>
               chooseAiAction(input, {
-                ...simulationEngineRuntimeOptions(state),
+                ...simulationEngineRuntimeOptions(state, "corp"),
                 persistTacticalPlanMemory: false,
                 corpAgendaProbe: preview,
               }),
           )
         : undefined;
     const decision = chooseAiAction(input, {
-      ...simulationEngineRuntimeOptions(state),
+      ...simulationEngineRuntimeOptions(state, "corp"),
       corpAgendaProbe: probe,
       ...(trial ? { corpProtectionOrder: trial } : {}),
     });
@@ -621,17 +621,20 @@ it("previews the contested install after income, then binds it again on the fina
       cost: expect.closeTo(0.65, 6),
     },
   });
+  // Four single accesses share one inventory. R&D has just two four-point
+  // agendas. The next two accesses can contribute at most three points each.
+  const maximum = 4 + 4 + 3 + 3;
   expect(c.competition?.rows).toMatchObject([
-    { total: -284.5 },
+    { total: -284.5, attack: { maximum, exposure: 4 } },
     {
       total: -274,
       hold: { window: "second" },
-      attack: { maximum: 16, exposure: 3.2 },
+      attack: { maximum, exposure: 3.2 },
     },
     {
       total: -269.75,
       protected: false,
-      attack: { maximum: 16, exposure: 3.25 },
+      attack: { maximum, exposure: 3.25 },
       contested: { next: true, funded: true, theftWins: false },
     },
   ]);

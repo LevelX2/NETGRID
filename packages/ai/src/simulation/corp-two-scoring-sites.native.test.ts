@@ -115,7 +115,7 @@ function inspectPosition(
   });
   const probe: CorpAgendaProbe = { strategy: {} };
   const decision = chooseAiAction(input, {
-    ...simulationEngineRuntimeOptions(state),
+    ...simulationEngineRuntimeOptions(state, "corp"),
     corpAgendaProbe: probe,
   });
   const domain = requireCorpDomain(probe.strategy!);
@@ -384,7 +384,7 @@ function corpStep(
     difficulty: "hard",
     ownDeckSnapshot: snapshot,
   });
-  const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state));
+  const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state, "corp"));
   const action = input.legalActions.find(
     (a) => a.actionId === decision.actionId,
   )!;

@@ -50,6 +50,11 @@ export function withDamageCaptureForQuote(
   }
 }
 
+/** The projection ends at this packet. No player can resume it. */
+export function isCapturingDamageForQuote(state: GameState): boolean {
+  return damageCaptures.has(state);
+}
+
 export function captureDamageForQuote(
   state: GameState,
   event: ImminentEvent,

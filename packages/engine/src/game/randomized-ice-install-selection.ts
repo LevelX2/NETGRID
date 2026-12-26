@@ -20,6 +20,7 @@ import {
 import { buildApplyAction, type ApplyActionCoreHost } from "./apply-action";
 import { getLegalActions } from "./legal-actions";
 import { prepareEngineSelectionDraw } from "./state/draw-random";
+import { concealedReferenceProjection } from "./view/concealed-references";
 
 let defaultRandomizedIceInstallSelectionHost: ApplyActionCoreHost | undefined;
 
@@ -89,6 +90,7 @@ export function quoteRandomizedIceInstallSelection(
   }
 
   const legalActions = getLegalActions(state, "corp");
+  const project = concealedReferenceProjection(state, "corp");
   const selectedLegalActions: LegalAction[] = [];
   for (const candidate of candidates) {
     const legalAction = legalActions.find(
@@ -100,7 +102,7 @@ export function quoteRandomizedIceInstallSelection(
         "Mindestens eine ICE-Installationsaktion ist nicht vollständig legal.",
       );
     }
-    selectedLegalActions.push(structuredClone(legalAction));
+    selectedLegalActions.push(structuredClone(project(legalAction)));
   }
 
   return {

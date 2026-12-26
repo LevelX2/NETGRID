@@ -30430,12 +30430,6 @@ function liveContextWithTurnPlanQuote(input: AiDecisionInput) {
       opportunityKey: request.opportunityKey,
       candidates: structuredClone(request.candidates),
       candidateFingerprint: `test:${request.opportunityKey}`,
-      legalActions: request.candidates.flatMap((candidate) => {
-        const action = input.legalActions.find(
-          (legalAction) => legalAction.actionId === candidate.actionId,
-        );
-        return action ? [structuredClone(action)] : [];
-      }),
     },
   });
   return {

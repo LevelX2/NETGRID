@@ -703,7 +703,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
       testCase.prevent ? preventionOption!.id : "pass",
     );
 
-    expect(state.pendingAccessEffectDamageContinuation).toBeUndefined();
+    expect(state.executionStack).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.grip).toHaveLength(0);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({

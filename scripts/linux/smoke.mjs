@@ -29,6 +29,7 @@ checkTree(root);
 for (const [name, bytes] of Object.entries(accessInputs()))
   assert.ok(readFileSync(path.join(root, name)).equals(bytes), name);
 const info = JSON.parse(readFileSync(path.join(root, "build.json"), "utf8"));
+assert.equal(info.updateProtocol, 3);
 const sharp = createRequire(path.join(root, "server.mjs"))("sharp");
 const worker = new Worker(path.join(root, "server.mjs"), {
   workerData: "netgrid-ai-decision",
@@ -597,7 +598,6 @@ try {
   mkdirSync(restored);
   assert.equal(storage(restored, "restore", backup.backupDir).ok, true);
   assert.equal(storage(restored, "inspect").ok, true);
-  assert.equal(info.updateProtocol, 2);
   const probe = storage(restored, "update-probe");
   const restoredMatch = probe.matches.find((match) => match.id === matchId);
   assert.ok(restoredMatch);

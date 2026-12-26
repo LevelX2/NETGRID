@@ -1,3 +1,4 @@
+import { currentExecution } from "../../mechanics/execution-stack";
 import { permanentEncounterInstallQuote } from "./permanent-encounter-install-quote";
 import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
 import { TRASHED_PROGRAM_RESERVE_CHOICE } from "../install/trashed-program-reserve";
@@ -29,6 +30,7 @@ import {
 } from "@netgrid/shared";
 import { definitionFor, visibleOwnCard } from "./card-view";
 import { sanitizeChoiceViewForSurface } from "./surface-policy";
+import { choiceContext } from "./choice-context";
 import { projectHqInstallRezOptionQuote } from "../payment";
 import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
@@ -47,7 +49,9 @@ export function visibleChoice(
 ): NonNullable<PlayerView["pendingChoice"]> {
   if (actorView.side !== choice.side)
     throw Error("CHOICE_VIEW_ACTOR_SIDE_MISMATCH");
+  const caller = currentExecution(state);
   const knownCards = knownChoiceCards(actorView);
+  const context = choiceContext(state, choice.continuation);
   const stackSearchResolution =
     choice.stackSearchResolution ?? stackSearchResolutionForChoice(choice);
   const cardSearchPresentation =
@@ -147,16 +151,17 @@ export function visibleChoice(
       ...(!choice.sourceCardInstanceId &&
       actorView.side === "runner" &&
       choice.source === "v120.event_modification.prevent" &&
-      state.pendingOnPlayDamageContinuation &&
+      caller?.kind === "on_play_damage" &&
+      caller.step === "finish_damage" &&
       state.imminentEvent?.source.definitionId ===
-        state.pendingOnPlayDamageContinuation.sourceDefinitionId &&
+        caller.sourceDefinitionId &&
       state.imminentEvent.source.instanceId ===
-        state.pendingOnPlayDamageContinuation.sourceCardId
+        caller.sourceCardId
         ? {
             sourceCardInstanceId:
-              state.pendingOnPlayDamageContinuation.sourceCardId,
+              caller.sourceCardId,
             sourceCardDefinitionId:
-              state.pendingOnPlayDamageContinuation.sourceDefinitionId,
+              caller.sourceDefinitionId,
           }
         : {}),
       ...(traceSource
@@ -171,7 +176,7 @@ export function visibleChoice(
       ...(choice.sourceCardDefinitionId
         ? { sourceCardDefinitionId: choice.sourceCardDefinitionId }
         : {}),
-      ...(choice.continuation ? { continuation: choice.continuation } : {}),
+      ...(context ? { continuation: context } : {}),
       ...(choice.continuation?.family === "runner_program_trash_before_install"
         ? {
             programInstallMemory: programReplacementMemory(state, choice),

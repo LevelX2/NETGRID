@@ -1,3 +1,4 @@
+import { damageExecutionBindingError } from "../damage/damage-execution-binding";
 import { resolveMaintenancePairStrainRepair } from "../play/corp-maintenance-pair-strain-repair";
 import { resolveCorpStartOverloadAdvance } from "../turn/corp-start-overload-advance";
 import { resolveRunnerStartGripOverload } from "../install/runner-start-grip-install";
@@ -40,9 +41,8 @@ import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-ho
 import { MissingChoiceResolverError } from "./choice-validation";
 import {
   resolveReplacementChoiceAndResume,
-  resumeDamageContinuations,
+  resumeDamageExecution,
 } from "./pending-choice-damage";
-import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
 import { resumeTagAvoidanceDraws } from "../damage/prevention-window";
 import { resolveRunTagReceiptRemoval } from "../damage/run-tag-receipt-removal";
 import { resolveMaintenanceWearChoice } from "../turn/normal-maintenance-followup";
@@ -83,26 +83,11 @@ export function resolvePendingChoice(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
-  const resumeTurn = host.state.pendingFirstDamageRewards?.resumeTurn;
+  const bindingError = damageExecutionBindingError(host.state);
+  if (bindingError) throw Error(bindingError);
   const hadDamageRewards = !!host.state.pendingFirstDamageRewards;
   resolvePendingChoiceDomain(host, legalAction, playerAction);
-  if (hadDamageRewards) {
-    resumeFirstDamageRewards(host.state, legalAction);
-    if (!host.state.pendingFirstDamageRewards) {
-      resumeDamageContinuations(host, legalAction);
-      if (!host.state.winner && !host.state.pendingChoice) {
-        if (resumeTurn === "runner_start")
-          host.turn.resumeRunnerStartOfTurnOrdering(host.state, legalAction);
-        if (resumeTurn === "runner_end") {
-          if (!host.turn.resumeRunnerEndTurnAfterDamage)
-            throw new MissingChoiceResolverError(
-              "runner.end.damage_continuation",
-            );
-          host.turn.resumeRunnerEndTurnAfterDamage(host.state, legalAction);
-        }
-      }
-    }
-  }
+  if (hadDamageRewards) resumeDamageExecution(host, legalAction);
   while (
     !host.state.winner &&
     !host.state.pendingChoice &&

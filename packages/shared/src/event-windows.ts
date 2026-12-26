@@ -100,6 +100,8 @@ export type EventModificationWindow = {
   kind: EventModificationKind;
   side: Side;
   candidates: EventModificationCandidate[];
+  /** Public timing slots still owed to a Runner holding hidden responses. */
+  protectedRunnerPriorities?: number[];
   createdAtStateVersion: number;
   optional: boolean;
   conflictBlocked?: boolean;

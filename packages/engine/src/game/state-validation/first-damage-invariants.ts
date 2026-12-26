@@ -1,3 +1,4 @@
+import { damageExecutionBindingError } from "../damage/damage-execution-binding";
 import type { GameState } from "@netgrid/shared";
 
 export function validateFirstDamageRewards(
@@ -15,11 +16,16 @@ export function validateFirstDamageRewards(
   )
     errors.push("first_runner_damage_event_binding_invalid");
   const pending = state.pendingFirstDamageRewards;
+  const bindingError = damageExecutionBindingError(state);
+  if (bindingError) {
+    errors.push(bindingError);
+    return;
+  }
+  const drawing = state.executionStack?.find(
+    (f) => f.kind === "first_damage_draw",
+  );
   if (!pending) return;
-  const rewards = [
-    ...pending.remaining,
-    ...(pending.drawing ? [pending.drawing] : []),
-  ];
+  const rewards = [...pending.remaining, ...(drawing ? [drawing] : [])];
   if (
     pending.turnSerial !== state.turnSerial ||
     first?.turnSerial !== pending.turnSerial ||
@@ -35,12 +41,12 @@ export function validateFirstDamageRewards(
         !Number.isSafeInteger(r.amount) ||
         r.amount <= 0,
     ) ||
-    (pending.drawing &&
-      (!Number.isSafeInteger(pending.drawing.drawnCount) ||
-        pending.drawing.drawnCount < 0 ||
-        (pending.drawing.drawSequenceId !== undefined &&
-          (!Number.isSafeInteger(pending.drawing.drawSequenceId) ||
-            pending.drawing.drawSequenceId < 0))))
+    (drawing &&
+      (!Number.isSafeInteger(drawing.drawnCount) ||
+        drawing.drawnCount < 0 ||
+        (drawing.drawSequenceId !== undefined &&
+          (!Number.isSafeInteger(drawing.drawSequenceId) ||
+            drawing.drawSequenceId < 0))))
   )
     errors.push("first_damage_reward_continuation_binding_invalid");
 }
