@@ -10,7 +10,7 @@ import {
   readEconomyInstallationPrice,
 } from "./economy-installation-facts";
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
-import { corpStartIncomeProfile } from "./start-income-profile";
+import { readCampaignIncome } from "./campaign-income-facts";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
 import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
@@ -277,14 +277,15 @@ export function corpEconomyDevelopmentCampaigns(
     phase: "install" | "rez",
     currentServerId?: string,
   ): void => {
+    if (!card.known || !card.definitionId) return;
+    const runIncome = corpUnsuccessfulRunIncomeProfile(card.definitionId);
     if (
-      !card.known ||
-      !card.definitionId ||
-      (visibleKnownCardType(input, card) !== "asset" &&
-        !corpUnsuccessfulRunIncomeProfile(card.definitionId))
-    ) {
+      currentServerId !== undefined &&
+      !isRemoteServerId(currentServerId) &&
+      !runIncome
+    )
       return;
-    }
+    if (visibleKnownCardType(input, card) !== "asset" && !runIncome) return;
     const definition = planningCardFactsByDefinitionId(card.definitionId);
     const sourceCandidates = candidatesBySource.get(card.instanceId) ?? [];
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
@@ -608,8 +609,7 @@ export function corpEconomyDevelopmentCampaigns(
     }
     if (
       definition?.side !== "corp" ||
-      (definition.type !== "asset" &&
-        !corpUnsuccessfulRunIncomeProfile(card.definitionId)) ||
+      (definition.type !== "asset" && !runIncome) ||
       hint?.planRoles?.includes("remote_asset_economy") !== true ||
       hint.quality?.hintReviewed !== true ||
       hint.quality.strategyCovered !== true ||
@@ -617,50 +617,15 @@ export function corpEconomyDevelopmentCampaigns(
     ) {
       return;
     }
-    const hostedCreditProfile = corpHostedCreditBankProfile(card.definitionId);
-    const repeatableIncome = corpRepeatableActionIncomeProfile(
-      card.definitionId,
-    );
-    const finitePoolCredits = hostedCreditProfile?.poolCredits ?? 0;
-    const runIncome = corpUnsuccessfulRunIncomeProfile(card.definitionId);
-    const conditionalIncome = corpStartIncomeProfile(
+    const income = readCampaignIncome(
       input,
       card,
+      hint,
+      runIncome,
       !!startRezChoiceBinding,
     );
-    const automaticStartOfTurnCredits = Math.max(
-      conditionalIncome?.credits ?? 0,
-      hostedCreditProfile?.payoutTiming === "start_of_corp_turn"
-        ? hostedCreditProfile.payoutCredits
-        : 0,
-      ...(hint.effects ?? [])
-        .filter(
-          (effect) =>
-            (effect.kind === "start_of_turn_economy" ||
-              effect.kind === "recurring_economy") &&
-            effect.timing === "start_of_turn" &&
-            typeof effect.amount === "number" &&
-            effect.amount > 0,
-        )
-        .map((effect) => effect.amount!),
-    );
-    if (
-      finitePoolCredits <= 0 &&
-      automaticStartOfTurnCredits <= 0 &&
-      !repeatableIncome &&
-      !runIncome
-    )
-      return;
-
-    const cadence = runIncome
-      ? ("unsuccessful_run" as const)
-      : hostedCreditProfile?.payoutTiming === "start_of_corp_turn"
-        ? ("automatic_start_of_turn" as const)
-        : finitePoolCredits > 0
-          ? ("finite_pool" as const)
-          : repeatableIncome
-            ? ("repeatable_action_income" as const)
-            : ("automatic_start_of_turn" as const);
+    if (!income) return;
+    const { cadence } = income;
     if (
       phase === "rez" &&
       cadence !== "automatic_start_of_turn" &&
@@ -765,30 +730,11 @@ export function corpEconomyDevelopmentCampaigns(
         continue;
       }
       const paybackInput = {
-        ...(conditionalIncome?.currentStartPayoutCredits !== undefined
-          ? {
-              currentStartPayoutCredits:
-                conditionalIncome.currentStartPayoutCredits,
-            }
-          : {}),
+        ...income,
         input,
         serverId: targetServerId,
-        cadence,
         baselineHorizonTurns,
-        finitePoolCredits,
         reservedNextTurnClicks,
-        payoutCreditsPerExecution:
-          cadence === "finite_pool"
-            ? (hostedCreditProfile?.payoutCredits ?? 0)
-            : cadence === "repeatable_action_income"
-              ? repeatableIncome!.credits
-              : (runIncome?.credits ?? automaticStartOfTurnCredits),
-        payoutActionCost:
-          cadence === "finite_pool"
-            ? (hostedCreditProfile?.payoutActionCost ?? 0)
-            : cadence === "repeatable_action_income"
-              ? repeatableIncome!.actions
-              : 0,
         setupCreditCost,
         setupActionCost: quote
           ? quote.consumer.clickCost + quote.payoutClickCost
@@ -984,11 +930,6 @@ export function corpEconomyDevelopmentCampaigns(
   }
   for (const server of input.playerView.servers) {
     for (const card of server.root) {
-      if (
-        !isRemoteServerId(server.id) &&
-        !corpUnsuccessfulRunIncomeProfile(card.definitionId)
-      )
-        continue;
       if (card.rezzed !== true) addCampaign(card, "rez", server.id);
     }
   }
