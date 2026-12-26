@@ -68,14 +68,14 @@ function play(
             },
             (preview) =>
               chooseAiAction(input, {
-                ...simulationEngineRuntimeOptions(state),
+                ...simulationEngineRuntimeOptions(state, "corp"),
                 persistTacticalPlanMemory: false,
                 corpAgendaProbe: preview,
               }),
           )
         : undefined;
     const decision = chooseAiAction(input, {
-      ...simulationEngineRuntimeOptions(state),
+      ...simulationEngineRuntimeOptions(state, "corp"),
       corpAgendaProbe: probe,
       ...(trial ? { corpProtectionOrder: trial } : {}),
     });

@@ -42,15 +42,7 @@ export function sanitizeChoiceContinuation(
         !isNonEmptyString(paid.sourceCardId) ||
         !isCardDefinitionId(paid.sourceDefinitionId) ||
         !isCanonicalCapabilityId(paid.sourceAbilityId) ||
-        paid.sourceServerId !== value.serverId ||
-        paid.nextEffectIndex !== 0 ||
-        paid.creditGainOrdinal !== 0 ||
-        paid.originalActionPayload?.targetDefinitionId !==
-          value.sourceCardDefinitionId ||
-        paid.originalActionPayload.targetServerId !== value.serverId ||
-        paid.originalActionPayload.cardImplementationAbilityId !==
-          paid.sourceAbilityId ||
-        paid.originalActionPayload.cardId !== paid.sourceCardId)
+        paid.sourceServerId !== value.serverId)
     )
       return undefined;
     return {
@@ -63,14 +55,6 @@ export function sanitizeChoiceContinuation(
               sourceDefinitionId: paid.sourceDefinitionId,
               sourceAbilityId: paid.sourceAbilityId,
               sourceServerId: value.serverId,
-              nextEffectIndex: paid.nextEffectIndex,
-              creditGainOrdinal: paid.creditGainOrdinal,
-              originalActionPayload: {
-                cardId: paid.sourceCardId,
-                cardImplementationAbilityId: paid.sourceAbilityId,
-                targetDefinitionId: value.sourceCardDefinitionId,
-                targetServerId: value.serverId,
-              },
             },
           }
         : {}),

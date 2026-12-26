@@ -28,6 +28,7 @@ import {
   type GameState,
   type LegalAction,
   type AbilityPayloadDiscriminatorField,
+  type ActorActionReferences,
   type PlayerAction,
   type PublicEventPayload,
   type PublicResolvedGameEffect,
@@ -447,6 +448,7 @@ export function buildEventWithHost(
         ...(source ? { controlledSource: source } : {}),
         action: playerAction,
         legalAction,
+        actorReferences: actorActionReferences(previousState, legalAction, playerAction),
         ...(publicPayload.runnerCostPenaltySupportWindowOpened === true
           ? {
               paymentOriginActionId:
@@ -456,6 +458,32 @@ export function buildEventWithHost(
       },
     },
   };
+}
+
+// Keep native selections for replay. A later view cannot reconstruct the
+// reference of a card that left the board or the current access in this action.
+function actorActionReferences(
+  before: GameState,
+  action: LegalAction,
+  command: PlayerAction,
+): ActorActionReferences {
+  const { source, choiceRequirements, executionParameters } = action;
+  const { selectedChoices, selectedTargets } = command;
+  if (
+    !choiceRequirements?.length && !executionParameters &&
+    !selectedTargets && !selectedChoices &&
+    (source === "game_rule" || source === "basic_action" ||
+      before.cardInstances[source]?.owner === action.side)
+  ) return { source };
+  const project = concealedReferenceProjection(before, action.side);
+  return project({
+    source,
+    ...(choiceRequirements?.length ? { choiceRequirements } : {}),
+    ...(executionParameters ? { executionParameters } : {}),
+    ...(executionParameters && action.payload ? { payload: action.payload } : {}),
+    ...(selectedChoices ? { selectedChoices } : {}),
+    ...(selectedTargets ? { selectedTargets } : {}),
+  });
 }
 
 function publicCorpZoneObservations(

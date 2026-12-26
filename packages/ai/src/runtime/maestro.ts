@@ -5,7 +5,7 @@ import type {
 } from "@netgrid/engine";
 import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
 import type { AiDecisionRuntimeOptions } from "./choose-ai-action";
-import type { MaestroQuote } from "./maestro-forecast";
+import type { ForecastQuote, MaestroQuote } from "./maestro-forecast";
 import {
   prepareIceDestinationTrial,
   type IcePreview,
@@ -37,14 +37,9 @@ export function isMaestroWindow(input: Input) {
   );
 }
 
-// Reattach lazy engine queries on the planner side of the worker boundary.
-// There is no speculative action id in a continuation and no live state.
-export function maestroDecisionOptions(
-  input: Input,
-  quote: MaestroQuote,
-  preview: IcePreview,
-): AiDecisionRuntimeOptions {
-  if (!isMaestroWindow(input)) throw Error("maestro:wrong_window");
+// Simulations and workers use the same path handles. Only the issuer may
+// match an option against native actions when projecting a certified path.
+export function bindPlanForecast(input: Input, quote: ForecastQuote) {
   const handles = new WeakMap<CorpTurnOption["matches"], number>();
   function step(reply: ReturnType<MaestroQuote>): CorpTurnStep {
     if (reply.kind !== "step") throw Error("maestro:step_quote");
@@ -78,6 +73,34 @@ export function maestroDecisionOptions(
     },
     start: (head) => step(quote({ kind: "start", head })),
   };
+  const review = (defenseVariants: boolean, discount?: number) => projectedPlanReview(
+    input,
+    (head, path) => {
+      const reply = quote({
+        kind: "position",
+        head,
+        path: path.map(({ matches }) => {
+          const handle = handles.get(matches);
+          if (handle === undefined) throw Error("maestro:foreign_path");
+          return handle;
+        }),
+      });
+      if (reply.kind !== "position") throw Error("maestro:position_quote");
+      return reply.value;
+    },
+    defenseVariants,
+    discount,
+  );
+  return { forecast, review };
+}
+
+export function maestroDecisionOptions(
+  input: Input,
+  quote: MaestroQuote,
+  preview: IcePreview,
+): AiDecisionRuntimeOptions {
+  if (!isMaestroWindow(input)) throw Error("maestro:wrong_window");
+  const { forecast, review } = bindPlanForecast(input, quote);
   const context = quote({ kind: "context" });
   if (
     context.kind !== "context" ||
@@ -94,29 +117,11 @@ export function maestroDecisionOptions(
     );
     if (corpProtectionOrder) return { corpAgendaProbe, corpProtectionOrder };
   }
-  const review = projectedPlanReview(
-    input,
-    (head, path) => {
-      const reply = quote({
-        kind: "position",
-        head,
-        path: path.map(({ matches }) => {
-          const handle = handles.get(matches);
-          if (handle === undefined) throw Error("maestro:foreign_path");
-          return handle;
-        }),
-      });
-      if (reply.kind !== "position") throw Error("maestro:position_quote");
-      return reply.value;
-    },
-    false,
-    maestro.developmentDiscount,
-  );
   return {
     corpAgendaProbe,
     corpStrategyRequest: {
       ...context.value,
-      ...preparePlanCompetition(forecast, review, maestro),
+      ...preparePlanCompetition(forecast, review(false, maestro.developmentDiscount), maestro),
     },
   };
 }

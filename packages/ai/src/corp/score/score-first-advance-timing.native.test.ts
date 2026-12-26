@@ -115,7 +115,7 @@ function decide(state: GameState) {
     ownDeckSnapshot: campaign.corpSnapshot,
   });
   expect(assertAiInputIsSideSafe(input)).toBe(true);
-  const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state));
+  const decision = chooseAiAction(input, simulationEngineRuntimeOptions(state, "corp"));
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   // Evidence text is intentionally capped; typed head bindings remain intact.
   const expectedHeads = decision.decisionDebug?.planFirstDecision?.turnPlanning?.heads;

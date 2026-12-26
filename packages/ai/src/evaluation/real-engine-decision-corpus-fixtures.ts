@@ -933,9 +933,9 @@ class RealEngineDecisionCorpusScenarioBuilder {
     return {
       scenarioId: this.scenarioId,
       input,
-      engineOptions: simulationEngineRuntimeOptions(this.state),
+      engineOptions: simulationEngineRuntimeOptions(this.state, this.side),
       applyEngineSelection: (decision) =>
-        applySimulationEngineSelection(this.state, decision, this.scenarioId),
+        applySimulationEngineSelection(this.state, this.side, decision, this.scenarioId),
       ...(this.side === "runner"
         ? {
             runner: {

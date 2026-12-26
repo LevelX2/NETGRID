@@ -127,7 +127,7 @@ function position(
       },
     });
     const decision = chooseAiAction(input, {
-      ...simulationEngineRuntimeOptions(s),
+      ...simulationEngineRuntimeOptions(s, "corp"),
       ...(probe ? { corpAgendaProbe: probe } : {}),
     });
     return input.legalActions.find((a) => a.actionId === decision.actionId)!;

@@ -29,6 +29,7 @@ import {
 } from "@netgrid/shared";
 import { definitionFor, visibleOwnCard } from "./card-view";
 import { sanitizeChoiceViewForSurface } from "./surface-policy";
+import { choiceContext } from "./choice-context";
 import { projectHqInstallRezOptionQuote } from "../payment";
 import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
@@ -48,6 +49,7 @@ export function visibleChoice(
   if (actorView.side !== choice.side)
     throw Error("CHOICE_VIEW_ACTOR_SIDE_MISMATCH");
   const knownCards = knownChoiceCards(actorView);
+  const context = choiceContext(state, choice.continuation);
   const stackSearchResolution =
     choice.stackSearchResolution ?? stackSearchResolutionForChoice(choice);
   const cardSearchPresentation =
@@ -171,7 +173,7 @@ export function visibleChoice(
       ...(choice.sourceCardDefinitionId
         ? { sourceCardDefinitionId: choice.sourceCardDefinitionId }
         : {}),
-      ...(choice.continuation ? { continuation: choice.continuation } : {}),
+      ...(context ? { continuation: context } : {}),
       ...(choice.continuation?.family === "runner_program_trash_before_install"
         ? {
             programInstallMemory: programReplacementMemory(state, choice),

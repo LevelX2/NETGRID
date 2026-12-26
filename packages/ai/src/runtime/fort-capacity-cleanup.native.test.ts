@@ -3,6 +3,7 @@ import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
+  getPlayerView,
   hashState,
 } from "@netgrid/engine";
 import { DEMO_DECKS } from "@netgrid/shared";
@@ -56,6 +57,42 @@ it("binds paid cleanup to the current sacrifice and only the permitted target", 
   const continuation = state.pendingChoice!.continuation;
   if (continuation?.family !== "corp_fort_capacity_cleanup")
     throw Error("missing cleanup");
+  const paid = continuation.paidActivatedAbility!;
+  const before = getPlayerView(state, "corp");
+  for (const context of [before.pendingChoice?.continuation, choice.continuation]) {
+    if (context?.family !== "corp_fort_capacity_cleanup")
+      throw Error("missing visible cleanup");
+    expect(context.candidateCardInstanceIds).not.toBe(continuation.candidateCardInstanceIds);
+    expect(context.paidActivatedAbility).toStrictEqual({
+      kind: "card_effect_activated",
+      sourceCardId: source,
+      sourceDefinitionId: paid.sourceDefinitionId,
+      sourceServerId: "r1",
+      sourceAbilityId: paid.sourceAbilityId,
+    });
+  }
+  // Renumber private progress only. Do not execute this synthetic state.
+  const renumbered = structuredClone(state);
+  const changed = renumbered.pendingChoice!.continuation;
+  if (changed?.family !== "corp_fort_capacity_cleanup")
+    throw Error("missing paid cleanup");
+  changed.paidActivatedAbility!.nextEffectIndex += 2;
+  changed.paidActivatedAbility!.creditGainOrdinal++;
+  expect(getPlayerView(renumbered, "corp")).toEqual(before);
+  const projected = nativeInput(renumbered, "corp");
+  expect(projected.playerView.pendingChoice).toEqual(choice);
+  expect(
+    corpFortCapacityCleanupSignal(projected, buildActionSemanticCandidates(projected)),
+  ).toEqual(signal);
+  const foreign = structuredClone(state);
+  const binding = foreign.pendingChoice!.continuation;
+  if (binding?.family !== "corp_fort_capacity_cleanup")
+    throw Error("missing cleanup source");
+  binding.candidateCardInstanceIds[0] = source;
+  expect(getPlayerView(foreign, "corp").pendingChoice?.continuation).toBeUndefined();
+  binding.candidateCardInstanceIds[0] = target;
+  binding.paidActivatedAbility!.originalActionPayload.cardId = node;
+  expect(getPlayerView(foreign, "corp").pendingChoice?.continuation).toBeUndefined();
   continuation.paidActivatedAbility!.sourceServerId = "r2";
   expect(
     nativeInput(state, "corp").playerView.pendingChoice?.continuation,
