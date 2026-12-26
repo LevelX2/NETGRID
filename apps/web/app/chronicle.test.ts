@@ -26,6 +26,8 @@ import {
 } from "./chronicle";
 
 const TEST_CARD_PRESENTATIONS = {
+  561: { title: "Erdferkel", type: "upgrade" },
+  710: { title: "Brechstange", type: "program" },
   588: { title: "Simple Agenda", type: "agenda" },
   589: { title: "Simple Barrier ICE", type: "ice" },
   590: { title: "Simple Code Gate ICE", type: "ice" },
@@ -4537,7 +4539,14 @@ describe("formatChronicleEvent", () => {
         actor: "corp",
         hiddenZoneBarrier: true,
         hiddenZoneAction: "aardvark_rez_trash_worm",
-        publicRevealDefinitionId: 11028,
+        publicRevealDefinitionId: 561,
+        cardDefinitionId: 561,
+        serverId: "r1",
+        serverLabel: "Remote 1",
+        canceledBreaker: { kind: "strength", breakerDefinitionId: 710 },
+        rezCostPaid: 0,
+        trashedCount: 1,
+        trashedCardDefinitionId: 710,
       }),
       "runner",
     );
@@ -4560,13 +4569,11 @@ describe("formatChronicleEvent", () => {
     expect(dataFortRez.chips).toEqual(
       expect.arrayContaining(["Data Fort", "2 Rez", "4 Temp", "2 Credits"]),
     );
-    expect(aardvark.title).toBe(
-      "Die Korp hat Aardvark gerezzt und Worm getrasht.",
-    );
-    expect(aardvark.cardDefinitionId).toBe(11028);
-    expect(aardvark.chips).toEqual(
-      expect.arrayContaining(["Aardvark", "Rez", "Worm Trash"]),
-    );
+    expect(aardvark.title).toContain("Die Korp: Erdferkel");
+    expect(aardvark.title).toContain("für 0 Credits gerezzt.");
+    expect(aardvark.title).toContain("Verstärkung von Brechstange abgebrochen. Das Programm wurde getrasht.");
+    expect(aardvark.cardDefinitionId).toBe(561);
+    expect(aardvark.chips).toContain("Erdferkel");
   });
 
   it("names the ICE rezzed by Priority Requisition", () => {

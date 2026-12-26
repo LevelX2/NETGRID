@@ -1,3 +1,5 @@
+import { rezPayment } from "../rez-payment";
+import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
 import { FORGED_ACTIVATION_ORDERS_ID } from "../card-ids";
 import type { EventDetailContext } from "../event-detail-context";
 import { type CardDefinitionId } from "@netgrid/shared";
@@ -103,6 +105,74 @@ export function rezSubtypeDetail(
   }
 }
 
+function breakTargets(
+  { name }: EventDetailContext,
+  breaker: string,
+  result: {
+    iceDefinitionId: CardDefinitionId;
+    subroutineIndexes: readonly number[];
+  },
+) {
+  const ice = name(result.iceDefinitionId);
+  const indexes = result.subroutineIndexes;
+  if (!ice || !indexes.length)
+    throw Error("chronicle_breaker_continuation_target_missing");
+  return {
+    breaker,
+    ice,
+    count: indexes.length,
+    numbers: indexes.map((index) => index + 1).join(", "),
+  };
+}
+
+function canceledBreakerDetail(facts: EventDetailContext): ChronicleDetail {
+  const { event, p, sourceId, name, d, b, n, say, detail } = facts;
+  const result = p.canceledBreaker;
+  const payment = rezPayment(event);
+  if (
+    !result ||
+    !payment ||
+    p.actor !== "corp" ||
+    facts.action !== "resolve_choice" ||
+    !sourceId ||
+    !name(sourceId) ||
+    d("publicRevealDefinitionId") !== sourceId
+  )
+    throw Error("chronicle_breaker_rez_missing");
+  const breaker = name(result.breakerDefinitionId);
+  if (!breaker) throw Error("chronicle_breaker_continuation_source_missing");
+  const rez = say(
+    "breakerReactionRez",
+    { amount: payment.total },
+    undefined,
+    "run",
+  );
+  const attempt =
+    result.kind === "strength"
+      ? detail("canceledStrength", { breaker })
+      : detail("canceledBreak", breakTargets(facts, breaker, result));
+  const pending = b("eventModificationWindowOpened") === true;
+  if (
+    pending
+      ? p.imminentEventType !== "runner_installed_trash" ||
+        d("trashPreventionCauseDefinitionId") !== sourceId ||
+        !cardDefinitionIdsFromCsv(
+          p.trashPreventionTargetDefinitionIds,
+        ).includes(result.breakerDefinitionId) ||
+        n("trashedCount") !== undefined
+      : n("trashedCount") !== 1 ||
+        d("trashedCardDefinitionId") !== result.breakerDefinitionId
+  )
+    throw Error("chronicle_breaker_trash_unbound");
+  return {
+    ...rez,
+    title: `${rez.title} ${attempt} ${detail(pending ? "breakerTrashPending" : "breakerLost")}`,
+    reportedRezPayment: true,
+    importance: "important",
+    replaceCardContext: true,
+  };
+}
+
 function resumedBreakerDetail(facts: EventDetailContext): ChronicleDetail {
   const { p, name, say, detail } = facts;
   const result = p.resumedBreaker;
@@ -120,18 +190,11 @@ function resumedBreakerDetail(facts: EventDetailContext): ChronicleDetail {
       after: result.strengthAfter,
     });
   } else {
-    const ice = name(result.iceDefinitionId);
-    const indexes = result.subroutineIndexes;
-    if (!ice || !indexes.length)
-      throw Error("chronicle_breaker_continuation_target_missing");
     outcome = detail(
-      result.kind === "broken" ? "resumedBreakerBreak" : "anotherBreakerReaction",
-      {
-        breaker,
-        ice,
-        count: indexes.length,
-        numbers: indexes.map((index) => index + 1).join(", "),
-      },
+      result.kind === "broken"
+        ? "resumedBreakerBreak"
+        : "anotherBreakerReaction",
+      breakTargets(facts, breaker, result),
     );
   }
   return {
@@ -179,9 +242,9 @@ export function rezAndTrashDetail(
       ? { ...result, reportedRezPayment: true }
       : result;
   }
-  if (hidden === "breaker_reaction_declined") return resumedBreakerDetail(facts);
-  if (hidden === "aardvark_rez_trash_worm")
-    return say("aardvarkRez", {}, undefined, "run");
+  if (hidden === "breaker_reaction_declined")
+    return resumedBreakerDetail(facts);
+  if (hidden === "aardvark_rez_trash_worm") return canceledBreakerDetail(facts);
   if (hidden === "v162_priority_requisition_free_rez")
     return say("priorityRez", {
       target: name(d("priorityRequisitionTargetDefinitionId")) ?? target,

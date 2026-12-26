@@ -1412,6 +1412,13 @@ export function chronicleEventSupplement(
       const reaction = name(firstDefinitionId(p, ["sourceDefinitionId"]));
       if (!reaction) throw Error("chronicle_tag_reaction_source_missing");
       outcomes.push(t("details.sourceTrashed", { source: reaction }));
+    } else if (
+      p.imminentEventType === "runner_installed_trash" &&
+      p.eventModificationDecision === "apply"
+    ) {
+      const protection = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+      if (!protection) throw Error("chronicle_trash_prevention_source_missing");
+      outcomes.push(t("details.protectionConsumed", { source: protection }));
     } else if (action === "activated_card_ability")
       outcomes.push(t("details.sourceTrashed", { source }));
     else add("sourceTrashed", { source });

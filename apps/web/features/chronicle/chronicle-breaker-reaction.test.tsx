@@ -8,6 +8,8 @@ import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
+  interceptedBreak,
+  settleCrowbar,
   publicBreakerSteps,
   strengthAfterPump,
   respond,
@@ -485,5 +487,187 @@ it("reports both actual Bastion targets once and requires the public result and 
         "chronicle_breaker_continuation_source_missing",
       );
     }
+  }
+});
+
+it("separates a canceled attempt from a pending or actual trash in every view", () => {
+  const ordinary = interceptedBreak(286);
+  const multiple = interceptedBreak(710);
+  const fixture = () =>
+    wormEncounter({
+      matchId: "chronicle-rez",
+      extraBreaker: 710,
+      protection: true,
+    }).before;
+  const protectedRun = settleCrowbar(fixture(), true);
+  const passed = settleCrowbar(fixture(), false);
+  for (const [state, stage] of [
+    [ordinary.end, "single"],
+    [multiple.end, "multiple"],
+    [protectedRun.revealed, "pending"],
+    [protectedRun.decision, "target"],
+    [protectedRun.end, "protected"],
+    [passed.end, "passed"],
+  ] as const) {
+    const rez =
+      stage === "pending" || stage === "single" || stage === "multiple";
+    for (const side of ["corp", "runner", "observer"] as const) {
+      const event = lastEvent(state, side);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const cards = presentedCards(
+          publicChronicleCardDefinitionIds(event),
+          locale,
+        );
+        const context = { cardPresentationsById: cards };
+        const translate = translator(locale);
+        const item = formatChronicleEvent(event, side, {
+          ...context,
+          translate,
+        });
+        const title = normalize(item.title);
+        expect(item.actor).toBe(rez ? "corp" : "runner");
+        expect(title).toContain(cards[561]!.title);
+        expect(title).toContain(cards[stage === "single" ? 286 : 710]!.title);
+        if (locale === "de")
+          expect(formatChronicleEvent(event, side, context)).toEqual(item);
+        if (rez) {
+          expect(title).toMatch(/0 (?:credit|crédit)s/iu);
+          expect(title).toMatch(/abgebrochen|canceled|annul/iu);
+          expect(item.cardDefinitionId).toBe(561);
+          if (stage === "pending") {
+            expect(title).toMatch(/Verstärkung|boost|renforcement/iu);
+            expect(title).toMatch(/kann|may|peut/iu);
+            expect(title).not.toMatch(/getrasht|was trashed|a été effacé/iu);
+          } else {
+            expect(title).toContain(
+              cards[stage === "single" ? 491 : 635]!.title,
+            );
+            expect(title).toContain(stage === "single" ? "1" : "1, 2");
+            expect(title).toMatch(/getrasht|was trashed|a été effacé/iu);
+          }
+        } else if (stage === "passed") {
+          expect(title).toMatch(/verzicht|declined|renonc/iu);
+          expect(title).toMatch(/getrasht|was trashed|a été effacé/iu);
+        } else {
+          expect(title).toContain(cards[398]!.title);
+          if (stage === "protected" && locale === "fr")
+            expect(title).toContain(
+              "La carte Assurance parapluie a été effacée.",
+            );
+          if (stage === "target") {
+            expect(title).toMatch(/wähl|select|chois/iu);
+            expect(title).not.toMatch(/getrasht|was trashed|a été effacé/iu);
+          } else {
+            expect(title).toMatch(/geschützt|protected|protégé/iu);
+            expect(title).toMatch(/getrasht|was trashed|a été effacé/iu);
+          }
+        }
+        if (side !== "observer") {
+          const cue = deriveOpponentActionCues({
+            viewerSide: side,
+            includeOwnActions: side === item.actor,
+            playerView: getPlayerView(state, side),
+            events: [event],
+            translate,
+            contextByEventId: { [event.eventId]: context },
+          })[0]!;
+          expect(cue.title).toBe(item.title);
+          if (rez) expect(cue.sound).toBe("rez_card");
+        }
+        for (const detailMode of ["simple", "medium", "full"] as const) {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={[event]}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
+          );
+          const shown = normalize(accessibleCreditText(html));
+          expect(shown.split(title), shown).toHaveLength(2);
+          expect(
+            shown.match(/\b0\s*(?:credit|crédit)s?/giu) ?? [],
+          ).toHaveLength(rez ? 1 : 0);
+          if (stage === "protected")
+            expect(
+              shown.match(/getrasht|was trashed|a été effacé/giu),
+            ).toHaveLength(1);
+        }
+      }
+    }
+  }
+});
+
+it("keeps the original payment, rez, protection choice and consumed source distinct together", () => {
+  const { before } = wormEncounter({
+    matchId: "chronicle-protected",
+    extraBreaker: 710,
+    protection: true,
+  });
+  const { end } = settleCrowbar(before, true);
+  const events = getPlayerView(end, "runner").publicEvents.slice(-4);
+  const cards = presentedCards(
+    events.flatMap(publicChronicleCardDefinitionIds),
+    "de",
+  );
+  const translate = translator("de");
+  const context = { cardPresentationsById: cards, translate };
+  const rez = events[1]!;
+  const title = formatChronicleEvent(rez, "runner", context).title;
+  expect(title).toContain("Erdferkel in Remote 1 für 0 Credits gerezzt");
+  const html = renderToStaticMarkup(
+    <IntlProvider locale="de" messages={de} timeZone="UTC">
+      <ChroniclePanel
+        events={events}
+        side="runner"
+        cardDetailsById={{}}
+        cardPresentationsById={cards}
+        displayMode="text-card"
+        detailMode="simple"
+        cardLanguage="de"
+        onFocusCard={() => {}}
+      />
+    </IntlProvider>,
+  );
+  const text = normalize(accessibleCreditText(html));
+  expect(text.split(normalize(title)), text).toHaveLength(2);
+  expect(text.match(/\b\d+\s*Credits?/gu), text).toHaveLength(2);
+  expect(text.split(cards[398]!.title + " wurde getrasht."), text).toHaveLength(
+    2,
+  );
+  expect(text).not.toContain("Brechstange wurde getrasht");
+  expect(text).toContain("geschützt");
+  expect(text).toContain("wählen");
+  for (const key of [
+    "rezCostPaid",
+    "canceledBreaker",
+    "trashPreventionCauseDefinitionId",
+    "trashPreventionTargetDefinitionIds",
+  ]) {
+    const incomplete = structuredClone(rez);
+    delete incomplete.publicPayload[key];
+    expect(() => formatChronicleEvent(incomplete, "runner", context)).toThrow(
+      /chronicle_breaker_(rez_missing|trash_unbound)/u,
+    );
+  }
+  for (const id of [561, 710]) {
+    const incomplete = { ...cards };
+    delete incomplete[id];
+    expect(() =>
+      formatChronicleEvent(rez, "runner", {
+        ...context,
+        cardPresentationsById: incomplete,
+      }),
+    ).toThrow();
   }
 });

@@ -63,6 +63,7 @@ export function rezPayment(event: PublicGameEvent): RezPayment | undefined {
     (p.rezCostPaid === undefined ||
       (action !== "rez_card" &&
         action !== "rez_ice" &&
+        !p.canceledBreaker &&
         p.corpDecision !== "rez_ice"))
   )
     return;

@@ -886,6 +886,8 @@ export function actionSoundForActionType(
 ): ActionSoundKind | undefined {
   if (payload) {
     if (breakerPause(actionType, payload)) return undefined;
+    if (actionType === "resolve_choice" && payload.canceledBreaker)
+      return "rez_card";
     if (actionType === "resolve_choice" && payload.resumedBreaker) {
       switch (payload.resumedBreaker.kind) {
         case "strength":

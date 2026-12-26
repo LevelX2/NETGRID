@@ -273,17 +273,6 @@ export function describePreventionAndRezChoice(
     item.chips.push("Forged Activation Orders", "Ziel", targetIceLabel);
     return true;
   }
-  if (hiddenZoneAction === "aardvark_rez_trash_worm") {
-    item.category = "danger";
-    item.importance = "important";
-    item.visibility = "public";
-    item.title = phrase(subject, "Aardvark gerezzt und Worm getrasht");
-    item.cardDefinitionId =
-      item.cardDefinitionId ??
-      cardDefinitionIdValue(payload.publicRevealDefinitionId);
-    item.chips.push("Aardvark", "Rez", "Worm Trash");
-    return true;
-  }
   if (abilityId === "successful_hq_run_pay_rez_cost_trash_rezzed_ice") {
     const targetDefinitionId = cardDefinitionIdValue(
       payload.targetCardDefinitionId,

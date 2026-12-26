@@ -76,9 +76,61 @@ export function preventionDetail(
       importance: "critical",
     };
   if (s("imminentEventType") === "runner_installed_trash") {
-    const cause =
-      name(d("trashPreventionCauseDefinitionId")) ??
-      detail("trashPreventionEffect");
+    const causeId = d("trashPreventionCauseDefinitionId");
+    const targetIds = cardDefinitionIdsFromCsv(
+      p.trashPreventionTargetDefinitionIds,
+    );
+    const targetId = targetIds[0];
+    if (
+      causeId &&
+      targetId &&
+      targetIds.length === 1 &&
+      n("trashPreventionTargetCount") === 1
+    ) {
+      const cause = name(causeId);
+      const target = name(targetId);
+      if (!cause || !target)
+        throw Error("chronicle_trash_prevention_target_missing");
+      const decision = s("eventModificationDecision");
+      if (
+        decision === "pass" &&
+        n("trashedCount") === 1 &&
+        d("trashedCardDefinitionId") === targetId
+      )
+        return say(
+          "declineTrashProtection",
+          { cause, target },
+          undefined,
+          "danger",
+        );
+      if (decision === "select_targets" && sourceId && !name(sourceId))
+        throw Error("chronicle_trash_prevention_source_missing");
+      if (decision === "select_targets" && sourceId)
+        return say(
+          "chooseTrashProtection",
+          { cause, target },
+          undefined,
+          "danger",
+        );
+      if (
+        decision === "apply" &&
+        !b("enteredMaintenance") &&
+        s("eventModificationOutcome") === "prevented" &&
+        cardDefinitionIdsFromCsv(p.preventedPublicCardDefinitionIds).includes(
+          targetId,
+        )
+      ) {
+        if (!sourceId || !name(sourceId))
+          throw Error("chronicle_trash_prevention_source_missing");
+        return say(
+          "protectedFromTrash",
+          { cause, target },
+          undefined,
+          "danger",
+        );
+      }
+    }
+    const cause = name(causeId) ?? detail("trashPreventionEffect");
     const targetNames = titles("trashPreventionTargetDefinitionIds");
     const targets =
       targetNames.join(", ") ||

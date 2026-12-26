@@ -106,6 +106,17 @@ Paketnummern tragen das Präfix CHR-. In der Spalte Erzeuger steht der fachliche
   vorzeitigen Erfolgston prüfen. Der Weg über den Verzicht der Korp
   meldet in 04a.11.2.2b2.2.2 bereits den noch offenen Versuch.
 
+### Schutz vor dem Verlust installierter Karten
+
+04a.11.2.2b3 belegt nach einem abgebrochenen Einsatz den Rez-Preis,
+den unmittelbaren Verlust, ein offenes Fenster und bei Umbrella Policy
+Zielwahl, Verzicht oder Schutz mit Verbrauch der Quelle. In 07c die
+übrigen Schutzkosten in `damage/prevention-sources.ts` einschließlich
+Rückgabe in die Hand, Tap, Überlastung, Marker und Folgefenster mit
+04a und 08 abgleichen. Auch den Wechsel des Ablageorts über Microtech
+Backup Drive in `damage/prevention-window.ts` vom Schutz und vom
+tatsächlichen Verlust trennen. Leere Auswahl und mehrere Programme prüfen.
+
 ### Zahlung beim Verlassen des Spiels
 
 - Bei der freiwilligen Ablage am Zugende gehören die öffentliche Wirkung

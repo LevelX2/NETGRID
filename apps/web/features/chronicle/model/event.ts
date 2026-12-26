@@ -23,6 +23,9 @@ export function formatChronicleEvent(
     context.translate ||
     isPaymentSupport(event) ||
     event.publicPayload.hiddenZoneAction === "breaker_reaction_declined" ||
+    event.publicPayload.hiddenZoneAction === "aardvark_rez_trash_worm" ||
+    (event.publicPayload.imminentEventType === "runner_installed_trash" &&
+      event.publicPayload.trashPreventionCauseDefinitionId !== undefined) ||
     breakerPause(
       event.publicPayload.actionType ?? event.type,
       event.publicPayload,
