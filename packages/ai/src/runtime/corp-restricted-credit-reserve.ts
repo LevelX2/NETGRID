@@ -8,6 +8,7 @@ import type {
   VisibleCorpRezCostQuote,
   CorpRestrictedCreditBankQuote,
 } from "@netgrid/shared";
+import { readCorpIceRezPools } from "../actions/corp-ice-rez-pools";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 
@@ -60,10 +61,14 @@ function activeRestrictedCreditBanks(
 // Conditional capacity for one rez from one source, never liquid credits.
 // The source must still be installed and active at the paid window.
 export function storedCorpRestrictedRezCredits(input: AiDecisionInput): number {
-  return decisionDerivedValue(input, storedCorpRestrictedRezCredits, () =>
+  return input.playerView.own.installRezOnlyCredits ? 0 : largestStoredRezSource(input);
+}
+
+function largestStoredRezSource(input: AiDecisionInput): number {
+  return decisionDerivedValue(input, largestStoredRezSource, () =>
     Math.max(
       0,
-      ...currentCorpRestrictedCreditBanks(input)
+      ...activeRestrictedCreditBanks(input)
         .filter((bank) => bank.advancementCounters > 0)
         .map((bank) => bank.creditsPerCounter * bank.advancementCounters),
     ),
@@ -105,13 +110,22 @@ export function hasSingleStoredRezPayment(
   quote: Extract<VisibleCorpRezCostQuote, { complete: true }>,
 ): boolean {
   const gap = quote.finalCredits - credits;
-  if (gap <= 0 || gap > storedCorpRestrictedRezCredits(input)) return false;
-  if (hasVisibleRezAlternative(input, quote)) return false;
+  if (gap <= 0 || gap > largestStoredRezSource(input)) return false;
+  // A hosted contribution changes payment even when the price is fixed.
+  // The payout quote cannot certify a third source.
+  if (
+    credits < 0 ||
+    hasVisibleRezAlternative(input, quote) ||
+    readCorpIceRezPools(
+      input.playerView.own.scoreArea,
+      input.playerView.servers.flatMap(visibleInstalledRoot),
+    )?.size !== 0
+  ) return false;
   if (quote.costKind === "fixed") return true;
   const mode = quote.variableParameter;
   if (mode.kind !== "alternate_subtype" || mode.baseSubtypesFinalCredits !== quote.finalCredits)
     return false;
-  return currentCorpRestrictedCreditBanks(input).some((bank) => {
+  return activeRestrictedCreditBanks(input).some((bank) => {
     const count = Math.ceil(gap / bank.creditsPerCounter);
     return count <= bank.advancementCounters &&
       credits + count * bank.creditsPerCounter < mode.alternateSubtypesFinalCredits;

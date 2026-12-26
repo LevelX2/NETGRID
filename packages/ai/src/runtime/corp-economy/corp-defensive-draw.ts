@@ -2,6 +2,7 @@ import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 import { corpZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
 import { decisionDerivedValue } from "../../decision-derived-cache";
+import { currentCorpCreditObligation } from "../../plans/corp-credit-obligation";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import { basicCorpPoolGain, corpBasicCreditOffers } from "../corp-basic-credit-facts";
@@ -517,9 +518,12 @@ export function corpMissingConcreteDefenseDrawNeed(
       )
         return undefined;
     }
-    const availableAfterFunding = creditsAfterBasicFunding(
-      input.playerView.own.clicks,
-    );
+    // Only the free balance after expiry and the mandatory payment
+    // survives to a Runner approach. An unclaimed counter is separate.
+    const availableAfterFunding =
+      creditsAfterBasicFunding(input.playerView.own.clicks) -
+      (input.playerView.own.installRezOnlyCredits ?? 0) -
+      (currentCorpCreditObligation(input) ?? 0);
     // Stored payouts belong only to this installed ICE's rez. They cannot
     // finance the draw, a future placement or another receiver as well.
     for (const ice of server.ice) {

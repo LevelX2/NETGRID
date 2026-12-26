@@ -384,13 +384,16 @@ und Risiko als eigenen Versuch für Maestro in C untersuchen.
 | A8 · Finanzierung | Geldaufträge typisiert an Zweck, Empfänger und Zahlungsweg binden. Bei identischem ersten Klick muss der richtige Folgeauftrag erhalten bleiben. |
 | A9 · Ausführung | Kartenauswahlen und Reaktionen je Modul ordnen. Gespeicherte Credits und Markerbanken können gemeinsame Rechenhilfen nutzen. Die Ausführung vervollständigt ausschließlich die gebundene Auswahl. |
 
-**Offene Fälle für A8 und A9.** Die ausgewiesenen Credits enthalten
-bereits ausgezahlte, nur zum Einbau und zur Aktivierung verwendbare
-Beträge. Die verfallen am Zugende. Die auf einer aktiven Quelle
-verbleibenden Marken können dagegen beim nächsten Run noch nutzbar
-sein. Beim Übergang die [fällige Zahlung](../../../packages/ai/src/plans/corp-credit-obligation.ts)
-einbeziehen. Mit zwei freien Credits, einer fälligen Zahlung und zwei
-späteren Auszahlungen zu je drei bleiben sieben für eine Aktivierung.
+**Bereits geprüft und für A8 und A9 weiterzuführen.** Die ausgewiesenen
+Credits enthalten bereits ausgezahlte, nur zum Einbau und zur Aktivierung
+verwendbare Beträge. Die verfallen am Zugende. Die auf einer aktiven
+Quelle verbleibenden Marken können dagegen beim nächsten Run noch nutzbar
+sein. Die [Verteidigungssuche](../../../packages/ai/src/runtime/corp-economy/corp-defensive-draw.ts)
+trennt die beiden Anteile bei der Prüfung eines bereits installierten ICE.
+Sie berücksichtigt auch die [fällige Zahlung](../../../packages/ai/src/plans/corp-credit-obligation.ts).
+Mit zwei freien Credits, einer fälligen Zahlung und zwei späteren
+Auszahlungen zu je drei bleiben sieben für eine Aktivierung. Eine weitere
+Zahlungsquelle belegt keinen eindeutigen Weg aus den gespeicherten Marken.
 
 - A8 muss nach jeder Auszahlung prüfen, ob der Verbraucher jetzt
   eindeutig gebunden werden kann. Mit acht und neun Credits bietet

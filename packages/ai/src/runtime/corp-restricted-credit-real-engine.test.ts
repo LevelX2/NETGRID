@@ -931,6 +931,85 @@ describe("Corp restricted install/rez credit real-Engine capability", () => {
     assertReplay(state, next);
   });
 
+  it.each([
+    { credits: 1, remaining: 0, debt: 0, funded: false },
+    { credits: 1, remaining: 1, debt: 0, funded: true },
+    { credits: 1, remaining: 1, debt: 1, funded: false },
+    { credits: 2, remaining: 1, debt: 1, funded: true },
+  ])("separates expiring credits from $remaining stored payouts at $credits credits and debt $debt", ({
+    credits, remaining, debt, funded,
+  }) => {
+    const state = preparedOriginalTerminalReserve(credits, 2);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = remaining + 1;
+    if (debt)
+      state.actionEconomy = { ...state.actionEconomy, corpCreditForfeitDebt: { remaining: debt } };
+    const payout = (current: GameState) => getLegalActions(current, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!;
+    const paid = apply(state, payout(state));
+    const input = decisionInput(paid, ORIGINAL_DECK);
+    expect(input.playerView.own).toMatchObject({ credits: credits + 3, installRezOnlyCredits: 3 });
+    const draw = input.legalActions.find((a) => a.type === "draw_card")!;
+    const need = corpMissingConcreteDefenseDrawNeed(
+      input, draw, undefined, allocateCorpCentralDefenseFromAiFacts({ input }),
+      { knowledge: "known", disposition: "effect_missing" },
+    );
+    expect(need?.serverId).toBe(funded ? undefined : "rd");
+    const choice = chooseCorpAction(input);
+    expect(input.legalActions.find((a) => a.actionId === choice.actionId)?.type)
+      .toBe(funded ? "gain_credit" : "draw_card");
+    let next = startRdRunAfterTwoGains(paid);
+    expect(next.corp.credits).toBe(credits + 2 - debt);
+    if (remaining) next = apply(next, payout(next));
+    const rez = getLegalActions(next, "corp").find((a) => a.type === "rez_ice");
+    expect(!!rez).toBe(funded);
+    if (rez) next = apply(next, rez);
+    assertReplay(state, next);
+  });
+
+  it.each([
+    { due: 0, rack: 0, early: false, funded: true },
+    { due: 0, rack: 0, early: true, funded: true },
+    { due: 1, rack: 0, early: true, funded: false },
+    { due: 0, rack: 1, early: false, funded: false },
+    { due: 0, rack: 3, early: true, funded: false },
+  ])("requires an exact future payout for Sumo with due $due, rack $rack and early release $early", ({
+    due, rack, early, funded,
+  }) => {
+    const state = preparedOriginalTerminalReserve(0, 2, 98);
+    const contract = contractId(state);
+    state.cardInstances[contract]!.advancementCounters = early ? 3 : 2;
+    if (due) state.activeObligationDebtCount = due;
+    if (rack) {
+      const source = addRezzedCorpRootForTest(state, 657, "r2", "rack");
+      state.cardInstances[source]!.counters = { bit: rack };
+    }
+    const deck = rack
+      ? { ...ORIGINAL_DECK, cards: [...ORIGINAL_DECK.cards, { id: 657, quantity: 1 }] }
+      : ORIGINAL_DECK;
+    const payout = (current: GameState) => getLegalActions(current, "corp").find(
+      (a) => a.source === contract && a.payload?.restrictedCreditGainComplete === true,
+    )!;
+    const start = early ? apply(state, payout(state)) : state;
+    const input = decisionInput(start, deck);
+    const draw = input.legalActions.find((a) => a.type === "draw_card")!;
+    const need = corpMissingConcreteDefenseDrawNeed(
+      input, draw, undefined, allocateCorpCentralDefenseFromAiFacts({ input }),
+      { knowledge: "known", disposition: "effect_missing" },
+    );
+    expect(need?.serverId).toBe(funded ? undefined : "rd");
+    let next = startRdRunAfterTwoGains(start);
+    expect(next.corp.credits).toBe(2 - due);
+    const routes = decisionInput(next, deck).corpRestrictedCreditRouteQuotes ?? [];
+    expect(routes).toHaveLength(funded ? 1 : 0);
+    for (let i = 0; i < 2; i++) next = apply(next, payout(next));
+    const offers = getLegalActions(next, "corp").filter((a) => a.type === "rez_ice");
+    expect(offers).toHaveLength(due ? 0 : rack ? 2 : 1);
+    if (funded) next = apply(next, offers[0]!);
+    assertReplay(state, next);
+  });
+
   it("does not replace defense draw with a bank preparation for visibly breakable ICE", () => {
     const state = preparedOriginalTerminalReserve(3, 2);
     RealEngineFixtureBuilder.forState(state)
