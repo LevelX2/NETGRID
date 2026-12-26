@@ -47,6 +47,31 @@ vorgeschalteten Finanzierung gibt `fundingGap` den Fehlbetrag vor
 dieser Finanzierung an. Daher kann das Modul einen Weg schon für
 machbar halten, der zunächst eine Geldaktion voraussetzt.
 
+### Warum eine Agendasuche beginnt oder ausbleibt
+
+Für die [freie Agendasuche](corp-plan-contracts.md#10-corphand_and_agenda_management)
+tragen die Einträge in `observation.ownerDecisions` den Zweck
+`assessment.purpose = agenda_search`. Die Stufe `need` erfasst eine
+Ablehnung durch die Wertung. `hq_agenda`, `remote_agenda` und
+`hq_and_remote` unterscheiden die Orte. Auch eine derzeit nicht wertbare
+Agenda kann die Suche sperren. Daraus allein folgt noch keine Aussage
+darüber, ob eine Suche ohne diese Sperre möglich oder sinnvoll wäre.
+
+Die Handplanung meldet Kapazität, Ziehhistorie, Reserve und den konkreten
+Ziehweg getrennt. `assessment.knowledge` gilt für den gemeldeten Grund.
+Der Inhalt der nächsten Karte bleibt bei einem Angebot offen
+(`boundary = unknown_draw`). Ein finanzierter Suchweg kann die
+Verteidigung schon vor der Zulassung beeinflussen. Bei `financedSearch`
+deshalb auch `defense.excluded` auf `funded_search_first` prüfen.
+
+Für einen angebotenen Weg verbinden `subject` und `action` die Stufen
+`route` und `admission`. `retained` gilt nur an dieser Stelle. Ein
+zulässiger Weg hat dort keine Ablehnungskategorie. Eine fehlende Prognose
+ist unbekannt, ein freiwilliger Sicherheitspuffer eine Empfehlung.
+Über die Wahl geben erst Plan, Ausführer und Ausführungsbeleg Auskunft.
+Der [native Vergleich](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
+prüft auch vertauschte verdeckte Ziehkarten.
+
 ## Drei Entscheidungen nach der Vorauswahl
 
 1. **Stellungswert.** Im G2-Vergleich B prüft die Suche pro Einstieg die

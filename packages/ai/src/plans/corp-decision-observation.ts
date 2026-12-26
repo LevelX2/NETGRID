@@ -19,7 +19,57 @@ export type CorpOwnerObservation = {
   subject: string;
   site?: string;
   retained: boolean;
+  assessment?: {
+    purpose: "agenda_search";
+    stage: "need" | "capacity" | "history" | "budget" | "route" | "admission";
+    knowledge: "known" | "unknown";
+    category:
+      | "impossible"
+      | "obligation"
+      | "unknown"
+      | "not_recommended"
+      | "not_chosen"
+      | null;
+    financedSearch?: boolean;
+    boundary?: "unknown_draw";
+  };
 };
+
+export function observeAgendaSearch(rows: CorpOwnerObservation[]) {
+  type Assessment = NonNullable<CorpOwnerObservation["assessment"]>;
+  return (
+    stage: Assessment["stage"],
+    reason: string,
+    category: Assessment["category"],
+    action: string | null = null,
+    subject = "agenda_search",
+    offer?: { site: string | undefined; financedSearch: boolean },
+  ): undefined => {
+    rows.push({
+      module:
+        stage === "need"
+          ? "corp.score_agenda"
+          : "corp.hand_and_agenda_management",
+      reason,
+      subject,
+      action,
+      ...(offer?.site ? { site: offer.site } : {}),
+      retained: category === null,
+      assessment: {
+        purpose: "agenda_search",
+        stage,
+        category,
+        knowledge: category === "unknown" ? "unknown" : "known",
+        ...(offer
+          ? {
+              financedSearch: offer.financedSearch,
+              boundary: "unknown_draw" as const,
+            }
+          : {}),
+      },
+    });
+  };
+}
 
 export type ObservedCorpProbe = CorpStrategyProbe & {
   draws?: CorpScoreDrawObservation[];

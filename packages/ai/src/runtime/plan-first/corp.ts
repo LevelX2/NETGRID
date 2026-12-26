@@ -19,7 +19,10 @@ import {
   observeIceClaims,
   observeLegalIce,
 } from "../../plans/corp-strategy-probe";
-import type { ObservedCorpProbe as CorpStrategyProbe } from "../../plans/corp-decision-observation";
+import {
+  observeAgendaSearch,
+  type ObservedCorpProbe as CorpStrategyProbe,
+} from "../../plans/corp-decision-observation";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
   candidateIsVisibleCorpIceInstall,
@@ -326,8 +329,24 @@ export function corpContext(
     baseDomain,
     preArbitrationHandFacts,
   );
-  if (strategy?.ownerDecisions)
-    for (const draw of drawAdmittedDomain.drawArbitrations ?? [])
+  if (strategy?.ownerDecisions) {
+    const observeSearch = observeAgendaSearch(strategy.ownerDecisions);
+    for (const draw of drawAdmittedDomain.drawArbitrations ?? []) {
+      if (draw.purpose === "agenda_search") {
+        // The deckout threshold includes a discretionary three-card buffer.
+        observeSearch(
+          "admission",
+          draw.disposition,
+          draw.disposition === "admitted"
+            ? null
+            : draw.disposition === "blocked_unknown_projection"
+              ? "unknown"
+              : "not_recommended",
+          draw.actionId,
+          draw.routeId,
+        );
+        continue;
+      }
       strategy.ownerDecisions.push({
         module: draw.ownerModuleId,
         subject: draw.routeId,
@@ -335,6 +354,8 @@ export function corpContext(
         reason: draw.disposition,
         retained: draw.disposition === "admitted",
       });
+    }
+  }
   const arbitratedDomain = withCorpHostedBankRestTurnDevelopment(
     input,
     sourceBoundCandidates,
@@ -762,6 +783,7 @@ function buildCorpDomain(
     input,
     candidates,
     centralDefenseAllocation,
+    strategy?.ownerDecisions && observeAgendaSearch(strategy.ownerDecisions),
   );
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
