@@ -39,6 +39,16 @@ test("a fixture that replaces modules isolates its tests, others share", (t) => 
   );
   assert.equal(instance.replaces, true);
   assert.equal(instance.source, false);
+  file("test-host.ts", "configureLegalActionHostComposition(host);");
+  const hostFixture = file("actions.test.ts", 'import "./test-host";');
+  assert.equal(inspectTest(hostFixture, new Map()).processState, true);
+  assert.equal(
+    inspectTest(
+      file("damage.test.ts", "configureDamageCoreHost(host);"),
+      new Map(),
+    ).processState,
+    true,
+  );
   file("plain.ts", 'import "./cycle"; export const a = 1;');
   file("cycle.ts", 'import "./plain";');
   file("through.ts", 'export * from "./spy";');

@@ -84,6 +84,18 @@ for (const [directory, count] of [
       assert.equal(byFile(mocked).name, "source");
       assert.equal(byFile(plain).name, "isolated");
       if (suite === "engine") {
+        for (const hostTest of [
+          "game/legal-action-hosts.test.ts",
+          "game/apply/apply-action-hosts.test.ts",
+          "game/damage/damage-core.test.ts",
+          "game/engine-runtime-internal/runtime-domains.test.ts",
+          "game/run/successful-run-interventions.test.ts",
+        ])
+          assert.equal(byFile(hostTest).name, "isolated", hostTest);
+        assert.equal(
+          byFile("randomized-trace-bid-selection.test.ts").name,
+          "shared",
+        );
         assert.equal(byFile("public-entry-import.test.ts").name, "source");
         assert.equal(byFile("src/game/player-offer.test.ts").name, "source");
       }
