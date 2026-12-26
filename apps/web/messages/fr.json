@@ -3839,6 +3839,8 @@
       "badPublicityResponseApplied": "La Corpo reçoit {amount} mauvaise publicité et en a maintenant {after}.",
       "breakerPayment": "{amount, plural, one {# crédit payé} other {# crédits payés}} : {sources}.",
       "breakerPaymentPoolOnly": "{amount, plural, one {# crédit payé} other {# crédits payés}}.",
+      "pumpFundingOpened": "{subject} : Ouverture de la fenêtre de paiement pour renforcer {breaker}.",
+      "breakFundingOpened": "{subject} : Ouverture de la fenêtre de paiement pour briser {count, plural, one {le sous-programme} other {les sous-programmes}} {numbers} de {ice} avec {breaker}.",
       "breakerPaymentFree": "Sans frais.",
       "breakerPaymentSource": "{amount} de {source}",
       "breakerReserveLeft": "{remaining, plural, one {# crédit restant} other {# crédits restants}}",

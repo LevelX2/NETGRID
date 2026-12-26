@@ -1,3 +1,4 @@
+import { opensBreakerFunding } from "../features/chronicle/model/breaker-payment";
 import {
   payloadBooleanValue,
   resolvedEffectsFromPayload,
@@ -883,6 +884,7 @@ export function actionSoundForActionType(
   payload?: Record<string, unknown>,
 ): ActionSoundKind | undefined {
   if (payload) {
+    if (opensBreakerFunding(actionType, payload)) return undefined;
     if (tagGainAmountFromPublicPayload(payload) > 0) return "gain_tag";
     if (damageAudioCueFromPublicPayload(payload)) return undefined;
     if (

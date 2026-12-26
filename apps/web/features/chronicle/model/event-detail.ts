@@ -1,3 +1,4 @@
+import { opensBreakerFunding } from "./breaker-payment";
 import { deckHostDetail } from "./chronicle-deck-host";
 import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
 import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
@@ -428,6 +429,8 @@ export function chronicleEventDetail(
   subject: string,
   server: string,
 ): ChronicleDetail | undefined {
+  const p = event.publicPayload;
+  if (opensBreakerFunding(p.actionType ?? event.type, p)) return;
   // A completion change already carries the complete public outcome.
   const completion = maintenanceCompletionDetail(event, context);
   if (completion) return completion;

@@ -1,3 +1,4 @@
+import { breakerFundingTitle, opensBreakerFunding } from "./breaker-payment";
 import { basicResourceTrashPayment } from "./chronicle-corp-resource-trash";
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { storedAccessTrashChronicle } from "./stored-access-trash";
@@ -259,6 +260,7 @@ export function formatSemanticChronicleEvent(
       undefined,
     translate,
   );
+  const funding = opensBreakerFunding(actionType, payload);
   let titleKey = semanticChronicleTitleKey(actionType);
   if (payload.requiredInstallRun === "start" && actionType === "start_run")
     titleKey = "event.requiredInstallRunStarted";
@@ -657,6 +659,17 @@ export function formatSemanticChronicleEvent(
         : "event.cardAdvancedBeforeServer";
     else if (stringValue(payload.serverLabel) || stringValue(payload.serverId))
       titleKey = "event.cardAdvancedAtServer";
+  } else if (funding) {
+    explicitTitle = breakerFundingTitle(
+      event,
+      subject,
+      cardTitle,
+      publicCardTitle(
+        cardDefinitionIdValue(payload.targetIceDefinitionId),
+        context.cardPresentationsById,
+      ) ?? stringValue(payload.targetIceTitle),
+      translate,
+    );
   } else if (actionType === "pump_breaker") {
     titleKey =
       (numberValue(payload.pumpStrengthAmount) ?? 0) < 0

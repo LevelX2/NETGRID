@@ -1,6 +1,6 @@
 import { endTurnSourceTrash } from "./leave-play-payment";
 import { rezPayment, rezPaymentText } from "./rez-payment";
-import { breakerPayment, breakerPaymentText, pumpPayment } from "./breaker-payment";
+import { breakerPayment, breakerPaymentText, opensBreakerFunding, pumpPayment } from "./breaker-payment";
 import { hostedCreditActionTitle, installPaymentText, runnerInstallPayment } from "./credit-payment";
 import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
@@ -61,6 +61,7 @@ export function chronicleEventSupplement(
 ): ChronicleItem {
   const t = context.translate!;
   const p = event.publicPayload;
+  if (opensBreakerFunding(p.actionType ?? event.type, p)) return item;
   const n = (...keys: string[]) => firstNumber(p, keys);
   const s = (...keys: string[]) => firstString(p, keys);
   const name = (id: CardDefinitionId | undefined) =>

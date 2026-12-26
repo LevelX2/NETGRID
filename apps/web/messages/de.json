@@ -3839,6 +3839,8 @@
       "badPublicityResponseApplied": "Die Korp erhält {amount} schlechte Publicity und hat jetzt {after}.",
       "breakerPayment": "{amount, plural, one {# Credit} other {# Credits}} bezahlt: {sources}.",
       "breakerPaymentPoolOnly": "{amount, plural, one {# Credit} other {# Credits}} bezahlt.",
+      "pumpFundingOpened": "{subject}: Zahlungsfenster geöffnet, um {breaker} zu verstärken.",
+      "breakFundingOpened": "{subject}: Zahlungsfenster geöffnet, um mit {breaker} {count, plural, one {Subroutine} other {die Subroutinen}} {numbers} von {ice} zu brechen.",
       "breakerPaymentFree": "Kostenfrei.",
       "breakerPaymentSource": "{amount} von {source}",
       "breakerReserveLeft": "{remaining, plural, one {# Credit übrig} other {# Credits übrig}}",

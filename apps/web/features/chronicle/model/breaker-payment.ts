@@ -23,6 +23,50 @@ export type BreakerPayment = RunnerPayment & {
   badPublicityCredits: number;
 };
 
+export function opensBreakerFunding(
+  action: unknown,
+  payload: Record<string, unknown>,
+): boolean {
+  return (
+    (action === "pump_breaker" || action === "break_subroutine") &&
+    payload.runnerCostPenaltySupportWindowOpened === true
+  );
+}
+
+export function breakerFundingTitle(
+  event: PublicGameEvent,
+  subject: string,
+  breaker: string,
+  ice: string | undefined,
+  translate: ChronicleTranslate,
+): string {
+  const p = event.publicPayload;
+  if (p.actor !== "runner" || readBreakerPayment(event))
+    throw Error("chronicle_breaker_funding_conflict");
+  if (!breaker || breaker === translate("card.unknown"))
+    throw Error("chronicle_breaker_funding_source_missing");
+  if ((p.actionType ?? event.type) === "pump_breaker")
+    return translate("event.pumpFundingOpened", { subject, breaker });
+  const indexes = p.subroutineIndexes ?? [p.subroutineIndex];
+  if (
+    !ice ||
+    !Array.isArray(indexes) ||
+    !indexes.length ||
+    !indexes.every(
+      (i) => typeof i === "number" && Number.isSafeInteger(i) && i >= 0,
+    ) ||
+    new Set(indexes).size !== indexes.length
+  )
+    throw Error("chronicle_breaker_funding_target_missing");
+  return translate("event.breakFundingOpened", {
+    subject,
+    breaker,
+    ice,
+    count: indexes.length,
+    numbers: indexes.map((index) => Number(index) + 1).join(", "),
+  });
+}
+
 function amount(value: unknown) {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0)
     throw Error("chronicle_breaker_payment_amount_missing");

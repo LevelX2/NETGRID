@@ -3839,6 +3839,8 @@
       "badPublicityResponseApplied": "The Corp gains {amount} bad publicity and now has {after}.",
       "breakerPayment": "Paid {amount, plural, one {# credit} other {# credits}}: {sources}.",
       "breakerPaymentPoolOnly": "Paid {amount, plural, one {# credit} other {# credits}}.",
+      "pumpFundingOpened": "{subject}: Opened the payment window to boost {breaker}.",
+      "breakFundingOpened": "{subject}: Opened the payment window to break {count, plural, one {subroutine} other {subroutines}} {numbers} on {ice} with {breaker}.",
       "breakerPaymentFree": "Free of charge.",
       "breakerPaymentSource": "{amount} from {source}",
       "breakerReserveLeft": "{remaining, plural, one {# credit left} other {# credits left}}",

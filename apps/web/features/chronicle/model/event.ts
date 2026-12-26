@@ -1,3 +1,5 @@
+import { opensBreakerFunding } from "./breaker-payment";
+import { germanChronicleTranslate } from "./german-chronicle";
 import { visibleCardFields } from "./card-details";
 import type { PublicGameEvent } from "@netgrid/shared";
 import type { ChronicleContext, ChronicleItem, ChronicleViewer } from "./types";
@@ -16,10 +18,16 @@ export function formatChronicleEvent(
   side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
-  if (context.translate)
+  if (
+    context.translate ||
+    opensBreakerFunding(
+      event.publicPayload.actionType ?? event.type,
+      event.publicPayload,
+    )
+  )
     return formatSemanticChronicleEvent(event, side, {
       ...context,
-      translate: context.translate,
+      translate: context.translate ?? germanChronicleTranslate,
     });
   const { facts, item } = prepareEvent(event, side, context);
   const { payload, actor, actionUse, subject, label, turnNumber, turnSide } =
