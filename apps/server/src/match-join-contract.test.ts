@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { describe, expect, it } from "vitest";
 import { WebSocket, type RawData } from "ws";
-import { applyMatchChronicleDelta, type ApiServerWireMessage } from "@netgrid/shared";
+import { applyMatchChronicleDelta, applyMatchViewDeltaV1, type ApiServerWireMessage } from "@netgrid/shared";
 import { createNetgridHttpServer } from "./http-server";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 import { loadDeploymentConfig } from "./internet-hardening";
@@ -10,7 +10,12 @@ import {
   MaintenanceAuthService,
 } from "./maintenance-auth";
 
-async function fixture() {
+async function fixture(viewDelta = false) {
+  const measure = process.env.NETGRID_CHRONICLE_MEASURE === "1";
+  const origin = measure ? process.env.NETGRID_WEB_BASE_URL! : "http://127.0.0.1:3100";
+  const port = measure ? Number(new URL(process.env.NETGRID_SERVER_BASE_URL!).port) : 0;
+  if (measure && (!origin || !port || port === 3100 || port === 8787))
+    throw new Error("Missing isolated measurement endpoints");
   const storage = new InMemoryMatchStorage();
   const service = new MultiplayerService(storage, {
     tokenSalt: "isolated-join-contract",
@@ -25,31 +30,47 @@ async function fixture() {
   if (!created.playerView) throw new Error("Missing active player view");
   const handle = createNetgridHttpServer(service, {
     deploymentConfig: loadDeploymentConfig({
-      NETGRID_ALLOWED_ORIGINS: "http://127.0.0.1:3100",
+      ...(measure ? {
+        NETGRID_WEB_BASE_URL: origin,
+        NETGRID_SERVER_BASE_URL: process.env.NETGRID_SERVER_BASE_URL,
+      } : {}),
+      NETGRID_ALLOWED_ORIGINS: origin,
     } as NodeJS.ProcessEnv),
     maintenanceAuth: new MaintenanceAuthService(
       new InMemoryMaintenanceCredentialStore(),
     ),
   });
   await new Promise<void>((resolve) =>
-    handle.server.listen(0, "127.0.0.1", resolve),
+    handle.server.listen(port, "127.0.0.1", resolve),
   );
   const address = handle.server.address();
   if (!address || typeof address === "string")
     throw new Error("Missing server address");
   const socket = new WebSocket(`ws://127.0.0.1:${address.port}/ws`, {
-    origin: "http://127.0.0.1:3100",
+    origin,
   });
   const frames: ApiServerWireMessage[] = [];
-  socket.on("message", (raw) =>
-    frames.push(JSON.parse(raw.toString()) as ApiServerWireMessage),
-  );
+  socket.on("message", (raw) => {
+    const json = raw.toString();
+    const frame = JSON.parse(json) as ApiServerWireMessage;
+    frames.push(frame);
+    if (measure && frame.type.startsWith("state_update")) {
+      console.info("CHR_TRANSFER", {
+        viewDelta,
+        type: frame.type,
+        bytes: Buffer.byteLength(json),
+        events: frame.type === "state_update"
+          ? frame.payload.playerView.publicEvents.length
+          : 1,
+      });
+    }
+  });
   await once(socket, "open");
-  function next(type: ApiServerWireMessage["type"]): Promise<ApiServerWireMessage> {
+  function next(...types: ApiServerWireMessage["type"][]): Promise<ApiServerWireMessage> {
     return new Promise((resolve) => {
       const listener = (raw: import("ws").RawData) => {
         const message = JSON.parse(raw.toString()) as ApiServerWireMessage;
-        if (message.type === type) {
+        if (types.includes(message.type)) {
           socket.off("message", listener);
           resolve(message);
         }
@@ -61,12 +82,16 @@ async function fixture() {
     socket.send(
       JSON.stringify({
         type: "join_match",
-        payload: { matchId: created.matchId, side: "runner", sessionToken },
+        payload: {
+          matchId: created.matchId, side: "runner", sessionToken,
+          ...(viewDelta ? { stateDeltaVersion: 1 } : {}),
+        },
       }),
     );
   return {
     service,
     storage,
+    origin,
     created: { ...created, playerView: created.playerView },
     socket,
     frames,
@@ -201,8 +226,8 @@ describe("authenticated WebSocket match contract", () => {
       await f.close();
     }
   });
-  it("binds numeric HTTP and socket offers and resynchronizes the side after a multi-step and a single-step update", async () => {
-    const f = await fixture();
+  it.each([false, true])("binds numeric HTTP and socket offers and resynchronizes the side after a multi-step and a single-step update (view delta %s)", async (viewDelta) => {
+    const f = await fixture(viewDelta);
     try {
       const acknowledgement = f.next("match_joined");
       f.join();
@@ -289,7 +314,7 @@ describe("authenticated WebSocket match contract", () => {
       expect(base.payload.playerView.stateVersion).toBeGreaterThan(
         state.playerView.stateVersion + 1,
       );
-      const update = f.next("state_update_delta");
+      const update = f.next("state_update_delta", "state_update_view_delta_v1", "state_update");
       f.socket.send(
         JSON.stringify({
           type: "advance_ai",
@@ -301,9 +326,11 @@ describe("authenticated WebSocket match contract", () => {
         }),
       );
       const delta = await update;
-      if (delta.type !== "state_update_delta")
+      if (delta.type !== "state_update_delta" && delta.type !== "state_update_view_delta_v1")
         throw new Error("Missing chronicle delta");
-      expect(delta.payload.playerView).not.toHaveProperty("publicEvents");
+      expect(delta.type).toBe(viewDelta ? "state_update_view_delta_v1" : "state_update_delta");
+      if (delta.type === "state_update_delta")
+        expect(delta.payload.playerView).not.toHaveProperty("publicEvents");
       const wrongSide = f.next("error");
       f.socket.send(
         JSON.stringify({
@@ -320,11 +347,12 @@ describe("authenticated WebSocket match contract", () => {
       );
       const full = await snapshot;
       if (full.type !== "state_update") throw new Error("Missing full resync");
-      expect(applyMatchChronicleDelta(base.payload, delta)).toEqual(
-        full.payload,
-      );
+      const reconstructed = delta.type === "state_update_delta"
+        ? applyMatchChronicleDelta(base.payload, delta)
+        : applyMatchViewDeltaV1(base.payload, delta);
+      expect(reconstructed).toEqual(full.payload);
       const replacement = new WebSocket(f.socket.url, {
-        origin: "http://127.0.0.1:3100",
+        origin: f.origin,
       });
       try {
         await once(replacement, "open");
