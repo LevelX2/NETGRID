@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { iceQuoteReason, showIceRoutes } from "./corp-ice-report.mjs";
+import { showRemote } from "./corp-remote-report.mjs";
 import { showIncome, showInvestments } from "./corp-economy-report.mjs";
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
 import type { HandReview } from "./corp-hand-review.mts";
@@ -2130,6 +2131,7 @@ function details(
   showProtectionDraws(w, lines);
   if (hand?.index === w.index) showHand(w, hand, lines);
   if (development?.index === w.index) showDevelopment(w, development, lines);
+  showRemote(w, lines, label, cell, (id) => action(w, id));
   showIceRoutes(w, lines, label, cell, (id) => action(w, id));
   showInvestments(w, lines, label, cell);
   showIncome(w, lines, label, cell, (id) => action(w, id));
@@ -2229,6 +2231,7 @@ function details(
   for (const p of w.proposals)
     if (
       p.outcome !== "retained" &&
+      !(p.stage === "remote_site" && w.defense?.sites.gate === "open") &&
       !installOrigin(w, p.scoreOrigin) &&
       !(
         p.stage === "central_scan" &&

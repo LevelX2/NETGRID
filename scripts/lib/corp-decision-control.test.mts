@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { showRemote } from "./corp-remote-report.mjs";
 import { test } from "node:test";
 import {
   voicemail,
@@ -72,20 +73,21 @@ function sample(
     { batch, game, audit: detailed } = run(true);
   compareDecisionControls(base, detailed);
   assert(game.matchId);
+  const windows = explainCorpDecisions(batch);
   const markdown = renderCorpDecisions({
     standard: mode === "reference",
     ...(mode === "maestro" ? { maestro: maestroPlanCompetition } : {}),
     start: game.matchId,
     version: "native",
     actions: game.actions,
-    windows: explainCorpDecisions(batch),
+    windows,
     audit: detailed,
     termination: game.terminationKind,
   });
   assert.doesNotMatch(markdown, /undefined|NaN|#null/);
   assert.match(markdown, /Angebot · .*Journal · .*Kasse .*Klicks/);
   assert.match(markdown, /Danach · Aktion/);
-  return { base, detailed, markdown };
+  return { base, detailed, markdown, windows };
 }
 
 test("reference control binds costs and the following command as well as plan, executor, route and step", () => {
@@ -256,6 +258,11 @@ test("the private report distinguishes an unfunded defense, a rejected preparati
     iceSection(markdown, 25),
     /Data Wall #\w+ · Plan Neues Fort · eingebaut vor r1/,
   );
+  const bound = markdown.split("### Aktion 57\n")[1]!.split("### Aktion")[0]!;
+  assert.match(
+    bound,
+    /r1 \| – \| Beurteilung offen \| Gewählt · Bisherige Bindung bleibt bestehen/,
+  );
   const tie = iceSection(markdown, 56);
   assert.match(
     tie,
@@ -297,7 +304,33 @@ test("the private report distinguishes an unfunded defense, a rejected preparati
 });
 
 test("the private report keeps early stops separate from the three safekeeping checks", () => {
-  const { markdown } = sample("maestro", ivoryBastion(238));
+  const { markdown, windows } = sample("maestro", ivoryBastion(238));
+  const remote = windows.find((w) => w.index === 77)!;
+  const defense = remote.defense!;
+  const decision = defense.band.decision!;
+  assert(decision.kind === "score");
+  const same = (s: string) => s;
+  for (const change of [
+    { actions: ["other"] },
+    { scoreAction: decision.actions[0]! },
+  ]) {
+    const lines: string[] = [];
+    showRemote(
+      {
+        ...remote,
+        defense: {
+          ...defense,
+          band: { ...defense.band, decision: { ...decision, ...change } },
+        },
+      },
+      lines,
+      same,
+      same,
+      same,
+    );
+    assert.match(lines.join("\n"), /Fortauftrag 7 .*nicht in der engeren Wahl/);
+    assert.doesNotMatch(lines.join("\n"), /Vorauswahl für Wertung/);
+  }
   checkIceDraw(markdown);
   const five = markdown.split("### Aktion 5\n")[1]!.split("### Aktion")[0]!;
   assert.match(
@@ -311,6 +344,14 @@ test("the private report keeps early stops separate from the three safekeeping c
   assert.match(
     iceSection(markdown, 40),
     /Schutz sein Ziel erreicht und die Reserven gewahrt bleiben.*auch bei genügend Credits/,
+  );
+  assert.match(
+    iceSection(markdown, 52),
+    /Fortauftrag 7 .*Wall of Static r1 .*P6 · Nur als Folgeschritt/,
+  );
+  assert.match(
+    iceSection(markdown, 77),
+    /Fortauftrag 7 .*Wall of Static r1 .*nicht in der engeren Wahl · Vorauswahl für Wertung P4 vor Verteidigung P6/,
   );
   const prep = iceSection(markdown, 78);
   assert.match(
@@ -365,6 +406,24 @@ test("the private report keeps early stops separate from the three safekeeping c
     section,
     /\*\*Vorsorgliche Sicherung\*\* · Wege 3 · Vor dem Vergleich abgebrochen 0 · Vergleich offen 0 · Vergleich vollständig 3 · Zugelassen 2/,
   );
+  assert.match(
+    section,
+    /Wertungsfort\*\* · r1 · Kein weiterer Auftrag aus der Fortwahl/,
+  );
+  assert.match(
+    section,
+    /r1 \| agenda:c2nx:new_remote \| Für Wertung vorgesehen .*Gewählt · Bisherige Bindung/,
+  );
+  assert.equal(
+    section.match(/Anderes Projekt am selben Ort bevorzugt/g)?.length,
+    2,
+  );
+  assert.equal(
+    section.match(/r2 \| agenda:.*Zurückgestellt · Ort bereits gebunden/g)
+      ?.length,
+    3,
+  );
+  assert.doesNotMatch(section, /Fortauftrag \d/);
   assert.match(section, /Geprüfte Einbaubefehle 3 · Identifizierte Punkte 9/);
   assert.equal(
     section.match(/Abbruch bei der Wertungsfortsetzung/g)?.length,
@@ -500,6 +559,14 @@ test("the report distinguishes the route that survived from an earlier refusal a
   assert.equal(receipt(28)?.length, 2);
   assert.deepEqual(receipt(29), receipt(28));
   assert.deepEqual(receipt(31), receipt(28));
+  assert.match(
+    section(59),
+    /Wertungsfort\*\* · Neues Fort · Unterstützung angefordert/,
+  );
+  assert.match(
+    section(59),
+    /Kein Angebot mit passender Bindung an Fort und Auftrag belegt/,
+  );
   assert.match(section(59), /2 von 2 Schritten bestätigt/);
   assert.match(section(59), /\*\*Ausgeführt\*\* · Grundgeld/);
   assert.match(

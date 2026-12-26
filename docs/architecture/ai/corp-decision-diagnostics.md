@@ -74,6 +74,15 @@ Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Überlegungen rekonstruieren, für die ein Modul kein Signal erzeugt hat.
 Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
 
+**Wertungsfort** trennt die Ortswahl von der Auswahl unter mehreren
+Wertungsprojekten am selben Ort. Der Projektname kann das ursprüngliche
+Einbauziel enthalten. Der Ort in der ersten Spalte gilt für die aktuelle
+Entscheidung. Die Auswahl des Forts belegt weder einen Einbau noch einen
+erfolgreichen Schutz. Der Bericht ordnet ein Angebot nur über Fort,
+Elternplan, Projekt und Bedarf zu. Bei einem ICE zeigt die Nummer des
+Vorschlags auf denselben Auftrag unter **Schutz durch ICE**. Eine fehlende
+Zuordnung lässt die Verfügbarkeit einer passenden Aktion offen.
+
 **Sofortige Einnahmen** verbindet eigenständige Geldangebote mit ihrem
 Wirtschaftsplan. Das Netto des Angebots und der gebundene Geldeingang
 können sich etwa durch Pfändung unterscheiden. Eine fehlende Prognose
