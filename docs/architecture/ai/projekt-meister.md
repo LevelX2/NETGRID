@@ -32,7 +32,7 @@ und Gewichte bleiben erhalten.
 Geldquellen, die kein Angebot erreichen, und Fortaufträge ohne belegten
 Ausbauschritt. Danach folgt A5. Die gemischte Zahlung gehört zu A8.
 Die [Pflichtzahlung am Zugende](#paket-2--gemeinsame-berechnungen-und-ausführung)
-bleibt ein separater Regelfehler der Engine.
+verwendet jetzt ausschließlich frei verfügbare Credits.
 
 Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
 ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
@@ -464,12 +464,13 @@ Zahlungsquelle belegt keinen eindeutigen Weg aus den gespeicherten Marken.
   Eine mögliche Aktivierung belegt weder ihre Auswahl noch einen
   gestoppten Run. Die fällige Zahlung am Zugende mit ausschließlich
   zweckgebundenen Mitteln ist ein eigener Regelfall der Engine.
-  [Die Abrechnung](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts#L619)
-  akzeptiert derzeit bei null freien Credits einen ausschließlich für
-  Einbau oder Aktivierung vorgesehenen Betrag. Bei einer fälligen Zahlung von
-  einem Credit ändert das den Sieger. Vor einer Korrektur null und einen freien Credit
-  mit und ohne vorherige Auszahlung bei Vorschau, realer Abrechnung und
-  Replay unterscheiden. Die KI darf das Ergebnis der Engine nicht ersetzen.
+  [Die Abrechnung](../../../packages/engine/src/game/engine-runtime-internal/turn-end-runtime-resolvers.ts#L620)
+  prüft den [freien Betrag](../../../packages/engine/src/game/payment/corp-general-credit-availability.ts).
+  Einbau- und Rez-Guthaben zählt zum angezeigten Gesamtbetrag und
+  steht für diese Verpflichtung nicht zur Verfügung. Reicht das freie
+  Guthaben nicht aus, gewinnt der Runner ohne Teilzahlung. Die [Tests
+  zur Pflichtzahlung](../../../packages/engine/src/index-tests/proteus/corp-asset-upgrade-utility.test.ts)
+  vergleichen Vorschau, Zahlung, Rest, Sieger und Replay.
 
 ## Phasen C und D · Maestro schrittweise ändern
 

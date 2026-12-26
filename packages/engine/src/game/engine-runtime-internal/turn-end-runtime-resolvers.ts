@@ -27,6 +27,7 @@ import {
 } from "../turn/end-turn-tag-continuation";
 import { definitionFor } from "../state/card-server-lookup";
 import { credits, spendCredits } from "../state/economy-mutation";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import {
   ensureCorpTurnFlags,
   ensureRunnerTurnFlags,
@@ -623,7 +624,7 @@ export function createTurnEndRuntimeResolvers(
     const obligations = deps.activeObligationCount(state);
     if (obligations <= 0) return;
     const creditsBefore = state.corp.credits;
-    if (creditsBefore < obligations) {
+    if (corpGeneralCreditAvailability(state) < obligations) {
       state.winner = "runner";
       state.gameEndReason = "obligation_debt_unpaid";
       state.phase = "game_over";

@@ -332,8 +332,8 @@ sind A0, A2 und A3 abgeschlossen. Auf `c21d7cfe91` bestätigen acht
 Ausführungen mit Replay die neutrale Aufzeichnung für Oldboy und
 Maestro H auf zwei festen Starts. [A4](../architecture/ai/projekt-meister.md#a4--investition-und-fortausbau)
 bei fehlenden Einnahmeangeboten und der Übergabe vom Fortplan an die
-Verteidigung fortsetzen. Die Pflichtzahlung am Zugende ist ein eigener
-offener Regelfall. Zu B1 liegen Einzelfälle für Frage 4 und 5 vor.
+Verteidigung fortsetzen. Die Engine berücksichtigt bei der Pflichtzahlung am
+Zugende ausschließlich frei verfügbare Credits. Zu B1 liegen Einzelfälle für Frage 4 und 5 vor.
 Ein Gewinn an Spielstärke ist noch nicht belegt.
 
 ## Lernende Corporation

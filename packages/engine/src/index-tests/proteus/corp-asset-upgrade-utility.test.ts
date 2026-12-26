@@ -5,6 +5,7 @@ import {
   getLegalActions,
   getPlayerView,
   hashState,
+  quoteCorpTurnCompletion,
   replayEvents,
 } from "../../index";
 import {
@@ -704,6 +705,70 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
     expect(state.cardInstances[useCybertech]?.advancementCounters).toBe(0);
     expect(state.eventLog.at(-1)?.publicPayload.damageAmount).toBe(5);
   });
+
+  it.each([
+    [0, false, 1, 0],
+    [0, true, 1, 0],
+    [1, false, 1, 1],
+    [1, true, 1, 1],
+    [1, true, 2, 0],
+    [3, true, 2, 2],
+  ] as const)(
+    "settles only free credits at turn end with Government Contract (free %i, payout %s, due %i, paid %i)",
+    (free, payout, due, paid) => {
+      const initial = baseState("government-obligation");
+      const source = addCorpRoot(
+        initial,
+        GOVERNMENT_CONTRACT,
+        "government",
+        "r1",
+      );
+      initial.cardInstances[source]!.advancementCounters = 1;
+      const before = goCorpMain(initial);
+      for (const id of before.corp.hq.slice()) removeEverywhere(before, id);
+      before.corp.credits = free;
+      before.corp.clicks = 0;
+      before.activeObligationDebtCount = due;
+      const state = payout
+        ? apply(
+            before,
+            "corp",
+            (a) => a.type === "activated_card_ability" && a.source === source,
+          )
+        : before;
+      const total = free + (payout ? 3 : 0);
+      expect(state.corp.credits).toBe(total);
+      const end = mustAction(state, "corp", (a) => a.type === "end_turn");
+      const hash = hashState(state);
+      const preview = quoteCorpTurnCompletion(state, end);
+      expect(hashState(state)).toBe(hash);
+      expect(preview).toMatchObject({
+        transition: paid ? "runner_turn_start" : "obligation_debt_unpaid",
+        creditsPaid: paid,
+      });
+      const after = apply(state, "corp", (a) => a.actionId === end.actionId);
+      expect(after.eventLog.at(-1)?.publicPayload).toMatchObject({
+        obligationDebtPaymentDue: due,
+        obligationDebtPaymentPaid: paid,
+        corpCreditsBefore: total,
+        corpCreditsAfter: total - paid,
+      });
+      if (paid) {
+        expect(after.winner).toBeNull();
+        expect(after.activeSide).toBe("runner");
+        expect(after.corp.credits).toBe(free - paid);
+        expect(after.corpTemporaryInstallRezCredits).toBeUndefined();
+      } else {
+        expect(after.winner).toBe("runner");
+        expect(after.gameEndReason).toBe("obligation_debt_unpaid");
+        expect(after.corp.credits).toBe(total);
+        expect(
+          after.eventLog.at(-1)?.publicPayload.obligationDebtPaymentFailed,
+        ).toBe(true);
+      }
+      expectReplayStable(before, after);
+    },
+  );
 
   it("restricts Government Contract temporary credits to install and rez costs", () => {
     let state = baseState("pro014-government");
