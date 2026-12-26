@@ -1,7 +1,10 @@
 import { expect, it, afterEach } from "vitest";
 import { validateGameState, hashState } from "@netgrid/engine";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
-import type { CorpOwnerObservation } from "../plans/corp-decision-observation";
+import type {
+  CorpOwnerObservation,
+  ObservedCorpProbe,
+} from "../plans/corp-decision-observation";
 import { panzerDecision, panzerPosition } from "./panzer-position.test-support";
 import { searchPrefix } from "./panzer-search.test-support";
 
@@ -13,7 +16,8 @@ function observe(state: ReturnType<typeof panzerPosition>) {
   const control = panzerDecision(state);
   resetResidentPlanPortfolioMemory();
   const rows: CorpOwnerObservation[] = [];
-  const observed = panzerDecision(state, "corp", { ownerDecisions: rows });
+  const strategy: ObservedCorpProbe = { ownerDecisions: rows, exclusions: [] };
+  const observed = panzerDecision(state, "corp", strategy);
   expect(observed.action).toEqual(control.action);
   expect(observed.plan.route).toEqual(control.plan.route);
   expect(observed.plan.selectedStep).toEqual(control.plan.selectedStep);
@@ -21,6 +25,7 @@ function observe(state: ReturnType<typeof panzerPosition>) {
   expect(hashState(observed.after)).toBe(hashState(control.after));
   return {
     ...observed,
+    strategy,
     search: rows.filter((r) => r.assessment?.purpose === "agenda_search"),
   };
 }
@@ -132,4 +137,149 @@ it("retains a qualified search in the trace when the subsequent draw buffer bloc
   ]);
   expect(route[0]!.subject).toBe(route[1]!.subject);
   expect(action.actionId).not.toBe(draw.actionId);
+});
+
+// Put the first HQ ICE on Archives instead. Each of the next two
+// HQ runs skips the rez and encounter. Bind the discard to its new turn.
+function openHq() {
+  const { actions } = searchPrefix;
+  const branch: typeof searchPrefix = {
+    ...searchPrefix,
+    actions: [
+      ...actions.slice(0, 105),
+      ["corp", "cc.c43_7.archives.c43_7.0"],
+      ...actions.slice(106, 108),
+      ...actions.slice(110, 126),
+      ...actions.slice(128, 132),
+      [
+        "runner",
+        "rn",
+        { choiceId: "discard_runner_128", selectedOptionIds: ["card_c1rt"] },
+      ],
+      ["corp", "ce"],
+    ],
+  };
+  return panzerPosition(branch, branch.actions.length);
+}
+
+function shorten(state: ReturnType<typeof openHq>, count: number) {
+  // Synthetic horizon control from the same played position. Keep the
+  // first remaining agenda and the cards following it in the same order.
+  const rd = state.corp.rd;
+  const first = rd.findIndex(
+    (id) => state.cardInstances[id]!.definitionId === 6,
+  );
+  expect(first).toBeGreaterThanOrEqual(0);
+  for (const id of [...rd.splice(0, first), ...rd.splice(count)]) {
+    const card = state.cardInstances[id]!;
+    state.corp.archives.push(id);
+    card.zone = { side: "corp", zone: "archives" };
+    card.faceup = true;
+  }
+}
+
+function searchAndFunding(state: ReturnType<typeof openHq>) {
+  const { action, plan, search, strategy, input } = observe(state);
+  expect(input.playerView.own.clicks).toBe(3);
+  const routes = strategy.resources!.central.filter((r) => r.fort === "hq");
+  expect(routes).toHaveLength(2);
+  const ids = routes.map((r) => r.actionId).sort();
+  for (const { actionId, assessment } of routes) {
+    expect(assessment).toMatchObject({
+      status: "funding_only",
+      rezGap: 17 - state.corp.credits,
+    });
+    const install = input.legalActions.find((a) => a.actionId === actionId)!;
+    expect(install.payload).toMatchObject({
+      serverId: "hq",
+      postInstallRezQuoteFinalCredits: 17,
+    });
+  }
+  expect(search).toMatchObject([
+    {
+      retained: true,
+      reason: "staged",
+      site: "r1",
+      assessment: { financedSearch: true },
+    },
+    {
+      subject: search[0]!.subject,
+      action: search[0]!.action,
+      assessment: { stage: "admission" },
+    },
+  ]);
+  const excluded = strategy
+    .exclusions!.filter((x) => x.reason === "funded_search_first")
+    .map((x) => x.actionId)
+    .sort();
+  const claims = strategy
+    .defense!.filter((d) => d.fort === "hq")
+    .map((d) => d.actionId)
+    .sort();
+  return {
+    action,
+    plan,
+    search,
+    ids,
+    excluded,
+    claims,
+    funding: strategy.resources!.finalFunding,
+  };
+}
+
+function expectHqFunding(s: ReturnType<typeof searchAndFunding>, gap: number) {
+  expect(s.excluded).toEqual([]);
+  expect(s.claims).toEqual(s.ids);
+  expect(s.action.type).toBe("gain_credit");
+  expect(s.funding).toHaveLength(2);
+  const selected = s.funding.find(
+    (f) => f.id === s.plan.selectedPlan!.dedupeKey,
+  )!;
+  expect(selected).toMatchObject({
+    owner: "corp.defend_servers",
+    parent: s.plan.rootPlanInstanceId,
+    need: s.plan.selectedStep!.needId,
+    gap,
+    target: 17,
+    head: s.action.actionId,
+  });
+  expect(s.ids.map((id) => "install:hq:" + id)).toContain(selected.need);
+}
+
+it.each([30, 4])(
+  "defers lengthy HQ funding for an admitted search with %i cards left",
+  (n) => {
+    const state = openHq();
+    expect(state.corp.credits).toBe(13);
+    if (n === 4) shorten(state, n);
+    expect(state.corp.rd).toHaveLength(n);
+    const s = searchAndFunding(state);
+    expect(s.search[1]!.reason).toBe("admitted");
+    expect(s.excluded).toEqual(s.ids);
+    expect(s.claims).toEqual([]);
+    expect(s.funding).toEqual([]);
+    expect(s.plan.route?.capabilityId).toBe("search_agenda");
+    expect(s.plan.selectedPlan?.dedupeKey).toBe(s.search[0]!.subject);
+    expect(s.action.actionId).toBe(s.search[0]!.action);
+  },
+);
+
+it("keeps funding within three clicks even with an admitted search", () => {
+  const state = openHq();
+  state.corp.credits = 14;
+  const s = searchAndFunding(state);
+  expect(s.search[1]!.reason).toBe("admitted");
+  expectHqFunding(s, 3);
+});
+
+it("records the same contract offer when the last three cards block the draw", () => {
+  const state = openHq();
+  shorten(state, 3);
+  expect(state.corp.rd).toHaveLength(3);
+  const s = searchAndFunding(state);
+  expect(s.search[1]).toMatchObject({
+    reason: "blocked_deckout_horizon",
+    retained: false,
+  });
+  expect(s.action.actionId).not.toBe(s.search[0]!.action);
 });
