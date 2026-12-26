@@ -13,8 +13,15 @@ Scan verschoben haben. Den Status nach der Korrektur im neuen Scan für
 denselben Branch und dieselbe Sprache prüfen.
 
 Für `js/insufficient-password-hash` entscheidet der Wert am Aufruf.
-In `apps/server/src/account-password.ts` verarbeitet die Passwortableitung
-das Passwort mit scrypt. Die Anmeldung über eine bestehende Sitzung reicht
+Spielerkonten und Wartungszugang verwenden die scrypt-Ableitung in
+`apps/server/src/password-kdf.ts`. In `maintenance-auth.ts` erzeugt
+`MaintenanceAuthService.createSession` nach der Passwortprüfung zwei
+unabhängige Zufallstokens mit jeweils 32 Bytes. Nur die Sitzungs- und
+CSRF-Tokens gelangen an `hashSecret`. Bei einem entsprechenden Fund auch
+die Cookie- und Headerwerte in `http-server.ts` bis zum Aufruf verfolgen
+und die Trennung mit `maintenance-auth.test.ts` prüfen.
+
+Die Anmeldung über eine bestehende Sitzung reicht
 nur `session.sessionToken` an `authenticateSession` weiter.
 `AccountSessionService.hashSecret` bildet den HMAC für Sitzung oder
 CSRF. Bei Änderungen an diesen Pfaden die Trennung anhand von

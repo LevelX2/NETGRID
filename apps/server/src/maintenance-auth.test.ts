@@ -1,3 +1,4 @@
+import { scryptSync } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -63,6 +64,80 @@ describe("MaintenanceAuthService", () => {
       true,
     );
     await expect(auth.verifyPassword("falsches Passwort")).resolves.toBe(false);
+  });
+
+  it("upgrades the former maintenance cost only after successful login", async () => {
+    const store = new InMemoryMaintenanceCredentialStore();
+    const password = "eine sichere Passphrase";
+    const previous = new MaintenanceAuthService(store, {
+      passwordKdf: {
+        keyLength: 64,
+        cost: 65_536,
+        blockSize: 8,
+        parallelization: 1,
+        maxMemory: 96 * 1024 * 1024,
+      },
+    });
+    await previous.bootstrapPassword(password);
+    const original = (await store.load())!;
+    const auth = new MaintenanceAuthService(store);
+
+    await expect(
+      auth.createSession("falsches Passwort"),
+    ).resolves.toBeUndefined();
+    expect(await store.load()).toEqual(original);
+    const login = await auth.createSession(password);
+    expect(login).toBeDefined();
+    const updated = (await store.load())!;
+    expect(updated.credentialVersion).toBe(original.credentialVersion);
+    expect(updated.password.salt).not.toBe(original.password.salt);
+    expect(updated.password).toMatchObject({
+      algorithm: "scrypt",
+      keyLength: 64,
+      cost: 131_072,
+      blockSize: 8,
+      parallelization: 1,
+      maxMemory: 192 * 1024 * 1024,
+    });
+    const salt = Buffer.from(updated.password.salt, "base64url");
+    expect(salt).toHaveLength(32);
+    expect(updated.password.hash).toBe(
+      scryptSync(password, salt, 64, {
+        N: 131_072,
+        r: 8,
+        p: 1,
+        maxmem: 192 * 1024 * 1024,
+      }).toString("base64url"),
+    );
+    await expect(
+      auth.authenticateSession(login?.sessionToken),
+    ).resolves.toMatchObject({ ok: true });
+    await expect(auth.createSession(password)).resolves.toBeDefined();
+    expect(await store.load()).toEqual(updated);
+  });
+
+  it("preserves a reset made while upgrading an older derivation", async () => {
+    const store = new InMemoryMaintenanceCredentialStore();
+    const original = service(store);
+    await original.bootstrapPassword("erste sichere Passphrase");
+    const auth = new MaintenanceAuthService(store, {
+      passwordKdf: { ...TEST_KDF, cost: 2048 },
+    });
+    const resetStore = new InMemoryMaintenanceCredentialStore();
+    await resetStore.save((await store.load())!);
+    await service(resetStore).resetPassword("zweite sichere Passphrase");
+    const reset = (await resetStore.load())!;
+
+    // Publish the prepared reset after the login read, before scrypt completes.
+    const pending = auth.createSession("erste sichere Passphrase");
+    await store.save(reset);
+    await expect(pending).resolves.toBeUndefined();
+    await expect(
+      auth.verifyPassword("zweite sichere Passphrase"),
+    ).resolves.toBe(true);
+    await expect(auth.verifyPassword("erste sichere Passphrase")).resolves.toBe(
+      false,
+    );
   });
 
   it("fails closed for malformed credential storage", async () => {
@@ -203,6 +278,15 @@ describe("maintenance auth CLI", () => {
         io,
       ),
     ).resolves.toBe(0);
+    const stored = await new JsonFileMaintenanceCredentialStore(path).load();
+    expect(stored?.password).toMatchObject({
+      algorithm: "scrypt",
+      cost: 131_072,
+      blockSize: 8,
+      parallelization: 1,
+      keyLength: 64,
+      maxMemory: 192 * 1024 * 1024,
+    });
     expect(readFileSync(path, "utf8")).not.toContain("eine sichere Passphrase");
     expect(errors.join(" ")).not.toContain("eine sichere Passphrase");
     expect(output.join(" ")).not.toContain("eine sichere Passphrase");

@@ -45,6 +45,14 @@ unabhängig davon, ob Server oder CLI aus der Projektwurzel oder aus
 `apps/server` gestartet werden. Ein abweichender Altpfad wird nicht als
 Fallback gelesen.
 
+Das separate Wartungspasswort und die Spielerkonten verwenden dieselbe
+scrypt-Ableitung mit `N = 131072`, `r = 8`, `p = 1` und 32 zufälligen Bytes
+als Salt. Der Server speichert ein bisher mit `N = 65536` abgeleitetes
+Wartungspasswort bei der nächsten erfolgreichen Anmeldung mit neuem Salt
+und den aktuellen Parametern. Das Passwort selbst und die Gültigkeit
+bestehender Sitzungen bleiben dabei erhalten. Der Server braucht dafür
+Schreibzugriff auf das Verzeichnis der Passwortdatei.
+
 Danach NETGRID normal starten:
 
 ```powershell

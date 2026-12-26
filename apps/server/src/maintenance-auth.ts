@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import {
   chmodSync,
   existsSync,
@@ -9,6 +9,11 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, resolve } from "node:path";
+import {
+  DEFAULT_PASSWORD_KDF,
+  derivePassword,
+  type PasswordKdfParameters,
+} from "./password-kdf";
 import { resolveServerRuntimePaths } from "./runtime-paths";
 
 export const MAINTENANCE_SESSION_COOKIE_NAME = "ng_maintenance_session";
@@ -17,15 +22,10 @@ export const MAINTENANCE_PASSWORD_MAX_LENGTH = 1024;
 export const MAINTENANCE_SESSION_MAX_AGE_MINUTES = 30;
 export const MAINTENANCE_REAUTH_MAX_AGE_MINUTES = 5;
 
-export type MaintenancePasswordKdf = {
+export type MaintenancePasswordKdf = PasswordKdfParameters & {
   algorithm: "scrypt";
   salt: string;
   hash: string;
-  keyLength: number;
-  cost: number;
-  blockSize: number;
-  parallelization: number;
-  maxMemory: number;
 };
 
 export type MaintenanceCredentialRecord = {
@@ -81,18 +81,7 @@ type MaintenanceAuthOptions = {
   sessionMaxAgeMinutes?: number;
   reauthMaxAgeMinutes?: number;
   sessionSecret?: Buffer;
-  passwordKdf?: Pick<
-    MaintenancePasswordKdf,
-    "keyLength" | "cost" | "blockSize" | "parallelization" | "maxMemory"
-  >;
-};
-
-const DEFAULT_PASSWORD_KDF: MaintenanceAuthOptions["passwordKdf"] = {
-  keyLength: 64,
-  cost: 65_536,
-  blockSize: 8,
-  parallelization: 1,
-  maxMemory: 96 * 1024 * 1024,
+  passwordKdf?: PasswordKdfParameters;
 };
 
 export class InMemoryMaintenanceCredentialStore implements MaintenanceCredentialStore {
@@ -158,9 +147,7 @@ export class MaintenanceAuthService {
   private readonly sessionMaxAgeMinutes: number;
   private readonly reauthMaxAgeMinutes: number;
   private readonly sessionSecret: Buffer;
-  private readonly passwordKdf: NonNullable<
-    MaintenanceAuthOptions["passwordKdf"]
-  >;
+  private readonly passwordKdf: PasswordKdfParameters;
   private readonly sessions = new Map<string, MaintenanceSessionRecord>();
 
   constructor(
@@ -173,7 +160,7 @@ export class MaintenanceAuthService {
     this.reauthMaxAgeMinutes =
       options.reauthMaxAgeMinutes ?? MAINTENANCE_REAUTH_MAX_AGE_MINUTES;
     this.sessionSecret = options.sessionSecret ?? randomBytes(32);
-    this.passwordKdf = options.passwordKdf ?? DEFAULT_PASSWORD_KDF!;
+    this.passwordKdf = options.passwordKdf ?? DEFAULT_PASSWORD_KDF;
   }
 
   async isInitialized(): Promise<boolean> {
@@ -193,19 +180,38 @@ export class MaintenanceAuthService {
 
   async verifyPassword(password: string): Promise<boolean> {
     const credential = await this.store.load();
-    if (!credential || !isPasswordWithinInputBounds(password)) return false;
-    const actual = await derivePassword(password, credential.password);
-    const expected = Buffer.from(credential.password.hash, "base64url");
-    return (
-      actual.length === expected.length && timingSafeEqual(actual, expected)
-    );
+    return !!credential && matchesPassword(password, credential.password);
   }
 
   async createSession(
     password: string,
   ): Promise<CreateMaintenanceSessionResult | undefined> {
     const credential = await this.store.load();
-    if (!credential || !(await this.verifyPassword(password))) return undefined;
+    if (!credential || !(await matchesPassword(password, credential.password)))
+      return undefined;
+
+    const stored = credential.password;
+    if (
+      stored.cost < this.passwordKdf.cost &&
+      stored.blockSize <= this.passwordKdf.blockSize &&
+      stored.parallelization <= this.passwordKdf.parallelization &&
+      stored.keyLength <= this.passwordKdf.keyLength
+    ) {
+      const upgraded = await this.hashPassword(password);
+      // A password reset during either scrypt call must win over the upgrade.
+      const current = await this.store.load();
+      if (
+        current?.credentialVersion !== credential.credentialVersion ||
+        current.password.hash !== stored.hash
+      )
+        return undefined;
+      await this.store.save({
+        ...credential,
+        password: upgraded,
+        updatedAt: this.now(),
+      });
+    }
+
     const now = this.now();
     const sessionToken = randomBytes(32).toString("base64url");
     const csrfToken = randomBytes(32).toString("base64url");
@@ -345,16 +351,7 @@ export class MaintenanceAuthService {
     credentialVersion: number,
   ): Promise<void> {
     validateNewPassword(password);
-    const salt = randomBytes(32).toString("base64url");
-    const passwordKdf: MaintenancePasswordKdf = {
-      algorithm: "scrypt",
-      salt,
-      hash: "",
-      ...this.passwordKdf,
-    };
-    passwordKdf.hash = (await derivePassword(password, passwordKdf)).toString(
-      "base64url",
-    );
+    const passwordKdf = await this.hashPassword(password);
     await this.store.save({
       format: "netgrid_maintenance_auth",
       version: 1,
@@ -363,6 +360,19 @@ export class MaintenanceAuthService {
       updatedAt: this.now(),
     });
     this.revokeAllSessions();
+  }
+
+  private async hashPassword(
+    password: string,
+  ): Promise<MaintenancePasswordKdf> {
+    const salt = randomBytes(32).toString("base64url");
+    const hash = await derivePassword(password, salt, this.passwordKdf);
+    return {
+      ...this.passwordKdf,
+      algorithm: "scrypt",
+      salt,
+      hash: hash.toString("base64url"),
+    };
   }
 
   private hashSecret(purpose: "session" | "csrf", value: string): string {
@@ -391,27 +401,14 @@ function isPasswordWithinInputBounds(password: string): boolean {
   return length >= 1 && length <= MAINTENANCE_PASSWORD_MAX_LENGTH;
 }
 
-function derivePassword(
+async function matchesPassword(
   password: string,
-  parameters: MaintenancePasswordKdf,
-): Promise<Buffer> {
-  return new Promise((resolvePromise, reject) => {
-    scrypt(
-      password,
-      Buffer.from(parameters.salt, "base64url"),
-      parameters.keyLength,
-      {
-        N: parameters.cost,
-        r: parameters.blockSize,
-        p: parameters.parallelization,
-        maxmem: parameters.maxMemory,
-      },
-      (error, derivedKey) => {
-        if (error) reject(error);
-        else resolvePromise(derivedKey);
-      },
-    );
-  });
+  stored: MaintenancePasswordKdf,
+): Promise<boolean> {
+  if (!isPasswordWithinInputBounds(password)) return false;
+  const actual = await derivePassword(password, stored.salt, stored);
+  const expected = Buffer.from(stored.hash, "base64url");
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
 function isCredentialRecord(
