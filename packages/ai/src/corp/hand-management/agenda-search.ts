@@ -9,12 +9,7 @@ import { corpFundedCentralProtectionReserve } from "../defense/corp-server-prote
 import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
-  cheapestAgendaSearchStop,
-  searchForFastAdvance,
-  searchForOpeningAgenda,
-  searchForStagedScore,
-  searchAfterScore,
-  hasAgendaSearchMaterial,
+  scoreAgendaSearchNeed,
   runnerHasNoVisibleBreakerPreparation,
 } from "../score/score-start-draw-need";
 import type { CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
@@ -57,37 +52,20 @@ export function agendaSearchSignals(
   )
     return;
   const central = corpFundedCentralProtectionReserve(input);
-  const window = cheapestAgendaSearchStop(input, central);
-  const reuse =
-    window?.rez === 0 && searchAfterScore(input, window.serverId, central);
-  const opening = !window && searchForOpeningAgenda(input, central);
-  const staged =
-    !window && !opening
-      ? searchForStagedScore(input, central, allocation)
-      : undefined;
-  const race =
-    !window &&
-    !opening &&
-    !staged &&
-    own.clicks >= 3 &&
-    searchForFastAdvance(input);
+  const need = scoreAgendaSearchNeed(input, central, allocation);
+  const window = need.kind === "funded_fort" ? need.window : undefined;
+  const reuse = need.kind === "funded_fort" && need.reuse;
+  const opening = need.kind === "opening";
+  const staged = need.kind === "staged" ? need.site : undefined;
+  const race = need.kind === "race";
   const transfer =
-    !staged &&
-    !window &&
-    !opening &&
-    !race &&
-    own.clicks >= 3 &&
-    hasAgendaSearchMaterial(input) &&
+    need.kind === "check_transfer" &&
     hasFundedTransferSetup(input, candidates, central);
   const prepared =
-    !staged &&
-    !window &&
-    !race &&
-    !opening &&
+    need.kind === "check_transfer" &&
     !transfer &&
     central === 0 &&
     spareSearchBeforeInstallments(input) &&
-    hasAgendaSearchMaterial(input) &&
     hasPreparedTransferForSearch(input);
   if (!window && !staged && !race && !opening && !transfer && !prepared) return;
   const events = input.eventTail ?? [];

@@ -12,7 +12,7 @@ import {
   type AiDecisionInputWithDeckCapabilities,
 } from "../runtime/ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
-import { searchForOpeningAgenda } from "../corp/score/score-start-draw-need";
+import { scoreAgendaSearchNeed } from "../corp/score/score-start-draw-need";
 import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
 import { vacantFortStopCost } from "../corp/defense/corp-server-protection-reserve";
 import { currentCorpPlaybook, termBudget } from "../corp-deck-playbook";
@@ -222,7 +222,7 @@ it("searches once, stages the ICE without rent, then funds the drawn agenda over
 
 it("keeps a legal draw out of the opening if rent would leave only two credits", () => {
   const first = opening(7, 4).find((s) => s.legalAction.type === "draw_card")!;
-  expect(searchForOpeningAgenda(first.input, 0)).toBe(true);
+  expect(scoreAgendaSearchNeed(first.input, 0, undefined).kind).toBe("opening");
   const state = structuredClone(first.stateBefore);
   state.corp.credits = 4;
   resetResidentPlanPortfolioMemory();
@@ -232,7 +232,7 @@ it("keeps a legal draw out of the opening if rent would leave only two credits",
     ownDeckSnapshot: base.ownDeckSnapshot!,
   });
   expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
-  expect(searchForOpeningAgenda(input, 0)).toBe(false);
+  expect(scoreAgendaSearchNeed(input, 0, undefined).kind).not.toBe("opening");
   const decision = chooseAiAction(input);
   expect(
     input.legalActions.find((a) => a.actionId === decision.actionId)?.type,
@@ -267,7 +267,7 @@ it("keeps the only ICE mobile after a miss and stops exploratory draws once the 
   expect(
     afterSteal.input.legalActions.some((a) => a.type === "draw_card"),
   ).toBe(true);
-  expect(searchForOpeningAgenda(afterSteal.input, 0)).toBe(false);
+  expect(scoreAgendaSearchNeed(afterSteal.input, 0, undefined).kind).not.toBe("opening");
   expectRoute(afterSteal, "corp.economy", "gain_credit");
 });
 
