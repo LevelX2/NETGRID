@@ -361,13 +361,17 @@ bei 203000. Der lokale Abnahmebericht liegt unter
 ## Projekt Meister
 
 Im [Projektplan für die Corp-KI](../architecture/ai/projekt-meister.md#arbeitsstand)
-sind A0, A2 und A3 abgeschlossen. Auf `c21d7cfe91` bestätigen acht
-Ausführungen mit Replay die neutrale Aufzeichnung für Oldboy und
-Maestro H auf zwei festen Starts. [A4](../architecture/ai/projekt-meister.md#a4--investition-und-fortausbau)
-bei fehlenden Einnahmeangeboten und der Übergabe vom Fortplan an die
-Verteidigung fortsetzen. Die Engine berücksichtigt bei der Pflichtzahlung am
-Zugende ausschließlich frei verfügbare Credits. Zu B1 liegen Einzelfälle für Frage 4 und 5 vor.
-Ein Gewinn an Spielstärke ist noch nicht belegt.
+sind A0 und A2 bis A5 abgeschlossen. Der Prüfstand `1e5c612e46` enthält
+Lion 2 und die Korrektur der Pflichtzahlung. Engine und KI unterscheiden
+freies Guthaben von Einbau- und Rez-Mitteln. Acht Ausführungen mit Replay
+bestätigen für Oldboy und Maestro H auf zwei festen Starts unveränderte
+Befehle und Planbindungen gegenüber `738611b02a`. Die gezielten
+Zahlungsfälle ändern einzelne Entscheidungen beider Verfahren. Ein
+Spielstärkegewinn ist noch nicht belegt.
+
+Als Nächstes [B1](../architecture/ai/projekt-meister.md#b1--entscheidungsbericht-über-mehrere-partien)
+über mehrere Partien auswerten. Zu Frage 4 und 5 liegen Einzelfälle vor.
+Gemischte Zahlungswege bleiben bei A8.
 
 ## Lernende Corporation
 

@@ -19,20 +19,23 @@ Das gilt auch gegenüber der Kontrolle vor Phase 2. Die [private Diagnose](corp-
 trennt die ursprüngliche Prüfung, eine spätere Zulassung über einen
 anderen Weg, den ausgewählten Auftrag und den bestätigten Einbau.
 
-**A4 ist teilweise umgesetzt.** Der [private Bericht](corp-decision-diagnostics.md)
-erklärt geprüfte Investitionen, eigenständige Soforteinnahmen und die
-Wahl eines Wertungsforts. Auf `c21d7cfe91` stimmen die 830 verglichenen
-Befehle und die Planbindungen aller 196 Hauptentscheidungen nach erneuter
-Ausführung mit dem Stand vor Phase 2 überein. Alle acht Replays bestätigen
-den jeweiligen Verlauf. Die gezielten Gegenfälle zur Finanzierung und
-Verteidigung ändern einzelne Züge beider Verfahren. Die Auswahlregeln
-und Gewichte bleiben erhalten.
+**A4 und A5 sind auf `1e5c612e46` gemeinsam geprüft.** Der [private
+Bericht](corp-decision-diagnostics.md) erklärt frühe Ausschlüsse von
+Geldquellen, den Auftrag für einen Fortausbau und den Grund eines
+Vorrangs. Der Vergleich mit `738611b02a` nach der Übernahme von Lion 2
+umfasst zwei feste Starts mit Oldboy und Maestro H, jeweils mit und ohne
+Aufzeichnung. Alle acht Replays bestätigen die Verläufe. Die 830
+verglichenen Befehle und die Planbindungen der 196 Hauptentscheidungen
+stimmen mit dem Ausgangsstand überein.
 
-**Nächster Schritt** ist [A4](#a4--investition-und-fortausbau) für
-Geldquellen, die kein Angebot erreichen, und Fortaufträge ohne belegten
-Ausbauschritt. Danach folgt A5. Die gemischte Zahlung gehört zu A8.
 Die [Pflichtzahlung am Zugende](#paket-2--gemeinsame-berechnungen-und-ausführung)
-verwendet jetzt ausschließlich frei verfügbare Credits.
+verwendet ausschließlich frei verfügbare Credits. In gezielten
+Gegenfällen ändern die Korrekturen am Bedarf und am Schutz der Zahlung
+Züge beider Verfahren. Auswahlregeln und Gewichte bleiben erhalten.
+
+**Nächster Schritt** ist [B1](#b1--entscheidungsbericht-über-mehrere-partien).
+Dort prüfen, wann ein Vorrang tatsächlich eine ausführbare Alternative
+verdrängt. Die Bindung gemischter Zahlungen bleibt bei A8.
 
 Die [Risikorechnung](corp-agenda-risk-projection.md) lässt eine noch
 ausstehende Abwurfwahl offen. Der Bericht unterscheidet einen Abbruch
@@ -43,7 +46,7 @@ erforderlich.
 
 | Reihenfolge | Ergebnis | Stand |
 | --- | --- | --- |
-| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2/A3 abgeschlossen, A4 teilweise umgesetzt, A5 offen |
+| [Paket 1 · A0, A2 bis A5](#paket-1--entscheidungen-sichtbar-machen) | Gründe für fehlende und verworfene Angebote lassen sich bis zur ausgeführten Aktion verfolgen. | A0 und A2 bis A5 abgeschlossen |
 | [Paket 1 · B1 und B2](#phase-b--ursachen-messen) | Bericht über sechs Fragen und Vergleich von Oldboy und Maestro H auf denselben Starts. | B1 mit Einzelfällen zu Frage 4 und 5, B2 offen |
 | [Paket 2 · A1, A6 bis A9](#paket-2--gemeinsame-berechnungen-und-ausführung) | Rechnungen und Ausführung sind klar zugeordnet. | Unabhängig von B, einzeln einbringen |
 | [C und D](#phasen-c-und-d--maestro-schrittweise-ändern) | Die Messung bestimmt, welche Bewertung und welche zusätzliche Wahl zuerst zu prüfen sind. | Auswahl nach B2, D6 zuletzt |
@@ -233,7 +236,7 @@ Die gewählte Variante bleibt in beiden Berichtsläufen gleich.
 | A2 · Wertung | Für jede betrachtete Agenda und jeden Ort Legalität, Finanzierbarkeit, Empfehlung und tatsächliche Auswahl auseinanderhalten. | Ein unmöglicher Einbau, ein möglicher abgelehnter Einbau und begründetes Warten sind unterscheidbar. Beide Schutzprüfungen für Warten und Einbau sind sichtbar. |
 | A3 · Verteidigung | Weitere Schutzwege mit dem bevorzugten Weg und dem Grund der Auswahl erfassen. | Ein nicht gewählter Weg bleibt von einer fehlenden oder unbezahlbaren Verteidigung unterscheidbar. Die bisherige Zulassung zur Suche bleibt gleich. |
 | A4 · Wirtschaft und Fort | Für verworfene Geldquellen Ertrag, Reserve und fehlende Credits erfassen. Bei Forts verworfene Orte und unterlassenen Ausbau erklären. | Der Bericht trennt fehlendes Geld, Risiko, fehlenden Ort und einen verdrängten Ausbauschritt. |
-| A5 · Vorrang | Für P1 bis P3 den konkreten Anlass beim [Fachmodul](../../../packages/ai/src/corp/score/corp-score-priority.ts#L6) erfassen. | Sieg, drohende Niederlage, auslaufende Frist und gewöhnliche Dringlichkeit sind getrennt zählbar. Aus der [Klasse abgeleitete Standardgründe](../../../packages/ai/src/plans/corp-core-module-support.ts#L89) allein belegen keine Frist. Fehlende Belege gesondert ausweisen. |
+| A5 · Vorrang | Für P1 bis P3 den konkreten Anlass beim [Fachmodul](../../../packages/ai/src/corp/score/corp-score-priority.ts#L18) erfassen. | Sieg, drohende Niederlage, auslaufende Frist und gewöhnliche Dringlichkeit sind getrennt zählbar. Aus der [Klasse abgeleitete Standardgründe](../../../packages/ai/src/plans/corp-core-module-support.ts#L89) allein belegen keine Frist. Fehlende Belege gesondert ausweisen. |
 
 Für A2/A3 den Eintrittsserver vom Zugriffsziel unterscheiden. Am Archiv
 mit Zugriff auf HQ und am Mehrfachzugriff auf HQ die sichtbare Fähigkeit
@@ -339,27 +342,50 @@ Bei H 52 bleibt die Hilfe für r1 als Folgeschritt möglich. Bei H 77
 geht die Wertung P4 dem konkreten Schutzweg P6 vor. Die Zuordnung setzt
 verschiedene Befehle und die belegte Teilnahme am Vergleich voraus.
 
-**Offene Abnahme.**
+Die [Prüfung der Geldquellen](../../../packages/ai/src/simulation/corp-economy-routes.ts#L228)
+erfasst den ersten Ausschluss vor einem eigenständigen Angebot. Wenn
+die Wirtschaft mehrere Varianten derselben Nachfrage bündelt, bleibt
+das von einer verlorenen Auswahl unterscheidbar. Bei bedingten
+Einnahmen sind Auslöser und frühester Eingang maßgeblich. Eine freiwillige
+Reserve und eine fällige Zahlung ergeben unterschiedliche Fehlbeträge.
+Fehlt eine erforderliche Auskunft, bleibt die Rechnung offen.
 
-- Bei weiteren Einnahmequellen auch den ersten Ausschluss vor einem
-  Angebot erfassen. Bei bedingten Einnahmen die auslösende Bedingung
-  und den frühesten Eingang nachweisen. Nur aus bereits ermittelten
-  Beträgen einen Fehlbetrag ausweisen. Echte Zahlungspflicht und
-  freiwillige Reserve trennen.
-- Bei Fast 59 steht als Einbau nur Superserum zur Wahl. Trotz
-  Unterstützungsbedarf gibt es keinen legalen ICE-Einbau. Als
-  Gegenprobe Ivory H 50 bis 52 verwenden. Zuerst lehnt die allgemeine
-  Verteidigung den ungebundenen Neubau ab. Danach wird Data Wall über
-  die Wertung eingebaut. Erst am bestehenden Ort r1 ist ein eigener
-  Fortauftrag belegt. An der Übergabe zur Verteidigung den ersten
-  Grund für fehlende Fortangebote erfassen. Bei Oldboy 56 ist die
-  Rez-Folge offen, bei 79 würde die bekannte HQ-Reserve angegriffen.
-  Diese Urteile der allgemeinen Verteidigung erklären für sich noch
-  keinen fehlenden Fortauftrag. In B1 erst dann eine Verdrängung
-  zählen, wenn ein konkreter, ausführbarer Auftrag unterlegen ist.
-- Für die spätere Aktivierung neu vorbereiteter Marken und für gemischte
-  Zahlweisen die Bindung in A8 nachweisen. Die Abnahme mit bereits
-  gespeicherten Marken deckt diese Fälle nur teilweise ab.
+Die [Übergabe an die Verteidigung](../../../packages/ai/src/simulation/corp-ice-routes.ts#L129)
+erklärt den Bezug zum Fort. Bei Fast 59 gibt es keinen legalen ICE-Einbau.
+Bei Ivory H 50 ist der Neubau keinem Wertungsfort zugeordnet. Bei 51
+beauftragt die Wertung den Einbau von Data Wall. Erst bei 52 ist der
+Ausbau von r1 als eigener Folgeschritt belegt. Bei Oldboy 56 und 79
+bleibt der konkrete Weg zum Fort ungeklärt, obwohl die allgemeine
+Verteidigung einmal die offene Aktivierung und einmal die gefährdete
+HQ-Reserve meldet. Bei B1 erst dann eine Verdrängung zählen, wenn ein
+konkreter, ausführbarer Auftrag unterlegen ist.
+
+#### A5 · Fachlicher Grund für den Vorrang
+
+Die [Auswertung](corp-decision-diagnostics.md#welcher-grund-den-vorrang-erklärt)
+erfasst pro Weg den ersten maßgeblichen Grund. Ein Geldauftrag kann
+einen Sieg ermöglichen oder eine Niederlage verhindern. Eine unmittelbar
+mögliche Wertung kann zugleich die letzte Gelegenheit sein. Die
+[Gegenproben](../../../packages/ai/src/simulation/corp-priority-explanation.native.test.ts)
+trennen diese Fälle, auch wenn sie dieselbe Klasse haben. Bei fehlender
+eindeutiger Zuordnung bleibt der Beleg offen.
+
+Bei Ivory H 52 gehört der Geldklick zur Wertung. Das Risiko in HQ
+begründet P3, ohne dass eine auslaufende Frist belegt ist. Dagegen
+unterbricht der finanzierte Schutz der zweiten Zentrale eine laufende
+Geldaktion, wenn ihr Aufschub den letzten nötigen Klick kosten würde.
+Die [Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-recorder.test.ts)
+trennt acht Credits und einen Klick von sieben Credits oder einem
+zweiten Klick. Ob die Ablösung eine bessere Wahl verhindert, ist eine
+eigene Frage für B1.
+
+Im Vergleich auf `1e5c612e46` liegen 56 Angebote in 50 Entscheidungen
+vor. 28 direkt ausgeführte P2-Angebote betreffen eine Verlustgefahr.
+Alle 20 direkt ausgeführten P3-Angebote zeigen gewöhnliche Dringlichkeit.
+Diese zwei Starts enthalten weder ein P1-Angebot noch eine belegte
+P3-Frist. Die gezielten Stellungen prüfen deshalb zusätzlich die
+seltenen Fälle. Die 20 Ausführungen sind keine 20 nachgewiesenen
+Verdrängungen.
 
 ## Phase B · Ursachen messen
 
@@ -471,6 +497,17 @@ Zahlungsquelle belegt keinen eindeutigen Weg aus den gespeicherten Marken.
   Guthaben nicht aus, gewinnt der Runner ohne Teilzahlung. Die [Tests
   zur Pflichtzahlung](../../../packages/engine/src/index-tests/proteus/corp-asset-upgrade-utility.test.ts)
   vergleichen Vorschau, Zahlung, Rest, Sieger und Replay.
+
+Die [gemeinsame Auskunft über freies Guthaben](../../../packages/ai/src/plans/corp-credit-obligation.ts)
+dient der Bedarfsermittlung, der Finanzierung und der Prüfung des
+Auftrags. Die [Restzugsuche](../../../packages/ai/src/plans/turn-remainder-search.ts)
+schützt den fälligen freien Betrag auch nach einem Einbau oder einer
+Aktivierung. Verbrauchte Zweckmittel stehen im nächsten Schritt nicht
+erneut zur Verfügung. Mit einem freien und drei zweckgebundenen Credits
+bei einem fälligen Credit holen beide Verfahren vor einer kostenpflichtigen
+Entwicklung Geld. Mit zwei freien Credits bleiben Entwicklung und
+Wertung möglich. Für A8 die spätere Aktivierung neu vorbereiteter Marken
+und die Wahl zwischen mehreren Zahlungswegen gesondert nachweisen.
 
 ## Phasen C und D · Maestro schrittweise ändern
 
