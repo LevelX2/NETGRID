@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { AiDecisionInput, Side } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { createAiGameSimulator } from "./ai-game-simulator";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildRealEngineDecisionCorpusScenarios } from "../evaluation/real-engine-decision-corpus-fixtures";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
@@ -170,6 +171,70 @@ describe("AI simulation harness", () => {
     expect(result.terminationKind).toBe("action_limit");
     expect(result.winner).toBe("action_limit_reached");
     expect(result.errors).toEqual([]);
+  });
+
+  it("selects checkpoints before cloning and preserves play when snapshots are mutated", () => {
+    const config = { seed: "window-checkpoint", maxActions: 5, replayPolicy: "always" } as const;
+    const baseline = simulateAiGame(config);
+    const visited: number[] = [];
+    const captured: number[] = [];
+    const observed = simulateAiGame({
+      ...config,
+      testOnlyDecisionCheckpointCapture: {
+        select: ({ actionIndex, stateVersion }) => {
+          visited.push(actionIndex);
+          return stateVersion === 2;
+        },
+        captureOnFailure: true,
+        capture: ({ actionIndex, state, input }) => {
+          captured.push(actionIndex);
+          state.eventLog.length = 0;
+          input.legalActions.length = 0;
+        },
+      },
+    });
+    expect(visited).toEqual([0, 1, 2, 3, 4]);
+    expect(captured).toEqual([2]);
+    expect(observed.actionSequence).toEqual(baseline.actionSequence);
+    expect(observed.finalStateHash).toBe(baseline.finalStateHash);
+    expect(observed.replayOk).toBe(true);
+  });
+
+  it.each([false, true])("captures a rejected decision exactly once (already selected: %s)", (selected) => {
+    const simulator = createAiGameSimulator({
+      chooseDecisionForSimulation() {
+        return {
+          actionId: "not-an-offered-action",
+          reasonCode: "test.rejected",
+          explanation: "Rejected decision",
+          consideredActionIds: [],
+          fallbackUsed: false,
+        };
+      },
+      simulationSideUsesSemanticRuntime: () => true,
+      runnerHandUseDiagnosticsForSimulationAction: () => ({}),
+      runnerReserveDiagnosticsForSimulationAction: () => ({}),
+      runnerCentralPressureDiagnosticsForSimulationAction: () => ({}),
+      runnerBreakerCoverageDiagnosticsForSimulationAction: () => ({}),
+      runnerEconomySetupDiagnosticsForSimulationAction: () => ({}),
+      tagPunishWindowDiagnosticsForSimulationAction: () => ({}),
+      corpFutureRunIceDiagnosticsForSimulationAction: () => ({}),
+      qualityTagsForAction: () => [],
+    });
+    const versions: number[] = [];
+    const failed = simulator.simulateAiGame({
+      seed: "capture-rejection",
+      maxActions: 1,
+      testOnlyDecisionCheckpointCapture: {
+        select: () => selected,
+        captureOnFailure: true,
+        capture: ({ state }) => versions.push(state.stateVersion),
+      },
+    });
+    expect(failed.terminationKind).toBe("runtime_failure");
+    expect(failed.runtimeFailures).toHaveLength(1);
+    expect(versions).toEqual([failed.runtimeFailures![0]!.stateVersion]);
+    expect(failed.errors).toHaveLength(1);
   });
 
   it("classifies a technical abort as a runtime failure instead of an action limit", () => {

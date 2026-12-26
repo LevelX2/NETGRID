@@ -3,7 +3,7 @@ import type { DeckDefinition } from "@netgrid/shared";
 import { expect } from "vitest";
 import { simulateAiGame } from "../simulation";
 import type {
-  AiSimulationDecisionCheckpointCapture,
+  AiSimulationConfig,
   AiSimulationAppliedActionCapture,
 } from "./ai-simulation-config";
 export const RUNNER_DECK_ID = "standard_runner_last_call_at_rd";
@@ -26,14 +26,10 @@ export function simulateStandardGame(params: {
   seed: string;
   corpDeckId: string;
   maxActions?: number;
-  captures?: AiSimulationDecisionCheckpointCapture[];
+  checkpoints?: AiSimulationConfig["testOnlyDecisionCheckpointCapture"];
   runnerCards?: StandardDeck["cards"];
   runnerDeckHash?: string;
-  capturePredicate?: (
-    snapshot: AiSimulationDecisionCheckpointCapture,
-  ) => boolean;
   onApplied?: (capture: AiSimulationAppliedActionCapture) => void;
-  onCapture?: (snapshot: AiSimulationDecisionCheckpointCapture) => void;
 }) {
   const runner = standardDeck(RUNNER_DECK_ID);
   const runnerForSimulation =
@@ -63,20 +59,8 @@ export function simulateStandardGame(params: {
     corpControllerMode: "current_candidate",
     runnerDifficulty: "hard",
     corpDifficulty: "hard",
-    ...(params.captures && params.capturePredicate
-      ? {
-          testOnlyDecisionCheckpointCapture: {
-            actionIndices: Array.from(
-              { length: maxActions },
-              (_, index) => index,
-            ),
-            capture: (snapshot: AiSimulationDecisionCheckpointCapture) => {
-              params.onCapture?.(snapshot);
-              if (params.capturePredicate!(snapshot))
-                params.captures!.push(snapshot);
-            },
-          },
-        }
+    ...(params.checkpoints
+      ? { testOnlyDecisionCheckpointCapture: params.checkpoints }
       : {}),
   });
 }

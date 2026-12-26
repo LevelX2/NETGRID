@@ -59,10 +59,8 @@ export function simulateStandardGame(params: {
     ...(params.diagnostics
       ? {
           testOnlyDecisionCheckpointCapture: {
-            actionIndices: Array.from(
-              { length: params.maxActions },
-              (_, index) => index,
-            ),
+            select: ({ stateVersion }) => stateVersion >= params.maxActions - 2,
+            captureOnFailure: true,
             capture: (snapshot: AiSimulationDecisionCheckpointCapture) => {
               // Avoid retaining every full game state and its growing event log.
               params.diagnostics!.push(captureDiagnostic(snapshot));
@@ -180,14 +178,7 @@ export function assertSimulation({
     diagnostics,
   });
 
-  const failureVersions = new Set(
-    (summary.runtimeFailures ?? []).map((failure) => failure.stateVersion),
-  );
-  const relevant = diagnostics.filter(
-    ({ stateVersion }) =>
-      stateVersion >= maxActions - 2 || failureVersions.has(stateVersion),
-  );
-  expect(summary.errors, JSON.stringify(relevant, undefined, 2)).toEqual([]);
+  expect(summary.errors, JSON.stringify(diagnostics, undefined, 2)).toEqual([]);
   expect(summary.runtimeFailures).toEqual([]);
   expect(summary.metrics.illegalActions).toBe(0);
   expect(summary.replayOk).toBe(true);
