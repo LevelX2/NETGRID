@@ -22,6 +22,18 @@ for (const program of [274, 701] as const)
       expect(hq?.maximumPoints).toBe(program === 701 && installed ? 4 : 2);
       expect(installs).toHaveLength(program === 274 ? 1 : 2);
       for (const { comparison } of installs) {
+        const expected =
+          program === 274 ? (installed ? 2 : 0) : installed ? 4 : 2;
+        expect(comparison.before).toMatchObject({
+          maximumAccessiblePoints: expected,
+          conditionalPointExposure: expected,
+          terminalAccessPossible: installed,
+        });
+        expect(comparison.disposition).toBe(
+          installed
+            ? "comparable_contested_window"
+            : "increases_access_exposure",
+        );
         expect(comparison.reservedScoreCredits).toBe(3);
         expect(comparison.after.maximumAccessiblePoints).toBe(
           program === 274 ? 2 : 4,

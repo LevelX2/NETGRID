@@ -1,5 +1,6 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as planning from "@netgrid/cards/planning";
 
 import { createAiHintsByCard } from "../ai-hints";
 import {
@@ -13,6 +14,7 @@ import {
   corpTaggedCreditDenialOperationProfile,
   corpTaggedMeatDamageOperationProfile,
   corpTraceTagSourceProfile,
+  corpPublicDirectCentralRunProfiles,
   corpPublicFixedOffServerRunProfiles,
 } from "./corp-canonical-card-facts";
 import {
@@ -48,6 +50,30 @@ describe("canonical Corp card facts", () => {
       expect(corpPublicFixedOffServerRunProfiles(definitionId)).toEqual([]);
     }
   });
+  it("prices equivalent public run abilities under a different definition id", () => {
+    const original = planning.planningCardByDefinitionId;
+    const alias = syntheticCardDefinitionId("central-run-probe");
+    const redirected = syntheticCardDefinitionId("off-server-probe");
+    const spy = vi.spyOn(planning, "planningCardByDefinitionId").mockImplementation(
+      (id) => original(id === alias ? 701 : id === redirected ? 274 : id),
+    );
+    try {
+      expect(corpPublicDirectCentralRunProfiles(alias, "hq")).toEqual([
+        { clicks: 1, accessCount: 3, entersMaintenance: true },
+      ]);
+      expect(corpPublicDirectCentralRunProfiles(alias, "rd")).toEqual(
+        corpPublicDirectCentralRunProfiles(701, "rd"),
+      );
+      expect(corpPublicFixedOffServerRunProfiles(redirected)).toEqual([
+        { entryServerId: "archives", accessServerId: "hq" },
+      ]);
+      expect(corpPublicDirectCentralRunProfiles(redirected, "hq")).toEqual([]);
+      expect(corpPublicFixedOffServerRunProfiles(alias)).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("distinguishes a plain scored credit pool from installed banks and conditional score rewards", () => {
     expect(
       corpScoreHostedCreditPayoutProfile(421),

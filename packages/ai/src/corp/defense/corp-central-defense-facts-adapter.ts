@@ -27,7 +27,7 @@ import {
   type ExactProbability,
 } from "../../runtime/corp-score-protection-assessment";
 import {
-  corpPublicDirectCentralMultiaccess,
+  corpPublicDirectCentralRunProfiles,
   corpPublicFixedOffServerRunProfiles,
 } from "../../runtime/corp-canonical-card-facts";
 
@@ -144,7 +144,23 @@ function centralAgendaExposure(
           ),
         )
       : centralInventory(input)?.rd;
-  if (!cards) return undefined;
+  return cards && exposureForAccesses(cards, accessCount);
+}
+
+// Keep one bound, order-free inventory for each target across all entries.
+// A second attack can expose another card, never a second copy of the best one.
+export function readCorpCentralAccessStocks(input: AiDecisionInput) {
+  const quotes = quotesForCurrentView(input);
+  const inventory = centralInventory(input);
+  if (!quotes || !inventory) return;
+  const stock = (id: CorpCentralDefenseServerId) => ({
+    ordinary: quotes[id].effectiveAccessCount,
+    exposure: (count: number) => exposureForAccesses(inventory[id], count),
+  });
+  return { hq: stock("hq"), rd: stock("rd") };
+}
+
+function exposureForAccesses(cards: Inventory, accessCount: number) {
   if (cards.populationCardCount === 0 || accessCount === 0)
     return { expectedPoints: 0, maximumPoints: 0 };
   const maximumPoints = maximumAgendaPointValueForAccesses(cards, accessCount);
@@ -165,6 +181,39 @@ export type CorpKnownCentralAgendaThreat = Readonly<{
   maximumAccessibleAgendaPointValue: number;
 }>;
 
+type PublicRig = NonNullable<AiDecisionInput["playerView"]["opponent"]["rig"]>;
+
+function ready(card: PublicRig[number]) {
+  return card.known && card.rezzed === true && !card.maintenance;
+}
+
+export function publicOffServerTargets(rig: PublicRig, entryServerId: string) {
+  return [
+    ...new Set(
+      rig.filter(ready).flatMap((card) =>
+        corpPublicFixedOffServerRunProfiles(card.definitionId)
+          .filter((path) => path.entryServerId === entryServerId)
+          .map((path) => path.accessServerId),
+      ),
+    ),
+  ];
+}
+
+// The index is local to this public rig. It binds one use across both
+// central targets without referring to a physical opponent card id.
+export function publicDirectCentralRuns(
+  rig: PublicRig,
+  serverId: CorpCentralDefenseServerId,
+) {
+  return rig.flatMap((card, slot) =>
+    ready(card)
+      ? corpPublicDirectCentralRunProfiles(card.definitionId, serverId).map(
+          (run) => ({ ...run, slot }),
+        )
+      : [],
+  );
+}
+
 export function readCorpPublicOffServerAccessThreat(
   input: AiDecisionInput,
   entryServerId: string,
@@ -175,25 +224,13 @@ export function readCorpPublicOffServerAccessThreat(
     }>
   | undefined {
   if (input.side !== "corp" || !input.playerView.opponent.rig) return undefined;
-  const accessServerIds = [
-    ...new Set(
-      input.playerView.opponent.rig
-        .filter(
-          (card) =>
-            card.known &&
-            card.rezzed === true &&
-            card.definitionId !== undefined,
-        )
-        .flatMap((card) =>
-          corpPublicFixedOffServerRunProfiles(card.definitionId)
-            .filter((path) => path.entryServerId === entryServerId)
-            .map((path) => path.accessServerId),
-        ),
-    ),
-  ];
+  const accessServerIds = publicOffServerTargets(
+    input.playerView.opponent.rig,
+    entryServerId,
+  );
   let threat: "none" | "material" | "terminal" = "none";
   for (const serverId of accessServerIds) {
-    const fact = readKnownCorpCentralAgendaThreat({ input, serverId });
+    const fact = centralThreat(input, serverId, "redirect");
     if (fact === undefined) return undefined;
     if (fact.threat === "terminal") threat = "terminal";
     else if (fact.threat === "material" && threat === "none")
@@ -206,7 +243,14 @@ export function readKnownCorpCentralAgendaThreat(params: {
   input: AiDecisionInput;
   serverId: CorpCentralDefenseServerId;
 }): CorpKnownCentralAgendaThreat | undefined {
-  const { input, serverId } = params;
+  return centralThreat(params.input, params.serverId, "direct");
+}
+
+function centralThreat(
+  input: AiDecisionInput,
+  serverId: CorpCentralDefenseServerId,
+  entry: "direct" | "redirect",
+): CorpKnownCentralAgendaThreat | undefined {
   if (input.side !== "corp") return undefined;
   const quotes = quotesForCurrentView(input);
   const inventory = centralInventory(input);
@@ -223,11 +267,9 @@ export function readKnownCorpCentralAgendaThreat(params: {
   ) {
     return undefined;
   }
-  const accessCount = planningAccessCount(
-    input,
-    serverId,
-    quote.effectiveAccessCount,
-  );
+  const accessCount = entry === "direct"
+    ? planningAccessCount(input, serverId, quote.effectiveAccessCount)
+    : quote.effectiveAccessCount;
   const maximumAccessibleAgendaPointValue = maximumAgendaPointValueForAccesses(
     cards,
     accessCount,
@@ -609,12 +651,9 @@ function planningAccessCount(
     return ordinaryAccessCount;
 
   let maximumBase = 1;
-  for (const card of view.opponent.rig ?? []) {
-    if (!card.known || !card.rezzed || card.maintenance) continue;
-    maximumBase = Math.max(
-      maximumBase,
-      corpPublicDirectCentralMultiaccess(card.definitionId, serverId, clicks),
-    );
+  for (const run of publicDirectCentralRuns(view.opponent.rig ?? [], serverId)) {
+    if (run.clicks <= clicks)
+      maximumBase = Math.max(maximumBase, run.accessCount);
   }
   return ordinaryAccessCount + (maximumBase - 1);
 }

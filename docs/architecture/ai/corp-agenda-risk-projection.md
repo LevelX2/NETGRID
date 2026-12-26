@@ -306,6 +306,59 @@ Angriffsbewertung. Die [Wertung](../../../packages/ai/src/corp/score/score-agend
 verwendet für Warten und Einbau die gemeinsame
 [Risikorechnung der Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts).
 
+Die Verteidigung gruppiert Angriffe nach dem physischen Eintritt.
+Sie quotiert ICE und Aktivierungskosten je Eintritt und Vorbereitung einmal.
+Die [Zugriffsrechnung](../../../packages/ai/src/corp/defense/agenda-access-budget.ts)
+verwendet das Ziel des jeweiligen Wegs. Ein Umweg übernimmt am Ziel die
+gewöhnliche, von der Engine bestätigte Zugriffstiefe einschließlich
+passiver Effekte. Eine direkte aktivierbare Fähigkeit kann einen höheren
+Grundwert haben. Sie gehört ausschließlich zu ihrem eigenen Angriff. Die
+aktuelle Auflösung eines bereits begonnenen Runs hat weiter Vorrang.
+
+Eine [öffentliche Startsperre](../../../packages/ai/src/corp/defense/agenda-access-restrictions.native.test.ts)
+blockiert den betroffenen Eintritt. Ein noch offener anderer Eintritt
+zum selben Bestand bleibt prüfbar. Ein für den Rest des Zuges
+gesperrter Eintritt erzeugt keine ICE-Rechnung. Kann ein vorheriger
+Angriff eine bestehende Bindung lösen, bleibt die spätere Reichweite
+bis zur erneuten Beobachtung offen.
+
+Für mehrere Zugriffe auf denselben Bestand bestimmt die Verteidigung
+den Höchstwert aus der gemeinsamen Zahl der Zugriffe und der vorhandenen
+Punkteverteilung. Bei drei, zwei und zwei Punkten liefern zwei Zugriffe
+höchstens fünf. Der bedingte Wert summiert die anteiligen Einzelwerte
+bis zu dieser Grenze. Maximum und bedingter Wert können aus verschiedenen
+Angriffen stammen. Pro Ziel gibt `servers` für einen einzelnen Angriff
+die höchste Zugangschance und bei Gleichstand die größere bedingte
+Ausbeute desselben Weges an. Diese Zeilen dürfen nicht addiert werden.
+
+Die [Budgetproben](../../../packages/ai/src/corp/defense/agenda-access-budget.native.test.ts)
+prüfen den letzten Klick, die tatsächlichen Kosten zweier Angriffe auf
+dasselbe ICE und zwei Angriffswege auf denselben HQ-Bestand. Ein
+öffentliches Programm in Wartung ist nicht sofort aktivierbar. Der
+Verbrauch einer verfügbaren Kopie bindet alle ihre Zielvarianten.
+Der lokale Platz im sichtbaren Rig genügt zur Zuordnung.
+
+Die [zusätzlichen Entscheidungsproben](../../../packages/ai/src/corp/defense/agenda-access-decision.native.test.ts)
+ergänzen im eigenen Punktebereich der Corp so viele Exemplare, dass sie
+noch acht Punkte erreichen kann. In den ursprünglichen Stellungen
+verbleiben der Corp höchstens zwei oder vier Punkte. Dort schließt
+`scorelineFeasibility` einen mehrzügigen Einbau bereits unabhängig vom
+Risikovergleich aus. Mit erreichbarem Punktsieg gelangen beide Einbauten
+bei installiertem Programm über `comparable_contested_window` zur Wahl.
+Ohne das Programm ist das Warten günstiger. Eine kontrollierte Fortsetzung
+nach dem gewählten Einbau zeigt in beiden Fällen einen möglichen
+Runner-Sieg. Vergleichbares Risiko belegt keinen sicheren Schutz.
+
+Bei mehreren Angriffen sind allgemeine Mittel und Sonderfälle
+unterschiedlich gut belegt. Das Modell der sofort verfügbaren Angriffe
+enthält keine bezahlte Reaktivierung. Der mögliche Klickverlust im
+Encounter und Verbrauch von Breakern über die Grenze eines Angriffs
+hinaus bleiben in dieser Fassung ungesichert. Zufallsabhängige Kosten,
+endliche Kreditquellen und die Vorbereitung aus dem Heap unterliegen
+der oben beschriebenen Lockerung. Die Unsicherheiten des Fensters sind
+beim Vergleich mitzuführen. Keinen weiteren Angriff allein aus einem
+solchen Zahlenwert als ausführbar ableiten.
+
 ### Historischer Kontrollpunkt D86
 
 Der über die read-only Maintenance-API exportierte
