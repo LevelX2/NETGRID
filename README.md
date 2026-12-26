@@ -2,11 +2,13 @@
 
 # NETGRID
 
-**[Play online](https://netgrid-game.de/) · V1.0 Public Beta** · [Windows & Linux downloads](https://github.com/LevelX2/NETGRID/releases) · [Player guide](https://github.com/LevelX2/NETGRID/wiki)
+**[Play online](https://netgrid-game.de/)** · [Public Beta 2 (v1.0.13079) – release notes and downloads](https://github.com/LevelX2/NETGRID/releases/tag/v1.0.13079) · [Player guide](https://github.com/LevelX2/NETGRID/wiki)
 
 The Corp just advanced a face-down card behind a single piece of ICE. Is it an agenda you can steal, or a trap? You have one action left.
 
 NETGRID brings the classic **Netrunner** card game to your browser. Play as the Runner or the Corp against a friend or the built-in AI. NETGRID handles the rules and shows you what you can do next.
+
+**Updating from Beta 1?** Finish any games you want to keep before updating. You may not be able to resume them in Beta 2.
 
 **Joining the beta?** Click **Register**. If prompted, follow the link sent to your email address. Choose a username, display name and password. You’re signed in automatically. You don’t need an invitation code or a download. A verified email address lets you reset your password. You can also add one later under **Security**.
 
@@ -33,6 +35,8 @@ On Windows you can watch **AI vs AI** locally. Other servers can enable it. The 
 ## Play with friends or on your own
 
 - **Invite a friend.** Open **Play → Human vs human**. For a link-only game, choose **Private** under **Access**. Click **Create lobby**, then **Copy link**. In a series you can swap sides after each game. **PIN required** restricts entry only. Spectating and replays remain public.
+- **Take a break.** Choose **Request pause**. Once your opponent accepts, NETGRID saves the game and stops both clocks. Check **My games** for the deadline and resume when you’re both online and available.
+- **Keep the Runner guessing.** Set **Window hold** to **Reinforced** in your player bar. The game will stop at key moments, such as just before access, even if all you can do is pass. The pause alone won’t give away a trap.
 - **Play offline on Windows 11 x64.** Get the installer from [GitHub Releases](https://github.com/LevelX2/NETGRID/releases). Play against the AI on your PC, or enable LAN access so friends on your home network can join from their browsers.
 - **Host your own server.** Use the [Linux installation guide](https://github.com/LevelX2/NETGRID/wiki/Installation) for Debian or Ubuntu. You can [manage access](https://github.com/LevelX2/NETGRID/wiki/Server-administration) and choose between open registration and invitations.
 
@@ -41,6 +45,8 @@ Each installation has its own accounts, decks and match history. Saved games and
 ## Cards and decks
 
 Explore **976 cards across six sets**. Start with the Original Set, mix in Proteus and Classic, or try Maintenance Window, Chrysalid Matrix and Repeat Intrusion Patterns. Copy a standard deck, change a few cards and try it against the AI.
+
+Search for a card type or subtype in English or the language shown on screen. For example, with German selected, *Research* and *Forschung* find the same cards. Your search and filters stay in place when you switch tabs.
 
 Play or watch live on a phone, tablet or computer. You can choose English, German or French separately for the interface and the cards. NETGRID includes its own illustrations. You can also use [your own scans of the original cards](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images).
 
