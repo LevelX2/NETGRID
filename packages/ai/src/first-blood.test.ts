@@ -13,6 +13,8 @@ import { buildDeckStrategyProfile } from "./deck-doctrine-strategy";
 import {
   analyzeFirstBlood,
   deriveFirstBloodPaths,
+  runIncomeAtRisk,
+  publicityFinishWindow,
   selectionChance,
   type FirstBloodRules,
 } from "./first-blood";
@@ -24,7 +26,7 @@ const rules: FirstBloodRules = {
   traceRules: null,
 };
 
-function standard(id: "R2" | "R3" | "K2"): EditableDeck {
+function standard(id: "R2" | "R3" | "K2" | "R8e"): EditableDeck {
   const ref = references.cases.find((entry) => entry.id === id)!;
   const source = catalogue.decks.find(
     (d) => d.standardDeckId === ref.standardDeckId && d.version === ref.version,
@@ -68,6 +70,142 @@ function runnerUses(deck: EditableDeck) {
   if (result.side !== "runner") throw Error("runner expected");
   return result.directives;
 }
+
+describe("First Blood – the second no-run finish and its counterexamples", () => {
+  function read(deck = standard("R8e")) {
+    const result = deriveFirstBloodPaths(ready(deck));
+    if (result.side !== "runner") throw Error("runner expected");
+    return result;
+  }
+  function replaceHits(count: number) {
+    const deck = standard("R8e");
+    deck.deckId = "edited";
+    deck.cards = deck.cards.filter((c) => c.cardId !== 166);
+    if (count) deck.cards.push({ cardId: 166, quantity: count });
+    deck.cards.push({ cardId: 320, quantity: 12 - count });
+    return deck;
+  }
+  it("keeps opponent opportunities separate from the direct supply even without any direct hit", () => {
+    const base = read();
+    expect(base.directPublicity?.singlePassFromZero).toEqual({
+      printedPoints: 12,
+      threshold: 7,
+      missing: 0,
+    });
+    expect(base.opponentPublicity).toMatchObject({
+      independentPoints: 0,
+      ownRunRequired: false,
+      sources: [
+        {
+          cardId: 187,
+          quantity: 4,
+          installCost: 0,
+          activationCredits: 3,
+          consumesSource: true,
+          trigger: "cancel_successful_trace",
+          pointsIfTagsOnly: 0,
+          pointsIfNonTagEffect: 1,
+        },
+      ],
+    });
+    expect(
+      read(replaceHits(6)).directPublicity?.singlePassFromZero.missing,
+    ).toBe(1);
+    const solo = read(replaceHits(0));
+    expect(solo.directPublicity).toBeNull();
+    expect(solo.opponentPublicity).toEqual(base.opponentPublicity);
+    expect(solo.directives.map((d) => d.purpose)).toEqual([
+      "prepare_trace_response",
+      "cancel_successful_trace",
+    ]);
+    expect(solo.runSensitiveIncome).toEqual(base.runSensitiveIncome);
+    const noTrace = read(standard("R2"));
+    expect(noTrace.opponentPublicity).toBeNull();
+    expect(noTrace.runSensitiveIncome).toEqual([]);
+  });
+  it("targets recurring income, not speculative trace points, and counts only future payments", () => {
+    const result = read();
+    const [income] = result.runSensitiveIncome;
+    if (!income) throw Error("no funding source");
+    expect(income).toEqual({
+      cardId: 396,
+      quantity: 11,
+      creditsPerRunnerTurnStart: 2,
+      expires: "run_start",
+    });
+    expect(runIncomeAtRisk(income, 0, 3)).toBe(0);
+    expect(runIncomeAtRisk(income, 6, 0)).toBe(0);
+    expect(runIncomeAtRisk(income, 6, 2)).toBe(24);
+    expect(
+      [0, 2, 4, 5, 6, 6, 6, 6].reduce(
+        (sum, n) => sum + runIncomeAtRisk(income, n, 1),
+        0,
+      ),
+    ).toBe(70);
+    const uses = result.directives;
+    expect(
+      uses.find((d) => d.purpose === "build_recurring_income"),
+    ).toMatchObject({
+      cardId: 396,
+      phases: { setup: "prioritize", finish: "hold" },
+    });
+    expect(
+      uses.find((d) => d.purpose === "protect_recurring_income"),
+    ).toMatchObject({ cardId: 396, phases: { finish: "conditional" } });
+    expect(
+      uses.find((d) => d.purpose === "take_needed_components"),
+    ).toMatchObject({ targetIds: [166, 311, 396] });
+    expect(
+      uses.find((d) => d.purpose === "find_missing_component"),
+    ).toMatchObject({ targetIds: [166, 345, 346, 381, 396] });
+    expect(
+      uses.find((d) => d.purpose === "replenish_damage_buffer"),
+    ).toMatchObject({ eligibleIds: expect.arrayContaining([187]) });
+    const copy = standard("R8e");
+    copy.cards.find((c) => c.cardId === 396)!.cardId = 380;
+    const loans = read(copy);
+    expect(loans.runSensitiveIncome).toEqual([]);
+    expect(
+      loans.directives.some((d) => d.purpose === "protect_recurring_income"),
+    ).toBe(false);
+    expect(loans.opponentPublicity).toEqual(result.opponentPublicity);
+  });
+  it("compares installed hand limits and protects the final copy against random damage", () => {
+    const result = read();
+    const hit = result.directPublicity!.sources[0]!;
+    expect(
+      [5, 8, 10].map(
+        (limit) =>
+          publicityFinishWindow(hit, 7, limit)?.minimumPlaysInFinalTurn,
+      ),
+    ).toEqual([5, 3, 2]);
+    expect(publicityFinishWindow(hit, 2, 0)).toEqual({
+      plays: 2,
+      minimumPlaysInFinalTurn: 2,
+      handLimitAfter: -4,
+    });
+    const use = result.directives.find((d) => d.purpose === "credit_publicity");
+    const two = use?.requirements?.find((row) => row.plays === 2);
+    if (!two || two.credits === null) throw Error("missing sequence");
+    expect(two.copiesToWithstandWorstCaseWithoutRefill).toBe(4);
+    expect(two.cardsToSurvive).toBe(6);
+    expect(
+      result.directives.find((d) => d.purpose === "secure_followup_copies"),
+    ).toMatchObject({ hitIds: [166], phases: { finish: "prioritize" } });
+    const selection = result.directives.find(
+      (d) => d.purpose === "replenish_damage_buffer",
+    )!;
+    const taken = 4 + 4;
+    expect(taken - two.cardsToSurvive).toBe(2);
+    expect(
+      9 +
+        runIncomeAtRisk(result.runSensitiveIncome[0]!, 6, 1) -
+        taken * selection.effect.creditsPerCard -
+        two.credits,
+    ).toBe(3);
+    expect(2 * selection.effect.actions + two.plays).toBe(4);
+  });
+});
 
 describe("First Blood – phase directives without a playing AI", () => {
   it("separates setup, support targets, activation and the cost of delayed damage", () => {
@@ -130,6 +268,7 @@ describe("First Blood – phase directives without a playing AI", () => {
       credits: 20,
       cardsToSurvive: 12,
       cardsIfFinalCreditWinsDespiteFlatline: 10,
+      copiesToWithstandWorstCaseWithoutRefill: 10,
       handLimitLossWithoutPrevention: 8,
     });
     // Aggregate observations only. No private state, deck order or match key.

@@ -53,7 +53,9 @@ ist abgeschlossen. Für 139 Standarddecks sind die Kartenfakten vorberechnet.
 Der Editor nutzt dieselbe Auswertung für Konto-, Gast- und Importlisten.
 [FB-03](../architecture/deck-library/projekt-first-blood.md#erste-muster-in-fb-03)
 liefert [phasenabhängige Kartendirektiven](../architecture/deck-library/first-blood-phasendirektiven.md)
-für direkte Publicity, Tag-Verwertung und Zugriffsschaden.
+für direkte Publicity, gegnerabhängige Trace-Reaktionen, Tag-Verwertung
+und Zugriffsschaden. Die zweite TRQ-14-Partie belegt die Bedeutung
+wiederkehrender Einnahmen, die mit Beginn eines Runs entfallen.
 Die Gewichtung konkurrierender Wege und weitere Kartenrollen sind offen.
 Hinweise auf belegte KI-Lücken folgen später. Die spielende KI bleibt unverändert.
 

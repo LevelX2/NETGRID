@@ -63,6 +63,85 @@ den nächsten benötigten Treffer entfernen. Eine leere Hand kann bei einer
 nutzbaren installierten Nachschubquelle noch eine Fortsetzung erlauben.
 Ein negatives Handlimit bei der Abwurfprüfung bleibt gefährlich.
 
+## Zweite Partie mit Neato-chism from Chiba
+
+Die Referenzliste R8e gewann ebenfalls im achten Runner-Zug gegen
+„Fast Advance, Baby“ ohne Run. Der Runner verteilte die Treffer diesmal
+auf fünf Züge. Er finanzierte sie aus wiederkehrenden Einnahmen und
+benötigte im Schlusszug keine Zusatzaktion.
+
+| Eigener Zug | Treffer in diesem Zug | Publicity danach | Handlimit danach | Einnahmen aus Conferences zu Zugbeginn |
+| --- | ---: | ---: | ---: | ---: |
+| 1–3 | 0 | 0 | 8 | 0, 4 und 8 Credits |
+| 4 | 1 | 1 | 6 | 10 Credits |
+| 5 | 2 | 3 | 2 | 12 Credits |
+| 6 | 1 | 4 | 2 | 12 Credits |
+| 7 | 1 | 5 | 0 | 12 Credits |
+| 8 | 2 | 7 | −4 | 12 Credits |
+
+Der Militech MRAM Chip lag ab Zug drei, der zweite Chip ab Zug sechs.
+Mantis, Fixer-at-Large wurde in Zug zwei gespielt. Welches Ziel der Runner
+damit gesucht hat, bleibt im Protokoll offen.
+
+### Was kostet ein Run?
+
+Elf [Top Runners’ Conferences](../../../packages/cards/src/specs/originalset-v1/onr_v1_184_top-runners-conference.card-spec.ts)
+stehen in der Liste. Sechs waren installiert. Insgesamt lieferten sie
+70 Credits. Bereits der Beginn eines Runs trasht die installierten Exemplare.
+Ob der Run erfolgreich ist, spielt dafür keine Rolle.
+
+Die Auswertung erfasst den Verlust je Zahlungstermin. Bei sechs aktiven
+Exemplaren kosten zwei noch benötigte Zuganfänge rechnerisch 24 Credits,
+sofern die Karten sonst im Spiel blieben. Vor der ersten Installation
+oder bei einem sofortigen Abschluss ohne weiteren Zuganfang entfällt
+dieser Verlust. Bereits erhaltene Credits bleiben verfügbar. Der Befund
+begründet eine Abwägung und kein allgemeines Run-Verbot.
+
+### Welche Punkte kann die Gegenseite ermöglichen?
+
+Zwölf Faked Hits liefern je einen direkten Versuch. Die vier Exemplare von
+[Back Door to Netwatch](../../../packages/cards/src/specs/proteus/onr_proteus_129_back-door-to-netwatch.card-spec.ts)
+liefern **keinen unabhängig verfügbaren Punkt**. Ein eigener Run ist für
+die Reaktion nicht erforderlich. Der Runner muss die Ressource vorab
+verdeckt installieren, dann bei einem erfolgreichen Trace drei Credits
+zahlen und die Ressource verbrauchen.
+
+| Situation | Nutzen der Reaktion |
+| --- | --- |
+| Kein erfolgreicher Trace | Kein Aktivierungsfenster und kein Punkt. |
+| Die Folge besteht nur aus Tags | Der Runner kann die Wirkung aufheben. Das bringt keinen Punkt. |
+| Die Folge enthält mindestens einen anderen Effekt | Das Aufheben löst einen Versuch aus, der Korp einen Publicity-Punkt zu geben. Das gilt auch bei zusätzlichen Tags. |
+
+Zum Beispiel kann [Underworld Mole](../../../packages/cards/src/specs/proteus/onr_proteus_053_underworld-mole.card-spec.ts)
+nach einer Ressourceninstallation einen passenden Trace ohne Run auslösen.
+Der konkrete Gegner hatte keine Trace-Quelle. Das ist eine nachträgliche
+Feststellung aus dem gespeicherten Deck. First Blood liest keine
+gegnerische Liste. Die Hintertür bleibt als situative Abwehr erkennbar,
+ohne automatisch ein Suchziel des direkten Plans zu werden. Als zulässige
+Ressource kann sie über N.E.T.O. zum Schadenspuffer beitragen.
+
+### Wann müssen die letzten Treffer fallen?
+
+Mit beiden Chips betrug das Handlimit vor Schaden zehn. Nach dem fünften
+Treffer war es null. Der Runner warf vier Karten ab. Ein weiteres reguläres
+Zugende nach Treffer sechs hätte bei unverändertem Limit zum Verlust
+geführt. Für den Abschluss mussten daher mindestens zwei Treffer im
+letzten Zug liegen. Mit nur dem Militech-Chip wären es unter denselben
+Annahmen drei gewesen, ohne beide Chips fünf.
+
+Der Schlusszug begann mit leerer Hand und neun Credits vor der Auszahlung.
+Sechs Conferences erhöhten den Vorrat auf 21. Zwei N.E.T.O.-Aktivierungen
+lieferten acht Karten für acht Credits. Die zwei Faked Hits kosteten zehn
+weitere Credits. Am Ende blieben zwei Handkarten und drei Credits.
+
+**Zwei verschiedene Reserven.** Sechs beliebige Handkarten einschließlich
+der beiden Treffer reichen mengenmäßig zum Überleben des Schadens.
+Damit nach dem ersten Ausspielen selbst bei Verlust zweier weiterer
+Treffer noch ein Exemplar übrig bleibt, müssen vorab vier der Karten
+Faked Hits sein. Genau diese vier lagen unter den acht aufgenommenen
+Karten. Die Rechnung deckt zufälligen Kartenverlust ab. Sie garantiert
+weder die nötigen Ziehungen noch die Gutschrift der Punkte.
+
 ## Wie die Auswertung den Befund überträgt
 
 [Die Kartenfakten](../../../packages/ai/src/first-blood-support.ts)
@@ -86,11 +165,19 @@ Gruppe von Direktiven nicht aus.
 | Fehlende Komponenten auswählen | Vorrang | Vorrang | Vorrang | Nur angebotene, passende Karten berücksichtigen. N.E.T.O. kann den Chip nicht direkt nehmen, aber die Suchkarte erreichen. |
 | Treffer im Stack konzentrieren | Bedingt | Bedingt | Zurückhalten | Nur bei freier Handkapazität und ausreichenden Credits andere Karten entnehmen. Die Kosten der weiteren Folge berücksichtigen. |
 | Hand als Schadenspuffer auffüllen | Zurückhalten | Bedingt | Vorrang | Auch überzählige Exemplare können helfen. Die Auswahl erhöht das Handlimit nicht. |
+| Folgetreffer gegen zufälligen Verlust absichern | Zurückhalten | Bedingt | Vorrang | Bei mehreren noch nötigen Treffern zusätzliche Exemplare und bezahlbaren Nachschub berücksichtigen. |
+| Laufendes Einkommen aufbauen | Vorrang | Bedingt | Zurückhalten | Erst der nächste eigene Zuganfang liefert Geld. Bis dahin muss die Quelle erhalten bleiben. |
+| Laufendes Einkommen schützen | Vorrang | Vorrang | Bedingt | Bei einem Run alle betroffenen Installationen und noch benötigten Zahlungen einrechnen. |
 | Zusatzaktionen installieren | Vorrang | Vorrang | Bedingt | Die Installation selbst verbraucht eine Aktion. |
 | Zusatzaktionen auslösen | Zurückhalten | Zurückhalten | Vorrang | Nur bei einer Aktionslücke. Bei Fortsetzung bleibt der verzögerte Schaden am Zugende fällig. |
 | Handlimit erhöhen | Vorrang | Vorrang | Bedingt | Relevant bei Hirnschaden. Die Erhöhung verschiebt die Frist und verhindert keinen Schaden. |
 | Kredit aufnehmen | Vorrang | Bedingt | Bedingt | Finanzierungslücke, laufende Verluste je Exemplar und Zahlungspflicht beim Verlassen des Spiels abwägen. |
-| Fehlende Komponente suchen | Bedingt | Bedingt | Bedingt | Zulässiges Ziel muss noch im Stack sein. Suchkosten und späteren Einsatz einplanen. In dieser Partie wurde Mantis, Fixer-at-Large nicht gespielt. |
+| Fehlende Komponente suchen | Bedingt | Bedingt | Bedingt | Zulässiges Ziel muss noch im Stack sein. Suchkosten und späteren Einsatz einplanen. |
+
+Unabhängig von der direkten Reichweite sind Installation und Einsatz der
+Trace-Abwehr in jeder Phase bedingt. Eine unbekannte ICE-Karte allein ist
+kein Beleg für eine verwertbare Gelegenheit. Bei sechs direkten Punkten
+bleibt die Lücke von einem Punkt auch mit vier Hintertüren bestehen.
 
 Für dieselbe direkte Quelle weist die Auswertung je Zahl verbleibender
 Einsätze den gedruckten Preis, den kumulierten Kartenbedarf und den
@@ -120,8 +207,11 @@ Handlimitbonus, eine Auswahl ohne passende Ziele, den Wegfall der
 direkten Treffer und die beiden Hälften der Korp-Kombination. Die Analyse
 braucht weder Protokoll noch gespeicherte Kartenreihenfolge.
 
-Beim Abgleich der 139 Standardlisten ergaben sich mit `fb03-paths-v2`
-40 Direktiven für sechs Runner-Listen und 67 für 27 Korp-Listen.
+Beim Abgleich der 139 Standardlisten ergaben sich mit `fb03-paths-v3`
+52 Direktiven für sieben Runner-Listen und 67 für 27 Korp-Listen.
+Acht Listen enthalten Einkommen, das bei Run-Beginn entfällt. In zwei
+davon stützt es den untersuchten direkten Publicity-Plan. Zwei Listen
+enthalten die bedingte Trace-Reaktion.
 Die übrigen Listen sind durch diese Verwendungsmuster noch nicht
 beschrieben. Fehlende Direktiven erlauben keine Aussage über die
 Spielstärke oder die Eignung einer KI. Rückholung, weitere Spielwege und

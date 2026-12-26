@@ -79,6 +79,96 @@ export function publicity(facts: Facts) {
   } as const;
 }
 
+// No enemy deck, hidden ICE or assumed number of trace attempts. In
+// particular, do not add these copies to the direct single-pass total.
+export function opponentPublicity(facts: Facts) {
+  const sources = facts.cards.flatMap((card) =>
+    card.side !== "runner"
+      ? []
+      : card.tracePublicity.map((effect) => ({
+          cardId: card.cardId,
+          quantity: card.quantity,
+          installCost: card.installCost,
+          ...effect,
+        })),
+  );
+  if (!sources.length) return null;
+  return {
+    id: "runner.trace_publicity",
+    goal: "bad_publicity",
+    sources,
+    ownRunRequired: false,
+    independentPoints: 0,
+    requires: [
+      "opponent_initiates_trace",
+      "trace_success",
+      "installed_response",
+      "non_tag_component_for_publicity",
+    ],
+  } as const;
+}
+
+export type OpponentPublicity = ReturnType<typeof opponentPublicity>;
+
+// This conflict exists even in lists with no identified publicity plan.
+export function runSensitiveIncome(facts: Facts) {
+  return facts.cards.flatMap((card) =>
+    card.side !== "runner"
+      ? []
+      : card.support.flatMap((effect) =>
+          effect.kind !== "income_until_run"
+            ? []
+            : [
+                {
+                  cardId: card.cardId,
+                  quantity: card.quantity,
+                  creditsPerRunnerTurnStart: effect.creditsPerRunnerTurnStart,
+                  expires: "run_start" as const,
+                },
+              ],
+        ),
+  );
+}
+
+// Scenario comparison, not a balance forecast. Only already installed
+// copies count. A run now does not claw back income already collected.
+export function runIncomeAtRisk(
+  source: { creditsPerRunnerTurnStart: number },
+  installedCopies: number,
+  remainingRunnerTurnStarts: number,
+) {
+  return (
+    source.creditsPerRunnerTurnStart *
+    installedCopies *
+    remainingRunnerTurnStarts
+  );
+}
+
+// Scenario with unchanged modifiers and no further prevention, healing,
+// outside points or loss of credited points. The caller supplies the limit
+// after actual installations, not the bonuses of every copy in the deck.
+export function publicityFinishWindow(
+  source: NonNullable<PublicityPath>["sources"][number],
+  pointsRemaining: number,
+  currentHandLimit: number,
+) {
+  const [effect] = source.effects;
+  if (!effect || source.effects.length !== 1 || pointsRemaining <= 0)
+    return null;
+  const core = effect.selfDamage.reduce(
+    (n, d) => n + (d.type === "core" ? d.amount : 0),
+    0,
+  );
+  if (core <= 0) return null;
+  const plays = Math.ceil(pointsRemaining / effect.points);
+  const beforeFinish = Math.max(0, Math.floor(currentHandLimit / core));
+  return {
+    plays,
+    minimumPlaysInFinalTurn: Math.max(1, plays - beforeFinish),
+    handLimitAfter: currentHandLimit - plays * core,
+  };
+}
+
 function accessRoles(card: Extract<Card, { side: "corp" }>) {
   return card.access.flatMap((trigger) => {
     const tags = trigger.effects.some(

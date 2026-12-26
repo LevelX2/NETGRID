@@ -457,7 +457,7 @@ bis FB-05. Ein ermittelter Kartenwert allein belegt keine KI-Fähigkeit.
 ### Erste Muster in FB-03
 
 [Die Ableitung](../../../packages/ai/src/first-blood.ts)
-mit Revision `fb03-paths-v2` liest die Fakten aus FB-02. Sie ist separat
+mit Revision `fb03-paths-v3` liest die Fakten aus FB-02. Sie ist separat
 aufrufbar und bekommt weder Decknamen noch Anleitung oder KI-Profil.
 Die [Gegenproben](../../../packages/ai/src/first-blood.test.ts) prüfen
 auch umbenannte und importierte Listen. Der Editor und die spielende KI
@@ -489,13 +489,23 @@ Tag-Quelle mit einer Verwertung. 21 enthalten Zugriffsschaden. Diese
 Gruppen können sich überschneiden. Die Zahlen beschreiben die gefundenen
 Muster und erlauben keine Aussage über die Trefferquote oder die KI.
 
-**Direktiven je Verwendung.** Die [Auswertung der Fixer-Partie](first-blood-phasendirektiven.md)
+**Direktiven je Verwendung.** Die [Auswertung beider Partien](first-blood-phasendirektiven.md)
 trennt Aufbau, Vorbereitung und Abschluss. Sie begründet, wann zusätzliche
 Handkarten einen Schadenspuffer bilden, warum eine installierte Karte mit
 der Aktivierung warten kann und welche Kosten zum Abschluss gehören.
 Für die Korp gelten dieselben Phasen und Prioritäten. Eine Direktive
 beschreibt einen möglichen Nutzen unter Bedingungen. Die spielende KI
 liest sie weiterhin nicht.
+
+**Gegenprobe R8e.** [Neato-chism from Chiba](first-blood-phasendirektiven.md#zweite-partie-mit-neato-chism-from-chiba)
+zeigt einen zweiten Abschluss ohne Runs. Die Analyse trennt direkte Punkte
+von gegnerabhängigen Trace-Reaktionen. Ein Run kann die künftigen
+Zahlungen aller installierten Conferences kosten. Die Szenariorechnung
+verwendet die Zahl aktiver Exemplare, das wirksame Handlimit und noch
+fehlende Punkte. Sie trennt den allgemeinen Schadenspuffer von der Zahl
+gleichartiger Treffer, die auch bei ungünstigstem Kartenverlust für die
+Folge reichen. Die Kartenreihenfolge und die gegnerische Liste sind keine
+Eingaben der Analyse.
 
 **Noch offen.** In K4 richtet sich die Tag-Zahl von
 [Manhunt](../../../packages/cards/src/specs/proteus/onr_proteus_050_manhunt.card-spec.ts)

@@ -1,12 +1,17 @@
 import type { FirstBloodProfile } from "./first-blood-facts";
-import type { PublicityPath, FlatlinePaths } from "./first-blood-paths";
+import type {
+  PublicityPath,
+  FlatlinePaths,
+  OpponentPublicity,
+} from "./first-blood-paths";
 
 // Static preferences for individual uses. There is intentionally no phase
 // detector, action selection, numeric AI weight or binding to a match here.
 type Priority = "prioritize" | "conditional" | "hold";
-type Use = "install" | "activate" | "select" | "play" | "on_access";
+type Use = "install" | "activate" | "select" | "play" | "on_access" | "retain";
 type Path =
   | "runner.direct_publicity"
+  | "runner.trace_publicity"
   | "corp.tag_and_bag"
   | "corp.access_damage";
 function directive<
@@ -53,12 +58,57 @@ function requirements(source: Source) {
         source.creditsPerPlay === null ? null : plays * source.creditsPerPlay,
       cardsToSurvive: plays * (1 + damage),
       cardsIfFinalCreditWinsDespiteFlatline: plays + index * damage,
+      // Protect every later play even if all earlier damage hits copies.
+      copiesToWithstandWorstCaseWithoutRefill: plays + index * damage,
       handLimitLossWithoutPrevention: plays * core,
     };
   });
 }
 
 export function runnerDirectives(
+  cards: FirstBloodProfile["cards"],
+  path: PublicityPath,
+  opponent: OpponentPublicity,
+) {
+  const direct = directivesForDirectHits(cards, path);
+  if (!opponent) return direct;
+  const reactions = opponent.sources.flatMap((source) => [
+    {
+      ...directive(
+        source.cardId,
+        opponent.id,
+        "install",
+        "prepare_trace_response",
+        "conditional",
+        "conditional",
+        "conditional",
+        "credible_trace_threat",
+        "reserve_activation_credits",
+        "do_not_seek_a_run_for_an_unknown_trace",
+      ),
+      source,
+    },
+    {
+      ...directive(
+        source.cardId,
+        opponent.id,
+        "activate",
+        "cancel_successful_trace",
+        "conditional",
+        "conditional",
+        "conditional",
+        "successful_trace_only",
+        "spend_installed_source",
+        "tags_only_defense",
+        "non_tag_component_for_publicity",
+      ),
+      source,
+    },
+  ]);
+  return [...direct, ...reactions];
+}
+
+function directivesForDirectHits(
   cards: FirstBloodProfile["cards"],
   path: PublicityPath,
 ) {
@@ -141,6 +191,38 @@ export function runnerDirectives(
               ),
               effect,
             });
+          break;
+        case "income_until_run":
+          output.push({
+            ...directive(
+              id,
+              path.id,
+              "install",
+              "build_recurring_income",
+              "prioritize",
+              "conditional",
+              "hold",
+              "first_payment_next_runner_turn",
+              "need_future_funding",
+              "no_run_before_payment",
+            ),
+            effect,
+          });
+          output.push({
+            ...directive(
+              id,
+              path.id,
+              "retain",
+              "protect_recurring_income",
+              "prioritize",
+              "prioritize",
+              "conditional",
+              "all_installed_copies_lost_at_run_start",
+              "weigh_future_income_against_run",
+              "no_future_payment_needed_after_victory",
+            ),
+            effect,
+          });
           break;
         case "borrow":
           output.push({
@@ -256,6 +338,23 @@ export function runnerDirectives(
               ),
               effect,
               targetIds,
+            });
+          if (hitIds.length && damageRisk)
+            output.push({
+              ...directive(
+                id,
+                path.id,
+                "select",
+                "secure_followup_copies",
+                "hold",
+                "conditional",
+                "prioritize",
+                "more_than_one_hit_remaining",
+                "allow_for_random_loss_before_next_hit",
+                "reserve_followup_credits",
+              ),
+              effect,
+              hitIds,
             });
           if (
             hitIds.length &&

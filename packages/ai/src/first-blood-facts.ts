@@ -18,7 +18,7 @@ import {
   type TraceRulesProfile,
 } from "@netgrid/shared";
 import { RUNTIME_CARDS } from "./ai-hints";
-import { runnerSupport } from "./first-blood-support";
+import { runnerSupport, tracePublicity } from "./first-blood-support";
 import {
   catalogAiHintReadModelForCardId,
   type AiCardHint,
@@ -29,7 +29,7 @@ import {
 } from "./runtime/corp-fixed-tag-damage-operation-facts";
 
 /** Private list analysis. Never an input to a match or to plan selection. */
-export const FIRST_BLOOD_REVISION = "fb02-facts-v2";
+export const FIRST_BLOOD_REVISION = "fb02-facts-v3";
 
 export type FirstBloodRules = {
   format: RulesFormatId;
@@ -109,6 +109,7 @@ function cardFacts(
       ...common,
       side: card.side,
       directPublicity: directPublicity(card),
+      tracePublicity: tracePublicity(card),
       support: runnerSupport(card),
       connectionPublicity:
         runnerEventLongtail?.kind ===
