@@ -1,4 +1,7 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
+import { add, choose, play, taxedFixture } from "../../../../tests/maintenance-window/look-what-turned-up/fixture";
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
+import { presentation } from "../../test-utils/chronicle-run-start";
 import { freeBankSupport } from "../../test-utils/chronicle-support";
 import { poolPump } from "../../test-utils/chronicle-pump";
 import { getPlayerView } from "@netgrid/engine";
@@ -9,6 +12,8 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   apply,
+  installRunnerHardwareForTest,
+  installRunnerResourceForTest,
   putCorpIceOnServer,
   toRunnerTurn,
   v181CardReleaseGame,
@@ -197,6 +202,130 @@ it.each([true, false])(
             expect(ids(onlyTurn)).toEqual(creditIds);
           }
         }
+      }
+    }
+  },
+);
+
+it.each([373, 1054])("keeps the actual draw-tax question and its result with %i", protection => {
+  for (const drawing of [false, true]) {
+    const start = taxedFixture();
+    add(start, protection, "protection");
+    const install = protection === 373 ? installRunnerResourceForTest : installRunnerHardwareForTest;
+    const id = install(start, protection);
+    const drawn = drawing ? play(start) : apply(start, "runner", a => a.type === "draw_card");
+    const pending = choose(drawn, ["take_tag"]);
+    expect(pending.runner.tags).toBe(0);
+    expect(pending.pendingChoice!.side).toBe(protection === 373 ? "runner" : "corp");
+    const avoid = protection === 373
+      ? pending.pendingChoice!.options.find(option => option.id.includes(id))!.id
+      : "buy_through_0";
+    const avoided = choose(pending, [avoid]);
+    const tagged = choose(pending, [protection === 373 ? "pass" : "buy_through_1"]);
+    expect(avoided.runner.tags).toBe(0);
+    expect(tagged.runner.tags).toBe(1);
+    if (protection === 373) expect(avoided.runner.heap).toContain(id);
+    else expect(tagged.corp.credits).toBe(pending.corp.credits - 1);
+    for (const end of [avoided, tagged]) assertReplay(start, end);
+    for (const locale of ["de", "en", "fr"] as const) {
+      for (const viewer of ["corp", "runner"] as const) {
+        const view = presentation(listPublicCardViews(), locale, viewer);
+        const t = view.translate;
+        const tax = testCardTitle(525, locale);
+        const defender = view.cardPresentationsById[protection]!.title;
+        const subject = t(viewer === "runner" ? "actor.you" : "actor.runner");
+        const visible = (state: typeof start) => {
+          const events = getPlayerView(state, viewer).publicEvents.slice(-1);
+          const text = view.render(events, "simple");
+          expect(text).toContain(tax);
+          expect(text).not.toContain(t("event.choiceResolved", { subject }));
+          if (drawing) expect(text).toContain(testCardTitle(719, locale));
+          const item = view.show(events[0]!);
+          expect(item.description ?? "").not.toContain(t("details.citySurveillance", { credits: 0, tags: 0 }));
+          return text;
+        };
+        const open = visible(pending);
+        const runnerQuestion = t("details.tagPreventionOpened", { source: tax, amount: 1 });
+        expect(open.split(runnerQuestion)).toHaveLength(protection === 373 ? 2 : 1);
+        expect(open).not.toContain(t("details.drawTaxChoice", { subject, source: tax, credits: 0, tags: 0 }));
+        const paid = visible(tagged);
+        const prevented = visible(avoided);
+        if (protection === 373) {
+          expect(paid).toContain(t("details.tagPreventionDeclined", { subject, source: tax, final: 1 }));
+          expect(prevented.split(t("details.sourceTrashed", { source: defender }))).toHaveLength(2);
+          expect(prevented).toContain(t("details.tagPrevention", {
+            subject, source: defender, decision: t("details.used"), prevented: 1, final: 0,
+          }));
+        } else {
+          expect(open).toContain(t("details.tagShieldOpened", { source: defender, incoming: 1, price: 1 }));
+          for (const [result, amount] of [[paid, 1], [prevented, 0]] as const) {
+            expect(result).toContain(t("details.tagShieldResolved", {
+              source: defender, paid: amount, passed: amount, avoided: 1 - amount,
+            }));
+          }
+        }
+      }
+    }
+  }
+});
+
+it.each(["de", "en", "fr"] as const)(
+  "keeps a public marker and a protected effect without their empty confirmations in %s",
+  locale => {
+    // Controlled public marker and two bare confirmations, one with a separate protected effect.
+    const marker: PublicGameEvent = {
+      type: "resolve_choice", eventId: 5, stateVersionBefore: 4, stateVersionAfter: 5,
+      publicPayload: {
+        actor: "runner", actionType: "resolve_choice", abilityId: "broken_ice_virus_counter",
+        targetCardDefinitionId: 434,
+      },
+    };
+    const plain: PublicGameEvent = {
+      ...marker, eventId: 6, stateVersionBefore: 5, stateVersionAfter: 6,
+      publicPayload: { actor: "corp", actionType: "resolve_choice" },
+    };
+    const protectedChoice: PublicGameEvent = {
+      ...plain, eventId: 7, stateVersionBefore: 6, stateVersionAfter: 7,
+      publicPayload: {
+        ...plain.publicPayload,
+        resolvedEffects: [{
+          kind: "counter_change", side: "runner", effectId: 0, visibility: "hidden_info_barrier",
+          counterType: "link_reduction_counter", addedCounterAmount: 1, remainingCounters: 1,
+          sourceDefinitionId: 115, sourceTitle: "Doppelganger Antibody",
+        }],
+      },
+    };
+    const pending: PublicGameEvent = {
+      ...plain, eventId: 8, stateVersionBefore: 7, stateVersionAfter: 8,
+      publicPayload: {
+        actor: "runner", actionType: "resolve_choice", hackCounterDecayTargetCount: 2,
+      },
+    };
+    const t = createTranslator({ locale, messages: messages[locale], namespace: "Chronicle" });
+    for (const viewer of ["corp", "runner"] as const) {
+      const view = presentation(listPublicCardViews(), locale, viewer);
+      for (const added of [0, 1, 2]) {
+        const remaining = added + 1;
+        const result = {
+          ...marker,
+          publicPayload: { ...marker.publicPayload, brokenIceVirusCounterAdded: added, remainingCounters: remaining },
+        };
+        const html = view.renderMarkup([result, plain, protectedChoice, pending], "simple");
+        const ids = markupAttributes(html, "div", "data-read-key");
+        expect(ids).toEqual(["8", "7:effect:0", "5"]);
+        const text = markupText(html);
+        expect(text).toContain(t("details.hackCounterDecayChoiceOpened", { count: 2 }));
+        expect(text).not.toContain(t("event.choiceResolved", {
+          subject: t(viewer === "runner" ? "actor.you" : "actor.runner"),
+        }));
+        expect(text).not.toContain("Doppelganger Antibody");
+        expect(text).toContain(t("details.virusOnBrokenIce", {
+          subject: t(viewer === "runner" ? "actor.you" : "actor.runner"),
+          target: testCardTitle(434, locale), added, remaining,
+        }));
+        expect(text).not.toContain(t("event.choiceResolved", {
+          subject: t(viewer === "corp" ? "actor.you" : "actor.corp"),
+        }));
       }
     }
   },

@@ -118,7 +118,7 @@ function accessOutcomeMatches(
 export function shouldSuppressChronicleEventItem(
   event: PublicGameEvent,
   projectionSuppressedEventIds: ReadonlySet<MatchEventId> = EMPTY_EVENT_ID_SET,
-  hasProjectedOutcome = false,
+  hasProjectedOutcome?: boolean,
 ): boolean {
   const payload = event.publicPayload ?? {};
   if (isCardDefinitionId(payload.discardPriceHqSource))
@@ -354,6 +354,12 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
+    if (payload.hiddenZoneAction === "runner_start_private_inspection")
+      return (
+        payload.runnerInspectionZone !== "stack" &&
+        payload.runnerInspectionZone !== "rd" &&
+        payload.runnerInspectionStatus !== "shown"
+      );
     if (hasProjectedOutcome) return false;
     if (payload.traceHardware?.step === "trashed" && payload.eventModificationDecision === undefined)
       return false;
@@ -379,12 +385,6 @@ export function shouldSuppressChronicleEventItem(
     )
       return false;
     if (typeof payload.runnerRdInspectionDecision === "string") return false;
-    if (payload.hiddenZoneAction === "runner_start_private_inspection")
-      return (
-        payload.runnerInspectionZone !== "stack" &&
-        payload.runnerInspectionZone !== "rd" &&
-        payload.runnerInspectionStatus !== "shown"
-      );
     if (corpDrawPublicProgress(payload)) return false;
     if (
       payload.orderedHqOnRdStatus === "placed" ||
@@ -410,6 +410,7 @@ export function shouldSuppressChronicleEventItem(
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;
+    if (hasProjectedOutcome === false) return true;
     const { facts, item } = prepareEvent(event, "runner", {});
     if (successfulRunCreditLossChronicleSummary(payload, item.cardTitle))
       return false;

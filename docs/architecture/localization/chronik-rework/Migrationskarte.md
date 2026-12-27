@@ -19,8 +19,8 @@ Pfade relativ zu `packages/engine/src/game`, `packages/shared/src`, `apps/server
 | `multiplayer.ts`, `event-projection.ts` → `app/replays/page.tsx`, `replay/ReplayBoard.tsx` | `projectReplayEventsForPerspective` filtert nach Seite, lokale Analyse ist gesondert. `replayChronicleEvent` entfernt KI-Debug. `replay-player-model.ts` begrenzt mit `publicEventsThroughReplayFrame` auf die aktuelle StateVersion. Das Board reicht publicEvents auch als Zugkontext durch. | 02a/b, 03c · Gleicher Verlauf bis Replayposition, gleiche Gruppen und Ergebnisse wie live. Keine spätere Kenntnis vorziehen. |
 | `app/page.tsx` → `match-rail/MatchPanels.tsx` → `ChroniclePanel.tsx` | Nach Katalogbereitschaft zwei Eingaben für Anzeige und Zugkontext. `forced-rez-presentation.ts` verdichtet beide, `ai-pump-presentation.ts` die Anzeige. | 03a.1, 12.2 · [Lieferungen](../engine-presentation-boundaries.md#lieferungen-der-spielchronik) vor beiden Schritten abgleichen. Der Konfliktvergleich aus D liegt jetzt vor der ersten Zusammenfassung und gilt auch außerhalb der Pilotfamilien. Karte 298 mit doppeltem Start bzw. Ziel, zwei echte Pumpaktionen mit Nebenwirkung. |
 | `projection.ts`, `chronicle-choice-progress.ts` | `chronicleEventProjectionPlan` verlagert Aktionsmarken, überschreibt und unterdrückt Fortschritt. Zugbeginnreihenfolge, Wartung, Zugriff, Installation/MU, Programmtausch, Stack-Rest, Wertung, Root-Rückgabe, Begegnung, Rez, Subroutinenmodus, ICE-Verstärkung, Versetzen, Tausch und Aufdecken am Runstart. Weitere Sonderwege für HQ-Preis, Ziehen mit Installation und Einzelenthüllung. | 03b, 05b/c, 06b, 07b, 12.7 · Unterbrechung und Lücke je Verbindung, eigenständige Folge am ersetzten Schritt erhalten. |
-| `chronicleAccessOutcomePlan`, `shouldSuppressChronicleEventItem` | Zugriff geht ggf. in Trash oder Übernahme auf. Offene, verdeckte, abgelehnte und bereits gemeldete Ergebnisse werden unterschiedlich behandelt. Zusätzlich deutsche Titelsuche in projection.ts:413. | 02b, 12.3, 12.7 · Wahl ohne Ergebnis gegen offene Wahl und Verzicht mit eigener Mutation abgrenzen. |
-| `chronicleContextByEventId`, `action-use.ts`, `grouping.ts`, `chronicle-grouping.ts` | Zugnummer, Zugseite, handelnde Seite, Klicks, Kartenwissen und Run-Fort. Panel bestimmt Run-Zugehörigkeit, Ende und Klappschlüssel teilweise aus Text und Katalog. | 02a/b, 12.1 · Credit, HQ, Abbruch, Credit. Zwei Archiv-Runs, Umleitung, Sprachwechsel und nachgeladene Karten. Auch `orderChronicleEntriesForDisplay` für Virusbereinigung und ausgesetzte Aktionen sowie `locations.ts` für Fort und Bereich prüfen. `chronicle-public-location.ts` übersetzt das angezeigte Fort. Ältesten Eintrag im React-Schlüssel und Fort-Symbol erhalten. **02b** · `chronicle-navigation.test.tsx` prüft die [strukturierten Gruppen](../../ui/ui-structure-guide.md) und den Filter anhand des Ergebnisses von `describeChoice`. Die frühere Titelsuche, `chronicleDeduplicatedGroupLabel` und `chroniclePaymentSupportFollowingRunGroupLabel` sind entfallen. |
+| `chronicleAccessOutcomePlan`, `shouldSuppressChronicleEventItem` | Zugriff geht ggf. in Trash oder Übernahme auf. Offene, verdeckte, abgelehnte und bereits gemeldete Ergebnisse werden unterschiedlich behandelt. Das Panel verwendet das bereits ermittelte Wahlergebnis. Aufrufe ohne aufbereitetes Ergebnis siehe 12.9c.5b. | 02b, 12.3, 12.7 · Wahl ohne Ergebnis gegen offene Wahl und Verzicht mit eigener Mutation abgrenzen. |
+| `chronicleContextByEventId`, `action-use.ts`, `grouping.ts`, `chronicle-grouping.ts` | Zugnummer, Zugseite, handelnde Seite, Klicks, Kartenwissen und Run-Fort. Panel bestimmt Run-Zugehörigkeit, Ende und Klappschlüssel teilweise aus Text und Katalog. | 02a/b, 12.1 · Credit, HQ, Abbruch, Credit. Zwei Archiv-Runs, Umleitung, Sprachwechsel und nachgeladene Karten. Auch `orderChronicleEntriesForDisplay` für Virusbereinigung und ausgesetzte Aktionen sowie `locations.ts` für Fort und Bereich prüfen. `chronicle-public-location.ts` übersetzt das angezeigte Fort. Ältesten Eintrag im React-Schlüssel und Fort-Symbol erhalten. **02b** · `chronicle-navigation.test.tsx` prüft die [strukturierten Gruppen](../../ui/ui-structure-guide.md) und den Filter für konkrete und leere Entscheidungen. Die frühere Titelsuche, `chronicleDeduplicatedGroupLabel` und `chroniclePaymentSupportFollowingRunGroupLabel` sind entfallen. |
 | `chronicle.ts`, `event.ts`, `localized-event.ts` | Mit Übersetzer Basistitel, `event-detail.ts` mit Fakten aus `event-detail-context.ts`, `detail-payload.ts` und `payload.ts`, Teilangaben laut `detail-types.ts`, erstem Treffer und geordneten Ergänzungen, Titelersatz, `event-supplements.ts`, weitere Nachträge und `chronicle-narration.ts`. Quelle, Ziel und fremder Akteur bleiben unterscheidbar. | 05a · Hauptmeldung ersetzen, weitere Belege vorher und nachher einmal erhalten. `chronicle-detail-composition.test.ts` und `chronicle-merged-outcomes.test.tsx`. |
 | `effects.ts`, `effect-outcomes.ts`, `card-summary.ts`, `resolved-choices.ts` | Sicht, bereits gemeldete Choices, Quellenzusammenfassung, Zahlungsunterstützung, Zugende und zusätzliche Einträge. `localized-effect.ts`, `effect-detail.ts`, `effect-details.ts` liefern Text. | 03b, 05a · Original-effectId am Ursprung, nicht Position nach Filter. Zwei echte gleiche Effekte und mehrere Belege einer Folge. |
 | `event-facts.ts`, `actions.ts`, `effect.ts` | Ohne Übersetzer eigener deutscher Pfad mit action-abilities, action-access, action-cards, action-economy, action-encounter, action-run, action-turn, choice-*, `access.ts`, `installation.ts`, `purge.ts`, `counters.ts`, `wording.ts`. Er wird auch außerhalb des Panels ausgewertet. | 02b, 12.9 · Gleiche Fakten ohne Textsteuerung, Beschreibungen und Kategorien vor Ablösung mit der lokalisierten Ausgabe vergleichen. |
@@ -983,10 +983,27 @@ die Wahl die handelnde Seite. Mit Zugkopf entfällt das eigene Präfix.
   erste Aktion. Bei 722 zählt pro bezahlter Platzierung zusätzlich die
   lokale Effektnummer. `expectIndependentPlacement` prüft mit zusätzlichen
   Belegen, dass fremde Marker und Aktionsverluste getrennt bleiben.
-- **12.9c.5 offen** · Die Erkennung weiterer sichtbarer Entscheidungen in
-  `projection.ts` verwendet noch `prepareEvent` und `describeChoice`.
-  Ihre Ablösung und der Tonpfad in `useActionCueEvents.ts` sind für
-  den Rückbau des zweiten Ereignisformatters erforderlich.
+- **12.9c.5a** · Bei einer Entscheidung übergibt das Panel an
+  `shouldSuppressChronicleEventItem`, ob die aufbereitete Meldung ein
+  Ergebnis enthält. Damit entfällt im Panel der zweite, deutsche
+  Formatierdurchlauf. Geschützte Einzelfolgen bleiben ohne zusätzliche
+  Leerbestätigung erhalten. Auch ein alleiniger Nachtrag wie die
+  Hackmarkerwahl ersetzt die Bestätigung. Bei 525 bleibt die offene
+  Tagvermeidung ohne vorzeitige Quittung sichtbar. Mit 373 entscheidet
+  der Runner, mit 1054 die Korp. Die Folge bleibt beim unterbrochenen
+  Ziehen mit 719 erhalten. `chronicle-navigation.test.tsx` prüft nativ
+  beide Seiten, Verzicht, Nutzung und Replay mit und ohne 719.
+  `chronicle-detail-localization.test.ts` prüft die
+  Sichtbarkeit der Wahlbeispiele in allen drei Sprachen.
+  Bei gebrochenem ICE zeigt die Chronik die Zahl der Wahlmöglichkeiten,
+  das erste öffentliche Ziel, die tatsächlich hinzugefügten Marker und den
+  Bestand über alle Ziele. **08a offen** · Bei mehreren Zuweisungen liefert
+  `public-context.ts` nur die erste Zieldefinition und Summen. Einzelziele,
+  Mengen und Verhinderung je Zuordnung an der Quelle prüfen.
+- **12.9c.5b offen** · Ohne aufbereitete Entscheidung verwendet
+  `projection.ts` noch `prepareEvent` und `describeChoice`. Auch direkte
+  Aufrufe, der Effektfilter und der Tonpfad in `useActionCueEvents.ts`
+  müssen vom zweiten Ereignisformatter unabhängig werden.
 
 ## Zuordnung der aufgelösten Effekte
 

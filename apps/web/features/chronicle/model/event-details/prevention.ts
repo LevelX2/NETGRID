@@ -313,8 +313,8 @@ export function preventionDetail(
       return say(
         "tagPreventionDeclined",
         {
-          source:
-            name(d("eventModificationCauseDefinitionId")) ?? t("card.unknown"),
+          source: name(s("drawTaxDecision") === "tag"
+            ? d("sourceDefinitionId") : d("eventModificationCauseDefinitionId")) ?? t("card.unknown"),
           final: known(n("finalAmount", "tagsAdded")),
         },
         undefined,

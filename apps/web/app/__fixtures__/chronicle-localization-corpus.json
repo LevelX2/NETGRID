@@ -3988,6 +3988,7 @@
         "actor": "runner",
         "actionType": "resolve_choice",
         "abilityId": "broken_ice_virus_counter",
+        "brokenIceVirusCounterAdded": 1,
         "targetCardDefinitionId": 491,
         "remainingCounters": 2
       },

@@ -29,7 +29,7 @@ import type {
   ChronicleVisibility,
   ChronicleViewer,
 } from "./types";
-import { ownOutcomes, type ChoiceEvent } from "./resolved-choices";
+import type { ChoiceEvent } from "./resolved-choices";
 import {
   stringValue,
   sideValue,
@@ -1115,9 +1115,17 @@ export function formatSemanticChronicleEvent(
   }
   const additionalRun = opening && (opening.runOnly || opening.bonus || payload.fortSequenceStart)
     ? additionalRunActionReceipt(payload, context) : undefined;
-  const result: ChronicleItem = { ...item, ...fields };
-  if (event.receiptOrder && (detail || explicitTitle || actionUse))
-    result.hasProjectedOutcome = true;
+  let result: ChronicleItem = { ...item, ...fields };
+  if (actionType === "resolve_choice")
+    result.hasProjectedOutcome =
+      fields.title !== undefined || explicitTitle !== undefined || titleKey !== "event.choiceResolved";
+  function replaceTitle(text: string) {
+    result.title = text;
+    if (actionType === "resolve_choice") result.hasProjectedOutcome = true;
+  }
+  function appendOutcome(text: string) {
+    replaceTitle(result.hasProjectedOutcome === false ? text : `${result.title} ${text}`);
+  }
   if (includeActionTitle && fields.title)
     result.title = `${item.title} ${fields.title}`;
   if (result.visibility === "redacted") {
@@ -1130,9 +1138,9 @@ export function formatSemanticChronicleEvent(
       result.publicTitleSource = additionalRun.publicTitleSource;
   }
   const cyberpunk = cyberpunkBreachChronicle(event, context);
-  if (cyberpunk) result.title = `${result.title} ${cyberpunk}`;
+  if (cyberpunk) appendOutcome(cyberpunk);
   const privateReview = hqOperationReviewChronicle(event, context);
-  if (privateReview) result.title = privateReview;
+  if (privateReview) replaceTitle(privateReview);
   const replacedTerritories =
     typeof payload.territoryReplacedDefinitionIds === "string"
       ? payload.territoryReplacedDefinitionIds
@@ -1146,33 +1154,29 @@ export function formatSemanticChronicleEvent(
           .filter(Boolean)
       : [];
   if (replacedTerritories.length)
-    result.title +=
-      " " +
-      translate("details.territoryReplacement", {
-        cards: replacedTerritories.join(", "),
-      });
+    appendOutcome(translate("details.territoryReplacement", {
+      cards: replacedTerritories.join(", "),
+    }));
   if (
     typeof payload.territoryRunnerHandSizeBefore === "number" &&
     typeof payload.territoryRunnerHandSizeAfter === "number"
   )
-    result.title +=
-      " " +
-      translate("details.territoryHandSizeChanged", {
-        before: payload.territoryRunnerHandSizeBefore,
-        after: payload.territoryRunnerHandSizeAfter,
-      });
+    appendOutcome(translate("details.territoryHandSizeChanged", {
+      before: payload.territoryRunnerHandSizeBefore,
+      after: payload.territoryRunnerHandSizeAfter,
+    }));
   const trashReward = runnerTrashRewardChronicle(event, context);
-  if (trashReward) result.title = `${result.title} ${trashReward}`;
+  if (trashReward) appendOutcome(trashReward);
   const publicityTitle = runnerBadPublicityChronicle(event, context);
-  if (publicityTitle)
-    result.title = actionType === "play_event"
-      ? `${result.title} ${publicityTitle}`
-      : publicityTitle;
+  if (publicityTitle) {
+    if (actionType === "play_event") appendOutcome(publicityTitle);
+    else replaceTitle(publicityTitle);
+  }
   const installedIceProtection = installedIceProtectionChronicle(
     event,
     context,
   );
-  if (installedIceProtection) result.title = installedIceProtection;
+  if (installedIceProtection) replaceTitle(installedIceProtection);
   const virusRemovalTitle = selectiveVirusRemovalChronicle(event, context);
   const runAction = opening?.reserved
     ? reservedRunActionReceipt(event, context, opening)
@@ -1180,50 +1184,43 @@ export function formatSemanticChronicleEvent(
   const pair = aubreyRunPairChronicle(
     event, context, actionType === "resolve_choice" && !!(detail?.title || explicitTitle),
   );
-  if (pair?.title) result.title = pair.title;
+  if (pair?.title) replaceTitle(pair.title);
   const sabotageTitle = counterSabotageChronicle(event, context);
-  if (sabotageTitle) result.title = sabotageTitle;
+  if (sabotageTitle) replaceTitle(sabotageTitle);
   const hostedOperation = hostedOperationChronicle(event, context);
   const recallTitle = runnerTitleRecallChronicle(event, context, hostedOperation.play);
   const countertrace = paidBreakCountertraceChronicle(event, context);
-  if (countertrace.title) result.title = countertrace.title;
-  if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
+  if (countertrace.title) replaceTitle(countertrace.title);
+  if (countertrace.cleanup) appendOutcome(countertrace.cleanup);
   const operationTitle = recallTitle ?? hostedOperation.title ??
     (hostedOperation.play && translate("details.scoreHostOperationsPlayed", hostedOperation.play));
-  if (operationTitle) result.title = operationTitle;
+  if (operationTitle) replaceTitle(operationTitle);
   if (hostedOperation.cleanup.length)
-    result.title += " " + hostedOperation.cleanup.join(" ");
+    appendOutcome(hostedOperation.cleanup.join(" "));
 
   const paidHqReview = discardPriceHqChronicle(event, context);
-  if (paidHqReview) result.title = paidHqReview;
+  if (paidHqReview) replaceTitle(paidHqReview);
   // A reaction window can replace the result, but the costs are already paid.
   if (breakerConsequences) result.title += breakerConsequences;
   const runRezSurcharge = runRezSurchargeChronicle(event, context, reportedRezPayment);
-  if (runRezSurcharge) result.title += " " + runRezSurcharge;
+  if (runRezSurcharge) appendOutcome(runRezSurcharge);
   // A reaction may own the title while its settling action also paid for Link.
   const tracePayment = traceLinkPaymentChronicle(
     event,
     context.cardPresentationsById,
     translate,
   );
-  if (tracePayment)
-    result.title =
-      titleKey === "event.choiceResolved" &&
-      !explicitTitle &&
-      !detail?.title &&
-      !countertrace.title
-        ? tracePayment.text
-        : `${result.title} ${tracePayment.text}`;
+  if (tracePayment) appendOutcome(tracePayment.text);
   const corpPayment = corpTracePaymentChronicle(
     event,
     context.cardPresentationsById,
     translate,
   );
-  if (corpPayment)
-    result.title = payload.traceStep === "corp_bid"
-      ? corpPayment
-      : `${result.title} ${corpPayment}`;
-  const supplemented = chronicleEventSupplement(
+  if (corpPayment) {
+    if (payload.traceStep === "corp_bid") replaceTitle(corpPayment);
+    else appendOutcome(corpPayment);
+  }
+  result = chronicleEventSupplement(
     event,
     result,
     context,
@@ -1245,31 +1242,10 @@ export function formatSemanticChronicleEvent(
       ...(opening?.roll ? { runStartRoll: opening.roll } : {}),
       ...(runStartTollOffer ? { runStartTollOffer } : {}),
       replaceGenericTitle:
-        (titleKey === "event.abilityUsed" ||
-          (titleKey === "event.choiceResolved" &&
-            (event.receiptOrder !== undefined ||
-              ownOutcomes(event).badPublicityTradeResolved === true ||
-              payload.runStartSelfIceMoved === true ||
-              payload.runSpendLimitOffer !== undefined ||
-              payload.runSpendLimitRequest?.kind === "automatic" ||
-              payload.runStartReorderWindow?.decision === "offered" ||
-              payload.runStartIceMoveDecision === "offered" ||
-              payload.runStartIceSwapDecision === "offered" ||
-              payload.traceStep === "program_trash" ||
-              typeof payload.runTagReceiptRemovalAccepted === "boolean" ||
-              (mergedEffects.length > 0 &&
-                mergedEffects.every((e) => e.kind === "draw_cards"))))) &&
-        !explicitTitle &&
-        !publicityTitle &&
-        !detail?.title,
+        result.hasProjectedOutcome === false ||
+        (titleKey === "event.abilityUsed" && !explicitTitle && !publicityTitle && !detail?.title),
     },
   );
-  function appendOutcome(text: string) {
-    if (event.receiptOrder && !supplemented.hasProjectedOutcome && titleKey === "event.choiceResolved")
-      supplemented.title = text;
-    else supplemented.title += " " + text;
-    if (event.receiptOrder) supplemented.hasProjectedOutcome = true;
-  }
   if (payload.traceHardware?.step === "stopped")
     appendOutcome(hardwareRunEnd(
       payload.traceHardware, context.cardPresentationsById, translate, context.runGroupServerId,
@@ -1289,7 +1265,7 @@ export function formatSemanticChronicleEvent(
       },
     );
     if (reduction && sources.length)
-      supplemented.title = `${supplemented.title} ${translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction })}`;
+      result.title = `${result.title} ${translate("details.rezDiscountApplied", { sources: sources.join(", "), amount: reduction })}`;
     const blocked =
       stringValue(payload.rezSameNameDiscountBlockedSourceDefinitionIds)
         ?.split(",")
@@ -1299,38 +1275,37 @@ export function formatSemanticChronicleEvent(
           return title ? [title] : [];
         }) ?? [];
     if (blocked.length)
-      supplemented.title = `${supplemented.title} ${translate("details.rezSameNameDiscountBlocked", { sources: [...new Set(blocked)].join(", ") })}`;
+      result.title = `${result.title} ${translate("details.rezSameNameDiscountBlocked", { sources: [...new Set(blocked)].join(", ") })}`;
   }
-  if (virusRemovalTitle) {
-    supplemented.title =
-      actionType === "resolve_choice" &&
+  if (virusRemovalTitle)
+    replaceTitle(actionType === "resolve_choice" && result.hasProjectedOutcome &&
       Number(payload.selectiveVirusRemovalCount) > 0
-        ? `${virusRemovalTitle} ${supplemented.title}`
-        : virusRemovalTitle;
-  }
+        ? `${virusRemovalTitle} ${result.title}`
+        : virusRemovalTitle);
   const serviceDetails = archiveServiceChronicle(event, context);
   if (serviceDetails.length)
-    supplemented.title += " " + serviceDetails.join(" ");
-  if (pair?.outcomes.length) supplemented.title += " " + pair.outcomes.join(" ");
+    appendOutcome(serviceDetails.join(" "));
+  if (pair?.outcomes.length) appendOutcome(pair.outcomes.join(" "));
   if (!pair && !payload.fortSequenceResult && opening?.ended && opening.roll?.dieRoll !== 3)
-    supplemented.title += " " + translate(
+    appendOutcome(translate(
       payload.runBecameSuccessful ? "details.activatedRunCompleted" : "details.runEnded",
-    );
+    ));
   if (operationAllocation) appendOutcome(operationAllocation);
   const storedAccessTrash = storedAccessTrashChronicle(event,context);
-  if (storedAccessTrash) supplemented.title += ` ${storedAccessTrash}`;
+  if (storedAccessTrash) appendOutcome(storedAccessTrash);
   const programmeDetails = runnerConnectionProgrammeChronicle(event, context);
   if (programmeDetails.length)
-    supplemented.title += " " + programmeDetails.join(" ");
+    appendOutcome(programmeDetails.join(" "));
   if (
     entryContinuation &&
-    !detail && !actionUse && !supplemented.description && !mergedEffects.length &&
+    !detail && !actionUse && !result.description && !mergedEffects.length &&
     (payload.runDestination === undefined ||
       (payload.runDestination === "ice" &&
         payload.runPhase === "encounter_ice" &&
         payload.serverId === payload.encounterTaxServerId)) &&
     (payload.result !== "ended" || payload.encounterTaxPaid === 0) &&
-    supplemented.title === title
-  ) supplemented.coveredByEncounterTax = true;
-  return chronicleTurnNarration(supplemented, side, context, translate);
+    result.title === title
+  ) result.coveredByEncounterTax = true;
+  if (event.receiptOrder && actionUse) result.hasProjectedOutcome = true;
+  return chronicleTurnNarration(result, side, context, translate);
 }

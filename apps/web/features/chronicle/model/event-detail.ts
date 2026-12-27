@@ -94,6 +94,7 @@ import {
   postMeatDamageDetail,
   tagThresholdDamageDetail,
   drawTaxDetail,
+  drawTaxPrevention,
   damageForCreditsDetail,
 } from "./event-details/damage-tags";
 import {
@@ -137,6 +138,7 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   runStartRedirectDetail,
   temporaryNamedIceRezDetail,
   deckHostDetail,
+  drawTaxReactionDetail,
   tagShieldAndConnectionPreventionDetail,
   postMeatDamageDetail,
   resolvedChoiceDetail,
@@ -228,6 +230,24 @@ const BASE_DETAIL_PRESENTERS: readonly ((
   runReplacementAndStartDetail,
   publicZoneTransitionDetail,
 ];
+
+// The tag question interrupts the draw. Its resolution may already resume it.
+function drawTaxReactionDetail(facts: EventDetailContext): ChronicleDetail | undefined {
+  if (!drawTaxPrevention(facts.p)) return;
+  const draw = drawAndInstallDetail(facts) ?? completionDrawDetail(facts);
+  const reaction = tagShieldAndConnectionPreventionDetail(facts) ?? preventionDetail(facts);
+  // A pending Runner window is announced once alongside the other public outcomes.
+  if (!reaction?.title) return { ...draw, reportedDrawTax: true };
+  const cause = facts.name(facts.d("sourceDefinitionId"));
+  if (!cause) throw Error("chronicle_draw_tax_reaction_source_missing");
+  const title = facts.p.eventModificationDecision === "pass"
+    ? reaction.title
+    : `${cause} · ${reaction.title}`;
+  return {
+    ...reaction, ...draw, reportedDrawTax: true,
+    title: [title, draw?.title].filter(Boolean).join(" "),
+  };
+}
 
 function baseEventDetail(
   facts: EventDetailContext,

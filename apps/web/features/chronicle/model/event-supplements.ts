@@ -1,4 +1,5 @@
 import { actionWithOutcomes } from "./wording";
+import { drawTaxPrevention } from "./event-details/damage-tags";
 import { scorePayoutText } from "./effect-outcomes";
 import { publicityTradeItem } from "./chronicle-runner-bad-publicity";
 import { accessPositionFromPayload } from "../../actions/access-progress";
@@ -113,8 +114,12 @@ export function chronicleEventSupplement(
   // A marker may then remove its breaker before the first run effect.
   const grant = presentation.runActionReceipt;
   const runStartOutcomes: string[] = [];
+  const withOutcome = (title: string): ChronicleItem => ({
+    ...item, title,
+    ...(item.hasProjectedOutcome === false && { hasProjectedOutcome: true }),
+  });
   if (grant?.replacesTitle)
-    item = { ...item, title: [...payments, grant.text].join(" ") };
+    item = withOutcome([...payments, grant.text].join(" "));
   else {
     runStartOutcomes.push(...payments);
     if (grant) runStartOutcomes.push(grant.text);
@@ -210,7 +215,7 @@ export function chronicleEventSupplement(
         );
     }
     if (returned.length && !keepOutcomes)
-      return { ...item, title: [item.title, ...returned].join(" ") };
+      return withOutcome((item.hasProjectedOutcome === false ? returned : [item.title, ...returned]).join(" "));
     outcomes.push(...returned);
   }
   // These results can supply the main title on their own. When a credit
@@ -313,7 +318,7 @@ export function chronicleEventSupplement(
   }
   if (headlines.length) {
     // A standalone result already accounts for its own resolver effects.
-    if (!keepOutcomes) return { ...item, title: headlines.join(" ") };
+    if (!keepOutcomes) return withOutcome(headlines.join(" "));
     outcomes.push(...headlines);
   }
   if (p.scopedFortExposureResolved === true) {
@@ -955,6 +960,7 @@ export function chronicleEventSupplement(
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
   if (
     s("imminentEventType") === "add_tag" &&
+    p.tagShieldWindowDefinitionId === undefined &&
     boolean(p, "eventModificationWindowOpened") === true
   ) {
     const amount = n("imminentTagAmount");
@@ -1366,6 +1372,7 @@ export function chronicleEventSupplement(
     add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
   if (
     boolean(p, "sourceTrashed") === true &&
+    !drawTaxPrevention(p) &&
     !activation?.trashed &&
     !endTurnSourceTrash(p) &&
     !isPaymentSupport(event) &&
@@ -1616,7 +1623,8 @@ export function chronicleEventSupplement(
   if (!lines.length && !outcomes.length) return item;
   return {
     ...item,
-    ...(event.receiptOrder && { hasProjectedOutcome: true as const }),
+    ...((event.receiptOrder || (action === "resolve_choice" && outcomes.length > 0)) &&
+      { hasProjectedOutcome: true }),
     title:
       presentation.replaceGenericTitle && hasCompactOutcomes
         ? t("details.abilityWithOutcomes", {

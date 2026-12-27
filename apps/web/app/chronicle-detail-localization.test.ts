@@ -18,6 +18,7 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 import corpus from "./__fixtures__/chronicle-localization-corpus.json";
 import {
+  shouldSuppressChronicleEventItem,
   formatChronicleEvent,
   formatChronicleEffectItems,
   type ChronicleContext,
@@ -334,6 +335,19 @@ it.each([
       }
     }
   }
+});
+
+it.each(["de", "en", "fr"] as const)("keeps the same visible choice results in %s", locale => {
+  const hidden = [];
+  for (const row of corpus.cases) {
+    if (row.kind !== "event" || row.payload.actionType !== "resolve_choice") continue;
+    const { event } = example(row.id);
+    const [item] = render(row.id, locale);
+    expect(item!.hasProjectedOutcome, row.name).toBeTypeOf("boolean");
+    if (shouldSuppressChronicleEventItem(event, undefined, item!.hasProjectedOutcome)) hidden.push(row.id);
+  }
+  // Hidden bid, protected effect without a separate result, repeated private look, empty acknowledgement.
+  expect(hidden).toEqual([55, 137, 159, 182]);
 });
 
 it("uses the same German effects for direct callers and the panel", () => {

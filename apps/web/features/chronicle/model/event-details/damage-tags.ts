@@ -74,13 +74,21 @@ export function tagThresholdDamageDetail(
   }
 }
 
+export function drawTaxPrevention(p: EventDetailContext["p"]) {
+  return p.drawTaxDecision === "tag" && (
+    p.tagShieldWindowDefinitionId !== undefined || p.tagShieldDefinitionId !== undefined ||
+    (p.imminentEventType === "add_tag" &&
+      (p.eventModificationWindowOpened === true || p.eventModificationDecision !== undefined))
+  );
+}
+
 export function drawTaxDetail(facts: EventDetailContext) {
   if (facts.action === "resolve_choice") return drawTaxReceipt(facts);
 }
 
 export function drawTaxReceipt(facts: EventDetailContext, source = facts.source) {
   const { n, s, known, say } = facts;
-  if (!s("drawTaxDecision")) return;
+  if (!s("drawTaxDecision") || drawTaxPrevention(facts.p)) return;
   return {
     ...say("drawTaxChoice", {
       source,
