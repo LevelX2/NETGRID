@@ -219,6 +219,7 @@ export type {
   EventModificationKind,
   ReplacementEventType,
   ImminentEvent,
+  TraceHardwareOrigin,
   EventModificationCandidate,
   EventModificationWindow,
   ReplacementCandidate,

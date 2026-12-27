@@ -1,5 +1,5 @@
 import type { PublicChroniclePart } from "./chronicle-sequence";
-import type { EventVisibilityClass } from "./event-windows";
+import type { EventVisibilityClass, TraceHardwareOrigin } from "./event-windows";
 import type { Side, CounterType, DamageType, Winner } from "./game-types";
 import type {
   CardInstanceId,
@@ -351,6 +351,23 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   runBecameSuccessful?: true;
   actor?: Side;
   traceId?: TraceId;
+  damageCannotBePrevented?: boolean;
+  /** Only a completed damage step uses the action's actual damage fields.
+   * During a choice they may instead describe an earlier run-end payment.
+   * damagePending means the hit is outstanding, not that a window is open. */
+  traceHardware?: TraceHardwareOrigin & (
+    | { step: "choose" | "stopped" }
+    | { step: "damage"; damagePending: boolean }
+    | { step: "protection"; targetDefinitionId: CardDefinitionId | null }
+    | { step: "trashed"; targetDefinitionId: CardDefinitionId | null; damagePending: boolean }
+    | { step: "noTarget"; damagePending: boolean }
+    | {
+        step: "returned" | "prevented";
+        targetDefinitionId: CardDefinitionId | null;
+        protectionSourceDefinitionId: CardDefinitionId;
+        damagePending: boolean;
+      }
+  );
   traceSourceRunId?: RunId;
   traceSourceCardInstanceId?: CardInstanceId;
   traceSourceSubroutineIndex?: number;

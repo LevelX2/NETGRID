@@ -437,9 +437,35 @@ Rez von 520 stimmen Kosten und Folgen. Die unveränderten Texte
 „Caisse … a été effacé“. Für die Korp und Kartennamen eine grammatisch
 passende Form prüfen.
 
-**Anschlussfälle.** Bei 440 und 460 die offene Hardwarewahl im Chroniktext vom
-bereits eingetretenen Rückzahlungsschaden unterscheiden und das Ergebnis
-einer späteren Wahl zeigen. Gegenprobe aus `per-card-followups.test.ts`.
+**Hardware nach dem Trace.** `traceHardware` bindet 440 und 460 vor dem
+Runende an Run, Fort, Trace und gedruckte Subroutine. Die Korp wählt erst
+danach die Hardware. Die öffentliche Zieldefinition bleibt bei einem
+verdeckten Ziel leer. Nur bei abgeschlossener Schadensauflösung gehört
+`damageAmount` zum Treffer des ICE. In der offenen Wahl kann es ein
+früherer Rückzahlungsschaden sein. `damagePending` bezeichnet einen
+noch ausstehenden Treffer, unabhängig von einem offenen Reaktionsfenster.
+Gegenproben in `per-card-followups.test.ts` und
+`chronicle-run-credit-repayment.test.tsx`. Texte und Aktionshinweise
+folgen in 04a.12.4g.4e.2b und 04a.12.4g.4e.2c.
+
+**Separate Regelfrage zu automatischem Hardwareschutz.** Bei 1296
+(Lylewood) und 1298 (EBM License) erledigt
+`openRunnerInstalledTrashPreventionWindow` den Schutz oder die Rückgabe
+sofort und liefert wie beim offenen Fenster `true`. Der Handler beendet
+die Korp-Wahl, ohne den Schaden auszuführen. Die Fortsetzung bleibt im
+Zustand stehen, während der Runner bereits wieder normale Aktionen hat.
+Reproduzierbar mit `hardwareTrace(440, "noDebt", false, { source: 1296 })`
+und entsprechend 1298. Die Chronik zeigt nur den wirklichen Ausgang der
+Hardwarewahl. Die Regelverarbeitung bleibt unverändert. Bei einem
+angehaltenen Reaktionsfenster löst der Verzicht den Schaden hingegen aus.
+
+**Sichtgrenze der Teststellung.** In der künstlichen Gegenprobe mit
+`hiddenTarget: true` trägt die installierte Hardware `faceup: false`.
+Ihr Name fehlt im öffentlichen Ergebnis der Schutzentscheidung. Die
+vorherige `pendingChoice` der Korp nennt über das bestehende Optionslabel
+in `resolveTraceHardwareWreckerSuccess` auch dort den Kartennamen.
+Eine reguläre verdeckte Installation dieser Hardware ist nicht belegt.
+Die Auswahl selbst liegt außerhalb der Chronikänderung.
 
 **Separate Regelfragen zu 124.** Bei Stellwerk mit einem möglichen
 ICE-Transfer zuerst die Ansage erzwingen. Nach der Ansage öffnet die

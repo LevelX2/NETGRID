@@ -1,3 +1,4 @@
+import { hardwareOutcome, recordHardwareTrace } from "../trace/hardware-trace";
 import { returnActingSide } from "../../mechanics/acting-side";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import {
@@ -23,6 +24,7 @@ import {
   type ServerId,
   type Side,
   type TraceId,
+  type TraceHardwareOrigin,
   bindChoiceSource,
   isChoiceSourceOf,
   readChoiceBindings,
@@ -112,23 +114,20 @@ export function createStateRuntimeResolvers(
 ): import("./state-runtime-resolver-port").StateRuntimeResolverPort {
   function resolveTraceHardwareWreckerSuccess(
     state: GameState,
-    sourceDefinitionId: CardDefinitionId,
+    origin: TraceHardwareOrigin,
     sourceCardInstanceId: CardInstanceId,
-    traceId: TraceId,
-    damageAmount: number,
     legalAction: LegalAction,
   ): {
     payload: NonNullable<LegalAction["payload"]>;
     suspended: boolean;
   } {
+    const { traceId, sourceDefinitionId, printedDamageAmount: damageAmount } = origin;
     if (!Number.isInteger(damageAmount) || damageAmount <= 0)
       throw new Error("Trace-Hardware-Wrecker-Damage ist ungültig.");
     const hardwareIds = state.runner.rig.hardware.slice().sort();
     state.pendingTraceHardwareWreckerContinuation = {
-      sourceDefinitionId,
+      origin,
       sourceCardInstanceId,
-      traceId,
-      damageAmount,
       stage: "select_hardware",
     };
     const payload = {
@@ -161,6 +160,7 @@ export function createStateRuntimeResolvers(
       visibility: "hidden_info_barrier",
     };
     state.activeSide = "corp";
+    recordHardwareTrace(state, { ...origin, step: state.winner ? "stopped" : "choose" });
     return {
       payload: { ...payload, hardwareTrashChoiceOpened: true },
       suspended: true,
@@ -179,10 +179,10 @@ export function createStateRuntimeResolvers(
       continuation.stage !== "select_hardware" ||
       choice?.source !==
         bindChoiceSource("trace_success.hardware_wrecker", {
-          traceId: continuation.traceId,
+          traceId: continuation.origin.traceId,
         }) ||
       choice.choiceId !==
-        `trace_hardware_wrecker_${continuation.traceId}_${choice.stateVersion}`
+        `trace_hardware_wrecker_${continuation.origin.traceId}_${choice.stateVersion}`
     )
       throw new Error("Es ist keine Trace-Hardware-Auswahl offen.");
     if (legalAction.side !== "corp" || playerAction.side !== "corp")
@@ -197,34 +197,49 @@ export function createStateRuntimeResolvers(
     )
       throw new Error("Die gewählte Hardware ist nicht mehr installiert.");
     const targetDefinitionId = definitionFor(state, targetHardwareId).id;
+    const publicTargetDefinitionId = state.cardInstances[targetHardwareId]!.faceup
+      ? targetDefinitionId : null;
     delete state.pendingChoice;
     state.pendingTraceHardwareWreckerContinuation = {
       ...continuation,
       stage: "trash_prevention",
       targetHardwareId,
+      publicTargetDefinitionId,
     };
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       traceSuccessEffect: "hardware_trash_meat_damage_end_run",
-      sourceDefinitionId: continuation.sourceDefinitionId,
+      sourceDefinitionId: continuation.origin.sourceDefinitionId,
       selectedHardwareDefinitionId: targetDefinitionId,
       trashedCardType: "hardware",
       damageCannotBePrevented: true,
-      printedDamageAmount: continuation.damageAmount,
+      printedDamageAmount: continuation.origin.printedDamageAmount,
     };
     if (
       openRunnerInstalledTrashPreventionWindow(
         state,
         legalAction,
         [targetHardwareId],
-        `trace_success:${continuation.sourceDefinitionId}`,
+        `trace_success:${continuation.origin.sourceDefinitionId}`,
       )
-    )
+    ) {
+      if (state.eventModificationWindow) {
+        recordHardwareTrace(state, {
+          ...continuation.origin, step: "protection", targetDefinitionId: publicTargetDefinitionId,
+        });
+      } else {
+        // The shared trash handler also returns true for an immediate restriction
+        // or return to grip. Only the hardware outcome has resolved in that case.
+        const current = state.pendingTraceHardwareWreckerContinuation;
+        recordHardwareTrace(state, hardwareOutcome(state, legalAction, current));
+        current.trashReported = true;
+      }
       return;
+    }
     const event = createRunnerInstalledTrashImminentEvent(
       state,
       [targetHardwareId],
-      `trace_success:${continuation.sourceDefinitionId}`,
+      `trace_success:${continuation.origin.sourceDefinitionId}`,
     );
     resolveRunnerInstalledTrashImminentEvent(state, event, legalAction, []);
     resolveTraceHardwareWreckerDamage(state, legalAction);
@@ -251,28 +266,30 @@ export function createStateRuntimeResolvers(
     const continuation = state.pendingTraceHardwareWreckerContinuation;
     if (!continuation)
       throw new Error("Trace-Hardware-Wrecker-Fortsetzung fehlt.");
+    const { origin } = continuation;
+    const receipt = hardwareOutcome(state, legalAction, continuation);
     delete state.pendingTraceHardwareWreckerContinuation;
     const event = createDamageImminentEvent(state, {
-      damageId: `${continuation.traceId}.${continuation.sourceCardInstanceId}.unpreventable_meat`,
+      damageId: `${origin.traceId}.${continuation.sourceCardInstanceId}.unpreventable_meat`,
       damageType: "meat",
-      amount: continuation.damageAmount,
-      source: `trace_success:${continuation.sourceDefinitionId}`,
-      randomSource: [
-        "c",
-        continuation.sourceDefinitionId,
-        continuation.sourceCardInstanceId,
-      ],
+      amount: origin.printedDamageAmount,
+      source: `trace_success:${origin.sourceDefinitionId}`,
+      randomSource: ["c", origin.sourceDefinitionId, continuation.sourceCardInstanceId],
     });
+    event.traceHardwareOrigin = origin;
     event.payload = { ...event.payload, cannotBePrevented: true };
-    if (openDamageResolutionWindow(state, event, legalAction)) return;
+    const pending = openDamageResolutionWindow(state, event, legalAction);
+    if ("damagePending" in receipt) receipt.damagePending = pending;
+    recordHardwareTrace(state, receipt);
+    if (pending) return;
     const summary = resolveDamageImminentEvent(state, event);
     setDamagePayload(legalAction, summary);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       traceSuccessEffect: "hardware_trash_meat_damage_end_run",
-      sourceDefinitionId: continuation.sourceDefinitionId,
+      sourceDefinitionId: origin.sourceDefinitionId,
       damageCannotBePrevented: true,
-      printedDamageAmount: continuation.damageAmount,
+      printedDamageAmount: origin.printedDamageAmount,
     };
     if (!state.winner) state.activeSide = "runner";
   }

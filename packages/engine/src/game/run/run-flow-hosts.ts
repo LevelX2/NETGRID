@@ -895,21 +895,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         host.trace.rabbitTraceLimitReductionForIceTrace(state),
       resolveDamageImminentEvent: (event) =>
         host.damage.resolveDamageImminentEvent(state, event),
-      resolveTraceHardwareWreckerSuccess: (
-        sourceDefinitionId,
-        sourceCardInstanceId,
-        traceId,
-        damageAmount,
-        actionToResolve,
-      ) =>
-        host.trace.resolveTraceHardwareWreckerSuccess(
-          state,
-          sourceDefinitionId as CardDefinitionId,
-          sourceCardInstanceId,
-          traceId,
-          damageAmount,
-          actionToResolve,
-        ),
+      resolveTraceHardwareWreckerSuccess: (origin, ice, actionToResolve) =>
+        host.trace.resolveTraceHardwareWreckerSuccess(state, origin, ice, actionToResolve),
       resolveTraceTrashRunnerResourceSuccess: (
         sourceDefinitionId,
         sourceCardInstanceId,

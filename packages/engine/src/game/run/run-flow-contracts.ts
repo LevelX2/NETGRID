@@ -15,6 +15,7 @@ import type {
   Side,
   SubroutineDefinition,
   TraceId,
+  TraceHardwareOrigin,
   TraceSuccessEffect,
 } from "@netgrid/shared";
 import {
@@ -176,10 +177,8 @@ export type RunFlowHost = {
     rabbitTraceLimitReductionForIceTrace: (state: GameState) => number;
     resolveTraceHardwareWreckerSuccess: (
       state: GameState,
-      sourceDefinitionId: CardDefinitionId,
+      origin: TraceHardwareOrigin,
       sourceCardInstanceId: CardInstanceId,
-      traceId: TraceId,
-      damageAmount: number,
       legalAction: LegalAction,
     ) => { payload: Record<string, unknown>; suspended: boolean };
     resolveTraceTrashRunnerResourceSuccess: (

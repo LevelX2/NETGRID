@@ -4,7 +4,7 @@ import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { spendLimitSetup } from "../../../../tests/fixtures/chronicle-run-spend-limit";
 import { chronicleServerLabel } from "./model/chronicle-public-location";
-import { coreRunEnd, hardwareTrace, mixedRepaymentDamage } from "../../../../tests/fixtures/chronicle-run-damage";
+import { coreRunEnd, hardwareTrace, mixedRepaymentDamage, spinChipTrace } from "../../../../tests/fixtures/chronicle-run-damage";
 import { basicInjectionRun, celeritineAutoInjectFixture } from "../../../../tests/cards/celeritine-auto-inject/fixture";
 import { boostRun, celeritineBoosterFixture } from "../../../../tests/cards/celeritine-booster/fixture";
 import { apply, choose, offer } from "../../../../tests/maintenance-window/switchyard/fixture";
@@ -279,19 +279,69 @@ it("separates damage from each public source even when the advances settle in a 
   }
 });
 
+for (const twice of [false, true])
+  it.each(["pass", "chip", "guest"] as const)("identifies the hardware separately from its program (second policy " + twice + ", protect %s)", protect => {
+    const { initial, result, outcome } = spinChipTrace(protect, twice);
+    const protectedChip = protect === "chip";
+    const separate = protectedChip && twice;
+    expect(result.runner.rig.hardware.includes("chip")).toBe(protectedChip);
+    if (separate) expect(outcome.pendingChoice?.side).toBe("runner");
+    for (const { end, events } of repaymentViews(initial, result)) {
+      expect(end.publicPayload.damageAmount).toBe(2);
+      const target = separate ? events.at(-2)! : end;
+      expect(target.publicPayload.traceHardware).toMatchObject({
+        sourceDefinitionId: 440, targetDefinitionId: 197, damagePending: separate,
+        ...(protectedChip ? { step: "prevented", protectionSourceDefinitionId: 398 } : { step: "trashed" }),
+      });
+      if (separate) expect(end.publicPayload.traceHardware).toMatchObject({
+        step: "damage", sourceDefinitionId: 440, damagePending: false,
+      });
+    }
+  });
+
+for (const source of [1296, 1298, 398] as const)
+  it.each([false, true])("binds trace protection " + source + " only to public hardware (hidden %s)", hiddenTarget => {
+    const { initial, result } = hardwareTrace(440, "noDebt", false, { source, hiddenTarget });
+    if (source !== 398) {
+      expect(result.pendingChoice).toBeUndefined();
+      expect(result.eventModificationWindow).toBeUndefined();
+    }
+    for (const { end, impacts } of repaymentViews(initial, result)) {
+      if (impacts) expect(impacts).toEqual([]);
+      expect(end.publicPayload.damageResolved).not.toBe(true);
+      expect(end.publicPayload.traceHardware).toMatchObject({
+        sourceDefinitionId: 440,
+        targetDefinitionId: hiddenTarget ? null : 344,
+        ...(source === 398 ? { step: "protection" } : {
+          step: source === 1296 ? "prevented" : "returned",
+          protectionSourceDefinitionId: source, damagePending: true,
+        }),
+      });
+    }
+  });
+
 for (const id of [440, 460] as const)
   it.each(["mixed", "noDebt", "noTarget"] as const)("separates " + id + " damage and repayment (%s)", mode => {
     const { initial, hit, result } = hardwareTrace(id, mode);
     const debt = { sourceDefinitionId: 1197, damageType: "meat", amount: 1, cardsTrashed: 1 };
     const ice = { sourceDefinitionId: id, damageType: "meat", amount: 2, cardsTrashed: 2 };
     for (const { impacts, end } of repaymentViews(initial, hit)) {
+      expect(end.publicPayload.traceHardware).toMatchObject({
+        sourceDefinitionId: id, serverId: "rd", printedDamageAmount: 2,
+        ...(mode === "noTarget" ? { step: "noTarget", damagePending: false } : { step: "choose" }),
+      });
       expect(damageAudioCuesForEvent(end.publicPayload)).toEqual(mode === "noDebt" ? []
         : [{ sound: "damage_meat", soundCount: mode === "mixed" ? 1 : 3 }]);
       if (impacts) expect(impacts).toMatchObject(mode === "mixed" ? [debt] : mode === "noDebt" ? [] : [debt, ice]);
     }
     if (mode !== "noTarget") {
-      for (const { impacts } of repaymentViews(initial, result))
+      for (const { impacts, end } of repaymentViews(initial, result)) {
+        expect(end.publicPayload.traceHardware).toMatchObject({
+          step: "trashed", sourceDefinitionId: id, targetDefinitionId: mode === "mixed" ? 1277 : 344,
+          damagePending: false,
+        });
         if (impacts) expect(impacts).toMatchObject([ice]);
+      }
     }
   });
 
@@ -337,6 +387,7 @@ for (const id of [440, 460] as const)
     expect(hit.pendingChoice).toBeUndefined();
     for (const { impacts, end, t, effects } of repaymentViews(initial, hit)) {
       expect(end.publicPayload).toMatchObject({
+        traceHardware: { step: "stopped", sourceDefinitionId: id },
         damageAmount: 1, cardsTrashed: 0, flatline: true, runEndDamagePosition: "only",
       });
       if (impacts) expect(impacts).toMatchObject([

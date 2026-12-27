@@ -3389,6 +3389,14 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
         (action) => action.type === "continue_run",
       );
       expect(state.trace).toMatchObject({ traceLimit: traceValue });
+      const origin = {
+        traceId: state.trace!.traceId,
+        runId: state.run!.runId,
+        serverId: "rd",
+        subroutineIndex: state.trace!.subroutineIndex,
+        sourceDefinitionId: definitionId,
+        printedDamageAmount: 2,
+      };
       state = applyChoice(state, "corp", `bid_${traceValue}`);
       state = applyChoice(state, "runner", "bid_0");
       expect(state.runner.tags).toBe(0);
@@ -3401,7 +3409,15 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
         tagsAdded: 0,
         traceSuccessEffect: "hardware_trash_meat_damage_end_run",
       });
+      for (const side of ["runner", "corp"] as const) {
+        expect(getPlayerView(state, side).publicEvents.at(-1)?.publicPayload.traceHardware)
+          .toEqual({ ...origin, step: "choose" });
+      }
       state = applyChoice(state, "corp", `hardware_${trodeSetId}`);
+      for (const side of ["runner", "corp"] as const) {
+        expect(getPlayerView(state, side).publicEvents.at(-1)?.publicPayload.traceHardware)
+          .toEqual({ ...origin, step: "trashed", targetDefinitionId: 344, damagePending: false });
+      }
       expect(state.pendingChoice).toBeUndefined();
       expect(state.run).toBeUndefined();
       expect(state.activeSide).toBe("runner");
@@ -3446,6 +3462,7 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
       miss = applyChoice(miss, "corp", "bid_0");
       miss = applyChoice(miss, "runner", "bid_20");
       expect(miss.run?.phase).toBe("encounter_ice");
+      expect(miss.eventLog.at(-1)?.publicPayload.traceHardware).toBeUndefined();
       expect(
         miss.runner.heap.some(
           (id) =>
@@ -3649,9 +3666,31 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
     state = apply(state, "corp", (action) => action.type === "rez_ice");
     state = apply(state, "runner", (action) => action.type === "continue_run");
     state = applyChoice(state, "corp", "bid_6");
+    const held = structuredClone(state);
+    held.reinforcedWindowHold = { runner: true };
+    const hit = applyChoice(held, "runner", "bid_0");
+    const chosen = applyChoice(hit, "corp", `hardware_${hardwareId}`);
+    const declined = applyChoice(chosen, "runner", "pass");
+    expect(declined.imminentEvent?.eventType).toBe("damage");
+    expect(declined.eventLog.at(-1)?.publicPayload.traceHardware).toMatchObject({
+      step: "trashed", targetDefinitionId: 332, damagePending: true,
+    });
+    const final = applyChoice(declined, "runner", "pass");
+    expect(final.eventLog.at(-1)?.publicPayload).toMatchObject({
+      traceHardware: { step: "damage", traceId: held.trace!.traceId, sourceDefinitionId: 440 },
+      damageAmount: 3, damageResolved: true, damageCannotBePrevented: true,
+    });
+    const replay = replayEvents(held, final.eventLog.slice(held.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(final));
+    expect(replay.state.eventLog.at(-1)?.publicPayload).toEqual(final.eventLog.at(-1)?.publicPayload);
+
     state = applyChoice(state, "runner", "bid_0");
     expect(state.run).toBeUndefined();
     state = applyChoice(state, "corp", `hardware_${hardwareId}`);
+    expect(state.eventLog.at(-1)?.publicPayload.traceHardware).toMatchObject({
+      step: "protection", targetDefinitionId: 332, sourceDefinitionId: 440,
+    });
     expect(state.pendingChoice).toMatchObject({
       side: "runner",
       source: expect.stringContaining("event_modification"),
@@ -3679,6 +3718,10 @@ describe("Originalset spotcheck 2026-05-15 immunity/cinderella follow-up", () =>
     expect(state.runner.heap).toContain(umbrellaId);
     expect(state.runner.grip).toHaveLength(gripBeforeDamage - 3);
     expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      traceHardware: {
+        step: "prevented", targetDefinitionId: 332, damagePending: false,
+        sourceDefinitionId: 440, protectionSourceDefinitionId: 398,
+      },
       trashedCount: 0,
       damageCannotBePrevented: true,
       printedDamageAmount: 2,

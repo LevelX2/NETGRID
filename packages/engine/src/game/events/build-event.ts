@@ -1,4 +1,5 @@
 import type { RunPaymentAction } from "../payment/run-credit-receipt";
+import { publicHardwareTrace } from "../trace/hardware-trace";
 import { publicRunEndOutcome } from "../run/run-end-damage";
 import { publicRunSpendLimitReceipts } from "../run/run-spend-limit-receipt";
 import { publicFortSequenceResult } from "../run/fort-sequence-result";
@@ -433,6 +434,7 @@ export function buildEventWithHost(
     ...publicCorpHqDiscardReceipts(state),
     ...publicRunSpendLimitReceipts(state),
     ...runEndOutcome,
+    ...publicHardwareTrace(previousState, state, legalAction),
     ...strengthMarkerRunPublicResult(legalAction),
     ...publicResourceSacrificeRemoteRunResult(legalAction),
     ...storedAccessTrashPublicContext(legalAction),

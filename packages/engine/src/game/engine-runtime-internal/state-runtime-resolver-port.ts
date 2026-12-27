@@ -18,15 +18,14 @@ import type {
   PlayerAction,
   Side,
   TraceId,
+  TraceHardwareOrigin,
 } from "@netgrid/shared";
 
 export type StateRuntimeResolverPort = {
   resolveTraceHardwareWreckerSuccess: (
     state: GameState,
-    sourceDefinitionId: CardDefinitionId,
+    origin: TraceHardwareOrigin,
     sourceCardInstanceId: CardInstanceId,
-    traceId: TraceId,
-    damageAmount: number,
     legalAction: LegalAction,
   ) => {
     payload: NonNullable<LegalAction["payload"]>;

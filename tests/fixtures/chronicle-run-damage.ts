@@ -1,5 +1,5 @@
 import {
-  MECHANIC_SMOKE_GAMES, toRunnerTurn, installRunnerHardwareForTest,
+  MECHANIC_SMOKE_GAMES, toRunnerTurn, installRunnerHardwareForTest, installRunnerResourceForTest,
   putCorpIceOnServer, setCardCounterForTest, applyChoice, apply,
 } from "../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { removeFromAllZones } from "../../packages/engine/src/game/state/zone-mutation";
@@ -19,6 +19,7 @@ export function hardwareTrace(
   id: 440 | 460,
   mode: "mixed" | "noTarget" | "noDebt" | "core",
   emptyGripAfterPlay = false,
+  protection?: { source: 1296 | 1298 | 398; hiddenTarget?: boolean },
 ) {
   const initial = toRunnerTurn(MECHANIC_SMOKE_GAMES.traceTags("spotcheck-" + id));
   initial.runner.credits = 20;
@@ -28,7 +29,14 @@ export function hardwareTrace(
     addRunnerHandCard(initial, "auto", 1277);
     installRunnerHardwareForTest(initial, 1277);
   }
-  if (mode === "noDebt") installRunnerHardwareForTest(initial, 344);
+  if (mode === "noDebt") {
+    const target = installRunnerHardwareForTest(initial, 344);
+    if (protection) {
+      addRunnerHandCard(initial, "protection", protection.source);
+      installRunnerResourceForTest(initial, protection.source);
+      if (protection.hiddenTarget) initial.cardInstances[target]!.faceup = false;
+    }
+  }
   if (emptyGripAfterPlay) {
     for (const cardId of initial.runner.grip.filter(key => key !== "boost")) {
       removeFromAllZones(initial, cardId);
@@ -45,6 +53,34 @@ export function hardwareTrace(
   const result = mode === "noTarget" || mode === "core" || hit.winner
     ? hit : applyChoice(hit, "corp", hit.pendingChoice!.options[0]!.id);
   return { initial, hit, result };
+}
+
+export function spinChipTrace(protect: "pass" | "chip" | "guest", twice = false) {
+  const initial = toRunnerTurn(MECHANIC_SMOKE_GAMES.traceTags("spotcheck-440"));
+  initial.runner.credits = 50;
+  initial.corp.credits = 20;
+  addRunnerHandCard(initial, "chip", 197);
+  addRunnerHandCard(initial, "guest", 248);
+  addRunnerHandCard(initial, "umbrella", 398);
+  installRunnerResourceForTest(initial, 398);
+  const ice = putCorpIceOnServer(initial, "rd", 440);
+  if (twice) addRunnerHandCard(initial, "umbrella2", 398);
+  const ready = twice ? apply(initial, "runner", a => a.type === "install_card" &&
+    a.payload?.cardId === "umbrella2") : initial;
+  const chip = apply(ready, "runner", a => a.type === "install_card" && a.payload?.cardId === "chip");
+  const guest = apply(chip, "runner", a => a.type === "install_card" &&
+    a.payload?.cardId === "guest" && a.payload?.hostOnCardId === "chip");
+  const start = basicInjectionRun(guest);
+  const rez = apply(start, "corp", a => a.type === "rez_ice" && a.source === ice);
+  const trace = apply(rez, "runner", a => a.type === "continue_run");
+  const corpBid = applyChoice(trace, "corp", "bid_6");
+  const hit = applyChoice(corpBid, "runner", "bid_0");
+  const selected = applyChoice(hit, "corp", "hardware_chip");
+  const option = selected.pendingChoice!.options.find(o => o.id !== "pass")!;
+  const decision = applyChoice(selected, "runner", protect === "pass" ? "pass" : option.id);
+  const outcome = protect === "pass" ? decision : applyChoice(decision, "runner", protect);
+  const result = twice && protect !== "pass" ? applyChoice(outcome, "runner", "pass") : outcome;
+  return { initial, selected, decision, outcome, result };
 }
 
 export function coreRunEnd(kind: "access" | "accessFlatline" | "repaymentFlatline" | "marker" | "markerFlatline" | "trace") {

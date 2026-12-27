@@ -61,6 +61,7 @@ import type {
 } from "./draw-state";
 import type {
   ImminentEvent,
+  TraceHardwareOrigin,
   EventModificationWindow,
   ReplacementWindow,
   EventModificationTestHarness,
@@ -553,13 +554,18 @@ export type GameState = {
     additionalTagAmount?: number;
   };
   pendingTraceHardwareWreckerContinuation?: {
-    sourceDefinitionId: CardDefinitionId;
+    origin: TraceHardwareOrigin;
     sourceCardInstanceId: CardInstanceId;
-    traceId: TraceId;
-    damageAmount: number;
-    stage: "select_hardware" | "trash_prevention";
-    targetHardwareId?: CardInstanceId;
-  };
+  } & (
+    | { stage: "select_hardware" }
+    | {
+        stage: "trash_prevention";
+        targetHardwareId: CardInstanceId;
+        publicTargetDefinitionId: CardDefinitionId | null;
+        /** The hardware was settled before the rest of the trash event or the hit. */
+        trashReported?: true;
+      }
+  );
   pendingCorpCreditGainReplacement?: {
     requestedAmount: number;
     baseAmount: number;

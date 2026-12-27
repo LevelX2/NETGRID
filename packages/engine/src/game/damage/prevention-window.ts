@@ -1,4 +1,5 @@
 import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
+import { recordTraceHardwarePrevention } from "../trace/hardware-trace";
 import { awaitingRunnerPass, modificationWindow, type ModificationStage } from "./prevention-stages";
 import { RUNNER_STACK_RECALL_TRASH } from "../state/runner-stack-recall";
 import type {
@@ -1153,6 +1154,7 @@ export function resolveEventModificationChoice(
     const preventionSourceId = candidate.sourceRef.instanceId;
     if (!preventionSourceId) throw Error("trash_prevention_source_missing");
     const preventionDefinition = definitionFor(state, preventionSourceId);
+    recordTraceHardwarePrevention(state, preventedTrashTargetIds, preventionDefinition.id);
     if (
       cardImplementationTrashPreventionSourceForCandidate(
         preventionDefinition,

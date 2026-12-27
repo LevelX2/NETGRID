@@ -12,6 +12,7 @@ import {
   type LegalAction,
   type SubroutineDefinition,
   type TraceId,
+  type TraceHardwareOrigin,
   type TraceSuccessEffect,
   type ServerId,
 } from "@netgrid/shared";
@@ -81,10 +82,8 @@ export type EncounterPrintedEffectHost = {
     rabbitTraceLimitReductionForIceTrace: () => number;
     resolveDamageImminentEvent: (event: ImminentEvent) => DamageSummary;
     resolveTraceHardwareWreckerSuccess: (
-      sourceDefinitionId: number,
+      origin: TraceHardwareOrigin,
       sourceCardInstanceId: CardInstanceId,
-      traceId: TraceId,
-      damageAmount: number,
       legalAction: LegalAction,
     ) => { payload: Record<string, unknown>; suspended: boolean };
     resolveTraceTrashRunnerResourceSuccess: (
@@ -774,13 +773,19 @@ export function applyPrintedTraceSuccessFollowups(
         throw new Error(
           "Trace-Hardware-Auswahl benötigt ihre genaue Encounter-Herkunft.",
         );
+      const origin: TraceHardwareOrigin = {
+        traceId: trace.traceId,
+        runId: trace.sourceRunId,
+        serverId: state.run.attackedServerId,
+        subroutineIndex: trace.subroutineIndex,
+        sourceDefinitionId: trace.sourceDefinitionId,
+        printedDamageAmount: trace.successEffect.amount,
+      };
       if (!state.winner && state.run)
         host.callbacks.finishRun(false, legalAction);
       const hardwareWrecker = host.callbacks.resolveTraceHardwareWreckerSuccess(
-        trace.sourceDefinitionId,
+        origin,
         trace.sourceCardInstanceId,
-        trace.traceId,
-        trace.successEffect.amount,
         legalAction,
       );
       traceHardwareWreckerPayload = hardwareWrecker.payload;

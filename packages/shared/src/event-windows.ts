@@ -2,7 +2,10 @@ import type {
   CardInstanceId,
   CardDefinitionId,
   EventWindowId,
+  RunId,
+  TraceId,
 } from "./identifiers";
+import type { ServerId } from "./server-ids";
 import type { Side } from "./game-types";
 import type { SpecialZoneVisibility, NormalZoneRef } from "./card-zones";
 
@@ -31,7 +34,18 @@ export type EventModificationKind =
 
 export type ReplacementEventType = ImminentEventType | "prevent_damage";
 
+/** Printed encounter provenance retained even after the run has closed. */
+export type TraceHardwareOrigin = {
+  runId: RunId;
+  serverId: Exclude<ServerId, "new_remote">;
+  traceId: TraceId;
+  subroutineIndex: number;
+  sourceDefinitionId: CardDefinitionId;
+  printedDamageAmount: number;
+};
+
 export type ImminentEvent = {
+  traceHardwareOrigin?: TraceHardwareOrigin;
   /** Repayment is ordinary preventable damage but cannot itself be deferred. */
   deferredDamageRepayment?: true;
   /** A sequential damage packet from a physically departed Runner installation. */
