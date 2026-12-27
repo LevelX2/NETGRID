@@ -148,7 +148,7 @@ $PlanFile = Join-Path $PlanDir 'publication-plan.json'
 $Plan = Get-Content -Raw $PlanFile | ConvertFrom-Json
 $PlanSha = (Get-FileHash -LiteralPath $PlanFile -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($Backup.planSha256 -cne $PlanSha) { throw 'Falscher Sicherungsnachweis' }
-$Backup | Select-Object report, planSha256, manifestSha256, copiedFiles, copiedBytes, results
+$Backup | Select-Object report, planSha256, manifestSha256, copiedFiles, copiedBytes, cloudSpace, results
 ```
 
 Der lokale Plan (`status: local-only`) bindet je Bestand den neuen festen
@@ -178,11 +178,29 @@ der Index zählt ebenfalls.
 
 ### Inkrementelle Paketsicherung
 
-Voraussetzungen sind Windows, PowerShell 7 und der angemeldete persönliche
-OneDrive-Client. Der Befehl gleicht `OneDriveConsumer` mit dem registrierten
-persönlichen Ordner ab. Vorab freien lokalen und persönlichen Cloudspeicher
-für den neuen Inhalt prüfen. Die Probe benötigt lokal zusätzlich Platz für
-die vollständigen Archive, entpackte Inhalte und beide Ansichten.
+Voraussetzungen sind Windows 11 mit der Windows-Schnittstelle
+[StorageProviderQuotaUI](https://learn.microsoft.com/en-us/uwp/api/windows.storage.provider.storageproviderquotaui?view=winrt-26100),
+der angemeldete persönliche OneDrive-Client, PowerShell 7 und die
+integrierte Windows PowerShell 5.1 für den Zugriff auf Windows Runtime.
+Für die lokale Wiederherstellung muss Platz für die vollständigen Archive,
+entpackten Inhalte und beide Ansichten vorhanden sein.
+
+Vor der ersten Änderung in OneDrive prüfen `assets:stage-publication` und
+`assets:backup` automatisch den freien Cloudspeicher. Der registrierte
+persönliche Ordner, `OneDriveConsumer` und die Zuordnung zum aktuellen
+Windows-Benutzer müssen übereinstimmen. Das Skript liest Gesamtbelegung
+und Kontingent direkt beim Speicheranbieter aus. Es benötigt weder
+Computer Use noch eine zusätzliche Anmeldung.
+
+Der lokale Nachweis enthält unter `cloudSpace` den Bedarf in Byte
+(`requiredBytes`) und den gemeldeten freien Platz (`availableBytes`).
+Es zählen nur fehlende Dateien einschließlich Plan, Indizes und Liste.
+Bei `--verify-only` oder ohne neue Dateien entfällt die Abfrage und
+`cloudSpace` ist `null`. Bei fehlenden oder ungültigen Werten, inaktivem
+Anbieter oder zu wenig Platz bricht der Lauf vor dem Kopieren ab.
+Nach Behebung den vorhandenen Plan wie unten beschrieben wiederaufnehmen.
+Die Abfrage reserviert keinen Platz. Die anschließende Synchronisierungs-
+und Rücksicherungsprüfung bleibt erforderlich.
 
 Unter `NETGRID/Sicherungen/Bildbestand` liegt je Plan ein eigener Ordner
 `paket-<Plan-SHA-256>` mit Plan, Indizes und `sicherungsumfang.json`.
