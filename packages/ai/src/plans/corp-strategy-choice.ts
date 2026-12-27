@@ -225,6 +225,7 @@ function strategicPurpose(x: ReturnType<typeof describeStrategyLine>) {
       ? x.binding.root
       : null,
     o.hand?.phase,
+    ...(o.hand?.search ? [o.hand.search] : []),
     o.defense?.phase,
     o.provider === "defense" && o.installation ? x.binding.action : null,
     o.economy,
@@ -420,6 +421,21 @@ export function compareCorpStrategies(
           reusableAgendaSite(input, item.binding.site) &&
           samePlanObligations(first, line, true))
     );
+    // A free search and an independent credit action compete for the same
+    // click. Keep both starts across ordinary priorities, never a support
+    // payment, an urgent line or an alternative with a different obligation.
+    const searchOrIncome =
+      !task &&
+      !restriction &&
+      ((main.hand?.search && item.option.role === "economy") ||
+        (item.option.hand?.search && main.role === "economy")) &&
+      reference.binding.root === reference.binding.plan &&
+      item.binding.root === item.binding.plan &&
+      !reference.binding.need &&
+      !item.binding.need &&
+      line.priorityClass === h.priorityClass &&
+      ["P4", "P5", "P6"].includes(line.priorityClass) &&
+      samePlanObligations(first, line, true);
     const why =
       restriction ??
       (alternate?.alternativeSite
@@ -442,8 +458,9 @@ export function compareCorpStrategies(
                   ? ![line.priorityClass, h.priorityClass].every((p) =>
                       ["P4", "P5", "P6"].includes(p),
                     )
-                  : line.priorityClass !== first.priorityClass ||
-                    h.priorityClass !== first.priorityClass
+                  : !searchOrIncome &&
+                    (line.priorityClass !== first.priorityClass ||
+                      h.priorityClass !== first.priorityClass)
             )
           ? "other_priority"
           : !candidateTransfer && !samePlanObligations(first, line, task)

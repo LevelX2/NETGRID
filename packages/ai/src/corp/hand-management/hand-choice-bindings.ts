@@ -23,6 +23,7 @@ import { selectableChoiceOptions } from "../../runtime/choice-option";
 import { corpArchivesToHqOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
 import { corpHandDispositionScore } from "./hand-disposition-score";
+import { knownCorpHand } from "../../runtime/visible-hand-facts";
 import type { CorpHandInventoryFacts } from "./hand-inventory-facts";
 import { discardOptionInstanceId } from "../../runtime/discard-choice-option";
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
@@ -510,11 +511,7 @@ function corpHandChoiceSelection(
           },
         }
       : input;
-  const knownHandByInstanceId = new Map(
-    scoringInput.playerView.own.gripOrHq
-      .filter((card) => card.known && card.definitionId)
-      .map((card) => [card.instanceId, card]),
-  );
+  const knownHandByInstanceId = knownCorpHand(scoringInput).byInstance;
   const optionInstanceIds = selectableOptions.map(discardOptionInstanceId);
   if (
     optionInstanceIds.some(

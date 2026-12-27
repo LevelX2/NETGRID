@@ -7759,14 +7759,27 @@ nach dem Fehlschlag ohne Vertrag. Vor dem Ziehen ist der Treffer unbekannt.
 
 | Stufe | Zuständigkeit und Aussage |
 | --- | --- |
-| Bedarf | [Wertung](../../../packages/ai/src/corp/score/score-start-draw-need.ts) prüft bekannte Agenden in HQ und den Wurzeln der Nebenforts. Dieser Bestand kann die Suche auch dann sperren, wenn die Agenda nicht sofort wertbar ist. Die verbleibenden Punkte in F&E sind eine eigene Voraussetzung einzelner Wege. |
+| Bedarf | [Wertung](../../../packages/ai/src/corp/score/score-start-draw-need.ts) prüft bekannte Agenden in HQ und den Wurzeln der Nebenforts. Eine installierte Agenda oder ein rechtzeitig wertbarer Einbau sperrt die reguläre Suche. Für zu langsame HQ-Agenden gelten die unten beschriebenen Fristen. |
 | Schutz und Finanzierung | [Verteidigung](../../../packages/ai/src/corp/defense/corp-server-protection-reserve.ts) prüft die finanzierbare Reserve und den Stopp im leeren Fort. Eine [vorbereitete Vertragsroute](../../../packages/ai/src/corp/defense/financed-score-ice.ts) prüft Zentralenschutz, Raten und Folgeaktionen. Ein offenes HQ verlangt zusätzliche Nachweise. Bei zwei aktiven Stopps kann im ersten Wertungswettlauf die Reserve für die zweite Rate entfallen. |
-| Angebot | [Handplanung](../../../packages/ai/src/corp/hand-management/agenda-search.ts) prüft Suchanlass, Ziehhistorie, Kosten und verfügbare Aktionen. Sie erkennt reine Ziehoperationen an ihrer Wirkung. Eine weitere Operation mit gleicher Wirkung und gleichen Kosten braucht keine eigene Strategie. Eine zusätzliche Wirkung oder fehlende Projektion ändert die Zulassung. |
+| Angebot | [Handplanung](../../../packages/ai/src/corp/hand-management/agenda-search.ts) prüft Suchanlass, Ziehhistorie, Kosten und verfügbare Aktionen. Für den Einbau muss nach den tatsächlichen Ziehkosten noch ein Klick bleiben. Die [Aktionsfakten](../../../packages/ai/src/runtime/corp-draw-action-facts.ts) binden den Grundzug oder eine unbedingt wirkende Ziehoperation mit höchstens zusätzlichem, sicherem Geldeingang. Quelle, Kartenmenge und Projektion müssen zusammenpassen. Die Operation ist vor dem Geldeingang zu bezahlen. |
 | Wechselwirkung | Schon vor der [Ziehzulassung](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts) kann ein finanziertes Suchangebot in der [Verteidigung](../../../packages/ai/src/corp/defense/defense-discovery.ts) längerfristige Finanzierung einer Zentrale verdrängen (`funded_search_first`). Das belegt weder die spätere Zulassung noch die Wahl. Eine unmittelbare Sieggefahr ist von dieser Sperre ausgenommen. |
 | Auswahl | Erst die zugelassenen Pläne konkurrieren im Zugplaner. Maestro kann nur die dort verbliebenen Alternativen abwägen. Nach dem Ziehen entscheidet der Planer mit dem neuen Wissen erneut. |
 
-**Vorrang vor der Finanzierung einer Zentrale.** Ein Suchangebot prüft
-zuerst, ob nach dem Ziehen noch zwei Pflichtziehungen gedeckt sind.
+Die [Gegenprobe beider Bots](../../../packages/ai/src/simulation/corp-hand-search.native.test.ts)
+verfolgt Grundziehen, *Annual Reviews*, *Day Shift* und eine Geldoperation
+bis zum jeweiligen Suchkopf und zur gebundenen Alternative. Die
+[Strategieauswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+unterscheidet Ziehmenge, Änderung der Handgröße, Verbrauch in F&E, sicheren
+Nettoertrag und die Frist bis zur möglichen Wertung. Eigenständiges Einkommen
+und Agendasuche können bei gleichen Verpflichtungen innerhalb der Klassen
+P4 bis P6 auch über Klassengrenzen konkurrieren. Gebundene Zuarbeit,
+dringende Aufträge und festgelegte Schritte bleiben geschützt.
+Für H endet die Vorschau bei der unbekannten Ziehung auch dann, wenn
+die Operation zusätzlich Geld bringt. Die offenen Möglichkeiten bleiben
+erkennbar. Aus einem unbekannten Treffer lässt sich kein sicherer Preis ableiten.
+
+**Vorrang vor der Finanzierung einer Zentrale.** Im Regelfall prüft die
+Handplanung zuerst, ob nach dem Ziehen noch zwei Pflichtziehungen gedeckt sind.
 Für den Vorrang gegenüber mehrzügigem Ansparen gilt zusätzlich die
 [gemeinsame Grenze für freiwilliges Ziehen](../../../packages/ai/src/runtime/corp-draw-admission.ts).
 Die Handplanung verwendet dafür die aktuelle Ziehprojektion. Bleiben
@@ -7775,6 +7788,18 @@ das Suchangebot in der Diagnose sichtbar. Es verdrängt keine Finanzierung.
 Die reguläre Zulassung weist es als `blocked_deckout_horizon` zurück.
 Die gesonderte Prüfung von zwei Pflichtziehungen bleibt nötig, etwa
 wenn bei zwei Pflichtkarten pro Zug nur drei Karten übrig blieben.
+
+Eine Ausnahme gilt für die reguläre Suche am finanzierten freien Fort.
+Kann eine im ungeordneten Restbestand mögliche Agenda nach dem Ziehen
+noch eingebaut und bis zum nächsten Corp-Zug zum Sieg gewertet werden,
+darf die Suche den zusätzlichen Sicherheitsabstand aufbrauchen. Die
+nächste vollständige Pflichtziehung bleibt gedeckt. Dafür müssen Grund-
+und Bruttoziehung bekannt sein. Zur Finanzierung zählen freie Credits
+nach Reserven, sicheren Kosten, Nettoertrag und fälliger Zahlung.
+`possibleMatchpointAfterMandatoryDraw` begleitet dieses Angebot durch
+Zulassung und Aktionsprüfung. Es gewährt keinen Vorrang vor zentraler
+Finanzierung. Ein Fehlschlag ist möglich. Der gesonderte akute Bedarf
+vor der Pflichtziehung und die Grenzen anderer Suchzwecke bleiben gleich.
 
 Die [Vertragsprobe](../../../packages/ai/src/simulation/corp-agenda-search-observation.native.test.ts)
 unterscheidet auch eine finanzierte, zulässige Suche von der tatsächlichen
@@ -7799,22 +7824,23 @@ Rückführung in F&E und die reguläre Suche. Einzelne Umwandlungswege
 und die Handinventur vor der Ziehzulassung prüfen weiterhin ihre eigenen
 Voraussetzungen. Die
 [Schnittstelle zur Suche](../../../packages/ai/src/runtime/plan-first/corp.ts)
-übergibt die Anzahl unverändert. Für die Bedarfsprüfung zählt, ob sie
-positiv ist. Ein Suchangebot trägt immer den tatsächlichen Bestand.
-Beim optionalen Ziehen vor der Hauptphase gilt die zu diesem Zeitpunkt
-sichtbare Hand.
+übergibt die Anzahl und die aktuellen Wertungsprojekte. Ein Suchangebot
+trägt immer den tatsächlichen Bestand. Beim optionalen Ziehen vor der
+Hauptphase gilt die zu diesem Zeitpunkt sichtbare Hand.
 
 Die [Gegenprobe mit einer zu langsamen Agenda](../../../packages/ai/src/simulation/corp-agenda-search-counterfactual.native.test.ts)
-löst ausschließlich im Test das HQ-Kriterium der regulären Suche.
-Der Test liest die Zeitschranke beider Einbauorte aus den
-[gebundenen Einbauangaben](../../../packages/ai/src/actions/corp-agenda-install-score-horizon.ts).
-Bei sechs nötigen und höchstens vier möglichen Fortschritten kann
-die bisherige Sperre ein zugelassenes Suchangebot verhindern.
-Bei vier nötigen Fortschritten bleibt im Gegenfall der Einbau gewählt.
-Den Suchzweck am Auftrag prüfen. Derselbe Ziehbefehl kann auch von
-der Verteidigung ausgeführt werden. Die spätere Wertung nach einem
-Treffer ist ein kontrollierter möglicher Verlauf. Die gezogene Karte
-bleibt bei der Prüfung des Suchzwecks unbekannt.
+prüft den regulären Bedarf und getrennt den Diagnoseweg ohne HQ-Veto.
+Am finanzierten freien Fort prüft die Wertung die
+[gebundenen Einbauangaben](../../../packages/ai/src/actions/corp-agenda-install-score-horizon.ts)
+aller HQ-Agenden. Verfehlen alle die Frist bis zum nächsten Corp-Zug,
+kann eine nach dem Ziehen rechtzeitig bezahlbare Agenda aus dem bekannten
+Restbestand die Suche begründen. Ein ausführbarer Abschluss oder eine
+gebundene Fortsetzung, ein rechtzeitiger HQ-Einbau oder unvollständige
+Angaben verhindern diese Ausnahme. Bei sechs nötigen und höchstens
+vier möglichen Fortschritten kann die Suche so neben dem Geldklick
+stehen. Bei vier nötigen Fortschritten bleibt im Gegenfall der Einbau
+gewählt. Den Zweck am Auftrag prüfen. Derselbe Ziehbefehl kann auch der
+Verteidigung dienen. Die Reihenfolge von F&E bleibt unbekannt.
 
 **Grenzen der Zusammenführung.** Der
 [Gesamtbestand stehlbarer Punkte](../../../packages/ai/src/runtime/corp-known-agenda-inventory.ts)
@@ -8165,6 +8191,19 @@ Punktklasse die besten acht Teilgruppen nach Planschutz und Haltekosten.
 Die Trennung der Punktklassen garantiert, dass eine vorhandene
 nichtterminale Gruppe durch die Begrenzung nicht verloren geht. Choice,
 LegalAction, StateVersion und auswählbare Optionen müssen übereinstimmen.
+
+Im regulären Abwurf prüft die [Wertung](../../../packages/ai/src/corp/score/score-matchpoint-support.ts)
+einmal für alle Gruppen, ob eine Siegagenda mit einer passenden Operation
+im nächsten Corp-Zug finanzierbar ist. Dafür zählen die gesamte Pflichtziehung,
+freie Klicks, Einbau, Wertungsfrist, feste Kosten, garantierte Fortschritte
+auf einem Ziel und die verbleibenden Fortschritte. Die unbekannte Pflichtkarte
+liefert keinen Beitrag. Die [Auswahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
+schützt zuerst vor unmittelbarem Verlust und achtet die Planbindungen.
+Danach vergleicht sie die verbleibenden Kombinationen vor den Einzelwerten
+und Rabatten. Eine andere erhaltene Siegroute kann die Operation entbehrlich
+machen. Das ist eine Abschätzung für unveränderte Bedingungen nach dem
+Runner-Zug. Den tatsächlichen Ablauf mit fünf und sechs Credits prüft
+der [Abwurftest](../../../packages/ai/src/corp/hand-management/meta-590-placement-retention.native.test.ts).
 
 Bei doppelten Agenden im regulären Abwurf vergleicht der Hand-Owner
 Gruppen mit gleichem Planschutz. Defense prognostiziert dazu je einen

@@ -1,102 +1,26 @@
 import { expect, it, vi } from "vitest";
-import { hashState, validateGameState } from "@netgrid/engine";
-import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
-import type { GameState } from "@netgrid/shared";
-import { RUNTIME_CARDS } from "../ai-hints";
+import { hashState } from "@netgrid/engine";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
 import {
   corpFundedCentralProtectionReserve,
   vacantFortStopCost,
 } from "../corp/defense/corp-server-protection-reserve";
-import { agendaRiskFixture } from "../corp/score/agenda-risk.native.test-support";
+import {
+  position,
+  slow,
+  timely,
+  drawTarget,
+} from "./corp-agenda-search.test-support";
 import * as score from "../corp/score/score-start-draw-need";
 import * as hand from "../corp/hand-management/agenda-search";
 import type { ObservedCorpProbe } from "../plans/corp-decision-observation";
-import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { maestroDecisionOptions } from "../runtime/maestro";
 import { createMaestroQuote } from "../runtime/maestro-forecast";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { simulationEngineRuntimeOptions } from "./engine-selection";
-import { standardSnapshot } from "./rd-express.test-support";
 import { actions, play, verifyReplay } from "./corp-fort.test-support";
 
-const slow = 423,
-  timely = 411,
-  drawTarget = 406;
-type Setup = {
-  hq?: typeof slow | typeof timely;
-  installed?: boolean;
-  credits?: number;
-  miss?: boolean;
-  alreadyDrew?: boolean;
-};
-function position({ hq, installed, credits = 12, miss, alreadyDrew }: Setup) {
-  let start!: GameState;
-  const game = agendaRiskFixture({
-    name: "agenda-search-horizon",
-    credits,
-    handIceCount: alreadyDrew ? 2 : 1,
-    agendaCount: 8,
-    agendasInHq: installed ? 1 : 0,
-    additionalCorpCards: hq ? [{ definitionId: hq, zone: "hq" }] : [],
-    initializeRunner(state) {
-      // Fix the result of a possible third draw before any action. Both
-      // arms of the comparison always use this exact same state and order.
-      const rd = state.corp.rd;
-      if (!miss) {
-        const index = rd.findIndex(
-          (id) => state.cardInstances[id]!.definitionId === drawTarget,
-        );
-        expect(index).toBeGreaterThan(2);
-        [rd[index], rd[2]] = [rd[2]!, rd[index]!];
-      }
-      start = structuredClone(state);
-    },
-  });
-  game.installIce("hq");
-  game.installIce("rd");
-  if (installed)
-    game.perform(
-      "install_card",
-      (a) =>
-        a.payload?.placement === "root" &&
-        game.state.cardInstances[a.source]!.definitionId === drawTarget,
-    );
-  if (alreadyDrew) game.installIce("new_remote");
-  game.nextCorpTurn();
-  if (alreadyDrew) game.perform("draw_card");
-  else game.installIce("new_remote");
-  expect(validateGameState(game.state).ok).toBe(true);
-  verifyReplay(start, game.state);
-  const own = game.input().ownDeckSnapshot!;
-  const profile = classicFormatProfile("unlimited");
-  const deck = createDeckSnapshot(
-    {
-      ...standardSnapshot("standard_corp_original_speed_v10"),
-      deckId: own.deckSnapshotId,
-      name: "Agenda search horizon",
-      createdAt: "2026-12-26",
-      updatedAt: "2026-12-26",
-      cards: own.cards,
-    },
-    { profile, cardsById: RUNTIME_CARDS, requireAiSupported: true },
-    {
-      rulesBaselineId: profile.rulesBaselineIds[0]!,
-      snapshotId: own.deckSnapshotId,
-    },
-  );
-  const state = game.state;
-  const input = buildAiDecisionInput(state, "corp", {
-    difficulty: "hard",
-    ownDeckSnapshot: deck,
-    actionNumber: state.stateVersion,
-    decisionId: state.matchId + ":" + state.stateVersion + ":corp",
-  });
-  expect(input.playerView.own.clicks).toBe(2);
-  expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
-  return { game, state, input, deck };
-}
 type Position = ReturnType<typeof position>;
 type Player = "Oldboy" | "H";
 const originalNeed = score.scoreAgendaSearchNeed;
@@ -114,13 +38,19 @@ function choose(
   // Never edit the input, the number of copies or any projected position.
   const gate = vi
     .spyOn(score, "scoreAgendaSearchNeed")
-    .mockImplementation((source, central, allocation, inHq) => {
+    .mockImplementation((source, central, allocation, inHq, projects) => {
       if (source.playerView.stateVersion !== input.playerView.stateVersion)
-        return originalNeed(source, central, allocation, inHq);
+        return originalNeed(source, central, allocation, inHq, projects);
       expect(source.matchId).toBe(input.matchId);
       // In the control the diagnostic also calls Score with just the veto lifted.
       if (lift || inHq || expected === 0) expect(inHq).toBe(expected > 0);
-      return originalNeed(source, central, allocation, lift ? false : inHq);
+      return originalNeed(
+        source,
+        central,
+        allocation,
+        lift ? false : inHq,
+        projects,
+      );
     });
   const offers = vi.spyOn(hand, "agendaSearchSignals");
   try {
@@ -296,10 +226,10 @@ for (const player of ["Oldboy", "H"] as const) {
       expectReserve(scene);
       expectHorizon(scene, 6);
       const { control, trial } = compare(scene, player);
-      expect(control.search).toMatchObject([
-        { reason: "hq_agenda", retained: false },
-      ]);
-      expect(control.action.type).toBe("gain_credit");
+      expectOffer(control, 1);
+      expect(control.action.type).toBe("draw_card");
+      expect(control.owner).toBe("corp.hand_and_agenda_management");
+      expect(control.search).toEqual(trial.search);
       expectOffer(trial, 1);
       expect(trial.owner).toBe("corp.hand_and_agenda_management");
       expect(trial.action.type).toBe("draw_card");
@@ -350,7 +280,7 @@ for (const player of ["Oldboy", "H"] as const) {
   it.each([
     {
       setup: { hq: slow, alreadyDrew: true, miss: true },
-      before: "hq_agenda",
+      before: "draw_already_attempted",
       after: "draw_already_attempted",
     },
     {

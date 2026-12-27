@@ -21,13 +21,15 @@ import {
 } from "../../app/match-start";
 import { CardSetPicker } from "../cards/CardSetPicker";
 
-function MatchStartChoice({
+export function MatchStartChoice({
+  disabled = false,
   selected,
   onSelect,
   testId,
   description,
   children,
 }: {
+  disabled?: boolean;
   selected: boolean;
   onSelect(): void;
   testId: string;
@@ -48,6 +50,7 @@ function MatchStartChoice({
       <button
         type="button"
         className="matchStartChoice"
+        disabled={disabled}
         aria-pressed={selected}
         aria-describedby={tooltipId}
         data-testid={testId}
@@ -125,7 +128,6 @@ export function MatchStartChoiceSections({
   children: ReactNode;
 }) {
   const t = useTranslations("MatchStart.choices");
-  const sealedT = useTranslations("Sealed");
   const seriesHelpId = useId();
   const sideMode =
     matchFormat === "rules_match" ? "fixed_pairing_repeat" : matchFormat;
@@ -148,11 +150,7 @@ export function MatchStartChoiceSections({
   }
   return (
     <>
-      {sealed ? (
-        <section className="matchStartSection" aria-label={t("playModeTitle")}>
-          <p className="eyebrow">{sealedT("preparationModeTitle")}</p>
-        </section>
-      ) : practice ? (
+      {sealed ? null : practice ? (
         <p className="eyebrow">{t("playMode.human_vs_ai.title")}</p>
       ) : (
         <section className="matchStartSection" aria-label={t("playModeTitle")}>
@@ -183,11 +181,7 @@ export function MatchStartChoiceSections({
           </div>
         </section>
       )}
-      {sealed ? (
-        <section className="matchStartSection" aria-label={t("formatTitle")}>
-          <p>{sealedT("soloSingleAvailable")}</p>
-        </section>
-      ) : (
+      {sealed ? null : (
         <section className="matchStartSection" aria-label={t("formatTitle")}>
           <p className="eyebrow">{t("formatTitle")}</p>
           <div className="matchStartFormatRow">
@@ -248,7 +242,13 @@ export function MatchStartChoiceSections({
           </p>
         </section>
       )}
-      <div className="formGrid matchStartSettings">
+      <div
+        className={
+          sealed
+            ? "formGrid matchStartSettings sealedSettings"
+            : "formGrid matchStartSettings"
+        }
+      >
         {children}
         <label className="matchStartRulesFormat">
           {t("rulesFormat")}

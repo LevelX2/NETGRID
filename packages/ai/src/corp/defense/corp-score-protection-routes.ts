@@ -16,7 +16,7 @@ import {
   corpImmediateOperationEconomyConversions,
   corpVisibleCardEconomyWithdrawals,
 } from "../economy/economy-signals";
-import { corpHandDuplicateCount } from "../hand-management/hand-inventory-facts";
+import { corpHandDuplicateCount } from "../../runtime/visible-hand-facts";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import { corpScoreHorizonCertificationIsCurrent } from "../score/score-project-signals";
 import {

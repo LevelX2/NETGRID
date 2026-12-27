@@ -3,11 +3,10 @@ import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { assessCorpArchivesPaidAccess } from "../corp/defense/corp-defense-layer-certification";
 import { corpHandDispositionScore } from "../corp/hand-management/hand-disposition-score";
 import { prepareDiscardAgendaExposure } from "../corp/defense/discard-agenda-exposure";
-import {
-  corpHandDuplicateCount,
-  type CorpHandInventoryFacts,
-} from "../corp/hand-management/hand-inventory-facts";
+import { corpHandDuplicateCount, knownCorpHand } from "./visible-hand-facts";
+import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 import { prepareCorpPunishHandRetention } from "../corp/punish/punish-hand-retention";
+import { prepareMatchpointPlacement } from "../corp/score/score-matchpoint-support";
 import { prepareCorpScoreHandRetention } from "../corp/score/score-hand-retention";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import type { ProjectedHandDisposition } from "../plans/turn-projection";
@@ -86,11 +85,7 @@ export function selectedCorpDiscardChoiceOptionIds(
   const archivesAgendaPoints = zonePoints(input.playerView.own.heapOrArchives);
   if (archivesReachable && archivesAgendaPoints === undefined) return undefined;
 
-  const handByInstanceId = new Map(
-    input.playerView.own.gripOrHq
-      .filter((card) => card.known && card.definitionId)
-      .map((card) => [card.instanceId, card]),
-  );
+  const handByInstanceId = knownCorpHand(input).byInstance;
   const candidates = selectableOptions
     .flatMap((option) => {
       const instanceId = discardOptionInstanceId(option);
@@ -246,6 +241,7 @@ export function selectedCorpDiscardChoiceOptionIds(
 
   const punishRetention = prepareCorpPunishHandRetention(input);
   const scoreRetention = prepareCorpScoreHandRetention(input);
+  const preservesMatchpoint = prepareMatchpointPlacement(input);
   const complete = [...groups[count]!.values()].flat();
   const hasNonterminalBatch = complete.some((group) => !terminal(group));
   const eligible = complete.filter(
@@ -322,12 +318,14 @@ export function selectedCorpDiscardChoiceOptionIds(
         punish.value -
         score -
         (acuteDefense ? 580 : 0);
-      return { group, punish, score, acuteDefense, totalCost };
+      const matchpoint = preservesMatchpoint?.(discarded) === true;
+      return { group, punish, score, acuteDefense, matchpoint, totalCost };
     })
     .sort(
       (left, right) =>
-        // Both are retention values on the existing keep-score scale. Exact
-        // routes and terminal exposure stay outside this finite comparison.
+        // Terminal exposure and plan protections were settled above. Compare
+        // a complete surviving closeout before the finite duplicate discount.
+        Number(right.matchpoint) - Number(left.matchpoint) ||
         left.totalCost - right.totalCost ||
         comparePickOrder(left.group, right.group),
     )[0];
@@ -352,6 +350,7 @@ export function selectedCorpDiscardChoiceOptionIds(
         : []),
       ...(risk ? ["corp_discard_compared_central_exposure"] : []),
       ...(comparedSequence ? ["corp_discard_compared_archives_then_hq"] : []),
+      ...(best.matchpoint ? ["corp_discard_kept_matchpoint_route"] : []),
       ...(best.acuteDefense ? ["corp_discard_retained_acute_defense"] : []),
     ],
   };

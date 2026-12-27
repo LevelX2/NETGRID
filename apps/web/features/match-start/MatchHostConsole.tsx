@@ -12,7 +12,16 @@ import { FullStorageWarning } from "../match-session/MatchInterruptionNotice";
 import type { ApiAccountMatchCapacity } from "@netgrid/shared";
 import type { RulesFormatId } from "@netgrid/shared";
 
-import { Bot, Building2, Dices, Play, UserRound, Zap } from "lucide-react";
+import {
+  Bot,
+  Building2,
+  Dices,
+  Layers,
+  Package,
+  Play,
+  UserRound,
+  Zap,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 
@@ -292,54 +301,69 @@ export function MatchHostConsole({
       className="matchStartConsole"
       aria-busy={preferencesLoadFailed ? undefined : preferencesLoading}
     >
-      {identityKind === "account" ? (
-        <MatchStartAccountIdentity
-          displayName={displayName}
-          profileLabel={profileLabel}
-          accountLabel={t("account")}
-        />
-      ) : (
-        <section className="matchStartIdentity guest" aria-label={profileLabel}>
-          <div className="matchStartIdentityIcon" aria-hidden="true">
-            <UserRound size={22} />
-          </div>
-          <label>
-            <span className="matchStartIdentityLabel">
-              <span>{isObserver ? t("observerName") : t("guestName")}</span>
-              <span className="playerIdentityBadge guest">{t("guest")}</span>
-            </span>
-            <input
-              value={displayName}
-              onChange={(event) => onDisplayName(event.target.value)}
-              aria-label={t("name")}
-              autoComplete="nickname"
-              maxLength={80}
-            />
-            <small>
-              {isObserver ? t("observerNameHelp") : t("guestNameHelp")}
-            </small>
-          </label>
-        </section>
-      )}
-      {!practice && onAcquisition ? (
-        <label>
-          {sealedT("acquisition")}
-          <select
-            data-testid="acquisition-mode"
-            value={sealed ? "sealed" : "constructed"}
-            onChange={(event) =>
-              onAcquisition(
-                event.currentTarget.value === "sealed"
-                  ? "sealed"
-                  : "constructed",
-              )
-            }
+      <div className="matchStartProfileRow">
+        {identityKind === "account" ? (
+          <MatchStartAccountIdentity
+            displayName={displayName}
+            profileLabel={profileLabel}
+            accountLabel={t("account")}
+          />
+        ) : (
+          <section
+            className="matchStartIdentity guest"
+            aria-label={profileLabel}
           >
-            <option value="constructed">{sealedT("constructed")}</option>
-            <option value="sealed">{sealedT("sealed")}</option>
-          </select>
-        </label>
-      ) : null}
+            <div className="matchStartIdentityIcon" aria-hidden="true">
+              <UserRound size={22} />
+            </div>
+            <label>
+              <span className="matchStartIdentityLabel">
+                <span>{isObserver ? t("observerName") : t("guestName")}</span>
+                <span className="playerIdentityBadge guest">{t("guest")}</span>
+              </span>
+              <input
+                value={displayName}
+                onChange={(event) => onDisplayName(event.target.value)}
+                aria-label={t("name")}
+                autoComplete="nickname"
+                maxLength={80}
+              />
+              <small>
+                {isObserver ? t("observerNameHelp") : t("guestNameHelp")}
+              </small>
+            </label>
+          </section>
+        )}
+        {!practice && onAcquisition ? (
+          <div
+            className="matchStartChoices matchDeckMode"
+            data-testid="acquisition-mode"
+            role="group"
+            aria-label={sealedT("acquisition")}
+          >
+            <button
+              type="button"
+              className="matchStartChoice"
+              data-testid="acquisition-constructed"
+              aria-pressed={!sealed}
+              onClick={() => onAcquisition("constructed")}
+            >
+              <Layers size={16} aria-hidden="true" />
+              {sealedT("constructed")}
+            </button>
+            <button
+              type="button"
+              className="matchStartChoice"
+              data-testid="acquisition-sealed"
+              aria-pressed={sealed}
+              onClick={() => onAcquisition("sealed")}
+            >
+              <Package size={16} aria-hidden="true" />
+              {sealedT("sealed")}
+            </button>
+          </div>
+        ) : null}
+      </div>
       <MatchStartChoiceSections
         sealed={sealed}
         practice={practice}

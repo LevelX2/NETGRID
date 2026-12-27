@@ -1546,11 +1546,8 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
       unknown: true,
     };
   }
-  const admittedTerminalDraw = (domain.drawArbitrations ?? []).some(
-    (assessment) =>
-      assessment.actionId === candidate.actionId &&
-      assessment.disposition === "admitted" &&
-      assessment.terminalNeedBeforeMandatoryDraw,
+  const admitted = domain.drawArbitrations?.filter(
+    (a) => a.actionId === candidate.actionId && a.disposition === "admitted",
   );
   const exactTerminalScoreSupport = domain.scoreProjects.some((project) => {
     if (!corpScoreClosesBeforeMandatoryDraw(project)) {
@@ -1617,8 +1614,10 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
           ? transition.projection.mandatoryGrossDrawCountAfter
           : input.playerView.corpMandatoryGrossDrawCount,
       netDeckConsumption: netDeckConsumption!,
+      possibleMatchpointAfterMandatoryDraw:
+        admitted?.some((a) => a.possibleMatchpointAfterMandatoryDraw) === true,
       terminalNeedBeforeMandatoryDraw:
-        admittedTerminalDraw ||
+        admitted?.some((a) => a.terminalNeedBeforeMandatoryDraw) === true ||
         exactTerminalScoreSupport ||
         removesMandatoryDrawShortfall,
     })
