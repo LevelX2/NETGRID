@@ -198,6 +198,7 @@ for (const player of ["Oldboy", "H"] as const) {
   it.each([
     { operation: 494, drawn: 3, income: 0 },
     { operation: 500, drawn: 2, income: 1 },
+    { operation: 628, drawn: 2, income: 0 },
   ])(
     player +
       " binds the basic draw and the operation $operation before revealing cards",
