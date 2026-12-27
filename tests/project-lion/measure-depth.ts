@@ -405,14 +405,27 @@ for (const n of [1, 2]) {
     const end = applyChoices(sell, "runner", [
       sell.pendingChoice!.options.find((o) => o.value === card(380))!.id,
     ]);
-    const control = apply(
+    // Only the voluntary departure consumes the remaining actions first.
+    const closing = apply(
       s,
+      "runner",
+      (a) =>
+        a.type === "end_turn" &&
+        a.source === "game_rule" &&
+        a.payload?.runnerEndTurnActionsForgone === s.runner.clicks,
+    );
+    const control = apply(
+      closing,
       "runner",
       (a) => a.type === "end_turn" && a.source === card(380),
     );
     assert.equal(s.runner.credits, def === 278 ? 7 : 10);
     assert.equal(control.winner, def === 278 ? "corp" : null);
-    if (def === 223) assert.equal(control.runner.credits, 0);
+    assert.equal(control.runner.credits, def === 278 ? 7 : 0);
+    assert.equal(end.winner, def === 278 ? "corp" : null);
+    assert.equal(end.runner.credits, def === 278 ? 7 : 3);
+    for (const result of [end, control])
+      assert(result.runner.heap.includes(card(380)));
     for (const result of [end, control]) {
       const replay = replayEvents(
         initial,

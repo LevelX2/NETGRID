@@ -5,6 +5,7 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { ActiveMatchTopbar } from "../app-shell/ActiveMatchTopbar";
+import { markupElementTexts } from "../../test-utils/markup";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -35,6 +36,19 @@ function renderTopbar(locale: keyof typeof messages, canOpenDeckGuide: boolean, 
     children: createElement(ActiveMatchTopbar, props),
   }));
 }
+
+it.each(["de", "en", "fr"] as const)(
+  "offers a single update history link during play in %s",
+  (locale) => {
+    const links = markupElementTexts(renderTopbar(locale, false), "a", {
+      name: "href",
+      value: "https://github.com/LevelX2/NETGRID/wiki/Update-History",
+    });
+    expect(links).toEqual([
+      expect.stringContaining(messages[locale].Settings.whatsNew),
+    ]);
+  },
+);
 
 describe("active match deck guide UI", () => {
   it("shows a localized book action only when the own guide resolves", () => {

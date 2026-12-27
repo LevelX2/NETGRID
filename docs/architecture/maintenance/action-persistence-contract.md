@@ -213,6 +213,14 @@ Zustandshashes, Zufallsbelege, Ereignisse und Sichten beider Seiten
 innerhalb desselben Engine-Stands. Es gibt keine Konvertierung für ältere
 Fortsetzungsfelder.
 
+Bei ausstehender Prävention schlechter Publicity sichert `publicityProgress`
+im privaten Engine-Ereignis die geordneten Aufträge mit Ausgangsmenge,
+Restbetrag, öffentlicher Quelle und gebundener Antwort. Nach jeder
+Teilprävention gilt der tatsächlich verminderte Rest. SQLite erkennt den
+Halt am Auftrag oder an der offenen Präventionswahl. Ein gleicher Endhash
+belegt die Quelle eines abgeschlossenen Effekts nicht. Bei der Abnahme
+werden Quelle und Betrag daher auch mit dem Replay verglichen.
+
 ## Nachweis
 
 Die Storage-/Service-Regressionen in `apps/server/src/multiplayer.test.ts`

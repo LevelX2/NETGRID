@@ -93,6 +93,14 @@ verwirft diese Kopien vor der Antwort des Runners beziehungsweise der Korp.
 Für die Integrität des gesamten Verlaufs bleiben StateHash und Replay
 maßgeblich. Eine ältere offene Erstschadenfolge ohne Bindung wird abgelehnt.
 
+Wartet der Runner-Zugbeginn oder das Runner-Zugende auf die Apotheke,
+hält das private Engine-Ereignis in `firstDamageTurnReturn` die
+Schadenskennung, Zugnummer und Fortsetzung fest. Die Prüfung vergleicht
+die aktuelle Fortsetzung mit diesem Eintrag auch an einem weiteren
+Halt für die Ziehsteuer. Ohne einen solchen Auftrag ist kein zusätzlicher
+Zugwechsel zulässig. Die [Gegenproben](../../../tests/project-lion/turn-return.test.ts)
+prüfen beide Richtungen mit unverändertem Journal.
+
 Die [Ausspielfolge](damage-runtime-architecture.md#geordnete-on-play-effekte)
 verwendet wieder die ursprünglich bezahlte Aktion. Der
 [Zugriff](access-runtime-architecture.md) bleibt am aktuellen Run und der

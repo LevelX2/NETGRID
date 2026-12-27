@@ -11,6 +11,7 @@ import {
 } from "../../lib/server-runtime-mode";
 
 import { configuredServerHttp } from "../../lib/server-endpoint";
+import { UpdateHistoryLink } from "./UpdateHistoryLink";
 
 export function AppRuntimeStatus({
   statusLabel,
@@ -58,6 +59,7 @@ export function AppRuntimeStatus({
           {t(`releaseChannel.${releaseChannel}`)}
         </span>
       ) : null}
+      <UpdateHistoryLink className="topbarUpdates" />
       {runtimeMode === "watch" ? (
         <span className="topbarModeBadge watch" title={t("watchTitle")}>
           <RefreshCw size={13} aria-hidden="true" />

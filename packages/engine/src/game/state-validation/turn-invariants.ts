@@ -1,3 +1,4 @@
+import { publicityBindingError } from "../../mechanics/runner-bad-publicity";
 import { runEndCreditBindingError } from "../economy/run-end-credit-rewards";
 import { departureBindingError } from "../install/runner-sale";
 import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
@@ -76,6 +77,8 @@ export function validateTurnState(errors: string[], state: GameState): void {
         canonicalCapabilityId(sourceDefinitionId, rule.capabilityKey) !== sourceAbilityId)
       errors.push("nontrace_damage_break_restriction_unbound");
   }
+  const publicityError = publicityBindingError(state);
+  if (publicityError) errors.push(publicityError);
   const departureError = departureBindingError(state);
   if (departureError) errors.push(departureError);
   const departureDamage = state.pendingRunnerOwnDepartureDamage;

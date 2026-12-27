@@ -10,9 +10,12 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
+import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
 import { applyAction } from "../apply-action";
 import { getLegalActions } from "../legal-actions";
 import { visibleCorpRestrictedCreditBankQuote } from "./visible-corp-restricted-credit-bank-quote";
+import { runnerTraceCounterEffectDefinitions } from "../trace/runner-counter-effects";
+import { cardCounter } from "../state/turn-flags-counters";
 import { activeEndTurnTagSourceIds } from "../turn/end-turn-tag-continuation";
 import {
   projectCurrentPlayerView,
@@ -128,11 +131,7 @@ function projectTurnExit(
   };
   // Stop before any possible reaction. The quote must not reveal whether the
   // Runner actually has a prevention response.
-  if (
-    state.deferredRunnerDamage?.debts.length ||
-    (state.runnerTurnFlags?.runnerReceivedTagThisTurn === true &&
-      activeEndTurnTagSourceIds(state).length > 0)
-  ) {
+  if (turnExitMayTriggerResponse(state)) {
     return { ...binding, transition: "engine_continuation" };
   }
   const result = applyAction(
@@ -165,6 +164,64 @@ function projectTurnExit(
   return { ...binding, transition: "engine_continuation" };
 }
 
+function turnExitMayTriggerResponse(state: GameState) {
+  return (
+    !!state.deferredRunnerDamage?.debts.length ||
+    (state.runnerTurnFlags?.runnerReceivedTagThisTurn === true &&
+      activeEndTurnTagSourceIds(state).length > 0) ||
+    runnerTraceCounterEffectDefinitions().some(
+      (e) => e.startOfRunnerTurn?.kind === "add_tags" &&
+        cardCounter(state, state.runner.identity, e.counterType) > 0,
+    )
+  );
+}
+
+// A private response and even the absence of one are unknown before play.
+// Classify the public trigger, never the capabilities of a concealed card.
+function privateResponsePossible(state: GameState, action: LegalAction) {
+  if (
+    action.type !== "end_turn" &&
+    action.type !== "play_operation" &&
+    action.type !== "activated_card_ability"
+  )
+    return false;
+  if (
+    !state.runner.rig.resources.some((id) =>
+      isConcealedRunnerResource(state, id),
+    )
+  )
+    return false;
+  if (action.type === "end_turn") return turnExitMayTriggerResponse(state);
+  const card = state.cardInstances[action.source];
+  if (!card || card.controller !== "corp") return true;
+  const rule = engineCardByDefinitionId(card.definitionId)?.engine;
+  if (
+    action.type === "play_operation" &&
+    rule?.corpUtility?.kind === "encounter_tag"
+  )
+    return true;
+  return rule?.abilities?.some((a) => {
+    if (a.kind === "activated") {
+      if (
+        action.type !== "activated_card_ability" ||
+        a.capabilityKey !== action.payload?.cardImplementationAbilityKey
+      )
+        return false;
+    } else if (
+      a.kind !== "on_play" ||
+      action.type !== "play_operation" ||
+      (a.playSelection === "choose_one" &&
+        a.capabilityKey !== action.payload?.cardImplementationAbilityKey)
+    ) return false;
+    return a.effects.some(
+      (e) =>
+        e.kind === "damage" ||
+        e.kind === "add_tags" ||
+        e.kind === "expose_concealed_runner_resource",
+    );
+  });
+}
+
 function projectCorpActionRisk(
   state: GameState,
   action: LegalAction,
@@ -185,6 +242,8 @@ function projectCorpActionRisk(
   };
   if (action.expiresAtStateVersion !== state.stateVersion)
     return { ...binding, complete: false, reason: "invalid_action_binding" };
+  if (privateResponsePossible(state, action))
+    return { ...binding, complete: false, reason: "information_boundary" };
   const result = applyAction(
     state,
     {
@@ -193,7 +252,7 @@ function projectCorpActionRisk(
       actionId: action.actionId,
       clientKnownStateVersion: state.stateVersion,
     },
-    { publicEventsMode: "latest" },
+    { publicEventsMode: "latest", reinforcedWindowHold: {} },
   );
   if (!result.ok)
     return { ...binding, complete: false, reason: "native_action_rejected" };
@@ -353,12 +412,7 @@ function singleDiscardRiskWindow(
   const pending = { complete: false, reason: "pending_resolution" } as const;
   const boundary = { complete: false, reason: "information_boundary" } as const;
   const end = actions.find((a) => a.type === "end_turn");
-  if (
-    !end ||
-    (state.runnerTurnFlags?.runnerReceivedTagThisTurn &&
-      activeEndTurnTagSourceIds(state).length > 0)
-  )
-    return pending;
+  if (!end || turnExitMayTriggerResponse(state)) return pending;
   const close = applyAction(
     state,
     {

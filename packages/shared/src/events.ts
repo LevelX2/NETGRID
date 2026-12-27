@@ -602,6 +602,14 @@ export type GameEvent = PublicGameEvent & {
   departureProgress?: string;
   /** Engine journal only. Current allocation and ordered unpaid run rewards. */
   runEndCreditProgress?: string;
+  /** Engine journal only. Bound publicity gains and outstanding response. */
+  publicityProgress?: string;
+  /** Engine journal only. Turn work waiting on this first damage event. */
+  firstDamageTurnReturn?: {
+    damageId: string;
+    turnSerial: number;
+    resumeTurn: "runner_start" | "runner_end";
+  };
   stateHashAfter: StateHash;
   /** Engine/storage only. Neither player receives the other controller's policy. */
   reinforcedWindowHold?: Partial<Record<Side, boolean>>;

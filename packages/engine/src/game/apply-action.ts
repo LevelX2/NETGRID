@@ -1,3 +1,4 @@
+import { publicityBindingError, publicityProgress } from "../mechanics/runner-bad-publicity";
 import { departureBindingError, departureProgress } from "./install/runner-sale";
 import { damageExecutionBindingError } from "./damage/damage-execution-binding";
 import { concealedReferenceProjection } from "./view/concealed-references";
@@ -484,6 +485,8 @@ function applyLegalAction(
   );
   if (choiceError) return fail(state, "ERR_INVALID_CHOICE", choiceError);
 
+  const publicityError = publicityBindingError(state);
+  if (publicityError) return fail(state, "ERR_INVALID_TARGET", publicityError);
   const departureError = departureBindingError(state);
   if (departureError) return fail(state, "ERR_INVALID_TARGET", departureError);
   const creditError = runEndCreditBindingError(state);
@@ -527,6 +530,16 @@ function applyLegalAction(
     legalAction,
     playerAction,
   );
+  const reward = next.pendingFirstDamageRewards;
+  if (reward?.resumeTurn !== undefined) {
+    event.firstDamageTurnReturn = {
+      damageId: reward.damageId,
+      turnSerial: reward.turnSerial,
+      resumeTurn: reward.resumeTurn,
+    };
+  }
+  const publicity = publicityProgress(next);
+  if (publicity !== undefined) event.publicityProgress = publicity;
   const progress = departureProgress(next);
   if (progress !== undefined) event.departureProgress = progress;
   const runCredits = runEndCreditProgress(next);

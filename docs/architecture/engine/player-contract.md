@@ -122,6 +122,24 @@ Aktion aus. Die konkrete Wahl und der Zufallsbeleg bleiben für das
 [Replay](../../../packages/engine/src/game/replay.ts)
 reproduzierbar. Die öffentlichen Folgen müssen denen dieser Aktion entsprechen.
 
+## Wiedergabe und Nachspielansicht
+
+Während der Partie gilt die Sicht der jeweiligen Seite auch für
+Wiederverbindung, Rücknahme und die Projektion ihrer Ereignisse.
+Die [Zuschauersicht](../live-match/README.md#zuschauen-bei-öffentlichen-partien)
+richtet sich nach den Beteiligten. Die öffentliche Nachspielansicht
+steht erst nach Abschluss einer öffentlichen Partie bereit. Sie zeigt
+für beide Seiten die eigene Hand der jeweiligen Seite und enthält
+keine legalen Aktionen. Der Seed bleibt intern. Die Berechtigung zur
+[lokalen KI-Diagnose](../ai/controller-contract.md#debug-ausnahme-des-lokalen-betreibers)
+ist davon unabhängig.
+
+Der [Server-Test](../../../apps/server/src/multiplayer.test.ts) prüft
+die Ablehnung vor dem Ende und die freigegebenen Ansichten danach.
+Ein übereinstimmender Endhash belegt weder die richtige öffentliche
+Effektquelle noch den Sichtschutz. Dafür werden die Ereignisse und
+Spielersichten der betroffenen Schritte gesondert verglichen.
+
 ## Prüfkriterien
 
 Für die gleiche Seite und die gleiche Fenstersteuerung müssen zulässiges

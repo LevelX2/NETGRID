@@ -1,6 +1,8 @@
 # Project Lion 3 – Korrekturplan
 
-**Planfassung 1 · Unabhängig abgenommen und [lokal integriert](#lokale-übernahme)**
+**LION-23 bis LION-28 · [Lokal integriert](#lokale-übernahme)**
+
+**LION-29 bis LION-33 · [Unabhängig abgenommen und lokal integriert](#lion-33--gesamtabnahme-der-nacharbeiten)**
 
 ## Auftrag und Reihenfolge
 
@@ -425,7 +427,120 @@ SQLite sowie 18 Chronikfälle zu Kredit, Mateo, Umleitungen von Erträgen
 und ICE-Umleitungen. Die Typprüfung der acht beteiligten Dateien von
 den Ereignistypen bis zum Chronikpanel ergab keine Diagnose.
 
+## Nacharbeiten aus der Programmprüfung vom 27.12.2026
+
+Die Nachprüfung auf `51e5d93614` hat über die bisherigen Abnahmefälle
+hinaus ein Informationsleck bei legalen Aktionen und zwei Fehler bei
+beschädigten Kopien nachgewiesen. Die Nacharbeiten beginnen auf
+`a84b4b5358` mit der Korp-Vorschau. Es folgen die Prävention schlechter
+Publicity, die Rückkehr nach Erstschaden, die Tiefenmessung samt
+Replay-Abgrenzung und die unabhängige Schlussprüfung. Die Regelfrage zu
+Faked Hit bleibt beim [First-Blood-Beispiel](../deck-library/projekt-first-blood.md).
+
+### LION-29 – Vorschau und verdeckte Reaktionen
+
+Die [Zwillinge](../../../packages/engine/src/test-fixtures/corp-forecast-twins.ts)
+installieren aus derselben Eröffnung verdeckt 190 oder 198. Die Korp
+erhielt bei gleicher Sicht unterschiedliche Auskünfte über 518, 514
+und den Zugwechsel. Auch der Grund einer unvollständigen Prognose
+konnte die Abwehr verraten.
+
+Die Engine begrenzt die Prognose vor der möglichen privaten Reaktion.
+Die reale Antwort bleibt beim Runner. Die unabhängige Review erweiterte
+die Prüfung auf aktivierte Fähigkeiten, die Einkommensvariante von
+727 und einen öffentlichen Tag-Marker beim nächsten Runner-Zugbeginn.
+Die [Wissensgrenze](hidden-information-architecture.md#korp-vorschau-vor-einer-verdeckten-reaktion)
+gilt auch für Maestro und das indirekt prognostizierte Zugende.
+Neun Engine-Fälle, zwei KI-Fälle und die Typprüfung der vier Dateien
+bestanden. Die Gegenprobe aus der Programmprüfung bestätigte sechs
+identische Korp-Sichten und vier Replays. Nachprüfung freigegeben.
+
+### LION-30 – Schlechte Publicity
+
+Ein isoliert veränderter Restbetrag bei Frame-Up konnte nach Abwehr
+den Sieger ändern. Eine falsche Quelle konnte trotz passendem Endhash
+in der Chronik stehen. Der private [Fortschritt](../../../packages/engine/src/mechanics/runner-bad-publicity.ts)
+bindet jede fällige Menge samt Rest und Quelle in der ursprünglichen
+Reihenfolge. Import und erste Antwort erkennen Änderungen vor dem
+Bezahlen. SQLite prüft auch bei fehlendem Auftrag über die offene Wahl.
+
+Sieben gezielte Fälle bestanden. Die [Engine-Proben](../../../tests/project-lion/publicity-progress.test.ts)
+vergleichen Verzicht, Rezzen, Verhinderung sowie zwei Punkte mit
+dem Replay einschließlich öffentlicher Beträge und Quellen. Die
+[SQLite-Proben](../../../tests/project-lion/stack-persistence.test.ts)
+prüfen Neuladen, Wiederverbindung, Aktionsladen und Snapshots.
+Sieben Dateien typgeprüft. Die unabhängige Review bestätigte sechs
+Gegenproben vor und nach dem Rezzen. Der Fehler setzt einen beschädigten
+Stand voraus. Die Reihenfolge bei Faked Hit bleibt unverändert.
+
+### LION-31 – Zugfortsetzung beim Erstschaden
+
+Beim bezahlten Stresstest, bei beiden Mateo-Verkäufen und nach den
+beiden Umleitungen konnte ein fremder Zugabschluss die Antwort
+übernehmen. Bei zwei verzögerten Treffern ließ sich der echte Auftrag
+entfernen. Unter der Voraussetzung eines unveränderten Journals prüft
+die [Schadensbindung](../../../packages/engine/src/game/damage/damage-execution-binding.ts)
+das Rückkehrziel bereits beim Import und vor der ersten Antwort.
+
+Die [Gegenproben](../../../tests/project-lion/turn-return.test.ts)
+prüfen Ergänzung, Austausch und Entfernung. Bei Lucidrine bleibt der
+Zugbeginn erhalten, bei zwei verzögerten Treffern endet der Zug genau
+einmal, auch nach einer Ziehsteuer. Die unabhängige Prüfung bestätigte
+die Ablehnung an der Apotheke und an der Steuer sowie den Endhash.
+Acht ausgewählte Root-Fälle einschließlich SQLite und vier Engine-Fälle
+bestanden. Die Typprüfung der fünf Dateien blieb ohne Diagnose.
+
+### LION-32 – Messprogramm und Replay
+
+Die Chiba-Kontrolle in [measure-depth.ts](../../../tests/project-lion/measure-depth.ts)
+brach nach sieben Reihen ab. Nach dem Verzicht auf Restaktionen kann
+der Runner die Karte am Zugende abgeben. Der Verkauf beginnt weiterhin
+mit der ursprünglichen Wahl. Bei sieben Credits gewinnt die Korp in
+beiden Fällen. Bei zehn Credits bleiben dem Runner drei nach Verkauf
+und null bei freiwilliger Abgabe. Alle neun Messreihen und die vier
+Detektei-Varianten bestätigen die Endhashes aus LION-28.
+
+Der [Spielervertrag](player-contract.md#wiedergabe-und-nachspielansicht)
+unterscheidet die gefilterten Ereignisse der laufenden Partie von der
+öffentlichen Wiedergabe einer beendeten öffentlichen Partie. Diese
+zeigt beide Hände ohne Eingaberecht. Der gezielte REST-Test zur
+Nachspielansicht bestand. Die lokale Betreibersicht bleibt gesondert
+berechtigt. Die unabhängige Review hat beide Nacharbeiten freigegeben.
+
+### LION-33 – Gesamtabnahme der Nacharbeiten
+
+| Gegenstand | Geprüfter Commit | Ergebnis |
+| --- | --- | --- |
+| A-01 · Wissen der Korp vor der Aktion | `03a755d654` | Gleiche vollständige Eingaben und Auskünfte in den geprüften Stellungen. Die echte Abwehr bleibt wählbar. |
+| Publicity bei Frame-Up | `a7d3e171d6` | Der manipulierte Rest und die veränderte Quelle werden vor der Antwort abgewiesen. |
+| B-01 · Erstschaden | `a3d01fa641` | Nur der gespeicherte Zugauftrag darf nach der Ziehung weiterlaufen. |
+| B-02 und A-02 · Messung und Replay | `500aa0740e` | Alle Referenzwerte erreicht und Empfänger der Nachspielansicht abgegrenzt. |
+
+Die unabhängige Gesamtabnahme auf `500aa0740e` gegen `a84b4b5358`
+bestätigte 24 Vergleiche der vollständigen Korp-KI-Eingaben und sechs
+Manipulationen der Publicity-Fortsetzung. Im geprüften Umfang blieb
+kein offener Befund. Auf dem gemeinsamen Stand bestanden die acht
+gezielten KI-Tests zur Spielerisolierung und 18 ausgewählte Fälle
+aus fünf Root-Testdateien. Die Typprüfung der 14 geänderten
+TypeScript-Dateien sowie Engine-Struktur, Zugriff auf Auswahlquellen
+und Paketgrenzen waren fehlerfrei. Die Nachweise der Einzelpakete
+gelten für die dort geprüften Pfade weiter. Kein Gesamtlauf.
+
+Der [Spielervertrag](player-contract.md) und das [Stapelmodell](execution-stack.md)
+bleiben bestehen. Die Ergebnisse sind fallbezogen. Die Prüfung
+beschädigter Kopien setzt ein unverändertes Journal voraus. Die
+Reihenfolge von Publicity und Flatline bei Faked Hit und ein möglicher
+zusätzlicher Fensterhalt sind gesonderte Fragen. Die Abnahme gilt für
+`codex/lion-abschluss`.
+
+Der lokale `main` übernahm die fünf Commits von `a84b4b5358` bis
+`d4526d4e2b` per Fast-Forward. Der Vergleich mit `500aa0740e` bestätigte,
+dass Anwendung, Pakete und Tests dem unabhängig geprüften Stand
+entsprechen. Nur die Dokumentation der Abnahme kam hinzu.
+
 ## Startprompt für einen neuen Chat
+
+Historischer Auftrag für die bereits abgenommenen Pakete LION-23 bis LION-28.
 
 ```text
 Starte die Korrekturen zu Project Lion 3 nach

@@ -219,6 +219,23 @@ nicht bei jedem simulierten Schritt erneut projiziert und geprüft.
 Das vollständige Ereignisprotokoll im Zustand bleibt für Replay und
 Folgeentscheidungen erhalten.
 
+## Korp-Vorschau vor einer verdeckten Reaktion
+
+Die [Risikoprojektion](../../../packages/engine/src/game/view/corp-action-risk-projection.ts)
+bestimmt schon vor der Simulation, ob eine verdeckte Runner-Ressource
+bei einem Tag, einem Schadensauftrag oder einer Aufdeckung relevant
+werden kann. Ausschlaggebend sind der öffentliche Anlass und der gewählte
+Modus. Auch der Grund einer unvollständigen Vorschau darf die verdeckte
+Reaktion weder bestätigen noch ausschließen. Das gilt für die direkte
+Aktion, den späteren Zugwechsel und die Anfragen von Maestro. Ein
+Einkommensmodus bleibt unabhängig vom Schadensmodus derselben Karte.
+Der persönliche Fensterhalt bestimmt nur die tatsächliche Durchführung.
+
+Die [Engine-Proben](../../../packages/engine/src/game/view/corp-forecast-twins.test.ts)
+vergleichen diese Auskünfte und die reale Runner-Wahl. Der
+[KI-Vergleich](../../../packages/ai/src/runtime/ai-decision-input-hidden-state.native.test.ts)
+umfasst die vollständige Eingabe einschließlich Planungsfingerabdruck.
+
 ## Audit der Spielersichten
 
 Bei regelmäßigen Audits die Erzeuger und die tatsächlich übertragenen Daten
