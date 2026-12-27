@@ -770,6 +770,11 @@ test.describe("Spielablauf im Browser", () => {
     await page.setViewportSize(VIEWPORTS.narrow);
     await createHumanVsAiGame(page, "v1-0-7-narrow-board");
     await expectActiveBoardBasics(page);
+    const botName = page.locator(".playerBar .aiPortrait + bdi:visible");
+    await expect(botName).toBeVisible();
+    expect(
+      await botName.evaluate((name) => name.scrollWidth <= name.clientWidth),
+    ).toBe(true);
     await expect(page.getByTestId("server-run-action").first()).toBeVisible();
     if (
       await page
