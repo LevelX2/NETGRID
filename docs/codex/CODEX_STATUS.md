@@ -46,9 +46,11 @@ und Vorschau zeigen keine Verhaltensänderung.
 
 Der [Arbeitsplan für Phase 2](../architecture/deck-library/projekt-first-blood-phase-2.md)
 ist nach dem [Review](../architecture/deck-library/first-blood-phase-2-review.md)
-festgelegt. Alle Pakete sind offen. Der [Startauftrag für FB-07](../architecture/deck-library/first-blood-phase-2-start.md)
-umfasst die Diagnose des verpassten Runner-Siegs und eine unabhängige
-Prüfung von Maestros Vorschau bei Vapor Ops. Nach FB-08 folgt die erste
+festgelegt. [FB-07](../architecture/deck-library/first-blood-fb-07.md)
+ist abgeschlossen. Der Runner verpasste vier Sofortsiege ohne
+Abschlusssignal. Über FB-08 ist gesondert zu entscheiden. Der direkte
+Versuch FB-11 bleibt zurückgestellt, weil Maestro die Verwendungen
+der Vapor-Ops-Marker nicht vergleichen konnte. Nach FB-08 folgt die erste
 Einzelabnahme in FB-14. Erst dann über zusätzliches Deckwissen (FB-09
 bis FB-11) und mehrzügige Planung (FB-12 und FB-13) entscheiden.
 Die spielende KI bleibt unverändert.

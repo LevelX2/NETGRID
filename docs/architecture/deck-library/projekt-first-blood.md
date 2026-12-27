@@ -34,9 +34,9 @@ Entscheidungen.
 
 Der [Arbeitsplan für Phase 2](projekt-first-blood-phase-2.md) führt
 FB-07 bis FB-14 mit Voraussetzungen und Abnahmekriterien. Der erste
-Abschnitt behandelt den sofortigen Sieg des Runners. Für die Korp
-prüfen wir unabhängig, welche Markerentscheidungen Maestro vergleichen
-kann. Die Umsetzung ist offen.
+Abschnitt behandelt den sofortigen Sieg des Runners. Die getrennte
+[Diagnose in FB-07](first-blood-fb-07.md) ist abgeschlossen.
+Über den Versuch FB-08 ist noch zu entscheiden.
 
 Je Siegweg unterscheiden wir unmittelbare Wirkung, Aktionsfolge im
 laufenden Zug, fehlendes Wissen über die eigene Liste und Planung über
@@ -145,9 +145,9 @@ grenzt offene Muster wie Schlaghund ein. Die spielende KI verwendet
 weiterhin ihre bisherige Planung. Der [Plan für Phase 2](projekt-first-blood-phase-2.md)
 liegt vor. Ein Umsetzungsauftrag steht aus.
 
-Der [Startauftrag für FB-07](first-blood-phase-2-start.md) umfasst die
-[Ursachenprüfung beim Runner und die technische Vorprüfung der Korp](projekt-first-blood-phase-2.md#fb-07--ursache-und-vergleichsfälle).
-Beide sind unabhängig von der
+[FB-07](first-blood-fb-07.md) belegt den fehlenden Gewinnvorschlag
+beim Runner und die technische Grenze von Maestros Vergleich bei der Korp.
+Beide Befunde sind unabhängig von der
 [Stellungsbewertung von Meister](../ai/projekt-meister.md#phase-e--lernen).
 
 Die Reviews zu Spielstärke sowie Architektur und Abschluss liegen mit den
@@ -926,8 +926,8 @@ Verhaltensänderungen folgt erst aus den Ergebnissen.
 
 Die [Reviewentscheidungen](first-blood-phase-2-review.md) begründen
 den [ersten Abschnitt](projekt-first-blood-phase-2.md#reihenfolge-und-abhängigkeiten).
-FB-07 beginnt beim [Runner](#erster-runner-versuch) und klärt separat,
-ob Maestro konkurrierende Verwendungen derselben Marker bewerten kann.
+[FB-07](first-blood-fb-07.md) grenzt beim [Runner](#erster-runner-versuch)
+den verpassten Abschluss ein und stellt den direkten Versuch FB-11 zurück.
 Der gemeinsame Wertungsplan wählte bei Vapor Ops den Transfer. In den
 geprüften Lagen erhielt Maestros eigener Vergleich nur eine Option.
 Die direkte Vorschau deckte weder Auszahlung noch Transfer ab. Ohne

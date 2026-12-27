@@ -4,9 +4,14 @@ Arbeitsplan, Fassung 2 · [Gesamtplan](projekt-first-blood.md) · [Review und Be
 
 ## Ziel und Arbeitsstand
 
-**Als Nächstes folgt ausschließlich FB-07.** Der Plan ist abgeschlossen.
-Alle Arbeitspakete der Phase 2 sind offen. Die spielende KI, die Regeln,
-das Training und die Deckanzeige bleiben vorerst unverändert.
+**[FB-07 ist abgeschlossen](first-blood-fb-07.md).** Über den eng begrenzten
+Runner-Versuch FB-08 ist als Nächstes zu entscheiden. FB-08 bis FB-14
+bleiben offen. Die spielende KI, Regeln, Training und Deckanzeige blieben
+unverändert.
+
+Für die unabhängige Übertragung ist `R07-U1` an `87ea5676ed` gebunden.
+SHA-256 von `R07-U1/bindung.json` im [Prüfordner](first-blood-fb-07.md#nachweise-und-reproduktion)
+ist `b5b3c394bb670fea3921f4f1933aee160b62aab3da997f80a7cb2dbf73258ee7`.
 
 Der erste messbare Erfolg wäre, dass der Runner einen sicheren siebten
 Punkt Schlechte Publicity selbst wählt und in der fast gleichen
@@ -15,11 +20,10 @@ auf je zwei Stufen. Die [Gegenproben](first-blood-phase-2-review.md#runner)
 belegen vier verpasste Sofortsiege. Wie oft sie entstehen und ob eine
 Änderung die allgemeine Siegquote erhöht, ist offen.
 
-Für die Korp klären wir vorab eine technische Frage. OldBoy und Maestro
-wählten den Transfer von Vapor Ops. In den geprüften Stellungen konnte
-Maestros eigene Vorschau die beiden Verwendungen der Marker jedoch
-nicht vergleichen. Der [Korp-Befund](first-blood-phase-2-review.md#korp)
-kann den direkten Wissensversuch beenden, ohne den Runner aufzuhalten.
+OldBoy und Maestro übertrugen jeweils beide Marker von Vapor Ops.
+Der [Korp-Befund](first-blood-fb-07.md#korp) stellt den direkten
+Wissensversuch FB-11 zurück. Maestros Vergleich ließ eine Option zu.
+Seine Vorschau konnte weder Auszahlung noch Transfer berechnen.
 
 [Phase 1](first-blood-fb-06.md#integrationsprüfung) liefert für Standarddecks
 und eigene Listen dieselbe Analyse. Die 25 Entscheidungspaare belegen
@@ -30,9 +34,9 @@ pauschaler Bonus für eine Kartenrolle folgt daraus.
 
 ## Reihenfolge und Abhängigkeiten
 
-**Erster Abschnitt.** FB-07 beim Runner beginnen und die Korp separat
-vorprüfen. Nach der Runner-Diagnose über den eng begrenzten Versuch
-FB-08 entscheiden. Anschließend den Sofortsieg sofort in FB-14 abnehmen.
+**Erster Abschnitt.** Nach der getrennten Diagnose beider Seiten in
+FB-07 über den eng begrenzten Versuch FB-08 entscheiden. Nach diesem
+Versuch den Sofortsieg zuerst in FB-14 abnehmen.
 **Hier halten wir an und entscheiden über den weiteren Umfang.** Eine
 technische Grenze der Korp blockiert keinen dieser Runner-Schritte.
 
@@ -55,11 +59,10 @@ Grenze dessen Ergebnis nicht ebenfalls verdeckt.
 
 ## FB-07 · Ursache und Vergleichsfälle
 
-**Auftrag für den nächsten Chat.** Den aktuellen Stand der unveränderten
-KI prüfen, die erste Abweichung erklären und die Erwartungen für den
-Folgeversuch sichern. Die Reviewläufe sind Ausgangsbefunde. FB-07 muss
-insbesondere die tatsächlich durchlaufenen Schritte von getrennt
-nachgerechneten Möglichkeiten unterscheiden.
+**[Abgeschlossen auf `87ea5676ed`](first-blood-fb-07.md).** Der folgende
+Prüfauftrag beschreibt die Diagnose der unveränderten KI. Die Reviewläufe
+sind Ausgangsbefunde. Tatsächlich durchlaufene Schritte und getrennt
+nachgerechnete Möglichkeiten sind zu unterscheiden.
 
 ### Runner zuerst
 
