@@ -172,10 +172,45 @@ const server = createServer(async (req, res) => {
   if (req.method === "POST" && url === "/api/account/sealed") {
     created = true;
     session.recipe = data.recipe;
-    return json({ session });
+    session.build = {
+      settings: data.buildSettings,
+      phase: "initial",
+      state: "waiting",
+      poolVisible: false,
+      ownReady: false,
+      ownStarted: false,
+      selectedDrafts: [],
+    };
+    return json({
+      session: {
+        ...session,
+        poolId: "",
+        possession: [],
+        boosterCards: [],
+        vitalPack: null,
+        drafts: [],
+        registrations: [],
+      },
+    });
   }
   if (req.method === "GET" && url.endsWith(session.sessionId))
     return json({ session });
+  if (
+    req.method === "POST" &&
+    url.endsWith("/build") &&
+    data.action === "begin"
+  ) {
+    session.build = {
+      ...session.build,
+      state: "building",
+      poolVisible: true,
+      ownStarted: true,
+      startedAt: new Date().toISOString(),
+      deadlineAt: new Date(Date.now() + 1800000).toISOString(),
+    };
+    session.serverTime = new Date().toISOString();
+    return json({ session });
+  }
   if (req.method === "POST" && url.endsWith("/drafts")) {
     session.drafts.push(record(data.draft, `draft-${++nextId}`, 1));
     return json({ session });
@@ -209,6 +244,9 @@ try {
   await page.getByRole("button", { name: "Check recipe" }).click();
   await page.getByText("Agenda points secured", { exact: true }).waitFor();
   await page.getByTestId("sealed-create").click();
+  await page.getByTestId("sealed-build-begin").waitFor();
+  assert.equal(await page.getByText("OwnAgendaExample").count(), 0);
+  await page.getByTestId("sealed-build-begin").click();
   await page.getByRole("heading", { name: "My private Sealed pool" }).waitFor();
   assert.equal(
     await page.getByRole("button", { name: "New Runner deck" }).isDisabled(),

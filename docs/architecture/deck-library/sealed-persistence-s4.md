@@ -8,7 +8,7 @@ und Sealed-Begegnungen. Keine Änderung der Engine oder Bot-Entscheidungen.
 
 In der vorhandenen Sealed-Startmaske eine PvP-Vorbereitung vorschlagen
 und den privaten Einladungscode selbst an den zweiten Menschen weitergeben.
-Der Vorschlag enthält nur die Rezeptur und gewählte Anfangsseite, noch
+Der Vorschlag enthält Rezeptur, Anfangsseite und Bau- und Serienoptionen, noch
 keine Booster, keine Besitzmengen und keine Platzreservierung. Der zweite
 angemeldete Account öffnet die konkrete Rezeptur und bestätigt sie
 ausdrücklich. Die kurzlebige Einladung (5 Minuten) ist nicht die dauerhafte
@@ -19,9 +19,9 @@ Die zweite Annahme reserviert beide Kontoplätze und produziert beide
 individuellen Pools in **derselben SQLite-Transaktion**. Abbruch bedeutet
 weder einen einzelnen reservierten Platz noch eine halbe Zuteilung. Die
 Anfangsseite wird bei Los erst jetzt einmalig bestimmt. Anschließend sehen
-beide unter „Meine Spiele“ dieselbe Vorbereitung, jeweils nur ihren
-eigenen Bestand, Varianten und Registrierungen; vom Gegenüber allein
-generischer Fertigstatus. Beide können unabhängig speichern und
+beide unter „Meine Spiele“ dieselbe Vorbereitung. Beim synchronen Deckbau
+öffnet sich der Pool erst nach dem gemeinsamen Start. Jeder sieht den eigenen
+Bestand, eigene Varianten und Registrierungen und den Fertigstatus der Gegenseite. Beide können unabhängig speichern und
 registrieren, ohne Online-Präsenz des anderen. Eine alte Einladung
 nach beendeter oder übernommener Begegnung eröffnet keinen weiteren Pool.
 
@@ -109,12 +109,9 @@ Die Spiel-ID, beide privaten Frozen-Snapshots, verdeckte Reihenfolge,
 Zufallszustand, Uhr und StateHash bleiben gebunden. Keine stille
 Anwendung auf abgelaufene oder anderweitig aktive Partien.
 
-## Offene Etappe
+## Serien und gemeinsame Bauzeiten
 
-S5 erweitert diesen stabilen Begegnungs-/Pool-Vertrag um tatsächliche
-Sealed-Serien, Seitenwechsel, synchrone Deckbauzeiten, kontrollierte
-Folgestarts, Deckwechsel und vereinbarte Vertagung zwischen Spielen.
-S4 bereitet diese Identität und gemeinsame Aufbewahrung vor, behauptet
-keine Ausführung der S5-Funktionen. Technische Browser-/Benutzertests
-und tatsächliche Menschenpartien sind separat von synthetischen
-HTTP-/SQLite-/Socket- und UI-Komponentenprüfungen zu bezeichnen.
+[Serien und Bauzeiten](sealed-series-s5.md) beschreibt den gemeinsamen
+Beginn, die Freigabe der Pools, den Abbruch einer Vorbereitung und die
+Vertagung zwischen zwei Spielen. Der Speicherplatz bleibt während der
+gesamten Serie an dieselbe Begegnung gebunden.

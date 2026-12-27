@@ -33,6 +33,7 @@ it("only acknowledges a live, safe app scope and the matching waiting/initiated 
   expect(canAcknowledgeResume(null, "M", true, false)).toBe(false);
   expect(canAcknowledgeResume(ready, "M", false, false)).toBe(false);
   expect(canAcknowledgeResume(ready, "M", true, true)).toBe(false);
+  expect(canAcknowledgeResume({...ready, preparationScope:"sealed", preparationBusy:true,waitingMatchId:"M"}, "M", true, false)).toBe(false);
   expect(
     canAcknowledgeResume({ ...ready, waitingMatchId: "M" }, "M", true, false),
   ).toBe(true);

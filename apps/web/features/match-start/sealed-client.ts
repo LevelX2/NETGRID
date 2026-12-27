@@ -4,6 +4,7 @@ import type {
   SealedSessionView,
   SealedSessionSummary,
   SealedDraftInput,
+  SealedBuildSettings,
 } from "@netgrid/decks";
 import { accountRequest, type AccountFetch } from "../account/account-client";
 
@@ -34,6 +35,7 @@ export function createSealed(
     requestId: string;
     recipe: SealedRecipe;
     initialSide: "corp" | "runner" | "random";
+    buildSettings?: SealedBuildSettings;
   },
   csrf: string,
   fetcher: AccountFetch = fetch,
@@ -120,6 +122,7 @@ export function proposeSealed(
     requestId: string;
     recipe: SealedRecipe;
     initialSide: "corp" | "runner" | "random";
+    buildSettings?: SealedBuildSettings;
   },
   csrf: string,
   fetcher: AccountFetch = fetch,
@@ -158,6 +161,24 @@ export function acceptSealedProposal(
     write("POST", csrf, {
       recipe: proposal.recipe,
       initialSide: proposal.initialSide,
+      ...(proposal.buildSettings
+        ? { buildSettings: proposal.buildSettings }
+        : {}),
     }),
+  );
+}
+
+export type { SealedBuildAction } from "@netgrid/decks";
+import type { SealedBuildAction } from "@netgrid/decks";
+export function updateSealedBuild(
+  id: string,
+  input: SealedBuildAction & { readyId?: string },
+  csrf: string,
+  fetcher: AccountFetch = fetch,
+) {
+  return accountRequest<{ session: SealedSessionView; awaitingPeer?: true }>(
+    fetcher,
+    `${sessionPath(id)}/build`,
+    write("POST", csrf, input),
   );
 }

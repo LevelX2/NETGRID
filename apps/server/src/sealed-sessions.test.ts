@@ -97,9 +97,9 @@ function runnerDeck(session: SealedSessionView): DeckCardEntry[] {
   return [...m].map(([cardId, quantity]) => ({ cardId, quantity }));
 }
 
-function stablePreparation(view:SealedSessionView) {
-  const {serverTime,...stable}=view;
-  expect(Number.isFinite(Date.parse(serverTime??""))).toBe(true);
+function stablePreparation(view: SealedSessionView) {
+  const { serverTime, ...stable } = view;
+  expect(Number.isFinite(Date.parse(serverTime ?? ""))).toBe(true);
   return stable;
 }
 
@@ -111,7 +111,9 @@ describe("Sealed S2 server", () => {
       const first = service.create(f.a, "request-one", fixed, "random");
       expect(first.participant).toBe(0);
       expect(first.requiredSides).toEqual([first.initialSide]);
-      expect(stablePreparation(service.create(f.a, "request-one", fixed, "random"))).toEqual(stablePreparation(first));
+      expect(
+        stablePreparation(service.create(f.a, "request-one", fixed, "random")),
+      ).toEqual(stablePreparation(first));
       expect(() => service.create(f.a, "request-one", both, "random")).toThrow(
         "sealed_request_conflict",
       );
@@ -150,7 +152,9 @@ describe("Sealed S2 server", () => {
       db.close();
       service.close();
       service = new SealedSessionService(f);
-      expect(stablePreparation(service.get(f.a, first.sessionId))).toEqual(stablePreparation(first));
+      expect(stablePreparation(service.get(f.a, first.sessionId))).toEqual(
+        stablePreparation(first),
+      );
       const secondOwner = service.create(f.b, "request-one", fixed, "runner");
       expect(secondOwner.sessionId).not.toBe(first.sessionId);
       expect(() => service.get(f.a, secondOwner.sessionId)).toThrow(
@@ -462,14 +466,20 @@ describe("Sealed S2 server", () => {
       const [first, again] = await Promise.all(
         pair.map((r) => r.json() as Promise<{ session: SealedSessionView }>),
       );
-      expect(stablePreparation(first!.session)).toEqual(stablePreparation(again!.session));
+      expect(stablePreparation(first!.session)).toEqual(
+        stablePreparation(again!.session),
+      );
       const id = first!.session.sessionId,
         ownPath = path + "/" + id;
       expect((await request(ownPath, "GET", b)).status).toBe(404);
       const opened = await request(ownPath, "GET", a);
       expect(opened.status).toBe(200);
       expect(opened.headers.get("cache-control")).toContain("no-store");
-      expect(stablePreparation(((await opened.json()) as { session: SealedSessionView }).session)).toEqual(stablePreparation(first!.session));
+      expect(
+        stablePreparation(
+          ((await opened.json()) as { session: SealedSessionView }).session,
+        ),
+      ).toEqual(stablePreparation(first!.session));
       expect(
         (await request(path, "POST", a, { ...body, ownerAccountId: f.b }))
           .status,
@@ -536,4 +546,429 @@ describe("Sealed S2 server", () => {
       rmSync(f.temp, { recursive: true, force: true });
     }
   }, 20000);
+});
+
+describe("Sealed S5 persistent build clocks and round snapshots", () => {
+  const syncSettings = {
+    timing: "sync",
+    initialMinutes: 30,
+    deckChange: false,
+    betweenMinutes: 10,
+    allowFallback: false,
+    matchFormat: "rules_match",
+  } as const;
+  const swapSettings = {
+    ...syncSettings,
+    deckChange: true,
+    allowFallback: true,
+    matchFormat: "two_game_side_swap",
+    gamesPlanned: 4,
+  } as const;
+
+  it("withholds both pools until joint begin, persists one deadline, and freezes selected valid drafts at cutoff", async () => {
+    const f = await setup();
+    let now = Date.parse("2026-12-27T18:00:00Z");
+    let service = new SealedSessionService({ ...f, nowMs: () => now });
+    try {
+      const proposal = service.proposePvp(
+        f.a,
+        "s5-clock-one",
+        fixed,
+        "corp",
+        syncSettings,
+      );
+      expect(proposal.buildSettings).toEqual(syncSettings);
+      expect(() =>
+        service.acceptPvp(f.b, proposal.proposalId, fixed, "corp", {
+          ...syncSettings,
+          initialMinutes: 45,
+        }),
+      ).toThrow("sealed_request_conflict");
+      const b = service.acceptPvp(
+        f.b,
+        proposal.proposalId,
+        fixed,
+        "corp",
+        syncSettings,
+      );
+      const id = b.sessionId;
+      const hidden = service.get(f.a, id);
+      expect(hidden.build).toMatchObject({
+        state: "waiting",
+        poolVisible: false,
+      });
+      for (const v of [hidden, b]) {
+        expect(v.poolId).toBe("");
+        expect(v.possession).toEqual([]);
+        expect(v.boosterCards).toEqual([]);
+        expect(v.vitalPack).toBeNull();
+      }
+      expect(() =>
+        service.createDraft(f.a, id, {
+          name: "too soon",
+          side: "corp",
+          cards: [],
+        }),
+      ).toThrow("sealed_build_not_started");
+      expect(() => service.updateBuild(f.a, id, { action: "begin" })).toThrow(
+        "sealed_pvp_not_ready",
+      );
+      expect(service.get(f.a, id).build?.poolVisible).toBe(false);
+      now += 120_000;
+      service.close();
+      service = new SealedSessionService({ ...f, nowMs: () => now });
+      const visibleB = service.beginTogether(f.b, id, null);
+      const visibleA = service.get(f.a, id);
+      expect(visibleB.build?.deadlineAt).toBe(
+        new Date(now + 30 * 60_000).toISOString(),
+      );
+      expect(visibleA.build?.deadlineAt).toBe(visibleB.build?.deadlineAt);
+      expect(visibleA.possession.length).toBeGreaterThan(0);
+      expect(visibleB.poolId).not.toBe(visibleA.poolId);
+      const deadline = Date.parse(visibleA.build!.deadlineAt!);
+      for (const [owner, v, side] of [
+        [f.a, visibleA, "corp"],
+        [f.b, visibleB, "runner"],
+      ] as const) {
+        const d = service.createDraft(owner, id, {
+          name: "chosen",
+          side,
+          cards: side === "corp" ? corpDeck(v, 45, 18) : runnerDeck(v),
+        }).drafts[0]!;
+        service.updateBuild(owner, id, {
+          action: "select",
+          draftId: d.draftId,
+          expectedVersion: d.version,
+        });
+      }
+      now += 1000;
+      expect(
+        service.updateBuild(f.a, id, { action: "begin" }).build?.deadlineAt,
+      ).toBe(new Date(deadline).toISOString());
+      now = deadline;
+      service.close();
+      service = new SealedSessionService({ ...f, nowMs: () => now });
+      const finished = service.get(f.b, id);
+      expect(finished.build).toMatchObject({
+        state: "frozen",
+        ownReady: true,
+        opponentReady: true,
+      });
+      const first = service.preparePvpStart(f.a, id),
+        second = service.preparePvpStart(f.b, id);
+      expect(first.matchId).toBe(second.matchId);
+      expect(first.corp.validation.agendaPoints).toBe(18);
+      expect(first.runner.validation.totalCards).toBe(45);
+      expect(() =>
+        service.createDraft(f.a, id, { name: "late", side: "corp", cards: [] }),
+      ).toThrow("sealed_registration_locked");
+    } finally {
+      service.close();
+      f.auth.close();
+      rmSync(f.temp, { recursive: true, force: true });
+    }
+  });
+
+  it("invalid chosen drafts block expiry admission, and only matching consent extends once or cancels", async () => {
+    const f = await setup();
+    let now = Date.parse("2026-12-27T18:00:00Z");
+    const service = new SealedSessionService({ ...f, nowMs: () => now });
+    try {
+      const id = service.proposePvp(
+        f.a,
+        "s5-extend",
+        fixed,
+        "corp",
+        syncSettings,
+      ).proposalId;
+      service.acceptPvp(f.b, id, fixed, "corp", syncSettings);
+      service.beginTogether(f.a, id, null);
+      const invalid = service.createDraft(f.a, id, {
+        name: "incomplete",
+        side: "corp",
+        cards: [],
+      }).drafts[0]!;
+      service.updateBuild(f.a, id, {
+        action: "select",
+        draftId: invalid.draftId,
+        expectedVersion: invalid.version,
+      });
+      now += 30 * 60_000;
+      expect(service.get(f.a, id).build?.state).toBe("expired");
+      expect(() => service.preparePvpStart(f.a, id)).toThrow(
+        "sealed_pvp_not_ready",
+      );
+      expect(() =>
+        service.updateDraft(f.a, id, invalid.draftId, invalid.version, {
+          name: "late",
+          side: "corp",
+          cards: [],
+        }),
+      ).toThrow("sealed_build_expired");
+      expect(
+        service.updateBuild(f.a, id, { action: "extend", minutes: 15 }).build
+          ?.state,
+      ).toBe("expired");
+      expect(
+        service.updateBuild(f.b, id, { action: "extend", minutes: 45 }).build
+          ?.state,
+      ).toBe("expired");
+      const extended = service.updateBuild(f.b, id, {
+        action: "extend",
+        minutes: 15,
+      });
+      expect(extended.build?.state).toBe("building");
+      expect(extended.build?.deadlineAt).toBe(
+        new Date(now + 15 * 60_000).toISOString(),
+      );
+      expect(() =>
+        service.updateBuild(f.a, id, { action: "extend", minutes: 15 }),
+      ).toThrow("sealed_registration_locked");
+      expect(
+        service.updateBuild(f.a, id, { action: "cancel" }).build?.state,
+      ).toBe("building");
+      const cancelled = service.updateBuild(f.b, id, { action: "cancel" });
+      expect(cancelled.build).toMatchObject({
+        state: "cancelled",
+        poolVisible: false,
+      });
+      expect(cancelled.possession).toEqual([]);
+      for (const account of [f.a, f.b]) {
+        expect(service.encounters.count(account, now).used).toBe(0);
+        expect(service.list(account)).toEqual([]);
+        expect(() => service.get(account, id)).toThrow("encounter_expired");
+      }
+    } finally {
+      service.close();
+      f.auth.close();
+      rmSync(f.temp, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps a fixed asynchronous series unchanged and supports a solo side-swap without a second bot build after start", async () => {
+    const f = await setup();
+    let now = Date.parse("2026-12-27T18:00:00Z");
+    let service = new SealedSessionService({ ...f, nowMs: () => now });
+    try {
+      const fixedSettings = {
+        ...syncSettings,
+        timing: "async" as const,
+        matchFormat: "fixed_pairing_repeat" as const,
+        gamesPlanned: 2 as const,
+      };
+      const id = service.proposePvp(
+        f.a,
+        "s5-fixed-series",
+        fixed,
+        "corp",
+        fixedSettings,
+      ).proposalId;
+      service.acceptPvp(f.b, id, fixed, "corp", fixedSettings);
+      for (const owner of [f.a, f.b]) {
+        let v = service.get(owner, id),
+          side = v.initialSide;
+        expect(v.build).toMatchObject({ state: "building", poolVisible: true });
+        expect(v.build?.deadlineAt).toBeUndefined();
+        v = service.createDraft(owner, id, {
+          name: "fixed",
+          side,
+          cards: side === "corp" ? corpDeck(v, 45, 18) : runnerDeck(v),
+        });
+        const d = v.drafts[0]!;
+        service.register(owner, id, d.draftId, d.version);
+      }
+      const initial = service.preparePvpStart(f.a, id);
+      service.encounters.markActive(id, now, initial.matchId);
+      service.openNextRound(id, initial.matchId, "corp");
+      expect(service.get(f.a, id).build).toMatchObject({
+        state: "frozen",
+        nextSide: "corp",
+      });
+      expect(() =>
+        service.createDraft(f.a, id, {
+          name: "prohibited",
+          side: "corp",
+          cards: [],
+        }),
+      ).toThrow("sealed_registration_locked");
+      const next = service.prepareNextRound(id, initial.matchId, "corp");
+      expect(next.runner).toEqual(initial.runner);
+      expect(next.corp).toEqual(initial.corp);
+      expect(service.recoverNextRound(id, initial.matchId, "corp")).toEqual(
+        next,
+      );
+      expect(() =>
+        service.recoverNextRound(id, initial.matchId, "runner"),
+      ).toThrow("sealed_registration_invalid");
+      service.encounters.release(id, now);
+
+      const soloSettings = {
+        ...swapSettings,
+        deckChange: false,
+        allowFallback: false,
+        gamesPlanned: 2 as const,
+      };
+      let v = service.create(f.a, "s5-solo-swap", both, "runner", soloSettings);
+      v = service.beginTogether(f.a, v.sessionId, null);
+      expect(v.build?.deadlineAt).toBe(
+        new Date(now + 30 * 60_000).toISOString(),
+      );
+      for (const side of ["corp", "runner"] as const) {
+        v = service.createDraft(f.a, v.sessionId, {
+          name: side,
+          side,
+          cards: side === "corp" ? corpDeck(v, 45, 18) : runnerDeck(v),
+        });
+        const d = v.drafts.find((x) => x.deck.name === side)!;
+        v = service.register(f.a, v.sessionId, d.draftId, d.version);
+      }
+      const solo = service.prepareSoloStart(f.a, v.sessionId, "maestro");
+      const db = new DatabaseSync(f.dbPath);
+      const frozenBot = db
+        .prepare(
+          "SELECT snapshot_json FROM sealed_bot_side_snapshots WHERE session_id=? AND side='runner'",
+        )
+        .get(v.sessionId) as { snapshot_json: string };
+      expect(frozenBot).toBeDefined();
+      db.close();
+      service.encounters.markActive(v.sessionId, now, solo.matchId);
+      service.close();
+      service = new SealedSessionService({ ...f, nowMs: () => now });
+      service.openNextRound(v.sessionId, solo.matchId, "corp");
+      const swapped = service.prepareNextRound(
+        v.sessionId,
+        solo.matchId,
+        "corp",
+      );
+      expect(swapped.runner).toEqual(JSON.parse(frozenBot.snapshot_json));
+      expect(swapped.corp).toEqual(
+        service.registrationsForStart(f.a, v.sessionId).corp,
+      );
+    } finally {
+      service.close();
+      f.auth.close();
+      rmSync(f.temp, { recursive: true, force: true });
+    }
+  });
+
+  it("retains both immutable side registrations, allows only next-side switch and accepted deadline fallback across restart", async () => {
+    const f = await setup();
+    let now = Date.parse("2026-12-27T18:00:00Z");
+    let service = new SealedSessionService({ ...f, nowMs: () => now });
+    try {
+      const id = service.proposePvp(
+        f.a,
+        "s5-four-rounds",
+        both,
+        "corp",
+        swapSettings,
+      ).proposalId;
+      service.acceptPvp(f.b, id, both, "corp", swapSettings);
+      service.beginTogether(f.a, id, null);
+      for (const owner of [f.a, f.b]) {
+        let v = service.get(owner, id);
+        for (const side of ["corp", "runner"] as const) {
+          v = service.createDraft(owner, id, {
+            name: side + " original",
+            side,
+            cards: side === "corp" ? corpDeck(v, 45, 18) : runnerDeck(v),
+          });
+          const d = v.drafts.find((x) => x.deck.name === side + " original")!;
+          v = service.register(owner, id, d.draftId, d.version);
+        }
+      }
+      const initial = service.preparePvpStart(f.a, id);
+      const oldGuestCorp = initial.participants[1].registeredDecks.corp!;
+      service.encounters.markActive(id, now, initial.matchId);
+      service.openNextRound(id, initial.matchId, "runner");
+      expect(service.get(f.a, id).build).toMatchObject({
+        state: "waiting",
+        nextSide: "runner",
+      });
+      expect(() =>
+        service.prepareNextRound(id, initial.matchId, "runner"),
+      ).toThrow("sealed_pvp_not_ready");
+      service.beginTogether(f.a, id, initial.matchId);
+      let v = service.get(f.a, id);
+      expect(() =>
+        service.createDraft(f.a, id, {
+          name: "wrong",
+          side: "corp",
+          cards: [],
+        }),
+      ).toThrow("sealed_side_not_required");
+      v = service.createDraft(f.a, id, {
+        name: "new runner",
+        side: "runner",
+        cards: runnerDeck(v),
+      });
+      const draft = v.drafts.find((d) => d.deck.name === "new runner")!;
+      service.updateBuild(f.a, id, {
+        action: "select",
+        draftId: draft.draftId,
+        expectedVersion: draft.version,
+      });
+      now += 10 * 60_000;
+      service.close();
+      service = new SealedSessionService({ ...f, nowMs: () => now });
+      const next = service.prepareNextRound(id, initial.matchId, "runner");
+      expect(next.corp).toEqual(oldGuestCorp);
+      expect(next.runner.sourceDeckId).toBe(draft.draftId);
+      expect(next.runner).not.toEqual(
+        initial.participants[0].registeredDecks.runner,
+      );
+      expect(service.prepareNextRound(id, initial.matchId, "runner")).toEqual(
+        next,
+      );
+      service.confirmNextRoundCreated(id, initial.matchId, next.matchId);
+      service.encounters.bindNextMatch(id, initial.matchId, next.matchId, now);
+      expect(service.prepareNextRound(id, initial.matchId, "runner")).toEqual(
+        next,
+      );
+      service.openNextRound(id, next.matchId, "corp");
+      service.updateBuild(f.a, id, { action: "postpone" });
+      expect(service.get(f.a, id).build?.postponeAgreed).toBe(false);
+      service.updateBuild(f.b, id, { action: "postpone" });
+      expect(service.get(f.a, id).build?.postponeAgreed).toBe(true);
+      service.confirmRoundPostponed(id, next.matchId);
+      now += 6 * 60_000;
+      service.close();
+      service = new SealedSessionService({ ...f, nowMs: () => now });
+      expect(service.get(f.a, id).build).toMatchObject({
+        state: "building",
+        postponed: true,
+        nextSide: "corp",
+      });
+      expect(service.get(f.a, id).build?.deadlineAt).toBeUndefined();
+      for (const owner of [f.a, f.b]) {
+        const v = service.get(owner, id),
+          d = v.drafts.find((x) => x.deck.side === v.build?.nextSide)!;
+        service.register(owner, id, d.draftId, d.version);
+      }
+      const third = service.prepareNextRound(id, next.matchId, "corp");
+      expect(third.corp).toEqual(initial.participants[0].registeredDecks.corp);
+      expect(third.runner).toEqual(
+        initial.participants[1].registeredDecks.runner,
+      );
+      expect(initial.runner).toEqual(
+        initial.participants[1].registeredDecks.runner,
+      );
+      service.confirmNextRoundCreated(id, next.matchId, third.matchId);
+      service.encounters.bindNextMatch(id, next.matchId, third.matchId, now);
+      service.openNextRound(id, third.matchId, "runner");
+      expect(() => service.beginTogether(f.a, id, next.matchId)).toThrow(
+        "sealed_request_conflict",
+      );
+      service.beginTogether(f.a, id, third.matchId);
+      now += 10 * 60_000;
+      const fourth = service.prepareNextRound(id, third.matchId, "runner");
+      expect(fourth.runner).toEqual(next.runner);
+      expect(fourth.corp).toEqual(next.corp);
+      expect(service.encounters.count(f.a, now).used).toBe(1);
+    } finally {
+      service.close();
+      f.auth.close();
+      rmSync(f.temp, { recursive: true, force: true });
+    }
+  });
 });

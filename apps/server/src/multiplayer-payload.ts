@@ -59,6 +59,10 @@ export function playerSlotForSession(
   record: StoredMatch,
   session: SessionRecord,
 ): SeriesPlayerSlot {
+  if (record.privateSealedSolo && record.match.series)
+    return session.side === "runner"
+      ? record.match.series.runnerPlayer
+      : record.match.series.corpPlayer;
   return record.sessions[0]?.sessionId === session.sessionId
     ? "player_a"
     : "player_b";
@@ -207,6 +211,10 @@ export function buildSidePayload(
           seriesGame: {
             gameNumber: record.match.series.gameNumber,
             gamesPlanned: record.match.series.gamesPlanned,
+            ...(record.privateSealedSolo && !record.match.isPublic &&
+              !deps.isAiSide(side) && record.sessions.some((seat) => seat.side === side)
+              ? { sealedSessionId: record.privateSealedSolo.sessionId }
+              : {}),
           },
         }
       : {}),

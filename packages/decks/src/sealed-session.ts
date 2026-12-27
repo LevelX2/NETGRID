@@ -34,6 +34,43 @@ export type SealedRegistrationView = Readonly<{
   draftId: string;
   draftVersion: number;
 }>;
+export type SealedBuildSettings = Readonly<{
+  timing: "sync" | "async";
+  initialMinutes: 15 | 30 | 45 | 60 | 90;
+  deckChange: boolean;
+  betweenMinutes: 5 | 10 | 15;
+  allowFallback: boolean;
+  matchFormat: "rules_match" | "two_game_side_swap" | "fixed_pairing_repeat";
+  gamesPlanned?: 2 | 3 | 4 | 5 | 6;
+}>;
+export type SealedBuildAction = Readonly<{
+  action: "begin" | "select" | "extend" | "cancel" | "postpone" | "unregister";
+  draftId?: string;
+  expectedVersion?: number;
+  minutes?: number;
+  side?: DeckSide;
+}>;
+export type SealedBuildView = Readonly<{
+  settings: SealedBuildSettings;
+  phase: "initial" | "between";
+  state: "waiting" | "building" | "expired" | "frozen" | "cancelled";
+  poolVisible: boolean;
+  startedAt?: string;
+  deadlineAt?: string;
+  ownReady: boolean;
+  opponentReady?: boolean;
+  ownStarted: boolean;
+  opponentStarted?: boolean;
+  selectedDrafts: readonly SealedRegistrationView[];
+  previousMatchId?: string;
+  nextSide?: DeckSide;
+  postponed?: boolean;
+  postponeAgreed?: boolean;
+  cancelAgreed?: boolean;
+  consumed?: boolean;
+  ownExtensionMinutes?: number;
+  opponentExtensionMinutes?: number;
+}>;
 export type SealedSessionSummary = Readonly<{
   sessionId: string;
   createdAt: string;
@@ -44,6 +81,7 @@ export type SealedSessionSummary = Readonly<{
   expiresAt?: string;
   serverTime?: string;
   matchId?: string;
+  build?: SealedBuildView;
 }>;
 /** A code only confirms recipe; no pool exists before the second acceptance. */
 export type SealedPvpProposalView = Readonly<{
@@ -51,6 +89,7 @@ export type SealedPvpProposalView = Readonly<{
   invitationCode?: string;
   createdAt: string;
   recipe: SealedRecipe;
+  buildSettings?: SealedBuildSettings;
   initialSide: DeckSide | "random";
   role: "owner" | "invitee";
   status: "proposed" | "accepted";
