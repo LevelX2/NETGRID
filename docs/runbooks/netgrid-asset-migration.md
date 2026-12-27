@@ -51,6 +51,7 @@ Installationsprogramme beziehen daraus keine Dateien. Es gibt keine
 
 Für freigegebene Paketstände übernimmt
 [`assets:stage-publication`](card-asset-publication.md#inkrementelle-paketsicherung)
+die automatische Prüfung des freien Cloudspeichers für neue Dateien,
 die inkrementelle Sicherung, die Prüfung des Windows-Cloudstatus und die
 Wiederherstellung im leeren Speicher. Der Aufruf setzt die Freigabe für
 die private Sicherung voraus. Für eine unabhängige Probe mit erzwungenem
@@ -67,7 +68,10 @@ manuelle Ablauf beschreibt auch Sonderbestände außerhalb der Bildpakete.
    `NETGRID\Sicherungen\Bildbestand\JJJJ-MM-TT_<Commit-Kurzkennung>`
    anlegen. Die allgemeine Variable `$env:OneDrive` kann auf ein geschäftliches
    Konto zeigen. Bei fehlender oder mehrdeutiger Zuordnung anhalten.
-   Freien Cloudspeicher prüfen. Vorhandene Stände erhalten. Bei belegtem
+   Für Sonderbestände den freien Cloudspeicher ohne Oberfläche mit
+   `powershell.exe -NoProfile -NonInteractive -File scripts/get-card-asset-quota.ps1`
+   als Differenz aus `totalBytes` und `usedBytes` prüfen. Bei unklarer
+   Zuordnung oder fehlenden Werten anhalten. Vorhandene Stände erhalten. Bei belegtem
    Ziel erst den bestehenden Stand prüfen und keine Datei überschreiben.
 3. **Auswahl prüfen und kopieren.** `sicherungsumfang.json` enthält den
    vollständigen Ausgangscommit sowie je Datei den relativen Pfad, die
