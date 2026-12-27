@@ -313,8 +313,28 @@ Wahl. Gegenprobe in `siren-chronicle.test.tsx`. Die Frage nach dem
 Ausgabenlimit von 124 hat eine eigene Quelle, auch direkt nach Atlas.
 Ansage, Ausgabe und Abrechnung der Verschleierten Festung in 04a.12.4g.4 prüfen.
 
-Weitere Prüfpfade sind gemischte ICE-Angebote mit Switchyard und Cross
-Coupling, Fortwechsel, Run-Sequenzen, Zugriffe und eigenständige Karteneffekte.
+**Verschieben und Tauschen bei Runbeginn (04a.12.4g.2a).**
+`run-start-other-fort-ice-move.ts` bindet `runStartIceMovement` an Run und
+angegriffenes Fort. Aus den tatsächlich angebotenen Optionen wird je
+öffentlichem Upgrade der Preis mit seiner Position im Fort übernommen.
+Beim Passen bleibt eine unbezahlbare oder ziellose Fähigkeit außen vor.
+Die Zahlung belegt das Herkunftsfort und die benutzte Quelle. Die beiden
+ICE-Positionen zählen ab null. Eine mögliche Folgeauswahl führt nur noch
+die jetzt nutzbaren Quellen. Private Zieloptionen bleiben in der Korp-Auswahl.
+Gegenproben in `switchyard.test.ts` und `cross-coupling.test.ts` mit
+gleichartigen Karten, mehreren Angeboten und schrumpfendem Guthaben.
+Beim sofortigen Eintritt in Roadblock oder Sheet Pile gehört die Quelle
+im Ereignis zum ICE. Für das bezahlte Upgrade gelten Quelle, Preis,
+Herkunft und Platz aus `runStartIceMovement.payment`. Der Replay-Nachweis
+vergleicht auch die Ereignisse. Beim Einbau der Leser die Wurffolge oder
+Folgefrage neben der Zahlung prüfen, anschließend auch bei Atlas vor
+diesen Begegnungen.
+
+In 04a.12.4g.2b (Stellwerk) und 04a.12.4g.3 (Cross Coupling) die Leser
+für Angebot, Verzicht und Zahlung auf diese Orte und Positionen umstellen.
+Die danach ungenutzten Listen und Serverbeschriftungen entfernen. Gemeinsame
+Fenster mit Atlas und Siren sowie Fortwechsel einbeziehen.
+Weitere Prüfpfade sind Run-Sequenzen, Zugriffe und eigenständige Karteneffekte.
 
 **Fort und Position bei Begegnungskosten (04a.12.4b → 12.2).** In
 `chronicle-encounter-tax.test.tsx` löst das Aktivieren von 535 im ersten

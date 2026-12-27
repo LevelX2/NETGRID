@@ -21,6 +21,10 @@ import {
   shouldSuppressChronicleEventItem,
   type ChronicleTranslate,
 } from "./chronicle";
+import {
+  chronicleRunGroupFromEvent,
+  chronicleRunGroupLabel,
+} from "../features/chronicle/model/grouping";
 import * as yard from "../../../tests/maintenance-window/assembly-yard-seven/fixture";
 import * as blueprint from "../../../tests/maintenance-window/made-to-measure-blueprint/fixture";
 import * as sheet from "../../../tests/maintenance-window/sheet-pile/fixture";
@@ -465,6 +469,11 @@ it.each(scenarios)(
             /missing|undefined|Aktion ausgeführt|Auswahl aufgelöst/,
           );
           const text = accessibleCreditText(html);
+          const run = scenario.parentAction === "start_run" ? chronicleRunGroupFromEvent(events[0]!) : null;
+          if (scenario.parentAction === "start_run") {
+            expect(run).not.toBeNull();
+            expect(text).toContain(chronicleRunGroupLabel(run!, translate));
+          }
           for (const event of events) {
             if (plan.suppressedEventIds.has(event.eventId)) continue;
             const projected = plan.eventOverridesById[event.eventId] ?? event;
@@ -472,8 +481,7 @@ it.each(scenarios)(
               ...contexts[event.eventId],
               translate,
               omitTurnActorPrefix: true,
-              ...(scenario.removedPrompt === "runStartStrengthDecision"
-                ? { runGroupServerId: events[0]!.publicPayload.serverId } : {}),
+              ...(run ? { runGroupServerId: run.serverId } : {}),
             };
             if (
               event === events[0] &&

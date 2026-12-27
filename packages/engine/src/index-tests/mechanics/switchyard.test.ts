@@ -7,6 +7,7 @@ import {
   replayEvents,
   validateGameState,
 } from "../../index";
+import { movementIntoEncounter } from "../../../../../tests/fixtures/chronicle-run-start-movement";
 import { moveRunnerCardToGrip } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   apply,
@@ -133,11 +134,84 @@ it("retains the same legal choice and state hash after JSON metadata properties 
   );
 });
 
+it.each([
+  ["move", 93, false, 4], ["move", 93, true, 6], ["move", 703, false, undefined],
+  ["swap", 93, false, 2], ["swap", 93, true, 6], ["swap", 703, false, undefined],
+] as const)("keeps the paid %s source separate from ICE %i (passed %s)", (kind, ice, pass, die) => {
+  const { initial, state, after, target } = movementIntoEncounter(kind, ice, pass);
+  const result = replayEvents(initial, after.eventLog.slice(initial.eventLog.length));
+  expect(result.ok).toBe(true);
+  expect(result.actualFinalStateHash).toBe(hashState(after));
+  expect(after.cardInstances[target]!.rezzed).toBe(!pass);
+  for (const side of ["corp", "runner"] as const) {
+    const events = getPlayerView(after, side).publicEvents.slice(-2);
+    expect(getPlayerView(result.state, side).publicEvents.slice(-2)).toEqual(events);
+    const payload = events[1]!.publicPayload;
+    expect(payload.sourceDefinitionId).toBe(ice);
+    if (ice === 93) expect(payload.amounts).toMatchObject({ dieRoll: die });
+    else expect(payload.encounterAugmentationSourceDefinitionId).toBe(ice);
+    expect(payload.runStartIceMovement).toEqual({
+      serverId: state.run!.attackedServerId,
+      runId: state.run!.runId,
+      payment: {
+        sourceRootPosition: 0, originServerId: "hq",
+        sourceDefinitionId: kind === "move" ? 652 : 709, creditCost: kind === "move" ? 2 : 1,
+      },
+    });
+  }
+});
+
+it("publishes only the chosen donor, its two positions and the cost of the available source", () => {
+  const setup = main({ localIce: [491, 655] });
+  const second = install(setup.state, 622, setup.originId);
+  Object.assign(second.state.cardInstances[second.id]!, { rezzed: true, faceup: true });
+  const f = start({ ...setup, state: second.state });
+  const after = choose(f.state, movement(f.state, f.sourceId, second.id).id);
+  const binding = { serverId: f.targetId, runId: f.state.run!.runId };
+  const entry = { kind: "move", sourceDefinitionId: 652, sourceRootPosition: 0, creditCost: 2 };
+  for (const side of ["corp", "runner"] as const) {
+    const [opening, result] = getPlayerView(after, side).publicEvents.slice(-2);
+    expect(opening!.publicPayload.runStartIceMovement).toEqual({ ...binding, sources: [entry] });
+    expect(result!.publicPayload).toMatchObject({
+      sourceDefinitionId: 652, targetDefinitionId: 622, sourceIceIndex: 1, targetIceIndex: 2,
+      creditCost: 2, movedIceCount: 1,
+    });
+    expect(result!.publicPayload.runStartIceMovement).toEqual({
+      ...binding, payment: { originServerId: f.originId, sourceRootPosition: 0, sourceDefinitionId: 652, creditCost: 2 },
+    });
+    for (const id of [second.id, f.iceId, f.sourceId, ...f.localIceIds])
+      expect(JSON.stringify([opening!.publicPayload, result!.publicPayload])).not.toContain(id);
+  }
+  expect(after.corp.credits).toBe(f.state.corp.credits - 2);
+  expect(server(after, f.targetId).ice).toEqual([...f.localIceIds, second.id]);
+  replay(f.initial, after);
+});
+
+it.each(["no credits", "no donor"])("does not claim a declined move with %s in another open window", condition => {
+  const setup = main({ herman: true, localIce: [491, 655], donors: condition === "no donor" ? [] : [622] });
+  const f = start(setup, state => { if (condition === "no credits") state.corp.credits = 1; });
+  expect(f.state.pendingChoice?.options.some(o => o.id.startsWith("herman_"))).toBe(true);
+  expect(f.state.pendingChoice?.options.some(o => o.id.startsWith("ice_move_"))).toBe(false);
+  const after = choose(f.state, "pass");
+  for (const event of after.eventLog.slice(-2)) {
+    expect(event.publicPayload).not.toHaveProperty("runStartIceMoveDecision");
+    expect(event.publicPayload).not.toHaveProperty("runStartIceMovement");
+  }
+  replay(f.initial, after);
+});
+
 it("declines the optional trigger without payment or a post-pass movement opportunity", () => {
   const f = start(main());
   const credits = f.state.corp.credits;
   const state = choose(f.state, "pass");
   expect(state.corp.credits).toBe(credits);
+  expect(state.eventLog.at(-1)!.publicPayload).toMatchObject({
+    runStartIceMoveDecision: "declined",
+    runStartIceMovement: {
+      serverId: f.targetId, runId: f.state.run!.runId,
+      sources: [{ kind: "move", sourceDefinitionId: 652, sourceRootPosition: 0, creditCost: 2 }],
+    },
+  });
   expect(server(state, f.originId).ice).toEqual([f.iceId]);
   expect(state.run!.runStartIceMoveWindow).toBeUndefined();
   expect(

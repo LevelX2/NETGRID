@@ -423,7 +423,7 @@ export function createPendingChoiceRuntimeHosts(
         return;
       }
       if (selected === "pass") {
-        recordRunStartOtherFortIceMoveWindow(state, legalAction, "declined");
+        recordRunStartOtherFortIceMoveWindow(state, legalAction, "declined", choice.options);
         recordRunStartIceStrengthWindow(state, legalAction, "declined");
         delete run.runStartIceStrengthWindow;
         delete state.pendingChoice;

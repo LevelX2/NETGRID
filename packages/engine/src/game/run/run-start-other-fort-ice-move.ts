@@ -9,6 +9,7 @@ import {
   type ChoiceOption,
   type GameState,
   type LegalAction,
+  type PublicEventPayload,
 } from "@netgrid/shared";
 import { capabilityKey, canonicalCapabilityId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -19,44 +20,56 @@ import { definitionFor, mustServer } from "../state/card-server-lookup";
 const KIND = "move_rezzed_ice_from_other_fort_to_outermost_at_run_start";
 const SWAP_KIND = "swap_rezzed_ice_between_forts_at_run_start";
 
-/** Record public, already active sources without revealing the private target choice. */
+type MovementAction = LegalAction & Pick<PublicEventPayload, "runStartIceMovement">;
+
+/** Only choices actually present in this window can be declined. The run
+ * also remembers upgrades with no affordable or legal target at this time. */
 export function recordRunStartOtherFortIceMoveWindow(
   state: GameState,
-  action: LegalAction | undefined,
+  action: MovementAction | undefined,
   decision: "offered" | "declined",
+  options: readonly ChoiceOption[],
 ): void {
-  const window = state.run?.runStartIceMoveWindow;
-  if (!action || !window?.sources.length) return;
-  const options = runStartOtherFortIceMoveOptions(state);
-  const sources = window.sources.filter(
-    (source) =>
-      decision === "declined" ||
-      options.some(
-        (option) =>
-          option.metadata?.sourceCardInstanceId === source.sourceCardInstanceId,
-      ),
-  );
-  if (!sources.length) return;
+  const run = state.run;
+  const window = run?.runStartIceMoveWindow;
+  if (!action || !run || !window?.sources.length) return;
   const server = mustServer(state, window.serverId);
+  const sources = window.sources.flatMap(binding => {
+    const rule = cardImplementationForDefinitionId(binding.sourceDefinitionId)
+      ?.fortRunWindows?.find(entry =>
+        (entry.kind === KIND || entry.kind === SWAP_KIND) &&
+        entry.capabilityKey === binding.capabilityKey,
+      );
+    if (rule?.kind !== KIND && rule?.kind !== SWAP_KIND) return [];
+    const quote = options.find(o =>
+      o.metadata?.sourceCardInstanceId === binding.sourceCardInstanceId &&
+      o.metadata.optionKind === rule.kind,
+    )?.metadata;
+    if (!quote) return [];
+    const sourceRootPosition = server.root.indexOf(binding.sourceCardInstanceId);
+    if (sourceRootPosition < 0 || quote.creditCost === undefined)
+      throw Error("run_start_ice_move_offer_unbound");
+    return [{
+      kind: quote.optionKind === KIND ? "move" as const : "swap" as const,
+      sourceDefinitionId: binding.sourceDefinitionId,
+      sourceRootPosition,
+      creditCost: quote.creditCost,
+    }];
+  }).sort((a, b) => a.sourceRootPosition - b.sourceRootPosition);
+  if (!sources.length) return;
+  action.runStartIceMovement = {
+    ...action.runStartIceMovement, serverId: server.id, runId: run.runId, sources,
+  };
   for (const [kind, prefix] of [
-    [KIND, "runStartIceMove"],
-    [SWAP_KIND, "runStartIceSwap"],
+    ["move", "runStartIceMove"],
+    ["swap", "runStartIceSwap"],
   ] as const) {
-    const matching = sources.filter((source) =>
-      cardImplementationForDefinitionId(
-        source.sourceDefinitionId,
-      )?.fortRunWindows?.some(
-        (rule) =>
-          rule.kind === kind && rule.capabilityKey === source.capabilityKey,
-      ),
-    );
-    if (!matching.length) continue;
+    const ids = sources.filter(s => s.kind === kind).map(s => s.sourceDefinitionId);
+    if (!ids.length) continue;
     action.payload = {
-      ...(action.payload ?? {}),
+      ...action.payload,
       [`${prefix}Decision`]: decision,
-      [`${prefix}SourceDefinitionIds`]: [
-        ...new Set(matching.map((source) => source.sourceDefinitionId)),
-      ].join(","),
+      [`${prefix}SourceDefinitionIds`]: [...new Set(ids)].join(","),
       [`${prefix}TargetServerId`]: server.id,
       [`${prefix}TargetServerLabel`]: server.label,
     };
@@ -229,7 +242,7 @@ export function runStartOtherFortIceMoveOptions(
 /** Revalidate the exact current event/option/cost before the first mutation. */
 export function resolveRunStartOtherFortIceMove(
   state: GameState,
-  action: LegalAction,
+  action: MovementAction,
   selectedOptionId: string,
 ): void {
   const run = state.run;
@@ -296,6 +309,7 @@ export function resolveRunStartOtherFortIceMove(
   const sourceIceIndex = current.metadata.sourceIcePosition!;
   if (current.metadata.optionKind === SWAP_KIND && (!exchangedId || !exchanged))
     throw Error("run_start_ice_swap_pair_binding_missing");
+  const sourceRootPosition = target.root.indexOf(sourceId);
   spendCorpRunTemporaryCreditsForCurrentRunCost(state, creditCost);
   relocateRezzedCorpIce(state, {
     sourceCardInstanceId: sourceId,
@@ -311,7 +325,7 @@ export function resolveRunStartOtherFortIceMove(
       ? {
           exchangedIceInstanceId: exchangedId,
           exchangedIceDefinitionId: exchanged.definitionId,
-          sourceRootPosition: target.root.indexOf(sourceId),
+          sourceRootPosition,
         }
       : {}),
   });
@@ -322,6 +336,15 @@ export function resolveRunStartOtherFortIceMove(
     iceIndex: target.ice.length - 1,
   };
   delete state.pendingChoice;
+  action.runStartIceMovement = {
+    runId: run.runId,
+    serverId: target.id,
+    // The following encounter may own the event's sourceDefinitionId.
+    payment: {
+      originServerId: origin.id, sourceRootPosition,
+      sourceDefinitionId: binding.sourceDefinitionId, creditCost,
+    },
+  };
   action.payload = {
     ...(action.payload ?? {}),
     fortRunWindowAbility: current.metadata.optionKind!,
@@ -329,7 +352,6 @@ export function resolveRunStartOtherFortIceMove(
       ? {
           exchangedDefinitionId: exchanged.definitionId,
           exchangedCardId: exchangedId!,
-          sourceIceIndex,
         }
       : {}),
     cardId: sourceId,
@@ -346,6 +368,7 @@ export function resolveRunStartOtherFortIceMove(
     sourceServerLabel: origin.label,
     targetServerId: target.id,
     targetServerLabel: target.label,
+    sourceIceIndex,
     targetIceIndex,
     runId: run.runId,
     movedIceCount: exchanged ? 2 : 1,

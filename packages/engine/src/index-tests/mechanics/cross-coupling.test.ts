@@ -19,6 +19,7 @@ import {
   start,
   swap,
   choose,
+  install,
   fort,
   offer,
   apply,
@@ -142,10 +143,50 @@ it("atomically swaps exact inner positions for the last credit, preserving insta
   expect(fort(state, f.originId).ice[0]).toBe(outgoing);
 });
 
+it("quotes only the copies still available after a swap removes the movement budget", () => {
+  const setup = main({ copies: 2 });
+  const yard = install(setup.state, 652, setup.targetId);
+  yard.state.corp.credits = 2;
+  const f = start({ ...setup, state: yard.state });
+  const paid = choose(f.state, swap(f.state, f.sourceIds[1]).id);
+  expect(paid.corp.credits).toBe(1);
+  const closed = choose(paid, "pass");
+  const first = { kind: "swap", sourceDefinitionId: 709, sourceRootPosition: 0, creditCost: 1 };
+  const second = { ...first, sourceRootPosition: 1 };
+  const move = { kind: "move", sourceDefinitionId: 652, sourceRootPosition: 2, creditCost: 2 };
+  for (const side of ["corp", "runner"] as const) {
+    const [opening, payment, pass] = getPlayerView(closed, side).publicEvents.slice(-3);
+    expect(opening!.publicPayload.runStartIceMovement?.sources).toEqual([first, second, move]);
+    expect(payment!.publicPayload.runStartIceMovement).toEqual({
+      serverId: f.targetId, runId: f.state.run!.runId,
+      payment: { originServerId: f.originId, sourceRootPosition: 1, sourceDefinitionId: 709, creditCost: 1 },
+      sources: [first],
+    });
+    expect(pass!.publicPayload.runStartIceMovement?.sources).toEqual([first]);
+    expect(pass!.publicPayload.runStartIceSwapDecision).toBe("declined");
+    expect(pass!.publicPayload).not.toHaveProperty("runStartIceMoveDecision");
+  }
+  replay(f.initial, closed);
+});
+
 it("resolves each active copy once, rebinds the changed pair, and permits another run in the same turn", () => {
   const f = start(main({ copies: 2 }));
   const credits = f.state.corp.credits;
   let state = choose(f.state, swap(f.state, f.sourceIds[0]).id);
+  const binding = { serverId: f.targetId, runId: f.state.run!.runId };
+  const source = (sourceRootPosition: number) => ({
+    kind: "swap", sourceDefinitionId: 709, sourceRootPosition, creditCost: 1,
+  });
+  for (const side of ["corp", "runner"] as const) {
+    const [offered, paid] = getPlayerView(state, side).publicEvents.slice(-2);
+    expect(offered!.publicPayload.runStartIceMovement).toEqual({
+      ...binding, sources: [source(0), source(1)],
+    });
+    expect(paid!.publicPayload.runStartIceMovement).toEqual({
+      ...binding, payment: { originServerId: f.originId, sourceRootPosition: 0, sourceDefinitionId: 709, creditCost: 1 },
+      sources: [source(1)],
+    });
+  }
   expect(state.run!.approachedIceId).toBeUndefined();
   expect(
     state
@@ -300,6 +341,10 @@ it("declines for free and cannot trigger a source first rezzed after the event",
       .every((o) => o.metadata?.sourceCardInstanceId === setup.sourceIds[0]),
   ).toBe(true);
   const declined = choose(f.state, "pass");
+  expect(declined.eventLog.at(-1)!.publicPayload.runStartIceMovement).toEqual({
+    serverId: f.targetId, runId: f.state.run!.runId,
+    sources: [{ kind: "swap", sourceDefinitionId: 709, sourceRootPosition: 0, creditCost: 1 }],
+  });
   expect(declined.corp.credits).toBe(f.state.corp.credits);
   expect(fort(declined, f.targetId).ice).toEqual(f.localIds);
   expect(declined.run?.runStartIceMoveWindow).toBeUndefined();

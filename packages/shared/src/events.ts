@@ -401,6 +401,25 @@ export type PublicEventPayload = Partial<AccessProgress> & {
         | { stage: "failed"; actionDebtAdded: 1 }
       ))
   );
+  /** Movement between forts at run start. Only public, active upgrades
+   * appear here, once per root slot, never their private target options.
+   * Payment can coexist with a new offer. Positions count from zero. */
+  runStartIceMovement?: {
+    runId: RunId;
+    serverId: Exclude<ServerId, "new_remote">;
+    sources?: {
+      kind: "move" | "swap";
+      sourceDefinitionId: CardDefinitionId;
+      sourceRootPosition: number;
+      creditCost: number;
+    }[];
+    payment?: {
+      sourceDefinitionId: CardDefinitionId;
+      creditCost: number;
+      originServerId: Exclude<ServerId, "new_remote">;
+      sourceRootPosition: number;
+    };
+  };
   /** Binds a redirect offer, renewal or decision to the originating run. */
   runStartRedirectRunId?: RunId;
   /** Public ICE slots, counted from the inside starting at zero. A paid

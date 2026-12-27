@@ -505,7 +505,7 @@ export function configureFlowRuntimeBootstrap() {
         costCredits: startRunRedirectCostCredits(state, cardId),
       };
     });
-    recordRunStartOtherFortIceMoveWindow(state, legalAction, "offered");
+    recordRunStartOtherFortIceMoveWindow(state, legalAction, "offered", iceMoveOptions);
     recordRunStartIceStrengthWindow(state, legalAction, "offered");
     state.pendingChoice = {
       choiceId: `corp_start_of_run_redirect_${state.stateVersion + 1}`,
