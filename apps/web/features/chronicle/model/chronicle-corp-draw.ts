@@ -7,7 +7,7 @@ export function corpDrawResultEffect(p: PublicEventPayload) {
   const drawn = p.strategicPlanningGroupChoiceResolved ? p.strategicPlanningGroupDrawnCardCount : p.corpDiscardDrawnCount;
   if (!isPublicResolvedGameEffectId(id) || effect?.kind !== "draw_cards" || effect.visibility !== "public" ||
       effect.side !== "corp" || effect.reason !== "card_resolver" || !isCardDefinitionId(effect.sourceDefinitionId) ||
-      drawn === undefined || effect.amount !== drawn ||
+      effect.awaitingCorpDrawChoice || drawn === undefined || effect.amount !== drawn ||
       (p.corpDiscardSelectionStarted && effect.sourceDefinitionId !== p.sourceDefinitionId))
     throw Error("chronicle_corp_draw_effect_unbound");
   return effect;
@@ -30,4 +30,12 @@ export function corpDrawReplacement(p: PublicEventPayload) {
         p.corpMandatoryTotalBaseDrawCount === base && p.corpHqCountBefore !== undefined &&
         p.corpHqCountAfter === p.corpHqCountBefore + net)))
     return { id, base, extra, count, net };
+}
+
+export function confirmedCorpDrawReplacement(action: string, p: PublicEventPayload) {
+  if (p.strategicPlanningGroupChoiceResolved !== true) return;
+  const result = corpDrawReplacement(p);
+  if (!result || action !== "resolve_choice")
+    throw Error(p.corpMandatoryDraw ? "chronicle_mandatory_draw_result_unbound" : "chronicle_draw_replacement_result_missing");
+  return { ...result, effect: corpDrawResultEffect(p) };
 }

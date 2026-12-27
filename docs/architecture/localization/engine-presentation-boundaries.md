@@ -725,6 +725,15 @@ Die Ziehgebühr erscheint bei einer Installation oder Wartung
 ebenfalls nur einmal. Das prüfen `app/action-cues.test.ts` und
 `app/an-open-tab-presentation.test.tsx` im Webpaket.
 
+Bei Basisaktion und Pflichtziehen zählen die nachgewiesenen Karten
+(`corpRdDrawnToHqCount` oder `drawnCount`) für das Ziehgeräusch.
+Die gewünschte Anzahl oder eine offene Korp-Auswahl genügt dafür nicht.
+`confirmedCorpDrawReplacement` liefert bei der Antwort dieselbe Ziehzahl
+für Text und Ton einschließlich der danach zurückgelegten Karte.
+Ein bereits gebundener `draw_cards`-Effekt trägt den Ton selbst.
+Weitere Ziehungen bleiben erhalten. Pro Ereignis erklingen höchstens
+fünf Ziehgeräusche. Ein zusätzlicher Creditgewinn bleibt hörbar.
+
 Nach einer Schadensverhinderung nennt die Schadensanzeige die
 veröffentlichte Ursache aus `eventModificationCauseDefinitionId`.
 Die benutzte Schutzkarte führt die Abwehr aus. Bei Zugriffsschaden

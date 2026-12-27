@@ -7,6 +7,7 @@ import {
   type Side,
 } from "@netgrid/shared";
 import type { LegalAction } from "../../lib/presented-player-view";
+import { confirmedCorpDrawReplacement } from "../chronicle/model/chronicle-corp-draw";
 
 import {
   actionSoundForActionType,
@@ -81,15 +82,16 @@ export function resourceEffectSounds(event: PublicGameEvent): Array<{
   sound: "credit" | "draw" | "credit_loss";
   soundCount: number;
 }> {
-  const primarySound = actionSoundForActionType(
-    eventActionType(event),
-    "public",
-  );
+  const p = event.publicPayload, action = eventActionType(event);
+  const primarySound = actionSoundForActionType(action, "public");
   const counts = new Map<"credit" | "draw" | "credit_loss", number>();
-  for (const effect of event.publicPayload.resolvedEffects ?? []) {
+  const replacement = confirmedCorpDrawReplacement(action, p);
+  // A bound draw is already in the effect stream, in its original position.
+  if (replacement && !replacement.effect) counts.set("draw", Math.min(5, replacement.count));
+  for (const effect of p.resolvedEffects ?? []) {
     const amount = effect.amount;
     if (
-      effect.visibility !== "public" ||
+      effect.visibility !== "public" || effect.awaitingCorpDrawChoice ||
       typeof amount !== "number" ||
       !Number.isSafeInteger(amount) ||
       amount <= 0

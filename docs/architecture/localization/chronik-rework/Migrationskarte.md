@@ -1154,9 +1154,20 @@ Belege in `chronicle-detail-localization.test.ts`,
 `optional-score-draw-presentation.test.tsx`,
 `draw-run-alternatives-chronicle.test.ts`, `assembly-yard-seven-chronicle.test.ts`,
 `maintenance-window-chronicle.test.ts` und dem Engine-Test zu 1223.
-- **09a.4 offen** · Unterbrochene Ziehungen und die Töne für tatsächlich
-gezogene Karten prüfen. Eine offene Ersatzwahl ist noch kein Kartenzug.
-Bei Abschluss die gewählte Menge und Ziehungen ohne Karte abgleichen.
+- **09a.4** · Bei der Basisaktion und der Pflichtziehung folgt die Zahl
+der Ziehgeräusche der bestätigten Menge. Der Ziehersatz mit 29 zählt
+bei der Antwort alle gezogenen Karten einmal, einschließlich der Rücklage.
+Die offene Wahl zählt noch nicht. 507 behält das Creditgeräusch und bei
+628 kann die erste Auflösung die nächste gleich große Wahl eröffnen.
+Belege in `action-cues.test.ts`, `local-action-sounds.test.ts` und
+`chronicle-detail-localization.test.ts`.
+- **09a.5 offen** · Bei 21 und 1154 fehlt ohne Ersatz ein allgemeiner
+Zieheffekt. Das Ergebnis am Erzeuger prüfen und der Chronik und der
+Tonausgabe gemeinsam bereitstellen. Weitere Entnahmen mit anschließender
+HQ-Bewegung gegenprüfen.
+- **09a.6 offen** · Unterbrochene Runner-Ziehungen mit Steuern und
+Ersatzwahl für die Basisaktion und Karteneffekte prüfen. Die tatsächlich
+eingetroffenen Karten je Schritt mit den Ergebnissen abgleichen.
 - **12.9c.5b.5** · `hasChoiceSummary` verbindet Wartungsfolgen,
 HQ-Auswahl, Neuordnung, Wertung mit Kartenwahl und Upgrade-Einbau mit der
 gemeinsamen Anzeige und Sichtbarkeitsprüfung. Der deutsche Direktaufruf

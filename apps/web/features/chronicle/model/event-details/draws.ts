@@ -3,7 +3,7 @@ import { drawTaxReceipt } from "./damage-tags";
 import { type ChronicleDetail } from "../detail-types";
 import { publicCardTitle, requirePublicCardTitle } from "../../../cards/public-card-presentation";
 import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
-import { corpDrawReplacement, corpDrawResultEffect } from "../chronicle-corp-draw";
+import { confirmedCorpDrawReplacement } from "../chronicle-corp-draw";
 import { firstDamageDrawPresentation } from "../chronicle-first-damage-draw";
 import { computerSourceForActor, semanticChroniclePossessive } from "../wording";
 import { firstDefinitionId, firstNumber } from "../detail-payload";
@@ -775,14 +775,12 @@ export function groupDrawReplacementDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { action, context, p, say } = facts;
-  if (p.strategicPlanningGroupChoiceResolved !== true) return;
-  const result = corpDrawReplacement(p);
-  if (!result || action !== "resolve_choice")
-    throw Error(p.corpMandatoryDraw ? "chronicle_mandatory_draw_result_unbound" : "chronicle_draw_replacement_result_missing");
+  const result = confirmedCorpDrawReplacement(action, p);
+  if (!result) return;
   const { id, base, extra, count, net } = result;
   const source = requirePublicCardTitle(id, context.cardPresentationsById);
   const from = (amount: number, title: string) => facts.detail("drawFromSource", { amount, source: title });
-  const origin = corpDrawResultEffect(p)?.sourceDefinitionId;
+  const origin = result.effect?.sourceDefinitionId;
   return {
     ...say("strategicPlanning", {
       count, net, extra: from(extra, source),

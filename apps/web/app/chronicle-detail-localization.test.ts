@@ -5,7 +5,8 @@ import { fixture as blueprint } from "../../../tests/maintenance-window/made-to-
 import { fixture as supplies } from "../../../tests/maintenance-window/neutral-operations/fixture";
 import { scoredIceReserveFixture, scoreReserve, nextReserveTurn } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { markerAccess } from "../../../tests/fixtures/access-payment";
-import { deriveOpponentActionCues } from "./action-cues";
+import { deriveEventPresentation, deriveOpponentActionCues } from "./action-cues";
+import { resourceEffectSounds } from "../features/actions/local-action-sounds";
 import { createGameAfterSetup, getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { DEMO_DECKS } from "@netgrid/shared";
@@ -310,6 +311,22 @@ function checkPublicSequence(
   }
 }
 
+function drawSounds(state: ReturnType<typeof runWithRig>, side: Side, view: ReturnType<typeof presentation>) {
+  const playerView = getPlayerView(state, side);
+  const event = playerView.publicEvents.at(-1)!;
+  const { translate, cardPresentationsById } = view;
+  return [false, true].map(actionCuesEnabled => {
+    const shown = deriveEventPresentation({
+      viewerSide: side, playerView, events: [event], translate,
+      contextByEventId: { [event.eventId]: { cardPresentationsById } },
+    }, { actionCuesEnabled, matchEnded: !!state.winner });
+    const sounds = [...shown.cues, shown.actionSound(event), ...resourceEffectSounds(event)];
+    if (event.publicPayload.strategicPlanningGroupChoiceResolved)
+      expect(sounds.map(cue => cue?.sound)).not.toContain("choice");
+    return sounds.flatMap(cue => cue?.sound === "draw" ? [cue.soundCount ?? 1] : []);
+  });
+}
+
 it("keeps a base draw decision separate from the next extra draw offer", () => {
   const { beforeStart, offered, id } = franchisePosition({ optionalExtra: true });
   const base = applyChoice(offered, "corp", offered.pendingChoice!.options.find(o => o.value === id)!.id);
@@ -461,6 +478,7 @@ it.each([0, 1, 2, 3])("reports only actual mandatory cards with %i left in R&D",
     const possessive = t(side === "corp" ? "actor.possessiveYou" : "actor.possessiveCorp");
     const panel = view.render([event!], "full");
     expect(event!.publicPayload.corpRdDrawnToHqCount).toBe(count);
+    if (side !== "observer") expect(drawSounds(end, side, view)).toEqual(count ? [[count], [count]] : [[], []]);
     if (n < 3) {
       expect(event!.publicPayload.resolvedEffects?.some(e => e.kind === "draw_cards")).not.toBe(true);
       for (const mode of ["simple", "medium", "full"] as const) {
@@ -563,7 +581,11 @@ it("keeps the replacement draw and the next identical offer separate", () => {
   const second = applyChoice(first, "corp", first.pendingChoice!.options[0]!.id);
   const done = applyChoice(second, "corp", second.pendingChoice!.options[0]!.id);
   expect(done.corp.hq).toHaveLength(4);
-  checkPublicSequence(start, [first, second, done], ([a, b, c], view, locale) => {
+  checkPublicSequence(start, [first, second, done], ([a, b, c], view, locale, side) => {
+    if (side !== "observer") {
+      expect(drawSounds(first, side, view)).toEqual([[], []]);
+      for (const result of [second, done]) expect(drawSounds(result, side, view)).toEqual([[3], [3]]);
+    }
     const question = view.translate("details.corpDrawPending", { source: testCardTitle(29, locale), count: 3 });
     const completed = view.show(c!).title;
     expect(view.show(b!).title).toBe(completed + " " + question);
@@ -591,6 +613,11 @@ it.each(["mandatory_draw", "draw_card", "activated_card_ability", 500, 507, 1154
     expect(drawn).toHaveLength(net + 1);
     expect(end.corp.rd.at(-1)).toBe(drawn[0]);
     checkPublicSequence(initial, [pending, end], ([open, result], view, locale, side) => {
+      if (side !== "observer") {
+        expect(drawSounds(pending, side, view)).toEqual([[], []]);
+        expect(drawSounds(end, side, view)).toEqual([[drawn.length], [drawn.length]]);
+        if (kind === 507) expect(resourceEffectSounds(open!)).toEqual([{ sound: "credit", soundCount: 1 }]);
+      }
       const t = view.translate, source = testCardTitle(29, locale);
       expect(open!.publicPayload.corpDrawChoiceOpened).toEqual({ sourceDefinitionId: 29, base: net, count: drawn.length });
       const question = t("details.corpDrawPending", { source, count: drawn.length });
