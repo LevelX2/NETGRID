@@ -1799,6 +1799,17 @@
   },
   "Decks": {
     "advice": {
+      "support": "Prise en charge par l’IA",
+      "supported": "Prise en charge",
+      "partial": "Prise en charge limitée",
+      "unsupported": "Non prise en charge",
+      "unverified": "Non vérifiée",
+      "immediateHit": "L’IA du Runner peut repérer une victoire immédiate certaine avec Faked Hit. Ne comptez pas sur elle pour la préparer sur plusieurs tours.",
+      "publicityUnknown": "On ignore si l’IA du Runner sait suivre cette voie pour gagner par mauvaise publicité.",
+      "blocked": "L’IA ne sait pas réaliser une étape indispensable à cette voie de victoire.",
+      "limited": "L’IA ne maîtrise qu’une partie des options offertes par cette voie.",
+      "experimental": "Vous pouvez quand même lancer la partie. Cette voie de victoire reste expérimentale pour l’IA.",
+      "unknown": "Les données disponibles ne suffisent pas pour une évaluation fiable.",
       "analysis": "Plan identifié",
       "draft": "Plan provisoire · Liste incomplète",
       "runner": "IA Runner",

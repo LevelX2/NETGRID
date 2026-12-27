@@ -37,9 +37,20 @@ export type DeckWarning = {
   secondary: boolean;
   reason: "missedHit" | "setup" | "transition" | "finish" | "pivot";
 };
+export type RouteSupport = {
+  goal: DeckPlan["goals"][number]["goal"];
+  method: DeckWarning["method"];
+  level: "supported" | "partial" | "unsupported" | "unverified";
+  scope?: "immediateHit";
+};
 export type AdviceResult =
   | { status: "unavailable" }
-  | { status: "ready"; plan: DeckPlan; warnings: DeckWarning[] };
+  | {
+      status: "ready";
+      plan: DeckPlan;
+      support: RouteSupport[];
+      warnings: DeckWarning[];
+    };
 type SlotPair = Record<Side, DeckSlotSelection>;
 export type AdviceContext = {
   playMode: PlayMode;
@@ -100,12 +111,14 @@ export function adviceSelections(input: AdviceContext) {
             r.playable &&
             r.aiPlayable,
         );
+      let deckName: string;
       let list: AdviceRequest["list"];
       if (selection.source === "snapshot") {
         const snapshot = input.snapshots[side].find(
           (s) => s.deckSnapshotId === selection.selectedSnapshotId,
         );
         if (!snapshot?.standardDeckVersion || !eligible(snapshot)) continue;
+        deckName = snapshot.name;
         list = {
           source: "snapshot",
           id: snapshot.sourceDeckId,
@@ -132,6 +145,7 @@ export function adviceSelections(input: AdviceContext) {
           cards,
           name,
         } = local;
+        deckName = name;
         list = {
           source: "local",
           deck: {
@@ -173,6 +187,7 @@ export function adviceSelections(input: AdviceContext) {
       const pair = playMode === "ai_vs_ai" && separate ? participant : null;
       const body = JSON.stringify(request);
       entries.push({
+        deckName,
         request,
         body,
         conditional,

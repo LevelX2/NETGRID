@@ -1799,6 +1799,17 @@
   },
   "Decks": {
     "advice": {
+      "support": "KI-Unterstützung",
+      "supported": "Unterstützt",
+      "partial": "Eingeschränkt",
+      "unsupported": "Nicht unterstützt",
+      "unverified": "Ungeprüft",
+      "immediateHit": "Die Runner-KI kann mit Faked Hit einen sicheren Sofortsieg erkennen. Verlass dich aber nicht darauf, dass sie diesen Sieg über mehrere Züge vorbereitet.",
+      "publicityUnknown": "Ob die Runner-KI gezielt auf einen Sieg durch Schlechte Publicity hinarbeiten kann, ist für diesen Weg ungeprüft.",
+      "blocked": "Der KI fehlt ein notwendiger Schritt für diesen Siegweg.",
+      "limited": "Die KI beherrscht nur einen Teil der Möglichkeiten für diesen Siegweg.",
+      "experimental": "Du kannst die Partie trotzdem starten. Dieser Siegweg ist mit der KI experimentell.",
+      "unknown": "Für eine verlässliche Einschätzung fehlen Nachweise.",
       "analysis": "Erkannter Spielplan",
       "draft": "Spielplan im Entwurf · Liste unvollständig",
       "runner": "Runner-KI",

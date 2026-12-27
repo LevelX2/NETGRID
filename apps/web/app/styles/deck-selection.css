@@ -660,11 +660,37 @@
 .deckAdvice {
   min-width: 0;
   overflow-wrap: anywhere;
-  padding: 8px 12px;
-  border-inline-start: 3px solid var(--danger);
+  display: grid;
+  gap: 6px;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+.deckAdviceRoute {
+  --support-color: var(--muted);
+  padding: 7px 10px;
+  border-inline-start: 3px solid var(--support-color);
+  background: color-mix(in srgb, var(--support-color) 9%, transparent);
+}
+.deckAdviceRoute[data-support="supported"] {
+  --support-color: var(--ok);
+}
+.deckAdviceRoute[data-support="partial"] {
+  --support-color: var(--credit);
+}
+.deckAdviceRoute[data-support="unsupported"] {
+  --support-color: var(--danger);
+}
+.deckAdviceLevel::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.75em;
+  block-size: 0.75em;
+  margin-inline-end: 0.45em;
+  border-radius: 50%;
+  background: var(--support-color);
 }
 .deckAdvice p {
-  margin: 0 0 4px;
+  margin: 3px 0 0;
 }
 .deckAdvice summary {
   cursor: pointer;

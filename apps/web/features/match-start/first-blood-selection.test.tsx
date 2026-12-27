@@ -172,7 +172,7 @@ describe("visible First Blood selections", () => {
     expect(show).toHaveBeenCalledWith({ status: "unavailable" });
   });
   it.each(["de", "en", "fr"] as const)(
-    "shows only the specific warning and keeps mixed routes in %s",
+    "explains the four support levels without blocking play and keeps mixed routes in %s",
     (locale) => {
       const context = setup();
       const render = (result: AdviceResult) =>
@@ -192,9 +192,38 @@ describe("visible First Blood selections", () => {
       const runner = {
         status: "ready",
         plan: standardDeckPlans[fixer]!,
+        support: [
+          {
+            goal: "bad_publicity" as const,
+            method: "runner_direct_publicity" as const,
+            level: "unverified" as const,
+          },
+        ],
         warnings: [],
-      } as const;
-      expect(render({ ...runner, warnings: [] })).toBe("");
+      } satisfies AdviceResult;
+      const direct = render({
+        ...runner,
+        support: [
+          { ...runner.support[0]!, level: "partial", scope: "immediateHit" },
+        ],
+      });
+      expect(direct).toContain(text.advice.partial);
+      expect(direct).toContain(text.advice.immediateHit);
+      expect(direct).toContain(text.advice.experimental);
+      expect(direct).toContain(fixer);
+      expect(direct).not.toContain(text.advice.missedHit);
+      expect(direct).not.toContain("disabled");
+      const unknown = render(runner);
+      expect(unknown).toContain(text.advice.unverified);
+      expect(unknown).toContain(text.advice.publicityUnknown);
+      expect(unknown).toContain(text.advice.experimental);
+      expect(unknown).not.toContain("Faked Hit");
+      expect(render({ status: "unavailable" })).toContain(
+        text.advice.unavailable,
+      );
+      expect(render({ ...runner, support: [] })).toContain(
+        text.purpose.plan.open,
+      );
       const hit = render({
         ...runner,
         warnings: [
@@ -216,10 +245,26 @@ describe("visible First Blood selections", () => {
       const result = {
         status: "ready" as const,
         plan: standardDeckPlans[express]!,
+        support: [
+          {
+            method: "corp_agenda_scoring",
+            goal: "agenda_points",
+            level: "supported",
+          },
+          {
+            method: "corp_tag_and_bag",
+            goal: "flatline",
+            level: "unsupported",
+          },
+        ],
         warnings: [warning],
-      };
+      } satisfies AdviceResult;
       const markup = render(result);
+      expect(markup).toContain(text.advice.supported);
+      expect(markup).toContain(text.advice.unsupported);
+      expect(markup).toContain(text.advice.blocked);
       expect(markup).toContain(text.advice.finish);
+      expect(markup).not.toContain("disabled");
       expect(markup).toContain(text.purpose.plan.goals.agenda_points);
       expect(markup).toContain(text.purpose.plan.goals.flatline);
       expect(
