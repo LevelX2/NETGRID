@@ -57,7 +57,8 @@ Git-Stand oder die Sicherung verwenden.
 
 Die Skripte `scripts/build-*-gallery.mjs` lesen die zu ihren Manifesten
 gehörenden Vollkarten aus der geprüften Arbeitsauswahl. Sie erzeugen
-Galeriequellen und Kontaktbögen. Zum Ansehen genügt `assets:docs`.
+die HTML-Quellen und legen Kontaktbögen ausschließlich unter
+`output/card-gallery-sheets/<Galerie>/` ab. Zum Ansehen genügt `assets:docs`.
 
 ## Manuelle Auswahl eigener geprüfter Indizes
 

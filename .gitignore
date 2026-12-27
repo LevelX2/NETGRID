@@ -52,8 +52,8 @@ data/local-assets/card-images/onr-1996/
 data/local-assets/card-images/onr-1996/**
 # Private image-pack sources and build outputs always remain local.
 data/local-assets/card-image-packs/
-# Active game and production bytes live in packages. Tracked historical
-# material remains tracked; set covers remain ordinary UI resources.
+# Game and production bytes live in packages. Test faces stay tracked
+# for development. Set covers are ordinary UI resources.
 data/local-assets/card-images/generated-*/*.webp
 data/card-assets/localized/de/rendered/
 data/card-assets/localized/de/art/*.png
@@ -62,6 +62,10 @@ data/card-assets/*/art/*.png
 data/card-assets/french-card-shells/maintenance-window/art/*.png
 docs/ui-designsets/french-card-shells/*/*-fr-sans-titre.webp
 docs/ui-designsets/maintenance-window-studio/art/*.png
+# Archived pilot inputs and local previews.
+docs/ui-designsets/maintenance-window/artwork/**/*.png
+docs/ui-designsets/maintenance-window/artwork/**/*.jpg
+docs/ui-designsets/maintenance-window/preview/*.png
 tmp*/
 *.log
 npm-debug.log*

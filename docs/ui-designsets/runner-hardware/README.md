@@ -10,10 +10,11 @@ behält die Originaltitel. Identitäten, Kosten, Regeln und Planungsdaten
 bleiben unverändert.
 
 - [Galerie mit Sprachwahl, Setfilter, Namenssuche und Großansicht](gallery.html)
-- Deutsche Kontaktbögen: [1](review-de-1.png), [2](review-de-2.png),
-  [3](review-de-3.png), [4](review-de-4.png)
-- Englische Kontaktbögen: [1](review-en-1.png), [2](review-en-2.png),
-  [3](review-en-3.png), [4](review-en-4.png)
+
+Die [lokale Paketvorschau](../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt die aktuellen Karten. Die Kontaktbögen erzeugt
+`node --import tsx scripts/build-runner-hardware-gallery.mjs`
+unter `output/card-gallery-sheets/runner-hardware/`.
 
 ## Bild- und Satzvertrag
 

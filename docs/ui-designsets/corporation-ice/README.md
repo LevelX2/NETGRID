@@ -7,10 +7,11 @@ Alle 106 ICE besitzen vollständige englische Kartenbilder: 60 Originalset,
 verwenden in beiden Sprachen die [schattierte Bildkante](../originalset-ice/README.md#motive-und-gemeinsamer-satz).
 
 - [Vergleichsgalerie mit Sprachwahl, Set- und Typfilter sowie Namenssuche](gallery.html)
-- Englische Kontaktbögen: [1](review-en-1.png), [2](review-en-2.png),
-  [3](review-en-3.png), [4](review-en-4.png), [5](review-en-5.png),
-  [6](review-en-6.png), [7](review-en-7.png), [8](review-en-8.png),
-  [9](review-en-9.png), [10](review-en-10.png), [11](review-en-11.png)
+
+Die [lokale Paketvorschau](../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt die aktuellen Karten. Die Kontaktbögen erzeugt
+`node --import tsx scripts/build-corporation-ice-gallery.mjs`
+unter `output/card-gallery-sheets/corporation-ice/`.
 
 ## Quellen und Satz
 

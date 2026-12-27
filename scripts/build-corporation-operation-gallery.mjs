@@ -1,6 +1,6 @@
 // Review the actual published English faces beside their existing German editions.
 import assert from "node:assert/strict";
-import { galleryImageReader } from "./lib/card-gallery-images.mjs";
+import { galleryImageReader, gallerySheetDirectory } from "./lib/card-gallery-images.mjs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -12,6 +12,7 @@ import { validateFullCardImage } from "../packages/card-images/src/full-card-enc
 const root = fileURLToPath(new URL("../", import.meta.url));
 const readImage = await galleryImageReader(root);
 const directory = path.join(root, "docs/ui-designsets/corporation-operations");
+const sheets = gallerySheetDirectory(root, directory);
 const manifest = JSON.parse(
   await readFile(
     path.join(
@@ -100,7 +101,7 @@ try {
       for (const image of document.images) await image.decode();
     });
     await page.screenshot({
-      path: path.join(directory, `review-en-${start / 10 + 1}.png`),
+      path: path.join(sheets, `review-en-${start / 10 + 1}.png`),
       fullPage: true,
     });
   }
@@ -108,5 +109,5 @@ try {
   await browser.close();
 }
 console.log(
-  `Created bilingual comparison gallery and ${Math.ceil(manifest.cards.length / 10)} English review sheets: ${directory}`,
+  `Created bilingual comparison gallery and ${Math.ceil(manifest.cards.length / 10)} English review sheets: ${sheets}`,
 );

@@ -213,20 +213,6 @@
       "brief": "Aus den Steckplätzen einer Platine wächst ein Tausendfüßler aus immer neuen Kontaktbeinen."
     },
     {
-      "id": "mw-c16-1996",
-      "cardId": "card:mw-c16",
-      "title": {
-        "de": "Reservestation",
-        "en": "Reserve Substation"
-      },
-      "artifactHash": "2239acbdaf2dc7d44232e47b2c9a2f6c68a0ce2ef5756779f8f7f205e50f8df2",
-      "status": "draft",
-      "file": "mw-c16-1996.png",
-      "sha256": "b13776eb53636f6ad3bcb570d5a6687a5edac7c218a23757c5f8677721ce77fb",
-      "promptFile": "mw-c16-1996.prompt.txt",
-      "brief": "Die Lücken im gebogenen Magazin zeigen den begrenzten Vorrat."
-    },
-    {
       "id": "mw-c17-1996",
       "cardId": "card:mw-c17",
       "title": {
@@ -491,20 +477,6 @@
       "sha256": "d9787b8ad8e0c719aab6e3c115a7b076aeefe13980b9bf45a65776a287c36efa",
       "promptFile": "mw-c35-1996.prompt.txt",
       "brief": "Das beladene Maultier stürmt auf den Betrachter zu."
-    },
-    {
-      "id": "mw-c36-1996",
-      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-edaaa79f-8677-4c24-838e-6a2df54bdde7",
-      "title": {
-        "de": "Danke für Ihren Besuch",
-        "en": "Thanks for Stopping By"
-      },
-      "artifactHash": "61d840c6466329d924fef01ad747534cd71f777605b7b20b4c36237ec81255d1",
-      "status": "draft",
-      "file": "mw-c36-1996.png",
-      "sha256": "4d18ed662861e8e530451bdb40561f03be761a9e1067c42e1b3cf5fcdf93ae2f",
-      "promptFile": "mw-c36-1996.prompt.txt",
-      "brief": "Die Empfangsdame lächelt, während sie den Riegel vorschiebt."
     },
     {
       "id": "mw-c37-1996",
@@ -1179,20 +1151,6 @@
       "brief": "Zwei Hände teilen sich für einen Moment den Griff des Abrechnungskoffers."
     },
     {
-      "id": "mw-r26-1996",
-      "cardId": "card:mw-r26",
-      "title": {
-        "de": "Paket ohne Absender",
-        "en": "No Return Address"
-      },
-      "artifactHash": "98377f3ca706e502653a6700b8c10db5cc7548b9c3ac411d09b4a3b19f1b763d",
-      "status": "draft",
-      "file": "mw-r26-1996.png",
-      "sha256": "84e3e270e1912e7bb51f6672e8f0ff240af44122828e1079b308d74f299b8c54",
-      "promptFile": "mw-r26-1996.prompt.txt",
-      "brief": "Ein verschnürtes Paket wirft vier lange Schatten in den leeren Hausflur."
-    },
-    {
       "id": "mw-r27-1996",
       "cardId": "card:mw-r27",
       "title": {
@@ -1711,20 +1669,6 @@
       "brief": "Eine schwebende Software-Spindel mit zwei elfenbeinfarbenen Keramikflanschen und kupfernem Schaft wickelt einen einzelnen bernsteinfarbenen Sperrfaden aus einer verschachtelten Zugangssperre. Die übrigen Sperren bleiben intakt. Eine kleinere, frisch eingesetzte Graphit-Hardwarekartusche mit offenen Halteklammern und sichtbaren Kupferkontakten speist über ein cyanfarbenes Geflecht zusätzliche Rechenleistung in den Decoder. Kein Ausfallzustand, keine Reparatur und kein universeller Zugang. Indigo-/Petroltiefen, industrielle Netzarchitektur, abgegriffene Keramik, Kupfer und sichtbarer Acryl-/Gouacheauftrag führen die eigene Bildsprache des Sets fort. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmanifest, Typvariantenmanifest und passend benannte lokale Dateien enthielten keine eigene Illustration dieser Karte. Neue Originalillustration mit dem nativen Bildwerkzeug erzeugt und für den späteren mittigen Beschnitt zu einer kompakteren, tiefer platzierten Motivgruppe überarbeitet. Die ausgewählte tatsächliche PNG wurde mit copy_image in den zugewiesenen Checkout übernommen. Erzeugungs- und abschließender Bearbeitungsprompt sind wortgetreu separat gespeichert. Über cardId und artifactHash ausdrücklich an die aktuelle freigegebene Kartenrevision gebunden. Das vollständige Werkzeugbild wurde visuell gesichtet; view_image zeigte die kopierte lokale Datei nur als kleine Vorschau. PNG-Signatur, Abmessungen und SHA-256 der Checkoutdatei wurden gelesen; der SHA-256 der vollständigen Werkzeugausgabe stimmt mit der kopierten Datei überein. Originalformat 1672 × 941 Pixel, nahezu 16:9; die Werkzeugausgabe weicht von den gewünschten 1792 × 1008 Pixeln und geringfügig vom exakten Seitenverhältnis ab. Natürliche Netzarchitektur reicht bis zum oberen Rand; die Motivgruppe liegt deutlich unterhalb der geplanten Titelzone. Komposition für das Standard-Icebreaker-Bildfenster von 676 × 528 Pixeln vorbereitet. Beim endgültigen Zuschnitt beide Flansche, Hakenspitze, Sperrfaden, kompakte Zugangssperre, Hardwarekartusche, Kupferkontakte, Halteklammern und verbindendes Geflecht gemeinsam erhalten. Ein endgültiger Zuschnitt und die Prüfung im vollständigen DE-/EN-Icebreaker-Rahmen stehen aus."
     },
     {
-      "id": "not-my-address-542b993c",
-      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-d691d5fb-d2aa-4c9c-937d-8e87fd00408a",
-      "title": {
-        "de": "Nicht meine Adresse",
-        "en": "Not My Address"
-      },
-      "artifactHash": "542b993c4de4e24d5ea11a00e177a40b805bfbd56d91f964f29195ea8928c189",
-      "status": "draft",
-      "file": "not-my-address-542b993c.png",
-      "sha256": "de594df256d534775e20bc19fa61be2905a10298e9b789ddca447ddde0811f08",
-      "promptFile": "not-my-address-542b993c.prompt.txt",
-      "brief": "Die verbrauchte Scheinadresse: unbewohntes Zustellfach im industriellen Liefergang; eine unbeschriftete helle Adressfolie mit genau einem roten Ortungspunkt kippt in einen Abwurfschacht. Daneben erscheint ein frischer Informationsstreifen. Originale gemalte Cyberpunk-Illustration in Petrol, Ocker und Elfenbein; keine Personen, Schrift, Logos oder eingebauten Kartenrahmen. Das zuvor leere Manifest enthielt keine wiederverwendbare Illustration. Neu mit dem nativen Bildwerkzeug erzeugt und ausdrücklich an diese Kartenrevision gebunden. Das vollständige Rohbild wurde betrachtet, die übernommene lokale PNG-Datei mit view_image geöffnet; PNG-Signatur, Abmessungen und Zielhash wurden gelesen. Die Hauptgruppe liegt unterhalb der natürlich fortgesetzten oberen Wandumgebung. Die Folie reicht tiefer als die im Bildbrief geplanten 82 Prozent der Höhe, bleibt aber vollständig innerhalb des Bildes. Vorgesehen ist der mittige Zuschnitt in das Ressourcenfenster 676 × 528; Titel-/Kostenüberlagerung und DE-/EN-Rahmen wurden in dieser Illustrationsstufe noch nicht geprüft. Keine vollständigen Kartenbilder erzeugt."
-    },
-    {
       "id": "north-quay-leasing-d5b9d4eec180",
       "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-a334063f-f912-4696-a865-f3193666df36",
       "title": {
@@ -1849,20 +1793,6 @@
       "sha256": "51a4d66651d4dadbd03b5521b00a54c1daf6b1e526149e982249c11bdfcb4630",
       "promptFile": "gegenlager-85a596a3.prompt.txt",
       "brief": "Originale gemalte Geräteillustration für Gegenlager / Backstop: Zwei gegabelte Stahlwangen und ein kupferoranger Druckblock stützen ausschließlich die dem geschützten Kern nächste violette Netzschutzlamelle; zwei blasse äußere Lamellen bleiben ungestützt. Eingebaute Leittechnik mit Bodenschienen und kurzen Steuerleitungen, Blick vom Kern nach außen. Petrol, Stahl, Kupferorange und Violett, klare Silhouette, kräftige Farbflächen und lokale Lichtkanten; sparsame industrielle Umgebung durchgehend bis zu den oberen Ecken. Seitlich erweiterte 16:9-Rohillustration mit zentralem Hauptgerät in der unteren Bildhälfte und Reserven für das 676 × 528 große Upgradefenster. Ohne Personen, Beschriftungen, Logos, Rahmen oder UI. Vollständiges Rohbild visuell geprüft; endgültiger Zuschnitt und DE-/EN-Rahmenprüfung folgen in der Layoutstufe."
-    },
-    {
-      "id": "mika-noll-wareneingang",
-      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-83663b83-b048-4018-bbf0-bf4746c1d862",
-      "title": {
-        "de": "Mika Noll, Wareneingang",
-        "en": "Mika Noll, Receiving Clerk"
-      },
-      "artifactHash": "13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6",
-      "status": "draft",
-      "file": "mika-noll-wareneingang.png",
-      "sha256": "8af4e1e5b9e7eed69626ff56c71ea706a4aa9f7df64d59eccfaca5786132bc00",
-      "promptFile": "mika-noll-wareneingang.prompt.txt",
-      "brief": "Neue originale Rohillustration für Mika Noll, Wareneingang: ältere kräftige Fachkraft mit kahlem Kopf und grauem Schnurrbart im ockerfarbenen Arbeitskittel über petrolfarbenem Hemd. Am industriellen Annahmetisch prüft Mika ein flaches Modul und sortiert ein geripptes Sicherheitsmodul zu einem weiteren Teil in eine korallenrote Rücklaufschale; ein einzelner Metallwafer im Ausgabefach deutet die Materialgutschrift an. Gemalte vereinfachte Formen, kräftige Farbflächen und warmes Arbeitslicht vor sparsamem Konzern-Noir-Hintergrund. Keine Reparatur oder Installation, keine Schrift, Logos oder Kartenrahmen. Beide vorhandenen lokalen Assetlisten waren leer; deshalb Neuproduktion nach gebundenem Fachbrief. Rohbild visuell geprüft; Titelbereich und seitliche Umgebung für den späteren Node-Zuschnitt vorgesehen. Rahmenprobe mit DE-/EN-Titeln und Prüfung in kleiner Spielanzeige bleiben der Layoutstufe vorbehalten. Ausdrücklich an die aktuelle Kartenrevision 13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6 gebunden."
     },
     {
       "id": "night-operations-concession",

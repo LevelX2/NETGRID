@@ -59,8 +59,11 @@ Beide Fassungen verwenden dieselbe Illustration. Gedruckte Werte und
 Kartentexte stammen aus den aktuellen regulären CardSpecs.
 
 - [Kartenübersicht mit Sprach- und Typauswahl](gallery.html)
-- [Deutsche Typübersicht](runner-cards-de.png)
-- [Englische Typübersicht](runner-cards-en.png)
+
+Die [lokale Paketvorschau](../../runbooks/card-asset-workspaces.md#statische-bildverweise-und-galerien)
+zeigt die aktuellen Karten. Die Kontaktbögen erzeugt
+`node --import tsx scripts/build-runner-frame-gallery.mjs`
+unter `output/card-gallery-sheets/runner-frames/`.
 
 Das normale Bildmanifest
 [`cards.images.json`](../../../data/card-assets/maintenance-window/cards.images.json)

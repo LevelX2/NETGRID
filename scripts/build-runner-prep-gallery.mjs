@@ -1,6 +1,6 @@
 // Arrange published complete faces; the normal renderer owns the actual cards.
 import assert from "node:assert/strict";
-import { galleryImageReader } from "./lib/card-gallery-images.mjs";
+import { galleryImageReader, gallerySheetDirectory } from "./lib/card-gallery-images.mjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,7 @@ import { validateFullCardImage } from "../packages/card-images/src/full-card-enc
 const root = fileURLToPath(new URL("../", import.meta.url));
 const readImage = await galleryImageReader(root);
 const directory = path.join(root, "docs/ui-designsets/runner-preps");
+const sheets = gallerySheetDirectory(root, directory);
 const manifest = JSON.parse(
   await readFile(
     path.join(root, "data/card-assets/runner-preps/cards.images.json"),
@@ -83,11 +84,11 @@ try {
         await Promise.all([...document.images].map((i) => i.decode()));
       });
       await page.screenshot({
-        path: path.join(directory, `review-${locale}-${start / 10 + 1}.png`),
+        path: path.join(sheets, `review-${locale}-${start / 10 + 1}.png`),
         fullPage: true,
       });
     }
 } finally {
   await browser.close();
 }
-console.log(`Created gallery and 16 review sheets: ${directory}`);
+console.log(`Created gallery and 16 review sheets: ${sheets}`);
